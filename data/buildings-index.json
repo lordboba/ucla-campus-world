@@ -944,7 +944,8 @@
   "levels": 3,
   "height": 10,
   "levelsSource": "default",
-  "part": true
+  "part": true,
+  "partOf": "way/422876518"
  },
  {
   "id": "way/184948411",
@@ -2598,9 +2599,9 @@
    -567.7,
    138.7
   ],
-  "levels": 1,
-  "height": 1.6,
-  "levelsSource": "height"
+  "levels": 3,
+  "height": 10,
+  "levelsSource": "default"
  },
  {
   "id": "way/422876620",
@@ -2610,9 +2611,9 @@
    179.1,
    658.6
   ],
-  "levels": 1,
-  "height": 0.4,
-  "levelsSource": "height"
+  "levels": 3,
+  "height": 10,
+  "levelsSource": "default"
  },
  {
   "id": "way/422876621",
@@ -3495,7 +3496,8 @@
   "levels": 3,
   "height": 10,
   "levelsSource": "default",
-  "part": true
+  "part": true,
+  "partOf": "way/30724960"
  },
  {
   "id": "way/1081958233",
@@ -3603,7 +3605,8 @@
   "levels": 3,
   "height": 10,
   "levelsSource": "default",
-  "part": true
+  "part": true,
+  "partOf": "way/185081403"
  },
  {
   "id": "way/1350369662",

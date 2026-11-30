@@ -55,7 +55,7 @@ test('claims: opted-in winner scores, broadcast goes to opted-in players only; o
   assert.equal(qs.onRushClaim('c', 'A-1').ok, false);
   assert.equal(qs.onRushClaim('a', 'A-1').ok, false); // not in the room
   assert.deepEqual(take(), []);
-  move('a', { room: 'A-1' });
+  move('a', { room: 'A-1', interior: 'way/1' }); // the base game also requires being inside the target's building
   const res = qs.onRushClaim('a', 'A-1');
   assert.ok(res.ok && res.kind === 'win' && res.points === 100);
   for (const id of ['a', 'b']) {
@@ -66,7 +66,7 @@ test('claims: opted-in winner scores, broadcast goes to opted-in players only; o
     assert.equal(m[0]!.game!.lastWinner, 'a');
   }
   assert.deepEqual(take('c'), []);
-  move('b', { room: 'A-1' });
+  move('b', { room: 'A-1', interior: 'way/1' });
   const late = qs.onRushClaim('b', 'A-1');
   assert.ok(late.ok && late.kind === 'late');
   assert.deepEqual(of(take('a'), 'rush:state')[0]!.game!.scores, { a: 100, b: 25 });

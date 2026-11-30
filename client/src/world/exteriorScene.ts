@@ -10,6 +10,7 @@ import type { LocalState } from '../core/state.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
 import { buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
+import { ENTRANCE_REACH, ENTRANCE_STANDOFF, NO_COLLIDE } from './entranceRules.ts';
 import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
@@ -31,7 +32,6 @@ export interface ExteriorOptions {
   isEnterable?: (b: Building) => boolean;
 }
 
-const NO_COLLIDE = new Set(['roof', 'carport']);
 export const exteriorSceneId = (zone: string): string => `exterior:${zone}`;
 
 export class ExteriorScene implements GameScene {
@@ -105,7 +105,7 @@ export class ExteriorScene implements GameScene {
       const data: EntranceData = { zone: this.zone.id, building: d.building, entranceIndex: d.entranceIndex, door: d.frame };
       this.interactions.add({
         id: `entrance:${d.building.id}:${d.entranceIndex}`, kind: 'entrance', owner: this.id,
-        x: d.frame.x + d.frame.nx * 1.2, z: d.frame.z + d.frame.nz * 1.2, radius: 3.2,
+        x: d.frame.x + d.frame.nx * ENTRANCE_STANDOFF, z: d.frame.z + d.frame.nz * ENTRANCE_STANDOFF, radius: ENTRANCE_REACH,
         prompt: `Enter ${d.building.name ?? d.building.code ?? 'building'}`, data,
       });
     }

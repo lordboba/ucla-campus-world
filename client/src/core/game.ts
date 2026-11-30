@@ -50,6 +50,8 @@ export class Game implements UiHost {
   private systems: FrameSystem[] = [];
   private classroomCount = 0;
   private fixture = false;
+  /** Builds the exterior scene of a freshly loaded zone (main.ts swaps in the Rose Bowl aware factory). */
+  createExterior: (zone: Zone) => ExteriorScene = (zone) => new ExteriorScene(zone, this.bus, this.state, this.interactions);
 
   constructor(readonly canvas: HTMLCanvasElement) {
     const q = readQualityOptions();
@@ -124,7 +126,7 @@ export class Game implements UiHost {
     if (!entry) {
       entry = await loadZone(id);
       this.zones.set(id, entry);
-      this.scenes.register(new ExteriorScene(entry.zone, this.bus, this.state, this.interactions));
+      this.scenes.register(this.createExterior(entry.zone));
       this.bus.emit('zone:loaded', entry);
     }
     this.fixture = entry.fixture;

@@ -109,3 +109,17 @@ describe('adaptive resolution', () => {
     expect(readQualityOptions('?res=abc').fixedRatio).toBeNull();
   });
 });
+
+describe('rooms are separate spaces (generic rooms report their door key as room)', () => {
+  it('corridor vs generic room, generic vs generic, classroom vs classroom', async () => {
+    const { sharesSpace } = await import('../src/net/remotePlayers.ts');
+    const at = (room: string | null) => ({ zone: 'ucla' as const, interior: 'relation/6287582', room });
+    expect(sharesSpace(at(null), at(null))).toBe(true);
+    expect(sharesSpace(at(null), at('relation/6287582#2:3'))).toBe(false);
+    expect(sharesSpace(at('relation/6287582#2:3'), at(null))).toBe(false);
+    expect(sharesSpace(at('relation/6287582#2:3'), at('relation/6287582#1:0'))).toBe(false);
+    expect(sharesSpace(at('relation/6287582#2:3'), at('relation/6287582#2:3'))).toBe(true);
+    expect(sharesSpace(at('BOELTER-3400'), at('BOELTER-3400'))).toBe(true);
+    expect(sharesSpace(at('BOELTER-3400'), at('relation/6287582#2:3'))).toBe(false);
+  });
+});

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T20:26:50.899Z",
+ "generatedAt": "2026-11-30T21:03:21.835Z",
  "sources": [
   "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/general-assignment-classroom-inventory",
   "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list",
@@ -54,7 +54,7 @@
    "photos": [],
    "sourceUrl": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=27W&classroom=ANDERSON%7C+G00304++",
    "generalAssignment": false,
-   "osmBuildingId": "way/1067733260",
+   "osmBuildingId": "way/30724960",
    "door": {
     "entrance": 0,
     "slot": 0,
@@ -73,7 +73,7 @@
    "photos": [],
    "sourceUrl": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=27W&classroom=ANDERSON%7C+G00305++",
    "generalAssignment": false,
-   "osmBuildingId": "way/1067733260",
+   "osmBuildingId": "way/30724960",
    "door": {
     "entrance": 0,
     "slot": 1,
@@ -92,7 +92,7 @@
    "photos": [],
    "sourceUrl": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=27W&classroom=ANDERSON%7C+G00313++",
    "generalAssignment": false,
-   "osmBuildingId": "way/1067733260",
+   "osmBuildingId": "way/30724960",
    "door": {
     "entrance": 0,
     "slot": 2,
@@ -111,7 +111,7 @@
    "photos": [],
    "sourceUrl": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=27W&classroom=ANDERSON%7C+G00419++",
    "generalAssignment": false,
-   "osmBuildingId": "way/1067733260",
+   "osmBuildingId": "way/30724960",
    "door": {
     "entrance": 0,
     "slot": 0,
@@ -128,7 +128,7 @@
    "photos": [],
    "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
    "generalAssignment": false,
-   "osmBuildingId": "way/1067733260",
+   "osmBuildingId": "way/30724960",
    "door": {
     "entrance": 0,
     "slot": 0,
@@ -221,7 +221,7 @@
    "door": {
     "entrance": 0,
     "slot": 0,
-    "slots": 4
+    "slots": 2
    }
   },
   {
@@ -238,8 +238,8 @@
    "osmBuildingId": "way/422876610",
    "door": {
     "entrance": 0,
-    "slot": 2,
-    "slots": 4
+    "slot": 1,
+    "slots": 2
    }
   },
   {
@@ -248,15 +248,16 @@
    "buildingName": "Biomedical Sciences Research Building",
    "room": "401",
    "floor": 4,
+   "capacity": 12,
    "features": [],
    "photos": [],
-   "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
+   "sourceUrl": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=OHRC++++%7C++00401++",
    "generalAssignment": false,
    "osmBuildingId": "way/422876610",
    "door": {
     "entrance": 0,
     "slot": 0,
-    "slots": 3
+    "slots": 2
    }
   },
   {
@@ -273,8 +274,8 @@
    "osmBuildingId": "way/422876610",
    "door": {
     "entrance": 0,
-    "slot": 2,
-    "slots": 3
+    "slot": 1,
+    "slots": 2
    }
   },
   {
@@ -291,7 +292,7 @@
    "door": {
     "entrance": 0,
     "slot": 0,
-    "slots": 2
+    "slots": 1
    }
   },
   {
@@ -7426,24 +7427,7 @@
    "door": {
     "entrance": 0,
     "slot": 0,
-    "slots": 6
-   }
-  },
-  {
-   "id": "FRANZ-8581",
-   "buildingCode": "FRANZ",
-   "buildingName": "Franz Hall",
-   "room": "8581",
-   "floor": 8,
-   "features": [],
-   "photos": [],
-   "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
-   "generalAssignment": false,
-   "osmBuildingId": "way/422876565",
-   "door": {
-    "entrance": 0,
-    "slot": 4,
-    "slots": 6
+    "slots": 5
    }
   },
   {
@@ -11760,23 +11744,6 @@
    }
   },
   {
-   "id": "KORN-C314",
-   "buildingCode": "KORN",
-   "buildingName": "Korn Convocation Hall",
-   "room": "C314",
-   "floor": 3,
-   "features": [],
-   "photos": [],
-   "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
-   "generalAssignment": false,
-   "osmBuildingId": "way/1152240365",
-   "door": {
-    "entrance": 0,
-    "slot": 0,
-    "slots": 1
-   }
-  },
-  {
    "id": "LAKRETZ-100",
    "buildingCode": "LAKRETZ",
    "buildingName": "La Kretz Hall",
@@ -15849,75 +15816,6 @@
    }
   },
   {
-   "id": "OHRC-301",
-   "buildingCode": "OHRC",
-   "buildingName": "Orthopedic Hospital Research Center",
-   "room": "301",
-   "floor": 3,
-   "features": [],
-   "photos": [],
-   "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
-   "generalAssignment": false,
-   "osmBuildingId": "way/422876610",
-   "door": {
-    "entrance": 0,
-    "slot": 1,
-    "slots": 4
-   }
-  },
-  {
-   "id": "OHRC-383",
-   "buildingCode": "OHRC",
-   "buildingName": "Orthopedic Hospital Research Center",
-   "room": "383",
-   "floor": 3,
-   "features": [],
-   "photos": [],
-   "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
-   "generalAssignment": false,
-   "osmBuildingId": "way/422876610",
-   "door": {
-    "entrance": 0,
-    "slot": 3,
-    "slots": 4
-   }
-  },
-  {
-   "id": "OHRC-401",
-   "buildingCode": "OHRC",
-   "buildingName": "Orthopedic Hospital Research Center",
-   "room": "401",
-   "floor": 4,
-   "capacity": 12,
-   "features": [],
-   "photos": [],
-   "sourceUrl": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=OHRC++++%7C++00401++",
-   "generalAssignment": false,
-   "osmBuildingId": "way/422876610",
-   "door": {
-    "entrance": 0,
-    "slot": 1,
-    "slots": 3
-   }
-  },
-  {
-   "id": "OHRC-501",
-   "buildingCode": "OHRC",
-   "buildingName": "Orthopedic Hospital Research Center",
-   "room": "501",
-   "floor": 5,
-   "features": [],
-   "photos": [],
-   "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
-   "generalAssignment": false,
-   "osmBuildingId": "way/422876610",
-   "door": {
-    "entrance": 0,
-    "slot": 1,
-    "slots": 2
-   }
-  },
-  {
    "id": "OLYMPIC-470",
    "buildingCode": "OLYMPIC",
    "buildingName": "Olympic Hall",
@@ -17251,7 +17149,7 @@
    "door": {
     "entrance": 0,
     "slot": 1,
-    "slots": 6
+    "slots": 5
    }
   },
   {
@@ -17268,7 +17166,7 @@
    "door": {
     "entrance": 0,
     "slot": 2,
-    "slots": 6
+    "slots": 5
    }
   },
   {
@@ -17287,7 +17185,7 @@
    "door": {
     "entrance": 0,
     "slot": 3,
-    "slots": 6
+    "slots": 5
    }
   },
   {
@@ -17305,8 +17203,8 @@
    "osmBuildingId": "way/422876565",
    "door": {
     "entrance": 0,
-    "slot": 5,
-    "slots": 6
+    "slot": 4,
+    "slots": 5
    }
   },
   {
@@ -22665,7 +22563,7 @@
     ],
     "entrances": [
      [
-      -11.5,
+      -10.6,
       -10.4
      ]
     ],

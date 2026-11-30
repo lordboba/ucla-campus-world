@@ -1,6 +1,7 @@
 // Remote players: one Avatar + name tag per other player, positioned by snapshot
-// interpolation. A remote player is visible only when it is in the same zone and
-// the same interior as the local player.
+// interpolation. A remote player is visible only when it is in the same zone, the
+// same interior and the same room (PlayerState.room is the Classroom.id, or the
+// generic door key of a generated room) as the local player.
 
 import * as THREE from 'three';
 import type { PlayerState } from '../../../shared/types.ts';
@@ -74,7 +75,7 @@ export class RemotePlayers {
       this.remotes.set(p.id, r);
     }
     // changing zone / interior is a discontinuity: never interpolate across it
-    if (r.last.zone !== p.zone || r.last.interior !== p.interior) r.buffer.clear();
+    if (r.last.zone !== p.zone || r.last.interior !== p.interior || r.last.room !== p.room) r.buffer.clear(); // rooms have their own coordinates
     r.last = p;
     r.buffer.push(now, p.p[0], p.p[1], p.p[2], p.yaw);
   }

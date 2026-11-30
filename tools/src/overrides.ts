@@ -17,6 +17,8 @@ export interface BuildingOverride {
   basementLevels?: number; // floors below floor 1
   ignoreOsmHeight?: boolean; // the OSM `height` tag is not credible: drop it and derive height (and, without a levels
                            // row or building:levels tag, levels) from the generic no-height rules of osm-geo.ts
+  minHeight?: number;      // metres; 0 = the building stands on the ground: replaces a documented-wrong OSM
+                           // min_height / building:min_level (an elevated outline has no door and cannot host rooms)
   why: string;
   source: string;
 }
@@ -51,7 +53,8 @@ export function validateBuildingOverrides(f: BuildingOverridesFile): string[] {
     if (!OSM_ID.test(id)) errs.push(`${id}: not an OSM id`);
     if (!isText(o.why)) errs.push(`${id}: missing why`);
     if (!isText(o.source)) errs.push(`${id}: missing source`);
-    if (o.levels == null && o.basementLevels == null && !o.name && !o.ignoreOsmHeight) errs.push(`${id}: row changes nothing`);
+    if (o.levels == null && o.basementLevels == null && !o.name && !o.ignoreOsmHeight && o.minHeight == null) errs.push(`${id}: row changes nothing`);
+    if (o.minHeight != null && !(typeof o.minHeight === 'number' && o.minHeight >= 0 && o.minHeight <= 200)) errs.push(`${id}: minHeight`);
     if (o.levels != null && !(isInt(o.levels) && o.levels >= 1 && o.levels <= 60)) errs.push(`${id}: levels`);
     if (o.basementLevels != null && !(isInt(o.basementLevels) && o.basementLevels >= 1 && o.basementLevels <= 6)) errs.push(`${id}: basementLevels`);
     if (o.name != null && !o.name.trim()) errs.push(`${id}: empty name`);

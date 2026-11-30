@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  cleanBuildingName, createBuildingMatcher, decodeEntities, deriveFloor, extractOptionsJson, makeClassroomId,
+  CODE_MERGE, ROOM_MERGE, canonicalRoom, cleanBuildingName, createBuildingMatcher, decodeEntities, deriveFloor, extractOptionsJson, makeClassroomId,
   normalizeName, normalizeRoom, parseDtsSlug, parseGaRoomName, parseGridEntry,
   normalizeAddress, offCampusId, resolvePlacement,
   parseSocDetail, socCacheName, socDetailUrl, socTermOrder,
@@ -131,9 +131,10 @@ test('matcher evidence order: name > alt name > named part > POI node > address;
     { id: 'relation/9#1', name: 'Geffen Hall' },
     { id: 'relation/9', name: 'Geffen Hall' },
     { id: 'way/10', name: 'Parking 5' },
-    { id: 'way/11', name: 'Marion Anderson Hall', part: true },
+    { id: 'way/11', name: 'Marion Anderson Hall', part: true, partOf: 'way/10' },
     { id: 'way/12', name: 'Entrepreneurs Hall' },
-    { id: 'way/13', name: 'Korn Convocation Hall', part: true },
+    { id: 'way/13', name: 'Korn Convocation Hall', part: true, partOf: 'way/12' },
+    { id: 'way/21', name: 'Orphan Pavilion', part: true },
     { id: 'relation/14', name: 'Geology / Molecular Sciences / Slichter Hall / Young Hall', poiNames: ['Geology', 'Molecular Sciences', 'Slichter Hall', 'Young Hall'] },
     { id: 'way/15', name: 'Young Hall' },
     { id: 'way/16', name: 'Rosenfeld Hall', addr: ['700 Westwood Plaza'] },
@@ -142,8 +143,10 @@ test('matcher evidence order: name > alt name > named part > POI node > address;
     { id: 'way/19', name: 'Mullin Management Commons' },
   ]);
   assert.deepEqual(m.explain('GEFFENHL', 'Geffen Hall'), { id: 'relation/9', via: 'name', matched: 'Geffen Hall' });
-  assert.deepEqual(m.explain('ANDERSON', 'Marion Anderson Hall'), { id: 'way/11', via: 'part-name', matched: 'Marion Anderson Hall' });
-  assert.deepEqual(m.explain('KORN', 'Korn Convocation Hall'), { id: 'way/13', via: 'part-name', matched: 'Korn Convocation Hall' });
+  // a named building:part resolves to the outline that contains it (parts have no door and are not enterable)
+  assert.deepEqual(m.explain('ANDERSON', 'Marion Anderson Hall'), { id: 'way/10', via: 'part-name', matched: 'Marion Anderson Hall', part: 'way/11' });
+  assert.deepEqual(m.explain('KORN', 'Korn Convocation Hall'), { id: 'way/12', via: 'part-name', matched: 'Korn Convocation Hall', part: 'way/13' });
+  assert.deepEqual(m.explain('ORPHAN', 'Orphan Pavilion'), { id: 'way/21', via: 'part-name', matched: 'Orphan Pavilion' }, 'index without partOf: the part itself (placement then reports it as not enterable)');
   assert.deepEqual(m.explain('GEOLOGY', 'Geology Building'), { id: 'relation/14', via: 'poi-node', matched: 'Geology' });
   assert.deepEqual(m.explain('SLICHTR', 'Slichter Hall'), { id: 'relation/14', via: 'poi-node', matched: 'Slichter Hall' });
   assert.deepEqual(m.explain('MOL SCI', 'Molecular Sciences Building'), { id: 'relation/14', via: 'poi-node', matched: 'Molecular Sciences' });
@@ -151,8 +154,10 @@ test('matcher evidence order: name > alt name > named part > POI node > address;
   assert.deepEqual(m.explain('WGYOUNG', 'Young Hall'), { id: 'way/15', via: 'name', matched: 'Young Hall' });
   assert.deepEqual(m.explain('700 WWP', '700 Westwood Plaza'), { id: 'way/16', via: 'address', matched: '700 Westwood Plaza' });
   assert.equal(m.match('OHRC', 'Orthopedic Hospital Research Center'), 'way/18');
-  // BSRB / Carnesale / Clark have no OSM element: the generic matcher must NOT guess
-  assert.equal(m.match('BIO SCI', 'Biomedical Sciences Research Building'), undefined);
+  // BIO SCI and OHRC are two registrar listings of one building (CODE_MERGE): BSRB has no OSM element of its
+  // own, the OHRC outline is the documented alias
+  assert.equal(m.match('BIO SCI', 'Biomedical Sciences Research Building'), 'way/18');
+  // Carnesale / Clark have no OSM element: the generic matcher must NOT guess
   assert.equal(m.match('CARNESL', 'Carnesale Commons'), undefined);
   assert.equal(m.match('CLARK', 'William Andrews Clark Memorial Library'), undefined);
 });
@@ -234,4 +239,37 @@ test('parseSocDetail: no label, zero capacity, not in use, unknown page', () => 
 
 test('socTermOrder: regular quarters newest first, then summer terms', () => {
   assert.deepEqual(socTermOrder(['27W', '26F', '262', '261', '26S', '26W', '25F']), ['27W', '26F', '26S', '26W', '25F', '262', '261']);
+});
+
+test('building matcher: part / department aliases and street addresses from the index; merged codes', () => {
+  const m = createBuildingMatcher([
+    { id: 'way/1', name: 'Parking 5', altNames: ['Marion Anderson Hall'] },
+    { id: 'way/2', name: 'Mullin Management Commons' },
+    { id: 'relation/3', name: 'Geology / Molecular Sciences / Slichter Hall', altNames: ['Geology', 'Molecular Sciences', 'Slichter Hall'] },
+    { id: 'way/4', name: 'Rosenfeld Hall', addr: '700 Westwood Plaza' },
+    { id: 'way/5', name: 'Orthopaedic Hospital Research Center' },
+    { id: 'way/6', name: 'Young Hall' },
+  ]);
+  assert.equal(m.match('ANDERSON', 'Marion Anderson Hall'), 'way/1');
+  assert.equal(m.match('GEOLOGY', 'Geology Building'), 'relation/3');
+  assert.equal(m.match('SLICHTR', 'Slichter Hall'), 'relation/3');
+  assert.equal(m.match('MOL SCI', 'Molecular Sciences Building'), 'relation/3');
+  assert.equal(m.match('700 WWP', '700 Westwood Plaza'), 'way/4');
+  assert.equal(m.match('BIO SCI', 'Biomedical Sciences Research Building'), 'way/5');
+  assert.equal(m.match('WGYOUNG', 'Young Hall'), 'way/6');
+  assert.equal(m.match('CARNESL', 'Carnesale Commons'), undefined);
+  assert.equal(CODE_MERGE.OHRC, 'BIO SCI');
+  assert.equal(CODE_MERGE.KORN, 'ENTRPNR');
+});
+
+test('duplicate registrar listings: merged codes and the one room listed under FRANZ and PRITZKER', () => {
+  assert.deepEqual(canonicalRoom('OHRC', '401'), { code: 'BIO SCI', room: '401', id: 'BIOSCI-401' });
+  assert.deepEqual(canonicalRoom('KORN', 'C314'), { code: 'ENTRPNR', room: 'C314', id: 'ENTRPNR-C314' });
+  assert.deepEqual(canonicalRoom('HUMANTS', 'A51'), { code: 'KAPLAN', room: 'A51', id: 'KAPLAN-A51' });
+  assert.deepEqual(canonicalRoom('FRANZ', '8581'), { code: 'PRITZKER', room: '8581', id: 'PRITZKER-8581' });
+  assert.deepEqual(canonicalRoom('PRITZKER', '8581'), { code: 'PRITZKER', room: '8581', id: 'PRITZKER-8581' });
+  // the rest of FRANZ is untouched
+  assert.deepEqual(canonicalRoom('FRANZ', '6461'), { code: 'FRANZ', room: '6461', id: 'FRANZ-6461' });
+  assert.deepEqual(canonicalRoom('BOELTER', '3400'), { code: 'BOELTER', room: '3400', id: 'BOELTER-3400' });
+  for (const [id, t] of Object.entries(ROOM_MERGE)) assert.notEqual(id, makeClassroomId(t.code, t.room));
 });

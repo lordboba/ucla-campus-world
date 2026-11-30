@@ -14,7 +14,7 @@ import path from 'node:path';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import type { Classroom } from '../../shared/types.ts';
 import {
-  CODE_MERGE, SKIP_CODES, SOC_DETAIL_BASE, extractOptionsJson, makeClassroomId, parseGridEntry, parseSocDetail,
+  SKIP_CODES, SOC_DETAIL_BASE, canonicalRoom, extractOptionsJson, parseGridEntry, parseSocDetail,
   socCacheName, socDetailUrl, socTermOrder, type SocDetail,
 } from './classrooms-lib.ts';
 
@@ -63,7 +63,7 @@ export async function enrichFromSocDetail(classrooms: Classroom[], opts: SocOpti
   for (const e of extractOptionsJson(opts.gridHtml, 'classroom_autocomplete')) {
     const g = parseGridEntry(e);
     if (!g || SKIP_CODES.has(g.buildingCode)) continue;
-    const id = makeClassroomId(CODE_MERGE[g.buildingCode] ?? g.buildingCode, g.room);
+    const { id } = canonicalRoom(g.buildingCode, g.room);
     values.set(id, [...(values.get(id) ?? []), e.value]);
   }
 

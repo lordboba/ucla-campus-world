@@ -8,6 +8,11 @@
 //              storey counts and adds basement levels (placement-lib.ts applyFloorEvidence). Tagged or
 //              overridden counts are never silently changed: a conflict is reported and the run fails
 //   door     : deterministic corridor slot per building floor (placement-lib.ts assignDoors)
+//   enterable: osmBuildingId always names a building the game can enter (placement-lib.ts isEnterable, the
+//              client's isEnterable rule): a ground-level outline with a door. The server picks Class Rush
+//              targets among rooms with an osmBuildingId and checks claims against it. A room matched by the
+//              name of a building:part goes to the outline containing the part; anything else that resolves to
+//              a non-enterable building is a reported problem (coverage fails) - never a silent stand-in.
 //
 // Called by `npm run classrooms` (after scraping), `npm run classrooms:match` and at the end of `npm run osm`
 // (when world/classrooms.json exists), so whichever step runs last the published files agree. The step is
@@ -136,7 +141,7 @@ export async function applyPlacement(classrooms: Classroom[]): Promise<{ stats: 
     const b = buildingOf(c, zoneById, file);
     const label = c.osmBuildingId ? `${c.osmBuildingId} ${b?.name ?? ''}`.trim() : `${c.offCampusId} (${b?.id ?? '?'}) ${b?.name ?? ''}`.trim();
     res.buildings[label] = (res.buildings[label] ?? 0) + 1;
-    const how = p.matched ? `${p.method}: "${p.matched}"` : p.method;
+    const how = (p.matched ? `${p.method}: "${p.matched}"` : p.method) + (p.part ? ` (named building:part ${p.part}, placed in its outline)` : '');
     if (!res.methods.includes(how)) res.methods.push(how);
     if (p.method.startsWith('override:code')) usedCodeOverrides.add(c.buildingCode);
     const prev = stats.matchedCodes[c.buildingCode];
