@@ -1,16 +1,16 @@
 {
- "generatedAt": "2026-11-30T21:04:32.540Z",
- "verifiedCandidates": 245,
- "published": 244,
- "places": 142,
+ "generatedAt": "2026-11-30T21:12:06.366Z",
+ "verifiedCandidates": 256,
+ "published": 252,
+ "places": 145,
  "byCategory": {
-  "architecture": 43,
-  "culture": 41,
-  "history": 80,
+  "architecture": 47,
+  "culture": 43,
+  "history": 81,
   "housing": 33,
   "legend": 2,
   "olympics": 11,
-  "science": 14,
+  "science": 15,
   "sports": 20
  },
  "legendFacts": [
@@ -52,6 +52,11 @@
    "candidates": 20,
    "published": 20,
    "dropped": 0
+  },
+  "scope-additions.json": {
+   "candidates": 11,
+   "published": 8,
+   "dropped": 3
   },
   "south-campus-science.json": {
    "candidates": 20,
@@ -119,6 +124,24 @@
  ],
  "dropped": [
   {
+   "id": "jackie-robinson-stadium-sawtelle-field",
+   "file": "scope-additions.json",
+   "placeName": "Jackie Robinson Stadium",
+   "reason": "unplaced: unknown zone \"jrs\""
+  },
+  {
+   "id": "jackie-robinson-stadium-namesake-pardee",
+   "file": "scope-additions.json",
+   "placeName": "Jackie Robinson Stadium",
+   "reason": "unplaced: unknown zone \"jrs\""
+  },
+  {
+   "id": "jackie-robinson-stadium-dodgers-dedication",
+   "file": "scope-additions.json",
+   "placeName": "Jackie Robinson Stadium",
+   "reason": "unplaced: unknown zone \"jrs\""
+  },
+  {
    "id": "landfair-opened-fall-2014",
    "file": "dorms-b.json",
    "placeName": "Landfair",
@@ -126,6 +149,9 @@
   }
  ],
  "warnings": [
+  "fox-village-1931-percy-parke-lewis: matched by position only: \"Fox Westwood Village Theater\" -> way/425181743 (6 m)",
+  "fox-village-170-foot-tower: matched by position only: \"Fox Westwood Village Theater\" -> way/425181743 (6 m)",
+  "fox-village-directors-buy-2024: matched by position only: \"Fox Westwood Village Theater\" -> way/425181743 (6 m)",
   "boelter-3420-first-internet-message: room BOELTER-3420 is not in classrooms.json (not a registrar classroom): placed at Boelter Hall without classroomId",
   "boelter-3420-kleinrock-heritage-site: room BOELTER-3420 is not in classrooms.json (not a registrar classroom): placed at Boelter Hall without classroomId",
   "sunset-canyon-rec-1984-olympic-training / wooden-center-1984-olympics: same claim at two places, both kept (each is the only fact of its place)"
@@ -135,7 +161,7 @@
   "classroomBuildingsWithoutFact": [],
   "landmarksWithoutFact": [],
   "total": {
-   "published": 244,
+   "published": 252,
    "target": 80,
    "short": 0
   }
@@ -175,6 +201,22 @@
    "facts": 2
   },
   {
+   "placeId": "place/bruin-theater",
+   "name": "Bruin Theater",
+   "zone": "ucla",
+   "pos": [
+    -263.3,
+    912.9
+   ],
+   "methods": [
+    "OSM node/661469395 \"Bruin Theater\" (amenity=cinema)"
+   ],
+   "placeNames": [
+    "Bruin Theater"
+   ],
+   "facts": 2
+  },
+  {
    "placeId": "place/bruin-walk",
    "name": "Bruin Walk",
    "zone": "ucla",
@@ -204,7 +246,7 @@
    "placeNames": [
     "Dickson Court"
    ],
-   "facts": 1
+   "facts": 2
   },
   {
    "placeId": "place/dickson-court-flagpole",
@@ -1517,6 +1559,22 @@
    "facts": 1
   },
   {
+   "placeId": "way/422876557",
+   "name": "UCLA South Campus Cogen Project",
+   "zone": "ucla",
+   "pos": [
+    -263.3,
+    424.5
+   ],
+   "methods": [
+    "building name \"UCLA South Campus Cogen Project\""
+   ],
+   "placeNames": [
+    "Cogeneration Plant"
+   ],
+   "facts": 1
+  },
+  {
    "placeId": "way/422876563",
    "name": "De Neve Fir",
    "zone": "ucla",
@@ -2041,12 +2099,13 @@
     -239.8
    ],
    "methods": [
+    "building name \"Royce Hall\"",
     "registrarCode ROYCE"
    ],
    "placeNames": [
     "Royce Hall"
    ],
-   "facts": 9
+   "facts": 10
   },
   {
    "placeId": "way/422876637",
@@ -2223,6 +2282,22 @@
     "Glenrock"
    ],
    "facts": 2
+  },
+  {
+   "placeId": "way/425181743",
+   "name": "Building",
+   "zone": "ucla",
+   "pos": [
+    -251.6,
+    918.8
+   ],
+   "methods": [
+    "nearest building to hint lat/lon (6 m)"
+   ],
+   "placeNames": [
+    "Fox Westwood Village Theater"
+   ],
+   "facts": 3
   },
   {
    "placeId": "way/44631351",
