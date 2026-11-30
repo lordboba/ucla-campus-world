@@ -1,5 +1,7 @@
-// Landmarks: hand-built models (Blender → GLB, see tools/blender/) that replace the
-// extruded OSM block of a specific building. The OSM footprint still provides the
+// Landmarks: procedural Blender models (tools/blender/buildings/*.py built with the ucla_arch kit,
+// exported by `tools/blender/arch build <spec> --export`) that replace the extruded OSM block of a
+// specific building. Each export writes models/<slug>.glb plus ./landmarks/<slug>.json, which is
+// picked up here automatically. The OSM footprint still provides the
 // building's collision, label, entrances and interior; the landmark adds the model,
 // extra solids for its grounds (hedges, stair walls) and a walkable height field
 // for stairs and landings.
@@ -12,6 +14,20 @@ import type { ZoneId } from '../../../shared/types.ts';
 /** Axis-aligned solid: [minX, maxX, minZ, maxZ, top]. */
 export type Solid = [number, number, number, number, number];
 
+/** Walkable height field over a rectangle: height goes h0 -> h1 as `axis` goes a0 -> a1 (clamped). */
+export interface Ramp { x0: number; x1: number; z0: number; z1: number; axis: 'x' | 'z'; a0: number; a1: number; h0: number; h1: number }
+
+/** What tools/blender/arch writes to client/src/world/landmarks/<slug>.json on export. */
+export interface LandmarkManifest {
+  slug: string;
+  name: string;
+  zone: ZoneId;
+  buildingId: string;
+  url: string;
+  solids: Solid[];
+  ramps: Ramp[];
+}
+
 export interface Landmark {
   zone: ZoneId;
   /** OSM id of the building the model replaces. */
@@ -23,39 +39,38 @@ export interface Landmark {
   groundAt(x: number, z: number): number | null;
 }
 
-// ---------------------------------------------------------------- Powell Library
-// Entrance stair on the north front (tools/blender/powell.py): 10 risers of 0.15 m between
-// z = -108.5 (foot) and z = -103.5, then a landing at +1.5 m up to the portal.
-const STAIR = { x0: 160.5, x1: 175.4, foot: -108.5, top: -103.5, landing: -100.4, height: 1.5 } as const;
-
-export function powellGround(x: number, z: number): number | null {
-  if (x < STAIR.x0 || x > STAIR.x1 || z < STAIR.foot || z > STAIR.landing) return null;
-  if (z >= STAIR.top) return STAIR.height;
-  return STAIR.height * (z - STAIR.foot) / (STAIR.top - STAIR.foot);
+export function rampHeight(r: Ramp, x: number, z: number): number | null {
+  if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) return null;
+  const a = r.axis === 'x' ? x : z;
+  const t = r.a1 === r.a0 ? 1 : Math.min(1, Math.max(0, (a - r.a0) / (r.a1 - r.a0)));
+  return r.h0 + (r.h1 - r.h0) * t;
 }
 
-const lampPosts: Solid[] = [118, 132, 146].flatMap((n): Solid[] => [
-  [158.7, 159.1, -n - 0.2, -n + 0.2, 4.9],
-  [176.2, 176.6, -n - 0.2, -n + 0.2, 4.9],
-]);
+export function landmarkFromManifest(m: LandmarkManifest): Landmark {
+  return {
+    zone: m.zone,
+    buildingId: m.buildingId,
+    url: m.url,
+    solids: m.solids,
+    groundAt(x, z) {
+      let best: number | null = null;
+      for (const r of m.ramps) {
+        const h = rampHeight(r, x, z);
+        if (h !== null && (best === null || h > best)) best = h;
+      }
+      return best;
+    },
+  };
+}
 
-export const POWELL: Landmark = {
-  zone: 'ucla',
-  buildingId: 'way/422876626',
-  url: 'models/powell.glb',
-  solids: [
-    [134.4, 159.9, -103.87, -99.0, 1.3],   // hedge, west of the stair
-    [176.0, 201.4, -103.87, -99.0, 1.3],   // hedge, east of the stair
-    [159.9, 160.5, -108.95, -100.4, 2.25], // stair cheek walls
-    [175.4, 176.0, -108.95, -100.4, 2.25],
-    [165.4, 166.45, -101.2, -100.4, 9.0],  // portal piers
-    [169.45, 170.5, -101.2, -100.4, 9.0],
-    ...lampPosts,
-  ],
-  groundAt: powellGround,
-};
+// Every exported building drops a manifest next to this file; nothing to register by hand.
+const manifests = import.meta.glob<LandmarkManifest>('./landmarks/*.json', { eager: true, import: 'default' });
 
-export const LANDMARKS: Landmark[] = [POWELL];
+export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => landmarkFromManifest(manifests[k]));
+
+export function landmarkById(buildingId: string): Landmark | undefined {
+  return LANDMARKS.find((l) => l.buildingId === buildingId);
+}
 
 export function landmarksFor(zone: ZoneId, buildingIds: Iterable<string>): Landmark[] {
   const ids = new Set(buildingIds);

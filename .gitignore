@@ -5,3 +5,6 @@ data/raw/
 .DS_Store
 client/.shots/
 .shots/
+tools/blender/.out/
+tools/blender/.cache/
+__pycache__/
