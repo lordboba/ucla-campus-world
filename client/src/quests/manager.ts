@@ -5,7 +5,7 @@
 //
 // Free roam is the default: a fresh manager shows nothing, starts nothing and sends nothing until the player
 // asks for it. Every run can be dropped instantly (abandon() + undoAbandon()).
-import type { GameState } from '../../../shared/types.ts';
+import type { GameState, ZoneId } from '../../../shared/types.ts';
 import type { Waypoint } from '../core/events.ts';
 import {
   abandonQuest, advanceQuest, classRushPlan, COSMETIC_REWARDS, currentObjective, generateBearTag, generateDormMoveIn,
@@ -41,7 +41,7 @@ export interface ToastOptions {
 
 /** Structurally identical to `Waypoint` in client/src/core/events.ts (checked at compile time below). */
 export interface QuestWaypoint {
-  x: number; z: number; label: string; zone: 'ucla' | 'rosebowl';
+  x: number; z: number; label: string; zone: ZoneId;
   buildingId?: string; classroomId?: string; floor?: number; room?: string; rush?: boolean;
 }
 /** Compile-time proof that a QuestWaypoint can be handed to Game.setWaypoint. */
@@ -153,7 +153,7 @@ const TICK_MS = 1000;
 const POSITION_MS = 250;
 const SOLO_GENERATED: readonly QuestId[] = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-move-in', 'swing-trials', 'landmark-tour', 'tunnel-survey'];
 
-export interface PlayerPosition { zone: 'ucla' | 'rosebowl'; x: number; z: number; /** metres above local ground */ agl?: number }
+export interface PlayerPosition { zone: ZoneId; x: number; z: number; /** metres above local ground */ agl?: number }
 
 /**
  * Wraps the injected host so that a throwing hook (a bug in the game's toast / waypoint / avatar code) is

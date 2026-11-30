@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import type { Building, FactFile, FactPlace } from '../../shared/types.ts';
+import type { Building, FactFile, FactPlace, ZoneId } from '../../shared/types.ts';
 import { nearestOnRing, pointInRing } from './osm-geo.ts';
 import {
   CATEGORIES, CLASSROOM_GAP_MIN_ROOMS, FACT_SOURCE_HOSTS, LIMITS, LORE_WORDING, PLACE_OVERRIDES, REQUIRED_LANDMARKS, TARGET_TOTAL,
@@ -158,7 +158,7 @@ test('published facts.json: schema', () => {
   for (const p of file.places) {
     assert.deepEqual(Object.keys(p).filter(k => !placeKeys.has(k)), [], `place ${p.id}: unknown keys`);
     assert.ok(typeof p.id === 'string' && typeof p.name === 'string' && p.name.trim().length > 0, `place ${p.id}`);
-    assert.ok(p.zone === 'ucla' || p.zone === 'rosebowl', `place ${p.id}: zone`);
+    assert.ok(p.zone === 'ucla' || p.zone === 'rosebowl' || p.zone === 'jrs', `place ${p.id}: zone`);
     assert.ok(Array.isArray(p.pos) && p.pos.length === 2 && p.pos.every(v => typeof v === 'number' && Number.isFinite(v)), `place ${p.id}: pos`);
     assert.match(p.id, /^((way|relation)\/\d+|place\/[a-z0-9]+(-[a-z0-9]+)*)$/, `place ${p.id}: id`);
   }
@@ -201,7 +201,7 @@ test('published facts.json: every placeId resolves, every place is used and lies
 });
 
 test('published facts.json: building / dorm / classroom references exist', () => {
-  const buildings = { ucla: new Map(ctx.zones.ucla.buildings.map(b => [b.id, b])), rosebowl: new Map(ctx.zones.rosebowl.buildings.map(b => [b.id, b])) };
+  const buildings = Object.fromEntries(Object.values(ctx.zones).map(z => [z.id, new Map(z.buildings.map(b => [b.id, b]))])) as Record<ZoneId, Map<string, Building>>;
   const dorms = new Map(ctx.dorms.dorms.map(d => [d.id, d]));
   const rooms = new Map(ctx.classrooms.classrooms.map(c => [c.id, c]));
   for (const p of file.places) {
@@ -303,6 +303,38 @@ test('published facts.json: the required landmarks have facts', () => {
   assert.ok(village.every(f => placeById.get(f.placeId)!.zone === 'ucla'));
   assert.deepEqual(computeGaps(file, ctx).landmarksWithoutFact, []);
   assert.equal(REQUIRED_LANDMARKS.length, 11);
+});
+
+test('published facts.json: scope additions - Westwood theaters, Jackie Robinson Stadium (zone jrs), the maintenance tunnels', () => {
+  const fox = ctx.zones.ucla.buildings.find(b => b.id === 'way/425181752')!, bruin = ctx.zones.ucla.buildings.find(b => b.id === 'way/425181743')!;
+  assert.equal(fox.name, 'Fox Westwood Village Theater');
+  assert.equal(bruin.name, 'Bruin Theater');
+  const foxFacts = factsAt(p => p.id === 'way/425181752' && p.zone === 'ucla' && p.buildingId === fox.id);
+  assert.deepEqual(foxFacts.map(f => f.id).sort(), ['fox-village-170-foot-tower', 'fox-village-1931-percy-parke-lewis', 'fox-village-directors-buy-2024']);
+  assert.ok(foxFacts.every(f => placeById.get(f.placeId)!.name === 'Fox Westwood Village Theater'));
+  const bruinFacts = factsAt(p => p.id === 'way/425181743' && p.zone === 'ucla' && p.buildingId === bruin.id);
+  assert.deepEqual(bruinFacts.map(f => f.id).sort(), ['bruin-theater-once-upon-a-time', 'bruin-theater-s-charles-lee-1937']);
+  assert.ok(bruinFacts.every(f => placeById.get(f.placeId)!.name === 'Bruin Theater'));
+  // no theater fact is left on the wrong side of Broxton Avenue
+  for (const f of file.facts) if (/^fox-village-/.test(f.id)) assert.equal(f.placeId, fox.id, f.id);
+
+  // Jackie Robinson Stadium lives in its own zone
+  const stadium = ctx.zones.jrs.buildings.find(b => b.name === 'Jackie Robinson Stadium');
+  assert.ok(stadium, 'jrs.json has the stadium');
+  const jrsFacts = factsAt(p => p.zone === 'jrs');
+  assert.deepEqual(jrsFacts.map(f => f.id).sort(), ['jackie-robinson-stadium-dodgers-dedication', 'jackie-robinson-stadium-namesake-pardee', 'jackie-robinson-stadium-sawtelle-field']);
+  for (const f of jrsFacts) {
+    const p = placeById.get(f.placeId)!;
+    assert.equal(p.name, 'Jackie Robinson Stadium');
+    assert.equal(p.buildingId, stadium!.id);
+    assert.equal(f.category, 'sports');
+  }
+  assert.ok(file.facts.filter(f => /^jackie-robinson-stadium-/.test(f.id)).every(f => placeById.get(f.placeId)!.zone === 'jrs'), 'no stadium fact outside zone jrs');
+
+  const tunnels = file.facts.find(f => f.id === 'ucla-six-mile-maintenance-tunnels');
+  assert.ok(tunnels, 'the maintenance-tunnels fact is published');
+  assert.equal(placeById.get(tunnels!.placeId)!.zone, 'ucla');
+  assert.match(tunnels!.text, /tunnel/i);
 });
 
 test('published facts.json is exactly what the pipeline builds from data/facts/verified (only verified facts are published)', () => {

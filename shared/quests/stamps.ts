@@ -68,7 +68,8 @@ export function buildStampBook(data: QuestData): StampBook {
   };
   const link = (m: Map<string, string[]>, id: string, k: string): void => { const l = m.get(id); if (l) { if (!l.includes(k)) l.push(k); } else m.set(id, [k]); };
 
-  for (const zone of [data.zones.ucla, data.zones.rosebowl]) {
+  // every published zone that is loaded (ucla, rosebowl, jrs): same rule as client/src/facts/catalog.ts
+  for (const zone of [data.zones.ucla, data.zones.rosebowl, data.zones.jrs]) {
     for (const b of zone?.buildings ?? []) {
       if (!b.name || b.kind === 'part') continue;
       const k = add('building', b.id);

@@ -19,24 +19,26 @@ interface Wanted {
   zone?: ZoneId;
   /** Classroom the landmark is, when it is a room. */
   classroomId?: string;
-  blurb: string;
 }
 
+// No descriptive blurbs here on purpose: every statement about a landmark shown to the player must come from a
+// verified fact in world/facts.json (the Landmarks tab prints the title of a fact the player has discovered
+// there, see almanacView.buildLandmarkView), never from text written from memory.
 const WANTED: readonly Wanted[] = [
-  { id: 'royce-hall', name: 'Royce Hall', match: /^royce hall$/i, blurb: 'Twin-towered concert hall on Dickson Plaza' },
-  { id: 'powell-library', name: 'Powell Library', match: /^powell library/i, blurb: 'The undergraduate library facing Royce' },
-  { id: 'janss-steps', name: 'Janss Steps', match: /^janss steps$/i, blurb: 'The original grand entrance to campus' },
-  { id: 'bruin-bear', name: 'Bruin Bear', match: /^(the )?bruin bear$/i, blurb: 'The bronze bear in Bruin Plaza' },
-  { id: 'inverted-fountain', name: 'Inverted Fountain', match: /^inverted fountain$/i, blurb: 'Water flows inward, not up' },
-  { id: 'pauley-pavilion', name: 'Pauley Pavilion', match: /pauley pavilion/i, blurb: 'Home court of Bruin basketball' },
-  { id: 'boelter-3420', name: 'Boelter 3420', match: /^boelter hall$/i, classroomId: 'BOELTER-3420', blurb: 'The room where the first ARPANET message was sent' },
-  { id: 'fox-theater', name: 'Fox Westwood Village Theater', match: /^fox (westwood )?(village )?theat/i, blurb: 'Westwood’s white-towered movie palace' },
-  { id: 'rose-bowl', name: 'Rose Bowl', match: /^rose bowl( stadium)?$/i, zone: 'rosebowl', blurb: 'UCLA football’s home in Pasadena' },
-  { id: 'jackie-robinson-stadium', name: 'Jackie Robinson Stadium', match: /^jackie robinson stadium$/i, blurb: 'Bruin baseball’s ballpark' },
+  { id: 'royce-hall', name: 'Royce Hall', match: /^royce hall$/i },
+  { id: 'powell-library', name: 'Powell Library', match: /^powell library/i },
+  { id: 'janss-steps', name: 'Janss Steps', match: /^janss steps$/i },
+  { id: 'bruin-bear', name: 'Bruin Bear', match: /^(the )?bruin bear$/i },
+  { id: 'inverted-fountain', name: 'Inverted Fountain', match: /^inverted fountain$/i },
+  { id: 'pauley-pavilion', name: 'Pauley Pavilion', match: /pauley pavilion/i },
+  { id: 'boelter-3420', name: 'Boelter 3420', match: /^boelter hall$/i, classroomId: 'BOELTER-3420' },
+  { id: 'fox-theater', name: 'Fox Westwood Village Theater', match: /^fox (westwood )?(village )?theat/i },
+  { id: 'rose-bowl', name: 'Rose Bowl', match: /^rose bowl( stadium)?$/i, zone: 'rosebowl' },
+  { id: 'jackie-robinson-stadium', name: 'Jackie Robinson Stadium', match: /^jackie robinson stadium$/i, zone: 'jrs' },
   // same ids as shared/quests' landmark rules, so 'landmark:<id>' keys agree between the two stamp books
-  { id: 'jackie-robinson-field', name: 'Jackie Robinson Field', match: /^jackie robinson (memorial )?field/i, zone: 'rosebowl', blurb: 'Ballfield in Brookside Park, beside the Rose Bowl' },
-  { id: 'founders-rock', name: 'Founders’ Rock', match: /^founders.? rock/i, zone: 'ucla', blurb: 'The boulder that marks the founding of the campus' },
-  { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', match: /murphy sculpture garden/i, zone: 'ucla', blurb: 'Open-air sculpture on North Campus' },
+  { id: 'jackie-robinson-field', name: 'Jackie Robinson Field', match: /^jackie robinson (memorial )?field/i, zone: 'rosebowl' },
+  { id: 'founders-rock', name: 'Founders’ Rock', match: /^founders.? rock/i, zone: 'ucla' },
+  { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', match: /murphy sculpture garden/i, zone: 'ucla' },
 ];
 
 function slug(s: string): string {
@@ -56,7 +58,7 @@ export function buildLandmarks(src: LandmarkSources): { landmarks: LandmarkDef[]
 
   for (const w of WANTED) {
     let def: LandmarkDef | null = null;
-    const base = { id: w.id, name: w.name, blurb: w.blurb };
+    const base = { id: w.id, name: w.name };
     const okZone = (z: ZoneId): boolean => !w.zone || w.zone === z;
     // 1. a fact place tied to the classroom (most precise for rooms)
     if (w.classroomId) {

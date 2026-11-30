@@ -257,9 +257,12 @@ describe('Royce Hall specifics', () => {
   it('exposes the tower asymmetry and the two towers differ', () => {
     expect(m.asymmetry).toBe(royceAsymmetry);
     expect(royceAsymmetry.description.length).toBeGreaterThan(40);
-    expect(royceAsymmetry.description).toMatch(/nearly symmetrical/);
-    expect(royceAsymmetry.sourceFactId).toBe('royce-hall-towers-near-symmetry');
-    expect(royceAsymmetry.sourceQuote).toMatch(/near-symmetry/);
+    // wording limited to the verified fact: Royce is modelled after Sant'Ambrogio, whose towers are unequal;
+    // nothing may claim that Royce's own towers differ or that an imperfection legend exists
+    expect(royceAsymmetry.description).toMatch(/Sant'Ambrogio/);
+    expect(royceAsymmetry.description).not.toMatch(/nearly symmetrical|imperfect|Royce Hall's (twin )?towers are/i);
+    expect(royceAsymmetry.sourceFactId).toBe('royce-model-santambrogio-unequal-towers');
+    expect(royceAsymmetry.modelNote).toMatch(/not a documented feature/);
     // near-symmetry: same number of tiers and same overall belfry height, different arrangement
     const sum = (t: { height: number }[]): number => t.reduce((a, x) => a + x.height, 0);
     expect(royceAsymmetry.westTower.tiers.length).toBe(royceAsymmetry.eastTower.tiers.length);

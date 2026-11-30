@@ -2,10 +2,11 @@
 // Real part: tunnel-like ways from the cached raw OSM tiles of zone 'ucla' (data/raw/osm, shared with `npm run osm`).
 // Procedural part: an imagined utility-tunnel network (see tunnels-lib.ts) - NOT the real UCLA tunnel layout.
 // Run: npm run tunnels   (after `npm run osm`; reads client/public/world/ucla.json)
-import { readFileSync, statSync, writeFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { TunnelFile, Zone } from '../../shared/types.ts';
+import { writeFileAtomic } from './atomic.ts';
 import { fetchBBox } from './osm-fetch.ts';
 import { ZONES } from './osm.ts';
 import { buildTunnelFile, extractOsmTunnels, validateTunnels, type BuildResult, type OsmTunnelExtract } from './tunnels-lib.ts';
@@ -66,7 +67,7 @@ async function main() {
     for (const p of problems.slice(0, 40)) console.error('[tunnels] PROBLEM ' + p);
     process.exitCode = 1;
   }
-  writeFileSync(TUNNEL_FILE, serialize(file));
+  writeFileAtomic(TUNNEL_FILE, serialize(file));
   log(`[tunnels] wrote ${TUNNEL_FILE} (${(statSync(TUNNEL_FILE).size / 1024).toFixed(1)} kB)`);
 }
 

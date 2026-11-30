@@ -11,6 +11,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSy
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ClassroomFile, DormFile, FactFile, PoiFile, XZ, Zone, ZoneId } from '../../shared/types.ts';
+import { writeFileAtomic } from './atomic.ts';
 import { ZONES } from './osm.ts';
 import { r1 } from './osm-geo.ts';
 import { loadCachedOsm } from './pois-lib.ts';
@@ -118,7 +119,7 @@ function main() {
 
   const file = stamp<FactFile>(FACTS_FILE, built.file);
   mkdirSync(dirname(FACTS_FILE), { recursive: true });
-  writeFileSync(FACTS_FILE, JSON.stringify(file));
+  writeFileAtomic(FACTS_FILE, JSON.stringify(file));
 
   const report = stamp<{ generatedAt: string }>(REPORT_FILE, {
     verifiedCandidates: built.candidates,

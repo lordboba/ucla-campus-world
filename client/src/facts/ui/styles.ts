@@ -12,7 +12,7 @@ export const FACTS_CSS = `
 .fx-hidden { display: none !important; }
 
 /* ---------- fact card ---------- */
-.fx-card-layer { position: absolute; right: 12px; top: 212px; width: min(350px, calc(100vw - 24px)); pointer-events: none !important; z-index: 5; }
+.fx-card-layer { position: absolute; right: 12px; top: 212px; width: min(350px, calc(100vw - 24px)); pointer-events: none !important; z-index: 3; } /* above the HUD, below the full map (4), the menu (5) and modals */
 .fx-card { pointer-events: auto; position: relative; overflow: hidden; background: rgba(15, 28, 44, 0.93);
   border: 1px solid rgba(255, 209, 0, 0.55); border-radius: 14px; padding: 12px 14px 15px; box-shadow: 0 8px 28px rgba(0, 0, 0, 0.4);
   user-select: text; -webkit-user-select: text; animation: fx-card-in 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2); }
@@ -33,6 +33,7 @@ export const FACTS_CSS = `
 .fx-card-title { margin: 2px 0 5px; font-size: 18px; line-height: 1.22; font-weight: 800; color: var(--fx-gold); overflow-wrap: anywhere; }
 .fx-legend-card .fx-card-title { color: #d9ccff; }
 .fx-card-text { margin: 0; font-size: 14px; line-height: 1.45; overflow-wrap: anywhere; }
+.fx-card-tap { display: none; font-size: 12px; opacity: 0.75; }
 .fx-card-foot { margin-top: 9px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; font-size: 12px; }
 .fx-src { color: #9fd0f5; text-decoration: underline; text-underline-offset: 2px; padding: 4px 0; display: inline-block; overflow-wrap: anywhere; }
 .fx-src:hover { color: #fff; }
@@ -42,8 +43,17 @@ export const FACTS_CSS = `
 .fx-card-timer i { display: block; height: 100%; width: 100%; background: var(--fx-gold); transform-origin: left center; transform: scaleX(1); }
 .fx-legend-card .fx-card-timer i { background: #b094ff; }
 @media (max-width: 700px) {
-  .fx-card-layer { left: 12px; right: 12px; top: 240px; width: auto; }
-  .fx-card-title { font-size: 17px; }
+  /* phones: below the HUD rows / guide bar; a card starts as a two-line banner and opens when tapped
+     (or at once when the player pressed Use on a plaque), so it never hides the avatar unasked */
+  .fx-card-layer { left: 12px; right: 12px; top: calc(var(--gp-top, 192px) + var(--gp-h, 0px) + 40px); width: auto; }
+  .fx-card { padding: 9px 12px 11px; }
+  .fx-card-title { font-size: 16px; }
+  .fx-card:not(.fx-open) { cursor: pointer; }
+  .fx-card:not(.fx-open) .fx-card-text, .fx-card:not(.fx-open) .fx-card-foot { display: none; }
+  .fx-card:not(.fx-open) .fx-card-tap { display: block; }
+  .fx-card:not(.fx-open) .fx-card-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx-card-place { margin-top: 5px; }
+  .fx-hud-btn b { display: none; }
 }
 
 /* ---------- HUD button ---------- */
@@ -177,6 +187,14 @@ export const FACTS_CSS = `
 .fx-plaque dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
 .fx-plaque-note { font-size: 11px; opacity: 0.7; margin-top: 8px; font-style: italic; }
 .fx-plaque-src { display: inline-block; margin-top: 8px; font-size: 12px; color: #f1d9a0; opacity: 0.85; padding: 3px 0; }
+
+/* ---------- info plaque pop-up (lobby plaques) ---------- */
+.fx-plaque-pop { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 6; display: flex; flex-direction: column; gap: 8px; align-items: stretch; pointer-events: auto; }
+.fx-plaque-pop-note { font-size: 11.5px; line-height: 1.35; background: rgba(15, 28, 44, 0.9); border-radius: 8px; padding: 6px 10px; max-width: min(340px, 92vw); }
+.fx-plaque-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.fx-plaque-actions button { background: rgba(15, 28, 44, 0.92); border: 1px solid rgba(255, 255, 255, 0.3); color: var(--fx-txt); border-radius: 9px; padding: 8px 14px; font-size: 13px; cursor: pointer; font-family: inherit; }
+.fx-plaque-actions button.fx-primary { background: var(--fx-gold); color: #1b1b1b; border-color: transparent; font-weight: 700; }
+@media (max-width: 700px) { .fx-plaque-pop { top: 44%; } }
 `;
 
 /** Adds the stylesheet to the document once. */

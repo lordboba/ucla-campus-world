@@ -10,7 +10,7 @@ export const ARRIVE_RADIUS = 5;
 /** Within this distance of a building waypoint's door the guide says "press E". */
 export const DOOR_RADIUS = 6;
 
-export const ZONE_LABEL: Record<ZoneId, string> = { ucla: 'UCLA', rosebowl: 'the Rose Bowl' };
+export const ZONE_LABEL: Record<ZoneId, string> = { ucla: 'UCLA', rosebowl: 'the Rose Bowl', jrs: 'Jackie Robinson Stadium' };
 
 /** Entrance of `b` nearest to (x, z); falls back to the centroid for buildings without entrances. */
 export function nearestEntrance(b: Pick<Building, 'entrances' | 'centroid'>, x: number, z: number): XZ {

@@ -73,6 +73,7 @@ export interface LandmarkDef {
   buildingId?: string;
   classroomId?: string;
   poiId?: string;
+  /** Accepted for compatibility with shared/quests' LandmarkRef but never displayed (unsourced free text). */
   blurb?: string;
 }
 

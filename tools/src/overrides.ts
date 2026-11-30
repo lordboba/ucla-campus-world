@@ -4,6 +4,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { ZoneId } from '../../shared/types.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const BUILDING_OVERRIDES_FILE = resolve(ROOT, 'data/building-overrides.json');
@@ -12,6 +13,7 @@ export const CLASSROOM_OVERRIDES_FILE = resolve(ROOT, 'data/classroom-overrides.
 /** One row of data/building-overrides.json (keyed by Building.id). */
 export interface BuildingOverride {
   label?: string;          // human-readable label of the row (not used by code)
+  zone?: ZoneId;           // zone whose file carries the building; default 'ucla'
   name?: string;           // display name for the building
   levels?: number;         // numbered floors 1..levels
   basementLevels?: number; // floors below floor 1
@@ -42,6 +44,7 @@ export interface ClassroomOverridesFile {
 }
 
 const OSM_ID = /^(way|relation)\/\d+(#\d+)?$/;
+const OVERRIDE_ZONES: readonly ZoneId[] = ['ucla', 'rosebowl', 'jrs'];
 const isText = (v: unknown): v is string => typeof v === 'string' && v.trim().length >= 10;
 const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
 
@@ -58,6 +61,7 @@ export function validateBuildingOverrides(f: BuildingOverridesFile): string[] {
     if (o.levels != null && !(isInt(o.levels) && o.levels >= 1 && o.levels <= 60)) errs.push(`${id}: levels`);
     if (o.basementLevels != null && !(isInt(o.basementLevels) && o.basementLevels >= 1 && o.basementLevels <= 6)) errs.push(`${id}: basementLevels`);
     if (o.name != null && !o.name.trim()) errs.push(`${id}: empty name`);
+    if (o.zone != null && !OVERRIDE_ZONES.includes(o.zone)) errs.push(`${id}: unknown zone`);
     if (o.ignoreOsmHeight != null && typeof o.ignoreOsmHeight !== 'boolean') errs.push(`${id}: ignoreOsmHeight`);
   }
   return errs;
@@ -105,13 +109,16 @@ function readJson<T>(file: string): T | undefined {
   return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) as T : undefined;
 }
 
-/** Load + validate data/building-overrides.json (throws on an invalid table; empty when the file is absent). */
-export function loadBuildingOverrides(file = BUILDING_OVERRIDES_FILE): Record<string, BuildingOverride> {
+/**
+ * Load + validate data/building-overrides.json (throws on an invalid table; empty when the file is absent).
+ * Returns the rows of one zone (a row without a `zone` field belongs to 'ucla').
+ */
+export function loadBuildingOverrides(file = BUILDING_OVERRIDES_FILE, zone: ZoneId = 'ucla'): Record<string, BuildingOverride> {
   const f = readJson<BuildingOverridesFile>(file);
   if (!f) return {};
   const errs = validateBuildingOverrides(f);
   if (errs.length) throw new Error(`${file}: ${errs.join('; ')}`);
-  return f.buildings;
+  return Object.fromEntries(Object.entries(f.buildings).filter(([, o]) => (o.zone ?? 'ucla') === zone));
 }
 
 /** Load + validate data/classroom-overrides.json (throws on an invalid table; empty when the file is absent). */

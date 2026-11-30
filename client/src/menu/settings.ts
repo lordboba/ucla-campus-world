@@ -2,10 +2,10 @@
 // Persisted in localStorage ("ucw.settings"); pure helpers are unit tested.
 // SettingsApplier pushes the values into the engine:
 //   sensitivity  → player.sensitivity (PlayerController multiplies mouse/touch look by it)
-//   drawDistance → fog near/far of exterior scenes + camera far plane (+ sky dome scale so it stays inside the frustum)
-//   quality      → upper bound of the adaptive pixel ratio (core/quality.ts AdaptiveResolution)
+// Graphics (preset, resolution, draw distance, shadows ...) are NOT stored here any more: they live in
+// perf/settings.ts (QualitySettings, keys "ucw.quality.*") and are applied by Game.applyQuality(); the
+// drawDistance / quality fields and their pure helpers below are kept only so old saved settings parse.
 
-import type * as THREE from 'three';
 import type { GameplayHost } from '../game/host.ts';
 
 export type Quality = 'low' | 'medium' | 'high';
@@ -79,15 +79,11 @@ function defaultStorage(): KeyValueStore | null {
   try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
 }
 
-/** The private fields of AdaptiveResolution this file falls back to when it has no setMaxRatio(). */
-interface AdaptiveInternals { ratio: number; max?: number; opts?: { fixedRatio: number | null }; setMaxRatio?(max: number): void; }
-
 export class SettingsApplier {
   private offs: Array<() => void> = [];
 
   constructor(private host: GameplayHost, private store: SettingsStore) {
     this.offs.push(store.onChange((_s, changed) => this.apply(changed)));
-    this.offs.push(host.bus.on('scene:changed', () => this.applyView()));
     this.apply(store.get());
   }
 
@@ -96,32 +92,5 @@ export class SettingsApplier {
   apply(changed: Partial<Settings> = this.store.get()): void {
     const s = this.store.get();
     if (changed.sensitivity !== undefined) this.host.player.sensitivity = s.sensitivity;
-    if (changed.drawDistance !== undefined) this.applyView();
-    if (changed.quality !== undefined) this.applyQuality(s.quality);
-  }
-
-  /** Fog of the active exterior scene + camera far plane. Interiors keep their own (fog-less) look. */
-  private applyView(): void {
-    const { host } = this, v = viewRange(this.store.get().drawDistance);
-    const cam = host.camera;
-    if (cam.far !== v.cameraFar) { cam.far = v.cameraFar; cam.updateProjectionMatrix(); }
-    const cur = host.scenes.current;
-    if (!cur || !cur.id.startsWith('exterior:')) return;
-    const fog = cur.scene.fog as THREE.Fog | null;
-    if (fog && 'near' in fog) { fog.near = v.fogNear; fog.far = v.fogFar; }
-    const dome = cur.scene.getObjectByName('sky')?.children.find((c) => (c as THREE.Mesh).isMesh);
-    dome?.scale.setScalar(v.skyScale);
-  }
-
-  private applyQuality(q: Quality): void {
-    const { host } = this, a = host.quality as AdaptiveInternals;
-    const max = qualityMaxRatio(q, window.devicePixelRatio || 1);
-    if (a.setMaxRatio) { a.setMaxRatio(max); return; }
-    if (a.opts?.fixedRatio != null) return; // ?res=<n> pins the resolution (tests, benchmarks)
-    a.max = max;
-    if (Math.abs(a.ratio - max) < 1e-3) return;
-    a.ratio = max; // start at the new cap; the adaptive logic lowers it again if the frame rate drops
-    host.renderer.setPixelRatio(max);
-    window.dispatchEvent(new Event('resize')); // Game.resize() re-applies the canvas size
   }
 }

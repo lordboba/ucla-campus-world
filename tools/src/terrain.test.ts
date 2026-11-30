@@ -262,9 +262,10 @@ test('gridStats: finds steps and single-node spikes', () => {
 const EXPECT: Record<ZoneId, { elevation: [number, number]; maxStep: number; maxSpike: number }> = {
   ucla: { elevation: [80, 215], maxStep: 15, maxSpike: 3 },          // measured 95.05 .. 196.85 m, step 9.88, spike 1.62
   rosebowl: { elevation: [215, 400], maxStep: 15, maxSpike: 3 },     // measured 232.97 .. 378.27 m, step 7.26, spike 0.31
+  jrs: { elevation: [90, 145], maxStep: 6, maxSpike: 2 },            // measured 103.94 .. 130.32 m, step 2.51, spike 0.60
 };
 
-for (const zoneId of ['ucla', 'rosebowl'] as ZoneId[]) {
+for (const zoneId of ['ucla', 'rosebowl', 'jrs'] as ZoneId[]) {
   const jsonPath = join(WORLD, `terrain-${zoneId}.json`);
   const load = () => {
     const file = JSON.parse(readFileSync(jsonPath, 'utf8')) as TerrainFile;

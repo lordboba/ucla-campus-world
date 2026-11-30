@@ -31,10 +31,26 @@ export const MAX_EXITS = 3;
 
 export type GenericKind = 'office' | 'lounge' | 'meeting' | 'study' | 'unit' | 'shop' | 'storage';
 
+/**
+ * A dedicated room that is not in the registrar list (e.g. the Boelter 3420 landmark lab). Its door sits in the
+ * corridor "core" between the stairs / elevator and the first classroom door, so classroom slots (Classroom.door)
+ * are left untouched. At most two per floor (north wall first, then south).
+ */
+export interface SpecialRoom {
+  /** Door key, unique in the building; also LocalState.room while inside (use a Classroom.id-like id such as "BOELTER-3420"). */
+  key: string;
+  floor: number;
+  /** Door sign: room number / short name, and the line under it. */
+  label: string;
+  sub: string;
+}
+/** X of the special doors on the north / south corridor wall (clear of the stairs alcove, the elevator and slot 0). */
+export const SPECIAL_DOOR_X: Record<-1 | 1, number> = { [-1]: 4.95, [1]: 5.3 };
+
 export interface DoorSlot {
   /** Unique within the building: Classroom.id for classrooms, `${buildingId}#${floor}:${index}` otherwise. */
   key: string;
-  kind: 'classroom' | 'generic';
+  kind: 'classroom' | 'generic' | 'special';
   classroomId?: string;
   generic?: GenericKind;
   /** Door sign, first line: the room number ("3400") or a generic name ("Office 214"). */
@@ -44,7 +60,7 @@ export interface DoorSlot {
   floor: number;
   /** -1 = north wall of the corridor (z < 0), 1 = south wall. */
   side: -1 | 1;
-  /** Slot index along the corridor on that side (0 = nearest the stairs). */
+  /** Slot index along the corridor on that side (0 = nearest the stairs); -1 for 'special' doors. */
   index: number;
   /** Door centre on the corridor wall, local coordinates. */
   x: number; z: number;
@@ -92,7 +108,7 @@ export interface InteriorPlan {
   procedural: true;
 }
 
-export type PlanBuilding = Pick<Building, 'id' | 'name' | 'kind' | 'footprint' | 'levels' | 'entrances'>;
+export type PlanBuilding = Pick<Building, 'id' | 'name' | 'kind' | 'footprint' | 'levels' | 'entrances'> & Pick<Partial<Building>, 'basementLevels'>;
 
 // ---------------------------------------------------------------- helpers
 /** FNV-1a (same as core/math.ts hashString; duplicated to keep this module dependency-free). */
@@ -159,9 +175,11 @@ export function classroomSub(c: Pick<Classroom, 'capacity' | 'type' | 'photos'>)
  *  - every classroom passed in gets exactly one door, on the storey equal to its `floor`;
  *  - floors are contiguous and include the entry floor;
  *  - there is at least one exit and at least one room door on every floor;
- *  - the result depends only on the inputs (classroom order is irrelevant).
+ *  - the result depends only on the inputs (classroom order is irrelevant);
+ *  - Building.basementLevels adds the storeys below the entry floor (0 = "A level", -1 = "B level" ...);
+ *  - every SpecialRoom on an existing floor gets one 'special' door in the corridor core (max two per floor).
  */
-export function generateInterior(building: PlanBuilding, classrooms: readonly Classroom[] = []): InteriorPlan {
+export function generateInterior(building: PlanBuilding, classrooms: readonly Classroom[] = [], specials: readonly SpecialRoom[] = []): InteriorPlan {
   const seed = hash32(building.id);
   const { long, short } = footprintSize(building.footprint);
   const levels = Math.max(1, Math.floor(Number.isFinite(building.levels) ? building.levels : 1));
@@ -175,8 +193,11 @@ export function generateInterior(building: PlanBuilding, classrooms: readonly Cl
     const list = byFloor.get(f);
     if (list) list.push(c); else byFloor.set(f, [c]);
   }
-  let lo = ENTRY_FLOOR, hi = Math.min(levels, MAX_GENERIC_LEVELS);
+  // basements published in the zone data (Building.basementLevels): floors 0, -1, ... below the entry floor
+  const basements = Number.isFinite(building.basementLevels) ? clamp(Math.floor(building.basementLevels as number), 0, 6) : 0;
+  let lo = ENTRY_FLOOR - basements, hi = Math.min(levels, MAX_GENERIC_LEVELS);
   for (const f of byFloor.keys()) { if (f < lo) lo = f; if (f > hi) hi = f; }
+  for (const sp of specials) { const f = Math.round(sp.floor); if (f >= lo && f <= levels && f > hi) hi = f; }
 
   // generic rooms per corridor side, from the footprint's long side
   const basePerSide = clamp(Math.round(long / 12), 1, 5);
@@ -207,6 +228,12 @@ export function generateInterior(building: PlanBuilding, classrooms: readonly Cl
         });
       }
     }
+    // special rooms (landmark rooms): doors in the corridor core, sorted by key so the input order is irrelevant
+    const sides: Array<-1 | 1> = [-1, 1];
+    [...specials].filter((sp) => Math.round(sp.floor) === f).sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0)).slice(0, 2).forEach((sp, i) => {
+      const side = sides[i];
+      doors.push({ key: sp.key, kind: 'special', label: sp.label, sub: sp.sub, floor: f, side, index: -1, x: SPECIAL_DOOR_X[side], z: side * CORRIDOR_W / 2 });
+    });
     floors.push({
       floor: f, label: floorLabel(f), short: floorShort(f), y: (f - ENTRY_FLOOR) * FLOOR_H,
       x0: 0, x1: round1(CORE_LEN + DOOR_PITCH * perSide + 1.2), doors, classroomCount: list.length,
@@ -267,7 +294,8 @@ export function validatePlan(plan: InteriorPlan, classrooms: readonly Classroom[
       if (spots.has(spot)) errs.push(`two doors share slot ${spot} on floor ${f.floor}`);
       spots.add(spot);
       if (d.floor !== f.floor) errs.push(`door ${d.key} listed on the wrong floor`);
-      if (!(d.x > CORE_LEN && d.x < f.x1)) errs.push(`door ${d.key} outside the corridor`);
+      if (d.kind === 'special') { if (d.x !== SPECIAL_DOOR_X[d.side]) errs.push(`special door ${d.key} is not in the corridor core`); }
+      else if (!(d.x > CORE_LEN && d.x < f.x1)) errs.push(`door ${d.key} outside the corridor`);
       if (!Number.isFinite(d.x) || !Number.isFinite(d.z)) errs.push(`door ${d.key} has no position`);
       if (d.classroomId) count.set(d.classroomId, (count.get(d.classroomId) ?? 0) + 1);
     }

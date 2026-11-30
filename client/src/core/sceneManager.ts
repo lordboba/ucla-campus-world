@@ -28,10 +28,14 @@ export interface GameScene {
   /** Per-frame update while active. playerX/Z = local player position. */
   update(dt: number, camera: THREE.PerspectiveCamera, playerX: number, playerZ: number): void;
   /**
-   * Optional height field: floor height under (x, z). The game keeps player.groundY in sync and
-   * refuses steps that would climb more than MAX_CLIMB at once (stadium stands, tiered lecture halls).
+   * Optional height field: floor height under (x, z); `fromY` = feet height of whoever asks (selects
+   * between stacked surfaces). For OUTDOOR scenes the game keeps player.groundY in sync through
+   * PlayerController.groundProbe and refuses steps steeper than MAX_CLIMB (player/controller.ts);
+   * interior scenes keep managing player.groundY themselves.
    */
-  groundAt?(x: number, z: number): number;
+  groundAt?(x: number, z: number, fromY?: number): number;
+  /** True for scenes under the open sky: Game attaches the SkySystem (dome, sun, weather, fog) to them. */
+  readonly outdoor?: boolean;
   dispose?(): void;
 }
 

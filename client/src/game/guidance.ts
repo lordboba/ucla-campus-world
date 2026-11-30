@@ -25,6 +25,11 @@ export class Guidance {
   /** "x,z" of entrances[0] → building, to upgrade map clicks on a building into building waypoints. */
   private byEntrance = new Map<string, Building>();
   private offs: Array<() => void> = [];
+  /**
+   * Extra waypoint targets by id, asked before the campus index (feature modules: landmark rooms such as
+   * "BOELTER-3420", off-campus rooms ...). Return null to fall through.
+   */
+  readonly extraTargets = new Map<string, (from: { x: number; z: number }) => Waypoint | null>();
 
   constructor(private host: GameplayHost, private campus: GameplayCampus | null, private indoor: IndoorGuideProvider | null) {
     const gold = new THREE.MeshBasicMaterial({ color: '#ffd100', fog: false });
@@ -60,6 +65,8 @@ export class Guidance {
     // entrance choice only makes sense relative to a position on campus
     const from = s.zone === 'ucla' && !s.interior ? { x: s.pos[0], z: s.pos[2] } : { x: c.zone.spawn[0], z: c.zone.spawn[1] };
     const id = typeof target === 'string' ? target : target.id;
+    const extra = this.extraTargets.get(id)?.(from);
+    if (extra) return extra;
     const room = c.classroomById.get(id);
     if (room) {
       const host = c.hostBuilding(id);
@@ -108,6 +115,8 @@ export class Guidance {
       return this.indoor?.guide(w) ?? null;
     }
     if (!sceneId.startsWith('exterior:')) return null; // bus ride etc.
+    // a place outside every zone (Clark Library): there is nowhere to walk to — say how to get there
+    if (w.offCampus) return { text: `${w.label} is off campus — open the map (M) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
     return outdoorGuide(w, s.pos[0], s.pos[2], s.zone, host.currentZone()?.busStops ?? []);
   }
 
@@ -128,7 +137,9 @@ export class Guidance {
     this.marker.visible = show;
     if (!show || !g) return;
     const k = outdoors ? 4 : 1, t = now / 1000;
-    this.marker.position.set(g.x, g.y, g.z);
+    // outdoors the guide's y is 0: stand the marker on the terrain (exterior scenes have a height field)
+    const ground = outdoors ? (host.scenes.current as { groundAt?(x: number, z: number, fromY?: number): number } | null)?.groundAt?.(g.x, g.z, Infinity) ?? g.y : g.y;
+    this.marker.position.set(g.x, ground, g.z);
     this.diamond.scale.setScalar(k);
     this.diamond.position.y = (outdoors ? 7 : 2.35) + Math.sin(t * 3) * 0.08 * k;
     this.diamond.rotation.y = t * 2;

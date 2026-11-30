@@ -13,11 +13,16 @@ button { font: inherit; cursor: pointer; }
 .hud-info .zone { font-weight: 700; font-size: 15px; }
 .hud-info .zone b { color: var(--gold); font-weight: 700; }
 .hud-info .dim { opacity: 0.8; font-variant-numeric: tabular-nums; }
+/* real LA time + weather (app/features/sky.ts): one line, never wraps (ellipsis on narrow screens) */
+.hud-info .hud-sky { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .hud-info .net-online { color: #8fe38f; } .hud-info .net-offline { color: #ffb3a1; } .hud-info .net-connecting { color: #ffe08a; }
 .hud-fps { font-variant-numeric: tabular-nums; }
 .hud-buttons { display: flex; gap: 6px; pointer-events: auto; }
 .hud-buttons button { background: var(--panel); color: var(--txt); border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 4px 9px; font-size: 12px; }
 .hud-buttons button:hover { background: rgba(39,116,174,0.9); }
+/* ui/hudButtons.ts: on wide screens the "more" wrapper dissolves into the row; on phones it is a dropdown (see the 700px block) */
+.hud-more, .hud-more-list { display: contents; }
+.hud-more-toggle { display: none; }
 .prompt { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--panel); border: 1px solid rgba(255,209,0,0.7); border-radius: 12px; padding: 9px 16px; font-size: 16px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .prompt kbd { display: inline-block; background: var(--gold); color: #1b1b1b; border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-weight: 700; font-family: inherit; }
 .toasts { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none !important; }
@@ -39,8 +44,19 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 700px) {
   .minimap { width: 128px; height: 128px; } .minimap-n { right: 66px; }
   .hud-left { max-width: calc(100vw - 164px); } .hud-info { font-size: 12px; min-width: 0; }
-  .compass { top: 152px; }
   .toasts { top: 196px; }
+  /* compact button row: the essentials stay, the rest folds into the "..." dropdown (ui/hudButtons.ts) */
+  .hud-buttons { flex-wrap: wrap; }
+  .hud-buttons button { padding: 7px 8px; }
+  /* the compass moves under the minimap so it never sits on the button row (whose y depends on the info box) */
+  .compass { left: auto; right: 12px; transform: none; top: 148px; max-width: 128px; padding: 4px 10px 4px 6px; }
+  .hud-buttons .hud-wide { display: none; }
+  .hud-more { display: block; position: relative; order: 99; }
+  .hud-more-toggle { display: inline-block; font-weight: 800; letter-spacing: 1px; }
+  .hud-more-list { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; flex-direction: column; align-items: stretch; gap: 6px; min-width: 130px; padding: 6px; border-radius: 10px; background: rgba(15,28,44,0.94); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
+  .hud-more.open .hud-more-list { display: flex; }
+  .hud-more-list button { text-align: left; white-space: nowrap; }
+  .hud-more-list:empty { display: none !important; }
 }
 #ui.touch-ui .chat { bottom: 252px; } #ui.touch-ui .prompt { bottom: 204px; font-size: 14px; padding: 7px 12px; } #ui.touch-ui .help { display: none; }
 /* phone landscape: there is no room above the stick, so the chat goes to its right along the bottom edge */

@@ -20,6 +20,11 @@ export class Minimap {
   private zoneId: string | null = null;
   private acc = 1;
   private size = 184;
+  /**
+   * Optional painter for the minimap while the player is indoors (e.g. the tunnel schematic); return true when
+   * it drew something, false to fall back to the "Indoors" notice. (g, canvas size in px, device pixel ratio)
+   */
+  indoorPainter: ((g: CanvasRenderingContext2D, px: number, dpr: number) => boolean) | null = null;
 
   constructor(private host: UiHost) {
     this.el = h('div', { class: 'minimap-wrap hidden' },
@@ -58,6 +63,7 @@ export class Minimap {
     const half = px / 2, k = half / VIEW_RADIUS_M; // canvas px per metre
     g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, px, px);
     if (s.interior) {
+      if (this.indoorPainter?.(g, px, dpr)) return;
       g.fillStyle = '#0f1c2c'; g.font = `${12 * dpr}px sans-serif`; g.textAlign = 'center';
       g.fillText('Indoors', half, half + 4 * dpr);
       return;

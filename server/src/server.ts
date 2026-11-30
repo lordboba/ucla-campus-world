@@ -8,6 +8,7 @@ import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
 import { serveStatic } from './static.ts';
 import { LIMITS } from './validation.ts';
+import { WeatherService, attachWeather, type FetchLike, type WeatherZoneConfig } from './weather/index.ts';
 
 export interface ServerOptions {
   port?: number;
@@ -33,13 +34,28 @@ export interface ServerOptions {
   /** See HubOptions.spaceChangeMinMs (default 1 s here). */
   spaceChangeMinMs?: number;
   idleSnapMs?: number;
+  /**
+   * Live weather (api.weather.gov), shared by all players: an S2CWeather on join and on every change.
+   * Off unless `enabled` (the entry point enables it; tests leave it off or inject `fetchImpl`, so the
+   * test suite never touches the network). While disabled or failing, clients get clear-sky fallbacks.
+   */
+  weather?: { enabled?: boolean; zones?: readonly WeatherZoneConfig[]; refreshMs?: number; fetchImpl?: FetchLike };
   log?: (m: string) => void;
 }
+
+/** Weather anchors of the game's zones (WGS84, the `origin` of client/public/world/<zone>.json). */
+export const GAME_WEATHER_ZONES: readonly WeatherZoneConfig[] = [
+  { zone: 'ucla', lat: 34.071, lon: -118.444 },
+  { zone: 'rosebowl', lat: 34.1613, lon: -118.1676 },
+  { zone: 'jrs', lat: 34.0566, lon: -118.4601 }, // Jackie Robinson Stadium
+];
 
 export interface GameServer {
   readonly port: number;
   readonly hub: Hub;
   readonly http: Server;
+  /** Weather service (always present; only polls the API when ServerOptions.weather.enabled). */
+  readonly weather: WeatherService;
   close(): Promise<void>;
 }
 
@@ -60,6 +76,20 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     spaceChangeMinMs: opts.spaceChangeMinMs ?? 1_000,
     idleSnapMs: opts.idleSnapMs,
   });
+  // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
+  const weather = new WeatherService({
+    zones: opts.weather?.zones ?? GAME_WEATHER_ZONES,
+    refreshMs: opts.weather?.refreshMs,
+    fetchImpl: opts.weather?.fetchImpl ?? (opts.weather?.enabled ? undefined : async () => { throw new Error('weather fetching is disabled'); }),
+    now: opts.now,
+    log: (m) => log(`weather: ${m}`),
+  });
+  const detachWeather = attachWeather({ broadcast: (m) => hub.broadcastAll(m), onJoin: (cb) => hub.onJoin((send) => cb(send)) }, weather);
+  if (opts.weather?.enabled) {
+    weather.onChange((w) => log(`weather: ${w.map((x) => `${x.zone}=${x.source === 'nws' ? `${x.condition}${x.tempC === null ? '' : ` ${x.tempC.toFixed(1)}C`} (${x.station ?? '?'})` : 'fallback'}`).join(', ')}`));
+    weather.start();
+  }
+
   const maxConnections = opts.maxConnections ?? (opts.maxPlayers ?? LIMITS.maxPlayers) * 2;
   const maxPerIp = opts.maxConnectionsPerIp ?? 16;
   const joinTimeoutMs = opts.joinTimeoutMs ?? 10_000;
@@ -166,10 +196,12 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     port: (http.address() as AddressInfo).port,
     hub,
     http,
+    weather,
     close: () =>
       new Promise<void>((resolve) => {
         clearInterval(snapTimer);
         clearInterval(heartbeatTimer);
+        weather.stop(); detachWeather();
         store?.close();
         for (const ws of wss.clients) ws.terminate();
         wss.close(() => {

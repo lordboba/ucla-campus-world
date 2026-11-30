@@ -7,7 +7,7 @@ import type {
 } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { Almanac, GentleHint, safeLocalStorage, type NearestHint, type StorageLike } from './almanac.ts';
-import { StampCatalog } from './catalog.ts';
+import { StampCatalog, type CatalogSources } from './catalog.ts';
 import { FactIndex } from './factIndex.ts';
 import { FactMarkers } from './factMarkers.ts';
 import { buildLandmarks } from './landmarks.ts';
@@ -27,6 +27,10 @@ export interface FactsData {
   tunnels?: TunnelFile | null;
   /** Landmarks tab content. Omit to derive it from the data with buildLandmarks(). */
   landmarks?: readonly LandmarkDef[] | null;
+  /** Which buildings count for the 'building' stamps (default: named and not a building part). */
+  isEnterable?: CatalogSources['isEnterable'];
+  /** Reachability filter for every stamp (StampCatalog `include`): return false for what the game cannot award. */
+  include?: CatalogSources['include'];
 }
 
 export interface FactsFeatureOptions {
@@ -61,7 +65,7 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 }
 
 /** Fetches the optional data files the Almanac counts from. Missing files simply come back as null. */
-export async function loadFactsData(base = 'world/'): Promise<Required<Omit<FactsData, 'zones' | 'landmarks'>>> {
+export async function loadFactsData(base = 'world/'): Promise<Required<Pick<FactsData, 'facts' | 'classrooms' | 'dorms' | 'pois' | 'tunnels'>>> {
   const [facts, classrooms, dorms, pois, tunnels] = await Promise.all([
     fetchJson<FactFile>(`${base}facts.json`), fetchJson<ClassroomFile>(`${base}classrooms.json`),
     fetchJson<DormFile>(`${base}dorms.json`), fetchJson<PoiFile>(`${base}pois.json`), fetchJson<TunnelFile>(`${base}tunnels.json`),
@@ -152,6 +156,20 @@ export class FactsFeature {
     return this.markers;
   }
 
+  /**
+   * The ground under the markers changed (real terrain arrived, a landmark surface was added): rebuild the
+   * current zone's markers in place on the new heights. Returns the fresh markers (already attached to the
+   * old parent; re-register the interactables) or null when no zone is live.
+   */
+  reground(groundAt: ((x: number, z: number) => number) | undefined = this.groundAt): FactMarkers | null {
+    if (!this.zone || !this.markers) return null;
+    const parent = this.markers.object.parent;
+    const fresh = this.enterZone(this.zone, groundAt, this.fieldOpts);
+    parent?.add(fresh.object);
+    this.opts.onMarkersChanged?.(fresh);
+    return fresh;
+  }
+
   leaveZone(): void {
     this.markers?.dispose();
     this.markers = null;
@@ -223,6 +241,19 @@ export class FactsFeature {
   stamp(category: StampCategory, id: string): boolean { return this.almanac.stamp(category, id); }
 
   interactables(owner: string): FactInteractable[] { return this.markers?.interactables(owner) ?? []; }
+
+  /**
+   * Discover one fact by id from anywhere (quests, interior plaques, tests). Shows the card when new.
+   * Returns false when the fact is unknown or was already discovered.
+   */
+  discover(factId: string, showCard = true): boolean {
+    const fact = this.index.fact(factId);
+    if (!fact || !this.almanac.discoverFact(fact.id)) return false;
+    this.hint.noteDiscovery(this.clock);
+    if (showCard) this.card.push([this.cardItem(fact, true)]);
+    this.opts.onDiscover?.([fact]);
+    return true;
+  }
 
   /** Places + facts for a building / dorm / classroom id (works without an active zone). */
   plaquesFor(refId: string): PlaqueInfo[] {

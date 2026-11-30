@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import type { TerrainFile, Zone, ZoneId } from '../../shared/types.ts';
 import { decodeTerrain, encodeTerrain } from '../../shared/terrain.ts';
+import { writeFileAtomic } from './atomic.ts';
 import { project } from './osm-geo.ts';
 import {
   buildingGround, EPQS, gridStats, IMAGE_SERVER, localToLatLon, makeMeta, parseGeoTiffF32, planExport, planGrid,
@@ -96,6 +97,14 @@ const SPOTS: Record<ZoneId, Array<[string, number, number]>> = {
     ['Arroyo east rim (Rosemont Ave side)', 34.1613, -118.1610],
     ['Arroyo west rim', 34.1613, -118.1745],
   ],
+  jrs: [
+    ['Steele Field infield (zone origin)', 34.0592, -118.4593],
+    ['Home plate area', 34.05883, -118.45942],
+    ['Centre-field fence', 34.05990, -118.45918],
+    ['Lot 15 (spawn / shuttle stop side)', 34.05857, -118.45867],
+    ['Constitution Avenue south of the grandstand', 34.05825, -118.45925],
+    ['Brentwood houses north of the outfield', 34.0610, -118.4598],
+  ],
 };
 
 async function run(zoneId: ZoneId, withEpqs: boolean) {
@@ -119,8 +128,8 @@ async function run(zoneId: ZoneId, withEpqs: boolean) {
   const hf = decodeTerrain(meta, bin);
   const file: TerrainFile = { generatedAt: new Date().toISOString(), meta, buildingGround: buildingGround(hf, zone.buildings) };
   const binPath = join(WORLD_DIR, `terrain-${zoneId}.bin`), jsonPath = join(WORLD_DIR, `terrain-${zoneId}.json`);
-  writeFileSync(binPath, bin);
-  writeFileSync(jsonPath, JSON.stringify(file));
+  writeFileAtomic(binPath, bin);
+  writeFileAtomic(jsonPath, JSON.stringify(file));
 
   const st = gridStats((c, r) => hf.nodeHeight(c, r) + meta.baseElevation, grid.cols, grid.rows);
   log(`[terrain] ${zoneId}: elevation min ${st.min.toFixed(2)} max ${st.max.toFixed(2)} mean ${st.mean.toFixed(2)} m ${meta.verticalDatum}; baseElevation ${meta.baseElevation} (spawn ${zone.spawn}); game y ${meta.minY}..${meta.maxY}; scale ${meta.scale}`);
@@ -166,4 +175,4 @@ async function run(zoneId: ZoneId, withEpqs: boolean) {
 
 const args = process.argv.slice(2);
 const zones = args.filter(a => !a.startsWith('--')) as ZoneId[];
-for (const z of zones.length ? zones : (['ucla', 'rosebowl'] as ZoneId[])) await run(z, !args.includes('--no-epqs'));
+for (const z of zones.length ? zones : (['ucla', 'rosebowl', 'jrs'] as ZoneId[])) await run(z, !args.includes('--no-epqs'));

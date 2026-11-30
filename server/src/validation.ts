@@ -18,7 +18,7 @@ export const LIMITS = {
   maxPlayers: 100,      // full-roster snapshots are O(n^2): ~13 kB per frame per client at 100 players
 } as const;
 
-export const ZONES: readonly ZoneId[] = ['ucla', 'rosebowl'];
+export const ZONES: readonly ZoneId[] = ['ucla', 'rosebowl', 'jrs'];
 export const ANIMS: readonly PlayerState['anim'][] = ['idle', 'walk', 'run', 'bus'];
 
 export const PALETTE = [

@@ -1,0 +1,163 @@
+{
+ "zone": "jrs",
+ "name": "Jackie Robinson Stadium",
+ "field": "Steele Field",
+ "home": [
+  -11.5,
+  42.4
+ ],
+ "facing": -0.1676,
+ "facingRad": -0.1676,
+ "bearingDeg": 9.6,
+ "centerField": [
+  8.8,
+  -77.4
+ ],
+ "centerFieldDistanceM": 121.6,
+ "foulPoleLeft": [
+  -70,
+  -40.5
+ ],
+ "foulPoleRight": [
+  71.9,
+  -17.2
+ ],
+ "foulLineLeftM": 101.5,
+ "foulLineRightM": 102.5,
+ "foulLineAngleDeg": 89.6,
+ "footprint": [
+  [
+   -39.3,
+   25.2
+  ],
+  [
+   -46.5,
+   4.5
+  ],
+  [
+   -71.9,
+   -40.7
+  ],
+  [
+   -40,
+   -66.2
+  ],
+  [
+   -29.9,
+   -72.6
+  ],
+  [
+   -18.3,
+   -77.1
+  ],
+  [
+   -6.1,
+   -79.3
+  ],
+  [
+   4.3,
+   -79.1
+  ],
+  [
+   16.3,
+   -76.9
+  ],
+  [
+   25.5,
+   -73.8
+  ],
+  [
+   34.5,
+   -69.1
+  ],
+  [
+   43.3,
+   -62.2
+  ],
+  [
+   50.7,
+   -53.8
+  ],
+  [
+   73,
+   -15.9
+  ],
+  [
+   47.7,
+   10.7
+  ],
+  [
+   55.7,
+   21.3
+  ],
+  [
+   37.3,
+   33.9
+  ],
+  [
+   33.9,
+   32.8
+  ],
+  [
+   30.4,
+   32.4
+  ],
+  [
+   27.2,
+   32.7
+  ],
+  [
+   23,
+   36.8
+  ],
+  [
+   31.5,
+   48.3
+  ],
+  [
+   12.1,
+   62.2
+  ],
+  [
+   -2.7,
+   70.2
+  ],
+  [
+   -10.9,
+   70.9
+  ],
+  [
+   -22.7,
+   67.8
+  ],
+  [
+   -32.5,
+   61.3
+  ],
+  [
+   -41.3,
+   48.5
+  ],
+  [
+   -29.3,
+   40.2
+  ]
+ ],
+ "replaces": [
+  "relation/6335719",
+  "way/232920641"
+ ],
+ "method": "Pitch polygon of OSM way/232920643 (leisure=pitch, sport=baseball, \"Steele Field\") as published in world/jrs.json: its two longest straight edges are the foul lines; home plate = their intersection (the mapped polygon cuts the corner a few metres short of the plate); facing = bisector of the two foul lines (home plate -> centre field) as a three.js yaw atan2(-dx, -dz) (0 = north, negative = towards east); centerField = where that axis crosses the outfield edge of the polygon. footprint = outline of the stadium grounds (OSM way/232920641).",
+ "osmIds": {
+  "stadium": "way/232920641",
+  "pitch": "way/232920643",
+  "grandstand": "relation/6335719"
+ },
+ "approximate": true,
+ "approximateNote": "OSM has no home-plate node; the position is derived from the mapped pitch outline (traced from imagery), so expect a few metres of error.",
+ "origin": {
+  "lat": 34.0592,
+  "lon": -118.4593
+ },
+ "attribution": "© OpenStreetMap contributors (ODbL)"
+}

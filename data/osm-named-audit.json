@@ -1,26 +1,26 @@
 {
- "generatedAt": "2026-11-30T18:32:23.112Z",
+ "generatedAt": "2026-11-30T21:24:21.531Z",
  "about": "Every OSM element with a name tag in the cached raw tiles of each zone, and how the game data carries it. Written by tools/src/pois.ts.",
  "totals": {
-  "named": 1313,
-  "distinctNames": 962,
-  "represented": 1203,
-  "excluded": 110,
+  "named": 1336,
+  "distinctNames": 982,
+  "represented": 1223,
+  "excluded": 113,
   "unrepresented": 0,
   "representedBy": {
-   "building": 271,
-   "road": 431,
+   "building": 273,
+   "road": 444,
    "path": 31,
-   "area": 39,
+   "area": 43,
    "busStop": 61,
-   "poi": 370
+   "poi": 371
   },
-  "alsoPoi": 110,
+  "alsoPoi": 115,
   "excludedBy": {
    "not-current": 14,
    "place-label": 1,
    "stop-position": 1,
-   "boundary": 7,
+   "boundary": 10,
    "route-relation": 64,
    "grouping-relation": 3,
    "outside-zone": 12,
@@ -76,6 +76,25 @@
     "boundary": 2,
     "outside-zone": 2
    }
+  },
+  "jrs": {
+   "named": 23,
+   "distinctNames": 20,
+   "represented": 20,
+   "excluded": 3,
+   "unrepresented": 0,
+   "representedBy": {
+    "building": 2,
+    "road": 13,
+    "path": 0,
+    "area": 4,
+    "busStop": 0,
+    "poi": 1
+   },
+   "alsoPoi": 5,
+   "excludedBy": {
+    "boundary": 3
+   }
   }
  },
  "exclusionReasons": {
@@ -91,10 +110,11 @@
  },
  "unrepresented": [],
  "poiCounts": {
-  "total": 2343,
+  "total": 2358,
   "byZone": {
    "ucla": 1875,
-   "rosebowl": 468
+   "rosebowl": 468,
+   "jrs": 15
   },
   "byKind": {
    "ucla": {
@@ -191,6 +211,18 @@
     "restaurant": 1,
     "stadium": 1,
     "stairs": 1
+   },
+   "jrs": {
+    "wall": 3,
+    "parking": 2,
+    "pitch": 2,
+    "stairs": 2,
+    "campus": 1,
+    "fence": 1,
+    "historic": 1,
+    "recycling": 1,
+    "shelter": 1,
+    "stadium": 1
    }
   }
  },
@@ -323,6 +355,10 @@
    "bollardsDropped": 0
   },
   "rosebowl": {
+   "unnamedBollardCap": 300,
+   "bollardsDropped": 0
+  },
+  "jrs": {
    "unnamedBollardCap": 300,
    "bollardsDropped": 0
   }
@@ -1659,6 +1695,29 @@
   {"id":"way/1480424178","name":"Rosemont Avenue","zone":"rosebowl","cls":"road","rep":["road"]},
   {"id":"way/1480424179","name":"Seco Street","zone":"rosebowl","cls":"road","rep":["road"]},
   {"id":"way/1480424180","name":"Rosemont Avenue","zone":"rosebowl","cls":"road","rep":["road"]},
-  {"id":"way/1480424181","name":"Seco Street","zone":"rosebowl","cls":"road","rep":["road"]}
+  {"id":"way/1480424181","name":"Seco Street","zone":"rosebowl","cls":"road","rep":["road"]},
+  {"id":"relation/207359","name":"Los Angeles","zone":"jrs","cls":"relation:boundary","excluded":"boundary"},
+  {"id":"relation/10844228","name":"Veterans Administration","zone":"jrs","cls":"relation:boundary","excluded":"boundary"},
+  {"id":"relation/18114276","name":"Los Angeles City Council District 11","zone":"jrs","cls":"relation:boundary","excluded":"boundary"},
+  {"id":"way/13454593","name":"Bonsall Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/13467284","name":"Waterford Street","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/22996931","name":"Bonsall Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/37472818","name":"Dewey Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/37472833","name":"Arnold Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/37479211","name":"Pershing Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/37480346","name":"Constitution Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/232920641","name":"Jackie Robinson Stadium","zone":"jrs","cls":"poi:stadium","rep":["building","poi"]},
+  {"id":"way/232920643","name":"Steele Field","zone":"jrs","cls":"poi:pitch","rep":["area","poi"]},
+  {"id":"way/236491372","name":"Davis Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/320471689","name":"Nimitz Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/422286537","name":"Streetcar Depot","zone":"jrs","cls":"poi:historic","rep":["building","poi"]},
+  {"id":"way/571142033","name":"West Los Angeles Veterans Affairs Medical Center","zone":"jrs","cls":"poi:campus","rep":["poi"]},
+  {"id":"way/611444985","name":"Vandergrift Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/807732516","name":"Columbarium Road","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/807732518","name":"Lot 15","zone":"jrs","cls":"poi:parking","rep":["area","poi"]},
+  {"id":"way/807732521","name":"Los Angeles National Cemetery Columbarium","zone":"jrs","cls":"landuse=cemetery","rep":["area"]},
+  {"id":"way/1122494916","name":"Lot 20","zone":"jrs","cls":"poi:parking","rep":["area","poi"]},
+  {"id":"way/1319996174","name":"Constitution Avenue","zone":"jrs","cls":"road","rep":["road"]},
+  {"id":"way/1319996177","name":"Bonsall Avenue","zone":"jrs","cls":"road","rep":["road"]}
  ]
 }

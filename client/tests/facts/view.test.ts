@@ -11,7 +11,7 @@ import { worldFiles } from './_data.ts';
 
 const index = new FactIndex(FIXTURE_FACTS);
 const landmarks: LandmarkDef[] = [
-  { id: 'royce-hall', name: 'Royce Hall', zone: 'ucla', pos: [187, -237.8], buildingId: 'way/422876632', blurb: 'Twin towers' },
+  { id: 'royce-hall', name: 'Royce Hall', zone: 'ucla', pos: [187, -237.8], buildingId: 'way/422876632' },
   { id: 'boelter-3420', name: 'Boelter 3420', zone: 'ucla', classroomId: 'BOELTER-3420' },
   { id: 'janss-steps', name: 'Janss Steps', zone: 'ucla', pos: [75, -130] },
   { id: 'rose-bowl', name: 'Rose Bowl', zone: 'rosebowl' },
@@ -136,7 +136,7 @@ describe('Landmarks tab view-model', () => {
     expect(rows[0].at).toBe(42);
     expect(rows[0].area).toBe('North Campus');
     expect(rows[3].area).toBe('Pasadena');
-    expect(buildLandmarkView(landmarks, a, index, 'twin').map((r) => r.def.id)).toEqual(['royce-hall']);
+    expect(buildLandmarkView(landmarks, a, index, 'royce').map((r) => r.def.id)).toEqual(['royce-hall']); // names only: blurbs are not searched or shown
     expect(buildLandmarkView(landmarks, a, index, 'zzz')).toEqual([]);
   });
 });

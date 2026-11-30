@@ -17,7 +17,7 @@ export function genericDoorBuilding(key: string): string | undefined {
  * that spot is inside a solid (another footprint against the wall) — further out, or at another door.
  * The returned normal points away from the building.
  */
-export function exitSpot(b: Pick<Building, 'footprint' | 'holes' | 'entrances' | 'centroid'>, idx: number, collider: Collider | null | undefined): { x: number; z: number; nx: number; nz: number } {
+export function exitSpot(b: Pick<Building, 'footprint' | 'holes' | 'entrances' | 'centroid'>, idx: number, collider: Collider | null | undefined, groundAt?: (x: number, z: number) => number): { x: number; z: number; nx: number; nz: number } {
   const order = [idx, ...b.entrances.map((_, i) => i).filter((i) => i !== idx)].filter((i) => b.entrances[i]);
   let first: { x: number; z: number; nx: number; nz: number } | null = null;
   for (const i of order) {
@@ -25,7 +25,8 @@ export function exitSpot(b: Pick<Building, 'footprint' | 'holes' | 'entrances' |
     for (const d of [EXIT_STANDOFF, 1.2, 2.6, 3.6, 5]) {
       const p = { x: f.x + f.nx * d, z: f.z + f.nz * d, nx: f.nx, nz: f.nz };
       first ??= p;
-      if (!collider || !collider.resolveCircle({ x: p.x, z: p.z }, PLAYER_RADIUS, 0)) return p;
+      // on terrain the solids have absolute heights: test at the ground height of the spot itself
+      if (!collider || !collider.resolveCircle({ x: p.x, z: p.z }, PLAYER_RADIUS, groundAt?.(p.x, p.z) ?? 0)) return p;
     }
   }
   return first ?? { x: b.centroid[0], z: b.centroid[1], nx: 0, nz: 1 };

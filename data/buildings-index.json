@@ -3236,6 +3236,18 @@
   ]
  },
  {
+  "id": "way/425181743",
+  "name": "Bruin Theater",
+  "altNames": [],
+  "centroid": [
+   -254.7,
+   890.7
+  ],
+  "levels": 2,
+  "height": 9.9,
+  "levelsSource": "override"
+ },
+ {
   "id": "way/425181745",
   "name": "Claremont Hotel",
   "altNames": [],
@@ -3266,6 +3278,18 @@
   "addr": [
    "1072 Westwood Boulevard"
   ]
+ },
+ {
+  "id": "way/425181752",
+  "name": "Fox Westwood Village Theater",
+  "altNames": [],
+  "centroid": [
+   -324.8,
+   910
+  ],
+  "levels": 2,
+  "height": 45.1,
+  "levelsSource": "override"
  },
  {
   "id": "way/425181776",

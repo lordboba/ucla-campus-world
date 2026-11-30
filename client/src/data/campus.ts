@@ -1,17 +1,11 @@
 // Campus index: joins the classroom list with the buildings of zone 'ucla'.
-// Every classroom gets a host building: the matched OSM building when the data
-// pipeline found one, otherwise a documented nearby stand-in (flagged
-// "approximate") so that every room in classrooms.json can be walked into.
+// Every classroom is hosted by the building the data pipeline placed it in: `osmBuildingId` (an enterable
+// building of the zone) or `offCampusId` (an OffCampusSite whose `building` is a full Building record with
+// site-local coordinates, e.g. the Clark Library). There are NO stand-in hosts any more: a room whose building
+// cannot be resolved is left out of `hostOf` and reported by scripts/check-interiors.ts (`approximate` stays
+// as an always-empty set for the modules that still read it).
 
-import type { Building, Classroom, ClassroomFile, Zone } from '../../../shared/types.ts';
-
-/** Registrar codes without a named OSM building → name of the building that hosts their rooms in the game. */
-export const FALLBACK_HOSTS: Record<string, string> = {
-  'CARNESL': 'Sproul Hall',     // Carnesale Commons is not mapped (by name) in OpenStreetMap; Sproul Hall is next door
-  'CNSI': 'La Kretz Hall',      // the CNSI outline is an elevated block (OSM min_height 25 m) without a ground-level door
-  'CLARK': 'Powell Library',    // the William Andrews Clark Memorial Library is off campus (West Adams)
-};
-const LAST_RESORT_HOST = 'Ackerman Union';
+import type { Building, Classroom, ClassroomFile, OffCampusSite, Zone } from '../../../shared/types.ts';
 
 const KIND_LABEL: Record<string, string> = {
   house: 'House', apartments: 'Apartment building', residential: 'Residence', university: 'University building', retail: 'Shop',
@@ -29,7 +23,12 @@ export function buildingDisplayName(b: Building): string {
 }
 
 export interface DirectoryEntry {
+  /** List tab the entry belongs to ('building' also holds dorms / off-campus places, 'classroom' also landmark rooms). */
   kind: 'building' | 'classroom';
+  /** Badge text when not the default 'Bldg' / 'Room' (e.g. 'Dorm', 'Landmark', 'Off campus'). */
+  badge?: string;
+  /** When set, picking the entry runs this instead of setting a waypoint (off-campus visits, info cards). */
+  action?: () => void;
   id: string;
   title: string;
   sub: string;
@@ -45,8 +44,13 @@ export class Campus {
   readonly buildingById = new Map<string, Building>();
   /** Classroom.id → Building.id of the building whose interior contains it. */
   readonly hostOf = new Map<string, string>();
-  /** Classroom ids whose host is a stand-in (no named OSM building for their registrar code). */
+  /** Always empty (no stand-in hosts are left); kept for the modules that still read it. */
   readonly approximate = new Set<string>();
+  /** Off-campus sites by the Building.id of their building (coordinates are site-local, NOT zone coordinates). */
+  readonly offCampus = new Map<string, OffCampusSite>();
+  /** Classroom ids that could not be placed in any building (data errors; check:interiors fails on them). */
+  readonly unhosted: string[] = [];
+  private extra: DirectoryEntry[] = [];
   readonly roomsByBuilding = new Map<string, Classroom[]>();
   /** Building.id → registrar codes taught there. */
   readonly codesByBuilding = new Map<string, string[]>();
@@ -54,21 +58,19 @@ export class Campus {
 
   constructor(readonly zone: Zone, file: ClassroomFile) {
     this.classrooms = file.classrooms;
-    const byName = new Map<string, Building>();
-    for (const b of zone.buildings) {
-      this.buildingById.set(b.id, b);
-      if (b.name && isEnterable(b) && !byName.has(b.name)) byName.set(b.name, b);
+    for (const b of zone.buildings) this.buildingById.set(b.id, b);
+    const sites = new Map<string, OffCampusSite>();
+    for (const site of file.offCampus ?? []) {
+      sites.set(site.id, site);
+      // the site's building is enterable like any other (generateInterior only needs the record)
+      if (!this.buildingById.has(site.building.id)) { this.buildingById.set(site.building.id, site.building); this.offCampus.set(site.building.id, site); }
     }
-    const lastResort = byName.get(LAST_RESORT_HOST) ?? zone.buildings.find(isEnterable);
     for (const c of file.classrooms) {
       this.classroomById.set(c.id, c);
       let host = c.osmBuildingId ? this.buildingById.get(c.osmBuildingId) : undefined;
       if (host && !isEnterable(host)) host = undefined;
-      if (!host) {
-        host = byName.get(FALLBACK_HOSTS[c.buildingCode] ?? '') ?? lastResort;
-        if (host) this.approximate.add(c.id);
-      }
-      if (!host) continue;
+      if (!host && c.offCampusId) { const site = sites.get(c.offCampusId); if (site && this.offCampus.has(site.building.id)) host = site.building; }
+      if (!host) { this.unhosted.push(c.id); continue; }
       this.hostOf.set(c.id, host.id);
       const list = this.roomsByBuilding.get(host.id);
       if (list) list.push(c); else this.roomsByBuilding.set(host.id, [c]);
@@ -79,6 +81,18 @@ export class Campus {
 
   roomsOf(buildingId: string): Classroom[] { return this.roomsByBuilding.get(buildingId) ?? []; }
   hostBuilding(classroomId: string): Building | undefined { return this.buildingById.get(this.hostOf.get(classroomId) ?? ''); }
+  /** The off-campus site a building / classroom belongs to, if any. */
+  siteOf(id: string): OffCampusSite | undefined { return this.offCampus.get(id) ?? this.offCampus.get(this.hostOf.get(id) ?? ''); }
+
+  /** Add entries to the directory (dorms, landmark rooms, off-campus places); replaces an entry with the same kind + id. */
+  addDirectoryEntries(entries: DirectoryEntry[]): void {
+    for (const e of entries) {
+      e.hay = e.hay.toLowerCase();
+      this.extra = this.extra.filter((x) => !(x.id === e.id && x.kind === e.kind));
+      this.extra.push(e);
+    }
+    this.dir = null;
+  }
 
   /** All enterable buildings and all classrooms, for the map directory. */
   directory(): DirectoryEntry[] {
@@ -95,8 +109,13 @@ export class Campus {
       const hostId = this.hostOf.get(c.id);
       if (!hostId) continue;
       const title = `${c.buildingName} ${c.room}`;
-      const sub = [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', c.photos.length ? 'photo' : '', this.approximate.has(c.id) ? 'approx. location' : ''].filter(Boolean).join(' · ');
+      const sub = [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', c.photos.length ? 'photo' : '', this.offCampus.has(hostId) ? 'off campus' : ''].filter(Boolean).join(' · ');
       out.push({ kind: 'classroom', id: c.id, title, sub, hay: `${title} ${c.buildingCode} ${c.room} ${c.id} ${c.type ?? ''}`.toLowerCase(), buildingId: hostId, classroom: c });
+    }
+    // feature entries override generated ones with the same kind + id (e.g. a dorm building's richer entry)
+    for (const e of this.extra) {
+      const i = out.findIndex((x) => x.id === e.id && x.kind === e.kind);
+      if (i >= 0) out[i] = e; else out.push(e);
     }
     this.dir = out;
     return out;

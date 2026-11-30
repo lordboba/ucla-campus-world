@@ -19,7 +19,7 @@ const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(
 const game = new Game(canvas);
 // every building gets a door; the rosebowl zone gets the modelled bowl instead of the OSM extrusion
 const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
-game.createExterior = (zone) => roseBowl.createExterior(zone);
+game.createExterior = (zone, opts) => roseBowl.createExterior(zone, opts); // opts: terrain + graphics preset from Game
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
 
 let interiors: InteriorSystem | null = null;

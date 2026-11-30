@@ -16,6 +16,7 @@ const DAY_MS = 86400000;
 export const ZONE_LATLON: Readonly<Record<ZoneId, { lat: number; lon: number }>> = {
   ucla: { lat: 34.0689, lon: -118.4452 },
   rosebowl: { lat: 34.1613, lon: -118.1676 },
+  jrs: { lat: 34.0592, lon: -118.4593 }, // Jackie Robinson Stadium (origin of world/jrs.json)
 };
 
 export interface HorizontalPosition {

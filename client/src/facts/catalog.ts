@@ -26,6 +26,12 @@ export interface CatalogSources {
   landmarks?: readonly LandmarkDef[] | null;
   /** Override which buildings count (default: named and not a building part — the shared/quests rule). */
   isEnterable?: (b: CatalogBuilding) => boolean;
+  /**
+   * Reachability filter applied to EVERY candidate stamp (after the rules above): return false to leave a stamp
+   * out of the book because the game cannot award it (a building without a door, a place in a zone that is not
+   * published ...). Keeps "100 %" reachable; with the published files nothing is filtered out.
+   */
+  include?: (def: StampDef) => boolean;
 }
 
 // The collectible rules below deliberately mirror shared/quests/stamps.ts (buildStampBook), so the Almanac and
@@ -59,6 +65,7 @@ export class StampCatalog {
   private readonly lists: Record<StampCategory, StampDef[]>;
 
   constructor(src: CatalogSources = {}) {
+    this.include = src.include;
     this.lists = {} as Record<StampCategory, StampDef[]>;
     for (const c of STAMP_CATEGORIES) this.lists[c] = [];
 
@@ -115,10 +122,15 @@ export class StampCatalog {
     }
   }
 
+  private readonly include: ((def: StampDef) => boolean) | undefined;
+  /** Stamps the `include` filter left out (for diagnostics / the test API). */
+  readonly excluded: StampDef[] = [];
+
   private add(d: Omit<StampDef, 'key'>): void {
     const key = stampKey(d.category, d.id);
     if (this.defs.has(key)) return;
     const def: StampDef = { key, ...d };
+    if (this.include && !this.include(def)) { if (!this.excluded.some((e) => e.key === key)) this.excluded.push(def); return; }
     this.defs.set(key, def);
     this.lists[d.category].push(def);
   }

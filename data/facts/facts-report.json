@@ -1,8 +1,8 @@
 {
- "generatedAt": "2026-11-30T21:12:06.366Z",
+ "generatedAt": "2026-11-30T21:26:46.032Z",
  "verifiedCandidates": 256,
- "published": 252,
- "places": 145,
+ "published": 255,
+ "places": 146,
  "byCategory": {
   "architecture": 47,
   "culture": 43,
@@ -11,7 +11,7 @@
   "legend": 2,
   "olympics": 11,
   "science": 15,
-  "sports": 20
+  "sports": 23
  },
  "legendFacts": [
   "founders-rock-unpaid-bill-legend",
@@ -55,8 +55,8 @@
   },
   "scope-additions.json": {
    "candidates": 11,
-   "published": 8,
-   "dropped": 3
+   "published": 11,
+   "dropped": 0
   },
   "south-campus-science.json": {
    "candidates": 20,
@@ -71,7 +71,8 @@
  },
  "namedFeatureSource": {
   "ucla": "osm-cache",
-  "rosebowl": "osm-cache"
+  "rosebowl": "osm-cache",
+  "jrs": "osm-cache"
  },
  "placeOverrides": [
   {
@@ -124,24 +125,6 @@
  ],
  "dropped": [
   {
-   "id": "jackie-robinson-stadium-sawtelle-field",
-   "file": "scope-additions.json",
-   "placeName": "Jackie Robinson Stadium",
-   "reason": "unplaced: unknown zone \"jrs\""
-  },
-  {
-   "id": "jackie-robinson-stadium-namesake-pardee",
-   "file": "scope-additions.json",
-   "placeName": "Jackie Robinson Stadium",
-   "reason": "unplaced: unknown zone \"jrs\""
-  },
-  {
-   "id": "jackie-robinson-stadium-dodgers-dedication",
-   "file": "scope-additions.json",
-   "placeName": "Jackie Robinson Stadium",
-   "reason": "unplaced: unknown zone \"jrs\""
-  },
-  {
    "id": "landfair-opened-fall-2014",
    "file": "dorms-b.json",
    "placeName": "Landfair",
@@ -149,9 +132,6 @@
   }
  ],
  "warnings": [
-  "fox-village-1931-percy-parke-lewis: matched by position only: \"Fox Westwood Village Theater\" -> way/425181743 (6 m)",
-  "fox-village-170-foot-tower: matched by position only: \"Fox Westwood Village Theater\" -> way/425181743 (6 m)",
-  "fox-village-directors-buy-2024: matched by position only: \"Fox Westwood Village Theater\" -> way/425181743 (6 m)",
   "boelter-3420-first-internet-message: room BOELTER-3420 is not in classrooms.json (not a registrar classroom): placed at Boelter Hall without classroomId",
   "boelter-3420-kleinrock-heritage-site: room BOELTER-3420 is not in classrooms.json (not a registrar classroom): placed at Boelter Hall without classroomId",
   "sunset-canyon-rec-1984-olympic-training / wooden-center-1984-olympics: same claim at two places, both kept (each is the only fact of its place)"
@@ -161,7 +141,7 @@
   "classroomBuildingsWithoutFact": [],
   "landmarksWithoutFact": [],
   "total": {
-   "published": 252,
+   "published": 255,
    "target": 80,
    "short": 0
   }
@@ -197,22 +177,6 @@
    ],
    "placeNames": [
     "Bruin Bear"
-   ],
-   "facts": 2
-  },
-  {
-   "placeId": "place/bruin-theater",
-   "name": "Bruin Theater",
-   "zone": "ucla",
-   "pos": [
-    -263.3,
-    912.9
-   ],
-   "methods": [
-    "OSM node/661469395 \"Bruin Theater\" (amenity=cinema)"
-   ],
-   "placeNames": [
-    "Bruin Theater"
    ],
    "facts": 2
   },
@@ -1237,6 +1201,22 @@
     "Landfair Vista"
    ],
    "facts": 1
+  },
+  {
+   "placeId": "way/232920641",
+   "name": "Jackie Robinson Stadium",
+   "zone": "jrs",
+   "pos": [
+    -29.3,
+    65.9
+   ],
+   "methods": [
+    "building name \"Jackie Robinson Stadium\""
+   ],
+   "placeNames": [
+    "Jackie Robinson Stadium"
+   ],
+   "facts": 3
   },
   {
    "placeId": "way/407528998",
@@ -2285,14 +2265,30 @@
   },
   {
    "placeId": "way/425181743",
-   "name": "Building",
+   "name": "Bruin Theater",
    "zone": "ucla",
    "pos": [
     -251.6,
     918.8
    ],
    "methods": [
-    "nearest building to hint lat/lon (6 m)"
+    "building name \"Bruin Theater\""
+   ],
+   "placeNames": [
+    "Bruin Theater"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/425181752",
+   "name": "Fox Westwood Village Theater",
+   "zone": "ucla",
+   "pos": [
+    -291.8,
+    901.8
+   ],
+   "methods": [
+    "building name \"Fox Westwood Village Theater\""
    ],
    "placeNames": [
     "Fox Westwood Village Theater"

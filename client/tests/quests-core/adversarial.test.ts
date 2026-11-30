@@ -588,6 +588,8 @@ describe('generators: hostile options and solvability', () => {
     const frozen = deepFreeze(questDataFromFiles({
       ucla: JSON.parse(JSON.stringify(world.ucla)), rosebowl: world.rosebowl ? JSON.parse(JSON.stringify(world.rosebowl)) : null,
       classrooms: JSON.parse(JSON.stringify(world.classrooms)), dorms: world.dorms ? JSON.parse(JSON.stringify(world.dorms)) : null,
+      // the same inputs as helpers.loadWorld() gives `data` (facts supply the landmark plaque texts)
+      facts: world.facts ? JSON.parse(JSON.stringify(world.facts)) : null,
       pois: world.pois ? JSON.parse(JSON.stringify(world.pois)) : null, tunnels: world.tunnels ? JSON.parse(JSON.stringify(world.tunnels)) : null,
       ...(data.seatSections ? { seatSections: JSON.parse(JSON.stringify(data.seatSections)) } : {}),
     }));

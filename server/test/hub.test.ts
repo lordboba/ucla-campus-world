@@ -230,3 +230,25 @@ test('snapshots are skipped while nothing changes, with a keep-alive every idleS
   send(st(3)); ctx.t += 100; hub.tick(); assert.equal(snaps(), 0); // identical state -> none
   ctx.t += 1000; hub.tick(); assert.equal(snaps(), 1);            // keep-alive
 });
+
+// ---- service hooks used by the weather wiring (server.ts: attachWeather) ----
+test('onJoin hooks run right after the welcome and send to that player only; broadcastAll reaches joined players', async () => {
+  const { Hub } = await import('../src/hub.ts');
+  const hub = new Hub({ now: () => 1000, random: () => 0.5, classrooms: () => [] });
+  const mk = () => { const out: Array<Record<string, unknown>> = []; const conn = hub.connect({ send: (d) => out.push(JSON.parse(d)), close: () => {} }); return { out, conn }; };
+  const report = { t: 'weather' as const, weather: [] };
+  const off = hub.onJoin((send, player) => { assert.ok(player.id); send(report); });
+  hub.onJoin(() => { throw new Error('bad hook'); }); // must not break the join
+  const a = mk();
+  hub.message(a.conn, JSON.stringify({ t: 'join', name: 'A', color: '#112233' }));
+  assert.deepEqual(a.out.map((m) => m.t).slice(0, 2), ['welcome', 'weather']);
+  const lurker = mk(); // connected, never joined
+  hub.broadcastAll(report);
+  assert.equal(a.out.filter((m) => m.t === 'weather').length, 2);
+  assert.equal(lurker.out.length, 0);
+  off();
+  const b = mk();
+  hub.message(b.conn, JSON.stringify({ t: 'join', name: 'B', color: '#445566' }));
+  assert.equal(b.out.filter((m) => m.t === 'weather').length, 0);
+  assert.equal(a.out.filter((m) => m.t === 'weather').length, 2); // B's join greeting never went to A
+});

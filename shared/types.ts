@@ -2,7 +2,7 @@
 // Coordinates: local metres per zone. x = east, z = south (so north is -z), y = up.
 // Convert with: x = (lon - origin.lon) * cos(origin.lat) * 111320 ; z = -(lat - origin.lat) * 110540.
 
-export type ZoneId = 'ucla' | 'rosebowl';
+export type ZoneId = 'ucla' | 'rosebowl' | 'jrs'; // jrs = Jackie Robinson Stadium (UCLA baseball), a small zone reached by bus
 export type XZ = [number, number];
 
 export interface Building {
@@ -37,6 +37,8 @@ export interface Zone {
   name: string;
   origin: { lat: number; lon: number };
   bounds: { minX: number; maxX: number; minZ: number; maxZ: number };
+  softBounds?: { minX?: number; maxX?: number; minZ?: number; maxZ?: number }; // soft world boundary inside `bounds` (only the
+                         // listed sides): beyond this the client gently turns players back; buildings beyond are context only
   spawn: XZ;
   buildings: Building[];
   roads: Polyline[];     // highway=* for vehicles
@@ -307,10 +309,11 @@ export interface TerrainFile {
   buildingGround: Record<string, BuildingGround>; // one entry per Building.id in world/<zone>.json
 }
 
-// Published data files (served by the client): world/ucla.json, world/rosebowl.json (Zone),
+// Published data files (served by the client): world/ucla.json, world/rosebowl.json, world/jrs.json (Zone),
 // world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
 // world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,
-// world/terrain-ucla.json, world/terrain-rosebowl.json (TerrainFile) + the .bin height grids they name
+// world/terrain-ucla.json, world/terrain-rosebowl.json, world/terrain-jrs.json (TerrainFile) + the .bin height grids they name,
+// world/jrs-site.json (home plate + field orientation of Jackie Robinson Stadium, written by tools/src/jrs-site.ts)
 
 import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';
 import type { C2SQuest, S2CQuest } from './quests/protocol.ts';

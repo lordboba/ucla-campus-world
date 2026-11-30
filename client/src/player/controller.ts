@@ -16,6 +16,33 @@ export { PLAYER_RADIUS };
 const WALK_SPEED = 5, RUN_SPEED = 10.5, JUMP_SPEED = 6.2, GRAVITY = 18;
 const EYE = 1.55;
 const MAX_STEP = 0.3; // collision sub-step (m) so fast movement cannot tunnel through thin walls
+/**
+ * Terrain following (only while a groundProbe is set, i.e. outdoors):
+ * a move is refused when the ground rises by more than MAX_CLIMB over the last CLIMB_RUN metres of it
+ * (steeper than ~58 degrees: retaining walls, cut banks, the face of a stand). Anything gentler is simply
+ * followed, going DOWN is always allowed (the player drops off ledges and falls), and a refused move is
+ * retried along x and z separately so the player slides along the foot of a wall instead of sticking to it.
+ */
+export const MAX_CLIMB = 0.8;
+export const CLIMB_RUN = 0.5;
+/** Walking off an edge higher than this starts a fall instead of snapping the feet down. */
+const DROP_SNAP = 0.6;
+
+/** Walkable height under (x, z) for somebody whose feet are at fromY. */
+export type GroundProbe = (x: number, z: number, fromY?: number) => number;
+
+/** Pure climb rule (unit tested): may somebody at feet height `y` move from (ax, az) to (bx, bz)? */
+export function canClimb(probe: GroundProbe, ax: number, az: number, bx: number, bz: number, y: number): boolean {
+  const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
+  if (len < 1e-6) return true;
+  const gb = probe(bx, bz, y);
+  if (gb <= y + 0.02) return true;                       // level or downhill from where the feet are (also: well above it)
+  // airborne (jumping) and nearly clearing the edge: let the jump finish on top
+  if (y - probe(ax, az, y) > 0.25 && gb - y <= 0.3) return true;
+  // slope over a fixed run behind the target point, so the rule does not depend on speed or frame rate
+  const k = CLIMB_RUN / len;
+  return gb - probe(bx - dx * k, bz - dz * k, y) <= MAX_CLIMB;
+}
 
 export class PlayerController {
   readonly avatar: Avatar;
@@ -28,6 +55,12 @@ export class PlayerController {
   camDist = 7;
   /** Floor height under the player (interiors may set this per storey). */
   groundY = 0;
+  /**
+   * Height field of the active scene (Game sets it for outdoor scenes, null elsewhere). While set, groundY
+   * follows it every frame, teleports land on it, steep steps are refused (MAX_CLIMB) and the camera
+   * stays above it.
+   */
+  groundProbe: GroundProbe | null = null;
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
   canMove = true;
   speed = 0;
@@ -52,7 +85,22 @@ export class PlayerController {
   /** Move instantly; the collider (if given) pushes the player out of solids. */
   teleport(x: number, z: number, collider?: Collider, y = this.groundY): void {
     this.p2.x = x; this.p2.z = z;
+    const probe = this.groundProbe;
+    // on a height field the caller's y is only a hint: stand ON the ground, wherever that is
+    if (probe) y = probe(x, z, Infinity);
     collider?.resolveCircle(this.p2, PLAYER_RADIUS, y);
+    if (probe) {
+      // pushed out of a solid: the ground there can be at another height (and may still be inside a
+      // neighbour that only overlaps at that height), so settle a few times
+      for (let i = 0; i < 3; i++) {
+        const gy = probe(this.p2.x, this.p2.z, Infinity);
+        if (Math.abs(gy - y) < 0.01) break;
+        y = gy;
+        if (!collider?.resolveCircle(this.p2, PLAYER_RADIUS, y)) break;
+      }
+      y = probe(this.p2.x, this.p2.z, Infinity);
+      this.groundY = y;
+    }
     this.position.set(this.p2.x, y, this.p2.z);
     this.velX = this.velZ = this.velY = 0; this.onGround = true;
     this.curDist = this.camDist;
@@ -89,6 +137,12 @@ export class PlayerController {
     this.velX += (wantX - this.velX) * k; this.velZ += (wantZ - this.velZ) * k;
 
     // ---- jump / gravity ----
+    const probe = this.groundProbe;
+    if (probe) {
+      this.groundY = probe(this.position.x, this.position.z, this.position.y);
+      // walked off a ledge: fall instead of snapping down
+      if (this.onGround && this.position.y - this.groundY > DROP_SNAP) { this.onGround = false; this.velY = 0; }
+    }
     if (this.canMove && input.consume('jump') && this.onGround) { this.velY = JUMP_SPEED; this.onGround = false; }
     if (!this.onGround) {
       this.velY -= GRAVITY * dt;
@@ -102,14 +156,35 @@ export class PlayerController {
     const dx = this.velX * dt, dz = this.velZ * dt;
     const steps = Math.max(1, Math.ceil(Math.hypot(dx, dz) / MAX_STEP));
     const p = this.p2; p.x = this.position.x; p.z = this.position.z;
+    const sx = dx / steps, sz = dz / steps, feet = this.position.y;
     for (let i = 0; i < steps; i++) {
-      p.x += dx / steps; p.z += dz / steps;
-      collider?.resolveCircle(p, PLAYER_RADIUS, this.position.y);
+      const ox = p.x, oz = p.z;
+      p.x += sx; p.z += sz;
+      collider?.resolveCircle(p, PLAYER_RADIUS, feet);
+      if (probe && !canClimb(probe, ox, oz, p.x, p.z, feet)) {
+        // too steep: slide along whichever axis is still walkable, else stay
+        p.x = ox + sx; p.z = oz;
+        collider?.resolveCircle(p, PLAYER_RADIUS, feet);
+        if (Math.abs(sx) < 1e-6 || !canClimb(probe, ox, oz, p.x, p.z, feet)) {
+          p.x = ox; p.z = oz + sz;
+          collider?.resolveCircle(p, PLAYER_RADIUS, feet);
+          if (Math.abs(sz) < 1e-6 || !canClimb(probe, ox, oz, p.x, p.z, feet)) { p.x = ox; p.z = oz; }
+        }
+      }
     }
     if (bounds) { p.x = clamp(p.x, bounds.minX, bounds.maxX); p.z = clamp(p.z, bounds.minZ, bounds.maxZ); }
     // actual speed after collision (so the walk cycle stops when pushing a wall)
     this.speed = dt > 0 ? Math.hypot(p.x - this.position.x, p.z - this.position.z) / dt : 0;
     this.position.x = p.x; this.position.z = p.z;
+    if (probe) {
+      // follow the ground under the new position in the same frame (no one-frame lag on slopes)
+      const feetY = this.position.y;
+      this.groundY = probe(p.x, p.z, feetY);
+      if (this.onGround) {
+        if (feetY - this.groundY > DROP_SNAP) { this.onGround = false; this.velY = 0; }
+        else this.position.y = this.groundY;
+      } else if (feetY < this.groundY) { this.position.y = this.groundY; this.velY = 0; this.onGround = true; }
+    }
 
     // ---- facing + animation ----
     const moving = mag > 0.05;
@@ -136,7 +211,10 @@ export class PlayerController {
     // snap in immediately, ease back out
     this.curDist = want < this.curDist ? want : this.curDist + (want - this.curDist) * damp(4, dt);
     const d = this.curDist;
-    this.camera.position.set(t.x + ox * d, Math.max(this.groundY + 0.25, t.y + sp * d), t.z + oz * d);
+    const cx = t.x + ox * d, cz = t.z + oz * d;
+    // never below the floor; on a height field: never under the terrain behind / beside the player either
+    const floor = this.groundProbe ? Math.max(this.groundProbe(cx, cz, this.position.y) + 0.35, Math.min(this.groundY, this.position.y) - 40) : this.groundY + 0.25;
+    this.camera.position.set(cx, Math.max(floor, t.y + sp * d), cz);
     this.camera.lookAt(t);
     this.avatar.group.visible = d > 1.0; // do not look through our own head when squeezed against a wall
   }

@@ -64,6 +64,14 @@ export class DirectoryPanel {
     this.render();
   }
 
+  /** Entries were added to the directory after construction (feature modules): recount and redraw. */
+  refresh(): void {
+    this.counts = directoryCounts(this.entries());
+    this.tabs.get('building')!.textContent = `Buildings ${this.counts.buildings}`;
+    this.tabs.get('classroom')!.textContent = `Classrooms ${this.counts.classrooms}`;
+    this.render();
+  }
+
   /** Programmatic search (tests, "find" shortcuts). */
   query(text: string, filter: DirectoryFilter = this.filter): DirectoryEntry[] {
     this.search.value = text;
@@ -82,7 +90,7 @@ export class DirectoryPanel {
     const shown = this.results.slice(0, this.limit);
     const rows: HTMLElement[] = shown.map((e) => h('button', {
       type: 'button', class: `gp-dir-item ${e.kind}${`${e.kind}:${e.id}` === this.selected ? ' sel' : ''}`, 'data-id': e.id, 'data-kind': e.kind,
-    }, h('span', { class: 'gp-dir-badge' }, e.kind === 'classroom' ? 'Room' : 'Bldg'), h('span', { class: 'gp-dir-title' }, e.title), e.sub ? h('small', {}, e.sub) : null));
+    }, h('span', { class: 'gp-dir-badge' }, e.badge ?? (e.kind === 'classroom' ? 'Room' : 'Bldg')), h('span', { class: 'gp-dir-title' }, e.title), e.sub ? h('small', {}, e.sub) : null));
     if (this.results.length > shown.length) {
       rows.push(h('button', { type: 'button', class: 'gp-dir-more', 'data-id': 'more', 'data-more': '1' }, `Show more (${this.results.length - shown.length} hidden) — or type to narrow the list`));
     }

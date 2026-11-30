@@ -19,6 +19,7 @@
 // idempotent: it only depends on the index, the override tables and the room list.
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { writeFileAtomic } from './atomic.ts';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Building, Classroom, ClassroomFile, OffCampusSite, Zone } from '../../shared/types.ts';
@@ -216,7 +217,7 @@ export async function applyPlacement(classrooms: Classroom[]): Promise<{ stats: 
 
   zone.buildings = zone.buildings.map(orderBuilding);
   for (const s of offCampus) s.building = orderBuilding(s.building);
-  await writeFile(ZONE_FILE, JSON.stringify(zone));
+  writeFileAtomic(ZONE_FILE, JSON.stringify(zone));
   return { stats, offCampus };
 }
 
@@ -253,7 +254,7 @@ export function orderClassroom(c: Classroom): Classroom {
 
 export async function writeClassroomFile(file: ClassroomFile): Promise<void> {
   await mkdir(path.dirname(OUT_FILE), { recursive: true });
-  await writeFile(OUT_FILE, JSON.stringify(file, null, 1) + '\n');
+  writeFileAtomic(OUT_FILE, JSON.stringify(file, null, 1) + '\n');
 }
 
 /**

@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import type { GameScene } from '../core/sceneManager.ts';
 import { CollisionGrid } from '../world/collision.ts';
 import { GeomBuilder } from '../world/geomBuilder.ts';
-import { buildSky, type Sky } from '../world/sky.ts';
 import { BUS_FLOOR_Y, buildBus, type BusMesh } from './busMesh.ts';
 
 export const RIDE_SCENE_ID = 'ride:bus';
@@ -35,7 +34,8 @@ export class BusRideScene implements GameScene {
   readonly scene = new THREE.Scene();
   readonly collider = new CollisionGrid(16);
   readonly bus: BusMesh;
-  private sky: Sky;
+  /** Game attaches the real-time sky (dome, sun, weather, fog) to this scene. */
+  readonly outdoor = true;
   private strips: THREE.Group[] = [];
   private scroll = 0;
   private time = 0;
@@ -44,8 +44,6 @@ export class BusRideScene implements GameScene {
 
   constructor() {
     this.scene.name = this.id;
-    this.sky = buildSky(this.scene);
-    (this.scene.fog as THREE.Fog).near = 120; (this.scene.fog as THREE.Fog).far = 520;
 
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshBasicMaterial({ color: '#b7b08c', depthWrite: false }));
     ground.rotation.x = -Math.PI / 2; ground.renderOrder = -50;
@@ -121,7 +119,6 @@ export class BusRideScene implements GameScene {
   groundAt(): number { return BUS_FLOOR_Y; }
 
   update(dt: number, camera: THREE.PerspectiveCamera): void {
-    this.sky.update(camera);
     this.time += dt;
     this.scroll = (this.scroll + SPEED * dt) % PERIOD;
     this.strips.forEach((s, i) => { s.position.z = (i - 1) * -PERIOD + this.scroll; });

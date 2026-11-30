@@ -4,6 +4,9 @@
 
 import type { GameState as NetGameState, PlayerState, Zone, ZoneId } from '../../../shared/types.ts';
 import type { Interactable } from '../player/interaction.ts';
+import type { Weather } from '../../../shared/protocol-ext.ts';
+import type { QualitySettings } from '../perf/settings.ts';
+import type { SkySystem } from '../sky/skySystem.ts';
 
 export type NetStatus = 'offline' | 'connecting' | 'online';
 
@@ -18,6 +21,8 @@ export interface Waypoint {
   room?: string;
   /** Set by the Class Rush mode for its automatic waypoint. */
   rush?: boolean;
+  /** Set for targets outside every zone: the name of the directory action that takes the player there. */
+  offCampus?: string;
 }
 
 /** What the HUD compass / beacons currently point at, in the coordinates of the active scene. */
@@ -50,6 +55,12 @@ export interface GameEvents {
   'net:chat': { id: string; name: string; text: string; ts: number };
   'net:game': { game: NetGameState; event?: 'round-start' | 'round-won' | 'round-timeout' };
   'net:error': { message: string };
+  /** Server weather report (all zones), on join and whenever it changes. Also stored in AppContext.weather. */
+  'net:weather': { weather: Weather[] };
+  /** Graphics settings changed (Game.applyQuality); everything built for the old preset has been rebuilt. */
+  'quality:changed': { settings: QualitySettings; previous: QualitySettings };
+  /** Game.sky was replaced by a new SkySystem (preset / draw-distance change): re-bind shared uniforms. */
+  'sky:rebuilt': { sky: SkySystem };
 }
 
 type Handler<T> = (payload: T) => void;

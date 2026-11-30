@@ -309,7 +309,7 @@ export class AlmanacPanel {
       : el('div', 'fx-lock', '?');
     const meta = el('div', 'fx-lm-meta', el('span', r.visited ? 'fx-yes' : 'fx-no', r.visited ? '✓ Visited' : 'Not visited yet'));
     if (r.factsTotal) meta.append(el('span', r.factsHave === r.factsTotal ? 'fx-yes' : '', `Facts ${r.factsHave}/${r.factsTotal}`));
-    const txt = el('div', 'fx-lm-txt', el('div', 'fx-lm-name', r.def.name), el('div', 'fx-lm-blurb', r.def.blurb ?? r.area), meta);
+    const txt = el('div', 'fx-lm-txt', el('div', 'fx-lm-name', r.def.name), el('div', 'fx-lm-blurb', r.line), meta);
     return el('div', 'fx-lm', art, txt);
   }
 

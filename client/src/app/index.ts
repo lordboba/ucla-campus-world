@@ -7,11 +7,29 @@ import type { Campus } from '../data/campus.ts';
 import type { Gameplay } from '../game/index.ts';
 import type { InteriorSystem } from '../interior/index.ts';
 import type { AppContext, ZoneWorld } from './context.ts';
+import { register as registerFacts } from './features/facts.ts';
+import { register as boelter3420 } from './features/boelter3420.ts';
+import { register as dorms } from './features/dorms.ts';
+import { register as interiorsPlus } from './features/interiorsPlus.ts';
+import { register as tunnels } from './features/tunnels.ts';
+import { register as perf } from './features/perf.ts';
+import { register as sky } from './features/sky.ts';
+import { register as terrain } from './features/terrain.ts';
 
 type Feature = { name: string; register: (ctx: AppContext) => void | Promise<void> };
 
 /** Features in registration order. Each agent adds its own line(s). */
 const FEATURES: Feature[] = [
+  // world foundation (keep first, in this order): quality preset -> terrain (fills ZoneWorld) -> sky/weather
+  { name: 'perf', register: perf },
+  { name: 'terrain', register: terrain },
+  { name: 'sky', register: sky },
+  { name: 'facts', register: registerFacts },       // gameplay: fun facts, Bruin Almanac, Campus Explorer stamps
+  // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
+  { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers
+  { name: 'dorms', register: dorms },                 // dorm interiors for every building of dorms.json
+  { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
+  { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
 ];
 
 export function createContext(game: Game, campus: Campus, interiors: InteriorSystem, gameplay: Gameplay): AppContext {
@@ -51,6 +69,8 @@ export function createContext(game: Game, campus: Campus, interiors: InteriorSys
   };
   const announce = (zone: ZoneId): void => { const w = ctx.world(zone); for (const cb of zoneCbs) cb(w); };
   game.bus.on('zone:loaded', ({ zone }) => announce(zone.id));
+  // zones loaded before the context existed (the start zone): create their worlds now so onZone() sees them
+  for (const id of game.loadedZones()) ctx.world(id);
   return ctx;
 }
 

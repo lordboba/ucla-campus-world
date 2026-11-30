@@ -189,9 +189,9 @@ describe('compatibility with shared/quests (stamp vocabulary)', () => {
     expect(w.ucla && w.classrooms).toBeTruthy();
     if (!w.ucla || !w.classrooms) return;
     const facts = w.facts ?? FIXTURE_FACTS;
-    const qd = questDataFromFiles({ ucla: w.ucla, rosebowl: w.rosebowl, classrooms: w.classrooms, dorms: w.dorms, facts, pois: w.pois, tunnels: w.tunnels });
+    const qd = questDataFromFiles({ ucla: w.ucla, rosebowl: w.rosebowl, jrs: w.jrs, classrooms: w.classrooms, dorms: w.dorms, facts, pois: w.pois, tunnels: w.tunnels });
     const book = questStamps.buildStampBook(qd);
-    const zones = [w.ucla, w.rosebowl].filter((z): z is NonNullable<typeof z> => !!z);
+    const zones = [w.ucla, w.rosebowl, w.jrs].filter((z): z is NonNullable<typeof z> => !!z);
     const landmarks = landmarksFromStampKeys(book.keys.landmark, resolveLandmarks(qd).values(), w.pois);
     const catalog = new StampCatalog({ facts, zones, classrooms: w.classrooms, dorms: w.dorms, pois: w.pois, tunnels: w.tunnels, landmarks });
     for (const c of STAMP_CATEGORIES) {

@@ -105,6 +105,13 @@
 .gp-keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 14px; font-size: 13px; align-items: baseline; }
 .gp-keys kbd { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 2px 8px; font-family: inherit; font-weight: 700; white-space: nowrap; justify-self: start; }
 .gp-about p { margin: 0; font-size: 13px; line-height: 1.5; opacity: 0.92; }
+.gp-about h3 { margin: 4px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.75; }
+.gp-credits { display: flex; flex-direction: column; gap: 6px; }
+.gp-credit { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.4; user-select: text; -webkit-user-select: text; }
+.gp-credit b { display: block; }
+.gp-credit-src, .gp-credit-src a { color: #9fd0f5; }
+.gp-credit small { display: block; opacity: 0.82; font-size: 12px; }
+.gp-credit-notes { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; opacity: 0.92; display: flex; flex-direction: column; gap: 4px; }
 
 @media (max-width: 700px) {
   .gp-top { top: var(--gp-top, 192px); }

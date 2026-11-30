@@ -127,6 +127,7 @@ export class NetClient {
         this.clockOffset += (msg.serverTime + s.pingMs / 2 - Date.now() - this.clockOffset) * 0.3;
         break;
       case 'error': this.bus.emit('net:error', { message: msg.message }); break;
+      case 'weather': if (Array.isArray(msg.weather)) this.bus.emit('net:weather', { weather: msg.weather }); break;
     }
   }
 

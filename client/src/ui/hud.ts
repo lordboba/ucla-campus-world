@@ -3,6 +3,7 @@
 
 import { bearingDeg, bearingToCompass, wrapAngle, xzToLonLat, yawToBearingDeg } from '../core/math.ts';
 import { h, setText } from './dom.ts';
+import { addHudButton } from './hudButtons.ts';
 import type { UiHost } from './host.ts';
 
 export class Hud {
@@ -30,10 +31,11 @@ export class Hud {
     this.arrow.classList.add('hidden');
 
     const info = h('div', { class: 'hud-info', id: 'hud-info' }, this.zoneEl, this.coordEl, this.netEl, this.fpsEl);
-    const buttons = h('div', { class: 'hud-buttons' },
-      h('button', { type: 'button', id: 'fps-toggle', title: 'Toggle FPS (F3)', onclick: () => this.toggleFps() }, 'FPS'),
-      h('button', { type: 'button', id: 'map-toggle', title: 'Map (M)', onclick: () => host.bus.emit('ui:map', { open: true }) }, 'Map'),
-    );
+    // Buttons go through ui/hudButtons.ts so phone-portrait screens get a compact row: Map stays, FPS (and
+    // whatever features add with narrow: 'more') folds into the "..." dropdown.
+    const buttons = h('div', { class: 'hud-buttons' });
+    addHudButton(h('button', { type: 'button', id: 'fps-toggle', title: 'Toggle FPS (F3)', onclick: () => this.toggleFps() }, 'FPS'), { narrow: 'more', root: buttons });
+    addHudButton(h('button', { type: 'button', id: 'map-toggle', title: 'Map (M)', onclick: () => host.bus.emit('ui:map', { open: true }) }, 'Map'), { narrow: 'row', root: buttons });
     const compass = h('div', { class: 'compass', id: 'compass' }, this.headingEl, this.arrow as unknown as HTMLElement, this.wpEl);
     const help = h('div', { class: 'help' }, 'WASD move · Shift run · Space jump · E interact · Enter chat · M map · F3 FPS');
     this.setAttribution('© OpenStreetMap contributors');

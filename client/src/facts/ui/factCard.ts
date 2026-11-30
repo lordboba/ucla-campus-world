@@ -33,7 +33,8 @@ export function renderFactCard(item: CardItem, pending = 0, onDismiss?: () => vo
     const pos = item.count && item.count > 1 && item.position ? ` · fact ${item.position} of ${item.count}` : '';
     card.append(el('div', 'fx-card-place', `${place.name}${pos}`));
   }
-  card.append(el('h3', 'fx-card-title', fact.title), el('p', 'fx-card-text', fact.text));
+  // 'fx-card-tap' is only visible on phone-width screens while the card is collapsed (see styles.ts)
+  card.append(el('h3', 'fx-card-title', fact.title), el('div', 'fx-card-tap', 'Tap to read'), el('p', 'fx-card-text', fact.text));
 
   const foot = el('div', 'fx-card-foot');
   const link = safeLink(fact.sourceUrl);
@@ -52,7 +53,23 @@ export class FactCardView {
   private timerFill: HTMLElement | null = null;
   private lastScale = -1;
   private readonly hold = (): void => { this.queue.held = true; };
-  private readonly release = (): void => { this.queue.held = false; };
+  private readonly release = (): void => { if (!this.pinned) this.queue.held = false; };
+  /** The next rendered card starts expanded on phone-width screens (the player asked for it with E / Use). */
+  private expandNext = false;
+  /** A collapsed phone card was tapped open: it stays until tapped again or dismissed. */
+  private pinned = false;
+  private readonly onTap = (e: Event): void => {
+    const t = e.target as HTMLElement | null;
+    if (!this.card || t?.closest('a, button')) return;
+    const open = this.card.classList.toggle('fx-open');
+    this.pinned = open && this.compact();
+    this.queue.held = this.pinned;
+  };
+  /** True when the stylesheet shows cards collapsed (phone-width screens). */
+  private compact(): boolean {
+    const w = this.layer.ownerDocument.defaultView;
+    return !!w && typeof w.matchMedia === 'function' && w.matchMedia('(max-width: 700px)').matches;
+  }
 
   /** @param root overlay container (game.ui.root). The layer is appended to it. */
   constructor(root: HTMLElement, opts: CardQueueOptions = {}) {
@@ -66,7 +83,7 @@ export class FactCardView {
   /** Queue cards for newly discovered facts. */
   push(items: readonly CardItem[]): void { this.queue.push(items); this.sync(); }
   /** Show one card immediately (the player used a plaque). */
-  showNow(item: CardItem): void { this.queue.showNow(item); this.sync(); }
+  showNow(item: CardItem): void { this.expandNext = true; this.queue.showNow(item); this.sync(); this.expandNext = false; }
   dismiss(): void { this.queue.dismiss(); this.sync(); }
   get visible(): boolean { return this.queue.current !== null; }
 
@@ -93,7 +110,9 @@ export class FactCardView {
     }
     this.shown = this.queue.revision;
     this.lastScale = -1;
+    if (this.pinned) { this.pinned = false; this.queue.held = false; }
     if (this.card) {
+      this.card.removeEventListener('click', this.onTap);
       this.card.removeEventListener('pointerenter', this.hold);
       this.card.removeEventListener('pointerleave', this.release);
       this.card.remove();
@@ -103,6 +122,8 @@ export class FactCardView {
     const item = this.queue.current;
     if (!item) return;
     this.card = renderFactCard(item, this.queue.pendingCount, () => this.dismiss());
+    if (this.expandNext) this.card.classList.add('fx-open');
+    this.card.addEventListener('click', this.onTap);
     this.card.addEventListener('pointerenter', this.hold);
     this.card.addEventListener('pointerleave', this.release);
     this.timerFill = this.card.querySelector('.fx-card-timer i');

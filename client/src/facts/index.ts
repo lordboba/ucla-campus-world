@@ -69,6 +69,8 @@
 //   // interiors: plaques for a building / dorm / classroom
 //   for (const p of facts.plaquesFor(building.id)) { /* place a mesh (createPlaqueGeometry) or a second
 //     FactMarkers with { placements: [{ placeId: p.place.id, x, y, z, yaw }] }; on use: facts.readPlaque(p.place.id) */ }
+//   // facts.reground(groundAt?) re-seats the live markers after the terrain / a landmark surface changed;
+//   // facts.discover(factId) discovers a fact from anywhere (quests, tests).
 //   // building / dorm info plaques: buildingPlaque(b) / dormPlaque(d) -> renderInfoPlaque(model) (DOM)
 //   //                               or drawInfoPlaque(ctx, model, 512, 384) (CanvasTexture for a wall)
 //
@@ -105,4 +107,8 @@ export type { StampArt, DrawCmd } from './stampArt.ts';
 export { buildingPlaque, dormPlaque, drawInfoPlaque } from './infoPlaque.ts';
 export type { InfoPlaqueModel } from './infoPlaque.ts';
 export { renderInfoPlaque } from './ui/infoPlaqueView.ts';
+export { createLobbyPlaque } from './lobbyPlaque.ts';
+export type { LobbyPlaque } from './lobbyPlaque.ts';
+export { PlaquePop } from './ui/plaquePop.ts';
+export type { PlaquePopAction } from './ui/plaquePop.ts';
 export { escapeHtml, safeHttpUrl, safeLink, linkHost, isLegend } from './sanitize.ts';

@@ -248,12 +248,18 @@ describe('building parts (minHeight) and terrain seating', () => {
     expect(e).toMatchObject({ baseY: 7, y0: 19, y1: 37, grounded: false, plinthHeight: 0 });
   });
 
-  it('the one real building with minHeight in ucla floats above its seat', () => {
-    const real = zone.buildings.filter((b) => (b.minHeight ?? 0) > 0.2);
-    expect(real.length).toBe(1);
-    const b = real[0];
-    const e = buildingExtent(b, ground);
-    const g = buildChunkGeometry([b], ground, 0);
+  it('a non-part building with minHeight (an elevated block, as OSM min_level tags produce) floats above its seat', () => {
+    // Synthetic fixture: the one real case in ucla (CNSI, building:min_level=7 => minHeight 25.2) is grounded by a
+    // documented row of data/building-overrides.json, so the published zone no longer contains such a building.
+    const b: Building = {
+      id: 'test/elevated', kind: 'university', name: 'Elevated Block', levels: 9, height: 33.4, minHeight: 25.2,
+      footprint: [[0, 0], [0, 30], [18, 30], [18, 12], [40, 12], [40, 0]], centroid: [16.4, 11.3], entrances: [],
+    };
+    const table = { 'test/elevated': { y: 3, yMax: 5.5 } };
+    const e = buildingExtent(b, table);
+    expect(e).toMatchObject({ baseY: 5.5, grounded: false, plinthHeight: 0 });
+    expect(e.y0).toBeCloseTo(5.5 + 25.2, 5);
+    const g = buildChunkGeometry([b], table, 0);
     expect(g.bounds[1]).toBeCloseTo(e.baseY + (b.minHeight as number), 3);
   });
 

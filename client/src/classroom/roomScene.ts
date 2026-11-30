@@ -52,7 +52,28 @@ function deskGeometry(): THREE.BufferGeometry {
   return g.build();
 }
 
-export class RoomScene implements GameScene {
+/**
+ * What the interior system needs from a walk-in room scene. RoomScene (classrooms, generic rooms) and the
+ * dedicated landmark rooms (classroom/landmarkRoom.ts) implement it; scene ids are roomSceneId(info.key).
+ */
+export interface WalkInRoom extends GameScene {
+  readonly info: RoomInfo;
+  readonly layout: RoomLayout;
+  readonly panels: PhotoPanel[];
+  readonly spawn: { x: number; z: number; yaw: number };
+  readonly loadedPhotos: number;
+  groundAt(x: number, z: number): number;
+}
+
+/** Finish palettes for RoomLayout.style: [hard floor, carpet, accent band on the front wall]. Index 0 is the standard look. */
+const STYLES: Array<[string, string, string | null]> = [
+  ['#a79f8e', '#4b6078', null],
+  ['#b3a28a', '#5a4a6e', '#2774ae'],
+  ['#9aa3a0', '#3f6659', '#ffd100'],
+  ['#b9ae9c', '#6e4a3f', '#8bb8e8'],
+];
+
+export class RoomScene implements WalkInRoom {
   readonly id: string;
   readonly scene = new THREE.Scene();
   readonly collider = new RoomCollider();
@@ -82,7 +103,9 @@ export class RoomScene implements GameScene {
     const topY = layoutGroundAt(l, 0, D);
 
     // ---- shell ----
-    gb.box(0, 0, D / 2, 0, 0, -0.1, 0, l.width, 0.2, D, l.kind === 'auditorium' || l.kind === 'lounge' || l.kind === 'unit' ? C.carpet : C.floor);
+    const st = STYLES[l.style % STYLES.length] ?? STYLES[0];
+    gb.box(0, 0, D / 2, 0, 0, -0.1, 0, l.width, 0.2, D, l.kind === 'auditorium' || l.kind === 'lounge' || l.kind === 'unit' || l.kind === 'pods' ? st[1] : st[0]);
+    if (st[2]) gb.box(0, 0, 0, 0, 0, 0.5, 0.02, l.width, 1.0, 0.03, st[2]); // dado band on the teaching wall
     gb.box(0, 0, D / 2, 0, 0, H + 0.1, 0, l.width, 0.2, D, C.ceiling);
     const wall = (minX: number, maxX: number, minZ: number, maxZ: number): void => {
       gb.box((minX + maxX) / 2, 0, (minZ + maxZ) / 2, 0, 0, H / 2, 0, maxX - minX, H, maxZ - minZ, C.wall);

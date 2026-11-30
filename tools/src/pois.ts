@@ -7,6 +7,7 @@ import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'no
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { Poi, PoiFile, Zone } from '../../shared/types.ts';
+import { writeFileAtomic } from './atomic.ts';
 import { ATTRIBUTION } from './osm-build.ts';
 import { ZONES } from './osm.ts';
 import {
@@ -63,7 +64,7 @@ function main() {
 
   mkdirSync(WORLD_DIR, { recursive: true });
   const file = stamp<PoiFile>(POIS_FILE, { attribution: ATTRIBUTION, pois });
-  writeFileSync(POIS_FILE, JSON.stringify(file));
+  writeFileAtomic(POIS_FILE, JSON.stringify(file));
 
   const kinds: Record<string, Record<string, number>> = {};
   for (const p of pois) { (kinds[p.zone] ??= {})[p.kind] = (kinds[p.zone][p.kind] ?? 0) + 1; }

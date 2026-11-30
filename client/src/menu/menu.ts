@@ -1,5 +1,5 @@
 // Esc menu: Resume, Class Rush join/leave, map & directory, scoreboard, settings
-// (mouse sensitivity, draw distance, graphics quality), controls help and the
+// (mouse sensitivity + the graphics quality panel of perf/), controls help and the
 // data / licence notes.
 //
 // Pointer-lock UX: the browser itself releases the lock on Esc and does NOT
@@ -10,10 +10,11 @@
 
 import { isTyping } from '../player/input.ts';
 import { h } from '../ui/dom.ts';
+import { renderCredits } from './credits.ts';
 import type { GameplayHost } from '../game/host.ts';
-import { DRAW_RANGE, QUALITY_LABEL, SENSITIVITY_RANGE, type Quality, type SettingsStore } from './settings.ts';
+import { SENSITIVITY_RANGE, type SettingsStore } from './settings.ts';
 
-export type MenuTab = 'game' | 'settings' | 'controls' | 'about';
+export type MenuTab = 'game' | 'settings' | 'controls' | 'about' | 'credits';
 
 export interface MenuActions {
   rushJoined(): boolean;
@@ -32,6 +33,7 @@ export const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['Space', 'Jump'],
   ['E', 'Interact: doors, elevators, stairs, bus stops'],
   ['M', 'Map and directory of all buildings and classrooms'],
+  ['B', 'Bruin Almanac: fun facts you found and the Campus Explorer stamp book'],
   ['Tab (hold)', 'Scoreboard'],
   ['R', 'Join / leave Class Rush'],
   ['P', 'Photo viewer (inside a classroom with photos)'],
@@ -80,25 +82,21 @@ export class Menu {
       input.addEventListener('input', () => { const v = parseFloat(input.value); out.textContent = fmt(v); onInput(v); });
       input.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
       this.offs.push(settings.onChange((next) => {
-        const v = id === 'set-sens' ? next.sensitivity : next.drawDistance;
+        const v = next.sensitivity;
         if (parseFloat(input.value) !== v) { input.value = String(v); out.textContent = fmt(v); }
       }));
       return h('div', { class: 'gp-set-ctl' }, input, out);
     };
-    const quality = h('select', { id: 'set-quality' });
-    for (const q of ['low', 'medium', 'high'] as Quality[]) quality.append(h('option', { value: q }, QUALITY_LABEL[q]));
-    quality.value = s.quality;
-    quality.addEventListener('change', () => settings.set({ quality: quality.value as Quality }));
-    this.offs.push(settings.onChange((next) => { quality.value = next.quality; }));
     const setRow = (label: string, forId: string, ctl: HTMLElement, hint: string): HTMLElement =>
       h('div', { class: 'gp-set-row' }, h('label', { for: forId }, label), ctl, h('small', {}, hint));
     const settingsPage = h('div', { class: 'gp-menu-page' },
       setRow('Mouse sensitivity', 'set-sens', slider('set-sens', SENSITIVITY_RANGE, s.sensitivity, (v) => `${v.toFixed(2)}×`, (v) => settings.set({ sensitivity: v })), 'Also scales touch look.'),
-      setRow('Draw distance', 'set-draw', slider('set-draw', DRAW_RANGE, s.drawDistance, (v) => `${v.toFixed(0)} m`, (v) => settings.set({ drawDistance: v })), 'How far the campus is drawn before it fades into haze. Lower is faster.'),
-      setRow('Graphics quality', 'set-quality', quality, 'Render resolution. The game also lowers it automatically when the frame rate drops.'),
       h('div', { class: 'gp-menu-row' },
         btn('set-reset', 'Reset to defaults', () => settings.reset()),
-        btn('set-fps', 'Toggle FPS counter (F3)', () => host.ui.hud?.toggleFps())));
+        btn('set-fps', 'Toggle FPS counter (F3)', () => host.ui.hud?.toggleFps())),
+      // Graphics: the perf feature (app/features/perf.ts) mounts the quality panel here — presets + per-feature
+      // switches incl. draw distance. Graphics only: time of day and weather always follow the real world.
+      h('div', { class: 'gp-set-graphics', id: 'set-graphics' }));
 
     // ---- controls page ----
     const controls = h('div', { class: 'gp-menu-page' },
@@ -111,7 +109,8 @@ export class Menu {
       h('p', {}, 'Map data © OpenStreetMap contributors (ODbL). Classroom data and photos are taken from public UCLA pages (registrar.ucla.edu, dts.ucla.edu) and remain © The Regents of the University of California; they are not covered by this project\'s licence. Not affiliated with or endorsed by UCLA.'),
       h('p', {}, h('b', {}, 'Class Rush: '), 'an optional race — everybody who joined runs to the same classroom; first one in wins 100 points, later arrivals 25. Offline it runs as a solo time trial.'));
 
-    const tabs: Array<[MenuTab, string, HTMLElement]> = [['game', 'Game', game], ['settings', 'Settings', settingsPage], ['controls', 'Controls', controls], ['about', 'About', about]];
+    // Credits: data sources and licences (menu/credits.ts)
+    const tabs: Array<[MenuTab, string, HTMLElement]> = [['game', 'Game', game], ['settings', 'Settings', settingsPage], ['controls', 'Controls', controls], ['about', 'About', about], ['credits', 'Credits', renderCredits()]];
     const tabRow = h('div', { class: 'gp-menu-tabs', role: 'tablist' });
     const body = h('div', { class: 'gp-menu-body' });
     for (const [id, label, page] of tabs) {

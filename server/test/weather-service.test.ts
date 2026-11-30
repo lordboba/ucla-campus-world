@@ -390,15 +390,36 @@ test('start() refreshes immediately, stop() cancels the timer; restart works', a
 });
 
 test('start() timer keeps polling on the real clock and is unref\'d', async () => {
-  const nws = fakeNws();
-  const svc = new WeatherService({ fetchImpl: nws.fetchImpl, refreshMs: 1000, zones: [DEFAULT_WEATHER_ZONES[0]!] });
+  // This service runs on the REAL clock, so the observation must be fresh relative to Date.now(): the recorded
+  // fixture (2026-11-30T17:51Z) is "stale" from two hours after it was captured, and a stale observation makes
+  // every refresh walk on through the other stations (maxStations requests per refresh instead of one).
+  // The wait is event-driven instead of "sleep 1.3 s and count": a stalled event loop stretches a sleep
+  // arbitrarily, while timers never fire early, so the lower bound on the poll spacing is deterministic.
+  const nws = fakeNws({ KSMO: () => obs('ucla-observation-latest.json', { timestamp: new Date().toISOString() }) });
+  const pollAt: number[] = [];
+  let onPoll: (() => void) | null = null;
+  const fetchImpl: FetchLike = (url, init) => {
+    if (/observations\/latest$/.test(url)) { pollAt.push(performance.now()); onPoll?.(); }
+    return nws.fetchImpl(url, init);
+  };
+  const polls = (n: number) => new Promise<void>((resolve, reject) => {
+    const guard = setTimeout(() => reject(new Error(`only ${pollAt.length} of ${n} polls after 30 s`)), 30_000);
+    onPoll = () => { if (pollAt.length >= n) { clearTimeout(guard); onPoll = null; resolve(); } };
+    onPoll();
+  });
+  const svc = new WeatherService({ fetchImpl, refreshMs: 1000, zones: [DEFAULT_WEATHER_ZONES[0]!] });
   svc.start();
-  await new Promise((r) => setTimeout(r, 1300));
+  await polls(3);                         // the immediate refresh + two timer-driven ones: the timer re-arms itself
   svc.stop();
-  const polls = nws.count(/observations\/latest$/);
-  assert.ok(polls >= 2 && polls <= 3, `polls=${polls}`);
+  assert.equal(pollAt.length, 3);
+  assert.equal(nws.count(/\/stations\/KSMO\/observations\/latest$/), 3); // one request per refresh: the first station answered
+  assert.deepEqual(svc.get().map((w) => [w.source, w.station]), [['nws', 'KSMO']]);
+  for (let i = 1; i < pollAt.length; i++) {
+    const gap = pollAt[i]! - pollAt[i - 1]!;
+    assert.ok(gap >= 950, `poll ${i} came ${gap.toFixed(0)} ms after the previous one (refreshMs is 1000)`);
+  }
   await new Promise((r) => setTimeout(r, 1100));
-  assert.equal(nws.count(/observations\/latest$/), polls); // stopped
+  assert.equal(nws.count(/observations\/latest$/), 3); // stopped: no further poll although a full interval passed
   // Left running on purpose: an unref'd timer must not keep this test process alive.
   new WeatherService({ fetchImpl: nws.fetchImpl, refreshMs: 3_600_000 }).start();
 });

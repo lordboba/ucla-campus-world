@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import type { Building, XZ, Zone } from '../../../shared/types.ts';
 import { hashString, pointInRing, ringCentroid, ringSignedArea } from '../core/math.ts';
+import type { BuildingSeat } from '../terrain/seat.ts';
 import { GeomBuilder } from './geomBuilder.ts';
 import { FACADE_BAYS, FACADE_FLOORS, facadeTexture } from './textures.ts';
 
@@ -88,13 +89,15 @@ function addCap(out: GeomBuilder, outer: XZ[], holes: XZ[][], y: number, up: boo
   }
 }
 
-function addBuilding(chunk: Chunk, b: Building): void {
+function addBuilding(chunk: Chunk, b: Building, seat: BuildingSeat | null): void {
   if (b.footprint.length < 3) return;
   const outer = oriented(b.footprint, true);
   const holes = (b.holes ?? []).filter((h) => h.length >= 3).map((h) => oriented(h, false));
   const seed = hashString(b.id);
-  const y0 = b.minHeight ?? 0;
-  const y1 = Math.max(b.height, y0 + 0.5);
+  // terrain seat: the ground floor sits at seat.baseY (highest ground under the footprint, see terrain/seat.ts)
+  const baseY = seat?.baseY ?? 0, minH = Math.max(0, b.minHeight ?? 0);
+  const y0 = baseY + minH;
+  const y1 = Math.max(baseY + b.height, y0 + 0.5);
   const base = tmpColor.set(buildingBaseColor(b));
   // subtle per-building brightness variation so neighbours do not blend together
   const vary = 0.9 + ((seed >>> 8) % 100) / 100 * 0.2;
@@ -108,7 +111,7 @@ function addBuilding(chunk: Chunk, b: Building): void {
   const c = ringCentroid(outer);
   // houses, and small anonymous low-rise buildings (sheds, cottages), get a pitched roof
   const houseLike = HOUSE_KINDS.has(b.kind) || (b.kind === 'yes' && !b.name && b.levels <= 2 && Math.abs(ringSignedArea(outer)) < 320);
-  const hip = houseLike && holes.length === 0 && outer.length <= 10 && y1 < 14 && pointInRing(c[0], c[1], outer) && b.roofShape !== 'flat';
+  const hip = houseLike && holes.length === 0 && outer.length <= 10 && y1 - baseY < 14 && pointInRing(c[0], c[1], outer) && b.roofShape !== 'flat';
   if (hip) {
     const rc = tmpColor2.set(HIP_ROOF_COLORS[seed % HIP_ROOF_COLORS.length]);
     const apex = y1 + 1.6 + (seed % 5) * 0.2;
@@ -121,16 +124,24 @@ function addBuilding(chunk: Chunk, b: Building): void {
     const rc = tmpColor2.copy(base).lerp(new THREE.Color('#8f9296'), 0.55);
     addCap(chunk.roofs, outer, holes, y1, true, rc.r, rc.g, rc.b);
   }
-  if (y0 > 0.2) addCap(chunk.roofs, outer, holes, y0, false, base.r * 0.5, base.g * 0.5, base.b * 0.5);
+  if (minH > 0.2) addCap(chunk.roofs, outer, holes, y0, false, base.r * 0.5, base.g * 0.5, base.b * 0.5);
+  else if (seat && seat.plinthHeight > 0 && seat.exposed > 0.02) {
+    // plinth: a plain foundation wall from the floor down to 1 m below the lowest ground under the footprint
+    const k = 0.62;
+    const pb = y0 - seat.plinthHeight - minH;
+    addWalls(chunk.walls, outer, pb, y0, 1, false, base.r * k, base.g * k, base.b * k, 0);
+    for (const h of holes) addWalls(chunk.walls, h, pb, y0, 1, false, base.r * k, base.g * k, base.b * k, 0);
+  }
 }
 
-export function buildBuildingMeshes(zone: Zone): BuildingMeshes {
+/** `seatOf` gives each building's terrain seat (null / omitted = flat world at y 0). */
+export function buildBuildingMeshes(zone: Zone, seatOf?: (b: Building) => BuildingSeat | null): BuildingMeshes {
   const chunks = new Map<string, Chunk>();
   for (const b of zone.buildings) {
     const key = `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`;
     let chunk = chunks.get(key);
     if (!chunk) { chunk = { walls: new GeomBuilder(), roofs: new GeomBuilder() }; chunks.set(key, chunk); }
-    try { addBuilding(chunk, b); } catch (err) { console.warn('[buildings] skipped', b.id, err); }
+    try { addBuilding(chunk, b, seatOf?.(b) ?? null); } catch (err) { console.warn('[buildings] skipped', b.id, err); }
   }
   const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: facadeTexture() });
   const roofMat = new THREE.MeshLambertMaterial({ vertexColors: true });
@@ -147,6 +158,7 @@ export function buildBuildingMeshes(zone: Zone): BuildingMeshes {
       const mesh = new THREE.Mesh(geom, mat);
       mesh.name = `chunk:${key}:${uv ? 'walls' : 'roofs'}`;
       mesh.matrixAutoUpdate = false;
+      mesh.castShadow = true; mesh.receiveShadow = true;
       group.add(mesh);
     }
   }

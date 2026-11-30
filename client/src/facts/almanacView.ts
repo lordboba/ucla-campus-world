@@ -152,6 +152,12 @@ export interface LandmarkRow {
   factsHave: number;
   factsTotal: number;
   area: string;
+  /**
+   * The line under the name: the title of a verified fact the player has already discovered at this landmark
+   * (facts.json wording), or — while nothing is discovered there — just the part of campus it is in.
+   * LandmarkDef.blurb is deliberately NOT shown: free-text blurbs are not sourced.
+   */
+  line: string;
 }
 
 /** Landmarks tab: visited first is NOT applied — the integrator's order is the tour order. */
@@ -159,8 +165,8 @@ export function buildLandmarkView(landmarks: readonly LandmarkDef[], almanac: Al
   const q = normaliseText(query);
   const rows: LandmarkRow[] = [];
   for (const def of landmarks) {
-    if (q && !normaliseText(`${def.name} ${def.blurb ?? ''}`).includes(q)) continue;
-    let have = 0, total = 0;
+    if (q && !normaliseText(def.name).includes(q)) continue;
+    let have = 0, total = 0, known = '';
     const count = (byPosition: boolean): void => {
       for (const p of index.places) {
         const hit = byPosition
@@ -168,16 +174,19 @@ export function buildLandmarkView(landmarks: readonly LandmarkDef[], almanac: Al
           : (!!def.buildingId && p.buildingId === def.buildingId) || (!!def.classroomId && p.classroomId === def.classroomId) ||
             (!!def.poiId && p.id === def.poiId) || p.id === def.id;
         if (!hit) continue;
-        for (const f of index.factsAt(p.id)) { total++; if (almanac.hasFact(f.id)) have++; }
+        for (const f of index.factsAt(p.id)) {
+          total++;
+          if (!almanac.hasFact(f.id)) continue;
+          have++;
+          if (!known && !f.legend && f.category !== 'legend') known = f.title;
+        }
       }
     };
     count(false);
     if (total === 0) count(true); // no explicit link: fall back to "a fact place right here"
     const at = almanac.stampTime('landmark', def.id);
-    rows.push({
-      def, visited: at !== undefined, at: at ?? null, factsHave: have, factsTotal: total,
-      area: def.pos ? capitalise(areaOf({ zone: def.zone, pos: def.pos })) : def.zone === 'rosebowl' ? 'Pasadena' : 'UCLA',
-    });
+    const area = def.pos ? capitalise(areaOf({ zone: def.zone, pos: def.pos })) : def.zone === 'rosebowl' ? 'Pasadena' : 'UCLA';
+    rows.push({ def, visited: at !== undefined, at: at ?? null, factsHave: have, factsTotal: total, area, line: known || area });
   }
   return rows;
 }

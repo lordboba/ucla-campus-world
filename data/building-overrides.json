@@ -1,6 +1,6 @@
 {
   "_doc": [
-    "Documented corrections applied by tools/src/osm-build.ts to buildings of zone 'ucla', keyed by Building.id (stable OSM id).",
+    "Documented corrections applied by tools/src/osm-build.ts to buildings of zone 'ucla' (or of the zone named by an optional \"zone\" field on the row), keyed by Building.id (stable OSM id).",
     "levels = numbered floors 1..levels; basementLevels = floors below floor 1 (0 = 'A level', -1 = 'B level', ...); name = display name.",
     "Every row needs a one-line 'why' and a 'source'. Rows are only for cases the generic rules get wrong:",
     "  - OSM `height` on these imported footprints is the top of a tower/roof, so the generic (height-1)/4.0 m estimate over-counts;",
@@ -71,6 +71,27 @@
       "ignoreOsmHeight": true,
       "why": "OSM height=38.0 m belongs to the Sproul Hall tower: this way, way/1083630084 'Sproul Hall' and way/422876661 are three pieces of ONE LA County footprint (same lacounty:bld_id=2014102494070000, same ele=173.8, same height=38.0), so the auditorium piece inherited the tower's height and was estimated as 9 storeys. No floor count is published on the allowed sources; the height tag is dropped and the kind default applies (levelsSource 'default'). The only registrar room is 101A (floor 1).",
       "source": "OSM way/422876603, way/1083630084, way/422876661 tags (shared lacounty:bld_id)"
+    },
+    "way/425181752": {
+      "label": "Fox Westwood Village Theater (Broxton Avenue at Weyburn Avenue)",
+      "name": "Fox Westwood Village Theater",
+      "levels": 2,
+      "why": "Unnamed LA County footprint (building=retail) that contains the OSM cinema node 'Fox Theater' (node/3485521120, wikipedia en:Fox Theater, Westwood Village). Its only height tag, 45.1 m, is the top of the landmark tower (Wikipedia: a 170-foot tower), which the generic height estimate turns into 11 storeys; the theatre itself is a single-screen cinema (auditorium level plus balcony / projection level), i.e. 2 levels. The 45.1 m height is kept for the tower.",
+      "source": "OSM way/425181752 and node/3485521120 tags; https://en.wikipedia.org/wiki/Fox_Westwood_Village_Theater"
+    },
+    "way/425181743": {
+      "label": "Bruin Theater (Broxton Avenue, opposite the Fox)",
+      "name": "Bruin Theater",
+      "levels": 2,
+      "why": "Unnamed LA County footprint (height 9.9 m) that contains the OSM cinema node 'Bruin Theater' (node/661469395, alt_name 'Fox Bruin Theater', wikipedia en:Fox Bruin Theater), opposite the Fox on Broxton Avenue. Named so the theatre is addressable; 2 levels (foyer + auditorium level) fixed as documented instead of relying on the height estimate.",
+      "source": "OSM way/425181743 and node/661469395 tags; https://en.wikipedia.org/wiki/Bruin_Theater"
+    },
+    "way/232920641": {
+      "zone": "jrs",
+      "label": "Jackie Robinson Stadium grounds (zone 'jrs')",
+      "levels": 1,
+      "why": "OSM maps the whole ballpark as leisure=stadium without any height; the generic stadium default (22 m, 6 levels) would draw a tall bowl around a college ballpark whose only structure is the low grandstand behind home plate (relation/6335719, building=grandstand, height=4.6 m). One level gives the outline the same 4.6 m (1 * 3.6 + 1).",
+      "source": "OSM way/232920641 and relation/6335719 tags; https://en.wikipedia.org/wiki/Jackie_Robinson_Stadium"
     }
   }
 }

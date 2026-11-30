@@ -25,8 +25,9 @@
 //      height for landing on the roofs (undefined off the building).
 //   5. Put the fact plaque / interaction marker at model.plaque.pos (y + base, yaw model.plaque.facing) and show
 //      model.asymmetry.description there (fact id model.asymmetry.sourceFactId). The opening counts in
-//      westTower/eastTower are flagged detailStatus 'interpretation' (the source says THAT the towers differ, not
-//      how): show modelNote only as "in this model ...", never as a sourced fact.
+//      westTower/eastTower are flagged detailStatus 'interpretation' (NO source documents that Royce's own towers
+//      differ — only that its model, Sant'Ambrogio, has unequal towers): show modelNote only as "in this model ...",
+//      never as a sourced fact.
 //   6. On zone unload / quality change: model.dispose() (idempotent), then mats.dispose() once all users are gone.
 //   There is no update(): the model costs nothing per frame beyond its draw calls (6 full / 1 far).
 //
@@ -64,8 +65,8 @@ export interface RoyceAsymmetry {
   sourceUrl: string;
   sourceQuote: string;
   /**
-   * The source documents THAT the towers are only nearly symmetrical ("near-symmetry", "asymmetrical features"),
-   * not HOW they differ. The opening counts below are therefore this model's interpretation of the difference
+   * No verified source documents that Royce's own towers differ (only that Sant'Ambrogio's do).
+   * The opening counts below are therefore purely this model's artistic interpretation
    * (same height, plan and cap; different arrangement of arched openings in the upper stages), not sourced counts.
    */
   detailStatus: 'interpretation' | 'sourced';
@@ -78,19 +79,23 @@ export interface RoyceAsymmetry {
 }
 
 export const royceAsymmetry: RoyceAsymmetry = {
+  // Wording = the independently verified fact 'royce-model-santambrogio-unequal-towers' in world/facts.json.
+  // Verification found NO documented source that Royce's OWN towers differ (and no "deliberate imperfection"
+  // legend), so the plaque text only says what is sourced: Royce is modelled after Sant'Ambrogio, and THAT
+  // basilica's two bell towers are unequal.
   description:
-    "Royce Hall's twin towers are an abstract reference to those of Sant'Ambrogio in Milan, and they are only " +
-    'nearly symmetrical: look closely at the upper stages and you will find the two towers are not a matching pair.',
-  sourceFactId: 'royce-hall-towers-near-symmetry',
+    "Royce Hall is described as modelled after the Basilica of Sant'Ambrogio in Milan. That basilica's two bell " +
+    'towers are not a matched pair: the right one is from the 9th century, the left and higher one dates from 1144.',
+  sourceFactId: 'royce-model-santambrogio-unequal-towers',
   sourceUrl: 'https://en.wikipedia.org/wiki/Royce_Hall',
   sourceQuote:
-    'While very different in their composition and near-symmetry, the two towers of Royce make an abstract reference ' +
-    "to those of the famous Abbey Church of Sant'Ambrogio in Milan. [...] the monument is a must-see for anyone who " +
-    'visits UCLA, especially because of its asymmetrical features.',
+    "Wikipedia describes Royce Hall as modelled after the Basilica of Sant'Ambrogio in Milan. That basilica's two " +
+    'bell towers are not a matched pair: the right one, "dei Monaci", is from the 9th century, while the left and ' +
+    'higher one dates from 1144, with its last two floors added in 1889.',
   detailStatus: 'interpretation',
   modelNote:
-    'In this model the west tower opens in two wide arches below three narrower ones, while the east tower stacks a ' +
-    'low band of four small arches under two tall ones.',
+    "In this model the two towers' upper arches are arranged differently. That is an artistic nod to Sant'Ambrogio's " +
+    'unequal towers, not a documented feature of the real Royce Hall.',
   westTower: {
     tiers: [{ openings: 2, width: 1.9, height: 4.0 }, { openings: 3, width: 1.2, height: 4.2 }],
     shaftSlits: 1,

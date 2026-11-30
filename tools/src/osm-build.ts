@@ -22,6 +22,8 @@ export interface ZoneConfig {
   spawnHint: LatLon;
   /** Added only when the zone has no real OSM bus stop within `radius` metres of `at`. */
   fallbackStop?: { id: string; name: string; at: LatLon; radius: number; routes: string[] };
+  /** Soft world boundary (zone-local metres, only the listed sides), copied to Zone.softBounds. */
+  softBounds?: Zone['softBounds'];
 }
 
 /**
@@ -754,6 +756,7 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
     areas: areas.map(({ _area, ...a }) => a),
     trees, busStops, attribution: ATTRIBUTION,
   };
+  if (cfg.softBounds) zone.softBounds = { ...cfg.softBounds };
 
   const index: IndexEntry[] = [];
   for (const b of buildings) {
@@ -826,5 +829,13 @@ export function validateZone(z: Zone): string[] {
   for (const t of z.trees) if (!ptOk(t)) errs.push('tree unrounded');
   for (const s of z.busStops) if (!ptOk(s.pos) || !s.name) errs.push(`${s.id}: bad stop`);
   if (!ptOk(z.spawn)) errs.push('spawn');
+  if (z.softBounds) {
+    const s = z.softBounds, b = z.bounds;
+    for (const k of ['minX', 'maxX', 'minZ', 'maxZ'] as const) if (s[k] != null && !Number.isFinite(s[k])) errs.push(`softBounds.${k}`);
+    const lo = (v: number | undefined, d: number) => v ?? d;
+    if (lo(s.minX, b.minX) < b.minX || lo(s.maxX, b.maxX) > b.maxX || lo(s.minZ, b.minZ) < b.minZ || lo(s.maxZ, b.maxZ) > b.maxZ) errs.push('softBounds outside bounds');
+    const inSoft = (p: XZ) => p[0] >= lo(s.minX, -Infinity) && p[0] <= lo(s.maxX, Infinity) && p[1] >= lo(s.minZ, -Infinity) && p[1] <= lo(s.maxZ, Infinity);
+    if (!inSoft(z.spawn)) errs.push('spawn outside softBounds');
+  }
   return errs;
 }

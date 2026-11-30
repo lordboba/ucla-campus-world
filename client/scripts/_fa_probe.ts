@@ -1,0 +1,9 @@
+import { readFileSync } from 'node:fs';
+const rd = (n: string) => JSON.parse(readFileSync(new URL(`../public/world/${n}`, import.meta.url), 'utf8'));
+const zones: any = { ucla: rd('ucla.json'), rosebowl: rd('rosebowl.json') }; const facts = rd('facts.json'); const pois = rd('pois.json');
+const pip = (p: number[], ring: number[][]) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < (b[0] - a[0]) * (p[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+const segD = (p: number[], a: number[], b: number[]) => { const dx = b[0] - a[0], dz = b[1] - a[1]; const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz || 1))); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dz); };
+const depth = (p: number[], zone: string) => { let worst = 0, who = ''; for (const b of zones[zone].buildings) { if ((b.minHeight ?? 0) > 2.5) continue; if (!pip(p, b.footprint)) continue; if ((b.holes ?? []).some((h: any) => pip(p, h))) continue; let d = Infinity; for (const ring of [b.footprint, ...(b.holes ?? [])]) for (let i = 0; i < ring.length; i++) d = Math.min(d, segD(p, ring[i], ring[(i + 1) % ring.length])); if (d > worst) { worst = d; who = b.id + ' ' + (b.name ?? b.kind); } } return { worst, who }; };
+for (const p of facts.places) { const d = depth(p.pos, p.zone); if (d.worst > 0) console.log('PLACE inside', p.id, p.name, p.pos, d.worst.toFixed(1), d.who); }
+let n = 0; for (const p of pois.pois) { if (!p.name || !(p.landmark || ['cafe','restaurant','fast_food','food_court','library','stadium','sports_venue','artwork','statue','memorial','fountain'].includes(p.kind))) continue; const d = depth(p.pos, p.zone); if (d.worst > 0) { n++; if (d.worst > 10) console.log('POI deep', p.id, p.kind, p.name, d.worst.toFixed(1), d.who, 'bid', p.buildingId); } }
+console.log('pois inside solids', n);

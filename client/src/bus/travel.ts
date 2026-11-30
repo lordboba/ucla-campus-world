@@ -45,7 +45,7 @@ export interface RideOptions {
   toStopId?: string;
 }
 
-const ZONE_LABEL: Record<ZoneId, string> = { ucla: 'UCLA', rosebowl: 'the Rose Bowl' };
+const ZONE_LABEL: Record<ZoneId, string> = { ucla: 'UCLA', rosebowl: 'the Rose Bowl', jrs: 'Jackie Robinson Stadium' };
 const otherZone = (z: ZoneId): ZoneId => (z === 'ucla' ? 'rosebowl' : 'ucla');
 
 export class BusTravel {

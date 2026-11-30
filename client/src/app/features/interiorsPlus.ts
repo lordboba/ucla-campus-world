@@ -1,0 +1,162 @@
+// Feature wiring: the "interiors plus" base items —
+//   - the shared info card (interior/infoCard.ts) used by the dorm / landmark-room / tunnel plaques;
+//   - terrain-aware exit placement for the interior system (ctx.world().groundAt; 0 on a flat world);
+//   - OFF-CAMPUS sites of classrooms.json (the William Andrews Clark Memorial Library, room CLARK-B10): the
+//     site's building is a normal generated interior, reached from the directory entry
+//     "Off-campus: … — Visit Clark Library (off campus)". The player is taken straight into the lobby and, on
+//     leaving, put back exactly where they were. Nothing pretends the library is on campus.
+//   - window.__game.sweep: exhaustive-sweep helpers over every enterable building, classroom, dorm room and
+//     tunnel node (the dorm / tunnel parts read the 'dorms' / 'tunnels' services lazily).
+// Register this BEFORE the dorms / tunnels / boelter3420 features (they use infoCard()).
+
+import type { Fact, FactFile, OffCampusSite, XZ, ZoneId } from '../../../../shared/types.ts';
+import type { Waypoint } from '../../core/events.ts';
+import { isEnterable } from '../../data/campus.ts';
+import { InfoCard, type InfoCardFact } from '../../interior/infoCard.ts';
+import type { AppContext } from '../context.ts';
+
+// ---------------------------------------------------------------- shared helpers (used by the sibling features)
+/** The one info-card overlay (created on first use). */
+export function infoCard(ctx: AppContext): InfoCard {
+  let card = ctx.services.get('infoCard') as InfoCard | undefined;
+  if (!card) {
+    const { game } = ctx;
+    card = new InfoCard(game.ui.root, (open) => { game.blockInput('info-card', open); if (open) game.input.releaseLock(); });
+    ctx.services.set('infoCard', card);
+  }
+  return card;
+}
+
+let factFile: Promise<FactFile | null> | null = null;
+/** Verified facts by id from world/facts.json (fetched once; missing ids / a missing file are skipped). */
+export async function verifiedFacts(ids: readonly string[]): Promise<Fact[]> {
+  factFile ??= fetch('./world/facts.json').then((r) => (r.ok ? (r.json() as Promise<FactFile>) : null)).catch(() => null);
+  const file = await factFile;
+  if (!file) return [];
+  return ids.map((id) => file.facts.find((f) => f.id === id)).filter((f): f is Fact => !!f);
+}
+export const asCardFacts = (facts: readonly Fact[]): InfoCardFact[] => facts.map((f) => ({ title: f.title, text: f.text, sourceUrl: f.sourceUrl }));
+
+/** Mark facts as found in the Almanac without popping the facts card (our own card already shows the text). */
+export function discoverQuietly(ctx: AppContext, factIds: readonly string[]): void {
+  const svc = ctx.services.get('facts') as { almanac?: { discoverFact?(id: string): boolean } } | undefined;
+  for (const id of factIds) { try { svc?.almanac?.discoverFact?.(id); } catch { /* facts feature not ready */ } }
+}
+
+/** Award a stamp through the facts feature when it is there (looked up at call time; the stages run in parallel). */
+export function stampIfPossible(ctx: AppContext, category: string, id: string): boolean {
+  const svc = ctx.services.get('facts') as { stamp?(c: string, i: string): boolean } | undefined;
+  try { return !!svc?.stamp?.(category, id); } catch { return false; }
+}
+
+// ---------------------------------------------------------------- 'landmarks' service (shared with the world track)
+/** One entry of ctx.services 'landmarks': outdoor landmark models (world track) and indoor landmark rooms. */
+export interface LandmarkEntry {
+  id: string; name: string; zone: ZoneId; pos: XZ;
+  buildingId?: string; poiId?: string; classroomId?: string;
+  /** True for a room inside a building (reach it with enterRoom(classroomId)). */
+  indoor?: true;
+}
+/**
+ * The landmark list, created when missing. The service value is a plain LandmarkEntry[]; an object that carries
+ * the list as `.list` / `.entries` (should another feature have registered one) is understood too.
+ */
+export function landmarkList(ctx: AppContext): LandmarkEntry[] {
+  const cur = ctx.services.get('landmarks') as LandmarkEntry[] | { list?: LandmarkEntry[]; entries?: LandmarkEntry[] } | undefined;
+  if (Array.isArray(cur)) return cur;
+  if (cur && Array.isArray(cur.list)) return cur.list;
+  if (cur && Array.isArray(cur.entries)) return cur.entries;
+  const list: LandmarkEntry[] = [];
+  if (cur && typeof cur === 'object') (cur as { list?: LandmarkEntry[] }).list = list; else ctx.services.set('landmarks', list);
+  return list;
+}
+
+// ---------------------------------------------------------------- off-campus service
+export interface OffCampusService {
+  sites(): OffCampusSite[];
+  /** Take the player into a site's building (and optionally one of its rooms). Leaving returns them to where they were. */
+  visit(siteOrBuildingId?: string, classroomId?: string): boolean;
+}
+export const offCampusService = (ctx: AppContext): OffCampusService | undefined => ctx.services.get('offCampus') as OffCampusService | undefined;
+
+const visitLabel = (site: OffCampusSite): string => `Off-campus: ${site.name}`;
+
+export function register(ctx: AppContext): void {
+  const { game, campus, interiors, gameplay } = ctx;
+  infoCard(ctx);
+
+  // leaving a building: stand on the terrain (flat world: 0). The world may not have this zone yet -> 0.
+  interiors.exteriorGround = (x, z) => { try { return ctx.world().groundAt(x, z); } catch { return 0; } };
+
+  // ---------------------------------------------------------------- off-campus sites
+  const sites = [...campus.offCampus.values()];
+  const findSite = (ref?: string): OffCampusSite | undefined => (ref ? sites.find((s) => s.id === ref || s.building.id === ref || s.code === ref) : sites[0]);
+
+  const visit = (ref?: string, classroomId?: string): boolean => {
+    const site = findSite(ref);
+    if (!site) return false;
+    const s = game.state;
+    if (interiors.inside && interiors.currentBuilding?.id === site.building.id) return classroomId ? interiors.enterRoom(classroomId) : true;
+    if (interiors.inside) interiors.exitBuilding();
+    if (s.interior || !(game.scenes.current?.id ?? '').startsWith('exterior:')) {
+      game.bus.emit('ui:toast', { text: `Come back to the surface first, then pick "${visitLabel(site)}" again.`, ms: 3200 });
+      return false;
+    }
+    const ok = interiors.enterBuilding(site.building, 0, { returnPos: { x: s.pos[0], z: s.pos[2] }, silent: true });
+    if (!ok) return false;
+    game.bus.emit('ui:toast', { text: `${site.name} — off campus (${site.address}). Leave the building to return to where you were.`, ms: 5200 });
+    return classroomId ? interiors.enterRoom(classroomId) : true;
+  };
+  ctx.services.set('offCampus', { sites: () => sites, visit } satisfies OffCampusService);
+
+  for (const site of sites) {
+    const rooms = campus.roomsOf(site.building.id);
+    const label = visitLabel(site);
+    // waypoints: there is nowhere to walk to — the guide bar names the directory action instead (game/guidance.ts)
+    const waypoint = (from: { x: number; z: number }, classroomId?: string): Waypoint => {
+      const c = classroomId ? campus.classroomById.get(classroomId) : undefined;
+      return {
+        x: from.x, z: from.z, zone: 'ucla', label: c ? `${c.buildingName} ${c.room}` : site.name, buildingId: site.building.id,
+        ...(c ? { classroomId: c.id, floor: c.floor, room: c.room } : {}), offCampus: label,
+      };
+    };
+    gameplay.guidance.extraTargets.set(site.building.id, (from) => waypoint(from));
+    for (const c of rooms) gameplay.guidance.extraTargets.set(c.id, (from) => waypoint(from, c.id));
+
+    campus.addDirectoryEntries([
+      {
+        kind: 'building', badge: 'Off campus', id: site.building.id, title: label,
+        sub: `Visit ${site.code === 'CLARK' ? 'Clark Library' : site.name} (off campus) · ${rooms.length} classroom${rooms.length === 1 ? '' : 's'} · ${site.address}`,
+        hay: `${label} ${site.name} ${site.code} ${site.address} off campus offcampus visit`, buildingId: site.building.id,
+        action: () => { visit(site.id); },
+      },
+      ...rooms.map((c) => ({
+        kind: 'classroom' as const, badge: 'Off campus', id: c.id, title: `${c.buildingName} ${c.room}`,
+        sub: [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', `off campus — visit ${site.name}`].filter(Boolean).join(' · '),
+        hay: `${c.buildingName} ${c.room} ${c.buildingCode} ${c.id} ${c.type ?? ''} off campus`, buildingId: site.building.id, classroom: c,
+        action: () => { visit(site.id, c.id); },
+      })),
+    ]);
+  }
+  gameplay.directory?.refresh();
+
+  // ---------------------------------------------------------------- test hooks
+  type DormsApi = { sweepList(): unknown[]; enterRoom(dormId: string, label: string): boolean };
+  type TunnelsApi = { listNodes(): unknown[] };
+  ctx.testApi.visitOffCampus = (ref?: string, classroomId?: string) => visit(ref, classroomId);
+  ctx.testApi.sweep = {
+    /** Ids of every building that can be entered (zone 'ucla' + off-campus sites). */
+    buildings: (): string[] => [...campus.zone.buildings.filter(isEnterable).map((b) => b.id), ...sites.map((s) => s.building.id)],
+    /** Every room that enterRoom() accepts: all classrooms + landmark rooms (e.g. "BOELTER-3420"). */
+    classrooms: (): string[] => [...campus.classrooms.filter((c) => campus.hostOf.has(c.id)).map((c) => c.id), ...landmarkList(ctx).filter((l) => l.indoor && l.classroomId).map((l) => l.classroomId!)],
+    /** [{ dormId, buildingIds, floors, rooms: [labels] }] for every in-zone dorm (empty until the dorms feature is up). */
+    dorms: (): unknown[] => (ctx.services.get('dorms') as DormsApi | undefined)?.sweepList() ?? [],
+    enterDormRoom: (dormId: string, label: string): boolean => (ctx.services.get('dorms') as DormsApi | undefined)?.enterRoom(dormId, label) ?? false,
+    tunnelNodes: (): unknown[] => (ctx.services.get('tunnels') as TunnelsApi | undefined)?.listNodes() ?? [],
+    /** GPU resource counters (leak checks): renderer.info.memory + programs + registered scenes / interactables. */
+    memory: (): Record<string, number> => {
+      const info = game.renderer.info;
+      return { geometries: info.memory.geometries, textures: info.memory.textures, programs: info.programs?.length ?? 0, scenes: game.scenes.ids().length, interactables: game.interactions.count };
+    },
+  };
+}

@@ -47,13 +47,14 @@ export interface QuestData {
 
 /** Builds QuestData straight from the published world files (any optional file may be missing). */
 export function questDataFromFiles(files: {
-  ucla: Zone; rosebowl?: Zone | null; classrooms: ClassroomFile; dorms?: DormFile | null; facts?: FactFile | null;
+  ucla: Zone; rosebowl?: Zone | null; /** Jackie Robinson Stadium zone (stamps only; no quest is generated there). */ jrs?: Zone | null; classrooms: ClassroomFile; dorms?: DormFile | null; facts?: FactFile | null;
   pois?: PoiFile | null; tunnels?: TunnelFile | null;
   seatSections?: SeatSection[]; goalPosts?: QuestData['goalPosts']; landmarks?: LandmarkRef[];
 }): QuestData {
   const zs = (z: Zone): ZoneSummary => ({ id: z.id, bounds: z.bounds, spawn: z.spawn, buildings: z.buildings, busStops: z.busStops });
   const data: QuestData = { zones: { ucla: zs(files.ucla) }, classrooms: files.classrooms.classrooms };
   if (files.rosebowl) data.zones.rosebowl = zs(files.rosebowl);
+  if (files.jrs) data.zones.jrs = zs(files.jrs);
   if (files.dorms) data.dorms = files.dorms.dorms;
   if (files.facts) { data.facts = files.facts.facts; data.factPlaces = files.facts.places; }
   if (files.pois) data.pois = files.pois.pois;
@@ -165,6 +166,8 @@ const RULES: LandmarkRule[] = [
   { id: 'fox-theater', name: 'Fox Westwood Village Theater', zone: 'ucla', poi: { name: /\bfox\b.*theat|village theat/i, kinds: ['cinema', 'theatre', 'historic', 'attraction'] } },
   { id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', poi: { name: /^rose bowl stadium/i }, building: { name: /^rose bowl stadium/i } },
   { id: 'jackie-robinson-field', name: 'Jackie Robinson Field (Brookside Park)', zone: 'rosebowl', poi: { name: /^jackie robinson (memorial )?field/i } },
+  // zone 'jrs' (only resolved when that zone is loaded); the stamp is earned at the stadium entrance
+  { id: 'jackie-robinson-stadium', name: 'Jackie Robinson Stadium', zone: 'jrs', building: { name: /^jackie robinson stadium$/i } },
   // extra anchors for the time trials
   { id: 'boelter-hall', name: 'Boelter Hall', zone: 'ucla', building: { code: 'BOELTER', name: /^boelter hall/i } },
   { id: 'founders-rock', name: "Founders' Rock", zone: 'ucla', poi: { name: /^founders.? rock/i } },

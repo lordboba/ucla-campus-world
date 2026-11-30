@@ -13,25 +13,34 @@
 //   state.indoorLabel  "Boelter Hall · Floor 3 · Room 3400"
 // Scene ids: "interior:<Building.id>" and "room:<Classroom.id | generic door key>".
 // Interiors are procedural (interior/plan.ts) — real floor plans are not public.
+//
+// Extension points (used by app/features/*; nothing here knows about dorms, tunnels or landmarks):
+//   providers          alternative interiors (InteriorProvider): a provider that claims a building supplies its own
+//                      GameScene (e.g. the dorm interiors); enterBuilding / exitBuilding / setFloor / describe /
+//                      guide / the chip and the floor picker then work on it exactly like on a generic interior.
+//                      enterBuilding(b, i, { generic: true }) forces the generic interior (the "classroom wing").
+//   addSpecialRoom()   a dedicated room scene behind an extra corridor door (the Boelter 3420 landmark lab)
+//   addPortal()        a door at the east end of a corridor that leads elsewhere (utility tunnels, residence floors)
+//   exteriorGround     ground height outdoors (terrain) for the spot the player is put on when leaving
 
 import './interior.css';
 import type * as THREE from 'three';
 import type { Building, Classroom } from '../../../shared/types.ts';
 import { classroomLayout, genericLayout, type RoomLayout } from '../classroom/layout.ts';
 import { PhotoViewer } from '../classroom/photoViewer.ts';
-import { RoomScene, type RoomInfo } from '../classroom/roomScene.ts';
+import { RoomScene, type RoomInfo, type WalkInRoom } from '../classroom/roomScene.ts';
 import type { GameBus, Guide, InteractEvent, Waypoint } from '../core/events.ts';
-import type { SceneManager } from '../core/sceneManager.ts';
+import type { GameScene, SceneManager } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
 import { buildingDisplayName } from '../data/campus.ts';
 import { exitSpot, genericDoorBuilding } from './doorKeys.ts';
 import type { EntranceData } from '../world/exteriorScene.ts';
-import type { FloorBuildInfo } from './floorBuild.ts';
+import { portalSpot, type FloorBuildInfo, type PortalDoor } from './floorBuild.ts';
 import { FloorPicker } from './floorPicker.ts';
 import { InteriorScene, type InteriorSpotData } from './interiorScene.ts';
-import { CORRIDOR_W, exitForEntrance, findDoor, floorLabel, floorOf, generateInterior, type DoorSlot, type ExitDoor, type InteriorPlan } from './plan.ts';
+import { CORRIDOR_W, exitForEntrance, findDoor, floorLabel, floorOf, generateInterior, type DoorSlot, type ExitDoor, type InteriorPlan, type SpecialRoom } from './plan.ts';
 
 /** What the system needs from the game (core/game.ts Game satisfies it structurally). */
 export interface InteriorHost {
@@ -66,6 +75,69 @@ export interface RoomLocation {
   label: string;
 }
 
+/** A dedicated room behind an extra corridor door (InteriorSystem.addSpecialRoom). */
+export interface SpecialRoomSpec extends SpecialRoom {
+  /** "Boelter Hall 3420 — Birthplace of the Internet" (chip, HUD label, plaque). */
+  title: string;
+  subtitle?: string;
+  notes?: string[];
+  /** Build the room scene; its id must be roomSceneId(info.key). Called on every visit, disposed on leaving. */
+  create(info: RoomInfo): WalkInRoom;
+}
+
+/** A corridor-end door registered with InteriorSystem.addPortal. */
+export interface PortalSpec extends Omit<PortalDoor, 'floor'> {
+  /** Storey, or 'lowest' (deepest basement / the entry floor) / 'entry'. */
+  floor: number | 'lowest' | 'entry';
+  onUse(): void;
+}
+
+/**
+ * An alternative interior of one building (e.g. a dorm): the provider owns the scene's content, the system owns
+ * its lifecycle (register / switch / unregister), the player's placement on entry and exit, the chip and state.
+ */
+export interface AltInterior {
+  readonly scene: GameScene;
+  readonly title: string;
+  /** Where the player appears after coming in from outside. */
+  spawn(): { x: number; z: number; y: number; yaw: number };
+  /** Storey in plan numbering (1 = entry floor) and all storeys, ascending. */
+  floor(): number;
+  floors(): number[];
+  floorLabel(): string;
+  setFloor(floor: number): boolean;
+  /** LocalState.room while inside: one key per shared space (e.g. per floor), never a Classroom.id. */
+  roomKey(): string | null;
+  /** Part of LocalState.indoorLabel after the title and floor (e.g. "Room 304"); '' for none. */
+  where(): string;
+  chipSub(): string;
+  describe(): Record<string, unknown>;
+  guide(w: Waypoint): Guide | null;
+  openFloorPicker?(): boolean;
+  /** 'interact' events while this interior is active (not the exterior 'entrance' kind). */
+  handleInteract?(ev: InteractEvent): void;
+  frame?(): void;
+  /** Called once when the player leaves (any way): drop extra interactables / meshes. The scene itself is disposed by the system. */
+  leave?(): void;
+  /** Standing spot in front of a portal door shown inside this interior (e.g. the tunnel hatch). */
+  portalSpot?(portalId: string): { x: number; z: number; y: number; yaw: number; floor: number } | null;
+}
+
+export interface InteriorProvider {
+  claims(b: Building): boolean;
+  /** Build the interior; null = fall back to the generic one. */
+  enter(b: Building, entranceIndex: number): AltInterior | null;
+}
+
+export interface EnterOptions {
+  /** Skip the providers and open the generic interior (corridors + classroom doors). */
+  generic?: boolean;
+  /** Exterior position to return to on exit instead of the entrance (buildings outside the zone, e.g. Clark Library). */
+  returnPos?: { x: number; z: number };
+  /** No "entered building" toast (programmatic hops such as coming up from the tunnels). */
+  silent?: boolean;
+}
+
 const YAW_EAST = -Math.PI / 2;
 
 export class InteriorSystem {
@@ -74,7 +146,16 @@ export class InteriorSystem {
   private plans = new Map<string, InteriorPlan>();
   private building: Building | null = null;
   private scene: InteriorScene | null = null;
-  private room: { door: DoorSlot; scene: RoomScene } | null = null;
+  private room: { door: DoorSlot; scene: WalkInRoom } | null = null;
+  /** Alternative interiors, asked in order (first claim wins). */
+  readonly providers: InteriorProvider[] = [];
+  /** Ground height outdoors at (x, z); the app sets it to the terrain (flat world: 0). */
+  exteriorGround: (x: number, z: number) => number = () => 0;
+  private alt: AltInterior | null = null;
+  private specials = new Map<string, SpecialRoomSpec[]>();
+  private specialByKey = new Map<string, { buildingId: string; spec: SpecialRoomSpec }>();
+  private portals = new Map<string, PortalSpec[]>();
+  private returnPos: { x: number; z: number } | null = null;
   private entranceIndex = 0;
   private returnScene: string | null = null;
   private savedCamDist: number | null = null;
@@ -109,9 +190,72 @@ export class InteriorSystem {
   }
 
   // ------------------------------------------------------------------ queries
-  get inside(): boolean { return !!this.scene; }
+  get inside(): boolean { return !!this.scene || !!this.alt; }
   get currentPlan(): InteriorPlan | null { return this.scene?.plan ?? null; }
-  get currentRoom(): RoomScene | null { return this.room?.scene ?? null; }
+  get currentRoom(): WalkInRoom | null { return this.room?.scene ?? null; }
+  /** The alternative interior the player is in (dorm ...), else null. */
+  get currentAlt(): AltInterior | null { return this.alt; }
+  /** Building the player is inside (generic or alternative interior). */
+  get currentBuilding(): Building | null { return this.building; }
+  /** Entrance index the player came in through. */
+  get currentEntrance(): number { return this.entranceIndex; }
+
+  // ------------------------------------------------------------------ extension points
+  /** Add a dedicated room to a building (extra door in the corridor core of `spec.floor`). */
+  addSpecialRoom(buildingId: string, spec: SpecialRoomSpec): void {
+    const list = this.specials.get(buildingId) ?? [];
+    if (!list.some((s) => s.key === spec.key)) list.push(spec);
+    this.specials.set(buildingId, list);
+    this.specialByKey.set(spec.key, { buildingId, spec });
+    this.plans.delete(buildingId);
+  }
+
+  /** Add a corridor-end door to a building's generic interior. Returns a remover. */
+  addPortal(buildingId: string, spec: PortalSpec): () => void {
+    const list = this.portals.get(buildingId) ?? [];
+    list.push(spec);
+    this.portals.set(buildingId, list);
+    return () => { const i = list.indexOf(spec); if (i >= 0) list.splice(i, 1); };
+  }
+
+  /** Portals of a building with their floors resolved against its plan. */
+  portalsOf(buildingId: string): Array<PortalDoor & { onUse(): void }> {
+    const plan = this.planFor(buildingId), list = this.portals.get(buildingId);
+    if (!plan || !list?.length) return [];
+    return list.map((p) => {
+      const f = p.floor === 'lowest' ? plan.floors[0].floor : p.floor === 'entry' ? plan.entryFloor : p.floor;
+      return { ...p, floor: floorOf(plan, f) ? f : plan.entryFloor };
+    });
+  }
+
+  /**
+   * Put the player in front of a portal door of the building they are in (changes floor when needed).
+   * Works in the generic interior and in alternative interiors that show the portal (AltInterior.portalSpot).
+   */
+  placeAtPortal(portalId: string): boolean {
+    if (this.alt) {
+      const s = this.alt.portalSpot?.(portalId);
+      if (!s) return false;
+      if (this.alt.floor() !== s.floor) this.alt.setFloor(s.floor);
+      this.place(s.x, s.z, s.y, s.yaw);
+      this.syncLabel();
+      return true;
+    }
+    const scene = this.scene;
+    if (!scene) return false;
+    const all = this.portalsOf(scene.plan.buildingId), p = all.find((x) => x.id === portalId);
+    if (!p) return false;
+    if (this.room) this.leaveRoom();
+    if (scene.floor !== p.floor) this.setFloor(p.floor);
+    const onFloor = all.filter((x) => x.floor === p.floor).slice(0, 2);
+    const at = portalSpot(scene.floorPlan.x1, Math.max(0, onFloor.indexOf(p)), onFloor.length);
+    this.place(at.x - 0.6, at.z, scene.floorPlan.y, Math.PI / 2); // facing west, back to the door
+    this.syncLabel();
+    return true;
+  }
+
+  /** Re-read the alternative interior's floor / room into LocalState and the chip (providers call it after changes). */
+  refresh(): void { this.syncLabel(); }
 
   /** Interior plan of a building (cached; deterministic). */
   planFor(buildingId: string): InteriorPlan | null {
@@ -119,7 +263,7 @@ export class InteriorSystem {
     if (!p) {
       const b = this.data.buildingById.get(buildingId);
       if (!b) return null;
-      p = generateInterior(b, this.data.roomsOf(buildingId));
+      p = generateInterior(b, this.data.roomsOf(buildingId), this.specials.get(buildingId) ?? []);
       p.title = buildingDisplayName(b);
       this.plans.set(buildingId, p);
     }
@@ -141,6 +285,7 @@ export class InteriorSystem {
    * active scene; null when the player is outdoors (the exterior guidance applies) or there is nothing to say.
    */
   guide(w: Waypoint | null): Guide | null {
+    if (w && this.alt) return this.alt.guide(w);
     if (!w || !this.scene) return null;
     const plan = this.scene.plan, fp = this.scene.floorPlan;
     const key = w.classroomId;
@@ -164,46 +309,75 @@ export class InteriorSystem {
 
   /** Snapshot for tests / debugging. */
   describe(): Record<string, unknown> {
-    const s = this.scene, r = this.room?.scene;
+    const s = this.scene, r = this.room?.scene, alt = this.alt;
+    if (alt) {
+      return {
+        inside: true, buildingId: this.building?.id ?? null, title: alt.title, floor: alt.floor(), floors: alt.floors(), doorsOnFloor: 0,
+        classroomsOnFloor: 0, classroomsInBuilding: this.building ? this.data.roomsOf(this.building.id).length : 0, room: null,
+        viewerOpen: this.viewer.open, pickerOpen: this.picker.open, alt: alt.describe(),
+      };
+    }
     return {
       inside: !!s, buildingId: s?.plan.buildingId ?? null, title: s?.plan.title ?? null, floor: s?.floor ?? null,
       floors: s?.plan.floors.map((f) => f.floor) ?? [], doorsOnFloor: s?.floorPlan.doors.length ?? 0,
       classroomsOnFloor: s?.floorPlan.classroomCount ?? 0, classroomsInBuilding: s?.plan.classroomCount ?? 0,
       room: r ? { key: r.info.key, title: r.info.title, kind: r.layout.kind, seats: r.layout.seats.length, capacityKnown: r.layout.capacityKnown, width: r.layout.width, depth: r.layout.depth, photos: r.panels.length, photosLoaded: r.loadedPhotos, photosFailed: r.panels.filter((p) => p.failed).length } : null,
-      viewerOpen: this.viewer.open, pickerOpen: this.picker.open,
+      viewerOpen: this.viewer.open, pickerOpen: this.picker.open, alt: null,
     };
   }
 
   // ------------------------------------------------------------------ actions
-  /** Enter a building through one of its entrances (index into Building.entrances). */
-  enterBuilding(target: string | Building, entranceIndex = 0): boolean {
+  /**
+   * Enter a building through one of its entrances (index into Building.entrances). A provider that claims the
+   * building supplies the interior unless `opts.generic` is set.
+   */
+  enterBuilding(target: string | Building, entranceIndex = 0, opts: EnterOptions = {}): boolean {
     const b = typeof target === 'string' ? this.data.buildingById.get(target) : target;
     if (!b || b.footprint.length < 3) return false;
-    if (this.scene) {
-      if (this.scene.plan.buildingId === b.id) { if (this.room) this.leaveRoom(); return true; }
+    const provider = opts.generic ? undefined : this.providers.find((p) => p.claims(b));
+    let returnScene: string | null = null, returnPos = opts.returnPos ?? null;
+    if (this.inside) {
+      if (this.building?.id === b.id && !!this.alt === !!provider) { if (this.room) this.leaveRoom(); return true; }
+      // another building, or the other kind of interior of this one: leave first, keep where "outside" is
+      returnScene = this.returnScene; returnPos ??= this.building?.id === b.id ? this.returnPos : null;
       this.exitBuilding();
     }
     if (!this.data.buildingById.has(b.id)) this.data.buildingById.set(b.id, b); // e.g. a Rose Bowl zone building
-    const plan = this.planFor(b.id);
-    if (!plan) return false;
     const { host } = this;
+    // "outside" is always an exterior scene, also when we come from the tunnels or another indoor scene
+    const cur = host.scenes.current?.id ?? null, zoneExt = `exterior:${host.state.zone}`;
+    returnScene ??= cur && cur.startsWith('exterior:') ? cur : host.scenes.has(zoneExt) ? zoneExt : cur;
+    const alt = provider?.enter(b, entranceIndex) ?? null;
+    const plan = alt ? null : this.planFor(b.id);
+    if (!alt && !plan) return false;
     this.busy = true;
     try {
-      this.returnScene = host.scenes.current?.id ?? null;
+      this.returnScene = returnScene; this.returnPos = returnPos;
       this.building = b; this.entranceIndex = entranceIndex;
-      const scene = new InteriorScene(plan, this.buildInfo(plan), host.bus, host.state, host.interactions);
-      host.scenes.register(scene);
-      this.scene = scene;
       host.state.interior = b.id; host.state.room = null;
-      host.scenes.switchTo(scene.id);
-      const e = exitForEntrance(plan, entranceIndex);
-      this.place(e.x + 1.8, e.z, scene.floorPlan.y, YAW_EAST);
+      if (alt) {
+        this.alt = alt;
+        host.scenes.register(alt.scene);
+        host.scenes.switchTo(alt.scene.id);
+        const sp = alt.spawn();
+        this.place(sp.x, sp.z, sp.y, sp.yaw);
+      } else {
+        const scene = new InteriorScene(plan!, this.buildInfo(plan!), host.bus, host.state, host.interactions);
+        host.scenes.register(scene);
+        this.scene = scene;
+        host.scenes.switchTo(scene.id);
+        const e = exitForEntrance(plan!, entranceIndex);
+        this.place(e.x + 1.8, e.z, scene.floorPlan.y, YAW_EAST);
+      }
       this.savedCamDist ??= host.player.camDist;
       host.player.camDist = Math.min(host.player.camDist, 4.6);
-      host.renderer.compile(scene.scene, host.camera);
+      host.renderer.compile(host.scenes.current!.scene, host.camera);
     } finally { this.busy = false; }
     this.flash(); this.syncLabel();
-    host.bus.emit('ui:toast', { text: `${plan.title} — ${this.scene.floorPlan.label}${plan.classroomCount ? ` · ${plan.classroomCount} classrooms in this building` : ''}`, ms: 2600 });
+    if (!opts.silent) {
+      if (alt) host.bus.emit('ui:toast', { text: `${alt.title} — ${alt.floorLabel()}`, ms: 2600 });
+      else host.bus.emit('ui:toast', { text: `${plan!.title} — ${this.scene!.floorPlan.label}${plan!.classroomCount ? ` · ${plan!.classroomCount} classrooms in this building` : ''}`, ms: 2600 });
+    }
     if (!this.noteShown) {
       this.noteShown = true;
       host.bus.emit('ui:toast', { text: 'Interiors are procedural approximations — real floor plans are not public. Room numbers, capacities and photos are real.', ms: 6000 });
@@ -213,6 +387,11 @@ export class InteriorSystem {
 
   /** Change storey. `via` decides where the player appears on the new floor. */
   setFloor(floor: number, via: 'elevator' | 'stairs-up' | 'stairs-down' = 'elevator'): boolean {
+    if (this.alt) {
+      if (!this.alt.setFloor(floor)) return false;
+      this.syncLabel();
+      return true;
+    }
     const scene = this.scene;
     if (!scene) return false;
     if (this.room) this.leaveRoom();
@@ -239,9 +418,11 @@ export class InteriorSystem {
     // Generic door keys are `${Building.id}#${floor}:${slot}`; Building.id may itself contain '#'
     // (secondary outlines of a multipolygon, e.g. "relation/12978307#1"), so never split on the first '#'.
     const here = this.scene && findDoor(this.scene.plan, key) ? this.scene.plan.buildingId : undefined;
-    const buildingId = here ?? (classroom ? this.data.hostOf.get(key) : genericDoorBuilding(key));
+    const special = this.specialByKey.get(key);
+    const buildingId = here ?? (classroom ? this.data.hostOf.get(key) : special ? special.buildingId : genericDoorBuilding(key));
     if (!buildingId) return false;
-    if (this.scene?.plan.buildingId !== buildingId && !this.enterBuilding(buildingId)) return false;
+    // rooms live in the generic interior, also when a provider (dorm) owns the building's default interior
+    if (this.scene?.plan.buildingId !== buildingId && !this.enterBuilding(buildingId, 0, { generic: true })) return false;
     const scene = this.scene!;
     const door = findDoor(scene.plan, key);
     if (!door) return false;
@@ -249,8 +430,12 @@ export class InteriorSystem {
     if (scene.floor !== door.floor) this.setFloor(door.floor);
     const { host } = this;
     const info = this.roomInfo(scene.plan, door, classroom);
-    const layout: RoomLayout = classroom ? classroomLayout(classroom) : genericLayout(door.key, door.generic ?? 'office');
-    const rs = new RoomScene(info, layout, host.interactions);
+    let rs: WalkInRoom;
+    if (door.kind === 'special' && special) rs = special.spec.create(info);
+    else {
+      const layout: RoomLayout = classroom ? classroomLayout(classroom) : genericLayout(door.key, door.generic ?? 'office');
+      rs = new RoomScene(info, layout, host.interactions);
+    }
     this.busy = true;
     try {
       host.scenes.register(rs);
@@ -284,22 +469,34 @@ export class InteriorSystem {
 
   /** Leave the building: through `exit` when given, else through the entrance that was used to come in. */
   exitBuilding(exit?: ExitDoor): boolean {
-    const scene = this.scene, b = this.building;
+    const scene = this.scene ?? this.alt?.scene, b = this.building;
     if (!scene || !b) return false;
     if (this.room) this.leaveRoom();
     const { host } = this;
-    const used = exitForEntrance(scene.plan, this.entranceIndex);
-    const idx = exit && exit.index !== used.index ? exit.entranceIndex : this.entranceIndex;
+    let idx = this.entranceIndex;
+    if (this.scene && exit) {
+      const used = exitForEntrance(this.scene.plan, this.entranceIndex);
+      if (exit.index !== used.index) idx = exit.entranceIndex;
+    }
     const back = this.returnScene && host.scenes.has(this.returnScene) ? this.returnScene : null;
+    const returnPos = this.returnPos;
     this.busy = true;
     try {
       this.cleanup();
       if (back) {
         const ext = host.scenes.switchTo(back);
-        const spot = exitSpot(b, idx, ext.collider);
-        host.player.groundY = 0;
-        host.player.teleport(spot.x, spot.z, ext.collider, 0);
-        host.player.face(Math.atan2(-spot.nx, -spot.nz));
+        if (returnPos) {
+          const y = this.exteriorGround(returnPos.x, returnPos.z);
+          host.player.groundY = y;
+          host.player.teleport(returnPos.x, returnPos.z, ext.collider, y);
+        } else {
+          const spot = exitSpot(b, idx, ext.collider, ext.groundAt ? (x, z) => ext.groundAt!(x, z, Infinity) : undefined);
+          // flat world: 0; with terrain the controller's ground probe settles the player on the ground anyway
+          const y = this.exteriorGround(spot.x, spot.z);
+          host.player.groundY = y;
+          host.player.teleport(spot.x, spot.z, ext.collider, y);
+          host.player.face(Math.atan2(-spot.nx, -spot.nz));
+        }
       }
       host.scenes.unregister(scene.id);
     } finally { this.busy = false; }
@@ -308,11 +505,18 @@ export class InteriorSystem {
   }
 
   openFloorPicker(): boolean {
+    if (this.alt) return this.alt.openFloorPicker?.() ?? false;
     const scene = this.scene;
     if (!scene || scene.plan.floors.length < 2) return false;
     const w = this.host.state.waypoint;
     const target = w?.classroomId && w.buildingId === scene.plan.buildingId ? findDoor(scene.plan, w.classroomId)?.floor ?? null : null;
-    this.picker.show(scene.plan, scene.floor, target, (f) => this.setFloor(f, 'elevator'));
+    this.picker.show({
+      title: scene.plan.title, entryFloor: scene.plan.entryFloor,
+      floors: scene.plan.floors.map((f) => ({
+        floor: f.floor, label: f.label,
+        note: `${f.classroomCount ? `${f.classroomCount} classroom${f.classroomCount === 1 ? '' : 's'}` : `${f.doors.length} rooms`}${f.floor < scene.plan.entryFloor ? ' · basement' : ''}`,
+      })),
+    }, scene.floor, target, (f) => this.setFloor(f, 'elevator'));
     return true;
   }
 
@@ -328,7 +532,7 @@ export class InteriorSystem {
 
   dispose(): void {
     this.closeOverlays();
-    if (this.scene) this.exitBuilding();
+    if (this.inside) this.exitBuilding();
     for (const off of this.offs) off();
     this.offs.length = 0;
     this.chip.remove(); this.fade.remove(); this.viewer.el.remove(); this.picker.el.remove();
@@ -352,11 +556,18 @@ export class InteriorSystem {
       if (cls.length) directory.push(`${f.label}:  ${cls.length === 1 ? `room ${cls[0].label}` : `${cls.length} classrooms, ${cls[0].label} – ${cls[cls.length - 1].label}`}`);
     }
     if (!directory.length) directory.push('No scheduled classrooms in this building.', `${plan.floors.length} floor${plan.floors.length === 1 ? '' : 's'} of offices and common rooms.`);
-    return { directory, photoKeys };
+    return { directory, photoKeys, portals: this.portalsOf(plan.buildingId) };
   }
 
   private roomInfo(plan: InteriorPlan, door: DoorSlot, c: Classroom | null): RoomInfo {
     const fl = floorLabel(door.floor);
+    const special = door.kind === 'special' ? this.specialByKey.get(door.key)?.spec : undefined;
+    if (special) {
+      return {
+        key: door.key, title: special.title, subtitle: special.subtitle ?? `${fl} · ${door.sub}`, classroom: null, photos: [],
+        notes: special.notes ?? ['The room is an original reconstruction, not a survey of the real room.'],
+      };
+    }
     if (!c) {
       return {
         key: door.key, title: `${plan.title} — ${door.label}`, subtitle: `${fl} · generic room`, classroom: null, photos: [],
@@ -381,8 +592,14 @@ export class InteriorSystem {
     }
     if (t.kind === 'room:exit') { ev.handled = this.leaveRoom(); return; }
     if (t.kind === 'room:photo') { ev.handled = this.openPhoto((t.data as { index: number }).index); return; }
+    if (this.alt) { if (!ev.handled) this.alt.handleInteract?.(ev); return; }
     if (!t.kind.startsWith('int:') || !this.scene) return;
     const { spot } = t.data as InteriorSpotData;
+    if (spot.kind === 'portal' && spot.portal) {
+      const p = this.portalsOf(this.scene.plan.buildingId).find((x) => x.id === spot.portal!.id);
+      if (p) { ev.handled = true; p.onUse(); }
+      return;
+    }
     if (spot.kind === 'door' && spot.door) ev.handled = this.enterRoom(spot.door.key);
     else if (spot.kind === 'exit') ev.handled = this.exitBuilding(spot.exit);
     else if (spot.kind === 'elevator') ev.handled = this.openFloorPicker();
@@ -392,9 +609,10 @@ export class InteriorSystem {
 
   /** Somebody else switched the scene (zone change, bus ride ...): drop our scenes and state. */
   private onSceneChanged(id: string): void {
-    if (this.busy || !this.scene) return;
-    if (id === this.scene.id || id === this.room?.scene.id) return;
-    const ids = [this.scene.id, this.room?.scene.id];
+    const main = this.scene ?? this.alt?.scene;
+    if (this.busy || !main) return;
+    if (id === main.id || id === this.room?.scene.id) return;
+    const ids = [main.id, this.room?.scene.id];
     this.cleanup();
     for (const i of ids) if (i) this.host.scenes.unregister(i);
   }
@@ -404,7 +622,8 @@ export class InteriorSystem {
     const { host } = this;
     this.closeOverlays();
     const room = this.room;
-    this.room = null; this.scene = null; this.building = null;
+    try { this.alt?.leave?.(); } catch (err) { console.error('[interior] alt.leave failed', err); }
+    this.room = null; this.scene = null; this.building = null; this.alt = null; this.returnPos = null;
     host.state.interior = null; host.state.room = null; host.state.floor = null; host.state.indoorLabel = null;
     host.player.groundY = 0;
     if (this.savedCamDist !== null) { host.player.camDist = this.savedCamDist; this.savedCamDist = null; }
@@ -413,6 +632,7 @@ export class InteriorSystem {
   }
 
   private frame(): void {
+    this.alt?.frame?.();
     const room = this.room?.scene;
     if (room && this.host.scenes.current === room) {
       const s = this.host.state;
@@ -432,29 +652,46 @@ export class InteriorSystem {
     if (this.viewer.open) { if (e.code === 'ArrowLeft') this.viewer.step(-1); else if (e.code === 'ArrowRight') this.viewer.step(1); return; }
     if (e.code === 'KeyF' && !e.repeat) {
       if (this.picker.open) this.picker.close();
-      else if (this.scene && !this.room && this.host.input.enabled) this.openFloorPicker();
+      else if ((this.scene || this.alt) && !this.room && this.host.input.enabled) this.openFloorPicker();
     }
   }
 
   private syncLabel(): void {
-    const s = this.host.state, scene = this.scene;
+    const s = this.host.state, scene = this.scene, alt = this.alt;
+    if (alt) {
+      s.floor = alt.floor(); s.room = alt.roomKey();
+      s.indoorLabel = [alt.title, alt.floorLabel(), alt.where()].filter(Boolean).join(' · ');
+      this.syncChip();
+      return;
+    }
     if (!scene) { s.floor = null; s.indoorLabel = null; this.syncChip(); return; }
     s.floor = scene.floor;
-    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, this.room ? (this.room.door.kind === 'classroom' ? `Room ${this.room.door.label}` : this.room.door.label) : ''].filter(Boolean).join(' · ');
+    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, this.room ? (this.room.door.kind !== 'generic' ? `Room ${this.room.door.label}` : this.room.door.label) : ''].filter(Boolean).join(' · ');
     this.syncChip();
   }
 
   private syncChip(): void {
-    const scene = this.scene, room = this.room;
-    const key = scene ? `${scene.id}|${scene.floor}|${room?.door.key ?? ''}` : '';
+    const scene = this.scene, room = this.room, alt = this.alt;
+    const key = alt ? `${alt.scene.id}|${alt.floor()}|${alt.chipSub()}` : scene ? `${scene.id}|${scene.floor}|${room?.door.key ?? ''}` : '';
     if (key === this.chipKey) return;
     this.chipKey = key;
-    if (!scene) { this.chip.classList.add('hidden'); this.chip.replaceChildren(); return; }
+    if (!scene && !alt) { this.chip.classList.add('hidden'); this.chip.replaceChildren(); return; }
     const line = document.createElement('div');
     const b = document.createElement('b');
     const sub = document.createElement('div'); sub.className = 'int-chip-sub';
     const actions = document.createElement('div'); actions.className = 'int-chip-actions';
     const btn = (text: string, fn: () => void): void => { const x = document.createElement('button'); x.textContent = text; x.addEventListener('click', (e) => { e.stopPropagation(); fn(); (e.currentTarget as HTMLElement).blur(); }); actions.append(x); };
+    if (alt) {
+      b.textContent = alt.title;
+      line.append(b, ` · ${alt.floorLabel()}`);
+      sub.textContent = alt.chipSub();
+      if (alt.floors().length > 1 && alt.openFloorPicker) btn('Floors (F)', () => this.openFloorPicker());
+      btn('Exit building', () => this.exitBuilding());
+      this.chip.replaceChildren(line, sub, actions);
+      this.chip.classList.remove('hidden');
+      return;
+    }
+    if (!scene) return;
     if (room) {
       b.textContent = room.scene.info.title;
       sub.textContent = room.scene.info.subtitle;
@@ -487,4 +724,5 @@ export { exitSpot, genericDoorBuilding } from './doorKeys.ts';
 export { interiorSceneId } from './interiorScene.ts';
 export { roomSceneId } from '../classroom/roomScene.ts';
 export { generateInterior, validatePlan, findDoor, floorOf, FLOOR_H, ENTRY_FLOOR } from './plan.ts';
-export type { InteriorPlan, FloorPlan, DoorSlot } from './plan.ts';
+export type { InteriorPlan, FloorPlan, DoorSlot, SpecialRoom } from './plan.ts';
+export type { PortalDoor } from './floorBuild.ts';

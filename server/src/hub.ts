@@ -39,6 +39,7 @@ export class Hub {
   private readonly idleSnapMs: number;
   private dirty = true;
   private lastSnapAt = -Infinity;
+  private readonly joinHooks = new Set<(send: (msg: S2C) => void, player: PlayerState) => void>();
 
   constructor(opts: HubOptions) {
     this.now = opts.now;
@@ -135,6 +136,8 @@ export class Hub {
       this.dirty = true;
       const started = this.game.addPlayer(player.id);
       this.sendTo(conn, { t: 'welcome', id: player.id, players: this.roster(), game: this.game.snapshot(), serverTime: now });
+      // per-player greetings of attached services (weather report ...), right after the welcome
+      for (const cb of this.joinHooks) { try { cb((m) => this.sendTo(conn, m), player); } catch (err) { console.error('[hub] join hook error', err); } }
       this.broadcast({ t: 'joined', player }, conn);
       // Everyone else learns about the new score entry (and the round, if this join started one).
       this.broadcast({ t: 'game', game: this.game.snapshot(), ...(started?.event ? { event: started.event } : {}) }, conn);
@@ -176,6 +179,18 @@ export class Hub {
       }
     }
   }
+
+  /**
+   * Run `cb` for every player right after their 'welcome'; `send` delivers to that player only.
+   * Returns an unsubscribe function. Used by attached services (weather/attach.ts).
+   */
+  onJoin(cb: (send: (msg: S2C) => void, player: PlayerState) => void): () => void {
+    this.joinHooks.add(cb);
+    return () => { this.joinHooks.delete(cb); };
+  }
+
+  /** Send a server-originated message to every joined player (services such as weather). */
+  broadcastAll(msg: S2C): void { this.broadcast(msg); }
 
   private broadcastGame(u: GameUpdate): void {
     this.broadcast(u.event ? { t: 'game', game: u.game, event: u.event } : { t: 'game', game: u.game });

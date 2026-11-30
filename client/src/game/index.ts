@@ -78,6 +78,8 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
   let directory: DirectoryPanel | null = null;
   if (campus) {
     const pick = (e: DirectoryEntry): void => {
+      // entries with their own action (off-campus visits, info cards — added by feature modules) do not set a waypoint
+      if (e.action) { map?.setOpen(false); e.action(); return; }
       if (!guidance.goTo(e)) return;
       const b = campus.buildingById.get(e.buildingId);
       if (b && host.state.zone === 'ucla') map?.centerOn(b.centroid[0], b.centroid[1], 1.2);

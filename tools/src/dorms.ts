@@ -11,6 +11,7 @@ import { promisify } from 'node:util';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 import type { Dorm, DormFile, DormRoomType, Zone } from '../../shared/types.ts';
+import { writeFileAtomic } from './atomic.ts';
 import { fetchBBox, type OsmData } from './osm-fetch.ts';
 import {
   ALLOWED_HOSTS, APT_CODES, USER_AGENT, aptRoomType, cacheKeyForUrl, gradRoomType, hillRoomType, indexOsmTags, inZoneBBox, isAllowedUrl,
@@ -420,7 +421,7 @@ async function main() {
   const problems = validateDormFile(file, { zoneBuildingIds: new Set(zoneById.keys()) });
   if (problems.length) throw new Error(`dorms.json failed validation:\n  ${problems.join('\n  ')}`);
   mkdirSync(dirname(OUT), { recursive: true });
-  writeFileSync(OUT, JSON.stringify(file, null, 1) + '\n');
+  writeFileAtomic(OUT, JSON.stringify(file, null, 1) + '\n');
 
   const count = <T extends string>(xs: T[]) => xs.reduce((m, x) => ((m[x] = (m[x] ?? 0) + 1), m), {} as Record<string, number>);
   const report = {

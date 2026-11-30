@@ -14,14 +14,14 @@ export async function world<T>(name: string): Promise<T | null> {
 
 export interface WorldFiles {
   facts: FactFile | null; pois: PoiFile | null; dorms: DormFile | null; classrooms: ClassroomFile | null;
-  tunnels: TunnelFile | null; ucla: Zone | null; rosebowl: Zone | null;
+  tunnels: TunnelFile | null; ucla: Zone | null; rosebowl: Zone | null; jrs: Zone | null;
 }
 let cache: Promise<WorldFiles> | null = null;
 export function worldFiles(): Promise<WorldFiles> {
   cache ??= (async () => ({
     facts: await world<FactFile>('facts.json'), pois: await world<PoiFile>('pois.json'), dorms: await world<DormFile>('dorms.json'),
     classrooms: await world<ClassroomFile>('classrooms.json'), tunnels: await world<TunnelFile>('tunnels.json'),
-    ucla: await world<Zone>('ucla.json'), rosebowl: await world<Zone>('rosebowl.json'),
+    ucla: await world<Zone>('ucla.json'), rosebowl: await world<Zone>('rosebowl.json'), jrs: await world<Zone>('jrs.json'),
   }))();
   return cache;
 }

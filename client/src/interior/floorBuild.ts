@@ -23,7 +23,25 @@ export class RoomCollider extends CollisionGrid {
   }
 }
 
-export interface FloorSpot { kind: 'door' | 'exit' | 'stairs-up' | 'stairs-down' | 'elevator'; x: number; z: number; radius: number; prompt: string; door?: DoorSlot; exit?: ExitDoor; }
+export interface FloorSpot { kind: 'door' | 'exit' | 'stairs-up' | 'stairs-down' | 'elevator' | 'portal'; x: number; z: number; radius: number; prompt: string; door?: DoorSlot; exit?: ExitDoor; portal?: PortalDoor; }
+
+/**
+ * A door at the east end of a corridor that leads out of the generic interior into something else (the utility
+ * tunnels, the residence floors of a dorm building ...). Registered with InteriorSystem.addPortal(); using it
+ * calls the portal's onUse. Up to two per floor.
+ */
+export interface PortalDoor {
+  /** Unique within the building, e.g. "tunnel:tn040". */
+  id: string;
+  /** Storey the door is on (plan numbering), already resolved. */
+  floor: number;
+  /** Sign above the door: title + up to two smaller lines. */
+  label: string;
+  lines?: string[];
+  prompt: string;
+  /** 'hatch' = steel utility door with hazard stripes, 'door' = ordinary blue door. */
+  style?: 'hatch' | 'door';
+}
 
 export interface BuiltFloor {
   group: THREE.Group;
@@ -41,6 +59,13 @@ export interface FloorBuildInfo {
   directory: string[];
   /** Door keys that have photos (their sign gets a small marker). */
   photoKeys: Set<string>;
+  /** Extra doors at the east end of the corridor (all floors; filtered by PortalDoor.floor here). */
+  portals?: PortalDoor[];
+}
+
+/** Where the player stands in front of portal `index` (0 or 1) of `count` on a floor whose corridor ends at x1. */
+export function portalSpot(x1: number, index: number, count: number): { x: number; z: number } {
+  return { x: x1 - 0.9, z: count > 1 ? (index === 0 ? -0.9 : 0.9) : 0 };
 }
 
 const WALL_T = 0.2;
@@ -191,6 +216,23 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
   for (const d of fp.doors) {
     const s = d.side, wz = s * hw;           // wall plane; the corridor is on the -s side
     const isClass = d.kind === 'classroom';
+    if (d.kind === 'special') {
+      // landmark room: gold frame, sign ABOVE the door (there is no room for one beside it in the corridor core)
+      gb.box(d.x, y0, wz, 0, 0, 1.14, -s * 0.03, 1.36, 2.28, 0.06, C.gold);
+      gb.box(d.x, y0, wz, 0, 0, 1.06, -s * 0.07, 1.08, 2.12, 0.05, C.door);
+      gb.box(d.x + 0.4, y0, wz, 0, 0, 1.05, -s * 0.11, 0.08, 0.16, 0.05, C.gold);
+      gb.box(d.x - 0.2, y0, wz, 0, 0, 1.55, -s * 0.1, 0.32, 0.6, 0.02, '#bfd9ea');
+      const top = signMesh(signTexture([
+        { text: d.label, size: 64, weight: 800, color: '#12304d', wrap: false, align: 'center' },
+        { text: d.sub, size: 26, weight: 700, color: '#3a3f47', wrap: false, align: 'center', gap: 2 },
+      ], { width: 448, height: 150, background: '#fff6cf', border: C.gold, vcenter: true }), 1.5, 0.5);
+      top.position.set(d.x, y0 + 2.72, wz - s * 0.02); top.rotation.y = faceYaw(0, -s); group.add(top);
+      const hl = new THREE.Mesh(frameGeo, frameMat);
+      hl.position.set(d.x, y0 + 1.25, wz - s * 0.02); hl.visible = false; hl.name = `highlight:${d.key}`;
+      group.add(hl); highlights.set(d.key, hl);
+      spots.push({ kind: 'door', x: d.x, z: s * (hw - 0.75), radius: 1.1, prompt: `Enter ${d.label} — ${d.sub}`, door: d });
+      continue;
+    }
     gb.box(d.x, y0, wz, 0, 0, 1.12, -s * 0.03, 1.3, 2.24, 0.06, C.frame);
     gb.box(d.x, y0, wz, 0, 0, 1.06, -s * 0.07, 1.08, 2.12, 0.05, isClass ? C.door : C.doorGeneric);
     gb.box(d.x + 0.4, y0, wz, 0, 0, 1.05, -s * 0.11, 0.08, 0.16, 0.05, C.gold);              // handle
@@ -214,6 +256,22 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
     group.add(hl); highlights.set(d.key, hl);
     spots.push({ kind: 'door', x: d.x, z: s * (hw - 0.75), radius: 1.45, prompt: isClass ? `Enter room ${d.label} (${d.sub})` : `Enter ${d.label}`, door: d });
   }
+
+  // ---- portals (east end wall): tunnels hatch, residence floors ... ----
+  const portals = (info.portals ?? []).filter((p) => p.floor === fp.floor).slice(0, 2);
+  portals.forEach((p, i) => {
+    const at = portalSpot(fp.x1, i, portals.length), hatch = p.style !== 'door';
+    gb.box(fp.x1, y0, at.z, 0, -0.03, 1.12, 0, 0.06, 2.24, 1.3, hatch ? '#3a3f45' : C.frame);
+    gb.box(fp.x1, y0, at.z, 0, -0.07, 1.06, 0, 0.05, 2.12, 1.08, hatch ? '#7d848c' : C.blue);
+    gb.box(fp.x1, y0, at.z + 0.38, 0, -0.11, 1.05, 0, 0.05, 0.22, 0.1, C.gold);                  // handle
+    if (hatch) for (const yy of [0.25, 1.95]) glow.box(fp.x1, y0, at.z, 0, -0.1, yy, 0, 0.02, 0.14, 1.08, '#e0b020'); // hazard bands
+    const m = signMesh(signTexture([
+      { text: p.label, size: 46, weight: 800, color: '#ffffff', wrap: false, align: 'center' },
+      ...(p.lines ?? []).slice(0, 2).map((t) => ({ text: t, size: 24, weight: 600, color: '#ffe9a6', wrap: false, align: 'center' as const, gap: 2 })),
+    ], { width: 448, height: 150, background: hatch ? '#2a2f36' : '#12304d', border: C.gold, vcenter: true }), portals.length > 1 ? 1.45 : 1.7, portals.length > 1 ? 0.49 : 0.57);
+    m.position.set(fp.x1 - 0.02, y0 + 2.72, at.z); m.rotation.y = faceYaw(-1, 0); m.name = `portal:${p.id}`; group.add(m);
+    spots.push({ kind: 'portal', x: at.x, z: at.z, radius: 1.15, prompt: p.prompt, portal: p });
+  });
 
   const lit = new THREE.Mesh(gb.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
   lit.name = 'floor-shell';

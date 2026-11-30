@@ -51,7 +51,10 @@ export class FactIndex {
 
   /** Places attached to a building, dorm or classroom id (for plaques inside interiors). */
   placesFor(refId: string): FactPlace[] {
+    // Room places are published as "place/<slug>" (e.g. place/boelter-3420) and the real facts.json does not
+    // always carry a classroomId for them, so a room id such as "BOELTER-3420" also matches its slug.
+    const slug = `place/${refId.toLowerCase()}`;
     return this.places.filter((p) =>
-      (p.buildingId === refId || p.dormId === refId || p.classroomId === refId || p.id === refId) && this.factsAt(p.id).length > 0);
+      (p.buildingId === refId || p.dormId === refId || p.classroomId === refId || p.id === refId || p.id === slug) && this.factsAt(p.id).length > 0);
   }
 }

@@ -109,7 +109,7 @@ describe('Almanac: totals and progress', () => {
   it('totals are computed from the real data files', async () => {
     const w = await worldFiles();
     expect(w.pois && w.classrooms && w.dorms && w.tunnels && w.ucla).toBeTruthy();
-    const zones = [w.ucla, w.rosebowl].filter((z) => !!z) as NonNullable<typeof w.ucla>[];
+    const zones = [w.ucla, w.rosebowl, w.jrs].filter((z) => !!z) as NonNullable<typeof w.ucla>[];
     const { landmarks } = buildLandmarks({ zones, pois: w.pois, facts: w.facts ?? FIXTURE_FACTS, classrooms: w.classrooms });
     const facts = w.facts ?? FIXTURE_FACTS;
     const catalog = new StampCatalog({ facts, zones, classrooms: w.classrooms, dorms: w.dorms, pois: w.pois, tunnels: w.tunnels, landmarks });
@@ -147,7 +147,7 @@ describe('Almanac: totals and progress', () => {
 
   it('the default landmark list resolves against the real data', async () => {
     const w = await worldFiles();
-    const zones = [w.ucla, w.rosebowl].filter((z) => !!z) as NonNullable<typeof w.ucla>[];
+    const zones = [w.ucla, w.rosebowl, w.jrs].filter((z) => !!z) as NonNullable<typeof w.ucla>[];
     const { landmarks, unresolved } = buildLandmarks({ zones, pois: w.pois, facts: w.facts ?? FIXTURE_FACTS });
     const ids = landmarks.map((l) => l.id);
     for (const id of ['royce-hall', 'powell-library', 'janss-steps', 'bruin-bear', 'inverted-fountain', 'pauley-pavilion', 'boelter-3420', 'fox-theater', 'rose-bowl']) {
