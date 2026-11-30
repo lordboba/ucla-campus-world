@@ -3,6 +3,16 @@
 //   npm run classrooms           full run; every HTTP response is cached under data/raw/, so reruns are offline
 //   npm run classrooms:match     only re-run the OSM building matching on the existing classrooms.json
 //   flags: --refresh (ignore page cache)  --no-photos (skip photo download/conversion)
+//          --prune-photos (delete client/public/photos/*.webp that no classroom references any more)
+//
+// Placement (the last step of both modes) - contract in shared/types.ts next to Classroom:
+//   building : data/classroom-overrides.json (documented exceptions) -> generic OSM matcher (classrooms-lib.ts);
+//              off-campus buildings become ClassroomFile.offCampus sites with their real OSM footprint
+//   floor    : registrar room evidence raises estimated storey counts / adds basement levels on the buildings
+//              of world/ucla.json (placement-lib.ts applyFloorEvidence); tagged or overridden counts are never
+//              silently changed - a conflict is reported and the coverage test fails
+//   door     : deterministic corridor slot per building floor (placement-lib.ts assignDoors)
+// world/ucla.json is re-written with the adjusted levels / basementLevels / code fields of matched buildings.
 //
 // Sources (public pages):
 //   1. registrar general assignment classroom inventory (room, capacity, type)
@@ -18,10 +28,10 @@ import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 import type { Classroom, ClassroomFile } from '../../shared/types.ts';
 import {
-  CODE_MERGE, EXTRA_BUILDING_NAMES, SKIP_CODES, cleanBuildingName, createBuildingMatcher, deriveFloor,
+  CODE_MERGE, EXTRA_BUILDING_NAMES, SKIP_CODES, cleanBuildingName, deriveFloor,
   extractOptionsJson, makeClassroomId, normalizeName, parseDtsSlug, parseGaRoomName, parseGridEntry,
-  type IndexBuilding,
 } from './classrooms-lib.ts';
+import { applyPlacement, orderClassroom, placePublishedClassrooms, printPlacement, writeClassroomFile } from './placement.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const RAW = path.join(ROOT, 'data/raw');
@@ -30,7 +40,6 @@ const DTS_DIR = path.join(RAW, 'dts');
 const PHOTO_RAW = path.join(RAW, 'photos');
 const PHOTO_OUT = path.join(ROOT, 'client/public/photos');
 const OUT_FILE = path.join(ROOT, 'client/public/world/classrooms.json');
-const INDEX_FILE = path.join(ROOT, 'data/buildings-index.json');
 const REPORT_FILE = path.join(ROOT, 'data/classrooms-report.json');
 
 const UA = 'campus-map-builder/0.1';
@@ -43,12 +52,13 @@ const DTS_ORIGIN = 'https://dts.ucla.edu';
 const MAX_PHOTOS = 4;
 const PHOTO_WIDTH = 960;
 const PHOTO_QUALITY = 72;
-const MIN_INTERVAL_MS = 600; // < 2 requests / second
+const MIN_INTERVAL_MS = 1100; // < 1 request / second
 
 const args = new Set(process.argv.slice(2));
 const REFRESH = args.has('--refresh');
 const MATCH_ONLY = args.has('--match-only');
 const NO_PHOTOS = args.has('--no-photos');
+const PRUNE_PHOTOS = args.has('--prune-photos');
 
 let lastRequest = 0;
 let networkRequests = 0;
@@ -217,75 +227,10 @@ function buildFeatures(listing: DtsListing | undefined, detail: DtsDetail | unde
   return out;
 }
 
-// ---------------------------------------------------------------- matching step
-
-interface MatchStats { indexPresent: boolean; indexBuildings: number; matchedRooms: number; unmatchedRooms: number; matchedCodes: Record<string, string>; unmatchedCodes: string[]; }
-
-async function applyMatching(classrooms: Classroom[]): Promise<MatchStats> {
-  const stats: MatchStats = { indexPresent: false, indexBuildings: 0, matchedRooms: 0, unmatchedRooms: 0, matchedCodes: {}, unmatchedCodes: [] };
-  if (!existsSync(INDEX_FILE)) {
-    for (const c of classrooms) delete c.osmBuildingId;
-    stats.unmatchedRooms = classrooms.length;
-    stats.unmatchedCodes = [...new Set(classrooms.map((c) => c.buildingCode))].sort();
-    return stats;
-  }
-  const raw: unknown = JSON.parse(await readFile(INDEX_FILE, 'utf8'));
-  const list = (Array.isArray(raw) ? raw : (raw as { buildings?: unknown }).buildings ?? []) as IndexBuilding[];
-  const index = list.filter((b) => b && typeof b.id === 'string' && typeof b.name === 'string');
-  stats.indexPresent = true;
-  stats.indexBuildings = index.length;
-  const byId = new Map(index.map((b) => [b.id, b.name]));
-  const matcher = createBuildingMatcher(index);
-  const unmatched = new Set<string>();
-  for (const c of classrooms) {
-    const id = matcher.match(c.buildingCode, c.buildingName, c.id);
-    if (id) {
-      c.osmBuildingId = id;
-      stats.matchedRooms++;
-      const label = `${id} ${byId.get(id) ?? ''}`.trim();
-      const prev = stats.matchedCodes[c.buildingCode];
-      if (!prev) stats.matchedCodes[c.buildingCode] = label;
-      else if (!prev.includes(label)) stats.matchedCodes[c.buildingCode] = `${prev} | ${label}`;
-    } else {
-      delete c.osmBuildingId;
-      stats.unmatchedRooms++;
-      unmatched.add(c.buildingCode);
-    }
-  }
-  stats.unmatchedCodes = [...unmatched].sort();
-  return stats;
-}
-
-function printMatch(stats: MatchStats) {
-  if (!stats.indexPresent) {
-    console.log(`match: ${path.relative(ROOT, INDEX_FILE)} not found - osmBuildingId left unset (re-run "npm run classrooms:match" later)`);
-    return;
-  }
-  console.log(`match: index has ${stats.indexBuildings} buildings; rooms matched ${stats.matchedRooms}, unmatched ${stats.unmatchedRooms}`);
-  console.log(`match: codes matched ${Object.keys(stats.matchedCodes).length}, unmatched ${stats.unmatchedCodes.length}: ${stats.unmatchedCodes.join(', ') || '-'}`);
-}
-
-async function writeOutput(file: ClassroomFile) {
-  await mkdir(path.dirname(OUT_FILE), { recursive: true });
-  await writeFile(OUT_FILE, JSON.stringify(file, null, 1) + '\n');
-}
-
 // ---------------------------------------------------------------- main
 
-async function matchOnly() {
-  const file = JSON.parse(await readFile(OUT_FILE, 'utf8')) as ClassroomFile;
-  const stats = await applyMatching(file.classrooms);
-  await writeOutput(file);
-  printMatch(stats);
-  if (existsSync(REPORT_FILE)) {
-    const rep = JSON.parse(await readFile(REPORT_FILE, 'utf8'));
-    rep.match = stats;
-    await writeFile(REPORT_FILE, JSON.stringify(rep, null, 2) + '\n');
-  }
-}
-
 async function main() {
-  if (MATCH_ONLY) return matchOnly();
+  if (MATCH_ONLY) { printPlacement(await placePublishedClassrooms()); return; }
   await mkdir(PAGES, { recursive: true });
 
   // -- sources 1-3
@@ -372,7 +317,7 @@ async function main() {
   }
 
   // -- photos
-  let photoCount = 0; let photoBytes = 0; let roomsWithPhotos = 0; let photoFailures = 0;
+  let photoCount = 0; let photoBytes = 0; let roomsWithPhotos = 0; let photoFailures = 0; let photosReused = 0;
   if (!NO_PHOTOS) {
     await mkdir(PHOTO_OUT, { recursive: true });
     await mkdir(PHOTO_RAW, { recursive: true });
@@ -380,14 +325,29 @@ async function main() {
     for (const job of photoJobs) {
       const hadDetailPhotos = job.urls.length > 0;
       let n = 0;
+      // Already converted photos are final when the raw downloads are no longer cached (data/raw is
+      // disposable): the room keeps its existing files - no re-download, no re-encode.
+      const first = job.urls[0];
+      const firstRaw = first ? path.join(PHOTO_RAW, `${createHash('sha1').update(first).digest('hex').slice(0, 16)}${(path.extname(new URL(first).pathname) || '.img').toLowerCase()}`) : '';
+      if (!REFRESH && first && !existsSync(firstRaw) && existsSync(path.join(PHOTO_OUT, `${job.room.id}-1.webp`))) {
+        while (n < MAX_PHOTOS && existsSync(path.join(PHOTO_OUT, `${job.room.id}-${n + 1}.webp`))) {
+          const name = `${job.room.id}-${n + 1}.webp`;
+          produced.add(name);
+          job.room.photos.push(`photos/${name}`);
+          photoBytes += (await stat(path.join(PHOTO_OUT, name))).size;
+          n++; photosReused++;
+        }
+        roomsWithPhotos++; photoCount += n;
+        continue;
+      }
       for (const url of job.urls) {
         if (n >= MAX_PHOTOS) break;
         const ext = (path.extname(new URL(url).pathname) || '.img').toLowerCase();
         const rawFile = path.join(PHOTO_RAW, `${createHash('sha1').update(url).digest('hex').slice(0, 16)}${ext}`);
-        const buf = await cachedBinary(url, rawFile);
-        if (!buf) { photoFailures++; continue; }
         const name = `${job.room.id}-${n + 1}.webp`;
         const outFile = path.join(PHOTO_OUT, name);
+        const buf = await cachedBinary(url, rawFile);
+        if (!buf) { photoFailures++; continue; }
         try {
           if (!existsSync(outFile) || (await stat(outFile)).mtimeMs < (await stat(rawFile)).mtimeMs) {
             await sharp(buf).rotate().resize({ width: PHOTO_WIDTH, withoutEnlargement: true }).webp({ quality: PHOTO_QUALITY }).toFile(outFile);
@@ -406,8 +366,11 @@ async function main() {
       }
       if (n) { roomsWithPhotos++; photoCount += n; }
     }
-    for (const f of await readdir(PHOTO_OUT)) {
-      if (f.endsWith('.webp') && !produced.has(f)) await rm(path.join(PHOTO_OUT, f));
+    // other pipelines keep photos here too: nothing is deleted unless explicitly asked for
+    if (PRUNE_PHOTOS) {
+      for (const f of await readdir(PHOTO_OUT)) {
+        if (f.endsWith('.webp') && !produced.has(f)) await rm(path.join(PHOTO_OUT, f));
+      }
     }
   } else if (existsSync(OUT_FILE)) {
     // keep photo references from the previous run
@@ -418,18 +381,12 @@ async function main() {
 
   // -- output
   const classrooms = [...rooms.values()].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true }));
-  const match = await applyMatching(classrooms);
-  // stable key order
-  const ordered: Classroom[] = classrooms.map((c) => ({
-    id: c.id, buildingCode: c.buildingCode, buildingName: c.buildingName, room: c.room, floor: c.floor,
-    ...(c.capacity !== undefined ? { capacity: c.capacity } : {}),
-    ...(c.type ? { type: c.type } : {}),
-    features: c.features, photos: c.photos,
-    ...(c.sourceUrl ? { sourceUrl: c.sourceUrl } : {}),
-    generalAssignment: c.generalAssignment,
-    ...(c.osmBuildingId ? { osmBuildingId: c.osmBuildingId } : {}),
-  }));
-  await writeOutput({ generatedAt: new Date().toISOString(), sources: [SRC_GA, SRC_BUILDINGS, SRC_GRID, SRC_DTS], classrooms: ordered });
+  const { stats: match, offCampus } = await applyPlacement(classrooms);
+  const ordered: Classroom[] = classrooms.map(orderClassroom);
+  await writeClassroomFile({
+    generatedAt: new Date().toISOString(), sources: [SRC_GA, SRC_BUILDINGS, SRC_GRID, SRC_DTS], classrooms: ordered,
+    ...(offCampus.length ? { offCampus } : {}),
+  });
 
   const report = {
     generatedAt: new Date().toISOString(),
@@ -448,8 +405,9 @@ async function main() {
       withFeatures: ordered.filter((c) => c.features.length).length,
       capacityConflictsRegistrarVsDts: capacityConflicts,
     },
-    photos: { rooms: roomsWithPhotos, count: photoCount, bytes: photoBytes, failures: photoFailures, skipped: NO_PHOTOS },
+    photos: { rooms: roomsWithPhotos, count: photoCount, bytes: photoBytes, failures: photoFailures, reusedWithoutDownload: photosReused, skipped: NO_PHOTOS },
     networkRequests,
+    coverage: match.coverage,
     match,
     warnings,
   };
@@ -458,7 +416,7 @@ async function main() {
   console.log(`sources: GA rows ${gaRows.length}, building codes ${codeToName.size}, SOC grid ${gridEntries.length} (kept ${gridKept}, skipped ${gridSkipped}, merged dup ${gridMerged}), DTS pages ${dtsPages}/${listing.length}`);
   console.log(`classrooms: ${report.totals.classrooms} in ${report.totals.buildings} buildings; GA ${report.totals.generalAssignment}; with capacity ${report.totals.withCapacity}`);
   console.log(`photos: ${photoCount} files for ${roomsWithPhotos} rooms, ${photoBytes} bytes (${(photoBytes / 1048576).toFixed(2)} MB), failures ${photoFailures}`);
-  printMatch(match);
+  printPlacement(match);
   console.log(`network requests this run: ${networkRequests}; warnings: ${warnings.length}`);
   for (const w of warnings.slice(0, 20)) console.log(`  ! ${w}`);
   console.log(`wrote ${path.relative(ROOT, OUT_FILE)} and ${path.relative(ROOT, REPORT_FILE)}`);
