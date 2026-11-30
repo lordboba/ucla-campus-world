@@ -36,27 +36,35 @@ export function createFadeMaterial(base: THREE.Material): FadeMaterial {
   return { material, fade };
 }
 
-/** Recycles fade materials for one base material. */
+/**
+ * Recycles fade materials for one base material. At most `maxFree` idle materials are kept; the rest is disposed on
+ * release, so a burst (the whole zone fading in at once from an overview) does not pin a hundred material clones.
+ */
 export class FadePool {
   private readonly free: FadeMaterial[] = [];
-  private readonly all: FadeMaterial[] = [];
-  constructor(readonly base: THREE.Material) {}
+  private readonly all = new Set<FadeMaterial>();
+  constructor(readonly base: THREE.Material, readonly maxFree = 24) {}
 
   acquire(): FadeMaterial {
     const m = this.free.pop() ?? this.create();
     m.fade.set(0, 2);
     return m;
   }
-  release(m: FadeMaterial): void { this.free.push(m); }
-  get size(): number { return this.all.length; }
+  release(m: FadeMaterial): void {
+    if (!this.all.has(m) || this.free.includes(m)) return; // foreign or double release
+    if (this.free.length >= this.maxFree) { this.all.delete(m); m.material.dispose(); return; }
+    this.free.push(m);
+  }
+  /** Fade materials alive (in use + idle). */
+  get size(): number { return this.all.size; }
 
   private create(): FadeMaterial {
     const m = createFadeMaterial(this.base);
-    this.all.push(m);
+    this.all.add(m);
     return m;
   }
   dispose(): void {
     for (const m of this.all) m.material.dispose();
-    this.all.length = 0; this.free.length = 0;
+    this.all.clear(); this.free.length = 0;
   }
 }

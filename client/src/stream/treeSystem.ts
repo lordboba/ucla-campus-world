@@ -15,7 +15,10 @@ import { CHUNK_SIZE, parseChunkKey } from './chunks.ts';
 import { TREE_FRAME, treeModels, type TreeModel } from './treeSpecies.ts';
 import { TREE_SPECIES_COUNT, treesByChunk, type TreeSet } from './treeScatter.ts';
 
-/** Injected wind: horizontal direction (unit, x east / z south), strength in metres of sway at the crown tips, time in seconds. */
+/**
+ * Injected wind: horizontal direction the air moves TOWARDS (x east / z south; normalised internally), strength
+ * 0 = calm .. 1 = storm (about 1 m of crown-tip sway on a 10 m tree at strength 1), time in seconds.
+ */
 export interface WindState { dirX: number; dirZ: number; strength: number; time: number; }
 
 export interface TreeSystemOptions {

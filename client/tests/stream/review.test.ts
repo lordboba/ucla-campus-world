@@ -11,6 +11,8 @@ import { selectLod, type Lod } from '../../src/stream/lod.ts';
 import { buildingPrisms } from '../../src/stream/prisms.ts';
 import { BudgetScheduler } from '../../src/stream/scheduler.ts';
 import { scatterTrees, treeScatterPreset } from '../../src/stream/treeScatter.ts';
+import { FadePool } from '../../src/stream/fade.ts';
+import { readFileSync } from 'node:fs';
 import { uclaTerrain, uclaZone } from './_data.ts';
 
 const zone = uclaZone();
@@ -253,7 +255,7 @@ describe('review: selectLod / scheduler / prisms / scatter edge cases', () => {
   });
 
   it('scatterTrees: empty zone, zero caps and nonsense options never throw and stay finite', () => {
-    const emptyZone = { id: 'e', buildings: [], roads: [], paths: [], areas: [], trees: [] };
+    const emptyZone: Pick<Zone, 'id' | 'buildings' | 'roads' | 'paths' | 'areas' | 'trees'> = { id: 'e' as Zone['id'], buildings: [], roads: [], paths: [], areas: [], trees: [] };
     expect(scatterTrees(emptyZone, treeScatterPreset('laptop')).count).toBe(0);
     expect(scatterTrees(zone, { ...treeScatterPreset('laptop'), maxTrees: 0 }).count).toBe(0);
     expect(scatterTrees(zone, { ...treeScatterPreset('laptop'), maxTrees: 7 }).count).toBe(7);
@@ -268,5 +270,58 @@ describe('review: selectLod / scheduler / prisms / scatter edge cases', () => {
       for (const v of s.position) expect(Number.isFinite(v)).toBe(true);
       for (const v of s.height) expect(v).toBeGreaterThan(1);
     }
+  });
+});
+
+describe('review: determinism, second zone, fade pool', () => {
+  it('buildChunkGeometry is bit-for-bit deterministic', () => {
+    const chunks = [...assignBuildings(zone.buildings).values()].slice(0, 25);
+    for (const c of chunks) for (const lod of [0, 1, 2] as BuildLod[]) {
+      const bs = c.buildings.map((i) => zone.buildings[i]);
+      const a = buildChunkGeometry(bs, ground, lod), b = buildChunkGeometry(JSON.parse(JSON.stringify(bs)) as Building[], JSON.parse(JSON.stringify(ground)), lod);
+      const same = (x: ArrayLike<number>, y: ArrayLike<number>): boolean => { if (x.length !== y.length) return false; for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) return false; return true; };
+      expect(same(a.position, b.position)).toBe(true);
+      expect(same(a.index, b.index)).toBe(true);
+      expect(same(a.normal, b.normal)).toBe(true);
+      expect(same((a.aSurf ?? a.color) as Float32Array, (b.aSurf ?? b.color) as Float32Array)).toBe(true);
+    }
+  });
+
+  it('the rosebowl zone builds at every LOD, yields prisms and scatters trees', () => {
+    const rb = JSON.parse(new TextDecoder().decode(readFileSync(new URL('../../public/world/rosebowl.json', import.meta.url)))) as Zone;
+    const rbGround = (JSON.parse(new TextDecoder().decode(readFileSync(new URL('../../public/world/terrain-rosebowl.json', import.meta.url)))) as { buildingGround: Record<string, { y: number; yMax: number }> }).buildingGround;
+    let n = 0;
+    for (const c of assignBuildings(rb.buildings).values()) {
+      const bs = c.buildings.map((i) => rb.buildings[i]);
+      n += bs.length;
+      for (const lod of [0, 1, 2] as BuildLod[]) {
+        const g = buildChunkGeometry(bs, rbGround, lod);
+        for (const v of g.position) if (!Number.isFinite(v)) throw new Error('non-finite');
+        if (lod < 2) expect(g.skipped).toEqual([]);
+      }
+    }
+    expect(n).toBe(rb.buildings.length);
+    expect(buildingPrisms(rb, rbGround).length).toBe(rb.buildings.length);
+    const t = scatterTrees(rb, treeScatterPreset('desktop'));
+    expect(t.count).toBeLessThanOrEqual(treeScatterPreset('desktop').maxTrees);
+    for (const v of t.position) expect(Number.isFinite(v)).toBe(true);
+  });
+
+  it('FadePool keeps a bounded number of idle materials and ignores double / foreign releases', () => {
+    const pool = new FadePool(new THREE.MeshLambertMaterial(), 3);
+    const ms = Array.from({ length: 10 }, () => pool.acquire());
+    expect(pool.size).toBe(10);
+    let disposed = 0;
+    for (const m of ms) m.material.addEventListener('dispose', () => { disposed++; });
+    for (const m of ms) pool.release(m);
+    pool.release(ms[0]); pool.release(ms[9]);
+    expect(pool.size).toBe(3);
+    expect(disposed).toBe(7);
+    const again = pool.acquire();
+    expect(ms.slice(0, 3)).toContain(again);
+    expect(again.fade.x).toBe(0); expect(again.fade.y).toBe(2);
+    pool.dispose();
+    expect(disposed).toBe(10);
+    expect(pool.size).toBe(0);
   });
 });

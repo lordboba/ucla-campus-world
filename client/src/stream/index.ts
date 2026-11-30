@@ -79,6 +79,26 @@
 //     Both update() calls are allocation-free in the steady state and cost well under 0.1 ms for the UCLA zone
 //     (222 building chunks, ~100 tree chunks) plus whatever fits in `budgetMs` while chunks are streaming in.
 //
+//  5. Contract details worth knowing before wiring (verified in tests/stream/review.test.ts):
+//     - `exclude` is fixed at construction: build the landmark id set BEFORE creating the ChunkManager (a late
+//       landmark means dispose + recreate). TreeExclusion deliberately ignores `exclude` (something stands there).
+//     - update(camera, dt): dt in SECONDS. dt <= 0 or NaN is treated as "no time passed" (fades / wind hold still);
+//       a camera whose world position is not finite is ignored for that frame (nothing loads or unloads).
+//     - lodDistances are sanitised: NaN / negative = 0, forced non-decreasing; [0, 0, 0] unloads everything.
+//       Infinity as the last entry = never unload.
+//     - Before the first update() nothing is shown and `settled` is trivially true: call update() once, then poll.
+//     - A chunk whose build fails is counted in stats().buildErrors and left empty until its wanted
+//       LOD changes; it is never retried every frame.
+//     - LOD 0 pitched "hip-skirt" roofs rise up to ~2 m above the wall top; LOD 1 / 2 cap the same building flat at
+//       the wall top (rectangular gabled / hipped roofs are kept at LOD 1). The cross-fade hides the step; on phone
+//       (hard swap) it is a small visible change at buildingLodDistances[0]. buildingPrisms() reports the LOD 0 shape.
+//     - Fade materials are clones of `materials.building` taken when first needed (shared uniforms via the base's
+//       onBeforeCompile): do not mutate plain properties of the base material after creating the manager.
+//     - TreeSystem.wind: dirX / dirZ = direction the air moves towards (normalised internally), strength 0..1
+//       (about 1 m of crown-tip sway on a 10 m tree at 1). Near tree meshes are built lazily per chunk and kept until
+//       dispose(); the far cards cost one draw call per 128 m tree chunk in range (up to ~135 on desktop before
+//       frustum culling).
+//
 // TRIANGLE BUDGET (UCLA, measured in tests/stream/budget.test.ts, everything loaded around the camera, BEFORE
 // frustum culling; whole-game budgets: phone 250 k, laptop 700 k, desktop 1.5 M visible):
 //     this module's ceiling: phone <= 40 k, laptop <= 80 k, desktop <= 150 k (buildings + trees);
