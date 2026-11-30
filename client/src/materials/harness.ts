@@ -6,7 +6,7 @@
 // the `surface` material.
 //
 // URL params: ?preset=phone|laptop|desktop  ?night=0..1  ?wet=0..1  ?view=street|close|graze|brick|parallaxA|parallaxB|styles|aerial|swatch|far|wet
-//             ?ao=<inner-corner AO strength, default 0.15>
+//             ?ao=<inner-corner AO strength, default 0.15>  ?aniso=<cap on texture anisotropy, for cost experiments>
 //             ?cam=x,y,z,tx,ty,tz  ?atlas=1 (show the albedo atlas)  ?tone=0  ?hud=0
 // Test handle: window.__materials = { ready, setView, setCamera, setNight, setWet, info }.
 
@@ -293,7 +293,7 @@ const VIEWS: Record<string, [number, number, number, number, number, number]> = 
 
 async function main(): Promise<void> {
   const t0 = performance.now();
-  const mats = await CampusMaterials.createAsync({ preset, maxAnisotropy: renderer.capabilities.getMaxAnisotropy() }, (f) => { hud.textContent = `generating atlas ${(f * 100).toFixed(0)} %`; });
+  const mats = await CampusMaterials.createAsync({ preset, maxAnisotropy: Math.min(renderer.capabilities.getMaxAnisotropy(), num('aniso', 16)) }, (f) => { hud.textContent = `generating atlas ${(f * 100).toFixed(0)} %`; });
   const atlasMs = performance.now() - t0;
 
   const zone = await (await fetch('/world/ucla.json')).json() as Zone;

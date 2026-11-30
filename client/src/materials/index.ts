@@ -29,6 +29,27 @@
 //   4. Every frame (e.g. game.addSystem): `mats.env.updateFromSky(sky.state)` with the sky module's SkyState,
 //      or `mats.env.update({ night, wetness, sunDir, skyZenith, skyHorizon })`.
 //   5. On teardown: `mats.dispose()` (materials + textures; geometries belong to the mesher).
+//   THINGS THE INTEGRATOR SHOULD KNOW
+//   - Attribute contract (facade.ts header): `building` needs position, normal, aUv(4), aSurf(3), aTint(3), aWinA(4),
+//     aWinB(4) on EVERY vertex of the mesh (roof vertices via fillSurfaceAttributes, which marks them world-projected);
+//     `surface` needs position, normal, aSurf, aTint only. No `uv` attribute is used anywhere.
+//   - aUv.y is metres above the wall segment's own y0 (floor lines, base course and ground AO hang off it): pass ONE
+//     baseY per building to footprintWallSegments (e.g. the terrain height at the lowest footprint corner).
+//   - Tile ids are `Tile.*` (0..15). Bad input is tolerated rather than trusted: facadeAttributes clamps style
+//     overrides (bay >= 0.5 m, floor >= 1.5 m, seed 0..255, unknown tile -> White, unknown window style -> None),
+//     footprintWallSegments skips degenerate / non-finite edges, MaterialEnvironment ignores non-finite values and
+//     the shader clamps tile indices.
+//   - World-projected tiles use the absolute world position, so tiles line up across chunks; meshes may be translated
+//     but the pattern then stays fixed in world space (do not use `surface` on moving objects).
+//   - Shadows work as with any MeshStandard/Lambert material (stock depth material; windows are not cut out).
+//   - Window light levels were tuned under ACESFilmicToneMapping with a sun of ~3 and hemisphere of ~1.
+//   - `mats.env` can be shared: pass `environment` to several CampusMaterials (e.g. while swapping presets).
+//   - Verified in the harness (window.__materials.gpuHashCheck()): the GLSL window hash equals the CPU `cellHash`
+//     bit for bit, so `windowCell` + `cellHash(col, row, seed, CellSalt.Lit)` + `litAmount` tell game code which
+//     windows are lit (seed = aWinA.w of that wall).
+//   - Frame cost on real GPUs is NOT measured (only software WebGL was available, where these shaders are several
+//     times the cost of an untextured stock material and anisotropy is the biggest single factor): profile on a
+//     phone and a mid laptop early; `maxAnisotropy` is the first knob, the preset the second.
 //   Cost per pixel: 2 atlas fetches (1 on 'phone'); window pixels add a ray/box test and ~12 integer hashes, no
 //   extra textures or passes. Lighting, fog, shadows and tone mapping are the stock three.js ones: the materials are a
 //   MeshStandardMaterial (MeshLambertMaterial on 'phone') with injected code, so scene lights just work.

@@ -1,0 +1,1562 @@
+[
+  {
+    "id": "dykstra-named-for-provost",
+    "placeName": "Dykstra Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070031,
+      "lon": -118.45007,
+      "osmName": "Dykstra Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "dykstra-hall",
+      "zone": "ucla"
+    },
+    "title": "Named for the “private jalopy” provost",
+    "text": "The Hill’s first residence hall is named for Provost Clarence A. Dykstra, who lamented that students reached campus by public transportation or “private jalopy,” ate lunch from paper sacks and left right after class. He died in 1950 and never saw it built.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+    "sourceQuote": "That leader was Provost Clarence A. Dykstra, who lamented that students got to campus by public transportation or “private jalopy,” ate their lunch from paper sacks and left right after class. [...] But Dykstra, for whom the Hill’s first residence hall was named, couldn’t have imagined that today Dykstra Hall would be one of 15 residential facilities in a community that is home to 40 percent of UCLA undergrads. [...] Dykstra didn’t live to see his dream become a reality; he died in 1950.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "That leader was Provost Clarence A. Dykstra, who lamented that students got to campus by public transportation or “private jalopy,” ate their lunch from paper sacks and left right after class. [...] But Dykstra, for whom the Hill’s first residence hall was named, couldn’t have imagined that today Dykstra Hall would be one of 15 residential facilities in a community that is home to 40 percent of UCLA undergrads. [...] Dykstra didn’t live to see his dream become a reality; he died in 1950.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "dykstra-1959-streetcar-campus",
+    "placeName": "Dykstra Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070031,
+      "lon": -118.45007,
+      "osmName": "Dykstra Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "dykstra-hall",
+      "zone": "ucla"
+    },
+    "title": "The end of the “streetcar campus”",
+    "text": "Ten-story Dykstra Hall opened in 1959. A press release from architectural firm Welton Becket and Associates called it “a self-contained community” and declared the opening the beginning of the end of UCLA’s 30-year era as a “streetcar campus.”",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+    "sourceQuote": "Ten-story Dykstra Hall, which opened in 1959, houses 900 students. [...] But a press release from architectural firm Welton Becket and Associates declared Dykstra Hall to be “a self-contained community” and a “center of student life.” The release declared the hall’s opening to be the beginning of the end of UCLA’s 30-year era as a “streetcar campus.”",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Ten-story Dykstra Hall, which opened in 1959, houses 900 students. [...] But a press release from architectural firm Welton Becket and Associates declared Dykstra Hall to be “a self-contained community” and a “center of student life.” The release declared the hall’s opening to be the beginning of the end of UCLA’s 30-year era as a “streetcar campus.”",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+      "trimmed": true,
+      "note": "Page calls Welton Becket and Associates an 'architectural firm' that issued the release; it does not say they were the hall's architects, so 'its architects' removed."
+    }
+  },
+  {
+    "id": "dykstra-first-coed-hall",
+    "placeName": "Dykstra Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070031,
+      "lon": -118.45007,
+      "osmName": "Dykstra Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "dykstra-hall",
+      "zone": "ucla"
+    },
+    "title": "A co-ed first",
+    "text": "Built in 1959, Dykstra was the first dorm on the Hill, and Wikipedia’s article on UCLA student housing also describes it as the first co-ed residence hall in the United States.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Built in 1959, Dykstra [...] was the first dorm located on the Hill, as well as the first co-ed residence hall in the United States.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Built in 1959, Dykstra [...] was the first dorm located on the Hill, as well as the first co-ed residence hall in the United States.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "Claim is on the page with a footnote (ref 9, UCLA Office of Residential Life 'Dykstra Hall'); text already attributes the national-first claim to Wikipedia. Not corroborated on a second allowed-host page; no contradiction found."
+    }
+  },
+  {
+    "id": "dykstra-shared-typewriter-1967",
+    "placeName": "Dykstra Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070031,
+      "lon": -118.45007,
+      "osmName": "Dykstra Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "dykstra-hall",
+      "zone": "ucla"
+    },
+    "title": "A typewriter by the elevators",
+    "text": "Kathryn Foster ’72, who lived in Dykstra Hall in 1967, recalled the tech of the day: a little Royal portable typewriter — manual, not electric — set up in the sitting area off the elevators and shared while residents wrote their papers.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/student-life-academics-hill-housing",
+    "sourceQuote": "Likewise, Kathryn Foster ’72 recalls that if she needed extra academic help, she generally had to rely on other students in Dykstra Hall, where she lived in 1967. [...] “There were a lot of portable typewriters. I had a little Royal portable — a manual, not an electric — and we would set it up in the sitting area that was off of the elevators and share it while we wrote our papers,” she recalls.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Likewise, Kathryn Foster ’72 recalls that if she needed extra academic help, she generally had to rely on other students in Dykstra Hall, where she lived in 1967. [...] “There were a lot of portable typewriters. I had a little Royal portable — a manual, not an electric — and we would set it up in the sitting area that was off of the elevators and share it while we wrote our papers,” she recalls.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/student-life-academics-hill-housing",
+      "trimmed": true,
+      "note": "Title said 'One typewriter' but the quote says 'There were a lot of portable typewriters'; title reworded, text unchanged."
+    }
+  },
+  {
+    "id": "hedrick-namesake-math-provost",
+    "placeName": "Hedrick Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073301,
+      "lon": -118.452358,
+      "osmName": "Hedrick Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hedrick-hall",
+      "zone": "ucla"
+    },
+    "title": "A math teacher turned provost",
+    "text": "Hedrick Hall carries the name of Earle Raymond Hedrick, who taught mathematics for 13 years before serving as vice president and provost of UCLA from 1937 to 1942.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Earle Raymond Hedrick served as vice president and provost of UCLA from 1937 to 1942. Prior to his administrative position, he taught mathematics for 13 years.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Earle Raymond Hedrick served as vice president and provost of UCLA from 1937 to 1942. Prior to his administrative position, he taught mathematics for 13 years.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "hedrick-1964-fourth-high-rise",
+    "placeName": "Hedrick Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073301,
+      "lon": -118.452358,
+      "osmName": "Hedrick Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hedrick-hall",
+      "zone": "ucla"
+    },
+    "title": "Built for the baby boom",
+    "text": "Hedrick (1964) completed a quick run of high-rises on the Hill: Dykstra Hall was soon followed by Sproul (1960), Rieber (1963) and Hedrick, all built to accommodate the baby boomers about to flood the campus.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+    "sourceQuote": "Dykstra Hall was soon followed by three more high-rises: Sproul (1960), Rieber (1963) and Hedrick (1964) — all built to accommodate baby boomers who would soon be flooding the campus.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Dykstra Hall was soon followed by three more high-rises: Sproul (1960), Rieber (1963) and Hedrick (1964) — all built to accommodate baby boomers who would soon be flooding the campus.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "hedrick-the-study-24-hour",
+    "placeName": "Hedrick Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073301,
+      "lon": -118.452358,
+      "osmName": "Hedrick Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hedrick-hall",
+      "zone": "ucla"
+    },
+    "title": "Study all night, by the fireplace",
+    "text": "The Study at Hedrick pairs a 24-hour study space with a built-in, all-day eatery. UCLA Housing lists private study carrels, quiet reading rooms, discussion rooms with writable wall surfaces — and a cozy fireplace.",
+    "sourceUrl": "https://housing.ucla.edu/dining-services/the-study-at-hedrick",
+    "sourceQuote": "The Study at Hedrick is a mixed-use environment where students can access a 24-hour study space with a built-in, all-day eatery, open 7:00 a.m. — 2:00 a.m. The Study offers a variety of set-ups including private study carrels, quiet reading rooms, and discussion rooms wired with state-of-the-art technology and writable wall surfaces. With ample natural lighting and comfy lounge seating throughout, free high-speed WiFi, plenty of charging outlets, and a cozy fireplace, The Study’s unique design has already become a favorite with Bruin scholars!",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The Study at Hedrick is a mixed-use environment where students can access a 24-hour study space with a built-in, all-day eatery, open 7:00 a.m. — 2:00 a.m. The Study offers a variety of set-ups including private study carrels, quiet reading rooms, and discussion rooms wired with state-of-the-art technology and writable wall surfaces. With ample natural lighting and comfy lounge seating throughout, free high-speed WiFi, plenty of charging outlets, and a cozy fireplace, The Study’s unique design has already become a favorite with Bruin scholars!",
+      "checkedUrl": "https://housing.ucla.edu/dining-services/the-study-at-hedrick",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "hedrick-study-niche-best-college-food",
+    "placeName": "Hedrick Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073301,
+      "lon": -118.452358,
+      "osmName": "Hedrick Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hedrick-hall",
+      "zone": "ucla"
+    },
+    "title": "No. 1 for college food",
+    "text": "In September 2023 UCLA topped Niche.com’s Best College Food in America list for the fifth consecutive year. UCLA Newsroom’s rundown of why singled out the Study at Hedrick, known for its artisan bakery, coffee and tea bar and 24-hour study space.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/9-reasons-ucla-dining-is-the-best-in-the-nation",
+    "sourceQuote": "For the fifth consecutive year, UCLA has topped Niche.com’s list of Best College Food in America. [...] A short walk north will take you to the Study at Hedrick, which is known for its artisan bakery, coffee and tea bar, 24-hour study space, private meeting rooms, phone-charging stations and plenty of sofas and chairs.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "For the fifth consecutive year, UCLA has topped Niche.com’s list of Best College Food in America. [...] A short walk north will take you to the Study at Hedrick, which is known for its artisan bakery, coffee and tea bar, 24-hour study space, private meeting rooms, phone-charging stations and plenty of sofas and chairs.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/9-reasons-ucla-dining-is-the-best-in-the-nation",
+      "trimmed": false,
+      "note": "Story dated September 15, 2023."
+    }
+  },
+  {
+    "id": "rieber-first-to-say-ucla",
+    "placeName": "Rieber Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071848,
+      "lon": -118.451536,
+      "osmName": "Rieber Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "rieber-hall",
+      "zone": "ucla"
+    },
+    "title": "The man who first said “U-C-L-A”",
+    "text": "Rieber Hall is named for Charles Henry Rieber, who in 1922 became professor of philosophy and dean of the new Southern Branch of the university at Los Angeles. According to UCLA Magazine, he was also the first to use the initials “U-C-L-A.”",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "In 1922, he became professor of philosophy and dean of the new Southern Branch of the university at Los Angeles. He also was the first to use the initials “U-C-L-A.”",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "In 1922, he became professor of philosophy and dean of the new Southern Branch of the university at Los Angeles. He also was the first to use the initials “U-C-L-A.”",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "rieber-1963-third-high-rise",
+    "placeName": "Rieber Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071848,
+      "lon": -118.451536,
+      "osmName": "Rieber Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "rieber-hall",
+      "zone": "ucla"
+    },
+    "title": "High-rise number three",
+    "text": "Rieber (1963) was the third of the Hill’s high-rise residence halls, arriving after Dykstra, which opened in 1959, and Sproul (1960), and one year ahead of Hedrick (1964).",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+    "sourceQuote": "Ten-story Dykstra Hall, which opened in 1959, houses 900 students. [...] Dykstra Hall was soon followed by three more high-rises: Sproul (1960), Rieber (1963) and Hedrick (1964) — all built to accommodate baby boomers who would soon be flooding the campus.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Ten-story Dykstra Hall, which opened in 1959, houses 900 students. [...] Dykstra Hall was soon followed by three more high-rises: Sproul (1960), Rieber (1963) and Hedrick (1964) — all built to accommodate baby boomers who would soon be flooding the campus.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "rieber-feast-pan-asian",
+    "placeName": "Rieber Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071848,
+      "lon": -118.451536,
+      "osmName": "Rieber Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "rieber-hall",
+      "zone": "ucla"
+    },
+    "title": "A dining hall devoted to Pan-Asian food",
+    "text": "FEAST at Rieber, located in Rieber Hall, is described by UCLA Housing as one of the only university residential restaurants in the nation that fully specializes in Pan-Asian cuisine, with flavors spanning China, Hawaii, India, Japan, Korea, the Philippines, Thailand and Vietnam.",
+    "sourceUrl": "https://housing.ucla.edu/dining-locations/feast-at-rieber",
+    "sourceQuote": "Enjoy Pan-Asian fusion with flavors spanning China, Hawaii, India, Japan, Korea, the Philippines, Thailand and Vietnam. FEAST is one of the only university residential restaurants in the nation that fully specializes in Pan-Asian cuisine. [...] FEAST at Rieber is located in Rieber Hall.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Enjoy Pan-Asian fusion with flavors spanning China, Hawaii, India, Japan, Korea, the Philippines, Thailand and Vietnam. FEAST is one of the only university residential restaurants in the nation that fully specializes in Pan-Asian cuisine. [...] FEAST at Rieber is located in Rieber Hall.",
+      "checkedUrl": "https://housing.ucla.edu/dining-locations/feast-at-rieber",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "sproul-namesake-thousands-by-name",
+    "placeName": "Sproul Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072091,
+      "lon": -118.449982,
+      "osmName": "Sproul Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-hall",
+      "zone": "ucla"
+    },
+    "title": "He knew thousands by name",
+    "text": "Sproul Hall honors Robert Gordon Sproul, president of the University of California from 1930 to 1958. He was said to have a brilliant memory and to have known thousands of people on the campus by name.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Robert Gordon Sproul was president of the University of California from 1930 to 1958. [...] Sproul was said to have a brilliant memory and to have known thousands of people on the campus by name.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Robert Gordon Sproul was president of the University of California from 1930 to 1958. [...] Sproul was said to have a brilliant memory and to have known thousands of people on the campus by name.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "sproul-1960-second-high-rise",
+    "placeName": "Sproul Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072091,
+      "lon": -118.449982,
+      "osmName": "Sproul Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-hall",
+      "zone": "ucla"
+    },
+    "title": "Right behind Dykstra",
+    "text": "Sproul was the first high-rise to follow Dykstra Hall on the Hill: Dykstra opened in 1959 and was “soon followed by” Sproul (1960), then Rieber (1963) and Hedrick (1964).",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+    "sourceQuote": "Ten-story Dykstra Hall, which opened in 1959, houses 900 students. [...] Dykstra Hall was soon followed by three more high-rises: Sproul (1960), Rieber (1963) and Hedrick (1964) — all built to accommodate baby boomers who would soon be flooding the campus.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Ten-story Dykstra Hall, which opened in 1959, houses 900 students. [...] Dykstra Hall was soon followed by three more high-rises: Sproul (1960), Rieber (1963) and Hedrick (1964) — all built to accommodate baby boomers who would soon be flooding the campus.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/the-hill-residence-hall-dykstra",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "sproul-hall-bruin-cafe-front-desk",
+    "placeName": "Sproul Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072091,
+      "lon": -118.449982,
+      "osmName": "Sproul Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-hall",
+      "zone": "ucla"
+    },
+    "title": "Sproul Plaza’s front door",
+    "text": "Sproul Hall is the hub of Sproul Plaza: the complex’s front desk and mailroom services are in its lobby, and the quick-service Bruin Café is adjacent to its ground floor.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Front desk and mailroom services are in the lobby of Sproul Hall. [...] A quick-service option, Bruin Café, is adjacent to the ground floor of Sproul Hall.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Front desk and mailroom services are in the lobby of Sproul Hall. [...] A quick-service option, Bruin Café, is adjacent to the ground floor of Sproul Hall.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "sproul-cove-texting-laundry",
+    "placeName": "Sproul Cove",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071703,
+      "lon": -118.450898,
+      "osmName": "Sproul Cove",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-cove",
+      "zone": "ucla"
+    },
+    "title": "Laundry that texts you",
+    "text": "When Sproul Cove welcomed its first residents in September 2013, UCLA touted amenities including laundry machines that send text messages at the end of a wash or dry cycle. Students had made Sproul Cove and Sproul Landing the most desired residence halls for 2013–14.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+    "sourceQuote": "It's no wonder that UCLA students choosing their on-campus accommodations last spring made Sproul Cove and Sproul Landing the most desired residence halls for 2013–14. Those lucky enough to be among the buildings' first residents will find an array of amenities, including laundry machines that send text messages at the end of a wash or dry cycle.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "It's no wonder that UCLA students choosing their on-campus accommodations last spring made Sproul Cove and Sproul Landing the most desired residence halls for 2013–14. Those lucky enough to be among the buildings' first residents will find an array of amenities, including laundry machines that send text messages at the end of a wash or dry cycle.",
+      "checkedUrl": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+      "trimmed": false,
+      "note": "Release dated September 20, 2013 ('First residents move into UCLA's new ... residence halls')."
+    }
+  },
+  {
+    "id": "sproul-cove-unoccupied-ridge",
+    "placeName": "Sproul Cove",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071703,
+      "lon": -118.450898,
+      "osmName": "Sproul Cove",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-cove",
+      "zone": "ucla"
+    },
+    "title": "Built on an empty ridge",
+    "text": "Sproul Cove was completed in September 2013 as part of the Hill’s Northwest Campus In-fill Project. It stands on the previously unoccupied ridge below Rieber Hall.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "The other two, Sproul Cove and Sproul Landing, were completed in September 2013. Sproul Cove stands on the previously unoccupied ridge below Rieber Hall.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The other two, Sproul Cove and Sproul Landing, were completed in September 2013. Sproul Cove stands on the previously unoccupied ridge below Rieber Hall.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "sproul-cove-three-halls-one-namesake",
+    "placeName": "Sproul Cove",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071703,
+      "lon": -118.450898,
+      "osmName": "Sproul Cove",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-cove",
+      "zone": "ucla"
+    },
+    "title": "One president, three halls",
+    "text": "Sproul Cove shares its namesake with two neighbors: three UCLA residence halls — Sproul Hall, Sproul Landing and Sproul Cove — are named in honor of Robert Gordon Sproul.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Robert_Gordon_Sproul",
+    "sourceQuote": "At the University of California, Los Angeles campus, there are three residence halls named in his honor: Sproul Hall, Sproul Landing, and Sproul Cove.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "At the University of California, Los Angeles campus, there are three residence halls named in his honor: Sproul Hall, Sproul Landing, and Sproul Cove.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/Robert_Gordon_Sproul",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "sproul-landing-aeroponic-towers",
+    "placeName": "Sproul Landing",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071529,
+      "lon": -118.450157,
+      "osmName": "Sproul Landing",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-landing",
+      "zone": "ucla"
+    },
+    "title": "A farm on a residence hall",
+    "text": "In 2017 UCLA Magazine reported 50 aeroponic towers on Sproul Landing, where 2,200 plants were growing — part of the locally sourced food behind the Bruin Plate dining hall’s 4-star Certified Green Restaurant designation.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+    "sourceQuote": "Bruin Plate is one of only three university facilities in the country to be designated a 4-star Certified Green Restaurant. The designation is based on its sustainable energy, recycling and locally sourced food — including 50 aeroponic towers on Sproul Landing, where 2,200 plants are growing.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Bruin Plate is one of only three university facilities in the country to be designated a 4-star Certified Green Restaurant. The designation is based on its sustainable energy, recycling and locally sourced food — including 50 aeroponic towers on Sproul Landing, where 2,200 plants are growing.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "trimmed": false,
+      "note": "UCLA Magazine piece dated October 1, 2017."
+    }
+  },
+  {
+    "id": "sproul-landing-former-orl-site",
+    "placeName": "Sproul Landing",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071529,
+      "lon": -118.450157,
+      "osmName": "Sproul Landing",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-landing",
+      "zone": "ucla"
+    },
+    "title": "Where Residential Life used to be",
+    "text": "Sproul Landing, completed in September 2013, stands on the former site of the Office of Residential Life, which relocated to Tom Bradley International Hall.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "The other two, Sproul Cove and Sproul Landing, were completed in September 2013. [...] Sproul Landing stands on the former site of the Office of Residential Life, which has relocated to Tom Bradley International Hall.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The other two, Sproul Cove and Sproul Landing, were completed in September 2013. [...] Sproul Landing stands on the former site of the Office of Residential Life, which has relocated to Tom Bradley International Hall.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "sproul-landing-dual-stream-chutes",
+    "placeName": "Sproul Landing",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071529,
+      "lon": -118.450157,
+      "osmName": "Sproul Landing",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sproul-landing",
+      "zone": "ucla"
+    },
+    "title": "Trash chutes that sort",
+    "text": "Sproul Landing opened in 2013 with green details built in: low-flow toilets and shower heads, occupancy sensors, double-paned windows — and dual-stream trash chutes that let residents separate recycling from waste.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+    "sourceQuote": "Like all new UCLA construction, the new residence halls and Sproul Presidio were created to be environmentally friendly. Low-flow toilets and shower heads save water; occupancy sensors, double-paned windows and ample natural light keep energy consumption down; and dual-stream trash chutes will let residents separate recycling from waste.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Like all new UCLA construction, the new residence halls and Sproul Presidio were created to be environmentally friendly. Low-flow toilets and shower heads save water; occupancy sensors, double-paned windows and ample natural light keep energy consumption down; and dual-stream trash chutes will let residents separate recycling from waste.",
+      "checkedUrl": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "gardenia-joe-bruin-address",
+    "placeName": "Gardenia Way",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.07078,
+      "lon": -118.452382,
+      "osmName": "Gardenia Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-gardenia",
+      "zone": "ucla"
+    },
+    "title": "Joe Bruin, Gardenia 322",
+    "text": "UCLA Housing’s sample mailing address puts a resident named Joe Bruin in De Neve Gardenia 322: “330 De Neve Drive, Gardenia Room 322.” Mail for all on-campus residents uses the 330 De Neve Drive format.",
+    "sourceUrl": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing",
+    "sourceQuote": "330 De Neve Drive, Building [X], Room [#] [...] If Joe Bruin lives in De Neve Gardenia 322, his address will be: [...] 330 De Neve Drive, Gardenia Room 322",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "330 De Neve Drive, Building [X], Room [#] [...] If Joe Bruin lives in De Neve Gardenia 322, his address will be: [...] 330 De Neve Drive, Gardenia Room 322",
+      "checkedUrl": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "gardenia-opened-february-2012",
+    "placeName": "Gardenia Way",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.07078,
+      "lon": -118.452382,
+      "osmName": "Gardenia Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-gardenia",
+      "zone": "ucla"
+    },
+    "title": "A February move-in",
+    "text": "Gardenia Way opened in February 2012 together with Holly Ridge — the first two of four residential towers added to the Hill by the Northwest Campus In-fill Project.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Starting in 2009, the Hill underwent the Northwest Campus In-fill Project, which added an additional 1,525 beds, 10 faculty in-residence apartments, a 750-seat dining hall, and four residential towers. Two of these buildings, Holly Ridge and Gardenia Way, which are part of De Neve Plaza, opened February 2012.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Starting in 2009, the Hill underwent the Northwest Campus In-fill Project, which added an additional 1,525 beds, 10 faculty in-residence apartments, a 750-seat dining hall, and four residential towers. Two of these buildings, Holly Ridge and Gardenia Way, which are part of De Neve Plaza, opened February 2012.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": true,
+      "note": "Removed 'which began in 2009': Wikipedia says 'Starting in 2009' but UCLA Magazine (2017) calls it the '2008' project and a 2013 UCLA release says the phase 'began in 2008'."
+    }
+  },
+  {
+    "id": "holly-ridge-infill-project",
+    "placeName": "Holly Ridge",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070955,
+      "lon": -118.451807,
+      "osmName": "Holly Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-holly",
+      "zone": "ucla"
+    },
+    "title": "Squeezed onto spare land",
+    "text": "Holly Ridge exists thanks to infill: UCLA Magazine credits the 2008 Northwest Housing Infill Project with turning available campus land into Sproul Cove, Sproul Landing, Carnesale Commons, Holly Ridge and Gardenia Way.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+    "sourceQuote": "The 2008 Northwest Housing Infill Project turned available campus land into Sproul Cove, Sproul Landing, Carnesale Commons, Holly Ridge and Gardenia Way.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The 2008 Northwest Housing Infill Project turned available campus land into Sproul Cove, Sproul Landing, Carnesale Commons, Holly Ridge and Gardenia Way.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "trimmed": false,
+      "note": "Verbatim on page. Wikipedia names it 'Northwest Campus In-fill Project' and says 'Starting in 2009'; the '2008' label is attributed to UCLA Magazine in the text and a 2013 UCLA release says the phase 'began in 2008'."
+    }
+  },
+  {
+    "id": "holly-deluxe-hall-type",
+    "placeName": "Holly Ridge",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070955,
+      "lon": -118.451807,
+      "osmName": "Holly Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-holly",
+      "zone": "ucla"
+    },
+    "title": "What makes a hall “deluxe”",
+    "text": "Holly is one of UCLA Housing’s six “deluxe” halls, alongside Sproul Cove, Sproul Landing, Gardenia, Olympic and Centennial. They have the same high-rise feel as the classic buildings, with community bathrooms and study lounges on every floor.",
+    "sourceUrl": "https://housing.ucla.edu/new-students/deluxe-residence-hall",
+    "sourceQuote": "The deluxe halls on campus feature the same high rise feel as the classic buildings. They have community bathrooms with 4-6 shower stalls, toilets and sinks, as well as study lounges on every floor. The deluxe buildings are Sproul Cove, Sproul Landing, Holly, Gardenia, Olympic, and Centennial.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The deluxe halls on campus feature the same high rise feel as the classic buildings. They have community bathrooms with 4-6 shower stalls, toilets and sinks, as well as study lounges on every floor. The deluxe buildings are Sproul Cove, Sproul Landing, Holly, Gardenia, Olympic, and Centennial.",
+      "checkedUrl": "https://housing.ucla.edu/new-students/deluxe-residence-hall",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "olympic-hall-name-1984-2028",
+    "placeName": "Olympic Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072371,
+      "lon": -118.453574,
+      "osmName": "Olympic Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "olympic-hall",
+      "zone": "ucla"
+    },
+    "title": "Named for two Olympics",
+    "text": "Olympic Hall, which opened in 2021, is named for the 1984 and 2028 Olympics. UCLA described the names of Olympic and Centennial halls as nods to its past, present and future.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "Both halls’ names are nods to UCLA’s past, present and future. Olympic Hall, for the 1984 and 2028 Olympics, and Centennial for the timing of when the projects broke ground, which was during the celebration of UCLA’s 100th birthday in 2019.",
+    "category": "olympics",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Both halls’ names are nods to UCLA’s past, present and future. Olympic Hall, for the 1984 and 2028 Olympics, and Centennial for the timing of when the projects broke ground, which was during the celebration of UCLA’s 100th birthday in 2019.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": false,
+      "note": "Story dated September 16, 2021 ('just-opened'). Wikipedia mentions only the 2028 Games as namesake; UCLA's own story (both 1984 and 2028) preferred."
+    }
+  },
+  {
+    "id": "olympic-hall-2028-village",
+    "placeName": "Olympic Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072371,
+      "lon": -118.453574,
+      "osmName": "Olympic Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "olympic-hall",
+      "zone": "ucla"
+    },
+    "title": "Athletes are coming",
+    "text": "The story announcing Olympic Hall’s 2021 opening spelled out what its name looks ahead to: “In 2028, UCLA Housing will serve as the Olympic and Paralympic Village, housing and feeding athletes from around the world.”",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "In 2028, UCLA Housing will serve as the Olympic and Paralympic Village, housing and feeding athletes from around the world.",
+    "category": "olympics",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "In 2028, UCLA Housing will serve as the Olympic and Paralympic Village, housing and feeding athletes from around the world.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "olympic-hall-the-drey-squirrel-nest",
+    "placeName": "Olympic Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072371,
+      "lon": -118.453574,
+      "osmName": "Olympic Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "olympic-hall",
+      "zone": "ucla"
+    },
+    "title": "A squirrel’s nest for ramen",
+    "text": "Olympic Hall’s eatery, The Drey, opened offering sandwiches, salads and ramen to go. A “drey” is a squirrel’s nest — a nod, UCLA says, to the fauna synonymous with campus for so many Bruins.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "The first two floors will house study spaces with a thematic environment with a fireplace and access to The Drey, a new eatery offering sandwiches, salads and ramen to go. The word “drey\" means a squirrel’s nest, a nod to the fauna synonymous with campus for so many Bruins.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The first two floors will house study spaces with a thematic environment with a fireplace and access to The Drey, a new eatery offering sandwiches, salads and ramen to go. The word “drey\" means a squirrel’s nest, a nod to the fauna synonymous with campus for so many Bruins.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "olympic-hall-first-bridge-on-hill",
+    "placeName": "Olympic Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072371,
+      "lon": -118.453574,
+      "osmName": "Olympic Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "olympic-hall",
+      "zone": "ucla"
+    },
+    "title": "The Hill’s first bridge",
+    "text": "A bridge — the first on the Hill — connects Rieber Court with the entrance of Olympic Hall. Pete Angelis, UCLA’s assistant vice chancellor for housing and hospitality, suspected it could become the development’s most identifying feature.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "Angelis said he suspects that something else could become the development’s most identifying feature: a bridge — the first on the Hill — connecting Rieber Court with the entrance of Olympic Hall.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Angelis said he suspects that something else could become the development’s most identifying feature: a bridge — the first on the Hill — connecting Rieber Court with the entrance of Olympic Hall.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": true,
+      "note": "'UCLA's housing chief' replaced by the title the page actually gives Angelis."
+    }
+  },
+  {
+    "id": "olympic-hall-tree-bark-columns",
+    "placeName": "Olympic Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072371,
+      "lon": -118.453574,
+      "osmName": "Olympic Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "olympic-hall",
+      "zone": "ucla"
+    },
+    "title": "Columns dressed as trees",
+    "text": "The interiors of Olympic and Centennial halls take design cues from the structures of trees. In Olympic Hall, columns that soar through two levels of the study space are made to look like tree bark.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "Inside, however, one’s focus might be quickly diverted to the interior of the buildings, which take design cues from the structures of trees. In Olympic Hall, columns that soar through two levels of the study space are made to look like tree bark.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Inside, however, one’s focus might be quickly diverted to the interior of the buildings, which take design cues from the structures of trees. In Olympic Hall, columns that soar through two levels of the study space are made to look like tree bark.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "olympic-hall-makerspace",
+    "placeName": "Olympic Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072371,
+      "lon": -118.453574,
+      "osmName": "Olympic Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "olympic-hall",
+      "zone": "ucla"
+    },
+    "title": "A 3,000-square-foot workshop",
+    "text": "Olympic Hall houses UCLA’s MakerSpace, a 3,000-square-foot shop that UCLA Magazine called a welcome upgrade to the earlier MakerSpace at Rieber Hall. The former space could not house the latest machining tools for work with steel and harder metals.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/makerspace-reopens-campus-high-tech",
+    "sourceQuote": "Housed within Olympic Hall, the 3,000-square-foot shop is a welcome upgrade to the earlier MakerSpace at Rieber Hall. While the former space was popular, it could not house the latest machining tools for work with steel and harder metals.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Housed within Olympic Hall, the 3,000-square-foot shop is a welcome upgrade to the earlier MakerSpace at Rieber Hall. While the former space was popular, it could not house the latest machining tools for work with steel and harder metals.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/makerspace-reopens-campus-high-tech",
+      "trimmed": true,
+      "note": "Page says 'welcome upgrade to the earlier MakerSpace' / 'former space'; 'replaced' softened to the page's wording."
+    }
+  },
+  {
+    "id": "centennial-hall-name-100th-birthday",
+    "placeName": "Centennial Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072925,
+      "lon": -118.453858,
+      "osmName": "Centennial Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "centennial-hall",
+      "zone": "ucla"
+    },
+    "title": "A birthday name",
+    "text": "Centennial Hall is named for timing: the project broke ground during the celebration of UCLA’s 100th birthday in 2019.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "Both halls’ names are nods to UCLA’s past, present and future. Olympic Hall, for the 1984 and 2028 Olympics, and Centennial for the timing of when the projects broke ground, which was during the celebration of UCLA’s 100th birthday in 2019.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Both halls’ names are nods to UCLA’s past, present and future. Olympic Hall, for the 1984 and 2028 Olympics, and Centennial for the timing of when the projects broke ground, which was during the celebration of UCLA’s 100th birthday in 2019.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "centennial-hall-lot-15-ocean-view",
+    "placeName": "Centennial Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072925,
+      "lon": -118.453858,
+      "osmName": "Centennial Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "centennial-hall",
+      "zone": "ucla"
+    },
+    "title": "From parking lot to ocean view",
+    "text": "Centennial and Olympic halls were built on the former Lot 15. On a clear day you can see the Pacific Ocean from the west-facing top floors of the halls and, looking northwest, the Getty Center.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "The two halls, which are built on the former Lot 15, are just months away from LEED Gold certification with sustainable materials throughout, Angelis said. [...] On a clear day you can see the Pacific Ocean from the west-facing top floors of the halls and looking northwest, the Getty Center.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The two halls, which are built on the former Lot 15, are just months away from LEED Gold certification with sustainable materials throughout, Angelis said. [...] On a clear day you can see the Pacific Ocean from the west-facing top floors of the halls and looking northwest, the Getty Center.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "centennial-hall-waitlist-cleared",
+    "placeName": "Centennial Hall",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072925,
+      "lon": -118.453858,
+      "osmName": "Centennial Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "centennial-hall",
+      "zone": "ucla"
+    },
+    "title": "The halls that cleared the waitlist",
+    "text": "When Centennial and Olympic halls opened in fall 2021 they added 621 rooms and 1,800 beds. UCLA said the additions let it clear its housing waitlist that year, and both halls were 100% full.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+    "sourceQuote": "Situated on the western slope of the Hill the just-opened Olympic and Centennial residence halls offer 621 rooms, multiple study spaces, 3D printer access, a new dining hall, great views from the Hill and 1,800 new beds to undergraduates who want to enjoy the benefits of living on campus. [...] With the addition of Olympic and Centennial, UCLA has been able to clear its waitlist, ensuring beds for all interested students this year, said Sarah Dundish, ‪director of housing services and strategic initiatives. Both halls, which offer triple-occupancy rooms, are 100% full this year.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Situated on the western slope of the Hill the just-opened Olympic and Centennial residence halls offer 621 rooms, multiple study spaces, 3D printer access, a new dining hall, great views from the Hill and 1,800 new beds to undergraduates who want to enjoy the benefits of living on campus. [...] With the addition of Olympic and Centennial, UCLA has been able to clear its waitlist, ensuring beds for all interested students this year, said Sarah Dundish, ‪director of housing services and strategic initiatives. Both halls, which offer triple-occupancy rooms, are 100% full this year.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "acacia-view-attached-to-commons",
+    "placeName": "De Neve Acacia",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070426,
+      "lon": -118.449799,
+      "osmName": "Acacia Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-acacia",
+      "zone": "ucla"
+    },
+    "title": "Joined at the Commons",
+    "text": "Acacia View is contiguous with De Neve Commons — the same building Dykstra Hall is physically connected to, which is why Dykstra is treated as part of De Neve Plaza for practical purposes.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Though classified as its own separate building, it is considered part of De Neve Plaza for practical purposes, since it is adjacent to the De Neve buildings and physically connected to De Neve Commons (which also happens to be contiguous with Acacia View and Birch Heights).",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Though classified as its own separate building, it is considered part of De Neve Plaza for practical purposes, since it is adjacent to the De Neve buildings and physically connected to De Neve Commons (which also happens to be contiguous with Acacia View and Birch Heights).",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "birch-heights-a-to-h",
+    "placeName": "De Neve Birch",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070425,
+      "lon": -118.450564,
+      "osmName": "Birch Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-birch",
+      "zone": "ucla"
+    },
+    "title": "A is for Acacia, B is for Birch",
+    "text": "Birch Heights is the “B” in De Neve Plaza’s roll call of residential buildings, which runs A to H: Acacia View, Birch Heights, Cedar Bluff, Dogwood Glen, Evergreen Pass, Fir Grove, Gardenia Way and Holly Ridge.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "De Neve Plaza consists of these buildings: Acacia View Birch Heights Cedar Bluff Dogwood Glen Evergreen Pass Fir Grove Gardenia Way Holly Ridge De Neve Commons",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "De Neve Plaza consists of these buildings: Acacia View Birch Heights Cedar Bluff Dogwood Glen Evergreen Pass Fir Grove Gardenia Way Holly Ridge De Neve Commons",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "cedar-de-neve-founder-of-la",
+    "placeName": "De Neve Cedar",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070948,
+      "lon": -118.449886,
+      "osmName": "Cedar Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-cedar",
+      "zone": "ucla"
+    },
+    "title": "Named for L.A.’s founder",
+    "text": "Cedar belongs to De Neve Plaza, which is named after Felipe de Neve, described as the “founder of Los Angeles.”",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Named after Felipe de Neve [...] \"founder of Los Angeles\", De Neve Plaza consists of these buildings:",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Named after Felipe de Neve [...] \"founder of Los Angeles\", De Neve Plaza consists of these buildings:",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "dogwood-courtyards-grassy-nooks",
+    "placeName": "De Neve Dogwood",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070948,
+      "lon": -118.450478,
+      "osmName": "Dogwood Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-dogwood",
+      "zone": "ucla"
+    },
+    "title": "Courtyards and grassy nooks",
+    "text": "Dogwood is a plaza-style building in De Neve. UCLA Housing says De Neve and Sunset Village are broken up into smaller buildings, with courtyards and grassy nooks between them, and plaza rooms have private bathrooms or bathrooms shared with an adjoining room.",
+    "sourceUrl": "https://housing.ucla.edu/new-students/plaza-residences",
+    "sourceQuote": "The plaza buildings on-campus consist of De Neve, Sunset Village, Rieber Terrace and Vista as well as Hedrick Summit. They offer a mixture of rooms with private bathrooms, and bathrooms that are shared by an adjoining room. De Neve and Sunset Village are broken up into smaller buildings, with courtyards and grassy nooks between buildings.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The plaza buildings on-campus consist of De Neve, Sunset Village, Rieber Terrace and Vista as well as Hedrick Summit. They offer a mixture of rooms with private bathrooms, and bathrooms that are shared by an adjoining room. De Neve and Sunset Village are broken up into smaller buildings, with courtyards and grassy nooks between buildings.",
+      "checkedUrl": "https://housing.ucla.edu/new-students/plaza-residences",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "evergreen-de-neve-tv-studio-auditorium",
+    "placeName": "De Neve Evergreen",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070663,
+      "lon": -118.451242,
+      "osmName": "Evergreen Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-evergreen",
+      "zone": "ucla"
+    },
+    "title": "A complex with its own TV studio",
+    "text": "Evergreen’s complex was built for more than sleeping: when De Neve Plaza was the Hill’s newest housing complex, UCLA Magazine noted that a television-production studio was incorporated into its construction, along with a 450-seat auditorium designed specifically for teaching.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/student-life-academics-hill-housing",
+    "sourceQuote": "This fall, six cluster courses are being offered on the Hill, with lectures in the 450-seat auditorium of DeNeve Plaza, the newest housing complex, and discussion sections held nearby at Covel Commons. [...] Smith notes that, unlike the original Sunset Village auditorium, which is primarily a performance space, the new hall at DeNeve was designed and built specifically as a teaching auditorium. [...] Each room has a cable-TV hookup, and a television-production studio was incorporated into the construction of DeNeve Plaza.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "This fall, six cluster courses are being offered on the Hill, with lectures in the 450-seat auditorium of DeNeve Plaza, the newest housing complex, and discussion sections held nearby at Covel Commons. [...] Smith notes that, unlike the original Sunset Village auditorium, which is primarily a performance space, the new hall at DeNeve was designed and built specifically as a teaching auditorium. [...] Each room has a cable-TV hookup, and a television-production studio was incorporated into the construction of DeNeve Plaza.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/student-life-academics-hill-housing",
+      "trimmed": false,
+      "note": "UCLA Magazine piece dated January 1, 2002."
+    }
+  },
+  {
+    "id": "fir-de-neve-dining-americas",
+    "placeName": "De Neve Fir",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.070198,
+      "lon": -118.45098,
+      "osmName": "Firgrove Residential Building",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "de-neve-fir",
+      "zone": "ucla"
+    },
+    "title": "Deep dish to churrasco",
+    "text": "Fir’s complex has its own dining hall in the lower level of De Neve Commons. UCLA Housing says De Neve celebrates foods inspired by North, Central and South America — from Chicago-style deep dish pizza and Texas barbecue brisket to arepa and churrasco.",
+    "sourceUrl": "https://housing.ucla.edu/dining-locations/de-neve",
+    "sourceQuote": "De Neve celebrates the amazing diversity of foods inspired by North, Central, and South America. You’ll be digging into flavorful menu selections such as Chicago-style deep dish pizza, Texas barbecue brisket, poutine, Cincinnati chili spaghetti, pollo en crema (creamy chicken), sopa de caracol (seafood soup), arepa (meat or cheese stuffed corn cakes), and churrasco (BBQ skewers of meat), just to name a few. [...] De Neve is located in the lower leve of De Neve Commons.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "De Neve celebrates the amazing diversity of foods inspired by North, Central, and South America. You’ll be digging into flavorful menu selections such as Chicago-style deep dish pizza, Texas barbecue brisket, poutine, Cincinnati chili spaghetti, pollo en crema (creamy chicken), sopa de caracol (seafood soup), arepa (meat or cheese stuffed corn cakes), and churrasco (BBQ skewers of meat), just to name a few. [...] De Neve is located in the lower leve of De Neve Commons.",
+      "checkedUrl": "https://housing.ucla.edu/dining-locations/de-neve",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "rieber-terrace-rendezvous",
+    "placeName": "Rieber Terrace",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072569,
+      "lon": -118.45222,
+      "osmName": "Rieber Terrace",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "rieber-terrace",
+      "zone": "ucla"
+    },
+    "title": "Two kitchens, one Rendezvous",
+    "text": "Rendezvous, the to-go restaurant located at Rieber Terrace, is split in two: Rendezvous East features foods from across Asia like ramen, sushi bowls and curry, while Rendezvous West focuses on Latin foods like custom-made tacos, burritos, enchiladas and nachos.",
+    "sourceUrl": "https://housing.ucla.edu/dining-locations/rendezvous",
+    "sourceQuote": "Rendezvous East features foods from across Asia fused with American inspiration, such as ramen, sushi bowls and curry, boba and milk tea, while Rendezvous West focuses on Latin foods like custom-made tacos, burritos, enchiladas and nachos, with a creative flair and influence from regions throughout North, Central and South America. [...] Rendezvous is located at Rieber Terrace.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Rendezvous East features foods from across Asia fused with American inspiration, such as ramen, sushi bowls and curry, boba and milk tea, while Rendezvous West focuses on Latin foods like custom-made tacos, burritos, enchiladas and nachos, with a creative flair and influence from regions throughout North, Central and South America. [...] Rendezvous is located at Rieber Terrace.",
+      "checkedUrl": "https://housing.ucla.edu/dining-locations/rendezvous",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "rieber-vista-high-rise-plaza",
+    "placeName": "Rieber Vista",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072063,
+      "lon": -118.452216,
+      "osmName": "Rieber Vista",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "rieber-vista",
+      "zone": "ucla"
+    },
+    "title": "A plaza that went vertical",
+    "text": "UCLA Housing says the De Neve and Sunset Village plaza buildings are broken up into smaller buildings, but Rieber Vista is one of three plaza buildings — with Rieber Terrace and Hedrick Summit — that offer a high-rise experience, with study lounges on every floor.",
+    "sourceUrl": "https://housing.ucla.edu/new-students/plaza-residences",
+    "sourceQuote": "De Neve and Sunset Village are broken up into smaller buildings, with courtyards and grassy nooks between buildings. [...] Rieber Terrace, Reiber Vista, and Hedrick Summit offer a high rise experience with study lounges on every floor and the laundry room on the ground floor.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "De Neve and Sunset Village are broken up into smaller buildings, with courtyards and grassy nooks between buildings. [...] Rieber Terrace, Reiber Vista, and Hedrick Summit offer a high rise experience with study lounges on every floor and the laundry room on the ground floor.",
+      "checkedUrl": "https://housing.ucla.edu/new-students/plaza-residences",
+      "trimmed": true,
+      "note": "'Most plaza housing' is not stated on the page; reworded to the two complexes the page names."
+    }
+  },
+  {
+    "id": "rieber-vista-court-first-dean",
+    "placeName": "Rieber Vista",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072063,
+      "lon": -118.452216,
+      "osmName": "Rieber Vista",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "rieber-vista",
+      "zone": "ucla"
+    },
+    "title": "Named for the first dean",
+    "text": "Rieber Vista is part of Rieber Court, with Rieber Hall and Rieber Terrace. The court is named after Charles H. Rieber, first dean of the UCLA College of Letters and Science.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Named after Charles H. Rieber [...] first dean of the UCLA College of Letters and Science. Rieber Hall Rieber Terrace Rieber Vista",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Named after Charles H. Rieber [...] first dean of the UCLA College of Letters and Science. Rieber Hall Rieber Terrace Rieber Vista",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "UCLA Magazine describes Rieber as 'dean of the new Southern Branch' (1922); compatible with Wikipedia's 'first dean of the UCLA College of Letters and Science'."
+    }
+  },
+  {
+    "id": "hedrick-summit-nine-floors",
+    "placeName": "Hedrick Summit",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073972,
+      "lon": -118.452685,
+      "osmName": "Hedrick Summit",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hedrick-summit",
+      "zone": "ucla"
+    },
+    "title": "Nine floors, AC in every room",
+    "text": "According to Wikipedia’s article on UCLA student housing, Hedrick Summit has nine floors and approximately 900 people. Its amenities include a TV lounge, recreation room, study lounges and controllable AC for every individual room — but it has no dining option of its own.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Hedrick Summit was built in 2005 [...] This building consists of nine floors and approximately 900 people. Amenities included within this complex include a TV lounge, recreation room, study lounges and controllable AC for every individual room. Hedrick Summit does not have its own dining option.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Hedrick Summit was built in 2005 [...] This building consists of nine floors and approximately 900 people. Amenities included within this complex include a TV lounge, recreation room, study lounges and controllable AC for every individual room. Hedrick Summit does not have its own dining option.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": true,
+      "note": "Removed 'built in 2005': on the page that phrase is a stray, uncited line above the lead (not in the Hedrick Summit section). Remaining claims are uncited Wikipedia text, so attributed to Wikipedia."
+    }
+  },
+  {
+    "id": "canyon-point-sunset-village-1991",
+    "placeName": "Canyon Point",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073638,
+      "lon": -118.450786,
+      "osmName": "Canyon Point",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sunset-village-canyon-point",
+      "zone": "ucla"
+    },
+    "title": "Three buildings, three architects",
+    "text": "Canyon Point’s home, Sunset Village, debuted in 1991 as three smaller buildings, each of a distinct design by a different well-known architect, arrayed around a broad central courtyard anchored by Covel Commons.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/student-life-academics-hill-housing",
+    "sourceQuote": "The debut of Sunset Village in 1991 reinvigorated the Hill and set in motion an evolution that is continuing today, a transition away from an aggregation of disconnected residence halls to a true residential community. [...] The Village — three smaller buildings, each of a distinct design by a different well-known architect and arrayed around a broad central courtyard anchored by the modern-Romanesque Covel Commons — was created to incorporate living space, classrooms, counseling offices, computer facilities and recreational areas.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The debut of Sunset Village in 1991 reinvigorated the Hill and set in motion an evolution that is continuing today, a transition away from an aggregation of disconnected residence halls to a true residential community. [...] The Village — three smaller buildings, each of a distinct design by a different well-known architect and arrayed around a broad central courtyard anchored by the modern-Romanesque Covel Commons — was created to incorporate living space, classrooms, counseling offices, computer facilities and recreational areas.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/student-life-academics-hill-housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "canyon-point-jack-and-jill",
+    "placeName": "Canyon Point",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073638,
+      "lon": -118.450786,
+      "osmName": "Canyon Point",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sunset-village-canyon-point",
+      "zone": "ucla"
+    },
+    "title": "Jack-and-Jill bathrooms",
+    "text": "Canyon Point consists solely of “plaza shared” rooms, in which two double or triple rooms share a bathroom in a “jack-and-jill” layout. It reopened following renovation during the 2013–2014 academic year.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Canyon Point reopened following renovation during the 2013–2014 academic year. Canyon Point and Delta Terrace consist of solely \"plaza shared\" rooms, wherein two dorms (double or triple dorms) share a bathroom in a 'jack-and-jill' layout.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Canyon Point reopened following renovation during the 2013–2014 academic year. Canyon Point and Delta Terrace consist of solely \"plaza shared\" rooms, wherein two dorms (double or triple dorms) share a bathroom in a 'jack-and-jill' layout.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "delta-terrace-housing-mail-center",
+    "placeName": "Delta Terrace",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072883,
+      "lon": -118.451165,
+      "osmName": "Delta Terrace",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sunset-village-delta-terrace",
+      "zone": "ucla"
+    },
+    "title": "Everyone’s mailbox",
+    "text": "Delta Terrace is the Hill’s post office: UCLA Housing says all on-campus residents receive mail and packages at the Housing Mail Center located in Delta Terrace at Sunset Village.",
+    "sourceUrl": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing",
+    "sourceQuote": "All on-campus residents receive mail/packages at the Housing Mail Center located in Delta Terrace at Sunset Village.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "All on-campus residents receive mail/packages at the Housing Mail Center located in Delta Terrace at Sunset Village.",
+      "checkedUrl": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "delta-terrace-cafe-1919",
+    "placeName": "Delta Terrace",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072883,
+      "lon": -118.451165,
+      "osmName": "Delta Terrace",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sunset-village-delta-terrace",
+      "zone": "ucla"
+    },
+    "title": "Café 1919 next door",
+    "text": "Sunset Village’s quick-service spot, Café 1919, sits adjacent to the ground floor of Delta Terrace. The village’s other dining facility is Epicuria, formerly the Covel Commons Residential Restaurant.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Dining facilities include the Epicuria, formerly the Covel Commons Residential Restaurant, and quick-service option of Café 1919 adjacent to the ground floor of Delta Terrace.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Dining facilities include the Epicuria, formerly the Covel Commons Residential Restaurant, and quick-service option of Café 1919 adjacent to the ground floor of Delta Terrace.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "delta-terrace-last-renovation-2016",
+    "placeName": "Delta Terrace",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.072883,
+      "lon": -118.451165,
+      "osmName": "Delta Terrace",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sunset-village-delta-terrace",
+      "zone": "ucla"
+    },
+    "title": "The last piece of the makeover",
+    "text": "Delta Terrace closed for renovations in 2015–16. UCLA said at the time that once it reopened in fall 2016, all UCLA residence halls would have been either built or renovated over the previous seven or eight years.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+    "sourceQuote": "Renovations are set to begin soon at Delta Terrace, which will be closed for 2015-16. When the building reopens in the fall 2016, all UCLA residence halls will have either been built or renovated over the last seven or eight years.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Renovations are set to begin soon at Delta Terrace, which will be closed for 2015-16. When the building reopens in the fall 2016, all UCLA residence halls will have either been built or renovated over the last seven or eight years.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "courtside-eight-houses-private-baths",
+    "placeName": "Courtside",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073663,
+      "lon": -118.449854,
+      "osmName": "Courtside",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sunset-village-courtside",
+      "zone": "ucla"
+    },
+    "title": "Eight houses in one",
+    "text": "Courtside consists only of “plaza private” rooms, each with an attached en suite bathroom. Its 8 houses have separate entrances on the ground floor but are uniformly connected on the second and third floors.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Courtside, on the other hand, consists of only \"plaza private\" rooms, where 1 dorm (typically a double or triple) has one attached en suite bathroom. All 3 buildings are made up of 8 houses (each housing approximately 50-100 students). These 8 houses are semi-connected (for instance, all 8 houses in Courtside have separate entrances on the ground floor, but are uniformly connected on the second and third floors).",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Courtside, on the other hand, consists of only \"plaza private\" rooms, where 1 dorm (typically a double or triple) has one attached en suite bathroom. All 3 buildings are made up of 8 houses (each housing approximately 50-100 students). These 8 houses are semi-connected (for instance, all 8 houses in Courtside have separate entrances on the ground floor, but are uniformly connected on the second and third floors).",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "courtside-sunset-canyon-rec-neighbor",
+    "placeName": "Courtside",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073663,
+      "lon": -118.449854,
+      "osmName": "Courtside",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "sunset-village-courtside",
+      "zone": "ucla"
+    },
+    "title": "Pools and courts next door",
+    "text": "Courtside’s complex, Sunset Village, sits next to the Sunset Canyon Recreation Center — the primary sports complex on the Hill, with tennis courts, swimming pools, basketball courts and volleyball courts for resident use.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "sourceQuote": "Next to Sunset Village is the Sunset Canyon Recreation Center, the primary sports complex on the hill, containing tennis courts, swimming pools, basketball courts, and volleyball courts for resident use.",
+    "category": "sports",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Next to Sunset Village is the Sunset Canyon Recreation Center, the primary sports complex on the hill, containing tennis courts, swimming pools, basketball courts, and volleyball courts for resident use.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "hitch-suites-built-for-1984-olympics",
+    "placeName": "Hitch Suites",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073325,
+      "lon": -118.454134,
+      "osmName": "Hitch Residential Suites",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hitch-suites",
+      "zone": "ucla"
+    },
+    "title": "Built for the ’84 Olympians",
+    "text": "Hitch Suites owes its existence to the 1984 Olympics: UCLA Magazine reports that Hitch and Saxon suites were both erected so that the Hill could house athletes in the Olympic Village, expanding UCLA’s housing stock.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+    "sourceQuote": "But housing got a boost when the 1984 Olympics came to Los Angeles. Hitch and Saxon suites were both erected so that the Hill could house athletes in the Olympic Village, expanding UCLA’s housing stock.",
+    "category": "olympics",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "But housing got a boost when the 1984 Olympics came to Los Angeles. Hitch and Saxon suites were both erected so that the Hill could house athletes in the Olympic Village, expanding UCLA’s housing stock.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "hitch-suites-shingles-to-leed-platinum",
+    "placeName": "Hitch Suites",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073325,
+      "lon": -118.454134,
+      "osmName": "Hitch Residential Suites",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hitch-suites",
+      "zone": "ucla"
+    },
+    "title": "From wooden shingles to LEED Platinum",
+    "text": "Hitch Suites, a complex of four three-story residential buildings, was once covered in wooden shingles. After its renovation, a new two-story commons building achieved LEED Platinum Certification and won a Community Impact Award for Housing at the 2015 Los Angeles Architectural Awards.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+    "sourceQuote": "Hitch Suites, a complex of four three-story residential buildings, was once covered in wooden shingles — not exactly a model of design or fire safety. [...] The commons area has been replaced with a striking new two-story building that includes a kitchen, laundry and plenty of shared space for students to study or hang out. The new building achieved LEED Platinum Certification and won a Community Impact Award for Housing at the 2015 Los Angeles Architectural Awards.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Hitch Suites, a complex of four three-story residential buildings, was once covered in wooden shingles — not exactly a model of design or fire safety. [...] The commons area has been replaced with a striking new two-story building that includes a kitchen, laundry and plenty of shared space for students to study or hang out. The new building achieved LEED Platinum Certification and won a Community Impact Award for Housing at the 2015 Los Angeles Architectural Awards.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "hitch-courts-mondo-surface",
+    "placeName": "Hitch Suites",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.073325,
+      "lon": -118.454134,
+      "osmName": "Hitch Residential Suites",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "hitch-suites",
+      "zone": "ucla"
+    },
+    "title": "Hoops at Hitch",
+    "text": "By fall 2014, four basketball courts had been relocated to Hitch to make way for a new parking lot 13. The new facilities include two regulation courts featuring a “Mondo Court” surface and two smaller asphalt-surfaced courts.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter",
+    "sourceQuote": "Four basketball courts have been relocated to Hitch to make way for the new parking lot 13. [...] The new basketball facilities at Hitch include two regulation basketball courts, featuring a “Mondo Court” surface, and two smaller asphalt-surfaced courts.",
+    "category": "sports",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Four basketball courts have been relocated to Hitch to make way for the new parking lot 13. [...] The new basketball facilities at Hitch include two regulation basketball courts, featuring a “Mondo Court” surface, and two smaller asphalt-surfaced courts.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter",
+      "trimmed": false,
+      "note": "Story dated September 25, 2014."
+    }
+  },
+  {
+    "id": "saxon-suites-namesake-loyalty-oath",
+    "placeName": "Saxon Suites",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071775,
+      "lon": -118.453002,
+      "osmName": "Saxon Residential Suites",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "saxon-suites",
+      "zone": "ucla"
+    },
+    "title": "Fired, then UC president",
+    "text": "Saxon Suites is named for David S. Saxon, who taught physics at UCLA and was dismissed along with 30 other UC faculty members for refusing to sign a then-required loyalty oath. He returned to UCLA after the oath was invalidated and eventually became president of the University of California.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "David S. Saxon taught physics at UCLA, served as dean of physical sciences and later was appointed executive vice chancellor and provost of UCLA. He eventually was named president of the University of California. However, years before he became president or executive vice chancellor, Saxon was dismissed, along with 30 other UC faculty members, for refusing to sign a then-required loyalty oath. After the Supreme Court invalidated the loyalty oath requirement, Saxon returned to UCLA as a faculty member.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "David S. Saxon taught physics at UCLA, served as dean of physical sciences and later was appointed executive vice chancellor and provost of UCLA. He eventually was named president of the University of California. However, years before he became president or executive vice chancellor, Saxon was dismissed, along with 30 other UC faculty members, for refusing to sign a then-required loyalty oath. After the Supreme Court invalidated the loyalty oath requirement, Saxon returned to UCLA as a faculty member.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "saxon-suites-cantilever-movie-screen",
+    "placeName": "Saxon Suites",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071775,
+      "lon": -118.453002,
+      "osmName": "Saxon Residential Suites",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "saxon-suites",
+      "zone": "ucla"
+    },
+    "title": "Hanging over a lost canyon",
+    "text": "Part of the Saxon site was once a canyon; it was filled in but remains unsuitable for construction. So architects cantilevered part of the new commons building 30 feet out over the former canyon area. The building’s opposite end doubles as an outdoor movie screen.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+    "sourceQuote": "Saxon presented a unique challenge: Part of the site was a canyon at one point. It has been filled in with soil, but the area remains unsuitable for construction. The architects cantilevered part of the building 30 feet out over the former canyon area, with a shaded outdoor common area underneath. The opposite end of the building now doubles as an outdoor movie screen.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Saxon presented a unique challenge: Part of the site was a canyon at one point. It has been filled in with soil, but the area remains unsuitable for construction. The architects cantilevered part of the building 30 feet out over the former canyon area, with a shaded outdoor common area underneath. The opposite end of the building now doubles as an outdoor movie screen.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "saxon-suites-olympic-village-1984",
+    "placeName": "Saxon Suites",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.071775,
+      "lon": -118.453002,
+      "osmName": "Saxon Residential Suites",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "saxon-suites",
+      "zone": "ucla"
+    },
+    "title": "An Olympic Village original",
+    "text": "Saxon Suites dates to the 1984 Los Angeles Olympics, when it and Hitch were erected so the Hill could house athletes in the Olympic Village. Saxon was renovated in 2015 — so thoroughly, UCLA Magazine says, that the suites look totally different from the original buildings.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+    "sourceQuote": "Hitch and Saxon suites were both erected so that the Hill could house athletes in the Olympic Village, expanding UCLA’s housing stock. Both Hitch and Saxon were renovated, in 2014 and 2015, respectively. They’ve been so thoroughly overhauled that they look totally different from the buildings erected more than 30 years ago.",
+    "category": "olympics",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Hitch and Saxon suites were both erected so that the Hill could house athletes in the Olympic Village, expanding UCLA’s housing stock. Both Hitch and Saxon were renovated, in 2014 and 2015, respectively. They’ve been so thoroughly overhauled that they look totally different from the buildings erected more than 30 years ago.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "gayley-court-lush-courtyard",
+    "placeName": "Gayley Court",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.065042,
+      "lon": -118.448348,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "gayley-court",
+      "zone": "ucla"
+    },
+    "title": "Five stories around a courtyard",
+    "text": "Gayley Court, at 715 Gayley Avenue near the UCLA Ronald Reagan Medical Center, is a 5 story university apartment complex. Its common space includes what UCLA Housing calls a large, lush central courtyard, plus a study lounge.",
+    "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+    "sourceQuote": "Gayley Court is located at 715 Gayley Avenue on the west side of campus, near the UCLA Ronald Reagan Medical Center. It is a 5 story apartment complex with central heating and air conditioning. Common space includes a large, lush central courtyard and a study lounge.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Gayley Court is located at 715 Gayley Avenue on the west side of campus, near the UCLA Ronald Reagan Medical Center. It is a 5 story apartment complex with central heating and air conditioning. Common space includes a large, lush central courtyard and a study lounge.",
+      "checkedUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "gayley-heights-17-story-tower",
+    "placeName": "Gayley Heights",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.063955,
+      "lon": -118.448843,
+      "osmName": "Gayley Heights",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "gayley-heights",
+      "zone": "ucla"
+    },
+    "title": "Seventeen stories of Bruins",
+    "text": "Gayley Heights, a 17-story single-tower complex just across the street from campus, opened in September 2022 with more than 1,100 beds, a stylish indoor courtyard and a fitness room.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/new-apartments-for-students-fall-2022",
+    "sourceQuote": "With 2,300 beds for undergraduates at the Laurel, Palo Verde and Tipuana apartment buildings, along with more than 1,100 at the neighboring Gayley Heights complex, UCLA Housing is more than doubling its apartment inventory. [...] Just across the street from campus is Gayley Heights, a large single-tower complex that includes a stylish indoor courtyard, fitness room, and plenty of recreation and study spaces. The 17-story building will open its doors this week, offering a variety of unit types.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "With 2,300 beds for undergraduates at the Laurel, Palo Verde and Tipuana apartment buildings, along with more than 1,100 at the neighboring Gayley Heights complex, UCLA Housing is more than doubling its apartment inventory. [...] Just across the street from campus is Gayley Heights, a large single-tower complex that includes a stylish indoor courtyard, fitness room, and plenty of recreation and study spaces. The 17-story building will open its doors this week, offering a variety of unit types.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/new-apartments-for-students-fall-2022",
+      "trimmed": false,
+      "note": "Story dated September 13, 2022: 'will open its doors this week'."
+    }
+  },
+  {
+    "id": "gayley-heights-four-year-guarantee",
+    "placeName": "Gayley Heights",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.063955,
+      "lon": -118.448843,
+      "osmName": "Gayley Heights",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "gayley-heights",
+      "zone": "ucla"
+    },
+    "title": "The four-year promise",
+    "text": "Gayley Heights helped UCLA become the first UC campus to guarantee housing to all undergraduates: starting in fall 2022, up to four years for incoming freshmen and two years for transfers. UCLA said the aspiration was first articulated in a 1986 housing master plan.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/expanded-housing-guarantee-ucla-undergraduates",
+    "sourceQuote": "Beginning in the fall of 2022, UCLA will guarantee up to four years of housing in university-owned residences for incoming freshmen and two years for transfer students. The move fulfills a long-held aspiration that campus leaders first articulated in a student housing master plan in 1986. The guarantee is the first such commitment among the University of California’s nine undergraduate campuses. [...] The expanded housing guarantee is possible because the campus is in the midst of significantly expanding its housing inventory. This fall, UCLA will open a 17-story high rise called Gayley Heights, along with the Laurel and Tipuana apartment buildings, which will collectively add 3,125 beds for undergraduates; in fall 2021, the opening of Centennial and Olympic residence halls added 1,800 beds.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Beginning in the fall of 2022, UCLA will guarantee up to four years of housing in university-owned residences for incoming freshmen and two years for transfer students. The move fulfills a long-held aspiration that campus leaders first articulated in a student housing master plan in 1986. The guarantee is the first such commitment among the University of California’s nine undergraduate campuses. [...] The expanded housing guarantee is possible because the campus is in the midst of significantly expanding its housing inventory. This fall, UCLA will open a 17-story high rise called Gayley Heights, along with the Laurel and Tipuana apartment buildings, which will collectively add 3,125 beds for undergraduates; in fall 2021, the opening of Centennial and Olympic residence halls added 1,800 beds.",
+      "checkedUrl": "https://newsroom.ucla.edu/releases/expanded-housing-guarantee-ucla-undergraduates",
+      "trimmed": false,
+      "note": "All claims in title/text found on the page; sourceQuote present; no contradiction found."
+    }
+  },
+  {
+    "id": "gayley-towers-redevelopment-600-rent",
+    "placeName": "Gayley Towers",
+    "placeKind": "dorm",
+    "placeHint": {
+      "lat": 34.068714,
+      "lon": -118.449753,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": "gayley-towers",
+      "zone": "ucla"
+    },
+    "title": "Rebuilt for $600-a-month beds",
+    "text": "In November 2023 the UC Regents approved redeveloping Gayley Towers at 565 Gayley Ave. — then home to 100 students — into an eight-story complex for more than 380, with many beds planned at rents starting at $600 a month for students who qualify based on income.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-affordable-student-housing-chancellor-block-honored",
+    "sourceQuote": "The UC Board of Regents this week approved UCLA’s Gayley Towers redevelopment project, which will provide significantly below-market rents for students in financial need. [...] That project involves the transformation of the UC Regents–owned apartment building at 565 Gayley Ave. in Westwood, which currently houses 100 students, into an eight-story complex with a mix of double and triple rooms that will accommodate more than 380 students. With funding from the state’s student-housing grant program, the campus will be able to offer many of those beds at rents well below the market rate for undergraduate students who qualify based on their income level — starting at $600 a month.",
+    "category": "housing",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The UC Board of Regents this week approved UCLA’s Gayley Towers redevelopment project, which will provide significantly below-market rents for students in financial need. [...] That project involves the transformation of the UC Regents–owned apartment building at 565 Gayley Ave. in Westwood, which currently houses 100 students, into an eight-story complex with a mix of double and triple rooms that will accommodate more than 380 students. With funding from the state’s student-housing grant program, the campus will be able to offer many of those beds at rents well below the market rate for undergraduate students who qualify based on their income level — starting at $600 a month.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-affordable-student-housing-chancellor-block-honored",
+      "trimmed": false,
+      "note": "Story dated November 17, 2023; photo captions tie 565 Gayley Ave. project to Gayley Towers."
+    }
+  }
+]

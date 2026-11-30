@@ -9,6 +9,13 @@ import type { TunnelLayout, Wall } from './layout.ts';
 const THICKNESSES = [0.6, 0.4, 0.25, 0.15];
 /** Extra solid below the floor / above the ceiling so jumps and ramps cannot slip past a wall. */
 const PAD = 0.75;
+/**
+ * Obstacles (1 m stamp pedestals, chamber machinery) are solid this far above their visual top: the player's
+ * jump apex is ~1.07 m, and landing inside a pedestal next to a wall would get them pushed out through that wall.
+ */
+const OBSTACLE_HEADROOM = 1.5;
+/** Casts / positions farther than this from the origin are outside any zone: answer without touching the grid. */
+const WORLD_LIMIT = 1e5;
 
 function chooseThickness(layout: TunnelLayout, w: Wall): number {
   const y0 = Math.min(w.ay, w.by), y1 = Math.max(w.ay, w.by) + w.h;
@@ -41,17 +48,20 @@ export class TunnelCollider implements Collider {
 
   /** Extra solids (stamp pedestals, chamber machinery: TunnelDecor.obstacles). Their refs are negative. */
   addObstacles(list: readonly { ring: XZ[]; y0: number; y1: number }[]): void {
-    for (const o of list) this.grid.add(o.ring, undefined, o.y0, o.y1, -1 - this.extras++);
+    for (const o of list) this.grid.add(o.ring, undefined, o.y0, o.y1 + OBSTACLE_HEADROOM, -1 - this.extras++);
   }
   private extras = 0;
 
   resolveCircle(pos: { x: number; z: number }, r: number, y: number): boolean {
+    // non-finite or absurd positions would make the grid walk an unbounded cell range
+    if (!(Math.abs(pos.x) < WORLD_LIMIT && Math.abs(pos.z) < WORLD_LIMIT) || !Number.isFinite(y) || !(r >= 0 && r < 100)) return false;
     this.lastY = y;
     return this.grid.resolveCircle(pos, r, y);
   }
 
   /** Walls (CollisionGrid) plus ceilings / the void, so an orbit camera stays inside the bore. */
   segmentCast(ax: number, az: number, bx: number, bz: number, ay: number, by: number): number {
+    if (!(Math.abs(ax) < WORLD_LIMIT && Math.abs(az) < WORLD_LIMIT && Math.abs(bx) < WORLD_LIMIT && Math.abs(bz) < WORLD_LIMIT) || !Number.isFinite(ay) || !Number.isFinite(by)) return 1;
     let best = this.grid.segmentCast(ax, az, bx, bz, ay, by);
     const steps = 6;
     for (let i = 1; i <= steps; i++) {

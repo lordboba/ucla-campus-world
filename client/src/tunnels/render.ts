@@ -484,7 +484,8 @@ export class LightPool {
   constructor(scene: THREE.Scene, count: number) {
     for (let i = 0; i < count; i++) {
       const light = new THREE.PointLight(0xffffff, 0, 14, 2);
-      light.visible = false;
+      // lights stay visible at intensity 0: toggling visibility changes the scene's light count, and three.js
+      // recompiles every lit material for each new count (a visible hitch while the pool cross-fades)
       scene.add(light);
       this.slots.push({ light, lamp: null, target: null, level: 0 });
     }
@@ -539,8 +540,7 @@ export class LightPool {
         if (s.level <= 0) { s.level = 0; s.lamp = s.target; }
       } else if (s.lamp && s.level < 1) s.level = Math.min(1, s.level + rate);
       const l = s.lamp;
-      if (!l || s.level <= 0) { s.light.visible = false; continue; }
-      s.light.visible = true;
+      if (!l || s.level <= 0) { s.light.intensity = 0; continue; }
       s.light.position.set(l.x, l.y - 0.15, l.z);
       s.light.color.setRGB(l.color[0], l.color[1], l.color[2]);
       s.light.distance = l.radius * 1.3;

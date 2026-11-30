@@ -10,6 +10,8 @@
 //   listEnterableRooms(layout) -> DormRoomTarget[]            every room + a free standing spot (teleport targets)
 //   class DormInteriorScene implements GameScene              one floor at a time, floor switching, exit, plaque
 //   FIXTURE_DORMS                                             5 representative dorms for tests / offline dev
+//   Everything else exported below (computeWalls, floorColliderBoxes, FURNITURE, roomWalkable, ...) is for
+//   tests and tooling; an integrator only needs the names listed above.
 //
 // INTEGRATION (after the core is finished; nothing here imports Game)
 //   1. Load data once:  const file: DormFile = await (await fetch('world/dorms.json')).json();
@@ -29,17 +31,31 @@
 //          interactions: game.interactions,                            // add / removeByOwner (owner = scene.id)
 //          emit: (t, p) => game.bus.emit(t, p),                        // 'ui:toast'
 //          placePlayer: (x, z, yaw, col) => { game.player.teleport(x, z, col, 0); game.player.face(yaw); },
-//          onExit: () => { game.setZone('ucla', { x: door.x, z: door.z }); game.scenes.unregister(scene.id);
-//                          game.state.interior = null; game.state.room = null; },
+//          // setZone switches scenes first (SceneManager.unregister refuses the CURRENT scene), then dispose:
+//          onExit: () => { void game.setZone('ucla', { x: door.x, z: door.z }).then(() => {
+//                            game.scenes.unregister(scene.id); activeDorm = null; }); },   // unregister() calls scene.dispose()
 //          onPlaque: (plaque) => showInfoCard(plaque),                 // optional; default is a toast (plaqueText)
 //          onFloorChanged: (i) => { game.state.floor = i + 1; },       // optional (state field owned by the core)
 //          pickFloor: (cur, floors) => openElevatorPicker(cur, floors) // optional UI; default = up one floor, wraps
 //        });
-//        game.scenes.register(scene); game.scenes.switchTo(scene.id);
+//        game.scenes.register(scene); game.scenes.switchTo(scene.id); activeDorm = scene;
+//        game.renderer.compile(scene.scene, game.camera);              // optional: avoids a first-frame shader hitch
 //        game.state.interior = building.id;
 //        const e = scene.entrance; game.player.teleport(e.x, e.z, scene.collider, 0); game.player.face(e.yaw);
 //      scene.collider is a stable object (the floor's CollisionGrid is swapped underneath), scene.bounds clamps
 //      to the floor plate, scene.groundAt() is 0 (every floor is modelled at y = 0, one floor visible at a time).
+//      Behaviour worth knowing:
+//      - The constructor builds the ground floor immediately (20-100 ms); a floor change rebuilds meshes + collider
+//        (same cost, one frame hitch) and re-registers the floor's interactables under owner = scene.id.
+//      - The exit door stays solid; leaving is the 'dorm:exit' interactable -> deps.onExit. Stairs are decor:
+//        'dorm:stairs' / 'dorm:elevator' interactables swap the floor and call deps.placePlayer.
+//      - pickFloor may be async; an answer that arrives after the floor changed, after exit() or after dispose()
+//        is dropped, as are null / out-of-range answers and a picker that throws or rejects.
+//      - dispose() is idempotent; afterwards setFloor / handleInteract return false. Shared materials and
+//        furniture prototypes are freed when the LAST live DormInteriorScene is disposed.
+//      - update() only toggles the ceiling (hidden while the camera is above it); no per-frame allocations.
+//      - generateDormBuilding never throws on odd data (0 / NaN floors, empty roomTypes, silly footprint hints):
+//        floors are clamped to [1, maxFloors (default 40)], width to [40, 76] m.
 //   4. Optional per-frame: game.state.room = scene.roomAt(player.x, player.z)?.label ?? null (minimap / presence).
 //      Remote players in the same dorm should only be shown when they are on the same floor (send floorIndex).
 //   5. Automation (window.__game sweep): for (const t of scene.teleportTargets()) scene.teleportToRoom(t.roomId);

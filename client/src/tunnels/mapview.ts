@@ -61,7 +61,8 @@ export function mapProjection(layout: TunnelLayout, w: number, h: number, margin
     minX = Math.min(minX, n.node.pos[0]); maxX = Math.max(maxX, n.node.pos[0]);
     minZ = Math.min(minZ, n.node.pos[1]); maxZ = Math.max(maxZ, n.node.pos[1]);
   }
-  const scale = Math.min((w - 2 * margin) / Math.max(1, maxX - minX), (h - 2 * margin) / Math.max(1, maxZ - minZ));
+  if (!layout.nodes.length) { minX = maxX = minZ = maxZ = 0; }
+  const scale = Math.max(1e-6, Math.min((w - 2 * margin) / Math.max(1, maxX - minX), (h - 2 * margin) / Math.max(1, maxZ - minZ)));
   return { scale, ox: w / 2 - ((minX + maxX) / 2) * scale, oy: h / 2 - ((minZ + maxZ) / 2) * scale };
 }
 

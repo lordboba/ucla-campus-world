@@ -125,6 +125,7 @@ export class TunnelNav {
     if (via >= 0) {
       // leave through `via`, never re-enter the start node
       const s = this.layout.segs[via];
+      if (s.a !== a && s.b !== a) return null; // that segment does not leave this node
       const other = s.a === a ? s.b : s.a;
       r = this.dijkstra(other, a);
       let best = -1;

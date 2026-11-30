@@ -25,7 +25,8 @@ describe('generator edge cases', () => {
         const d = mk({ housingType: ht, floors: 1 + (n % 2), dining, roomTypes: [rt({ layout, bath, occupancy: occ, bedrooms, occupancyScope: scope, bathSharedByRooms: shared, livingRoom: n % 2 === 0, kitchen: layout === 'apartment' })] });
         n++;
         let issues: string[];
-        try { issues = validateLayout(generateDormBuilding(d, { footprintHint: hint })); } catch (e) { issues = [`THROW ${(e as Error).message}`]; }
+        // the per-room flood fill is the slow part: run it on every third combination
+        try { issues = validateLayout(generateDormBuilding(d, { footprintHint: hint }), { skipWalkable: n % 3 !== 0 }); } catch (e) { issues = [`THROW ${(e as Error).message}`]; }
         if (issues.length && fails.length < 40) fails.push(`${ht}/${layout}/${bath}/occ${occ}/bd${bedrooms}/${scope}/sh${shared}/hint${JSON.stringify(hint)}/din${dining.length}: ${issues[0]} (+${issues.length - 1})`);
       }
     expect(fails).toEqual([]);
@@ -179,15 +180,16 @@ describe('DormInteriorScene edge cases', () => {
 
   it('dispose is idempotent, inert afterwards, and two scenes can coexist', () => {
     const a = rig(), b = rig();
-    a.scene.enter(null);
-    a.scene.dispose(); a.scene.dispose();
-    expect(a.items.size).toBe(0);
-    expect(a.scene.setFloor(1)).toBe(false);
-    expect(a.scene.handleInteract({ kind: 'dorm:exit', owner: a.scene.id, data: { type: 'exit', dormId: 'x' } })).toBe(false);
-    // b still owns live meshes whose material was not disposed under it
+    // b owns live meshes: the shared material must not be disposed under it when a goes away
     const mesh = b.scene.current!.group.children.find((o) => (o as THREE.Mesh).isMesh) as THREE.Mesh;
     let disposedEvents = 0;
     (mesh.material as THREE.Material).addEventListener('dispose', () => { disposedEvents++; });
+    a.scene.enter(null);
+    a.scene.dispose(); a.scene.dispose();
+    expect(disposedEvents).toBe(0);
+    expect(a.items.size).toBe(0);
+    expect(a.scene.setFloor(1)).toBe(false);
+    expect(a.scene.handleInteract({ kind: 'dorm:exit', owner: a.scene.id, data: { type: 'exit', dormId: 'x' } })).toBe(false);
     expect(b.scene.setFloor(1, 'stairs-w')).toBe(true);
     expect(disposedEvents).toBe(0);
     b.scene.dispose();

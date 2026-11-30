@@ -188,6 +188,8 @@ export class TunnelScene implements GameScene {
   }
 
   update(dt: number, _camera: THREE.PerspectiveCamera, playerX: number, playerZ: number): void {
+    if (!Number.isFinite(playerX) || !Number.isFinite(playerZ)) return;
+    if (!(dt > 0)) dt = 0; else if (dt > 0.25) dt = 0.25; // NaN / negative / tab-switch spikes
     this.px = playerX; this.pz = playerZ;
     const floor = this.layout.floorAt(playerX, playerZ, this.playerY);
     if (Number.isFinite(floor)) this.playerY = floor;
@@ -311,7 +313,7 @@ export class TunnelScene implements GameScene {
     this.collected.add(stampId);
     const marker = this.markers.find((m) => m.stamp.id === stampId);
     if (marker) marker.mesh.material = this.markerDoneMat;
-    if (firstTime) { this.addStampInteractable(spot.stamp, spot.x, spot.z); this.redrawMap(); }
+    if (firstTime) { if (this.active) this.addStampInteractable(spot.stamp, spot.x, spot.z); this.redrawMap(); }
     this.hooks.onStamp?.({ stamp: spot.stamp, firstTime, collected: this.collected.size, total: this.decor.stamps.length });
     this.hooks.toast?.(firstTime ? `Stamp collected: ${spot.stamp.name}. ${spot.stamp.note}` : `Already stamped: ${spot.stamp.name}`);
     return firstTime;

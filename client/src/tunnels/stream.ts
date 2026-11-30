@@ -70,6 +70,8 @@ export class ClusterStreamer<H> {
    */
   update(x: number, z: number, maxBuilds = this.opts.maxBuildsPerUpdate ?? 1): number {
     const { loadRadius, unloadRadius } = this.opts;
+    // a NaN position compares "inside" every box (distance 0) and would build the whole network: ignore it
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return 0;
     for (const [id, h] of this.loaded) {
       const c = this.clusters[id];
       if (clusterDistance(c, x, z) > unloadRadius) { this.opts.dispose(h, c); this.loaded.delete(id); this.disposals++; }
