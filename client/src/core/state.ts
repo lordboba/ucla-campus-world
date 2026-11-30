@@ -41,6 +41,11 @@ export interface LocalState {
   stamina: number;
   /** Short label of where the player is indoors, e.g. "Boelter Hall · Floor 3 · Room 3400". (Travel) */
   indoorLabel: string | null;
+  /**
+   * Second HUD line while state.interior is set and is not a building floor (optional; e.g. the tunnels set
+   * "Underground · imagined layout"). Unset / null: "Indoors · procedural interior" with a floor, else "On the bus".
+   */
+  indoorNote?: string | null;
   /** Name of the named building the player is next to, if any. (ExteriorScene) */
   nearBuilding: string | null;
 }

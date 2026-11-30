@@ -127,6 +127,8 @@ export interface Ground {
   decalTriangles: number;
   /** Per-frame terrain LOD selection. */
   update(camera: THREE.Vector3): void;
+  /** Rain-soaked ground: 0 dry .. 1 wet darkens terrain and paving (sky wetness; no-op while unchanged). */
+  setWetness(w: number): void;
   /** Rebuild the terrain LOD tiles for another quality preset (decals are kept). */
   setQuality(preset: QualityPreset): void;
   dispose(): void;
@@ -161,6 +163,8 @@ export function buildGround(zone: Zone, hf: Heightfield, quality: QualityPreset 
   const mats = { areas: decalMat(0), paths: decalMat(1), roads: decalMat(2) };
   const c = new THREE.Color();
   let decalTriangles = 0;
+  let wet = 0;
+  const WHITE = new THREE.Color(1, 1, 1), apronBase = new THREE.Color(GROUND_COLOR);
 
   const areas = new DecalLayer();
   // big areas first so that small ones (a pitch inside a park) are added later and win the depth tie
@@ -197,6 +201,14 @@ export function buildGround(zone: Zone, hf: Heightfield, quality: QualityPreset 
     group, decalTriangles,
     get terrain() { return terrain; },
     update(camera) { terrain.update(camera); },
+    setWetness(w) {
+      const k = Math.round(Math.min(1, Math.max(0, w)) * 50) / 50;
+      if (k === wet) return;
+      wet = k;
+      // wet soil / asphalt / concrete are darker and a touch cooler
+      const v = 1 - 0.3 * k;
+      for (const m of [groundMat, mats.areas, mats.paths, mats.roads, apron.material]) (m as THREE.MeshLambertMaterial).color.copy(m === apron.material ? apronBase : WHITE).multiplyScalar(v);
+    },
     setQuality(preset) {
       const next = makeTerrain(preset);
       terrain.dispose();

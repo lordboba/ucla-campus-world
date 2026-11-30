@@ -267,7 +267,7 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
     if (hatch) for (const yy of [0.25, 1.95]) glow.box(fp.x1, y0, at.z, 0, -0.1, yy, 0, 0.02, 0.14, 1.08, '#e0b020'); // hazard bands
     const m = signMesh(signTexture([
       { text: p.label, size: 46, weight: 800, color: '#ffffff', wrap: false, align: 'center' },
-      ...(p.lines ?? []).slice(0, 2).map((t) => ({ text: t, size: 24, weight: 600, color: '#ffe9a6', wrap: false, align: 'center' as const, gap: 2 })),
+      ...(p.lines ?? []).slice(0, 2).map((t) => ({ text: t, size: 30, weight: 700, color: '#ffe9a6', wrap: false, align: 'center' as const, gap: 4 })),
     ], { width: 448, height: 150, background: hatch ? '#2a2f36' : '#12304d', border: C.gold, vcenter: true }), portals.length > 1 ? 1.45 : 1.7, portals.length > 1 ? 0.49 : 0.57);
     m.position.set(fp.x1 - 0.02, y0 + 2.72, at.z); m.rotation.y = faceYaw(-1, 0); m.name = `portal:${p.id}`; group.add(m);
     spots.push({ kind: 'portal', x: at.x, z: at.z, radius: 1.15, prompt: p.prompt, portal: p });

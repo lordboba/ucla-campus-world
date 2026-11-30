@@ -24,7 +24,7 @@ import * as THREE from 'three';
 import type { Building, TunnelFile, TunnelNode } from '../../../../shared/types.ts';
 import { isEnterable } from '../../data/campus.ts';
 import type { DormLink } from '../../interior/dormProvider.ts';
-import { drawTunnelMap, loadTunnelFile, tunnelDisclaimer, TunnelScene } from '../../tunnels/index.ts';
+import { drawTunnelMap, loadTunnelFile, mapProjection, tunnelDisclaimer, TunnelScene } from '../../tunnels/index.ts';
 import { GeomBuilder } from '../../world/geomBuilder.ts';
 import type { AppContext } from '../context.ts';
 import { asCardFacts, discoverQuietly, infoCard, stampIfPossible, verifiedFacts } from './interiorsPlus.ts';
@@ -34,7 +34,7 @@ export const TUNNELS_INTERIOR = 'tunnels';
 export const TUNNEL_FACT_ID = 'ucla-six-mile-maintenance-tunnels';
 const SURFACE_OWNER = 'tunnels:surface';
 const NOTICE_OWNER = 'tunnels:notice';
-const SHORT_NOTE = 'Imagined layout — not the real UCLA tunnels';
+const SHORT_NOTE = 'Imagined layout — not the real tunnels';
 const portalId = (nodeId: string): string => `tunnel:${nodeId}`;
 
 /** README / credits text (set once tunnels.json is loaded; the fallback says the same thing). */
@@ -137,7 +137,9 @@ export async function register(ctx: AppContext): Promise<void> {
 
   const syncLabel = (): void => {
     if (!active) return;
-    game.state.indoorLabel = ['Utility tunnels (imagined layout)', area].filter(Boolean).join(' · ');
+    // HUD: keep it short (the chip shows the full area text)
+    game.state.indoorLabel = ['Utility tunnels', area.split(/ \/ | · /)[0]].filter(Boolean).join(' · ');
+    game.state.indoorNote = 'Underground · imagined layout, not the real UCLA tunnels';
     chipArea.textContent = area ? ` · ${area}` : '';
   };
 
@@ -147,6 +149,7 @@ export async function register(ctx: AppContext): Promise<void> {
     active = false;
     const s = game.state;
     if (s.interior === TUNNELS_INTERIOR) { s.interior = null; s.room = null; s.floor = null; s.indoorLabel = null; }
+    s.indoorNote = null;
     if (savedCamDist !== null) { game.player.camDist = savedCamDist; savedCamDist = null; }
     game.player.groundY = 0;
     game.interactions.removeByOwner(NOTICE_OWNER);
@@ -183,7 +186,7 @@ export async function register(ctx: AppContext): Promise<void> {
     placeAt(p);
     game.renderer.compile(sc.scene, game.camera);
     syncLabel();
-    game.bus.emit('ui:toast', { text: warned ? `Utility tunnels — ${SHORT_NOTE.toLowerCase()}` : `Utility tunnels: ${file.disclaimer.trim()}`, ms: warned ? 2400 : 7000 });
+    game.bus.emit('ui:toast', { text: warned ? `Utility tunnels — an imagined layout, not the real UCLA tunnels` : `Utility tunnels: ${file.disclaimer.trim()}`, ms: warned ? 2400 : 7000 });
     warned = true;
     return true;
   };
@@ -350,7 +353,13 @@ export async function register(ctx: AppContext): Promise<void> {
   game.ui.minimap.indoorPainter = (g, px, dpr) => {
     if (!active || !scene) return false;
     const s = game.state;
-    drawTunnelMap(g, scene.layout, px, px, { explored: scene.explored, collectedStamps: scene.collected, labels: false, player: { x: s.pos[0], z: s.pos[2], yaw: s.yaw } });
+    // the schematic fits the whole network into the canvas; zoom in around the player so corridors are readable
+    const pr = mapProjection(scene.layout, px, px), zoom = 3.2;
+    g.save();
+    g.fillStyle = '#0b1014'; g.fillRect(0, 0, px, px);
+    g.translate(px / 2, px / 2); g.scale(zoom, zoom); g.translate(-(s.pos[0] * pr.scale + pr.ox), -(s.pos[2] * pr.scale + pr.oy));
+    drawTunnelMap(g, scene.layout, px, px, { explored: scene.explored, collectedStamps: scene.collected, labels: false, showUnexplored: true, player: { x: s.pos[0], z: s.pos[2], yaw: s.yaw } });
+    g.restore();
     g.fillStyle = 'rgba(8,12,16,0.78)'; g.fillRect(0, px - 30 * dpr, px, 30 * dpr);
     g.fillStyle = '#ffd100'; g.textAlign = 'center'; g.font = `700 ${10 * dpr}px sans-serif`;
     g.fillText('UNDERGROUND', px / 2, px - 18 * dpr);

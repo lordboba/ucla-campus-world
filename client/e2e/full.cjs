@@ -218,7 +218,9 @@ const BOELTER = 'relation/6287582';
   const seat = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = ((12.5) / 192) * Math.PI * 2, t = 0.55; return m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); });
   await walkToward(seat[0], seat[1], 60000);
   info.inStands = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
-  check('A climbed the stairs into the stands', info.inStands.groundY > 2 && /Row|Rim/.test(info.inStands.near || ''), info.inStands);
+  // the bowl stands on a levelled terrain pad: heights are relative to its base (0 in a flat world)
+  info.stadiumBaseY = await a.evaluate(() => window.__game.roseBowl.stadium.baseY || 0);
+  check('A climbed the stairs into the stands', info.inStands.groundY - info.stadiumBaseY > 2 && /Row|Rim/.test(info.inStands.near || ''), info.inStands);
   await a.evaluate(([cx, cz]) => { const g = window.__game, p = g.game.player.position; g.look(Math.atan2(-(cx - p.x), -(cz - p.z)), 0.3, 6); }, [st.cx, st.cz]);
   await shot(a, '25-rosebowl-stands-view');
   // return bus

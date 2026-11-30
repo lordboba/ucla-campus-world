@@ -184,6 +184,9 @@ export class ExteriorScene implements GameScene {
   /** Game y of a building's ground floor. */
   buildingBaseY(b: Building): number { return this.seats.get(b.id)?.baseY ?? 0; }
 
+  /** Ground wetness 0..1 from the sky (Game calls it every frame; cheap). */
+  setWetness(w: number): void { this.ground.setWetness(w); }
+
   /** Rebuild what depends on the graphics preset (terrain LOD tiles). */
   setQuality(preset: QualityPreset): void { this.ground.setQuality(preset); }
 

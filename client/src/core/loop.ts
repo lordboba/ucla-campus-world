@@ -30,7 +30,9 @@ export class MainLoop {
     if (this.acc >= 0.5) { this.fps = this.frames / this.acc; this.frames = 0; this.acc = 0; }
     // Clamp so a background tab or a hitch never produces a huge simulation step.
     const t0 = performance.now();
-    this.tick(Math.min(rawDt, 0.1), now);
+    // (0.25 s: down to 4 fps the simulation keeps real-time speed — movement is collision sub-stepped, see
+    // player/controller.ts — instead of going into slow motion on weak GPUs / software rendering.)
+    this.tick(Math.min(rawDt, 0.25), now);
     this.frameMs = performance.now() - t0;
   };
 }

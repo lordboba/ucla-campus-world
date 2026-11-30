@@ -1,7 +1,6 @@
 // Integration-stage additions to the interior slice: basements, landmark (special) doors, portals, layout
 // variants for rooms without a published capacity, off-campus sites in the Campus index, directory extras.
 import { readFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Building, Classroom, ClassroomFile, DormFile, Zone } from '../../shared/types.ts';
@@ -12,9 +11,7 @@ import { footprintHintFromRing, generateDormBuilding } from '../src/dorms/index.
 import { portalSpot } from '../src/interior/floorBuild.ts';
 import { CORE_LEN, SPECIAL_DOOR_X, findDoor, floorOf, generateInterior, validatePlan, type SpecialRoom } from '../src/interior/plan.ts';
 
-const here = dirname(fileURLToPath(import.meta.url));
-const world = resolve(here, '../public/world');
-const load = <T>(name: string): T => JSON.parse(readFileSync(resolve(world, name), 'utf8')) as T;
+const load = <T>(name: string): T => JSON.parse(readFileSync(fileURLToPath(new URL(`../public/world/${name}`, import.meta.url)), 'utf8')) as T;
 
 const building = (over: Partial<Building> = {}): Building => ({
   id: 'way/1', name: 'Test Hall', kind: 'university', footprint: [[0, 0], [60, 0], [60, 30], [0, 30]], height: 20, levels: 4,

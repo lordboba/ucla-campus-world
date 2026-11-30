@@ -10,10 +10,12 @@ const BASE = process.env.BASE || 'http://127.0.0.1:5311';
 const MODE = process.argv.includes('phone') ? 'phone' : 'desktop';
 const CYCLES = Number((process.argv.find((a) => a.startsWith('--cycles=')) || '--cycles=200').split('=')[1]);
 const QUICK = process.argv.includes('--quick');
+// --offline: served by the vite dev server without a game server behind /ws (the failed WebSocket is expected then)
+const OFFLINE = process.argv.includes('--offline');
 const SHOTS = path.join(__dirname, '..', '.shots', 'interiors-plus');
 fs.mkdirSync(SHOTS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
+const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/422876544';
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -22,7 +24,8 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
   const viewport = MODE === 'phone' ? { width: 844, height: 390 } : { width: 1280, height: 720 };
   const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: MODE === 'phone', isMobile: MODE === 'phone' });
   const page = await ctx.newPage();
-  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
+  // "GPU stall due to ReadPixels" is the software-GL driver commenting on Playwright's own screenshots, not the game
+  page.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message .*ReadPixels/.test(m.text()) && !(OFFLINE && /WebSocket connection to .*\/ws' failed/.test(m.text()))) errors.push(`[${m.type()}] ${m.text()}`); });
   page.on('pageerror', (e) => errors.push(`pageerror ${e.message}`));
   await page.goto(`${BASE}/?q=phone&aa=0&res=${MODE === 'phone' ? 0.6 : 0.75}&ride=3`);
   await page.evaluate(() => window.__game.ready);
@@ -54,8 +57,9 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
 
   // ---------------------------------------------------------------- dorm: Dykstra (classic hall), triple room
   const dy = await ev(() => { const g = window.__game; const ok = g.dorms.enter('dykstra-hall'); return { ok, s: g.getState(), rooms: g.dorms.rooms().length }; });
-  check('enter Dykstra', dy.ok && dy.s.scene === 'dorm:dykstra-hall' && dy.s.interior === 'way/422876623' && dy.s.room === '#floor:0' && dy.s.floor === 1 && dy.s.indoor.alt.type === 'dorm' && /Dykstra Hall · Floor 1/.test(dy.s.indoorLabel), { s: dy.s.scene, i: dy.s.interior, r: dy.s.room, f: dy.s.floor, l: dy.s.indoorLabel });
-  await look(0, 0.35, 4.6); await shot('dorm-dykstra-lobby');
+  check('enter Dykstra', dy.ok && dy.s.scene === 'dorm:dykstra-hall' && dy.s.interior === DYK && dy.s.room === '#floor:0' && dy.s.floor === 1 && dy.s.indoor.alt.type === 'dorm' && /Dykstra Hall · Floor 1/.test(dy.s.indoorLabel), { s: dy.s.scene, i: dy.s.interior, r: dy.s.room, f: dy.s.floor, l: dy.s.indoorLabel });
+  await look(Math.PI, 0.3, 4.4); await shot('dorm-dykstra-lobby-exit-side');
+  await look((await state()).yaw + Math.PI, 0.3, 3.6); await shot('dorm-dykstra-lobby');
   const chip1 = await page.locator('[data-testid=indoor-chip]').innerText();
   check('dorm chip', /Dykstra Hall/.test(chip1) && /Floors \(F\)/.test(chip1) && /Exit building/.test(chip1), chip1);
   const plaque = await ev(() => { const m = window.__game.dorms.readPlaque(); return { title: m.title, rows: m.rows.filter((r) => r[1]).map((r) => r[0]), note: m.note, src: m.sourceUrl, open: window.__game.getState().inputEnabled }; });
@@ -74,7 +78,8 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
   });
   info.triple = triple;
   check('Dykstra classic triple', !!triple && triple.ok && triple.alt.room && triple.alt.room.beds === 3 && triple.alt.room.label === triple.label && triple.floor === Math.floor(Number(triple.label) / 100) && triple.room === `#floor:${triple.floor - 1}` && triple.where.endsWith(`Room ${triple.label}`), triple);
-  await look(0.6, 0.55, 4.2); await shot('dorm-dykstra-triple');
+  await ev((label) => { const g = window.__game, alt = g.app.services.get('dorms').current(); const r = alt.layout.floors.flatMap((f) => f.rooms).find((x) => x.label === label && x.kind === 'bedroom'); const yaw0 = g.getState().yaw; g.teleport((r.rect.x0 + r.rect.x1) / 2, (r.rect.z0 + r.rect.z1) / 2); g.look(yaw0, 0.5, 2.6); }, triple.label);
+  await shot('dorm-dykstra-triple');
   // the corridor of that floor from above the ceiling line (cut-away)
   await look(Math.PI / 2, 1.2, 9); await shot('dorm-dykstra-triple-floor-cutaway');
   // floor picker
@@ -88,12 +93,12 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
   check('setFloor api on dorms', await ev(() => window.__game.setFloor(2) && window.__game.getState().floor === 2 && window.__game.setFloor(99) === false));
   const out = await ev(() => { const g = window.__game; const ok = g.exitBuilding(); const s = g.getState(); return { ok, scene: s.scene, interior: s.interior, room: s.room, floor: s.floor, pos: s.position, cam: s.camera.dist }; });
   check('exit Dykstra to its door', out.ok && out.scene === 'exterior:ucla' && out.interior === null && out.room === null && out.floor === null, out);
-  const dykDoor = await ev(() => { const b = window.__game.campus.buildingById.get('way/422876623'); const s = window.__game.getState().position; return Math.min(...b.entrances.map((e) => Math.hypot(e[0] - s.x, e[1] - s.z))); });
+  const dykDoor = await ev(() => { const b = window.__game.campus.buildingById.get('way/422876544'); const s = window.__game.getState().position; return Math.min(...b.entrances.map((e) => Math.hypot(e[0] - s.x, e[1] - s.z))); });
   check('exit lands at the Dykstra entrance', dykDoor < 6, dykDoor);
 
   // through the real door: walk-up interact
   const viaDoor = await ev(() => {
-    const g = window.__game, b = g.campus.buildingById.get('way/422876623'), e = b.entrances[0];
+    const g = window.__game, b = g.campus.buildingById.get('way/422876544'), e = b.entrances[0];
     g.teleport(e[0], e[1]);
     const it = [...g.game.interactions.all()].find((i) => i.kind === 'entrance' && i.data.building.id === b.id);
     if (!it) return { ok: false, why: 'no entrance interactable' };
@@ -120,24 +125,26 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
       for (const fl of alt.layout.floors) { pick = fl.rooms.find((r) => f(r, fl)); if (pick) break; }
       if (!pick) return { ok: false, why: 'no room', kinds: [...new Set(alt.layout.floors.flatMap((x) => x.rooms.map((r) => r.kind)))] };
       const ok = g.dorms.enterRoom(id, pick.id.includes('@') ? pick.id : `x@${pick.id}`);
+      // step to the middle of the room so the screenshot shows it (the collider pushes the player off furniture)
+      const yaw0 = g.getState().yaw; g.teleport((pick.rect.x0 + pick.rect.x1) / 2, (pick.rect.z0 + pick.rect.z1) / 2); g.look(yaw0);
       const s = g.getState();
       return { ok, kind: pick.kind, label: pick.label, beds: pick.beds, furniture: pick.furniture.length, where: s.indoorLabel, alt: s.indoor.alt.room };
     }, [dormId, pred]);
-    await look(yaw, pitch, dist); await shot(name);
+    await look((await state()).yaw + yaw, pitch, dist); await shot(name);
     return r;
   };
-  const plaza = await visitRoom(kinds.plaza[0], "r.kind === 'bedroom' && f.index >= 1", 'dorm-plaza-room', 0.5, 0.6, 4.2);
+  const plaza = await visitRoom(kinds.plaza[0], "r.kind === 'bedroom' && f.index >= 1", 'dorm-plaza-room', 0, 0.3, 2.4);
   check('plaza room', plaza.ok && plaza.alt && plaza.alt.kind === 'bedroom' && plaza.furniture > 3, plaza);
   const plazaBath = await ev(() => { const alt = window.__game.app.services.get('dorms').current(); const kinds2 = new Set(alt.layout.floors[1].rooms.map((r) => `${r.kind}${r.bathKind ? ':' + r.bathKind : ''}`)); return [...kinds2]; });
   check('plaza has private/shared baths', plazaBath.some((k) => k.startsWith('bath')), plazaBath);
-  const suite = await visitRoom(kinds.suite[0], "r.kind === 'living'", 'dorm-suite-living', 0.4, 0.7, 5);
+  const suite = await visitRoom(kinds.suite[0], "r.kind === 'living'", 'dorm-suite-living', 0, 0.35, 2.8);
   check('suite living room', suite.ok && suite.alt && suite.alt.kind === 'living', suite);
   const diningDorm = await ev(() => window.__game.dorms.list().find((d) => d.inZone && d.housingType !== 'apartment' && window.__game.app.services.get('dorms').list().find((x) => x.id === d.id).dining.length)?.id);
-  const dining = await visitRoom(diningDorm, "r.kind === 'dining'", 'dorm-dining-hall', 0.3, 0.5, 6);
+  const dining = await visitRoom(diningDorm, "r.kind === 'dining'", 'dorm-dining-hall', 0, 0.3, 4.6);
   check('dining hall', dining.ok && dining.alt && dining.alt.kind === 'dining' && dining.furniture > 8, { diningDorm, dining });
-  const classicBath = await visitRoom('dykstra-hall', "r.kind === 'communal-bath'", 'dorm-communal-bath', 0.3, 0.7, 4.2);
+  const classicBath = await visitRoom('dykstra-hall', "r.kind === 'communal-bath'", 'dorm-communal-bath', 0, 0.35, 2.6);
   check('communal bath (classic hall)', classicBath.ok && classicBath.alt && classicBath.alt.kind === 'communal-bath', classicBath);
-  const lounge = await visitRoom('dykstra-hall', "r.kind === 'lounge'", 'dorm-lounge', 0.3, 0.6, 4.6);
+  const lounge = await visitRoom('dykstra-hall', "r.kind === 'lounge'", 'dorm-lounge', 0, 0.3, 3.2);
   check('lounge', lounge.ok && lounge.alt && lounge.alt.kind === 'lounge', lounge);
   await ev(() => window.__game.exitBuilding());
 
@@ -183,7 +190,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
   }, BOELTER);
   check('indoor guidance to 3420', /Floor 3, room 3420/.test(bo.guide1) && /Room 3420/.test(bo.guide3), bo);
   check('3420 door on floor 3', bo.prompt === 'Enter 3420 — Birthplace of the Internet' && bo.doors === 11, bo);
-  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 2.6, 0.9); g.look(Math.PI / 2 + 0.35, 0.12, 3.4); });
+  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 2.4, 0.7); g.look(Math.PI / 4, 0.1, 3.2); });
   await shot('boelter-3420-door');
   const lab = await ev(() => {
     const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420'));
@@ -271,11 +278,14 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
   }, stair);
   check('surface stair prompt names the imagined layout', /utility tunnels \(imagined layout\)/i.test(down.focus || ''), down);
   await shot('tunnel-surface-entrance');
-  const tin = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return { scene: s.scene, interior: s.interior, room: s.room, y: s.position.y, gy: s.groundY, label: s.indoorLabel, st: g.tunnels.state(), chip: document.querySelector('[data-testid=tunnel-chip]').innerText, focusKinds: [...new Set([...g.game.interactions.all()].map((i) => i.kind))] }; });
-  check('E at the stair goes underground', tin.scene === 'tunnels:ucla' && tin.interior === 'tunnels' && tin.room === null && tin.y < -3 && Math.abs(tin.y - tin.gy) < 0.01 && /imagined layout/.test(tin.label) && /Imagined layout/.test(tin.chip) && tin.focusKinds.includes('tunnel-notice') && tin.focusKinds.includes('tunnel-exit'), tin);
-  await look((await state()).yaw, 0.12, 3.4); await shot('tunnel-entrance-notice', 1500);
+  const tin = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return { scene: s.scene, interior: s.interior, room: s.room, y: s.position.y, gy: s.groundY, label: s.indoorLabel, note: g.game.state.indoorNote, st: g.tunnels.state(), chip: document.querySelector('[data-testid=tunnel-chip]').innerText, focusKinds: [...new Set([...g.game.interactions.all()].map((i) => i.kind))] }; });
+  check('E at the stair goes underground', tin.scene === 'tunnels:ucla' && tin.interior === 'tunnels' && tin.room === null && tin.y < -3 && Math.abs(tin.y - tin.gy) < 0.01 && /^Utility tunnels/.test(tin.label) && /imagined layout/.test(tin.note || '') && /Imagined layout/.test(tin.chip) && tin.focusKinds.includes('tunnel-notice') && tin.focusKinds.includes('tunnel-exit'), tin);
+  // look at the notice on the wall of the corridor that leads away from the entrance
+  await ev(() => { const g = window.__game, sc = g.app.services.get('tunnels').scene(); const s = sc.signage.all().find((x) => x.id === 'notice:tn081'); g.game.player.teleport(s.x + s.nx * 1.6, s.z + s.nz * 1.6, sc.collider, sc.groundAt(s.x + s.nx, s.z + s.nz)); g.look(Math.atan2(s.nx, s.nz), 0.05, 2.2); });
+  await shot('tunnel-entrance-notice', 1500);
   const notice = await ev(() => {
     const g = window.__game; const it = [...g.game.interactions.all()].filter((i) => i.kind === 'tunnel-notice');
+    if (!it.length) return { n: 0, scene: g.getState().scene, st: g.tunnels.state(), kinds: [...new Set([...g.game.interactions.all()].map((i) => i.kind))] };
     const p = g.game.state.pos; it.sort((a, b) => Math.hypot(a.x - p[0], a.z - p[2]) - Math.hypot(b.x - p[0], b.z - p[2]));
     g.teleport(it[0].x, it[0].z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
     const f = g.game.interactions.focus; g.interact(); const c = g.app.services.get('infoCard').current;
@@ -341,7 +351,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
   const again = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return { scene: s.scene, interior: s.interior }; });
   check('E at the hatch goes down again', again.scene === 'tunnels:ucla' && again.interior === 'tunnels', again);
   // dorm hatch: Dykstra
-  const dormHatch = await ev(() => { const g = window.__game; const node = g.tunnels.buildingDoors()['way/422876623']; const ok = g.tunnels.exitVia(node); const s = g.getState(); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); const f = g.game.interactions.focus; return { ok, node, scene: s.scene, floor: s.floor, links: s.indoor.alt && s.indoor.alt.links, focus: f && f.prompt }; });
+  const dormHatch = await ev(() => { const g = window.__game; const node = g.tunnels.buildingDoors()['way/422876544']; const ok = g.tunnels.exitVia(node); const s = g.getState(); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); const f = g.game.interactions.focus; return { ok, node, scene: s.scene, floor: s.floor, links: s.indoor.alt && s.indoor.alt.links, focus: f && f.prompt }; });
   check('exit via the Dykstra door -> dorm lobby at the hatch', dormHatch.ok && dormHatch.scene === 'dorm:dykstra-hall' && dormHatch.floor === 1 && dormHatch.links.includes(`tunnel:${dormHatch.node}`) && /Utility tunnels/.test(dormHatch.focus || ''), dormHatch);
   await look(Math.PI, 0.2, 4.2); await shot('tunnel-hatch-in-dykstra-lobby');
   const viaDorm = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return s.scene; });
@@ -356,6 +366,49 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
   if (!QUICK) {
     const zc = await ev(async () => { const g = window.__game; g.tunnels.enter(); await g.setZone('rosebowl'); const s = g.getState(); const st = g.tunnels.state(); await g.setZone('ucla'); return { interior: s.interior, inside: st.inside, cam: s.camera.dist, zone: s.zone, back: g.getState().scene }; });
     check('zone change from the tunnels resets the state', zc.interior === null && zc.inside === false && zc.zone === 'rosebowl' && zc.back === 'exterior:ucla', zc);
+  }
+
+  // ---------------------------------------------------------------- multiplayer visibility (needs the game server)
+  if (!OFFLINE) {
+    const ctx2 = await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 });
+    const p2 = await ctx2.newPage();
+    p2.on('console', (m) => { if ((m.type() === 'error' || m.type() === 'warning') && !/GL Driver Message .*ReadPixels/.test(m.text())) errors.push(`p2: [${m.type()}] ${m.text()}`); });
+    p2.on('pageerror', (e) => errors.push(`p2: pageerror ${e.message}`));
+    await p2.goto(`${BASE}/?q=phone&aa=0&res=0.5`);
+    await p2.evaluate(() => window.__game.ready);
+    await p2.evaluate(() => window.__game.start('Bob', '#3bb273'));
+    const waitFor = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(250); } return false; };
+    const vis = (p) => p.evaluate(() => window.__game.getState().counts.remoteVisible);
+    check('two players online', await waitFor(async () => (await state()).net.status === 'online' && (await p2.evaluate(() => window.__game.getState().net.status)) === 'online'));
+    // same dorm, same floor -> visible; other floor -> hidden
+    await ev(() => window.__game.dorms.enterRoom('dykstra-hall', '302'));
+    await p2.evaluate(() => window.__game.dorms.enterRoom('dykstra-hall', '304'));
+    check('dorm: same floor -> players see each other', await waitFor(async () => (await vis(page)) === 1 && (await vis(p2)) === 1), [await vis(page), await vis(p2)]);
+    await look((await state()).yaw + Math.PI, 0.3, 3); await shot('dorm-two-players-same-floor', 1500);
+    await p2.evaluate(() => window.__game.setFloor(5));
+    check('dorm: different floors -> hidden', await waitFor(async () => (await vis(page)) === 0 && (await vis(p2)) === 0), [await vis(page), await vis(p2)]);
+    // dorm interior vs the classroom wing of the same building are separate spaces
+    await ev((id) => { window.__game.enterBuilding(id); }, SPROUL);
+    await p2.evaluate(() => { window.__game.enterRoom('CARNESL-218'); window.__game.leaveRoom(); window.__game.setFloor(1); });
+    await sleep(1500);
+    check('dorm lobby vs classroom wing of the same building -> hidden', (await vis(page)) === 0 && (await vis(p2)) === 0, [await vis(page), await vis(p2)]);
+    // the tunnels are one shared space
+    await ev(() => window.__game.tunnels.enter('tn081'));
+    await p2.evaluate(() => window.__game.tunnels.enter('tn081'));
+    check('tunnels: players see each other', await waitFor(async () => (await vis(page)) === 1 && (await vis(p2)) === 1), [await vis(page), await vis(p2)]);
+    const srv = await p2.evaluate(() => { const g = window.__game; const me = g.game.state.playerId; const other = [...g.game.state.players.values()].find((x) => x.id !== me); return other && { interior: other.interior, room: other.room, y: other.p[1] }; });
+    check('server relays interior "tunnels"', !!srv && srv.interior === 'tunnels' && srv.room === null && srv.y < -3, srv);
+    await shot('tunnel-two-players', 1500);
+    await p2.evaluate(() => window.__game.tunnels.exitVia('tn081'));
+    check('tunnels vs surface -> hidden', await waitFor(async () => (await vis(page)) === 0), await vis(page));
+    // 3420 is its own room
+    await ev(() => { window.__game.tunnels.exitVia('tn081'); window.__game.enterRoom('BOELTER-3420'); });
+    await p2.evaluate(() => window.__game.enterRoom('BOELTER-3420'));
+    check('Boelter 3420: players in the lab see each other', await waitFor(async () => (await vis(page)) === 1 && (await vis(p2)) === 1), [await vis(page), await vis(p2)]);
+    await p2.evaluate(() => window.__game.leaveRoom());
+    check('3420 vs the corridor -> hidden', await waitFor(async () => (await vis(page)) === 0), await vis(page));
+    await ev(() => window.__game.exitBuilding());
+    await ctx2.close();
   }
 
   // ---------------------------------------------------------------- leak check: enter / exit cycles
@@ -383,8 +436,10 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
     const d = (k) => leak.m1[k] - leak.m0[k];
     check(`no leaks over ${CYCLES} enter/exit cycles (generic, dorm, 3420, tunnels)`, leak.bad.length === 0 && Math.abs(d('geometries')) <= 12 && Math.abs(d('textures')) <= 12 && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 2, leak);
   }
+  // the camera pull-in of interiors / tunnels is undone on the way out (the look() calls above set it on purpose)
+  const camBack = await ev(() => { const g = window.__game; g.look(0, 0.3, 7); g.dorms.enter('dykstra-hall'); const a = g.getState().camera.dist; g.exitBuilding(); const b = g.getState().camera.dist; g.tunnels.enter(); const c = g.getState().camera.dist; g.tunnels.exitVia('tn081'); return { a, b, c, d: g.getState().camera.dist }; });
+  check('camera distance pulled in indoors and restored outdoors', camBack.a <= 4.6 && camBack.b === 7 && camBack.c <= 3.6 && camBack.d === 7, camBack);
   const end = await state();
-  check('camera distance restored outdoors', end.camera.dist >= 6.9, end.camera);
   info.draw = end.counts;
 
   check('no console errors/warnings', errors.length === 0, errors.slice(0, 12));

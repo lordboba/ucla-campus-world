@@ -301,6 +301,7 @@ export class Game implements UiHost {
     // sky last, so shadows / rain / dome follow the camera where the systems above left it this frame
     const sky = this.sky.update(dt, this.net.serverNow(), this.camera, this.player.position, this.perf.pixelRatio);
     this.renderer.toneMappingExposure = scene.outdoor ? sky.exposure : 1;
+    if (scene instanceof ExteriorScene) scene.setWetness(sky.wetness);
     this.perf.render(dt);
   }
 

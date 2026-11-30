@@ -139,7 +139,12 @@ export class DormAlt implements AltInterior {
       placePlayer: (x, z, yaw, col) => { host.player.groundY = 0; host.player.teleport(x, z, col, 0); host.player.face(yaw); },
       onExit: () => { this.interiors.exitBuilding(); },
       onPlaque: (plaque) => opts.onPlaque(dorm, plaque, layout),
-      onFloorChanged: () => { this.linksDirty = true; this.lastRoom = null; if (this.ready) this.interiors.refresh(); },
+      onFloorChanged: () => {
+        this.linksDirty = true; this.lastRoom = null;
+        if (!this.ready) return;
+        if (this.host.scenes.current === this.scene) this.syncLinks();
+        this.interiors.refresh();
+      },
       pickFloor: (current) => new Promise<number | null>((resolve) => { if (!this.showPicker((f) => resolve(f - 1), current + 1)) resolve(null); }),
     });
     this.linkOwner = `${this.scene.id}:links`;
@@ -148,7 +153,8 @@ export class DormAlt implements AltInterior {
   }
 
   // ---------------------------------------------------------------- AltInterior
-  spawn(): { x: number; z: number; y: number; yaw: number } { const e = this.layout.entrance; return { x: e.x, z: e.z, y: 0, yaw: e.yaw }; }
+  /** Called by the system right after the scene became active: the lobby links go live with it. */
+  spawn(): { x: number; z: number; y: number; yaw: number } { this.syncLinks(); const e = this.layout.entrance; return { x: e.x, z: e.z, y: 0, yaw: e.yaw }; }
   floor(): number { return this.scene.floorIndex + 1; }
   floors(): number[] { return this.layout.floors.map((f) => f.level); }
   floorLabel(): string { return this.scene.floorIndex === 0 ? 'Floor 1 (ground)' : `Floor ${this.scene.floorIndex + 1}`; }
@@ -224,7 +230,7 @@ export class DormAlt implements AltInterior {
 
   portalSpot(portalId: string): { x: number; z: number; y: number; yaw: number; floor: number } | null {
     const p = this.placed.find((x) => x.link.id === portalId);
-    return p ? { x: p.x, z: p.z - 0.3, y: 0, yaw: 0, floor: 1 } : null;
+    return p ? { x: p.x, z: p.z, y: 0, yaw: this.layout.entrance.yaw, floor: 1 } : null;
   }
 
   // ---------------------------------------------------------------- rooms (automation, quests)
@@ -286,7 +292,7 @@ export class DormAlt implements AltInterior {
       frame.position.set(p.x, 1.12, wallZ + inward * 0.07);
       const sign = signMesh(signTexture([
         { text: p.link.label, size: 46, weight: 800, color: '#ffffff', wrap: false, align: 'center' },
-        ...(p.link.lines ?? []).slice(0, 2).map((t) => ({ text: t, size: 24, weight: 600, color: '#ffe9a6', wrap: false, align: 'center' as const, gap: 2 })),
+        ...(p.link.lines ?? []).slice(0, 2).map((t) => ({ text: t, size: 30, weight: 700, color: '#ffe9a6', wrap: false, align: 'center' as const, gap: 4 })),
       ], { width: 448, height: 150, background: hatch ? '#2a2f36' : '#12304d', border: '#ffd100', vcenter: true }), 1.5, 0.5);
       sign.position.set(p.x, 2.42, wallZ + inward * 0.16); sign.rotation.y = faceYaw(0, inward);
       g.add(frame, door, sign);

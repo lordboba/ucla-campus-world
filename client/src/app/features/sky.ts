@@ -7,6 +7,7 @@ import type { Weather, WeatherCondition } from '../../../../shared/protocol-ext.
 import type { ZoneId } from '../../../../shared/types.ts';
 import { formatLaClock, formatWeatherHud } from '../../sky/hud.ts';
 import { fallbackWeather, type SkyState } from '../../sky/skyState.ts';
+import { ZONE_LATLON, sunEvents } from '../../sky/solar.ts';
 import type { SkySystem, WindUniforms } from '../../sky/skySystem.ts';
 import { h, setText } from '../../ui/dom.ts';
 import type { AppContext } from '../context.ts';
@@ -28,13 +29,17 @@ export const skyService = (ctx: AppContext): SkyService | undefined => ctx.servi
 
 /** Test-only input of window.__game.setSkyForTest. */
 export interface SkyTestInput {
-  /** Epoch ms, an ISO string, or 'noon' | 'dusk' | 'night' | 'dawn' (today, Los Angeles local time). */
+  /**
+   * Epoch ms, an ISO string, or a named moment of TODAY in the player's zone, from the real ephemeris:
+   * 'dawn' (25 min after sunrise), 'noon' (solar noon), 'dusk' (25 min before sunset), 'night' (5 h after sunset).
+   */
   time?: number | string;
   /** A condition name or a (partial) Weather report. */
   weather?: WeatherCondition | Partial<Weather>;
 }
 
-const PRESET_HOURS: Record<string, number> = { dawn: 6.4, noon: 12.5, dusk: 17.6, night: 23 };
+const NAMED_TIMES = ['dawn', 'noon', 'dusk', 'night'] as const;
+type NamedTime = typeof NAMED_TIMES[number];
 const CONDITION_DEFAULTS: Record<WeatherCondition, Partial<Weather>> = {
   clear: { cloudCover: 0.05, precipMmH: 0, visibilityM: 16000, description: 'Clear' },
   'partly-cloudy': { cloudCover: 0.4, precipMmH: 0, visibilityM: 16000, description: 'Partly Cloudy' },
@@ -46,12 +51,11 @@ const CONDITION_DEFAULTS: Record<WeatherCondition, Partial<Weather>> = {
   thunderstorm: { cloudCover: 1, precipMmH: 18, visibilityM: 2500, windSpeedMs: 11, windDirDeg: 220, description: 'Thunderstorm' },
 };
 
-/** Epoch ms of `hour` (decimal, LA wall clock) on the LA calendar day of `ref`. */
-export function laTimeToday(hour: number, ref: number): number {
-  const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour12: false, hour: 'numeric', minute: 'numeric', second: 'numeric' }).formatToParts(ref);
-  const get = (t: string): number => Number(parts.find((p) => p.type === t)?.value ?? 0);
-  const nowH = (get('hour') % 24) + get('minute') / 60 + get('second') / 3600;
-  return ref + (hour - nowH) * 3600_000;
+/** Epoch ms of a named moment on the day of `ref` at (lat, lon), from the sun's real rise / set times. */
+export function namedTime(name: NamedTime, ref: number, lat: number, lon: number): number {
+  const ev = sunEvents(ref, lat, lon);
+  const rise = ev.sunrise ?? ev.solarNoon - 6 * 3600_000, set = ev.sunset ?? ev.solarNoon + 6 * 3600_000;
+  return name === 'noon' ? ev.solarNoon : name === 'dawn' ? rise + 25 * 60_000 : name === 'dusk' ? set - 25 * 60_000 : set + 5 * 3600_000;
 }
 
 export function register(ctx: AppContext): void {
@@ -93,7 +97,8 @@ export function register(ctx: AppContext): void {
       let timeMs: number | undefined;
       if (typeof input.time === 'number') timeMs = input.time;
       else if (typeof input.time === 'string') {
-        timeMs = input.time in PRESET_HOURS ? laTimeToday(PRESET_HOURS[input.time], now) : Date.parse(input.time);
+        const ll = ZONE_LATLON[game.state.zone] ?? ZONE_LATLON.ucla;
+        timeMs = (NAMED_TIMES as readonly string[]).includes(input.time) ? namedTime(input.time as NamedTime, now, ll.lat, ll.lon) : Date.parse(input.time);
         if (!Number.isFinite(timeMs)) throw new Error(`setSkyForTest: bad time "${input.time}"`);
       }
       let weather: Weather | undefined;

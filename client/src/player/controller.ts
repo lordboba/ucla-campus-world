@@ -36,7 +36,7 @@ export function canClimb(probe: GroundProbe, ax: number, az: number, bx: number,
   const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
   if (len < 1e-6) return true;
   const gb = probe(bx, bz, y);
-  if (gb <= y + 0.02) return true;                       // level or downhill from where the feet are (also: well above it)
+  if (gb <= y) return true;                              // level or downhill from where the feet are (also: airborne above it)
   // airborne (jumping) and nearly clearing the edge: let the jump finish on top
   if (y - probe(ax, az, y) > 0.25 && gb - y <= 0.3) return true;
   // slope over a fixed run behind the target point, so the rule does not depend on speed or frame rate
