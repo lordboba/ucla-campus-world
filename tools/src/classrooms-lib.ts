@@ -135,6 +135,11 @@ export function deriveFloor(room: string, buildingCode = ''): number {
 /** Retired codes still present in the Schedule of Classes list -> current code (same physical building). */
 export const CODE_MERGE: Record<string, string> = {
   HUMANTS: 'KAPLAN', // Humanities Building was renamed Kaplan Hall; same rooms listed twice
+  // Orthopaedic Hospital Research Center is the Biomedical Sciences Research Building (OSM has one outline,
+  // named after the former); every OHRC room number is also listed under BIO SCI
+  OHRC: 'BIO SCI',
+  // Korn Convocation Hall is a room-sized part of Entrepreneurs Hall; its only room (C314) is listed under both
+  KORN: 'ENTRPNR',
 };
 
 /** Names for codes that appear in the SOC room list but not in the registrar building list. */
@@ -214,7 +219,7 @@ export function cleanBuildingName(name: string): string {
 
 // ---------------------------------------------------------------- OSM matching
 
-export interface IndexBuilding { id: string; name: string; altNames?: string[]; centroid?: unknown; levels?: number; }
+export interface IndexBuilding { id: string; name: string; altNames?: string[]; centroid?: unknown; levels?: number; /** street address, exact match only */ addr?: string; }
 
 /**
  * Extra OSM-side names to try per registrar code (besides the registrar name itself).
@@ -224,7 +229,7 @@ export const OSM_ALIASES: Record<string, string[]> = {
   '700 WWP': ['700 Westwood Plaza'],
   ANDERSON: ['Marion Anderson Hall', 'Anderson School of Management', 'UCLA Anderson School of Management', 'Mullin Management Commons'],
   AU: ['Ackerman Union', 'Ackerman Student Union'],
-  'BIO SCI': ['Biomedical Sciences Research Building', 'BSRB'],
+  'BIO SCI': ['Biomedical Sciences Research Building', 'BSRB', 'Orthopaedic Hospital Research Center', 'Orthopedic Hospital Research Center'],
   BOTANY: ['Botany Building', 'Botany'],
   BRADLEY: ['Bradley Hall', 'Tom Bradley International Hall', 'Bradley International Hall'],
   BRI: ['Brain Research Institute', 'Gonda (Goldschmied) Neuroscience and Genetics Research Center'],
@@ -349,6 +354,11 @@ export function createBuildingMatcher(index: IndexBuilding[]): BuildingMatcher {
       const c = toks.join(' ');
       if (c && !core.has(c)) core.set(c, b.id);
       if (toks.length) tokenSets.push({ id: b.id, tokens: new Set(toks), size: toks.length });
+    }
+    // street addresses ("700 Westwood Plaza") only ever match exactly, and never beat a name
+    for (const b of index) {
+      const norm = b.addr ? normalizeName(b.addr) : '';
+      if (norm && !exact.has(norm)) exact.set(norm, b.id);
     }
   }
   const cache = new Map<string, string | undefined>();

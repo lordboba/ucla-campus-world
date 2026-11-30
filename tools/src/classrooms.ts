@@ -16,7 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as cheerio from 'cheerio';
 import sharp from 'sharp';
-import type { Classroom, ClassroomFile } from '../../shared/types.ts';
+import type { Classroom, ClassroomFile, Zone } from '../../shared/types.ts';
 import {
   CODE_MERGE, EXTRA_BUILDING_NAMES, SKIP_CODES, cleanBuildingName, createBuildingMatcher, deriveFloor,
   extractOptionsJson, makeClassroomId, normalizeName, parseDtsSlug, parseGaRoomName, parseGridEntry,
@@ -32,6 +32,7 @@ const PHOTO_OUT = path.join(ROOT, 'client/public/photos');
 const OUT_FILE = path.join(ROOT, 'client/public/world/classrooms.json');
 const INDEX_FILE = path.join(ROOT, 'data/buildings-index.json');
 const REPORT_FILE = path.join(ROOT, 'data/classrooms-report.json');
+const ZONE_FILE = path.join(ROOT, 'client/public/world/ucla.json');
 
 const UA = 'campus-map-builder/0.1';
 const SRC_GA = 'https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/general-assignment-classroom-inventory';
@@ -219,10 +220,10 @@ function buildFeatures(listing: DtsListing | undefined, detail: DtsDetail | unde
 
 // ---------------------------------------------------------------- matching step
 
-interface MatchStats { indexPresent: boolean; indexBuildings: number; matchedRooms: number; unmatchedRooms: number; matchedCodes: Record<string, string>; unmatchedCodes: string[]; }
+interface MatchStats { indexPresent: boolean; indexBuildings: number; matchedRooms: number; unmatchedRooms: number; matchedCodes: Record<string, string>; unmatchedCodes: string[]; buildingCodesWritten?: number; /** matched by name, but the outline has no usable door (elevated / enclosed): left without osmBuildingId */ notEnterable: string[]; }
 
 async function applyMatching(classrooms: Classroom[]): Promise<MatchStats> {
-  const stats: MatchStats = { indexPresent: false, indexBuildings: 0, matchedRooms: 0, unmatchedRooms: 0, matchedCodes: {}, unmatchedCodes: [] };
+  const stats: MatchStats = { indexPresent: false, indexBuildings: 0, matchedRooms: 0, unmatchedRooms: 0, matchedCodes: {}, unmatchedCodes: [], notEnterable: [] };
   if (!existsSync(INDEX_FILE)) {
     for (const c of classrooms) delete c.osmBuildingId;
     stats.unmatchedRooms = classrooms.length;
@@ -237,8 +238,17 @@ async function applyMatching(classrooms: Classroom[]): Promise<MatchStats> {
   const byId = new Map(index.map((b) => [b.id, b.name]));
   const matcher = createBuildingMatcher(index);
   const unmatched = new Set<string>();
+  // osmBuildingId is only set for buildings the game can host rooms in (same rule as the client's
+  // isEnterable): the server picks Class Rush targets among rooms that have one and checks claims against it.
+  const zone = existsSync(ZONE_FILE) ? JSON.parse(await readFile(ZONE_FILE, 'utf8')) as Zone : null;
+  const enterable = zone ? new Set(zone.buildings.filter((b) => b.kind !== 'part' && b.entrances.length > 0 && (b.minHeight ?? 0) <= 1).map((b) => b.id)) : null;
   for (const c of classrooms) {
-    const id = matcher.match(c.buildingCode, c.buildingName, c.id);
+    let id = matcher.match(c.buildingCode, c.buildingName, c.id);
+    if (id && enterable && !enterable.has(id)) {
+      const label = `${c.buildingCode} -> ${id} ${byId.get(id) ?? ''}`.trim();
+      if (!stats.notEnterable.includes(label)) stats.notEnterable.push(label);
+      id = undefined;
+    }
     if (id) {
       c.osmBuildingId = id;
       stats.matchedRooms++;
@@ -253,7 +263,34 @@ async function applyMatching(classrooms: Classroom[]): Promise<MatchStats> {
     }
   }
   stats.unmatchedCodes = [...unmatched].sort();
+  stats.buildingCodesWritten = await writeBuildingCodes(classrooms);
   return stats;
+}
+
+/**
+ * Building.code in world/ucla.json = the registrar code with the most rooms matched to that building
+ * (ties: alphabetical). Codes of buildings that no longer host a room are removed. Returns the number set.
+ */
+async function writeBuildingCodes(classrooms: Classroom[]): Promise<number> {
+  if (!existsSync(ZONE_FILE)) return 0;
+  const zone = JSON.parse(await readFile(ZONE_FILE, 'utf8')) as Zone;
+  const counts = new Map<string, Map<string, number>>();
+  for (const c of classrooms) {
+    if (!c.osmBuildingId) continue;
+    const m = counts.get(c.osmBuildingId) ?? counts.set(c.osmBuildingId, new Map()).get(c.osmBuildingId)!;
+    m.set(c.buildingCode, (m.get(c.buildingCode) ?? 0) + 1);
+  }
+  let n = 0;
+  for (const b of zone.buildings) {
+    const m = counts.get(b.id);
+    if (!m) { delete b.code; continue; }
+    b.code = [...m].sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]))[0][0];
+    n++;
+  }
+  const unknown = [...counts.keys()].filter((id) => !zone.buildings.some((b) => b.id === id));
+  if (unknown.length) throw new Error(`classrooms matched to buildings that are not in ucla.json: ${unknown.join(', ')} (re-run "npm run osm")`);
+  await writeFile(ZONE_FILE, JSON.stringify(zone));
+  return n;
 }
 
 function printMatch(stats: MatchStats) {
@@ -263,6 +300,8 @@ function printMatch(stats: MatchStats) {
   }
   console.log(`match: index has ${stats.indexBuildings} buildings; rooms matched ${stats.matchedRooms}, unmatched ${stats.unmatchedRooms}`);
   console.log(`match: codes matched ${Object.keys(stats.matchedCodes).length}, unmatched ${stats.unmatchedCodes.length}: ${stats.unmatchedCodes.join(', ') || '-'}`);
+  if (stats.notEnterable.length) console.log(`match: matched by name but not enterable (left unmatched): ${stats.notEnterable.join('; ')}`);
+  console.log(`match: Building.code written for ${stats.buildingCodesWritten ?? 0} buildings in world/ucla.json`);
 }
 
 async function writeOutput(file: ClassroomFile) {

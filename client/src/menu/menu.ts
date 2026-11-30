@@ -108,7 +108,7 @@ export class Menu {
     const about = h('div', { class: 'gp-menu-page gp-about' },
       h('p', {}, 'UCLA Campus World maps every building of the UCLA campus and every classroom published by the registrar, plus the Rose Bowl (take a bus from any campus stop).'),
       h('p', {}, h('b', {}, 'Interiors are procedural approximations. '), 'Real floor plans are not public, so lobbies, corridors and room positions are generated from each building\'s footprint, number of levels and classroom list. Room numbers, capacities, equipment and photos are real.'),
-      h('p', {}, 'Map data © OpenStreetMap contributors (ODbL). Classroom data and photos © UC Regents (registrar.ucla.edu, dts.ucla.edu), used with the project owner\'s stated permission.'),
+      h('p', {}, 'Map data © OpenStreetMap contributors (ODbL). Classroom data and photos are taken from public UCLA pages (registrar.ucla.edu, dts.ucla.edu) and remain © The Regents of the University of California; they are not covered by this project\'s licence. Not affiliated with or endorsed by UCLA.'),
       h('p', {}, h('b', {}, 'Class Rush: '), 'an optional race — everybody who joined runs to the same classroom; first one in wins 100 points, later arrivals 25. Offline it runs as a solo time trial.'));
 
     const tabs: Array<[MenuTab, string, HTMLElement]> = [['game', 'Game', game], ['settings', 'Settings', settingsPage], ['controls', 'Controls', controls], ['about', 'About', about]];

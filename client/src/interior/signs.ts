@@ -85,9 +85,25 @@ export function signTexture(lines: SignLine[], o: SignOptions): THREE.CanvasText
 
 /** A flat textured panel (unlit, so signs stay readable in any light). The caller owns the returned mesh and disposes it with disposeTree(). */
 export function signMesh(tex: THREE.Texture, w: number, h: number, doubleSided = false): THREE.Mesh {
-  const mat = new THREE.MeshBasicMaterial({ map: tex, side: doubleSided ? THREE.DoubleSide : THREE.FrontSide });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-  return m;
+  const mat = new THREE.MeshBasicMaterial({ map: tex });
+  return new THREE.Mesh(doubleSided ? twoFacedPlane(w, h) : new THREE.PlaneGeometry(w, h), mat);
+}
+
+/**
+ * Two back-to-back quads, each front-facing with its own un-mirrored UVs, so a hanging sign reads
+ * correctly from both directions (a single DoubleSide plane shows the text reversed from behind).
+ */
+export function twoFacedPlane(w: number, h: number): THREE.BufferGeometry {
+  const x = w / 2, y = h / 2;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([
+    -x, -y, 0, x, -y, 0, x, y, 0, -x, y, 0, // front (+z)
+    x, -y, 0, -x, -y, 0, -x, y, 0, x, y, 0, // back (-z): left/right swapped so u still runs left to right for the viewer
+  ], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
+  g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  return g;
 }
 
 /** Dispose every geometry, material and texture below `root`. */

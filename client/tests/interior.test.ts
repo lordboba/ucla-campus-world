@@ -165,3 +165,51 @@ describe('classroom layouts', () => {
     }
   });
 });
+
+describe('review fixes: door keys, exits, signs', () => {
+  it('generic door keys resolve to their building even when the Building.id contains "#"', async () => {
+    const { genericDoorBuilding } = await import('../src/interior/doorKeys.ts');
+    const b = building({ id: 'relation/12978307#1' });
+    const plan = generateInterior(b, []);
+    const generic = plan.floors.flatMap((f) => f.doors).filter((d) => d.kind === 'generic');
+    expect(generic.length).toBeGreaterThan(0);
+    for (const d of generic) expect(genericDoorBuilding(d.key)).toBe('relation/12978307#1');
+    expect(genericDoorBuilding('way/5#2:3')).toBe('way/5');
+    expect(genericDoorBuilding('BOELTER-3400')).toBeUndefined();
+  });
+
+  it('exitSpot steps away from a door whose doorstep is inside a solid, or uses another door', async () => {
+    const { exitSpot } = await import('../src/interior/doorKeys.ts');
+    const { CollisionGrid } = await import('../src/world/collision.ts');
+    const b = building({ entrances: [[30, 0], [30, 30]] });
+    const grid = new CollisionGrid(16);
+    grid.add(b.footprint, undefined, 0, 20, 0);
+    const free = exitSpot(b, 0, grid);
+    expect(free.z).toBeCloseTo(-1.8); expect(free.nz).toBeCloseTo(-1);
+    // a neighbour 3 m deep right in front of door 0: the player comes out beyond it
+    grid.add([[20, -3], [40, -3], [40, 0], [20, 0]], undefined, 0, 10, 1);
+    const beyond = exitSpot(b, 0, grid);
+    expect(beyond.z).toBeLessThan(-3.4);
+    expect(grid.resolveCircle({ x: beyond.x, z: beyond.z }, 0.4, 0)).toBe(false);
+    // a neighbour too deep to step over: the other door is used
+    grid.add([[20, -30], [40, -30], [40, -3], [20, -3]], undefined, 0, 10, 2);
+    const other = exitSpot(b, 0, grid);
+    expect(other.z).toBeCloseTo(31.8);
+    expect(exitSpot(b, 0, null).z).toBeCloseTo(-1.8);
+  });
+
+  it('a two-faced sign plane has a front quad per side with un-mirrored UVs', async () => {
+    const { twoFacedPlane } = await import('../src/interior/signs.ts');
+    const g = twoFacedPlane(2, 1);
+    const pos = g.getAttribute('position'), uv = g.getAttribute('uv'), nrm = g.getAttribute('normal'), idx = g.getIndex()!;
+    expect(idx.count).toBe(12);
+    // for each triangle: the geometric normal must agree with the declared one (so FrontSide culling shows each quad from its own side)
+    for (let t = 0; t < idx.count; t += 3) {
+      const [a, b2, c] = [idx.getX(t), idx.getX(t + 1), idx.getX(t + 2)];
+      const cross = (pos.getX(b2) - pos.getX(a)) * (pos.getY(c) - pos.getY(a)) - (pos.getY(b2) - pos.getY(a)) * (pos.getX(c) - pos.getX(a));
+      expect(Math.sign(cross)).toBe(nrm.getZ(a));
+    }
+    // seen from the front (+z) u grows with +x; seen from behind (-z) the viewer's right is -x, and u grows with -x
+    for (let i = 0; i < 8; i++) expect(uv.getX(i)).toBe((i < 4 ? pos.getX(i) > 0 : pos.getX(i) < 0) ? 1 : 0);
+  });
+});

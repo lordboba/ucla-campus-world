@@ -14,12 +14,18 @@ export interface Conn {
   player: PlayerState | null;
   hasState: boolean;
   lastStateAt: number;
+  /** When zone / interior last changed (those changes are exempt from the speed check, so they are rate limited). */
+  lastSpaceChangeAt: number;
   chat: RateLimiter;
   flood: RateLimiter;
 }
 
 export interface HubOptions extends GameOptions {
   maxPlayers?: number;
+  /** Minimum time between two zone/interior changes of one player; faster ones are ignored. Default 0 (off). */
+  spaceChangeMinMs?: number;
+  /** A snapshot is sent every tick while anything changes, and at least this often when nothing does. Default 1000. */
+  idleSnapMs?: number;
 }
 
 export class Hub {
@@ -29,10 +35,16 @@ export class Hub {
   private readonly conns = new Set<Conn>();
   private readonly players = new Map<string, Conn>();
   private seq = 0;
+  private readonly spaceChangeMinMs: number;
+  private readonly idleSnapMs: number;
+  private dirty = true;
+  private lastSnapAt = -Infinity;
 
   constructor(opts: HubOptions) {
     this.now = opts.now;
     this.maxPlayers = opts.maxPlayers ?? LIMITS.maxPlayers;
+    this.spaceChangeMinMs = opts.spaceChangeMinMs ?? 0;
+    this.idleSnapMs = opts.idleSnapMs ?? 1000;
     this.game = new ClassRush(opts);
   }
 
@@ -46,6 +58,7 @@ export class Hub {
       player: null,
       hasState: false,
       lastStateAt: 0,
+      lastSpaceChangeAt: -Infinity,
       chat: new RateLimiter(LIMITS.chatBurst, LIMITS.chatWindowMs),
       flood: new RateLimiter(LIMITS.floodBurst, LIMITS.floodWindowMs),
     };
@@ -59,6 +72,7 @@ export class Hub {
     if (!p) return;
     conn.player = null;
     this.players.delete(p.id);
+    this.dirty = true;
     this.game.removePlayer(p.id);
     this.broadcast({ t: 'left', id: p.id });
     if (this.players.size > 0) this.broadcast({ t: 'game', game: this.game.snapshot() });
@@ -74,10 +88,17 @@ export class Hub {
     }
   }
 
-  /** Call at 10 Hz: advances the game and broadcasts a snapshot. No-op with zero players. */
+  /**
+   * Call at 10 Hz: advances the game and broadcasts a snapshot when any player state changed since
+   * the last one (or as a keep-alive every idleSnapMs). No-op with zero players.
+   */
   tick(): void {
     if (this.players.size === 0) return;
     for (const u of this.game.tick()) this.broadcastGame(u);
+    const now = this.now();
+    if (!this.dirty && now - this.lastSnapAt < this.idleSnapMs) return;
+    this.dirty = false;
+    this.lastSnapAt = now;
     this.broadcast({ t: 'snap', players: this.roster() });
   }
 
@@ -111,6 +132,7 @@ export class Hub {
       };
       conn.player = player;
       this.players.set(player.id, conn);
+      this.dirty = true;
       const started = this.game.addPlayer(player.id);
       this.sendTo(conn, { t: 'welcome', id: player.id, players: this.roster(), game: this.game.snapshot(), serverTime: now });
       this.broadcast({ t: 'joined', player }, conn);
@@ -125,12 +147,20 @@ export class Hub {
     switch (msg.t) {
       case 'state': {
         if (conn.hasState && isTeleport(player, msg, now - conn.lastStateAt)) return; // ignored, not fatal
+        if (conn.hasState && (player.zone !== msg.zone || player.interior !== msg.interior)) {
+          // a zone/interior change may relocate the player anywhere, so it cannot be repeated every frame
+          if (now - conn.lastSpaceChangeAt < this.spaceChangeMinMs) return; // ignored; the client keeps sending and it applies shortly
+          conn.lastSpaceChangeAt = now;
+        }
+        if (!this.dirty && !(player.zone === msg.zone && player.interior === msg.interior && player.room === msg.room && player.anim === msg.anim
+          && player.yaw === msg.yaw && player.p[0] === msg.p[0] && player.p[1] === msg.p[1] && player.p[2] === msg.p[2])) this.dirty = true;
         player.zone = msg.zone;
         player.interior = msg.interior;
         player.room = msg.room;
         player.p = msg.p;
         player.yaw = msg.yaw;
         player.anim = msg.anim;
+        if (!conn.hasState) conn.lastSpaceChangeAt = now; // the first report counts as a change of space
         conn.hasState = true;
         conn.lastStateAt = now;
         return;

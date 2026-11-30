@@ -155,6 +155,37 @@ export function nearestOnRing(ring: XZ[], p: XZ): { point: XZ; dist: number; edg
   return { point: best, dist: bestD, edge };
 }
 
+/** Distance from p to the nearest edge of any of the rings. */
+export function distToRings(p: XZ, rings: XZ[][]): number {
+  let d = Infinity;
+  for (const r of rings) for (let i = 0, n = r.length; i < n; i++) d = Math.min(d, distPointSeg(p, r[i], r[(i + 1) % n]));
+  return d;
+}
+
+export interface EntranceFrame { x: number; z: number; nx: number; nz: number }
+
+/**
+ * Wall point and outward unit normal of an entrance. MUST stay identical to
+ * client/src/world/entrances.ts entranceFrame (same edge order, same tie-breaking):
+ * the pipeline uses it to check that the spot in front of a door is walkable.
+ */
+export function entranceFrame(footprint: XZ[], holes: XZ[][] | undefined, e: XZ): EntranceFrame {
+  let best = Infinity, qx = e[0], qz = e[1], ex = 1, ez = 0;
+  const rings = holes && holes.length ? [footprint, ...holes] : [footprint];
+  for (const ring of rings) {
+    for (let k = 0, n = ring.length, j = n - 1; k < n; j = k++) {
+      const c = closestOnSeg(e, ring[j], ring[k]);
+      const d = (c[0] - e[0]) ** 2 + (c[1] - e[1]) ** 2;
+      if (d < best) { best = d; qx = c[0]; qz = c[1]; ex = ring[k][0] - ring[j][0]; ez = ring[k][1] - ring[j][1]; }
+    }
+  }
+  const len = Math.hypot(ex, ez) || 1;
+  let nx = ez / len, nz = -ex / len;
+  const probe: XZ = [qx + nx * 0.25, qz + nz * 0.25];
+  if (pointInRing(probe, footprint) && !(holes ?? []).some(h => pointInRing(probe, h))) { nx = -nx; nz = -nz; }
+  return { x: qx, z: qz, nx, nz };
+}
+
 export function lineLength(pts: XZ[]): number {
   let l = 0;
   for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
@@ -245,12 +276,24 @@ export function defaultHeight(kind: string): number { return DEFAULT_HEIGHT[kind
 export interface HeightInfo { height: number; levels: number; minHeight?: number }
 
 /**
- * height: `height` tag, else building:levels*3.6+1, else default by kind.
+ * Tagged heights below this are treated as missing for whole buildings: the LA County import
+ * carries values such as 0.4 m for multi-storey car parks and houses. building:part keeps them.
+ */
+export const MIN_PLAUSIBLE_HEIGHT = 2;
+export function plausibleTagHeight(tags: Tags, kind: string): number | undefined {
+  const h = parseLength(tags['height'] ?? tags['building:height']);
+  if (h == null || !(h > 0)) return undefined;
+  if (kind !== 'part' && h < MIN_PLAUSIBLE_HEIGHT) return undefined;
+  return h;
+}
+
+/**
+ * height: `height` tag (ignored when implausibly low, see MIN_PLAUSIBLE_HEIGHT), else building:levels*3.6+1, else default by kind.
  * levels: building:levels (>=1) else derived from the height.
  * minHeight: min_height, else building:min_level*3.6 (only when > 0).
  */
 export function deriveHeight(tags: Tags, kind: string): HeightInfo {
-  const tagH = parseLength(tags['height'] ?? tags['building:height']);
+  const tagH = plausibleTagHeight(tags, kind);
   const lvRaw = parseFloat(tags['building:levels'] ?? '');
   const tagLv = Number.isFinite(lvRaw) && lvRaw > 0 ? lvRaw : undefined;
   let minHeight = parseLength(tags['min_height'] ?? tags['building:min_height']);

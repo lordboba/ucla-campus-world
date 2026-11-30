@@ -6,7 +6,9 @@
 // its own kinds 'int:*' / 'room:*'), owns the InteriorScene / RoomScene of the
 // building the player is in, and keeps these LocalState fields up to date:
 //   state.interior  Building.id while inside a building (lobby, corridor or room), else null
-//   state.room      Classroom.id while inside a classroom (null in generic rooms)
+//   state.room      Classroom.id while inside a classroom; the generic door key (it contains '#', so it
+//                   never equals a Classroom.id) while inside a generated room — every room is its own
+//                   space for remote-player visibility
 //   state.floor     storey number while indoors
 //   state.indoorLabel  "Boelter Hall · Floor 3 · Room 3400"
 // Scene ids: "interior:<Building.id>" and "room:<Classroom.id | generic door key>".
@@ -24,7 +26,7 @@ import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
 import { buildingDisplayName } from '../data/campus.ts';
-import { entranceFrame } from '../world/entrances.ts';
+import { exitSpot, genericDoorBuilding } from './doorKeys.ts';
 import type { EntranceData } from '../world/exteriorScene.ts';
 import type { FloorBuildInfo } from './floorBuild.ts';
 import { FloorPicker } from './floorPicker.ts';
@@ -234,7 +236,10 @@ export class InteriorSystem {
    */
   enterRoom(key: string): boolean {
     const classroom = this.data.classroomById.get(key) ?? null;
-    const buildingId = classroom ? this.data.hostOf.get(key) : key.split('#')[0];
+    // Generic door keys are `${Building.id}#${floor}:${slot}`; Building.id may itself contain '#'
+    // (secondary outlines of a multipolygon, e.g. "relation/12978307#1"), so never split on the first '#'.
+    const here = this.scene && findDoor(this.scene.plan, key) ? this.scene.plan.buildingId : undefined;
+    const buildingId = here ?? (classroom ? this.data.hostOf.get(key) : genericDoorBuilding(key));
     if (!buildingId) return false;
     if (this.scene?.plan.buildingId !== buildingId && !this.enterBuilding(buildingId)) return false;
     const scene = this.scene!;
@@ -250,7 +255,7 @@ export class InteriorSystem {
     try {
       host.scenes.register(rs);
       this.room = { door, scene: rs };
-      host.state.room = classroom ? classroom.id : null;
+      host.state.room = door.key;
       host.scenes.switchTo(rs.id);
       this.place(rs.spawn.x, rs.spawn.z, rs.groundAt(rs.spawn.x, rs.spawn.z), rs.spawn.yaw);
       host.renderer.compile(rs.scene, host.camera);
@@ -291,11 +296,10 @@ export class InteriorSystem {
       this.cleanup();
       if (back) {
         const ext = host.scenes.switchTo(back);
-        const e = b.entrances[idx] ?? b.entrances[0] ?? b.centroid;
-        const f = entranceFrame(b, e);
+        const spot = exitSpot(b, idx, ext.collider);
         host.player.groundY = 0;
-        host.player.teleport(f.x + f.nx * 1.8, f.z + f.nz * 1.8, ext.collider, 0);
-        host.player.face(Math.atan2(-f.nx, -f.nz));
+        host.player.teleport(spot.x, spot.z, ext.collider, 0);
+        host.player.face(Math.atan2(-spot.nx, -spot.nz));
       }
       host.scenes.unregister(scene.id);
     } finally { this.busy = false; }
@@ -360,7 +364,7 @@ export class InteriorSystem {
       };
     }
     const notes: string[] = [];
-    if (this.data.approximate.has(c.id)) notes.push(`Shown inside ${plan.title}: ${c.buildingName} has no named outline in OpenStreetMap, so its rooms are hosted by a nearby building.`);
+    if (this.data.approximate.has(c.id)) notes.push(`Shown inside ${plan.title}: ${c.buildingName} has no enterable outline in the map data, so its rooms are hosted by a stand-in building.`);
     notes.push('The room layout is a procedural approximation, not the real floor plan.');
     return {
       key: c.id, title: `${c.buildingName} ${c.room}`, classroom: c, photos: c.photos, notes,
@@ -479,6 +483,7 @@ export function registerInteriors(host: InteriorHost, data: InteriorData): Inter
   return new InteriorSystem(host, data);
 }
 
+export { exitSpot, genericDoorBuilding } from './doorKeys.ts';
 export { interiorSceneId } from './interiorScene.ts';
 export { roomSceneId } from '../classroom/roomScene.ts';
 export { generateInterior, validatePlan, findDoor, floorOf, FLOOR_H, ENTRY_FLOOR } from './plan.ts';

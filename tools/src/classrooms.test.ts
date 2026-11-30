@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
-  cleanBuildingName, createBuildingMatcher, decodeEntities, deriveFloor, extractOptionsJson, makeClassroomId,
+  CODE_MERGE, cleanBuildingName, createBuildingMatcher, decodeEntities, deriveFloor, extractOptionsJson, makeClassroomId,
   normalizeName, normalizeRoom, parseDtsSlug, parseGaRoomName, parseGridEntry,
 } from './classrooms-lib.ts';
 
@@ -122,4 +122,25 @@ test('building matcher: aliases, generic words, room overrides', () => {
   assert.equal(m.match('FRANZ', 'Franz Hall'), 'way/7');
   assert.equal(m.match('WASSRMN', 'Wasserman Building'), 'way/8');
   assert.equal(m.match('ROYCE', 'Royce Hall'), undefined);
+});
+
+test('building matcher: part / department aliases and street addresses from the index; merged codes', () => {
+  const m = createBuildingMatcher([
+    { id: 'way/1', name: 'Parking 5', altNames: ['Marion Anderson Hall'] },
+    { id: 'way/2', name: 'Mullin Management Commons' },
+    { id: 'relation/3', name: 'Geology / Molecular Sciences / Slichter Hall', altNames: ['Geology', 'Molecular Sciences', 'Slichter Hall'] },
+    { id: 'way/4', name: 'Rosenfeld Hall', addr: '700 Westwood Plaza' },
+    { id: 'way/5', name: 'Orthopaedic Hospital Research Center' },
+    { id: 'way/6', name: 'Young Hall' },
+  ]);
+  assert.equal(m.match('ANDERSON', 'Marion Anderson Hall'), 'way/1');
+  assert.equal(m.match('GEOLOGY', 'Geology Building'), 'relation/3');
+  assert.equal(m.match('SLICHTR', 'Slichter Hall'), 'relation/3');
+  assert.equal(m.match('MOL SCI', 'Molecular Sciences Building'), 'relation/3');
+  assert.equal(m.match('700 WWP', '700 Westwood Plaza'), 'way/4');
+  assert.equal(m.match('BIO SCI', 'Biomedical Sciences Research Building'), 'way/5');
+  assert.equal(m.match('WGYOUNG', 'Young Hall'), 'way/6');
+  assert.equal(m.match('CARNESL', 'Carnesale Commons'), undefined);
+  assert.equal(CODE_MERGE.OHRC, 'BIO SCI');
+  assert.equal(CODE_MERGE.KORN, 'ENTRPNR');
 });

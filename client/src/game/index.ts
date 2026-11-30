@@ -113,7 +113,7 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
     layoutAcc = 0;
     const any = guideBar.visible || banner.visible;
     let topPx = 0;
-    if (any && host.state.interior) {
+    if (host.state.interior) {
       const chip = root.querySelector<HTMLElement>('.int-chip:not(.hidden)')?.getBoundingClientRect();
       if (chip && chip.height > 0 && chip.top < 260) topPx = Math.round(chip.bottom + 6);
     }

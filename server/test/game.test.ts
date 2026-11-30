@@ -139,3 +139,26 @@ test('scores are removed on leave; game idles when empty and restarts on next jo
   assert.equal(u?.game.round, 2);
   assert.deepEqual(u?.game.scores, { p3: 0 });
 });
+
+
+test('anti-spoof: claim needs the target building as interior (when reported) and a round older than minClaimMs', () => {
+  let t = 1_000;
+  const game = new ClassRush({ now: () => t, random: () => 0, classrooms: () => [{ id: 'A-1', osmBuildingId: 'way/1' }], minClaimMs: 3_000 });
+  game.addPlayer('p1');
+  const at = (interior: string | null) => ({ zone: 'ucla' as const, room: 'A-1', interior });
+  t += 5_000;
+  assert.deepEqual(game.claim('p1', 'A-1', at('anything')), { ok: false, reason: 'you are not in the target building' });
+  assert.deepEqual(game.claim('p1', 'A-1', at(null)), { ok: false, reason: 'you are not in the target building' });
+  // win -> intermission -> round 2 starts: too early for 3 s
+  assert.equal(game.claim('p1', 'A-1', at('way/1')).ok, true);
+  t += 8_000;
+  assert.equal(game.tick()[0]?.event, 'round-start');
+  t += 2_999;
+  assert.deepEqual(game.claim('p1', 'A-1', at('way/1')), { ok: false, reason: 'too early' });
+  t += 1;
+  assert.equal(game.claim('p1', 'A-1', at('way/1')).ok, true);
+  // callers that do not know the interior (the offline client) are not checked against the building
+  const local = new ClassRush({ now: () => t, random: () => 0, classrooms: () => [{ id: 'A-1', osmBuildingId: 'way/1' }] });
+  local.addPlayer('me');
+  assert.equal(local.claim('me', 'A-1', { zone: 'ucla', room: 'A-1' }).ok, true);
+});

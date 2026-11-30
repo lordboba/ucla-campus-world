@@ -11,7 +11,8 @@ import type { Collider } from '../world/collision.ts';
 import { Avatar } from './avatar.ts';
 import type { Input } from './input.ts';
 
-export const PLAYER_RADIUS = 0.4;
+import { PLAYER_RADIUS } from './playerConst.ts';
+export { PLAYER_RADIUS };
 const WALK_SPEED = 5, RUN_SPEED = 10.5, JUMP_SPEED = 6.2, GRAVITY = 18;
 const EYE = 1.55;
 const MAX_STEP = 0.3; // collision sub-step (m) so fast movement cannot tunnel through thin walls

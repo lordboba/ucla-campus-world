@@ -1,7 +1,10 @@
 // Runs the interior generator over EVERY building of zone 'ucla' and EVERY
 // classroom in classrooms.json (using the same Campus join as the game) and
 // fails (exit code 1) when a building cannot produce a valid interior, a
-// classroom has no door / room layout, or generation is not deterministic.
+// classroom has no door / room layout, generation is not deterministic, or an
+// enterable building has no entrance that can win the "Enter" focus from a
+// walkable point (scripts/entrance-reach.ts; that is how a classroom becomes
+// unreachable on foot).
 //
 //   npx vite-node scripts/check-interiors.ts        (from client/)
 
@@ -12,6 +15,7 @@ import type { ClassroomFile, Zone } from '../../shared/types.ts';
 import { classroomLayout, genericLayout } from '../src/classroom/layout.ts';
 import { Campus, isEnterable } from '../src/data/campus.ts';
 import { findDoor, generateInterior, validatePlan } from '../src/interior/plan.ts';
+import { entranceReach } from './entrance-reach.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const world = resolve(here, '../public/world');
@@ -73,6 +77,12 @@ console.log(`buildings: ${zone.buildings.length} total, ${enterable} enterable w
 console.log(`floors generated: ${floors} (max ${maxFloors} in one building); doors: ${doors} = ${classroomDoors} classroom + ${genericDoors} generic (max ${maxDoors} on one floor)`);
 console.log(`classrooms: ${file.classrooms.length} total, ${classroomDoors} doors in ${withRooms} buildings; ${campus.approximate.size} hosted by a stand-in building; ${knownCap} with published capacity; ${photos} photos`);
 console.log(`room layouts: ${[...layoutKinds].map(([k, n]) => `${k}: ${n}`).join(', ')}`);
+const reach = entranceReach(zone, isEnterable);
+console.log(`entrances: ${reach.checked - reach.unreachable.length} of ${reach.checked} enterable buildings have a door that wins the Enter prompt from a walkable point; ${reach.exitInside.length} exit spots inside a solid`);
+for (const id of reach.unreachable) problems.push(`${id}: no entrance can be focused from a walkable point${campus.roomsOf(id).length ? ` (hosts ${campus.roomsOf(id).length} classrooms)` : ''}`);
+for (const id of reach.exitInside) problems.push(`entrance ${id}: the exit spot is inside a solid`);
+const unhosted = zone.buildings.filter((b) => b.code && !isEnterable(b)).map((b) => b.id);
+if (unhosted.length) console.log(`note: matched but not enterable (rooms moved to a stand-in): ${unhosted.join(', ')}`);
 if (classroomDoors !== file.classrooms.length) problems.push(`classroom doors (${classroomDoors}) != classrooms (${file.classrooms.length})`);
 if (problems.length) {
   console.error(`\nFAILED — ${problems.length} problem(s):`);
