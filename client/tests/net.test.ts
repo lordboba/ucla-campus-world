@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
 import { INTERP_DELAY_MS, SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
 import { sameStorey, sharesSpace } from '../src/net/remotePlayers.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';

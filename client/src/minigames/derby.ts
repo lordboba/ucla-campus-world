@@ -284,7 +284,7 @@ class DerbyMinigame extends BaseMinigame {
     this.ball.scale.setScalar(s);
     this.marker.rotation.z += dt;
     this.particles.update(dt);
-    if (!this.started) return;
+    if (!this.cameraOn) return;
     // camera: batter's eye, then chase the ball
     const cam = this.host.camera;
     const b = this.ball.position;

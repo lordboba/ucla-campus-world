@@ -323,7 +323,7 @@ describe('Wind', () => {
     expect(engine.activeLoops).toBe(0);                 // walking: nothing built
     const start = vi.spyOn(engine, 'startLoop');
     wind.setSpeed(30);
-    expect(start).toHaveBeenCalledWith('loop.windRush', { gain: 0, fade: 0 });
+    expect(start).toHaveBeenCalledWith('loop.windRush', { gain: 0, fade: 0, reserved: true });
     const h = start.mock.results[0].value;
     const setGain = vi.spyOn(h, 'setGain'), setLayer = vi.spyOn(h, 'setLayer');
     wind.setSpeed(30);

@@ -14,7 +14,7 @@ export const BUBBLE_LIMITS = {
   maxVisible: 10,
   lineChars: 24,
   maxLines: 3,
-  minLifeMs: 2_800, maxLifeMs: 8_000, perCharMs: 65,
+  minLifeMs: 4_000, maxLifeMs: 8_000, perCharMs: 65,
   fadeInMs: 140, fadeOutMs: 450,
   /** Fully opaque up to `nearM`, invisible from `farM` (quick-chats carry a little further). */
   nearM: 14, farM: 34, quickFarM: 48,
@@ -46,7 +46,7 @@ export function wrapBubbleText(text: string, lineChars: number = BUBBLE_LIMITS.l
 }
 
 export function bubbleLifetimeMs(text: string): number {
-  return Math.max(BUBBLE_LIMITS.minLifeMs, Math.min(BUBBLE_LIMITS.maxLifeMs, 1_800 + [...text].length * BUBBLE_LIMITS.perCharMs));
+  return Math.max(BUBBLE_LIMITS.minLifeMs, Math.min(BUBBLE_LIMITS.maxLifeMs, 3_000 + [...text].length * BUBBLE_LIMITS.perCharMs));
 }
 
 /** Opacity from age: quick fade in, hold, fade out at the end of life. */

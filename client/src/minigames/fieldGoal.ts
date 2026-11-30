@@ -219,7 +219,7 @@ class FieldGoalMinigame extends BaseMinigame {
       for (const f of this.flags) { f.rotation.y = yaw; f.rotation.z = -Math.max(0, 1.1 - sp * 0.14) + Math.sin(performance.now() * 0.006 + f.position.x) * 0.06 * Math.min(1, sp); f.position.x = Math.sign(f.position.x) * KICK.defaultGoal.width / 2 + Math.cos(yaw) * 0.45; f.position.z = -Math.sin(yaw) * 0.45; }
     }
     this.particles.update(dt);
-    if (!this.started) return;
+    if (!this.cameraOn) return;
     const cam = this.host.camera;
     const k = 1 - Math.exp(-dt * 4);
     if (flying && g.phase === 'flight') {

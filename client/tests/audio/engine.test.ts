@@ -491,7 +491,8 @@ describe('loops', () => {
     engine.update(0.016);
     expect(built.filter((n) => n.kind === 'buffer').every((s) => s.stopped !== null)).toBe(true);
     expect(p.outputs).toEqual([]);
-    expect(engine.activeLoops).toBe(1);                      // the handle stays valid
+    expect(engine.activeLoops).toBe(0);                      // no nodes: nothing counted against the budget
+    expect(engine.registeredLoops).toBe(1);                  // the handle stays valid
   });
 });
 

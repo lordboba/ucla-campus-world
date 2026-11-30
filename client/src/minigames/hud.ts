@@ -71,6 +71,19 @@ const CSS = `
 .mg-board div{display:grid;grid-template-columns:44px 1fr auto;gap:8px;padding:4px 8px;border-radius:8px;font-variant-numeric:tabular-nums}
 .mg-board div.mg-me{background:rgba(255,209,0,.18);color:var(--mg-gold)}
 .mg-reward{font-size:12px;color:#8ff0a4;margin:4px 0}
+.mg-clue{position:absolute;left:50%;transform:translateX(-50%);top:calc(74px + env(safe-area-inset-top,0px));width:min(560px,calc(100% - 20px));background:var(--mg-panel);border:1px solid rgba(255,209,0,.35);
+  border-radius:14px;padding:10px 14px;text-align:left;backdrop-filter:blur(6px)}
+.mg-clue h4{margin:0 0 3px;font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mg-gold)}
+.mg-clue b{display:block;font-size:16px;margin-bottom:3px}
+.mg-clue p{margin:0;font-weight:500;font-size:14px;line-height:1.35}
+.mg-clue .mg-hintline{margin-top:6px;font-size:13px;color:#8fd0ff;font-weight:700}
+.mg-clue .mg-src{margin-top:5px;font-size:11px;opacity:.65}
+.mg-clue.mg-plaque{border-color:#8ff0a4;pointer-events:auto}
+.mg-heat{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(132px + env(safe-area-inset-bottom,0px));width:min(420px,calc(100% - 40px));text-align:center}
+.mg-heat .mg-bar{height:14px;border-radius:999px;background:rgba(6,14,26,.8);border:2px solid rgba(255,255,255,.5);overflow:hidden}
+.mg-heat .mg-bar i{display:block;height:100%;width:0;border-radius:999px;transition:width .25s linear,background-color .25s linear}
+.mg-heat span{display:block;margin-top:4px;font-size:14px;font-weight:800;text-shadow:0 1px 3px #000}
+.mg-minimap{position:absolute;left:calc(10px + env(safe-area-inset-left,0px));top:calc(70px + env(safe-area-inset-top,0px));width:min(34vw,220px);aspect-ratio:1;border-radius:12px;border:1px solid var(--mg-line);background:rgba(4,10,18,.82)}
 .mg-count{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(70px,22vw,170px);font-weight:900;color:var(--mg-gold);text-shadow:0 6px 0 rgba(0,0,0,.45)}
 .mg-count span{animation:mg-count .8s ease-out both}
 @keyframes mg-banner{0%{opacity:0;transform:scale(.6)}12%{opacity:1;transform:scale(1.12)}22%{transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
@@ -82,7 +95,7 @@ const CSS = `
 @keyframes mg-count{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.7)}}
 @media (max-width:520px){.mg-box{padding:5px 9px;min-width:64px}.mg-box b{font-size:17px}.mg-center b{font-size:24px}.mg-status{padding:0 12px;top:calc(104px + env(safe-area-inset-top,0px));font-size:14px}
   .mg-card{padding:14px 12px 12px}.mg-card h2{font-size:19px}.mg-bigscore{font-size:38px}.mg-hint{font-size:12px}}
-@media (max-height:460px){.mg-hint{bottom:calc(78px + env(safe-area-inset-bottom,0px))}.mg-btn{min-height:44px}.mg-medal{width:52px;height:52px;font-size:22px}.mg-bigscore{font-size:30px}
+@media (max-height:460px){.mg-clue{padding:6px 10px}.mg-clue p{font-size:12px}.mg-heat{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.mg-minimap{width:min(22vw,150px)}.mg-hint{bottom:calc(78px + env(safe-area-inset-bottom,0px))}.mg-btn{min-height:44px}.mg-medal{width:52px;height:52px;font-size:22px}.mg-bigscore{font-size:30px}
   .mg-card{padding:10px 14px}.mg-card ul{gap:3px;margin-bottom:8px}.mg-card li{padding-top:4px;padding-bottom:4px}}
 @media (prefers-reduced-motion:reduce){.mg-banner.mg-show,.mg-pop,.mg-medal,.mg-count span{animation-duration:.01s}}
 `;

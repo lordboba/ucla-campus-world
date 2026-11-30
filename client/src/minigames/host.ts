@@ -60,6 +60,8 @@ export interface Minigame {
   readonly group: THREE.Group;
   /** Its HUD overlay (already attached to host.hudRoot). */
   readonly hud: HTMLElement;
+  /** Optional: take the camera and frame the scene before the countdown (the clock does not start). */
+  prepare?(): void;
   start(): void;
   update(dt: number): void;
   handleInput(input: MiniInput): void;

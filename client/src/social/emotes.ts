@@ -37,7 +37,7 @@ export function clapCloseness(t: number): number {
 }
 
 function armsUp(p: Pose, spread: number, bend: number): void {
-  p.armLX = PI - 0.15; p.armRX = PI - 0.15; p.armLZ = spread; p.armRZ = -spread; p.elbowL = bend; p.elbowR = bend;
+  p.armLX = PI - 0.15; p.armRX = PI - 0.15; p.armLZ = -spread; p.armRZ = spread;   // raised arms: outwards keeps its sign p.elbowL = bend; p.elbowR = bend;
 }
 
 const DEFS: Record<EmoteId, EmoteDef> = {
@@ -102,7 +102,7 @@ const DEFS: Record<EmoteId, EmoteDef> = {
         const tt = t - EIGHT_CLAP.cheerFrom, hop = tt > 0 ? Math.abs(Math.sin(tt * PI * 2.4)) : 0;
         const k = cheer;
         p.armLX += (PI - 0.2 - p.armLX) * k; p.armRX += (PI - 0.2 - p.armRX) * k;
-        p.armLZ += (0.45 - p.armLZ) * k; p.armRZ += (-0.45 - p.armRZ) * k;
+        p.armLZ += (-0.4 - p.armLZ) * k; p.armRZ += (0.4 - p.armRZ) * k;
         p.elbowL += (0.15 + 0.5 * (1 - hop) - p.elbowL) * k; p.elbowR += (0.15 + 0.5 * (1 - hop) - p.elbowR) * k;
         squat(p, 0.22 * (1 - hop) * k);
         p.bodyY += 0.16 * hop * k; p.headRX = 0.2 * k;

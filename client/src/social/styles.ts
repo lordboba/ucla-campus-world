@@ -56,7 +56,7 @@ export const SOCIAL_CSS = `
 /* ---------- appearance editor ---------- */
 .so-editor { position: fixed; inset: 0; z-index: 40; display: flex; align-items: center; justify-content: center; background: rgba(6, 12, 20, 0.55); }
 .so-editor-card { display: grid; grid-template-columns: 250px minmax(0, 1fr); width: min(760px, calc(100vw - 20px)); max-height: min(620px, calc(100vh - 20px));
-  background: var(--so-panel); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
+  background: rgba(15, 28, 44, 0.97); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 16px; overflow: hidden; box-shadow: 0 16px 48px rgba(0, 0, 0, 0.5); }
 .so-editor-preview { position: relative; background: linear-gradient(#9fc4e8, #dfeaf2 62%, #9fb58a 62.2%, #7f9a6c); min-height: 220px; touch-action: none; cursor: grab; }
 .so-editor-preview canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .so-editor-preview .so-hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font-size: 11px; color: #13202f; opacity: 0.7; pointer-events: none; }

@@ -14,11 +14,11 @@ export class PingMarkers {
 
   constructor(private beamHeight = 14) {
     this.group.name = 'social:pings';
-    this.beamGeo = new THREE.CylinderGeometry(0.16, 0.34, 1, 10, 1, true);
+    this.beamGeo = new THREE.CylinderGeometry(0.05, 0.16, 1, 10, 1, true);
     this.beamGeo.translate(0, 0.5, 0);
-    this.ringGeo = new THREE.RingGeometry(0.82, 1, 28);
+    this.ringGeo = new THREE.RingGeometry(0.88, 1, 28);
     this.ringGeo.rotateX(-Math.PI / 2);
-    this.gemGeo = new THREE.OctahedronGeometry(0.28);
+    this.gemGeo = new THREE.OctahedronGeometry(0.2);
   }
 
   private slot(i: number): Slot {
@@ -52,11 +52,11 @@ export class PingMarkers {
       const alpha = Math.min(1, life * 12) * Math.min(1, (1 - life) * 4);
       const pulse = ((nowMs - m.bornMs) % 1200) / 1200;
       s.group.visible = alpha > 0.01;
-      s.beamMat.opacity = 0.5 * alpha;
-      s.ringMat.opacity = (1 - pulse) * 0.9 * alpha;
-      const r = 0.6 + pulse * 3.2;
+      s.beamMat.opacity = 0.42 * alpha;
+      s.ringMat.opacity = (1 - pulse) * 0.7 * alpha;
+      const r = 0.5 + pulse * 2.4;
       s.ring.scale.set(r, 1, r);
-      s.gem.position.y = 2.7 + Math.sin(nowMs * 0.004) * 0.15;
+      s.gem.position.y = 3.3 + Math.sin(nowMs * 0.004) * 0.15;
       s.gem.rotation.y = nowMs * 0.003;
       s.gemMat.opacity = alpha;
       const grow = Math.min(1, life * 10);

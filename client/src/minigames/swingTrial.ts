@@ -58,6 +58,7 @@ class SwingTrialMinigame extends BaseMinigame {
     super('swing-trial', opts);
     this.course = opts.course;
     this.standIn = opts.standIn !== false;
+    this.wantsCamera = this.standIn;
     this.store = opts.bestRuns ?? new BestRunStore(opts.host.storage ?? null);
     const mode = opts.race ?? 'own-best';
     this.race = mode === 'shared' && opts.sharedGhost ? startSharedGhostRace(opts.sharedGhost.encoded, opts.sharedGhost.label, this.course.checkpoints, opts.sharedGhost.ms)
@@ -100,7 +101,7 @@ class SwingTrialMinigame extends BaseMinigame {
   start(): void {
     if (this.started) return;
     this.started = true;
-    if (this.standIn) this.takeCamera();
+    this.takeCamera();
     this.host.sfx('go');
   }
 
@@ -224,6 +225,7 @@ class SwingTrialMinigame extends BaseMinigame {
     this.runner.position.set(g.pos[0], g.pos[1], g.pos[2]);
     this.runner.rotation.set(g.pitch, g.yaw, -this.steer * 0.5, 'YXZ');
     if (!this.started) { this.camPos.set(g.pos[0] + Math.sin(g.yaw) * 9, g.pos[1] + 3.5, g.pos[2] + Math.cos(g.yaw) * 9); }
+    if (!this.cameraOn) return;
     const cam = this.host.camera;
     const k = 1 - Math.exp(-dt * 6);
     const tx = g.pos[0] + Math.sin(g.yaw) * 9, tz = g.pos[2] + Math.cos(g.yaw) * 9;

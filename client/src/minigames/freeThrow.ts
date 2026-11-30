@@ -258,7 +258,7 @@ class FreeThrowMinigame extends BaseMinigame {
     const k = 1 - Math.exp(-dt * 5);
     this.camX += (tx - this.camX) * k; this.camZ += (tz - this.camZ) * k;
     const cam = this.host.camera;
-    if (this.started) {
+    if (this.cameraOn) {
       fitFov(cam, 52);
       setCameraLocal(cam, this.group, this.camX, 2.45, this.camZ, 0, 2.75, 0);
       this.shaker.apply(cam, dt);

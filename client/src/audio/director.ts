@@ -105,6 +105,7 @@ export interface AmbienceDirectorOptions {
 }
 
 const SILENT = 0.004;
+const START_OPTS = { gain: 0, fade: 0 } as const;
 
 export class AmbienceDirector {
   /** Current target level per bed (index = BEDS order), including the gust factor on 'amb.wind'. */
@@ -160,8 +161,8 @@ export class AmbienceDirector {
       if (t > SILENT) {
         this.quiet[i] = 0;
         if (!h) {
-          h = this.handles[i] = this.engine.startLoop(BEDS[i], { gain: 0, fade: 0 });
-          if (!h) continue; // locked or over budget: retry on the next evaluation
+          h = this.handles[i] = this.engine.startLoop(BEDS[i], START_OPTS);
+          if (!h) { this.evictFading(); continue; } // locked or over budget: retry on the next evaluation
           this.applied[i] = 0;
         }
         if (Math.abs(t - this.applied[i]) > 0.01) { h.setGain(t, tc); this.applied[i] = t; }
@@ -180,6 +181,18 @@ export class AmbienceDirector {
     this.acc = Infinity; this.lastIndoor = undefined;
   }
   dispose(): void { this.stop(0); }
+
+  /**
+   * A wanted bed could not start (loop budget, mostly on 'phone'): free one bed that is only still
+   * alive to finish its fade-out, so walking through a door never leaves the room silent for seconds.
+   */
+  private evictFading(): void {
+    if (!this.engine.unlocked) return;
+    for (let j = 0; j < BEDS.length; j++) {
+      const h = this.handles[j];
+      if (h && this.targets[j] <= SILENT) { h.stop(0.1); this.handles[j] = null; this.applied[j] = 0; return; }
+    }
+  }
 
   private events(s: AmbienceState, dt: number): void {
     // wind gusts: a new random strength every few seconds, applied through the slow cross-fade

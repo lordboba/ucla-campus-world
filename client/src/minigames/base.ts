@@ -33,6 +33,8 @@ export abstract class BaseMinigame implements Minigame {
   protected botSkill: number | null = null;
   protected botRng: Rng;
   protected readonly scenery: boolean;
+  /** False for presenters that are driven by the real player (they never take the camera). */
+  protected wantsCamera = true;
   private cameraHeld = false;
   private disposed = false;
 
@@ -71,7 +73,10 @@ export abstract class BaseMinigame implements Minigame {
     this.botRng = mulberry32(this.seed ^ 0xb07 ^ Math.round((skill ?? 0) * 1000));
   }
 
-  protected takeCamera(): void { if (!this.cameraHeld) { this.cameraHeld = true; this.host.acquireCamera?.(); } }
+  /** Frames the scene (takes the camera) without starting the clock: called by the runner before the countdown. */
+  prepare(): void { this.takeCamera(); }
+  protected takeCamera(): void { if (this.wantsCamera && !this.cameraHeld) { this.cameraHeld = true; this.host.acquireCamera?.(); } }
+  protected get cameraOn(): boolean { return this.cameraHeld; }
   protected held(...codes: string[]): boolean { for (const c of codes) if (this.keys.has(c)) return true; return false; }
   protected mesh(geo: THREE.BufferGeometry, mat: THREE.Material, x = 0, y = 0, z = 0, parent: THREE.Object3D = this.group): THREE.Mesh {
     const m = new THREE.Mesh(geo, mat);

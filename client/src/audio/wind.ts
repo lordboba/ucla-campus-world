@@ -8,6 +8,9 @@ import { clamp01, fin } from './util.ts';
 export const WIND_MIN_SPEED = 3;
 export const WIND_FULL_SPEED = 42;
 
+/** reserved: the rush is the one bed that must play even when ambience has used the whole loop budget. */
+const WIND_LOOP_OPTS = { gain: 0, fade: 0, reserved: true } as const;
+
 const norm = (speed: number): number => clamp01((Math.abs(fin(speed, 0)) - WIND_MIN_SPEED) / (WIND_FULL_SPEED - WIND_MIN_SPEED));
 
 /** Loop gain 0..1: silent at walking pace, rising smoothly (monotonic) to 1 at WIND_FULL_SPEED. */
@@ -33,7 +36,7 @@ export class Wind {
     const now = this.engine.now();
     if (!this.handle) {
       if (g < 0.004) return;
-      this.handle = this.engine.startLoop('loop.windRush', { gain: 0, fade: 0 });
+      this.handle = this.engine.startLoop('loop.windRush', WIND_LOOP_OPTS);
       if (!this.handle) return; // not unlocked yet / budget: try again next call
       this.lastGain = -1; this.lastCut = 0; this.quietSince = -1;
     }

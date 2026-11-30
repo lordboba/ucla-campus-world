@@ -177,7 +177,10 @@ export class PlayerController {
       const feetY = this.position.y;
       this.groundY = probe(p.x, p.z, feetY);
       if (this.onGround) {
-        if (feetY - this.groundY > DROP_SNAP) { this.onGround = false; this.velY = 0; }
+        // a ledge (drop steeper than ~50 degrees over this frame's move) starts a fall; a slope is followed,
+        // however far one low-fps frame carried the player down it
+        const drop = feetY - this.groundY;
+        if (drop > DROP_SNAP && drop > Math.hypot(dx, dz) * 1.2) { this.onGround = false; this.velY = 0; }
         else this.position.y = this.groundY;
       } else if (feetY < this.groundY) { this.position.y = this.groundY; this.velY = 0; this.onGround = true; }
     }

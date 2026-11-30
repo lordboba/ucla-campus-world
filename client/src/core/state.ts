@@ -37,8 +37,6 @@ export interface LocalState {
   guide: Guide | null;
   /** Storey the player is on while indoors (interior/plan.ts numbering), else null. (Travel) */
   floor: number | null;
-  /** Always 1: sprinting is unlimited. Kept only until modules that still read it are updated. */
-  stamina: number;
   /** Short label of where the player is indoors, e.g. "Boelter Hall · Floor 3 · Room 3400". (Travel) */
   indoorLabel: string | null;
   /**
@@ -54,6 +52,6 @@ export function createState(): LocalState {
   return {
     started: false, name: 'Bruin', color: '#2774ae', zone: 'ucla', interior: null, room: null,
     pos: [0, 0, 0], yaw: 0, anim: 'idle', fps: 0, playerId: null, netStatus: 'offline', pingMs: -1,
-    players: new Map(), game: null, waypoint: null, nearBuilding: null, guide: null, floor: null, stamina: 1, indoorLabel: null,
+    players: new Map(), game: null, waypoint: null, nearBuilding: null, guide: null, floor: null, indoorLabel: null,
   };
 }

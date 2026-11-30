@@ -3,23 +3,34 @@
 
 export interface ParamEvent { type: 'set' | 'lin' | 'exp' | 'target' | 'cancel'; value: number; time: number; tc?: number }
 
+/** Real WebAudio throws TypeError on non-finite doubles/floats and RangeError on negative times; so does the fake. */
+function finite(v: number, what: string): void {
+  if (typeof v !== 'number' || !Number.isFinite(v) || !Number.isFinite(Math.fround(v))) throw new TypeError(`${what}: non-finite value ${v}`);
+}
+function time(t: number, what: string): void {
+  finite(t, what);
+  if (t < 0) throw new RangeError(`${what}: negative time ${t}`);
+}
+
 export class FakeParam {
   events: ParamEvent[] = [];
   private v: number;
   constructor(v = 0) { this.v = v; }
   get value(): number { return this.v; }
-  set value(x: number) { this.v = x; }
-  setValueAtTime(value: number, time: number): this { this.events.push({ type: 'set', value, time }); return this; }
-  linearRampToValueAtTime(value: number, time: number): this { this.events.push({ type: 'lin', value, time }); return this; }
-  exponentialRampToValueAtTime(value: number, time: number): this {
-    if (!(value > 0)) throw new RangeError('exponentialRampToValueAtTime needs a positive value');
-    this.events.push({ type: 'exp', value, time }); return this;
+  set value(x: number) { finite(x, 'AudioParam.value'); this.v = x; }
+  setValueAtTime(value: number, t: number): this { finite(value, 'setValueAtTime'); time(t, 'setValueAtTime'); this.events.push({ type: 'set', value, time: t }); return this; }
+  linearRampToValueAtTime(value: number, t: number): this { finite(value, 'linearRamp'); time(t, 'linearRamp'); this.events.push({ type: 'lin', value, time: t }); return this; }
+  exponentialRampToValueAtTime(value: number, t: number): this {
+    finite(value, 'exponentialRamp'); time(t, 'exponentialRamp');
+    if (Math.fround(value) === 0) throw new RangeError('exponentialRampToValueAtTime needs a non-zero value');
+    this.events.push({ type: 'exp', value, time: t }); return this;
   }
-  setTargetAtTime(value: number, time: number, tc: number): this {
+  setTargetAtTime(value: number, t: number, tc: number): this {
+    finite(value, 'setTargetAtTime'); time(t, 'setTargetAtTime'); finite(tc, 'setTargetAtTime tc');
     if (!(tc >= 0)) throw new RangeError('bad time constant');
-    this.events.push({ type: 'target', value, time, tc }); return this;
+    this.events.push({ type: 'target', value, time: t, tc }); return this;
   }
-  cancelScheduledValues(time: number): this { this.events.push({ type: 'cancel', value: 0, time }); return this; }
+  cancelScheduledValues(t: number): this { time(t, 'cancelScheduledValues'); this.events.push({ type: 'cancel', value: 0, time: t }); return this; }
   /** Last value written by any automation call (or .value when none). */
   get last(): number { for (let i = this.events.length - 1; i >= 0; i--) if (this.events[i].type !== 'cancel') return this.events[i].value; return this.v; }
 }
@@ -52,10 +63,12 @@ export class FakeNode {
   }
   start(when = 0, offset = 0): void {
     if (this.started !== null) throw new Error('start() called twice');
+    time(when, 'start'); time(offset, 'start offset');
     this.started = when; this.offset = offset;
   }
   stop(when = 0): void {
     if (this.started === null) throw new Error('stop() before start()');
+    time(when, 'stop');
     this.stopped = this.stopped === null ? when : Math.min(this.stopped, when);
   }
   /** True when a path of connections leads from this node to `target`. */
@@ -89,7 +102,9 @@ export class FakeContext {
   listener = new FakeListener();
   nodes: FakeNode[] = [];
   calls: string[] = [];
-  private make(kind: string): FakeNode { const n = new FakeNode(this, kind); this.nodes.push(n); return n; }
+  /** Set to make every node factory throw (a context that broke / was closed under the engine). */
+  broken = false;
+  private make(kind: string): FakeNode { if (this.broken) throw new Error('InvalidStateError: context is broken'); const n = new FakeNode(this, kind); this.nodes.push(n); return n; }
   createGain(): FakeNode { return this.make('gain'); }
   createOscillator(): FakeNode { const n = this.make('osc'); n.type = 'sine'; return n; }
   createBufferSource(): FakeNode { return this.make('buffer'); }
