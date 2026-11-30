@@ -2,48 +2,66 @@
  "score": {
   "slug": "holly_residential_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:13",
-  "mae": 1.039,
-  "rmse": 4.059,
-  "within_1m": 0.834,
-  "missing_m2": 68.2,
-  "extra_m2": 1.8,
-  "issues": 2,
-  "issue_m2": 27.7
+  "time": "2026-11-30T14:36:12",
+  "mae": 2.159,
+  "rmse": 6.978,
+  "within_1m": 0.804,
+  "missing_m2": 85.0,
+  "extra_m2": 12.2,
+  "issues": 3,
+  "issue_m2": 46.0
  },
  "issues": [
   {
    "id": "holly_residential_building#1",
-   "area_m2": 17.2,
-   "err_mean": -4.65,
-   "lidar_h": 28.84,
-   "model_h": 24.19,
+   "area_m2": 11.0,
+   "err_mean": -27.79,
+   "lidar_h": 27.79,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -721.0,
+    -17.4
+   ],
+   "bbox": [
+    -724.5,
+    -718.0,
+    -18.2,
+    -16.8
+   ]
+  },
+  {
+   "id": "holly_residential_building#2",
+   "area_m2": 18.5,
+   "err_mean": -11.66,
+   "lidar_h": 29.05,
+   "model_h": 17.39,
    "cls": "height",
    "center": [
-    -726.7,
-    -8.7
+    -726.8,
+    -8.6
    ],
    "bbox": [
     -729.0,
     -724.5,
     -11.2,
-    -6.8
+    -6.2
    ]
   },
   {
-   "id": "holly_residential_building#2",
-   "area_m2": 10.5,
-   "err_mean": -7.35,
-   "lidar_h": 7.35,
-   "model_h": 0.0,
-   "cls": "missing_mass",
+   "id": "holly_residential_building#3",
+   "area_m2": 16.5,
+   "err_mean": 9.63,
+   "lidar_h": 6.02,
+   "model_h": 15.65,
+   "cls": "height",
    "center": [
-    -720.1,
-    -2.7
+    -719.1,
+    -3.3
    ],
    "bbox": [
     -721.0,
-    -719.0,
+    -715.5,
     -5.2,
     0.2
    ]

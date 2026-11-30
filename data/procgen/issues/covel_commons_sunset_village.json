@@ -2,97 +2,25 @@
  "score": {
   "slug": "covel_commons_sunset_village",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:03",
-  "mae": 2.993,
-  "rmse": 5.344,
-  "within_1m": 0.544,
-  "missing_m2": 188.5,
-  "extra_m2": 37.2,
-  "issues": 12,
-  "issue_m2": 1100.6
+  "time": "2026-11-30T14:36:00",
+  "mae": 1.82,
+  "rmse": 3.842,
+  "within_1m": 0.683,
+  "missing_m2": 265.8,
+  "extra_m2": 16.2,
+  "issues": 10,
+  "issue_m2": 559.6
  },
  "issues": [
   {
-   "id": "covel_commons_sunset_village#4",
-   "area_m2": 204.0,
-   "err_mean": 13.18,
-   "lidar_h": 8.53,
-   "model_h": 21.7,
-   "cls": "height",
-   "center": [
-    -522.6,
-    218.8
-   ],
-   "bbox": [
-    -531.1,
-    -512.6,
-    204.6,
-    232.6
-   ]
-  },
-  {
-   "id": "covel_commons_sunset_village#3",
-   "area_m2": 249.2,
-   "err_mean": 3.21,
-   "lidar_h": 18.0,
-   "model_h": 21.21,
-   "cls": "height",
-   "center": [
-    -557.2,
-    210.4
-   ],
-   "bbox": [
-    -573.6,
-    -536.6,
-    200.6,
-    216.6
-   ]
-  },
-  {
    "id": "covel_commons_sunset_village#1",
-   "area_m2": 32.5,
-   "err_mean": 16.04,
-   "lidar_h": 4.32,
-   "model_h": 20.35,
+   "area_m2": 208.0,
+   "err_mean": -2.28,
+   "lidar_h": 8.46,
+   "model_h": 6.18,
    "cls": "height",
    "center": [
-    -528.0,
-    202.1
-   ],
-   "bbox": [
-    -531.6,
-    -523.6,
-    198.6,
-    205.1
-   ]
-  },
-  {
-   "id": "covel_commons_sunset_village#8",
-   "area_m2": 124.2,
-   "err_mean": 3.67,
-   "lidar_h": 18.18,
-   "model_h": 21.86,
-   "cls": "height",
-   "center": [
-    -549.7,
-    231.3
-   ],
-   "bbox": [
-    -560.1,
-    -535.6,
-    226.6,
-    235.1
-   ]
-  },
-  {
-   "id": "covel_commons_sunset_village#2",
-   "area_m2": 234.5,
-   "err_mean": 1.82,
-   "lidar_h": 9.63,
-   "model_h": 11.46,
-   "cls": "height",
-   "center": [
-    -587.5,
+    -588.4,
     212.9
    ],
    "bbox": [
@@ -103,79 +31,79 @@
    ]
   },
   {
-   "id": "covel_commons_sunset_village#9",
-   "area_m2": 193.2,
-   "err_mean": 1.57,
-   "lidar_h": 11.45,
-   "model_h": 13.01,
+   "id": "covel_commons_sunset_village#7",
+   "area_m2": 82.2,
+   "err_mean": 3.77,
+   "lidar_h": 18.08,
+   "model_h": 21.85,
    "cls": "height",
    "center": [
-    -569.4,
-    241.7
+    -548.9,
+    231.6
    ],
    "bbox": [
-    -591.1,
-    -554.6,
-    229.6,
-    248.1
+    -559.1,
+    -538.6,
+    228.6,
+    234.6
    ]
   },
   {
    "id": "covel_commons_sunset_village#6",
-   "area_m2": 9.0,
-   "err_mean": 17.57,
-   "lidar_h": 4.19,
-   "model_h": 21.76,
+   "area_m2": 20.2,
+   "err_mean": 12.09,
+   "lidar_h": 9.26,
+   "model_h": 21.35,
    "cls": "height",
    "center": [
-    -514.0,
-    220.9
+    -521.2,
+    226.6
    ],
    "bbox": [
-    -515.1,
-    -513.1,
-    218.6,
-    223.6
+    -525.1,
+    -518.1,
+    223.1,
+    230.1
    ]
   },
   {
-   "id": "covel_commons_sunset_village#5",
-   "area_m2": 10.5,
-   "err_mean": 5.71,
-   "lidar_h": 15.14,
-   "model_h": 20.86,
+   "id": "covel_commons_sunset_village#9",
+   "area_m2": 151.2,
+   "err_mean": -1.16,
+   "lidar_h": 9.68,
+   "model_h": 8.52,
    "cls": "height",
    "center": [
-    -588.5,
-    217.0
+    -570.9,
+    243.6
    ],
    "bbox": [
     -591.1,
-    -585.6,
-    215.6,
-    218.1
+    -554.6,
+    234.1,
+    248.1
    ]
   },
   {
-   "id": "covel_commons_sunset_village#11",
-   "area_m2": 10.5,
-   "err_mean": 3.53,
-   "lidar_h": 17.92,
-   "model_h": 21.45,
+   "id": "covel_commons_sunset_village#2",
+   "area_m2": 41.5,
+   "err_mean": 1.83,
+   "lidar_h": 17.2,
+   "model_h": 19.03,
    "cls": "height",
    "center": [
-    -573.9,
-    235.1
+    -568.2,
+    207.0
    ],
    "bbox": [
-    -576.1,
     -572.1,
-    233.1,
-    237.6
+    -565.1,
+    200.6,
+    211.6
    ]
   },
   {
-   "id": "covel_commons_sunset_village#12",
+   "id": "covel_commons_sunset_village#10",
    "area_m2": 7.0,
    "err_mean": -4.83,
    "lidar_h": 4.83,
@@ -193,39 +121,75 @@
    ]
   },
   {
-   "id": "covel_commons_sunset_village#10",
-   "area_m2": 9.5,
-   "err_mean": 2.81,
-   "lidar_h": 18.0,
-   "model_h": 20.81,
-   "cls": "height",
-   "center": [
-    -579.2,
-    234.1
-   ],
-   "bbox": [
-    -581.1,
-    -577.1,
-    232.6,
-    235.6
-   ]
-  },
-  {
-   "id": "covel_commons_sunset_village#7",
-   "area_m2": 16.5,
+   "id": "covel_commons_sunset_village#5",
+   "area_m2": 19.5,
    "err_mean": -1.6,
    "lidar_h": 22.25,
    "model_h": 20.65,
    "cls": "height",
    "center": [
-    -572.1,
-    223.4
+    -571.6,
+    223.3
    ],
    "bbox": [
-    -576.1,
-    -568.1,
+    -576.6,
+    -567.1,
     222.1,
     224.6
+   ]
+  },
+  {
+   "id": "covel_commons_sunset_village#8",
+   "area_m2": 11.5,
+   "err_mean": 2.14,
+   "lidar_h": 16.87,
+   "model_h": 19.01,
+   "cls": "height",
+   "center": [
+    -563.8,
+    231.9
+   ],
+   "bbox": [
+    -565.6,
+    -562.1,
+    229.6,
+    233.6
+   ]
+  },
+  {
+   "id": "covel_commons_sunset_village#3",
+   "area_m2": 9.0,
+   "err_mean": 2.72,
+   "lidar_h": 17.02,
+   "model_h": 19.75,
+   "cls": "height",
+   "center": [
+    -587.8,
+    216.2
+   ],
+   "bbox": [
+    -591.1,
+    -584.6,
+    214.1,
+    217.6
+   ]
+  },
+  {
+   "id": "covel_commons_sunset_village#4",
+   "area_m2": 9.5,
+   "err_mean": 0.86,
+   "lidar_h": 11.81,
+   "model_h": 12.66,
+   "cls": "height",
+   "center": [
+    -518.8,
+    217.7
+   ],
+   "bbox": [
+    -519.6,
+    -517.6,
+    215.1,
+    220.6
    ]
   }
  ]

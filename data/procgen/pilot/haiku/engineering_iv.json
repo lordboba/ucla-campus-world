@@ -1,0 +1,8 @@
+{
+  "style": "modern_concrete",
+  "style_args": {"mat": "concrete", "floor_h": 4.2, "window": "punched", "win_w": 1.8, "win_frac": 0.6,
+                 "bands": {"mat": "brick", "h": 0.5, "every": "floor"}},
+  "floors": 8,
+  "walls": {"W": {"mat": "stucco", "window": "ribbon"}},
+  "notes": "Engineering IV is an 8-storey Henry Samueli School block. sv_E and sv_N show pale concrete with pinkish-brown horizontal bands about once per floor, punched dark windows, louvred plant bands under the top floors, and roll-up garage doors at ground level. Applied to the whole building via style_args (concrete, punched windows, brick-coloured bands). sv_W shows cream stucco with dark ribbon glazing and a brick tower on the left, so W uses stucco + ribbon. The Mapillary photo (205815104458937) shows a brick base with the school sign and a cream upper block with ribbon glazing, consistent with W. No photo of the S wall: left at default. Louvres and the brick tower are not expressible in the form."
+}

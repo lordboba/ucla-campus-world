@@ -2,26 +2,26 @@
  "score": {
   "slug": "court_of_sciences_student_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:06:59",
-  "mae": 6.167,
-  "rmse": 6.659,
-  "within_1m": 0.026,
-  "missing_m2": 26.2,
-  "extra_m2": 45.2,
+  "time": "2026-11-30T14:35:59",
+  "mae": 5.8,
+  "rmse": 6.319,
+  "within_1m": 0.03,
+  "missing_m2": 36.2,
+  "extra_m2": 40.5,
   "issues": 2,
-  "issue_m2": 1248.2
+  "issue_m2": 1241.2
  },
  "issues": [
   {
    "id": "court_of_sciences_student_center#1",
-   "area_m2": 1230.0,
-   "err_mean": 6.16,
-   "lidar_h": 2.32,
-   "model_h": 8.47,
+   "area_m2": 1223.0,
+   "err_mean": 5.63,
+   "lidar_h": 2.33,
+   "model_h": 7.96,
    "cls": "height",
    "center": [
-    167.2,
-    -307.1
+    167.3,
+    -307.2
    ],
    "bbox": [
     150.7,
@@ -33,9 +33,9 @@
   {
    "id": "court_of_sciences_student_center#2",
    "area_m2": 18.2,
-   "err_mean": -0.88,
+   "err_mean": -0.89,
    "lidar_h": 2.14,
-   "model_h": 1.27,
+   "model_h": 1.26,
    "cls": "height",
    "center": [
     146.4,

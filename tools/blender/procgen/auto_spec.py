@@ -5,12 +5,14 @@
 Layers (later wins):
   params/<slug>.json      lidar-derived massing (derive_params.py): footprint shift, parts, eaves, roofs
   styles.json             {slug: style name}; a style turns a part's height into a register stack
-  overrides/<slug>.json   touch-ups as data: {"style": ..., "style_args": {...}, "slug": ...,
-                          "parts": {"p0": {"eave": 18.6, "roof": "hip", "pitch": 0.51}, "tower1": null}}
-                          (null drops a part). Nothing here is edited by hand in Blender.
+  overrides/<slug>.json   the per-building FORM (touch-ups as data; see procgen/FORM.md):
+                          style, style_args (facade params for every wall), floors, walls {facing: params},
+                          parts {name: {eave, roof, pitch} | null}, add_parts [...], kit [...].
+                          Nothing here is edited by hand in Blender.
 """
 
 import json
+import math
 import os
 
 from ucla_arch import *
@@ -22,7 +24,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(PARAMS)))   # data/procge
 P = json.load(open(PARAMS))
 slug0 = P['slug']
 O = {}
-op = os.path.join(ROOT, 'overrides', slug0 + '.json')
+op = os.environ.get('PROCGEN_OVERRIDES') or os.path.join(ROOT, 'overrides', slug0 + '.json')   # pilot: per-agent form
 if os.path.exists(op):
     O = json.load(open(op))
 styles = json.load(open(os.path.join(ROOT, 'styles.json'))) if os.path.exists(os.path.join(ROOT, 'styles.json')) else {}
@@ -59,7 +61,7 @@ def guess_style(P):
     if _HOUSING.search(name):
         return 'modern_stucco'
     if _MEDICAL.search(name):
-        return 'glass_curtain'
+        return 'modern_stucco'   # photo review: the medical buildings are stone/panel-clad, not curtain wall
     return 'modern_brick'
 
 
@@ -99,21 +101,6 @@ def romanesque(eave, roof):
     return regs
 
 
-def modern_brick(eave, roof, floor_h=None, win_w=None):
-    """Post-war brick: storeys of ~4 m, a band of rect windows per storey, flat roof + parapet."""
-    floor_h = floor_h or SARGS.get('floor_h', 4.0)
-    win_w = win_w or SARGS.get('win_w', 2.2)
-    top = eave - (0.9 if roof == 'flat' else 0.3)
-    n = max(1, round(top / floor_h))
-    fh = top / n
-    wins = [Win(win_w, i * fh + 0.95, i * fh + fh - 0.55, kind='rect', sill=True, d=0.22) for i in range(n)]
-    regs = [Wall(0, top, 'brick', per_bay=wins)]
-    for i in range(1, n):
-        regs.append(Course(i * fh - 0.12, i * fh + 0.06, proj=0.05))
-    regs.append(Parapet(top, eave) if roof == 'flat' else Cornice(top, eave, corbels=False, proj=0.25))
-    return regs
-
-
 def tower(eave, roof, roof_z=None):
     if roof_z is not None and roof_z < eave - 0.3:   # flat roof behind a parapet
         return [Wall(0, roof_z, STYLE_TOWER_MAT), Course(roof_z - 0.3, roof_z), Parapet(roof_z, eave)]
@@ -138,48 +125,75 @@ def collegiate_gothic(eave, roof):
     return regs
 
 
-def modern_concrete(eave, roof):
-    """Post-war concrete (Bunche, Boelter, Math Sciences): ribbon windows per storey between
-    concrete spandrels, flat roof + parapet."""
-    top = eave - 1.0
-    n = max(1, round(top / 4.2))
-    fh = top / n
-    wins = [Win(3.2, i * fh + 1.0, i * fh + fh - 0.7, kind='rect', sill=False, d=0.25) for i in range(n)]
-    return [Wall(0, top, 'concrete', per_bay=wins), Parapet(top, eave, mat='concrete', coping=0.1)]
+PRESETS = {
+    # post-war brick: ~4 m storeys, punched windows, a thin course at each floor
+    'modern_brick': dict(mat='brick', floor_h=4.0, window='punched', win_w=2.2, win_frac=0.62, sill=True,
+                         floor_course='stone'),
+    # post-war concrete: ribbon windows between spandrels
+    'modern_concrete': dict(mat='concrete', floor_h=4.2, window='ribbon', win_frac=0.55, parapet_mat='concrete'),
+    # pale stucco / stone panels: residence halls, Campbell, Ackerman, medical offices
+    'modern_stucco': dict(mat='stucco', floor_h=3.3, window='punched', win_w=1.6, win_frac=0.6, parapet_mat='stucco'),
+    # glass curtain wall with a dark spandrel per floor
+    'glass_curtain': dict(mat='glass', floor_h=4.0, window='none', spandrel='spandrel', parapet_mat='spandrel'),
+}
 
 
-def modern_stucco(eave, roof):
-    """Pale stucco / panel walls (the residence halls, Campbell, Ackerman, Reagan): punched
-    rectangular windows per 3.3 m storey, a thin parapet."""
-    top = eave - (0.7 if roof == 'flat' else 0.3)
-    n = max(1, round(top / 3.3))
+def modern(eave, roof, F):
+    """The parametric post-war facade every modern preset (and the per-wall form) goes through.
+    F keys: mat, floor_h | floors, window (punched | ribbon | tall | none), win_w, win_frac, sill,
+    base {mat, h}, bands {mat, h, every ('floor' | metres), offset}, ground ('glazed'), floor_course,
+    spandrel, parapet_mat."""
+    top = eave - (0.8 if roof == 'flat' else 0.3)
+    n = int(F['floors']) if F.get('floors') else max(1, round(top / F.get('floor_h', 4.0)))
     fh = top / n
-    wins = [Win(1.6, i * fh + 0.9, i * fh + fh - 0.6, kind='rect', sill=False, d=0.18) for i in range(n)]
-    regs = [Wall(0, top, 'stucco', per_bay=wins)]
-    regs.append(Parapet(top, eave, mat='stucco', coping=0.08) if roof == 'flat' else Cornice(top, eave, corbels=False, proj=0.2, mat='stucco'))
+    bay = F.get('bay', 3.9)
+    kind = F.get('window', 'punched')
+    frac = F.get('win_frac', 0.6)
+    wins = []
+    first = 1 if F.get('ground') == 'glazed' else 0
+    for i in range(first, n):
+        h = fh * frac if kind != 'tall' else fh * 0.8
+        v0 = i * fh + (fh - h) * 0.55
+        if kind == 'punched' or kind == 'tall':
+            wins.append(Win(min(F.get('win_w', 1.8), bay - 0.5), v0, v0 + h, kind='rect', sill=F.get('sill', False), d=0.2))
+        elif kind == 'ribbon':
+            wins.append(Win(bay - 0.35, v0, v0 + h, kind='rect', sill=False, d=0.22))
+    base = F.get('base')
+    regs = []
+    z0 = 0.0
+    if base:
+        regs.append(Wall(0, base['h'], base.get('mat', 'stone')))
+        z0 = base['h']
+        wins = [w for w in wins if w['v0'] >= z0 + 0.1]
+    if F.get('ground') == 'glazed':
+        regs.append(Wall(z0, fh, 'glass'))
+        z0 = fh
+    regs.append(Wall(z0, top, F.get('mat', 'brick'), per_bay=wins))
+    if F.get('spandrel'):
+        for i in range(1, n):
+            regs.append(Course(i * fh - 0.35, i * fh + 0.35, proj=0.04, mat=F['spandrel']))
+    if F.get('floor_course'):
+        for i in range(1, n):
+            regs.append(Course(i * fh - 0.1, i * fh + 0.06, proj=0.04, mat=F['floor_course']))
+    bands = F.get('bands')
+    if bands:
+        step = fh if bands.get('every', 'floor') == 'floor' else float(bands['every'])
+        z = bands.get('offset', 0.0) + step
+        while z < top - 0.3:
+            regs.append(Course(z, z + bands.get('h', 0.25), proj=0.015, mat=bands.get('mat', 'brick'), over=0.0))
+            z += step
+    pm = F.get('parapet_mat', F.get('mat', 'brick'))
+    regs.append(Parapet(top, eave, mat=pm, coping=0.1) if roof == 'flat' else Cornice(top, eave, corbels=False, proj=0.25, mat=pm if pm != 'glass' else 'spandrel'))
     return regs
 
 
-def glass_curtain(eave, roof):
-    """Glass curtain wall (south-campus medical towers, Pauley): glazing with a dark metal spandrel
-    band at every 4 m floor, metal parapet."""
-    top = eave - 0.8
-    n = max(1, round(top / 4.0))
-    fh = top / n
-    regs = [Wall(0, top, 'glass')]
-    for i in range(1, n):
-        regs.append(Course(i * fh - 0.35, i * fh + 0.35, proj=0.04, mat='spandrel'))
-    regs.append(Parapet(top, eave, mat='spandrel', coping=0.05))
-    return regs
-
-
-def lite(eave, roof, style):
-    """Distant version: the same massing and roofs, flat dark window rows, no mouldings."""
-    mat = {'modern_concrete': 'concrete', 'modern_stucco': 'stucco', 'glass_curtain': 'glass'}.get(style, 'brick')
-    if style == 'glass_curtain':
-        return glass_curtain(eave, roof)
+def lite(eave, roof, style, F):
+    """Distant version: the same massing, roofs and storeys; dark window rows, no mouldings."""
+    if style == 'glass_curtain' or F.get('mat') == 'glass':
+        return modern(eave, roof, dict(F, window='none'))
+    mat = F.get('mat') or {'modern_concrete': 'concrete', 'modern_stucco': 'stucco'}.get(style, 'brick')
     top = eave - (0.9 if roof == 'flat' else 0.3)
-    n = max(1, round(top / 4.0))
+    n = int(F['floors']) if F.get('floors') else max(1, round(top / F.get('floor_h', 4.0)))
     fh = top / n
     wins = [Win(2.0, i * fh + 1.0, i * fh + fh - 0.6, kind='rect', fill='dark', d=0.12, mullions=False) for i in range(n)]
     regs = [Wall(0, top, mat, per_bay=wins)]
@@ -187,9 +201,40 @@ def lite(eave, roof, style):
     return regs
 
 
-STYLES = dict(romanesque=romanesque, modern_brick=modern_brick, collegiate_gothic=collegiate_gothic,
-              modern_concrete=modern_concrete, modern_stucco=modern_stucco, glass_curtain=glass_curtain)
-style_fn = STYLES[STYLE] if LOD == 'near' else (lambda e, r: lite(e, r, STYLE))
+CLASSIC = dict(romanesque=romanesque, collegiate_gothic=collegiate_gothic)
+WALLS = O.get('walls', {})        # per-wall form: {"S": {"floors": 3, "window": "ribbon", ...}}
+
+
+def facade_params(facing=None):
+    F = dict(PRESETS.get(STYLE, PRESETS['modern_brick']))
+    F.update({k: v for k, v in SARGS.items() if k not in ('tower_mat',)})
+    if O.get('floors'):
+        F['floors'] = O['floors']
+    if facing and facing in WALLS:
+        F.update(WALLS[facing])
+    return F
+
+
+def registers_for(eave, roof, facing=None):
+    F = facade_params(facing)
+    if LOD != 'near':
+        return lite(eave, roof, STYLE, F)
+    if STYLE in CLASSIC and not (facing and facing in WALLS):
+        return CLASSIC[STYLE](eave, roof)
+    return modern(eave, roof, F)
+
+
+def _facing_fn(poly, eave, roof):
+    """Part registers as a function of the edge, so each wall can follow its own form entry."""
+    poly = geom.ccw([tuple(q) for q in poly])
+
+    def regs(edge):
+        i = edge['i']
+        (ax, ay), (bx, by) = poly[i], poly[(i + 1) % len(poly)]
+        L = math.hypot(bx - ax, by - ay) or 1.0
+        label, _ = site_data.facing((by - ay) / L, -(bx - ax) / L)
+        return registers_for(eave, roof, label)
+    return regs
 
 # ---------------------------------------------------------------------------------------- parts
 parts, towers = [], []
@@ -205,8 +250,8 @@ for p in P['parts'] + O.get('add_parts', []):
         continue
     roof = p['roof'] if p['roof'] in ('hip', 'gable', 'flat') else 'flat'
     eave = float(p['eave'])
-    regs = style_fn(eave, roof)
-    parts.append(Part(p['name'], p['poly'], eave if roof != 'flat' else eave, regs, roof=roof,
+    regs = _facing_fn(p['poly'], eave, roof)
+    parts.append(Part(p['name'], p['poly'], eave, regs, roof=roof,
                       pitch=p.get('pitch') or 0.5095, bay=SARGS.get('bay', 3.9)))
 b.parts(parts)
 
@@ -224,7 +269,14 @@ for t in towers:
     else:
         b.flat_roof(poly, t.get('roof_z', top - 0.4))
 
-print('PROCGEN style=%s lod=%s parts=%d towers=%d overrides=%s' % (STYLE, LOD, len(parts), len(towers), bool(O)))
+# ---------------------------------------------------------------------------------------- kit
+if O.get('kit') and LOD == 'near':
+    from procgen import kit as _kit
+    _by = {p['name']: p for p in P['parts'] + O.get('add_parts', [])}
+    for _item in O['kit']:
+        _kit.place(b, _item, _by)
+
+print('PROCGEN style=%s lod=%s parts=%d towers=%d overrides=%s kit=%d' % (STYLE, LOD, len(parts), len(towers), bool(O), len(O.get('kit', []))))
 
 # ---------------------------------------------------------------------------------------- patches
 # Hand geometry made in the live Blender (procgen_patch/<slug>, saved by live.save_patches) joins

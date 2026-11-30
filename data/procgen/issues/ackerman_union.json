@@ -2,90 +2,36 @@
  "score": {
   "slug": "ackerman_union",
   "label": "campus-v2",
-  "time": "2026-11-30T14:06:52",
-  "mae": 1.774,
-  "rmse": 3.997,
-  "within_1m": 0.754,
-  "missing_m2": 384.0,
+  "time": "2026-11-30T14:35:52",
+  "mae": 2.034,
+  "rmse": 4.359,
+  "within_1m": 0.731,
+  "missing_m2": 377.2,
   "extra_m2": 2.0,
-  "issues": 27,
-  "issue_m2": 866.9
+  "issues": 25,
+  "issue_m2": 1020.0
  },
  "issues": [
   {
-   "id": "ackerman_union#7",
-   "area_m2": 142.8,
-   "err_mean": -6.02,
-   "lidar_h": 11.02,
-   "model_h": 5.0,
+   "id": "ackerman_union#14",
+   "area_m2": 126.0,
+   "err_mean": 9.29,
+   "lidar_h": 11.7,
+   "model_h": 21.0,
    "cls": "height",
    "center": [
-    12.5,
-    -74.1
-   ],
-   "bbox": [
-    9.2,
-    14.2,
-    -95.1,
-    -51.6
-   ]
-  },
-  {
-   "id": "ackerman_union#3",
-   "area_m2": 71.8,
-   "err_mean": 11.17,
-   "lidar_h": 10.22,
-   "model_h": 21.39,
-   "cls": "height",
-   "center": [
-    5.7,
-    -109.7
-   ],
-   "bbox": [
-    -1.2,
-    12.2,
-    -113.1,
-    -105.6
-   ]
-  },
-  {
-   "id": "ackerman_union#5",
-   "area_m2": 26.0,
-   "err_mean": -19.46,
-   "lidar_h": 21.58,
-   "model_h": 2.12,
-   "cls": "height",
-   "center": [
-    13.4,
-    -101.9
-   ],
-   "bbox": [
-    11.2,
-    16.2,
-    -106.1,
-    -96.1
-   ]
-  },
-  {
-   "id": "ackerman_union#15",
-   "area_m2": 21.5,
-   "err_mean": 13.69,
-   "lidar_h": 9.27,
-   "model_h": 22.96,
-   "cls": "height",
-   "center": [
-    -55.9,
-    -56.1
+    -55.0,
+    -51.2
    ],
    "bbox": [
     -60.2,
-    -51.8,
+    -46.2,
     -58.6,
-    -53.1
+    -45.1
    ]
   },
   {
-   "id": "ackerman_union#23",
+   "id": "ackerman_union#21",
    "area_m2": 25.0,
    "err_mean": -8.88,
    "lidar_h": 8.88,
@@ -103,7 +49,7 @@
    ]
   },
   {
-   "id": "ackerman_union#10",
+   "id": "ackerman_union#9",
    "area_m2": 60.8,
    "err_mean": -3.59,
    "lidar_h": 12.27,
@@ -121,7 +67,7 @@
    ]
   },
   {
-   "id": "ackerman_union#16",
+   "id": "ackerman_union#15",
    "area_m2": 17.8,
    "err_mean": -10.81,
    "lidar_h": 10.81,
@@ -139,9 +85,9 @@
    ]
   },
   {
-   "id": "ackerman_union#25",
+   "id": "ackerman_union#23",
    "area_m2": 64.0,
-   "err_mean": -2.87,
+   "err_mean": -2.86,
    "lidar_h": 15.62,
    "model_h": 12.76,
    "cls": "height",
@@ -157,15 +103,15 @@
    ]
   },
   {
-   "id": "ackerman_union#14",
-   "area_m2": 36.0,
-   "err_mean": 3.63,
-   "lidar_h": 22.64,
-   "model_h": 26.28,
+   "id": "ackerman_union#13",
+   "area_m2": 31.8,
+   "err_mean": 3.59,
+   "lidar_h": 22.66,
+   "model_h": 26.25,
    "cls": "height",
    "center": [
-    -13.5,
-    -53.4
+    -13.4,
+    -52.9
    ],
    "bbox": [
     -14.8,
@@ -175,11 +121,29 @@
    ]
   },
   {
+   "id": "ackerman_union#4",
+   "area_m2": 308.2,
+   "err_mean": 0.36,
+   "lidar_h": 12.24,
+   "model_h": 12.6,
+   "cls": "height",
+   "center": [
+    10.2,
+    -89.1
+   ],
+   "bbox": [
+    -2.2,
+    16.2,
+    -113.1,
+    -51.6
+   ]
+  },
+  {
    "id": "ackerman_union#2",
    "area_m2": 50.5,
-   "err_mean": -1.76,
+   "err_mean": -2.1,
    "lidar_h": 6.08,
-   "model_h": 4.32,
+   "model_h": 3.97,
    "cls": "height",
    "center": [
     -10.6,
@@ -193,7 +157,7 @@
    ]
   },
   {
-   "id": "ackerman_union#22",
+   "id": "ackerman_union#20",
    "area_m2": 9.5,
    "err_mean": -8.69,
    "lidar_h": 8.69,
@@ -211,11 +175,11 @@
    ]
   },
   {
-   "id": "ackerman_union#4",
+   "id": "ackerman_union#5",
    "area_m2": 7.0,
-   "err_mean": 10.91,
+   "err_mean": 11.42,
    "lidar_h": 10.97,
-   "model_h": 21.88,
+   "model_h": 22.39,
    "cls": "height",
    "center": [
     -30.7,
@@ -229,9 +193,9 @@
    ]
   },
   {
-   "id": "ackerman_union#27",
+   "id": "ackerman_union#25",
    "area_m2": 6.5,
-   "err_mean": 8.56,
+   "err_mean": 8.57,
    "lidar_h": 4.19,
    "model_h": 12.75,
    "cls": "height",
@@ -247,43 +211,79 @@
    ]
   },
   {
-   "id": "ackerman_union#19",
-   "area_m2": 12.0,
+   "id": "ackerman_union#1",
+   "area_m2": 178.2,
+   "err_mean": 0.31,
+   "lidar_h": 4.57,
+   "model_h": 4.88,
+   "cls": "height",
+   "center": [
+    -39.6,
+    -111.3
+   ],
+   "bbox": [
+    -43.2,
+    -29.2,
+    -128.6,
+    -90.1
+   ]
+  },
+  {
+   "id": "ackerman_union#17",
+   "area_m2": 11.5,
    "err_mean": 3.96,
    "lidar_h": 22.37,
    "model_h": 26.33,
    "cls": "height",
    "center": [
     -1.5,
-    -44.8
+    -44.9
    ],
    "bbox": [
     -2.2,
     -0.8,
     -48.1,
-    -41.6
+    -42.1
+   ]
+  },
+  {
+   "id": "ackerman_union#12",
+   "area_m2": 13.5,
+   "err_mean": 3.32,
+   "lidar_h": 22.75,
+   "model_h": 26.07,
+   "cls": "height",
+   "center": [
+    -1.2,
+    -59.0
+   ],
+   "bbox": [
+    -1.8,
+    0.2,
+    -63.6,
+    -55.1
    ]
   },
   {
    "id": "ackerman_union#8",
-   "area_m2": 11.5,
+   "area_m2": 10.8,
    "err_mean": 4.0,
    "lidar_h": 22.36,
-   "model_h": 26.37,
+   "model_h": 26.36,
    "cls": "height",
    "center": [
     -1.2,
-    -84.3
+    -84.6
    ],
    "bbox": [
     -1.8,
     -0.8,
     -88.6,
-    -80.1
+    -80.6
    ]
   },
   {
-   "id": "ackerman_union#6",
+   "id": "ackerman_union#7",
    "area_m2": 11.2,
    "err_mean": 3.85,
    "lidar_h": 22.51,
@@ -301,7 +301,7 @@
    ]
   },
   {
-   "id": "ackerman_union#17",
+   "id": "ackerman_union#16",
    "area_m2": 16.0,
    "err_mean": -2.63,
    "lidar_h": 11.31,
@@ -319,25 +319,7 @@
    ]
   },
   {
-   "id": "ackerman_union#13",
-   "area_m2": 12.8,
-   "err_mean": 3.28,
-   "lidar_h": 22.78,
-   "model_h": 26.06,
-   "cls": "height",
-   "center": [
-    -1.2,
-    -58.8
-   ],
-   "bbox": [
-    -1.8,
-    0.2,
-    -63.1,
-    -55.1
-   ]
-  },
-  {
-   "id": "ackerman_union#20",
+   "id": "ackerman_union#18",
    "area_m2": 15.5,
    "err_mean": -2.61,
    "lidar_h": 11.29,
@@ -355,25 +337,7 @@
    ]
   },
   {
-   "id": "ackerman_union#9",
-   "area_m2": 9.2,
-   "err_mean": 3.92,
-   "lidar_h": 22.43,
-   "model_h": 26.35,
-   "cls": "height",
-   "center": [
-    -13.3,
-    -84.9
-   ],
-   "bbox": [
-    -14.2,
-    -12.8,
-    -88.1,
-    -82.1
-   ]
-  },
-  {
-   "id": "ackerman_union#12",
+   "id": "ackerman_union#11",
    "area_m2": 13.0,
    "err_mean": -2.66,
    "lidar_h": 11.34,
@@ -391,11 +355,11 @@
    ]
   },
   {
-   "id": "ackerman_union#26",
+   "id": "ackerman_union#24",
    "area_m2": 6.8,
-   "err_mean": -4.79,
+   "err_mean": -4.77,
    "lidar_h": 16.93,
-   "model_h": 12.14,
+   "model_h": 12.17,
    "cls": "height",
    "center": [
     -10.9,
@@ -409,25 +373,25 @@
    ]
   },
   {
-   "id": "ackerman_union#1",
-   "area_m2": 177.0,
-   "err_mean": 0.17,
-   "lidar_h": 4.52,
-   "model_h": 4.69,
+   "id": "ackerman_union#3",
+   "area_m2": 6.2,
+   "err_mean": 3.86,
+   "lidar_h": 8.84,
+   "model_h": 12.7,
    "cls": "height",
    "center": [
-    -39.6,
-    -111.3
+    -37.0,
+    -113.2
    ],
    "bbox": [
-    -43.2,
-    -29.2,
-    -128.6,
-    -90.1
+    -38.2,
+    -35.2,
+    -114.6,
+    -112.1
    ]
   },
   {
-   "id": "ackerman_union#11",
+   "id": "ackerman_union#10",
    "area_m2": 9.2,
    "err_mean": -2.57,
    "lidar_h": 11.25,
@@ -445,7 +409,7 @@
    ]
   },
   {
-   "id": "ackerman_union#24",
+   "id": "ackerman_union#22",
    "area_m2": 7.2,
    "err_mean": -3.24,
    "lidar_h": 3.24,
@@ -463,7 +427,25 @@
    ]
   },
   {
-   "id": "ackerman_union#21",
+   "id": "ackerman_union#6",
+   "area_m2": 6.0,
+   "err_mean": 3.88,
+   "lidar_h": 22.48,
+   "model_h": 26.36,
+   "cls": "height",
+   "center": [
+    -12.8,
+    -95.9
+   ],
+   "bbox": [
+    -13.2,
+    -12.2,
+    -98.1,
+    -93.6
+   ]
+  },
+  {
+   "id": "ackerman_union#19",
    "area_m2": 7.8,
    "err_mean": -2.74,
    "lidar_h": 11.42,
@@ -478,24 +460,6 @@
     -40.2,
     -42.6,
     -39.6
-   ]
-  },
-  {
-   "id": "ackerman_union#18",
-   "area_m2": 18.5,
-   "err_mean": -0.86,
-   "lidar_h": 10.94,
-   "model_h": 10.08,
-   "cls": "height",
-   "center": [
-    -49.0,
-    -47.6
-   ],
-   "bbox": [
-    -52.2,
-    -46.2,
-    -49.6,
-    -45.6
    ]
   }
  ]

@@ -2,79 +2,79 @@
  "score": {
   "slug": "sproul_landing",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:35",
-  "mae": 2.664,
-  "rmse": 6.375,
+  "time": "2026-11-30T14:36:33",
+  "mae": 3.333,
+  "rmse": 7.581,
   "within_1m": 0.575,
-  "missing_m2": 266.5,
-  "extra_m2": 0.2,
+  "missing_m2": 267.2,
+  "extra_m2": 1.2,
   "issues": 8,
-  "issue_m2": 316.2
+  "issue_m2": 319.4
  },
  "issues": [
   {
-   "id": "sproul_landing#4",
-   "area_m2": 24.8,
-   "err_mean": -9.42,
-   "lidar_h": 10.19,
-   "model_h": 0.78,
+   "id": "sproul_landing#3",
+   "area_m2": 16.5,
+   "err_mean": -18.73,
+   "lidar_h": 18.73,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
-    -552.7,
-    56.0
+    -532.7,
+    55.7
+   ],
+   "bbox": [
+    -535.6,
+    -530.1,
+    53.8,
+    57.2
+   ]
+  },
+  {
+   "id": "sproul_landing#6",
+   "area_m2": 17.5,
+   "err_mean": 17.45,
+   "lidar_h": 2.42,
+   "model_h": 19.88,
+   "cls": "height",
+   "center": [
+    -599.0,
+    59.9
+   ],
+   "bbox": [
+    -605.1,
+    -592.6,
+    58.8,
+    61.2
+   ]
+  },
+  {
+   "id": "sproul_landing#4",
+   "area_m2": 23.0,
+   "err_mean": -8.71,
+   "lidar_h": 8.71,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -552.6,
+    55.9
    ],
    "bbox": [
     -558.6,
     -546.6,
     54.8,
-    57.8
-   ]
-  },
-  {
-   "id": "sproul_landing#3",
-   "area_m2": 10.8,
-   "err_mean": -15.28,
-   "lidar_h": 15.28,
-   "model_h": 0.0,
-   "cls": "missing_mass",
-   "center": [
-    -532.8,
-    55.1
-   ],
-   "bbox": [
-    -535.1,
-    -530.6,
-    53.8,
-    56.2
-   ]
-  },
-  {
-   "id": "sproul_landing#8",
-   "area_m2": 130.2,
-   "err_mean": -1.17,
-   "lidar_h": 4.01,
-   "model_h": 2.84,
-   "cls": "height",
-   "center": [
-    -542.5,
-    70.7
-   ],
-   "bbox": [
-    -565.1,
-    -522.1,
-    66.2,
-    73.8
+    57.2
    ]
   },
   {
    "id": "sproul_landing#2",
-   "area_m2": 8.2,
-   "err_mean": -14.52,
-   "lidar_h": 14.52,
+   "area_m2": 9.0,
+   "err_mean": -15.42,
+   "lidar_h": 15.42,
    "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
-    -608.8,
+    -608.7,
     50.6
    ],
    "bbox": [
@@ -82,24 +82,6 @@
     -607.6,
     48.2,
     52.8
-   ]
-  },
-  {
-   "id": "sproul_landing#1",
-   "area_m2": 26.8,
-   "err_mean": -4.41,
-   "lidar_h": 6.57,
-   "model_h": 2.16,
-   "cls": "height",
-   "center": [
-    -562.9,
-    51.2
-   ],
-   "bbox": [
-    -567.1,
-    -560.1,
-    47.8,
-    56.2
    ]
   },
   {
@@ -121,11 +103,47 @@
    ]
   },
   {
-   "id": "sproul_landing#6",
-   "area_m2": 80.2,
-   "err_mean": -0.44,
-   "lidar_h": 7.84,
-   "model_h": 7.4,
+   "id": "sproul_landing#8",
+   "area_m2": 131.8,
+   "err_mean": 0.54,
+   "lidar_h": 4.26,
+   "model_h": 4.81,
+   "cls": "height",
+   "center": [
+    -542.7,
+    70.7
+   ],
+   "bbox": [
+    -565.1,
+    -522.1,
+    66.2,
+    73.8
+   ]
+  },
+  {
+   "id": "sproul_landing#1",
+   "area_m2": 23.8,
+   "err_mean": -2.41,
+   "lidar_h": 3.64,
+   "model_h": 1.23,
+   "cls": "height",
+   "center": [
+    -562.7,
+    51.4
+   ],
+   "bbox": [
+    -567.1,
+    -560.1,
+    47.8,
+    56.2
+   ]
+  },
+  {
+   "id": "sproul_landing#5",
+   "area_m2": 80.8,
+   "err_mean": 0.62,
+   "lidar_h": 7.94,
+   "model_h": 8.56,
    "cls": "height",
    "center": [
     -578.7,
@@ -136,24 +154,6 @@
     -566.6,
     58.2,
     65.2
-   ]
-  },
-  {
-   "id": "sproul_landing#5",
-   "area_m2": 18.2,
-   "err_mean": 1.15,
-   "lidar_h": 3.76,
-   "model_h": 4.91,
-   "cls": "height",
-   "center": [
-    -599.2,
-    59.8
-   ],
-   "bbox": [
-    -605.1,
-    -592.6,
-    57.2,
-    61.2
    ]
   }
  ]

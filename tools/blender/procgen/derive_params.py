@@ -105,13 +105,54 @@ def snap_poly(P, xs, ys, tol=1.3):
     return unary_union(out) if out else None
 
 
+def dominant_angle(poly):
+    sx = sy = 0.0
+    for i in range(len(poly)):
+        (ax, ay), (bx, by) = poly[i], poly[(i + 1) % len(poly)]
+        L = math.hypot(bx - ax, by - ay)
+        if L > 1e-6:
+            t = 4 * math.atan2(by - ay, bx - ax)
+            sx += L * math.cos(t); sy += L * math.sin(t)
+    return math.atan2(sy, sx) / 4
+
+
+def orthogonalize(pts, ang, tol_deg=15.0):
+    """Snap near-axis edges of a traced outline to the building's two axes (rotate, align the
+    shared coordinate of each near-axis edge, rotate back); diagonal edges are left alone."""
+    if len(pts) < 4:
+        return pts
+    c, s_ = math.cos(-ang), math.sin(-ang)
+    q = [[x * c - y * s_, x * s_ + y * c] for x, y in pts]
+    n = len(q)
+    for _ in range(2):
+        for i in range(n):
+            a, b = q[i], q[(i + 1) % n]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            if abs(dx) + abs(dy) < 1e-6:
+                continue
+            d = abs(math.degrees(math.atan2(dy, dx))) % 180
+            if min(d, 180 - d) < tol_deg:
+                m = (a[1] + b[1]) / 2; a[1] = b[1] = m
+            elif abs(d - 90) < tol_deg:
+                m = (a[0] + b[0]) / 2; a[0] = b[0] = m
+    c, s_ = math.cos(ang), math.sin(ang)
+    return [(x * c - y * s_, x * s_ + y * c) for x, y in q]
+
+
+AXIS = [0.0]   # set per building in derive()
+
+
 def as_rings(P, min_area=8.0):
     geoms = P.geoms if isinstance(P, MultiPolygon) else [P]
     rings = []
     for G in geoms:
         if G.geom_type != 'Polygon' or G.area < min_area:
             continue
-        G = G.simplify(0.3)
+        G = G.simplify(0.75)
+        o = orthogonalize(list(G.exterior.coords[:-1]), AXIS[0])
+        G2 = Polygon(o).buffer(0) if len(o) >= 3 else G
+        if G2.geom_type == 'Polygon' and G2.area > 0.8 * G.area:
+            G = G2.simplify(0.2)
         pts = [(round(x, 2), round(y, 2)) for x, y in G.exterior.coords[:-1]]
         if Polygon(pts).exterior.is_ccw is False:
             pts.reverse()
@@ -139,6 +180,7 @@ def derive(slug, massing_dir):
                 best = (sc, float(dx), float(dy))
     shift = (best[1], best[2])
     fp = [(round(x + shift[0], 2), round(y + shift[1], 2)) for x, y in fp0]
+    AXIS[0] = dominant_angle(fp)
     inside = poly_mask(fp, g)
     unknown = ~np.isfinite(h)            # vegetation (masked in lidar_massing) or no returns
     idx = ndimage.distance_transform_edt(unknown, return_distances=False, return_indices=True)
@@ -236,6 +278,10 @@ def derive(slug, massing_dir):
         eave = float(np.median(hf[e])) if e.sum() > 20 else float(np.median(base[m]))
         pitched = (slope[m] > 12) & (slope[m] < 50)
         pf = float(pitched.mean())
+        ring = ndimage.binary_dilation(m, iterations=3) & ~m
+        outer = float((~inside[ring]).mean()) if ring.any() else 0.0
+        if outer < 0.12:
+            pf = 0.0   # does not reach the building's outer wall: rooftop structure, not a roof
         roof, pitch = 'flat', None
         if pf > 0.4:
             asp = aspect[m][pitched]
@@ -285,7 +331,7 @@ def derive(slug, massing_dir):
         # only what is actually kept leaves the main part (taking the traced shape left holes
         # wherever as_rings dropped a sliver or a whole tower)
         if p['poly']:
-            taken.append(unary_union([Polygon(r) for r in p['poly']]))
+            taken.append(unary_union([Polygon(r).buffer(0) for r in p['poly']]))
     rest = FP.difference(unary_union(taken)) if taken else FP
     main['poly'] = as_rings(rest)
     # back to the OSM frame: the game's roads, paths and colliders all use the OSM outlines, so the

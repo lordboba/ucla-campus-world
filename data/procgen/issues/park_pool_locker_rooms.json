@@ -2,14 +2,14 @@
  "score": {
   "slug": "park_pool_locker_rooms",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:24",
-  "mae": 1.09,
-  "rmse": 2.181,
-  "within_1m": 0.604,
-  "missing_m2": 3.5,
+  "time": "2026-11-30T14:36:22",
+  "mae": 1.091,
+  "rmse": 2.178,
+  "within_1m": 0.598,
+  "missing_m2": 3.2,
   "extra_m2": 0.0,
   "issues": 5,
-  "issue_m2": 65.8
+  "issue_m2": 65.2
  },
  "issues": [
   {
@@ -31,10 +31,28 @@
    ]
   },
   {
+   "id": "park_pool_locker_rooms#1",
+   "area_m2": 16.2,
+   "err_mean": -1.6,
+   "lidar_h": 1.6,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -711.7,
+    342.9
+   ],
+   "bbox": [
+    -714.5,
+    -709.5,
+    339.2,
+    346.2
+   ]
+  },
+  {
    "id": "park_pool_locker_rooms#5",
-   "area_m2": 11.8,
-   "err_mean": -2.16,
-   "lidar_h": 2.16,
+   "area_m2": 11.5,
+   "err_mean": -2.17,
+   "lidar_h": 2.17,
    "model_h": 0.0,
    "cls": "height",
    "center": [
@@ -46,42 +64,6 @@
     -741.0,
     361.2,
     365.8
-   ]
-  },
-  {
-   "id": "park_pool_locker_rooms#1",
-   "area_m2": 16.0,
-   "err_mean": -1.59,
-   "lidar_h": 1.59,
-   "model_h": 0.0,
-   "cls": "height",
-   "center": [
-    -711.7,
-    342.8
-   ],
-   "bbox": [
-    -714.5,
-    -709.5,
-    339.2,
-    346.2
-   ]
-  },
-  {
-   "id": "park_pool_locker_rooms#4",
-   "area_m2": 9.0,
-   "err_mean": -2.01,
-   "lidar_h": 2.07,
-   "model_h": 0.06,
-   "cls": "height",
-   "center": [
-    -744.1,
-    358.1
-   ],
-   "bbox": [
-    -745.5,
-    -742.5,
-    356.2,
-    360.2
    ]
   },
   {
@@ -100,6 +82,24 @@
     -721.0,
     344.8,
     346.8
+   ]
+  },
+  {
+   "id": "park_pool_locker_rooms#4",
+   "area_m2": 8.5,
+   "err_mean": -2.0,
+   "lidar_h": 2.0,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -744.2,
+    358.1
+   ],
+   "bbox": [
+    -745.5,
+    -742.5,
+    356.2,
+    360.2
    ]
   }
  ]

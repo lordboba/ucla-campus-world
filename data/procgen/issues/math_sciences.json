@@ -2,50 +2,32 @@
  "score": {
   "slug": "math_sciences",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:20",
-  "mae": 2.108,
-  "rmse": 5.22,
-  "within_1m": 0.733,
-  "missing_m2": 185.2,
-  "extra_m2": 230.2,
-  "issues": 17,
-  "issue_m2": 613.2
+  "time": "2026-11-30T14:36:19",
+  "mae": 1.822,
+  "rmse": 4.707,
+  "within_1m": 0.749,
+  "missing_m2": 186.5,
+  "extra_m2": 229.5,
+  "issues": 18,
+  "issue_m2": 557.8
  },
  "issues": [
   {
    "id": "math_sciences#3",
-   "area_m2": 284.5,
-   "err_mean": 14.17,
-   "lidar_h": 1.99,
-   "model_h": 16.16,
+   "area_m2": 219.5,
+   "err_mean": 14.2,
+   "lidar_h": 1.39,
+   "model_h": 15.59,
    "cls": "height",
    "center": [
-    85.2,
-    -177.4
+    84.4,
+    -179.8
    ],
    "bbox": [
     74.8,
-    99.8,
+    96.8,
     -190.3,
-    -167.3
-   ]
-  },
-  {
-   "id": "math_sciences#16",
-   "area_m2": 20.5,
-   "err_mean": -17.24,
-   "lidar_h": 19.09,
-   "model_h": 1.85,
-   "cls": "height",
-   "center": [
-    132.7,
-    -137.1
-   ],
-   "bbox": [
-    128.8,
-    135.8,
-    -140.8,
-    -133.8
+    -169.8
    ]
   },
   {
@@ -67,11 +49,29 @@
    ]
   },
   {
+   "id": "math_sciences#16",
+   "area_m2": 9.0,
+   "err_mean": -20.07,
+   "lidar_h": 20.07,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    134.8,
+    -138.0
+   ],
+   "bbox": [
+    133.8,
+    135.8,
+    -140.8,
+    -135.3
+   ]
+  },
+  {
    "id": "math_sciences#6",
    "area_m2": 23.2,
-   "err_mean": 5.65,
+   "err_mean": 5.63,
    "lidar_h": 11.95,
-   "model_h": 17.61,
+   "model_h": 17.58,
    "cls": "height",
    "center": [
     56.1,
@@ -85,33 +85,33 @@
    ]
   },
   {
-   "id": "math_sciences#7",
-   "area_m2": 8.0,
-   "err_mean": 16.28,
-   "lidar_h": 3.55,
-   "model_h": 19.84,
+   "id": "math_sciences#17",
+   "area_m2": 8.5,
+   "err_mean": -14.3,
+   "lidar_h": 17.85,
+   "model_h": 3.55,
    "cls": "height",
    "center": [
-    105.2,
-    -168.5
+    130.2,
+    -135.8
    ],
    "bbox": [
-    102.8,
-    107.8,
-    -169.8,
-    -167.3
+    128.8,
+    132.2,
+    -137.8,
+    -133.8
    ]
   },
   {
    "id": "math_sciences#1",
-   "area_m2": 14.5,
-   "err_mean": 7.68,
-   "lidar_h": 10.35,
-   "model_h": 18.03,
+   "area_m2": 13.5,
+   "err_mean": 6.72,
+   "lidar_h": 11.11,
+   "model_h": 17.83,
    "cls": "height",
    "center": [
     56.1,
-    -186.8
+    -186.6
    ],
    "bbox": [
     55.2,
@@ -139,29 +139,11 @@
    ]
   },
   {
-   "id": "math_sciences#13",
-   "area_m2": 10.5,
-   "err_mean": -8.03,
-   "lidar_h": 12.4,
-   "model_h": 4.36,
-   "cls": "height",
-   "center": [
-    117.9,
-    -145.4
-   ],
-   "bbox": [
-    115.8,
-    119.2,
-    -147.3,
-    -142.3
-   ]
-  },
-  {
    "id": "math_sciences#5",
    "area_m2": 79.0,
-   "err_mean": 1.03,
+   "err_mean": -0.84,
    "lidar_h": 3.28,
-   "model_h": 4.31,
+   "model_h": 2.44,
    "cls": "height",
    "center": [
     135.6,
@@ -175,25 +157,61 @@
    ]
   },
   {
-   "id": "math_sciences#17",
-   "area_m2": 8.5,
-   "err_mean": -8.65,
-   "lidar_h": 8.65,
-   "model_h": 0.0,
-   "cls": "missing_mass",
+   "id": "math_sciences#12",
+   "area_m2": 10.5,
+   "err_mean": -6.11,
+   "lidar_h": 12.4,
+   "model_h": 6.29,
+   "cls": "height",
    "center": [
-    124.3,
-    -134.9
+    117.9,
+    -145.4
+   ],
+   "bbox": [
+    115.8,
+    119.2,
+    -147.3,
+    -142.3
+   ]
+  },
+  {
+   "id": "math_sciences#18",
+   "area_m2": 10.0,
+   "err_mean": -6.03,
+   "lidar_h": 8.57,
+   "model_h": 2.54,
+   "cls": "height",
+   "center": [
+    124.4,
+    -135.1
    ],
    "bbox": [
     122.2,
     126.2,
-    -135.8,
+    -136.3,
     -133.8
    ]
   },
   {
-   "id": "math_sciences#8",
+   "id": "math_sciences#9",
+   "area_m2": 19.2,
+   "err_mean": -2.24,
+   "lidar_h": 24.91,
+   "model_h": 22.67,
+   "cls": "height",
+   "center": [
+    101.0,
+    -156.8
+   ],
+   "bbox": [
+    98.8,
+    103.2,
+    -159.3,
+    -154.3
+   ]
+  },
+  {
+   "id": "math_sciences#7",
    "area_m2": 10.5,
    "err_mean": -2.84,
    "lidar_h": 22.66,
@@ -208,24 +226,6 @@
     101.2,
     -166.3,
     -163.3
-   ]
-  },
-  {
-   "id": "math_sciences#9",
-   "area_m2": 12.0,
-   "err_mean": 2.44,
-   "lidar_h": 20.6,
-   "model_h": 23.03,
-   "cls": "height",
-   "center": [
-    119.2,
-    -157.0
-   ],
-   "bbox": [
-    118.8,
-    119.8,
-    -161.3,
-    -152.8
    ]
   },
   {
@@ -247,21 +247,21 @@
    ]
   },
   {
-   "id": "math_sciences#12",
-   "area_m2": 8.8,
-   "err_mean": 1.85,
-   "lidar_h": 23.88,
-   "model_h": 25.73,
+   "id": "math_sciences#8",
+   "area_m2": 13.5,
+   "err_mean": -1.71,
+   "lidar_h": 24.71,
+   "model_h": 23.0,
    "cls": "height",
    "center": [
-    127.5,
-    -156.1
+    129.8,
+    -158.7
    ],
    "bbox": [
-    125.2,
-    129.8,
-    -156.8,
-    -155.3
+    127.8,
+    131.8,
+    -160.3,
+    -156.8
    ]
   },
   {
@@ -301,11 +301,29 @@
    ]
   },
   {
+   "id": "math_sciences#13",
+   "area_m2": 8.2,
+   "err_mean": -0.87,
+   "lidar_h": 6.6,
+   "model_h": 5.73,
+   "cls": "height",
+   "center": [
+    62.2,
+    -143.4
+   ],
+   "bbox": [
+    61.2,
+    63.2,
+    -145.8,
+    -140.8
+   ]
+  },
+  {
    "id": "math_sciences#10",
    "area_m2": 8.0,
    "err_mean": -0.86,
    "lidar_h": 3.39,
-   "model_h": 2.53,
+   "model_h": 2.52,
    "cls": "height",
    "center": [
     179.3,

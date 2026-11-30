@@ -2,50 +2,50 @@
  "score": {
   "slug": "sunset_canyon_recreation_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:36",
-  "mae": 1.734,
-  "rmse": 4.247,
-  "within_1m": 0.718,
-  "missing_m2": 69.0,
-  "extra_m2": 3.8,
+  "time": "2026-11-30T14:36:35",
+  "mae": 1.696,
+  "rmse": 4.211,
+  "within_1m": 0.717,
+  "missing_m2": 64.8,
+  "extra_m2": 3.0,
   "issues": 2,
-  "issue_m2": 66.6
+  "issue_m2": 65.0
  },
  "issues": [
   {
    "id": "sunset_canyon_recreation_center#2",
-   "area_m2": 59.8,
-   "err_mean": -3.04,
+   "area_m2": 56.8,
+   "err_mean": -3.02,
    "lidar_h": 5.3,
-   "model_h": 2.26,
+   "model_h": 2.28,
    "cls": "height",
    "center": [
-    -738.3,
-    408.0
+    -738.5,
+    408.2
    ],
    "bbox": [
     -742.4,
-    -732.9,
+    -733.4,
     400.8,
     415.2
    ]
   },
   {
    "id": "sunset_canyon_recreation_center#1",
-   "area_m2": 6.8,
-   "err_mean": 2.29,
-   "lidar_h": 7.84,
-   "model_h": 10.14,
+   "area_m2": 8.2,
+   "err_mean": 1.84,
+   "lidar_h": 7.7,
+   "model_h": 9.54,
    "cls": "height",
    "center": [
-    -715.9,
-    397.7
+    -716.1,
+    398.5
    ],
    "bbox": [
-    -716.9,
+    -717.4,
     -714.9,
-    395.8,
-    399.2
+    396.2,
+    400.8
    ]
   }
  ]

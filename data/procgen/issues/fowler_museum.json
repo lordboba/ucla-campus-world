@@ -2,22 +2,22 @@
  "score": {
   "slug": "fowler_museum",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:07",
-  "mae": 0.946,
-  "rmse": 2.8,
+  "time": "2026-11-30T14:36:07",
+  "mae": 0.938,
+  "rmse": 2.78,
   "within_1m": 0.84,
-  "missing_m2": 144.8,
+  "missing_m2": 140.8,
   "extra_m2": 45.8,
   "issues": 9,
-  "issue_m2": 219.8
+  "issue_m2": 219.1
  },
  "issues": [
   {
    "id": "fowler_museum#5",
-   "area_m2": 56.2,
-   "err_mean": -10.05,
-   "lidar_h": 10.14,
-   "model_h": 0.09,
+   "area_m2": 55.5,
+   "err_mean": -10.01,
+   "lidar_h": 10.15,
+   "model_h": 0.14,
    "cls": "missing_mass",
    "center": [
     104.2,
@@ -159,9 +159,9 @@
   {
    "id": "fowler_museum#6",
    "area_m2": 7.2,
-   "err_mean": 4.75,
+   "err_mean": 4.74,
    "lidar_h": 5.16,
-   "model_h": 9.91,
+   "model_h": 9.9,
    "cls": "height",
    "center": [
     53.5,

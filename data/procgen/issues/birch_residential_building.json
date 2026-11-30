@@ -2,44 +2,62 @@
  "score": {
   "slug": "birch_residential_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:06:53",
-  "mae": 2.351,
-  "rmse": 5.537,
-  "within_1m": 0.611,
-  "missing_m2": 24.2,
-  "extra_m2": 48.5,
-  "issues": 9,
-  "issue_m2": 110.1
+  "time": "2026-11-30T14:35:53",
+  "mae": 2.38,
+  "rmse": 5.443,
+  "within_1m": 0.578,
+  "missing_m2": 22.5,
+  "extra_m2": 46.8,
+  "issues": 11,
+  "issue_m2": 181.5
  },
  "issues": [
   {
-   "id": "birch_residential_building#9",
-   "area_m2": 11.0,
-   "err_mean": 20.76,
-   "lidar_h": 0.54,
-   "model_h": 21.3,
-   "cls": "extra_mass",
+   "id": "birch_residential_building#11",
+   "area_m2": 13.8,
+   "err_mean": 18.44,
+   "lidar_h": 3.07,
+   "model_h": 21.5,
+   "cls": "height",
    "center": [
-    -606.0,
-    -41.4
+    -605.9,
+    -41.9
    ],
    "bbox": [
     -608.6,
-    -603.6,
-    -43.5,
+    -603.1,
+    -44.5,
     -39.0
    ]
   },
   {
+   "id": "birch_residential_building#1",
+   "area_m2": 72.0,
+   "err_mean": 2.77,
+   "lidar_h": 21.42,
+   "model_h": 24.2,
+   "cls": "height",
+   "center": [
+    -599.4,
+    -79.8
+   ],
+   "bbox": [
+    -605.1,
+    -594.1,
+    -86.0,
+    -74.0
+   ]
+  },
+  {
    "id": "birch_residential_building#5",
-   "area_m2": 9.5,
-   "err_mean": 18.39,
-   "lidar_h": 2.76,
+   "area_m2": 10.0,
+   "err_mean": 18.48,
+   "lidar_h": 2.67,
    "model_h": 21.15,
    "cls": "height",
    "center": [
-    -610.4,
-    -60.4
+    -610.3,
+    -60.5
    ],
    "bbox": [
     -613.1,
@@ -49,47 +67,47 @@
    ]
   },
   {
-   "id": "birch_residential_building#8",
-   "area_m2": 8.0,
-   "err_mean": 21.05,
-   "lidar_h": 0.0,
-   "model_h": 21.05,
-   "cls": "extra_mass",
+   "id": "birch_residential_building#10",
+   "area_m2": 32.5,
+   "err_mean": 5.25,
+   "lidar_h": 17.9,
+   "model_h": 23.15,
+   "cls": "height",
    "center": [
-    -599.3,
-    -46.2
+    -613.7,
+    -41.6
    ],
    "bbox": [
-    -601.1,
-    -597.6,
-    -48.0,
-    -44.5
+    -618.1,
+    -609.6,
+    -44.5,
+    -38.0
    ]
   },
   {
-   "id": "birch_residential_building#1",
-   "area_m2": 45.5,
-   "err_mean": 2.46,
-   "lidar_h": 21.64,
-   "model_h": 24.1,
-   "cls": "height",
+   "id": "birch_residential_building#9",
+   "area_m2": 7.0,
+   "err_mean": 21.16,
+   "lidar_h": 0.0,
+   "model_h": 21.16,
+   "cls": "extra_mass",
    "center": [
-    -600.2,
-    -82.6
+    -599.5,
+    -46.0
    ],
    "bbox": [
-    -604.1,
-    -595.1,
-    -89.0,
-    -78.0
+    -601.1,
+    -598.1,
+    -47.5,
+    -44.5
    ]
   },
   {
    "id": "birch_residential_building#4",
    "area_m2": 9.2,
-   "err_mean": -10.09,
+   "err_mean": -5.57,
    "lidar_h": 12.34,
-   "model_h": 2.25,
+   "model_h": 6.77,
    "cls": "height",
    "center": [
     -608.8,
@@ -104,50 +122,50 @@
   },
   {
    "id": "birch_residential_building#6",
-   "area_m2": 6.5,
-   "err_mean": 3.61,
-   "lidar_h": 20.97,
-   "model_h": 24.57,
+   "area_m2": 7.0,
+   "err_mean": 3.46,
+   "lidar_h": 21.14,
+   "model_h": 24.59,
    "cls": "height",
    "center": [
     -599.6,
-    -56.7
+    -56.8
    ],
    "bbox": [
     -601.1,
     -598.1,
-    -58.0,
+    -58.5,
     -55.0
    ]
   },
   {
    "id": "birch_residential_building#3",
-   "area_m2": 7.0,
-   "err_mean": 2.07,
-   "lidar_h": 22.61,
-   "model_h": 24.68,
+   "area_m2": 8.0,
+   "err_mean": 2.05,
+   "lidar_h": 22.55,
+   "model_h": 24.6,
    "cls": "height",
    "center": [
-    -599.7,
-    -71.8
+    -600.0,
+    -72.3
    ],
    "bbox": [
-    -601.6,
+    -602.1,
     -597.6,
-    -73.0,
-    -71.0
+    -73.5,
+    -71.5
    ]
   },
   {
    "id": "birch_residential_building#2",
-   "area_m2": 7.2,
-   "err_mean": -1.51,
-   "lidar_h": 17.3,
-   "model_h": 15.79,
+   "area_m2": 8.0,
+   "err_mean": 1.88,
+   "lidar_h": 15.84,
+   "model_h": 17.72,
    "cls": "height",
    "center": [
     -608.0,
-    -76.4
+    -76.3
    ],
    "bbox": [
     -609.6,
@@ -157,19 +175,37 @@
    ]
   },
   {
-   "id": "birch_residential_building#7",
-   "area_m2": 6.2,
-   "err_mean": -1.7,
-   "lidar_h": 22.78,
-   "model_h": 21.08,
+   "id": "birch_residential_building#8",
+   "area_m2": 7.5,
+   "err_mean": 1.8,
+   "lidar_h": 22.31,
+   "model_h": 24.11,
    "cls": "height",
    "center": [
-    -623.8,
+    -617.0,
+    -46.1
+   ],
+   "bbox": [
+    -618.6,
+    -615.6,
+    -48.0,
+    -44.0
+   ]
+  },
+  {
+   "id": "birch_residential_building#7",
+   "area_m2": 6.5,
+   "err_mean": 0.07,
+   "lidar_h": 21.05,
+   "model_h": 21.12,
+   "cls": "height",
+   "center": [
+    -623.9,
     -47.9
    ],
    "bbox": [
-    -625.1,
-    -621.6,
+    -625.6,
+    -622.1,
     -49.5,
     -46.5
    ]

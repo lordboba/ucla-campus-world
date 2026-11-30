@@ -2,18 +2,18 @@
  "score": {
   "slug": "franz_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:08",
-  "mae": 1.29,
-  "rmse": 3.604,
-  "within_1m": 0.797,
-  "missing_m2": 96.5,
-  "extra_m2": 1.8,
-  "issues": 13,
-  "issue_m2": 205.9
+  "time": "2026-11-30T14:36:07",
+  "mae": 1.394,
+  "rmse": 3.796,
+  "within_1m": 0.791,
+  "missing_m2": 95.2,
+  "extra_m2": 2.2,
+  "issues": 15,
+  "issue_m2": 222.2
  },
  "issues": [
   {
-   "id": "franz_hall#12",
+   "id": "franz_hall#14",
    "area_m2": 16.2,
    "err_mean": -16.33,
    "lidar_h": 16.33,
@@ -31,19 +31,19 @@
    ]
   },
   {
-   "id": "franz_hall#10",
-   "area_m2": 18.2,
-   "err_mean": 9.17,
-   "lidar_h": 6.03,
-   "model_h": 15.19,
+   "id": "franz_hall#12",
+   "area_m2": 19.0,
+   "err_mean": 8.95,
+   "lidar_h": 6.14,
+   "model_h": 15.09,
    "cls": "height",
    "center": [
-    225.3,
+    225.4,
     -138.8
    ],
    "bbox": [
     222.4,
-    227.9,
+    228.4,
     -140.6,
     -136.6
    ]
@@ -53,7 +53,7 @@
    "area_m2": 18.5,
    "err_mean": 8.45,
    "lidar_h": 6.03,
-   "model_h": 14.49,
+   "model_h": 14.48,
    "cls": "height",
    "center": [
     274.6,
@@ -67,7 +67,7 @@
    ]
   },
   {
-   "id": "franz_hall#8",
+   "id": "franz_hall#9",
    "area_m2": 32.0,
    "err_mean": -4.34,
    "lidar_h": 7.53,
@@ -85,7 +85,7 @@
    ]
   },
   {
-   "id": "franz_hall#13",
+   "id": "franz_hall#15",
    "area_m2": 10.2,
    "err_mean": -12.47,
    "lidar_h": 12.47,
@@ -103,21 +103,39 @@
    ]
   },
   {
-   "id": "franz_hall#3",
-   "area_m2": 18.0,
-   "err_mean": -6.15,
-   "lidar_h": 11.22,
-   "model_h": 5.07,
+   "id": "franz_hall#10",
+   "area_m2": 8.2,
+   "err_mean": 12.51,
+   "lidar_h": 1.58,
+   "model_h": 14.1,
    "cls": "height",
    "center": [
-    206.0,
-    -154.3
+    225.2,
+    -146.2
+   ],
+   "bbox": [
+    222.9,
+    227.9,
+    -147.6,
+    -145.6
+   ]
+  },
+  {
+   "id": "franz_hall#3",
+   "area_m2": 17.0,
+   "err_mean": -5.99,
+   "lidar_h": 11.14,
+   "model_h": 5.14,
+   "cls": "height",
+   "center": [
+    206.1,
+    -154.6
    ],
    "bbox": [
     205.4,
     207.4,
     -160.6,
-    -149.1
+    -149.6
    ]
   },
   {
@@ -139,25 +157,25 @@
    ]
   },
   {
-   "id": "franz_hall#5",
-   "area_m2": 29.0,
-   "err_mean": 2.1,
-   "lidar_h": 14.78,
-   "model_h": 16.88,
+   "id": "franz_hall#7",
+   "area_m2": 11.2,
+   "err_mean": 5.75,
+   "lidar_h": 5.19,
+   "model_h": 10.95,
    "cls": "height",
    "center": [
-    197.1,
-    -152.1
+    221.1,
+    -149.8
    ],
    "bbox": [
-    196.4,
-    197.9,
-    -160.1,
-    -143.1
+    217.4,
+    223.4,
+    -152.1,
+    -148.6
    ]
   },
   {
-   "id": "franz_hall#7",
+   "id": "franz_hall#8",
    "area_m2": 6.8,
    "err_mean": 8.35,
    "lidar_h": 6.05,
@@ -193,43 +211,61 @@
    ]
   },
   {
-   "id": "franz_hall#2",
-   "area_m2": 10.2,
-   "err_mean": 2.91,
-   "lidar_h": 14.74,
-   "model_h": 17.66,
+   "id": "franz_hall#13",
+   "area_m2": 11.8,
+   "err_mean": -4.49,
+   "lidar_h": 4.49,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    201.7,
+    -134.2
+   ],
+   "bbox": [
+    198.4,
+    204.9,
+    -135.1,
+    -133.1
+   ]
+  },
+  {
+   "id": "franz_hall#5",
+   "area_m2": 24.0,
+   "err_mean": 2.16,
+   "lidar_h": 14.72,
+   "model_h": 16.88,
    "cls": "height",
    "center": [
-    203.7,
-    -164.7
+    196.9,
+    -148.2
+   ],
+   "bbox": [
+    195.9,
+    197.9,
+    -154.6,
+    -142.1
+   ]
+  },
+  {
+   "id": "franz_hall#2",
+   "area_m2": 10.5,
+   "err_mean": 2.89,
+   "lidar_h": 14.7,
+   "model_h": 17.59,
+   "cls": "height",
+   "center": [
+    203.9,
+    -164.6
    ],
    "bbox": [
     201.9,
-    205.9,
+    206.4,
     -166.1,
     -163.6
    ]
   },
   {
    "id": "franz_hall#11",
-   "area_m2": 10.0,
-   "err_mean": -2.25,
-   "lidar_h": 2.96,
-   "model_h": 0.7,
-   "cls": "missing_mass",
-   "center": [
-    201.6,
-    -134.0
-   ],
-   "bbox": [
-    198.4,
-    204.4,
-    -135.1,
-    -133.1
-   ]
-  },
-  {
-   "id": "franz_hall#9",
    "area_m2": 6.0,
    "err_mean": -2.13,
    "lidar_h": 16.53,

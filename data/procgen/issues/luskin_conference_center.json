@@ -2,80 +2,44 @@
  "score": {
   "slug": "luskin_conference_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:18",
-  "mae": 1.949,
-  "rmse": 4.707,
-  "within_1m": 0.766,
-  "missing_m2": 154.0,
-  "extra_m2": 15.5,
-  "issues": 11,
-  "issue_m2": 671.5
+  "time": "2026-11-30T14:36:17",
+  "mae": 1.686,
+  "rmse": 4.741,
+  "within_1m": 0.819,
+  "missing_m2": 149.8,
+  "extra_m2": 17.0,
+  "issues": 13,
+  "issue_m2": 284.5
  },
  "issues": [
   {
    "id": "luskin_conference_center#9",
-   "area_m2": 545.8,
-   "err_mean": 7.97,
-   "lidar_h": 16.3,
-   "model_h": 24.27,
+   "area_m2": 146.0,
+   "err_mean": 13.65,
+   "lidar_h": 7.55,
+   "model_h": 21.21,
    "cls": "height",
    "center": [
-    -185.3,
-    -155.2
+    -194.5,
+    -156.4
    ],
    "bbox": [
     -199.6,
-    -171.6,
+    -186.1,
     -170.1,
-    -144.1
-   ]
-  },
-  {
-   "id": "luskin_conference_center#6",
-   "area_m2": 11.5,
-   "err_mean": 15.57,
-   "lidar_h": 9.9,
-   "model_h": 25.47,
-   "cls": "height",
-   "center": [
-    -185.7,
-    -207.0
-   ],
-   "bbox": [
-    -189.6,
-    -182.1,
-    -207.6,
-    -206.1
-   ]
-  },
-  {
-   "id": "luskin_conference_center#4",
-   "area_m2": 18.2,
-   "err_mean": 8.99,
-   "lidar_h": 15.35,
-   "model_h": 24.34,
-   "cls": "height",
-   "center": [
-    -143.8,
-    -211.2
-   ],
-   "bbox": [
-    -149.6,
-    -138.1,
-    -212.6,
-    -210.1
+    -142.6
    ]
   },
   {
    "id": "luskin_conference_center#5",
-   "area_m2": 16.0,
-   "err_mean": 5.78,
-   "lidar_h": 14.31,
-   "model_h": 20.09,
+   "area_m2": 14.8,
+   "err_mean": 11.01,
+   "lidar_h": 14.37,
+   "model_h": 25.38,
    "cls": "height",
    "center": [
-    -185.4,
-    -210.7
+    -185.2,
+    -210.8
    ],
    "bbox": [
     -189.6,
@@ -85,11 +49,47 @@
    ]
   },
   {
-   "id": "luskin_conference_center#7",
+   "id": "luskin_conference_center#4",
+   "area_m2": 16.8,
+   "err_mean": 6.91,
+   "lidar_h": 15.56,
+   "model_h": 22.47,
+   "cls": "height",
+   "center": [
+    -142.9,
+    -211.3
+   ],
+   "bbox": [
+    -149.1,
+    -137.6,
+    -212.6,
+    -210.6
+   ]
+  },
+  {
+   "id": "luskin_conference_center#8",
+   "area_m2": 11.2,
+   "err_mean": 8.16,
+   "lidar_h": 8.78,
+   "model_h": 16.94,
+   "cls": "height",
+   "center": [
+    -146.0,
+    -173.1
+   ],
+   "bbox": [
+    -146.6,
+    -145.1,
+    -177.1,
+    -169.6
+   ]
+  },
+  {
+   "id": "luskin_conference_center#6",
    "area_m2": 15.5,
-   "err_mean": 4.34,
+   "err_mean": 5.23,
    "lidar_h": 4.22,
-   "model_h": 8.56,
+   "model_h": 9.45,
    "cls": "height",
    "center": [
     -143.6,
@@ -103,11 +103,11 @@
    ]
   },
   {
-   "id": "luskin_conference_center#10",
+   "id": "luskin_conference_center#12",
    "area_m2": 10.8,
-   "err_mean": -4.66,
+   "err_mean": -4.67,
    "lidar_h": 10.22,
-   "model_h": 5.56,
+   "model_h": 5.55,
    "cls": "height",
    "center": [
     -131.8,
@@ -121,7 +121,7 @@
    ]
   },
   {
-   "id": "luskin_conference_center#8",
+   "id": "luskin_conference_center#7",
    "area_m2": 13.5,
    "err_mean": -3.66,
    "lidar_h": 13.99,
@@ -139,11 +139,11 @@
    ]
   },
   {
-   "id": "luskin_conference_center#11",
+   "id": "luskin_conference_center#13",
    "area_m2": 19.0,
-   "err_mean": -2.21,
+   "err_mean": -2.22,
    "lidar_h": 6.26,
-   "model_h": 4.05,
+   "model_h": 4.04,
    "cls": "height",
    "center": [
     -142.1,
@@ -154,6 +154,42 @@
     -138.6,
     -145.1,
     -142.6
+   ]
+  },
+  {
+   "id": "luskin_conference_center#10",
+   "area_m2": 6.2,
+   "err_mean": 6.49,
+   "lidar_h": 19.02,
+   "model_h": 25.51,
+   "cls": "height",
+   "center": [
+    -189.8,
+    -162.1
+   ],
+   "bbox": [
+    -191.6,
+    -187.6,
+    -163.6,
+    -160.6
+   ]
+  },
+  {
+   "id": "luskin_conference_center#11",
+   "area_m2": 9.5,
+   "err_mean": 3.15,
+   "lidar_h": 22.12,
+   "model_h": 25.27,
+   "cls": "height",
+   "center": [
+    -172.1,
+    -157.8
+   ],
+   "bbox": [
+    -172.6,
+    -171.6,
+    -161.1,
+    -154.6
    ]
   },
   {
@@ -195,9 +231,9 @@
   {
    "id": "luskin_conference_center#2",
    "area_m2": 8.0,
-   "err_mean": -0.02,
+   "err_mean": -0.03,
    "lidar_h": 10.16,
-   "model_h": 10.14,
+   "model_h": 10.13,
    "cls": "height",
    "center": [
     -131.6,

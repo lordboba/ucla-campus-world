@@ -2,32 +2,50 @@
  "score": {
   "slug": "strathmore_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:36",
-  "mae": 3.973,
-  "rmse": 7.113,
-  "within_1m": 0.158,
+  "time": "2026-11-30T14:36:34",
+  "mae": 3.939,
+  "rmse": 7.067,
+  "within_1m": 0.162,
   "missing_m2": 19.2,
-  "extra_m2": 81.0,
-  "issues": 1,
-  "issue_m2": 679.2
+  "extra_m2": 79.8,
+  "issues": 2,
+  "issue_m2": 655.3
  },
  "issues": [
   {
    "id": "strathmore_building#1",
-   "area_m2": 679.2,
-   "err_mean": 4.55,
-   "lidar_h": 16.88,
-   "model_h": 21.44,
+   "area_m2": 526.5,
+   "err_mean": 3.13,
+   "lidar_h": 18.43,
+   "model_h": 21.56,
    "cls": "height",
    "center": [
-    -112.0,
-    -300.5
+    -113.9,
+    -301.4
    ],
    "bbox": [
     -119.3,
-    -101.3,
+    -106.3,
     -333.8,
     -264.2
+   ]
+  },
+  {
+   "id": "strathmore_building#2",
+   "area_m2": 128.8,
+   "err_mean": 10.56,
+   "lidar_h": 10.34,
+   "model_h": 20.9,
+   "cls": "height",
+   "center": [
+    -104.7,
+    -293.3
+   ],
+   "bbox": [
+    -108.3,
+    -101.3,
+    -316.8,
+    -267.8
    ]
   }
  ]

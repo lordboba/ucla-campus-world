@@ -2,14 +2,14 @@
  "score": {
   "slug": "jd_morgan_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:13",
-  "mae": 0.923,
-  "rmse": 3.287,
-  "within_1m": 0.85,
-  "missing_m2": 152.2,
-  "extra_m2": 11.8,
+  "time": "2026-11-30T14:36:12",
+  "mae": 0.938,
+  "rmse": 3.346,
+  "within_1m": 0.862,
+  "missing_m2": 160.0,
+  "extra_m2": 12.0,
   "issues": 6,
-  "issue_m2": 94.2
+  "issue_m2": 84.5
  },
  "issues": [
   {
@@ -31,33 +31,15 @@
    ]
   },
   {
-   "id": "jd_morgan_center#3",
-   "area_m2": 27.8,
-   "err_mean": 2.83,
-   "lidar_h": 13.07,
-   "model_h": 15.89,
-   "cls": "height",
-   "center": [
-    -125.2,
-    -25.0
-   ],
-   "bbox": [
-    -128.2,
-    -122.7,
-    -28.8,
-    -21.8
-   ]
-  },
-  {
    "id": "jd_morgan_center#1",
-   "area_m2": 18.2,
-   "err_mean": -3.04,
-   "lidar_h": 3.16,
-   "model_h": 0.12,
+   "area_m2": 17.5,
+   "err_mean": -3.0,
+   "lidar_h": 3.0,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
-    -133.8,
-    -42.7
+    -133.9,
+    -42.6
    ],
    "bbox": [
     -137.2,
@@ -85,11 +67,47 @@
    ]
   },
   {
+   "id": "jd_morgan_center#3",
+   "area_m2": 17.5,
+   "err_mean": 1.04,
+   "lidar_h": 12.97,
+   "model_h": 14.01,
+   "cls": "height",
+   "center": [
+    -124.6,
+    -24.9
+   ],
+   "bbox": [
+    -126.7,
+    -122.7,
+    -27.2,
+    -22.2
+   ]
+  },
+  {
+   "id": "jd_morgan_center#2",
+   "area_m2": 7.5,
+   "err_mean": -2.07,
+   "lidar_h": 13.73,
+   "model_h": 11.66,
+   "cls": "height",
+   "center": [
+    -123.5,
+    -37.0
+   ],
+   "bbox": [
+    -125.7,
+    -121.7,
+    -37.8,
+    -36.2
+   ]
+  },
+  {
    "id": "jd_morgan_center#5",
    "area_m2": 12.8,
-   "err_mean": -1.09,
+   "err_mean": -1.08,
    "lidar_h": 2.76,
-   "model_h": 1.67,
+   "model_h": 1.68,
    "cls": "height",
    "center": [
     -126.4,
@@ -100,24 +118,6 @@
     -122.7,
     -5.8,
     -4.2
-   ]
-  },
-  {
-   "id": "jd_morgan_center#2",
-   "area_m2": 6.2,
-   "err_mean": 1.93,
-   "lidar_h": 10.58,
-   "model_h": 12.52,
-   "cls": "height",
-   "center": [
-    -148.1,
-    -29.5
-   ],
-   "bbox": [
-    -149.7,
-    -146.7,
-    -30.8,
-    -28.2
    ]
   }
  ]

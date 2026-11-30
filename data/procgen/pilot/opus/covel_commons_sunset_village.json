@@ -1,0 +1,7 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.4, "window": "punched", "win_w": 1.5, "win_frac": 0.62,
+                 "bands": {"mat": "brick", "h": 0.3, "every": "floor", "offset": -0.15},
+                 "parapet_mat": "stucco"},
+  "notes": "Only photo: sv_N (N wall, loading-dock side). Cream stucco with thin red-brick bands roughly every half storey (sv_N podium), punched windows ~1.5 m with dark frames, ~3.4 m storeys (4-5 storeys of rooms above a tall dock level). Material/bands applied building-wide because the same treatment wraps the visible corner in sv_N; window pattern on S/E/W walls is not photographed and left at the style default. Not expressible: perforated brick screen panels between stucco piers, arched balcony openings, the open column-supported loading dock under the N wall, standing-seam metal roof edge. The sv_N posed render is black in every round (camera at height -3.65 looking up 30 deg seems to sit inside/under the lidar mass, i.e. the open loading dock is modelled solid), so judging was done on the corner views. Round 1 used bands every 1.7 m; they ran through the windows, so round 2 puts one brick band at each floor line."
+}

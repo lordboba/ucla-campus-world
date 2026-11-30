@@ -2,31 +2,31 @@
  "score": {
   "slug": "jules_stein_eye_institute",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:13",
-  "mae": 3.493,
-  "rmse": 6.917,
-  "within_1m": 0.741,
+  "time": "2026-11-30T14:36:13",
+  "mae": 3.448,
+  "rmse": 6.875,
+  "within_1m": 0.752,
   "missing_m2": 42.8,
-  "extra_m2": 543.0,
+  "extra_m2": 536.5,
   "issues": 4,
-  "issue_m2": 714.9
+  "issue_m2": 708.9
  },
  "issues": [
   {
    "id": "jules_stein_eye_institute#1",
-   "area_m2": 517.2,
+   "area_m2": 511.2,
    "err_mean": 15.99,
    "lidar_h": 0.0,
-   "model_h": 16.0,
+   "model_h": 15.99,
    "cls": "extra_mass",
    "center": [
-    10.7,
-    -697.1
+    10.8,
+    -696.9
    ],
    "bbox": [
     -1.1,
     29.4,
-    -711.5,
+    -711.0,
     -686.5
    ]
   },
@@ -51,9 +51,9 @@
   {
    "id": "jules_stein_eye_institute#3",
    "area_m2": 19.0,
-   "err_mean": 16.07,
+   "err_mean": 16.06,
    "lidar_h": 0.0,
-   "model_h": 16.07,
+   "model_h": 16.06,
    "cls": "extra_mass",
    "center": [
     0.0,
@@ -69,7 +69,7 @@
   {
    "id": "jules_stein_eye_institute#4",
    "area_m2": 19.5,
-   "err_mean": 4.11,
+   "err_mean": 4.1,
    "lidar_h": 3.27,
    "model_h": 7.38,
    "cls": "height",

@@ -2,22 +2,22 @@
  "score": {
   "slug": "school_of_public_health",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:33",
-  "mae": 3.1,
-  "rmse": 8.072,
-  "within_1m": 0.637,
+  "time": "2026-11-30T14:36:31",
+  "mae": 3.095,
+  "rmse": 8.083,
+  "within_1m": 0.639,
   "missing_m2": 129.2,
-  "extra_m2": 1.8,
+  "extra_m2": 2.2,
   "issues": 11,
-  "issue_m2": 382.2
+  "issue_m2": 379.7
  },
  "issues": [
   {
    "id": "school_of_public_health#10",
    "area_m2": 97.0,
-   "err_mean": 24.89,
+   "err_mean": 24.86,
    "lidar_h": 3.56,
-   "model_h": 28.45,
+   "model_h": 28.43,
    "cls": "height",
    "center": [
     55.4,
@@ -50,14 +50,14 @@
   },
   {
    "id": "school_of_public_health#7",
-   "area_m2": 154.5,
-   "err_mean": 1.32,
-   "lidar_h": 32.67,
+   "area_m2": 151.8,
+   "err_mean": 1.37,
+   "lidar_h": 32.61,
    "model_h": 33.98,
    "cls": "height",
    "center": [
-    57.8,
-    -467.1
+    57.9,
+    -467.0
    ],
    "bbox": [
     44.5,
@@ -158,13 +158,13 @@
   },
   {
    "id": "school_of_public_health#8",
-   "area_m2": 13.0,
-   "err_mean": -0.41,
-   "lidar_h": 34.03,
-   "model_h": 33.62,
+   "area_m2": 13.2,
+   "err_mean": -0.37,
+   "lidar_h": 33.98,
+   "model_h": 33.61,
    "cls": "height",
    "center": [
-    42.6,
+    42.5,
     -465.8
    ],
    "bbox": [
@@ -177,9 +177,9 @@
   {
    "id": "school_of_public_health#4",
    "area_m2": 6.2,
-   "err_mean": -0.69,
+   "err_mean": -0.7,
    "lidar_h": 32.17,
-   "model_h": 31.48,
+   "model_h": 31.47,
    "cls": "height",
    "center": [
     12.5,
@@ -197,7 +197,7 @@
    "area_m2": 6.2,
    "err_mean": -0.43,
    "lidar_h": 31.82,
-   "model_h": 31.4,
+   "model_h": 31.39,
    "cls": "height",
    "center": [
     13.2,

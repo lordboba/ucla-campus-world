@@ -2,25 +2,25 @@
  "score": {
   "slug": "luvalle_commons",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:17",
-  "mae": 1.569,
-  "rmse": 2.395,
-  "within_1m": 0.513,
-  "missing_m2": 20.5,
-  "extra_m2": 112.0,
+  "time": "2026-11-30T14:36:15",
+  "mae": 1.5,
+  "rmse": 2.363,
+  "within_1m": 0.541,
+  "missing_m2": 27.2,
+  "extra_m2": 109.8,
   "issues": 4,
-  "issue_m2": 317.5
+  "issue_m2": 289.7
  },
  "issues": [
   {
    "id": "luvalle_commons#4",
-   "area_m2": 170.8,
-   "err_mean": 4.19,
-   "lidar_h": 1.61,
-   "model_h": 5.8,
+   "area_m2": 168.2,
+   "err_mean": 4.23,
+   "lidar_h": 1.59,
+   "model_h": 5.82,
    "cls": "height",
    "center": [
-    438.7,
+    438.8,
     300.7
    ],
    "bbox": [
@@ -32,50 +32,50 @@
   },
   {
    "id": "luvalle_commons#3",
-   "area_m2": 83.0,
-   "err_mean": 2.56,
-   "lidar_h": 3.62,
-   "model_h": 6.18,
+   "area_m2": 74.5,
+   "err_mean": 2.54,
+   "lidar_h": 3.56,
+   "model_h": 6.1,
    "cls": "height",
    "center": [
     449.1,
-    291.6
+    291.2
    ],
    "bbox": [
     442.9,
     454.4,
     285.2,
-    296.8
+    295.8
    ]
   },
   {
    "id": "luvalle_commons#2",
-   "area_m2": 52.5,
-   "err_mean": 2.12,
-   "lidar_h": 3.54,
-   "model_h": 5.66,
+   "area_m2": 36.0,
+   "err_mean": 2.0,
+   "lidar_h": 3.52,
+   "model_h": 5.52,
    "cls": "height",
    "center": [
-    429.6,
-    290.4
+    430.2,
+    289.0
    ],
    "bbox": [
-    425.9,
+    426.9,
     434.4,
     285.2,
-    294.8
+    291.8
    ]
   },
   {
    "id": "luvalle_commons#1",
-   "area_m2": 11.2,
-   "err_mean": 2.98,
-   "lidar_h": 2.55,
-   "model_h": 5.52,
+   "area_m2": 11.0,
+   "err_mean": 2.87,
+   "lidar_h": 2.51,
+   "model_h": 5.39,
    "cls": "height",
    "center": [
     435.2,
-    277.5
+    277.4
    ],
    "bbox": [
     433.9,

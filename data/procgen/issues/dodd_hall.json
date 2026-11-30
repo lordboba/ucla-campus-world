@@ -2,20 +2,20 @@
  "score": {
   "slug": "dodd_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:01",
-  "mae": 1.181,
-  "rmse": 2.402,
-  "within_1m": 0.702,
-  "missing_m2": 33.2,
-  "extra_m2": 3.5,
-  "issues": 6,
-  "issue_m2": 515.6
+  "time": "2026-11-30T14:36:01",
+  "mae": 1.269,
+  "rmse": 2.344,
+  "within_1m": 0.632,
+  "missing_m2": 36.8,
+  "extra_m2": 3.2,
+  "issues": 7,
+  "issue_m2": 528.6
  },
  "issues": [
   {
-   "id": "dodd_hall#5",
+   "id": "dodd_hall#6",
    "area_m2": 418.8,
-   "err_mean": 2.73,
+   "err_mean": 2.74,
    "lidar_h": 11.57,
    "model_h": 14.3,
    "cls": "height",
@@ -31,11 +31,11 @@
    ]
   },
   {
-   "id": "dodd_hall#3",
+   "id": "dodd_hall#4",
    "area_m2": 28.0,
-   "err_mean": 6.35,
+   "err_mean": 4.28,
    "lidar_h": 7.04,
-   "model_h": 13.38,
+   "model_h": 11.31,
    "cls": "height",
    "center": [
     420.7,
@@ -50,32 +50,32 @@
   },
   {
    "id": "dodd_hall#1",
-   "area_m2": 18.5,
-   "err_mean": -4.56,
-   "lidar_h": 4.56,
-   "model_h": 0.0,
+   "area_m2": 17.0,
+   "err_mean": -2.53,
+   "lidar_h": 3.23,
+   "model_h": 0.7,
    "cls": "missing_mass",
    "center": [
-    425.8,
-    160.0
+    425.7,
+    159.9
    ],
    "bbox": [
     420.6,
     431.6,
     159.2,
-    161.7
+    161.2
    ]
   },
   {
-   "id": "dodd_hall#4",
-   "area_m2": 16.0,
-   "err_mean": -2.05,
-   "lidar_h": 2.75,
-   "model_h": 0.7,
-   "cls": "missing_mass",
+   "id": "dodd_hall#5",
+   "area_m2": 16.5,
+   "err_mean": -1.74,
+   "lidar_h": 2.87,
+   "model_h": 1.13,
+   "cls": "height",
    "center": [
     457.6,
-    182.0
+    182.1
    ],
    "bbox": [
     454.6,
@@ -85,7 +85,7 @@
    ]
   },
   {
-   "id": "dodd_hall#6",
+   "id": "dodd_hall#7",
    "area_m2": 13.5,
    "err_mean": -1.98,
    "lidar_h": 1.98,
@@ -107,7 +107,7 @@
    "area_m2": 20.8,
    "err_mean": 0.99,
    "lidar_h": 10.87,
-   "model_h": 11.87,
+   "model_h": 11.86,
    "cls": "height",
    "center": [
     441.2,
@@ -118,6 +118,24 @@
     443.6,
     163.7,
     170.7
+   ]
+  },
+  {
+   "id": "dodd_hall#3",
+   "area_m2": 14.0,
+   "err_mean": 0.54,
+   "lidar_h": 16.79,
+   "model_h": 17.33,
+   "cls": "height",
+   "center": [
+    429.4,
+    174.5
+   ],
+   "bbox": [
+    426.1,
+    432.6,
+    173.2,
+    176.2
    ]
   }
  ]

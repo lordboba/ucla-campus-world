@@ -2,40 +2,58 @@
  "score": {
   "slug": "drake_stadium",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:04",
-  "mae": 0.915,
-  "rmse": 2.662,
-  "within_1m": 0.829,
-  "missing_m2": 213.5,
-  "extra_m2": 2007.8,
-  "issues": 9,
-  "issue_m2": 4067.8
+  "time": "2026-11-30T14:36:03",
+  "mae": 0.411,
+  "rmse": 1.937,
+  "within_1m": 0.873,
+  "missing_m2": 283.5,
+  "extra_m2": 2.2,
+  "issues": 10,
+  "issue_m2": 2597.7
  },
  "issues": [
   {
-   "id": "drake_stadium#3",
-   "area_m2": 3912.2,
-   "err_mean": 4.9,
-   "lidar_h": 1.67,
-   "model_h": 6.56,
+   "id": "drake_stadium#6",
+   "area_m2": 1004.0,
+   "err_mean": -2.95,
+   "lidar_h": 4.88,
+   "model_h": 1.94,
    "cls": "height",
    "center": [
-    -462.8,
-    107.5
+    -475.0,
+    118.9
    ],
    "bbox": [
-    -483.6,
-    -443.1,
-    22.6,
-    189.6
+    -486.1,
+    -464.6,
+    39.5,
+    189.1
+   ]
+  },
+  {
+   "id": "drake_stadium#4",
+   "area_m2": 1368.5,
+   "err_mean": 1.98,
+   "lidar_h": 0.04,
+   "model_h": 2.02,
+   "cls": "height",
+   "center": [
+    -457.2,
+    108.0
+   ],
+   "bbox": [
+    -465.1,
+    -447.1,
+    27.6,
+    189.1
    ]
   },
   {
    "id": "drake_stadium#1",
    "area_m2": 98.5,
-   "err_mean": -4.79,
+   "err_mean": -4.81,
    "lidar_h": 4.81,
-   "model_h": 0.02,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
     -364.7,
@@ -49,7 +67,25 @@
    ]
   },
   {
-   "id": "drake_stadium#5",
+   "id": "drake_stadium#3",
+   "area_m2": 9.0,
+   "err_mean": -33.51,
+   "lidar_h": 33.51,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -445.4,
+    27.0
+   ],
+   "bbox": [
+    -447.6,
+    -443.1,
+    25.1,
+    29.1
+   ]
+  },
+  {
+   "id": "drake_stadium#7",
    "area_m2": 6.0,
    "err_mean": -37.97,
    "lidar_h": 37.97,
@@ -67,9 +103,27 @@
    ]
   },
   {
-   "id": "drake_stadium#4",
+   "id": "drake_stadium#2",
+   "area_m2": 64.0,
+   "err_mean": -2.9,
+   "lidar_h": 4.34,
+   "model_h": 1.44,
+   "cls": "height",
+   "center": [
+    -466.5,
+    29.8
+   ],
+   "bbox": [
+    -469.1,
+    -463.6,
+    21.6,
+    39.0
+   ]
+  },
+  {
+   "id": "drake_stadium#5",
    "area_m2": 8.2,
-   "err_mean": -8.92,
+   "err_mean": -8.93,
    "lidar_h": 17.06,
    "model_h": 8.13,
    "cls": "height",
@@ -86,6 +140,24 @@
   },
   {
    "id": "drake_stadium#9",
+   "area_m2": 18.5,
+   "err_mean": -3.28,
+   "lidar_h": 3.28,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -463.2,
+    190.5
+   ],
+   "bbox": [
+    -468.1,
+    -458.6,
+    189.1,
+    192.1
+   ]
+  },
+  {
+   "id": "drake_stadium#10",
    "area_m2": 15.0,
    "err_mean": -2.33,
    "lidar_h": 2.33,
@@ -103,43 +175,7 @@
    ]
   },
   {
-   "id": "drake_stadium#2",
-   "area_m2": 6.2,
-   "err_mean": -5.48,
-   "lidar_h": 5.48,
-   "model_h": 0.0,
-   "cls": "missing_mass",
-   "center": [
-    -467.6,
-    22.8
-   ],
-   "bbox": [
-    -469.1,
-    -466.1,
-    21.6,
-    24.1
-   ]
-  },
-  {
-   "id": "drake_stadium#7",
-   "area_m2": 7.2,
-   "err_mean": -1.98,
-   "lidar_h": 7.97,
-   "model_h": 5.99,
-   "cls": "height",
-   "center": [
-    -484.6,
-    140.1
-   ],
-   "bbox": [
-    -485.6,
-    -483.6,
-    137.6,
-    142.6
-   ]
-  },
-  {
-   "id": "drake_stadium#6",
+   "id": "drake_stadium#8",
    "area_m2": 6.0,
    "err_mean": -2.27,
    "lidar_h": 10.37,
@@ -154,24 +190,6 @@
     -484.1,
     90.5,
     93.5
-   ]
-  },
-  {
-   "id": "drake_stadium#8",
-   "area_m2": 8.5,
-   "err_mean": -0.06,
-   "lidar_h": 2.38,
-   "model_h": 2.32,
-   "cls": "height",
-   "center": [
-    -460.7,
-    190.0
-   ],
-   "bbox": [
-    -463.1,
-    -458.6,
-    189.1,
-    191.1
    ]
   }
  ]

@@ -2,43 +2,43 @@
  "score": {
   "slug": "orthopaedic_hospital_research_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:25",
-  "mae": 1.4,
-  "rmse": 3.501,
-  "within_1m": 0.711,
-  "missing_m2": 177.0,
-  "extra_m2": 1.5,
-  "issues": 19,
-  "issue_m2": 317.8
+  "time": "2026-11-30T14:36:23",
+  "mae": 1.43,
+  "rmse": 3.55,
+  "within_1m": 0.708,
+  "missing_m2": 183.5,
+  "extra_m2": 1.0,
+  "issues": 20,
+  "issue_m2": 335.2
  },
  "issues": [
   {
-   "id": "orthopaedic_hospital_research_center#10",
-   "area_m2": 17.2,
-   "err_mean": 13.11,
-   "lidar_h": 7.02,
-   "model_h": 20.13,
+   "id": "orthopaedic_hospital_research_center#8",
+   "area_m2": 61.0,
+   "err_mean": 5.36,
+   "lidar_h": 5.14,
+   "model_h": 10.5,
    "cls": "height",
    "center": [
-    199.6,
-    -399.8
+    204.0,
+    -403.0
    ],
    "bbox": [
     195.8,
-    205.2,
-    -401.4,
+    211.8,
+    -409.4,
     -398.4
    ]
   },
   {
    "id": "orthopaedic_hospital_research_center#2",
-   "area_m2": 28.2,
-   "err_mean": -5.97,
-   "lidar_h": 10.37,
-   "model_h": 4.41,
+   "area_m2": 27.8,
+   "err_mean": -6.13,
+   "lidar_h": 10.28,
+   "model_h": 4.15,
    "cls": "height",
    "center": [
-    219.1,
+    219.0,
     -424.5
    ],
    "bbox": [
@@ -49,15 +49,51 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#16",
-   "area_m2": 14.8,
-   "err_mean": -6.61,
-   "lidar_h": 26.43,
-   "model_h": 19.82,
+   "id": "orthopaedic_hospital_research_center#9",
+   "area_m2": 6.5,
+   "err_mean": 20.08,
+   "lidar_h": 5.4,
+   "model_h": 25.48,
    "cls": "height",
    "center": [
-    211.1,
-    -388.3
+    214.1,
+    -407.1
+   ],
+   "bbox": [
+    212.2,
+    216.2,
+    -409.4,
+    -404.9
+   ]
+  },
+  {
+   "id": "orthopaedic_hospital_research_center#11",
+   "area_m2": 37.0,
+   "err_mean": -3.29,
+   "lidar_h": 5.05,
+   "model_h": 1.77,
+   "cls": "height",
+   "center": [
+    189.0,
+    -396.8
+   ],
+   "bbox": [
+    186.2,
+    193.2,
+    -402.9,
+    -388.9
+   ]
+  },
+  {
+   "id": "orthopaedic_hospital_research_center#17",
+   "area_m2": 15.5,
+   "err_mean": -6.73,
+   "lidar_h": 26.12,
+   "model_h": 19.39,
+   "cls": "height",
+   "center": [
+    210.9,
+    -388.4
    ],
    "bbox": [
     209.2,
@@ -67,7 +103,7 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#17",
+   "id": "orthopaedic_hospital_research_center#18",
    "area_m2": 23.8,
    "err_mean": -3.89,
    "lidar_h": 3.89,
@@ -85,47 +121,29 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#9",
-   "area_m2": 36.2,
-   "err_mean": -2.54,
-   "lidar_h": 4.68,
-   "model_h": 2.14,
+   "id": "orthopaedic_hospital_research_center#6",
+   "area_m2": 21.0,
+   "err_mean": 3.97,
+   "lidar_h": 19.85,
+   "model_h": 23.82,
    "cls": "height",
    "center": [
-    188.9,
-    -396.8
+    262.1,
+    -411.7
    ],
    "bbox": [
-    186.2,
-    193.2,
-    -402.9,
-    -388.9
+    260.8,
+    263.2,
+    -415.4,
+    -407.9
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#18",
-   "area_m2": 10.8,
-   "err_mean": -5.95,
-   "lidar_h": 7.55,
-   "model_h": 1.6,
-   "cls": "height",
-   "center": [
-    225.2,
-    -380.9
-   ],
-   "bbox": [
-    222.2,
-    227.8,
-    -382.4,
-    -379.4
-   ]
-  },
-  {
-   "id": "orthopaedic_hospital_research_center#19",
+   "id": "orthopaedic_hospital_research_center#20",
    "area_m2": 8.5,
    "err_mean": -7.4,
    "lidar_h": 8.93,
-   "model_h": 1.53,
+   "model_h": 1.52,
    "cls": "height",
    "center": [
     232.7,
@@ -139,7 +157,7 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#11",
+   "id": "orthopaedic_hospital_research_center#12",
    "area_m2": 16.2,
    "err_mean": -3.8,
    "lidar_h": 31.23,
@@ -157,25 +175,25 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#5",
-   "area_m2": 21.0,
-   "err_mean": 2.55,
-   "lidar_h": 19.85,
-   "model_h": 22.4,
+   "id": "orthopaedic_hospital_research_center#19",
+   "area_m2": 10.8,
+   "err_mean": -5.19,
+   "lidar_h": 7.55,
+   "model_h": 2.36,
    "cls": "height",
    "center": [
-    262.1,
-    -411.7
+    225.2,
+    -380.9
    ],
    "bbox": [
-    260.8,
-    263.2,
-    -415.4,
-    -407.9
+    222.2,
+    227.8,
+    -382.4,
+    -379.4
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#14",
+   "id": "orthopaedic_hospital_research_center#15",
    "area_m2": 17.2,
    "err_mean": 3.04,
    "lidar_h": 25.34,
@@ -193,9 +211,9 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#12",
+   "id": "orthopaedic_hospital_research_center#13",
    "area_m2": 20.2,
-   "err_mean": -2.52,
+   "err_mean": -2.53,
    "lidar_h": 22.86,
    "model_h": 20.33,
    "cls": "height",
@@ -208,24 +226,6 @@
     280.8,
     -397.4,
     -388.9
-   ]
-  },
-  {
-   "id": "orthopaedic_hospital_research_center#7",
-   "area_m2": 42.0,
-   "err_mean": 1.06,
-   "lidar_h": 4.24,
-   "model_h": 5.3,
-   "cls": "height",
-   "center": [
-    206.9,
-    -405.3
-   ],
-   "bbox": [
-    200.2,
-    213.8,
-    -410.4,
-    -401.4
    ]
   },
   {
@@ -248,24 +248,24 @@
   },
   {
    "id": "orthopaedic_hospital_research_center#3",
-   "area_m2": 6.0,
-   "err_mean": -5.92,
-   "lidar_h": 25.71,
-   "model_h": 19.79,
+   "area_m2": 6.8,
+   "err_mean": -5.79,
+   "lidar_h": 25.6,
+   "model_h": 19.81,
    "cls": "height",
    "center": [
-    228.0,
+    228.2,
     -423.4
    ],
    "bbox": [
     225.8,
-    230.2,
+    230.8,
     -423.9,
     -422.9
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#13",
+   "id": "orthopaedic_hospital_research_center#14",
    "area_m2": 9.0,
    "err_mean": 3.52,
    "lidar_h": 19.97,
@@ -283,25 +283,7 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#15",
-   "area_m2": 11.0,
-   "err_mean": -2.65,
-   "lidar_h": 22.74,
-   "model_h": 20.09,
-   "cls": "height",
-   "center": [
-    272.6,
-    -391.4
-   ],
-   "bbox": [
-    270.2,
-    274.2,
-    -393.9,
-    -389.4
-   ]
-  },
-  {
-   "id": "orthopaedic_hospital_research_center#6",
+   "id": "orthopaedic_hospital_research_center#7",
    "area_m2": 15.0,
    "err_mean": -1.89,
    "lidar_h": 25.53,
@@ -319,7 +301,43 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#8",
+   "id": "orthopaedic_hospital_research_center#16",
+   "area_m2": 12.0,
+   "err_mean": -2.3,
+   "lidar_h": 22.63,
+   "model_h": 20.33,
+   "cls": "height",
+   "center": [
+    272.7,
+    -391.4
+   ],
+   "bbox": [
+    270.2,
+    274.2,
+    -393.9,
+    -389.4
+   ]
+  },
+  {
+   "id": "orthopaedic_hospital_research_center#4",
+   "area_m2": 6.2,
+   "err_mean": -3.44,
+   "lidar_h": 26.38,
+   "model_h": 22.94,
+   "cls": "height",
+   "center": [
+    223.6,
+    -421.3
+   ],
+   "bbox": [
+    222.2,
+    225.2,
+    -422.9,
+    -419.9
+   ]
+  },
+  {
+   "id": "orthopaedic_hospital_research_center#10",
    "area_m2": 8.5,
    "err_mean": -2.05,
    "lidar_h": 25.69,
@@ -337,11 +355,11 @@
    ]
   },
   {
-   "id": "orthopaedic_hospital_research_center#4",
+   "id": "orthopaedic_hospital_research_center#5",
    "area_m2": 6.0,
-   "err_mean": -2.07,
+   "err_mean": -2.05,
    "lidar_h": 25.92,
-   "model_h": 23.85,
+   "model_h": 23.87,
    "cls": "height",
    "center": [
     245.2,

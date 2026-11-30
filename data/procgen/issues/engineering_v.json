@@ -2,25 +2,25 @@
  "score": {
   "slug": "engineering_v",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:06",
-  "mae": 2.869,
-  "rmse": 6.747,
+  "time": "2026-11-30T14:36:05",
+  "mae": 2.919,
+  "rmse": 6.836,
   "within_1m": 0.743,
-  "missing_m2": 122.0,
-  "extra_m2": 212.2,
-  "issues": 7,
-  "issue_m2": 342.3
+  "missing_m2": 131.2,
+  "extra_m2": 212.5,
+  "issues": 6,
+  "issue_m2": 331.6
  },
  "issues": [
   {
    "id": "engineering_v#2",
-   "area_m2": 221.5,
-   "err_mean": 15.37,
+   "area_m2": 221.0,
+   "err_mean": 15.28,
    "lidar_h": 1.85,
-   "model_h": 17.22,
+   "model_h": 17.13,
    "cls": "height",
    "center": [
-    8.0,
+    8.1,
     -184.5
    ],
    "bbox": [
@@ -31,39 +31,21 @@
    ]
   },
   {
-   "id": "engineering_v#7",
-   "area_m2": 63.8,
-   "err_mean": -6.2,
-   "lidar_h": 8.9,
-   "model_h": 2.71,
+   "id": "engineering_v#6",
+   "area_m2": 67.8,
+   "err_mean": -6.89,
+   "lidar_h": 9.06,
+   "model_h": 2.17,
    "cls": "height",
    "center": [
-    40.4,
-    -143.7
+    40.6,
+    -144.2
    ],
    "bbox": [
     31.6,
     46.1,
-    -150.1,
+    -152.6,
     -139.6
-   ]
-  },
-  {
-   "id": "engineering_v#3",
-   "area_m2": 7.5,
-   "err_mean": 18.24,
-   "lidar_h": 1.0,
-   "model_h": 19.24,
-   "cls": "extra_mass",
-   "center": [
-    41.0,
-    -187.8
-   ],
-   "bbox": [
-    40.1,
-    41.6,
-    -190.1,
-    -185.6
    ]
   },
   {
@@ -85,11 +67,11 @@
    ]
   },
   {
-   "id": "engineering_v#4",
+   "id": "engineering_v#3",
    "area_m2": 6.0,
-   "err_mean": 17.92,
+   "err_mean": 17.91,
    "lidar_h": 1.33,
-   "model_h": 19.25,
+   "model_h": 19.24,
    "cls": "height",
    "center": [
     40.6,
@@ -103,33 +85,33 @@
    ]
   },
   {
-   "id": "engineering_v#5",
-   "area_m2": 25.0,
-   "err_mean": 3.37,
-   "lidar_h": 19.34,
-   "model_h": 22.72,
+   "id": "engineering_v#4",
+   "area_m2": 19.0,
+   "err_mean": 3.29,
+   "lidar_h": 19.37,
+   "model_h": 22.66,
    "cls": "height",
    "center": [
-    25.0,
-    -164.4
+    25.2,
+    -163.3
    ],
    "bbox": [
     22.6,
     27.1,
-    -170.1,
+    -167.1,
     -160.1
    ]
   },
   {
-   "id": "engineering_v#6",
-   "area_m2": 12.5,
-   "err_mean": 3.44,
-   "lidar_h": 19.13,
-   "model_h": 22.57,
+   "id": "engineering_v#5",
+   "area_m2": 11.8,
+   "err_mean": 3.54,
+   "lidar_h": 19.09,
+   "model_h": 22.63,
    "cls": "height",
    "center": [
     33.8,
-    -164.4
+    -164.3
    ],
    "bbox": [
     32.6,

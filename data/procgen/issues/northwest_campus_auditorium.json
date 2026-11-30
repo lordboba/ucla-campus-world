@@ -2,26 +2,26 @@
  "score": {
   "slug": "northwest_campus_auditorium",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:22",
-  "mae": 0.906,
-  "rmse": 2.288,
-  "within_1m": 0.848,
-  "missing_m2": 91.5,
+  "time": "2026-11-30T14:36:20",
+  "mae": 0.913,
+  "rmse": 2.279,
+  "within_1m": 0.839,
+  "missing_m2": 88.0,
   "extra_m2": 2.5,
   "issues": 5,
-  "issue_m2": 85.1
+  "issue_m2": 85.0
  },
  "issues": [
   {
    "id": "northwest_campus_auditorium#2",
-   "area_m2": 34.5,
-   "err_mean": -5.1,
-   "lidar_h": 6.31,
-   "model_h": 1.21,
+   "area_m2": 36.0,
+   "err_mean": -4.89,
+   "lidar_h": 6.32,
+   "model_h": 1.43,
    "cls": "height",
    "center": [
-    -583.0,
-    88.6
+    -583.1,
+    88.8
    ],
    "bbox": [
     -585.8,
@@ -32,14 +32,14 @@
   },
   {
    "id": "northwest_campus_auditorium#1",
-   "area_m2": 13.8,
-   "err_mean": -8.8,
+   "area_m2": 12.8,
+   "err_mean": -8.88,
    "lidar_h": 8.88,
-   "model_h": 0.08,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
     -587.0,
-    80.1
+    80.0
    ],
    "bbox": [
     -589.2,
@@ -51,9 +51,9 @@
   {
    "id": "northwest_campus_auditorium#3",
    "area_m2": 11.8,
-   "err_mean": -3.81,
+   "err_mean": -3.82,
    "lidar_h": 5.77,
-   "model_h": 1.96,
+   "model_h": 1.95,
    "cls": "height",
    "center": [
     -607.0,
@@ -86,14 +86,14 @@
   },
   {
    "id": "northwest_campus_auditorium#5",
-   "area_m2": 16.8,
-   "err_mean": 0.98,
-   "lidar_h": 4.0,
-   "model_h": 4.98,
+   "area_m2": 16.2,
+   "err_mean": 1.05,
+   "lidar_h": 3.98,
+   "model_h": 5.03,
    "cls": "height",
    "center": [
-    -583.5,
-    117.8
+    -583.6,
+    117.7
    ],
    "bbox": [
     -585.2,

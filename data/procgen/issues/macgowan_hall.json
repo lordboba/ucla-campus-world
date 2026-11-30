@@ -2,40 +2,22 @@
  "score": {
   "slug": "macgowan_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:18",
-  "mae": 1.194,
-  "rmse": 3.733,
-  "within_1m": 0.84,
-  "missing_m2": 212.2,
+  "time": "2026-11-30T14:36:16",
+  "mae": 1.015,
+  "rmse": 3.676,
+  "within_1m": 0.89,
+  "missing_m2": 214.0,
   "extra_m2": 19.2,
-  "issues": 14,
-  "issue_m2": 520.8
+  "issues": 15,
+  "issue_m2": 198.1
  },
  "issues": [
   {
-   "id": "macgowan_hall#8",
-   "area_m2": 265.5,
-   "err_mean": 2.85,
-   "lidar_h": 6.67,
-   "model_h": 9.53,
-   "cls": "height",
-   "center": [
-    346.6,
-    531.4
-   ],
-   "bbox": [
-    341.6,
-    352.6,
-    517.1,
-    549.1
-   ]
-  },
-  {
-   "id": "macgowan_hall#11",
+   "id": "macgowan_hall#12",
    "area_m2": 19.5,
-   "err_mean": -23.39,
+   "err_mean": -23.4,
    "lidar_h": 30.6,
-   "model_h": 7.2,
+   "model_h": 7.19,
    "cls": "height",
    "center": [
     428.0,
@@ -49,11 +31,11 @@
    ]
   },
   {
-   "id": "macgowan_hall#13",
-   "area_m2": 15.8,
-   "err_mean": -27.71,
-   "lidar_h": 28.88,
-   "model_h": 1.18,
+   "id": "macgowan_hall#15",
+   "area_m2": 16.0,
+   "err_mean": -27.3,
+   "lidar_h": 28.84,
+   "model_h": 1.54,
    "cls": "height",
    "center": [
     428.6,
@@ -64,24 +46,6 @@
     430.1,
     541.1,
     547.6
-   ]
-  },
-  {
-   "id": "macgowan_hall#10",
-   "area_m2": 97.0,
-   "err_mean": 4.2,
-   "lidar_h": 5.99,
-   "model_h": 10.18,
-   "cls": "height",
-   "center": [
-    389.2,
-    532.4
-   ],
-   "bbox": [
-    381.1,
-    395.1,
-    526.1,
-    543.1
    ]
   },
   {
@@ -175,11 +139,11 @@
    ]
   },
   {
-   "id": "macgowan_hall#12",
+   "id": "macgowan_hall#13",
    "area_m2": 8.2,
    "err_mean": -10.04,
    "lidar_h": 12.2,
-   "model_h": 2.17,
+   "model_h": 2.16,
    "cls": "height",
    "center": [
     330.4,
@@ -193,7 +157,7 @@
    ]
   },
   {
-   "id": "macgowan_hall#9",
+   "id": "macgowan_hall#8",
    "area_m2": 11.5,
    "err_mean": -5.77,
    "lidar_h": 5.77,
@@ -208,24 +172,6 @@
     427.6,
     521.1,
     526.6
-   ]
-  },
-  {
-   "id": "macgowan_hall#14",
-   "area_m2": 14.0,
-   "err_mean": 3.69,
-   "lidar_h": 6.83,
-   "model_h": 10.53,
-   "cls": "height",
-   "center": [
-    389.7,
-    544.5
-   ],
-   "bbox": [
-    388.1,
-    391.6,
-    541.6,
-    547.1
    ]
   },
   {
@@ -247,6 +193,24 @@
    ]
   },
   {
+   "id": "macgowan_hall#10",
+   "area_m2": 26.2,
+   "err_mean": 1.65,
+   "lidar_h": 4.79,
+   "model_h": 6.44,
+   "cls": "height",
+   "center": [
+    386.4,
+    532.3
+   ],
+   "bbox": [
+    382.6,
+    390.1,
+    528.6,
+    536.1
+   ]
+  },
+  {
    "id": "macgowan_hall#7",
    "area_m2": 8.0,
    "err_mean": 3.14,
@@ -262,6 +226,60 @@
     385.1,
     516.6,
     520.1
+   ]
+  },
+  {
+   "id": "macgowan_hall#14",
+   "area_m2": 7.2,
+   "err_mean": -1.71,
+   "lidar_h": 7.77,
+   "model_h": 6.05,
+   "cls": "height",
+   "center": [
+    390.3,
+    540.6
+   ],
+   "bbox": [
+    388.6,
+    392.1,
+    539.1,
+    541.6
+   ]
+  },
+  {
+   "id": "macgowan_hall#11",
+   "area_m2": 8.0,
+   "err_mean": 0.86,
+   "lidar_h": 6.56,
+   "model_h": 7.42,
+   "cls": "height",
+   "center": [
+    351.6,
+    534.5
+   ],
+   "bbox": [
+    351.1,
+    352.1,
+    531.1,
+    537.6
+   ]
+  },
+  {
+   "id": "macgowan_hall#9",
+   "area_m2": 12.2,
+   "err_mean": 0.37,
+   "lidar_h": 6.59,
+   "model_h": 6.96,
+   "cls": "height",
+   "center": [
+    351.6,
+    525.8
+   ],
+   "bbox": [
+    351.1,
+    352.6,
+    521.6,
+    530.1
    ]
   }
  ]

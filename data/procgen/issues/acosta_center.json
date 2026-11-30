@@ -2,20 +2,20 @@
  "score": {
   "slug": "acosta_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:06:51",
-  "mae": 1.003,
-  "rmse": 2.619,
-  "within_1m": 0.807,
-  "missing_m2": 171.0,
+  "time": "2026-11-30T14:35:51",
+  "mae": 0.995,
+  "rmse": 2.591,
+  "within_1m": 0.808,
+  "missing_m2": 169.8,
   "extra_m2": 10.2,
-  "issues": 10,
-  "issue_m2": 304.5
+  "issues": 9,
+  "issue_m2": 296.7
  },
  "issues": [
   {
    "id": "acosta_center#5",
    "area_m2": 104.5,
-   "err_mean": -2.45,
+   "err_mean": -2.46,
    "lidar_h": 8.15,
    "model_h": 5.7,
    "cls": "height",
@@ -31,11 +31,11 @@
    ]
   },
   {
-   "id": "acosta_center#10",
+   "id": "acosta_center#9",
    "area_m2": 74.8,
-   "err_mean": -1.88,
+   "err_mean": -1.89,
    "lidar_h": 3.61,
-   "model_h": 1.73,
+   "model_h": 1.72,
    "cls": "height",
    "center": [
     -365.1,
@@ -68,18 +68,18 @@
   },
   {
    "id": "acosta_center#8",
-   "area_m2": 21.2,
-   "err_mean": 3.8,
-   "lidar_h": 6.65,
-   "model_h": 10.46,
+   "area_m2": 21.0,
+   "err_mean": 3.65,
+   "lidar_h": 6.76,
+   "model_h": 10.4,
    "cls": "height",
    "center": [
-    -352.2,
-    -32.2
+    -352.3,
+    -32.3
    ],
    "bbox": [
     -357.4,
-    -347.4,
+    -347.9,
     -33.8,
     -31.3
    ]
@@ -158,38 +158,20 @@
   },
   {
    "id": "acosta_center#6",
-   "area_m2": 12.0,
-   "err_mean": -1.67,
-   "lidar_h": 8.32,
-   "model_h": 6.64,
+   "area_m2": 11.2,
+   "err_mean": -2.1,
+   "lidar_h": 8.36,
+   "model_h": 6.26,
    "cls": "height",
    "center": [
-    -358.8,
-    -35.6
+    -358.9,
+    -35.7
    ],
    "bbox": [
     -359.9,
     -357.4,
     -38.8,
-    -32.8
-   ]
-  },
-  {
-   "id": "acosta_center#9",
-   "area_m2": 6.8,
-   "err_mean": 2.33,
-   "lidar_h": 7.53,
-   "model_h": 9.87,
-   "cls": "height",
-   "center": [
-    -335.8,
-    -32.1
-   ],
-   "bbox": [
-    -337.9,
-    -333.4,
-    -33.3,
-    -31.3
+    -33.3
    ]
   }
  ]

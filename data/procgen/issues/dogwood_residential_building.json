@@ -2,48 +2,48 @@
  "score": {
   "slug": "dogwood_residential_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:02",
-  "mae": 1.693,
-  "rmse": 3.887,
-  "within_1m": 0.74,
-  "missing_m2": 38.5,
-  "extra_m2": 11.0,
+  "time": "2026-11-30T14:36:01",
+  "mae": 1.826,
+  "rmse": 3.97,
+  "within_1m": 0.613,
+  "missing_m2": 35.5,
+  "extra_m2": 12.0,
   "issues": 4,
-  "issue_m2": 83.8
+  "issue_m2": 103.1
  },
  "issues": [
   {
-   "id": "dogwood_residential_building#2",
-   "area_m2": 35.8,
-   "err_mean": 5.7,
-   "lidar_h": 5.12,
-   "model_h": 10.82,
+   "id": "dogwood_residential_building#3",
+   "area_m2": 33.5,
+   "err_mean": 7.85,
+   "lidar_h": 4.35,
+   "model_h": 12.2,
    "cls": "height",
    "center": [
-    -617.9,
-    -11.9
+    -618.0,
+    -11.7
    ],
    "bbox": [
     -624.1,
     -612.1,
-    -15.1,
+    -14.1,
     -10.1
    ]
   },
   {
    "id": "dogwood_residential_building#1",
-   "area_m2": 8.8,
-   "err_mean": 15.75,
-   "lidar_h": 1.35,
-   "model_h": 17.1,
+   "area_m2": 9.2,
+   "err_mean": 15.77,
+   "lidar_h": 1.28,
+   "model_h": 17.05,
    "cls": "height",
    "center": [
-    -613.3,
-    -29.4
+    -614.0,
+    -29.5
    ],
    "bbox": [
-    -615.6,
-    -610.6,
+    -616.6,
+    -611.1,
     -30.6,
     -28.6
    ]
@@ -51,9 +51,9 @@
   {
    "id": "dogwood_residential_building#4",
    "area_m2": 23.2,
-   "err_mean": 5.48,
+   "err_mean": 5.31,
    "lidar_h": 5.03,
-   "model_h": 10.51,
+   "model_h": 10.34,
    "cls": "height",
    "center": [
     -572.2,
@@ -67,21 +67,21 @@
    ]
   },
   {
-   "id": "dogwood_residential_building#3",
-   "area_m2": 16.0,
-   "err_mean": 2.71,
-   "lidar_h": 17.94,
-   "model_h": 20.66,
+   "id": "dogwood_residential_building#2",
+   "area_m2": 37.2,
+   "err_mean": 1.76,
+   "lidar_h": 17.26,
+   "model_h": 19.02,
    "cls": "height",
    "center": [
-    -591.4,
-    1.3
+    -607.4,
+    -11.8
    ],
    "bbox": [
-    -594.1,
-    -588.6,
-    -1.6,
-    4.4
+    -613.1,
+    -599.1,
+    -17.6,
+    -5.1
    ]
   }
  ]

@@ -2,22 +2,22 @@
  "score": {
   "slug": "semel_institute_for_neuroscience_and_human_behavior",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:33",
-  "mae": 2.81,
-  "rmse": 9.235,
-  "within_1m": 0.786,
-  "missing_m2": 314.5,
+  "time": "2026-11-30T14:36:32",
+  "mae": 2.955,
+  "rmse": 9.542,
+  "within_1m": 0.782,
+  "missing_m2": 308.8,
   "extra_m2": 4.8,
   "issues": 13,
-  "issue_m2": 289.2
+  "issue_m2": 289.0
  },
  "issues": [
   {
    "id": "semel_institute_for_neuroscience_and_human_behavior#6",
    "area_m2": 26.5,
-   "err_mean": -17.18,
+   "err_mean": -17.61,
    "lidar_h": 36.76,
-   "model_h": 19.58,
+   "model_h": 19.14,
    "cls": "height",
    "center": [
     -86.3,
@@ -67,6 +67,24 @@
    ]
   },
   {
+   "id": "semel_institute_for_neuroscience_and_human_behavior#7",
+   "area_m2": 8.8,
+   "err_mean": -43.91,
+   "lidar_h": 46.6,
+   "model_h": 2.69,
+   "cls": "height",
+   "center": [
+    -33.0,
+    -565.5
+   ],
+   "bbox": [
+    -36.0,
+    -30.0,
+    -566.0,
+    -565.0
+   ]
+  },
+  {
    "id": "semel_institute_for_neuroscience_and_human_behavior#4",
    "area_m2": 59.2,
    "err_mean": -6.23,
@@ -82,24 +100,6 @@
     -15.5,
     -584.5,
     -573.5
-   ]
-  },
-  {
-   "id": "semel_institute_for_neuroscience_and_human_behavior#7",
-   "area_m2": 8.0,
-   "err_mean": -43.91,
-   "lidar_h": 46.6,
-   "model_h": 2.69,
-   "cls": "height",
-   "center": [
-    -33.2,
-    -565.5
-   ],
-   "bbox": [
-    -36.0,
-    -30.5,
-    -566.0,
-    -565.0
    ]
   },
   {
@@ -122,10 +122,10 @@
   },
   {
    "id": "semel_institute_for_neuroscience_and_human_behavior#9",
-   "area_m2": 73.8,
+   "area_m2": 73.5,
    "err_mean": -2.32,
-   "lidar_h": 8.14,
-   "model_h": 5.82,
+   "lidar_h": 8.01,
+   "model_h": 5.69,
    "cls": "height",
    "center": [
     -26.9,
@@ -141,9 +141,9 @@
   {
    "id": "semel_institute_for_neuroscience_and_human_behavior#8",
    "area_m2": 18.8,
-   "err_mean": -4.52,
+   "err_mean": -4.53,
    "lidar_h": 24.26,
-   "model_h": 19.74,
+   "model_h": 19.73,
    "cls": "height",
    "center": [
     -11.0,
@@ -177,9 +177,9 @@
   {
    "id": "semel_institute_for_neuroscience_and_human_behavior#5",
    "area_m2": 8.8,
-   "err_mean": -5.15,
+   "err_mean": -5.16,
    "lidar_h": 46.23,
-   "model_h": 41.08,
+   "model_h": 41.07,
    "cls": "height",
    "center": [
     -11.1,
@@ -195,7 +195,7 @@
   {
    "id": "semel_institute_for_neuroscience_and_human_behavior#10",
    "area_m2": 13.0,
-   "err_mean": -3.44,
+   "err_mean": -3.45,
    "lidar_h": 7.91,
    "model_h": 4.47,
    "cls": "height",
@@ -213,7 +213,7 @@
   {
    "id": "semel_institute_for_neuroscience_and_human_behavior#11",
    "area_m2": 15.8,
-   "err_mean": -0.84,
+   "err_mean": -0.85,
    "lidar_h": 6.75,
    "model_h": 5.9,
    "cls": "height",
@@ -230,17 +230,17 @@
   },
   {
    "id": "semel_institute_for_neuroscience_and_human_behavior#12",
-   "area_m2": 20.5,
-   "err_mean": 0.32,
-   "lidar_h": 43.12,
-   "model_h": 43.43,
+   "area_m2": 19.8,
+   "err_mean": 0.26,
+   "lidar_h": 43.16,
+   "model_h": 43.42,
    "cls": "height",
    "center": [
-    -41.1,
-    -551.0
+    -41.0,
+    -550.9
    ],
    "bbox": [
-    -43.0,
+    -42.5,
     -40.0,
     -555.5,
     -546.5

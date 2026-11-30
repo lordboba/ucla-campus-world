@@ -1,0 +1,25 @@
+{
+  "style": "modern_brick",
+  "style_args": {
+    "mat": "brick",
+    "window": "punched",
+    "win_w": 1.3,
+    "win_frac": 0.5,
+    "sill": false,
+    "floor_course": null,
+    "bands": {"mat": "stone", "h": 0.55, "every": "floor", "offset": -0.25},
+    "base": {"mat": "banded", "h": 3.4},
+    "parapet_mat": "stone",
+    "tower_mat": "brick"
+  },
+  "floors": 5,
+  "walls": {"E": {"window": "none"}, "SE": {"window": "none"}},
+  "parts": {
+    "p2": {"roof": "flat"},
+    "p3": {"roof": "flat"}
+  },
+  "kit": [
+    {"type": "storefront", "wall": "S", "u0": 0.3, "u1": 0.6, "height": 3.4}
+  ],
+  "notes": "sv_W/sv_S/sv_E: 1990s red brick with wide cream stone bands at each floor line, 5 storeys on the 18.7 m block, narrow (~1 m) tall punched windows (paired in reality), cream ground floor with thin red stripes and glass-block grid windows, flat roofs everywhere (the S/E side is a curved drum with a flat top, not hip/tile roofs, so p2/p3 set flat). Glazed entrance recessed under the drum on S (storefront). N wall: sv_N shows only trees, left at defaults. sv_E: the E/SE drum is blank brick above the base, so E and SE walls have no windows."
+}

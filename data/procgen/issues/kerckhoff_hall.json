@@ -2,26 +2,26 @@
  "score": {
   "slug": "kerckhoff_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:14",
-  "mae": 1.484,
-  "rmse": 3.048,
-  "within_1m": 0.715,
-  "missing_m2": 334.8,
-  "extra_m2": 2.0,
+  "time": "2026-11-30T14:36:13",
+  "mae": 1.456,
+  "rmse": 2.96,
+  "within_1m": 0.716,
+  "missing_m2": 328.5,
+  "extra_m2": 1.8,
   "issues": 7,
-  "issue_m2": 477.6
+  "issue_m2": 469.7
  },
  "issues": [
   {
    "id": "kerckhoff_hall#1",
-   "area_m2": 330.0,
-   "err_mean": -3.71,
-   "lidar_h": 4.99,
-   "model_h": 1.28,
+   "area_m2": 327.2,
+   "err_mean": -3.39,
+   "lidar_h": 4.9,
+   "model_h": 1.51,
    "cls": "height",
    "center": [
-    58.9,
-    -73.8
+    58.8,
+    -73.5
    ],
    "bbox": [
     39.5,
@@ -33,12 +33,12 @@
   {
    "id": "kerckhoff_hall#3",
    "area_m2": 96.8,
-   "err_mean": 2.64,
+   "err_mean": 2.65,
    "lidar_h": 14.81,
-   "model_h": 17.45,
+   "model_h": 17.46,
    "cls": "height",
    "center": [
-    58.9,
+    58.8,
     -45.7
    ],
    "bbox": [
@@ -51,9 +51,9 @@
   {
    "id": "kerckhoff_hall#5",
    "area_m2": 9.2,
-   "err_mean": -11.9,
+   "err_mean": -11.67,
    "lidar_h": 24.08,
-   "model_h": 12.18,
+   "model_h": 12.41,
    "cls": "height",
    "center": [
     41.9,
@@ -68,17 +68,17 @@
   },
   {
    "id": "kerckhoff_hall#6",
-   "area_m2": 6.8,
-   "err_mean": -9.23,
-   "lidar_h": 21.37,
-   "model_h": 12.14,
+   "area_m2": 6.0,
+   "err_mean": -9.11,
+   "lidar_h": 22.77,
+   "model_h": 13.66,
    "cls": "height",
    "center": [
-    30.1,
+    30.3,
     -38.2
    ],
    "bbox": [
-    28.6,
+    29.1,
     31.6,
     -39.8,
     -36.8
@@ -87,9 +87,9 @@
   {
    "id": "kerckhoff_hall#4",
    "area_m2": 16.8,
-   "err_mean": -3.26,
+   "err_mean": -3.25,
    "lidar_h": 19.18,
-   "model_h": 15.93,
+   "model_h": 15.94,
    "cls": "height",
    "center": [
     49.3,
@@ -104,37 +104,37 @@
   },
   {
    "id": "kerckhoff_hall#2",
-   "area_m2": 11.0,
-   "err_mean": 4.29,
-   "lidar_h": 7.95,
-   "model_h": 12.25,
+   "area_m2": 6.5,
+   "err_mean": 4.67,
+   "lidar_h": 8.47,
+   "model_h": 13.14,
    "cls": "height",
    "center": [
-    23.2,
-    -66.9
+    23.8,
+    -66.8
    ],
    "bbox": [
-    19.6,
-    26.6,
-    -67.8,
-    -65.8
+    21.6,
+    26.1,
+    -67.3,
+    -66.3
    ]
   },
   {
    "id": "kerckhoff_hall#7",
-   "area_m2": 7.0,
-   "err_mean": -1.3,
-   "lidar_h": 10.14,
-   "model_h": 8.84,
+   "area_m2": 7.2,
+   "err_mean": -2.32,
+   "lidar_h": 10.33,
+   "model_h": 8.0,
    "cls": "height",
    "center": [
     49.6,
-    -38.1
+    -38.2
    ],
    "bbox": [
     47.5,
     51.5,
-    -38.8,
+    -39.3,
     -37.3
    ]
   }

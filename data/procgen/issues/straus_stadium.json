@@ -2,26 +2,26 @@
  "score": {
   "slug": "straus_stadium",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:38",
-  "mae": 2.231,
-  "rmse": 4.527,
-  "within_1m": 0.556,
-  "missing_m2": 279.5,
-  "extra_m2": 77.5,
-  "issues": 11,
-  "issue_m2": 1162.4
+  "time": "2026-11-30T14:36:36",
+  "mae": 2.2,
+  "rmse": 4.468,
+  "within_1m": 0.552,
+  "missing_m2": 262.0,
+  "extra_m2": 83.8,
+  "issues": 13,
+  "issue_m2": 1178.2
  },
  "issues": [
   {
-   "id": "straus_stadium#6",
-   "area_m2": 123.2,
-   "err_mean": -8.56,
-   "lidar_h": 11.95,
-   "model_h": 3.4,
+   "id": "straus_stadium#7",
+   "area_m2": 124.2,
+   "err_mean": -8.51,
+   "lidar_h": 11.94,
+   "model_h": 3.43,
    "cls": "height",
    "center": [
     -450.1,
-    -68.4
+    -68.5
    ],
    "bbox": [
     -451.9,
@@ -31,69 +31,69 @@
    ]
   },
   {
-   "id": "straus_stadium#9",
-   "area_m2": 56.8,
-   "err_mean": -11.18,
-   "lidar_h": 11.53,
-   "model_h": 0.35,
+   "id": "straus_stadium#11",
+   "area_m2": 63.0,
+   "err_mean": -10.52,
+   "lidar_h": 11.38,
+   "model_h": 0.86,
    "cls": "missing_mass",
    "center": [
-    -427.2,
-    -34.1
+    -427.7,
+    -34.2
    ],
    "bbox": [
     -437.9,
     -415.4,
-    -35.8,
+    -36.8,
     -32.8
    ]
   },
   {
-   "id": "straus_stadium#2",
-   "area_m2": 791.0,
-   "err_mean": -0.55,
-   "lidar_h": 5.38,
-   "model_h": 4.83,
+   "id": "straus_stadium#9",
+   "area_m2": 100.8,
+   "err_mean": -4.21,
+   "lidar_h": 7.19,
+   "model_h": 2.97,
    "cls": "height",
    "center": [
-    -404.4,
-    -101.3
+    -379.9,
+    -43.4
    ],
    "bbox": [
-    -437.9,
-    -375.4,
-    -115.8,
+    -388.9,
+    -374.9,
+    -53.2,
+    -38.2
+   ]
+  },
+  {
+   "id": "straus_stadium#3",
+   "area_m2": 743.0,
+   "err_mean": -0.38,
+   "lidar_h": 5.15,
+   "model_h": 4.77,
+   "cls": "height",
+   "center": [
+    -405.3,
+    -100.4
+   ],
+   "bbox": [
+    -438.4,
+    -380.9,
+    -110.2,
     -89.8
    ]
   },
   {
-   "id": "straus_stadium#7",
-   "area_m2": 95.2,
-   "err_mean": -4.2,
-   "lidar_h": 7.01,
-   "model_h": 2.81,
+   "id": "straus_stadium#12",
+   "area_m2": 14.2,
+   "err_mean": -14.71,
+   "lidar_h": 16.07,
+   "model_h": 1.36,
    "cls": "height",
    "center": [
-    -379.6,
-    -43.7
-   ],
-   "bbox": [
-    -387.9,
-    -374.9,
-    -53.2,
-    -38.8
-   ]
-  },
-  {
-   "id": "straus_stadium#10",
-   "area_m2": 15.2,
-   "err_mean": -15.18,
-   "lidar_h": 15.66,
-   "model_h": 0.48,
-   "cls": "missing_mass",
-   "center": [
     -398.3,
-    -34.0
+    -33.9
    ],
    "bbox": [
     -400.9,
@@ -103,7 +103,25 @@
    ]
   },
   {
-   "id": "straus_stadium#3",
+   "id": "straus_stadium#2",
+   "area_m2": 44.5,
+   "err_mean": -3.43,
+   "lidar_h": 8.29,
+   "model_h": 4.86,
+   "cls": "height",
+   "center": [
+    -382.6,
+    -113.6
+   ],
+   "bbox": [
+    -387.9,
+    -375.4,
+    -115.8,
+    -111.2
+   ]
+  },
+  {
+   "id": "straus_stadium#4",
    "area_m2": 6.0,
    "err_mean": -24.6,
    "lidar_h": 31.34,
@@ -121,15 +139,33 @@
    ]
   },
   {
-   "id": "straus_stadium#11",
-   "area_m2": 10.8,
-   "err_mean": -12.51,
-   "lidar_h": 12.77,
-   "model_h": 0.26,
+   "id": "straus_stadium#1",
+   "area_m2": 13.8,
+   "err_mean": -8.39,
+   "lidar_h": 8.39,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
-    -380.0,
-    -34.2
+    -427.7,
+    -115.2
+   ],
+   "bbox": [
+    -428.9,
+    -426.4,
+    -118.8,
+    -112.2
+   ]
+  },
+  {
+   "id": "straus_stadium#13",
+   "area_m2": 9.5,
+   "err_mean": -12.02,
+   "lidar_h": 13.16,
+   "model_h": 1.14,
+   "cls": "height",
+   "center": [
+    -379.9,
+    -34.1
    ],
    "bbox": [
     -382.4,
@@ -139,43 +175,25 @@
    ]
   },
   {
-   "id": "straus_stadium#1",
-   "area_m2": 14.0,
-   "err_mean": -8.45,
-   "lidar_h": 8.45,
-   "model_h": 0.0,
-   "cls": "missing_mass",
-   "center": [
-    -427.6,
-    -115.1
-   ],
-   "bbox": [
-    -428.4,
-    -426.4,
-    -118.8,
-    -111.8
-   ]
-  },
-  {
-   "id": "straus_stadium#8",
-   "area_m2": 36.0,
-   "err_mean": -2.17,
-   "lidar_h": 8.64,
-   "model_h": 6.47,
+   "id": "straus_stadium#10",
+   "area_m2": 38.8,
+   "err_mean": -2.19,
+   "lidar_h": 8.55,
+   "model_h": 6.36,
    "cls": "height",
    "center": [
-    -434.0,
-    -45.9
+    -434.9,
+    -47.1
    ],
    "bbox": [
-    -439.9,
-    -429.4,
-    -49.2,
-    -41.8
+    -441.4,
+    -430.4,
+    -50.2,
+    -43.2
    ]
   },
   {
-   "id": "straus_stadium#4",
+   "id": "straus_stadium#5",
    "area_m2": 6.0,
    "err_mean": -10.21,
    "lidar_h": 10.21,
@@ -193,11 +211,11 @@
    ]
   },
   {
-   "id": "straus_stadium#5",
+   "id": "straus_stadium#6",
    "area_m2": 8.2,
-   "err_mean": 4.05,
+   "err_mean": 3.85,
    "lidar_h": 0.49,
-   "model_h": 4.54,
+   "model_h": 4.34,
    "cls": "extra_mass",
    "center": [
     -427.7,
@@ -208,6 +226,24 @@
     -425.9,
     -97.2,
     -93.8
+   ]
+  },
+  {
+   "id": "straus_stadium#8",
+   "area_m2": 6.2,
+   "err_mean": -1.73,
+   "lidar_h": 1.73,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -385.8,
+    -53.8
+   ],
+   "bbox": [
+    -388.9,
+    -382.9,
+    -54.2,
+    -53.2
    ]
   }
  ]

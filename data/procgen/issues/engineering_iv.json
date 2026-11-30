@@ -2,26 +2,26 @@
  "score": {
   "slug": "engineering_iv",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:06",
-  "mae": 2.03,
-  "rmse": 6.185,
-  "within_1m": 0.815,
-  "missing_m2": 312.2,
-  "extra_m2": 18.0,
+  "time": "2026-11-30T14:36:05",
+  "mae": 2.063,
+  "rmse": 6.278,
+  "within_1m": 0.816,
+  "missing_m2": 306.5,
+  "extra_m2": 25.2,
   "issues": 7,
-  "issue_m2": 612.8
+  "issue_m2": 612.2
  },
  "issues": [
   {
    "id": "engineering_iv#1",
-   "area_m2": 501.8,
-   "err_mean": 3.7,
-   "lidar_h": 15.56,
-   "model_h": 19.26,
+   "area_m2": 501.2,
+   "err_mean": 3.67,
+   "lidar_h": 15.55,
+   "model_h": 19.21,
    "cls": "height",
    "center": [
     -26.3,
-    -245.6
+    -245.5
    ],
    "bbox": [
     -43.0,
@@ -33,9 +33,9 @@
   {
    "id": "engineering_iv#3",
    "area_m2": 53.0,
-   "err_mean": 13.42,
+   "err_mean": 14.15,
    "lidar_h": 13.71,
-   "model_h": 27.13,
+   "model_h": 27.86,
    "cls": "height",
    "center": [
     40.3,
@@ -105,10 +105,10 @@
   {
    "id": "engineering_iv#7",
    "area_m2": 8.0,
-   "err_mean": -18.4,
+   "err_mean": -15.43,
    "lidar_h": 18.4,
-   "model_h": 0.0,
-   "cls": "missing_mass",
+   "model_h": 2.97,
+   "cls": "height",
    "center": [
     26.9,
     -208.3

@@ -2,14 +2,14 @@
  "score": {
   "slug": "moore_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:21",
-  "mae": 1.051,
-  "rmse": 2.447,
+  "time": "2026-11-30T14:36:19",
+  "mae": 1.025,
+  "rmse": 2.384,
   "within_1m": 0.873,
-  "missing_m2": 65.2,
-  "extra_m2": 8.0,
+  "missing_m2": 65.5,
+  "extra_m2": 7.5,
   "issues": 6,
-  "issue_m2": 117.7
+  "issue_m2": 116.5
  },
  "issues": [
   {
@@ -53,7 +53,7 @@
    "area_m2": 13.2,
    "err_mean": -1.3,
    "lidar_h": 1.6,
-   "model_h": 0.31,
+   "model_h": 0.3,
    "cls": "height",
    "center": [
     122.5,
@@ -104,14 +104,14 @@
   },
   {
    "id": "moore_hall#3",
-   "area_m2": 23.2,
-   "err_mean": 0.16,
-   "lidar_h": 16.48,
-   "model_h": 16.64,
+   "area_m2": 22.0,
+   "err_mean": 0.29,
+   "lidar_h": 16.38,
+   "model_h": 16.67,
    "cls": "height",
    "center": [
     139.8,
-    -64.1
+    -64.3
    ],
    "bbox": [
     137.7,

@@ -2,76 +2,58 @@
  "score": {
   "slug": "ucla_guest_house",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:39",
-  "mae": 1.53,
-  "rmse": 2.688,
-  "within_1m": 0.506,
+  "time": "2026-11-30T14:36:37",
+  "mae": 1.446,
+  "rmse": 2.57,
+  "within_1m": 0.546,
   "missing_m2": 48.0,
   "extra_m2": 1.2,
-  "issues": 5,
-  "issue_m2": 216.5
+  "issues": 7,
+  "issue_m2": 228.2
  },
  "issues": [
   {
-   "id": "ucla_guest_house#3",
-   "area_m2": 96.5,
-   "err_mean": 2.88,
-   "lidar_h": 8.68,
-   "model_h": 11.56,
+   "id": "ucla_guest_house#4",
+   "area_m2": 90.8,
+   "err_mean": 2.55,
+   "lidar_h": 8.73,
+   "model_h": 11.29,
    "cls": "height",
    "center": [
     515.4,
     400.1
    ],
    "bbox": [
-    509.1,
-    522.0,
+    509.6,
+    521.0,
     394.2,
     407.2
    ]
   },
   {
-   "id": "ucla_guest_house#4",
-   "area_m2": 48.8,
-   "err_mean": 2.57,
-   "lidar_h": 8.78,
-   "model_h": 11.35,
+   "id": "ucla_guest_house#6",
+   "area_m2": 62.0,
+   "err_mean": 2.32,
+   "lidar_h": 9.08,
+   "model_h": 11.4,
    "cls": "height",
    "center": [
-    509.2,
-    417.0
+    508.3,
+    416.7
    ],
    "bbox": [
-    504.6,
+    503.1,
     512.5,
-    412.8,
+    412.2,
     421.8
    ]
   },
   {
-   "id": "ucla_guest_house#1",
-   "area_m2": 35.0,
-   "err_mean": 2.34,
-   "lidar_h": 8.67,
-   "model_h": 11.01,
-   "cls": "height",
-   "center": [
-    507.7,
-    381.4
-   ],
-   "bbox": [
-    505.1,
-    510.6,
-    375.8,
-    387.2
-   ]
-  },
-  {
-   "id": "ucla_guest_house#5",
-   "area_m2": 26.0,
-   "err_mean": 1.36,
-   "lidar_h": 9.3,
-   "model_h": 10.67,
+   "id": "ucla_guest_house#7",
+   "area_m2": 25.2,
+   "err_mean": 1.76,
+   "lidar_h": 9.29,
+   "model_h": 11.04,
    "cls": "height",
    "center": [
     496.3,
@@ -85,15 +67,69 @@
    ]
   },
   {
+   "id": "ucla_guest_house#5",
+   "area_m2": 13.0,
+   "err_mean": 2.32,
+   "lidar_h": 7.74,
+   "model_h": 10.06,
+   "cls": "height",
+   "center": [
+    508.9,
+    407.6
+   ],
+   "bbox": [
+    506.6,
+    511.6,
+    405.8,
+    409.2
+   ]
+  },
+  {
+   "id": "ucla_guest_house#1",
+   "area_m2": 14.2,
+   "err_mean": 1.97,
+   "lidar_h": 8.71,
+   "model_h": 10.68,
+   "cls": "height",
+   "center": [
+    509.8,
+    375.8
+   ],
+   "bbox": [
+    507.1,
+    512.0,
+    372.8,
+    378.2
+   ]
+  },
+  {
+   "id": "ucla_guest_house#3",
+   "area_m2": 12.2,
+   "err_mean": 2.03,
+   "lidar_h": 8.76,
+   "model_h": 10.8,
+   "cls": "height",
+   "center": [
+    506.6,
+    385.1
+   ],
+   "bbox": [
+    505.1,
+    508.1,
+    382.2,
+    387.8
+   ]
+  },
+  {
    "id": "ucla_guest_house#2",
-   "area_m2": 10.2,
-   "err_mean": 1.92,
-   "lidar_h": 8.87,
+   "area_m2": 10.8,
+   "err_mean": 1.93,
+   "lidar_h": 8.86,
    "model_h": 10.79,
    "cls": "height",
    "center": [
     522.2,
-    380.3
+    380.5
    ],
    "bbox": [
     520.5,

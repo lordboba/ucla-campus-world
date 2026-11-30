@@ -2,23 +2,41 @@
  "score": {
   "slug": "sproul_cove",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:34",
-  "mae": 1.468,
-  "rmse": 4.851,
-  "within_1m": 0.788,
-  "missing_m2": 83.8,
-  "extra_m2": 1.2,
-  "issues": 4,
-  "issue_m2": 54.2
+  "time": "2026-11-30T14:36:32",
+  "mae": 1.858,
+  "rmse": 5.774,
+  "within_1m": 0.771,
+  "missing_m2": 90.0,
+  "extra_m2": 1.8,
+  "issues": 6,
+  "issue_m2": 72.0
  },
  "issues": [
   {
-   "id": "sproul_cove#3",
-   "area_m2": 16.5,
-   "err_mean": -7.35,
-   "lidar_h": 7.35,
+   "id": "sproul_cove#5",
+   "area_m2": 6.8,
+   "err_mean": -25.63,
+   "lidar_h": 25.63,
    "model_h": 0.0,
    "cls": "missing_mass",
+   "center": [
+    -625.0,
+    85.4
+   ],
+   "bbox": [
+    -625.6,
+    -623.6,
+    83.5,
+    87.5
+   ]
+  },
+  {
+   "id": "sproul_cove#4",
+   "area_m2": 16.5,
+   "err_mean": -5.94,
+   "lidar_h": 7.35,
+   "model_h": 1.41,
+   "cls": "height",
    "center": [
     -643.2,
     83.7
@@ -32,10 +50,28 @@
   },
   {
    "id": "sproul_cove#2",
+   "area_m2": 11.0,
+   "err_mean": -4.5,
+   "lidar_h": 30.78,
+   "model_h": 26.28,
+   "cls": "height",
+   "center": [
+    -635.7,
+    71.2
+   ],
+   "bbox": [
+    -636.6,
+    -635.1,
+    67.5,
+    74.5
+   ]
+  },
+  {
+   "id": "sproul_cove#3",
    "area_m2": 17.2,
-   "err_mean": -4.41,
+   "err_mean": -2.52,
    "lidar_h": 28.52,
-   "model_h": 24.1,
+   "model_h": 26.0,
    "cls": "height",
    "center": [
     -633.0,
@@ -46,24 +82,6 @@
     -631.1,
     75.5,
     80.0
-   ]
-  },
-  {
-   "id": "sproul_cove#4",
-   "area_m2": 9.0,
-   "err_mean": -3.08,
-   "lidar_h": 4.57,
-   "model_h": 1.49,
-   "cls": "height",
-   "center": [
-    -638.7,
-    87.9
-   ],
-   "bbox": [
-    -639.6,
-    -637.1,
-    85.0,
-    91.0
    ]
   },
   {
@@ -82,6 +100,24 @@
     -637.1,
     29.4,
     32.5
+   ]
+  },
+  {
+   "id": "sproul_cove#6",
+   "area_m2": 9.0,
+   "err_mean": 2.07,
+   "lidar_h": 4.57,
+   "model_h": 6.64,
+   "cls": "height",
+   "center": [
+    -638.7,
+    87.9
+   ],
+   "bbox": [
+    -639.6,
+    -637.1,
+    85.0,
+    91.0
    ]
   }
  ]

@@ -2,40 +2,58 @@
  "score": {
   "slug": "broad_art_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:06:55",
-  "mae": 1.18,
-  "rmse": 4.577,
-  "within_1m": 0.856,
-  "missing_m2": 223.0,
-  "extra_m2": 5.0,
-  "issues": 12,
-  "issue_m2": 298.3
+  "time": "2026-11-30T14:35:55",
+  "mae": 1.295,
+  "rmse": 4.879,
+  "within_1m": 0.852,
+  "missing_m2": 222.0,
+  "extra_m2": 5.8,
+  "issues": 13,
+  "issue_m2": 329.3
  },
  "issues": [
   {
    "id": "broad_art_center#3",
-   "area_m2": 31.8,
-   "err_mean": -19.12,
-   "lidar_h": 35.48,
-   "model_h": 16.36,
+   "area_m2": 37.8,
+   "err_mean": -14.69,
+   "lidar_h": 35.89,
+   "model_h": 21.2,
    "cls": "height",
    "center": [
-    310.7,
-    551.1
+    311.1,
+    550.5
    ],
    "bbox": [
-    303.4,
+    303.9,
     317.4,
     546.8,
     553.8
    ]
   },
   {
-   "id": "broad_art_center#8",
-   "area_m2": 56.2,
-   "err_mean": -4.9,
-   "lidar_h": 5.06,
-   "model_h": 0.16,
+   "id": "broad_art_center#6",
+   "area_m2": 20.2,
+   "err_mean": -25.2,
+   "lidar_h": 34.75,
+   "model_h": 9.55,
+   "cls": "height",
+   "center": [
+    275.7,
+    550.2
+   ],
+   "bbox": [
+    268.9,
+    282.9,
+    549.8,
+    550.8
+   ]
+  },
+  {
+   "id": "broad_art_center#9",
+   "area_m2": 56.0,
+   "err_mean": -4.99,
+   "lidar_h": 5.04,
+   "model_h": 0.04,
    "cls": "missing_mass",
    "center": [
     283.0,
@@ -50,46 +68,46 @@
   },
   {
    "id": "broad_art_center#4",
-   "area_m2": 7.8,
-   "err_mean": -22.06,
-   "lidar_h": 34.95,
-   "model_h": 12.89,
+   "area_m2": 11.2,
+   "err_mean": -24.2,
+   "lidar_h": 35.02,
+   "model_h": 10.82,
    "cls": "height",
    "center": [
-    287.5,
+    287.6,
     550.2
    ],
    "bbox": [
-    284.9,
-    290.4,
+    283.9,
+    291.4,
     549.2,
     550.8
    ]
   },
   {
    "id": "broad_art_center#5",
-   "area_m2": 7.2,
-   "err_mean": -22.26,
-   "lidar_h": 34.54,
-   "model_h": 12.27,
+   "area_m2": 6.5,
+   "err_mean": -24.19,
+   "lidar_h": 34.84,
+   "model_h": 10.65,
    "cls": "height",
    "center": [
-    299.5,
-    550.7
+    265.6,
+    550.2
    ],
    "bbox": [
-    297.4,
-    301.9,
+    263.4,
+    267.9,
     549.8,
-    551.2
+    550.8
    ]
   },
   {
-   "id": "broad_art_center#10",
+   "id": "broad_art_center#11",
    "area_m2": 69.0,
    "err_mean": -1.9,
    "lidar_h": 5.54,
-   "model_h": 3.65,
+   "model_h": 3.64,
    "cls": "height",
    "center": [
     296.7,
@@ -103,7 +121,25 @@
    ]
   },
   {
-   "id": "broad_art_center#6",
+   "id": "broad_art_center#2",
+   "area_m2": 32.5,
+   "err_mean": -3.44,
+   "lidar_h": 37.59,
+   "model_h": 34.14,
+   "cls": "height",
+   "center": [
+    257.2,
+    548.7
+   ],
+   "bbox": [
+    254.8,
+    259.4,
+    544.8,
+    552.2
+   ]
+  },
+  {
+   "id": "broad_art_center#7",
    "area_m2": 44.5,
    "err_mean": -2.44,
    "lidar_h": 37.03,
@@ -121,25 +157,25 @@
    ]
   },
   {
-   "id": "broad_art_center#2",
-   "area_m2": 30.2,
-   "err_mean": -1.75,
-   "lidar_h": 37.63,
-   "model_h": 35.88,
+   "id": "broad_art_center#8",
+   "area_m2": 21.5,
+   "err_mean": -2.6,
+   "lidar_h": 17.13,
+   "model_h": 14.53,
    "cls": "height",
    "center": [
-    257.2,
-    548.8
+    259.7,
+    564.0
    ],
    "bbox": [
-    254.8,
-    259.4,
-    545.8,
-    552.2
+    256.9,
+    263.9,
+    561.2,
+    566.8
    ]
   },
   {
-   "id": "broad_art_center#9",
+   "id": "broad_art_center#10",
    "area_m2": 7.5,
    "err_mean": -5.53,
    "lidar_h": 5.53,
@@ -157,7 +193,7 @@
    ]
   },
   {
-   "id": "broad_art_center#11",
+   "id": "broad_art_center#12",
    "area_m2": 7.8,
    "err_mean": -4.0,
    "lidar_h": 4.0,
@@ -175,7 +211,7 @@
    ]
   },
   {
-   "id": "broad_art_center#12",
+   "id": "broad_art_center#13",
    "area_m2": 8.0,
    "err_mean": -2.17,
    "lidar_h": 2.17,
@@ -190,24 +226,6 @@
     310.4,
     592.8,
     595.8
-   ]
-  },
-  {
-   "id": "broad_art_center#7",
-   "area_m2": 21.5,
-   "err_mean": -0.6,
-   "lidar_h": 17.13,
-   "model_h": 16.54,
-   "cls": "height",
-   "center": [
-    259.7,
-    564.0
-   ],
-   "bbox": [
-    256.9,
-    263.9,
-    561.2,
-    566.8
    ]
   },
   {

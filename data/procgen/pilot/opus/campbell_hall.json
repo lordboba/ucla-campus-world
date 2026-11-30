@@ -1,0 +1,7 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "window": "punched", "bay": 4.4, "win_w": 3.0, "win_frac": 0.5,
+                 "spandrel": "stucco", "parapet_mat": "stucco"},
+  "floors": 4,
+  "notes": "S (sv_S) and W (Mapillary 230973928821480, 1207478543017926): cream stucco, 4 storeys under a thin flat roof slab, wide multi-pane window groups (~3.4 m) between stucco piers, projecting stucco ledges at each floor line -> punched wide windows on a 4.4 m bay + stucco spandrel courses. Red-brick end panels (full-height brick strips at the wall ends/setbacks) visible in all photos but cannot be split from the stucco on the same facing, so left out. N and E walls: no photo, same style-wide form applied (not specially tuned). Parts left as lidar (p2 is the rooftop penthouse/upper block)."
+}

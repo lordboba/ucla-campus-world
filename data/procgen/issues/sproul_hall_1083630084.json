@@ -2,26 +2,26 @@
  "score": {
   "slug": "sproul_hall_1083630084",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:35",
-  "mae": 2.652,
-  "rmse": 6.168,
+  "time": "2026-11-30T14:36:34",
+  "mae": 2.626,
+  "rmse": 6.106,
   "within_1m": 0.558,
   "missing_m2": 39.0,
   "extra_m2": 21.8,
   "issues": 7,
-  "issue_m2": 582.3
+  "issue_m2": 585.0
  },
  "issues": [
   {
    "id": "sproul_hall_1083630084#2",
-   "area_m2": 510.8,
-   "err_mean": 3.21,
+   "area_m2": 513.5,
+   "err_mean": 3.23,
    "lidar_h": 26.15,
-   "model_h": 29.36,
+   "model_h": 29.38,
    "cls": "height",
    "center": [
-    -568.9,
-    162.8
+    -568.8,
+    162.7
    ],
    "bbox": [
     -597.8,
@@ -123,9 +123,9 @@
   {
    "id": "sproul_hall_1083630084#4",
    "area_m2": 7.5,
-   "err_mean": 2.1,
+   "err_mean": 2.35,
    "lidar_h": 26.13,
-   "model_h": 28.23,
+   "model_h": 28.48,
    "cls": "height",
    "center": [
     -570.6,

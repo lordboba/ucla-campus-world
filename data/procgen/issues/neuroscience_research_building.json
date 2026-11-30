@@ -2,112 +2,148 @@
  "score": {
   "slug": "neuroscience_research_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:23",
-  "mae": 5.195,
-  "rmse": 9.304,
-  "within_1m": 0.453,
-  "missing_m2": 348.8,
-  "extra_m2": 6.0,
-  "issues": 16,
-  "issue_m2": 993.4
+  "time": "2026-11-30T14:36:21",
+  "mae": 4.217,
+  "rmse": 7.369,
+  "within_1m": 0.431,
+  "missing_m2": 242.0,
+  "extra_m2": 6.2,
+  "issues": 12,
+  "issue_m2": 1076.3
  },
  "issues": [
   {
-   "id": "neuroscience_research_building#2",
-   "area_m2": 713.2,
-   "err_mean": 4.97,
-   "lidar_h": 19.17,
-   "model_h": 24.14,
+   "id": "neuroscience_research_building#1",
+   "area_m2": 717.0,
+   "err_mean": 5.34,
+   "lidar_h": 19.2,
+   "model_h": 24.54,
    "cls": "height",
    "center": [
-    58.8,
-    -403.2
+    58.7,
+    -403.4
    ],
    "bbox": [
-    42.8,
+    42.2,
     91.2,
-    -429.8,
+    -431.2,
     -377.2
    ]
   },
   {
-   "id": "neuroscience_research_building#12",
-   "area_m2": 81.8,
-   "err_mean": -21.53,
-   "lidar_h": 28.86,
-   "model_h": 7.33,
+   "id": "neuroscience_research_building#6",
+   "area_m2": 113.8,
+   "err_mean": 3.21,
+   "lidar_h": 29.2,
+   "model_h": 32.41,
    "cls": "height",
    "center": [
-    42.5,
-    -372.6
+    75.8,
+    -377.1
+   ],
+   "bbox": [
+    62.8,
+    85.2,
+    -382.2,
+    -372.8
+   ]
+  },
+  {
+   "id": "neuroscience_research_building#8",
+   "area_m2": 88.5,
+   "err_mean": 3.56,
+   "lidar_h": 28.46,
+   "model_h": 32.02,
+   "cls": "height",
+   "center": [
+    42.9,
+    -373.4
    ],
    "bbox": [
     31.2,
-    55.2,
-    -375.8,
+    57.8,
+    -379.2,
+    -369.8
+   ]
+  },
+  {
+   "id": "neuroscience_research_building#2",
+   "area_m2": 42.8,
+   "err_mean": 5.47,
+   "lidar_h": 26.9,
+   "model_h": 32.37,
+   "cls": "height",
+   "center": [
+    52.9,
+    -387.1
+   ],
+   "bbox": [
+    45.2,
+    59.8,
+    -389.2,
+    -384.2
+   ]
+  },
+  {
+   "id": "neuroscience_research_building#10",
+   "area_m2": 6.5,
+   "err_mean": -31.75,
+   "lidar_h": 31.75,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    74.5,
+    -368.8
+   ],
+   "bbox": [
+    72.2,
+    76.8,
+    -369.2,
     -368.2
    ]
   },
   {
-   "id": "neuroscience_research_building#7",
-   "area_m2": 31.5,
-   "err_mean": -21.97,
-   "lidar_h": 29.55,
-   "model_h": 7.57,
+   "id": "neuroscience_research_building#5",
+   "area_m2": 37.5,
+   "err_mean": 3.02,
+   "lidar_h": 29.51,
+   "model_h": 32.54,
    "cls": "height",
    "center": [
-    41.4,
-    -379.7
+    41.8,
+    -380.1
    ],
    "bbox": [
     37.2,
     47.2,
-    -382.2,
+    -383.8,
     -377.8
    ]
   },
   {
-   "id": "neuroscience_research_building#1",
-   "area_m2": 53.0,
-   "err_mean": 5.77,
-   "lidar_h": 25.23,
-   "model_h": 31.0,
-   "cls": "height",
-   "center": [
-    35.6,
-    -426.3
-   ],
-   "bbox": [
-    30.2,
-    41.2,
-    -429.8,
-    -422.2
-   ]
-  },
-  {
    "id": "neuroscience_research_building#3",
-   "area_m2": 14.0,
-   "err_mean": 8.97,
-   "lidar_h": 23.55,
-   "model_h": 32.52,
+   "area_m2": 32.8,
+   "err_mean": 3.08,
+   "lidar_h": 27.5,
+   "model_h": 30.57,
    "cls": "height",
    "center": [
-    32.4,
-    -414.7
+    79.5,
+    -385.4
    ],
    "bbox": [
-    31.2,
-    33.2,
-    -418.2,
-    -411.2
+    70.2,
+    85.8,
+    -388.8,
+    -381.8
    ]
   },
   {
-   "id": "neuroscience_research_building#15",
+   "id": "neuroscience_research_building#11",
    "area_m2": 7.0,
-   "err_mean": -12.45,
+   "err_mean": -13.36,
    "lidar_h": 13.36,
-   "model_h": 0.91,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
     90.9,
@@ -121,7 +157,7 @@
    ]
   },
   {
-   "id": "neuroscience_research_building#16",
+   "id": "neuroscience_research_building#12",
    "area_m2": 7.0,
    "err_mean": -10.64,
    "lidar_h": 10.64,
@@ -139,43 +175,7 @@
    ]
   },
   {
-   "id": "neuroscience_research_building#14",
-   "area_m2": 7.2,
-   "err_mean": -9.84,
-   "lidar_h": 32.21,
-   "model_h": 22.36,
-   "cls": "height",
-   "center": [
-    84.8,
-    -371.1
-   ],
-   "bbox": [
-    83.2,
-    86.8,
-    -372.2,
-    -369.8
-   ]
-  },
-  {
-   "id": "neuroscience_research_building#10",
-   "area_m2": 8.5,
-   "err_mean": -8.08,
-   "lidar_h": 35.24,
-   "model_h": 27.17,
-   "cls": "height",
-   "center": [
-    75.6,
-    -377.4
-   ],
-   "bbox": [
-    74.2,
-    76.8,
-    -379.8,
-    -375.2
-   ]
-  },
-  {
-   "id": "neuroscience_research_building#5",
+   "id": "neuroscience_research_building#4",
    "area_m2": 9.0,
    "err_mean": 7.46,
    "lidar_h": 25.06,
@@ -193,61 +193,25 @@
    ]
   },
   {
-   "id": "neuroscience_research_building#13",
-   "area_m2": 6.0,
-   "err_mean": 6.96,
-   "lidar_h": 24.98,
-   "model_h": 31.94,
-   "cls": "height",
-   "center": [
-    79.8,
-    -373.8
-   ],
-   "bbox": [
-    77.8,
-    81.8,
-    -374.8,
-    -373.2
-   ]
-  },
-  {
-   "id": "neuroscience_research_building#4",
-   "area_m2": 10.5,
-   "err_mean": 3.61,
-   "lidar_h": 27.88,
-   "model_h": 31.49,
-   "cls": "height",
-   "center": [
-    54.2,
-    -387.7
-   ],
-   "bbox": [
-    51.2,
-    56.2,
-    -389.2,
-    -385.8
-   ]
-  },
-  {
    "id": "neuroscience_research_building#9",
-   "area_m2": 8.8,
-   "err_mean": -3.1,
-   "lidar_h": 35.51,
-   "model_h": 32.41,
+   "area_m2": 7.2,
+   "err_mean": -7.31,
+   "lidar_h": 32.21,
+   "model_h": 24.89,
    "cls": "height",
    "center": [
-    70.6,
-    -378.1
+    84.8,
+    -371.1
    ],
    "bbox": [
-    69.8,
-    71.8,
-    -380.2,
-    -375.8
+    83.2,
+    86.8,
+    -372.2,
+    -369.8
    ]
   },
   {
-   "id": "neuroscience_research_building#8",
+   "id": "neuroscience_research_building#7",
    "area_m2": 7.2,
    "err_mean": -3.57,
    "lidar_h": 36.09,
@@ -262,42 +226,6 @@
     68.2,
     -380.2,
     -376.2
-   ]
-  },
-  {
-   "id": "neuroscience_research_building#11",
-   "area_m2": 8.5,
-   "err_mean": 1.77,
-   "lidar_h": 26.99,
-   "model_h": 28.76,
-   "cls": "height",
-   "center": [
-    32.7,
-    -377.6
-   ],
-   "bbox": [
-    31.2,
-    34.8,
-    -379.2,
-    -375.8
-   ]
-  },
-  {
-   "id": "neuroscience_research_building#6",
-   "area_m2": 20.2,
-   "err_mean": 0.23,
-   "lidar_h": 27.64,
-   "model_h": 27.86,
-   "cls": "height",
-   "center": [
-    82.2,
-    -385.1
-   ],
-   "bbox": [
-    76.2,
-    85.8,
-    -386.2,
-    -381.8
    ]
   }
  ]

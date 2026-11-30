@@ -2,40 +2,40 @@
  "score": {
   "slug": "peter_morton_medical_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:27",
-  "mae": 1.826,
-  "rmse": 5.573,
+  "time": "2026-11-30T14:36:26",
+  "mae": 1.759,
+  "rmse": 5.403,
   "within_1m": 0.813,
-  "missing_m2": 567.2,
-  "extra_m2": 3.8,
+  "missing_m2": 556.2,
+  "extra_m2": 3.0,
   "issues": 14,
-  "issue_m2": 556.1
+  "issue_m2": 527.4
  },
  "issues": [
   {
    "id": "peter_morton_medical_building#1",
-   "area_m2": 276.8,
-   "err_mean": -4.87,
-   "lidar_h": 6.01,
-   "model_h": 1.14,
+   "area_m2": 274.2,
+   "err_mean": -4.89,
+   "lidar_h": 5.94,
+   "model_h": 1.06,
    "cls": "height",
    "center": [
-    -250.8,
-    -670.3
+    -251.0,
+    -670.1
    ],
    "bbox": [
     -256.2,
-    -229.8,
+    -231.2,
     -704.6,
     -621.1
    ]
   },
   {
-   "id": "peter_morton_medical_building#4",
+   "id": "peter_morton_medical_building#5",
    "area_m2": 64.2,
-   "err_mean": -17.1,
+   "err_mean": -17.83,
    "lidar_h": 25.58,
-   "model_h": 8.48,
+   "model_h": 7.75,
    "cls": "height",
    "center": [
     -216.4,
@@ -49,27 +49,27 @@
    ]
   },
   {
-   "id": "peter_morton_medical_building#11",
-   "area_m2": 29.2,
-   "err_mean": -14.75,
-   "lidar_h": 23.7,
-   "model_h": 8.95,
+   "id": "peter_morton_medical_building#3",
+   "area_m2": 19.2,
+   "err_mean": -15.9,
+   "lidar_h": 23.14,
+   "model_h": 7.23,
    "cls": "height",
    "center": [
-    -224.8,
-    -606.0
+    -222.2,
+    -693.5
    ],
    "bbox": [
-    -225.8,
-    -223.2,
-    -614.1,
-    -597.1
+    -224.2,
+    -221.2,
+    -697.6,
+    -688.1
    ]
   },
   {
-   "id": "peter_morton_medical_building#3",
+   "id": "peter_morton_medical_building#4",
    "area_m2": 19.0,
-   "err_mean": -15.06,
+   "err_mean": -15.05,
    "lidar_h": 23.46,
    "model_h": 8.41,
    "cls": "height",
@@ -85,56 +85,56 @@
    ]
   },
   {
-   "id": "peter_morton_medical_building#8",
-   "area_m2": 20.0,
-   "err_mean": -13.36,
-   "lidar_h": 23.08,
-   "model_h": 9.72,
+   "id": "peter_morton_medical_building#12",
+   "area_m2": 18.5,
+   "err_mean": -13.51,
+   "lidar_h": 23.68,
+   "model_h": 10.16,
    "cls": "height",
    "center": [
-    -224.5,
-    -628.8
+    -224.8,
+    -603.0
    ],
    "bbox": [
     -225.8,
     -223.2,
-    -634.1,
-    -623.1
+    -608.6,
+    -597.1
    ]
   },
   {
    "id": "peter_morton_medical_building#2",
-   "area_m2": 19.2,
-   "err_mean": -13.81,
-   "lidar_h": 23.14,
-   "model_h": 9.33,
-   "cls": "height",
+   "area_m2": 6.8,
+   "err_mean": -26.11,
+   "lidar_h": 26.11,
+   "model_h": 0.0,
+   "cls": "missing_mass",
    "center": [
-    -222.2,
-    -693.5
+    -224.8,
+    -699.6
    ],
    "bbox": [
+    -225.2,
     -224.2,
-    -221.2,
-    -697.6,
-    -688.1
+    -702.1,
+    -697.1
    ]
   },
   {
-   "id": "peter_morton_medical_building#7",
-   "area_m2": 13.0,
-   "err_mean": -17.21,
-   "lidar_h": 23.94,
-   "model_h": 6.73,
+   "id": "peter_morton_medical_building#8",
+   "area_m2": 8.5,
+   "err_mean": -16.81,
+   "lidar_h": 23.15,
+   "model_h": 6.35,
    "cls": "height",
    "center": [
-    -224.8,
-    -645.4
+    -224.5,
+    -643.2
    ],
    "bbox": [
-    -225.8,
+    -225.2,
     -223.2,
-    -650.1,
+    -645.6,
     -641.1
    ]
   },
@@ -157,11 +157,29 @@
    ]
   },
   {
+   "id": "peter_morton_medical_building#9",
+   "area_m2": 8.8,
+   "err_mean": -13.13,
+   "lidar_h": 22.34,
+   "model_h": 9.2,
+   "cls": "height",
+   "center": [
+    -224.2,
+    -632.0
+   ],
+   "bbox": [
+    -225.2,
+    -223.2,
+    -634.1,
+    -629.6
+   ]
+  },
+  {
    "id": "peter_morton_medical_building#14",
    "area_m2": 46.8,
    "err_mean": -2.28,
    "lidar_h": 5.74,
-   "model_h": 3.45,
+   "model_h": 3.46,
    "cls": "height",
    "center": [
     -249.2,
@@ -175,25 +193,7 @@
    ]
   },
   {
-   "id": "peter_morton_medical_building#9",
-   "area_m2": 6.5,
-   "err_mean": -15.45,
-   "lidar_h": 24.77,
-   "model_h": 9.32,
-   "cls": "height",
-   "center": [
-    -225.2,
-    -618.9
-   ],
-   "bbox": [
-    -225.8,
-    -224.2,
-    -621.1,
-    -616.6
-   ]
-  },
-  {
-   "id": "peter_morton_medical_building#12",
+   "id": "peter_morton_medical_building#11",
    "area_m2": 12.2,
    "err_mean": -5.68,
    "lidar_h": 5.68,
@@ -229,7 +229,7 @@
    ]
   },
   {
-   "id": "peter_morton_medical_building#5",
+   "id": "peter_morton_medical_building#6",
    "area_m2": 10.2,
    "err_mean": -3.19,
    "lidar_h": 29.66,
@@ -247,7 +247,7 @@
    ]
   },
   {
-   "id": "peter_morton_medical_building#6",
+   "id": "peter_morton_medical_building#7",
    "area_m2": 8.2,
    "err_mean": -3.22,
    "lidar_h": 29.69,

@@ -2,14 +2,14 @@
  "score": {
   "slug": "bunche_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:06:56",
-  "mae": 1.38,
-  "rmse": 4.946,
-  "within_1m": 0.829,
-  "missing_m2": 63.2,
+  "time": "2026-11-30T14:35:55",
+  "mae": 1.867,
+  "rmse": 5.078,
+  "within_1m": 0.701,
+  "missing_m2": 63.8,
   "extra_m2": 3.0,
-  "issues": 6,
-  "issue_m2": 248.8
+  "issues": 8,
+  "issue_m2": 589.2
  },
  "issues": [
   {
@@ -28,6 +28,42 @@
     340.1,
     370.6,
     380.1
+   ]
+  },
+  {
+   "id": "bunche_hall#7",
+   "area_m2": 210.2,
+   "err_mean": 3.21,
+   "lidar_h": 8.37,
+   "model_h": 11.58,
+   "cls": "height",
+   "center": [
+    360.4,
+    387.5
+   ],
+   "bbox": [
+    345.1,
+    372.1,
+    381.1,
+    394.6
+   ]
+  },
+  {
+   "id": "bunche_hall#8",
+   "area_m2": 130.2,
+   "err_mean": 3.98,
+   "lidar_h": 7.69,
+   "model_h": 11.66,
+   "cls": "height",
+   "center": [
+    329.4,
+    390.8
+   ],
+   "bbox": [
+    317.6,
+    342.6,
+    387.1,
+    394.6
    ]
   },
   {
@@ -67,6 +103,24 @@
    ]
   },
   {
+   "id": "bunche_hall#2",
+   "area_m2": 8.2,
+   "err_mean": -8.15,
+   "lidar_h": 18.5,
+   "model_h": 10.35,
+   "cls": "height",
+   "center": [
+    353.2,
+    351.8
+   ],
+   "bbox": [
+    351.1,
+    355.1,
+    350.1,
+    353.6
+   ]
+  },
+  {
    "id": "bunche_hall#1",
    "area_m2": 8.0,
    "err_mean": -8.35,
@@ -82,24 +136,6 @@
     389.1,
     328.6,
     333.1
-   ]
-  },
-  {
-   "id": "bunche_hall#2",
-   "area_m2": 8.2,
-   "err_mean": -8.14,
-   "lidar_h": 18.5,
-   "model_h": 10.36,
-   "cls": "height",
-   "center": [
-    353.2,
-    351.8
-   ],
-   "bbox": [
-    351.1,
-    355.1,
-    350.1,
-    353.6
    ]
   },
   {

@@ -2,22 +2,22 @@
  "score": {
   "slug": "west_alumni_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:41",
-  "mae": 1.667,
-  "rmse": 4.157,
-  "within_1m": 0.752,
-  "missing_m2": 165.5,
+  "time": "2026-11-30T14:36:39",
+  "mae": 1.659,
+  "rmse": 4.153,
+  "within_1m": 0.754,
+  "missing_m2": 165.2,
   "extra_m2": 8.2,
-  "issues": 12,
-  "issue_m2": 284.8
+  "issues": 10,
+  "issue_m2": 280.5
  },
  "issues": [
   {
    "id": "west_alumni_center#3",
    "area_m2": 20.0,
-   "err_mean": -15.09,
+   "err_mean": -15.6,
    "lidar_h": 19.65,
-   "model_h": 4.56,
+   "model_h": 4.05,
    "cls": "height",
    "center": [
     -110.7,
@@ -33,9 +33,9 @@
   {
    "id": "west_alumni_center#2",
    "area_m2": 76.0,
-   "err_mean": 3.04,
+   "err_mean": 3.03,
    "lidar_h": 3.61,
-   "model_h": 6.65,
+   "model_h": 6.64,
    "cls": "height",
    "center": [
     -159.7,
@@ -50,10 +50,10 @@
   },
   {
    "id": "west_alumni_center#4",
-   "area_m2": 75.0,
-   "err_mean": 2.77,
+   "area_m2": 74.8,
+   "err_mean": 2.7,
    "lidar_h": 5.49,
-   "model_h": 8.26,
+   "model_h": 8.2,
    "cls": "height",
    "center": [
     -138.7,
@@ -67,29 +67,11 @@
    ]
   },
   {
-   "id": "west_alumni_center#9",
-   "area_m2": 12.8,
-   "err_mean": -11.69,
-   "lidar_h": 11.92,
-   "model_h": 0.23,
-   "cls": "missing_mass",
-   "center": [
-    -90.0,
-    -70.4
-   ],
-   "bbox": [
-    -91.2,
-    -88.8,
-    -73.5,
-    -67.0
-   ]
-  },
-  {
    "id": "west_alumni_center#1",
    "area_m2": 11.2,
-   "err_mean": -12.49,
+   "err_mean": -12.5,
    "lidar_h": 15.0,
-   "model_h": 2.51,
+   "model_h": 2.5,
    "cls": "height",
    "center": [
     -128.7,
@@ -103,21 +85,21 @@
    ]
   },
   {
-   "id": "west_alumni_center#12",
-   "area_m2": 7.0,
-   "err_mean": -13.46,
-   "lidar_h": 16.46,
-   "model_h": 3.0,
+   "id": "west_alumni_center#9",
+   "area_m2": 31.2,
+   "err_mean": -3.88,
+   "lidar_h": 10.85,
+   "model_h": 6.97,
    "cls": "height",
    "center": [
-    -100.6,
-    -63.6
+    -91.7,
+    -69.5
    ],
    "bbox": [
-    -102.2,
-    -98.8,
-    -65.5,
-    -62.0
+    -94.8,
+    -88.8,
+    -74.0,
+    -65.0
    ]
   },
   {
@@ -157,6 +139,24 @@
    ]
   },
   {
+   "id": "west_alumni_center#10",
+   "area_m2": 7.0,
+   "err_mean": -12.13,
+   "lidar_h": 16.46,
+   "model_h": 4.33,
+   "cls": "height",
+   "center": [
+    -100.6,
+    -63.6
+   ],
+   "bbox": [
+    -102.2,
+    -98.8,
+    -65.5,
+    -62.0
+   ]
+  },
+  {
    "id": "west_alumni_center#5",
    "area_m2": 11.8,
    "err_mean": -4.47,
@@ -172,42 +172,6 @@
     -104.8,
     -97.5,
     -94.5
-   ]
-  },
-  {
-   "id": "west_alumni_center#10",
-   "area_m2": 16.5,
-   "err_mean": 2.61,
-   "lidar_h": 9.96,
-   "model_h": 12.57,
-   "cls": "height",
-   "center": [
-    -93.1,
-    -69.0
-   ],
-   "bbox": [
-    -94.2,
-    -91.2,
-    -73.0,
-    -65.0
-   ]
-  },
-  {
-   "id": "west_alumni_center#11",
-   "area_m2": 6.0,
-   "err_mean": -5.78,
-   "lidar_h": 16.07,
-   "model_h": 10.29,
-   "cls": "height",
-   "center": [
-    -104.2,
-    -65.1
-   ],
-   "bbox": [
-    -105.8,
-    -102.8,
-    -66.5,
-    -63.5
    ]
   },
   {

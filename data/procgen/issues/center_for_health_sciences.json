@@ -2,22 +2,22 @@
  "score": {
   "slug": "center_for_health_sciences",
   "label": "campus-v2",
-  "time": "2026-11-30T14:07:04",
-  "mae": 4.554,
-  "rmse": 10.475,
-  "within_1m": 0.655,
-  "missing_m2": 476.2,
-  "extra_m2": 1028.5,
-  "issues": 45,
-  "issue_m2": 3912.1
+  "time": "2026-11-30T14:36:03",
+  "mae": 4.68,
+  "rmse": 10.638,
+  "within_1m": 0.657,
+  "missing_m2": 398.0,
+  "extra_m2": 1020.5,
+  "issues": 49,
+  "issue_m2": 3866.0
  },
  "issues": [
   {
-   "id": "center_for_health_sciences#19",
-   "area_m2": 1389.2,
-   "err_mean": 27.65,
-   "lidar_h": 2.18,
-   "model_h": 29.83,
+   "id": "center_for_health_sciences#20",
+   "area_m2": 1388.0,
+   "err_mean": 27.69,
+   "lidar_h": 2.15,
+   "model_h": 29.84,
    "cls": "height",
    "center": [
     111.0,
@@ -31,10 +31,10 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#16",
-   "area_m2": 563.5,
-   "err_mean": 21.43,
-   "lidar_h": 12.1,
+   "id": "center_for_health_sciences#17",
+   "area_m2": 563.8,
+   "err_mean": 21.39,
+   "lidar_h": 12.13,
    "model_h": 33.52,
    "cls": "height",
    "center": [
@@ -49,51 +49,87 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#34",
-   "area_m2": 515.5,
-   "err_mean": 3.75,
-   "lidar_h": 25.99,
-   "model_h": 29.74,
+   "id": "center_for_health_sciences#35",
+   "area_m2": 520.8,
+   "err_mean": 3.73,
+   "lidar_h": 25.96,
+   "model_h": 29.69,
    "cls": "height",
    "center": [
-    157.7,
-    -480.1
+    157.6,
+    -480.0
    ],
    "bbox": [
     145.2,
     166.7,
     -497.5,
-    -464.0
+    -463.5
    ]
   },
   {
-   "id": "center_for_health_sciences#43",
-   "area_m2": 54.0,
-   "err_mean": 11.14,
-   "lidar_h": 10.47,
-   "model_h": 21.6,
+   "id": "center_for_health_sciences#22",
+   "area_m2": 52.5,
+   "err_mean": 24.5,
+   "lidar_h": 5.33,
+   "model_h": 29.83,
    "cls": "height",
    "center": [
-    67.4,
-    -456.5
+    12.7,
+    -521.9
    ],
    "bbox": [
-    64.2,
-    74.2,
-    -468.0,
-    -449.5
+    5.6,
+    15.6,
+    -532.0,
+    -514.0
    ]
   },
   {
-   "id": "center_for_health_sciences#20",
-   "area_m2": 37.5,
-   "err_mean": -8.15,
-   "lidar_h": 8.76,
-   "model_h": 0.61,
-   "cls": "missing_mass",
+   "id": "center_for_health_sciences#42",
+   "area_m2": 34.2,
+   "err_mean": 22.35,
+   "lidar_h": 7.3,
+   "model_h": 29.65,
+   "cls": "height",
    "center": [
-    14.2,
-    -541.0
+    99.9,
+    -472.3
+   ],
+   "bbox": [
+    97.7,
+    103.7,
+    -478.0,
+    -467.5
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#37",
+   "area_m2": 49.0,
+   "err_mean": 15.01,
+   "lidar_h": 14.65,
+   "model_h": 29.66,
+   "cls": "height",
+   "center": [
+    124.1,
+    -483.7
+   ],
+   "bbox": [
+    121.2,
+    126.7,
+    -489.0,
+    -479.0
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#21",
+   "area_m2": 34.8,
+   "err_mean": 17.68,
+   "lidar_h": 7.25,
+   "model_h": 24.93,
+   "cls": "height",
+   "center": [
+    14.1,
+    -541.1
    ],
    "bbox": [
     13.1,
@@ -103,25 +139,25 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#21",
-   "area_m2": 48.2,
-   "err_mean": -5.63,
-   "lidar_h": 5.63,
-   "model_h": 0.0,
-   "cls": "missing_mass",
+   "id": "center_for_health_sciences#45",
+   "area_m2": 35.8,
+   "err_mean": 9.12,
+   "lidar_h": 13.38,
+   "model_h": 22.5,
+   "cls": "height",
    "center": [
-    13.2,
-    -522.4
+    66.5,
+    -459.1
    ],
    "bbox": [
-    7.1,
-    15.6,
-    -532.0,
-    -514.5
+    64.2,
+    68.7,
+    -468.0,
+    -451.0
    ]
   },
   {
-   "id": "center_for_health_sciences#25",
+   "id": "center_for_health_sciences#26",
    "area_m2": 9.5,
    "err_mean": 28.05,
    "lidar_h": 1.82,
@@ -139,7 +175,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#17",
+   "id": "center_for_health_sciences#18",
    "area_m2": 57.0,
    "err_mean": -4.66,
    "lidar_h": 5.19,
@@ -157,25 +193,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#2",
-   "area_m2": 181.2,
-   "err_mean": 1.38,
-   "lidar_h": 30.77,
-   "model_h": 32.15,
-   "cls": "height",
-   "center": [
-    23.0,
-    -586.5
-   ],
-   "bbox": [
-    13.6,
-    29.6,
-    -594.5,
-    -577.0
-   ]
-  },
-  {
-   "id": "center_for_health_sciences#10",
+   "id": "center_for_health_sciences#11",
    "area_m2": 64.5,
    "err_mean": 3.82,
    "lidar_h": 42.72,
@@ -193,29 +211,11 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#37",
-   "area_m2": 96.8,
-   "err_mean": 2.24,
-   "lidar_h": 33.97,
-   "model_h": 36.2,
-   "cls": "height",
-   "center": [
-    78.8,
-    -477.7
-   ],
-   "bbox": [
-    72.2,
-    86.7,
-    -483.0,
-    -470.0
-   ]
-  },
-  {
-   "id": "center_for_health_sciences#45",
+   "id": "center_for_health_sciences#49",
    "area_m2": 53.0,
-   "err_mean": -4.07,
+   "err_mean": -4.64,
    "lidar_h": 4.64,
-   "model_h": 0.57,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
     116.1,
@@ -229,11 +229,29 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#24",
+   "id": "center_for_health_sciences#2",
+   "area_m2": 176.5,
+   "err_mean": 1.34,
+   "lidar_h": 30.8,
+   "model_h": 32.14,
+   "cls": "height",
+   "center": [
+    22.7,
+    -586.2
+   ],
+   "bbox": [
+    13.6,
+    29.1,
+    -594.5,
+    -576.5
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#25",
    "area_m2": 7.2,
-   "err_mean": 28.31,
+   "err_mean": 28.29,
    "lidar_h": 1.66,
-   "model_h": 29.96,
+   "model_h": 29.95,
    "cls": "height",
    "center": [
     56.0,
@@ -247,25 +265,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#5",
-   "area_m2": 97.8,
-   "err_mean": 2.06,
-   "lidar_h": 6.53,
-   "model_h": 8.59,
-   "cls": "height",
-   "center": [
-    107.6,
-    -573.1
-   ],
-   "bbox": [
-    91.2,
-    119.2,
-    -579.5,
-    -567.0
-   ]
-  },
-  {
-   "id": "center_for_health_sciences#15",
+   "id": "center_for_health_sciences#16",
    "area_m2": 90.2,
    "err_mean": -2.17,
    "lidar_h": 48.71,
@@ -283,21 +283,21 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#44",
-   "area_m2": 53.0,
-   "err_mean": 3.64,
-   "lidar_h": 3.96,
-   "model_h": 7.6,
+   "id": "center_for_health_sciences#5",
+   "area_m2": 97.5,
+   "err_mean": 1.96,
+   "lidar_h": 6.43,
+   "model_h": 8.38,
    "cls": "height",
    "center": [
-    89.4,
-    -449.3
+    107.6,
+    -573.1
    ],
    "bbox": [
-    77.7,
-    101.2,
-    -450.5,
-    -447.5
+    91.2,
+    119.2,
+    -579.5,
+    -567.0
    ]
   },
   {
@@ -319,7 +319,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#35",
+   "id": "center_for_health_sciences#36",
    "area_m2": 19.5,
    "err_mean": -7.58,
    "lidar_h": 7.58,
@@ -337,7 +337,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#12",
+   "id": "center_for_health_sciences#13",
    "area_m2": 64.8,
    "err_mean": -2.07,
    "lidar_h": 36.34,
@@ -355,7 +355,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#8",
+   "id": "center_for_health_sciences#9",
    "area_m2": 31.2,
    "err_mean": 3.73,
    "lidar_h": 42.81,
@@ -391,11 +391,11 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#28",
+   "id": "center_for_health_sciences#29",
    "area_m2": 16.2,
-   "err_mean": 5.54,
+   "err_mean": 5.53,
    "lidar_h": 32.12,
-   "model_h": 37.66,
+   "model_h": 37.65,
    "cls": "height",
    "center": [
     78.1,
@@ -409,7 +409,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#39",
+   "id": "center_for_health_sciences#40",
    "area_m2": 36.0,
    "err_mean": -2.44,
    "lidar_h": 7.58,
@@ -427,25 +427,25 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#14",
-   "area_m2": 20.8,
-   "err_mean": 4.12,
-   "lidar_h": 16.49,
-   "model_h": 20.61,
+   "id": "center_for_health_sciences#4",
+   "area_m2": 41.0,
+   "err_mean": -2.11,
+   "lidar_h": 31.83,
+   "model_h": 29.72,
    "cls": "height",
    "center": [
-    151.1,
-    -562.0
+    140.5,
+    -579.1
    ],
    "bbox": [
-    149.2,
-    153.2,
-    -564.5,
-    -559.0
+    135.7,
+    145.7,
+    -581.5,
+    -576.5
    ]
   },
   {
-   "id": "center_for_health_sciences#26",
+   "id": "center_for_health_sciences#27",
    "area_m2": 25.8,
    "err_mean": -3.28,
    "lidar_h": 33.47,
@@ -463,33 +463,33 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#4",
-   "area_m2": 40.2,
-   "err_mean": -2.01,
-   "lidar_h": 31.84,
-   "model_h": 29.83,
-   "cls": "height",
+   "id": "center_for_health_sciences#48",
+   "area_m2": 19.8,
+   "err_mean": -3.58,
+   "lidar_h": 3.58,
+   "model_h": 0.0,
+   "cls": "missing_mass",
    "center": [
-    140.5,
-    -579.1
+    96.4,
+    -448.8
    ],
    "bbox": [
-    135.7,
-    145.7,
-    -581.5,
-    -576.5
+    91.7,
+    101.2,
+    -450.0,
+    -447.5
    ]
   },
   {
-   "id": "center_for_health_sciences#41",
-   "area_m2": 21.5,
-   "err_mean": 3.72,
-   "lidar_h": 32.59,
-   "model_h": 36.31,
+   "id": "center_for_health_sciences#43",
+   "area_m2": 14.5,
+   "err_mean": 4.41,
+   "lidar_h": 32.47,
+   "model_h": 36.88,
    "cls": "height",
    "center": [
-    71.6,
-    -471.8
+    71.0,
+    -471.3
    ],
    "bbox": [
     68.7,
@@ -499,47 +499,11 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#42",
-   "area_m2": 6.5,
-   "err_mean": 9.26,
-   "lidar_h": 20.77,
-   "model_h": 30.02,
-   "cls": "height",
-   "center": [
-    125.7,
-    -467.8
-   ],
-   "bbox": [
-    125.2,
-    126.2,
-    -470.0,
-    -465.5
-   ]
-  },
-  {
-   "id": "center_for_health_sciences#40",
-   "area_m2": 22.8,
-   "err_mean": 2.5,
-   "lidar_h": 32.67,
-   "model_h": 35.17,
-   "cls": "height",
-   "center": [
-    78.6,
-    -471.8
-   ],
-   "bbox": [
-    75.7,
-    81.7,
-    -474.0,
-    -469.5
-   ]
-  },
-  {
-   "id": "center_for_health_sciences#18",
+   "id": "center_for_health_sciences#19",
    "area_m2": 11.8,
-   "err_mean": -4.57,
+   "err_mean": -5.21,
    "lidar_h": 5.21,
-   "model_h": 0.65,
+   "model_h": 0.0,
    "cls": "missing_mass",
    "center": [
     11.4,
@@ -553,7 +517,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#22",
+   "id": "center_for_health_sciences#23",
    "area_m2": 23.8,
    "err_mean": -2.19,
    "lidar_h": 32.38,
@@ -571,7 +535,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#32",
+   "id": "center_for_health_sciences#33",
    "area_m2": 19.2,
    "err_mean": -2.42,
    "lidar_h": 32.25,
@@ -589,7 +553,61 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#38",
+   "id": "center_for_health_sciences#47",
+   "area_m2": 12.5,
+   "err_mean": -3.69,
+   "lidar_h": 3.69,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    87.5,
+    -449.2
+   ],
+   "bbox": [
+    84.7,
+    90.7,
+    -450.0,
+    -448.0
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#8",
+   "area_m2": 13.0,
+   "err_mean": -3.54,
+   "lidar_h": 34.55,
+   "model_h": 31.0,
+   "cls": "height",
+   "center": [
+    65.0,
+    -572.0
+   ],
+   "bbox": [
+    60.1,
+    69.7,
+    -572.5,
+    -571.5
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#15",
+   "area_m2": 22.0,
+   "err_mean": 1.84,
+   "lidar_h": 17.09,
+   "model_h": 18.93,
+   "cls": "height",
+   "center": [
+    151.0,
+    -561.9
+   ],
+   "bbox": [
+    149.2,
+    153.2,
+    -564.5,
+    -559.0
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#39",
    "area_m2": 12.0,
    "err_mean": -3.26,
    "lidar_h": 3.26,
@@ -604,6 +622,24 @@
     66.7,
     -481.5,
     -475.5
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#46",
+   "area_m2": 9.5,
+   "err_mean": -3.61,
+   "lidar_h": 3.61,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    80.7,
+    -449.3
+   ],
+   "bbox": [
+    78.2,
+    83.2,
+    -450.0,
+    -448.0
    ]
   },
   {
@@ -625,7 +661,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#33",
+   "id": "center_for_health_sciences#34",
    "area_m2": 15.5,
    "err_mean": -1.82,
    "lidar_h": 1.82,
@@ -643,7 +679,25 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#9",
+   "id": "center_for_health_sciences#44",
+   "area_m2": 9.5,
+   "err_mean": 2.8,
+   "lidar_h": 32.48,
+   "model_h": 35.28,
+   "cls": "height",
+   "center": [
+    79.0,
+    -470.6
+   ],
+   "bbox": [
+    76.2,
+    81.7,
+    -471.5,
+    -469.5
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#10",
    "area_m2": 7.8,
    "err_mean": 3.19,
    "lidar_h": 43.35,
@@ -661,7 +715,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#30",
+   "id": "center_for_health_sciences#31",
    "area_m2": 8.2,
    "err_mean": -3.01,
    "lidar_h": 32.84,
@@ -679,7 +733,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#11",
+   "id": "center_for_health_sciences#12",
    "area_m2": 13.0,
    "err_mean": -1.7,
    "lidar_h": 15.61,
@@ -697,11 +751,29 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#27",
+   "id": "center_for_health_sciences#14",
+   "area_m2": 76.2,
+   "err_mean": -0.23,
+   "lidar_h": 46.78,
+   "model_h": 46.55,
+   "cls": "height",
+   "center": [
+    1.3,
+    -560.6
+   ],
+   "bbox": [
+    -8.9,
+    8.6,
+    -568.0,
+    -556.5
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#28",
    "area_m2": 26.5,
-   "err_mean": -0.82,
+   "err_mean": -0.65,
    "lidar_h": 32.1,
-   "model_h": 31.28,
+   "model_h": 31.45,
    "cls": "height",
    "center": [
     142.0,
@@ -715,7 +787,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#36",
+   "id": "center_for_health_sciences#38",
    "area_m2": 7.0,
    "err_mean": -2.37,
    "lidar_h": 7.51,
@@ -733,7 +805,25 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#23",
+   "id": "center_for_health_sciences#41",
+   "area_m2": 8.5,
+   "err_mean": -1.74,
+   "lidar_h": 35.69,
+   "model_h": 33.95,
+   "cls": "height",
+   "center": [
+    71.7,
+    -478.8
+   ],
+   "bbox": [
+    70.2,
+    73.2,
+    -480.5,
+    -477.0
+   ]
+  },
+  {
+   "id": "center_for_health_sciences#24",
    "area_m2": 7.8,
    "err_mean": -1.67,
    "lidar_h": 31.5,
@@ -751,7 +841,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#29",
+   "id": "center_for_health_sciences#30",
    "area_m2": 6.8,
    "err_mean": -1.85,
    "lidar_h": 31.68,
@@ -769,7 +859,7 @@
    ]
   },
   {
-   "id": "center_for_health_sciences#31",
+   "id": "center_for_health_sciences#32",
    "area_m2": 7.2,
    "err_mean": -1.66,
    "lidar_h": 31.85,
@@ -784,24 +874,6 @@
     -2.4,
     -506.0,
     -503.0
-   ]
-  },
-  {
-   "id": "center_for_health_sciences#13",
-   "area_m2": 77.0,
-   "err_mean": 0.13,
-   "lidar_h": 46.32,
-   "model_h": 46.45,
-   "cls": "height",
-   "center": [
-    1.3,
-    -560.6
-   ],
-   "bbox": [
-    -8.9,
-    8.6,
-    -568.0,
-    -556.0
    ]
   },
   {
