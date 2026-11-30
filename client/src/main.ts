@@ -3,6 +3,8 @@
 
 import type { ZoneId } from '../../shared/types.ts';
 import { registerBusTravel } from './bus/index.ts';
+import { createContext, registerFeatures } from './app/index.ts';
+import type { AppContext } from './app/context.ts';
 import { Game } from './core/game.ts';
 import { Campus, isEnterable } from './data/campus.ts';
 import { registerGameplay, type Gameplay } from './game/index.ts';
@@ -23,6 +25,7 @@ const travel = registerBusTravel(game, { rideSeconds: num('ride') });
 let interiors: InteriorSystem | null = null;
 let gameplay: Gameplay | null = null;
 let campus: Campus | null = null;
+let app: AppContext | null = null;
 
 /** Resolves when the world, the classroom list and all gameplay systems are up. */
 const ready = game.ready.then(async () => {
@@ -33,6 +36,10 @@ const ready = game.ready.then(async () => {
   interiors = registerInteriors(game, campus);
   // ?round=<ms>&inter=<ms> shorten the OFFLINE Class Rush timers (tests)
   gameplay = registerGameplay(game, campus, { interiors, rush: { roundMs: num('round'), intermissionMs: num('inter') } });
+  // feature modules (terrain, sky, landmarks, traversal, dorms, tunnels, facts, quests ...): see app/index.ts
+  app = createContext(game, campus, interiors, gameplay);
+  await registerFeatures(app);
+  Object.assign(api, app.testApi);
 });
 
 /** Test / debug handle. Everything here is safe to call from the console or Playwright. */
@@ -42,6 +49,8 @@ const api = {
   get interiors() { return interiors; },
   get gameplay() { return gameplay; },
   get campus() { return campus; },
+  /** Feature integration context (app/context.ts): worlds, services, weather. */
+  get app() { return app; },
   /** Resolves when the first zone is built, the loop is running and all systems are registered. */
   ready,
   getState: () => ({

@@ -312,6 +312,9 @@ export interface TerrainFile {
 // world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,
 // world/terrain-ucla.json, world/terrain-rosebowl.json (TerrainFile) + the .bin height grids they name
 
+import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';
+import type { C2SQuest, S2CQuest } from './quests/protocol.ts';
+
 // ---------------- network protocol (JSON text frames over WebSocket, path /ws) ----------------
 export interface PlayerState {
   id: string; name: string; color: string;
@@ -320,7 +323,9 @@ export interface PlayerState {
   room: string | null;       // Classroom.id when inside a classroom
   p: [number, number, number];
   yaw: number;
-  anim: 'idle' | 'walk' | 'run' | 'bus';
+  anim: 'idle' | 'walk' | 'run' | 'bus' | TraversalAnim;
+  /** Grapple anchor in zone coordinates while a line is attached (traversal), else null/absent. */
+  g?: [number, number, number] | null;
 }
 export interface GameState {
   round: number;
@@ -331,10 +336,11 @@ export interface GameState {
 }
 export type C2S =
   | { t: 'join'; name: string; color: string }
-  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim'] }
+  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null }
   | { t: 'chat'; text: string }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
-  | { t: 'ping'; ts: number };
+  | { t: 'ping'; ts: number }
+  | C2SQuest;                             // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
 export type S2C =
   | { t: 'welcome'; id: string; players: PlayerState[]; game: GameState; serverTime: number }
   | { t: 'joined'; player: PlayerState }
@@ -343,7 +349,9 @@ export type S2C =
   | { t: 'chat'; id: string; name: string; text: string; ts: number }
   | { t: 'game'; game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }
   | { t: 'pong'; ts: number; serverTime: number }
-  | { t: 'error'; message: string };
+  | { t: 'error'; message: string }
+  | S2CWeather                            // live weather, on join and on change (shared/protocol-ext.ts)
+  | S2CQuest;                             // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
 
 export const SERVER_PORT = 8787;
 export const WS_PATH = '/ws';
