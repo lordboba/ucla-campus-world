@@ -1,10 +1,10 @@
 // Static file serving for the built client (client/dist) with SPA fallback.
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, statSync, type Stats } from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import { createGzip } from 'node:zlib';
 
-export const MIME: Record<string, string> = {
+const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.mjs': 'text/javascript; charset=utf-8',
@@ -34,6 +34,36 @@ export const MIME: Record<string, string> = {
 };
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.map', '.svg', '.txt', '.gltf', '.webmanifest']);
 
+// Gzipped bodies are kept per file (keyed by path, validated by mtime + size) so that the world JSON and
+// the bundle are compressed once per build instead of once per page load. Bounded; oldest entries go first.
+const GZIP_CACHE_MAX_BYTES = 32 * 1024 * 1024;
+interface GzipEntry { mtimeMs: number; size: number; body: Buffer }
+const gzipCache = new Map<string, GzipEntry>();
+let gzipCacheBytes = 0;
+
+function gzipCacheGet(file: string, st: Stats): Buffer | null {
+  const e = gzipCache.get(file);
+  return e && e.mtimeMs === st.mtimeMs && e.size === st.size ? e.body : null;
+}
+
+function gzipCachePut(file: string, st: Stats, body: Buffer): void {
+  const old = gzipCache.get(file);
+  if (old) { gzipCacheBytes -= old.body.length; gzipCache.delete(file); }
+  if (body.length > GZIP_CACHE_MAX_BYTES) return;
+  gzipCache.set(file, { mtimeMs: st.mtimeMs, size: st.size, body });
+  gzipCacheBytes += body.length;
+  for (const [k, e] of gzipCache) {
+    if (gzipCacheBytes <= GZIP_CACHE_MAX_BYTES) break;
+    gzipCache.delete(k);
+    gzipCacheBytes -= e.body.length;
+  }
+}
+
+/** The path part of a request URL (no query / fragment); '/' when empty. */
+export function urlPathOf(url: string | undefined): string {
+  return (url ?? '/').split(/[?#]/, 1)[0] || '/';
+}
+
 /**
  * Map a request path to a file strictly inside `root`. Returns null for anything that would
  * escape it (.., encoded separators, NUL bytes, malformed escapes).
@@ -49,10 +79,10 @@ export function resolveSafe(root: string, urlPath: string): string | null {
   return full;
 }
 
-function isFile(p: string): number | null {
+function fileStat(p: string): Stats | null {
   try {
     const st = statSync(p);
-    return st.isFile() ? st.size : null;
+    return st.isFile() ? st : null;
   } catch {
     return null;
   }
@@ -68,22 +98,22 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
     res.setHeader('allow', 'GET, HEAD');
     return plain(res, 405, 'method not allowed');
   }
-  const urlPath = (req.url ?? '/').split(/[?#]/, 1)[0] || '/';
+  const urlPath = urlPathOf(req.url);
   const target = resolveSafe(root, urlPath);
   if (target === null) return plain(res, 400, 'bad path');
 
   let file = target;
-  let size = isFile(file);
-  if (size === null && urlPath.endsWith('/')) {
+  let st = fileStat(file);
+  if (st === null && urlPath.endsWith('/')) {
     file = path.join(target, 'index.html');
-    size = isFile(file);
+    st = fileStat(file);
   }
-  if (size === null) {
+  if (st === null) {
     // SPA fallback: only for navigation-like paths, never for missing assets.
     if (path.extname(urlPath) !== '') return plain(res, 404, 'not found');
     file = path.join(path.resolve(root), 'index.html');
-    size = isFile(file);
-    if (size === null) return plain(res, 404, 'client not built yet: run "npm run build" in the repo root');
+    st = fileStat(file);
+    if (st === null) return plain(res, 404, 'client not built yet: run "npm run build" in the repo root');
   }
 
   const ext = path.extname(file).toLowerCase();
@@ -93,17 +123,27 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
     // Vite fingerprints everything under assets/, the rest (index.html, world data) must revalidate.
     'cache-control': /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache',
   };
-  const gzip = COMPRESSIBLE.has(ext) && size > 1024 && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
+  const gzip = COMPRESSIBLE.has(ext) && st.size > 1024 && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
+  const cached = gzip && req.method === 'GET' ? gzipCacheGet(file, st) : null;
   if (gzip) {
     headers['content-encoding'] = 'gzip';
     headers['vary'] = 'accept-encoding';
+    if (cached) headers['content-length'] = cached.length;
   } else {
-    headers['content-length'] = size;
+    headers['content-length'] = st.size;
   }
   res.writeHead(200, headers);
   if (req.method === 'HEAD') return void res.end();
+  if (cached) return void res.end(cached);
   const stream = createReadStream(file);
   stream.on('error', () => res.destroy());
-  if (gzip) stream.pipe(createGzip()).pipe(res);
-  else stream.pipe(res);
+  if (!gzip) return void stream.pipe(res);
+  // First request for this version of the file: stream it as before and keep the compressed bytes.
+  // 'end' only fires when the whole file went through, so aborted or failed reads are never cached.
+  const stat = st;
+  const gz = createGzip();
+  const chunks: Buffer[] = [];
+  gz.on('data', (c: Buffer) => chunks.push(c));
+  gz.on('end', () => gzipCachePut(file, stat, Buffer.concat(chunks)));
+  stream.pipe(gz).pipe(res);
 }

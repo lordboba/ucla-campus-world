@@ -22,7 +22,6 @@ import { h } from '../ui/dom.ts';
 import { GuideBar } from '../ui/guideBar.ts';
 import { RushBanner } from '../ui/rushBanner.ts';
 import { Scoreboard } from '../ui/scoreboard.ts';
-import { StaminaBar } from '../ui/staminaBar.ts';
 import { Guidance } from './guidance.ts';
 import type { GameplayCampus, GameplayHost, IndoorGuideProvider } from './host.ts';
 import { RushMode, type RushOptions } from './rushMode.ts';
@@ -59,7 +58,6 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
   const guideBar = new GuideBar(host, () => guidance.clear());
   const banner = new RushBanner(() => rush.view());
   const scoreboard = new Scoreboard(rush, (open) => { host.blockInput('scores', open); if (open) host.input.releaseLock(); });
-  const stamina = new StaminaBar(host.state);
   const top = h('div', { class: 'gp-top', id: 'gp-top' }, guideBar.el, banner.el);
   const map = host.ui.fullmap;
   const menu = new Menu(host, settings, {
@@ -70,7 +68,7 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
     clearWaypoint: () => guidance.clear(),
     onRushChange: (fn) => rush.onChange(fn),
   });
-  root.append(top, stamina.el, scoreboard.el, menu.el);
+  root.append(top, scoreboard.el, menu.el);
   // the Menu button joins the HUD's button row (FPS / Map) when there is one
   (root.querySelector('.hud-buttons') ?? root).append(menu.button);
 
@@ -104,7 +102,7 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
   // ---- per frame ----
   let layoutKey = '', layoutAcc = 1;
   offs.push(host.addSystem((dt) => {
-    guideBar.update(dt); banner.update(dt); scoreboard.update(dt); stamina.update();
+    guideBar.update(dt); banner.update(dt); scoreboard.update(dt);
     // Tell the stylesheet where the top stack goes and how much room it takes: it sits below the compass, or
     // below the interior system's top-centre chip (".int-chip", building / floor / buttons) while indoors;
     // toasts move below it and the compass drops its own waypoint text while the guide bar is up.
@@ -138,14 +136,8 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
     dispose: () => {
       for (const off of offs) off();
       rush.dispose(); guidance.dispose(); applier.dispose(); menu.dispose();
-      top.remove(); stamina.el.remove(); scoreboard.el.remove(); directory?.el.remove();
+      top.remove(); scoreboard.el.remove(); directory?.el.remove();
       root.classList.remove('gp-guiding'); root.style.removeProperty('--gp-h'); root.style.removeProperty('--gp-top');
     },
   };
 }
-
-export { Guidance } from './guidance.ts';
-export { RushMode, type RushView } from './rushMode.ts';
-export { LocalRush, formatCountdown, scoreRows, nextPhase } from './rush.ts';
-export { buildingWaypoint, classroomWaypoint, outdoorGuide, waypointReached, nearestEntrance, formatDistance } from './waypoints.ts';
-export type { GameplayHost, GameplayCampus, IndoorGuideProvider } from './host.ts';

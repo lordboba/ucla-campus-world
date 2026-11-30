@@ -3,7 +3,7 @@
 // an interior scene can add its walls as thin polygons to its own CollisionGrid.
 
 import type { XZ } from '../../../shared/types.ts';
-import { closestTOnSegment, pointInRing, segmentIntersectT } from '../core/math.ts';
+import { cellKey, closestTOnSegment, pointInRing, segmentIntersectT } from '../core/math.ts';
 
 /**
  * What the player controller needs from a scene to move through it.
@@ -44,8 +44,6 @@ export class CollisionGrid implements Collider {
 
   constructor(readonly cellSize = 16) {}
 
-  private key(cx: number, cz: number): number { return (cx + 32768) * 65536 + (cz + 32768); }
-
   add(outer: XZ[], holes: XZ[][] | undefined, bottom: number, top: number, ref: number): SolidPoly | null {
     if (outer.length < 3) return null;
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -59,7 +57,7 @@ export class CollisionGrid implements Collider {
     const cs = this.cellSize;
     for (let cx = Math.floor(minX / cs); cx <= Math.floor(maxX / cs); cx++) {
       for (let cz = Math.floor(minZ / cs); cz <= Math.floor(maxZ / cs); cz++) {
-        const k = this.key(cx, cz);
+        const k = cellKey(cx, cz);
         const list = this.cells.get(k);
         if (list) list.push(index); else this.cells.set(k, [index]);
       }
@@ -73,7 +71,7 @@ export class CollisionGrid implements Collider {
     const gen = ++this.stampGen, cs = this.cellSize;
     for (let cx = Math.floor(minX / cs), ex = Math.floor(maxX / cs); cx <= ex; cx++) {
       for (let cz = Math.floor(minZ / cs), ez = Math.floor(maxZ / cs); cz <= ez; cz++) {
-        const list = this.cells.get(this.key(cx, cz));
+        const list = this.cells.get(cellKey(cx, cz));
         if (!list) continue;
         for (let i = 0; i < list.length; i++) {
           const pi = list[i];
@@ -143,9 +141,14 @@ export class CollisionGrid implements Collider {
 
   segmentCast(ax: number, az: number, bx: number, bz: number, ay: number, by: number): number {
     let best = 1;
-    const c = this.query(Math.min(ax, bx), Math.min(az, bz), Math.max(ax, bx), Math.max(az, bz));
+    const minX = Math.min(ax, bx), maxX = Math.max(ax, bx), minZ = Math.min(az, bz), maxZ = Math.max(az, bz);
+    const minY = Math.min(ay, by), maxY = Math.max(ay, by);
+    const c = this.query(minX, minZ, maxX, maxZ);
     for (let i = 0; i < c.length; i++) {
       const poly = this.polys[c[i]];
+      // a hit needs a height strictly between bottom and top and a point inside both bounding boxes
+      if (minY >= poly.top || maxY <= poly.bottom) continue;
+      if (maxX < poly.minX || minX > poly.maxX || maxZ < poly.minZ || minZ > poly.maxZ) continue;
       for (let ri = 0; ri < poly.rings.length; ri++) {
         const ring = poly.rings[ri];
         for (let k = 0, n = ring.length, j = n - 1; k < n; j = k++) {

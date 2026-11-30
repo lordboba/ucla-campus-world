@@ -1,5 +1,5 @@
 // Gameplay slice: waypoints + guidance, Class Rush (helpers, offline fallback, controller), settings, directory.
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { Building, BusStop, Classroom, GameState, Zone } from '../../shared/types.ts';
 import { EventBus, type GameEvents, type Waypoint } from '../src/core/events.ts';
@@ -223,7 +223,12 @@ describe('RushMode', () => {
     expect(changes).toBe(2);
   });
 
-  it('online it follows the server game, claims with a short dwell + retries, and reports results', async () => {
+  it('online it follows the server game, claims with a short dwell + retries, and reports results', () => {
+    vi.useFakeTimers({ toFake: ['performance', 'Date'] }); // the dwell / retry clocks (performance.now) advance instantly
+    try { onlineRush(); } finally { vi.useRealTimers(); }
+  });
+  function onlineRush(): void {
+    const sleep = (ms: number): void => { vi.advanceTimersByTime(ms); };
     const f = fakeHost(true);
     f.state.playerId = 'me'; f.state.netStatus = 'online';
     f.state.players.set('me', { id: 'me', name: 'Me', color: '#fff', zone: 'ucla', interior: null, room: null, p: [0, 0, 0], yaw: 0, anim: 'idle' });
@@ -235,7 +240,7 @@ describe('RushMode', () => {
     // not joined: server rounds are ignored
     f.bus.emit('net:game', { game: game(), event: 'round-start' });
     expect(f.state.waypoint).toBeNull();
-    f.state.room = 'ROYCE-190'; f.step(); await new Promise((r) => setTimeout(r, 400)); f.step();
+    f.state.room = 'ROYCE-190'; f.step(); sleep(400); f.step();
     expect(f.claims).toEqual([]);
     f.state.room = null;
 
@@ -247,7 +252,7 @@ describe('RushMode', () => {
     f.state.room = 'ROYCE-190';
     f.step();
     expect(f.claims).toEqual([]);                                // dwell first so the server has seen our room
-    await new Promise((r) => setTimeout(r, 400));
+    sleep(400);
     f.step(); f.step();
     expect(f.claims).toEqual(['ROYCE-190']);                     // exactly one, retries are spaced out
     // server confirms the win
@@ -255,7 +260,7 @@ describe('RushMode', () => {
     f.state.game = wonGame; f.bus.emit('net:game', { game: wonGame, event: 'round-won' });
     expect(rush.view()).toMatchObject({ phase: 'intermission', myScore: 100, claimed: true, lastWinner: 'You' });
     expect(f.toasts.at(-1)).toMatch(/You won round 4! \+100 points/);
-    await new Promise((r) => setTimeout(r, 30)); f.step();
+    sleep(30); f.step();
     expect(f.claims.length).toBe(1);
     // next round: somebody else wins, we arrive late
     f.state.room = null;
@@ -277,7 +282,7 @@ describe('RushMode', () => {
     expect(f.toasts.at(-1)).toMatch(/Time's up — nobody reached Royce Hall 190/);
     rush.leave();
     expect(f.state.waypoint).toBeNull();
-  });
+  }
 });
 
 describe('settings', () => {

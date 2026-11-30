@@ -3,7 +3,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { BUILTIN_CLASSROOMS, type TargetRoom } from './game.ts';
 
 /** Extract usable targets from a parsed ClassroomFile; null when the shape is wrong or empty. */
-export function parseClassroomFile(json: unknown): TargetRoom[] | null {
+function parseClassroomFile(json: unknown): TargetRoom[] | null {
   if (typeof json !== 'object' || json === null) return null;
   const list = (json as { classrooms?: unknown }).classrooms;
   if (!Array.isArray(list)) return null;

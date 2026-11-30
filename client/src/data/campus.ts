@@ -103,10 +103,13 @@ export class Campus {
   }
 }
 
+// One shared collator: String.localeCompare with options sets up a new one on every comparison.
+const titleOrder = new Intl.Collator(undefined, { numeric: true });
+
 /** Every query word must occur; named buildings first, then by title (natural order). */
 export function searchDirectory(entries: DirectoryEntry[], query: string, kind: 'all' | 'building' | 'classroom' = 'all'): DirectoryEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const res = entries.filter((e) => (kind === 'all' || e.kind === kind) && words.every((w) => e.hay.includes(w)));
   const rank = (e: DirectoryEntry): number => (e.kind === 'building' ? (/#\d+$/.test(e.title) ? 2 : 0) : 1);
-  return res.sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title, undefined, { numeric: true }));
+  return res.sort((a, b) => rank(a) - rank(b) || titleOrder.compare(a.title, b.title));
 }

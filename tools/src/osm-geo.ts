@@ -57,8 +57,7 @@ export function dedupeLine(pts: XZ[]): XZ[] {
 
 /** Remove explicit closing point, consecutive duplicates and exactly-collinear spikes (A,B,A). */
 export function cleanRing(ring: XZ[]): XZ[] {
-  let out = dedupeLine(ring);
-  while (out.length > 1 && same(out[0], out[out.length - 1])) out.pop();
+  let out = dedupeRing(ring);
   let changed = true;
   while (changed && out.length >= 3) {
     changed = false;
@@ -69,6 +68,7 @@ export function cleanRing(ring: XZ[]): XZ[] {
   }
   return out;
 }
+/** Drop consecutive duplicates, including the wrap-around pair (explicit closing point). */
 function dedupeRing(r: XZ[]): XZ[] {
   const out = dedupeLine(r);
   while (out.length > 1 && same(out[0], out[out.length - 1])) out.pop();
@@ -79,7 +79,7 @@ export function distPointSeg(p: XZ, a: XZ, b: XZ): number {
   const c = closestOnSeg(p, a, b);
   return Math.hypot(p[0] - c[0], p[1] - c[1]);
 }
-export function closestOnSeg(p: XZ, a: XZ, b: XZ): XZ {
+function closestOnSeg(p: XZ, a: XZ, b: XZ): XZ {
   const dx = b[0] - a[0], dz = b[1] - a[1];
   const l2 = dx * dx + dz * dz;
   if (l2 === 0) return a;
@@ -279,7 +279,7 @@ export interface HeightInfo { height: number; levels: number; minHeight?: number
  * Tagged heights below this are treated as missing for whole buildings: the LA County import
  * carries values such as 0.4 m for multi-storey car parks and houses. building:part keeps them.
  */
-export const MIN_PLAUSIBLE_HEIGHT = 2;
+const MIN_PLAUSIBLE_HEIGHT = 2;
 export function plausibleTagHeight(tags: Tags, kind: string): number | undefined {
   const h = parseLength(tags['height'] ?? tags['building:height']);
   if (h == null || !(h > 0)) return undefined;

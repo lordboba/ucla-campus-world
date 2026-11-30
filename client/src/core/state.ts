@@ -37,7 +37,7 @@ export interface LocalState {
   guide: Guide | null;
   /** Storey the player is on while indoors (interior/plan.ts numbering), else null. (Travel) */
   floor: number | null;
-  /** Sprint stamina 0..1. (PlayerController) */
+  /** Always 1: sprinting is unlimited. Kept only until modules that still read it are updated. */
   stamina: number;
   /** Short label of where the player is indoors, e.g. "Boelter Hall · Floor 3 · Room 3400". (Travel) */
   indoorLabel: string | null;

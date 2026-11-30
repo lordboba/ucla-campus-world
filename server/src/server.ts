@@ -6,7 +6,7 @@ import { WS_PATH } from '../../shared/types.ts';
 import { ClassroomStore } from './classrooms.ts';
 import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
-import { serveStatic } from './static.ts';
+import { serveStatic, urlPathOf } from './static.ts';
 import { LIMITS } from './validation.ts';
 
 export interface ServerOptions {
@@ -67,7 +67,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
 
   const http = createServer((req, res) => {
     try {
-      const urlPath = (req.url ?? '/').split(/[?#]/, 1)[0];
+      const urlPath = urlPathOf(req.url);
       if (urlPath === '/healthz') {
         const body = JSON.stringify({ ok: true, players: hub.playerCount });
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body) });
@@ -93,7 +93,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
   const alive = new WeakMap<WebSocket, boolean>();
 
   http.on('upgrade', (req, socket, head) => {
-    const urlPath = (req.url ?? '/').split(/[?#]/, 1)[0];
+    const urlPath = urlPathOf(req.url);
     if (urlPath !== WS_PATH) {
       socket.end('HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n');
       return;

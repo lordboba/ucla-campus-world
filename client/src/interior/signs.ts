@@ -110,6 +110,8 @@ export function twoFacedPlane(w: number, h: number): THREE.BufferGeometry {
 export function disposeTree(root: THREE.Object3D): void {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
+    // InstancedMesh (classroom chairs / desks): tells the renderer to delete the per-instance matrix buffer
+    if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
     mesh.geometry?.dispose();
     const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
     for (const m of mats) {

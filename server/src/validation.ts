@@ -71,9 +71,9 @@ function optId(v: unknown): string | null | undefined {
   return v;
 }
 
-export type StateMsg = Extract<C2S, { t: 'state' }>;
+type StateMsg = Extract<C2S, { t: 'state' }>;
 
-export function validateState(m: Record<string, unknown>): StateMsg | string {
+function validateState(m: Record<string, unknown>): StateMsg | string {
   if (!ZONES.includes(m.zone as ZoneId)) return 'state: unknown zone';
   const interior = optId(m.interior);
   if (interior === undefined) return 'state: bad interior';
@@ -154,13 +154,25 @@ export function isTeleport(
 
 /** Sliding-window rate limiter; the caller supplies the clock. */
 export class RateLimiter {
-  private hits: number[] = [];
-  constructor(private readonly max: number, private readonly windowMs: number) {}
+  // Accepted timestamps in a fixed ring (oldest at `head`): no per-message allocation or array shifting.
+  private readonly hits: Float64Array;
+  private readonly cap: number;
+  private head = 0;
+  private count = 0;
+  constructor(max: number, private readonly windowMs: number) {
+    this.cap = Math.max(0, Math.ceil(max));
+    this.hits = new Float64Array(this.cap);
+  }
   allow(now: number): boolean {
     const cutoff = now - this.windowMs;
-    while (this.hits.length > 0 && this.hits[0]! <= cutoff) this.hits.shift();
-    if (this.hits.length >= this.max) return false;
-    this.hits.push(now);
+    while (this.count > 0 && this.hits[this.head]! <= cutoff) {
+      this.head = this.head + 1 === this.cap ? 0 : this.head + 1;
+      this.count--;
+    }
+    if (this.count >= this.cap) return false;
+    const tail = this.head + this.count;
+    this.hits[tail >= this.cap ? tail - this.cap : tail] = now;
+    this.count++;
     return true;
   }
 }

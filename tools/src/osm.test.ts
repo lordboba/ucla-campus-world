@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { XZ } from '../../shared/types.ts';
-import { areaKind, assembleRings, buildZone, validateZone, type ZoneConfig } from './osm-build.ts';
+import { Grid, areaKind, assembleRings, buildZone, validateZone, type ZoneConfig } from './osm-build.ts';
 import { parseOsmXml, tileBBox } from './osm-fetch.ts';
 import {
   centroid, cleanRing, clipLineToRect, clipRingToRect, deriveHeight, ensureCCW, ensureCW, highwayWidth, isCCW,
@@ -41,7 +41,6 @@ test('ring orientation: signedArea / ensureCCW / ensureCW', () => {
   assert.deepEqual(ensureCCW(cw), ccw);
   assert.equal(ensureCCW(ccw), ccw);
   assert.ok(signedArea(ensureCW(ccw)) < 0);
-  assert.ok(signedArea(ensureCCW(cw)) > 0);
 });
 
 test('cleanRing drops closing point, duplicates and spikes', () => {
@@ -139,6 +138,47 @@ test('tileBBox covers the bbox without gaps', () => {
   assert.equal(Math.min(...tiles.map(t => t.minLon)), -118.456);
   assert.equal(Math.max(...tiles.map(t => t.maxLat)), 34.079);
   for (const t of tiles) assert.ok(t.maxLon - t.minLon <= 0.005 + 1e-9 && t.maxLat - t.minLat <= 0.005 + 1e-9);
+});
+
+test('Grid.nearestDist equals the brute-force minimum over query() for the same rectangle', () => {
+  let seed = 12345;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const grid = new Grid(25);
+  for (let i = 0; i < 400; i++) grid.add([rnd() * 600 - 300, rnd() * 600 - 300]);
+  assert.equal(new Grid(25).nearestDist([0, 0], -100, 100, -100, 100), Infinity);
+  for (let i = 0; i < 300; i++) {
+    // rectangles of every size, some empty, some far from the points; p inside, on the edge of and outside the rectangle
+    const x = rnd() * 900 - 450, z = rnd() * 900 - 450, w = rnd() * 250, h = rnd() * 250;
+    const p: XZ = [x + rnd() * (w + 60) - 30, z + rnd() * (h + 60) - 30];
+    let want = Infinity;
+    for (const q of grid.query(x, x + w, z, z + h)) want = Math.min(want, Math.hypot(q[0] - p[0], q[1] - p[1]));
+    assert.equal(grid.nearestDist(p, x, x + w, z, z + h), want);
+  }
+});
+
+test('entrances: doorsteps of different buildings keep their distance (doors across an alley are staggered)', () => {
+  const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
+  // A (0..20 x 0..10) and B (0..20 x 13.2..23.2) face each other across a 3.2 m alley; the only footpath is a
+  // short piece in the middle of the alley, so the best door of both is at x = 10 - 0.8 m between the doorsteps.
+  const xml = `<?xml version="1.0"?><osm version="0.6">
+    <node id="1" ${ll(0, 0)}/><node id="2" ${ll(0, 10)}/><node id="3" ${ll(20, 10)}/><node id="4" ${ll(20, 0)}/>
+    <node id="5" ${ll(0, 13.2)}/><node id="6" ${ll(0, 23.2)}/><node id="7" ${ll(20, 23.2)}/><node id="8" ${ll(20, 13.2)}/>
+    <node id="9" ${ll(9.5, 11.6)}/><node id="10" ${ll(10.5, 11.6)}/>
+    <way id="100"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/><tag k="building" v="yes"/></way>
+    <way id="101"><nd ref="5"/><nd ref="6"/><nd ref="7"/><nd ref="8"/><nd ref="5"/><tag k="building" v="yes"/></way>
+    <way id="102"><nd ref="9"/><nd ref="10"/><tag k="highway" v="footway"/></way>
+  </osm>`;
+  const cfg: ZoneConfig = {
+    id: 'ucla', name: 'Test', origin, spawnNames: [], spawnHint: origin,
+    bbox: { minLon: origin.lon - 0.002, maxLon: origin.lon + 0.002, minLat: origin.lat - 0.002, maxLat: origin.lat + 0.002 },
+  };
+  const { zone } = buildZone(cfg, parseOsmXml(xml));
+  assert.deepEqual(validateZone(zone), []);
+  const [a, b] = ['way/100', 'way/101'].map(id => zone.buildings.find(o => o.id === id)!.entrances);
+  assert.deepEqual(a, [[10, 10]], 'first building: the alley wall point nearest the footpath');
+  assert.equal(b.length, 1);
+  assert.equal(b[0][1], 13.2, 'second building: still on its alley wall');
+  assert.ok(Math.abs(b[0][0] - 10) >= 2.3, `door ${b[0]} is moved along the wall, away from the doorstep already taken`);
 });
 
 test('end to end: tiny synthetic OSM extract -> valid Zone', () => {

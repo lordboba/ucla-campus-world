@@ -1,4 +1,4 @@
-/* Gameplay slice: guide bar, Class Rush banner, scoreboard, stamina, directory, Esc menu.
+/* Gameplay slice: guide bar, Class Rush banner, scoreboard, directory, Esc menu.
    Uses the variables of styles.css (--blue, --gold, --ink, --panel, --txt). */
 
 #ui { --gp-h: 0px; }
@@ -33,11 +33,6 @@
 .gp-rush.done { border-color: #8fe38f; }
 @keyframes gp-pulse { 50% { opacity: 0.45; } }
 
-/* ---------- stamina ---------- */
-.gp-stamina { position: absolute; left: 50%; bottom: 70px; transform: translateX(-50%); width: 150px; height: 7px; border-radius: 4px; background: rgba(15,28,44,0.6); border: 1px solid rgba(255,255,255,0.3); overflow: hidden; pointer-events: none !important; z-index: -1; }
-.gp-stamina-fill { height: 100%; background: #8fe38f; }
-.gp-stamina.low .gp-stamina-fill { background: #ff7b6b; }
-#ui.touch-ui .gp-stamina { bottom: 196px; }
 
 /* ---------- scoreboard ---------- */
 .gp-score { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none !important; }

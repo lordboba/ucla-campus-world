@@ -48,7 +48,7 @@ export class RemotePlayers {
   /** Number of remote players currently in the local player's zone + interior. */
   get visibleCount(): number { let n = 0; for (const r of this.remotes.values()) if (r.avatar.group.visible) n++; return n; }
   /** Latest known states of the other players (for the minimap). */
-  states(): PlayerState[] { return [...this.remotes.values()].map((r) => r.last); }
+  states(): PlayerState[] { return Array.from(this.remotes.values(), (r) => r.last); }
 
   private apply(players: PlayerState[]): void {
     const now = performance.now();

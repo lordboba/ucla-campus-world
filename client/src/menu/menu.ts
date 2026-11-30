@@ -28,7 +28,7 @@ export const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['W A S D / arrows', 'Move'],
   ['Mouse', 'Look around (click the view to capture the mouse)'],
   ['Mouse wheel', 'Zoom the camera'],
-  ['Shift', 'Sprint (uses stamina)'],
+  ['Shift', 'Sprint'],
   ['Space', 'Jump'],
   ['E', 'Interact: doors, elevators, stairs, bus stops'],
   ['M', 'Map and directory of all buildings and classrooms'],

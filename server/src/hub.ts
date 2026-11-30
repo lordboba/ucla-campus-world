@@ -49,8 +49,11 @@ export class Hub {
   }
 
   get playerCount(): number { return this.players.size; }
-  get connectionCount(): number { return this.conns.size; }
-  roster(): PlayerState[] { return [...this.players.values()].map((c) => c.player!); }
+  roster(): PlayerState[] {
+    const out: PlayerState[] = [];
+    for (const c of this.players.values()) out.push(c.player!);
+    return out;
+  }
 
   connect(transport: Transport): Conn {
     const conn: Conn = {

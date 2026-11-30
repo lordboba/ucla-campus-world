@@ -19,6 +19,7 @@ export class Hud {
   private attribution = h('div', { class: 'attribution', id: 'attribution' });
   private showFps = false;
   private acc = 0;
+  private zoneKey = '';
 
   constructor(private host: UiHost) {
     const svgNs = 'http://www.w3.org/2000/svg';
@@ -81,7 +82,11 @@ export class Hud {
     this.acc = 0;
     const zone = this.host.currentZone();
     const where = s.interior ? s.indoorLabel : s.nearBuilding;
-    this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [' · ', h('b', {}, where)] : []));
+    const zoneName = zone?.name ?? '…', zoneKey = `${zoneName}\n${where ?? ''}`;
+    if (zoneKey !== this.zoneKey) { // rebuild the label only when it changed, not 6 times a second
+      this.zoneKey = zoneKey;
+      this.zoneEl.replaceChildren(zoneName, ...(where ? [' · ', h('b', {}, where)] : []));
+    }
     if (s.interior) setText(this.coordEl, s.floor !== null ? 'Indoors · procedural interior' : 'On the bus');
     else if (zone) {
       const ll = xzToLonLat(s.pos[0], s.pos[2], zone.origin);
@@ -91,7 +96,8 @@ export class Hud {
     const label = s.netStatus === 'online' ? `Online · ${others + 1} player${others ? 's' : ''}${s.pingMs >= 0 ? ` · ${s.pingMs} ms` : ''}`
       : s.netStatus === 'connecting' ? 'Connecting…' : 'Offline · single player';
     setText(this.netEl, label);
-    this.netEl.className = `net-${s.netStatus}`;
+    const netClass = `net-${s.netStatus}`;
+    if (this.netEl.className !== netClass) this.netEl.className = netClass;
     if (this.showFps) setText(this.fpsEl, `${s.fps.toFixed(0)} fps · ${frameMs.toFixed(1)} ms`);
     setText(this.headingEl, bearingToCompass(yawToBearingDeg(camYaw)));
     this.arrow.classList.toggle('hidden', !wp);

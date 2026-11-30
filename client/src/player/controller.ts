@@ -35,9 +35,6 @@ export class PlayerController {
   sensitivity = 1;
   /** When set, the avatar plays this animation regardless of movement (bus ride, emotes). */
   forcedAnim: LocalState['anim'] | null = null;
-  /** Sprint stamina 0..1: drains while running, refills otherwise; running needs > 0. */
-  stamina = 1;
-  private exhausted = false;
   private velX = 0; private velZ = 0; private velY = 0;
   private onGround = true;
   private curDist = 7;
@@ -76,13 +73,8 @@ export class PlayerController {
     const mag = Math.hypot(mx, my);
     if (mag > 1) { mx /= mag; my /= mag; }
     const sin = Math.sin(this.camYaw), cos = Math.cos(this.camYaw);
-    // sprint stamina: ~9 s of running, ~5 s to refill; once empty you must recover to 25 % first
-    const wantRun = input.run && mag > 0.05 && this.canMove;
-    if (this.exhausted && this.stamina > 0.25) this.exhausted = false;
-    const running = wantRun && !this.exhausted;
-    this.stamina = clamp(this.stamina + (running ? -dt / 9 : dt / 5), 0, 1);
-    if (this.stamina <= 0) this.exhausted = true;
-    this.state.stamina = this.stamina;
+    // sprinting is unlimited: hold Shift to run for as long as you like
+    const running = input.run && mag > 0.05 && this.canMove;
     const top = running ? RUN_SPEED : WALK_SPEED;
     const wantX = (-sin * my + cos * mx) * top, wantZ = (-cos * my - sin * mx) * top;
     const k = damp(this.onGround ? 14 : 3, dt);

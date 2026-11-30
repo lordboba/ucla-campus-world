@@ -33,6 +33,8 @@ export class DirectoryPanel {
   private limit = DIRECTORY_PAGE;
   private selected: string | null = null;
   private counts: DirectoryCounts;
+  private sortedFrom: DirectoryEntry[] | null = null;
+  private sorted: DirectoryEntry[] = [];
 
   constructor(private entries: () => DirectoryEntry[], private onPick: (e: DirectoryEntry) => void, private onEscape: () => void = () => {}) {
     this.counts = directoryCounts(entries());
@@ -78,7 +80,7 @@ export class DirectoryPanel {
   }
 
   render(): void {
-    this.results = searchDirectory(this.entries(), this.search.value, this.filter);
+    this.results = searchDirectory(this.sortedEntries(), this.search.value, this.filter);
     const shown = this.results.slice(0, this.limit);
     const rows: HTMLElement[] = shown.map((e) => h('button', {
       type: 'button', class: `gp-dir-item ${e.kind}${`${e.kind}:${e.id}` === this.selected ? ' sel' : ''}`, 'data-id': e.id, 'data-kind': e.kind,
@@ -91,6 +93,16 @@ export class DirectoryPanel {
     this.list.scrollTop = 0;
     const c = this.counts;
     this.count.textContent = `${this.results.length} match${this.results.length === 1 ? '' : 'es'} · ${c.buildings} buildings (${c.namedBuildings} named) and ${c.classrooms} classrooms in the directory`;
+  }
+
+  /**
+   * The directory in display order. searchDirectory() filters and then sorts; fed an already ordered list its
+   * (stable) sort has nothing left to do, so the 2,500-entry locale sort runs once per directory, not per keystroke.
+   */
+  private sortedEntries(): DirectoryEntry[] {
+    const src = this.entries();
+    if (src !== this.sortedFrom || src.length !== this.sorted.length) { this.sortedFrom = src; this.sorted = searchDirectory(src, ''); }
+    return this.sorted;
   }
 
   /**

@@ -78,7 +78,7 @@ export function makeClassroomId(buildingCode: string, room: string): string {
 // ---------------------------------------------------------------- floor derivation
 
 /** Buildings whose leading room letter names a wing/building (Anderson complex etc.), not a basement level. */
-export const WING_LETTER_BUILDINGS = new Set([
+const WING_LETTER_BUILDINGS = new Set([
   'ANDERSON', 'CORNELL', 'ENTRPNR', 'GOLD', 'COLLINS', 'KORN', 'ROSNFLD', 'DE NEVE', 'CNYN PT',
 ]);
 
@@ -86,7 +86,7 @@ export const WING_LETTER_BUILDINGS = new Set([
  * Health-sciences style numbering "<floor><corridor>-<room>" (e.g. CHS 13-105 = floor 1, corridor 3):
  * for these buildings the floor is the FIRST digit of a 5-digit number.
  */
-export const CORRIDOR_BUILDINGS = new Set([
+const CORRIDOR_BUILDINGS = new Set([
   'HLTHSCI', 'PUB HLT', 'DENT', 'SEMEL', 'FACTOR', 'NEUROSC', 'REED', 'MACDNLD', 'GONDA', 'BRI', 'MDCC',
   'ENGR IV', 'ENGR V', 'ENGR VI', 'YRL', // 14-118 / 11360 style: first digit is the floor
 ]);
@@ -158,7 +158,7 @@ export const EXTRA_BUILDING_NAMES: Record<string, string> = {
 export const SKIP_CODES = new Set(['ONLINE', 'NO FAC', 'OFF CAM']);
 
 /** dts.ucla.edu /classroom/<slug>-<room> building slugs -> registrar code. */
-export const DTS_SLUG_TO_CODE: Record<string, string> = {
+const DTS_SLUG_TO_CODE: Record<string, string> = {
   boelter: 'BOELTER', broad: 'BROAD', bunche: 'BUNCHE', dodd: 'DODD', fowler: 'FOWLER', franz: 'FRANZ',
   geology: 'GEOLOGY', haines: 'HAINES', kaplan: 'KAPLAN', kaufman: 'KAUFMAN', 'kinsey-pavilion': 'KNSY PV',
   'la-kretz': 'LAKRETZ', 'mathematical-sciences': 'MS', moore: 'MOORE', perloff: 'PERLOFF',
@@ -191,7 +191,7 @@ export function normalizeName(name: string): string {
 }
 
 /** Display names used by the general-assignment inventory that differ from the building list. */
-export const GA_NAME_TO_CODE: Record<string, string> = {
+const GA_NAME_TO_CODE: Record<string, string> = {
   'kinsey pavilion': 'KNSY PV',
   'fowler museum': 'FOWLER',
   slichter: 'SLICHTR',
@@ -225,7 +225,7 @@ export interface IndexBuilding { id: string; name: string; altNames?: string[]; 
  * Extra OSM-side names to try per registrar code (besides the registrar name itself).
  * First hit wins, so list the most specific name first.
  */
-export const OSM_ALIASES: Record<string, string[]> = {
+const OSM_ALIASES: Record<string, string[]> = {
   '700 WWP': ['700 Westwood Plaza'],
   ANDERSON: ['Marion Anderson Hall', 'Anderson School of Management', 'UCLA Anderson School of Management', 'Mullin Management Commons'],
   AU: ['Ackerman Union', 'Ackerman Student Union'],
@@ -312,7 +312,7 @@ export const OSM_ALIASES: Record<string, string[]> = {
 };
 
 /** Per-room overrides: rooms scheduled under one code that physically sit in another OSM building. */
-export const ROOM_OSM_ALIASES: Record<string, string[]> = {
+const ROOM_OSM_ALIASES: Record<string, string[]> = {
   'WGYOUNG-CS24': ['Court of Sciences Student Center', 'Court of Sciences', 'Young Hall'],
   'WGYOUNG-CS50': ['Court of Sciences Student Center', 'Court of Sciences', 'Young Hall'],
   'WGYOUNG-CS76': ['Court of Sciences Student Center', 'Court of Sciences', 'Young Hall'],

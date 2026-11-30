@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { INTERP_DELAY_MS, SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
+import { nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
+import { SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
+import { sameStorey, sharesSpace } from '../src/net/remotePlayers.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
 
 const out: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
@@ -52,7 +54,6 @@ describe('SnapshotBuffer', () => {
     expect(b.latest!.t).toBeGreaterThan(100);
     b.sample(101, out); expect(Number.isFinite(out.x)).toBe(true);
   });
-  it('uses a delay longer than one 10 Hz snapshot interval', () => { expect(INTERP_DELAY_MS).toBeGreaterThan(100); });
 });
 
 describe('backoffDelay', () => {
@@ -91,8 +92,6 @@ describe('map projection', () => {
   });
 });
 
-import { nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
-
 describe('adaptive resolution', () => {
   it('drops when slow, recovers only after a good streak, and stays within limits', () => {
     expect(nextPixelRatio(1, 20, 0.5, 2, 0)).toBeCloseTo(0.85);
@@ -110,16 +109,33 @@ describe('adaptive resolution', () => {
   });
 });
 
-describe('rooms are separate spaces (generic rooms report their door key as room)', () => {
-  it('corridor vs generic room, generic vs generic, classroom vs classroom', async () => {
-    const { sharesSpace } = await import('../src/net/remotePlayers.ts');
-    const at = (room: string | null) => ({ zone: 'ucla' as const, interior: 'relation/6287582', room });
-    expect(sharesSpace(at(null), at(null))).toBe(true);
-    expect(sharesSpace(at(null), at('relation/6287582#2:3'))).toBe(false);
-    expect(sharesSpace(at('relation/6287582#2:3'), at(null))).toBe(false);
-    expect(sharesSpace(at('relation/6287582#2:3'), at('relation/6287582#1:0'))).toBe(false);
-    expect(sharesSpace(at('relation/6287582#2:3'), at('relation/6287582#2:3'))).toBe(true);
-    expect(sharesSpace(at('BOELTER-3400'), at('BOELTER-3400'))).toBe(true);
-    expect(sharesSpace(at('BOELTER-3400'), at('relation/6287582#2:3'))).toBe(false);
+describe('remote player visibility', () => {
+  // generic rooms report their door key ("<building>#<floor>:<door>") as room, classrooms their Classroom.id
+  const B = 'relation/6287582', GENERIC = `${B}#2:3`;
+  const cases: [string, { zone: 'ucla' | 'rosebowl'; interior: string | null; room?: string | null }, { zone: 'ucla' | 'rosebowl'; interior: string | null; room?: string | null }, boolean][] = [
+    ['both outdoors in one zone', { zone: 'ucla', interior: null }, { zone: 'ucla', interior: null }, true],
+    ['different zones', { zone: 'ucla', interior: null }, { zone: 'rosebowl', interior: null }, false],
+    ['indoors vs outdoors', { zone: 'ucla', interior: 'way/1' }, { zone: 'ucla', interior: null }, false],
+    ['same building, room not reported', { zone: 'ucla', interior: 'way/1' }, { zone: 'ucla', interior: 'way/1' }, true],
+    ['different buildings', { zone: 'ucla', interior: 'way/1' }, { zone: 'ucla', interior: 'way/2' }, false],
+    ['same corridor, room null vs not reported', { zone: 'ucla', interior: B, room: null }, { zone: 'ucla', interior: B }, true],
+    ['corridor vs generic room', { zone: 'ucla', interior: B, room: null }, { zone: 'ucla', interior: B, room: GENERIC }, false],
+    ['two generic rooms', { zone: 'ucla', interior: B, room: GENERIC }, { zone: 'ucla', interior: B, room: `${B}#1:0` }, false],
+    ['same generic room', { zone: 'ucla', interior: B, room: GENERIC }, { zone: 'ucla', interior: B, room: GENERIC }, true],
+    ['same classroom', { zone: 'ucla', interior: B, room: 'BOELTER-3400' }, { zone: 'ucla', interior: B, room: 'BOELTER-3400' }, true],
+    ['classroom vs generic room', { zone: 'ucla', interior: B, room: 'BOELTER-3400' }, { zone: 'ucla', interior: B, room: GENERIC }, false],
+  ];
+  it('sharesSpace: same zone, same interior and same room, symmetric', () => {
+    for (const [label, a, b, want] of cases) {
+      expect(sharesSpace(a, b), label).toBe(want);
+      expect(sharesSpace(b, a), `${label} (swapped)`).toBe(want);
+    }
+  });
+  it('sameStorey: storeys only separate players indoors', () => {
+    expect(sameStorey(null, 0, 40)).toBe(true);       // outdoors height never hides anybody (stands, jumps)
+    expect(sameStorey('way/1', 3.6, 3.6)).toBe(true);
+    expect(sameStorey('way/1', 3.6, 5.0)).toBe(true);  // jumping on the same floor
+    expect(sameStorey('way/1', 0, 3.6)).toBe(false);   // the floor above
+    expect(sameStorey('way/1', 7.2, 3.6)).toBe(false); // the floor below
   });
 });

@@ -38,7 +38,7 @@ Without a reachable server the game still works single-player, including an offl
 | --- | --- |
 | W A S D / arrows | Move |
 | Mouse (click the view first) | Look; wheel zooms |
-| Shift | Sprint (uses stamina) |
+| Shift | Sprint |
 | Space | Jump |
 | E | Interact: building doors, room doors, elevator, stairs, bus stops |
 | M | Full map with the searchable directory of all buildings and classrooms; pick one to set a waypoint |
