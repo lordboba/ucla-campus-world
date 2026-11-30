@@ -37,7 +37,7 @@ export class Hud {
     const compass = h('div', { class: 'compass', id: 'compass' }, this.headingEl, this.arrow as unknown as HTMLElement, this.wpEl);
     const help = h('div', { class: 'help' }, 'WASD move · Shift run · Space jump · E interact · Enter chat · M map · F3 FPS');
     this.setAttribution('© OpenStreetMap contributors');
-    this.el = h('div', { class: 'hud hidden' }, info, buttons, compass, this.toasts, this.promptEl, help);
+    this.el = h('div', { class: 'hud hidden' }, h('div', { class: 'hud-left' }, info, buttons), compass, this.toasts, this.promptEl, help);
     this.promptEl.addEventListener('click', () => host.interact());
 
     host.bus.on('interact:focus', ({ target }) => {

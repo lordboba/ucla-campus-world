@@ -13,7 +13,7 @@ export class Chat {
   private log = h('div', { class: 'chat-log', id: 'chat-log' });
   private input = h('input', { type: 'text', class: 'hidden', id: 'chat-input', maxlength: 200, placeholder: 'Say something…  (Enter to send, Esc to cancel)', autocomplete: 'off' });
   private offlineShown = false;
-  private hint = h('div', { class: 'chat-hint' }, 'Press Enter to chat');
+  private hint = h('div', { class: 'chat-hint', id: 'chat-hint' }, 'Press Enter (or tap here) to chat');
 
   constructor(private host: UiHost) {
     this.el = h('div', { class: 'chat hidden', id: 'chat' }, this.log, this.input, this.hint);
@@ -38,6 +38,7 @@ export class Chat {
       if (e.key === 'Enter') { this.submit(); } else if (e.key === 'Escape') { this.close(); }
     });
     this.input.addEventListener('blur', () => this.close());
+    this.hint.addEventListener('click', () => { if (host.state.started) this.open(); });
   }
 
   show(): void { this.el.classList.remove('hidden'); }

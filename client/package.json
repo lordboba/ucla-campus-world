@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node e2e/smoke.cjs && node e2e/multiplayer.cjs"
   },
   "dependencies": {
     "three": "^0.170.0"

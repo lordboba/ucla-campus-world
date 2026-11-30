@@ -11,7 +11,7 @@ import { GeomBuilder } from './geomBuilder.ts';
 import { FACADE_BAYS, FACADE_FLOORS, facadeTexture } from './textures.ts';
 
 export const CHUNK_SIZE = 256;
-const BAY_WIDTH = 3.4; // metres per window bay
+const BAY_WIDTH = 3.0; // metres per window bay
 
 const KIND_COLORS: Record<string, string> = {
   university: '#c9a27c', college: '#c9a27c', school: '#c8ad8a', dormitory: '#c7a98b', hospital: '#d8d4cc',
@@ -106,7 +106,9 @@ function addBuilding(chunk: Chunk, b: Building): void {
   for (const h of holes) addWalls(chunk.walls, h, y0, y1, levels, windows, base.r, base.g, base.b, seed % 89);
 
   const c = ringCentroid(outer);
-  const hip = HOUSE_KINDS.has(b.kind) && holes.length === 0 && outer.length <= 10 && y1 < 14 && pointInRing(c[0], c[1], outer) && b.roofShape !== 'flat';
+  // houses, and small anonymous low-rise buildings (sheds, cottages), get a pitched roof
+  const houseLike = HOUSE_KINDS.has(b.kind) || (b.kind === 'yes' && !b.name && b.levels <= 2 && Math.abs(ringSignedArea(outer)) < 320);
+  const hip = houseLike && holes.length === 0 && outer.length <= 10 && y1 < 14 && pointInRing(c[0], c[1], outer) && b.roofShape !== 'flat';
   if (hip) {
     const rc = tmpColor2.set(HIP_ROOF_COLORS[seed % HIP_ROOF_COLORS.length]);
     const apex = y1 + 1.6 + (seed % 5) * 0.2;
