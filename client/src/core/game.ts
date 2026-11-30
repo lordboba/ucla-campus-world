@@ -19,6 +19,7 @@ import type { UiHost } from '../ui/host.ts';
 import { Ui } from '../ui/index.ts';
 import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData } from '../world/exteriorScene.ts';
 import { loadClassrooms, loadZone } from '../world/loader.ts';
+import { loadTerrain } from '../world/terrain.ts';
 import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
 import { FOG_FAR, loadSkyEnvironment } from '../world/sky.ts';
 import { EventBus, type GameBus, type GameEvents, type Waypoint } from './events.ts';
@@ -134,9 +135,10 @@ export class Game implements UiHost {
   async setZone(id: ZoneId, at?: { x: number; z: number }): Promise<void> {
     let entry = this.zones.get(id);
     if (!entry) {
-      entry = await loadZone(id);
+      const [loaded, terrain] = await Promise.all([loadZone(id), loadTerrain(id)]);
+      entry = loaded;
       this.zones.set(id, entry);
-      const ext = new ExteriorScene(entry.zone, this.bus, this.state, this.interactions);
+      const ext = new ExteriorScene(entry.zone, this.bus, this.state, this.interactions, { terrain });
       this.scenes.register(ext);
       loadSkyEnvironment(this.renderer).then((env) => ext.setEnvironment(env))
         .catch((err) => console.warn('[sky] sky.hdr failed to load; keeping the hemisphere light', err));
@@ -145,9 +147,9 @@ export class Game implements UiHost {
     this.fixture = entry.fixture;
     this.state.zone = id; this.state.interior = null; this.state.room = null;
     const scene = this.scenes.switchTo(exteriorSceneId(id));
-    this.player.groundY = 0;
     const spawn = at ?? { x: entry.zone.spawn[0], z: entry.zone.spawn[1] };
-    this.player.teleport(spawn.x, spawn.z, scene.collider, 0);
+    this.player.groundY = scene.groundAt?.(spawn.x, spawn.z) ?? 0;
+    this.player.teleport(spawn.x, spawn.z, scene.collider, this.player.groundY);
     // compile shaders up-front so the first frames do not hitch
     this.applyToneMapping(scene);
     this.renderer.compile(scene.scene, this.camera);
@@ -155,7 +157,9 @@ export class Game implements UiHost {
 
   /** Move the player within the current scene (pushed out of solids). */
   teleport(x: number, z: number): void {
-    this.player.teleport(x, z, this.scenes.current?.collider);
+    const scene = this.scenes.current;
+    if (scene?.groundAt) this.player.groundY = scene.groundAt(x, z);
+    this.player.teleport(x, z, scene?.collider);
   }
 
   zoneData(id: ZoneId): Zone | undefined { return this.zones.get(id)?.zone; }
@@ -210,6 +214,7 @@ export class Game implements UiHost {
     const s = this.state;
     s.fps = this.loop.fps;
     if (s.started) this.quality.update(dt, s.fps);
+    this.player.cameraGround = scene instanceof ExteriorScene && !scene.terrain.flat ? scene.terrainHeight : null;
     if (s.started) {
       const fromX = this.player.position.x, fromZ = this.player.position.z;
       if (scene.groundAt) this.player.groundY = scene.groundAt(fromX, fromZ);

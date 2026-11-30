@@ -9,6 +9,7 @@
 
 import * as THREE from 'three';
 import { RGBELoader } from 'three/examples/jsm/loaders/RGBELoader.js';
+import type { Terrain } from './terrain.ts';
 
 /** Mirrors tools/blender/golden_hour.py (sky values: that script's export log). */
 export const LIGHTING = {
@@ -83,7 +84,45 @@ export interface Sky {
   update(camera: THREE.Camera, focusX?: number, focusZ?: number): void;
 }
 
-export function buildSky(scene: THREE.Scene): Sky {
+/**
+ * Shadow catcher that lies on the terrain: a grid on the terrain's own nodes and diagonals around
+ * the player, re-lifted whenever its snapped origin moves.
+ */
+function terrainCatcher(terrain: Terrain, mat: THREE.Material): { mesh: THREE.Mesh; place(x: number, z: number): void } {
+  const c = terrain.cell, n = Math.ceil((SHADOW_RANGE * 2) / c) + 2, W = n + 1;
+  const pos = new Float32Array(W * W * 3);
+  const idx: number[] = [];
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const a = j * W + i, b = a + 1, d = a + W, e = d + 1;
+      idx.push(a, e, b, a, d, e);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  const mesh = new THREE.Mesh(g, mat);
+  mesh.frustumCulled = false;
+  let ci = NaN, cj = NaN;
+  return {
+    mesh,
+    place(x, z) {
+      const i0 = Math.round((x - terrain.x0) / c) - (n >> 1), j0 = Math.round((z - terrain.z0) / c) - (n >> 1);
+      if (i0 === ci && j0 === cj) return;
+      ci = i0; cj = j0;
+      for (let j = 0; j <= n; j++) {
+        for (let i = 0; i <= n; i++) {
+          const k = (j * W + i) * 3;
+          pos[k] = terrain.x0 + (i0 + i) * c; pos[k + 1] = terrain.node(i0 + i, j0 + j); pos[k + 2] = terrain.z0 + (j0 + j) * c;
+        }
+      }
+      g.attributes.position.needsUpdate = true;
+      g.computeVertexNormals();
+    },
+  };
+}
+
+export function buildSky(scene: THREE.Scene, terrain?: Terrain): Sky {
   const group = new THREE.Group();
   group.name = 'sky';
   const lin = (c: readonly number[]) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace);
@@ -111,10 +150,15 @@ export function buildSky(scene: THREE.Scene): Sky {
     color: lin(ratio), transparent: true, premultipliedAlpha: true, depthWrite: false, fog: false, toneMapped: false,
     blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.DstColorFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   });
-  const catcher = new THREE.Mesh(new THREE.PlaneGeometry(SHADOW_RANGE * 2, SHADOW_RANGE * 2).rotateX(-Math.PI / 2), catcherMat);
+  const draped = terrain && !terrain.flat ? terrainCatcher(terrain, catcherMat) : null;
+  if (draped) {
+    // on the terrain's own triangles: pulled towards the camera instead of lifted
+    catcherMat.polygonOffset = true; catcherMat.polygonOffsetFactor = -2; catcherMat.polygonOffsetUnits = -8;
+  }
+  const catcher = draped?.mesh ?? new THREE.Mesh(new THREE.PlaneGeometry(SHADOW_RANGE * 2, SHADOW_RANGE * 2).rotateX(-Math.PI / 2), catcherMat);
   catcher.name = 'shadow-catcher';
   catcher.receiveShadow = true;
-  catcher.position.y = 0.015;
+  if (!draped) catcher.position.y = 0.015;
   group.add(catcher);
 
   // fog is mixed in after tone mapping / sRGB encoding, so its colour is given in display values
@@ -134,9 +178,13 @@ export function buildSky(scene: THREE.Scene): Sky {
     },
     update(camera, focusX = camera.position.x, focusZ = camera.position.z) {
       const cx = Math.round(focusX / texel) * texel, cz = Math.round(focusZ / texel) * texel;
-      sun.target.position.set(cx, 0, cz);
-      sun.position.set(cx + SKY.sunDir.x * 200, SKY.sunDir.y * 200, cz + SKY.sunDir.z * 200);
-      catcher.position.x = cx; catcher.position.z = cz;
+      // the shadow camera is centred on the ground under the player (hills are up to ~110 m apart)
+      // (in 10 m steps: each step shifts the shadow texels once, so keep them rare)
+      const cy = terrain ? Math.round(terrain.heightAt(focusX, focusZ) / 10) * 10 : 0;
+      sun.target.position.set(cx, cy, cz);
+      sun.position.set(cx + SKY.sunDir.x * 200, cy + SKY.sunDir.y * 200, cz + SKY.sunDir.z * 200);
+      if (draped) draped.place(focusX, focusZ);
+      else { catcher.position.x = cx; catcher.position.z = cz; }
     },
   };
 }

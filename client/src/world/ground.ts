@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import type { Area, Polyline, XZ, Zone } from '../../../shared/types.ts';
 import { appendRibbon } from './ribbon.ts';
-import { groundTint } from './sky.ts';
+import { groundIrradiance, groundTint, LIGHTING, SKY } from './sky.ts';
+import type { Terrain } from './terrain.ts';
 import { groundTexture } from './textures.ts';
 
 const AREA_COLORS: Record<Area['kind'], string> = {
@@ -80,7 +81,8 @@ function ringBoxArea(ring: XZ[]): number {
   return (maxX - minX) * (maxZ - minZ);
 }
 
-export function buildGround(zone: Zone): THREE.Group {
+export function buildGround(zone: Zone, terrain?: Terrain): THREE.Group {
+  if (terrain && !terrain.flat) return buildTerrainGround(zone, terrain);
   const group = new THREE.Group();
   group.name = 'ground';
 
@@ -108,5 +110,191 @@ export function buildGround(zone: Zone): THREE.Group {
   if (lineXZ.length) group.add(flatMesh(lineXZ, lineCol, LAYER.lines, 'road-lines'));
 
   group.add(ribbons(zone.paths, PATH_COLORS, '#d8cdb8', LAYER.paths, 'paths', 1.6));
+  return group;
+}
+
+// ---------------------------------------------------------------- terrain (hilly zones)
+
+/**
+ * Light on a terrain point relative to level ground (per channel): the unlit ground palette is
+ * calibrated for level, sunlit ground, so slopes are scaled by their Lambert sun term plus the share
+ * of the sky they see. Facing the low sun a slope gets brighter, facing away it is lit by the sky only.
+ */
+const _n = { x: 0, y: 1, z: 0 };
+export function terrainShade(terrain: Terrain, x: number, z: number, out: number[]): void {
+  terrain.normalAt(x, z, _n);
+  const L = SKY.sunDir;
+  const ndl = Math.max(0, _n.x * L.x + _n.y * L.y + _n.z * L.z);
+  const sky = (1 + _n.y) / 2;
+  const g = groundIrradiance();
+  for (let c = 0; c < 3; c++) {
+    // physically a slope square to the 13° sun gets ~3x the light of level ground; the unlit palette
+    // has no headroom for that (lawns turn neon), so the brightening is compressed above 1
+    const k = (LIGHTING.sunIntensity * ndl * LIGHTING.sunColor[c] + LIGHTING.skyIrradiance[c] * sky) / g[c];
+    out[c] = k <= 1 ? k : 1 + 0.5 * Math.log2(k);
+  }
+}
+
+const APRON = 4000; // the terrain's edge heights carried out this far (beyond the fog)
+const CHUNK = 64;   // cells per terrain chunk side (frustum culling)
+
+/** Land use (lawns, forest, parking, water...) painted into a texture laid over the terrain. */
+function areaTexture(zone: Zone, terrain: Terrain): { tex: THREE.CanvasTexture; x0: number; z0: number; w: number; h: number } {
+  const x0 = terrain.x0, z0 = terrain.z0, w = terrain.x1 - x0, h = terrain.z1 - z0;
+  const ppm = Math.min(1.25, 4096 / Math.max(w, h));
+  const cv = document.createElement('canvas');
+  cv.width = Math.ceil(w * ppm); cv.height = Math.ceil(h * ppm);
+  const g = cv.getContext('2d')!;
+  // big areas first so that small ones (a pitch inside a park) stay visible
+  const sorted = [...zone.areas].sort((a, b) => ringBoxArea(b.ring) - ringBoxArea(a.ring));
+  for (const a of sorted) {
+    if (a.ring.length < 3) continue;
+    g.fillStyle = AREA_COLORS[a.kind] ?? '#999999';
+    g.beginPath();
+    a.ring.forEach((p, k) => { const px = (p[0] - x0) * ppm, pz = (p[1] - z0) * ppm; if (k) g.lineTo(px, pz); else g.moveTo(px, pz); });
+    g.closePath(); g.fill();
+  }
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 8;
+  return { tex, x0, z0, w, h };
+}
+
+/** Unlit terrain: GROUND_COLOR x noise, land-use colours from the area texture, x slope light (vertex colour). */
+function terrainMaterial(area: ReturnType<typeof areaTexture>): THREE.MeshBasicMaterial {
+  const tint = groundTint();
+  const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(GROUND_COLOR).multiply(tint), map: groundTexture(), vertexColors: true });
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.areaMap = { value: area.tex };
+    sh.uniforms.areaTint = { value: tint };
+    sh.uniforms.areaRect = { value: new THREE.Vector4(area.x0, area.z0, 1 / area.w, 1 / area.h) };
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform vec4 areaRect;\nvarying vec2 vAreaUv;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAreaUv = (position.xz - areaRect.xy) * areaRect.zw;');
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nvarying vec2 vAreaUv;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }');
+  };
+  mat.customProgramCacheKey = () => 'terrain-area';
+  return mat;
+}
+
+/** Terrain chunks (indexed grids on the terrain's triangles) plus an apron out to APRON metres. */
+function terrainMeshes(terrain: Terrain, mat: THREE.Material): THREE.Mesh[] {
+  const out: THREE.Mesh[] = [];
+  const c = terrain.cell, shade: number[] = [0, 0, 0];
+  for (let cj = 0; cj < terrain.nz - 1; cj += CHUNK) {
+    for (let ci = 0; ci < terrain.nx - 1; ci += CHUNK) {
+      const w = Math.min(CHUNK, terrain.nx - 1 - ci), h = Math.min(CHUNK, terrain.nz - 1 - cj);
+      const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [];
+      for (let j = 0; j <= h; j++) {
+        for (let i = 0; i <= w; i++) {
+          const x = terrain.x0 + (ci + i) * c, z = terrain.z0 + (cj + j) * c;
+          pos.push(x, terrain.node(ci + i, cj + j), z);
+          terrainShade(terrain, x, z, shade); col.push(shade[0], shade[1], shade[2]);
+          uv.push(x / 14, z / 14);
+        }
+      }
+      const W = w + 1;
+      for (let j = 0; j < h; j++) {
+        for (let i = 0; i < w; i++) {
+          const a = j * W + i, b = a + 1, d = a + W, e = d + 1;
+          idx.push(a, e, b, a, d, e); // split (i, j)-(i+1, j+1) like Terrain.heightAt, both facing up
+        }
+      }
+      out.push(gridMesh(pos, col, uv, idx, mat, `terrain:${ci},${cj}`));
+    }
+  }
+  // apron: each edge node joined to a copy pushed APRON metres outwards
+  const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [];
+  const ring: [number, number][] = [];
+  for (let i = 0; i < terrain.nx - 1; i++) ring.push([i, 0]);
+  for (let j = 0; j < terrain.nz - 1; j++) ring.push([terrain.nx - 1, j]);
+  for (let i = terrain.nx - 1; i > 0; i--) ring.push([i, terrain.nz - 1]);
+  for (let j = terrain.nz - 1; j > 0; j--) ring.push([0, j]);
+  for (const [i, j] of ring) {
+    const x = terrain.x0 + i * c, z = terrain.z0 + j * c, y = terrain.node(i, j);
+    const ox = i === 0 ? -APRON : i === terrain.nx - 1 ? APRON : 0, oz = j === 0 ? -APRON : j === terrain.nz - 1 ? APRON : 0;
+    terrainShade(terrain, x, z, shade);
+    pos.push(x, y, z, x + ox, y, z + oz);
+    col.push(shade[0], shade[1], shade[2], shade[0], shade[1], shade[2]);
+    uv.push(x / 14, z / 14, (x + ox) / 14, (z + oz) / 14);
+  }
+  const n = ring.length;
+  for (let k = 0; k < n; k++) {
+    const a = k * 2, b = a + 1, d = ((k + 1) % n) * 2, e = d + 1;
+    // (a, d, b) faces up when the xz cross product of (d - a, b - a) is negative
+    const ux = pos[d * 3] - pos[a * 3], uz = pos[d * 3 + 2] - pos[a * 3 + 2];
+    const vx = pos[b * 3] - pos[a * 3], vz = pos[b * 3 + 2] - pos[a * 3 + 2];
+    if (ux * vz - uz * vx < 0) idx.push(a, d, b, d, e, b); else idx.push(a, b, d, d, b, e);
+  }
+  out.push(gridMesh(pos, col, uv, idx, mat, 'terrain:apron'));
+  return out;
+}
+
+function gridMesh(pos: number[], col: number[], uv: number[], idx: number[], mat: THREE.Material, name: string): THREE.Mesh {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  g.computeBoundingSphere(); g.computeBoundingBox();
+  const m = new THREE.Mesh(g, mat);
+  m.name = name; m.renderOrder = LAYER.ground; m.matrixAutoUpdate = false;
+  return m;
+}
+
+/** A layer drawn on the terrain: in its planes, depth tested against it, never writing depth. */
+export function drapedMaterial(): THREE.MeshBasicMaterial {
+  return new THREE.MeshBasicMaterial({
+    color: groundTint(), vertexColors: true, depthWrite: false, side: THREE.DoubleSide,
+    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+  });
+}
+
+function drapedMesh(terrain: Terrain, xz: number[], colors: number[], order: number, name: string): THREE.Mesh {
+  const pos: number[] = [], col: number[] = [], shade: number[] = [0, 0, 0];
+  terrain.drape(xz, (x, y, z, t) => {
+    pos.push(x, y, z);
+    terrainShade(terrain, x, z, shade);
+    const k = t * 9; // colour of the source triangle's first corner (one colour per primitive)
+    col.push(colors[k] * shade[0], colors[k + 1] * shade[1], colors[k + 2] * shade[2]);
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  g.computeBoundingSphere();
+  const mesh = new THREE.Mesh(g, drapedMaterial());
+  mesh.renderOrder = order; mesh.name = name; mesh.matrixAutoUpdate = false;
+  return mesh;
+}
+
+function drapedRibbons(terrain: Terrain, lines: Polyline[], palette: Record<string, string>, fallback: string, order: number, name: string, minWidth: number): THREE.Mesh {
+  const xz: number[] = [], colors: number[] = [];
+  const c = new THREE.Color();
+  // widest first so narrow service roads do not paint over main roads' centre lines
+  for (const l of [...lines].sort((a, b) => a.width - b.width)) {
+    const added = appendRibbon(l.points, Math.max(l.width, minWidth), xz);
+    pushColor(colors, c.set(palette[l.kind] ?? fallback), added);
+  }
+  return drapedMesh(terrain, xz, colors, order, name);
+}
+
+function buildTerrainGround(zone: Zone, terrain: Terrain): THREE.Group {
+  const group = new THREE.Group();
+  group.name = 'ground';
+  const mat = terrainMaterial(areaTexture(zone, terrain));
+  for (const m of terrainMeshes(terrain, mat)) group.add(m);
+  group.add(drapedRibbons(terrain, zone.roads, ROAD_COLORS, '#62656a', LAYER.roads, 'roads', 3));
+  const lineXZ: number[] = [], lineCol: number[] = [];
+  const lc = new THREE.Color('#d9c66a');
+  for (const r of zone.roads) {
+    if (r.width < 6.5 || r.kind === 'service') continue;
+    pushColor(lineCol, lc, appendRibbon(r.points, 0.22, lineXZ));
+  }
+  if (lineXZ.length) group.add(drapedMesh(terrain, lineXZ, lineCol, LAYER.lines, 'road-lines'));
+  group.add(drapedRibbons(terrain, zone.paths, PATH_COLORS, '#d8cdb8', LAYER.paths, 'paths', 1.6));
   return group;
 }

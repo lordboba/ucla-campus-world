@@ -27,6 +27,8 @@ export class PlayerController {
   camDist = 7;
   /** Floor height under the player (interiors may set this per storey). */
   groundY = 0;
+  /** Ground height anywhere in the scene (terrain), so the camera boom stays out of hillsides. */
+  cameraGround: ((x: number, z: number) => number) | null = null;
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
   canMove = true;
   speed = 0;
@@ -140,10 +142,21 @@ export class PlayerController {
       const hit = collider.segmentCast(t.x, t.z, t.x + ox * want, t.z + oz * want, t.y, t.y + sp * want);
       if (hit < 1) want = Math.max(0.6, want * hit - 0.35);
     }
+    const ground = this.cameraGround;
+    if (ground) {
+      // hillsides: shorten the boom where it would pass under the ground
+      const n = Math.min(24, Math.ceil(want / 1.5));
+      for (let k = 1; k <= n; k++) {
+        const f = (k / n) * want;
+        if (t.y + sp * f < ground(t.x + ox * f, t.z + oz * f) - 0.5) { want = Math.max(0.6, ((k - 1) / n) * want); break; }
+      }
+    }
     // snap in immediately, ease back out
     this.curDist = want < this.curDist ? want : this.curDist + (want - this.curDist) * damp(4, dt);
     const d = this.curDist;
-    this.camera.position.set(t.x + ox * d, Math.max(this.groundY + 0.25, t.y + sp * d), t.z + oz * d);
+    const cx = t.x + ox * d, cz = t.z + oz * d;
+    const floor = Math.max(this.groundY, ground ? ground(cx, cz) : -Infinity) + 0.25;
+    this.camera.position.set(cx, Math.max(floor, t.y + sp * d), cz);
     this.camera.lookAt(t);
     this.avatar.group.visible = d > 1.0; // do not look through our own head when squeezed against a wall
   }

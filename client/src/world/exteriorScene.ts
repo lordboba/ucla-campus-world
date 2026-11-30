@@ -8,7 +8,7 @@ import type { GameBus, Waypoint } from '../core/events.ts';
 import type { GameScene, SceneBounds } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
-import { buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
+import { addFoundation, buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
 import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
@@ -16,6 +16,9 @@ import { disposeModel, landmarksFor, loadLandmarkModel, lodWantsNear, type Landm
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
+import { Terrain } from './terrain.ts';
+import { GeomBuilder } from './geomBuilder.ts';
+import { ringSignedArea } from '../core/math.ts';
 
 /** Interactable.data for kind 'entrance'. */
 export interface EntranceData {
@@ -31,6 +34,8 @@ export interface BusStopData { zone: Zone['id']; stop: BusStop; }
 export interface ExteriorOptions {
   /** Which buildings get a highlighted door and an "Enter" prompt. Default: named or registrar-coded buildings. */
   isEnterable?: (b: Building) => boolean;
+  /** Ground heights (world/<zone>.terrain.*); default flat. */
+  terrain?: Terrain;
 }
 
 const NO_COLLIDE = new Set(['roof', 'carport']);
@@ -55,6 +60,11 @@ export class ExteriorScene implements GameScene {
   private lods: { lm: Landmark; far: THREE.Group | null; near: THREE.Group | null; loading: boolean }[] = [];
   private lodTimer = 0;
   private named: { b: Building; r: number }[] = [];
+  readonly terrain: Terrain;
+  /** terrain.heightAt, bound (for the camera boom). */
+  readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
+  /** Ground each landmark model stands on. */
+  private landmarkBase = new Map<Landmark, number>();
   private beacon: THREE.Mesh;
   private locTimer = 0;
   private offWaypoint: (() => void) | null = null;
@@ -65,30 +75,39 @@ export class ExteriorScene implements GameScene {
     const m = 40; // let the player step a little outside the mapped rectangle
     this.bounds = { minX: zone.bounds.minX - m, maxX: zone.bounds.maxX + m, minZ: zone.bounds.minZ - m, maxZ: zone.bounds.maxZ + m };
     const isEnterable = opts.isEnterable ?? ((b: Building) => !!(b.name || b.code));
+    const terrain = this.terrain = opts.terrain ?? Terrain.flat();
+    const byId = new Map(zone.buildings.map((b) => [b.id, b]));
+    const baseOf = (b: Building): number => terrain.baseOf(b.id, b.centroid);
 
+    // solids stand on their building's ground; ground-floor ones reach well below it (hillsides)
     zone.buildings.forEach((b, i) => {
       if (NO_COLLIDE.has(b.kind) || b.footprint.length < 3) return;
-      this.collider.add(b.footprint, b.holes, b.minHeight ?? 0, Math.max(b.height, 3), i);
+      const g = baseOf(b), lift = b.minHeight ?? 0;
+      this.collider.add(b.footprint, b.holes, lift > 0 ? g + lift : g - 60, g + Math.max(b.height, 3), i);
     });
     this.landmarks = landmarksFor(zone.id, zone.buildings.map((b) => b.id));
     const modelled = new Set(this.landmarks.map((l) => l.buildingId));
     for (const lm of this.landmarks) {
-      for (const [x0, x1, z0, z1, top] of lm.solids) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, 0, top, -1);
+      const b = byId.get(lm.buildingId);
+      const g = b ? baseOf(b) : terrain.baseOf(lm.buildingId, lm.center);
+      this.landmarkBase.set(lm, g);
+      for (const [x0, x1, z0, z1, top] of lm.solids) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, -1);
     }
 
-    this.sky = buildSky(this.scene);
-    this.scene.add(buildGround(zone));
-    this.buildingMeshes = buildBuildingMeshes(zone, modelled);
+    this.sky = buildSky(this.scene, terrain);
+    this.scene.add(buildGround(zone, terrain));
+    this.buildingMeshes = buildBuildingMeshes(zone, modelled, terrain);
     this.scene.add(this.buildingMeshes.group);
     for (const lm of this.landmarks) this.loadLandmark(lm);
+    if (!terrain.flat) this.scene.add(this.landmarkFoundations(byId));
     const trees = collectTreePositions(zone, this.collider);
-    const treeGroup = buildTrees(trees);
+    const treeGroup = buildTrees(trees, 256, terrain);
     treeGroup.traverse((o) => { o.castShadow = true; });
     this.scene.add(treeGroup);
-    this.scene.add(buildBusStops(zone.busStops, zone.roads));
+    this.scene.add(buildBusStops(zone.busStops, zone.roads, terrain));
     this.doors = collectDoors(zone, isEnterable);
     // landmark models have their own doors; their entrances stay interactable
-    this.scene.add(buildDoors(this.doors.filter((d) => !modelled.has(d.building.id))));
+    this.scene.add(buildDoors(this.doors.filter((d) => !modelled.has(d.building.id)), (d) => baseOf(d.building)));
 
     const labelItems: LabelItem[] = [];
     for (const b of zone.buildings) {
@@ -96,10 +115,10 @@ export class ExteriorScene implements GameScene {
       let r = 0;
       for (const p of b.footprint) r = Math.max(r, Math.hypot(p[0] - b.centroid[0], p[1] - b.centroid[1]));
       this.named.push({ b, r });
-      labelItems.push({ id: b.id, text: b.name, x: b.centroid[0], y: b.height + 5, z: b.centroid[1], range: 180 + Math.min(r, 120), accent: b.code ? '#ffd100' : undefined });
+      labelItems.push({ id: b.id, text: b.name, x: b.centroid[0], y: baseOf(b) + b.height + 5, z: b.centroid[1], range: 180 + Math.min(r, 120), accent: b.code ? '#ffd100' : undefined });
     }
     for (const s of zone.busStops) {
-      labelItems.push({ id: s.id, text: /^bus stop/i.test(s.name) ? s.name : `Bus stop · ${s.name}`, x: s.pos[0], y: 4.2, z: s.pos[1], range: 70, accent: '#2774ae', minSize: 0.4 });
+      labelItems.push({ id: s.id, text: /^bus stop/i.test(s.name) ? s.name : `Bus stop · ${s.name}`, x: s.pos[0], y: terrain.heightAt(s.pos[0], s.pos[1]) + 4.2, z: s.pos[1], range: 70, accent: '#2774ae', minSize: 0.4 });
     }
     this.labels.setItems(labelItems);
     this.scene.add(this.labels.group);
@@ -120,12 +139,38 @@ export class ExteriorScene implements GameScene {
   /** Light the scene with the sky HDR (see sky.ts / tools/blender/golden_hour.py). */
   setEnvironment(env: SkyEnvironment): void { this.sky.setEnvironment(env); }
 
+  /** Put a landmark model on its building's ground (models are authored with y = 0 at that ground). */
+  private placeModel(lm: Landmark, group: THREE.Group): THREE.Group {
+    group.position.y = this.landmarkBase.get(lm) ?? 0;
+    group.updateMatrix();
+    group.updateMatrixWorld(true);
+    return group;
+  }
+
+  /** Foundation walls under the landmark models where the ground falls away below their floor. */
+  private landmarkFoundations(byId: Map<string, Building>): THREE.Mesh {
+    const gb = new GeomBuilder();
+    const c = new THREE.Color('#8d877c');
+    for (const lm of this.landmarks) {
+      const b = byId.get(lm.buildingId);
+      if (!b || b.footprint.length < 3) continue;
+      const top = (this.landmarkBase.get(lm) ?? 0) + 0.02;
+      const outer = ringSignedArea(b.footprint) > 0 ? b.footprint : [...b.footprint].reverse();
+      addFoundation(gb, outer, top, this.terrain, c.r, c.g, c.b);
+      for (const h of b.holes ?? []) if (h.length >= 3) addFoundation(gb, ringSignedArea(h) > 0 ? [...h].reverse() : h, top, this.terrain, c.r, c.g, c.b);
+    }
+    const mesh = new THREE.Mesh(gb.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
+    mesh.name = 'landmark-foundations'; mesh.castShadow = true; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+    return mesh;
+  }
+
   private loadLandmark(lm: Landmark): void {
     if (lm.farUrl) {
       const entry = { lm, far: null as THREE.Group | null, near: null as THREE.Group | null, loading: false };
       this.lods.push(entry);
       loadLandmarkModel(lm, 8, lm.farUrl).then((group) => {
         if (this.disposed) { disposeModel(group); return; }
+        this.placeModel(lm, group);
         entry.far = group;
         group.visible = !entry.near;
         this.scene.add(group);
@@ -134,14 +179,14 @@ export class ExteriorScene implements GameScene {
     }
     loadLandmarkModel(lm).then((group) => {
       if (this.disposed) return;
-      this.scene.add(group);
+      this.scene.add(this.placeModel(lm, group));
     }).catch((err) => this.landmarkFailed(lm, err));
   }
 
   private landmarkFailed(lm: Landmark, err: unknown): void {
     console.warn(`[landmarks] ${lm.farUrl ?? lm.url} failed to load, using the extruded building`, err);
     if (this.disposed) return;
-    const fallback = buildBuildingMeshes({ buildings: this.zone.buildings.filter((b) => b.id === lm.buildingId) });
+    const fallback = buildBuildingMeshes({ buildings: this.zone.buildings.filter((b) => b.id === lm.buildingId) }, new Set(), this.terrain);
     this.extraMeshes.push(fallback);
     this.scene.add(fallback.group);
   }
@@ -156,7 +201,7 @@ export class ExteriorScene implements GameScene {
         loadLandmarkModel(e.lm).then((group) => {
           e.loading = false;
           if (this.disposed || !lodWantsNear(e.lm, this.lastPos[0], this.lastPos[1], true)) { disposeModel(group); return; }
-          e.near = group;
+          e.near = this.placeModel(e.lm, group);
           this.scene.add(group);
           if (e.far) e.far.visible = false;
         }).catch((err) => { e.loading = false; console.warn(`[landmarks] ${e.lm.url} failed; keeping the far model`, err); });
@@ -170,13 +215,13 @@ export class ExteriorScene implements GameScene {
   }
   private lastPos: [number, number] = [0, 0];
 
-  /** Floor height under (x, z): landmark stairs and landings, otherwise the flat ground. */
+  /** Floor height under (x, z): landmark stairs and landings (on their building's ground), otherwise the terrain. */
   groundAt(x: number, z: number): number {
     for (const lm of this.landmarks) {
       const y = lm.groundAt(x, z);
-      if (y !== null) return y;
+      if (y !== null) return y + (this.landmarkBase.get(lm) ?? 0);
     }
-    return 0;
+    return this.terrain.heightAt(x, z);
   }
 
   enter(): void {
@@ -205,7 +250,7 @@ export class ExteriorScene implements GameScene {
 
   private showWaypoint(w: Waypoint | null): void {
     this.beacon.visible = !!w && w.zone === this.zone.id;
-    if (w) this.beacon.position.set(w.x, 0, w.z);
+    if (w) this.beacon.position.set(w.x, this.terrain.heightAt(w.x, w.z), w.z);
   }
 
   update(dt: number, camera: THREE.PerspectiveCamera, px: number, pz: number): void {
