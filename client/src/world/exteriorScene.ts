@@ -13,16 +13,17 @@ import * as THREE from 'three';
 import type { Building, BusStop, Zone } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { flatTerrain, surfaceHeightAt, type TerrainData } from '../terrain/load.ts';
-import { computeBuildingGround, seatBuilding, type BuildingSeat } from '../terrain/seat.ts';
+import type { BuildingSeat } from '../terrain/seat.ts';
 import type { GameBus, Waypoint } from '../core/events.ts';
 import type { GameScene, SceneBounds } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
 import { buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
-import { ENTRANCE_REACH, ENTRANCE_STANDOFF, NO_COLLIDE } from './entranceRules.ts';
+import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from './entranceRules.ts';
 import { buildGround, type Ground } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
+import { addBuildingSolids, seatBuildings } from './seats.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 
 /** Interactable.data for kind 'entrance'. */
@@ -74,7 +75,7 @@ export class ExteriorScene implements GameScene {
   readonly doors: DoorInfo[];
   readonly stats: { buildings: number; chunks: number; triangles: number; trees: number; doors: number; busStops: number };
 
-  private seats = new Map<string, BuildingSeat>();
+  private seats: Map<string, BuildingSeat>;
   private labels = new LabelManager();
   private buildingMeshes: BuildingMeshes;
   private named: { b: Building; r: number }[] = [];
@@ -88,26 +89,19 @@ export class ExteriorScene implements GameScene {
     const terrain = this.terrain = opts.terrain ?? flatTerrain(zone.id, zone.bounds);
     const hf = terrain.heightfield;
     // let the player step a little outside the mapped rectangle, but never off the terrain grid
-    const m = 40, e = terrain.flat ? Infinity : 1;
-    this.bounds = {
-      minX: Math.max(zone.bounds.minX - m, hf.minX + e), maxX: Math.min(zone.bounds.maxX + m, hf.maxX - e),
-      minZ: Math.max(zone.bounds.minZ - m, hf.minZ + e), maxZ: Math.min(zone.bounds.maxZ + m, hf.maxZ - e),
-    };
-    if (terrain.flat) this.bounds = { minX: zone.bounds.minX - m, maxX: zone.bounds.maxX + m, minZ: zone.bounds.minZ - m, maxZ: zone.bounds.maxZ + m };
+    const m = 40;
+    this.bounds = { minX: zone.bounds.minX - m, maxX: zone.bounds.maxX + m, minZ: zone.bounds.minZ - m, maxZ: zone.bounds.maxZ + m };
+    if (!terrain.flat) {
+      const b = this.bounds;
+      b.minX = Math.max(b.minX, hf.minX + 1); b.maxX = Math.min(b.maxX, hf.maxX - 1);
+      b.minZ = Math.max(b.minZ, hf.minZ + 1); b.maxZ = Math.min(b.maxZ, hf.maxZ - 1);
+    }
     const isEnterable = opts.isEnterable ?? ((b: Building) => !!(b.name || b.code));
     const terrainAt = (x: number, z: number): number => this.terrainAt(x, z);
 
-    zone.buildings.forEach((b, i) => {
-      if (b.footprint.length < 3) return;
-      const seat = opts.reseat?.(b.centroid[0], b.centroid[1])
-        ? seatBuilding({ [b.id]: computeBuildingGround(b.footprint, hf, b.centroid) }, b.id)
-        : seatBuilding(terrain.buildingGround, b.id, { fallback: terrain.flat ? undefined : computeBuildingGround(b.footprint, hf, b.centroid) });
-      this.seats.set(b.id, seat);
-      if (NO_COLLIDE.has(b.kind)) return;
-      // absolute heights: a grounded building is solid from below its plinth up to the roof
-      const minH = b.minHeight ?? 0;
-      this.collider.add(b.footprint, b.holes, minH > 0.2 ? seat.baseY + minH : seat.groundMin - 1, seat.baseY + Math.max(b.height, 3), i);
-    });
+    // seats + collision prisms with absolute heights (world/seats.ts, shared with the data checks)
+    this.seats = seatBuildings(zone, terrain, opts.reseat);
+    addBuildingSolids(this.collider, zone, this.seats);
 
     this.ground = buildGround(zone, hf, opts.quality);
     this.scene.add(this.ground.group);

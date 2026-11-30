@@ -1,0 +1,395 @@
+// Interiors-plus walkthrough against a running game (dev server or the game server serving client/dist):
+// dorm interiors (floors, rooms, plaque, classroom wing), Boelter 3420, the tunnels (ways down / up, stamps,
+// notice), the off-campus Clark Library, basements, room variants, directory entries and a leak check over
+// repeated enter / exit cycles. Screenshots go to client/.shots/interiors-plus/.
+//   BASE=http://127.0.0.1:5311 NODE_PATH=/opt/node-tools/node_modules node e2e/interiors-plus.cjs [desktop|phone] [--cycles=200] [--quick]
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const BASE = process.env.BASE || 'http://127.0.0.1:5311';
+const MODE = process.argv.includes('phone') ? 'phone' : 'desktop';
+const CYCLES = Number((process.argv.find((a) => a.startsWith('--cycles=')) || '--cycles=200').split('=')[1]);
+const QUICK = process.argv.includes('--quick');
+const SHOTS = path.join(__dirname, '..', '.shots', 'interiors-plus');
+fs.mkdirSync(SHOTS, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BOELTER = 'relation/6287582', SPROUL = 'way/422876661';
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const checks = {}; const errors = []; const info = {};
+  const check = (name, ok, detail) => { checks[name] = ok ? 'ok' : `FAIL ${detail === undefined ? '' : JSON.stringify(detail)}`; if (!ok) console.log('FAIL', name, detail === undefined ? '' : JSON.stringify(detail).slice(0, 600)); };
+  const viewport = MODE === 'phone' ? { width: 844, height: 390 } : { width: 1280, height: 720 };
+  const ctx = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: MODE === 'phone', isMobile: MODE === 'phone' });
+  const page = await ctx.newPage();
+  page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
+  page.on('pageerror', (e) => errors.push(`pageerror ${e.message}`));
+  await page.goto(`${BASE}/?q=phone&aa=0&res=${MODE === 'phone' ? 0.6 : 0.75}&ride=3`);
+  await page.evaluate(() => window.__game.ready);
+  await page.evaluate(() => window.__game.start('Tester', '#2774ae'));
+  const ev = (fn, arg) => page.evaluate(fn, arg);
+  const state = () => ev(() => window.__game.getState());
+  const shot = async (name, wait = 900) => { await sleep(wait); await page.screenshot({ path: path.join(SHOTS, `${MODE}-${name}.png`) }); };
+  const look = (yaw, pitch, dist) => ev(([y, p, d]) => window.__game.look(y, p, d), [yaw, pitch, dist]);
+  await sleep(1500);
+
+  // ---------------------------------------------------------------- features registered
+  const svc = await ev(() => ({ services: [...window.__game.app.services.keys()], api: ['sweep', 'dorms', 'tunnels', 'boelter3420', 'visitOffCampus'].filter((k) => k in window.__game) }));
+  check('services registered', ['dorms', 'tunnels', 'offCampus', 'landmarks', 'infoCard'].every((k) => svc.services.includes(k)), svc);
+  check('test api merged', svc.api.length === 5, svc.api);
+  const sweep = await ev(() => { const s = window.__game.sweep; const d = s.dorms(); return { buildings: s.buildings().length, classrooms: s.classrooms().length, dorms: d.length, dormRooms: d.reduce((n, x) => n + x.rooms.length, 0), dormBuildings: d.reduce((n, x) => n + x.buildingIds.length, 0), tunnelNodes: s.tunnelNodes().length, has3420: s.classrooms().includes('BOELTER-3420') }; });
+  info.sweep = sweep;
+  check('sweep lists', sweep.buildings === 1438 && sweep.classrooms === 1097 && sweep.dorms === 47 && sweep.dormBuildings === 55 && sweep.tunnelNodes === 164 && sweep.has3420, sweep);
+
+  // ---------------------------------------------------------------- directory
+  const dir = await ev(() => {
+    const d = window.__game.gameplay.directory;
+    const q = (t) => d.query(t, 'all').slice(0, 6).map((e) => `${e.badge || e.kind}|${e.title}|${e.id}`);
+    return { clark: q('clark'), b3420: q('birthplace'), dykstra: q('dykstra'), off: q('off campus').length, rose: q('rose avenue') };
+  });
+  info.directory = dir;
+  check('directory: Clark visit entry', dir.clark.some((e) => e.startsWith('Off campus|Off-campus: William Andrews Clark Memorial Library')) && dir.clark.some((e) => e.includes('CLARK-B10')), dir.clark);
+  check('directory: Boelter 3420 landmark', dir.b3420[0] === 'Landmark|Boelter 3420 — Birthplace of the Internet|BOELTER-3420', dir.b3420);
+  check('directory: dorm badge + off-map dorms', dir.dykstra.some((e) => e.startsWith('Dorm|Dykstra Hall')) && dir.rose.some((e) => e.startsWith('Off campus|Rose Avenue (off campus)')), [dir.dykstra, dir.rose]);
+
+  // ---------------------------------------------------------------- dorm: Dykstra (classic hall), triple room
+  const dy = await ev(() => { const g = window.__game; const ok = g.dorms.enter('dykstra-hall'); return { ok, s: g.getState(), rooms: g.dorms.rooms().length }; });
+  check('enter Dykstra', dy.ok && dy.s.scene === 'dorm:dykstra-hall' && dy.s.interior === 'way/422876623' && dy.s.room === '#floor:0' && dy.s.floor === 1 && dy.s.indoor.alt.type === 'dorm' && /Dykstra Hall · Floor 1/.test(dy.s.indoorLabel), { s: dy.s.scene, i: dy.s.interior, r: dy.s.room, f: dy.s.floor, l: dy.s.indoorLabel });
+  await look(0, 0.35, 4.6); await shot('dorm-dykstra-lobby');
+  const chip1 = await page.locator('[data-testid=indoor-chip]').innerText();
+  check('dorm chip', /Dykstra Hall/.test(chip1) && /Floors \(F\)/.test(chip1) && /Exit building/.test(chip1), chip1);
+  const plaque = await ev(() => { const m = window.__game.dorms.readPlaque(); return { title: m.title, rows: m.rows.filter((r) => r[1]).map((r) => r[0]), note: m.note, src: m.sourceUrl, open: window.__game.getState().inputEnabled }; });
+  check('dorm plaque card', plaque.title === 'Dykstra Hall' && ['Housing type', 'Room types', 'Floors'].every((k) => plaque.rows.includes(k)) && /not a real floor plan/.test(plaque.note) && /^https:/.test(plaque.src) && plaque.open === false, plaque);
+  await shot('dorm-dykstra-plaque', 400);
+  await ev(() => window.__game.dorms.closeCard());
+  const triple = await ev(() => {
+    const g = window.__game, alt = g.app.services.get('dorms').current();
+    // a triple: a bedroom with 3 beds on an upper floor
+    let pick = null;
+    for (const f of alt.layout.floors) { if (f.index < 2) continue; pick = f.rooms.find((r) => r.kind === 'bedroom' && r.beds === 3); if (pick) break; }
+    if (!pick) return null;
+    const ok = g.dorms.enterRoom('dykstra-hall', pick.label);
+    const s = g.getState();
+    return { ok, label: pick.label, floor: s.floor, room: s.room, where: s.indoorLabel, alt: s.indoor.alt, y: s.position.y };
+  });
+  info.triple = triple;
+  check('Dykstra classic triple', !!triple && triple.ok && triple.alt.room && triple.alt.room.beds === 3 && triple.alt.room.label === triple.label && triple.floor === Math.floor(Number(triple.label) / 100) && triple.room === `#floor:${triple.floor - 1}` && triple.where.endsWith(`Room ${triple.label}`), triple);
+  await look(0.6, 0.55, 4.2); await shot('dorm-dykstra-triple');
+  // the corridor of that floor from above the ceiling line (cut-away)
+  await look(Math.PI / 2, 1.2, 9); await shot('dorm-dykstra-triple-floor-cutaway');
+  // floor picker
+  const picker = await ev(() => { const g = window.__game; g.interiors.openFloorPicker(); const el = document.querySelector('[data-testid=floor-picker]'); const n = el.querySelectorAll('button[data-floor]').length; const txt = el.innerText; return { n, txt: txt.slice(0, 200), open: g.interiors.picker.open }; });
+  check('dorm floor picker', picker.open && picker.n === 10 && /resident rooms/.test(picker.txt), picker);
+  await shot('dorm-floor-picker', 300);
+  await page.locator('[data-testid=floor-picker] button[data-floor="7"]').click();
+  await sleep(400);
+  const f7 = await state();
+  check('picker changes floor', f7.floor === 7 && f7.room === '#floor:6' && /Floor 7/.test(f7.indoorLabel), { f: f7.floor, r: f7.room });
+  check('setFloor api on dorms', await ev(() => window.__game.setFloor(2) && window.__game.getState().floor === 2 && window.__game.setFloor(99) === false));
+  const out = await ev(() => { const g = window.__game; const ok = g.exitBuilding(); const s = g.getState(); return { ok, scene: s.scene, interior: s.interior, room: s.room, floor: s.floor, pos: s.position, cam: s.camera.dist }; });
+  check('exit Dykstra to its door', out.ok && out.scene === 'exterior:ucla' && out.interior === null && out.room === null && out.floor === null, out);
+  const dykDoor = await ev(() => { const b = window.__game.campus.buildingById.get('way/422876623'); const s = window.__game.getState().position; return Math.min(...b.entrances.map((e) => Math.hypot(e[0] - s.x, e[1] - s.z))); });
+  check('exit lands at the Dykstra entrance', dykDoor < 6, dykDoor);
+
+  // through the real door: walk-up interact
+  const viaDoor = await ev(() => {
+    const g = window.__game, b = g.campus.buildingById.get('way/422876623'), e = b.entrances[0];
+    g.teleport(e[0], e[1]);
+    const it = [...g.game.interactions.all()].find((i) => i.kind === 'entrance' && i.data.building.id === b.id);
+    if (!it) return { ok: false, why: 'no entrance interactable' };
+    g.teleport(it.x, it.z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
+    const focus = g.game.interactions.focus && g.game.interactions.focus.id;
+    g.interact();
+    return { ok: g.getState().scene === 'dorm:dykstra-hall', focus };
+  });
+  check('E at a dorm door opens the dorm interior', viaDoor.ok, viaDoor);
+  await ev(() => window.__game.exitBuilding());
+
+  // ---------------------------------------------------------------- plaza room, suite, dining hall
+  const kinds = await ev(() => {
+    const g = window.__game, list = g.dorms.list().filter((d) => d.inZone);
+    const out = {};
+    for (const type of ['plaza', 'suite', 'deluxe-hall', 'apartment']) out[type] = list.filter((d) => d.housingType === type).map((d) => d.id);
+    return out;
+  });
+  const visitRoom = async (dormId, pred, name, yaw, pitch, dist) => {
+    const r = await ev(([id, predSrc]) => {
+      const g = window.__game; if (!g.dorms.enter(id)) return { ok: false, why: 'enter' };
+      const alt = g.app.services.get('dorms').current(); const f = new Function('r', 'f', `return ${predSrc}`);
+      let pick = null;
+      for (const fl of alt.layout.floors) { pick = fl.rooms.find((r) => f(r, fl)); if (pick) break; }
+      if (!pick) return { ok: false, why: 'no room', kinds: [...new Set(alt.layout.floors.flatMap((x) => x.rooms.map((r) => r.kind)))] };
+      const ok = g.dorms.enterRoom(id, pick.id.includes('@') ? pick.id : `x@${pick.id}`);
+      const s = g.getState();
+      return { ok, kind: pick.kind, label: pick.label, beds: pick.beds, furniture: pick.furniture.length, where: s.indoorLabel, alt: s.indoor.alt.room };
+    }, [dormId, pred]);
+    await look(yaw, pitch, dist); await shot(name);
+    return r;
+  };
+  const plaza = await visitRoom(kinds.plaza[0], "r.kind === 'bedroom' && f.index >= 1", 'dorm-plaza-room', 0.5, 0.6, 4.2);
+  check('plaza room', plaza.ok && plaza.alt && plaza.alt.kind === 'bedroom' && plaza.furniture > 3, plaza);
+  const plazaBath = await ev(() => { const alt = window.__game.app.services.get('dorms').current(); const kinds2 = new Set(alt.layout.floors[1].rooms.map((r) => `${r.kind}${r.bathKind ? ':' + r.bathKind : ''}`)); return [...kinds2]; });
+  check('plaza has private/shared baths', plazaBath.some((k) => k.startsWith('bath')), plazaBath);
+  const suite = await visitRoom(kinds.suite[0], "r.kind === 'living'", 'dorm-suite-living', 0.4, 0.7, 5);
+  check('suite living room', suite.ok && suite.alt && suite.alt.kind === 'living', suite);
+  const diningDorm = await ev(() => window.__game.dorms.list().find((d) => d.inZone && d.housingType !== 'apartment' && window.__game.app.services.get('dorms').list().find((x) => x.id === d.id).dining.length)?.id);
+  const dining = await visitRoom(diningDorm, "r.kind === 'dining'", 'dorm-dining-hall', 0.3, 0.5, 6);
+  check('dining hall', dining.ok && dining.alt && dining.alt.kind === 'dining' && dining.furniture > 8, { diningDorm, dining });
+  const classicBath = await visitRoom('dykstra-hall', "r.kind === 'communal-bath'", 'dorm-communal-bath', 0.3, 0.7, 4.2);
+  check('communal bath (classic hall)', classicBath.ok && classicBath.alt && classicBath.alt.kind === 'communal-bath', classicBath);
+  const lounge = await visitRoom('dykstra-hall', "r.kind === 'lounge'", 'dorm-lounge', 0.3, 0.6, 4.6);
+  check('lounge', lounge.ok && lounge.alt && lounge.alt.kind === 'lounge', lounge);
+  await ev(() => window.__game.exitBuilding());
+
+  // ---------------------------------------------------------------- dorm + classrooms: Sproul / Carnesale
+  const sp = await ev((id) => {
+    const g = window.__game; const r = {};
+    r.enter = g.enterBuilding(id); r.scene1 = g.getState().scene; r.links = g.getState().indoor.alt.links;
+    r.classroomsInBuilding = g.getState().indoor.classroomsInBuilding;
+    g.goTo('CARNESL-218'); g.game.loop && 0;
+    r.use = g.dorms.useLink('classrooms'); const s2 = g.getState(); r.scene2 = s2.scene; r.int2 = s2.interior; r.room2 = s2.room; r.title2 = s2.indoor.title;
+    r.room = g.enterRoom('CARNESL-218'); const s3 = g.getState(); r.scene3 = s3.scene; r.room3 = s3.room; r.floor3 = s3.floor;
+    g.leaveRoom(); g.setFloor(1);
+    const spots = g.interiors.scene ? null : null;
+    return r;
+  }, SPROUL);
+  check('Sproul opens as a dorm with a classroom-wing link', sp.enter && sp.scene1 === 'dorm:sproul-hall' && sp.links.includes('classrooms') && sp.classroomsInBuilding === 4, sp);
+  check('classroom wing keeps CARNESL rooms reachable', sp.use && sp.scene2 === `interior:${SPROUL}` && sp.int2 === SPROUL && sp.room2 === null && sp.room && sp.scene3 === 'room:CARNESL-218' && sp.room3 === 'CARNESL-218' && sp.floor3 === 2, sp);
+  await look(-Math.PI / 2, 0.25, 4.6); await shot('sproul-classroom-wing');
+  const back = await ev(() => {
+    const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.kind === 'int:portal' && i.id.endsWith('residence'));
+    if (!it) return { ok: false, portals: [...g.game.interactions.all()].map((i) => i.id) };
+    g.teleport(it.x, it.z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
+    const prompt = g.game.interactions.focus && g.game.interactions.focus.prompt;
+    g.interact();
+    return { ok: g.getState().scene === 'dorm:sproul-hall', prompt };
+  });
+  check('"Residence floors" door leads back into the dorm', back.ok && /Residence floors/.test(back.prompt), back);
+  const direct = await ev(() => { const g = window.__game; g.exitBuilding(); const ok = g.enterRoom('CARNESL-212A'); const s = g.getState(); g.exitBuilding(); return { ok, scene: s.scene, room: s.room, after: g.getState().scene }; });
+  check('enterRoom from outside for a dorm-hosted classroom', direct.ok && direct.scene === 'room:CARNESL-212A' && direct.after === 'exterior:ucla', direct);
+
+  // ---------------------------------------------------------------- Boelter 3420
+  const wp = await ev(() => { const g = window.__game; const ok = g.goTo('BOELTER-3420'); return { ok, w: g.getState().waypoint }; });
+  check('goTo(BOELTER-3420) waypoint', wp.ok && wp.w.buildingId === BOELTER && wp.w.classroomId === 'BOELTER-3420' && wp.w.floor === 3 && wp.w.room === '3420', wp);
+  const bo = await ev((id) => {
+    const g = window.__game; g.enterBuilding(id); const r = {};
+    r.guide1 = g.gameplay.guidance.compute().text;
+    g.setFloor(3);
+    r.guide3 = g.gameplay.guidance.compute().text;
+    const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420'));
+    r.prompt = it && it.prompt; r.doors = g.getState().indoor.doorsOnFloor;
+    if (it) { g.teleport(it.x, it.z - 0.2); g.look(Math.PI, 0.15, 4.2); }
+    return r;
+  }, BOELTER);
+  check('indoor guidance to 3420', /Floor 3, room 3420/.test(bo.guide1) && /Room 3420/.test(bo.guide3), bo);
+  check('3420 door on floor 3', bo.prompt === 'Enter 3420 — Birthplace of the Internet' && bo.doors === 11, bo);
+  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 2.6, 0.9); g.look(Math.PI / 2 + 0.35, 0.12, 3.4); });
+  await shot('boelter-3420-door');
+  const lab = await ev(() => {
+    const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420'));
+    g.teleport(it.x, it.z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); g.interact();
+    const s = g.getState();
+    return { scene: s.scene, room: s.room, floor: s.floor, label: s.indoorLabel, st: g.boelter3420.state(), spots: g.boelter3420.spots(), wpAfter: null, desc: s.indoor.room };
+  });
+  check('E at the door opens the 1969 lab', lab.scene === 'room:BOELTER-3420' && lab.room === 'BOELTER-3420' && lab.floor === 3 && /Room 3420/.test(lab.label) && lab.st.inside && lab.spots.length === 4 && lab.desc.kind === 'landmark', lab);
+  await look(0, 0.3, 3.2); await shot('boelter-3420-lab-from-door', 1500);
+  check('waypoint cleared on arrival', await ev(async () => { await new Promise((r) => setTimeout(r, 600)); return window.__game.getState().waypoint === null; }));
+  const lab2 = await ev(() => {
+    const g = window.__game, r = {};
+    const by = Object.fromEntries(g.boelter3420.spots().map((s) => [s.kind, s]));
+    // walk to every interactable and press E
+    for (const k of ['plaque', 'imp', 'teletype', 'stamp']) {
+      g.teleport(by[k].x, by[k].z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
+      const f = g.game.interactions.focus; r[`${k}Focus`] = f ? f.prompt : null;
+      g.interact();
+      const c = g.boelter3420.card();
+      r[k] = c ? { title: c.title, facts: (c.facts || []).map((x) => x.title + '|' + (x.sourceUrl || '')), note: c.note } : null;
+      g.boelter3420.closeCard();
+    }
+    r.state = g.boelter3420.state();
+    return r;
+  });
+  info.lab = lab2;
+  check('3420 plaque shows both verified facts', !!lab2.plaque && lab2.plaque.facts.length === 2 && lab2.plaque.facts.every((f) => /\|https:\/\//.test(f)) && /reconstruction/.test(lab2.plaque.note), lab2.plaque);
+  check('3420 IMP / teletype cards + stamp', !!lab2.imp && !!lab2.teletype && lab2.state.stamped === true && lab2.state.facts.length === 2 && ['plaqueFocus', 'impFocus', 'teletypeFocus', 'stampFocus'].every((k) => !!lab2[k]), lab2);
+  await ev(() => { const g = window.__game; const s = g.boelter3420.spots().find((x) => x.kind === 'plaque'); g.teleport(s.x + 1.2, s.z); g.look(Math.PI / 2, 0.1, 2.6); });
+  await shot('boelter-3420-plaque-wall');
+  await ev(() => { window.__game.boelter3420.use('plaque'); }); await shot('boelter-3420-plaque-card', 300); await ev(() => window.__game.boelter3420.closeCard());
+  const left = await ev(() => { const g = window.__game; g.leaveRoom(); const s = g.getState(); const ok = g.enterRoom('BOELTER-3420'); const s2 = g.getState(); g.exitBuilding(); return { scene: s.scene, floor: s.floor, again: ok && s2.scene === 'room:BOELTER-3420', out: g.getState().scene, lm: g.app.services.get('landmarks').filter((l) => l.indoor) }; });
+  check('leave 3420 to the corridor; enterRoom(BOELTER-3420) from anywhere; landmarks service', left.scene === `interior:${BOELTER}` && left.floor === 3 && left.again && left.out === 'exterior:ucla' && left.lm.length === 1 && left.lm[0].classroomId === 'BOELTER-3420', left);
+
+  // ---------------------------------------------------------------- basements + room variants
+  const base = await ev(() => {
+    const g = window.__game; const b = g.campus.zone.buildings.find((x) => x.name === 'Perloff Hall');
+    g.enterBuilding(b.id); const d = g.getState().indoor; const r = { floors: d.floors, basementLevels: b.basementLevels };
+    r.down = g.setFloor(-1); const s = g.getState(); r.floor = s.floor; r.label = s.indoorLabel; r.y = s.position.y;
+    return r;
+  });
+  check('basement floors (Perloff Hall: B and A levels)', base.basementLevels === 2 && base.floors[0] === -1 && base.floors[1] === 0 && base.down && base.floor === -1 && /Lower level B/.test(base.label) && base.y === -8, base);
+  await look(-Math.PI / 2, 0.2, 4.6); await shot('basement-perloff-level-b');
+  await ev(() => window.__game.interiors.openFloorPicker()); await shot('basement-floor-picker', 300); await ev(() => window.__game.interiors.closeOverlays());
+  await ev(() => window.__game.exitBuilding());
+  const variants = await ev(() => {
+    const g = window.__game; const kinds2 = {}; const picks = {};
+    for (const c of g.campus.classrooms) { if (c.capacity) continue; if (Object.keys(picks).length >= 4) break; g.enterRoom(c.id); const k = g.getState().indoor.room.kind; if (!picks[k]) picks[k] = c.id; kinds2[k] = (kinds2[k] || 0) + 1; }
+    return { picks, kinds2 };
+  });
+  info.variants = variants;
+  check('rooms without capacity: 4 arrangements seen in-game', Object.keys(variants.picks).length === 4, variants);
+  for (const [k, id] of Object.entries(variants.picks)) { await ev((x) => { window.__game.enterRoom(x); }, id); await look(0, 0.5, 5); await shot(`room-variant-${k}`); }
+  await ev(() => window.__game.exitBuilding());
+
+  // ---------------------------------------------------------------- Clark Library (off campus)
+  const before = (await state()).position;
+  const clark = await ev(() => {
+    const g = window.__game, r = {};
+    r.goTo = g.goTo('CLARK-B10'); r.guide = g.gameplay.guidance.compute() && g.gameplay.guidance.compute().text; r.wp = g.getState().waypoint;
+    const e = g.gameplay.directory.query('clark', 'building')[0]; r.entry = e && e.title; r.sub = e && e.sub;
+    g.gameplay.directory.pick(e);
+    const s = g.getState(); r.scene = s.scene; r.interior = s.interior; r.title = s.indoor.title; r.floors = s.indoor.floors;
+    return r;
+  });
+  check('Clark: off-campus waypoint text + directory visit', clark.goTo && /off campus/.test(clark.guide) && clark.entry === 'Off-campus: William Andrews Clark Memorial Library' && /Visit Clark Library \(off campus\)/.test(clark.sub) && clark.scene === 'interior:way/428582353' && clark.title === 'William Andrews Clark Memorial Library' && clark.floors.join() === '-1,0,1,2', clark);
+  await look(-Math.PI / 2, 0.25, 4.6); await shot('clark-library-lobby');
+  const cg = await ev(() => { const g = window.__game, r = {}; r.guide = g.gameplay.guidance.compute().text; r.room = g.enterRoom('CLARK-B10'); const s = g.getState(); r.scene = s.scene; r.floor = s.floor; r.label = s.indoorLabel; return r; });
+  check('Clark B10 on lower level B', /Lower level B|room B10/.test(cg.guide) && cg.room && cg.scene === 'room:CLARK-B10' && cg.floor === -1, cg);
+  await look(0, 0.45, 5); await shot('clark-library-b10');
+  const cout = await ev(() => { const g = window.__game; g.exitBuilding(); const s = g.getState(); return { scene: s.scene, pos: s.position, interior: s.interior }; });
+  check('leaving Clark returns to where the player was', cout.scene === 'exterior:ucla' && cout.interior === null && Math.hypot(cout.pos.x - before.x, cout.pos.z - before.z) < 3, { cout, before });
+  check('visitOffCampus + room helper', await ev(() => { const g = window.__game; const ok = g.visitOffCampus('CLARK', 'CLARK-B10'); const s = g.getState().scene; g.exitBuilding(); return ok && s === 'room:CLARK-B10' && g.getState().scene === 'exterior:ucla'; }));
+
+  // ---------------------------------------------------------------- tunnels
+  const t0 = await ev(() => { const g = window.__game; return { st: g.tunnels.state(), surf: g.tunnels.surfaceEntrances(), doors: Object.keys(g.tunnels.buildingDoors()).length, nodes: g.tunnels.listNodes().length, stamps: g.tunnels.listStamps().length }; });
+  check('tunnel data wired', t0.nodes === 164 && t0.stamps === 14 && t0.doors === 55 && t0.surf.length === 24 && /imaginative approximation/i.test(t0.st.disclaimer), { nodes: t0.nodes, stamps: t0.stamps, doors: t0.doors, surf: t0.surf.length });
+  // surface entrance: walk up to the Bruin Plaza stair and press E
+  const stair = t0.surf.find((s) => s.accessKind === 'stair');
+  const down = await ev((n) => {
+    const g = window.__game; g.teleport(n.x + 0.8, n.z + 0.8); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
+    const f = g.game.interactions.focus; const r = { focus: f && f.prompt, groundY: g.getState().groundY };
+    g.look(Math.PI * 0.75, 0.3, 6);
+    return r;
+  }, stair);
+  check('surface stair prompt names the imagined layout', /utility tunnels \(imagined layout\)/i.test(down.focus || ''), down);
+  await shot('tunnel-surface-entrance');
+  const tin = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return { scene: s.scene, interior: s.interior, room: s.room, y: s.position.y, gy: s.groundY, label: s.indoorLabel, st: g.tunnels.state(), chip: document.querySelector('[data-testid=tunnel-chip]').innerText, focusKinds: [...new Set([...g.game.interactions.all()].map((i) => i.kind))] }; });
+  check('E at the stair goes underground', tin.scene === 'tunnels:ucla' && tin.interior === 'tunnels' && tin.room === null && tin.y < -3 && Math.abs(tin.y - tin.gy) < 0.01 && /imagined layout/.test(tin.label) && /Imagined layout/.test(tin.chip) && tin.focusKinds.includes('tunnel-notice') && tin.focusKinds.includes('tunnel-exit'), tin);
+  await look((await state()).yaw, 0.12, 3.4); await shot('tunnel-entrance-notice', 1500);
+  const notice = await ev(() => {
+    const g = window.__game; const it = [...g.game.interactions.all()].filter((i) => i.kind === 'tunnel-notice');
+    const p = g.game.state.pos; it.sort((a, b) => Math.hypot(a.x - p[0], a.z - p[2]) - Math.hypot(b.x - p[0], b.z - p[2]));
+    g.teleport(it[0].x, it[0].z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
+    const f = g.game.interactions.focus; g.interact(); const c = g.app.services.get('infoCard').current;
+    return { n: it.length, focus: f && f.prompt, card: c && { title: c.title, body: c.body, facts: c.facts.map((x) => x.title + '|' + x.sourceUrl), note: c.note } };
+  });
+  check('entrance notice: disclaimer + verified six-mile fact', notice.n === 79 && notice.focus === 'Read the notice' && !!notice.card && /imagin/i.test(notice.card.title) && /imaginative approximation/i.test(notice.card.body[0]) && notice.card.facts.length === 1 && /https:\/\//.test(notice.card.facts[0]) && /invented for the game/.test(notice.card.note), notice);
+  await shot('tunnel-notice-card', 300); await ev(() => window.__game.tunnels.closeCard());
+  const nodes = await ev(() => window.__game.tunnels.listNodes());
+  const junction = nodes.find((n) => n.kind === 'junction' && /Trunk/.test(n.label || '')) || nodes.find((n) => n.kind === 'junction');
+  const chamber = nodes.find((n) => n.kind === 'chamber');
+  const goNode = async (n, name, pitch = 0.15, dist = 3.6, yawAdd = 0) => {
+    const r = await ev((id) => { const g = window.__game; const ok = g.tunnels.goToNode(id); return { ok, s: g.getState() }; }, n.id);
+    await sleep(1200);
+    await look(r.s.yaw + yawAdd, pitch, dist); await shot(name, 1800);
+    const s = await state();
+    return { ok: r.ok, y: s.position.y, gy: s.groundY, scene: s.scene, st: await ev(() => window.__game.tunnels.state()) };
+  };
+  const j = await goNode(junction, 'tunnel-junction');
+  check('tunnel junction', j.ok && j.scene === 'tunnels:ucla' && Math.abs(j.y - j.gy) < 0.01 && j.st.stats.loaded > 0, { j, junction });
+  // a trunk: midway along a long procedural trunk segment
+  const trunk = await ev(() => {
+    const g = window.__game, sc = g.app.services.get('tunnels').scene();
+    const seg = sc.layout.segs.filter((s) => s.seg.role === 'trunk').sort((a, b) => b.seg.length - a.seg.length)[0];
+    const pts = seg.seg.points, a = pts[0], b = pts[1], mx = a[0] + (b[0] - a[0]) * 0.5, mz = a[1] + (b[1] - a[1]) * 0.5;
+    g.tunnels.goToNode(seg.seg.a);
+    g.game.player.groundY = sc.groundAt(mx, mz); g.game.player.teleport(mx, mz, sc.collider, sc.groundAt(mx, mz)); sc.prebuildAround(mx, mz);
+    const yaw = Math.atan2(-(b[0] - a[0]), -(b[1] - a[1])); g.look(yaw, 0.1, 3.6);
+    return { name: seg.seg.name, len: seg.seg.length, y: g.getState().position.y };
+  });
+  await shot('tunnel-trunk', 2500);
+  check('tunnel trunk', trunk.len > 30 && trunk.y < -2, trunk);
+  const c = await goNode(chamber, 'tunnel-chamber', 0.3, 5, 0.6);
+  check('tunnel chamber', c.ok && Math.abs(c.y - c.gy) < 0.01, c);
+  const mini = await ev(() => { const cv = document.getElementById('minimap'); const g2 = cv.getContext('2d'); const d = g2.getImageData(0, cv.height - 8, cv.width, 4).data; let dark = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 40 && d[i + 1] < 40) dark++; return { dark, w: cv.width }; });
+  check('minimap shows the underground schematic', mini.dark > mini.w, mini);
+  // stamps: walk to a pedestal and press E; the rest through the helper
+  const stamp = await ev(() => {
+    const g = window.__game, list = g.tunnels.listStamps(), s0 = list[0];
+    g.tunnels.goToNode(s0.nodeId); const sc = g.app.services.get('tunnels').scene();
+    g.game.player.teleport(s0.x + 0.9, s0.z + 0.4, sc.collider, sc.groundAt(s0.x, s0.z)); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
+    const f = g.game.interactions.focus; g.interact();
+    const facts = g.app.services.get('facts');
+    const r = { focus: f && f.prompt, after: g.tunnels.listStamps()[0].collected, almanac: facts ? facts.almanac.hasStamp('tunnel', s0.id) : 'no facts service' };
+    for (const s of list.slice(1)) g.tunnels.collectStamp(s.id);
+    r.all = g.tunnels.listStamps().filter((x) => x.collected).length;
+    r.almanacAll = facts ? list.filter((s) => facts.almanac.hasStamp('tunnel', s.id)).length : 'no facts service';
+    return r;
+  });
+  info.stamp = stamp;
+  check('stamp pedestal -> facts stamp', /Stamp your sheet/.test(stamp.focus || '') && stamp.after === true && stamp.all === 14 && (stamp.almanac === true || stamp.almanac === 'no facts service') && (stamp.almanacAll === 14 || stamp.almanacAll === 'no facts service'), stamp);
+  await shot('tunnel-stamp-pedestal', 1200);
+  // every node can be stood on
+  if (!QUICK) {
+    const all = await ev(() => { const g = window.__game, bad = []; for (const n of g.tunnels.listNodes()) { if (!g.tunnels.goToNode(n.id)) { bad.push(n.id); continue; } const s = g.getState(); const sc = g.app.services.get('tunnels').scene(); if (!Number.isFinite(s.position.y) || !sc.layout.insideWalkable(s.position.x, s.position.z)) bad.push(`${n.id}:off`); } return { bad, st: g.tunnels.state().stats }; });
+    check('goToNode: all 164 nodes are standable', all.bad.length === 0, all);
+  }
+  // up through a basement door: Boelter
+  const boDoor = await ev((id) => { const g = window.__game; const node = g.tunnels.buildingDoors()[id]; const ok = g.tunnels.exitVia(node); const s = g.getState(); return { node, ok, scene: s.scene, interior: s.interior, floor: s.floor, floors: s.indoor.floors, focus: null, st: g.tunnels.state().inside, cam: s.camera.dist }; }, BOELTER);
+  check('exit via a basement door -> that building, lowest floor', boDoor.ok && boDoor.scene === `interior:${BOELTER}` && boDoor.interior === BOELTER && boDoor.floor === boDoor.floors[0] && boDoor.st === false, boDoor);
+  const hatch = await ev(() => { const g = window.__game; g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); const f = g.game.interactions.focus; return { prompt: f && f.prompt, kind: f && f.kind }; });
+  check('player stands at the tunnel hatch', hatch.kind === 'int:portal' && /Utility tunnels \(imagined layout\)/.test(hatch.prompt), hatch);
+  await look(-Math.PI / 2, 0.15, 3.6); await shot('tunnel-hatch-in-boelter');
+  const again = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return { scene: s.scene, interior: s.interior }; });
+  check('E at the hatch goes down again', again.scene === 'tunnels:ucla' && again.interior === 'tunnels', again);
+  // dorm hatch: Dykstra
+  const dormHatch = await ev(() => { const g = window.__game; const node = g.tunnels.buildingDoors()['way/422876623']; const ok = g.tunnels.exitVia(node); const s = g.getState(); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); const f = g.game.interactions.focus; return { ok, node, scene: s.scene, floor: s.floor, links: s.indoor.alt && s.indoor.alt.links, focus: f && f.prompt }; });
+  check('exit via the Dykstra door -> dorm lobby at the hatch', dormHatch.ok && dormHatch.scene === 'dorm:dykstra-hall' && dormHatch.floor === 1 && dormHatch.links.includes(`tunnel:${dormHatch.node}`) && /Utility tunnels/.test(dormHatch.focus || ''), dormHatch);
+  await look(Math.PI, 0.2, 4.2); await shot('tunnel-hatch-in-dykstra-lobby');
+  const viaDorm = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return s.scene; });
+  check('dorm hatch goes down', viaDorm === 'tunnels:ucla', viaDorm);
+  // up to the surface through a stair, and through a portal
+  const up = await ev((n) => { const g = window.__game; const ok = g.tunnels.exitVia(n.id); const s = g.getState(); return { ok, scene: s.scene, interior: s.interior, d: Math.hypot(s.position.x - n.x, s.position.z - n.z), y: s.position.y, gy: s.groundY, world: g.app.world().groundAt(s.position.x, s.position.z) }; }, stair);
+  check('exit via a stair -> surface point on the ground', up.ok && up.scene === 'exterior:ucla' && up.interior === null && up.d < 4 && Math.abs(up.y - up.world) < 0.3, up);
+  const portal = t0.surf.find((s) => s.accessKind === 'portal');
+  const pr = await ev((n) => { const g = window.__game; const a = g.tunnels.enter(n.id); const s1 = g.getState(); const b = g.tunnels.exitVia(n.id); const s2 = g.getState(); return { a, b, y1: s1.position.y, scene2: s2.scene, d: Math.hypot(s2.position.x - n.x, s2.position.z - n.z) }; }, portal);
+  check('OSM portal: in at grade and out again', pr.a && pr.b && pr.scene2 === 'exterior:ucla' && pr.d < 6, pr);
+  // zone change while underground cleans up
+  if (!QUICK) {
+    const zc = await ev(async () => { const g = window.__game; g.tunnels.enter(); await g.setZone('rosebowl'); const s = g.getState(); const st = g.tunnels.state(); await g.setZone('ucla'); return { interior: s.interior, inside: st.inside, cam: s.camera.dist, zone: s.zone, back: g.getState().scene }; });
+    check('zone change from the tunnels resets the state', zc.interior === null && zc.inside === false && zc.zone === 'rosebowl' && zc.back === 'exterior:ucla', zc);
+  }
+
+  // ---------------------------------------------------------------- leak check: enter / exit cycles
+  if (CYCLES > 0) {
+    const leak = await ev(async (n) => {
+      const g = window.__game, mem = () => g.sweep.memory();
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+      const blds = g.sweep.buildings(), dorms = g.sweep.dorms(), rooms = g.sweep.classrooms(), nodes = g.tunnels.listNodes().filter((x) => x.kind === 'access');
+      const cycle = (i) => {
+        // generic interior + a classroom, a dorm + a room on another floor, 3420, the tunnels (down and up)
+        g.enterBuilding(blds[(i * 37) % blds.length]); g.setFloor(2); g.exitBuilding();
+        g.enterRoom(rooms[(i * 53) % rooms.length]); g.leaveRoom(); g.exitBuilding();
+        const d = dorms[i % dorms.length]; g.sweep.enterDormRoom(d.dormId, d.rooms[(i * 7) % d.rooms.length]); g.exitBuilding();
+        g.enterRoom('BOELTER-3420'); g.exitBuilding();
+        const nd = nodes[i % nodes.length]; g.tunnels.enter(nd.id); g.tunnels.exitVia(nd.id); if (g.getState().interior) g.exitBuilding();
+      };
+      for (let i = 0; i < 8; i++) { cycle(i); await frame(); }          // warm-up: shared prototypes, programs
+      await frame(); const m0 = mem();
+      const bad = [];
+      for (let i = 8; i < 8 + n; i++) { cycle(i); if (i % 5 === 0) await frame(); const s = g.getState(); if (s.scene !== 'exterior:ucla' || s.interior) bad.push([i, s.scene, s.interior]); }
+      await frame(); await frame(); const m1 = mem();
+      return { m0, m1, bad: bad.slice(0, 5), cam: g.getState().camera.dist };
+    }, CYCLES);
+    info.leak = leak;
+    const d = (k) => leak.m1[k] - leak.m0[k];
+    check(`no leaks over ${CYCLES} enter/exit cycles (generic, dorm, 3420, tunnels)`, leak.bad.length === 0 && Math.abs(d('geometries')) <= 12 && Math.abs(d('textures')) <= 12 && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 2, leak);
+  }
+  const end = await state();
+  check('camera distance restored outdoors', end.camera.dist >= 6.9, end.camera);
+  info.draw = end.counts;
+
+  check('no console errors/warnings', errors.length === 0, errors.slice(0, 12));
+  const fails = Object.entries(checks).filter(([, v]) => v !== 'ok');
+  console.log(JSON.stringify({ mode: MODE, total: Object.keys(checks).length, failed: fails.length, fails, errors: errors.slice(0, 20), info }, null, 1));
+  await browser.close();
+  process.exit(fails.length ? 1 : 0);
+})().catch((e) => { console.error('E2E CRASHED', e); process.exit(2); });
