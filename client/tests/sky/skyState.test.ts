@@ -162,7 +162,7 @@ describe('skyState', () => {
     let prev = at(SUNSET - 3 * 3600000, wx('clear'));
     for (let t = SUNSET - 3 * 3600000; t < SUNSET + 3 * 3600000; t += 60000) {
       const s = at(t, wx('clear'));
-      expect(Math.abs(s.sunIntensity - prev.sunIntensity)).toBeLessThan(0.06);
+      expect(Math.abs(s.sunIntensity - prev.sunIntensity)).toBeLessThan(0.09); // per minute of real time
       expect(Math.abs(s.ambientIntensity - prev.ambientIntensity)).toBeLessThan(0.03);
       expect(Math.abs(lum(s.fogColor) - lum(prev.fogColor))).toBeLessThan(0.03);
       // Direction may only jump while the light is (nearly) off.

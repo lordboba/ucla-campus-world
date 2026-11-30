@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>landmarks-rooms harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #111; overflow: hidden; font: 13px system-ui, sans-serif; color: #eee; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #bar { position: fixed; left: 8px; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: rgba(0,0,0,.55); padding: 6px 8px; border-radius: 6px; }
+    #bar select, #bar button { font: inherit; }
+    #info { position: fixed; left: 8px; bottom: 8px; background: rgba(0,0,0,.55); padding: 4px 8px; border-radius: 6px; white-space: pre; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="bar">
+    <select id="model"><option value="lab">Boelter 3420</option><option value="fox">Fox Theater</option><option value="bruin">Bruin Theater</option></select>
+    <select id="quality"><option>phone</option><option selected>laptop</option><option>desktop</option></select>
+    <select id="view"></select>
+    <label><input type="checkbox" id="night"> night</label>
+    <label><input type="checkbox" id="low"> far LOD</label>
+    <label><input type="checkbox" id="solids"> solids</label>
+  </div>
+  <div id="info"></div>
+  <script type="module" src="/src/landmarks/harness-rooms.ts"></script>
+</body>
+</html>

@@ -29,13 +29,15 @@ function findRing(pois: Poi[]): Poi | undefined {
 export function createInvertedFountain(input: LandmarkInput): InvertedFountainModel {
   const q = input.quality;
   const poi = findRing(input.pois);
-  const geom = invertedFountainGeom(poi?.ring ?? INVERTED_FALLBACK_RING);
+  const ring = poi?.ring ?? INVERTED_FALLBACK_RING;
+  const geom = invertedFountainGeom(ring);
   const { cx, cz, rOuter, rBowl, rWell, rimHeight, bowlLip, wellDepth, bowlAt } = geom;
 
   // seat on the highest ground under the rim so the terrain never buries the bowl
   let baseY = 0;
   if (input.groundAt) {
     baseY = input.groundAt(cx, cz);
+    for (const p of ring) baseY = Math.max(baseY, input.groundAt(p[0], p[1]));
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
       baseY = Math.max(baseY, input.groundAt(cx + Math.cos(a) * rOuter, cz + Math.sin(a) * rOuter));
@@ -71,7 +73,7 @@ export function createInvertedFountain(input: LandmarkInput): InvertedFountainMo
   // ------------------------------------------------------------ stones (one instanced draw call)
   const stoneCount = byQuality(q, 300, 650, 1100);
   const sizeBoost = byQuality(q, 1.55, 1.22, 1.0);
-  const stoneGeo = res.add(new THREE.SphereGeometry(1, byQuality(q, 6, 7, 8), byQuality(q, 2, 3, 3), 0, Math.PI * 2, 0, Math.PI * 0.55));
+  const stoneGeo = res.add(new THREE.SphereGeometry(1, byQuality(q, 6, 7, 8), 2, 0, Math.PI * 2, 0, Math.PI * 0.55));
   const stoneMat = res.add(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.42, metalness: 0.0 }));
   const stones = new THREE.InstancedMesh(stoneGeo, stoneMat, stoneCount);
   stones.name = 'inverted-stones';

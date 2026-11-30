@@ -6,9 +6,7 @@ import { TRAVERSAL as T } from './types.ts';
 import type { TraversalInput, TraversalState, TraversalWorld } from './types.ts';
 
 const cand: number[] = [];
-const TOP = 8;
-const topId = new Int32Array(TOP);
-const topScore = new Float64Array(TOP);
+const scores: number[] = [];
 
 /** Horizontal heading the player intends to travel (unit vector written to out[0], out[1]). */
 export function intentDir(s: TraversalState, input: TraversalInput, out: Float64Array | number[]): void {
@@ -35,7 +33,7 @@ const dir = new Float64Array(2);
  * Best anchor for the current state and input, or -1 when nothing suitable is in range.
  * Scoring (higher is better): heading agreement, elevation near the preferred angle (the camera pitch shifts it),
  * distance near 26 m, anchor kind (landmark > roof corner > roof edge > tree) and, when a precise aim ray is
- * given, closeness to that ray. The six best are tested for a clear line of sight in score order.
+ * given, closeness to that ray. Candidates are then tested for a clear line of sight in score order.
  */
 export function pickAnchor(s: TraversalState, input: TraversalInput, world: TraversalWorld): number {
   intentDir(s, input, dir);
@@ -57,36 +55,40 @@ export function pickAnchor(s: TraversalState, input: TraversalInput, world: Trav
     const dx = a.x - px, dy = a.y - py, dz = a.z - pz;
     const hd = Math.hypot(dx, dz);
     const cosA = hd > 0.5 ? (dx * hx + dz * hz) / hd : 0.6;
-    if (cosA < 0.05 && hd > 3 && hd > 0.6 * dy) continue; // behind or sideways (steeply overhead is always fine)
     const el = Math.atan2(dy, hd);
     const de = (el - prefEl) / 0.6;
     let score = 1.7 * cosA + Math.max(-1, 1 - de * de) + (1 - Math.abs(rd - 26) / 26);
+    // sideways: last resort only; behind: never (steeply overhead is always fine)
+    if (cosA < 0.05 && hd > 3 && hd > 0.6 * dy) {
+      if (cosA < -0.3) continue;
+      score -= 2.5;
+    }
     score += a.kind === 'landmark' ? 0.5 : a.kind === 'corner' ? 0.25 : a.kind === 'edge' ? 0.1 : -0.25;
     if (hasAim) {
       const c = (rx * input.aimX + ry * input.aimY + rz * input.aimZ) / rd;
       if (c > 0.94) score += 3 * (c - 0.94) / 0.06; // within ~20 degrees of the crosshair
     }
-    // insert into the sorted top list
-    let k = count < TOP ? count : TOP - 1;
-    if (count >= TOP && score <= topScore[k]) continue;
-    while (k > 0 && topScore[k - 1] < score) { topScore[k] = topScore[k - 1]; topId[k] = topId[k - 1]; k--; }
-    topScore[k] = score; topId[k] = cand[i];
-    if (count < TOP) count++;
+    cand[count] = cand[i]; scores[count] = score; count++;
   }
-  // among the best few with a clear line, prefer anchors the swing can actually pass under
+  // Walk the candidates in score order; among those with a clear line prefer anchors the swing can actually
+  // pass under. Stops as soon as no remaining candidate can beat the best one found.
   const sy = s.y + T.HAND;
   let best = -1, bestScore = -Infinity;
-  for (let i = 0; i < count; i++) {
-    if (topScore[i] <= bestScore) break; // sorted: nothing later can win
-    const a = anchors[topId[i]];
+  for (let tries = 0; tries < MAX_TRIES; tries++) {
+    let k = -1, top = bestScore;
+    for (let i = 0; i < count; i++) if (scores[i] > top) { top = scores[i]; k = i; }
+    if (k < 0) break;
+    const id = cand[k], a = anchors[id];
+    scores[k] = -Infinity;
     if (!lineClear(world, s.x, sy, s.z, a.x, a.y, a.z)) continue;
-    const sc = topScore[i] - (swingBlocked(world, s.x, sy, s.z, a.x, a.y, a.z) ? BLOCKED_PENALTY : 0);
-    if (sc > bestScore) { bestScore = sc; best = topId[i]; }
+    const sc = top - (swingBlocked(world, s.x, sy, s.z, a.x, a.y, a.z) ? BLOCKED_PENALTY : 0);
+    if (sc > bestScore) { bestScore = sc; best = id; }
   }
   return best;
 }
 
-const BLOCKED_PENALTY = 1.5;
+const MAX_TRIES = 32;
+const BLOCKED_PENALTY = 1.0;
 
 /**
  * True when a swing on this anchor would run into a wall: the chord from the player through the point under

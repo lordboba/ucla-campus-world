@@ -22,19 +22,19 @@ describe('seatBuilding', () => {
 
   it('seats the floor on the highest ground and hangs the plinth below the lowest', () => {
     const s = seatBuilding(table, 'a');
-    expect(s).toEqual({ baseY: 5, plinthHeight: 3.5, exposed: 3, buried: 0, groundMin: 2, groundMax: 5, found: true });
-    expect(seatBuilding(table, 'flat')).toMatchObject({ baseY: 1, plinthHeight: 0.5, exposed: 0, buried: 0 });
+    expect(s).toEqual({ baseY: 5, plinthHeight: 4, exposed: 3, buried: 0, groundMin: 2, groundMax: 5, found: true });
+    expect(seatBuilding(table, 'flat')).toMatchObject({ baseY: 1, plinthHeight: 1, exposed: 0, buried: 0 });
   });
 
   it('supports dig-in policies', () => {
-    expect(seatBuilding(table, 'a', { bias: 0 })).toMatchObject({ baseY: 2, exposed: 0, buried: 3, plinthHeight: 0.5 });
+    expect(seatBuilding(table, 'a', { bias: 0 })).toMatchObject({ baseY: 2, exposed: 0, buried: 3, plinthHeight: 1 });
     expect(seatBuilding(table, 'a', { bias: 0.5, embed: 0 })).toMatchObject({ baseY: 3.5, exposed: 1.5, buried: 1.5, plinthHeight: 1.5 });
-    expect(seatBuilding(table, 'a', { maxPlinth: 1 })).toMatchObject({ baseY: 3, exposed: 1, buried: 2, plinthHeight: 1.5 });
+    expect(seatBuilding(table, 'a', { maxPlinth: 1 })).toMatchObject({ baseY: 3, exposed: 1, buried: 2, plinthHeight: 2 });
     expect(seatBuilding(table, 'a', { bias: 7 }).baseY).toBe(5);
   });
 
   it('falls back for unknown ids and missing tables', () => {
-    expect(seatBuilding(table, 'nope')).toMatchObject({ baseY: 0, plinthHeight: 0.5, found: false });
+    expect(seatBuilding(table, 'nope')).toMatchObject({ baseY: 0, plinthHeight: 1, found: false });
     expect(seatBuilding(null, 'a')).toMatchObject({ baseY: 0, found: false });
     expect(seatBuilding({}, 'x', { fallback: { y: 3, yMax: 4 } })).toMatchObject({ baseY: 4, exposed: 1, found: false });
   });
@@ -63,7 +63,7 @@ describe('seatBuilding', () => {
       if (slopeAcross > 1) sloped++;
     }
     expect(sloped).toBeGreaterThan(300);      // UCLA is hilly: hundreds of buildings span more than a metre of relief
-    expect(worstFloat).toBeLessThan(-0.3);   // embed 0.5 m minus what finer sampling finds below the table minimum
+    expect(worstFloat).toBeLessThan(-0.5);   // embed 1 m minus what finer sampling finds below the table minimum
     expect(worstBury).toBeLessThan(0.25);
   });
 

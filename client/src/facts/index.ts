@@ -1,0 +1,87 @@
+// facts — fun facts in the world, the collectible "Bruin Almanac" and the Campus Explorer stamp book.
+//
+// Self-contained: imports only three, shared/types.ts and shared/protocol-ext.ts. Nothing here touches
+// main.ts; the integrator wires it into Game roughly like this (all hooks exist in core/game.ts today):
+//
+//   import { FactsFeature, loadFactsData } from './facts/index.ts';
+//
+//   const facts = new FactsFeature({
+//     uiRoot: game.ui.root,                                        // card + panel are appended here
+//     quality,                                                     // 'phone' | 'laptop' | 'desktop'
+//     onOpenChange: (open) => game.blockInput('almanac', open),    // panel is modal; the card never blocks
+//     onStamp: (s) => game.bus.emit('ui:toast', { text: `Stamp collected: ${s[0].name}` }),
+//     // onHint: (text) => game.bus.emit('ui:toast', { text }),    // optional, rate-limited, off unless given
+//   });                                                            // binds key B / Esc (bindKeys: false to opt out)
+//   document.querySelector('.hud-buttons')?.append(facts.panel.createHudButton());
+//
+//   // data: zone files come from the core loader, the rest via loadFactsData() (null when a file is missing)
+//   facts.setData({ ...(await loadFactsData('world/')), zones: [uclaZone, roseBowlZone] /*, landmarks */ });
+//
+//   // per zone (bus 'zone:loaded' / after game.setZone): markers + interactables
+//   const OWNER = 'facts';
+//   function enter(zoneId, exteriorScene, heightfield) {
+//     game.interactions.removeByOwner(OWNER);
+//     const markers = facts.enterZone(zoneId, (x, z) => heightfield.heightAt(x, z));
+//     exteriorScene.scene.add(markers.object);                     // 2 draw calls, disposed by the next enterZone()
+//     for (const it of facts.interactables(OWNER)) game.interactions.add(it);
+//   }
+//   game.bus.on('interact', (ev) => {
+//     if (ev.target.kind !== 'fact') return;
+//     if (facts.handleInteract(ev.target)) ev.handled = true;
+//     const fresh = facts.markers?.interactable((ev.target.data as { placeId: string }).placeId, OWNER);
+//     if (fresh) game.interactions.add(fresh);                     // refreshes the "(1/2 found)" prompt
+//   });
+//   game.addSystem((dt) => {
+//     const s = game.state;                                        // outdoors = not inside a building
+//     facts.update(dt, s.pos[0], s.pos[2], s.interior === null);
+//   });
+//
+//   // explicit stamps from the other features (proximity ones — landmarks, dining, libraries, sports venues,
+//   // sculptures — are awarded by facts.update itself):
+//   facts.stamp('building', building.id);      // on entering a building
+//   facts.stamp('classroom', classroom.id);    // on entering a classroom
+//   facts.stamp('dorm', dorm.id);              // on visiting a dorm
+//   facts.stamp('tunnel', tunnelStamp.id);     // TunnelStamp.id, e.g. "stamp/steam-junction"
+//   // quests: stamp keys are `${category}:${id}` (stampKey()), matching shared/quests' { t: 'collected', stampKey };
+//   // forward them with facts.almanac.onChange((c) => { if (c.type === 'stamp') questEvent({ t: 'collected', stampKey: c.key }); });
+//
+//   // interiors: plaques for a building / dorm / classroom
+//   for (const p of facts.plaquesFor(building.id)) { /* place a mesh (createPlaqueGeometry) or a second
+//     FactMarkers with { placements: [{ placeId: p.place.id, x, y, z, yaw }] }; on use: facts.readPlaque(p.place.id) */ }
+//   // building / dorm info plaques: buildingPlaque(b) / dormPlaque(d) -> renderInfoPlaque(model) (DOM)
+//   //                               or drawInfoPlaque(ctx, model, 512, 384) (CanvasTexture for a wall)
+//
+// Public surface (everything else in this directory is an implementation detail):
+
+export { FactsFeature, loadFactsData } from './feature.ts';
+export type { FactsData, FactsFeatureOptions } from './feature.ts';
+
+// model
+export { Almanac, GentleHint, safeLocalStorage, migrateAlmanacData, ALMANAC_VERSION, ALMANAC_STORAGE_KEY } from './almanac.ts';
+export type { AlmanacData, AlmanacProgress, CategoryProgress, AlmanacChange, NearestHint, StorageLike, LoadResult } from './almanac.ts';
+export { StampCatalog, poiStampCategory } from './catalog.ts';
+export type { CatalogSources } from './catalog.ts';
+export { FactIndex } from './factIndex.ts';
+export { buildLandmarks } from './landmarks.ts';
+export { ProximityStamper, PROXIMITY_CATEGORIES } from './stamper.ts';
+export { stampKey, parseStampKey, STAMP_CATEGORIES, CATEGORY_LABEL, areaOf } from './types.ts';
+export type { StampCategory, StampDef, LandmarkDef } from './types.ts';
+
+// world markers
+export { FactMarkers, createPlaqueGeometry, createPlaqueMaterial } from './factMarkers.ts';
+export type { FactMarkersOptions } from './factMarkers.ts';
+export { FactField, layoutMarkers, selectVisible, MARKER_BUDGET } from './markerModel.ts';
+export type { MarkerSpec, FactInteractable, ShowResult, PlaqueInfo, FactFieldOptions } from './markerModel.ts';
+
+// UI
+export { FactCardView, renderFactCard } from './ui/factCard.ts';
+export { AlmanacPanel, CREDITS_LINE } from './ui/almanacPanel.ts';
+export type { AlmanacPanelOptions, AlmanacTab } from './ui/almanacPanel.ts';
+export { CardQueue } from './cardQueue.ts';
+export type { CardItem } from './cardQueue.ts';
+export { stampArt, paintStamp } from './stampArt.ts';
+export type { StampArt, DrawCmd } from './stampArt.ts';
+export { buildingPlaque, dormPlaque, drawInfoPlaque } from './infoPlaque.ts';
+export type { InfoPlaqueModel } from './infoPlaque.ts';
+export { renderInfoPlaque } from './ui/infoPlaqueView.ts';
+export { escapeHtml, safeHttpUrl, safeLink, linkHost, isLegend } from './sanitize.ts';

@@ -74,7 +74,7 @@ export function doorInside(room: DormRoom, door: DormDoor, dist: number): { x: n
 /** Clear floor in front of a door on the `room` side (furniture keep-out). */
 export function doorKeepout(room: DormRoom, door: DormDoor): DormRect {
   const hw = door.width / 2 + 0.1;
-  const depth = door.kind === 'exit' ? 1.5 : door.kind === 'open' ? 0.75 : 1.0;
+  const depth = door.kind === 'exit' ? 1.5 : door.kind === 'open' ? 0.55 : 1.0;
   switch (doorSide(room, door)) {
     case 'N': return { x0: door.x - hw, x1: door.x + hw, z0: door.z, z1: door.z + depth };
     case 'S': return { x0: door.x - hw, x1: door.x + hw, z0: door.z - depth, z1: door.z };

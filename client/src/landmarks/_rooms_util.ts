@@ -182,8 +182,8 @@ export class GeoBatch {
     this.addGeometry(g, color);
   }
 
-  /** Vertical prism over a polygon ring (any winding): outward walls + top cap (+ optional bottom cap). */
-  prism(ring: XZ[], bottom: number, top: number, sideColor: THREE.ColorRepresentation, topColor: THREE.ColorRepresentation = sideColor, bottomCap = false): void {
+  /** Vertical prism over a polygon ring (any winding): outward walls + top cap (skipped with `noTop`) + optional bottom cap. */
+  prism(ring: XZ[], bottom: number, top: number, sideColor: THREE.ColorRepresentation, topColor: THREE.ColorRepresentation = sideColor, bottomCap = false, noTop = false): void {
     const sign = ringArea(ring) >= 0 ? 1 : -1;
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i]!, b = ring[(i + 1) % ring.length]!;
@@ -200,7 +200,7 @@ export class GeoBatch {
       // orient +y
       const up = (b[1] - a[1]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[1] - a[1]) > 0;
       const o = up ? [a, b, c] : [a, c, b];
-      for (const p of o) capPos.push(p[0], top, p[1]);
+      if (!noTop) for (const p of o) capPos.push(p[0], top, p[1]);
       if (bottomCap) for (const p of [o[0]!, o[2]!, o[1]!]) botPos.push(p[0], bottom, p[1]);
     }
     if (capPos.length) {

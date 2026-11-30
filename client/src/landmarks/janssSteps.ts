@@ -116,7 +116,7 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
     const pierSize = wt + 0.5, pierExtra = 0.55;
     joints.forEach((s, ji) => {
       const sc = clamp(s, pierSize / 2, length - pierSize / 2);
-      const tc = side * (half + wt / 2);
+      const tc = side * (half + pierSize / 2);
       const c = profile.toZone(sc, tc);
       const yTopPier = profile.rampAtS(sc) + wallHeight + pierExtra;
       const yBase = profile.rampAtS(sc - pierSize / 2) - skirt;
@@ -126,7 +126,7 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
         ring: [profile.toZone(sc - pierSize / 2, tc - pierSize / 2), profile.toZone(sc + pierSize / 2, tc - pierSize / 2), profile.toZone(sc + pierSize / 2, tc + pierSize / 2), profile.toZone(sc - pierSize / 2, tc + pierSize / 2)],
         bottom: yBase, top: yTopPier + 0.12,
       });
-      const lamp = q === 'phone' ? ji === 0 || ji === joints.length - 1 : true;
+      const lamp = q === 'phone' ? ji === 1 || ji === joints.length - 2 : true;
       if (!lamp) return;
       const y0 = yTopPier + 0.12;
       const postH = 2.7;

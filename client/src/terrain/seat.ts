@@ -17,7 +17,8 @@ export interface SeatOptions {
   bias?: number;
   /** Cap on the exposed plinth (floor above the lowest ground), metres; beyond it the building digs in. Default: no cap. */
   maxPlinth?: number;
-  /** How far the plinth continues below the lowest ground, metres (default 0.5) so no gap can show. */
+  /** How far the plinth continues below the lowest ground, metres (default 1) so no gap can show
+   *  (the table samples the outline every <= cellSize; ground between samples can be a few decimetres lower). */
   embed?: number;
   /** Used when `id` has no entry in `buildingGround` (default { y: 0, yMax: 0 } => flat ground at y 0). */
   fallback?: BuildingGround;
@@ -48,7 +49,7 @@ export function seatBuilding(
   const bias = Math.min(1, Math.max(0, opts.bias ?? 1));
   let baseY = lo + (hi - lo) * bias;
   if (opts.maxPlinth !== undefined && baseY - lo > opts.maxPlinth) baseY = lo + Math.max(0, opts.maxPlinth);
-  const embed = Math.max(0, opts.embed ?? 0.5);
+  const embed = Math.max(0, opts.embed ?? 1);
   return { baseY, plinthHeight: baseY - lo + embed, exposed: baseY - lo, buried: hi - baseY, groundMin: lo, groundMax: hi, found: entry !== undefined };
 }
 

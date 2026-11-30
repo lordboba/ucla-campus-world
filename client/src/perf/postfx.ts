@@ -41,7 +41,7 @@ export interface PostStatus {
   usingComposer: boolean;
 }
 
-type ShaderErrorHook = THREE.WebGLRenderer['debug']['onShaderError'];
+type ShaderErrorHook = ((gl: WebGLRenderingContext, program: WebGLProgram, vs: WebGLShader, fs: WebGLShader) => void) | null;
 
 export class PostPipeline {
   private settings: QualitySettings;
@@ -69,8 +69,8 @@ export class PostPipeline {
     this.height = Math.max(1, this.size.y);
     this.pixelRatio = renderer.getPixelRatio();
     this.health = new PassHealth();
-    this.prevShaderHook = renderer.debug.onShaderError;
-    renderer.debug.onShaderError = (gl, program, vs, fs) => this.onShaderError(gl, program, vs, fs);
+    this.prevShaderHook = renderer.debug.onShaderError as ShaderErrorHook;
+    (renderer.debug as { onShaderError: ShaderErrorHook }).onShaderError = (gl, program, vs, fs) => this.onShaderError(gl, program, vs, fs);
     this.applyToneMapping();
   }
 
@@ -149,7 +149,7 @@ export class PostPipeline {
     if (this.disposed) return;
     this.disposed = true;
     this.destroyChain();
-    this.renderer.debug.onShaderError = this.prevShaderHook;
+    (this.renderer.debug as { onShaderError: ShaderErrorHook }).onShaderError = this.prevShaderHook;
   }
 
   // ---------------------------------------------------------------------------------------------

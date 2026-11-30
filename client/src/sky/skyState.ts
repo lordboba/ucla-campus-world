@@ -218,7 +218,7 @@ export function lightningFlash(timeMs: number): number {
 
 // Palette (linear rgb).
 const ZENITH_DAY = rgb(0.06, 0.22, 0.62), ZENITH_TWI = rgb(0.05, 0.09, 0.26), ZENITH_NIGHT = rgb(0.004, 0.007, 0.022);
-const HORIZON_DAY = rgb(0.6, 0.76, 0.9), HORIZON_TWI = rgb(0.48, 0.34, 0.34), HORIZON_NIGHT = rgb(0.018, 0.024, 0.05);
+const HORIZON_DAY = rgb(0.6, 0.76, 0.9), HORIZON_TWI = rgb(0.36, 0.27, 0.33), HORIZON_NIGHT = rgb(0.018, 0.024, 0.05);
 const AMB_SKY_DAY = rgb(0.72, 0.83, 1.0), AMB_SKY_TWI = rgb(0.62, 0.5, 0.58), AMB_SKY_NIGHT = rgb(0.2, 0.27, 0.5);
 const AMB_GND_DAY = rgb(0.25, 0.23, 0.14), AMB_GND_TWI = rgb(0.2, 0.15, 0.12), AMB_GND_NIGHT = rgb(0.05, 0.055, 0.08);
 const CLOUD_DAY = rgb(1, 1, 1), CLOUD_TWI = rgb(0.95, 0.55, 0.4), CLOUD_NIGHT = rgb(0.07, 0.068, 0.075);
@@ -271,7 +271,8 @@ export function skyStateInto(
   const clearDensity = FOG_K / clearVis;
   const density = Math.max(clearDensity, inputs.fogDensity);
   const maxDensity = FOG_K / MIN_VISIBILITY_M;
-  const fogAmount = maxDensity > clearDensity ? clamp01((density - clearDensity) / (maxDensity - clearDensity)) ** 0.6 : 0;
+  // Perceptual fog amount: logarithmic in visibility (450 m ~ 0.58, 300 m ~ 0.7, 110 m = 1).
+  const fogAmount = maxDensity > clearDensity ? clamp01(Math.log(density / clearDensity) / Math.log(maxDensity / clearDensity)) ** 0.75 : 0;
   const overcast = smoothstep(0.45, 1, cloud);
   const storm = clamp01(inputs.storm);
   out.cloudCover = cloud;
@@ -330,7 +331,7 @@ export function skyStateInto(
   out.cloudLitColor.r = lerp(out.cloudLitColor.r, lum, greyTwi);
   out.cloudLitColor.g = lerp(out.cloudLitColor.g, lum, greyTwi);
   out.cloudLitColor.b = lerp(out.cloudLitColor.b, lum * 1.08, greyTwi);
-  const thick = lerp(1, 0.62, out.cloudDarkness);
+  const thick = lerp(1, 0.52, out.cloudDarkness);
   out.cloudLitColor.r *= thick; out.cloudLitColor.g *= thick; out.cloudLitColor.b *= thick;
   const shade = lerp(0.74, 0.38, out.cloudDarkness);
   setRgb(out.cloudShadeColor, out.cloudLitColor.r * shade * 0.96, out.cloudLitColor.g * shade * 0.98, out.cloudLitColor.b * shade * 1.04);
@@ -354,7 +355,7 @@ export function skyStateInto(
   mix3(out.ambientGroundColor, AMB_GND_DAY, wDay, AMB_GND_TWI, wTwi, AMB_GND_NIGHT, wNight);
   const greyAmb = Math.max(overcast, fogAmount) * (1 - wNight);
   mixRgb(out.ambientSkyColor, out.ambientSkyColor, OVERCAST_AMB, 0.85 * greyAmb);
-  const dayAmb = lerp(1.15, 1.75, Math.max(overcast, fogAmount * 0.8)) * lerp(1, 0.68, out.cloudDarkness * overcast);
+  const dayAmb = lerp(1.15, 1.75, Math.max(overcast, fogAmount * 0.8)) * lerp(1, 0.58, out.cloudDarkness * overcast);
   const nightAmb = 0.42 + 0.1 * moonPos.illumination * moonUp * (1 - overcast) + 0.12 * cloud;
   out.ambientIntensity = dayAmb * wDay + 0.8 * wTwi + nightAmb * wNight + 1.6 * out.lightning;
 

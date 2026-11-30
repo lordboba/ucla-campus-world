@@ -95,8 +95,8 @@ export function shapiroFountainGeom(ring: ReadonlyArray<XZ>, tol = 0.4): Shapiro
     const again = ring.filter((p) => onArc(p, refined));
     if (again.length >= arcPoints.length) { best = refined; arcPoints = again; }
   }
-  const basin = best;
-  const rest = ring.filter((p) => !arcPoints.includes(p));
+  let basin = best;
+  let rest = ring.filter((p) => !arcPoints.includes(p));
 
   let wall: ShapiroWall | undefined;
   let bay: XZ[] | undefined;
@@ -108,18 +108,26 @@ export function shapiroFountainGeom(ring: ReadonlyArray<XZ>, tol = 0.4): Shapiro
     const along = (p: XZ): number => (alongZ ? p[1] : p[0]);
     const across = (p: XZ): number => (alongZ ? p[0] : p[1]);
     const cAlong = alongZ ? basin.cz : basin.cx, cAcross = alongZ ? basin.cx : basin.cz;
-    const arms = rest.filter((p) => Math.abs(along(p) - cAlong) > basin.r * 0.95);
+    const arms = rest.filter((p) => Math.abs(along(p) - cAlong) > basin.r * 1.05);
     if (arms.length >= 2) {
       let a0 = Infinity, a1 = -Infinity, w0 = Infinity, w1 = -Infinity;
       for (const p of arms) { a0 = Math.min(a0, along(p)); a1 = Math.max(a1, along(p)); w0 = Math.min(w0, across(p)); w1 = Math.max(w1, across(p)); }
       const mid = (w0 + w1) / 2, half = Math.max(0.3, (w1 - w0) / 2);
       const sign = cAcross >= mid ? 1 : -1;
-      wall = alongZ
+      const w: ShapiroWall = alongZ
         ? { cx: mid, cz: (a0 + a1) / 2, ux: 0, uz: 1, nx: sign, nz: 0, halfLength: (a1 - a0) / 2, halfThickness: half }
         : { cx: (a0 + a1) / 2, cz: mid, ux: 1, uz: 0, nx: 0, nz: sign, halfLength: (a1 - a0) / 2, halfThickness: half };
-      // bay: left-over vertices on the far side of the wall, in ring order
-      const w = wall;
-      const far = rest.filter((p) => !arms.includes(p) && ((p[0] - w.cx) * w.nx + (p[1] - w.cz) * w.nz) < w.halfThickness * 0.9);
+      wall = w;
+      // only vertices on the basin side of the wall belong to the basin arc; refit on those
+      const sd = (p: XZ): number => (p[0] - w.cx) * w.nx + (p[1] - w.cz) * w.nz;
+      const front = arcPoints.filter((p) => sd(p) > w.halfThickness * 0.5);
+      if (front.length >= 3 && front.length < arcPoints.length) {
+        arcPoints = front;
+        basin = fitCircle(front);
+        rest = ring.filter((p) => !arcPoints.includes(p));
+      }
+      // bay: left-over vertices on the far side of the wall (not part of the arms), in ring order
+      const far = rest.filter((p) => !arms.includes(p) && sd(p) < w.halfThickness * 0.9);
       if (far.length >= 3) bay = far.map((p) => [p[0], p[1]] as XZ);
     }
   }

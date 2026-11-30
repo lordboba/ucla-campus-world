@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hillshadeValue, renderHillshade } from '../../src/terrain/index.ts';
-import { syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
+import { sameBytes, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
 
 const px = (img: { width: number; data: Uint8ClampedArray }, x: number, y: number): number[] => Array.from(img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 4));
 const lum = (c: number[]): number => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
@@ -55,8 +55,13 @@ describe('renderHillshade', () => {
     expect(dark.length).toBeLessThanOrEqual(20);
     for (let i = 1; i < dark.length; i++) expect(dark[i] - dark[i - 1]).toBe(20);
     const lums = dark.map((x) => Math.round(lum(px(lined, x, 1))));
-    expect(new Set(lums).size).toBe(2);                              // minor + major
-    expect(lums.filter((l) => l === Math.min(...lums)).length).toBeGreaterThanOrEqual(3);   // 25, 50, 75 m
+    // two strengths: minor lines, and clearly darker major lines at 25, 50, 75 m (every 5th)
+    const lo = Math.min(...lums), hi = Math.max(...lums);
+    expect(hi - lo).toBeGreaterThan(25);
+    const major = dark.filter((_, i) => lums[i] < (lo + hi) / 2);
+    expect(major.length).toBeGreaterThanOrEqual(3);
+    expect(major.length).toBeLessThanOrEqual(4);
+    for (let i = 1; i < major.length; i++) expect(major[i] - major[i - 1]).toBe(100);
   });
 
   it('renders the real UCLA relief: tinted by height, deterministic, cheap enough for a minimap', () => {
@@ -67,7 +72,7 @@ describe('renderHillshade', () => {
     const ms = performance.now() - t0;
     expect(ms).toBeLessThan(1500);
     const again = renderHillshade(hf, { width: 256, height: 307, bounds: b });
-    expect(Buffer.from(img.data.buffer).equals(Buffer.from(again.data.buffer))).toBe(true);
+    expect(sameBytes(img.data, again.data)).toBe(true);
     // many distinct colours (relief + tint), and high ground (the Hill) is tinted differently from the low south
     const colours = new Set<number>();
     for (let i = 0; i < img.data.length; i += 4) colours.add((img.data[i] << 16) | (img.data[i + 1] << 8) | img.data[i + 2]);

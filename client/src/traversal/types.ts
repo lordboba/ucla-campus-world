@@ -34,10 +34,10 @@ export const TRAVERSAL = {
   /** Detach when the taut line is stretched past this (range + slack). */
   MAX_LEN: 54,
   SWING_GRAVITY: 22,
-  REEL_SPEED: 14,
+  REEL_SPEED: 10,
   REEL_OUT_SPEED: 7,
   MANUAL_REEL_SPEED: 9,
-  PUMP_ACCEL: 9,
+  PUMP_ACCEL: 6,
   /** Feet clearance the automatic rope shortening aims for under the arc (m). */
   CLEARANCE: 1.3,
   /** Seconds the line may pass through a solid before it snaps off. */
@@ -68,6 +68,7 @@ export const TRAVERSAL = {
   CLIMB_SPEED: 5,
   /** Climb speed while a line above is hauling the player up the wall. */
   ZIP_CLIMB_SPEED: 12,
+  ZIP_CLIMB_MAX: 24,
   CLIMB_MAX: 4.2,
   WALL_COOLDOWN: 0.6,
   WALL_PROBE: 0.3,

@@ -72,6 +72,7 @@ export function createShapiroFountain(input: LandmarkInput): ShapiroFountainMode
   // ------------------------------------------------------------ wall with raised centre panel + bay
   const wallH = 1.05, panelH = 1.95, panelHalf = Math.min(2.6, r * 0.6);
   const spoutEmitters: SprayEmitter[] = [];
+  let bayZone: XZ[] | null = null;
   const strips: THREE.BufferGeometry[] = [];
   if (wall) {
     const wcx = wall.cx - cx, wcz = wall.cz - cz;
@@ -125,7 +126,8 @@ export function createShapiroFountain(input: LandmarkInput): ShapiroFountainMode
       plain.prism(bayRing.map((p) => [mx + (p[0] - mx) * 1.03, mz + (p[1] - mz) * 1.03] as XZ), 0.4, 0.47, PAL.concrete, true);
       const waterRing = bayRing.map((p) => [mx + (p[0] - mx) * 0.66, mz + (p[1] - mz) * 0.66] as XZ);
       plain.prism(waterRing, 0.47, 0.475, 0x2f6f7c, true);
-      solids.push({ ring: bayRing.map((p) => [p[0] + cx, p[1] + cz] as XZ), bottom: baseY - skirt, top: baseY + 0.47 });
+      bayZone = bayRing.map((p) => [p[0] + cx, p[1] + cz] as XZ);
+      solids.push({ ring: bayZone, bottom: baseY - skirt, top: baseY + 0.47 });
       const from = new THREE.Vector3(wcx - wall.nx * (face + 0.05), 1.0, wcz - wall.nz * (face + 0.05));
       const vel = new THREE.Vector3(-wall.nx * 1.2, 0.6, -wall.nz * 1.2);
       strips.push(arcStripGeometry(from, vel, 0.48, 0.12, byQuality(q, 5, 7, 9)));
@@ -263,6 +265,7 @@ export function createShapiroFountain(input: LandmarkInput): ShapiroFountainMode
     if (Math.hypot(x - cx - px, z - cz - pz) <= lowerR) return baseY + upperY;
     // the whole basin reads as a platform at kerb height, so nobody can be stuck inside the kerb
     if (pointInRing(x, z, outerZone)) return baseY + kerbH;
+    if (bayZone && pointInRing(x, z, bayZone)) return baseY + 0.475;
     return undefined;
   };
 

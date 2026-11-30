@@ -48,5 +48,14 @@ export function isLegend(fact: { legend?: boolean; category?: string }): boolean
 
 /** Collapses whitespace and trims; used for search matching. */
 export function normaliseText(s: string): string {
-  return s.normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+  return s.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * What a card / almanac row shows above the title: the category chip and/or the "Campus legend" badge.
+ * A fact whose category is itself 'legend' gets only the badge (the chip would just repeat it).
+ */
+export function factBadges(fact: { legend?: boolean; category: string }): { chip: string | null; legend: boolean } {
+  const legend = isLegend(fact);
+  return { chip: legend && fact.category === 'legend' ? null : fact.category, legend };
 }

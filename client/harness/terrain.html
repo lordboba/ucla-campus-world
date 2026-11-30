@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>terrain harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc4e8; font: 12px/1.4 system-ui, sans-serif; }
+    #view { display: block; width: 100vw; height: 100vh; }
+    #hud { position: fixed; left: 8px; top: 8px; padding: 6px 8px; background: rgba(12, 18, 28, 0.72); color: #e8eef6; border-radius: 4px; white-space: pre; pointer-events: none; }
+    #map { position: fixed; right: 8px; top: 8px; border: 1px solid rgba(0, 0, 0, 0.5); image-rendering: auto; }
+    #help { position: fixed; left: 8px; bottom: 8px; padding: 4px 8px; background: rgba(12, 18, 28, 0.6); color: #cfd8e3; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="hud">loading…</div>
+  <canvas id="map"></canvas>
+  <div id="help">?view=janss|hill|overview &nbsp; ?color=height|slope|lod|natural &nbsp; ?wire=1 &nbsp; ?quality=phone|laptop|desktop &nbsp; ?worker=0 &nbsp; ?zone=rosebowl — drag to orbit, wheel to zoom</div>
+  <script type="module" src="/src/terrain/harness.ts"></script>
+</body>
+</html>

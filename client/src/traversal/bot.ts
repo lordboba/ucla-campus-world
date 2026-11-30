@@ -1,6 +1,7 @@
 // A scripted traveller that crosses the zone using only the public input record (what a touch player has:
 // stick + run + the single swing button + jump). Deterministic; used by the tests, the dev harness autopilot
 // and later e2e runs.
+import { segmentBlocked } from './geom.ts';
 import { TRAVERSAL as T, createInput } from './types.ts';
 import type { TraversalInput, TraversalState, TraversalWorld } from './types.ts';
 
@@ -33,6 +34,7 @@ export function createSwingBot(opts: SwingBotOptions): SwingBot {
   let holding = false, nextFire = 0, lastAttachSeq = -1;
   let checkT = -1, checkDist = 0, checkY = 0, detour = 0, detourUntil = 0, detourSide = 1, detourLevel = 0;
   let slowT = 0, lastT = -1, jumpUntil = 0, groundT = 0;
+  let steer = 0, steerT = -1;
 
   const bot: SwingBot = {
     get targetX() { return tx; },
@@ -64,7 +66,22 @@ export function createSwingBot(opts: SwingBotOptions): SwingBot {
         } else if (t >= detourUntil) detourLevel = 0;
         checkT = t; checkDist = dist; checkY = s.y;
       }
-      const yaw = Math.atan2(-dx, -dz) + (t < detourUntil ? detour : 0);
+      // ---- look ahead: prefer the heading closest to the target bearing with open air in front ----
+      const bearing = Math.atan2(-dx, -dz);
+      if (t - steerT >= 0.3) {
+        steerT = t;
+        const keep = clearAhead(world, s, bearing + steer, dist);
+        if (keep < 30 || steer !== 0) {
+          let best = steer, bestScore = keep >= 30 ? 100 - Math.abs(steer) * 20 + 4 : keep - Math.abs(steer) * 20;
+          for (let i = 0; i < STEER.length; i++) {
+            const c = clearAhead(world, s, bearing + STEER[i], dist);
+            const sc = (c >= 30 ? 100 : c) - Math.abs(STEER[i]) * 20;
+            if (sc > bestScore) { bestScore = sc; best = STEER[i]; }
+          }
+          steer = best;
+        }
+      }
+      const yaw = bearing + (t < detourUntil ? detour : steer);
       const fx = -Math.sin(yaw), fz = -Math.cos(yaw);
       out.camYaw = yaw;
       out.moveY = 1; out.run = true;
@@ -105,6 +122,20 @@ export function createSwingBot(opts: SwingBotOptions): SwingBot {
     },
   };
   return bot;
+}
+
+const STEER = [0, 0.35, -0.35, 0.7, -0.7];
+
+/** Free distance (up to 45 m, or the distance to the target) along a heading, a little above head height. */
+function clearAhead(world: TraversalWorld, s: TraversalState, yaw: number, maxDist: number): number {
+  const fx = -Math.sin(yaw), fz = -Math.cos(yaw), y = s.y + 4;
+  const lim = maxDist < 45 ? maxDist : 45;
+  for (let d = 15; d < lim + 15; d += 15) {
+    const e = d < lim ? d : lim;
+    if (segmentBlocked(world, s.x, y, s.z, s.x + fx * e, y, s.z + fz * e)) return e - 15 > 0 ? e - 15 : 0;
+    if (e >= lim) break;
+  }
+  return 100;
 }
 
 export interface BotRunResult {

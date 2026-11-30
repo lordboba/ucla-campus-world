@@ -44,7 +44,7 @@
 //       // extrude walls from seat.baseY (+ b.minHeight) up; then one foundation wall per building:
 //       parts.push(buildPlinth(b.footprint, seat.baseY, seat.plinthHeight, { holes: b.holes }));
 //     Default policy: the floor is level with the HIGHEST ground under the footprint (nothing buried) and the
-//     plinth reaches 0.5 m below the lowest ground. Pass { maxPlinth: 4 } (or bias < 1) to dig big buildings into
+//     plinth reaches 1 m below the lowest ground. Pass { maxPlinth: 4 } (or bias < 1) to dig big buildings into
 //     the hill instead of standing them on tall plinths. Entrance doors / interaction points should use
 //     y = seat.baseY; buildings missing from the table: computeBuildingGround(b.footprint, heightfield).
 //     Skip `kind === 'part'` plinths if the parent building already has one. Merge plinths per chunk with

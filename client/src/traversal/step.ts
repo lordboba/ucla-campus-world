@@ -48,7 +48,7 @@ export function attachTo(s: TraversalState, world: TraversalWorld, id: number): 
   s.ax = a.x; s.ay = a.y; s.az = a.z;
   s.ropeLen = Math.min(T.MAX_LEN, Math.max(T.MIN_LEN, d));
   s.taut = false; s.attachAge = 0; s.blockedT = 0; s.stallT = 0;
-  s.wall = 0; s.rollT = 0;
+  s.wall = 0; s.rollT = 0; s.climbed = 0;
   s.attachSeq++;
   if (s.grounded) {
     s.grounded = false; s.airT = 0;
@@ -172,7 +172,7 @@ function guard(s: TraversalState, world: TraversalWorld, px: number, py: number,
 }
 
 function land(s: TraversalState, impact: number): void {
-  s.grounded = true; s.wall = 0; s.airT = 0; s.vy = 0;
+  s.grounded = true; s.wall = 0; s.airT = 0; s.vy = 0; s.climbed = 0;
   s.landSeq++;
   const hs = Math.hypot(s.vx, s.vz);
   if (s.launched && (impact > T.ROLL_IMPACT || hs > T.RUN_SPEED + 1.5)) {
@@ -227,7 +227,7 @@ function groundStep(s: TraversalState, world: TraversalWorld, h: number): void {
   }
 }
 
-function startWallMove(s: TraversalState, pvx: number, pvz: number): void {
+function startWallMove(s: TraversalState, pvx: number, pvy: number, pvz: number): void {
   if (s.wallCooldown > 0 || s.grounded) return;
   const nx = hitNx, nz = hitNz;
   const rise = hitTop - s.y;
@@ -238,8 +238,15 @@ function startWallMove(s: TraversalState, pvx: number, pvz: number): void {
   const along = pvx * tx + pvz * tz;
   const pushing = wishX * nx + wishZ * nz < -0.3;
   const headOn = into > 0.5 * hs || hs < 4;
-  if ((pushing || s.attached) && headOn && (rise <= T.CLIMB_MAX + 0.3 || (s.attached && s.ay >= hitTop - 1.5))) {
-    s.wall = 2; s.wnx = nx; s.wnz = nz; s.wallTop = hitTop; s.climbed = 0; s.wallT = 0;
+  const zip = s.attached && s.ay >= hitTop - 1.5;
+  // a plain jump only climbs what it can top out on; coming in from a swing the player scrambles up any wall
+  // (the free-climb budget is only refilled by touching the ground or attaching a line)
+  const canFree = s.climbed < T.CLIMB_MAX - 1 && (rise <= T.CLIMB_MAX - s.climbed + 0.3 || (s.launched && pushing));
+  if ((pushing || s.attached) && headOn && (zip || (!s.attached && canFree))) {
+    s.wall = 2; s.wnx = nx; s.wnz = nz; s.wallTop = hitTop; s.wallT = 0;
+    // hauled up by the line: part of the impact speed carries up the wall
+    const sp = Math.sqrt(pvx * pvx + pvz * pvz + pvy * pvy) * 0.7;
+    s.wallSpeed = zip ? (sp < T.ZIP_CLIMB_SPEED ? T.ZIP_CLIMB_SPEED : sp > T.ZIP_CLIMB_MAX ? T.ZIP_CLIMB_MAX : sp) : T.CLIMB_SPEED;
     s.launched = true;
     return;
   }
@@ -344,7 +351,7 @@ function airStep(s: TraversalState, world: TraversalWorld, h: number): void {
       land(s, -pvy);
     } else if (s.vy < 0) s.vy = 0;
   } else if (hitWall) {
-    startWallMove(s, pvx, pvz);
+    startWallMove(s, pvx, pvy, pvz);
   }
   guard(s, world, px, py, pz);
 }
@@ -389,7 +396,10 @@ function climbStep(s: TraversalState, world: TraversalWorld, h: number): void {
   const px = s.x, py = s.y, pz = s.z;
   s.airT += h; s.wallT += h;
   // the line hauls the climber up much faster than hands and feet do
-  const up = s.attached ? T.ZIP_CLIMB_SPEED : T.CLIMB_SPEED;
+  if (!s.attached) s.wallSpeed = T.CLIMB_SPEED;
+  else if (s.wallSpeed > T.ZIP_CLIMB_SPEED) s.wallSpeed = Math.max(T.ZIP_CLIMB_SPEED, s.wallSpeed - 10 * h);
+  else s.wallSpeed = T.ZIP_CLIMB_SPEED;
+  const up = s.wallSpeed;
   s.vx = -s.wnx * 1.5; s.vz = -s.wnz * 1.5; s.vy = up;
   s.climbed += up * h;
   s.x += s.vx * h; s.y += s.vy * h; s.z += s.vz * h;
@@ -399,9 +409,16 @@ function climbStep(s: TraversalState, world: TraversalWorld, h: number): void {
     s.vx = -s.wnx * 2; s.vz = -s.wnz * 2;
     land(s, 0);
   } else if (!hitWall) {
-    // over the lip: hop onto the roof
     s.wall = 0; s.wallCooldown = 0.3;
-    s.vx = -s.wnx * 3.5; s.vz = -s.wnz * 3.5; s.vy = 2.5;
+    if (s.attached) {
+      // hauled over the lip: the line lets go and flings the player onto (or across) the roof
+      const f = 0.5 * up + 3;
+      release(s, false);
+      s.vx = -s.wnx * f; s.vz = -s.wnz * f; s.vy = 0.3 * up + 2.5;
+    } else {
+      // over the lip: hop onto the roof
+      s.vx = -s.wnx * 3.5; s.vz = -s.wnz * 3.5; s.vy = 2.5;
+    }
   } else if (wishX * s.wnx + wishZ * s.wnz > 0.5 && !s.attached) {
     // steering away lets go
     s.wall = 0; s.wallCooldown = T.WALL_COOLDOWN;
@@ -409,7 +426,7 @@ function climbStep(s: TraversalState, world: TraversalWorld, h: number): void {
   } else if (!s.attached && s.climbed >= T.CLIMB_MAX) {
     s.wall = 0; s.wallCooldown = T.WALL_COOLDOWN;
     s.vx = s.wnx * 1.5; s.vz = s.wnz * 1.5; s.vy = 0;
-  } else if (s.attached && s.y + T.HAND > s.ay + 0.6) {
+  } else if (s.attached && s.y + T.HAND > s.ay + 0.6 && s.wallTop > s.ay + 0.5) {
     // the wall is taller than the anchor: nothing more to gain from this line
     release(s, false);
     s.wall = 0; s.wallCooldown = T.WALL_COOLDOWN;
@@ -450,9 +467,9 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
   const wantRun = !!input.run && wishMag > 0.05;
   if (s.exhausted && s.stamina > 0.25) s.exhausted = false;
   const running = wantRun && !s.exhausted;
-  // same sprint stamina as the plain controller; swinging / wall moves are free
+  // same sprint stamina as the plain controller; swinging / wall moves are free and let it recover
   const drain = running && !s.launched && !s.attached;
-  s.stamina = Math.min(1, Math.max(0, s.stamina + (drain ? -dt / 9 : running ? 0 : dt / 5)));
+  s.stamina = Math.min(1, Math.max(0, s.stamina + (drain ? -dt / 9 : dt / 5)));
   if (s.stamina <= 0) s.exhausted = true;
   topSpeed = running ? T.RUN_SPEED : T.WALK_SPEED;
   wishX = -sin * my + cos * mx; wishZ = -cos * my - sin * mx;
@@ -475,7 +492,7 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
       s.vx = s.wnx * T.WALL_JUMP_OUT; s.vz = s.wnz * T.WALL_JUMP_OUT;
       s.vy = T.WALL_JUMP_UP; s.wall = 0; s.wallCooldown = T.WALL_COOLDOWN; s.launched = true;
     } else if (s.grounded) {
-      s.vy = T.JUMP_SPEED; leaveGround(s); s.rollT = 0;
+      s.vy = T.JUMP_SPEED; leaveGround(s); s.rollT = 0; s.climbed = 0;
     } else if (s.attached) {
       release(s, true);
     }

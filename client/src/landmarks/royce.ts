@@ -108,7 +108,7 @@ function buildTower(g: Geo, d: Detail, x0: number, x1: number, spec: RoyceTowerS
         });
       } else g.wall('brick', p0, p1, ya, yb);
     }
-    g.box('stone', x0 - 0.15, x1 + 0.15, yb - 0.2, yb + 0.2, z0 - 0.15, z1 + 0.15, '');
+    g.box('stone', x0 - 0.28, x1 + 0.28, yb - 0.2, yb + 0.2, z0 - 0.28, z1 + 0.28, '');
   }
   if (d.trim) {
     // Lombard lesenes: shallow corner strips up the shaft
@@ -205,8 +205,8 @@ function royceMasses(frame: FootprintFrame): { masses: Mass[]; dims: Record<stri
   const X = (v: number): number => v * kx, Z = (v: number): number => v * kz;
   const dims = {
     westBack: Z(-22.7), eastBack: Z(-18.6), bodyBack: Z(-73.5),
-    wwX0: X(-44.5), wwX1: X(-30), eaX1: X(27.3),
-    neX0: X(27.75), neX1: X(45.15), neZ0: Z(-89.9), neZ1: Z(-57.4),
+    wwX0: X(-43.5), wwX1: X(-30), eaX1: X(27.3),
+    neX0: X(33.55), neX1: X(45.15), neZ0: Z(-89.9), neZ1: Z(-57.4),
     stX0: X(-11.25), stX1: X(9.05), stZ0: Z(-81.6),
     wtX: X(-38.1), wtZ: Z(-12.7), etX: X(38.1), etZ: Z(-13.0), tR: 4.8,
   };
@@ -225,6 +225,8 @@ function royceMasses(frame: FootprintFrame): { masses: Mass[]; dims: Record<stri
     // west classroom wing, north-east block
     { t: 'gable', axis: 'z', x0: dims.wwX0, x1: dims.wwX1, z0: dims.bodyBack, z1: dims.westBack, eave: WING_EAVE, ridge: WING_RIDGE },
     { t: 'gable', axis: 'z', x0: dims.neX0, x1: dims.neX1, z0: dims.neZ0, z1: dims.neZ1, eave: WING_EAVE, ridge: WING_RIDGE },
+    // link between the east aisle and the north-east block
+    { t: 'gable', axis: 'x', x0: dims.eaX1, x1: dims.neX0, z0: dims.bodyBack, z1: dims.neZ1, eave: 11.5, ridge: 13.3 },
     // stage house
     { t: 'pyr', x0: dims.stX0, x1: dims.stX1, z0: dims.stZ0, z1: dims.bodyBack, eave: 23.5, apex: 25.6 },
     // stair turrets at the ends of the front block
@@ -289,7 +291,10 @@ export function createRoyceHall(input: LandmarkInput, options?: RPOptions): Royc
   // north-east block
   g.gable('tile', 'brick', dims.neX0, dims.neX1, dims.neZ0, dims.neZ1, WING_EAVE, WING_RIDGE, 'z', [true, true]);
   const ne = rectRing(dims.neX0, dims.neX1, dims.neZ0, dims.neZ1);
-  const neCounts = [4, 8, 4, 8];
+  const neCounts = [3, 8, 3, 8];
+  g.gable('tile', 'brick', dims.eaX1, dims.neX0, dims.bodyBack, dims.neZ1, aisleEave, aisleRidge, 'x', [false, false]);
+  storeyWall(g, d, 'brick', [dims.eaX1, dims.neZ1], [dims.neX0, dims.neZ1], { belt: 5.8, top: aisleEave, count: 2 });
+  storeyWall(g, d, 'brick', [dims.neX0, dims.bodyBack], [dims.eaX1, dims.bodyBack], { belt: 5.8, top: aisleEave, count: 2 });
   for (let f = 0; f < 4; f++) storeyWall(g, d, 'brick', ne[f], ne[(f + 1) % 4], { belt: 6.2, top: WING_EAVE, count: neCounts[f] });
 
   // stage house (fly tower) behind the auditorium
@@ -309,10 +314,10 @@ export function createRoyceHall(input: LandmarkInput, options?: RPOptions): Royc
     for (const x of [xa, xb]) for (const z of [0, -TOWER_W]) grapple.push([x, BELFRY_TOP + 0.45, z]);
     // front wing ridge + eave corner, turret tip
     const xo = s * WING_OUT, zm = ((s < 0 ? dims.westBack : dims.eastBack) + WING_FRONT) / 2;
-    grapple.push([xo, WING_RIDGE, zm], [(xo + xb) / 2, WING_RIDGE, zm], [xo, WING_EAVE, WING_FRONT]);
+    grapple.push([xo - s * 6, WING_RIDGE, zm], [(xo + xb) / 2 - s * 4, WING_RIDGE, zm], [xo, WING_EAVE, WING_FRONT]);
   }
   grapple.push([dims.wtX, 18.5, dims.wtZ], [dims.etX, 18.5, dims.etZ]);
-  for (const z of grid(CENTRE_Z, dims.bodyBack, 4)) grapple.push([0, NAVE_RIDGE, z]);
+  for (const z of grid(CENTRE_Z, dims.bodyBack + 4, 4)) grapple.push([0, NAVE_RIDGE, z]);
   const wwM = (dims.wwX0 + dims.wwX1) / 2, neM = (dims.neX0 + dims.neX1) / 2;
   grapple.push([wwM, WING_RIDGE, dims.westBack], [wwM, WING_RIDGE, dims.bodyBack], [dims.wwX0, WING_EAVE, dims.bodyBack], [dims.wwX0, WING_EAVE, dims.westBack]);
   grapple.push([neM, WING_RIDGE, dims.neZ1], [neM, WING_RIDGE, dims.neZ0], [dims.neX1, WING_EAVE, dims.neZ0], [dims.neX1, WING_EAVE, dims.neZ1]);

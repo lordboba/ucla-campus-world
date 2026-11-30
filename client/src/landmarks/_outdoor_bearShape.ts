@@ -10,6 +10,9 @@ import { byQuality, hashString } from './_outdoor_util.ts';
 /** Overall bronze dimensions in metres (the real statue is commonly described as about 10 ft long, 6 ft tall, 3 ft wide). */
 export const BEAR_DIMENSIONS = { length: 3.05, height: 1.83, width: 1.0 } as const;
 
+/** Authored nose-to-tail x extent of the unscaled model (tail tip, nose tip). */
+export const BEAR_AUTHORED_X: readonly [number, number] = [-1.59, 1.915];
+
 // body stations: x, centre y, half width, radius up, radius down, squareness (2 = ellipse, >2 = boxier)
 const BODY: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
   [-1.50, 1.08, 0.05, 0.05, 0.05, 2.0],
@@ -149,9 +152,9 @@ export function addBear(mesh: OutdoorMesh, quality: QualityPreset, matrix: THREE
     if (quality !== 'phone') for (const k of [-1, 0, 1]) ellipsoid(x + len * 0.86 * Math.cos(tilt), y - 0.02 + len * 0.86 * Math.sin(tilt), z + k * 0.1, 0.07, 0.05, 0.05, 0, tilt);
   };
   paw(0.94, 0.085, zf, 0.25);
-  paw(0.20, 0.10, -zf, 0.22, -0.25);
+  paw(0.20, 0.13, -zf, 0.22, -0.25);
   paw(-0.76, 0.085, -zh, 0.28);
-  paw(-1.31, 0.10, zh, 0.24, -0.3);
+  paw(-1.31, 0.14, zh, 0.24, -0.3);
   // head details
   for (const side of [1, -1]) {
     ellipsoid(1.25, 1.31, side * 0.24, 0.07, 0.115, 0.105, 1, -0.25);             // ears

@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs';
+import { generateDormBuilding } from '../../src/dorms/generate.ts';
+import { furnitureRect, doorsOfRoom } from '../../src/dorms/geom.ts';
+const f = JSON.parse(readFileSync(new URL('../../public/world/dorms.json', import.meta.url), 'utf8'));
+const [id, fl, rid] = process.argv.slice(2);
+const L = generateDormBuilding(f.dorms.find((d: any) => d.id === id));
+const floor = L.floors[Number(fl)];
+const room = floor.rooms.find(r => r.id === rid)!;
+console.log(room.rect, doorsOfRoom(floor, room.id));
+for (const x of room.furniture) console.log(x.kind, furnitureRect(x));

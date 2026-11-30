@@ -8,11 +8,16 @@
 //   refineWithForecast(obs, period, zone, now)          merge rule for stale/incomplete observations
 //   fallbackWeather(zone, now): Weather                 clear skies, source 'fallback'
 //   class WeatherService({ zones, fetchImpl, now, refreshMs, userAgent, ... })
-//       get(): Weather[]                 current value per zone (fallback until the first success)
+//       get(): Weather[]                 current value per zone, as copies (fallback until the first success)
 //       refresh(force?): Promise<Weather[]>  refresh due zones; de-duplicated; never rejects
 //       onChange(cb): () => void         fired once per refresh pass when rendered values changed
 //       start() / stop()                 immediate refresh + unref'd timer
 //   attachWeather(hubLike, service): () => void         S2CWeather on join and on change
+//   Rules worth knowing: observations > 2 h old (STALE_OBSERVATION_MS) take sky/rain from the hourly
+//   forecast; > 6 h old (MAX_OBSERVATION_AGE_MS) are ignored; precipMmH is capped at MAX_PRECIP_MM_H;
+//   "in Vicinity" weather is not treated as weather at the station; non-finite/non-positive numeric
+//   options fall back to their defaults. Worst case one refresh pass takes ~7 requests x timeoutMs
+//   per zone (zones run in parallel) and onChange fires after the slowest zone finishes.
 //   DEFAULT_WEATHER_ZONES (ucla, rosebowl), JACKIE_ROBINSON_STADIUM_ZONE (example extra zone)
 //
 // INTEGRATION (after the core server is finished; nothing here edits hub.ts / index.ts)

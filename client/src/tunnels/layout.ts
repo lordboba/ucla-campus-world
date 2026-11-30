@@ -157,7 +157,7 @@ function dedupe(pts: XZ[], closed: boolean): XZ[] {
 }
 
 /** Remove interior chain points that lie on the straight line between their neighbours. */
-function dropCollinear(pts: XZ[]): XZ[] {
+function dropCollinear(pts: XZ[], tol = 5e-3): XZ[] {
   const out = pts.slice();
   for (let i = out.length - 2; i >= 1; i--) {
     const a = out[i - 1], p = out[i], b = out[i + 1];
@@ -165,7 +165,7 @@ function dropCollinear(pts: XZ[]): XZ[] {
     if (el < 1e-6) continue;
     const dist = Math.abs((p[0] - a[0]) * ez - (p[1] - a[1]) * ex) / el;
     const t = ((p[0] - a[0]) * ex + (p[1] - a[1]) * ez) / (el * el);
-    if (dist < 5e-3 && t > 0 && t < 1) out.splice(i, 1);
+    if (dist < tol && t > 0 && t < 1) out.splice(i, 1);
   }
   return out;
 }
@@ -254,7 +254,7 @@ export class TunnelLayout {
             const s = this.segs[a.seg];
             const first = a.atA ? [s.pts[0], s.pts[1]] : [s.pts[s.pts.length - 1], s.pts[s.pts.length - 2]];
             const leg = Math.hypot(first[1][0] - first[0][0], first[1][1] - first[0][1]);
-            a.trim = Math.max(a.trim, Math.min(1.2, leg * 0.12));
+            a.trim = Math.max(a.trim, Math.min(1.7, leg * 0.12));
           }
         }
         n.ceil = n.arms.reduce((m, a) => Math.max(m, a.height), 0) || 2.6;
@@ -457,7 +457,7 @@ export class TunnelLayout {
       for (let i = 0; i < k; i++) {
         const ai = n.arms[i], aj = n.arms[(i + 1) % k];
         const c = this.corner(n, i, (i + 1) % k);
-        const chain = dropCollinear(dedupe([ai.plus, ...c.pts, aj.minus], false));
+        const chain = dropCollinear(dedupe([ai.plus, ...c.pts, aj.minus], false), 0.08);
         ring.push(ai.minus, ...chain);
         chains.push(chain);
       }

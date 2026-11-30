@@ -26,9 +26,9 @@ export interface PowellLibraryModel extends RPModel {
 }
 
 // ---- dimensions (metres, local frame) ----
-const PAV_HALF = 9.1, PAV_EAVE = 19, PAV_RIDGE = 23;
+const PAV_HALF = 9.1, PAV_EAVE = 18, PAV_RIDGE = 21.6, PAV_TURRET = 20, PAV_TURRET_TOP = 22.6;
 const MAIN_FRONT = -1.6, MAIN_EAVE = 16, MAIN_RIDGE = 20;
-const OCT_R = 8.1, OCT_BASE = 22, OCT_CORNICE = 30.2, OCT_ROOF = 33.6, OCT_TOP = 35.4;
+const OCT_R = 8.1, OCT_BASE = 20.6, OCT_CORNICE = 30.6, OCT_ROOF = 34, OCT_TOP = 35.8;
 const WING_EAVE = 14, WING_RIDGE = 17.6;
 const REAR_EAVE = 13, REAR_RIDGE = 15.5;
 
@@ -74,7 +74,7 @@ function buildPavilion(g: Geo, d: Detail, back: number): void {
   g.wall('brick', [A, 0], [A, back], 0, PAV_EAVE);
   g.wall('brick', [-A, back], [-A, 0], 0, PAV_EAVE);
   g.gable('tile', 'brick', -A, A, back, 0, PAV_EAVE, PAV_RIDGE, 'z', [false, true]);
-  g.rose([-A, 0], [A, 0], A, 19.6, 1.25, d.segs + 6, d.trim ? 8 : 0);
+  g.rose([-A, 0], [A, 0], A, 18.6, 1.15, d.segs + 6, d.trim ? 8 : 0);
   // raking stone cornice
   const slope = (PAV_RIDGE - PAV_EAVE) / A;
   for (const s of [-1, 1]) {
@@ -83,9 +83,9 @@ function buildPavilion(g: Geo, d: Detail, back: number): void {
   // slim octagonal corner turrets with tiled caps
   for (const s of [-1, 1]) {
     const cx = s * A, n = d.round >= 12 ? 8 : 6;
-    g.prism('band', ngonRing(cx, 0, 1.15, n, Math.PI / n), 0, 21);
-    g.prism('stone', ngonRing(cx, 0, 1.3, n, Math.PI / n), 20.5, 21);
-    g.cone('tile', ngonRing(cx, 0, 1.5, n, Math.PI / n), 21, [cx, 23.6, 0]);
+    g.prism('band', ngonRing(cx, 0, 1.15, n, Math.PI / n), 0, PAV_TURRET);
+    g.prism('stone', ngonRing(cx, 0, 1.3, n, Math.PI / n), PAV_TURRET - 0.5, PAV_TURRET);
+    g.cone('tile', ngonRing(cx, 0, 1.5, n, Math.PI / n), PAV_TURRET, [cx, PAV_TURRET_TOP, 0]);
   }
 }
 
@@ -96,14 +96,15 @@ function buildOctagon(g: Geo, d: Detail, cz: number, baseHalf: number): void {
     g.wall('brick', base[f], base[(f + 1) % 4], MAIN_EAVE - 3, OCT_BASE);
     g.band('corbel', base[f], base[(f + 1) % 4], OCT_BASE - 0.9, OCT_BASE, 0.06);
   }
-  g.box('stone', -baseHalf - 0.3, baseHalf + 0.3, OCT_BASE, OCT_BASE + 0.35, cz - baseHalf - 0.3, cz + baseHalf + 0.3, '');
+  g.box('stone', -baseHalf - 0.25, baseHalf + 0.25, OCT_BASE, OCT_BASE + 0.35, cz - baseHalf - 0.25, cz + baseHalf + 0.25, 't');
+  g.quad('tile', [-baseHalf - 0.25, OCT_BASE + 0.35, cz + baseHalf + 0.25], [baseHalf + 0.25, OCT_BASE + 0.35, cz + baseHalf + 0.25], [baseHalf + 0.25, OCT_BASE + 0.35, cz - baseHalf - 0.25], [-baseHalf - 0.25, OCT_BASE + 0.35, cz - baseHalf - 0.25], [0, 1, 0]);
   // drum: patterned brick, two arched windows per face
   const rot = Math.PI / 8;
   const ring = ngonRing(0, cz, OCT_R, 8, rot);
   const y0 = OCT_BASE + 0.35;
   for (let f = 0; f < 8; f++) {
     const p0 = ring[f], p1 = ring[(f + 1) % 8];
-    g.archWall('band', p0, p1, y0, OCT_CORNICE, { count: 2, w: 1.5, sill: y0 + 1.3, spring: OCT_CORNICE - 3.0, segs: d.segs, depth: 0.45, back: 'glass', flat: !d.glazedDeep, trim: d.trim ? 0.2 : 0, m0: 0.7, m1: 0.7 });
+    g.archWall('band', p0, p1, y0, OCT_CORNICE, { count: 2, w: 1.5, sill: y0 + 1.6, spring: OCT_CORNICE - 3.2, segs: d.segs, depth: 0.45, back: 'glass', flat: !d.glazedDeep, trim: d.trim ? 0.2 : 0, m0: 0.7, m1: 0.7 });
     g.band('corbel', p0, p1, OCT_CORNICE - 0.85, OCT_CORNICE, 0.06);
     if (d.trim) {
       // stone quoin strip at each corner
@@ -183,7 +184,7 @@ export function createPowellLibrary(input: LandmarkInput, options?: RPOptions): 
   // ---- grapple points (local) ----
   const grapple: V3[] = [[0, OCT_TOP, dims.octZ]];
   for (const p of ngonRing(0, dims.octZ, OCT_R + 0.55, 8, Math.PI / 8)) grapple.push([p[0], OCT_CORNICE + 0.4, p[1]]);
-  grapple.push([0, PAV_RIDGE, 0], [-PAV_HALF, 23.6, 0], [PAV_HALF, 23.6, 0]);
+  grapple.push([0, PAV_RIDGE, 0], [-PAV_HALF, PAV_TURRET_TOP, 0], [PAV_HALF, PAV_TURRET_TOP, 0]);
   const zm = (MAIN_FRONT + dims.mainBack) / 2;
   for (const s of [-1, 1]) {
     grapple.push([s * dims.half, MAIN_RIDGE, zm], [s * dims.half * 0.55, MAIN_RIDGE, zm], [s * dims.half, MAIN_EAVE, MAIN_FRONT]);

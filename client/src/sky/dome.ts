@@ -47,6 +47,7 @@ const DOME_FRAG = /* glsl */ `
   uniform float uSunDisc;
   uniform float uTwilight;
   uniform float uMoonBright;
+  uniform float uNightness;
   uniform float uLightning;
   varying vec3 vDir;
   ${CLOUD_GLSL}
@@ -99,8 +100,9 @@ const DOME_FRAG = /* glsl */ `
         float lit = smoothstep(-0.04, 0.12, dot(n, l));
         float mare = 0.82 + 0.18 * texture2D(uNoise, p * 0.11 + 0.3).r;
         float edge = smoothstep(1.0, 0.86, r2);
-        vec3 moonCol = vec3(0.95, 0.94, 0.88) * mare * (lit + 0.025);
-        col = mix(col, col * (1.0 - lit) + moonCol, edge * uMoonBright * above);
+        // The unlit part stays sky-coloured (plus a trace of earthshine at night).
+        vec3 moonCol = vec3(0.86, 0.85, 0.8) * mare;
+        col = mix(col, moonCol, edge * max(lit, 0.03 * uNightness) * uMoonBright * above);
       }
     }
 
@@ -109,8 +111,9 @@ const DOME_FRAG = /* glsl */ `
     col = mix(col, cloudCol, dens);
 
     // Horizon haze: the horizon line is exactly the fog colour so distant geometry melts into it.
-    float hz = exp(-h * mix(9.0, 0.55, uHaze));
-    col = mix(col, uFogColor, hz);
+    // In fog the whole dome sinks into it (a marine layer has no clear sky above).
+    float hz = exp(-h * mix(9.0, 0.5, uHaze));
+    col = mix(col, uFogColor, max(hz, pow(uHaze, 0.7) * 0.9));
     col = mix(uFogColor, col, above);
 
     // Scattering around the sun: tight + wide lobes, and a low band along the horizon at twilight.
@@ -119,7 +122,7 @@ const DOME_FRAG = /* glsl */ `
     vec2 sh = uSunDir.xz / (length(uSunDir.xz) + 1e-4);
     float band = pow(max(dot(normalize(d.xz + 1e-5), sh) * 0.5 + 0.5, 0.0), 3.0) * exp(-h * 5.5) * uTwilight;
     float lowFade = smoothstep(-0.25, 0.0, d.y);
-    col += uSunColor * uSunGlow * (lobe * clearing + band * 0.75) * lowFade;
+    col += uSunColor * uSunGlow * (lobe * clearing + band * 1.1) * lowFade;
     col += uSunColor * disc * (1.0 - dens) * 6.0;
 
     gl_FragColor = vec4(col, 1.0);
@@ -226,7 +229,7 @@ export class SkyDome {
         uCloudLit: { value: new THREE.Color() },
         uCloudShade: { value: new THREE.Color() },
         uHaze: { value: 0 }, uSunGlow: { value: 0 }, uSunDisc: { value: 1 }, uTwilight: { value: 0 },
-        uMoonBright: { value: 0 }, uLightning: { value: 0 },
+        uMoonBright: { value: 0 }, uNightness: { value: 0 }, uLightning: { value: 0 },
       },
       vertexShader: DOME_VERT,
       fragmentShader: DOME_FRAG,
@@ -296,7 +299,8 @@ export class SkyDome {
     u.uSunGlow.value = s.sunGlow;
     u.uSunDisc.value = s.sunDisc;
     u.uTwilight.value = s.twilight;
-    u.uMoonBright.value = 0.3 + 0.7 * (1 - s.daylight);
+    u.uMoonBright.value = 0.45 + 0.55 * (1 - s.daylight);
+    u.uNightness.value = 1 - s.daylight;
     u.uLightning.value = s.lightning;
     this.cloudUniforms.uCloudCover.value = s.cloudCover;
 

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>facts harness — plaques, fact card, Bruin Almanac</title>
+  <!-- the game's stylesheet, read-only, so the module is seen next to the real HUD styles -->
+  <link rel="stylesheet" href="/src/ui/styles.css">
+  <style>
+    #harness-info { position: absolute; left: 12px; top: 12px; max-width: min(340px, calc(100vw - 24px)); pointer-events: none !important; }
+    #harness-info .hud-info { min-width: 0; }
+    #harness-info .hud-buttons { margin-top: 8px; flex-wrap: wrap; }
+    #harness-prompt { display: none; }
+    #harness-plaque { position: absolute; left: 12px; bottom: 14px; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui">
+    <div id="harness-info">
+      <div class="hud-info"><div class="zone">facts <b>harness</b></div><div class="dim" id="harness-status">loading…</div></div>
+      <div class="hud-buttons" id="harness-buttons"></div>
+    </div>
+    <div class="prompt" id="harness-prompt"></div>
+    <div id="harness-plaque"></div>
+  </div>
+  <script type="module" src="/src/facts/harness.ts"></script>
+</body>
+</html>

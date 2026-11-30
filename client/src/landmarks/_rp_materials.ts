@@ -9,7 +9,7 @@ export const RP_MAT_KEYS: RPMatKey[] = ['brick', 'band', 'stone', 'tile', 'glass
 
 /** Flat colours used by the far LOD (and as the average colour of each texture). */
 export const RP_COLORS: Record<RPMatKey, number> = {
-  brick: 0xa9573c, band: 0xb8765a, stone: 0xdccdaa, tile: 0xb25f3a, glass: 0x1c2630, shadow: 0x2a1d17, corbel: 0xc49a78,
+  brick: 0xa9573c, band: 0xb8765a, stone: 0xdccdaa, tile: 0xb25f3a, glass: 0x1c2630, shadow: 0x3a2a22, corbel: 0xc49a78,
 };
 
 export interface RPMaterials {
@@ -28,8 +28,8 @@ function hash(x: number, y: number, seed: number): number {
 
 type Shader = (x: number, y: number, size: number) => [number, number, number];
 
-const BRICK: [number, number, number] = [172, 86, 58];
-const MORTAR: [number, number, number] = [205, 186, 160];
+const BRICK: [number, number, number] = [190, 100, 66];
+const MORTAR: [number, number, number] = [208, 170, 138];
 const CREAM: [number, number, number] = [226, 211, 178];
 
 function brickPixel(x: number, y: number, seed: number): [number, number, number] {
@@ -38,10 +38,10 @@ function brickPixel(x: number, y: number, seed: number): [number, number, number
   const col = xo >> 4;                              // 16 px bricks
   if ((y & 7) === 0 || (xo & 15) === 0) return MORTAR;
   const v = hash(col, row, seed);
-  const dark = hash(col, row, seed + 7) > 0.86 ? 0.72 : 1;       // occasional clinker
+  const dark = hash(col, row, seed + 7) > 0.88 ? 0.8 : 1;       // occasional clinker
   const warm = hash(col, row, seed + 3) > 0.8 ? 22 : 0;          // occasional buff/orange brick
   const g = (hash(x, y, seed + 11) - 0.5) * 14;                  // grain
-  const k = (0.82 + v * 0.32) * dark;
+  const k = (0.88 + v * 0.22) * dark;
   return [BRICK[0] * k + warm + g, BRICK[1] * k + warm * 0.8 + g, BRICK[2] * k + warm * 0.4 + g];
 }
 

@@ -191,7 +191,12 @@ export function buildTerrainTile(heights: Float32Array, params: TileParams): Til
       if (colors) {
         const slope = Math.sqrt(gx * gx + gz * gz);
         if (colorMode === 'slope') slopeColor(slope, colors, v * 3);
-        else if (colorMode === 'height') heightColor((h - cMin) * cInv, colors, v * 3);
+        else if (colorMode === 'height') {
+          // hypsometric tint, darkened on slopes so banks and steps read even where the tint barely changes
+          heightColor((h - cMin) * cInv, colors, v * 3);
+          const k = 1 - 0.45 * (slope > 0.6 ? 1 : slope / 0.6);
+          colors[v * 3] *= k; colors[v * 3 + 1] *= k; colors[v * 3 + 2] *= k;
+        }
         else if (colorMode === 'lod') { colors[v * 3] = lodCol[0]; colors[v * 3 + 1] = lodCol[1]; colors[v * 3 + 2] = lodCol[2]; }
         else {
           // 'natural': multiplier for the integrator's ground texture. Steeper => drier/darker; hollows (positive

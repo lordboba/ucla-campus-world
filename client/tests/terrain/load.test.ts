@@ -1,19 +1,19 @@
 import { describe, expect, it } from 'vitest';
 import { buildTerrainTile, extractTileHeights, flatTerrain, loadTerrain, raycastTerrain, tileLayout, tileParams } from '../../src/terrain/index.ts';
-import { readWorld, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
+import { readWorld, readWorldText, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
 
-type Reply = { status?: number; type?: string; body: Buffer | string };
+type Reply = { status?: number; type?: string; body: Uint8Array | string };
 
 function fakeFetch(files: Record<string, Reply>, log: string[] = []) {
   return async (url: string) => {
     log.push(url);
     const f = files[url];
-    const body = f ? (typeof f.body === 'string' ? Buffer.from(f.body) : f.body) : Buffer.alloc(0);
+    const body = f ? (typeof f.body === 'string' ? new TextEncoder().encode(f.body) : f.body) : new Uint8Array(0);
     return {
       ok: !!f && (f.status ?? 200) < 400,
       status: f ? f.status ?? 200 : 404,
       headers: { get: (name: string) => (name.toLowerCase() === 'content-type' ? f?.type ?? 'application/octet-stream' : null) },
-      json: async () => JSON.parse(body.toString('utf8')) as unknown,
+      json: async () => JSON.parse(new TextDecoder().decode(body)) as unknown,
       arrayBuffer: async () => body.buffer.slice(body.byteOffset, body.byteOffset + body.byteLength) as ArrayBuffer,
     };
   };
@@ -62,12 +62,12 @@ describe('loadTerrain', () => {
 
   it('falls back on the dev-server HTML fallback, bad meta, a truncated grid, a failed grid request and a throwing fetch', async () => {
     const html = { type: 'text/html', body: '<!doctype html>' };
-    const meta = JSON.parse(readWorld('terrain-ucla.json').toString('utf8'));
+    const meta = JSON.parse(readWorldText('terrain-ucla.json'));
     const cases: Array<[Record<string, Reply>, RegExp]> = [
       [{ 'world/terrain-ucla.json': html }, /not published/],
       [{ 'world/terrain-ucla.json': { type: 'application/json', body: '{"meta":{"cols":1}}' } }, /no valid meta/],
       [{ 'world/terrain-ucla.json': { type: 'application/json', body: 'not json' } }, /JSON/i],
-      [{ 'world/terrain-ucla.json': { type: 'application/json', body: JSON.stringify(meta) }, 'world/terrain-ucla.bin': { body: Buffer.alloc(100) } }, /expected \d+ bytes/],
+      [{ 'world/terrain-ucla.json': { type: 'application/json', body: JSON.stringify(meta) }, 'world/terrain-ucla.bin': { body: new Uint8Array(100) } }, /expected \d+ bytes/],
       [{ 'world/terrain-ucla.json': { type: 'application/json', body: JSON.stringify(meta) } }, /terrain-ucla\.bin -> HTTP 404/],
       [{ 'world/terrain-ucla.json': { type: 'application/json', body: JSON.stringify(meta) }, 'world/terrain-ucla.bin': html }, /not published/],
     ];

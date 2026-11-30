@@ -21,7 +21,7 @@ export interface AnchorIndexOptions {
   trees?: ReadonlyArray<readonly [number, number]>;
   /** Height of a tree-top anchor above the ground (default 7.5 m). */
   treeHeight?: number;
-  /** Roofs lower than this above the surrounding ground get no anchors (default 6.5 m). */
+  /** Roofs lower than this above the surrounding ground get no anchors (default 4.5 m). */
   minAnchorHeight?: number;
   /** Spacing of anchors along long roof edges (default 12 m). */
   edgeSpacing?: number;
@@ -135,16 +135,24 @@ export class TraversalWorldIndex implements TraversalWorld {
 const EDGE_OFFSET = 0.35;
 
 function roofAnchors(world: TraversalWorldIndex, pi: number, minHeight: number, spacing: number, out: Array<[number, number, number, AnchorKind, number]>): void {
-  const p = world.prisms[pi], ring = p.ring, n = ring.length;
+  const p = world.prisms[pi];
+  ringAnchors(world, pi, p.ring, false, minHeight, spacing, out);
+  // courtyards: the roof edge around a hole is just as good to hang from
+  if (p.holes) for (const h of p.holes) ringAnchors(world, pi, h, true, minHeight, spacing, out);
+}
+
+function ringAnchors(world: TraversalWorldIndex, pi: number, ring: XZ[], hole: boolean, minHeight: number, spacing: number, out: Array<[number, number, number, AnchorKind, number]>): void {
+  const p = world.prisms[pi], n = ring.length;
   let area = 0;
   for (let i = 0; i < n; i++) { const a = ring[i], b = ring[(i + 1) % n]; area += a[0] * b[1] - b[0] * a[1]; }
   if (Math.abs(area) < 8) return; // < 4 m²
-  // outward normal of edge (dx, dz): for a positive shoelace area in (x, z) it is (dz, -dx)
-  const sign = area > 0 ? 1 : -1;
+  // normal of edge (dx, dz) pointing away from the solid: for a positive shoelace area in (x, z) it is
+  // (dz, -dx) on the outer ring and the opposite on a hole
+  const sign = (area > 0 ? 1 : -1) * (hole ? -1 : 1);
   const y = p.top;
   const tryAdd = (x: number, z: number, kind: AnchorKind): void => {
     if (y - world.groundAt(x, z) < minHeight) return;
-    if (pointInRing(x, z, ring)) return;
+    if (pointInRing(x, z, ring) !== hole) return;
     out.push([x, y, z, kind, pi]);
   };
   let lastX = Infinity, lastZ = Infinity;
@@ -166,8 +174,9 @@ function roofAnchors(world: TraversalWorldIndex, pi: number, minHeight: number, 
       }
     }
     // points along the edge b -> c
-    if (l2 >= spacing * 1.4) {
-      const count = Math.floor(l2 / spacing);
+    // (every edge of some length gets at least its midpoint, so nooks and courtyards are always covered)
+    if (l2 >= 6) {
+      const count = Math.max(1, Math.floor(l2 / spacing));
       const nx = e2z * sign, nz = -e2x * sign;
       for (let k = 1; k <= count; k++) {
         const t = k / (count + 1);
@@ -186,7 +195,7 @@ function roofAnchors(world: TraversalWorldIndex, pi: number, minHeight: number, 
 export function buildAnchorIndex(zone: Zone, opts: AnchorIndexOptions = {}): TraversalWorldIndex {
   const ground = opts.groundAt ?? (() => 0);
   const world = new TraversalWorldIndex(opts.bounds ?? zone.bounds, ground);
-  const minHeight = opts.minAnchorHeight ?? 6.5, spacing = opts.edgeSpacing ?? 12;
+  const minHeight = opts.minAnchorHeight ?? 4.5, spacing = opts.edgeSpacing ?? 12;
   const buildingCount: number[] = [];
 
   for (let i = 0; i < zone.buildings.length; i++) {

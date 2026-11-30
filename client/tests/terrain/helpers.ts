@@ -7,12 +7,21 @@ import type { MeshData, TerrainData } from '../../src/terrain/index.ts';
 
 const WORLD = new URL('../../public/world/', import.meta.url);
 
-export function readWorld(name: string): Buffer { return readFileSync(new URL(name, WORLD)); }
+export function readWorld(name: string): Uint8Array { return readFileSync(new URL(name, WORLD)); }
+export function readWorldText(name: string): string { return new TextDecoder().decode(readWorld(name)); }
+
+/** Byte-wise equality of two typed arrays' contents. */
+export function sameBytes(a: ArrayBufferView, b: ArrayBufferView): boolean {
+  if (a.byteLength !== b.byteLength) return false;
+  const x = new Uint8Array(a.buffer, a.byteOffset, a.byteLength), y = new Uint8Array(b.buffer, b.byteOffset, b.byteLength);
+  for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return false;
+  return true;
+}
 
 let ucla: TerrainData | null = null;
 export function uclaTerrain(): TerrainData {
   if (!ucla) {
-    const file = JSON.parse(readWorld('terrain-ucla.json').toString('utf8')) as TerrainFile;
+    const file = JSON.parse(readWorldText('terrain-ucla.json')) as TerrainFile;
     ucla = terrainFromFile(file, readWorld('terrain-ucla.bin'));
   }
   return ucla;
@@ -20,12 +29,12 @@ export function uclaTerrain(): TerrainData {
 
 let zone: Zone | null = null;
 export function uclaZone(): Zone {
-  zone ??= JSON.parse(readWorld('ucla.json').toString('utf8')) as Zone;
+  zone ??= JSON.parse(readWorldText('ucla.json')) as Zone;
   return zone;
 }
 
 export function poi(id: string): Poi {
-  const file = JSON.parse(readWorld('pois.json').toString('utf8')) as PoiFile;
+  const file = JSON.parse(readWorldText('pois.json')) as PoiFile;
   const p = file.pois.find((q) => q.id === id);
   if (!p) throw new Error(`poi ${id} not found`);
   return p;

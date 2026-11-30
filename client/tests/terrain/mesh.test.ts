@@ -5,7 +5,7 @@ import {
   TERRAIN_LOD_PRESETS, TerrainMesh, TerrainTileBuilder, buildTerrainTile, extractTileHeights, flatTerrain,
   meshDataToGeometry, drapeRing, tileLayout, tileParams,
 } from '../../src/terrain/index.ts';
-import { syntheticHeightfield, uclaTerrain } from './helpers.ts';
+import { sameBytes, syntheticHeightfield, uclaTerrain } from './helpers.ts';
 
 async function settle(mesh: TerrainMesh, cam: { x: number; y: number; z: number }): Promise<void> {
   for (let i = 0; i < 400; i++) {
@@ -28,8 +28,8 @@ describe('TerrainTileBuilder', () => {
     expect(builder.pending).toBe(0);
     results.forEach((data, i) => {
       const expected = buildTerrainTile(extractTileHeights(hf, rects[i]), tileParams(hf, rects[i], 2, { lodSteps: [1, 2, 4] }));
-      expect(Buffer.from(data.positions.buffer).equals(Buffer.from(expected.positions.buffer))).toBe(true);
-      expect(Buffer.from(data.normals.buffer).equals(Buffer.from(expected.normals.buffer))).toBe(true);
+      expect(sameBytes(data.positions, expected.positions)).toBe(true);
+      expect(sameBytes(data.normals, expected.normals)).toBe(true);
       expect(Array.from(data.indices)).toEqual(Array.from(expected.indices));
     });
     builder.dispose();

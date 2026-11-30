@@ -21,6 +21,12 @@ export interface DrapePolylineOptions {
   uvScale?: number;
   /** Largest miter elongation at corners (default 2). */
   miterLimit?: number;
+  /**
+   * Largest amount (metres, default 0.5) a vertex may be raised above ground + offset so the ribbon clears ground
+   * that bulges up BETWEEN its vertices (bank tops, kerbs): without it steep rough ground pokes through in shards.
+   * 0 = vertices exactly on ground + offset.
+   */
+  maxLift?: number;
 }
 
 const EMPTY: MeshData = { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), indices: new Uint32Array(0) };
@@ -38,7 +44,8 @@ function writeVertex(hf: Heightfield, x: number, z: number, offset: number, pos:
 /**
  * Ribbon of `width` metres along a polyline, draped on the terrain. The centre line is resampled so no segment is
  * longer than `maxSegLen`, and the ribbon is split across its width whenever it is wider than `maxSegLen`, so it
- * follows the ground along AND across (roads on a cross slope neither float nor get buried).
+ * follows the ground along AND across (roads on a cross slope neither float nor get buried). Vertices sit on the
+ * ground + offset, plus up to `maxLift` where the ground bulges between them.
  * UV: u = 0 (left edge) .. 1 (right edge), v = distance along the line / uvScale.
  */
 export function drapePolyline(
@@ -104,6 +111,26 @@ export function drapePolyline(
       indices[t++] = a; indices[t++] = b; indices[t++] = c;
       indices[t++] = b; indices[t++] = d; indices[t++] = c;
     }
+  }
+  // Clear ground that rises between vertices: for every mesh edge, compare the ground under its midpoint with the
+  // edge itself and raise both ends by the shortfall (capped). Computed from the unlifted heights, applied once.
+  const maxLift = opts.maxLift ?? 0.5;
+  if (maxLift > 0) {
+    const lift = new Float32Array(rows * cols);
+    const edge = (a: number, b: number): void => {
+      const mx = (positions[a * 3] + positions[b * 3]) / 2, mz = (positions[a * 3 + 2] + positions[b * 3 + 2]) / 2;
+      const need = hf.heightAt(mx, mz) + offset - (positions[a * 3 + 1] + positions[b * 3 + 1]) / 2;
+      if (need > lift[a]) lift[a] = need;
+      if (need > lift[b]) lift[b] = need;
+    };
+    for (let i = 0; i < rows; i++) {
+      for (let k = 0; k < cols; k++) {
+        const a = i * cols + k;
+        if (k < across) edge(a, a + 1);
+        if (i < rows - 1) { edge(a, a + cols); if (k < across) edge(a + 1, a + cols); }
+      }
+    }
+    for (let v = 0; v < lift.length; v++) positions[v * 3 + 1] += lift[v] > maxLift ? maxLift : lift[v];
   }
   return { positions, normals, uvs, indices };
 }

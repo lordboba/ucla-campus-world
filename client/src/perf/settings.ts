@@ -488,7 +488,7 @@ export function createPanelModel(initial: QualitySettings, onChange: (settings: 
     reset() { model.setPreset(model.settings.preset); },
     load(settings) { model.settings = cloneSettings(settings); },
   };
-  (model as { items: PanelItem[] }).items = FEATURES.map((f): PanelItem => ({
+  (model as unknown as { items: PanelItem[] }).items = FEATURES.map((f): PanelItem => ({
     feature: f, key: f.key, label: f.label, group: f.group, advanced: f.advanced === true,
     enabled: () => featureEnabled(model.settings, f.key),
     get: () => getFeature(model.settings, f.key),

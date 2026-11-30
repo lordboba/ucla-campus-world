@@ -32,7 +32,7 @@ const VERT = /* glsl */ `
     // Fade at the box boundary and right in front of the lens.
     vec3 e = abs(rel) / (0.5 * uBox);
     float edge = 1.0 - smoothstep(0.75, 1.0, max(e.x, max(e.y, e.z)));
-    vAlpha = edge * smoothstep(0.4, 2.0, dist) * (0.55 + 0.45 * fract(aSeed.w * 13.7));
+    vAlpha = edge * smoothstep(0.8, 3.5, dist) * (0.55 + 0.45 * fract(aSeed.w * 13.7));
     vSide = position.x;
     gl_Position = projectionMatrix * viewMatrix * vec4(wp, 1.0);
   }
@@ -124,7 +124,7 @@ export class Rain {
     const k = 0.55 * s.ambientIntensity + 0.25 + s.lightning;
     (u.uColor.value as THREE.Color).setRGB(
       Math.min(1, s.ambientSkyColor.r * k), Math.min(1, s.ambientSkyColor.g * k), Math.min(1, s.ambientSkyColor.b * k));
-    u.uOpacity.value = 0.3 + 0.3 * s.rainIntensity;
+    u.uOpacity.value = 0.26 + 0.24 * s.rainIntensity;
   }
 
   dispose(): void {

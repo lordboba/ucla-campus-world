@@ -12,10 +12,10 @@
 //   * Vsync: frame times come from requestAnimationFrame, which never reports less than one display
 //     refresh. A 60 Hz display with a 16.6 ms budget therefore always shows load ~1.0 however idle the
 //     GPU is. In that "on time" band (lowLoad..calmLoad) the controller probes one quantum upwards
-//     after a longer calm period instead of using the model.
+//     after a longer calm period instead of using the model (probe steps grow while probes hold).
 //   * Anti-oscillation back-off: if an increase is followed by a decrease shortly after (the cost model
-//     was wrong, e.g. a fill-rate cliff), the hold time before the next increase doubles (up to
-//     `maxUpHoldWindows`) and the ratio that failed becomes a ceiling for a while.
+//     was wrong, e.g. a fill-rate cliff, or a probe failed), the ratio it fell back to becomes a ceiling
+//     for `ceilingWindows`, and that time doubles on every repeat (30 s, 1 min, 2 min, ... 16 min).
 //   * Spikes: the slowest frame of each window is discarded and frames longer than `ignoreAboveMs`
 //     (tab switch, GC pause, shader compile) are ignored completely.
 //   * Sustained failure at minimum resolution raises `suggestDowngrade` once (latched until reset).
@@ -47,13 +47,13 @@ export interface DrsConfig {
   maxStepUp: number;   // e.g. 1.12
   /** Pixel ratios are quantised to this step so render targets are not reallocated for tiny changes. */
   quantum: number;
-  /** Calm windows required before an increase (grows on oscillation up to maxUpHoldWindows). */
+  /** Consecutive calm windows required before an increase. */
   upHoldWindows: number;
-  maxUpHoldWindows: number;
   /** An increase followed by a decrease within this many windows counts as an oscillation. */
   oscillationWindows: number;
-  /** Windows a failed ratio stays the ceiling. */
+  /** Windows the ratio below a failed increase stays the ceiling; doubles per repeat up to x maxBackoff. */
   ceilingWindows: number;
+  maxBackoff: number;
   /** Windows to skip after start / reset (shader compiles, asset loading). */
   warmupWindows: number;
   /** Windows to skip after each ratio change (render-target reallocation hitch). */
@@ -68,7 +68,7 @@ export interface DrsConfig {
 export const DRS_DEFAULTS: Omit<DrsConfig, 'budgetMs' | 'minRatio' | 'maxRatio'> = {
   windowMs: 500, targetLoad: 0.84, lowLoad: 0.7, calmLoad: 1.03, highLoad: 1.08, probeHoldFactor: 3, urgentLoad: 1.25,
   kp: 0.9, ki: 0.25, maxStepDown: 0.7, maxStepUp: 1.12, quantum: 0.05,
-  upHoldWindows: 4, maxUpHoldWindows: 64, oscillationWindows: 12, ceilingWindows: 120,
+  upHoldWindows: 4, oscillationWindows: 12, ceilingWindows: 60, maxBackoff: 32,
   warmupWindows: 2, settleWindows: 1, failLoad: 1.3, failWindows: 10, ignoreAboveMs: 250,
 };
 
@@ -84,13 +84,17 @@ export interface DrsState {
   /** Consecutive windows above highLoad / below lowLoad. */
   overWindows: number;
   calmWindows: number;
-  /** Current hold requirement before an increase (back-off). */
-  upHold: number;
+  /** Ratio before the last increase (restored when that increase fails). */
+  lastGood: number;
+  /** Multiplier of the ceiling time for the next failed increase (1, 2, 4, ...). */
+  backoff: number;
   /** Windows since the last increase (large when none). */
   sinceIncrease: number;
-  /** Ratio before the last increase (what we fall back under if it oscillates). */
+  /** Temporary upper bound after a failed increase (Infinity = none) and windows until it expires. */
   ceiling: number;
   ceilingLeft: number;
+  /** Probes that held since the last decrease (grows the probe step). */
+  probeStreak: number;
   /** Windows still to skip (warm-up / settle). */
   skip: number;
   /** Consecutive failing windows at minimum ratio. */
@@ -108,16 +112,18 @@ export interface DrsState {
 export function initialDrsState(cfg: DrsConfig, ratio: number = cfg.maxRatio): DrsState {
   return {
     ratio: clamp(ratio, cfg.minRatio, cfg.maxRatio), integral: 0, overWindows: 0, calmWindows: 0,
-    upHold: cfg.upHoldWindows, sinceIncrease: 1e9, ceiling: Infinity, ceilingLeft: 0,
+    backoff: 1, lastGood: 0, sinceIncrease: 1e9, ceiling: Infinity, ceilingLeft: 0, probeStreak: 0,
     skip: cfg.warmupWindows, failCount: 0, suggestDowngrade: false, increases: 0, decreases: 0, windows: 0, lastLoad: 0,
   };
 }
 
 function clamp(v: number, lo: number, hi: number): number { return v < lo ? lo : v > hi ? hi : v; }
 
+function snap(v: number): number { return Math.round(v * 1e6) / 1e6; }
+
 function quantizeDown(ratio: number, cfg: DrsConfig): number {
   // floor to the quantum grid (epsilon so 0.75 does not become 0.7 through float error)
-  return Math.floor(ratio / cfg.quantum + 1e-6) * cfg.quantum;
+  return snap(Math.floor(ratio / cfg.quantum + 1e-6) * cfg.quantum);
 }
 
 /**
@@ -151,14 +157,20 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
     const factor = clamp(Math.exp(stepLog), cfg.maxStepDown, 1);
     let next = quantizeDown(s.ratio * factor, cfg);
     if (next >= s.ratio - 1e-6) next = s.ratio - cfg.quantum; // always at least one quantum
-    next = clamp(next, cfg.minRatio, cfg.maxRatio);
-    if (s.sinceIncrease <= cfg.oscillationWindows) {
-      // the last increase did not hold: back off and remember the ceiling
-      s.upHold = Math.min(cfg.maxUpHoldWindows, s.upHold * 2);
+    const failedIncrease = s.sinceIncrease <= cfg.oscillationWindows;
+    // a failed increase is simply undone (the previous ratio was fine); vsync makes the measured overload
+    // look far bigger than it is, so the model step would overshoot here
+    if (failedIncrease && s.lastGood < s.ratio - 1e-6) next = s.lastGood;
+    next = snap(clamp(next, cfg.minRatio, cfg.maxRatio));
+    if (failedIncrease) {
+      // the last increase did not hold: forbid going above the new ratio for a while; every repeat
+      // doubles that time
       s.ceiling = next;
-      s.ceilingLeft = Math.min(16, s.upHold / cfg.upHoldWindows) * cfg.ceilingWindows;
+      s.ceilingLeft = cfg.ceilingWindows * s.backoff;
+      s.backoff = Math.min(cfg.maxBackoff, s.backoff * 2);
     }
     s.sinceIncrease = 1e9;
+    s.probeStreak = 0;
     s.ratio = next;
     s.decreases++;
     s.overWindows = 0;
@@ -167,9 +179,9 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
   }
 
   s.overWindows = 0;
-  // a long quiet stretch after the last increase relaxes the back-off again (once per increase)
-  if (s.sinceIncrease > cfg.oscillationWindows * 4 && s.sinceIncrease < 1e9) {
-    s.upHold = Math.max(cfg.upHoldWindows, s.upHold / 2);
+  // an increase that held resets the back-off
+  if (s.sinceIncrease > cfg.oscillationWindows * 2 && s.sinceIncrease < 1e9) {
+    s.backoff = 1;
     s.sinceIncrease = 1e9;
   }
   const cap = Math.min(cfg.maxRatio, s.ceiling);
@@ -178,7 +190,7 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
     // measured headroom (uncapped / high-refresh display, or a budget of several vsync intervals)
     s.calmWindows++;
     s.integral = s.integral < 0 ? s.integral + Math.log(load / cfg.targetLoad) : Math.log(load / cfg.targetLoad);
-    if (s.ratio >= cap - 1e-6 || s.calmWindows < s.upHold) return s;
+    if (s.ratio >= cap - 1e-6 || s.calmWindows < cfg.upHoldWindows) return s;
     const err = Math.log(load / cfg.targetLoad); // negative
     const stepLog = -0.5 * (cfg.kp * err + (cfg.ki * (s.integral - err)) / s.calmWindows);
     // never predict past the target: the model step itself is the upper bound
@@ -200,8 +212,13 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
     // failed probe triggers the back-off above, so probing gets exponentially rarer.
     s.calmWindows++;
     s.integral = 0;
-    if (s.ratio >= cap - 1e-6 || s.calmWindows < s.upHold * cfg.probeHoldFactor) return s;
-    return increaseTo(s, clamp(s.ratio + cfg.quantum, cfg.minRatio, cap), cfg);
+    if (s.ratio >= cap - 1e-6 || s.calmWindows < cfg.upHoldWindows * cfg.probeHoldFactor) return s;
+    // each probe that held lets the next one be a quantum larger (bounded by maxStepUp)
+    const stepped = Math.min(s.ratio + cfg.quantum * (1 + s.probeStreak), quantizeDown(s.ratio * cfg.maxStepUp, cfg));
+    const before = s.ratio;
+    increaseTo(s, clamp(Math.max(stepped, s.ratio + cfg.quantum), cfg.minRatio, cap), cfg);
+    if (s.ratio !== before) s.probeStreak++;
+    return s;
   }
 
   // dead band between "on time" and "overloaded": occasional dropped frames, leave it alone
@@ -211,7 +228,9 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
 }
 
 function increaseTo(s: DrsState, next: number, cfg: DrsConfig): DrsState {
+  next = snap(next);
   if (next <= s.ratio + 1e-6) return s;
+  s.lastGood = s.ratio;
   s.ratio = next;
   s.increases++;
   s.sinceIncrease = 0;

@@ -8,7 +8,7 @@ import {
   buildingPlace, campusArea, clampToBounds, classroomPlace, distXZ, entranceOf, findBruinBear, floorName, inBounds,
   indexQuestData, resolveLandmarks, roundXZ, walkMs,
 } from './data.ts';
-import type { BuildingSummary, LandmarkRef, QuestData, QuestIndex, SeatSection, ZoneSummary } from './data.ts';
+import type { BuildingSummary, LandmarkRef, QuestData, QuestIndex, SeatSection } from './data.ts';
 import { isGood, KICK, simulateKick } from './kick.ts';
 import { mulberry32, pick, randInt, shuffled } from './rng.ts';
 import type { Rng } from './rng.ts';
@@ -222,7 +222,7 @@ export function generateGameDay(data: QuestData, seed: number, opts: GameDayOpti
     const rng = mulberry32(seed);
     const section = pick(rng, sections);
     const n = Math.max(1, Math.min(8, Math.floor(opts.kicks ?? 4)));
-    const posts = data.goalPosts ?? KICK.defaultGoal;
+    const posts: NonNullable<QuestData['goalPosts']> = data.goalPosts ?? KICK.defaultGoal;
     const kicks: KickSetup[] = [];
     for (let i = 0; i < n; i++) {
       const distance = Math.round(18 + (i * 26) / Math.max(1, n - 1) + rng() * 4);
@@ -349,6 +349,7 @@ export function generateSwingTrial(data: QuestData, seed: number): GenResult {
     const roofPos = (m: LandmarkRef): XZ => (m.buildingId !== undefined ? idx.buildings.get(m.buildingId)?.centroid ?? m.pos : m.pos);
     const A = roofPos(a), B = roofPos(b);
     const flat = distXZ(A, B);
+    if (flat < 30) return fail('swing-trials: the two landmarks are too close together');
     const segs = Math.max(2, Math.min(12, Math.round(flat / 85)));
     const nx = -(B[1] - A[1]) / flat, nz = (B[0] - A[0]) / flat;
     const wobble = Math.min(18, flat * 0.08);
@@ -558,5 +559,3 @@ export function classRushPlan(data: QuestData, targetClassroomId: string, endsAt
     return { quest: plan('class-rush', 0, `Race to ${room.buildingName} ${room.room}.`, [obj], endsAt - now) };
   });
 }
-
-export function zoneOf(data: QuestData, id: 'ucla' | 'rosebowl'): ZoneSummary | undefined { return data.zones[id]; }
