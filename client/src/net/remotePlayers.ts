@@ -1,0 +1,96 @@
+// Remote players: one Avatar + name tag per other player, positioned by snapshot
+// interpolation. A remote player is visible only when it is in the same zone and
+// the same interior as the local player.
+
+import * as THREE from 'three';
+import type { PlayerState } from '../../../shared/types.ts';
+import type { GameBus } from '../core/events.ts';
+import type { LocalState } from '../core/state.ts';
+import { Avatar } from '../player/avatar.ts';
+import { makeTextSprite, type TextSprite } from '../world/textSprite.ts';
+import { INTERP_DELAY_MS, SnapshotBuffer, type Sample } from './interp.ts';
+
+interface Remote {
+  id: string; name: string; color: string;
+  avatar: Avatar; tag: TextSprite; buffer: SnapshotBuffer; last: PlayerState;
+}
+
+/** Pure visibility rule (unit tested). */
+export function sharesSpace(a: Pick<PlayerState, 'zone' | 'interior'>, b: Pick<PlayerState, 'zone' | 'interior'>): boolean {
+  return a.zone === b.zone && (a.interior ?? null) === (b.interior ?? null);
+}
+
+export class RemotePlayers {
+  /** Add this group to the active scene (Game does it through SceneManager.carry). */
+  readonly group = new THREE.Group();
+  private remotes = new Map<string, Remote>();
+  private sample: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
+
+  constructor(bus: GameBus, private state: LocalState) {
+    this.group.name = 'remote-players';
+    bus.on('net:welcome', ({ players }) => { this.clear(); this.apply(players); });
+    bus.on('net:snap', ({ players }) => this.apply(players));
+    bus.on('net:joined', ({ player }) => this.upsert(player, performance.now()));
+    bus.on('net:left', ({ id }) => this.remove(id));
+    bus.on('net:status', ({ status }) => { if (status !== 'online') this.clear(); });
+  }
+
+  get count(): number { return this.remotes.size; }
+  /** Number of remote players currently in the local player's zone + interior. */
+  get visibleCount(): number { let n = 0; for (const r of this.remotes.values()) if (r.avatar.group.visible) n++; return n; }
+  /** Latest known states of the other players (for the minimap). */
+  states(): PlayerState[] { return [...this.remotes.values()].map((r) => r.last); }
+
+  private apply(players: PlayerState[]): void {
+    const now = performance.now();
+    const seen = new Set<string>();
+    for (const p of players) {
+      if (p.id === this.state.playerId) continue;
+      seen.add(p.id);
+      this.upsert(p, now);
+    }
+    for (const id of [...this.remotes.keys()]) if (!seen.has(id)) this.remove(id);
+  }
+
+  private upsert(p: PlayerState, now: number): void {
+    if (p.id === this.state.playerId) return;
+    let r = this.remotes.get(p.id);
+    if (r && (r.name !== p.name || r.color !== p.color)) { this.remove(p.id); r = undefined; }
+    if (!r) {
+      const avatar = new Avatar(p.color);
+      const tag = makeTextSprite(p.name, { fontPx: 30, accent: p.color, depthTest: true });
+      tag.sprite.position.y = 2.25; tag.sprite.scale.set(0.42 * tag.aspect, 0.42, 1);
+      avatar.group.add(tag.sprite);
+      this.group.add(avatar.group);
+      r = { id: p.id, name: p.name, color: p.color, avatar, tag, buffer: new SnapshotBuffer(), last: p };
+      this.remotes.set(p.id, r);
+    }
+    // changing zone / interior is a discontinuity: never interpolate across it
+    if (r.last.zone !== p.zone || r.last.interior !== p.interior) r.buffer.clear();
+    r.last = p;
+    r.buffer.push(now, p.p[0], p.p[1], p.p[2], p.yaw);
+  }
+
+  private remove(id: string): void {
+    const r = this.remotes.get(id);
+    if (!r) return;
+    r.tag.dispose(); r.avatar.dispose();
+    this.remotes.delete(id);
+  }
+
+  clear(): void { for (const id of [...this.remotes.keys()]) this.remove(id); }
+
+  update(dt: number): void {
+    const t = performance.now() - INTERP_DELAY_MS;
+    const me = this.state;
+    for (const r of this.remotes.values()) {
+      const visible = sharesSpace(r.last, me);
+      r.avatar.group.visible = visible;
+      if (!visible || !r.buffer.sample(t, this.sample)) continue;
+      const s = this.sample;
+      r.avatar.group.position.set(s.x, s.y, s.z);
+      r.avatar.group.rotation.y = s.yaw;
+      r.avatar.update(dt, r.last.anim, s.speed, 0);
+    }
+  }
+}

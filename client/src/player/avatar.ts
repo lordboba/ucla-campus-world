@@ -102,13 +102,13 @@ export class Avatar {
     const sw = Math.sin(this.phase), cw = Math.cos(this.phase);
     const legAmp = (0.55 + 0.45 * run) * b, armAmp = (0.45 + 0.6 * run) * b;
 
-    this.legL.root.rotation.x = sw * legAmp - sit * 1.45;
-    this.legR.root.rotation.x = -sw * legAmp - sit * 1.45;
+    this.legL.root.rotation.x = sw * legAmp + sit * 1.45;
+    this.legR.root.rotation.x = -sw * legAmp + sit * 1.45;
     // knees bend while the leg swings back/through
-    this.legL.joint.rotation.x = -Math.max(0, -cw) * (0.9 + 0.7 * run) * b + sit * 1.5;
-    this.legR.joint.rotation.x = -Math.max(0, cw) * (0.9 + 0.7 * run) * b + sit * 1.5;
-    this.armL.root.rotation.x = -sw * armAmp - sit * 0.5;
-    this.armR.root.rotation.x = sw * armAmp - sit * 0.5;
+    this.legL.joint.rotation.x = -Math.max(0, -cw) * (0.9 + 0.7 * run) * b - sit * 1.5;
+    this.legR.joint.rotation.x = -Math.max(0, cw) * (0.9 + 0.7 * run) * b - sit * 1.5;
+    this.armL.root.rotation.x = -sw * armAmp + sit * 0.5;
+    this.armR.root.rotation.x = sw * armAmp + sit * 0.5;
     const elbow = (0.15 + 1.1 * run) * b + 0.08 + sit * 0.6;
     this.armL.joint.rotation.x = elbow; this.armR.joint.rotation.x = elbow;
     this.armL.root.rotation.z = -0.06; this.armR.root.rotation.z = 0.06;
