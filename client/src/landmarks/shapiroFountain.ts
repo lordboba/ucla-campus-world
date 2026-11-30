@@ -55,7 +55,7 @@ export function createShapiroFountain(input: LandmarkInput): ShapiroFountainMode
   const outer = geom.basinRing(arcSeg).map(L);
   const inner = geom.basinRing(arcSeg, kerbW).map(L);
   const open = !!wall && outer.length === arcSeg + 1; // clipped circle: polyline from wall to wall
-  const nSeg = open ? arcSeg : arcSeg;
+  const nSeg = open ? arcSeg : outer.length;
   for (let i = 0; i < nSeg; i++) {
     const j = open ? i + 1 : (i + 1) % outer.length;
     const quadRing: XZ[] = [outer[i]!, outer[j]!, inner[j]!, inner[i]!];
@@ -200,9 +200,8 @@ export function createShapiroFountain(input: LandmarkInput): ShapiroFountainMode
   const stripMat = res.add(createWaterMaterial('strip', { radius: 0.95, inner: 0, speed: 1.0, shallow: 0xa6d6e2 }));
   const curtainMat = res.add(createWaterMaterial('strip', { radius: 0.8, inner: 1, speed: -0.8, shallow: 0xa6d6e2 }));
   const strip = (list: THREE.BufferGeometry[], mat: THREE.ShaderMaterial, name: string): THREE.Mesh => {
-    for (const g of list) { g.deleteAttribute('normal'); }
-    const prepared = list.map((g) => (g.index ? g : g));
-    const merged = res.add(mergeGeometries(prepared.map((g) => { const n = g.clone(); for (const k of Object.keys(n.attributes)) if (k !== 'position' && k !== 'uv') n.deleteAttribute(k); return n; }), false)!);
+    for (const g of list) for (const k of Object.keys(g.attributes)) if (k !== 'position' && k !== 'uv') g.deleteAttribute(k);
+    const merged = res.add(mergeGeometries(list, false)!);
     for (const g of list) g.dispose();
     const mesh = new THREE.Mesh(merged, mat);
     mesh.name = name;

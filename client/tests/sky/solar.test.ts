@@ -51,11 +51,34 @@ describe('sunPosition', () => {
     expect(Math.abs(ev.sunset! - utc('2025-12-22T00:48:30Z'))).toBeLessThan(3 * 60000);
   });
 
-  it('matches an independent reference value (NOAA worked example)', () => {
-    // NOAA solar calculator, 40N 105W, 2010-06-21 12:00 MDT (18:00 UTC): elevation ~71.4 (apparent), azimuth ~157.
-    const p = sunPosition(utc('2010-06-21T18:00:00Z'), 40, -105);
-    expect(Math.abs(p.elevation - 71.4)).toBeLessThan(0.5);
-    expect(Math.abs(p.azimuth - 157)).toBeLessThan(2);
+  it('agrees with an independent algorithm (Astronomical Almanac low-precision, via sidereal time) to 0.1 deg', () => {
+    const R = Math.PI / 180;
+    const almanac = (ms: number, lat: number, lon: number): { az: number; el: number } => {
+      const n = ms / 86400000 + 2440587.5 - 2451545.0;
+      const L = 280.460 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * R;
+      const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * R;
+      const eps = (23.439 - 0.0000004 * n) * R;
+      const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam));
+      const dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+      const gmst = (18.697374558 + 24.06570982441908 * n) * 15 * R;
+      const lha = gmst + lon * R - ra;
+      const el = Math.asin(Math.sin(lat * R) * Math.sin(dec) + Math.cos(lat * R) * Math.cos(dec) * Math.cos(lha));
+      const az = Math.atan2(-Math.sin(lha), Math.tan(dec) * Math.cos(lat * R) - Math.sin(lat * R) * Math.cos(lha));
+      return { az: ((az / R) % 360 + 360) % 360, el: el / R };
+    };
+    let worstEl = 0, worstAz = 0;
+    for (let i = 0; i < 400; i++) {
+      const t = utc('2024-01-01T00:00:00Z') + i * 53.7 * H; // sweeps seasons and times of day over ~2.5 years
+      for (const z of [LA, ZONE_LATLON.rosebowl, { lat: 40, lon: -105 }]) {
+        const a = sunPosition(t, z.lat, z.lon), b = almanac(t, z.lat, z.lon);
+        worstEl = Math.max(worstEl, Math.abs(a.elevation - b.el));
+        // Compare azimuth as an on-sky distance so it is fair near the zenith.
+        const dAz = Math.abs(((a.azimuth - b.az + 540) % 360) - 180) * Math.cos(b.el * R);
+        worstAz = Math.max(worstAz, dAz);
+      }
+    }
+    expect(worstEl).toBeLessThan(0.1);
+    expect(worstAz).toBeLessThan(0.1);
   });
 
   it('is below the horizon at local midnight and azimuth stays in 0..360', () => {
