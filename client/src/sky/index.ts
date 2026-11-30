@@ -30,7 +30,10 @@
 //       .dispose()
 //
 // ---------------------------------------------------------------------------------------------
-// INTEGRATION (for whoever wires this into core/game.ts once the core is finished)
+// INTEGRATION — DONE: core/game.ts owns the SkySystem (game.sky: construction, attach to outdoor scenes,
+// per-frame update, rebuild on preset change); app/features/sky.ts feeds the server weather, the HUD line,
+// the 'sky' service and the test-only window.__game.setSkyForTest / clearSkyForTest. The steps below are
+// kept as the reference of what that wiring does.
 //
 //   1. Construct once in Game:   this.sky = new SkySystem({ preset, zone: state.zone, drawDistance: FOG_FAR });
 //      (rebuild it if the quality preset changes: dispose() then construct again).

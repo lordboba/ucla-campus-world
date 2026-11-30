@@ -13,6 +13,8 @@
 //   system.ts            PerfSystem (pipeline + monitor + overlay in one), readNavigator(), readRendererCaps()
 //   workerPool.ts        WorkerPool, JobQueue, serveWorker(), webWorkerEndpoint(), collectTransferables()
 //
+// WIRED: core/game.ts (game.perf, game.applyQuality, 'quality:changed') + app/features/perf.ts (menu panel,
+// ctx.quality, window.__game.perf / setQuality). Reference of the steps:
 // HOW TO WIRE INTO Game (core/game.ts) — replaces `AdaptiveResolution` / `readQualityOptions`:
 //
 //   1. Before creating the renderer, pick the preset without WebGL info (URL / saved choice), create the

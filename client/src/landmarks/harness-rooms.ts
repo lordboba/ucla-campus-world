@@ -90,7 +90,7 @@ function buildTheater(kind: 'fox' | 'bruin'): void {
   scene.fog = new THREE.Fog(night ? '#0a1024' : '#c9ddec', 250, 900);
   const hemi = new THREE.HemisphereLight(night ? '#33406b' : '#dcebff', night ? '#1a1a22' : '#8a8468', night ? 0.5 : 1.15);
   const sun = new THREE.DirectionalLight(night ? '#8fa0d8' : '#fff3dc', night ? 0.22 : 2.1);
-  sun.position.set(0.45, 0.72, 0.52);        // same direction as world/sky.ts
+  sun.position.set(0.45, 0.72, 0.52);        // the fixed sun direction of the old static sky
   scene.add(hemi, sun);
   const all: Building[] = zone?.buildings ?? [];
   const found = kind === 'fox' ? findFoxBuilding(all) : findBruinBuilding(all);

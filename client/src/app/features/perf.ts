@@ -6,7 +6,7 @@
 import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
 import { createQualityPanel } from '../../perf/panel.ts';
 import type { PerfReport } from '../../perf/frameStats.ts';
-import { applyOverrideMap, isQualityPreset, presetSettings, type QualityOverrides, type QualitySettings } from '../../perf/settings.ts';
+import { applyOverrideMap, isQualityPreset, presetSettings, type FeatureKey, type QualityOverrides, type QualitySettings } from '../../perf/settings.ts';
 import type { PerfSystem } from '../../perf/system.ts';
 import type { AppContext } from '../context.ts';
 
@@ -16,7 +16,18 @@ export interface PerfService {
   /** Switch preset / settings exactly like the menu panel does (rebuilds what depends on it). */
   apply(settings: QualitySettings, persist?: boolean): void;
   report(): PerfReport;
+  /**
+   * Show panel rows for settings a feature has started to honour (e.g. the stream feature: 'buildingLod0',
+   * 'treeImpostorDistance'). Rows of settings nothing reads yet stay hidden so the menu has no dead controls.
+   */
+  enableControls(keys: FeatureKey[]): void;
 }
+
+/** Settings that are consumed today (renderer, post chain, dynamic resolution, sky / camera range). */
+const WIRED_CONTROLS: FeatureKey[] = [
+  'dynamicResolution', 'pixelRatioMax', 'pixelRatioMin', 'frameBudgetMs', 'msaa', 'shadows',
+  'post', 'toneMapping', 'ao', 'bloom', 'bloomStrength', 'aa', 'drawDistance',
+];
 
 /** Typed accessor for other features: quality settings + frame statistics. */
 export const perfService = (ctx: AppContext): PerfService | undefined => ctx.services.get('perf') as PerfService | undefined;
@@ -31,8 +42,24 @@ export function register(ctx: AppContext): void {
   if (slot) {
     panel.element.style.width = '100%'; panel.element.style.maxHeight = 'none';
     panel.element.style.boxShadow = 'none'; panel.element.style.background = 'transparent';
+    const badge = panel.element.querySelector<HTMLElement>('.ucw-q-badge');
+    if (badge) { badge.style.flex = '0 0 auto'; badge.style.marginLeft = 'auto'; } // the menu's own h2 rule stretches flex children
     slot.append(panel.element);
   } else console.warn('[perf] menu slot #set-graphics not found — graphics panel not mounted');
+
+  const enabled = new Set<FeatureKey>(WIRED_CONTROLS);
+  const syncRows = (): void => {
+    for (const row of panel.element.querySelectorAll<HTMLElement>('.ucw-q-row')) row.style.display = enabled.has(row.dataset.key as FeatureKey) ? '' : 'none';
+    // group headings whose rows are all hidden
+    for (const h3 of panel.element.querySelectorAll<HTMLElement>('h3')) {
+      let any = false;
+      for (let el = h3.nextElementSibling as HTMLElement | null; el && el.tagName !== 'H3'; el = el.nextElementSibling as HTMLElement | null) {
+        if (el.classList.contains('ucw-q-row') && el.style.display !== 'none') any = true;
+      }
+      h3.style.display = any ? '' : 'none';
+    }
+  };
+  syncRows();
 
   game.bus.on('quality:changed', ({ settings }) => {
     ctx.quality = settings.preset;
@@ -44,6 +71,7 @@ export function register(ctx: AppContext): void {
     get settings() { return game.perf.settings; },
     apply: (s, persist = true) => game.applyQuality(s, { persist }),
     report: () => game.perf.getReport(),
+    enableControls: (keys) => { for (const k of keys) enabled.add(k); syncRows(); },
   };
   ctx.services.set('perf', service);
 

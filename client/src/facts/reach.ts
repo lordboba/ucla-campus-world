@@ -10,7 +10,7 @@ import type { Building, FactFile, FactPlace, XZ, ZoneId } from '../../../shared/
 import type { StampDef } from './types.ts';
 
 export type ReachBuilding = Pick<Building, 'id' | 'footprint' | 'centroid' | 'entrances'> & Partial<Pick<Building, 'holes' | 'minHeight' | 'name' | 'kind'>>;
-export interface ReachZone { id: ZoneId; buildings: ReadonlyArray<ReachBuilding>; }
+export interface ReachZone { id: ZoneId; buildings: ReadonlyArray<ReachBuilding>; /** Where players appear (Zone.spawn). */ spawn?: XZ; }
 
 export function pointInRing(x: number, z: number, ring: ReadonlyArray<XZ>): boolean {
   let inside = false;
@@ -63,18 +63,35 @@ export function outsideDoor(b: ReachBuilding, entrance: XZ, push = 2): XZ {
   return [Math.round((entrance[0] + (dx / len) * push) * 10) / 10, Math.round((entrance[1] + (dz / len) * push) * 10) / 10];
 }
 
+/** A plaque closer than this to the spawn point is moved SPAWN_STEP metres away from it. */
+const SPAWN_CLEAR = 1.6, SPAWN_STEP = 2.2;
+
 export interface RelocateResult { file: FactFile; moved: Array<{ placeId: string; buildingId: string; from: XZ; to: XZ }>; }
 
 /**
  * Returns a FactFile whose places are all reachable on foot: a place deeper than `minDepth` inside an enterable
- * building moves to that building's nearest door (pushed outside) and gains `buildingId`. The input is not
+ * building moves to that building's nearest door (pushed outside) and gains `buildingId`; a place on the zone's
+ * spawn point steps aside (moved entry with buildingId ''). The input is not
  * modified; when nothing moves the same file object is returned.
  */
 export function relocatePlaces(file: FactFile, zones: ReadonlyArray<ReachZone>, enterable: (b: ReachBuilding) => boolean, minDepth = 1.5): RelocateResult {
   const moved: RelocateResult['moved'] = [];
   const places: FactPlace[] = file.places.map((p) => {
     if (!p || !Array.isArray(p.pos)) return p;
-    const hit = containingBuilding(zones.find((z) => z.id === p.zone), p.pos[0], p.pos[1], enterable);
+    const zone = zones.find((z) => z.id === p.zone);
+    // a plaque published exactly on the spawn point would stand inside every arriving player: step it aside
+    // (still within the discovery radius, so it stays the first find of a new player)
+    const sp = zone?.spawn;
+    if (sp && Math.hypot(p.pos[0] - sp[0], p.pos[1] - sp[1]) < SPAWN_CLEAR) {
+      for (let k = 0; k < 8; k++) {
+        const a = (k * Math.PI) / 4;
+        const to: XZ = [Math.round((sp[0] + Math.cos(a) * SPAWN_STEP) * 10) / 10, Math.round((sp[1] + Math.sin(a) * SPAWN_STEP) * 10) / 10];
+        if (containingBuilding(zone, to[0], to[1])) continue;
+        moved.push({ placeId: p.id, buildingId: '', from: p.pos, to });
+        return { ...p, pos: to };
+      }
+    }
+    const hit = containingBuilding(zone, p.pos[0], p.pos[1], enterable);
     if (!hit || hit.depth < minDepth || !hit.building.entrances?.length) return p;
     let door = hit.building.entrances[0], best = Infinity;
     for (const e of hit.building.entrances) { const d = Math.hypot(e[0] - p.pos[0], e[1] - p.pos[1]); if (d < best) { best = d; door = e; } }

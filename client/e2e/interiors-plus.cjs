@@ -40,9 +40,9 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   const svc = await ev(() => ({ services: [...window.__game.app.services.keys()], api: ['sweep', 'dorms', 'tunnels', 'boelter3420', 'visitOffCampus'].filter((k) => k in window.__game) }));
   check('services registered', ['dorms', 'tunnels', 'offCampus', 'landmarks', 'infoCard'].every((k) => svc.services.includes(k)), svc);
   check('test api merged', svc.api.length === 5, svc.api);
-  const sweep = await ev(() => { const s = window.__game.sweep; const d = s.dorms(); return { buildings: s.buildings().length, classrooms: s.classrooms().length, dorms: d.length, dormRooms: d.reduce((n, x) => n + x.rooms.length, 0), dormBuildings: d.reduce((n, x) => n + x.buildingIds.length, 0), tunnelNodes: s.tunnelNodes().length, has3420: s.classrooms().includes('BOELTER-3420') }; });
+  const sweep = await ev(() => { const s = window.__game.sweep; const d = s.dorms(); return { buildings: s.buildings().length, classrooms: s.classrooms().length, dorms: d.length, dormRooms: d.reduce((n, x) => n + x.rooms.length + x.wings.reduce((m, w) => m + w.rooms.length, 0), 0), wings: d.reduce((n, x) => n + x.wings.length, 0), dormBuildings: d.reduce((n, x) => n + x.buildingIds.length, 0), tunnelNodes: s.tunnelNodes().length, has3420: s.classrooms().includes('BOELTER-3420') }; });
   info.sweep = sweep;
-  check('sweep lists', sweep.buildings === 1438 && sweep.classrooms === 1097 && sweep.dorms === 47 && sweep.dormBuildings === 55 && sweep.tunnelNodes === 164 && sweep.has3420, sweep);
+  check('sweep lists', sweep.buildings === 1438 && sweep.classrooms === 1097 && sweep.dorms === 47 && sweep.dormBuildings === 55 && sweep.wings === 8 && sweep.dormRooms === 19060 && sweep.tunnelNodes === 164 && sweep.has3420, sweep);
 
   // ---------------------------------------------------------------- directory
   const dir = await ev(() => {
@@ -109,6 +109,10 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   });
   check('E at a dorm door opens the dorm interior', viaDoor.ok, viaDoor);
   await ev(() => window.__game.exitBuilding());
+
+  // a room in a wing (second building) of a multi-building dorm
+  const wing = await ev(() => { const g = window.__game; const d = g.sweep.dorms().find((x) => x.wings.length); const w = d.wings[0]; const ref = w.rooms[w.rooms.length - 1]; const ok = g.sweep.enterDormRoom(d.dormId, ref, w.buildingId); const s = g.getState(); g.exitBuilding(); return { ok, dorm: d.dormId, ref, interior: s.interior, want: w.buildingId, floor: s.floor, floors: w.floors }; });
+  check('sweep: room in a wing of a multi-building dorm', wing.ok && wing.interior === wing.want && wing.floor === wing.floors, wing);
 
   // ---------------------------------------------------------------- plaza room, suite, dining hall
   const kinds = await ev(() => {
@@ -190,7 +194,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   }, BOELTER);
   check('indoor guidance to 3420', /Floor 3, room 3420/.test(bo.guide1) && /Room 3420/.test(bo.guide3), bo);
   check('3420 door on floor 3', bo.prompt === 'Enter 3420 — Birthplace of the Internet' && bo.doors === 11, bo);
-  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 2.4, 0.7); g.look(Math.PI / 4, 0.1, 3.2); });
+  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 0.9, 1.0); g.look(Math.PI / 2 + 0.25, 0.08, 3.0); });
   await shot('boelter-3420-door');
   const lab = await ev(() => {
     const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420'));
@@ -413,28 +417,35 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
 
   // ---------------------------------------------------------------- leak check: enter / exit cycles
   if (CYCLES > 0) {
+    // 20 different cycles (generic interior, classroom, dorm room, 3420, tunnels down + up) are repeated: the first
+    // pass fills the bounded caches (exterior streaming around each door, shared prototypes, sign atlases), every
+    // later pass must leave renderer.info.memory exactly where it was. Memory is read at a fixed spot outdoors.
     const leak = await ev(async (n) => {
-      const g = window.__game, mem = () => g.sweep.memory();
+      const g = window.__game;
       const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
+      const settle = async () => { const z = g.campus.zone.spawn; g.teleport(z[0], z[1]); for (let i = 0; i < 12; i++) await frame(); return g.sweep.memory(); };
       const blds = g.sweep.buildings(), dorms = g.sweep.dorms(), rooms = g.sweep.classrooms(), nodes = g.tunnels.listNodes().filter((x) => x.kind === 'access');
+      const bad = [];
       const cycle = (i) => {
-        // generic interior + a classroom, a dorm + a room on another floor, 3420, the tunnels (down and up)
         g.enterBuilding(blds[(i * 37) % blds.length]); g.setFloor(2); g.exitBuilding();
         g.enterRoom(rooms[(i * 53) % rooms.length]); g.leaveRoom(); g.exitBuilding();
         const d = dorms[i % dorms.length]; g.sweep.enterDormRoom(d.dormId, d.rooms[(i * 7) % d.rooms.length]); g.exitBuilding();
         g.enterRoom('BOELTER-3420'); g.exitBuilding();
         const nd = nodes[i % nodes.length]; g.tunnels.enter(nd.id); g.tunnels.exitVia(nd.id); if (g.getState().interior) g.exitBuilding();
+        const s = g.getState(); if (s.scene !== 'exterior:ucla' || s.interior || s.room || s.floor !== null) bad.push([i, s.scene, s.interior, s.room]);
       };
-      for (let i = 0; i < 8; i++) { cycle(i); await frame(); }          // warm-up: shared prototypes, programs
-      await frame(); const m0 = mem();
-      const bad = [];
-      for (let i = 8; i < 8 + n; i++) { cycle(i); if (i % 5 === 0) await frame(); const s = g.getState(); if (s.scene !== 'exterior:ucla' || s.interior) bad.push([i, s.scene, s.interior]); }
-      await frame(); await frame(); const m1 = mem();
-      return { m0, m1, bad: bad.slice(0, 5), cam: g.getState().camera.dist };
+      const PASS = 20, passes = Math.max(2, Math.round(n / PASS));
+      const mem = [];
+      for (let p = 0; p < passes; p++) {
+        for (let i = 0; i < PASS; i++) { cycle(i); if (i % 5 === 4) await frame(); }
+        if (p === 0 || p === passes - 1 || p === Math.floor(passes / 2)) mem.push(await settle());
+      }
+      return { cycles: passes * PASS, entersAndExits: passes * PASS * 5, mem, bad: bad.slice(0, 5) };
     }, CYCLES);
     info.leak = leak;
-    const d = (k) => leak.m1[k] - leak.m0[k];
-    check(`no leaks over ${CYCLES} enter/exit cycles (generic, dorm, 3420, tunnels)`, leak.bad.length === 0 && Math.abs(d('geometries')) <= 12 && Math.abs(d('textures')) <= 12 && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 2, leak);
+    const first = leak.mem[0], last = leak.mem[leak.mem.length - 1];
+    const d = (k) => last[k] - first[k];
+    check(`no leaks over ${leak.cycles} cycles = ${leak.entersAndExits} enter/exit round trips (generic, classroom, dorm, 3420, tunnels)`, leak.bad.length === 0 && Math.abs(d('geometries')) <= 2 && Math.abs(d('textures')) <= 2 && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 1, leak);
   }
   // the camera pull-in of interiors / tunnels is undone on the way out (the look() calls above set it on purpose)
   const camBack = await ev(() => { const g = window.__game; g.look(0, 0.3, 7); g.dorms.enter('dykstra-hall'); const a = g.getState().camera.dist; g.exitBuilding(); const b = g.getState().camera.dist; g.tunnels.enter(); const c = g.getState().camera.dist; g.tunnels.exitVia('tn081'); return { a, b, c, d: g.getState().camera.dist }; });

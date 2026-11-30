@@ -185,7 +185,7 @@ export function buildLandmarkView(landmarks: readonly LandmarkDef[], almanac: Al
     count(false);
     if (total === 0) count(true); // no explicit link: fall back to "a fact place right here"
     const at = almanac.stampTime('landmark', def.id);
-    const area = def.pos ? capitalise(areaOf({ zone: def.zone, pos: def.pos })) : def.zone === 'rosebowl' ? 'Pasadena' : 'UCLA';
+    const area = def.pos ? capitalise(areaOf({ zone: def.zone, pos: def.pos })) : def.zone === 'rosebowl' ? 'Pasadena' : def.zone === 'jrs' ? 'Jackie Robinson Stadium' : 'UCLA';
     rows.push({ def, visited: at !== undefined, at: at ?? null, factsHave: have, factsTotal: total, area, line: known || area });
   }
   return rows;

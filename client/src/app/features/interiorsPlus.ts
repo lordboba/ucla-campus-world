@@ -141,7 +141,7 @@ export function register(ctx: AppContext): void {
   gameplay.directory?.refresh();
 
   // ---------------------------------------------------------------- test hooks
-  type DormsApi = { sweepList(): unknown[]; enterRoom(dormId: string, label: string): boolean };
+  type DormsApi = { sweepList(): unknown[]; enterRoom(dormId: string, label: string, floor?: number, buildingId?: string): boolean };
   type TunnelsApi = { listNodes(): unknown[] };
   ctx.testApi.visitOffCampus = (ref?: string, classroomId?: string) => visit(ref, classroomId);
   ctx.testApi.sweep = {
@@ -149,9 +149,13 @@ export function register(ctx: AppContext): void {
     buildings: (): string[] => [...campus.zone.buildings.filter(isEnterable).map((b) => b.id), ...sites.map((s) => s.building.id)],
     /** Every room that enterRoom() accepts: all classrooms + landmark rooms (e.g. "BOELTER-3420"). */
     classrooms: (): string[] => [...campus.classrooms.filter((c) => campus.hostOf.has(c.id)).map((c) => c.id), ...landmarkList(ctx).filter((l) => l.indoor && l.classroomId).map((l) => l.classroomId!)],
-    /** [{ dormId, buildingIds, floors, rooms: [labels] }] for every in-zone dorm (empty until the dorms feature is up). */
+    /**
+     * [{ dormId, buildingIds, floors, rooms: [refs], wings: [{ buildingId, floors, rooms }] }] for every in-zone dorm
+     * (empty until the dorms feature is up). A ref is the door label, or "label@roomId" when the label is not unique.
+     */
     dorms: (): unknown[] => (ctx.services.get('dorms') as DormsApi | undefined)?.sweepList() ?? [],
-    enterDormRoom: (dormId: string, label: string): boolean => (ctx.services.get('dorms') as DormsApi | undefined)?.enterRoom(dormId, label) ?? false,
+    /** Stand in a dorm room; pass `buildingId` for a room of a wing (default: the dorm's primary building). */
+    enterDormRoom: (dormId: string, label: string, buildingId?: string): boolean => (ctx.services.get('dorms') as DormsApi | undefined)?.enterRoom(dormId, label, undefined, buildingId) ?? false,
     tunnelNodes: (): unknown[] => (ctx.services.get('tunnels') as TunnelsApi | undefined)?.listNodes() ?? [],
     /** GPU resource counters (leak checks): renderer.info.memory + programs + registered scenes / interactables. */
     memory: (): Record<string, number> => {

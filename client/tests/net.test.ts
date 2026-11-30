@@ -91,22 +91,26 @@ describe('map projection', () => {
   });
 });
 
-import { nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
+import { presetSettings, resolveQuality } from '../src/perf/settings.ts';
 
-describe('adaptive resolution', () => {
-  it('drops when slow, recovers only after a good streak, and stays within limits', () => {
-    expect(nextPixelRatio(1, 20, 0.5, 2, 0)).toBeCloseTo(0.85);
-    expect(nextPixelRatio(1, 5, 0.5, 2, 0)).toBeCloseTo(0.7);
-    expect(nextPixelRatio(0.55, 5, 0.5, 2, 0)).toBe(0.5);
-    expect(nextPixelRatio(1, 60, 0.5, 2, 1)).toBe(1);
-    expect(nextPixelRatio(1, 60, 0.5, 2, 3)).toBeCloseTo(1.15);
-    expect(nextPixelRatio(1.9, 60, 0.5, 2, 3)).toBe(2);
-    expect(nextPixelRatio(1, 45, 0.5, 2, 9)).toBe(1);
+// core/quality.ts (AdaptiveResolution) was replaced by perf/ (QualitySettings + dynamic resolution, tested in
+// tests/perf); what must keep working is the legacy URL contract the e2e scripts rely on.
+describe('legacy quality URL options (?aa, ?res) through perf/settings', () => {
+  it('?aa=0 turns MSAA off and ?res=<n> pins the pixel ratio on every preset', () => {
+    for (const q of ['phone', 'laptop', 'desktop'] as const) {
+      const s = resolveQuality({ search: `?q=${q}&aa=0&res=0.5`, storage: null }).settings;
+      expect(s.preset).toBe(q);
+      expect(s.msaa).toBe(0);
+      expect([s.pixelRatioMin, s.pixelRatioMax, s.dynamicResolution]).toEqual([0.5, 0.5, false]);
+    }
+    const plain = resolveQuality({ search: '?q=desktop', storage: null }).settings;
+    expect(plain).toEqual(presetSettings('desktop'));
+    expect(resolveQuality({ search: '?q=laptop&res=abc', storage: null }).settings.dynamicResolution).toBe(true);
   });
-  it('parses URL options', () => {
-    expect(readQualityOptions('')).toEqual({ antialias: true, fixedRatio: null });
-    expect(readQualityOptions('?aa=0&res=0.5')).toEqual({ antialias: false, fixedRatio: 0.5 });
-    expect(readQualityOptions('?res=abc').fixedRatio).toBeNull();
+  it('a software renderer starts on the phone preset; ?q= wins over the heuristic', () => {
+    const caps = { rendererString: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', maxTextureSize: 8192, isWebGL2: true };
+    expect(resolveQuality({ search: '', storage: null, nav: { hardwareConcurrency: 16 }, caps }).preset).toBe('phone');
+    expect(resolveQuality({ search: '?q=laptop', storage: null, nav: { hardwareConcurrency: 16 }, caps }).preset).toBe('laptop');
   });
 });
 

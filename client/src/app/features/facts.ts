@@ -57,6 +57,11 @@ export interface FactsService {
   addStampFilter(fn: (def: StampDef) => boolean): () => void;
   /** Show the info plaque pop-up of a building (Building.id) or dorm (Dorm.id). */
   showInfo(id: string): boolean;
+  /**
+   * A "Read a fact (2/5 found)" action for another feature's own plaque card (the dorm plaque): reads the next
+   * fact of the places tied to these Building / Dorm / Classroom ids. Null when there are no facts for them.
+   */
+  factAction(ids: readonly string[]): { label: string; run(): void } | null;
   openAlmanac(tab?: AlmanacTab): void;
   /** Have / total per category from the real data (same keys as shared/quests' stamp book). */
   totals(): Record<string, { have: number; total: number }>;
@@ -243,13 +248,16 @@ export async function register(ctx: AppContext): Promise<void> {
     const pick = open ?? places[lobbyCycle++ % places.length];
     return facts.readPlaque(pick.place.id);
   };
+  const factAction = (refs: readonly string[]): { label: string; run(): void } | null => {
+    const places = lobbyPlaces([...refs]);
+    const total = places.reduce((n, p) => n + p.facts.length, 0), have = places.reduce((n, p) => n + p.discovered, 0);
+    return total ? { label: have < total ? `Read a fact (${have}/${total} found)` : `Re-read a fact (${total} found)`, run: () => { readLobbyFact([...refs]); } } : null;
+  };
   const showInfo = (id: string): boolean => {
     const info = infoModel(id);
     if (!info) return false;
     if (pop.current === id) { pop.hide(); readLobbyFact(info.refs); return true; } // second press: straight to a fact
-    const places = lobbyPlaces(info.refs);
-    const total = places.reduce((n, p) => n + p.facts.length, 0), have = places.reduce((n, p) => n + p.discovered, 0);
-    pop.show(id, info.model, total ? { label: have < total ? `Read a fact (${have}/${total} found)` : `Re-read a fact (${total} found)`, run: () => { readLobbyFact(info.refs); } } : null, info.note);
+    pop.show(id, info.model, factAction(info.refs), info.note);
     return true;
   };
   const dropLobby = (): void => {
@@ -356,6 +364,7 @@ export async function register(ctx: AppContext): Promise<void> {
     reground,
     addStampFilter: (fn) => { filters.push(fn); rebuild(); return () => { const i = filters.indexOf(fn); if (i >= 0) { filters.splice(i, 1); rebuild(); } }; },
     showInfo,
+    factAction,
     openAlmanac,
     totals,
     feature: facts,

@@ -94,7 +94,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const chipTitle = document.createElement('b'); chipTitle.textContent = 'Utility tunnels';
   const chipArea = document.createElement('span');
   const chipLine = document.createElement('div'); chipLine.append(chipTitle, chipArea);
-  const chipSub = document.createElement('div'); chipSub.className = 'int-chip-sub'; chipSub.textContent = `${SHORT_NOTE} · leave through any marked exit`;
+  const chipSub = document.createElement('div'); chipSub.className = 'int-chip-sub'; chipSub.textContent = SHORT_NOTE;
   const chipActions = document.createElement('div'); chipActions.className = 'int-chip-actions';
   const btn = (text: string, fn: () => void): void => { const b = document.createElement('button'); b.textContent = text; b.addEventListener('click', (e) => { e.stopPropagation(); fn(); (e.currentTarget as HTMLElement).blur(); }); chipActions.append(b); };
   btn('Survey map', () => scene?.openMap());
@@ -140,7 +140,7 @@ export async function register(ctx: AppContext): Promise<void> {
     // HUD: keep it short (the chip shows the full area text)
     game.state.indoorLabel = ['Utility tunnels', area.split(/ \/ | · /)[0]].filter(Boolean).join(' · ');
     game.state.indoorNote = 'Underground · imagined layout, not the real UCLA tunnels';
-    chipArea.textContent = area ? ` · ${area}` : '';
+    chipArea.textContent = area ? ` · ${area.split(' / ')[0]}` : '';
   };
 
   /** Reset everything we changed when going down (does not switch scenes). */

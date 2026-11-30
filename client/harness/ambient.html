@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ambient life harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font: 12px/1.45 system-ui, sans-serif; color: #f3f6fa; }
+    canvas { display: block; width: 100%; height: 100%; }
+    #hud { position: fixed; left: 10px; top: 8px; background: rgba(15,28,44,0.72); border-radius: 10px; padding: 7px 11px; white-space: pre; pointer-events: none; font-variant-numeric: tabular-nums; }
+    #panel { position: fixed; right: 10px; top: 8px; width: 250px; background: rgba(15,28,44,0.8); border-radius: 10px; padding: 8px 11px; }
+    #panel label { display: grid; grid-template-columns: 62px 1fr 44px; gap: 6px; align-items: center; margin: 3px 0; }
+    #panel input[type=range] { width: 100%; }
+    #panel .row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    #panel button, #panel select { font: inherit; background: rgba(255,255,255,0.1); color: inherit; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 2px 7px; }
+    #panel option { color: #000; }
+    body.clean #panel { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud"></div>
+  <div id="panel"></div>
+  <!-- TEST-ONLY URL params: ?h=<LA hour 0..24>&rain=<mm/h>&wind=<m/s>&temp=<C>&month=<1..12>&weekend=1&preset=phone|laptop|desktop
+       &x=&z=&yaw=<deg, 0 north, 90 west>&pitch=<deg>&dist=<m>&gameday=1&room=1&hills=1&clean=1&warp=<time scale> -->
+  <script type="module" src="/src/ambient/harness.ts"></script>
+</body>
+</html>

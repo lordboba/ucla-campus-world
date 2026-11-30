@@ -81,6 +81,8 @@ describe('Facts tab view-model', () => {
     expect(areas['Bruin Bear']).toBe('the heart of campus');
     expect(areas['Rose Bowl Stadium']).toBe('the Rose Bowl');
     expect(areaOf({ zone: 'ucla', pos: [-300, 920] })).toBe('Westwood Village');
+    // the off-campus stadium zone must not be described as part of the UCLA campus
+    expect(areaOf({ zone: 'jrs', pos: [0, 0] })).toBe('the Jackie Robinson Stadium grounds');
   });
 });
 

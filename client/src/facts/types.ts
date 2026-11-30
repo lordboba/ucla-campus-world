@@ -151,6 +151,8 @@ export function areaOf(place: Pick<FactPlace, 'zone' | 'pos'>): string {
     if (Math.hypot(x, z) < 260) return 'the Rose Bowl';
     return z < 0 ? 'north of the Rose Bowl' : 'the Arroyo Seco';
   }
+  // the Jackie Robinson Stadium zone is off campus (West LA): never label it with a UCLA-campus region
+  if (place.zone === 'jrs') return 'the Jackie Robinson Stadium grounds';
   if (z > 800) return 'Westwood Village';
   if (x < -420) return z < 420 ? 'the Hill' : 'the southwest edge of campus';
   if (z > 380) return 'the Health Sciences end of campus';

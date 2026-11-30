@@ -71,7 +71,10 @@ const api = {
   interact: () => game.interact(),
   setWaypoint: (x: number, z: number, label = 'Waypoint') => game.setWaypoint({ x, z, label, zone: game.state.zone }),
   // ---- travel shortcuts (tests) ----
-  enterBuilding: (buildingId: string, entranceIndex = 0) => interiors?.enterBuilding(buildingId, entranceIndex),
+  // an id that is not a campus building is looked up in the CURRENT zone (Rose Bowl / Jackie Robinson Stadium
+  // buildings are only known to the interiors once a door hands them over), so sweeps can enter them by id too
+  enterBuilding: (buildingId: string, entranceIndex = 0) =>
+    interiors?.enterBuilding(game.zoneData(game.state.zone)?.buildings.find((b) => b.id === buildingId) ?? buildingId, entranceIndex),
   setFloor: (floor: number) => interiors?.setFloor(floor),
   /** Classroom.id: enters the host building, changes floor and walks into the room. */
   enterRoom: (classroomId: string) => interiors?.enterRoom(classroomId),

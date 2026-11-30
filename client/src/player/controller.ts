@@ -145,9 +145,13 @@ export class PlayerController {
     }
     if (this.canMove && input.consume('jump') && this.onGround) { this.velY = JUMP_SPEED; this.onGround = false; }
     if (!this.onGround) {
-      this.velY -= GRAVITY * dt;
-      this.position.y += this.velY * dt;
-      if (this.position.y <= this.groundY) { this.position.y = this.groundY; this.velY = 0; this.onGround = true; }
+      // 50 ms slices: a jump keeps its arc when the frame rate is very low (dt can be up to MAX_DT)
+      for (let left = dt; left > 1e-6 && !this.onGround; left -= 0.05) {
+        const h = Math.min(left, 0.05);
+        this.velY -= GRAVITY * h;
+        this.position.y += this.velY * h;
+        if (this.position.y <= this.groundY) { this.position.y = this.groundY; this.velY = 0; this.onGround = true; }
+      }
     } else {
       this.position.y = this.groundY;
     }

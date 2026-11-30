@@ -21,7 +21,13 @@ import type { InfoCardModel } from '../../interior/infoCard.ts';
 import type { AppContext } from '../context.ts';
 import { infoCard, stampIfPossible } from './interiorsPlus.ts';
 
-export interface DormSweepEntry { dormId: string; name: string; buildingIds: string[]; floors: number; rooms: string[]; }
+export interface DormSweepEntry {
+  dormId: string; name: string; buildingIds: string[];
+  /** Floors and room refs of the PRIMARY building (enterRoom(dormId, ref)). */
+  floors: number; rooms: string[];
+  /** The other buildings of the dorm (wings / houses), each with its own layout: enterRoom(dormId, ref, undefined, buildingId). */
+  wings: Array<{ buildingId: string; floors: number; rooms: string[] }>;
+}
 
 export interface DormsService {
   list(): Dorm[];
@@ -32,7 +38,7 @@ export interface DormsService {
   /** Real resident-room numbers of a dorm: [{ room: "304", floor: 3 }] (floor = level, 1 = ground). */
   roomNumbers(dorm: Dorm): { room: string; floor: number }[];
   /** Enter the dorm's primary building and stand in the room with this door label / room id ("304", "Lobby", "304@f3.u4.bed"). */
-  enterRoom(dormId: string, roomLabel: string, floor?: number): boolean;
+  enterRoom(dormId: string, roomLabel: string, floor?: number, buildingId?: string): boolean;
   /** Enter a dorm's primary building (lobby). */
   enter(dormId: string): boolean;
   /** The dorm interior the player is in, if any. */
@@ -90,7 +96,15 @@ export async function register(ctx: AppContext): Promise<void> {
     quality: () => ctx.quality,
     classroomsIn: (id) => campus.roomsOf(id).length,
     links: (b) => linkSources.flatMap((fn) => fn(b)),
-    onPlaque: (dorm, plaque) => infoCard(ctx).show(plaqueCard(dorm, plaque)),
+    onPlaque: (dorm, plaque) => {
+      const card = plaqueCard(dorm, plaque);
+      // the dorm's verified facts (facts.json places of this dorm / its buildings) are readable from its plaque;
+      // the facts feature is looked up at use time (ctx.services 'facts', see app/features/facts.ts factAction)
+      const svc = ctx.services.get('facts') as { factAction?(ids: readonly string[]): { label: string; run(): void } | null } | undefined;
+      const act = svc?.factAction?.([dorm.id, ...dorm.osmBuildingIds]);
+      if (act) card.actions = [act];
+      infoCard(ctx).show(card);
+    },
     onEnter: (dorm) => { stampIfPossible(ctx, 'dorm', dorm.id); },
   });
   interiors.providers.push(provider);
@@ -100,20 +114,31 @@ export async function register(ctx: AppContext): Promise<void> {
     const dorm = provider.byId.get(dormId), b = dorm && provider.primaryBuilding(dorm);
     return !!b && interiors.enterBuilding(b.id) && !!current();
   };
-  const enterRoom = (dormId: string, roomLabel: string, floor?: number): boolean => {
-    if (current()?.dorm.id !== dormId && !enter(dormId)) return false;
+  const enterRoom = (dormId: string, roomLabel: string, floor?: number, buildingId?: string): boolean => {
+    if (buildingId) {
+      // a specific wing / house of the dorm
+      if (provider.byBuilding.get(buildingId)?.id !== dormId) return false;
+      if (current()?.building.id !== buildingId && !(interiors.enterBuilding(buildingId) && current())) return false;
+    } else if (current()?.dorm.id !== dormId || current()?.building !== provider.primaryBuilding(current()!.dorm)) {
+      if (!enter(dormId)) return false;
+    }
     const alt = current();
     if (!alt) return false;
     const at = roomLabel.lastIndexOf('@');
     return !!(at > 0 ? alt.goToRoom(roomLabel.slice(at + 1)) : alt.goToRoom(roomLabel, floor));
   };
-  const sweepList = (): DormSweepEntry[] => file.dorms.filter((d) => d.inZone && provider.primaryBuilding(d)).map((d) => {
-    const l = provider.layout(d.id)!;
+  const roomRefs = (l: DormLayout): string[] => {
     const seen = new Map<string, number>();
     for (const f of l.floors) for (const r of f.rooms) seen.set(r.label, (seen.get(r.label) ?? 0) + 1);
     const rooms: string[] = [];
     for (const f of l.floors) for (const r of f.rooms) rooms.push(seen.get(r.label) === 1 ? r.label : `${r.label}@${r.id}`);
-    return { dormId: d.id, name: d.name, buildingIds: d.osmBuildingIds.slice(), floors: l.floors.length, rooms };
+    return rooms;
+  };
+  const sweepList = (): DormSweepEntry[] => file.dorms.filter((d) => d.inZone && provider.primaryBuilding(d)).map((d) => {
+    const primary = provider.primaryBuilding(d)!, l = provider.layoutFor(primary.id)!;
+    const wings = d.osmBuildingIds.filter((id) => id !== primary.id && provider.layoutFor(id) && campus.buildingById.get(id)?.entrances.length)
+      .map((id) => { const wl = provider.layoutFor(id)!; return { buildingId: id, floors: wl.floors.length, rooms: roomRefs(wl) }; });
+    return { dormId: d.id, name: d.name, buildingIds: d.osmBuildingIds.slice(), floors: l.floors.length, rooms: roomRefs(l), wings };
   });
 
   const service: DormsService = {

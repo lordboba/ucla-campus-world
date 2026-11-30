@@ -70,7 +70,13 @@ describe('real files: the Almanac and the quest stamp book agree, and 100 % is r
       const hit = containingBuilding(r.zones.find((z) => z.id === p.zone), p.pos[0], p.pos[1], enterable);
       expect(hit ? hit.depth : 0, `${p.id} ${p.name}`).toBeLessThan(1.5);
     }
-    for (const m of r.reach.moved) expect(r.reach.file.places.find((p) => p.id === m.placeId)?.buildingId).toBe(m.buildingId);
+    for (const m of r.reach.moved) if (m.buildingId) expect(r.reach.file.places.find((p) => p.id === m.placeId)?.buildingId).toBe(m.buildingId);
+    // no plaque stands on a spawn point (it would be inside every arriving player), but one stays within reach of it
+    for (const z of r.zones) {
+      const sp = (z as { spawn?: [number, number] }).spawn;
+      if (!sp) continue;
+      for (const p of r.reach.file.places) if (p.zone === z.id) expect(Math.hypot(p.pos[0] - sp[0], p.pos[1] - sp[1]), `${p.id} on the ${z.id} spawn`).toBeGreaterThan(1.6);
+    }
     expect(r.w.facts!.places.every((p, i) => r.reach.moved.some((m) => m.placeId === p.id) || r.reach.file.places[i] === p)).toBe(true); // input untouched
   });
 
@@ -143,6 +149,19 @@ describe('reach helpers', () => {
     expect(file.places[0].pos).toEqual([5, 22]);
     const same = { ...file, places: file.places.slice(1, 3) };
     expect(relocatePlaces(same, zones, all).file).toBe(same);
+  });
+
+  it('relocatePlaces steps a plaque off the spawn point, to a free spot within the discovery radius', () => {
+    const file: FactFile = { generatedAt: '', sources: [], places: [{ id: 'place/start', name: 'Start', zone: 'ucla', pos: [60.3, 60] }, { id: 'place/lawn', name: 'Lawn', zone: 'ucla', pos: [70, 60] }], facts: [] };
+    const withSpawn = zones.map((z) => ({ ...z, spawn: [60, 60] as [number, number] }));
+    const r = relocatePlaces(file, withSpawn, all);
+    expect(r.moved.map((m) => [m.placeId, m.buildingId])).toEqual([['place/start', '']]);
+    const d = Math.hypot(r.file.places[0].pos[0] - 60, r.file.places[0].pos[1] - 60);
+    expect(d).toBeGreaterThan(1.6);
+    expect(d).toBeLessThan(3);
+    expect(r.file.places[0].buildingId).toBeUndefined();
+    expect(r.file.places[1]).toBe(file.places[1]);
+    expect(file.places[0].pos).toEqual([60.3, 60]);
   });
 
   it('indoorStamps maps contained and linked stamps to their building', () => {

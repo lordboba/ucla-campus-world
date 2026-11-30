@@ -30,7 +30,7 @@ const BOELTER = 'relation/6287582';
   };
   const state = (p) => p.evaluate(() => window.__game.getState());
   const waitFor = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(200); } return false; };
-  const shot = async (p, name) => { await sleep(700); await p.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+  const shot = async (p, name) => { await sleep(700); await p.screenshot({ path: path.join(SHOTS, name + '.png'), timeout: 180000 }); }; // generous: software WebGL on a busy host can take a long time per frame
 
   // ---------------- join / see each other / move / chat
   const a = await open('Alice', '#e4572e');

@@ -65,6 +65,8 @@ export interface InteriorData {
   readonly hostOf: Map<string, string>;
   /** Classroom ids hosted by a stand-in building. */
   readonly approximate: Set<string>;
+  /** Buildings outside every zone, by Building.id (their coordinates are not zone coordinates). */
+  readonly offCampus?: ReadonlyMap<string, unknown>;
   roomsOf(buildingId: string): Classroom[];
 }
 
@@ -347,6 +349,8 @@ export class InteriorSystem {
     // "outside" is always an exterior scene, also when we come from the tunnels or another indoor scene
     const cur = host.scenes.current?.id ?? null, zoneExt = `exterior:${host.state.zone}`;
     returnScene ??= cur && cur.startsWith('exterior:') ? cur : host.scenes.has(zoneExt) ? zoneExt : cur;
+    // a building outside the zone has no door in this world: come back to where the player stood
+    if (!returnPos && this.data.offCampus?.has(b.id) && cur?.startsWith('exterior:')) returnPos = { x: host.state.pos[0], z: host.state.pos[2] };
     const alt = provider?.enter(b, entranceIndex) ?? null;
     const plan = alt ? null : this.planFor(b.id);
     if (!alt && !plan) return false;

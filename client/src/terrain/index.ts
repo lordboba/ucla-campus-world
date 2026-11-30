@@ -13,6 +13,9 @@
 //   three.js:
 //     terrainMesh.ts  TerrainMesh, tileDataToGeometry, meshDataToGeometry, DRAPE_MATERIAL_PARAMS, TERRAIN_LOD_PRESETS
 //
+// WIRED: world/loader.ts (loadZoneTerrain), world/exteriorScene.ts + ground.ts + seats.ts (mesh, drape, seats,
+// collision), player/controller.ts (ground following, climb rule), app/features/terrain.ts (ZoneWorld).
+// Step 6 (hillshade on the minimap) is not wired. Reference of the steps:
 // HOW TO WIRE THIS INTO THE GAME (integrator; nothing here touches core/ on its own)
 //
 //  1. Load, per zone, next to world/loader.ts loadZone():
