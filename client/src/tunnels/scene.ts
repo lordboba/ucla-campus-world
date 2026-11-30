@@ -296,11 +296,16 @@ export class TunnelScene implements GameScene {
   handleInteract(target: { id: string; kind: string; data?: unknown }): boolean {
     const data = (target.data ?? {}) as { nodeId?: string; stampId?: string };
     if (target.kind === TUNNEL_KIND_EXIT && data.nodeId) {
-      const node = this.layout.node(data.nodeId).node;
+      const ni = this.layout.nodeIndex.get(data.nodeId);
+      if (ni === undefined) return false; // stale / foreign target: not ours
+      const node = this.layout.nodes[ni].node;
       this.hooks.onExit?.({ node, accessKind: node.accessKind ?? 'hatch', surfacePos: node.surfacePos ?? node.pos, buildingId: node.accessKind === 'basement-door' ? node.buildingId : undefined, name: exitName(node) });
       return true;
     }
-    if (target.kind === TUNNEL_KIND_STAMP && data.stampId) { this.collectStamp(data.stampId); return true; }
+    if (target.kind === TUNNEL_KIND_STAMP && data.stampId) {
+      if (!this.decor.stamps.some((s) => s.stamp.id === data.stampId)) return false;
+      this.collectStamp(data.stampId); return true;
+    }
     if (target.kind === TUNNEL_KIND_MAP) { this.openMap(); return true; }
     return false;
   }

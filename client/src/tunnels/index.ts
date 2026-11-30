@@ -40,14 +40,29 @@
 //     game.player.face(p.yaw);
 //     game.state.interior = tunnels.id;                        // hides the player from the surface for others
 //   }
-//   // 3. per frame the SceneManager calls tunnels.update(dt, camera, x, z); the game should keep
-//   //    player.groundY = tunnels.groundAt(x, z) (GameScene.groundAt). The steepest stair (ts039) rises ~0.35 m per
-//   //    0.3 m of travel, so a MAX_CLIMB below that would block it.
+//   // 3. per frame the SceneManager calls tunnels.update(dt, camera, x, z); the game MUST keep
+//   //    player.groundY = tunnels.groundAt(x, z) every frame (GameScene.groundAt) - floors are at -4..-6 m and ramp
+//   //    up to 0, so without it the avatar floats at y = 0. groundAt() returns the last known floor when (x, z) is
+//   //    outside the tunnels (never NaN). The steepest stair (ts039) rises ~0.35 m per 0.3 m of travel, so a
+//   //    MAX_CLIMB below that would block it. update() ignores NaN positions and clamps dt to [0, 0.25].
+//   //    Jumping: the bores are 2.6 m high and the jump apex is ~1.07 m, so a jumping avatar's head pokes through
+//   //    the ceiling mesh (collision is 2D + wall height; there is no ceiling collision for the player). Either
+//   //    accept it or disable jumping while game.scenes.current === tunnels. Pedestals / machinery are solid to
+//   //    1.5 m above their tops so they cannot be jumped onto.
 //   // 4. camera: tunnels.collider.segmentCast also stops at ceilings, so the orbit boom stays inside the bore;
 //   //    a shorter default camDist (3-4 m) reads best underground. The scene sets its own fog + background.
 //   // 5. quality changes: tunnels.setQuality(preset). Leaving: scenes.switchTo(...) -> exit() frees all GPU clusters.
 //   // 6. quests (opt-in): feed surveyReduce() from onStamp / enterTunnels / onExit and show surveyProgress();
 //   //    see quest.ts. Stamp ids are the file's (e.g. "stamp/steam-junction").
+//   // 7. persistence: scene.collected (Set of stamp ids) and scene.explored.segments / .nodes (Sets; restore with
+//   //    scene.explored.restore({ segments, nodes })) are the only state worth saving.
+//   // 8. handleInteract() returns false (and does nothing) for targets it does not know; onExit never switches
+//   //    scenes itself - the hook must do it. collectStamp() may be called while on the surface.
+//   // 9. dispose(): game.scenes.unregister(tunnels.id) while another scene is current; frees every GPU resource.
+//
+// Not rendered: the file's non-graph `passages` and `culverts` lists. Stair wells / hatches / portals are scenery:
+// leaving always goes through the exit interactable + hooks.onExit. Heights are the file's (grade = 0), not the
+// terrain heightfield, so surfacePos.y must come from the surface scene.
 //
 // Pure parts (unit-tested, no DOM / WebGL): layout.ts, collision.ts, nav.ts, decor.ts, geometry.ts, signage.ts,
 // stream.ts, mapview.ts, quest.ts, profile.ts. three.js / DOM: render.ts, scene.ts, harness.ts.
