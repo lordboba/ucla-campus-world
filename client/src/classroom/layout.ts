@@ -82,7 +82,7 @@ function rowXs(n: number, pitch: number, aisle: number): { xs: number[]; blocks:
 function empty(kind: LayoutKind, width: number, depth: number, height: number): RoomLayout {
   return {
     kind, width: r2(width), depth: r2(depth), height, capacity: 0, capacityKnown: false, seats: [], desks: [], boxes: [], solids: [],
-    tiers: null, teaching: false, boardWidth: 0, spawn: { x: 0, z: r2(depth - 1.3) },
+    tiers: null, teaching: false, boardWidth: 0, spawn: { x: 0, z: r2(depth - 2.0) },
   };
 }
 
@@ -97,7 +97,7 @@ function auditorium(cap: number): RoomLayout {
   const pitch = 0.58, aisle = 1.3, rowDepth = 1.0, front = 5.2;
   const { xs, blocks, width } = rowXs(perRow, pitch, aisle);
   const rise = r2(Math.min(0.3, MAX_TIER_RISE / rows));
-  const l = empty('auditorium', width + 2 * 1.4, front + rows * rowDepth + 2.4, r2(rows * rise + 4.4));
+  const l = empty('auditorium', width + 2 * 1.4, front + rows * rowDepth + 3.0, r2(rows * rise + 4.4));
   l.tiers = { z0: front, rowDepth, rise, rows };
   let left = cap;
   for (let r = 0; r < rows && left > 0; r++) {
@@ -121,7 +121,7 @@ function desks(cap: number): RoomLayout {
   const rows = Math.ceil(cap / perRow);
   const pitch = 0.95, aisle = 1.2, rowDepth = 1.4, front = 3.8;
   const { xs, blocks, width } = rowXs(perRow, pitch, aisle);
-  const l = empty('desks', Math.max(6.5, width + 2 * 1.2), front + rows * rowDepth + 1.9, 3.4);
+  const l = empty('desks', Math.max(6.5, width + 2 * 1.2), front + rows * rowDepth + 2.7, 3.4);
   let left = cap;
   for (let r = 0; r < rows && left > 0; r++) {
     const z = r2(front + r * rowDepth + 0.7);
@@ -143,7 +143,7 @@ function seminar(cap: number, teaching = true): RoomLayout {
   const sides = (cap - foot) / 2;
   const pitch = 0.74, tableW = 1.5, front = 2.9;
   const len = Math.max(1.6, sides * pitch);
-  const l = empty('seminar', Math.max(6.4, tableW + 2 * 2.3), front + len + 3.0, 3.1);
+  const l = empty('seminar', Math.max(6.4, tableW + 2 * 2.3), front + len + 3.5, 3.1);
   for (let i = 0; i < sides; i++) {
     const z = r2(front + (i + 0.5) * (len / Math.max(1, sides)));
     l.seats.push({ x: -(tableW / 2 + 0.38), y: 0, z, rot: -Math.PI / 2 }, { x: tableW / 2 + 0.38, y: 0, z, rot: Math.PI / 2 });
@@ -172,7 +172,7 @@ export function genericLayout(key: string, kind: GenericKind): RoomLayout {
   const h = hash32(key);
   if (kind === 'meeting') { const l = seminar(6 + (h % 4) * 2, false); l.kind = 'meeting'; return finish(l, false); }
   if (kind === 'study') { const l = desks(8 + (h % 3) * 4); l.kind = 'study'; l.teaching = false; l.boardWidth = 0; l.boxes.length = 0; l.solids = l.solids.filter((s) => s.top < 1); return finish(l, false); }
-  const l = empty(kind, 6.4 + (h % 3) * 0.8, 7 + ((h >> 3) % 3) * 0.8, 3);
+  const l = empty(kind, 6.4 + (h % 3) * 0.8, 7.6 + ((h >>> 3) % 3) * 0.8, 3);
   const W = l.width, D = l.depth;
   const solid = (b: FurnitureBox): void => { l.boxes.push(b); l.solids.push({ minX: b.x - b.sx / 2, maxX: b.x + b.sx / 2, minZ: b.z - b.sz / 2, maxZ: b.z + b.sz / 2, bottom: 0, top: b.y + b.sy / 2 }); };
   if (kind === 'office') {
@@ -199,9 +199,9 @@ export function genericLayout(key: string, kind: GenericKind): RoomLayout {
     const rows = 2 + (h % 2);
     for (let i = 0; i < rows; i++) {
       const x = -W / 2 + 1.2 + i * ((W - 2.4) / Math.max(1, rows - 1));
-      solid({ x: r2(x), y: 0.9, z: 2.3, sx: 0.5, sy: 1.8, sz: 3.0, color: kind === 'shop' ? '#d9d2c0' : '#7b8087' });
+      solid({ x: r2(x), y: 0.9, z: 3.1, sx: 0.5, sy: 1.8, sz: 3.0, color: kind === 'shop' ? '#d9d2c0' : '#7b8087' });
     }
-    if (kind === 'shop') solid({ x: 0, y: 0.5, z: r2(D - 2.6), sx: 2.4, sy: 1.0, sz: 0.6, color: '#2774ae' });
+    if (kind === 'shop') solid({ x: 0, y: 0.5, z: 0.6, sx: 2.4, sy: 1.0, sz: 0.6, color: '#2774ae' });
   }
   return finish(l, false);
 }

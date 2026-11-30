@@ -157,20 +157,20 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
       spots.push({ kind: 'exit', x: e.x + 1.0, z: e.z, radius: 1.5, prompt: 'Exit to campus', exit: e });
     }
     // directory board (north-east wall) and the "about" notice (south-east wall), both facing west
-    const boardW = Math.min(2.6, lw - hw - 0.6), boardH = 1.9;
+    const boardW = Math.min(2.6, lw - hw - 0.6), boardH = 2.1;
     const dir = signMesh(signTexture([
-      { text: plan.title, size: 46, weight: 800, color: '#ffffff', wrap: true },
-      { text: 'DIRECTORY', size: 24, color: C.gold, gap: 6 },
-      ...info.directory.map((t) => ({ text: t, size: 26, color: '#e8eef5', gap: 6, wrap: false })),
-    ], { width: 640, height: Math.round(640 * boardH / boardW), background: '#12304d', accent: C.gold, padding: 34 }), boardW, boardH);
-    dir.position.set(-WALL_T - 0.02, y0 + 1.75, -(hw + lw) / 2 - 0.1); dir.rotation.y = faceYaw(-1, 0); group.add(dir);
+      { text: plan.title, size: 56, weight: 800, color: '#ffffff', wrap: true },
+      { text: 'DIRECTORY', size: 28, color: C.gold, gap: 6 },
+      ...info.directory.map((t) => ({ text: t, size: info.directory.length > 8 ? 26 : 32, color: '#e8eef5', gap: info.directory.length > 8 ? 3 : 8, wrap: false })),
+    ], { width: 640, height: Math.round(640 * boardH / boardW), background: '#12304d', accent: C.gold, padding: 30 }), boardW, boardH);
+    dir.position.set(-WALL_T - 0.02, y0 + 1.7, -(hw + lw) / 2 - 0.1); dir.rotation.y = faceYaw(-1, 0); group.add(dir);
     const note = signMesh(signTexture([
-      { text: 'About this interior', size: 40, weight: 800, color: '#12304d' },
-      { text: 'Real floor plans are not public. This lobby, the corridors and the room layouts are generated procedurally from the building outline, its number of levels and its classroom list — an approximation, not the real floor plan.', size: 27, weight: 500, gap: 12 },
-      { text: 'Room numbers, capacities, equipment and photos are real (UCLA Registrar / Digital & Technology Solutions).', size: 27, weight: 500, gap: 12 },
-      { text: 'Elevator or stairs: change floor.  E: use doors.', size: 27, weight: 700, color: C.blue, gap: 12 },
-    ], { width: 640, height: Math.round(640 * boardH / boardW), background: '#f4f1e8', accent: C.blue, padding: 34 }), boardW, boardH);
-    note.position.set(-WALL_T - 0.02, y0 + 1.75, (hw + lw) / 2 + 0.1); note.rotation.y = faceYaw(-1, 0); group.add(note);
+      { text: 'About this interior', size: 48, weight: 800, color: '#12304d' },
+      { text: 'Real floor plans are not public. This lobby, the corridors and the room layouts are generated procedurally from the building outline, its number of levels and its classroom list — an approximation, not the real floor plan.', size: 31, weight: 500, gap: 12 },
+      { text: 'Room numbers, capacities, equipment and photos are real (UCLA Registrar / Digital & Technology Solutions).', size: 31, weight: 500, gap: 12 },
+      { text: 'Elevator or stairs: change floor.  E: use doors.', size: 31, weight: 700, color: C.blue, gap: 12 },
+    ], { width: 640, height: Math.round(640 * boardH / boardW), background: '#f4f1e8', accent: C.blue, padding: 30 }), boardW, boardH);
+    note.position.set(-WALL_T - 0.02, y0 + 1.7, (hw + lw) / 2 + 0.1); note.rotation.y = faceYaw(-1, 0); group.add(note);
   } else {
     wall(-WALL_T, 0, -hw - WALL_T, hw + WALL_T);
     const m = signMesh(signTexture([

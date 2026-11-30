@@ -49,7 +49,7 @@ export function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
   g.fillRect(0, 0, c.width, c.height);
   if (o.border) { g.strokeStyle = o.border; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6); }
   if (o.accent) { g.fillStyle = o.accent; g.fillRect(0, 0, c.width, Math.max(8, c.height * 0.035)); }
-  const pad = o.padding ?? Math.round(c.width * 0.06);
+  const pad = o.padding ?? Math.round(Math.min(c.width, c.height) * 0.08);
   const maxW = c.width - pad * 2;
   // layout pass
   const rows: { text: string; font: string; color: string; h: number; gap: number; align: 'left' | 'center' }[] = [];
@@ -68,7 +68,7 @@ export function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
   g.textBaseline = 'top';
   for (const r of rows) {
     y += r.gap;
-    if (y + r.h > c.height - pad * 0.4) break;
+    if (y + r.h > c.height - 2) break;
     g.font = r.font; g.fillStyle = r.color; g.textAlign = r.align;
     g.fillText(r.text, r.align === 'center' ? c.width / 2 : pad, y);
     y += r.h;
