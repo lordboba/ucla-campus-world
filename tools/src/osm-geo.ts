@@ -260,8 +260,8 @@ export function levelsFromHeight(height: number): number {
 
 /**
  * height: `height` tag, else building:levels*3.6+1, else default by kind.
- * levels: building:levels (>=1, source 'osm'), else estimated from the height tag (source 'height'),
- *         else from the kind's default height (source 'default').
+ * levels: building:levels (>=1, source 'osm'), else estimated from the height tag at 4.0 m per storey
+ *         (source 'height'), else from the kind's default height at 3.6 m per storey (source 'default').
  * minHeight: min_height, else building:min_level*3.6 (only when > 0).
  */
 export function deriveHeight(tags: Tags, kind: string): HeightInfo {
@@ -282,7 +282,10 @@ export function deriveHeight(tags: Tags, kind: string): HeightInfo {
   else height = defaultHeight(kind) + (minHeight ?? 0);
   if (minHeight != null && height <= minHeight) height = minHeight + 3;
 
-  const levels = tagLv != null ? Math.max(1, Math.round(tagLv)) : levelsFromHeight(height - (minHeight ?? 0));
+  // the kind defaults are synthetic heights tuned to 3.6 m storeys; only a real height tag uses the 4.0 m estimate
+  const levels = tagLv != null ? Math.max(1, Math.round(tagLv))
+    : hasH ? levelsFromHeight(height - (minHeight ?? 0))
+      : Math.max(1, Math.round((height - (minHeight ?? 0) - 1) / LEVEL_HEIGHT));
   const out: HeightInfo = { height: r1(height), levels, levelsSource: tagLv != null ? 'osm' : hasH ? 'height' : 'default' };
   if (minHeight != null) out.minHeight = r1(minHeight);
   return out;

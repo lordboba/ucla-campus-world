@@ -391,7 +391,7 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
       if (b.kind === 'part' || explicitHeight.has(b.id)) continue;
       let maxH = 0;
       for (const p of partsList) if (pointInRing(p.centroid, b.footprint)) maxH = Math.max(maxH, p.height);
-      if (maxH > 0) { b.height = maxH; b.levels = levelsFromHeight(maxH); b.levelsSource = 'parts'; }
+      if (maxH > 0) { b.height = maxH; b.levels = levelsFromHeight(maxH); b.levelsSource = 'parts'; } // estimate, like a height tag
     }
   }
 

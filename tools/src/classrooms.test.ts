@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import {
   cleanBuildingName, createBuildingMatcher, decodeEntities, deriveFloor, extractOptionsJson, makeClassroomId,
   normalizeName, normalizeRoom, parseDtsSlug, parseGaRoomName, parseGridEntry,
+  normalizeAddress, offCampusId, resolvePlacement,
 } from './classrooms-lib.ts';
 
 test('makeClassroomId upper-cases and strips spaces', () => {
@@ -122,4 +123,75 @@ test('building matcher: aliases, generic words, room overrides', () => {
   assert.equal(m.match('FRANZ', 'Franz Hall'), 'way/7');
   assert.equal(m.match('WASSRMN', 'Wasserman Building'), 'way/8');
   assert.equal(m.match('ROYCE', 'Royce Hall'), undefined);
+});
+
+test('matcher evidence order: name > alt name > named part > POI node > address; plain multipolygon id wins', () => {
+  const m = createBuildingMatcher([
+    { id: 'relation/9#1', name: 'Geffen Hall' },
+    { id: 'relation/9', name: 'Geffen Hall' },
+    { id: 'way/10', name: 'Parking 5' },
+    { id: 'way/11', name: 'Marion Anderson Hall', part: true },
+    { id: 'way/12', name: 'Entrepreneurs Hall' },
+    { id: 'way/13', name: 'Korn Convocation Hall', part: true },
+    { id: 'relation/14', name: 'Geology / Molecular Sciences / Slichter Hall / Young Hall', poiNames: ['Geology', 'Molecular Sciences', 'Slichter Hall', 'Young Hall'] },
+    { id: 'way/15', name: 'Young Hall' },
+    { id: 'way/16', name: 'Rosenfeld Hall', addr: ['700 Westwood Plaza'] },
+    { id: 'way/17', name: 'Factor Health Sciences Building', addr: ['700 Tiverton Avenue'] },
+    { id: 'way/18', name: 'Orthopaedic Hospital Research Center', altNames: ['OHRC'] },
+    { id: 'way/19', name: 'Mullin Management Commons' },
+  ]);
+  assert.deepEqual(m.explain('GEFFENHL', 'Geffen Hall'), { id: 'relation/9', via: 'name', matched: 'Geffen Hall' });
+  assert.deepEqual(m.explain('ANDERSON', 'Marion Anderson Hall'), { id: 'way/11', via: 'part-name', matched: 'Marion Anderson Hall' });
+  assert.deepEqual(m.explain('KORN', 'Korn Convocation Hall'), { id: 'way/13', via: 'part-name', matched: 'Korn Convocation Hall' });
+  assert.deepEqual(m.explain('GEOLOGY', 'Geology Building'), { id: 'relation/14', via: 'poi-node', matched: 'Geology' });
+  assert.deepEqual(m.explain('SLICHTR', 'Slichter Hall'), { id: 'relation/14', via: 'poi-node', matched: 'Slichter Hall' });
+  assert.deepEqual(m.explain('MOL SCI', 'Molecular Sciences Building'), { id: 'relation/14', via: 'poi-node', matched: 'Molecular Sciences' });
+  // a real building name beats the POI node of the same name inside another footprint
+  assert.deepEqual(m.explain('WGYOUNG', 'Young Hall'), { id: 'way/15', via: 'name', matched: 'Young Hall' });
+  assert.deepEqual(m.explain('700 WWP', '700 Westwood Plaza'), { id: 'way/16', via: 'address', matched: '700 Westwood Plaza' });
+  assert.equal(m.match('OHRC', 'Orthopedic Hospital Research Center'), 'way/18');
+  // BSRB / Carnesale / Clark have no OSM element: the generic matcher must NOT guess
+  assert.equal(m.match('BIO SCI', 'Biomedical Sciences Research Building'), undefined);
+  assert.equal(m.match('CARNESL', 'Carnesale Commons'), undefined);
+  assert.equal(m.match('CLARK', 'William Andrews Clark Memorial Library'), undefined);
+});
+
+test('ANDERSON never falls back to another Anderson building', () => {
+  const m = createBuildingMatcher([{ id: 'way/19', name: 'Mullin Management Commons' }, { id: 'way/20', name: 'UCLA Anderson School of Management' }]);
+  assert.equal(m.match('ANDERSON', 'Marion Anderson Hall'), undefined);
+});
+
+test('normalizeAddress', () => {
+  assert.equal(normalizeAddress('700 Westwood Plz.'), '700 westwood plaza');
+  assert.equal(normalizeAddress('615 Charles E. Young Dr S'), normalizeAddress('615 Charles E Young Drive South'));
+  assert.notEqual(normalizeAddress('700 Westwood Plaza'), normalizeAddress('700 Tiverton Avenue'));
+});
+
+test('resolvePlacement: room rule > room alias > code override > generic matcher', () => {
+  const m = createBuildingMatcher([
+    { id: 'way/7', name: 'Franz Hall' }, { id: 'way/8', name: 'Pritzker Hall' },
+    { id: 'way/2', name: 'Young Hall' }, { id: 'way/5', name: 'Court of Sciences Student Center' },
+    { id: 'way/30', name: 'Ostin Music Center A' }, { id: 'way/31', name: 'Ostin Music Center B' },
+  ]);
+  const ov = {
+    codes: {
+      'BIO SCI': { osmId: 'way/18', method: 'duplicate-rooms' },
+      OSTIN: { osmId: 'way/31', method: 'disambiguation' },
+      CLARK: { offCampus: {}, method: 'off-campus' },
+    },
+    rooms: [{ code: 'FRANZ', minFloor: 6, osmId: 'way/8', method: 'floor range' }],
+  };
+  const room = (code: string, name: string, r: string) => ({ id: makeClassroomId(code, r), buildingCode: code, buildingName: name, floor: deriveFloor(r, code) });
+  assert.deepEqual(resolvePlacement(room('FRANZ', 'Franz Hall', '1178'), m, ov), { osmBuildingId: 'way/7', method: 'osm:name', matched: 'Franz Hall' });
+  assert.deepEqual(resolvePlacement(room('FRANZ', 'Franz Hall', '5461'), m, ov)?.osmBuildingId, 'way/7');
+  assert.deepEqual(resolvePlacement(room('FRANZ', 'Franz Hall', '6461'), m, ov), { osmBuildingId: 'way/8', method: 'override:room (floor range)' });
+  assert.deepEqual(resolvePlacement(room('FRANZ', 'Franz Hall', 'C451'), m, ov)?.osmBuildingId, 'way/7');
+  assert.equal(resolvePlacement(room('WGYOUNG', 'Young Hall', 'CS50'), m, ov)?.osmBuildingId, 'way/5');
+  assert.equal(resolvePlacement(room('WGYOUNG', 'Young Hall', '2200'), m, ov)?.osmBuildingId, 'way/2');
+  assert.deepEqual(resolvePlacement(room('BIO SCI', 'Biomedical Sciences Research Building', '154'), m, ov), { osmBuildingId: 'way/18', method: 'override:code (duplicate-rooms)' });
+  // the override decides between the two same-named Ostin buildings
+  assert.equal(resolvePlacement(room('OSTIN', 'Ostin Music Center', '165'), m, ov)?.osmBuildingId, 'way/31');
+  assert.deepEqual(resolvePlacement(room('CLARK', 'William Andrews Clark Memorial Library', 'B10'), m, ov), { offCampusId: 'offcampus/CLARK', method: 'override:code (off-campus)' });
+  assert.equal(offCampusId('700 WWP'), 'offcampus/700WWP');
+  assert.equal(resolvePlacement(room('NOWHERE', 'Nowhere Hall', '100'), m, ov), undefined);
 });

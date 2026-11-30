@@ -32,8 +32,8 @@ export interface FloorEvidenceResult { changes: FloorChange[]; conflicts: string
  *  - lowest room floor < 1  => basementLevels = 1 - lowest floor (A level = 0, B = -1, C = -2);
  *  - highest room floor > levels:
  *      * levels only ESTIMATED (levelsSource height / default / parts / rooms, or unknown) => levels is raised
- *        to that floor, levelsSource becomes 'rooms'; a building whose height was just the kind default
- *        (or was already derived from rooms) gets height = levels * 3.6 + 1 so the storeys fit;
+ *        to that floor, levelsSource becomes 'rooms'; unless the height is a real OSM height tag it grows to
+ *        at least levels * 3.6 + 1 so the storeys fit;
  *      * levels AUTHORITATIVE (building:levels tag or a documented override) => nothing is changed and a
  *        conflict is returned: either the floor heuristic or the tag is wrong and a human must add a
  *        documented row to data/building-overrides.json (the coverage test fails until then).
@@ -56,7 +56,7 @@ export function applyFloorEvidence(buildings: Iterable<Building>, floorsByBuildi
         conflicts.push(`${b.id}${b.name ? ` (${b.name})` : ''}: rooms on floor ${hi} but levels=${b.levels} from ${src === 'osm' ? 'the OSM building:levels tag' : 'data/building-overrides.json'}`);
       } else {
         ch.levels = { from: b.levels, to: hi, source: src };
-        if (src === 'default' || src === 'rooms') b.height = Math.max(b.height, r1(hi * STOREY + 1 + (b.minHeight ?? 0)));
+        if (src !== 'height') b.height = Math.max(b.height, r1(hi * STOREY + 1 + (b.minHeight ?? 0)));
         b.levels = hi; b.levelsSource = 'rooms';
       }
     }

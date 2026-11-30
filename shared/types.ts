@@ -253,9 +253,45 @@ export interface TunnelFile {
   stamps: TunnelStamp[];
 }
 
+// ---------------- terrain (world/terrain-<zone>.json + world/terrain-<zone>.bin) ----------------
+// Real bare-earth ground heights from the USGS 3D Elevation Program (public domain), resampled by tools/src/terrain.ts
+// onto a grid that is regular in zone-local METRES. Sample it with shared/terrain.ts (decodeTerrain -> Heightfield).
+// Heights are stored at grid NODES: node (col, row) is at x = originX + col*cellSize, z = originZ + row*cellSize;
+// the binary is cols*rows little-endian uint16, row-major, rows north -> south (z increasing), cols west -> east.
+//   game y (metres, up) = minY + sample * scale          real elevation (metres) = game y + baseElevation
+// baseElevation is the terrain elevation at Zone.spawn, so the spawn point is at y = 0 and the old flat-world
+// assumptions hold near it. The grid covers Zone.bounds plus a margin; Heightfield.heightAt clamps outside it.
+export interface TerrainMeta {
+  zone: ZoneId;
+  originX: number; originZ: number; // zone-local metres of node (0, 0) = north-west corner of the grid
+  cellSize: number;      // metres between neighbouring nodes (same in x and z)
+  cols: number; rows: number;
+  minY: number;          // game-space y of sample value 0 (= lowest elevation in the grid - baseElevation)
+  maxY: number;          // game-space y of the highest node
+  scale: number;         // metres per sample unit (0.01 => 1 cm steps)
+  encoding: 'u16le';
+  file: string;          // URL relative to the client root, e.g. "world/terrain-ucla.bin"
+  baseElevation: number; // metres above the vertical datum subtracted from every elevation (elevation at Zone.spawn)
+  verticalDatum: string; // "NAVD 88"
+  source: string;        // service URL + dataset the raster came from
+  attribution: string;   // "Elevation: USGS 3D Elevation Program (3DEP), public domain"
+}
+// Where to seat each building on the terrain, precomputed from the zone file the terrain was generated against.
+export interface BuildingGround {
+  y: number;             // game y of the LOWEST terrain point under the footprint (outer ring vertices, points every
+                         // <= cellSize along its edges, and the centroid): put the ground floor here or a little above
+  yMax: number;          // game y of the HIGHEST such point (>= y): yMax - y is the plinth / skirt height needed
+}
+export interface TerrainFile {
+  generatedAt: string;
+  meta: TerrainMeta;
+  buildingGround: Record<string, BuildingGround>; // one entry per Building.id in world/<zone>.json
+}
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json (Zone),
 // world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
-// world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp
+// world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,
+// world/terrain-ucla.json, world/terrain-rosebowl.json (TerrainFile) + the .bin height grids they name
 
 // ---------------- network protocol (JSON text frames over WebSocket, path /ws) ----------------
 export interface PlayerState {
