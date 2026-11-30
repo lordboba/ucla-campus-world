@@ -150,7 +150,7 @@ export function buildBusStops(stops: BusStop[], roads: Polyline[]): THREE.Group 
 }
 
 // ---------------------------------------------------------------- doors
-export interface DoorInfo { building: Building; buildingIndex: number; entranceIndex: number; frame: EntranceFrame; enterable: boolean; }
+export interface DoorInfo { building: Building; buildingIndex: number; entranceIndex: number; frame: EntranceFrame; enterable: boolean; /** large door with awning (named buildings) */ prominent: boolean; }
 
 export function collectDoors(zone: Zone, isEnterable: (b: Building) => boolean): DoorInfo[] {
   const doors: DoorInfo[] = [];
@@ -158,7 +158,7 @@ export function collectDoors(zone: Zone, isEnterable: (b: Building) => boolean):
     if (building.footprint.length < 3 || (building.minHeight ?? 0) > 1) return;
     const enterable = isEnterable(building);
     building.entrances.forEach((e, entranceIndex) => {
-      doors.push({ building, buildingIndex, entranceIndex, frame: entranceFrame(building, e), enterable });
+      doors.push({ building, buildingIndex, entranceIndex, frame: entranceFrame(building, e), enterable, prominent: enterable && !!(building.name || building.code) });
     });
   });
   return doors;
@@ -170,10 +170,10 @@ export function buildDoors(doors: DoorInfo[]): THREE.Mesh {
   for (const d of doors) {
     const { x, z, nx, nz } = d.frame;
     const yaw = Math.atan2(nx, nz); // local +z = outward normal
-    const big = d.enterable;
+    const big = d.prominent;
     const w = big ? 2.4 : 1.2, h = big ? 2.7 : 2.15;
     gb.box(x, 0, z, yaw, 0, h / 2, 0.02, w + 0.3, h + 0.15, 0.16, '#2b2f36');
-    gb.box(x, 0, z, yaw, 0, (h - 0.1) / 2, 0.08, w, h - 0.1, 0.12, big ? '#2774ae' : '#6d5440');
+    gb.box(x, 0, z, yaw, 0, (h - 0.1) / 2, 0.08, w, h - 0.1, 0.12, big ? '#2774ae' : d.enterable ? '#3f6f94' : '#6d5440');
     if (big) {
       gb.box(x, 0, z, yaw, 0, (h - 0.1) / 2, 0.15, 0.06, h - 0.1, 0.02, '#16385a'); // double-door split
       gb.box(x, 0, z, yaw, 0, h + 0.3, 0.65, w + 1.0, 0.14, 1.3, '#ffd100');       // awning

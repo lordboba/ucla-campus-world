@@ -7,7 +7,21 @@ import type { Interactable } from '../player/interaction.ts';
 
 export type NetStatus = 'offline' | 'connecting' | 'online';
 
-export interface Waypoint { x: number; z: number; label: string; zone: ZoneId; }
+export interface Waypoint {
+  /** Target in the zone's exterior coordinates (for buildings/classrooms: the entrance to use). */
+  x: number; z: number; label: string; zone: ZoneId;
+  /** Building.id the target is (in), when the waypoint is a building or a classroom. */
+  buildingId?: string;
+  /** Classroom.id (or generic room key) when the waypoint is a room; floor/room give the indoor guidance. */
+  classroomId?: string;
+  floor?: number;
+  room?: string;
+  /** Set by the Class Rush mode for its automatic waypoint. */
+  rush?: boolean;
+}
+
+/** What the HUD compass / beacons currently point at, in the coordinates of the active scene. */
+export interface Guide { text: string; x: number; z: number; y: number; arrived: boolean; }
 
 /** Payload of the 'interact' event. A listener that acts on it must set handled = true. */
 export interface InteractEvent { target: Interactable; handled: boolean; }

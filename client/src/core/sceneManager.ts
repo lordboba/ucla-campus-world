@@ -27,6 +27,11 @@ export interface GameScene {
   exit(nextId: string | null): void;
   /** Per-frame update while active. playerX/Z = local player position. */
   update(dt: number, camera: THREE.PerspectiveCamera, playerX: number, playerZ: number): void;
+  /**
+   * Optional height field: floor height under (x, z). The game keeps player.groundY in sync and
+   * refuses steps that would climb more than MAX_CLIMB at once (stadium stands, tiered lecture halls).
+   */
+  groundAt?(x: number, z: number): number;
   dispose?(): void;
 }
 

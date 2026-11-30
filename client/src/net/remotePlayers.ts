@@ -16,8 +16,13 @@ interface Remote {
 }
 
 /** Pure visibility rule (unit tested). */
-export function sharesSpace(a: Pick<PlayerState, 'zone' | 'interior'>, b: Pick<PlayerState, 'zone' | 'interior'>): boolean {
-  return a.zone === b.zone && (a.interior ?? null) === (b.interior ?? null);
+export function sharesSpace(a: Pick<PlayerState, 'zone' | 'interior'> & { room?: string | null }, b: Pick<PlayerState, 'zone' | 'interior'> & { room?: string | null }): boolean {
+  return a.zone === b.zone && (a.interior ?? null) === (b.interior ?? null) && (a.room ?? null) === (b.room ?? null);
+}
+
+/** Indoors every storey is a separate space: floors are FLOOR_H apart in y. */
+export function sameStorey(interior: string | null, ya: number, yb: number): boolean {
+  return !interior || Math.abs(ya - yb) < 3;
 }
 
 export class RemotePlayers {
@@ -25,6 +30,9 @@ export class RemotePlayers {
   readonly group = new THREE.Group();
   private remotes = new Map<string, Remote>();
   private sample: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
+
+  /** Floor height under the local player (set by Game) so jumping does not hide people. */
+  groundY: () => number = () => this.state.pos[1];
 
   constructor(bus: GameBus, private state: LocalState) {
     this.group.name = 'remote-players';
@@ -84,7 +92,7 @@ export class RemotePlayers {
     const t = performance.now() - INTERP_DELAY_MS;
     const me = this.state;
     for (const r of this.remotes.values()) {
-      const visible = sharesSpace(r.last, me);
+      const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], this.groundY()));
       r.avatar.group.visible = visible;
       if (!visible || !r.buffer.sample(t, this.sample)) continue;
       const s = this.sample;
