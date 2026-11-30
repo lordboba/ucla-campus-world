@@ -80,7 +80,7 @@ export class Hud {
     if (this.acc < 0.16) return;
     this.acc = 0;
     const zone = this.host.currentZone();
-    const where = s.nearBuilding;
+    const where = s.interior ? s.indoorLabel : s.nearBuilding;
     this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [' · ', h('b', {}, where)] : []));
     if (zone) {
       const ll = xzToLonLat(s.pos[0], s.pos[2], zone.origin);

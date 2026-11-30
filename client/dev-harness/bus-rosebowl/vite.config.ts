@@ -8,5 +8,6 @@ export default defineConfig({
   root: client,
   base: '/',
   build: { outDir: resolve(client, 'dev-harness/bus-rosebowl/.dist'), emptyOutDir: true, target: 'es2022', chunkSizeWarningLimit: 1500, rollupOptions: { input: resolve(__dirname, 'index.html') } },
-  preview: { port: 5392, strictPort: true, host: '127.0.0.1' },
+  // multiplayer check: PORT=8799 npm --prefix ../server run start  (the harness proxies /ws there)
+  preview: { port: 5392, strictPort: true, host: '127.0.0.1', proxy: { '/ws': { target: 'ws://127.0.0.1:8799', ws: true, changeOrigin: true } } },
 });

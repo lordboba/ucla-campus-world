@@ -1,0 +1,257 @@
+// Full two-player walkthrough against the real game server (default http://127.0.0.1:8787 serving client/dist):
+// join, movement, chat, map + directory, building interior, floors, classroom + photo, Class Rush win,
+// bus to the Rose Bowl and back, phone viewport. Screenshots go to client/.shots/final/.
+//   NODE_PATH=/opt/node-tools/node_modules node e2e/full.cjs
+const { chromium } = require('playwright');
+const path = require('path');
+const fs = require('fs');
+const BASE = process.env.BASE || 'http://127.0.0.1:8787';
+const SHOTS = path.join(__dirname, '..', '.shots', 'final');
+fs.mkdirSync(SHOTS, { recursive: true });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const BOELTER = 'relation/6287582';
+
+(async () => {
+  const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const checks = {}; const errors = []; const info = {};
+  const check = (name, ok, detail) => { checks[name] = ok ? 'ok' : `FAIL ${detail === undefined ? '' : JSON.stringify(detail)}`; if (!ok) console.log('FAIL', name, detail === undefined ? '' : JSON.stringify(detail)); };
+  const watch = (page, name) => {
+    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`${name}: [${m.type()}] ${m.text()}`); });
+    page.on('pageerror', (e) => errors.push(`${name}: pageerror ${e.message}`));
+  };
+  const open = async (name, color, ctxOpts = { viewport: { width: 1280, height: 720 } }, q = '?aa=0&res=0.75&ride=3') => {
+    const ctx = await browser.newContext(ctxOpts);
+    const page = await ctx.newPage();
+    watch(page, name);
+    await page.goto(BASE + '/' + q);
+    await page.evaluate(() => window.__game.ready);
+    await page.evaluate(([n, c]) => window.__game.start(n, c), [name, color]);
+    return page;
+  };
+  const state = (p) => p.evaluate(() => window.__game.getState());
+  const waitFor = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(200); } return false; };
+  const shot = async (p, name) => { await sleep(700); await p.screenshot({ path: path.join(SHOTS, name + '.png') }); };
+
+  // ---------------- join / see each other / move / chat
+  const a = await open('Alice', '#e4572e');
+  const b = await open('Bob', '#3bb273');
+  check('A online', await waitFor(async () => (await state(a)).net.status === 'online'));
+  check('B online', await waitFor(async () => (await state(b)).net.status === 'online'));
+  check('A sees B', await waitFor(async () => (await state(a)).counts.remoteVisible === 1), (await state(a)).counts);
+  check('B sees A', await waitFor(async () => (await state(b)).counts.remoteVisible === 1));
+  const pa = (await state(a)).position;
+  await b.evaluate(([x, z]) => { window.__game.teleport(x + 2, z - 5); window.__game.look(Math.PI / 2); }, [pa.x, pa.z]);
+  await a.evaluate(() => window.__game.look(0, 0.25, 7));
+  await sleep(1200);
+  const remotePos = (p) => p.evaluate(() => { const g = window.__game.game.remotes.group.children[0]; return g ? { x: g.position.x, y: g.position.y, z: g.position.z, visible: g.visible } : null; });
+  const b0 = (await state(b)).position;
+  await b.bringToFront(); await b.keyboard.down('KeyW'); await sleep(2500); await b.keyboard.up('KeyW'); await sleep(1200);
+  const b1 = (await state(b)).position, r1 = await remotePos(a);
+  check('B walked with W', Math.hypot(b1.x - b0.x, b1.z - b0.z) > 1, [b0, b1]);
+  check('A sees B move', !!r1 && Math.hypot(r1.x - b1.x, r1.z - b1.z) < 1.5, [r1, b1]);
+  const a0 = (await state(a)).position;
+  await a.bringToFront(); await a.keyboard.down('KeyD'); await sleep(1500); await a.keyboard.up('KeyD'); await sleep(1200);
+  const a1 = (await state(a)).position, ra = await remotePos(b);
+  check('B sees A move', Math.hypot(a1.x - a0.x, a1.z - a0.z) > 1 && !!ra && Math.hypot(ra.x - a1.x, ra.z - a1.z) < 1.5, [a0, a1, ra]);
+  await b.bringToFront(); await b.keyboard.press('Enter'); await sleep(200); await b.keyboard.type('hi alice'); await b.keyboard.press('Enter');
+  check('chat B->A', await waitFor(async () => (await a.locator('#chat-log').innerText()).includes('hi alice'), 5000));
+  await a.bringToFront(); await a.keyboard.press('Enter'); await sleep(200); await a.keyboard.type('hello bob'); await a.keyboard.press('Enter');
+  check('chat A->B', await waitFor(async () => (await b.locator('#chat-log').innerText()).includes('hello bob'), 5000));
+  await a.evaluate(() => window.__game.look(0.6, 0.3, 9));
+  await shot(a, '01-campus-exterior');
+  await a.evaluate(() => window.__game.look(0.6, 0.9, 60));
+  await shot(a, '02-campus-overview');
+
+  // ---------------- full map + directory + waypoint
+  await a.keyboard.press('KeyM'); await sleep(500);
+  check('map opens', await a.evaluate(() => !document.getElementById('fullmap').classList.contains('hidden')));
+  info.directoryCount = await a.locator('#dir-count').innerText();
+  await a.fill('#dir-search', 'boelter 3400'); await sleep(400);
+  info.searchFirst = await a.locator('#dir-list button').first().innerText();
+  await shot(a, '03-fullmap-directory');
+  await a.locator('#dir-list button').first().click(); await sleep(400);
+  const wp = (await state(a)).waypoint;
+  check('directory pick sets classroom waypoint', !!wp && wp.classroomId === 'BOELTER-3400', wp);
+  await shot(a, '04-fullmap-waypoint');
+  await a.keyboard.press('KeyM'); await sleep(300);
+  if (await a.evaluate(() => !document.getElementById('fullmap').classList.contains('hidden'))) await a.click('#map-close');
+  check('guide outdoors', await waitFor(async () => !!(await state(a)).gameplay.guide, 3000), (await state(a)).gameplay);
+  info.guideOutdoor = (await state(a)).gameplay.guide;
+  await shot(a, '05-waypoint-beacon-minimap');
+
+  // ---------------- enter Boelter via E at the waypoint entrance
+  await a.evaluate(([x, z]) => window.__game.teleport(x, z), [wp.x, wp.z]);
+  check('entrance focus', await waitFor(async () => (await state(a)).focus?.kind === 'entrance', 5000), (await state(a)).focus);
+  info.entrancePrompt = (await state(a)).focus?.prompt;
+  await shot(a, '06-entrance-prompt');
+  await a.keyboard.press('KeyE');
+  check('A inside Boelter', await waitFor(async () => (await state(a)).interior === BOELTER, 5000), (await state(a)).interior);
+  info.indoor = (await state(a)).indoor; info.guideLobby = (await state(a)).gameplay.guide;
+  await a.evaluate(() => window.__game.look(-Math.PI / 2, 0.15, 4.5));
+  await shot(a, '07-lobby');
+  check('B (outside) hidden from A', await waitFor(async () => (await state(a)).counts.remoteVisible === 0, 5000));
+  // an unnamed building is enterable through E as well
+  const house = await b.evaluate(() => { const g = window.__game; const bl = g.campus.zone.buildings.find((x) => !x.name && x.kind === 'house' && x.entrances.length); const d = g.game.exterior().doors.find((d) => d.building.id === bl.id); return { id: bl.id, e: bl.entrances[0], door: d ? { x: d.x + d.nx * 1.2, z: d.z + d.nz * 1.2 } : null }; });
+  await b.evaluate(([x, z]) => window.__game.teleport(x, z), house.door ? [house.door.x, house.door.z] : house.e);
+  check('unnamed house has entrance prompt', await waitFor(async () => (await state(b)).focus?.kind === 'entrance', 5000), [house, (await state(b)).focus]);
+  await b.evaluate(() => window.__game.interact());
+  check('B inside unnamed house', await waitFor(async () => (await state(b)).interior === house.id, 5000), (await state(b)).interior);
+  await shot(b, '08-house-lobby');
+  await b.evaluate(() => window.__game.exitBuilding());
+  check('B back outside', await waitFor(async () => (await state(b)).interior === null, 5000));
+  // B joins A in Boelter
+  await b.evaluate((id) => window.__game.enterBuilding(id, 0), BOELTER);
+  check('A sees B in lobby', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 6000), (await state(a)).counts);
+  // floors
+  await a.keyboard.press('KeyF'); await sleep(500);
+  check('floor picker opens', (await state(a)).indoor.pickerOpen);
+  await shot(a, '09-floor-picker');
+  await a.keyboard.press('Escape'); await sleep(300);
+  await a.evaluate(() => window.__game.setFloor(3));
+  check('A on floor 3', await waitFor(async () => (await state(a)).floor === 3, 4000), (await state(a)).floor);
+  check('B on floor 1 hidden from A', await waitFor(async () => (await state(a)).counts.remoteVisible === 0, 6000));
+  info.guideFloor3 = (await state(a)).gameplay.guide;
+  await a.evaluate(() => { const p = window.__game.game.player.position; window.__game.game.teleport(p.x + 6, 0); window.__game.look(-Math.PI / 2, 0.12, 4.5); });
+  await shot(a, '10-corridor-doors');
+  await b.evaluate(() => window.__game.setFloor(3));
+  check('A sees B on floor 3', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 6000));
+  // classroom with photo
+  await a.evaluate(() => window.__game.enterRoom('BOELTER-3400'));
+  check('A in BOELTER-3400', await waitFor(async () => (await state(a)).room === 'BOELTER-3400', 4000));
+  check('photo texture loaded', await waitFor(async () => (await state(a)).indoor.room?.photosLoaded >= 1, 8000), (await state(a)).indoor.room);
+  info.room = (await state(a)).indoor.room; info.guideRoom = (await state(a)).gameplay.guide;
+  await a.evaluate(() => window.__game.look(0, 0.1, 4.5));
+  await shot(a, '11-classroom-photos');
+  await a.evaluate(() => window.__game.look(Math.PI * 0.75, 0.3, 4.5));
+  await shot(a, '12-classroom-seats');
+  await b.evaluate(() => window.__game.enterRoom('BOELTER-3400'));
+  check('A sees B in the classroom', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 6000));
+  await a.keyboard.press('KeyP'); await sleep(800);
+  check('photo viewer opens', (await state(a)).indoor.viewerOpen);
+  await shot(a, '13-photo-viewer');
+  await a.keyboard.press('Escape'); await sleep(300);
+  check('photo viewer closes', !(await state(a)).indoor.viewerOpen);
+  // no-photo room
+  await b.evaluate(() => window.__game.enterRoom('FRANZ-1229'));
+  await waitFor(async () => (await state(b)).room === 'FRANZ-1229', 4000);
+  await b.evaluate(() => window.__game.look(0, 0.1, 4.5));
+  await shot(b, '14-classroom-no-photo');
+
+  // ---------------- Class Rush on the server
+  await a.evaluate(() => window.__game.gameplay.rush.join());
+  await b.evaluate(() => window.__game.gameplay.rush.join());
+  check('rush target known', await waitFor(async () => !!(await state(a)).gameplay.rush.targetId && (await state(a)).gameplay.rush.phase === 'active', 15000), (await state(a)).gameplay.rush);
+  const rush0 = (await state(a)).gameplay.rush; info.rush = rush0;
+  const wpr = (await state(a)).waypoint;
+  check('rush auto waypoint', !!wpr && wpr.rush === true && wpr.classroomId === rush0.targetId, wpr);
+  await a.evaluate(() => window.__game.leaveRoom()); await sleep(600);
+  await shot(a, '15-rush-banner');
+  await a.evaluate((id) => window.__game.enterRoom(id), rush0.targetId);
+  check('A in target room', await waitFor(async () => (await state(a)).room === rush0.targetId, 5000), (await state(a)).room);
+  check('A wins the round (server score)', await waitFor(async () => (await state(a)).gameplay.rush.myScore > rush0.myScore, 10000), (await state(a)).gameplay.rush);
+  info.rushAfter = (await state(a)).gameplay.rush;
+  await shot(a, '16-rush-won');
+  check('B told about the winner', await waitFor(async () => (await state(b)).gameplay.rush.lastWinner === 'Alice', 5000), (await state(b)).gameplay.rush);
+  await a.keyboard.down('Tab'); await sleep(500);
+  info.scoreboard = await a.locator('#score-rows').innerText();
+  check('scoreboard lists both', /Alice/.test(info.scoreboard) && /Bob/.test(info.scoreboard), info.scoreboard);
+  await shot(a, '17-scoreboard');
+  await a.keyboard.up('Tab');
+  await a.evaluate(() => window.__game.gameplay.rush.leave()); await b.evaluate(() => window.__game.gameplay.rush.leave());
+
+  // ---------------- Esc menu
+  await a.keyboard.press('Escape'); await sleep(400);
+  check('menu opens', (await state(a)).gameplay.menuOpen);
+  await a.click('.gp-menu-tab[data-tab="settings"]').catch(() => {}); await shot(a, '18-menu-settings');
+  await a.click('.gp-menu-tab[data-tab="controls"]').catch(() => {}); await shot(a, '19-menu-controls');
+  await a.click('#menu-close'); await sleep(300);
+  check('menu closes, input back', !(await state(a)).gameplay.menuOpen && (await state(a)).inputEnabled);
+
+  // ---------------- exit through the lobby door with E
+  await a.evaluate(() => window.__game.leaveRoom()); await a.evaluate(() => window.__game.exitBuilding());
+  check('A outside again', await waitFor(async () => (await state(a)).interior === null && (await state(a)).scene === 'exterior:ucla', 5000), (await state(a)).scene);
+  await b.evaluate(() => window.__game.exitBuilding());
+  await waitFor(async () => (await state(b)).interior === null, 5000);
+
+  // ---------------- bus to the Rose Bowl
+  const stop = await a.evaluate(() => window.__game.game.zoneData('ucla').busStops.find((s) => s.name === 'UCLA Gateway Plaza'));
+  await a.evaluate(([x, z]) => window.__game.teleport(x, z), stop.pos);
+  check('bus stop focus', await waitFor(async () => (await state(a)).focus?.kind === 'busStop', 6000), (await state(a)).focus);
+  info.busPrompt = (await state(a)).focus?.prompt;
+  check('rideBus refused away from... (bus appears at stop)', await waitFor(async () => (await state(a)).bus.busVisible, 40000), (await state(a)).bus);
+  await waitFor(async () => (await state(a)).bus.phase === 'dwell' || (await state(a)).bus.phase === 'waiting' || (await state(a)).bus.phase === 'stopped', 40000);
+  info.busAtStop = (await state(a)).bus;
+  await a.evaluate(() => window.__game.look(0.8, 0.3, 12));
+  await shot(a, '20-bus-stop');
+  await a.keyboard.press('KeyE');
+  check('riding (anim bus)', await waitFor(async () => { const s = await state(a); return s.bus.riding && s.anim === 'bus'; }, 45000), await state(a).then((s) => [s.bus, s.anim, s.scene]));
+  await waitFor(async () => (await state(a)).scene !== 'exterior:ucla', 5000); await shot(a, '21-bus-ride');
+  check('A arrives at the Rose Bowl', await waitFor(async () => { const s = await state(a); return s.zone === 'rosebowl' && !s.bus.riding && s.scene === 'exterior:rosebowl'; }, 40000), await state(a).then((s) => [s.zone, s.scene, s.bus]));
+  check('B (ucla) hidden from A (rosebowl)', await waitFor(async () => (await state(a)).counts.remoteVisible === 0, 5000));
+  await a.evaluate(() => window.__game.look(0, 0.35, 14));
+  await shot(a, '22-rosebowl-arrival');
+  await b.evaluate(() => window.__game.rideBus('rosebowl', true));
+  check('B in rosebowl visible to A', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 15000), (await state(a)).counts);
+  // walk into the bowl
+  const st = await a.evaluate(() => { const f = window.__game.roseBowl.stadium.model.frame; return f; });
+  info.stadiumFrame = st;
+  await a.evaluate(() => { const g = window.__game; const f = g.roseBowl.stadium.model.frame; g.teleport(f.cx ?? f.x ?? 0, f.cz ?? f.z ?? 0); g.look(0.4, 0.2, 10); });
+  await sleep(500);
+  info.inBowl = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
+  check('A stands in the bowl', /Rose Bowl/.test(info.inBowl.near || ''), info.inBowl);
+  await shot(a, '23-rosebowl-field');
+  await a.evaluate(() => window.__game.look(0.4, 0.75, 70));
+  await shot(a, '24-rosebowl-bowl-high');
+  // walk up into the stands with the keyboard: head east from the sideline
+  await a.evaluate(() => { const g = window.__game; g.look(-Math.PI / 2, 0.3, 8); });
+  await a.keyboard.down('KeyW'); await a.keyboard.down('ShiftLeft'); await sleep(9000); await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(400);
+  info.inStands = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
+  check('A climbed the stands', info.inStands.groundY > 2, info.inStands);
+  await a.evaluate(() => window.__game.look(Math.PI / 2, 0.35, 8));
+  await shot(a, '25-rosebowl-stands-view');
+  // return bus
+  const rstop = await a.evaluate(() => window.__game.game.zoneData('rosebowl').busStops.find((s) => s.id.startsWith('synthetic/')));
+  await a.evaluate(([x, z]) => window.__game.teleport(x, z), rstop.pos);
+  check('return stop focus', await waitFor(async () => (await state(a)).focus?.kind === 'busStop', 6000), (await state(a)).focus);
+  info.returnPrompt = (await state(a)).focus?.prompt;
+  await a.evaluate(() => window.__game.look(0.5, 0.3, 12)); await shot(a, '26-rosebowl-return-stop');
+  await a.keyboard.press('KeyE');
+  check('A back at UCLA', await waitFor(async () => { const s = await state(a); return s.zone === 'ucla' && !s.bus.riding && s.scene === 'exterior:ucla'; }, 90000), await state(a).then((s) => [s.zone, s.scene, s.bus]));
+  const back = (await state(a)).position;
+  check('returned next to the boarding stop', Math.hypot(back.x - stop.pos[0], back.z - stop.pos[1]) < 25, [back, stop.pos]);
+  info.fpsA = (await state(a)).fps; info.finalCounts = (await state(a)).counts;
+
+  // ---------------- phone viewport with touch controls (offline rush fallback too)
+  const ph = await open('Phone', '#ffd100', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }, '?aa=0&res=0.6&round=60000&inter=2000');
+  await sleep(1500);
+  check('touch controls shown', await ph.evaluate(() => !!document.getElementById('touch-stick') && document.getElementById('touch-stick').getBoundingClientRect().width > 0));
+  await shot(ph, '30-phone-exterior');
+  await ph.evaluate(() => window.__game.enterRoom('MOORE-100')); await sleep(1500);
+  await ph.evaluate(() => window.__game.look(0, 0.15, 4.5));
+  await shot(ph, '31-phone-classroom');
+  await ph.evaluate(() => window.__game.game.bus.emit('ui:map', { open: true })); await shot(ph, '32-phone-map');
+  await ph.close();
+
+  // ---------------- offline fallback: same mode locally (no server reachable: file served by vite preview is not needed, block /ws)
+  const offCtx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const off = await offCtx.newPage(); watch(off, 'Offline');
+  await off.routeWebSocket(/\/ws/, (ws) => ws.close());
+  await off.goto(BASE + '/?aa=0&res=0.6&round=60000&inter=1500');
+  await off.evaluate(() => window.__game.ready); await off.evaluate(() => window.__game.start('Solo', '#888888'));
+  await sleep(1500);
+  await off.evaluate(() => window.__game.gameplay.rush.join());
+  check('offline rush starts', await waitFor(async () => { const r = (await state(off)).gameplay.rush; return !r.online && !!r.targetId; }, 8000), (await state(off)).gameplay.rush);
+  const offT = (await state(off)).gameplay.rush.targetId;
+  await off.evaluate((id) => window.__game.enterRoom(id), offT);
+  check('offline rush win', await waitFor(async () => (await state(off)).gameplay.rush.myScore > 0, 6000), (await state(off)).gameplay.rush);
+  await shot(off, '33-offline-rush');
+  await offCtx.close();
+
+  const offlineNoise = (e) => /Offline: .*(WebSocket|ws)/i.test(e);
+  info.errors = errors.filter((e) => !offlineNoise(e));
+  check('no console errors/warnings', info.errors.length === 0, info.errors.slice(0, 10));
+  await browser.close();
+  const failed = Object.entries(checks).filter(([, v]) => v !== 'ok');
+  console.log(JSON.stringify({ checks, info, passed: Object.keys(checks).length - failed.length, failed: failed.length }, null, 1));
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

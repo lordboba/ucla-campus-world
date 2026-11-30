@@ -320,8 +320,8 @@ export class BusTravel {
       let at = { x: zone.spawn[0], z: zone.spawn[1] }, faceYaw: number | null = null;
       if (stop) {
         const p = buildBusPath(stop.pos, zone.roads, 10, 10);
-        // stand on the kerb just behind the stop point, looking away from the road
-        at = { x: stop.pos[0] - p.toRoad[0] * 0.9, z: stop.pos[1] - p.toRoad[1] * 0.9 };
+        // step off next to the shelter (on the side without the sign pole), looking away from the road
+        at = { x: stop.pos[0] - p.toRoad[1] * 3 - p.toRoad[0] * 0.3, z: stop.pos[1] + p.toRoad[0] * 3 - p.toRoad[1] * 0.3 };
         faceYaw = Math.atan2(p.toRoad[0], p.toRoad[1]);
       }
       await game.setZone(dest, at);
