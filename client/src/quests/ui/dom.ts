@@ -119,5 +119,5 @@ export function keepFocus(root: HTMLElement, render: () => void): void {
   if (active === null) return;
   const next = key !== null ? Array.from(root.querySelectorAll<HTMLElement>('[data-fk]')).find((el) => el.getAttribute('data-fk') === key) : null;
   if (next && !(next as HTMLButtonElement).disabled) next.focus({ preventScroll: true });
-  else (focusables(root)[0] ?? root).focus({ preventScroll: true });
+  else (root.querySelector<HTMLElement>('[data-autofocus]:not([disabled])') ?? focusables(root)[0] ?? root).focus({ preventScroll: true });
 }

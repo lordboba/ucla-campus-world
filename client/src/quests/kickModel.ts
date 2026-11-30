@@ -84,7 +84,7 @@ export function resolveKick(setup: KickSetup, index: number, power: number, angl
  * can transform it into the stadium to fly a 3D ball along the same path.
  */
 export function sampleTrajectory(f: KickFlight, samples = 32, out?: Float32Array): Float32Array {
-  const n = Math.max(1, Math.floor(samples));
+  const n = Number.isFinite(samples) ? Math.max(1, Math.min(4096, Math.floor(samples))) : 32;
   const buf = out && out.length >= (n + 1) * 3 ? out : new Float32Array((n + 1) * 3);
   for (let i = 0; i <= n; i++) {
     const p = kickPosition(f, (f.flightTime * i) / n);

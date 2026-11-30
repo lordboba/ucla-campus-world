@@ -27,6 +27,7 @@ import { photoLadder, requestNextHint } from './photoModel.ts';
 import type { PhotoLadder } from './photoModel.ts';
 import { loadSave, safeLocalStorage, writeSave } from './storage.ts';
 import type { EquippedCosmetics, KeyValueStore, QuestRecord, QuestSave, SaveStatus } from './storage.ts';
+import { saneServerFrame, usableObjective } from './validate.ts';
 
 // ---------------------------------------------------------------- injected interfaces
 export type ToastTone = 'info' | 'good' | 'warn';
@@ -154,6 +155,27 @@ const SOLO_GENERATED: readonly QuestId[] = ['first-day', 'photo-hunt', 'finals-d
 
 export interface PlayerPosition { zone: 'ucla' | 'rosebowl'; x: number; z: number; /** metres above local ground */ agl?: number }
 
+/**
+ * Wraps the injected host so that a throwing hook (a bug in the game's toast / waypoint / avatar code) is
+ * logged and skipped instead of unwinding through the manager and leaving it half-updated.
+ */
+function guardHost(h: QuestHost): QuestHost {
+  const safe = <A extends unknown[]>(name: string, fn: ((...a: A) => void) | undefined, self: unknown): ((...a: A) => void) | undefined => (fn
+    ? (...a: A): void => { try { fn.apply(self, a); } catch (err) { console.error(`[quests] host.${name} threw`, err); } }
+    : undefined);
+  const out: QuestHost = { toast: safe('toast', h.toast, h)!, setWaypoint: safe('setWaypoint', h.setWaypoint, h)! };
+  const giveReward = safe('giveReward', h.giveReward, h); if (giveReward) out.giveReward = giveReward;
+  const showPhoto = safe('showPhoto', h.showPhoto, h); if (showPhoto) out.showPhoto = showPhoto;
+  const applyCosmetics = safe('applyCosmetics', h.applyCosmetics, h); if (applyCosmetics) out.applyCosmetics = applyCosmetics;
+  const send = safe('send', h.send, h); if (send) out.send = send;
+  const claimRush = safe('claimRush', h.claimRush, h); if (claimRush) out.claimRush = claimRush;
+  const onResult = safe('onResult', h.onResult, h); if (onResult) out.onResult = onResult;
+  const onKick = safe('onKick', h.onKick, h); if (onKick) out.onKick = onKick;
+  const carry = h.carry;
+  if (carry) out.carry = { attach: safe('carry.attach', carry.attach, carry)!, detach: safe('carry.detach', carry.detach, carry)! };
+  return out;
+}
+
 export class QuestManager {
   private readonly host: QuestHost;
   private readonly store: KeyValueStore | null;
@@ -197,10 +219,13 @@ export class QuestManager {
   private readonly nameOf = (id: string): string => this.names.get(id) ?? (id === this.playerId ? 'You' : 'Player');
 
   constructor(opts: QuestManagerOptions) {
-    this.host = opts.host;
+    this.host = guardHost(opts.host);
     this.store = opts.store === undefined ? safeLocalStorage() : opts.store;
     this.storageKey = opts.storageKey;
-    this.clock = opts.now ?? Date.now;
+    // a clock that returns NaN / Infinity (a bug elsewhere) must never end up in a start time or a deadline
+    const rawClock = opts.now ?? Date.now;
+    let lastGood = Date.now();
+    this.clock = (): number => { const t = rawClock(); if (Number.isFinite(t)) lastGood = t; return lastGood; };
     this.genOptions = opts.genOptions ?? {};
     this.playerId = opts.playerId ?? null;
     const { save, status } = loadSave(this.store, this.storageKey);
@@ -263,6 +288,11 @@ export class QuestManager {
         const list = this.landmarkAlias.get(key);
         if (list) list.push(m.id); else this.landmarkAlias.set(key, [m.id]);
       }
+    }
+    // a Class Rush round that was announced before the world data arrived gets its tracker now (no second toast)
+    if (this.rush.optedIn && this.rush.game && !this.rush.instance && !this.rush.arrived) {
+      this.rushKey = '';
+      this.applyRush(true, this.rush.players, this.rush.game, 'resync', this.clock());
     }
     this.dirty = true;
     this.end();
@@ -333,6 +363,9 @@ export class QuestManager {
 
   /** Start from a ready-made plan (tests, special events). Same rules as start(). */
   startPlan(plan: QuestPlan): StartResult {
+    if (typeof plan !== 'object' || plan === null || !isQuestId(plan.questId) || !Array.isArray(plan.objectives) || !plan.objectives.every(usableObjective)) {
+      return { ok: false, reason: 'That quest plan is not usable.' };
+    }
     const now = this.clock();
     this.begin();
     this.undo = null;
@@ -458,7 +491,10 @@ export class QuestManager {
    */
   update(pos?: PlayerPosition | null, now = this.clock()): void {
     if (this.undo && now > this.undo.expiresAt) { this.begin(); this.undo = null; this.dirty = true; this.end(); }
-    if (!this.isBusy()) return;
+    if (!this.isBusy() || !Number.isFinite(now)) return;
+    // the wall clock was set back (NTP, manual change, sleep): do not wait for it to catch up
+    if (now < this.lastTick) this.lastTick = -Infinity;
+    if (now < this.lastPos) this.lastPos = -Infinity;
     const tick = now - this.lastTick >= TICK_MS;
     const move = pos !== undefined && pos !== null && now - this.lastPos >= POSITION_MS && Number.isFinite(pos.x) && Number.isFinite(pos.z);
     if (!tick && !move) return;
@@ -571,7 +607,7 @@ export class QuestManager {
       return;
     }
     if (!this.rush.optedIn) this.saveDirty = true;
-    const next: RushState = { ...this.rush, optedIn: true, players: Number.isFinite(players) ? players : 0, game };
+    const next: RushState = { ...this.rush, optedIn: true, players: typeof players === 'number' && Number.isFinite(players) ? Math.max(0, Math.floor(players)) : 0, game };
     const target = game?.targetClassroomId ?? null;
     const key = game && target !== null ? `${game.round}:${target}` : '';
     if (key !== this.rushKey) {
@@ -627,15 +663,20 @@ export class QuestManager {
 
   /** Feed every S2CQuest frame from the socket here. Unknown frames are ignored. */
   handleServer(msg: S2CQuest, now = this.clock()): void {
-    if (typeof msg !== 'object' || msg === null || typeof msg.t !== 'string') return;
+    if (!saneServerFrame(msg)) return; // frames of other protocols and malformed quest frames are ignored
     this.begin();
+    try { this.applyServer(msg, now); } catch (err) { console.error('[quests] server frame dropped', err); }
+    this.end();
+  }
+
+  private applyServer(msg: S2CQuest, now: number): void {
     const prev = this.lobby;
     this.lobby = reduceLobby(prev, msg, now, this.nameOf);
     if (this.lobby !== prev) this.dirty = true;
     const me = this.playerId;
     switch (msg.t) {
       case 'rush:state':
-        this.applyRush(msg.optedIn === true, msg.players, msg.optedIn === true ? msg.game : null, msg.event, now);
+        this.applyRush(msg.optedIn === true, msg.players, msg.optedIn === true ? msg.game ?? null : null, msg.event, now);
         break;
       case 'quest:error':
         this.host.toast(this.lobby.error ?? 'That did not work.', { tone: 'warn' });
@@ -679,7 +720,6 @@ export class QuestManager {
         break;
       default: break;
     }
-    this.end();
   }
 
   private skipGather(now: number): void {
@@ -750,7 +790,8 @@ export class QuestManager {
   private step(slot: QuestSlot, ev: QuestEvent, now: number): void {
     const inst = this.get(slot);
     if (!inst || inst.status !== 'active') return;
-    const r = advanceQuest(inst, ev, now);
+    let r: ReturnType<typeof advanceQuest>;
+    try { r = advanceQuest(inst, ev, now); } catch (err) { this.dropBroken(slot, err); return; }
     if (r.instance === inst) return;
     if (r.effects.length === 0 && sameProgress(inst, r.instance)) return; // nothing happened: keep the old object
     this.set(slot, r.instance);
@@ -768,6 +809,17 @@ export class QuestManager {
     }
     this.applyEffects(r.effects, slot, now);
     this.settle(slot);
+  }
+
+  /**
+   * Last line of defence: a run the reducer cannot process (a plan from startPlan / a save that slipped past
+   * validation) is dropped instead of throwing out of the game loop every frame.
+   */
+  private dropBroken(slot: QuestSlot, err: unknown): void {
+    console.error('[quests] dropping a run that could not be processed', err);
+    const title = this.get(slot)?.title ?? 'The quest';
+    this.set(slot, null);
+    if (slot !== 'rush') this.host.toast(`${title} could not continue and was dropped. Nothing lost.`, { tone: 'warn' });
   }
 
   /** Clears a slot whose run has ended (the result, if any, has been recorded by applyEffects). */
@@ -841,13 +893,35 @@ export class QuestManager {
 
   /** Waypoint, carried prop and photo are functions of the instances: recompute and tell the host on change. */
   private syncDerived(): void {
+    try { this.syncDerivedUnsafe(); } catch (err) {
+      // a run whose current objective cannot even be described: drop whichever slot is broken and resync
+      for (const slot of ['activity', 'solo', 'rush'] as const) {
+        const inst = this.get(slot);
+        if (!inst) continue;
+        try { waypointFor(inst); if (slot === 'solo') { photoLadder(inst, this.clock()); this.toWaypoint(inst, { zone: 'ucla', pos: [0, 0], radius: 1, label: '' }, slot); } } catch { this.dropBroken(slot, err); }
+      }
+      try { this.syncDerivedUnsafe(); } catch { this.solo = null; this.activity = null; this.rush = { ...this.rush, instance: null }; this.saveDirty = true; }
+    }
+  }
+
+  private syncDerivedUnsafe(): void {
     // waypoint: running activity first (gather point), then the solo quest, then Class Rush
     let place: QuestPlace | null = null;
     let wp: QuestWaypoint | null = null;
     for (const slot of ['activity', 'solo', 'rush'] as const) {
       const inst = this.get(slot);
       const p = inst ? waypointFor(inst) : null;
-      if (inst && p) { place = p; wp = this.toWaypoint(inst, p, slot); break; }
+      if (inst && p) {
+        wp = this.toWaypoint(inst, p, slot);
+        place = p;
+        if (currentObjective(inst)?.kind === 'photo-identify') {
+          // the raw place names the room and its floor: the host only gets what the unlocked hints gave away
+          const { floor: _floor, ...rest } = p;
+          void _floor;
+          place = wp.floor !== undefined ? { ...rest, label: wp.label, floor: wp.floor } : { ...rest, label: wp.label };
+        }
+        break;
+      }
     }
     const key = wp ? JSON.stringify([wp, place!.y ?? null, place!.radius]) : null;
     if (key !== this.waypointKey) {

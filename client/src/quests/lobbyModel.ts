@@ -3,6 +3,7 @@
 import { getQuestDef } from '../../../shared/quests.ts';
 import type { ActivityId, ActivityRanking, HideSeekState, LobbyInfo, S2CQuest, TagState } from '../../../shared/quests.ts';
 import { fmtClock } from './format.ts';
+import { saneServerFrame } from './validate.ts';
 
 export interface LobbyState {
   /** Open lobbies from the last lobby:list. */
@@ -59,9 +60,11 @@ function hsEventLine(ev: Extract<S2CQuest, { t: 'hs:event' }>['event'], name: Na
 
 /**
  * Applies one server message. Messages for a lobby this player is not in, and authoritative states older
- * than the one already applied, are ignored. Always returns a new object when something changed.
+ * than the one already applied, are ignored; so are malformed frames (validate.ts). Always returns a new
+ * object when something changed.
  */
 export function reduceLobby(s: LobbyState, msg: S2CQuest, now: number, name: NameOf = (id) => id): LobbyState {
+  if (!saneServerFrame(msg)) return s; // malformed or foreign frame: ignored
   switch (msg.t) {
     case 'lobby:list':
       return { ...s, lobbies: Array.isArray(msg.lobbies) ? msg.lobbies.slice() : [] };

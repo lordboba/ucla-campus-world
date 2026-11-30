@@ -4,7 +4,7 @@
 import { KICK, kickPosition } from '../../../../shared/quests.ts';
 import type { KickSetup } from '../../../../shared/quests.ts';
 import {
-  angleToSweep, createKickMeter, goalText, KICK_OUTCOME_TEXT, meterValues, pressMeter, sampleTrajectory, sweepToAim, sweepToAngle, windText,
+  angleToSweep, createKickMeter, goalText, KICK_OUTCOME_TEXT, meterValues, pressMeter, sampleTrajectory, windText,
 } from '../kickModel.ts';
 import type { KickMeter, KickResult } from '../kickModel.ts';
 import type { QuestManager } from '../manager.ts';
@@ -62,7 +62,7 @@ export class KickOverlay {
       return { box, value, mark, track, range };
     };
     this.meters = { aim: mk('aim', 'Aim', -1, 1, 0.02), power: mk('power', 'Power', 0, 1, 0.01), angle: mk('angle', 'Angle', KICK.minAngle, KICK.maxAngle, 1) };
-    this.go = h('button', { class: 'qs-btn qs-primary qs-kick-go', type: 'button', 'data-fk': 'kick-go', onclick: () => { this.press(); } });
+    this.go = h('button', { class: 'qs-btn qs-primary qs-kick-go', type: 'button', 'data-fk': 'kick-go', 'data-autofocus': '', onclick: () => { this.press(); } });
     this.help = h('p', { class: 'qs-kick-help' });
     this.modeBtn = h('button', { class: 'qs-btn qs-quiet qs-small', type: 'button', 'data-fk': 'kick-mode', onclick: () => { this.setSliders(!this.sliders); } });
     this.el = h('div', { class: 'qs-kick' },
@@ -147,7 +147,8 @@ export class KickOverlay {
       help = 'Tap the field, or press Space, to stop each meter. Esc leaves; your kicks are kept.';
     }
     setText(this.go, label);
-    this.go.disabled = this.result !== null && !this.landed;
+    // never really disabled: a disabled button drops keyboard focus mid-flight; press() ignores it instead
+    this.go.setAttribute('aria-disabled', String(this.result !== null && !this.landed));
     setText(this.help, help);
     (['aim', 'power', 'angle'] as const).forEach((k) => this.meters[k].box.classList.toggle('qs-now', !this.result && !s && this.meter.phase === k));
   }
@@ -236,8 +237,9 @@ export class KickOverlay {
     const sky = ctx.createLinearGradient(0, y0, 0, y0 + h2);
     sky.addColorStop(0, '#17365c'); sky.addColorStop(1, '#3f79ad');
     ctx.fillStyle = sky; ctx.fillRect(x0, y0, w, h2);
-    const groundH = 26;
+    const groundH = 24;
     const gy = y0 + h2 - groundH;
+    drawStands(ctx, x0, gy, w);
     const spanX = Math.max(D * 1.28 + 4, 30);
     const s = Math.min((w - 34) / spanX, (h2 - groundH - 18) / 17);
     const ox = x0 + 22;
@@ -297,7 +299,8 @@ export class KickOverlay {
     bg.addColorStop(0, '#122b49'); bg.addColorStop(1, '#2c5d8c');
     ctx.fillStyle = bg; ctx.fillRect(x0, y0, w, h2);
     ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x0, y0, 1, h2); ctx.fillRect(x0, y0, w, 1);
-    const groundH = 22, gy = y0 + h2 - groundH;
+    const groundH = 24, gy = y0 + h2 - groundH;
+    drawStands(ctx, x0, gy, w);
     ctx.fillStyle = '#2f7d4a'; ctx.fillRect(x0, gy, w, groundH);
     const halfSpan = Math.max(9, Math.abs(g.centerX) + g.width / 2 + 4);
     const top = g.crossbarHeight + (g.uprightHeight ?? 9);
@@ -351,5 +354,16 @@ export class KickOverlay {
   }
 }
 
-/** Exposed for tests of the mapping only (no DOM): slider values -> meter values. */
-export const kickSliderRanges = { aim: sweepToAim, angle: sweepToAngle };
+/** A far-away grandstand: three rows of tiny blue / gold / white dots above the turf (deterministic, cheap). */
+function drawStands(ctx: CanvasRenderingContext2D, x0: number, gy: number, w: number): void {
+  ctx.fillStyle = 'rgba(9, 20, 36, 0.55)';
+  ctx.fillRect(x0, gy - 30, w, 30);
+  const tints = ['rgba(139,184,232,0.55)', 'rgba(255,209,0,0.5)', 'rgba(243,246,250,0.45)', 'rgba(39,116,174,0.7)'];
+  for (let row = 0; row < 3; row++) {
+    const y = gy - 26 + row * 8;
+    for (let x = x0 + 3 + (row % 2) * 3, i = row * 7; x < x0 + w - 2; x += 6, i++) {
+      ctx.fillStyle = tints[(i * 7 + row * 3 + ((i * i) % 5)) % tints.length];
+      ctx.fillRect(x, y, 3, 4);
+    }
+  }
+}

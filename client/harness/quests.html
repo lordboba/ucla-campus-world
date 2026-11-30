@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>quests harness — board, tracker, photo hunt, lobby, field goals, wardrobe</title>
+  <!-- the game's stylesheet, read-only, so the module is seen next to the real HUD styles -->
+  <link rel="stylesheet" href="/src/ui/styles.css">
+  <style>
+    /* stand-ins for the real HUD so overlap / layout shift can be judged */
+    .fake-minimap { background: radial-gradient(circle at 40% 45%, #f1f3e6, #cfd8c2); }
+    #harness-panel { position: absolute; left: 12px; bottom: 12px; width: min(330px, calc(100vw - 24px)); background: var(--panel); border-radius: 12px; padding: 8px 10px 10px; font-size: 12px; z-index: 40; }
+    #harness-panel summary { cursor: pointer; font-weight: 700; padding: 2px 0; }
+    #harness-panel .row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    #harness-panel button { background: rgba(255,255,255,0.1); color: var(--txt); border: 1px solid rgba(255,255,255,0.22); border-radius: 7px; padding: 3px 8px; font-size: 12px; }
+    #harness-panel button:hover { background: rgba(39,116,174,0.9); }
+    #harness-panel .lbl { opacity: 0.7; width: 100%; margin-top: 6px; }
+    body.clean #harness-panel { display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="ui">
+    <div class="hud-left">
+      <div class="hud-info"><div class="zone">UCLA <b>Campus World</b></div><div class="dim" id="harness-status">quests harness · loading…</div><div class="dim">x 12 · z -48 · <span class="net-online">online</span></div></div>
+      <div class="hud-buttons" id="hud-buttons"><button type="button">Map (M)</button><button type="button">Almanac (B)</button></div>
+    </div>
+    <div class="compass"><span class="heading">N</span><span class="wp" id="harness-wp">no waypoint</span></div>
+    <div class="minimap fake-minimap"></div><div class="minimap-n">N</div>
+    <div class="toasts" id="harness-toasts"></div>
+    <details id="harness-panel" open>
+      <summary>Harness controls (window.__quests)</summary>
+      <div id="harness-controls"></div>
+    </details>
+  </div>
+  <script type="module" src="/src/quests/harness.ts"></script>
+</body>
+</html>

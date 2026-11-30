@@ -4,6 +4,7 @@
 import { COSMETIC_REWARDS, getReward, isQuestId, reviveQuestInstance } from '../../../shared/quests.ts';
 import type { CosmeticSlot, Medal, QuestId, QuestInstance } from '../../../shared/quests.ts';
 import { MEDAL_RANK } from './format.ts';
+import { usableInstance } from './validate.ts';
 
 export const QUEST_SAVE_VERSION = 1;
 export const QUEST_SAVE_KEY = 'ucla-campus-world:quests';
@@ -76,8 +77,10 @@ function cleanRecords(v: unknown): Partial<Record<QuestId, QuestRecord>> {
   return out;
 }
 function cleanActive(v: unknown): QuestInstance | null {
+  // reviveQuestInstance checks the top level; usableInstance checks every objective field the reducer reads,
+  // so a damaged or hand-edited save can never throw inside the game loop: the run is simply dropped
   const inst = reviveQuestInstance(v);
-  return inst !== null && inst.status === 'active' ? inst : null;
+  return inst !== null && inst.status === 'active' && usableInstance(inst) ? inst : null;
 }
 
 /**
