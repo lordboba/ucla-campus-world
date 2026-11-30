@@ -1,0 +1,76 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "id": "https://api.weather.gov/stations/KBUR",
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.36,
+          34.2
+        ]
+      },
+      "properties": {
+        "@id": "https://api.weather.gov/stations/KBUR",
+        "@type": "wx:ObservationStation",
+        "elevation": {
+          "unitCode": "wmoUnit:m",
+          "value": 50
+        },
+        "stationIdentifier": "KBUR",
+        "name": "Burbank-Glendale-Pasadena Airport",
+        "timeZone": "America/Los_Angeles"
+      }
+    },
+    {
+      "id": "https://api.weather.gov/stations/KEMT",
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.03,
+          34.086
+        ]
+      },
+      "properties": {
+        "@id": "https://api.weather.gov/stations/KEMT",
+        "@type": "wx:ObservationStation",
+        "elevation": {
+          "unitCode": "wmoUnit:m",
+          "value": 50
+        },
+        "stationIdentifier": "KEMT",
+        "name": "El Monte Airport",
+        "timeZone": "America/Los_Angeles"
+      }
+    },
+    {
+      "id": "https://api.weather.gov/stations/KCQT",
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          -118.29,
+          34.024
+        ]
+      },
+      "properties": {
+        "@id": "https://api.weather.gov/stations/KCQT",
+        "@type": "wx:ObservationStation",
+        "elevation": {
+          "unitCode": "wmoUnit:m",
+          "value": 50
+        },
+        "stationIdentifier": "KCQT",
+        "name": "Los Angeles Downtown/USC",
+        "timeZone": "America/Los_Angeles"
+      }
+    }
+  ],
+  "observationStations": [
+    "https://api.weather.gov/stations/KBUR",
+    "https://api.weather.gov/stations/KEMT",
+    "https://api.weather.gov/stations/KCQT"
+  ]
+}

@@ -113,3 +113,8 @@ export function apportion(total: number, weights: ReadonlyArray<number>, minEach
 export function hexRgb(hex: number): [number, number, number] {
   return [((hex >> 16) & 255) / 255, ((hex >> 8) & 255) / 255, (hex & 255) / 255];
 }
+
+/** three.js rotation.y (0 faces north / -z) for something facing along the direction (dx, dz). */
+export function yawOf(dx: number, dz: number): number {
+  return Math.atan2(-dx, -dz);
+}

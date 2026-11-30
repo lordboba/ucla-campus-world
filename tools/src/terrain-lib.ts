@@ -221,7 +221,7 @@ export interface Quantised { data: Uint16Array; minY: number; maxY: number; scal
 /**
  * game y = elevation - baseElevation, stored as uint16 steps of `scale` metres above minY.
  * scale is 0.01 m unless the zone's relief exceeds 655 m (then the next whole centimetre that fits).
- * minY is rounded DOWN to a centimetre so published numbers are short and exact.
+ * minY is the lowest node rounded to a centimetre (so it is stored as sample value 0 and published numbers are short).
  */
 export function quantise(elev: Float32Array, baseElevation: number): Quantised {
   let lo = Infinity, hi = -Infinity;
@@ -231,12 +231,12 @@ export function quantise(elev: Float32Array, baseElevation: number): Quantised {
     if (v > hi) hi = v;
   }
   const base = Math.round(baseElevation * 100) / 100;
-  const minY = Math.floor((lo - base) * 100) / 100;
+  const minY = Math.round((lo - base) * 100) / 100;
   const scale = Math.max(1, Math.ceil(((hi - base - minY) / 65535) * 100)) / 100;
   const data = new Uint16Array(elev.length);
   let top = 0;
   for (let i = 0; i < elev.length; i++) {
-    const u = Math.round((elev[i] - base - minY) / scale);
+    const u = Math.max(0, Math.round((elev[i] - base - minY) / scale));
     data[i] = u;
     if (u > top) top = u;
   }

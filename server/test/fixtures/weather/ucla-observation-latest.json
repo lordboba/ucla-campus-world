@@ -1,0 +1,121 @@
+{
+  "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+      "@version": "1.1",
+      "wx": "https://api.weather.gov/ontology#"
+    }
+  ],
+  "id": "https://api.weather.gov/stations/KSMO/observations/2026-11-30T17:51:00+00:00",
+  "type": "Feature",
+  "geometry": {
+    "type": "Point",
+    "coordinates": [
+      -118.45,
+      34.02
+    ]
+  },
+  "properties": {
+    "@id": "https://api.weather.gov/stations/KSMO/observations/2026-11-30T17:51:00+00:00",
+    "@type": "wx:ObservationStation",
+    "elevation": {
+      "unitCode": "wmoUnit:m",
+      "value": 53
+    },
+    "station": "https://api.weather.gov/stations/KSMO",
+    "stationId": "KSMO",
+    "stationName": "Station KSMO",
+    "timestamp": "2026-11-30T17:51:00+00:00",
+    "rawMessage": "KSMO 301751Z 24006KT 10SM BKN040 17/11 A3002",
+    "textDescription": "Mostly Cloudy",
+    "icon": "https://api.weather.gov/icons/land/day/bkn?size=medium",
+    "presentWeather": [],
+    "temperature": {
+      "unitCode": "wmoUnit:degC",
+      "value": 17.2,
+      "qualityControl": "V"
+    },
+    "dewpoint": {
+      "unitCode": "wmoUnit:degC",
+      "value": 11.1,
+      "qualityControl": "V"
+    },
+    "windDirection": {
+      "unitCode": "wmoUnit:degree_(angle)",
+      "value": 240,
+      "qualityControl": "V"
+    },
+    "windSpeed": {
+      "unitCode": "wmoUnit:km_h-1",
+      "value": 11.16,
+      "qualityControl": "V"
+    },
+    "windGust": {
+      "unitCode": "wmoUnit:km_h-1",
+      "value": null,
+      "qualityControl": "Z"
+    },
+    "barometricPressure": {
+      "unitCode": "wmoUnit:Pa",
+      "value": 101660,
+      "qualityControl": "V"
+    },
+    "seaLevelPressure": {
+      "unitCode": "wmoUnit:Pa",
+      "value": null,
+      "qualityControl": "Z"
+    },
+    "visibility": {
+      "unitCode": "wmoUnit:m",
+      "value": 16093.44,
+      "qualityControl": "V"
+    },
+    "maxTemperatureLast24Hours": {
+      "unitCode": "wmoUnit:degC",
+      "value": null
+    },
+    "minTemperatureLast24Hours": {
+      "unitCode": "wmoUnit:degC",
+      "value": null
+    },
+    "precipitationLastHour": {
+      "unitCode": "wmoUnit:mm",
+      "value": null,
+      "qualityControl": "Z"
+    },
+    "precipitationLast3Hours": {
+      "unitCode": "wmoUnit:mm",
+      "value": null,
+      "qualityControl": "Z"
+    },
+    "precipitationLast6Hours": {
+      "unitCode": "wmoUnit:mm",
+      "value": null,
+      "qualityControl": "Z"
+    },
+    "relativeHumidity": {
+      "unitCode": "wmoUnit:percent",
+      "value": 67.4,
+      "qualityControl": "V"
+    },
+    "windChill": {
+      "unitCode": "wmoUnit:degC",
+      "value": null,
+      "qualityControl": "Z"
+    },
+    "heatIndex": {
+      "unitCode": "wmoUnit:degC",
+      "value": null,
+      "qualityControl": "Z"
+    },
+    "cloudLayers": [
+      {
+        "base": {
+          "unitCode": "wmoUnit:m",
+          "value": 1220
+        },
+        "amount": "BKN"
+      }
+    ]
+  }
+}

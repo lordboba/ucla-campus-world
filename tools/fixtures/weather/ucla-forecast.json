@@ -1,0 +1,130 @@
+{
+  "_fixture": "Real api.weather.gov response fetched 2026-11-30; periods trimmed to the first 4 of 14.",
+  "@context": [
+    "https://geojson.org/geojson-ld/geojson-context.jsonld",
+    {
+      "@version": "1.1",
+      "wx": "https://api.weather.gov/ontology#",
+      "geo": "http://www.opengis.net/ont/geosparql#",
+      "unit": "http://codes.wmo.int/common/unit/",
+      "@vocab": "https://api.weather.gov/ontology#"
+    }
+  ],
+  "type": "Feature",
+  "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+      [
+        [
+          -118.4273,
+          34.0617
+        ],
+        [
+          -118.432,
+          34.0839
+        ],
+        [
+          -118.4589,
+          34.08
+        ],
+        [
+          -118.4542,
+          34.0578
+        ],
+        [
+          -118.4273,
+          34.0617
+        ]
+      ]
+    ]
+  },
+  "properties": {
+    "units": "us",
+    "forecastGenerator": "BaselineForecastGenerator",
+    "generatedAt": "2026-11-30T18:51:18+00:00",
+    "updateTime": "2026-11-30T18:26:38+00:00",
+    "validTimes": "2026-11-30T12:00:00+00:00/P7DT13H",
+    "elevation": {
+      "unitCode": "wmoUnit:m",
+      "value": 120.0912
+    },
+    "periods": [
+      {
+        "number": 1,
+        "name": "Today",
+        "startTime": "2026-11-30T10:00:00-08:00",
+        "endTime": "2026-11-30T18:00:00-08:00",
+        "isDaytime": true,
+        "temperature": 69,
+        "temperatureUnit": "F",
+        "temperatureTrend": null,
+        "probabilityOfPrecipitation": {
+          "unitCode": "wmoUnit:percent",
+          "value": 80
+        },
+        "windSpeed": "5 mph",
+        "windDirection": "SSE",
+        "icon": "https://api.weather.gov/icons/land/day/rain,80?size=medium",
+        "shortForecast": "Rain",
+        "detailedForecast": "Rain. Cloudy, with a high near 69. South southeast wind around 5 mph. Chance of precipitation is 80%. New rainfall amounts between a tenth and quarter of an inch possible."
+      },
+      {
+        "number": 2,
+        "name": "Tonight",
+        "startTime": "2026-11-30T18:00:00-08:00",
+        "endTime": "2026-12-01T06:00:00-08:00",
+        "isDaytime": false,
+        "temperature": 61,
+        "temperatureUnit": "F",
+        "temperatureTrend": null,
+        "probabilityOfPrecipitation": {
+          "unitCode": "wmoUnit:percent",
+          "value": 100
+        },
+        "windSpeed": "5 to 20 mph",
+        "windDirection": "S",
+        "icon": "https://api.weather.gov/icons/land/night/tsra,100?size=medium",
+        "shortForecast": "Heavy Rain",
+        "detailedForecast": "Rain before 10pm, then rain and a chance of thunderstorms. Some of the storms could produce heavy rain. Cloudy, with a low around 61. South wind 5 to 20 mph, with gusts as high as 30 mph. Chance of precipitation is 100%. New rainfall amounts between 2 and 3 inches possible."
+      },
+      {
+        "number": 3,
+        "name": "Tuesday",
+        "startTime": "2026-12-01T06:00:00-08:00",
+        "endTime": "2026-12-01T18:00:00-08:00",
+        "isDaytime": true,
+        "temperature": 65,
+        "temperatureUnit": "F",
+        "temperatureTrend": null,
+        "probabilityOfPrecipitation": {
+          "unitCode": "wmoUnit:percent",
+          "value": 100
+        },
+        "windSpeed": "10 to 20 mph",
+        "windDirection": "SSE",
+        "icon": "https://api.weather.gov/icons/land/day/tsra,100?size=medium",
+        "shortForecast": "Heavy Rain",
+        "detailedForecast": "Rain and a chance of thunderstorms. Some of the storms could produce heavy rain. Cloudy, with a high near 65. South southeast wind 10 to 20 mph, with gusts as high as 30 mph. Chance of precipitation is 100%. New rainfall amounts in excess of 4 inches possible."
+      },
+      {
+        "number": 4,
+        "name": "Tuesday Night",
+        "startTime": "2026-12-01T18:00:00-08:00",
+        "endTime": "2026-12-02T06:00:00-08:00",
+        "isDaytime": false,
+        "temperature": 55,
+        "temperatureUnit": "F",
+        "temperatureTrend": null,
+        "probabilityOfPrecipitation": {
+          "unitCode": "wmoUnit:percent",
+          "value": 100
+        },
+        "windSpeed": "5 to 15 mph",
+        "windDirection": "NE",
+        "icon": "https://api.weather.gov/icons/land/night/tsra_sct,100/tsra_sct,80?size=medium",
+        "shortForecast": "Rain",
+        "detailedForecast": "Rain and a slight chance of thunderstorms. Mostly cloudy, with a low around 55. Northeast wind 5 to 15 mph, with gusts as high as 25 mph. Chance of precipitation is 100%. New rainfall amounts between three quarters and one inch possible."
+      }
+    ]
+  }
+}

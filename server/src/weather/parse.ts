@@ -10,6 +10,10 @@ export type WeatherZoneId = ZoneId | (string & {});
 
 /** An observation older than this is "stale": the hourly forecast is preferred for sky/precip. */
 export const STALE_OBSERVATION_MS = 2 * 60 * 60 * 1000;
+/** An observation older than this is not used at all (stations that went offline keep serving their last report). */
+export const MAX_OBSERVATION_AGE_MS = 6 * 60 * 60 * 1000;
+/** Upper bound for precipMmH: a broken gauge must not reach clients as an absurd rain rate. */
+export const MAX_PRECIP_MM_H = 100;
 
 // ---------------------------------------------------------------- small helpers
 
@@ -114,16 +118,18 @@ export function skyFromCover(cover: number): WeatherCondition {
 }
 
 function readText(e: Evidence, raw: string): void {
-  const t = raw.toLowerCase();
+  // "Showers in Vicinity" / "Thunderstorm in Vicinity" = within ~16 km but NOT at the station.
+  const t = raw.toLowerCase().replace(/[a-z/ -]*?\b(thunderstorms?|showers?|rain|fog|t-?storms?)\s+in\s+vicinity/g, ' ');
   if (!t.trim()) return;
   if (/thunder|t-?storm|tstm/.test(t)) e.thunder = true;
   if (/drizzle/.test(t)) e.drizzle = true;
-  if (/rain|shower|sleet|snow|hail|ice pellets|wintry|flurr/.test(t)) e.rain = true;
+  if (/rain|shower|sleet|snow|hail|ice pellets|wintry|flurr|precip/.test(t)) e.rain = true;
   if (/fog/.test(t)) e.fog = true;
   if (/haze|mist|smoke|dust|sand/.test(t)) e.haze = true;
   if (/\blight\b/.test(t)) e.light = true;
   if (/\bheavy\b/.test(t)) e.heavy = true;
-  if (/chance|likely|isolated|scattered (showers|thunder|t-?storm)/.test(t)) e.chance = true;
+  // "Likely" is PoP >= 55 % in NWS wording, so it is deliberately not listed here.
+  if (/chance|isolated|scattered (showers|thunder|t-?storm)/.test(t)) e.chance = true;
 
   if (/overcast/.test(t)) setSky(e, 1);
   else if (/mostly cloudy|considerable cloud/.test(t)) setSky(e, 0.75);
@@ -159,6 +165,7 @@ function readPresentWeather(e: Evidence, list: unknown): boolean {
     const w = str(item.weather).toLowerCase();
     const rawString = str(item.rawString).toUpperCase();
     if (!w && !rawString) continue;
+    if (/^[-+]?VC/.test(rawString) || item.inVicinity === true) continue; // in the vicinity, not at the station
     any = true;
     if (/thunder/.test(w) || /TS/.test(rawString)) e.thunder = true;
     if (/drizzle/.test(w)) e.drizzle = true;
@@ -210,7 +217,7 @@ function resolve(e: Evidence, layerCover: number | null, visibilityM: number | n
     else if (wet === 'drizzle') rate = e.light ? 0.2 : 0.4;
     else rate = e.heavy ? 10 : e.light ? 1 : 3;
     const floor = wet === 'drizzle' ? 0.75 : 0.85;
-    return { condition: wet, cloudCover: Math.max(cover ?? 1, floor), precipMmH: rate, known: true };
+    return { condition: wet, cloudCover: Math.max(cover ?? 1, floor), precipMmH: Math.min(rate, MAX_PRECIP_MM_H), known: true };
   }
 
   // "Fog/Mist" is also what NWS prints for light mist with miles of visibility: require the
@@ -232,7 +239,7 @@ function resolve(e: Evidence, layerCover: number | null, visibilityM: number | n
 
 export interface ParsedObservation {
   weather: Weather;
-  /** The JSON looked like an observation with a valid timestamp and at least sky or temperature. */
+  /** The JSON looked like an observation with a valid timestamp no older than MAX_OBSERVATION_AGE_MS and at least sky or temperature. */
   usable: boolean;
   /** Condition/cloud cover came from real data (false = nothing reported, clear was assumed). */
   skyKnown: boolean;
@@ -288,7 +295,7 @@ export function inspectObservation(json: unknown, zone: WeatherZoneId, now: numb
   };
   return {
     weather,
-    usable: hasTs && (r.known || tempC !== null),
+    usable: hasTs && now - ts <= MAX_OBSERVATION_AGE_MS && (r.known || tempC !== null),
     skyKnown: r.known,
     fresh: hasTs && now - ts <= STALE_OBSERVATION_MS,
   };

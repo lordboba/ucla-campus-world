@@ -110,8 +110,16 @@ export function drapePolyline(
 
 export interface DrapeRingOptions {
   holes?: ReadonlyArray<ReadonlyArray<XZPoint>>;
-  /** Longest triangle edge allowed, metres (default 2 * heightfield.cellSize). */
+  /** Hard cap on triangle edge length, metres (default 4 * heightfield.cellSize). */
   maxEdge?: number;
+  /**
+   * Adaptive refinement: an edge longer than `minEdge` is also split when the ground under it (sampled every
+   * cellSize / 2) leaves the straight edge by more than this many metres (default 0.08). Flat lawns and even
+   * slopes stay coarse, banks and steps get dense. 0 disables it (uniform subdivision by maxEdge only).
+   */
+  tolerance?: number;
+  /** Edges at or below this length are never split (default heightfield.cellSize). */
+  minEdge?: number;
   /** Height above the ground in metres (default 0.04). */
   offset?: number;
   /** Metres per UV unit; uv = world (x, z) / uvScale (default 8). */
@@ -122,12 +130,16 @@ export interface DrapeRingOptions {
 
 /**
  * Triangulated area mesh draped on the terrain. The ring (and optional holes) is triangulated by ear clipping and
- * every edge longer than `maxEdge` is then split at its midpoint, repeatedly. Splits are decided per EDGE and the
+ * every edge that is longer than `maxEdge`, or under which the ground deviates from the straight edge by more than
+ * `tolerance`, is then split at its midpoint, repeatedly. Splits are decided per EDGE and the
  * midpoints are shared, so neighbouring triangles always agree and the mesh has no T-junctions or cracks.
  * All triangles face up (+y).
  */
 export function drapeRing(ring: ReadonlyArray<XZPoint>, hf: Heightfield, opts: DrapeRingOptions = {}): MeshData {
-  const maxEdge = opts.maxEdge && opts.maxEdge > 0 ? opts.maxEdge : hf.cellSize * 2;
+  const maxEdge = opts.maxEdge && opts.maxEdge > 0 ? opts.maxEdge : hf.cellSize * 4;
+  const tolerance = opts.tolerance ?? 0.08;
+  const minEdge2 = (opts.minEdge ?? hf.cellSize) ** 2;
+  const sampleStep = hf.cellSize / 2;
   const offset = opts.offset ?? 0.04;
   const uvInv = 1 / (opts.uvScale ?? 8);
   const maxTriangles = opts.maxTriangles ?? 200000;
@@ -167,15 +179,30 @@ export function drapeRing(ring: ReadonlyArray<XZPoint>, hf: Heightfield, opts: D
   const KEY = 4194304; // 2^22 vertices per key half: far beyond any ring we drape
   for (let pass = 0; pass < 16 && tris.length / 3 < maxTriangles; pass++) {
     const mids = new Map<number, number>();
+    let splits = 0;
     const mid = (a: number, b: number): number => {
-      const dx = xs[a] - xs[b], dz = zs[a] - zs[b];
-      if (dx * dx + dz * dz <= maxEdge2) return -1;
       const key = a < b ? a * KEY + b : b * KEY + a;
       let m = mids.get(key);
-      if (m === undefined) {
+      if (m !== undefined) return m;
+      const dx = xs[b] - xs[a], dz = zs[b] - zs[a];
+      const len2 = dx * dx + dz * dz;
+      if (len2 <= maxEdge2) {
+        if (tolerance <= 0 || len2 <= minEdge2) { mids.set(key, -1); return -1; }
+        // does the ground under the edge stay within `tolerance` of the straight line between its ends?
+        const ya = hf.heightAt(xs[a], zs[a]), yb = hf.heightAt(xs[b], zs[b]);
+        const n = Math.ceil(Math.sqrt(len2) / sampleStep);
+        let bent = false;
+        for (let k = 1; k < n; k++) {
+          const t = k / n;
+          if (Math.abs(hf.heightAt(xs[a] + dx * t, zs[a] + dz * t) - (ya + (yb - ya) * t)) > tolerance) { bent = true; break; }
+        }
+        if (!bent) { mids.set(key, -1); return -1; }
+      }
+      {
         m = xs.length;
         xs.push((xs[a] + xs[b]) / 2); zs.push((zs[a] + zs[b]) / 2);
         mids.set(key, m);
+        splits++;
       }
       return m;
     };
@@ -199,7 +226,7 @@ export function drapeRing(ring: ReadonlyArray<XZPoint>, hf: Heightfield, opts: D
       next.push(mab, b, mbc, a, mab, mbc, a, mbc, c);
     }
     tris = next;
-    if (mids.size === 0) break;
+    if (splits === 0) break;
   }
 
   const n = xs.length;

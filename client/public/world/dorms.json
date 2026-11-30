@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T18:45:44.271Z",
+ "generatedAt": "2026-11-30T18:47:33.369Z",
  "sources": [
   "https://portal.housing.ucla.edu/OCH-Buildings",
   "https://portal.housing.ucla.edu/university-owned-housing",
@@ -65,7 +65,7 @@
    ],
    "floors": 10,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 37.9 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 37.9 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -142,7 +142,7 @@
    ],
    "floors": 8,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 32 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32 m.",
    "dining": [
     "The Study at Hedrick"
    ],
@@ -214,7 +214,7 @@
    ],
    "floors": 8,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 30.4 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 30.4 m.",
    "dining": [
     "FEAST at Rieber"
    ],
@@ -367,7 +367,7 @@
    ],
    "floors": 8,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 29.3 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 29.3 m.",
    "dining": [],
    "diningNearby": [
     "Bruin Plate (Carnesale Commons)",
@@ -441,7 +441,7 @@
    ],
    "floors": 9,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 32.9 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32.9 m.",
    "dining": [],
    "diningNearby": [
     "Bruin Plate (Carnesale Commons)",
@@ -516,7 +516,7 @@
    ],
    "floors": 8,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 30.7 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 30.7 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -591,7 +591,7 @@
    ],
    "floors": 10,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 36.6 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 36.6 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -820,7 +820,7 @@
    ],
    "floors": 7,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 26.6 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 26.6 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -893,7 +893,7 @@
    ],
    "floors": 7,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 26.6 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 26.6 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -966,7 +966,7 @@
    ],
    "floors": 5,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 18.9 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 18.9 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -1039,7 +1039,7 @@
    ],
    "floors": 5,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 18.9 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 18.9 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -1112,7 +1112,7 @@
    ],
    "floors": 5,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 19 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 19 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -1183,9 +1183,9 @@
      "notes": "Private bathroom each room"
     }
    ],
-   "floors": 4,
+   "floors": 5,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 17.9 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 17.9 m.",
    "dining": [],
    "diningNearby": [
     "De Neve Residential Restaurant (De Neve Commons)"
@@ -1296,7 +1296,7 @@
    ],
    "floors": 9,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 32.9 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32.9 m.",
    "dining": [
     "Rendezvous"
    ],
@@ -1413,7 +1413,7 @@
    ],
    "floors": 9,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 32.4 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32.4 m.",
    "dining": [],
    "diningNearby": [
     "FEAST at Rieber (Rieber Hall)",
@@ -1581,7 +1581,7 @@
    ],
    "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 15.1 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 15.1 m.",
    "dining": [],
    "diningNearby": [
     "Epicuria at Covel (Covel Commons)",
@@ -1655,9 +1655,9 @@
      "notes": "Shared bathroom between two rooms"
     }
    ],
-   "floors": 2,
+   "floors": 3,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 10.4 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 10.4 m.",
    "dining": [
     "Café 1919"
    ],
@@ -1819,7 +1819,7 @@
    ],
    "floors": 3,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 11.4 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 11.4 m.",
    "dining": [],
    "diningNearby": [
     "The Study at Hedrick (Hedrick Hall)"
@@ -1902,9 +1902,9 @@
      "notes": "Shared bathroom between two rooms. Each suite has a common living room and two rooms that share a bathroom."
     }
    ],
-   "floors": 2,
+   "floors": 3,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 10.2 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 10.2 m.",
    "dining": [],
    "diningNearby": [
     "FEAST at Rieber (Rieber Hall)",
@@ -3240,7 +3240,7 @@
    ],
    "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 16.1 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 16.1 m.",
    "dining": [],
    "amenities": [
     "Refrigerator",
@@ -3341,7 +3341,7 @@
    ],
    "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 14.8 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 14.8 m.",
    "dining": [],
    "amenities": [
     "Refrigerator",
@@ -3442,7 +3442,7 @@
    ],
    "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 15.6 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 15.6 m.",
    "dining": [],
    "amenities": [
     "Refrigerator",
@@ -3543,7 +3543,7 @@
    ],
    "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 16.1 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 16.1 m.",
    "dining": [],
    "amenities": [
     "Refrigerator",
@@ -3642,9 +3642,9 @@
      "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
     }
    ],
-   "floors": 3,
+   "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 14.2 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 14.2 m.",
    "dining": [],
    "amenities": [
     "Refrigerator",
@@ -3745,7 +3745,7 @@
    ],
    "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 16.3 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 16.3 m.",
    "dining": [],
    "amenities": [
     "Refrigerator",
@@ -3907,9 +3907,9 @@
      "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
     }
    ],
-   "floors": 3,
+   "floors": 4,
    "floorsSource": "estimate",
-   "floorsNote": "Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m). Height used: 13.9 m.",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 13.9 m.",
    "dining": [],
    "amenities": [
     "Refrigerator",

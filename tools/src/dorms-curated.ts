@@ -114,7 +114,7 @@ const N_DREY = near('The Drey (Olympic Hall)', DREY.evidence);
 
 const SV_SPLIT = ev(WIKI_RAW, /Canyon Point and Delta Terrace consist of solely "plaza shared" rooms[\s\S]{0,200}Courtside, on the other hand, consists of only "plaza private" rooms/);
 const est = (note: string) => ({ value: 0, source: 'estimate' as const, note });
-const HEIGHT_EST = 'Not published by UCLA Housing; estimated as floor(OSM building height / 3.6 m).';
+const HEIGHT_EST = 'Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two.';
 
 const deNeveHouse = (letter: string, osmName: string, way: string): CuratedDorm => ({
   id: `de-neve-${letter.toLowerCase()}`, name: `De Neve Plaza - ${letter}`, shortName: `De Neve ${letter}`, complex: 'De Neve Plaza',

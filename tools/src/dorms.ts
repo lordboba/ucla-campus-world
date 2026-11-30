@@ -361,7 +361,7 @@ async function main() {
       if (c.floors.evidence) { await check(c.floors.evidence, `${c.id} floors`); sources.add(publicUrl(c.floors.evidence.url)); }
       if (c.floors.osmTag && rawTags.size && rawTags.get(c.floors.osmTag[0])?.[c.floors.osmTag[1]] !== String(floors)) throw new Error(`${c.id}: OSM ${c.floors.osmTag.join(' ')} is no longer ${floors}`);
     } else if (apt?.stories) { floors = apt.stories; floorsSource = 'ucla-housing'; floorsNote = `"${apt.stories} story" on the undergraduate apartments page.`; }
-    else if (height != null) { floors = Math.max(1, Math.floor(height / 3.6)); floorsSource = 'estimate'; floorsNote = `${c.floors?.note ?? 'Not published.'} Height used: ${height} m.`; }
+    else if (height != null) { floors = Math.max(1, Math.round(height / 3.8)); floorsSource = 'estimate'; floorsNote = `${c.floors?.note ?? 'Not published.'} Height used: ${height} m.`; }
     else { floors = 1; floorsSource = 'estimate'; floorsNote = 'Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.'; }
 
     // dining / facts
