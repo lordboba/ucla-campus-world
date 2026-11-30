@@ -152,12 +152,16 @@ export interface DormFile { generatedAt: string; sources: string[]; dorms: Dorm[
 
 // ---------------- fun facts (world/facts.json) ----------------
 // Every fact has a source URL on an allow-listed host and passed an independent verification pass.
+// Built by tools/src/facts.ts from data/facts/verified/*.json; places and facts are sorted by id, every place has >= 1 fact.
 export interface FactPlace {
-  id: string;                  // Building.id ("way/1"), or "place/<slug>" for non-building spots (statues, steps, fountains)
+  id: string;                  // Building.id ("way/1"), or "place/<slug>" for non-building spots (statues, steps, fountains),
+                               // for a single room of a building ("place/boelter-3420") and for housing outside the zone
+                               // ("place/off-campus-<Dorm.id>": the marker stands at the zone's bus stop, name ends in "(off campus)")
   name: string;
   zone: ZoneId;
-  pos: XZ;                     // where the marker goes (building entrance/centroid or the spot itself)
-  buildingId?: string;         // Building.id when the place is (in) a building
+  pos: XZ;                     // where the marker goes, always inside Zone.bounds: for a building its entrance pushed ~2 m
+                               // outside the footprint, otherwise the spot itself (OSM position)
+  buildingId?: string;         // Building.id when the place is (in) a building; always set (= id) when id is a Building.id
   dormId?: string;             // Dorm.id when the place is a dorm
   classroomId?: string;        // Classroom.id when the fact is about a specific room (e.g. BOELTER-3420)
 }

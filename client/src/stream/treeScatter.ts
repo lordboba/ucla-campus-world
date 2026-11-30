@@ -2,10 +2,13 @@
 //
 // Rules
 //  - never inside a building footprint (+1.5 m), on a road (half width + 1.5 m), on a path (half width + 0.8 m),
-//    or inside a water / pitch / track / parking / plaza / sand area; at least `minSpacing` from another tree;
+//    or inside a water / pitch / track / parking / plaza / sand area;
 //  - seeded per area id, so the result does not depend on the order of Zone.areas;
 //  - candidates of one area are generated in a fixed sequence and a lower density takes a PREFIX of the accepted
-//    ones: the phone forest is a subset of the laptop forest, which is a subset of the desktop forest;
+//    ones: the phone forest is a subset of the laptop forest, which is a subset of the desktop forest (as long as
+//    `maxTrees` is not hit); where areas overlap a spot belongs to the first area (by id) containing it;
+//  - `minSpacing` holds between trees of the same area and towards mapped trees (trees of two ADJACENT areas may
+//    be closer across the shared border);
 //  - capped (`maxTrees`); mapped trees are always kept first.
 import type { Area, XZ, Zone } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
@@ -149,50 +152,65 @@ export function scatterTrees(zone: Pick<Zone, 'id' | 'buildings' | 'roads' | 'pa
   const max = Math.max(0, Math.floor(opts.maxTrees));
   const xs: number[] = [], zs: number[] = [], ctx: number[] = [];
   const spacing = Math.max(0.5, opts.minSpacing), sp2 = spacing * spacing;
-  const occupied = new Map<string, number[]>();
   const cellOf = (v: number): number => Math.floor(v / spacing);
-  const free = (x: number, z: number): boolean => {
+  type Grid = Map<string, number[]>;
+  const free = (grid: Grid, x: number, z: number): boolean => {
     const cx = cellOf(x), cz = cellOf(z);
     for (let i = cx - 1; i <= cx + 1; i++) for (let j = cz - 1; j <= cz + 1; j++) {
-      const l = occupied.get(`${i},${j}`);
+      const l = grid.get(`${i},${j}`);
       if (l) for (let k = 0; k < l.length; k += 2) if ((l[k] - x) ** 2 + (l[k + 1] - z) ** 2 < sp2) return false;
     }
     return true;
   };
-  const put = (x: number, z: number, c: number): void => {
-    xs.push(x); zs.push(z); ctx.push(c);
+  const mark = (grid: Grid, x: number, z: number): void => {
     const k = `${cellOf(x)},${cellOf(z)}`;
-    const l = occupied.get(k);
-    if (l) l.push(x, z); else occupied.set(k, [x, z]);
+    const l = grid.get(k);
+    if (l) l.push(x, z); else grid.set(k, [x, z]);
   };
 
+  // mapped trees are real: only a building footprint / road / path can veto them, and they ignore the spacing rule
+  const mappedGrid: Grid = new Map();
   for (const t of zone.trees) {
     if (xs.length >= max) break;
     if (!t || !Number.isFinite(t[0]) || !Number.isFinite(t[1])) continue;
-    // mapped trees are real: only a building footprint / road can veto them, and they ignore the spacing rule
     if (exclusion.blocked(t[0], t[1])) continue;
-    put(t[0], t[1], 2);
+    xs.push(t[0]); zs.push(t[1]); ctx.push(2);
+    mark(mappedGrid, t[0], t[1]);
   }
 
-  // areas in a canonical order so the result is independent of the order in the file
+  // Areas in a canonical order so the result is independent of the order in the file. Where areas overlap, a point
+  // belongs to the FIRST area containing it, so no spot is planted twice.
   const areas = zone.areas.filter((a) => (a.kind === 'forest' || a.kind === 'grass') && a.ring.length >= 3)
     .slice().sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  for (const a of areas) {
+  const boxes = areas.map((a) => {
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+    for (const p of a.ring) { if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0]; if (p[1] < minZ) minZ = p[1]; if (p[1] > maxZ) maxZ = p[1]; }
+    return { minX, maxX, minZ, maxZ };
+  });
+  for (let ai = 0; ai < areas.length; ai++) {
     if (xs.length >= max) break;
+    const a = areas[ai], box = boxes[ai];
     const forest = a.kind === 'forest';
     const area = Math.abs(signedArea(a.ring));
     const want = Math.min(forest ? opts.maxPerForest : opts.maxPerGrass, Math.floor(area / Math.max(1, forest ? opts.forestArea : opts.grassArea)));
-    if (!(want > 0)) continue;
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const p of a.ring) { if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0]; if (p[1] < minZ) minZ = p[1]; if (p[1] > maxZ) maxZ = p[1]; }
-    if (!Number.isFinite(minX + maxX + minZ + maxZ)) continue;
+    if (!(want > 0) || !Number.isFinite(box.minX + box.maxX + box.minZ + box.maxZ)) continue;
     const rnd = mulberry32(hashId(a.id) ^ hashId(zone.id) ^ ((opts.seed ?? 0) * 0x9e3779b1));
+    // Whether a candidate is accepted depends only on the zone and on EARLIER candidates of the same area, never on
+    // the density: a smaller `want` therefore yields a prefix of the same sequence (phone trees are a subset of
+    // laptop trees). Spacing is enforced against mapped trees and within the area.
+    const grid: Grid = new Map();
     let placed = 0;
-    // the candidate sequence depends only on the area: a smaller `want` takes a prefix of the same accepted points
     for (let tries = 0; tries < 6000 && placed < want && xs.length < max; tries++) {
-      const x = minX + rnd() * (maxX - minX), z = minZ + rnd() * (maxZ - minZ);
-      if (!pointInRing(x, z, a.ring) || exclusion.blocked(x, z) || !free(x, z)) continue;
-      put(x, z, forest ? 0 : 1);
+      const x = box.minX + rnd() * (box.maxX - box.minX), z = box.minZ + rnd() * (box.maxZ - box.minZ);
+      if (!pointInRing(x, z, a.ring) || exclusion.blocked(x, z) || !free(mappedGrid, x, z) || !free(grid, x, z)) continue;
+      let earlier = false;
+      for (let k = 0; k < ai && !earlier; k++) {
+        const b = boxes[k];
+        earlier = x >= b.minX && x <= b.maxX && z >= b.minZ && z <= b.maxZ && pointInRing(x, z, areas[k].ring);
+      }
+      if (earlier) continue;
+      xs.push(x); zs.push(z); ctx.push(forest ? 0 : 1);
+      mark(grid, x, z);
       placed++;
     }
   }

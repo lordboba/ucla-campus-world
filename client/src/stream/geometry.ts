@@ -40,6 +40,12 @@ export interface ChunkBuildParams {
   doors?: boolean;
   /** LOD 0: bake inner-corner AO into aSurf.y (default true). */
   bakeAO?: boolean;
+  /**
+   * LOD 0: terrain height just outside each entrance, per Building.id, in the order of Building.entrances
+   * (see entranceGroundHeights). The door is put there, clamped to [lowest ground, floor level], so that on a slope
+   * the downhill doors open at grade through the plinth instead of hanging at floor level. Missing: floor level.
+   */
+  entranceY?: Readonly<Record<string, ArrayLike<number>>>;
 }
 
 export interface ChunkGeometry {
@@ -433,13 +439,37 @@ function addRoofLod0(w: Writer, roof: ResolvedRoof, outer: XZ[], holes: XZ[][], 
   }
 }
 
-function addDoors(w: Writer, b: Building, outer: XZ[], holes: XZ[][], baseY: number): void {
+/**
+ * Terrain height 0.8 m outside every entrance of every building (main thread, where the heightfield lives), for
+ * ChunkBuildParams.entranceY. Buildings without usable entrances are omitted.
+ */
+export function entranceGroundHeights(buildings: readonly Building[], groundAt: (x: number, z: number) => number): Record<string, number[]> {
+  const out: Record<string, number[]> = {};
+  for (const b of buildings) {
+    if (!b.entrances || !b.entrances.length) continue;
+    const fp = prepareFootprint(b);
+    if (!fp) continue;
+    out[b.id] = b.entrances.map((e) => {
+      if (!e || !Number.isFinite(e[0]) || !Number.isFinite(e[1])) return NaN;
+      const f = entranceFrame(fp.outer, fp.holes, e);
+      return groundAt(f.x + f.nx * 0.8, f.z + f.nz * 0.8);
+    });
+  }
+  return out;
+}
+
+function addDoors(w: Writer, b: Building, outer: XZ[], holes: XZ[][], floorY: number, groundMin: number, entranceY: ArrayLike<number> | undefined): void {
   const prominent = !!(b.name || b.code);
   const FRAME: readonly [number, number, number] = [0.32, 0.3, 0.3], BLUE: readonly [number, number, number] = [0.035, 0.16, 0.4];
   const WOOD: readonly [number, number, number] = [0.2, 0.11, 0.06], CANOPY: readonly [number, number, number] = [2.6, 1.75, 0.22];
-  for (const e of b.entrances ?? []) {
+  const entrances = b.entrances ?? [];
+  for (let k = 0; k < entrances.length; k++) {
+    const e = entrances[k];
     if (!e || !Number.isFinite(e[0]) || !Number.isFinite(e[1])) continue;
     const f = entranceFrame(outer, holes, e);
+    // at grade when the ground outside is clearly below the floor (a door through the plinth), else at floor level
+    const gy = entranceY ? entranceY[k] : NaN;
+    const baseY = Number.isFinite(gy) && gy < floorY - 0.3 ? Math.max(groundMin, gy) : floorY;
     // local +z = outward normal: (lx, lz) -> (lx * cos + lz * sin, -lx * sin + lz * cos) with sin = nx, cos = nz
     const cos = f.nz, sin = f.nx;
     const dw = prominent ? 2.4 : 1.1, dh = prominent ? 2.7 : 2.1;
@@ -478,7 +508,7 @@ function buildLod0(w: Writer, b: Building, ground: Readonly<Record<string, Build
       addRingWall(w, outer, ext.y0 - ext.plinthHeight, ext.y0, true, base, tint, 0.7, 0.9);
       for (const h of holes) addRingWall(w, h, ext.y0 - ext.plinthHeight, ext.y0, false, base, tint, 0.7, 0.9);
     }
-    if (params.doors !== false) addDoors(w, b, outer, holes, ext.baseY);
+    if (params.doors !== false) addDoors(w, b, outer, holes, ext.baseY, ext.groundMin, params.entranceY ? params.entranceY[b.id] : undefined);
   } else {
     addCap(w, outer, holes, ext.y0, false, base, [0.6, 0.6, 0.6], 0.8);
   }

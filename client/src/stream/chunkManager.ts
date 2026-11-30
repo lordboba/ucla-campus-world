@@ -7,7 +7,7 @@ import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import type { SeatOptions } from '../terrain/seat.ts';
 import { assignBuildings, distanceToChunk, type ChunkInfo } from './chunks.ts';
 import { FadePool, type FadeMaterial } from './fade.ts';
-import { buildingExtent, type BuildLod, type ChunkBuildParams, type ChunkGeometry } from './geometry.ts';
+import { buildingExtent, entranceGroundHeights, type BuildLod, type ChunkBuildParams, type ChunkGeometry } from './geometry.ts';
 import { createGeometrySource, isCancelledJob, type GeometryJob, type GeometrySource } from './geometrySource.ts';
 import { LOD_UNLOADED, loadPriority, selectLod, type Lod, type LodDistances } from './lod.ts';
 import { BudgetScheduler } from './scheduler.ts';
@@ -41,8 +41,13 @@ export interface ChunkManagerOptions {
   hysteresis?: number;
   /** Terrain seating policy: MUST match collision / interiors (see buildingPrisms). */
   seat?: SeatOptions;
+  /**
+   * terrain.groundAt. When given, door meshes are placed at the terrain height just outside each entrance (clamped
+   * to [lowest ground, floor level]) instead of always at floor level. Sampled once in the constructor.
+   */
+  groundAt?: (x: number, z: number) => number;
   /** Extra builder parameters (lod1Windows, doors, bakeAO). */
-  build?: Omit<ChunkBuildParams, 'seat' | 'tileAvg'>;
+  build?: Omit<ChunkBuildParams, 'seat' | 'tileAvg' | 'entranceY'>;
   castShadow?: boolean;
   receiveShadow?: boolean;
 }
@@ -75,6 +80,8 @@ interface ChunkState {
   info: ChunkInfo;
   buildings: Building[];
   ground: Record<string, BuildingGround>;
+  /** Builder parameters of this chunk (shared ones + its entrance heights). */
+  params: ChunkBuildParams;
   minY: number; maxY: number;
   centerX: number; centerZ: number;
   /** LOD the chunk should have (hysteresis applied). */
@@ -133,7 +140,7 @@ export class ChunkManager {
     this.budgetMs = opts.budgetMs ?? (preset === 'phone' ? 1.5 : 2.5);
     this.fadeMs = opts.fadeMs ?? (preset === 'phone' ? 0 : 350);
     this.hysteresis = opts.hysteresis ?? 0.12;
-    this.distances = [opts.lodDistances[0], opts.lodDistances[1], opts.lodDistances[2]];
+    this.distances = sanitiseDistances(opts.lodDistances);
     this.source = opts.source ?? createGeometrySource();
     this.params = { ...(opts.build ?? {}), seat: opts.seat, tileAvg: opts.materials.pixels ? Array.from(opts.materials.pixels.avgColor) : undefined };
     this.group.name = 'stream-buildings';
@@ -158,7 +165,8 @@ export class ChunkManager {
       }
       if (!Number.isFinite(minY)) { minY = 0; maxY = 0; }
       const st: ChunkState = {
-        info, buildings, ground: sub, minY, maxY, centerX: (info.minX + info.maxX) / 2, centerZ: (info.minZ + info.maxZ) / 2,
+        info, buildings, ground: sub, minY, maxY,
+        params: opts.groundAt ? { ...this.params, entranceY: entranceGroundHeights(buildings, opts.groundAt) } : this.params, centerX: (info.minX + info.maxX) / 2, centerZ: (info.minZ + info.maxZ) / 2,
         want: LOD_UNLOADED, shown: null, job: null, jobLod: LOD_UNLOADED, sched: 0, schedLod: LOD_UNLOADED,
         lod2: null, lod2Triangles: 0, fade: null, score: 0,
       };
@@ -168,7 +176,7 @@ export class ChunkManager {
   }
 
   /** Change the LOD distances (quality change). Takes effect on the next update(). */
-  setLodDistances(d: LodDistances): void { this.distances = [d[0], d[1], d[2]]; }
+  setLodDistances(d: LodDistances): void { this.distances = sanitiseDistances(d); }
 
   /** LOD currently displayed for the chunk with this key ('cx,cz'), -1 when nothing is shown. */
   shownLod(key: string): Lod { return this.byKey.get(key)?.shown?.lod ?? LOD_UNLOADED; }
@@ -191,7 +199,10 @@ export class ChunkManager {
     const fl = Math.hypot(d.x, d.z);
     const fx = fl > 1e-4 ? d.x / fl : 0, fz = fl > 1e-4 ? d.z / fl : 0;
     const reprioritise = this.frame % 8 === 0;
-    for (let i = 0; i < this.states.length; i++) {
+    // a camera without a finite position (uninitialised / broken matrix) must not count as "inside every chunk":
+    // keep the current targets, only finish the work already under way
+    const n = Number.isFinite(p.x + p.y + p.z) ? this.states.length : 0;
+    for (let i = 0; i < n; i++) {
       const st = this.states[i];
       const dh = distanceToChunk(st.info, p.x, p.z);
       const dy = p.y > st.maxY ? p.y - st.maxY : p.y < st.minY ? st.minY - p.y : 0;
@@ -231,7 +242,7 @@ export class ChunkManager {
       return;
     }
     const lod = want as BuildLod;
-    const req = { buildings: st.buildings, ground: st.ground, lod, params: this.params };
+    const req = { buildings: st.buildings, ground: st.ground, lod, params: st.params };
     if (this.source.buildSync) {
       // no workers: the build itself is paid from the frame budget
       let verts = 0;
@@ -336,7 +347,7 @@ export class ChunkManager {
   }
 
   private advanceFades(dt: number): void {
-    const step = (dt * 1000) / this.fadeMs;
+    const step = dt > 0 ? (dt * 1000) / this.fadeMs : 0; // NaN / negative dt: no progress (a NaN would freeze the fade for good)
     for (let i = this.fades.length - 1; i >= 0; i--) {
       const f = this.fades[i];
       f.t += step;
@@ -400,3 +411,9 @@ export class ChunkManager {
 }
 
 const EMPTY_GEOMETRY = new THREE.BufferGeometry();
+
+/** NaN / negative thresholds count as 0 and the three are made non-decreasing (Infinity = never coarsen is allowed). */
+function sanitiseDistances(d: LodDistances): [number, number, number] {
+  const a = d[0] > 0 ? d[0] : 0, b = d[1] > a ? d[1] : a, c = d[2] > b ? d[2] : b;
+  return [a, b, c];
+}

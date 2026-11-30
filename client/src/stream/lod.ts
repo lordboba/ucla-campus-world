@@ -24,7 +24,7 @@ export function selectLod(distance: number, current: Lod, distances: LodDistance
   let out = cur;
   while (out < nom) {
     const t = distances[out];
-    if (distance > t * (1 + hysteresis) + margin) out++; else break;
+    if (!(distance <= t * (1 + hysteresis) + margin)) out++; else break; // a NaN threshold counts as 0
   }
   return (out === 3 ? LOD_UNLOADED : out) as Lod;
 }

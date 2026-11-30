@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T18:40:57.916Z",
+  "generatedAt": "2026-11-30T20:26:50.907Z",
   "sources": {
     "generalAssignmentRows": 190,
     "buildingListCodes": 99,
@@ -24,9 +24,12 @@
     "classrooms": 1102,
     "buildings": 92,
     "generalAssignment": 190,
-    "withCapacity": 190,
-    "withFeatures": 190,
-    "capacityConflictsRegistrarVsDts": 4
+    "withCapacity": 726,
+    "withFeatures": 228,
+    "capacityConflictsRegistrarVsDts": 4,
+    "withCapacityNotGeneralAssignment": 536,
+    "withType": 575,
+    "withPhotos": 190
   },
   "photos": {
     "rooms": 190,
@@ -1808,5 +1811,3886 @@
     },
     "problems": []
   },
-  "warnings": []
+  "warnings": [],
+  "socDetail": {
+    "source": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=<term>&classroom=<ClassroomGridSearch option value>",
+    "termsOffered": [
+      "27S",
+      "27W",
+      "26F",
+      "262",
+      "261",
+      "26S",
+      "26W",
+      "25F"
+    ],
+    "termsWithSchedule": [
+      "27W",
+      "26F",
+      "26S",
+      "26W",
+      "25F"
+    ],
+    "termOrder": [
+      "27W",
+      "26F",
+      "26S",
+      "26W",
+      "25F"
+    ],
+    "probeRoom": "MOORE-100",
+    "roomsQueried": 912,
+    "roomsWithoutGridValue": [],
+    "inUse": 551,
+    "withCapacity": 536,
+    "zeroCapacity": [],
+    "withLabel": 385,
+    "withFeatures": 38,
+    "labelCounts": {
+      "Psychology Room": 47,
+      "Law Room": 27,
+      "Chem&Bioch Room": 26,
+      "Med Dean Room": 21,
+      "Film&TV Room": 18,
+      "Mgmt Room": 18,
+      "Nursing Room": 14,
+      "Theater Room": 14,
+      "Art Room": 12,
+      "Earth&Spc Room": 12,
+      "Education Room": 11,
+      "SEAS Dean Room": 10,
+      "Wrld Art&C Room": 9,
+      "Anthropolgy Room": 8,
+      "Music Room": 8,
+      "OBEE Room": 8,
+      "Design Room": 7,
+      "Mech&AE Room": 7,
+      "Pub Pol Rsr Room": 7,
+      "Atmosci Room": 5,
+      "Dentistry Room": 5,
+      "Elec Engr Room": 5,
+      "Arts Dean Room": 4,
+      "Geography Room": 4,
+      "Libr&Info Room": 4,
+      "Math Room": 4,
+      "Near East Room": 4,
+      "Physiol Sci Room": 4,
+      "Art History Room": 3,
+      "Civ&Env En Room": 3,
+      "Economics Room": 3,
+      "Ethnomusic Room": 3,
+      "History Room": 3,
+      "Instruc Dev Room": 3,
+      "Linguistics Room": 3,
+      "Philosophy Room": 3,
+      "Political Room": 3,
+      "Pub Pol De Room": 3,
+      "Biomed Lib Room": 2,
+      "Biomed Phys Room": 2,
+      "Chem Engr Room": 2,
+      "Comp Sci Room": 2,
+      "Fowler Mus Room": 2,
+      "Geophysics Room": 2,
+      "Matrl Sci Room": 2,
+      "Pediatrics Room": 2,
+      "Slavic Room": 2,
+      "Span&Port Room": 2,
+      "Writing Prog Room": 2,
+      "AF ROTC Room": 1,
+      "AP&TESL Room": 1,
+      "Archaeol Inst Room": 1,
+      "Army ROTC Room": 1,
+      "Classics Room": 1,
+      "Jonsson Cntr Room": 1,
+      "Musicolgy Room": 1,
+      "Navy ROTC Room": 1,
+      "Neurbio Room": 1,
+      "Social Wel Room": 1
+    },
+    "labelledGeneralAssignment": [],
+    "hitsByTerm": {
+      "27W": 371,
+      "25F": 25,
+      "26F": 95,
+      "26S": 40,
+      "26W": 20
+    },
+    "headerVsScheduleCapacityMismatch": [],
+    "notInUseInAnyTerm": [
+      "700WWP-1440",
+      "700WWP-A214",
+      "ANDERSON-G503",
+      "BIOSCI-210C",
+      "BIOSCI-401",
+      "BIOSCI-501",
+      "BOELTER-1541",
+      "BOELTER-1762B",
+      "BOELTER-1805",
+      "BOELTER-2808",
+      "BOELTER-3424",
+      "BOELTER-3440",
+      "BOELTER-3551",
+      "BOELTER-3564",
+      "BOELTER-3704",
+      "BOELTER-3770",
+      "BOELTER-5714",
+      "BOELTER-5732K",
+      "BOELTER-6750",
+      "BOELTER-7718",
+      "BOELTER-7745",
+      "BOELTER-8270",
+      "BOELTER-9413",
+      "BOTANY-109",
+      "BOTANY-133",
+      "BOTANY-220",
+      "BOTANY-325",
+      "BOTANY-328",
+      "BOYER-244",
+      "BOYER-344",
+      "BOYER-444",
+      "BOYER-644",
+      "BRADLEY-224",
+      "BRADLEY-OH470",
+      "BROAD-2100B",
+      "BROAD-3246",
+      "BROAD-4258",
+      "BROAD-7260",
+      "BUNCHE-2249",
+      "BUNCHE-3357",
+      "BUNCHE-4289A",
+      "BUNCHE-5391",
+      "BUNCHE-6250",
+      "BUNCHE-6258",
+      "BUNCHE-6265",
+      "BUNCHE-6299",
+      "BUNCHE-6345",
+      "BUNCHE-7386",
+      "BUNCHE-8242",
+      "BUNCHE-10383",
+      "BUNCHE-11372",
+      "BUNCHE-A162",
+      "CAMPBEL-1224",
+      "CAMPBEL-2122B",
+      "CAMPBEL-2210D",
+      "CAMPBEL-2210F",
+      "CAMPBEL-3221",
+      "CAMPBEL-3232",
+      "CARNESL-212A",
+      "CARNESL-218",
+      "CARNESL-SP206",
+      "CLARK-B10",
+      "CNSI-5200",
+      "CNYNPT-F401",
+      "COLLINS-A416",
+      "CORNELL-D303",
+      "CORNELL-D311",
+      "CORNELL-D312",
+      "CORNELL-D414",
+      "COVEL-229",
+      "DENEVE-P115",
+      "DENEVE-P154",
+      "DENEVE-P215K",
+      "DENEVE-P345",
+      "DENEVE-P353B",
+      "DENT-23029",
+      "DENT-A3029",
+      "DENT-A3089",
+      "DODD-67",
+      "DODD-200C",
+      "DODD-325",
+      "DODD-374",
+      "ENGRIV-37124",
+      "ENGRIV-47124",
+      "ENGRIV-48121",
+      "ENGRIV-53125",
+      "ENGRIV-53133",
+      "ENGRIV-63134",
+      "ENGRIV-64132",
+      "ENGRV-1230",
+      "ENGRVI-134A",
+      "ENGRVI-134B",
+      "FACCTR-0SE",
+      "FACTOR-2539",
+      "FACTOR-4662",
+      "FACTOR-5235",
+      "FACTOR-5642",
+      "FERNALD-100",
+      "FOWLER-0DR",
+      "FOWLER-2329A",
+      "FOWLER-A163",
+      "FOWLER-A419",
+      "FRANZ-1229",
+      "FRANZ-1354",
+      "FRANZ-1543",
+      "FRANZ-1571",
+      "FRANZ-2221",
+      "FRANZ-2232",
+      "FRANZ-2322",
+      "FRANZ-2329",
+      "FRANZ-2434",
+      "FRANZ-2527",
+      "FRANZ-2567E",
+      "FRANZ-3165",
+      "FRANZ-3183",
+      "FRANZ-3221",
+      "FRANZ-3243",
+      "FRANZ-3265",
+      "FRANZ-3291",
+      "FRANZ-3316",
+      "FRANZ-3423",
+      "FRANZ-3435",
+      "FRANZ-3534",
+      "FRANZ-3538H",
+      "FRANZ-3587",
+      "FRANZ-3621C",
+      "FRANZ-4427",
+      "FRANZ-4441B",
+      "FRANZ-4537",
+      "FRANZ-4574",
+      "FRANZ-5454",
+      "FRANZ-5461",
+      "FRANZ-5532B",
+      "FRANZ-6423",
+      "FRANZ-6461",
+      "FRANZ-6550",
+      "FRANZ-7425",
+      "FRANZ-7437",
+      "FRANZ-7531",
+      "FRANZ-7626",
+      "FRANZ-8461C",
+      "FRANZ-8581",
+      "FRANZ-A191B",
+      "FRANZ-A225",
+      "FRANZ-A258A",
+      "FRANZ-A461",
+      "FRANZ-A613",
+      "FRANZ-A1283",
+      "FRANZ-B439",
+      "FRANZ-C451",
+      "FRANZ-C533",
+      "GEFFENHL-B13",
+      "GEOLOGY-3614",
+      "GEOLOGY-4680",
+      "GEOLOGY-5638",
+      "GEOLOGY-5681",
+      "GOLD-B208X",
+      "GOLD-B308",
+      "GOLD-B413",
+      "GONDA-5303",
+      "GSEIS-102",
+      "GSEIS-118",
+      "GSEIS-202",
+      "HAINES-102",
+      "HAINES-179",
+      "HAINES-215",
+      "HEDRICK-115",
+      "HEDRICK-134",
+      "HERSHEY-158",
+      "HERSHEY-164",
+      "HERSHEY-168",
+      "HITCH-100",
+      "HITCH-A11",
+      "HLTHSCI-12077D",
+      "HLTHSCI-12077X",
+      "HLTHSCI-13265",
+      "HLTHSCI-17242B",
+      "HLTHSCI-17364",
+      "HLTHSCI-24132",
+      "HLTHSCI-30113",
+      "HLTHSCI-51279",
+      "HLTHSCI-52087",
+      "HLTHSCI-63127",
+      "HLTHSCI-72181",
+      "HLTHSCI-73235",
+      "HLTHSCI-73240",
+      "HLTHSCI-A2342",
+      "JWEST-0GP",
+      "KAPLAN-136",
+      "KAPLAN-304",
+      "KAPLAN-307",
+      "KAPLAN-318",
+      "KAPLAN-350",
+      "KAPLAN-367",
+      "KAPLAN-370",
+      "KAPLAN-372",
+      "KAPLAN-376C",
+      "KAPLAN-A6",
+      "KAPLAN-A82",
+      "KAUFMAN-145",
+      "KNUDSEN-1210",
+      "KNUDSEN-3145L",
+      "KNUDSEN-3171",
+      "KNUDSEN-4134",
+      "KNUDSEN-A146",
+      "KORN-C314",
+      "LAW-2326",
+      "LAW-2484",
+      "LS-1123",
+      "LS-2306",
+      "LS-2325",
+      "LS-2328",
+      "LS-2822",
+      "LS-3309",
+      "LS-3324",
+      "LS-3326",
+      "LS-4114",
+      "LS-4127",
+      "LS-5229",
+      "LS-5312",
+      "LS-5328",
+      "LS-5818",
+      "LS-5826",
+      "LS-5908",
+      "LS-5926",
+      "LS-5929",
+      "MACDNLD-2740",
+      "MACDNLD-3248",
+      "MACGOWN-1154",
+      "MACGOWN-1165",
+      "MACGOWN-2204B",
+      "MACGOWN-2534",
+      "MELNITZ-1446A",
+      "MELNITZ-1462A",
+      "MELNITZ-2457",
+      "MELNITZ-2474",
+      "MELNITZ-2585",
+      "MELNITZ-2589",
+      "MOLSCI-3515",
+      "MOORE-1041",
+      "MOORE-2011A",
+      "MOORE-2137",
+      "MOORE-2320",
+      "MOORE-3026",
+      "MOORE-3120",
+      "MP200-B265",
+      "MP300-1208",
+      "MP300-3200",
+      "MP300-B500",
+      "MS-1000B",
+      "MS-3974",
+      "MS-4202",
+      "MS-5628",
+      "MS-6118",
+      "MS-6943",
+      "MS-7150",
+      "MS-7160",
+      "MS-8361",
+      "MS-8941",
+      "MS-8964",
+      "MS-8983",
+      "MURPHY-1215",
+      "MURPHY-2121",
+      "MURPHY-A316",
+      "MURPHY-A334",
+      "NEUROSC-225X",
+      "NEUROSC-368",
+      "NEUROSC-27200C",
+      "OHRC-301",
+      "OHRC-383",
+      "OHRC-501",
+      "PAB-3326",
+      "PAB-3703",
+      "PAB-4708",
+      "PERLOFF-1118A",
+      "PERLOFF-1243B",
+      "PERLOFF-B309",
+      "POWELL-228",
+      "POWELL-238",
+      "POWELL-285",
+      "POWELL-320C",
+      "PRITZKER-4567",
+      "PRITZKER-5513",
+      "PRITZKER-5567",
+      "PRITZKER-7513",
+      "PRITZKER-7567",
+      "PRITZKER-8509",
+      "PRITZKER-A407B",
+      "PUBAFF-1400",
+      "PUBAFF-2035H",
+      "PUBAFF-3320A",
+      "PUBAFF-3333",
+      "PUBAFF-4240A",
+      "PUBAFF-4317",
+      "PUBAFF-4355",
+      "PUBAFF-4375",
+      "PUBAFF-6232",
+      "PUBAFF-6274",
+      "PUBAFF-6362",
+      "PUBHLT-36070A",
+      "PUBHLT-56059",
+      "PUBHLT-A1125",
+      "PVUB-1400K",
+      "PVUB-2339B",
+      "REED-B106",
+      "REED-C128",
+      "RIEBER-115A",
+      "ROLFE-2125",
+      "ROLFE-2201",
+      "ROLFE-2303",
+      "ROLFE-2310",
+      "ROLFE-2325",
+      "ROLFE-4302",
+      "ROSNFLD-E214",
+      "ROYCE-246B",
+      "ROYCE-268B",
+      "ROYCE-276B",
+      "ROYCE-280A",
+      "ROYCE-306",
+      "ROYCE-332",
+      "ROYCE-332C",
+      "ROYCE-334C",
+      "SAC-B1",
+      "SAC-B3",
+      "SEMEL-17416",
+      "SEMEL-18250",
+      "SEMEL-28181",
+      "SEMEL-28221",
+      "SEMEL-37415",
+      "SEMEL-37417",
+      "SEMEL-B8225",
+      "SEMEL-C8639",
+      "SLICHTR-3871",
+      "SMB-1102F",
+      "SMB-1102M",
+      "SMB-1402",
+      "SMB-1421",
+      "SMB-1535",
+      "SMB-1642B",
+      "SMB-2646",
+      "SPROUL-110A",
+      "WASSRMN-437",
+      "WGYOUNG-1039",
+      "WGYOUNG-2050",
+      "WGYOUNG-3047",
+      "WGYOUNG-3064",
+      "WGYOUNG-3085B",
+      "WGYOUNG-3096",
+      "WGYOUNG-4085F",
+      "WGYOUNG-4335",
+      "WGYOUNG-4336",
+      "WGYOUNG-4340",
+      "WGYOUNG-4341",
+      "WGYOUNG-4346",
+      "WGYOUNG-4350",
+      "WGYOUNG-5076",
+      "WGYOUNG-6096",
+      "WOODEN-2320",
+      "YRL-11360",
+      "YRL-11630L",
+      "YRL-A1713A"
+    ],
+    "incomplete": [],
+    "requests": {
+      "network": 0,
+      "fromCache": 2722,
+      "failed": 0,
+      "unknownPages": 0
+    },
+    "complete": true,
+    "rooms": [
+      {
+        "id": "ANDERSON-G304",
+        "term": "27W",
+        "capacity": 90,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "ANDERSON-G305",
+        "term": "27W",
+        "capacity": 90,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "ANDERSON-G313",
+        "term": "27W",
+        "capacity": 200,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "ANDERSON-G419",
+        "term": "27W",
+        "capacity": 90,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "AU-3517",
+        "term": "25F",
+        "capacity": 40
+      },
+      {
+        "id": "BIOSCI-154",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "BIOSCI-283",
+        "term": "26F",
+        "capacity": 25
+      },
+      {
+        "id": "BIOSCI-301",
+        "term": "26F"
+      },
+      {
+        "id": "BIOSCI-383",
+        "term": "26F",
+        "capacity": 24
+      },
+      {
+        "id": "BIOSCI-483",
+        "term": "26S",
+        "capacity": 12
+      },
+      {
+        "id": "BOELTER-1567",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Civ&Env En Room"
+      },
+      {
+        "id": "BOELTER-3428",
+        "term": "26F",
+        "capacity": 32,
+        "label": "Comp Sci Room"
+      },
+      {
+        "id": "BOELTER-3436",
+        "term": "26F",
+        "capacity": 17,
+        "label": "Comp Sci Room"
+      },
+      {
+        "id": "BOELTER-3760",
+        "term": "27W",
+        "capacity": 29,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "BOELTER-4275",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Civ&Env En Room"
+      },
+      {
+        "id": "BOELTER-4404",
+        "term": "27W",
+        "capacity": 65,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "BOELTER-4760",
+        "term": "27W",
+        "capacity": 70,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "BOELTER-5513",
+        "term": "26W",
+        "capacity": 10,
+        "label": "Chem Engr Room"
+      },
+      {
+        "id": "BOELTER-6288",
+        "term": "26S",
+        "capacity": 16,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "BOELTER-6541",
+        "term": "27W",
+        "capacity": 14,
+        "label": "Chem Engr Room"
+      },
+      {
+        "id": "BOELTER-7702",
+        "term": "27W",
+        "capacity": 30,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "BOELTER-7730",
+        "term": "26W",
+        "capacity": 15
+      },
+      {
+        "id": "BOELTER-7731",
+        "term": "26W",
+        "capacity": 15
+      },
+      {
+        "id": "BOELTER-7732",
+        "term": "27W",
+        "capacity": 15
+      },
+      {
+        "id": "BOELTER-7736",
+        "term": "27W",
+        "capacity": 15
+      },
+      {
+        "id": "BOELTER-7737",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Civ&Env En Room"
+      },
+      {
+        "id": "BOELTER-7738",
+        "term": "27W",
+        "capacity": 15
+      },
+      {
+        "id": "BOELTER-7750",
+        "term": "25F",
+        "capacity": 24
+      },
+      {
+        "id": "BOELTER-8251",
+        "term": "25F",
+        "capacity": 29
+      },
+      {
+        "id": "BOELTER-8436",
+        "term": "27W",
+        "capacity": 13
+      },
+      {
+        "id": "BOELTER-8437",
+        "term": "26W",
+        "capacity": 48,
+        "label": "Biomed Lib Room"
+      },
+      {
+        "id": "BOELTER-8500",
+        "term": "27W",
+        "capacity": 60,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "BOTANY-107",
+        "term": "27W",
+        "capacity": 24,
+        "label": "OBEE Room"
+      },
+      {
+        "id": "BOTANY-108",
+        "term": "27W",
+        "capacity": 24,
+        "label": "OBEE Room"
+      },
+      {
+        "id": "BOYER-130",
+        "term": "27W",
+        "capacity": 22
+      },
+      {
+        "id": "BOYER-159",
+        "term": "27W",
+        "capacity": 32
+      },
+      {
+        "id": "BOYER-529",
+        "term": "26S",
+        "capacity": 36
+      },
+      {
+        "id": "BRADLEY-300",
+        "term": "25F",
+        "capacity": 250
+      },
+      {
+        "id": "BROAD-1131",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Arts Dean Room"
+      },
+      {
+        "id": "BROAD-1145",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-1250",
+        "term": "26F",
+        "capacity": 150,
+        "label": "Design Room"
+      },
+      {
+        "id": "BROAD-1256",
+        "term": "27W",
+        "capacity": 150,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-1275",
+        "term": "27W",
+        "capacity": 145,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-2101",
+        "term": "27W",
+        "capacity": 3,
+        "label": "Arts Dean Room"
+      },
+      {
+        "id": "BROAD-2122",
+        "term": "27W",
+        "capacity": 50,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-2135",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-2250",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Design Room"
+      },
+      {
+        "id": "BROAD-3261",
+        "term": "27W",
+        "capacity": 4,
+        "label": "Design Room"
+      },
+      {
+        "id": "BROAD-4220",
+        "term": "27W",
+        "capacity": 67,
+        "label": "Design Room"
+      },
+      {
+        "id": "BROAD-4230",
+        "term": "27W",
+        "capacity": 68,
+        "label": "Design Room"
+      },
+      {
+        "id": "BROAD-4240",
+        "term": "27W",
+        "capacity": 68,
+        "label": "Design Room"
+      },
+      {
+        "id": "BROAD-4250",
+        "term": "27W",
+        "capacity": 68,
+        "label": "Design Room"
+      },
+      {
+        "id": "BROAD-6220",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-6230",
+        "term": "26S",
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-6250",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-6260",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-7230",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-7240",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Art Room"
+      },
+      {
+        "id": "BROAD-7250",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Art Room"
+      },
+      {
+        "id": "BUNCHE-1221B",
+        "term": "27W",
+        "capacity": 60,
+        "label": "Geography Room"
+      },
+      {
+        "id": "BUNCHE-1221D",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Geography Room"
+      },
+      {
+        "id": "BUNCHE-1261",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Geography Room",
+        "features": [
+          "Overhead Projector-Installed"
+        ]
+      },
+      {
+        "id": "BUNCHE-2221E",
+        "term": "27W",
+        "capacity": 50,
+        "label": "Economics Room",
+        "features": [
+          "Comp Projector(800X600)-Capable",
+          "Gacnet - Backbone Hookup",
+          "Overhead Projector-Installed",
+          "Projection Screen",
+          "35Mm Slide Projector-Capable",
+          "Video Projector Vhs/Ld-Capable"
+        ]
+      },
+      {
+        "id": "BUNCHE-4276",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Political Room"
+      },
+      {
+        "id": "BUNCHE-4280",
+        "term": "26F",
+        "capacity": 10,
+        "label": "Political Room"
+      },
+      {
+        "id": "BUNCHE-4357",
+        "term": "27W",
+        "capacity": 46,
+        "label": "Political Room"
+      },
+      {
+        "id": "BUNCHE-5288",
+        "term": "27W",
+        "capacity": 20,
+        "label": "History Room"
+      },
+      {
+        "id": "BUNCHE-6275",
+        "term": "26F",
+        "capacity": 60,
+        "label": "History Room"
+      },
+      {
+        "id": "BUNCHE-6339",
+        "term": "25F",
+        "capacity": 15,
+        "label": "History Room"
+      },
+      {
+        "id": "BUNCHE-9294",
+        "term": "27W",
+        "capacity": 18,
+        "label": "Economics Room"
+      },
+      {
+        "id": "BUNCHE-9383",
+        "term": "27W",
+        "capacity": 34,
+        "label": "Economics Room"
+      },
+      {
+        "id": "BUNCHE-A163",
+        "term": "27W",
+        "capacity": 100,
+        "label": "Geography Room",
+        "features": [
+          "Overhead Projector-Installed",
+          "Projection Screen",
+          "35Mm Slide Projector-Capable"
+        ]
+      },
+      {
+        "id": "CAMPBEL-2101K",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Linguistics Room"
+      },
+      {
+        "id": "CAMPBEL-2122A",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Linguistics Room"
+      },
+      {
+        "id": "CAMPBEL-3103D",
+        "term": "27W",
+        "capacity": 6,
+        "label": "Linguistics Room"
+      },
+      {
+        "id": "CNSI-146",
+        "term": "26F",
+        "features": [
+          "Air Conditioning",
+          "Mono Capabilities-Installed",
+          "Auditorium Setting",
+          "Chalkboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Media Equipment",
+          "Microphone-Installed",
+          "Overhead Projector-Installed",
+          "Projection Screen",
+          "35Mm Slide Projector-Capable",
+          "Vhs Deck-Installed",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "CNSI-3141",
+        "term": "27W",
+        "capacity": 32,
+        "features": [
+          "Air Conditioning",
+          "Mono Capabilities-Installed",
+          "Auditorium Setting",
+          "Chalkboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Media Equipment",
+          "Microphone-Installed",
+          "Overhead Projector-Installed",
+          "Projection Screen",
+          "35Mm Slide Projector-Capable",
+          "Vhs Deck-Installed",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "COLLINS-A201",
+        "term": "26W",
+        "capacity": 75,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "COLLINS-A301",
+        "term": "27W",
+        "capacity": 75,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "CORNELL-D301",
+        "term": "27W",
+        "capacity": 72,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "CORNELL-D307",
+        "term": "27W",
+        "capacity": 46,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "CORNELL-D310",
+        "term": "27W",
+        "capacity": 46,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "CORNELL-D313",
+        "term": "27W",
+        "capacity": 72,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "COVEL-210",
+        "term": "27W",
+        "capacity": 9
+      },
+      {
+        "id": "COVEL-218",
+        "term": "27W",
+        "capacity": 9
+      },
+      {
+        "id": "COVEL-225",
+        "term": "27W",
+        "capacity": 25
+      },
+      {
+        "id": "COVEL-307",
+        "term": "26S",
+        "capacity": 27
+      },
+      {
+        "id": "COVEL-319A",
+        "term": "27W",
+        "capacity": 40
+      },
+      {
+        "id": "DENEVE-P349",
+        "term": "27W",
+        "capacity": 25
+      },
+      {
+        "id": "DENEVE-P350",
+        "term": "27W",
+        "capacity": 477
+      },
+      {
+        "id": "DENT-13041",
+        "term": "26S",
+        "capacity": 105,
+        "label": "Dentistry Room"
+      },
+      {
+        "id": "DENT-A3011",
+        "term": "26S",
+        "capacity": 20,
+        "label": "Dentistry Room"
+      },
+      {
+        "id": "DENT-B148",
+        "term": "26F",
+        "capacity": 38,
+        "label": "Dentistry Room"
+      },
+      {
+        "id": "DENT-B3020",
+        "term": "26F",
+        "capacity": 85,
+        "label": "Dentistry Room"
+      },
+      {
+        "id": "DODD-52",
+        "term": "27W",
+        "capacity": 26,
+        "label": "Art History Room"
+      },
+      {
+        "id": "DODD-220",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Art History Room"
+      },
+      {
+        "id": "DODD-232",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "DODD-247",
+        "term": "27W",
+        "capacity": 30
+      },
+      {
+        "id": "DODD-248",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Classics Room"
+      },
+      {
+        "id": "DODD-275",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Art History Room"
+      },
+      {
+        "id": "DODD-300C",
+        "term": "27W",
+        "capacity": 14,
+        "label": "Philosophy Room"
+      },
+      {
+        "id": "DODD-321",
+        "term": "27W",
+        "capacity": 38,
+        "label": "Philosophy Room"
+      },
+      {
+        "id": "DODD-399",
+        "term": "25F",
+        "capacity": 19,
+        "label": "Philosophy Room"
+      },
+      {
+        "id": "EMLNTZ-302E",
+        "term": "27W",
+        "capacity": 10
+      },
+      {
+        "id": "EMLNTZ-303A",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Arts Dean Room"
+      },
+      {
+        "id": "EMLNTZ-314B",
+        "term": "27W",
+        "capacity": 2
+      },
+      {
+        "id": "ENGRIV-14118",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Mech&AE Room"
+      },
+      {
+        "id": "ENGRIV-14131B",
+        "term": "26F",
+        "capacity": 1,
+        "label": "Elec Engr Room"
+      },
+      {
+        "id": "ENGRIV-15139",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Mech&AE Room"
+      },
+      {
+        "id": "ENGRIV-18132",
+        "term": "27W",
+        "capacity": 3,
+        "label": "Elec Engr Room"
+      },
+      {
+        "id": "ENGRIV-18132J",
+        "term": "27W",
+        "capacity": 5,
+        "label": "Elec Engr Room"
+      },
+      {
+        "id": "ENGRIV-33128",
+        "term": "26S",
+        "capacity": 8,
+        "label": "Mech&AE Room"
+      },
+      {
+        "id": "ENGRIV-38138",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Mech&AE Room"
+      },
+      {
+        "id": "ENGRIV-38138A",
+        "term": "27W",
+        "capacity": 67,
+        "label": "Mech&AE Room"
+      },
+      {
+        "id": "ENGRIV-43116",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Mech&AE Room"
+      },
+      {
+        "id": "ENGRIV-44110",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Elec Engr Room"
+      },
+      {
+        "id": "ENGRIV-44116",
+        "term": "26S",
+        "capacity": 20,
+        "label": "Mech&AE Room"
+      },
+      {
+        "id": "ENGRIV-54134",
+        "term": "27W",
+        "capacity": 60,
+        "label": "Elec Engr Room"
+      },
+      {
+        "id": "ENGRV-1010",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Matrl Sci Room"
+      },
+      {
+        "id": "ENGRV-2101",
+        "term": "27W",
+        "capacity": 60,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "ENGRV-3129",
+        "term": "26S",
+        "capacity": 30,
+        "label": "Matrl Sci Room"
+      },
+      {
+        "id": "ENGRV-4101",
+        "term": "27W",
+        "capacity": 50
+      },
+      {
+        "id": "ENGRV-5101",
+        "term": "27W",
+        "capacity": 50
+      },
+      {
+        "id": "ENGRVI-134",
+        "term": "27W",
+        "capacity": 100,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "ENGRVI-ML0C",
+        "term": "27W",
+        "capacity": 302,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "ENTRPNR-C301",
+        "term": "27W",
+        "capacity": 66,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "ENTRPNR-C303",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "ENTRPNR-C314",
+        "term": "27W",
+        "capacity": 420,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "ENTRPNR-C315",
+        "term": "27W",
+        "capacity": 66,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "FACTOR-2648",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-3148",
+        "term": "27W",
+        "capacity": 9,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-3250",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-3637",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-3648",
+        "term": "27W",
+        "capacity": 60,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-4145",
+        "term": "25F",
+        "capacity": 5,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-4147A",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-4650",
+        "term": "27W",
+        "capacity": 35,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-5150",
+        "term": "26S",
+        "capacity": 16,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-5242",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-5255",
+        "term": "25F",
+        "capacity": 51,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-5636",
+        "term": "26S",
+        "capacity": 8,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-5638",
+        "term": "26S",
+        "capacity": 8,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FACTOR-A660A",
+        "term": "27W",
+        "capacity": 172,
+        "label": "Nursing Room"
+      },
+      {
+        "id": "FOWLER-1459",
+        "term": "26W",
+        "capacity": 20,
+        "label": "Fowler Mus Room"
+      },
+      {
+        "id": "FOWLER-2450",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Fowler Mus Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "FOWLER-A222",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Archaeol Inst Room"
+      },
+      {
+        "id": "FOWLER-A312",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "FOWLER-A322",
+        "term": "26F",
+        "capacity": 1,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "FOWLER-A410",
+        "term": "26W",
+        "capacity": 1,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "FRANZ-1283",
+        "term": "26F",
+        "capacity": 20,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-2180",
+        "term": "26F",
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-2220",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-2227",
+        "term": "26F",
+        "capacity": 13,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-2268",
+        "term": "26F",
+        "capacity": 15,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-2279B",
+        "term": "25F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-3205",
+        "term": "26S",
+        "capacity": 3,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-3257",
+        "term": "26F",
+        "capacity": 1,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-3258",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-3290",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-3312",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-3351",
+        "term": "27W",
+        "capacity": 28,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-A258",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-A279",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-A332",
+        "term": "25F",
+        "capacity": 23,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-A347",
+        "term": "26F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-A456",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "FRANZ-C554",
+        "term": "26W",
+        "capacity": 1,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "GEFFENHL-113",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "GEFFENHL-148",
+        "term": "26F",
+        "capacity": 70,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "GEFFENHL-150",
+        "term": "25F",
+        "capacity": 70,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "GEFFENHL-207",
+        "term": "26F",
+        "capacity": 20,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "GEOLOGY-1707",
+        "term": "27W",
+        "capacity": 6,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-3645",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-3657",
+        "term": "26F",
+        "capacity": 40,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-3814",
+        "term": "26F",
+        "capacity": 4,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-3820",
+        "term": "27W",
+        "capacity": 75,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-4641",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-4653",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-4677",
+        "term": "27W",
+        "capacity": 28,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-4691",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-5644",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-5655",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GEOLOGY-B707",
+        "term": "26S",
+        "capacity": 1,
+        "label": "Earth&Spc Room"
+      },
+      {
+        "id": "GOLD-B117",
+        "term": "27W",
+        "capacity": 72,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "GOLD-B301",
+        "term": "27W",
+        "capacity": 66,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "GOLD-B312",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "GOLD-B313",
+        "term": "27W",
+        "capacity": 66,
+        "label": "Mgmt Room"
+      },
+      {
+        "id": "GONDA-1357",
+        "term": "27W",
+        "capacity": 62,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "GONDA-2303",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "GONDA-3303",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "GONDA-4303",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "GONDA-6303",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "GSEIS-111",
+        "term": "27W",
+        "capacity": 48,
+        "label": "Libr&Info Room"
+      },
+      {
+        "id": "GSEIS-121",
+        "term": "27W",
+        "capacity": 32,
+        "label": "Libr&Info Room"
+      },
+      {
+        "id": "GSEIS-228",
+        "term": "26F",
+        "capacity": 16,
+        "label": "Libr&Info Room"
+      },
+      {
+        "id": "GSEIS-245",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Libr&Info Room"
+      },
+      {
+        "id": "HAINES-153",
+        "term": "26S",
+        "capacity": 30
+      },
+      {
+        "id": "HAINES-279",
+        "term": "27W",
+        "capacity": 32
+      },
+      {
+        "id": "HAINES-310",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "HAINES-314",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "HAINES-332",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "HAINES-350",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "HAINES-352",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Anthropolgy Room"
+      },
+      {
+        "id": "HAINES-A33",
+        "term": "27W",
+        "capacity": 10,
+        "features": [
+          "Chalkboard",
+          "Whiteboard",
+          "Gacnet - Backbone Hookup",
+          "Video Monitor Vhs/Installed",
+          "Overhead Projector-Installed",
+          "Seminar Setting",
+          "Vhs Deck-Installed",
+          "Windows"
+        ]
+      },
+      {
+        "id": "HAINES-A37",
+        "term": "27W",
+        "capacity": 15,
+        "features": [
+          "Chalkboard",
+          "Whiteboard",
+          "Gacnet - Backbone Hookup",
+          "Video Monitor Vhs/Installed",
+          "Overhead Projector-Installed",
+          "Seminar Setting",
+          "Vhs Deck-Installed",
+          "Windows"
+        ]
+      },
+      {
+        "id": "HERSHEY-148",
+        "term": "27W",
+        "capacity": 24,
+        "label": "OBEE Room",
+        "features": [
+          "Chalkboard",
+          "Movable Tablet Arm Chairs",
+          "Video Monitor Vhs/Installed",
+          "Overhead Projector-Installed",
+          "Vhs Deck-Installed"
+        ]
+      },
+      {
+        "id": "HERSHEY-150",
+        "term": "27W",
+        "capacity": 65,
+        "features": [
+          "Chalkboard",
+          "Movable Tablet Arm Chairs",
+          "Video Monitor Vhs/Installed",
+          "Overhead Projector-Installed",
+          "Vhs Deck-Installed"
+        ]
+      },
+      {
+        "id": "HLTHSCI-12077Q",
+        "term": "26W",
+        "capacity": 35,
+        "label": "Biomed Lib Room"
+      },
+      {
+        "id": "HLTHSCI-13105A",
+        "term": "27W",
+        "capacity": 131,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-14214U",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-16145",
+        "term": "26F",
+        "capacity": 15,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-16154",
+        "term": "25F",
+        "capacity": 20,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-17187",
+        "term": "25F",
+        "capacity": 30,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-17256",
+        "term": "26S",
+        "capacity": 20,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-17323",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-22096",
+        "term": "26F",
+        "capacity": 10
+      },
+      {
+        "id": "HLTHSCI-23105A",
+        "term": "27W",
+        "capacity": 134,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-33105A",
+        "term": "27W",
+        "capacity": 122
+      },
+      {
+        "id": "HLTHSCI-33245",
+        "term": "26S",
+        "capacity": 20,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-43105A",
+        "term": "27W",
+        "capacity": 117
+      },
+      {
+        "id": "HLTHSCI-53105A",
+        "term": "25F",
+        "capacity": 160,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-63105A",
+        "term": "27W",
+        "capacity": 216,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-63214",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Neurbio Room"
+      },
+      {
+        "id": "HLTHSCI-73105A",
+        "term": "27W",
+        "capacity": 214,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "HLTHSCI-73167A",
+        "term": "27W",
+        "capacity": 132
+      },
+      {
+        "id": "HLTHSCI-A2125",
+        "term": "26S",
+        "capacity": 20,
+        "label": "Jonsson Cntr Room"
+      },
+      {
+        "id": "HLTHSCI-B2161",
+        "term": "26S",
+        "capacity": 35,
+        "label": "Biomed Phys Room"
+      },
+      {
+        "id": "HLTHSCI-B8225",
+        "term": "26S",
+        "capacity": 30
+      },
+      {
+        "id": "HLTHSCI-BH173",
+        "term": "26F",
+        "capacity": 100
+      },
+      {
+        "id": "HLTHSCI-BL420",
+        "term": "26F",
+        "capacity": 21,
+        "label": "Biomed Phys Room"
+      },
+      {
+        "id": "HLTHSCI-BO148",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Dentistry Room"
+      },
+      {
+        "id": "HLTHSCI-IP151",
+        "term": "26F",
+        "capacity": 100,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "JSEI-0AU",
+        "term": "27W",
+        "capacity": 100
+      },
+      {
+        "id": "JWEST-0FR",
+        "term": "26W",
+        "capacity": 75
+      },
+      {
+        "id": "KAPLAN-109",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Writing Prog Room"
+      },
+      {
+        "id": "KAPLAN-126A",
+        "term": "27W",
+        "capacity": 6,
+        "label": "Writing Prog Room"
+      },
+      {
+        "id": "KAPLAN-222B",
+        "term": "27W",
+        "capacity": 13
+      },
+      {
+        "id": "KAPLAN-305",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Slavic Room"
+      },
+      {
+        "id": "KAPLAN-311",
+        "term": "27W",
+        "capacity": 18,
+        "label": "Slavic Room"
+      },
+      {
+        "id": "KAPLAN-348",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "KAPLAN-365",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Near East Room"
+      },
+      {
+        "id": "KAPLAN-380",
+        "term": "26S",
+        "label": "Near East Room"
+      },
+      {
+        "id": "KAPLAN-396",
+        "term": "26W",
+        "label": "Near East Room"
+      },
+      {
+        "id": "KAPLAN-398",
+        "term": "27W",
+        "capacity": 4,
+        "label": "Near East Room"
+      },
+      {
+        "id": "KAUFMAN-160",
+        "term": "26F",
+        "capacity": 16,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-180",
+        "term": "26W",
+        "capacity": 20,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-200",
+        "term": "27W",
+        "capacity": 303,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-208",
+        "term": "27W",
+        "capacity": 66,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-214",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-230",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-240",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-250",
+        "term": "26W",
+        "capacity": 20,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KAUFMAN-1000",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Wrld Art&C Room"
+      },
+      {
+        "id": "KNUDSEN-1116",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "KNUDSEN-1134",
+        "term": "27W",
+        "capacity": 22
+      },
+      {
+        "id": "KNUDSEN-1152",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "KNUDSEN-1238",
+        "term": "27W",
+        "capacity": 15
+      },
+      {
+        "id": "KNUDSEN-2115",
+        "term": "27W",
+        "capacity": 22
+      },
+      {
+        "id": "KNUDSEN-2122",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "KNUDSEN-2136",
+        "term": "27W",
+        "capacity": 3
+      },
+      {
+        "id": "KNUDSEN-4173",
+        "term": "26F",
+        "capacity": 6
+      },
+      {
+        "id": "KNUDSEN-6107",
+        "term": "27W",
+        "capacity": 48
+      },
+      {
+        "id": "KNUDSEN-6129",
+        "term": "25F",
+        "capacity": 12
+      },
+      {
+        "id": "KNUDSEN-A137",
+        "term": "27W",
+        "capacity": 5
+      },
+      {
+        "id": "LAKRETZ-300A",
+        "term": "27W",
+        "capacity": 10,
+        "features": [
+          "Chalkboard",
+          "Whiteboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Media Equipment",
+          "Projection Screen",
+          "Seminar Setting",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "LAKRETZ-300F",
+        "term": "26W",
+        "capacity": 14,
+        "features": [
+          "Chalkboard",
+          "Whiteboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Media Equipment",
+          "Projection Screen",
+          "Seminar Setting",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "LAW-1102",
+        "term": "26F",
+        "capacity": 12,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1310",
+        "term": "26F",
+        "capacity": 72,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1314",
+        "term": "26F",
+        "capacity": 45,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1327",
+        "term": "26F",
+        "capacity": 58,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1337",
+        "term": "26F",
+        "capacity": 58,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1347",
+        "term": "26F",
+        "capacity": 170,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1357",
+        "term": "26F",
+        "capacity": 150,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1420",
+        "term": "26F",
+        "capacity": 90,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1430",
+        "term": "26F",
+        "capacity": 85,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1447",
+        "term": "26F",
+        "capacity": 90,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-1457",
+        "term": "26F",
+        "capacity": 90,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2357",
+        "term": "26F",
+        "capacity": 40,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2442",
+        "term": "26F",
+        "capacity": 17,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2448",
+        "term": "26F",
+        "capacity": 45,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2467",
+        "term": "26F",
+        "capacity": 40,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2473",
+        "term": "26F",
+        "capacity": 12,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2476",
+        "term": "26F",
+        "capacity": 5,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2477",
+        "term": "26F",
+        "capacity": 18,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2480",
+        "term": "26S",
+        "capacity": 5,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-2483",
+        "term": "26F",
+        "capacity": 18,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-3211A",
+        "term": "26F",
+        "capacity": 16,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-3393",
+        "term": "26F",
+        "capacity": 16,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-3467",
+        "term": "26F",
+        "capacity": 40,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-3473",
+        "term": "26F",
+        "capacity": 40,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-3483",
+        "term": "26F",
+        "capacity": 12,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-3484",
+        "term": "26F",
+        "capacity": 12,
+        "label": "Law Room"
+      },
+      {
+        "id": "LAW-A122",
+        "term": "26S",
+        "capacity": 32,
+        "label": "Law Room"
+      },
+      {
+        "id": "LKGP-100",
+        "term": "27W",
+        "capacity": 24,
+        "features": [
+          "Chalkboard",
+          "Whiteboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Media Equipment",
+          "Projection Screen",
+          "Seminar Setting",
+          "Vhs Deck-Installed",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "LKGP-101",
+        "term": "27W",
+        "capacity": 24,
+        "features": [
+          "Chalkboard",
+          "Whiteboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Media Equipment",
+          "Projection Screen",
+          "Seminar Setting",
+          "Vhs Deck-Installed",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "LS-1111",
+        "term": "26W",
+        "capacity": 1,
+        "label": "OBEE Room"
+      },
+      {
+        "id": "LS-1113",
+        "term": "27W",
+        "capacity": 24,
+        "label": "OBEE Room"
+      },
+      {
+        "id": "LS-1230",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Physiol Sci Room"
+      },
+      {
+        "id": "LS-1315",
+        "term": "27W",
+        "capacity": 24,
+        "label": "OBEE Room"
+      },
+      {
+        "id": "LS-1362",
+        "term": "26S",
+        "capacity": 24
+      },
+      {
+        "id": "LS-2127",
+        "term": "27W",
+        "capacity": 28
+      },
+      {
+        "id": "LS-2226",
+        "term": "26W",
+        "capacity": 22
+      },
+      {
+        "id": "LS-2320",
+        "term": "27W",
+        "capacity": 80
+      },
+      {
+        "id": "LS-2335",
+        "term": "27W",
+        "capacity": 10
+      },
+      {
+        "id": "LS-2365",
+        "term": "26W",
+        "capacity": 24
+      },
+      {
+        "id": "LS-3314",
+        "term": "26S",
+        "capacity": 20
+      },
+      {
+        "id": "LS-3836",
+        "term": "26F",
+        "capacity": 30
+      },
+      {
+        "id": "LS-5236",
+        "term": "27W",
+        "capacity": 18
+      },
+      {
+        "id": "LS-5309",
+        "term": "27W",
+        "capacity": 24,
+        "label": "OBEE Room"
+      },
+      {
+        "id": "LS-5323",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Physiol Sci Room"
+      },
+      {
+        "id": "LS-A830",
+        "term": "27W",
+        "capacity": 16,
+        "label": "Physiol Sci Room"
+      },
+      {
+        "id": "MACDNLD-1441",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "MACGOWN-1167",
+        "term": "25F"
+      },
+      {
+        "id": "MACGOWN-1200B",
+        "term": "27W",
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-1220",
+        "term": "27W",
+        "capacity": 60,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-1330",
+        "term": "27W",
+        "capacity": 60,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-1340",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-1350",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-2203",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-2217",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-2310B",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-2310C",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-2330",
+        "term": "27W",
+        "capacity": 35,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MACGOWN-3312",
+        "term": "26F",
+        "capacity": 15,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MCGWNE-101",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MCGWNE-102",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MCGWNE-103",
+        "term": "27W",
+        "capacity": 25
+      },
+      {
+        "id": "MDCC-12407",
+        "term": "27W",
+        "label": "Pediatrics Room"
+      },
+      {
+        "id": "MDCC-A2342",
+        "term": "27W",
+        "capacity": 112,
+        "label": "Pediatrics Room"
+      },
+      {
+        "id": "MELNITZ-1409",
+        "term": "27W",
+        "capacity": 270,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-1410A",
+        "term": "27W",
+        "capacity": 35,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-1422A",
+        "term": "27W",
+        "capacity": 50,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-1439A",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-1441",
+        "term": "27W",
+        "capacity": 14,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-1451B",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-1470",
+        "term": "26F",
+        "capacity": 20,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-1473A",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Theater Room"
+      },
+      {
+        "id": "MELNITZ-2410",
+        "term": "27W",
+        "capacity": 16,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2471",
+        "term": "26F",
+        "capacity": 15,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2479",
+        "term": "27W",
+        "capacity": 8,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2487",
+        "term": "27W",
+        "capacity": 13,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2534",
+        "term": "27W",
+        "capacity": 57,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2536",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2544",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2558",
+        "term": "27W",
+        "capacity": 16,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2568B",
+        "term": "27W",
+        "capacity": 35,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-2586B",
+        "term": "27W",
+        "capacity": 32,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MELNITZ-A405",
+        "term": "26S",
+        "capacity": 2,
+        "label": "Film&TV Room"
+      },
+      {
+        "id": "MNOUKIAN-1208",
+        "term": "26S",
+        "capacity": 20
+      },
+      {
+        "id": "MOLSCI-1434",
+        "term": "27W",
+        "capacity": 1,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "MOLSCI-1601",
+        "term": "27W",
+        "capacity": 30
+      },
+      {
+        "id": "MOLSCI-3440",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "MOLSCI-5241",
+        "term": "27W",
+        "capacity": 1,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "MOORE-1048",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-2016",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Education Room"
+      },
+      {
+        "id": "MOORE-2120",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-2140",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-3021",
+        "term": "27W",
+        "capacity": 18,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-3027",
+        "term": "27W",
+        "capacity": 45,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-3030",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-3034",
+        "term": "26S",
+        "capacity": 14,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-3140",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MOORE-3320",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Education Room"
+      },
+      {
+        "id": "MOORE-3340",
+        "term": "26F",
+        "capacity": 100,
+        "label": "Education Room",
+        "features": [
+          "Whiteboard"
+        ]
+      },
+      {
+        "id": "MS-2000",
+        "term": "27W",
+        "capacity": 109,
+        "label": "Math Room"
+      },
+      {
+        "id": "MS-2915",
+        "term": "27W",
+        "capacity": 9,
+        "label": "SEAS Dean Room"
+      },
+      {
+        "id": "MS-6221",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Math Room"
+      },
+      {
+        "id": "MS-6620",
+        "term": "26F",
+        "capacity": 40,
+        "label": "Math Room"
+      },
+      {
+        "id": "MS-6627",
+        "term": "27W",
+        "capacity": 50,
+        "label": "Math Room"
+      },
+      {
+        "id": "MS-7101",
+        "term": "27W",
+        "capacity": 21,
+        "label": "Atmosci Room"
+      },
+      {
+        "id": "MS-7121",
+        "term": "27W",
+        "capacity": 16,
+        "label": "Atmosci Room"
+      },
+      {
+        "id": "MS-7124",
+        "term": "27W",
+        "capacity": 17,
+        "label": "Atmosci Room"
+      },
+      {
+        "id": "MS-7124A",
+        "term": "27W",
+        "capacity": 17,
+        "label": "Atmosci Room"
+      },
+      {
+        "id": "MS-7124B",
+        "term": "27W",
+        "capacity": 17,
+        "label": "Atmosci Room"
+      },
+      {
+        "id": "MURPHY-3312",
+        "term": "26S"
+      },
+      {
+        "id": "NEUROSC-132",
+        "term": "26F",
+        "capacity": 239,
+        "label": "Med Dean Room"
+      },
+      {
+        "id": "NWAUD-101A",
+        "term": "27W",
+        "capacity": 350
+      },
+      {
+        "id": "OHRC-401",
+        "term": "26F",
+        "capacity": 12
+      },
+      {
+        "id": "OLYMPIC-470",
+        "term": "26S",
+        "capacity": 61
+      },
+      {
+        "id": "OLYMPIC-475",
+        "term": "27W",
+        "capacity": 119
+      },
+      {
+        "id": "OSTIN-110A",
+        "term": "27W",
+        "capacity": 80,
+        "label": "Music Room"
+      },
+      {
+        "id": "OSTIN-165",
+        "term": "27W",
+        "capacity": 80
+      },
+      {
+        "id": "OSTIN-B105",
+        "term": "25F",
+        "capacity": 35
+      },
+      {
+        "id": "PAB-3735",
+        "term": "27W",
+        "capacity": 8
+      },
+      {
+        "id": "PAB-4330",
+        "term": "26S",
+        "capacity": 16
+      },
+      {
+        "id": "PAB-4740",
+        "term": "27W",
+        "capacity": 42,
+        "features": [
+          "Chalkboard",
+          "Whiteboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Media Equipment",
+          "Wireless Microphone-Installed",
+          "Overhead Projector-Installed",
+          "Projection Screen",
+          "Fixed Tables-Cont Writ Surfaces",
+          "Vhs Deck-Installed",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "PERLOFF-1209B",
+        "term": "27W",
+        "capacity": 35
+      },
+      {
+        "id": "PERLOFF-1220",
+        "term": "27W",
+        "capacity": 12
+      },
+      {
+        "id": "PERLOFF-1224",
+        "term": "27W",
+        "capacity": 30
+      },
+      {
+        "id": "PERLOFF-1243A",
+        "term": "27W",
+        "capacity": 75
+      },
+      {
+        "id": "PERLOFF-1243C",
+        "term": "27W",
+        "capacity": 40
+      },
+      {
+        "id": "PERLOFF-1302A",
+        "term": "27W",
+        "capacity": 10
+      },
+      {
+        "id": "PERLOFF-B320",
+        "term": "27W",
+        "capacity": 65
+      },
+      {
+        "id": "POWELL-186",
+        "term": "26S",
+        "capacity": 32,
+        "label": "Instruc Dev Room"
+      },
+      {
+        "id": "POWELL-270",
+        "term": "26F",
+        "capacity": 48,
+        "label": "Instruc Dev Room"
+      },
+      {
+        "id": "POWELL-307",
+        "term": "27W",
+        "capacity": 12
+      },
+      {
+        "id": "POWELL-320",
+        "term": "26F",
+        "capacity": 50,
+        "label": "Instruc Dev Room"
+      },
+      {
+        "id": "POWELL-320B",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "POWELL-330",
+        "term": "27W",
+        "capacity": 28
+      },
+      {
+        "id": "PRITZKER-1521",
+        "term": "27W",
+        "capacity": 25,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-1531",
+        "term": "27W",
+        "capacity": 58,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-2220",
+        "term": "25F",
+        "capacity": 15,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-2506",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-2531",
+        "term": "27W",
+        "capacity": 19,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-2541",
+        "term": "27W",
+        "capacity": 23,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3509",
+        "term": "26F",
+        "capacity": 10,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3513",
+        "term": "26F",
+        "capacity": 10,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3517",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3520",
+        "term": "26F",
+        "capacity": 10,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3535",
+        "term": "27W",
+        "capacity": 21,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3571",
+        "term": "27W",
+        "capacity": 32,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3572",
+        "term": "27W",
+        "capacity": 29,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-3581",
+        "term": "27W",
+        "capacity": 37,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-4513",
+        "term": "26F",
+        "capacity": 14,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-4514",
+        "term": "26S",
+        "capacity": 1,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-4522",
+        "term": "26F",
+        "capacity": 4,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-5501",
+        "term": "26F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-5505",
+        "term": "26F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-5509",
+        "term": "26F",
+        "capacity": 4,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-5533",
+        "term": "26F",
+        "capacity": 4,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-6513",
+        "term": "25F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-6546",
+        "term": "26F",
+        "capacity": 4,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-7501",
+        "term": "26F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-7525",
+        "term": "26F",
+        "capacity": 4,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-8505",
+        "term": "26F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-8513",
+        "term": "26F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-8581",
+        "term": "26F",
+        "capacity": 6,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PRITZKER-C451",
+        "term": "26W",
+        "capacity": 1,
+        "label": "Psychology Room"
+      },
+      {
+        "id": "PUBAFF-1015A",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Pub Pol De Room"
+      },
+      {
+        "id": "PUBAFF-1023",
+        "term": "26S",
+        "capacity": 18,
+        "features": [
+          "Air Conditioning",
+          "Auditorium Setting",
+          "Chalkboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Projection Screen",
+          "Installed 35Mm Slide Projector"
+        ]
+      },
+      {
+        "id": "PUBAFF-1040",
+        "term": "27W",
+        "capacity": 10
+      },
+      {
+        "id": "PUBAFF-1041",
+        "term": "27W",
+        "capacity": 11
+      },
+      {
+        "id": "PUBAFF-2035B",
+        "term": "27W",
+        "capacity": 52,
+        "features": [
+          "Air Conditioning",
+          "Auditorium Setting",
+          "Chalkboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Projection Screen",
+          "Installed 35Mm Slide Projector"
+        ]
+      },
+      {
+        "id": "PUBAFF-2343",
+        "term": "27W",
+        "capacity": 60,
+        "label": "Pub Pol Rsr Room",
+        "features": [
+          "Chalkboard",
+          "Gacnet - Backbone Hookup",
+          "Projection Screen"
+        ]
+      },
+      {
+        "id": "PUBAFF-2355",
+        "term": "27W",
+        "capacity": 96,
+        "label": "Pub Pol Rsr Room",
+        "features": [
+          "Chalkboard",
+          "Comp Projector(800X600)-Capable",
+          "Gacnet - Backbone Hookup",
+          "Overhead Projector-Installed",
+          "Projection Screen",
+          "35Mm Slide Projector-Capable",
+          "Video Projector Vhs/Ld-Capable"
+        ]
+      },
+      {
+        "id": "PUBAFF-2400",
+        "term": "27W",
+        "capacity": 71,
+        "features": [
+          "Air Conditioning",
+          "Auditorium Setting",
+          "Chalkboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Projection Screen",
+          "Installed 35Mm Slide Projector"
+        ]
+      },
+      {
+        "id": "PUBAFF-2400A",
+        "term": "27W",
+        "capacity": 48,
+        "features": [
+          "Air Conditioning",
+          "Auditorium Setting",
+          "Chalkboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Projection Screen",
+          "Installed 35Mm Slide Projector"
+        ]
+      },
+      {
+        "id": "PUBAFF-2500",
+        "term": "26F",
+        "capacity": 30,
+        "features": [
+          "Air Conditioning",
+          "Auditorium Setting",
+          "Chalkboard",
+          "Comp Projector(1024X768)-Installed",
+          "Gacnet - Backbone Hookup",
+          "Projection Screen",
+          "Installed 35Mm Slide Projector"
+        ]
+      },
+      {
+        "id": "PUBAFF-3343",
+        "term": "27W",
+        "capacity": 1,
+        "label": "Pub Pol Rsr Room"
+      },
+      {
+        "id": "PUBAFF-4240",
+        "term": "27W",
+        "capacity": 30
+      },
+      {
+        "id": "PUBAFF-4320A",
+        "term": "27W",
+        "capacity": 50,
+        "label": "Pub Pol De Room"
+      },
+      {
+        "id": "PUBAFF-4320B",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Pub Pol De Room"
+      },
+      {
+        "id": "PUBAFF-4357",
+        "term": "27W",
+        "capacity": 36,
+        "label": "Pub Pol Rsr Room",
+        "features": [
+          "Chalkboard"
+        ]
+      },
+      {
+        "id": "PUBAFF-4371",
+        "term": "27W",
+        "capacity": 36,
+        "label": "Pub Pol Rsr Room",
+        "features": [
+          "Chalkboard"
+        ]
+      },
+      {
+        "id": "PUBAFF-5273",
+        "term": "26F",
+        "capacity": 14,
+        "features": [
+          "Chalkboard"
+        ]
+      },
+      {
+        "id": "PUBAFF-5344",
+        "term": "25F",
+        "capacity": 13,
+        "label": "Social Wel Room"
+      },
+      {
+        "id": "PUBAFF-5391",
+        "term": "27W",
+        "label": "Pub Pol Rsr Room"
+      },
+      {
+        "id": "PUBAFF-6223",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Pub Pol Rsr Room",
+        "features": [
+          "Chalkboard"
+        ]
+      },
+      {
+        "id": "PUBAFF-6326",
+        "term": "26F",
+        "capacity": 15
+      },
+      {
+        "id": "PUBHLT-21297",
+        "term": "27W",
+        "capacity": 1
+      },
+      {
+        "id": "PUBHLT-31262",
+        "term": "26F",
+        "capacity": 22
+      },
+      {
+        "id": "PUBHLT-41235",
+        "term": "27W",
+        "capacity": 22
+      },
+      {
+        "id": "PUBHLT-41268",
+        "term": "27W",
+        "capacity": 48
+      },
+      {
+        "id": "PUBHLT-51279",
+        "term": "27W",
+        "capacity": 36
+      },
+      {
+        "id": "PUBHLT-61235",
+        "term": "27W",
+        "capacity": 22
+      },
+      {
+        "id": "PUBHLT-61262",
+        "term": "27W",
+        "capacity": 22
+      },
+      {
+        "id": "PUBHLT-61269",
+        "term": "27W",
+        "capacity": 36
+      },
+      {
+        "id": "PUBHLT-71257",
+        "term": "27W",
+        "capacity": 22
+      },
+      {
+        "id": "PUBHLT-A1241",
+        "term": "27W",
+        "capacity": 24
+      },
+      {
+        "id": "PUBHLT-A1265",
+        "term": "27W"
+      },
+      {
+        "id": "PUBHLT-A1279",
+        "term": "26F",
+        "capacity": 4
+      },
+      {
+        "id": "PUBHLT-A2125",
+        "term": "26S"
+      },
+      {
+        "id": "PVUB-1420",
+        "term": "26W",
+        "capacity": 18
+      },
+      {
+        "id": "ROLFE-1301",
+        "term": "26F",
+        "capacity": 30,
+        "label": "Span&Port Room"
+      },
+      {
+        "id": "ROLFE-1305",
+        "term": "25F",
+        "label": "AP&TESL Room"
+      },
+      {
+        "id": "ROLFE-2117",
+        "term": "27W",
+        "capacity": 14,
+        "features": [
+          "Air Conditioning"
+        ]
+      },
+      {
+        "id": "ROLFE-2118",
+        "term": "27W",
+        "capacity": 54,
+        "features": [
+          "Air Conditioning"
+        ]
+      },
+      {
+        "id": "ROLFE-4330",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Span&Port Room"
+      },
+      {
+        "id": "ROYCE-236",
+        "term": "25F",
+        "capacity": 15
+      },
+      {
+        "id": "ROYCE-342",
+        "term": "27W",
+        "capacity": 12
+      },
+      {
+        "id": "SAC-120P",
+        "term": "27W",
+        "capacity": 30,
+        "label": "Army ROTC Room"
+      },
+      {
+        "id": "SAC-215",
+        "term": "26F",
+        "capacity": 25,
+        "label": "AF ROTC Room"
+      },
+      {
+        "id": "SAC-304",
+        "term": "26S",
+        "capacity": 20
+      },
+      {
+        "id": "SAC-B2",
+        "term": "27W",
+        "capacity": 24
+      },
+      {
+        "id": "SAC-B5",
+        "term": "25F",
+        "capacity": 5
+      },
+      {
+        "id": "SAC-B20B",
+        "term": "26F",
+        "capacity": 40,
+        "label": "Navy ROTC Room"
+      },
+      {
+        "id": "SEMEL-17364",
+        "term": "25F",
+        "capacity": 12
+      },
+      {
+        "id": "SEMEL-27418",
+        "term": "27W",
+        "capacity": 13
+      },
+      {
+        "id": "SEMEL-37413",
+        "term": "26S",
+        "capacity": 14
+      },
+      {
+        "id": "SEMEL-67415",
+        "term": "26F",
+        "capacity": 5
+      },
+      {
+        "id": "SEMEL-68238",
+        "term": "26S",
+        "capacity": 24
+      },
+      {
+        "id": "SEMEL-78233",
+        "term": "27W",
+        "capacity": 10
+      },
+      {
+        "id": "SEMEL-A8221",
+        "term": "26F",
+        "capacity": 18
+      },
+      {
+        "id": "SEMEL-C8177",
+        "term": "26F",
+        "capacity": 8
+      },
+      {
+        "id": "SEMEL-C8183H",
+        "term": "27W",
+        "capacity": 248
+      },
+      {
+        "id": "SLICHTR-2870",
+        "term": "27W",
+        "capacity": 24
+      },
+      {
+        "id": "SLICHTR-3853",
+        "term": "27W",
+        "capacity": 54,
+        "label": "Geophysics Room"
+      },
+      {
+        "id": "SLICHTR-6850",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Geophysics Room"
+      },
+      {
+        "id": "SMB-1100",
+        "term": "27W",
+        "capacity": 475
+      },
+      {
+        "id": "SMB-1200",
+        "term": "27W",
+        "capacity": 130
+      },
+      {
+        "id": "SMB-1230",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Arts Dean Room"
+      },
+      {
+        "id": "SMB-1325",
+        "term": "27W",
+        "capacity": 100
+      },
+      {
+        "id": "SMB-1343",
+        "term": "27W",
+        "capacity": 100
+      },
+      {
+        "id": "SMB-1344",
+        "term": "27W",
+        "capacity": 60,
+        "features": [
+          "Comp Projector(800X600)-Capable",
+          "Video Monitor Vhs/Installed",
+          "Overhead Projector-Capable",
+          "Projection Screen",
+          "35Mm Slide Projector-Capable",
+          "Vhs Deck-Installed",
+          "Video Projector-Installed"
+        ]
+      },
+      {
+        "id": "SMB-1345",
+        "term": "27W",
+        "capacity": 100
+      },
+      {
+        "id": "SMB-1354",
+        "term": "27W",
+        "capacity": 25
+      },
+      {
+        "id": "SMB-1420",
+        "term": "27W",
+        "capacity": 60
+      },
+      {
+        "id": "SMB-1439",
+        "term": "27W",
+        "capacity": 60
+      },
+      {
+        "id": "SMB-1440",
+        "term": "27W",
+        "capacity": 50
+      },
+      {
+        "id": "SMB-1630A",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Ethnomusic Room"
+      },
+      {
+        "id": "SMB-1659",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Ethnomusic Room"
+      },
+      {
+        "id": "SMB-1818",
+        "term": "27W",
+        "capacity": 18,
+        "label": "Music Room"
+      },
+      {
+        "id": "SMB-1846",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Ethnomusic Room"
+      },
+      {
+        "id": "SMB-2449",
+        "term": "27W",
+        "capacity": 10,
+        "label": "Musicolgy Room"
+      },
+      {
+        "id": "SMB-B425",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "SMB-B427",
+        "term": "27W",
+        "capacity": 1,
+        "label": "Music Room"
+      },
+      {
+        "id": "SMB-B429",
+        "term": "27W",
+        "capacity": 18,
+        "label": "Music Room"
+      },
+      {
+        "id": "SMB-B431",
+        "term": "27W",
+        "capacity": 18
+      },
+      {
+        "id": "SMB-B544",
+        "term": "27W",
+        "capacity": 15
+      },
+      {
+        "id": "SMB-B648",
+        "term": "27W",
+        "capacity": 15,
+        "label": "Music Room"
+      },
+      {
+        "id": "SMB-B665A",
+        "term": "26S",
+        "capacity": 10,
+        "label": "Music Room"
+      },
+      {
+        "id": "SMB-B674",
+        "term": "26F",
+        "capacity": 4,
+        "label": "Music Room"
+      },
+      {
+        "id": "SMB-B686",
+        "term": "27W",
+        "capacity": 7,
+        "label": "Music Room"
+      },
+      {
+        "id": "STRTHMR-200",
+        "term": "26W"
+      },
+      {
+        "id": "TERASKI-1100",
+        "term": "27W",
+        "capacity": 50,
+        "label": "Physiol Sci Room"
+      },
+      {
+        "id": "WGYOUNG-1033",
+        "term": "27W",
+        "capacity": 6,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1049",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1067",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1077",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1089",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1096",
+        "term": "27W",
+        "capacity": 40,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1110",
+        "term": "27W",
+        "capacity": 12,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1111",
+        "term": "27W",
+        "capacity": 54,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1336",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1337",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1340",
+        "term": "27W",
+        "capacity": 18,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1343",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1370",
+        "term": "27W",
+        "capacity": 24,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-1379",
+        "term": "27W",
+        "capacity": 69,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-2033",
+        "term": "27W",
+        "capacity": 100,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-2336",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "WGYOUNG-2337",
+        "term": "27W",
+        "capacity": 14,
+        "label": "OBEE Room"
+      },
+      {
+        "id": "WGYOUNG-2343",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "WGYOUNG-2370",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "WGYOUNG-2379",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "WGYOUNG-3069",
+        "term": "27W",
+        "capacity": 53,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-3336",
+        "term": "27W",
+        "capacity": 24
+      },
+      {
+        "id": "WGYOUNG-3337",
+        "term": "27W",
+        "capacity": 20
+      },
+      {
+        "id": "WGYOUNG-3340",
+        "term": "27W",
+        "capacity": 24
+      },
+      {
+        "id": "WGYOUNG-3370",
+        "term": "27W",
+        "capacity": 24
+      },
+      {
+        "id": "WGYOUNG-4067",
+        "term": "27W",
+        "capacity": 20,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-4232",
+        "term": "26F",
+        "capacity": 41,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-6072",
+        "term": "26F",
+        "capacity": 16,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-6073",
+        "term": "27W",
+        "capacity": 16,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-6085",
+        "term": "27W",
+        "capacity": 16,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-6086",
+        "term": "27W",
+        "capacity": 14,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WGYOUNG-6110",
+        "term": "27W",
+        "capacity": 16,
+        "label": "Chem&Bioch Room"
+      },
+      {
+        "id": "WOODEN-1402",
+        "term": "27W",
+        "capacity": 25
+      },
+      {
+        "id": "YRL-11630F",
+        "term": "27W",
+        "capacity": 24
+      },
+      {
+        "id": "YRL-23167",
+        "term": "25F",
+        "capacity": 40
+      },
+      {
+        "id": "YRL-A1300",
+        "term": "27W",
+        "capacity": 64
+      }
+    ]
+  },
+  "departmentalRoomMedia": {
+    "published": false,
+    "photos": {
+      "published": false
+    },
+    "capacity": {
+      "published": true,
+      "source": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=<term>&classroom=<room>",
+      "counts": "see socDetail in this report"
+    },
+    "checkedAt": "2026-11-30",
+    "checked": [
+      "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=LAW+++++%7C++01347++",
+      "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=ANDERSON%7C+G00304++",
+      "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=MELNITZ+%7C++01409++",
+      "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=MOORE+++%7C++03027++",
+      "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=27W&classroom=ENGR+IV+%7C++38138++",
+      "https://dts.ucla.edu/classroom-search",
+      "https://dts.ucla.edu/classroom/law-1347",
+      "https://dts.ucla.edu/classroom/melnitz-1409",
+      "https://dts.ucla.edu/classroom/anderson-g304",
+      "https://dts.ucla.edu/classroom/moore-3027",
+      "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling",
+      "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/general-assignment-classroom-inventory"
+    ],
+    "note": "No photos of departmental (non general assignment) classrooms are published on the allowed hosts: the SOC ClassroomDetail pages carry a single <img> (the Registrar logo); dts.ucla.edu/classroom-search lists exactly the 190 general assignment rooms and /classroom/<slug> is HTTP 404 for the four departmental rooms tried (control /classroom/moore-100 is 200); the registrar inventory page has 190 rows, no room images, and says details and photos of each classroom are maintained by IT Services. \"published: false\" refers to photos / media. Capacity and an owner label ARE published per room and term on the SOC ClassroomDetail pages, only for rooms with a class scheduled in that term; they are ingested as source 5 (section socDetail)."
+  }
 }

@@ -115,8 +115,8 @@ function glRendererName(): string {
   return String(ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
 }
 
-interface FrameRec { ms: number[]; calls: number[]; tris: number[]; }
-const rec: FrameRec = { ms: [], calls: [], tris: [] };
+interface FrameRec { ms: number[]; update: number[]; calls: number[]; tris: number[]; }
+const rec: FrameRec = { ms: [], update: [], calls: [], tris: [] };
 let recording = false;
 
 interface StreamHandle {
@@ -150,7 +150,7 @@ async function main(): Promise<void> {
 
   const exclude = (q.get('exclude') ?? '').split(',').filter(Boolean);
   const buildings = new ChunkManager({
-    zone, buildingGround: terrain.buildingGround, materials: mats, preset, lodDistances: settings.buildingLodDistances, exclude,
+    zone, buildingGround: terrain.buildingGround, groundAt: q.get('doors') === 'floor' ? undefined : terrain.groundAt, materials: mats, preset, lodDistances: settings.buildingLodDistances, exclude,
     source: q.get('workers') === '0' ? new MainThreadGeometrySource() : undefined,
     fadeMs: q.get('fade') === '0' ? 0 : q.get('fade') ? Number(q.get('fade')) : undefined,
   });
@@ -189,11 +189,13 @@ async function main(): Promise<void> {
     } else fly(dt);
     applyPose();
     ground.update(camera.position);
+    const u0 = performance.now();
     buildings.update(camera, dt);
     trees.update(camera, dt);
+    const updateMs = performance.now() - u0;
     renderer.info.reset();
     renderer.render(scene, camera);
-    if (recording) { rec.ms.push(ms); rec.calls.push(renderer.info.render.calls); rec.tris.push(renderer.info.render.triangles); }
+    if (recording) { rec.ms.push(ms); rec.update.push(updateMs); rec.calls.push(renderer.info.render.calls); rec.tris.push(renderer.info.render.triangles); }
     hudTimer += ms;
     if (hudTimer > 250 && hud.style.display !== 'none') {
       hudTimer = 0;
@@ -213,6 +215,8 @@ async function main(): Promise<void> {
     preset, renderer: glRendererName(),
     frames: rec.ms.length,
     frameMs: { mean: +mean(rec.ms).toFixed(2), p50: +pct(rec.ms, 0.5).toFixed(2), p95: +pct(rec.ms, 0.95).toFixed(2), max: +pct(rec.ms, 1).toFixed(2) },
+    /** CPU time of ChunkManager.update + TreeSystem.update per frame (uploads / swaps included). */
+    streamUpdateMs: { mean: +mean(rec.update).toFixed(3), p95: +pct(rec.update, 0.95).toFixed(3), max: +pct(rec.update, 1).toFixed(3) },
     drawCalls: { mean: Math.round(mean(rec.calls)), max: pct(rec.calls, 1) },
     triangles: { mean: Math.round(mean(rec.tris)), max: pct(rec.tris, 1) },
     buildings: buildings.stats(), trees: trees.stats(), prisms: prisms.length,

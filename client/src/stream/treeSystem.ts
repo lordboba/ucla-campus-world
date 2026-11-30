@@ -300,9 +300,10 @@ export class TreeSystem {
   /** Call once per frame. `dt` in seconds (advances the wind clock). Allocation-free except the first time a chunk comes near. */
   update(camera: THREE.Camera, dt: number): void {
     if (this.disposed) return;
-    this.wind.time += dt;
+    if (dt > 0 && Number.isFinite(dt)) this.wind.time += dt; // NaN / negative dt must not poison the wind clock
     this.syncUniforms();
     const p = camera.getWorldPosition(this.camPos);
+    if (!Number.isFinite(p.x + p.y + p.z)) return; // broken camera: would read as "inside every chunk" and build all near meshes
     const nearLimit = this.impostorDistance + this.band, farLimit = this.impostorDistance - this.band;
     const c = this.counters;
     c.nearChunks = 0; c.farChunks = 0; c.meshTriangles = 0; c.cardTriangles = 0; c.drawCalls = 0;

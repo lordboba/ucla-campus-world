@@ -31,7 +31,7 @@
 //
 //  1. Buildings — instead of buildBuildingMeshes(zone) and buildDoors(...):
 //       const buildings = new ChunkManager({
-//         zone, buildingGround: terrain.buildingGround, materials: mats, preset: q.preset,
+//         zone, buildingGround: terrain.buildingGround, groundAt: terrain.groundAt, materials: mats, preset: q.preset,
 //         lodDistances: q.buildingLodDistances,
 //         exclude: landmarkReplacedIds,          // Building.id of everything a landmarks/* model replaces
 //         castShadow: q.preset !== 'phone', receiveShadow: true,
@@ -56,8 +56,10 @@
 //       const prisms = buildingPrisms(zone, terrain.buildingGround, { exclude: landmarkReplacedIds });
 //     (ring, holes, bottom, top, baseY = floor level for doors and interiors, deck = walkable roof level,
 //     roofTop = ridge). If a `seat` option (terrain SeatOptions) is given to the ChunkManager, pass the SAME one here.
-//     Entrance interaction points (world/exteriorScene.ts) should sit at y = prism.baseY: on slopes the downhill
-//     doors are above the ground (terrain seating policy; stairs are not generated).
+//     Doors: with `groundAt` the door meshes stand at the terrain height 0.8 m outside each entrance, clamped to
+//     [lowest ground, floor] (a door through the plinth on the downhill side) — put the entrance interaction point
+//     at terrain.groundAt there too; without `groundAt` all doors are at floor level (prism.baseY), which on slopes
+//     is above the ground. Interiors start at prism.baseY either way; stairs / ramps are not generated.
 //
 //  3. Trees — instead of collectTreePositions + buildTrees in world/props.ts:
 //       const set = scatterTrees(zone, { ...treeScatterPreset(q.preset), groundAt: terrain.groundAt });
@@ -79,8 +81,9 @@
 //
 // TRIANGLE BUDGET (UCLA, measured in tests/stream/budget.test.ts, everything loaded around the camera, BEFORE
 // frustum culling; whole-game budgets: phone 250 k, laptop 700 k, desktop 1.5 M visible):
-//     this module's ceiling: phone <= 60 k, laptop <= 180 k, desktop <= 330 k (buildings + trees);
-//     see the test output for the measured worst case per preset.
+//     this module's ceiling: phone <= 40 k, laptop <= 80 k, desktop <= 150 k (buildings + trees);
+//     measured worst case over a 96 m grid of camera positions: phone 26 k, laptop 54 k, desktop 103 k.
+//     The whole zone at one LOD: 222 k (LOD 0) / 115 k (LOD 1) / 28 k (LOD 2) triangles.
 // Draw calls: one per loaded building chunk (LOD 0 / 1 share the campus material, LOD 2 the flat one), one per tree
 // chunk in card range, plus up to four (species) per tree chunk in mesh range.
 
@@ -96,7 +99,7 @@ export type { BudgetJob, PumpResult } from './scheduler.ts';
 export { CAMPUS_CORE, roofSpecFor } from './roofRule.ts';
 export type { RoofKind, RoofSpec, RoofRuleInput } from './roofRule.ts';
 
-export { DEFAULT_TILE_AVG, buildChunkGeometry, buildingExtent, chunkGeometryTransferables, prepareFootprint, resolveRoof } from './geometry.ts';
+export { DEFAULT_TILE_AVG, buildChunkGeometry, buildingExtent, chunkGeometryTransferables, entranceGroundHeights, prepareFootprint, resolveRoof } from './geometry.ts';
 export type { BuildLod, BuildingExtent, ChunkBuildParams, ChunkGeometry, ResolvedRoof, ResolvedRoofKind } from './geometry.ts';
 
 export { buildingPrisms } from './prisms.ts';

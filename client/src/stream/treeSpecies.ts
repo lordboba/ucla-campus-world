@@ -123,7 +123,7 @@ function palm(): TreeModel {
   b.setSway((x, y, z) => y * y * 0.5 + Math.max(0, Math.hypot(x - top[0], z - top[2]) - 0.02) * 2.2 * (y > 0.5 ? 1 : 0));
   b.tube([[0, 0, 0], [0.03, 0.3, 0.01], [0.05, 0.6, 0.02], top], 0.024, 0.014, 5, PALM_BARK);
   b.blob(top[0], top[1] + 0.005, top[2], 0.035, 0.03, 0.035, 0, 21, 0, () => [0.17, 0.13, 0.06]);
-  const FRONDS = 9;
+  const FRONDS = 7;
   for (let i = 0; i < FRONDS; i++) {
     const a = (i / FRONDS) * Math.PI * 2 + hash01(i, 5, 1) * 0.4;
     const len = 0.3 + hash01(i, 5, 2) * 0.08, lift = 0.1 + hash01(i, 5, 3) * 0.1;
