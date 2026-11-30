@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>minigames harness - free throws, derby, field goals, time trials, scavenger hunt, tunnel dash</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b1420; color: #e8eef6; font: 13px/1.3 system-ui, sans-serif; overflow: hidden; }
+    body { display: flex; flex-direction: column; }
+    #bar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px 8px; background: #101c2c; border-bottom: 1px solid #23364f; }
+    #bar select, #bar button { background: #1a2b42; color: inherit; border: 1px solid #34506f; border-radius: 6px; padding: 4px 8px; font: inherit; }
+    #bar button:hover { background: #2774ae; }
+    #bar .log { margin-left: auto; opacity: .7; max-width: 46vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    body.nobar #bar { display: none; }
+    #stage { position: relative; flex: 1; min-height: 0; }
+    #stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    #mini-hud { position: absolute; inset: 0; pointer-events: none; }
+  </style>
+</head>
+<body>
+  <div id="bar">
+    <select id="pick" aria-label="Minigame"></select>
+    <select id="skill" aria-label="Autoplay skill">
+      <option value="">play yourself</option><option value="0.2">bot: beginner</option><option value="0.5">bot: average</option><option value="0.8">bot: good</option><option value="1">bot: expert</option>
+    </select>
+    <button id="open" type="button">Open</button>
+    <button id="close" type="button">Close</button>
+    <span class="log" id="log">window.__mini</span>
+  </div>
+  <div id="stage">
+    <canvas id="game"></canvas>
+    <div id="mini-hud"></div>
+  </div>
+  <script type="module" src="/src/minigames/harness.ts"></script>
+</body>
+</html>

@@ -7,7 +7,7 @@
 // Actions: { name: 'move', x, y } (direction; y = south), { name: 'hint' }, { name: 'read' }, { name: 'next' }.
 import * as THREE from 'three';
 import {
-  generateDailyHunt, generateHunt, HUNT, huntBot, huntPlaces, PROXIMITY_TEXT, ScavengerHunt, UCLA_BOUNDS,
+  generateDailyHunt, generateHunt, HUNT, huntBot, huntPlaces, PROXIMITY_TEXT, ScavengerHunt,
   type HuntEvent, type HuntPlan, type HuntStop, type MiniResult, type ZoneBounds,
 } from '../../../shared/minigames.ts';
 import type { FactFile, XZ } from '../../../shared/types.ts';
@@ -63,8 +63,8 @@ class ScavengerMinigame extends BaseMinigame {
     super('scavenger-hunt', opts);
     const plan = opts.plan ?? (opts.daily ? generateDailyHunt(opts.facts, opts.daily, { length: opts.length, bounds: opts.bounds }) : generateHunt(opts.facts, this.seed, { length: opts.length, bounds: opts.bounds }));
     if (!plan) throw new Error('scavenger hunt: no usable places in the fact file');
-    this.bounds = opts.bounds ?? UCLA_BOUNDS;
-    this.hunt = new ScavengerHunt(plan, this.bounds);
+    this.bounds = plan.bounds;
+    this.hunt = new ScavengerHunt(plan);
     this.standIn = opts.standIn !== false;
     this.wantsCamera = this.standIn;
     this.pos = opts.startPos ? [opts.startPos[0], opts.startPos[1]] : [0, 0];
@@ -104,7 +104,7 @@ class ScavengerMinigame extends BaseMinigame {
       this.group.add(this.walker);
       this.beacon = this.mesh(this.own(new THREE.CylinderGeometry(1.2, 1.2, 60, 10, 1, true)), this.basic(0x8ff0a4, { transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false }), 0, 30, 0);
       this.beacon.visible = false;
-      this.ui.hint('Walk with WASD / arrows or drag  ·  E reads the plaque when you are there  ·  H for a hint');
+      this.ui.hint('Walk with WASD / arrows or drag (north is up)  \u00b7  E reads the plaque  \u00b7  H for a hint');
     } else this.ui.hint('Find the place, then read its plaque');
     this.renderClue(null);
     this.refreshHud();
@@ -276,7 +276,7 @@ class ScavengerMinigame extends BaseMinigame {
     if (!this.cameraOn) return;
     const cam = this.host.camera;
     fitFov(cam, 50);
-    setCameraLocal(cam, this.group, this.pos[0], 95, this.pos[1] + 90, this.pos[0], 0, this.pos[1] - 12);
+    setCameraLocal(cam, this.group, this.pos[0], 70, this.pos[1] + 62, this.pos[0], 0, this.pos[1] - 14);
   }
 
   debug(): Record<string, unknown> {

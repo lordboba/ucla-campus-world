@@ -224,11 +224,11 @@ class FieldGoalMinigame extends BaseMinigame {
     const k = 1 - Math.exp(-dt * 4);
     if (flying && g.phase === 'flight') {
       const b = this.ball.position;
-      this.camPos.lerp(this.v.set(b.x * 0.3, 2.6 + b.y * 0.25, Math.max(b.z + 9, D * 0.35 + 6)), k * 0.7);
+      this.camPos.lerp(this.v.set(b.x * 0.3, 2.6 + b.y * 0.25, Math.max(b.z + 9, D * 0.35 + 9, 15)), k * 0.7);
       this.camLook.lerp(this.v.set(b.x * 0.6, Math.max(3.5, b.y), b.z - 6), k * 1.5);
     } else {
-      this.camPos.lerp(this.v.set(0, 2.3, D + 6.5), k);
-      this.camLook.lerp(this.v.set(0, 4.6, 0), k);
+      this.camPos.lerp(this.v.set(0, 2.6, D + 7.5), k);
+      this.camLook.lerp(this.v.set(0, 5.6, 0), k);
     }
     fitFov(cam, 48);
     setCameraLocal(cam, this.group, this.camPos.x, this.camPos.y, this.camPos.z, this.camLook.x, this.camLook.y, this.camLook.z);

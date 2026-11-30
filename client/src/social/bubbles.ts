@@ -58,7 +58,7 @@ export function bubbleTimeAlpha(b: Pick<Bubble, 'bornMs' | 'dieMs'>, nowMs: numb
 export function bubbleDistanceAlpha(dist: number, kind: BubbleKind = 'chat'): number {
   const far = kind === 'quick' ? BUBBLE_LIMITS.quickFarM : BUBBLE_LIMITS.farM;
   if (dist <= BUBBLE_LIMITS.nearM) return 1;
-  if (dist >= far) return 0;
+  if (!(dist < far)) return 0;         // also NaN
   return 1 - (dist - BUBBLE_LIMITS.nearM) / (far - BUBBLE_LIMITS.nearM);
 }
 

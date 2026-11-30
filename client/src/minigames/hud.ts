@@ -94,7 +94,7 @@ const CSS = `
 @keyframes mg-medal{from{transform:scale(0) rotate(-40deg)}to{transform:scale(1) rotate(0)}}
 @keyframes mg-count{0%{opacity:0;transform:scale(2.2)}25%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0;transform:scale(.7)}}
 @media (max-width:520px){.mg-box{padding:5px 9px;min-width:64px}.mg-box b{font-size:17px}.mg-center b{font-size:24px}.mg-status{padding:0 12px;top:calc(104px + env(safe-area-inset-top,0px));font-size:14px}
-  .mg-card{padding:14px 12px 12px}.mg-card h2{font-size:19px}.mg-bigscore{font-size:38px}.mg-hint{font-size:12px}}
+  .mg-card{padding:14px 12px 12px}.mg-card h2{font-size:19px}.mg-bigscore{font-size:38px}.mg-hint{font-size:12px}.mg-minimap{top:calc(132px + env(safe-area-inset-top,0px));width:min(30vw,150px)!important}}
 @media (max-height:460px){.mg-clue{padding:6px 10px}.mg-clue p{font-size:12px}.mg-heat{bottom:calc(84px + env(safe-area-inset-bottom,0px))}.mg-minimap{width:min(22vw,150px)}.mg-hint{bottom:calc(78px + env(safe-area-inset-bottom,0px))}.mg-btn{min-height:44px}.mg-medal{width:52px;height:52px;font-size:22px}.mg-bigscore{font-size:30px}
   .mg-card{padding:10px 14px}.mg-card ul{gap:3px;margin-bottom:8px}.mg-card li{padding-top:4px;padding-bottom:4px}}
 @media (prefers-reduced-motion:reduce){.mg-banner.mg-show,.mg-pop,.mg-medal,.mg-count span{animation-duration:.01s}}

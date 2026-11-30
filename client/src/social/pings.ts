@@ -52,7 +52,12 @@ export function placesFromPois(pois: readonly { name?: string; zone: ZoneId; pos
   return out;
 }
 
-export interface PingMarker { id: number; from: string; name: string; zone: ZoneId; p: Vec3Tuple; text: string; bornMs: number; dieMs: number; color: string }
+/** Wire form of an interior id for the `space` field of a ping (null outdoors). */
+export function pingSpaceId(interior: string | null | undefined): string | null {
+  return interior ? interior.replace(/[^A-Za-z0-9_:\/.\-#]/g, '_').slice(0, SOCIAL_LIMITS.seatIdMaxLen) : null;
+}
+
+export interface PingMarker { id: number; from: string; name: string; zone: ZoneId; /** Interior the position is in (null = outdoors). */ space: string | null; p: Vec3Tuple; text: string; bornMs: number; dieMs: number; color: string }
 
 /**
  * Client-side ping state: builds outgoing frames (rate limited with the same bucket as the server, so the UI can
@@ -67,38 +72,56 @@ export class PingModel {
   /** ms until the next ping may be sent (0 = now). */
   cooldownMs(nowMs: number): number { return this.bucket.waitMs(nowMs); }
 
-  /** Build the frame for a quick-chat (null when rate limited). `pos` is the sender's position for marker phrases. */
-  compose(id: QuickChatId, nowMs: number, pos?: Vec3Tuple, arg?: string): Extract<C2SSocial, { t: 'social:ping' }> | null {
+  /**
+   * Build the frame for a quick-chat (null when rate limited). `pos` is the sender's position for marker phrases,
+   * `interior` the interior that position is in (null / omitted outdoors).
+   */
+  compose(id: QuickChatId, nowMs: number, pos?: Vec3Tuple, arg?: string, interior?: string | null): Extract<C2SSocial, { t: 'social:ping' }> | null {
     if (!this.bucket.take(nowMs)) return null;
     const def = QUICK_CHATS.find((q) => q.id === id);
     const out: Extract<C2SSocial, { t: 'social:ping' }> = { t: 'social:ping', phrase: id };
     const a = quickChatTakesArg(id) ? sanitizeSocialText(arg ?? '', SOCIAL_LIMITS.argMaxLen) : '';
     if (a) out.arg = a;
-    if (def?.marker && pos) out.p = [pos[0], pos[1], pos[2]];
+    if (def?.marker && pos && pos.every(Number.isFinite)) {
+      out.p = [pos[0], pos[1], pos[2]];
+      const sp = pingSpaceId(interior); if (sp) out.space = sp;
+    }
     return out;
   }
   /** A bare world marker (no phrase), e.g. from a map click. */
-  composeMarker(nowMs: number, pos: Vec3Tuple): Extract<C2SSocial, { t: 'social:ping' }> | null {
-    return this.bucket.take(nowMs) ? { t: 'social:ping', p: [pos[0], pos[1], pos[2]] } : null;
+  composeMarker(nowMs: number, pos: Vec3Tuple, interior?: string | null): Extract<C2SSocial, { t: 'social:ping' }> | null {
+    if (!pos.every(Number.isFinite) || !this.bucket.take(nowMs)) return null;
+    const out: Extract<C2SSocial, { t: 'social:ping' }> = { t: 'social:ping', p: [pos[0], pos[1], pos[2]] };
+    const sp = pingSpaceId(interior); if (sp) out.space = sp;
+    return out;
   }
 
-  /** Register an incoming (or locally echoed) ping. Returns the marker when it carries a position in `viewerZone`. */
-  receive(msg: Extract<S2CSocial, { t: 'social:ping' }>, nowMs: number, viewerZone: ZoneId, color = '#ffd100'): PingMarker | null {
+  /**
+   * Register an incoming (or locally echoed) ping. Returns the marker when it carries a position in `viewerZone`
+   * and — when `viewerInterior` is passed (null = outdoors) — in the same interior: interiors have their own
+   * coordinate space, so a beacon from inside a building must not appear outdoors (or the reverse).
+   */
+  receive(msg: Extract<S2CSocial, { t: 'social:ping' }>, nowMs: number, viewerZone: ZoneId, color = '#ffd100', viewerInterior?: string | null): PingMarker | null {
     if (!msg.p || msg.zone !== viewerZone) return null;
+    if (!Array.isArray(msg.p) || msg.p.length !== 3 || !msg.p.every(Number.isFinite)) return null;
+    const space = typeof msg.space === 'string' && msg.space ? msg.space : null;
+    if (viewerInterior !== undefined && space !== pingSpaceId(viewerInterior)) return null;
     // one marker per sender: a new ping replaces the old one
     for (let i = this.markers.length - 1; i >= 0; i--) if (this.markers[i].from === msg.from) this.markers.splice(i, 1);
-    const m: PingMarker = { id: this.nextId++, from: msg.from, name: sanitizeSocialText(msg.name, 24), zone: msg.zone, p: [msg.p[0], msg.p[1], msg.p[2]],
+    const m: PingMarker = { id: this.nextId++, from: msg.from, name: sanitizeSocialText(msg.name, 24), zone: msg.zone, space, p: [msg.p[0], msg.p[1], msg.p[2]],
       text: msg.phrase ? formatQuickChat(msg.phrase, msg.arg) : 'Ping', bornMs: nowMs, dieMs: nowMs + SOCIAL_LIMITS.pingLifetimeMs, color };
     this.markers.push(m);
     while (this.markers.length > PingModel.MAX_MARKERS) this.markers.shift();
     return m;
   }
 
-  /** Drop expired markers (and all markers of other zones when the viewer travelled). */
-  update(nowMs: number, viewerZone?: ZoneId): void {
+  /** Drop expired markers (and all markers of other zones / interiors when the viewer travelled). */
+  update(nowMs: number, viewerZone?: ZoneId, viewerInterior?: string | null): void {
+    if (this.markers.length === 0) return;
+    const space = viewerInterior === undefined ? undefined : pingSpaceId(viewerInterior);
     for (let i = this.markers.length - 1; i >= 0; i--) {
       const m = this.markers[i];
-      if (m.dieMs <= nowMs || (viewerZone !== undefined && m.zone !== viewerZone)) this.markers.splice(i, 1);
+      if (m.dieMs <= nowMs || (viewerZone !== undefined && m.zone !== viewerZone) || (space !== undefined && m.space !== space)) this.markers.splice(i, 1);
     }
   }
   clear(): void { this.markers.length = 0; }

@@ -170,8 +170,19 @@ export class GhostRecorder {
     this.totalMs = Math.max(this.totalMs, tMs);
   }
 
-  /** Encodes what has been recorded. `totalMs` defaults to the time of the last push. */
+  /**
+   * Encodes what has been recorded. `totalMs` defaults to the time of the last push. The very last frame is
+   * appended as a closing sample (it would otherwise be lost between two sample times, and it is the one that
+   * touches the finish checkpoint).
+   */
   finish(totalMs: number = this.totalMs): string {
+    const step = 1000 / this.hz;
+    if (this.last && !this.full && this.lastT > (this.xs.length - 1) * step + 1e-6) {
+      this.xs.push(this.last.pos[0]); this.ys.push(this.last.pos[1]); this.zs.push(this.last.pos[2]);
+      this.yaws.push(fin(this.last.yaw));
+      this.anims.push(this.anims[this.anims.length - 1] ?? 0);
+      this.hooks.push(this.hooks[this.hooks.length - 1] ?? null);
+    }
     return encodeGhostArrays(this.hz, Math.max(0, Math.round(fin(totalMs, this.totalMs))), this.xs, this.ys, this.zs, this.yaws, this.anims, this.hooks);
   }
 }

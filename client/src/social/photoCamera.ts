@@ -34,6 +34,8 @@ export const PHOTO_LIMITS = {
   maxDistance: 45,
   minClearance: 0.25,
   maxAbove: 60,
+  /** Longest time step integrated at once (s). */
+  maxStep: 1,
 } as const;
 
 export interface PhotoCamBounds {
@@ -46,6 +48,8 @@ export interface PhotoCamBounds {
 }
 
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
+/** Input axis: -1..1, NaN / missing -> 0. */
+const axis = (v: number): number => (v >= -1 ? (v <= 1 ? v : 1) : v < -1 ? -1 : 0);
 /** Wrap to (-PI, PI]. */
 export function wrapAngle(a: number): number {
   a = (a + Math.PI) % (Math.PI * 2);
@@ -74,7 +78,8 @@ export function constrainPhotoCam(s: PhotoCamState, b: PhotoCamBounds): PhotoCam
   const max = b.maxDistance ?? PHOTO_LIMITS.maxDistance;
   const dx = s.x - b.anchor[0], dy = s.y - b.anchor[1], dz = s.z - b.anchor[2];
   const d = Math.hypot(dx, dy, dz);
-  if (d > max) { const k = max / d; s.x = b.anchor[0] + dx * k; s.y = b.anchor[1] + dy * k; s.z = b.anchor[2] + dz * k; }
+  if (!Number.isFinite(d)) { s.x = b.anchor[0]; s.y = b.anchor[1]; s.z = b.anchor[2]; }   // poisoned state: snap back to the anchor
+  else if (d > max) { const k = max / d; s.x = b.anchor[0] + dx * k; s.y = b.anchor[1] + dy * k; s.z = b.anchor[2] + dz * k; }
   const g = b.groundAt ? b.groundAt(s.x, s.z) : -Infinity;
   if (Number.isFinite(g) && s.y < g + PHOTO_LIMITS.minClearance) s.y = g + PHOTO_LIMITS.minClearance;
   const c = b.ceilingAt ? b.ceilingAt(s.x, s.z) : Infinity;
@@ -85,13 +90,16 @@ export function constrainPhotoCam(s: PhotoCamState, b: PhotoCamBounds): PhotoCam
 
 /** Advance the free camera by dt seconds. Mutates and returns `s`. Allocation-free. */
 export function stepPhotoCam(s: PhotoCamState, inp: PhotoCamInput, dt: number, bounds?: PhotoCamBounds): PhotoCamState {
+  // a hidden tab / hitch / broken clock must never fling or poison the camera
+  dt = dt > 0 ? (dt < PHOTO_LIMITS.maxStep ? dt : PHOTO_LIMITS.maxStep) : 0;
+  const yawDelta = Number.isFinite(inp.yawDelta) ? inp.yawDelta : 0, pitchDelta = Number.isFinite(inp.pitchDelta) ? inp.pitchDelta : 0;
   // looking gets slower when zoomed in so a telephoto shot can be framed
   const lookScale = clamp(s.fov / PHOTO_LIMITS.defaultFov, 0.25, 1.5);
-  s.yaw = wrapAngle(s.yaw + inp.yawDelta * lookScale);
-  s.pitch = clamp(s.pitch + inp.pitchDelta * lookScale, -PHOTO_LIMITS.maxPitch, PHOTO_LIMITS.maxPitch);
-  s.roll = clamp(s.roll + clamp(inp.roll, -1, 1) * PHOTO_LIMITS.rollRate * dt, -PHOTO_LIMITS.maxRoll, PHOTO_LIMITS.maxRoll);
-  s.fov = clamp(s.fov - clamp(inp.zoom, -1, 1) * PHOTO_LIMITS.zoomRate * dt, PHOTO_LIMITS.minFov, PHOTO_LIMITS.maxFov);
-  let f = clamp(inp.forward, -1, 1), r = clamp(inp.right, -1, 1), u = clamp(inp.up, -1, 1);
+  s.yaw = wrapAngle(s.yaw + yawDelta * lookScale);
+  s.pitch = clamp(s.pitch + pitchDelta * lookScale, -PHOTO_LIMITS.maxPitch, PHOTO_LIMITS.maxPitch);
+  s.roll = clamp(s.roll + axis(inp.roll) * PHOTO_LIMITS.rollRate * dt, -PHOTO_LIMITS.maxRoll, PHOTO_LIMITS.maxRoll);
+  s.fov = clamp(s.fov - axis(inp.zoom) * PHOTO_LIMITS.zoomRate * dt, PHOTO_LIMITS.minFov, PHOTO_LIMITS.maxFov);
+  let f = axis(inp.forward), r = axis(inp.right), u = axis(inp.up);
   const len = Math.hypot(f, r, u);
   if (len > 1) { f /= len; r /= len; u /= len; }
   if (len > 0) {

@@ -65,7 +65,7 @@ export const ACTIVITIES: readonly ActivityInfo[] = [
   {
     id: 'home-run-derby', title: 'Jackie Robinson Home-Run Derby',
     blurb: 'Ten pitches from the machine. Time the swing, find the ball, and send it over the wall at Steele Field.',
-    rules: ['Move the bat ring onto the ball, swing as it arrives', 'Early pulls it left, late pushes it right', 'Clear the wall for a home run; 430 ft is a moonshot'],
+    rules: ['Move the bat ring onto the ball, swing as it arrives', 'Early pulls it left, late pushes it right', 'Clear the wall for a home run; 455 ft is a moonshot'],
     where: { zone: 'jrs', landmarkId: 'jackie-robinson-stadium', label: 'Jackie Robinson Stadium' }, players: 'solo', estMinutes: [1.5, 2.5], scoreKind: 'points',
     medalPoints: { gold: 1800, silver: 900, bronze: 350 },
     rewards: { gold: 'mini-hr-comet-trail', silver: 'mini-hr-title-slugger', bronze: 'mini-hr-batting-cap' },
@@ -276,6 +276,14 @@ export function simulateShot(spot: ShotSpot, power: number, aim: number, maxT = 
       events.push({ t, kind: 'board', x, y, z, hard: -vz });
       vz = -vz * H.boardRestitution;
       vx *= 0.94; vy *= 0.97;
+      boardHits++;
+    }
+    // ...and its back, for a ball that dropped behind it
+    const rear = H.boardZ - 0.04 - H.ballRadius;
+    if (vz > 0 && pz <= rear && z > rear && Math.abs(x) <= H.boardHalfW + H.ballRadius * 0.5 && y >= H.boardBottom - H.ballRadius * 0.5 && y <= H.boardTop + H.ballRadius * 0.5) {
+      z = rear;
+      events.push({ t, kind: 'board', x, y, z, hard: vz });
+      vz = -vz * H.boardRestitution;
       boardHits++;
     }
 
@@ -571,7 +579,7 @@ export const DERBY = {
   /** Quadratic drag coefficient k in a = -k |v| v (1/m). */
   drag: 0.0041,
   contactHeight: 0.9,
-  moonshotM: 131.1,          // 430 ft
+  moonshotM: 138.7,          // 455 ft
   fairDeg: 45,
   windupS: 1.6,
   resultS: 1.3,
@@ -1363,7 +1371,8 @@ const CATEGORY_PHRASE: Record<Fact['category'], string> = {
 };
 
 export interface ZoneBounds { minX: number; maxX: number; minZ: number; maxZ: number }
-export const UCLA_BOUNDS: ZoneBounds = { minX: -737, maxX: 737, minZ: -884, maxZ: 884 };
+/** Zone.bounds of world/ucla.json at the time of writing; pass the loaded zone's bounds where you have them. */
+export const UCLA_BOUNDS: ZoneBounds = { minX: -1106.5, maxX: 645.5, minZ: -884.3, maxZ: 1215.9 };
 
 /** "the north-west of campus", "the middle of campus", ... from a 3 x 3 grid over the zone bounds. */
 export function areaHint(pos: XZ, b: ZoneBounds = UCLA_BOUNDS): string {
@@ -1453,7 +1462,7 @@ export interface HuntStop {
   /** Straight-line distance from the previous stop (0 for the first). */
   legM: number;
 }
-export interface HuntPlan { seed: number; length: number; zone: ZoneId; stops: HuntStop[]; totalM: number; /** 'YYYY-MM-DD' for a daily hunt */ daily?: string }
+export interface HuntPlan { seed: number; length: number; zone: ZoneId; stops: HuntStop[]; totalM: number; /** Area the hints talk about (always contains every stop). */ bounds: ZoneBounds; /** 'YYYY-MM-DD' for a daily hunt */ daily?: string }
 
 export interface HuntOptions { length?: number; zone?: ZoneId; bounds?: ZoneBounds; legM?: readonly [number, number]; daily?: string }
 
@@ -1470,8 +1479,10 @@ export function huntPlaces(file: FactFile, zone: ZoneId = 'ucla'): FactPlace[] {
  */
 export function generateHunt(file: FactFile, seed: number, opts: HuntOptions = {}): HuntPlan | null {
   const zone = opts.zone ?? 'ucla';
-  const bounds = opts.bounds ?? UCLA_BOUNDS;
   const places = huntPlaces(file, zone);
+  // the hint area: the given bounds, grown where needed so that every candidate place is inside it
+  const bounds: ZoneBounds = { ...(opts.bounds ?? UCLA_BOUNDS) };
+  for (const p of places) { bounds.minX = Math.min(bounds.minX, p.pos[0]); bounds.maxX = Math.max(bounds.maxX, p.pos[0]); bounds.minZ = Math.min(bounds.minZ, p.pos[1]); bounds.maxZ = Math.max(bounds.maxZ, p.pos[1]); }
   const length = Math.min(Math.max(1, Math.floor(opts.length ?? 5)), places.length);
   if (places.length === 0) return null;
   const rng = mulberry32((seed >>> 0) ^ 0x4c7f9a1);
@@ -1503,7 +1514,7 @@ export function generateHunt(file: FactFile, seed: number, opts: HuntOptions = {
     stops.push({ index: i, placeId: place.id, name: place.name, pos: [place.pos[0], place.pos[1]], clue: chosen.clue, fact: chosen.fact, legM });
     cur = place;
   }
-  const plan: HuntPlan = { seed: seed >>> 0, length: stops.length, zone, stops, totalM };
+  const plan: HuntPlan = { seed: seed >>> 0, length: stops.length, zone, stops, totalM, bounds };
   if (opts.daily) plan.daily = opts.daily;
   return plan;
 }
@@ -1558,7 +1569,7 @@ export class ScavengerHunt {
   private trendRef = Infinity;
   private readonly events = new Outbox<HuntEvent>();
 
-  constructor(plan: HuntPlan, bounds: ZoneBounds = UCLA_BOUNDS) { this.plan = plan; this.bounds = bounds; }
+  constructor(plan: HuntPlan, bounds: ZoneBounds = plan.bounds ?? UCLA_BOUNDS) { this.plan = plan; this.bounds = bounds; }
 
   get done(): boolean { return this.index >= this.plan.stops.length; }
   get stop(): HuntStop | null { return this.plan.stops[this.index] ?? null; }
@@ -1858,6 +1869,7 @@ export function generateDash(g: TunnelGraph, seed: number, opts: { variant?: Das
     const path = shortestTunnelPath(g, cur, exit.id)!;
     legs.push({ targetNode: exit.id, kind: 'exit', label: nodeLabel(g.nodes.get(exit.id)!), pathM: path.length, route: path.nodes });
     const totalM = legs.reduce((s, l) => s + l.pathM, 0);
+    if (totalM > 900 && attempt < 11) continue;                  // keep a round under about two minutes of running
     const medals = dashMedals(totalM, variant);
     return { seed: seed >>> 0, variant, startNode, startLabel: nodeLabel(g.nodes.get(startNode)!), legs, totalM, medals, parMs: medals.goldMs, courseId: `dash-${variant}-${(seed >>> 0).toString(36)}` };
   }

@@ -8,7 +8,7 @@
 //   intro.replay()                // menu: "Replay intro" (always starts)
 //   intro.feed(event)             // game events: looked / moved / sprinted / jumped / grappleAttached / swingReleased / mapOpened / interacted
 //   intro.update(dt)              // once per frame (cheap; also drives time-outs)
-//   intro.skip()                  // same as the Skip button
+//   intro.skip()                  // same as the Skip button / the skip key (Backspace by default, option skipKey)
 //   intro.setAnchorHint({x,y,z})  // easy grapple anchor near spawn for the swing step (beacon hook fires with it)
 //   intro.noteInput(kind, tMs)    // optional: feed raw input kinds yourself instead of bindInput: true
 //   intro.active / intro.director / intro.tips / intro.dispose()
@@ -66,7 +66,7 @@ export interface IntroHooks {
 
 export const DEFAULT_SUGGESTIONS: readonly IntroSuggestion[] = [
   { id: 'royce-race', icon: 'race', title: 'Swing to Royce Hall', blurb: 'A time trial up Bruin Walk against a ghost. Beat it if you can.' },
-  { id: 'bear-plaque', icon: 'almanac', title: 'Read the Bruin Bear plaque', blurb: 'It is right behind you. Your first stamp starts your Almanac.' },
+  { id: 'bear-plaque', icon: 'almanac', title: 'Read the Bruin Bear plaque', blurb: 'It is a few steps from where you started. Your first stamp begins your Almanac.' },
   { id: 'rose-bowl-bus', icon: 'bus', title: 'Ride to the Rose Bowl', blurb: 'Hop on the bus at the nearest stop and see the stadium.' },
 ];
 
@@ -83,6 +83,11 @@ export interface IntroOptions {
   bindInput?: boolean;
   /** Override prefers-reduced-motion (settings toggle). */
   reducedMotion?: boolean;
+  /**
+   * KeyboardEvent.code that skips the intro while a step chip is up (default 'Backspace'; null = none). Needed because
+   * the mouse is captured by pointer lock while playing, so the Skip button cannot be clicked without pressing Esc first.
+   */
+  skipKey?: string | null;
 }
 
 export class IntroExperience {
@@ -106,7 +111,20 @@ export class IntroExperience {
     this.device = new InputDeviceTracker(o.device ?? (coarse ? 'touch' : 'keyboard'));
     this.director = new IntroDirector(o.director);
     const reduced = o.reducedMotion ?? prefersReducedMotion();
-    this.chip = new IntroChip(o.root, { onSkip: () => this.skip() }, reduced);
+    const skipKey = o.skipKey === undefined ? 'Backspace' : o.skipKey;
+    this.chip = new IntroChip(o.root, { onSkip: () => this.skip() }, reduced, skipKey ? SKIP_KEY_LABEL[skipKey] ?? skipKey.replace(/^Key|^Digit/, '') : null);
+    if (skipKey && typeof window !== 'undefined') {
+      const onSkipKey = (e: KeyboardEvent): void => {
+        if (e.code !== skipKey || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+        const ph = this.director.phase;
+        if (ph !== 'step' && ph !== 'celebrate') return;                 // the card has its own keys (1-3, Esc)
+        const t = e.target as HTMLElement | null;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;   // typing in chat
+        e.preventDefault(); this.skip();
+      };
+      window.addEventListener('keydown', onSkipKey);
+      this.unbind.push(() => window.removeEventListener('keydown', onSkipKey));
+    }
     this.card = new WhatNextCard(o.root, { onChoose: (id) => this.director.choose(id), onExplore: () => this.director.closeCard() }, reduced);
     this.unbind.push(this.director.onSignal((s) => this.onSignal(s)));
     this.unbind.push(this.device.onChange(() => this.refreshPrompt(false)));
@@ -196,4 +214,5 @@ export class IntroExperience {
   }
 }
 
+const SKIP_KEY_LABEL: Record<string, string> = { Backspace: '\u232b', Escape: 'Esc', Enter: '\u21b5', Tab: 'Tab' };
 const PRAISE: Record<string, string> = { look: 'There you go!', walk: 'Nice!', sprint: 'Quick!', jump: 'Hop!', swing: 'What a swing!', map: 'Got it!' };

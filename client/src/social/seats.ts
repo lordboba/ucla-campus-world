@@ -198,7 +198,7 @@ export class SitController {
   /** Advance; returns 'stood' on the frame the player is back on their feet (teleport to standUpPosition then). */
   update(dt: number, wantsToMove: boolean): 'stood' | 'seated' | null {
     if (this.phase === 'standing') return null;
-    this.t += dt;
+    if (dt > 0) this.t += dt;                    // NaN / negative frame times are ignored (never get stuck mid-transition)
     if (this.phase === 'sitting-down') { if (this.t >= SIT_DOWN_S) { this.phase = 'seated'; this.t = 0; return 'seated'; } return null; }
     if (this.phase === 'seated') { if (wantsToMove && this.t > 0.35) this.stand(); return null; }
     if (this.t >= STAND_UP_S) { this.phase = 'standing'; this.t = 0; return 'stood'; }

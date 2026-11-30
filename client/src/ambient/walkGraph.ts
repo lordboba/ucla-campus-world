@@ -296,22 +296,20 @@ export class PolyGraph {
    * A* from `from` to `to`. Writes the node sequence (including both ends) into `out` and returns
    * its length; 0 when unreachable. A route longer than `out` is truncated to its first out.length
    * nodes (the walker then simply re-plans from there). No allocations.
+   * `maxExpand` caps the number of nodes the search may settle (0 when exceeded): per-frame callers
+   * use it to bound the cost of a query whose only route is a huge detour; `greed` > 1 weights the
+   * heuristic (faster, routes at most that factor longer than the shortest).
    */
-  findPath(from: number, to: number, out: Int32Array, outOffset = 0, maxLen = out.length - outOffset): number {
+  findPath(from: number, to: number, out: Int32Array, outOffset = 0, maxLen = out.length - outOffset, maxExpand = Infinity, greed = 1): number {
     if (from < 0 || to < 0 || from >= this.nodeCount || to >= this.nodeCount) return 0;
     if (this.comp[from] !== this.comp[to]) return 0;
     if (from === to) { out[outOffset] = from; return 1; }
     const ep = ++this.epoch, tx = this.x[to], tz = this.z[to];
     const hn = this.heapNode, hk = this.heapKey;
     let size = 0;
-    const push = (node: number, key: number): void => {
-      let i = size++;
-      while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= key) break; hn[i] = hn[p]; hk[i] = hk[p]; i = p; }
-      hn[i] = node; hk[i] = key;
-    };
     this.stamp[from] = ep; this.gScore[from] = 0; this.came[from] = -1;
-    push(from, Math.hypot(this.x[from] - tx, this.z[from] - tz));
-    let found = false;
+    hn[0] = from; hk[0] = Math.hypot(this.x[from] - tx, this.z[from] - tz) * greed; size = 1;
+    let found = false, settled = 0;
     while (size > 0) {
       const u = hn[0];
       // pop
@@ -329,6 +327,7 @@ export class PolyGraph {
       if (this.closed[u] === ep) continue;
       this.closed[u] = ep;
       if (u === to) { found = true; break; }
+      if (++settled > maxExpand) break;
       const gu = this.gScore[u];
       for (let k = this.adjStart[u]; k < this.adjStart[u + 1]; k++) {
         const v = this.adjNode[k];
@@ -336,10 +335,17 @@ export class PolyGraph {
         const g = gu + this.adjCost[k];
         if (this.stamp[v] !== ep || g < this.gScore[v]) {
           this.stamp[v] = ep; this.gScore[v] = g; this.came[v] = u;
-          if (size < hn.length) push(v, g + Math.hypot(this.x[v] - tx, this.z[v] - tz));
+          if (size < hn.length) {
+            // heap push, inlined so that a query allocates nothing (no closure)
+            const key = g + Math.hypot(this.x[v] - tx, this.z[v] - tz) * greed;
+            let i = size++;
+            while (i > 0) { const p = (i - 1) >> 1; if (hk[p] <= key) break; hn[i] = hn[p]; hk[i] = hk[p]; i = p; }
+            hn[i] = v; hk[i] = key;
+          }
         }
       }
     }
+    this.lastSettled = settled;
     if (!found) return 0;
     let len = 0;
     for (let n = to; n >= 0; n = this.came[n]) len++;
@@ -347,6 +353,9 @@ export class PolyGraph {
     for (let n = to; n >= 0; n = this.came[n], i--) if (i < maxLen) out[outOffset + i] = n;
     return Math.min(len, maxLen);
   }
+
+  /** Nodes settled by the last findPath (cost measure for tests / tuning). */
+  lastSettled = 0;
 
   /** Graph distance of the last successful findPath target (cost units = metres x cost factor). */
   lastCost(to: number): number { return this.gScore[to]; }

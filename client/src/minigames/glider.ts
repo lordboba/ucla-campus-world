@@ -3,7 +3,7 @@
 import { TRIAL_LIMITS, gaussian, type Rng, type TrialCourse } from '../../../shared/minigames.ts';
 import type { Vec3 } from '../../../shared/replay.ts';
 
-export const GLIDER = { speed: 21, boost: 33, yawRate: 1.9, pitchRate: 1.3, maxPitch: 0.9, minY: 2 } as const;
+export const GLIDER = { speed: 13, boost: 19, yawRate: 1.9, pitchRate: 1.3, maxPitch: 0.9, minY: 2 } as const;
 
 export class Glider {
   readonly pos: Vec3 = [0, 0, 0];
@@ -49,10 +49,12 @@ export function gliderBot(g: Glider, target: Vec3 | null, skill: number, rng: Rn
   const k = Math.max(0, Math.min(1, skill));
   if (state.index !== index) {
     state.index = index;
-    const sd = 9 * (1 - k) + 0.6;
+    const sd = 14 * (1 - k) + 0.4;
     state.jx = gaussian(rng) * sd; state.jy = gaussian(rng) * sd * 0.6; state.jz = gaussian(rng) * sd;
   }
-  const dx = target[0] + state.jx - g.pos[0], dy = target[1] + state.jy - g.pos[1], dz = target[2] + state.jz - g.pos[2];
+  // the aim error fades on the approach (a pilot corrects once the ring is close), so nobody orbits a phantom point
+  const near = Math.min(1, Math.hypot(target[0] - g.pos[0], target[1] - g.pos[1], target[2] - g.pos[2]) / 45);
+  const dx = target[0] + state.jx * near - g.pos[0], dy = target[1] + state.jy * near - g.pos[1], dz = target[2] + state.jz * near - g.pos[2];
   const want = Math.atan2(-dx, -dz);
   let dYaw = want - g.yaw;
   while (dYaw > Math.PI) dYaw -= Math.PI * 2;

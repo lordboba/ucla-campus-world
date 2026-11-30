@@ -85,6 +85,7 @@ class SwingTrialMinigame extends BaseMinigame {
       this.group.add(this.ghost.group);
     }
     if (this.standIn) {
+      if (this.scenery) this.buildSkyline();
       this.glider.placeAtStart(this.course);
       this.runner = new THREE.Group();
       const body = this.mesh(this.own(new THREE.ConeGeometry(0.5, 1.8, 10)), this.lambert(0xffd100), 0, 0, 0, this.runner);
@@ -96,6 +97,36 @@ class SwingTrialMinigame extends BaseMinigame {
       this.ui.hint('Steer with A / D or a drag  ·  W / S climb and dive  ·  fly through every ring');
     } else this.ui.hint('Swing through every ring in order');
     this.refreshHud();
+  }
+
+  /** Stand-in scenery: a ground slab and plain roof blocks under and beside the rings (not the real campus). */
+  private buildSkyline(): void {
+    const cps = this.course.checkpoints;
+    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, floor = Infinity;
+    for (const c of cps) { minX = Math.min(minX, c.pos[0]); maxX = Math.max(maxX, c.pos[0]); minZ = Math.min(minZ, c.pos[2]); maxZ = Math.max(maxZ, c.pos[2]); floor = Math.min(floor, c.pos[1]); }
+    const base = Math.min(0, floor - 12);
+    const ground = this.mesh(this.own(new THREE.PlaneGeometry(maxX - minX + 900, maxZ - minZ + 900)), this.lambert(0x7fae78), (minX + maxX) / 2, base, (minZ + maxZ) / 2);
+    ground.rotation.x = -Math.PI / 2;
+    const per = 5;
+    const blocks = new THREE.InstancedMesh(this.own(new THREE.BoxGeometry(1, 1, 1)), this.lambert(0xffffff), cps.length * per);
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), p = new THREE.Vector3(), s = new THREE.Vector3(), col = new THREE.Color();
+    const tones = [0xc9b8a3, 0xb7a58f, 0xd6c7b2, 0xa9b4c2, 0xbfa890];
+    let seed = (this.seed ^ 0x51a7) >>> 0;
+    const rnd = (): number => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+    for (let i = 0; i < cps.length; i++) for (let k = 0; k < per; k++) {
+      const c = cps[i]!;
+      // k = 0 sits under the ring (its roof 6 m below it), the others stand to the sides
+      const side = k === 0 ? 0 : (k % 2 ? 1 : -1) * (28 + rnd() * 50);
+      const along = k === 0 ? 0 : (rnd() - 0.5) * 70;
+      const top = k === 0 ? c.pos[1] - c.radius - 3 : c.pos[1] - 8 - rnd() * 14;
+      const h = Math.max(3, top - base);
+      p.set(c.pos[0] + side, base + h / 2, c.pos[2] + along);
+      s.set(18 + rnd() * 22, h, 18 + rnd() * 22);
+      blocks.setMatrixAt(i * per + k, m.compose(p, q, s));
+      blocks.setColorAt(i * per + k, col.setHex(tones[(i + k) % tones.length]!));
+    }
+    this.group.add(blocks);
+    this.own(blocks);
   }
 
   start(): void {

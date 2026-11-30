@@ -17,8 +17,10 @@ const norm = (speed: number): number => clamp01((Math.abs(fin(speed, 0)) - WIND_
 export function windGain(speed: number): number { return Math.pow(norm(speed), 1.25); }
 /** Band-pass centre in Hz: the rush gets higher-pitched as you go faster (280 Hz .. 2.1 kHz). */
 export function windCutoff(speed: number): number { return 280 * Math.pow(7.5, norm(speed)); }
-/** Level of the airy high-passed hiss layer (multiplier of its recipe gain, 0..4): only at real speed. */
-export function windHiss(speed: number): number { const n = norm(speed); return 4 * n * n; }
+/** Top multiplier of the hiss layer. At 4 the hiss carried more energy than the body at full speed (rendered centroid 5.6 kHz). */
+export const WIND_HISS_MAX = 2;
+/** Level of the airy high-passed hiss layer (multiplier of its recipe gain, 0..WIND_HISS_MAX): only at real speed. */
+export function windHiss(speed: number): number { const n = norm(speed); return WIND_HISS_MAX * n * n; }
 
 export class Wind {
   /** 0..1 scale applied on top of the speed curve (e.g. 0.3 indoors / in tunnels). */

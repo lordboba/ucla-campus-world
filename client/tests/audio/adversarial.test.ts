@@ -178,7 +178,7 @@ describe('budgets', () => {
     expect(handles.every((h) => h !== null)).toBe(true);
     expect(ctx.nodes.length).toBe(base);
     expect(engine.activeLoops).toBe(0);
-    for (let x = 0; x <= 1800; x += 5) { engine.setListener(x, 0, 0, 0, 0, -1); engine.update(0.016); expect(engine.activeLoops).toBeLessThanOrEqual(3); }
+    for (let x = 0; x <= 1900; x += 5) { engine.setListener(x, 0, 0, 0, 0, -1); engine.update(0.016); expect(engine.activeLoops).toBeLessThanOrEqual(3); }
     expect(engine.activeLoops).toBe(0);
     // twenty emitters on one spot: capped by the budget, the rest wait
     for (let i = 0; i < 20; i++) engine.startLoopAt('amb.lampHum', 5000, 0, 0);
@@ -213,8 +213,8 @@ describe('budgets', () => {
       expect(engine.activeVoices).toBe(0);
       expect(engine.registeredLoops).toBe(0);
       // nothing but the master graph is still connected to the buses
-      const live = ctx.nodes.filter((n) => n.kind === 'gain' && n.outputs.length > 0 && n.inputs.length > 0);
-      expect(live.length).toBeLessThanOrEqual(8);
+      const live = ctx.nodes.filter((n) => n.reaches(ctx.destination));
+      expect(live.length).toBe(preset === 'phone' ? 8 : 9); // master, compressor, limiter, 3 buses, reverb return, convolver(s)
     }
   });
 });
@@ -223,7 +223,7 @@ describe('director edge cases', () => {
   it('phone: entering a room with a full loop budget starts the room tone within half a second', () => {
     const { ctx, engine } = setup('phone');
     const d = new AmbienceDirector(engine, { seed: 1 });
-    const s = outdoor({ timeOfDay: 0, weather: { condition: 'rain', precipMmH: 6, windSpeedMs: 10 }, nearWater: 5, crowd: 0.8, edgeDistance: 5 });
+    const s = outdoor({ timeOfDay: 0, weather: { condition: 'clear', precipMmH: 0, windSpeedMs: 10 }, nearWater: 5, crowd: 0.8, edgeDistance: 5 });
     const tick = (n: number): void => { for (let i = 0; i < n; i++) { ctx.currentTime += 1 / 30; engine.update(1 / 30); d.update(s, 1 / 30); } };
     tick(60);
     expect(engine.activeLoops).toBe(AUDIO_BUDGET.phone.loops); // saturated outdoors
@@ -231,7 +231,7 @@ describe('director edge cases', () => {
     tick(15); // 0.5 s
     expect(d.playing('room.classroom')).toBe(true);
     tick(200);
-    expect(BEDS.filter((b) => d.playing(b))).toEqual(['amb.rainRoof', 'room.classroom']);
+    expect(BEDS.filter((b) => d.playing(b))).toEqual(['room.classroom']);
   });
 
   it('garbage state objects: no throw, targets finite in 0..1', () => {

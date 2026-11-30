@@ -152,7 +152,8 @@ export type C2SSocial =
   /** Start an emote (`ts` = sender's estimate of the server clock at the first frame) or cancel with id null. */
   | { t: 'social:emote'; id: EmoteId | null; ts: number }
   /** Quick-chat phrase and/or world ping marker. At least one of `phrase`, `p`. `arg` only for race-you / meet-at. */
-  | { t: 'social:ping'; phrase?: QuickChatId; arg?: string; p?: Vec3Tuple }
+  /** `space` = the sender's interior id when `p` is in interior coordinates (omit outdoors). */
+  | { t: 'social:ping'; phrase?: QuickChatId; arg?: string; p?: Vec3Tuple; space?: string }
   /** Encoded appearance (encodeAppearance). */
   | { t: 'social:appearance'; a: string }
   /** Sit on a seat (id from the seat descriptor) or stand up (null). */
@@ -162,7 +163,7 @@ export interface SocialPlayerState { id: string; a?: string; seat?: string; emot
 
 export type S2CSocial =
   | { t: 'social:emote'; from: string; id: EmoteId | null; ts: number }      // ts in server time
-  | { t: 'social:ping'; from: string; name: string; zone: ZoneId; phrase?: QuickChatId; arg?: string; p?: Vec3Tuple; ts: number }
+  | { t: 'social:ping'; from: string; name: string; zone: ZoneId; phrase?: QuickChatId; arg?: string; p?: Vec3Tuple; space?: string; ts: number }
   | { t: 'social:appearance'; from: string; a: string }
   | { t: 'social:sit'; from: string; seat: string | null }
   /** Sent to a player when they join: everybody's appearance, seat and running looped emote. */
@@ -207,6 +208,10 @@ export function parseC2SSocial(raw: unknown): C2SSocial | null {
           || !fin(p[1], SOCIAL_LIMITS.heightMin, SOCIAL_LIMITS.heightMax) || !fin(p[2], -SOCIAL_LIMITS.coordMax, SOCIAL_LIMITS.coordMax)) return null;
         out.p = [Math.round(p[0] * 100) / 100, Math.round(p[1] * 100) / 100, Math.round(p[2] * 100) / 100];
       }
+      if (m.space !== undefined && m.space !== null) {
+        if (typeof m.space !== 'string' || m.space.length === 0 || m.space.length > SOCIAL_LIMITS.seatIdMaxLen || !SEAT_ID.test(m.space)) return null;
+        if (out.p) out.space = m.space;
+      }
       return out.phrase || out.p ? out : null;
     }
     case 'social:appearance': {
@@ -229,6 +234,7 @@ export class TokenBucket {
   private last = -Infinity;
   constructor(private readonly burst: number, private readonly refillMs: number) { this.tokens = burst; }
   take(now: number): boolean {
+    if (!Number.isFinite(now)) return false;     // a broken clock must not turn the limiter off
     if (this.last !== -Infinity) this.tokens = Math.min(this.burst, this.tokens + Math.max(0, now - this.last) / this.refillMs);
     this.last = now;
     if (this.tokens < 1) return false;
@@ -246,7 +252,7 @@ export class TokenBucket {
 /** Emotes that keep running until cancelled (late joiners are told about them). */
 export const LOOPING_EMOTES: ReadonlySet<EmoteId> = new Set<EmoteId>(['dance-shuffle', 'dance-bounce', 'sit']);
 
-interface RoomPlayer { a?: string; seat?: string; emote?: { id: EmoteId; ts: number }; lastEmote: number; lastSit: number; lastAppearance: number; pings: TokenBucket }
+interface RoomPlayer { a?: string; seat?: string; emote?: { id: EmoteId; ts: number }; emoting?: boolean; lastEmote: number; lastSit: number; lastAppearance: number; pings: TokenBucket }
 export interface SocialOut { broadcast: S2CSocial[]; reply: S2CSocial[] }
 
 /**
@@ -284,9 +290,15 @@ export class SocialRoom {
     const p = this.player(id);
     switch (msg.t) {
       case 'social:emote': {
-        if (msg.id === null) { delete p.emote; out.broadcast.push({ t: 'social:emote', from: id, id: null, ts: now }); break; }
+        if (msg.id === null) {
+          // one cancel per start: a cancel with nothing running is dropped silently (no broadcast amplification)
+          if (!p.emoting) break;
+          p.emoting = false; delete p.emote;
+          out.broadcast.push({ t: 'social:emote', from: id, id: null, ts: now });
+          break;
+        }
         if (now - p.lastEmote < SOCIAL_LIMITS.emoteMinIntervalMs) { out.reply.push({ t: 'social:denied', what: 'emote', reason: 'rate' }); break; }
-        p.lastEmote = now;
+        p.lastEmote = now; p.emoting = true;
         const ts = Math.abs(msg.ts - now) <= SOCIAL_LIMITS.emoteMaxSkewMs ? msg.ts : now;
         if (LOOPING_EMOTES.has(msg.id)) p.emote = { id: msg.id, ts }; else delete p.emote;
         out.broadcast.push({ t: 'social:emote', from: id, id: msg.id, ts });
@@ -298,6 +310,7 @@ export class SocialRoom {
         if (msg.phrase) b.phrase = msg.phrase;
         if (msg.arg) b.arg = msg.arg;
         if (msg.p) b.p = msg.p;
+        if (msg.p && msg.space) b.space = msg.space;
         out.broadcast.push(b);
         break;
       }

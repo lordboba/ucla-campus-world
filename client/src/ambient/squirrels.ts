@@ -120,7 +120,9 @@ export class SquirrelSim {
 
   isActive(i: number): boolean { return this.on[i] === 1; }
 
-  update(dt: number, px: number, pz: number, playerSpeed: number): void {
+  update(dtRaw: number, px: number, pz: number, playerSpeed: number): void {
+    if (!Number.isFinite(px) || !Number.isFinite(pz)) return;
+    const dt = dtRaw > 0 ? Math.min(dtRaw, 1) : 0;
     // re-home at most one squirrel per 0.5 s
     this.clock -= dt;
     if (this.clock <= 0) { this.clock = 0.5; this.rehome(px, pz); }

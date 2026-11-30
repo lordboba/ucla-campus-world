@@ -76,6 +76,9 @@ interface Applied {
   keys: string[];
   meshes: THREE.Mesh[];
   hair: THREE.Mesh | null;
+  /** The avatar's own shirt material and the colour it had before the first outfit (restored by removeAppearance). */
+  shirt: (THREE.Material & { color?: THREE.Color }) | null;
+  shirtHex: number;
   encoded: string;
 }
 const KEY = 'socialOutfit';
@@ -99,6 +102,7 @@ function recolor(st: Applied, mesh: THREE.Mesh | null, hex: string | null): void
 
 function build(rig: AvatarRig, plan: OutfitPlan, st: Applied): void {
   const shirt = rig.torso.material as THREE.Material & { color?: THREE.Color };
+  if (!st.shirt && shirt.color) { st.shirt = shirt; st.shirtHex = shirt.color.getHex(); }
   shirt.color?.set(plan.shirt);
   for (const arm of [rig.armL, rig.armR]) {
     recolor(st, arm.upper, plan.armUpper);
@@ -131,7 +135,7 @@ export function applyAppearance(avatarGroup: THREE.Object3D, appearance: Appeara
     (rig.torso.material as THREE.Material & { color?: THREE.Color }).color?.set(appearance.body);   // the game may have reset it
     return true;
   }
-  if (st) undo(st); else { st = { originals: new Map(), keys: [], meshes: [], hair: null, encoded: '' }; avatarGroup.userData[KEY] = st; }
+  if (st) undo(st); else { st = { originals: new Map(), keys: [], meshes: [], hair: null, shirt: null, shirtHex: 0, encoded: '' }; avatarGroup.userData[KEY] = st; }
   st.encoded = encoded;
   build(rig, planOutfit(appearance), st);
   return true;
@@ -142,6 +146,7 @@ export function removeAppearance(avatarGroup: THREE.Object3D): void {
   const st = avatarGroup.userData[KEY] as Applied | undefined;
   if (!st) return;
   undo(st);
+  st.shirt?.color?.setHex(st.shirtHex);
   delete avatarGroup.userData[KEY];
 }
 

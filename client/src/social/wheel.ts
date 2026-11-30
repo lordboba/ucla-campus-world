@@ -9,7 +9,7 @@ export interface WheelItem { id: string; label: string; glyph?: string; disabled
  * the top; -1 inside the dead zone (or when n is 0).
  */
 export function wheelPick(dx: number, dy: number, n: number, deadzone = 26): number {
-  if (n <= 0 || Math.hypot(dx, dy) < deadzone) return -1;
+  if (n <= 0 || !(Math.hypot(dx, dy) >= deadzone)) return -1;   // also NaN
   const step = (Math.PI * 2) / n;
   const a = Math.atan2(dx, -dy);                       // 0 = up, clockwise
   return ((Math.round(a / step) % n) + n) % n;

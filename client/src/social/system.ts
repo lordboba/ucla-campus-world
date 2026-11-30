@@ -3,7 +3,7 @@
 // bubbles renderer, ping markers, photo mode) are separate classes that talk to this one.
 import type * as THREE from 'three';
 import {
-  decodeAppearance, encodeAppearance, isEmoteId,
+  SOCIAL_LIMITS, decodeAppearance, encodeAppearance, isEmoteId,
   type Appearance, type C2SSocial, type EmoteId, type QuickChatId, type S2CSocial, type Vec3Tuple,
 } from '../../../shared/social.ts';
 import type { ZoneId } from '../../../shared/types.ts';
@@ -66,6 +66,9 @@ export class SocialSystem {
   private localApplied: THREE.Object3D | null = null;
   private localPosed = false;
   private time = 0;
+  private lastEmoteSent = -Infinity;
+  private lastAppearanceSent = -Infinity;
+  private appearanceDirty = false;
   /** Fired when the local player finished standing up: teleport them to `standAt` and re-enable movement. */
   onStood: ((seat: Seat) => void) | null = null;
   /** Fired when the local player starts sitting: snap them to the seat and freeze movement. */
@@ -82,10 +85,16 @@ export class SocialSystem {
   }
 
   // ------------------------------------------------------------ emotes
-  /** Start an emote on the local avatar and tell the server. Ignored while seated on a seat. */
+  /**
+   * Start an emote on the local avatar and tell the server. Returns false (nothing happens) while seated on a
+   * seat, and when the previous emote started less than SOCIAL_LIMITS.emoteMinIntervalMs ago (the server would
+   * drop it, so other players would never see it).
+   */
   playEmote(id: EmoteId): boolean {
-    if (this.sit.sitting) return false;
+    if (this.sit.phase !== 'standing') return false;
     const now = this.host.serverNow();
+    if (!Number.isFinite(now) || Math.abs(now - this.lastEmoteSent) < SOCIAL_LIMITS.emoteMinIntervalMs + 50) return false;
+    this.lastEmoteSent = now;
     this.emote.start(id, now);
     this.host.send({ t: 'social:emote', id, ts: Math.round(now) });
     return true;
@@ -100,14 +109,23 @@ export class SocialSystem {
   remoteEmote(id: string): EmoteId | null { return this.remotes.get(id)?.emote.id ?? null; }
 
   // ------------------------------------------------------------ appearance
-  /** Set (and broadcast) the local appearance. The avatar is re-dressed on the next update(). */
+  /**
+   * Set (and broadcast) the local appearance. The avatar is re-dressed on the next update(). Broadcasts are
+   * coalesced to the server's rate limit: rapid changes send only the latest look (from update()).
+   */
   setAppearance(a: Appearance, announce = true): void {
     this.appearance = a; this.localApplied = null;
-    if (announce) this.host.send({ t: 'social:appearance', a: encodeAppearance(a) });
+    if (announce) { this.appearanceDirty = true; this.flushAppearance(this.host.serverNow()); }
+  }
+  private flushAppearance(now: number): void {
+    if (!this.appearanceDirty || !this.appearance) return;
+    if (Math.abs(now - this.lastAppearanceSent) < SOCIAL_LIMITS.appearanceMinIntervalMs + 50) return;
+    this.appearanceDirty = false; this.lastAppearanceSent = now;
+    this.host.send({ t: 'social:appearance', a: encodeAppearance(this.appearance) });
   }
   /** Re-send the local state after a (re)connect: appearance and seat. */
   announce(): void {
-    if (this.appearance) this.host.send({ t: 'social:appearance', a: encodeAppearance(this.appearance) });
+    if (this.appearance) { this.appearanceDirty = true; this.lastAppearanceSent = -Infinity; this.flushAppearance(this.host.serverNow()); }
     if (this.sit.sitting && this.sit.seat) this.host.send({ t: 'social:sit', seat: seatNetId(this.host.zone(), this.host.interior(), this.sit.seat.id) });
   }
   remoteAppearance(id: string): Appearance | null { return this.remotes.get(id)?.appearance ?? null; }
@@ -124,7 +142,10 @@ export class SocialSystem {
   }
   sitOn(seat: Seat): boolean {
     if (this.seatTaken(seat.id) || !this.sit.request(seat)) return false;
-    this.emote.stop();
+    if (this.emote.active) {                       // e.g. the ground-sit loop: other players must stop seeing it too
+      this.emote.stop();
+      this.host.send({ t: 'social:emote', id: null, ts: Math.round(this.host.serverNow()) });
+    }
     this.host.send({ t: 'social:sit', seat: seatNetId(this.host.zone(), this.host.interior(), seat.id) });
     this.onSat?.(seat);
     return true;
@@ -135,28 +156,28 @@ export class SocialSystem {
   /** A normal chat line arrived (bus event 'net:chat'): show it over the speaker. */
   onChat(playerId: string, text: string): void { this.bubbles.add(playerId, text, this.host.serverNow(), 'chat'); }
 
-  /** Send a quick-chat. Returns false when rate limited. The own bubble is shown immediately. */
+  /** Send a quick-chat. Returns false when rate limited. The own bubble appears with the server echo (at once offline). */
   quickChat(id: QuickChatId, arg?: string): boolean {
     const now = this.host.serverNow(), p = this.host.position();
-    const msg = this.pings.compose(id, now, [p[0], p[1], p[2]], arg);
+    const msg = this.pings.compose(id, now, [p[0], p[1], p[2]], arg, this.host.interior());
     if (!msg) return false;
     this.host.send(msg);
     const me = this.host.localId();
-    if (me === null) this.receivePing({ t: 'social:ping', from: 'local', name: 'You', zone: this.host.zone(), phrase: msg.phrase, arg: msg.arg, p: msg.p, ts: now });   // offline echo
+    if (me === null) this.receivePing({ t: 'social:ping', from: 'local', name: 'You', zone: this.host.zone(), phrase: msg.phrase, arg: msg.arg, p: msg.p, space: msg.space, ts: now });   // offline echo
     return true;
   }
   /** Send a bare world marker at a position (e.g. a map click). */
   pingAt(pos: Vec3Tuple): boolean {
-    const msg = this.pings.composeMarker(this.host.serverNow(), pos);
+    const msg = this.pings.composeMarker(this.host.serverNow(), pos, this.host.interior());
     if (!msg) return false;
     this.host.send(msg);
-    if (this.host.localId() === null) this.receivePing({ t: 'social:ping', from: 'local', name: 'You', zone: this.host.zone(), p: msg.p, ts: this.host.serverNow() });
+    if (this.host.localId() === null) this.receivePing({ t: 'social:ping', from: 'local', name: 'You', zone: this.host.zone(), p: msg.p, space: msg.space, ts: this.host.serverNow() });
     return true;
   }
   private receivePing(msg: Extract<S2CSocial, { t: 'social:ping' }>): void {
     const now = this.host.serverNow();
     if (msg.phrase) this.bubbles.add(msg.from, formatQuickChat(msg.phrase, msg.arg), now, 'quick');
-    const m = this.pings.receive(msg, now, this.host.zone(), this.host.colorOf?.(msg.from) ?? '#ffd100');
+    const m = this.pings.receive(msg, now, this.host.zone(), this.host.colorOf?.(msg.from) ?? '#ffd100', this.host.interior());
     if (m) this.onPing?.(m);
   }
 
@@ -204,7 +225,15 @@ export class SocialSystem {
   /** A player left (bus event 'net:left'). */
   onPlayerLeft(id: string): void { this.remotes.delete(id); this.occupancy.remove(id); this.bubbles.removeOwner(id); }
   /** Connection lost / new welcome: forget everything known about other players. */
-  reset(): void { this.remotes.clear(); this.occupancy.clear(); this.bubbles.clear(); this.pings.clear(); }
+  reset(): void {
+    // give back the joint channels this module owns on avatars that outlive the reset
+    for (const [id, r] of this.remotes) {
+      if (!r.posed) continue;
+      const g = this.host.remoteAvatar(id), rig = g ? findRig(g) : null;
+      if (rig) applyPose(rig, this.pose, 0);
+    }
+    this.remotes.clear(); this.occupancy.clear(); this.bubbles.clear(); this.pings.clear();
+  }
 
   // ------------------------------------------------------------ frame
   private poseAvatar(group: THREE.Object3D | null, emote: EmotePlayback, sitBlend: number, seatHeight: number, now: number, wasPosed: boolean): boolean {
@@ -225,6 +254,7 @@ export class SocialSystem {
    */
   update(dt: number, motion: LocalMotion): void {
     const now = this.host.serverNow();
+    dt = dt > 0 ? Math.min(dt, 1) : 0;            // NaN / negative / absurd frame times must not poison the blends
     this.time += dt;
     // local: movement cancels emotes; the seat state machine advances
     if (this.emote.active && !this.emote.cancelling && movementCancelsEmote(motion.anim, motion.speed) && this.emote.time(now) > 0.15) this.cancelEmote();
@@ -246,7 +276,8 @@ export class SocialSystem {
       if (!r.seat && r.sitBlend < 0.01) r.sitBlend = 0;
       r.posed = this.poseAvatar(g, r.emote, r.sitBlend, DEFAULT_SEAT_HEIGHT, now, r.posed);
     }
-    this.pings.update(now, this.host.zone());
+    this.flushAppearance(now);
+    this.pings.update(now, this.host.zone(), this.host.interior());
   }
 
   /** Label for the HUD while an emote is running (e.g. "8-Clap"), else null. */

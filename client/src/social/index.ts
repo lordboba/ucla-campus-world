@@ -25,6 +25,10 @@
 //     `room.handle(...)`, send `room.snapshotFor(id)` after 'welcome', `room.leave(id)` on disconnect.
 //     Client net layer: forward every frame whose `t` starts with "social:" to `social.handleServer(msg)`;
 //     `host.send = (m) => game.net.send(m)`.
+//     Scoping: broadcast 'social:ping' only to players in `b.zone`. Interiors have their own coordinate space, so a
+//     ping carries `space` (the sender's interior id, absent outdoors) and clients drop markers of another space.
+//     Limits (SOCIAL_LIMITS) are enforced by SocialRoom AND mirrored client-side: playEmote() returns false inside
+//     the 350 ms emote interval, appearance broadcasts are coalesced to one per 500 ms, pings use the same bucket.
 //
 //  1. System.
 //       const social = new SocialSystem({
@@ -70,6 +74,8 @@
 //       social.onSat = (seat) => { const t = seatedTransform(seat); game.player.teleport(t.x, t.z, undefined, t.y);
 //         game.state.yaw = t.yaw; game.player.canMove = false; const h = sitCameraHint(seat); /* camDist = h.distance, lower target by h.targetYOffset */ };
 //       social.onStood = (seat) => { const p = standUpPosition(seat); game.player.teleport(p[0], p[2], collider, p[1]); game.player.canMove = true; };
+//     social.sitOn() returns false when the seat is taken or the player already sits; a server 'taken' denial stands
+//     the player back up (onStood fires) and calls host.notify. Emotes are refused while on a seat.
 //     `wantsToMove` in update() stands the player up; occupied seats: selectSeat(..., { occupied: social.seatTaken }).
 //     Remote sitters are posed automatically (their client teleports them onto the seat, snapshots carry it).
 //
@@ -91,6 +97,9 @@
 //         groundAt: (x, z) => heightfield.heightAt(x, z), placeName: () => game.state.indoorLabel ?? game.state.nearBuilding,
 //         now: () => game.net.serverNow() });
 //       game.addSystem((dt) => photo.update(dt));          // runs after player.updateCamera, so it wins while active
+//     "Freeze pose" (setFrozen): while frozen skip player.avatar.update, remotes.update AND social.update — the rigs
+//     then simply keep the pose they had (calling social.update without the base Avatar.update of the same frame
+//     would re-blend emote poses on top of themselves).
 //     The canvas CSS filter is only applied while photo mode is open. If the game renders through a composer that
 //     presents asynchronously, renderFrame MUST leave the final image on renderer.domElement before returning.
 //

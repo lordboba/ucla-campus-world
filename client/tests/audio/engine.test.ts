@@ -181,7 +181,7 @@ describe('one-shot voices', () => {
     expect(src[0].started).toBeCloseTo(0.25, 9);
     expect(src[0].frequency.events[0].value).toBeCloseTo(3600, 6);
     const out = (src[0].outputs[0] as FakeNode).outputs[0] as FakeNode;
-    expect(out.gain.value).toBeCloseTo(0.5, 9);
+    expect(out.gain.value).toBeCloseTo(0.5 * (RECIPES['ui.tick'].gain ?? 1), 9); // opts.gain x recipe gain (ui.tick has no random variation)
 
     const freqs: number[] = [];
     for (let n = 0; n < 6; n++) {

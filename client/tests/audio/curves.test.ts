@@ -30,7 +30,7 @@ describe('wind curves', () => {
     let prev = 0;
     for (let v = 0; v <= 60; v += 0.5) { const c = windCutoff(v); expect(c).toBeGreaterThanOrEqual(prev); prev = c; }
     expect(windHiss(0)).toBe(0);
-    expect(windHiss(WIND_FULL_SPEED)).toBe(4);
+    expect(windHiss(WIND_FULL_SPEED)).toBe(2);
     expect(windHiss(20)).toBeLessThan(windHiss(30));
   });
   it('is symmetric and survives garbage', () => {

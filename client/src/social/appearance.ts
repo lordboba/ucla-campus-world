@@ -29,7 +29,7 @@ export function availableHats(isUnlocked: IsUnlocked = () => false): HatId[] {
 }
 
 const pick = <T>(list: readonly T[], v: unknown, fallback: T): T => (list.includes(v as T) ? (v as T) : fallback);
-const index = (v: unknown, n: number, fallback: number): number => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < n ? v : fallback);
+const index = (v: unknown, n: number, fallback: number): number => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < n ? v + 0 : fallback);   // + 0: never -0
 
 /**
  * Coerce anything (old save, hand-edited JSON, partial object) into a valid Appearance: unknown ids and

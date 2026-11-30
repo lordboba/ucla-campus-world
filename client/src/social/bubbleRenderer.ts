@@ -7,7 +7,7 @@ import { el, ensureSocialStyles } from './styles.ts';
 /** Writes the world position of the point a speaker's bubbles hang from (above the head); false = not in this scene. */
 export type BubbleAnchorFn = (owner: string, out: THREE.Vector3) => boolean;
 
-interface Entry { el: HTMLDivElement; width: number; height: number; seen: number }
+interface Entry { el: HTMLDivElement; width: number; height: number; seen: number; a: number; x: number; y: number; s: number; shown: boolean }
 
 export class BubbleRenderer {
   readonly root: HTMLDivElement;
@@ -47,7 +47,7 @@ export class BubbleRenderer {
     if (!e) {
       const d = el('div', `so-bubble${b.kind === 'quick' ? ' so-quickchat' : b.kind === 'emote' ? ' so-emote' : ''}`, b.lines.join('\n'));
       this.root.appendChild(d);
-      e = { el: d, width: d.offsetWidth || estimateBubbleSize(b).width, height: (d.offsetHeight || estimateBubbleSize(b).height) + 6, seen: 0 };
+      e = { el: d, width: d.offsetWidth || estimateBubbleSize(b).width, height: (d.offsetHeight || estimateBubbleSize(b).height) + 6, seen: 0, a: -1, x: NaN, y: NaN, s: -1, shown: false };
       this.entries.set(b.id, e);
     }
     return e;
@@ -66,14 +66,16 @@ export class BubbleRenderer {
       const p = placed[i], e = this.entries.get(p.bubble.id);
       if (!e) continue;
       e.seen = frame;
+      // write styles only when the rounded values changed: a still scene costs no strings and no style recalcs
       const s = e.el.style;
-      s.opacity = p.alpha.toFixed(2);
-      s.transform = `translate(${(p.x - e.width / 2).toFixed(1)}px, ${(p.y - e.height + 6).toFixed(1)}px) scale(${p.scale.toFixed(3)})`;
-      s.visibility = 'visible';
+      const a = Math.round(p.alpha * 50) / 50, x = Math.round((p.x - e.width / 2) * 2) / 2, y = Math.round((p.y - e.height + 6) * 2) / 2, sc = Math.round(p.scale * 200) / 200;
+      if (a !== e.a) { e.a = a; s.opacity = String(a); }
+      if (x !== e.x || y !== e.y || sc !== e.s) { e.x = x; e.y = y; e.s = sc; s.transform = `translate(${x}px, ${y}px) scale(${sc})`; }
+      if (!e.shown) { e.shown = true; s.visibility = 'visible'; }
     }
     for (const [id, e] of this.entries) {
       if (e.seen === frame) continue;
-      e.el.style.visibility = 'hidden';
+      if (e.shown) { e.shown = false; e.el.style.visibility = 'hidden'; }
       let alive = false;
       for (const b of this.model.all()) if (b.id === id) { alive = true; break; }
       if (!alive) { e.el.remove(); this.entries.delete(id); }

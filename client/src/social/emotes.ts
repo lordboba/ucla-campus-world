@@ -37,7 +37,9 @@ export function clapCloseness(t: number): number {
 }
 
 function armsUp(p: Pose, spread: number, bend: number): void {
-  p.armLX = PI - 0.15; p.armRX = PI - 0.15; p.armLZ = -spread; p.armRZ = spread;   // raised arms: outwards keeps its sign p.elbowL = bend; p.elbowR = bend;
+  // raised arms: outwards keeps its sign
+  p.armLX = PI - 0.15; p.armRX = PI - 0.15; p.armLZ = -spread; p.armRZ = spread;
+  p.elbowL = bend; p.elbowR = bend;
 }
 
 const DEFS: Record<EmoteId, EmoteDef> = {
@@ -94,7 +96,7 @@ const DEFS: Record<EmoteId, EmoteDef> = {
       const cheer = ramp(t, EIGHT_CLAP.cheerFrom - 0.2, EIGHT_CLAP.cheerFrom + 0.1);
       const c = clapCloseness(t);
       // clap: forearms up in front of the chest, hands swing together
-      const inward = 0.26 + 0.5 * c;
+      const inward = 0.26 + 0.36 * c;
       p.armLX = 0.95; p.armRX = 0.95; p.elbowL = 1.25; p.elbowR = 1.25; p.armLZ = inward; p.armRZ = -inward;
       p.bodyY = -0.015 * c; p.headRX = -0.05 * c;
       if (cheer > 0) {
@@ -184,7 +186,7 @@ export function sampleEmote(id: EmoteId, t: number, out: Pose): Pose {
  * joiner fades in instead of popping); `sinceCancel` (s) >= 0 once cancelled. 0 means "finished: drop it".
  */
 export function emoteWeight(id: EmoteId, t: number, sinceSeen: number = t, sinceCancel = -1): number {
-  if (t < 0) return 0;
+  if (!(t >= 0)) return 0;             // also rejects NaN (a broken clock must not write NaN into the rig)
   const d = DEFS[id].duration;
   if (t >= d) return 0;
   let w = smooth(Math.min(t, sinceSeen) / FADE_IN_S);
@@ -228,6 +230,7 @@ export class EmotePlayback {
   sample(nowMs: number, out: Pose): number {
     if (!this.id) return 0;
     const t = this.time(nowMs);
+    if (!Number.isFinite(t)) return 0;           // broken clock this frame: apply nothing, keep the emote
     const w = emoteWeight(this.id, t, (nowMs - this.seenMs) / 1000 + 1e-6, this.cancelMs >= 0 ? (nowMs - this.cancelMs) / 1000 : -1);
     if (w <= 0 && (t > 0 || this.cancelMs >= 0)) { if (t >= FADE_IN_S || this.cancelMs >= 0) this.id = null; return 0; }
     sampleEmote(this.id, t, out);

@@ -167,25 +167,27 @@ function brass(midi: number, at: number, h: number, r: number, g: number): Layer
 
 // ---------------------------------------------------------------------------------------------
 // ONE-SHOTS
+// Recipe-level `gain` values were trimmed against OfflineAudioContext renders taken with the master
+// compressor settled (see verify.ts VERIFY_LEAD); footsteps peak ~0.25-0.4, heavy impacts ~0.65.
 
 const ONE_SHOTS = {
   // ---- footsteps (Footsteps.step picks these; 'step.wet' is layered on top when wetness > 0)
   'step.grass': {
-    bus: 'sfx', vary: { pitch: 2.5, gain: 0.25 }, gain: 0.65,
+    bus: 'sfx', vary: { pitch: 2.5, gain: 0.25 }, gain: 0.377,
     layers: [
       { src: 'pink', g: 2.4, env: E(0.006, 0.12), filter: { type: 'bandpass', f: 950, q: 0.7 } },
       { src: 'brown', g: 1.2, env: E(0.003, 0.07), filter: { type: 'lowpass', f: 320 } },
     ],
   },
   'step.concrete': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.65,
+    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.328,
     layers: [
       { src: 'white', g: 1.6, env: E(0.001, 0.05), filter: { type: 'bandpass', f: 1800, q: 1.2 } },
       { src: 'sine', f: 165, fEnd: 90, g: 0.45, env: E(0.001, 0.06) },
     ],
   },
   'step.brick': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.65,
+    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.387,
     layers: [
       { src: 'white', g: 1.6, env: E(0.001, 0.06), filter: { type: 'bandpass', f: 1300, q: 2 } },
       { src: 'triangle', f: 215, fEnd: 120, g: 0.5, env: E(0.001, 0.055) },
@@ -193,7 +195,7 @@ const ONE_SHOTS = {
     ],
   },
   'step.wood': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.65,
+    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.314,
     layers: [
       { src: 'sine', f: 125, fEnd: 70, g: 0.7, env: E(0.001, 0.1) },
       { src: 'triangle', f: 340, g: 0.3, env: E(0.001, 0.035) },
@@ -201,14 +203,14 @@ const ONE_SHOTS = {
     ],
   },
   'step.tunnel': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.65, reverb: { space: 'tunnel', send: 0.7 },
+    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.323, reverb: { space: 'tunnel', send: 0.7 },
     layers: [
       { src: 'white', g: 1.6, env: E(0.001, 0.06), filter: { type: 'bandpass', f: 1500, q: 1.4 } },
       { src: 'sine', f: 150, fEnd: 80, g: 0.45, env: E(0.001, 0.07) },
     ],
   },
   'step.wet': {
-    bus: 'sfx', vary: { pitch: 3, gain: 0.3 }, gain: 0.7,
+    bus: 'sfx', vary: { pitch: 3, gain: 0.3 }, gain: 0.407,
     layers: [
       { src: 'white', g: 1.5, env: E(0.006, 0.1), filter: { type: 'bandpass', f: 3600, fEnd: 2200, q: 0.8 } },
       { src: 'sine', f: 520, fEnd: 1150, glide: 0.04, g: 0.2, env: E(0.002, 0.05) },
@@ -217,21 +219,21 @@ const ONE_SHOTS = {
 
   // ---- movement
   'move.jump': {
-    bus: 'sfx', vary: { pitch: 1, gain: 0.1 },
+    bus: 'sfx', gain: 0.573, vary: { pitch: 1, gain: 0.1 },
     layers: [
       { src: 'sine', f: 180, fEnd: 430, glide: 0.12, g: 0.3, env: E(0.005, 0.15) },
       { src: 'white', g: 0.7, env: E(0.012, 0.11), filter: { type: 'bandpass', f: 1200, fEnd: 3000, q: 1 } },
     ],
   },
   'move.landSoft': {
-    bus: 'sfx', vary: { pitch: 1.5, gain: 0.1 },
+    bus: 'sfx', gain: 0.596, vary: { pitch: 1.5, gain: 0.1 },
     layers: [
       { src: 'sine', f: 140, fEnd: 60, g: 0.55, env: E(0.002, 0.13) },
       { src: 'brown', g: 0.45, env: E(0.002, 0.1), filter: { type: 'lowpass', f: 500 } },
     ],
   },
   'move.landHard': {
-    bus: 'sfx', vary: { pitch: 1.5, gain: 0.1 },
+    bus: 'sfx', gain: 0.59, vary: { pitch: 1.5, gain: 0.1 },
     layers: [
       { src: 'sine', f: 112, fEnd: 38, g: 0.9, env: E(0.002, 0.26) },
       { src: 'brown', g: 0.7, env: E(0.002, 0.2), filter: { type: 'lowpass', f: 700 } },
@@ -239,7 +241,7 @@ const ONE_SHOTS = {
     ],
   },
   'move.roll': {
-    bus: 'sfx', vary: { pitch: 1.5, gain: 0.1 },
+    bus: 'sfx', gain: 0.576, vary: { pitch: 1.5, gain: 0.1 },
     layers: [
       { src: 'pink', g: 0.5, env: E(0.05, 0.25, 0.15), filter: { type: 'bandpass', f: 500, fEnd: 1300, q: 0.9 }, am: [{ rate: 9, depth: 0.7 }] },
       { src: 'sine', f: 92, fEnd: 50, g: 0.5, env: E(0.002, 0.12) },
@@ -248,14 +250,14 @@ const ONE_SHOTS = {
 
   // ---- grapple
   'grapple.fire': {
-    bus: 'sfx', vary: { pitch: 1, gain: 0.1 },
+    bus: 'sfx', gain: 0.583, vary: { pitch: 1, gain: 0.1 },
     layers: [
       { src: 'sawtooth', f: 900, fEnd: 2700, glide: 0.09, g: 0.4, env: E(0.002, 0.1), filter: { type: 'bandpass', f: 2000, fEnd: 5200, q: 1.2 } },
       { src: 'white', g: 0.4, env: E(0.002, 0.07), filter: { type: 'highpass', f: 4000 } },
     ],
   },
   'grapple.attach': {
-    bus: 'sfx', vary: { pitch: 1, gain: 0.08 },
+    bus: 'sfx', gain: 0.505, vary: { pitch: 1, gain: 0.08 },
     layers: [
       { src: 'sine', f: 150, fEnd: 55, g: 0.9, env: E(0.001, 0.15) },                       // thunk
       { src: 'brown', g: 0.5, env: E(0.001, 0.08), filter: { type: 'lowpass', f: 420 } },
@@ -271,7 +273,7 @@ const ONE_SHOTS = {
     ],
   },
   'grapple.release': {
-    bus: 'sfx', vary: { pitch: 1.5, gain: 0.1 },
+    bus: 'sfx', gain: 0.649, vary: { pitch: 1.5, gain: 0.1 },
     layers: [
       { src: 'white', g: 1.3, env: E(0.03, 0.28), filter: { type: 'bandpass', f: 600, fEnd: 2600, q: 0.9 } },
       { src: 'pink', g: 0.6, env: E(0.02, 0.2), filter: { type: 'lowpass', f: 900 } },
@@ -287,7 +289,7 @@ const ONE_SHOTS = {
   },
   // pitch comes from PlayOpts.note (combo ladder step) — see comboSemitones()
   'grapple.combo': {
-    bus: 'sfx', priority: 2, gain: 1.5, reverb: { space: 'room', send: 0.25 },
+    bus: 'sfx', priority: 2, gain: 0.797, reverb: { space: 'room', send: 0.25 },
     layers: [
       { src: 'triangle', f: COMBO_BASE_HZ, g: 0.3, env: E(0.003, 0.38) },
       { src: 'sine', f: COMBO_BASE_HZ * 2, g: 0.1, env: E(0.002, 0.22) },
@@ -296,16 +298,16 @@ const ONE_SHOTS = {
   },
 
   // ---- UI
-  'ui.tick': { bus: 'ui', priority: 2, layers: [{ src: 'sine', f: 1800, g: 0.22, env: E(0.001, 0.028) }] },
+  'ui.tick': { bus: 'ui', gain: 0.502, priority: 2, layers: [{ src: 'sine', f: 1800, g: 0.22, env: E(0.001, 0.028) }] },
   'ui.open': {
-    bus: 'ui', priority: 2,
+    bus: 'ui', gain: 0.547, priority: 2,
     layers: [
       { src: 'sine', f: 420, fEnd: 780, glide: 0.09, g: 0.28, env: E(0.005, 0.13) },
       { src: 'white', g: 0.3, env: E(0.004, 0.06), filter: { type: 'bandpass', f: 2500, q: 1 } },
     ],
   },
-  'ui.close': { bus: 'ui', priority: 2, layers: [{ src: 'sine', f: 720, fEnd: 380, glide: 0.09, g: 0.28, env: E(0.005, 0.13) }] },
-  'ui.confirm': { bus: 'ui', priority: 2, layers: motif('triangle', 0.22, [[76, 0, 0.14], [83, 0.085, 0.2]]) },
+  'ui.close': { bus: 'ui', gain: 0.545, priority: 2, layers: [{ src: 'sine', f: 720, fEnd: 380, glide: 0.09, g: 0.28, env: E(0.005, 0.13) }] },
+  'ui.confirm': { bus: 'ui', gain: 0.881, priority: 2, layers: motif('triangle', 0.22, [[76, 0, 0.14], [83, 0.085, 0.2]]) },
   'ui.error': {
     bus: 'ui', priority: 2,
     layers: [
@@ -314,7 +316,7 @@ const ONE_SHOTS = {
     ],
   },
   'ui.stamp': {
-    bus: 'ui', priority: 2, reverb: { space: 'room', send: 0.15 },
+    bus: 'ui', gain: 0.497, priority: 2, reverb: { space: 'room', send: 0.15 },
     layers: [
       { src: 'sine', f: 130, fEnd: 50, g: 0.9, env: E(0.001, 0.15) },                        // stamp thud
       { src: 'brown', g: 0.5, env: E(0.001, 0.1), filter: { type: 'lowpass', f: 420 } },
@@ -323,7 +325,7 @@ const ONE_SHOTS = {
     ],
   },
   'ui.fact': {
-    bus: 'ui', priority: 2, reverb: { space: 'room', send: 0.35 },
+    bus: 'ui', gain: 0.585, priority: 2, reverb: { space: 'room', send: 0.35 },
     layers: [
       { src: 'sine', f: 880, g: 0.24, env: E(0.004, 1.2), fm: { ratio: 3.01, index: 1.1 } },   // soft bell
       { src: 'sine', f: 1764, g: 0.06, env: E(0.004, 0.7) },
@@ -336,7 +338,7 @@ const ONE_SHOTS = {
   },
   // E5 A5 + a single high ping
   'quest.objective': {
-    bus: 'ui', priority: 2, reverb: { space: 'room', send: 0.2 },
+    bus: 'ui', gain: 0.902, priority: 2, reverb: { space: 'room', send: 0.2 },
     layers: [...motif('triangle', 0.2, [[76, 0, 0.13], [81, 0.09, 0.3]]), ...sparkle(0.2, 0.06, [100], 0.05, 0.25)],
   },
   // A4 E5 C#5 F#5 B5, then an open A chord
@@ -348,7 +350,7 @@ const ONE_SHOTS = {
       ...sparkle(0.74, 0.04, [97, 100, 105], 0.06, 0.3),
     ],
   },
-  'ui.countdown': { bus: 'ui', priority: 2, layers: [{ src: 'sine', f: 880, g: 0.25, env: E(0.002, 0.08, 0.06) }] },
+  'ui.countdown': { bus: 'ui', gain: 0.829, priority: 2, layers: [{ src: 'sine', f: 880, g: 0.25, env: E(0.002, 0.08, 0.06) }] },
   'ui.countdownGo': {
     bus: 'ui', priority: 2,
     layers: [
@@ -397,14 +399,14 @@ const ONE_SHOTS = {
     ],
   },
   'world.busDoor': {
-    bus: 'sfx', refDistance: 4, maxDistance: 45,
+    bus: 'sfx', gain: 0.897, refDistance: 4, maxDistance: 45,
     layers: [
       { src: 'white', g: 0.15, env: E(0.02, 0.35, 0.15), filter: { type: 'highpass', f: 3600, fEnd: 1800 } },  // pneumatic hiss
       { src: 'sine', f: 92, fEnd: 60, at: 0.45, g: 0.4, env: E(0.002, 0.1) },
     ],
   },
   'world.busApproach': {
-    bus: 'sfx', refDistance: 8, maxDistance: 90,
+    bus: 'sfx', gain: 0.917, refDistance: 8, maxDistance: 90,
     layers: [
       { src: 'sawtooth', f: 55, fEnd: 84, g: 0.3, env: E(1.2, 1.2, 0.3), filter: { type: 'lowpass', f: 300, fEnd: 700 }, am: [{ rate: 26, depth: 0.4 }] },
       { src: 'brown', g: 0.3, env: E(1.0, 1.5, 0.2), filter: { type: 'lowpass', f: 260 } },
@@ -414,7 +416,7 @@ const ONE_SHOTS = {
 
   // ---- sports minigames
   'sport.batCrack': {
-    bus: 'sfx', priority: 2, vary: { pitch: 1, gain: 0.1 }, reverb: { space: 'room', send: 0.2 }, refDistance: 6, maxDistance: 120,
+    bus: 'sfx', gain: 0.505, priority: 2, vary: { pitch: 1, gain: 0.1 }, reverb: { space: 'room', send: 0.2 }, refDistance: 6, maxDistance: 120,
     layers: [
       { src: 'white', g: 2.4, env: E(0.0005, 0.035), filter: { type: 'bandpass', f: 2200, q: 1.5 } },
       { src: 'triangle', f: 1100, fEnd: 600, g: 0.5, env: E(0.0005, 0.05) },
@@ -431,7 +433,7 @@ const ONE_SHOTS = {
     ],
   },
   'sport.bbBounce': {
-    bus: 'sfx', vary: { pitch: 1, gain: 0.15 }, reverb: { space: 'room', send: 0.25 }, refDistance: 3, maxDistance: 50,
+    bus: 'sfx', gain: 0.46, vary: { pitch: 1, gain: 0.15 }, reverb: { space: 'room', send: 0.25 }, refDistance: 3, maxDistance: 50,
     layers: [
       { src: 'sine', f: 190, fEnd: 85, g: 0.8, env: E(0.001, 0.09) },
       { src: 'triangle', f: 420, fEnd: 300, g: 0.22, env: E(0.001, 0.03) },
@@ -439,14 +441,14 @@ const ONE_SHOTS = {
     ],
   },
   'sport.bbSwish': {
-    bus: 'sfx', vary: { pitch: 1, gain: 0.1 }, refDistance: 3, maxDistance: 50,
+    bus: 'sfx', gain: 0.732, vary: { pitch: 1, gain: 0.1 }, refDistance: 3, maxDistance: 50,
     layers: [
       { src: 'white', g: 1.1, env: E(0.015, 0.18, 0.03), filter: { type: 'bandpass', f: 4200, fEnd: 2400, q: 1.2 } },
       { src: 'white', at: 0.08, g: 0.5, env: E(0.02, 0.16), filter: { type: 'bandpass', f: 3000, fEnd: 1800, q: 1.5 } },
     ],
   },
   'sport.bbRim': {
-    bus: 'sfx', vary: { pitch: 1, gain: 0.1 }, reverb: { space: 'room', send: 0.2 }, refDistance: 3, maxDistance: 50,
+    bus: 'sfx', gain: 0.535, vary: { pitch: 1, gain: 0.1 }, reverb: { space: 'room', send: 0.2 }, refDistance: 3, maxDistance: 50,
     layers: [
       { src: 'sine', f: 520, g: 0.35, env: E(0.001, 0.35), fm: { ratio: 2.76, index: 2.5 } },
       { src: 'sine', f: 1340, g: 0.15, env: E(0.001, 0.25) },
@@ -455,7 +457,7 @@ const ONE_SHOTS = {
     ],
   },
   'sport.kick': {
-    bus: 'sfx', vary: { pitch: 1, gain: 0.1 }, refDistance: 4, maxDistance: 70,
+    bus: 'sfx', gain: 0.481, vary: { pitch: 1, gain: 0.1 }, refDistance: 4, maxDistance: 70,
     layers: [
       { src: 'sine', f: 170, fEnd: 48, g: 0.9, env: E(0.001, 0.14) },
       { src: 'brown', g: 0.5, env: E(0.001, 0.08), filter: { type: 'lowpass', f: 600 } },
@@ -463,7 +465,7 @@ const ONE_SHOTS = {
     ],
   },
   'sport.doink': {
-    bus: 'sfx', priority: 2, vary: { pitch: 0.7, gain: 0.1 }, reverb: { space: 'room', send: 0.3 }, refDistance: 6, maxDistance: 120,
+    bus: 'sfx', gain: 0.556, priority: 2, vary: { pitch: 0.7, gain: 0.1 }, reverb: { space: 'room', send: 0.3 }, refDistance: 6, maxDistance: 120,
     layers: [
       { src: 'sine', f: 392, g: 0.4, env: E(0.001, 0.9), fm: { ratio: 1.41, index: 1.4 } },    // hollow upright
       { src: 'sine', f: 1087, g: 0.12, env: E(0.001, 0.5) },
@@ -592,7 +594,7 @@ const LOOPS = {
   },
   'amb.sprinkler': {
     bus: 'ambience', loop: true, refDistance: 3, maxDistance: 35,
-    layers: [{ src: 'white', g: 0.12, filter: { type: 'highpass', f: 5000 }, am: [{ rate: 6, depth: 0.9, wave: 'square' }, { rate: 0.25, depth: 0.7 }] }],
+    layers: [{ src: 'white', g: 0.2, filter: { type: 'bandpass', f: 6000, q: 0.7 }, am: [{ rate: 6, depth: 0.9, wave: 'square' }, { rate: 0.25, depth: 0.7 }] }], // band-pass: a bare 5 kHz high-pass rendered with a 12 kHz centroid (pure hiss)
   },
   'amb.busIdle': {
     bus: 'ambience', loop: true, refDistance: 6, maxDistance: 60,

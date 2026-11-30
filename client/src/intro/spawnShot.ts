@@ -40,8 +40,10 @@ export function horizontalFov(vFovDeg: number, aspect: number): number { return 
  * nothing fits (portrait phones) the primary is framed off-centre towards the best other landmark.
  */
 export function spawnShot(spawn: XZ, landmarks: readonly SpawnLandmark[], o: SpawnShotOptions = {}): SpawnShot {
-  const hFov = horizontalFov(o.vFovDeg ?? 60, o.aspect ?? 16 / 9), half = (hFov / 2) * (o.margin ?? 0.8), camDist = o.camDist ?? 7;
-  if (!landmarks.length) return { yaw: 0, pitch: 0.2, inView: [] };
+  // a canvas that has no size yet reports aspect NaN / 0: never let that reach the camera
+  const aspect = o.aspect !== undefined && o.aspect > 0 && o.aspect < Infinity ? o.aspect : 16 / 9;
+  const hFov = horizontalFov(o.vFovDeg ?? 60, aspect), half = (hFov / 2) * (o.margin ?? 0.8), camDist = o.camDist ?? 7;
+  if (!landmarks.length || !Number.isFinite(spawn[0]) || !Number.isFinite(spawn[1]) || !Number.isFinite(landmarks[0].x) || !Number.isFinite(landmarks[0].z)) return { yaw: 0, pitch: 0.2, inView: [] };
   const sx = spawn[0], sz = spawn[1], prim = landmarks[0];
   let yaw = yawTowards(sx, sz, prim.x, prim.z), pitch = 0.22, best: SpawnLandmark | null = null;
   // two passes: the camera sits behind the player, so bearings are re-measured from the camera
@@ -70,5 +72,6 @@ export function spawnShot(spawn: XZ, landmarks: readonly SpawnLandmark[], o: Spa
   }
   const cx = sx + Math.sin(yaw) * camDist * Math.cos(pitch), cz = sz + Math.cos(yaw) * camDist * Math.cos(pitch);
   const inView = landmarks.filter((l) => Math.abs(wrap(yawTowards(cx, cz, l.x, l.z) - yaw)) <= hFov / 2).map((l) => l.name);
+  if (!Number.isFinite(yaw) || !Number.isFinite(pitch)) return { yaw: 0, pitch: 0.2, inView: [] };
   return { yaw, pitch, inView };
 }

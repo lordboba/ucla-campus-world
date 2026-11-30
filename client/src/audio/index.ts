@@ -13,15 +13,17 @@
 //     .installUnlock(target = window): () => void     unlocks on the first pointerdown / keydown / touchend
 //     .play(name, opts?): number                      one-shot; opts { gain, pitch, note, delay }; -1 = not played
 //     .playAt(name, x, y, z, opts?): number           positional (PannerNode), culled beyond the recipe's maxDistance
-//     .startLoop(name, { gain?, fade? }): LoopHandle | null
-//     .startLoopAt(name, x, y, z, opts?): LoopHandle | null     fountain / sprinkler / lamp / bus emitters;
-//                                                               built only while the listener is in range
+//     .startLoop(name, { gain?, fade?, reserved? }): LoopHandle | null   null = locked or loop budget full (retry)
+//     .startLoopAt(name, x, y, z, opts?): LoopHandle | null     fountain / sprinkler / lamp / bus emitters: register
+//                                                               ALL of a zone's emitters (up to 256); each has nodes
+//                                                               only while the listener is in range and the budget
+//                                                               has room, otherwise it costs one distance check
 //         LoopHandle: .setGain(g, tc?) .setLayer(i, gain|null, freq|null, tc?) .setPosition(x,y,z) .stop(fade?)
 //     .setListener(px,py,pz, fx,fy,fz, ux?,uy?,uz?) / .setListenerFromCamera(camera)
 //     .update(dt)                                     once per frame: frees voices, schedules grains, culls emitters
 //     .setVolume('master'|'sfx'|'ambience'|'ui', 0..1) .getVolume(ch) .setMuted(b) .muted .getSettings() .onChange(fn)
 //     .suspend() / .resume()                          also automatic on document visibilitychange
-//     .activeVoices / .voiceCap / .activeLoops / .now() / .dispose()
+//     .activeVoices / .voiceCap / .activeLoops (loops with nodes) / .registeredLoops / .now() / .dispose()
 //
 //   class AmbienceDirector(engine, { seed?, interval? })
 //     .update(state: AmbienceState, dt)               cross-fades the beds, raises thunder / cheers / gusts
@@ -67,11 +69,23 @@
 //      the bus keep the handle of engine.startLoopAt('amb.fountain' | 'amb.fountainInverted' |
 //      'amb.sprinkler' | 'amb.lampHum' | 'amb.busIdle', x, y, z); handle.setPosition() for the bus;
 //      handle.stop() when removed. (Fountains can use EITHER an emitter OR AmbienceState.nearWater.)
-//      Mind the loop budget (AUDIO_BUDGET[preset].loops): start emitters only for the few nearest.
+//      Register every emitter of the zone once at load: out-of-range ones have no nodes. In-range
+//      emitters share the loop budget (AUDIO_BUDGET[preset].loops: 6 / 10 / 12) with the director's
+//      beds, first registered first served; the player's wind rush is exempt and always plays.
 //   6. Menu: settingsPanel.append(createAudioSettings(audio.engine).el).
 //      Volumes and mute persist in localStorage under "ucw.audio".
 //   7. Scene changes ('scene:changed'): nothing to do — the director sees `indoor` change and swaps
 //      beds in ~1 s. On leaving the game to the start screen: audio.director.stop().
+//
+// Things to know:
+//   - Levels: the master chain is gain -> DynamicsCompressor -> soft clipper (ceiling 0.928). The
+//     compressor opens over the first ~0.25 s after the context is created, so the very first sound
+//     after the unlocking click is quieter than normal; everything later is at its designed level.
+//   - playAt uses the equal-power panner: a source directly to one side is 100 % in that ear. Use it
+//     for things a few metres or more away; sounds made by the player themself should use play().
+//   - 'grapple.creak' is not rate-limited here: call it at most once per ~0.8 s while the rope is loaded.
+//   - EVENT_SOUNDS keys are this module's own names; map your bus events / hooks onto them.
+//   - Lamp hum and sprinklers are emitter-only (step 5); the director never starts them.
 //
 // Robustness contract: no method throws when WebAudio is missing or locked; NaN / negative / huge
 // inputs are clamped or ignored; update paths allocate nothing unless a sound actually starts.

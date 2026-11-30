@@ -81,7 +81,9 @@ export class BirdSim {
     for (let i = 0; i < flocks; i++) this.flocks.push(makeFlock(seed + i * 97));
   }
 
-  update(dt: number, px: number, py: number, pz: number, playerSpeed: number): void {
+  update(dtRaw: number, px: number, py: number, pz: number, playerSpeed: number): void {
+    if (!Number.isFinite(px) || !Number.isFinite(py) || !Number.isFinite(pz)) return;
+    const dt = dtRaw > 0 ? Math.min(dtRaw, 1) : 0;
     this.clock -= dt;
     if (this.clock <= 0) { this.clock = 1; this.rehome(px, pz); }
     for (let i = 0; i < this.flocks.length; i++) {

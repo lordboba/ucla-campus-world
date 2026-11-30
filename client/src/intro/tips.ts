@@ -49,7 +49,7 @@ export class Tips {
    * `text` overrides / supplies the wording for ids outside TIP_TEXT.
    */
   offer(id: TipId | (string & {}), ctx: TipContext, text?: string): TipMessage | null {
-    if (!this.enabled || this.hasSeen(id) || ctx.inQuest || ctx.busy) return null;
+    if (!this.enabled || this.hasSeen(id) || ctx.inQuest || ctx.busy || !Number.isFinite(ctx.nowS) || id === '__proto__') return null;
     if (ctx.nowS - this.lastShownS < this.minGapS) return null;
     const body = text ?? (TIP_TEXT as Record<string, string>)[id];
     if (!body) return null;

@@ -157,9 +157,12 @@ export class AmbientLife {
   /** Advance and render-sync everything. Allocation-free. */
   update(dt: number, f: AmbientFrame): void {
     if (this.disposed) return;
-    const step = Math.min(dt, 0.1), s = f.state, g = this.groundAt;
+    // garbage in (NaN step after a tab switch, NaN position while the player is still loading) is ignored
+    if (!Number.isFinite(f.px) || !Number.isFinite(f.py) || !Number.isFinite(f.pz)) return;
+    const step = dt > 0 ? Math.min(dt, 0.1) : 0, s = f.state, g = this.groundAt;
     this.time.value = (this.time.value + step) % 3600;
-    this.lastNowMs = f.nowMs; this.px = f.px; this.pz = f.pz;
+    if (Number.isFinite(f.nowMs)) this.lastNowMs = f.nowMs;
+    this.px = f.px; this.pz = f.pz;
     const night = nightAmount(s.hourLA);
     windVector(s.weather, this.wind);
     const scale = ((f.viewportHeight ?? 800) * 0.5) / Math.tan((f.camera.fov * Math.PI) / 360);
@@ -174,7 +177,7 @@ export class AmbientLife {
     this.birds.update(step, f.px, f.py, f.pz, f.playerSpeed);
     this.birdsView.sync(this.birds);
 
-    if (this.busView && this.busRoute) this.busView.sync(this.busRoute, f.nowMs / 1000, step, night, g);
+    if (this.busView && this.busRoute) this.busView.sync(this.busRoute, this.lastNowMs / 1000, step, night, g);
 
     const cam = f.camera.position;
     if (this.drift) {
@@ -205,11 +208,11 @@ export class AmbientLife {
    * Seconds until an ambient bus opens its doors at the stop (0 = one is there now), or null when the
    * stop is not on the ambient loop. The returned object is reused between calls.
    */
-  nextArrival(stopId: string, nowMs = this.lastNowMs): Arrival | null {
+  nextArrival(stopId: string, nowMs = this.lastNowMs || Date.now()): Arrival | null {
     return this.busRoute ? nextArrival(this.busRoute, stopId, this.budget.buses, nowMs / 1000, this.arrival) : null;
   }
   /** True while a bus is dwelling at the stop (doors open). */
-  busAtStop(stopId: string, nowMs = this.lastNowMs): boolean { const a = this.nextArrival(stopId, nowMs); return !!a && a.seconds === 0; }
+  busAtStop(stopId: string, nowMs = this.lastNowMs || Date.now()): boolean { const a = this.nextArrival(stopId, nowMs); return !!a && a.seconds === 0; }
   /** Ids of the stops the ambient loop serves (including across-the-street twins). */
   servedStops(): string[] { return this.busRoute ? [...this.busRoute.alias.keys()] : []; }
 

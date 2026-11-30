@@ -20,7 +20,7 @@ export type StepOutcome = 'success' | 'timeout' | 'early';
 
 export type IntroSignal =
   | { type: 'step'; step: IntroStepId; index: number; total: number }
-  | { type: 'sub'; step: 'swing'; sub: 'attached' | 'idle' }
+  | { type: 'sub'; step: 'swing'; sub: 'attached' }
   | { type: 'complete'; step: IntroStepId; how: StepOutcome }
   | { type: 'card' }
   | { type: 'done'; reason: DoneReason; choice?: string };
@@ -35,6 +35,9 @@ export interface DirectorOptions {
   /** The "What next?" card closes itself after this long (0 = stays until dismissed). */
   cardTimeoutS?: number;
 }
+
+/** Finite and positive, else 0. */
+function amount(v: number): number { return v > 0 && v < Infinity ? v : 0; }
 
 export const DEFAULT_TIMEOUTS: Record<IntroStepId, number> = { look: 7, walk: 8, sprint: 8, jump: 7, swing: 10, map: 8 };
 
@@ -54,6 +57,8 @@ export class IntroDirector {
   private readonly celebrateS: number; private readonly cardTimeoutS: number;
   private look = 0; private walk = 0; private sprint = 0; private jumped = false; private swung = false; private map = false;
   private celebrateLeft = 0;
+  /** Bumped by every start(): lets a signal emitter notice that a listener restarted the intro. */
+  private run = 0;
   private readonly listeners = new Set<(s: IntroSignal) => void>();
 
   constructor(o: DirectorOptions = {}) {
@@ -76,7 +81,8 @@ export class IntroDirector {
   start(): void {
     this.look = this.walk = this.sprint = 0; this.jumped = this.swung = this.map = false; this.attached = false;
     for (const k of INTRO_STEPS) delete this.outcomes[k];
-    this.doneReason = null; this.index = -1;
+    this.doneReason = null; this.index = -1; this.run++;
+    this.phase = 'step';
     this.advance();
   }
 
@@ -90,9 +96,10 @@ export class IntroDirector {
   feed(ev: IntroEvent): void {
     if (this.phase !== 'step' && this.phase !== 'celebrate') return;
     switch (ev.type) {
-      case 'looked': this.look += Math.abs(ev.radians); break;
-      case 'moved': this.walk += Math.max(0, ev.metres); break;
-      case 'sprinted': this.sprint += Math.max(0, ev.seconds); break;
+      // amounts are sanitised: one NaN delta (first frame, tab switch) must not poison the step for good
+      case 'looked': this.look += amount(Math.abs(ev.radians)); break;
+      case 'moved': this.walk += amount(ev.metres); break;
+      case 'sprinted': this.sprint += amount(ev.seconds); break;
       case 'jumped': this.jumped = true; break;
       case 'grappleAttached':
         this.attached = true;
@@ -105,7 +112,6 @@ export class IntroDirector {
       case 'swingReleased':
         if (this.attached) this.swung = true;
         this.attached = false;
-        if (this.phase === 'step' && this.step === 'swing' && !this.swung) this.emit({ type: 'sub', step: 'swing', sub: 'idle' });
         break;
       case 'mapOpened': this.map = true; break;
       case 'interacted': this.finish('interrupted'); return;
@@ -116,19 +122,22 @@ export class IntroDirector {
         this.outcomes[s] = 'success';
         this.phase = 'celebrate'; this.celebrateLeft = this.celebrateS;
         this.emit({ type: 'complete', step: s, how: 'success' });
-        if (this.celebrateS <= 0) this.advance();
+        // a listener may have skipped / restarted from inside the signal: only advance if nothing changed
+        if (this.celebrateS <= 0 && this.phase === 'celebrate' && INTRO_STEPS[this.index] === s) this.advance();
       }
     }
   }
 
-  update(dt: number): void {
+  update(dtRaw: number): void {
+    const dt = amount(dtRaw);
     if (this.phase === 'step') {
       this.stepTime += dt;
       const s = INTRO_STEPS[this.index];
       if (this.stepTime >= this.timeouts[s]) {
         this.outcomes[s] = 'timeout';
+        const run = this.run;
         this.emit({ type: 'complete', step: s, how: 'timeout' });
-        this.advance();
+        if (this.phase === 'step' && this.run === run && INTRO_STEPS[this.index] === s) this.advance();
       }
     } else if (this.phase === 'celebrate') {
       this.celebrateLeft -= dt;
@@ -156,7 +165,9 @@ export class IntroDirector {
     while (this.index < INTRO_STEPS.length && this.progressOf(INTRO_STEPS[this.index]) >= 1) {
       const s = INTRO_STEPS[this.index];
       this.outcomes[s] = 'early';
+      const run = this.run, at = this.index;
       this.emit({ type: 'complete', step: s, how: 'early' });
+      if (this.run !== run || this.phase === 'done' || this.index !== at) return;   // skipped / restarted by a listener
       this.index++;
     }
     this.stepTime = 0;
@@ -164,7 +175,7 @@ export class IntroDirector {
     this.phase = 'step';
     const s = INTRO_STEPS[this.index];
     this.emit({ type: 'step', step: s, index: this.index, total: INTRO_STEPS.length });
-    if (s === 'swing' && this.attached) this.emit({ type: 'sub', step: 'swing', sub: 'attached' });
+    if (s === 'swing' && this.attached && this.phase === 'step' && INTRO_STEPS[this.index] === 'swing') this.emit({ type: 'sub', step: 'swing', sub: 'attached' });
   }
 
   private finish(reason: DoneReason, choice?: string): void {

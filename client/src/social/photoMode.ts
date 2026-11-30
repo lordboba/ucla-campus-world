@@ -160,6 +160,9 @@ export class PhotoMode {
         this.grid.appendChild(line);
       }
     }
+    const fs = this.root.querySelector<HTMLSelectElement>('select[data-ctl=filter]'), gs = this.root.querySelector<HTMLSelectElement>('select[data-ctl=grid]');
+    if (fs && fs.value !== s.filter) fs.value = s.filter;
+    if (gs && gs.value !== s.grid) gs.value = s.grid;
     this.root.querySelectorAll<HTMLElement>('[data-toggle]').forEach((b) => b.classList.toggle('so-on', !!s[b.dataset.toggle as keyof PhotoSettings]));
     this.refreshCaption();
   }

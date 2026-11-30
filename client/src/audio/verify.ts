@@ -9,8 +9,14 @@ import { LOOP_NAMES, ONE_SHOT_NAMES, RECIPES, recipeDuration, type LoopName, typ
 export interface Expectation { centroid: [number, number]; duration: [number, number] }
 
 const LOOP_RENDER_SECONDS = 4;
-/** One-shots start this long after t = 0, like a real trigger (never exactly on the first render quantum). */
-const LEAD = 0.05;
+/**
+ * One-shots start this long after t = 0. Chromium's DynamicsCompressorNode starts fully closed and
+ * opens over ~0.25 s after the context is created (measured: a burst at 4 ms renders at 21%, at 50 ms
+ * at 55%, from 0.3 s on at 100% of its steady level). Measuring earlier than that under-reports every
+ * short sound, so the verifier waits for the compressor to settle, as it is during play.
+ */
+export const VERIFY_LEAD = 0.4;
+const LEAD = VERIFY_LEAD;
 
 /** Spectral-centroid ranges (Hz) that encode the design intent: thuds low, sparkles high. */
 const CENTROID: Partial<Record<SoundName, [number, number]>> = {

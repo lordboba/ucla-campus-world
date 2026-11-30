@@ -180,14 +180,14 @@ export interface Arrival {
  */
 export function nextArrival(route: BusRoute, stopId: string, count: number, tSec: number, out: Arrival = { seconds: 0, bus: 0, dwellLeft: 0 }): Arrival | null {
   const i = route.alias.get(stopId);
-  if (i === undefined || count <= 0) return null;
+  if (i === undefined || count <= 0 || !Number.isFinite(tSec)) return null;
   const a = route.stops[i].arrive;
   let best = Infinity, bus = 0, left = 0;
   for (let k = 0; k < count; k++) {
     const ph = busPhase(route, k, count, tSec);
     let wait = a - ph;
     if (wait < 0) wait += route.period;
-    const since = route.period - wait;        // seconds since this bus last opened its doors here
+    const since = wait === 0 ? 0 : route.period - wait;   // seconds since this bus last opened its doors here
     if (since < route.dwell) { best = 0; bus = k; left = route.dwell - since; break; }
     if (wait < best) { best = wait; bus = k; left = 0; }
   }

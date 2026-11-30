@@ -26,6 +26,8 @@ export interface StudentSimOptions {
 const MAXP = 96;            // nodes per stored route (~1 km at 10 m spacing)
 const NEAR_DEST_R = 450;    // trip targets are taken from this radius around the player
 const HASH = 256;
+const PLAN_EXPAND = 900;   // A* budget per trip query (nodes settled): bounds the cost of a re-plan to ~0.1-0.2 ms
+const PLAN_GREED = 1.25;    // weighted heuristic: pedestrians do not need the exact shortest route
 
 export const SHIRT_COLORS = [0x2774ae, 0xffd100, 0xd9534f, 0x4caf7a, 0xf2f2ee, 0x39404d, 0x8e6fc1, 0xf08a3c, 0x7fb4d9, 0x9aa37a, 0xe07a9f, 0x5c6bc0] as const;
 export const PANTS_COLORS = [0x2d3a52, 0x4a4f57, 0x6b5a45, 0x1f2430, 0x8a8f99, 0x3f5a78] as const;
@@ -97,10 +99,13 @@ export class StudentSim {
     return c;
   }
 
-  update(dt: number, f: StudentFrame, sched: StudentSchedule): void {
+  update(dtRaw: number, f: StudentFrame, sched: StudentSchedule): void {
     const g = this.walk.graph;
     if (!g.nodeCount || this.capacity === 0) return;
     const px = f.px, pz = f.pz;
+    // garbage in (NaN / negative step, NaN player while loading) must never poison the pool
+    if (!Number.isFinite(px) || !Number.isFinite(pz)) return;
+    const dt = dtRaw > 0 ? Math.min(dtRaw, 1) : 0;
     const hasView = f.viewYaw !== undefined && Number.isFinite(f.viewYaw);
     const fx = hasView ? -Math.sin(f.viewYaw as number) : 0, fz = hasView ? -Math.cos(f.viewYaw as number) : 0;
 
@@ -117,7 +122,7 @@ export class StudentSim {
       let n = this.warm > 0 ? 4 : this.spawnClock <= 0 ? 1 : 0;
       while (n-- > 0 && this.active < target) {
         if (this.spawn(px, pz, fx, fz, hasView, sched)) this.spawnClock = 0.35 - 0.2 * sched.rush;
-        else { this.spawnClock = 0; if (this.warm <= 0) break; }
+        else { this.spawnClock = 0.08; if (this.warm <= 0) break; }   // retry in a few frames, not every frame
       }
     }
     let retireOne = this.active > target + this.surplus && this.retireClock <= 0;
@@ -243,7 +248,8 @@ export class StudentSim {
   private plan(i: number, px: number, pz: number, sched: StudentSchedule, throughPlayer: boolean): boolean {
     const g = this.walk.graph, r = this.rng, dests = this.walk.dests, from = this.node[i];
     const sx = g.x[from], sz = g.z[from];
-    for (let a = 0; a < 10 && this.nearCount > 0; a++) {
+    let queries = 0;   // at most 3 + 2 A* queries per plan, each capped at PLAN_EXPAND nodes
+    for (let a = 0; a < 10 && queries < 3 && this.nearCount > 0; a++) {
       const k = this.nearDests[r.int(this.nearCount)], d = dests[k];
       if (d.node === from) continue;
       const w = d.kind === 'classroom' ? 0.6 + 0.4 * sched.rush : d.kind === 'bench' ? 0.25 + sched.linger
@@ -253,18 +259,20 @@ export class StudentSim {
       if (dd < 40 * 40 || dd > 420 * 420) continue;
       // early attempts prefer a target on the far side of the player so the trip passes by
       if (throughPlayer && a < 5 && (d.x - px) * (sx - px) + (d.z - pz) * (sz - pz) > 0) continue;
-      const len = g.findPath(from, d.node, this.path, i * MAXP, MAXP);
+      if (g.comp[d.node] !== g.comp[from]) continue;
+      queries++;
+      const len = g.findPath(from, d.node, this.path, i * MAXP, MAXP, PLAN_EXPAND, PLAN_GREED);
       if (len < 2) continue;
       this.pathLen[i] = len; this.pathIdx[i] = 1; this.edgeT[i] = 0;
       this.dest[i] = len === MAXP && this.path[i * MAXP + len - 1] !== d.node ? -1 : k;
       return true;
     }
     // fallback: a stroll to a random graph node 60..200 m away
-    for (let a = 0; a < 4; a++) {
+    for (let a = 0; a < 2; a++) {
       const ang = r.next() * Math.PI * 2, rad = r.range(60, 200);
       const n = g.nearest(sx + Math.cos(ang) * rad, sz + Math.sin(ang) * rad, 30, this.walk.minComp);
       if (n < 0 || n === from) continue;
-      const len = g.findPath(from, n, this.path, i * MAXP, MAXP);
+      const len = g.findPath(from, n, this.path, i * MAXP, MAXP, PLAN_EXPAND, PLAN_GREED);
       if (len < 2) continue;
       this.pathLen[i] = len; this.pathIdx[i] = 1; this.edgeT[i] = 0; this.dest[i] = -1;
       return true;

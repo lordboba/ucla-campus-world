@@ -94,12 +94,14 @@ class DerbyMinigame extends BaseMinigame {
   }
 
   private buildPark(dims: BallparkDims): void {
-    const grass = this.lambert(0x3f8f4a), dirt = this.lambert(0xb07a48), white = this.basic(0xffffff), wall = this.lambert(0x1f4d3a), gold = this.lambert(0xffd100);
-    const turf = this.mesh(this.own(new THREE.CircleGeometry(dims.centerFieldM + 60, 40)), grass, 0, -0.02, 40);
+    const grass = this.lambert(0x3f8f4a), dirt = this.lambert(0xb07a48), white = this.basic(0xffffff), wall = this.basic(0x2c6a4e), gold = this.lambert(0xffd100);
+    const turf = this.mesh(this.own(new THREE.CircleGeometry(900, 48)), grass, 0, -0.02, 40);
     turf.rotation.x = -Math.PI / 2;
-    const infield = this.mesh(this.own(new THREE.CircleGeometry(29, 4)), dirt, 0, 0, 19.4);
+    // infield skin: an arc of dirt behind the bases, plus the circle around home
+    const infield = this.mesh(this.own(new THREE.RingGeometry(27, 38, 32, 1, Math.PI / 4, Math.PI / 2)), dirt, 0, 0, 0);
     infield.rotation.x = -Math.PI / 2;
-    infield.rotation.z = Math.PI / 4 + Math.PI / 4;
+    const homeDirt = this.mesh(this.own(new THREE.CircleGeometry(4.2, 24)), dirt, 0, 0.01, 0);
+    homeDirt.rotation.x = -Math.PI / 2;
     const mound = this.mesh(this.own(new THREE.CircleGeometry(2.7, 20)), dirt, 0, 0.02, DERBY.moundM);
     mound.rotation.x = -Math.PI / 2;
     const plate = this.mesh(this.own(new THREE.CircleGeometry(0.3, 5)), white, 0, 0.03, 0);
@@ -132,6 +134,11 @@ class DerbyMinigame extends BaseMinigame {
     this.own(walls); this.own(caps);
     // a simple grandstand block behind home for depth when the camera swings round
     this.mesh(this.own(new THREE.BoxGeometry(40, 7, 6)), this.lambert(0x2a5c93), 0, 3.5, -16);
+    // warning track + a low berm with a scoreboard behind the wall, so the outfield reads at a glance
+    const track = this.mesh(this.own(new THREE.RingGeometry(dims.foulLineM - 9, dims.centerFieldM + 4, 40, 1, Math.PI / 4, Math.PI / 2)), dirt, 0, -0.01, 0);
+    track.rotation.x = -Math.PI / 2;
+    this.mesh(this.own(new THREE.BoxGeometry(22, 9, 1)), this.lambert(0x16324f), 0, dims.wallHeightM + 6, dims.centerFieldM + 14);
+    this.mesh(this.own(new THREE.BoxGeometry(20, 1.2, 1.1)), gold, 0, dims.wallHeightM + 9.5, dims.centerFieldM + 13.9);
   }
 
   start(): void {
@@ -290,12 +297,12 @@ class DerbyMinigame extends BaseMinigame {
     const b = this.ball.position;
     const k = 1 - Math.exp(-dt * (followBall ? 3.2 : 6));
     if (followBall && g.ball && g.ball.contact.exitSpeed > 0) {
+      // broadcast view: high behind home, drifting out after the ball so the field and the wall stay in frame
       const d = Math.hypot(b.x, b.z) || 1;
-      const back = Math.min(26, 6 + d * 0.22);
-      this.v.set(b.x - (b.x / d) * back, Math.max(3, b.y * 0.55 + 4 + d * 0.05), b.z - (b.z / d) * back);
-      if (d < 6) this.v.set(0, 2.2, -5);
+      const along = Math.max(-20, d * 0.5 - 20);
+      this.v.set((b.x / d) * along, 11 + d * 0.07, (b.z / d) * along);
       this.camPos.lerp(this.v, k);
-      this.camLook.lerp(b, Math.min(1, k * 2.2));
+      this.camLook.lerp(this.v.set(b.x, b.y * 0.62, b.z), Math.min(1, k * 2.2));
     } else {
       this.camPos.lerp(this.v.set(0, 1.62, -3.3), k);
       this.camLook.lerp(this.v.set(0, 1.15, 16), k);

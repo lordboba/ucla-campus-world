@@ -94,7 +94,7 @@ export const SOCIAL_CSS = `
 .so-photo-dof { position: absolute; left: 0; right: 0; height: 36%; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 .so-photo-dof.so-top { top: 0; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
 .so-photo-dof.so-bottom { bottom: 0; -webkit-mask-image: linear-gradient(transparent, #000); mask-image: linear-gradient(transparent, #000); }
-.so-photo-caption { position: absolute; left: 16px; bottom: 16px; padding: 8px 12px; border-left: 3px solid var(--so-gold); background: rgba(10, 18, 30, 0.55);
+.so-photo-caption { position: absolute; left: 16px; bottom: 92px; padding: 8px 12px; border-left: 3px solid var(--so-gold); background: rgba(10, 18, 30, 0.55);
   font-size: 12px; line-height: 1.35; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6); }
 .so-photo-caption b { display: block; font-size: 14px; color: var(--so-gold); }
 .so-photo-flash { position: absolute; inset: 0; background: #fff; opacity: 0; transition: opacity 0.35s ease-out; }
@@ -116,6 +116,7 @@ export const SOCIAL_CSS = `
 .so-photo-pad.so-move { left: 18px; }
 .so-photo-pad i { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(255, 255, 255, 0.55); }
 .so-photo-updown { position: absolute; right: 18px; bottom: 150px; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; }
+.so-photo.so-hide-ui .so-photo-caption { bottom: 16px; top: auto; left: 16px; }
 .so-photo.so-hide-ui .so-photo-bar, .so-photo.so-hide-ui .so-photo-top, .so-photo.so-hide-ui .so-photo-help, .so-photo.so-hide-ui .so-photo-pads { display: none !important; }
 @media (pointer: coarse), (max-width: 640px) {
   .so-photo-pads { display: block; }
@@ -125,8 +126,11 @@ export const SOCIAL_CSS = `
   .so-photo-caption { bottom: auto; top: 54px; left: 10px; }
 }
 @media (max-height: 480px) {
-  .so-photo-pad, .so-photo-updown { bottom: 84px; }
-  .so-photo-pad { width: 96px; height: 96px; }
+  .so-photo-pad, .so-photo-updown { bottom: 122px; }
+  .so-photo-pad { width: 92px; height: 92px; }
+  .so-photo-updown { flex-direction: row; }
+  .so-photo-bar { gap: 4px 8px; padding: 5px 8px; }
+  .so-photo-shutter { width: 46px; height: 46px; }
 }
 
 /* ---------- friends list ---------- */

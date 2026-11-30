@@ -105,7 +105,7 @@ const MAX_FADE = 30;
 const MAX_EMITTERS = 256;
 const timeConst = (v: number, fallback: number): number => clamp(fin(v, fallback), 0.005, MAX_FADE);
 const STEAL_FADE = 0.03;
-/** Sounds never start exactly at currentTime: sub-millisecond attacks need to begin inside a render quantum that has not started. */
+/** Sounds never start exactly at currentTime, so sub-millisecond attacks are never cut by a render quantum that already began. */
 export const SCHEDULE_LEAD = 0.004;
 
 function setPannerPos(p: PannerNode, x: number, y: number, z: number): void {

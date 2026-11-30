@@ -43,7 +43,7 @@ describe('squirrel state machine', () => {
     drive(q, 0.3, FAR, FAR);
     expect(q.state).toBe('descend');
     drive(q, 0.5, 2, 0);                                         // player walks back under the tree
-    expect(q.state === 'climb' || q.state === 'perch').toBe(true);
+    expect(['climb', 'perch']).toContain(q.state as SquirrelState);
     drive(q, 10, FAR, FAR);
     drive(q, 5, FAR, FAR);
     expect(q.h).toBe(0);

@@ -96,6 +96,8 @@ class TunnelDashMinigame extends BaseMinigame {
     this.map = this.ui.el.ownerDocument.createElement('canvas');
     this.map.className = 'mg-minimap';
     this.map.width = 220; this.map.height = 220;
+    // inline, so a page-level `canvas { width: 100% }` rule cannot stretch it
+    Object.assign(this.map.style, { width: 'min(34vw, 220px)', height: 'auto', right: 'auto', bottom: 'auto' });
     this.ctx = this.map.getContext('2d');
     this.ui.custom.append(this.map);
     let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
@@ -242,7 +244,7 @@ class TunnelDashMinigame extends BaseMinigame {
     if (leg) {
       d.targetPos(this.tp);
       const m = Math.hypot(this.tp[0] - d.pos[0], this.tp[1] - d.pos[1]);
-      ui.center(`${Math.round(m)} m`, `${compassWord(d.pos, this.tp)} as the crow flies`);
+      ui.center(`${Math.round(m)} m`, `${compassWord(d.pos, this.tp)}, straight line`);
     } else ui.center('Out!', 'Exit reached');
     ui.right(formatRunTime(plan.parMs), `Par${plan.variant === 'lights-out' ? ' · lights out' : ''} · ${d.glowLeft} sticks`);
     ui.status(this.status, 'plain');
@@ -289,7 +291,7 @@ class TunnelDashMinigame extends BaseMinigame {
     this.target.visible = !!leg && Math.hypot(this.tp[0] - d.pos[0], this.tp[1] - d.pos[1]) < d.revealRadius * 1.6;
     if (!this.cameraOn) return;
     const cam = this.host.camera;
-    const h = d.plan.variant === 'lights-out' ? 46 : 70;
+    const h = d.plan.variant === 'lights-out' ? 48 : 82;
     fitFov(cam, 50);
     setCameraLocal(cam, this.group, d.pos[0], h, d.pos[1] + h * 0.42, d.pos[0], 0, d.pos[1] - 2);
     this.shaker.apply(cam, dt);

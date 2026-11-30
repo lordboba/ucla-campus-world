@@ -26,6 +26,7 @@ class FreeThrowMinigame extends BaseMinigame {
   private readonly arc: DynamicLine;
   private readonly spotRing: THREE.Mesh;
   private readonly net: THREE.Mesh;
+  private readonly hand: THREE.Mesh;
   private readonly ballMat: THREE.MeshLambertMaterial;
   private readonly meter: Meter;
   private netKick = 0;
@@ -53,8 +54,7 @@ class FreeThrowMinigame extends BaseMinigame {
     const rim = this.mesh(this.own(new THREE.TorusGeometry(HOOP.rimRadius, 0.018, 8, 28)), rimMat, 0, HOOP.rimY, 0);
     rim.rotation.x = Math.PI / 2;
     this.net = this.mesh(this.own(new THREE.CylinderGeometry(HOOP.rimRadius, HOOP.rimRadius * 0.62, 0.42, 14, 3, true)), this.basic(0xffffff, { wireframe: true, transparent: true, opacity: 0.85 }), 0, HOOP.rimY - 0.21, 0);
-    const board = this.mesh(this.own(new THREE.BoxGeometry(HOOP.boardHalfW * 2, HOOP.boardTop - HOOP.boardBottom, 0.04)), this.lambert(0xf4f7fb, { transparent: true, opacity: 0.82 }), 0, (HOOP.boardTop + HOOP.boardBottom) / 2, HOOP.boardZ - 0.02);
-    board.renderOrder = 1;
+    this.mesh(this.own(new THREE.BoxGeometry(HOOP.boardHalfW * 2, HOOP.boardTop - HOOP.boardBottom, 0.04)), this.basic(0xeef2f7), 0, (HOOP.boardTop + HOOP.boardBottom) / 2, HOOP.boardZ - 0.02);
     const sq = this.basic(0xe2572b);
     const bar = this.own(new THREE.BoxGeometry(0.6, 0.03, 0.01)), post = this.own(new THREE.BoxGeometry(0.03, 0.45, 0.01));
     this.mesh(bar, sq, 0, HOOP.rimY + 0.47, HOOP.boardZ + 0.004); this.mesh(bar, sq, 0, HOOP.rimY + 0.02, HOOP.boardZ + 0.004);
@@ -73,6 +73,7 @@ class FreeThrowMinigame extends BaseMinigame {
       m.visible = false;
       this.balls.push({ mesh: m, sim: null, age: 0, id: 0 });
     }
+    this.hand = this.mesh(ballGeo, this.ballMat);
     // where to stand
     this.spotRing = this.mesh(this.own(new THREE.RingGeometry(0.34, 0.44, 28)), this.basic(0xffd100, { transparent: true, opacity: 0.9, side: THREE.DoubleSide }), 0, 0.015, 4.19);
     this.spotRing.rotation.x = -Math.PI / 2;
@@ -116,11 +117,11 @@ class FreeThrowMinigame extends BaseMinigame {
     }
     // ball rack beside the line
     const steel = this.lambert(0x6b7684), ball = this.lambert(0xe07a2f);
-    this.mesh(this.own(new THREE.BoxGeometry(1.5, 0.06, 0.34)), steel, 2.6, 0.95, 5.3);
-    this.mesh(this.own(new THREE.BoxGeometry(0.05, 0.95, 0.05)), steel, 1.9, 0.47, 5.3);
-    this.mesh(this.own(new THREE.BoxGeometry(0.05, 0.95, 0.05)), steel, 3.3, 0.47, 5.3);
+    this.mesh(this.own(new THREE.BoxGeometry(1.5, 0.06, 0.34)), steel, 6.6, 0.95, 2.6);
+    this.mesh(this.own(new THREE.BoxGeometry(0.05, 0.95, 0.05)), steel, 5.9, 0.47, 2.6);
+    this.mesh(this.own(new THREE.BoxGeometry(0.05, 0.95, 0.05)), steel, 7.3, 0.47, 2.6);
     const rackBall = this.own(new THREE.SphereGeometry(HOOP.ballRadius, 12, 8));
-    for (let i = 0; i < 5; i++) this.mesh(rackBall, ball, 2.08 + i * 0.26, 1.1, 5.3);
+    for (let i = 0; i < 5; i++) this.mesh(rackBall, ball, 6.08 + i * 0.26, 1.1, 2.6);
   }
 
   start(): void {
@@ -239,6 +240,10 @@ class FreeThrowMinigame extends BaseMinigame {
     }
     this.ballMat.emissive.setHex(g.heat === 2 ? 0x8a2a00 : g.heat === 1 ? 0x3a1c00 : 0x000000);
     this.spotRing.position.set(spot.x, 0.015, spot.z);
+    // the next ball, in the shooter's hands (it dips as the shot is loaded)
+    const hd = Math.hypot(spot.x, spot.z) || 1;
+    this.hand.visible = g.canShoot || !g.started;
+    this.hand.position.set(spot.x - (spot.x / hd) * 0.35, 1.72 - this.power * 0.28, spot.z - (spot.z / hd) * 0.35);
     this.spotRing.rotation.z += dt * 0.8;
     // net wobble
     if (this.netKick > 0) { this.netKick = Math.max(0, this.netKick - dt * 3); const k = Math.sin(this.netKick * Math.PI * 3) * this.netKick; this.net.scale.set(1 - k * 0.15, 1 + k * 0.35, 1 - k * 0.15); }
@@ -260,7 +265,7 @@ class FreeThrowMinigame extends BaseMinigame {
     const cam = this.host.camera;
     if (this.cameraOn) {
       fitFov(cam, 52);
-      setCameraLocal(cam, this.group, this.camX, 2.45, this.camZ, 0, 2.75, 0);
+      setCameraLocal(cam, this.group, this.camX, 2.5, this.camZ, 0, 2.55, 0);
       this.shaker.apply(cam, dt);
     }
   }

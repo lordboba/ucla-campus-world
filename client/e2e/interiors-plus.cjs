@@ -135,6 +135,8 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
       return { ok, kind: pick.kind, label: pick.label, beds: pick.beds, furniture: pick.furniture.length, where: s.indoorLabel, alt: s.indoor.alt.room };
     }, [dormId, pred]);
     await look((await state()).yaw + yaw, pitch, dist); await shot(name);
+    // cut-away from above the ceiling line: shows the whole unit / hall
+    await look((await state()).yaw, 1.15, 7.5); await shot(`${name}-cutaway`, 500);
     return r;
   };
   const plaza = await visitRoom(kinds.plaza[0], "r.kind === 'bedroom' && f.index >= 1", 'dorm-plaza-room', 0, 0.3, 2.4);
@@ -194,7 +196,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   }, BOELTER);
   check('indoor guidance to 3420', /Floor 3, room 3420/.test(bo.guide1) && /Room 3420/.test(bo.guide3), bo);
   check('3420 door on floor 3', bo.prompt === 'Enter 3420 — Birthplace of the Internet' && bo.doors === 11, bo);
-  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 0.9, 1.0); g.look(Math.PI / 2 + 0.25, 0.08, 3.0); });
+  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 3.6, 0.9); g.look(Math.PI / 2 - 0.12, 0.06, 2.8); });
   await shot('boelter-3420-door');
   const lab = await ev(() => {
     const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420'));
