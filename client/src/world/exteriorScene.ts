@@ -14,7 +14,8 @@ import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
 import { landmarksFor, loadLandmarkModel, type Landmark } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
-import { buildSky, type Sky } from './sky.ts';
+import { TONE_MAPPING } from './grading.ts';
+import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
 
 /** Interactable.data for kind 'entrance'. */
 export interface EntranceData {
@@ -38,6 +39,7 @@ export const exteriorSceneId = (zone: string): string => `exterior:${zone}`;
 export class ExteriorScene implements GameScene {
   readonly id: string;
   readonly scene = new THREE.Scene();
+  readonly toneMapping = TONE_MAPPING;
   readonly collider = new CollisionGrid(16);
   readonly bounds: SceneBounds;
   readonly doors: DoorInfo[];
@@ -102,7 +104,7 @@ export class ExteriorScene implements GameScene {
     // waypoint beacon: a translucent light pillar
     const beamGeo = new THREE.CylinderGeometry(1.2, 1.2, 160, 12, 1, true);
     beamGeo.translate(0, 80, 0);
-    this.beacon = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: '#ffd100', transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    this.beacon = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: '#ffd100', transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false }));
     this.beacon.visible = false; this.beacon.name = 'waypoint-beacon';
     this.scene.add(this.beacon);
 
@@ -111,6 +113,9 @@ export class ExteriorScene implements GameScene {
       trees: trees.length, doors: this.doors.length, busStops: zone.busStops.length,
     };
   }
+
+  /** Light the scene with the sky HDR (see sky.ts / tools/blender/golden_hour.py). */
+  setEnvironment(env: SkyEnvironment): void { this.sky.setEnvironment(env); }
 
   private loadLandmark(lm: Landmark): void {
     loadLandmarkModel(lm).then((group) => {

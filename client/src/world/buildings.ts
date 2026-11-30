@@ -134,8 +134,8 @@ export function buildBuildingMeshes(zone: Pick<Zone, 'buildings'>, skip: Readonl
     if (!chunk) { chunk = { walls: new GeomBuilder(), roofs: new GeomBuilder() }; chunks.set(key, chunk); }
     try { addBuilding(chunk, b); } catch (err) { console.warn('[buildings] skipped', b.id, err); }
   }
-  const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: facadeTexture() });
-  const roofMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: facadeTexture(), roughness: 0.92, metalness: 0 });
+  const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   const group = new THREE.Group();
   group.name = 'buildings';
   let triangles = 0;

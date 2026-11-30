@@ -19,7 +19,8 @@ import type { UiHost } from '../ui/host.ts';
 import { Ui } from '../ui/index.ts';
 import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData } from '../world/exteriorScene.ts';
 import { loadClassrooms, loadZone } from '../world/loader.ts';
-import { FOG_FAR } from '../world/sky.ts';
+import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
+import { FOG_FAR, loadSkyEnvironment } from '../world/sky.ts';
 import { EventBus, type GameBus, type GameEvents, type Waypoint } from './events.ts';
 import { MainLoop } from './loop.ts';
 import { AdaptiveResolution, readQualityOptions } from './quality.ts';
@@ -60,6 +61,7 @@ export class Game implements UiHost {
     this.quality = new AdaptiveResolution(this.renderer, q, () => this.resize());
     this.renderer.shadowMap.enabled = q.shadows;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.renderer.toneMappingExposure = TONE_MAPPING_EXPOSURE;
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, FOG_FAR + 400);
     this.scenes = new SceneManager(this.bus);
     this.input = new Input(canvas);
@@ -134,7 +136,10 @@ export class Game implements UiHost {
     if (!entry) {
       entry = await loadZone(id);
       this.zones.set(id, entry);
-      this.scenes.register(new ExteriorScene(entry.zone, this.bus, this.state, this.interactions));
+      const ext = new ExteriorScene(entry.zone, this.bus, this.state, this.interactions);
+      this.scenes.register(ext);
+      loadSkyEnvironment(this.renderer).then((env) => ext.setEnvironment(env))
+        .catch((err) => console.warn('[sky] sky.hdr failed to load; keeping the hemisphere light', err));
       this.bus.emit('zone:loaded', entry);
     }
     this.fixture = entry.fixture;
@@ -144,6 +149,7 @@ export class Game implements UiHost {
     const spawn = at ?? { x: entry.zone.spawn[0], z: entry.zone.spawn[1] };
     this.player.teleport(spawn.x, spawn.z, scene.collider, 0);
     // compile shaders up-front so the first frames do not hitch
+    this.applyToneMapping(scene);
     this.renderer.compile(scene.scene, this.camera);
   }
 
@@ -213,7 +219,13 @@ export class Game implements UiHost {
     this.net.update(dt);
     for (let i = 0; i < this.systems.length; i++) this.systems[i](dt, now);
     this.ui.update(dt, this.loop.frameMs);
+    this.applyToneMapping(scene);
     this.renderer.render(scene.scene, this.camera);
+  }
+
+  private applyToneMapping(scene: { toneMapping?: THREE.ToneMapping }): void {
+    const tm = scene.toneMapping ?? THREE.NoToneMapping;
+    if (this.renderer.toneMapping !== tm) this.renderer.toneMapping = tm;
   }
 
   /** Snapshot for automated tests and debugging (window.__game.getState()). */

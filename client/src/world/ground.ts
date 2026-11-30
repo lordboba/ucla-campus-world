@@ -6,6 +6,7 @@
 import * as THREE from 'three';
 import type { Area, Polyline, XZ, Zone } from '../../../shared/types.ts';
 import { appendRibbon } from './ribbon.ts';
+import { groundTint } from './sky.ts';
 import { groundTexture } from './textures.ts';
 
 const AREA_COLORS: Record<Area['kind'], string> = {
@@ -23,8 +24,9 @@ export const GROUND_COLOR = '#a9b08c';
 /** Render order of the flat layers (all < 0, i.e. before regular objects). */
 export const LAYER = { ground: -50, areas: -40, roads: -30, lines: -29, paths: -20, decals: -10 } as const;
 
+// The flat layers are unlit; tint them by the sunlit-ground light colour so they sit with the lit scene.
 function flatMaterial(): THREE.MeshBasicMaterial {
-  return new THREE.MeshBasicMaterial({ vertexColors: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
+  return new THREE.MeshBasicMaterial({ color: groundTint(), vertexColors: true, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
 }
 
 function flatMesh(xz: number[], colors: number[], order: number, name: string): THREE.Mesh {
@@ -88,7 +90,7 @@ export function buildGround(zone: Zone): THREE.Group {
   plane.rotateX(-Math.PI / 2);
   const uv = plane.getAttribute('uv') as THREE.BufferAttribute;
   for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (size / 14), uv.getY(i) * (size / 14));
-  const ground = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: GROUND_COLOR, map: tex, depthTest: false, depthWrite: false }));
+  const ground = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: new THREE.Color(GROUND_COLOR).multiply(groundTint()), map: tex, depthTest: false, depthWrite: false }));
   ground.position.set((zone.bounds.minX + zone.bounds.maxX) / 2, 0, (zone.bounds.minZ + zone.bounds.maxZ) / 2);
   ground.renderOrder = LAYER.ground; ground.name = 'ground-plane'; ground.frustumCulled = false;
   group.add(ground);

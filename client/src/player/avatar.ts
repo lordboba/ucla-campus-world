@@ -11,8 +11,8 @@ export type AvatarAnim = PlayerState['anim'];
 
 // Shared geometries/materials (created once for all avatars).
 let shared: {
-  box: THREE.BoxGeometry; head: THREE.SphereGeometry; skin: THREE.MeshLambertMaterial; pants: THREE.MeshLambertMaterial;
-  shoe: THREE.MeshLambertMaterial; hair: THREE.MeshLambertMaterial; shadowGeo: THREE.PlaneGeometry; shadowMat: THREE.MeshBasicMaterial;
+  box: THREE.BoxGeometry; head: THREE.SphereGeometry; skin: THREE.MeshStandardMaterial; pants: THREE.MeshStandardMaterial;
+  shoe: THREE.MeshStandardMaterial; hair: THREE.MeshStandardMaterial; shadowGeo: THREE.PlaneGeometry; shadowMat: THREE.MeshBasicMaterial;
 } | null = null;
 
 function getShared(): NonNullable<typeof shared> {
@@ -22,10 +22,10 @@ function getShared(): NonNullable<typeof shared> {
     shared = {
       box: new THREE.BoxGeometry(1, 1, 1),
       head: new THREE.SphereGeometry(0.5, 14, 10),
-      skin: new THREE.MeshLambertMaterial({ color: '#e0b592' }),
-      pants: new THREE.MeshLambertMaterial({ color: '#2f3a52' }),
-      shoe: new THREE.MeshLambertMaterial({ color: '#f2f2f2' }),
-      hair: new THREE.MeshLambertMaterial({ color: '#3a2a1e' }),
+      skin: new THREE.MeshStandardMaterial({ color: '#e0b592', roughness: 0.85, metalness: 0 }),
+      pants: new THREE.MeshStandardMaterial({ color: '#2f3a52', roughness: 0.85, metalness: 0 }),
+      shoe: new THREE.MeshStandardMaterial({ color: '#f2f2f2', roughness: 0.85, metalness: 0 }),
+      hair: new THREE.MeshStandardMaterial({ color: '#3a2a1e', roughness: 0.85, metalness: 0 }),
       shadowGeo,
       shadowMat: new THREE.MeshBasicMaterial({ map: blobShadowTexture(), transparent: true, depthWrite: false }),
     };
@@ -53,7 +53,7 @@ function limb(upperMat: THREE.Material, lowerMat: THREE.Material, w: number, upp
 export class Avatar {
   readonly group = new THREE.Group();
   private body = new THREE.Group();
-  private shirt: THREE.MeshLambertMaterial;
+  private shirt: THREE.MeshStandardMaterial;
   private armL; private armR; private legL; private legR;
   private torso: THREE.Mesh; private head: THREE.Group;
   private shadow: THREE.Mesh;
@@ -65,7 +65,7 @@ export class Avatar {
 
   constructor(color: string) {
     const s = getShared();
-    this.shirt = new THREE.MeshLambertMaterial({ color });
+    this.shirt = new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0 });
     const HIP = 0.88, SHOULDER = 1.42;
     this.torso = part(this.shirt, 0.46, 0.6, 0.26, HIP + 0.3);
     this.head = new THREE.Group();

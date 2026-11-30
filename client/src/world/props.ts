@@ -59,7 +59,7 @@ export function buildTrees(positions: XZ[], chunkSize = 256): THREE.Group {
   group.name = 'trees';
   if (!positions.length) return group;
   const geo = treeGeometry();
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   const buckets = new Map<string, XZ[]>();
   for (const t of positions) {
     const k = `${Math.floor(t[0] / chunkSize)},${Math.floor(t[1] / chunkSize)}`;
@@ -137,7 +137,7 @@ export function buildBusStops(stops: BusStop[], roads: Polyline[]): THREE.Group 
       corner(a, 2.3, zf, 0, 0); corner(b, 3.14, zf, 1, 1); corner(a, 3.14, zf, 0, 1);
     }
   }
-  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
   mesh.matrixAutoUpdate = false;
   const sg = new THREE.BufferGeometry();
   sg.setAttribute('position', new THREE.Float32BufferAttribute(signPos, 3));
@@ -180,7 +180,7 @@ export function buildDoors(doors: DoorInfo[]): THREE.Mesh {
       gb.box(x, 0, z, yaw, 0, 0.03, 0.9, w + 0.6, 0.06, 1.6, '#8c8f94');           // door mat / step
     }
   }
-  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
   mesh.name = 'doors'; mesh.matrixAutoUpdate = false;
   return mesh;
 }

@@ -32,6 +32,8 @@ export interface GameScene {
    * refuses steps that would climb more than MAX_CLIMB at once (stadium stands, tiered lecture halls).
    */
   groundAt?(x: number, z: number): number;
+  /** Tone mapping while this scene is shown (default: none). */
+  readonly toneMapping?: THREE.ToneMapping;
   dispose?(): void;
 }
 
