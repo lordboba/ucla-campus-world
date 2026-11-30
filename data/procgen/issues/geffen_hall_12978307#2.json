@@ -2,11 +2,11 @@
  "score": {
   "slug": "geffen_hall_12978307#2",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:08",
-  "mae": 0.798,
+  "time": "2026-11-30T14:57:56",
+  "mae": 0.797,
   "rmse": 2.583,
   "within_1m": 0.911,
-  "missing_m2": 50.8,
+  "missing_m2": 51.2,
   "extra_m2": 1.5,
   "issues": 2,
   "issue_m2": 31.2

@@ -1,0 +1,42 @@
+{
+ "style": "modern_brick",
+ "floors": 5,
+ "walls": {
+  "NW": {
+   "window": "punched",
+   "win_w": 3.0,
+   "win_frac": 0.62,
+   "sill": false,
+   "floor_course": "stone",
+   "base": {
+    "mat": "brick",
+    "h": 4.6
+   },
+   "bands": {
+    "mat": "stone",
+    "h": 0.1,
+    "every": 1.25
+   },
+   "parapet_mat": "stone"
+  },
+  "W": {
+   "window": "punched",
+   "win_w": 3.0,
+   "win_frac": 0.62,
+   "sill": false,
+   "floor_course": "stone",
+   "base": {
+    "mat": "brick",
+    "h": 4.6
+   },
+   "bands": {
+    "mat": "stone",
+    "h": 0.1,
+    "every": 1.25
+   },
+   "parapet_mat": "stone"
+  }
+ },
+ "notes": "Both Mapillary photos (295892225359734 heading 71, 173044298024583 heading 88) look east at the long NW-facing facade (edge #66) and the W end. Real: terracotta brick with faint light horizontal striping, 5 storeys (brick ground floor with small punched windows, 4 upper floors of wide ~4-5 m window groups between brick piers), pale metal coping, an external metal sunshade grid over the glazing, and a glass entrance/balcony stair tower at the W/SW end. Form: 5 floors everywhere (storey count from photos), blank brick ground floor (base, the real one has only a few small windows) + wide punched windows on floors 2-5 + thin stone striping + stone parapet on NW and W only. SE, S, E, N, NE, SW walls have no photo and stay at the modern_brick default.",
+ "_source": "pilot (opus)"
+}

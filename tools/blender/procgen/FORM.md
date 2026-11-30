@@ -45,6 +45,9 @@ wall entry is given):
 | `ground` | `glazed` | glass shop-front ground floor |
 | `floor_course` | material | a thin line at each floor |
 | `parapet_mat` | material | top of the wall |
+| `bay` | metres (3.0-8.0) | window spacing along the wall (default 3.9) |
+| `spandrel` | material | a deep band at each floor line (projecting slab / spandrel) |
+| `tower_mat` | material | material of the small tower parts (`towerN`) |
 
 **floors**: storey count for the whole building (counts in the photo beat the default guess).
 

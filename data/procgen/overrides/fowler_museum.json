@@ -1,0 +1,26 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "window": "punched",
+  "win_w": 1.4,
+  "bands": {
+   "mat": "stone",
+   "h": 0.25,
+   "every": "floor"
+  }
+ },
+ "walls": {
+  "N": {
+   "mat": "brick",
+   "bands": {
+    "mat": "stone",
+    "h": 0.25,
+    "every": "floor"
+   },
+   "sill": true
+  }
+ },
+ "notes": "Only photo sv_N.jpg (N wall, Street View): red brick with cream stone bands at each floor line, punched windows with sills, hedge planting at the base. Other walls had no photo and keep generator defaults.",
+ "_source": "swarm (haiku)"
+}

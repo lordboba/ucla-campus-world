@@ -2,18 +2,18 @@
  "score": {
   "slug": "kinsey_teaching_pavilion",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:13",
-  "mae": 1.469,
-  "rmse": 4.639,
-  "within_1m": 0.847,
+  "time": "2026-11-30T14:58:01",
+  "mae": 1.681,
+  "rmse": 4.773,
+  "within_1m": 0.812,
   "missing_m2": 58.8,
-  "extra_m2": 3.0,
-  "issues": 3,
-  "issue_m2": 103.3
+  "extra_m2": 39.8,
+  "issues": 4,
+  "issue_m2": 139.8
  },
  "issues": [
   {
-   "id": "kinsey_teaching_pavilion#3",
+   "id": "kinsey_teaching_pavilion#4",
    "area_m2": 76.0,
    "err_mean": -9.01,
    "lidar_h": 14.45,
@@ -28,6 +28,24 @@
     271.6,
     -85.2,
     -83.8
+   ]
+  },
+  {
+   "id": "kinsey_teaching_pavilion#3",
+   "area_m2": 36.5,
+   "err_mean": 6.0,
+   "lidar_h": 0.02,
+   "model_h": 6.03,
+   "cls": "extra_mass",
+   "center": [
+    277.4,
+    -96.3
+   ],
+   "bbox": [
+    275.6,
+    278.6,
+    -102.2,
+    -90.2
    ]
   },
   {

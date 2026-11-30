@@ -2,25 +2,25 @@
  "score": {
   "slug": "magnolia_court",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:20",
-  "mae": 2.516,
-  "rmse": 3.754,
-  "within_1m": 0.403,
-  "missing_m2": 93.0,
-  "extra_m2": 14.0,
+  "time": "2026-11-30T14:58:05",
+  "mae": 2.492,
+  "rmse": 3.744,
+  "within_1m": 0.419,
+  "missing_m2": 97.0,
+  "extra_m2": 13.8,
   "issues": 14,
-  "issue_m2": 1253.8
+  "issue_m2": 1251.1
  },
  "issues": [
   {
    "id": "magnolia_court#2",
-   "area_m2": 441.2,
-   "err_mean": 3.04,
-   "lidar_h": 7.11,
-   "model_h": 10.15,
+   "area_m2": 437.5,
+   "err_mean": 2.99,
+   "lidar_h": 7.1,
+   "model_h": 10.09,
    "cls": "height",
    "center": [
-    -610.9,
+    -611.0,
     -821.6
    ],
    "bbox": [
@@ -87,9 +87,9 @@
   {
    "id": "magnolia_court#11",
    "area_m2": 53.5,
-   "err_mean": 6.76,
+   "err_mean": 6.77,
    "lidar_h": 3.61,
-   "model_h": 10.37,
+   "model_h": 10.38,
    "cls": "height",
    "center": [
     -586.5,
@@ -122,13 +122,13 @@
   },
   {
    "id": "magnolia_court#1",
-   "area_m2": 31.5,
-   "err_mean": 3.19,
-   "lidar_h": 1.52,
-   "model_h": 4.72,
+   "area_m2": 32.2,
+   "err_mean": 3.18,
+   "lidar_h": 1.51,
+   "model_h": 4.7,
    "cls": "height",
    "center": [
-    -608.4,
+    -608.5,
     -844.8
    ],
    "bbox": [
@@ -194,10 +194,10 @@
   },
   {
    "id": "magnolia_court#8",
-   "area_m2": 78.5,
-   "err_mean": -0.39,
-   "lidar_h": 2.88,
-   "model_h": 2.48,
+   "area_m2": 78.8,
+   "err_mean": -0.66,
+   "lidar_h": 2.91,
+   "model_h": 2.25,
    "cls": "height",
    "center": [
     -610.3,
@@ -213,7 +213,7 @@
   {
    "id": "magnolia_court#7",
    "area_m2": 8.8,
-   "err_mean": 1.38,
+   "err_mean": 1.39,
    "lidar_h": 9.48,
    "model_h": 10.87,
    "cls": "height",
@@ -233,7 +233,7 @@
    "area_m2": 6.8,
    "err_mean": -1.5,
    "lidar_h": 5.5,
-   "model_h": 3.99,
+   "model_h": 4.0,
    "cls": "height",
    "center": [
     -571.5,

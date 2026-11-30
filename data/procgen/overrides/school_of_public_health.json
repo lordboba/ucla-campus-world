@@ -1,0 +1,35 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 3.9,
+  "window": "ribbon",
+  "sill": true
+ },
+ "floors": 8,
+ "walls": {
+  "N": {
+   "window": "ribbon",
+   "ground": "glazed"
+  },
+  "W": {
+   "window": "punched",
+   "win_w": 1.4,
+   "sill": true
+  }
+ },
+ "kit": [
+  {
+   "type": "canopy",
+   "wall": "N",
+   "u0": 0.72,
+   "u1": 0.98,
+   "depth": 4,
+   "height": 4.5,
+   "z0": 0,
+   "w0": 0
+  }
+ ],
+ "notes": "sv_N (Street View, N wall): brick, about 8 storeys, continuous ribbon glazing with brick piers between floors, tan stucco overhang with stair at the NE entrance corner. sv_W is mostly sky and tree; its visible brick tower has punched windows and a ribbon at the top, so W uses punched windows. Street-level photo 2214119445390756.jpg shows the same brick with ribbon windows, supporting ribbon on the N face. No photo of E or S walls: they keep the style defaults. Floor height 3.9 m fits 8 floors under the 31.7 m eave.",
+ "_source": "swarm (haiku)"
+}

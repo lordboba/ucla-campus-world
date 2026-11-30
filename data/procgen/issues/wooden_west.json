@@ -2,26 +2,26 @@
  "score": {
   "slug": "wooden_west",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:42",
-  "mae": 1.512,
-  "rmse": 2.544,
-  "within_1m": 0.49,
+  "time": "2026-11-30T14:58:28",
+  "mae": 1.496,
+  "rmse": 2.534,
+  "within_1m": 0.503,
   "missing_m2": 34.5,
   "extra_m2": 1.8,
   "issues": 8,
-  "issue_m2": 367.3
+  "issue_m2": 364.2
  },
  "issues": [
   {
    "id": "wooden_west#2",
-   "area_m2": 236.5,
+   "area_m2": 236.0,
    "err_mean": 3.0,
-   "lidar_h": 12.27,
+   "lidar_h": 12.26,
    "model_h": 15.26,
    "cls": "height",
    "center": [
     -178.0,
-    38.8
+    38.7
    ],
    "bbox": [
     -183.2,
@@ -32,14 +32,14 @@
   },
   {
    "id": "wooden_west#8",
-   "area_m2": 69.2,
-   "err_mean": 2.49,
-   "lidar_h": 12.23,
-   "model_h": 14.72,
+   "area_m2": 67.8,
+   "err_mean": 2.47,
+   "lidar_h": 12.22,
+   "model_h": 14.69,
    "cls": "height",
    "center": [
     -178.3,
-    101.5
+    101.6
    ],
    "bbox": [
     -184.2,
@@ -53,7 +53,7 @@
    "area_m2": 17.5,
    "err_mean": 7.12,
    "lidar_h": 5.81,
-   "model_h": 12.92,
+   "model_h": 12.93,
    "cls": "height",
    "center": [
     -169.5,
@@ -104,46 +104,28 @@
   },
   {
    "id": "wooden_west#6",
-   "area_m2": 8.5,
-   "err_mean": 3.54,
-   "lidar_h": 12.08,
-   "model_h": 15.62,
+   "area_m2": 7.8,
+   "err_mean": 3.73,
+   "lidar_h": 11.94,
+   "model_h": 15.66,
    "cls": "height",
    "center": [
-    -179.3,
+    -179.4,
     89.8
    ],
    "bbox": [
     -180.2,
-    -178.2,
+    -178.8,
     87.3,
     92.3
    ]
   },
   {
-   "id": "wooden_west#4",
-   "area_m2": 6.5,
-   "err_mean": 2.57,
-   "lidar_h": 12.09,
-   "model_h": 14.66,
-   "cls": "height",
-   "center": [
-    -176.2,
-    64.6
-   ],
-   "bbox": [
-    -176.8,
-    -175.8,
-    61.9,
-    67.3
-   ]
-  },
-  {
    "id": "wooden_west#7",
    "area_m2": 6.8,
-   "err_mean": 2.25,
+   "err_mean": 2.06,
    "lidar_h": 11.91,
-   "model_h": 14.15,
+   "model_h": 13.96,
    "cls": "height",
    "center": [
     -176.3,
@@ -154,6 +136,24 @@
     -175.8,
     87.8,
     92.3
+   ]
+  },
+  {
+   "id": "wooden_west#4",
+   "area_m2": 6.0,
+   "err_mean": 2.17,
+   "lidar_h": 12.03,
+   "model_h": 14.2,
+   "cls": "height",
+   "center": [
+    -176.2,
+    64.7
+   ],
+   "bbox": [
+    -176.8,
+    -175.8,
+    61.9,
+    67.3
    ]
   }
  ]

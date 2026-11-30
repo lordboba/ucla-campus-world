@@ -2,7 +2,7 @@
  "score": {
   "slug": "california_nanosystems_institute",
   "label": "campus-v2",
-  "time": "2026-11-30T14:35:56",
+  "time": "2026-11-30T14:57:46",
   "mae": 3.517,
   "rmse": 6.932,
   "within_1m": 0.571,
@@ -157,6 +157,24 @@
    ]
   },
   {
+   "id": "california_nanosystems_institute#3",
+   "area_m2": 11.2,
+   "err_mean": -2.9,
+   "lidar_h": 19.78,
+   "model_h": 16.87,
+   "cls": "height",
+   "center": [
+    60.1,
+    -359.7
+   ],
+   "bbox": [
+    58.5,
+    62.0,
+    -361.2,
+    -358.2
+   ]
+  },
+  {
    "id": "california_nanosystems_institute#4",
    "area_m2": 9.2,
    "err_mean": 3.52,
@@ -172,24 +190,6 @@
     114.5,
     -355.8,
     -352.8
-   ]
-  },
-  {
-   "id": "california_nanosystems_institute#3",
-   "area_m2": 11.2,
-   "err_mean": -2.89,
-   "lidar_h": 19.78,
-   "model_h": 16.89,
-   "cls": "height",
-   "center": [
-    60.1,
-    -359.7
-   ],
-   "bbox": [
-    58.5,
-    62.0,
-    -361.2,
-    -358.2
    ]
   },
   {

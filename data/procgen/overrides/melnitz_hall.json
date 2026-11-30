@@ -1,0 +1,28 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 4.5,
+  "window": "none",
+  "parapet_mat": "stucco",
+  "bands": {
+   "mat": "brick",
+   "h": 0.15,
+   "every": "floor"
+  }
+ },
+ "floors": 2,
+ "walls": {
+  "S": {
+   "mat": "stucco",
+   "window": "none",
+   "bands": {
+    "mat": "brick",
+    "h": 0.15,
+    "every": "floor"
+   }
+  }
+ },
+ "notes": "Only sv_S.jpg was given (looking at the S wall). It shows a tan/cream stucco facade with large blank panels, no punched windows, concrete pilasters between panels, thin brick-red trim lines at the top edges and a brick-faced section on the left. A roll-up door is on the right. Stucco with no windows on S, brick-red trim bands, 2 storeys. Other walls had no photo and keep the generator default except the building-wide stucco style and 2 floors, which are inferred from the S wall and the lidar eave heights.",
+ "_source": "swarm (haiku)"
+}

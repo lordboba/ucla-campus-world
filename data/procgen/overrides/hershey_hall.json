@@ -1,0 +1,20 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "window": "punched",
+  "win_w": 1.2,
+  "win_frac": 0.6,
+  "sill": true
+ },
+ "floors": 2,
+ "walls": {
+  "SE": {
+   "mat": "stucco",
+   "window": "punched",
+   "win_w": 1.2
+  }
+ },
+ "notes": "Photos (Mapillary 416215989831849, Street View sv_SE) show cream/white stucco walls with terracotta tile hip roofs and punched windows, about two storeys. Chose modern_stucco with punched windows and stone sills. Only the SE wall has a photo; other walls left at default style args. No brick bands or arches seen, so romanesque was dropped.",
+ "_source": "swarm (haiku)"
+}

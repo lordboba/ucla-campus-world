@@ -1,0 +1,14 @@
+{
+ "style": "modern_concrete",
+ "style_args": {
+  "mat": "concrete",
+  "floor_h": 3.4,
+  "window": "ribbon",
+  "win_frac": 0.7,
+  "floor_course": "concrete",
+  "tower_mat": "concrete"
+ },
+ "floors": 5,
+ "notes": "Single photo (Mapillary 2646424962324722): tan/beige concrete parking structure, open deck levels with thin horizontal slots and balcony-style railings at the stair/ramp edge, a taller stair core with stacked balconies. Concrete material, ribbon-style openings, about 5 storeys (eave 14-20 m from lidar). No photo of other walls: defaults kept.",
+ "_source": "swarm (haiku)"
+}

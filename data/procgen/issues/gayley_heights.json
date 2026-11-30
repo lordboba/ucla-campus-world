@@ -2,11 +2,11 @@
  "score": {
   "slug": "gayley_heights",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:09",
+  "time": "2026-11-30T14:57:56",
   "mae": 6.611,
-  "rmse": 15.265,
+  "rmse": 15.269,
   "within_1m": 0.677,
-  "missing_m2": 199.5,
+  "missing_m2": 199.8,
   "extra_m2": 88.0,
   "issues": 8,
   "issue_m2": 353.4
@@ -15,9 +15,9 @@
   {
    "id": "gayley_heights#2",
    "area_m2": 31.0,
-   "err_mean": -41.75,
+   "err_mean": -41.94,
    "lidar_h": 45.1,
-   "model_h": 3.35,
+   "model_h": 3.16,
    "cls": "height",
    "center": [
     -402.5,
@@ -33,7 +33,7 @@
   {
    "id": "gayley_heights#8",
    "area_m2": 9.5,
-   "err_mean": -50.26,
+   "err_mean": -50.27,
    "lidar_h": 51.51,
    "model_h": 1.25,
    "cls": "height",

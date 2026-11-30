@@ -2,11 +2,11 @@
  "score": {
   "slug": "boyer_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:35:53",
-  "mae": 2.124,
-  "rmse": 5.695,
+  "time": "2026-11-30T14:57:43",
+  "mae": 2.152,
+  "rmse": 5.783,
   "within_1m": 0.597,
-  "missing_m2": 163.5,
+  "missing_m2": 165.5,
   "extra_m2": 6.0,
   "issues": 10,
   "issue_m2": 595.4
@@ -123,9 +123,9 @@
   {
    "id": "boyer_hall#2",
    "area_m2": 344.0,
-   "err_mean": 0.28,
+   "err_mean": 0.29,
    "lidar_h": 29.59,
-   "model_h": 29.87,
+   "model_h": 29.88,
    "cls": "height",
    "center": [
     205.0,

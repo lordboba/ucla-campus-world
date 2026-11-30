@@ -1,0 +1,13 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.0, "window": "punched", "win_w": 1.8,
+                 "sill": true, "bands": {"mat": "stone", "h": 0.2, "every": 4.0}},
+  "walls": {
+    "E": {"window": "punched", "win_w": 3.0, "win_frac": 0.5},
+    "W": {"window": "punched", "win_w": 1.8}
+  },
+  "kit": [
+    {"type": "canopy", "wall": "W", "u0": 0.0, "u1": 1.0, "depth": 3.0, "height": 16.4, "z0": 0, "spacing": 4.5}
+  ],
+  "notes": "Photos show a red/tan brick block with a deep cantilevered roof carried on square stone-coloured columns (sv_W, sv_W_2 corner); modelled as a canopy on the W wall at roof height. sv_E shows the brick wall with continuous ribbon windows with mullions and thin stone bands, so E uses ribbon windows. The glass curtain-wall block and white stone tower at the left of sv_W are neighbouring buildings, not modelled. No photo covers the N, S or SE walls: left at defaults. Storey count left at the generator default; the photos do not show clearly enough to count storeys against the lidar eaves."
+}

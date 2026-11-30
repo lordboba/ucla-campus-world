@@ -1,0 +1,7 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "window": "punched", "win_w": 2.2, "win_frac": 0.85, "bay": 4.5, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.3, "every": "floor"}},
+  "floors": 2,
+  "notes": "sv_W (faces W, the long wall): red brick with large multi-pane steel-sash windows in bays, stone bands at floor lines and under the eave, low-pitched clay tile roof. Two storeys. No photo of the other walls: left at default."
+}

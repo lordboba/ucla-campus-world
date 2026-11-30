@@ -1,0 +1,10 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.0, "window": "punched", "win_w": 1.6, "win_frac": 0.6, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.2, "every": "floor"}},
+  "floors": 6,
+  "walls": {
+    "W": {"mat": "glass", "window": "ribbon", "spandrel": "concrete"}
+  },
+  "notes": "sv_S: red brick, punched window grid (4 per bay, about 6 storeys), thin cream band at each floor line, flat roof with rooftop plant. sv_W: grey/mauve panel facade with ribbon glazing and sunshade fins on the middle section; brick on the far right. Only the S and W walls have photos. N, E and the other walls are left at default, except floors=6 applies to all."
+}

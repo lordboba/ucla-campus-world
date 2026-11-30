@@ -2,14 +2,14 @@
  "score": {
   "slug": "cedar_residential_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:35:58",
-  "mae": 1.721,
-  "rmse": 3.932,
-  "within_1m": 0.687,
-  "missing_m2": 56.8,
-  "extra_m2": 25.0,
+  "time": "2026-11-30T14:57:45",
+  "mae": 1.877,
+  "rmse": 4.348,
+  "within_1m": 0.694,
+  "missing_m2": 73.0,
+  "extra_m2": 24.8,
   "issues": 6,
-  "issue_m2": 70.7
+  "issue_m2": 83.9
  },
  "issues": [
   {
@@ -31,6 +31,24 @@
    ]
   },
   {
+   "id": "cedar_residential_building#6",
+   "area_m2": 24.2,
+   "err_mean": -7.12,
+   "lidar_h": 11.05,
+   "model_h": 3.93,
+   "cls": "height",
+   "center": [
+    -551.0,
+    12.1
+   ],
+   "bbox": [
+    -556.4,
+    -546.9,
+    8.1,
+    16.1
+   ]
+  },
+  {
    "id": "cedar_residential_building#5",
    "area_m2": 9.2,
    "err_mean": 7.32,
@@ -49,30 +67,12 @@
    ]
   },
   {
-   "id": "cedar_residential_building#6",
-   "area_m2": 11.0,
-   "err_mean": -4.62,
-   "lidar_h": 4.62,
-   "model_h": 0.0,
-   "cls": "missing_mass",
-   "center": [
-    -549.4,
-    11.9
-   ],
-   "bbox": [
-    -551.9,
-    -546.9,
-    9.6,
-    14.6
-   ]
-  },
-  {
    "id": "cedar_residential_building#3",
    "area_m2": 8.0,
-   "err_mean": -6.01,
+   "err_mean": -8.05,
    "lidar_h": 8.57,
-   "model_h": 2.56,
-   "cls": "height",
+   "model_h": 0.52,
+   "cls": "missing_mass",
    "center": [
     -556.8,
     -5.9

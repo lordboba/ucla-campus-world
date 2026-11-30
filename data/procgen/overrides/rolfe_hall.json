@@ -1,0 +1,26 @@
+{
+ "style": "modern_concrete",
+ "style_args": {
+  "mat": "concrete",
+  "floor_h": 3.6,
+  "window": "ribbon",
+  "win_frac": 0.8,
+  "spandrel": "concrete"
+ },
+ "walls": {
+  "W": {
+   "mat": "concrete",
+   "window": "ribbon",
+   "win_frac": 0.85,
+   "floor_h": 3.6,
+   "spandrel": "concrete",
+   "bands": {
+    "mat": "concrete",
+    "h": 0.3,
+    "every": "floor"
+   }
+  }
+ },
+ "notes": "Only the W wall (sv_W.jpg) has a photo: concrete slab bands with a continuous ribbon of glazing behind slatted/louvred sunshades, cream/buff colour, about 4-5 storeys visible. Round 2 raised window height to make the glazing read as ribbons. Other walls have no photo and stay at default.",
+ "_source": "swarm (haiku)"
+}

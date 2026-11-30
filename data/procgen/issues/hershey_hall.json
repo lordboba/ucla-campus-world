@@ -2,40 +2,22 @@
  "score": {
   "slug": "hershey_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:12",
-  "mae": 1.337,
-  "rmse": 2.308,
-  "within_1m": 0.558,
-  "missing_m2": 51.5,
-  "extra_m2": 61.8,
-  "issues": 8,
-  "issue_m2": 471.8
+  "time": "2026-11-30T14:57:58",
+  "mae": 1.266,
+  "rmse": 2.157,
+  "within_1m": 0.566,
+  "missing_m2": 55.0,
+  "extra_m2": 58.5,
+  "issues": 7,
+  "issue_m2": 456.7
  },
  "issues": [
   {
-   "id": "hershey_hall#3",
-   "area_m2": 170.0,
-   "err_mean": 2.49,
-   "lidar_h": 6.36,
-   "model_h": 8.85,
-   "cls": "height",
-   "center": [
-    395.7,
-    -441.2
-   ],
-   "bbox": [
-    387.4,
-    402.9,
-    -456.6,
-    -426.6
-   ]
-  },
-  {
    "id": "hershey_hall#2",
-   "area_m2": 134.8,
-   "err_mean": 2.98,
-   "lidar_h": 6.86,
-   "model_h": 9.83,
+   "area_m2": 134.2,
+   "err_mean": 2.88,
+   "lidar_h": 6.87,
+   "model_h": 9.75,
    "cls": "height",
    "center": [
     371.0,
@@ -49,14 +31,32 @@
    ]
   },
   {
-   "id": "hershey_hall#4",
-   "area_m2": 100.5,
-   "err_mean": 2.75,
-   "lidar_h": 7.22,
-   "model_h": 9.97,
+   "id": "hershey_hall#3",
+   "area_m2": 164.8,
+   "err_mean": 2.21,
+   "lidar_h": 6.33,
+   "model_h": 8.55,
    "cls": "height",
    "center": [
-    377.8,
+    395.7,
+    -441.1
+   ],
+   "bbox": [
+    387.4,
+    402.9,
+    -456.6,
+    -426.6
+   ]
+  },
+  {
+   "id": "hershey_hall#4",
+   "area_m2": 99.2,
+   "err_mean": 2.58,
+   "lidar_h": 7.27,
+   "model_h": 9.85,
+   "cls": "height",
+   "center": [
+    377.9,
     -446.5
    ],
    "bbox": [
@@ -64,24 +64,6 @@
     389.9,
     -455.1,
     -440.1
-   ]
-  },
-  {
-   "id": "hershey_hall#1",
-   "area_m2": 26.5,
-   "err_mean": 2.17,
-   "lidar_h": 7.82,
-   "model_h": 10.0,
-   "cls": "height",
-   "center": [
-    373.5,
-    -482.7
-   ],
-   "bbox": [
-    368.9,
-    377.4,
-    -486.1,
-    -479.6
    ]
   },
   {
@@ -103,21 +85,21 @@
    ]
   },
   {
-   "id": "hershey_hall#8",
-   "area_m2": 6.5,
-   "err_mean": 6.29,
-   "lidar_h": 3.41,
-   "model_h": 9.71,
+   "id": "hershey_hall#1",
+   "area_m2": 25.0,
+   "err_mean": 1.73,
+   "lidar_h": 7.88,
+   "model_h": 9.61,
    "cls": "height",
    "center": [
-    398.2,
-    -422.2
+    373.4,
+    -482.5
    ],
    "bbox": [
-    395.9,
-    400.4,
-    -423.6,
-    -421.1
+    368.9,
+    377.4,
+    -486.1,
+    -479.6
    ]
   },
   {

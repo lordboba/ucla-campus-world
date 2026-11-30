@@ -2,11 +2,11 @@
  "score": {
   "slug": "terasaki_life_sciences_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:36",
-  "mae": 2.033,
-  "rmse": 5.479,
+  "time": "2026-11-30T14:58:24",
+  "mae": 2.04,
+  "rmse": 5.497,
   "within_1m": 0.76,
-  "missing_m2": 212.5,
+  "missing_m2": 213.5,
   "extra_m2": 38.8,
   "issues": 11,
   "issue_m2": 194.0
@@ -51,9 +51,9 @@
   {
    "id": "terasaki_life_sciences_building#10",
    "area_m2": 12.0,
-   "err_mean": 22.11,
+   "err_mean": 22.1,
    "lidar_h": 0.49,
-   "model_h": 22.6,
+   "model_h": 22.59,
    "cls": "extra_mass",
    "center": [
     327.8,
@@ -69,9 +69,9 @@
   {
    "id": "terasaki_life_sciences_building#4",
    "area_m2": 9.2,
-   "err_mean": 22.51,
+   "err_mean": 22.49,
    "lidar_h": 0.12,
-   "model_h": 22.63,
+   "model_h": 22.61,
    "cls": "extra_mass",
    "center": [
     395.9,
@@ -123,9 +123,9 @@
   {
    "id": "terasaki_life_sciences_building#3",
    "area_m2": 17.2,
-   "err_mean": -6.48,
+   "err_mean": -6.5,
    "lidar_h": 7.04,
-   "model_h": 0.56,
+   "model_h": 0.54,
    "cls": "missing_mass",
    "center": [
     360.1,

@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "window": "ribbon", "win_frac": 0.5, "sill": true, "spandrel": "stucco"},
+  "floors": 10,
+  "notes": "Photo sv_S.jpg (S wall): pale cream stucco curved facade, about 10 storeys, long horizontal recessed window bands with concrete frames and dark glass, louvred sun-shades above. Form applies the modern_stucco style and punched windows to all walls since style_args are global; only the S wall has photo evidence. No other photos: W, E, N walls left on the generator default apart from the global style and storey count."
+}

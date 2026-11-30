@@ -1,0 +1,9 @@
+{
+  "style": "collegiate_gothic",
+  "floors": 3,
+  "walls": {
+    "N": {"floors": 3},
+    "E": {"floors": 3}
+  },
+  "notes": "sv_E (courtyard): brick walls with cream stone surrounds on tall rect windows, stone base, a stone band at each floor; a stone arcade with arches on the right side of the courtyard (not placed: wall facing unclear). sv_N: brick with stone bands and stone-framed windows, arched stone entrances at ground level. sv_S: only trees, sky and a brick corner at the edge, so no wall change from it. Walls without a photo (W, S) left at default. Arcade and entrance kit omitted because the courtyard wall facing is not certain."
+}

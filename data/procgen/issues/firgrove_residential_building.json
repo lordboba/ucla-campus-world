@@ -2,14 +2,14 @@
  "score": {
   "slug": "firgrove_residential_building",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:07",
-  "mae": 2.458,
-  "rmse": 4.787,
-  "within_1m": 0.602,
-  "missing_m2": 39.0,
+  "time": "2026-11-30T14:57:54",
+  "mae": 2.474,
+  "rmse": 4.831,
+  "within_1m": 0.611,
+  "missing_m2": 42.2,
   "extra_m2": 54.0,
   "issues": 10,
-  "issue_m2": 170.9
+  "issue_m2": 172.6
  },
  "issues": [
   {
@@ -32,28 +32,28 @@
   },
   {
    "id": "firgrove_residential_building#7",
-   "area_m2": 21.5,
-   "err_mean": -13.28,
-   "lidar_h": 14.77,
-   "model_h": 1.48,
+   "area_m2": 24.5,
+   "err_mean": -13.38,
+   "lidar_h": 14.68,
+   "model_h": 1.3,
    "cls": "height",
    "center": [
-    -644.6,
-    -76.9
+    -644.5,
+    -76.7
    ],
    "bbox": [
     -647.0,
-    -641.5,
+    -641.0,
     -80.6,
-    -73.6
+    -73.1
    ]
   },
   {
    "id": "firgrove_residential_building#9",
    "area_m2": 22.8,
-   "err_mean": 12.39,
+   "err_mean": 12.33,
    "lidar_h": 2.59,
-   "model_h": 14.97,
+   "model_h": 14.92,
    "cls": "height",
    "center": [
     -669.4,
@@ -69,9 +69,9 @@
   {
    "id": "firgrove_residential_building#10",
    "area_m2": 13.0,
-   "err_mean": 10.74,
+   "err_mean": 10.68,
    "lidar_h": 3.83,
-   "model_h": 14.57,
+   "model_h": 14.51,
    "cls": "height",
    "center": [
     -647.9,
@@ -104,19 +104,19 @@
   },
   {
    "id": "firgrove_residential_building#8",
-   "area_m2": 7.8,
-   "err_mean": 8.98,
-   "lidar_h": 4.33,
-   "model_h": 13.31,
+   "area_m2": 6.5,
+   "err_mean": 10.29,
+   "lidar_h": 2.59,
+   "model_h": 12.87,
    "cls": "height",
    "center": [
-    -640.1,
-    -75.0
+    -639.9,
+    -74.9
    ],
    "bbox": [
-    -642.0,
+    -641.5,
     -638.0,
-    -76.6,
+    -76.1,
     -73.6
    ]
   },
@@ -159,9 +159,9 @@
   {
    "id": "firgrove_residential_building#6",
    "area_m2": 6.0,
-   "err_mean": 2.09,
+   "err_mean": 2.08,
    "lidar_h": 13.81,
-   "model_h": 15.9,
+   "model_h": 15.88,
    "cls": "height",
    "center": [
     -636.0,

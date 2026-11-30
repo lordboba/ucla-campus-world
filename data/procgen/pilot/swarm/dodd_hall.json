@@ -1,0 +1,7 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "window": "punched", "win_w": 1.4,
+                 "bands": {"mat": "stone", "h": 0.25, "every": "floor"}},
+  "floors": 4,
+  "notes": "Photos show red brick with cream/white painted stone bands and diamond-pattern brick panels under the windows (sv_S, sv_W), arched windows only at the corner (sv_W), and a low clay tile roof (904145777842859, sv_S). Round 2: modern_brick with rectangular punched windows and cream storey bands, because the arcade/arches of romanesque were too strong across the whole facade. Four storeys from the sv_S window rows. No photo of the E or N faces, so those walls are left at default."
+}

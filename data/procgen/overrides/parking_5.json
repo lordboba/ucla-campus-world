@@ -1,0 +1,35 @@
+{
+ "style": "modern_concrete",
+ "style_args": {
+  "mat": "concrete",
+  "floor_h": 3.6,
+  "window": "ribbon",
+  "win_frac": 0.6,
+  "parapet_mat": "concrete",
+  "floor_course": "concrete"
+ },
+ "walls": {
+  "E": {
+   "window": "ribbon",
+   "win_frac": 0.7
+  },
+  "W": {
+   "window": "ribbon",
+   "win_frac": 0.7
+  }
+ },
+ "kit": [
+  {
+   "type": "terrace_rail",
+   "part": "p1",
+   "height": 1.1
+  },
+  {
+   "type": "terrace_rail",
+   "part": "p4",
+   "height": 1.1
+  }
+ ],
+ "notes": "Photos sv_E and sv_W show a concrete parking structure: curved concrete deck edges with stainless cable railings and parked cars on the upper decks, open-sided. Concrete finish, ribbon openings. Brick corner visible at top right of sv_E (likely a neighbouring brick part) so no brick material applied. sv_E_2 is trees and a distant brick building only; no wall info taken from it. N, S, NE, NW walls have no photo and stay at the default.",
+ "_source": "swarm (haiku)"
+}

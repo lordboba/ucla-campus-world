@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.2, "window": "punched", "win_w": 1.6, "win_frac": 0.6, "sill": true},
+  "walls": {"S": {"mat": "stucco", "window": "punched", "win_w": 1.6}},
+  "notes": "sv_S photo (facing S): white/pale stucco block with a punched glazed window and a louvred panel near the roof; the current model is red brick, so the form switches to modern_stucco. Only the S wall has a photo of the building; E, N and W walls (sv_N, sv_W show stadium lights, fences and other walls) are left at the style_args default. Storey count not clear from the photo, left at default."
+}

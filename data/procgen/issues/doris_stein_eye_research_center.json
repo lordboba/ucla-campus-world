@@ -2,11 +2,11 @@
  "score": {
   "slug": "doris_stein_eye_research_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:01",
-  "mae": 2.993,
-  "rmse": 7.155,
+  "time": "2026-11-30T14:57:50",
+  "mae": 2.983,
+  "rmse": 7.134,
   "within_1m": 0.805,
-  "missing_m2": 426.0,
+  "missing_m2": 416.2,
   "extra_m2": 0.0,
   "issues": 8,
   "issue_m2": 444.3
@@ -33,9 +33,9 @@
   {
    "id": "doris_stein_eye_research_center#7",
    "area_m2": 86.0,
-   "err_mean": -12.32,
+   "err_mean": -12.25,
    "lidar_h": 12.74,
-   "model_h": 0.42,
+   "model_h": 0.49,
    "cls": "missing_mass",
    "center": [
     -30.4,
@@ -51,9 +51,9 @@
   {
    "id": "doris_stein_eye_research_center#8",
    "area_m2": 74.0,
-   "err_mean": -11.94,
+   "err_mean": -11.75,
    "lidar_h": 11.94,
-   "model_h": 0.0,
+   "model_h": 0.19,
    "cls": "missing_mass",
    "center": [
     -62.4,

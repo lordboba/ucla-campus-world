@@ -1,0 +1,18 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.2,
+  "window": "ribbon",
+  "tower_mat": "stucco"
+ },
+ "floors": 10,
+ "walls": {
+  "W": {
+   "window": "ribbon",
+   "mat": "brick"
+  }
+ },
+ "notes": "Only photo is sv_W.jpg (Street View, W wall). Red brick main block with continuous horizontal ribbon/louvred window bands on each floor; a tall cream stucco tower projects at the left end of the frame. Storey count guessed from lidar eave heights (~45 m / 4.2 m) and the visible band rhythm; the frame is cropped so the count is not verified. Other walls have no photo and are left at the default.",
+ "_source": "swarm (haiku)"
+}

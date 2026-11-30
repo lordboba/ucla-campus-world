@@ -1,0 +1,44 @@
+{
+ "style": "romanesque",
+ "floors": 3,
+ "walls": {
+  "N": {
+   "floors": 3,
+   "bands": {
+    "mat": "stone",
+    "h": 0.22,
+    "every": 1.0
+   }
+  },
+  "S": {
+   "floors": 3
+  },
+  "E": {
+   "floors": 3
+  },
+  "W": {
+   "floors": 3
+  }
+ },
+ "kit": [
+  {
+   "type": "stair",
+   "wall": "N",
+   "u": 0.5,
+   "width": 14,
+   "rise": 1.2,
+   "run": 4
+  },
+  {
+   "type": "arcade",
+   "wall": "N",
+   "u0": 0.3,
+   "u1": 0.7,
+   "height": 9.5,
+   "depth": 2,
+   "bays": 4
+  }
+ ],
+ "notes": "Photo sv_N (Street View, N wall): striped red brick and cream stone bands, a recessed central portico with four tall columns and three arched doorways, arched niches flanking, 3 storeys with a decorative frieze under the roof. Chose romanesque (red brick, stone bands, arched openings), stone bands on the N wall for the stripes, a wide stair and a 4-bay arcade for the recessed portico. Arcade height and depth are reduced from round 2 so it does not read as a slab. Stair and arcade dimensions are estimates from the photo. Only the N wall has a photo; E, S and W are left at the style default except floors=3, which is assumed from the N elevation, not seen.",
+ "_source": "swarm (haiku)"
+}

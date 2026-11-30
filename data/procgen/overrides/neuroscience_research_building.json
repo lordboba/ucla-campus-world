@@ -1,0 +1,25 @@
+{
+ "style": "modern_brick",
+ "floors": 6,
+ "walls": {
+  "W": {
+   "mat": "brick",
+   "window": "punched",
+   "win_w": 2.2,
+   "win_frac": 0.7,
+   "sill": true,
+   "base": {
+    "mat": "stone",
+    "h": 5.0
+   },
+   "bands": {
+    "mat": "brick",
+    "h": 0.2,
+    "every": 1.25
+   },
+   "ground": "glazed"
+  }
+ },
+ "notes": "Photo sv_W.jpg (W wall, 4 upper brick storeys visible, top cropped). Red brick upper walls with cream stone window surrounds and sills, punched windows about 2.2 m wide and 70% of storey height (round 3). Stone base (cream stone with thin red stripes) about 5 m tall, with a glazed ground floor behind round stone columns. Columns are not modelled (no kit piece fits); the base storefront strip was dropped in round 2 because it read as dark curtain-wall lines. Floor count 6 from lidar eave height (~25 m); the top of the wall is out of frame. Left glazed/finned tower in the photo is not on the W wall and is not modelled. No photos for other walls: left at default (style applied only to W via walls entry).",
+ "_source": "swarm (haiku)"
+}

@@ -1,0 +1,18 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.2,
+  "window": "punched",
+  "win_w": 1.6,
+  "bands": null
+ },
+ "floors": 3,
+ "walls": {
+  "N": {
+   "window": "none"
+  }
+ },
+ "notes": "Only photo sv_N.jpg (faces N, heading 106). It shows a plain red-brown brick wall behind trees, with no cream stone bands and no clear windows. Round 2 drops the bands and blanks the visible N wall. Brick and 3 storeys come from the 14.6 m eave. Other walls (E, W, S) have no photo and are left at default.",
+ "_source": "swarm (haiku)"
+}

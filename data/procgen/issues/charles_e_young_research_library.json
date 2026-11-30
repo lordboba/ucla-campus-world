@@ -2,11 +2,11 @@
  "score": {
   "slug": "charles_e_young_research_library",
   "label": "campus-v2",
-  "time": "2026-11-30T14:35:58",
-  "mae": 1.233,
-  "rmse": 4.189,
+  "time": "2026-11-30T14:57:48",
+  "mae": 1.237,
+  "rmse": 4.199,
   "within_1m": 0.878,
-  "missing_m2": 192.5,
+  "missing_m2": 189.8,
   "extra_m2": 0.5,
   "issues": 9,
   "issue_m2": 277.9
@@ -121,24 +121,6 @@
    ]
   },
   {
-   "id": "charles_e_young_research_library#9",
-   "area_m2": 8.0,
-   "err_mean": -5.12,
-   "lidar_h": 5.86,
-   "model_h": 0.73,
-   "cls": "missing_mass",
-   "center": [
-    237.2,
-    468.0
-   ],
-   "bbox": [
-    235.2,
-    239.8,
-    466.6,
-    469.6
-   ]
-  },
-  {
    "id": "charles_e_young_research_library#5",
    "area_m2": 16.5,
    "err_mean": -2.3,
@@ -154,6 +136,24 @@
     195.2,
     436.6,
     447.6
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#9",
+   "area_m2": 8.0,
+   "err_mean": -2.05,
+   "lidar_h": 5.86,
+   "model_h": 3.8,
+   "cls": "height",
+   "center": [
+    237.2,
+    468.0
+   ],
+   "bbox": [
+    235.2,
+    239.8,
+    466.6,
+    469.6
    ]
   },
   {

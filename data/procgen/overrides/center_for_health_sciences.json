@@ -1,0 +1,30 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 4.2,
+  "window": "punched",
+  "win_w": 1.6,
+  "win_frac": 0.6,
+  "base": {
+   "mat": "brick",
+   "h": 4.0
+  }
+ },
+ "walls": {
+  "N": {
+   "window": "none",
+   "base": {
+    "mat": "brick",
+    "h": 4.0
+   },
+   "bands": {
+    "mat": "glass",
+    "h": 0.25,
+    "every": "floor"
+   }
+  }
+ },
+ "notes": "Photo sv_N (N wall): pale tan stucco/concrete with a brick base about 4 m high and a cream band above it, a perforated metal screen on the left part, few visible windows on the stucco. Set stucco with brick base; N wall has no punched windows. Other walls had no photos and stay at default except the shared stucco style.",
+ "_source": "swarm (haiku)"
+}

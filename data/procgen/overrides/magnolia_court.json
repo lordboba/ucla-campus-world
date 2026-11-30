@@ -1,0 +1,14 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 3.8,
+  "window": "punched",
+  "win_w": 1.2,
+  "win_frac": 0.6,
+  "sill": true
+ },
+ "floors": 3,
+ "notes": "sv_SE photo: cream/off-white smooth stucco, punched double-hung windows, terracotta tile roof eave, small wrought-iron balcony, wall lamp. Two storeys visible on the lower block, taller block at right. No brick, no bands. Only one posed photo (SE view) so other walls left at default style args.",
+ "_source": "swarm (haiku)"
+}

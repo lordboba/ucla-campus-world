@@ -2,14 +2,14 @@
  "score": {
   "slug": "parking_8",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:25",
-  "mae": 0.877,
-  "rmse": 2.293,
-  "within_1m": 0.838,
-  "missing_m2": 678.0,
-  "extra_m2": 3.5,
+  "time": "2026-11-30T14:58:13",
+  "mae": 0.875,
+  "rmse": 2.286,
+  "within_1m": 0.837,
+  "missing_m2": 662.0,
+  "extra_m2": 13.5,
   "issues": 29,
-  "issue_m2": 830.0
+  "issue_m2": 844.4
  },
  "issues": [
   {
@@ -158,20 +158,20 @@
   },
   {
    "id": "parking_8#1",
-   "area_m2": 49.0,
-   "err_mean": -4.41,
-   "lidar_h": 5.01,
-   "model_h": 0.61,
-   "cls": "missing_mass",
+   "area_m2": 55.8,
+   "err_mean": -3.64,
+   "lidar_h": 5.24,
+   "model_h": 1.6,
+   "cls": "height",
    "center": [
-    -339.4,
-    -345.3
+    -339.2,
+    -344.8
    ],
    "bbox": [
     -348.4,
     -328.9,
     -346.9,
-    -343.4
+    -337.9
    ]
   },
   {
@@ -211,30 +211,12 @@
    ]
   },
   {
-   "id": "parking_8#9",
-   "area_m2": 19.2,
-   "err_mean": -7.59,
-   "lidar_h": 7.85,
-   "model_h": 0.26,
-   "cls": "missing_mass",
-   "center": [
-    -383.4,
-    -338.8
-   ],
-   "bbox": [
-    -384.4,
-    -382.4,
-    -344.9,
-    -332.4
-   ]
-  },
-  {
    "id": "parking_8#2",
    "area_m2": 10.0,
-   "err_mean": -11.08,
+   "err_mean": -11.64,
    "lidar_h": 12.5,
-   "model_h": 1.42,
-   "cls": "height",
+   "model_h": 0.87,
+   "cls": "missing_mass",
    "center": [
     -358.0,
     -344.9
@@ -352,6 +334,24 @@
     -242.4,
     -268.9,
     -265.4
+   ]
+  },
+  {
+   "id": "parking_8#9",
+   "area_m2": 26.8,
+   "err_mean": -1.1,
+   "lidar_h": 5.8,
+   "model_h": 4.7,
+   "cls": "height",
+   "center": [
+    -383.8,
+    -338.7
+   ],
+   "bbox": [
+    -385.4,
+    -382.4,
+    -344.9,
+    -332.4
    ]
   },
   {

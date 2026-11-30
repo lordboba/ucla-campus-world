@@ -1,0 +1,15 @@
+{
+ "style": "modern_concrete",
+ "style_args": {
+  "mat": "concrete"
+ },
+ "walls": {
+  "N": {
+   "mat": "concrete",
+   "window": "none",
+   "floors": 1
+  }
+ },
+ "notes": "sv_N (looking south at N-facing wall): long pale concrete wall behind a lawn and chain-link fence, no visible windows, dark recessed box at the right end, wall reads as low. Round 2: N walls set to one storey, blank concrete. Other facings had no photo and stay at default. The two other photos are street scenes with no building, so they were not used.",
+ "_source": "swarm (haiku)"
+}

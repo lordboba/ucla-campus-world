@@ -2,11 +2,11 @@
  "score": {
   "slug": "fowler_museum",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:07",
-  "mae": 0.938,
-  "rmse": 2.78,
+  "time": "2026-11-30T14:57:54",
+  "mae": 0.941,
+  "rmse": 2.786,
   "within_1m": 0.84,
-  "missing_m2": 140.8,
+  "missing_m2": 142.0,
   "extra_m2": 45.8,
   "issues": 9,
   "issue_m2": 219.1

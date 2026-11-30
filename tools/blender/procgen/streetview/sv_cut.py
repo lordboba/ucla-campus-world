@@ -57,11 +57,16 @@ def main():
             heading = math.degrees(math.atan2(tx - X, -tz - Y)) % 360
             img = sv_frame.render(cache[v['pano']], m, heading, v['pitch'], v['fov'], v['w'], v['h'])
             name = 'sv_%s.jpg' % v['name'][len(slug) + 1:]
+            k = 2
+            while any(q['file'] == name for q in poses):   # two walls facing the same way
+                name = 'sv_%s_%d.jpg' % (v['name'][len(slug) + 1:], k)
+                k += 1
             Image.fromarray(img).save(os.path.join(d, name), quality=88)
             # fov: sv_frame's fov is horizontal over w; the kit's camera angle is the long side (w)
             mlat, mlon = site_data.game_to_geo(X - sx, -(Y - sy))
             poses.append(dict(file=name, lat=mlat, lon=mlon, true_lat=m['lat'], true_lon=m['lon'], heading=round(heading, 2),
-                              pitch=v['pitch'], fov=v['fov'], height=v['height'], source='streetview', pano=v['pano'],
+                              # models stand on flat ground: a downhill pano would put the camera underground (black render)
+                              pitch=v['pitch'], fov=v['fov'], height=max(1.6, v['height']), source='streetview', pano=v['pano'],
                               captured_at=m.get('date'), creator='Google Street View', note=v.get('note', '')))
             added += 1
         json.dump(poses, open(pj, 'w'), indent=1)

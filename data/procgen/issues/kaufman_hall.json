@@ -2,22 +2,22 @@
  "score": {
   "slug": "kaufman_hall",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:13",
-  "mae": 2.419,
-  "rmse": 3.754,
-  "within_1m": 0.476,
-  "missing_m2": 94.0,
+  "time": "2026-11-30T14:58:01",
+  "mae": 2.439,
+  "rmse": 3.781,
+  "within_1m": 0.475,
+  "missing_m2": 93.0,
   "extra_m2": 16.2,
   "issues": 8,
-  "issue_m2": 1316.0
+  "issue_m2": 1317.8
  },
  "issues": [
   {
    "id": "kaufman_hall#7",
-   "area_m2": 692.0,
-   "err_mean": 5.81,
+   "area_m2": 693.0,
+   "err_mean": 5.83,
    "lidar_h": 11.64,
-   "model_h": 17.45,
+   "model_h": 17.46,
    "cls": "height",
    "center": [
     -8.8,
@@ -27,43 +27,43 @@
     -30.6,
     13.9,
     197.6,
-    216.1
-   ]
-  },
-  {
-   "id": "kaufman_hall#6",
-   "area_m2": 121.2,
-   "err_mean": 2.85,
-   "lidar_h": 12.2,
-   "model_h": 15.06,
-   "cls": "height",
-   "center": [
-    19.8,
-    196.9
-   ],
-   "bbox": [
-    12.4,
-    31.4,
-    192.1,
-    202.6
+    216.6
    ]
   },
   {
    "id": "kaufman_hall#3",
-   "area_m2": 370.5,
-   "err_mean": 0.92,
-   "lidar_h": 16.21,
-   "model_h": 17.14,
+   "area_m2": 369.0,
+   "err_mean": 1.04,
+   "lidar_h": 16.16,
+   "model_h": 17.2,
    "cls": "height",
    "center": [
-    -4.9,
-    186.1
+    -5.0,
+    186.0
    ],
    "bbox": [
     -29.6,
     22.4,
     178.6,
     193.6
+   ]
+  },
+  {
+   "id": "kaufman_hall#6",
+   "area_m2": 123.5,
+   "err_mean": 3.05,
+   "lidar_h": 12.08,
+   "model_h": 15.13,
+   "cls": "height",
+   "center": [
+    20.0,
+    197.0
+   ],
+   "bbox": [
+    12.4,
+    31.4,
+    192.1,
+    202.6
    ]
   },
   {
@@ -87,9 +87,9 @@
   {
    "id": "kaufman_hall#8",
    "area_m2": 56.2,
-   "err_mean": -3.1,
+   "err_mean": -3.05,
    "lidar_h": 5.8,
-   "model_h": 2.7,
+   "model_h": 2.75,
    "cls": "height",
    "center": [
     18.1,
@@ -105,9 +105,9 @@
   {
    "id": "kaufman_hall#2",
    "area_m2": 14.0,
-   "err_mean": 11.22,
+   "err_mean": 11.23,
    "lidar_h": 6.27,
-   "model_h": 17.49,
+   "model_h": 17.5,
    "cls": "height",
    "center": [
     11.5,
@@ -141,9 +141,9 @@
   {
    "id": "kaufman_hall#5",
    "area_m2": 13.8,
-   "err_mean": 1.15,
+   "err_mean": 1.34,
    "lidar_h": 6.99,
-   "model_h": 8.15,
+   "model_h": 8.33,
    "cls": "height",
    "center": [
     -40.7,

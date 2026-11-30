@@ -1,0 +1,8 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "window": "punched", "win_w": 1.6, "win_frac": 0.7, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.15, "every": "floor"}},
+  "floors": 16,
+  "walls": {"N": {"mat": "glass", "window": "none", "spandrel": "spandrel", "parapet_mat": "spandrel"}},
+  "notes": "sv_N shows a tall glass curtain wall in the centre with brick piers/returns at both edges and dark spandrel lines; N wall set to glass. Storey count ~16 from the 64 m eave at ~3.8 m per floor. sv_E is trees and sky only and 759014194987251 (street view of a brick block with a brick tower behind a mesh-clad building) is not clearly this building, so E/S/W stay at the modern_brick default with brick and stone bands."
+}

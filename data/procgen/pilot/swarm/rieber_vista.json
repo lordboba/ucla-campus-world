@@ -1,0 +1,10 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.8, "window": "punched", "win_w": 1.6, "win_frac": 0.6, "sill": true},
+  "floors": 8,
+  "walls": {"N": {"ground": "glazed"}},
+  "kit": [
+    {"type": "canopy", "wall": "N", "u0": 0.15, "u1": 0.85, "depth": 3, "height": 4.2, "z0": 0, "w0": 0}
+  ],
+  "notes": "sv_N (Street View, N wall): pale cream stucco, punched windows in regular grid, glazed ground floor under a flat metal canopy on columns, brick piers at base; Mapillary 1029 and 999 show the same cream stucco with punched windows and a shaded terrace at the base. Floors 8 from the lidar eave heights (27-32 m). No photos of E, S or W walls: left at defaults."
+}

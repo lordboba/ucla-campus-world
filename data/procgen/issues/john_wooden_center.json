@@ -2,19 +2,19 @@
  "score": {
   "slug": "john_wooden_center",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:12",
-  "mae": 0.949,
-  "rmse": 2.177,
-  "within_1m": 0.767,
-  "missing_m2": 200.8,
-  "extra_m2": 80.2,
+  "time": "2026-11-30T14:58:00",
+  "mae": 1.027,
+  "rmse": 2.367,
+  "within_1m": 0.759,
+  "missing_m2": 196.0,
+  "extra_m2": 150.8,
   "issues": 13,
-  "issue_m2": 1403.6
+  "issue_m2": 1504.2
  },
  "issues": [
   {
    "id": "john_wooden_center#4",
-   "area_m2": 761.2,
+   "area_m2": 761.5,
    "err_mean": 3.3,
    "lidar_h": 8.9,
    "model_h": 12.2,
@@ -28,6 +28,42 @@
     -78.4,
     15.8,
     43.2
+   ]
+  },
+  {
+   "id": "john_wooden_center#3",
+   "area_m2": 83.5,
+   "err_mean": 6.17,
+   "lidar_h": 0.25,
+   "model_h": 6.43,
+   "cls": "extra_mass",
+   "center": [
+    -108.3,
+    14.7
+   ],
+   "bbox": [
+    -123.4,
+    -90.9,
+    13.2,
+    16.2
+   ]
+  },
+  {
+   "id": "john_wooden_center#1",
+   "area_m2": 52.8,
+   "err_mean": 9.34,
+   "lidar_h": 3.26,
+   "model_h": 12.59,
+   "cls": "height",
+   "center": [
+    -132.5,
+    14.4
+   ],
+   "bbox": [
+    -137.9,
+    -125.4,
+    10.2,
+    17.8
    ]
   },
   {
@@ -50,13 +86,13 @@
   },
   {
    "id": "john_wooden_center#13",
-   "area_m2": 132.5,
-   "err_mean": -3.35,
-   "lidar_h": 9.41,
-   "model_h": 6.05,
+   "area_m2": 131.8,
+   "err_mean": -3.43,
+   "lidar_h": 9.46,
+   "model_h": 6.03,
    "cls": "height",
    "center": [
-    -134.9,
+    -134.7,
     111.9
    ],
    "bbox": [
@@ -82,24 +118,6 @@
     -151.4,
     41.8,
     45.8
-   ]
-  },
-  {
-   "id": "john_wooden_center#3",
-   "area_m2": 37.0,
-   "err_mean": 5.98,
-   "lidar_h": 0.24,
-   "model_h": 6.22,
-   "cls": "extra_mass",
-   "center": [
-    -100.7,
-    15.2
-   ],
-   "bbox": [
-    -112.4,
-    -90.9,
-    14.2,
-    16.2
    ]
   },
   {
@@ -158,17 +176,17 @@
   },
   {
    "id": "john_wooden_center#2",
-   "area_m2": 18.0,
-   "err_mean": -5.18,
-   "lidar_h": 9.62,
-   "model_h": 4.44,
+   "area_m2": 38.2,
+   "err_mean": -2.94,
+   "lidar_h": 9.64,
+   "model_h": 6.7,
    "cls": "height",
    "center": [
-    -145.8,
+    -152.6,
     11.8
    ],
    "bbox": [
-    -151.9,
+    -165.4,
     -139.4,
     11.2,
     12.2
@@ -208,24 +226,6 @@
     -159.9,
     92.8,
     94.8
-   ]
-  },
-  {
-   "id": "john_wooden_center#1",
-   "area_m2": 18.5,
-   "err_mean": -0.66,
-   "lidar_h": 9.66,
-   "model_h": 8.99,
-   "cls": "height",
-   "center": [
-    -159.2,
-    11.8
-   ],
-   "bbox": [
-    -165.4,
-    -152.9,
-    11.2,
-    12.2
    ]
   },
   {

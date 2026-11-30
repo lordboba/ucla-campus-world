@@ -1,9 +1,45 @@
 {
+ "style": "collegiate_gothic",
+ "floors": 3,
+ "walls": {
+  "N": {
+   "floors": 3
+  },
+  "E": {
+   "floors": 3
+  }
+ },
+ "notes": "sv_E (courtyard): brick walls with cream stone surrounds on tall rect windows, stone base, a stone band at each floor; a stone arcade with arches on the right side of the courtyard (not placed: wall facing unclear). sv_N: brick with stone bands and stone-framed windows, arched stone entrances at ground level. sv_S: only trees, sky and a brick corner at the edge, so no wall change from it. Walls without a photo (W, S) left at default. Arcade and entrance kit omitted because the courtyard wall facing is not certain.",
+ "add_parts": [
+  {
+   "name": "nw_block",
+   "kind": "tower",
+   "roof": "flat",
+   "eave": 24.0,
+   "roof_z": 22.2,
+   "ridge": 24.0,
+   "poly": [
+    [
+     29.6,
+     -49.8
+    ],
+    [
+     40.6,
+     -49.8
+    ],
+    [
+     40.6,
+     -37.8
+    ],
+    [
+     29.6,
+     -37.8
+    ]
+   ]
+  }
+ ],
  "_log": [
   "kerckhoff_hall#4 (168 m2, model 20.8 m too low): NW block at 22 m (parapet 24 m). Generator v2 no longer leaves a hole there but still models it at the main 13 m level, so it is added here. Game/OSM frame (lidar frame minus the [1.0, -0.5] shift): x 29.6..40.6, y -49.8..-37.8."
  ],
- "add_parts": [
-  {"name": "nw_block", "kind": "tower", "roof": "flat", "eave": 24.0, "roof_z": 22.2, "ridge": 24.0,
-   "poly": [[29.6, -49.8], [40.6, -49.8], [40.6, -37.8], [29.6, -37.8]]}
- ]
+ "_source": "swarm (haiku)"
 }

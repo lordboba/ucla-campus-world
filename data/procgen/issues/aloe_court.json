@@ -2,22 +2,22 @@
  "score": {
   "slug": "aloe_court",
   "label": "campus-v2",
-  "time": "2026-11-30T14:35:56",
-  "mae": 2.751,
-  "rmse": 4.363,
-  "within_1m": 0.429,
-  "missing_m2": 128.5,
-  "extra_m2": 10.8,
+  "time": "2026-11-30T14:57:42",
+  "mae": 2.772,
+  "rmse": 4.462,
+  "within_1m": 0.444,
+  "missing_m2": 164.8,
+  "extra_m2": 10.2,
   "issues": 20,
-  "issue_m2": 1308.4
+  "issue_m2": 1305.0
  },
  "issues": [
   {
    "id": "aloe_court#2",
-   "area_m2": 298.2,
-   "err_mean": 5.73,
+   "area_m2": 298.0,
+   "err_mean": 5.72,
    "lidar_h": 9.92,
-   "model_h": 15.65,
+   "model_h": 15.63,
    "cls": "height",
    "center": [
     -656.3,
@@ -32,10 +32,10 @@
   },
   {
    "id": "aloe_court#4",
-   "area_m2": 279.8,
-   "err_mean": 5.71,
-   "lidar_h": 10.28,
-   "model_h": 16.0,
+   "area_m2": 279.0,
+   "err_mean": 5.68,
+   "lidar_h": 10.3,
+   "model_h": 15.97,
    "cls": "height",
    "center": [
     -678.7,
@@ -68,17 +68,17 @@
   },
   {
    "id": "aloe_court#12",
-   "area_m2": 36.5,
-   "err_mean": 8.24,
-   "lidar_h": 5.79,
-   "model_h": 14.04,
+   "area_m2": 35.2,
+   "err_mean": 7.88,
+   "lidar_h": 5.91,
+   "model_h": 13.78,
    "cls": "height",
    "center": [
-    -710.4,
-    -818.2
+    -710.3,
+    -818.3
    ],
    "bbox": [
-    -714.5,
+    -714.0,
     -706.0,
     -823.5,
     -813.0
@@ -87,9 +87,9 @@
   {
    "id": "aloe_court#6",
    "area_m2": 114.8,
-   "err_mean": 2.46,
+   "err_mean": 2.3,
    "lidar_h": 14.63,
-   "model_h": 17.08,
+   "model_h": 16.93,
    "cls": "height",
    "center": [
     -639.9,
@@ -100,6 +100,24 @@
     -633.5,
     -840.5,
     -818.5
+   ]
+  },
+  {
+   "id": "aloe_court#13",
+   "area_m2": 52.8,
+   "err_mean": 4.21,
+   "lidar_h": 8.96,
+   "model_h": 13.17,
+   "cls": "height",
+   "center": [
+    -700.6,
+    -818.6
+   ],
+   "bbox": [
+    -706.0,
+    -693.5,
+    -823.0,
+    -815.0
    ]
   },
   {
@@ -121,47 +139,11 @@
    ]
   },
   {
-   "id": "aloe_court#14",
-   "area_m2": 47.5,
-   "err_mean": 4.18,
-   "lidar_h": 9.1,
-   "model_h": 13.28,
-   "cls": "height",
-   "center": [
-    -700.2,
-    -818.2
-   ],
-   "bbox": [
-    -706.0,
-    -693.5,
-    -821.5,
-    -815.0
-   ]
-  },
-  {
-   "id": "aloe_court#16",
-   "area_m2": 17.0,
-   "err_mean": 10.0,
-   "lidar_h": 5.91,
-   "model_h": 15.9,
-   "cls": "height",
-   "center": [
-    -671.3,
-    -815.6
-   ],
-   "bbox": [
-    -675.5,
-    -667.5,
-    -818.5,
-    -812.5
-   ]
-  },
-  {
    "id": "aloe_court#10",
-   "area_m2": 23.5,
-   "err_mean": -6.15,
-   "lidar_h": 10.33,
-   "model_h": 4.18,
+   "area_m2": 22.5,
+   "err_mean": -8.55,
+   "lidar_h": 10.49,
+   "model_h": 1.94,
    "cls": "height",
    "center": [
     -630.7,
@@ -175,27 +157,45 @@
    ]
   },
   {
-   "id": "aloe_court#9",
-   "area_m2": 30.8,
-   "err_mean": 4.59,
-   "lidar_h": 6.07,
-   "model_h": 10.66,
+   "id": "aloe_court#16",
+   "area_m2": 17.2,
+   "err_mean": 9.64,
+   "lidar_h": 6.11,
+   "model_h": 15.76,
    "cls": "height",
    "center": [
-    -652.5,
-    -832.5
+    -671.4,
+    -815.5
    ],
    "bbox": [
-    -658.0,
-    -649.0,
-    -838.0,
-    -826.0
+    -675.5,
+    -668.0,
+    -818.5,
+    -812.0
+   ]
+  },
+  {
+   "id": "aloe_court#18",
+   "area_m2": 34.2,
+   "err_mean": -4.23,
+   "lidar_h": 5.57,
+   "model_h": 1.34,
+   "cls": "height",
+   "center": [
+    -646.3,
+    -807.9
+   ],
+   "bbox": [
+    -650.5,
+    -641.5,
+    -813.0,
+    -802.5
    ]
   },
   {
    "id": "aloe_court#1",
    "area_m2": 28.2,
-   "err_mean": 3.27,
+   "err_mean": 3.28,
    "lidar_h": 3.69,
    "model_h": 6.96,
    "cls": "height",
@@ -213,9 +213,9 @@
   {
    "id": "aloe_court#8",
    "area_m2": 9.8,
-   "err_mean": 8.79,
+   "err_mean": 8.8,
    "lidar_h": 6.86,
-   "model_h": 15.64,
+   "model_h": 15.66,
    "cls": "height",
    "center": [
     -688.6,
@@ -226,24 +226,6 @@
     -686.5,
     -838.0,
     -834.0
-   ]
-  },
-  {
-   "id": "aloe_court#18",
-   "area_m2": 34.2,
-   "err_mean": -2.38,
-   "lidar_h": 5.49,
-   "model_h": 3.11,
-   "cls": "height",
-   "center": [
-    -646.3,
-    -807.7
-   ],
-   "bbox": [
-    -651.0,
-    -641.5,
-    -812.5,
-    -802.0
    ]
   },
   {
@@ -265,15 +247,33 @@
    ]
   },
   {
+   "id": "aloe_court#9",
+   "area_m2": 23.2,
+   "err_mean": 2.08,
+   "lidar_h": 5.89,
+   "model_h": 7.96,
+   "cls": "height",
+   "center": [
+    -651.5,
+    -833.7
+   ],
+   "bbox": [
+    -655.0,
+    -649.0,
+    -838.0,
+    -829.5
+   ]
+  },
+  {
    "id": "aloe_court#19",
-   "area_m2": 16.5,
-   "err_mean": 2.52,
-   "lidar_h": 13.44,
-   "model_h": 15.96,
+   "area_m2": 17.2,
+   "err_mean": 2.51,
+   "lidar_h": 13.46,
+   "model_h": 15.97,
    "cls": "height",
    "center": [
     -661.5,
-    -799.2
+    -799.1
    ],
    "bbox": [
     -664.0,
@@ -284,20 +284,20 @@
   },
   {
    "id": "aloe_court#3",
-   "area_m2": 41.5,
-   "err_mean": -0.81,
-   "lidar_h": 15.77,
-   "model_h": 14.96,
+   "area_m2": 42.8,
+   "err_mean": -0.91,
+   "lidar_h": 15.81,
+   "model_h": 14.9,
    "cls": "height",
    "center": [
-    -634.5,
-    -843.8
+    -634.4,
+    -843.7
    ],
    "bbox": [
     -639.0,
     -630.5,
     -848.5,
-    -838.5
+    -838.0
    ]
   },
   {
@@ -319,7 +319,7 @@
    ]
   },
   {
-   "id": "aloe_court#13",
+   "id": "aloe_court#14",
    "area_m2": 14.2,
    "err_mean": -1.9,
    "lidar_h": 19.91,
@@ -357,9 +357,9 @@
   {
    "id": "aloe_court#20",
    "area_m2": 15.0,
-   "err_mean": 1.27,
+   "err_mean": 1.29,
    "lidar_h": 4.6,
-   "model_h": 5.87,
+   "model_h": 5.89,
    "cls": "height",
    "center": [
     -677.6,

@@ -2,11 +2,11 @@
  "score": {
   "slug": "rieber_terrace",
   "label": "campus-v2",
-  "time": "2026-11-30T14:36:28",
-  "mae": 1.781,
-  "rmse": 5.683,
+  "time": "2026-11-30T14:58:15",
+  "mae": 1.783,
+  "rmse": 5.689,
   "within_1m": 0.816,
-  "missing_m2": 161.8,
+  "missing_m2": 161.2,
   "extra_m2": 9.5,
   "issues": 8,
   "issue_m2": 179.2
@@ -33,9 +33,9 @@
   {
    "id": "rieber_terrace#8",
    "area_m2": 59.8,
-   "err_mean": -5.12,
+   "err_mean": -4.92,
    "lidar_h": 7.06,
-   "model_h": 1.94,
+   "model_h": 2.14,
    "cls": "height",
    "center": [
     -720.0,

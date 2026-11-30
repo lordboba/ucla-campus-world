@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.3, "window": "ribbon", "win_frac": 0.42, "sill": true},
+  "floors": 8,
+  "notes": "Photo 1677886457455184 (heading 141, the posed one): left block is pale cream stucco in square panels with horizontal strip windows (curtained), about 8 storeys. Right block in the same photo is tan with small punched windows, but it is not clearly part of this building so it is left at the generator default. Wall facings are not identified (one posed photo only), so every wall uses the global style. Photo 1523915759573246 shows only paths, trees and a distant tower; not used for form choices."
+}

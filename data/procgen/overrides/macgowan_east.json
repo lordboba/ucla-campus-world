@@ -1,0 +1,26 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 3.2,
+  "window": "punched",
+  "win_w": 1.0,
+  "win_frac": 0.55,
+  "sill": true
+ },
+ "floors": 2,
+ "walls": {
+  "N": {
+   "mat": "stucco",
+   "window": "punched",
+   "win_w": 0.7,
+   "win_frac": 0.35,
+   "bay": 8.0,
+   "sill": true,
+   "floors": 1,
+   "parapet_mat": "stucco"
+  }
+ },
+ "notes": "Only photo: sv_N.jpg (N wall, Street View heading 234). Long pale stucco wall, vines, one small 4-pane punched window, tall tan brick section with white pilasters behind and to the right. Chose stucco on the N wall and 2 storeys (about 6 m eave). Other walls (W, S, E) have no photo and are left at the generator default except for the building-wide style/floors, which are a guess.",
+ "_source": "swarm (haiku)"
+}
