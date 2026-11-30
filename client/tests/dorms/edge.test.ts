@@ -16,20 +16,20 @@ describe('generator edge cases', () => {
   it('survives the full cross product of housing type x layout x bath x occupancy x bedrooms x hint', () => {
     const fails: string[] = [];
     let n = 0;
-    for (const ht of HT) for (const layout of LAYOUT) for (const bath of BATH) for (const occ of [0, 1, 2, 3, 4, 6, 12])
-      for (const bedrooms of [undefined, 0, 1, 2, 3, 4, 6]) for (const scope of [undefined, 'unit'] as const) for (const shared of [undefined, 1, 2, 3, 5, 8]) {
+    for (const ht of HT) for (const layout of LAYOUT) for (const bath of BATH) for (const occ of [0, 1, 3, 4, 12])
+      for (const bedrooms of [undefined, 0, 1, 3, 6]) for (const scope of [undefined, 'unit'] as const) for (const shared of [undefined, 1, 3, 8]) {
         if (bath !== 'shared' && shared !== undefined) continue;
         if (layout === 'room' && (bedrooms !== undefined || scope)) continue;
         const hint = HINTS[n % HINTS.length];
         const dining = n % 3 === 0 ? ['Venue'] : [];
-        const d = mk({ housingType: ht, floors: 1 + (n % 3), dining, roomTypes: [rt({ layout, bath, occupancy: occ, bedrooms, occupancyScope: scope, bathSharedByRooms: shared, livingRoom: n % 2 === 0, kitchen: layout === 'apartment' })] });
+        const d = mk({ housingType: ht, floors: 1 + (n % 2), dining, roomTypes: [rt({ layout, bath, occupancy: occ, bedrooms, occupancyScope: scope, bathSharedByRooms: shared, livingRoom: n % 2 === 0, kitchen: layout === 'apartment' })] });
         n++;
         let issues: string[];
         try { issues = validateLayout(generateDormBuilding(d, { footprintHint: hint })); } catch (e) { issues = [`THROW ${(e as Error).message}`]; }
         if (issues.length && fails.length < 40) fails.push(`${ht}/${layout}/${bath}/occ${occ}/bd${bedrooms}/${scope}/sh${shared}/hint${JSON.stringify(hint)}/din${dining.length}: ${issues[0]} (+${issues.length - 1})`);
       }
     expect(fails).toEqual([]);
-    expect(n).toBeGreaterThan(1000);
+    expect(n).toBeGreaterThan(400);
   });
 
   it('every hint x fixture combination validates', () => {

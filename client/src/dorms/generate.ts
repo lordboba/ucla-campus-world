@@ -231,7 +231,7 @@ class Gen {
       this.entryWardrobes.set(entry.id, Math.min(2, beds));
       fb.door(f.corridor, entry.id, fx(f, podW + 0.68), fz(f, 0), 'x', DOOR_W);
       fb.door(entry.id, bath.id, fx(f, podW), fz(f, 1.75), 'z', DOOR_W);
-      fb.door(entry.id, bed.id, fx(f, (podW + 0.1 + w - 0.75) / 2), fz(f, podD), 'x', w - podW - 0.85, 'open');
+      fb.door(entry.id, bed.id, fx(f, (podW + 0.1 + w - 0.75) / 2), fz(f, podD), 'x', Math.max(1, w - podW - 0.85), 'open');
       fb.unit(num, rt, beds, [entry, bath, bed], entry);
       return;
     }
@@ -460,7 +460,8 @@ class Gen {
 export function generateDormBuilding(dorm: Dorm, opts: DormGenOptions = {}): DormLayout {
   const g = new Gen(dorm, opts);
   const seed = hashString(dorm.id);
-  const nFloors = clamp(Math.round(dorm.floors) || 1, 1, opts.maxFloors ?? 40);
+  const maxFloors = Number.isFinite(opts.maxFloors) ? Math.max(1, Math.floor(opts.maxFloors as number)) : 40;
+  const nFloors = clamp(Math.round(dorm.floors) || 1, 1, maxFloors);
   const floorHeight = 3.2, ceilingHeight = 2.7;
   const floors: DormFloor[] = [];
   for (let i = 0; i < nFloors; i++) {

@@ -401,7 +401,7 @@
   },
   {
     "id": "gardenia-joe-bruin-address",
-    "placeName": "De Neve Plaza - Gardenia",
+    "placeName": "Gardenia Way",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.07078,
@@ -421,7 +421,7 @@
   },
   {
     "id": "gardenia-opened-february-2012",
-    "placeName": "De Neve Plaza - Gardenia",
+    "placeName": "Gardenia Way",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.07078,
@@ -441,7 +441,7 @@
   },
   {
     "id": "holly-ridge-infill-project",
-    "placeName": "De Neve Plaza - Holly",
+    "placeName": "Holly Ridge",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070955,
@@ -461,7 +461,7 @@
   },
   {
     "id": "holly-deluxe-hall-type",
-    "placeName": "De Neve Plaza - Holly",
+    "placeName": "Holly Ridge",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070955,
@@ -661,7 +661,7 @@
   },
   {
     "id": "acacia-view-attached-to-commons",
-    "placeName": "De Neve Plaza - Acacia",
+    "placeName": "De Neve Acacia",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070426,
@@ -681,7 +681,7 @@
   },
   {
     "id": "birch-heights-a-to-h",
-    "placeName": "De Neve Plaza - Birch",
+    "placeName": "De Neve Birch",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070425,
@@ -701,7 +701,7 @@
   },
   {
     "id": "cedar-de-neve-founder-of-la",
-    "placeName": "De Neve Plaza - Cedar",
+    "placeName": "De Neve Cedar",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070948,
@@ -721,7 +721,7 @@
   },
   {
     "id": "dogwood-courtyards-grassy-nooks",
-    "placeName": "De Neve Plaza - Dogwood",
+    "placeName": "De Neve Dogwood",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070948,
@@ -741,7 +741,7 @@
   },
   {
     "id": "evergreen-de-neve-tv-studio-auditorium",
-    "placeName": "De Neve Plaza - Evergreen",
+    "placeName": "De Neve Evergreen",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070663,
@@ -761,7 +761,7 @@
   },
   {
     "id": "fir-de-neve-dining-americas",
-    "placeName": "De Neve Plaza - Fir",
+    "placeName": "De Neve Fir",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.070198,
@@ -861,7 +861,7 @@
   },
   {
     "id": "canyon-point-sunset-village-1991",
-    "placeName": "Sunset Village - Canyon Point (A)",
+    "placeName": "Canyon Point",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.073638,
@@ -881,7 +881,7 @@
   },
   {
     "id": "canyon-point-jack-and-jill",
-    "placeName": "Sunset Village - Canyon Point (A)",
+    "placeName": "Canyon Point",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.073638,
@@ -901,7 +901,7 @@
   },
   {
     "id": "delta-terrace-housing-mail-center",
-    "placeName": "Sunset Village - Delta Terrace (B)",
+    "placeName": "Delta Terrace",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.072883,
@@ -913,7 +913,7 @@
       "zone": "ucla"
     },
     "title": "Everyone’s mailbox",
-    "text": "Every package for the Hill passes through Delta Terrace: UCLA Housing says all on-campus residents receive mail and packages at the Housing Mail Center located in Delta Terrace at Sunset Village.",
+    "text": "Delta Terrace is the Hill’s post office: UCLA Housing says all on-campus residents receive mail and packages at the Housing Mail Center located in Delta Terrace at Sunset Village.",
     "sourceUrl": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing",
     "sourceQuote": "All on-campus residents receive mail/packages at the Housing Mail Center located in Delta Terrace at Sunset Village.",
     "category": "housing",
@@ -921,7 +921,7 @@
   },
   {
     "id": "delta-terrace-cafe-1919",
-    "placeName": "Sunset Village - Delta Terrace (B)",
+    "placeName": "Delta Terrace",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.072883,
@@ -941,7 +941,7 @@
   },
   {
     "id": "delta-terrace-last-renovation-2016",
-    "placeName": "Sunset Village - Delta Terrace (B)",
+    "placeName": "Delta Terrace",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.072883,
@@ -961,7 +961,7 @@
   },
   {
     "id": "courtside-eight-houses-private-baths",
-    "placeName": "Sunset Village - Courtside (C)",
+    "placeName": "Courtside",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.073663,
@@ -981,7 +981,7 @@
   },
   {
     "id": "courtside-sunset-canyon-rec-neighbor",
-    "placeName": "Sunset Village - Courtside (C)",
+    "placeName": "Courtside",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.073663,
@@ -1001,7 +1001,7 @@
   },
   {
     "id": "hitch-suites-built-for-1984-olympics",
-    "placeName": "Hitch Suites (A, B, C, D)",
+    "placeName": "Hitch Suites",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.073325,
@@ -1021,7 +1021,7 @@
   },
   {
     "id": "hitch-suites-shingles-to-leed-platinum",
-    "placeName": "Hitch Suites (A, B, C, D)",
+    "placeName": "Hitch Suites",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.073325,
@@ -1041,7 +1041,7 @@
   },
   {
     "id": "hitch-courts-mondo-surface",
-    "placeName": "Hitch Suites (A, B, C, D)",
+    "placeName": "Hitch Suites",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.073325,
@@ -1053,7 +1053,7 @@
       "zone": "ucla"
     },
     "title": "Hoops at Hitch",
-    "text": "Hitch’s 2014 renovation brought four basketball courts relocated from the Saxon side of the Hill: two regulation courts with a “Mondo Court” surface and two smaller asphalt-surfaced courts.",
+    "text": "By fall 2014, four basketball courts had been relocated to Hitch to make way for a new parking lot 13. The new facilities include two regulation courts featuring a “Mondo Court” surface and two smaller asphalt-surfaced courts.",
     "sourceUrl": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter",
     "sourceQuote": "Four basketball courts have been relocated to Hitch to make way for the new parking lot 13. [...] The new basketball facilities at Hitch include two regulation basketball courts, featuring a “Mondo Court” surface, and two smaller asphalt-surfaced courts.",
     "category": "sports",
@@ -1061,7 +1061,7 @@
   },
   {
     "id": "saxon-suites-namesake-loyalty-oath",
-    "placeName": "Saxon Suites (E, F, G, H, J)",
+    "placeName": "Saxon Suites",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.071775,
@@ -1073,7 +1073,7 @@
       "zone": "ucla"
     },
     "title": "Fired, then UC president",
-    "text": "Saxon Suites is named for physicist David S. Saxon, who was dismissed along with 30 other UC faculty members for refusing to sign a then-required loyalty oath. He returned to UCLA after the oath was invalidated and eventually became president of the University of California.",
+    "text": "Saxon Suites is named for David S. Saxon, who taught physics at UCLA and was dismissed along with 30 other UC faculty members for refusing to sign a then-required loyalty oath. He returned to UCLA after the oath was invalidated and eventually became president of the University of California.",
     "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
     "sourceQuote": "David S. Saxon taught physics at UCLA, served as dean of physical sciences and later was appointed executive vice chancellor and provost of UCLA. He eventually was named president of the University of California. However, years before he became president or executive vice chancellor, Saxon was dismissed, along with 30 other UC faculty members, for refusing to sign a then-required loyalty oath. After the Supreme Court invalidated the loyalty oath requirement, Saxon returned to UCLA as a faculty member.",
     "category": "history",
@@ -1081,7 +1081,7 @@
   },
   {
     "id": "saxon-suites-cantilever-movie-screen",
-    "placeName": "Saxon Suites (E, F, G, H, J)",
+    "placeName": "Saxon Suites",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.071775,
@@ -1101,7 +1101,7 @@
   },
   {
     "id": "saxon-suites-olympic-village-1984",
-    "placeName": "Saxon Suites (E, F, G, H, J)",
+    "placeName": "Saxon Suites",
     "placeKind": "dorm",
     "placeHint": {
       "lat": 34.071775,
