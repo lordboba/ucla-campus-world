@@ -91,7 +91,7 @@ const BOELTER = 'relation/6287582';
   await shot(a, '07-lobby');
   check('B (outside) hidden from A', await waitFor(async () => (await state(a)).counts.remoteVisible === 0, 5000));
   // an unnamed building is enterable through E as well
-  const house = await b.evaluate(() => { const g = window.__game; const bl = g.campus.zone.buildings.find((x) => !x.name && x.kind === 'house' && x.entrances.length); const d = g.game.exterior().doors.find((d) => d.building.id === bl.id); return { id: bl.id, e: bl.entrances[0], door: d ? { x: d.x + d.nx * 1.2, z: d.z + d.nz * 1.2 } : null }; });
+  const house = await b.evaluate(() => { const g = window.__game; const bl = g.campus.zone.buildings.find((x) => !x.name && x.kind === 'house' && x.entrances.length); const d = g.game.exterior().doors.find((d) => d.building.id === bl.id); return { id: bl.id, e: bl.entrances[0], door: d ? { x: d.frame.x + d.frame.nx * 1.2, z: d.frame.z + d.frame.nz * 1.2 } : null }; });
   await b.evaluate(([x, z]) => window.__game.teleport(x, z), house.door ? [house.door.x, house.door.z] : house.e);
   check('unnamed house has entrance prompt', await waitFor(async () => (await state(b)).focus?.kind === 'entrance', 5000), [house, (await state(b)).focus]);
   await b.evaluate(() => window.__game.interact());
@@ -192,22 +192,34 @@ const BOELTER = 'relation/6287582';
   await shot(a, '22-rosebowl-arrival');
   await b.evaluate(() => window.__game.rideBus('rosebowl', true));
   check('B in rosebowl visible to A', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 15000), (await state(a)).counts);
-  // walk into the bowl
-  const st = await a.evaluate(() => { const f = window.__game.roseBowl.stadium.model.frame; return f; });
+  // walk into the bowl through a tunnel with the keyboard (from the arrival plaza towards the field centre)
+  const st = await a.evaluate(() => window.__game.roseBowl.stadium.model.f);
   info.stadiumFrame = st;
-  await a.evaluate(() => { const g = window.__game; const f = g.roseBowl.stadium.model.frame; g.teleport(f.cx ?? f.x ?? 0, f.cz ?? f.z ?? 0); g.look(0.4, 0.2, 10); });
-  await sleep(500);
+  const walkToward = async (tx, tz, ms) => {
+    const t0 = Date.now();
+    await a.keyboard.down('KeyW'); await a.keyboard.down('ShiftLeft');
+    while (Date.now() - t0 < ms) {
+      const d = await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), 0.3, 8); return Math.hypot(dx, dz); }, [tx, tz]);
+      if (d < 6) break;
+      await sleep(250);
+    }
+    await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(300);
+  };
+  const south = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model; return m.toWorld(m.f.A + 12, 0); });
+  await a.evaluate(([x, z]) => window.__game.teleport(x, z), south);
+  await walkToward(st.cx, st.cz, 60000);
   info.inBowl = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
-  check('A stands in the bowl', /Rose Bowl/.test(info.inBowl.near || ''), info.inBowl);
+  check('A walked through the tunnel onto the field', /On the field/.test(info.inBowl.near || ''), info.inBowl);
+  await a.evaluate(() => window.__game.look(0.4, 0.2, 10));
   await shot(a, '23-rosebowl-field');
   await a.evaluate(() => window.__game.look(0.4, 0.75, 70));
   await shot(a, '24-rosebowl-bowl-high');
-  // walk up into the stands with the keyboard: head east from the sideline
-  await a.evaluate(() => { const g = window.__game; g.look(-Math.PI / 2, 0.3, 8); });
-  await a.keyboard.down('KeyW'); await a.keyboard.down('ShiftLeft'); await sleep(9000); await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(400);
+  // up a stairway into the stands, on foot
+  const seat = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = ((12.5) / 192) * Math.PI * 2, t = 0.55; return m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); });
+  await walkToward(seat[0], seat[1], 60000);
   info.inStands = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
-  check('A climbed the stands', info.inStands.groundY > 2, info.inStands);
-  await a.evaluate(() => window.__game.look(Math.PI / 2, 0.35, 8));
+  check('A climbed the stairs into the stands', info.inStands.groundY > 2 && /Row|Rim/.test(info.inStands.near || ''), info.inStands);
+  await a.evaluate(([cx, cz]) => { const g = window.__game, p = g.game.player.position; g.look(Math.atan2(-(cx - p.x), -(cz - p.z)), 0.3, 6); }, [st.cx, st.cz]);
   await shot(a, '25-rosebowl-stands-view');
   // return bus
   const rstop = await a.evaluate(() => window.__game.game.zoneData('rosebowl').busStops.find((s) => s.id.startsWith('synthetic/')));
@@ -247,7 +259,7 @@ const BOELTER = 'relation/6287582';
   await shot(off, '33-offline-rush');
   await offCtx.close();
 
-  const offlineNoise = (e) => /Offline: .*(WebSocket|ws)/i.test(e);
+  const offlineNoise = (e) => /Offline: .*(WebSocket|ws)/i.test(e) || /GPU stall due to ReadPixels/.test(e); // the latter is caused by page.screenshot()
   info.errors = errors.filter((e) => !offlineNoise(e));
   check('no console errors/warnings', info.errors.length === 0, info.errors.slice(0, 10));
   await browser.close();

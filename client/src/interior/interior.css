@@ -5,7 +5,8 @@
 .int-chip .int-chip-actions { display: flex; gap: 6px; justify-content: center; margin-top: 4px; flex-wrap: wrap; }
 .int-chip button, .int-modal button { background: rgba(39,116,174,0.9); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 8px; padding: 3px 10px; font-size: 12px; }
 .int-chip button:hover, .int-modal button:hover { background: #3a8bc8; }
-@media (max-width: 700px) { .int-chip { top: auto; bottom: 200px; max-width: 86vw; font-size: 12px; } }
+@media (max-width: 700px) { .int-chip { top: 192px; max-width: 86vw; font-size: 12px; } }
+@media (max-height: 460px) { .int-chip { top: 8px; max-width: 40vw; } }
 
 .int-fade { position: absolute; inset: 0; background: #0b1119; opacity: 0; pointer-events: none !important; transition: opacity 0.28s ease-out; }
 .int-fade.on { opacity: 1; transition: none; }
