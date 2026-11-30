@@ -166,6 +166,21 @@ export class Game implements UiHost {
   cameraYaw(): number { return this.player.camYaw; }
   remoteStates(): PlayerState[] { return this.remotes.states(); }
 
+  teleportTo(x: number, z: number, face?: { x: number; z: number }): void {
+    const go = (): void => {
+      this.teleport(x, z);
+      if (face) {
+        const p = this.player.position;
+        if (Math.hypot(face.x - p.x, face.z - p.z) > 0.5) this.player.face(Math.atan2(-(face.x - p.x), -(face.z - p.z)));
+      }
+    };
+    // from inside a building, step back out into the zone first
+    if (this.state.interior || this.state.room || !(this.scenes.current instanceof ExteriorScene)) {
+      void this.setZone(this.state.zone, { x, z }).then(go);
+    } else go();
+    this.bus.emit('ui:toast', { text: 'Teleported', ms: 1200 });
+  }
+
   setWaypoint(w: Waypoint | null): void {
     this.state.waypoint = w;
     this.bus.emit('waypoint:changed', { waypoint: w });

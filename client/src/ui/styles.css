@@ -86,6 +86,10 @@ button { font: inherit; cursor: pointer; }
 .fullmap-item { text-align: left; background: none; border: none; color: var(--txt); padding: 6px 8px; border-radius: 6px; font-size: 13px; }
 .fullmap-item:hover, .fullmap-item.sel { background: rgba(39,116,174,0.7); }
 .fullmap-item small { opacity: 0.65; margin-left: 6px; }
+.fullmap-row { display: flex; align-items: center; gap: 4px; }
+.fullmap-row .fullmap-item { flex: 1; min-width: 0; }
+.fullmap-go { flex: none; background: rgba(255,209,0,0.15); border: 1px solid rgba(255,209,0,0.55); color: #ffd100; border-radius: 6px; padding: 3px 9px; font-size: 12px; font-weight: 600; }
+.fullmap-go:hover { background: rgba(255,209,0,0.32); }
 .fullmap-actions { display: flex; gap: 6px; margin-top: 8px; }
 .fullmap-actions button, .fullmap-side h2 button { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.25); color: var(--txt); border-radius: 8px; padding: 5px 10px; font-size: 12px; }
 .fullmap-count { font-size: 11px; opacity: 0.65; margin-top: 6px; }
