@@ -206,3 +206,17 @@ are drawn.
   (`MAX_CONN_PER_IP`; raise it behind a reverse proxy or a NAT, where all players share one address).
 * `PlayerState.room` carries the Classroom.id in classrooms and the generated door key (for example
   `relation/6287582#2:3`) in generic rooms, so that every room is its own space for other players.
+
+## Deploying
+
+The repository ships a `Dockerfile` that builds the client and runs the game server, which serves both the game and the `/ws` multiplayer endpoint on one port (`PORT`, default 8787):
+
+```bash
+docker build -t ucla-campus-world .
+```
+
+```bash
+docker run -p 8787:8787 ucla-campus-world
+```
+
+Any host that runs a container and supports WebSockets will work. Behind a reverse proxy, raise `MAX_CONN_PER_IP`, since all players share the proxy's address. `.github/workflows/ci.yml` runs the tests and the build on every push to `main` and on pull requests.
