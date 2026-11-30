@@ -1,0 +1,15 @@
+{
+  "name": "ucla-campus-world",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "workspaces": ["shared", "tools", "server", "client"],
+  "scripts": {
+    "data": "npm run -w tools build:all",
+    "dev:server": "npm run -w server dev",
+    "dev:client": "npm run -w client dev",
+    "build": "npm run -w client build && npm run -w server build",
+    "start": "npm run -w server start",
+    "test": "npm run -w server test --if-present && npm run -w tools test --if-present && npm run -w client test --if-present"
+  }
+}
