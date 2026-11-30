@@ -1,0 +1,157 @@
+// Exterior scene of one zone: builds all meshes from a Zone, owns the collision
+// grid for its buildings and registers the zone's interactables (entrances and
+// bus stops) while it is the active scene.
+
+import * as THREE from 'three';
+import type { Building, BusStop, Zone } from '../../../shared/types.ts';
+import type { GameBus, Waypoint } from '../core/events.ts';
+import type { GameScene, SceneBounds } from '../core/sceneManager.ts';
+import type { LocalState } from '../core/state.ts';
+import type { InteractionSystem } from '../player/interaction.ts';
+import { buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
+import { CollisionGrid } from './collision.ts';
+import { buildGround } from './ground.ts';
+import { LabelManager, type LabelItem } from './labels.ts';
+import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
+import { buildSky, type Sky } from './sky.ts';
+
+/** Interactable.data for kind 'entrance'. */
+export interface EntranceData {
+  zone: Zone['id'];
+  building: Building;
+  entranceIndex: number;
+  /** Door position on the wall and the outward normal (where "outside" is). */
+  door: { x: number; z: number; nx: number; nz: number };
+}
+/** Interactable.data for kind 'busStop'. */
+export interface BusStopData { zone: Zone['id']; stop: BusStop; }
+
+export interface ExteriorOptions {
+  /** Which buildings get a highlighted door and an "Enter" prompt. Default: named or registrar-coded buildings. */
+  isEnterable?: (b: Building) => boolean;
+}
+
+const NO_COLLIDE = new Set(['roof', 'carport']);
+export const exteriorSceneId = (zone: string): string => `exterior:${zone}`;
+
+export class ExteriorScene implements GameScene {
+  readonly id: string;
+  readonly scene = new THREE.Scene();
+  readonly collider = new CollisionGrid(16);
+  readonly bounds: SceneBounds;
+  readonly doors: DoorInfo[];
+  readonly stats: { buildings: number; chunks: number; triangles: number; trees: number; doors: number; busStops: number };
+
+  private sky: Sky;
+  private labels = new LabelManager();
+  private buildingMeshes: BuildingMeshes;
+  private named: { b: Building; r: number }[] = [];
+  private beacon: THREE.Mesh;
+  private locTimer = 0;
+  private offWaypoint: (() => void) | null = null;
+
+  constructor(readonly zone: Zone, private bus: GameBus, private state: LocalState, private interactions: InteractionSystem, opts: ExteriorOptions = {}) {
+    this.id = exteriorSceneId(zone.id);
+    this.scene.name = this.id;
+    const m = 40; // let the player step a little outside the mapped rectangle
+    this.bounds = { minX: zone.bounds.minX - m, maxX: zone.bounds.maxX + m, minZ: zone.bounds.minZ - m, maxZ: zone.bounds.maxZ + m };
+    const isEnterable = opts.isEnterable ?? ((b: Building) => !!(b.name || b.code));
+
+    zone.buildings.forEach((b, i) => {
+      if (NO_COLLIDE.has(b.kind) || b.footprint.length < 3) return;
+      this.collider.add(b.footprint, b.holes, b.minHeight ?? 0, Math.max(b.height, 3), i);
+    });
+
+    this.sky = buildSky(this.scene);
+    this.scene.add(buildGround(zone));
+    this.buildingMeshes = buildBuildingMeshes(zone);
+    this.scene.add(this.buildingMeshes.group);
+    const trees = collectTreePositions(zone, this.collider);
+    this.scene.add(buildTrees(trees));
+    this.scene.add(buildBusStops(zone.busStops, zone.roads));
+    this.doors = collectDoors(zone, isEnterable);
+    this.scene.add(buildDoors(this.doors));
+
+    const labelItems: LabelItem[] = [];
+    for (const b of zone.buildings) {
+      if (!b.name) continue;
+      let r = 0;
+      for (const p of b.footprint) r = Math.max(r, Math.hypot(p[0] - b.centroid[0], p[1] - b.centroid[1]));
+      this.named.push({ b, r });
+      labelItems.push({ id: b.id, text: b.name, x: b.centroid[0], y: b.height + 5, z: b.centroid[1], range: 180 + Math.min(r, 120), accent: b.code ? '#ffd100' : undefined });
+    }
+    for (const s of zone.busStops) {
+      labelItems.push({ id: s.id, text: /^bus stop/i.test(s.name) ? s.name : `Bus stop · ${s.name}`, x: s.pos[0], y: 4.2, z: s.pos[1], range: 70, accent: '#2774ae' });
+    }
+    this.labels.setItems(labelItems);
+    this.scene.add(this.labels.group);
+
+    // waypoint beacon: a translucent light pillar
+    const beamGeo = new THREE.CylinderGeometry(1.2, 1.2, 160, 12, 1, true);
+    beamGeo.translate(0, 80, 0);
+    this.beacon = new THREE.Mesh(beamGeo, new THREE.MeshBasicMaterial({ color: '#ffd100', transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    this.beacon.visible = false; this.beacon.name = 'waypoint-beacon';
+    this.scene.add(this.beacon);
+
+    this.stats = {
+      buildings: zone.buildings.length, chunks: this.buildingMeshes.chunkCount, triangles: this.buildingMeshes.triangles,
+      trees: trees.length, doors: this.doors.length, busStops: zone.busStops.length,
+    };
+  }
+
+  enter(): void {
+    for (const d of this.doors) {
+      if (!d.enterable) continue;
+      const data: EntranceData = { zone: this.zone.id, building: d.building, entranceIndex: d.entranceIndex, door: d.frame };
+      this.interactions.add({
+        id: `entrance:${d.building.id}:${d.entranceIndex}`, kind: 'entrance', owner: this.id,
+        x: d.frame.x + d.frame.nx * 1.2, z: d.frame.z + d.frame.nz * 1.2, radius: 3.2,
+        prompt: `Enter ${d.building.name ?? d.building.code ?? 'building'}`, data,
+      });
+    }
+    for (const stop of this.zone.busStops) {
+      const data: BusStopData = { zone: this.zone.id, stop };
+      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop — ${stop.name}`, data });
+    }
+    this.offWaypoint = this.bus.on('waypoint:changed', ({ waypoint }) => this.showWaypoint(waypoint));
+    this.showWaypoint(this.state.waypoint);
+  }
+
+  exit(): void {
+    this.interactions.removeByOwner(this.id);
+    this.offWaypoint?.(); this.offWaypoint = null;
+    this.state.nearBuilding = null;
+  }
+
+  private showWaypoint(w: Waypoint | null): void {
+    this.beacon.visible = !!w && w.zone === this.zone.id;
+    if (w) this.beacon.position.set(w.x, 0, w.z);
+  }
+
+  update(dt: number, camera: THREE.PerspectiveCamera, px: number, pz: number): void {
+    this.sky.update(camera);
+    this.labels.update(dt, px, pz, camera);
+    if (this.beacon.visible) (this.beacon.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.15 * Math.sin(performance.now() / 300);
+    this.locTimer += dt;
+    if (this.locTimer > 0.25) { this.locTimer = 0; this.state.nearBuilding = this.buildingNear(px, pz)?.name ?? null; }
+  }
+
+  /** Named building the point is at (within ~12 m of its bounding circle, nearest wins). */
+  buildingNear(x: number, z: number): Building | null {
+    let best: Building | null = null, bestD = 12;
+    for (const { b, r } of this.named) {
+      const d = Math.hypot(b.centroid[0] - x, b.centroid[1] - z) - r;
+      if (d < bestD) { bestD = d; best = b; }
+    }
+    return best;
+  }
+
+  dispose(): void {
+    this.labels.dispose();
+    this.buildingMeshes.dispose();
+    this.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (mesh.geometry) mesh.geometry.dispose();
+    });
+  }
+}
