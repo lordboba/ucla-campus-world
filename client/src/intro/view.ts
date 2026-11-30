@@ -56,12 +56,12 @@ export class IntroChip {
   private reduced: boolean;
   private burst: HTMLDivElement | null = null;
 
-  /** `skipKeyLabel`: key cap shown on the Skip button for keyboard players (the mouse is captured by pointer lock while playing). */
-  constructor(parent: HTMLElement, cb: ChipCallbacks, reducedMotion = prefersReducedMotion(), skipKeyLabel: string | null = null) {
+  /** `skipKeyLabel`: key cap shown on the Skip button (`skipKeyName`: the same key spelled out for screen readers) for keyboard players (the mouse is captured by pointer lock while playing). */
+  constructor(parent: HTMLElement, cb: ChipCallbacks, reducedMotion = prefersReducedMotion(), skipKeyLabel: string | null = null, skipKeyName = skipKeyLabel) {
     this.reduced = reducedMotion;
     this.glyphs = el('div', { class: 'ucw-intro-glyphs' });
     this.title = el('span', { class: 'ucw-intro-title' }); this.hint = el('span', { class: 'ucw-intro-hint' });
-    this.skip = el('button', { type: 'button', class: 'ucw-intro-skip', 'aria-label': skipKeyLabel ? `Skip the intro (${skipKeyLabel} key)` : 'Skip the intro' }, 'Skip');
+    this.skip = el('button', { type: 'button', class: 'ucw-intro-skip', 'aria-label': skipKeyName ? `Skip the intro (${skipKeyName} key)` : 'Skip the intro' }, 'Skip');
     if (skipKeyLabel) this.skip.append(el('kbd', { class: 'ucw-key', 'aria-hidden': 'true' }, skipKeyLabel));
     this.skip.addEventListener('click', (e) => { e.stopPropagation(); cb.onSkip(); });
     this.bar = el('i');

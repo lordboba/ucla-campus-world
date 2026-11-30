@@ -35,6 +35,8 @@ interface MiniApi {
   rewards: string[];
   errors: string[];
   board(boardId: string): MiniBoardEntry[];
+  /** Renderer cost of the last frame and live GPU resource counts (leak checks: open, close, compare). */
+  info(): { calls: number; triangles: number; points: number; lines: number; geometries: number; textures: number; programs: number };
 }
 declare global { interface Window { __mini: MiniApi } }
 
@@ -205,6 +207,10 @@ window.__mini = {
   results: () => session?.lastModel ?? null,
   sfxLog, rewards, errors,
   board: (boardId) => boards.get(boardId) ?? [],
+  info: () => ({
+    calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, points: renderer.info.render.points, lines: renderer.info.render.lines,
+    geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, programs: renderer.info.programs?.length ?? 0,
+  }),
 };
 
 // ---------------------------------------------------------------- UI + loop

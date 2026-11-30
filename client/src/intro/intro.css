@@ -70,7 +70,7 @@
 .ucw-next-opt { position: relative; text-align: left; color: inherit; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px;
   padding: 12px 12px 12px; display: flex; flex-direction: column; gap: 6px; min-height: 124px; transition: transform 0.12s ease, background 0.12s ease, border-color 0.12s ease; }
 .ucw-next-opt:hover, .ucw-next-opt:focus-visible { background: rgba(39, 116, 174, 0.45); border-color: #ffd100; transform: translateY(-2px); outline: none; }
-.ucw-next-icon { width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 209, 0, 0.16); display: grid; place-items: center; }
+.ucw-next-icon { flex: none; width: 34px; height: 34px; border-radius: 10px; background: rgba(255, 209, 0, 0.16); display: grid; place-items: center; }
 .ucw-next-icon svg { width: 22px; height: 22px; }
 .ucw-next-opt strong { font-size: 14.5px; line-height: 1.2; }
 .ucw-next-opt span.blurb { font-size: 12.5px; line-height: 1.35; opacity: 0.8; }
@@ -111,6 +111,15 @@
   .ucw-tip { top: 200px; }
 }
 @media (min-width: 701px) { .ucw-next-opt .body { display: contents; } }
+/* landscape phones (e.g. 844 x 390): centre the card so it is never clipped at the top, and keep it compact */
+@media (max-height: 480px) and (min-width: 701px) {
+  .ucw-next { bottom: auto; top: 50%; transform: translate(-50%, -50%); width: min(600px, calc(100vw - 24px)); padding: 10px 12px; max-height: calc(100vh - 12px); overflow: auto; animation: none; }
+  .ucw-next h2 { font-size: 17px; }
+  .ucw-next-sub { margin: 2px 0 8px; font-size: 12px; }
+  .ucw-next-opt { min-height: 0; padding: 9px 10px; gap: 4px; }
+  .ucw-next-opt span.blurb { font-size: 12px; line-height: 1.3; }
+  .ucw-next-foot { margin-top: 8px; }
+}
 
 /* reduced motion: no slide-ins, no confetti, no nudging */
 @media (prefers-reduced-motion: reduce) {

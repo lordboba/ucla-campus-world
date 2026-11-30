@@ -84,6 +84,17 @@
 //   * Pointer input must be fractions of the canvas (x right, y down); attachDomInput does this.
 //   * Derby: the group is mirrored (scale.z = -1) to match the sim's field frame; do not re-parent its children.
 //   * Hunt text: only ScavengerHunt / buildClue output is shown; never add text about a place from elsewhere.
+//   * host.onExit(result): finished MiniResult (left from the results card), a completed = false result (left
+//     mid-round) or null (left from the rules card / countdown). The session is already disposed when it fires.
+//     A bare create*() minigame used WITHOUT a session does not dispose itself on Leave: pass onLeave and call
+//     dispose() there.
+//   * Time boards: a result only carries `ghost` when the run passed validateRun locally; submit it as is. The
+//     dash ghost's height is TunnelDash.y (node floor heights blended along each leg) + 1 m, the same datum
+//     dashCourse() uses, so the server check needs nothing but the board id to rebuild the course.
+//   * Point boards: validateSubmission bounds the score per game; hunt boards must keep the id shape
+//     `scavenger-hunt:<YYYY-MM-DD|free>:<stops>` (the bound is stops * 1000, see huntBoardMaxScore).
+//   * Cost (harness, measured): 5-30 draw calls and 0.7-12 k triangles per minigame, no textures, no leaks
+//     (renderer.info.memory returns to baseline after leave()).
 import type * as THREE from 'three';
 import { getActivity, HUNT, type ActivityId } from '../../../shared/minigames.ts';
 import type { BaseMinigame } from './base.ts';

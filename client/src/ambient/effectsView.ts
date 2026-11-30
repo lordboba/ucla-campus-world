@@ -29,7 +29,7 @@ void main() {
   gl_Position = projectionMatrix * mv;
   float dist = -mv.z;
   float flutter = 0.55 + 0.45 * sin(uTime * (5.0 + aSeed.y * 6.0) + aSeed.z * 30.0);
-  gl_PointSize = clamp(uScale * (0.07 + 0.06 * aSeed.w) * flutter / max(dist, 0.5), 1.0, 14.0);
+  gl_PointSize = clamp(uScale * (0.07 + 0.06 * aSeed.w) * flutter / max(dist, 0.5), 1.0, 9.0);
   vec2 e = abs(p.xz - uCam.xz) / (box.xz * 0.5);
   vA = (1.0 - smoothstep(0.75, 1.0, max(e.x, e.y))) * smoothstep(0.6, 2.5, dist);
   vCol = mix(uColorA, uColorB, fract(aSeed.w * 7.31));
@@ -88,7 +88,7 @@ void main() {
     vec2 dir = vec2(cos(ang), sin(ang));
     p.xz += dir * v * 0.82 * fl; p.y += 0.25 + v * 0.57 * fl - 4.9 * fl * fl;
     p.xz += uWind.xz * fl * 0.25;
-    size = 0.13; vA = 0.9 * (1.0 - t * 0.5);
+    size = 0.2; vA = 0.9 * (1.0 - t * 0.5);
   } else {
     // steam: slow rising, widening puffs pushed by the wind
     float t = fract(uTime * (0.1 + 0.06 * aSeed.w) + aSeed.y);

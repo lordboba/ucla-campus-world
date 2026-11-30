@@ -200,9 +200,15 @@ export interface ShotSim {
 }
 export const SHOT_PATH_HZ = 60;
 
+/** A spot with finite, bounded numbers (junk input never reaches the integrator). Allocates: not for per-frame use. */
+function cleanSpot(spot: ShotSpot): ShotSpot {
+  const x = clampFin(spot.x, -40, 40, 0), z = clampFin(spot.z, -40, 40, 0), vx = clampFin(spot.vx ?? 0, -15, 15, 0);
+  return x === spot.x && z === spot.z && vx === (spot.vx ?? 0) ? spot : { x, z, vx };
+}
+
 /** Launch speed that swishes from a stationary spot at the fixed elevation (closed form, no drag). */
 export function idealShotSpeed(spot: ShotSpot): number {
-  const d = Math.max(0.6, Math.hypot(spot.x, spot.z));
+  const d = Math.max(0.6, Math.hypot(clampFin(spot.x, -40, 40, 0), clampFin(spot.z, -40, 40, 0)));
   const th = (HOOP.elevationDeg * Math.PI) / 180;
   const h = HOOP.rimY - HOOP.releaseHeight;
   const denom = 2 * Math.cos(th) ** 2 * (d * Math.tan(th) - h);
@@ -212,20 +218,24 @@ export function idealShotSpeed(spot: ShotSpot): number {
 /** Initial ball velocity for an input. power 0..1, aim -1..1 (positive = to the shooter's right). */
 export function shotVelocity(spot: ShotSpot, power: number, aim: number): [number, number, number] {
   const p = clampFin(power, 0, 1, 0.5), a = clampFin(aim, -1, 1, 0);
+  const sx = clampFin(spot.x, -40, 40, 0), sz = clampFin(spot.z, -40, 40, 0), svx = clampFin(spot.vx ?? 0, -15, 15, 0);
   const speed = idealShotSpeed(spot) * (HOOP.powerLo + HOOP.powerSpan * p);
   const th = (HOOP.elevationDeg * Math.PI) / 180;
-  const d = Math.max(1e-6, Math.hypot(spot.x, spot.z));
-  // unit vector toward the hoop, rotated by the aim yaw (right of the shooter = clockwise seen from above)
-  const ux = -spot.x / d, uz = -spot.z / d;
+  const d = Math.hypot(sx, sz);
+  // unit vector toward the hoop (straight ahead, -z, when standing exactly under it), rotated by the aim yaw
+  // (right of the shooter = clockwise seen from above)
+  const ux = d > 1e-6 ? -sx / d : 0, uz = d > 1e-6 ? -sz / d : -1;
   const yaw = a * HOOP.maxAim;
   const c = Math.cos(yaw), s = Math.sin(yaw);
   const dx = ux * c - uz * s, dz = ux * s + uz * c;
   const h = speed * Math.cos(th);
-  return [dx * h + (spot.vx ?? 0) * HOOP.inherit, speed * Math.sin(th), dz * h];
+  return [dx * h + svx * HOOP.inherit, speed * Math.sin(th), dz * h];
 }
 
 /** The input that sends the ball through the middle of the ring, accounting for the shooter's motion. */
 export function idealShotInput(spot: ShotSpot): { power: number; aim: number } {
+  spot = cleanSpot(spot);
+  if (Math.hypot(spot.x, spot.z) < 1e-6) return { power: 0.5, aim: 0 };
   const th = (HOOP.elevationDeg * Math.PI) / 180;
   const h = HOOP.rimY - HOOP.releaseHeight;
   const ix = (spot.vx ?? 0) * HOOP.inherit;
@@ -250,6 +260,7 @@ export function idealShotInput(spot: ShotSpot): { power: number; aim: number } {
  */
 export function simulateShot(spot: ShotSpot, power: number, aim: number, maxT = 4.5): ShotSim {
   const H = HOOP;
+  spot = cleanSpot(spot);
   const [vx0, vy0, vz0] = shotVelocity(spot, power, aim);
   let x = spot.x, y: number = H.releaseHeight, z = spot.z;
   let vx = vx0, vy = vy0, vz = vz0;
@@ -343,6 +354,7 @@ export function simulateShot(spot: ShotSpot, power: number, aim: number, maxT = 
 /** Points on the launch arc for the aim preview (no collisions): fills `out` with up to n xyz triples, returns the count. */
 export function shotPreview(spot: ShotSpot, power: number, aim: number, out: Float32Array, fraction = 1): number {
   const [vx, vy, vz] = shotVelocity(spot, power, aim);
+  const ox = clampFin(spot.x, -40, 40, 0), oz = clampFin(spot.z, -40, 40, 0);
   const h = HOOP.rimY - HOOP.releaseHeight;
   const disc = vy * vy - 2 * HOOP.gravity * h;
   // until the rim plane on the way down, or until the apex when the shot is too weak to get there
@@ -350,7 +362,7 @@ export function shotPreview(spot: ShotSpot, power: number, aim: number, out: Flo
   const n = Math.floor(out.length / 3);
   for (let i = 0; i < n; i++) {
     const t = (T * i) / Math.max(1, n - 1);
-    out[i * 3] = spot.x + vx * t; out[i * 3 + 1] = HOOP.releaseHeight + vy * t - 0.5 * HOOP.gravity * t * t; out[i * 3 + 2] = spot.z + vz * t;
+    out[i * 3] = ox + vx * t; out[i * 3 + 1] = HOOP.releaseHeight + vy * t - 0.5 * HOOP.gravity * t * t; out[i * 3 + 2] = oz + vz * t;
   }
   return n;
 }
@@ -1521,14 +1533,15 @@ export function generateHunt(file: FactFile, seed: number, opts: HuntOptions = {
 
 /** 'YYYY-MM-DD' in Los Angeles for an epoch time (inject Date.now() - or the server clock - at the call site). */
 export function laDateString(epochMs: number): string {
-  const d = new Date(Number.isFinite(epochMs) ? epochMs : 0);
+  // clamped to years 1970..9999 so the answer always has the YYYY-MM-DD shape
+  const d = new Date(clampFin(epochMs, 0, 253_402_200_000_000, 0));
   try {
     const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(d);
     const get = (t: string): string => parts.find((p) => p.type === t)?.value ?? '';
     const s = `${get('year')}-${get('month')}-${get('day')}`;
     if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
   } catch { /* no time-zone data: fall through */ }
-  return new Date(d.getTime() - 8 * 3600_000).toISOString().slice(0, 10);     // PST approximation
+  return new Date(Math.max(0, d.getTime() - 8 * 3600_000)).toISOString().slice(0, 10);     // PST approximation
 }
 /** The seed everybody shares on a given Los Angeles date. */
 export function dailySeed(laDate: string, salt = 'ucw-hunt'): number { return hashSeed(`${salt}:${laDate}`); }
@@ -1949,8 +1962,13 @@ export class TunnelDash {
   readonly plan: DashPlan;
   readonly fog: FogOfWar;
   readonly pos: XZ;
-  /** Floor height under the player (interpolated from the nearest nodes is overkill here: nearest target/start node y). */
+  /**
+   * Floor height under the player: blends from the last reached node's floor to the target's as the player
+   * closes in (continuous, so a recorded ghost never "teleports" vertically between nodes at different depths).
+   */
   y = 0;
+  private fromY = 0;
+  private legStartD = 1;
   yaw = 0;
   legIndex = 0;
   ms = 0;
@@ -1968,7 +1986,14 @@ export class TunnelDash {
     this.g = g; this.plan = plan; this.fog = new FogOfWar(g);
     const n = g.nodes.get(plan.startNode)!;
     this.pos = [n.pos[0], n.pos[1]];
-    this.y = n.y;
+    this.y = this.fromY = fin0(n.y);
+    this.beginLeg();
+  }
+
+  private beginLeg(): void {
+    const leg = this.leg, t = leg ? this.g.nodes.get(leg.targetNode) : undefined;
+    this.fromY = this.y;
+    this.legStartD = t ? Math.max(DASH.reachM + 1, Math.hypot(t.pos[0] - this.pos[0], t.pos[1] - this.pos[1])) : 1;
   }
 
   get done(): boolean { return this.finishedMs !== null; }
@@ -2031,13 +2056,16 @@ export class TunnelDash {
     const leg = this.leg;
     if (leg) {
       const t = this.g.nodes.get(leg.targetNode)!;
-      if (Math.hypot(t.pos[0] - this.pos[0], t.pos[1] - this.pos[1]) <= DASH.reachM) {
+      const dist = Math.hypot(t.pos[0] - this.pos[0], t.pos[1] - this.pos[1]);
+      this.y = lerp(this.fromY, fin0(t.y), clamp(1 - (dist - DASH.reachM) / (this.legStartD - DASH.reachM), 0, 1));
+      if (dist <= DASH.reachM) {
         const ms = Math.round(this.ms);
         this.splits.push(ms);
-        this.y = t.y;
+        this.y = fin0(t.y);
         const last = this.legIndex === this.plan.legs.length - 1;
         this.events.push({ kind: 'reached', leg, index: this.legIndex, ms, last });
         this.legIndex++;
+        this.beginLeg();
         if (last) { this.finishedMs = ms; this.events.push({ kind: 'finished', ms, medal: medalFor(ms, this.plan.medals) }); }
         else this.events.push({ kind: 'go', leg: this.leg! });
       }
@@ -2170,6 +2198,13 @@ export function parseC2SMini(raw: unknown): C2SMini | null {
   return out;
 }
 
+/** Highest score a hunt board can hold: `scavenger-hunt:<daily|free>:<stops>` -> stops * HUNT.stopPoints (0 for a malformed id). */
+export function huntBoardMaxScore(boardId: string): number {
+  const m = /^scavenger-hunt:[a-z0-9-]+:(\d{1,2})$/i.exec(boardId);
+  const stops = m ? Number(m[1]) : 0;
+  return stops >= 1 && stops <= HUNT.lengths[HUNT.lengths.length - 1]! ? stops * HUNT.stopPoints : 0;
+}
+
 /**
  * Sanity check of a submission. Point games: an integer within what the rules can possibly produce. Time
  * games: pass the course (the server looks it up / regenerates it from the board id) and the run goes through
@@ -2187,7 +2222,7 @@ export function validateSubmission(msg: Extract<C2SMini, { t: 'mini:submit' }>, 
   }
   if (msg.ghost !== undefined) return 'this board takes no ghost';
   if (!Number.isInteger(msg.score)) return 'score must be a whole number';
-  const max = a === 'free-throw' ? FREE_THROW_MAX_SCORE : a === 'home-run-derby' ? DERBY_MAX_SCORE : a === 'field-goal' ? FIELD_GOAL_MAX_SCORE : MINI_LIMITS.maxHuntScore;
+  const max = a === 'free-throw' ? FREE_THROW_MAX_SCORE : a === 'home-run-derby' ? DERBY_MAX_SCORE : a === 'field-goal' ? FIELD_GOAL_MAX_SCORE : huntBoardMaxScore(msg.boardId);
   if (msg.score > max) return 'score higher than the rules allow';
   return null;
 }

@@ -106,7 +106,7 @@ class TunnelDashMinigame extends BaseMinigame {
     this.mapBox.size = size; this.mapBox.minX = (minX + maxX) / 2 - size / 2; this.mapBox.minZ = (minZ + maxZ) / 2 - size / 2;
 
     this.ui.button('GLOW STICK', 'G', () => this.glow(), { primary: true });
-    this.ui.hint(this.standIn ? 'Run with WASD / arrows or drag  ·  the arrow points at the target, the tunnels do not' : 'Find the target; the map fills in as you explore');
+    this.ui.hint(this.standIn ? 'Run with WASD / arrows or drag  ·  the distance is a straight line, the tunnels are not' : 'Find the target; the map fills in as you explore');
     this.refreshHud();
     this.drawMap();
   }
@@ -244,7 +244,7 @@ class TunnelDashMinigame extends BaseMinigame {
     if (leg) {
       d.targetPos(this.tp);
       const m = Math.hypot(this.tp[0] - d.pos[0], this.tp[1] - d.pos[1]);
-      ui.center(`${Math.round(m)} m`, `${compassWord(d.pos, this.tp)}, straight line`);
+      ui.center(`${Math.round(m)} m`, `${compassWord(d.pos, this.tp)}, direct`);
     } else ui.center('Out!', 'Exit reached');
     ui.right(formatRunTime(plan.parMs), `Par${plan.variant === 'lights-out' ? ' · lights out' : ''} · ${d.glowLeft} sticks`);
     ui.status(this.status, 'plain');

@@ -33,8 +33,19 @@
 //      `crowd.dispose()` in exit(). seats = { x, y (floor), z, yaw }[] from the room layout.
 //   6. Stadium quests: `ambient.setGameDay({ stands: [...] })` when a stadium quest starts, `setGameDay(null)` after.
 //
-// BUDGET: students 2 draw calls, squirrels 1, birds 1, buses 2, particles <= 3, game day 2. update() allocates
-// nothing and costs O(active entities); 'phone' runs 6 students, 2 squirrels, 5 birds, 1 bus and no particles.
+//   7. Lifetime: one AmbientLife per zone. Do not call update() while an interior scene is active (nothing breaks if you
+//      do; it is just wasted work). dispose() frees every geometry/material and detaches `group`; it is idempotent.
+//
+// ROBUSTNESS (covered by tests/ambient/adversarial.test.ts): update() ignores a frame whose player position is not
+// finite, treats a NaN / negative dt as 0 and clamps dt to 0.1 s; a non-finite nowMs keeps the previous bus clock.
+// nextArrival()/busAtStop() default to the last frame's nowMs (the wall clock before the first update). The bus dwells at
+// the road point nearest the stop: 4-13 m from the served stops of zone 'ucla', up to ~30 m for across-the-street twins.
+//
+// BUDGET: students 2 draw calls, squirrels 1, birds 1, buses 1 (+1 headlight pools at night), particles <= 3, game day 2.
+// Measured in the harness (Bruin Walk, class-change rush): phone 5 calls / ~2.6k triangles, laptop 6 / ~12k,
+// desktop 6 / ~15k (9 with night + game day). update() allocates nothing and costs O(active entities): ~0.03 ms median,
+// < 1 ms p99 on a desktop CPU; trip planning is capped (<= 5 A* queries of <= 900 settled nodes per new trip).
+// 'phone' runs 6 students, 2 squirrels, 5 birds, 1 bus and no particles; pass budget: { students: 0 } to switch NPCs off.
 
 import * as THREE from 'three';
 import type { Poi, XZ, Zone } from '../../../shared/types.ts';

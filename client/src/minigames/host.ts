@@ -31,7 +31,10 @@ export interface MinigameHost {
   sfx(name: SfxName, opts?: SfxOpts): void;
   /** Cosmetic reward earned (id from ACTIVITIES[].rewards). Called at most once per id per browser profile. */
   reward(id: string): void;
-  /** The player left (result = the finished round, or null when abandoned). */
+  /**
+   * The player left. result = the finished round (left from the results card), the round so far with
+   * completed = false (left mid-play), or null (left from the rules card / countdown). Everything is already disposed.
+   */
   onExit(result: MiniResult | null): void;
   /** Optional online board. Without it everything works locally. */
   leaderboard?: {

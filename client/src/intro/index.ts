@@ -35,6 +35,11 @@
 //      1-3 and Esc work without it.
 //   4. Tips: on first proximity / first rain call tips.offer(id, { nowS: performance.now()/1000, inQuest: questActive || rushActive,
 //      busy: intro.active }) and pass a non-null result to showTip(game.ui.root, tip). Settings: tips.setEnabled(bool).
+//   5. Keys the module listens for on window (never while typing in an input): the skip key (Backspace by default, option
+//      `skipKey`, null = none) while a step chip is up - needed because pointer lock captures the mouse, so the Skip button
+//      cannot be clicked mid-play; 1-3 and Esc while the "What next?" card is open. Nothing else is bound.
+//   6. Robustness: feed()/update() ignore NaN / negative amounts and steps; hooks may call skip()/replay() re-entrantly;
+//      spawnShot() falls back to 16:9 for a NaN / zero aspect (canvas not laid out yet) and never returns NaN.
 //   Nothing is ever locked: the game keeps full control while the chip is up.
 
 import { IntroDirector, type DirectorOptions, type DoneReason, type IntroEvent, type IntroSignal } from './director.ts';
@@ -112,7 +117,7 @@ export class IntroExperience {
     this.director = new IntroDirector(o.director);
     const reduced = o.reducedMotion ?? prefersReducedMotion();
     const skipKey = o.skipKey === undefined ? 'Backspace' : o.skipKey;
-    this.chip = new IntroChip(o.root, { onSkip: () => this.skip() }, reduced, skipKey ? SKIP_KEY_LABEL[skipKey] ?? skipKey.replace(/^Key|^Digit/, '') : null);
+    this.chip = new IntroChip(o.root, { onSkip: () => this.skip() }, reduced, skipKey ? SKIP_KEY_LABEL[skipKey] ?? skipKey.replace(/^Key|^Digit/, '') : null, skipKey ? skipKey.replace(/^Key|^Digit/, '') : null);
     if (skipKey && typeof window !== 'undefined') {
       const onSkipKey = (e: KeyboardEvent): void => {
         if (e.code !== skipKey || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
