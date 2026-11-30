@@ -20,6 +20,8 @@ import {
   fillSurfaceAttributes, ringArea, setCampusAttributes,
   type CampusVertexBuffers, type FacadeStyle, type WallSegment,
 } from './index.ts';
+import { hash01 } from './noise.ts';
+import { FRAGMENT_PARS } from './shaders.ts';
 
 const params = new URLSearchParams(location.search);
 const preset = (['phone', 'laptop', 'desktop'].includes(params.get('preset') ?? '') ? params.get('preset') : 'laptop') as QualityPreset;
@@ -371,11 +373,55 @@ async function main(): Promise<void> {
   frame();
 
   (window as unknown as Record<string, unknown>).__materials = {
-    setView, setCamera, setNight, setWet,
+    setView, setCamera, setNight, setWet, gpuHashCheck,
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames, atlasMs, buildings: slice.length, preset }),
     dispose: () => { buildingGeom.dispose(); surfaceGeom.dispose(); mats.dispose(); controls.dispose(); renderer.dispose(); },
   };
   document.body.dataset.ready = '1';
+}
+
+/**
+ * GPU self-test: evaluates the shader's campusHash on a 32 x 32 grid of (col, row) cells (negative indices
+ * included) for a few seeds / salts, reads the 24-bit results back and compares them with the CPU hash01.
+ * Returns the number of mismatching cells (0 = the CPU reference and the GPU agree bit for bit).
+ */
+function gpuHashCheck(): { cells: number; mismatches: number } {
+  const N = 32;
+  const rt = new THREE.WebGLRenderTarget(N, N, { depthBuffer: false, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uSeed: { value: 0 }, uSalt: { value: 0 } },
+    vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: `${FRAGMENT_PARS}
+      uniform float uSeed; uniform float uSalt;
+      void main() {
+        vec2 c = floor(gl_FragCoord.xy) - vec2(11.0, 5.0);
+        float v = campusHash(c.x, c.y, uSeed, uSalt) * 16777216.0;
+        gl_FragColor = vec4(floor(v / 65536.0), mod(floor(v / 256.0), 256.0), mod(v, 256.0), 255.0) / 255.0;
+      }`,
+  });
+  const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
+  quad.frustumCulled = false;
+  const cam = new THREE.Camera();
+  const buf = new Uint8Array(N * N * 4);
+  let mismatches = 0, cells = 0;
+  const prevTone = renderer.toneMapping;
+  renderer.toneMapping = THREE.NoToneMapping;
+  for (const [seed, salt] of [[0, 0], [1, 1], [51234, 9], [65535, 11], [200 * 256 + 37, 2]]) {
+    mat.uniforms.uSeed.value = seed; mat.uniforms.uSalt.value = salt;
+    renderer.setRenderTarget(rt);
+    renderer.render(quad, cam);
+    renderer.readRenderTargetPixels(rt, 0, 0, N, N, buf);
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+      const o = (y * N + x) * 4;
+      const gpu = buf[o] * 65536 + buf[o + 1] * 256 + buf[o + 2];
+      if (gpu !== hash01(x - 11, y - 5, seed, salt) * 16777216) mismatches++;
+      cells++;
+    }
+  }
+  renderer.setRenderTarget(null);
+  renderer.toneMapping = prevTone;
+  rt.dispose(); mat.dispose(); quad.geometry.dispose();
+  return { cells, mismatches };
 }
 
 /** Paint the albedo atlas into a 2D canvas overlay (bottom row of the texture at the bottom). */

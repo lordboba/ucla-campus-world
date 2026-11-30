@@ -103,7 +103,7 @@ export function createSwingBot(opts: SwingBotOptions): SwingBot {
         if (!s.grounded && s.wall === 0) {
           const el = speed > 1 ? Math.asin(Math.max(-1, Math.min(1, s.vy / speed))) : 0;
           if (s.vy > 0 && ahead > 0 && el > 0.5 && fwd > 3) hold = false;      // rising in front of the anchor: launch
-          if (s.attachAge > 1.2 && fwd < -3) hold = false;                       // swinging back: let go
+          if (s.attachAge > 0.4 && fwd < -2) hold = false;                       // swinging back / whipped around the anchor: let go
           if (s.attachAge > 1.0 && speed < 2.5 && s.stallT <= 0) hold = false;   // dangling
           if (ahead > 0 && Math.hypot(s.x - s.ax, s.z - s.az) > dist) hold = false; // would overshoot the target
         } else if (s.grounded && s.attachAge > 0.5) hold = false;               // touched down: start over

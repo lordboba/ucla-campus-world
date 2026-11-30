@@ -5,7 +5,7 @@ import {
 } from '../../src/landmarks/_venue_index.ts';
 import type { XZ } from '../../../shared/types.ts';
 import { pointInRing } from '../../src/landmarks/_venue_math.ts';
-import { QUALITIES, boxInside, building, contractProblems, geometryHash, meshCount, pois, solidContaining, ucla } from './_data.ts';
+import { QUALITIES, groupBox, boxInside, building, contractProblems, geometryHash, meshCount, pois, solidContaining, ucla } from './_data.ts';
 
 const input = (q = 'desktop' as const) => drakeInputFrom(ucla.buildings, pois, q);
 const footprint = building(ucla, DRAKE_BUILDING_ID).footprint;
@@ -178,5 +178,20 @@ describe('Drake Stadium model', () => {
     expect(a.update).toBeTypeOf('function');
     a.update!(0.016, 2);
     a.dispose(); b.dispose(); a.dispose();
+  });
+});
+
+describe('drake: gameplay data does not depend on the quality preset', () => {
+  it('solids, plaque and surfaceAt agree between phone, laptop and desktop', () => {
+    const ms = QUALITIES.map(q => createDrakeStadium(drakeInputFrom(ucla.buildings, pois, q)));
+    const ref = ms[2];
+    const box = groupBox(ref);
+    for (const m of ms) {
+      expect(JSON.stringify(m.solids)).toBe(JSON.stringify(ref.solids));
+      expect(m.plaque).toEqual(ref.plaque);
+      expect(m.lodDistance).toBe(ref.lodDistance);
+      for (let x = box.min.x - 5; x <= box.max.x + 5; x += 9.7) for (let z = box.min.z - 5; z <= box.max.z + 5; z += 9.7) expect(m.surfaceAt!(x, z)).toBe(ref.surfaceAt!(x, z));
+    }
+    for (const m of ms) m.dispose();
   });
 });

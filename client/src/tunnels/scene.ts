@@ -101,7 +101,7 @@ export class TunnelScene implements GameScene {
   private markerDoneMat = new THREE.MeshBasicMaterial({ color: 0x2f7d6b, toneMapped: false });
   private playerY = 0;
   private px = 0; private pz = 0;
-  private time = 0; private tick = 0; private pending = 0;
+  private time = 0; private tick = 0; private pending = 0; private streamTick = 0;
   private lastLocKey = '';
   private active = false;
   private overlay: HTMLElement | null = null;
@@ -192,7 +192,9 @@ export class TunnelScene implements GameScene {
     const floor = this.layout.floorAt(playerX, playerZ, this.playerY);
     if (Number.isFinite(floor)) this.playerY = floor;
     this.time += dt;
-    this.pending = this.streamer.update(playerX, playerZ);
+    // streaming: check a few times a second, or every frame while builds are queued (one cluster per frame)
+    this.streamTick -= dt;
+    if (this.pending > 0 || this.streamTick <= 0) { this.streamTick = 0.2; this.pending = this.streamer.update(playerX, playerZ); }
     this.pool.update(dt, playerX, this.playerY, playerZ, this.streamer.loaded.values());
     this.steam?.update(dt, playerX, playerZ, this.streamer.loaded.values());
     // flickering bulbs near the player

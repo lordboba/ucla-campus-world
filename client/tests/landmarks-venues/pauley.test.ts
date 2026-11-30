@@ -86,3 +86,18 @@ describe('Pauley Pavilion model', () => {
     m.dispose();
   });
 });
+
+describe('pauley: gameplay data does not depend on the quality preset', () => {
+  it('solids, plaque and surfaceAt agree between phone, laptop and desktop', () => {
+    const ms = QUALITIES.map(q => createPauleyPavilion(pauleyInputFrom(ucla.buildings, pois, q)));
+    const ref = ms[2];
+    const box = groupBox(ref);
+    for (const m of ms) {
+      expect(JSON.stringify(m.solids)).toBe(JSON.stringify(ref.solids));
+      expect(m.plaque).toEqual(ref.plaque);
+      expect(m.lodDistance).toBe(ref.lodDistance);
+      for (let x = box.min.x - 5; x <= box.max.x + 5; x += 9.7) for (let z = box.min.z - 5; z <= box.max.z + 5; z += 9.7) expect(m.surfaceAt!(x, z)).toBe(ref.surfaceAt!(x, z));
+    }
+    for (const m of ms) m.dispose();
+  });
+});

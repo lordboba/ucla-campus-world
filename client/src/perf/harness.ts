@@ -72,7 +72,7 @@ const TREES = 300;
 const trunkGeo = new THREE.CylinderGeometry(0.25, 0.35, 3, 6).translate(0, 1.5, 0);
 const crownGeo = new THREE.IcosahedronGeometry(2.2, 1).translate(0, 4.6, 0);
 const trunkMat = new THREE.MeshStandardMaterial({ color: 0x6b4a32, roughness: 1 });
-const crownMat = new THREE.MeshStandardMaterial({ color: 0x3f7a3a, roughness: 0.9, flatShading: true });
+const crownMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }); // tint comes from the instance colour
 const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, TREES);
 const crowns = new THREE.InstancedMesh(crownGeo, crownMat, TREES);
 disposables.push(trunkGeo, crownGeo, trunkMat, crownMat, trunks, crowns);
@@ -90,7 +90,7 @@ disposables.push(trunkGeo, crownGeo, trunkMat, crownMat, trunks, crowns);
     q.setFromAxisAngle(up, rand() * Math.PI * 2);
     m.compose(p, q, s);
     trunks.setMatrixAt(i, m); crowns.setMatrixAt(i, m);
-    crowns.setColorAt(i, tint.setHSL(0.27 + rand() * 0.08, 0.45, 0.28 + rand() * 0.12));
+    crowns.setColorAt(i, tint.setHSL(0.27 + rand() * 0.08, 0.5, 0.2 + rand() * 0.1));
   }
   trunks.castShadow = crowns.castShadow = true;
   crowns.receiveShadow = true;

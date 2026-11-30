@@ -76,6 +76,7 @@ export class TraversalWorldIndex implements TraversalWorld {
   }
 
   addAnchor(x: number, y: number, z: number, kind: AnchorKind, prism = -1): number {
+    if (!(isFinite(x) && isFinite(y) && isFinite(z))) return -1; // broken source data: no anchor
     const index = this.anchors.push({ x, y, z, kind, prism }) - 1;
     this.anchorGrid.insertBox(index, x, z, x, z);
     return index;

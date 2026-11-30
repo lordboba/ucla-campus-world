@@ -16,7 +16,7 @@ let stepWallContact = false;
 let payingOut = false;
 
 /** Counters for tests / the dev harness (not part of the simulation state). */
-export const traversalDebug = { reverts: 0, nanResets: 0 };
+export const traversalDebug = { reverts: 0, nanResets: 0, unsticks: 0 };
 
 const damp = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 function wrapAngle(a: number): number {
@@ -43,6 +43,7 @@ export function stepTraversalInto(out: TraversalState, state: TraversalState, in
 /** Attach the line to anchor `id` of the world (used by the step on a grapple press; exported for tests / tools). */
 export function attachTo(s: TraversalState, world: TraversalWorld, id: number): void {
   const a = world.anchors[id];
+  if (!a || !(isFinite(a.x) && isFinite(a.y) && isFinite(a.z))) return; // unknown / broken anchor: ignore
   const dx = s.x - a.x, dy = s.y + T.HAND - a.y, dz = s.z - a.z;
   const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
   s.attached = true; s.anchorId = id;
@@ -69,7 +70,10 @@ function release(s: TraversalState, hop: boolean): void {
   if (sp > T.BOOST_MIN_SPEED && s.vy > 0) {
     // well-timed release: rising at a good launch angle
     const el = Math.asin(Math.min(1, s.vy / sp));
-    const q = 1 - Math.abs(el - T.BOOST_ANGLE) / T.BOOST_WINDOW;
+    // the boost rewards a real swing: it fades in with the time spent on the line, so tapping the button
+    // while rising cannot be used to multiply speed
+    const held = (s.attachAge - T.BOOST_MIN_HOLD) / T.BOOST_FULL_HOLD;
+    const q = (1 - Math.abs(el - T.BOOST_ANGLE) / T.BOOST_WINDOW) * (held < 0 ? 0 : held > 1 ? 1 : held);
     if (q > 0) {
       const b = 1 + T.BOOST_GAIN * q;
       s.vx *= b; s.vy = s.vy * b + T.BOOST_LIFT * q; s.vz *= b;
@@ -177,6 +181,38 @@ function guard(s: TraversalState, world: TraversalWorld, px: number, py: number,
     if (s.wall !== 0) { s.wall = 0; s.wallCooldown = T.WALL_COOLDOWN; }
     traversalDebug.reverts++;
   }
+}
+
+/**
+ * A state handed in from outside (spawn point, teleport, zone data change) may sit inside a solid, where the
+ * guard above would otherwise pin it forever. Move it out: sideways when it is just inside a wall, else onto the roof.
+ */
+function unstick(s: TraversalState, world: TraversalWorld): void {
+  let pi = prismContaining(world, s.x, s.y, s.z, T.HEIGHT, 1e-3);
+  if (pi < 0) return;
+  traversalDebug.unsticks++;
+  const b = world.bounds;
+  let p = world.prisms[pi];
+  nearestEdge(p, s.x, s.z);
+  const d = Math.sqrt(nearest.d2);
+  if (d < 2 && d > 1e-6) {
+    const k = (d + T.RADIUS + 0.01) / d;
+    const cx = s.x + (nearest.x - s.x) * k, cz = s.z + (nearest.z - s.z) * k;
+    const g = world.groundAt(cx, cz), cy = s.y > g ? s.y : g;
+    if (cx > b.minX + 0.5 && cx < b.maxX - 0.5 && cz > b.minZ + 0.5 && cz < b.maxZ - 0.5 && prismContaining(world, cx, cy, cz, T.HEIGHT, 1e-3) < 0) {
+      s.x = cx; s.y = cy; s.z = cz;
+      return;
+    }
+  }
+  // onto the roof (and onto whatever is stacked on it)
+  for (let i = 0; i < 8 && pi >= 0; i++) {
+    p = world.prisms[pi];
+    s.y = p.top;
+    pi = prismContaining(world, s.x, s.y, s.z, T.HEIGHT, 1e-3);
+  }
+  s.vx = 0; s.vy = 0; s.vz = 0;
+  s.grounded = true; s.wall = 0; s.rollT = 0; s.launched = false; s.airT = 0;
+  if (s.attached) { s.attached = false; s.anchorId = -1; s.taut = false; s.releaseSeq++; }
 }
 
 function land(s: TraversalState, impact: number): void {
@@ -455,11 +491,12 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
   let dt = dtIn;
   if (!(dt > 0)) dt = 0;
   if (dt > T.MAX_DT) dt = T.MAX_DT;
+  if (dt === 0) return; // nothing happens, and a button press seen now is still a press on the next real step
   const jumpHeld = !!input.jump, grappleHeld = !!input.grapple;
   const jumpPressed = jumpHeld && !s.prevJump, grapplePressed = grappleHeld && !s.prevGrapple;
   s.prevJump = jumpHeld; s.prevGrapple = grappleHeld;
-  if (dt === 0) return;
   const bx = s.x, by = s.y, bz = s.z;
+  unstick(s, world);
   s.time += dt;
   if (s.grappleCooldown > 0) s.grappleCooldown -= dt;
   if (s.wallCooldown > 0) s.wallCooldown -= dt;

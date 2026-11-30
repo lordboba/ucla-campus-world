@@ -51,6 +51,21 @@
 //      Press = fire at the best anchor (keeps looking while held if none is in reach), hold = stay attached,
 //      release = launch. Keyboard: hold Q / right mouse to swing, Space = jump (or release with a hop), Shift = run.
 //
+// Things an integrator should know without reading the internals:
+//   - Zone bounds come from zone.bounds (override with opts.bounds); the player is held 0.5 m inside them.
+//   - Any position may be handed in (spawn, server correction, door exit): a state that sits inside a solid is
+//     moved out on the next step (sideways when < 2 m inside a wall, otherwise onto that roof) and a non-finite
+//     state is reset to finite numbers. traversalDebug counts these (unsticks / nanResets / reverts) for a dev HUD;
+//     in normal play all three stay at 0.
+//   - dt is clamped to 0.1 s per call and dt <= 0 / NaN is a no-op that keeps button presses pending. Use
+//     TraversalDriver (fixed 1/60 ticks, at most 6 per frame) rather than calling stepTraversal with frame dt.
+//   - stepTraversal() allocates the returned state; per frame use TraversalDriver or stepTraversalInto(s, s, ...).
+//   - The release boost (state.lastBoost > 1) needs >= 0.15 s on the line, full after 0.45 s: taps give none.
+//   - Prisms are flat-topped (roofShape is ignored) and trees are anchors only, not solids; tree-top height is
+//     opts.treeHeight (7.5 m) above the terrain.
+//   - GrappleLineRenderer: setLocal()/setRemote() must be called every frame while a line exists (a line that is
+//     not refreshed retracts in 0.16 s); at most maxLines (24) lines, extra ones are skipped. 2 draw calls total.
+//
 // Dev harness: client/harness/traversal.html (vite dev server), window.__trav.
 export { TRAVERSAL, createInput, createState, copyState } from './types.ts';
 export type { Anchor, AnchorKind, Prism, TraversalBounds, TraversalInput, TraversalState, TraversalWorld, WallMode } from './types.ts';

@@ -2,8 +2,12 @@
 //
 //   npm run classrooms           full run; every HTTP response is cached under data/raw/, so reruns are offline
 //   npm run classrooms:match     only re-run the OSM building matching on the existing classrooms.json
+//   npx tsx src/classrooms.ts --soc-detail-only   (with NODE_USE_ENV_PROXY=1) only (re)apply source 5 to the existing classrooms.json; placement, photos and
+//                                world/ucla.json are not touched
 //   flags: --refresh (ignore page cache)  --no-photos (skip photo download/conversion)
 //          --prune-photos (delete client/public/photos/*.webp that no classroom references any more)
+//          --no-soc-detail (skip source 5, keep its fields from the previous classrooms.json)
+//          --soc-offline (source 5 from the cache only)  --soc-max-requests=N (stop after N requests; rerun resumes)
 //
 // Placement (the last step of both modes) - contract in shared/types.ts next to Classroom:
 //   building : data/classroom-overrides.json (documented exceptions) -> generic OSM matcher (classrooms-lib.ts);
@@ -18,7 +22,9 @@
 //   1. registrar general assignment classroom inventory (room, capacity, type)
 //   2. registrar building list (abbreviation -> name)
 //   3. Schedule of Classes ClassroomGridSearch (entity-encoded JSON list of every schedulable room)
-//   4. dts.ucla.edu classroom pages (photo, capacity, equipment)
+//   4. dts.ucla.edu classroom pages (photo, capacity, equipment) - general assignment rooms only
+//   5. Schedule of Classes ClassroomDetail pages (capacity, owner label, characteristics) for the rooms that are
+//      not general assignment - see classrooms-soc.ts. No photos are published for those rooms.
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
@@ -29,14 +35,16 @@ import sharp from 'sharp';
 import type { Classroom, ClassroomFile } from '../../shared/types.ts';
 import {
   CODE_MERGE, EXTRA_BUILDING_NAMES, SKIP_CODES, cleanBuildingName, deriveFloor,
-  extractOptionsJson, makeClassroomId, normalizeName, parseDtsSlug, parseGaRoomName, parseGridEntry,
+  SOC_DETAIL_BASE, extractOptionsJson, makeClassroomId, normalizeName, parseDtsSlug, parseGaRoomName, parseGridEntry,
 } from './classrooms-lib.ts';
+import { enrichFromSocDetail, reuseSocFields, type SocReport } from './classrooms-soc.ts';
 import { applyPlacement, orderClassroom, placePublishedClassrooms, printPlacement, writeClassroomFile } from './placement.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const RAW = path.join(ROOT, 'data/raw');
 const PAGES = path.join(RAW, 'pages');
 const DTS_DIR = path.join(RAW, 'dts');
+const SOC_DIR = path.join(RAW, 'soc-detail');
 const PHOTO_RAW = path.join(RAW, 'photos');
 const PHOTO_OUT = path.join(ROOT, 'client/public/photos');
 const OUT_FILE = path.join(ROOT, 'client/public/world/classrooms.json');
@@ -48,6 +56,39 @@ const SRC_BUILDINGS = 'https://registrar.ucla.edu/faculty-staff/classrooms-and-s
 const SRC_GRID = 'https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch';
 const SRC_DTS = 'https://dts.ucla.edu/classroom-search';
 const DTS_ORIGIN = 'https://dts.ucla.edu';
+const SRC_SOC_DETAIL = SOC_DETAIL_BASE;
+
+/**
+ * What UCLA publishes on the allowed hosts for rooms outside the general assignment inventory (checked live
+ * 2026-11-30). Capacity / owner label come from source 5; there is no photo source, so those rooms have none.
+ */
+const DEPARTMENTAL_ROOM_MEDIA = {
+  published: false,
+  photos: { published: false },
+  capacity: { published: true, source: `${SOC_DETAIL_BASE}?term=<term>&classroom=<room>`, counts: 'see socDetail in this report' },
+  checkedAt: '2026-11-30',
+  checked: [
+    'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=LAW+++++%7C++01347++',
+    'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=ANDERSON%7C+G00304++',
+    'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=MELNITZ+%7C++01409++',
+    'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=MOORE+++%7C++03027++',
+    'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=27W&classroom=ENGR+IV+%7C++38138++',
+    'https://dts.ucla.edu/classroom-search',
+    'https://dts.ucla.edu/classroom/law-1347',
+    'https://dts.ucla.edu/classroom/melnitz-1409',
+    'https://dts.ucla.edu/classroom/anderson-g304',
+    'https://dts.ucla.edu/classroom/moore-3027',
+    'https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling',
+    'https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/general-assignment-classroom-inventory',
+  ],
+  note: 'No photos of departmental (non general assignment) classrooms are published on the allowed hosts: '
+    + 'the SOC ClassroomDetail pages carry a single <img> (the Registrar logo); dts.ucla.edu/classroom-search lists '
+    + 'exactly the 190 general assignment rooms and /classroom/<slug> is HTTP 404 for the four departmental rooms tried '
+    + '(control /classroom/moore-100 is 200); the registrar inventory page has 190 rows, no room images, and says '
+    + 'details and photos of each classroom are maintained by IT Services. "published: false" refers to photos / media. '
+    + 'Capacity and an owner label ARE published per room and term on the SOC ClassroomDetail pages, only for rooms '
+    + 'with a class scheduled in that term; they are ingested as source 5 (section socDetail).',
+};
 
 const MAX_PHOTOS = 4;
 const PHOTO_WIDTH = 960;
@@ -59,6 +100,13 @@ const REFRESH = args.has('--refresh');
 const MATCH_ONLY = args.has('--match-only');
 const NO_PHOTOS = args.has('--no-photos');
 const PRUNE_PHOTOS = args.has('--prune-photos');
+const SOC_ONLY = args.has('--soc-detail-only');
+const NO_SOC = args.has('--no-soc-detail');
+const SOC_OFFLINE = args.has('--soc-offline');
+const SOC_MAX = (() => {
+  const a = [...args].find((x) => x.startsWith('--soc-max-requests='));
+  return a ? parseInt(a.split('=')[1], 10) : undefined;
+})();
 
 let lastRequest = 0;
 let networkRequests = 0;
@@ -227,10 +275,51 @@ function buildFeatures(listing: DtsListing | undefined, detail: DtsDetail | unde
   return out;
 }
 
+// ---------------------------------------------------------------- source 5 + report helpers
+
+function totalsOf(list: Classroom[]) {
+  return {
+    classrooms: list.length,
+    buildings: new Set(list.map((c) => c.buildingCode)).size,
+    generalAssignment: list.filter((c) => c.generalAssignment).length,
+    withCapacity: list.filter((c) => c.capacity !== undefined).length,
+    withCapacityNotGeneralAssignment: list.filter((c) => !c.generalAssignment && c.capacity !== undefined).length,
+    withType: list.filter((c) => c.type).length,
+    withFeatures: list.filter((c) => c.features.length).length,
+    withPhotos: list.filter((c) => c.photos.length).length,
+  };
+}
+
+async function runSocDetail(classrooms: Classroom[], gridHtml: string): Promise<SocReport> {
+  const rep = await enrichFromSocDetail(classrooms, {
+    gridHtml, cacheDir: SOC_DIR, fetch: politeFetch, offline: SOC_OFFLINE, maxRequests: SOC_MAX, log: (m) => console.log(m),
+  });
+  console.log(`SOC detail: ${rep.roomsQueried} rooms queried; in use ${rep.inUse} (capacity ${rep.withCapacity}, zero capacity ${rep.zeroCapacity.length}, label ${rep.withLabel}, characteristics ${rep.withFeatures}); not in use in any term ${rep.notInUseInAnyTerm.length}; incomplete ${rep.incomplete.length}; requests ${rep.requests.network} network / ${rep.requests.fromCache} cached / ${rep.requests.failed} failed`);
+  return rep;
+}
+
+/** --soc-detail-only: source 5 on the published file; ids, placement and photos stay as they are. */
+async function socOnly() {
+  const file = JSON.parse(await readFile(OUT_FILE, 'utf8')) as ClassroomFile;
+  const gridHtml = await cachedText(SRC_GRID, path.join(PAGES, 'grid.html'));
+  const socDetail = await runSocDetail(file.classrooms, gridHtml);
+  const sources = file.sources.includes(SRC_SOC_DETAIL) ? file.sources : [...file.sources, SRC_SOC_DETAIL];
+  await writeClassroomFile({ ...file, generatedAt: new Date().toISOString(), sources, classrooms: file.classrooms.map(orderClassroom) });
+  const rep = existsSync(REPORT_FILE) ? JSON.parse(await readFile(REPORT_FILE, 'utf8')) : {};
+  rep.generatedAt = new Date().toISOString();
+  rep.totals = { ...rep.totals, ...totalsOf(file.classrooms) };
+  rep.socDetail = socDetail;
+  rep.departmentalRoomMedia = DEPARTMENTAL_ROOM_MEDIA;
+  await writeFile(REPORT_FILE, JSON.stringify(rep, null, 2) + '\n');
+  console.log(`classrooms: ${rep.totals.classrooms}; with capacity ${rep.totals.withCapacity} (${rep.totals.withCapacityNotGeneralAssignment} not GA); with photos ${rep.totals.withPhotos}`);
+  console.log(`wrote ${path.relative(ROOT, OUT_FILE)} and ${path.relative(ROOT, REPORT_FILE)}`);
+}
+
 // ---------------------------------------------------------------- main
 
 async function main() {
   if (MATCH_ONLY) { printPlacement(await placePublishedClassrooms()); return; }
+  if (SOC_ONLY) { await socOnly(); return; }
   await mkdir(PAGES, { recursive: true });
 
   // -- sources 1-3
@@ -316,6 +405,15 @@ async function main() {
     photoJobs.push({ room: c, urls });
   }
 
+  // source 5: Schedule of Classes ClassroomDetail (rooms that are not general assignment)
+  let socDetail: SocReport | { skipped: true; reusedFromPreviousRun: number };
+  if (NO_SOC) {
+    const prev = existsSync(OUT_FILE) ? (JSON.parse(await readFile(OUT_FILE, 'utf8')) as ClassroomFile).classrooms : [];
+    socDetail = { skipped: true, reusedFromPreviousRun: reuseSocFields([...rooms.values()], prev) };
+  } else {
+    socDetail = await runSocDetail([...rooms.values()].sort((a, b) => a.id.localeCompare(b.id, 'en', { numeric: true })), gridHtml);
+  }
+
   // -- photos
   let photoCount = 0; let photoBytes = 0; let roomsWithPhotos = 0; let photoFailures = 0; let photosReused = 0;
   if (!NO_PHOTOS) {
@@ -384,7 +482,7 @@ async function main() {
   const { stats: match, offCampus } = await applyPlacement(classrooms);
   const ordered: Classroom[] = classrooms.map(orderClassroom);
   await writeClassroomFile({
-    generatedAt: new Date().toISOString(), sources: [SRC_GA, SRC_BUILDINGS, SRC_GRID, SRC_DTS], classrooms: ordered,
+    generatedAt: new Date().toISOString(), sources: [SRC_GA, SRC_BUILDINGS, SRC_GRID, SRC_DTS, SRC_SOC_DETAIL], classrooms: ordered,
     ...(offCampus.length ? { offCampus } : {}),
   });
 
@@ -398,14 +496,12 @@ async function main() {
       gaNotInGrid: gaNew, dtsNotInGridOrGa: dtsNew,
     },
     totals: {
-      classrooms: ordered.length,
-      buildings: new Set(ordered.map((c) => c.buildingCode)).size,
-      generalAssignment: ordered.filter((c) => c.generalAssignment).length,
-      withCapacity: ordered.filter((c) => c.capacity !== undefined).length,
-      withFeatures: ordered.filter((c) => c.features.length).length,
+      ...totalsOf(ordered),
       capacityConflictsRegistrarVsDts: capacityConflicts,
     },
     photos: { rooms: roomsWithPhotos, count: photoCount, bytes: photoBytes, failures: photoFailures, reusedWithoutDownload: photosReused, skipped: NO_PHOTOS },
+    socDetail,
+    departmentalRoomMedia: DEPARTMENTAL_ROOM_MEDIA,
     networkRequests,
     coverage: match.coverage,
     match,

@@ -10,7 +10,7 @@
 import type { Building, Poi, XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } from './types.ts';
-import { Frame, clamp, distToRing, fitCircleTrimmed, pointInRing, principalAxis, ringBBox, ringCentroid } from './_venue_math.ts';
+import { Frame, clamp, distToRing, finiteRing, fitCircleTrimmed, pointInRing, principalAxis, ringBBox, ringCentroid } from './_venue_math.ts';
 import { assembleVenue, boxSolid, GeomBuilder, lightTower, makeBuilders, mixHex, wallSolid, type FlagSpec, type V3, type VenueStats } from './_venue_geom.ts';
 
 export const DRAKE_ID = 'drake-stadium';
@@ -67,7 +67,7 @@ function ovalLocal(t: TrackGeometry, r: number, s: number, out: XZ): XZ {
  * line is at the south end of the west straight, in front of the grandstand). Pure; pass `out` to avoid allocation.
  */
 export function trackPoint(t: TrackGeometry, lane: number, s: number, out: XZ = [0, 0]): XZ {
-  ovalLocal(t, laneMeasureRadius(t, lane), s, out);
+  ovalLocal(t, laneMeasureRadius(t, lane), s === s ? s : 0, out);
   const u = out[0], v = out[1];
   out[0] = t.frame.x(u, v); out[1] = t.frame.z(u, v);
   return out;
@@ -77,7 +77,7 @@ export function trackPoint(t: TrackGeometry, lane: number, s: number, out: XZ = 
 export function laneAt(t: TrackGeometry, x: number, z: number): number {
   const u = t.frame.u(x, z), v = t.frame.v(x, z), h = t.straight / 2;
   const r = Math.abs(v) <= h ? Math.abs(u) : Math.hypot(u, Math.abs(v) - h);
-  if (r < t.innerRadius || r >= t.outerRadius) return 0;
+  if (!(r >= t.innerRadius) || r >= t.outerRadius) return 0;   // also rejects NaN
   return Math.min(t.lanes, 1 + Math.floor((r - t.innerRadius) / t.laneWidth));
 }
 
@@ -87,7 +87,9 @@ function defaultTrack(centre: XZ, lanes: number): TrackGeometry {
 
 /** Recover the oval from the mapped outer outline of the track (pure). */
 export function fitTrack(ring: readonly XZ[] | null | undefined, fallbackCentre: XZ = [0, 0], lanes = DRAKE_LANES): TrackGeometry {
-  if (!ring || ring.length < 12) return defaultTrack(fallbackCentre, lanes);
+  lanes = Number.isFinite(lanes) ? Math.max(1, Math.floor(lanes)) : DRAKE_LANES;
+  if (!Number.isFinite(fallbackCentre[0]) || !Number.isFinite(fallbackCentre[1])) fallbackCentre = [0, 0];
+  if (!ring || !finiteRing(ring, 12)) return defaultTrack(fallbackCentre, lanes);
   const ax = principalAxis(ring), c = ringCentroid(ring);
   const f0 = new Frame(c[0], c[1], ax[1], -ax[0]);
   const local = ring.map(p => f0.toLocal(p[0], p[1]));
@@ -149,14 +151,14 @@ function ovalRing(t: TrackGeometry, r: number, seg: number): XZ[] {
 export function drakeLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>): DrakeLayout {
   const building: Building | undefined = input.buildings.find(b => b.id === DRAKE_BUILDING_ID) ?? input.buildings.find(b => b.kind === 'stadium') ?? input.buildings[0];
   const trackPoi = input.pois.find(p => p.id === DRAKE_TRACK_ID) ?? input.pois.filter(p => p.kind === 'track' && p.ring && p.ring.length >= 12).sort((a, b) => b.ring!.length - a.ring!.length)[0];
-  const trackRing = trackPoi?.ring ?? null;
-  const centre: XZ = building ? building.centroid : [0, 0];
+  const trackRing = finiteRing(trackPoi?.ring, 12);
+  const centre: XZ = building && Number.isFinite(building.centroid[0]) && Number.isFinite(building.centroid[1]) ? building.centroid : [0, 0];
   const track = fitTrack(trackRing, centre);
   const f = track.frame;
   const R = track.outerRadius, h = track.straight / 2;
 
   let footprint: XZ[];
-  if (building && building.footprint.length >= 4) footprint = building.footprint;
+  if (building && finiteRing(building.footprint, 4)) footprint = building.footprint;
   else {
     // No mapped outline: an oval 6 m outside the track with a 26 m deep stand bay on the west side.
     const oval = ovalRing(track, R + 6, 12);
@@ -336,7 +338,10 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
   const st = L.stations.filter((_, i) => i % D.stationStride === 0);
   const tierD = L.standMaxDepth / D.tiers;
   const U = (d: number): number => sd * (L.standFront + d);
-  let backTop = 0, midV = 0, midDepth = 0;
+  // the press box sits on the deepest bay (taken from the layout so it is the same for every preset)
+  const deepest = L.stations.reduce((m, q) => (q.depth > m.depth ? q : m), L.stations[0] ?? { v: 0, depth: 0 });
+  const midV = deepest.v, midDepth = deepest.depth;
+  let backTop = 0;
   if (L.standMaxDepth > 3) {
     const count = (i: number): number => {
       const dmin = Math.min(st[i].depth, st[i + 1].depth);
@@ -357,8 +362,7 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
       }
       const dBack = n * tierD, yTop = standHeight((n - 0.5) * tierD) + 1.1;
       sb.quad([U(dBack), 0, va], [U(dBack), 0, vb], [U(dBack), yTop, vb], [U(dBack), yTop, va], C.wall);
-      solids.push(wallSolid(f.toZone(U(dBack + 0.3), va), f.toZone(U(dBack + 0.3), vb), 0.6, 0, yTop));
-      if (yTop > backTop) { backTop = yTop; midV = 0.5 * (va + vb); midDepth = dBack; }
+      if (yTop > backTop) backTop = yTop;
       // end walls where the neighbouring bay is shorter
       for (const [k, vv] of [[i - 1, va], [i + 1, vb]] as const) {
         const m = k >= 0 && k < st.length - 1 ? count(k) : 0;
@@ -366,7 +370,6 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
           const y = standHeight((j + 0.5) * tierD);
           sb.quad([U(j * tierD), 0, vv], [U((j + 1) * tierD), 0, vv], [U((j + 1) * tierD), y, vv], [U(j * tierD), y, vv], C.concrete);
         }
-        if (n - m >= 3) solids.push(wallSolid(f.toZone(U(m * tierD), vv), f.toZone(U(n * tierD), vv), 0.4, 0, standHeight(n * tierD)));
       }
       // aisle stairs every few bays
       if (i % Math.max(1, Math.round(12 / (vb - va))) === 0) {
@@ -380,6 +383,19 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
     lb.quad([U(pd) - sd * 0.03, py + 1.1, midV - 14], [U(pd) - sd * 0.03, py + 1.1, midV + 14], [U(pd) - sd * 0.03, py + 2.9, midV + 14], [U(pd) - sd * 0.03, py + 2.9, midV - 14], 0x23364a);
     solids.push(boxSolid(f, U(pd + 2.5), midV, 5, 30, py, py + 4));
     G([U(pd + 2.5), py + 3.95, midV - 15]); G([U(pd + 2.5), py + 3.95, midV + 15]);
+  }
+
+  // collision for the stand's back and end walls: from the full-resolution stations, identical for every preset
+  for (let i = 0; i < L.stations.length - 1; i++) {
+    const a = L.stations[i], b = L.stations[i + 1];
+    if (a.depth > 0 && b.depth > 0) {
+      const d = Math.min(a.depth, b.depth);
+      solids.push(wallSolid(f.toZone(U(d + 0.3), a.v), f.toZone(U(d + 0.3), b.v), 0.6, 0, standHeight(d) + 1.1));
+    }
+    // a bay that starts or stops abruptly gets a solid end wall
+    for (const [here, there] of [[a, b], [b, a]] as const) {
+      if (there.depth === 0 && here.depth > 6) solids.push(wallSolid(f.toZone(U(1.5), here.v), f.toZone(U(here.depth), here.v), 0.4, 0, standHeight(here.depth)));
+    }
   }
 
   // ---- scoreboard beyond the curve farthest from the finish ----------------------------------------------
@@ -455,7 +471,8 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
 
   // plaque at the mapped entrance (or by the scoreboard end)
   const building = input.buildings.find(b => b.id === DRAKE_BUILDING_ID) ?? input.buildings[0];
-  const ent: XZ = building?.entrances[0] ?? f.toZone(0, h + R + 4);
+  const e0 = building?.entrances?.[0];
+  const ent: XZ = e0 && Number.isFinite(e0[0]) && Number.isFinite(e0[1]) ? e0 : f.toZone(0, h + R + 4);
   const away = Math.atan2(-(ent[0] - f.ox), -(ent[1] - f.oz));
   const model = assembleVenue({
     id: DRAKE_ID, name: 'Drake Stadium', builders: B, low, lodDistance: 450, solids,

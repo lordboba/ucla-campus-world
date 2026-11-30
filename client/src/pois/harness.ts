@@ -276,7 +276,7 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
-declare global { interface Window { __pois: { ready: Promise<void>; stats: () => HarnessStats; layer: () => PoiLayer; setView: (n: string) => void; setNight: (n: number) => void; setPreset: (q: QualityPreset) => void; errors: string[] } } }
+declare global { interface Window { __pois: { ready: Promise<void>; stats: () => HarnessStats; layer: () => PoiLayer; setView: (n: string) => void; /** heights are metres above the ground at that x,z */ setCamera: (pos: [number, number, number], look: [number, number, number]) => void; setNight: (n: number) => void; setPreset: (q: QualityPreset) => void; errors: string[] } } }
 
 const errors: string[] = [];
 addEventListener('error', (e) => errors.push(String(e.message)));
@@ -321,6 +321,7 @@ const ready = (async (): Promise<void> => {
 window.__pois = {
   ready, stats, layer: () => layer!, errors,
   setView: (n) => { setView(n); },
+  setCamera: (pos, look) => { VIEWS.custom = { pos, look }; setView('custom'); },
   setNight: (n) => { night = n; applyNight(); },
   setPreset: (q) => { quality = q; rebuild(); },
 };

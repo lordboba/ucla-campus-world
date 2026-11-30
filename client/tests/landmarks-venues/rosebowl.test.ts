@@ -5,7 +5,7 @@ import {
 } from '../../src/landmarks/_venue_index.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { distToRing, pointInRing, YD } from '../../src/landmarks/_venue_math.ts';
-import { QUALITIES, boxInside, building, contractProblems, geometryHash, meshCount, pois, rosebowl, solidContaining } from './_data.ts';
+import { QUALITIES, groupBox, boxInside, building, contractProblems, geometryHash, meshCount, pois, rosebowl, solidContaining } from './_data.ts';
 
 const input = (q: QualityPreset = 'desktop') => roseBowlInputFrom(rosebowl.buildings, pois, q);
 const footprint = building(rosebowl, ROSE_BOWL_BUILDING_ID).footprint;
@@ -287,5 +287,20 @@ describe('Rose Bowl model', () => {
     expect(geometryHash(m)).not.toBe(before);
     expect(m.id).toBe('rose-bowl');
     m.dispose();
+  });
+});
+
+describe('rosebowl: gameplay data does not depend on the quality preset', () => {
+  it('solids, plaque and surfaceAt agree between phone, laptop and desktop', () => {
+    const ms = QUALITIES.map(q => createRoseBowl(roseBowlInputFrom(rosebowl.buildings, pois, q)));
+    const ref = ms[2];
+    const box = groupBox(ref);
+    for (const m of ms) {
+      expect(JSON.stringify(m.solids)).toBe(JSON.stringify(ref.solids));
+      expect(m.plaque).toEqual(ref.plaque);
+      expect(m.lodDistance).toBe(ref.lodDistance);
+      for (let x = box.min.x - 5; x <= box.max.x + 5; x += 9.7) for (let z = box.min.z - 5; z <= box.max.z + 5; z += 9.7) expect(m.surfaceAt!(x, z)).toBe(ref.surfaceAt!(x, z));
+    }
+    for (const m of ms) m.dispose();
   });
 });

@@ -126,6 +126,9 @@ export class GrappleLineRenderer {
     const hz = pose ? pose.handZ + (renderZ - state.z) : renderZ;
     const d = Math.hypot(state.x - state.ax, state.y + T.HAND - state.ay, state.z - state.az);
     this.setLine(key, hx, hy, hz, state.ax, state.ay, state.az, state.ropeLen - d);
+    // the cast / flash follow simulation time, so they stay right when the sim runs ahead of (or without) rendering
+    const slot = this.byKey.get(key);
+    if (slot) slot.age = state.attachAge;
   }
 
   /**

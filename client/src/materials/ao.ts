@@ -33,8 +33,8 @@ export interface GroundAOOptions {
 export function bakeGroundAO(positions: ArrayLike<number>, normals: ArrayLike<number>, opts: GroundAOOptions = {}): Float32Array {
   const count = Math.floor(positions.length / 3);
   const out = opts.out ?? new Float32Array(count);
-  const gs = opts.groundStrength ?? 0.4, gf = Math.max(1e-3, opts.groundFalloff ?? 2.5);
-  const cs = opts.cornerStrength ?? 0.3, eps = opts.weldEpsilon ?? 0.02;
+  const gs = Math.min(1, Math.max(0, opts.groundStrength ?? 0.4)), gf = Math.max(1e-3, opts.groundFalloff ?? 2.5);
+  const cs = Math.min(1, opts.cornerStrength ?? 0.3), eps = Math.max(1e-6, opts.weldEpsilon ?? 0.02);
   const ground = opts.groundY ?? 0;
 
   // --- ground term
@@ -44,9 +44,10 @@ export function bakeGroundAO(positions: ArrayLike<number>, normals: ArrayLike<nu
     const h = Math.max(0, y - gy);
     // upward-facing surfaces (roofs, terraces) are open to the sky: no ground darkening
     const up = Math.max(0, normals[i * 3 + 1]);
-    out[i] = 1 - gs * Math.exp(-h / gf) * (1 - up);
+    const ao = 1 - gs * Math.exp(-h / gf) * (1 - up);
+    out[i] = ao >= 0 && ao <= 1 ? ao : 1;   // NaN / out-of-range input (bad vertex, bad strength) -> unoccluded
   }
-  if (cs <= 0) return out;
+  if (!(cs > 0)) return out;
 
   // --- concave vertical corners. Face centroid per vertex (a vertex of a flat-shaded wall belongs to one
   // wall plane; shared vertices take the last face, which is fine for extrusions).
@@ -56,6 +57,7 @@ export function bakeGroundAO(positions: ArrayLike<number>, normals: ArrayLike<nu
   const triCount = Math.floor((idx ? idx.length : count) / 3);
   for (let t = 0; t < triCount; t++) {
     const a = idx ? idx[t * 3] : t * 3, b = idx ? idx[t * 3 + 1] : t * 3 + 1, c = idx ? idx[t * 3 + 2] : t * 3 + 2;
+    if (!(a >= 0 && a < count && b >= 0 && b < count && c >= 0 && c < count)) continue; // index outside the vertex range
     const mx = (positions[a * 3] + positions[b * 3] + positions[c * 3]) / 3;
     const mz = (positions[a * 3 + 2] + positions[b * 3 + 2] + positions[c * 3 + 2]) / 3;
     for (const v of [a, b, c]) {

@@ -46,6 +46,7 @@ function toast(text: string): void {
 
 function load(dorm: Dorm, floor = 0, roomId: string | null = null): void {
   H.scene?.dispose();
+  H.scene = null;
   interactables.clear(); focused = null;
   const layout = generateDormBuilding(dorm, { footprintHint: hints.get(dorm.id) });
   H.layout = layout; H.issues = validateLayout(layout);

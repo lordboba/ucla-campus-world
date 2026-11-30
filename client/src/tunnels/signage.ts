@@ -75,8 +75,9 @@ export function nodeSignLines(node: TunnelNode): string[] {
 
 /** Floor stencil for one junction arm: distance to the nearest way out through that arm. */
 export function directionLines(nav: TunnelNav, nodeId: string, segmentId: string): string[] {
+  if (!nav.layout.nodeIndex.has(nodeId) || !nav.layout.segIndex.has(segmentId)) return [];
   const exit = nav.nearestExit(nodeId, segmentId);
-  if (!exit) return [];
+  if (!exit) return ['NO EXIT', 'THIS WAY'];
   return [`↑ EXIT ${Math.max(1, Math.round(exit.distance))} M`, ...wrapText(exitName(exit.node), 22).slice(0, 2)];
 }
 
@@ -133,8 +134,9 @@ export class TunnelSignage {
         const arm = n.arms[0];
         const p = n.ring.length >= 3 || !arm ? { x: n.node.pos[0], z: n.node.pos[1] } : { x: n.node.pos[0] + arm.dx * 0.9, z: n.node.pos[1] + arm.dz * 0.9 };
         const w = Math.min(2.0, (arm ? arm.halfW * 2 : 2.4) - 0.3);
+        const fy = lay.floorAt(p.x, p.z, n.y);
         out.push({ ...base, id: `label:${n.node.id}`, style: 'floor', lines, floor: true, w, h: Math.min(1.4, 0.2 + 0.26 * lines.length),
-          x: p.x, y: n.y + 0.012, z: p.z, nx: arm ? arm.dx : 0, nz: arm ? arm.dz : -1 });
+          x: p.x, y: (Number.isFinite(fy) ? fy : n.y) + 0.012, z: p.z, nx: arm ? arm.dx : 0, nz: arm ? arm.dz : -1 });
       }
     }
     // entrance notice (disclaimer) on the wall of the corridor that leads away from every access node
@@ -143,8 +145,9 @@ export class TunnelSignage {
       const seg = lay.segs[arm.seg];
       const real = n.node.accessKind === 'portal';
       const d = Math.min(2.2, seg.length * 0.4);
-      const sm = segSample(seg, arm.atA ? d : seg.length - d);
       const side = pipeSide(seg);
+      const sm: SegSample = { x: 0, y: 0, z: 0, lx: 0, lz: 0, dx: 0, dz: 0 };
+      if (this.wallSpot(seg, arm.atA ? d : seg.length - d, side, sm) === null) segSample(seg, arm.atA ? d : seg.length - d, sm);
       const ll = Math.hypot(sm.lx, sm.lz) || 1, lx = sm.lx / ll, lz = sm.lz / ll;
       const wallTop = seg.vaulted ? seg.height - vaultRise(seg.halfW, seg.height) : seg.height - 0.5;
       const h = Math.min(0.86, wallTop - 0.5);
@@ -167,6 +170,30 @@ export class TunnelSignage {
     return out;
   }
 
+  /**
+   * Sample the segment near arc length s where a flat sign can sit on the `side` wall (not on a mitred bend):
+   * fills `out` and returns the arc length used, or null when no such spot exists.
+   */
+  private wallSpot(seg: LaidSegment, s: number, side: number, out: SegSample): number | null {
+    for (const off of [0, 1.5, -1.5, 3, -3, 5, -5, 8, -8]) {
+      const at = s + off;
+      if (at < 0.3 || at > seg.length - 0.3) continue;
+      segSample(seg, at, out);
+      const ll = Math.hypot(out.lx, out.lz);
+      if (ll > 1.0005) continue; // inside a mitre
+      const wx = out.x + (out.lx / ll) * side * seg.halfW, wz = out.z + (out.lz / ll) * side * seg.halfW;
+      const ix = -(out.lx / ll) * side, iz = -(out.lz / ll) * side;
+      let ok = true;
+      // flat wall for a metre either side: inside in front, solid behind
+      for (const t of [-1, 0, 1]) {
+        const px = wx + out.dx * t, pz = wz + out.dz * t;
+        if (!this.layout.insideWalkable(px + ix * 0.15, pz + iz * 0.15, out.y - 1, out.y + 1) || this.layout.insideWalkable(px - ix * 0.15, pz - iz * 0.15, out.y - 1, out.y + 1)) { ok = false; break; }
+      }
+      if (ok) return at;
+    }
+    return null;
+  }
+
   private forSegment(s: LaidSegment): SignSpec[] {
     const out: SignSpec[] = [];
     const name = (s.seg.name ?? '').trim();
@@ -178,7 +205,8 @@ export class TunnelSignage {
     const side = -pipeSide(s);
     const tmp: SegSample = { x: 0, y: 0, z: 0, lx: 0, lz: 0, dx: 0, dz: 0 };
     for (let i = 0; i < count; i++) {
-      segSample(s, ((i + 0.5) * s.length) / count + 1.2, tmp);
+      const at = this.wallSpot(s, ((i + 0.5) * s.length) / count + 1.2, side, tmp);
+      if (at === null) continue;
       const ll = Math.hypot(tmp.lx, tmp.lz) || 1, lx = tmp.lx / ll, lz = tmp.lz / ll;
       out.push({ id: `name:${s.seg.id}:${i}`, style: 'stencil', lines, floor: false, w: Math.min(2.8, 0.3 + 0.12 * Math.max(...lines.map((l) => l.length))), h: 0.12 + 0.2 * lines.length,
         x: tmp.x + lx * side * (s.halfW - 0.015), y: tmp.y + 0.95, z: tmp.z + lz * side * (s.halfW - 0.015), nx: -lx * side, nz: -lz * side, owner: 'seg', index: s.index });

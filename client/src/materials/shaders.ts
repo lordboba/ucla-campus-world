@@ -96,7 +96,7 @@ float campusVNoise(vec2 p) {
 // Atlas lookup. uvM and its screen-space derivatives are in METRES and continuous (never fract()ed), so the
 // gradients stay valid across tile wraps and across pixels that select different tiles. See atlas.ts.
 CampusSample campusSample(float tile, vec2 uvM, vec2 dUdx, vec2 dUdy) {
-  int ti = int(tile + 0.5);
+  int ti = clamp(int(tile + 0.5), 0, 15);   // a bad tile id must never index outside the uniform arrays
   vec2 ts = uTileSize[ti];
   vec2 uvT = uvM / ts;
   vec2 gx = dUdx / ts, gy = dUdy / ts;
@@ -235,7 +235,7 @@ if (cStyle > -0.5) {
         if (sdq > 0.0) {
           // the ray hit the reveal (jamb / head / sill) before reaching the glass
           float shade = wq.y < 0.0 ? 1.0 : ((wq.y > wsz.y || (arched && wq.y > wsz.y - 0.5 * wsz.x)) ? 0.38 : 0.62);
-          wDiff = uTileAvg[int((trim > -0.5 ? trim : vTiles.x) + 0.5)] * vTintAO.rgb * shade;
+          wDiff = uTileAvg[clamp(int((trim > -0.5 ? trim : vTiles.x) + 0.5), 0, 15)] * vTintAO.rgb * shade;
           wRough = 0.85;
         } else {
           float thin = clamp(2.0 - pw / 0.03, 0.0, 1.0);             // fade sub-pixel bars instead of aliasing

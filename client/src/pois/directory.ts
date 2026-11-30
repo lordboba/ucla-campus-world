@@ -36,11 +36,30 @@ export interface PlaceEntry {
 export interface PlaceHit { entry: PlaceEntry; score: number; distance?: number }
 export interface PlaceQuery { zone?: ZoneId; category?: PlaceCategory; limit?: number; near?: XZ }
 
+/** Stamp categories of shared/quests/stamps.ts (StampCategory) that a POI can earn. */
+export type PoiStampCategory = 'dining' | 'library' | 'sports' | 'sculpture' | 'landmark';
+
+/** Same table as POI_CATEGORY in shared/quests/stamps.ts: these keys are in the shared stamp book. */
+const BOOK_CATEGORY: Partial<Record<PoiKind, PoiStampCategory>> = {
+  cafe: 'dining', restaurant: 'dining', fast_food: 'dining', food_court: 'dining',
+  library: 'library', stadium: 'sports', sports_venue: 'sports',
+  artwork: 'sculpture', statue: 'sculpture', memorial: 'sculpture', fountain: 'sculpture',
+};
+/** Stamp-worthy kinds the shared book does not list (yet): same key format, nearest category. */
+const EXTRA_CATEGORY: Partial<Record<PoiKind, PoiStampCategory>> = { bar: 'dining', pitch: 'sports', pool: 'sports', track: 'sports' };
+
 /**
- * Stamp key of a POI. shared/quests.ts did not exist when this module was written; pass `stampKeyOf` to
- * PlaceDirectory to substitute its `stampKey` once it does. Default: "poi:<POI id>".
+ * Stamp key of a POI in the shared/quests.ts format `stampKey(category, poi.id)` = "<category>:<POI id>":
+ * the book's own category for dining / library / sports-venue / sculpture kinds (these keys ARE in
+ * buildStampBook(...).all; verified by tests/pois), "landmark:<id>" for other landmark POIs, and the nearest
+ * category for the remaining stamp-worthy kinds (gardens, pitches, pools, museums, theatres: not in the shared book
+ * today, so collectStamps ignores them until it lists them). A POI can earn several stamps (e.g. a landmark that is
+ * also a library): feed `{ t: 'reached-poi', poiId }` to stampsForEvent for the authoritative set.
  */
-export function poiStampKey(poi: { id: string }): string { return `poi:${poi.id}`; }
+export function poiStampKey(poi: { id: string; kind: PoiKind; landmark?: boolean }): string {
+  const cat = BOOK_CATEGORY[poi.kind] ?? (poi.landmark ? 'landmark' : EXTRA_CATEGORY[poi.kind] ?? 'landmark');
+  return `${cat}:${poi.id}`;
+}
 
 const KIND_LABEL: Partial<Record<PoiKind, string>> = {
   cafe: 'Café', restaurant: 'Restaurant', fast_food: 'Quick bites', food_court: 'Food court', bar: 'Bar', shop: 'Shop',
@@ -58,7 +77,7 @@ function describe(p: Poi): string {
 }
 
 export interface PlaceDirectoryOptions {
-  /** Replace the default stamp key ("poi:<id>"), e.g. with shared/quests.ts stampKey. */
+  /** Replace the default stamp key (see poiStampKey). */
   stampKeyOf?: (poi: Poi) => string;
 }
 
@@ -70,7 +89,7 @@ export class PlaceDirectory {
   constructor(pois: ReadonlyArray<Poi>, opts: PlaceDirectoryOptions = {}) {
     const keyOf = opts.stampKeyOf ?? poiStampKey;
     for (const p of pois) {
-      if (!p.name) continue;
+      if (!p.name || this.byId.has(p.id)) continue;
       const h = classifyPoi(p);        // no exclude: places rendered by other modules still belong in the directory
       if (!h.place) continue;
       const alt: string[] = [];
@@ -159,7 +178,7 @@ export class PlaceDirectory {
     hits.sort((a, b) => b.score - a.score
       || (a.distance ?? 0) - (b.distance ?? 0)
       || (a.entry.norm < b.entry.norm ? -1 : a.entry.norm > b.entry.norm ? 1 : a.entry.id < b.entry.id ? -1 : 1));
-    return q.limit !== undefined ? hits.slice(0, q.limit) : hits;
+    return q.limit !== undefined ? hits.slice(0, Math.max(0, q.limit)) : hits;
   }
 
   /** The n places nearest to (x, z) in a zone, nearest first. */
@@ -174,7 +193,7 @@ export class PlaceDirectory {
       if (d <= max) hits.push({ entry: e, score: 0, distance: d });
     }
     hits.sort((a, b) => a.distance! - b.distance! || (a.entry.id < b.entry.id ? -1 : 1));
-    return hits.slice(0, n);
+    return hits.slice(0, Math.max(0, n));
   }
 }
 

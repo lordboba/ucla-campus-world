@@ -5,6 +5,12 @@ import { cleanLine, cumulative, pointAt, projectOnLine, type Projection } from '
 
 export type GroundFn = (x: number, z: number) => number;
 
+/** Wrap a ground function so holes in the data (NaN / Infinity) read as `fallback` instead of poisoning geometry. */
+export function finiteGround(g: GroundFn | undefined, fallback = 0): GroundFn {
+  if (!g) return () => fallback;
+  return (x, z) => { const y = g(x, z); return Number.isFinite(y) ? y : fallback; };
+}
+
 export const DEFAULT_STAIR_WIDTH = 2.5;
 const MIN_TREAD = 0.27;
 const IDEAL_RISER = 0.165;
@@ -114,6 +120,8 @@ export function bridgeWidth(poi: Poi): number {
 }
 
 export const BRIDGE_DECK_LIFT = 0.12;
+/** Default reach of SurfaceIndex.surfaceAt(x, z, fromY): surfaces more than this above the walker are overhead. */
+export const MAX_STEP_UP = 0.6;
 
 /**
  * Bridge deck between the two ends of `poi.line`: a straight span from the ground at one end to the ground at the
@@ -190,13 +198,19 @@ export class SurfaceIndex {
     }
   }
 
-  surfaceAt(x: number, z: number): number | undefined {
+  /**
+   * Walkable surface under (x, z). Without `fromY`: the highest one. With `fromY` (the walker's current feet height):
+   * the highest surface that can be reached from there, i.e. not more than `stepUp` above it, so a span overhead is
+   * not treated as floor while walking underneath it.
+   */
+  surfaceAt(x: number, z: number, fromY?: number, stepUp = MAX_STEP_UP): number | undefined {
     const list = this.cells.get(this.key(Math.floor(x / this.cell), Math.floor(z / this.cell)));
     if (!list) return undefined;
+    const limit = fromY === undefined ? Infinity : fromY + stepUp;
     let best: number | undefined;
     for (let i = 0; i < list.length; i++) {
       const y = corridorSurfaceAt(list[i], x, z);
-      if (y !== undefined && (best === undefined || y > best)) best = y;
+      if (y !== undefined && y <= limit && (best === undefined || y > best)) best = y;
     }
     return best;
   }

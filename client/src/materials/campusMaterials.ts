@@ -86,7 +86,8 @@ export class CampusMaterials {
     const px = opts.pixels ?? generateAtlasPixels(f.atlasSize, f.pbr);
     if (px.layout.size !== f.atlasSize) throw new Error(`atlas is ${px.layout.size}px but preset '${opts.preset}' needs ${f.atlasSize}px`);
     this.pixels = px;
-    const aniso = Math.max(1, Math.min(f.anisotropy, opts.maxAnisotropy ?? 16));
+    const maxAniso = opts.maxAnisotropy !== undefined && Number.isFinite(opts.maxAnisotropy) ? opts.maxAnisotropy : 16;
+    const aniso = Math.max(1, Math.min(f.anisotropy, maxAniso));
     this.albedo = dataTexture(px.albedo, px.layout.size, true, aniso);
     this.normalRough = f.pbr && px.normal ? dataTexture(px.normal, px.layout.size, false, aniso) : null;
 
@@ -99,8 +100,9 @@ export class CampusMaterials {
       uTileSize: { value: px.tileSize },
       uTileAvg: { value: px.avgColor },
       uTileRough: { value: px.avgRough },
-      uGroundAO: { value: opts.groundAO ?? 0.3 },
+      uGroundAO: { value: 0.3 },
     };
+    if (opts.groundAO !== undefined) this.setGroundAO(opts.groundAO);
     this.building = this.make(true);
     this.surface = this.make(false);
   }
@@ -146,7 +148,7 @@ export class CampusMaterials {
 
   /** Change the analytic ground-contact AO strength on facade walls (0..1). */
   setGroundAO(strength: number): void {
-    this.atlasUniforms.uGroundAO.value = strength;
+    if (Number.isFinite(strength)) this.atlasUniforms.uGroundAO.value = Math.min(1, Math.max(0, strength));
   }
 
   dispose(): void {

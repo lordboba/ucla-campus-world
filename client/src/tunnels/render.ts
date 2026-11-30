@@ -357,11 +357,13 @@ export class TunnelRenderer {
     this.bandGeo = unitGeometry((b) => tube(b, [0, 0, -0.5, 0, 0, 0.5], 1, 8, [1, 1, 1], false, false));
     // valve: body on the pipe, stem towards +x, hand wheel in the y/z plane
     this.valveGeo = unitGeometry((b) => {
-      obox(b, 0, 0, 0, 1, 0, 0.17, 0.17, 0.12, [0.32, 0.32, 0.34]);
-      obox(b, 0.24, 0, 0, 1, 0, 0.09, 0.025, 0.025, [0.5, 0.5, 0.5]);
-      for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; obox(b, 0.33, Math.cos(a) * 0.15, Math.sin(a) * 0.15, 1, 0, 0.018, 0.03, 0.03, [1, 0.22, 0.16]); }
-      obox(b, 0.33, 0, 0, 1, 0, 0.012, 0.15, 0.014, [1, 0.22, 0.16]);
-      obox(b, 0.33, 0, 0, 1, 0, 0.012, 0.014, 0.15, [1, 0.22, 0.16]);
+      obox(b, 0, 0, 0, 1, 0, 0.15, 0.15, 0.1, [0.4, 0.4, 0.43]);
+      obox(b, 0, 0, 0.12, 1, 0, 0.17, 0.17, 0.015, [0.55, 0.55, 0.58]);
+      obox(b, 0, 0, -0.12, 1, 0, 0.17, 0.17, 0.015, [0.55, 0.55, 0.58]);
+      obox(b, 0.22, 0, 0, 1, 0, 0.09, 0.022, 0.022, [0.6, 0.6, 0.6]);
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; obox(b, 0.31, Math.cos(a) * 0.13, Math.sin(a) * 0.13, 1, 0, 0.016, 0.028, 0.028, [0.95, 0.16, 0.1]); }
+      obox(b, 0.31, 0, 0, 1, 0, 0.011, 0.13, 0.013, [0.95, 0.16, 0.1]);
+      obox(b, 0.31, 0, 0, 1, 0, 0.011, 0.013, 0.13, [0.95, 0.16, 0.1]);
     });
     this.disposables.push(this.wallTex, this.floorTex, this.puffTex, this.wallMat, this.floorMat, this.detailMat, this.glowMat, this.waterMat, this.signMat,
       this.propMat, this.bulbMat, this.boardMat, this.cageGeo, this.bulbGeo, this.hangerGeo, this.bandGeo, this.valveGeo);
@@ -570,7 +572,7 @@ export class SteamPuffs {
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
-    const m = new THREE.PointsMaterial({ map: texture, size: 0.9, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, fog: true });
+    const m = new THREE.PointsMaterial({ map: texture, size: 0.8, sizeAttenuation: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true, fog: true });
     this.points = new THREE.Points(g, m);
     this.points.frustumCulled = false;
     this.points.renderOrder = 3;
@@ -594,13 +596,13 @@ export class SteamPuffs {
       if (!vent) { this.col[i * 3] = this.col[i * 3 + 1] = this.col[i * 3 + 2] = 0; this.pos[i * 3 + 1] = -999; continue; }
       const k = i % this.perVent;
       // each vent hisses in bursts
-      const burst = Math.max(0, Math.sin(this.time * 0.7 + vent.x * 0.37 + vent.z * 0.11));
+      const burst = 0.3 + 0.7 * Math.max(0, Math.sin(this.time * 0.7 + vent.x * 0.37 + vent.z * 0.11));
       const age = (this.time * 0.45 + k / this.perVent + vent.x * 0.13) % 1;
       const sway = Math.sin(age * 5 + k * 2.1 + vent.z);
       this.pos[i * 3] = vent.x + sway * 0.18 * age;
-      this.pos[i * 3 + 1] = vent.y + age * 0.75 - age * age * 0.25;
+      this.pos[i * 3 + 1] = vent.y - 0.05 + age * 0.55;
       this.pos[i * 3 + 2] = vent.z + Math.cos(age * 4 + k) * 0.18 * age;
-      const a = Math.sin(age * Math.PI) * 0.16 * burst;
+      const a = Math.sin(age * Math.PI) * 0.3 * burst;
       this.col[i * 3] = a; this.col[i * 3 + 1] = a; this.col[i * 3 + 2] = a * 1.05;
     }
     (this.points.geometry.getAttribute('position') as THREE.BufferAttribute).needsUpdate = true;

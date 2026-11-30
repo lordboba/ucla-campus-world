@@ -344,7 +344,7 @@ export function pitchSport(poi: Poi): Sport {
 const LW = 0.14;   // line width
 
 function lines(ctx: StaticCtx, g: GroundFn, pts: XZ[], closed = false, w = LW): void {
-  ribbon(ctx.mark, pts, w, g, ctx.lift + 0.02, closed, 4);
+  ribbon(ctx.mark, pts, w, g, ctx.lift + 0.05, closed, 2.5);
 }
 
 function netAcross(ctx: StaticCtx, g: GroundFn, a: XZ, c: XZ, height: number, sag: boolean): void {
@@ -362,9 +362,8 @@ function netAcross(ctx: StaticCtx, g: GroundFn, a: XZ, c: XZ, height: number, sa
 
 function buildPitch(poi: Poi, ctx: StaticCtx, g: GroundFn): void {
   const sport = pitchSport(poi);
-  let ring: XZ[];
-  if (poi.ring && poi.ring.length >= 3) ring = cleanRing(poi.ring);
-  else {   // node-only pitch: a default half court
+  let ring: XZ[] = poi.ring ? cleanRing(poi.ring) : [];
+  if (ring.length < 3) {   // node-only (or degenerate) pitch: a default half court
     const [x, z] = poi.pos, yaw = Math.floor(hash01(poi.id, 3) * 4) * (Math.PI / 2), c = Math.cos(yaw), s = Math.sin(yaw);
     ring = [[-8, -7.5], [-8, 7.5], [8, 7.5], [8, -7.5]].map(([u, v]): XZ => [x + u * c + v * s, z - u * s + v * c]);
   }
@@ -430,7 +429,7 @@ function buildPitch(poi: Poi, ctx: StaticCtx, g: GroundFn): void {
       const hl = 11.885 * k, hw = 5.485 * k, sw = 4.115 * k, sl = 6.4 * k;
       const ff: Frame = (u, v) => fr(u, v + v0);
       b.color(COL.courtBlue);
-      drapedRect(b, ff, -hl, hl, -hw, hw, g, ctx.lift + 0.01);
+      drapedRect(b, ff, -hl, hl, -hw, hw, g, ctx.lift + 0.03, DRAPE_EDGE);
       b.color(COL.line);
       lines(ctx, g, rectPts(ff, -hl, hl, -hw, hw), true, 0.1);
       lines(ctx, g, [ff(-hl, -sw), ff(hl, -sw)], false, 0.08);
@@ -450,7 +449,7 @@ function buildPitch(poi: Poi, ctx: StaticCtx, g: GroundFn): void {
     b.color(sport === 'basketball' ? COL.courtGrey : COL.sand);
     polyFillDraped(b, ring, g, ctx.lift);
     b.color(sport === 'basketball' ? COL.courtClay : COL.courtGreen);
-    drapedRect(b, f, -hl, hl, -hw, hw, g, ctx.lift + 0.01);
+    drapedRect(b, f, -hl, hl, -hw, hw, g, ctx.lift + 0.03, DRAPE_EDGE);
     b.color(COL.line);
     lines(ctx, g, rectPts(f, -hl, hl, -hw, hw), true, 0.1);
     lines(ctx, g, [f(0, -hw), f(0, hw)], false, 0.1);
@@ -506,24 +505,45 @@ function buildPitch(poi: Poi, ctx: StaticCtx, g: GroundFn): void {
   for (let i = 0; i <= 10; i++) { const a = (i / 10) * (Math.PI / 2); infield.push(df(inset + Math.cos(a) * reach, inset + Math.sin(a) * reach)); }
   polyFillDraped(b, infield, g, ctx.lift);
   b.color(sport === 'baseball' ? COL.courtGreen : COL.dirt);
-  if (sport === 'baseball') polyFillDraped(b, [df(inset + base * 0.12, inset + base * 0.12), df(inset + base * 0.88, inset + base * 0.12), df(inset + base * 0.88, inset + base * 0.88), df(inset + base * 0.12, inset + base * 0.88)], g, ctx.lift + 0.01);
+  if (sport === 'baseball') polyFillDraped(b, [df(inset + base * 0.12, inset + base * 0.12), df(inset + base * 0.88, inset + base * 0.12), df(inset + base * 0.88, inset + base * 0.88), df(inset + base * 0.12, inset + base * 0.88)], g, ctx.lift + 0.03);
   b.color(COL.line);
   lines(ctx, g, [df(inset, inset), df(Math.min(la, lb) - 1, inset)], false, 0.1);
   lines(ctx, g, [df(inset, inset), df(inset, Math.min(la, lb) - 1)], false, 0.1);
   for (const [u, v] of [[0, 0], [base, 0], [base, base], [0, base]] as const) {
     const p = df(inset + u, inset + v);
-    drapedRect(b, (uu, vv) => [p[0] + uu, p[1] + vv], -0.3, 0.3, -0.3, 0.3, g, ctx.lift + 0.03);
+    drapedRect(b, (uu, vv) => [p[0] + uu, p[1] + vv], -0.3, 0.3, -0.3, 0.3, g, ctx.lift + 0.06);
   }
   b.color(COL.dirt);
   lines(ctx, g, circlePts(df, inset + base / 2, inset + base / 2, 1.4, 0, Math.PI * 2, 10), true, 1.6);
 }
 
-/** Polygon fill following the ground: ear-clipped then subdivided per triangle edge when edges are long. */
+/** Longest edge of a draped fill triangle (m): matches drapedRect so stacked decals follow the same ground samples. */
+const DRAPE_EDGE = 5;
+
+/** Emit triangle a-b-c (XZ, facing up), splitting its longest edge until every edge is <= DRAPE_EDGE. */
+function drapeTri(b: GeomBuilder, a: XZ, c1: XZ, c2: XZ, yAt: (x: number, z: number) => number, depth: number): void {
+  const d01 = Math.hypot(c1[0] - a[0], c1[1] - a[1]), d12 = Math.hypot(c2[0] - c1[0], c2[1] - c1[1]), d20 = Math.hypot(a[0] - c2[0], a[1] - c2[1]);
+  const longest = Math.max(d01, d12, d20);
+  if (longest <= DRAPE_EDGE || depth >= 9) {
+    const ny = (c1[1] - a[1]) * (c2[0] - a[0]) - (c1[0] - a[0]) * (c2[1] - a[1]);
+    const p = ny >= 0 ? c1 : c2, q = ny >= 0 ? c2 : c1;
+    b.tri(a[0], yAt(a[0], a[1]), a[1], p[0], yAt(p[0], p[1]), p[1], q[0], yAt(q[0], q[1]), q[1]);
+    return;
+  }
+  if (longest === d01) { const m: XZ = [(a[0] + c1[0]) / 2, (a[1] + c1[1]) / 2]; drapeTri(b, a, m, c2, yAt, depth + 1); drapeTri(b, m, c1, c2, yAt, depth + 1); }
+  else if (longest === d12) { const m: XZ = [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2]; drapeTri(b, a, c1, m, yAt, depth + 1); drapeTri(b, a, m, c2, yAt, depth + 1); }
+  else { const m: XZ = [(c2[0] + a[0]) / 2, (c2[1] + a[1]) / 2]; drapeTri(b, a, c1, m, yAt, depth + 1); drapeTri(b, m, c1, c2, yAt, depth + 1); }
+}
+
+/**
+ * Polygon fill following the ground: ear-clipped, then every triangle is split until its edges are <= 5 m so the
+ * INTERIOR follows the terrain too (a coarse fill cuts through anything draped on top of it on uneven ground).
+ */
 function polyFillDraped(b: GeomBuilder, ring: ReadonlyArray<XZ>, g: GroundFn, lift: number): void {
-  // Densify the outline so long edges follow the terrain; interior triangles stay coarse (pitches are graded flat).
-  const dense = densify([...ring, ring[0]], 8);
-  dense.pop();
-  polyFill(b, dense, (x, z) => g(x, z) + lift);
+  if (ring.length < 3) return;
+  const tris = THREE.ShapeUtils.triangulateShape(ring.map((p) => new THREE.Vector2(p[0], p[1])), []);
+  const yAt = (x: number, z: number): number => g(x, z) + lift;
+  for (const t of tris) drapeTri(b, ring[t[0]], ring[t[1]], ring[t[2]], yAt, 0);
 }
 
 // ---------------------------------------------------------------- misc areas
@@ -542,7 +562,7 @@ function buildPlayground(poi: Poi, ctx: StaticCtx, g: GroundFn): void {
   ctx.mark.color(COL.rubber);
   polyFillDraped(ctx.mark, ring, g, ctx.lift);
   ctx.mark.color(COL.gold);
-  ribbon(ctx.mark, ring, 0.25, g, ctx.lift + 0.02, true, 4);
+  ribbon(ctx.mark, ring, 0.25, g, ctx.lift + 0.05, true, 2.5);
   // one play tower in the middle (static: playgrounds are rare)
   const ob = orientedBox(ring), y = g(ob.cx, ob.cz), s = ctx.solid, yaw = Math.atan2(-ob.uz, ob.ux);
   s.color(0x2d68b2);

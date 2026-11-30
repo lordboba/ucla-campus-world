@@ -54,6 +54,9 @@ export const TRAVERSAL = {
   BOOST_GAIN: 0.12,
   BOOST_LIFT: 1.5,
   BOOST_MIN_SPEED: 8,
+  /** The release boost needs a real swing: none before BOOST_MIN_HOLD s on the line, full after a further BOOST_FULL_HOLD s. */
+  BOOST_MIN_HOLD: 0.15,
+  BOOST_FULL_HOLD: 0.3,
 
   // ---- air ----
   AIR_ACCEL: 8,

@@ -39,7 +39,7 @@ export interface AtlasLayout {
 }
 
 export function atlasLayout(size: number): AtlasLayout {
-  if (size < 64 || (size & (size - 1)) !== 0) throw new Error(`atlas size must be a power of two >= 64, got ${size}`);
+  if (!Number.isInteger(size) || size < 64 || size > 8192 || (size & (size - 1)) !== 0) throw new Error(`atlas size must be a power of two in 64..8192, got ${size}`);
   const cellPx = size / ATLAS_CELLS;
   const gutterPx = cellPx / 16;
   return { size, cells: ATLAS_CELLS, cellPx, gutterPx, innerPx: cellPx - 2 * gutterPx, maxLod: Math.log2(gutterPx) + 1 };

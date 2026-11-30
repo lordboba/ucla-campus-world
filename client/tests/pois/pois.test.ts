@@ -1,6 +1,8 @@
 // POI layer logic against the REAL published data (client/public/world/pois.json, ucla.json, terrain-ucla.*).
 import { describe, expect, it } from 'vitest';
-import type { Poi, PoiFile, TerrainMeta, Zone } from '../../../shared/types.ts';
+import type { ClassroomFile, Poi, PoiFile, TerrainMeta, Zone } from '../../../shared/types.ts';
+import { questDataFromFiles } from '../../../shared/quests/data.ts';
+import { buildStampBook, parseStampKey, stampKey, stampsForEvent } from '../../../shared/quests/stamps.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { decodeTerrain } from '../../../shared/terrain.ts';
 import { classifyPoi, DEFAULT_EXCLUDE, isKnownKind, PROP_TYPES, type PropType } from '../../src/pois/classify.ts';
@@ -402,7 +404,8 @@ describe('place directory', () => {
     }
     const powell = dir.search('Powell Library')[0].entry;
     expect(powell.buildingId).toBe('way/422876626');
-    expect(powell.stampKey).toBe(poiStampKey({ id: powell.id }));
+    expect(powell.stampKey).toBe(`library:${powell.id}`);
+    expect(powell.stampKey).toBe(poiStampKey(pois.find((p) => p.id === powell.id)!));
     expect(new PlaceDirectory(pois, { stampKeyOf: (p) => `q:${p.id}` }).get(powell.id)!.stampKey).toBe(`q:${powell.id}`);
   });
 
@@ -430,13 +433,42 @@ describe('place directory', () => {
       expect(it.kind).toBe('poi');
       expect(it.owner).toBe('pois:ucla');
       expect(it.radius).toBeLessThanOrEqual(8);
-      expect(it.data.stampKey).toBe(`poi:${it.data.poiId}`);
+      expect(it.data.stampKey).toMatch(/^(dining|library|sports|sculpture|landmark):/);
+      expect(it.data.stampKey.slice(it.data.stampKey.indexOf(':') + 1)).toBe(it.data.poiId);
       expect(it.prompt.length).toBeGreaterThan(6);
     }
     expect(cats).not.toContain('shop');
     const moved = stampInteractables(dir, 'ucla', () => [1, 2]);
     expect(moved[0].x).toBe(1);
     expect(moved[0].z).toBe(2);
+  });
+
+  it('stamp keys are the ones shared/quests.ts puts in its stamp book', () => {
+    const book = buildStampBook(questDataFromFiles({ ucla: zone, classrooms: { classrooms: [] } as unknown as ClassroomFile, pois: file }));
+    const items = stampInteractables(dir, 'ucla');
+    let inBook = 0;
+    for (const it of items) {
+      const p = pois.find((q) => q.id === it.data.poiId)!;
+      expect(it.data.stampKey).toBe(poiStampKey(p));
+      const parsed = parseStampKey(it.data.stampKey);
+      expect(parsed, it.data.stampKey).not.toBeNull();
+      expect(it.data.stampKey).toBe(stampKey(parsed!.category, p.id));
+      const earned = stampsForEvent(book, { t: 'reached-poi', poiId: p.id });
+      if (['cafe', 'restaurant', 'fast_food', 'food_court', 'library', 'stadium', 'sports_venue', 'memorial', 'fountain'].includes(p.kind)) {
+        expect(book.all.has(it.data.stampKey), it.data.stampKey).toBe(true);
+        expect(earned, p.id).toContain(it.data.stampKey);
+        inBook++;
+      }
+    }
+    expect(inBook).toBeGreaterThan(100);
+    // every dining / library / sports-venue stamp of the book in this zone has an interactable here
+    const keys = new Set(items.map((i) => i.data.stampKey));
+    for (const cat of ['dining', 'library', 'sports'] as const) {
+      for (const k of book.keys[cat]) {
+        const id = k.slice(cat.length + 1);
+        if (pois.find((q) => q.id === id)!.zone === 'ucla') expect(keys, k).toContain(k);
+      }
+    }
   });
 });
 

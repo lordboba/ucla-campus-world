@@ -3,7 +3,7 @@
 import type { Poi, PoiKind, XZ, ZoneId } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { classifyPoi, PROP_TYPES, type AreaBuilder, type Handling, type LineBuilder, type PropType } from './classify.ts';
-import { buildBridgeCorridor, buildStairCorridor, type Corridor, type GroundFn } from './surfaces.ts';
+import { buildBridgeCorridor, buildStairCorridor, finiteGround, type Corridor, type GroundFn } from './surfaces.ts';
 import {
   chunkCoord, chunkKey, cleanLine, cleanRing, cumulative, densify, hash01, orientedBox, PathIndex, pointAt, pointInRing,
   yawToward, type PathLike,
@@ -164,9 +164,10 @@ function boxRing(x: number, z: number, yaw: number, hx: number, hz: number): XZ[
 const tmpPt = { x: 0, z: 0, tx: 0, tz: 0 };
 
 export function buildPoiPlan(allPois: ReadonlyArray<Poi>, o: PoiPlanOptions): PoiPlan {
-  const groundAt: GroundFn = o.groundAt ?? (() => 0);
+  const groundAt: GroundFn = finiteGround(o.groundAt);
   const pathIndex = o.paths && o.paths.length ? new PathIndex(o.paths) : null;
-  const pois = allPois.filter((p) => p.zone === o.zone);
+  const seen = new Set<string>();     // a duplicated id is drawn once (first occurrence wins)
+  const pois = allPois.filter((p) => p.zone === o.zone && !seen.has(p.id) && !!seen.add(p.id));
   const plan: PoiPlan = {
     zone: o.zone, quality: o.quality, chunks: new Map(), dispositions: new Map(), kindStats: new Map(),
     propCounts: Object.fromEntries(PROP_TYPES.map((t) => [t, 0])) as Record<PropType, number>,
@@ -249,7 +250,7 @@ export function buildPoiPlan(allPois: ReadonlyArray<Poi>, o: PoiPlanOptions): Po
     let baseY: number | undefined;
     if (h.indoor) {
       baseY = h.rooftop && poi.buildingId && o.buildingTopAt ? o.buildingTopAt(poi.buildingId) : undefined;
-      if (baseY === undefined) { skip('indoor', h.reason); continue; }
+      if (baseY === undefined || !Number.isFinite(baseY)) { skip('indoor', h.reason); continue; }
     }
     const pt = primaryProp(h);
     if (pt) {
@@ -444,7 +445,7 @@ export function buildPoiPlan(allPois: ReadonlyArray<Poi>, o: PoiPlanOptions): Po
 
 /** Outline used for bleachers: the ring, or a default 8 x 3.2 m stand for node-only bleachers. */
 export function bleacherRing(poi: Poi): XZ[] {
-  if (poi.ring && poi.ring.length >= 3) return cleanRing(poi.ring);
+  if (poi.ring && poi.ring.length >= 3) { const r = cleanRing(poi.ring); if (r.length >= 3) return r; }
   const yaw = Math.floor(hash01(poi.id, 3) * 4) * (Math.PI / 2);
   return boxRing(poi.pos[0], poi.pos[1], yaw, 4, 1.6);
 }

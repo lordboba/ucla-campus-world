@@ -463,3 +463,69 @@ export function resolvePlacement(
   const hit = matcher.explain(c.buildingCode, c.buildingName);
   return hit ? { osmBuildingId: hit.id, method: `osm:${hit.via}`, matched: hit.matched } : undefined;
 }
+
+// ---------------------------------------------------------------- Schedule of Classes ClassroomDetail
+
+export const SOC_DETAIL_BASE = 'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail';
+
+/**
+ * URL of the public per-room, per-term grid page. `value` is the ClassroomGridSearch option value with its
+ * fixed-width padding kept ("LAW     |  01347  " -> classroom=LAW+++++%7C++01347++), exactly as the form submits it.
+ */
+export function socDetailUrl(term: string, value: string): string {
+  return `${SOC_DETAIL_BASE}?term=${encodeURIComponent(term)}&classroom=${encodeURIComponent(value).replace(/%20/g, '+')}`;
+}
+
+/** File-system safe cache name for an option value ("ENGR IV |  38138  " -> "ENGR_IV__38138"). */
+export function socCacheName(value: string): string {
+  return value.replace(/\|/g, '_').replace(/\s+/g, ' ').trim().replace(/ ?_ ?/g, '__').replace(/[^A-Za-z0-9_]+/g, '_');
+}
+
+export interface SocDetail {
+  /** 'in-use': the page has the room header; 'not-in-use': the published "not in use this quarter" notice; 'unknown': neither */
+  status: 'in-use' | 'not-in-use' | 'unknown';
+  capacity?: number;       // as published, may be 0 (the page says 0-capacity "Department Room"s can be instructor offices)
+  roomUsePercent?: number;
+  label?: string;          // "General Assignment Classroom" or the owner label of a departmental room ("Law Room")
+  features: string[];      // "Room Characteristics" list, usually empty for departmental rooms
+  scheduleCapacities: number[]; // distinct fac_capacity values of the inline schedule JSON (cross-check)
+}
+
+/** Parse one ClassroomDetail page. Header: `Room Use (8:00A-8:00P): 59% | Capacity: 170 | Law Room`. */
+export function parseSocDetail(html: string): SocDetail {
+  const out: SocDetail = { status: 'unknown', features: [], scheduleCapacities: [] };
+  const text = (s: string) => decodeEntities(s.replace(/<[^>]*>/g, ' ')).replace(/\s+/g, ' ').trim();
+  const h = /<h2[^>]*\bid="classroomHeader"[^>]*>([\s\S]*?)<\/h2>/.exec(html);
+  if (h) {
+    // the separators are <span class='pipe'>|</span>; labels never contain a pipe
+    const parts = h[1].split(/<span[^>]*>\s*\|\s*<\/span>|\|/).map(text).filter(Boolean);
+    for (const p of parts) {
+      let m: RegExpExecArray | null;
+      if ((m = /^Room Use\b.*?:\s*(\d+)\s*%$/i.exec(p))) out.roomUsePercent = parseInt(m[1], 10);
+      else if ((m = /^Capacity:\s*([\d,]+)$/i.exec(p))) out.capacity = parseInt(m[1].replace(/,/g, ''), 10);
+      else if (!/^(Room Use|Capacity)\b/i.test(p) && out.label === undefined) out.label = p;
+    }
+    if (out.capacity !== undefined || out.roomUsePercent !== undefined) out.status = 'in-use';
+  }
+  if (out.status === 'unknown' && /Classroom not in use this quarter/i.test(html)) out.status = 'not-in-use';
+  const ul = /<ul[^>]*\bid="characteristics-list"[^>]*>([\s\S]*?)<\/ul>/.exec(html);
+  if (ul) {
+    for (const li of ul[1].matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)) {
+      const f = text(li[1]);
+      if (f && !out.features.includes(f)) out.features.push(f);
+    }
+  }
+  const caps = new Set<number>();
+  for (const m of html.matchAll(/\\?"fac_capacity\\?"\s*:\s*\\?"(\d+)\\?"/g)) caps.add(parseInt(m[1], 10));
+  out.scheduleCapacities = [...caps].sort((a, b) => a - b);
+  return out;
+}
+
+/**
+ * Order in which terms are tried for a room: regular quarters (F/W/S) in the published newest-first order,
+ * then summer terms (numeric suffix) - a room's most recent regular-quarter figure wins.
+ */
+export function socTermOrder(terms: string[]): string[] {
+  const regular = terms.filter((t) => /^\d{2}[FWS]$/.test(t));
+  return [...regular, ...terms.filter((t) => !regular.includes(t))];
+}

@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import type { LandmarkFactory, LandmarkModel, LandmarkSolid } from './types.ts';
-import { Frame, FT, clamp, pointInRing } from './_venue_math.ts';
+import { Frame, FT, clamp, finiteRing, pointInRing } from './_venue_math.ts';
 import { assembleVenue, boxSolid, GeomBuilder, lightTower, makeBuilders, mixHex, wallSolid, type FlagSpec, type V3, type VenueStats } from './_venue_geom.ts';
 
 export const JACKIE_ROBINSON_ID = 'jackie-robinson-stadium';
@@ -92,6 +92,8 @@ function boundaryRF(inset: number, fenceSeg: number, arcSeg: number): XZ[] {
 
 /** Pure: regulation geometry of the ballpark for a home-plate position and facing. */
 export function baseballLayout(home: XZ = [0, 0], facing = -Math.PI / 4): BaseballLayout {
+  if (!Number.isFinite(home[0]) || !Number.isFinite(home[1])) home = [0, 0];
+  if (!Number.isFinite(facing)) facing = -Math.PI / 4;
   const frame = Frame.fromYaw(home[0], home[1], facing);
   const Z = (r: number, f: number): XZ => frame.toZone(r, -f);
   const b = BASEBALL.basePath * SQ;
@@ -226,7 +228,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
   const b = BASEBALL.basePath * SQ, sp = BASEBALL.foulLine;
 
   // ---- apron + playing surface ---------------------------------------------------------------------------
-  const apron = (site.footprint && site.footprint.length >= 3 ? site.footprint : L.siteRing).map(q => frame.toLocal(q[0], q[1]));
+  const apron = (finiteRing(site.footprint) ?? L.siteRing).map(q => frame.toLocal(q[0], q[1]));
   db.poly(apron, 0.02, C.apron);
   const extra: THREE.Object3D[] = [];
   const extraDisposables: { dispose(): void }[] = [];
@@ -275,8 +277,8 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
     const a = fencePts[i], c = fencePts[i + 1];
     sb.quad(p(a[0], 0, a[1]), p(c[0], 0, c[1]), p(c[0], fh, c[1]), p(a[0], fh, a[1]), i & 1 ? C.fence : C.pad);
     mb.quad(p(a[0] * 0.9995, fh - 0.16, a[1] * 0.9995), p(c[0] * 0.9995, fh - 0.16, c[1] * 0.9995), p(c[0] * 0.9995, fh, c[1] * 0.9995), p(a[0] * 0.9995, fh, a[1] * 0.9995), C.yellow);
-    solids.push(wallSolid(zone(a[0], a[1]), zone(c[0], c[1]), 0.5, 0, fh));
   }
+  for (let i = 0; i < L.fence.length - 1; i++) solids.push(wallSolid(L.fence[i], L.fence[i + 1], 0.5, 0, fh));   // preset independent
   for (const m of L.markers) {
     const d = fenceDistance(m.theta) - 0.12, r = d * Math.sin(m.theta), f = d * Math.cos(m.theta);
     tb.panel(r, -f, 0.55, 1.95, 3.1, -Math.sin(m.theta), Math.cos(m.theta), 0xffffff, atlas.text(String(m.feet), 112, 52, { color: '#f6f6f0' }));
@@ -297,16 +299,20 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
 
   // ---- grandstand wrapping the backstop and both baselines ---------------------------------------------
   interface Station { r: number; f: number; nr: number; nf: number; e: number; arc: boolean; }
-  const stn: Station[] = [];
-  for (let i = 0; i < D.sideSeg; i++) {
-    const s = STAND_END - (STAND_END * i) / D.sideSeg, o = sideOffset(s);
-    stn.push({ r: SQ * s + SQ * o, f: SQ * s - SQ * o, nr: SQ, nf: -SQ, e: clamp((STAND_END - s) / STAND_RAMP, 0, 1), arc: false });
-  }
-  for (let i = 0; i <= D.arcSeg; i++) {
-    const a = ((135 + (90 * i) / D.arcSeg) * Math.PI) / 180;
-    stn.push({ r: BASEBALL.backstop * Math.sin(a), f: BASEBALL.backstop * Math.cos(a), nr: Math.sin(a), nf: Math.cos(a), e: 1, arc: true });
-  }
-  for (let i = D.sideSeg - 1; i >= 0; i--) { const q = stn[i]; stn.push({ r: -q.r, f: q.f, nr: -q.nr, nf: q.nf, e: q.e, arc: false }); }
+  const stations = (sideSeg: number, arcSeg: number): Station[] => {
+    const out: Station[] = [];
+    for (let i = 0; i < sideSeg; i++) {
+      const s = STAND_END - (STAND_END * i) / sideSeg, o = sideOffset(s);
+      out.push({ r: SQ * s + SQ * o, f: SQ * s - SQ * o, nr: SQ, nf: -SQ, e: clamp((STAND_END - s) / STAND_RAMP, 0, 1), arc: false });
+    }
+    for (let i = 0; i <= arcSeg; i++) {
+      const a = ((135 + (90 * i) / arcSeg) * Math.PI) / 180;
+      out.push({ r: BASEBALL.backstop * Math.sin(a), f: BASEBALL.backstop * Math.cos(a), nr: Math.sin(a), nf: Math.cos(a), e: 1, arc: true });
+    }
+    for (let i = sideSeg - 1; i >= 0; i--) { const q = out[i]; out.push({ r: -q.r, f: q.f, nr: -q.nr, nf: q.nf, e: q.e, arc: false }); }
+    return out;
+  };
+  const stn = stations(D.sideSeg, D.arcSeg);
   const td = STAND_DEPTH / D.tiers;
   const SP = (q: Station, d: number, y: number): V3 => p(q.r + q.nr * d, y * q.e, q.f + q.nf * d);
   const topH = STAND_WALL + STAND_DEPTH * STAND_SLOPE;
@@ -319,13 +325,10 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
       sb.quad(SP(a, j * td, y), SP(c, j * td, y), SP(c, (j + 1) * td, y), SP(a, (j + 1) * td, y), seat);
     }
     sb.quad(SP(a, STAND_DEPTH, 0), SP(c, STAND_DEPTH, 0), SP(c, STAND_DEPTH, topH + 1.1), SP(a, STAND_DEPTH, topH + 1.1), C.wall);
-    const za = zone(a.r + a.nr * STAND_DEPTH, a.f + a.nf * STAND_DEPTH), zc = zone(c.r + c.nr * STAND_DEPTH, c.f + c.nf * STAND_DEPTH);
-    if (a.e > 0.3 || c.e > 0.3) solids.push(wallSolid(za, zc, 0.5, 0, (topH + 1.1) * Math.max(a.e, c.e)));
     if (a.arc && c.arc) {
       // backstop: net on tall posts, roof canopy over the upper rows
       for (const ny of [3.4, 5.4, 7.4, 9.4]) sb.beam(SP(a, 0.05, ny), SP(c, 0.05, ny), 0.05, C.net);
       sb.beam(SP(a, 0.05, 0), SP(a, 0.05, 9.5), 0.16, C.dark);
-      solids.push(wallSolid(zone(a.r, a.f), zone(c.r, c.f), 0.3, 0, 9.5));
       sb.quad(SP(a, 4.5, 12.4), SP(c, 4.5, 12.4), SP(c, STAND_DEPTH + 1.2, 11.2), SP(a, STAND_DEPTH + 1.2, 11.2), C.roof);
       sb.beam(SP(a, STAND_DEPTH - 0.4, topH), SP(a, STAND_DEPTH - 0.4, 11.3), 0.22, C.dark);
       if (i % 2 === 0) G(a.r + a.nr * 4.5, 12.4, a.f + a.nf * 4.5);
@@ -335,6 +338,16 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
     const last = stn[D.sideSeg + D.arcSeg];
     sb.beam(SP(last, 0.05, 0), SP(last, 0.05, 9.5), 0.16, C.dark);
     sb.beam(SP(last, STAND_DEPTH - 0.4, topH), SP(last, STAND_DEPTH - 0.4, 11.3), 0.22, C.dark);
+  }
+  // collision for the stand's back wall and the backstop: fixed resolution, identical for every preset
+  {
+    const cs = stations(9, 12);
+    for (let i = 0; i < cs.length - 1; i++) {
+      const a = cs[i], c = cs[i + 1];
+      const za = zone(a.r + a.nr * STAND_DEPTH, a.f + a.nf * STAND_DEPTH), zc = zone(c.r + c.nr * STAND_DEPTH, c.f + c.nf * STAND_DEPTH);
+      if (a.e > 0.3 || c.e > 0.3) solids.push(wallSolid(za, zc, 0.5, 0, (topH + 1.1) * Math.max(a.e, c.e)));
+      if (a.arc && c.arc) solids.push(wallSolid(zone(a.r, a.f), zone(c.r, c.f), 0.3, 0, 9.5));
+    }
   }
   // press box behind home plate, under the canopy
   sb.box(0, topH - 0.6, BASEBALL.backstop + STAND_DEPTH - 2.6, 18, 3.4, 4.4, C.wall, 0, true);
@@ -448,12 +461,12 @@ export const jackieRobinsonStadium: LandmarkFactory = input => {
   const bld = input.buildings[0];
   let facing = -Math.PI / 4;
   let home: XZ = [0, 0];
-  if (hp) {
+  if (hp && Number.isFinite(hp.pos[0]) && Number.isFinite(hp.pos[1])) {
     home = hp.pos;
     if (cfp) facing = Math.atan2(-(cfp.pos[0] - hp.pos[0]), -(cfp.pos[1] - hp.pos[1]));
-  } else if (bld) {
+  } else if (bld && Number.isFinite(bld.centroid[0]) && Number.isFinite(bld.centroid[1])) {
     // put the centre of the park (about 52 m in front of home plate) on the building centroid
     home = [bld.centroid[0] + Math.sin(facing) * 52, bld.centroid[1] + Math.cos(facing) * 52];
   }
-  return createJackieRobinsonStadium({ quality: input.quality, home, facing, footprint: bld?.footprint, replaces: input.buildings.map(x => x.id) });
+  return createJackieRobinsonStadium({ quality: input.quality, home, facing, footprint: bld?.footprint ?? undefined, replaces: input.buildings.map(x => x.id) });
 };

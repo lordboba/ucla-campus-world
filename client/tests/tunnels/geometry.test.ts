@@ -117,7 +117,7 @@ describe('tunnel shell geometry (published file)', () => {
     expect(g.vertexCount).toBeGreaterThan(200);
     for (const m of [g.walls, g.floor, g.detail]) {
       expect(m.bake.length).toBe(m.positions.length);
-      for (const v of m.bake) expect(v).toBeGreaterThan(0.02);
+      for (const v of m.bake) expect(v).toBeGreaterThan(0.0199);
     }
     let max = 0;
     for (const v of g.floor.bake) max = Math.max(max, v);

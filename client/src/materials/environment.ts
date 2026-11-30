@@ -41,26 +41,34 @@ export class MaterialEnvironment {
   get night(): number { return this.uniforms.uNight.value; }
   get wetness(): number { return this.uniforms.uWetness.value; }
 
+  /** Non-finite values are ignored (the previous value stays), so a bad frame of input can never poison the shaders with NaN. */
   update(env: MaterialEnvInput): void {
-    const u = this.uniforms;
-    if (env.night !== undefined) u.uNight.value = Math.min(1, Math.max(0, env.night));
-    if (env.wetness !== undefined) u.uWetness.value = Math.min(1, Math.max(0, env.wetness));
-    if (env.sunDir) {
-      const { x, y, z } = env.sunDir;
-      const l = Math.hypot(x, y, z);
-      if (l > 1e-6) u.uSunDir.value.set(x / l, y / l, z / l);
-    }
-    if (env.skyZenith) u.uSkyZenith.value.setRGB(env.skyZenith.r, env.skyZenith.g, env.skyZenith.b);
-    if (env.skyHorizon) u.uSkyHorizon.value.setRGB(env.skyHorizon.r, env.skyHorizon.g, env.skyHorizon.b);
+    if (env.night !== undefined) this.setScalar(this.uniforms.uNight, env.night);
+    if (env.wetness !== undefined) this.setScalar(this.uniforms.uWetness, env.wetness);
+    if (env.sunDir) this.setDir(env.sunDir);
+    if (env.skyZenith) this.setColor(this.uniforms.uSkyZenith.value, env.skyZenith);
+    if (env.skyHorizon) this.setColor(this.uniforms.uSkyHorizon.value, env.skyHorizon);
   }
 
-  /** Convenience: drive everything from the sky module's per-frame SkyState. */
+  /** Convenience: drive everything from the sky module's per-frame SkyState (night = 1 - daylight). No allocation. */
   updateFromSky(sky: SkyStateLike): void {
-    const u = this.uniforms;
-    u.uNight.value = Math.min(1, Math.max(0, 1 - sky.daylight));
-    u.uWetness.value = Math.min(1, Math.max(0, sky.wetness));
-    u.uSunDir.value.set(sky.lightDir.x, sky.lightDir.y, sky.lightDir.z);
-    u.uSkyZenith.value.setRGB(sky.zenithColor.r, sky.zenithColor.g, sky.zenithColor.b);
-    u.uSkyHorizon.value.setRGB(sky.horizonColor.r, sky.horizonColor.g, sky.horizonColor.b);
+    this.setScalar(this.uniforms.uNight, 1 - sky.daylight);
+    this.setScalar(this.uniforms.uWetness, sky.wetness);
+    this.setDir(sky.lightDir);
+    this.setColor(this.uniforms.uSkyZenith.value, sky.zenithColor);
+    this.setColor(this.uniforms.uSkyHorizon.value, sky.horizonColor);
+  }
+
+  private setScalar(u: { value: number }, v: number): void {
+    if (Number.isFinite(v)) u.value = Math.min(1, Math.max(0, v));
+  }
+
+  private setDir(d: XYZLike): void {
+    const l = Math.hypot(d.x, d.y, d.z);
+    if (Number.isFinite(l) && l > 1e-6) this.uniforms.uSunDir.value.set(d.x / l, d.y / l, d.z / l);
+  }
+
+  private setColor(target: THREE.Color, c: RGBLike): void {
+    if (Number.isFinite(c.r) && Number.isFinite(c.g) && Number.isFinite(c.b)) target.setRGB(Math.max(0, c.r), Math.max(0, c.g), Math.max(0, c.b));
   }
 }

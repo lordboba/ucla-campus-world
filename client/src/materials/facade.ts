@@ -15,7 +15,7 @@
 import type { Building, XZ } from '../../../shared/types.ts';
 import { WindowStyle, type WindowStyleId } from './interiorMath.ts';
 import { hashU32 } from './noise.ts';
-import { Tile, type TileId } from './tiles.ts';
+import { TILE_COUNT, Tile, type TileId } from './tiles.ts';
 
 /** One vertical wall quad of an extruded footprint. (nx, nz) is the unit OUTWARD normal. */
 export interface WallSegment {
@@ -43,7 +43,7 @@ function pushRing(out: WallSegment[], ring: readonly XZ[], y0: number, y1: numbe
     const a = ring[i], b = ring[(i + 1) % n];
     const dx = b[0] - a[0], dz = b[1] - a[1];
     const len = Math.hypot(dx, dz);
-    if (len < 0.05) continue;
+    if (!(len >= 0.05) || !Number.isFinite(len)) continue;   // degenerate edge or NaN / infinite coordinate
     out.push({ ax: a[0], az: a[1], bx: b[0], bz: b[1], y0, y1, nx: sign * dz / len, nz: -sign * dx / len });
   }
 }
@@ -55,8 +55,10 @@ function pushRing(out: WallSegment[], ring: readonly XZ[], y0: number, y1: numbe
  */
 export function footprintWallSegments(b: Pick<Building, 'footprint' | 'holes' | 'height' | 'minHeight'>, baseY = 0): WallSegment[] {
   const out: WallSegment[] = [];
-  const y0 = baseY + (b.minHeight ?? 0);
-  const y1 = Math.max(baseY + b.height, y0 + 0.5);
+  const fin = (v: number | undefined): number => (v !== undefined && Number.isFinite(v) ? v : 0);
+  const base = fin(baseY);
+  const y0 = base + Math.max(0, fin(b.minHeight));
+  const y1 = Math.max(base + fin(b.height), y0 + 0.5);   // never a zero-height or inverted wall
   if (b.footprint.length >= 3) pushRing(out, b.footprint, y0, y1, false);
   for (const h of b.holes ?? []) if (h.length >= 3) pushRing(out, h, y0, y1, true);
   return out;
@@ -117,8 +119,11 @@ export function facadeStyleFor(b: Pick<Building, 'id' | 'kind' | 'height' | 'lev
   const h = hashId(b.id);
   const seed = h & 255;
   const r1 = ((h >>> 8) & 255) / 255, r2 = ((h >>> 16) & 255) / 255;
-  const wallH = Math.max(0.5, b.height - (b.minHeight ?? 0));
-  const floorH = Math.min(5.2, Math.max(2.9, wallH / Math.max(1, b.levels)));
+  // missing / non-finite numbers in the data must not leak NaN into the vertex attributes
+  const bh = Number.isFinite(b.height) ? b.height : 0, bmin = b.minHeight !== undefined && Number.isFinite(b.minHeight) ? b.minHeight : 0;
+  const wallH = Math.max(0.5, bh - bmin);
+  const levels = Number.isFinite(b.levels) && b.levels >= 1 ? b.levels : Math.max(1, Math.round(wallH / 3.6));
+  const floorH = Math.min(5.2, Math.max(2.9, wallH / levels));
   const vary = 0.9 + r1 * 0.2;
   const s: FacadeStyle = {
     wallTile: Tile.Stucco, trimTile: -1, roofTile: Tile.Gravel, tint: [vary, vary, vary],
@@ -163,6 +168,34 @@ export function facadeStyleFor(b: Pick<Building, 'id' | 'kind' | 'height' | 'lev
   return s;
 }
 
+function clampNum(v: number, lo: number, hi: number, fallback: number): number {
+  return Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback;
+}
+/**
+ * Clamp a (possibly caller-overridden) style to what the shader can digest: positive bay / floor height (the
+ * shader divides by them), window fractions inside the cell, an integer seed 0..255 (the per-wall seed must stay
+ * an exact float below 65536) and finite, non-negative tints. Unknown tile ids fall back to plain white.
+ */
+function sanitizeStyle(s: FacadeStyle): FacadeStyle {
+  const tile = (t: number, fallback: number): number => (Number.isInteger(t) && t >= 0 && t < TILE_COUNT ? t : fallback);
+  const sill = clampNum(s.sill, 0, 0.9, 0.26);
+  const style = Number.isInteger(s.windowStyle) && s.windowStyle >= WindowStyle.None && s.windowStyle <= WindowStyle.Curtain ? s.windowStyle : WindowStyle.None;
+  const t = s.tint ?? [1, 1, 1];
+  return {
+    wallTile: tile(s.wallTile, Tile.White) as TileId,
+    trimTile: (s.trimTile === -1 ? -1 : tile(s.trimTile, -1)) as TileId | -1,
+    roofTile: tile(s.roofTile, Tile.Gravel) as TileId,
+    tint: [clampNum(t[0], 0, 4, 1), clampNum(t[1], 0, 4, 1), clampNum(t[2], 0, 4, 1)],
+    windowStyle: style,
+    bay: clampNum(s.bay, 0.5, 50, 3.2),
+    floorH: clampNum(s.floorH, 1.5, 50, 3.6),
+    winW: clampNum(s.winW, 0.05, 1, 0.42),
+    winH: Math.min(clampNum(s.winH, 0.05, 1, 0.5), 1 - sill),
+    sill,
+    seed: Math.floor(clampNum(s.seed, 0, 255, 0)),
+  };
+}
+
 /** Typed arrays for `count` vertices in the campus vertex format (see the header of this file). */
 export interface CampusVertexBuffers {
   count: number;
@@ -203,7 +236,7 @@ export type FacadeBuildingInput = Pick<Building, 'id' | 'kind' | 'height' | 'lev
  * - `aSurf.y` (baked AO) is 1; multiply in the result of `bakeGroundAO` if wanted.
  */
 export function facadeAttributes(building: FacadeBuildingInput, wallSegments: readonly WallSegment[], style?: Partial<FacadeStyle>): FacadeAttributes {
-  const st: FacadeStyle = { ...facadeStyleFor(building), ...style };
+  const st = sanitizeStyle({ ...facadeStyleFor(building), ...style });
   const n = wallSegments.length;
   const out = createCampusVertexBuffers(n * 4) as FacadeAttributes;
   out.index = new Uint32Array(n * 6);
@@ -216,7 +249,7 @@ export function facadeAttributes(building: FacadeBuildingInput, wallSegments: re
     const dir = dx * w.nz - dz * w.nx >= 0 ? 1 : -1;
     const ua = dir * run, ub = dir * (run + len);
     const sa = dir > 0 ? 0 : len, sb = dir > 0 ? len : 0;
-    const wallH = w.y1 - w.y0;
+    const wallH = Number.isFinite(w.y1 - w.y0) ? Math.max(0, w.y1 - w.y0) : 0;
     const seed = st.seed * 256 + (hashU32(i, st.seed, 7, 0) & 255);
     for (let k = 0; k < 4; k++) {
       const v = i * 4 + k;

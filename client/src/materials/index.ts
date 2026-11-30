@@ -13,8 +13,9 @@
 // INTEGRATION (for whoever wires this into Game once the core is finished)
 //   1. Create once, after the renderer exists and the quality preset is known:
 //        const mats = await CampusMaterials.createAsync({ preset, maxAnisotropy: renderer.capabilities.getMaxAnisotropy() });
-//      (or `createCampusMaterials(...)` synchronously; generation is roughly 0.3 s for the 1024 atlas and
-//      1-2 s for the 2048 atlas on a desktop CPU, so prefer the async form behind the loading screen).
+//      (or `createCampusMaterials(...)` synchronously; generation measured ~0.6 s for the phone atlas and 2-3 s
+//      for the 2048 atlas + normals in headless Chromium on a busy 4-core box, so prefer the async form, which
+//      yields between tiles, behind the loading screen).
 //      A preset change means dispose() + create again (the atlas size and shader variants differ).
 //   2. Building mesher (world/buildings.ts): per building
 //        const style = facadeStyleFor(b);                                  // or your own FacadeStyle
@@ -28,7 +29,8 @@
 //   4. Every frame (e.g. game.addSystem): `mats.env.updateFromSky(sky.state)` with the sky module's SkyState,
 //      or `mats.env.update({ night, wetness, sunDir, skyZenith, skyHorizon })`.
 //   5. On teardown: `mats.dispose()` (materials + textures; geometries belong to the mesher).
-//   Lighting, fog, shadows and tone mapping are the stock three.js ones: the materials are a
+//   Cost per pixel: 2 atlas fetches (1 on 'phone'); window pixels add a ray/box test and ~12 integer hashes, no
+//   extra textures or passes. Lighting, fog, shadows and tone mapping are the stock three.js ones: the materials are a
 //   MeshStandardMaterial (MeshLambertMaterial on 'phone') with injected code, so scene lights just work.
 
 export { Tile, TILES, TILE_COUNT, sampleTile, tileHeight, createTileSample } from './tiles.ts';

@@ -18,9 +18,14 @@ export interface TerrainLodConfig {
   lodDistances: number[];
 }
 
-/** LOD budgets per quality preset (measured triangle counts for UCLA are in the header of index.ts). */
+/**
+ * LOD budgets per quality preset (measured triangle counts for UCLA are in the header of index.ts).
+ * Every preset draws the tiles right around the camera at stride 1, so the visible ground under the player is the
+ * surface groundAt() / surfaceHeightAt() describe; a coarser nearest level (the phone preset used to start at
+ * stride 2) leaves avatars, decals and building bases up to decimetres above or below the drawn ground.
+ */
 export const TERRAIN_LOD_PRESETS: Record<QualityPreset, TerrainLodConfig> = {
-  phone: { tileCells: 64, lodSteps: [2, 4, 8], lodDistances: [130, 380] },
+  phone: { tileCells: 64, lodSteps: [1, 2, 4, 8], lodDistances: [40, 130, 380] },
   laptop: { tileCells: 64, lodSteps: [1, 2, 4], lodDistances: [170, 460] },
   desktop: { tileCells: 64, lodSteps: [1, 2, 4], lodDistances: [300, 760] },
 };

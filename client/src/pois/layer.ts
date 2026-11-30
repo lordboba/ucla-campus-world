@@ -14,7 +14,7 @@ import { buildFlagGeometry, buildFountainWaterGeometry, buildPropGeometry, FLAGP
 import { buildPoiPlan, DISTANCE_SCALE, PROP_BUDGET, PROP_STRIDE, type PoiPlan, type PoiPlanOptions, type PoiSolid } from './plan.ts';
 import { planSigns, SignLayer, type FootprintLike, type SignSpec } from './signs.ts';
 import { buildStaticJob, type StaticCtx } from './static.ts';
-import { SurfaceIndex } from './surfaces.ts';
+import { finiteGround, SurfaceIndex } from './surfaces.ts';
 import { hash01 } from './util.ts';
 
 export interface PoiLayerOptions extends PoiPlanOptions {
@@ -118,7 +118,7 @@ export class PoiLayer {
     this.solids = plan.solids;
     for (const c of plan.corridors) this.surfaces.add(c);
     this.directory = opts.directory ?? new PlaceDirectory(pois);
-    const groundAt = opts.groundAt ?? (() => 0);
+    const groundAt = finiteGround(opts.groundAt);
 
     const detail: 0 | 1 = opts.quality === 'phone' ? 0 : 1;
     const scale = DISTANCE_SCALE[opts.quality];
@@ -252,8 +252,12 @@ export class PoiLayer {
     this.uniforms.wind.strength.value = strength;
   }
 
-  /** Walkable surface (absolute y) of generic stairs / footbridges under (x, z); undefined elsewhere. */
-  surfaceAt(x: number, z: number): number | undefined { return this.surfaces.surfaceAt(x, z); }
+  /**
+   * Walkable surface (absolute y) of generic stairs / footbridges under (x, z); undefined elsewhere.
+   * Pass the walker's current feet height as `fromY`: surfaces more than `stepUp` (0.6 m) above it are ignored, so
+   * walking UNDER a bridge does not snap the player onto its deck. Without `fromY` the highest surface is returned.
+   */
+  surfaceAt(x: number, z: number, fromY?: number, stepUp?: number): number | undefined { return this.surfaces.surfaceAt(x, z, fromY, stepUp); }
 
   /** Stamp-worthy places of this zone as interactable descriptors, anchored at their signs. */
   interactables(): PoiInteractable[] {

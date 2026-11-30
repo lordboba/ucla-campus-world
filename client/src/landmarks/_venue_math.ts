@@ -33,6 +33,13 @@ export function pointInRing(x: number, z: number, ring: readonly XZ[]): boolean 
   return inside;
 }
 
+/** The ring itself when it has at least `min` points and every coordinate is finite; null otherwise (bad data -> use defaults). */
+export function finiteRing<T extends readonly XZ[]>(ring: T | null | undefined, min = 3): T | null {
+  if (!ring || ring.length < min) return null;
+  for (const p of ring) if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) return null;
+  return ring;
+}
+
 export interface BBox2 { minX: number; maxX: number; minZ: number; maxZ: number; }
 export function ringBBox(ring: readonly XZ[]): BBox2 {
   const b = { minX: Infinity, maxX: -Infinity, minZ: Infinity, maxZ: -Infinity };

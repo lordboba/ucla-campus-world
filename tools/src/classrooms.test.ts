@@ -4,6 +4,7 @@ import {
   cleanBuildingName, createBuildingMatcher, decodeEntities, deriveFloor, extractOptionsJson, makeClassroomId,
   normalizeName, normalizeRoom, parseDtsSlug, parseGaRoomName, parseGridEntry,
   normalizeAddress, offCampusId, resolvePlacement,
+  parseSocDetail, socCacheName, socDetailUrl, socTermOrder,
 } from './classrooms-lib.ts';
 
 test('makeClassroomId upper-cases and strips spaces', () => {
@@ -194,4 +195,43 @@ test('resolvePlacement: room rule > room alias > code override > generic matcher
   assert.deepEqual(resolvePlacement(room('CLARK', 'William Andrews Clark Memorial Library', 'B10'), m, ov), { offCampusId: 'offcampus/CLARK', method: 'override:code (off-campus)' });
   assert.equal(offCampusId('700 WWP'), 'offcampus/700WWP');
   assert.equal(resolvePlacement(room('NOWHERE', 'Nowhere Hall', '100'), m, ov), undefined);
+});
+
+test('socDetailUrl keeps the fixed-width padding of the grid option value', () => {
+  assert.equal(socDetailUrl('26F', 'LAW     |  01347  '), 'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=LAW+++++%7C++01347++');
+  assert.equal(socDetailUrl('27W', 'ENGR IV |  38138  '), 'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=27W&classroom=ENGR+IV+%7C++38138++');
+  assert.equal(socDetailUrl('26F', 'ANDERSON| G00304  '), 'https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=26F&classroom=ANDERSON%7C+G00304++');
+  assert.equal(socCacheName('LAW     |  01347  '), 'LAW__01347');
+  assert.equal(socCacheName('ENGR IV |  38138  '), 'ENGR_IV__38138');
+  assert.equal(socCacheName('WGYOUNG |CS00076  '), 'WGYOUNG__CS00076');
+});
+
+test('parseSocDetail: departmental room header, characteristics, schedule capacity', () => {
+  const html = `<h2>MOORE    3027 </h2>
+    <h2 id="classroomHeader">Room Use (8:00A-8:00P): 104% <span class='pipe'>|</span> Capacity: 45 <span class='pipe'>|</span> Chem&Bioch Room</h2>
+    <ul class="room-attributes" id="characteristics-list"><li>Whiteboard                 </li><li> Air Conditioning </li></ul>
+    <script>createFullCalendar($.parseJSON('[{\\"fac_capacity\\":\\"45\\"},{"fac_capacity":"45"}]'))</script>`;
+  assert.deepEqual(parseSocDetail(html), {
+    status: 'in-use', roomUsePercent: 104, capacity: 45, label: 'Chem&Bioch Room',
+    features: ['Whiteboard', 'Air Conditioning'], scheduleCapacities: [45],
+  });
+});
+
+test('parseSocDetail: no label, zero capacity, not in use, unknown page', () => {
+  const noLabel = parseSocDetail(`<h2 id="classroomHeader">Room Use (8:00A-8:00P): 12% <span class='pipe'>|</span> Capacity: 1,475 </h2>`);
+  assert.equal(noLabel.status, 'in-use');
+  assert.equal(noLabel.capacity, 1475);
+  assert.equal(noLabel.label, undefined);
+  assert.deepEqual(noLabel.features, []);
+  const zero = parseSocDetail(`<h2 id="classroomHeader">Room Use (8:00A-8:00P): 3% | Capacity: 0 | Department Room</h2>`);
+  assert.equal(zero.capacity, 0);
+  assert.equal(zero.label, 'Department Room');
+  const off = parseSocDetail('<p>Classroom not in use this quarter or the building has had a name change.</p>');
+  assert.equal(off.status, 'not-in-use');
+  assert.equal(off.capacity, undefined);
+  assert.equal(parseSocDetail('<html><body>Service unavailable</body></html>').status, 'unknown');
+});
+
+test('socTermOrder: regular quarters newest first, then summer terms', () => {
+  assert.deepEqual(socTermOrder(['27W', '26F', '262', '261', '26S', '26W', '25F']), ['27W', '26F', '26S', '26W', '25F', '262', '261']);
 });

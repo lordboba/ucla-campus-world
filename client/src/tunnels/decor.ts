@@ -228,7 +228,7 @@ export class TunnelDecor {
         const s = ((i + 0.25 + h01(id, 'vs' + i) * 0.5) * L) / nv;
         segSample(seg, s, tmp);
         const x = tmp.x + tmp.lx * steam.u, y = tmp.y + steam.v, z = tmp.z + tmp.lz * steam.u;
-        fits.push({ kind: 'valve', x, y, z, dx: tmp.dx, dz: tmp.dz, size: steam.radius, color: [0.75, 0.1, 0.08], side });
+        fits.push({ kind: 'valve', x, y, z, dx: tmp.dx, dz: tmp.dz, size: steam.radius, color: [1, 1, 1], side });
         if (hashString(id + '|vent|' + i) % 3 === 0) vents.push({ x: x - tmp.lx * side * 0.2, y: y - 0.1, z: z - tmp.lz * side * 0.2 });
       }
     }

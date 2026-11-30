@@ -1,6 +1,7 @@
 // Pure classification: what the POI layer does with each Poi (prop / area / line builder, named place, or
 // explicitly not rendered with a reason). The table is keyed by PoiKind so a new kind fails the typecheck.
 import type { Poi, PoiKind } from '../../../shared/types.ts';
+import { cleanLine, cleanRing } from './util.ts';
 
 export type PropType =
   | 'lamp' | 'bench' | 'bollard' | 'bike_rack' | 'bike' | 'hydrant' | 'picnic_table' | 'seating_set' | 'vending'
@@ -69,8 +70,9 @@ type Rule = (p: Poi) => { render: Render | null; place?: PlaceCategory | null; r
 const prop = (t: PropType): Render => ({ mode: 'prop', prop: t });
 const area = (b: AreaBuilder): Render => ({ mode: 'area', builder: b });
 const line = (b: LineBuilder): Render => ({ mode: 'line', builder: b });
-const hasRing = (p: Poi): boolean => !!p.ring && p.ring.length >= 3;
-const hasLine = (p: Poi): boolean => !!p.line && p.line.length >= 2;
+// Usable geometry = enough DISTINCT vertices (duplicated / closing vertices do not count).
+const hasRing = (p: Poi): boolean => !!p.ring && p.ring.length >= 3 && cleanRing(p.ring).length >= 3;
+const hasLine = (p: Poi): boolean => !!p.line && p.line.length >= 2 && cleanLine(p.line).length >= 2;
 
 const R_GROUND = 'surface is drawn by the ground layer (Zone.areas); named place only';
 const R_BUILDING = 'is a building (drawn by the buildings layer); named place only';

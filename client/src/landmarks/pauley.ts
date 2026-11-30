@@ -8,7 +8,7 @@
 import type { Building, Poi, XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } from './types.ts';
-import { Frame, pointInRing, ringBBox, ringCentroid } from './_venue_math.ts';
+import { Frame, finiteRing, pointInRing, ringBBox, ringCentroid } from './_venue_math.ts';
 import { assembleVenue, GeomBuilder, makeBuilders, type FlagSpec, type V3, type VenueStats } from './_venue_geom.ts';
 
 export const PAULEY_ID = 'pauley-pavilion';
@@ -58,7 +58,7 @@ function outwardNormal(ring: readonly XZ[], c: XZ, x: number, z: number): { n: X
 /** Pure: massing and entrances from the mapped building (or a default 128 x 110 m box at the origin). */
 export function pauleyLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>): PauleyLayout {
   const b: Building | undefined = input.buildings.find(x => x.id === PAULEY_BUILDING_ID) ?? input.buildings[0];
-  const footprint = b && b.footprint.length >= 4 ? b.footprint : DEFAULT_RING;
+  const footprint = (b && finiteRing(b.footprint, 4)) || DEFAULT_RING;
   const c = ringCentroid(footprint);
   // Align with the longest wall, snapped so that +u stays within 45 degrees of east.
   let ex = 1, ez = 0, el = 0;
@@ -94,6 +94,7 @@ export function pauleyLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>): 
     entrances.push({ pos: [m[0], PODIUM, m[1]], facing: yawOf(outwardNormal(footprint, c, m[0], m[1]).n), main: true });
   }
   for (const e of b?.entrances ?? []) {
+    if (!Number.isFinite(e[0]) || !Number.isFinite(e[1])) continue;
     if (entrances.some(o => Math.hypot(o.pos[0] - e[0], o.pos[2] - e[1]) < 9)) continue;
     entrances.push({ pos: [e[0], PODIUM, e[1]], facing: yawOf(outwardNormal(footprint, c, e[0], e[1]).n), main: false });
   }
@@ -145,7 +146,7 @@ export function createPauleyPavilion(input: LandmarkInput): PauleyModel {
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length];
     const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    const n = Math.max(1, Math.round(len / D.mullion));
+    const n = Math.min(40, Math.max(1, Math.round(len / D.mullion)));   // capped so a bogus huge footprint cannot blow the budget
     for (let k = 0; k < n; k++) {
       const t = k / n, u = a[0] + (b[0] - a[0]) * t, v = a[1] + (b[1] - a[1]) * t;
       sb.beam([u, PODIUM, v], [u, CONCOURSE_TOP, v], k === 0 ? 0.34 : 0.16, C.mullion);
@@ -265,7 +266,14 @@ export function createPauleyPavilion(input: LandmarkInput): PauleyModel {
     low.beam([a[0], topY, a[1]], [b[0], topY, b[1]], 0.6, C.steel);
   }
 
-  const solids: LandmarkSolid[] = [{ ring: L.footprint.map(p => [p[0], p[1]] as XZ), bottom: 0, top: L.roofY }];
+  // Two prisms: the concourse (whole footprint, up to its roof) and the arena box incl. the roof overhang above
+  // it. The concourse roof and the arena roof stay free so a player who grapples up can stand on either
+  // (surfaceAt returns those two levels); the upper prism's edge is exactly where surfaceAt steps up.
+  const o = ROOF_OVERHANG;
+  const solids: LandmarkSolid[] = [
+    { ring: L.footprint.map(p => [p[0], p[1]] as XZ), bottom: 0, top: CONCOURSE_ROOF },
+    { ring: [f.toZone(box.u0 - o, box.v0 - o), f.toZone(box.u1 + o, box.v0 - o), f.toZone(box.u1 + o, box.v1 + o), f.toZone(box.u0 - o, box.v1 + o)], bottom: CONCOURSE_ROOF, top: L.roofY },
+  ];
   const model = assembleVenue({
     id: PAULEY_ID, name: 'Pauley Pavilion', builders: B, low, lodDistance: 420, solids,
     surfaceAt: (x, z) => pauleySurfaceAt(L, x, z),

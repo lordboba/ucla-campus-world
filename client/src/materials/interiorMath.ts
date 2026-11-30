@@ -53,16 +53,23 @@ export function createWindowCell(): WindowCell { return { inGrid: false, col: 0,
 
 /** Number of window columns that fit on a wall segment (centred, WIN_EDGE margin each side). */
 export function windowColumns(segLen: number, bay: number): number {
+  if (!(bay > 0) || !Number.isFinite(segLen)) return 0;   // also rejects NaN
   return Math.max(0, Math.floor((segLen - 2 * WIN_EDGE) / bay + 1e-3));
 }
 /** Number of window rows on a wall of height `wallH`. */
 export function windowRows(wallH: number, floorH: number): number {
+  if (!(floorH > 0) || !Number.isFinite(wallH)) return 0;
   return Math.max(0, Math.floor((wallH - WIN_PARAPET) / floorH + 1e-3));
 }
 
 /** Which window cell contains wall point (s along the segment, v above the wall base), and where in it. */
 export function windowCell(s: number, v: number, g: WindowGrid, out: WindowCell = createWindowCell()): WindowCell {
   const cols = windowColumns(g.segLen, g.bay), rows = windowRows(g.wallH, g.floorH);
+  if (cols < 1 || rows < 1 || !Number.isFinite(s) || !Number.isFinite(v)) {
+    // no grid on this wall (too short / too low / degenerate parameters): never divide by a bad bay
+    out.cols = cols; out.rows = rows; out.col = 0; out.row = 0; out.inGrid = false; out.x = 0; out.y = 0;
+    return out;
+  }
   const xs = (s - 0.5 * (g.segLen - cols * g.bay)) / g.bay, ys = v / g.floorH;
   const col = Math.floor(xs), row = Math.floor(ys);
   out.cols = cols; out.rows = rows; out.col = col; out.row = row;
