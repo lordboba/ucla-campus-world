@@ -116,7 +116,7 @@ export function disposeModel(root: THREE.Object3D): void {
 }
 
 let loader: GLTFLoader | null = null;
-function gltfLoader(): GLTFLoader {
+export function gltfLoader(): GLTFLoader {
   if (!loader) {
     const draco = new DRACOLoader();
     draco.setDecoderPath('draco/');

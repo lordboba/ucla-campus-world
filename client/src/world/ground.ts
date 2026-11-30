@@ -162,8 +162,20 @@ function areaTexture(zone: Zone, terrain: Terrain): { tex: THREE.CanvasTexture; 
   return { tex, x0, z0, w, h };
 }
 
+/** The ground image (aerial-derived colours) as an area texture that covers everything (alpha 1). */
+function groundImageTexture(terrain: Terrain): ReturnType<typeof areaTexture> | null {
+  const g = terrain.ground;
+  if (!g) return null;
+  const tex = new THREE.TextureLoader().load(g.file);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.flipY = false;
+  tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = 8;
+  return { tex: tex as unknown as THREE.CanvasTexture, x0: g.x0, z0: g.z0, w: g.w, h: g.h };
+}
+
 /** Unlit terrain: GROUND_COLOR x noise, land-use colours from the area texture, x slope light (vertex colour). */
-function terrainMaterial(area: ReturnType<typeof areaTexture>): THREE.MeshBasicMaterial {
+function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false): THREE.MeshBasicMaterial {
   const tint = groundTint();
   const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(GROUND_COLOR).multiply(tint), map: groundTexture(), vertexColors: true });
   mat.onBeforeCompile = (sh) => {
@@ -175,9 +187,12 @@ function terrainMaterial(area: ReturnType<typeof areaTexture>): THREE.MeshBasicM
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAreaUv = (position.xz - areaRect.xy) * areaRect.zw;');
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nvarying vec2 vAreaUv;')
-      .replace('#include <map_fragment>', '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }');
+      .replace('#include <map_fragment>', photo
+        // ground image everywhere; the noise tile only adds fine grain on top (its mean is ~0.87)
+        ? '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = areaTint * ac.rgb * mix(vec3(1.0), sampledDiffuseColor.rgb / 0.87, 0.5); }'
+        : '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }');
   };
-  mat.customProgramCacheKey = () => 'terrain-area';
+  mat.customProgramCacheKey = () => (photo ? 'terrain-photo' : 'terrain-area');
   return mat;
 }
 
@@ -285,8 +300,12 @@ function drapedRibbons(terrain: Terrain, lines: Polyline[], palette: Record<stri
 function buildTerrainGround(zone: Zone, terrain: Terrain): THREE.Group {
   const group = new THREE.Group();
   group.name = 'ground';
-  const mat = terrainMaterial(areaTexture(zone, terrain));
+  const photo = groundImageTexture(terrain);
+  const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo);
   for (const m of terrainMeshes(terrain, mat)) group.add(m);
+  // the ground image already shows the real roads, paths and plazas (OSM's are centre lines with
+  // guessed widths), so the OSM layers are drawn only without it
+  if (photo) return group;
   group.add(drapedRibbons(terrain, zone.roads, ROAD_COLORS, '#62656a', LAYER.roads, 'roads', 3));
   const lineXZ: number[] = [], lineCol: number[] = [];
   const lc = new THREE.Color('#d9c66a');

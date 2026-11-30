@@ -26,3 +26,6 @@ data/procgen/issues/*.png
 data/procgen/pilot/before/
 data/procgen/pilot/*/*/
 data/procgen/pilot/*/task_*.md
+# NAIP reference imagery (public domain, but large) and previews
+data/procgen/ortho/
+data/procgen/terrain_preview.png

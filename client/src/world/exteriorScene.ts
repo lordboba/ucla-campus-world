@@ -17,6 +17,8 @@ import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositio
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
 import { Terrain } from './terrain.ts';
+import { Greenery } from './greenery.ts';
+import { Grass } from './grass.ts';
 import { GeomBuilder } from './geomBuilder.ts';
 import { ringSignedArea } from '../core/math.ts';
 
@@ -61,6 +63,8 @@ export class ExteriorScene implements GameScene {
   private lodTimer = 0;
   private named: { b: Building; r: number }[] = [];
   readonly terrain: Terrain;
+  greenery: Greenery | null = null;
+  private grass: Grass | null = null;
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
   /** Ground each landmark model stands on. */
@@ -104,6 +108,21 @@ export class ExteriorScene implements GameScene {
     const treeGroup = buildTrees(trees, 256, terrain);
     treeGroup.traverse((o) => { o.castShadow = true; });
     this.scene.add(treeGroup);
+    // the lidar's trees with the greenery models replace the placeholder trees once loaded
+    if (!terrain.flat) {
+      Greenery.load(zone.id, terrain, this.collider).then((g) => {
+        if (!g || this.disposed) { g?.dispose(); return; }
+        this.greenery = g;
+        this.scene.remove(treeGroup);
+        this.scene.add(g.group);
+        this.stats.trees = g.count;
+      }).catch((err) => console.warn('[greenery] trees failed to load; keeping the placeholder trees', err));
+      Grass.load(terrain).then((g) => {
+        if (!g || this.disposed) { g?.dispose(); return; }
+        this.grass = g;
+        this.scene.add(g.group);
+      }).catch((err) => console.warn('[greenery] lawn grass failed to load', err));
+    }
     this.scene.add(buildBusStops(zone.busStops, zone.roads, terrain));
     this.doors = collectDoors(zone, isEnterable);
     // landmark models have their own doors; their entrances stay interactable
@@ -258,6 +277,8 @@ export class ExteriorScene implements GameScene {
     this.labels.update(dt, px, pz, camera);
     if (this.beacon.visible) (this.beacon.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.15 * Math.sin(performance.now() / 300);
     this.lastPos = [px, pz];
+    this.greenery?.update(dt, px, pz);
+    this.grass?.update(px, pz);
     this.lodTimer += dt;
     if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }
     this.locTimer += dt;

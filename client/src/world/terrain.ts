@@ -23,8 +23,17 @@ export interface TerrainMeta {
   accuracy?: Record<string, number>;
 }
 
+/** world/<zone>.ground.json: an image covering the game-frame rectangle x0..x0+w, z0..z0+h (row 0 at z0). */
+export interface GroundImage {
+  file: string; x0: number; z0: number; w: number; h: number; source?: string;
+  /** Lawn cells (white) over the same rectangle, for grass instances (grass.ts). */
+  lawn?: { file: string; cell: number; px: [number, number] };
+}
+
 export class Terrain {
   readonly flat: boolean;
+  /** Ground colour image laid over the terrain (replaces the OSM land-use, road and path layers). */
+  ground: GroundImage | null = null;
   readonly cell: number;
   readonly x0: number; readonly z0: number;
   readonly nx: number; readonly nz: number;
@@ -183,7 +192,14 @@ export function loadTerrain(zone: string): Promise<Terrain> {
         if (raw.length !== meta.nx * meta.nz) throw new Error(`world/${meta.file}: ${raw.length} heights, expected ${meta.nx * meta.nz}`);
         const h = new Float32Array(raw.length);
         for (let k = 0; k < raw.length; k++) h[k] = raw[k] * meta.scale;
-        return new Terrain(meta, h);
+        const t = new Terrain(meta, h);
+        // ground colours from the aerial photo (tools/blender/procgen/ground_texture.py), optional
+        const gr = await fetch(`world/${zone}.ground.json`, { cache: 'no-cache' }).catch(() => null);
+        if (gr?.ok && !(gr.headers.get('content-type') ?? '').includes('text/html')) {
+          const g = (await gr.json()) as GroundImage;
+          t.ground = { ...g, file: `world/${g.file}` };
+        }
+        return t;
       } catch (err) {
         console.warn(`[terrain] ${zone}: using flat ground`, err);
         return Terrain.flat();
