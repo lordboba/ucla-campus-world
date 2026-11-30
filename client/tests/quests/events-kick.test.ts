@@ -50,7 +50,8 @@ describe('connectQuestEvents', () => {
     rig.manager.start('landmark-tour', 11);
     obj = currentObjective(rig.manager.getState().solo!)!;
     if (obj.kind !== 'read-plaque') throw new Error('expected a plaque');
-    const alias = obj.place.buildingId ?? data.pois!.find((p) => p.pos[0] === obj.place!.pos[0] && p.pos[1] === obj.place!.pos[1])!.id;
+    const place = obj.place;
+    const alias = place.buildingId ?? data.pois!.find((p) => p.pos[0] === place.pos[0] && p.pos[1] === place.pos[1])!.id;
     const use = { target: { id: `fact:${alias}`, kind: 'fact', x: 0, z: 0, radius: 3, prompt: '', owner: 'facts' }, handled: false };
     bus.emit('interact', use);
     expect(use.handled).toBe(false);

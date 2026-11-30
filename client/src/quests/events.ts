@@ -9,7 +9,9 @@ import type { QuestManager } from './manager.ts';
 
 /** Anything with a typed-or-untyped `on`; the return value (an unsubscribe function) is used when present. */
 export interface BusLike {
-  on(type: never, fn: (payload: never) => void): unknown;
+  // `any` on purpose: this must accept both the generic EventBus<GameEvents>.on and a plain (string, fn) emitter
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  on(type: any, fn: (payload: any) => void): unknown;
 }
 
 /**
