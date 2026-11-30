@@ -250,9 +250,12 @@ def op_bounds(o):
 
 
 def rustication(acc, fr, outline, ops, mat, ext=0.0):
+    """Projecting stone courses (RUST_PROJ deep) over a banded wall. ext: extension past the wall's
+    ends, a number or (start, end); negative shortens (used at inside corners)."""
     period, s0, s1 = materials.rustication(mat)
+    e0, e1 = ext if isinstance(ext, (tuple, list)) else (ext, ext)
     us = [p[0] for p in outline]; vs = [p[1] for p in outline]
-    u0, u1, v0, v1 = min(us) - ext, max(us) + ext, min(vs), max(vs)
+    u0, u1, v0, v1 = min(us) - e0, max(us) + e1, min(vs), max(vs)
     blocks = [op_bounds(o) for o in ops]
     k = math.floor(v0 / period)
     while k * period < v1:
@@ -499,3 +502,59 @@ def gable_roof(acc, x0, x1, y0, y1, axis, eave, pitch, over_eave=0.5, verge0=0.0
     else:
         box(acc, mid - 0.18, mid + 0.18, a0, a1, zr - 0.05, zr + 0.16, 'roof')
     return zr
+
+
+# ----------------------------------------------------------------------------------------------
+# corner-aware trims
+# ----------------------------------------------------------------------------------------------
+# A wall end is one of:
+#   'convex'   outside corner of the building: trims are mitred at 45 deg and meet the next wall's
+#   'concave'  inside corner (a wing meets the main block): trims stop on the neighbour's face, mitred
+#   'straight' the wall continues in line: trims end flush
+#   'free'     nothing adjoins (a freestanding wall end): trims run on by `over`
+END_KINDS = ('convex', 'concave', 'straight', 'free')
+
+
+def end_u(kind, start, u, w, over=0.0):
+    """u where a trim at offset w ends, for an end of `kind` at frame position u."""
+    s = -1.0 if start else 1.0
+    if kind == 'convex':
+        return u + s * w
+    if kind == 'concave':
+        return u - s * w
+    if kind == 'straight':
+        return u
+    return u + s * over
+
+
+def trim(acc, fr, u0, u1, v0, v1, w_in, w_out, mat, ends=('free', 'free'), over=0.0, soffit_ao=AO_SOFFIT):
+    """Horizontal trim (course, cornice, coping) from u0 to u1, v0 to v1, between offsets w_in and
+    w_out (w_out > w_in; w_in < 0 for a coping straddling the wall). Its ends are mitred according
+    to `ends` (see END_KINDS) so trims of adjoining walls meet without overlapping. The face against
+    the wall (w_in = 0) is omitted."""
+    k0, k1 = ends
+    us = lambda w: end_u(k0, True, u0, w, over)
+    ue = lambda w: end_u(k1, False, u1, w, over)
+    A, B = (us(w_in), w_in), (ue(w_in), w_in)
+    C, D = (ue(w_out), w_out), (us(w_out), w_out)
+    if B[0] - A[0] < 0.02 or C[0] - D[0] < 0.02:
+        return
+    P = lambda q, v: fr.P(q[0], v, q[1])
+    n, d, up = fr.n, fr.d, Vector((0, 0, 1))
+    acc.oface([P(D, v0), P(C, v0), P(C, v1), P(D, v1)], mat, n)
+    if w_in < -0.01:
+        acc.oface([P(A, v0), P(B, v0), P(B, v1), P(A, v1)], mat, -n, 0.85)
+    acc.oface([P(A, v1), P(B, v1), P(C, v1), P(D, v1)], mat, up)
+    acc.oface([P(A, v0), P(B, v0), P(C, v0), P(D, v0)], mat, -up, soffit_ao)
+    for (a, b), sgn in (((A, D), -1), ((B, C), 1)):
+        tu, tw = b[0] - a[0], b[1] - a[1]
+        nu, nw = tw, -tu
+        if nu * sgn < 0:
+            nu, nw = -nu, -nw
+        acc.oface([P(a, v0), P(b, v0), P(b, v1), P(a, v1)], mat, d * nu + n * nw, 0.9)
+
+
+def rust_ext(ends):
+    """Rustication extension per end so the projecting courses of adjoining walls meet once."""
+    k0, k1 = ends
+    return ({'concave': -RUST_PROJ}.get(k0, 0.0), {'convex': RUST_PROJ}.get(k1, 0.0))

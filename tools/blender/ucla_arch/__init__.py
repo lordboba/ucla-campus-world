@@ -18,7 +18,8 @@ See tools/blender/README.md for the workflow and the element catalogue.
 from . import geom, materials, site_data
 from .building import Building, current
 from .facade import (Arcade, Course, Cornice, Custom, Door, Gable, Medallions, Oculus, Ornament, Parapet,
-                     Register, Wall, Win, bay_centers, facade)
+                     Register, Wall, Win, bay_centers, facade, registers_above)
+from .parts import Part
 from .geom import Acc, Frame, beam, box, circle_pts, column, fbox, ngon, prism, pyramid, rect_pts, ring, shape, star
 from .style import ROMANESQUE, Style, romanesque_registers
 
@@ -26,5 +27,5 @@ __all__ = [
     'Building', 'current', 'facade', 'bay_centers', 'Register', 'Wall', 'Course', 'Arcade', 'Medallions', 'Cornice',
     'Parapet', 'Ornament', 'Gable', 'Custom', 'Win', 'Door', 'Oculus', 'Acc', 'Frame', 'beam', 'box', 'circle_pts',
     'column', 'fbox', 'ngon', 'prism', 'pyramid', 'rect_pts', 'ring', 'shape', 'star', 'ROMANESQUE', 'Style',
-    'romanesque_registers', 'geom', 'materials', 'site_data',
+    'romanesque_registers', 'geom', 'materials', 'site_data', 'Part', 'registers_above',
 ]

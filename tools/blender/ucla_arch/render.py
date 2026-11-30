@@ -6,6 +6,8 @@ View names (all framed on the building's bounding box):
   street:N|E|S|W|NE..  eye level (1.7 m), 1.6x the facade width away, looking at that facade
   facade:N|E|S|W       orthographic elevation of that side (good for checking heights)
   corner:NW|NE|SE|SW   eye-level oblique of a corner
+  fit[:BEARING[:ELEV]]  frame the whole building from a bearing/elevation (default 300 / 25 deg)
+  cam:EX,EY,EZ>TX,TY,TZ[@FOV]   free camera (Blender coords, eye > target, horizontal fov), for close-ups
 street/facade/corner views move the golden-hour sun to rake across the side they look at (35 deg off
 its normal) unless sun_azimuth is given; aerial and matched-pose views keep the rig's WNW sun.
 A pose dict {lat, lon, heading, pitch, fov[, height]} (Street View conventions: heading clockwise
@@ -100,6 +102,24 @@ def place_view(cam, view, lo, hi, aspect):
     c = (lo + hi) / 2
     size = hi - lo
     kind, _, arg = view.partition(':')
+    if kind == 'cam':
+        # cam:EX,EY,EZ>TX,TY,TZ[@FOV]  free camera in Blender coords (eye > target), horizontal fov deg
+        spec, _, fov = arg.partition('@')
+        eye, tgt = (Vector([float(v) for v in part.split(',')]) for part in spec.split('>'))
+        cam.data.angle = math.radians(float(fov) if fov else 60.0)
+        look_at(cam, eye, tgt)
+        return
+    if kind == 'fit':
+        # fit[:BEARING[:ELEVATION]]  frame the whole bbox from that bearing / elevation (deg)
+        parts = arg.split(':') if arg else []
+        b = math.radians(float(parts[0]) if parts and parts[0] else 300.0)
+        e = math.radians(float(parts[1]) if len(parts) > 1 else 25.0)
+        cam.data.angle = math.radians(40)
+        rad = Vector(hi - lo).length / 2 + 0.3
+        dist = rad / math.tan(cam.data.angle / 2) * 1.05
+        dvec = Vector((math.sin(b) * math.cos(e), math.cos(b) * math.cos(e), math.sin(e)))
+        look_at(cam, Vector(c) + dvec * dist, Vector(c))
+        return
     if kind == 'aerial':
         b = math.radians(float(arg) if arg and arg[0].isdigit() else BEARING.get(arg or 'NW', 315))
         r = max(size[0], size[1]) * 1.25 + 20
@@ -142,7 +162,8 @@ def place_pose(cam, pose, zone='ucla'):
 def render(objs, out_png, view='aerial', res=(1280, 720), engine='eevee', sun_azimuth=None, sun_elevation=None):
     sc = bpy.context.scene
     from .pipeline import bounds
-    lo, hi = bounds(objs[:1])  # frame on the building, not its grounds
+    # frame on the building, not its grounds (fit: everything)
+    lo, hi = bounds(objs if isinstance(view, str) and view.startswith('fit') else objs[:1])
     if sun_azimuth is None and isinstance(view, str) and ':' in view and view.split(':')[0] in ('street', 'facade', 'corner'):
         # light the side being inspected with the same low raking sun (35 deg off its normal)
         side = view.split(':')[1]
@@ -159,7 +180,11 @@ def render(objs, out_png, view='aerial', res=(1280, 720), engine='eevee', sun_az
     else:
         place_view(cam, view, lo, hi, res[0] / res[1])
     sc.camera = cam
-    sc.render.image_settings.file_format = 'PNG'
+    if out_png.lower().endswith(('.jpg', '.jpeg')):
+        sc.render.image_settings.file_format = 'JPEG'
+        sc.render.image_settings.quality = 86
+    else:
+        sc.render.image_settings.file_format = 'PNG'
     sc.render.filepath = out_png
     os.makedirs(os.path.dirname(os.path.abspath(out_png)), exist_ok=True)
     bpy.ops.render.render(write_still=True)

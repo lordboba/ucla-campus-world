@@ -16,6 +16,18 @@ if HERE not in sys.path:
 T0 = time.time()
 
 
+def split_views(text):
+    """'aerial,cam:1,2,3>4,5,6@50,street:N' -> views; a cam: view swallows its six coordinates."""
+    out, parts = [], [p for p in text.replace(';', ',').split(',') if p.strip()]
+    while parts:
+        p = parts.pop(0).strip()
+        if p.startswith('cam:'):
+            while p.count(',') < 4 and parts:
+                p += ',' + parts.pop(0).strip()
+        out.append(p)
+    return out
+
+
 def main(argv):
     ap = argparse.ArgumentParser(prog='arch build')
     ap.add_argument('cmd', choices=['build'])
@@ -55,7 +67,7 @@ def main(argv):
     res = tuple(int(x) for x in a.res.split('x'))
     result = dict(slug=b.slug, triangles=tris, solids=len(b.solids), ramps=len(b.ramps),
                   warnings=b.summary().split('\n')[1:], renders=[], compares=[], geometry_s=round(t_geom, 1))
-    for v in [v for v in a.views.split(',') if v]:
+    for v in split_views(a.views):
         p = os.path.join(out_dir, v.replace(':', '_') + '.png')
         render.render(objs, p, v, res, a.engine, a.sun_az, a.sun_el)
         result['renders'].append(p)

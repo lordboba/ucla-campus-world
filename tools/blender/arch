@@ -5,7 +5,8 @@
   arch geo LAT LON                      lat/lon -> Blender XY (and game xz)
   arch build SPEC [--views aerial,street:N,facade:E,corner:NW] [--compare refs/poses.json]
                   [--export] [--no-ao] [--engine eevee|cycles] [--sun-az DEG] [--res 1280x720]
-  arch catalog                          the element catalogue (README section)
+  arch catalog [--render [NAME ...]]    the element catalogue (README section); --render redraws
+                                        tools/blender/catalog/*.png + index.md (each image with its code)
 
 Environment: BLENDER=/path/to/blender (default: /Applications/Blender.app/... or `blender` on PATH)
 """
@@ -53,14 +54,23 @@ def main(argv):
         print('blender XY (%.2f, %.2f)   game xz (%.2f, %.2f)' % (x, -z, x, z))
         return 0
     if cmd == 'catalog':
+        if '--render' in argv:
+            args = [blender_bin(), '-b', '--factory-startup', '--python-exit-code', '1', '-P',
+                    os.path.join(HERE, 'arch_catalog.py'), '--'] + [a for a in argv[1:] if a != '--render']
+            p = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+            lines = p.stdout.splitlines()
+            print('\n'.join(l for l in lines if l.startswith('catalog') or 'Error' in l or 'Traceback' in l or '  File' in l)
+                  if p.returncode == 0 else '\n'.join(lines[-60:]))
+            return p.returncode
         text = open(os.path.join(HERE, 'README.md')).read()
         i = text.find('## Element catalogue')
         print(text[i:] if i >= 0 else text)
+        print('\nPictures of every element with the code that made it: %s' % os.path.join(HERE, 'catalog', 'index.md'))
         return 0
     if cmd == 'build':
         args = [blender_bin(), '-b', '--factory-startup', '--python-exit-code', '1', '-P', os.path.join(HERE, 'arch_run.py'), '--'] + argv
         p = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-        keep = ('ARCH_RESULT', 'WARNING', 'Error', 'error', 'Traceback', '  File', 'meshes:', 'ao baked', 'exported',
+        keep = ('ARCH_RESULT', 'WARNING', 'roof eave', '   rect', 'Error', 'error', 'Traceback', '  File', 'meshes:', 'ao baked', 'exported',
                 'render ', 'compare ', 'manifest', ': building ', 'raise', 'Exception')
         lines = p.stdout.splitlines()
         if p.returncode != 0:

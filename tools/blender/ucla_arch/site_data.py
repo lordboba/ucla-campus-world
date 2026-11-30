@@ -108,10 +108,10 @@ def bbox(pts):
 
 def describe(key, zone_name='ucla', min_len=1.0):
     """Human/agent-readable summary used by `arch footprint` and the MCP tool."""
-    b = find_building(key, zone_name)
+    b = key if isinstance(key, dict) else find_building(key, zone_name)
     fp = footprint(b)
     x0, x1, y0, y1 = bbox(fp)
-    lines = ['%s  (%s)' % (b.get('name') or '?', b['id']),
+    lines = ['%s  (%s)' % (b.get('name') or '?', b.get('id')),
              'OSM height %.1f m, levels %d, kind %s' % (b['height'], b['levels'], b['kind']),
              'bbox (Blender XY): x %.1f..%.1f  y %.1f..%.1f  (%.1f x %.1f m)' % (x0, x1, y0, y1, x1 - x0, y1 - y0),
              'centroid game xz %s  -> Blender XY (%.1f, %.1f)' % (b['centroid'], b['centroid'][0], -b['centroid'][1]),

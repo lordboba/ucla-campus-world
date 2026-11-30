@@ -183,7 +183,7 @@ def export_glb(objs, path, baked_ao=True):
 def write_manifest(b, glb_name, stats):
     """client/src/world/landmarks/<slug>.json: picked up by the game's landmark registry."""
     os.makedirs(MANIFEST_DIR, exist_ok=True)
-    m = dict(slug=b.slug, name=b.name, zone=b.zone, buildingId=b.osm['id'] if b.osm else None,
+    m = dict(slug=b.slug, name=b.name, zone=b.zone, buildingId=b.osm.get('id') if b.osm else None,
              url='models/' + glb_name, solids=b.solids, ramps=b.ramps, stats=stats)
     path = os.path.join(MANIFEST_DIR, b.slug + '.json')
     lines = ['{']
