@@ -214,7 +214,13 @@ export function cleanBuildingName(name: string): string {
 
 // ---------------------------------------------------------------- OSM matching
 
-export interface IndexBuilding { id: string; name: string; altNames?: string[]; centroid?: unknown; levels?: number; }
+/** One entry of data/buildings-index.json (see IndexEntry in osm-build.ts). */
+export interface IndexBuilding {
+  id: string; name: string; altNames?: string[]; centroid?: unknown; levels?: number;
+  poiNames?: string[]; // research/department POI nodes inside the footprint
+  addr?: string[];     // "<housenumber> <street>"
+  part?: boolean;      // named building:part
+}
 
 /**
  * Extra OSM-side names to try per registrar code (besides the registrar name itself).
@@ -222,7 +228,10 @@ export interface IndexBuilding { id: string; name: string; altNames?: string[]; 
  */
 export const OSM_ALIASES: Record<string, string[]> = {
   '700 WWP': ['700 Westwood Plaza'],
-  ANDERSON: ['Marion Anderson Hall', 'Anderson School of Management', 'UCLA Anderson School of Management', 'Mullin Management Commons'],
+  // the registrar's ANDERSON is the 2020 building "Marion Anderson Hall" (all its rooms are G-prefixed; A-E are
+  // Collins, Gold, Entrepreneurs, Cornell, Rosenfeld with their own codes) - OSM maps it as a named building:part.
+  // No fallback to another Anderson building: an approximate match is worse than a visible miss.
+  ANDERSON: ['Marion Anderson Hall'],
   AU: ['Ackerman Union', 'Ackerman Student Union'],
   'BIO SCI': ['Biomedical Sciences Research Building', 'BSRB'],
   BOTANY: ['Botany Building', 'Botany'],
@@ -319,51 +328,79 @@ function significantTokens(norm: string): string[] {
   return norm.split(' ').filter((t) => t && !GENERIC_WORDS.has(t));
 }
 
-export interface BuildingMatcher { match(code: string, registrarName: string, classroomId?: string): string | undefined; }
+/** Street-address normalisation: "700 Westwood Plz." == "700 westwood plaza". */
+export function normalizeAddress(addr: string): string {
+  const ABBR: Record<string, string> = { plz: 'plaza', ave: 'avenue', av: 'avenue', dr: 'drive', blvd: 'boulevard', st: 'street', rd: 'road', e: 'east', w: 'west', n: 'north', s: 'south' };
+  return normalizeName(addr).split(' ').map((t) => ABBR[t] ?? t).join(' ');
+}
+
+/** How a code was matched: which kind of OSM evidence and the string that matched. */
+export type MatchVia = 'name' | 'alt-name' | 'part-name' | 'poi-node' | 'address' | 'core-name' | 'tokens';
+export interface MatchExplanation { id: string; via: MatchVia; matched: string }
+export interface BuildingMatcher {
+  match(code: string, registrarName: string, classroomId?: string): string | undefined;
+  explain(code: string, registrarName: string, classroomId?: string): MatchExplanation | undefined;
+}
 
 /**
  * Matching strategy, in order, for each candidate name (room override, alias table, registrar name):
- *  1. exact normalised equality with an index building's name or altNames;
- *  2. equality after dropping generic words ("hall", "building", "ucla", ...);
+ *  1. exact normalised equality with an index building's
+ *       a. name, b. alt names (alt_name / short_name / old_name / ref / official_name ...),
+ *       c. the name of a named building:part ("Marion Anderson Hall", "Korn Convocation Hall"),
+ *       d. the name of a research/department POI node inside the footprint ("Geology", "Slichter Hall"),
+ *       e. the "<housenumber> <street>" address ("700 Westwood Plaza");
+ *     evidence kinds are tried in that order over ALL candidates, so a real building name always beats
+ *     another building's alias, POI or address;
+ *  2. equality after dropping generic words ("hall", "building", "ucla", ...), names and alt names only;
  * then, only for the registrar name / first alias:
  *  3. the candidate's significant tokens are a subset of exactly one index building's tokens (or the
  *     shortest such building name), requiring at least one token of 4+ letters.
+ * Multipolygons with several outer rings appear as "relation/1", "relation/1#1", ...: the plain id (largest
+ * ring) is registered first and therefore wins - deterministic, not arbitrary.
  */
-export function createBuildingMatcher(index: IndexBuilding[]): BuildingMatcher {
-  const exact = new Map<string, string>();
+export function createBuildingMatcher(indexIn: IndexBuilding[]): BuildingMatcher {
+  const index = indexIn.filter((b) => !b.id.includes('#')).concat(indexIn.filter((b) => b.id.includes('#')));
+  const whole = index.filter((b) => !b.part);
+  const parts = index.filter((b) => b.part);
+  const exact: [MatchVia, Map<string, string>][] = [
+    ['name', new Map()], ['alt-name', new Map()], ['part-name', new Map()], ['poi-node', new Map()], ['address', new Map()],
+  ];
+  const put = (via: MatchVia, key: string, id: string) => {
+    const m = exact.find((e) => e[0] === via)![1];
+    if (key && !m.has(key)) m.set(key, id);
+  };
   const core = new Map<string, string>();
   const tokenSets: { id: string; tokens: Set<string>; size: number }[] = [];
+  const registerCore = (id: string, n: string) => {
+    const toks = significantTokens(normalizeName(n));
+    const c = toks.join(' ');
+    if (c && !core.has(c)) core.set(c, id);
+    if (toks.length) tokenSets.push({ id, tokens: new Set(toks), size: toks.length });
+  };
   // primary names are registered before any altName so that a real name always beats another building's alias
-  const named: [string, string][] = [
-    ...index.map((b): [string, string] => [b.id, b.name]),
-    ...index.flatMap((b) => (b.altNames ?? []).map((n): [string, string] => [b.id, n])),
-  ];
-  {
-    for (const [id, n] of named) {
-      const b = { id };
-      if (!n) continue;
-      const norm = normalizeName(n);
-      if (!norm) continue;
-      if (!exact.has(norm)) exact.set(norm, b.id);
-      const toks = significantTokens(norm);
-      const c = toks.join(' ');
-      if (c && !core.has(c)) core.set(c, b.id);
-      if (toks.length) tokenSets.push({ id: b.id, tokens: new Set(toks), size: toks.length });
-    }
-  }
-  const cache = new Map<string, string | undefined>();
-  const lookup = (code: string, registrarName: string, classroomId?: string): string | undefined => {
+  for (const b of whole) if (b.name) { put('name', normalizeName(b.name), b.id); }
+  for (const b of whole) for (const n of b.altNames ?? []) put('alt-name', normalizeName(n), b.id);
+  for (const b of parts) for (const n of [b.name, ...(b.altNames ?? [])]) if (n) put('part-name', normalizeName(n), b.id);
+  for (const b of whole) for (const n of b.poiNames ?? []) put('poi-node', normalizeName(n), b.id);
+  for (const b of whole) for (const a of b.addr ?? []) put('address', normalizeAddress(a), b.id);
+  for (const b of whole) if (b.name) registerCore(b.id, b.name);
+  for (const b of whole) for (const n of b.altNames ?? []) registerCore(b.id, n);
+
+  const cache = new Map<string, MatchExplanation | undefined>();
+  const lookup = (code: string, registrarName: string, classroomId?: string): MatchExplanation | undefined => {
     const override = classroomId ? ROOM_OSM_ALIASES[classroomId] : undefined;
     const base = [...(OSM_ALIASES[code] ?? []), cleanBuildingName(registrarName)].filter(Boolean);
     const candidates = [...(override ?? []), ...base];
-    for (const c of candidates) {
-      const hit = exact.get(normalizeName(c));
-      if (hit) return hit;
+    for (const [via, map] of exact) {
+      for (const c of candidates) {
+        const hit = map.get(via === 'address' ? normalizeAddress(c) : normalizeName(c));
+        if (hit) return { id: hit, via, matched: c };
+      }
     }
     for (const c of candidates) {
       const k = significantTokens(normalizeName(c)).join(' ');
       const hit = k ? core.get(k) : undefined;
-      if (hit) return hit;
+      if (hit) return { id: hit, via: 'core-name', matched: c };
     }
     for (const c of base.slice(0, 1).concat(cleanBuildingName(registrarName))) {
       const toks = significantTokens(normalizeName(c));
@@ -371,16 +408,58 @@ export function createBuildingMatcher(index: IndexBuilding[]): BuildingMatcher {
       const hits = tokenSets.filter((s) => toks.every((t) => s.tokens.has(t)));
       if (hits.length) {
         hits.sort((a, b) => a.size - b.size);
-        return hits[0].id;
+        return { id: hits[0].id, via: 'tokens', matched: c };
       }
     }
     return undefined;
   };
-  return {
-    match(code, registrarName, classroomId) {
-      const key = classroomId && ROOM_OSM_ALIASES[classroomId] ? `room:${classroomId}` : `code:${code}`;
-      if (!cache.has(key)) cache.set(key, lookup(code, registrarName, classroomId));
-      return cache.get(key);
-    },
+  const explain = (code: string, registrarName: string, classroomId?: string) => {
+    const key = classroomId && ROOM_OSM_ALIASES[classroomId] ? `room:${classroomId}` : `code:${code}`;
+    if (!cache.has(key)) cache.set(key, lookup(code, registrarName, classroomId));
+    return cache.get(key);
   };
+  return { explain, match: (code, registrarName, classroomId) => explain(code, registrarName, classroomId)?.id };
+}
+
+// ---------------------------------------------------------------- placement (overrides + matcher)
+
+/** The parts of data/classroom-overrides.json the placement needs (see overrides.ts). */
+export interface PlacementOverrides {
+  codes: Record<string, { osmId?: string; offCampus?: unknown; method: string }>;
+  rooms: { code: string; minFloor?: number; maxFloor?: number; osmId: string; method: string }[];
+}
+export interface Placement { osmBuildingId?: string; offCampusId?: string; method: string; matched?: string }
+
+/** Id of the OffCampusSite for a registrar code. */
+export function offCampusId(code: string): string {
+  return `offcampus/${code.toUpperCase().replace(/\s+/g, '')}`;
+}
+
+/**
+ * Where a classroom is, most specific rule first:
+ *  1. rooms[] rule of the override table (code + derived floor range)   -> "override:room (<method>)"
+ *  2. per-room alias (ROOM_OSM_ALIASES, resolved by the matcher)
+ *  3. codes.<CODE> row of the override table (OSM id or off-campus site) -> "override:code (<method>)"
+ *  4. the generic matcher                                               -> "osm:<via>"
+ * Returns undefined when nothing places the room (the coverage test then fails).
+ */
+export function resolvePlacement(
+  c: { id: string; buildingCode: string; buildingName: string; floor: number },
+  matcher: BuildingMatcher, overrides: PlacementOverrides,
+): Placement | undefined {
+  for (const r of overrides.rooms) {
+    if (r.code !== c.buildingCode) continue;
+    if ((r.minFloor == null || c.floor >= r.minFloor) && (r.maxFloor == null || c.floor <= r.maxFloor)) {
+      return { osmBuildingId: r.osmId, method: `override:room (${r.method})` };
+    }
+  }
+  if (ROOM_OSM_ALIASES[c.id]) {
+    const hit = matcher.explain(c.buildingCode, c.buildingName, c.id);
+    if (hit) return { osmBuildingId: hit.id, method: `osm:${hit.via} (room alias)`, matched: hit.matched };
+  }
+  const o = overrides.codes[c.buildingCode];
+  if (o?.osmId) return { osmBuildingId: o.osmId, method: `override:code (${o.method})` };
+  if (o?.offCampus) return { offCampusId: offCampusId(c.buildingCode), method: `override:code (${o.method})` };
+  const hit = matcher.explain(c.buildingCode, c.buildingName);
+  return hit ? { osmBuildingId: hit.id, method: `osm:${hit.via}`, matched: hit.matched } : undefined;
 }

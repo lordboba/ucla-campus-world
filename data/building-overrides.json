@@ -1,0 +1,55 @@
+{
+  "_doc": [
+    "Documented corrections applied by tools/src/osm-build.ts to buildings of zone 'ucla', keyed by Building.id (stable OSM id).",
+    "levels = numbered floors 1..levels; basementLevels = floors below floor 1 (0 = 'A level', -1 = 'B level', ...); name = display name.",
+    "Every row needs a one-line 'why' and a 'source'. Rows are only for cases the generic rules get wrong:",
+    "  - OSM `height` on these imported footprints is the top of a tower/roof, so the generic (height-1)/4.0 m estimate over-counts;",
+    "  - an OSM building:levels tag that contradicts the registrar room list.",
+    "No published floor count was found for these buildings on the allowed sources (Wikipedia's Powell Library infobox has an empty floor_count);",
+    "the values below are therefore the highest numbered floor that the registrar's own room list proves to exist, as stated per row."
+  ],
+  "buildings": {
+    "way/422876632": {
+      "label": "Royce Hall",
+      "levels": 3,
+      "why": "OSM has only height=35.6 m (the twin towers), which the generic estimate turns into 9 storeys (10 before this fix); every Royce room in the registrar list is on floors 1-3 (148 ... 362).",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (rooms ROYCE 148-362); OSM way/422876632 tags"
+    },
+    "way/422876626": {
+      "label": "Powell Library",
+      "levels": 3,
+      "why": "OSM has only height=38.8 m (the central tower and dome), estimated as 9 storeys (10 before this fix); registrar rooms are on floors 1-3 (186 ... 330) and Wikipedia places the Main Reading Room on the second floor below a 'top floor'.",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (rooms POWELL 186-330); https://en.wikipedia.org/wiki/Powell_Library"
+    },
+    "way/422876570": {
+      "label": "Haines Hall",
+      "levels": 3,
+      "why": "Original quad building with OSM height=21.3 m to the roof ridge (estimated 5 storeys); registrar rooms are A level (A2 ... A82, 39) and floors 1-3 (118 ... 352) only.",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (rooms HAINES); OSM way/422876570 tags"
+    },
+    "way/422876541": {
+      "label": "Dodd Hall",
+      "levels": 3,
+      "why": "OSM height=27.5 m would give 7 storeys; registrar rooms are a lower level (52, 67, 78) and floors 1-3 (121 ... 399) only.",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (rooms DODD); OSM way/422876541 tags"
+    },
+    "way/422876590": {
+      "label": "Life Sciences Building",
+      "levels": 5,
+      "why": "OSM height=67.1 m is not credible (it would be 17 storeys; the same import gives the neighbouring Marion Davies Children's Center 68.3 m with an identical ele=187.3); registrar rooms are A level and floors 1-5 (1111 ... 5929).",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (rooms LS); OSM way/422876590 and way/44669492 tags"
+    },
+    "relation/6287582": {
+      "label": "Boelter Hall",
+      "levels": 9,
+      "why": "OSM building:levels=8, but the registrar schedules rooms on a 9th floor (9413, 9436; 9436 is also a general-assignment classroom with a DTS page).",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch; https://dts.ucla.edu/classroom/boelter-9436"
+    },
+    "relation/6287595": {
+      "label": "shared Geology / Slichter / Molecular Sciences / Young Hall footprint",
+      "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
+      "why": "Unnamed LA County footprint (one multipolygon) that contains the OSM research-office nodes 'Geology' (node/4226021488), 'Slichter Hall' (node/4226023191), 'Molecular Sciences' (node/4226023189) and 'Young Hall' (node/4226023193). Young Hall has its own named outline (way/1423107802), so the display name lists the three buildings that have none, using the registrar's building names.",
+      "source": "OSM relation/6287595 and the four nodes above; https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list"
+    }
+  }
+}

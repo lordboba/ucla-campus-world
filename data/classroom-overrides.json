@@ -1,0 +1,77 @@
+{
+  "_doc": [
+    "Documented placement overrides for the classroom matcher (tools/src/classrooms-lib.ts), keyed by registrar building code.",
+    "Used ONLY where OpenStreetMap has no element the generic matcher can find by name, alt names, POI nodes, address tags or named building:parts.",
+    "codes.<CODE>.osmId       -> Building.id in zone 'ucla' (all rooms of that code)",
+    "codes.<CODE>.offCampus   -> the building is outside the zone: real OSM footprint fetched from a small bbox around lat/lon, published as an OffCampusSite",
+    "rooms[]                  -> rooms of one code that sit in a different OSM building (matched by derived floor range)",
+    "expect.<CODE>            -> position assertions for names that are ambiguous in Westwood (checked by tools/src/placement.test.ts)",
+    "Every row carries a one-line 'why' and a 'source'."
+  ],
+  "codes": {
+    "BIO SCI": {
+      "osmId": "way/422876610",
+      "method": "duplicate-rooms + address",
+      "why": "Registrar name is 'Biomedical Sciences Research Building' (BSRB); OSM maps no BSRB element. The registrar lists rooms 301, 383, 401 and 501 under BOTH 'BIO SCI' and 'OHRC', i.e. the same rooms of one connected structure, and OHRC is OSM way/422876610 (615 Charles E. Young Drive South), whose 4090 m2 LA County footprint is the only building at that spot.",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (BIO SCI vs OHRC room numbers); OSM way/422876610 tags. Not confirmed against a published BSRB address."
+    },
+    "CARNESL": {
+      "osmId": "way/422876661",
+      "method": "position (POI node)",
+      "why": "OSM has no Carnesale Commons outline. Carnesale Commons houses the Bruin Plate dining hall; OSM node/3115703798 'Bruin Plate' lies 4.9 m from the south-east block of way/422876661 (the 2014 LA County footprint tagged 'Sproul Hall', which also covers the commons built next to it in 2013) and 18 m from Sproul Landing.",
+      "source": "OSM node/3115703798 and way/422876661; that Bruin Plate is in Carnesale Commons is general knowledge, not confirmed on an allowed source. Best-supported choice, not a surveyed outline."
+    },
+    "OSTIN": {
+      "osmId": "way/1026506158",
+      "method": "disambiguation by POI",
+      "why": "OSM maps the Evelyn and Mo Ostin Music Center as two buildings, 'Ostin Music Center A' (way/1026506167, north, 426 m2) and 'B' (way/1026506158, south, 474 m2), both beside the Schoenberg Music Building. Neither UCLA nor OSM publishes which registrar rooms (110A, 165, B105) are in which; B is chosen because it is the larger one and contains the only mapped public function, OSM node/5084473749 'Evelyn & Mo Ostin Music Cafe'.",
+      "source": "OSM way/1026506158, way/1026506167, node/5084473749; https://newsroom.ucla.edu/dept/faculty/evelyn-and-mo-ostin-music-center-wins-los-angeles-architectural-award (rehearsal and teaching spaces, Music Cafe). Per-room building NOT verified."
+    },
+    "CLARK": {
+      "offCampus": {
+        "name": "William Andrews Clark Memorial Library",
+        "address": "2520 Cimarron St, Los Angeles, CA 90018",
+        "lat": 34.03303,
+        "lon": -118.31426,
+        "osmId": "way/428582353",
+        "bbox": { "minLon": -118.316, "minLat": 34.0318, "maxLon": -118.3125, "maxLat": 34.0343 }
+      },
+      "method": "off-campus (published coordinates -> OSM footprint)",
+      "why": "The Clark Library is in West Adams, about 12 km from campus and outside the zone. OSM has no named element for it; the unnamed building way/428582353 (470 m2, LA County parcel 5058005900) has its centroid exactly at the coordinates Wikipedia publishes for the library.",
+      "source": "https://en.wikipedia.org/wiki/William_Andrews_Clark_Memorial_Library (address and coordinates); OSM way/428582353"
+    }
+  },
+  "rooms": [
+    {
+      "code": "FRANZ",
+      "minFloor": 6,
+      "osmId": "way/422876565",
+      "method": "floor range",
+      "why": "Franz Hall proper (way/422876566) has OSM height=20.0 m and cannot contain floors 6-8; the registrar still files the tower rooms (6423 ... 8581) under FRANZ. The tower is OSM 'Pritzker Hall' (way/422876565, height=41.7 m, not:name=Franz_Hall;Psychology_Tower; registrar: 'Pritzker Hall (formerly Psychology Tower)'), and room 8581 is listed under both FRANZ and PRITZKER.",
+      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch; https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list; OSM way/422876565 and way/422876566 tags"
+    }
+  ],
+  "expect": {
+    "GEFFENHL": {
+      "osmId": "relation/12978307",
+      "lat": 34.0637242,
+      "lon": -118.4424823,
+      "maxMeters": 130,
+      "why": "Geffen Hall is the medical education building at Le Conte Avenue and Tiverton: the match must be the OSM building named exactly 'Geffen Hall' within 130 m of OSM node/123226090, the junction of the ways named 'Le Conte Avenue' and 'Tiverton Avenue' (it is 88 m away). The Geffen Playhouse is only a node (node/368171381, 10886 Le Conte Avenue) and Geffen Academy is not a named building in the zone, so neither can be picked. relation/12978307 has several outer rings; the largest ring keeps the plain id and is the one used."
+    },
+    "OSTIN": {
+      "osmId": "way/1026506158",
+      "lat": 34.0702776,
+      "lon": -118.4405486,
+      "maxMeters": 30,
+      "why": "Must be the Ostin building around the Music Cafe node (node/5084473749), next to Schoenberg - not the Mo Ostin Basketball Center (way/590011366) on the west side of campus."
+    },
+    "700 WWP": {
+      "osmId": "way/422876589",
+      "lat": 34.06663,
+      "lon": -118.44475,
+      "maxMeters": 60,
+      "why": "Resolved generically through addr:housenumber=700 + addr:street='Westwood Plaza' on OSM way/422876589 (named 'Rosenfeld Hall'); 700 Tiverton Avenue (Factor) and 700 Levering Avenue must not match."
+    }
+  }
+}

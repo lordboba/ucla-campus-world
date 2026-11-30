@@ -14,9 +14,15 @@ export interface Building {
   holes?: XZ[][];
   height: number;        // metres (from height / building:levels*3.6 / default)
   minHeight?: number;    // for building:part
-  levels: number;        // >= 1
+  levels: number;        // >= 1: numbered floors 1..levels (floor 1 = entrance level)
+  basementLevels?: number; // >= 1 when present: floors below floor 1, numbered 0 (UCLA "A level"), -1 ("B level"), -2 ...
+                         // => the building's valid Classroom.floor range is [1 - (basementLevels ?? 0), levels]
+  levelsSource?: 'osm' | 'height' | 'default' | 'parts' | 'override' | 'rooms'; // provenance of `levels`:
+                         // building:levels tag | estimated from the height tag | kind default | tallest building:part |
+                         // data/building-overrides.json | raised to the highest floor in the registrar room list
   centroid: XZ;
-  entrances: XZ[];       // points on the footprint edge (OSM entrance nodes, or synthesized: at least one)
+  entrances: XZ[];       // points on the footprint edge (OSM entrance nodes, or synthesized: at least one;
+                         // kind 'part' has none unless the part is named, e.g. "Marion Anderson Hall")
   color?: string;        // hex, from building:colour or kind-based default
   roofShape?: string;
 }
@@ -45,16 +51,45 @@ export interface Classroom {
   buildingCode: string;  // registrar abbreviation
   buildingName: string;
   room: string;          // as displayed, e.g. "3400", "A51", "1209B"
-  floor: number;         // derived from the room number (basement letters/0xx => 0 or -1); best effort
+  floor: number;         // derived from the room number (A level / 1-2 digit rooms => 0, B => -1, C => -2);
+                         // always inside its building's range [1 - (basementLevels ?? 0), levels]
   capacity?: number;
   type?: string;         // Classroom / Auditorium / Seminar / Lab ...
   features: string[];
   photos: string[];      // URLs relative to the client root, e.g. "photos/BOELTER-3400-1.webp"
   sourceUrl?: string;
   generalAssignment: boolean;
-  osmBuildingId?: string; // Building.id in zone 'ucla' when matched
+  osmBuildingId?: string; // Building.id in zone 'ucla' (on-campus rooms)
+  offCampusId?: string;  // OffCampusSite.id in ClassroomFile.offCampus (rooms outside the zone, e.g. Clark Library)
+  door?: ClassroomDoor;  // where the room's door is; present on every placed room
 }
-export interface ClassroomFile { generatedAt: string; sources: string[]; classrooms: Classroom[]; }
+// Placement contract (enforced by tools/src/placement.test.ts on the published files): every classroom has
+//  - exactly one of `osmBuildingId` (a Building in world/ucla.json) or `offCampusId` (an OffCampusSite whose
+//    `building` is a full Building record), so `buildingOf(c)` always resolves;
+//  - a `floor` inside that building's range [1 - (basementLevels ?? 0), levels];
+//  - a `door`. Interiors are procedural, so the door is a deterministic corridor slot, not a surveyed position:
+//    on floor `floor` of the building, lay out `door.slots` doors along the corridor (even slots on one side,
+//    odd slots on the other, ascending room number away from the entrance) and give this room number `door.slot`.
+//    `door.entrance` is the index into Building.entrances of the outside door to use (0 = main entrance).
+export interface ClassroomDoor {
+  entrance: number;      // index into the building's `entrances` (always valid)
+  slot: number;          // 0-based, unique among the classrooms on this floor of this building
+  slots: number;         // number of classroom doors on this floor of this building (>= slot + 1)
+}
+// A building outside every zone that still hosts schedulable rooms. `building` is the real OSM footprint
+// projected with origin {lat, lon} (so its coordinates are local metres around the site, NOT zone coordinates);
+// the client can render it as a stand-alone interior reached from the bus / a portal.
+export interface OffCampusSite {
+  id: string;            // "offcampus/<registrar code>", e.g. "offcampus/CLARK"
+  code: string;          // registrar abbreviation
+  name: string;
+  address: string;
+  lat: number; lon: number;
+  building: Building;    // id = OSM id; footprint/centroid/entrances in metres relative to {lat, lon}
+  sourceUrl: string;     // where the address/coordinates were published
+  note: string;          // one-line justification of the placement
+}
+export interface ClassroomFile { generatedAt: string; sources: string[]; classrooms: Classroom[]; offCampus?: OffCampusSite[]; }
 
 // ---------------- dorms (world/dorms.json) ----------------
 // One entry per UCLA Housing building as listed on housing.ucla.edu. Interiors are generated
@@ -125,8 +160,50 @@ export interface Fact {
 }
 export interface FactFile { generatedAt: string; sources: string[]; places: FactPlace[]; facts: Fact[]; }
 
+// ---------------- points of interest (world/pois.json) ----------------
+// Additive layer over the zone files: every OSM feature the Zone schema has no slot for (artworks, fountains,
+// stairs, benches, plazas, sports venues, shops, ...). Built by tools/src/pois.ts from the same cached OSM data.
+// Geometry: `pos` always; `ring` for area features (implicitly closed, counter-clockwise like Area.ring);
+// `line` for linear features. Coordinates are zone-local metres rounded to 0.1 m, clipped to Zone.bounds.
+export type PoiKind =
+  // art / history / sights
+  | 'artwork' | 'statue' | 'memorial' | 'historic' | 'fountain' | 'water' | 'attraction' | 'information' | 'museum' | 'gallery'
+  // food, shops, services
+  | 'cafe' | 'restaurant' | 'fast_food' | 'food_court' | 'bar' | 'shop' | 'service' | 'office' | 'hotel' | 'campus'
+  | 'library' | 'theatre' | 'cinema' | 'place_of_worship'
+  // street furniture: instanced props, normally just { id, kind, zone, pos }
+  | 'bench' | 'picnic_table' | 'outdoor_seating' | 'bicycle_parking' | 'bicycle_rental' | 'bicycle_repair' | 'drinking_water'
+  | 'toilets' | 'shelter' | 'post_box' | 'atm' | 'vending_machine' | 'waste_basket' | 'recycling' | 'street_lamp'
+  | 'fire_hydrant' | 'emergency_phone' | 'elevator' | 'clock' | 'flagpole' | 'mast' | 'tower'
+  | 'parking' | 'parking_entrance'
+  // open spaces (kind refined by name: "... Plaza" => plaza, "... Court" => court, "... Quad" => quad, "... Garden" => garden)
+  | 'garden' | 'park' | 'plaza' | 'court' | 'quad' | 'playground'
+  // sports
+  | 'pitch' | 'pool' | 'track' | 'stadium' | 'sports_venue' | 'bleachers'
+  // linear features (carry `line`)
+  | 'gate' | 'stairs' | 'bridge' | 'wall' | 'fence' | 'hedge' | 'bollard'
+  | 'other';
+export interface Poi {
+  id: string;                  // "node/1", "way/2", "relation/3" (OSM id) or "synthetic/<slug>" (documented override)
+  kind: PoiKind;
+  sub?: string;                // raw OSM value refining the kind: shop=clothes => "clothes", amenity=bank => "bank", water => "pond"
+  name?: string;
+  zone: ZoneId;
+  pos: XZ;                     // node position / ring centroid / midpoint along the line
+  ring?: XZ[];                 // outline for area features
+  line?: XZ[];                 // stairs, walls, fences, hedges, bridges, streams. Stairs with tags.incline === "up" run bottom -> top
+  buildingId?: string;         // Building.id (never a building:part) when the POI is inside / is that building
+  tags?: Record<string, string>; // whitelisted OSM tags (artist_name, artwork_type, material, start_date, cuisine, sport,
+                               // step_count, incline, height, ele, wikipedia, wikidata, operator, opening_hours, level, ...); absent when empty
+  mergedFrom?: string[];       // all OSM way ids merged into this POI (e.g. the flights + landings of Janss Steps)
+  landmark?: boolean;          // well-known spot (table LANDMARKS in tools/src/pois-lib.ts)
+  approximate?: boolean;       // only on synthetic overrides whose position is not taken from OSM geometry
+}
+export interface PoiFile { generatedAt: string; attribution: string; pois: Poi[]; } // pois sorted by id (type, then number)
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json (Zone),
-// world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile), photos/*.webp
+// world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
+// world/pois.json (PoiFile), photos/*.webp
 
 // ---------------- network protocol (JSON text frames over WebSocket, path /ws) ----------------
 export interface PlayerState {

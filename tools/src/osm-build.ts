@@ -3,10 +3,11 @@ import type { Area, Building, BusStop, Polyline, XZ, Zone, ZoneId } from '../../
 import type { BBox, OsmData, OsmRelation } from './osm-fetch.ts';
 import {
   PATH_KINDS, ROAD_KINDS, buildingColour, centroid, cleanRing, clipLineToRect, clipRingToRect, dedupeLine,
-  deriveHeight, ensureCCW, ensureCW, highwayWidth, inRect, lineLength, nearestOnRing, pointInRing, project, r1,
-  roundPt, signedArea, simplifyLine, simplifyRing,
-  type LatLon, type Rect, type Tags,
+  deriveHeight, ensureCCW, ensureCW, highwayWidth, inRect, levelsFromHeight, lineLength, nearestOnRing, pointInRing, project, r1,
+  roundPt, signedArea, simplifyLine, simplifyRing, LEVEL_HEIGHT,
+  type LatLon, type LevelsSource, type Rect, type Tags,
 } from './osm-geo.ts';
+import type { BuildingOverride } from './overrides.ts';
 
 export const SIMPLIFY_TOL = 0.3;
 export const ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
@@ -23,11 +24,36 @@ export interface ZoneConfig {
   fallbackStop?: { id: string; name: string; at: LatLon; radius: number; routes: string[] };
 }
 
-export interface IndexEntry { id: string; name: string; altNames: string[]; centroid: XZ; levels: number }
+/**
+ * One matchable building for the classroom matcher (data/buildings-index.json).
+ *  - name/altNames: OSM name tags (name, alt_name, short_name, old_name, ref, official_name, ...)
+ *  - poiNames: names of research/department POI nodes lying inside the footprint (how OSM maps e.g.
+ *    "Geology", "Slichter Hall" and "Molecular Sciences": nodes inside one unnamed shared footprint)
+ *  - addr: "<housenumber> <street>" from addr:* tags (registrar code "700 WWP" is an address)
+ *  - part: a named building:part (e.g. "Marion Anderson Hall", "Korn Convocation Hall")
+ */
+export interface IndexEntry {
+  id: string; name: string; altNames: string[]; centroid: XZ; levels: number;
+  levelsSource?: LevelsSource; poiNames?: string[]; addr?: string[]; part?: boolean;
+}
+export interface BuildOptions {
+  /** data/building-overrides.json rows keyed by Building.id (documented corrections of levels / names). */
+  buildingOverrides?: Record<string, BuildingOverride>;
+}
+/** POI nodes whose name identifies (part of) the building they sit in. */
+export function isBuildingPoi(t: Tags | undefined): boolean {
+  if (!t || !t.name) return false;
+  if (t.shop || t.highway || t.public_transport || t.tourism) return false;
+  return t.office === 'research' || t.office === 'university' || t.office === 'educational_institution'
+    || t.department != null || t.amenity === 'university' || t.amenity === 'college';
+}
 export interface BuildStats {
   buildings: number; namedBuildings: number; parts: number; synthesizedEntrances: number; osmEntrances: number;
   roads: number; paths: number; areas: Record<string, number>; trees: number; busStops: number;
   incompleteRelations: string[]; spawnSource: string; syntheticStops: string[];
+  /** how many non-part buildings got their storey count from each source */
+  levelsSources: Record<string, number>;
+  namedParts: number; poiNamedBuildings: string[]; overridesApplied: string[]; overridesUnused: string[];
 }
 
 interface PolyFeature { id: string; tags: Tags; outers: string[][]; inners: string[][] }
@@ -139,7 +165,7 @@ function samplePolylines(lines: Polyline[], step: number, grid: Grid) {
   }
 }
 
-export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: IndexEntry[]; stats: BuildStats } {
+export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {}): { zone: Zone; index: IndexEntry[]; stats: BuildStats } {
   const { origin } = cfg;
   const projCache = new Map<string, XZ>();
   const P = (id: string): XZ | undefined => {
@@ -163,6 +189,7 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
   const stats: BuildStats = {
     buildings: 0, namedBuildings: 0, parts: 0, synthesizedEntrances: 0, osmEntrances: 0, roads: 0, paths: 0,
     areas: {}, trees: 0, busStops: 0, incompleteRelations: [], spawnSource: '', syntheticStops: [],
+    levelsSources: {}, namedParts: 0, poiNamedBuildings: [], overridesApplied: [], overridesUnused: [],
   };
 
   // ------------------------------------------------------------ polygon features
@@ -276,8 +303,11 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
       id, kind, footprint, height: h.height, levels: h.levels,
       centroid: roundPt(centroid(footprint)), entrances: [],
     };
+    if (h.levelsSource) b.levelsSource = h.levelsSource;
+    // a building:part normally has no identity of its own; a NAMED part does (e.g. "Marion Anderson Hall"
+    // on top of the Parking 5 outline, "Korn Convocation Hall" inside Entrepreneurs Hall) and stays addressable
     const name = tags.name ?? tags['name:en'] ?? tags.official_name;
-    if (name && !part) b.name = name;
+    if (name) b.name = name;
     if (holes.length) b.holes = holes;
     if (part) b.minHeight = h.minHeight ?? 0;
     else if (h.minHeight != null) b.minHeight = h.minHeight;
@@ -359,9 +389,47 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
       if (b.kind === 'part' || explicitHeight.has(b.id)) continue;
       let maxH = 0;
       for (const p of partsList) if (pointInRing(p.centroid, b.footprint)) maxH = Math.max(maxH, p.height);
-      if (maxH > 0) { b.height = maxH; b.levels = Math.max(1, Math.round((maxH - 1) / 3.6)); }
+      if (maxH > 0) { b.height = maxH; b.levels = levelsFromHeight(maxH); b.levelsSource = 'parts'; }
     }
   }
+
+  // research / department POI nodes name the building they sit in (index poiNames); an otherwise unnamed
+  // building takes those names, e.g. the shared Geology / Slichter / Molecular Sciences footprint
+  const poiNames = new Map<string, string[]>();
+  for (const n of data.nodes.values()) {
+    if (!isBuildingPoi(n.tags)) continue;
+    const p = P(n.id)!;
+    if (!inRect(p, bounds)) continue;
+    for (const b of buildings) {
+      if (b.kind === 'part') continue;
+      const hit = (pointInRing(p, b.footprint) && !(b.holes ?? []).some(h => pointInRing(p, h))) || nearestOnRing(b.footprint, p).dist < 3;
+      if (!hit) continue;
+      const list = poiNames.get(b.id) ?? [];
+      if (!list.includes(n.tags!.name)) list.push(n.tags!.name);
+      poiNames.set(b.id, list);
+    }
+  }
+  for (const list of poiNames.values()) list.sort((a, b) => a.localeCompare(b, 'en'));
+  for (const b of buildings) {
+    const list = poiNames.get(b.id);
+    if (!b.name && list) { b.name = list.join(' / '); stats.poiNamedBuildings.push(b.id); }
+  }
+
+  // documented corrections (data/building-overrides.json)
+  const ov = opts.buildingOverrides ?? {};
+  for (const b of buildings) {
+    const o = ov[b.id];
+    if (!o) continue;
+    if (o.name) b.name = o.name;
+    if (o.levels != null) {
+      // a height that was only a default follows the corrected storey count; a tagged height is kept
+      if (b.levelsSource === 'default') b.height = r1(o.levels * LEVEL_HEIGHT + 1 + (b.minHeight ?? 0));
+      b.levels = o.levels; b.levelsSource = 'override';
+    }
+    if (o.basementLevels != null && o.basementLevels > 0) b.basementLevels = o.basementLevels;
+    stats.overridesApplied.push(b.id);
+  }
+  stats.overridesUnused = Object.keys(ov).filter(id => !usedIds.has(id)).sort();
 
   // synthesize one entrance where OSM has none: the footprint point nearest to a footpath (else a road)
   const synth = (b: Building): XZ => {
@@ -388,7 +456,7 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
     return roundPt([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]);
   };
   for (const b of buildings) {
-    if (b.kind === 'part' || b.entrances.length) continue;
+    if ((b.kind === 'part' && !b.name) || b.entrances.length) continue; // named parts are enterable too
     b.entrances.push(synth(b));
     stats.synthesizedEntrances++;
   }
@@ -541,17 +609,27 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
 
   const index: IndexEntry[] = [];
   for (const b of buildings) {
-    if (!b.name || b.kind === 'part') continue;
+    if (!b.name) continue;
     const t = tagsById.get(b.id) ?? {};
     const alt = new Set<string>();
+    const tagName = t.name ?? t['name:en'] ?? t.official_name;
+    if (tagName && tagName !== b.name) alt.add(tagName); // the OSM name stays matchable when an override renames
     for (const k of ['alt_name', 'short_name', 'old_name', 'ref', 'official_name', 'loc_name', 'name:en', 'alt_name:en'])
       for (const v of (t[k] ?? '').split(';').map(s => s.trim()).filter(Boolean)) if (v !== b.name) alt.add(v);
-    index.push({ id: b.id, name: b.name, altNames: [...alt], centroid: b.centroid, levels: b.levels });
+    const e: IndexEntry = { id: b.id, name: b.name, altNames: [...alt], centroid: b.centroid, levels: b.levels };
+    if (b.levelsSource) e.levelsSource = b.levelsSource;
+    const pn = poiNames.get(b.id);
+    if (pn && b.kind !== 'part') e.poiNames = pn;
+    const hn = t['addr:housenumber'], st = t['addr:street'];
+    if (hn && st) e.addr = [`${hn} ${st}`];
+    if (b.kind === 'part') { e.part = true; stats.namedParts++; }
+    index.push(e);
   }
+  for (const b of buildings) if (b.kind !== 'part') stats.levelsSources[b.levelsSource ?? '?'] = (stats.levelsSources[b.levelsSource ?? '?'] ?? 0) + 1;
 
   stats.buildings = buildings.filter(b => b.kind !== 'part').length;
   stats.parts = partsList.length;
-  stats.namedBuildings = index.length;
+  stats.namedBuildings = index.filter(e => !e.part).length;
   stats.roads = roads.length; stats.paths = paths.length; stats.trees = trees.length; stats.busStops = busStops.length;
   for (const a of zone.areas) stats.areas[a.kind] = (stats.areas[a.kind] ?? 0) + 1;
   return { zone, index, stats };
@@ -578,6 +656,8 @@ export function validateZone(z: Zone): string[] {
     for (const h of b.holes ?? []) ringOk(h, `${b.id} hole`, false);
     if (!(b.height > 0)) errs.push(`${b.id}: height`);
     if (!(Number.isInteger(b.levels) && b.levels >= 1)) errs.push(`${b.id}: levels`);
+    if (b.basementLevels != null && !(Number.isInteger(b.basementLevels) && b.basementLevels >= 1)) errs.push(`${b.id}: basementLevels`);
+    if (b.kind === 'part' && b.name && b.entrances.length < 1) errs.push(`${b.id}: named part without entrance`);
     if (!ptOk(b.centroid)) errs.push(`${b.id}: centroid`);
     if (b.kind !== 'part' && b.entrances.length < 1) errs.push(`${b.id}: no entrance`);
     for (const e of b.entrances) {
