@@ -14,6 +14,7 @@ import { areaKind, buildZone, validateZone, type ZoneConfig } from './osm-build.
 import { fetchBBox, fetchRelationFull, fetchStats, type OsmData } from './osm-fetch.ts';
 import { loadBuildingOverrides } from './overrides.ts';
 import { placePublishedClassrooms, printPlacement } from './placement.ts';
+import { orderBuilding } from './placement-lib.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const RAW_DIR = join(ROOT, 'data/raw/osm');
@@ -80,6 +81,7 @@ async function main() {
       for (const p of problems.slice(0, 30)) console.error('   ' + p);
       process.exitCode = 1;
     }
+    zone.buildings = zone.buildings.map(orderBuilding);
     const file = join(WORLD_DIR, `${cfg.id}.json`);
     writeFileSync(file, JSON.stringify(zone));
     const bytes = statSync(file).size;

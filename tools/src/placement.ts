@@ -20,7 +20,7 @@ import type { Building, Classroom, ClassroomFile, OffCampusSite, Zone } from '..
 import { createBuildingMatcher, deriveFloor, resolvePlacement, type IndexBuilding } from './classrooms-lib.ts';
 import { loadClassroomOverrides } from './overrides.ts';
 import {
-  applyFloorEvidence, assignBuildingCodes, assignDoors, buildingOf, checkPlacement, floorsByBuilding, metresBetween,
+  applyFloorEvidence, assignBuildingCodes, assignDoors, buildingOf, checkPlacement, floorsByBuilding, metresBetween, orderBuilding,
   type CoverageStats, type FloorChange,
 } from './placement-lib.ts';
 import { buildOffCampusSites } from './placement-offcampus.ts';
@@ -59,6 +59,12 @@ export interface PlacementStats {
     changes: FloorChange[]; conflicts: string[];
   };
   doors: { rule: string; withDoor: number; floorsWithDoors: number; maxDoorsOnOneFloor: number };
+  /** provenance of Building.levels in the published zone, and the height-estimated classroom buildings for review */
+  levelsAudit: {
+    zoneBuildingsBySource: Record<string, number>;
+    classroomBuildingsBySource: Record<string, number>;
+    heightEstimatedClassroomBuildings: { id: string; name?: string; height: number; levels: number; highestRoomFloor: number }[];
+  };
   buildingsWithCode: number;
   coverage: CoverageStats;
   problems: string[];
@@ -76,6 +82,7 @@ export async function applyPlacement(classrooms: Classroom[]): Promise<{ stats: 
       roomsAboveBaseLevels: 0, roomsBelowFloor1: 0, buildingsLevelsRaisedByRooms: 0, buildingsWithBasementLevels: 0, changes: [], conflicts: [],
     },
     doors: { rule: 'door = { entrance: 0 (index into Building.entrances), slot, slots }: the classrooms of one building floor in natural room-number order', withDoor: 0, floorsWithDoors: 0, maxDoorsOnOneFloor: 0 },
+    levelsAudit: { zoneBuildingsBySource: {}, classroomBuildingsBySource: {}, heightEstimatedClassroomBuildings: [] },
     buildingsWithCode: 0,
     coverage: checkPlacement({ generatedAt: '', sources: [], classrooms: [] }, []).stats,
     problems: [],
@@ -179,6 +186,18 @@ export async function applyPlacement(classrooms: Classroom[]): Promise<{ stats: 
   stats.floors.buildingsWithBasementLevels = allBuildings.filter((b) => floors.has(b.id) && (b.basementLevels ?? 0) > 0).length;
   stats.buildingsWithCode = assignBuildingCodes(zone.buildings, classrooms);
 
+  const count = (m: Record<string, number>, k: string) => { m[k] = (m[k] ?? 0) + 1; };
+  for (const b of zone.buildings) {
+    if (b.kind !== 'part') count(stats.levelsAudit.zoneBuildingsBySource, b.levelsSource ?? 'unknown');
+    const fl = floors.get(b.id);
+    if (!fl) continue;
+    count(stats.levelsAudit.classroomBuildingsBySource, b.levelsSource ?? 'unknown');
+    if (b.levelsSource === 'height') {
+      stats.levelsAudit.heightEstimatedClassroomBuildings.push({ id: b.id, ...(b.name ? { name: b.name } : {}), height: b.height, levels: b.levels, highestRoomFloor: Math.max(...fl) });
+    }
+  }
+  stats.levelsAudit.heightEstimatedClassroomBuildings.sort((a, b) => b.levels - a.levels || a.id.localeCompare(b.id));
+
   // -- doors
   assignDoors(classrooms, (c) => buildingOf(c, zoneById, file));
   stats.doors.withDoor = classrooms.filter((c) => c.door).length;
@@ -190,6 +209,8 @@ export async function applyPlacement(classrooms: Classroom[]): Promise<{ stats: 
   stats.coverage = cov.stats;
   stats.problems = [...stats.overrideProblems, ...ev.conflicts, ...cov.problems];
 
+  zone.buildings = zone.buildings.map(orderBuilding);
+  for (const s of offCampus) s.building = orderBuilding(s.building);
   await writeFile(ZONE_FILE, JSON.stringify(zone));
   return { stats, offCampus };
 }

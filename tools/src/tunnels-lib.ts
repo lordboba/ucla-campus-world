@@ -136,7 +136,7 @@ export const BUILDING_WISHLIST: RegExp[] = [
   /^royce hall/i, /^powell library/i, /^kerckhoff hall/i, /^ackerman union/i, /^boelter hall/i, /^math(ematical)? sciences/i,
   /^young hall/i, /^franz hall/i, /^bunche hall/i, /^murphy hall/i, /^haines hall/i, /^kaplan hall/i, /^moore hall/i,
   /^dodd hall/i, /^public affairs/i, /young research library/i, /^schoenberg/i, /^engineering iv\b/i, /^engineering v\b/i,
-  /^engineering vi\b/i, /^geology/i, /^slichter/i, /^knudsen hall/i, /^physics (&|and) astronomy/i, /^life sciences building/i,
+  /^engineering vi\b/i, /geology|slichter/i, /^knudsen hall/i, /^physics (&|and) astronomy/i, /^life sciences building/i,
   /^boyer hall/i, /^center for health sciences/i, /pauley pavilion/i, /wooden center/i,
   /^campbell hall/i, /^rolfe hall/i, /^perloff hall/i, /^broad art center/i, /^macgowan hall/i, /^melnitz hall/i,
   /^school of law/i, /^fowler museum/i, /^kaufman hall/i, /^student activities center/i, /^california nanosystems/i,

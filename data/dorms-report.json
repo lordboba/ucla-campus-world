@@ -1,0 +1,745 @@
+{
+ "generatedAt": "2026-11-30T18:45:44.271Z",
+ "lists": {
+  "ochBuildings": [
+   "Centennial Hall",
+   "De Neve Plaza - Acacia",
+   "De Neve Plaza - Birch",
+   "De Neve Plaza - Cedar",
+   "De Neve Plaza - Dogwood",
+   "De Neve Plaza - Evergreen",
+   "De Neve Plaza - Fir",
+   "De Neve Plaza - Gardenia",
+   "De Neve Plaza - Holly",
+   "Dykstra Hall",
+   "Hedrick Hall",
+   "Hedrick Summit",
+   "Hitch Suites (A, B, C, D)",
+   "Olympic Hall",
+   "Rieber Hall",
+   "Rieber Terrace",
+   "Rieber Vista",
+   "Saxon Suites (E, F, G, H, J)",
+   "Sproul Hall",
+   "Sproul Cove",
+   "Sproul Landing",
+   "Sunset Village - Canyon Point (A)",
+   "Sunset Village - Delta Terrace (B)",
+   "Sunset Village - Courtside (C)"
+  ],
+  "universityOwnedHousingRows": 51,
+  "undergraduateApartments": [
+   "Gayley Court Apartments",
+   "Gayley Heights Apartments",
+   "Glenrock Apartments",
+   "Gayley Towers",
+   "Glenrock West Apartments",
+   "Landfair Apartments",
+   "Landfair Vista Apartments",
+   "Laurel Apartments",
+   "Levering Terrace",
+   "Palo Verde Apartments",
+   "Tipuana Apartments",
+   "Westwood Chateau Apartments",
+   "Westwood Palms Apartments"
+  ],
+  "singleGraduateComplexes": [
+   "Canfield Apartments",
+   "Hilgard Apartments",
+   "Keystone-Mentone",
+   "Rose Avenue",
+   "The Boulevard",
+   "Venice-Barry",
+   "Venice & Berryman Apartments",
+   "Wilshire Apartments"
+  ]
+ },
+ "totals": {
+  "dorms": 54,
+  "onHill": 24,
+  "inZone": 47,
+  "offZone": 7,
+  "byHousingType": {
+   "classic-hall": 4,
+   "deluxe-hall": 6,
+   "plaza": 12,
+   "suite": 2,
+   "apartment": 30
+  },
+  "byPopulation": {
+   "undergraduate": 37,
+   "mixed": 8,
+   "graduate": 8,
+   "family": 1
+  },
+  "floorsSource": {
+   "estimate": 34,
+   "osm": 2,
+   "wikipedia": 2,
+   "ucla-housing": 16
+  },
+  "floorsPlaceholder": [
+   "keystone-mentone",
+   "rose-avenue",
+   "university-village",
+   "venice-barry",
+   "the-boulevard",
+   "canfield-apartments",
+   "venice-berryman-apartments"
+  ],
+  "roomTypes": 150,
+  "unverifiedRoomTypes": [
+   "gayley-towers/apartment",
+   "university-village/one-bedroom",
+   "university-village/three-bedroom-two-bath"
+  ],
+  "osmBuildingsClaimed": 55,
+  "osmConfidence": {
+   "high": 36,
+   "medium": 7,
+   "low": 4
+  },
+  "withDining": [
+   "hedrick-hall: The Study at Hedrick",
+   "rieber-hall: FEAST at Rieber",
+   "sproul-hall: Bruin Café",
+   "olympic-hall: The Drey",
+   "rieber-terrace: Rendezvous",
+   "sunset-village-delta-terrace: Café 1919"
+  ],
+  "withYearOpened": 8,
+  "withCapacity": 1,
+  "locationApproximate": [
+   "keystone-mentone",
+   "rose-avenue",
+   "venice-barry",
+   "venice-berryman-apartments"
+  ]
+ },
+ "published": {
+  "dormsWithFloorPlans": [
+   "glenrock-west"
+  ],
+  "roomTypesWithDimensionsFt": [],
+  "roomTypesWithArea": [
+   "hilgard-720/studio",
+   "hilgard-824/studio",
+   "keystone-mentone/one-bedroom-one-bathroom",
+   "keystone-mentone/two-bedroom-two-bathroom",
+   "rose-avenue/one-bedroom-one-bathroom",
+   "rose-avenue/two-bedroom-two-bathroom",
+   "university-village/2-bedroom-1-bathroom",
+   "university-village/2-bedroom-2-bathroom",
+   "university-village/one-bedroom",
+   "university-village/three-bedroom-two-bath",
+   "venice-barry/studio-one-bath",
+   "venice-barry/one-bedroom-one-bathroom",
+   "venice-barry/two-bedroom-two-bathroom",
+   "the-boulevard/studio",
+   "the-boulevard/studio-loft",
+   "the-boulevard/one-bedroom-one-bathroom",
+   "the-boulevard/two-bedroom-two-bathroom",
+   "the-boulevard/three-bedroom-two-bathroom"
+  ],
+  "dormsWithBuildingPhotos": [
+   "dykstra-hall (1)",
+   "sproul-hall (1)",
+   "olympic-hall (2)",
+   "centennial-hall (2)",
+   "rieber-terrace (1)",
+   "sunset-village-delta-terrace (1)",
+   "sunset-village-courtside (1)",
+   "hitch-suites (1)",
+   "canfield-apartments (3)",
+   "venice-berryman-apartments (3)"
+  ],
+  "roomTypesWithPhotos": [],
+  "photoFiles": 17,
+  "photoBytes": 886816,
+  "notes": [
+   "UCLA Housing publishes room interiors of the on-campus halls only as embedded Matterport 3D tours (my.matterport.com) and floor plans only via box.com / seetheproperty.com / www.housing.ucla.edu/maps, none of which is an allowed host: no per-room photos, floor plans or room dimensions could be captured for on-campus rooms.",
+   "Room dimensions (width x length) are not stated on any fetched UCLA Housing page; only unit areas for some graduate/family apartments are."
+  ]
+ },
+ "omitted": [
+  {
+   "name": "Wilshire Apartments",
+   "url": "https://portal.housing.ucla.edu/wilshire-apartments",
+   "reason": "Single-graduate building listed by UCLA Housing (studios, studio + den, 4 bedroom / 5 bathroom), but no street address or coordinates are published on any allowed host, so the required location cannot be filled honestly."
+  },
+  {
+   "name": "South Bay Villas",
+   "url": "https://portal.housing.ucla.edu/south-bay-villas",
+   "reason": "Temporary/emergency lease property in Harbor City (1600 Palos Verdes Drive North), not part of the student-housing listings."
+  }
+ ],
+ "discrepancies": [
+  "Olympic Hall: the rates index lists it under \"Deluxe Residence Halls - Separate men's and women's community bathrooms per floor/wing\" (De Neve Gardenia & Holly, Sproul Cove & Landing, Olympic & Centennial) but none of that group's individual rate pages name it (De Neve Gardenia & Holly, Sproul Cove & Landing | De Neve Gardenia & Holly, Sproul Cove & Landing)",
+  "Centennial Hall: the rates index lists it under \"Deluxe Residence Halls - Separate men's and women's community bathrooms per floor/wing\" (De Neve Gardenia & Holly, Sproul Cove & Landing, Olympic & Centennial) but none of that group's individual rate pages name it (De Neve Gardenia & Holly, Sproul Cove & Landing | De Neve Gardenia & Holly, Sproul Cove & Landing)",
+  "Rieber Terrace: the rates index lists it under \"Plazas - Private bathroom each room\" (De Neve Plaza, Rieber Terrace, Rieber Vista and Sunset Village) but none of that group's individual rate pages name it (De Neve Plaza and Sunset Village | De Neve Plaza and Sunset Village)",
+  "Rieber Vista: the rates index lists it under \"Plazas - Private bathroom each room\" (De Neve Plaza, Rieber Terrace, Rieber Vista and Sunset Village) but none of that group's individual rate pages name it (De Neve Plaza and Sunset Village | De Neve Plaza and Sunset Village)"
+ ],
+ "warnings": [],
+ "osm": [
+  {
+   "dorm": "dykstra-hall",
+   "osmBuildingIds": [
+    "way/422876544"
+   ],
+   "primary": "way/422876544",
+   "confidence": "high",
+   "method": "OSM name \"Dykstra Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "hedrick-hall",
+   "osmBuildingIds": [
+    "way/422876571"
+   ],
+   "primary": "way/422876571",
+   "confidence": "high",
+   "method": "OSM name \"Hedrick Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "rieber-hall",
+   "osmBuildingIds": [
+    "way/422876628"
+   ],
+   "primary": "way/422876628",
+   "confidence": "high",
+   "method": "OSM name \"Rieber Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "sproul-hall",
+   "osmBuildingIds": [
+    "way/422876661",
+    "way/1083630084"
+   ],
+   "primary": "way/422876661",
+   "confidence": "high",
+   "method": "OSM name \"Sproul Hall\": the main footprint (building=dormitory, way/422876661) plus the adjoining north wing mapped separately under the same name (way/1083630084, shares nodes with the main footprint)",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "sproul-cove",
+   "osmBuildingIds": [
+    "way/422876642"
+   ],
+   "primary": "way/422876642",
+   "confidence": "high",
+   "method": "OSM name \"Sproul Cove\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "sproul-landing",
+   "osmBuildingIds": [
+    "way/422876643"
+   ],
+   "primary": "way/422876643",
+   "confidence": "high",
+   "method": "OSM name \"Sproul Landing\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-gardenia",
+   "osmBuildingIds": [
+    "way/422876568"
+   ],
+   "primary": "way/422876568",
+   "confidence": "high",
+   "method": "OSM name \"Gardenia Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-holly",
+   "osmBuildingIds": [
+    "way/422876574"
+   ],
+   "primary": "way/422876574",
+   "confidence": "high",
+   "method": "OSM name \"Holly Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "olympic-hall",
+   "osmBuildingIds": [
+    "way/964842615"
+   ],
+   "primary": "way/964842615",
+   "confidence": "high",
+   "method": "OSM name \"Olympic Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "centennial-hall",
+   "osmBuildingIds": [
+    "way/964842613"
+   ],
+   "primary": "way/964842613",
+   "confidence": "high",
+   "method": "OSM name \"Centennial Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-acacia",
+   "osmBuildingIds": [
+    "way/422876517"
+   ],
+   "primary": "way/422876517",
+   "confidence": "high",
+   "method": "OSM name \"Acacia Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-birch",
+   "osmBuildingIds": [
+    "way/422876523"
+   ],
+   "primary": "way/422876523",
+   "confidence": "high",
+   "method": "OSM name \"Birch Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-cedar",
+   "osmBuildingIds": [
+    "way/422876534"
+   ],
+   "primary": "way/422876534",
+   "confidence": "high",
+   "method": "OSM name \"Cedar Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-dogwood",
+   "osmBuildingIds": [
+    "way/422876542"
+   ],
+   "primary": "way/422876542",
+   "confidence": "high",
+   "method": "OSM name \"Dogwood Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-evergreen",
+   "osmBuildingIds": [
+    "way/422876552"
+   ],
+   "primary": "way/422876552",
+   "confidence": "high",
+   "method": "OSM name \"Evergreen Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "de-neve-fir",
+   "osmBuildingIds": [
+    "way/422876563"
+   ],
+   "primary": "way/422876563",
+   "confidence": "high",
+   "method": "OSM name \"Firgrove Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "rieber-terrace",
+   "osmBuildingIds": [
+    "way/422876629"
+   ],
+   "primary": "way/422876629",
+   "confidence": "high",
+   "method": "OSM name \"Rieber Terrace\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "rieber-vista",
+   "osmBuildingIds": [
+    "way/422876630"
+   ],
+   "primary": "way/422876630",
+   "confidence": "high",
+   "method": "OSM name \"Rieber Vista\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "hedrick-summit",
+   "osmBuildingIds": [
+    "way/422876572"
+   ],
+   "primary": "way/422876572",
+   "confidence": "high",
+   "method": "OSM name \"Hedrick Summit\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "sunset-village-canyon-point",
+   "osmBuildingIds": [
+    "relation/6287583"
+   ],
+   "primary": "relation/6287583",
+   "confidence": "high",
+   "method": "OSM name \"Canyon Point\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "sunset-village-delta-terrace",
+   "osmBuildingIds": [
+    "way/422876540",
+    "way/422876539"
+   ],
+   "primary": "way/422876540",
+   "confidence": "high",
+   "method": "OSM name \"Delta Terrace\" (all 2 building footprints carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "sunset-village-courtside",
+   "osmBuildingIds": [
+    "relation/6287584"
+   ],
+   "primary": "relation/6287584",
+   "confidence": "high",
+   "method": "OSM name \"Courtside\" (all 1 building footprint carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "hitch-suites",
+   "osmBuildingIds": [
+    "way/422876637",
+    "way/422876636",
+    "way/422876634",
+    "way/422876573"
+   ],
+   "primary": "way/422876637",
+   "confidence": "high",
+   "method": "OSM name \"Hitch Residential Suites\" (all 4 building footprints carrying that name in zone 'ucla')",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "saxon-suites",
+   "osmBuildingIds": [
+    "way/422876638",
+    "way/422876635",
+    "way/422876633"
+   ],
+   "primary": "way/422876638",
+   "confidence": "high",
+   "method": "OSM name \"Saxon Residential Suites\" (3 footprints cover the five lettered buildings E-J; \"Saxon Commons\", way/590016591, is a common building and is not claimed)",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "gayley-court",
+   "osmBuildingIds": [
+    "way/184711064"
+   ],
+   "primary": "way/184711064",
+   "confidence": "medium",
+   "method": "Unnamed in OSM. Matched by parcel: the only publicly-owned assessor parcel (LA County AIN 4363-007-901, 9xx = government-owned) fronting Gayley Avenue in the 700 block (16 m from the street centreline), consistent with the published address 715 Gayley Avenue",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "gayley-heights",
+   "osmBuildingIds": [
+    "way/1100753653"
+   ],
+   "primary": "way/1100753653",
+   "confidence": "high",
+   "method": "OSM name \"Gayley Heights\" (operator=UCLA) at the corner of Le Conte and Gayley",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "gayley-towers",
+   "osmBuildingIds": [
+    "way/424705769"
+   ],
+   "primary": "way/424705769",
+   "confidence": "medium",
+   "method": "Unnamed in OSM. Matched by parcel: publicly-owned assessor parcel (AIN 4363-005-904) on Gayley Avenue next to the Strathmore Place corner (16 m from Gayley Ave, 54 m from Strathmore Pl), consistent with \"565 Gayley Avenue, near the corner of Strathmore Place and Gayley Avenue\"",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "glenrock",
+   "osmBuildingIds": [
+    "way/424705777"
+   ],
+   "primary": "way/424705777",
+   "confidence": "low",
+   "method": "Unnamed in OSM. Matched by position: government-owned-series parcel building (AIN ...901) fronting Glenrock Avenue (11 m), directly east of the Glenrock West match across Glenrock Avenue; consistent with 558 Glenrock Avenue but not confirmed by an address tag",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "glenrock-west",
+   "osmBuildingIds": [
+    "relation/6311881"
+   ],
+   "primary": "relation/6311881",
+   "confidence": "medium",
+   "method": "Unnamed in OSM. Matched by parcel and position: publicly-owned assessor parcel (AIN 4363-010-900) at the corner of Levering Avenue (13 m) and Glenrock Avenue (11 m), as UCLA Housing describes 555 Glenrock Avenue",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "landfair",
+   "osmBuildingIds": [
+    "way/230372380",
+    "way/230372389"
+   ],
+   "primary": "way/230372380",
+   "confidence": "low",
+   "method": "Unnamed in OSM and no address tag. Matched by position: the two post-2014 footprints (LA County building ids 2014...) on Landfair Avenue between Strathmore Drive and Roebling Avenue, where UCLA Housing places 625 Landfair Avenue. Not confirmed by an address tag",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "landfair-vista",
+   "osmBuildingIds": [
+    "way/231967251"
+   ],
+   "primary": "way/231967251",
+   "confidence": "high",
+   "method": "OSM address tags addr:housenumber=510, addr:street=Landfair Avenue (published address 510 Landfair Avenue)",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "laurel-apartments",
+   "osmBuildingIds": [
+    "way/965850074"
+   ],
+   "primary": "way/965850074",
+   "confidence": "medium",
+   "method": "One of three OSM buildings named \"Southwest Campus Apartments\" (operator UCLA). OSM does not say which is Laurel/Palo Verde/Tipuana; this is the southernmost one on Weyburn Place, opposite Sycamore Court (925 Weyburn Place), so it takes the highest number, 920 Weyburn Place = Laurel",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "palo-verde",
+   "osmBuildingIds": [
+    "way/965850073"
+   ],
+   "primary": "way/965850073",
+   "confidence": "low",
+   "method": "One of three OSM buildings named \"Southwest Campus Apartments\". Assigned by street-number order (900 Tipuana, 910 Palo Verde, 920 Laurel, numbers rising southward on Weyburn Place); Palo Verde vs Tipuana is NOT confirmed by any tag and may be swapped",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "tipuana",
+   "osmBuildingIds": [
+    "way/965850072"
+   ],
+   "primary": "way/965850072",
+   "confidence": "low",
+   "method": "One of three OSM buildings named \"Southwest Campus Apartments\". Assigned by street-number order (900 Tipuana is the northernmost on Weyburn Place); Palo Verde vs Tipuana is NOT confirmed by any tag and may be swapped",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "levering-terrace",
+   "osmBuildingIds": [
+    "way/229816689"
+   ],
+   "primary": "way/229816689",
+   "confidence": "high",
+   "method": "OSM name \"UCLA Levering Terrace Apartments Student Housing\"; position between Faculty Levering (827) and Village Terrace on Levering Avenue agrees with 885 Levering Avenue",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "westwood-chateau",
+   "osmBuildingIds": [
+    "way/185084331"
+   ],
+   "primary": "way/185084331",
+   "confidence": "medium",
+   "method": "Unnamed in OSM. Matched by parcel: building on four publicly-owned assessor parcels (AIN 4363-005-900..903) fronting Landfair Avenue (12 m) north of 500/510 Landfair, consistent with 456 Landfair Avenue",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "westwood-palm",
+   "osmBuildingIds": [
+    "way/185084345"
+   ],
+   "primary": "way/185084345",
+   "confidence": "high",
+   "method": "OSM addr:housenumber=475 on a publicly-owned parcel (AIN 4363-005-905) fronting Gayley Avenue (published address 475 Gayley Avenue, \"directly across the street from the on-campus housing community\")",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-aloe",
+   "osmBuildingIds": [
+    "relation/6318832"
+   ],
+   "primary": "relation/6318832",
+   "confidence": "high",
+   "method": "OSM name \"Aloe Court\" and addr:housenumber=740, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-cypress",
+   "osmBuildingIds": [
+    "relation/6318834"
+   ],
+   "primary": "relation/6318834",
+   "confidence": "high",
+   "method": "OSM name \"Cypress Court\" and addr:housenumber=725, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-jacaranda",
+   "osmBuildingIds": [
+    "way/44631681"
+   ],
+   "primary": "way/44631681",
+   "confidence": "high",
+   "method": "OSM name \"Jacaranda Court\" and addr:housenumber=785, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-magnolia",
+   "osmBuildingIds": [
+    "way/44631685"
+   ],
+   "primary": "way/44631685",
+   "confidence": "high",
+   "method": "OSM name \"Magnolia Court\" and addr:housenumber=765, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-olive",
+   "osmBuildingIds": [
+    "way/44631689"
+   ],
+   "primary": "way/44631689",
+   "confidence": "high",
+   "method": "OSM name \"Olive Court\" and addr:housenumber=825, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-palm",
+   "osmBuildingIds": [
+    "relation/6318836"
+   ],
+   "primary": "relation/6318836",
+   "confidence": "high",
+   "method": "OSM name \"Palm Court\" and addr:housenumber=945, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-paseo",
+   "osmBuildingIds": [
+    "way/199954904"
+   ],
+   "primary": "way/199954904",
+   "confidence": "high",
+   "method": "OSM name \"The Paseo\" and addr:housenumber=11000, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "weyburn-terrace-sycamore",
+   "osmBuildingIds": [
+    "way/44631687"
+   ],
+   "primary": "way/44631687",
+   "confidence": "high",
+   "method": "OSM name \"Sycamore Court\" and addr:housenumber=925, equal to the street number UCLA Housing publishes",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "hilgard-720",
+   "osmBuildingIds": [
+    "way/422245702"
+   ],
+   "primary": "way/422245702",
+   "confidence": "medium",
+   "method": "Unnamed in OSM. Matched by parcel: publicly-owned assessor parcel (AIN 4360-015-900) fronting the east side of Hilgard Avenue at the position the street numbering gives for 720 Hilgard (OSM has 888 and 930 Hilgard tagged further south)",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "hilgard-824",
+   "osmBuildingIds": [
+    "way/422242539"
+   ],
+   "primary": "way/422242539",
+   "confidence": "medium",
+   "method": "Unnamed in OSM. Matched by parcel: publicly-owned assessor parcel (AIN 4360-007-900) fronting the east side of Hilgard Avenue at the position the street numbering gives for 824 Hilgard (OSM has 888 and 930 Hilgard tagged further south)",
+   "tagEvidenceVerified": true
+  },
+  {
+   "dorm": "keystone-mentone",
+   "osmBuildingIds": [],
+   "offZone": true,
+   "location": {
+    "lat": 34.020335,
+    "lon": -118.405502
+   },
+   "approximate": true,
+   "method": "Approximate: the complex is not mapped by name/address in OSM; interpolated along Mentone Avenue between OSM-addressed 3755 and 3800 Mentone Avenue. (anchors way/372602659, way/1441539039)"
+  },
+  {
+   "dorm": "rose-avenue",
+   "osmBuildingIds": [],
+   "offZone": true,
+   "location": {
+    "lat": 34.020553,
+    "lon": -118.425854
+   },
+   "approximate": true,
+   "method": "Approximate: not mapped by name/address in OSM. UCLA Housing says the complex is \"located across from the University Village complex\"; the point is the spot on Rose Avenue closest to the OSM University Village area."
+  },
+  {
+   "dorm": "university-village",
+   "osmBuildingIds": [],
+   "offZone": true,
+   "location": {
+    "lat": 34.023837,
+    "lon": -118.428667
+   },
+   "approximate": false,
+   "method": "Centre of the OSM residential area named \"University Village\" (operator=UCLA). (way/903962889)"
+  },
+  {
+   "dorm": "venice-barry",
+   "osmBuildingIds": [],
+   "offZone": true,
+   "location": {
+    "lat": 34.006586,
+    "lon": -118.426285
+   },
+   "approximate": true,
+   "method": "Approximate: not mapped by name/address in OSM; extrapolated along Venice Boulevard from OSM-addressed 12108 and 11970 Venice Boulevard to the published number 11811. (anchors node/8756227836, way/193414040)"
+  },
+  {
+   "dorm": "the-boulevard",
+   "osmBuildingIds": [],
+   "offZone": true,
+   "location": {
+    "lat": 34.042284,
+    "lon": -118.458388
+   },
+   "approximate": false,
+   "method": "OSM building tagged addr:housenumber=1515, addr:street=Granville Avenue (one of the five published addresses). (way/1028579307)"
+  },
+  {
+   "dorm": "canfield-apartments",
+   "osmBuildingIds": [],
+   "offZone": true,
+   "location": {
+    "lat": 34.03107,
+    "lon": -118.395143
+   },
+   "approximate": false,
+   "method": "OSM feature tagged addr:housenumber=3301,3305 on South Canfield Avenue. (way/956478412)"
+  },
+  {
+   "dorm": "venice-berryman-apartments",
+   "osmBuildingIds": [],
+   "offZone": true,
+   "location": {
+    "lat": 34.003212,
+    "lon": -118.435088
+   },
+   "approximate": true,
+   "method": "Approximate: UCLA Housing publishes no street address in text (only the photo caption \"12518 Venice Blvd Exterior\" and Berryman Avenue building signs); the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553 and stands for the whole three-property complex. (anchors node/8910824330, node/9575932006)"
+  }
+ ],
+ "evidenceChecks": 82,
+ "requests": {
+  "network": 1,
+  "cached": 64
+ }
+}

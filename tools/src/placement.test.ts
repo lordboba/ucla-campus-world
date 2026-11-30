@@ -12,7 +12,7 @@ import { parseOsmXml } from './osm-fetch.ts';
 import { unproject } from './osm-geo.ts';
 import { loadBuildingOverrides, loadClassroomOverrides } from './overrides.ts';
 import {
-  applyFloorEvidence, assignBuildingCodes, assignDoors, buildingOf, checkPlacement, floorRange, floorsByBuilding, metresBetween,
+  applyFloorEvidence, assignBuildingCodes, assignDoors, buildingOf, checkPlacement, floorRange, floorsByBuilding, metresBetween, orderBuilding,
 } from './placement-lib.ts';
 import { offCampusSiteFromOsm } from './placement-offcampus.ts';
 
@@ -73,6 +73,13 @@ test('doors: one slot per classroom per building floor, natural room order, entr
   assert.deepEqual(door('X-3400'), { entrance: 0, slot: 0, slots: 1 });
   assert.equal(door('Z-100'), undefined, 'a building without entrance cannot give a door');
   assert.equal(door('Q-100'), undefined, 'an unplaced room has no door');
+});
+
+test('orderBuilding: canonical key order, nothing lost', () => {
+  const b = { roofShape: 'flat', entrances: [[5, 0]], basementLevels: 1, code: 'X', levels: 3, id: 'way/1', extra: 1, kind: 'yes', footprint: [], height: 9, centroid: [0, 0], name: 'N' } as unknown as Building;
+  const o = orderBuilding(b);
+  assert.deepEqual(Object.keys(o), ['id', 'name', 'code', 'kind', 'footprint', 'height', 'levels', 'basementLevels', 'centroid', 'entrances', 'roofShape', 'extra']);
+  assert.deepEqual(o, b);
 });
 
 test('building codes: the code with most rooms wins, stale codes are removed', () => {

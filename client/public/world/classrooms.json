@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T18:36:29.739Z",
+ "generatedAt": "2026-11-30T18:40:57.911Z",
  "sources": [
   "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/general-assignment-classroom-inventory",
   "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list",
@@ -21467,6 +21467,8 @@
    "lon": -118.31426,
    "building": {
     "id": "way/428582353",
+    "name": "William Andrews Clark Memorial Library",
+    "code": "CLARK",
     "kind": "yes",
     "footprint": [
      [
@@ -21520,6 +21522,8 @@
     ],
     "height": 9.7,
     "levels": 2,
+    "basementLevels": 2,
+    "levelsSource": "height",
     "centroid": [
      0.1,
      0.4
@@ -21530,11 +21534,7 @@
       -10.4
      ]
     ],
-    "levelsSource": "height",
-    "color": "#cdbfae",
-    "name": "William Andrews Clark Memorial Library",
-    "code": "CLARK",
-    "basementLevels": 2
+    "color": "#cdbfae"
    },
    "sourceUrl": "https://en.wikipedia.org/wiki/William_Andrews_Clark_Memorial_Library",
    "note": "The Clark Library is in West Adams, about 12 km from campus and outside the zone. OSM has no named element for it; the unnamed building way/428582353 (470 m2, LA County parcel 5058005900) has its centroid exactly at the coordinates Wikipedia publishes for the library."

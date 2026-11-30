@@ -236,7 +236,7 @@ export function aptRoomType(u: AptUnit, sourceUrl: string): DormRoomType {
 /** Room type for a graduate/family apartment unit from the graduate rates table. */
 export function gradRoomType(u: GradUnit, sourceUrl: string, prefix = ''): DormRoomType {
   const p = parseUnitName(u.unit);
-  const privateBath = u.tenants === 1 || (p.bathrooms != null && p.bedrooms > 0 && p.bathrooms >= p.bedrooms && !/shared bath/i.test(u.unit));
+  const privateBath = u.tenants === 1 || /private bath/i.test(u.unit) || (p.bathrooms != null && p.bedrooms > 0 && p.bathrooms >= p.bedrooms && !/shared bath/i.test(u.unit));
   const rt = base(slug(`${prefix} ${u.unit}`), norm(`${prefix} ${u.unit}`), u.tenants, privateBath ? 'private' : 'shared', 'apartment', sourceUrl);
   rt.occupancyScope = 'unit'; rt.kitchen = true; rt.livingRoom = !p.studio;
   if (!p.studio && p.bedrooms) rt.bedrooms = p.bedrooms;

@@ -7,6 +7,19 @@ const STOREY = 3.6; // drawing height of one storey (LEVEL_HEIGHT in osm-geo.ts)
 const natural = (a: string, b: string) => a.localeCompare(b, 'en', { numeric: true });
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
+const BUILDING_KEYS: (keyof Building)[] = [
+  'id', 'name', 'code', 'kind', 'footprint', 'holes', 'height', 'minHeight', 'levels', 'basementLevels', 'levelsSource',
+  'centroid', 'entrances', 'color', 'roofShape',
+];
+/** Canonical key order for published Building records (so re-running any pipeline step is byte-stable). */
+export function orderBuilding(b: Building): Building {
+  const out: Record<string, unknown> = {};
+  const src = b as unknown as Record<string, unknown>;
+  for (const k of BUILDING_KEYS) if (src[k] !== undefined) out[k] = src[k];
+  for (const k of Object.keys(src)) if (!(k in out) && src[k] !== undefined) out[k] = src[k];
+  return out as unknown as Building;
+}
+
 /** Valid Classroom.floor range of a building: [1 - basementLevels, levels]. */
 export function floorRange(b: Pick<Building, 'levels' | 'basementLevels'>): { min: number; max: number } {
   return { min: 1 - (b.basementLevels ?? 0), max: b.levels };

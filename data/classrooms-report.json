@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T18:36:29.744Z",
+  "generatedAt": "2026-11-30T18:40:57.916Z",
   "sources": {
     "generalAssignmentRows": 190,
     "buildingListCodes": 99,
@@ -1041,9 +1041,9 @@
     ],
     "floors": {
       "rule": "floor range of a building = [1 - basementLevels, levels]; estimated levels are raised to the highest registrar room floor, tagged/overridden levels are not (conflict); basementLevels = 1 - lowest room floor",
-      "roomsAboveBaseLevels": 49,
+      "roomsAboveBaseLevels": 36,
       "roomsBelowFloor1": 116,
-      "buildingsLevelsRaisedByRooms": 6,
+      "buildingsLevelsRaisedByRooms": 5,
       "buildingsWithBasementLevels": 31,
       "changes": [
         {
@@ -1389,19 +1389,8 @@
           "roomsMaxFloor": 5,
           "name": "Marion Anderson Hall",
           "levels": {
-            "from": 2,
+            "from": 3,
             "to": 5,
-            "source": "default"
-          }
-        },
-        {
-          "id": "way/1152240365",
-          "roomsMinFloor": 3,
-          "roomsMaxFloor": 3,
-          "name": "Korn Convocation Hall",
-          "levels": {
-            "from": 2,
-            "to": 3,
             "source": "default"
           }
         },
@@ -1411,7 +1400,7 @@
           "roomsMaxFloor": 6,
           "name": "Young Hall",
           "levels": {
-            "from": 2,
+            "from": 3,
             "to": 6,
             "source": "default"
           }
@@ -1424,6 +1413,396 @@
       "withDoor": 1102,
       "floorsWithDoors": 291,
       "maxDoorsOnOneFloor": 21
+    },
+    "levelsAudit": {
+      "zoneBuildingsBySource": {
+        "rooms": 4,
+        "height": 1337,
+        "osm": 33,
+        "override": 6,
+        "default": 59,
+        "parts": 1
+      },
+      "classroomBuildingsBySource": {
+        "rooms": 5,
+        "override": 6,
+        "height": 53,
+        "default": 10,
+        "osm": 14
+      },
+      "heightEstimatedClassroomBuildings": [
+        {
+          "id": "way/44669492",
+          "name": "Marion Davies Children's Health Center",
+          "height": 68.3,
+          "levels": 17,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "relation/12967374",
+          "name": "Bunche Hall",
+          "height": 50,
+          "levels": 12,
+          "highestRoomFloor": 11
+        },
+        {
+          "id": "relation/12967372",
+          "name": "Broad Art Center",
+          "height": 40.3,
+          "levels": 10,
+          "highestRoomFloor": 7
+        },
+        {
+          "id": "way/422876565",
+          "name": "Pritzker Hall",
+          "height": 41.7,
+          "levels": 10,
+          "highestRoomFloor": 8
+        },
+        {
+          "id": "way/422876569",
+          "name": "Gonda (Goldschmeid) Center",
+          "height": 41.4,
+          "levels": 10,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876593",
+          "name": "MacDonald Medical Research Laboratory",
+          "height": 39.1,
+          "levels": 10,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422260003",
+          "name": "Engineering IV",
+          "height": 38.1,
+          "levels": 9,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876525",
+          "name": "Boyer Hall",
+          "height": 36.4,
+          "levels": 9,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876603",
+          "name": "Northwest Campus Auditorium",
+          "height": 38,
+          "levels": 9,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876545",
+          "name": "Wasserman Building",
+          "height": 31.8,
+          "levels": 8,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876571",
+          "name": "Hedrick Hall",
+          "height": 32,
+          "levels": 8,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876595",
+          "name": "Vatche and Tamar Manoukian Medical Building",
+          "height": 34.5,
+          "levels": 8,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876601",
+          "name": "Neuroscience Research Building",
+          "height": 32.2,
+          "levels": 8,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876610",
+          "name": "Orthopaedic Hospital Research Center",
+          "height": 31.2,
+          "levels": 8,
+          "highestRoomFloor": 5
+        },
+        {
+          "id": "way/422876623",
+          "name": "Peter Morton Medical Building",
+          "height": 31,
+          "levels": 8,
+          "highestRoomFloor": -1
+        },
+        {
+          "id": "relation/6287595",
+          "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
+          "height": 27.4,
+          "levels": 7,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876535",
+          "name": "Charles E. Young Research Library",
+          "height": 27.3,
+          "levels": 7,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876582",
+          "name": "Kinsey Teaching Pavilion",
+          "height": 30.6,
+          "levels": 7,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876583",
+          "name": "Knudsen Hall",
+          "height": 30.6,
+          "levels": 7,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876625",
+          "name": "Physics & Astronomy Building",
+          "height": 30.6,
+          "levels": 7,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876628",
+          "name": "Rieber Hall",
+          "height": 30.4,
+          "levels": 7,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876640",
+          "name": "School of Law",
+          "height": 29,
+          "levels": 7,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876647",
+          "name": "Terasaki Life Sciences Building",
+          "height": 28.5,
+          "levels": 7,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876660",
+          "name": "Engineering V",
+          "height": 28.8,
+          "levels": 7,
+          "highestRoomFloor": 5
+        },
+        {
+          "id": "relation/6287589",
+          "name": "MacGowan Hall",
+          "height": 25.6,
+          "levels": 6,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876536",
+          "name": "Collins Executive Education Center",
+          "height": 25.1,
+          "levels": 6,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876538",
+          "name": "De Neve Commons Building",
+          "height": 26.6,
+          "levels": 6,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876627",
+          "name": "Public Affairs Building",
+          "height": 26.1,
+          "levels": 6,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876526",
+          "name": "Bradley International Hall",
+          "height": 19.7,
+          "levels": 5,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876537",
+          "name": "Covel Commons (Sunset Village)",
+          "height": 19,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876566",
+          "name": "Franz Hall",
+          "height": 20,
+          "levels": 5,
+          "highestRoomFloor": 5
+        },
+        {
+          "id": "way/422876579",
+          "name": "Jules Stein Eye Institute",
+          "height": 20.8,
+          "levels": 5,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876580",
+          "name": "Kaufman Hall",
+          "height": 20.5,
+          "levels": 5,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876596",
+          "name": "Wendy and Leonard Goldberg Medical Building",
+          "height": 21.5,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876599",
+          "name": "Moore Hall",
+          "height": 20.4,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876600",
+          "name": "Murphy Hall",
+          "height": 22.1,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876631",
+          "name": "Rolfe Hall",
+          "height": 20.3,
+          "levels": 5,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876644",
+          "name": "Strathmore Building",
+          "height": 21.8,
+          "levels": 5,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876645",
+          "name": "Student Activities Center (SAC)",
+          "height": 22.8,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "relation/6287583",
+          "name": "Canyon Point",
+          "height": 15.1,
+          "levels": 4,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "relation/6287586",
+          "name": "Fowler Museum",
+          "height": 16.8,
+          "levels": 4,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "relation/6287590",
+          "name": "Perloff Hall",
+          "height": 15.7,
+          "levels": 4,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876578",
+          "name": "John Wooden Center",
+          "height": 18.8,
+          "levels": 4,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876624",
+          "name": "Ueberroth Building",
+          "height": 16.2,
+          "levels": 4,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "relation/6287587",
+          "name": "Hershey Hall",
+          "height": 14.4,
+          "levels": 3,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876567",
+          "name": "GSEIS",
+          "height": 12.5,
+          "levels": 3,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876597",
+          "name": "Melnitz East",
+          "height": 13.4,
+          "levels": 3,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876598",
+          "name": "Melnitz Hall",
+          "height": 11.8,
+          "levels": 3,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876655",
+          "name": "West Alumni Center",
+          "height": 12.7,
+          "levels": 3,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "relation/6287585",
+          "name": "Faculty Center",
+          "height": 8.6,
+          "levels": 2,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876589",
+          "name": "Rosenfeld Hall",
+          "height": 10.6,
+          "levels": 2,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876611",
+          "name": "Schoenberg Music Building",
+          "height": 9.5,
+          "levels": 2,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876727",
+          "name": "Macgowan East",
+          "height": 6.7,
+          "levels": 1,
+          "highestRoomFloor": 1
+        }
+      ]
     },
     "buildingsWithCode": 88,
     "coverage": {
