@@ -1,0 +1,23 @@
+// What the UI needs from the game. Implemented by core/game.ts; keeping it an
+// interface means UI modules never import the engine (and can be reused/tested).
+
+import type { PlayerState, Zone } from '../../../shared/types.ts';
+import type { GameBus, Waypoint } from '../core/events.ts';
+import type { LocalState } from '../core/state.ts';
+
+export interface UiHost {
+  readonly bus: GameBus;
+  readonly state: LocalState;
+  /** Zone of the active exterior (null while loading). */
+  currentZone(): Zone | null;
+  /** Camera heading as rotation.y (0 = north). */
+  cameraYaw(): number;
+  /** Other players' latest states. */
+  remoteStates(): PlayerState[];
+  setWaypoint(w: Waypoint | null): void;
+  /** Block/unblock gameplay input for a named reason ('chat', 'map', ...). */
+  blockInput(reason: string, blocked: boolean): void;
+  start(name: string, color: string): void;
+  /** Trigger the focused interactable (touch button / prompt click). */
+  interact(): void;
+}

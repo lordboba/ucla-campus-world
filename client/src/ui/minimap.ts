@@ -1,0 +1,88 @@
+// Circular north-up minimap. The zone is rendered once into an offscreen bitmap
+// (1 px per metre, capped) and a window around the player is blitted ~12x/s.
+
+import type { Zone } from '../../../shared/types.ts';
+import { yawToBearingDeg } from '../core/math.ts';
+import { h } from './dom.ts';
+import type { UiHost } from './host.ts';
+import { drawArrow, drawZone } from './mapDraw.ts';
+import { clampToCircle } from './mapProjection.ts';
+
+const VIEW_RADIUS_M = 140;   // metres from the player to the rim
+const MAX_BITMAP = 3072;
+
+export class Minimap {
+  readonly el: HTMLElement;
+  private canvas = h('canvas', { id: 'minimap' });
+  private g: CanvasRenderingContext2D;
+  private bitmap: HTMLCanvasElement | null = null;
+  private bmpScale = 1; private bmpMinX = 0; private bmpMinZ = 0;
+  private zoneId: string | null = null;
+  private acc = 1;
+  private size = 184;
+
+  constructor(private host: UiHost) {
+    this.el = h('div', { class: 'minimap-wrap hidden' },
+      h('div', { class: 'minimap', title: 'Open map (M)', onclick: () => host.bus.emit('ui:map', { open: true }) }, this.canvas),
+      h('div', { class: 'minimap-n' }, 'N'));
+    this.g = this.canvas.getContext('2d')!;
+  }
+
+  show(): void { this.el.classList.remove('hidden'); }
+
+  private prepare(zone: Zone): void {
+    const pad = 60;
+    const w = zone.bounds.maxX - zone.bounds.minX + pad * 2, hgt = zone.bounds.maxZ - zone.bounds.minZ + pad * 2;
+    this.bmpScale = Math.min(1, MAX_BITMAP / Math.max(w, hgt));
+    this.bmpMinX = zone.bounds.minX - pad; this.bmpMinZ = zone.bounds.minZ - pad;
+    const c = document.createElement('canvas');
+    c.width = Math.ceil(w * this.bmpScale); c.height = Math.ceil(hgt * this.bmpScale);
+    const g = c.getContext('2d')!;
+    g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, c.width, c.height);
+    drawZone(g, zone, { scale: this.bmpScale, offX: -this.bmpMinX * this.bmpScale, offY: -this.bmpMinZ * this.bmpScale }, { detail: true });
+    this.bitmap = c; this.zoneId = zone.id;
+  }
+
+  update(dt: number): void {
+    this.acc += dt;
+    if (this.acc < 0.08) return;
+    this.acc = 0;
+    const zone = this.host.currentZone();
+    if (!zone) return;
+    if (this.zoneId !== zone.id) this.prepare(zone);
+    const s = this.host.state, g = this.g;
+    const css = this.canvas.clientWidth || this.size;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const px = Math.round(css * dpr);
+    if (this.canvas.width !== px) { this.canvas.width = px; this.canvas.height = px; }
+    const half = px / 2, k = half / VIEW_RADIUS_M; // canvas px per metre
+    g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, px, px);
+    if (s.interior) {
+      g.fillStyle = '#0f1c2c'; g.font = `${12 * dpr}px sans-serif`; g.textAlign = 'center';
+      g.fillText('Indoors', half, half + 4 * dpr);
+      return;
+    }
+    const x = s.pos[0], z = s.pos[2];
+    if (this.bitmap) {
+      const bs = this.bmpScale;
+      const sx = (x - VIEW_RADIUS_M - this.bmpMinX) * bs, sy = (z - VIEW_RADIUS_M - this.bmpMinZ) * bs, sw = VIEW_RADIUS_M * 2 * bs;
+      g.drawImage(this.bitmap, sx, sy, sw, sw, 0, 0, px, px);
+    }
+    // waypoint (clamped to the rim)
+    const wp = s.waypoint && s.waypoint.zone === s.zone ? s.waypoint : null;
+    if (wp) {
+      const [dx, dy] = clampToCircle((wp.x - x) * k, (wp.z - z) * k, half - 8 * dpr);
+      g.beginPath(); g.arc(half + dx, half + dy, 5 * dpr, 0, Math.PI * 2);
+      g.fillStyle = '#ffd100'; g.fill(); g.strokeStyle = '#0f1c2c'; g.lineWidth = 2 * dpr; g.stroke();
+    }
+    // other players in this zone, outdoors
+    for (const p of this.host.remoteStates()) {
+      if (p.zone !== s.zone || p.interior) continue;
+      const dx = (p.p[0] - x) * k, dy = (p.p[2] - z) * k;
+      if (dx * dx + dy * dy > (half - 4) * (half - 4)) continue;
+      g.beginPath(); g.arc(half + dx, half + dy, 3.5 * dpr, 0, Math.PI * 2);
+      g.fillStyle = p.color; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.2 * dpr; g.stroke();
+    }
+    drawArrow(g, half, half, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 8 * dpr, '#d62828');
+  }
+}

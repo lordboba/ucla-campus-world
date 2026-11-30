@@ -39,10 +39,10 @@ export class SnapshotBuffer {
     if (t >= last.t) {
       // short dead-reckoning from the last two snapshots, then hold
       const prev = b[n - 2], span = Math.max(1, last.t - prev.t);
-      const ext = Math.min(t - last.t, MAX_EXTRAPOLATE_MS) / span;
       const moving = t - last.t < MAX_EXTRAPOLATE_MS;
-      out.x = last.x + (last.x - prev.x) * (moving ? ext : MAX_EXTRAPOLATE_MS / span) * 0.5;
-      out.z = last.z + (last.z - prev.z) * (moving ? ext : MAX_EXTRAPOLATE_MS / span) * 0.5;
+      const ext = (Math.min(t - last.t, MAX_EXTRAPOLATE_MS) / span) * 0.5;
+      out.x = last.x + (last.x - prev.x) * ext;
+      out.z = last.z + (last.z - prev.z) * ext;
       out.y = last.y; out.yaw = last.yaw;
       out.speed = moving ? (Math.hypot(last.x - prev.x, last.z - prev.z) / span) * 1000 : 0;
       return true;

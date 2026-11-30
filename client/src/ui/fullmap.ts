@@ -1,0 +1,185 @@
+// Full-screen map (M): pan/zoom vector map of the current zone, searchable list
+// of named buildings, click a building or any point to set a waypoint (no
+// teleporting — the HUD compass and a beacon in the world guide the player).
+
+import type { Building, Zone } from '../../../shared/types.ts';
+import { yawToBearingDeg } from '../core/math.ts';
+import { isTyping } from '../player/input.ts';
+import { h } from './dom.ts';
+import type { UiHost } from './host.ts';
+import { drawArrow, drawZone } from './mapDraw.ts';
+import { fitTransform, mapToWorld, worldToMap, zoomAt, type MapTransform } from './mapProjection.ts';
+
+/** Case-insensitive match on name or registrar code; every query word must occur. */
+export function filterBuildings(buildings: Building[], query: string): Building[] {
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  return buildings
+    .filter((b) => b.name || b.code)
+    .filter((b) => { const hay = `${b.name ?? ''} ${b.code ?? ''}`.toLowerCase(); return words.every((w) => hay.includes(w)); })
+    .sort((a, b) => (a.name ?? a.code ?? '').localeCompare(b.name ?? b.code ?? ''));
+}
+
+export class FullMap {
+  readonly el: HTMLElement;
+  private canvas = h('canvas', { id: 'fullmap-canvas' });
+  private g: CanvasRenderingContext2D;
+  private search = h('input', { type: 'text', id: 'map-search', placeholder: 'Search buildings…', autocomplete: 'off' });
+  private list = h('div', { class: 'fullmap-list', id: 'map-list' });
+  private count = h('div', { class: 'fullmap-count' });
+  private t: MapTransform = { scale: 1, offX: 0, offY: 0 };
+  private zone: Zone | null = null;
+  private isOpen = false;
+  private dirty = false;
+  private drag: { x: number; y: number; moved: boolean } | null = null;
+  private timer = 0;
+
+  constructor(private host: UiHost) {
+    this.g = this.canvas.getContext('2d')!;
+    const side = h('div', { class: 'fullmap-side' },
+      h('h2', {}, 'Campus map', h('button', { type: 'button', id: 'map-close', onclick: () => this.setOpen(false) }, 'Close (M)')),
+      this.search, this.list, this.count,
+      h('div', { class: 'fullmap-actions' },
+        h('button', { type: 'button', id: 'map-clear', onclick: () => { host.setWaypoint(null); this.dirty = true; } }, 'Clear waypoint'),
+        h('button', { type: 'button', onclick: () => this.fit() }, 'Fit zone'),
+        h('button', { type: 'button', onclick: () => this.centerOn(host.state.pos[0], host.state.pos[2], 1.6) }, 'Find me')),
+    );
+    this.el = h('div', { class: 'fullmap hidden', id: 'fullmap' },
+      h('div', { class: 'fullmap-canvas' }, this.canvas, h('div', { class: 'fullmap-tip' }, 'Click to set a waypoint · drag to pan · wheel to zoom')),
+      side);
+
+    host.bus.on('ui:map', ({ open }) => this.setOpen(open));
+    host.bus.on('scene:changed', () => { this.zone = null; if (this.isOpen) this.refreshZone(); });
+    this.search.addEventListener('input', () => this.renderList());
+    this.search.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.setOpen(false); });
+    window.addEventListener('keydown', (e) => {
+      if (!host.state.started || isTyping(e.target)) return;
+      if (e.code === 'KeyM') this.setOpen(!this.isOpen);
+      else if (e.code === 'Escape' && this.isOpen) this.setOpen(false);
+    });
+    window.addEventListener('resize', () => { this.dirty = true; });
+
+    const c = this.canvas;
+    c.addEventListener('pointerdown', (e) => { this.drag = { x: e.clientX, y: e.clientY, moved: false }; c.setPointerCapture(e.pointerId); });
+    c.addEventListener('pointermove', (e) => {
+      if (!this.drag) return;
+      const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
+      if (!this.drag.moved && Math.hypot(dx, dy) < 5) return;
+      this.drag.moved = true; this.drag.x = e.clientX; this.drag.y = e.clientY;
+      this.t = { ...this.t, offX: this.t.offX + dx, offY: this.t.offY + dy }; this.dirty = true;
+    });
+    c.addEventListener('pointerup', (e) => {
+      const d = this.drag; this.drag = null;
+      if (!d || d.moved) return;
+      const r = c.getBoundingClientRect();
+      const [x, z] = mapToWorld(this.t, e.clientX - r.left, e.clientY - r.top);
+      this.clickWorld(x, z);
+    });
+    c.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const r = c.getBoundingClientRect();
+      this.t = zoomAt(this.t, e.clientX - r.left, e.clientY - r.top, e.deltaY < 0 ? 1.2 : 1 / 1.2); this.dirty = true;
+    }, { passive: false });
+  }
+
+  get open(): boolean { return this.isOpen; }
+
+  setOpen(open: boolean): void {
+    if (open === this.isOpen) return;
+    if (open && (!this.host.state.started || !this.host.currentZone())) return;
+    this.isOpen = open;
+    this.el.classList.toggle('hidden', !open);
+    this.host.blockInput('map', open);
+    if (open) { document.exitPointerLock?.(); this.refreshZone(); this.dirty = true; }
+    else this.search.blur();
+  }
+
+  private refreshZone(): void {
+    const zone = this.host.currentZone();
+    if (!zone) return;
+    if (zone !== this.zone) { this.zone = zone; this.search.value = ''; this.renderList(); requestAnimationFrame(() => this.fit()); }
+  }
+
+  private viewSize(): [number, number] {
+    const r = this.canvas.getBoundingClientRect();
+    return [Math.max(50, r.width), Math.max(50, r.height)];
+  }
+
+  fit(): void { if (!this.zone) return; const [w, hh] = this.viewSize(); this.t = fitTransform(this.zone.bounds, w, hh, 20); this.dirty = true; }
+
+  centerOn(x: number, z: number, minScale = 0): void {
+    const [w, hh] = this.viewSize();
+    const scale = Math.max(this.t.scale, minScale);
+    this.t = { scale, offX: w / 2 - x * scale, offY: hh / 2 - z * scale }; this.dirty = true;
+  }
+
+  private renderList(): void {
+    if (!this.zone) return;
+    const items = filterBuildings(this.zone.buildings, this.search.value);
+    this.list.replaceChildren(...items.slice(0, 400).map((b) =>
+      h('button', { class: 'fullmap-item', type: 'button', 'data-id': b.id, onclick: () => this.pick(b) }, b.name ?? b.code ?? b.id, b.code && b.name ? h('small', {}, b.code) : null)));
+    this.count.textContent = `${items.length} named building${items.length === 1 ? '' : 's'}${this.zone.buildings.length ? ` of ${this.zone.buildings.length} mapped` : ''}`;
+  }
+
+  /** Waypoint at the building's first entrance (falls back to its centroid). */
+  private pick(b: Building): void {
+    if (!this.zone) return;
+    const p = b.entrances[0] ?? b.centroid;
+    this.host.setWaypoint({ x: p[0], z: p[1], label: b.name ?? b.code ?? 'Building', zone: this.zone.id });
+    this.centerOn(b.centroid[0], b.centroid[1], 1.2);
+  }
+
+  private clickWorld(x: number, z: number): void {
+    if (!this.zone) return;
+    // nearest named building whose centroid is close to the click, else a free point
+    let best: Building | null = null, bestD = 30;
+    for (const b of this.zone.buildings) {
+      if (!b.name) continue;
+      const d = Math.hypot(b.centroid[0] - x, b.centroid[1] - z);
+      if (d < bestD) { bestD = d; best = b; }
+    }
+    if (best) this.pick(best);
+    else { this.host.setWaypoint({ x, z, label: 'Waypoint', zone: this.zone.id }); this.dirty = true; }
+  }
+
+  update(dt: number): void {
+    if (!this.isOpen || !this.zone) return;
+    this.timer += dt;
+    if (this.timer > 0.25) { this.timer = 0; this.dirty = true; } // keep player markers fresh
+    if (!this.dirty) return;
+    this.dirty = false;
+    const [w, hh] = this.viewSize();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (this.canvas.width !== Math.round(w * dpr) || this.canvas.height !== Math.round(hh * dpr)) {
+      this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(hh * dpr);
+    }
+    const g = this.g, s = this.host.state, t = this.t;
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, w, hh);
+    drawZone(g, this.zone, t, { detail: t.scale > 0.35 });
+    if (t.scale > 0.75) {
+      g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#2a1c0e';
+      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 3;
+      for (const b of this.zone.buildings) {
+        if (!b.name) continue;
+        const [x, y] = worldToMap(t, b.centroid[0], b.centroid[1]);
+        if (x < -50 || y < -10 || x > w + 50 || y > hh + 10) continue;
+        g.strokeText(b.name, x, y); g.fillText(b.name, x, y);
+      }
+    }
+    const wp = s.waypoint && s.waypoint.zone === this.zone.id ? s.waypoint : null;
+    if (wp) {
+      const [x, y] = worldToMap(t, wp.x, wp.z);
+      g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fillStyle = '#ffd100'; g.fill(); g.strokeStyle = '#0f1c2c'; g.lineWidth = 2.5; g.stroke();
+      g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fillStyle = '#0f1c2c'; g.fill();
+    }
+    for (const p of this.host.remoteStates()) {
+      if (p.zone !== this.zone.id) continue;
+      const [x, y] = worldToMap(t, p.p[0], p.p[2]);
+      g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fillStyle = p.color; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
+    }
+    if (s.zone === this.zone.id) {
+      const [x, y] = worldToMap(t, s.pos[0], s.pos[2]);
+      drawArrow(g, x, y, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 10, '#d62828');
+    }
+  }
+}
