@@ -9,8 +9,9 @@
    86.9,
    527.2
   ],
-  "levels": 7,
-  "levelsSource": "rooms",
+  "levels": 6,
+  "height": 24,
+  "levelsSource": "default",
   "addr": [
    "10833 Le Conte Avenue"
   ]
@@ -24,6 +25,7 @@
    502
   ],
   "levels": 11,
+  "height": 43.9,
   "levelsSource": "height",
   "poiNames": [
    "David I. Saperstein Emergency Center"
@@ -41,6 +43,7 @@
    216.1
   ],
   "levels": 2,
+  "height": 8,
   "levelsSource": "height"
  },
  {
@@ -52,6 +55,7 @@
    234.8
   ],
   "levels": 9,
+  "height": 38.1,
   "levelsSource": "override",
   "poiNames": [
    "ScAi Lab"
@@ -66,6 +70,7 @@
    -291.6
   ],
   "levels": 4,
+  "height": 15.1,
   "levelsSource": "height"
  },
  {
@@ -77,6 +82,7 @@
    -294.4
   ],
   "levels": 4,
+  "height": 15.1,
   "levelsSource": "osm"
  },
  {
@@ -88,6 +94,7 @@
    72.2
   ],
   "levels": 2,
+  "height": 8.6,
   "levelsSource": "height"
  },
  {
@@ -99,6 +106,7 @@
    -215.7
   ],
   "levels": 4,
+  "height": 16.8,
   "levelsSource": "height"
  },
  {
@@ -110,6 +118,7 @@
    452.7
   ],
   "levels": 3,
+  "height": 14.4,
   "levelsSource": "height"
  },
  {
@@ -121,6 +130,7 @@
    -294.4
   ],
   "levels": 2,
+  "height": 8,
   "levelsSource": "height"
  },
  {
@@ -132,6 +142,7 @@
    -536.1
   ],
   "levels": 6,
+  "height": 25.6,
   "levelsSource": "height"
  },
  {
@@ -143,6 +154,7 @@
    -260.2
   ],
   "levels": 4,
+  "height": 15.7,
   "levelsSource": "height"
  },
  {
@@ -154,6 +166,7 @@
    260.5
   ],
   "levels": 7,
+  "height": 27.4,
   "levelsSource": "height",
   "poiNames": [
    "Geology",
@@ -171,6 +184,7 @@
    520.6
   ],
   "levels": 4,
+  "height": 16.2,
   "levelsSource": "height",
   "addr": [
    "10965 Strathmore Drive"
@@ -185,6 +199,7 @@
    364.5
   ],
   "levels": 1,
+  "height": 6.3,
   "levelsSource": "height",
   "addr": [
    "10965 Strathmore Drive"
@@ -199,6 +214,7 @@
    438.1
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "height",
   "addr": [
    "10965 Strathmore Drive"
@@ -213,6 +229,7 @@
    253.8
   ],
   "levels": 7,
+  "height": 30.6,
   "levelsSource": "height",
   "addr": [
    "500 Landfair Avenue"
@@ -227,6 +244,7 @@
    606
   ],
   "levels": 3,
+  "height": 12.4,
   "levelsSource": "osm",
   "addr": [
    "631 Kelton Avenue"
@@ -241,6 +259,7 @@
    709.7
   ],
   "levels": 4,
+  "height": 14.6,
   "levelsSource": "osm",
   "addr": [
    "690 Veteran Avenue"
@@ -255,6 +274,7 @@
    667.3
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "height",
   "addr": [
    "660 Veteran Avenue"
@@ -269,6 +289,7 @@
    588.2
   ],
   "levels": 3,
+  "height": 12.6,
   "levelsSource": "height",
   "addr": [
    "691 Levering Avenue"
@@ -283,6 +304,7 @@
    925.5
   ],
   "levels": 4,
+  "height": 17.9,
   "levelsSource": "height",
   "addr": [
    "940 Tiverton Avenue"
@@ -297,6 +319,7 @@
    866.5
   ],
   "levels": 4,
+  "height": 18.1,
   "levelsSource": "height",
   "addr": [
    "900 Tiverton Avenue"
@@ -311,6 +334,7 @@
    978.3
   ],
   "levels": 2,
+  "height": 10.8,
   "levelsSource": "osm",
   "addr": [
    "10956 Weyburn Avenue"
@@ -325,6 +349,7 @@
    1144
   ],
   "levels": 5,
+  "height": 19,
   "levelsSource": "osm",
   "addr": [
    "1100 Glendon Avenue"
@@ -339,6 +364,7 @@
    1023.4
   ],
   "levels": 5,
+  "height": 32.5,
   "levelsSource": "osm",
   "addr": [
    "1001 Tiverton Avenue"
@@ -353,6 +379,7 @@
    1106.4
   ],
   "levels": 1,
+  "height": 6.4,
   "levelsSource": "height",
   "addr": [
    "10875 Kinross Avenue"
@@ -367,6 +394,7 @@
    828.3
   ],
   "levels": 4,
+  "height": 16.1,
   "levelsSource": "height",
   "addr": [
    "740 Weyburn Terrace"
@@ -381,6 +409,7 @@
    708.5
   ],
   "levels": 3,
+  "height": 11,
   "levelsSource": "height",
   "addr": [
    "10982 Roebling Avenue"
@@ -395,6 +424,7 @@
    849.6
   ],
   "levels": 3,
+  "height": 14.8,
   "levelsSource": "height",
   "addr": [
    "725 Weyburn Terrace"
@@ -409,6 +439,7 @@
    1071.9
   ],
   "levels": 4,
+  "height": 16.3,
   "levelsSource": "height",
   "addr": [
    "945 Weyburn Terrace"
@@ -423,6 +454,7 @@
    452.1
   ],
   "levels": 4,
+  "height": 15.3,
   "levelsSource": "height",
   "addr": [
    "10944 Strathmore Drive"
@@ -437,6 +469,7 @@
    776.2
   ],
   "levels": 1,
+  "height": 6,
   "levelsSource": "height",
   "addr": [
    "11070 Strathmore Drive"
@@ -451,6 +484,7 @@
    -540.5
   ],
   "levels": 10,
+  "height": 40.3,
   "levelsSource": "height"
  },
  {
@@ -462,6 +496,7 @@
    -370
   ],
   "levels": 12,
+  "height": 50,
   "levelsSource": "height"
  },
  {
@@ -473,6 +508,7 @@
    725.2
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -484,6 +520,7 @@
    721.1
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -495,6 +532,7 @@
    700.1
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -506,6 +544,7 @@
    -596.5
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -517,6 +556,7 @@
    326.4
   ],
   "levels": 9,
+  "height": 33.5,
   "levelsSource": "osm"
  },
  {
@@ -528,6 +568,7 @@
    658
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -539,6 +580,7 @@
    617.5
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -550,6 +592,7 @@
    641.3
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -561,6 +604,7 @@
    615.5
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -572,6 +616,7 @@
    639.2
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -583,6 +628,7 @@
    -349.8
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "parts"
  },
  {
@@ -594,6 +640,7 @@
    -580.2
   ],
   "levels": 5,
+  "height": 22,
   "levelsSource": "default"
  },
  {
@@ -605,6 +652,7 @@
    907
   ],
   "levels": 4,
+  "height": 15.6,
   "levelsSource": "height",
   "addr": [
    "785 Weyburn Terrace"
@@ -619,6 +667,7 @@
    806.8
   ],
   "levels": 4,
+  "height": 16.1,
   "levelsSource": "height",
   "addr": [
    "765 Weyburn Place"
@@ -633,6 +682,7 @@
    982.8
   ],
   "levels": 3,
+  "height": 13.9,
   "levelsSource": "height",
   "addr": [
    "925 Weyburn Place"
@@ -647,6 +697,7 @@
    992
   ],
   "levels": 3,
+  "height": 14.2,
   "levelsSource": "height",
   "addr": [
    "825 Weyburn Terrace"
@@ -663,6 +714,7 @@
    644.1
   ],
   "levels": 17,
+  "height": 68.3,
   "levelsSource": "height"
  },
  {
@@ -674,6 +726,7 @@
    528.2
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default",
   "addr": [
    "710 Westwood Plaza"
@@ -690,6 +743,7 @@
    576.6
   ],
   "levels": 10,
+  "height": 37,
   "levelsSource": "osm",
   "addr": [
    "740 Westwood Plaza"
@@ -704,6 +758,7 @@
    1134.1
   ],
   "levels": 1,
+  "height": 17.6,
   "levelsSource": "osm",
   "addr": [
    "1000 Veteran Avenue"
@@ -718,6 +773,7 @@
    1156.6
   ],
   "levels": 2,
+  "height": 10.6,
   "levelsSource": "height",
   "addr": [
    "1010 Veteran Avenue"
@@ -732,6 +788,7 @@
    1128.8
   ],
   "levels": 4,
+  "height": 16,
   "levelsSource": "height",
   "addr": [
    "1040 Veteran Avenue"
@@ -746,6 +803,7 @@
    1192.5
   ],
   "levels": 3,
+  "height": 11.9,
   "levelsSource": "height",
   "addr": [
    "1060 Veteran Avenue"
@@ -760,6 +818,7 @@
    537
   ],
   "levels": 2,
+  "height": 8.3,
   "levelsSource": "height"
  },
  {
@@ -771,6 +830,7 @@
    514.8
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default",
   "addr": [
    "670 Charles E. Young Drive South"
@@ -787,6 +847,7 @@
    170.1
   ],
   "levels": 5,
+  "height": 19,
   "levelsSource": "osm",
   "addr": [
    "404 Westwood Plaza"
@@ -801,6 +862,7 @@
    -290.9
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -814,6 +876,7 @@
    469.6
   ],
   "levels": 14,
+  "height": 51.4,
   "levelsSource": "osm",
   "addr": [
    "700 Tiverton Avenue"
@@ -828,6 +891,7 @@
    929.5
   ],
   "levels": 12,
+  "height": 48.8,
   "levelsSource": "height",
   "addr": [
    "947 Tiverton Avenue"
@@ -841,8 +905,9 @@
    55,
    -331.6
   ],
-  "levels": 4,
-  "levelsSource": "rooms"
+  "levels": 2,
+  "height": 10,
+  "levelsSource": "parts"
  },
  {
   "id": "way/184488681",
@@ -852,8 +917,9 @@
    14.6,
    -334.4
   ],
-  "levels": 5,
-  "levelsSource": "rooms"
+  "levels": 4,
+  "height": 15,
+  "levelsSource": "default"
  },
  {
   "id": "way/184710629",
@@ -864,6 +930,7 @@
    842.5
   ],
   "levels": 1,
+  "height": 4.8,
   "levelsSource": "height"
  },
  {
@@ -875,6 +942,7 @@
    70.9
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default",
   "part": true
  },
@@ -887,6 +955,7 @@
    540
   ],
   "levels": 3,
+  "height": 12.3,
   "levelsSource": "height"
  },
  {
@@ -897,8 +966,9 @@
    60,
    -290
   ],
-  "levels": 3,
-  "levelsSource": "rooms"
+  "levels": 2,
+  "height": 10,
+  "levelsSource": "parts"
  },
  {
   "id": "way/185084329",
@@ -909,6 +979,7 @@
    862.1
   ],
   "levels": 4,
+  "height": 16.5,
   "levelsSource": "height"
  },
  {
@@ -922,6 +993,7 @@
    306.4
   ],
   "levels": 1,
+  "height": 4.6,
   "levelsSource": "osm"
  },
  {
@@ -933,6 +1005,7 @@
    266.3
   ],
   "levels": 2,
+  "height": 9.2,
   "levelsSource": "height",
   "addr": [
    "581 Gayley Avenue"
@@ -947,6 +1020,7 @@
    75.2
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default"
  },
  {
@@ -958,6 +1032,7 @@
    1049.3
   ],
   "levels": 7,
+  "height": 28.5,
   "levelsSource": "height",
   "addr": [
    "11020 Weyburn Drive"
@@ -972,6 +1047,7 @@
    1066.1
   ],
   "levels": 6,
+  "height": 25.8,
   "levelsSource": "height",
   "addr": [
    "11000 Weyburn Drive"
@@ -986,6 +1062,7 @@
    1101.1
   ],
   "levels": 2,
+  "height": 7.9,
   "levelsSource": "height",
   "addr": [
    "1045 Gayley Avenue"
@@ -1000,6 +1077,7 @@
    1161.7
   ],
   "levels": 4,
+  "height": 19.3,
   "levelsSource": "osm",
   "addr": [
    "1083 Gayley Avenue"
@@ -1014,6 +1092,7 @@
    992.6
   ],
   "levels": 2,
+  "height": 7.2,
   "levelsSource": "height",
   "addr": [
    "959 Gayley Avenue"
@@ -1028,6 +1107,7 @@
    902.9
   ],
   "levels": 5,
+  "height": 20.5,
   "levelsSource": "height"
  },
  {
@@ -1039,6 +1119,7 @@
    718.7
   ],
   "levels": 3,
+  "height": 11.3,
   "levelsSource": "height",
   "addr": [
    "11026-11030 1/2 Strathmore Drive"
@@ -1053,6 +1134,7 @@
    846.1
   ],
   "levels": 4,
+  "height": 16.6,
   "levelsSource": "height"
  },
  {
@@ -1064,6 +1146,7 @@
    665.7
   ],
   "levels": 4,
+  "height": 15.4,
   "levelsSource": "osm"
  },
  {
@@ -1075,6 +1158,7 @@
    349.4
   ],
   "levels": 3,
+  "height": 11.3,
   "levelsSource": "height",
   "addr": [
    "10918 Strathmore Drive"
@@ -1089,6 +1173,7 @@
    373.2
   ],
   "levels": 3,
+  "height": 14.3,
   "levelsSource": "height",
   "addr": [
    "613 Gayley Avenue"
@@ -1103,6 +1188,7 @@
    405.8
   ],
   "levels": 3,
+  "height": 13.2,
   "levelsSource": "height",
   "addr": [
    "10938 Strathmore Drive"
@@ -1119,6 +1205,7 @@
    334.4
   ],
   "levels": 2,
+  "height": 8.9,
   "levelsSource": "height",
   "addr": [
    "10919 Strathmore Drive"
@@ -1133,6 +1220,7 @@
    321.9
   ],
   "levels": 3,
+  "height": 12.1,
   "levelsSource": "height",
   "addr": [
    "601 Gayley Avenue"
@@ -1147,6 +1235,7 @@
    394.6
   ],
   "levels": 2,
+  "height": 8.2,
   "levelsSource": "height",
   "addr": [
    "629 Gayley Avenue"
@@ -1161,6 +1250,7 @@
    371.1
   ],
   "levels": 3,
+  "height": 13.5,
   "levelsSource": "height",
   "addr": [
    "10924 Strathmore Drive"
@@ -1175,6 +1265,7 @@
    766.4
   ],
   "levels": 4,
+  "height": 15.7,
   "levelsSource": "height",
   "addr": [
    "11050 Strathmore Drive"
@@ -1189,6 +1280,7 @@
    511
   ],
   "levels": 3,
+  "height": 11.4,
   "levelsSource": "height"
  },
  {
@@ -1200,6 +1292,7 @@
    470.9
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "height"
  },
  {
@@ -1211,6 +1304,7 @@
    437.5
   ],
   "levels": 2,
+  "height": 7.8,
   "levelsSource": "height"
  },
  {
@@ -1222,6 +1316,7 @@
    489.3
   ],
   "levels": 3,
+  "height": 11.5,
   "levelsSource": "height"
  },
  {
@@ -1233,6 +1328,7 @@
    420
   ],
   "levels": 2,
+  "height": 9.7,
   "levelsSource": "height"
  },
  {
@@ -1246,6 +1342,7 @@
    470.9
   ],
   "levels": 7,
+  "height": 26.2,
   "levelsSource": "osm",
   "addr": [
    "650 Charles E. Young Drive South"
@@ -1260,6 +1357,7 @@
    508.3
   ],
   "levels": 3,
+  "height": 11.8,
   "levelsSource": "osm",
   "addr": [
    "10833 Le Conte Ave"
@@ -1274,6 +1372,7 @@
    499.6
   ],
   "levels": 3,
+  "height": 12.1,
   "levelsSource": "height"
  },
  {
@@ -1285,6 +1384,7 @@
    347.9
   ],
   "levels": 2,
+  "height": 7.8,
   "levelsSource": "height",
   "addr": [
    "519 Landfair Avenue"
@@ -1299,6 +1399,7 @@
    347.8
   ],
   "levels": 5,
+  "height": 19.9,
   "levelsSource": "height",
   "addr": [
    "507 Glenrock Avenue"
@@ -1313,6 +1414,7 @@
    332.7
   ],
   "levels": 2,
+  "height": 8,
   "levelsSource": "height"
  },
  {
@@ -1324,6 +1426,7 @@
    222.3
   ],
   "levels": 2,
+  "height": 10.2,
   "levelsSource": "height"
  },
  {
@@ -1335,6 +1438,7 @@
    311.2
   ],
   "levels": 2,
+  "height": 8.5,
   "levelsSource": "height"
  },
  {
@@ -1346,6 +1450,7 @@
    170.4
   ],
   "levels": 2,
+  "height": 9,
   "levelsSource": "height"
  },
  {
@@ -1357,6 +1462,7 @@
    234
   ],
   "levels": 2,
+  "height": 8,
   "levelsSource": "height"
  },
  {
@@ -1368,6 +1474,7 @@
    69.4
   ],
   "levels": 1,
+  "height": 6.8,
   "levelsSource": "height"
  },
  {
@@ -1379,6 +1486,7 @@
    1210.3
   ],
   "levels": 14,
+  "height": 56.1,
   "levelsSource": "height",
   "addr": [
    "10740 Wilshire Boulevard"
@@ -1393,6 +1501,7 @@
    1142.9
   ],
   "levels": 11,
+  "height": 46.3,
   "levelsSource": "height"
  },
  {
@@ -1404,6 +1513,7 @@
    186.9
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default"
  },
  {
@@ -1415,6 +1525,7 @@
    521.5
   ],
   "levels": 2,
+  "height": 7.1,
   "levelsSource": "height"
  },
  {
@@ -1426,6 +1537,7 @@
    547.3
   ],
   "levels": 2,
+  "height": 8.7,
   "levelsSource": "height"
  },
  {
@@ -1437,6 +1549,7 @@
    344
   ],
   "levels": 2,
+  "height": 8.7,
   "levelsSource": "height"
  },
  {
@@ -1448,6 +1561,7 @@
    241.6
   ],
   "levels": 3,
+  "height": 11.9,
   "levelsSource": "height"
  },
  {
@@ -1459,6 +1573,7 @@
    280.9
   ],
   "levels": 2,
+  "height": 8.3,
   "levelsSource": "height"
  },
  {
@@ -1470,6 +1585,7 @@
    321.8
   ],
   "levels": 4,
+  "height": 15.1,
   "levelsSource": "height"
  },
  {
@@ -1481,6 +1597,7 @@
    484.2
   ],
   "levels": 2,
+  "height": 9.3,
   "levelsSource": "height"
  },
  {
@@ -1492,6 +1609,7 @@
    365.2
   ],
   "levels": 2,
+  "height": 8.4,
   "levelsSource": "height"
  },
  {
@@ -1503,6 +1621,7 @@
    453.7
   ],
   "levels": 1,
+  "height": 6.5,
   "levelsSource": "height"
  },
  {
@@ -1514,6 +1633,7 @@
    385.8
   ],
   "levels": 2,
+  "height": 10.9,
   "levelsSource": "height"
  },
  {
@@ -1527,6 +1647,7 @@
    243.1
   ],
   "levels": 9,
+  "height": 38.1,
   "levelsSource": "height",
   "addr": [
    "420 Westwood Plaza"
@@ -1541,6 +1662,7 @@
    63.4
   ],
   "levels": 6,
+  "height": 26.6,
   "levelsSource": "height"
  },
  {
@@ -1552,6 +1674,7 @@
    65.1
   ],
   "levels": 4,
+  "height": 25.9,
   "levelsSource": "osm"
  },
  {
@@ -1563,6 +1686,7 @@
    57.2
   ],
   "levels": 3,
+  "height": 12.2,
   "levelsSource": "height"
  },
  {
@@ -1574,6 +1698,7 @@
    475.2
   ],
   "levels": 3,
+  "height": 13.7,
   "levelsSource": "height",
   "addr": [
    "660 Charles E. Young Drive South"
@@ -1588,6 +1713,7 @@
    -61.7
   ],
   "levels": 4,
+  "height": 18.8,
   "levelsSource": "height",
   "addr": [
    "221 Westwood Plaza"
@@ -1604,6 +1730,7 @@
    63.6
   ],
   "levels": 6,
+  "height": 26.6,
   "levelsSource": "height"
  },
  {
@@ -1615,6 +1742,7 @@
    463.4
   ],
   "levels": 4,
+  "height": 17.4,
   "levelsSource": "osm"
  },
  {
@@ -1626,6 +1754,7 @@
    319.6
   ],
   "levels": 9,
+  "height": 36.4,
   "levelsSource": "height"
  },
  {
@@ -1637,6 +1766,7 @@
    162.5
   ],
   "levels": 5,
+  "height": 19.7,
   "levelsSource": "height"
  },
  {
@@ -1648,6 +1778,7 @@
    -309.1
   ],
   "levels": 3,
+  "height": 18.2,
   "levelsSource": "osm",
   "addr": [
    "335 Portola Plaza"
@@ -1662,6 +1793,7 @@
    391.4
   ],
   "levels": 4,
+  "height": 16.6,
   "levelsSource": "height",
   "addr": [
    "741 Charles E. Young Drive South"
@@ -1676,6 +1808,7 @@
    376.8
   ],
   "levels": 4,
+  "height": 16.6,
   "levelsSource": "height",
   "addr": [
    "741 Charles E. Young Drive South"
@@ -1690,6 +1823,7 @@
    5.8
   ],
   "levels": 4,
+  "height": 18.9,
   "levelsSource": "height"
  },
  {
@@ -1703,6 +1837,7 @@
    -437.1
   ],
   "levels": 7,
+  "height": 27.3,
   "levelsSource": "height",
   "addr": [
    "280 Charles E. Young Drive North"
@@ -1717,6 +1852,7 @@
    -279
   ],
   "levels": 6,
+  "height": 25.1,
   "levelsSource": "height"
  },
  {
@@ -1728,6 +1864,7 @@
    -221.9
   ],
   "levels": 5,
+  "height": 19,
   "levelsSource": "height"
  },
  {
@@ -1741,6 +1878,7 @@
    72.7
   ],
   "levels": 6,
+  "height": 26.6,
   "levelsSource": "height"
  },
  {
@@ -1752,6 +1890,7 @@
    -247
   ],
   "levels": 3,
+  "height": 12.1,
   "levelsSource": "height"
  },
  {
@@ -1763,6 +1902,7 @@
    -208.1
   ],
   "levels": 2,
+  "height": 10.4,
   "levelsSource": "height"
  },
  {
@@ -1774,6 +1914,7 @@
    -196.6
   ],
   "levels": 3,
+  "height": 27.5,
   "levelsSource": "override"
  },
  {
@@ -1785,6 +1926,7 @@
    5.7
   ],
   "levels": 4,
+  "height": 18.9,
   "levelsSource": "height"
  },
  {
@@ -1798,6 +1940,7 @@
    716.6
   ],
   "levels": 4,
+  "height": 15.4,
   "levelsSource": "height",
   "addr": [
    "200 Stein Plaza"
@@ -1812,6 +1955,7 @@
    107.1
   ],
   "levels": 9,
+  "height": 37.9,
   "levelsSource": "height"
  },
  {
@@ -1823,6 +1967,7 @@
    635.2
   ],
   "levels": 8,
+  "height": 31.8,
   "levelsSource": "height",
   "addr": [
    "300 Stein Plaza"
@@ -1837,6 +1982,7 @@
    298.7
   ],
   "levels": 5,
+  "height": 21.8,
   "levelsSource": "height"
  },
  {
@@ -1848,6 +1994,7 @@
    37.3
   ],
   "levels": 5,
+  "height": 19,
   "levelsSource": "height"
  },
  {
@@ -1859,6 +2006,7 @@
    400.4
   ],
   "levels": 4,
+  "height": 16.6,
   "levelsSource": "height",
   "addr": [
    "731 Charles E Young Drive South"
@@ -1873,6 +2021,7 @@
    88.7
   ],
   "levels": 4,
+  "height": 17.9,
   "levelsSource": "height"
  },
  {
@@ -1884,6 +2033,7 @@
    150.7
   ],
   "levels": 10,
+  "height": 41.7,
   "levelsSource": "height"
  },
  {
@@ -1894,8 +2044,9 @@
    233.5,
    150.1
   ],
-  "levels": 8,
-  "levelsSource": "rooms"
+  "levels": 5,
+  "height": 20,
+  "levelsSource": "height"
  },
  {
   "id": "way/422876567",
@@ -1906,6 +2057,7 @@
    -450.5
   ],
   "levels": 3,
+  "height": 12.5,
   "levelsSource": "height"
  },
  {
@@ -1917,6 +2069,7 @@
    24.3
   ],
   "levels": 7,
+  "height": 30.7,
   "levelsSource": "height"
  },
  {
@@ -1930,6 +2083,7 @@
    402.2
   ],
   "levels": 10,
+  "height": 41.4,
   "levelsSource": "height"
  },
  {
@@ -1941,6 +2095,7 @@
    -209.8
   ],
   "levels": 3,
+  "height": 21.3,
   "levelsSource": "override"
  },
  {
@@ -1952,6 +2107,7 @@
    -254.3
   ],
   "levels": 8,
+  "height": 32,
   "levelsSource": "height"
  },
  {
@@ -1963,6 +2119,7 @@
    -328.5
   ],
   "levels": 8,
+  "height": 31.7,
   "levelsSource": "height"
  },
  {
@@ -1974,6 +2131,7 @@
    -289.4
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default"
  },
  {
@@ -1985,6 +2143,7 @@
    5
   ],
   "levels": 9,
+  "height": 36.6,
   "levelsSource": "height"
  },
  {
@@ -1998,6 +2157,7 @@
    -53.2
   ],
   "levels": 6,
+  "height": 20,
   "levelsSource": "osm"
  },
  {
@@ -2012,6 +2172,7 @@
    83
   ],
   "levels": 2,
+  "height": 8.1,
   "levelsSource": "height",
   "addr": [
    "460 Portola Plaza"
@@ -2026,6 +2187,7 @@
    26.2
   ],
   "levels": 3,
+  "height": 12.2,
   "levelsSource": "height"
  },
  {
@@ -2037,6 +2199,7 @@
    -63.8
   ],
   "levels": 4,
+  "height": 18.8,
   "levelsSource": "height"
  },
  {
@@ -2050,6 +2213,7 @@
    662.8
   ],
   "levels": 5,
+  "height": 20.8,
   "levelsSource": "height",
   "addr": [
    "100 Stein Plaza"
@@ -2064,6 +2228,7 @@
    -196.1
   ],
   "levels": 5,
+  "height": 20.5,
   "levelsSource": "height"
  },
  {
@@ -2075,6 +2240,7 @@
    62.5
   ],
   "levels": 4,
+  "height": 25.9,
   "levelsSource": "osm"
  },
  {
@@ -2086,6 +2252,7 @@
    93.7
   ],
   "levels": 7,
+  "height": 30.6,
   "levelsSource": "height"
  },
  {
@@ -2097,6 +2264,7 @@
    55.6
   ],
   "levels": 7,
+  "height": 30.6,
   "levelsSource": "height"
  },
  {
@@ -2108,6 +2276,7 @@
    -455.8
   ],
   "levels": 1,
+  "height": 4.6,
   "levelsSource": "height"
  },
  {
@@ -2119,6 +2288,7 @@
    -513.2
   ],
   "levels": 1,
+  "height": 4.7,
   "levelsSource": "height"
  },
  {
@@ -2130,6 +2300,7 @@
    -524
   ],
   "levels": 1,
+  "height": 4.9,
   "levelsSource": "height"
  },
  {
@@ -2141,6 +2312,7 @@
    379.2
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -2152,6 +2324,7 @@
    481.3
   ],
   "levels": 2,
+  "height": 10.6,
   "levelsSource": "height",
   "addr": [
    "700 Westwood Plaza"
@@ -2166,6 +2339,7 @@
    418.4
   ],
   "levels": 5,
+  "height": 67.1,
   "levelsSource": "override",
   "addr": [
    "621 Charles E. Young Drive South"
@@ -2180,6 +2354,7 @@
    399.1
   ],
   "levels": 10,
+  "height": 39.1,
   "levelsSource": "height"
  },
  {
@@ -2191,6 +2366,7 @@
    160.4
   ],
   "levels": 8,
+  "height": 38.1,
   "levelsSource": "osm",
   "addr": [
    "520 Portola Plaza"
@@ -2205,6 +2381,7 @@
    602.9
   ],
   "levels": 8,
+  "height": 34.5,
   "levelsSource": "height",
   "addr": [
    "100 UCLA Medical Plaza"
@@ -2219,6 +2396,7 @@
    734.4
   ],
   "levels": 5,
+  "height": 21.5,
   "levelsSource": "height",
   "addr": [
    "300 UCLA Medical Plaza"
@@ -2233,6 +2411,7 @@
    -599.2
   ],
   "levels": 3,
+  "height": 13.4,
   "levelsSource": "height"
  },
  {
@@ -2244,6 +2423,7 @@
    -596.1
   ],
   "levels": 3,
+  "height": 11.8,
   "levelsSource": "height"
  },
  {
@@ -2255,6 +2435,7 @@
    63.9
   ],
   "levels": 5,
+  "height": 20.4,
   "levelsSource": "height"
  },
  {
@@ -2266,6 +2447,7 @@
    -67.4
   ],
   "levels": 5,
+  "height": 22.1,
   "levelsSource": "height"
  },
  {
@@ -2277,6 +2459,7 @@
    392.5
   ],
   "levels": 8,
+  "height": 32.2,
   "levelsSource": "height"
  },
  {
@@ -2288,6 +2471,7 @@
    -380.8
   ],
   "levels": 1,
+  "height": 5.2,
   "levelsSource": "height"
  },
  {
@@ -2299,6 +2483,7 @@
    -98.2
   ],
   "levels": 9,
+  "height": 38,
   "levelsSource": "height"
  },
  {
@@ -2312,6 +2497,7 @@
    402
   ],
   "levels": 8,
+  "height": 31.2,
   "levelsSource": "height",
   "addr": [
    "615 Charles E. Young Drive South"
@@ -2326,6 +2512,7 @@
    30.2
   ],
   "levels": 2,
+  "height": 9.5,
   "levelsSource": "height",
   "poiNames": [
    "Herb Alpert School of Music"
@@ -2340,6 +2527,7 @@
    -349.4
   ],
   "levels": 1,
+  "height": 3.1,
   "levelsSource": "height"
  },
  {
@@ -2351,6 +2539,7 @@
    648.3
   ],
   "levels": 5,
+  "height": 21.3,
   "levelsSource": "height"
  },
  {
@@ -2362,6 +2551,7 @@
    264.9
   ],
   "levels": 7,
+  "height": 27.1,
   "levelsSource": "height"
  },
  {
@@ -2373,6 +2563,7 @@
    -683.3
   ],
   "levels": 3,
+  "height": 14.6,
   "levelsSource": "height"
  },
  {
@@ -2384,6 +2575,7 @@
    305
   ],
   "levels": 5,
+  "height": 21.8,
   "levelsSource": "height"
  },
  {
@@ -2395,6 +2587,7 @@
    327.5
   ],
   "levels": 6,
+  "height": 33.5,
   "levelsSource": "osm"
  },
  {
@@ -2406,6 +2599,7 @@
    138.7
   ],
   "levels": 1,
+  "height": 1.6,
   "levelsSource": "height"
  },
  {
@@ -2417,6 +2611,7 @@
    658.6
   ],
   "levels": 1,
+  "height": 0.4,
   "levelsSource": "height"
  },
  {
@@ -2428,6 +2623,7 @@
    -469.2
   ],
   "levels": 2,
+  "height": 8,
   "levelsSource": "height"
  },
  {
@@ -2439,6 +2635,7 @@
    68.5
   ],
   "levels": 5,
+  "height": 20.4,
   "levelsSource": "height"
  },
  {
@@ -2452,6 +2649,7 @@
    638.3
   ],
   "levels": 8,
+  "height": 31,
   "levelsSource": "height",
   "addr": [
    "200 UCLA Medical Plaza"
@@ -2469,6 +2667,7 @@
    773.5
   ],
   "levels": 4,
+  "height": 16.2,
   "levelsSource": "height",
   "addr": [
    "10945 Le Conte Avenue"
@@ -2483,6 +2682,7 @@
    33.5
   ],
   "levels": 7,
+  "height": 30.6,
   "levelsSource": "height"
  },
  {
@@ -2494,6 +2694,7 @@
    -66.9
   ],
   "levels": 3,
+  "height": 38.8,
   "levelsSource": "override"
  },
  {
@@ -2505,6 +2706,7 @@
    -373.7
   ],
   "levels": 6,
+  "height": 26.1,
   "levelsSource": "height",
   "addr": [
    "337 Charles E. Young Drive, East"
@@ -2519,6 +2721,7 @@
    -93.7
   ],
   "levels": 7,
+  "height": 30.4,
   "levelsSource": "height",
   "addr": [
    "310 De Neve Drive"
@@ -2533,6 +2736,7 @@
    -173.4
   ],
   "levels": 8,
+  "height": 32.9,
   "levelsSource": "height",
   "addr": [
    "270 De Neve Drive"
@@ -2547,6 +2751,7 @@
    -117.5
   ],
   "levels": 8,
+  "height": 32.4,
   "levelsSource": "height",
   "addr": [
    "280 De Neve Drive"
@@ -2561,6 +2766,7 @@
    -312.2
   ],
   "levels": 5,
+  "height": 20.3,
   "levelsSource": "height"
  },
  {
@@ -2572,6 +2778,7 @@
    -204.8
   ],
   "levels": 3,
+  "height": 35.6,
   "levelsSource": "override"
  },
  {
@@ -2583,6 +2790,7 @@
    -19.4
   ],
   "levels": 3,
+  "height": 11.9,
   "levelsSource": "height"
  },
  {
@@ -2594,6 +2802,7 @@
    -268.5
   ],
   "levels": 2,
+  "height": 10.1,
   "levelsSource": "height"
  },
  {
@@ -2605,6 +2814,7 @@
    -43
   ],
   "levels": 2,
+  "height": 10.5,
   "levelsSource": "height"
  },
  {
@@ -2616,6 +2826,7 @@
    -329.3
   ],
   "levels": 2,
+  "height": 9.8,
   "levelsSource": "height"
  },
  {
@@ -2627,6 +2838,7 @@
    -257
   ],
   "levels": 3,
+  "height": 11.4,
   "levelsSource": "height"
  },
  {
@@ -2638,6 +2850,7 @@
    -85.7
   ],
   "levels": 2,
+  "height": 10.2,
   "levelsSource": "height"
  },
  {
@@ -2649,6 +2862,7 @@
    -222.4
   ],
   "levels": 7,
+  "height": 29,
   "levelsSource": "height"
  },
  {
@@ -2662,6 +2876,7 @@
    4
   ],
   "levels": 2,
+  "height": 7.4,
   "levelsSource": "height"
  },
  {
@@ -2673,6 +2888,7 @@
    -77.7
   ],
   "levels": 7,
+  "height": 29.3,
   "levelsSource": "height"
  },
  {
@@ -2684,6 +2900,7 @@
    -58.5
   ],
   "levels": 8,
+  "height": 32.9,
   "levelsSource": "height"
  },
  {
@@ -2695,6 +2912,7 @@
    296.4
   ],
   "levels": 5,
+  "height": 21.8,
   "levelsSource": "height",
   "addr": [
    "501-555 Westwood Plaza"
@@ -2709,6 +2927,7 @@
    -61.4
   ],
   "levels": 5,
+  "height": 22.8,
   "levelsSource": "height",
   "addr": [
    "220 Westwood Plaza"
@@ -2723,6 +2942,7 @@
    415
   ],
   "levels": 7,
+  "height": 28.5,
   "levelsSource": "height",
   "addr": [
    "610 Charles E Young Drive East"
@@ -2737,6 +2957,7 @@
    -395.4
   ],
   "levels": 3,
+  "height": 12.8,
   "levelsSource": "height"
  },
  {
@@ -2750,6 +2971,7 @@
    406
   ],
   "levels": 3,
+  "height": 11.3,
   "levelsSource": "height",
   "addr": [
    "601 Westwood Plaza"
@@ -2764,6 +2986,7 @@
    -594.8
   ],
   "levels": 2,
+  "height": 9.5,
   "levelsSource": "height"
  },
  {
@@ -2775,6 +2998,7 @@
    -499.7
   ],
   "levels": 1,
+  "height": 4.5,
   "levelsSource": "height"
  },
  {
@@ -2786,6 +3010,7 @@
    86.8
   ],
   "levels": 3,
+  "height": 12.7,
   "levelsSource": "height"
  },
  {
@@ -2797,6 +3022,7 @@
    -57.6
   ],
   "levels": 4,
+  "height": 18.8,
   "levelsSource": "height"
  },
  {
@@ -2810,6 +3036,7 @@
    165.9
   ],
   "levels": 7,
+  "height": 28.8,
   "levelsSource": "height"
  },
  {
@@ -2821,6 +3048,7 @@
    -120.6
   ],
   "levels": 7,
+  "height": 38,
   "levelsSource": "osm"
  },
  {
@@ -2832,6 +3060,7 @@
    -406.9
   ],
   "levels": 3,
+  "height": 11.9,
   "levelsSource": "height"
  },
  {
@@ -2843,6 +3072,7 @@
    520.3
   ],
   "levels": 2,
+  "height": 9,
   "levelsSource": "height"
  },
  {
@@ -2854,6 +3084,7 @@
    -502.6
   ],
   "levels": 1,
+  "height": 4.8,
   "levelsSource": "height"
  },
  {
@@ -2865,6 +3096,7 @@
    -565.8
   ],
   "levels": 1,
+  "height": 6.7,
   "levelsSource": "height"
  },
  {
@@ -2876,6 +3108,7 @@
    839.4
   ],
   "levels": 4,
+  "height": 15.7,
   "levelsSource": "height"
  },
  {
@@ -2890,6 +3123,7 @@
    1150.4
   ],
   "levels": 2,
+  "height": 7.7,
   "levelsSource": "height",
   "addr": [
    "10925 Kinross Avenue"
@@ -2906,6 +3140,7 @@
    1211.6
   ],
   "levels": 2,
+  "height": 9,
   "levelsSource": "height"
  },
  {
@@ -2920,6 +3155,7 @@
    1064.9
   ],
   "levels": 5,
+  "height": 22.5,
   "levelsSource": "height",
   "addr": [
    "1045-1099 Westwood Boulevard"
@@ -2934,6 +3170,7 @@
    1124.7
   ],
   "levels": 2,
+  "height": 7.9,
   "levelsSource": "height",
   "addr": [
    "1072 Gayley Avenue"
@@ -2948,6 +3185,7 @@
    1212.7
   ],
   "levels": 3,
+  "height": 13.7,
   "levelsSource": "height",
   "addr": [
    "1101 Westwood Boulevard"
@@ -2964,6 +3202,7 @@
    955.2
   ],
   "levels": 3,
+  "height": 14,
   "levelsSource": "height"
  },
  {
@@ -2975,6 +3214,7 @@
    834.8
   ],
   "levels": 2,
+  "height": 9.3,
   "levelsSource": "osm"
  },
  {
@@ -2988,6 +3228,7 @@
    874.1
   ],
   "levels": 2,
+  "height": 10.7,
   "levelsSource": "height",
   "addr": [
    "922 Gayley Avenue"
@@ -3002,6 +3243,7 @@
    1124.7
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default",
   "addr": [
    "1044 Tiverton Avenue"
@@ -3018,6 +3260,7 @@
    1083.9
   ],
   "levels": 3,
+  "height": 12.4,
   "levelsSource": "height",
   "addr": [
    "1072 Westwood Boulevard"
@@ -3032,6 +3275,7 @@
    1004.9
   ],
   "levels": 5,
+  "height": 24.3,
   "levelsSource": "osm",
   "addr": [
    "1041 Glendon Avenue"
@@ -3046,6 +3290,7 @@
    1145.7
   ],
   "levels": 3,
+  "height": 11.8,
   "levelsSource": "height",
   "addr": [
    "1052 Tiverton Avenue"
@@ -3060,6 +3305,7 @@
    1104.9
   ],
   "levels": 2,
+  "height": 7.7,
   "levelsSource": "height"
  },
  {
@@ -3071,6 +3317,7 @@
    176.6
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default",
   "addr": [
    "440 Charles E Young Drive West"
@@ -3085,6 +3332,7 @@
    -47.2
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default"
  },
  {
@@ -3096,6 +3344,7 @@
    180.7
   ],
   "levels": 3,
+  "height": 11.8,
   "levelsSource": "osm"
  },
  {
@@ -3109,6 +3358,7 @@
    -107
   ],
   "levels": 5,
+  "height": 22,
   "levelsSource": "default"
  },
  {
@@ -3120,6 +3370,7 @@
    316.2
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default"
  },
  {
@@ -3131,6 +3382,7 @@
    -372
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default",
   "addr": [
    "110 Westwood Plaza"
@@ -3145,6 +3397,7 @@
    546
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -3156,6 +3409,7 @@
    -212.8
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -3167,6 +3421,7 @@
    -151.6
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -3178,6 +3433,7 @@
    880.7
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -3189,6 +3445,7 @@
    913.2
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -3200,6 +3457,7 @@
    955.9
   ],
   "levels": 3,
+  "height": 12,
   "levelsSource": "default"
  },
  {
@@ -3211,6 +3469,7 @@
    88.4
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -3222,6 +3481,7 @@
    44.5
   ],
   "levels": 4,
+  "height": 15,
   "levelsSource": "default"
  },
  {
@@ -3232,8 +3492,9 @@
    96.7,
    -334.8
   ],
-  "levels": 5,
-  "levelsSource": "rooms",
+  "levels": 2,
+  "height": 10,
+  "levelsSource": "default",
   "part": true
  },
  {
@@ -3245,6 +3506,7 @@
    552
   ],
   "levels": 1,
+  "height": 4,
   "levelsSource": "default"
  },
  {
@@ -3256,6 +3518,7 @@
    557.9
   ],
   "levels": 1,
+  "height": 4,
   "levelsSource": "default"
  },
  {
@@ -3267,6 +3530,7 @@
    468.8
   ],
   "levels": 1,
+  "height": 4.6,
   "levelsSource": "osm",
   "addr": [
    "707 Tiverton Drive"
@@ -3281,6 +3545,7 @@
    -168.7
   ],
   "levels": 9,
+  "height": 38,
   "levelsSource": "height"
  },
  {
@@ -3294,6 +3559,7 @@
    1144.3
   ],
   "levels": 2,
+  "height": 9,
   "levelsSource": "default",
   "addr": [
    "950 Sepulveda Boulevard"
@@ -3308,6 +3574,7 @@
    1131.9
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default",
   "addr": [
    "950 Sepulveda Boulevard"
@@ -3322,6 +3589,7 @@
    778.8
   ],
   "levels": 4,
+  "height": 18,
   "levelsSource": "default"
  },
  {
@@ -3332,8 +3600,9 @@
    78.4,
    -290.7
   ],
-  "levels": 3,
-  "levelsSource": "rooms",
+  "levels": 2,
+  "height": 10,
+  "levelsSource": "default",
   "part": true
  },
  {
@@ -3345,6 +3614,7 @@
    -179.9
   ],
   "levels": 5,
+  "height": 22,
   "levelsSource": "default",
   "addr": [
    "221 Westwood Plaza"
@@ -3358,8 +3628,9 @@
    246.7,
    262.3
   ],
-  "levels": 6,
-  "levelsSource": "rooms",
+  "levels": 2,
+  "height": 10,
+  "levelsSource": "default",
   "poiNames": [
    "Young Hall"
   ]
@@ -3373,6 +3644,7 @@
    -631
   ],
   "levels": 2,
+  "height": 10,
   "levelsSource": "default"
  }
 ]

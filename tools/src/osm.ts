@@ -4,17 +4,16 @@
 // Run: npm run osm   (raw tiles are cached in data/raw/osm; delete that directory to refetch)
 //
 // Storey counts: building:levels tag, else estimated from the height tag, else the kind default; then the
-// documented rows of data/building-overrides.json; then - when world/classrooms.json already exists - the
-// registrar room evidence (placement-lib.ts applyFloorEvidence), so that re-running only this step never
-// leaves a classroom on a floor its building does not have. `npm run classrooms` re-applies the same step.
-import { existsSync, mkdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+// documented rows of data/building-overrides.json. These base values are also stored in the index.
+// When world/classrooms.json already exists the placement step (placement.ts) runs at the end, so that
+// re-running only this pipeline never leaves a classroom without building / floor / door.
+import { mkdirSync, writeFileSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { areaKind, buildZone, validateZone, type ZoneConfig } from './osm-build.ts';
 import { fetchBBox, fetchRelationFull, fetchStats, type OsmData } from './osm-fetch.ts';
 import { loadBuildingOverrides } from './overrides.ts';
-import { applyFloorEvidence, assignBuildingCodes, floorsByBuilding } from './placement-lib.ts';
-import type { ClassroomFile } from '../../shared/types.ts';
+import { placePublishedClassrooms, printPlacement } from './placement.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const RAW_DIR = join(ROOT, 'data/raw/osm');
@@ -75,16 +74,6 @@ async function main() {
       console.error(`[osm] ${cfg.id}: building overrides for unknown ids: ${stats.overridesUnused.join(', ')}`);
       process.exitCode = 1;
     }
-    const classroomsFile = join(WORLD_DIR, 'classrooms.json');
-    if (cfg.id === 'ucla' && existsSync(classroomsFile)) {
-      const cf = JSON.parse(readFileSync(classroomsFile, 'utf8')) as ClassroomFile;
-      const ev = applyFloorEvidence(zone.buildings, floorsByBuilding(cf.classrooms));
-      const coded = assignBuildingCodes(zone.buildings, cf.classrooms);
-      const byId = new Map(zone.buildings.map(b => [b.id, b]));
-      for (const e of index) { const b = byId.get(e.id); if (b) { e.levels = b.levels; e.levelsSource = b.levelsSource; } }
-      log(`[osm] room evidence from world/classrooms.json: ${ev.changes.length} buildings adjusted, ${ev.conflicts.length} conflicts, ${coded} buildings carry a registrar code`);
-      for (const c of ev.conflicts) log(`   ! ${c}`);
-    }
     const problems = validateZone(zone);
     if (problems.length) {
       console.error(`[osm] ${cfg.id}: ${problems.length} validation problems`);
@@ -103,6 +92,9 @@ async function main() {
     }
   }
   log(JSON.stringify(summary, null, 1));
+  // world/ucla.json was rebuilt from scratch: put the classroom placement (floors, codes, doors) back
+  const placed = await placePublishedClassrooms();
+  if (placed) printPlacement(placed);
   log(`[osm] requests: ${fetchStats.network} network, ${fetchStats.cached} from cache`);
 }
 

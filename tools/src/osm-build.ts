@@ -33,8 +33,10 @@ export interface ZoneConfig {
  *  - part: a named building:part (e.g. "Marion Anderson Hall", "Korn Convocation Hall")
  */
 export interface IndexEntry {
-  id: string; name: string; altNames: string[]; centroid: XZ; levels: number;
-  levelsSource?: LevelsSource; poiNames?: string[]; addr?: string[]; part?: boolean;
+  id: string; name: string; altNames: string[]; centroid: XZ;
+  /** base storey data (OSM tags + data/building-overrides.json), BEFORE registrar room evidence */
+  levels: number; height: number; levelsSource?: LevelsSource; basementLevels?: number;
+  poiNames?: string[]; addr?: string[]; part?: boolean;
 }
 export interface BuildOptions {
   /** data/building-overrides.json rows keyed by Building.id (documented corrections of levels / names). */
@@ -616,8 +618,9 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
     if (tagName && tagName !== b.name) alt.add(tagName); // the OSM name stays matchable when an override renames
     for (const k of ['alt_name', 'short_name', 'old_name', 'ref', 'official_name', 'loc_name', 'name:en', 'alt_name:en'])
       for (const v of (t[k] ?? '').split(';').map(s => s.trim()).filter(Boolean)) if (v !== b.name) alt.add(v);
-    const e: IndexEntry = { id: b.id, name: b.name, altNames: [...alt], centroid: b.centroid, levels: b.levels };
+    const e: IndexEntry = { id: b.id, name: b.name, altNames: [...alt], centroid: b.centroid, levels: b.levels, height: b.height };
     if (b.levelsSource) e.levelsSource = b.levelsSource;
+    if (b.basementLevels) e.basementLevels = b.basementLevels;
     const pn = poiNames.get(b.id);
     if (pn && b.kind !== 'part') e.poiNames = pn;
     const hn = t['addr:housenumber'], st = t['addr:street'];

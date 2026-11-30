@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T18:34:19.006Z",
+  "generatedAt": "2026-11-30T18:36:29.744Z",
   "sources": {
     "generalAssignmentRows": 190,
     "buildingListCodes": 99,
@@ -155,18 +155,18 @@
     "unmatchedCodes": [],
     "byMethod": {
       "osm:address": 2,
-      "osm:part-name": 6,
-      "osm:name": 1025,
-      "override:code (duplicate-rooms + address)": 8,
-      "osm:tokens": 7,
-      "override:code (position (POI node))": 3,
-      "override:code (off-campus (published coordinates -> OSM footprint))": 1,
-      "osm:core-name": 3,
-      "override:room (floor range)": 9,
-      "osm:poi-node": 30,
       "osm:alt-name": 2,
+      "osm:core-name": 3,
+      "osm:name": 1025,
+      "osm:name (room alias)": 3,
+      "osm:part-name": 6,
+      "osm:poi-node": 30,
+      "osm:tokens": 7,
       "override:code (disambiguation by POI)": 3,
-      "osm:name (room alias)": 3
+      "override:code (duplicate-rooms + address)": 8,
+      "override:code (off-campus (published coordinates -> OSM footprint))": 1,
+      "override:code (position (POI node))": 3,
+      "override:room (floor range)": 9
     },
     "resolution": {
       "700 WWP": {
@@ -1040,11 +1040,47 @@
       }
     ],
     "floors": {
-      "rule": "floor range of a building = [1 - basementLevels, levels]; estimated levels are raised to the highest registrar room floor, tagged/overridden levels are not (conflict)",
-      "roomsOutOfRangeBeforeEvidence": 9,
-      "buildingsLevelsRaised": 8,
+      "rule": "floor range of a building = [1 - basementLevels, levels]; estimated levels are raised to the highest registrar room floor, tagged/overridden levels are not (conflict); basementLevels = 1 - lowest room floor",
+      "roomsAboveBaseLevels": 49,
+      "roomsBelowFloor1": 116,
+      "buildingsLevelsRaisedByRooms": 6,
       "buildingsWithBasementLevels": 31,
       "changes": [
+        {
+          "id": "relation/331542",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 7,
+          "name": "Center for Health Sciences",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          },
+          "levels": {
+            "from": 6,
+            "to": 7,
+            "source": "default"
+          }
+        },
+        {
+          "id": "relation/6287586",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 2,
+          "name": "Fowler Museum",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "relation/6287590",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 1,
+          "name": "Perloff Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
         {
           "id": "relation/6287595",
           "roomsMinFloor": -1,
@@ -1053,6 +1089,188 @@
           "basementLevels": {
             "from": 0,
             "to": 2
+          }
+        },
+        {
+          "id": "relation/12967374",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 11,
+          "name": "Bunche Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "relation/12978307",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 2,
+          "name": "Geffen Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/44669492",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 1,
+          "name": "Marion Davies Children's Health Center",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/44669498",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": -1,
+          "name": "Reed Neurological Research Center",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/44669501",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": 7,
+          "name": "Semel Institute for Neuroscience and Human Behavior",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/184480980",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 5,
+          "name": "Factor Health Sciences Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/184488678",
+          "roomsMinFloor": 3,
+          "roomsMaxFloor": 4,
+          "name": "Cornell Hall",
+          "levels": {
+            "from": 2,
+            "to": 4,
+            "source": "parts"
+          }
+        },
+        {
+          "id": "way/185081403",
+          "roomsMinFloor": 3,
+          "roomsMaxFloor": 3,
+          "name": "Entrepreneurs Hall",
+          "levels": {
+            "from": 2,
+            "to": 3,
+            "source": "parts"
+          }
+        },
+        {
+          "id": "way/230758451",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 7,
+          "name": "School of Public Health",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/230758455",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 2,
+          "name": "UCLA School of Dentistry",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876535",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 2,
+          "name": "Charles E. Young Research Library",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876541",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Dodd Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876565",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": 8,
+          "name": "Pritzker Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/422876566",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": 5,
+          "name": "Franz Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/422876570",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Haines Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876573",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 1,
+          "name": "Hitch Residential Suites",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876575",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Kaplan Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876583",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 6,
+          "name": "Knudsen Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
           }
         },
         {
@@ -1066,10 +1284,100 @@
           }
         },
         {
+          "id": "way/422876590",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 5,
+          "name": "Life Sciences Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876596",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 3,
+          "name": "Wendy and Leonard Goldberg Medical Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876598",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 2,
+          "name": "Melnitz Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876600",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Murphy Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876611",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 2,
+          "name": "Schoenberg Music Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876623",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": -1,
+          "name": "Peter Morton Medical Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876640",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "School of Law",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876645",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 3,
+          "name": "Student Activities Center (SAC)",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
           "id": "way/428582353",
           "roomsMinFloor": -1,
           "roomsMaxFloor": -1,
           "name": "William Andrews Clark Memorial Library",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/1026506158",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 1,
+          "name": "Ostin Music Center B",
           "basementLevels": {
             "from": 0,
             "to": 2
@@ -1096,13 +1404,26 @@
             "to": 3,
             "source": "default"
           }
+        },
+        {
+          "id": "way/1423107802",
+          "roomsMinFloor": 1,
+          "roomsMaxFloor": 6,
+          "name": "Young Hall",
+          "levels": {
+            "from": 2,
+            "to": 6,
+            "source": "default"
+          }
         }
       ],
       "conflicts": []
     },
     "doors": {
-      "rule": "door = { entrance: 0 (index into Building.entrances), slot, slots }: rooms of one building floor in natural room-number order",
-      "withDoor": 1102
+      "rule": "door = { entrance: 0 (index into Building.entrances), slot, slots }: the classrooms of one building floor in natural room-number order",
+      "withDoor": 1102,
+      "floorsWithDoors": 291,
+      "maxDoorsOnOneFloor": 21
     },
     "buildingsWithCode": 88,
     "coverage": {
