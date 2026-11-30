@@ -78,7 +78,9 @@ export function clampToBounds(zone: ZoneSummary, pos: XZ, margin = 2): XZ {
 }
 /** Time to walk a straight line at WALK_SPEED, times a generosity factor, in ms. */
 export function walkMs(a: XZ, b: XZ, factor = 1): number { return Math.round((distXZ(a, b) / WALK_SPEED) * factor * 1000); }
-const r1 = (v: number): number => Math.round(v * 10) / 10;
+const r1 = (v: number): number => Math.round(v * 10) / 10 + 0; // + 0: never -0 (it does not survive JSON)
+/** Round to 0.1 (never -0, so plans survive a JSON round trip unchanged). */
+export function round1(v: number): number { return r1(v); }
 export function roundXZ(p: XZ): XZ { return [r1(p[0]), r1(p[1])]; }
 
 /** A rough, human "which part of campus" for hints. Zone 'ucla' only. */

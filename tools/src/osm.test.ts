@@ -253,3 +253,29 @@ test('index evidence beyond names: named building:parts, POI nodes, addresses; d
   assert.deepEqual(ix('way/5').altNames, ['Tagged Hall'], 'the OSM name stays matchable after a rename');
   assert.equal(ix('way/5').basementLevels, 1);
 });
+
+test('override ignoreOsmHeight: a documented-wrong height tag is dropped (levels row, kind default, or building:levels)', () => {
+  const origin = { lat: 34.071, lon: -118.444 };
+  const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
+  const sq = (id: number, x: number) => [[0, 0], [0, 30], [30, 30], [30, 0]].map(([dx, dz], i) => `<node id="${id + i}" ${ll(x + dx, dz)}/>`).join('');
+  const ring = (id: number) => `<nd ref="${id}"/><nd ref="${id + 1}"/><nd ref="${id + 2}"/><nd ref="${id + 3}"/><nd ref="${id}"/>`;
+  const xml = `<?xml version="1.0"?><osm version="0.6">${sq(10, 0)}${sq(20, 50)}${sq(30, 100)}${sq(40, 150)}
+    <way id="1">${ring(10)}<tag k="building" v="university"/><tag k="name" v="Life Sciences"/><tag k="height" v="67.1"/></way>
+    <way id="2">${ring(20)}<tag k="building" v="yes"/><tag k="name" v="Clinic"/><tag k="height" v="68.3"/></way>
+    <way id="3">${ring(30)}<tag k="building" v="dormitory"/><tag k="name" v="Tagged"/><tag k="height" v="60"/><tag k="building:levels" v="4"/></way>
+    <way id="4">${ring(40)}<tag k="building" v="university"/><tag k="name" v="Kept"/><tag k="height" v="67.1"/></way>
+  </osm>`;
+  const cfg: ZoneConfig = {
+    id: 'ucla', name: 'Test', origin, spawnNames: [], spawnHint: origin,
+    bbox: { minLon: origin.lon - 0.005, maxLon: origin.lon + 0.005, minLat: origin.lat - 0.002, maxLat: origin.lat + 0.002 },
+  };
+  const ok = { why: 'height is not credible', source: 'test fixture' };
+  const { zone } = buildZone(cfg, parseOsmXml(xml), {
+    buildingOverrides: { 'way/1': { levels: 5, ignoreOsmHeight: true, ...ok }, 'way/2': { ignoreOsmHeight: true, ...ok }, 'way/3': { ignoreOsmHeight: true, ...ok } },
+  });
+  const b = (id: string) => zone.buildings.find(x => x.id === id)!;
+  assert.deepEqual([b('way/1').height, b('way/1').levels, b('way/1').levelsSource], [19, 5, 'override']);   // 5 * 3.6 + 1
+  assert.deepEqual([b('way/2').height, b('way/2').levels, b('way/2').levelsSource], [10, 3, 'default']);    // kind default
+  assert.deepEqual([b('way/3').height, b('way/3').levels, b('way/3').levelsSource], [15.4, 4, 'osm']);      // 4 * 3.6 + 1
+  assert.deepEqual([b('way/4').height, b('way/4').levels, b('way/4').levelsSource], [67.1, 17, 'height']);  // untouched without a row
+});

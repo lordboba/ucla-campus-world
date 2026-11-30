@@ -92,13 +92,15 @@ export function suggestCamDist(baseDist: number, speed: number, attached: boolea
 
 /**
  * Offset (metres) to add to the camera look-at target so the view leads the motion: up to 5 m ahead
- * horizontally, slightly up when rising and down when dropping. Writes [x, y, z] into out.
+ * horizontally (never more than 30 % of the current boom length `camDist`, so the player stays in frame when
+ * the camera is squeezed in), slightly up when rising and down when dropping. Writes [x, y, z] into out.
  */
-export function suggestLookAhead(s: TraversalState, out: [number, number, number] | Float32Array | Float64Array): typeof out {
+export function suggestLookAhead(s: TraversalState, out: [number, number, number] | Float32Array | Float64Array, camDist = 17): typeof out {
   const hs = Math.hypot(s.vx, s.vz);
-  if (s.grounded && s.rollT <= 0 || hs < 1e-3) { out[0] = 0; out[1] = 0; out[2] = 0; if (!s.grounded) out[1] = clamp(s.vy * 0.08, -2.5, 1.5); return out; }
-  const k = Math.min(5, hs * 0.16) / hs;
-  out[0] = s.vx * k; out[1] = clamp(s.vy * 0.08, -2.5, 1.5); out[2] = s.vz * k;
+  const lim = Math.max(0, Math.min(5, camDist * 0.3)), vs = lim / 5;
+  if (s.grounded && s.rollT <= 0 || hs < 1e-3) { out[0] = 0; out[1] = 0; out[2] = 0; if (!s.grounded) out[1] = clamp(s.vy * 0.08, -2.5, 1.5) * vs; return out; }
+  const k = Math.min(lim, hs * 0.16) / hs;
+  out[0] = s.vx * k; out[1] = clamp(s.vy * 0.08, -2.5, 1.5) * vs; out[2] = s.vz * k;
   return out;
 }
 

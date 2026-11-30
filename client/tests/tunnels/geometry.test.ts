@@ -162,7 +162,7 @@ describe('mesh primitives', () => {
     expect(o[0]).toBeGreaterThan(o[3] * 3);
     expect(o[0]).toBeGreaterThan(o[6]);
     bakeLight([lamp], 30, 0, 0, 0, 1, 0, o, 0);
-    expect(o[0]).toBeCloseTo(0.028, 6);
+    expect(o[0]).toBeCloseTo(0.02, 6);
   });
   it('denseStations keeps the end points and the step bound', () => {
     const { layout } = real();

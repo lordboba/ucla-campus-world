@@ -713,9 +713,9 @@
    144.2,
    644.1
   ],
-  "levels": 17,
-  "height": 68.3,
-  "levelsSource": "height"
+  "levels": 3,
+  "height": 10,
+  "levelsSource": "default"
  },
  {
   "id": "way/44669498",
@@ -2339,7 +2339,7 @@
    418.4
   ],
   "levels": 5,
-  "height": 67.1,
+  "height": 19,
   "levelsSource": "override",
   "addr": [
    "621 Charles E. Young Drive South"
@@ -2482,9 +2482,9 @@
    -594.3,
    -98.2
   ],
-  "levels": 9,
-  "height": 38,
-  "levelsSource": "height"
+  "levels": 3,
+  "height": 10,
+  "levelsSource": "default"
  },
  {
   "id": "way/422876610",

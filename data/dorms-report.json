@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T18:47:33.369Z",
+ "generatedAt": "2026-11-30T19:22:24.077Z",
  "lists": {
   "ochBuildings": [
    "Centennial Hall",
@@ -734,12 +734,12 @@
     "lon": -118.435088
    },
    "approximate": true,
-   "method": "Approximate: UCLA Housing publishes no street address in text (only the photo caption \"12518 Venice Blvd Exterior\" and Berryman Avenue building signs); the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553 and stands for the whole three-property complex. (anchors node/8910824330, node/9575932006)"
+   "method": "Approximate: UCLA Housing publishes the three street addresses (12518 Venice Blvd, 4339 and 4367 Berryman Ave; no city/ZIP) on its \"New Single Graduate Housing\" page; 12518 Venice Blvd is not address-tagged in OSM, so the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553; it marks the Venice building only (the two Berryman Avenue buildings lie outside the fetched OSM tile and were not located). (anchors node/8910824330, node/9575932006)"
   }
  ],
  "evidenceChecks": 82,
  "requests": {
   "network": 0,
-  "cached": 65
+  "cached": 66
  }
 }

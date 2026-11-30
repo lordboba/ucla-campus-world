@@ -15,7 +15,7 @@ import * as THREE from 'three';
 import { harnessHandlers, type BoxChunkRequest, type BoxChunkResult } from './harness.jobs.ts';
 import {
   PRESET_LABELS, PerfSystem, WorkerPool, applyOverrides, createQualityPanel, isQualityPreset, presetSettings, readNavigator, readRendererCaps,
-  resolveQuality, safeLocalStorage, webWorkerEndpoint, workersAvailable, detectPreset,
+  resolveQuality, safeLocalStorage, saveSettings, webWorkerEndpoint, workersAvailable, detectPreset,
   type PerfReport, type PostPassId, type QualityPreset, type QualitySettings,
 } from './index.ts';
 
@@ -163,6 +163,7 @@ const failpass = query.get('failpass');
 const perf = new PerfSystem(renderer, {
   settings,
   overlay: query.get('perf') !== '0',
+  onPixelRatio: () => resize(), // same wiring as the game (must not fire before `perf` is assigned)
   post: { debugFailPasses: failpass ? (failpass.split(',') as PostPassId[]) : undefined, onPassFailed: (id, chain) => toast(`post pass "${id}" failed${chain ? ' — post-processing disabled' : ' — disabled'}`) },
   onSuggestDowngrade: (cur, lower) => toast(lower ? `Performance is low on ${PRESET_LABELS[cur]} — try ${PRESET_LABELS[lower]}` : 'Performance is low even on the lowest preset'),
 });
@@ -191,7 +192,7 @@ function setSettings(s: QualitySettings): void {
 }
 applySceneSettings(settings);
 
-const panel = createQualityPanel(settings, (s) => { setSettings(s); });
+const panel = createQualityPanel(settings, (s) => { setSettings(s); saveSettings(storage, s); }); // persisted like the game would (?nostore disables)
 document.getElementById('panel')!.appendChild(panel.element);
 if (query.get('panel') === '0') panel.element.style.display = 'none';
 

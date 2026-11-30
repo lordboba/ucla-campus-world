@@ -24,6 +24,8 @@ export interface PlaceEntry {
   /** Worth a stamp; `stampKey` is set when true. */
   stamp: boolean;
   stampKey?: string;
+  /** Where an outdoor name plaque should stand when `pos` is unsuitable (centre of a pool / pond / fountain). */
+  signPos?: XZ;
   /** What the map / directory UI passes to game.setWaypoint(). */
   target: WaypointTarget;
   openingHours?: string;
@@ -84,6 +86,11 @@ export class PlaceDirectory {
       if (p.sub) e.sub = p.sub;
       if (p.buildingId) { e.buildingId = p.buildingId; e.target.buildingId = p.buildingId; }
       if (h.stamp) e.stampKey = keyOf(p);
+      if ((p.kind === 'pool' || p.kind === 'water' || p.kind === 'fountain') && p.ring && p.ring.length >= 3) {
+        // just outside the outline, beyond its first vertex as seen from the centre
+        const v = p.ring[0], dx = v[0] - p.pos[0], dz = v[1] - p.pos[1], l = Math.hypot(dx, dz) || 1;
+        e.signPos = [v[0] + (dx / l) * 1.6, v[1] + (dz / l) * 1.6];
+      }
       if (p.tags?.opening_hours) e.openingHours = p.tags.opening_hours;
       this.entries.push(e);
       this.byId.set(e.id, e);

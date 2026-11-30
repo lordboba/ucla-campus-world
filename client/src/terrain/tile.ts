@@ -61,7 +61,7 @@ export interface TileGeometryData {
 }
 
 /** A usable stride from anything: floor, at least 1; NaN => 1 (full detail); +Infinity => one cell per tile. */
-function stride(step: number): number {
+function cleanStride(step: number): number {
   if (!(step >= 1)) return 1;
   return step > 1e9 ? 1e9 : Math.floor(step);
 }
@@ -69,7 +69,7 @@ function stride(step: number): number {
 /** Node indices a LOD keeps along one axis: 0, step, 2*step, ... and always the last node. */
 export function lodIndices(nodes: number, step: number): number[] {
   const out: number[] = [];
-  const s = stride(step);
+  const s = cleanStride(step);
   for (let i = 0; i < nodes - 1; i += s) out.push(i);
   out.push(nodes - 1);
   return out;
@@ -77,14 +77,14 @@ export function lodIndices(nodes: number, step: number): number[] {
 
 /** Number of surface vertices along one axis at a stride. */
 export function lodVertexCount(nodes: number, step: number): number {
-  const s = stride(step);
+  const s = cleanStride(step);
   return Math.ceil((nodes - 1) / s) + 1;
 }
 
 /** Largest |full-resolution height - LOD interpolation| along a run of edge heights. */
 export function edgeLodError(edge: ArrayLike<number>, step: number): number {
   const n = edge.length;
-  const s = stride(step);
+  const s = cleanStride(step);
   let err = 0;
   for (let i0 = 0; i0 < n - 1; i0 += s) {
     const i1 = Math.min(i0 + s, n - 1);
@@ -141,7 +141,7 @@ export function buildTerrainTile(heights: Float32Array, params: TileParams): Til
   if (heights.length !== stride * (nodesZ + 2)) {
     throw new Error(`terrain tile: expected ${stride * (nodesZ + 2)} heights (with apron), got ${heights.length}`);
   }
-  const step = stride(params.step);
+  const step = cleanStride(params.step);
   const lodSteps = params.lodSteps && params.lodSteps.length ? params.lodSteps : [step];
   const withSkirt = params.skirt !== false;
   const margin = params.skirtMargin !== undefined && params.skirtMargin >= 0 && Number.isFinite(params.skirtMargin) ? params.skirtMargin : 0.1;
@@ -288,7 +288,7 @@ export function tileLayout(
   grid: { cols: number; rows: number; cellSize: number; minX: number; minZ: number },
   tileCells: number,
 ): { tilesX: number; tilesZ: number; tiles: TileRect[] } {
-  const tc = stride(tileCells);
+  const tc = cleanStride(tileCells);
   const tilesX = Math.max(1, Math.ceil((grid.cols - 1) / tc));
   const tilesZ = Math.max(1, Math.ceil((grid.rows - 1) / tc));
   const tiles: TileRect[] = [];

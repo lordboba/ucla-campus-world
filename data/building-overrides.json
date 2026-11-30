@@ -6,7 +6,8 @@
     "  - OSM `height` on these imported footprints is the top of a tower/roof, so the generic (height-1)/4.0 m estimate over-counts;",
     "  - an OSM building:levels tag that contradicts the registrar room list.",
     "No published floor count was found for these buildings on the allowed sources (Wikipedia's Powell Library infobox has an empty floor_count);",
-    "the values below are therefore the highest numbered floor that the registrar's own room list proves to exist, as stated per row."
+    "the values below are therefore the highest numbered floor that the registrar's own room list proves to exist, as stated per row.",
+    "ignoreOsmHeight = true: the OSM `height` tag itself is documented as wrong (not merely a tower top), so it is dropped and the height follows the no-height rules (levels * 3.6 + 1, or the kind default with levelsSource 'default'). The resulting height is a drawing estimate, not a measured value."
   ],
   "buildings": {
     "way/422876632": {
@@ -36,7 +37,8 @@
     "way/422876590": {
       "label": "Life Sciences Building",
       "levels": 5,
-      "why": "OSM height=67.1 m is not credible (it would be 17 storeys; the same import gives the neighbouring Marion Davies Children's Center 68.3 m with an identical ele=187.3); registrar rooms are A level and floors 1-5 (1111 ... 5929).",
+      "ignoreOsmHeight": true,
+      "why": "OSM height=67.1 m is not credible (it would be 17 storeys; the same import gives the neighbouring Marion Davies Children's Center 68.3 m with an identical ele=187.3); registrar rooms are A level and floors 1-5 (1111 ... 5929). The 67.1 m height is dropped as well (it would draw a 5-storey building taller than Bunche Hall's 50 m); the published height is the synthetic 5 * 3.6 + 1 = 19 m.",
       "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (rooms LS); OSM way/422876590 and way/44669492 tags"
     },
     "relation/6287582": {
@@ -50,6 +52,18 @@
       "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
       "why": "Unnamed LA County footprint (one multipolygon) that contains the OSM research-office nodes 'Geology' (node/4226021488), 'Slichter Hall' (node/4226023191), 'Molecular Sciences' (node/4226023189) and 'Young Hall' (node/4226023193). Young Hall has its own named outline (way/1423107802), so the display name lists the three buildings that have none, using the registrar's building names.",
       "source": "OSM relation/6287595 and the four nodes above; https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list"
+    },
+    "way/44669492": {
+      "label": "Marion Davies Children's Health Center",
+      "ignoreOsmHeight": true,
+      "why": "OSM height=68.3 m (ele=187.3, source:ele 'USGS Geonames', identical to the ele of the Life Sciences Building 200 m away) would make this clinic wing a 17-storey tower, taller than every building on campus; no floor count is published on the allowed sources, so the height tag is dropped and the kind default applies (levelsSource 'default', i.e. explicitly NOT a known count). Registrar rooms are on floor 1 and the A level only (12407, A2342).",
+      "source": "OSM way/44669492 and way/422876590 tags; https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (rooms MDCC)"
+    },
+    "way/422876603": {
+      "label": "Northwest Campus Auditorium",
+      "ignoreOsmHeight": true,
+      "why": "OSM height=38.0 m belongs to the Sproul Hall tower: this way, way/1083630084 'Sproul Hall' and way/422876661 are three pieces of ONE LA County footprint (same lacounty:bld_id=2014102494070000, same ele=173.8, same height=38.0), so the auditorium piece inherited the tower's height and was estimated as 9 storeys. No floor count is published on the allowed sources; the height tag is dropped and the kind default applies (levelsSource 'default'). The only registrar room is 101A (floor 1).",
+      "source": "OSM way/422876603, way/1083630084, way/422876661 tags (shared lacounty:bld_id)"
     }
   }
 }

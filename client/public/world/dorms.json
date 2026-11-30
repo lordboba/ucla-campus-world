@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T18:47:33.369Z",
+ "generatedAt": "2026-11-30T19:22:24.077Z",
  "sources": [
   "https://portal.housing.ucla.edu/OCH-Buildings",
   "https://portal.housing.ucla.edu/university-owned-housing",
@@ -4872,7 +4872,7 @@
    "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
    "dining": [],
    "amenities": [],
-   "address": "12518 Venice Boulevard (Venice building; Berryman Avenue buildings nearby)",
+   "address": "12518 Venice Blvd, 4339 Berryman Ave and 4367 Berryman Ave (West Los Angeles)",
    "photos": [
     "photos/dorms/venice-berryman-apartments-building-1.webp",
     "photos/dorms/venice-berryman-apartments-building-2.webp",
@@ -4881,6 +4881,7 @@
    "sourceUrls": [
     "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
     "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/new-single-graduate-housing",
     "https://portal.housing.ucla.edu/venice-berryman-apartments"
    ],
    "inZone": false,
@@ -4890,7 +4891,7 @@
     "lon": -118.435088
    },
    "locationApproximate": true,
-   "locationNote": "Approximate: UCLA Housing publishes no street address in text (only the photo caption \"12518 Venice Blvd Exterior\" and Berryman Avenue building signs); the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553 and stands for the whole three-property complex. (anchors node/8910824330, node/9575932006)"
+   "locationNote": "Approximate: UCLA Housing publishes the three street addresses (12518 Venice Blvd, 4339 and 4367 Berryman Ave; no city/ZIP) on its \"New Single Graduate Housing\" page; 12518 Venice Blvd is not address-tagged in OSM, so the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553; it marks the Venice building only (the two Berryman Avenue buildings lie outside the fetched OSM tile and were not located). (anchors node/8910824330, node/9575932006)"
   }
  ]
 }

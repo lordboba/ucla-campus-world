@@ -317,7 +317,7 @@ export function buildPoiPlan(allPois: ReadonlyArray<Poi>, o: PoiPlanOptions): Po
     } else if (r.mode === 'area' && r.builder === 'seating_area') {
       const ring = cleanRing(poi.ring!);
       const ob = orientedBox(ring);
-      const step = 3.4, maxSets = o.quality === 'phone' ? 3 : 8;
+      const step = 3.4, maxSets = o.quality === 'phone' ? 2 : o.quality === 'laptop' ? 5 : 8;
       let placed = 0;
       for (let u = -ob.halfL + step / 2; u < ob.halfL && placed < maxSets; u += step) {
         for (let v = -ob.halfW + step / 2; v < ob.halfW && placed < maxSets; v += step) {

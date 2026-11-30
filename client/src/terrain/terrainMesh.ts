@@ -205,6 +205,7 @@ export class TerrainMesh {
 
   /** True when no tile is waiting for geometry (after an update() at the current camera position). */
   get settled(): boolean {
+    if (this.disposed) return true;
     if (this.inFlight > 0) return false;
     for (const t of this.tiles) if (t.wanted !== t.lod) return false;
     return true;

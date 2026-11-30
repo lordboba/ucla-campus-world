@@ -28,9 +28,18 @@ export interface JanssStepsModel extends LandmarkModel {
 
 export interface JanssStepsOptions extends JanssProfileOptions {}
 
+/** A stair line the profile can be built from: finite vertices, at least 5 m between its ends. */
+function usableLine(line: XZ[] | undefined): line is XZ[] {
+  if (!line || line.length < 2) return false;
+  for (const p of line) if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) return false;
+  const a = line[0]!, b = line[line.length - 1]!;
+  return Math.hypot(b[0] - a[0], b[1] - a[1]) >= 5;
+}
+
 function findStairs(pois: Poi[]): Poi | undefined {
-  return pois.find((p) => p.id === JANSS_POI_ID && p.line && p.line.length >= 2)
-    ?? pois.find((p) => p.kind === 'stairs' && p.line && p.line.length >= 2 && /janss/i.test(p.name ?? ''));
+  // a degenerate line (collapsed, NaN) falls back to the built-in real geometry instead of throwing
+  return pois.find((p) => p.id === JANSS_POI_ID && usableLine(p.line))
+    ?? pois.find((p) => p.kind === 'stairs' && usableLine(p.line) && /janss/i.test(p.name ?? ''));
 }
 
 export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions = {}): JanssStepsModel {
@@ -39,8 +48,11 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
   const line = poi?.line ?? JANSS_FALLBACK_LINE;
   const b = line[0]!, t = line[line.length - 1]!;
   const len = Math.hypot(t[0] - b[0], t[1] - b[1]) || 1;
-  const groundAt = input.groundAt
-    ?? ((x: number, z: number): number => clamp(((x - b[0]) * (t[0] - b[0]) + (z - b[1]) * (t[1] - b[1])) / (len * len), 0, 1) * FALLBACK_RISE);
+  const nominal = (x: number, z: number): number => clamp(((x - b[0]) * (t[0] - b[0]) + (z - b[1]) * (t[1] - b[1])) / (len * len), 0, 1) * FALLBACK_RISE;
+  const raw = input.groundAt;
+  const groundAt = raw
+    ? (x: number, z: number): number => { const y = raw(x, z); return Number.isFinite(y) ? y : nominal(x, z); }
+    : nominal;
   const profile = buildJanssProfile(line, groundAt, { stepCount: JANSS_STEP_COUNT, ...opts });
   const { length, width, wallThickness: wt, wallHeight, riser } = profile;
   const half = width / 2;
@@ -86,6 +98,10 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
     }
   }
 
+  // close the uphill end below the top tread so nobody can see under the stair where the ground
+  // behind it is lower than the top step (it is, by up to ~1.2 m at the south corner on the real terrain)
+  brick.quad(P(length, profile.yTop - 1.6, -half), P(length, profile.yTop, -half), P(length, profile.yTop, half), P(length, profile.yTop - 1.6, half), PAL.brickDark);
+
   // ------------------------------------------------------------ raked side walls, piers, lamps
   const solids: LandmarkSolid[] = [];
   const grapplePoints: [number, number, number][] = [];
@@ -101,13 +117,15 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
       const o = 0.06;
       const cap: XZ[] = [profile.toZone(sec.s0, tIn - side * o), profile.toZone(sec.s1, tIn - side * o), profile.toZone(sec.s1, tOut + side * o), profile.toZone(sec.s0, tOut + side * o)];
       plain.prism(cap, (x, z) => wallTop(sOf(x, z)), (x, z) => wallTop(sOf(x, z)) + 0.09, PAL.concrete, true);
-      // collision: chunks of <= 4 m so the prism tops follow the rake
-      const chunks = Math.max(1, Math.ceil((sec.s1 - sec.s0) / 4));
+      // collision: flights in chunks of <= 2 m so the prism tops follow the rake. Each prism is as tall
+      // as the coping at its UPPER end: a prism topped at its lower end would let a player standing on a
+      // step near the upper end (feet above that top) walk straight through the visible wall.
+      const chunks = sec.kind === 'landing' ? 1 : Math.max(1, Math.ceil((sec.s1 - sec.s0) / 2));
       for (let i = 0; i < chunks; i++) {
         const c0 = sec.s0 + ((sec.s1 - sec.s0) * i) / chunks, c1 = sec.s0 + ((sec.s1 - sec.s0) * (i + 1)) / chunks;
         solids.push({
           ring: [profile.toZone(c0, tIn), profile.toZone(c1, tIn), profile.toZone(c1, tOut), profile.toZone(c0, tOut)],
-          bottom: profile.rampAtS(c0) - skirt, top: wallTop(c0),
+          bottom: Math.min(profile.rampAtS(c0), profile.rampAtS(c1)) - skirt, top: Math.max(wallTop(c0), wallTop(c1)) + 0.09,
         });
       }
     }

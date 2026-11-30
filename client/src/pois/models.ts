@@ -28,16 +28,17 @@ const hoop = (b: GeomBuilder, x: number, half: number, h: number, t: number): vo
 
 const MODELS: Record<PropType, Model> = {
   lamp(b, seg) {
+    const s = seg > 5 ? 6 : 4;       // the most numerous prop: keep it lean
     b.color(C.iron);
-    b.cyl(0, 0, 0, 0.16, 0.11, 0.45, seg);
-    b.cyl(0, 0.45, 0, 0.065, 0.05, 3.15, seg, false);
-    b.cyl(0, 3.6, 0, 0.05, 0.2, 0.14, seg);
+    b.cyl(0, 0, 0, 0.16, 0.11, 0.45, s, false);
+    b.cyl(0, 0.45, 0, 0.065, 0.05, 3.15, 4, false);
+    b.cyl(0, 3.6, 0, 0.05, 0.2, 0.14, s, false);
     b.color(C.lampGlow).setGlow(1);
-    b.cyl(0, 3.74, 0, 0.2, 0.26, 0.42, seg, false);
+    b.cyl(0, 3.74, 0, 0.2, 0.26, 0.42, s, false);
     b.setGlow(0).color(C.iron);
-    b.cyl(0, 4.16, 0, 0.31, 0.0, 0.24, seg);
+    b.cyl(0, 4.16, 0, 0.31, 0.0, 0.24, s);
   },
-  bench(b) {
+  bench(b, seg) {
     b.color(C.wood);
     for (let i = 0; i < 3; i++) b.box(0, 0.45, -0.17 + i * 0.16, 1.7, 0.045, 0.13);
     b.box(0, 0.68, 0.3, 1.7, 0.13, 0.04);
@@ -47,8 +48,10 @@ const MODELS: Record<PropType, Model> = {
       b.box(x, 0.21, -0.2, 0.06, 0.42, 0.06);
       b.beam(x, 0, 0.24, x, 0.95, 0.36, 0.06, 0.06);
       b.box(x, 0.41, 0.02, 0.06, 0.05, 0.52);
-      b.box(x, 0.62, -0.02, 0.05, 0.04, 0.5);     // arm rest
-      b.box(x, 0.52, -0.25, 0.05, 0.2, 0.05);
+      if (seg > 5) {
+        b.box(x, 0.62, -0.02, 0.05, 0.04, 0.5);     // arm rest
+        b.box(x, 0.52, -0.25, 0.05, 0.2, 0.05);
+      }
     }
   },
   bollard(b, seg) {
@@ -204,7 +207,16 @@ const MODELS: Record<PropType, Model> = {
     b.box(0, 16.9, 0, 3.4, 0.12, 0.12);
     b.box(0, 17.6, 0, 3.4, 0.12, 0.12);
     b.box(0, 17.25, 0, 0.14, 0.9, 0.14);
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) {
+    if (seg <= 5) {                    // phone: one housing + one lit panel per row
+      for (let r = 0; r < 2; r++) {
+        const y = 16.9 + r * 0.7;
+        b.color(C.iron);
+        b.box(0, y, -0.2, 3.3, 0.44, 0.3);
+        b.color(C.white).setGlow(1);
+        b.box(0, y - 0.02, -0.36, 3.2, 0.34, 0.03);
+        b.setGlow(0);
+      }
+    } else for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) {
       const x = (i - 1.5) * 0.9, y = 16.9 + r * 0.7;
       b.color(C.iron);
       b.box(x, y, -0.2, 0.62, 0.44, 0.3);

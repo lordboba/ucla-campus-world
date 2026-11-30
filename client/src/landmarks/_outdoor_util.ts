@@ -32,6 +32,15 @@ export function smoothstep(e0: number, e1: number, x: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/**
+ * Wrap a terrain sampler so a non-finite sample (hole in the heightfield, out-of-range query) becomes
+ * `fallback` instead of poisoning every vertex / solid with NaN. Returns undefined for undefined.
+ */
+export function finiteGround(g: ((x: number, z: number) => number) | undefined, fallback = 0): ((x: number, z: number) => number) | undefined {
+  if (!g) return undefined;
+  return (x, z) => { const y = g(x, z); return Number.isFinite(y) ? y : fallback; };
+}
+
 /** Pick a per-preset value. */
 export function byQuality<T>(q: QualityPreset, phone: T, laptop: T, desktop: T): T {
   return q === 'phone' ? phone : q === 'laptop' ? laptop : desktop;

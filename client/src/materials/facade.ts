@@ -88,7 +88,8 @@ export function hashId(s: string): number {
   return h >>> 0;
 }
 
-const ROMANESQUE = /royce|powell|haines|kaplan|kerckhoff|moore hall|physics|kinsey|dodd|humanities|education|men's gym|student activities/i;
+/** The 1929-era Lombard Romanesque brick halls around Dickson Court (matched by name, whatever colour the data gives). */
+const ROMANESQUE = /royce hall|powell library|haines hall|kaplan hall|kerckhoff hall|moore hall|dodd hall|student activities center/i;
 const WINDOWLESS = new Set(['roof', 'parking', 'garage', 'shed', 'grandstand', 'stadium', 'tent', 'greenhouse', 'carport', 'service', 'warehouse']);
 const HOUSES = new Set(['house', 'residential', 'detached', 'apartments', 'hotel', 'church', 'chapel']);
 const GLASSY = new Set(['office', 'commercial']);
@@ -129,7 +130,7 @@ export function facadeStyleFor(b: Pick<Building, 'id' | 'kind' | 'height' | 'lev
     s.wallTile = b.kind === 'roof' || b.kind === 'shed' ? Tile.Metal : Tile.ConcreteSmooth;
     s.windowStyle = WindowStyle.None;
     s.roofTile = b.kind === 'roof' ? Tile.Metal : Tile.ConcreteSmooth;
-  } else if (ROMANESQUE.test(name) && brick) {
+  } else if (ROMANESQUE.test(name)) {
     s.wallTile = Tile.BrickBlend; s.trimTile = Tile.Stone; s.roofTile = Tile.RoofTile;
     s.windowStyle = WindowStyle.Arched; s.bay = 3.4; s.winW = 0.36; s.winH = 0.6; s.sill = 0.2;
   } else if (brick || b.kind === 'dormitory') {

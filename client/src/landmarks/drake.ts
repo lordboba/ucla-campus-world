@@ -159,7 +159,9 @@ export function drakeLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>): D
   if (building && building.footprint.length >= 4) footprint = building.footprint;
   else {
     // No mapped outline: an oval 6 m outside the track with a 26 m deep stand bay on the west side.
-    footprint = ovalRing(track, R + 6, 12).map(([u, v]) => f.toZone(u < -R * 0.5 ? u - 26 * Math.max(0, 1 - Math.abs(v) / (h + 10)) : u, v));
+    const oval = ovalRing(track, R + 6, 12);
+    for (let i = 1; i < 8; i++) oval.push([-(R + 6) - 30 * Math.sin((Math.PI * i) / 8), -h + (2 * h * i) / 8]);
+    footprint = oval.map(([u, v]) => f.toZone(u, v));
   }
   const local = footprint.map(p => f.toLocal(p[0], p[1]));
   const bb = ringBBox(local);
@@ -172,14 +174,15 @@ export function drakeLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>): D
   const v0 = Math.ceil(bb.minZ / step) * step, v1 = Math.floor(bb.maxZ / step) * step;
   let standMaxDepth = 0;
   for (let v = v0; v <= v1 + 1e-6; v += step) {
-    let ext = -Infinity;
+    // first footprint edge met when walking outwards from the front row (the row itself must be inside)
+    let ext = Infinity, beyond = 0;
     for (let i = 0, j = local.length - 1; i < local.length; j = i++) {
       const a = local[j], b = local[i];
       if ((a[1] > v) === (b[1] > v)) continue;
-      const u = a[0] + ((v - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
-      if (u * standSide > ext) ext = u * standSide;
+      const u = (a[0] + ((v - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) * standSide;
+      if (u > standFront) { beyond++; if (u < ext) ext = u; }
     }
-    const depth = Math.max(0, ext - standFront - 1);
+    const depth = beyond % 2 === 1 ? Math.max(0, ext - standFront - 1) : 0;
     stations.push({ v, depth: depth < 2.5 ? 0 : depth });
     if (depth > standMaxDepth) standMaxDepth = depth;
   }
@@ -247,7 +250,7 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
   const D = DETAIL[input.quality];
   const T = L.track, f = T.frame, sd = L.standSide, h = T.straight / 2, R = T.outerRadius, Ri = T.innerRadius;
   const B = makeBuilders(f, 512);
-  const sb = B.solid, db = B.decal, lb = B.line, tb = B.sign, atlas = B.atlas;
+  const sb = B.solid, db = B.decal, lb = B.line, mb = B.mark, tb = B.sign, atlas = B.atlas;
   const solids: LandmarkSolid[] = [];
   const grapple: [number, number, number][] = [];
   const G = (p: V3): void => { grapple.push([f.x(p[0], p[2]), p[1], f.z(p[0], p[2])]); };
@@ -256,24 +259,24 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
 
   // ---- ground: apron, track surface (real ring incl. chutes), infield --------------------------------
   const fpLocal = toLocal(L.footprint);
-  sb.poly(fpLocal, 0, C.apron);
+  db.poly(fpLocal, 0.02, C.apron);
   const inner = ovalRing(T, Ri, D.arcSeg);
   const trackLocal = L.trackRing ? toLocal(L.trackRing) : ovalRing(T, R, D.arcSeg);
-  db.poly(trackLocal, fy, C.track, [inner]);
+  lb.poly(trackLocal, fy, C.track, [inner]);
   const P = L.pitch;
   const pitchRing: XZ[] = [[P.cu - P.hu, P.cv - P.hv], [P.cu + P.hu, P.cv - P.hv], [P.cu + P.hu, P.cv + P.hv], [P.cu - P.hu, P.cv + P.hv]];
-  db.poly(inner, fy, C.infield, [pitchRing]);
+  lb.poly(inner, fy, C.infield, [pitchRing]);
   const bands = 18;
   for (let i = 0; i < bands; i++) {
     const bv = (2 * P.hv) / bands;
-    db.rect(P.cu, P.cv - P.hv + (i + 0.5) * bv, fy, P.hu * 2, bv, i & 1 ? C.grassA : C.grassB);
+    lb.rect(P.cu, P.cv - P.hv + (i + 0.5) * bv, fy, P.hu * 2, bv, i & 1 ? C.grassA : C.grassB);
   }
   // field-event runways and pits mapped inside the stadium
   for (const p of input.pois) {
     if (!p.ring || p.ring.length < 4 || p.ring.length > 10 || p.id === DRAKE_TRACK_ID) continue;
     if (p.kind !== 'track' && !(p.kind === 'pitch' && (p.tags?.sport ?? '').includes('athletics') && !(p.tags?.sport ?? '').includes('soccer'))) continue;
     if (!pointInRing(p.pos[0], p.pos[1], L.footprint)) continue;
-    lb.poly(toLocal(p.ring), fy + 0.02, p.kind === 'track' ? C.trackDark : C.sand);
+    mb.poly(toLocal(p.ring), fy + 0.02, p.kind === 'track' ? C.trackDark : C.sand);
   }
 
   // ---- lane lines, chutes, start / finish ---------------------------------------------------------------
@@ -288,38 +291,38 @@ export function createDrakeStadium(input: LandmarkInput): DrakeModel {
   }
   for (let i = 0; i <= T.lanes; i++) {
     const r = Ri + i * T.laneWidth;
-    lb.strip(ovalRing(T, r, D.arcSeg), ly, lw, C.white, true);
+    mb.strip(ovalRing(T, r, D.arcSeg), ly, lw, C.white, true);
     for (const side of [0, 1]) {
       const u = side ? r : -r;
-      if (chute.s[side] > 3) lb.strip([[u, h], [u, h + chute.s[side] - 0.2]], ly, lw, C.white);
-      if (chute.n[side] > 3) lb.strip([[u, -h], [u, -h - chute.n[side] + 0.2]], ly, lw, C.white);
+      if (chute.s[side] > 3) mb.strip([[u, h], [u, h + chute.s[side] - 0.2]], ly, lw, C.white);
+      if (chute.n[side] > 3) mb.strip([[u, -h], [u, -h - chute.n[side] + 0.2]], ly, lw, C.white);
     }
   }
   // finish line across the home straight (stand side), one-lap staggered starts and lane numbers
   const fin = sd === -1 ? h : -h;        // running counter-clockwise the home straight ends here
-  lb.rect(sd * (Ri + R) / 2, fin, ly + 0.005, R - Ri, 0.14, C.white);
+  mb.rect(sd * (Ri + R) / 2, fin, ly + 0.005, R - Ri, 0.14, C.white);
   for (let lane = 1; lane <= T.lanes; lane++) {
     const r0 = Ri + (lane - 1) * T.laneWidth, r1 = r0 + T.laneWidth;
     // the staggered start sits on the curve right after the finish line
     const a = laneStagger(T, lane) / laneMeasureRadius(T, lane);
     const on = (r: number): XZ => (sd === -1 ? [-r * Math.cos(a), h + r * Math.sin(a)] : [r * Math.cos(a), -h - r * Math.sin(a)]);
-    if (lane > 1) lb.strip([on(r0), on(r1)], ly + 0.005, 0.1, C.white);
+    if (lane > 1) mb.strip([on(r0), on(r1)], ly + 0.005, 0.1, C.white);
     const cell = atlas.text(String(lane), 48, 48, { color: '#f4f4ef' });
     tb.rect(sd * (r0 + T.laneWidth / 2), fin + (sd === -1 ? -1.6 : 1.6), ly, 0.95, 0.95, 0xffffff, sd === -1 ? Math.PI : 0, cell);
   }
 
   // ---- infield pitch markings (football / soccer) -------------------------------------------------------
   {
-    lb.strip(pitchRing, ly, 0.12, C.white, true);
-    lb.rect(P.cu, P.cv, ly, P.hu * 2, 0.12, C.white);
+    mb.strip(pitchRing, ly, 0.12, C.white, true);
+    mb.rect(P.cu, P.cv, ly, P.hu * 2, 0.12, C.white);
     const circ: XZ[] = [];
     for (let i = 0; i < D.circleSeg; i++) { const a = (i / D.circleSeg) * Math.PI * 2; circ.push([P.cu + 9.15 * Math.cos(a), P.cv + 9.15 * Math.sin(a)]); }
-    lb.strip(circ, ly, 0.12, C.white, true);
+    mb.strip(circ, ly, 0.12, C.white, true);
     for (const s of [-1, 1]) {
       const end = P.cv + s * P.hv;
       for (const [hwid, dep] of [[20.16, 16.5], [9.16, 5.5]] as const) {
         const w = Math.min(hwid, P.hu - 1);
-        lb.strip([[P.cu - w, end], [P.cu - w, end - s * dep], [P.cu + w, end - s * dep], [P.cu + w, end]], ly, 0.12, C.white);
+        mb.strip([[P.cu - w, end], [P.cu - w, end - s * dep], [P.cu + w, end - s * dep], [P.cu + w, end]], ly, 0.12, C.white);
       }
       // goal frame
       const gy = fy + 2.44;

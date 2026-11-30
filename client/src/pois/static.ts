@@ -127,15 +127,16 @@ function buildStairs(job: StaticJob, ctx: StaticCtx): void {
     }
     if (skirts) {
       b.color(riser);
-      const yl = Math.min(g(L0[0], L0[2]), g(L1[0], L1[2]), prevH) - 0.25, yr = Math.min(g(R0[0], R0[2]), g(R1[0], R1[2]), prevH) - 0.25;
-      if (h - yl > 0.3) b.quadN([L0[0], yl, L0[2]], [L1[0], yl, L1[2]], L1, L0, -rx0, 0, -rz0);
-      if (h - yr > 0.3) b.quadN([R0[0], yr, R0[2]], [R1[0], yr, R1[2]], R1, R0, rx0, 0, rz0);
+      // side skirts only where the flank is actually exposed above the ground
+      const gl = Math.min(g(L0[0], L0[2]), g(L1[0], L1[2])), gr = Math.min(g(R0[0], R0[2]), g(R1[0], R1[2]));
+      if (h - gl > 0.1) b.quadN([L0[0], gl - 0.2, L0[2]], [L1[0], gl - 0.2, L1[2]], L1, L0, -rx0, 0, -rz0);
+      if (h - gr > 0.1) b.quadN([R0[0], gr - 0.2, R0[2]], [R1[0], gr - 0.2, R1[2]], R1, R0, rx0, 0, rz0);
     }
     prevH = h;
   }
   // handrails on both sides (laptop / desktop), when tagged or the flight really climbs
-  if (ctx.quality !== 'phone' && (c.handrail || c.y1 - c.y0 > 1.2) && c.length > 1.5) {
-    const stepsPerSpan = Math.max(1, Math.round(2.2 / c.tread));
+  if (ctx.quality !== 'phone' && (c.handrail || c.y1 - c.y0 > 1.2) && c.length > 2.5) {
+    const stepsPerSpan = Math.max(1, Math.round(3.2 / c.tread));
     b.color(COL.iron);
     for (const side of [-1, 1]) {
       let px = 0, py = 0, pz = 0, has = false;
@@ -186,14 +187,17 @@ function buildBridge(job: StaticJob, ctx: StaticCtx): void {
       wallStrip(b, pts, false, (i) => sect[i].y, (i) => sect[i].y + 0.85, 0.24);
     } else {
       b.color(COL.iron);
-      for (let i = 0; i <= n; i++) {
+      const every = Math.max(1, Math.round((ctx.quality === 'phone' ? 4.5 : 3) / c.profileStep));   // a post every ~3 m
+      let prev = -1;
+      for (let i = 0; i <= n; i = i === n ? n + 1 : Math.min(n, i + every)) {
         const q = sect[i], x = q.x + q.rx * off * side, z = q.z + q.rz * off * side;
-        b.box(x, q.y + 0.53, z, 0.06, 1.06, 0.06);
-        if (i > 0) {
-          const p = sect[i - 1], px = p.x + p.rx * off * side, pz = p.z + p.rz * off * side;
+        b.box(x, q.y + 0.53, z, 0.06, 1.06, 0.06, 0, true);
+        if (prev >= 0) {
+          const p = sect[prev], px = p.x + p.rx * off * side, pz = p.z + p.rz * off * side;
           b.beam(px, p.y + 1.06, pz, x, q.y + 1.06, z, 0.07, 0.05);
           if (ctx.quality !== 'phone') b.beam(px, p.y + 0.55, pz, x, q.y + 0.55, z, 0.04, 0.04);
         }
+        prev = i;
       }
     }
   }

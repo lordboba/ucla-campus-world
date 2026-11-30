@@ -164,7 +164,7 @@ function furnishBedroom(p: Placer, o: Orient, cfg: BedroomCfg, variant: number):
     p.walls(anyWall, 'tv-stand', { from: 'center' });
   }
   if (cfg.extras === 'ra') p.walls([o.back, sides[0], sides[1]], 'armchair', { from: 'center' });
-  p.walls([o.back, sides[0], sides[1]], 'bookshelf', { from: 'center', reach: 0.8 });
+  p.walls([sides[1], sides[0]], 'bookshelf', { from: o.toBack });
   // lived-in clutter (never blocks anything)
   const r = p.room.rect;
   const cx = (r.x0 + r.x1) / 2, cz = (r.z0 + r.z1) / 2;
@@ -248,9 +248,9 @@ function furnishRoom(p: Placer, room: DormRoom, doors: DormDoor[], main: DormDoo
         const at = horiz ? sofa.x : sofa.z;
         const opp = OPPOSITE[sofaSide];
         const span = horiz ? D : W;
-        // TV opposite the sofa when that wall is free and close enough, otherwise on a wall next to it
-        void ((span <= 5.5 ? p.wall(opp, 'tv-stand', { at, reach: 0.9 }) : null)
-          ?? p.wall(o.front, 'tv-stand', { from: sofaSide === o.left ? o.toFront === 'start' ? 'start' : 'start' : 'end' })
+        // TV opposite the sofa when it fits there, otherwise on a neighbouring wall
+        void (p.wall(opp, 'tv-stand', { at, reach: span <= 5.5 ? 1.2 : 2.5 })
+          ?? p.wall(o.front, 'tv-stand', { from: 'center' })
           ?? p.walls([o.back, opp], 'tv-stand', { from: 'center' }));
       }
       if (ctx.hasKitchen(room)) {
@@ -376,8 +376,8 @@ function furnishRoom(p: Placer, room: DormRoom, doors: DormDoor[], main: DormDoo
       p.wall(entry, 'tray-return', { from: 'end' });
       if (main) p.wall(entry, 'cashier', { at: (entry === 'W' || entry === 'E' ? main.z : main.x) - 1.9, off: 0.6, reach: 1.0 });
       const set = FURNITURE['dining-set'];
-      const z0 = r.z0 + 6.2, z1 = r.z1 - 0.4;
-      const nx = Math.max(1, Math.floor((W - 1.4) / (set.w + 1.0))), nz = Math.max(1, Math.floor((z1 - z0) / (set.d + 0.9)));
+      const z0 = r.z0 + 5.7, z1 = r.z1 - 0.3;
+      const nx = Math.max(1, Math.floor((W - 1.4) / (set.w + 0.95))), nz = Math.max(1, Math.floor((z1 - z0 + 0.6) / (set.d + 0.9)));
       for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
         p.spot('dining-set', r.x0 + 0.7 + ((W - 1.4) * (i + 0.5)) / nx, z0 + ((z1 - z0) * (j + 0.5)) / nz, 0, { variant: (i + j) % 4 });
       }
@@ -405,7 +405,7 @@ function furnishRoom(p: Placer, room: DormRoom, doors: DormDoor[], main: DormDoo
 }
 
 /** Decor that may be removed to keep a room walkable, least important last. */
-const EXPENDABLE: DormFurnitureKind[] = ['sofa', 'tv-stand', 'dinette', 'game-table', 'folding-table', 'chair', 'armchair', 'coffee-table', 'shelf', 'vending', 'bookshelf', 'boxes', 'bench', 'plant'];
+const EXPENDABLE: DormFurnitureKind[] = ['dining-set', 'study-set', 'salad-bar', 'cashier', 'sofa', 'tv-stand', 'dinette', 'game-table', 'folding-table', 'chair', 'armchair', 'coffee-table', 'shelf', 'vending', 'bookshelf', 'boxes', 'bench', 'plant'];
 
 export interface FurnishCtx {
   seed: number;

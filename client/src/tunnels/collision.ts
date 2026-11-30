@@ -39,13 +39,11 @@ export class TunnelCollider implements Collider {
     });
   }
 
-  /** Extra solid: an upright octagonal pillar (stamp pedestals). ref is negative so it cannot be mistaken for a wall. */
-  addPillar(x: number, z: number, r: number, y0: number, y1: number): void {
-    const ring: XZ[] = [];
-    for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; ring.push([x + Math.cos(a) * r, z + Math.sin(a) * r]); }
-    this.grid.add(ring, undefined, y0, y1, -1 - this.pillars++);
+  /** Extra solids (stamp pedestals, chamber machinery: TunnelDecor.obstacles). Their refs are negative. */
+  addObstacles(list: readonly { ring: XZ[]; y0: number; y1: number }[]): void {
+    for (const o of list) this.grid.add(o.ring, undefined, o.y0, o.y1, -1 - this.extras++);
   }
-  private pillars = 0;
+  private extras = 0;
 
   resolveCircle(pos: { x: number; z: number }, r: number, y: number): boolean {
     this.lastY = y;

@@ -15,6 +15,8 @@ export interface BuildingOverride {
   name?: string;           // display name for the building
   levels?: number;         // numbered floors 1..levels
   basementLevels?: number; // floors below floor 1
+  ignoreOsmHeight?: boolean; // the OSM `height` tag is not credible: drop it and derive height (and, without a levels
+                           // row or building:levels tag, levels) from the generic no-height rules of osm-geo.ts
   why: string;
   source: string;
 }
@@ -49,10 +51,11 @@ export function validateBuildingOverrides(f: BuildingOverridesFile): string[] {
     if (!OSM_ID.test(id)) errs.push(`${id}: not an OSM id`);
     if (!isText(o.why)) errs.push(`${id}: missing why`);
     if (!isText(o.source)) errs.push(`${id}: missing source`);
-    if (o.levels == null && o.basementLevels == null && !o.name) errs.push(`${id}: row changes nothing`);
+    if (o.levels == null && o.basementLevels == null && !o.name && !o.ignoreOsmHeight) errs.push(`${id}: row changes nothing`);
     if (o.levels != null && !(isInt(o.levels) && o.levels >= 1 && o.levels <= 60)) errs.push(`${id}: levels`);
     if (o.basementLevels != null && !(isInt(o.basementLevels) && o.basementLevels >= 1 && o.basementLevels <= 6)) errs.push(`${id}: basementLevels`);
     if (o.name != null && !o.name.trim()) errs.push(`${id}: empty name`);
+    if (o.ignoreOsmHeight != null && typeof o.ignoreOsmHeight !== 'boolean') errs.push(`${id}: ignoreOsmHeight`);
   }
   return errs;
 }

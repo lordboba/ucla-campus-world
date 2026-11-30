@@ -32,6 +32,9 @@ varying vec2 vUv;
 #include <common>
 #include <fog_pars_fragment>
 float hash21(vec2 p) {
+  // wrap the lattice first: the flow terms grow with uTime (up to 3600 s) and fract(p * 123.34)
+  // loses its float32 precision once p reaches the thousands
+  p = mod(p, 289.0);
   p = fract(p * vec2(123.34, 345.45));
   p += dot(p, p + 34.345);
   return fract(p.x * p.y);
@@ -51,8 +54,11 @@ const FRAG_BODY: Record<WaterVariant, string> = {
     vec2 dir = vPos.xz / max(r, 1e-3);
     float rn = clamp((r - uWell) / max(uR - uWell, 1e-3), 0.0, 1.0);
     float t = uTime * uSpeed;
-    float n1 = vnoise(dir * (r + t * 0.9) * 1.15);
-    float n2 = vnoise(dir * (r + t * 1.6) * 2.9 + 11.0);
+    // Flow noise: the angle picks a point on a fixed circle in noise space and the radial coordinate
+    // (r + t * v) slides that circle along a fixed direction. (Scaling dir by (r + t * v) instead makes
+    // the tangential frequency grow with time: the sheet turned into static within a couple of minutes.)
+    float n1 = vnoise(dir * 4.5 + vec2(0.83, 0.56) * ((r + t * 0.9) * 1.15));
+    float n2 = vnoise(dir * 11.0 + vec2(-0.48, 0.88) * ((r + t * 1.6) * 2.9) + 11.0);
     float n3 = vnoise(dir * 17.0 + (r + t * 2.4) * 0.33);            // long radial streaks sliding inward
     float ripple = n1 * 0.55 + n2 * 0.45;
     float streak = smoothstep(0.62, 0.92, n3) * (0.22 + 0.55 * (1.0 - rn)) * (0.35 + 0.65 * n1);

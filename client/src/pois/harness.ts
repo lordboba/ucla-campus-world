@@ -22,7 +22,9 @@ const VIEWS: Record<string, View> = {
   night: { pos: [-52, 13, 111], look: [-75, 0, 150], night: 1 },
   overview: { pos: [-100, 420, 520], look: [-100, 0, 0] },
   // ?showroom=1: one of every prop type lined up on the soccer pitch
-  showroom: { pos: [-134, 5, -196], look: [-134, 1.5, -215] },
+  showroom: { pos: [-134, 9, -180], look: [-134, 2, -212] },
+  showroomF: { pos: [-117, 5, -224], look: [-108, 4, -212] },
+  showroomG: { pos: [-118, 4, -190], look: [-111, 4, -200] },
   showroomA: { pos: [-152, 3.2, -203], look: [-150, 1.5, -215] },
   showroomB: { pos: [-134, 3.2, -203], look: [-134, 1.5, -215] },
   showroomC: { pos: [-116, 3.2, -203], look: [-118, 1.5, -215] },

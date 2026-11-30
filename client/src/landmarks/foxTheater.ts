@@ -193,6 +193,12 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
   body.sphere(0, 49.9, 0, 0.28, C.metal, phone ? 0 : 1);
   body.sphere(0, FOX_TOWER_HEIGHT - 0.15, 0, 0.15, C.metal, 0);
 
+  // is the point (lx, lz) of tower face k (given in the face's own frame, +z out) swallowed by the 11 m body?
+  const buried = (k: number, lx: number, lz: number): boolean => {
+    const fc = Math.cos((k * Math.PI) / 2), fs = Math.sin((k * Math.PI) / 2);
+    const w = W(lx * fc + lz * fs, -lx * fs + lz * fc);
+    return pointInRing(w[0], w[1], ring);
+  };
   for (let k = 0; k < 4; k++) {
     const face = new THREE.Matrix4().makeRotationY((k * Math.PI) / 2);
     body.push(face); win.push(face); sign.push(face); neon.push(face);
@@ -211,11 +217,11 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
     if (!phone) {
       for (const sx of [-1, 1]) win.box(sx * 1.1, 24.5, 3.1 + 0.02, 0.5, 6.0, 0.04, '#ffffff');
       win.box(0, 17.2, 3.1 + 0.02, 0.5, 3.0, 0.04, '#ffffff');
-      // base windows only on the two street faces: the other two are buried in the 11 m body
-      if (k < 2) for (const sx of [-1.7, 0, 1.7]) win.box(sx, 9.4, a + 0.02, 0.8, 2.4, 0.04, '#ffffff');
+      // base windows only where the face is in the open (elsewhere they would poke through the body wall)
+      for (const sx of [-1.7, 0, 1.7]) if (!buried(k, sx - 0.4, a + 0.3) && !buried(k, sx + 0.4, a + 0.3)) win.box(sx, 9.4, a + 0.02, 0.8, 2.4, 0.04, '#ffffff');
     }
     // arched entrance on the two street faces (+z and +x  ->  k = 0 and k = 1)
-    if (k < 2) {
+    if (k < 2 && !buried(k, -1.5, a + 0.3) && !buried(k, 1.5, a + 0.3)) {
       body.box(0, 1.35, a + 0.03, 3.0, 2.7, 0.06, C.dark);
       body.addGeometry(new THREE.CylinderGeometry(1.5, 1.5, 0.06, phone ? 10 : 18, 1, false, 0, Math.PI), C.dark,
         new THREE.Matrix4().makeTranslation(0, 2.7, a + 0.03).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)).multiply(new THREE.Matrix4().makeRotationY(Math.PI / 2)));

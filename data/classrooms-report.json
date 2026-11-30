@@ -1417,27 +1417,20 @@
     "levelsAudit": {
       "zoneBuildingsBySource": {
         "rooms": 4,
-        "height": 1337,
+        "height": 1335,
         "osm": 33,
         "override": 6,
-        "default": 59,
+        "default": 61,
         "parts": 1
       },
       "classroomBuildingsBySource": {
         "rooms": 5,
         "override": 6,
-        "height": 53,
-        "default": 10,
+        "height": 51,
+        "default": 12,
         "osm": 14
       },
       "heightEstimatedClassroomBuildings": [
-        {
-          "id": "way/44669492",
-          "name": "Marion Davies Children's Health Center",
-          "height": 68.3,
-          "levels": 17,
-          "highestRoomFloor": 1
-        },
         {
           "id": "relation/12967374",
           "name": "Bunche Hall",
@@ -1486,13 +1479,6 @@
           "height": 36.4,
           "levels": 9,
           "highestRoomFloor": 6
-        },
-        {
-          "id": "way/422876603",
-          "name": "Northwest Campus Auditorium",
-          "height": 38,
-          "levels": 9,
-          "highestRoomFloor": 1
         },
         {
           "id": "way/422876545",

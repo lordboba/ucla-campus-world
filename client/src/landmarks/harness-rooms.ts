@@ -1,6 +1,6 @@
 // Standalone dev harness for the landmarks-rooms module (client/harness/landmarks-rooms.html).
 // URL: ?m=lab|fox|bruin &q=phone|laptop|desktop &view=<name> &night=1 &low=1 &solids=1 &ui=0
-// Test handle: window.__rooms = { ready: Promise<void>, set(params), errors }.
+// Test handle: window.__rooms = { ready: Promise<void>, set(params), errors, info(), stats() }.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Building, XZ, Zone } from '../../../shared/types.ts';
@@ -164,9 +164,12 @@ function applyView(): void {
   vs.innerHTML = names.map((n) => `<option${n === params.view ? ' selected' : ''}>${n}</option>`).join('');
 }
 
+let buildMs = 0;
 function rebuild(): void {
   clearScene();
+  const t0 = performance.now();
   if (params.m === 'lab') buildLab(); else buildTheater(params.m);
+  buildMs = Math.round(performance.now() - t0);
   applyView();
   sel('model').value = params.m; sel('quality').value = params.q;
   chk('night').checked = params.night; chk('low').checked = params.low; chk('solids').checked = params.solids;
@@ -213,4 +216,6 @@ const ready = (async (): Promise<void> => {
     if (before !== `${params.m}|${params.q}|${params.night}|${params.low}|${params.solids}`) rebuild(); else applyView();
   },
   info: () => info.textContent,
+  /** Measured cost of the last rendered frame (whole harness scene incl. context) + last rebuild time in ms. */
+  stats: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures, buildMs }),
 };

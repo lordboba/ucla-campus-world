@@ -156,6 +156,9 @@ describe('WorkerPool with injected transport', () => {
 
   it('respawns a crashed worker and retries its job once', async () => {
     const { pool, endpoints } = fakePool(1);
+    const warm = pool.run<string>('t', 'warm'); // a worker that has answered proves the script loads
+    endpoints[0].answer('ok');
+    await warm.promise;
     const a = pool.run<string>('t', 'a');
     endpoints[0].crash();
     expect(endpoints[0].terminated).toBe(true);
@@ -179,6 +182,46 @@ describe('WorkerPool with injected transport', () => {
     expect(pool.stats.mode).toBe('main-thread');
     expect(await Promise.all([a.promise, b.promise])).toEqual(['A', 'B']);
     for (const e of endpoints) expect(e.terminated).toBe(true);
+  });
+
+  it('a worker script that never loads does not cost jobs: they end up on the main thread', async () => {
+    const handlers: JobHandlers = { t: (p: string) => p.toUpperCase() };
+    const { pool, endpoints } = fakePool(1, { handlers }); // default maxRespawns 3
+    const a = pool.run<string>('t', 'a');
+    const b = pool.run<string>('t', 'b');
+    for (let i = 0; i < 4; i++) endpoints[endpoints.length - 1].crash(); // every spawn dies before answering
+    expect(pool.stats.mode).toBe('main-thread');
+    expect(await Promise.all([a.promise, b.promise])).toEqual(['A', 'B']);
+    expect(pool.stats.failed).toBe(0);
+  });
+
+  it('without fallback handlers a never-loading worker rejects with the worker error (not "no handler")', async () => {
+    const { pool, endpoints } = fakePool(1, { maxRespawns: 1 });
+    const a = pool.run<string>('t', 'a');
+    endpoints[0].crash();
+    endpoints[1].crash();
+    await expect(a.promise).rejects.toThrow(/boom/);
+  });
+
+  it('does not retry a job whose input buffers were transferred to the dead worker', async () => {
+    const { pool, endpoints } = fakePool(1);
+    const buf = new Float32Array(8);
+    const a = pool.run('t', { buf }, { transfer: [buf.buffer] });
+    endpoints[0].crash();
+    await expect(a.promise).rejects.toThrow(/transferred buffers were lost/);
+    const b = pool.run<string>('t', 'b'); // the pool itself keeps working
+    endpoints[endpoints.length - 1].answer('B');
+    expect(await b.promise).toBe('B');
+  });
+
+  it('treats a non-finite priority as 0 and keeps the queue order sane', async () => {
+    const { pool, endpoints } = fakePool(1);
+    const order: string[] = [];
+    pool.run('t', 'first');
+    const jobs = [pool.run('t', 'nan', { priority: NaN }), pool.run('t', 'hi', { priority: 5 }), pool.run('t', 'zero'), pool.run('t', 'inf', { priority: Infinity })];
+    jobs[2].setPriority(NaN);
+    for (let i = 0; i < 5; i++) { order.push(String(endpoints[0].last.payload)); endpoints[0].answer(1); }
+    expect(order).toEqual(['first', 'hi', 'nan', 'zero', 'inf']);
   });
 
   it('cancelAll and dispose reject everything and terminate workers', async () => {

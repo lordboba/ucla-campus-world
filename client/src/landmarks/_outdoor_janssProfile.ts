@@ -5,10 +5,10 @@ import type { XZ } from '../../../shared/types.ts';
 import { apportion, clamp, smoothstep } from './_outdoor_util.ts';
 
 /**
- * Number of steps on the real stairway. UCLA's published campus history gives Janss Steps 87 steps
- * (the commonly cited figure); OSM's step_count tags on the three flights only sum to 16 and are
- * ignored. data/facts/verified/ did not exist when this was written — re-check against the verified
- * fact file once it lands and pass `stepCount` to override if it differs.
+ * Number of steps on the real stairway: 87. Source: the UCLA Newsroom quote recorded in
+ * data/facts/candidates/student-life-core.json (fact "janss-steps-the-87": the stair was "initially
+ * dubbed the 87"). OSM's step_count tags on the three flights (5 + 6 + 5 = 16) are wrong and ignored.
+ * data/facts/verified/ did not exist when this was written; pass `stepCount` to override.
  */
 export const JANSS_STEP_COUNT = 87;
 /** Clear width between the side walls, metres (the real stair is roughly 80 ft wide; OSM carries no width). */
@@ -65,13 +65,16 @@ export interface JanssProfileOptions {
  *             (6 vertices for the real POI = 3 flights + 2 landings). A 2-vertex line is one flight.
  * @param groundAt terrain height (any consistent frame).
  */
-export function buildJanssProfile(line: ReadonlyArray<XZ>, groundAt: (x: number, z: number) => number, opts: JanssProfileOptions = {}): JanssProfile {
+export function buildJanssProfile(line: ReadonlyArray<XZ>, rawGroundAt: (x: number, z: number) => number, opts: JanssProfileOptions = {}): JanssProfile {
+  // a hole in the terrain must not turn every height into NaN
+  const groundAt = (x: number, z: number): number => { const y = rawGroundAt(x, z); return Number.isFinite(y) ? y : 0; };
   if (line.length < 2) throw new Error('Janss Steps: stair line needs at least 2 vertices');
-  const stepCount = Math.max(1, Math.round(opts.stepCount ?? JANSS_STEP_COUNT));
-  const width = opts.width ?? JANSS_DEFAULT_WIDTH;
-  const wallThickness = opts.wallThickness ?? 0.7;
-  const wallHeight = opts.wallHeight ?? 0.75;
-  const blend = opts.blend ?? 9;
+  const num = (v: number | undefined, dflt: number, lo: number, hi: number): number => (v !== undefined && Number.isFinite(v) ? clamp(v, lo, hi) : dflt);
+  const stepCount = Math.round(num(opts.stepCount, JANSS_STEP_COUNT, 1, 1000));
+  const width = num(opts.width, JANSS_DEFAULT_WIDTH, 2, 80);
+  const wallThickness = num(opts.wallThickness, 0.7, 0.1, 3);
+  const wallHeight = num(opts.wallHeight, 0.75, 0, 3);
+  const blend = num(opts.blend, 9, 0.5, 40);
 
   const bottom = line[0]!, top = line[line.length - 1]!;
   const length = Math.hypot(top[0] - bottom[0], top[1] - bottom[1]);
@@ -167,7 +170,7 @@ export function buildJanssProfile(line: ReadonlyArray<XZ>, groundAt: (x: number,
     return undefined;
   };
   /** Top of the raked side walls (follows the ramp, so it is continuous). */
-  const wallTopAtS = (s: number): number => rampAtS(s) + wallHeight;
+  const wallTopAtS = (s: number): number => rampAtS(s) + wallHeight + 0.09; // + coping
 
   const carveGround = (x: number, z: number, groundY: number): number => {
     const [s, t] = toLocal(x, z);

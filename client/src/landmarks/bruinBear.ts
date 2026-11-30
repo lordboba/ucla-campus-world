@@ -5,7 +5,7 @@ import type { Poi } from '../../../shared/types.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel } from './types.ts';
 import { addBear, addBearLow, BEAR_AUTHORED_X, BEAR_DIMENSIONS } from './_outdoor_bearShape.ts';
 import { Disposables, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
-import { pointInRing, rectRing, yawOf } from './_outdoor_util.ts';
+import { finiteGround, pointInRing, rectRing, yawOf } from './_outdoor_util.ts';
 
 export const BRUIN_BEAR_POI_ID = 'node/566579946';
 export const BRUIN_BEAR_FALLBACK_POS: [number, number] = [-93.4, 6.5];
@@ -30,16 +30,18 @@ function findBear(pois: Poi[]): Poi | undefined {
 export function createBruinBear(input: LandmarkInput, opts: BruinBearOptions = {}): BruinBearModel {
   const q = input.quality;
   const poi = findBear(input.pois);
-  const [cx, cz] = poi?.pos ?? BRUIN_BEAR_FALLBACK_POS;
-  const heading = opts.headingYaw ?? -Math.PI / 2;
+  const at = poi?.pos;
+  const [cx, cz] = at && Number.isFinite(at[0]) && Number.isFinite(at[1]) ? at : BRUIN_BEAR_FALLBACK_POS;
+  const heading = Number.isFinite(opts.headingYaw) ? opts.headingYaw! : -Math.PI / 2;
   // unit vector the bear faces (yaw 0 = -z)
   const fx = -Math.sin(heading), fz = -Math.cos(heading);
 
   const plinthL = 4.0, plinthW = 1.7, plinthH = 0.6, skirt = 0.8;
   let baseY = 0;
-  if (input.groundAt) {
-    baseY = input.groundAt(cx, cz);
-    for (const p of rectRing(cx, cz, plinthL / 2, plinthW / 2, fx, fz)) baseY = Math.max(baseY, input.groundAt(p[0], p[1]));
+  const ground = finiteGround(input.groundAt);
+  if (ground) {
+    baseY = ground(cx, cz);
+    for (const p of rectRing(cx, cz, plinthL / 2, plinthW / 2, fx, fz)) baseY = Math.max(baseY, ground(p[0], p[1]));
   }
 
   const res = new Disposables();

@@ -215,7 +215,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
   const D = DETAIL[site.quality];
   const frame = L.frame;
   const B = makeBuilders(frame, 512);
-  const sb = B.solid, db = B.decal, lb = B.line, gb = B.glass, tb = B.sign, atlas = B.atlas;
+  const sb = B.solid, db = B.decal, lb = B.line, mb = B.mark, tb = B.sign, atlas = B.atlas;
   const solids: LandmarkSolid[] = [];
   const grapple: [number, number, number][] = [];
   /** field (r, f) -> builder coordinates */
@@ -227,7 +227,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
 
   // ---- apron + playing surface ---------------------------------------------------------------------------
   const apron = (site.footprint && site.footprint.length >= 3 ? site.footprint : L.siteRing).map(q => frame.toLocal(q[0], q[1]));
-  sb.poly(apron, 0, C.apron);
+  db.poly(apron, 0.02, C.apron);
   const extra: THREE.Object3D[] = [];
   const extraDisposables: { dispose(): void }[] = [];
   const outline = boundaryRF(0, D.fenceSeg, D.arcSeg);
@@ -241,14 +241,14 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
     const fg = new GeomBuilder(true); fg.frame = frame;
     fg.quad(p(rMin, fy, fMax - span), p(rMin + span, fy, fMax - span), p(rMin + span, fy, fMax), p(rMin, fy, fMax), 0xffffff);
     const geo = fg.build();
-    const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4, side: THREE.DoubleSide });
+    const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = `${JACKIE_ROBINSON_ID}-field`; mesh.matrixAutoUpdate = false;
     extra.push(mesh); extraDisposables.push(geo, mat, tex);
   } else {
     // No canvas (unit tests / headless): flat colours with the same footprint.
-    db.poly(outline.map(q => [q[0], -q[1]] as XZ), fy, C.track);
-    lb.poly(boundaryRF(BASEBALL.warningTrack, D.fenceSeg, D.arcSeg).map(q => [q[0], -q[1]] as XZ), fy + 0.01, C.grassA);
+    lb.poly(outline.map(q => [q[0], -q[1]] as XZ), fy, C.track);
+    mb.poly(boundaryRF(BASEBALL.warningTrack, D.fenceSeg, D.arcSeg).map(q => [q[0], -q[1]] as XZ), fy + 0.01, C.grassA);
   }
 
   // ---- diamond furniture: mound, bases, plate, lines ----------------------------------------------------
@@ -256,10 +256,10 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
   sb.cyl(0, -BASEBALL.moundCentre, fy, fy + BASEBALL.moundHeight, BASEBALL.moundRadius, 0.9, D.moundSeg, C.dirt);
   sb.box(0, fy + BASEBALL.moundHeight, -(BASEBALL.moundDistance + 0.076), 0.61, 0.04, 0.152, C.white);
   for (const [r, f] of [[b, b], [0, 2 * b], [-b, b]] as const) sb.box(r, fy, -f, 0.38, 0.09, 0.38, C.white, Math.PI / 4);
-  lb.poly([[0, 0], [0.216, -0.216], [0.216, -0.432], [-0.216, -0.432], [-0.216, -0.216]], ly, C.white);
+  mb.poly([[0, 0], [0.216, -0.216], [0.216, -0.432], [-0.216, -0.432], [-0.216, -0.216]], ly, C.white);
   for (const s of [-1, 1]) {
-    lb.strip([[s * 0.35, -0.35], [s * SQ * sp, -SQ * sp]], ly, 0.11, C.white);
-    lb.strip([[s * 0.46, -1.13], [s * 1.68, -1.13], [s * 1.68, 0.7], [s * 0.46, 0.7]], ly, 0.07, C.white, true);
+    mb.strip([[s * 0.35, -0.35], [s * SQ * sp, -SQ * sp]], ly, 0.11, C.white);
+    mb.strip([[s * 0.46, -1.13], [s * 1.68, -1.13], [s * 1.68, 0.7], [s * 0.46, 0.7]], ly, 0.07, C.white, true);
     // foul pole with its screen
     const pr = s * SQ * sp, pf = SQ * sp;
     sb.cyl(pr, -pf, 0, 13, 0.16, 0.12, 6, C.yellow);
@@ -274,7 +274,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
   for (let i = 0; i < fencePts.length - 1; i++) {
     const a = fencePts[i], c = fencePts[i + 1];
     sb.quad(p(a[0], 0, a[1]), p(c[0], 0, c[1]), p(c[0], fh, c[1]), p(a[0], fh, a[1]), i & 1 ? C.fence : C.pad);
-    lb.quad(p(a[0] * 0.9995, fh - 0.16, a[1] * 0.9995), p(c[0] * 0.9995, fh - 0.16, c[1] * 0.9995), p(c[0] * 0.9995, fh, c[1] * 0.9995), p(a[0] * 0.9995, fh, a[1] * 0.9995), C.yellow);
+    mb.quad(p(a[0] * 0.9995, fh - 0.16, a[1] * 0.9995), p(c[0] * 0.9995, fh - 0.16, c[1] * 0.9995), p(c[0] * 0.9995, fh, c[1] * 0.9995), p(a[0] * 0.9995, fh, a[1] * 0.9995), C.yellow);
     solids.push(wallSolid(zone(a[0], a[1]), zone(c[0], c[1]), 0.5, 0, fh));
   }
   for (const m of L.markers) {
@@ -323,7 +323,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
     if (a.e > 0.3 || c.e > 0.3) solids.push(wallSolid(za, zc, 0.5, 0, (topH + 1.1) * Math.max(a.e, c.e)));
     if (a.arc && c.arc) {
       // backstop: net on tall posts, roof canopy over the upper rows
-      gb.quad(SP(a, 0.05, STAND_WALL), SP(c, 0.05, STAND_WALL), SP(c, 0.05, 9.5), SP(a, 0.05, 9.5), C.net);
+      for (const ny of [3.4, 5.4, 7.4, 9.4]) sb.beam(SP(a, 0.05, ny), SP(c, 0.05, ny), 0.05, C.net);
       sb.beam(SP(a, 0.05, 0), SP(a, 0.05, 9.5), 0.16, C.dark);
       solids.push(wallSolid(zone(a.r, a.f), zone(c.r, c.f), 0.3, 0, 9.5));
       sb.quad(SP(a, 4.5, 12.4), SP(c, 4.5, 12.4), SP(c, STAND_DEPTH + 1.2, 11.2), SP(a, STAND_DEPTH + 1.2, 11.2), C.roof);
@@ -338,7 +338,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
   }
   // press box behind home plate, under the canopy
   sb.box(0, topH - 0.6, BASEBALL.backstop + STAND_DEPTH - 2.6, 18, 3.4, 4.4, C.wall, 0, true);
-  lb.panel(0, BASEBALL.backstop + STAND_DEPTH - 4.8, topH + 0.5, topH + 2.2, 17, 0, -1, 0x23364a, undefined, 0.03);
+  mb.panel(0, BASEBALL.backstop + STAND_DEPTH - 4.8, topH + 0.5, topH + 2.2, 17, 0, -1, 0x23364a, undefined, 0.03);
   tb.panel(0, BASEBALL.backstop + STAND_DEPTH + 0.3, topH - 1.4, topH + 0.6, 22, 0, 1, 0xffffff, atlas.text('JACKIE ROBINSON STADIUM', 500, 46, { color: '#f6f6f0', bg: '#1f4f8a' }), 0.06);
 
   // ---- dugouts ----------------------------------------------------------------------------------------------
@@ -347,7 +347,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
     const r = s * (SQ * sm + SQ * o), f = SQ * sm - SQ * o;
     const rot = s === 1 ? -Math.PI / 4 : Math.PI / 4;
     sb.box(r, 0, -f, 18, 2.3, 3.2, C.dugout, rot, false, C.dark);
-    lb.panel(r, -f, 0.25, 1.9, 17, -s * SQ, -SQ, 0x121820, undefined, 1.63);
+    mb.panel(r, -f, 0.25, 1.9, 17, -s * SQ, -SQ, 0x121820, undefined, 1.63);
     solids.push(boxSolid(frame, r, -f, 18, 3.2, 0, 2.3, rot));
   }
 

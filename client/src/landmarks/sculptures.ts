@@ -7,10 +7,10 @@ import type { Poi, XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } from './types.ts';
 import { Disposables, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
-import { isSculpturePoi, sculptureFor, type SculptureMaterial, type SculptureSpec } from './_outdoor_sculptureParams.ts';
-import { byQuality, makeRng, rectRing, yawOf } from './_outdoor_util.ts';
+import { arrangeSculptures, isSculpturePoi, sculptureFor, type SculptureMaterial, type SculptureSpec } from './_outdoor_sculptureParams.ts';
+import { byQuality, finiteGround, makeRng, rectRing, yawOf } from './_outdoor_util.ts';
 
-export { isSculpturePoi, sculptureFor, sculpturePlaqueText, sculptureMaterial, SCULPTURE_FORMS } from './_outdoor_sculptureParams.ts';
+export { arrangeSculptures, isSculpturePoi, sculptureFor, sculpturePlaqueText, sculptureMaterial, SCULPTURE_FORMS } from './_outdoor_sculptureParams.ts';
 export type { SculptureForm, SculptureMaterial, SculptureSpec } from './_outdoor_sculptureParams.ts';
 
 /** POIs that have their own dedicated model and are skipped by default. */
@@ -19,6 +19,7 @@ export const SCULPTURE_DEFAULT_EXCLUDE: ReadonlyArray<string> = ['node/566579946
 export interface SculpturePlaque { id: string; text: string; pos: [number, number, number]; facing: number; }
 
 export interface SculptureGardenModel extends LandmarkModel {
+  /** The pieces as built: sculptureFor(poi) for every POI, after arrangeSculptures (row alignment / overlap shrink). */
   specs: SculptureSpec[];
   /** One plaque per piece (the LandmarkModel.plaque field is the first of these). */
   plaques: SculpturePlaque[];
@@ -170,9 +171,10 @@ function addForm(mesh: OutdoorMesh, spec: SculptureSpec, m: THREE.Matrix4, q: Qu
 export function createSculptureGarden(input: LandmarkInput, opts: SculptureGardenOptions = {}): SculptureGardenModel {
   const q = input.quality;
   const exclude = new Set(opts.exclude ?? SCULPTURE_DEFAULT_EXCLUDE);
-  const pois: Poi[] = input.pois.filter((p) => isSculpturePoi(p) && !exclude.has(p.id));
-  const specs = pois.map(sculptureFor);
-  const ground = input.groundAt ?? (() => 0);
+  const pois: Poi[] = input.pois.filter((p) => isSculpturePoi(p) && !exclude.has(p.id) && Number.isFinite(p.pos[0]) && Number.isFinite(p.pos[1]));
+  // per-POI specs, then the garden-level pass (reliefs in a row stand side by side, overlaps shrink)
+  const specs = arrangeSculptures(pois.map(sculptureFor));
+  const ground = finiteGround(input.groundAt) ?? (() => 0);
 
   const res = new Disposables();
   const meshes: Record<SculptureMaterial, OutdoorMesh> = { bronze: new OutdoorMesh(), steel: new OutdoorMesh(), stone: new OutdoorMesh() };

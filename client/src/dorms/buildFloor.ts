@@ -129,6 +129,8 @@ function makeAtlas(labels: string[]): Atlas {
 // ------------------------------------------------------------------ builder
 
 const lightCount: Record<QualityPreset, number> = { phone: 0, laptop: 3, desktop: 5 };
+/** Furniture kinds with at least this many items on a floor get their own InstancedMesh. */
+const INSTANCE_MIN = 24;
 
 export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: QualityPreset, opts: BuildFloorOptions = {}): DormFloorBuild {
   const floor = layout.floors[floorIndex];
@@ -154,7 +156,7 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
       shell.quad(xs[i], 0, zs[j + 1], xs[i + 1], 0, zs[j + 1], xs[i + 1], 0, zs[j], xs[i], 0, zs[j], 0, 1, 0, col, 0,
         sh(i, j + 1) * k, sh(i + 1, j + 1) * k, sh(i + 1, j) * k, sh(i, j) * k);
     }
-    ceil.quad(r.x0, H, r.z0, r.x1, H, r.z0, r.x1, H, r.z1, r.x0, H, r.z1, 0, -1, 0, CEIL_COL, 0, 0.8, 0.8, 0.8, 0.8);
+    ceil.quad(r.x0, H, r.z0, r.x1, H, r.z0, r.x1, H, r.z1, r.x0, H, r.z1, 0, -1, 0, CEIL_COL, 0, 1, 1, 1, 1);
     if (room.kind === 'corridor') {
       // carpet runner stripe
       const horiz = r.x1 - r.x0 > r.z1 - r.z0;
@@ -347,37 +349,14 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
   }
   const owned: THREE.BufferGeometry[] = [shellGeo, ceilGeo, decalGeo];
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-  if (quality === 'phone') {
-    // bake every instance into one static mesh: a single draw call
-    const merged = new Geo();
-    const v = new THREE.Vector3(), nrm = new THREE.Vector3();
-    for (const [kind, list] of byKind) {
-      const proto = furniturePrototype(kind);
-      const P = proto.getAttribute('position'), N = proto.getAttribute('normal'), Cc = proto.getAttribute('color'), I = proto.getIndex()!;
-      for (const it of list) {
-        q.setFromAxisAngle(up, it.rot); m4.compose(pos.set(it.x, it.y, it.z), q, scl.set(it.w, it.h, it.d));
-        col.set(it.tint);
-        const base = merged.vertexCount;
-        for (let i = 0; i < P.count; i++) {
-          v.fromBufferAttribute(P, i).applyMatrix4(m4);
-          nrm.fromBufferAttribute(N, i).applyQuaternion(q);
-          const a = Cc.getW(i);
-          merged.pos.push(v.x, v.y, v.z); merged.nor.push(nrm.x, nrm.y, nrm.z);
-          merged.col.push(Cc.getX(i) * (1 - a + a * col.r), Cc.getY(i) * (1 - a + a * col.g), Cc.getZ(i) * (1 - a + a * col.b), 0);
-        }
-        for (let i = 0; i < I.count; i++) merged.idx.push(base + I.getX(i));
-      }
-    }
-    if (merged.vertexCount) {
-      const g = merged.build();
-      owned.push(g);
-      const mesh = new THREE.Mesh(g, lit);
-      mesh.name = 'furniture'; mesh.matrixAutoUpdate = false;
-      group.add(mesh); drawCalls++; triangles += merged.idx.length / 3;
-    }
-  } else {
-    for (const [kind, list] of byKind) {
-      const proto = furniturePrototype(kind);
+  // Kinds with many instances are instanced; everything else (and, on 'phone', everything) is baked
+  // into ONE static mesh so a floor stays at roughly a dozen draw calls.
+  const minInstances = quality === 'phone' ? Infinity : INSTANCE_MIN;
+  const merged = new Geo();
+  const v = new THREE.Vector3(), nrm = new THREE.Vector3();
+  for (const [kind, list] of byKind) {
+    const proto = furniturePrototype(kind);
+    if (list.length >= minInstances) {
       const mesh = new THREE.InstancedMesh(proto, lit, list.length);
       mesh.name = `furniture:${kind}`;
       list.forEach((it, i) => {
@@ -389,12 +368,34 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
       mesh.computeBoundingSphere();
       mesh.matrixAutoUpdate = false;
       group.add(mesh); drawCalls++; triangles += (proto.getIndex()!.count / 3) * list.length;
+      continue;
     }
+    const P = proto.getAttribute('position'), N = proto.getAttribute('normal'), Cc = proto.getAttribute('color'), I = proto.getIndex()!;
+    for (const it of list) {
+      q.setFromAxisAngle(up, it.rot); m4.compose(pos.set(it.x, it.y, it.z), q, scl.set(it.w, it.h, it.d));
+      col.set(it.tint);
+      const base = merged.vertexCount;
+      for (let i = 0; i < P.count; i++) {
+        v.fromBufferAttribute(P, i).applyMatrix4(m4);
+        nrm.fromBufferAttribute(N, i).applyQuaternion(q);
+        const a = Cc.getW(i);
+        merged.pos.push(v.x, v.y, v.z); merged.nor.push(nrm.x, nrm.y, nrm.z);
+        merged.col.push(Cc.getX(i) * (1 - a + a * col.r), Cc.getY(i) * (1 - a + a * col.g), Cc.getZ(i) * (1 - a + a * col.b), 0);
+      }
+      for (let i = 0; i < I.count; i++) merged.idx.push(base + I.getX(i));
+    }
+  }
+  if (merged.vertexCount) {
+    const g = merged.build();
+    owned.push(g);
+    const mesh = new THREE.Mesh(g, lit);
+    mesh.name = 'furniture'; mesh.matrixAutoUpdate = false;
+    group.add(mesh); drawCalls++; triangles += merged.idx.length / 3;
   }
 
   // ---- lights: fixed count per preset so switching floors never recompiles shaders
   const lights: THREE.Light[] = [];
-  const hemi = new THREE.HemisphereLight(0xfff4e2, 0x9a8a78, quality === 'phone' ? 2.6 : 2.2);
+  const hemi = new THREE.HemisphereLight(0xfff4e2, 0xcbbda8, quality === 'phone' ? 2.6 : 2.2);
   const sun = new THREE.DirectionalLight(0xfff0d8, 0.9);
   sun.position.set(layout.width * 0.3, 10, layout.depth * 2);
   sun.target.position.set(layout.width * 0.5, 0, layout.depth * 0.5);
@@ -406,8 +407,8 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
     for (const kind of prio) for (const room of floor.rooms) if (room.kind === kind && spots.length < want) spots.push({ x: (room.rect.x0 + room.rect.x1) / 2, z: (room.rect.z0 + room.rect.z1) / 2 });
     for (let i = 0; spots.length < want; i++) spots.push({ x: (layout.width * (i + 1)) / (want + 1), z: layout.depth / 2 });
     for (const s of spots) {
-      const p = new THREE.PointLight(0xffd9a6, 14, 11, 1.6);
-      p.position.set(s.x, H - 0.4, s.z);
+      const p = new THREE.PointLight(0xffd9a6, 4.5, 14, 1.2);
+      p.position.set(s.x, H - 0.9, s.z);
       group.add(p); lights.push(p);
     }
   }

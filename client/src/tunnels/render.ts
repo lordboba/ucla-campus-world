@@ -25,9 +25,9 @@ export interface TunnelQuality {
 }
 
 export const TUNNEL_QUALITY: Record<QualityPreset, TunnelQuality> = {
-  phone: { lights: 2, steam: 0, loadRadius: 90, unloadRadius: 130, fogDensity: 0.03, signPx: 150, textureSize: 256, anisotropy: 1 },
-  laptop: { lights: 4, steam: 36, loadRadius: 130, unloadRadius: 180, fogDensity: 0.024, signPx: 220, textureSize: 512, anisotropy: 4 },
-  desktop: { lights: 6, steam: 72, loadRadius: 180, unloadRadius: 240, fogDensity: 0.02, signPx: 300, textureSize: 512, anisotropy: 8 },
+  phone: { lights: 2, steam: 0, loadRadius: 80, unloadRadius: 120, fogDensity: 0.036, signPx: 150, textureSize: 256, anisotropy: 1 },
+  laptop: { lights: 4, steam: 36, loadRadius: 110, unloadRadius: 160, fogDensity: 0.03, signPx: 220, textureSize: 512, anisotropy: 4 },
+  desktop: { lights: 6, steam: 72, loadRadius: 150, unloadRadius: 210, fogDensity: 0.026, signPx: 300, textureSize: 512, anisotropy: 8 },
 };
 
 export const FOG_COLOR = 0x06090b;
@@ -50,19 +50,23 @@ function concreteTexture(kind: 'wall' | 'floor', size: number, anisotropy: numbe
   c.width = c.height = size;
   const g = c.getContext('2d')!;
   const r = rng(kind === 'wall' ? 11 : 29);
-  g.fillStyle = kind === 'wall' ? '#8f8a80' : '#6f6c66';
+  g.fillStyle = kind === 'wall' ? '#9a958a' : '#77736c';
   g.fillRect(0, 0, size, size);
-  // mottling
-  for (let i = 0; i < size * 6; i++) {
-    const x = r() * size, y = r() * size, s = 2 + r() * size * 0.06;
-    const v = r();
-    g.fillStyle = v < 0.5 ? `rgba(0,0,0,${0.02 + r() * 0.035})` : `rgba(255,250,235,${0.015 + r() * 0.03})`;
-    g.beginPath(); g.ellipse(x, y, s, s * (0.4 + r() * 0.8), r() * Math.PI, 0, Math.PI * 2); g.fill();
+  // soft mottling (large, low-contrast clouds)
+  for (let i = 0; i < 70; i++) {
+    const x = r() * size, y = r() * size, s = size * (0.06 + r() * 0.16);
+    const grad = g.createRadialGradient(x, y, 0, x, y, s);
+    const dark = r() < 0.55;
+    grad.addColorStop(0, dark ? `rgba(20,22,20,${0.05 + r() * 0.06})` : `rgba(255,248,230,${0.03 + r() * 0.05})`);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad;
+    // draw wrapped so the tile repeats without seams
+    for (const ox of [-size, 0, size]) for (const oy of [-size, 0, size]) g.fillRect(x - s + ox, y - s + oy, 2 * s, 2 * s);
   }
   // grain
   const img = g.getImageData(0, 0, size, size), d = img.data;
   for (let i = 0; i < d.length; i += 4) {
-    const n = (r() - 0.5) * 22;
+    const n = (r() - 0.5) * 16;
     d[i] += n; d[i + 1] += n; d[i + 2] += n;
   }
   g.putImageData(img, 0, 0);
@@ -81,14 +85,14 @@ function concreteTexture(kind: 'wall' | 'floor', size: number, anisotropy: numbe
       g.fillStyle = 'rgba(0,0,0,0.35)';
       g.beginPath(); g.arc(((k % 4) + 0.5) * (size / 4), (Math.floor(k / 4) + 0.5) * (size / 2), size / 110, 0, Math.PI * 2); g.fill();
     }
-    for (let k = 0; k < 9; k++) {
-      const x = r() * size, len = size * (0.15 + r() * 0.5), w = 2 + r() * size * 0.035;
+    for (let k = 0; k < 5; k++) {
+      const x = r() * size, len = size * (0.12 + r() * 0.3), w = 3 + r() * size * 0.03;
       const grad = g.createLinearGradient(0, 0, 0, len);
       const rust = r() < 0.4;
-      grad.addColorStop(0, rust ? 'rgba(96,52,20,0.34)' : 'rgba(10,14,12,0.3)');
+      grad.addColorStop(0, rust ? 'rgba(96,52,20,0.2)' : 'rgba(10,14,12,0.16)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       g.fillStyle = grad;
-      g.save(); g.translate(x, r() * size * 0.5); g.fillRect(-w / 2, 0, w, len); g.restore();
+      g.save(); g.translate(x, Math.round(r() * 4) * (size / 4)); g.fillRect(-w / 2, 0, w, len); g.restore();
     }
   } else {
     // worn slab: cracks, dark damp patches, an expansion joint
@@ -175,27 +179,34 @@ function drawSign(g: CanvasRenderingContext2D, s: SignSpec, slot: AtlasSlot): vo
     ink = '#efe9d2';
   } else if (s.style === 'notice') {
     g.fillStyle = '#d8cf9a'; g.fillRect(x, y, w, h);
-    g.fillStyle = '#b3261e'; g.fillRect(x, y, w, h * 0.2);
     g.strokeStyle = '#2b2b2b'; g.lineWidth = Math.max(2, h * 0.012); g.strokeRect(x + 1, y + 1, w - 2, h - 2);
     ink = '#1c1c1c';
   }
   const n = s.lines.length;
-  const padX = w * 0.06, top = s.style === 'notice' ? 0 : h * 0.1, bottom = h * (s.style === 'notice' ? 0.06 : 0.1);
+  const notice = s.style === 'notice';
+  const padX = w * 0.06, top = notice ? 0 : h * 0.1, bottom = h * (notice ? 0.05 : 0.1);
   const lineH = (h - top - bottom) / n;
+  if (notice) { g.fillStyle = '#b3261e'; g.fillRect(x, y, w, lineH); }
   g.textBaseline = 'middle'; g.textAlign = 'center';
+  const font = (p: number, header: boolean): string => `${notice && !header ? '600' : '800'} ${p}px "Arial Narrow", "Helvetica Neue", Arial, sans-serif`;
+  // one size for all body lines: the largest that fits the longest of them
+  let bodyPx = Math.floor(lineH * 0.74);
+  for (let i = notice ? 1 : 0; i < n; i++) {
+    const text = s.lines[i].replace(/^↑\s*/, '');
+    const arrowW = s.lines[i].startsWith('↑') ? bodyPx * 0.9 : 0;
+    g.font = font(bodyPx, false);
+    const tw = g.measureText(text).width, avail = w - 2 * padX - arrowW;
+    if (tw > avail) bodyPx = Math.max(6, Math.floor((bodyPx * avail) / tw));
+  }
   for (let i = 0; i < n; i++) {
     let text = s.lines[i];
     const arrow = text.startsWith('↑');
     if (arrow) text = text.replace(/^↑\s*/, '');
-    const header = s.style === 'notice' && i === 0;
-    let px = Math.floor(lineH * (header ? 0.62 : 0.74));
-    const font = (p: number): string => `${s.style === 'notice' && !header ? '600' : '800'} ${p}px "Arial Narrow", "Helvetica Neue", Arial, sans-serif`;
-    g.font = font(px);
+    const header = notice && i === 0;
+    const px = header ? Math.floor(lineH * 0.62) : bodyPx;
+    g.font = font(px, header);
     const arrowW = arrow ? px * 0.9 : 0;
-    const avail = w - 2 * padX - arrowW;
-    const tw = g.measureText(text).width;
-    if (tw > avail) { px = Math.max(6, Math.floor((px * avail) / tw)); g.font = font(px); }
-    const width = Math.min(avail, g.measureText(text).width);
+    const width = g.measureText(text).width;
     const cy = y + top + lineH * (i + 0.5), cx = x + w / 2 + arrowW / 2;
     g.fillStyle = header ? '#ffffff' : ink;
     g.fillText(text, cx, cy);
@@ -466,7 +477,7 @@ export class LightPool {
   private time = 0;
   private scratch: Lamp[] = [];
   /** Scales the pooled lights (static geometry already has its light baked in). */
-  gain = 4.5;
+  gain = 2.5;
 
   constructor(scene: THREE.Scene, count: number) {
     for (let i = 0; i < count; i++) {
@@ -475,7 +486,7 @@ export class LightPool {
       scene.add(light);
       this.slots.push({ light, lamp: null, target: null, level: 0 });
     }
-    this.lantern = new THREE.PointLight(0xffe2b8, 2.4, 9, 2);
+    this.lantern = new THREE.PointLight(0xffe2b8, 1.3, 8, 2);
     scene.add(this.lantern);
   }
 

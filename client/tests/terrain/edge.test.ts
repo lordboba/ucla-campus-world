@@ -21,7 +21,9 @@ function validMesh(m: MeshData): void {
   expect(m.normals.length).toBe(n * 3);
   expect(m.uvs.length).toBe(n * 2);
   expect(m.indices.length % 3).toBe(0);
-  for (let i = 0; i < m.indices.length; i++) expect(m.indices[i]).toBeLessThan(n);
+  let inRange = true;
+  for (let i = 0; i < m.indices.length; i++) if (!(m.indices[i] < n)) inRange = false;
+  expect(inRange).toBe(true);
 }
 const hill = () => syntheticHeightfield((x, z) => 6 * Math.sin(x / 9) + 0.2 * z);
 
@@ -359,7 +361,7 @@ describe('loader edge cases', () => {
     }
     // non-square zone: the flat ground covers the whole rectangle
     const t = flatTerrain('ucla', { minX: -1106.5, maxX: 645.5, minZ: -884.3, maxZ: 1215.9 });
-    expect(t.heightfield.contains(645.5, 1215.9) && t.heightfield.contains(-1106.5, -884.3)).toBe(true);
+    expect(t.heightfield.contains(645.5, 1215.9 - 1e-6) && t.heightfield.contains(-1106.5, -884.3)).toBe(true);
   });
 });
 

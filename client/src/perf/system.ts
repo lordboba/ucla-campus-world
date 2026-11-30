@@ -34,6 +34,8 @@ export class PerfSystem {
   readonly overlay: PerfOverlay;
   private current: QualitySettings;
   private lastFrameAt = -1;
+  private ready = false;
+  private dpr: number;
   private readonly now: () => number;
 
   constructor(readonly renderer: THREE.WebGLRenderer, private readonly opts: PerfSystemOptions) {
@@ -41,15 +43,19 @@ export class PerfSystem {
     this.now = opts.now ?? (() => performance.now());
     applyRendererSettings(renderer, this.current);
     this.post = new PostPipeline(renderer, this.current, opts.post);
+    this.dpr = opts.devicePixelRatio ?? currentDpr();
     this.monitor = new PerfMonitor(this.current, {
-      devicePixelRatio: opts.devicePixelRatio ?? (typeof window !== 'undefined' ? window.devicePixelRatio : 1) ?? 1,
+      devicePixelRatio: this.dpr,
       info: renderer.info,
       drs: opts.drs,
       getPostStatus: () => this.post.getStatus(),
-      onPixelRatio: (r) => { this.post.setPixelRatio(r); this.opts.onPixelRatio?.(r); },
+      // not forwarded during construction: the integrator's handler typically touches `game.perf`, which is
+      // not assigned yet at that point
+      onPixelRatio: (r) => { this.post.setPixelRatio(r); if (this.ready) this.opts.onPixelRatio?.(r); },
       onSuggestDowngrade: (cur, lower) => this.opts.onSuggestDowngrade?.(cur, lower),
     });
     this.overlay = createPerfOverlay(() => this.monitor.getReport(), { parent: opts.overlayParent, toggleKey: opts.overlayKey, visible: opts.overlay });
+    this.ready = true;
   }
 
   get settings(): QualitySettings { return this.current; }
@@ -61,7 +67,8 @@ export class PerfSystem {
     this.current = cloneSettings(settings);
     applyRendererSettings(this.renderer, this.current);
     this.post.setSettings(this.current);
-    this.monitor.setSettings(this.current, devicePixelRatio);
+    if (devicePixelRatio !== undefined) this.dpr = devicePixelRatio;
+    this.monitor.setSettings(this.current, this.dpr);
   }
 
   /** Scene switch. Also forgets frame-time history so the loading hitch is not held against the new scene. */
@@ -71,7 +78,14 @@ export class PerfSystem {
   }
 
   /** Canvas CSS size changed (call after renderer.setSize(w, h, false)). */
-  setSize(width: number, height: number): void { this.post.setSize(width, height); }
+  setSize(width: number, height: number): void {
+    this.post.setSize(width, height);
+    // window moved to another monitor / browser zoom: the native ratio caps the preset maximum
+    if (this.opts.devicePixelRatio === undefined) {
+      const dpr = currentDpr();
+      if (dpr !== this.dpr) { this.dpr = dpr; this.monitor.setSettings(this.current, dpr); }
+    }
+  }
 
   /** Render the frame through the chain and account for it. `dt` in seconds (only used by time-based passes). */
   render(dt = 1 / 60): void {
@@ -87,10 +101,16 @@ export class PerfSystem {
   getPostStatus(): PostStatus { return this.post.getStatus(); }
 
   dispose(): void {
+    this.ready = false;
     this.overlay.dispose();
     this.post.dispose();
     this.renderer.info.autoReset = true;
   }
+}
+
+function currentDpr(): number {
+  const d = typeof window !== 'undefined' ? window.devicePixelRatio : 1;
+  return Number.isFinite(d) && d > 0 ? d : 1;
 }
 
 /** Read the navigator fields `detectPreset` uses (browser only; safe when APIs are missing). */

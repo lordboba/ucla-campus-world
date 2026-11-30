@@ -121,6 +121,12 @@ CampusSample campusSample(float tile, vec2 uvM, vec2 dUdx, vec2 dUdy) {
   return s;
 }
 
+// Sky colour seen along a reflected ray (the scene has no environment map; glass and wet ground use this).
+vec3 campusSky(vec3 R) {
+  vec3 sky = R.y > 0.0 ? mix(uSkyHorizon, uSkyZenith, pow(R.y, 0.5)) : uSkyHorizon * mix(0.5, 0.22, min(1.0, -R.y * 3.0));
+  return sky + uSkyHorizon * 0.7 * pow(max(dot(R, uSunDir), 0.0), 12.0) * (1.0 - uNight);
+}
+
 #ifdef CAMPUS_FACADE
 // Signed distance (m) to a w x h opening measured from its lower-left corner; optional semicircular head.
 float campusWinSdf(vec2 p, vec2 sz, bool arched) {
@@ -268,12 +274,12 @@ if (cStyle > -0.5) {
             float e = min(min(bp.x, 1.0 - bp.x) * bay, min(bp.y, 1.0 - bp.y) * flH);
             rc *= 0.7 + 0.3 * smoothstep(0.0, 0.7, e);
           } else if (tt.x <= t) {
-            // side wall: skirting board, a side door and a picture give the parallax something to slide past
+            // side wall: skirting board, dado rail, panel joints and a side door give the parallax something to slide past
             rc = wallC * 0.74;
             float sz = hp.z / D;
             if (hp.y < 0.12) rc *= 0.45;
             else if (sz > 0.42 && sz < 0.7 && hp.y < flH * 0.62) rc = vec3(0.32, 0.21, 0.12) * ((sz > 0.44 && sz < 0.68 && hp.y < flH * 0.6) ? 1.0 : 0.5);
-            else if (sz > 0.12 && sz < 0.3 && abs(hp.y - flH * 0.55) < flH * 0.1) rc = 0.5 + 0.4 * cos(6.2832 * (hBack * 5.0 + vec3(0.0, 0.33, 0.67)));
+            else rc *= (0.86 + 0.14 * step(0.07, fract(hp.z / 0.75))) * (abs(hp.y - 0.95) < 0.035 ? 0.7 : 1.0);   // panel joints, dado rail
             rc *= 0.78 + 0.22 * smoothstep(0.0, 0.7, min(hp.y, flH - hp.y));
           } else if (dd.y > 0.0) {
             rc = vec3(0.52) * (0.88 + 0.12 * step(0.08, fract(hp.z / 0.6)) * step(0.08, fract(hp.x / 0.6)));
@@ -302,7 +308,7 @@ if (cStyle > -0.5) {
             if (hit) { rc = wallC * vec3(0.16, 0.14, 0.13); hp.z = zf; glow = 0.0; }
           }
           float dz01 = hp.z / D;
-          vec3 inter = rc * (mix(uSkyHorizon, vec3(dot(uSkyHorizon, vec3(0.3, 0.5, 0.2))), 0.6) * 0.36 * mix(1.0, 0.2, dz01) + lit * lightC * (1.1 - 0.5 * dz01)) + glow * lit * lightC * 2.4;
+          vec3 inter = rc * (mix(uSkyHorizon, vec3(dot(uSkyHorizon, vec3(0.3, 0.5, 0.2))), 0.6) * 0.36 * mix(1.0, 0.2, dz01) + lit * lightC * (0.95 - 0.4 * dz01) * mix(0.6, 1.0, clamp(hp.y / flH, 0.0, 1.0))) + glow * lit * lightC * 2.2;
           wDiff = vec3(0.012);
           if (wq.y > wsz.y * (1.0 - blindFrac)) {                    // blinds: lit from outside, glow when the room is lit
             float slat = 1.0 - 0.16 * step(0.5, fract(wq.y / 0.07)) * clamp(1.5 - pw / 0.025, 0.0, 1.0);
@@ -314,9 +320,9 @@ if (cStyle > -0.5) {
           float F = 0.04 + 0.96 * pow(1.0 - min(d.z, 1.0), 5.0);
           vec3 R = reflect(cV, cN);
           R = normalize(R + cT * (hTx - 0.5) * 0.09 + cB * (campusHash(col, row, seed, 11.0) - 0.5) * 0.06);
-          vec3 sky = R.y > 0.0 ? mix(uSkyHorizon, uSkyZenith, pow(R.y, 0.5)) : uSkyHorizon * mix(0.5, 0.22, min(1.0, -R.y * 3.0));
-          sky += uSkyHorizon * 0.7 * pow(max(dot(R, uSunDir), 0.0), 12.0) * (1.0 - uNight);
-          wEmit = inter * (1.0 - F) * vec3(0.86, 0.93, 0.9) + sky * (F + 0.035);
+          vec3 sky = campusSky(R);
+          // curtain-wall glazing is tinted and coated: less see-through, more mirror
+          wEmit = inter * (1.0 - F) * vec3(0.86, 0.93, 0.9) * (curtain ? 0.5 : 1.0) + sky * (F + (curtain ? 0.12 : 0.035));
           wRough = 0.06;
           if (bar) { wDiff = mix(wDiff, frameCol, thin); wEmit *= 1.0 - thin; wRough = mix(wRough, 0.5, thin); }
         }
@@ -325,8 +331,10 @@ if (cStyle > -0.5) {
         if (sd > -fw) { wDiff = frameCol; wRough = 0.5; }
         else {
           bool blind = wp.y > wsz.y * (1.0 - blindFrac);
-          wDiff = blind ? vec3(0.4, 0.39, 0.36) : vec3(0.02, 0.03, 0.04);
-          wEmit = mix(uSkyHorizon, uSkyZenith, 0.35) * (0.16 + 0.14 * hTx) + lit * lightC * (blind ? 0.5 : 0.85);
+          bool bar = abs(wp.x - 0.5 * wsz.x) < 0.03 && pw < 0.04;
+          wDiff = bar ? frameCol : (blind ? vec3(0.4, 0.39, 0.36) : vec3(0.02, 0.03, 0.04));
+          float grad = 0.55 + 0.6 * clamp(wp.y / wsz.y, 0.0, 1.0);          // brighter sky toward the top of the pane
+          wEmit = bar ? vec3(0.0) : mix(uSkyHorizon, uSkyZenith, 0.35) * (0.14 + 0.12 * hTx) * grad + lit * lightC * (blind ? 0.5 : 0.85);
         }
 #endif
         float litFrac = min(1.0, uNight * 0.73);
@@ -388,6 +396,13 @@ diffuseColor.rgb *= mix(cAlb, wDiff, wMask);
 cRough = mix(cRough, wRough, wMask);
 vec3 cEmit = wEmit * wMask;
 vec3 cWorldN = normalize(cN + cPert * (1.0 - wMask));
+#ifdef CAMPUS_NORMAL
+if (cWet > 0.001) {
+  // wet sheen: a film of water mirrors the sky at grazing angles (strongest in puddles on the ground)
+  float wF = 0.02 + 0.98 * pow(1.0 - clamp(-dot(cV, cWorldN), 0.0, 1.0), 5.0);
+  cEmit += campusSky(reflect(cV, cWorldN)) * wF * cWet * mix(0.35, 1.0, cPool) * (1.0 - wMask);
+}
+#endif
 `;
 
 export const FRAGMENT_ROUGHNESS = /* glsl */ `

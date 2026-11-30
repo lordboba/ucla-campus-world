@@ -19,7 +19,8 @@ import { FactCardView } from './ui/factCard.ts';
 
 export interface FactsData {
   facts?: FactFile | null;
-  zones?: ReadonlyArray<Pick<Zone, 'id' | 'buildings'>> | null;
+  /** The loaded Zone files (id, bounds and buildings are read). */
+  zones?: ReadonlyArray<Pick<Zone, 'id' | 'buildings'> & Partial<Pick<Zone, 'bounds'>>> | null;
   classrooms?: ClassroomFile | null;
   dorms?: DormFile | null;
   pois?: PoiFile | null;

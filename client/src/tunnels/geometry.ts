@@ -11,7 +11,7 @@
 
 import { hashString } from '../core/math.ts';
 import type { XZ } from '../../../shared/types.ts';
-import { bakeLight, DAYLIGHT, denseStations, PIPE_COLORS, type Lamp, type PipeRun, type RGB, type TunnelDecor } from './decor.ts';
+import { bakeLight, DAYLIGHT, denseStations, PIPE_COLORS, type ChamberProp, type Lamp, type PipeRun, type RGB, type TunnelDecor } from './decor.ts';
 import type { LaidNode, LaidSegment, TunnelLayout, Wall } from './layout.ts';
 import { profileWalls } from './profile.ts';
 
@@ -290,13 +290,18 @@ function buildFeature(n: LaidNode, w: Wall, out: ShellBufs): void {
     walls.flat(fp(f, u0, fh, 0), fp(f, u1, fh, 0), fp(f, u1, fh, D), fp(f, u0, fh, D), [0, -1, 0], CEIL_C);
     if (ft.kind === 'portal') {
       floor.flat(fp(f, u0, 0, 0), fp(f, u1, 0, 0), fp(f, u1, 0, D), fp(f, u0, 0, D), [0, 1, 0], FLOOR_C);
-      // daylight: brighter towards the top (sky), warmer near the ground
-      const lo: RGB = [1.25, 1.2, 1.02], hi: RGB = [DAYLIGHT[0] * 2.1, DAYLIGHT[1] * 2.1, DAYLIGHT[2] * 2.1];
-      const a = glow.v(...(fp(f, u0, 0, D) as [number, number, number]), inN[0], 0, inN[2], 0, 0, lo[0], lo[1], lo[2]);
-      const b = glow.v(...(fp(f, u1, 0, D) as [number, number, number]), inN[0], 0, inN[2], 1, 0, lo[0], lo[1], lo[2]);
-      const c = glow.v(...(fp(f, u1, fh, D) as [number, number, number]), inN[0], 0, inN[2], 1, 1, hi[0], hi[1], hi[2]);
-      const d = glow.v(...(fp(f, u0, fh, D) as [number, number, number]), inN[0], 0, inN[2], 0, 1, hi[0], hi[1], hi[2]);
-      glow.quad(a, b, c, d);
+      // daylight: hazy ground, bright horizon, blue sky (kept below 1 so it does not clip to plain white)
+      const rows: [number, RGB][] = [[0, [0.5, 0.55, 0.47]], [0.34, [0.86, 0.88, 0.8]], [0.5, [1, 0.99, 0.93]], [1, [0.56, 0.76, 0.98]]];
+      const base = glow.count;
+      for (const [t, c] of rows) {
+        const l = fp(f, u0, fh * t, D), r = fp(f, u1, fh * t, D);
+        glow.v(l[0], l[1], l[2], inN[0], 0, inN[2], 0, t, c[0], c[1], c[2]);
+        glow.v(r[0], r[1], r[2], inN[0], 0, inN[2], 1, t, c[0], c[1], c[2]);
+      }
+      for (let k = 0; k + 1 < rows.length; k++) glow.quad(base + k * 2, base + k * 2 + 1, base + k * 2 + 3, base + k * 2 + 2);
+      // a few bollards in silhouette so the opening reads as "outside", not as a light panel
+      const nb = Math.max(2, Math.round(ft.width / 1.6));
+      for (let k = 0; k < nb; k++) detailBoxF(detail, f, u0 + ((k + 0.5) * ft.width) / nb, 0.45, D - 0.12, 0.07, 0.45, 0.07, [0.05, 0.05, 0.05]);
     } else {
       // stair well: a flight rising away from the tunnel towards daylight
       const steps = 12, rise = 0.19, run = 0.27, depth = steps * run, top = steps * rise;
@@ -495,9 +500,9 @@ export function buildPuddle(water: MeshBuf, lamps: readonly Lamp[], x: number, y
   const cs = Math.cos(yaw), sn = Math.sin(yaw);
   const shade = (px: number, pz: number, k: number): RGB => {
     bakeLight(lamps, px, y, pz, 0, 1, 0, tmp, 0);
-    return [0.012 + tmp[0] * k, 0.016 + tmp[1] * k, 0.02 + tmp[2] * k];
+    return [0.004 + tmp[0] * k, 0.006 + tmp[1] * k, 0.008 + tmp[2] * k];
   };
-  const cc = shade(x, z, 0.5);
+  const cc = shade(x, z, 0.16);
   const centre = water.v(x, y, z, 0, 1, 0, 0.5, 0.5, cc[0], cc[1], cc[2]);
   const ring = water.count;
   for (let k = 0; k < sides; k++) {
@@ -505,7 +510,7 @@ export function buildPuddle(water: MeshBuf, lamps: readonly Lamp[], x: number, y
     const wob = 0.82 + 0.18 * Math.sin(a * 3 + x) * Math.cos(a * 2 + z);
     const lx = Math.cos(a) * rx * wob, lz = Math.sin(a) * rz * wob;
     const px = x + lx * cs + lz * sn, pz = z - lx * sn + lz * cs;
-    const c = shade(px, pz, 0.28);
+    const c = shade(px, pz, 0.07);
     water.v(px, y, pz, 0, 1, 0, 0.5 + Math.cos(a) * 0.5, 0.5 + Math.sin(a) * 0.5, c[0], c[1], c[2]);
   }
   for (let k = 0; k < sides; k++) water.tri(centre, ring + k, ring + ((k + 1) % sides));
@@ -515,6 +520,41 @@ export function buildPuddle(water: MeshBuf, lamps: readonly Lamp[], x: number, y
 export function buildBoardFrame(detail: MeshBuf, x: number, y: number, z: number, nx: number, nz: number, w: number, h: number): void {
   const ex = nz, ez = -nx, c: RGB = [0.14, 0.15, 0.16];
   obox(detail, x - nx * 0.02, y, z - nz * 0.02, ex, ez, w / 2 + 0.06, h / 2 + 0.06, 0.015, c);
+}
+
+/** Chamber machinery: a valve manifold (header + risers + hand wheels) or a receiver tank on saddles. */
+export function buildChamberProp(layout: TunnelLayout, prop: ChamberProp, detail: MeshBuf): void {
+  const w = layout.walls[prop.wall], f = frameOf(w);
+  const steam = PIPE_COLORS.steam.body, chilled = PIPE_COLORS.chilled.body, steel: RGB = [0.2, 0.21, 0.22];
+  if (prop.kind === 'manifold') {
+    const d = -0.32;
+    tube(detail, [...fp(f, prop.u0, 1.0, d), ...fp(f, prop.u1, 1.0, d)], 0.12, 8, steam, true, true);
+    const n = Math.max(2, Math.round((prop.u1 - prop.u0) / 1.1));
+    for (let i = 0; i < n; i++) {
+      const u = prop.u0 + ((i + 0.5) * (prop.u1 - prop.u0)) / n;
+      tube(detail, [...fp(f, u, 1.0, d), ...fp(f, u, w.h, d)], 0.07, 6, i % 2 ? chilled : steam, false, false);
+      detailBoxF(detail, f, u, 1.55, d, 0.1, 0.1, 0.1, [0.3, 0.3, 0.32]);
+      detailBoxF(detail, f, u, 1.55, d - 0.17, 0.02, 0.02, 0.08, [0.5, 0.5, 0.5]);
+      const wheel: RGB = i % 2 ? [0.1, 0.35, 0.7] : [0.72, 0.1, 0.08];
+      for (let k = 0; k < 10; k++) { const a = (k / 10) * Math.PI * 2; detailBoxF(detail, f, u + Math.cos(a) * 0.14, 1.55 + Math.sin(a) * 0.14, d - 0.26, 0.03, 0.03, 0.016, wheel); }
+      detailBoxF(detail, f, u, 1.55, d - 0.26, 0.14, 0.014, 0.012, wheel);
+      detailBoxF(detail, f, u, 1.55, d - 0.26, 0.014, 0.14, 0.012, wheel);
+      detailBoxF(detail, f, u, w.h - 0.5, d, 0.09, 0.03, 0.09, PIPE_COLORS[i % 2 ? 'chilled' : 'steam'].band);
+    }
+    for (const u of [prop.u0 + 0.25, prop.u1 - 0.25]) detailBoxF(detail, f, u, 0.44, d, 0.05, 0.44, 0.05, steel);
+  } else {
+    const d = -0.72, r = 0.52, y = 0.86;
+    tube(detail, [...fp(f, prop.u0, y, d), ...fp(f, prop.u1, y, d)], r, 12, [0.17, 0.27, 0.24], true, true);
+    for (const u of [prop.u0 + 0.4, prop.u1 - 0.4]) {
+      detailBoxF(detail, f, u, 0.2, d, 0.09, 0.2, 0.42, steel);
+      tube(detail, [...fp(f, u - 0.04, y, d), ...fp(f, u + 0.04, y, d)], r + 0.012, 12, [0.3, 0.31, 0.3], false, false);
+    }
+    const uc = (prop.u0 + prop.u1) / 2;
+    tube(detail, [...fp(f, uc, y + r - 0.05, d), ...fp(f, uc, w.h, d)], 0.06, 6, steam, false, false);
+    detailBoxF(detail, f, uc + 0.5, y + 0.1, d - r - 0.01, 0.1, 0.1, 0.012, [0.85, 0.84, 0.78]);
+    detailBoxF(detail, f, uc + 0.5, y + 0.1, d - r - 0.025, 0.012, 0.07, 0.004, [0.7, 0.1, 0.08]);
+    detailBoxF(detail, f, prop.u0 + 0.7, y - 0.1, d - r - 0.006, 0.22, 0.11, 0.006, [0.8, 0.68, 0.1]);
+  }
 }
 
 // ------------------------------------------------------------------------------------------------ clusters
@@ -545,6 +585,7 @@ export function buildClusterGeometry(layout: TunnelLayout, decor: TunnelDecor, s
     for (const run of decor.nodeRuns[ni]) buildPipeRun(run, out.detail);
     for (const s of decor.stamps) if (s.node === ni) buildPedestal(out.detail, s.x, s.y, s.z);
     for (const b of decor.boards) if (b.node === ni) buildBoardFrame(out.detail, b.x, b.y, b.z, b.nx, b.nz, b.w, b.h);
+    for (const c of decor.chamberProps) if (c.node === ni) buildChamberProp(layout, c, out.detail);
     const lamps = decor.lampsForNode(ni);
     bufs.forEach((b, i) => b.bakeRange(from[i], lamps));
     for (const p of decor.nodePuddles[ni]) buildPuddle(out.water, lamps, p.x, p.y, p.z, p.rx, p.rz, p.yaw);

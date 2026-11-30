@@ -47,10 +47,10 @@ export class FrameStats {
     this.scratch = new Float32Array(this.capacity);
   }
 
-  /** Record one frame duration (ms). Allocation-free. Non-finite / non-positive values are ignored. */
+  /** Record one frame duration (ms). Allocation-free. Non-finite / non-positive values are ignored; absurd ones are capped at 1e6 ms. */
   push(frameMs: number): void {
     if (!(frameMs > 0) || !Number.isFinite(frameMs)) return;
-    this.buf[this.head] = frameMs;
+    this.buf[this.head] = frameMs > 1e6 ? 1e6 : frameMs; // keep the float32 buffer (and so the average) finite
     this.head = (this.head + 1) % this.capacity;
     if (this.count < this.capacity) this.count++;
     this.total++;

@@ -36,6 +36,7 @@ export const URLS = {
   boulevard: `${G}/boulevard-apartments`,
   canfield: `${P}/canfield-apartments-0`,
   veniceBerryman: `${P}/venice-berryman-apartments`,
+  newSingleGrad: `${P}/new-single-graduate-housing`,
   wilshire: `${P}/wilshire-apartments`,
   gradMail: `${P}/my-housing/moving-in/mailing-addresses-for-university-apartments-for-graduate-family-students`,
   weyburnMail: `${P}/my-housing/moving-in/mailing-addresses-for-weyburn-terrace-hilgard`,
@@ -321,10 +322,10 @@ export const CURATED: CuratedDorm[] = [
     extraSources: [URLS.canfield] },
   { id: 'venice-berryman-apartments', name: 'Venice & Berryman Apartments', housingType: 'apartment', population: 'graduate', onHill: false,
     listNames: /^Venice & Berryman Apartments$/, gradTable: /^(Berryman Apts|Venice Apts)/, gradListName: /^Venice & Berryman Apartments$/,
-    address: '12518 Venice Boulevard (Venice building; Berryman Avenue buildings nearby)', addressEvidence: ev(URLS.veniceBerryman, /alt="12518 Venice Blvd Exterior"/),
+    address: '12518 Venice Blvd, 4339 Berryman Ave and 4367 Berryman Ave (West Los Angeles)', addressEvidence: ev(URLS.newSingleGrad, /4367 Berryman Ave[\s\S]*?4339 Berryman Ave[\s\S]*?12518 Venice Blvd/),
     locationRule: { kind: 'interpolate', bbox: [-118.442, 33.999, -118.434, 34.005], street: /^Venice Boulevard$/, a: 12511, b: 12553, target: 12518,
-      note: 'Approximate: UCLA Housing publishes no street address in text (only the photo caption "12518 Venice Blvd Exterior" and Berryman Avenue building signs); the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553 and stands for the whole three-property complex.' },
-    extraSources: [URLS.veniceBerryman] },
+      note: 'Approximate: UCLA Housing publishes the three street addresses (12518 Venice Blvd, 4339 and 4367 Berryman Ave; no city/ZIP) on its "New Single Graduate Housing" page; 12518 Venice Blvd is not address-tagged in OSM, so the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553; it marks the Venice building only (the two Berryman Avenue buildings lie outside the fetched OSM tile and were not located).' },
+    extraSources: [URLS.veniceBerryman, URLS.newSingleGrad] },
 ];
 
 /** Listed by UCLA Housing but intentionally not emitted to dorms.json, with the reason. */

@@ -6,10 +6,10 @@
 import * as THREE from 'three';
 import type { Poi, XZ } from '../../../shared/types.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } from './types.ts';
-import { SHAPIRO_FALLBACK_RING, SHAPIRO_POI_ID, shapiroFountainGeom, type ShapiroGeom } from './_outdoor_fountainGeom.ts';
+import { SHAPIRO_FALLBACK_RING, SHAPIRO_POI_ID, shapiroFountainGeom, usableFountainRing, type ShapiroGeom } from './_outdoor_fountainGeom.ts';
 import { Disposables, makeBrickTexture, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
 import { arcStripGeometry, createSpray, createWaterMaterial, type SprayEmitter } from './_outdoor_water.ts';
-import { byQuality, circleRing, pointInRing, rectRing, yawOf } from './_outdoor_util.ts';
+import { byQuality, circleRing, finiteGround, pointInRing, rectRing, yawOf } from './_outdoor_util.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 export interface ShapiroFountainModel extends LandmarkModel {
@@ -21,22 +21,26 @@ export interface ShapiroFountainModel extends LandmarkModel {
 }
 
 function findRing(pois: Poi[]): Poi | undefined {
-  return pois.find((p) => p.id === SHAPIRO_POI_ID && p.ring && p.ring.length >= 3)
-    ?? pois.find((p) => p.kind === 'fountain' && p.ring && p.ring.length >= 3 && /shapiro/i.test(p.name ?? ''));
+  // a degenerate ring (collapsed, NaN, tiny) falls back to the built-in real outline
+  return pois.find((p) => p.id === SHAPIRO_POI_ID && usableFountainRing(p.ring))
+    ?? pois.find((p) => p.kind === 'fountain' && usableFountainRing(p.ring) && /shapiro/i.test(p.name ?? ''));
 }
 
 export function createShapiroFountain(input: LandmarkInput): ShapiroFountainModel {
   const q = input.quality;
   const poi = findRing(input.pois);
-  const ring = poi?.ring ?? SHAPIRO_FALLBACK_RING;
-  const geom = shapiroFountainGeom(ring);
+  let ring = poi?.ring ?? SHAPIRO_FALLBACK_RING;
+  let geom = shapiroFountainGeom(ring);
+  // the consensus fit can still find a useless basin in an odd outline: use the real one instead
+  if (!(geom.basin.r >= 1.5 && geom.basin.r <= 40)) { ring = SHAPIRO_FALLBACK_RING; geom = shapiroFountainGeom(ring); }
   const { basin, wall, bay } = geom;
   const { cx, cz, r } = basin;
 
   let baseY = 0;
-  if (input.groundAt) {
-    baseY = input.groundAt(cx, cz);
-    for (const p of ring) baseY = Math.max(baseY, input.groundAt(p[0], p[1]));
+  const ground = finiteGround(input.groundAt);
+  if (ground) {
+    baseY = ground(cx, cz);
+    for (const p of ring) baseY = Math.max(baseY, ground(p[0], p[1]));
   }
 
   const res = new Disposables();
@@ -282,7 +286,7 @@ export function createShapiroFountain(input: LandmarkInput): ShapiroFountainMode
     plaque: { pos: [cx + nx * (r + 1.3), baseY + 1.0, cz + nz * (r + 1.3)], facing: yawOf(nx, nz) },
     replaces: [],
     update: (_dt: number, time: number) => {
-      const t = time % 3600;
+      const t = Number.isFinite(time) ? time % 3600 : 0;
       for (let i = 0; i < animated.length; i++) animated[i]!.uniforms.uTime!.value = t;
     },
     dispose: () => res.dispose(),

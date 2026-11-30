@@ -87,7 +87,6 @@ export class TunnelScene implements GameScene {
   hooks: TunnelHooks;
   quality: QualityPreset;
 
-  private file: TunnelFile;
   private interactions?: TunnelInteractionHost;
   private renderer!: TunnelRenderer;
   private streamer!: ClusterStreamer<ClusterView>;
@@ -110,7 +109,6 @@ export class TunnelScene implements GameScene {
   private onKey = (e: KeyboardEvent): void => { if (e.key === 'Escape') this.closeMap(); };
 
   constructor(opts: TunnelSceneOptions) {
-    this.file = opts.file;
     this.id = `tunnels:${opts.file.zone}`;
     this.quality = opts.quality ?? 'laptop';
     this.hooks = opts.hooks ?? {};
@@ -119,7 +117,7 @@ export class TunnelScene implements GameScene {
     this.layout = buildTunnelLayout(opts.file);
     this.collider = buildTunnelCollision(this.layout);
     this.decor = buildTunnelDecor(this.layout);
-    for (const s of this.decor.stamps) this.collider.addPillar(s.x, s.z, 0.26, s.y, s.y + 1);
+    this.collider.addObstacles(this.decor.obstacles);
     this.nav = new TunnelNav(this.layout, opts.buildings ? makeBuildingLocator(opts.buildings) : undefined);
     this.signage = new TunnelSignage(this.layout, this.nav);
     this.explored = new ExploreTracker(this.layout);
@@ -133,7 +131,7 @@ export class TunnelScene implements GameScene {
 
     this.scene.name = this.id;
     this.scene.background = new THREE.Color(FOG_COLOR);
-    this.ambient = new THREE.AmbientLight(0x90a4b4, 0.32);
+    this.ambient = new THREE.AmbientLight(0x90a4b4, 0.14);
     this.scene.add(this.ambient);
 
     this.mapCanvas = document.createElement('canvas');

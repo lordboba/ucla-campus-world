@@ -33,6 +33,10 @@ const WANTED: readonly Wanted[] = [
   { id: 'fox-theater', name: 'Fox Westwood Village Theater', match: /^fox (westwood )?(village )?theat/i, blurb: 'Westwood’s white-towered movie palace' },
   { id: 'rose-bowl', name: 'Rose Bowl', match: /^rose bowl( stadium)?$/i, zone: 'rosebowl', blurb: 'UCLA football’s home in Pasadena' },
   { id: 'jackie-robinson-stadium', name: 'Jackie Robinson Stadium', match: /^jackie robinson stadium$/i, blurb: 'Bruin baseball’s ballpark' },
+  // same ids as shared/quests' landmark rules, so 'landmark:<id>' keys agree between the two stamp books
+  { id: 'jackie-robinson-field', name: 'Jackie Robinson Field', match: /^jackie robinson (memorial )?field/i, zone: 'rosebowl', blurb: 'Ballfield in Brookside Park, beside the Rose Bowl' },
+  { id: 'founders-rock', name: 'Founders’ Rock', match: /^founders.? rock/i, zone: 'ucla', blurb: 'The boulder that marks the founding of the campus' },
+  { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', match: /murphy sculpture garden/i, zone: 'ucla', blurb: 'Open-air sculpture on North Campus' },
 ];
 
 function slug(s: string): string {
@@ -83,9 +87,33 @@ export function buildLandmarks(src: LandmarkSources): { landmarks: LandmarkDef[]
 
   for (const p of pois) {
     if (!p.landmark || !p.name || usedPoi.has(p.id)) continue;
-    const id = slug(p.name);
-    if (usedNames.has(id) || landmarks.some((l) => l.id === id)) continue;
-    landmarks.push({ id, name: p.name, zone: p.zone, pos: p.pos, poiId: p.id, buildingId: p.buildingId });
+    // id = the POI id, as in shared/quests' stamp book ('landmark:<poi id>'); one entry per distinct name
+    const name = slug(p.name);
+    if (usedNames.has(name)) continue;
+    usedNames.add(name);
+    landmarks.push({ id: p.id, name: p.name, zone: p.zone, pos: p.pos, poiId: p.id, buildingId: p.buildingId });
   }
   return { landmarks, unresolved };
+}
+
+/**
+ * Landmark list from the keys of shared/quests' stamp book, so both books agree exactly:
+ *   landmarksFromStampKeys(book.keys.landmark, resolveLandmarks(questData).values(), pois)
+ * Each 'landmark:<id>' key becomes the matching ref (quest landmark) or, failing that, the POI with that id.
+ * Keys that match neither are skipped. Order follows `keys`.
+ */
+export function landmarksFromStampKeys(keys: Iterable<string>, refs: Iterable<LandmarkDef>, pois?: PoiFile | null): LandmarkDef[] {
+  const byId = new Map<string, LandmarkDef>();
+  for (const r of refs) if (r && typeof r.id === 'string') byId.set(r.id, r);
+  const out: LandmarkDef[] = [];
+  const seen = new Set<string>();
+  for (const key of keys) {
+    const id = key.startsWith('landmark:') ? key.slice(9) : key;
+    if (!id || seen.has(id)) continue;
+    const ref = byId.get(id);
+    if (ref) { seen.add(id); out.push(ref); continue; }
+    const p = (pois?.pois ?? []).find((q) => !!q && q.id === id);
+    if (p && p.name) { seen.add(id); out.push({ id, name: p.name, zone: p.zone, pos: p.pos, poiId: p.id, buildingId: p.buildingId }); }
+  }
+  return out;
 }

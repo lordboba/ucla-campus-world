@@ -5,10 +5,10 @@
 import * as THREE from 'three';
 import type { Poi } from '../../../shared/types.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel } from './types.ts';
-import { INVERTED_FALLBACK_RING, INVERTED_POI_ID, invertedFountainGeom, type InvertedGeom } from './_outdoor_fountainGeom.ts';
+import { INVERTED_FALLBACK_RING, INVERTED_POI_ID, invertedFountainGeom, usableFountainRing, type InvertedGeom } from './_outdoor_fountainGeom.ts';
 import { Disposables, makeBrickTexture, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
 import { createSpray, createWaterMaterial } from './_outdoor_water.ts';
-import { byQuality, circleRing, makeRng } from './_outdoor_util.ts';
+import { byQuality, circleRing, finiteGround, makeRng } from './_outdoor_util.ts';
 
 export interface InvertedFountainModel extends LandmarkModel {
   geom: InvertedGeom;
@@ -22,8 +22,9 @@ export interface InvertedFountainModel extends LandmarkModel {
 }
 
 function findRing(pois: Poi[]): Poi | undefined {
-  return pois.find((p) => p.id === INVERTED_POI_ID && p.ring && p.ring.length >= 3)
-    ?? pois.find((p) => p.kind === 'fountain' && p.ring && p.ring.length >= 3 && /inverted/i.test(p.name ?? ''));
+  // a degenerate / absurd ring (collapsed, NaN, < 1.5 m radius) falls back to the built-in real outline
+  return pois.find((p) => p.id === INVERTED_POI_ID && usableFountainRing(p.ring))
+    ?? pois.find((p) => p.kind === 'fountain' && usableFountainRing(p.ring) && /inverted/i.test(p.name ?? ''));
 }
 
 export function createInvertedFountain(input: LandmarkInput): InvertedFountainModel {
@@ -35,12 +36,13 @@ export function createInvertedFountain(input: LandmarkInput): InvertedFountainMo
 
   // seat on the highest ground under the rim so the terrain never buries the bowl
   let baseY = 0;
-  if (input.groundAt) {
-    baseY = input.groundAt(cx, cz);
-    for (const p of ring) baseY = Math.max(baseY, input.groundAt(p[0], p[1]));
+  const ground = finiteGround(input.groundAt);
+  if (ground) {
+    baseY = ground(cx, cz);
+    for (const p of ring) baseY = Math.max(baseY, ground(p[0], p[1]));
     for (let i = 0; i < 16; i++) {
       const a = (i / 16) * Math.PI * 2;
-      baseY = Math.max(baseY, input.groundAt(cx + Math.cos(a) * rOuter, cz + Math.sin(a) * rOuter));
+      baseY = Math.max(baseY, ground(cx + Math.cos(a) * rOuter, cz + Math.sin(a) * rOuter));
     }
   }
 
@@ -205,7 +207,7 @@ export function createInvertedFountain(input: LandmarkInput): InvertedFountainMo
     plaque: { pos: [cx, baseY + 1.0, cz + rOuter + 1.4], facing: Math.PI },
     replaces: [],
     update: (_dt: number, time: number) => {
-      const t = time % 3600;
+      const t = Number.isFinite(time) ? time % 3600 : 0;
       for (let i = 0; i < animated.length; i++) animated[i]!.uniforms.uTime!.value = t;
     },
     dispose: () => { stones.dispose(); res.dispose(); },

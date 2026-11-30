@@ -107,7 +107,7 @@ export class TunnelSignage {
         const u = side ? Math.min(len - plateW / 2 - 0.05, fw.feature.u + fw.feature.width / 2 + plateW / 2 + 0.1) : fw.feature.u;
         if (!side || u - plateW / 2 > fw.feature.u + fw.feature.width / 2) {
           const y = side ? n.y + 1.7 : n.y + fw.feature.height + room / 2;
-          out.push({ ...base, id: `label:${n.node.id}`, style: 'plate', lines, floor: false, w: Math.min(plateW, len - 0.1), h: side ? plateH : Math.min(plateH, room - 0.04),
+          out.push({ ...base, id: `label:${n.node.id}`, style: 'plate', lines, floor: false, w: Math.min(plateW, len - 1.1), h: side ? plateH : Math.min(plateH, room - 0.04),
             x: fw.ax + ((fw.bx - fw.ax) / len) * u - fw.nx * 0.02, y, z: fw.az + ((fw.bz - fw.az) / len) * u - fw.nz * 0.02, nx: -fw.nx, nz: -fw.nz });
           placed = true;
         }

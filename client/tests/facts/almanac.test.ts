@@ -114,12 +114,17 @@ describe('Almanac: totals and progress', () => {
     const facts = w.facts ?? FIXTURE_FACTS;
     const catalog = new StampCatalog({ facts, zones, classrooms: w.classrooms, dorms: w.dorms, pois: w.pois, tunnels: w.tunnels, landmarks });
 
-    expect(catalog.total('classroom')).toBe(new Set(w.classrooms!.classrooms.map((c) => c.id)).size);
-    expect(catalog.total('dorm')).toBe(w.dorms!.dorms.filter((d) => d.inZone).length);
+    // classrooms: only rooms that can be entered (on campus, building present in the zone file)
+    const uclaIds = new Set(w.ucla!.buildings.map((b) => b.id));
+    const reachable = new Set(w.classrooms!.classrooms.filter((c) => c.offCampusId === undefined && c.osmBuildingId !== undefined && uclaIds.has(c.osmBuildingId)).map((c) => c.id));
+    expect(catalog.total('classroom')).toBeGreaterThan(900);
+    expect(catalog.total('classroom')).toBeLessThanOrEqual(reachable.size);
+    expect(catalog.list('classroom').every((d) => reachable.has(d.id))).toBe(true);
+    expect(catalog.total('dorm')).toBe(w.dorms!.dorms.filter((d) => d.inZone && d.osmBuildingIds.length > 0 && d.osmBuildingIds.every((id) => uclaIds.has(id))).length);
     expect(catalog.total('tunnel')).toBe(w.tunnels!.stamps.length);
     expect(catalog.total('fact')).toBe(new Set(facts.facts.map((f) => f.id)).size);
     expect(catalog.total('landmark')).toBe(landmarks.length);
-    const named = (z: NonNullable<typeof w.ucla>): number => z.buildings.filter((b) => (b.name || b.code) && !b.id.includes('#')).length;
+    const named = (z: NonNullable<typeof w.ucla>): number => z.buildings.filter((b) => b.name && b.kind !== 'part').length;
     expect(catalog.total('building')).toBe(zones.reduce((n, z) => n + named(z), 0));
     for (const cat of ['dining', 'library', 'sports', 'sculpture'] as const) {
       const expected = w.pois!.pois.filter((p) => poiStampCategory(p) === cat).length;
@@ -132,7 +137,8 @@ describe('Almanac: totals and progress', () => {
 
     const a = new Almanac();
     a.stamp('tunnel', w.tunnels!.stamps[0].id);
-    a.stamp('classroom', w.classrooms!.classrooms[0].id);
+    a.stamp('classroom', catalog.list('classroom')[0].id);
+    a.stamp('classroom', 'OFF-CAMPUS-NOT-IN-CATALOG'); // held, but never counted towards progress
     const p = a.progress(catalog);
     expect(p.have).toBe(2);
     expect(p.total).toBe(catalog.totalAll);

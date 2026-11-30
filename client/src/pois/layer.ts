@@ -185,9 +185,9 @@ export class PoiLayer {
         this.addInstanced(mesh, `poi-glow-${key}`, (masts ? PROP_BUDGET.mast.dist : PROP_BUDGET.lamp.dist) * scale, true, 6);
       }
 
-      this.addStatic(ctx.solid, propMat, `poi-structures-${key}`, 420 * scale);
-      this.addStatic(ctx.mark, markMat, `poi-markings-${key}`, 380 * scale);
-      const water = this.addStatic(ctx.water, waterMat, `poi-water-${key}`, 380 * scale);
+      this.addStatic(ctx.solid, propMat, `poi-structures-${key}`, 300 * scale);
+      this.addStatic(ctx.mark, markMat, `poi-markings-${key}`, 320 * scale);
+      const water = this.addStatic(ctx.water, waterMat, `poi-water-${key}`, 320 * scale);
       if (water) water.renderOrder = 1;
     }
 

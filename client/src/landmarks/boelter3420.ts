@@ -587,12 +587,12 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
   group.add(token);
 
   if (opts.lights !== false) {
-    const hemi = new THREE.HemisphereLight('#fff6e6', '#6e5c48', 1.25);
+    const hemi = new THREE.HemisphereLight('#fff6e6', '#a39683', 1.25);   // light floor bounce keeps the ceiling from going grey
     group.add(hemi);
     const n = phone ? 1 : 2;
     for (let i = 0; i < n; i++) {
-      const p = new THREE.PointLight('#fff2d8', 9, 14, 1.4);
-      p.position.set(0, H - 0.8, phone ? -D / 2 : fixtures[i]![1]);     // well below the ceiling: no blown-out hot spot above
+      const p = new THREE.PointLight('#fff2d8', 6, 14, 1.4);
+      p.position.set(0, H - 1.0, phone ? -D / 2 : fixtures[i]![1]);     // well below the ceiling: no blown-out hot spot above
       group.add(p);
     }
   }

@@ -465,6 +465,15 @@ describe('signs', () => {
     }
     expect(blades).toBeGreaterThan(150);
     expect(planSigns(dir.entries, 'ucla', groundAt).every((s) => s.style === 'plaque')).toBe(true);
+    // a named pool's plaque stands on the deck, not in the water
+    const pool = pois.find((p) => p.name === 'Park Pool')!;
+    const sp = signs.find((s) => s.id === pool.id)!;
+    let inside = false;
+    for (let i = 0, j = pool.ring!.length - 1; i < pool.ring!.length; j = i++) {
+      const [xi, zi] = pool.ring![i], [xj, zj] = pool.ring![j];
+      if ((zi > sp.z) !== (zj > sp.z) && sp.x < ((xj - xi) * (sp.z - zi)) / (zj - zi) + xi) inside = !inside;
+    }
+    expect(inside).toBe(false);
   });
 
   it('atlas cells tile the texture without overlap', () => {

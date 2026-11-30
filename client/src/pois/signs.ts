@@ -58,8 +58,9 @@ export function planSigns(entries: ReadonlyArray<PlaceEntry>, zone: ZoneId, grou
   const out: SignSpec[] = [];
   for (const { e, rank } of ranked) {
     const bld = e.buildingId ? byId.get(e.buildingId) : undefined;
-    let x = e.pos[0], z = e.pos[1], style: SignSpec['style'] = 'plaque';
+    let x = (e.signPos ?? e.pos)[0], z = (e.signPos ?? e.pos)[1], style: SignSpec['style'] = 'plaque';
     if (bld && bld.footprint.length >= 3) {
+      x = e.pos[0]; z = e.pos[1];
       const n = nearestOnRing(x, z, bld.footprint);
       let ox = n.px - x, oz = n.pz - z;
       const inside = pointInRing(x, z, bld.footprint);

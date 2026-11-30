@@ -19,6 +19,11 @@
 //   * Spikes: the slowest frame of each window is discarded and frames longer than `ignoreAboveMs`
 //     (tab switch, GC pause, shader compile) are ignored unless several come in a row.
 //   * Sustained failure at minimum resolution raises `suggestDowngrade` once (latched until reset).
+//   * Slow displays (48 / 50 Hz panels, battery-saver refresh rates): the frame time can never go below the
+//     refresh interval, so a 16.6 ms budget would pin the ratio at the minimum for nothing. When the load at
+//     minimum ratio sits steadily in (highLoad, failLoad] for `relaxWindows`, the effective budget is relaxed
+//     to that frame time (`budgetScale`) and the normal probing brings the ratio back up for as long as it
+//     costs nothing. The relaxation is dropped as soon as frames meet the real budget again.
 
 export interface DrsConfig {
   /** Frame-time budget in ms (16.6 for laptop/desktop, 33.3 for phone). */
@@ -63,18 +68,33 @@ export interface DrsConfig {
   failWindows: number;
   /** Isolated frames longer than this are ignored entirely (three or more in a row are counted). */
   ignoreAboveMs: number;
+  /** Steady windows at minimum ratio with load in (highLoad, failLoad] before the budget is relaxed (0 = never). */
+  relaxWindows: number;
 }
 
 export const DRS_DEFAULTS: Omit<DrsConfig, 'budgetMs' | 'minRatio' | 'maxRatio'> = {
   windowMs: 500, targetLoad: 0.84, lowLoad: 0.7, calmLoad: 1.03, highLoad: 1.08, probeHoldFactor: 3, urgentLoad: 1.25,
   kp: 0.9, ki: 0.25, maxStepDown: 0.7, maxStepUp: 1.12, quantum: 0.05,
   upHoldWindows: 4, oscillationWindows: 12, ceilingWindows: 60, maxBackoff: 32,
-  warmupWindows: 2, settleWindows: 1, failLoad: 1.3, failWindows: 10, ignoreAboveMs: 250,
+  warmupWindows: 2, settleWindows: 1, failLoad: 1.3, failWindows: 10, ignoreAboveMs: 250, relaxWindows: 16,
 };
 
 export function makeDrsConfig(budgetMs: number, minRatio: number, maxRatio: number, overrides: Partial<DrsConfig> = {}): DrsConfig {
-  const lo = Math.max(0.1, Math.min(minRatio, maxRatio));
-  return { ...DRS_DEFAULTS, budgetMs, minRatio: lo, maxRatio: Math.max(lo, maxRatio), ...overrides };
+  // degenerate inputs (NaN / 0 / negative from a hand-built settings object) must not poison the controller
+  const fin = (v: number, fallback: number): number => (Number.isFinite(v) && v > 0 ? v : fallback);
+  const hi0 = fin(maxRatio, 1), lo0 = fin(minRatio, hi0);
+  const lo = Math.max(0.1, Math.min(lo0, hi0));
+  const cfg: DrsConfig = { ...DRS_DEFAULTS, budgetMs: fin(budgetMs, 1000 / 60), minRatio: lo, maxRatio: Math.max(lo, hi0) };
+  for (const k of Object.keys(overrides) as (keyof DrsConfig)[]) {
+    const v = overrides[k];
+    if (typeof v === 'number' && Number.isFinite(v)) cfg[k] = v;
+  }
+  cfg.budgetMs = fin(cfg.budgetMs, 1000 / 60);
+  cfg.quantum = fin(cfg.quantum, DRS_DEFAULTS.quantum);
+  cfg.windowMs = fin(cfg.windowMs, DRS_DEFAULTS.windowMs);
+  cfg.minRatio = Math.max(0.1, fin(cfg.minRatio, lo));
+  cfg.maxRatio = Math.max(cfg.minRatio, fin(cfg.maxRatio, cfg.minRatio));
+  return cfg;
 }
 
 export interface DrsState {
@@ -105,8 +125,14 @@ export interface DrsState {
   increases: number;
   decreases: number;
   windows: number;
-  /** Load of the last evaluated window. */
+  /** Load of the last evaluated window (against the real budget). */
   lastLoad: number;
+  /** Effective budget = budgetMs * budgetScale (>1 while relaxed for a slow display; see header). */
+  budgetScale: number;
+  /** Steady "slightly over budget at minimum ratio" windows and the load range seen in them. */
+  stuckWindows: number;
+  stuckMin: number;
+  stuckMax: number;
 }
 
 export function initialDrsState(cfg: DrsConfig, ratio: number = cfg.maxRatio): DrsState {
@@ -114,6 +140,7 @@ export function initialDrsState(cfg: DrsConfig, ratio: number = cfg.maxRatio): D
     ratio: clamp(ratio, cfg.minRatio, cfg.maxRatio), integral: 0, overWindows: 0, calmWindows: 0,
     backoff: 1, lastGood: 0, sinceIncrease: 1e9, ceiling: Infinity, ceilingLeft: 0, probeStreak: 0,
     skip: cfg.warmupWindows, failCount: 0, suggestDowngrade: false, increases: 0, decreases: 0, windows: 0, lastLoad: 0,
+    budgetScale: 1, stuckWindows: 0, stuckMin: Infinity, stuckMax: 0,
   };
 }
 
@@ -134,15 +161,19 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
   const s: DrsState = { ...prev };
   s.windows++;
   if (!(windowMs > 0) || !Number.isFinite(windowMs)) return s;
-  const load = windowMs / cfg.budgetMs;
-  s.lastLoad = load;
+  const realLoad = windowMs / cfg.budgetMs;
+  if (!(realLoad > 0) || !Number.isFinite(realLoad)) return s;
+  s.lastLoad = realLoad;
   if (s.skip > 0) { s.skip--; return s; }
+  // frames meet the real budget again: drop a slow-display relaxation
+  if (s.budgetScale > 1 && realLoad <= cfg.calmLoad) s.budgetScale = 1;
+  const load = realLoad / s.budgetScale;
   if (s.sinceIncrease < 1e9) s.sinceIncrease++;
   if (s.ceilingLeft > 0 && --s.ceilingLeft === 0) s.ceiling = Infinity;
 
   const atMin = s.ratio <= cfg.minRatio + 1e-6;
   // sustained failure at minimum resolution -> suggest a lower preset (decays twice as fast as it builds)
-  if (atMin && load > cfg.failLoad) {
+  if (atMin && realLoad > cfg.failLoad) {
     if (++s.failCount >= cfg.failWindows) s.suggestDowngrade = true;
   } else if (s.failCount > 0) s.failCount = Math.max(0, s.failCount - 2);
 
@@ -150,7 +181,22 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
     s.calmWindows = 0;
     s.overWindows++;
     s.integral = s.integral > 0 ? s.integral + Math.log(load / cfg.targetLoad) : Math.log(load / cfg.targetLoad);
-    if (atMin) return s;
+    if (atMin) {
+      // steadily a little over budget although resolution is at its minimum: lower resolution does not help
+      // (slow display / CPU bound) -> relax the budget to what is achievable and let probing raise the ratio
+      if (cfg.relaxWindows > 0 && cfg.maxRatio > cfg.minRatio + 1e-6 && realLoad <= cfg.failLoad) {
+        s.stuckWindows++;
+        if (realLoad < s.stuckMin) s.stuckMin = realLoad;
+        if (realLoad > s.stuckMax) s.stuckMax = realLoad;
+        if (s.stuckMax - s.stuckMin > 0.06) { s.stuckWindows = 1; s.stuckMin = realLoad; s.stuckMax = realLoad; }
+        if (s.stuckWindows >= cfg.relaxWindows) {
+          s.budgetScale = (s.stuckMin + s.stuckMax) / 2;
+          s.stuckWindows = 0; s.stuckMin = Infinity; s.stuckMax = 0;
+          s.integral = 0; s.overWindows = 0; s.failCount = 0;
+        }
+      } else { s.stuckWindows = 0; s.stuckMin = Infinity; s.stuckMax = 0; }
+      return s;
+    }
     if (load < cfg.urgentLoad && s.overWindows < 2) return s; // mild overload: wait for confirmation
     const err = Math.log(load / cfg.targetLoad);
     const stepLog = -0.5 * (cfg.kp * err + cfg.ki * (s.integral - err));
@@ -179,6 +225,7 @@ export function drsStep(prev: DrsState, windowMs: number, cfg: DrsConfig): DrsSt
   }
 
   s.overWindows = 0;
+  if (s.stuckWindows > 0) { s.stuckWindows = 0; s.stuckMin = Infinity; s.stuckMax = 0; }
   // an increase that held resets the back-off
   if (s.sinceIncrease > cfg.oscillationWindows * 2 && s.sinceIncrease < 1e9) {
     s.backoff = 1;
@@ -279,7 +326,7 @@ export class DynamicResolution {
 
   /** Call once per rendered frame with its duration in ms. Returns the (possibly new) pixel ratio. */
   update(frameMs: number): number {
-    if (!this.enabled || !(frameMs > 0)) return this.state.ratio;
+    if (!this.enabled || !(frameMs > 0) || !Number.isFinite(frameMs)) return this.state.ratio;
     if (frameMs > this.cfg.ignoreAboveMs) {
       // an isolated hitch (tab switch, GC, shader compile) is ignored; three in a row is the real frame rate
       if (++this.longStreak < 3) return this.state.ratio;

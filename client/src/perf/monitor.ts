@@ -40,7 +40,6 @@ export class PerfMonitor {
       onRatio: (r) => this.opts.onPixelRatio?.(r),
       onSuggestDowngrade: () => this.opts.onSuggestDowngrade?.(this.settings.preset, lowerPreset(this.settings.preset)),
     });
-    this.drs.enabled = settings.dynamicResolution;
     opts.onPixelRatio?.(this.drs.ratio);
   }
 
@@ -51,16 +50,30 @@ export class PerfMonitor {
     return makeDrsConfig(this.settings.frameBudgetMs, b.min, b.max, this.opts.drs);
   }
 
-  /** New settings and/or devicePixelRatio. Restarts at the top of the new range and re-arms the suggestion. */
+  /** True while the controller may actually move the ratio (dynamic resolution on and min < max). With a
+   *  fixed ratio the controller still watches the frame time so the downgrade suggestion keeps working. */
+  get dynamic(): boolean {
+    const c = this.drs.config;
+    return this.settings.dynamicResolution && c.maxRatio > c.minRatio + 1e-6;
+  }
+
+  /**
+   * New settings and/or devicePixelRatio. A preset switch (or a changed resolution range / budget) restarts at
+   * the top of the new range; any other tweak (e.g. dragging the bloom slider) keeps the pixel ratio the
+   * controller had already found, so the image does not pop to full resolution and re-descend. Always
+   * re-arms the downgrade suggestion.
+   */
   setSettings(settings: QualitySettings, devicePixelRatio: number = this.dpr): void {
+    const prev = this.settings, prevCfg = this.drs.config;
     this.settings = settings;
     this.dpr = devicePixelRatio;
     const cfg = this.makeConfig();
-    this.drs.enabled = settings.dynamicResolution;
+    const restart = prev.preset !== settings.preset || prev.dynamicResolution !== settings.dynamicResolution
+      || prevCfg.minRatio !== cfg.minRatio || prevCfg.maxRatio !== cfg.maxRatio || prevCfg.budgetMs !== cfg.budgetMs;
     const before = this.drs.ratio;
-    this.drs.configure(cfg, cfg.maxRatio);
+    this.drs.configure(cfg, restart ? cfg.maxRatio : before);
     if (this.drs.ratio === before) this.opts.onPixelRatio?.(before); // idempotent re-apply (e.g. new composer)
-    this.stats.clear();
+    if (restart) this.stats.clear();
   }
 
   /** Forget history after a scene switch / loading hitch so it is not held against the new scene. */
@@ -87,7 +100,7 @@ export class PerfMonitor {
       preset: this.settings.preset, pixelRatio: this.drs.ratio, budgetMs: this.settings.frameBudgetMs,
       totalFrames: this.stats.total, heapMB: readHeapMB(),
       postPasses: post ? post.active.slice() : [], postFailed: post ? post.failed.slice() : [],
-      drs: { enabled: this.drs.enabled, load: d.lastLoad, increases: d.increases, decreases: d.decreases, suggestDowngrade: d.suggestDowngrade },
+      drs: { enabled: this.dynamic, load: d.lastLoad, increases: d.increases, decreases: d.decreases, suggestDowngrade: d.suggestDowngrade },
     };
   }
 }

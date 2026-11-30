@@ -14,11 +14,12 @@
 //   quests/types.ts      QuestId, QuestDef, QuestObjective, QuestPlan, QuestInstance, QuestEvent, QuestEffect
 //   quests/catalog.ts    QUEST_DEFS (the quest board), COSMETIC_REWARDS, getQuestDef, getReward
 //   quests/reducer.ts    startQuest(plan, now), advanceQuest(instance, event, now), abandonQuest, waypointFor,
-//                        currentObjective, questTimeLeft
+//                        currentObjective, questTimeLeft, reviveQuestInstance (validate a persisted run)
 //   quests/generators.ts generateFirstDay / PhotoHunt / FinalsDelivery / GameDay / DormMoveIn / SwingTrial /
 //                        LandmarkTour / TunnelSurvey (solo plans), generateBearTag / generateHideSeek (plan + config
 //                        for the state machines), classRushPlan. All: (QuestData, seed) -> { quest | null, reason }
 //   quests/data.ts       QuestData, questDataFromFiles, resolveLandmarks, ringSections, geometry helpers
+//                        (generators.ts also exports roofHeightAt(zone, [x, z], margin) used for ring heights)
 //   quests/stamps.ts     Campus Explorer Stamps: buildStampBook, stampKey, stampsForEvent, collectStamps, stampProgress
 //   quests/kick.ts       simulateKick(power, angle, aimX, wind), isGood(flight, goal), judgeKick, kickPosition
 //   quests/tag.ts        createTagState, tagStep(state, input, now), tagOutcomeFor
@@ -55,10 +56,33 @@
 //      cosmetics (persist locally); complete -> results card and, for solo quests,
 //      send { t: 'quest:done', questId, ms, score, medal }; ended -> clear the tracker.
 //   5. "Abandon" button -> abandonQuest(instance, Date.now()). Persist `instance` (plain JSON) if you want
-//      quests to survive a reload; persist the stamp set and unlocked cosmetics in localStorage.
+//      quests to survive a reload; persist the stamp set and unlocked cosmetics in localStorage. On load pass
+//      the parsed JSON through reviveQuestInstance(raw): it returns null for anything an older build wrote that
+//      the reducer could not safely continue (then just drop it; nothing is lost but the run).
 //   6. Multiplayer: send C2SQuest messages from the quest board (rush:opt, lobby:*). On tag:state / hs:state
 //      render roles and timers from the authoritative state; on tag:event 'tagged' with by === me feed
 //      { t: 'tagged', targetId }; on activity:result feed { t: 'match-ended', outcome, points } to the reducer.
+//
+// THINGS THE INTEGRATOR MUST GET RIGHT (each one silently breaks a quest otherwise)
+//   * `now` is epoch ms everywhere and must be finite; a non-finite clock is ignored (no state change).
+//   * QuestData is indexed once per object identity (WeakMap caches for rooms, landmarks, roofs). Build it
+//     AFTER all world files have loaded; if a file arrives later, build a NEW QuestData instead of mutating.
+//   * Pass the zone objects as loaded (questDataFromFiles does): Building.footprint is what keeps time-trial
+//     rings out of solid buildings. Ring / waypoint `y` is metres above local ground at that x,z.
+//   * Dorm Move-In: the drop-off matches { t:'entered-dorm-room', dormId, room } with room compared as text
+//     (spaces/case ignored). The default room is `${floor}${01..04}`, which client/src/dorms always generates
+//     (unit.number = level*100 + n, at least 4 per floor). Report String(unit.number), or pass
+//     opts.roomNumbers(dorm) with the real list if the interiors are numbered differently.
+//   * Landmark Tour stops complete ONLY on { t:'interacted', targetId: <landmark id> } (ids: royce-hall,
+//     powell-library, janss-steps, bruin-bear, inverted-fountain, pauley-pavilion, boelter-3420, fox-theater,
+//     rose-bowl, jackie-robinson-stadium | jackie-robinson-field). Every stop needs an interactable plaque with
+//     that id at objective.place; a stop without one cannot be finished (only abandoned; bus legs can be skipped).
+//   * Game Day needs QuestData.seatSections (ids must equal what 'reached-section' reports); without them the
+//     generator returns { quest: null, reason }.
+//   * tagStep / hideSeekStep apply the clock before every input, so feeding 'tick' at 1 Hz is enough and late
+//     claims cannot change a finished round. 'move' inputs with non-finite positions are ignored.
+//   * A lobby whose round has ended only accepts joins again after the host's lobby:again ('reset'), or once it
+//     is empty (it then resets itself). Delete idle lobbies with QUEST_LIMITS.lobbyIdleCloseMs.
 //
 // SERVER WIRING
 //   * Hub: if (isC2SQuestType(msg.t)) { const q = parseC2SQuest(msg); if (!q) -> quest:error 'bad-message' }.

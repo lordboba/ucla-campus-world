@@ -5,7 +5,7 @@
 // curtain-wall block, terracotta skirt roofs, plus a ground sheet and a row of tile swatch cubes / trunks on
 // the `surface` material.
 //
-// URL params: ?preset=phone|laptop|desktop  ?night=0..1  ?wet=0..1  ?view=street|close|graze|brick|aerial|swatch|far
+// URL params: ?preset=phone|laptop|desktop  ?night=0..1  ?wet=0..1  ?view=street|close|graze|brick|parallaxA|parallaxB|styles|aerial|swatch|far|wet
 //             ?ao=<inner-corner AO strength, default 0.15>
 //             ?cam=x,y,z,tx,ty,tz  ?atlas=1 (show the albedo atlas)  ?tone=0  ?hud=0
 // Test handle: window.__materials = { ready, setView, setCamera, setNight, setWet, info }.
@@ -278,9 +278,15 @@ const VIEWS: Record<string, [number, number, number, number, number, number]> = 
   close: [176, 5.5, -151, 166, 8.5, -164],
   graze: [139.5, 8.3, -161.6, 190, 8.6, -164.6],
   brick: [160, 1.9, -161.8, 162.2, 1.75, -164],
+  // the same ground-floor windows from two positions: the rooms behind them shift with the viewpoint
+  parallaxA: [150.5, 2.6, -158.5, 157, 2.6, -164],
+  parallaxB: [163.5, 2.6, -158.5, 157, 2.6, -164],
+  // glass curtain wall (Kinsey, demo override) in front of board-formed concrete with ribbon windows (Knudsen)
+  styles: [296, 16, 146, 250, 15, 86],
   aerial: [60, 170, 150, 150, 0, -70],
   swatch: [152, 6, -124, 153, 1.5, -137],
-  far: [-260, 60, 420, 150, 10, -60],
+  far: [-170, 45, 250, 150, 10, -60],
+  wet: [112, 2.2, -146, 170, 4, -164],
 };
 
 async function main(): Promise<void> {
@@ -293,8 +299,10 @@ async function main(): Promise<void> {
   const acc = new Accumulator();
   for (const b of slice) {
     let override: Partial<FacadeStyle> | undefined;
-    // demo only: turn one anonymous slab into a glass curtain-wall block so every window style is on screen
-    if (!b.name && b.height > 20) override = { wallTile: Tile.Glass, trimTile: Tile.Metal, roofTile: Tile.Gravel, windowStyle: WindowStyle.Curtain, bay: 3.0, winW: 0.95, winH: 0.74, sill: 0.06 };
+    // DEMO ONLY (not what facadeStyleFor would pick): the slice has no office/commercial buildings, so two
+    // plain boxes are re-dressed to get every window style on screen.
+    if (b.name === 'Kinsey Teaching Pavilion') override = { wallTile: Tile.Glass, trimTile: Tile.Metal, roofTile: Tile.Gravel, windowStyle: WindowStyle.Curtain, bay: 3.0, winW: 0.95, winH: 0.74, sill: 0.06, tint: [1, 1, 1] };
+    if (b.name === 'Knudsen Hall') override = { wallTile: Tile.ConcreteBoard, trimTile: Tile.ConcreteSmooth, roofTile: Tile.Gravel, windowStyle: WindowStyle.Ribbon, bay: 4.2, winW: 0.9, winH: 0.46, sill: 0.28, tint: [1, 1, 1] };
     try { addBuilding(acc, b, override); } catch (err) { console.warn('[materials harness] skipped', b.id, err); }
   }
   const buildingGeom = acc.build();

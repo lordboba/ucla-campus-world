@@ -6,7 +6,7 @@ import type { Classroom, Dorm, Poi, XZ } from '../types.ts';
 import { getQuestDef } from './catalog.ts';
 import {
   buildingPlace, campusArea, clampToBounds, classroomPlace, distXZ, entranceOf, findBruinBear, floorName, inBounds,
-  indexQuestData, resolveLandmarks, roundXZ, walkMs,
+  indexQuestData, resolveLandmarks, round1, roundXZ, walkMs,
 } from './data.ts';
 import type { BuildingSummary, LandmarkRef, QuestData, QuestIndex, SeatSection } from './data.ts';
 import { isGood, KICK, simulateKick } from './kick.ts';
@@ -243,8 +243,8 @@ export function generateGameDay(data: QuestData, seed: number, opts: GameDayOpti
     const kicks: KickSetup[] = [];
     for (let i = 0; i < n; i++) {
       const distance = Math.round(18 + (i * 26) / Math.max(1, n - 1) + rng() * 4);
-      const centerX = Math.round((rng() * 2 - 1) * 5 * 10) / 10;       // left / right hash
-      let wind: Wind = { x: Math.round((rng() * 2 - 1) * 6 * 10) / 10, z: Math.round((rng() * 2 - 1) * 4 * 10) / 10 };
+      const centerX = round1((rng() * 2 - 1) * 5);       // left / right hash
+      let wind: Wind = { x: round1((rng() * 2 - 1) * 6), z: round1((rng() * 2 - 1) * 4) };
       const goal: GoalGeometry = { distance, centerX, width: posts.width, crossbarHeight: posts.crossbarHeight };
       if (posts.uprightHeight !== undefined) goal.uprightHeight = posts.uprightHeight;
       let setup: KickSetup = { goal, wind, label: '' };

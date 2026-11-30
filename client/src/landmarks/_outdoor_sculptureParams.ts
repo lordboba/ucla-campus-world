@@ -102,3 +102,57 @@ export function sculptureFor(poi: Poi): SculptureSpec {
     plaqueText: sculpturePlaqueText(poi),
   };
 }
+
+/**
+ * Garden-level pass over the per-POI specs (pure, order-independent, does not mutate its input):
+ *  - relief panels that stand in a row (another relief within 4 m, e.g. the four bas-reliefs along the
+ *    garden wall, 2 m apart) are turned to stand side by side along that row, all facing the same way,
+ *    instead of at their individual hashed yaws where they cut through each other;
+ *  - any two pieces whose plinths would still overlap are both shrunk (never below 40 %) until they fit.
+ * `sculptureFor(poi)` stays the per-POI source of truth; the garden builder renders `arrangeSculptures`.
+ */
+export function arrangeSculptures(specs: ReadonlyArray<SculptureSpec>): SculptureSpec[] {
+  const out = specs.map((s) => ({ ...s, pos: [s.pos[0], s.pos[1]] as XZ, plinth: { ...s.plinth } }));
+  const n = out.length;
+  const aligned = new Array<boolean>(n).fill(false);
+  for (let i = 0; i < n; i++) {
+    const a = out[i]!;
+    if (a.form !== 'relief-panel') continue;
+    let best = -1, bd = 4;
+    for (let j = 0; j < n; j++) {
+      const b = out[j]!;
+      if (j === i || b.form !== 'relief-panel') continue;
+      const d = Math.hypot(b.pos[0] - a.pos[0], b.pos[1] - a.pos[1]);
+      if (d > 1e-6 && (d < bd || (d === bd && best >= 0 && b.id < out[best]!.id))) { bd = d; best = j; }
+    }
+    if (best < 0) continue;
+    let dx = out[best]!.pos[0] - a.pos[0], dz = out[best]!.pos[1] - a.pos[1];
+    // canonical row direction so every panel of a (roughly straight) row gets the same facing
+    if (Math.abs(dz) >= Math.abs(dx) ? dz < 0 : dx < 0) { dx = -dx; dz = -dz; }
+    a.yaw = Math.atan2(-dz, dx); // plinth width axis (cos yaw, -sin yaw) along the row
+    aligned[i] = true;
+  }
+  const scale = new Array<number>(n).fill(1);
+  const reach = (k: number, other: number): number => {
+    const s = out[k]!;
+    return aligned[k] && aligned[other] ? s.plinth.width / 2 : Math.hypot(s.plinth.width, s.plinth.depth) / 2;
+  };
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) {
+    const d = Math.hypot(out[j]!.pos[0] - out[i]!.pos[0], out[j]!.pos[1] - out[i]!.pos[1]);
+    const need = reach(i, j) + reach(j, i);
+    if (d >= need + 0.1) continue;
+    const f = Math.min(1, Math.max(0.4, (d - 0.1) / need));
+    scale[i] = Math.min(scale[i]!, f); scale[j] = Math.min(scale[j]!, f);
+  }
+  const r2 = (v: number): number => Math.round(v * 100) / 100;
+  for (let i = 0; i < n; i++) {
+    const f = scale[i]!;
+    if (f >= 1) continue;
+    const s = out[i]!;
+    s.radius = r2(s.radius * f);
+    s.plinth.width = r2(s.plinth.width * f);
+    s.plinth.depth = r2(s.plinth.depth * f);
+    s.height = r2(s.height * Math.sqrt(f));
+  }
+  return out;
+}

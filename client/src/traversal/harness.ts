@@ -8,7 +8,7 @@ import { createSwingBot } from './bot.ts';
 import type { SwingBot } from './bot.ts';
 import { createPoseHint, poseHint, suggestCamDist, suggestFov, suggestLookAhead, traversalAnim } from './camera.ts';
 import { TraversalDriver } from './driver.ts';
-import { supportAt } from './geom.ts';
+import { segmentBlocked, supportAt } from './geom.ts';
 import { GrappleLineRenderer } from './lineRenderer.ts';
 import { createInput } from './types.ts';
 import type { TraversalInput, TraversalState } from './types.ts';
@@ -26,10 +26,14 @@ interface TravApi {
   stopAutopilot(): void;
   teleport(x: number, z: number, yaw?: number): void;
   setPaused(p: boolean): void;
+  /** Deterministic stepping while paused: simulate `seconds`, then draw one frame advanced by the same time. */
   advance(seconds: number): void;
+  /** Simulate n fixed ticks without drawing; stops early when `until` returns true. Returns ticks run. */
+  step(n: number, until?: (s: TraversalState) => boolean): number;
   look(yaw: number, pitch?: number, dist?: number): void;
   setInput(patch: Partial<TraversalInput>): void;
   places(): string[];
+  debug(): unknown;
 }
 declare global { interface Window { __trav: TravApi; } }
 
@@ -300,7 +304,7 @@ async function main(): Promise<void> {
 
   const ahead: [number, number, number] = [0, 0, 0];
   const aheadS = new THREE.Vector3(), target = new THREE.Vector3();
-  let fov = 60, boom = look.dist;
+  let fov = 60, boom = look.dist, boomNow = look.dist;
 
   function drawPlot(): void {
     const w = 360, h = 120;
@@ -337,13 +341,18 @@ async function main(): Promise<void> {
     // line
     lines.setLocal(s, pose, 'local', r.x, r.y, r.z);
     // chase camera with the module's suggestions
-    suggestLookAhead(s, ahead);
+    suggestLookAhead(s, ahead, boomNow);
     aheadS.x += (ahead[0] - aheadS.x) * Math.min(1, dt * 4); aheadS.y += (ahead[1] - aheadS.y) * Math.min(1, dt * 4); aheadS.z += (ahead[2] - aheadS.z) * Math.min(1, dt * 4);
     fov += (suggestFov(60, sp) - fov) * Math.min(1, dt * 5);
     boom += (suggestCamDist(look.dist, sp, s.attached) - boom) * Math.min(1, dt * 4);
     target.set(r.x + aheadS.x, r.y + 1.55 + aheadS.y, r.z + aheadS.z);
     const cp = Math.cos(look.pitch), spi = Math.sin(look.pitch);
-    camera.position.set(target.x + Math.sin(look.yaw) * cp * boom, target.y + spi * boom, target.z + Math.cos(look.yaw) * cp * boom);
+    const ox = Math.sin(look.yaw) * cp, oy = spi, oz = Math.cos(look.yaw) * cp;
+    // collision-lite boom: pull in until the view of the player is not blocked by a building
+    let d = boom;
+    for (let i = 0; i < 6 && d > 1.5 && segmentBlocked(world, target.x, target.y, target.z, target.x + ox * d, target.y + oy * d, target.z + oz * d); i++) d *= 0.7;
+    boomNow = d < boomNow ? d : boomNow + (d - boomNow) * Math.min(1, dt * 4);
+    camera.position.set(target.x + ox * boomNow, target.y + oy * boomNow, target.z + oz * boomNow);
     const gy = world.groundAt(camera.position.x, camera.position.z) + 0.4;
     if (camera.position.y < gy) camera.position.y = gy;
     camera.lookAt(target);
@@ -392,10 +401,16 @@ async function main(): Promise<void> {
     advance(seconds) {
       const steps = Math.round(seconds / driver.fixedDt);
       for (let i = 0; i < steps; i++) simulate(driver.fixedDt);
-      render(1 / 30); render(1 / 30);
+      render(seconds);
+    },
+    step(n, until) {
+      let i = 0;
+      for (; i < n; i++) { simulate(driver.fixedDt); if (until?.(driver.state)) { i++; break; } }
+      return i;
     },
     look(yaw, pitch, dist) { look.yaw = yaw; if (pitch !== undefined) look.pitch = pitch; if (dist !== undefined) look.dist = dist; },
     setInput(patch) { Object.assign(override, patch); },
+    debug() { return { render: { ...driver.render }, cam: camera.position.toArray(), target: target.toArray(), boom, boomNow, fov, pose: { ...pose }, lines: lines.activeLines, figRot: [fig.body.rotation.x, fig.body.rotation.y, fig.body.rotation.z] }; },
     places() { return zone.buildings.filter((b) => b.name).map((b) => b.name!); },
   };
 
@@ -405,7 +420,7 @@ async function main(): Promise<void> {
     fpsT += dt; fpsN++;
     if (fpsT >= 0.5) { stats.fps = fpsN / fpsT; fpsT = 0; fpsN = 0; }
     if (!paused) simulate(dt);
-    render(dt);
+    render(paused ? 0 : dt); // paused: presentation time stands still too (deterministic screenshots)
     requestAnimationFrame(frame);
   }
   window.__trav = api;

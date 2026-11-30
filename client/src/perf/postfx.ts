@@ -164,8 +164,9 @@ export class PostPipeline {
   private resizeTargets(): void {
     const c = this.composer;
     if (!c) return;
-    c.setPixelRatio(this.pixelRatio); // also calls setSize on the composer and every pass
-    if (this.width !== (c as unknown as { _width: number })._width || this.height !== (c as unknown as { _height: number })._height) c.setSize(this.width, this.height);
+    // one reallocation for a combined size + ratio change (composer.setPixelRatio would resize by itself)
+    (c as unknown as { _pixelRatio: number })._pixelRatio = this.pixelRatio;
+    c.setSize(this.width, this.height); // resizes both targets and every pass
     this.updateFxaa();
   }
 
@@ -193,7 +194,11 @@ export class PostPipeline {
     let composer: EffectComposer;
     try {
       const samples = composerSamples(this.settings, this.renderer.capabilities.maxSamples);
-      const target = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples });
+      // HDR target when the GPU can render to half float (bloom threshold works in linear HDR); otherwise an
+      // 8-bit target: no HDR bloom, but never an incomplete framebuffer (= black screen)
+      const ext = this.renderer.extensions;
+      const hdr = ext.has('EXT_color_buffer_float') || ext.has('EXT_color_buffer_half_float');
+      const target = new THREE.WebGLRenderTarget(w, h, { type: hdr ? THREE.HalfFloatType : THREE.UnsignedByteType, samples });
       target.texture.name = 'perf.post.rt';
       composer = new EffectComposer(this.renderer, target);
       composer.setPixelRatio(this.pixelRatio);

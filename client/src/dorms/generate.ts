@@ -41,7 +41,7 @@ const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.m
 /** Row-local frame: u runs east from x0 (mirrored when flip), v runs from the corridor wall into the row. */
 interface Frame { x0: number; w: number; zc: number; sign: 1 | -1; corridor: string; flip: boolean; }
 
-interface Slot { w: number; build(f: Frame, w: number): void; }
+interface Slot { w: number; build(f: Frame, w: number): void; /** Never stretched or squeezed (stairs / elevator must line up between floors). */ rigid?: boolean; }
 type RowPlan = (Slot | 'units')[];
 
 class FloorBuilder {
@@ -302,7 +302,7 @@ class Gen {
   }
   stairs(fb: FloorBuilder, id: string): Slot {
     return {
-      w: STAIR_W,
+      w: STAIR_W, rigid: true,
       build: (f, ww) => {
         const room = fb.room('stairs', R(f, 0, 0, ww, this.rd), 'Stairs', id);
         const d = fb.door(f.corridor, room.id, fx(f, ww / 2), fz(f, 0), 'x', 1.2);
@@ -313,7 +313,7 @@ class Gen {
   }
   elevator(fb: FloorBuilder): Slot {
     return {
-      w: ELEV_W,
+      w: ELEV_W, rigid: true,
       build: (f, ww) => {
         const room = fb.room('elevator', R(f, 0, 0, ww, this.rd), 'Elevator', 'elevator');
         const d = fb.door(f.corridor, room.id, fx(f, ww / 2), fz(f, 0), 'x', 1.7, 'open');
@@ -343,7 +343,7 @@ class Gen {
     const F = fixed.reduce((s, v) => s + v.w, 0);
     const nFlex = plan.length - fixed.length;
     const flexLen = nFlex ? Math.max(0, L - F) / nFlex : 0;
-    type Piece = { w: number; build(f: Frame, w: number): void; fixed: boolean };
+    type Piece = { w: number; build(f: Frame, w: number): void; fixed: boolean; rigid?: boolean };
     const pieces: Piece[] = [];
     for (const s of plan) {
       if (s !== 'units') { pieces.push({ ...s, fixed: true }); continue; }
@@ -378,7 +378,8 @@ class Gen {
     // distribute unclaimed length (or shrink when over-full)
     const total = pieces.reduce((a, v) => a + v.w, 0);
     if (Math.abs(total - L) > 1e-6 && pieces.length) {
-      const targets = pieces.some((p) => p.fixed) && total < L ? pieces.filter((p) => p.fixed) : pieces;
+      const soft = pieces.filter((p) => !p.rigid);
+      const targets = soft.some((p) => p.fixed) && total < L ? soft.filter((p) => p.fixed) : soft;
       const tsum = targets.reduce((a, v) => a + v.w, 0);
       const k = (tsum + (L - total)) / tsum;
       for (const p of targets) p.w *= k;

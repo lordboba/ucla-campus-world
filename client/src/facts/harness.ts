@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import type { ClassroomFile, DormFile, Fact, FactFile, FactPlace, PoiFile, TunnelFile, Zone } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { FIXTURE_FACTS } from './fixture.ts';
-import { buildingPlaque, dormPlaque, FactsFeature, renderInfoPlaque, safeLocalStorage } from './index.ts';
+import { buildingPlaque, dormPlaque, FactsFeature, renderInfoPlaque, safeLocalStorage, type FactMarkers } from './index.ts';
 
 const params = new URLSearchParams(location.search);
 const quality = (['phone', 'laptop', 'desktop'].includes(params.get('quality') ?? '') ? params.get('quality') : 'laptop') as QualityPreset;
@@ -130,17 +130,19 @@ async function main(): Promise<void> {
   };
 
   let refresh = false;
+  let markers: FactMarkers;
   const feature = new FactsFeature({
     uiRoot: ui, quality,
     storage: params.get('persist') === '1' ? safeLocalStorage() : null,
     onStamp: (s) => toast(`Stamp collected: ${s[0].name}`),
     onDiscover: () => { refresh = true; },
     onHint: (text) => toast(text),
+    onMarkersChanged: (m) => { markers = m; refresh = true; }, // facts replaced while the zone is live
   });
   const zones = [ucla, rosebowl].filter((z): z is Zone => !!z);
   // totals come from the full files; the markers from the compact layout
   feature.setData({ facts: laid.file, pois, dorms, classrooms, tunnels, zones });
-  const markers = feature.enterZone('ucla', groundAt);
+  markers = feature.enterZone('ucla', groundAt);
   scene.add(markers.object);
   let interactables = feature.interactables('harness');
 
@@ -235,7 +237,7 @@ async function main(): Promise<void> {
   requestAnimationFrame(frame);
 
   const api = {
-    feature, markers, usingFixture,
+    feature, get markers() { return markers; }, usingFixture, scene, laid,
     /** Marker specs (index, placeId, x, z ...). */
     list: () => markers.field.markers.map((m) => ({ index: m.index, placeId: m.placeId, x: m.x, z: m.z, facts: m.factCount })),
     teleport: (x: number, z: number) => { pos.x = x; pos.z = z; },
@@ -250,7 +252,7 @@ async function main(): Promise<void> {
     setQuality: (q: QualityPreset) => feature.setQuality(q),
     state: () => ({
       frames, facts: feature.almanac.factCount, visible: markers.visibleCount,
-      drawCalls: renderer.info.render.calls, card: feature.card.queue.current?.fact.id ?? null,
+      drawCalls: renderer.info.render.calls, triangles: renderer.info.render.triangles, card: feature.card.queue.current?.fact.id ?? null,
       pending: feature.card.queue.pendingCount, progress: feature.almanac.progress(feature.catalog),
       unresolvedLandmarks: feature.unresolvedLandmarks, landmarks: feature.landmarks.length,
     }),

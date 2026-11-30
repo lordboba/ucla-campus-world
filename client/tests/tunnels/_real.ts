@@ -16,7 +16,7 @@ export function real(): { layout: TunnelLayout; collider: TunnelCollider; decor:
     const layout = buildTunnelLayout(realFile);
     const collider = buildTunnelCollision(layout);
     const decor = buildTunnelDecor(layout);
-    for (const s of decor.stamps) collider.addPillar(s.x, s.z, 0.26, s.y, s.y + 1);
+    collider.addObstacles(decor.obstacles);
     cache = { layout, collider, decor, nav: new TunnelNav(layout) };
   }
   return cache;

@@ -171,6 +171,8 @@ export class WorkerPool {
   private mainBusy = false;
   private mainRunning: Entry | null = null;
   private disposed = false;
+  /** Some worker has answered at least once, i.e. the worker script loads and runs. */
+  private everAnswered = false;
   private readonly counters = { completed: 0, failed: 0, cancelled: 0, respawns: 0 };
 
   constructor(opts: WorkerPoolOptions = {}) {
@@ -191,13 +193,13 @@ export class WorkerPool {
     const id = this.nextId++;
     let entry!: Entry;
     const promise = new Promise<R>((resolve, reject) => {
-      entry = { id, priority: opts.priority ?? 0, seq: this.seq++, type, payload, transfer: opts.transfer ?? [], resolve: resolve as (v: unknown) => void, reject, state: 'queued', retried: false, mute: noop };
+      entry = { id, priority: finitePriority(opts.priority), seq: this.seq++, type, payload, transfer: opts.transfer ?? [], resolve: resolve as (v: unknown) => void, reject, state: 'queued', retried: false, mute: noop };
     });
     entry.mute = () => { promise.catch(noop); };
     const job: PoolJob<R> = {
       id, promise,
       cancel: () => this.cancel(entry),
-      setPriority: (p) => { if (entry.state === 'queued') this.queue.reprioritize(id, p); },
+      setPriority: (p) => { if (entry.state === 'queued') this.queue.reprioritize(id, finitePriority(p)); },
     };
     if (this.disposed) { entry.state = 'done'; entry.mute(); entry.reject(new JobCancelledError('pool disposed')); return job; }
     this.queue.push(entry);
@@ -276,6 +278,7 @@ export class WorkerPool {
 
   private onMessage(slot: Slot, m: JobResponse): void {
     if (slot.dead) return;
+    this.everAnswered = true;
     if (m.id === slot.zombie) { slot.zombie = 0; this.pump(); return; }
     const e = slot.job;
     if (!e || e.id !== m.id) return; // stale
@@ -294,16 +297,32 @@ export class WorkerPool {
     if (this.counters.respawns > this.maxRespawns) {
       // workers keep dying: stop using them
       this.createEndpoint = null;
-      for (const s of this.slots) { s.dead = true; try { s.endpoint.terminate(); } catch { /* ignore */ } if (s.job) { s.job.state = 'queued'; this.queue.push(s.job); s.job = null; } }
+      for (const s of this.slots) { s.dead = true; try { s.endpoint.terminate(); } catch { /* ignore */ } if (s.job) { this.requeue(s.job, err, true); s.job = null; } }
       this.slots.length = 0;
     }
     const e = slot.job;
     slot.job = null;
-    if (e) {
-      if (!e.retried) { e.retried = true; e.state = 'queued'; e.transfer = []; this.queue.push(e); } // one retry (transferred buffers are lost with the worker)
-      else this.finish(e, false, err instanceof Error ? err : new Error(`worker failed: ${String((err as { message?: string })?.message ?? err)}`));
-    }
+    // while no worker has ever answered, the script most likely fails to load / start (404, CSP, syntax
+    // error): that is not the job's fault, so it does not use up the job's retry (termination is guaranteed
+    // by maxRespawns -> main-thread fallback)
+    if (e) this.requeue(e, err, !this.everAnswered || !this.createEndpoint);
     this.pump();
+  }
+
+  /** Put a job whose worker died back in the queue (one retry, or `free` = not counted), or fail it. */
+  private requeue(e: Entry, err: unknown, free: boolean): void {
+    const reason = String((err as { message?: string })?.message ?? err);
+    if (e.transfer.length > 0) {
+      // its input buffers were transferred to the dead worker and are detached here: a retry would silently
+      // run on empty arrays
+      this.finish(e, false, new Error(`worker failed and the job's transferred buffers were lost: ${reason}`));
+      return;
+    }
+    if (!this.createEndpoint && !this.handlers[e.type]) { this.finish(e, false, err instanceof Error ? err : new Error(`worker failed: ${reason}`)); return; }
+    if (!free && e.retried) { this.finish(e, false, err instanceof Error ? err : new Error(`worker failed: ${reason}`)); return; }
+    if (!free) e.retried = true;
+    e.state = 'queued';
+    this.queue.push(e);
   }
 
   private pumpMain(): void {
@@ -338,6 +357,8 @@ export class WorkerPool {
 }
 
 function noop(): void { /* intentionally empty */ }
+
+function finitePriority(p: number | undefined): number { return typeof p === 'number' && Number.isFinite(p) ? p : 0; }
 
 function unwrap(v: unknown): unknown {
   return v && typeof v === 'object' && '__transfer' in (v as object) ? (v as TransferResult<unknown>).result : v;

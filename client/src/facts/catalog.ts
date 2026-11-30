@@ -7,22 +7,31 @@ import type {
 import { FactIndex } from './factIndex.ts';
 import { STAMP_CATEGORIES, stampKey, type LandmarkDef, type StampCategory, type StampDef } from './types.ts';
 
+/** The few Zone / Building fields the catalog reads (a full Zone from shared/types.ts fits). */
+export type CatalogBuilding = Pick<Building, 'id'> & Partial<Pick<Building, 'name' | 'code' | 'kind' | 'centroid' | 'entrances'>>;
+export interface CatalogZone {
+  id: ZoneId;
+  bounds?: { minX: number; maxX: number; minZ: number; maxZ: number };
+  buildings: ReadonlyArray<CatalogBuilding>;
+}
+
 export interface CatalogSources {
   facts?: FactFile | null;
-  /** Zone files (or just their id + buildings). Buildings with a name or registrar code count as enterable. */
-  zones?: ReadonlyArray<{ id: ZoneId; buildings: ReadonlyArray<Pick<Building, 'id' | 'name' | 'code' | 'centroid'>> }> | null;
+  /** Zone files (or just their id + buildings). */
+  zones?: ReadonlyArray<CatalogZone> | null;
   classrooms?: ClassroomFile | null;
   dorms?: DormFile | null;
   pois?: PoiFile | null;
   tunnels?: TunnelFile | null;
   landmarks?: readonly LandmarkDef[] | null;
-  /** Override which buildings count (default: has a name or code, and is not a "#n" building part). */
-  isEnterable?: (b: Pick<Building, 'id' | 'name' | 'code'>) => boolean;
+  /** Override which buildings count (default: named and not a building part — the shared/quests rule). */
+  isEnterable?: (b: CatalogBuilding) => boolean;
 }
 
-const DINING: ReadonlySet<PoiKind> = new Set<PoiKind>(['cafe', 'restaurant', 'fast_food', 'food_court', 'bar']);
-const SPORTS_ALWAYS: ReadonlySet<PoiKind> = new Set<PoiKind>(['stadium', 'sports_venue']);
-const SPORTS_NAMED: ReadonlySet<PoiKind> = new Set<PoiKind>(['pitch', 'pool', 'track']);
+// The collectible rules below deliberately mirror shared/quests/stamps.ts (buildStampBook), so the Almanac and
+// the quest stamp book agree key for key; tests/facts/review.test.ts compares the two on the real files.
+const DINING: ReadonlySet<PoiKind> = new Set<PoiKind>(['cafe', 'restaurant', 'fast_food', 'food_court']);
+const SPORTS: ReadonlySet<PoiKind> = new Set<PoiKind>(['stadium', 'sports_venue']);
 const SCULPTURE: ReadonlySet<PoiKind> = new Set<PoiKind>(['artwork', 'statue', 'memorial', 'fountain']);
 
 /** Stamp category of a POI, or null when the POI is not collectible (unnamed, street furniture ...). */
@@ -30,13 +39,19 @@ export function poiStampCategory(poi: Pick<Poi, 'kind' | 'name'>): StampCategory
   if (typeof poi.name !== 'string' || !poi.name.trim()) return null;
   if (DINING.has(poi.kind)) return 'dining';
   if (poi.kind === 'library') return 'library';
-  if (SPORTS_ALWAYS.has(poi.kind) || SPORTS_NAMED.has(poi.kind)) return 'sports';
+  if (SPORTS.has(poi.kind)) return 'sports';
   if (SCULPTURE.has(poi.kind)) return 'sculpture';
   return null;
 }
 
-export function defaultIsEnterable(b: Pick<Building, 'id' | 'name' | 'code'>): boolean {
-  return !!(b.name || b.code) && !b.id.includes('#');
+function defaultIsEnterable(b: CatalogBuilding): boolean {
+  return !!b.name && b.kind !== 'part';
+}
+
+function inBounds(z: CatalogZone, p: readonly number[] | undefined): boolean {
+  if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) return false;
+  const b = z.bounds;
+  return !b || (p[0] >= b.minX && p[0] <= b.maxX && p[1] >= b.minZ && p[1] <= b.maxZ);
 }
 
 export class StampCatalog {
@@ -60,22 +75,36 @@ export class StampCatalog {
       this.add({ category: 'landmark', id: lm.id, name: lm.name, zone: lm.zone, pos: lm.pos });
     }
     const enterable = src.isEnterable ?? defaultIsEnterable;
-    for (const z of src.zones ?? []) {
+    const zones = (src.zones ?? []).filter((z) => !!z);
+    const ucla = zones.find((z) => z.id === 'ucla');
+    const uclaBuildings = new Map<string, CatalogBuilding>();
+    for (const b of ucla?.buildings ?? []) if (b && typeof b.id === 'string') uclaBuildings.set(b.id, b);
+    for (const z of zones) {
       for (const b of z?.buildings ?? []) {
         if (!b || typeof b.id !== 'string' || !enterable(b)) continue;
         this.add({ category: 'building', id: b.id, name: b.name ?? b.code ?? b.id, zone: z.id, pos: b.centroid });
       }
     }
     for (const c of src.classrooms?.classrooms ?? []) {
-      if (!c || typeof c.id !== 'string') continue;
-      this.add({ category: 'classroom', id: c.id, name: `${c.buildingName} ${c.room}`, zone: c.osmBuildingId ? 'ucla' : undefined });
+      // only rooms that can be walked into: on campus, in a building of the zone that has a reachable entrance
+      if (!c || typeof c.id !== 'string' || c.offCampusId !== undefined || c.osmBuildingId === undefined) continue;
+      if (ucla) {
+        const b = uclaBuildings.get(c.osmBuildingId);
+        if (!b) continue;
+        if (b.entrances) {
+          const e = b.entrances[c.door?.entrance ?? 0] ?? b.entrances[0];
+          if (!e || !inBounds(ucla, e)) continue;
+        }
+      }
+      this.add({ category: 'classroom', id: c.id, name: `${c.buildingName} ${c.room}`, zone: 'ucla' });
     }
     for (const d of src.dorms?.dorms ?? []) {
       if (!d || typeof d.id !== 'string' || !d.inZone) continue;
+      if (ucla && !(Array.isArray(d.osmBuildingIds) && d.osmBuildingIds.length > 0 && d.osmBuildingIds.every((id) => uclaBuildings.has(id)))) continue;
       this.add({ category: 'dorm', id: d.id, name: d.shortName ?? d.name, zone: 'ucla' });
     }
     for (const p of src.pois?.pois ?? []) {
-      if (!p || typeof p.id !== 'string') continue;
+      if (!p || typeof p.id !== 'string' || (zones.length > 0 && !zones.some((z) => z.id === p.zone))) continue;
       const cat = poiStampCategory(p);
       if (cat) this.add({ category: cat, id: p.id, name: p.name as string, zone: p.zone, pos: p.pos });
     }

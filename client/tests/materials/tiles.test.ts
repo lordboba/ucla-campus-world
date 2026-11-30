@@ -82,28 +82,38 @@ describe('tiles', () => {
     }
   });
 
-  it('every tile is seamless: the step across the wrap is no larger than steps inside the tile', () => {
+  it('every tile is seamless: the step across the wrap is no worse than the worst step line inside the tile', () => {
+    // Sample each tile on a grid and compare the line of steps across the seam (last column -> first column,
+    // last row -> first row) with every line of steps inside the tile. Tiles with joints (brick courses, roof
+    // tile laps, boards) legitimately have a joint on the seam; it must look like their interior joints.
     const n = 128;
     for (let t = 0; t < TILE_COUNT; t++) {
       const h = new Float32Array(n * n);
       for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) h[j * n + i] = tileHeight(t, (i + 0.5) / n, (j + 0.5) / n);
-      let inMaxU = 0, inMaxV = 0, inSumU = 0, inSumV = 0, seamMaxU = 0, seamMaxV = 0, seamSumU = 0, seamSumV = 0;
-      for (let j = 0; j < n; j++) {
-        for (let i = 0; i < n - 1; i++) {
-          const du = Math.abs(h[j * n + i + 1] - h[j * n + i]); inMaxU = Math.max(inMaxU, du); inSumU += du;
-          const dv = Math.abs(h[(i + 1) * n + j] - h[i * n + j]); inMaxV = Math.max(inMaxV, dv); inSumV += dv;
+      const colMax = new Float32Array(n), colMean = new Float32Array(n), rowMax = new Float32Array(n), rowMean = new Float32Array(n);
+      for (let k = 0; k < n; k++) {            // k: step from line k to line k+1 (wrapping at n-1 -> 0)
+        const k1 = (k + 1) % n;
+        for (let m = 0; m < n; m++) {
+          const du = Math.abs(h[m * n + k1] - h[m * n + k]); colMax[k] = Math.max(colMax[k], du); colMean[k] += du / n;
+          const dv = Math.abs(h[k1 * n + m] - h[k * n + m]); rowMax[k] = Math.max(rowMax[k], dv); rowMean[k] += dv / n;
         }
-        const su = Math.abs(h[j * n] - h[j * n + n - 1]); seamMaxU = Math.max(seamMaxU, su); seamSumU += su;
-        const sv = Math.abs(h[j] - h[(n - 1) * n + j]); seamMaxV = Math.max(seamMaxV, sv); seamSumV += sv;
       }
+      const inner = (a: Float32Array): number => Math.max(...a.subarray(0, n - 1));
       const name = TILES[t].name;
-      expect(seamMaxU, `${name} max step across u seam`).toBeLessThanOrEqual(inMaxU + 1e-6);
-      expect(seamMaxV, `${name} max step across v seam`).toBeLessThanOrEqual(inMaxV + 1e-6);
-      // the average seam step must look like an average interior step (no hidden crease), with slack for
-      // tiles whose joints happen to lie on the tile edge
-      const meanInU = inSumU / (n * (n - 1)), meanInV = inSumV / (n * (n - 1));
-      expect(seamSumU / n, `${name} mean step across u seam`).toBeLessThanOrEqual(meanInU * 4 + 0.02);
-      expect(seamSumV / n, `${name} mean step across v seam`).toBeLessThanOrEqual(meanInV * 4 + 0.02);
+      expect(colMax[n - 1], `${name} max step across u seam`).toBeLessThanOrEqual(inner(colMax) + 1e-6);
+      expect(rowMax[n - 1], `${name} max step across v seam`).toBeLessThanOrEqual(inner(rowMax) + 1e-6);
+      expect(colMean[n - 1], `${name} mean step across u seam`).toBeLessThanOrEqual(inner(colMean) * 1.15 + 0.004);
+      expect(rowMean[n - 1], `${name} mean step across v seam`).toBeLessThanOrEqual(inner(rowMean) * 1.15 + 0.004);
+    }
+  });
+
+  it('smooth tiles have no crease at the seam: the height is continuous across u = 0 and v = 0', () => {
+    for (const t of [Tile.Stucco, Tile.Grass, Tile.Asphalt, Tile.Gravel]) {
+      let worst = 0;
+      for (const [a] of points(200, 700 + t)) {
+        worst = Math.max(worst, Math.abs(tileHeight(t, 1 - 1e-7, a) - tileHeight(t, 1e-7, a)), Math.abs(tileHeight(t, a, 1 - 1e-7) - tileHeight(t, a, 1e-7)));
+      }
+      expect(worst, TILES[t].name).toBeLessThan(1e-3);
     }
   });
 
@@ -131,12 +141,12 @@ describe('tiles', () => {
     // next course is shifted by half a brick: its head joint sits over the middle of the brick below
     expect(brickIsMortar(uMid, vMid + 1 / BRICK_ROWS)).toBe(true);
     expect(brickIsMortar(0, vMid + 1 / BRICK_ROWS)).toBe(false);
-    // mortar covers a plausible share of the wall (10 mm joints on a 203 x 68 mm module ~ 18 %)
+    // mortar covers a plausible share of the wall (10 mm joints plus their tooled edge on a 203 x 68 mm module ~ 25 %)
     let mortar = 0;
     const pts = points(4000, 900);
     for (const [u, v] of pts) if (brickIsMortar(u, v)) mortar++;
-    expect(mortar / pts.length).toBeGreaterThan(0.12);
-    expect(mortar / pts.length).toBeLessThan(0.26);
+    expect(mortar / pts.length).toBeGreaterThan(0.17);
+    expect(mortar / pts.length).toBeLessThan(0.31);
   });
 
   it('the three brick variants differ in colour: red is redder, buff is lighter', () => {

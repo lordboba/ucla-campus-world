@@ -57,19 +57,26 @@ export type S2CQuest =
   /** Sent to a player after rush:opt, and to every opted-in player whenever the round changes.
    *  `game` is null when the player is opted out (they see nothing of Class Rush). */
   | { t: 'rush:state'; optedIn: boolean; players: number; game: GameState | null; event?: 'round-start' | 'round-won' | 'round-timeout' }
+  /** Answer to C2S lobby:list: every lobby that exists right now (any phase; join only works in phase 'lobby'). */
   | { t: 'lobby:list'; lobbies: LobbyInfo[] }
   /** Your current lobby changed (null: you left it or it closed). Sent to all members. */
   | { t: 'lobby:state'; lobby: LobbyInfo | null }
   /** Authoritative Bear Tag state, sent to lobby members on every change and about once a second. */
   | { t: 'tag:state'; lobbyId: string; state: TagState; serverTime: number }
+  /** One event returned by tagStep (joined / left / host / countdown / started / tagged / it-changed / safe / ended).
+   *  'rejected' events go only to the player named in `event.id`; everything else to all lobby members. */
   | { t: 'tag:event'; lobbyId: string; event: TagEvent }
   /** Authoritative Hide and Seek state; the copy sent to the seeker hides unfound hiders (hideSeekViewFor). */
   | { t: 'hs:state'; lobbyId: string; state: HideSeekState; serverTime: number }
+  /** One event returned by hideSeekStep (joined / left / host / hiding / seeking / found / ended).
+   *  'rejected' events go only to the player named in `event.id`; everything else to all lobby members. */
   | { t: 'hs:event'; lobbyId: string; event: HideSeekEvent }
   /** Final standings of an activity (the client turns its own entry into a 'match-ended' quest event). */
   | { t: 'activity:result'; lobbyId: string; activity: ActivityId; ranking: ActivityRanking[] }
   /** Best solo runs, fastest first. */
   | { t: 'quest:board'; questId: QuestId; entries: QuestBoardEntry[] }
+  /** A quest message could not be honoured. Informational only: the client shows `message` as a toast.
+   *  bad-message = parseC2SQuest returned null; rejected = the state machine said no (reason in `message`). */
   | { t: 'quest:error'; code: 'bad-message' | 'not-in-lobby' | 'not-host' | 'lobby-full' | 'lobby-closed' | 'rate-limited' | 'rejected'; message: string };
 
 export const QUEST_LIMITS = {

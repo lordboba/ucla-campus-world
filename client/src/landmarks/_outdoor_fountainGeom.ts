@@ -3,6 +3,14 @@
 import type { XZ } from '../../../shared/types.ts';
 import { clamp, fitCircle, type Circle } from './_outdoor_util.ts';
 
+/** True when a POI ring is a sane fountain outline (finite, fitted radius between minR and maxR metres). */
+export function usableFountainRing(ring: ReadonlyArray<XZ> | undefined, minR = 1.5, maxR = 40): ring is ReadonlyArray<XZ> {
+  if (!ring || ring.length < 3) return false;
+  for (const p of ring) if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) return false;
+  const c = fitCircle(ring);
+  return Number.isFinite(c.cx) && Number.isFinite(c.cz) && Number.isFinite(c.r) && c.r >= minR && c.r <= maxR;
+}
+
 // ---------------------------------------------------------------- Inverted Fountain
 
 export const INVERTED_POI_ID = 'way/521857915';

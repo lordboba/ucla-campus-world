@@ -107,7 +107,8 @@ const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight, false);
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x9fc4e8);
+// ?bg=ff00ff: a loud background makes any crack in the ground show up (and be countable) in screenshots
+scene.background = new THREE.Color(/^[0-9a-f]{6}$/i.test(q.get('bg') ?? '') ? `#${q.get('bg')}` : 0x9fc4e8);
 const camera = new THREE.PerspectiveCamera(55, innerWidth / innerHeight, 1, 6000);
 const controls = new OrbitControls(camera, canvas);
 controls.maxPolarAngle = Math.PI * 0.495;
@@ -139,7 +140,7 @@ const harness: Harness = {
     }
     renderer.render(scene, camera);
   },
-  stats() { return { terrain: terrainMesh?.stats(), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, info }; },
+  stats() { return { terrain: terrainMesh?.stats(), calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, memory: { ...renderer.info.memory }, info }; },
 };
 (window as unknown as { __terrain: Harness }).__terrain = harness;
 

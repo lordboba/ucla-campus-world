@@ -4,7 +4,7 @@ import type { BBox, OsmData, OsmRelation } from './osm-fetch.ts';
 import {
   PATH_KINDS, ROAD_KINDS, buildingColour, centroid, cleanRing, clipLineToRect, clipRingToRect, dedupeLine,
   deriveHeight, ensureCCW, ensureCW, highwayWidth, inRect, levelsFromHeight, lineLength, nearestOnRing, pointInRing, project, r1,
-  roundPt, signedArea, simplifyLine, simplifyRing, LEVEL_HEIGHT,
+  roundPt, signedArea, simplifyLine, simplifyRing, LEVEL_HEIGHT, defaultHeight,
   type LatLon, type LevelsSource, type Rect, type Tags,
 } from './osm-geo.ts';
 import type { BuildingOverride } from './overrides.ts';
@@ -423,6 +423,16 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
     const o = ov[b.id];
     if (!o) continue;
     if (o.name) b.name = o.name;
+    if (o.ignoreOsmHeight && b.levelsSource !== 'default') {
+      // the height tag is documented as wrong: fall back to the rules for a building without one
+      // (building:levels * 3.6 + 1 when tagged, else the kind default with levelsSource 'default')
+      const minH = b.minHeight ?? 0;
+      if (b.levelsSource === 'osm') b.height = r1(b.levels * LEVEL_HEIGHT + 1 + minH);
+      else {
+        const h = defaultHeight(b.kind);
+        b.height = r1(h + minH); b.levels = Math.max(1, Math.round((h - 1) / LEVEL_HEIGHT)); b.levelsSource = 'default';
+      }
+    }
     if (o.levels != null) {
       // a height that was only a default follows the corrected storey count; a tagged height is kept
       if (b.levelsSource === 'default') b.height = r1(o.levels * LEVEL_HEIGHT + 1 + (b.minHeight ?? 0));

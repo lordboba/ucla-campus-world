@@ -327,6 +327,24 @@ export function roseBowlSurfaceAt(layout: RoseBowlLayout, x: number, z: number):
   return bowlSurface(layout, x, z);
 }
 
+/**
+ * Zone point [x, y, z] at bowl coordinates (phi, t): phi runs clockwise (seen from above) from the south end
+ * (section k is centred on phi = (k - 0.5) * 2PI / 28), t is 0 at the field edge, `layout.tRim` at the top
+ * row and 1 at the outer wall; y is the walkable height there. Handy for seating crowds or NPCs.
+ */
+export function roseBowlPoint(layout: RoseBowlLayout, phi: number, t: number): [number, number, number] {
+  const q = bowlUV(layout, phi, t, [0, 0]);
+  const x = layout.frame.x(q[0], q[1]), z = layout.frame.z(q[0], q[1]);
+  return [x, bowlSurface(layout, x, z) ?? layout.gateY, z];
+}
+
+/** Inverse of roseBowlPoint for points between the field edge and the wall (t is clamped to 0..1). */
+export function roseBowlCoords(layout: RoseBowlLayout, x: number, z: number): { phi: number; t: number } {
+  const u = layout.frame.u(x, z), v = layout.frame.v(x, z);
+  const t = bowlLevel(layout, u, v, 1) >= 1 ? 1 : bowlLevel(layout, u, v, 0) <= 1 ? 0 : radialT(layout, u, v);
+  return { phi: bowlPhi(layout, u, v, t), t };
+}
+
 /** Section whose wedge contains zone point (x, z) (by angle around the bowl), e.g. to check "in your section". */
 export function roseBowlSectionAt(layout: RoseBowlLayout, x: number, z: number): RoseBowlSection {
   const u = layout.frame.u(x, z), v = layout.frame.v(x, z);
@@ -370,7 +388,7 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
   const D = DETAIL[input.quality];
   const { frame, ai, bi, ao, bo, fieldY, rimY, wallTop, tRim, gateY } = L;
   const B = makeBuilders(frame, D.atlas);
-  const sb = B.solid, db = B.decal, gb = B.glass, tb = B.sign, atlas = B.atlas;
+  const sb = B.solid, db = B.decal, lb = B.line, gb = B.glass, tb = B.sign, atlas = B.atlas;
   const R = rimY - fieldY, meanWidth = (ao - ai + bo - bi) / 2;
   const pq: XZ = [0, 0];
   const P = (phi: number, t: number, y: number): V3 => { bowlUV(L, phi, t, pq); return [pq[0], y, pq[1]]; };
@@ -465,26 +483,26 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
     const ell: XZ[] = [];
     for (let i = 0; i < D.fieldSeg; i++) { const q = P((i / D.fieldSeg) * Math.PI * 2, 0, 0); ell.push([q[0], q[2]]); }
     const innerEll = ell.map(([u, v]) => [u * 0.93, v * 0.95] as XZ);
-    sb.poly(ell, fieldY, C.clay, [innerEll]);
-    sb.poly(innerEll, fieldY, C.surround, [[[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]]]);
+    db.poly(ell, fieldY, C.clay, [innerEll]);
+    db.poly(innerEll, fieldY, C.surround, [[[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]]]);
     for (const s of [-1, 1]) {
       sb.box(s * (hw + 5.2), fieldY, 0, 0.6, 0.5, 44, C.bench);
-      db.strip([[s * (hw + 2), -25 * YD], [s * (hw + 3.8), -25 * YD], [s * (hw + 3.8), 25 * YD], [s * (hw + 2), 25 * YD]], fieldY + 0.03, 0.2, C.white);
+      lb.strip([[s * (hw + 2), -25 * YD], [s * (hw + 3.8), -25 * YD], [s * (hw + 3.8), 25 * YD], [s * (hw + 2), 25 * YD]], fieldY + 0.03, 0.2, C.white);
     }
     for (let i = 0; i < 20; i++) {
       const v0 = -gl + i * 5 * YD;
-      sb.rect(0, v0 + 2.5 * YD, fieldY, hw * 2, 5 * YD, i & 1 ? C.grassA : C.grassB);
+      db.rect(0, v0 + 2.5 * YD, fieldY, hw * 2, 5 * YD, i & 1 ? C.grassA : C.grassB);
     }
-    sb.rect(0, -(gl + hl) / 2, fieldY, hw * 2, FOOTBALL.endZone, C.endZone);
-    sb.rect(0, (gl + hl) / 2, fieldY, hw * 2, FOOTBALL.endZone, C.endZone);
+    db.rect(0, -(gl + hl) / 2, fieldY, hw * 2, FOOTBALL.endZone, C.endZone);
+    db.rect(0, (gl + hl) / 2, fieldY, hw * 2, FOOTBALL.endZone, C.endZone);
     const ly = fieldY + 0.03;
-    db.strip([[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]], ly, 0.3, C.white, true);
-    for (let i = 0; i <= 20; i++) db.rect(0, -gl + i * 5 * YD, ly, hw * 2, i === 0 || i === 20 ? 0.32 : 0.2, C.white);
+    lb.strip([[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]], ly, 0.3, C.white, true);
+    for (let i = 0; i <= 20; i++) lb.rect(0, -gl + i * 5 * YD, ly, hw * 2, i === 0 || i === 20 ? 0.32 : 0.2, C.white);
     if (D.hash > 0) {
       const rows = D.hash === 2 ? [-hw + 0.5, -hw + FOOTBALL.hashFromSideline, hw - FOOTBALL.hashFromSideline, hw - 0.5] : [-hw + FOOTBALL.hashFromSideline, hw - FOOTBALL.hashFromSideline];
       for (let y = 1; y < 100; y++) {
         if (y % 5 === 0) continue;
-        for (const u of rows) db.rect(u, -gl + y * YD, ly, 0.62, 0.12, C.white);
+        for (const u of rows) lb.rect(u, -gl + y * YD, ly, 0.62, 0.12, C.white);
       }
     }
     // painted numbers, end-zone lettering and the midfield emblem (atlas)
@@ -554,19 +572,31 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
     G([-bw / 2, by0 + bh, v]); G([bw / 2, by0 + bh, v]);
   }
   {
-    const fv = bo + 0.6, fd = 7, front = fv + fd / 2;
-    sb.box(0, 0, fv, 42, rimY, fd, C.facade);
-    sb.box(0, rimY, front - 0.4, 43, 1.3, 0.8, C.pilaster);
+    // The two southernmost tunnels (sections 1 and 28) pass THROUGH the facade: its outer bays are real gateways.
+    const fv = bo + 0.6, fd = 7, front = fv + fd / 2, pass = 2.1;
+    const gu = Math.abs(P(L.slots[0].phi, 1, 0)[0]), wing = 5.2, lint = DOOR_H + 0.9;
+    sb.box(0, 0, fv, 2 * (gu - pass), rimY, fd, C.facade);
+    solids.push(boxSolid(frame, 0, fv, 2 * (gu - pass), fd, 0, rimY + 1.3));
+    for (const s of [-1, 1]) {
+      const wu = s * (gu + pass + wing / 2);
+      sb.box(wu, 0, fv, wing, rimY, fd, C.facade);
+      sb.box(s * gu, lint, fv, 2 * pass, rimY - lint, fd, C.facade, 0, true);
+      sb.box(s * (gu + pass + wing - 0.3), 0, front + 0.3, 2.2, rimY + 1.3, 1.4, C.pilaster);
+      solids.push(boxSolid(frame, wu, fv, wing, fd, 0, rimY + 1.3));
+      solids.push(boxSolid(frame, s * gu, fv, 2 * pass, fd, lint, rimY + 1.3));
+    }
+    sb.box(0, rimY, front - 0.4, 2 * (gu + pass + wing) + 1, 1.3, 0.8, C.pilaster);
+    const sp = gu / 2, fz = front + 0.03;
     for (let i = -2; i <= 2; i++) {
-      db.quad([i * 7.6 - 1.9, 0.05, front + 0.03], [i * 7.6 + 1.9, 0.05, front + 0.03], [i * 7.6 + 1.9, 8.6, front + 0.03], [i * 7.6 - 1.9, 8.6, front + 0.03], C.arch);
+      const cu0 = i * sp, gateway = Math.abs(i) === 2;
+      if (!gateway) db.quad([cu0 - 1.9, 0.05, fz], [cu0 + 1.9, 0.05, fz], [cu0 + 1.9, 8.6, fz], [cu0 - 1.9, 8.6, fz], C.arch);
+      else db.quad([cu0 - 1.9, lint, fz], [cu0 + 1.9, lint, fz], [cu0 + 1.9, 8.6, fz], [cu0 - 1.9, 8.6, fz], C.recess);
       for (let k = 0; k < 6; k++) {
         const a0 = (k / 6) * Math.PI, a1 = ((k + 1) / 6) * Math.PI;
-        db.tri([i * 7.6, 8.6, front + 0.03], [i * 7.6 + 1.9 * Math.cos(a0), 8.6 + 1.9 * Math.sin(a0), front + 0.03], [i * 7.6 + 1.9 * Math.cos(a1), 8.6 + 1.9 * Math.sin(a1), front + 0.03], C.arch);
+        db.tri([cu0, 8.6, fz], [cu0 + 1.9 * Math.cos(a0), 8.6 + 1.9 * Math.sin(a0), fz], [cu0 + 1.9 * Math.cos(a1), 8.6 + 1.9 * Math.sin(a1), fz], gateway ? C.recess : C.arch);
       }
-      db.quad([i * 7.6 - 2.6, 12.4, front + 0.03], [i * 7.6 + 2.6, 12.4, front + 0.03], [i * 7.6 + 2.6, 13, front + 0.03], [i * 7.6 - 2.6, 13, front + 0.03], C.wallBase);
+      db.quad([cu0 - 2.6, 12.4, fz], [cu0 + 2.6, 12.4, fz], [cu0 + 2.6, 13, fz], [cu0 - 2.6, 13, fz], C.wallBase);
     }
-    for (const u of [-20.4, 20.4]) sb.box(u, 0, front + 0.3, 2.2, rimY + 1.3, 1.4, C.pilaster);
-    solids.push(boxSolid(frame, 0, fv, 42, fd, 0, rimY + 1.3));
   }
 
   // ---- press box on the west rim ------------------------------------------------------------------------

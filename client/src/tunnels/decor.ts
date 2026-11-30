@@ -5,7 +5,7 @@
 // The utility dressing is FICTIONAL but plausible: an insulated steam main and a chilled-water line on one
 // upper corner, electrical conduits on the other wall. Real OSM underpasses get lamps only.
 
-import type { TunnelStamp } from '../../../shared/types.ts';
+import type { TunnelStamp, XZ } from '../../../shared/types.ts';
 import { hashString } from '../core/math.ts';
 import type { LaidNode, LaidSegment, Station, TunnelLayout, Wall } from './layout.ts';
 import { ceilingAt, vaultRise } from './profile.ts';
@@ -52,6 +52,11 @@ export interface Fitting {
 export interface Puddle { x: number; y: number; z: number; rx: number; rz: number; yaw: number; owner: 'seg' | 'node'; index: number; }
 export interface Drain { x: number; y: number; z: number; dx: number; dz: number; owner: 'seg' | 'node'; index: number; }
 export interface Vent { x: number; y: number; z: number; }
+
+/** Machinery along a chamber wall (purely decorative, but solid). u0..u1 are metres along the wall from its a end. */
+export interface ChamberProp { node: number; kind: 'manifold' | 'tank'; wall: number; u0: number; u1: number; }
+/** Extra solids for the collision world: stamp pedestals and chamber machinery. */
+export interface Obstacle { ring: XZ[]; y0: number; y1: number; }
 
 export interface StampSpot { stamp: TunnelStamp; node: number; x: number; y: number; z: number; }
 export interface MapBoard { node: number; x: number; y: number; z: number; nx: number; nz: number; w: number; h: number; }
@@ -143,6 +148,8 @@ export class TunnelDecor {
   readonly segVents: Vent[][] = [];
   readonly stamps: StampSpot[] = [];
   readonly boards: MapBoard[] = [];
+  readonly chamberProps: ChamberProp[] = [];
+  readonly obstacles: Obstacle[] = [];
 
   constructor(readonly layout: TunnelLayout) {
     for (const s of layout.segs) this.dressSegment(s);
@@ -152,6 +159,9 @@ export class TunnelDecor {
       if (ni === undefined) continue;
       const p = this.pedestalSpot(layout.nodes[ni]);
       this.stamps.push({ stamp, node: ni, x: p[0], y: p[1], z: p[2] });
+      const ring: XZ[] = [];
+      for (let k = 0; k < 8; k++) { const a = (k / 8) * Math.PI * 2; ring.push([p[0] + Math.cos(a) * 0.26, p[2] + Math.sin(a) * 0.26]); }
+      this.obstacles.push({ ring, y0: p[1], y1: p[1] + 1 });
     }
   }
 
@@ -163,7 +173,7 @@ export class TunnelDecor {
     const osm = seg.seg.source === 'osm';
 
     // lamps: every 12-16 m on the crown
-    const count = L < 5 ? 0 : Math.max(1, Math.round(L / 14));
+    const count = L < (seg.stairs ? 1.5 : 5) ? 0 : Math.max(1, Math.round(L / 14));
     for (let i = 0; i < count; i++) {
       const jitter = (h01(id, 'lamp' + i) - 0.5) * 0.3;
       const s = ((i + 0.5 + jitter) * L) / count;
@@ -173,7 +183,7 @@ export class TunnelDecor {
       const flicker = !osm && !dead && r % 11 === 5;
       lamps.push({
         x: tmp.x, y: tmp.y + seg.height - 0.14, z: tmp.z,
-        color: osm ? LAMP_COOL : LAMP_WARM, intensity: dead ? 0 : osm ? 1.5 : 1.25, radius: osm ? 13 : 11,
+        color: osm ? LAMP_COOL : LAMP_WARM, intensity: dead ? 0 : osm ? 1.6 : 1.5, radius: osm ? 12 : 9,
         flicker, fixture: true, dead, owner: 'seg', index: seg.index, s, phase: h01(id, 'ph' + i) * 40,
       });
     }
@@ -260,6 +270,21 @@ export class TunnelDecor {
         const w = lay.walls[wi];
         this.boards.push({ node: n.index, x: (w.ax + w.bx) / 2 - w.nx * 0.04, y: n.y + 1.55, z: (w.az + w.bz) / 2 - w.nz * 0.04, nx: -w.nx, nz: -w.nz, w: 1.5, h: 1.5 });
       }
+      // machinery on the two longest remaining walls: a valve manifold and a receiver tank
+      const free = n.walls.filter((q) => q !== wi && q !== n.featureWall)
+        .map((q) => ({ q, len: Math.hypot(lay.walls[q].bx - lay.walls[q].ax, lay.walls[q].bz - lay.walls[q].az) }))
+        .filter((q) => q.len >= 2.4).sort((a, b) => b.len - a.len || a.q - b.q);
+      (['manifold', 'tank'] as const).forEach((kind, i) => {
+        const pick = free[i];
+        if (!pick) return;
+        const w = lay.walls[pick.q];
+        const span = Math.min(kind === 'manifold' ? 4.4 : 2.6, pick.len - 0.9);
+        const u0 = (pick.len - span) / 2, u1 = u0 + span, depth = kind === 'manifold' ? 0.62 : 1.38;
+        this.chamberProps.push({ node: n.index, kind, wall: pick.q, u0, u1 });
+        const ex = (w.bx - w.ax) / pick.len, ez = (w.bz - w.az) / pick.len;
+        const at = (u: number, d: number): XZ => [w.ax + ex * u - w.nx * d, w.az + ez * u - w.nz * d];
+        this.obstacles.push({ ring: [at(u0 - 0.1, 0), at(u1 + 0.1, 0), at(u1 + 0.1, depth), at(u0 - 0.1, depth)], y0: n.y, y1: n.y + 2.2 });
+      });
     } else if (n.ring.length >= 3 && n.arms.length >= 3) {
       const osm = n.arms.every((a) => lay.segs[a.seg].seg.source === 'osm');
       lamps.push({ ...base, x: px, y: n.y + n.ceil - 0.14, z: pz, color: osm ? LAMP_COOL : LAMP_WARM, intensity: 1.3, radius: 11, flicker: hashString(node.id) % 9 === 0 });
@@ -273,7 +298,7 @@ export class TunnelDecor {
       if (f.kind === 'portal') lamps.push({ ...base, x: fx - w.nx * 0.5, y: n.y + f.height * 0.6, z: fz - w.nz * 0.5, color: DAYLIGHT, intensity: 3.2, radius: 20, fixture: false });
       else if (f.kind === 'stair') lamps.push({ ...base, x: fx + w.nx * 1.4, y: n.y + 2.4, z: fz + w.nz * 1.4, color: DAYLIGHT, intensity: 2.0, radius: 12, fixture: false });
       else if (f.kind === 'hatch') lamps.push({ ...base, x: fx - w.nx * 0.5, y: n.y + n.ceil - 0.1, z: fz - w.nz * 0.5, color: DAYLIGHT, intensity: 0.9, radius: 7, fixture: false });
-      else if (f.kind === 'door') lamps.push({ ...base, x: fx - w.nx * 0.35, y: n.y + Math.min(n.ceil - 0.14, 2.42), z: fz - w.nz * 0.35, color: LAMP_ROOM, intensity: 0.9, radius: 8 });
+      else if (f.kind === 'door') lamps.push({ ...base, x: fx - w.nx * 1.1, y: n.y + n.ceil - 0.14, z: fz - w.nz * 1.1, color: LAMP_ROOM, intensity: 0.9, radius: 8 });
       else if (f.kind === 'grate' && (node.label ?? '').toLowerCase().includes('sump')) {
         puddles.push({ x: fx - w.nx * 1.3, y: n.y + 0.012, z: fz - w.nz * 1.3, rx: 1.0, rz: 0.85, yaw: 0, owner: 'node', index: n.index });
       }
@@ -403,7 +428,7 @@ export function bakeLight(
   lamps: readonly Lamp[], x: number, y: number, z: number, nx: number, ny: number, nz: number,
   out: number[] | Float32Array, o: number,
 ): void {
-  let r = 0.028, g = 0.034, b = 0.042;
+  let r = 0.02, g = 0.026, b = 0.034;
   for (let i = 0; i < lamps.length; i++) {
     const l = lamps[i];
     if (l.intensity <= 0) continue;
@@ -414,7 +439,7 @@ export function bakeLight(
     const win = 1 - d2 / (R * R);
     const ndl = (dx * nx + dy * ny + dz * nz) / d;
     const wrap = 0.3 + 0.7 * (ndl > 0 ? ndl : 0);
-    const k = (l.intensity * (l.flicker ? 0.45 : 1) * win * win * wrap) / (1 + d2 / 5.5);
+    const k = (l.intensity * (l.flicker ? 0.45 : 1) * win * win * wrap) / (1 + d2 / 3.6);
     r += l.color[0] * k; g += l.color[1] * k; b += l.color[2] * k;
   }
   out[o] = r; out[o + 1] = g; out[o + 2] = b;

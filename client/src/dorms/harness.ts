@@ -55,7 +55,7 @@ function load(dorm: Dorm, floor = 0, roomId: string | null = null): void {
     emit: (_t, p) => toast(p.text),
     placePlayer: (x, z, yaw, col) => { H.player.x = x; H.player.z = z; H.player.yaw = yaw; col.resolveCircle(H.player, 0.4, 0); },
     onExit: () => toast('(exit) back to the exterior'),
-    onFloorChanged: (i) => { $<HTMLSelectElement>('floor').value = String(i); fillRooms(); },
+    onFloorChanged: (i) => { $<HTMLSelectElement>('floor').value = String(i); if (H.scene) fillRooms(); },
   });
   H.scene = scene;
   scene.enter(null);
@@ -113,7 +113,13 @@ function frame(now: number): void {
   if (scene && layout) {
     const p = H.player;
     let cam: THREE.Camera = camera;
-    const target = focusRoom ? focusRoom.rect : { x0: 0, z0: 0, x1: layout.width, z1: layout.depth };
+    let target = { x0: 0, z0: 0, x1: layout.width, z1: layout.depth };
+    if (focusRoom) {
+      // frame the whole unit the room belongs to
+      const fr = focusRoom;
+      const mates = fr.unitId ? layout.floors[fr.floor].rooms.filter((r) => r.unitId === fr.unitId || (r.number !== undefined && r.number === fr.number)) : [fr];
+      target = { x0: Math.min(...mates.map((r) => r.rect.x0)), z0: Math.min(...mates.map((r) => r.rect.z0)), x1: Math.max(...mates.map((r) => r.rect.x1)), z1: Math.max(...mates.map((r) => r.rect.z1)) };
+    }
     const cx = (target.x0 + target.x1) / 2, cz = (target.z0 + target.z1) / 2;
     const tw = target.x1 - target.x0, td = target.z1 - target.z0;
     if (view === 'walk') {
@@ -140,9 +146,11 @@ function frame(now: number): void {
       cam = ortho;
     } else {
       camera.fov = 45; camera.updateProjectionMatrix();
-      const dist = Math.max(tw * 0.62, td * 1.15) + (focusRoom ? 3.2 : 6);
-      camera.position.set(cx, dist * 0.95, cz + dist * 0.62);
-      camera.lookAt(cx, 0, cz + td * 0.06);
+      const dist = Math.max(tw * 0.62, td * 1.15) + (focusRoom ? 4.5 : 6);
+      // look from the corridor side so the room's own front wall does not hide it
+      const side = focusRoom && cz < layout.depth / 2 ? -1 : 1;
+      camera.position.set(cx, dist * 1.05, cz + side * dist * (focusRoom ? 0.42 : 0.62));
+      camera.lookAt(cx, 0, cz + side * td * 0.04);
     }
     scene.update(dt, camera, p.x, p.z);
     if (view !== 'walk' && scene.current) scene.current.ceiling.visible = false;

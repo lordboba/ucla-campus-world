@@ -218,7 +218,8 @@ describe('theaters: degenerate footprints', () => {
   it('explicit overrides with bad numbers fall back instead of producing NaN geometry', () => {
     const fox = buildFoxTheater({ quality: 'phone', buildings: [], pois: [] }, { towerCenter: [NaN, 3], yaw: NaN, cornerHint: [Infinity, 0] });
     expect(allFinite(fox)).toBe(true); fox.dispose();
-    for (const drum of [{ center: [NaN, 0] as XZ, radius: 6, dir: [1, 0] as XZ }, { center: [0, 0] as XZ, radius: 0, dir: [1, 0] as XZ }, { center: [0, 0] as XZ, radius: -4, dir: [1, 0] as XZ }, { center: [0, 0] as XZ, radius: 6, dir: [0, 0] as XZ }, { center: [0, 0] as XZ, radius: 1e6, dir: [3, 4] as XZ }]) {
+    const c0: XZ = [-262, 915];        // near the fallback block the builder synthesises
+    for (const drum of [{ center: [NaN, 0] as XZ, radius: 6, dir: [1, 0] as XZ }, { center: c0, radius: 0, dir: [1, 0] as XZ }, { center: c0, radius: -4, dir: [1, 0] as XZ }, { center: c0, radius: 6, dir: [0, 0] as XZ }, { center: c0, radius: 1e6, dir: [3, 4] as XZ }, { center: c0, radius: NaN, dir: [NaN, 1] as XZ }]) {
       const m = buildBruinTheater({ quality: 'phone', buildings: [], pois: [] }, { drum, cornerHint: [NaN, NaN] });
       expect(allFinite(m)).toBe(true);
       const box = new THREE.Box3().setFromObject(m.group);
@@ -338,4 +339,12 @@ describe('theaters: glow + update edge cases', () => {
       m.dispose();
     });
   }
+});
+
+describe('public barrel', () => {
+  it('exports the three builders and the documented constants', async () => {
+    const api = await import('../../src/landmarks/_rooms_index.ts');
+    expect(Object.keys(api).sort()).toEqual(['BOELTER_3420_FACT', 'BRUIN_FIN_TOP', 'BRUIN_OSM_ID', 'FOX_OSM_ID', 'FOX_TOWER_HEIGHT', 'IMP_LIGHT_COUNT', 'ROOM_3420',
+      'buildBoelter3420', 'buildBruinTheater', 'buildFoxTheater', 'findBruinBuilding', 'findFoxBuilding', 'impLightLevel']);
+  });
 });

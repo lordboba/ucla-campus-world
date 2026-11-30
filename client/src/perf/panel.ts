@@ -13,7 +13,7 @@ export interface QualityPanel {
 
 const STYLE_ID = 'ucw-quality-panel-style';
 const CSS = `
-.ucw-q{box-sizing:border-box;width:300px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:12px 14px 14px;border-radius:10px;
+.ucw-q{box-sizing:border-box;width:330px;max-width:calc(100vw - 16px);max-height:calc(100vh - 16px);overflow:auto;padding:12px 14px 14px;border-radius:10px;
  background:rgba(14,20,30,.92);color:#e8edf4;font:13px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;border:1px solid rgba(255,255,255,.12);box-shadow:0 8px 28px rgba(0,0,0,.4)}
 .ucw-q *{box-sizing:border-box}
 .ucw-q h2{margin:0 0 8px;font-size:15px;font-weight:650;display:flex;align-items:center;justify-content:space-between}
@@ -26,10 +26,10 @@ const CSS = `
 .ucw-q-row.off{opacity:.42}
 .ucw-q-row label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ucw-q-ctl{display:flex;align-items:center;gap:6px}
-.ucw-q-ctl input[type=range]{width:96px;accent-color:#5a90f0}
+.ucw-q-ctl input[type=range]{width:84px;accent-color:#5a90f0}
 .ucw-q-ctl input[type=checkbox]{width:18px;height:18px;accent-color:#5a90f0}
 .ucw-q-ctl select{background:#1c2636;color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:3px 5px;font:inherit;font-size:12px}
-.ucw-q-val{min-width:46px;text-align:right;font-variant-numeric:tabular-nums;color:#b9c7da;font-size:12px}
+.ucw-q-val{min-width:54px;text-align:right;font-variant-numeric:tabular-nums;color:#b9c7da;font-size:12px}
 .ucw-q details{margin-top:10px}
 .ucw-q summary{cursor:pointer;color:#8fa3bd;font-size:12px}
 .ucw-q-reset{margin-top:12px;width:100%;padding:7px;border-radius:7px;border:1px solid rgba(255,255,255,.16);background:transparent;color:inherit;font:inherit;cursor:pointer}

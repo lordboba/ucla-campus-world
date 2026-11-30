@@ -380,10 +380,15 @@ export class FlagSet {
 export interface VenueBuilders {
   /** Opaque lit geometry (the bulk of the venue). */
   solid: GeomBuilder;
-  /** Coplanar markings (field lines, lane lines): drawn with polygon offset on top of `solid`. */
+  // Three stacked "paint" layers for coplanar ground work. Each wins the depth test against the previous one
+  // (and `decal` against the terrain the venue sits on) through an increasing polygon offset, so layers can
+  // lie centimetres apart without z-fighting at a distance: decal < line < mark < sign.
+  /** Layer 1: aprons, field surfaces, wall recesses. */
   decal: GeomBuilder;
-  /** Thin painted lines on top of `decal` surfaces (stronger polygon offset). */
+  /** Layer 2: surfaces painted on layer 1 (track on apron, yard lines on turf). */
   line: GeomBuilder;
+  /** Layer 3: thin markings on layer 2 (lane lines, runways). */
+  mark: GeomBuilder;
   /** Translucent glass / netting. */
   glass: GeomBuilder;
   /** Textured quads sampling the lettering atlas. */
@@ -392,8 +397,8 @@ export interface VenueBuilders {
 }
 
 export function makeBuilders(frame: Frame | null, atlasSize = 1024): VenueBuilders {
-  const b: VenueBuilders = { solid: new GeomBuilder(), decal: new GeomBuilder(), line: new GeomBuilder(), glass: new GeomBuilder(), sign: new GeomBuilder(true), atlas: new VenueAtlas(atlasSize) };
-  b.solid.frame = b.decal.frame = b.line.frame = b.glass.frame = b.sign.frame = frame;
+  const b: VenueBuilders = { solid: new GeomBuilder(), decal: new GeomBuilder(), line: new GeomBuilder(), mark: new GeomBuilder(), glass: new GeomBuilder(), sign: new GeomBuilder(true), atlas: new VenueAtlas(atlasSize) };
+  b.solid.frame = b.decal.frame = b.line.frame = b.mark.frame = b.glass.frame = b.sign.frame = frame;
   return b;
 }
 
@@ -417,7 +422,7 @@ export interface VenueParts {
 export interface VenueStats { triangles: number; lowTriangles: number; drawCalls: number; }
 export type VenueModel = LandmarkModel & { stats: VenueStats };
 
-/** Turn filled builders into a LandmarkModel: <= 6 meshes / materials for the detailed group, 1 for the low LOD. */
+/** Turn filled builders into a LandmarkModel: at most 7 meshes (every venue here uses <= 6) / materials for the detailed group, 1 for the low LOD. */
 export function assembleVenue(p: VenueParts): VenueModel {
   const group = new THREE.Group(); group.name = p.id;
   const lowGroup = new THREE.Group(); lowGroup.name = `${p.id}-low`;
@@ -448,18 +453,23 @@ export function assembleVenue(p: VenueParts): VenueModel {
     disposables.push(lineMat);
     add(b.line, lineMat, 'line', 2);
   }
+  if (b.mark.triangles > 0) {
+    const markMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
+    disposables.push(markMat);
+    add(b.mark, markMat, 'mark', 3);
+  }
   if (b.sign.triangles > 0) {
     const tex = b.atlas.texture();
     if (tex) {
-      const signMat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
+      const signMat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
       disposables.push(signMat, tex);
-      add(b.sign, signMat, 'sign', 3);
+      add(b.sign, signMat, 'sign', 4);
     }
   }
   if (b.glass.triangles > 0) {
     const glassMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
     disposables.push(glassMat);
-    add(b.glass, glassMat, 'glass', 4);
+    add(b.glass, glassMat, 'glass', 5);
   }
   let flagSet: FlagSet | null = null;
   if (p.flags && p.flags.length > 0) {

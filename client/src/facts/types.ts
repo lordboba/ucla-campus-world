@@ -1,9 +1,9 @@
 // Shared vocabulary of the facts module: stamp categories, stamp keys and small helpers.
 //
-// NOTE: shared/quests.ts did not exist when this module was written, so the stamp vocabulary is defined
-// locally. `stampKey(category, id)` is simply `${category}:${id}`; if shared/quests.ts lands with a
-// different key format the integrator only has to change `stampKey` / `parseStampKey` below (the Almanac
-// stores opaque keys and migrates through `Almanac.remapKeys`).
+// NOTE: the stamp vocabulary is defined locally (the module stays free of runtime imports from shared/quests),
+// but it is IDENTICAL to shared/quests/stamps.ts — same categories, same `${category}:${id}` keys — and
+// client/tests/facts/review.test.ts fails if the two ever drift apart. Should the key format change, edit
+// `stampKey` / `parseStampKey` below and migrate stored keys through `Almanac.remapKeys`.
 
 import type { Fact, FactPlace, XZ, ZoneId } from '../../../shared/types.ts';
 

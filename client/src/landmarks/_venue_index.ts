@@ -36,7 +36,7 @@
 // Jackie Robinson Stadium needs a zone: `baseballLayout(home, facing).siteRing` is a ready-made outline for
 // that zone's building footprint, and `fieldRing` the playing surface (use it as an Area of kind 'pitch').
 
-export { roseBowl, createRoseBowl, roseBowlLayout, roseBowlSurfaceAt, roseBowlSectionAt, roseBowlInputFrom, insideRoseBowl, judgeFieldGoal, isFieldGoalGood, sampleKick, FOOTBALL, ROSE_BOWL_ID, ROSE_BOWL_BUILDING_ID, ROSE_BOWL_POI_ID, ROSE_BOWL_SECTION_COUNT, ROSE_BOWL_TRIANGLE_BUDGET } from './rosebowl.ts';
+export { roseBowl, createRoseBowl, roseBowlLayout, roseBowlSurfaceAt, roseBowlSectionAt, roseBowlPoint, roseBowlCoords, roseBowlInputFrom, insideRoseBowl, judgeFieldGoal, isFieldGoalGood, sampleKick, FOOTBALL, ROSE_BOWL_ID, ROSE_BOWL_BUILDING_ID, ROSE_BOWL_POI_ID, ROSE_BOWL_SECTION_COUNT, ROSE_BOWL_TRIANGLE_BUDGET } from './rosebowl.ts';
 export type { RoseBowlModel, RoseBowlLayout, RoseBowlSection, RoseBowlOptions, GoalPost, FieldGoalResult, FieldGoalReason } from './rosebowl.ts';
 export { pauleyPavilion, createPauleyPavilion, pauleyLayout, pauleySurfaceAt, pauleyInputFrom, PAULEY_ID, PAULEY_BUILDING_ID, PAULEY_TRIANGLE_BUDGET } from './pauley.ts';
 export type { PauleyModel, PauleyLayout, PauleyEntrance } from './pauley.ts';

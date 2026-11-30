@@ -12,7 +12,8 @@ describe('tunnel collision world (published file)', () => {
   const { layout, collider, decor, nav } = real();
 
   it('has one prism per wall, each at least 8 cm thick and never sticking into another tunnel', () => {
-    expect(collider.grid.polys.length).toBe(layout.walls.length + decor.stamps.length);
+    expect(collider.grid.polys.length).toBe(layout.walls.length + decor.obstacles.length);
+    expect(decor.obstacles.length).toBe(decor.stamps.length + decor.chamberProps.length);
     for (const w of layout.walls) {
       expect(w.thickness).toBeGreaterThanOrEqual(0.08);
       const mx = (w.ax + w.bx) / 2, mz = (w.az + w.bz) / 2, y = (w.ay + w.by) / 2;

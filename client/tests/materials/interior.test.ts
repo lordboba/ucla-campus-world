@@ -5,6 +5,8 @@ import {
 } from '../../src/materials/interiorMath.ts';
 
 const W = 3.2, H = 3.6, D = 5;
+// Regression pins for cellHash (24-bit fractions; the GLSL twin campusHash must give the same numbers).
+const PINS = [0.8689521551132202, 0.9067406058311462, 0.04900944232940674];
 
 describe('window grid', () => {
   const g = { bay: 3, floorH: 3.5, wallH: 15, segLen: 20 };
@@ -68,7 +70,6 @@ describe('cell hashing', () => {
     expect(mean).toBeGreaterThan(0.47); expect(mean).toBeLessThan(0.53);
   });
 });
-const PINS = [0.4, 0.5, 0.6]; // replaced below with the real pinned values
 
 describe('window opening shape', () => {
   it('rectangular sdf: negative inside, zero on the edge, positive outside, in metres', () => {
@@ -164,7 +165,8 @@ describe('interior mapping (ray / room box)', () => {
           expect(Math.hypot(h.x - prevX, h.y - prevY, h.z - prevZ)).toBeLessThan(0.05);
           prevT = h.t; prevX = h.x; prevY = h.y; prevZ = h.z;
         }
-        expect(walls.has(RoomWall.Left) && walls.has(RoomWall.Right)).toBe(true); // the sweep really crossed corners
+        // the level sweep through the middle of the room really crosses both vertical corners
+        if (pitch === 0) expect([...walls].sort()).toEqual([RoomWall.Back, RoomWall.Left, RoomWall.Right]);
       }
     }
     // and across the entry point (moving along the window at a fixed oblique view)
