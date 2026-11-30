@@ -30,6 +30,13 @@ export class PlayerController {
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
   canMove = true;
   speed = 0;
+  /** Mouse/touch look multiplier (settings). */
+  sensitivity = 1;
+  /** When set, the avatar plays this animation regardless of movement (bus ride, emotes). */
+  forcedAnim: LocalState['anim'] | null = null;
+  /** Sprint stamina 0..1: drains while running, refills otherwise; running needs > 0. */
+  stamina = 1;
+  private exhausted = false;
   private velX = 0; private velZ = 0; private velY = 0;
   private onGround = true;
   private curDist = 7;
@@ -58,8 +65,8 @@ export class PlayerController {
     const input = this.input;
     // ---- camera angles ----
     input.consumeLook(this.look);
-    this.camYaw = wrapAngle(this.camYaw - this.look.x * 0.0026);
-    this.camPitch = clamp(this.camPitch + this.look.y * 0.0022, -0.25, 1.35);
+    this.camYaw = wrapAngle(this.camYaw - this.look.x * 0.0026 * this.sensitivity);
+    this.camPitch = clamp(this.camPitch + this.look.y * 0.0022 * this.sensitivity, -0.25, 1.35);
     const zoom = input.consumeZoom();
     if (zoom) this.camDist = clamp(this.camDist * (1 + zoom * 0.12), 2.2, 60);
 
@@ -68,7 +75,14 @@ export class PlayerController {
     const mag = Math.hypot(mx, my);
     if (mag > 1) { mx /= mag; my /= mag; }
     const sin = Math.sin(this.camYaw), cos = Math.cos(this.camYaw);
-    const top = input.run ? RUN_SPEED : WALK_SPEED;
+    // sprint stamina: ~9 s of running, ~5 s to refill; once empty you must recover to 25 % first
+    const wantRun = input.run && mag > 0.05 && this.canMove;
+    if (this.exhausted && this.stamina > 0.25) this.exhausted = false;
+    const running = wantRun && !this.exhausted;
+    this.stamina = clamp(this.stamina + (running ? -dt / 9 : dt / 5), 0, 1);
+    if (this.stamina <= 0) this.exhausted = true;
+    this.state.stamina = this.stamina;
+    const top = running ? RUN_SPEED : WALK_SPEED;
     const wantX = (-sin * my + cos * mx) * top, wantZ = (-cos * my - sin * mx) * top;
     const k = damp(this.onGround ? 14 : 3, dt);
     this.velX += (wantX - this.velX) * k; this.velZ += (wantZ - this.velZ) * k;
@@ -99,7 +113,7 @@ export class PlayerController {
     // ---- facing + animation ----
     const moving = mag > 0.05;
     if (moving) this.yaw = lerpAngle(this.yaw, Math.atan2(-wantX, -wantZ), damp(12, dt));
-    const anim = moving && this.speed > 0.4 ? (input.run ? 'run' : 'walk') : 'idle';
+    const anim = this.forcedAnim ?? (moving && this.speed > 0.4 ? (running ? 'run' : 'walk') : 'idle');
     this.avatar.group.position.copy(this.position);
     this.avatar.group.rotation.y = this.yaw;
     this.avatar.update(dt, anim, this.speed, this.position.y - this.groundY);

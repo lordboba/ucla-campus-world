@@ -29,30 +29,30 @@ let facade: THREE.CanvasTexture | null = null;
  */
 export function facadeTexture(): THREE.CanvasTexture {
   if (facade) return facade;
-  const S = 256, cell = S / FACADE_BAYS;
+  const S = 512, cell = S / FACADE_BAYS;
   const [c, g] = canvas(S, S);
   const rnd = mulberry32(7);
   g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
   // faint wall mottling
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 2600; i++) {
     const v = 232 + Math.floor(rnd() * 23);
     g.fillStyle = `rgb(${v},${v},${v})`;
-    g.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 6, 1 + rnd() * 2);
+    g.fillRect(rnd() * S, rnd() * S, 4 + rnd() * 12, 2 + rnd() * 3);
   }
   for (let fy = 0; fy < FACADE_FLOORS; fy++) {
     // floor slab line
-    g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, fy * cell, S, 2);
+    g.fillStyle = 'rgba(0,0,0,0.10)'; g.fillRect(0, fy * cell, S, 3);
     for (let bx = 0; bx < FACADE_BAYS; bx++) {
       const x = bx * cell + cell * 0.2, y = fy * cell + cell * 0.22, w = cell * 0.6, h = cell * 0.52;
-      g.fillStyle = '#d9d9d9'; g.fillRect(x - 2, y - 2, w + 4, h + 4); // frame
+      g.fillStyle = '#d9d9d9'; g.fillRect(x - 4, y - 4, w + 8, h + 8); // frame
       const lit = rnd();
       const grad = g.createLinearGradient(0, y, 0, y + h);
-      if (lit > 0.82) { grad.addColorStop(0, '#9fb4c4'); grad.addColorStop(1, '#6f8496'); }
-      else { grad.addColorStop(0, '#5f7f9c'); grad.addColorStop(1, '#2f4257'); }
+      if (lit > 0.82) { grad.addColorStop(0, '#c2d3df'); grad.addColorStop(1, '#8fa5b6'); }
+      else { grad.addColorStop(0, '#8fb0cc'); grad.addColorStop(1, '#4a6480'); }
       g.fillStyle = grad; g.fillRect(x, y, w, h);
-      g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x, y, w, 3); // sky glint
-      g.fillStyle = '#d9d9d9'; g.fillRect(x + w / 2 - 1, y, 2, h); // mullion
-      g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x - 2, y + h + 2, w + 4, 2); // sill shadow
+      g.fillStyle = 'rgba(255,255,255,0.18)'; g.fillRect(x, y, w, 6); // sky glint
+      g.fillStyle = '#d9d9d9'; g.fillRect(x + w / 2 - 2, y, 4, h); // mullion
+      g.fillStyle = 'rgba(0,0,0,0.18)'; g.fillRect(x - 4, y + h + 4, w + 8, 4); // sill shadow
     }
   }
   facade = finish(c);
@@ -66,11 +66,11 @@ export function groundTexture(): THREE.CanvasTexture {
   const S = 256;
   const [c, g] = canvas(S, S);
   const rnd = mulberry32(11);
-  g.fillStyle = '#f0f0f0'; g.fillRect(0, 0, S, S);
-  for (let i = 0; i < 2600; i++) {
-    const v = 205 + Math.floor(rnd() * 50);
+  g.fillStyle = '#f2f2f2'; g.fillRect(0, 0, S, S);
+  for (let i = 0; i < 3200; i++) {
+    const v = 226 + Math.floor(rnd() * 29);
     g.fillStyle = `rgba(${v},${v},${v},0.5)`;
-    const r = 1 + rnd() * 5;
+    const r = 0.6 + rnd() * 2.2;
     g.beginPath(); g.arc(rnd() * S, rnd() * S, r, 0, Math.PI * 2); g.fill();
   }
   ground = finish(c);

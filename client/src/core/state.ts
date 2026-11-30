@@ -3,7 +3,7 @@
 // to immediately are announced on the event bus; the rest is polled per frame.
 
 import type { GameState as NetGameState, PlayerState, ZoneId } from '../../../shared/types.ts';
-import type { NetStatus, Waypoint } from './events.ts';
+import type { Guide, NetStatus, Waypoint } from './events.ts';
 
 export interface LocalState {
   /** True once the player pressed Play. (Game) */
@@ -33,6 +33,14 @@ export interface LocalState {
   /** Latest "Class Rush" game state from the server. (NetClient) */
   game: NetGameState | null;
   waypoint: Waypoint | null;
+  /** Current step of the waypoint guidance (game/guidance.ts); null without a waypoint. */
+  guide: Guide | null;
+  /** Storey the player is on while indoors (interior/plan.ts numbering), else null. (Travel) */
+  floor: number | null;
+  /** Sprint stamina 0..1. (PlayerController) */
+  stamina: number;
+  /** Short label of where the player is indoors, e.g. "Boelter Hall · Floor 3 · Room 3400". (Travel) */
+  indoorLabel: string | null;
   /** Name of the named building the player is next to, if any. (ExteriorScene) */
   nearBuilding: string | null;
 }
@@ -41,6 +49,6 @@ export function createState(): LocalState {
   return {
     started: false, name: 'Bruin', color: '#2774ae', zone: 'ucla', interior: null, room: null,
     pos: [0, 0, 0], yaw: 0, anim: 'idle', fps: 0, playerId: null, netStatus: 'offline', pingMs: -1,
-    players: new Map(), game: null, waypoint: null, nearBuilding: null,
+    players: new Map(), game: null, waypoint: null, nearBuilding: null, guide: null, floor: null, stamina: 1, indoorLabel: null,
   };
 }
