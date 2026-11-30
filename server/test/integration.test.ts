@@ -1,0 +1,263 @@
+import assert from 'node:assert/strict';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import http from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import { WebSocket } from 'ws';
+import type { C2S, S2C } from '../../shared/types.ts';
+import { ClassroomStore } from '../src/classrooms.ts';
+import { startServer, type GameServer } from '../src/server.ts';
+import { resolveSafe } from '../src/static.ts';
+
+const tmp = mkdtempSync(path.join(tmpdir(), 'campus-server-'));
+const dist = path.join(tmp, 'dist');
+let srv: GameServer;
+
+before(async () => {
+  mkdirSync(path.join(dist, 'assets'), { recursive: true });
+  mkdirSync(path.join(dist, 'world'), { recursive: true });
+  writeFileSync(path.join(dist, 'index.html'), '<!doctype html><title>campus</title>');
+  writeFileSync(path.join(dist, 'assets/app-abc123.js'), 'console.log(1);' + ' '.repeat(2000));
+  writeFileSync(path.join(dist, 'world/ucla.json'), '{"id":"ucla"}');
+  writeFileSync(path.join(dist, 'pic.webp'), Buffer.from([1, 2, 3]));
+  writeFileSync(path.join(tmp, 'secret.txt'), 'TOP SECRET');
+  srv = await startServer({
+    port: 0,
+    host: '127.0.0.1',
+    clientDist: dist,
+    classrooms: () => [{ id: 'T-100', osmBuildingId: 'way/1' }],
+    random: () => 0,
+    snapMs: 20,
+    heartbeatMs: 60,
+    intermissionMs: 150,
+  });
+});
+after(async () => {
+  await srv.close();
+  rmSync(tmp, { recursive: true, force: true });
+});
+
+function get(p: string, headers: Record<string, string> = {}, method = 'GET') {
+  return new Promise<{ status: number; headers: http.IncomingHttpHeaders; body: Buffer }>((resolve, reject) => {
+    const req = http.request({ host: '127.0.0.1', port: srv.port, path: p, method, headers }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode!, headers: res.headers, body: Buffer.concat(chunks) }));
+    });
+    req.on('error', reject);
+    req.end();
+  });
+}
+
+class Client {
+  ws: WebSocket;
+  inbox: S2C[] = [];
+  private waiters: Array<() => void> = [];
+  constructor(opts: object = {}) {
+    this.ws = new WebSocket(`ws://127.0.0.1:${srv.port}/ws`, opts);
+    this.ws.on('message', (d) => {
+      this.inbox.push(JSON.parse(d.toString()));
+      this.waiters.splice(0).forEach((w) => w());
+    });
+  }
+  open() { return new Promise<this>((res, rej) => { this.ws.once('open', () => res(this)); this.ws.once('error', rej); }); }
+  send(m: C2S | string) { this.ws.send(typeof m === 'string' ? m : JSON.stringify(m)); }
+  closed() { return new Promise<number>((res) => this.ws.once('close', (code) => res(code))); }
+  /** Wait for (and remove) the first message matching the predicate. */
+  async next<T extends S2C['t']>(t: T, pred: (m: Extract<S2C, { t: T }>) => boolean = () => true, ms = 3000): Promise<Extract<S2C, { t: T }>> {
+    const deadline = Date.now() + ms;
+    for (;;) {
+      const i = this.inbox.findIndex((m) => m.t === t && pred(m as Extract<S2C, { t: T }>));
+      if (i >= 0) return this.inbox.splice(i, 1)[0] as Extract<S2C, { t: T }>;
+      const left = deadline - Date.now();
+      if (left <= 0) throw new Error(`timeout waiting for '${t}'; inbox: ${JSON.stringify(this.inbox.filter((m) => m.t !== 'snap')).slice(0, 400)}`);
+      await new Promise<void>((res) => { const timer = setTimeout(res, left); this.waiters.push(() => { clearTimeout(timer); res(); }); });
+    }
+  }
+}
+
+test('http: healthz, static files with MIME types, SPA fallback, traversal safety', async () => {
+  const h = await get('/healthz');
+  assert.equal(h.status, 200);
+  assert.match(String(h.headers['content-type']), /^application\/json/);
+  assert.deepEqual(JSON.parse(h.body.toString()), { ok: true, players: 0 });
+
+  const index = await get('/');
+  assert.equal(index.status, 200);
+  assert.match(String(index.headers['content-type']), /^text\/html/);
+  assert.match(index.body.toString(), /campus/);
+  assert.equal(index.headers['cache-control'], 'no-cache');
+
+  const js = await get('/assets/app-abc123.js?v=1');
+  assert.match(String(js.headers['content-type']), /^text\/javascript/);
+  assert.match(String(js.headers['cache-control']), /immutable/);
+  assert.equal(js.body.length, 2015);
+  const gz = await get('/assets/app-abc123.js', { 'accept-encoding': 'gzip, br' });
+  assert.equal(gz.headers['content-encoding'], 'gzip');
+  assert.ok(gz.body.length < 500);
+
+  assert.match(String((await get('/world/ucla.json')).headers['content-type']), /^application\/json/);
+  const webp = await get('/pic.webp');
+  assert.equal(webp.headers['content-type'], 'image/webp');
+  assert.deepEqual([...webp.body], [1, 2, 3]);
+  const head = await get('/pic.webp', {}, 'HEAD');
+  assert.deepEqual([head.status, head.headers['content-length'], head.body.length], [200, '3', 0]);
+
+  const spa = await get('/some/client/route');
+  assert.equal(spa.status, 200);
+  assert.match(spa.body.toString(), /campus/);
+  assert.equal((await get('/assets/missing.js')).status, 404);
+  assert.equal((await get('/', {}, 'POST')).status, 405);
+  assert.equal((await get('/ws')).status, 426);
+
+  for (const p of ['/../secret.txt', '/..%2fsecret.txt', '/%2e%2e/secret.txt', '/assets/../../secret.txt', '/..\\secret.txt', '/%00', '/%zz', '//../secret.txt', '/world/%2e%2e/%2e%2e/secret.txt']) {
+    const r = await get(p);
+    assert.ok(r.status === 400 || r.status === 404, `${p} -> ${r.status}`);
+    assert.doesNotMatch(r.body.toString(), /TOP SECRET/, p);
+  }
+  assert.equal(resolveSafe('/srv/dist', '/a/../../etc/passwd'), null);
+  assert.equal(resolveSafe('/srv/dist', '/a/b.js'), '/srv/dist/a/b.js');
+  assert.equal(resolveSafe('/srv/dist', '//etc/passwd'), '/srv/dist/etc/passwd');
+});
+
+test('ws: upgrade only on /ws', async () => {
+  const ws = new WebSocket(`ws://127.0.0.1:${srv.port}/other`);
+  const err = await new Promise<Error>((res) => ws.once('error', res));
+  assert.match(err.message, /404/);
+});
+
+test('two real clients: join / state / snap / chat / claim / leave', async () => {
+  const a = await new Client().open();
+  a.send({ t: 'join', name: '  Alice  ', color: '#2774AE' });
+  const wa = await a.next('welcome');
+  assert.equal(wa.players.length, 1);
+  assert.deepEqual([wa.players[0]!.name, wa.players[0]!.color], ['Alice', '#2774ae']);
+  assert.equal(wa.game.targetClassroomId, 'T-100');
+  assert.equal(wa.game.round, 1);
+  assert.ok(Math.abs(wa.serverTime - Date.now()) < 2000);
+  assert.ok(wa.game.endsAt > Date.now() + 170_000);
+
+  const b = await new Client().open();
+  b.send({ t: 'join', name: 'Bob', color: 'not-a-colour' });
+  const wb = await b.next('welcome');
+  assert.equal(wb.players.length, 2);
+  assert.notEqual(wb.id, wa.id);
+  const joined = await a.next('joined');
+  assert.equal(joined.player.id, wb.id);
+  assert.match(joined.player.color, /^#[0-9a-f]{6}$/);
+  assert.deepEqual(JSON.parse((await get('/healthz')).body.toString()), { ok: true, players: 2 });
+
+  // state -> snap
+  a.send({ t: 'state', zone: 'ucla', interior: null, room: null, p: [12.5, 1, -40], yaw: 1.25, anim: 'run' });
+  const snap = await b.next('snap', (m) => m.players.some((p) => p.id === wa.id && p.p[0] === 12.5));
+  assert.equal(snap.players.length, 2);
+  assert.deepEqual(snap.players.find((p) => p.id === wa.id), {
+    id: wa.id, name: 'Alice', color: '#2774ae', zone: 'ucla', interior: null, room: null, p: [12.5, 1, -40], yaw: 1.25, anim: 'run',
+  });
+  // snapshots arrive continuously (20 ms in this test, 100 ms in production)
+  const n0 = b.inbox.filter((m) => m.t === 'snap').length;
+  await new Promise((r) => setTimeout(r, 200));
+  assert.ok(b.inbox.filter((m) => m.t === 'snap').length - n0 >= 4);
+
+  // malformed input -> error, connection survives
+  a.send('this is not json');
+  assert.equal((await a.next('error')).message, 'invalid JSON');
+  a.send({ t: 'state', zone: 'mars', interior: null, room: null, p: [0, 0, 0], yaw: 0, anim: 'idle' } as unknown as C2S);
+  assert.match((await a.next('error')).message, /zone/);
+  a.ws.send(Buffer.from([1, 2, 3]));
+  assert.equal((await a.next('error')).message, 'text frames only');
+
+  // ping/pong
+  a.send({ t: 'ping', ts: 1234 });
+  const pong = await a.next('pong');
+  assert.equal(pong.ts, 1234);
+
+  // chat goes to both
+  b.send({ t: 'chat', text: '  go bruins!  ' });
+  for (const c of [a, b]) {
+    const chat = await c.next('chat');
+    assert.deepEqual([chat.id, chat.name, chat.text], [wb.id, 'Bob', 'go bruins!']);
+  }
+
+  // claim: rejected until the server has seen Bob inside the target room
+  b.send({ t: 'claim', classroomId: 'T-100' });
+  assert.match((await b.next('error')).message, /claim rejected/);
+  b.send({ t: 'state', zone: 'ucla', interior: 'way/1', room: 'T-100', p: [5, 4, 5], yaw: 0, anim: 'idle' });
+  b.send({ t: 'claim', classroomId: 'T-100' });
+  const won = await a.next('game', (m) => m.event === 'round-won');
+  assert.deepEqual(won.game.scores, { [wa.id]: 0, [wb.id]: 100 });
+  assert.equal(won.game.lastWinner, wb.id);
+  // Alice arrives during the intermission: +25
+  a.send({ t: 'state', zone: 'ucla', interior: 'way/1', room: 'T-100', p: [6, 4, 5], yaw: 0, anim: 'idle' });
+  a.send({ t: 'claim', classroomId: 'T-100' });
+  const late = await b.next('game', (m) => m.game.scores[wa.id] === 25);
+  assert.equal(late.event, undefined);
+  // intermission (150 ms here) ends -> round 2
+  const start = await a.next('game', (m) => m.event === 'round-start');
+  assert.equal(start.game.round, 2);
+  assert.deepEqual(start.game.scores, { [wa.id]: 25, [wb.id]: 100 });
+
+  // leave
+  const gone = b.closed();
+  b.ws.close();
+  await gone;
+  assert.deepEqual(await a.next('left'), { t: 'left', id: wb.id });
+  const g = await a.next('game', (m) => !(wb.id in m.game.scores));
+  assert.deepEqual(g.game.scores, { [wa.id]: 25 });
+  a.ws.close();
+  await a.closed();
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(srv.hub.playerCount, 0);
+  assert.equal(srv.hub.game.currentPhase, 'idle');
+});
+
+test('oversized frames (> 4 KB) close the socket with 1009; server keeps running', async () => {
+  const c = await new Client().open();
+  c.send({ t: 'join', name: 'Big', color: '' });
+  await c.next('welcome');
+  const closed = c.closed();
+  c.ws.send('x'.repeat(5000));
+  assert.equal(await closed, 1009);
+  await new Promise((r) => setTimeout(r, 30));
+  assert.deepEqual(JSON.parse((await get('/healthz')).body.toString()), { ok: true, players: 0 });
+});
+
+test('heartbeat drops sockets that stop answering pings', async () => {
+  const dead = await new Client({ autoPong: false }).open();
+  const healthy = await new Client().open();
+  dead.send({ t: 'join', name: 'Zombie', color: '' });
+  healthy.send({ t: 'join', name: 'Alive', color: '' });
+  const wd = await dead.next('welcome');
+  await healthy.next('welcome');
+  const code = await dead.closed();           // terminated by the server within ~2 heartbeats (60 ms each)
+  assert.equal(code, 1006);
+  assert.deepEqual(await healthy.next('left'), { t: 'left', id: wd.id });
+  await new Promise((r) => setTimeout(r, 200)); // several more heartbeats
+  assert.equal(healthy.ws.readyState, WebSocket.OPEN);
+  assert.equal(srv.hub.playerCount, 1);
+  healthy.ws.close();
+  await healthy.closed();
+});
+
+test('ClassroomStore: tolerates a missing file, loads when it appears, keeps last good list on garbage', async () => {
+  const file = path.join(tmp, 'classrooms.json');
+  const store = new ClassroomStore([file]);
+  store.reload();
+  assert.equal(store.source, 'builtin');
+  assert.ok(store.get().length >= 1);
+  store.watch(25);
+  try {
+    writeFileSync(file, JSON.stringify({ generatedAt: 'x', sources: [], classrooms: [
+      { id: 'BOELTER-3400', osmBuildingId: 'way/5' }, { id: 'MOORE-100' }, { id: '' }, { nope: 1 }, { id: 'MOORE-100' },
+    ] }));
+    const until = Date.now() + 3000;
+    while (store.source === 'builtin' && Date.now() < until) await new Promise((r) => setTimeout(r, 20));
+    assert.deepEqual(store.get(), [{ id: 'BOELTER-3400', osmBuildingId: 'way/5' }, { id: 'MOORE-100' }]);
+    writeFileSync(file, '{"classrooms": [ {"id": "HALF-WRIT');
+    store.reload();
+    assert.equal(store.get().length, 2);
+  } finally {
+    store.close();
+  }
+});

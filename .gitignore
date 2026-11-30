@@ -3,3 +3,5 @@ dist/
 data/raw/
 *.log
 .DS_Store
+client/.shots/
+.shots/

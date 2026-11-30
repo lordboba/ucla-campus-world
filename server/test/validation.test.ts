@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { LIMITS, RateLimiter, isTeleport, parseC2S, sanitizeChat, sanitizeColor, sanitizeName } from '../src/validation.ts';
+
+test('sanitizeName: trims, strips control chars, bounds to 20, falls back', () => {
+  assert.equal(sanitizeName('  Joe\u0000 \n Bruin  '), 'Joe Bruin');
+  assert.equal(sanitizeName('x'.repeat(50)).length, 20);
+  assert.equal(sanitizeName(''), 'Bruin');
+  assert.equal(sanitizeName('\u0007​\n'), 'Bruin');
+  assert.equal(sanitizeName(42), 'Bruin');
+  assert.equal(sanitizeName('Zoë 🐻'), 'Zoë 🐻');
+  assert.equal(Array.from(sanitizeName('🐻'.repeat(30))).length, 20);
+});
+
+test('sanitizeColor: only #rrggbb', () => {
+  assert.equal(sanitizeColor('#2774AE'), '#2774ae');
+  for (const bad of ['red', '#fff', '#12345g', '2774ae', '#2774ae00', null, 7, '#2774ae;x']) assert.equal(sanitizeColor(bad), null);
+});
+
+test('sanitizeChat: trims, max 200, rejects empty', () => {
+  assert.equal(sanitizeChat('  hi\tthere \n'), 'hi there');
+  assert.equal(sanitizeChat('a'.repeat(500))!.length, 200);
+  assert.equal(sanitizeChat('   \n '), null);
+  assert.equal(sanitizeChat({}), null);
+});
+
+const state = (o: object = {}) => JSON.stringify({ t: 'state', zone: 'ucla', interior: null, room: null, p: [1, 2, 3], yaw: 0.5, anim: 'walk', ...o });
+
+test('parseC2S: accepts every valid message type', () => {
+  assert.deepEqual(parseC2S('{"t":"join","name":" Ann ","color":"#ABCDEF"}'), { ok: true, msg: { t: 'join', name: 'Ann', color: '#abcdef' } });
+  assert.deepEqual(parseC2S('{"t":"join","name":"Ann","color":"blue"}'), { ok: true, msg: { t: 'join', name: 'Ann', color: '' } });
+  assert.deepEqual(parseC2S(state({ interior: 'way/1', room: 'BOELTER-3400' })), {
+    ok: true,
+    msg: { t: 'state', zone: 'ucla', interior: 'way/1', room: 'BOELTER-3400', p: [1, 2, 3], yaw: 0.5, anim: 'walk' },
+  });
+  assert.deepEqual(parseC2S('{"t":"chat","text":" yo "}'), { ok: true, msg: { t: 'chat', text: 'yo' } });
+  assert.deepEqual(parseC2S('{"t":"claim","classroomId":"MOORE-100"}'), { ok: true, msg: { t: 'claim', classroomId: 'MOORE-100' } });
+  assert.deepEqual(parseC2S('{"t":"ping","ts":5}'), { ok: true, msg: { t: 'ping', ts: 5 } });
+});
+
+test('parseC2S: strips unknown fields from state', () => {
+  const r = parseC2S(state({ id: 'p1', name: 'evil', extra: 1 }));
+  assert.ok(r.ok);
+  assert.deepEqual(Object.keys(r.msg).sort(), ['anim', 'interior', 'p', 'room', 't', 'yaw', 'zone']);
+});
+
+test('parseC2S: rejects malformed input without throwing', () => {
+  const bad = [
+    '', 'not json', 'null', '[]', '42', '"str"', '{}', '{"t":"nope"}', '{"t":"join"}', '{"t":"join","name":5,"color":"#000000"}',
+    state({ zone: 'mars' }), state({ p: [1, 2] }), state({ p: [1, 2, 'x'] }), state({ p: [1, null, 3] }), state({ p: 'abc' }),
+    state({ p: [1e9, 0, 0] }), state({ yaw: 'a' }), state({ anim: 'fly' }), state({ interior: 5 }), state({ interior: '' }),
+    state({ room: 'x'.repeat(65) }), state({ room: 'a\u0000b' }),
+    '{"t":"state","zone":"ucla","interior":null,"room":null,"p":[1e999,0,0],"yaw":0,"anim":"idle"}',
+    '{"t":"chat"}', '{"t":"chat","text":"   "}', '{"t":"claim"}', '{"t":"claim","classroomId":""}', '{"t":"ping"}', '{"t":"ping","ts":"1"}',
+  ];
+  for (const raw of bad) {
+    const r = parseC2S(raw);
+    assert.equal(r.ok, false, `should reject: ${raw.slice(0, 60)}`);
+    assert.ok(!r.ok && r.error.length > 0);
+  }
+});
+
+test('parseC2S: enforces the 4 KB message limit', () => {
+  const r = parseC2S(JSON.stringify({ t: 'chat', text: 'a'.repeat(LIMITS.maxMessageBytes) }));
+  assert.deepEqual(r, { ok: false, error: 'message too large' });
+});
+
+test('isTeleport: 60 m/s limit, exempt on zone/interior change', () => {
+  const at = (x: number, o: object = {}) => ({ zone: 'ucla' as const, interior: null as string | null, p: [x, 0, 0] as [number, number, number], ...o });
+  assert.equal(isTeleport(at(0), at(5), 100), false);        // 50 m/s
+  assert.equal(isTeleport(at(0), at(11), 100), false);       // within the 5 m slack
+  assert.equal(isTeleport(at(0), at(12), 100), true);
+  assert.equal(isTeleport(at(0), at(500), 100), true);
+  assert.equal(isTeleport(at(0), at(500), 10_000), false);   // slow enough over 10 s
+  assert.equal(isTeleport(at(0), at(500, { zone: 'rosebowl' }), 100), false);
+  assert.equal(isTeleport(at(0), at(500, { interior: 'way/1' }), 100), false);
+  assert.equal(isTeleport(at(0, { interior: 'way/1' }), at(500), 100), false);
+});
+
+test('RateLimiter: 5 per 5 s sliding window', () => {
+  const rl = new RateLimiter(5, 5000);
+  for (let i = 0; i < 5; i++) assert.equal(rl.allow(1000 + i), true);
+  assert.equal(rl.allow(1010), false);
+  assert.equal(rl.allow(5999), false);
+  assert.equal(rl.allow(6000), true);   // first hit (t=1000) expired
+  assert.equal(rl.allow(6000), false);
+  assert.equal(rl.allow(6004), true);   // the remaining four expire by 6004 ...
+  assert.equal(rl.allow(20_000), true);
+});

@@ -1,0 +1,166 @@
+// Pure input validation / sanitisation for the wire protocol. No I/O, no clocks.
+import type { C2S, PlayerState, ZoneId } from '../../shared/types.ts';
+
+export const LIMITS = {
+  maxMessageBytes: 4096,
+  nameMax: 20,
+  chatMax: 200,
+  idMax: 64,            // Building.id / Classroom.id string bound
+  maxHorizontal: 50_000, // metres from a zone origin
+  minY: -1_000,
+  maxY: 5_000,
+  maxSpeed: 60,         // m/s
+  speedSlack: 5,        // metres of tolerance for jitter / batching
+  chatBurst: 5,
+  chatWindowMs: 5_000,
+  floodBurst: 120,      // total messages per connection ...
+  floodWindowMs: 1_000, // ... per second (excess is dropped silently)
+  maxPlayers: 200,
+} as const;
+
+export const ZONES: readonly ZoneId[] = ['ucla', 'rosebowl'];
+export const ANIMS: readonly PlayerState['anim'][] = ['idle', 'walk', 'run', 'bus'];
+
+export const PALETTE = [
+  '#2774ae', '#ffd100', '#e4572e', '#17bebb', '#76b041', '#a23b72',
+  '#f18f01', '#5f4bb6', '#3bb273', '#e15554', '#4d9de0', '#c5a3ff',
+] as const;
+
+const CONTROL = /[\p{C}\p{Zl}\p{Zp}]/gu;
+const HEX = /^#[0-9a-f]{6}$/i;
+
+function clip(s: string, n: number): string {
+  if (s.length <= n) return s;
+  return Array.from(s).slice(0, n).join('');
+}
+
+/** 1-20 printable characters; anything unusable becomes "Bruin". */
+export function sanitizeName(raw: unknown): string {
+  if (typeof raw !== 'string') return 'Bruin';
+  const s = clip(raw.slice(0, 400).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim(), LIMITS.nameMax).trim();
+  return s.length > 0 ? s : 'Bruin';
+}
+
+/** Returns a lowercased #rrggbb or null when the colour must be assigned by the server. */
+export function sanitizeColor(raw: unknown): string | null {
+  return typeof raw === 'string' && HEX.test(raw) ? raw.toLowerCase() : null;
+}
+
+export function assignColor(seq: number): string {
+  return PALETTE[((seq % PALETTE.length) + PALETTE.length) % PALETTE.length]!;
+}
+
+/** Trimmed, control characters removed, at most 200 chars. Null when nothing is left. */
+export function sanitizeChat(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const s = clip(raw.slice(0, 4096).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim(), LIMITS.chatMax).trim();
+  return s.length > 0 ? s : null;
+}
+
+function finite(n: unknown): n is number {
+  return typeof n === 'number' && Number.isFinite(n);
+}
+
+function optId(v: unknown): string | null | undefined {
+  if (v === null || v === undefined) return null;
+  if (typeof v !== 'string' || v.length === 0 || v.length > LIMITS.idMax || CONTROL.test(v)) {
+    CONTROL.lastIndex = 0;
+    return undefined;
+  }
+  CONTROL.lastIndex = 0;
+  return v;
+}
+
+export type StateMsg = Extract<C2S, { t: 'state' }>;
+
+export function validateState(m: Record<string, unknown>): StateMsg | string {
+  if (!ZONES.includes(m.zone as ZoneId)) return 'state: unknown zone';
+  const interior = optId(m.interior);
+  if (interior === undefined) return 'state: bad interior';
+  const room = optId(m.room);
+  if (room === undefined) return 'state: bad room';
+  const p = m.p;
+  if (!Array.isArray(p) || p.length !== 3 || !p.every(finite)) return 'state: p must be 3 finite numbers';
+  const [x, y, z] = p as [number, number, number];
+  if (Math.abs(x) > LIMITS.maxHorizontal || Math.abs(z) > LIMITS.maxHorizontal || y < LIMITS.minY || y > LIMITS.maxY) {
+    return 'state: position out of range';
+  }
+  if (!finite(m.yaw) || Math.abs(m.yaw) > 1e6) return 'state: bad yaw';
+  if (!ANIMS.includes(m.anim as PlayerState['anim'])) return 'state: bad anim';
+  return {
+    t: 'state',
+    zone: m.zone as ZoneId,
+    interior,
+    room,
+    p: [x, y, z],
+    yaw: m.yaw,
+    anim: m.anim as PlayerState['anim'],
+  };
+}
+
+export type ParseResult = { ok: true; msg: C2S } | { ok: false; error: string };
+
+/**
+ * Parse + validate one text frame. For 'join' the name is already sanitised and the colour is
+ * either a valid lowercase hex or '' (meaning "server assigns"). For 'chat' the text is sanitised.
+ */
+export function parseC2S(raw: string): ParseResult {
+  if (typeof raw !== 'string') return { ok: false, error: 'text frames only' };
+  if (Buffer.byteLength(raw, 'utf8') > LIMITS.maxMessageBytes) return { ok: false, error: 'message too large' };
+  let v: unknown;
+  try {
+    v = JSON.parse(raw);
+  } catch {
+    return { ok: false, error: 'invalid JSON' };
+  }
+  if (typeof v !== 'object' || v === null || Array.isArray(v)) return { ok: false, error: 'message must be an object' };
+  const m = v as Record<string, unknown>;
+  switch (m.t) {
+    case 'join':
+      if (typeof m.name !== 'string') return { ok: false, error: 'join: name must be a string' };
+      return { ok: true, msg: { t: 'join', name: sanitizeName(m.name), color: sanitizeColor(m.color) ?? '' } };
+    case 'state': {
+      const s = validateState(m);
+      return typeof s === 'string' ? { ok: false, error: s } : { ok: true, msg: s };
+    }
+    case 'chat': {
+      const text = sanitizeChat(m.text);
+      return text === null ? { ok: false, error: 'chat: empty or invalid text' } : { ok: true, msg: { t: 'chat', text } };
+    }
+    case 'claim': {
+      const id = optId(m.classroomId);
+      return id ? { ok: true, msg: { t: 'claim', classroomId: id } } : { ok: false, error: 'claim: bad classroomId' };
+    }
+    case 'ping':
+      return finite(m.ts) ? { ok: true, msg: { t: 'ping', ts: m.ts } } : { ok: false, error: 'ping: ts must be a finite number' };
+    default:
+      return { ok: false, error: 'unknown message type' };
+  }
+}
+
+/**
+ * Speed sanity: true when moving prev -> next in dtMs would exceed 60 m/s (plus a small slack).
+ * Zone or interior changes are legitimate teleports (bus ride, entering/leaving a building).
+ */
+export function isTeleport(
+  prev: Pick<PlayerState, 'zone' | 'interior' | 'p'>,
+  next: Pick<PlayerState, 'zone' | 'interior' | 'p'>,
+  dtMs: number,
+): boolean {
+  if (prev.zone !== next.zone || prev.interior !== next.interior) return false;
+  const d = Math.hypot(next.p[0] - prev.p[0], next.p[1] - prev.p[1], next.p[2] - prev.p[2]);
+  return d > (LIMITS.maxSpeed * Math.max(0, dtMs)) / 1000 + LIMITS.speedSlack;
+}
+
+/** Sliding-window rate limiter; the caller supplies the clock. */
+export class RateLimiter {
+  private hits: number[] = [];
+  constructor(private readonly max: number, private readonly windowMs: number) {}
+  allow(now: number): boolean {
+    const cutoff = now - this.windowMs;
+    while (this.hits.length > 0 && this.hits[0]! <= cutoff) this.hits.shift();
+    if (this.hits.length >= this.max) return false;
+    this.hits.push(now);
+    return true;
+  }
+}

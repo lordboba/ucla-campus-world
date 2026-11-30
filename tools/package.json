@@ -1,0 +1,23 @@
+{
+  "name": "ucla-campus-world-tools",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "osm": "NODE_USE_ENV_PROXY=1 tsx src/osm.ts",
+    "build:all": "npm run osm && npm run classrooms",
+    "test": "tsx --test src/*.test.ts",
+    "classrooms": "NODE_USE_ENV_PROXY=1 tsx src/classrooms.ts",
+    "classrooms:match": "tsx src/classrooms.ts --match-only"
+  },
+  "dependencies": {
+    "cheerio": "^1.2.0",
+    "fast-xml-parser": "^4.5.0",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}

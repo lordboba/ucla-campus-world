@@ -1,0 +1,184 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import type { XZ } from '../../shared/types.ts';
+import { areaKind, assembleRings, buildZone, validateZone, type ZoneConfig } from './osm-build.ts';
+import { parseOsmXml, tileBBox } from './osm-fetch.ts';
+import {
+  centroid, cleanRing, clipLineToRect, clipRingToRect, deriveHeight, ensureCCW, ensureCW, highwayWidth, isCCW,
+  nearestOnRing, parseLength, pointInRing, project, r1, signedArea, simplifyLine, simplifyRing, unproject,
+} from './osm-geo.ts';
+
+const origin = { lat: 34.071, lon: -118.444 };
+const near = (a: number, b: number, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} !~ ${b}`);
+
+test('projection: origin maps to 0,0; north is -z; east is +x', () => {
+  assert.deepEqual(project(origin.lat, origin.lon, origin), [0, 0]);
+  const n = project(origin.lat + 0.001, origin.lon, origin);
+  near(n[0], 0); near(n[1], -110.54);
+  const e = project(origin.lat, origin.lon + 0.001, origin);
+  near(e[0], 0.001 * Math.cos((34.071 * Math.PI) / 180) * 111320); near(e[1], 0);
+  assert.ok(e[0] > 92 && e[0] < 92.5);
+});
+
+test('projection: unproject round-trips', () => {
+  const p = project(34.0689, -118.4452, origin);
+  const ll = unproject(p, origin);
+  near(ll.lat, 34.0689, 1e-9); near(ll.lon, -118.4452, 1e-9);
+});
+
+test('r1 rounds to 0.1 m and never yields -0', () => {
+  assert.equal(r1(12.34), 12.3);
+  assert.equal(r1(-12.36), -12.4);
+  assert.ok(Object.is(r1(-0.01), 0));
+});
+
+test('ring orientation: signedArea / ensureCCW / ensureCW', () => {
+  const ccw: XZ[] = [[0, 0], [10, 0], [10, 5], [0, 5]];
+  const cw = ccw.slice().reverse();
+  assert.equal(signedArea(ccw), 50);
+  assert.equal(signedArea(cw), -50);
+  assert.ok(isCCW(ccw)); assert.ok(!isCCW(cw));
+  assert.deepEqual(ensureCCW(cw), ccw);
+  assert.equal(ensureCCW(ccw), ccw);
+  assert.ok(signedArea(ensureCW(ccw)) < 0);
+  assert.ok(signedArea(ensureCCW(cw)) > 0);
+});
+
+test('cleanRing drops closing point, duplicates and spikes', () => {
+  assert.deepEqual(cleanRing([[0, 0], [0, 0], [4, 0], [4, 4], [0, 4], [0, 0]]), [[0, 0], [4, 0], [4, 4], [0, 4]]);
+  assert.deepEqual(cleanRing([[0, 0], [4, 0], [8, 0], [4, 0], [4, 4], [0, 4]]), [[0, 0], [4, 0], [4, 4], [0, 4]]);
+});
+
+test('centroid, pointInRing, nearestOnRing', () => {
+  const sq: XZ[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
+  assert.deepEqual(centroid(sq), [5, 5]);
+  assert.ok(pointInRing([5, 5], sq)); assert.ok(!pointInRing([15, 5], sq));
+  const n = nearestOnRing(sq, [5, -3]);
+  assert.deepEqual(n.point, [5, 0]); assert.equal(n.dist, 3); assert.equal(n.edge, 0);
+});
+
+test('simplify keeps shape within tolerance', () => {
+  const line: XZ[] = [[0, 0], [5, 0.1], [10, 0], [10, 10]];
+  assert.deepEqual(simplifyLine(line, 0.3), [[0, 0], [10, 0], [10, 10]]);
+  assert.deepEqual(simplifyLine(line, 0.05), line);
+  const ring: XZ[] = [[0, 0], [5, 0.05], [10, 0], [10, 5], [10, 10], [5, 10.1], [0, 10], [0.1, 5]];
+  const s = simplifyRing(ring, 0.3);
+  assert.equal(s.length, 4);
+  near(Math.abs(signedArea(s)), 100, 1e-9);
+});
+
+test('clipping to the zone rectangle', () => {
+  const rect = { minX: 0, maxX: 10, minZ: 0, maxZ: 10 };
+  assert.deepEqual(clipLineToRect([[-5, 5], [5, 5], [15, 5]], rect), [[[0, 5], [5, 5], [10, 5]]]);
+  assert.deepEqual(clipLineToRect([[-5, 5], [5, 5], [5, 20], [8, 20], [8, 5]], rect), [[[0, 5], [5, 5], [5, 10]], [[8, 10], [8, 5]]]);
+  assert.deepEqual(clipLineToRect([[20, 20], [30, 30]], rect), []);
+  const clipped = clipRingToRect([[-5, 2], [5, 2], [5, 8], [-5, 8]], rect);
+  near(Math.abs(signedArea(clipped)), 30, 1e-9);
+});
+
+test('parseLength understands metres and feet', () => {
+  assert.equal(parseLength('12'), 12);
+  assert.equal(parseLength('12.5 m'), 12.5);
+  near(parseLength('40 ft')!, 12.192, 1e-9);
+  near(parseLength("10'6\"")!, 3.2004, 1e-9);
+  assert.equal(parseLength('tall'), undefined);
+  assert.equal(parseLength(undefined), undefined);
+});
+
+test('height derivation: height tag > levels*3.6+1 > default by kind; levels >= 1', () => {
+  assert.deepEqual(deriveHeight({ height: '25', 'building:levels': '6' }, 'university'), { height: 25, levels: 6 });
+  assert.deepEqual(deriveHeight({ 'building:levels': '4' }, 'university'), { height: 15.4, levels: 4 });
+  assert.deepEqual(deriveHeight({ height: '30 ft' }, 'yes'), { height: 9.1, levels: 2 });
+  assert.deepEqual(deriveHeight({}, 'dormitory'), { height: 18, levels: 5 });
+  assert.deepEqual(deriveHeight({}, 'shed'), { height: 3, levels: 1 });
+  assert.deepEqual(deriveHeight({}, 'some_unknown_kind'), { height: 10, levels: 3 });
+  assert.deepEqual(deriveHeight({ 'building:levels': '0' }, 'roof'), { height: 4, levels: 1 });
+  assert.deepEqual(deriveHeight({ height: '2' }, 'yes'), { height: 2, levels: 1 });
+  assert.deepEqual(deriveHeight({ height: 'bogus', 'building:levels': '2.5' }, 'house'), { height: 10, levels: 3 });
+});
+
+test('height derivation: building:part min height', () => {
+  assert.deepEqual(deriveHeight({ height: '20', min_height: '12' }, 'part'), { height: 20, levels: 2, minHeight: 12 });
+  assert.deepEqual(deriveHeight({ 'building:levels': '2', 'building:min_level': '3' }, 'part'), { height: 19, levels: 2, minHeight: 10.8 });
+  assert.deepEqual(deriveHeight({ height: '5', min_height: '8' }, 'part'), { height: 11, levels: 1, minHeight: 8 });
+});
+
+test('highway widths', () => {
+  assert.equal(highwayWidth({ highway: 'footway' }), 2.5);
+  assert.equal(highwayWidth({ highway: 'footway', footway: 'sidewalk' }), 2);
+  assert.equal(highwayWidth({ highway: 'secondary', lanes: '4' }), 13.2);
+  assert.equal(highwayWidth({ highway: 'residential', width: '20 ft' }), 6.1);
+  assert.equal(highwayWidth({ highway: 'service', service: 'driveway' }), 3.5);
+});
+
+test('areaKind classification', () => {
+  assert.equal(areaKind({ leisure: 'park' }), 'grass');
+  assert.equal(areaKind({ natural: 'water' }), 'water');
+  assert.equal(areaKind({ amenity: 'parking' }), 'parking');
+  assert.equal(areaKind({ amenity: 'parking', parking: 'underground' }), undefined);
+  assert.equal(areaKind({ amenity: 'parking', building: 'parking' }), undefined);
+  assert.equal(areaKind({ highway: 'pedestrian', area: 'yes' }), 'plaza');
+  assert.equal(areaKind({ leisure: 'track' }), 'track');
+  assert.equal(areaKind({ golf: 'bunker' }), 'sand');
+  assert.equal(areaKind({ natural: 'wood' }), 'forest');
+  assert.equal(areaKind({ shop: 'bakery' }), undefined);
+});
+
+test('assembleRings joins split multipolygon members', () => {
+  const { rings, incomplete } = assembleRings([['a', 'b', 'c'], ['e', 'd', 'c'], ['e', 'a']]);
+  assert.equal(incomplete, false);
+  assert.equal(rings.length, 1);
+  assert.equal(rings[0].length, 5);
+  assert.deepEqual(new Set(rings[0]), new Set(['a', 'b', 'c', 'd', 'e']));
+  assert.equal(assembleRings([['a', 'b', 'c']]).incomplete, true);
+});
+
+test('tileBBox covers the bbox without gaps', () => {
+  const tiles = tileBBox({ minLon: -118.456, minLat: 34.06, maxLon: -118.437, maxLat: 34.079 }, 0.005);
+  assert.equal(tiles.length, 16);
+  assert.equal(Math.min(...tiles.map(t => t.minLon)), -118.456);
+  assert.equal(Math.max(...tiles.map(t => t.maxLat)), 34.079);
+  for (const t of tiles) assert.ok(t.maxLon - t.minLon <= 0.005 + 1e-9 && t.maxLat - t.minLat <= 0.005 + 1e-9);
+});
+
+test('end to end: tiny synthetic OSM extract -> valid Zone', () => {
+  const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
+  const xml = `<?xml version="1.0"?><osm version="0.6">
+    <node id="1" ${ll(0, 0)}/><node id="2" ${ll(0, 20)}/><node id="3" ${ll(30, 20)}/><node id="4" ${ll(30, 0)}/>
+    <node id="5" ${ll(15, 0)}><tag k="entrance" v="main"/></node>
+    <node id="10" ${ll(50, 0)}/><node id="11" ${ll(50, 20)}/><node id="12" ${ll(70, 20)}/><node id="13" ${ll(70, 0)}/>
+    <node id="20" ${ll(-50, 30)}/><node id="21" ${ll(60, 30.1)}/><node id="22" ${ll(5000, 30)}/>
+    <node id="30" ${ll(40, 40)}><tag k="natural" v="tree"/></node>
+    <node id="31" ${ll(60, 34)}><tag k="highway" v="bus_stop"/><tag k="name" v="Test &amp; Stop"/></node>
+    <way id="100"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="5"/><nd ref="1"/>
+      <tag k="building" v="university"/><tag k="name" v="Test Hall"/><tag k="building:levels" v="3"/><tag k="short_name" v="TH;TESTH"/></way>
+    <way id="101"><nd ref="10"/><nd ref="13"/><nd ref="12"/><nd ref="11"/><nd ref="10"/><tag k="building" v="yes"/></way>
+    <way id="102"><nd ref="20"/><nd ref="21"/><nd ref="22"/><tag k="highway" v="footway"/></way>
+    <relation id="7"><member type="node" ref="31" role="platform"/><tag k="type" v="route"/><tag k="route" v="bus"/><tag k="ref" v="U1"/><tag k="network" v="BruinBus"/></relation>
+  </osm>`;
+  const cfg: ZoneConfig = {
+    id: 'ucla', name: 'Test', origin, spawnNames: [/^test hall$/i], spawnHint: origin,
+    bbox: { minLon: origin.lon - 0.002, maxLon: origin.lon + 0.002, minLat: origin.lat - 0.002, maxLat: origin.lat + 0.002 },
+  };
+  const { zone, index } = buildZone(cfg, parseOsmXml(xml));
+  assert.deepEqual(validateZone(zone), []);
+  assert.equal(zone.buildings.length, 2);
+  const hall = zone.buildings.find(b => b.id === 'way/100')!;
+  assert.equal(hall.name, 'Test Hall');
+  assert.equal(hall.height, 11.8); assert.equal(hall.levels, 3);
+  assert.ok(signedArea(hall.footprint) > 0);
+  assert.equal(hall.footprint.length, 4, 'collinear entrance node is simplified away');
+  assert.deepEqual(hall.entrances, [[15, 0]]);
+  const other = zone.buildings.find(b => b.id === 'way/101')!;
+  assert.ok(signedArea(other.footprint) > 0, 'clockwise input is flipped');
+  assert.equal(other.entrances.length, 1);
+  assert.equal(other.entrances[0][1], 20, 'entrance synthesized on the edge nearest the footpath (south side)');
+  assert.ok(other.entrances[0][0] >= 50 && other.entrances[0][0] <= 70);
+  assert.equal(zone.paths.length, 1);
+  assert.equal(zone.paths[0].points.length, 2, 'path simplified and clipped at the zone bounds');
+  assert.equal(zone.paths[0].points[1][0], zone.bounds.maxX);
+  assert.deepEqual(zone.trees, [[40, 40]]);
+  assert.deepEqual(zone.busStops, [{ id: 'node/31', name: 'Test & Stop', pos: [60, 34], routes: ['BruinBus U1'] }]);
+  assert.deepEqual(index, [{ id: 'way/100', name: 'Test Hall', altNames: ['TH', 'TESTH'], centroid: [15, 10], levels: 3 }]);
+  assert.ok(!zone.buildings.some(b => pointInRing(zone.spawn, b.footprint)), 'spawn is outside buildings');
+});

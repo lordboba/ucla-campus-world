@@ -1,0 +1,73 @@
+// Central typed event bus. Every cross-module notification goes through here so
+// that systems (world, player, net, ui, and later: interiors, bus travel, game
+// modes) stay decoupled. Add new events to GameEvents; payloads are plain objects.
+
+import type { GameState as NetGameState, PlayerState, Zone, ZoneId } from '../../../shared/types.ts';
+import type { Interactable } from '../player/interaction.ts';
+
+export type NetStatus = 'offline' | 'connecting' | 'online';
+
+export interface Waypoint { x: number; z: number; label: string; zone: ZoneId; }
+
+/** Payload of the 'interact' event. A listener that acts on it must set handled = true. */
+export interface InteractEvent { target: Interactable; handled: boolean; }
+
+export interface GameEvents {
+  /** Player pressed "Play" on the start screen (or __game.start was called). */
+  'game:started': { name: string; color: string };
+  /** A zone's data finished loading (real file or dev fixture). */
+  'zone:loaded': { zone: Zone; fixture: boolean };
+  /** The active scene changed (exterior <-> interior, or zone switch). */
+  'scene:changed': { id: string; previous: string | null };
+  /** The interactable in reach changed (null = nothing in reach). */
+  'interact:focus': { target: Interactable | null };
+  /** Player pressed E (or tapped the prompt) while an interactable was focused. */
+  'interact': InteractEvent;
+  'waypoint:changed': { waypoint: Waypoint | null };
+  'ui:toast': { text: string; ms?: number };
+  'ui:map': { open: boolean };
+  /** UI asks the net layer to send a chat line. */
+  'chat:send': { text: string };
+  'net:status': { status: NetStatus };
+  'net:welcome': { id: string; players: PlayerState[]; game: NetGameState };
+  'net:joined': { player: PlayerState };
+  'net:left': { id: string; name?: string };
+  'net:snap': { players: PlayerState[] };
+  'net:chat': { id: string; name: string; text: string; ts: number };
+  'net:game': { game: NetGameState; event?: 'round-start' | 'round-won' | 'round-timeout' };
+  'net:error': { message: string };
+}
+
+type Handler<T> = (payload: T) => void;
+
+export class EventBus<M> {
+  private handlers = new Map<keyof M, Set<Handler<never>>>();
+
+  /** Subscribe; returns an unsubscribe function. */
+  on<K extends keyof M>(type: K, fn: Handler<M[K]>): () => void {
+    let set = this.handlers.get(type);
+    if (!set) { set = new Set(); this.handlers.set(type, set); }
+    set.add(fn as Handler<never>);
+    return () => this.off(type, fn);
+  }
+
+  once<K extends keyof M>(type: K, fn: Handler<M[K]>): () => void {
+    const off = this.on(type, (p) => { off(); fn(p); });
+    return off;
+  }
+
+  off<K extends keyof M>(type: K, fn: Handler<M[K]>): void {
+    this.handlers.get(type)?.delete(fn as Handler<never>);
+  }
+
+  emit<K extends keyof M>(type: K, payload: M[K]): void {
+    const set = this.handlers.get(type);
+    if (!set) return;
+    for (const fn of [...set]) {
+      try { (fn as Handler<M[K]>)(payload); }
+      catch (err) { console.error(`[bus] handler for "${String(type)}" threw`, err); }
+    }
+  }
+}
+
+export type GameBus = EventBus<GameEvents>;

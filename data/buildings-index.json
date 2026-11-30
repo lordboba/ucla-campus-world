@@ -1,0 +1,2748 @@
+[
+ {
+  "id": "relation/331542",
+  "name": "Center for Health Sciences",
+  "altNames": [
+   "David Geffen School of Medicine"
+  ],
+  "centroid": [
+   86.9,
+   527.2
+  ],
+  "levels": 6
+ },
+ {
+  "id": "relation/2389785",
+  "name": "Ronald Reagan UCLA Medical Center",
+  "altNames": [],
+  "centroid": [
+   -214.9,
+   502
+  ],
+  "levels": 12
+ },
+ {
+  "id": "relation/6277700",
+  "name": "Gamma Phi Beta",
+  "altNames": [],
+  "centroid": [
+   485.3,
+   216.1
+  ],
+  "levels": 2
+ },
+ {
+  "id": "relation/6287582",
+  "name": "Boelter Hall",
+  "altNames": [],
+  "centroid": [
+   92.5,
+   234.8
+  ],
+  "levels": 8
+ },
+ {
+  "id": "relation/6287583",
+  "name": "Canyon Point",
+  "altNames": [],
+  "centroid": [
+   -625.7,
+   -291.6
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6287584",
+  "name": "Courtside",
+  "altNames": [],
+  "centroid": [
+   -539.8,
+   -294.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6287585",
+  "name": "Faculty Center",
+  "altNames": [],
+  "centroid": [
+   438.2,
+   72.2
+  ],
+  "levels": 2
+ },
+ {
+  "id": "relation/6287586",
+  "name": "Fowler Museum",
+  "altNames": [],
+  "centroid": [
+   74.4,
+   -215.7
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6287587",
+  "name": "Hershey Hall",
+  "altNames": [],
+  "centroid": [
+   376.5,
+   452.7
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6287588",
+  "name": "LuValle Commons",
+  "altNames": [],
+  "centroid": [
+   437.8,
+   -294.4
+  ],
+  "levels": 2
+ },
+ {
+  "id": "relation/6287589",
+  "name": "MacGowan Hall",
+  "altNames": [],
+  "centroid": [
+   383.7,
+   -536.1
+  ],
+  "levels": 7
+ },
+ {
+  "id": "relation/6287590",
+  "name": "Perloff Hall",
+  "altNames": [],
+  "centroid": [
+   348.6,
+   -260.2
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6311821",
+  "name": "Atrium Apartments",
+  "altNames": [],
+  "centroid": [
+   -588.5,
+   520.6
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6311822",
+  "name": "Atrium Apartments",
+  "altNames": [],
+  "centroid": [
+   -536.5,
+   364.5
+  ],
+  "levels": 1
+ },
+ {
+  "id": "relation/6311823",
+  "name": "Atrium Apartments",
+  "altNames": [],
+  "centroid": [
+   -565.1,
+   438.1
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6311826",
+  "name": "University Cooperative Housing Association",
+  "altNames": [],
+  "centroid": [
+   -614.8,
+   253.8
+  ],
+  "levels": 8
+ },
+ {
+  "id": "relation/6311844",
+  "name": "Kelton Manor",
+  "altNames": [],
+  "centroid": [
+   -864.2,
+   606
+  ],
+  "levels": 3
+ },
+ {
+  "id": "relation/6311847",
+  "name": "BMV Properties",
+  "altNames": [],
+  "centroid": [
+   -844.9,
+   709.7
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6311849",
+  "name": "Diamond Head Apartments",
+  "altNames": [],
+  "centroid": [
+   -880.6,
+   667.3
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6311879",
+  "name": "Levering Heights",
+  "altNames": [],
+  "centroid": [
+   -638.5,
+   588.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "relation/6311902",
+  "name": "Tiverton Court",
+  "altNames": [],
+  "centroid": [
+   152.2,
+   925.5
+  ],
+  "levels": 5
+ },
+ {
+  "id": "relation/6311903",
+  "name": "Tiverton House",
+  "altNames": [],
+  "centroid": [
+   163.3,
+   866.5
+  ],
+  "levels": 5
+ },
+ {
+  "id": "relation/6317795",
+  "name": "El Paseo",
+  "altNames": [],
+  "centroid": [
+   -296.4,
+   978.3
+  ],
+  "levels": 2
+ },
+ {
+  "id": "relation/6317796",
+  "name": "Westwood Center",
+  "altNames": [],
+  "centroid": [
+   21.7,
+   1144
+  ],
+  "levels": 5
+ },
+ {
+  "id": "relation/6317800",
+  "name": "The Glendon",
+  "altNames": [],
+  "centroid": [
+   34.3,
+   1023.4
+  ],
+  "levels": 5
+ },
+ {
+  "id": "relation/6317802",
+  "name": "The Boiling Crab",
+  "altNames": [],
+  "centroid": [
+   -63.2,
+   1106.4
+  ],
+  "levels": 2
+ },
+ {
+  "id": "relation/6318832",
+  "name": "Aloe Court",
+  "altNames": [],
+  "centroid": [
+   -667.7,
+   828.3
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6318833",
+  "name": "Club California",
+  "altNames": [],
+  "centroid": [
+   -474.4,
+   708.5
+  ],
+  "levels": 3
+ },
+ {
+  "id": "relation/6318834",
+  "name": "Cypress Court",
+  "altNames": [],
+  "centroid": [
+   -736.9,
+   849.6
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6318836",
+  "name": "Palm Court",
+  "altNames": [],
+  "centroid": [
+   -559,
+   1071.9
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6318837",
+  "name": "Sherry Terrace",
+  "altNames": [],
+  "centroid": [
+   -514.7,
+   452.1
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/6318838",
+  "name": "Strathmore Terrace",
+  "altNames": [],
+  "centroid": [
+   -756,
+   776.2
+  ],
+  "levels": 1
+ },
+ {
+  "id": "relation/12967372",
+  "name": "Broad Art Center",
+  "altNames": [],
+  "centroid": [
+   276.2,
+   -540.5
+  ],
+  "levels": 11
+ },
+ {
+  "id": "relation/12967374",
+  "name": "Bunche Hall",
+  "altNames": [],
+  "centroid": [
+   343.7,
+   -370
+  ],
+  "levels": 14
+ },
+ {
+  "id": "relation/12978307",
+  "name": "Geffen Hall",
+  "altNames": [],
+  "centroid": [
+   176.6,
+   725.2
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/12978307#1",
+  "name": "Geffen Hall",
+  "altNames": [],
+  "centroid": [
+   140.3,
+   721.1
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/12978307#2",
+  "name": "Geffen Hall",
+  "altNames": [],
+  "centroid": [
+   159.9,
+   700.1
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/12996854",
+  "name": "Fernald Center",
+  "altNames": [],
+  "centroid": [
+   19.1,
+   -596.5
+  ],
+  "levels": 4
+ },
+ {
+  "id": "relation/13007994",
+  "name": "California Nanosystems Institute",
+  "altNames": [],
+  "centroid": [
+   95.9,
+   326.4
+  ],
+  "levels": 9
+ },
+ {
+  "id": "relation/20665065",
+  "name": "Strathmore Apartments",
+  "altNames": [],
+  "centroid": [
+   -648.7,
+   658
+  ],
+  "levels": 3
+ },
+ {
+  "id": "relation/20665065#1",
+  "name": "Strathmore Apartments",
+  "altNames": [],
+  "centroid": [
+   -638.9,
+   617.5
+  ],
+  "levels": 3
+ },
+ {
+  "id": "relation/20665065#2",
+  "name": "Strathmore Apartments",
+  "altNames": [],
+  "centroid": [
+   -640,
+   641.3
+  ],
+  "levels": 3
+ },
+ {
+  "id": "relation/20665065#3",
+  "name": "Strathmore Apartments",
+  "altNames": [],
+  "centroid": [
+   -656.7,
+   615.5
+  ],
+  "levels": 3
+ },
+ {
+  "id": "relation/20665065#4",
+  "name": "Strathmore Apartments",
+  "altNames": [],
+  "centroid": [
+   -658.3,
+   639.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/30724960",
+  "name": "Parking 5",
+  "altNames": [],
+  "centroid": [
+   101.5,
+   -349.8
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/44631351",
+  "name": "Easton Softball Stadium",
+  "altNames": [],
+  "centroid": [
+   -862.9,
+   -580.2
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/44631681",
+  "name": "Jacaranda Court",
+  "altNames": [],
+  "centroid": [
+   -689.1,
+   907
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/44631685",
+  "name": "Magnolia Court",
+  "altNames": [],
+  "centroid": [
+   -606,
+   806.8
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/44631687",
+  "name": "Sycamore Court",
+  "altNames": [],
+  "centroid": [
+   -479,
+   982.8
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/44631689",
+  "name": "Olive Court",
+  "altNames": [],
+  "centroid": [
+   -622.5,
+   992
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/44669492",
+  "name": "Marion Davies Children's Health Center",
+  "altNames": [
+   "Marion Davies Children's Center"
+  ],
+  "centroid": [
+   144.2,
+   644.1
+  ],
+  "levels": 19
+ },
+ {
+  "id": "way/44669498",
+  "name": "Reed Neurological Research Center",
+  "altNames": [],
+  "centroid": [
+   -74.2,
+   528.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/44669501",
+  "name": "Semel Institute for Neuroscience and Human Behavior",
+  "altNames": [
+   "Jane and Terry Semel Institute for Neuroscience and Human Behavior"
+  ],
+  "centroid": [
+   -51.9,
+   576.6
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/46364638",
+  "name": "Rehabilitation Building",
+  "altNames": [],
+  "centroid": [
+   -483.6,
+   1134.1
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/49832949",
+  "name": "West Medical Building",
+  "altNames": [],
+  "centroid": [
+   -355.5,
+   1156.6
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/53334145",
+  "name": "Science and Technology Research Building",
+  "altNames": [],
+  "centroid": [
+   -411.1,
+   1128.8
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/53334151",
+  "name": "Capital Programs Building",
+  "altNames": [],
+  "centroid": [
+   -413.1,
+   1192.5
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/113902574",
+  "name": "Alpha Epsilon Pi",
+  "altNames": [],
+  "centroid": [
+   -446.8,
+   537
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/179088301",
+  "name": "Brain Research Institute",
+  "altNames": [],
+  "centroid": [
+   -34.2,
+   514.8
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/184444681",
+  "name": "Engineering VI",
+  "altNames": [
+   "Eng VI"
+  ],
+  "centroid": [
+   -32,
+   170.1
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/184446757",
+  "name": "Gold Hall",
+  "altNames": [],
+  "centroid": [
+   9.1,
+   -290.9
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/184480980",
+  "name": "Factor Health Sciences Building",
+  "altNames": [
+   "Doris and Louis Factor Health Sciences Building"
+  ],
+  "centroid": [
+   183.4,
+   469.6
+  ],
+  "levels": 14
+ },
+ {
+  "id": "way/184484859",
+  "name": "The Watermark",
+  "altNames": [],
+  "centroid": [
+   82.9,
+   929.5
+  ],
+  "levels": 13
+ },
+ {
+  "id": "way/184488678",
+  "name": "Cornell Hall",
+  "altNames": [],
+  "centroid": [
+   55,
+   -331.6
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/184488681",
+  "name": "Mullin Management Commons",
+  "altNames": [],
+  "centroid": [
+   14.6,
+   -334.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/184710629",
+  "name": "Chevron",
+  "altNames": [],
+  "centroid": [
+   -420.6,
+   842.5
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/184948411",
+  "name": "Pi Kappa Phi",
+  "altNames": [],
+  "centroid": [
+   -367.6,
+   540
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/185081403",
+  "name": "Entrepreneurs Hall",
+  "altNames": [],
+  "centroid": [
+   60,
+   -290
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/185084329",
+  "name": "Hilgard House Hotel",
+  "altNames": [],
+  "centroid": [
+   208.2,
+   862.1
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/185084330",
+  "name": "Court of Sciences Student Center",
+  "altNames": [
+   "Bombshelter"
+  ],
+  "centroid": [
+   166.9,
+   306.4
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/185084339",
+  "name": "Beta Theta Pi",
+  "altNames": [],
+  "centroid": [
+   -496.6,
+   266.3
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/188532291",
+  "name": "Straus Stadium",
+  "altNames": [],
+  "centroid": [
+   -414.7,
+   75.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/199954903",
+  "name": "Weyburn Commons",
+  "altNames": [],
+  "centroid": [
+   -452.5,
+   1049.3
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/199954904",
+  "name": "The Paseo",
+  "altNames": [],
+  "centroid": [
+   -464.8,
+   1066.1
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/227712531",
+  "name": "UCLA Blood & Platelet Center",
+  "altNames": [],
+  "centroid": [
+   -330,
+   1101.1
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/227712539",
+  "name": "UCLA Extension - Westwood Village Center",
+  "altNames": [],
+  "centroid": [
+   -286.9,
+   1161.7
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/229816626",
+  "name": "Gayley Terrace",
+  "altNames": [],
+  "centroid": [
+   -409.3,
+   992.6
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/229816682",
+  "name": "Village Terrace Condominiums",
+  "altNames": [],
+  "centroid": [
+   -454.5,
+   902.9
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/229816685",
+  "name": "Northwood Apartments",
+  "altNames": [],
+  "centroid": [
+   -611.2,
+   718.7
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/229816689",
+  "name": "UCLA Levering Terrace Apartments Student Housing",
+  "altNames": [],
+  "centroid": [
+   -499.7,
+   846.1
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/229816692",
+  "name": "Village Lofts",
+  "altNames": [],
+  "centroid": [
+   -605,
+   665.7
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/230058820",
+  "name": "Lambda Chi Alpha",
+  "altNames": [],
+  "centroid": [
+   -478.1,
+   349.4
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230058821",
+  "name": "Phi Kappa Psi",
+  "altNames": [],
+  "centroid": [
+   -442.8,
+   373.2
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/230058822",
+  "name": "Phi Kappa Sigma Fraternity",
+  "altNames": [],
+  "centroid": [
+   -497.8,
+   405.8
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230058823",
+  "name": "Sheats Apartments",
+  "altNames": [
+   "L'Horizon"
+  ],
+  "centroid": [
+   -524,
+   334.4
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/230058825",
+  "name": "Sigma Nu",
+  "altNames": [],
+  "centroid": [
+   -464.3,
+   321.9
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230058826",
+  "name": "Theta Xi Fraternity",
+  "altNames": [],
+  "centroid": [
+   -430.3,
+   394.6
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/230058828",
+  "name": "Zeta Beta Theta",
+  "altNames": [],
+  "centroid": [
+   -485.5,
+   371.1
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230275688",
+  "name": "Strathmore Regency Apartments",
+  "altNames": [],
+  "centroid": [
+   -681.8,
+   766.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/230372381",
+  "name": "Theta Chi",
+  "altNames": [],
+  "centroid": [
+   -352.9,
+   511
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230372383",
+  "name": "Delta Tau Delta",
+  "altNames": [],
+  "centroid": [
+   -374.6,
+   470.9
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230372386",
+  "name": "Delta Sigma Phi",
+  "altNames": [],
+  "centroid": [
+   -449.5,
+   437.5
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/230372387",
+  "name": "Sigma Alpha Epsilon",
+  "altNames": [],
+  "centroid": [
+   -360,
+   489.3
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230372388",
+  "name": "Sigma Pi",
+  "altNames": [],
+  "centroid": [
+   -469.6,
+   420
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/230758451",
+  "name": "School of Public Health",
+  "altNames": [
+   "UCLA Fielding School of Public Health"
+  ],
+  "centroid": [
+   33.7,
+   470.9
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/230758455",
+  "name": "UCLA School of Dentistry",
+  "altNames": [],
+  "centroid": [
+   180.6,
+   508.3
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/230800856",
+  "name": "Axiom Westwood",
+  "altNames": [],
+  "centroid": [
+   -950.8,
+   499.6
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/231035202",
+  "name": "Triangle",
+  "altNames": [],
+  "centroid": [
+   -618,
+   347.9
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/231035231",
+  "name": "The Nest",
+  "altNames": [],
+  "centroid": [
+   -716.3,
+   347.8
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/231035247",
+  "name": "Alpha Gamma Omega",
+  "altNames": [],
+  "centroid": [
+   -630,
+   332.7
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/231967244",
+  "name": "Theta Delta Chi",
+  "altNames": [],
+  "centroid": [
+   -573.7,
+   222.3
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/231967266",
+  "name": "Sigma Phi Epsilon",
+  "altNames": [],
+  "centroid": [
+   -580.8,
+   311.2
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/231967283",
+  "name": "Alpha Tau Omega",
+  "altNames": [],
+  "centroid": [
+   -655.2,
+   170.4
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/231967287",
+  "name": "Phi Delta Theta",
+  "altNames": [],
+  "centroid": [
+   -553.2,
+   234
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/231967303",
+  "name": "Sigma Chi",
+  "altNames": [],
+  "centroid": [
+   -784.5,
+   69.4
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/367169288",
+  "name": "Kimpton Hotel Palomar Los Angeles - Beverly Hills - a Kimpton Hotel",
+  "altNames": [],
+  "centroid": [
+   608.4,
+   1210.3
+  ],
+  "levels": 15
+ },
+ {
+  "id": "way/390992976",
+  "name": "Wilshire Selby Towers",
+  "altNames": [],
+  "centroid": [
+   516.4,
+   1142.9
+  ],
+  "levels": 13
+ },
+ {
+  "id": "way/407528998",
+  "name": "Luskin Conference Center",
+  "altNames": [],
+  "centroid": [
+   -167,
+   186.9
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422242496",
+  "name": "Kappa Delta",
+  "altNames": [],
+  "centroid": [
+   429.2,
+   521.5
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422242502",
+  "name": "Alpha Delta Pi",
+  "altNames": [],
+  "centroid": [
+   418.7,
+   547.3
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422245342",
+  "name": "Pi Beta Phi",
+  "altNames": [],
+  "centroid": [
+   483.8,
+   344
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422245375",
+  "name": "Alpha Gamma Delta",
+  "altNames": [],
+  "centroid": [
+   485,
+   241.6
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422245394",
+  "name": "Alpha Chi Omega",
+  "altNames": [],
+  "centroid": [
+   483.4,
+   280.9
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422245481",
+  "name": "Delta Gamma",
+  "altNames": [],
+  "centroid": [
+   481.9,
+   321.8
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422245517",
+  "name": "Kappa Kappa Gamma",
+  "altNames": [],
+  "centroid": [
+   453.2,
+   484.2
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422245544",
+  "name": "Chi Omega",
+  "altNames": [],
+  "centroid": [
+   482.3,
+   365.2
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422245573",
+  "name": "Kappa Alpha Theta",
+  "altNames": [],
+  "centroid": [
+   466.5,
+   453.7
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422245580",
+  "name": "Alpha Phi",
+  "altNames": [],
+  "centroid": [
+   483.3,
+   385.8
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422260003",
+  "name": "Engineering IV",
+  "altNames": [
+   "Eng IV"
+  ],
+  "centroid": [
+   5.4,
+   243.1
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/422876517",
+  "name": "Acacia Residential Building",
+  "altNames": [],
+  "centroid": [
+   -534.7,
+   63.4
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876518",
+  "name": "Ackerman Union",
+  "altNames": [],
+  "centroid": [
+   -26.2,
+   65.1
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876520",
+  "name": "Acosta Center",
+  "altNames": [],
+  "centroid": [
+   -342.4,
+   57.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876521",
+  "name": "Ahmanson-Lovelace Brain Mapping Center",
+  "altNames": [],
+  "centroid": [
+   -35.2,
+   475.2
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876522",
+  "name": "Ashe Student Health Center",
+  "altNames": [],
+  "centroid": [
+   -76,
+   -61.7
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876523",
+  "name": "Birch Residential Building",
+  "altNames": [
+   "De Neve Commons"
+  ],
+  "centroid": [
+   -605.3,
+   63.6
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876524",
+  "name": "La Kretz Botany Building",
+  "altNames": [],
+  "centroid": [
+   263.4,
+   463.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876525",
+  "name": "Boyer Hall",
+  "altNames": [],
+  "centroid": [
+   206.1,
+   319.6
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/422876526",
+  "name": "Bradley International Hall",
+  "altNames": [],
+  "centroid": [
+   -488.6,
+   162.5
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876531",
+  "name": "Campbell Hall",
+  "altNames": [],
+  "centroid": [
+   247.6,
+   -309.1
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876532",
+  "name": "Campus Services Building 1",
+  "altNames": [],
+  "centroid": [
+   -302.2,
+   391.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876533",
+  "name": "Campus Services Building 1",
+  "altNames": [],
+  "centroid": [
+   -328,
+   376.8
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876534",
+  "name": "Cedar Residential Building",
+  "altNames": [],
+  "centroid": [
+   -542.8,
+   5.8
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876535",
+  "name": "Charles E. Young Research Library",
+  "altNames": [
+   "Young Research Library"
+  ],
+  "centroid": [
+   232.8,
+   -437.1
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876536",
+  "name": "Collins Executive Education Center",
+  "altNames": [],
+  "centroid": [
+   -41.4,
+   -279
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876537",
+  "name": "Covel Commons (Sunset Village)",
+  "altNames": [],
+  "centroid": [
+   -552.6,
+   -221.9
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876538",
+  "name": "De Neve Commons Building",
+  "altNames": [
+   "De Neve Commons"
+  ],
+  "centroid": [
+   -570,
+   72.7
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876539",
+  "name": "Delta Terrace",
+  "altNames": [],
+  "centroid": [
+   -655.4,
+   -247
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876540",
+  "name": "Delta Terrace",
+  "altNames": [],
+  "centroid": [
+   -660.7,
+   -208.1
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876541",
+  "name": "Dodd Hall",
+  "altNames": [],
+  "centroid": [
+   435,
+   -196.6
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876542",
+  "name": "Dogwood Residential Building",
+  "altNames": [],
+  "centroid": [
+   -597.3,
+   5.7
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876543",
+  "name": "Doris Stein Eye Research Center",
+  "altNames": [
+   "Doris Stein Building"
+  ],
+  "centroid": [
+   -52.8,
+   716.6
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876544",
+  "name": "Dykstra Hall",
+  "altNames": [],
+  "centroid": [
+   -559.7,
+   107.1
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/422876545",
+  "name": "Wasserman Building",
+  "altNames": [],
+  "centroid": [
+   -57.5,
+   635.2
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876549",
+  "name": "Environment, Health & Safety",
+  "altNames": [],
+  "centroid": [
+   -391.4,
+   298.7
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876552",
+  "name": "Evergreen Residential Building",
+  "altNames": [],
+  "centroid": [
+   -667.8,
+   37.3
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876557",
+  "name": "UCLA South Campus Cogen Project",
+  "altNames": [],
+  "centroid": [
+   -214.6,
+   400.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876563",
+  "name": "Firgrove Residential Building",
+  "altNames": [],
+  "centroid": [
+   -643.6,
+   88.7
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876565",
+  "name": "Pritzker Hall",
+  "altNames": [],
+  "centroid": [
+   298.7,
+   150.7
+  ],
+  "levels": 11
+ },
+ {
+  "id": "way/422876566",
+  "name": "Franz Hall",
+  "altNames": [],
+  "centroid": [
+   233.5,
+   150.1
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876567",
+  "name": "GSEIS",
+  "altNames": [],
+  "centroid": [
+   170.2,
+   -450.5
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876568",
+  "name": "Gardenia Residential Building",
+  "altNames": [],
+  "centroid": [
+   -772.9,
+   24.3
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876569",
+  "name": "Gonda (Goldschmeid) Center",
+  "altNames": [
+   "Gonda Building"
+  ],
+  "centroid": [
+   -68.4,
+   402.2
+  ],
+  "levels": 11
+ },
+ {
+  "id": "way/422876570",
+  "name": "Haines Hall",
+  "altNames": [],
+  "centroid": [
+   254.6,
+   -209.8
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876571",
+  "name": "Hedrick Hall",
+  "altNames": [],
+  "centroid": [
+   -770.7,
+   -254.3
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876572",
+  "name": "Hedrick Summit",
+  "altNames": [],
+  "centroid": [
+   -800.9,
+   -328.5
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876573",
+  "name": "Hitch Residential Suites",
+  "altNames": [],
+  "centroid": [
+   -909.2,
+   -289.4
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876574",
+  "name": "Holly Residential Building",
+  "altNames": [],
+  "centroid": [
+   -719.9,
+   5
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/422876575",
+  "name": "Kaplan Hall",
+  "altNames": [
+   "Humanities Building"
+  ],
+  "centroid": [
+   254.9,
+   -53.2
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876576",
+  "name": "Institute for Pure and Applied Mathematics",
+  "altNames": [
+   "Portola Plaza Building",
+   "IPAM"
+  ],
+  "centroid": [
+   194.9,
+   83
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422876577",
+  "name": "JD Morgan Center",
+  "altNames": [],
+  "centroid": [
+   -138.9,
+   26.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876578",
+  "name": "John Wooden Center",
+  "altNames": [],
+  "centroid": [
+   -129.3,
+   -63.8
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876579",
+  "name": "Jules Stein Eye Institute",
+  "altNames": [
+   "Jules Stein Building"
+  ],
+  "centroid": [
+   13,
+   662.8
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876580",
+  "name": "Kaufman Hall",
+  "altNames": [],
+  "centroid": [
+   -9,
+   -196.1
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876581",
+  "name": "Kerckhoff Hall",
+  "altNames": [],
+  "centroid": [
+   39.6,
+   62.5
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876582",
+  "name": "Kinsey Teaching Pavilion",
+  "altNames": [],
+  "centroid": [
+   248.8,
+   93.7
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876583",
+  "name": "Knudsen Hall",
+  "altNames": [],
+  "centroid": [
+   256.7,
+   55.6
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876584",
+  "name": "Krieger A",
+  "altNames": [],
+  "centroid": [
+   -1021.4,
+   -455.8
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876586",
+  "name": "Krieger C",
+  "altNames": [],
+  "centroid": [
+   -1003.3,
+   -513.2
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876587",
+  "name": "Krieger D",
+  "altNames": [],
+  "centroid": [
+   -1027.7,
+   -524
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876588",
+  "name": "La Kretz Hall",
+  "altNames": [],
+  "centroid": [
+   120.6,
+   379.2
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876589",
+  "name": "Rosenfeld Hall",
+  "altNames": [],
+  "centroid": [
+   -69.7,
+   481.3
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876590",
+  "name": "Life Sciences Building",
+  "altNames": [],
+  "centroid": [
+   137.2,
+   418.4
+  ],
+  "levels": 18
+ },
+ {
+  "id": "way/422876593",
+  "name": "MacDonald Medical Research Laboratory",
+  "altNames": [],
+  "centroid": [
+   -10.9,
+   399.1
+  ],
+  "levels": 11
+ },
+ {
+  "id": "way/422876594",
+  "name": "Math Sciences",
+  "altNames": [],
+  "centroid": [
+   100.8,
+   160.4
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876595",
+  "name": "Vatche and Tamar Manoukian Medical Building",
+  "altNames": [],
+  "centroid": [
+   -163.8,
+   602.9
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876596",
+  "name": "Wendy and Leonard Goldberg Medical Building",
+  "altNames": [],
+  "centroid": [
+   -195,
+   734.4
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876597",
+  "name": "Melnitz East",
+  "altNames": [],
+  "centroid": [
+   426.5,
+   -599.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876598",
+  "name": "Melnitz Hall",
+  "altNames": [],
+  "centroid": [
+   364.7,
+   -596.1
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876599",
+  "name": "Moore Hall",
+  "altNames": [],
+  "centroid": [
+   121.4,
+   63.9
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876600",
+  "name": "Murphy Hall",
+  "altNames": [],
+  "centroid": [
+   481.1,
+   -67.4
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876601",
+  "name": "Neuroscience Research Building",
+  "altNames": [],
+  "centroid": [
+   51.2,
+   392.5
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876602",
+  "name": "North Campus Student Center",
+  "altNames": [],
+  "centroid": [
+   175.4,
+   -380.8
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876603",
+  "name": "Northwest Campus Auditorium",
+  "altNames": [],
+  "centroid": [
+   -594.3,
+   -98.2
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/422876610",
+  "name": "Orthopaedic Hospital Research Center",
+  "altNames": [
+   "OHRC"
+  ],
+  "centroid": [
+   249.2,
+   402
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876611",
+  "name": "Schoenberg Music Building",
+  "altNames": [],
+  "centroid": [
+   355.9,
+   30.2
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422876613",
+  "name": "Park Pool Locker Rooms",
+  "altNames": [],
+  "centroid": [
+   -724.3,
+   -349.4
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876614",
+  "name": "Parking 1",
+  "altNames": [],
+  "centroid": [
+   -299.9,
+   648.3
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876615",
+  "name": "Parking 2",
+  "altNames": [],
+  "centroid": [
+   386.1,
+   264.9
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876616",
+  "name": "Parking 3",
+  "altNames": [],
+  "centroid": [
+   368,
+   -683.3
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876617",
+  "name": "Parking 8",
+  "altNames": [],
+  "centroid": [
+   -253.6,
+   305
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876618",
+  "name": "Parking 9",
+  "altNames": [],
+  "centroid": [
+   16.7,
+   327.5
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876619",
+  "name": "Parking DD",
+  "altNames": [],
+  "centroid": [
+   -567.7,
+   138.7
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876620",
+  "name": "Parking E",
+  "altNames": [],
+  "centroid": [
+   179.1,
+   658.6
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876621",
+  "name": "Parking RC",
+  "altNames": [],
+  "centroid": [
+   -652.5,
+   -469.2
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422876622",
+  "name": "Edwin W. Pauley Pavilion",
+  "altNames": [],
+  "centroid": [
+   -256,
+   68.5
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876623",
+  "name": "Peter Morton Medical Building",
+  "altNames": [
+   "Medical Plaza 200"
+  ],
+  "centroid": [
+   -235.9,
+   638.3
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876624",
+  "name": "Ueberroth Building",
+  "altNames": [
+   "PVUB",
+   "1984 Olympic Committee Building"
+  ],
+  "centroid": [
+   -274.5,
+   773.5
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/422876625",
+  "name": "Physics & Astronomy Building",
+  "altNames": [],
+  "centroid": [
+   222.6,
+   33.5
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876626",
+  "name": "Powell Library",
+  "altNames": [],
+  "centroid": [
+   168.3,
+   -66.9
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/422876627",
+  "name": "Public Affairs Building",
+  "altNames": [],
+  "centroid": [
+   444,
+   -373.7
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876628",
+  "name": "Rieber Hall",
+  "altNames": [],
+  "centroid": [
+   -694.9,
+   -93.7
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876629",
+  "name": "Rieber Terrace",
+  "altNames": [],
+  "centroid": [
+   -758,
+   -173.4
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876630",
+  "name": "Rieber Vista",
+  "altNames": [],
+  "centroid": [
+   -757.6,
+   -117.5
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876631",
+  "name": "Rolfe Hall",
+  "altNames": [],
+  "centroid": [
+   175.2,
+   -312.2
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876632",
+  "name": "Royce Hall",
+  "altNames": [],
+  "centroid": [
+   165.1,
+   -204.8
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/422876633",
+  "name": "Saxon Residential Suites",
+  "altNames": [],
+  "centroid": [
+   -821,
+   -19.4
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876634",
+  "name": "Hitch Residential Suites",
+  "altNames": [],
+  "centroid": [
+   -867.4,
+   -268.5
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876635",
+  "name": "Saxon Residential Suites",
+  "altNames": [],
+  "centroid": [
+   -859.8,
+   -43
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876636",
+  "name": "Hitch Residential Suites",
+  "altNames": [],
+  "centroid": [
+   -912.3,
+   -329.3
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422876637",
+  "name": "Hitch Residential Suites",
+  "altNames": [],
+  "centroid": [
+   -934.5,
+   -257
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876638",
+  "name": "Saxon Residential Suites",
+  "altNames": [],
+  "centroid": [
+   -830.1,
+   -85.7
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876640",
+  "name": "School of Law",
+  "altNames": [],
+  "centroid": [
+   509.2,
+   -222.4
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876641",
+  "name": "Southern Regional Library Facility",
+  "altNames": [
+   "SRLF"
+  ],
+  "centroid": [
+   -938.5,
+   4
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422876642",
+  "name": "Sproul Cove",
+  "altNames": [],
+  "centroid": [
+   -636.1,
+   -77.7
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876643",
+  "name": "Sproul Landing",
+  "altNames": [],
+  "centroid": [
+   -567.7,
+   -58.5
+  ],
+  "levels": 9
+ },
+ {
+  "id": "way/422876644",
+  "name": "Strathmore Building",
+  "altNames": [],
+  "centroid": [
+   -115,
+   296.4
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876645",
+  "name": "Student Activities Center (SAC)",
+  "altNames": [],
+  "centroid": [
+   -12.4,
+   -61.4
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/422876647",
+  "name": "Terasaki Life Sciences Building",
+  "altNames": [],
+  "centroid": [
+   354.8,
+   415
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876648",
+  "name": "UCLA Guest House",
+  "altNames": [],
+  "centroid": [
+   507.7,
+   -395.4
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876652",
+  "name": "UCLA Police Department",
+  "altNames": [
+   "UCLA Police Building"
+  ],
+  "centroid": [
+   -132.1,
+   406
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876653",
+  "name": "University Residence",
+  "altNames": [],
+  "centroid": [
+   171,
+   -594.8
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422876654",
+  "name": "Upper Picnic Area Modular Units",
+  "altNames": [],
+  "centroid": [
+   -762.2,
+   -499.7
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876655",
+  "name": "West Alumni Center",
+  "altNames": [],
+  "centroid": [
+   -124.6,
+   86.8
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876656",
+  "name": "Wooden West",
+  "altNames": [],
+  "centroid": [
+   -180.6,
+   -57.6
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/422876660",
+  "name": "Engineering V",
+  "altNames": [
+   "Eng V"
+  ],
+  "centroid": [
+   21.3,
+   165.9
+  ],
+  "levels": 8
+ },
+ {
+  "id": "way/422876661",
+  "name": "Sproul Hall",
+  "altNames": [],
+  "centroid": [
+   -551.6,
+   -120.6
+  ],
+  "levels": 7
+ },
+ {
+  "id": "way/422876664",
+  "name": "Sunset Canyon Recreation Center",
+  "altNames": [],
+  "centroid": [
+   -714.8,
+   -406.9
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/422876680",
+  "name": "Plant Growth Center",
+  "altNames": [],
+  "centroid": [
+   342,
+   520.3
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/422876715",
+  "name": "Krieger C;Krieger B",
+  "altNames": [],
+  "centroid": [
+   -1024.5,
+   -502.6
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/422876727",
+  "name": "Macgowan East",
+  "altNames": [],
+  "centroid": [
+   430.8,
+   -565.8
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/425181684",
+  "name": "Broxton Plaza",
+  "altNames": [],
+  "centroid": [
+   -306.8,
+   839.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/425181691",
+  "name": "Ulta Beauty",
+  "altNames": [
+   "Ulta Skin Bar",
+   "1315"
+  ],
+  "centroid": [
+   -230.4,
+   1150.4
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/425181692",
+  "name": "Janss Dome",
+  "altNames": [
+   "Janss Investment Company Building"
+  ],
+  "centroid": [
+   0.7,
+   1211.6
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/425181693",
+  "name": "Janss Dome",
+  "altNames": [
+   "Janss Investment Company Building",
+   "364"
+  ],
+  "centroid": [
+   -160.2,
+   1064.9
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/425181694",
+  "name": "The Gayley Building",
+  "altNames": [],
+  "centroid": [
+   -246.7,
+   1124.7
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/425181696",
+  "name": "Westwood's Village Square",
+  "altNames": [],
+  "centroid": [
+   -135.1,
+   1212.7
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/425181712",
+  "name": "CVS Pharmacy",
+  "altNames": [
+   "CVS"
+  ],
+  "centroid": [
+   -159.7,
+   955.2
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/425181716",
+  "name": "UCLA Health Real Estate, Planning, Design & Construction",
+  "altNames": [],
+  "centroid": [
+   -182,
+   834.8
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/425181723",
+  "name": "In-N-Out Burger",
+  "altNames": [
+   "119"
+  ],
+  "centroid": [
+   -374.5,
+   874.1
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/425181745",
+  "name": "Claremont Hotel",
+  "altNames": [],
+  "centroid": [
+   113.5,
+   1124.7
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/425181748",
+  "name": "Citibank",
+  "altNames": [
+   "Citi"
+  ],
+  "centroid": [
+   -103.7,
+   1083.9
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/425181776",
+  "name": "The Glendon",
+  "altNames": [],
+  "centroid": [
+   -47.1,
+   1004.9
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/425181778",
+  "name": "Royal Palace Westwood",
+  "altNames": [],
+  "centroid": [
+   104.9,
+   1145.7
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/425246956",
+  "name": "West Medical Steam Plant",
+  "altNames": [],
+  "centroid": [
+   -389.9,
+   1104.9
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/590011366",
+  "name": "Mo Ostin Basketball Center",
+  "altNames": [],
+  "centroid": [
+   -387.8,
+   176.6
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/590016591",
+  "name": "Saxon Commons",
+  "altNames": [],
+  "centroid": [
+   -810.4,
+   -47.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/590016847",
+  "name": "Wasserman Football Center",
+  "altNames": [],
+  "centroid": [
+   -325.5,
+   180.7
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/665447306",
+  "name": "Drake Stadium",
+  "altNames": [
+   "Elvin C. Drake Stadium"
+  ],
+  "centroid": [
+   -417.1,
+   -107
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/792359253",
+  "name": "UCLA Parking Information Kiosk Westwood Plaza",
+  "altNames": [],
+  "centroid": [
+   -90.6,
+   316.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/854806689",
+  "name": "Rosenfeld Library",
+  "altNames": [],
+  "centroid": [
+   51,
+   -372
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/964822668",
+  "name": "Clinical Research",
+  "altNames": [],
+  "centroid": [
+   182.5,
+   546
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/964842613",
+  "name": "Centennial Hall",
+  "altNames": [],
+  "centroid": [
+   -909,
+   -212.8
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/964842615",
+  "name": "Olympic Hall",
+  "altNames": [],
+  "centroid": [
+   -882.8,
+   -151.6
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/965850072",
+  "name": "Southwest Campus Apartments",
+  "altNames": [],
+  "centroid": [
+   -563.5,
+   880.7
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/965850073",
+  "name": "Southwest Campus Apartments",
+  "altNames": [],
+  "centroid": [
+   -606.5,
+   913.2
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/965850074",
+  "name": "Southwest Campus Apartments",
+  "altNames": [],
+  "centroid": [
+   -540.2,
+   955.9
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/1026506158",
+  "name": "Ostin Music Center B",
+  "altNames": [],
+  "centroid": [
+   322,
+   88.4
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/1026506167",
+  "name": "Ostin Music Center A",
+  "altNames": [],
+  "centroid": [
+   316.6,
+   44.5
+  ],
+  "levels": 4
+ },
+ {
+  "id": "way/1081958233",
+  "name": "UCLA Botanical Garden Shadehouse North",
+  "altNames": [],
+  "centroid": [
+   331.5,
+   552
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/1081958234",
+  "name": "UCLA Botanical Garden Shadehouse South",
+  "altNames": [],
+  "centroid": [
+   326.1,
+   557.9
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/1081958241",
+  "name": "La Kretz Garden Pavillion",
+  "altNames": [],
+  "centroid": [
+   226.1,
+   468.8
+  ],
+  "levels": 1
+ },
+ {
+  "id": "way/1083630084",
+  "name": "Sproul Hall",
+  "altNames": [],
+  "centroid": [
+   -570.2,
+   -168.7
+  ],
+  "levels": 10
+ },
+ {
+  "id": "way/1092581780",
+  "name": "Bob Hope Veterans Chapel",
+  "altNames": [
+   "Bob Hope Memorial Chapel"
+  ],
+  "centroid": [
+   -1018.2,
+   1144.3
+  ],
+  "levels": 2
+ },
+ {
+  "id": "way/1092581781",
+  "name": "Administration Building",
+  "altNames": [],
+  "centroid": [
+   -1029.6,
+   1131.9
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/1100753653",
+  "name": "Gayley Heights",
+  "altNames": [],
+  "centroid": [
+   -446.6,
+   778.8
+  ],
+  "levels": 5
+ },
+ {
+  "id": "way/1350369662",
+  "name": "Wallis Annenberg Stadium",
+  "altNames": [],
+  "centroid": [
+   -137.8,
+   -179.9
+  ],
+  "levels": 6
+ },
+ {
+  "id": "way/1423107802",
+  "name": "Young Hall",
+  "altNames": [],
+  "centroid": [
+   246.7,
+   262.3
+  ],
+  "levels": 3
+ },
+ {
+  "id": "way/1476659846",
+  "name": "Bel Air West Gate",
+  "altNames": [],
+  "centroid": [
+   -999.8,
+   -631
+  ],
+  "levels": 3
+ }
+]
