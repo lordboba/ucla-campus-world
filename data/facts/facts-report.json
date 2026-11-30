@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-30T20:49:36.580Z",
+ "generatedAt": "2026-11-30T21:04:32.540Z",
  "verifiedCandidates": 245,
  "published": 244,
  "places": 142,
@@ -340,8 +340,8 @@
    "name": "Los Angeles Tennis Center",
    "zone": "ucla",
    "pos": [
-    -444.8,
-    97.9
+    -441.4,
+    40.9
    ],
    "methods": [
     "OSM way/44631340 \"Los Angeles Tennis Center\" (leisure=sports_centre)"
@@ -632,7 +632,7 @@
    "zone": "ucla",
    "pos": [
     321.8,
-    -585.9
+    -577.7
    ],
    "methods": [
     "registrarCode BROAD"
@@ -765,8 +765,8 @@
    "name": "Canyon Point",
    "zone": "ucla",
    "pos": [
-    -601.9,
-    -336.9
+    -595.3,
+    -257.9
    ],
    "methods": [
     "dormId sunset-village-canyon-point -> dorms.json primaryOsmBuildingId"
@@ -781,8 +781,8 @@
    "name": "Courtside",
    "zone": "ucla",
    "pos": [
-    -573.5,
-    -322.5
+    -567.1,
+    -281.4
    ],
    "methods": [
     "dormId sunset-village-courtside -> dorms.json primaryOsmBuildingId"
@@ -846,7 +846,7 @@
    "zone": "ucla",
    "pos": [
     328.5,
-    -509.2
+    -513.4
    ],
    "methods": [
     "registrarCode MACGOWN"
@@ -911,8 +911,8 @@
    "name": "Aloe Court",
    "zone": "ucla",
    "pos": [
-    -662,
-    789.4
+    -673.8,
+    792.8
    ],
    "methods": [
     "dormId weyburn-terrace-aloe -> dorms.json primaryOsmBuildingId"
@@ -927,8 +927,8 @@
    "name": "Cypress Court",
    "zone": "ucla",
    "pos": [
-    -694,
-    863.1
+    -719.9,
+    882.6
    ],
    "methods": [
     "dormId weyburn-terrace-cypress -> dorms.json primaryOsmBuildingId"
@@ -975,11 +975,11 @@
    "name": "Marion Anderson Hall",
    "zone": "ucla",
    "pos": [
-    123.4,
-    -351.8
+    88,
+    -314.5
    ],
    "methods": [
-    "registrarCode ANDERSON"
+    "osmName \"Marion Anderson Hall\" (registrar code ANDERSON maps to Parking 5)"
    ],
    "placeNames": [
     "Marion Anderson Hall"
@@ -991,8 +991,8 @@
    "name": "Gayley Heights",
    "zone": "ucla",
    "pos": [
-    -487.4,
-    790.4
+    -487.8,
+    790.2
    ],
    "methods": [
     "dormId gayley-heights -> dorms.json primaryOsmBuildingId"
@@ -1007,8 +1007,8 @@
    "name": "Young Hall",
    "zone": "ucla",
    "pos": [
-    321.2,
-    268.8
+    321.1,
+    264.4
    ],
    "methods": [
     "registrarCode WGYOUNG"
@@ -1039,8 +1039,8 @@
    "name": "Cornell Hall",
    "zone": "ucla",
    "pos": [
-    34.8,
-    -327.4
+    46.7,
+    -312.4
    ],
    "methods": [
     "registrarCode CORNELL"
@@ -1056,7 +1056,7 @@
    "zone": "ucla",
    "pos": [
     30.7,
-    -316.9
+    -317.3
    ],
    "methods": [
     "building name \"Mullin Management Commons\"",
@@ -1073,8 +1073,8 @@
    "name": "Gayley Court",
    "zone": "ucla",
    "pos": [
-    -378.6,
-    659.3
+    -384.7,
+    679.1
    ],
    "methods": [
     "dormId gayley-court -> dorms.json primaryOsmBuildingId"
@@ -1089,8 +1089,8 @@
    "name": "Westwood Chateau",
    "zone": "ucla",
    "pos": [
-    -698.9,
-    204.8
+    -698.5,
+    205.1
    ],
    "methods": [
     "dormId westwood-chateau -> dorms.json primaryOsmBuildingId"
@@ -1105,8 +1105,8 @@
    "name": "Westwood Palm",
    "zone": "ucla",
    "pos": [
-    -743,
-    80.2
+    -742.4,
+    80.5
    ],
    "methods": [
     "dormId westwood-palm -> dorms.json primaryOsmBuildingId"
@@ -1121,8 +1121,8 @@
    "name": "The Paseo",
    "zone": "ucla",
    "pos": [
-    -493.9,
-    1029.6
+    -505.8,
+    1027.4
    ],
    "methods": [
     "dormId weyburn-terrace-paseo -> dorms.json primaryOsmBuildingId"
@@ -1137,8 +1137,8 @@
    "name": "Levering Terrace",
    "zone": "ucla",
    "pos": [
-    -478.9,
-    827.2
+    -478.8,
+    827.3
    ],
    "methods": [
     "dormId levering-terrace -> dorms.json primaryOsmBuildingId"
@@ -1153,8 +1153,8 @@
    "name": "Landfair",
    "zone": "ucla",
    "pos": [
-    -446.6,
-    506.4
+    -442.6,
+    511.1
    ],
    "methods": [
     "dormId landfair -> dorms.json primaryOsmBuildingId"
@@ -1169,7 +1169,7 @@
    "name": "School of Public Health",
    "zone": "ucla",
    "pos": [
-    61.1,
+    61.4,
     448.3
    ],
    "methods": [
@@ -1185,8 +1185,8 @@
    "name": "Landfair Vista",
    "zone": "ucla",
    "pos": [
-    -609.3,
-    298.2
+    -613.5,
+    295.7
    ],
    "methods": [
     "dormId landfair-vista -> dorms.json primaryOsmBuildingId"
@@ -1217,8 +1217,8 @@
    "name": "Hilgard Apartments (824 Hilgard)",
    "zone": "ucla",
    "pos": [
-    379.7,
-    575.5
+    379.9,
+    575
    ],
    "methods": [
     "dormId hilgard-824 -> dorms.json primaryOsmBuildingId"
@@ -1234,7 +1234,7 @@
    "zone": "ucla",
    "pos": [
     459.5,
-    398.5
+    399.4
    ],
    "methods": [
     "dormId hilgard-720 -> dorms.json primaryOsmBuildingId"
@@ -1265,8 +1265,8 @@
    "name": "De Neve Acacia",
    "zone": "ucla",
    "pos": [
-    -546.4,
-    50.9
+    -527.5,
+    70.5
    ],
    "methods": [
     "dormId de-neve-acacia -> dorms.json primaryOsmBuildingId"
@@ -1313,8 +1313,8 @@
    "name": "De Neve Birch",
    "zone": "ucla",
    "pos": [
-    -627.9,
-    47.7
+    -610,
+    63.9
    ],
    "methods": [
     "dormId de-neve-birch -> dorms.json primaryOsmBuildingId"
@@ -1377,8 +1377,8 @@
    "name": "De Neve Cedar",
    "zone": "ucla",
    "pos": [
-    -568.4,
-    -10.3
+    -555.1,
+    12.2
    ],
    "methods": [
     "dormId de-neve-cedar -> dorms.json primaryOsmBuildingId"
@@ -1393,8 +1393,8 @@
    "name": "Charles E. Young Research Library",
    "zone": "ucla",
    "pos": [
-    263.9,
-    -400.9
+    251.8,
+    -395.9
    ],
    "methods": [
     "registrarCode YRL"
@@ -1441,8 +1441,8 @@
    "name": "Delta Terrace",
    "zone": "ucla",
    "pos": [
-    -644.5,
-    -184.9
+    -669.8,
+    -208.1
    ],
    "methods": [
     "dormId sunset-village-delta-terrace -> dorms.json primaryOsmBuildingId"
@@ -1473,8 +1473,8 @@
    "name": "De Neve Dogwood",
    "zone": "ucla",
    "pos": [
-    -572,
-    -16
+    -576.3,
+    -22.8
    ],
    "methods": [
     "dormId de-neve-dogwood -> dorms.json primaryOsmBuildingId"
@@ -1490,7 +1490,7 @@
    "zone": "ucla",
    "pos": [
     -509,
-    109.1
+    105
    ],
    "methods": [
     "dormId dykstra-hall -> dorms.json primaryOsmBuildingId"
@@ -1505,8 +1505,8 @@
    "name": "De Neve Evergreen",
    "zone": "ucla",
    "pos": [
-    -694.4,
-    59.7
+    -642.5,
+    10.2
    ],
    "methods": [
     "dormId de-neve-evergreen -> dorms.json primaryOsmBuildingId"
@@ -1521,8 +1521,8 @@
    "name": "De Neve Fir",
    "zone": "ucla",
    "pos": [
-    -663,
-    66.8
+    -632,
+    78.2
    ],
    "methods": [
     "dormId de-neve-fir -> dorms.json primaryOsmBuildingId"
@@ -1537,8 +1537,8 @@
    "name": "Pritzker Hall",
    "zone": "ucla",
    "pos": [
-    297.4,
-    133.1
+    316.4,
+    155.1
    ],
    "methods": [
     "registrarCode PRITZKER"
@@ -1569,8 +1569,8 @@
    "name": "Gardenia Way",
    "zone": "ucla",
    "pos": [
-    -779.7,
-    30.7
+    -767.7,
+    17.5
    ],
    "methods": [
     "dormId de-neve-gardenia -> dorms.json primaryOsmBuildingId"
@@ -1585,8 +1585,8 @@
    "name": "Gonda (Goldschmeid) Center",
    "zone": "ucla",
    "pos": [
-    -77.3,
-    430.7
+    -51,
+    387.3
    ],
    "methods": [
     "registrarCode GONDA"
@@ -1617,8 +1617,8 @@
    "name": "Hedrick Hall",
    "zone": "ucla",
    "pos": [
-    -736.1,
-    -277.8
+    -785.5,
+    -266.6
    ],
    "methods": [
     "dormId hedrick-hall -> dorms.json primaryOsmBuildingId"
@@ -1633,8 +1633,8 @@
    "name": "Hedrick Summit",
    "zone": "ucla",
    "pos": [
-    -745.5,
-    -335.8
+    -808.2,
+    -312.5
    ],
    "methods": [
     "dormId hedrick-summit -> dorms.json primaryOsmBuildingId"
@@ -1649,8 +1649,8 @@
    "name": "Holly Ridge",
    "zone": "ucla",
    "pos": [
-    -765.5,
-    7.3
+    -687.5,
+    -1
    ],
    "methods": [
     "dormId de-neve-holly -> dorms.json primaryOsmBuildingId"
@@ -1697,8 +1697,8 @@
    "name": "John Wooden Center",
    "zone": "ucla",
    "pos": [
-    -99.2,
-    -114.8
+    -95.7,
+    -113.8
    ],
    "methods": [
     "registrarCode WOODEN"
@@ -1826,7 +1826,7 @@
    "name": "Melnitz Hall",
    "zone": "ucla",
    "pos": [
-    330.4,
+    330.5,
     -621.1
    ],
    "methods": [
@@ -1974,7 +1974,7 @@
    "zone": "ucla",
    "pos": [
     -726.9,
-    -86
+    -86.3
    ],
    "methods": [
     "dormId rieber-hall -> dorms.json primaryOsmBuildingId"
@@ -1989,8 +1989,8 @@
    "name": "Rieber Terrace",
    "zone": "ucla",
    "pos": [
-    -754,
-    -170.6
+    -745.4,
+    -170.7
    ],
    "methods": [
     "dormId rieber-terrace -> dorms.json primaryOsmBuildingId"
@@ -2005,8 +2005,8 @@
    "name": "Rieber Vista",
    "zone": "ucla",
    "pos": [
-    -738.1,
-    -136.5
+    -734.3,
+    -136.4
    ],
    "methods": [
     "dormId rieber-vista -> dorms.json primaryOsmBuildingId"
@@ -2053,8 +2053,8 @@
    "name": "Hitch Suites",
    "zone": "ucla",
    "pos": [
-    -922.7,
-    -264
+    -928.8,
+    -262.5
    ],
    "methods": [
     "dormId hitch-suites -> dorms.json primaryOsmBuildingId"
@@ -2069,7 +2069,7 @@
    "name": "Saxon Suites",
    "zone": "ucla",
    "pos": [
-    -801.3,
+    -801.2,
     -56.2
    ],
    "methods": [
@@ -2085,7 +2085,7 @@
    "name": "School of Law",
    "zone": "ucla",
    "pos": [
-    492.4,
+    451.7,
     -276
    ],
    "methods": [
@@ -2101,8 +2101,8 @@
    "name": "Sproul Cove",
    "zone": "ucla",
    "pos": [
-    -623.3,
-    -85.6
+    -622.7,
+    -81.1
    ],
    "methods": [
     "dormId sproul-cove -> dorms.json primaryOsmBuildingId"
@@ -2117,8 +2117,8 @@
    "name": "Sproul Landing",
    "zone": "ucla",
    "pos": [
-    -612.9,
-    -55.8
+    -523.1,
+    -63.9
    ],
    "methods": [
     "dormId sproul-landing -> dorms.json primaryOsmBuildingId"
@@ -2149,8 +2149,8 @@
    "name": "Terasaki Life Sciences Building",
    "zone": "ucla",
    "pos": [
-    349.6,
-    404.2
+    408.6,
+    415.8
    ],
    "methods": [
     "registrarCode TERASKI"
@@ -2165,8 +2165,8 @@
    "name": "Sproul Hall",
    "zone": "ucla",
    "pos": [
-    -538.8,
-    -89.9
+    -519.7,
+    -98.9
    ],
    "methods": [
     "dormId sproul-hall -> dorms.json primaryOsmBuildingId"
@@ -2181,8 +2181,8 @@
    "name": "Sunset Canyon Recreation Center",
    "zone": "ucla",
    "pos": [
-    -687.4,
-    -414.4
+    -688.2,
+    -414.8
    ],
    "methods": [
     "building name \"Sunset Canyon Recreation Center\""
@@ -2197,8 +2197,8 @@
    "name": "Gayley Towers",
    "zone": "ucla",
    "pos": [
-    -514.6,
-    235.3
+    -514.8,
+    235.2
    ],
    "methods": [
     "dormId gayley-towers -> dorms.json primaryOsmBuildingId"
@@ -2213,8 +2213,8 @@
    "name": "Glenrock",
    "zone": "ucla",
    "pos": [
-    -635,
-    455.6
+    -632.1,
+    463.3
    ],
    "methods": [
     "dormId glenrock -> dorms.json primaryOsmBuildingId"
@@ -2229,8 +2229,8 @@
    "name": "Easton Softball Stadium",
    "zone": "ucla",
    "pos": [
-    -873.2,
-    -538.8
+    -864.4,
+    -534.2
    ],
    "methods": [
     "building name \"Easton Softball Stadium\""
@@ -2245,8 +2245,8 @@
    "name": "Jacaranda Court",
    "zone": "ucla",
    "pos": [
-    -724,
-    892.8
+    -690.3,
+    868.1
    ],
    "methods": [
     "dormId weyburn-terrace-jacaranda -> dorms.json primaryOsmBuildingId"
@@ -2261,8 +2261,8 @@
    "name": "Magnolia Court",
    "zone": "ucla",
    "pos": [
-    -566.6,
-    823.3
+    -564.8,
+    817
    ],
    "methods": [
     "dormId weyburn-terrace-magnolia -> dorms.json primaryOsmBuildingId"
@@ -2277,8 +2277,8 @@
    "name": "Sycamore Court",
    "zone": "ucla",
    "pos": [
-    -532.7,
-    999.5
+    -532.8,
+    999.3
    ],
    "methods": [
     "dormId weyburn-terrace-sycamore -> dorms.json primaryOsmBuildingId"
@@ -2293,8 +2293,8 @@
    "name": "Olive Court",
    "zone": "ucla",
    "pos": [
-    -578.2,
-    1003
+    -620.5,
+    948
    ],
    "methods": [
     "dormId weyburn-terrace-olive -> dorms.json primaryOsmBuildingId"
@@ -2326,7 +2326,7 @@
    "zone": "ucla",
    "pos": [
     -356.7,
-    -23.2
+    -23.1
    ],
    "methods": [
     "building name \"Drake Stadium\""
@@ -2341,7 +2341,7 @@
    "name": "Rosenfeld Library",
    "zone": "ucla",
    "pos": [
-    68.6,
+    69.2,
     -356.9
    ],
    "methods": [
@@ -2357,8 +2357,8 @@
    "name": "Centennial Hall",
    "zone": "ucla",
    "pos": [
-    -893.6,
-    -208.1
+    -893.5,
+    -208
    ],
    "methods": [
     "dormId centennial-hall -> dorms.json primaryOsmBuildingId"
@@ -2373,8 +2373,8 @@
    "name": "Olympic Hall",
    "zone": "ucla",
    "pos": [
-    -857.5,
-    -143.2
+    -859.8,
+    -193.8
    ],
    "methods": [
     "dormId olympic-hall -> dorms.json primaryOsmBuildingId"
@@ -2389,7 +2389,7 @@
    "name": "Tipuana",
    "zone": "ucla",
    "pos": [
-    -605.8,
+    -605.9,
     858.1
    ],
    "methods": [
@@ -2406,8 +2406,8 @@
    "name": "Palo Verde",
    "zone": "ucla",
    "pos": [
-    -639.3,
-    883.8
+    -639.6,
+    884
    ],
    "methods": [
     "dormId palo-verde -> dorms.json primaryOsmBuildingId"
@@ -2422,8 +2422,8 @@
    "name": "Laurel",
    "zone": "ucla",
    "pos": [
-    -597.7,
-    962.9
+    -597.6,
+    962.8
    ],
    "methods": [
     "dormId laurel-apartments -> dorms.json primaryOsmBuildingId"

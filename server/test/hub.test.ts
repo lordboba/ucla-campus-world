@@ -194,3 +194,39 @@ test('flood protection drops messages beyond 120/s without crashing', () => {
   assert.equal(a.take().length, 1);
   assert.equal(hub.playerCount, 1);
 });
+
+
+test('zone/interior changes are rate limited when spaceChangeMinMs is set (no per-frame teleport toggling)', () => {
+  const ctx = { t: 1_000_000 };
+  const hub = new Hub({ now: () => ctx.t, random: () => 0, classrooms: () => [{ id: 'A-1', osmBuildingId: 'way/1' }], spaceChangeMinMs: 1000 });
+  const out: S2C[] = [];
+  const conn = hub.connect({ send: (d) => out.push(JSON.parse(d)), close: () => {} });
+  const send = (m: unknown) => hub.message(conn, JSON.stringify(m));
+  send({ t: 'join', name: 'A', color: '#2774ae' });
+  const me = () => hub.roster()[0]!;
+  send(st(0));
+  ctx.t += 100; send(st(40_000, { interior: 'a' }));           // right after the first report: ignored
+  assert.deepEqual([me().p[0], me().interior], [0, null]);
+  ctx.t += 1000; send(st(40_000, { interior: 'a' }));          // applied
+  assert.deepEqual([me().p[0], me().interior], [40_000, 'a']);
+  ctx.t += 100; send(st(-40_000, { interior: 'b' }));          // 100 ms later: ignored
+  assert.deepEqual([me().p[0], me().interior], [40_000, 'a']);
+  ctx.t += 1000; send(st(-40_000, { interior: 'b' }));         // after the window: applied
+  assert.deepEqual([me().p[0], me().interior], [-40_000, 'b']);
+});
+
+test('snapshots are skipped while nothing changes, with a keep-alive every idleSnapMs', () => {
+  const ctx = { t: 2_000_000 };
+  const hub = new Hub({ now: () => ctx.t, random: () => 0, classrooms: () => [{ id: 'A-1' }], idleSnapMs: 1000, roundMs: 1e9 });
+  const out: S2C[] = [];
+  const conn = hub.connect({ send: (d) => out.push(JSON.parse(d)), close: () => {} });
+  const send = (m: unknown) => hub.message(conn, JSON.stringify(m));
+  const snaps = () => out.splice(0).filter((m) => m.t === 'snap').length;
+  send({ t: 'join', name: 'A', color: '#2774ae' });
+  hub.tick(); assert.equal(snaps(), 1);                         // join made the roster dirty
+  for (let i = 0; i < 5; i++) { ctx.t += 100; hub.tick(); }
+  assert.equal(snaps(), 0);
+  send(st(3)); ctx.t += 100; hub.tick(); assert.equal(snaps(), 1); // movement -> snap
+  send(st(3)); ctx.t += 100; hub.tick(); assert.equal(snaps(), 0); // identical state -> none
+  ctx.t += 1000; hub.tick(); assert.equal(snaps(), 1);            // keep-alive
+});

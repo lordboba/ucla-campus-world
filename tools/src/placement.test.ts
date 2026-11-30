@@ -12,8 +12,10 @@ import { parseOsmXml } from './osm-fetch.ts';
 import { unproject } from './osm-geo.ts';
 import { loadBuildingOverrides, loadClassroomOverrides } from './overrides.ts';
 import {
-  applyFloorEvidence, assignBuildingCodes, assignDoors, buildingOf, checkPlacement, floorRange, floorsByBuilding, metresBetween, orderBuilding,
+  applyFloorEvidence, assignBuildingCodes, assignDoors, buildingOf, checkPlacement, floorRange, floorsByBuilding, isEnterable, metresBetween, orderBuilding,
 } from './placement-lib.ts';
+import { pointInRing } from './osm-geo.ts';
+import { CODE_MERGE, ROOM_MERGE } from './classrooms-lib.ts';
 import { offCampusSiteFromOsm } from './placement-offcampus.ts';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -89,7 +91,7 @@ test('building codes: the code with most rooms wins, stale codes are removed', (
 });
 
 test('checkPlacement reports every kind of unplaced classroom', () => {
-  const zone = [building('way/1', { levels: 3, basementLevels: 1 }), building('way/2', { entrances: [] })];
+  const zone = [building('way/1', { levels: 3, basementLevels: 1 }), building('way/2', { entrances: [] }), building('way/3', { kind: 'part', minHeight: 0 }), building('way/4', { minHeight: 25.2 })];
   const site = { id: 'offcampus/CLARK', code: 'CLARK', name: 'Clark', address: '2520 Cimarron St', lat: 34.03, lon: -118.31, building: building('way/9', { levels: 2, basementLevels: 2 }), sourceUrl: 'https://example.org', note: 'n' };
   const good = [room('A', '100', { osmBuildingId: 'way/1' }), room('A', 'A20', { osmBuildingId: 'way/1' }), room('CLARK', 'B10', { offCampusId: 'offcampus/CLARK' })];
   const file = (classrooms: Classroom[]): ClassroomFile => ({ generatedAt: '', sources: [], classrooms, offCampus: [site] });
@@ -113,6 +115,8 @@ test('checkPlacement reports every kind of unplaced classroom', () => {
     ['slot out of range', room('B', '200', { osmBuildingId: 'way/1', door: { entrance: 0, slot: 2, slots: 2 } }), /invalid door/],
     ['wrong slot count', room('B', '200', { osmBuildingId: 'way/1', door: { entrance: 0, slot: 0, slots: 5 } }), /door\.slots 5 != 1/],
     ['building without entrance', room('B', '100', { osmBuildingId: 'way/2', door }), /has no entrance/],
+    ['building:part (never enterable in the game)', room('B', '100', { osmBuildingId: 'way/3', door }), /way\/3 is not enterable \(building:part\)/],
+    ['elevated outline', room('B', '100', { osmBuildingId: 'way/4', door }), /way\/4 is not enterable \(min height 25\.2 m\)/],
   ];
   for (const [label, c, re] of cases) {
     const res = checkPlacement(file([...good, c]), zone);
@@ -203,6 +207,7 @@ test('published files: overrides resolve, position expectations hold, landmark l
     assert.ok(b, `building override ${id} is not in the zone`);
     if (o.levels != null) { assert.equal(b.levels, o.levels, id); assert.equal(b.levelsSource, 'override', id); }
     if (o.name) assert.equal(b.name, o.name, id);
+    if (o.minHeight === 0) assert.equal(b.minHeight ?? 0, 0, id);
   }
   for (const [code, o] of Object.entries(ov.codes)) {
     if (o.osmId) { assert.ok(byId.has(o.osmId), `codes.${code}`); assert.deepEqual(placedIn(code), [o.osmId], code); }
@@ -236,11 +241,28 @@ test('published files: overrides resolve, position expectations hold, landmark l
   for (const id of new Set(file.classrooms.map((c) => c.osmBuildingId).filter(Boolean) as string[])) {
     const b = byId.get(id)!;
     assert.ok(b.entrances.length >= 1 && b.name && b.code, `${id}`);
+    assert.ok(isEnterable(b), `${id} ${b.name}: classrooms in a building the game cannot enter (part / elevated / no door)`);
     assert.ok(/^(way|relation)\/\d+(#\d+)?$/.test(b.id), 'stable OSM id');
   }
+  // no code is left to a client-side stand-in building: every on-campus code has an enterable building of its own
+  for (const code of ['CARNESL', 'CNSI', 'ANDERSON']) assert.ok(placedIn(code).length === 1 && isEnterable(byId.get(placedIn(code)[0]!)!), code);
+  // CNSI: its own outline, grounded by a documented override (OSM maps it as an elevated block above Parking 9)
+  assert.deepEqual(placedIn('CNSI'), ['relation/13007994']);
+  assert.equal(byId.get('relation/13007994')!.minHeight ?? 0, 0);
   // the three buildings the old pipeline got wrong
-  assert.deepEqual(placedIn('ANDERSON').map((id) => byId.get(id!)!.name), ['Marion Anderson Hall']);
-  assert.deepEqual(placedIn('KORN').map((id) => byId.get(id!)!.name), ['Korn Convocation Hall']);
+  // ANDERSON = "Marion Anderson Hall", a named building:part standing on the Parking 5 outline: a part has no
+  // door, so the rooms are placed in the outline that contains it
+  const mah = zone.buildings.find((b) => b.kind === 'part' && b.name === 'Marion Anderson Hall')!;
+  const andersonHost = byId.get(placedIn('ANDERSON')[0]!)!;
+  assert.equal(andersonHost.name, 'Parking 5');
+  assert.ok(mah && pointInRing(mah.centroid, andersonHost.footprint), 'Marion Anderson Hall lies inside the outline its rooms are placed in');
+  // duplicate registrar listings are merged, not placed twice: OHRC = BIO SCI, KORN C314 = ENTRPNR C314, FRANZ 8581 = PRITZKER 8581
+  for (const code of Object.keys(CODE_MERGE)) assert.deepEqual(placedIn(code), [], `${code} is a merged code`);
+  for (const id of Object.keys(ROOM_MERGE)) assert.ok(!file.classrooms.some((c) => c.id === id), `${id} is a merged listing`);
+  assert.deepEqual(placedIn('BIO SCI').map((id) => byId.get(id!)!.name), ['Orthopaedic Hospital Research Center']);
+  assert.equal(byId.get(file.classrooms.find((c) => c.id === 'ENTRPNR-C314')!.osmBuildingId!)!.name, 'Entrepreneurs Hall');
+  assert.equal(byId.get(file.classrooms.find((c) => c.id === 'PRITZKER-8581')!.osmBuildingId!)!.name, 'Pritzker Hall');
+  assert.equal(new Set(file.classrooms.map((c) => c.id)).size, file.classrooms.length, 'classroom ids are unique');
   assert.deepEqual(placedIn('GEFFENHL'), ['relation/12978307']);
   assert.deepEqual(floorsByBuilding(file.classrooms, file).get('way/428582353'), [-1], 'Clark B10');
 });

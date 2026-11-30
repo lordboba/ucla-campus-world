@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-30T20:26:50.907Z",
+  "generatedAt": "2026-11-30T21:03:21.840Z",
   "sources": {
     "generalAssignmentRows": 190,
     "buildingListCodes": 99,
     "gridEntries": 1131,
-    "gridKept": 1102,
+    "gridKept": 1096,
     "gridSkipped": 6,
-    "gridMergedDuplicates": 23,
+    "gridMergedDuplicates": 29,
     "skippedGrid": [
       "BOELTER 0",
       "ONLINE 0AS",
@@ -20,16 +20,132 @@
     "gaNotInGrid": 0,
     "dtsNotInGridOrGa": 0
   },
+  "duplicateListings": {
+    "rule": "registrar listings of one physical room under two codes are published once (classrooms-lib.ts CODE_MERGE / ROOM_MERGE)",
+    "codeMerge": {
+      "HUMANTS": "KAPLAN",
+      "OHRC": "BIO SCI",
+      "KORN": "ENTRPNR"
+    },
+    "roomMerge": {
+      "FRANZ-8581": {
+        "code": "PRITZKER",
+        "room": "8581"
+      }
+    },
+    "merged": {
+      "BIOSCI-301": [
+        "OHRC-301"
+      ],
+      "BIOSCI-383": [
+        "OHRC-383"
+      ],
+      "BIOSCI-401": [
+        "OHRC-401"
+      ],
+      "BIOSCI-501": [
+        "OHRC-501"
+      ],
+      "ENTRPNR-C314": [
+        "KORN-C314"
+      ],
+      "KAPLAN-109": [
+        "HUMANTS-109"
+      ],
+      "KAPLAN-135": [
+        "HUMANTS-135"
+      ],
+      "KAPLAN-136": [
+        "HUMANTS-136"
+      ],
+      "KAPLAN-169": [
+        "HUMANTS-169"
+      ],
+      "KAPLAN-222B": [
+        "HUMANTS-222B"
+      ],
+      "KAPLAN-305": [
+        "HUMANTS-305"
+      ],
+      "KAPLAN-307": [
+        "HUMANTS-307"
+      ],
+      "KAPLAN-311": [
+        "HUMANTS-311"
+      ],
+      "KAPLAN-348": [
+        "HUMANTS-348"
+      ],
+      "KAPLAN-367": [
+        "HUMANTS-367"
+      ],
+      "KAPLAN-370": [
+        "HUMANTS-370"
+      ],
+      "KAPLAN-372": [
+        "HUMANTS-372"
+      ],
+      "KAPLAN-376C": [
+        "HUMANTS-376C"
+      ],
+      "KAPLAN-380": [
+        "HUMANTS-380"
+      ],
+      "KAPLAN-A26": [
+        "HUMANTS-A26"
+      ],
+      "KAPLAN-A30": [
+        "HUMANTS-A30"
+      ],
+      "KAPLAN-A32": [
+        "HUMANTS-A32"
+      ],
+      "KAPLAN-A40": [
+        "HUMANTS-A40"
+      ],
+      "KAPLAN-A46": [
+        "HUMANTS-A46"
+      ],
+      "KAPLAN-A48": [
+        "HUMANTS-A48"
+      ],
+      "KAPLAN-A51": [
+        "HUMANTS-A51"
+      ],
+      "KAPLAN-A56": [
+        "HUMANTS-A56"
+      ],
+      "KAPLAN-A60": [
+        "HUMANTS-A60"
+      ],
+      "KAPLAN-A65": [
+        "HUMANTS-A65"
+      ],
+      "KAPLAN-A66": [
+        "HUMANTS-A66"
+      ],
+      "KAPLAN-A68": [
+        "HUMANTS-A68"
+      ],
+      "KAPLAN-A82": [
+        "HUMANTS-A82"
+      ],
+      "PRITZKER-8581": [
+        "FRANZ-8581"
+      ]
+    },
+    "foldedListings": 33
+  },
   "totals": {
-    "classrooms": 1102,
-    "buildings": 92,
+    "classrooms": 1096,
+    "buildings": 90,
     "generalAssignment": 190,
     "withCapacity": 726,
-    "withFeatures": 228,
-    "capacityConflictsRegistrarVsDts": 4,
     "withCapacityNotGeneralAssignment": 536,
     "withType": 575,
-    "withPhotos": 190
+    "withFeatures": 228,
+    "withPhotos": 190,
+    "capacityConflictsRegistrarVsDts": 4
   },
   "photos": {
     "rooms": 190,
@@ -39,1779 +155,6 @@
     "reusedWithoutDownload": 190,
     "skipped": false
   },
-  "networkRequests": 0,
-  "coverage": {
-    "classrooms": 1102,
-    "placed": 1102,
-    "unplaced": 0,
-    "onCampus": 1101,
-    "offCampus": 1,
-    "withBuilding": 1102,
-    "withFloorInRange": 1102,
-    "withDoor": 1102,
-    "buildingCodes": 92,
-    "buildingCodesPlaced": 92,
-    "distinctBuildings": 89,
-    "offCampusSites": 1,
-    "coveragePercent": 100
-  },
-  "match": {
-    "indexPresent": true,
-    "zonePresent": true,
-    "indexBuildings": 272,
-    "matchedRooms": 1102,
-    "unmatchedRooms": 0,
-    "matchedCodes": {
-      "700 WWP": "way/422876589 Rosenfeld Hall",
-      "ANDERSON": "way/1067733260 Marion Anderson Hall",
-      "AU": "way/422876518 Ackerman Union",
-      "BIO SCI": "way/422876610 Orthopaedic Hospital Research Center",
-      "BOELTER": "relation/6287582 Boelter Hall",
-      "BOTANY": "way/422876524 La Kretz Botany Building",
-      "BOYER": "way/422876525 Boyer Hall",
-      "BRADLEY": "way/422876526 Bradley International Hall",
-      "BROAD": "relation/12967372 Broad Art Center",
-      "BUNCHE": "relation/12967374 Bunche Hall",
-      "CAMPBEL": "way/422876531 Campbell Hall",
-      "CARNESL": "way/422876661 Sproul Hall",
-      "CLARK": "offcampus/CLARK (way/428582353) William Andrews Clark Memorial Library",
-      "CNSI": "relation/13007994 California Nanosystems Institute",
-      "CNYN PT": "relation/6287583 Canyon Point",
-      "COLLINS": "way/422876536 Collins Executive Education Center",
-      "CORNELL": "way/184488678 Cornell Hall",
-      "COVEL": "way/422876537 Covel Commons (Sunset Village)",
-      "DE NEVE": "way/422876538 De Neve Commons Building",
-      "DENT": "way/230758455 UCLA School of Dentistry",
-      "DODD": "way/422876541 Dodd Hall",
-      "E MLNTZ": "way/422876597 Melnitz East",
-      "ENGR IV": "way/422260003 Engineering IV",
-      "ENGR V": "way/422876660 Engineering V",
-      "ENGR VI": "way/184444681 Engineering VI",
-      "ENTRPNR": "way/185081403 Entrepreneurs Hall",
-      "FAC CTR": "relation/6287585 Faculty Center",
-      "FACTOR": "way/184480980 Factor Health Sciences Building",
-      "FERNALD": "relation/12996854 Fernald Center",
-      "FOWLER": "relation/6287586 Fowler Museum",
-      "FRANZ": "way/422876566 Franz Hall | way/422876565 Pritzker Hall",
-      "GEFFENHL": "relation/12978307 Geffen Hall",
-      "GEOLOGY": "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building",
-      "GOLD": "way/184446757 Gold Hall",
-      "GONDA": "way/422876569 Gonda (Goldschmeid) Center",
-      "GSEIS": "way/422876567 GSEIS",
-      "HAINES": "way/422876570 Haines Hall",
-      "HEDRICK": "way/422876571 Hedrick Hall",
-      "HERSHEY": "relation/6287587 Hershey Hall",
-      "HITCH": "way/422876573 Hitch Residential Suites",
-      "HLTHSCI": "relation/331542 Center for Health Sciences",
-      "JSEI": "way/422876579 Jules Stein Eye Institute",
-      "JWEST": "way/422876655 West Alumni Center",
-      "KAPLAN": "way/422876575 Kaplan Hall",
-      "KAUFMAN": "way/422876580 Kaufman Hall",
-      "KNSY PV": "way/422876582 Kinsey Teaching Pavilion",
-      "KNUDSEN": "way/422876583 Knudsen Hall",
-      "KORN": "way/1152240365 Korn Convocation Hall",
-      "LAKRETZ": "way/422876588 La Kretz Hall",
-      "LAW": "way/422876640 School of Law",
-      "LKGP": "way/1081958241 La Kretz Garden Pavillion",
-      "LS": "way/422876590 Life Sciences Building",
-      "MACDNLD": "way/422876593 MacDonald Medical Research Laboratory",
-      "MACGOWN": "relation/6287589 MacGowan Hall",
-      "MCGWN E": "way/422876727 Macgowan East",
-      "MDCC": "way/44669492 Marion Davies Children's Health Center",
-      "MELNITZ": "way/422876598 Melnitz Hall",
-      "MNOUKIAN": "way/422876595 Vatche and Tamar Manoukian Medical Building",
-      "MOL SCI": "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building",
-      "MOORE": "way/422876599 Moore Hall",
-      "MP 200": "way/422876623 Peter Morton Medical Building",
-      "MP 300": "way/422876596 Wendy and Leonard Goldberg Medical Building",
-      "MS": "way/422876594 Math Sciences",
-      "MURPHY": "way/422876600 Murphy Hall",
-      "NEUROSC": "way/422876601 Neuroscience Research Building",
-      "NWAUD": "way/422876603 Northwest Campus Auditorium",
-      "OHRC": "way/422876610 Orthopaedic Hospital Research Center",
-      "OLYMPIC": "way/964842615 Olympic Hall",
-      "OSTIN": "way/1026506158 Ostin Music Center B",
-      "PAB": "way/422876625 Physics & Astronomy Building",
-      "PERLOFF": "relation/6287590 Perloff Hall",
-      "POWELL": "way/422876626 Powell Library",
-      "PRITZKER": "way/422876565 Pritzker Hall",
-      "PUB AFF": "way/422876627 Public Affairs Building",
-      "PUB HLT": "way/230758451 School of Public Health",
-      "PVUB": "way/422876624 Ueberroth Building",
-      "REED": "way/44669498 Reed Neurological Research Center",
-      "RIEBER": "way/422876628 Rieber Hall",
-      "ROLFE": "way/422876631 Rolfe Hall",
-      "ROSNFLD": "way/854806689 Rosenfeld Library",
-      "ROYCE": "way/422876632 Royce Hall",
-      "SAC": "way/422876645 Student Activities Center (SAC)",
-      "SEMEL": "way/44669501 Semel Institute for Neuroscience and Human Behavior",
-      "SLICHTR": "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building",
-      "SMB": "way/422876611 Schoenberg Music Building",
-      "SPROUL": "way/422876661 Sproul Hall",
-      "STRTHMR": "way/422876644 Strathmore Building",
-      "TERASKI": "way/422876647 Terasaki Life Sciences Building",
-      "WASSRMN": "way/422876545 Wasserman Building",
-      "WGYOUNG": "way/1423107802 Young Hall | way/185084330 Court of Sciences Student Center",
-      "WOODEN": "way/422876578 John Wooden Center",
-      "YRL": "way/422876535 Charles E. Young Research Library"
-    },
-    "unmatchedCodes": [],
-    "byMethod": {
-      "osm:address": 2,
-      "osm:alt-name": 2,
-      "osm:core-name": 3,
-      "osm:name": 1025,
-      "osm:name (room alias)": 3,
-      "osm:part-name": 6,
-      "osm:poi-node": 30,
-      "osm:tokens": 7,
-      "override:code (disambiguation by POI)": 3,
-      "override:code (duplicate-rooms + address)": 8,
-      "override:code (off-campus (published coordinates -> OSM footprint))": 1,
-      "override:code (position (POI node))": 3,
-      "override:room (floor range)": 9
-    },
-    "resolution": {
-      "700 WWP": {
-        "rooms": 2,
-        "buildings": {
-          "way/422876589 Rosenfeld Hall": 2
-        },
-        "methods": [
-          "osm:address: \"700 Westwood Plaza\""
-        ]
-      },
-      "ANDERSON": {
-        "rooms": 5,
-        "buildings": {
-          "way/1067733260 Marion Anderson Hall": 5
-        },
-        "methods": [
-          "osm:part-name: \"Marion Anderson Hall\""
-        ]
-      },
-      "AU": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876518 Ackerman Union": 1
-        },
-        "methods": [
-          "osm:name: \"Ackerman Union\""
-        ]
-      },
-      "BIO SCI": {
-        "rooms": 8,
-        "buildings": {
-          "way/422876610 Orthopaedic Hospital Research Center": 8
-        },
-        "methods": [
-          "override:code (duplicate-rooms + address)"
-        ],
-        "justification": "Registrar name is 'Biomedical Sciences Research Building' (BSRB); OSM maps no BSRB element. The registrar lists rooms 301, 383, 401 and 501 under BOTH 'BIO SCI' and 'OHRC', i.e. the same rooms of one connected structure, and OHRC is OSM way/422876610 (615 Charles E. Young Drive South), whose 4090 m2 LA County footprint is the only building at that spot.",
-        "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (BIO SCI vs OHRC room numbers); OSM way/422876610 tags. Not confirmed against a published BSRB address."
-      },
-      "BOELTER": {
-        "rooms": 57,
-        "buildings": {
-          "relation/6287582 Boelter Hall": 57
-        },
-        "methods": [
-          "osm:name: \"Boelter Hall\""
-        ]
-      },
-      "BOTANY": {
-        "rooms": 7,
-        "buildings": {
-          "way/422876524 La Kretz Botany Building": 7
-        },
-        "methods": [
-          "osm:tokens: \"Botany Building\""
-        ]
-      },
-      "BOYER": {
-        "rooms": 7,
-        "buildings": {
-          "way/422876525 Boyer Hall": 7
-        },
-        "methods": [
-          "osm:name: \"Boyer Hall\""
-        ]
-      },
-      "BRADLEY": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876526 Bradley International Hall": 3
-        },
-        "methods": [
-          "osm:name: \"Bradley International Hall\""
-        ]
-      },
-      "BROAD": {
-        "rooms": 27,
-        "buildings": {
-          "relation/12967372 Broad Art Center": 27
-        },
-        "methods": [
-          "osm:name: \"Broad Art Center\""
-        ]
-      },
-      "BUNCHE": {
-        "rooms": 52,
-        "buildings": {
-          "relation/12967374 Bunche Hall": 52
-        },
-        "methods": [
-          "osm:name: \"Bunche Hall\""
-        ]
-      },
-      "CAMPBEL": {
-        "rooms": 9,
-        "buildings": {
-          "way/422876531 Campbell Hall": 9
-        },
-        "methods": [
-          "osm:name: \"Campbell Hall\""
-        ]
-      },
-      "CARNESL": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876661 Sproul Hall": 3
-        },
-        "methods": [
-          "override:code (position (POI node))"
-        ],
-        "justification": "OSM has no Carnesale Commons outline. Carnesale Commons houses the Bruin Plate dining hall; OSM node/3115703798 'Bruin Plate' lies 4.9 m from the south-east block of way/422876661 (the 2014 LA County footprint tagged 'Sproul Hall', which also covers the commons built next to it in 2013) and 18 m from Sproul Landing.",
-        "source": "OSM node/3115703798 and way/422876661; that Bruin Plate is in Carnesale Commons is general knowledge, not confirmed on an allowed source. Best-supported choice, not a surveyed outline."
-      },
-      "CLARK": {
-        "rooms": 1,
-        "buildings": {
-          "offcampus/CLARK (way/428582353) William Andrews Clark Memorial Library": 1
-        },
-        "methods": [
-          "override:code (off-campus (published coordinates -> OSM footprint))"
-        ],
-        "justification": "The Clark Library is in West Adams, about 12 km from campus and outside the zone. OSM has no named element for it; the unnamed building way/428582353 (470 m2, LA County parcel 5058005900) has its centroid exactly at the coordinates Wikipedia publishes for the library.",
-        "source": "https://en.wikipedia.org/wiki/William_Andrews_Clark_Memorial_Library (address and coordinates); OSM way/428582353"
-      },
-      "CNSI": {
-        "rooms": 3,
-        "buildings": {
-          "relation/13007994 California Nanosystems Institute": 3
-        },
-        "methods": [
-          "osm:name: \"California NanoSystems Institute\""
-        ]
-      },
-      "CNYN PT": {
-        "rooms": 1,
-        "buildings": {
-          "relation/6287583 Canyon Point": 1
-        },
-        "methods": [
-          "osm:name: \"Canyon Point\""
-        ]
-      },
-      "COLLINS": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876536 Collins Executive Education Center": 3
-        },
-        "methods": [
-          "osm:core-name: \"Collins Center for Executive Education\""
-        ]
-      },
-      "CORNELL": {
-        "rooms": 8,
-        "buildings": {
-          "way/184488678 Cornell Hall": 8
-        },
-        "methods": [
-          "osm:name: \"Cornell Hall\""
-        ]
-      },
-      "COVEL": {
-        "rooms": 6,
-        "buildings": {
-          "way/422876537 Covel Commons (Sunset Village)": 6
-        },
-        "methods": [
-          "osm:name: \"Covel Commons\""
-        ]
-      },
-      "DE NEVE": {
-        "rooms": 7,
-        "buildings": {
-          "way/422876538 De Neve Commons Building": 7
-        },
-        "methods": [
-          "osm:name: \"De Neve Commons Building\""
-        ]
-      },
-      "DENT": {
-        "rooms": 7,
-        "buildings": {
-          "way/230758455 UCLA School of Dentistry": 7
-        },
-        "methods": [
-          "osm:name: \"UCLA School of Dentistry\""
-        ]
-      },
-      "DODD": {
-        "rooms": 24,
-        "buildings": {
-          "way/422876541 Dodd Hall": 24
-        },
-        "methods": [
-          "osm:name: \"Dodd Hall\""
-        ]
-      },
-      "E MLNTZ": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876597 Melnitz East": 3
-        },
-        "methods": [
-          "osm:name: \"Melnitz East\""
-        ]
-      },
-      "ENGR IV": {
-        "rooms": 19,
-        "buildings": {
-          "way/422260003 Engineering IV": 19
-        },
-        "methods": [
-          "osm:name: \"Engineering IV\""
-        ]
-      },
-      "ENGR V": {
-        "rooms": 6,
-        "buildings": {
-          "way/422876660 Engineering V": 6
-        },
-        "methods": [
-          "osm:name: \"Engineering V\""
-        ]
-      },
-      "ENGR VI": {
-        "rooms": 4,
-        "buildings": {
-          "way/184444681 Engineering VI": 4
-        },
-        "methods": [
-          "osm:name: \"Engineering VI\""
-        ]
-      },
-      "ENTRPNR": {
-        "rooms": 4,
-        "buildings": {
-          "way/185081403 Entrepreneurs Hall": 4
-        },
-        "methods": [
-          "osm:name: \"Entrepreneurs Hall\""
-        ]
-      },
-      "FAC CTR": {
-        "rooms": 1,
-        "buildings": {
-          "relation/6287585 Faculty Center": 1
-        },
-        "methods": [
-          "osm:name: \"Faculty Center\""
-        ]
-      },
-      "FACTOR": {
-        "rooms": 18,
-        "buildings": {
-          "way/184480980 Factor Health Sciences Building": 18
-        },
-        "methods": [
-          "osm:name: \"Factor Health Sciences Building\""
-        ]
-      },
-      "FERNALD": {
-        "rooms": 1,
-        "buildings": {
-          "relation/12996854 Fernald Center": 1
-        },
-        "methods": [
-          "osm:name: \"Fernald Center\""
-        ]
-      },
-      "FOWLER": {
-        "rooms": 12,
-        "buildings": {
-          "relation/6287586 Fowler Museum": 12
-        },
-        "methods": [
-          "osm:name: \"Fowler Museum\""
-        ]
-      },
-      "FRANZ": {
-        "rooms": 71,
-        "buildings": {
-          "way/422876566 Franz Hall": 62,
-          "way/422876565 Pritzker Hall": 9
-        },
-        "methods": [
-          "osm:name: \"Franz Hall\"",
-          "override:room (floor range)"
-        ],
-        "justification": "Franz Hall proper (way/422876566) has OSM height=20.0 m and cannot contain floors 6-8; the registrar still files the tower rooms (6423 ... 8581) under FRANZ. The tower is OSM 'Pritzker Hall' (way/422876565, height=41.7 m, not:name=Franz_Hall;Psychology_Tower; registrar: 'Pritzker Hall (formerly Psychology Tower)'), and room 8581 is listed under both FRANZ and PRITZKER.",
-        "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch; https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list; OSM way/422876565 and way/422876566 tags"
-      },
-      "GEFFENHL": {
-        "rooms": 5,
-        "buildings": {
-          "relation/12978307 Geffen Hall": 5
-        },
-        "methods": [
-          "osm:name: \"Geffen Hall\""
-        ]
-      },
-      "GEOLOGY": {
-        "rooms": 20,
-        "buildings": {
-          "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building": 20
-        },
-        "methods": [
-          "osm:poi-node: \"Geology\""
-        ]
-      },
-      "GOLD": {
-        "rooms": 7,
-        "buildings": {
-          "way/184446757 Gold Hall": 7
-        },
-        "methods": [
-          "osm:name: \"Gold Hall\""
-        ]
-      },
-      "GONDA": {
-        "rooms": 6,
-        "buildings": {
-          "way/422876569 Gonda (Goldschmeid) Center": 6
-        },
-        "methods": [
-          "osm:name: \"Gonda Center\""
-        ]
-      },
-      "GSEIS": {
-        "rooms": 7,
-        "buildings": {
-          "way/422876567 GSEIS": 7
-        },
-        "methods": [
-          "osm:name: \"GSEIS\""
-        ]
-      },
-      "HAINES": {
-        "rooms": 29,
-        "buildings": {
-          "way/422876570 Haines Hall": 29
-        },
-        "methods": [
-          "osm:name: \"Haines Hall\""
-        ]
-      },
-      "HEDRICK": {
-        "rooms": 2,
-        "buildings": {
-          "way/422876571 Hedrick Hall": 2
-        },
-        "methods": [
-          "osm:name: \"Hedrick Hall\""
-        ]
-      },
-      "HERSHEY": {
-        "rooms": 5,
-        "buildings": {
-          "relation/6287587 Hershey Hall": 5
-        },
-        "methods": [
-          "osm:name: \"Hershey Hall\""
-        ]
-      },
-      "HITCH": {
-        "rooms": 2,
-        "buildings": {
-          "way/422876573 Hitch Residential Suites": 2
-        },
-        "methods": [
-          "osm:name: \"Hitch Residential Suites\""
-        ]
-      },
-      "HLTHSCI": {
-        "rooms": 39,
-        "buildings": {
-          "relation/331542 Center for Health Sciences": 39
-        },
-        "methods": [
-          "osm:name: \"Center for Health Sciences\""
-        ]
-      },
-      "JSEI": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876579 Jules Stein Eye Institute": 1
-        },
-        "methods": [
-          "osm:name: \"Jules Stein Eye Institute\""
-        ]
-      },
-      "JWEST": {
-        "rooms": 2,
-        "buildings": {
-          "way/422876655 West Alumni Center": 2
-        },
-        "methods": [
-          "osm:name: \"West Alumni Center\""
-        ]
-      },
-      "KAPLAN": {
-        "rooms": 35,
-        "buildings": {
-          "way/422876575 Kaplan Hall": 35
-        },
-        "methods": [
-          "osm:name: \"Kaplan Hall\""
-        ]
-      },
-      "KAUFMAN": {
-        "rooms": 13,
-        "buildings": {
-          "way/422876580 Kaufman Hall": 13
-        },
-        "methods": [
-          "osm:name: \"Kaufman Hall\""
-        ]
-      },
-      "KNSY PV": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876582 Kinsey Teaching Pavilion": 3
-        },
-        "methods": [
-          "osm:name: \"Kinsey Teaching Pavilion\""
-        ]
-      },
-      "KNUDSEN": {
-        "rooms": 16,
-        "buildings": {
-          "way/422876583 Knudsen Hall": 16
-        },
-        "methods": [
-          "osm:name: \"Knudsen Hall\""
-        ]
-      },
-      "KORN": {
-        "rooms": 1,
-        "buildings": {
-          "way/1152240365 Korn Convocation Hall": 1
-        },
-        "methods": [
-          "osm:part-name: \"Korn Convocation Hall\""
-        ]
-      },
-      "LAKRETZ": {
-        "rooms": 6,
-        "buildings": {
-          "way/422876588 La Kretz Hall": 6
-        },
-        "methods": [
-          "osm:name: \"La Kretz Hall\""
-        ]
-      },
-      "LAW": {
-        "rooms": 29,
-        "buildings": {
-          "way/422876640 School of Law": 29
-        },
-        "methods": [
-          "osm:name: \"School of Law\""
-        ]
-      },
-      "LKGP": {
-        "rooms": 2,
-        "buildings": {
-          "way/1081958241 La Kretz Garden Pavillion": 2
-        },
-        "methods": [
-          "osm:name: \"La Kretz Garden Pavillion\""
-        ]
-      },
-      "LS": {
-        "rooms": 34,
-        "buildings": {
-          "way/422876590 Life Sciences Building": 34
-        },
-        "methods": [
-          "osm:name: \"Life Sciences Building\""
-        ]
-      },
-      "MACDNLD": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876593 MacDonald Medical Research Laboratory": 3
-        },
-        "methods": [
-          "osm:name: \"Macdonald Medical Research Laboratory\""
-        ]
-      },
-      "MACGOWN": {
-        "rooms": 16,
-        "buildings": {
-          "relation/6287589 MacGowan Hall": 16
-        },
-        "methods": [
-          "osm:name: \"Macgowan Hall\""
-        ]
-      },
-      "MCGWN E": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876727 Macgowan East": 3
-        },
-        "methods": [
-          "osm:name: \"Macgowan East\""
-        ]
-      },
-      "MDCC": {
-        "rooms": 2,
-        "buildings": {
-          "way/44669492 Marion Davies Children's Health Center": 2
-        },
-        "methods": [
-          "osm:alt-name: \"Marion Davies Children's Center\""
-        ]
-      },
-      "MELNITZ": {
-        "rooms": 25,
-        "buildings": {
-          "way/422876598 Melnitz Hall": 25
-        },
-        "methods": [
-          "osm:name: \"Melnitz Hall\""
-        ]
-      },
-      "MNOUKIAN": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876595 Vatche and Tamar Manoukian Medical Building": 1
-        },
-        "methods": [
-          "osm:name: \"Vatche and Tamar Manoukian Medical Building\""
-        ]
-      },
-      "MOL SCI": {
-        "rooms": 5,
-        "buildings": {
-          "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building": 5
-        },
-        "methods": [
-          "osm:poi-node: \"Molecular Sciences\""
-        ]
-      },
-      "MOORE": {
-        "rooms": 19,
-        "buildings": {
-          "way/422876599 Moore Hall": 19
-        },
-        "methods": [
-          "osm:name: \"Moore Hall\""
-        ]
-      },
-      "MP 200": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876623 Peter Morton Medical Building": 1
-        },
-        "methods": [
-          "osm:name: \"Peter Morton Medical Building\""
-        ]
-      },
-      "MP 300": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876596 Wendy and Leonard Goldberg Medical Building": 3
-        },
-        "methods": [
-          "osm:name: \"Wendy and Leonard Goldberg Medical Building\""
-        ]
-      },
-      "MS": {
-        "rooms": 43,
-        "buildings": {
-          "way/422876594 Math Sciences": 43
-        },
-        "methods": [
-          "osm:name: \"Math Sciences\""
-        ]
-      },
-      "MURPHY": {
-        "rooms": 5,
-        "buildings": {
-          "way/422876600 Murphy Hall": 5
-        },
-        "methods": [
-          "osm:name: \"Murphy Hall\""
-        ]
-      },
-      "NEUROSC": {
-        "rooms": 4,
-        "buildings": {
-          "way/422876601 Neuroscience Research Building": 4
-        },
-        "methods": [
-          "osm:name: \"Neuroscience Research Building\""
-        ]
-      },
-      "NWAUD": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876603 Northwest Campus Auditorium": 1
-        },
-        "methods": [
-          "osm:name: \"Northwest Campus Auditorium\""
-        ]
-      },
-      "OHRC": {
-        "rooms": 4,
-        "buildings": {
-          "way/422876610 Orthopaedic Hospital Research Center": 4
-        },
-        "methods": [
-          "osm:name: \"Orthopaedic Hospital Research Center\""
-        ]
-      },
-      "OLYMPIC": {
-        "rooms": 2,
-        "buildings": {
-          "way/964842615 Olympic Hall": 2
-        },
-        "methods": [
-          "osm:name: \"Olympic Hall\""
-        ]
-      },
-      "OSTIN": {
-        "rooms": 3,
-        "buildings": {
-          "way/1026506158 Ostin Music Center B": 3
-        },
-        "methods": [
-          "override:code (disambiguation by POI)"
-        ],
-        "justification": "OSM maps the Evelyn and Mo Ostin Music Center as two buildings, 'Ostin Music Center A' (way/1026506167, north, 426 m2) and 'B' (way/1026506158, south, 474 m2), both beside the Schoenberg Music Building. Neither UCLA nor OSM publishes which registrar rooms (110A, 165, B105) are in which; B is chosen because it is the larger one and contains the only mapped public function, OSM node/5084473749 'Evelyn & Mo Ostin Music Cafe'.",
-        "source": "OSM way/1026506158, way/1026506167, node/5084473749; https://newsroom.ucla.edu/dept/faculty/evelyn-and-mo-ostin-music-center-wins-los-angeles-architectural-award (rehearsal and teaching spaces, Music Cafe). Per-room building NOT verified."
-      },
-      "PAB": {
-        "rooms": 11,
-        "buildings": {
-          "way/422876625 Physics & Astronomy Building": 11
-        },
-        "methods": [
-          "osm:name: \"Physics and Astronomy Building\""
-        ]
-      },
-      "PERLOFF": {
-        "rooms": 11,
-        "buildings": {
-          "relation/6287590 Perloff Hall": 11
-        },
-        "methods": [
-          "osm:name: \"Perloff Hall\""
-        ]
-      },
-      "POWELL": {
-        "rooms": 10,
-        "buildings": {
-          "way/422876626 Powell Library": 10
-        },
-        "methods": [
-          "osm:name: \"Powell Library\""
-        ]
-      },
-      "PRITZKER": {
-        "rooms": 36,
-        "buildings": {
-          "way/422876565 Pritzker Hall": 36
-        },
-        "methods": [
-          "osm:name: \"Pritzker Hall\""
-        ]
-      },
-      "PUB AFF": {
-        "rooms": 57,
-        "buildings": {
-          "way/422876627 Public Affairs Building": 57
-        },
-        "methods": [
-          "osm:name: \"Public Affairs Building\""
-        ]
-      },
-      "PUB HLT": {
-        "rooms": 16,
-        "buildings": {
-          "way/230758451 School of Public Health": 16
-        },
-        "methods": [
-          "osm:name: \"School of Public Health\""
-        ]
-      },
-      "PVUB": {
-        "rooms": 3,
-        "buildings": {
-          "way/422876624 Ueberroth Building": 3
-        },
-        "methods": [
-          "osm:name: \"Ueberroth Building\""
-        ]
-      },
-      "REED": {
-        "rooms": 2,
-        "buildings": {
-          "way/44669498 Reed Neurological Research Center": 2
-        },
-        "methods": [
-          "osm:name: \"Reed Neurological Research Center\""
-        ]
-      },
-      "RIEBER": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876628 Rieber Hall": 1
-        },
-        "methods": [
-          "osm:name: \"Rieber Hall\""
-        ]
-      },
-      "ROLFE": {
-        "rooms": 22,
-        "buildings": {
-          "way/422876631 Rolfe Hall": 22
-        },
-        "methods": [
-          "osm:name: \"Rolfe Hall\""
-        ]
-      },
-      "ROSNFLD": {
-        "rooms": 1,
-        "buildings": {
-          "way/854806689 Rosenfeld Library": 1
-        },
-        "methods": [
-          "osm:name: \"Rosenfeld Library\""
-        ]
-      },
-      "ROYCE": {
-        "rooms": 21,
-        "buildings": {
-          "way/422876632 Royce Hall": 21
-        },
-        "methods": [
-          "osm:name: \"Royce Hall\""
-        ]
-      },
-      "SAC": {
-        "rooms": 8,
-        "buildings": {
-          "way/422876645 Student Activities Center (SAC)": 8
-        },
-        "methods": [
-          "osm:name: \"Student Activities Center\""
-        ]
-      },
-      "SEMEL": {
-        "rooms": 17,
-        "buildings": {
-          "way/44669501 Semel Institute for Neuroscience and Human Behavior": 17
-        },
-        "methods": [
-          "osm:name: \"Semel Institute for Neuroscience and Human Behavior\""
-        ]
-      },
-      "SLICHTR": {
-        "rooms": 5,
-        "buildings": {
-          "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building": 5
-        },
-        "methods": [
-          "osm:poi-node: \"Slichter Hall\""
-        ]
-      },
-      "SMB": {
-        "rooms": 32,
-        "buildings": {
-          "way/422876611 Schoenberg Music Building": 32
-        },
-        "methods": [
-          "osm:name: \"Schoenberg Music Building\""
-        ]
-      },
-      "SPROUL": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876661 Sproul Hall": 1
-        },
-        "methods": [
-          "osm:name: \"Sproul Hall\""
-        ]
-      },
-      "STRTHMR": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876644 Strathmore Building": 1
-        },
-        "methods": [
-          "osm:name: \"Strathmore Building\""
-        ]
-      },
-      "TERASKI": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876647 Terasaki Life Sciences Building": 1
-        },
-        "methods": [
-          "osm:name: \"Terasaki Life Sciences Building\""
-        ]
-      },
-      "WASSRMN": {
-        "rooms": 1,
-        "buildings": {
-          "way/422876545 Wasserman Building": 1
-        },
-        "methods": [
-          "osm:name: \"Wasserman Building\""
-        ]
-      },
-      "WGYOUNG": {
-        "rooms": 53,
-        "buildings": {
-          "way/1423107802 Young Hall": 50,
-          "way/185084330 Court of Sciences Student Center": 3
-        },
-        "methods": [
-          "osm:name: \"Young Hall\"",
-          "osm:name (room alias): \"Court of Sciences Student Center\""
-        ]
-      },
-      "WOODEN": {
-        "rooms": 2,
-        "buildings": {
-          "way/422876578 John Wooden Center": 2
-        },
-        "methods": [
-          "osm:name: \"John Wooden Center\""
-        ]
-      },
-      "YRL": {
-        "rooms": 6,
-        "buildings": {
-          "way/422876535 Charles E. Young Research Library": 6
-        },
-        "methods": [
-          "osm:name: \"Charles E. Young Research Library\""
-        ]
-      }
-    },
-    "expectations": [
-      {
-        "code": "GEFFENHL",
-        "ok": true,
-        "detail": "relation/12978307 Geffen Hall is 87 m from the reference point (limit 130 m)"
-      },
-      {
-        "code": "OSTIN",
-        "ok": true,
-        "detail": "way/1026506158 Ostin Music Center B is 9 m from the reference point (limit 30 m)"
-      },
-      {
-        "code": "700 WWP",
-        "ok": true,
-        "detail": "way/422876589 Rosenfeld Hall is 2 m from the reference point (limit 60 m)"
-      }
-    ],
-    "overrideProblems": [],
-    "offCampus": [
-      {
-        "id": "offcampus/CLARK",
-        "name": "William Andrews Clark Memorial Library",
-        "address": "2520 Cimarron St, Los Angeles, CA 90018",
-        "osmId": "way/428582353",
-        "rooms": 1
-      }
-    ],
-    "floors": {
-      "rule": "floor range of a building = [1 - basementLevels, levels]; estimated levels are raised to the highest registrar room floor, tagged/overridden levels are not (conflict); basementLevels = 1 - lowest room floor",
-      "roomsAboveBaseLevels": 36,
-      "roomsBelowFloor1": 116,
-      "buildingsLevelsRaisedByRooms": 5,
-      "buildingsWithBasementLevels": 31,
-      "changes": [
-        {
-          "id": "relation/331542",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 7,
-          "name": "Center for Health Sciences",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          },
-          "levels": {
-            "from": 6,
-            "to": 7,
-            "source": "default"
-          }
-        },
-        {
-          "id": "relation/6287586",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 2,
-          "name": "Fowler Museum",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "relation/6287590",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 1,
-          "name": "Perloff Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "relation/6287595",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 6,
-          "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "relation/12967374",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 11,
-          "name": "Bunche Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "relation/12978307",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 2,
-          "name": "Geffen Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/44669492",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 1,
-          "name": "Marion Davies Children's Health Center",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/44669498",
-          "roomsMinFloor": -2,
-          "roomsMaxFloor": -1,
-          "name": "Reed Neurological Research Center",
-          "basementLevels": {
-            "from": 0,
-            "to": 3
-          }
-        },
-        {
-          "id": "way/44669501",
-          "roomsMinFloor": -2,
-          "roomsMaxFloor": 7,
-          "name": "Semel Institute for Neuroscience and Human Behavior",
-          "basementLevels": {
-            "from": 0,
-            "to": 3
-          }
-        },
-        {
-          "id": "way/184480980",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 5,
-          "name": "Factor Health Sciences Building",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/184488678",
-          "roomsMinFloor": 3,
-          "roomsMaxFloor": 4,
-          "name": "Cornell Hall",
-          "levels": {
-            "from": 2,
-            "to": 4,
-            "source": "parts"
-          }
-        },
-        {
-          "id": "way/185081403",
-          "roomsMinFloor": 3,
-          "roomsMaxFloor": 3,
-          "name": "Entrepreneurs Hall",
-          "levels": {
-            "from": 2,
-            "to": 3,
-            "source": "parts"
-          }
-        },
-        {
-          "id": "way/230758451",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 7,
-          "name": "School of Public Health",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/230758455",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 2,
-          "name": "UCLA School of Dentistry",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/422876535",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 2,
-          "name": "Charles E. Young Research Library",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876541",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 3,
-          "name": "Dodd Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876565",
-          "roomsMinFloor": -2,
-          "roomsMaxFloor": 8,
-          "name": "Pritzker Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 3
-          }
-        },
-        {
-          "id": "way/422876566",
-          "roomsMinFloor": -2,
-          "roomsMaxFloor": 5,
-          "name": "Franz Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 3
-          }
-        },
-        {
-          "id": "way/422876570",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 3,
-          "name": "Haines Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876573",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 1,
-          "name": "Hitch Residential Suites",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876575",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 3,
-          "name": "Kaplan Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876583",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 6,
-          "name": "Knudsen Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876589",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 1,
-          "name": "Rosenfeld Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876590",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 5,
-          "name": "Life Sciences Building",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876596",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 3,
-          "name": "Wendy and Leonard Goldberg Medical Building",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/422876598",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 2,
-          "name": "Melnitz Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876600",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 3,
-          "name": "Murphy Hall",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876611",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 2,
-          "name": "Schoenberg Music Building",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/422876623",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": -1,
-          "name": "Peter Morton Medical Building",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/422876640",
-          "roomsMinFloor": 0,
-          "roomsMaxFloor": 3,
-          "name": "School of Law",
-          "basementLevels": {
-            "from": 0,
-            "to": 1
-          }
-        },
-        {
-          "id": "way/422876645",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 3,
-          "name": "Student Activities Center (SAC)",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/428582353",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": -1,
-          "name": "William Andrews Clark Memorial Library",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/1026506158",
-          "roomsMinFloor": -1,
-          "roomsMaxFloor": 1,
-          "name": "Ostin Music Center B",
-          "basementLevels": {
-            "from": 0,
-            "to": 2
-          }
-        },
-        {
-          "id": "way/1067733260",
-          "roomsMinFloor": 3,
-          "roomsMaxFloor": 5,
-          "name": "Marion Anderson Hall",
-          "levels": {
-            "from": 3,
-            "to": 5,
-            "source": "default"
-          }
-        },
-        {
-          "id": "way/1423107802",
-          "roomsMinFloor": 1,
-          "roomsMaxFloor": 6,
-          "name": "Young Hall",
-          "levels": {
-            "from": 3,
-            "to": 6,
-            "source": "default"
-          }
-        }
-      ],
-      "conflicts": []
-    },
-    "doors": {
-      "rule": "door = { entrance: 0 (index into Building.entrances), slot, slots }: the classrooms of one building floor in natural room-number order",
-      "withDoor": 1102,
-      "floorsWithDoors": 291,
-      "maxDoorsOnOneFloor": 21
-    },
-    "levelsAudit": {
-      "zoneBuildingsBySource": {
-        "rooms": 4,
-        "height": 1335,
-        "osm": 33,
-        "override": 6,
-        "default": 61,
-        "parts": 1
-      },
-      "classroomBuildingsBySource": {
-        "rooms": 5,
-        "override": 6,
-        "height": 51,
-        "default": 12,
-        "osm": 14
-      },
-      "heightEstimatedClassroomBuildings": [
-        {
-          "id": "relation/12967374",
-          "name": "Bunche Hall",
-          "height": 50,
-          "levels": 12,
-          "highestRoomFloor": 11
-        },
-        {
-          "id": "relation/12967372",
-          "name": "Broad Art Center",
-          "height": 40.3,
-          "levels": 10,
-          "highestRoomFloor": 7
-        },
-        {
-          "id": "way/422876565",
-          "name": "Pritzker Hall",
-          "height": 41.7,
-          "levels": 10,
-          "highestRoomFloor": 8
-        },
-        {
-          "id": "way/422876569",
-          "name": "Gonda (Goldschmeid) Center",
-          "height": 41.4,
-          "levels": 10,
-          "highestRoomFloor": 6
-        },
-        {
-          "id": "way/422876593",
-          "name": "MacDonald Medical Research Laboratory",
-          "height": 39.1,
-          "levels": 10,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422260003",
-          "name": "Engineering IV",
-          "height": 38.1,
-          "levels": 9,
-          "highestRoomFloor": 6
-        },
-        {
-          "id": "way/422876525",
-          "name": "Boyer Hall",
-          "height": 36.4,
-          "levels": 9,
-          "highestRoomFloor": 6
-        },
-        {
-          "id": "way/422876545",
-          "name": "Wasserman Building",
-          "height": 31.8,
-          "levels": 8,
-          "highestRoomFloor": 4
-        },
-        {
-          "id": "way/422876571",
-          "name": "Hedrick Hall",
-          "height": 32,
-          "levels": 8,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876595",
-          "name": "Vatche and Tamar Manoukian Medical Building",
-          "height": 34.5,
-          "levels": 8,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876601",
-          "name": "Neuroscience Research Building",
-          "height": 32.2,
-          "levels": 8,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876610",
-          "name": "Orthopaedic Hospital Research Center",
-          "height": 31.2,
-          "levels": 8,
-          "highestRoomFloor": 5
-        },
-        {
-          "id": "way/422876623",
-          "name": "Peter Morton Medical Building",
-          "height": 31,
-          "levels": 8,
-          "highestRoomFloor": -1
-        },
-        {
-          "id": "relation/6287595",
-          "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
-          "height": 27.4,
-          "levels": 7,
-          "highestRoomFloor": 6
-        },
-        {
-          "id": "way/422876535",
-          "name": "Charles E. Young Research Library",
-          "height": 27.3,
-          "levels": 7,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "way/422876582",
-          "name": "Kinsey Teaching Pavilion",
-          "height": 30.6,
-          "levels": 7,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876583",
-          "name": "Knudsen Hall",
-          "height": 30.6,
-          "levels": 7,
-          "highestRoomFloor": 6
-        },
-        {
-          "id": "way/422876625",
-          "name": "Physics & Astronomy Building",
-          "height": 30.6,
-          "levels": 7,
-          "highestRoomFloor": 4
-        },
-        {
-          "id": "way/422876628",
-          "name": "Rieber Hall",
-          "height": 30.4,
-          "levels": 7,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876640",
-          "name": "School of Law",
-          "height": 29,
-          "levels": 7,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876647",
-          "name": "Terasaki Life Sciences Building",
-          "height": 28.5,
-          "levels": 7,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876660",
-          "name": "Engineering V",
-          "height": 28.8,
-          "levels": 7,
-          "highestRoomFloor": 5
-        },
-        {
-          "id": "relation/6287589",
-          "name": "MacGowan Hall",
-          "height": 25.6,
-          "levels": 6,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876536",
-          "name": "Collins Executive Education Center",
-          "height": 25.1,
-          "levels": 6,
-          "highestRoomFloor": 4
-        },
-        {
-          "id": "way/422876538",
-          "name": "De Neve Commons Building",
-          "height": 26.6,
-          "levels": 6,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876627",
-          "name": "Public Affairs Building",
-          "height": 26.1,
-          "levels": 6,
-          "highestRoomFloor": 6
-        },
-        {
-          "id": "way/422876526",
-          "name": "Bradley International Hall",
-          "height": 19.7,
-          "levels": 5,
-          "highestRoomFloor": 4
-        },
-        {
-          "id": "way/422876537",
-          "name": "Covel Commons (Sunset Village)",
-          "height": 19,
-          "levels": 5,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876566",
-          "name": "Franz Hall",
-          "height": 20,
-          "levels": 5,
-          "highestRoomFloor": 5
-        },
-        {
-          "id": "way/422876579",
-          "name": "Jules Stein Eye Institute",
-          "height": 20.8,
-          "levels": 5,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876580",
-          "name": "Kaufman Hall",
-          "height": 20.5,
-          "levels": 5,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "way/422876596",
-          "name": "Wendy and Leonard Goldberg Medical Building",
-          "height": 21.5,
-          "levels": 5,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876599",
-          "name": "Moore Hall",
-          "height": 20.4,
-          "levels": 5,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876600",
-          "name": "Murphy Hall",
-          "height": 22.1,
-          "levels": 5,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876631",
-          "name": "Rolfe Hall",
-          "height": 20.3,
-          "levels": 5,
-          "highestRoomFloor": 4
-        },
-        {
-          "id": "way/422876644",
-          "name": "Strathmore Building",
-          "height": 21.8,
-          "levels": 5,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "way/422876645",
-          "name": "Student Activities Center (SAC)",
-          "height": 22.8,
-          "levels": 5,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "relation/6287583",
-          "name": "Canyon Point",
-          "height": 15.1,
-          "levels": 4,
-          "highestRoomFloor": 4
-        },
-        {
-          "id": "relation/6287586",
-          "name": "Fowler Museum",
-          "height": 16.8,
-          "levels": 4,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "relation/6287590",
-          "name": "Perloff Hall",
-          "height": 15.7,
-          "levels": 4,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876578",
-          "name": "John Wooden Center",
-          "height": 18.8,
-          "levels": 4,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "way/422876624",
-          "name": "Ueberroth Building",
-          "height": 16.2,
-          "levels": 4,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "relation/6287587",
-          "name": "Hershey Hall",
-          "height": 14.4,
-          "levels": 3,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876567",
-          "name": "GSEIS",
-          "height": 12.5,
-          "levels": 3,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "way/422876597",
-          "name": "Melnitz East",
-          "height": 13.4,
-          "levels": 3,
-          "highestRoomFloor": 3
-        },
-        {
-          "id": "way/422876598",
-          "name": "Melnitz Hall",
-          "height": 11.8,
-          "levels": 3,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "way/422876655",
-          "name": "West Alumni Center",
-          "height": 12.7,
-          "levels": 3,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "relation/6287585",
-          "name": "Faculty Center",
-          "height": 8.6,
-          "levels": 2,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876589",
-          "name": "Rosenfeld Hall",
-          "height": 10.6,
-          "levels": 2,
-          "highestRoomFloor": 1
-        },
-        {
-          "id": "way/422876611",
-          "name": "Schoenberg Music Building",
-          "height": 9.5,
-          "levels": 2,
-          "highestRoomFloor": 2
-        },
-        {
-          "id": "way/422876727",
-          "name": "Macgowan East",
-          "height": 6.7,
-          "levels": 1,
-          "highestRoomFloor": 1
-        }
-      ]
-    },
-    "buildingsWithCode": 88,
-    "coverage": {
-      "classrooms": 1102,
-      "placed": 1102,
-      "unplaced": 0,
-      "onCampus": 1101,
-      "offCampus": 1,
-      "withBuilding": 1102,
-      "withFloorInRange": 1102,
-      "withDoor": 1102,
-      "buildingCodes": 92,
-      "buildingCodesPlaced": 92,
-      "distinctBuildings": 89,
-      "offCampusSites": 1,
-      "coveragePercent": 100
-    },
-    "problems": []
-  },
-  "warnings": [],
   "socDetail": {
     "source": "https://sa.ucla.edu/ro/Public/SOC/Results/ClassroomDetail?term=<term>&classroom=<ClassroomGridSearch option value>",
     "termsOffered": [
@@ -1839,7 +182,7 @@
       "25F"
     ],
     "probeRoom": "MOORE-100",
-    "roomsQueried": 912,
+    "roomsQueried": 906,
     "roomsWithoutGridValue": [],
     "inUse": 551,
     "withCapacity": 536,
@@ -1921,7 +264,6 @@
       "700WWP-A214",
       "ANDERSON-G503",
       "BIOSCI-210C",
-      "BIOSCI-401",
       "BIOSCI-501",
       "BOELTER-1541",
       "BOELTER-1762B",
@@ -2058,7 +400,6 @@
       "FRANZ-7531",
       "FRANZ-7626",
       "FRANZ-8461C",
-      "FRANZ-8581",
       "FRANZ-A191B",
       "FRANZ-A225",
       "FRANZ-A258A",
@@ -2122,7 +463,6 @@
       "KNUDSEN-3171",
       "KNUDSEN-4134",
       "KNUDSEN-A146",
-      "KORN-C314",
       "LAW-2326",
       "LAW-2484",
       "LS-1123",
@@ -2185,9 +525,6 @@
       "NEUROSC-225X",
       "NEUROSC-368",
       "NEUROSC-27200C",
-      "OHRC-301",
-      "OHRC-383",
-      "OHRC-501",
       "PAB-3326",
       "PAB-3703",
       "PAB-4708",
@@ -2282,7 +619,7 @@
     "incomplete": [],
     "requests": {
       "network": 0,
-      "fromCache": 2722,
+      "fromCache": 2703,
       "failed": 0,
       "unknownPages": 0
     },
@@ -2336,6 +673,11 @@
         "id": "BIOSCI-383",
         "term": "26F",
         "capacity": 24
+      },
+      {
+        "id": "BIOSCI-401",
+        "term": "26F",
+        "capacity": 12
       },
       {
         "id": "BIOSCI-483",
@@ -4612,11 +2954,6 @@
         "capacity": 350
       },
       {
-        "id": "OHRC-401",
-        "term": "26F",
-        "capacity": 12
-      },
-      {
         "id": "OLYMPIC-470",
         "term": "26S",
         "capacity": 61
@@ -5692,5 +4029,1754 @@
       "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/general-assignment-classroom-inventory"
     ],
     "note": "No photos of departmental (non general assignment) classrooms are published on the allowed hosts: the SOC ClassroomDetail pages carry a single <img> (the Registrar logo); dts.ucla.edu/classroom-search lists exactly the 190 general assignment rooms and /classroom/<slug> is HTTP 404 for the four departmental rooms tried (control /classroom/moore-100 is 200); the registrar inventory page has 190 rows, no room images, and says details and photos of each classroom are maintained by IT Services. \"published: false\" refers to photos / media. Capacity and an owner label ARE published per room and term on the SOC ClassroomDetail pages, only for rooms with a class scheduled in that term; they are ingested as source 5 (section socDetail)."
-  }
+  },
+  "networkRequests": 0,
+  "coverage": {
+    "classrooms": 1096,
+    "placed": 1096,
+    "unplaced": 0,
+    "onCampus": 1095,
+    "offCampus": 1,
+    "withBuilding": 1096,
+    "withFloorInRange": 1096,
+    "withDoor": 1096,
+    "buildingCodes": 90,
+    "buildingCodesPlaced": 90,
+    "distinctBuildings": 88,
+    "offCampusSites": 1,
+    "coveragePercent": 100
+  },
+  "match": {
+    "indexPresent": true,
+    "zonePresent": true,
+    "indexBuildings": 272,
+    "matchedRooms": 1096,
+    "unmatchedRooms": 0,
+    "matchedCodes": {
+      "700 WWP": "way/422876589 Rosenfeld Hall",
+      "ANDERSON": "way/30724960 Parking 5",
+      "AU": "way/422876518 Ackerman Union",
+      "BIO SCI": "way/422876610 Orthopaedic Hospital Research Center",
+      "BOELTER": "relation/6287582 Boelter Hall",
+      "BOTANY": "way/422876524 La Kretz Botany Building",
+      "BOYER": "way/422876525 Boyer Hall",
+      "BRADLEY": "way/422876526 Bradley International Hall",
+      "BROAD": "relation/12967372 Broad Art Center",
+      "BUNCHE": "relation/12967374 Bunche Hall",
+      "CAMPBEL": "way/422876531 Campbell Hall",
+      "CARNESL": "way/422876661 Sproul Hall",
+      "CLARK": "offcampus/CLARK (way/428582353) William Andrews Clark Memorial Library",
+      "CNSI": "relation/13007994 California Nanosystems Institute",
+      "CNYN PT": "relation/6287583 Canyon Point",
+      "COLLINS": "way/422876536 Collins Executive Education Center",
+      "CORNELL": "way/184488678 Cornell Hall",
+      "COVEL": "way/422876537 Covel Commons (Sunset Village)",
+      "DE NEVE": "way/422876538 De Neve Commons Building",
+      "DENT": "way/230758455 UCLA School of Dentistry",
+      "DODD": "way/422876541 Dodd Hall",
+      "E MLNTZ": "way/422876597 Melnitz East",
+      "ENGR IV": "way/422260003 Engineering IV",
+      "ENGR V": "way/422876660 Engineering V",
+      "ENGR VI": "way/184444681 Engineering VI",
+      "ENTRPNR": "way/185081403 Entrepreneurs Hall",
+      "FAC CTR": "relation/6287585 Faculty Center",
+      "FACTOR": "way/184480980 Factor Health Sciences Building",
+      "FERNALD": "relation/12996854 Fernald Center",
+      "FOWLER": "relation/6287586 Fowler Museum",
+      "FRANZ": "way/422876566 Franz Hall | way/422876565 Pritzker Hall",
+      "GEFFENHL": "relation/12978307 Geffen Hall",
+      "GEOLOGY": "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building",
+      "GOLD": "way/184446757 Gold Hall",
+      "GONDA": "way/422876569 Gonda (Goldschmeid) Center",
+      "GSEIS": "way/422876567 GSEIS",
+      "HAINES": "way/422876570 Haines Hall",
+      "HEDRICK": "way/422876571 Hedrick Hall",
+      "HERSHEY": "relation/6287587 Hershey Hall",
+      "HITCH": "way/422876573 Hitch Residential Suites",
+      "HLTHSCI": "relation/331542 Center for Health Sciences",
+      "JSEI": "way/422876579 Jules Stein Eye Institute",
+      "JWEST": "way/422876655 West Alumni Center",
+      "KAPLAN": "way/422876575 Kaplan Hall",
+      "KAUFMAN": "way/422876580 Kaufman Hall",
+      "KNSY PV": "way/422876582 Kinsey Teaching Pavilion",
+      "KNUDSEN": "way/422876583 Knudsen Hall",
+      "LAKRETZ": "way/422876588 La Kretz Hall",
+      "LAW": "way/422876640 School of Law",
+      "LKGP": "way/1081958241 La Kretz Garden Pavillion",
+      "LS": "way/422876590 Life Sciences Building",
+      "MACDNLD": "way/422876593 MacDonald Medical Research Laboratory",
+      "MACGOWN": "relation/6287589 MacGowan Hall",
+      "MCGWN E": "way/422876727 Macgowan East",
+      "MDCC": "way/44669492 Marion Davies Children's Health Center",
+      "MELNITZ": "way/422876598 Melnitz Hall",
+      "MNOUKIAN": "way/422876595 Vatche and Tamar Manoukian Medical Building",
+      "MOL SCI": "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building",
+      "MOORE": "way/422876599 Moore Hall",
+      "MP 200": "way/422876623 Peter Morton Medical Building",
+      "MP 300": "way/422876596 Wendy and Leonard Goldberg Medical Building",
+      "MS": "way/422876594 Math Sciences",
+      "MURPHY": "way/422876600 Murphy Hall",
+      "NEUROSC": "way/422876601 Neuroscience Research Building",
+      "NWAUD": "way/422876603 Northwest Campus Auditorium",
+      "OLYMPIC": "way/964842615 Olympic Hall",
+      "OSTIN": "way/1026506158 Ostin Music Center B",
+      "PAB": "way/422876625 Physics & Astronomy Building",
+      "PERLOFF": "relation/6287590 Perloff Hall",
+      "POWELL": "way/422876626 Powell Library",
+      "PRITZKER": "way/422876565 Pritzker Hall",
+      "PUB AFF": "way/422876627 Public Affairs Building",
+      "PUB HLT": "way/230758451 School of Public Health",
+      "PVUB": "way/422876624 Ueberroth Building",
+      "REED": "way/44669498 Reed Neurological Research Center",
+      "RIEBER": "way/422876628 Rieber Hall",
+      "ROLFE": "way/422876631 Rolfe Hall",
+      "ROSNFLD": "way/854806689 Rosenfeld Library",
+      "ROYCE": "way/422876632 Royce Hall",
+      "SAC": "way/422876645 Student Activities Center (SAC)",
+      "SEMEL": "way/44669501 Semel Institute for Neuroscience and Human Behavior",
+      "SLICHTR": "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building",
+      "SMB": "way/422876611 Schoenberg Music Building",
+      "SPROUL": "way/422876661 Sproul Hall",
+      "STRTHMR": "way/422876644 Strathmore Building",
+      "TERASKI": "way/422876647 Terasaki Life Sciences Building",
+      "WASSRMN": "way/422876545 Wasserman Building",
+      "WGYOUNG": "way/1423107802 Young Hall | way/185084330 Court of Sciences Student Center",
+      "WOODEN": "way/422876578 John Wooden Center",
+      "YRL": "way/422876535 Charles E. Young Research Library"
+    },
+    "unmatchedCodes": [],
+    "byMethod": {
+      "osm:address": 2,
+      "osm:alt-name": 2,
+      "osm:core-name": 3,
+      "osm:name": 1029,
+      "osm:name (room alias)": 3,
+      "osm:part-name": 5,
+      "osm:poi-node": 30,
+      "osm:tokens": 7,
+      "override:code (disambiguation by POI)": 3,
+      "override:code (off-campus (published coordinates -> OSM footprint))": 1,
+      "override:code (position (POI node))": 3,
+      "override:room (floor range)": 8
+    },
+    "resolution": {
+      "700 WWP": {
+        "rooms": 2,
+        "buildings": {
+          "way/422876589 Rosenfeld Hall": 2
+        },
+        "methods": [
+          "osm:address: \"700 Westwood Plaza\""
+        ]
+      },
+      "ANDERSON": {
+        "rooms": 5,
+        "buildings": {
+          "way/30724960 Parking 5": 5
+        },
+        "methods": [
+          "osm:part-name: \"Marion Anderson Hall\" (named building:part way/1067733260, placed in its outline)"
+        ]
+      },
+      "AU": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876518 Ackerman Union": 1
+        },
+        "methods": [
+          "osm:name: \"Ackerman Union\""
+        ]
+      },
+      "BIO SCI": {
+        "rooms": 8,
+        "buildings": {
+          "way/422876610 Orthopaedic Hospital Research Center": 8
+        },
+        "methods": [
+          "osm:name: \"Orthopaedic Hospital Research Center\""
+        ]
+      },
+      "BOELTER": {
+        "rooms": 57,
+        "buildings": {
+          "relation/6287582 Boelter Hall": 57
+        },
+        "methods": [
+          "osm:name: \"Boelter Hall\""
+        ]
+      },
+      "BOTANY": {
+        "rooms": 7,
+        "buildings": {
+          "way/422876524 La Kretz Botany Building": 7
+        },
+        "methods": [
+          "osm:tokens: \"Botany Building\""
+        ]
+      },
+      "BOYER": {
+        "rooms": 7,
+        "buildings": {
+          "way/422876525 Boyer Hall": 7
+        },
+        "methods": [
+          "osm:name: \"Boyer Hall\""
+        ]
+      },
+      "BRADLEY": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876526 Bradley International Hall": 3
+        },
+        "methods": [
+          "osm:name: \"Bradley International Hall\""
+        ]
+      },
+      "BROAD": {
+        "rooms": 27,
+        "buildings": {
+          "relation/12967372 Broad Art Center": 27
+        },
+        "methods": [
+          "osm:name: \"Broad Art Center\""
+        ]
+      },
+      "BUNCHE": {
+        "rooms": 52,
+        "buildings": {
+          "relation/12967374 Bunche Hall": 52
+        },
+        "methods": [
+          "osm:name: \"Bunche Hall\""
+        ]
+      },
+      "CAMPBEL": {
+        "rooms": 9,
+        "buildings": {
+          "way/422876531 Campbell Hall": 9
+        },
+        "methods": [
+          "osm:name: \"Campbell Hall\""
+        ]
+      },
+      "CARNESL": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876661 Sproul Hall": 3
+        },
+        "methods": [
+          "override:code (position (POI node))"
+        ],
+        "justification": "OSM has no Carnesale Commons outline. Carnesale Commons houses the Bruin Plate dining hall; OSM node/3115703798 'Bruin Plate' lies 4.9 m from the south-east block of way/422876661 (the 2014 LA County footprint tagged 'Sproul Hall', which also covers the commons built next to it in 2013) and 18 m from Sproul Landing.",
+        "source": "OSM node/3115703798 and way/422876661; that Bruin Plate is in Carnesale Commons is general knowledge, not confirmed on an allowed source. Best-supported choice, not a surveyed outline."
+      },
+      "CLARK": {
+        "rooms": 1,
+        "buildings": {
+          "offcampus/CLARK (way/428582353) William Andrews Clark Memorial Library": 1
+        },
+        "methods": [
+          "override:code (off-campus (published coordinates -> OSM footprint))"
+        ],
+        "justification": "The Clark Library is in West Adams, about 12 km from campus and outside the zone. OSM has no named element for it; the unnamed building way/428582353 (470 m2, LA County parcel 5058005900) has its centroid exactly at the coordinates Wikipedia publishes for the library.",
+        "source": "https://en.wikipedia.org/wiki/William_Andrews_Clark_Memorial_Library (address and coordinates); OSM way/428582353"
+      },
+      "CNSI": {
+        "rooms": 3,
+        "buildings": {
+          "relation/13007994 California Nanosystems Institute": 3
+        },
+        "methods": [
+          "osm:name: \"California NanoSystems Institute\""
+        ]
+      },
+      "CNYN PT": {
+        "rooms": 1,
+        "buildings": {
+          "relation/6287583 Canyon Point": 1
+        },
+        "methods": [
+          "osm:name: \"Canyon Point\""
+        ]
+      },
+      "COLLINS": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876536 Collins Executive Education Center": 3
+        },
+        "methods": [
+          "osm:core-name: \"Collins Center for Executive Education\""
+        ]
+      },
+      "CORNELL": {
+        "rooms": 8,
+        "buildings": {
+          "way/184488678 Cornell Hall": 8
+        },
+        "methods": [
+          "osm:name: \"Cornell Hall\""
+        ]
+      },
+      "COVEL": {
+        "rooms": 6,
+        "buildings": {
+          "way/422876537 Covel Commons (Sunset Village)": 6
+        },
+        "methods": [
+          "osm:name: \"Covel Commons\""
+        ]
+      },
+      "DE NEVE": {
+        "rooms": 7,
+        "buildings": {
+          "way/422876538 De Neve Commons Building": 7
+        },
+        "methods": [
+          "osm:name: \"De Neve Commons Building\""
+        ]
+      },
+      "DENT": {
+        "rooms": 7,
+        "buildings": {
+          "way/230758455 UCLA School of Dentistry": 7
+        },
+        "methods": [
+          "osm:name: \"UCLA School of Dentistry\""
+        ]
+      },
+      "DODD": {
+        "rooms": 24,
+        "buildings": {
+          "way/422876541 Dodd Hall": 24
+        },
+        "methods": [
+          "osm:name: \"Dodd Hall\""
+        ]
+      },
+      "E MLNTZ": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876597 Melnitz East": 3
+        },
+        "methods": [
+          "osm:name: \"Melnitz East\""
+        ]
+      },
+      "ENGR IV": {
+        "rooms": 19,
+        "buildings": {
+          "way/422260003 Engineering IV": 19
+        },
+        "methods": [
+          "osm:name: \"Engineering IV\""
+        ]
+      },
+      "ENGR V": {
+        "rooms": 6,
+        "buildings": {
+          "way/422876660 Engineering V": 6
+        },
+        "methods": [
+          "osm:name: \"Engineering V\""
+        ]
+      },
+      "ENGR VI": {
+        "rooms": 4,
+        "buildings": {
+          "way/184444681 Engineering VI": 4
+        },
+        "methods": [
+          "osm:name: \"Engineering VI\""
+        ]
+      },
+      "ENTRPNR": {
+        "rooms": 4,
+        "buildings": {
+          "way/185081403 Entrepreneurs Hall": 4
+        },
+        "methods": [
+          "osm:name: \"Entrepreneurs Hall\""
+        ]
+      },
+      "FAC CTR": {
+        "rooms": 1,
+        "buildings": {
+          "relation/6287585 Faculty Center": 1
+        },
+        "methods": [
+          "osm:name: \"Faculty Center\""
+        ]
+      },
+      "FACTOR": {
+        "rooms": 18,
+        "buildings": {
+          "way/184480980 Factor Health Sciences Building": 18
+        },
+        "methods": [
+          "osm:name: \"Factor Health Sciences Building\""
+        ]
+      },
+      "FERNALD": {
+        "rooms": 1,
+        "buildings": {
+          "relation/12996854 Fernald Center": 1
+        },
+        "methods": [
+          "osm:name: \"Fernald Center\""
+        ]
+      },
+      "FOWLER": {
+        "rooms": 12,
+        "buildings": {
+          "relation/6287586 Fowler Museum": 12
+        },
+        "methods": [
+          "osm:name: \"Fowler Museum\""
+        ]
+      },
+      "FRANZ": {
+        "rooms": 70,
+        "buildings": {
+          "way/422876566 Franz Hall": 62,
+          "way/422876565 Pritzker Hall": 8
+        },
+        "methods": [
+          "osm:name: \"Franz Hall\"",
+          "override:room (floor range)"
+        ],
+        "justification": "Franz Hall proper (way/422876566) has OSM height=20.0 m and cannot contain floors 6-8; the registrar still files the tower rooms (6423 ... 8581) under FRANZ. The tower is OSM 'Pritzker Hall' (way/422876565, height=41.7 m, not:name=Franz_Hall;Psychology_Tower; registrar: 'Pritzker Hall (formerly Psychology Tower)'), and room 8581 is listed under both FRANZ and PRITZKER.",
+        "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch; https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list; OSM way/422876565 and way/422876566 tags"
+      },
+      "GEFFENHL": {
+        "rooms": 5,
+        "buildings": {
+          "relation/12978307 Geffen Hall": 5
+        },
+        "methods": [
+          "osm:name: \"Geffen Hall\""
+        ]
+      },
+      "GEOLOGY": {
+        "rooms": 20,
+        "buildings": {
+          "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building": 20
+        },
+        "methods": [
+          "osm:poi-node: \"Geology\""
+        ]
+      },
+      "GOLD": {
+        "rooms": 7,
+        "buildings": {
+          "way/184446757 Gold Hall": 7
+        },
+        "methods": [
+          "osm:name: \"Gold Hall\""
+        ]
+      },
+      "GONDA": {
+        "rooms": 6,
+        "buildings": {
+          "way/422876569 Gonda (Goldschmeid) Center": 6
+        },
+        "methods": [
+          "osm:name: \"Gonda Center\""
+        ]
+      },
+      "GSEIS": {
+        "rooms": 7,
+        "buildings": {
+          "way/422876567 GSEIS": 7
+        },
+        "methods": [
+          "osm:name: \"GSEIS\""
+        ]
+      },
+      "HAINES": {
+        "rooms": 29,
+        "buildings": {
+          "way/422876570 Haines Hall": 29
+        },
+        "methods": [
+          "osm:name: \"Haines Hall\""
+        ]
+      },
+      "HEDRICK": {
+        "rooms": 2,
+        "buildings": {
+          "way/422876571 Hedrick Hall": 2
+        },
+        "methods": [
+          "osm:name: \"Hedrick Hall\""
+        ]
+      },
+      "HERSHEY": {
+        "rooms": 5,
+        "buildings": {
+          "relation/6287587 Hershey Hall": 5
+        },
+        "methods": [
+          "osm:name: \"Hershey Hall\""
+        ]
+      },
+      "HITCH": {
+        "rooms": 2,
+        "buildings": {
+          "way/422876573 Hitch Residential Suites": 2
+        },
+        "methods": [
+          "osm:name: \"Hitch Residential Suites\""
+        ]
+      },
+      "HLTHSCI": {
+        "rooms": 39,
+        "buildings": {
+          "relation/331542 Center for Health Sciences": 39
+        },
+        "methods": [
+          "osm:name: \"Center for Health Sciences\""
+        ]
+      },
+      "JSEI": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876579 Jules Stein Eye Institute": 1
+        },
+        "methods": [
+          "osm:name: \"Jules Stein Eye Institute\""
+        ]
+      },
+      "JWEST": {
+        "rooms": 2,
+        "buildings": {
+          "way/422876655 West Alumni Center": 2
+        },
+        "methods": [
+          "osm:name: \"West Alumni Center\""
+        ]
+      },
+      "KAPLAN": {
+        "rooms": 35,
+        "buildings": {
+          "way/422876575 Kaplan Hall": 35
+        },
+        "methods": [
+          "osm:name: \"Kaplan Hall\""
+        ]
+      },
+      "KAUFMAN": {
+        "rooms": 13,
+        "buildings": {
+          "way/422876580 Kaufman Hall": 13
+        },
+        "methods": [
+          "osm:name: \"Kaufman Hall\""
+        ]
+      },
+      "KNSY PV": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876582 Kinsey Teaching Pavilion": 3
+        },
+        "methods": [
+          "osm:name: \"Kinsey Teaching Pavilion\""
+        ]
+      },
+      "KNUDSEN": {
+        "rooms": 16,
+        "buildings": {
+          "way/422876583 Knudsen Hall": 16
+        },
+        "methods": [
+          "osm:name: \"Knudsen Hall\""
+        ]
+      },
+      "LAKRETZ": {
+        "rooms": 6,
+        "buildings": {
+          "way/422876588 La Kretz Hall": 6
+        },
+        "methods": [
+          "osm:name: \"La Kretz Hall\""
+        ]
+      },
+      "LAW": {
+        "rooms": 29,
+        "buildings": {
+          "way/422876640 School of Law": 29
+        },
+        "methods": [
+          "osm:name: \"School of Law\""
+        ]
+      },
+      "LKGP": {
+        "rooms": 2,
+        "buildings": {
+          "way/1081958241 La Kretz Garden Pavillion": 2
+        },
+        "methods": [
+          "osm:name: \"La Kretz Garden Pavillion\""
+        ]
+      },
+      "LS": {
+        "rooms": 34,
+        "buildings": {
+          "way/422876590 Life Sciences Building": 34
+        },
+        "methods": [
+          "osm:name: \"Life Sciences Building\""
+        ]
+      },
+      "MACDNLD": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876593 MacDonald Medical Research Laboratory": 3
+        },
+        "methods": [
+          "osm:name: \"Macdonald Medical Research Laboratory\""
+        ]
+      },
+      "MACGOWN": {
+        "rooms": 16,
+        "buildings": {
+          "relation/6287589 MacGowan Hall": 16
+        },
+        "methods": [
+          "osm:name: \"Macgowan Hall\""
+        ]
+      },
+      "MCGWN E": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876727 Macgowan East": 3
+        },
+        "methods": [
+          "osm:name: \"Macgowan East\""
+        ]
+      },
+      "MDCC": {
+        "rooms": 2,
+        "buildings": {
+          "way/44669492 Marion Davies Children's Health Center": 2
+        },
+        "methods": [
+          "osm:alt-name: \"Marion Davies Children's Center\""
+        ]
+      },
+      "MELNITZ": {
+        "rooms": 25,
+        "buildings": {
+          "way/422876598 Melnitz Hall": 25
+        },
+        "methods": [
+          "osm:name: \"Melnitz Hall\""
+        ]
+      },
+      "MNOUKIAN": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876595 Vatche and Tamar Manoukian Medical Building": 1
+        },
+        "methods": [
+          "osm:name: \"Vatche and Tamar Manoukian Medical Building\""
+        ]
+      },
+      "MOL SCI": {
+        "rooms": 5,
+        "buildings": {
+          "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building": 5
+        },
+        "methods": [
+          "osm:poi-node: \"Molecular Sciences\""
+        ]
+      },
+      "MOORE": {
+        "rooms": 19,
+        "buildings": {
+          "way/422876599 Moore Hall": 19
+        },
+        "methods": [
+          "osm:name: \"Moore Hall\""
+        ]
+      },
+      "MP 200": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876623 Peter Morton Medical Building": 1
+        },
+        "methods": [
+          "osm:name: \"Peter Morton Medical Building\""
+        ]
+      },
+      "MP 300": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876596 Wendy and Leonard Goldberg Medical Building": 3
+        },
+        "methods": [
+          "osm:name: \"Wendy and Leonard Goldberg Medical Building\""
+        ]
+      },
+      "MS": {
+        "rooms": 43,
+        "buildings": {
+          "way/422876594 Math Sciences": 43
+        },
+        "methods": [
+          "osm:name: \"Math Sciences\""
+        ]
+      },
+      "MURPHY": {
+        "rooms": 5,
+        "buildings": {
+          "way/422876600 Murphy Hall": 5
+        },
+        "methods": [
+          "osm:name: \"Murphy Hall\""
+        ]
+      },
+      "NEUROSC": {
+        "rooms": 4,
+        "buildings": {
+          "way/422876601 Neuroscience Research Building": 4
+        },
+        "methods": [
+          "osm:name: \"Neuroscience Research Building\""
+        ]
+      },
+      "NWAUD": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876603 Northwest Campus Auditorium": 1
+        },
+        "methods": [
+          "osm:name: \"Northwest Campus Auditorium\""
+        ]
+      },
+      "OLYMPIC": {
+        "rooms": 2,
+        "buildings": {
+          "way/964842615 Olympic Hall": 2
+        },
+        "methods": [
+          "osm:name: \"Olympic Hall\""
+        ]
+      },
+      "OSTIN": {
+        "rooms": 3,
+        "buildings": {
+          "way/1026506158 Ostin Music Center B": 3
+        },
+        "methods": [
+          "override:code (disambiguation by POI)"
+        ],
+        "justification": "OSM maps the Evelyn and Mo Ostin Music Center as two buildings, 'Ostin Music Center A' (way/1026506167, north, 426 m2) and 'B' (way/1026506158, south, 474 m2), both beside the Schoenberg Music Building. Neither UCLA nor OSM publishes which registrar rooms (110A, 165, B105) are in which; B is chosen because it is the larger one and contains the only mapped public function, OSM node/5084473749 'Evelyn & Mo Ostin Music Cafe'.",
+        "source": "OSM way/1026506158, way/1026506167, node/5084473749; https://newsroom.ucla.edu/dept/faculty/evelyn-and-mo-ostin-music-center-wins-los-angeles-architectural-award (rehearsal and teaching spaces, Music Cafe). Per-room building NOT verified."
+      },
+      "PAB": {
+        "rooms": 11,
+        "buildings": {
+          "way/422876625 Physics & Astronomy Building": 11
+        },
+        "methods": [
+          "osm:name: \"Physics and Astronomy Building\""
+        ]
+      },
+      "PERLOFF": {
+        "rooms": 11,
+        "buildings": {
+          "relation/6287590 Perloff Hall": 11
+        },
+        "methods": [
+          "osm:name: \"Perloff Hall\""
+        ]
+      },
+      "POWELL": {
+        "rooms": 10,
+        "buildings": {
+          "way/422876626 Powell Library": 10
+        },
+        "methods": [
+          "osm:name: \"Powell Library\""
+        ]
+      },
+      "PRITZKER": {
+        "rooms": 36,
+        "buildings": {
+          "way/422876565 Pritzker Hall": 36
+        },
+        "methods": [
+          "osm:name: \"Pritzker Hall\""
+        ]
+      },
+      "PUB AFF": {
+        "rooms": 57,
+        "buildings": {
+          "way/422876627 Public Affairs Building": 57
+        },
+        "methods": [
+          "osm:name: \"Public Affairs Building\""
+        ]
+      },
+      "PUB HLT": {
+        "rooms": 16,
+        "buildings": {
+          "way/230758451 School of Public Health": 16
+        },
+        "methods": [
+          "osm:name: \"School of Public Health\""
+        ]
+      },
+      "PVUB": {
+        "rooms": 3,
+        "buildings": {
+          "way/422876624 Ueberroth Building": 3
+        },
+        "methods": [
+          "osm:name: \"Ueberroth Building\""
+        ]
+      },
+      "REED": {
+        "rooms": 2,
+        "buildings": {
+          "way/44669498 Reed Neurological Research Center": 2
+        },
+        "methods": [
+          "osm:name: \"Reed Neurological Research Center\""
+        ]
+      },
+      "RIEBER": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876628 Rieber Hall": 1
+        },
+        "methods": [
+          "osm:name: \"Rieber Hall\""
+        ]
+      },
+      "ROLFE": {
+        "rooms": 22,
+        "buildings": {
+          "way/422876631 Rolfe Hall": 22
+        },
+        "methods": [
+          "osm:name: \"Rolfe Hall\""
+        ]
+      },
+      "ROSNFLD": {
+        "rooms": 1,
+        "buildings": {
+          "way/854806689 Rosenfeld Library": 1
+        },
+        "methods": [
+          "osm:name: \"Rosenfeld Library\""
+        ]
+      },
+      "ROYCE": {
+        "rooms": 21,
+        "buildings": {
+          "way/422876632 Royce Hall": 21
+        },
+        "methods": [
+          "osm:name: \"Royce Hall\""
+        ]
+      },
+      "SAC": {
+        "rooms": 8,
+        "buildings": {
+          "way/422876645 Student Activities Center (SAC)": 8
+        },
+        "methods": [
+          "osm:name: \"Student Activities Center\""
+        ]
+      },
+      "SEMEL": {
+        "rooms": 17,
+        "buildings": {
+          "way/44669501 Semel Institute for Neuroscience and Human Behavior": 17
+        },
+        "methods": [
+          "osm:name: \"Semel Institute for Neuroscience and Human Behavior\""
+        ]
+      },
+      "SLICHTR": {
+        "rooms": 5,
+        "buildings": {
+          "relation/6287595 Geology Building / Slichter Hall / Molecular Sciences Building": 5
+        },
+        "methods": [
+          "osm:poi-node: \"Slichter Hall\""
+        ]
+      },
+      "SMB": {
+        "rooms": 32,
+        "buildings": {
+          "way/422876611 Schoenberg Music Building": 32
+        },
+        "methods": [
+          "osm:name: \"Schoenberg Music Building\""
+        ]
+      },
+      "SPROUL": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876661 Sproul Hall": 1
+        },
+        "methods": [
+          "osm:name: \"Sproul Hall\""
+        ]
+      },
+      "STRTHMR": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876644 Strathmore Building": 1
+        },
+        "methods": [
+          "osm:name: \"Strathmore Building\""
+        ]
+      },
+      "TERASKI": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876647 Terasaki Life Sciences Building": 1
+        },
+        "methods": [
+          "osm:name: \"Terasaki Life Sciences Building\""
+        ]
+      },
+      "WASSRMN": {
+        "rooms": 1,
+        "buildings": {
+          "way/422876545 Wasserman Building": 1
+        },
+        "methods": [
+          "osm:name: \"Wasserman Building\""
+        ]
+      },
+      "WGYOUNG": {
+        "rooms": 53,
+        "buildings": {
+          "way/1423107802 Young Hall": 50,
+          "way/185084330 Court of Sciences Student Center": 3
+        },
+        "methods": [
+          "osm:name: \"Young Hall\"",
+          "osm:name (room alias): \"Court of Sciences Student Center\""
+        ]
+      },
+      "WOODEN": {
+        "rooms": 2,
+        "buildings": {
+          "way/422876578 John Wooden Center": 2
+        },
+        "methods": [
+          "osm:name: \"John Wooden Center\""
+        ]
+      },
+      "YRL": {
+        "rooms": 6,
+        "buildings": {
+          "way/422876535 Charles E. Young Research Library": 6
+        },
+        "methods": [
+          "osm:name: \"Charles E. Young Research Library\""
+        ]
+      }
+    },
+    "expectations": [
+      {
+        "code": "GEFFENHL",
+        "ok": true,
+        "detail": "relation/12978307 Geffen Hall is 87 m from the reference point (limit 130 m)"
+      },
+      {
+        "code": "OSTIN",
+        "ok": true,
+        "detail": "way/1026506158 Ostin Music Center B is 9 m from the reference point (limit 30 m)"
+      },
+      {
+        "code": "700 WWP",
+        "ok": true,
+        "detail": "way/422876589 Rosenfeld Hall is 2 m from the reference point (limit 60 m)"
+      }
+    ],
+    "overrideProblems": [],
+    "offCampus": [
+      {
+        "id": "offcampus/CLARK",
+        "name": "William Andrews Clark Memorial Library",
+        "address": "2520 Cimarron St, Los Angeles, CA 90018",
+        "osmId": "way/428582353",
+        "rooms": 1
+      }
+    ],
+    "floors": {
+      "rule": "floor range of a building = [1 - basementLevels, levels]; estimated levels are raised to the highest registrar room floor, tagged/overridden levels are not (conflict); basementLevels = 1 - lowest room floor",
+      "roomsAboveBaseLevels": 39,
+      "roomsBelowFloor1": 116,
+      "buildingsLevelsRaisedByRooms": 5,
+      "buildingsWithBasementLevels": 31,
+      "changes": [
+        {
+          "id": "relation/331542",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 7,
+          "name": "Center for Health Sciences",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          },
+          "levels": {
+            "from": 6,
+            "to": 7,
+            "source": "default"
+          }
+        },
+        {
+          "id": "relation/6287586",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 2,
+          "name": "Fowler Museum",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "relation/6287590",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 1,
+          "name": "Perloff Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "relation/6287595",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 6,
+          "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "relation/12967374",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 11,
+          "name": "Bunche Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "relation/12978307",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 2,
+          "name": "Geffen Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/30724960",
+          "roomsMinFloor": 3,
+          "roomsMaxFloor": 5,
+          "name": "Parking 5",
+          "levels": {
+            "from": 2,
+            "to": 5,
+            "source": "parts"
+          }
+        },
+        {
+          "id": "way/44669492",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 1,
+          "name": "Marion Davies Children's Health Center",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/44669498",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": -1,
+          "name": "Reed Neurological Research Center",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/44669501",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": 7,
+          "name": "Semel Institute for Neuroscience and Human Behavior",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/184480980",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 5,
+          "name": "Factor Health Sciences Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/184488678",
+          "roomsMinFloor": 3,
+          "roomsMaxFloor": 4,
+          "name": "Cornell Hall",
+          "levels": {
+            "from": 2,
+            "to": 4,
+            "source": "parts"
+          }
+        },
+        {
+          "id": "way/185081403",
+          "roomsMinFloor": 3,
+          "roomsMaxFloor": 3,
+          "name": "Entrepreneurs Hall",
+          "levels": {
+            "from": 2,
+            "to": 3,
+            "source": "parts"
+          }
+        },
+        {
+          "id": "way/230758451",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 7,
+          "name": "School of Public Health",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/230758455",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 2,
+          "name": "UCLA School of Dentistry",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876535",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 2,
+          "name": "Charles E. Young Research Library",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876541",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Dodd Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876565",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": 8,
+          "name": "Pritzker Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/422876566",
+          "roomsMinFloor": -2,
+          "roomsMaxFloor": 5,
+          "name": "Franz Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 3
+          }
+        },
+        {
+          "id": "way/422876570",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Haines Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876573",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 1,
+          "name": "Hitch Residential Suites",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876575",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Kaplan Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876583",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 6,
+          "name": "Knudsen Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876589",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 1,
+          "name": "Rosenfeld Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876590",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 5,
+          "name": "Life Sciences Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876596",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 3,
+          "name": "Wendy and Leonard Goldberg Medical Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876598",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 2,
+          "name": "Melnitz Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876600",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "Murphy Hall",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876611",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 2,
+          "name": "Schoenberg Music Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876623",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": -1,
+          "name": "Peter Morton Medical Building",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/422876640",
+          "roomsMinFloor": 0,
+          "roomsMaxFloor": 3,
+          "name": "School of Law",
+          "basementLevels": {
+            "from": 0,
+            "to": 1
+          }
+        },
+        {
+          "id": "way/422876645",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 3,
+          "name": "Student Activities Center (SAC)",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/428582353",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": -1,
+          "name": "William Andrews Clark Memorial Library",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/1026506158",
+          "roomsMinFloor": -1,
+          "roomsMaxFloor": 1,
+          "name": "Ostin Music Center B",
+          "basementLevels": {
+            "from": 0,
+            "to": 2
+          }
+        },
+        {
+          "id": "way/1423107802",
+          "roomsMinFloor": 1,
+          "roomsMaxFloor": 6,
+          "name": "Young Hall",
+          "levels": {
+            "from": 3,
+            "to": 6,
+            "source": "default"
+          }
+        }
+      ],
+      "conflicts": []
+    },
+    "doors": {
+      "rule": "door = { entrance: 0 (index into Building.entrances), slot, slots }: the classrooms of one building floor in natural room-number order",
+      "withDoor": 1096,
+      "floorsWithDoors": 290,
+      "maxDoorsOnOneFloor": 21
+    },
+    "levelsAudit": {
+      "zoneBuildingsBySource": {
+        "rooms": 5,
+        "height": 1322,
+        "osm": 33,
+        "override": 6,
+        "default": 74
+      },
+      "classroomBuildingsBySource": {
+        "rooms": 5,
+        "override": 6,
+        "height": 51,
+        "default": 11,
+        "osm": 14
+      },
+      "heightEstimatedClassroomBuildings": [
+        {
+          "id": "relation/12967374",
+          "name": "Bunche Hall",
+          "height": 50,
+          "levels": 12,
+          "highestRoomFloor": 11
+        },
+        {
+          "id": "relation/12967372",
+          "name": "Broad Art Center",
+          "height": 40.3,
+          "levels": 10,
+          "highestRoomFloor": 7
+        },
+        {
+          "id": "way/422876565",
+          "name": "Pritzker Hall",
+          "height": 41.7,
+          "levels": 10,
+          "highestRoomFloor": 8
+        },
+        {
+          "id": "way/422876569",
+          "name": "Gonda (Goldschmeid) Center",
+          "height": 41.4,
+          "levels": 10,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876593",
+          "name": "MacDonald Medical Research Laboratory",
+          "height": 39.1,
+          "levels": 10,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422260003",
+          "name": "Engineering IV",
+          "height": 38.1,
+          "levels": 9,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876525",
+          "name": "Boyer Hall",
+          "height": 36.4,
+          "levels": 9,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876545",
+          "name": "Wasserman Building",
+          "height": 31.8,
+          "levels": 8,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876571",
+          "name": "Hedrick Hall",
+          "height": 32,
+          "levels": 8,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876595",
+          "name": "Vatche and Tamar Manoukian Medical Building",
+          "height": 34.5,
+          "levels": 8,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876601",
+          "name": "Neuroscience Research Building",
+          "height": 32.2,
+          "levels": 8,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876610",
+          "name": "Orthopaedic Hospital Research Center",
+          "height": 31.2,
+          "levels": 8,
+          "highestRoomFloor": 5
+        },
+        {
+          "id": "way/422876623",
+          "name": "Peter Morton Medical Building",
+          "height": 31,
+          "levels": 8,
+          "highestRoomFloor": -1
+        },
+        {
+          "id": "relation/6287595",
+          "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
+          "height": 27.4,
+          "levels": 7,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876535",
+          "name": "Charles E. Young Research Library",
+          "height": 27.3,
+          "levels": 7,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876582",
+          "name": "Kinsey Teaching Pavilion",
+          "height": 30.6,
+          "levels": 7,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876583",
+          "name": "Knudsen Hall",
+          "height": 30.6,
+          "levels": 7,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876625",
+          "name": "Physics & Astronomy Building",
+          "height": 30.6,
+          "levels": 7,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876628",
+          "name": "Rieber Hall",
+          "height": 30.4,
+          "levels": 7,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876640",
+          "name": "School of Law",
+          "height": 29,
+          "levels": 7,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876647",
+          "name": "Terasaki Life Sciences Building",
+          "height": 28.5,
+          "levels": 7,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876660",
+          "name": "Engineering V",
+          "height": 28.8,
+          "levels": 7,
+          "highestRoomFloor": 5
+        },
+        {
+          "id": "relation/6287589",
+          "name": "MacGowan Hall",
+          "height": 25.6,
+          "levels": 6,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876536",
+          "name": "Collins Executive Education Center",
+          "height": 25.1,
+          "levels": 6,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876538",
+          "name": "De Neve Commons Building",
+          "height": 26.6,
+          "levels": 6,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876627",
+          "name": "Public Affairs Building",
+          "height": 26.1,
+          "levels": 6,
+          "highestRoomFloor": 6
+        },
+        {
+          "id": "way/422876526",
+          "name": "Bradley International Hall",
+          "height": 19.7,
+          "levels": 5,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876537",
+          "name": "Covel Commons (Sunset Village)",
+          "height": 19,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876566",
+          "name": "Franz Hall",
+          "height": 20,
+          "levels": 5,
+          "highestRoomFloor": 5
+        },
+        {
+          "id": "way/422876579",
+          "name": "Jules Stein Eye Institute",
+          "height": 20.8,
+          "levels": 5,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876580",
+          "name": "Kaufman Hall",
+          "height": 20.5,
+          "levels": 5,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876596",
+          "name": "Wendy and Leonard Goldberg Medical Building",
+          "height": 21.5,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876599",
+          "name": "Moore Hall",
+          "height": 20.4,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876600",
+          "name": "Murphy Hall",
+          "height": 22.1,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876631",
+          "name": "Rolfe Hall",
+          "height": 20.3,
+          "levels": 5,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "way/422876644",
+          "name": "Strathmore Building",
+          "height": 21.8,
+          "levels": 5,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876645",
+          "name": "Student Activities Center (SAC)",
+          "height": 22.8,
+          "levels": 5,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "relation/6287583",
+          "name": "Canyon Point",
+          "height": 15.1,
+          "levels": 4,
+          "highestRoomFloor": 4
+        },
+        {
+          "id": "relation/6287586",
+          "name": "Fowler Museum",
+          "height": 16.8,
+          "levels": 4,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "relation/6287590",
+          "name": "Perloff Hall",
+          "height": 15.7,
+          "levels": 4,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876578",
+          "name": "John Wooden Center",
+          "height": 18.8,
+          "levels": 4,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876624",
+          "name": "Ueberroth Building",
+          "height": 16.2,
+          "levels": 4,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "relation/6287587",
+          "name": "Hershey Hall",
+          "height": 14.4,
+          "levels": 3,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876567",
+          "name": "GSEIS",
+          "height": 12.5,
+          "levels": 3,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876597",
+          "name": "Melnitz East",
+          "height": 13.4,
+          "levels": 3,
+          "highestRoomFloor": 3
+        },
+        {
+          "id": "way/422876598",
+          "name": "Melnitz Hall",
+          "height": 11.8,
+          "levels": 3,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876655",
+          "name": "West Alumni Center",
+          "height": 12.7,
+          "levels": 3,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "relation/6287585",
+          "name": "Faculty Center",
+          "height": 8.6,
+          "levels": 2,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876589",
+          "name": "Rosenfeld Hall",
+          "height": 10.6,
+          "levels": 2,
+          "highestRoomFloor": 1
+        },
+        {
+          "id": "way/422876611",
+          "name": "Schoenberg Music Building",
+          "height": 9.5,
+          "levels": 2,
+          "highestRoomFloor": 2
+        },
+        {
+          "id": "way/422876727",
+          "name": "Macgowan East",
+          "height": 6.7,
+          "levels": 1,
+          "highestRoomFloor": 1
+        }
+      ]
+    },
+    "buildingsWithCode": 87,
+    "coverage": {
+      "classrooms": 1096,
+      "placed": 1096,
+      "unplaced": 0,
+      "onCampus": 1095,
+      "offCampus": 1,
+      "withBuilding": 1096,
+      "withFloorInRange": 1096,
+      "withDoor": 1096,
+      "buildingCodes": 90,
+      "buildingCodesPlaced": 90,
+      "distinctBuildings": 88,
+      "offCampusSites": 1,
+      "coveragePercent": 100
+    },
+    "problems": []
+  },
+  "warnings": []
 }

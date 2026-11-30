@@ -31,6 +31,8 @@ before(async () => {
     snapMs: 20,
     heartbeatMs: 60,
     intermissionMs: 150,
+    minClaimMs: 0,          // the anti-spoof delays have their own tests below
+    spaceChangeMinMs: 0,
   });
 });
 after(async () => {
@@ -155,10 +157,18 @@ test('two real clients: join / state / snap / chat / claim / leave', async () =>
   assert.deepEqual(snap.players.find((p) => p.id === wa.id), {
     id: wa.id, name: 'Alice', color: '#2774ae', zone: 'ucla', interior: null, room: null, p: [12.5, 1, -40], yaw: 1.25, anim: 'run',
   });
-  // snapshots arrive continuously (20 ms in this test, 100 ms in production)
+  // snapshots arrive continuously while somebody moves (every 20 ms in this test, 100 ms in production) ...
   const n0 = b.inbox.filter((m) => m.t === 'snap').length;
-  await new Promise((r) => setTimeout(r, 200));
+  for (let i = 1; i <= 10; i++) {
+    a.send({ t: 'state', zone: 'ucla', interior: null, room: null, p: [12.5 + i * 0.1, 1, -40], yaw: 1.25, anim: 'run' });
+    await new Promise((r) => setTimeout(r, 20));
+  }
   assert.ok(b.inbox.filter((m) => m.t === 'snap').length - n0 >= 4);
+  // ... and stop (apart from a 1 Hz keep-alive) when nobody does
+  await new Promise((r) => setTimeout(r, 60));
+  const n1 = b.inbox.filter((m) => m.t === 'snap').length;
+  await new Promise((r) => setTimeout(r, 200));
+  assert.ok(b.inbox.filter((m) => m.t === 'snap').length - n1 <= 1);
 
   // malformed input -> error, connection survives
   a.send('this is not json');
@@ -260,4 +270,43 @@ test('ClassroomStore: tolerates a missing file, loads when it appears, keeps las
   } finally {
     store.close();
   }
+});
+
+
+test('sockets that never join are closed after the join timeout and do not lock others out', async () => {
+  const s2 = await startServer({ port: 0, host: '127.0.0.1', classrooms: () => [{ id: 'T-100' }], joinTimeoutMs: 120, maxConnections: 3, maxConnectionsPerIp: 3 });
+  try {
+    const url = `ws://127.0.0.1:${s2.port}/ws`;
+    const idle = [new WebSocket(url), new WebSocket(url), new WebSocket(url)];
+    const closes = idle.map((w) => new Promise<number>((res) => w.on('close', (code) => res(code))));
+    await Promise.all(idle.map((w) => new Promise((res) => w.on('open', res))));
+    // full: a 4th connection is refused
+    const refused = await new Promise<string>((res) => { const w = new WebSocket(url); w.on('error', (e) => res(String(e))); w.on('open', () => res('open')); });
+    assert.match(refused, /429|503/);
+    assert.deepEqual(await Promise.all(closes), [1008, 1008, 1008]);
+    // slots are free again, and a joined socket outlives the timeout
+    const ok = new WebSocket(url);
+    await new Promise((res) => ok.on('open', res));
+    ok.send(JSON.stringify({ t: 'join', name: 'Late', color: '#2774ae' }));
+    await new Promise((r) => setTimeout(r, 250));
+    assert.equal(ok.readyState, WebSocket.OPEN);
+    assert.equal(s2.hub.playerCount, 1);
+    ok.close();
+  } finally { await s2.close(); }
+});
+
+test('per-address connection limit answers 429', async () => {
+  const s2 = await startServer({ port: 0, host: '127.0.0.1', classrooms: () => [{ id: 'T-100' }], maxConnectionsPerIp: 2 });
+  try {
+    const url = `ws://127.0.0.1:${s2.port}/ws`;
+    const a = new WebSocket(url), b = new WebSocket(url);
+    await Promise.all([a, b].map((w) => new Promise((res) => w.on('open', res))));
+    const third = await new Promise<string>((res) => { const w = new WebSocket(url); w.on('error', (e) => res(String(e))); w.on('open', () => res('open')); });
+    assert.match(third, /429/);
+    a.close();
+    await new Promise((r) => setTimeout(r, 100));
+    const again = new WebSocket(url);
+    await new Promise((res, rej) => { again.on('open', res); again.on('error', rej); });
+    again.close(); b.close();
+  } finally { await s2.close(); }
 });

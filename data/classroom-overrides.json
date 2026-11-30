@@ -6,15 +6,10 @@
     "codes.<CODE>.offCampus   -> the building is outside the zone: real OSM footprint fetched from a small bbox around lat/lon, published as an OffCampusSite",
     "rooms[]                  -> rooms of one code that sit in a different OSM building (matched by derived floor range)",
     "expect.<CODE>            -> position assertions for names that are ambiguous in Westwood (checked by tools/src/placement.test.ts)",
-    "Every row carries a one-line 'why' and a 'source'."
+    "Every row carries a one-line 'why' and a 'source'.",
+    "Duplicate registrar listings of one room (OHRC = BIO SCI, KORN = ENTRPNR C314, FRANZ 8581 = PRITZKER 8581) are not placement overrides: they are merged in tools/src/classrooms-lib.ts (CODE_MERGE / ROOM_MERGE)."
   ],
   "codes": {
-    "BIO SCI": {
-      "osmId": "way/422876610",
-      "method": "duplicate-rooms + address",
-      "why": "Registrar name is 'Biomedical Sciences Research Building' (BSRB); OSM maps no BSRB element. The registrar lists rooms 301, 383, 401 and 501 under BOTH 'BIO SCI' and 'OHRC', i.e. the same rooms of one connected structure, and OHRC is OSM way/422876610 (615 Charles E. Young Drive South), whose 4090 m2 LA County footprint is the only building at that spot.",
-      "source": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (BIO SCI vs OHRC room numbers); OSM way/422876610 tags. Not confirmed against a published BSRB address."
-    },
     "CARNESL": {
       "osmId": "way/422876661",
       "method": "position (POI node)",
@@ -34,7 +29,12 @@
         "lat": 34.03303,
         "lon": -118.31426,
         "osmId": "way/428582353",
-        "bbox": { "minLon": -118.316, "minLat": 34.0318, "maxLon": -118.3125, "maxLat": 34.0343 }
+        "bbox": {
+          "minLon": -118.316,
+          "minLat": 34.0318,
+          "maxLon": -118.3125,
+          "maxLat": 34.0343
+        }
       },
       "method": "off-campus (published coordinates -> OSM footprint)",
       "why": "The Clark Library is in West Adams, about 12 km from campus and outside the zone. OSM has no named element for it; the unnamed building way/428582353 (470 m2, LA County parcel 5058005900) has its centroid exactly at the coordinates Wikipedia publishes for the library.",

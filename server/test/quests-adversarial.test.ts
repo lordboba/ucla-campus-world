@@ -257,7 +257,8 @@ test('Class Rush: opting out and back in cannot farm points, and per-player limi
   h.qs.onRaw('a', { t: 'rush:opt', in: true });
   h.qs.onRaw('b', { t: 'rush:opt', in: true });
   const target = h.game.snapshot().targetClassroomId!;
-  h.move('a', { room: target }); h.move('b', { room: target });
+  const interior = target === 'A-1' ? 'way/1' : 'way/2'; // testkit rooms: a claim must come from inside the target's building
+  h.move('a', { room: target, interior }); h.move('b', { room: target, interior });
   assert.equal(h.qs.onRushClaim('a', target).ok, true);
   assert.equal(h.qs.onRushClaim('b', target).ok, true); // late claim
   const late = h.game.snapshot().scores['b']!;

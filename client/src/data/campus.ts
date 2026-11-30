@@ -7,14 +7,9 @@ import type { Building, Classroom, ClassroomFile, Zone } from '../../../shared/t
 
 /** Registrar codes without a named OSM building → name of the building that hosts their rooms in the game. */
 export const FALLBACK_HOSTS: Record<string, string> = {
-  'GEOLOGY': 'Young Hall',
-  'SLICHTR': 'Young Hall',
-  'MOL SCI': 'Young Hall',
-  'BIO SCI': 'Life Sciences Building',
-  'CARNESL': 'Sproul Hall',
-  '700 WWP': 'Semel Institute for Neuroscience and Human Behavior',
-  'KORN': 'Mullin Management Commons',
-  'CLARK': 'Powell Library',
+  'CARNESL': 'Sproul Hall',     // Carnesale Commons is not mapped (by name) in OpenStreetMap; Sproul Hall is next door
+  'CNSI': 'La Kretz Hall',      // the CNSI outline is an elevated block (OSM min_height 25 m) without a ground-level door
+  'CLARK': 'Powell Library',    // the William Andrews Clark Memorial Library is off campus (West Adams)
 };
 const LAST_RESORT_HOST = 'Ackerman Union';
 

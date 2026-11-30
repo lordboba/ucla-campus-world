@@ -20,6 +20,14 @@ export function orderBuilding(b: Building): Building {
   return out as unknown as Building;
 }
 
+/**
+ * The game can only host rooms in a ground-level outline with a door - same rule as isEnterable in
+ * client/src/data/campus.ts (keep in sync; tools/src/osm-build.ts only gives such outlines a door).
+ */
+export function isEnterable(b: Pick<Building, 'kind' | 'entrances' | 'footprint' | 'minHeight'>): boolean {
+  return b.kind !== 'part' && b.entrances.length > 0 && b.footprint.length >= 3 && (b.minHeight ?? 0) <= 1;
+}
+
 /** Valid Classroom.floor range of a building: [1 - basementLevels, levels]. */
 export function floorRange(b: Pick<Building, 'levels' | 'basementLevels'>): { min: number; max: number } {
   return { min: 1 - (b.basementLevels ?? 0), max: b.levels };
@@ -45,8 +53,8 @@ export interface FloorEvidenceResult { changes: FloorChange[]; conflicts: string
  *  - lowest room floor < 1  => basementLevels = 1 - lowest floor (A level = 0, B = -1, C = -2);
  *  - highest room floor > levels:
  *      * levels only ESTIMATED (levelsSource height / default / parts / rooms, or unknown) => levels is raised
- *        to that floor, levelsSource becomes 'rooms'; unless the height is a real OSM height tag it grows to
- *        at least levels * 3.6 + 1 so the storeys fit;
+ *        to that floor, levelsSource becomes 'rooms'; unless the height is a real OSM height tag (or comes from
+ *        the building:parts on the outline) it grows to at least levels * 3.6 + 1 so the storeys fit;
  *      * levels AUTHORITATIVE (building:levels tag or a documented override) => nothing is changed and a
  *        conflict is returned: either the floor heuristic or the tag is wrong and a human must add a
  *        documented row to data/building-overrides.json (the coverage test fails until then).
@@ -69,7 +77,8 @@ export function applyFloorEvidence(buildings: Iterable<Building>, floorsByBuildi
         conflicts.push(`${b.id}${b.name ? ` (${b.name})` : ''}: rooms on floor ${hi} but levels=${b.levels} from ${src === 'osm' ? 'the OSM building:levels tag' : 'data/building-overrides.json'}`);
       } else {
         ch.levels = { from: b.levels, to: hi, source: src };
-        if (src !== 'height') b.height = Math.max(b.height, r1(hi * STOREY + 1 + (b.minHeight ?? 0)));
+        // real heights are kept: an OSM height tag, or the height of the building:parts standing on the outline
+        if (src !== 'height' && src !== 'parts') b.height = Math.max(b.height, r1(hi * STOREY + 1 + (b.minHeight ?? 0)));
         b.levels = hi; b.levelsSource = 'rooms';
       }
     }
@@ -176,6 +185,7 @@ export function checkPlacement(file: ClassroomFile, zoneBuildings: Building[]): 
     if (!Number.isInteger(c.floor) || c.floor < min || c.floor > max) fail(c, `floor ${c.floor} outside ${b.id}${b.name ? ` (${b.name})` : ''} range ${min}..${max}`);
     else inRange++;
     if (b.entrances.length < 1) fail(c, `building ${b.id} has no entrance`);
+    else if (!isEnterable(b)) fail(c, `building ${b.id}${b.name ? ` (${b.name})` : ''} is not enterable (${b.kind === 'part' ? 'building:part' : `min height ${b.minHeight} m`})`);
     const d = c.door;
     const key = `${c.osmBuildingId ?? c.offCampusId}|${c.floor}`;
     slotCount.set(key, (slotCount.get(key) ?? 0) + 1);

@@ -21,8 +21,9 @@ export interface Building {
                          // building:levels tag | estimated from the height tag | kind default | tallest building:part |
                          // data/building-overrides.json | raised to the highest floor in the registrar room list
   centroid: XZ;
-  entrances: XZ[];       // points on the footprint edge (OSM entrance nodes, or synthesized: at least one;
-                         // kind 'part' has none unless the part is named, e.g. "Marion Anderson Hall")
+  entrances: XZ[];       // points on the footprint edge whose doorstep is walkable (OSM entrance nodes, or one synthesized
+                         // door). Empty for kind 'part' (also a named part such as "Marion Anderson Hall": its rooms are
+                         // placed in the outline around it) and for the rare outline enclosed by other buildings
   color?: string;        // hex, from building:colour or kind-based default
   roofShape?: string;
 }
@@ -59,7 +60,8 @@ export interface Classroom {
   photos: string[];      // URLs relative to the client root, e.g. "photos/BOELTER-3400-1.webp"
   sourceUrl?: string;
   generalAssignment: boolean;
-  osmBuildingId?: string; // Building.id in zone 'ucla' (on-campus rooms)
+  osmBuildingId?: string; // Building.id in zone 'ucla' (on-campus rooms); always an ENTERABLE building: kind != 'part',
+                         // >= 1 entrance, minHeight <= 1 (client isEnterable) - the server only uses rooms that have one
   offCampusId?: string;  // OffCampusSite.id in ClassroomFile.offCampus (rooms outside the zone, e.g. Clark Library)
   door?: ClassroomDoor;  // where the room's door is; present on every placed room
 }

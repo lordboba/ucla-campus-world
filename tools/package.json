@@ -13,7 +13,7 @@
     "tunnels": "NODE_USE_ENV_PROXY=1 tsx src/tunnels.ts",
     "terrain": "NODE_USE_ENV_PROXY=1 tsx src/terrain.ts",
     "facts": "tsx src/facts.ts",
-    "build:all": "npm run osm && npm run classrooms && npm run dorms && npm run pois && npm run tunnels && npm run facts",
+    "build:all": "npm run osm && npm run classrooms && npm run pois && npm run tunnels && npm run terrain && npm run dorms && npm run facts",
     "test": "tsx --test src/*.test.ts"
   },
   "dependencies": {

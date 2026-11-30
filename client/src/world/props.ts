@@ -41,7 +41,7 @@ function treeGeometry(): THREE.BufferGeometry {
     gb.tri(x0, 0, z0, x1, TH, z1, x1, 0, z1, trunk.r, trunk.g, trunk.b);
     gb.tri(x0, 0, z0, x0, TH, z0, x1, TH, z1, trunk.r, trunk.g, trunk.b);
   }
-  const ico = new THREE.IcosahedronGeometry(0.36, 1).toNonIndexed();
+  const ico = new THREE.IcosahedronGeometry(0.36, 1); // polyhedron geometries are already non-indexed
   const p = ico.getAttribute('position');
   for (let i = 0; i < p.count; i += 3) {
     // darker underside, lighter top for a little depth without shadows

@@ -8,7 +8,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
-    "e2e": "node e2e/smoke.cjs && node e2e/multiplayer.cjs"
+    "e2e": "NODE_PATH=/opt/node-tools/node_modules node e2e/full.cjs",
+    "check:interiors": "vite-node scripts/check-interiors.ts"
   },
   "dependencies": {
     "three": "^0.170.0"

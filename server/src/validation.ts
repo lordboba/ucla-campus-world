@@ -15,7 +15,7 @@ export const LIMITS = {
   chatWindowMs: 5_000,
   floodBurst: 120,      // total messages per connection ...
   floodWindowMs: 1_000, // ... per second (excess is dropped silently)
-  maxPlayers: 200,
+  maxPlayers: 100,      // full-roster snapshots are O(n^2): ~13 kB per frame per client at 100 players
 } as const;
 
 export const ZONES: readonly ZoneId[] = ['ucla', 'rosebowl'];

@@ -34,7 +34,7 @@ import * as cheerio from 'cheerio';
 import sharp from 'sharp';
 import type { Classroom, ClassroomFile } from '../../shared/types.ts';
 import {
-  CODE_MERGE, EXTRA_BUILDING_NAMES, SKIP_CODES, cleanBuildingName, deriveFloor,
+  CODE_MERGE, EXTRA_BUILDING_NAMES, ROOM_MERGE, SKIP_CODES, canonicalRoom, cleanBuildingName, deriveFloor,
   SOC_DETAIL_BASE, extractOptionsJson, makeClassroomId, normalizeName, parseDtsSlug, parseGaRoomName, parseGridEntry,
 } from './classrooms-lib.ts';
 import { enrichFromSocDetail, reuseSocFields, type SocReport } from './classrooms-soc.ts';
@@ -338,9 +338,12 @@ async function main() {
 
   const rooms = new Map<string, Classroom>();
   const warnings: string[] = [];
-  const upsert = (codeIn: string, room: string): Classroom => {
-    const code = CODE_MERGE[codeIn] ?? codeIn;
-    const id = makeClassroomId(code, room);
+  const mergedListings: Record<string, string[]> = {}; // kept classroom id -> the duplicate listings folded into it
+  const upsert = (codeIn: string, roomIn: string): Classroom => {
+    // duplicate registrar listings of one physical room (CODE_MERGE, ROOM_MERGE) are stored once
+    const { code, room, id } = canonicalRoom(codeIn, roomIn);
+    const listed = makeClassroomId(codeIn, roomIn);
+    if (listed !== id && !(mergedListings[id] ??= []).includes(listed)) mergedListings[id].push(listed);
     let c = rooms.get(id);
     if (!c) {
       c = { id, buildingCode: code, buildingName: buildingName(code), room, floor: deriveFloor(room, code), features: [], photos: [], generalAssignment: false };
@@ -494,6 +497,13 @@ async function main() {
       gridEntries: gridEntries.length, gridKept, gridSkipped, gridMergedDuplicates: gridMerged, skippedGrid,
       dtsListed: listing.length, dtsPagesParsed: dtsPages,
       gaNotInGrid: gaNew, dtsNotInGridOrGa: dtsNew,
+    },
+    duplicateListings: {
+      rule: 'registrar listings of one physical room under two codes are published once (classrooms-lib.ts CODE_MERGE / ROOM_MERGE)',
+      codeMerge: CODE_MERGE, roomMerge: ROOM_MERGE,
+      merged: Object.fromEntries(Object.entries(mergedListings).sort((a, b) => a[0].localeCompare(b[0], 'en', { numeric: true }))),
+      /** listings whose target did not exist separately (the duplicate code simply renamed the room's code) */
+      foldedListings: Object.values(mergedListings).reduce((n, l) => n + l.length, 0),
     },
     totals: {
       ...totalsOf(ordered),
