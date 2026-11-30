@@ -2,7 +2,7 @@
 
 import * as THREE from 'three';
 
-export interface TextSpriteOptions { fontPx?: number; color?: string; background?: string; accent?: string; depthTest?: boolean; }
+export interface TextSpriteOptions { fontPx?: number; accent?: string; depthTest?: boolean; }
 
 export interface TextSprite {
   sprite: THREE.Sprite;
@@ -23,12 +23,12 @@ export function makeTextSprite(text: string, opts: TextSpriteOptions = {}): Text
   c.width = w; c.height = h;
   g.font = font;
   const r = h / 2.6;
-  g.fillStyle = opts.background ?? 'rgba(16,28,44,0.78)';
+  g.fillStyle = 'rgba(16,28,44,0.78)';
   g.beginPath();
   g.moveTo(r, 0); g.arcTo(w, 0, w, h, r); g.arcTo(w, h, 0, h, r); g.arcTo(0, h, 0, 0, r); g.arcTo(0, 0, w, 0, r);
   g.fill();
   if (opts.accent) { g.fillStyle = opts.accent; g.fillRect(r, h - 4, w - 2 * r, 4); }
-  g.fillStyle = opts.color ?? '#ffffff';
+  g.fillStyle = '#ffffff';
   g.textBaseline = 'middle'; g.textAlign = 'center';
   g.fillText(label, w / 2, h / 2 + 1);
   const tex = new THREE.CanvasTexture(c);

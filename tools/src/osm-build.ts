@@ -9,7 +9,7 @@ import {
 } from './osm-geo.ts';
 import type { BuildingOverride } from './overrides.ts';
 
-export const SIMPLIFY_TOL = 0.3;
+const SIMPLIFY_TOL = 0.3;
 export const ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
 
 export interface ZoneConfig {
@@ -56,7 +56,7 @@ export function isBuildingPoi(t: Tags | undefined): boolean {
 
 // ---- entrance rules: keep in sync with client/src/world/entranceRules.ts and player/playerConst.ts ----
 /** Building kinds the game never collides with. */
-export const NO_COLLIDE_KINDS = new Set(['roof', 'carport']);
+const NO_COLLIDE_KINDS = new Set(['roof', 'carport']);
 /** The "Enter" interaction point sits this far in front of the door along the wall normal. */
 export const ENTRANCE_STANDOFF = 1.2;
 /** Where the player is put when leaving a building. */
@@ -114,8 +114,6 @@ export function assembleRings(ways: string[][]): { rings: string[][]; incomplete
   return { rings, incomplete };
 }
 
-const AREA_TAG_KEYS = ['natural', 'leisure', 'landuse', 'amenity', 'golf', 'place', 'waterway'];
-
 export function areaKind(t: Tags): Area['kind'] | undefined {
   if (isBuilding(t) || isPart(t)) return undefined;
   if (t.indoor === 'yes' || t.location === 'underground' || t.parking === 'underground' || t.parking === 'multi-storey') return undefined;
@@ -156,7 +154,7 @@ function routeLabel(t: Tags): string | undefined {
   return t.name?.trim() || undefined;
 }
 
-class Grid {
+export class Grid {
   private cells = new Map<string, XZ[]>();
   constructor(private size: number) {}
   add(p: XZ) {
@@ -173,6 +171,35 @@ class Grid {
       }
     return out;
   }
+  /**
+   * Distance from p to the nearest of the points query() returns for the same rectangle (Infinity when
+   * there is none). Visits the cells in rings around p and stops once no farther ring can hold a closer point.
+   */
+  nearestDist(p: XZ, minX: number, maxX: number, minZ: number, maxZ: number): number {
+    const s = this.size;
+    const i0 = Math.floor(minX / s), i1 = Math.floor(maxX / s), j0 = Math.floor(minZ / s), j1 = Math.floor(maxZ / s);
+    const ci = Math.floor(p[0] / s), cj = Math.floor(p[1] / s);
+    const rings = Math.max(ci - i0, i1 - ci, cj - j0, j1 - cj);
+    let best = Infinity;
+    // a point in ring k (cells at Chebyshev distance k from p's cell) is at least (k - 1) * size away
+    for (let k = 0; k <= rings && best > (k - 1) * s; k++) {
+      for (let i = Math.max(i0, ci - k); i <= Math.min(i1, ci + k); i++) {
+        const step = k === 0 || i === ci - k || i === ci + k ? 1 : 2 * k; // inner columns: only the two end cells
+        for (let j = cj - k; j <= cj + k; j += step) {
+          if (j < j0 || j > j1) continue;
+          const c = this.cells.get(`${i},${j}`);
+          if (c) for (const q of c) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) best = d; }
+        }
+      }
+    }
+    return best;
+  }
+}
+
+function ringBBox(ring: XZ[]): Rect {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const p of ring) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); }
+  return { minX, maxX, minZ, maxZ };
 }
 
 function samplePolylines(lines: Polyline[], step: number, grid: Grid) {
@@ -516,11 +543,10 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
   const solidCells = new Map<string, Building[]>();
   const bboxOf = new Map<Building, Rect>();
   for (const b of solids) {
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const p of b.footprint) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); }
-    bboxOf.set(b, { minX, maxX, minZ, maxZ });
-    for (let i = Math.floor(minX / SOLID_CELL); i <= Math.floor(maxX / SOLID_CELL); i++)
-      for (let j = Math.floor(minZ / SOLID_CELL); j <= Math.floor(maxZ / SOLID_CELL); j++) {
+    const bb = ringBBox(b.footprint);
+    bboxOf.set(b, bb);
+    for (let i = Math.floor(bb.minX / SOLID_CELL); i <= Math.floor(bb.maxX / SOLID_CELL); i++)
+      for (let j = Math.floor(bb.minZ / SOLID_CELL); j <= Math.floor(bb.maxZ / SOLID_CELL); j++) {
         const k = `${i},${j}`;
         const c = solidCells.get(k);
         if (c) c.push(b); else solidCells.set(k, [b]);
@@ -528,12 +554,10 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
   }
   /** True when a circle of radius r at p touches no solid. */
   const clear = (p: XZ, r: number): boolean => {
-    const seen = new Set<Building>();
+    // a solid spanning several cells may be tested more than once; the answer is the same
     for (let i = Math.floor((p[0] - r) / SOLID_CELL); i <= Math.floor((p[0] + r) / SOLID_CELL); i++)
       for (let j = Math.floor((p[1] - r) / SOLID_CELL); j <= Math.floor((p[1] + r) / SOLID_CELL); j++)
         for (const b of solidCells.get(`${i},${j}`) ?? []) {
-          if (seen.has(b)) continue;
-          seen.add(b);
           const bb = bboxOf.get(b)!;
           if (p[0] < bb.minX - r || p[0] > bb.maxX + r || p[1] < bb.minZ - r || p[1] > bb.maxZ + r) continue;
           if (inOutline(b, p)) return false;
@@ -541,8 +565,23 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
         }
     return true;
   };
-  const taken: { id: string; p: XZ }[] = [];
-  const spacingOk = (id: string, p: XZ, min: number) => !taken.some(t => t.id !== id && Math.hypot(t.p[0] - p[0], t.p[1] - p[1]) < min);
+  // doorsteps already handed out, bucketed so the spacing check only looks at the ones nearby
+  const TAKEN_CELL = 4;
+  const taken = new Map<string, { id: string; p: XZ }[]>();
+  const take = (id: string, p: XZ) => {
+    const k = `${Math.floor(p[0] / TAKEN_CELL)},${Math.floor(p[1] / TAKEN_CELL)}`;
+    const c = taken.get(k);
+    if (c) c.push({ id, p }); else taken.set(k, [{ id, p }]);
+  };
+  /** True when no other building has a doorstep closer than `min` metres to p. */
+  const spacingOk = (id: string, p: XZ, min: number): boolean => {
+    for (let i = Math.floor((p[0] - min) / TAKEN_CELL); i <= Math.floor((p[0] + min) / TAKEN_CELL); i++)
+      for (let j = Math.floor((p[1] - min) / TAKEN_CELL); j <= Math.floor((p[1] + min) / TAKEN_CELL); j++) {
+        const c = taken.get(`${i},${j}`);
+        if (c) for (const t of c) if (t.id !== id && Math.hypot(t.p[0] - p[0], t.p[1] - p[1]) < min) return false;
+      }
+    return true;
+  };
   /** 2 = comfortable (clear from the wall to the exit spot), 1 = usable, 0 = blocked. */
   const doorQuality = (b: Building, e: XZ): { q: 0 | 1 | 2; spot: XZ } => {
     const f = entranceFrame(b.footprint, b.holes, e);
@@ -556,25 +595,19 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
     for (const e of osmEntranceCandidates.get(b.id) ?? []) {
       const { q, spot } = doorQuality(b, e);
       if (q === 0) { stats.blockedOsmEntrances++; continue; }
-      b.entrances.push(e); taken.push({ id: b.id, p: spot }); stats.osmEntrances++;
+      b.entrances.push(e); take(b.id, spot); stats.osmEntrances++;
     }
   }
 
   // synthesize one entrance where OSM has none (or none that works): the usable wall point whose
   // doorstep is nearest to a footpath (else a road)
   const synth = (b: Building): XZ | undefined => {
-    const bb = bboxOf.get(b) ?? (() => {
-      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      for (const p of b.footprint) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); }
-      return { minX, maxX, minZ, maxZ };
-    })();
-    const near = (grid: Grid, R: number) => grid.query(bb.minX - R, bb.maxX + R, bb.minZ - R, bb.maxZ + R);
-    const pathPts = near(pathGrid, 90), roadPts = near(roadGrid, 150);
+    const bb = bboxOf.get(b) ?? ringBBox(b.footprint);
+    const near = (grid: Grid, p: XZ, R: number) => grid.nearestDist(p, bb.minX - R, bb.maxX + R, bb.minZ - R, bb.maxZ + R);
     const score = (p: XZ): number => {
-      let d = Infinity;
-      for (const s of pathPts) d = Math.min(d, Math.hypot(s[0] - p[0], s[1] - p[1]));
+      let d = near(pathGrid, p, 90);
       if (d <= 90) return d;
-      for (const s of roadPts) d = Math.min(d, Math.hypot(s[0] - p[0], s[1] - p[1]));
+      d = Math.min(d, near(roadGrid, p, 150));
       return d <= 150 ? 1000 + d : 5000;
     };
     // candidate wall points: along every outer edge, away from the corners
@@ -588,7 +621,7 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
       const steps = Math.max(1, Math.round((len - 2 * margin) / 1.5));
       for (let k = 0; k <= steps; k++) {
         const t = (margin + ((len - 2 * margin) * k) / steps) / len;
-        const p = roundPt([a[0] + (c[0] - a[0]) * (steps === 0 ? 0.5 : t), a[1] + (c[1] - a[1]) * (steps === 0 ? 0.5 : t)]);
+        const p = roundPt([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]);
         const key = p.join(',');
         if (seen.has(key) || nearestOnRing(b.footprint, p).dist > 0.2) continue;
         seen.add(key); cands.push(p);
@@ -601,7 +634,7 @@ export function buildZone(cfg: ZoneConfig, data: OsmData, opts: BuildOptions = {
       const sc = score(spot);
       if (q > bestQ || sc < bestS) { best = e; bestS = sc; bestQ = q; bestSpot = spot; }
     }
-    if (best && bestSpot) taken.push({ id: b.id, p: bestSpot });
+    if (best && bestSpot) take(b.id, bestSpot);
     return best;
   };
   for (const b of outlines) {

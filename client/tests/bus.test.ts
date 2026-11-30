@@ -89,11 +89,20 @@ describe('bus path', () => {
     expect(ahead.x).toBeGreaterThan(at.x);           // heading east keeps the stop (to the south) on the right
     expect(path.toRoad[1]).toBeCloseTo(-1, 6);
   });
-  it('follows bends: the path stays a constant offset from the road polyline', () => {
+  it('follows bends: the path is the road polyline shifted by one constant offset', () => {
     const r = road([[-80, 0], [0, 0], [60, 60]]);
     const path = buildBusPath([-20, 4], [r], 60, 70);
-    expect(path.points.length).toBeGreaterThanOrEqual(4);
-    for (let s = 0; s <= path.total; s += 5) { const p = samplePath(path, s); expect(Number.isFinite(p.x + p.z + p.yaw)).toBe(true); }
+    // the bus halts KERB_OFFSET north of the stop, i.e. 1 m south of the road point (-20, 0) nearest to the stop
+    const at = samplePath(path, path.stopS);
+    expect([at.x, at.z]).toEqual([-20, 1]);
+    for (let s = 0; s <= path.total; s += 5) {
+      const p = samplePath(path, s);
+      expect(nearestRoadPoint([p.x, p.z - 1], [r])!.dist, `s=${s}`).toBeLessThan(1e-9);
+    }
+    // heading east before the bend, south-east after it (yaw 0 = north, PI/2 = west)
+    expect(samplePath(path, 5).yaw).toBeCloseTo(-Math.PI / 2, 9);
+    expect(samplePath(path, path.total - 5).yaw).toBeCloseTo(-3 * Math.PI / 4, 9);
+    expect(path.total).toBeCloseTo(130, 9);
   });
   it('real data: every bus stop in both zones gets a usable path', () => {
     for (const name of ['ucla', 'rosebowl']) {

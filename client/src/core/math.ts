@@ -4,7 +4,6 @@
 import type { XZ } from '../../../shared/types.ts';
 
 export const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
-export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 
 /** Wrap an angle to (-PI, PI]. */
 export function wrapAngle(a: number): number {
@@ -124,6 +123,13 @@ export function yawToBearingDeg(yaw: number): number {
 
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 export const bearingToCompass = (deg: number): string => COMPASS[Math.round((((deg % 360) + 360) % 360) / 45) % 8];
+
+/**
+ * Key of an integer grid cell for Map-based spatial grids. Stays a 30-bit integer (a "small integer" for the
+ * JS engine: no boxing, no string building in per-frame lookups). Unique while -16384 <= cx, cz < 16384;
+ * beyond that cells alias, so users must treat a cell's content as candidates and test the real geometry.
+ */
+export const cellKey = (cx: number, cz: number): number => ((cx & 0x7fff) << 15) | (cz & 0x7fff);
 
 /** Small deterministic PRNG (mulberry32) for reproducible procedural detail. */
 export function mulberry32(seed: number): () => number {

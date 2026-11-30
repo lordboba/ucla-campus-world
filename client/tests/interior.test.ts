@@ -212,4 +212,20 @@ describe('review fixes: door keys, exits, signs', () => {
     // seen from the front (+z) u grows with +x; seen from behind (-z) the viewer's right is -x, and u grows with -x
     for (let i = 0; i < 8; i++) expect(uv.getX(i)).toBe((i < 4 ? pos.getX(i) > 0 : pos.getX(i) < 0) ? 1 : 0);
   });
+
+  it('disposeTree releases instanced meshes (classroom chairs) as well as geometries, materials and textures', async () => {
+    const THREE = await import('three');
+    const { disposeTree } = await import('../src/interior/signs.ts');
+    const root = new THREE.Group();
+    const tex = new THREE.Texture();
+    const plain = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex }));
+    const chairs = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshLambertMaterial(), 3);
+    root.add(plain, new THREE.Group().add(chairs));
+    const disposed: string[] = [];
+    const watch = (name: string, o: { addEventListener(type: 'dispose', fn: () => void): void }): void => o.addEventListener('dispose', () => disposed.push(name));
+    watch('tex', tex); watch('plain.geometry', plain.geometry); watch('plain.material', plain.material);
+    watch('chairs', chairs); watch('chairs.geometry', chairs.geometry); watch('chairs.material', chairs.material as InstanceType<typeof THREE.Material>);
+    disposeTree(root);
+    expect(disposed.sort()).toEqual(['chairs', 'chairs.geometry', 'chairs.material', 'plain.geometry', 'plain.material', 'tex']);
+  });
 });

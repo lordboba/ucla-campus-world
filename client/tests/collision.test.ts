@@ -86,6 +86,21 @@ describe('CollisionGrid.segmentCast', () => {
     expect(grid.segmentCast(-10, 15, 10, 15, 20, 20)).toBe(1);
     expect(grid.segmentCast(-10, 15, 10, 15, 1.5, 30)).toBe(1); // crosses the wall line at y≈15.75
   });
+  it('lets the ray pass under a raised part and still hits it at its own height', () => {
+    const g = new CollisionGrid();
+    g.add(box(0, 0, 10, 10), undefined, 5, 9, 0); // bridge 5 m up
+    expect(g.segmentCast(-5, 5, 15, 5, 1.5, 1.5)).toBe(1);
+    expect(g.segmentCast(-5, 5, 15, 5, 7, 7)).toBeCloseTo(0.25);
+    expect(g.segmentCast(-5, 5, 15, 5, 1.5, 21.5)).toBeCloseTo(0.25); // rising ray enters the bridge side at y = 6.5
+    expect(g.segmentCast(-5, 5, 15, 5, 1.5, 9.5)).toBeCloseTo(0.75); // misses the near side (y = 3.5), hits the far one from inside (y = 7.5)
+  });
+  it('hits a long thin wall from rays that only clip one end of its bounding box', () => {
+    const g = new CollisionGrid(64);
+    g.add(box(0, 0, 40, 2), undefined, 0, 4, 0); // 40 m long in x, 2 m deep in z
+    expect(g.segmentCast(30, -5, 30, 1, 1.5, 1.5)).toBeCloseTo(5 / 6); // along z, far down the wall
+    expect(g.segmentCast(-5, 1, 0.5, 1, 1.5, 1.5)).toBeCloseTo(5 / 5.5); // along x, ends just inside the near end
+    expect(g.segmentCast(41, -5, 41, 1, 1.5, 1.5)).toBe(1); // just past the far end
+  });
 });
 
 describe('entranceFrame', () => {

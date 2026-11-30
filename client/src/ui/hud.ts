@@ -93,7 +93,8 @@ export class Hud {
     const label = s.netStatus === 'online' ? `Online · ${others + 1} player${others ? 's' : ''}${s.pingMs >= 0 ? ` · ${s.pingMs} ms` : ''}`
       : s.netStatus === 'connecting' ? 'Connecting…' : 'Offline · single player';
     setText(this.netEl, label);
-    this.netEl.className = `net-${s.netStatus}`;
+    const netClass = `net-${s.netStatus}`;
+    if (this.netEl.className !== netClass) this.netEl.className = netClass;
     if (this.showFps) setText(this.fpsEl, `${s.fps.toFixed(0)} fps · ${frameMs.toFixed(1)} ms`);
     setText(this.headingEl, bearingToCompass(yawToBearingDeg(camYaw)));
     this.arrow.classList.toggle('hidden', !wp);

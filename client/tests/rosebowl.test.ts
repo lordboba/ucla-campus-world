@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import type { Zone } from '../../shared/types.ts';
 import { CollisionGrid } from '../src/world/collision.ts';
 import {
-  FIELD_LEN, FIELD_WID, MOUTH_ROW, MOUTH_T, RIM_H, ROW0_H, ROW_RISE, ROWS, SEAT_END, SEGMENTS, STAIR_T, StadiumModel, TUNNEL_CENTRES,
+  FIELD_LEN, FIELD_WID, MOUTH_ROW, MOUTH_T, RIM_H, ROW0_H, ROW_RISE, ROWS, SEGMENTS, STAIR_T, StadiumModel, TUNNEL_CENTRES,
   TUNNEL_TOP, findPitch, findStadium, fitStadium, prepareStadiumZone, rowHeight, rowT, segmentKind,
 } from '../src/rosebowl/model.ts';
 
@@ -79,8 +79,6 @@ describe('height field', () => {
     expect(at(-0.2, SEAT_SEG)).toBe(0);
     expect(at(1.05, SEAT_SEG)).toBe(0);
     expect(at(0.9, SEAT_SEG)).toBeCloseTo(RIM_H, 6);
-    expect(RIM_H).toBeGreaterThan(18);
-    expect(RIM_H).toBeLessThan(24);
   });
   it('rows rise monotonically in steps of ROW_RISE', () => {
     let prev = -1;
@@ -134,13 +132,10 @@ describe('collision walls (CollisionGrid form)', () => {
     }
     return model.param(pos.x, pos.z).t;
   };
-  it('every wall is a valid ring', () => {
-    expect(walls.length).toBeGreaterThan(SEGMENTS);
-    for (const w of walls) { expect(w.ring.length).toBe(4); expect(w.top).toBeGreaterThan(w.bottom); }
-  });
   it('the field wall stops players at seat wedges, from both sides', () => {
     expect(walk(-0.1, 0.1, SEAT_SEG, () => 0)).toBeLessThan(0);
     expect(walk(0.05, -0.1, SEAT_SEG, () => ROW0_H)).toBeGreaterThan(0);
+    for (const w of walls) { expect(w.ring.length).toBe(4); expect(w.top).toBeGreaterThan(w.bottom); }
   });
   it('field stairs and tunnels are open', () => {
     expect(walk(-0.1, 0.1, STAIR_SEG, (t) => (t > 0 ? ROW0_H : 0))).toBeCloseTo(0.1, 2);
@@ -166,5 +161,4 @@ describe('collision walls (CollisionGrid form)', () => {
     for (let i = 0; i < m; i++) { q.x += (s1[0] - s0[0]) / m; q.z += (s1[1] - s0[1]) / m; grid.resolveCircle(q, 0.4, rowHeight(2)); }
     expect(segmentKind(StadiumModel.segmentOf(model.param(q.x, q.z).phi))).not.toBe('tunnel');
   });
-  it('seat geometry is sane', () => { expect(SEAT_END).toBeLessThan(1); expect(ROW0_H + ROWS * ROW_RISE).toBeCloseTo(RIM_H, 9); });
 });

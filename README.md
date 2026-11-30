@@ -48,6 +48,7 @@ choice is saved. First start picks a preset from the device. URL overrides: `?q=
 `?res=<pixel ratio>`, `?aa=0`, `?shadows=0`, `?post=0`, `?draw=<metres>`, `?perf=1` (performance overlay).
 
     npm test          # server (35) + tools (29) + client (106) unit tests
+    npm test          # server (36) + tools (31) + client (110) unit tests, then check:interiors (below)
     npm --prefix client run e2e               # two-browser Playwright walkthrough against :8787 (see below)
     npm --prefix client run check:interiors   # generates every interior; checks every classroom has a door and every
                                               # enterable building a door that can be reached and focused on foot
@@ -58,7 +59,7 @@ choice is saved. First start picks a preset from the device. URL overrides: `?q=
 | --- | --- |
 | W A S D / arrows | Move |
 | Mouse (click the view first) | Look; wheel zooms |
-| Shift | Sprint (uses stamina) |
+| Shift | Sprint |
 | Space | Jump |
 | E | Interact: building doors, room doors, elevator, stairs, bus stops |
 | M | Full map with the searchable directory of all buildings and classrooms; pick one to set a waypoint |
