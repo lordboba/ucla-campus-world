@@ -145,7 +145,8 @@ export const BUILDING_WISHLIST: RegExp[] = [
   // the Hill
   /^sproul hall/i, /^rieber hall/i, /^de neve commons/i, /^covel commons/i, /^dykstra hall/i,
 ];
-const MAX_CODE_EXTRAS = 4; // further buildings with a registrar `code`, largest first
+const MAX_CODE_EXTRAS = 4;      // further buildings with a registrar `code`, largest first ...
+const MAX_EXTRA_LATERAL = 60;   // ... but only when a short lateral reaches them
 
 interface PointDef { at: XZ; kind: TunnelNode['kind']; accessKind?: TunnelNode['accessKind']; name: string; key: string; size?: [number, number, number]; near?: RegExp }
 /** Outdoor accesses and chambers that sit directly on a trunk line. */
@@ -272,7 +273,7 @@ export interface ProceduralStats {
 }
 
 /** Pick the buildings to serve: wishlist first, then a few more with a registrar code. */
-export function pickBuildings(zone: Zone): { picked: Building[]; unmatched: string[] } {
+export function pickBuildings(zone: Zone): { picked: Building[]; extras: Building[]; unmatched: string[] } {
   const named = zone.buildings.filter(b => b.name && b.kind !== 'part' && b.footprint.length >= 3);
   const picked: Building[] = [];
   const unmatched: string[] = [];
@@ -282,9 +283,8 @@ export function pickBuildings(zone: Zone): { picked: Building[]; unmatched: stri
     if (!m.length) { unmatched.push(re.source); continue; }
     picked.push(m[0]); seen.add(m[0].id);
   }
-  const extras = named.filter(b => b.code && !seen.has(b.id)).sort((a, b) => ringArea(b) - ringArea(a) || (a.id < b.id ? -1 : 1)).slice(0, MAX_CODE_EXTRAS);
-  for (const b of extras) { picked.push(b); seen.add(b.id); }
-  return { picked, unmatched };
+  const extras = named.filter(b => b.code && !seen.has(b.id)).sort((a, b) => ringArea(b) - ringArea(a) || (a.id < b.id ? -1 : 1));
+  return { picked, extras, unmatched };
 }
 
 interface Unit { a: string; b: string; pa: XZ; pb: XZ; wire: Wire }
@@ -367,11 +367,16 @@ export function buildTunnelFile(zone: Zone, osm: OsmTunnelExtract, generatedAt: 
   }
 
   // laterals into buildings
-  const { picked, unmatched } = pickBuildings(zone);
+  const { picked, extras, unmatched } = pickBuildings(zone);
   stats.unmatched = unmatched;
-  for (const b of picked) {
+  let extraCount = 0;
+  for (const b of [...picked, ...extras]) {
+    const isExtra = !picked.includes(b);
+    if (isExtra && extraCount >= MAX_CODE_EXTRAS) break;
     const plan = planLateral(b, trunkSegs);
+    if (isExtra && (!plan || lineLength(plan.wire) > MAX_EXTRA_LATERAL)) continue;
     if (!plan) { stats.unreachable.push(b.name!); continue; }
+    if (isExtra) extraCount++;
     wires.push({ pts: plan.wire, name: `${b.name} lateral`, role: 'lateral', prio: ROLE_PRIO.lateral });
     setSpecial(plan.access, { kind: 'access', accessKind: 'basement-door', buildingId: b.id, label: `↑ ${b.name}`, surfacePos: plan.entry });
     stats.served.push({ id: b.id, name: b.name!, lateral: r1(lineLength(plan.wire)) });

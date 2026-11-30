@@ -100,7 +100,9 @@ export interface DormRoomType {
   id: string;                  // slug unique within the dorm, e.g. "classic-triple"
   label: string;               // as published by UCLA Housing
   occupancy: number;           // residents per bedroom/unit as published (1 single, 2 double, 3 triple, ...)
+  occupancyScope?: 'bedroom' | 'unit'; // what `occupancy` counts: one bedroom (halls, plazas, suites) or the whole apartment
   bath: DormBath;
+  bathSharedByRooms?: number;  // bath === 'shared': how many rooms share one bathroom as published (2 adjoining rooms, 5-room single pods)
   layout: 'room' | 'suite' | 'apartment';
   bedrooms?: number;           // suites/apartments
   livingRoom?: boolean;
@@ -108,6 +110,9 @@ export interface DormRoomType {
   loftedBeds?: boolean;        // bunked/lofted beds published for this type
   dimensionsFt?: { width: number; length: number }; // only when published
   areaSqFt?: number;           // only when published
+  areaSqFtRange?: [number, number]; // only when published as a range ("approximately 880-940 square feet")
+  notes?: string;              // provenance / caveats for this room type
+  unverified?: boolean;        // true when occupancy/layout is NOT published for this building and the entry is a placeholder
   floorPlans: string[];        // URLs relative to the client root (downloaded published plans), may be empty
   photos: string[];            // URLs relative to the client root, e.g. "photos/dorms/dykstra-classic-triple-1.webp"
   sourceUrl: string;
@@ -115,6 +120,7 @@ export interface DormRoomType {
 export interface Dorm {
   id: string;                  // slug, e.g. "dykstra-hall"
   name: string;                // as published
+  shortName?: string;          // everyday name, e.g. "Canyon Point" for "Sunset Village - Canyon Point (A)"
   complex?: string;            // e.g. "De Neve", "Sunset Village", "Rieber"
   housingType: DormHousingType;
   population: 'undergraduate' | 'graduate' | 'family' | 'mixed';
@@ -122,7 +128,9 @@ export interface Dorm {
   roomTypes: DormRoomType[];   // >= 1, only types actually offered in this building per UCLA Housing
   floors: number;              // residential floors (>= 1)
   floorsSource: 'ucla-housing' | 'ucla' | 'wikipedia' | 'osm' | 'estimate';
+  floorsNote?: string;         // how the floor count was obtained (always set for 'estimate')
   dining: string[];            // dining halls / restaurants located in this building
+  diningNearby?: string[];     // restaurants of the same complex that are NOT in this building (commons buildings), "Name (where)"
   amenities: string[];
   capacity?: number;           // residents, when published
   yearOpened?: number;
@@ -134,6 +142,11 @@ export interface Dorm {
   osmBuildingIds: string[];    // Building.id(s) in zone 'ucla' (all wings/houses); empty only when !inZone
   primaryOsmBuildingId?: string; // the one carrying the main entrance / plaque
   location: { lat: number; lon: number };
+  locationApproximate?: boolean; // true when lat/lon is interpolated from the published address rather than a mapped building
+  locationNote?: string;
+  osmMatch?: { method: string; confidence: 'high' | 'medium' | 'low' }; // how osmBuildingIds were established
+  floorPlans?: string[];       // building-level published floor plans, relative to client root
+  notes?: string;
 }
 export interface DormFile { generatedAt: string; sources: string[]; dorms: Dorm[]; }
 
