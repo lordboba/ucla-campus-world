@@ -56,8 +56,77 @@ export interface Classroom {
 }
 export interface ClassroomFile { generatedAt: string; sources: string[]; classrooms: Classroom[]; }
 
+// ---------------- dorms (world/dorms.json) ----------------
+// One entry per UCLA Housing building as listed on housing.ucla.edu. Interiors are generated
+// procedurally from `housingType` + `roomTypes`; nothing here is a real floor plan.
+export type DormHousingType = 'classic-hall' | 'deluxe-hall' | 'plaza' | 'suite' | 'apartment';
+export type DormBath = 'communal' | 'shared' | 'private'; // communal = per-floor bathroom; shared = between rooms / within a suite; private = in the room
+export interface DormRoomType {
+  id: string;                  // slug unique within the dorm, e.g. "classic-triple"
+  label: string;               // as published by UCLA Housing
+  occupancy: number;           // residents per bedroom/unit as published (1 single, 2 double, 3 triple, ...)
+  bath: DormBath;
+  layout: 'room' | 'suite' | 'apartment';
+  bedrooms?: number;           // suites/apartments
+  livingRoom?: boolean;
+  kitchen?: boolean;
+  loftedBeds?: boolean;        // bunked/lofted beds published for this type
+  dimensionsFt?: { width: number; length: number }; // only when published
+  areaSqFt?: number;           // only when published
+  floorPlans: string[];        // URLs relative to the client root (downloaded published plans), may be empty
+  photos: string[];            // URLs relative to the client root, e.g. "photos/dorms/dykstra-classic-triple-1.webp"
+  sourceUrl: string;
+}
+export interface Dorm {
+  id: string;                  // slug, e.g. "dykstra-hall"
+  name: string;                // as published
+  complex?: string;            // e.g. "De Neve", "Sunset Village", "Rieber"
+  housingType: DormHousingType;
+  population: 'undergraduate' | 'graduate' | 'family' | 'mixed';
+  onHill: boolean;             // on "the Hill" (northwest residential area) vs other university housing
+  roomTypes: DormRoomType[];   // >= 1, only types actually offered in this building per UCLA Housing
+  floors: number;              // residential floors (>= 1)
+  floorsSource: 'ucla-housing' | 'ucla' | 'wikipedia' | 'osm' | 'estimate';
+  dining: string[];            // dining halls / restaurants located in this building
+  amenities: string[];
+  capacity?: number;           // residents, when published
+  yearOpened?: number;
+  address?: string;
+  description?: string;
+  photos: string[];            // building-level photos, relative to client root
+  sourceUrls: string[];        // >= 1, pages the entry was built from
+  inZone: boolean;             // true when the building lies inside zone 'ucla'
+  osmBuildingIds: string[];    // Building.id(s) in zone 'ucla' (all wings/houses); empty only when !inZone
+  primaryOsmBuildingId?: string; // the one carrying the main entrance / plaque
+  location: { lat: number; lon: number };
+}
+export interface DormFile { generatedAt: string; sources: string[]; dorms: Dorm[]; }
+
+// ---------------- fun facts (world/facts.json) ----------------
+// Every fact has a source URL on an allow-listed host and passed an independent verification pass.
+export interface FactPlace {
+  id: string;                  // Building.id ("way/1"), or "place/<slug>" for non-building spots (statues, steps, fountains)
+  name: string;
+  zone: ZoneId;
+  pos: XZ;                     // where the marker goes (building entrance/centroid or the spot itself)
+  buildingId?: string;         // Building.id when the place is (in) a building
+  dormId?: string;             // Dorm.id when the place is a dorm
+  classroomId?: string;        // Classroom.id when the fact is about a specific room (e.g. BOELTER-3420)
+}
+export interface Fact {
+  id: string;                  // slug, unique
+  placeId: string;             // FactPlace.id
+  title: string;
+  text: string;                // 1-3 sentences, wording matches what the source supports
+  sourceUrl: string;
+  category: 'history' | 'architecture' | 'sports' | 'science' | 'culture' | 'legend' | 'housing' | 'olympics';
+  legend?: boolean;            // true when the claim is campus lore rather than documented fact (text must say so)
+  verifiedAt: string;          // ISO date of the independent verification
+}
+export interface FactFile { generatedAt: string; sources: string[]; places: FactPlace[]; facts: Fact[]; }
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json (Zone),
-// world/classrooms.json (ClassroomFile), photos/*.webp
+// world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile), photos/*.webp
 
 // ---------------- network protocol (JSON text frames over WebSocket, path /ws) ----------------
 export interface PlayerState {
