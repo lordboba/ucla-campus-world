@@ -26,9 +26,12 @@
 //   6. The room brings its own lights by default (opts.lights = false if the interior scene lights itself);
 //      `room.ceiling` can be hidden for cut-away / high orbit cameras.
 //
-// HISTORICAL TEXT: no sourced fact file existed when this was written, so the plaque shows only the
-// room title unless `plaqueText` is supplied (or setPlaqueText() is called later). The teletype sheet
-// shows `sheetText` (default 'LO'); no claim about it is stated anywhere in this module.
+// HISTORICAL TEXT: the default plaque wording is BOELTER_3420_FACT.text, copied verbatim from the facts
+// pipeline (data/facts/candidates/south-campus-science.json, id "boelter-3420-first-internet-message",
+// sourced from the UCLA Newsroom URL in BOELTER_3420_FACT.sourceUrl). It is a CANDIDATE fact (no
+// data/facts/verified/ file existed at review time): once facts.json ships, pass its text as `plaqueText`
+// (or call setPlaqueText()); pass '' for a title-only plaque. The teletype sheet shows `sheetText`
+// (default 'LO', the two letters that same fact says were sent before the crash).
 import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
@@ -36,7 +39,7 @@ import { GeoBatch, canvasTexture, countStats, disposeTree, hash01, panelLightLev
 
 export interface Boelter3420Options {
   quality: QualityPreset;
-  /** Sourced plaque wording (facts pipeline). Omitted: the plaque carries only the room title. */
+  /** Sourced plaque wording (facts pipeline). Omitted: BOELTER_3420_FACT.text. Empty string: title only. */
   plaqueText?: string;
   /** Letters on the teletype sheet. Default 'LO'. */
   sheetText?: string;
@@ -64,6 +67,14 @@ export interface Boelter3420Room {
   update(dt: number, time: number): void;
   dispose(): void;
 }
+
+/** Sourced wording for the plaque (verbatim `text` of the facts-pipeline candidate with this id). */
+export const BOELTER_3420_FACT = {
+  id: 'boelter-3420-first-internet-message',
+  title: 'The Internet\'s first word: "LO"',
+  text: 'On the evening of Oct. 29, 1969, Leonard Kleinrock\'s team in room 3420 tried to send "LOGIN" over the Arpanet to Stanford Research Institute. The system crashed, but not before the first two letters, "LO," had been sent.',
+  sourceUrl: 'https://newsroom.ucla.edu/stories/ucla-internet-50-celebration',
+} as const;
 
 export const ROOM_3420 = { width: 6, depth: 8, height: 3, wall: 0.15, doorWidth: 1.0, doorHeight: 2.1 } as const;
 const IMP = { x: -1.35, z: -7.5, w: 0.95, d: 0.7, h: 1.85 } as const;
@@ -128,7 +139,7 @@ function drawPlaque(g: Ctx, [x, y, w, h]: Region, text: string | undefined): voi
   g.fillText('BOELTER HALL 3420', x + w / 2, y + 58);
   g.fillRect(x + w * 0.25, y + 88, w * 0.5, 3);
   if (text && text.trim()) {
-    let size = 24;
+    let size = 30;
     let lines: string[] = [];
     for (; size >= 13; size -= 1) {
       g.font = `${size}px Georgia, "Times New Roman", serif`;
@@ -231,8 +242,8 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
   const phone = q === 'phone', desktop = q === 'desktop';
   const { width: W, depth: D, height: H, wall: T, doorWidth: DW, doorHeight: DH } = ROOM_3420;
   const hw = W / 2;
-  let plaqueText = opts.plaqueText;
-  const sheetText = (opts.sheetText ?? 'LO').slice(0, 6);
+  let plaqueText: string = opts.plaqueText ?? BOELTER_3420_FACT.text;
+  const sheetText = String(opts.sheetText ?? 'LO').slice(0, 6);
 
   const group = new THREE.Group(); group.name = 'boelter-3420';
   const b = new GeoBatch();        // everything opaque + vertex coloured
@@ -269,9 +280,9 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
   solid(-DW / 2, 0, DW / 2, T, H, 'wall', DH);
 
   // door frame + open leaf folded back against the south wall
-  b.box(-DW / 2 - 0.03, DH / 2, T / 2, 0.06, DH, T + 0.04, C.rail);
-  b.box(DW / 2 + 0.03, DH / 2, T / 2, 0.06, DH, T + 0.04, C.rail);
-  b.box(0, DH + 0.03, T / 2, DW + 0.12, 0.06, T + 0.04, C.rail);
+  b.box(-DW / 2 - 0.02, DH / 2, T / 2, 0.06, DH, T + 0.04, C.rail);          // jambs stand 1 cm proud of the opening
+  b.box(DW / 2 + 0.02, DH / 2, T / 2, 0.06, DH, T + 0.04, C.rail);
+  b.box(0, DH + 0.02, T / 2, DW + 0.1, 0.06, T + 0.04, C.rail);
   b.box(-DW / 2 - 0.5, 1.02, -0.06, 0.92, 2.04, 0.045, C.door);
   b.box(-DW / 2 - 0.5, 1.5, -0.085, 0.4, 0.5, 0.01, '#cfd6cf');          // frosted pane
   b.box(-DW / 2 - 0.12, 1.0, -0.1, 0.035, 0.035, 0.07, C.chrome);        // knob
@@ -414,8 +425,14 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
   // desk clutter
   b.cyl(DESK.x - 0.12, DESK.top + 0.045, DESK.z + 0.6, 0.038, 0.034, 0.09, 10, '#d9d5c6');
   b.box(DESK.x + 0.08, DESK.top + 0.015, DESK.z + 0.5, 0.24, 0.03, 0.3, C.paper, 0.2);
-  b.cyl(DESK.x + 0.1, DESK.top + 0.02, DESK.z - 0.62, 0.07, 0.07, 0.04, 14, '#e0c56a');   // punched-tape reel
-  b.cyl(DESK.x + 0.1, DESK.top + 0.042, DESK.z - 0.62, 0.02, 0.02, 0.006, 8, '#3a3a3a');
+  b.cyl(DESK.x + 0.22, DESK.top + 0.02, DESK.z - 0.66, 0.07, 0.07, 0.04, 14, '#e0c56a');  // punched-tape reel
+  b.cyl(DESK.x + 0.22, DESK.top + 0.042, DESK.z - 0.66, 0.02, 0.02, 0.006, 8, '#3a3a3a');
+  // desk telephone (generic period handset, original shape)
+  const PH = { x: DESK.x - 0.14, z: DESK.z - 0.52 };
+  b.box(PH.x, DESK.top + 0.035, PH.z, 0.2, 0.07, 0.24, '#191919', 0.15);
+  b.cyl(PH.x - 0.02, DESK.top + 0.074, PH.z + 0.03, 0.05, 0.05, 0.008, 12, '#d9d5c6');
+  b.box(PH.x + 0.01, DESK.top + 0.105, PH.z - 0.06, 0.24, 0.035, 0.045, '#191919', 0.15 + Math.PI / 2);
+  for (const s of [-1, 1]) b.box(PH.x + 0.01 + s * 0.1 * Math.sin(0.15 + Math.PI / 2), DESK.top + 0.09, PH.z - 0.06 + s * 0.1 * Math.cos(0.15 + Math.PI / 2), 0.06, 0.05, 0.06, '#191919', 0.15);
 
   // swivel chair
   const CH = { x: 1.72, z: -4.48 };
@@ -433,6 +450,9 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
     b.box(2.455, 0.26 + i * 0.32, -7.15, 0.014, 0.022, 0.14, C.chrome);
   }
   solid(2.46, -7.47, hw, -6.83, 1.32);
+  b.box(2.72, 1.345, -7.15, 0.3, 0.05, 0.4, '#7d1f2a', 0.1);                           // manuals on the cabinet
+  b.box(2.73, 1.39, -7.13, 0.28, 0.04, 0.38, '#2f4f6a', -0.08);
+  b.box(2.71, 1.43, -7.16, 0.27, 0.04, 0.36, '#c9b27a', 0.2);
   b.cyl(1.55, 0.16, -7.6, 0.15, 0.12, 0.32, phone ? 6 : 12, '#5c6268', 0, true);
 
   // ---------------- chalkboard (north wall), clock, plaque, logbook
@@ -442,14 +462,33 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
   b.box(bcx, BOARD.y0 - 0.07, -D + 0.07, bw + 0.06, 0.025, 0.1, C.frame);            // chalk tray
   b.box(bcx - 0.5, BOARD.y0 - 0.045, -D + 0.08, 0.14, 0.035, 0.05, '#4a4f55');       // eraser
   b.box(bcx + 0.3, BOARD.y0 - 0.05, -D + 0.08, 0.07, 0.012, 0.012, '#f2f2ea');       // chalk
-  const CLOCK = { x: IMP.x, y: 2.48, r: 0.18 };
+  // wall clock on the west wall (faces +x; a viewer's right is -z)
+  const CLOCK = { z: -6.1, y: 2.38, r: 0.19 };
   b.addGeometry(new THREE.CylinderGeometry(CLOCK.r + 0.02, CLOCK.r + 0.02, 0.05, phone ? 12 : 24), '#2b2b2b',
-    new THREE.Matrix4().makeTranslation(CLOCK.x, CLOCK.y, -D + 0.025).multiply(new THREE.Matrix4().makeRotationX(Math.PI / 2)));
-  // hour + minute hands (static, 10:30) — z rotation is clockwise-negative seen from the room
+    new THREE.Matrix4().makeTranslation(-hw + 0.025, CLOCK.y, CLOCK.z).multiply(new THREE.Matrix4().makeRotationZ(Math.PI / 2)));
+  // hour + minute hands (static, 10:30)
   const hourA = (10.5 / 12) * Math.PI * 2;
-  b.box(CLOCK.x + Math.sin(hourA) * 0.045, CLOCK.y + Math.cos(hourA) * 0.045, -D + 0.058, 0.016, 0.1, 0.004, '#1c1c1c', 0, 0, -hourA);
-  b.box(CLOCK.x, CLOCK.y - 0.065, -D + 0.06, 0.011, 0.15, 0.004, '#1c1c1c');
-  const PLQ = { z: -1.6, y: 1.5, w: 0.74, h: 0.53 };
+  b.box(-hw + 0.058, CLOCK.y + Math.cos(hourA) * 0.045, CLOCK.z - Math.sin(hourA) * 0.045, 0.004, 0.1, 0.016, '#1c1c1c', 0, -hourA);
+  b.box(-hw + 0.06, CLOCK.y - 0.065, CLOCK.z, 0.004, 0.15, 0.011, '#1c1c1c');
+  // cork board with pinned sheets above the desk (east wall)
+  b.box(hw - 0.015, 1.72, -4.6, 0.03, 0.78, 1.5, C.frame);
+  b.box(hw - 0.034, 1.72, -4.6, 0.012, 0.7, 1.42, '#b58d5c');
+  const pinCols = ['#f1ecd9', '#e9dfa6', '#f1ecd9', '#cfe0e6', '#f1ecd9', '#f0d2c2'];
+  for (let i = 0; i < (phone ? 3 : 6); i++) {
+    const pz = -5.18 + i * 0.235, py = 1.62 + hash01(i, 90) * 0.22, ph = 0.2 + hash01(i, 91) * 0.12;
+    b.box(hw - 0.043, py, pz, 0.006, ph, 0.17, pinCols[i]!, 0, (hash01(i, 92) - 0.5) * 0.16);
+    b.box(hw - 0.05, py + ph / 2 - 0.02, pz, 0.01, 0.014, 0.014, '#b3372c');
+  }
+  // low line-interface cabinet beside the IMP
+  const LU = { x: -2.42, z: -7.62 };
+  b.box(LU.x, 0.46, LU.z, 0.62, 0.92, 0.52, C.steel);
+  b.box(LU.x, 0.93, LU.z, 0.64, 0.02, 0.54, C.steelDark);
+  b.box(LU.x, 0.68, LU.z + 0.264, 0.52, 0.22, 0.01, C.panel);
+  b.box(LU.x, 0.52, LU.z + 0.266, 0.56, 0.02, 0.014, C.alu);
+  for (let i = 0; i < (phone ? 3 : 6); i++) b.box(LU.x - 0.2 + i * 0.08, 0.7, LU.z + 0.272, 0.03, 0.05, 0.012, i % 3 === 0 ? '#d9d5c6' : '#6d7378');
+  for (let i = 0; i < 4; i++) b.box(LU.x, 0.14 + i * 0.07, LU.z + 0.264, 0.44, 0.014, 0.008, C.steelDark);
+  solid(LU.x - 0.31, LU.z - 0.26, LU.x + 0.31, LU.z + 0.28, 0.95);
+  const PLQ = { z: -1.6, y: 1.62, w: 0.74, h: 0.53 };
   b.box(-hw + 0.012, PLQ.y, PLQ.z, 0.024, PLQ.h + 0.06, PLQ.w + 0.06, '#4b3518');
   const LB = { x: -2.58, z: -3.8 };
   b.box(LB.x, 0.5, LB.z, 0.08, 1.0, 0.08, C.rail);
@@ -487,7 +526,7 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
   const d = new DecalBatch();
   d.add([bcx, bcy, -D + 0.042], [1, 0, 0], [0, 1, 0], bw, bh, R_BOARD, C.slate, textured);
   d.add([-hw + 0.026, PLQ.y, PLQ.z], [0, 0, -1], [0, 1, 0], PLQ.w, PLQ.h, R_PLAQUE, C.bronze, textured);
-  d.add([CLOCK.x, CLOCK.y, -D + 0.052], [1, 0, 0], [0, 1, 0], CLOCK.r * 2, CLOCK.r * 2, R_CLOCK, '#f3f0e4', textured);
+  d.add([-hw + 0.052, CLOCK.y, CLOCK.z], [0, 0, -1], [0, 1, 0], CLOCK.r * 2, CLOCK.r * 2, R_CLOCK, '#f3f0e4', textured);
   d.add([ix, 1.79, zf + 0.004], [1, 0, 0], [0, 1, 0], 0.56, 0.05, R_NAME, C.alu, textured);
   d.add([-DW / 2 - 0.5, 1.84, -0.084], [-1, 0, 0], [0, 1, 0], 0.2, 0.075, R_DOORNO, '#1f1f1f', textured);
   // printed sheet rising from the platen, leaning back; faces the operator (west)
@@ -534,9 +573,9 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
   applyLights(0);
 
   // clock second hand
-  const handGeo = new THREE.BoxGeometry(0.006, 0.16, 0.003); handGeo.translate(0, 0.055, 0);
+  const handGeo = new THREE.BoxGeometry(0.003, 0.17, 0.006); handGeo.translate(0, 0.06, 0);
   const handMat = new THREE.MeshBasicMaterial({ color: '#b3372c' });
-  const hand = new THREE.Mesh(handGeo, handMat); hand.position.set(CLOCK.x, CLOCK.y, -D + 0.064); hand.name = 'second-hand';
+  const hand = new THREE.Mesh(handGeo, handMat); hand.position.set(-hw + 0.064, CLOCK.y, CLOCK.z); hand.name = 'second-hand';
   group.add(hand);
 
   // stamp token hovering over the pedestal
@@ -553,7 +592,7 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
     const n = phone ? 1 : 2;
     for (let i = 0; i < n; i++) {
       const p = new THREE.PointLight('#fff2d8', 9, 14, 1.4);
-      p.position.set(0, H - 0.35, phone ? -D / 2 : fixtures[i]![1]);
+      p.position.set(0, H - 0.8, phone ? -D / 2 : fixtures[i]![1]);     // well below the ceiling: no blown-out hot spot above
       group.add(p);
     }
   }
@@ -574,14 +613,15 @@ export function buildBoelter3420(opts: Boelter3420Options): Boelter3420Room {
     door: { pos: [0, 0, 0], facing: 0, width: DW, height: DH },
     stats: countStats(group),
     setPlaqueText(text: string): void {
-      plaqueText = text;
+      plaqueText = String(text ?? '');
       if (atlas && !disposed) redrawTexture(atlas, drawAtlas);
     },
     setStampCollected(collected: boolean): void { token.visible = !collected; },
     update(_dt: number, time: number): void {
+      if (!Number.isFinite(time)) time = 0;          // bad clock: hold the t = 0 pose instead of writing NaN
       const tick = Math.floor(time * 20);
       if (tick !== lightTick) { lightTick = tick; applyLights(tick / 20); }
-      hand.rotation.z = -(Math.floor(time) % 60) * (Math.PI / 30);
+      hand.rotation.x = -(Math.floor(time) % 60) * (Math.PI / 30);
       if (token.visible) {
         token.rotation.y = time * 1.6;
         token.position.y = tokenY + Math.sin(time * 2.1) * 0.035;

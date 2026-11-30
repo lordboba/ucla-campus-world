@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import type { Building, XZ } from '../../../shared/types.ts';
 import type { LandmarkModel } from './types.ts';
-import { CHASE_PHASES, GeoBatch, canvasTexture, chaseLevel, distToRing, pointInRing, ringArea, type ModelStats } from './_rooms_util.ts';
+import { CHASE_PHASES, GeoBatch, canvasTexture, chaseLevel, distToRing, pointInRing, ringArea, sanitizeRing, type ModelStats } from './_rooms_util.ts';
 
 /** LandmarkModel + night glow control. `emissiveLevel` 0 = day, 1 = full night (sky module supplies darkness). */
 export interface TheaterModel extends LandmarkModel {
@@ -17,16 +17,35 @@ export interface TheaterModel extends LandmarkModel {
 /** Broxton Ave / Weyburn Ave intersection in zone 'ucla' coordinates (road node shared by both ways in world/ucla.json). */
 export const BROXTON_WEYBURN: XZ = [-279.4, 936.4];
 
-/** Finds the building by OSM id, then by name, then as the footprint nearest to `near` (within `maxDist`). */
-export function pickBuilding(buildings: Building[], id: string, nameRe: RegExp, near: XZ, maxDist = 40): Building | undefined {
+/**
+ * Finds the building by OSM id, then by name, then as the footprint containing `near` (or the nearest
+ * one within `maxDist` metres). `near` must be a point INSIDE the expected footprint, not a street
+ * corner: a corner is equally close to every building around the intersection.
+ */
+export function pickBuilding(buildings: Building[], id: string, nameRe: RegExp, near: XZ, maxDist = 8): Building | undefined {
   let b = buildings.find((x) => x.id === id) ?? buildings.find((x) => x.name !== undefined && nameRe.test(x.name));
   if (b || buildings.length === 0) return b;
   let best = maxDist;
   for (const x of buildings) {
+    if (!x.footprint || x.footprint.length < 3) continue;
     const d = pointInRing(near[0], near[1], x.footprint) ? 0 : distToRing(near[0], near[1], x.footprint);
     if (d < best) { best = d; b = x; }
   }
   return b;
+}
+
+/** `v` when it is a finite xz pair, otherwise `fallback`. */
+export function finiteXZ(v: XZ | undefined, fallback: XZ): XZ {
+  return v && Number.isFinite(v[0]) && Number.isFinite(v[1]) ? v : fallback;
+}
+
+/** The building with a cleaned footprint, or undefined when its footprint cannot be extruded. */
+export function usableBuilding(b: Building | undefined): Building | undefined {
+  if (!b) return undefined;
+  const ring = sanitizeRing(b.footprint);
+  if (!ring) return undefined;
+  const holes = b.holes?.map((h) => sanitizeRing(h, 0.01)).filter((h): h is XZ[] => h !== null);
+  return { ...b, footprint: ring, holes: holes && holes.length ? holes : undefined };
 }
 
 interface GlowEntry { mat: THREE.MeshLambertMaterial; day: number; night: number; phase: number; }
@@ -35,7 +54,17 @@ interface GlowEntry { mat: THREE.MeshLambertMaterial; day: number; night: number
 export class GlowSet {
   level = 0;
   private entries: GlowEntry[] = [];
-  private sprites: { mat: THREE.SpriteMaterial; night: number }[] = [];
+  private sprites: { sprite: THREE.Sprite; mat: THREE.SpriteMaterial; night: number }[] = [];
+  private lastTime = 0;
+
+  /** Clamps to 0..1 (NaN is ignored); returns true when the level changed. */
+  setLevel(v: number): boolean {
+    if (v !== v) return false;
+    const l = v < 0 ? 0 : v > 1 ? 1 : v;
+    if (l === this.level) return false;
+    this.level = l;
+    return true;
+  }
 
   /** `phase` >= 0 makes the material take part in the bulb chase. */
   material(color: THREE.ColorRepresentation, emissive: THREE.ColorRepresentation, day: number, night: number, phase = -1): THREE.MeshLambertMaterial {
@@ -55,11 +84,13 @@ export class GlowSet {
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false });
     const s = new THREE.Sprite(mat);
     s.position.set(x, y, z); s.scale.set(w, h, 1); s.visible = false;
-    this.sprites.push({ mat, night });
+    this.sprites.push({ sprite: s, mat, night });
     return s;
   }
 
+  /** Writes the emissive intensities for `time` (a non-finite time re-uses the last good one). No allocations. */
   apply(time: number): void {
+    if (Number.isFinite(time)) this.lastTime = time; else time = this.lastTime;
     const l = this.level;
     for (let i = 0; i < this.entries.length; i++) {
       const e = this.entries[i]!;
@@ -69,14 +100,12 @@ export class GlowSet {
     for (let i = 0; i < this.sprites.length; i++) {
       const s = this.sprites[i]!;
       s.mat.opacity = s.night * l;
+      s.sprite.visible = l > 0.02;
     }
   }
 
-  /** Call after apply() when the level changed: toggles halo visibility. */
-  syncSprites(root: THREE.Object3D): void {
-    const on = this.level > 0.02;
-    root.traverse((o) => { if ((o as THREE.Sprite).isSprite) o.visible = on; });
-  }
+  /** Re-applies at the last time passed to apply() (used by the emissiveLevel setter). */
+  refresh(): void { this.apply(this.lastTime); }
 }
 
 /** Three instanced bulb meshes (one per chase phase) from a flat xyz list; bulb i belongs to phase i % 3. */

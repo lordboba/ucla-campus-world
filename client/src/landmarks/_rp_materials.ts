@@ -9,7 +9,7 @@ export const RP_MAT_KEYS: RPMatKey[] = ['brick', 'band', 'stone', 'tile', 'glass
 
 /** Flat colours used by the far LOD (and as the average colour of each texture). */
 export const RP_COLORS: Record<RPMatKey, number> = {
-  brick: 0xa9573c, band: 0xb8765a, stone: 0xdccdaa, tile: 0xb25f3a, glass: 0x1c2630, shadow: 0x3a2a22, corbel: 0xc49a78,
+  brick: 0xb5664a, band: 0xbd7d62, stone: 0xdccdaa, tile: 0xb25f3a, glass: 0x1c2630, shadow: 0x3a2a22, corbel: 0xc49a78,
 };
 
 export interface RPMaterials {
@@ -134,6 +134,7 @@ function makeTexture(size: number, shader: Shader, metresPerTile: number, anisot
  * the caller then owns it and must dispose() it.
  */
 export function createRPMaterials(quality: QualityPreset): RPMaterials {
+  let disposed = false;
   const aniso = quality === 'phone' ? 1 : quality === 'laptop' ? 4 : 8;
   const size = quality === 'phone' ? 64 : 128;
   // the brick/tile shaders are authored on a 128 px grid; at 64 px sample every other texel
@@ -155,7 +156,8 @@ export function createRPMaterials(quality: QualityPreset): RPMaterials {
     stone: lit(tex.stone, 0xffffff, 0.85),
     tile: lit(tex.tile, 0xffffff, 0.8),
     corbel: lit(tex.corbel, 0xffffff, 0.9),
-    glass: lit(null, RP_COLORS.glass, 0.25, 0.35),
+    // dark blue-grey, non-metallic: a metallic surface without an environment map renders as a pure black hole
+    glass: lit(null, 0x2a3846, 0.3),
     shadow: lit(null, RP_COLORS.shadow, 1),
   };
   byKey.tile.side = THREE.DoubleSide;   // eave overhangs are seen from below
@@ -165,6 +167,8 @@ export function createRPMaterials(quality: QualityPreset): RPMaterials {
   return {
     byKey, low,
     dispose() {
+      if (disposed) return;
+      disposed = true;
       for (const t of Object.values(tex)) t.dispose();
       for (const k of RP_MAT_KEYS) byKey[k].dispose();
       low.dispose();

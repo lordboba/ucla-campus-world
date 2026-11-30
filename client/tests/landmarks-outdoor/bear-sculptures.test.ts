@@ -144,3 +144,34 @@ describe('sculpture placeholders', () => {
     a.dispose(); b.dispose();
   });
 });
+
+describe('public API', () => {
+  it('exposes the five factories and they all satisfy the LandmarkModel contract', async () => {
+    const api = await import('../../src/landmarks/_outdoor_index.ts');
+    expect(api.OUTDOOR_LANDMARK_FACTORIES).toHaveLength(5);
+    expect(api.OUTDOOR_LANDMARK_POI_IDS).toHaveLength(4);
+    const ids = new Set<string>();
+    for (const f of api.OUTDOOR_LANDMARK_FACTORIES) {
+      const m = f(input('phone'));
+      ids.add(m.id);
+      expect(m.name.length).toBeGreaterThan(3);
+      expect(m.group.children.length).toBeGreaterThan(0);
+      expect(m.lowGroup.children.length).toBeGreaterThan(0);
+      expect(m.lodDistance).toBeGreaterThan(50);
+      expect(m.replaces).toEqual([]);
+      expect(m.plaque.pos).toHaveLength(3);
+      expect(Number.isFinite(m.plaque.facing)).toBe(true);
+      for (const s of m.solids) { expect(s.ring.length).toBeGreaterThanOrEqual(3); expect(s.top).toBeGreaterThan(s.bottom); }
+      for (const g of m.grapplePoints) for (const v of g) expect(Number.isFinite(v)).toBe(true);
+      // every vertex is finite
+      m.group.traverse((o) => {
+        const geo = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+        if (!geo) return;
+        const p = geo.getAttribute('position');
+        for (let i = 0; i < p.count; i += 7) expect(Number.isFinite(p.getX(i) + p.getY(i) + p.getZ(i))).toBe(true);
+      });
+      m.dispose();
+    }
+    expect(ids.size).toBe(5);
+  });
+});

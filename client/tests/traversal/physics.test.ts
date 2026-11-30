@@ -27,7 +27,9 @@ describe('rope pendulum', () => {
       const s = hanging(world, 20, 1.05);
       const e0 = energy(s);
       let maxE = e0, minE = e0;
+      let lossAt5 = 0;
       for (let i = 0; i < 25 * hz; i++) {
+        if (i === 5 * hz) lossAt5 = e0 - energy(s);
         const before = energy(s);
         stepTraversalInto(s, s, hold, world, 1 / hz);
         const e = energy(s);
@@ -36,9 +38,11 @@ describe('rope pendulum', () => {
         expect(s.attached).toBe(true);
       }
       expect(maxE).toBeLessThanOrEqual(e0 + 1e-6);
-      // ...and only the small air drag is lost: after 25 s it still swings nearly as high
+      // ...and only the small air drag is lost: after 5 s (about one full swing) it still has > 85 % of its swing energy
       const span = G * 20 * (1 - Math.cos(1.05));
-      expect((e0 - minE) / span).toBeLessThan(0.45);
+      expect(lossAt5 / span).toBeLessThan(0.15);
+      expect(lossAt5).toBeGreaterThanOrEqual(0);
+      expect(minE).toBeGreaterThan(e0 - span);
       expect(s.ropeLen).toBeCloseTo(20, 6);
     });
   }

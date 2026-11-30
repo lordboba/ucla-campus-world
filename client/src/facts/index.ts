@@ -25,12 +25,14 @@
 //     exteriorScene.scene.add(markers.object);                     // 2 draw calls, disposed by the next enterZone()
 //     for (const it of facts.interactables(OWNER)) game.interactions.add(it);
 //   }
+//   const refreshPrompt = (placeId) => {                           // prompts carry "(1/2 found)" / "Re-read"
+//     const fresh = facts.markers?.interactable(placeId, OWNER);
+//     if (fresh) game.interactions.add(fresh);                     // add() replaces the entry with the same id
+//   };
 //   game.bus.on('interact', (ev) => {
-//     if (ev.target.kind !== 'fact') return;
-//     if (facts.handleInteract(ev.target)) ev.handled = true;
-//     const fresh = facts.markers?.interactable((ev.target.data as { placeId: string }).placeId, OWNER);
-//     if (fresh) game.interactions.add(fresh);                     // refreshes the "(1/2 found)" prompt
+//     if (ev.target.kind === 'fact' && facts.handleInteract(ev.target)) ev.handled = true;
 //   });
+//   // ... and pass  onDiscover: (fs) => fs.forEach((f) => refreshPrompt(f.placeId))  in the options above
 //   game.addSystem((dt) => {
 //     const s = game.state;                                        // outdoors = not inside a building
 //     facts.update(dt, s.pos[0], s.pos[2], s.interior === null);

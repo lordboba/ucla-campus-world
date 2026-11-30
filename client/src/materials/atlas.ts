@@ -9,15 +9,19 @@
 // with u in [0,1) mapped onto the inner square is seamless under bilinear filtering: the texel just past the
 // right edge of the interior is column 0 again.
 //
-// Mip level k is a box filter over aligned 2^k blocks. Cells and gutters are aligned to powers of two, so for
-// k <= log2(gutterPx) a block never straddles a cell boundary and every texel a bilinear/trilinear tap can reach
-// from inside the interior still contains only this tile's (wrapped) content. The shader therefore
+// Mip level k is a box filter over aligned 2^k blocks, and cells / gutters are aligned to powers of two, so a
+// block of level k <= log2(cellPx) never straddles a cell boundary. A bilinear tap at level k reads the two
+// blocks whose centres bracket the sample; for a sample inside the interior (>= gutterPx from the cell edge) both
+// blocks lie inside the cell as long as 2^(k-1) <= gutterPx. Hence `maxLod = log2(gutterPx) + 1` is the
+// highest level that can never pull in a neighbouring tile. The shader therefore
 //   1. takes derivatives of the CONTINUOUS metre-space UV (never of fract()), so there is no seam line where
 //      the tile wraps or where neighbouring pixels pick different tiles,
-//   2. samples with textureGrad and scales the gradients so the selected level never exceeds
-//      `maxLod = log2(gutterPx)` (anisotropic filtering keeps working),
-//   3. cross-fades to the tile's average colour / roughness (uniform arrays, computed here) over the last mip
-//      before maxLod, so far-away surfaces converge to a flat colour instead of shimmering or bleeding.
+//   2. samples with textureGrad and scales both gradients so the longer one never exceeds 2^maxLod texels
+//      (= 2 * gutterPx): the selected level is then <= maxLod and anisotropic taps, which spread along the long
+//      axis, stay within +-gutterPx of the sample, i.e. inside the wrapped gutter,
+//   3. cross-fades to the tile's average colour / roughness (uniform arrays, computed here) over the last
+//      two octaves before that limit, so far-away or grazing surfaces converge to a flat colour instead of
+//      shimmering (the clamped filter would under-sample) or bleeding.
 
 import { TILE_COUNT, TILES, createTileSample, sampleTile } from './tiles.ts';
 
@@ -30,7 +34,7 @@ export interface AtlasLayout {
   cellPx: number;
   gutterPx: number;
   innerPx: number;
-  /** Highest mip level that is free of cross-tile bleeding. */
+  /** Highest mip level that is free of cross-tile bleeding: log2(gutterPx) + 1. */
   maxLod: number;
 }
 
@@ -38,7 +42,7 @@ export function atlasLayout(size: number): AtlasLayout {
   if (size < 64 || (size & (size - 1)) !== 0) throw new Error(`atlas size must be a power of two >= 64, got ${size}`);
   const cellPx = size / ATLAS_CELLS;
   const gutterPx = cellPx / 16;
-  return { size, cells: ATLAS_CELLS, cellPx, gutterPx, innerPx: cellPx - 2 * gutterPx, maxLod: Math.log2(gutterPx) };
+  return { size, cells: ATLAS_CELLS, cellPx, gutterPx, innerPx: cellPx - 2 * gutterPx, maxLod: Math.log2(gutterPx) + 1 };
 }
 
 /** Atlas size for a quality preset: 1024 on phones, 2048 otherwise. */
@@ -173,4 +177,58 @@ export async function generateAtlasPixelsAsync(size: number, withNormal = true, 
     await new Promise<void>((resolve) => setTimeout(resolve, 0));
   }
   return px;
+}
+
+// sRGB <-> linear lookup tables for gamma-correct mip generation.
+let decodeLut: Float32Array | null = null;
+let encodeLut: Uint8Array | null = null;
+const ENCODE_N = 4096;
+function luts(): { dec: Float32Array; enc: Uint8Array } {
+  if (!decodeLut || !encodeLut) {
+    decodeLut = new Float32Array(256);
+    for (let i = 0; i < 256; i++) decodeLut[i] = srgbToLinear(i / 255);
+    encodeLut = new Uint8Array(ENCODE_N + 1);
+    for (let i = 0; i <= ENCODE_N; i++) {
+      const c = i / ENCODE_N;
+      encodeLut[i] = Math.round((c <= 0.0031308 ? c * 12.92 : 1.055 * Math.pow(c, 1 / 2.4) - 0.055) * 255);
+    }
+  }
+  return { dec: decodeLut, enc: encodeLut };
+}
+
+/**
+ * Full mip chain of a square RGBA8 image by aligned 2 x 2 box filtering: element 0 is `base` itself, the last
+ * is 1 x 1. With `srgb` the RGB channels are averaged in linear light (alpha always linearly).
+ *
+ * The atlas builds its own mips instead of relying on gl.generateMipmap because the bleed-free guarantee
+ * (see the header) needs an ALIGNED box filter, and because drivers differ on whether sRGB textures are
+ * averaged in linear light: the far-distance fade target (`avgColor`) is a linear mean and must match.
+ */
+export function buildMipChain(base: Uint8Array, size: number, srgb: boolean): Uint8Array[] {
+  const { dec, enc } = luts();
+  const out: Uint8Array[] = [base];
+  let src = base, n = size;
+  while (n > 1) {
+    const m = n >> 1;
+    const dst = new Uint8Array(m * m * 4);
+    for (let y = 0; y < m; y++) {
+      const r0 = (2 * y) * n * 4, r1 = r0 + n * 4;
+      for (let x = 0; x < m; x++) {
+        const a = r0 + x * 8, b = a + 4, c = r1 + x * 8, d = c + 4, o = (y * m + x) * 4;
+        if (srgb) {
+          dst[o] = enc[((dec[src[a]] + dec[src[b]] + dec[src[c]] + dec[src[d]]) * (ENCODE_N / 4) + 0.5) | 0];
+          dst[o + 1] = enc[((dec[src[a + 1]] + dec[src[b + 1]] + dec[src[c + 1]] + dec[src[d + 1]]) * (ENCODE_N / 4) + 0.5) | 0];
+          dst[o + 2] = enc[((dec[src[a + 2]] + dec[src[b + 2]] + dec[src[c + 2]] + dec[src[d + 2]]) * (ENCODE_N / 4) + 0.5) | 0];
+        } else {
+          dst[o] = (src[a] + src[b] + src[c] + src[d] + 2) >> 2;
+          dst[o + 1] = (src[a + 1] + src[b + 1] + src[c + 1] + src[d + 1] + 2) >> 2;
+          dst[o + 2] = (src[a + 2] + src[b + 2] + src[c + 2] + src[d + 2] + 2) >> 2;
+        }
+        dst[o + 3] = (src[a + 3] + src[b + 3] + src[c + 3] + src[d + 3] + 2) >> 2;
+      }
+    }
+    out.push(dst);
+    src = dst; n = m;
+  }
+  return out;
 }

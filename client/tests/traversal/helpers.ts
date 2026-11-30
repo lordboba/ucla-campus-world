@@ -1,27 +1,29 @@
 // Test helpers: load the real zone + terrain from client/public/world and build the traversal world.
-// @ts-expect-error node built-ins: the client tsconfig has no node types (vitest runs these in node)
-import { readFileSync } from 'node:fs';
-// @ts-expect-error see above
-import { fileURLToPath } from 'node:url';
 import type { TerrainFile, Zone } from '../../../shared/types.ts';
 import { Heightfield } from '../../../shared/terrain.ts';
 import { buildAnchorIndex } from '../../src/traversal/world.ts';
 import type { TraversalWorldIndex } from '../../src/traversal/world.ts';
 import type { Anchor, Prism, TraversalWorld } from '../../src/traversal/types.ts';
 
-const dir = fileURLToPath(new URL('../../public/world/', import.meta.url));
+// Node built-ins are loaded dynamically: the client tsconfig has no node types (vitest runs these tests in node).
+interface NodeFs { readFileSync(path: string, enc?: string): unknown; }
+const nodeFs = (await import(/* @vite-ignore */ ['node', 'fs'].join(':'))) as NodeFs;
+const nodeUrl = (await import(/* @vite-ignore */ ['node', 'url'].join(':'))) as { fileURLToPath(u: URL): string };
+const readText = (path: string): string => nodeFs.readFileSync(path, 'utf8') as string;
+const readBytes = (path: string): Uint8Array => nodeFs.readFileSync(path) as Uint8Array;
+const dir = nodeUrl.fileURLToPath(new URL('../../public/world/', import.meta.url));
 
 export interface RealWorld { zone: Zone; world: TraversalWorldIndex; terrain: Heightfield | null; }
 let cached: RealWorld | null = null;
 
 export function loadRealWorld(): RealWorld {
   if (cached) return cached;
-  const zone = JSON.parse(readFileSync(dir + 'ucla.json', 'utf8')) as Zone;
+  const zone = JSON.parse(readText(dir + 'ucla.json')) as Zone;
   let terrain: Heightfield | null = null;
   let file: TerrainFile | null = null;
   try {
-    file = JSON.parse(readFileSync(dir + 'terrain-ucla.json', 'utf8')) as TerrainFile;
-    const bin = readFileSync(dir + 'terrain-ucla.bin');
+    file = JSON.parse(readText(dir + 'terrain-ucla.json')) as TerrainFile;
+    const bin = readBytes(dir + 'terrain-ucla.bin');
     terrain = new Heightfield(file.meta, new Uint16Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength)));
   } catch { terrain = null; file = null; }
   const hf = terrain, bg = file?.buildingGround;

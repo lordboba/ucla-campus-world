@@ -15,22 +15,23 @@ export const BEAR_AUTHORED_X: readonly [number, number] = [-1.59, 1.915];
 
 // body stations: x, centre y, half width, radius up, radius down, squareness (2 = ellipse, >2 = boxier)
 const BODY: ReadonlyArray<readonly [number, number, number, number, number, number]> = [
-  [-1.50, 1.08, 0.05, 0.05, 0.05, 2.0],
-  [-1.44, 1.06, 0.26, 0.28, 0.30, 2.2],
-  [-1.28, 1.05, 0.40, 0.44, 0.46, 2.4],
+  [-1.53, 1.07, 0.04, 0.04, 0.04, 2.0],
+  [-1.50, 1.07, 0.17, 0.19, 0.21, 2.1],
+  [-1.42, 1.06, 0.30, 0.33, 0.36, 2.2],
+  [-1.27, 1.05, 0.41, 0.45, 0.46, 2.4],
   [-1.00, 1.06, 0.47, 0.52, 0.50, 2.5],   // rump
   [-0.62, 1.08, 0.48, 0.50, 0.50, 2.4],
   [-0.20, 1.09, 0.47, 0.48, 0.47, 2.3],   // belly / waist
   [0.18, 1.12, 0.47, 0.55, 0.49, 2.3],
   [0.50, 1.17, 0.46, 0.66, 0.52, 2.2],    // shoulder hump (top = 1.83)
   [0.76, 1.14, 0.42, 0.55, 0.50, 2.2],
-  [0.98, 1.07, 0.36, 0.42, 0.44, 2.1],    // neck
-  [1.16, 1.01, 0.33, 0.36, 0.37, 2.2],
-  [1.32, 0.97, 0.32, 0.34, 0.32, 2.4],    // skull
-  [1.46, 0.94, 0.28, 0.29, 0.28, 2.3],    // brow
-  [1.56, 0.87, 0.17, 0.17, 0.19, 2.2],    // stop -> muzzle
-  [1.74, 0.84, 0.14, 0.13, 0.15, 2.3],
-  [1.84, 0.84, 0.11, 0.10, 0.11, 2.2],
+  [0.98, 1.07, 0.37, 0.42, 0.44, 2.1],    // neck
+  [1.16, 1.01, 0.36, 0.37, 0.37, 2.3],
+  [1.32, 0.97, 0.36, 0.35, 0.33, 2.5],    // broad skull
+  [1.46, 0.94, 0.31, 0.29, 0.29, 2.4],    // brow
+  [1.56, 0.87, 0.20, 0.17, 0.20, 2.3],    // stop -> muzzle
+  [1.74, 0.84, 0.16, 0.13, 0.16, 2.4],
+  [1.84, 0.84, 0.125, 0.10, 0.12, 2.3],
   [1.87, 0.84, 0.03, 0.03, 0.03, 2.0],
 ];
 
@@ -83,7 +84,7 @@ function loftLimb(path: ReadonlyArray<LimbPt>, z: number, n: number): THREE.Buff
     const nx = -ty, ny = tx;
     for (let k = 0; k < n; k++) {
       const a = (k / n) * Math.PI * 2;
-      const c = Math.cos(a) * p[2], s = Math.sin(a) * p[3];
+      const c = Math.cos(a) * p[2] * 1.1, s = Math.sin(a) * p[3] * 1.12;
       pos.push(p[0] + nx * c, p[1] + ny * c, z + s);
     }
   }
@@ -108,7 +109,7 @@ export function addBear(mesh: OutdoorMesh, quality: QualityPreset, matrix: THREE
   const before = mesh.triangleCount;
   const n = byQuality(quality, 8, 10, 14);
   const ln = byQuality(quality, 6, 7, 9);
-  const dark = new THREE.Color(PAL.bronzeDark), mid = new THREE.Color(PAL.bronze), hi = new THREE.Color(0xb98244), pat = new THREE.Color(PAL.patina);
+  const dark = new THREE.Color(0x6e4726), mid = new THREE.Color(0xa06c36), hi = new THREE.Color(0xd09a55), pat = new THREE.Color(PAL.patina);
   const inv = new THREE.Matrix4().copy(matrix).invert();
   const lp = new THREE.Vector3();
   // bronze with darker undersides, a little green patina in the hollows and rubbed-bright high points
@@ -157,13 +158,12 @@ export function addBear(mesh: OutdoorMesh, quality: QualityPreset, matrix: THREE
   paw(-1.31, 0.14, zh, 0.24, -0.3);
   // head details
   for (const side of [1, -1]) {
-    ellipsoid(1.25, 1.31, side * 0.24, 0.07, 0.115, 0.105, 1, -0.25);             // ears
-    ellipsoid(1.50, 1.02, side * 0.2, 0.03, 0.035, 0.03, 0, 0, PAL.bronzeDark, true); // eyes
-    ellipsoid(1.43, 0.84, side * 0.21, 0.16, 0.17, 0.1, 1, 0.3);                   // cheeks / jaw
+    ellipsoid(1.27, 1.31, side * 0.28, 0.07, 0.13, 0.12, 1, -0.25);               // ears
+    ellipsoid(1.515, 1.01, side * 0.2, 0.03, 0.035, 0.03, 0, 0, 0x2e1c0e, true);   // eyes
   }
   ellipsoid(1.86, 0.88, 0, 0.055, 0.05, 0.075, 1, 0, 0x3a2412, true);              // nose
   ellipsoid(1.70, 0.745, 0, 0.15, 0.05, 0.1, 1, 0.08);                             // lower jaw
-  ellipsoid(-1.50, 1.20, 0, 0.09, 0.1, 0.1, 0);                                    // tail
+  ellipsoid(-1.53, 1.22, 0, 0.05, 0.065, 0.07, 1);                                  // tail
   return { triangles: mesh.triangleCount - before };
 }
 

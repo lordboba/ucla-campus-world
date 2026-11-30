@@ -4,13 +4,13 @@
 import type { DormDoor, DormFloor, DormFurniture, DormFurnitureKind, DormRect, DormRoom } from './types.ts';
 import { WALL_T } from './types.ts';
 import { FURNITURE } from './furnitureKinds.ts';
-import { OPPOSITE, doorKeepout, doorSide, doorsOfRoom, furnitureRect, hashInts, mulberry32, r3, rectsOverlap } from './geom.ts';
+import { OPPOSITE, doorKeepouts, doorSide, doorsOfRoom, furnitureRect, hashInts, mulberry32, r3, rectsOverlap } from './geom.ts';
 import type { Side } from './geom.ts';
 import { roomWalkable } from './validate.ts';
 
 const INSET = WALL_T / 2 + 0.03;
 const GAP = 0.04;
-const STEP = 0.15;
+const STEP = 0.05;
 const ROT: Record<Side, number> = { N: Math.PI, S: 0, W: -Math.PI / 2, E: Math.PI / 2 };
 
 interface PlaceOpts {
@@ -184,6 +184,18 @@ function freeWallsFirst(room: DormRoom, doors: DormDoor[]): Side[] {
   return (['N', 'S', 'W', 'E'] as Side[]).sort((a, b) => count[a] - count[b] || len(b) - len(a) || a.localeCompare(b));
 }
 
+/** Walls without any door (falls back to all walls, least doors first). */
+function doorFreeWalls(room: DormRoom, doors: DormDoor[]): Side[] {
+  const used = new Set(doors.map((d) => doorSide(room, d)));
+  const out = freeWallsFirst(room, doors).filter((s) => !used.has(s));
+  if (!out.length) return freeWallsFirst(room, doors);
+  // equal-length candidates: prefer the wall farthest from the room's first door
+  const d0 = doors[0], r = room.rect;
+  const dist = (s: Side): number => (!d0 ? 0 : s === 'N' ? d0.z - r.z0 : s === 'S' ? r.z1 - d0.z : s === 'W' ? d0.x - r.x0 : r.x1 - d0.x);
+  const len = (s: Side): number => (s === 'N' || s === 'S' ? r.x1 - r.x0 : r.z1 - r.z0);
+  return out.sort((a, b) => len(b) - len(a) || dist(b) - dist(a) || a.localeCompare(b));
+}
+
 function fillWall(p: Placer, side: Side, kind: DormFurnitureKind, max: number, from: 'start' | 'end' = 'start', o: PlaceOpts = {}): number {
   let n = 0;
   while (n < max && p.wall(side, kind, { ...o, from })) n++;
@@ -226,31 +238,46 @@ function furnishRoom(p: Placer, room: DormRoom, doors: DormDoor[], main: DormDoo
       break;
     }
     case 'living': {
-      const sofa = p.wall(o.left, 'sofa', { from: 'center' }) ?? p.walls(all, 'sofa', { from: 'center' });
-      if (sofa) p.spot('coffee-table', sofa.x - Math.sin(sofa.rot) * 1.15, sofa.z - Math.cos(sofa.rot) * 1.15, sofa.rot);
-      p.wall(o.right, 'tv-stand', sofa ? { at: o.right === 'N' || o.right === 'S' ? sofa.x : sofa.z } : { from: 'center' }) ?? p.walls(all, 'tv-stand', { from: 'center' });
+      const df = doorFreeWalls(room, doors);
+      const sides: Side[] = [o.left, o.right];
+      const sofaSide = sides.find((sd) => df.includes(sd)) ?? df[0];
+      const horiz = sofaSide === 'N' || sofaSide === 'S';
+      const sofa = p.wall(sofaSide, 'sofa', { from: 'center' }) ?? p.walls(all, 'sofa', { from: 'center' });
+      if (sofa) {
+        p.spot('coffee-table', sofa.x - Math.sin(sofa.rot) * 1.15, sofa.z - Math.cos(sofa.rot) * 1.15, sofa.rot);
+        const at = horiz ? sofa.x : sofa.z;
+        const opp = OPPOSITE[sofaSide];
+        const span = horiz ? D : W;
+        // TV opposite the sofa when that wall is free and close enough, otherwise on a wall next to it
+        void ((span <= 5.5 ? p.wall(opp, 'tv-stand', { at, reach: 0.9 }) : null)
+          ?? p.wall(o.front, 'tv-stand', { from: sofaSide === o.left ? o.toFront === 'start' ? 'start' : 'start' : 'end' })
+          ?? p.walls([o.back, opp], 'tv-stand', { from: 'center' }));
+      }
       if (ctx.hasKitchen(room)) {
-        void (p.spot('dinette', cx + (o.left === 'W' ? 0.9 : 0), cz + (o.left === 'N' ? 0.9 : 0), 0)
-          ?? p.spot('dinette', cx, cz, 0) ?? p.walls(all, 'dinette', { from: 'center', off: 0.1 }));
+        const awayX = sofaSide === 'W' ? 0.25 : sofaSide === 'E' ? -0.25 : 0;
+        for (const fr of [0.5 - awayX * 1.2, 0.5, 0.35, 0.65]) {
+          if (p.spot('dinette', r.x0 + W * (0.5 - awayX * 1.4) , r.z0 + D * fr, 0) ?? p.spot('dinette', r.x0 + W * fr, cz, 0)) break;
+        }
       } else {
-        p.walls([o.back, o.front, o.right], 'armchair', { from: 'center' });
+        p.walls([o.back, o.front, OPPOSITE[sofaSide]], 'armchair', { from: 'center' });
         p.walls(all, 'desk', { from: 'end' });
       }
       p.walls([o.back, o.front, o.right, o.left], 'bookshelf', { from: 'start' });
       p.walls([o.front, o.back], 'plant', { from: 'end' });
       p.spot('rug', cx, cz, 0, { w: Math.min(2.6, W - 2), d: Math.min(1.8, D - 2) });
-      p.wall(o.left, 'poster', { from: 'center' });
+      p.wall(sofaSide, 'poster', { from: 'center' });
       break;
     }
     case 'kitchen': {
-      const run = free[0];
+      const kf = doorFreeWalls(room, doors);
+      const run = kf[0];
       const sw = W * D < 9 ? 0.7 : undefined;
-      p.wall(run, 'fridge-tall', { from: 'start' }) ?? p.walls(free, 'fridge-tall', { from: 'end' });
-      p.wall(run, 'stove', { from: 'start' }) ?? p.walls(free, 'stove', { from: 'start' });
-      p.wall(run, 'kitchen-sink', { from: 'start', w: sw }) ?? p.walls(free, 'kitchen-sink', { from: 'start', w: sw });
+      p.wall(run, 'fridge-tall', { from: 'start' }) ?? p.walls(kf, 'fridge-tall', { from: 'end' });
+      p.wall(run, 'stove', { from: 'start' }) ?? p.walls(kf, 'stove', { from: 'start' });
+      p.wall(run, 'kitchen-sink', { from: 'start', w: sw }) ?? p.walls(kf, 'kitchen-sink', { from: 'start', w: sw });
       fillWall(p, run, 'kitchen-counter', 3, 'start');
-      fillWall(p, free[1], 'kitchen-counter', 2, 'start');
-      p.walls(free, 'bin', { from: 'end' });
+      if (kf[1]) fillWall(p, kf[1], 'kitchen-counter', 2, 'start');
+      p.walls(kf, 'bin', { from: 'end' });
       break;
     }
     case 'kitchen-back': {
@@ -393,7 +420,7 @@ export function furnishFloor(floor: DormFloor, ctx: FurnishCtx): void {
     const doors = doorsOfRoom(floor, room.id);
     const main = doors.find((d) => d.b === room.id) ?? doors[0];
     const variant = hashInts(ctx.seed, floor.index, room.number ?? 0, idx);
-    const p = new Placer(room, doors.map((d) => doorKeepout(room, d)), mulberry32(variant));
+    const p = new Placer(room, doors.flatMap((d) => doorKeepouts(room, d)), mulberry32(variant));
     furnishRoom(p, room, doors, main, ctx, variant >>> 8);
     room.furniture = p.items;
     // Safety net: if decor ended up pinching the way between two doors, drop decor until it is clear.

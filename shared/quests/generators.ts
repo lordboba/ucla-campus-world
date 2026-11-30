@@ -28,6 +28,12 @@ function guarded<T>(name: string, body: () => T | { quest: null; reason: string 
   try { return body(); } catch (e) { return fail(`${name}: data could not be used (${e instanceof Error ? e.message : 'unknown error'})`); }
 }
 const SEC = 1000;
+/** Integer option clamped to [lo, hi]; anything non-finite falls back to the default. */
+const intOpt = (v: number | undefined, def: number, lo: number, hi: number): number =>
+  Math.max(lo, Math.min(hi, Math.floor(typeof v === 'number' && Number.isFinite(v) ? v : def)));
+/** Time-generosity factor: finite and at least 1 (never tighter than a real walk), else the default. */
+const factorOpt = (v: number | undefined, def = 2.2): number => (typeof v === 'number' && Number.isFinite(v) && v >= 1 ? Math.min(v, 10) : def);
+const xzOpt = (v: XZ | undefined): XZ | undefined => (Array.isArray(v) && Number.isFinite(v[0]) && Number.isFinite(v[1]) ? v : undefined);
 
 // ---------------- First Day Schedule ----------------
 /** Department flavour by registrar building code. Flavour only: no real course numbers are ever produced. */
@@ -60,21 +66,21 @@ export interface FirstDayOptions { stops?: number; startPos?: XZ; generosity?: n
 export function generateFirstDay(data: QuestData, seed: number, opts: FirstDayOptions = {}): GenResult {
   return guarded('first-day', () => {
     const idx = indexQuestData(data);
-    const stops = Math.max(2, Math.min(8, Math.floor(opts.stops ?? 4)));
+    const stops = intOpt(opts.stops, 4, 2, 8);
     const buildingIds = [...idx.roomsByBuilding.keys()];
     if (!idx.ucla || buildingIds.length < stops) return fail(`first-day: need classrooms in at least ${stops} on-campus buildings, found ${buildingIds.length}`);
     const rng = mulberry32(seed);
-    const factor = opts.generosity ?? 2.2;
+    const factor = factorOpt(opts.generosity);
     const chosen: Classroom[] = [];
     const used = new Set<string>();
-    let prev: XZ = opts.startPos ?? idx.ucla.spawn ?? entranceOf(idx.buildings.get(buildingIds[0]!)!);
+    let prev: XZ = xzOpt(opts.startPos) ?? xzOpt(idx.ucla.spawn) ?? entranceOf(idx.buildings.get(buildingIds[0]!)!);
     const objectives: QuestObjective[] = [];
     for (let i = 0; i < stops; i++) {
       const free = buildingIds.filter((id) => !used.has(id));
       const from = prev;
       const comfy = i === 0 ? free : free.filter((id) => {
         const d = distXZ(from, entranceOf(idx.buildings.get(id)!));
-        return d >= 120 && d <= 900;
+        return d >= 120 && d <= 600;
       });
       const bid = pick(rng, comfy.length > 0 ? comfy : free);
       used.add(bid);
@@ -107,7 +113,10 @@ export function generatePhotoHunt(data: QuestData, seed: number, opts: PhotoHunt
     const room = pick(rng, withPhotos);
     const photo = pick(rng, room.photos);
     const b = idx.buildings.get(room.osmBuildingId!)!;
-    const d = opts.hintDelaysMs ?? [45 * SEC, 120 * SEC, 210 * SEC];
+    const dflt: [number, number, number] = [45 * SEC, 120 * SEC, 210 * SEC];
+    const given = opts.hintDelaysMs;
+    // hints must unlock in order (area -> building -> floor): the reducer walks them front to back
+    const d = Array.isArray(given) && given.length === 3 && given.every((v, i) => Number.isFinite(v) && v >= 0 && (i === 0 || v >= given[i - 1]!)) ? given : dflt;
     const hints: PhotoHint[] = [
       { afterMs: d[0], level: 'area', text: `It is somewhere in ${campusArea(b.centroid)}.` },
       { afterMs: d[1], level: 'building', text: `The room is in ${room.buildingName}.` },
@@ -161,23 +170,31 @@ export function generateFinalsDelivery(data: QuestData, seed: number, opts: Deli
       return true;
     });
     if (sources.length === 0) return fail('finals-delivery: no cafe or library POI in zone ucla');
+    // prefer counters with a classroom building of another building within a short walk (keeps village cafes from causing marathons)
+    const doors = [...idx.roomsByBuilding.keys()].map((id) => ({ id, pos: entranceOf(idx.buildings.get(id)!) }));
+    const central = sources.filter((p) => doors.some((d) => d.id !== p.buildingId && distXZ(d.pos, p.pos) >= 100 && distXZ(d.pos, p.pos) <= 450));
+    if (central.length >= 3) sources.splice(0, sources.length, ...central);
     if (idx.roomsByBuilding.size < 2) return fail('finals-delivery: need classrooms in at least 2 buildings');
     const rng = mulberry32(seed);
-    const count = Math.max(1, Math.min(6, Math.floor(opts.deliveries ?? 3), sources.length));
-    const factor = opts.generosity ?? 2.2;
-    const picked = shuffled(rng, sources).slice(0, count);
+    const count = Math.min(intOpt(opts.deliveries, 3, 1, 6), sources.length);
+    const factor = factorOpt(opts.generosity);
+    const pool = sources.slice();
     const usedRooms = new Set<string>();
     const objectives: QuestObjective[] = [];
     let total = 90 * SEC; // getting to the first counter from wherever the player is
     let prev: XZ | null = null;
-    for (let i = 0; i < picked.length; i++) {
-      const src = picked[i]!;
+    for (let i = 0; i < count; i++) {
+      // route variety without marathon legs: the next counter is one of the 8 nearest to the last drop-off
+      const from = prev;
+      const near = from === null ? pool : pool.slice().sort((a, b) => distXZ(a.pos, from) - distXZ(b.pos, from) || (a.id < b.id ? -1 : 1)).slice(0, 8);
+      const src = pick(rng, near);
+      pool.splice(pool.indexOf(src), 1);
       const pickup = poiTarget(src, idx);
       const candidates = idx.rooms.filter((c) => c.osmBuildingId !== src.buildingId && !usedRooms.has(c.id));
       if (candidates.length === 0) return fail('finals-delivery: no classroom outside the pickup building');
       const comfy = candidates.filter((c) => {
         const d = distXZ(pickup.place.pos, entranceOf(idx.buildings.get(c.osmBuildingId!)!));
-        return d >= 100 && d <= 750;
+        return d >= 100 && d <= 450;
       });
       const room = pick(rng, comfy.length > 0 ? comfy : candidates);
       usedRooms.add(room.id);
@@ -221,7 +238,7 @@ export function generateGameDay(data: QuestData, seed: number, opts: GameDayOpti
     if (sections.length === 0) return fail('game-day: no seat sections were supplied (pass QuestData.seatSections from the Rose Bowl model)');
     const rng = mulberry32(seed);
     const section = pick(rng, sections);
-    const n = Math.max(1, Math.min(8, Math.floor(opts.kicks ?? 4)));
+    const n = intOpt(opts.kicks, 4, 1, 8);
     const posts: NonNullable<QuestData['goalPosts']> = data.goalPosts ?? KICK.defaultGoal;
     const kicks: KickSetup[] = [];
     for (let i = 0; i < n; i++) {
@@ -257,6 +274,9 @@ export function dormRoomFloor(room: string): number { const n = parseInt(room, 1
 
 export interface MoveInOptions {
   boxes?: number;
+  /** Highest two-digit room index used when `roomNumbers` is not given (default 4: client/src/dorms generates
+   *  at least 4 units numbered floor*100 + 1.. on every floor, so x01..x04 always exist there). */
+  maxRoomIndex?: number;
   /** Real room list per dorm from the dorm-interior module; default is a number valid for the dorm's floor count. */
   roomNumbers?: (dorm: Dorm) => { room: string; floor: number }[];
 }
@@ -280,9 +300,9 @@ export function generateDormMoveIn(data: QuestData, seed: number, opts: MoveInOp
     const dorm = pick(rng, dorms);
     const b = dormBuilding(dorm, idx)!;
     const door = entranceOf(b);
-    const listed = opts.roomNumbers?.(dorm) ?? [];
+    const listed = (opts.roomNumbers?.(dorm) ?? []).filter((r) => r && typeof r.room === 'string' && r.room.length > 0 && Number.isFinite(r.floor));
     const floorPick = randInt(rng, 1, Math.max(1, Math.floor(dorm.floors)));
-    const numPick = randInt(rng, 1, 24);
+    const numPick = randInt(rng, 1, intOpt(opts.maxRoomIndex, 4, 1, 99));
     const target = listed.length > 0 ? pick(rng, listed) : { room: dormRoomNumber(floorPick, numPick), floor: floorPick };
     const stops = ucla.busStops.filter((s) => inBounds(ucla, s.pos)).map((s) => ({ s, d: distXZ(s.pos, door) }))
       .filter((x) => x.d >= 30 && x.d <= 450).sort((a, c) => a.d - c.d || (a.s.id < c.s.id ? -1 : 1)).slice(0, 3);
@@ -297,7 +317,7 @@ export function generateDormMoveIn(data: QuestData, seed: number, opts: MoveInOp
       pickup = { kind: 'point', id: `loading-zone:${dorm.id}`, place: { zone: 'ucla', pos: roundXZ(curb), radius: 10, label: `the loading zone outside ${dorm.shortName ?? dorm.name}` } };
     }
     const name = dorm.shortName ?? dorm.name;
-    const boxes = Math.max(1, Math.min(8, Math.floor(opts.boxes ?? 4)));
+    const boxes = intOpt(opts.boxes, 4, 1, 8);
     const obj: QuestObjective = {
       kind: 'carry', id: 'boxes', label: `Move ${boxes} boxes into ${name} room ${target.room} (${floorName(target.floor)})`,
       item: { id: 'moving-box', label: 'a moving box', plural: 'moving boxes' }, items: boxes, cartAvailable: true, cartCapacity: 2,
@@ -331,6 +351,56 @@ function hillAnchor(data: QuestData, idx: QuestIndex, rng: Rng): LandmarkRef | n
   return { id: `hill:${d.id}`, name: `the Hill (${d.shortName ?? d.name})`, zone: 'ucla', pos: entranceOf(b), height: b.height, buildingId: b.id };
 }
 
+interface Roof { minX: number; maxX: number; minZ: number; maxZ: number; height: number; ring: XZ[] | null; centroid: XZ }
+const ROOFS = new WeakMap<object, Roof[]>();
+function roofsOf(zone: { buildings: BuildingSummary[] }): Roof[] {
+  const hit = ROOFS.get(zone);
+  if (hit) return hit;
+  const out: Roof[] = [];
+  for (const b of zone.buildings) {
+    if (!b || !(b.height > 0) || !Array.isArray(b.centroid)) continue;
+    const ring = Array.isArray(b.footprint) && b.footprint.length >= 3 ? b.footprint : null;
+    let minX = b.centroid[0], maxX = minX, minZ = b.centroid[1], maxZ = minZ;
+    if (ring) {
+      minX = minZ = Infinity; maxX = maxZ = -Infinity;
+      for (const v of ring) { if (v[0] < minX) minX = v[0]; if (v[0] > maxX) maxX = v[0]; if (v[1] < minZ) minZ = v[1]; if (v[1] > maxZ) maxZ = v[1]; }
+    }
+    out.push({ minX, maxX, minZ, maxZ, height: b.height, ring, centroid: b.centroid });
+  }
+  ROOFS.set(zone, out);
+  return out;
+}
+function nearRing(p: XZ, ring: XZ[], margin: number): boolean {
+  let inside = false;
+  const m2 = margin * margin;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i]!, b = ring[j]!;
+    if ((a[1] > p[1]) !== (b[1] > p[1]) && p[0] < ((b[0] - a[0]) * (p[1] - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
+    const ex = b[0] - a[0], ez = b[1] - a[1];
+    const len2 = ex * ex + ez * ez;
+    const t = len2 > 0 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * ex + (p[1] - a[1]) * ez) / len2)) : 0;
+    const dx = p[0] - (a[0] + ex * t), dz = p[1] - (a[1] + ez * t);
+    if (dx * dx + dz * dz <= m2) return true;
+  }
+  return inside;
+}
+/**
+ * Tallest roof (metres above ground) of any building whose outline contains `p` or comes within `margin`
+ * of it; 0 over open ground. Buildings without a footprint fall back to "centroid within 35 m".
+ * Courtyards count as roof (conservative: a ring is lifted, never buried).
+ */
+export function roofHeightAt(zone: { buildings: BuildingSummary[] }, p: XZ, margin = 0): number {
+  let h = 0;
+  for (const r of roofsOf(zone)) {
+    if (r.height <= h) continue;
+    if (r.ring) {
+      if (p[0] < r.minX - margin || p[0] > r.maxX + margin || p[1] < r.minZ - margin || p[1] > r.maxZ + margin) continue;
+      if (nearRing(p, r.ring, margin)) h = r.height;
+    } else if (distXZ(r.centroid, p) <= 35) h = r.height;
+  }
+  return h;
+}
+
 /** Roof-height rings between two landmarks. Checkpoint `y` is metres above local ground. */
 export function generateSwingTrial(data: QuestData, seed: number): GenResult {
   return guarded('swing-trials', () => {
@@ -353,11 +423,7 @@ export function generateSwingTrial(data: QuestData, seed: number): GenResult {
     const segs = Math.max(2, Math.min(12, Math.round(flat / 85)));
     const nx = -(B[1] - A[1]) / flat, nz = (B[0] - A[0]) / flat;
     const wobble = Math.min(18, flat * 0.08);
-    const roofNear = (p: XZ): number => {
-      let h = 0;
-      for (const bl of ucla.buildings) if (bl.height > h && distXZ(bl.centroid, p) <= 35) h = bl.height;
-      return Math.min(60, h);
-    };
+    const roofNear = (p: XZ): number => roofHeightAt(ucla, p, 11);
     const cps: TrialCheckpoint[] = [];
     for (let i = 0; i <= segs; i++) {
       const t = i / segs;
@@ -365,7 +431,9 @@ export function generateSwingTrial(data: QuestData, seed: number): GenResult {
       const off = end ? 0 : (rng() * 2 - 1) * wobble;
       const pos = roundXZ(clampToBounds(ucla, [A[0] + (B[0] - A[0]) * t + nx * off, A[1] + (B[1] - A[1]) * t + nz * off], 5));
       const anchorH = i === 0 ? a.height : i === segs ? b.height : undefined;
-      const y = Math.round(end ? (anchorH !== undefined ? Math.min(60, anchorH) + 6 : 8) : Math.max(12, roofNear(pos) + 6));
+      // never inside a solid building: every ring clears the tallest roof under / touching it by 6 m
+      const clear = roofNear(pos) + 6;
+      const y = Math.round(end ? Math.max(anchorH !== undefined ? anchorH + 6 : 8, clear) : Math.max(12, clear));
       const cp: TrialCheckpoint = { pos, y, radius: end ? 10 : 9 };
       if (i === 0) cp.label = `Start gate above ${a.name}`;
       else if (i === segs) cp.label = `Finish above ${b.name}`;
@@ -459,8 +527,8 @@ export function generateTunnelSurvey(data: QuestData, seed: number, opts: Tunnel
     });
     if (stamps.length < 2) return fail(`tunnel-survey: need at least 2 tunnel stamps, found ${stamps.length}`);
     const rng = mulberry32(seed);
-    const needed = Math.max(1, Math.min(stamps.length, Math.floor(opts.needed ?? 5)));
-    const sheet = shuffled(rng, stamps).slice(0, Math.min(stamps.length, needed + Math.max(0, Math.floor(opts.extra ?? 2))));
+    const needed = intOpt(opts.needed, 5, 1, stamps.length);
+    const sheet = shuffled(rng, stamps).slice(0, Math.min(stamps.length, needed + intOpt(opts.extra, 2, 0, 64)));
     const places: Record<string, QuestPlace> = {};
     for (const s of sheet) {
       const n = nodes?.get(s.nodeId);
@@ -526,7 +594,7 @@ export interface HideSeekConfig {
 export function generateHideSeek(data: QuestData, seed: number, opts: { minRooms?: number; buildingId?: string } = {}): GenActivity<HideSeekConfig> {
   return guarded('hide-seek', () => {
     const idx = indexQuestData(data);
-    const minRooms = Math.max(2, Math.floor(opts.minRooms ?? 4));
+    const minRooms = intOpt(opts.minRooms, 4, 2, 1000);
     const eligible = [...idx.roomsByBuilding.entries()].filter(([id, rooms]) => rooms.length >= minRooms && (opts.buildingId === undefined || opts.buildingId === id));
     if (eligible.length === 0) return fail(`hide-seek: no building with at least ${minRooms} classrooms`);
     const rng = mulberry32(seed);

@@ -9,6 +9,8 @@ export const DEFAULT_STAIR_WIDTH = 2.5;
 const MIN_TREAD = 0.27;
 const IDEAL_RISER = 0.165;
 const MAX_FLAT_TREAD = 1.6;
+/** Treads sit this far above the sampled ground so the top step never z-fights with the terrain mesh. */
+export const STAIR_LIFT = 0.03;
 
 /** A walkable strip along a polyline: stairs (stepped) or a bridge deck (smooth). */
 export interface Corridor {
@@ -41,7 +43,8 @@ function parseWidth(p: Poi, fallback: number): number {
 const tmpPt = { x: 0, z: 0, tx: 0, tz: 0 };
 
 /**
- * Stairs following the terrain between the ends of `poi.line`. The ground is sampled every 0.25 m, made monotonic
+ * Stairs following the terrain between the ends of `poi.line`. The ground is sampled every 0.25 m (highest of the
+ * centre line and both edges), made monotonic
  * (running maximum from the bottom) and cut into N flat steps; each step's top is the profile height at its upper
  * edge, so a step never sinks below the ground and the top step is flush with the upper landing.
  * N = tags.step_count when plausible, else rise / 16.5 cm, bounded so treads are 0.27 .. 1.6 m deep.
@@ -60,12 +63,15 @@ export function buildStairCorridor(poi: Poi, groundAt: GroundFn, defaultWidth = 
   else reversed = poi.tags?.incline === 'down';
   if (reversed) { pts = pts.slice().reverse(); cum = cumulative(pts); }
 
+  const width = parseWidth(poi, defaultWidth), hw = width / 2;
   const samples = Math.max(2, Math.ceil(length / 0.25) + 1);
   const mono = new Array<number>(samples);
   let run = -Infinity;
   for (let i = 0; i < samples; i++) {
     pointAt(pts, cum, (i / (samples - 1)) * length, tmpPt);
-    const g = groundAt(tmpPt.x, tmpPt.z);
+    // highest ground across the flight (centre and both edges): treads are level, so on a cross slope they must
+    // clear the uphill edge instead of being half buried in it
+    const g = Math.max(groundAt(tmpPt.x, tmpPt.z), groundAt(tmpPt.x - tmpPt.tz * hw, tmpPt.z + tmpPt.tx * hw), groundAt(tmpPt.x + tmpPt.tz * hw, tmpPt.z - tmpPt.tx * hw));
     if (g > run) run = g;
     mono[i] = run;
   }
@@ -89,9 +95,10 @@ export function buildStairCorridor(poi: Poi, groundAt: GroundFn, defaultWidth = 
   }
   heights[n - 1] = y1;
   for (let i = 1; i < n; i++) if (heights[i] < heights[i - 1]) heights[i] = heights[i - 1];
+  for (let i = 0; i < n; i++) heights[i] += STAIR_LIFT;
 
   return {
-    id: poi.id, kind: 'stairs', pts, cum, length, width: parseWidth(poi, defaultWidth), heights, tread,
+    id: poi.id, kind: 'stairs', pts, cum, length, width, heights, tread,
     profile: [], profileStep: 0, y0, y1, handrail: poi.tags?.handrail === 'yes', reversed,
   };
 }

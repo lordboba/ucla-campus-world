@@ -43,13 +43,19 @@ export interface BuildingSeat {
 export function seatBuilding(
   buildingGround: Readonly<Record<string, BuildingGround>> | null | undefined, id: string, opts: SeatOptions = {},
 ): BuildingSeat {
-  const entry = buildingGround ? buildingGround[id] : undefined;
+  // own properties only: an id such as 'constructor' must not resolve to Object.prototype
+  const entry = buildingGround && Object.prototype.hasOwnProperty.call(buildingGround, id) ? buildingGround[id] : undefined;
   const g = entry ?? opts.fallback ?? { y: 0, yMax: 0 };
-  const lo = Math.min(g.y, g.yMax), hi = Math.max(g.y, g.yMax);
-  const bias = Math.min(1, Math.max(0, opts.bias ?? 1));
+  // a half-broken entry (one non-finite value) seats on the value that is usable; a fully broken one at y 0
+  const gy = Number.isFinite(g.y) ? g.y : Number.isFinite(g.yMax) ? g.yMax : 0;
+  const gMax = Number.isFinite(g.yMax) ? g.yMax : gy;
+  const lo = Math.min(gy, gMax), hi = Math.max(gy, gMax);
+  const fin = (v: number | undefined, d: number): number => (v !== undefined && Number.isFinite(v) ? v : d);
+  const bias = Math.min(1, Math.max(0, fin(opts.bias, 1)));
   let baseY = lo + (hi - lo) * bias;
-  if (opts.maxPlinth !== undefined && baseY - lo > opts.maxPlinth) baseY = lo + Math.max(0, opts.maxPlinth);
-  const embed = Math.max(0, opts.embed ?? 1);
+  const maxPlinth = fin(opts.maxPlinth, Infinity);
+  if (baseY - lo > maxPlinth) baseY = lo + Math.max(0, maxPlinth);
+  const embed = Math.max(0, fin(opts.embed, 1));
   return { baseY, plinthHeight: baseY - lo + embed, exposed: baseY - lo, buried: hi - baseY, groundMin: lo, groundMax: hi, found: entry !== undefined };
 }
 
@@ -66,6 +72,7 @@ export function computeBuildingGround(footprint: ReadonlyArray<XZPoint>, hf: Hei
     if (y > max) max = y;
   };
   let sx = 0, sz = 0;
+  footprint = finiteRing(footprint);
   const n = footprint.length;
   for (let i = 0; i < n; i++) {
     const a = footprint[i], b = footprint[(i + 1) % n];
@@ -75,8 +82,16 @@ export function computeBuildingGround(footprint: ReadonlyArray<XZPoint>, hf: Hei
     for (let k = 0; k < steps; k++) { const t = k / steps; visit(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); }
   }
   if (n === 0) return { y: 0, yMax: 0 };
-  if (centroid) visit(centroid[0], centroid[1]); else visit(sx / n, sz / n);
+  if (centroid && Number.isFinite(centroid[0]) && Number.isFinite(centroid[1])) visit(centroid[0], centroid[1]); else visit(sx / n, sz / n);
   return { y: min, yMax: max };
+}
+
+/** The ring without non-finite vertices (the same array when there are none). */
+function finiteRing(ring: ReadonlyArray<XZPoint>): ReadonlyArray<XZPoint> {
+  for (let i = 0; i < ring.length; i++) {
+    if (!Number.isFinite(ring[i][0]) || !Number.isFinite(ring[i][1])) return ring.filter((p) => Number.isFinite(p[0]) && Number.isFinite(p[1]));
+  }
+  return ring;
 }
 
 function signedArea(ring: ReadonlyArray<XZPoint>): number {
@@ -102,15 +117,17 @@ export interface PlinthOptions {
  * wall segment). No caps: the building covers the top and the bottom is underground.
  */
 export function buildPlinth(footprint: ReadonlyArray<XZPoint>, baseY: number, plinthHeight: number, opts: PlinthOptions = {}): MeshData {
-  const rings: Array<{ ring: ReadonlyArray<XZPoint>; hole: boolean }> = [{ ring: footprint, hole: false }];
-  for (const h of opts.holes ?? []) rings.push({ ring: h, hole: true });
+  if (!(plinthHeight > 0) || !Number.isFinite(plinthHeight) || !Number.isFinite(baseY)) {
+    return { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), indices: new Uint32Array(0) };
+  }
+  const rings: Array<{ ring: ReadonlyArray<XZPoint>; hole: boolean }> = [{ ring: finiteRing(footprint), hole: false }];
+  for (const h of opts.holes ?? []) rings.push({ ring: finiteRing(h), hole: true });
   let segs = 0;
   for (const r of rings) if (r.ring.length >= 3) segs += r.ring.length;
   const positions = new Float32Array(segs * 12), normals = new Float32Array(segs * 12), uvs = new Float32Array(segs * 8);
   const indices = new Uint32Array(segs * 6);
-  if (!(plinthHeight > 0)) return { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), indices: new Uint32Array(0) };
-  const uvInv = 1 / (opts.uvScale ?? 4);
-  const outset = opts.outset ?? 0;
+  const uvInv = 1 / (opts.uvScale !== undefined && opts.uvScale > 0 && Number.isFinite(opts.uvScale) ? opts.uvScale : 4);
+  const outset = opts.outset !== undefined && Number.isFinite(opts.outset) ? opts.outset : 0;
   const y0 = baseY, y1 = baseY - plinthHeight;
   let v = 0, t = 0, used = 0;
   for (const { ring, hole } of rings) {

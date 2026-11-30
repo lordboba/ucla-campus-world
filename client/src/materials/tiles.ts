@@ -5,7 +5,7 @@
 // is derived from), an sRGB albedo, and a roughness. `sampleTile` evaluates all of them in one go; the
 // `xxxHeight(u, v)` exports are thin wrappers used by tests and by anyone who only wants the relief.
 
-import { cellNoise, clamp01, fbm, hash01, imod, lerp, smoothstep, valueNoise, wrap01 } from './noise.ts';
+import { Cells, Fbm, clamp01, hash01, imod, lerp, smoothstep, wrap01 } from './noise.ts';
 
 /** Atlas tile ids (also the per-vertex `aSurf.x` value). The atlas is a 4 x 4 grid: id = cellX + 4 * cellY. */
 export const Tile = {
@@ -77,6 +77,43 @@ export const TILES: readonly TileDef[] = [
 export interface TileSample { h: number; r: number; g: number; b: number; rough: number; }
 export function createTileSample(): TileSample { return { h: 0.5, r: 1, g: 1, b: 1, rough: 0.8 }; }
 
+// Cached noise lattices (built lazily on first use), one per call site below.
+const F0 = [0, 1, 2].map((k) => new Fbm(48, 48, 3, 11 + k));
+const F1 = [0, 1, 2].map((k) => new Fbm(12, 36, 3, 51 + k));
+const F2 = new Fbm(24, 24, 4, 71);
+const F3 = new Fbm(32, 32, 3, 81);
+const F4 = new Fbm(6, 6, 3, 87);
+const F5 = new Fbm(6, 112, 3, 93);
+const F6 = new Fbm(5, 5, 4, 97);
+const F7 = new Fbm(20, 3, 3, 101);
+const F8 = new Fbm(64, 64, 3, 111);
+const F9 = new Fbm(8, 8, 3, 113);
+const F10 = new Fbm(4, 4, 2, 121);
+const F11 = new Fbm(96, 96, 2, 133);
+const F12 = new Fbm(4, 4, 3, 135);
+const F13 = new Fbm(64, 64, 3, 141);
+const F14 = new Fbm(10, 10, 4, 151);
+const F15 = new Fbm(96, 40, 2, 153);
+const F16 = new Fbm(40, 96, 2, 155);
+const F17 = new Fbm(3, 3, 3, 157);
+const BARK_WARP = new Fbm(3, 5, 2, 161);
+const BARK_V = new Fbm(9, 2, 3, 163);
+const BARK_H = new Fbm(3, 9, 2, 165);
+const BARK_FINE = new Fbm(48, 12, 3, 167);
+const F20 = new Fbm(128, 4, 2, 171);
+const F21 = new Fbm(3, 3, 3, 173);
+const F22 = new Fbm(6, 6, 4, 181);
+const F23 = new Fbm(96, 96, 2, 183);
+const GRAVEL_N = 44;
+const F24 = new Fbm(GRAVEL_N, GRAVEL_N, 1, 195);
+const C25 = new Cells(40, 40, 73);
+const C26 = new Cells(72, 72, 131);
+const C27 = new Cells(28, 28, 185);
+const C28 = new Cells(GRAVEL_N, GRAVEL_N, 191);
+const C29 = new Cells(GRAVEL_N * 2, GRAVEL_N * 2, 193);
+const V30 = new Fbm(96, 96, 1, 5);
+const V31 = new Fbm(64, 64, 1, 61);
+
 // ---------------------------------------------------------------- colour helpers
 
 type RGB = readonly [number, number, number];
@@ -121,27 +158,30 @@ const BRICK_PALETTES: readonly (readonly RGB[])[] = [
   // buff
   ['#cfae82', '#c6a273', '#d8bc94', '#bd9868', '#c9ad86', '#d2b58a', '#b89064', '#dcc39c'].map(hex),
 ];
+const BRICK_MEANS: readonly RGB[] = BRICK_PALETTES.map((p) => [0, 1, 2].map((k) => p.reduce((a, c) => a + c[k], 0) / p.length) as unknown as RGB);
 const MORTAR: RGB = hex('#b9ae9b');
 
 function sampleBrick(variant: number, u: number, v: number, o: TileSample): void {
   brickLayout(u, v);
   const { face, col, row } = brick;
-  const fine = fbm(u, v, 48, 48, 3, 11 + variant);
+  const fine = F0[variant].at(u, v);
   const brickH = hash01(col, row, 21 + variant);
   // brick face: slightly uneven per brick, pitted surface; mortar: recessed and sandy
   const faceH = 0.74 + (brickH - 0.5) * 0.14 + (fine - 0.5) * 0.2;
-  const mortarH = 0.26 + (valueNoise(u * 96, v * 96, 96, 96, 5) - 0.5) * 0.14;
+  const mortarH = 0.26 + (V30.at(u, v) - 0.5) * 0.14;
   o.h = clamp01(lerp(mortarH, faceH, face));
 
   const pal = BRICK_PALETTES[variant];
   const pick = hash01(col, row, 31 + variant);
   const c = pal[Math.min(pal.length - 1, Math.floor(pick * pal.length))];
-  const tone = 0.9 + hash01(col, row, 41) * 0.2;            // per-brick brightness
-  const blotch = 0.86 + fbm(u, v, 12, 36, 3, 51 + variant) * 0.28; // kiln flashing across bricks
-  o.r = c[0] * tone * blotch; o.g = c[1] * tone * blotch; o.b = c[2] * tone * blotch;
+  const tone = 0.93 + hash01(col, row, 41) * 0.14;           // per-brick brightness
+  const blotch = 0.9 + F1[variant].at(u, v) * 0.2; // kiln flashing across bricks
+  // pull each brick part-way to the palette mean so the blend reads as one wall, not confetti
+  const m = BRICK_MEANS[variant], keep = 0.55;
+  o.r = lerp(m[0], c[0], keep) * tone * blotch; o.g = lerp(m[1], c[1], keep) * tone * blotch; o.b = lerp(m[2], c[2], keep) * tone * blotch;
   const speck = fine < 0.3 ? 0.88 : 1;
   scale(o, speck);
-  const mt = 0.9 + valueNoise(u * 64, v * 64, 64, 64, 61) * 0.2;
+  const mt = 0.9 + V31.at(u, v) * 0.2;
   o.r = lerp(MORTAR[0] * mt, o.r, face); o.g = lerp(MORTAR[1] * mt, o.g, face); o.b = lerp(MORTAR[2] * mt, o.b, face);
   o.rough = lerp(0.95, 0.8 + (fine - 0.5) * 0.12, face);
 }
@@ -158,8 +198,8 @@ function sampleStone(u: number, v: number, o: TileSample): void {
   const fx = x - cf, fy = y - row;
   const d = Math.min(Math.min(fx, 1 - fx) * 600, Math.min(fy, 1 - fy) * 300); // mm to the block edge
   const face = smoothstep(2.5, 7, d);
-  const grain = fbm(u, v, 24, 24, 4, 71);
-  const pores = cellNoise(u, v, 40, 40, 73);
+  const grain = F2.at(u, v);
+  const pores = C25.at(u, v);
   o.h = clamp01(lerp(0.3, 0.72 + (grain - 0.5) * 0.22 - (pores < 0.12 ? 0.12 : 0) + (hash01(col, row, 75) - 0.5) * 0.06, face));
   setMix(o, STONE_A, STONE_B, clamp01(hash01(col, row, 77) * 0.7 + (grain - 0.5) * 0.9));
   scale(o, 0.94 + grain * 0.1);
@@ -186,13 +226,13 @@ function sampleRoof(u: number, v: number, o: TileSample): void {
   else { const t = (1 - ax) / (1 - COVER); prof = 0.1 + 0.24 * (1 - Math.sqrt(Math.max(0, 1 - t * t))); isCover = false; }
   // each tile laps over the one below it: thickest at its lower edge, tucked under the next row at the top
   const lap = (1 - fy) * 0.12;
-  const n = fbm(u, v, 32, 32, 3, 81);
+  const n = F3.at(u, v);
   o.h = clamp01(prof + lap + (n - 0.5) * 0.05);
   // pans and covers are separate tiles: hash them separately
   const id = isCover ? col * 2 : col * 2 + (cx > 0 ? 1 : -1);
   const pick = hash01(imod(id, ROOF_COLS * 2), row, isCover ? 83 : 85);
   const c = TERRA[Math.min(TERRA.length - 1, Math.floor(pick * TERRA.length))];
-  const weather = 0.82 + fbm(u, v, 6, 6, 3, 87) * 0.3;
+  const weather = 0.82 + F4.at(u, v) * 0.3;
   o.r = c[0] * weather; o.g = c[1] * weather; o.b = c[2] * weather;
   // shadow under the lap edge and soot in the pans
   const lapShadow = smoothstep(0.86, 1.0, fy);
@@ -209,19 +249,19 @@ function sampleConcreteBoard(u: number, v: number, o: TileSample): void {
   const board = Math.min(BOARDS - 1, Math.floor(y));
   const fy = y - board;
   // wood grain imprint: long along u, fine across; each board has its own grain phase
-  const grain = fbm(u + hash01(board, 0, 91), v, 6, 112, 3, 93);
+  const grain = F5.at(u + hash01(board, 0, 91), v);
   const edge = Math.min(fy, 1 - fy);
   const fin = smoothstep(0.0, 0.07, edge);                 // groove at board joints
   const step = (hash01(board, 1, 95) - 0.5) * 0.18;        // boards sit at slightly different depths
   // form-tie holes on a 1 m grid
   const tx = wrap01(u * 2) - 0.5, ty = wrap01(v * 2 + 0.25) - 0.5;
   const tie = smoothstep(0.02, 0.012, Math.hypot(tx, ty) * 0.5);
-  const mottle = fbm(u, v, 5, 5, 4, 97);
+  const mottle = F6.at(u, v);
   o.h = clamp01(0.55 + step + (grain - 0.5) * 0.3 - (1 - fin) * 0.25 - tie * 0.4);
   setMix(o, CONC_A, CONC_B, clamp01(mottle * 0.9 + hash01(board, 2, 99) * 0.35 - 0.1));
   scale(o, 0.93 + grain * 0.12);
   // rain streaks: darker vertical stains
-  const streak = fbm(u, v, 20, 3, 3, 101);
+  const streak = F7.at(u, v);
   mixTo(o, CONC_STAIN, smoothstep(0.55, 0.8, streak) * 0.25 + (1 - fin) * 0.3 + tie * 0.5);
   o.rough = 0.9;
 }
@@ -230,8 +270,8 @@ function sampleConcreteBoard(u: number, v: number, o: TileSample): void {
 
 const STUCCO: RGB = hex('#ece6da'), STUCCO_SHADE: RGB = hex('#d9d1c2');
 function sampleStucco(u: number, v: number, o: TileSample): void {
-  const sand = fbm(u, v, 64, 64, 3, 111);
-  const trowel = fbm(u, v, 8, 8, 3, 113);
+  const sand = F8.at(u, v);
+  const trowel = F9.at(u, v);
   o.h = clamp01(0.5 + (sand - 0.5) * 0.7 + (trowel - 0.5) * 0.25);
   setMix(o, STUCCO, STUCCO_SHADE, clamp01(trowel * 1.2 - 0.25));
   scale(o, 0.95 + sand * 0.08);
@@ -247,7 +287,7 @@ function sampleGlass(u: number, v: number, o: TileSample): void {
   const fx = x - ix, fy = y - iy;
   const d = Math.min(Math.min(fx, 1 - fx), Math.min(fy, 1 - fy)) * 1200; // mm to the panel edge
   const m = smoothstep(34, 26, d);                                      // mullion cap
-  const wav = fbm(u, v, 4, 4, 2, 121);
+  const wav = F10.at(u, v);
   o.h = clamp01(lerp(0.3 + (wav - 0.5) * 0.04, 0.9, m));
   setMix(o, GLASS_A, GLASS_B, clamp01(hash01(ix, iy, 123) * 0.8 + wav * 0.3));
   mixTo(o, MULLION, m);
@@ -258,9 +298,9 @@ function sampleGlass(u: number, v: number, o: TileSample): void {
 
 const ASPHALT: RGB = hex('#3a3a3d'), ASPHALT_LIGHT: RGB = hex('#77756f');
 function sampleAsphalt(u: number, v: number, o: TileSample): void {
-  const agg = cellNoise(u, v, 72, 72, 131);
-  const fine = fbm(u, v, 96, 96, 2, 133);
-  const patch = fbm(u, v, 4, 4, 3, 135);
+  const agg = C26.at(u, v);
+  const fine = F11.at(u, v);
+  const patch = F12.at(u, v);
   const stone = smoothstep(0.34, 0.12, agg);
   o.h = clamp01(0.35 + stone * 0.4 + (fine - 0.5) * 0.3);
   const k = 0.85 + patch * 0.3;
@@ -287,7 +327,7 @@ function samplePavers(u: number, v: number, o: TileSample): void {
   const edge = Math.min(Math.min(lx, 2 - lx), Math.min(ly, 1 - ly)) * 100; // mm
   const face = smoothstep(2.5, 7, edge);
   const wx = imod(bx, PAVER_UNITS), wy = imod(by, PAVER_UNITS);
-  const fine = fbm(u, v, 64, 64, 3, 141);
+  const fine = F13.at(u, v);
   o.h = clamp01(lerp(0.25, 0.7 + (hash01(wx, wy, 143) - 0.5) * 0.12 + (fine - 0.5) * 0.18, face));
   const pick = hash01(wx, wy, 145 + (d >= 2 ? 1 : 0));
   const c = PAVER[Math.min(PAVER.length - 1, Math.floor(pick * PAVER.length))];
@@ -301,10 +341,10 @@ function samplePavers(u: number, v: number, o: TileSample): void {
 
 const GRASS_A: RGB = hex('#3f6b2c'), GRASS_B: RGB = hex('#6a8f3e'), GRASS_DRY: RGB = hex('#8f8f4a');
 function sampleGrass(u: number, v: number, o: TileSample): void {
-  const clump = fbm(u, v, 10, 10, 4, 151);
-  const blades = fbm(u, v, 96, 40, 2, 153);
-  const blades2 = fbm(u, v, 40, 96, 2, 155);
-  const dry = fbm(u, v, 3, 3, 3, 157);
+  const clump = F14.at(u, v);
+  const blades = F15.at(u, v);
+  const blades2 = F16.at(u, v);
+  const dry = F17.at(u, v);
   const b = Math.max(blades, blades2);
   o.h = clamp01(0.2 + clump * 0.45 + (b - 0.5) * 0.7);
   setMix(o, GRASS_A, GRASS_B, clamp01(b * 1.3 - 0.2 + (clump - 0.5) * 0.6));
@@ -317,16 +357,17 @@ function sampleGrass(u: number, v: number, o: TileSample): void {
 
 const BARK_A: RGB = hex('#6b5440'), BARK_B: RGB = hex('#3a2c22'), BARK_C: RGB = hex('#85705a');
 function sampleBark(u: number, v: number, o: TileSample): void {
-  // furrows run along v (up the trunk): ridged noise stretched vertically, warped a little
-  const warp = (fbm(u, v, 4, 6, 2, 161) - 0.5) * 0.08;
-  const n1 = valueNoise((u + warp) * 14, v * 3, 14, 3, 163);
-  const n2 = valueNoise((u + warp) * 28, v * 7, 28, 7, 165);
-  const ridge = 1 - Math.abs(2 * (n1 * 0.65 + n2 * 0.35) - 1);
-  const fine = fbm(u, v, 64, 32, 2, 167);
-  const plate = ridge * ridge;
-  o.h = clamp01(0.1 + plate * 0.75 + (fine - 0.5) * 0.2);
-  setMix(o, BARK_B, BARK_A, smoothstep(0.1, 0.6, plate));
-  mixTo(o, BARK_C, smoothstep(0.7, 1, plate) * 0.5 * fine * 1.6);
+  // long vertical plates separated by narrow dark furrows, broken by a few horizontal cracks
+  const wob = (BARK_WARP.at(u, v) - 0.5) * 0.05;
+  const a = BARK_V.at(u + wob, v);
+  const b = BARK_H.at(u, v + wob);
+  const furrow = smoothstep(0.0, 0.2, Math.abs(2 * a - 1));
+  const crack = smoothstep(0.0, 0.07, Math.abs(2 * b - 1));
+  const plate = Math.min(furrow, 0.45 + 0.55 * crack);
+  const fine = BARK_FINE.at(u, v);
+  o.h = clamp01(0.12 + plate * 0.62 + (fine - 0.5) * 0.3);
+  setMix(o, BARK_B, BARK_A, plate);
+  mixTo(o, BARK_C, clamp01((fine - 0.45) * 2.2) * plate * 0.55);
   o.rough = 0.95;
 }
 
@@ -340,8 +381,8 @@ function sampleMetal(u: number, v: number, o: TileSample): void {
   const seam = smoothstep(0.045, 0.02, Math.min(fx, 1 - fx));       // raised seam at panel edges
   const lapD = Math.abs(wrap01(v) - 0.5);
   const lap = smoothstep(0.008, 0.003, lapD);                        // one horizontal lap joint per tile
-  const brushed = fbm(u, v, 128, 4, 2, 171);
-  const oil = fbm(u, v, 3, 3, 3, 173);                               // oil-canning
+  const brushed = F20.at(u, v);
+  const oil = F21.at(u, v);                               // oil-canning
   o.h = clamp01(0.4 + seam * 0.5 - lap * 0.25 + (oil - 0.5) * 0.12 + (brushed - 0.5) * 0.03);
   setMix(o, METAL_A, METAL_B, clamp01(hash01(ix, 0, 175) * 0.6 + oil * 0.5));
   scale(o, 0.95 + brushed * 0.08 - lap * 0.25);
@@ -355,9 +396,9 @@ function sampleConcreteSmooth(u: number, v: number, o: TileSample): void {
   const x = wrap01(u) * 2, y = wrap01(v) * 2;
   const fx = x - Math.floor(x), fy = y - Math.floor(y);
   const joint = smoothstep(0.012, 0.004, Math.min(Math.min(fx, 1 - fx), Math.min(fy, 1 - fy)));
-  const mottle = fbm(u, v, 6, 6, 4, 181);
-  const fine = fbm(u, v, 96, 96, 2, 183);
-  const holes = cellNoise(u, v, 28, 28, 185) < 0.07 ? 1 : 0;
+  const mottle = F22.at(u, v);
+  const fine = F23.at(u, v);
+  const holes = C27.at(u, v) < 0.07 ? 1 : 0;
   o.h = clamp01(0.6 + (mottle - 0.5) * 0.12 + (fine - 0.5) * 0.15 - joint * 0.4 - holes * 0.3);
   setMix(o, SMOOTH_A, SMOOTH_B, clamp01(mottle * 1.4 - 0.2));
   scale(o, (0.95 + fine * 0.08) * (1 - joint * 0.3 - holes * 0.2));
@@ -368,11 +409,10 @@ function sampleConcreteSmooth(u: number, v: number, o: TileSample): void {
 
 const GRAVEL: readonly RGB[] = ['#a39d90', '#8e897e', '#b5ad9c', '#7c786f', '#9a9484'].map(hex);
 function sampleGravel(u: number, v: number, o: TileSample): void {
-  const N = 44;
-  const d = cellNoise(u, v, N, N, 191);
-  const d2 = cellNoise(u + 0.37, v + 0.61, N * 2, N * 2, 193);
+  const d = C28.at(u, v);
+  const d2 = C29.at(u + 0.37, v + 0.61);
   const pebble = smoothstep(0.55, 0.1, d);
-  const pick = fbm(u, v, N, N, 1, 195);
+  const pick = F24.at(u, v);
   const c = GRAVEL[Math.min(GRAVEL.length - 1, Math.floor(pick * GRAVEL.length))];
   o.h = clamp01(0.15 + pebble * 0.6 + smoothstep(0.5, 0.1, d2) * 0.2);
   const k = 0.8 + pebble * 0.3;

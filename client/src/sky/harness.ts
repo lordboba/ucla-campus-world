@@ -27,7 +27,11 @@ const tParam = q.get('t');
 const timeMs = tParam ? Date.parse(tParam) : NaN;
 let weather: Weather | null = null;
 if (q.has('cond') || q.has('cloud') || q.has('rain') || q.has('vis') || q.has('wind')) {
-  const cond = (q.get('cond') ?? 'clear') as WeatherCondition;
+  // With no explicit condition, infer one from the numbers so ?rain=4 or ?cloud=0.9 alone look right.
+  const rainP = num('rain') ?? 0, cloudP = num('cloud') ?? 0, visP = num('vis');
+  const inferred: WeatherCondition = rainP >= 1 ? 'rain' : rainP > 0 ? 'drizzle' : visP !== null && visP < 1000 ? 'fog'
+    : cloudP > 0.85 ? 'overcast' : cloudP > 0.5 ? 'cloudy' : cloudP > 0.15 ? 'partly-cloudy' : 'clear';
+  const cond = (q.get('cond') ?? inferred) as WeatherCondition;
   weather = {
     ...fallbackWeather(zone, Date.now()), source: 'nws', station: 'TEST', condition: cond,
     description: q.get('desc') ?? '', cloudCover: num('cloud') ?? 0, precipMmH: num('rain') ?? 0,

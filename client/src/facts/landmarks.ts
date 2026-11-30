@@ -48,7 +48,7 @@ export function buildLandmarks(src: LandmarkSources): { landmarks: LandmarkDef[]
   const unresolved: string[] = [];
   const usedPoi = new Set<string>();
   const usedNames = new Set<string>();
-  const pois = src.pois?.pois ?? [];
+  const pois = (src.pois?.pois ?? []).filter((p) => !!p && typeof p.id === 'string' && Array.isArray(p.pos));
 
   for (const w of WANTED) {
     let def: LandmarkDef | null = null;
@@ -56,7 +56,7 @@ export function buildLandmarks(src: LandmarkSources): { landmarks: LandmarkDef[]
     const okZone = (z: ZoneId): boolean => !w.zone || w.zone === z;
     // 1. a fact place tied to the classroom (most precise for rooms)
     if (w.classroomId) {
-      const p = src.facts?.places.find((pl) => pl.classroomId === w.classroomId);
+      const p = (src.facts?.places ?? []).find((pl) => pl.classroomId === w.classroomId);
       if (p) def = { ...base, zone: p.zone, pos: p.pos, classroomId: w.classroomId, buildingId: p.buildingId };
     }
     // 2. a named POI (prefer ones flagged landmark)
@@ -68,14 +68,14 @@ export function buildLandmarks(src: LandmarkSources): { landmarks: LandmarkDef[]
     // 3. a named building (stand at its first entrance)
     if (!def) {
       for (const z of src.zones ?? []) {
-        if (!okZone(z.id)) continue;
-        const b = z.buildings.find((bb) => bb.name && w.match.test(bb.name) && !bb.id.includes('#'));
+        if (!z || !okZone(z.id)) continue;
+        const b = (z?.buildings ?? []).find((bb) => bb.name && w.match.test(bb.name) && !bb.id.includes('#'));
         if (b) { def = { ...base, zone: z.id, pos: (b.entrances?.[0] ?? b.centroid) as XZ, buildingId: b.id, classroomId: w.classroomId }; break; }
       }
     }
     // 4. a fact place with that name
     if (!def) {
-      const p = src.facts?.places.find((pl) => w.match.test(pl.name) && okZone(pl.zone));
+      const p = (src.facts?.places ?? []).find((pl) => w.match.test(pl.name) && okZone(pl.zone));
       if (p) def = { ...base, zone: p.zone, pos: p.pos, buildingId: p.buildingId };
     }
     if (def) { landmarks.push(def); usedNames.add(slug(w.name)); } else unresolved.push(w.name);

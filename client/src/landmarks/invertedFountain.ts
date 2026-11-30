@@ -115,11 +115,11 @@ export function createInvertedFountain(input: LandmarkInput): InvertedFountainMo
   const wSteps = byQuality(q, 4, 6, 8);
   const wPts: THREE.Vector2[] = [];
   for (let i = 0; i <= wSteps; i++) { const r = rBowl - 0.04 - ((rBowl - 0.04 - (rWell - 0.03)) * i) / wSteps; wPts.push(v2(r, bowlAt(r) + waterLift * (i === wSteps ? 0.4 : 1))); }
-  const sheetMat = res.add(createWaterMaterial('inward', { radius: rBowl, inner: rWell, speed: 1, deep: 0x1c4650, shallow: 0x5fa3ad }));
+  const sheetMat = res.add(createWaterMaterial('inward', { radius: rBowl, inner: rWell, speed: 1, deep: 0x173c46, shallow: 0x4f97a3 }));
   const sheet = new THREE.Mesh(res.add(new THREE.LatheGeometry(wPts, seg)), sheetMat);
   sheet.name = 'inverted-water';
   sheet.renderOrder = 2;
-  const fallMat = res.add(createWaterMaterial('fall', { speed: 1, deep: 0x16363d }));
+  const fallMat = res.add(createWaterMaterial('fall', { speed: 1, deep: 0x16363d, shallow: 0x4f97a3 }));
   const fallGeo = res.add(new THREE.CylinderGeometry(rWell - 0.02, rWell - 0.02, wellDepth, seg, 1, true));
   fallGeo.translate(0, bowlLip + waterLift * 0.4 - wellDepth / 2, 0);
   const fall = new THREE.Mesh(fallGeo, fallMat);

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>materials harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #000; font: 13px/1.4 system-ui, sans-serif; }
+    canvas#c { display: block; width: 100%; height: 100%; }
+    #hud { position: fixed; left: 12px; top: 10px; color: #fff; text-shadow: 0 1px 3px #000c; white-space: pre; pointer-events: none; }
+    #ui { position: fixed; left: 12px; bottom: 10px; color: #fff; text-shadow: 0 1px 3px #000c; }
+    #ui a { color: #ffe08a; } #ui input { vertical-align: middle; width: 110px; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud"></div>
+  <div id="ui"></div>
+  <!-- URL params: ?preset=phone|laptop|desktop &night=0..1 &wet=0..1 &view=street|close|graze|brick|aerial|swatch|far
+       &cam=x,y,z,tx,ty,tz &atlas=1 &tone=0 &hud=0 -->
+  <script type="module" src="/src/materials/harness.ts"></script>
+</body>
+</html>

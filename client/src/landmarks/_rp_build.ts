@@ -2,10 +2,10 @@
 // building (rectangular gabled blocks, towers, turrets) drives the roofs' walkable surface, the
 // collision solids and the far LOD, so those always agree with each other.
 import * as THREE from 'three';
-import type { XZ } from '../../../shared/types.ts';
+import type { Building, XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
-import type { LandmarkModel, LandmarkSolid } from './types.ts';
-import { type FootprintFrame, toLocal, toZone } from './_rp_frame.ts';
+import type { LandmarkInput, LandmarkModel, LandmarkSolid } from './types.ts';
+import { type Compass, type FootprintFrame, analyzeFootprint, toLocal, toZone } from './_rp_frame.ts';
 import { Geo, ngonRing, rectRing, type P2, type V3 } from './_rp_geom.ts';
 import { RP_COLORS, RP_MAT_KEYS, createRPMaterials, type RPMaterials } from './_rp_materials.ts';
 
@@ -40,6 +40,33 @@ export const TRIANGLE_BUDGET: Record<QualityPreset, number> = { desktop: 25000, 
 export interface RPOptions {
   /** Shared material set (see createRPMaterials). When given, the caller owns and disposes it. */
   materials?: RPMaterials;
+  /**
+   * Force the compass side of the main facade instead of detecting it from the footprint. Not needed for the
+   * shipped data (Royce is detected facing south, Powell north, and the tests assert it); it is an escape hatch
+   * in case a re-generated / re-simplified footprint ever fools the symmetry-and-frontage heuristic.
+   */
+  facing?: Compass;
+}
+
+/** Unknown preset strings (e.g. from a URL parameter) fall back to 'laptop' instead of crashing. */
+export function normQuality(q: QualityPreset): QualityPreset {
+  return q === 'phone' || q === 'laptop' || q === 'desktop' ? q : 'laptop';
+}
+
+/**
+ * Pick the landmark's building from the input (by name, else the first one), validate its footprint and derive
+ * the local frame. Throws a descriptive Error on missing / degenerate / non-finite footprints, so a data problem
+ * surfaces at build time instead of as NaN geometry.
+ */
+export function landmarkFrame(input: LandmarkInput, pattern: RegExp, label: string, options?: RPOptions): { building: Building; frame: FootprintFrame } {
+  const list = input.buildings ?? [];
+  const building = list.find(x => pattern.test(x.name ?? '')) ?? list[0];
+  if (!building || !Array.isArray(building.footprint)) throw new Error(`${label}: input.buildings must contain the building footprint`);
+  try {
+    return { building, frame: analyzeFootprint(building.footprint, options?.facing) };
+  } catch (e) {
+    throw new Error(`${label}: ${(e as Error).message}`);
+  }
 }
 
 export interface RPModel extends LandmarkModel {
@@ -90,7 +117,7 @@ export function solidsOf(masses: Mass[], frame: FootprintFrame): LandmarkSolid[]
   for (const m of masses) {
     if (m.t === 'ngon') {
       out.push({ ring: ring(ngonRing(m.cx, m.cz, m.r, m.n, m.rot)), bottom: 0, top: m.eave });
-      if (m.apex > m.eave + 1) out.push({ ring: ring(ngonRing(m.cx, m.cz, m.r * 0.5, m.n, m.rot)), bottom: m.eave, top: (m.eave + m.apex) / 2 });
+      if (m.apex > m.eave + 1 && m.r >= 2) out.push({ ring: ring(ngonRing(m.cx, m.cz, m.r * 0.5, m.n, m.rot)), bottom: m.eave, top: (m.eave + m.apex) / 2 });
       continue;
     }
     if (m.t === 'flat') { out.push({ ring: ring(rectRing(m.x0, m.x1, m.z0, m.z1)), bottom: 0, top: m.top }); continue; }
@@ -176,6 +203,7 @@ export interface AssembleArgs {
 
 export function assemble(a: AssembleArgs): RPModel {
   const owned = a.options?.materials ? null : createRPMaterials(a.quality);
+  let disposed = false;
   const mats = a.options?.materials ?? (owned as RPMaterials);
   const group = new THREE.Group();
   group.name = a.id;
@@ -212,6 +240,7 @@ export function assemble(a: AssembleArgs): RPModel {
     lodDistance: a.quality === 'phone' ? 220 : a.quality === 'laptop' ? 320 : 450,
     solids: solidsOf(masses, frame),
     surfaceAt(x: number, z: number): number | undefined {
+      if (!Number.isFinite(x) || !Number.isFinite(z)) return undefined;
       const l = toLocal(frame, x, z);
       return surfaceHeight(masses, l[0], l[1]);
     },
@@ -222,6 +251,8 @@ export function assemble(a: AssembleArgs): RPModel {
     triangles: countTriangles(group),
     lowTriangles: countTriangles(lowGroup),
     dispose() {
+      if (disposed) return;
+      disposed = true;
       for (const g of geometries) g.dispose();
       group.clear(); lowGroup.clear();
       group.removeFromParent(); lowGroup.removeFromParent();

@@ -71,16 +71,24 @@ export function doorInside(room: DormRoom, door: DormDoor, dist: number): { x: n
   }
 }
 
-/** Clear floor in front of a door on the `room` side (furniture keep-out). */
-export function doorKeepout(room: DormRoom, door: DormDoor): DormRect {
+/**
+ * Clear floor in front of a door on the `room` side (furniture keep-outs): the full opening to a
+ * shallow depth plus, for wide cased openings, a 1 m deep walking lane through the middle.
+ */
+export function doorKeepouts(room: DormRoom, door: DormDoor): DormRect[] {
+  const side = doorSide(room, door);
+  const mk = (hw: number, depth: number): DormRect => {
+    switch (side) {
+      case 'N': return { x0: door.x - hw, x1: door.x + hw, z0: door.z, z1: door.z + depth };
+      case 'S': return { x0: door.x - hw, x1: door.x + hw, z0: door.z - depth, z1: door.z };
+      case 'W': return { x0: door.x, x1: door.x + depth, z0: door.z - hw, z1: door.z + hw };
+      default: return { x0: door.x - depth, x1: door.x, z0: door.z - hw, z1: door.z + hw };
+    }
+  };
   const hw = door.width / 2 + 0.1;
-  const depth = door.kind === 'exit' ? 1.5 : door.kind === 'open' ? 0.55 : 1.0;
-  switch (doorSide(room, door)) {
-    case 'N': return { x0: door.x - hw, x1: door.x + hw, z0: door.z, z1: door.z + depth };
-    case 'S': return { x0: door.x - hw, x1: door.x + hw, z0: door.z - depth, z1: door.z };
-    case 'W': return { x0: door.x, x1: door.x + depth, z0: door.z - hw, z1: door.z + hw };
-    default: return { x0: door.x - depth, x1: door.x, z0: door.z - hw, z1: door.z + hw };
-  }
+  if (door.kind === 'exit') return [mk(hw, 1.5)];
+  if (door.kind === 'open') return [mk(hw, 0.55), mk(Math.min(hw, 0.6), 1.0)];
+  return [mk(hw, 1.0)];
 }
 
 export function doorsOfRoom(floor: DormFloor, roomId: string): DormDoor[] {

@@ -170,6 +170,33 @@ export function fitCentredEllipse(points: readonly XZ[], tol = 0.06): EllipseFit
   return out;
 }
 
+export interface SuperellipseFit { a: number; b: number; n: number; }
+
+/**
+ * Fit an origin-centred, axis-aligned superellipse |u/a|^n + |v/b|^n = 1 to local outline points. The
+ * semi-axes are medians of the points near each axis (robust against bumps and notches); the exponent is
+ * scanned over [nMin, nMax] to best match the remaining "corner" points (2 = ellipse, larger = boxier).
+ */
+export function fitSuperellipse(points: readonly XZ[], nMin = 2, nMax = 6): SuperellipseFit | null {
+  if (points.length < 8) return null;
+  let um = 0, vm = 0;
+  for (const [u, v] of points) { if (Math.abs(u) > um) um = Math.abs(u); if (Math.abs(v) > vm) vm = Math.abs(v); }
+  const median = (xs: number[]): number => { xs.sort((p, q) => p - q); return xs.length ? xs[Math.floor(xs.length / 2)] : NaN; };
+  const a = median(points.filter(p => Math.abs(p[1]) < vm * 0.3).map(p => Math.abs(p[0])));
+  const b = median(points.filter(p => Math.abs(p[0]) < um * 0.3).map(p => Math.abs(p[1])));
+  if (!(a > 0) || !(b > 0)) return null;
+  const corner = points.filter(p => Math.abs(p[0]) > a * 0.45 && Math.abs(p[1]) > b * 0.45);
+  let best = 2, be = Infinity;
+  if (corner.length >= 4) {
+    for (let n = nMin; n <= nMax + 1e-9; n += 0.05) {
+      const errs = corner.map(([u, v]) => Math.abs(Math.pow(Math.pow(Math.abs(u) / a, n) + Math.pow(Math.abs(v) / b, n), 1 / n) - 1));
+      const e = median(errs);
+      if (e < be) { be = e; best = n; }
+    }
+  }
+  return { a, b, n: Math.round(best * 100) / 100 };
+}
+
 /** Deterministic 0..1 hash of an integer (for per-section variety without Math.random). */
 export function hash01(n: number): number {
   let t = (n + 0x6d2b79f5) | 0;

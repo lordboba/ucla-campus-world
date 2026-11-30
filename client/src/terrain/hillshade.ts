@@ -26,6 +26,9 @@ export interface HillshadeOptions {
   alpha?: number;
 }
 
+/** Largest image side renderHillshade produces (pixels). */
+const MAX_SIZE = 4096;
+
 export interface RgbaImage { width: number; height: number; data: Uint8ClampedArray; }
 
 // elevation ramp stops: [t, r, g, b]
@@ -58,10 +61,14 @@ export function hillshadeValue(gx: number, gz: number, azimuthDeg = 315, altitud
 
 /** Hillshaded, contoured relief image of (part of) a heightfield. */
 export function renderHillshade(hf: Heightfield, opts: HillshadeOptions): RgbaImage {
-  const w = Math.max(1, Math.floor(opts.width)), h = Math.max(1, Math.floor(opts.height));
-  const b = opts.bounds ?? { minX: hf.minX, maxX: hf.maxX, minZ: hf.minZ, maxZ: hf.maxZ };
-  const azimuth = opts.azimuth ?? 315, altitude = opts.altitude ?? 45, exaggeration = opts.exaggeration ?? 2;
-  const interval = opts.contourInterval ?? 5, majorEvery = Math.max(1, opts.contourMajorEvery ?? 5);
+  // sizes are clamped to 1..MAX_SIZE pixels; non-finite options fall back to their defaults
+  const size = (v: number): number => (v >= 1 ? Math.min(MAX_SIZE, Math.floor(v)) : 1);
+  const num = (v: number | undefined, d: number): number => (v !== undefined && Number.isFinite(v) ? v : d);
+  const w = size(opts.width), h = size(opts.height);
+  const ob = opts.bounds;
+  const b = ob && Number.isFinite(ob.minX + ob.maxX + ob.minZ + ob.maxZ) ? ob : { minX: hf.minX, maxX: hf.maxX, minZ: hf.minZ, maxZ: hf.maxZ };
+  const azimuth = num(opts.azimuth, 315), altitude = num(opts.altitude, 45), exaggeration = num(opts.exaggeration, 2);
+  const interval = num(opts.contourInterval, 5), majorEvery = Math.max(1, Math.floor(num(opts.contourMajorEvery, 5)));
   const gray = opts.palette === 'gray';
   const minY = opts.minY ?? hf.meta.minY, maxY = opts.maxY ?? hf.meta.maxY;
   const invRange = maxY > minY ? 1 / (maxY - minY) : 0;
@@ -78,7 +85,7 @@ export function renderHillshade(hf: Heightfield, opts: HillshadeOptions): RgbaIm
   }
   const data = new Uint8ClampedArray(w * h * 4);
   const rgb: [number, number, number] = [0, 0, 0];
-  const step = Math.max(px, hf.cellSize * 0.5), stepZ = Math.max(pz, hf.cellSize * 0.5);
+  const step = Math.max(Math.abs(px), hf.cellSize * 0.5), stepZ = Math.max(Math.abs(pz), hf.cellSize * 0.5);
   for (let j = 0; j < h; j++) {
     const z = b.minZ + (j + 0.5) * pz;
     for (let i = 0; i < w; i++) {

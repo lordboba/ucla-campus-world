@@ -13,6 +13,7 @@ let hitWall = false, hitNx = 0, hitNz = 0, hitTop = 0, landed = false;
 let wantX = 0, wantZ = 0, wishX = 0, wishZ = 0, wishMag = 0, topSpeed = 0;
 let ropeTarget = 0;
 let stepWallContact = false;
+let payingOut = false;
 
 /** Counters for tests / the dev harness (not part of the simulation state). */
 export const traversalDebug = { reverts: 0, nanResets: 0 };
@@ -111,6 +112,12 @@ function clearLength(s: TraversalState, world: TraversalWorld): number {
 function collide(s: TraversalState, world: TraversalWorld, prevY: number): void {
   hitWall = false; landed = false; hitTop = -Infinity;
   const r = T.RADIUS, H = T.HEIGHT, prisms = world.prisms;
+  // hard zone edge first, so the solids below have the last word on the final position
+  const b = world.bounds;
+  if (s.x < b.minX + 0.5) { s.x = b.minX + 0.5; if (s.vx < 0) s.vx = 0; }
+  else if (s.x > b.maxX - 0.5) { s.x = b.maxX - 0.5; if (s.vx > 0) s.vx = 0; }
+  if (s.z < b.minZ + 0.5) { s.z = b.minZ + 0.5; if (s.vz < 0) s.vz = 0; }
+  else if (s.z > b.maxZ - 0.5) { s.z = b.maxZ - 0.5; if (s.vz > 0) s.vz = 0; }
   for (let iter = 0; iter < 4; iter++) {
     let changed = false;
     const n = world.queryPrisms(s.x - r, s.z - r, s.x + r, s.z + r, scratch);
@@ -161,8 +168,9 @@ function collide(s: TraversalState, world: TraversalWorld, prevY: number): void 
  * wall, go back to where the sub-step started and stop.
  */
 function guard(s: TraversalState, world: TraversalWorld, px: number, py: number, pz: number): void {
-  const mid = T.HEIGHT * 0.5;
-  if (prismContaining(world, s.x, s.y, s.z, T.HEIGHT, 1e-3) >= 0 ||
+  const mid = T.HEIGHT * 0.5, b = world.bounds;
+  if (s.x < b.minX || s.x > b.maxX || s.z < b.minZ || s.z > b.maxZ ||
+      prismContaining(world, s.x, s.y, s.z, T.HEIGHT, 1e-3) >= 0 ||
       segmentBlocked(world, px, py + mid, pz, s.x, s.y + mid, s.z)) {
     s.x = px; s.y = py; s.z = pz;
     s.vx = 0; s.vz = 0; if (s.vy > 0) s.vy = 0;
@@ -337,7 +345,7 @@ function airStep(s: TraversalState, world: TraversalWorld, h: number): void {
     } else {
       // slack is taken up, so the next swing starts immediately
       s.taut = false;
-      if (d < s.ropeLen) s.ropeLen = d < T.MIN_LEN ? T.MIN_LEN : d;
+      if (d < s.ropeLen && !payingOut) s.ropeLen = d < T.MIN_LEN ? T.MIN_LEN : d;
     }
   }
   // ---- collide ----
@@ -476,10 +484,13 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
   wantX = wishX * topSpeed; wantZ = wishZ * topSpeed;
 
   // ---- grapple button ----
+  if (grapplePressed) s.armed = true;
+  else if (!grappleHeld) s.armed = false;
   if (s.attached && !grappleHeld) release(s, false);
-  else if (grapplePressed && !s.attached && s.grappleCooldown <= 0) {
+  else if (s.armed && !s.attached && s.grappleCooldown <= 0) {
     const id = pickAnchor(s, input, world);
-    if (id >= 0) attachTo(s, world, id);
+    if (id >= 0) { attachTo(s, world, id); s.armed = false; }
+    else s.grappleCooldown = T.RETRY_INTERVAL; // nothing in reach yet: look again shortly while the button is held
   }
 
   // ---- jump button ----
@@ -501,6 +512,7 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
   // ---- rope length target (automatic shortening + manual reel + stuck assist) ----
   if (s.attached) {
     const reel = fin(input.reel);
+    payingOut = reel > 0;
     if (reel !== 0 && !s.grounded) {
       s.ropeLen = Math.min(T.RANGE + 4, Math.max(T.MIN_LEN, s.ropeLen + (reel > 0 ? T.REEL_OUT_SPEED : -T.MANUAL_REEL_SPEED) * Math.min(1, Math.abs(reel)) * dt));
     }
@@ -518,19 +530,15 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
     else if (s.wall === 1) wallRunStep(s, world, h);
     else if (s.wall === 2) climbStep(s, world, h);
     else airStep(s, world, h);
-    // speed cap
-    const sp2 = s.vx * s.vx + s.vy * s.vy + s.vz * s.vz;
-    if (sp2 > T.MAX_SPEED * T.MAX_SPEED) { const k = T.MAX_SPEED / Math.sqrt(sp2); s.vx *= k; s.vy *= k; s.vz *= k; }
-    // zone edge: soft push back, then a hard stop
+    // zone edge: soft push back (the hard stop is part of collide())
     const b = world.bounds, M = T.BOUNDS_MARGIN;
     if (s.x < b.minX + M) s.vx += T.BOUNDS_PUSH * ((b.minX + M - s.x) / M) * h;
     else if (s.x > b.maxX - M) s.vx -= T.BOUNDS_PUSH * ((s.x - (b.maxX - M)) / M) * h;
     if (s.z < b.minZ + M) s.vz += T.BOUNDS_PUSH * ((b.minZ + M - s.z) / M) * h;
     else if (s.z > b.maxZ - M) s.vz -= T.BOUNDS_PUSH * ((s.z - (b.maxZ - M)) / M) * h;
-    if (s.x < b.minX + 0.5) { s.x = b.minX + 0.5; if (s.vx < 0) s.vx = 0; }
-    else if (s.x > b.maxX - 0.5) { s.x = b.maxX - 0.5; if (s.vx > 0) s.vx = 0; }
-    if (s.z < b.minZ + 0.5) { s.z = b.minZ + 0.5; if (s.vz < 0) s.vz = 0; }
-    else if (s.z > b.maxZ - 0.5) { s.z = b.maxZ - 0.5; if (s.vz > 0) s.vz = 0; }
+    // speed cap
+    const sp2 = s.vx * s.vx + s.vy * s.vy + s.vz * s.vz;
+    if (sp2 > T.MAX_SPEED * T.MAX_SPEED) { const k = T.MAX_SPEED / Math.sqrt(sp2); s.vx *= k; s.vy *= k; s.vz *= k; }
   }
 
   // ---- line state ----

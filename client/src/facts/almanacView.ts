@@ -161,13 +161,18 @@ export function buildLandmarkView(landmarks: readonly LandmarkDef[], almanac: Al
   for (const def of landmarks) {
     if (q && !normaliseText(`${def.name} ${def.blurb ?? ''}`).includes(q)) continue;
     let have = 0, total = 0;
-    for (const p of index.places) {
-      const hit = (def.buildingId && p.buildingId === def.buildingId) || (def.classroomId && p.classroomId === def.classroomId) ||
-        (def.poiId && p.id === def.poiId) || p.id === def.id ||
-        (def.pos && p.zone === def.zone && Math.hypot(p.pos[0] - def.pos[0], p.pos[1] - def.pos[1]) < 8);
-      if (!hit) continue;
-      for (const f of index.factsAt(p.id)) { total++; if (almanac.hasFact(f.id)) have++; }
-    }
+    const count = (byPosition: boolean): void => {
+      for (const p of index.places) {
+        const hit = byPosition
+          ? !!def.pos && p.zone === def.zone && Math.hypot(p.pos[0] - def.pos[0], p.pos[1] - def.pos[1]) < 8
+          : (!!def.buildingId && p.buildingId === def.buildingId) || (!!def.classroomId && p.classroomId === def.classroomId) ||
+            (!!def.poiId && p.id === def.poiId) || p.id === def.id;
+        if (!hit) continue;
+        for (const f of index.factsAt(p.id)) { total++; if (almanac.hasFact(f.id)) have++; }
+      }
+    };
+    count(false);
+    if (total === 0) count(true); // no explicit link: fall back to "a fact place right here"
     const at = almanac.stampTime('landmark', def.id);
     rows.push({
       def, visited: at !== undefined, at: at ?? null, factsHave: have, factsTotal: total,

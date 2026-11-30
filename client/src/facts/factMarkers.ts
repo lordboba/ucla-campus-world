@@ -40,32 +40,33 @@ function tinted(geo: THREE.BufferGeometry, hex: number): THREE.BufferGeometry {
 }
 
 /**
- * The plaque model (about 1.25 m tall, origin at the ground, reading face towards -z at yaw 0):
+ * The plaque model (about 1.5 m tall, origin at the ground, reading face towards -z at yaw 0):
  * stone foot, iron post, slanted bronze plaque with a raised rim and three engraved "text" bars.
  * Caller owns (and disposes) the returned geometry.
  */
 export function createPlaqueGeometry(): THREE.BufferGeometry {
   const parts: THREE.BufferGeometry[] = [];
-  const foot = tinted(new THREE.CylinderGeometry(0.17, 0.2, 0.07, 10), 0x8d8a82);
-  foot.translate(0, 0.035, 0);
+  const foot = tinted(new THREE.CylinderGeometry(0.2, 0.24, 0.08, 10), 0x8d8a82);
+  foot.translate(0, 0.04, 0);
   parts.push(foot);
-  const post = tinted(new THREE.CylinderGeometry(0.04, 0.05, 0.95, 8), 0x3b3027);
-  post.translate(0, 0.07 + 0.475, 0);
+  const post = tinted(new THREE.CylinderGeometry(0.05, 0.065, 1.0, 8), 0x4a3a2c);
+  post.translate(0, 0.08 + 0.5, 0);
   parts.push(post);
 
-  // plaque assembled lying in the XY plane facing -z, then tilted back and lifted onto the post
-  const tilt = new THREE.Matrix4().makeRotationX(0.62).setPosition(0, 1.1, -0.02);
+  // plaque assembled upright in the XY plane (face towards -z), then leaned back and lifted onto the post
+  const tilt = new THREE.Matrix4().makeRotationX(0.42).setPosition(0, 1.22, -0.02);
   const add = (g: THREE.BufferGeometry, hex: number, x: number, y: number, z: number): void => {
     g.translate(x, y, z);
     g.applyMatrix4(tilt);
     parts.push(tinted(g, hex));
   };
-  add(new THREE.BoxGeometry(0.62, 0.44, 0.035), 0x5a3d1c, 0, 0, 0.012);        // dark back / rim
-  add(new THREE.BoxGeometry(0.56, 0.38, 0.03), 0xb98a45, 0, 0, -0.012);        // bronze face
-  add(new THREE.BoxGeometry(0.36, 0.045, 0.012), 0xf0cf86, 0, 0.11, -0.03);    // title bar (polished)
-  add(new THREE.BoxGeometry(0.44, 0.022, 0.012), 0x74501f, 0, 0.02, -0.03);    // text lines (engraved)
-  add(new THREE.BoxGeometry(0.44, 0.022, 0.012), 0x74501f, 0, -0.04, -0.03);
-  add(new THREE.BoxGeometry(0.3, 0.022, 0.012), 0x74501f, -0.07, -0.1, -0.03);
+  add(new THREE.BoxGeometry(0.84, 0.6, 0.05), 0x7a5527, 0, 0, 0);              // cast rim / body (bronze on both sides)
+  add(new THREE.BoxGeometry(0.76, 0.52, 0.03), 0xc9994e, 0, 0, -0.022);        // polished face
+  add(new THREE.BoxGeometry(0.76, 0.52, 0.03), 0xa67c3d, 0, 0, 0.022);         // plain back
+  add(new THREE.BoxGeometry(0.46, 0.07, 0.012), 0xf6dc9a, 0, 0.15, -0.04);     // title bar
+  add(new THREE.BoxGeometry(0.6, 0.032, 0.012), 0x6e4a1c, 0, 0.03, -0.04);     // engraved text lines
+  add(new THREE.BoxGeometry(0.6, 0.032, 0.012), 0x6e4a1c, 0, -0.05, -0.04);
+  add(new THREE.BoxGeometry(0.4, 0.032, 0.012), 0x6e4a1c, -0.1, -0.13, -0.04);
 
   const merged = mergeGeometries(parts, false);
   for (const p of parts) p.dispose();
@@ -75,13 +76,14 @@ export function createPlaqueGeometry(): THREE.BufferGeometry {
 }
 
 export function createPlaqueMaterial(): THREE.Material {
-  return new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x2a1d0c, emissiveIntensity: 0.6 });
+  return new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x3a2810, emissiveIntensity: 0.7 });
 }
 
 const GLOW_VS = /* glsl */ `
 uniform float uTime;
 uniform vec2 uFade;
 attribute vec3 iPos;
+attribute vec2 iSlope;  // ground slope (dy/dx, dy/dz) so the ring hugs a hillside instead of cutting into it
 attribute vec4 iParams; // x: state (0 undiscovered, 1 complete), y: phase 0..1, z: time of discovery burst, w: unused
 varying vec2 vUv;
 varying float vLayer;
@@ -99,13 +101,14 @@ void main() {
   float pulse = 0.5 + 0.5 * sin(uTime * 2.1 + vPhase);
   vec4 mv;
   if (position.z < 0.5) {
-    float r = mix(0.95, 0.7, iParams.x) * (1.0 + 0.05 * pulse * (1.0 - iParams.x));
+    float r = mix(1.15, 0.85, iParams.x) * (1.0 + 0.05 * pulse * (1.0 - iParams.x));
     if (vBurst >= 0.0) r *= 1.0 + 1.6 * vBurst;
-    mv = modelViewMatrix * vec4(iPos + vec3(position.x * r, 0.05, position.y * r), 1.0);
+    vec2 o = position.xy * r;
+    mv = modelViewMatrix * vec4(iPos + vec3(o.x, 0.06 + dot(o, iSlope), o.y), 1.0);
   } else {
     float bob = 0.05 * sin(uTime * 1.3 + vPhase);
-    mv = modelViewMatrix * vec4(iPos + vec3(0.0, 1.78 + bob, 0.0), 1.0);
-    float s = mix(0.4, 0.2, iParams.x);
+    mv = modelViewMatrix * vec4(iPos + vec3(0.0, 2.02 + bob, 0.0), 1.0);
+    float s = mix(0.46, 0.23, iParams.x);
     if (vBurst >= 0.0) s *= 1.0 + 0.9 * (1.0 - vBurst);
     mv.xy += position.xy * s;
   }
@@ -114,7 +117,6 @@ void main() {
 }`;
 
 const GLOW_FS = /* glsl */ `
-precision mediump float;
 uniform float uTime;
 varying vec2 vUv;
 varying float vLayer;
@@ -129,18 +131,18 @@ float seg(vec2 p, vec2 a, vec2 b) {
 void main() {
   if (vFade <= 0.003) discard;
   float d = length(vUv);
-  vec3 gold = vec3(1.0, 0.80, 0.22);
+  vec3 gold = vec3(1.0, 0.74, 0.16);
   vec3 blue = vec3(0.36, 0.64, 0.95);
   vec3 col;
   float a;    // brightness
   float body; // how much the pixel covers what is behind it (0 = purely additive)
   if (vLayer < 0.5) {
     float pulse = 0.5 + 0.5 * sin(uTime * 2.1 + vPhase);
-    float ring = smoothstep(0.11, 0.0, abs(d - 0.8));
+    float ring = smoothstep(0.16, 0.02, abs(d - 0.78));
     float fill = (1.0 - smoothstep(0.0, 0.8, d)) * 0.16;
     float ripT = fract(uTime * 0.45 + vPhase * 0.159);
     float ripple = smoothstep(0.06, 0.0, abs(d - ripT * 0.8)) * (1.0 - ripT) * 0.7;
-    if (vState < 0.5) { col = gold; a = ring * (0.7 + 0.3 * pulse) + fill + ripple; body = 0.5; }
+    if (vState < 0.5) { col = gold; a = ring * (0.75 + 0.35 * pulse) + fill + ripple; body = 0.7; }
     else { col = blue; a = ring * 0.5 + fill * 0.4; body = 0.3; }
     if (vBurst >= 0.0) { col = mix(vec3(1.0, 0.95, 0.7), col, vBurst); a = ring * (1.0 - vBurst) * 1.4 + fill; }
   } else {
@@ -150,8 +152,8 @@ void main() {
       float rays = smoothstep(0.05, 0.0, abs(vUv.x) * abs(vUv.y) * 6.0 + d * d * 0.045) * smoothstep(1.0, 0.25, d);
       float halo = (1.0 - smoothstep(0.0, 1.0, d)) * 0.35;
       a = (core + rays * tw) + halo;
-      col = mix(gold, vec3(1.0, 0.97, 0.82), clamp(core + rays * 0.6, 0.0, 1.0));
-      body = 0.35;
+      col = mix(gold, vec3(1.0, 0.95, 0.72), clamp(core * 0.8 + rays * 0.4, 0.0, 1.0));
+      body = 0.6;
     } else {
       float disc = smoothstep(0.86, 0.78, d);
       float rim = smoothstep(0.08, 0.0, abs(d - 0.8));
@@ -168,7 +170,7 @@ void main() {
   gl_FragColor = vec4(col * a, min(1.0, a) * body);
 }`;
 
-function createGlowGeometry(capacity: number): { geo: THREE.InstancedBufferGeometry; pos: THREE.InstancedBufferAttribute; params: THREE.InstancedBufferAttribute } {
+function createGlowGeometry(capacity: number): { geo: THREE.InstancedBufferGeometry; pos: THREE.InstancedBufferAttribute; params: THREE.InstancedBufferAttribute; slope: THREE.InstancedBufferAttribute } {
   const geo = new THREE.InstancedBufferGeometry();
   // two quads; position.z selects the layer (0 = ground ring, 1 = billboard halo)
   const verts = new Float32Array([
@@ -179,12 +181,15 @@ function createGlowGeometry(capacity: number): { geo: THREE.InstancedBufferGeome
   geo.setIndex([0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7]);
   const pos = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
   const params = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 4), 4);
+  const slope = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 2), 2);
   pos.setUsage(THREE.DynamicDrawUsage);
   params.setUsage(THREE.DynamicDrawUsage);
+  slope.setUsage(THREE.DynamicDrawUsage);
   geo.setAttribute('iPos', pos);
   geo.setAttribute('iParams', params);
+  geo.setAttribute('iSlope', slope);
   geo.instanceCount = 0;
-  return { geo, pos, params };
+  return { geo, pos, params, slope };
 }
 
 export class FactMarkers {
@@ -200,6 +205,7 @@ export class FactMarkers {
   private glowGeo!: THREE.InstancedBufferGeometry;
   private glowPos!: THREE.InstancedBufferAttribute;
   private glowParams!: THREE.InstancedBufferAttribute;
+  private glowSlope!: THREE.InstancedBufferAttribute;
   private readonly plaqueGeo: THREE.BufferGeometry;
   private readonly plaqueMat: THREE.Material;
   private readonly glowMat: THREE.ShaderMaterial;
@@ -254,7 +260,7 @@ export class FactMarkers {
     this.plaques.count = 0;
     this.plaques.castShadow = false;
     const g = createGlowGeometry(cap);
-    this.glowGeo = g.geo; this.glowPos = g.pos; this.glowParams = g.params;
+    this.glowGeo = g.geo; this.glowPos = g.pos; this.glowParams = g.params; this.glowSlope = g.slope;
     this.glow = new THREE.Mesh(this.glowGeo, this.glowMat);
     this.glow.name = 'fact-glow';
     this.glow.frustumCulled = false;
@@ -281,7 +287,8 @@ export class FactMarkers {
    */
   update(dt: number, x: number, z: number, discover = true): void {
     if (this.disposed) return;
-    this.time += dt;
+    if (dt > 0 && dt < 1e6) this.time += Math.min(dt, 1); // NaN / negative / absurd frame times never poison the clock
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return;
     this.glowMat.uniforms.uTime.value = this.time;
     if (discover) {
       const found = this.field.update(x, z);
@@ -306,12 +313,14 @@ export class FactMarkers {
     const ms = this.field.markers;
     const n = selectVisible(ms, x, z, this.slots.length, this.budget.fadeEnd + 4, this.slots, this.scratch);
     const pos = this.glowPos.array as Float32Array, par = this.glowParams.array as Float32Array;
+    const slo = this.glowSlope.array as Float32Array;
     for (let s = 0; s < n; s++) {
       const m = ms[this.slots[s]];
       this.q.setFromAxisAngle(this.up, m.yaw);
       this.m4.compose(this.v.set(m.x, m.y, m.z), this.q, this.one);
       this.plaques.setMatrixAt(s, this.m4);
       pos[s * 3] = m.x; pos[s * 3 + 1] = m.y; pos[s * 3 + 2] = m.z;
+      slo[s * 2] = m.sx; slo[s * 2 + 1] = m.sz;
       par[s * 4] = this.field.state(m.index); par[s * 4 + 1] = m.phase; par[s * 4 + 2] = this.burstAt[m.index]; par[s * 4 + 3] = 0;
     }
     this.plaques.count = n;
@@ -319,6 +328,7 @@ export class FactMarkers {
     this.glowGeo.instanceCount = n;
     this.glowPos.needsUpdate = true;
     this.glowParams.needsUpdate = true;
+    this.glowSlope.needsUpdate = true;
     this.visibleCount = n;
   }
 

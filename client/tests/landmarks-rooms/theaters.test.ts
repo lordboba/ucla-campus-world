@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Building, Zone } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
-import { FOX_OSM_ID, FOX_TOWER_HEIGHT, buildFoxTheater, findFoxBuilding, placeFoxTower } from '../../src/landmarks/foxTheater.ts';
+import { FOX_OSM_ID, FOX_TOWER_HEIGHT, buildFoxTheater, findFoxBuilding, openEntranceCourt, placeFoxTower } from '../../src/landmarks/foxTheater.ts';
 import { BRUIN_FIN_TOP, BRUIN_OSM_ID, buildBruinTheater, findBruinBuilding, locateBruinCorner } from '../../src/landmarks/bruinTheater.ts';
 import { BROXTON_WEYBURN, type TheaterModel } from '../../src/landmarks/_rooms_theater.ts';
-import { CHASE_PHASES, chaseLevel, distToRing, hasGlyph, pointInRing, ringBBox } from '../../src/landmarks/_rooms_util.ts';
+import { CHASE_PHASES, chaseLevel, distToRing, hasGlyph, pointInRing, ringArea, ringBBox } from '../../src/landmarks/_rooms_util.ts';
 
 const QUALITIES: QualityPreset[] = ['phone', 'laptop', 'desktop'];
 // Real zone data when present (empty object when the file has not been generated).
@@ -60,7 +60,10 @@ function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => 
     });
 
     it('solids approximate the mass: footprint prism first, everything finite and inside the margin', () => {
-      expect(m.solids[0]!.ring).toEqual(b.footprint);
+      // the footprint itself, or the footprint minus a few canopy-tab vertices at the entrance (Fox)
+      for (const p of m.solids[0]!.ring) expect(b.footprint.some((f) => f[0] === p[0] && f[1] === p[1])).toBe(true);
+      expect(Math.abs(ringArea(m.solids[0]!.ring))).toBeGreaterThan(0.85 * Math.abs(ringArea(b.footprint)));
+      expect(m.solids[0]!.ring.length).toBeGreaterThanOrEqual(b.footprint.length - 6);
       expect(m.solids[0]!.bottom).toBe(0);
       for (const s of m.solids) {
         expect(s.ring.length).toBeGreaterThanOrEqual(3);
@@ -173,6 +176,22 @@ describe('Fox tower', () => {
     const width = (r: [number, number][]): number => { const bb = ringBBox(r); return Math.max(bb.maxX - bb.minX, bb.maxZ - bb.minZ); };
     expect(width(tower[1]!.ring)).toBeLessThan(width(tower[0]!.ring) * 0.75);
     expect(width(tower[2]!.ring)).toBeLessThan(width(tower[1]!.ring));
+    m.dispose();
+  });
+
+  it('opens the entrance court: canopy tabs in front of the street faces are not extruded', () => {
+    const pl = placeFoxTower(foxB.footprint, BROXTON_WEYBURN);
+    const ring = openEntranceCourt(foxB.footprint, pl);
+    expect(ring.length).toBeLessThanOrEqual(foxB.footprint.length);
+    const m = buildFoxTheater({ quality: 'laptop', buildings: [foxB], pois: [] });
+    expect(m.solids[0]!.ring).toEqual(ring);
+    // the ticket booth (last solid) stands in the open, not inside the body prism
+    const booth = m.solids[m.solids.length - 1]!.ring;
+    const bc = booth.reduce((s, p) => [s[0] + p[0] / booth.length, s[1] + p[1] / booth.length], [0, 0]);
+    expect(pointInRing(bc[0]!, bc[1]!, ring)).toBe(false);
+    // a square footprint has nothing to trim
+    const sq: [number, number][] = [[0, 0], [0, 40], [40, 40], [40, 0]];
+    expect(openEntranceCourt(sq, placeFoxTower(sq, [50, 50]))).toBe(sq);
     m.dispose();
   });
 

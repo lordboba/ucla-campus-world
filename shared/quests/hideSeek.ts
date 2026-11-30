@@ -71,10 +71,40 @@ function markFound(s: HideSeekState, p: HidePlayer, reason: HideFoundReason, now
   if (s.phase === 'seeking' && hiders(s).every((h) => h.found)) end(s, 'all-found', now, ev);
 }
 
+function toLobby(s: HideSeekState): void {
+  s.phase = 'lobby';
+  s.seekerId = null;
+  s.phaseEndsAt = 0;
+  delete s.endReason;
+  delete s.winner;
+  for (const p of s.players) { p.role = null; p.found = false; p.hideRoom = null; delete p.foundAt; delete p.foundReason; }
+}
+
+function applyClock(s: HideSeekState, now: number, ev: HideSeekEvent[]): void {
+  if (s.phase === 'hiding' && now >= s.phaseEndsAt) {
+    const start = s.phaseEndsAt;
+    s.phase = 'seeking';
+    s.phaseEndsAt = start + s.config.seekMs;
+    const valid = new Set(s.config.classroomIds);
+    let hiding = 0;
+    const out: HidePlayer[] = [];
+    for (const h of hiders(s)) {
+      if (h.room !== null && valid.has(h.room)) { h.hideRoom = h.room; hiding++; } else out.push(h);
+    }
+    ev.push({ t: 'seeking', endsAt: s.phaseEndsAt, hiding });
+    for (const h of out) if (s.phase === 'seeking') markFound(s, h, 'no-room', start, ev); else { h.found = true; h.foundAt = start; h.foundReason = 'no-room'; }
+  }
+  if (s.phase === 'seeking' && now >= s.phaseEndsAt) end(s, 'time', s.phaseEndsAt, ev);
+}
+
 export function hideSeekStep(state: HideSeekState, input: HideSeekInput, now: number): HideSeekStep {
   const s: HideSeekState = { ...state, players: state.players.map((p) => ({ ...p })) };
   const ev: HideSeekEvent[] = [];
   const c = s.config;
+  if (!Number.isFinite(now)) return { state, events: ev };
+  // The clock is applied before EVERY input (not only ticks), so a move or claim that arrives after a phase
+  // boundary but before the next 1 Hz tick is judged in the right phase.
+  applyClock(s, now, ev);
   switch (input.t) {
     case 'join': {
       if (find(s, input.id)) break;
@@ -91,6 +121,7 @@ export function hideSeekStep(state: HideSeekState, input: HideSeekInput, now: nu
       s.players.splice(i, 1);
       ev.push({ t: 'left', id: input.id });
       if (s.hostId === input.id) { s.hostId = s.players[0]?.id ?? null; ev.push({ t: 'host', id: s.hostId }); }
+      if (s.players.length === 0 && s.phase === 'ended') { toLobby(s); break; } // an empty lobby is joinable again
       if (s.phase !== 'hiding' && s.phase !== 'seeking') break;
       if (s.seekerId === input.id) { s.seekerId = null; end(s, 'seeker-left', now, ev); break; }
       const left = hiders(s);
@@ -136,33 +167,11 @@ export function hideSeekStep(state: HideSeekState, input: HideSeekInput, now: nu
       markFound(s, target, 'found', now, ev);
       break;
     }
-    case 'tick': {
-      if (s.phase === 'hiding' && now >= s.phaseEndsAt) {
-        const start = s.phaseEndsAt;
-        s.phase = 'seeking';
-        s.phaseEndsAt = start + c.seekMs;
-        const valid = new Set(c.classroomIds);
-        let hiding = 0;
-        const out: HidePlayer[] = [];
-        for (const h of hiders(s)) {
-          if (h.room !== null && valid.has(h.room)) { h.hideRoom = h.room; hiding++; } else out.push(h);
-        }
-        ev.push({ t: 'seeking', endsAt: s.phaseEndsAt, hiding });
-        for (const h of out) if (s.phase === 'seeking') markFound(s, h, 'no-room', start, ev); else { h.found = true; h.foundAt = start; h.foundReason = 'no-room'; }
-        if (s.phase === 'seeking' && now >= s.phaseEndsAt) end(s, 'time', s.phaseEndsAt, ev);
-      } else if (s.phase === 'seeking' && now >= s.phaseEndsAt) {
-        end(s, 'time', s.phaseEndsAt, ev);
-      }
-      break;
-    }
+    case 'tick':
+      break; // the clock was applied above
     case 'reset': {
       if (s.phase !== 'ended' || input.by !== s.hostId) break;
-      s.phase = 'lobby';
-      s.seekerId = null;
-      s.phaseEndsAt = 0;
-      delete s.endReason;
-      delete s.winner;
-      for (const p of s.players) { p.role = null; p.found = false; p.hideRoom = null; delete p.foundAt; delete p.foundReason; }
+      toLobby(s);
       break;
     }
   }

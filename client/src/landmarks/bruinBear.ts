@@ -63,7 +63,7 @@ export function createBruinBear(input: LandmarkInput, opts: BruinBearOptions = {
   root.position.set(cx, baseY, cz);
   // local +x must point along (fx, fz): rotation.y = φ maps +x to (cos φ, -sin φ)
   root.rotation.y = Math.atan2(-fz, fx);
-  const bronzeMat = res.add(texturedMaterial(res.add(makeMottleTexture(566, 0.3)), 0.46, 0.45));
+  const bronzeMat = res.add(texturedMaterial(res.add(makeMottleTexture(566, 0.26)), 0.5, 0.35));
   const stoneMat = res.add(texturedMaterial(res.add(makeMottleTexture(579, 0.28)), 0.95));
   const triangles = bronze.triangleCount + stone.triangleCount;
   const mBear = new THREE.Mesh(res.add(bronze.build()), bronzeMat);

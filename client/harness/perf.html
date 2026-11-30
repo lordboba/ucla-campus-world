@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>perf harness — UCLA Campus World</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1018; }
+    #c { display: block; width: 100vw; height: 100vh; }
+    #panel { position: fixed; right: 8px; top: 8px; }
+    #toast { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); padding: 8px 14px; border-radius: 8px;
+      background: rgba(20, 28, 40, .92); color: #ffd27a; font: 13px system-ui, sans-serif; display: none; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="panel"></div>
+  <div id="toast"></div>
+  <script type="module" src="/src/perf/harness.ts"></script>
+</body>
+</html>

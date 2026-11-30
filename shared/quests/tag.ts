@@ -88,10 +88,25 @@ function end(s: TagState, reason: TagEndReason, now: number, ev: TagEvent[]): vo
   ev.push({ t: 'ended', reason, ranking: s.ranking });
 }
 
+function toLobby(s: TagState): void {
+  s.phase = 'lobby';
+  s.itId = null;
+  s.itSince = 0;
+  s.itFrozenUntil = 0;
+  s.phaseEndsAt = 0;
+  delete s.endReason;
+  delete s.ranking;
+  for (const p of s.players) { p.itMs = 0; p.tagsMade = 0; p.timesTagged = 0; p.safeUntil = 0; p.safeReadyAt = 0; }
+}
+
 export function tagStep(state: TagState, input: TagInput, now: number): TagStep {
   const s: TagState = { ...state, players: state.players.map((p) => ({ ...p })) };
   const ev: TagEvent[] = [];
   const c = s.config;
+  if (!Number.isFinite(now)) return { state, events: ev };
+  // The clock is applied before EVERY input, so a claim / move that arrives after the round's end time but
+  // before the next 1 Hz tick cannot change the result.
+  if (s.phase === 'playing' && now >= s.phaseEndsAt) end(s, 'time', s.phaseEndsAt, ev);
   switch (input.t) {
     case 'join': {
       if (find(s, input.id)) break;
@@ -111,6 +126,7 @@ export function tagStep(state: TagState, input: TagInput, now: number): TagStep 
       ev.push({ t: 'left', id: input.id });
       if (s.hostId === input.id) { s.hostId = s.players[0]?.id ?? null; ev.push({ t: 'host', id: s.hostId }); }
       if (wasIt) s.itId = null;
+      if (s.players.length === 0 && s.phase === 'ended') { toLobby(s); break; } // an empty lobby is joinable again
       if (s.phase === 'countdown' || s.phase === 'playing') {
         if (s.players.length < c.minPlayers) { end(s, 'not-enough-players', now, ev); break; }
         if (wasIt && s.phase === 'playing') {
@@ -134,6 +150,8 @@ export function tagStep(state: TagState, input: TagInput, now: number): TagStep 
     case 'move': {
       const pl = find(s, input.id);
       if (!pl) break;
+      // A malformed position must never count as "in reach" (NaN compares false against the tag radius).
+      if (!Array.isArray(input.p) || !Number.isFinite(input.p[0]) || !Number.isFinite(input.p[1]) || !Number.isFinite(input.p[2])) break;
       pl.zone = input.zone;
       pl.p = [input.p[0], input.p[1], input.p[2]];
       if (s.phase === 'playing' && s.itId !== pl.id && now >= pl.safeReadyAt && onPlinth(s, pl)) {
@@ -151,7 +169,7 @@ export function tagStep(state: TagState, input: TagInput, now: number): TagStep 
       if (!target || target.id === by.id) { reject('no such player in this round'); break; }
       if (now < s.itFrozenUntil) { reject('count to three first'); break; }
       if (!by.p || !target.p || by.zone !== c.zone || target.zone !== c.zone) { reject('too far away'); break; }
-      if (Math.hypot(by.p[0] - target.p[0], by.p[1] - target.p[1], by.p[2] - target.p[2]) > c.tagRadius + TAG_SLACK_M) { reject('too far away'); break; }
+      if (!(Math.hypot(by.p[0] - target.p[0], by.p[1] - target.p[1], by.p[2] - target.p[2]) <= c.tagRadius + TAG_SLACK_M)) { reject('too far away'); break; }
       if (isTagSafe(s, target.id, now)) { reject('they are safe on the plinth'); break; }
       closeStint(s, now);
       by.tagsMade += 1;
@@ -179,12 +197,7 @@ export function tagStep(state: TagState, input: TagInput, now: number): TagStep 
     }
     case 'reset': {
       if (s.phase !== 'ended' || input.by !== s.hostId) break;
-      s.phase = 'lobby';
-      s.itId = null;
-      s.phaseEndsAt = 0;
-      delete s.endReason;
-      delete s.ranking;
-      for (const p of s.players) { p.itMs = 0; p.tagsMade = 0; p.timesTagged = 0; p.safeUntil = 0; p.safeReadyAt = 0; }
+      toLobby(s);
       break;
     }
   }

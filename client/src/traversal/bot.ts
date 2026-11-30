@@ -2,7 +2,7 @@
 // stick + run + the single swing button + jump). Deterministic; used by the tests, the dev harness autopilot
 // and later e2e runs.
 import { segmentBlocked } from './geom.ts';
-import { TRAVERSAL as T, createInput } from './types.ts';
+import { createInput } from './types.ts';
 import type { TraversalInput, TraversalState, TraversalWorld } from './types.ts';
 
 export interface SwingBotOptions {
@@ -181,4 +181,3 @@ export function heightAboveGround(s: TraversalState, world: TraversalWorld): num
   return s.y - world.groundAt(s.x, s.z);
 }
 
-export const BOT_HAND_HEIGHT = T.HAND;

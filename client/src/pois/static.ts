@@ -6,8 +6,8 @@ import type { Poi, XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { GeomBuilder } from './geom.ts';
 import { barrierParams, bleacherRing, type StaticJob } from './plan.ts';
-import { corridorHeightAtS, type Corridor, type GroundFn } from './surfaces.ts';
-import { cleanLine, cleanRing, densify, hash01, orientedBox, pointAt, ringArea, type OrientedBox } from './util.ts';
+import { type Corridor, type GroundFn } from './surfaces.ts';
+import { cleanLine, cleanRing, densify, hash01, orientedBox, pointAt, pointInRing, ringArea, type OrientedBox } from './util.ts';
 
 export interface StaticCtx {
   solid: GeomBuilder;
@@ -23,7 +23,7 @@ const COL = {
   concrete: 0xb9b4a8, concreteDark: 0x8f8a80, concreteLight: 0xcfcac0, wood: 0x8b5e3c, woodDark: 0x6d4529,
   steel: 0x8a9099, iron: 0x2b2f36, stone: 0x9c9689, hedge: 0x3a7032, hedgeDark: 0x2f5c2a, line: 0xf4f4ee,
   coping: 0xd8d2c4, courtBlue: 0x2f6fa8, courtGreen: 0x3f7f55, courtClay: 0xb5694a, courtGrey: 0x7c8794,
-  dirt: 0xb08a5a, sand: 0xd9c690, rubber: 0xa8553f, alu: 0xb9c0c8, gold: 0xf0b323, net: 0x1c1c1e, roof: 0x5c6670,
+  dirt: 0xb08a5a, sand: 0xd9c690, rubber: 0xa8553f, alu: 0xb9c0c8, gold: 0xf0b323, net: 0x565c63, roof: 0x5c6670,
 };
 const WATER = { pool: [0.16, 0.62, 0.8], pond: [0.2, 0.42, 0.42], stream: [0.24, 0.47, 0.52], jet: [0.82, 0.93, 1] } as const;
 
@@ -272,14 +272,27 @@ function buildPool(poi: Poi, ctx: StaticCtx, g: GroundFn): void {
   wallStrip(ctx.solid, ring, true, (i) => Math.min(g(ring[i][0], ring[i][1]), yw) - 0.2, () => yw + 0.09, kerb, false);
   // lane lines on lap pools
   const ob = orientedBox(ring);
-  if (ctx.quality !== 'phone' && ob.halfL * 2 >= 20 && ob.halfW * 2 >= 8 && Math.abs(ringArea(ring)) > ob.halfL * ob.halfW * 4 * 0.85) {
+  if (ctx.quality !== 'phone' && ob.halfL * 2 >= 20 && ob.halfW * 2 >= 8 && Math.abs(ringArea(ring)) > ob.halfL * ob.halfW * 4 * 0.6) {
     const f = frameOf(ob);
     ctx.mark.color(0x16375c);
     const lanes = Math.max(2, Math.round((ob.halfW * 2 - 1) / 2.5));
     for (let i = 1; i < lanes; i++) {
       const v = -ob.halfW + (i / lanes) * ob.halfW * 2;
-      const a = f(-ob.halfL + 1.5, v - 0.12), c = f(ob.halfL - 1.5, v - 0.12), d = f(ob.halfL - 1.5, v + 0.12), e = f(-ob.halfL + 1.5, v + 0.12);
-      ctx.mark.quadN([a[0], yw + 0.015, a[1]], [c[0], yw + 0.015, c[1]], [d[0], yw + 0.015, d[1]], [e[0], yw + 0.015, e[1]], 0, 1, 0);
+      // only where the lane lies inside the (possibly L-shaped) outline
+      let start: number | null = null;
+      for (let u = -ob.halfL; u <= ob.halfL + 0.5; u += 0.5) {
+        const p = f(u, v);
+        const inside = u <= ob.halfL && pointInRing(p[0], p[1], ring) && pointInRing(f(u, v - 0.8)[0], f(u, v - 0.8)[1], ring) && pointInRing(f(u, v + 0.8)[0], f(u, v + 0.8)[1], ring);
+        if (inside && start === null) start = u;
+        if (!inside && start !== null) {
+          const u0 = start + 1.5, u1 = u - 0.5 - 1.5;
+          if (u1 - u0 > 4) {
+            const a = f(u0, v - 0.12), c = f(u1, v - 0.12), d = f(u1, v + 0.12), e = f(u0, v + 0.12);
+            ctx.mark.quadN([a[0], yw + 0.015, a[1]], [c[0], yw + 0.015, c[1]], [d[0], yw + 0.015, d[1]], [e[0], yw + 0.015, e[1]], 0, 1, 0);
+          }
+          start = null;
+        }
+      }
     }
   }
 }
@@ -407,7 +420,7 @@ function buildPitch(poi: Poi, ctx: StaticCtx, g: GroundFn): void {
     const count = Math.max(1, rot ? alongW : alongL);
     const fr: Frame = rot ? (u, v) => f(v, u) : f;
     const span = rot ? L : W, runLen = rot ? W : L;
-    const k = Math.min(1, (runLen - 1) / 23.77, (span / count - 0.6) / 10.97);
+    const k = Math.min(1, runLen / 23.9, span / count / 11.1);   // rings that ARE the court (24 x 11 m) keep full size
     for (let i = 0; i < count; i++) {
       const v0 = -span / 2 + ((i + 0.5) * span) / count;
       const hl = 11.885 * k, hw = 5.485 * k, sw = 4.115 * k, sl = 6.4 * k;
@@ -592,4 +605,3 @@ export function buildStaticJob(job: StaticJob, ctx: StaticCtx): void {
   }
 }
 
-export { corridorHeightAtS };

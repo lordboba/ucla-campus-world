@@ -81,18 +81,40 @@ describe('drapePolyline', () => {
     expect(drapePolyline([[1, 1], [2, 2]], 0, flat, 5).indices.length).toBe(0);
   });
 
-  it('follows the real UCLA terrain: every vertex exactly on the ground + offset', () => {
+  it('follows the real UCLA terrain: every vertex on the ground + offset, lifted at most maxLift over bulges', () => {
     const zone = uclaZone();
     const offset = 0.06;
-    let verts = 0;
+    let verts = 0, liftedVerts = 0;
     for (const road of zone.roads.slice(0, 60)) {
-      const m = drapePolyline(road.points, road.width, hf, 2.5, { offset });
-      for (let v = 0; v < m.positions.length / 3; v++, verts++) {
-        const y = hf.heightAt(m.positions[v * 3], m.positions[v * 3 + 2]) + offset;
-        expect(Math.abs(m.positions[v * 3 + 1] - y)).toBeLessThan(2e-3);   // float32 storage of world coordinates
+      const exact = drapePolyline(road.points, road.width, hf, 2.5, { offset, maxLift: 0 });
+      const lifted = drapePolyline(road.points, road.width, hf, 2.5, { offset });
+      expect(lifted.positions.length).toBe(exact.positions.length);
+      for (let v = 0; v < exact.positions.length / 3; v++, verts++) {
+        const y = hf.heightAt(exact.positions[v * 3], exact.positions[v * 3 + 2]) + offset;
+        expect(Math.abs(exact.positions[v * 3 + 1] - y)).toBeLessThan(2e-3);   // float32 storage of world coordinates
+        const lift = lifted.positions[v * 3 + 1] - exact.positions[v * 3 + 1];
+        expect(lift).toBeGreaterThanOrEqual(0);
+        expect(lift).toBeLessThanOrEqual(0.5 + 1e-4);
+        if (lift > 1e-4) liftedVerts++;
       }
     }
     expect(verts).toBeGreaterThan(5000);
+    expect(liftedVerts).toBeGreaterThan(0);
+    expect(liftedVerts).toBeLessThan(verts);
+  });
+
+  it('the lift clears ground that bulges between vertices', () => {
+    // a 1 m high, 2 m wide kerb-like ridge across a path sampled every 4 m: the ridge falls between two rows
+    const ridge = syntheticHeightfield((x) => Math.max(0, 1 - Math.abs(x - 2)), { cellSize: 1, cols: 81, rows: 41, originX: -40, originZ: -20 });
+    const exact = drapePolyline([[-8, 0], [8, 0]], 2, ridge, 4, { offset: 0.05, maxLift: 0 });
+    const lifted = drapePolyline([[-8, 0], [8, 0]], 2, ridge, 4, { offset: 0.05 });
+    const midY = (m: typeof exact, row: number): number => (m.positions[(row * 2) * 3 + 1] + m.positions[((row + 1) * 2) * 3 + 1]) / 2;
+    // rows at x = -8, -4, 0, 4, 8; the ridge top (x = 2) is midway between rows 2 and 3
+    expect(midY(exact, 2)).toBeCloseTo(0.05, 2);                 // buried 1 m under the ridge
+    expect(midY(lifted, 2)).toBeCloseTo(0.05 + 0.5, 2);          // raised by the cap
+    const tall = drapePolyline([[-8, 0], [8, 0]], 2, ridge, 4, { offset: 0.05, maxLift: 2 });
+    expect(midY(tall, 2)).toBeGreaterThanOrEqual(1.05 - 1e-3);   // clears the ridge when allowed to
+    expect(tall.positions[1]).toBeCloseTo(0.05, 2);              // untouched away from it
   });
 
   it('follows the real UCLA terrain between vertices within tolerance (all roads and paths)', () => {

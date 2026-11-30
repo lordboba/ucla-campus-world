@@ -17,6 +17,8 @@ export interface MarkerSpec {
   /** 0..1 animation phase offset, deterministic from the place id. */
   phase: number;
   factCount: number;
+  /** Ground slope under the marker (dy/dx, dy/dz, each clamped to ±0.5) so the glow ring can lie on a hillside. */
+  sx: number; sz: number;
   /** True for places tied to a classroom (their real plaque belongs inside the building). */
   indoor: boolean;
 }
@@ -64,7 +66,7 @@ export function layoutMarkers(index: FactIndex, zone: ZoneId, opts: LayoutOption
       const h = hash32(pl.placeId);
       out.push({
         index: out.length, placeId: pl.placeId, x: pl.x, y: pl.y, z: pl.z, yaw: pl.yaw ?? 0,
-        phase: ((h >>> 4) % 1000) / 1000, factCount: n, indoor: !!index.place(pl.placeId)?.classroomId,
+        phase: ((h >>> 4) % 1000) / 1000, factCount: n, sx: 0, sz: 0, indoor: !!index.place(pl.placeId)?.classroomId,
       });
     }
     return out;
@@ -86,13 +88,24 @@ export function layoutMarkers(index: FactIndex, zone: ZoneId, opts: LayoutOption
     }
     x = Math.round(x * 100) / 100; z = Math.round(z * 100) / 100;
     const y = groundAt ? groundAt(x, z) : 0;
+    let sx = 0, sz = 0;
+    if (groundAt) {
+      sx = slope(groundAt(x + SLOPE_D, z), groundAt(x - SLOPE_D, z));
+      sz = slope(groundAt(x, z + SLOPE_D), groundAt(x, z - SLOPE_D));
+    }
     out.push({
       index: out.length, placeId: p.id, x, y: Number.isFinite(y) ? y : 0, z,
       yaw: ((h >>> 8) % 628) / 100, phase: ((h >>> 4) % 1000) / 1000,
-      factCount: index.factsAt(p.id).length, indoor,
+      factCount: index.factsAt(p.id).length, sx, sz, indoor,
     });
   }
   return out;
+}
+
+const SLOPE_D = 0.8;
+function slope(a: number, b: number): number {
+  const s = (a - b) / (2 * SLOPE_D);
+  return Number.isFinite(s) ? Math.max(-0.5, Math.min(0.5, Math.round(s * 1000) / 1000)) : 0;
 }
 
 function collides(list: readonly MarkerSpec[], x: number, z: number, spacing: number): boolean {
@@ -210,11 +223,13 @@ export class FactField {
   update(x: number, z: number, now?: number): readonly Fact[] {
     const r2 = this.radius * this.radius, exit = this.radius + 1.5, e2 = exit * exit;
     let found: Fact[] = NONE;
+    // a non-finite position (player not spawned yet, a physics hiccup) must never count as "close to everything"
+    if (!Number.isFinite(x) || !Number.isFinite(z)) return found;
     const ms = this.markers;
     for (let i = 0; i < ms.length; i++) {
       const dx = ms[i].x - x, dz = ms[i].z - z, d2 = dx * dx + dz * dz;
       if (this.inside[i]) { if (d2 > e2) this.inside[i] = 0; continue; }
-      if (d2 > r2) continue;
+      if (!(d2 <= r2)) continue;
       this.inside[i] = 1;
       const facts = this.index.factsAt(ms[i].placeId);
       for (let k = 0; k < facts.length; k++) {

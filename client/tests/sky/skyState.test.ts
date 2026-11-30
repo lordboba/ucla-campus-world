@@ -330,7 +330,7 @@ describe('SkyController', () => {
     expect(prev.precipMmH).toBeCloseTo(8, 1);
     expect(prev.fogDensity).toBeCloseTo(target.fogDensity, 5);
     expect(prev.wind.x).toBeCloseTo(-12, 1);
-    expect(prev.wetness).toBeGreaterThan(0.95);
+    expect(prev.wetness).toBeGreaterThan(0.9);   // rain only starts once the deck has built (a few s)
     // Half-way point is reached on the order of the blend time, not instantly.
     const c2 = new SkyController({ blendSeconds: 10 });
     c2.setWeather(wx('clear')); c2.update(0.1, NOON);
@@ -375,6 +375,7 @@ describe('SkyController', () => {
     const a = c.update(0.016, NOON).sunElevationDeg;
     const b = c.update(0.016, NOON + 6 * 3600000).sunElevationDeg;
     expect(b).toBeLessThan(a - 40);
+    c.setWeather(wx('clear')); c.update(0.016, NOON);      // first report snaps; the next one blends
     c.setWeather(wx('overcast', { cloudCover: 1 }));
     for (const dt of [0, -1, NaN, Infinity]) { allFinite(c.update(dt, NOON)); }
     expect(c.state.cloudCover).toBeLessThan(0.2);          // none of those advanced the blend

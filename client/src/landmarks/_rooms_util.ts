@@ -23,6 +23,8 @@ function smooth01(t: number): number { const c = t < 0 ? 0 : t > 1 ? 1 : t; retu
  * pseudo-random on/off states on its own period, with a short soft fade. Pure function of its inputs.
  */
 export function panelLightLevel(index: number, time: number): number {
+  if (!Number.isFinite(time)) time = 0;            // NaN / Infinity (bad clock) -> the t = 0 pattern, never NaN colours
+  if (!Number.isFinite(index)) index = 0;
   const period = 0.35 + hash01(index, 11) * 1.4;
   const u = Math.max(0, time) / period + hash01(index, 23);
   const step = Math.floor(u);
@@ -38,6 +40,7 @@ export function panelLightLevel(index: number, time: number): number {
 export const CHASE_PHASES = 3;
 /** Brightness (0.25..1) of marquee bulb group `phase` (0..CHASE_PHASES-1) at `time`; one group leads at a time. */
 export function chaseLevel(phase: number, time: number, speed = 2.2): number {
+  if (!Number.isFinite(time)) time = 0;
   const u = (((time * speed - phase) % CHASE_PHASES) + CHASE_PHASES) % CHASE_PHASES; // 0..3, 0 = just lit
   const v = u < 1 ? 1 - smooth01(u) * 0.35 : u < 2 ? 0.65 - smooth01(u - 1) * 0.4 : 0.25 + smooth01(u - 2) * 0.75;
   return v;
@@ -85,6 +88,48 @@ export function ringBBox(ring: XZ[]): BBox2 {
     if (p[1] < b.minZ) b.minZ = p[1]; if (p[1] > b.maxZ) b.maxZ = p[1];
   }
   return b;
+}
+
+/**
+ * Cleans a footprint ring: drops non-finite vertices and consecutive duplicates (including a repeated
+ * closing vertex). Returns null when what is left cannot be extruded (< 3 vertices or area < `minArea` m2).
+ * Vertices are kept by reference, so the result is a subset of the input.
+ */
+export function sanitizeRing(ring: XZ[] | undefined, minArea = 1): XZ[] | null {
+  if (!ring) return null;
+  const out: XZ[] = [];
+  for (const p of ring) {
+    if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) continue;
+    const last = out[out.length - 1];
+    if (last && Math.abs(last[0] - p[0]) < 1e-6 && Math.abs(last[1] - p[1]) < 1e-6) continue;
+    out.push(p);
+  }
+  while (out.length > 1 && Math.abs(out[0]![0] - out[out.length - 1]![0]) < 1e-6 && Math.abs(out[0]![1] - out[out.length - 1]![1]) < 1e-6) out.pop();
+  if (out.length < 3 || !(Math.abs(ringArea(out)) >= minArea)) return null;
+  return out;
+}
+
+/** (x, z) itself when it is at least `margin` outside `ring`; otherwise the nearest boundary point pushed `margin` outwards. */
+export function pushOutside(x: number, z: number, ring: XZ[], margin: number): XZ {
+  const inside = pointInRing(x, z, ring);
+  if (!inside && distToRing(x, z, ring) >= margin) return [x, z];
+  let best = Infinity, bx = x, bz = z, nx = 0, nz = 0;
+  const sign = ringArea(ring) >= 0 ? 1 : -1;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i]!, b = ring[(i + 1) % ring.length]!;
+    const dx = b[0] - a[0], dz = b[1] - a[1];
+    const l2 = dx * dx + dz * dz;
+    if (l2 < 1e-12) continue;
+    let t = ((x - a[0]) * dx + (z - a[1]) * dz) / l2;
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    const px = a[0] + dx * t, pz = a[1] + dz * t;
+    const d = Math.hypot(x - px, z - pz);
+    if (d < best) { best = d; bx = px; bz = pz; const l = Math.sqrt(l2); nx = (dz / l) * sign; nz = (-dx / l) * sign; }
+  }
+  // outward edge normal (same convention as GeoBatch.prism); verify and flip if the ring is self-touching there
+  let ox = bx + nx * margin, oz = bz + nz * margin;
+  if (pointInRing(ox, oz, ring)) { ox = bx - nx * margin; oz = bz - nz * margin; }
+  return [ox, oz];
 }
 
 export function rectRing(minX: number, minZ: number, maxX: number, maxZ: number): XZ[] {
@@ -268,7 +313,8 @@ export function addGlyph(batch: GeoBatch, ch: string, height: number, depth: num
   for (const [x0, y0, x1, y1] of strokes) {
     const ax = (x0 - 2) * s, ay = (y0 - 3) * s, bx = (x1 - 2) * s, by = (y1 - 3) * s;
     const len = Math.hypot(bx - ax, by - ay);
-    batch.box((ax + bx) / 2, (ay + by) / 2, depth / 2, len + th, th, depth, color, 0, 0, Math.atan2(by - ay, bx - ax));
+    const straight = Math.abs(bx - ax) < 1e-6 || Math.abs(by - ay) < 1e-6;      // diagonals get mitre-ish short caps
+    batch.box((ax + bx) / 2, (ay + by) / 2, depth / 2, len + th * (straight ? 1 : 0.25), th, depth, color, 0, 0, Math.atan2(by - ay, bx - ax));
   }
 }
 
@@ -331,7 +377,8 @@ export function disposeTree(root: THREE.Object3D): void {
   const seen = new Set<{ dispose(): void }>();
   root.traverse((o) => {
     const m = o as THREE.Mesh;
-    if (m.geometry && !seen.has(m.geometry)) { seen.add(m.geometry); m.geometry.dispose(); }
+    // (every THREE.Sprite shares one module-level geometry inside three: never dispose that one)
+    if (m.geometry && !(o as THREE.Sprite).isSprite && !seen.has(m.geometry)) { seen.add(m.geometry); m.geometry.dispose(); }
     const mats = m.material ? (Array.isArray(m.material) ? m.material : [m.material]) : [];
     for (const mat of mats) {
       if (seen.has(mat)) continue;

@@ -257,6 +257,12 @@ export class TunnelLayout {
             a.trim = Math.max(a.trim, Math.min(1.7, leg * 0.12));
           }
         }
+        // joints between different bores (width / height / vault) get a short box so a lintel can close the gap
+        if (k >= 2) {
+          const s0 = this.segs[n.arms[0].seg];
+          const mixed = n.arms.some((a) => { const s = this.segs[a.seg]; return s.halfW !== s0.halfW || s.height !== s0.height || s.vaulted !== s0.vaulted; });
+          if (mixed) for (const a of n.arms) a.trim = Math.max(a.trim, 0.3);
+        }
         n.ceil = n.arms.reduce((m, a) => Math.max(m, a.height), 0) || 2.6;
       }
       for (const a of n.arms) {
@@ -293,9 +299,9 @@ export class TunnelLayout {
     if (i === j) delta = Math.PI * 2;
     else { while (delta <= 0) delta += Math.PI * 2; while (delta > Math.PI * 2) delta -= Math.PI * 2; }
     const s = Math.sin(delta), c = Math.cos(delta);
-    if (Math.abs(s) > 0.25) {
+    if (Math.abs(s) > 1e-3) {
       const a = (aj.halfW + ai.halfW * c) / s, b = (ai.halfW + aj.halfW * c) / s;
-      const lim = 3 * Math.max(ai.halfW, aj.halfW) + 1;
+      const lim = 2.2 * Math.max(ai.halfW, aj.halfW) + 0.3;
       if (Math.abs(a) <= lim && Math.abs(b) <= lim) {
         return { pts: [[px + ai.dx * a + pix * ai.halfW, pz + ai.dz * a + piz * ai.halfW]], a, b };
       }

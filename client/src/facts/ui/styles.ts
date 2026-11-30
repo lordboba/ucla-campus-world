@@ -42,7 +42,7 @@ export const FACTS_CSS = `
 .fx-card-timer i { display: block; height: 100%; width: 100%; background: var(--fx-gold); transform-origin: left center; transform: scaleX(1); }
 .fx-legend-card .fx-card-timer i { background: #b094ff; }
 @media (max-width: 700px) {
-  .fx-card-layer { left: 12px; right: 12px; top: 196px; width: auto; }
+  .fx-card-layer { left: 12px; right: 12px; top: 240px; width: auto; }
   .fx-card-title { font-size: 17px; }
 }
 
@@ -152,7 +152,8 @@ export const FACTS_CSS = `
   .fx-alm-title { font-size: 20px; }
   .fx-alm-overall-bar, .fx-alm-overall-txt { display: none; }
   .fx-tabs { padding: 0 6px; }
-  .fx-tab { padding: 9px 10px 10px; font-size: 13.5px; flex: 1; }
+  .fx-tab { padding: 7px 4px 7px; font-size: 13.5px; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .fx-tab small { margin-left: 0; font-size: 11px; }
   .fx-tools { padding: 9px 12px 6px; }
   .fx-body { padding: 2px 12px 12px; }
   .fx-stamps { grid-template-columns: 1fr; gap: 10px; }

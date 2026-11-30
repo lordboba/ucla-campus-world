@@ -137,6 +137,7 @@ const STAR_VERT = /* glsl */ `
   uniform float uVisibility;
   uniform float uPixelRatio;
   uniform float uTime;
+  uniform vec3 uMoonDir;
   varying float vAlpha;
   varying float vTint;
   ${CLOUD_GLSL}
@@ -144,6 +145,8 @@ const STAR_VERT = /* glsl */ `
     vec3 d = uStarRot * position;
     float a = aStar.y * uVisibility * smoothstep(0.02, 0.22, d.y);
     a *= 0.82 + 0.18 * sin(uTime * (1.5 + aStar.z) + aStar.z * 40.0);
+    // No stars in front of the moon disc (it is drawn by the dome, which renders before the stars).
+    a *= 1.0 - smoothstep(0.99962, 0.99974, dot(d, uMoonDir));
     if (uCloudCover > 0.004 && d.y > 0.0) {
       vec2 uv = cloudUv(d);
       float n = textureLod(uNoise, uv * 0.2 + uCloudOffset, 0.0).r * 0.64
@@ -266,6 +269,7 @@ export class SkyDome {
       uniforms: {
         ...this.cloudUniforms,
         uStarRot: { value: new THREE.Matrix3() },
+        uMoonDir: this.domeMat.uniforms.uMoonDir, // same Vector3 as the dome's
         uVisibility: { value: 0 }, uPixelRatio: { value: 1 }, uTime: { value: 0 },
       },
       vertexShader: STAR_VERT,

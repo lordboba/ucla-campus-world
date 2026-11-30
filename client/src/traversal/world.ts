@@ -194,7 +194,8 @@ function ringAnchors(world: TraversalWorldIndex, pi: number, ring: XZ[], hole: b
  */
 export function buildAnchorIndex(zone: Zone, opts: AnchorIndexOptions = {}): TraversalWorldIndex {
   const ground = opts.groundAt ?? (() => 0);
-  const world = new TraversalWorldIndex(opts.bounds ?? zone.bounds, ground);
+  const bounds = opts.bounds ?? zone.bounds;
+  const world = new TraversalWorldIndex(bounds, ground);
   const minHeight = opts.minAnchorHeight ?? 4.5, spacing = opts.edgeSpacing ?? 12;
   const buildingCount: number[] = [];
 
@@ -220,6 +221,7 @@ export function buildAnchorIndex(zone: Zone, opts: AnchorIndexOptions = {}): Tra
   for (const [x, y, z, kind, pi] of pending) {
     // an anchor buried in a taller neighbour is unreachable
     if (world.insideSolid(x, y, z, pi) || world.insideSolid(x, y - 1, z, pi)) continue;
+    if (x < bounds.minX || x > bounds.maxX || z < bounds.minZ || z > bounds.maxZ) continue;
     world.addAnchor(x, y, z, kind, pi);
   }
 

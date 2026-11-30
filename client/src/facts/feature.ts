@@ -44,6 +44,11 @@ export interface FactsFeatureOptions {
   onStamp?: (stamps: readonly StampDef[]) => void;
   /** Optional gentle hint (rate-limited, see GentleHint). Not called unless provided. */
   onHint?: (text: string, hint: NearestHint) => void;
+  /**
+   * setData() replaced the fact set while a zone was active (facts.json arrived late), so the markers were
+   * rebuilt: the new `markers.object` is already attached to the old one's parent; re-register the interactables.
+   */
+  onMarkersChanged?: (markers: FactMarkers) => void;
 }
 
 async function fetchJson<T>(url: string): Promise<T | null> {
@@ -80,6 +85,8 @@ export class FactsFeature {
   private stamper: ProximityStamper | null = null;
   private zone: ZoneId | null = null;
   private quality: QualityPreset;
+  private groundAt: ((x: number, z: number) => number) | undefined;
+  private fieldOpts: FactFieldOptions = {};
   private slowT = 0;
   private clock = 0;
   private readonly opts: FactsFeatureOptions;
@@ -99,6 +106,7 @@ export class FactsFeature {
 
   /** Give (or update) the loaded data files. Safe to call again when a file arrives late. */
   setData(data: FactsData): void {
+    const factsChanged = data.facts !== undefined && data.facts !== this.data.facts;
     this.data = { ...this.data, ...data };
     const d = this.data;
     this.index = new FactIndex(d.facts ?? null);
@@ -109,6 +117,16 @@ export class FactsFeature {
     }
     this.catalog = new StampCatalog({ ...d, landmarks: this.landmarks });
     this.panel.setData({ index: this.index, catalog: this.catalog, landmarks: this.landmarks });
+    if (!this.zone) return;
+    // a zone is live: the proximity stamper always follows the new catalog; the markers only when the facts changed
+    if (factsChanged && this.markers) {
+      const parent = this.markers.object.parent;
+      const fresh = this.enterZone(this.zone, this.groundAt, this.fieldOpts);
+      parent?.add(fresh.object);
+      this.opts.onMarkersChanged?.(fresh);
+    } else {
+      this.stamper = new ProximityStamper(this.catalog, this.zone, this.almanac);
+    }
   }
 
   /**
@@ -118,6 +136,8 @@ export class FactsFeature {
   enterZone(zone: ZoneId, groundAt?: (x: number, z: number) => number, fieldOpts: FactFieldOptions = {}): FactMarkers {
     this.leaveZone();
     this.zone = zone;
+    this.groundAt = groundAt;
+    this.fieldOpts = fieldOpts;
     this.markers = new FactMarkers({
       ...fieldOpts, index: this.index, zone, almanac: this.almanac, quality: this.quality, groundAt,
       onDiscover: (facts) => {
@@ -152,6 +172,8 @@ export class FactsFeature {
    * discovery and proximity stamps but keeps the card timer and glow animation running.
    */
   update(dt: number, x: number, z: number, outdoors = true): void {
+    if (!(dt > 0) || !Number.isFinite(dt)) dt = 0;
+    if (!Number.isFinite(x) || !Number.isFinite(z)) outdoors = false; // no position yet: animate, collect nothing
     this.clock += dt * 1000;
     this.markers?.update(dt, x, z, outdoors);
     this.card.update(dt);
@@ -174,11 +196,11 @@ export class FactsFeature {
    *   game.bus.on('interact', (ev) => { if (facts.handleInteract(ev.target)) ev.handled = true; });
    */
   handleInteract(target: { kind: string; id: string }): ShowResult | null {
-    if (target.kind !== 'fact' || !this.markers) return null;
-    return this.markers.interact(target.id);
+    if (target.kind !== 'fact') return null;
+    return this.readPlaque(target.id.startsWith('fact:') ? target.id.slice(5) : target.id);
   }
 
-  /** Show the next fact of a place without a world marker (interior plaques). */
+  /** Show the next fact of a place — with or without a world marker (interior plaques), in any zone state. */
   readPlaque(placeId: string): ShowResult | null {
     const facts = this.index.factsAt(placeId);
     const place = this.index.place(placeId);

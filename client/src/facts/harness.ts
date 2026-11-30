@@ -129,10 +129,12 @@ async function main(): Promise<void> {
     setTimeout(() => t.remove(), 2600);
   };
 
+  let refresh = false;
   const feature = new FactsFeature({
     uiRoot: ui, quality,
     storage: params.get('persist') === '1' ? safeLocalStorage() : null,
     onStamp: (s) => toast(`Stamp collected: ${s[0].name}`),
+    onDiscover: () => { refresh = true; },
     onHint: (text) => toast(text),
   });
   const zones = [ucla, rosebowl].filter((z): z is Zone => !!z);
@@ -161,7 +163,7 @@ async function main(): Promise<void> {
 
   // ---- input ----
   const keys = new Set<string>();
-  const pos = new THREE.Vector3(0, 0, 14);
+  const pos = new THREE.Vector3(0, 0, 27);
   let yaw = 0;
   let focus: (typeof interactables)[number] | null = null;
   const interact = (): boolean => {
@@ -213,6 +215,7 @@ async function main(): Promise<void> {
 
     feature.update(dt, pos.x, pos.z, true);
 
+    if (refresh) { refresh = false; interactables = feature.interactables('harness'); }
     // nearest plaque in reach -> prompt
     let best: typeof focus = null, bestD = Infinity;
     for (const it of interactables) {
@@ -237,7 +240,7 @@ async function main(): Promise<void> {
     list: () => markers.field.markers.map((m) => ({ index: m.index, placeId: m.placeId, x: m.x, z: m.z, facts: m.factCount })),
     teleport: (x: number, z: number) => { pos.x = x; pos.z = z; },
     /** Stand `offset` metres south of marker i (0 = on it, which triggers proximity discovery). */
-    goTo: (i: number, offset = 0) => { const m = markers.field.markers[i]; pos.x = m.x; pos.z = m.z + offset; yaw = 0; },
+    goTo: (i: number, offset = 0, side = 0) => { const m = markers.field.markers[i]; pos.x = m.x + side; pos.z = m.z + offset; yaw = 0; },
     camera: (dist: number, height: number) => { camDist = dist; camHeight = height; },
     interact,
     open: (tab?: 'facts' | 'stamps' | 'landmarks') => feature.panel.setOpen(true, tab),

@@ -243,7 +243,7 @@ describe('DynamicResolution on synthetic traces', () => {
     for (let i = 0; i < 2000; i++) drs.update(50);
     expect(calls).toEqual([]);
     drs.enabled = true;
-    for (let i = 0; i < 2000; i++) drs.update(400); // all ignored (hidden tab style)
+    for (let i = 0; i < 2000; i++) drs.update(i % 2 ? 400 : 10); // isolated long frames: ignored
     expect(calls).toEqual([]);
     for (let i = 0; i < 2000; i++) drs.update(50);
     expect(drs.ratio).toBeCloseTo(0.6, 6);
@@ -252,6 +252,14 @@ describe('DynamicResolution on synthetic traces', () => {
     expect(drs.ratio).toBeCloseTo(0.6, 6);
     for (let i = 0; i < 2000; i++) drs.update(50);
     expect(sugg).toBe(2);
+  });
+
+  it('reacts when every frame is extremely slow (slide-show frame rates are not mistaken for hitches)', () => {
+    let sugg = 0;
+    const drs = new DynamicResolution(laptop, { onSuggestDowngrade: () => sugg++ });
+    for (let i = 0; i < 200; i++) drs.update(480);
+    expect(drs.ratio).toBeCloseTo(0.6, 6);
+    expect(sugg).toBe(1);
   });
 
   it('configure() applies new bounds immediately and reports the clamped ratio', () => {

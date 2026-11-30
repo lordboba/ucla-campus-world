@@ -1,0 +1,622 @@
+[
+ {
+  "id": "bunche-hall-the-waffle",
+  "placeName": "Bunche Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07435,
+   "lon": -118.44027,
+   "osmName": "Bunche Hall",
+   "registrarCode": "BUNCHE",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "They call it \"The Waffle\"",
+  "text": "Bunche Hall is nicknamed \"The Waffle\" for its rectangular shape and windows. When it debuted, it ushered in the era of UCLA's modern high-rise buildings.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+  "sourceQuote": "When it makes its debut, Bunche Hall ushers in the era of UCLA’s modern high-rise buildings. It is named after Bruin icon Ralph Bunche. 1. Nicknamed “The Waffle,” for its rectangular shape and windows.",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "bunche-hall-ralph-bunche",
+  "placeName": "Bunche Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07435,
+   "lon": -118.44027,
+   "osmName": "Bunche Hall",
+   "registrarCode": "BUNCHE",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Janitor, athlete, Nobel laureate",
+  "text": "Ralph Bunche '27 played varsity basketball, competed in track and field, wrote for the Daily Bruin, debated and graduated summa cum laude, all while working as a janitor. After his work in Palestine, Israel and the Arab States signed an armistice in 1949; he received the Nobel Peace Prize the next year.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+  "sourceQuote": "As a Bruin, Ralph Bunche ’27 played varsity basketball, competed in track and field, wrote for the Daily Bruin, took part in debate and graduated summa cum laude, all while working as a janitor. After UCLA, he earned a place in the U.S. government and served in the United Nations. Through his work in Palestine, Israel and the Arab States signed an armistice agreement in 1949. He received the Nobel Peace Prize the next year.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "bunche-hall-apocalypse-mural",
+  "placeName": "Bunche Hall (6th-floor history student lounge)",
+  "placeKind": "room",
+  "placeHint": {
+   "lat": 34.07435,
+   "lon": -118.44027,
+   "osmName": "Bunche Hall",
+   "registrarCode": "BUNCHE",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "An apocalypse on the sixth floor",
+  "text": "In the history department's student lounge on Bunche Hall's sixth floor, a floor-to-ceiling mural commissioned in 1975 depicts an apocalyptic scene of the Young Research Library in the future. It is one of the last works by UCLA graduate Terry Schoonhoven and the L.A. Fine Arts Squad.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+  "sourceQuote": "In the history department’s student lounge on the sixth floor, a mural, commissioned in 1975 and depicting an apocalyptic scene of the Charles E. Young Research Library in the future, covers one wall from floor to ceiling. It’s one of the last works by acclaimed muralist and UCLA graduate Terry Schoonhoven and the L.A. Fine Arts Squad, the street art group he helped found.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "murphy-sculpture-garden-70-works",
+  "placeName": "Franklin D. Murphy Sculpture Garden",
+  "placeKind": "spot",
+  "placeHint": {
+   "lat": 34.07509,
+   "lon": -118.43997,
+   "osmName": "Murphy Sculpture Garden",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "70-plus sculptures on 5 acres",
+  "text": "Formally opened in 1967, the 5-acre Franklin D. Murphy Sculpture Garden holds more than 70 modern and contemporary works by artists including Alexander Calder, Auguste Rodin, Joan Miró, Barbara Hepworth and Henry Moore.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
+  "sourceQuote": "Every spring, a 5-acre sanctuary on UCLA’s north campus blooms into a showplace, a postcard of beauty and serenity. Jacaranda trees burst with abundant periwinkle blooms; agapanthus flowers stand sentinel below. And the sculptures! Bronze goddesses pose and romp and vamp; a giant bronze ram’s head makes a perfect cradle for a student to sit and study; a wire horse drops its head to drink. There is so much to see, so many directions to look. Art to see, and to touch. Formally opened in 1967, The Franklin D. Murphy Sculpture Garden is one of the most distinguished such spaces in the country, boasting more than 70 modern and contemporary works from such renowned artists as Alexander Calder, Auguste Rodin, Hans Arp, Deborah Butterfield, Barbara Hepworth, Joan Miró, Jacques Lipchitz, Henry Moore and David Smith.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "murphy-sculpture-garden-parking-lot",
+  "placeName": "Franklin D. Murphy Sculpture Garden",
+  "placeKind": "spot",
+  "placeHint": {
+   "lat": 34.07509,
+   "lon": -118.43997,
+   "osmName": "Murphy Sculpture Garden",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "It used to be a gravel parking lot",
+  "text": "Before the sculpture garden, much of this land was one big gravel parking lot, dusty when dry and muddy when wet. Chancellor Franklin Murphy imagined a grassy landscape of gentle mounds and winding paths punctuated by works of art.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
+  "sourceQuote": "In 1960, when Franklin Murphy became UCLA’s third chancellor, the north campus, today a thriving center for the arts and humanities, was bland and nondescript. Much of the land that lay between what was then the Research Library, Dickson Art Center, the Social Sciences Building, Macgowan Hall and the Graduate School of Business Administration was just one great big gravel parking lot — dusty when dry, muddy when wet. Murphy was a cardiologist and professor of medicine from the Midwest who aimed to set UCLA apart as more than simply a branch of the University of California. And he saw something different: the potential for something … restorative. Having been intrigued by outdoor sculpture in public places during a youthful tour of Europe, Chancellor Murphy imagined a grassy landscape of gentle mounds, with winding paths punctuated by works of art",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "burri-grande-nero-cretto",
+  "placeName": "Grande Nero Cretto (Murphy Sculpture Garden, in front of Melnitz)",
+  "placeKind": "spot",
+  "placeHint": {
+   "lat": null,
+   "lon": null,
+   "osmName": "Murphy Sculpture Garden",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "A 49-foot wall of cracked ceramic",
+  "text": "In front of Melnitz on the far north side of the sculpture garden stands Alberto Burri's \"Grande Nero Cretto\" (Large Black Crack), a wall 49 feet by 16 feet made of 700 pieces of fired ceramic. Burri gave it to UCLA in 1977.",
+  "sourceUrl": "https://newsroom.ucla.edu/dept/faculty/40th-anniversary-of-sculptor-alberto-burri-s-gift-to-ucla",
+  "sourceQuote": "Located in front of Melnitz Theater on the far north side of the sculpture garden, Burri's work is a wall that measures 49 feet by 16 feet. It's composed of 700 pieces of fired ceramic that was transported from the artist’s home town, Cittá do Castello and assembled at the sculpture garden. It represents an uncanny fusion of the visual arts and architecture at the heart of the campus. In 1977, Burri chose to give it to UCLA to commemorate the inauguration of his American traveling exhibition at the university.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "broad-art-center-was-dickson",
+  "placeName": "Broad Art Center",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07589,
+   "lon": -118.441,
+   "osmName": "Broad Art Center",
+   "registrarCode": "BROAD",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Once the Dickson Art Center",
+  "text": "The Broad Art Center opened in 1965 as the Dickson Art Center, built to house the art department. In 2006 it was renovated and renamed the Eli and Edythe Broad Art Center.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/dickson-art-center-paintings-collection",
+  "sourceQuote": "In 1965, a new building — aptly named Dickson Art Center — opened to house the art department. … In 2006, the Dickson Art Center itself was renovated and renamed the Eli and Edythe Broad Art Center.",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "perloff-hall-first-art-gallery",
+  "placeName": "Perloff Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07335,
+   "lon": -118.44022,
+   "osmName": "Perloff Hall",
+   "registrarCode": "PERLOFF",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Built with a gallery inside",
+  "text": "The building now called Perloff Hall was constructed for the Department of Art in 1952, and a gallery room was included: Dickson wanted a dedicated gallery space for a collection that had been on view in Powell Library.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/dickson-art-center-paintings-collection",
+  "sourceQuote": "The collection was put on view in Powell Library, but Dickson wanted a dedicated gallery space. So when a new building (now Perloff Hall) was constructed for the Department of Art in 1952, a gallery room was included.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "young-research-library-groundbreaking-shovel",
+  "placeName": "Charles E. Young Research Library (Level A, Library Special Collections)",
+  "placeKind": "room",
+  "placeHint": {
+   "lat": 34.07495,
+   "lon": -118.44148,
+   "osmName": "Charles E. Young Research Library",
+   "registrarCode": "YRL",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "The shovel that started Westwood",
+  "text": "UCLA Library Special Collections on Level A of the Young Research Library keeps the shovel that UCLA Director Ernest C. Moore used on Sept. 21, 1927, to turn the first piece of dirt on what would become the university's future campus.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/hidden-gems-at-ucla",
+  "sourceQuote": "Charles E. Young Research Library, Level A Part of the UCLA Library Special Collections, this shovel became a historic relic on Sept. 21, 1927, when UCLA Director Ernest C. Moore used it to turn the first piece of dirt on what would become the university’s future campus. That groundbreaking ceremony celebrated UCLA’s eventual move from Vermont Avenue to its Westwood location, which officially opened in 1929.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "schoenberg-music-building-namesake",
+  "placeName": "Schoenberg Music Building",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07073,
+   "lon": -118.44014,
+   "osmName": "Schoenberg Music Building",
+   "registrarCode": "SMB",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "The 12-tone composer on the faculty",
+  "text": "Composer Arnold Schoenberg was a member of the UCLA music faculty from 1936 to 1944. He fled the Nazi regime in 1933 and, once in Los Angeles, gave private lessons to film composers and arrangers.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+  "sourceQuote": "Famed composer Arnold Schoenberg was a member of the UCLA music faculty from 1936–1944. He studied and gained fame in Europe before fleeing the Nazi regime in 1933. After teaching at the Malkin Conservatory in Boston, he came to Los Angeles, where he gave private lessons to film composers and arrangers. His complex compositions, using the 12-tone scale, earned him a place in the world’s musical literature.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "duke-ellington-memorial",
+  "placeName": "Duke Ellington Memorial (west of Schoenberg Music Building)",
+  "placeKind": "spot",
+  "placeHint": {
+   "lat": null,
+   "lon": null,
+   "osmName": "Schoenberg Music Building",
+   "registrarCode": "SMB",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Duke Ellington got lost on the way",
+  "text": "On Jan. 21, 1937, Duke Ellington got lost on his way to perform at UCLA, ended up at another university, then U-turned to play a free four-hour show at Royce Hall. Robert Graham's 1988 Duke Ellington Memorial west of Schoenberg shows him and his piano supported by nine Muses.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/hidden-gems-at-ucla",
+  "sourceQuote": "West of Schoenberg Music Building On Jan. 21, 1937, jazz genius Duke Ellington got lost on his way to perform at UCLA, ended up at another university and swiftly U-turned to play an unprecedented, free four-hour show at Royce Hall. L.A. sculptor Robert Graham’s 1988 Duke Ellington Memorial captures the musician and his piano, supported by nine Muses.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "ostin-music-center-mo-ostin",
+  "placeName": "Evelyn and Mo Ostin Music Center",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.0702,
+   "lon": -118.44051,
+   "osmName": "Ostin Music Center B",
+   "registrarCode": "OSTIN",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "From Sinatra and Hendrix to UCLA",
+  "text": "The Ostin Music Center was made possible by a donation from Morris \"Mo\" Ostin '51, a music executive who worked with Frank Sinatra, The Beach Boys, Jimi Hendrix and The Who.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+  "sourceQuote": "Morris “Mo” ’51 and Evelyn Ostin are generous supporters of UCLA and the arts, athletics, medicine and education. Throughout his career as a music executive, Ostin has worked with an era-spanning catalog of musicians, including Frank Sinatra, The Beach Boys, Jimi Hendrix and The Who. His donation to UCLA enabled the Alpert School of Music to build its state-of-the-art campus music facility.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "macgowan-hall-window-door",
+  "placeName": "Macgowan Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07585,
+   "lon": -118.43984,
+   "osmName": "MacGowan Hall",
+   "registrarCode": "MACGOWN",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "The professor who used a window",
+  "text": "To save time, Kenneth Macgowan used his ground-floor office window as a \"door\"; in 1956 colleagues dubbed it \"The Kenneth Macgowan Window.\" The window eventually gave way to the Research Library, but Macgowan Hall, the department's first permanent building, opened in March 1963.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/kenneth-macgowan-drama-theater-arts",
+  "sourceQuote": "One thing he did not embrace, though, was the walk from his office to the building entrance. To save time, he used his ground-floor window as a “door.” In 1956, anticipating his retirement, his colleagues dubbed the makeshift entryway “The Kenneth Macgowan Window,” and placed a dedication below the sill: “Through This Window Passed Kenneth Macgowan, Respected Scholar, Devoted Teacher, Cordial Colleague.” But, in no hurry to leave UCLA, he continued to teach part-time, later becoming a professor emeritus. The Macgowan Window, along with the theater arts bungalows, eventually gave way to the Research Library, but Macgowan’s name did not disappear from the campus landscape. Macgowan Hall, the department’s first permanent building, opened in March 1963.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "melnitz-bridges-theater-nitrate",
+  "placeName": "James Bridges Theater (Melnitz Hall)",
+  "placeKind": "room",
+  "placeHint": {
+   "lat": 34.07639,
+   "lon": -118.44004,
+   "osmName": "Melnitz Hall",
+   "registrarCode": "MELNITZ",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "A projection booth built for nitrate",
+  "text": "The projection booth in Melnitz Hall's Bridges Theater was renovated to be nitrate-safe, so students, scholars and the public can view pre-1951 films without danger of fire.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/preservation-culture-film-television-languages-music",
+  "sourceQuote": "The projection booth in Melnitz Hall’s Bridges Theater was renovated to be nitrate-safe, enabling students, scholars and the public to view pre-1951 films without danger of fire",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "melnitz-hall-namesake",
+  "placeName": "Melnitz Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07639,
+   "lon": -118.44004,
+   "osmName": "Melnitz Hall",
+   "registrarCode": "MELNITZ",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "From Germany to founding dean",
+  "text": "William Melnitz came from Germany via New York to Los Angeles, earned his M.A. ('43) and Ph.D. ('47) in Germanic languages at UCLA, chaired the Theater Department from 1953 and in 1960 became founding dean of the College of Fine Arts.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+  "sourceQuote": "After a long and tumultuous journey from Germany to New York and finally to Los Angeles, William Melnitz M.A. ’43, Ph.D. ’47 earned his degrees in Germanic languages at UCLA and joined the faculty soon after. He became chair of the Theater Department in 1953 and, in 1960, the founding dean of the College of Fine Arts.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "campbell-hall-namesake",
+  "placeName": "Campbell Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.0738,
+   "lon": -118.44131,
+   "osmName": "Campbell Hall",
+   "registrarCode": "CAMPBEL",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Named for a Shakespeare scholar",
+  "text": "Campbell Hall honors Lily Bess Campbell, who taught at UCLA from 1922 to 1950 and left her mark through her work in Renaissance and Shakespearean literature, including \"Shakespeare's Tragic Heroes, Slaves of Passion.\"",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+  "sourceQuote": "Lily Bess Campbell taught at UCLA from 1922 to 1950. She left her mark on the academic world through her work in Renaissance and Shakespearean literature. She was a scholar and writer whose works included Scenes and Machines on the English Stage During the Renaissance: A Classical Revival and Shakespeare’s Tragic Heroes, Slaves of Passion. Her most famous works include the first modern edition of The Mirror of Magistrates, a collection of poems from the Tudor period in England.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "campbell-hall-1969-shooting",
+  "placeName": "Campbell Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.0738,
+   "lon": -118.44131,
+   "osmName": "Campbell Hall",
+   "registrarCode": "CAMPBEL",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "January 17, 1969",
+  "text": "On January 17, 1969, during a meeting of the Black Student Union at Campbell Hall, an altercation ensued in which Black Panther Party members Bunchy Carter and John Huggins were shot to death.",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Bunchy_Carter",
+  "sourceQuote": "During a meeting of the Black Student Union at UCLA's Campbell Hall on January 17, 1969, Bunchy Carter and another BPP member named John Huggins were heard making derogatory comments about Ron Karenga, the head of Organization US. Other accounts mention a heated argument between US members and Panther Elaine Brown. An altercation ensued during which Carter and Huggins were shot to death.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "school-of-law-barracks",
+  "placeName": "School of Law",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07301,
+   "lon": -118.43848,
+   "osmName": "School of Law",
+   "registrarCode": "LAW",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Law school in a barracks",
+  "text": "UCLA's law school started humbly: in 1949 it operated out of a barracks behind Royce Hall. The Law Building debuted in 1951.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-law-school-75th-anniversary-history",
+  "sourceQuote": "The Law Building debuted in 1951. By 1957, the law library it housed grew from 21,000 to 110,000 volumes, making it approximately the 15th largest law library in the country at the time. The law school’s origins were humble: In 1949, it operated out of a barracks behind Royce Hall.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "anderson-complex-matching-brick",
+  "placeName": "UCLA Anderson School of Management complex",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07403,
+   "lon": -118.44384,
+   "osmName": "Mullin Management Commons",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Three years hunting for the right brick",
+  "text": "Architect Harry Cobb revered Powell Library and Royce Hall and wanted the Anderson complex to interpret their tradition in contemporary terms, using the same brick and cast concrete. He spent three years searching for matching brick and finally located the original quarry.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture",
+  "sourceQuote": "Cobb revered Powell Library and Royce Hall and saw them as “figural elements that speak to you” in the way they enclose space. He wanted to bring back their tradition and interpret it in contemporary terms, so he used windows that he felt would “resonate” with theirs, as well as the same brick and cast concrete. Cobb spent three years searching for matching brick and finally located the original quarry. He also kept the Anderson complex low enough that the iconic buildings would still be visible from Sunset Boulevard.",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "anderson-la-force-pillar",
+  "placeName": "Anderson School courtyard (La Force pillar)",
+  "placeKind": "spot",
+  "placeHint": {
+   "lat": null,
+   "lon": null,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "\"May La Force Be With You\"",
+  "text": "One of the exterior red brick pillars in the Anderson courtyard carries the inscription \"May La Force Be With You.\" It honors J. Clayburn La Force, the Anderson dean who spearheaded construction of the school's building complex.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+  "sourceQuote": "J. Clayburn La Force, who received his master’s and Ph.D. degrees from UCLA, was the Anderson dean who spearheaded the construction of the school’s contemporary building complex. To honor him, one of the exterior red brick pillars in the Anderson courtyard carries the inscription, “May La Force Be With You.”",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "marion-anderson-hall-seventh-building",
+  "placeName": "Marion Anderson Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07403,
+   "lon": -118.44295,
+   "osmName": "Marion Anderson Hall",
+   "registrarCode": "ANDERSON",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Anderson's seventh building",
+  "text": "After 20-plus years the Anderson complex needed more space, and the only place for an addition was the north side, on part of Lot 5. The seventh building, named for Marion Anderson, wife of John E. Anderson, opened in 2020.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture",
+  "sourceQuote": "After 20-plus years in the complex, the school needed more space. Cobb said the only place to put an addition was on the north side, which meant removing part of Lot 5. The seventh building, named for Marion Anderson, the wife of John E. Anderson, opened in 2020.",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "rosenfeld-library-calder-tapestry",
+  "placeName": "Rosenfeld Management Library",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07437,
+   "lon": -118.44345,
+   "osmName": "Rosenfeld Library",
+   "registrarCode": "ROSNFLD",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Calder tapestry, Pythagorean floor",
+  "text": "The Rosenfeld Management Library displays \"#6\" (aka \"Turquoise\"), a 1976 tapestry designed by sculptor Alexander Calder and handwoven by Mexican artisans. Nearby, the square floor tiles are designed to represent the Pythagorean theorem.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/hidden-gems-at-ucla",
+  "sourceQuote": "Eugene and Maxine Rosenfeld Management Library, UCLA Anderson School of Management Sculptor Alexander Calder designed tapestries that were handwoven by Mexican artisans. An acclaimed example of this is 1976’s #6 (aka Turquoise), which is hung among works by Robert Weingarten, Lita Albuquerque ’68 and Jane Gottlieb ’68. For the math-minded: The nearby square floor tiles are designed to represent the Pythagorean theorem.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "collins-center-hamburger-handout",
+  "placeName": "Collins Center for Executive Education",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07352,
+   "lon": -118.44445,
+   "osmName": "Collins Executive Education Center",
+   "registrarCode": "COLLINS",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "It began with \"Hamburger Handout\"",
+  "text": "The Collins Center is named for James A. Collins, who graduated from UCLA in 1950 and soon afterward opened his first restaurant, \"Hamburger Handout.\" His company grew to include hundreds of Kentucky Fried Chicken and Sizzler restaurants.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+  "sourceQuote": "James A. Collins graduated from UCLA in 1950 and soon afterward opened his first restaurant, “Hamburger Handout.” Today, his company includes hundreds of Kentucky Fried Chicken and Sizzler restaurants. He has been a generous philanthropist, making large gifts to UCLA and serving in volunteer leadership positions across the campus.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "fowler-museum-haines-basement",
+  "placeName": "Fowler Museum",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07295,
+   "lon": -118.44319,
+   "osmName": "Fowler Museum",
+   "registrarCode": "FOWLER",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "A museum born in a basement",
+  "text": "The Fowler was established in 1963 by Chancellor Franklin D. Murphy as the Museum and Laboratories of Ethnic Arts and Technology, and its first home was the basement of Haines Hall. The Fowler Museum of Cultural History opened on September 30, 1992.",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Fowler_Museum_at_UCLA",
+  "sourceQuote": "The museum was established in 1963 by then UCLA Chancellor Franklin D. Murphy as the Museum and Laboratories of Ethnic Arts and Technology. Its first home was in the basement of Haines Hall on the UCLA campus. … Upon completion of the complex, the museum was renamed to The Fowler Museum of Cultural History, which opened on September 30, 1992",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "kaufman-hall-womens-gym-pool",
+  "placeName": "Glorya Kaufman Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07277,
+   "lon": -118.4441,
+   "osmName": "Kaufman Hall",
+   "registrarCode": "KAUFMAN",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Why the dance building has a pool",
+  "text": "Kaufman Hall, home of World Arts and Cultures/Dance, has a six-lane, 25-yard outdoor swimming pool because the building once housed the Women's Gym.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+  "sourceQuote": "At Glorya Kaufman Hall, home to the Department of World Arts and Cultures/Dance, you might blink twice at a six-lane, 25-yard outdoor swimming pool. It's there because the building once housed the Women's Gym.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "moore-hall-namesake",
+  "placeName": "Moore Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07042,
+   "lon": -118.44268,
+   "osmName": "Moore Hall",
+   "registrarCode": "MOORE",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "The director before there was a UCLA",
+  "text": "Ernest Carroll Moore was director of the Southern Branch of the University of California in 1919, before UCLA was formally founded. Through the efforts of Moore and Regent Edward A. Dickson, UCLA came into being.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+  "sourceQuote": "Ernest Carroll Moore was director of the Southern Branch of the University of California (prior to the formal founding of UCLA) in 1919. Through the efforts of Moore and Regent Edward A. Dickson, UCLA came into being. The UC Regents, years later, named him provost and vice president of the university.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "ucla-lab-school-neutra",
+  "placeName": "UCLA Lab School",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": null,
+   "lon": null,
+   "osmName": "UCLA Lab School",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "A lab school since 1882",
+  "text": "UCLA Lab School was founded in 1882 as the demonstration school of the California State Normal School at Los Angeles. Its first permanent school buildings were completed in 1950 and designed by architects Robert Alexander and Richard Neutra.",
+  "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Lab_School",
+  "sourceQuote": "UCLA Lab School was founded in 1882 as the demonstration school of the California State Normal School at Los Angeles. … The first permanent school buildings for the elementary school were completed in 1950 and designed by architects Robert Alexander and Richard Neutra.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "luskin-conference-center-sustainable",
+  "placeName": "UCLA Meyer and Renee Luskin Conference Center",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.06931,
+   "lon": -118.44581,
+   "osmName": "Luskin Conference Center",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "254 rooms, built to sip water",
+  "text": "The Luskin Conference Center opened in October 2016 with 254 guest rooms. Half of the wood used in its construction came from sustainable forests, and its landscaping irrigation saves an estimated 1.5 million gallons of water per year.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+  "sourceQuote": "Our next stop is a new jewel at the center of campus: the UCLA Meyer and Renee Luskin Conference Center. The beautifully designed center opened in October 2016 and features 254 guest rooms for overnight accommodations, a restaurant and many other world-class amenities. The Luskin Conference Center is designed to be environmentally sustainable in nearly every conceivable way. Half of the wood used for construction came from sustainable forests. All guest rooms feature high-efficiency sinks, showers and toilets, and landscaping irrigation saves an estimated 1.5 million gallons of water per year.",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "faculty-center-university-club",
+  "placeName": "UCLA University Club (Faculty Center)",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.07035,
+   "lon": -118.43925,
+   "osmName": "Faculty Center",
+   "registrarCode": "FAC CTR",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "Faculty Center since 1959",
+  "text": "The UCLA University Club was originally established in 1959 as the UCLA Faculty Center. After a 2020-2022 renovation that included seismic reinforcement, it earned a Preservation Award from the Los Angeles Conservancy in 2024.",
+  "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-faculty-club-is-now-the-ucla-university-club",
+  "sourceQuote": "Originally established in 1959 as the UCLA Faculty Center, the club has long served as a welcoming space to connect over lunch, host events and build relationships across disciplines and generations. … Between 2020 and 2022, the University Club underwent extensive renovation to address infrastructure upgrades, seismic reinforcement and other improvements. These efforts earned the club a Preservation Award from the Los Angeles Conservancy in 2024.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "hershey-hall-first-womens-residence",
+  "placeName": "Hershey Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.0669,
+   "lon": -118.43992,
+   "osmName": "Hershey Hall",
+   "registrarCode": "HERSHEY",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "No curlers in the cafeteria",
+  "text": "Philanthropist Almira Hershey left $300,000 in her will to build UCLA's first on-campus residence hall for women. Rules for the initial 137 residents included no curlers in the cafeteria and no male visitors except Sundays from 1 p.m. to 5 p.m.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+  "sourceQuote": "Philanthropist Almira Hershey, a distant relative of famed chocolatier Milton Hershey, leaves $300,000 in her will to build the first on-campus residence hall for women. At the time of its opening, female students are not allowed to live independently off campus. … Among the rules for the initial 137 female students: no curlers in the cafeteria, and no male visitors except Sundays from 1 p.m. to 5 p.m.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "hershey-hall-coed-then-offices",
+  "placeName": "Hershey Hall",
+  "placeKind": "building",
+  "placeHint": {
+   "lat": 34.0669,
+   "lon": -118.43992,
+   "osmName": "Hershey Hall",
+   "registrarCode": "HERSHEY",
+   "classroomId": null,
+   "dormId": null,
+   "zone": "ucla"
+  },
+  "title": "From dorm to offices",
+  "text": "Hershey Hall, opened in 1931 as a women's residence, became a coed graduate student dormitory in 1969 and was converted into office space in 1997.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+  "sourceQuote": "HERSHEY HALL | Year opened: 1931 … In 1969, Hershey Hall becomes a coed graduate student dormitory. In 1997, it gets converted into office space.",
+  "category": "housing",
+  "legend": false
+ }
+]

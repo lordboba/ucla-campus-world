@@ -87,7 +87,7 @@ function rebuild(): void {
   sc.left = -130; sc.right = 130; sc.top = 130; sc.bottom = -130; sc.near = 50; sc.far = 600;
   sc.updateProjectionMatrix();
   const st = models.map(m => `${m.name}: ${m.triangles} tris (${m.group.children.length} draw calls), LOD ${m.lowTriangles} tris, ${m.solids.length} solids, ${m.grapplePoints.length} grapple pts, faces ${m.frame.facing}`);
-  statsEl.textContent = `${quality} — built in ${buildMs.toFixed(0)} ms\n${st.join('\n')}\nAsymmetry (${royceAsymmetry.sourceStatus}): W ${royceAsymmetry.westTower.summary} / E ${royceAsymmetry.eastTower.summary}`;
+  statsEl.textContent = `${quality} — built in ${buildMs.toFixed(0)} ms\n${st.join('\n')}\nAsymmetry (${royceAsymmetry.detailStatus}): W ${royceAsymmetry.westTower.summary} / E ${royceAsymmetry.eastTower.summary}`;
   for (const el of Array.from(presetsEl.children)) el.classList.toggle('on', el.textContent === quality || (el.textContent === 'far LOD' && showLow));
   (window as unknown as Record<string, unknown>).__rp = { models, quality, renderer, royceAsymmetry };
 }

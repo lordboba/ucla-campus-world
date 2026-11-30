@@ -20,7 +20,7 @@ export interface FootprintFrame {
   xMin: number; xMax: number;
   /** Depth of the footprint behind the facade (>0); the footprint spans local Z in [-depth, 0]. */
   depth: number;
-  /** Straight frontage length (m) and mirror-symmetry IoU that selected this side. */
+  /** Straight frontage length (m, measured in a band 5% of the depth behind the front) and mirror-symmetry IoU that selected this side. */
   frontage: number; symmetry: number;
   /** Compass direction the facade faces. */
   facing: Compass;
@@ -95,22 +95,28 @@ function evaluate(ring: XZ[], out: XZ): Candidate {
     if (p[0] < xMin) xMin = p[0]; if (p[0] > xMax) xMax = p[0];
     if (p[1] < zMin) zMin = p[1]; if (p[1] > zMax) zMax = p[1];
   }
-  // Straight frontage: how much of the footprint lies within 2.5 m of the extreme on this side.
-  const ROWS = 5, STEP = 0.25;
+  const width = xMax - xMin, depth = zMax - zMin;
+  // Straight frontage: how much of the footprint lies within a shallow band behind the extreme on this side.
+  // The band is 5% of the depth (about 4.6 m for Royce, 3.8 m for Powell) so that it reaches past a projecting
+  // entrance pavilion / tower pair to the main block, and so that the result does not depend on the scale.
+  // Sample steps are 0.25 m / 1 m for building-sized footprints and grow for huge ones (bounded work).
+  const ROWS = 5, STEP = Math.max(0.25, width / 2000);
+  const band = depth * 0.05;
   let hits = 0, fMin = Infinity, fMax = -Infinity;
   for (let r = 0; r < ROWS; r++) {
-    const z = zMax - 0.25 - r * 0.5;
+    const z = zMax - (band * (r + 0.5)) / ROWS;
     for (let x = xMin + STEP / 2; x < xMax; x += STEP) {
       if (pointInRing(x, z, local)) { hits++; if (x < fMin) fMin = x; if (x > fMax) fMax = x; }
     }
   }
   const frontage = (hits * STEP) / ROWS;
   const centre = hits > 0 ? (fMin + fMax) / 2 : (xMin + xMax) / 2;
-  // Mirror symmetry about the axis through the frontage centre (1 m samples).
+  // Mirror symmetry about the axis through the frontage centre.
   let inter = 0, union = 0;
   const half = Math.max(centre - xMin, xMax - centre);
-  for (let z = zMin + 0.5; z < zMax; z += 1) {
-    for (let dx = 0.5; dx < half; dx += 1) {
+  const sx = Math.max(1, half / 300), sz = Math.max(1, depth / 300);
+  for (let z = zMin + sz / 2; z < zMax; z += sz) {
+    for (let dx = sx / 2; dx < half; dx += sx) {
       const a = pointInRing(centre + dx, z, local), b = pointInRing(centre - dx, z, local);
       if (a && b) inter++;
       if (a || b) union++;
@@ -120,20 +126,42 @@ function evaluate(ring: XZ[], out: XZ): Candidate {
   return { out, along, centre, zMax, xMin, xMax, zMin, frontage, symmetry, score: symmetry * symmetry * frontage };
 }
 
+/** Smallest footprint (m^2) / extent (m) accepted: anything below is a data error, not a building. */
+const MIN_AREA = 100, MIN_EXTENT = 8;
+
+/** Drop a duplicated closing vertex and consecutive duplicates; throw on non-finite coordinates. */
+export function cleanRing(ring: XZ[]): XZ[] {
+  const out: XZ[] = [];
+  for (const p of ring) {
+    if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) throw new Error('landmark footprint has a non-finite coordinate');
+    const q = out[out.length - 1];
+    if (q && Math.abs(q[0] - p[0]) < 1e-6 && Math.abs(q[1] - p[1]) < 1e-6) continue;
+    out.push([p[0], p[1]]);
+  }
+  while (out.length > 1 && Math.abs(out[0][0] - out[out.length - 1][0]) < 1e-6 && Math.abs(out[0][1] - out[out.length - 1][1]) < 1e-6) out.pop();
+  return out;
+}
+
 /**
  * Local frame of a (roughly bilaterally symmetric) building footprint whose main facade is the
  * long straight side perpendicular to its symmetry axis. Purely geometric: no compass assumption.
+ * `facing` overrides the detected side (escape hatch if a re-generated footprint ever fools the heuristic).
+ * Throws on a degenerate footprint (fewer than 3 distinct points, non-finite, or smaller than a building).
  */
-export function analyzeFootprint(ring: XZ[]): FootprintFrame {
+export function analyzeFootprint(input: XZ[], facing?: Compass): FootprintFrame {
+  const ring = cleanRing(input);
+  if (ring.length < 3 || ringArea(ring) < MIN_AREA) throw new Error('landmark footprint is degenerate (needs >= 3 distinct points and a building-sized area)');
   const angle = principalAngle(ring);
   const c = Math.cos(angle), s = Math.sin(angle);
   const dirs: XZ[] = [[c, s], [-s, c], [-c, -s], [s, -c]];
   let best: Candidate | null = null;
   for (const d of dirs) {
+    if (facing && compassOf(d) !== facing) continue;
     const cand = evaluate(ring, d);
     if (!best || cand.score > best.score) best = cand;
   }
   const b = best as Candidate;
+  if (b.xMax - b.xMin < MIN_EXTENT || b.zMax - b.zMin < MIN_EXTENT) throw new Error('landmark footprint is degenerate (too thin)');
   const origin: XZ = [b.centre * b.along[0] + b.zMax * b.out[0], b.centre * b.along[1] + b.zMax * b.out[1]];
   return {
     origin, out: b.out, along: b.along, angle,

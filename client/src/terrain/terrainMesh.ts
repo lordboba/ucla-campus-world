@@ -18,7 +18,7 @@ export interface TerrainLodConfig {
   lodDistances: number[];
 }
 
-/** LOD budgets per quality preset. With the 2.5 m UCLA grid (168 tiles): triangle counts are in the README table of index.ts. */
+/** LOD budgets per quality preset (measured triangle counts for UCLA are in the header of index.ts). */
 export const TERRAIN_LOD_PRESETS: Record<QualityPreset, TerrainLodConfig> = {
   phone: { tileCells: 64, lodSteps: [2, 4, 8], lodDistances: [130, 380] },
   laptop: { tileCells: 64, lodSteps: [1, 2, 4], lodDistances: [170, 460] },
@@ -101,6 +101,18 @@ export function meshDataToGeometry(data: MeshData): THREE.BufferGeometry {
  */
 export const DRAPE_MATERIAL_PARAMS = { polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 } as const;
 
+/** `count` finite, positive, ascending hand-over distances from whatever was passed (missing ones extrapolated x2.5). */
+function sanitizeDistances(input: readonly number[], count: number): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < count; i++) {
+    const prev = i > 0 ? out[i - 1] : 0;
+    let d = input[i];
+    if (!(d > 0) || !Number.isFinite(d)) d = i > 0 ? prev * 2.5 : 150;
+    out.push(d < prev ? prev : d);
+  }
+  return out;
+}
+
 export class TerrainMesh {
   /** Add this to the zone's scene. Children are the tile meshes (matrixAutoUpdate off, positions in zone space). */
   readonly group = new THREE.Group();
@@ -121,14 +133,14 @@ export class TerrainMesh {
   constructor(heightfield: Heightfield, opts: TerrainMeshOptions = {}) {
     this.heightfield = heightfield;
     const preset = TERRAIN_LOD_PRESETS[opts.quality ?? 'laptop'];
-    const lodSteps = (opts.lodSteps ?? preset.lodSteps).slice();
-    const lodDistances = (opts.lodDistances ?? preset.lodDistances).slice(0, Math.max(0, lodSteps.length - 1));
-    while (lodDistances.length < lodSteps.length - 1) lodDistances.push((lodDistances[lodDistances.length - 1] ?? 150) * 2.5);
-    this.config = { tileCells: opts.tileCells ?? preset.tileCells, lodSteps, lodDistances };
+    const lodSteps = (opts.lodSteps && opts.lodSteps.length ? opts.lodSteps : preset.lodSteps).map((s) => (s >= 1 ? Math.floor(s) : 1));
+    const lodDistances = sanitizeDistances(opts.lodDistances ?? preset.lodDistances, lodSteps.length - 1);
+    const tileCells = opts.tileCells !== undefined && opts.tileCells >= 1 ? Math.floor(opts.tileCells) : preset.tileCells;
+    this.config = { tileCells, lodSteps, lodDistances };
     this.colorMode = opts.colorMode ?? 'natural';
-    this.uvScale = opts.uvScale ?? 8;
-    this.maxInFlight = Math.max(1, opts.maxBuildsInFlight ?? 4);
-    this.hysteresis = opts.hysteresis ?? 0.12;
+    this.uvScale = opts.uvScale !== undefined && opts.uvScale > 0 && Number.isFinite(opts.uvScale) ? opts.uvScale : 8;
+    this.maxInFlight = Math.max(1, Math.floor(opts.maxBuildsInFlight ?? 4) || 1);
+    this.hysteresis = opts.hysteresis !== undefined && opts.hysteresis >= 0 && opts.hysteresis < 1 ? opts.hysteresis : 0.12;
     this.ownsMaterial = !opts.material;
     this.material = opts.material ?? new THREE.MeshLambertMaterial({ vertexColors: this.colorMode !== 'none' });
     this.ownsBuilder = !opts.builder;
@@ -181,9 +193,14 @@ export class TerrainMesh {
     }
   }
 
-  /** Change the hand-over distances at runtime (e.g. adaptive quality). */
+  /**
+   * Change the hand-over distances at runtime (e.g. adaptive quality). Missing entries keep their current value;
+   * the result is forced finite, positive and ascending. Takes effect on the next update().
+   */
   setLodDistances(distances: readonly number[]): void {
-    for (let i = 0; i < this.config.lodDistances.length && i < distances.length; i++) this.config.lodDistances[i] = distances[i];
+    const cur = this.config.lodDistances;
+    const next = sanitizeDistances(distances.map((d, i) => (d > 0 && Number.isFinite(d) ? d : cur[i])).concat(cur.slice(distances.length)), cur.length);
+    for (let i = 0; i < cur.length; i++) cur[i] = next[i];
   }
 
   /** True when no tile is waiting for geometry (after an update() at the current camera position). */

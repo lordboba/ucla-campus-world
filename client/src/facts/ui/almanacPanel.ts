@@ -115,7 +115,7 @@ export class AlmanacPanel {
     this.open = open;
     this.root.classList.toggle('fx-hidden', !open);
     if (open) this.render();
-    else { this.body.replaceChildren(); this.root.querySelector('.fx-backup')?.remove(); }
+    else { this.body.replaceChildren(); this.root.querySelector('.fx-backup')?.remove(); this.query = ''; this.search.value = ''; }
     this.o.onOpenChange?.(open);
   }
   toggle(): void { this.setOpen(!this.open); }

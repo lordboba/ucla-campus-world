@@ -17,8 +17,8 @@
 //
 //  1. Load, per zone, next to world/loader.ts loadZone():
 //       const terrain = await loadTerrain(zone.id, '', { flatBounds: zone.bounds });
-//     It never rejects. When world/terrain-<zone>.json/.bin are missing (rosebowl is not published at the time of
-//     writing) it returns a flat y = 0 heightfield with `terrain.flat === true`, so every step below still works.
+//     It never rejects. When world/terrain-<zone>.json/.bin are missing or broken it returns a flat y = 0
+//     heightfield with `terrain.flat === true` (and `terrain.reason`), so every step below still works.
 //
 //  2. Ground mesh — in world/exteriorScene.ts, instead of the flat ground plane of world/ground.ts:
 //       const ground = new TerrainMesh(terrain.heightfield, { quality, material: groundMaterial });
@@ -63,11 +63,14 @@
 //
 //  7. Server: nothing required. If the server ever validates y, it can import shared/terrain.ts directly.
 //
-// Budget (UCLA, 727 x 866 nodes at 2.5 m => 12 x 14 = 168 tiles of 160 m): see TERRAIN_LOD_PRESETS; measured
-// triangle counts are in the module report / tests. All tiles share one material => one program, <= 168 draw calls
-// before frustum culling.
+// Budget (UCLA, 727 x 866 nodes at 2.5 m => 12 x 14 = 168 tiles of 160 m; one shared material, <= 168 draw calls
+// before frustum culling). Terrain triangles for the whole zone with the camera at the foot of Janss Steps
+// (skirts included, before culling): phone ~47 k, laptop ~204 k, desktop ~321 k. See TERRAIN_LOD_PRESETS.
+// Decals at maxSegLen 4 m: roads ~66 k + paths ~56 k triangles; areas other than grass/forest ~24 k with the
+// drapeRing defaults. Grass and forest areas are huge (0.8 km2 => ~260 k triangles): leave them to the ground
+// material (the terrain IS the lawn) or drape them with { maxEdge: 20, minEdge: 5, tolerance: 0.25 } (~72 k).
 
-export { loadTerrain, flatTerrain, terrainFromFile, makeGroundAt, raycastTerrain } from './load.ts';
+export { loadTerrain, flatTerrain, terrainFromFile, makeGroundAt, raycastTerrain, surfaceHeightAt } from './load.ts';
 export type { TerrainData, LoadTerrainOptions, FlatBounds, TerrainHit } from './load.ts';
 
 export {

@@ -10,6 +10,8 @@ import type { QuestPlace } from './types.ts';
 export interface BuildingSummary {
   id: string; name?: string; code?: string; kind?: string;
   centroid: XZ; entrances: XZ[]; height: number; levels?: number;
+  /** Outline (Building.footprint). Optional, but the time trials need it to keep rings out of solid buildings. */
+  footprint?: XZ[];
 }
 export interface ZoneSummary {
   id: ZoneId;

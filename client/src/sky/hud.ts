@@ -52,10 +52,12 @@ let clockFmtSeconds: Intl.DateTimeFormat | null = null;
 
 /** Local Los Angeles wall-clock time for an epoch-ms instant, e.g. '3:07 PM' (DST aware). */
 export function formatLaClock(nowMs: number, withSeconds = false): string {
+  // Intl throws a RangeError on NaN / out-of-range dates; the HUD must never throw.
+  if (!Number.isFinite(nowMs) || Math.abs(nowMs) > 8.64e15) return '--:--';
   if (withSeconds) {
     clockFmtSeconds ??= new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', second: '2-digit', hour12: true });
-    return clockFmtSeconds.format(nowMs).replace(/ /g, ' ');
+    return clockFmtSeconds.format(nowMs).replace(/\u202f/g, ' ');
   }
   clockFmt ??= new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: 'numeric', minute: '2-digit', hour12: true });
-  return clockFmt.format(nowMs).replace(/ /g, ' ');
+  return clockFmt.format(nowMs).replace(/\u202f/g, ' ');
 }

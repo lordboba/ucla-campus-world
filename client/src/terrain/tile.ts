@@ -60,10 +60,16 @@ export interface TileGeometryData {
   skirtDepth: [number, number, number, number];
 }
 
+/** A usable stride from anything: floor, at least 1; NaN => 1 (full detail); +Infinity => one cell per tile. */
+function stride(step: number): number {
+  if (!(step >= 1)) return 1;
+  return step > 1e9 ? 1e9 : Math.floor(step);
+}
+
 /** Node indices a LOD keeps along one axis: 0, step, 2*step, ... and always the last node. */
 export function lodIndices(nodes: number, step: number): number[] {
   const out: number[] = [];
-  const s = Math.max(1, Math.floor(step));
+  const s = stride(step);
   for (let i = 0; i < nodes - 1; i += s) out.push(i);
   out.push(nodes - 1);
   return out;
@@ -71,14 +77,14 @@ export function lodIndices(nodes: number, step: number): number[] {
 
 /** Number of surface vertices along one axis at a stride. */
 export function lodVertexCount(nodes: number, step: number): number {
-  const s = Math.max(1, Math.floor(step));
+  const s = stride(step);
   return Math.ceil((nodes - 1) / s) + 1;
 }
 
 /** Largest |full-resolution height - LOD interpolation| along a run of edge heights. */
 export function edgeLodError(edge: ArrayLike<number>, step: number): number {
   const n = edge.length;
-  const s = Math.max(1, Math.floor(step));
+  const s = stride(step);
   let err = 0;
   for (let i0 = 0; i0 < n - 1; i0 += s) {
     const i1 = Math.min(i0 + s, n - 1);
@@ -135,11 +141,11 @@ export function buildTerrainTile(heights: Float32Array, params: TileParams): Til
   if (heights.length !== stride * (nodesZ + 2)) {
     throw new Error(`terrain tile: expected ${stride * (nodesZ + 2)} heights (with apron), got ${heights.length}`);
   }
-  const step = Math.max(1, Math.floor(params.step));
+  const step = stride(params.step);
   const lodSteps = params.lodSteps && params.lodSteps.length ? params.lodSteps : [step];
   const withSkirt = params.skirt !== false;
-  const margin = params.skirtMargin ?? 0.1;
-  const uvInv = 1 / (params.uvScale ?? 8);
+  const margin = params.skirtMargin !== undefined && params.skirtMargin >= 0 && Number.isFinite(params.skirtMargin) ? params.skirtMargin : 0.1;
+  const uvInv = 1 / (params.uvScale !== undefined && params.uvScale > 0 && Number.isFinite(params.uvScale) ? params.uvScale : 8);
   const colorMode = params.colorMode ?? 'natural';
 
   const xi = lodIndices(nodesX, step), zi = lodIndices(nodesZ, step);
@@ -282,7 +288,7 @@ export function tileLayout(
   grid: { cols: number; rows: number; cellSize: number; minX: number; minZ: number },
   tileCells: number,
 ): { tilesX: number; tilesZ: number; tiles: TileRect[] } {
-  const tc = Math.max(1, Math.floor(tileCells));
+  const tc = stride(tileCells);
   const tilesX = Math.max(1, Math.ceil((grid.cols - 1) / tc));
   const tilesZ = Math.max(1, Math.ceil((grid.rows - 1) / tc));
   const tiles: TileRect[] = [];
@@ -336,9 +342,11 @@ export function distanceToTile(tile: { minX: number; maxX: number; minZ: number;
  * levels when the camera hovers around a threshold; pass current = -1 for a fresh decision.
  */
 export function selectLod(distance: number, lodDistances: readonly number[], current = -1, hysteresis = 0.12): number {
+  if (distance !== distance) return current >= 0 && current <= lodDistances.length ? Math.floor(current) : lodDistances.length;   // NaN camera: keep what is shown
   let lod = 0;
   while (lod < lodDistances.length && distance > lodDistances[lod]) lod++;
-  if (current < 0 || lod === current) return lod;
+  if (!(current >= 0) || lod === current) return lod;           // also catches NaN
+  if (current > lodDistances.length) current = lodDistances.length;
   if (lod > current) {
     // moving away: only leave `current` once clearly past its outer threshold
     let l = current;

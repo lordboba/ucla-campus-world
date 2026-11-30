@@ -17,7 +17,7 @@
 //     was wrong, e.g. a fill-rate cliff, or a probe failed), the ratio it fell back to becomes a ceiling
 //     for `ceilingWindows`, and that time doubles on every repeat (30 s, 1 min, 2 min, ... 16 min).
 //   * Spikes: the slowest frame of each window is discarded and frames longer than `ignoreAboveMs`
-//     (tab switch, GC pause, shader compile) are ignored completely.
+//     (tab switch, GC pause, shader compile) are ignored unless several come in a row.
 //   * Sustained failure at minimum resolution raises `suggestDowngrade` once (latched until reset).
 
 export interface DrsConfig {
@@ -61,7 +61,7 @@ export interface DrsConfig {
   /** Load considered "failing" at minimum ratio, and how many such windows before suggesting a downgrade. */
   failLoad: number;
   failWindows: number;
-  /** Frames longer than this are ignored entirely. */
+  /** Isolated frames longer than this are ignored entirely (three or more in a row are counted). */
   ignoreAboveMs: number;
 }
 
@@ -255,6 +255,7 @@ export class DynamicResolution {
   private accFrames = 0;
   private accMax = 0;
   private suggested = false;
+  private longStreak = 0;
 
   constructor(cfg: DrsConfig, private callbacks: DynamicResolutionCallbacks = {}, startRatio?: number) {
     this.cfg = cfg;
@@ -269,7 +270,7 @@ export class DynamicResolution {
     const before = this.state.ratio;
     this.cfg = cfg;
     this.state = initialDrsState(cfg, startRatio ?? before);
-    this.accMs = 0; this.accFrames = 0; this.accMax = 0; this.suggested = false;
+    this.accMs = 0; this.accFrames = 0; this.accMax = 0; this.suggested = false; this.longStreak = 0;
     if (this.state.ratio !== before) this.callbacks.onRatio?.(this.state.ratio);
   }
 
@@ -278,7 +279,11 @@ export class DynamicResolution {
 
   /** Call once per rendered frame with its duration in ms. Returns the (possibly new) pixel ratio. */
   update(frameMs: number): number {
-    if (!this.enabled || !(frameMs > 0) || frameMs > this.cfg.ignoreAboveMs) return this.state.ratio;
+    if (!this.enabled || !(frameMs > 0)) return this.state.ratio;
+    if (frameMs > this.cfg.ignoreAboveMs) {
+      // an isolated hitch (tab switch, GC, shader compile) is ignored; three in a row is the real frame rate
+      if (++this.longStreak < 3) return this.state.ratio;
+    } else this.longStreak = 0;
     this.accMs += frameMs;
     this.accFrames++;
     if (frameMs > this.accMax) this.accMax = frameMs;

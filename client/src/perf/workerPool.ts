@@ -116,7 +116,8 @@ export interface RunOptions {
 export interface PoolJob<R> {
   readonly id: number;
   readonly promise: Promise<R>;
-  /** Queued: never runs. Running: the result is discarded. The promise rejects with JobCancelledError. */
+  /** Queued: never runs. Running: the result is discarded. The promise rejects with JobCancelledError
+   *  (test with `isCancelled(err)`; an un-awaited cancellation does not raise "unhandled rejection"). */
   cancel(): void;
   /** Re-order a queued job (no effect once running). */
   setPriority(priority: number): void;
@@ -145,6 +146,8 @@ interface Entry extends QueueEntry {
   reject: (err: unknown) => void;
   state: 'queued' | 'running' | 'done';
   retried: boolean;
+  /** Marks the promise as handled so a cancellation nobody awaits is not an "unhandled rejection". */
+  mute: () => void;
 }
 
 interface Slot { endpoint: WorkerEndpoint; job: Entry | null; /** id of a cancelled job whose (ignored) answer is still pending. */ zombie: number; dead: boolean; }
@@ -188,14 +191,15 @@ export class WorkerPool {
     const id = this.nextId++;
     let entry!: Entry;
     const promise = new Promise<R>((resolve, reject) => {
-      entry = { id, priority: opts.priority ?? 0, seq: this.seq++, type, payload, transfer: opts.transfer ?? [], resolve: resolve as (v: unknown) => void, reject, state: 'queued', retried: false };
+      entry = { id, priority: opts.priority ?? 0, seq: this.seq++, type, payload, transfer: opts.transfer ?? [], resolve: resolve as (v: unknown) => void, reject, state: 'queued', retried: false, mute: noop };
     });
+    entry.mute = () => { promise.catch(noop); };
     const job: PoolJob<R> = {
       id, promise,
       cancel: () => this.cancel(entry),
       setPriority: (p) => { if (entry.state === 'queued') this.queue.reprioritize(id, p); },
     };
-    if (this.disposed) { entry.state = 'done'; entry.reject(new JobCancelledError('pool disposed')); return job; }
+    if (this.disposed) { entry.state = 'done'; entry.mute(); entry.reject(new JobCancelledError('pool disposed')); return job; }
     this.queue.push(entry);
     this.pump();
     return job;
@@ -231,7 +235,7 @@ export class WorkerPool {
     e.state = 'done';
     if (ok) { this.counters.completed++; e.resolve(value); }
     else {
-      if (isCancelled(value)) this.counters.cancelled++; else this.counters.failed++;
+      if (isCancelled(value)) { this.counters.cancelled++; e.mute(); } else this.counters.failed++;
       e.reject(value);
     }
   }
@@ -332,6 +336,8 @@ export class WorkerPool {
     });
   }
 }
+
+function noop(): void { /* intentionally empty */ }
 
 function unwrap(v: unknown): unknown {
   return v && typeof v === 'object' && '__transfer' in (v as object) ? (v as TransferResult<unknown>).result : v;

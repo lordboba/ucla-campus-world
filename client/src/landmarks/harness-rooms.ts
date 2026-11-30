@@ -38,7 +38,7 @@ let extras: THREE.Object3D[] = [];
 let views: Record<string, View> = {};
 
 const LAB_VIEWS: Record<string, View> = {
-  door: { pos: [0, 1.65, 0.75], target: [-0.1, 1.25, -5], fov: 78 },
+  door: { pos: [0, 1.62, 0.22], target: [-0.1, 1.2, -5], fov: 80 },
   imp: { pos: [-1.0, 1.4, -5.6], target: [-1.35, 1.25, -7.4], fov: 55 },
   panel: { pos: [-1.3, 1.45, -6.45], target: [-1.35, 1.4, -7.15], fov: 45 },
   teletype: { pos: [1.35, 1.45, -3.75], target: [2.5, 0.95, -4.55], fov: 50 },
@@ -46,6 +46,8 @@ const LAB_VIEWS: Record<string, View> = {
   board: { pos: [0.6, 1.5, -4.6], target: [0.5, 1.6, -8], fov: 55 },
   back: { pos: [1.8, 1.7, -7.3], target: [-0.8, 1.1, -1], fov: 75 },
   plaque: { pos: [-1.6, 1.5, -1.9], target: [-3, 1.5, -1.6], fov: 45 },
+  clock: { pos: [-1.2, 1.9, -5.4], target: [-3, 2.3, -6.1], fov: 45 },
+  stamp: { pos: [0.9, 1.5, -2.6], target: [2, 1.05, -1.5], fov: 45 },
   logbook: { pos: [-1.7, 1.6, -3.5], target: [-2.6, 1.05, -3.8], fov: 45 },
   cutaway: { pos: [4.2, 7.5, 2.5], target: [0, 0.6, -4.2], fov: 50 },
 };
@@ -88,7 +90,7 @@ function buildTheater(kind: 'fox' | 'bruin'): void {
   scene.fog = new THREE.Fog(night ? '#0a1024' : '#c9ddec', 250, 900);
   const hemi = new THREE.HemisphereLight(night ? '#33406b' : '#dcebff', night ? '#1a1a22' : '#8a8468', night ? 0.5 : 1.15);
   const sun = new THREE.DirectionalLight(night ? '#8fa0d8' : '#fff3dc', night ? 0.22 : 2.1);
-  sun.position.set(-0.45, 0.72, 0.52);       // from the south-west so the corner faces are lit
+  sun.position.set(0.45, 0.72, 0.52);        // same direction as world/sky.ts
   scene.add(hemi, sun);
   const all: Building[] = zone?.buildings ?? [];
   const found = kind === 'fox' ? findFoxBuilding(all) : findBruinBuilding(all);
@@ -142,7 +144,8 @@ function buildTheater(kind: 'fox' | 'bruin'): void {
     hero: { pos: at(30, 10, 5), target: at(0, 0, H * 0.48), fov: 55 },
     street: { pos: at(22, -7, 1.7), target: at(0, 0, 7.5), fov: 75 },
     marquee: { pos: at(13, 4, 2.2), target: at(2, 0, 4.4), fov: 60 },
-    sign: { pos: at(14, 16, 12), target: at(1, 0, 12), fov: 50 },
+    sign: { pos: at(14, -22, 8), target: at(3, 0, 11.5), fov: 50 },
+    side: { pos: at(10, 24, 12), target: at(3, 0, 10), fov: 50 },
     aerial: { pos: at(45, 35, 50), target: at(-8, 0, 5), fov: 50 },
     far: { pos: at(170, 40, 20), target: at(0, 0, 8), fov: 40 },
   };

@@ -1,7 +1,7 @@
 // The quest reducer: (instance, event, now) -> { instance, effects }. Pure and deterministic: no clock,
 // no randomness, no I/O. The client feeds it events and applies the returned presentation effects.
 import type { XZ } from '../types.ts';
-import { getQuestDef } from './catalog.ts';
+import { getQuestDef, isQuestId } from './catalog.ts';
 import { judgeKick, simulateKick } from './kick.ts';
 import type {
   Medal, MedalTimes, ObjectiveProgress, QuestEffect, QuestEvent, QuestInstance, QuestObjective, QuestPlace,
@@ -19,6 +19,10 @@ export const SCORE = {
 } as const;
 
 const AGL_TOLERANCE = 4;
+const OBJECTIVE_KINDS = [
+  'go-to', 'enter-zone', 'enter-building', 'enter-classroom', 'enter-dorm-room', 'reach-poi', 'collect-stamp', 'carry',
+  'photo-identify', 'read-plaque', 'tag-player', 'hide-seek-role', 'reach-seat-section', 'kick-field-goal', 'time-trial', 'tunnel-stamps',
+] as const satisfies readonly QuestObjective['kind'][];
 
 export function freshProgress(): ObjectiveProgress {
   return {
@@ -179,7 +183,7 @@ function finishObjective(inst: QuestInstance, now: number, fx: QuestEffect[], po
   fx.push({ t: 'waypoint', place: null });
   fx.push({ t: 'reward', rewardId: def.rewardId });
   if (inst.mastery && def.masteryRewardId !== undefined) fx.push({ t: 'reward', rewardId: def.masteryRewardId });
-  const done: QuestEffect = { t: 'complete', questId: inst.questId, ms: inst.resultMs ?? now - inst.startedAt, score: inst.score, mastery: inst.mastery };
+  const done: QuestEffect = { t: 'complete', questId: inst.questId, ms: inst.resultMs ?? Math.max(0, now - inst.startedAt), score: inst.score, mastery: inst.mastery };
   if (inst.medal !== undefined) done.medal = inst.medal;
   fx.push(done, { t: 'toast', text: `${inst.title} complete!`, tone: 'good' });
 }
@@ -219,6 +223,7 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
       }
       return;
     case 'carry': {
+      if (!(obj.items > 0)) { finishObjective(inst, now, fx, 0); return; } // nothing to carry: never get stuck
       if (ev.t === 'interacted' && ev.targetId === 'cart' && obj.cartAvailable === true && !p.cart) {
         p.cart = true;
         fx.push({ t: 'toast', text: `Cart acquired: ${obj.cartCapacity ?? 2} ${obj.item.plural} per trip.`, tone: 'good' });
@@ -280,9 +285,10 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
       return;
     }
     case 'kick-field-goal': {
-      if (ev.t !== 'kicked') return;
+      if (ev.t !== 'kicked' && obj.kicks.length > 0) return;
+      if (ev.t !== 'kicked') { finishObjective(inst, now, fx, 0); return; }
       const setup = obj.kicks[p.kicksTaken];
-      if (!setup) return;
+      if (!setup) { finishObjective(inst, now, fx, 0); return; } // no kicks (left) in the plan: never get stuck
       const outcome = judgeKick(simulateKick(ev.power, ev.angle, ev.aimX, setup.wind), setup.goal);
       p.kicksTaken += 1;
       if (outcome === 'good') {
@@ -302,7 +308,7 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
     }
     case 'time-trial': {
       const c = obj.checkpoints[p.checkpoint];
-      if (!c) return;
+      if (!c) { finishObjective(inst, now, fx, 0); return; } // no rings in the plan: never get stuck
       const hit = (ev.t === 'checkpoint' && ev.index === p.checkpoint)
         || nearPlace({ zone: obj.zone, pos: c.pos, y: c.y, radius: c.radius, label: '' }, ev);
       if (!hit) return;
@@ -315,7 +321,7 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
         fx.push({ t: 'waypoint', place: waypointFor(inst) });
         return;
       }
-      const ms = now - p.trialStartedAt;
+      const ms = Math.max(0, now - p.trialStartedAt);
       const medal = medalFor(ms, obj.medals);
       inst.medal = medal;
       inst.resultMs = ms;
@@ -325,16 +331,19 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
       return;
     }
     case 'tunnel-stamps': {
+      // a sheet can never ask for more stamps than it lists
+      const needed = Math.min(obj.needed, obj.stampIds.length);
+      if (!(needed > 0)) { finishObjective(inst, now, fx, 0); return; }
       if (ev.t !== 'collected' || !ev.stampKey.startsWith('tunnel:')) return;
       const id = ev.stampKey.slice('tunnel:'.length);
       if (!obj.stampIds.includes(id) || p.collected.includes(id)) return;
       p.collected.push(id);
       inst.score += 40;
-      if (p.collected.length >= obj.needed) {
+      if (p.collected.length >= needed) {
         inst.mastery = obj.starredStampId !== undefined && p.collected.includes(obj.starredStampId);
         finishObjective(inst, now, fx, 0);
       } else {
-        fx.push({ t: 'toast', text: `Survey sheet: ${p.collected.length}/${obj.needed} stamped.`, tone: 'info' }, { t: 'waypoint', place: waypointFor(inst) });
+        fx.push({ t: 'toast', text: `Survey sheet: ${p.collected.length}/${needed} stamped.`, tone: 'info' }, { t: 'waypoint', place: waypointFor(inst) });
       }
       return;
     }
@@ -346,7 +355,7 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
  * returned untouched with no effects, so late events are harmless.
  */
 export function advanceQuest(instance: QuestInstance, event: QuestEvent, now: number): QuestStep {
-  if (instance.status !== 'active') return { instance, effects: [] };
+  if (instance.status !== 'active' || !Number.isFinite(now)) return { instance, effects: [] };
   const inst: QuestInstance = { ...instance, progress: { ...instance.progress, collected: instance.progress.collected.slice() } };
   const fx: QuestEffect[] = [];
   if (event.t === 'abandon') {
@@ -378,6 +387,30 @@ export function advanceQuest(instance: QuestInstance, event: QuestEvent, now: nu
   }
   handleObjective(inst, obj, event, now, fx);
   return { instance: inst, effects: fx };
+}
+
+/**
+ * Validates a persisted instance (e.g. JSON from localStorage written by an older build) before it is fed
+ * back into `advanceQuest`. Returns the instance when its shape is usable, otherwise null (start fresh).
+ */
+export function reviveQuestInstance(raw: unknown): QuestInstance | null {
+  if (typeof raw !== 'object' || raw === null) return null;
+  const q = raw as Partial<QuestInstance>;
+  const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+  if (!isQuestId(q.questId) || typeof q.title !== 'string') return null;
+  if (q.status !== 'active' && q.status !== 'completed' && q.status !== 'abandoned' && q.status !== 'failed-timeout') return null;
+  if (!Array.isArray(q.objectives) || !q.objectives.every((o) => typeof o === 'object' && o !== null && (OBJECTIVE_KINDS as readonly string[]).includes(o.kind) && typeof o.label === 'string')) return null;
+  if (!fin(q.index) || !Number.isInteger(q.index) || q.index < 0 || q.index > q.objectives.length) return null;
+  if (q.status === 'active' && q.index >= q.objectives.length) return null;
+  if (!fin(q.startedAt) || !fin(q.objectiveStartedAt) || !fin(q.score) || !fin(q.lateCount) || !fin(q.skippedCount) || !fin(q.hintsUsed)) return null;
+  if (q.deadline !== undefined && !fin(q.deadline)) return null;
+  if (typeof q.mastery !== 'boolean') return null;
+  const p = q.progress as Partial<ObjectiveProgress> | undefined;
+  if (typeof p !== 'object' || p === null) return null;
+  const fresh = freshProgress();
+  for (const k of Object.keys(fresh) as (keyof ObjectiveProgress)[]) if (typeof p[k] !== typeof fresh[k]) return null;
+  if (!Array.isArray(p.collected) || !p.collected.every((x) => typeof x === 'string')) return null;
+  return raw as QuestInstance;
 }
 
 /** Convenience: drop the quest. Always allowed, never penalised. */

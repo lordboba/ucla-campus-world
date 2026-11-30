@@ -44,7 +44,7 @@ describe('real UCLA terrain', () => {
 
     // a draped ribbon along the steps reproduces it: last row minus first row == rise, and it never leaves the ground
     const width = 8, offset = 0.06;
-    const ribbon = drapePolyline(line, width, hf, 2.5, { offset });
+    const ribbon = drapePolyline(line, width, hf, 2.5, { offset, maxLift: 0 });
     const cols = Math.ceil(width / 2.5) + 1, rows = ribbon.positions.length / 3 / cols;
     const mid = Math.floor(cols / 2);   // centre column lies on the line itself (cols is odd for this width)
     expect(cols % 2).toBe(1);
@@ -56,6 +56,17 @@ describe('real UCLA terrain', () => {
       expect(above).toBeGreaterThan(0.05);
       expect(above).toBeLessThan(0.07);
     }
+    // with the default lift the ribbon may rise a little where the ground bulges between vertices, never sink
+    const lifted = drapePolyline(line, width, hf, 2.5, { offset });
+    let maxAbove = 0;
+    for (let v = 0; v < lifted.positions.length / 3; v++) {
+      const above = lifted.positions[v * 3 + 1] - terrain.groundAt(lifted.positions[v * 3], lifted.positions[v * 3 + 2]);
+      expect(above).toBeGreaterThan(0.05);
+      maxAbove = Math.max(maxAbove, above);
+    }
+    expect(maxAbove).toBeLessThan(offset + 0.5 + 1e-3);
+    const liftedRise = lifted.positions[((rows - 1) * cols + mid) * 3 + 1] - lifted.positions[mid * 3 + 1];
+    expect(Math.abs(liftedRise - rise)).toBeLessThan(0.3);
   });
 
   it('the Hill (dorms, north-west) stands above the campus core, which stands above Westwood to the south', () => {

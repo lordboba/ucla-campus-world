@@ -165,7 +165,8 @@ async function fetchJson<T>(url: string): Promise<T | null> {
 async function init(): Promise<void> {
   const t0 = performance.now();
   const zone = await fetchJson<Zone>(`/world/${zoneId}.json`);
-  const terrain = await loadTerrain(zoneId, '/', { flatBounds: zone?.bounds });
+  // ?flat=1 points the loader at a directory that does not exist, to exercise the flat fallback
+  const terrain = await loadTerrain(zoneId, q.get('flat') === '1' ? '/__missing__/' : '/', { flatBounds: zone?.bounds });
   harness.terrain = terrain;
   const hf = terrain.heightfield;
   const tLoad = performance.now() - t0;

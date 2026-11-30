@@ -151,7 +151,7 @@ export function areaOf(place: Pick<FactPlace, 'zone' | 'pos'>): string {
     return z < 0 ? 'north of the Rose Bowl' : 'the Arroyo Seco';
   }
   if (z > 800) return 'Westwood Village';
-  if (x < -330) return z < 250 ? 'the Hill' : 'the southwest edge of campus';
+  if (x < -420) return z < 420 ? 'the Hill' : 'the southwest edge of campus';
   if (z > 380) return 'the Health Sciences end of campus';
   if (z > 150) return 'South Campus';
   if (z < -330) return 'the far north of campus';

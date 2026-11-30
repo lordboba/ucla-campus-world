@@ -94,7 +94,7 @@ export class SkyLightRig {
   fitShadowToCamera(camera: THREE.Camera, focus?: { x: number; y: number; z: number }): void {
     if (this.cascades === 0) return;
     const f = this.focus;
-    if (focus) f.set(focus.x, focus.y, focus.z);
+    if (focus && Number.isFinite(focus.x + focus.y + focus.z)) f.set(focus.x, focus.y, focus.z);
     else {
       camera.getWorldDirection(this.fwd);
       this.fwd.y = 0;

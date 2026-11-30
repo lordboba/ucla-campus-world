@@ -29,7 +29,7 @@ export interface SculptureGardenModel extends LandmarkModel {
 export interface SculptureGardenOptions { exclude?: ReadonlyArray<string>; }
 
 const BASE_COLOR: Record<SculptureMaterial, number[]> = {
-  bronze: [PAL.bronze, 0x7a5230, 0x6d5a3a, 0x5d6f58],
+  bronze: [0xa06c36, 0x8a5c30, 0x7d6840, 0x66806a],
   steel: [PAL.steel, 0xa9b1b8, 0xcfd4d8, 0x8f979e],
   stone: [0xd8d2c4, 0xbdb5a4, 0xa8a69f, 0xc9bfae],
 };
@@ -91,9 +91,9 @@ function addForm(mesh: OutdoorMesh, spec: SculptureSpec, m: THREE.Matrix4, q: Qu
       const size = Math.min(H * 0.36, R * 0.95);
       const tube = size * (0.2 + rnd() * 0.08);
       const g = new THREE.TorusKnotGeometry(size, tube, byQuality(q, 28, 44, 64), byQuality(q, 4, 5, 7), kp, kq);
-      // stand it on edge and stretch to the wanted height
+      // the knot already stands in its x/y plane: stretch it to the wanted height and turn it about the vertical
       const stretch = H / (2 * (size * 1.5 + tube));
-      place(g, 0, H / 2, 0, Math.PI / 2, rnd() * Math.PI, 0, 1, 1, stretch, true);
+      place(g, 0, H / 2, 0, 0, rnd() * Math.PI, 0, 1, stretch, 1.6, true);
       break;
     }
     case 'leaning-slabs': {
@@ -218,7 +218,7 @@ export function createSculptureGarden(input: LandmarkInput, opts: SculptureGarde
   group.name = 'landmark:sculptures';
   const mottle = res.add(makeMottleTexture(1967, 0.24));
   const mats: Record<SculptureMaterial, THREE.MeshStandardMaterial> = {
-    bronze: res.add(texturedMaterial(mottle, 0.48, 0.45)),
+    bronze: res.add(texturedMaterial(mottle, 0.5, 0.35)),
     steel: res.add(texturedMaterial(mottle, 0.3, 0.6)),
     stone: res.add(texturedMaterial(mottle, 0.95, 0)),
   };

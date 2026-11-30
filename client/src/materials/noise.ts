@@ -96,3 +96,87 @@ export function cellNoise(u: number, v: number, px: number, py: number, seed: nu
   }
   return Math.sqrt(best);
 }
+
+// ---------------------------------------------------------------- cached lattices (same values, much faster)
+//
+// The atlas generator evaluates noise millions of times; hashing four lattice corners per octave per pixel is
+// the dominant cost. These classes precompute the (small, periodic) lattices once and then only interpolate.
+// `Fbm.at` returns exactly what `fbm()` returns for the same arguments, `Cells.at` what `cellNoise()` returns.
+
+/** Cached equivalent of `fbm(u, v, px, py, octaves, seed, gain)`. */
+export class Fbm {
+  private lat: Float32Array[] | null = null;
+  private readonly norm: number;
+  constructor(private readonly px: number, private readonly py: number, private readonly octaves: number, private readonly seed: number, private readonly gain = 0.5) {
+    let amp = 1, norm = 0;
+    for (let o = 0; o < octaves; o++) { norm += amp; amp *= gain; }
+    this.norm = norm;
+  }
+
+  private build(): Float32Array[] {
+    const out: Float32Array[] = [];
+    let px = this.px, py = this.py;
+    for (let o = 0; o < this.octaves; o++) {
+      const a = new Float32Array(px * py);
+      const seed = this.seed + o * 131;
+      for (let y = 0; y < py; y++) for (let x = 0; x < px; x++) a[y * px + x] = hash01(x, y, seed);
+      out.push(a);
+      px *= 2; py *= 2;
+    }
+    return out;
+  }
+
+  at(u: number, v: number): number {
+    const lat = this.lat ?? (this.lat = this.build());
+    let px = this.px, py = this.py, amp = 1, sum = 0;
+    for (let o = 0; o < this.octaves; o++) {
+      const a = lat[o];
+      const x = u * px, y = v * py;
+      const fx0 = Math.floor(x), fy0 = Math.floor(y);
+      const tx = x - fx0, ty = y - fy0;
+      let x0 = fx0 % px; if (x0 < 0) x0 += px;
+      let y0 = fy0 % py; if (y0 < 0) y0 += py;
+      const x1 = x0 + 1 === px ? 0 : x0 + 1, y1 = y0 + 1 === py ? 0 : y0 + 1;
+      const sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty);
+      const p = a[y0 * px + x0], q = a[y0 * px + x1], r = a[y1 * px + x0], s = a[y1 * px + x1];
+      sum += amp * (p + (q - p) * sx + (r - p) * sy + (p - q - r + s) * sx * sy);
+      amp *= this.gain;
+      px *= 2; py *= 2;
+    }
+    return sum / this.norm;
+  }
+}
+
+/** Cached equivalent of `cellNoise(u, v, px, py, seed)`. */
+export class Cells {
+  private jx: Float32Array | null = null;
+  private jy: Float32Array | null = null;
+  constructor(private readonly px: number, private readonly py: number, private readonly seed: number) {}
+
+  at(u: number, v: number): number {
+    const { px, py } = this;
+    if (!this.jx || !this.jy) {
+      this.jx = new Float32Array(px * py); this.jy = new Float32Array(px * py);
+      for (let y = 0; y < py; y++) for (let x = 0; x < px; x++) {
+        this.jx[y * px + x] = hash01(x, y, this.seed, 1); this.jy[y * px + x] = hash01(x, y, this.seed, 2);
+      }
+    }
+    const jx = this.jx, jy = this.jy;
+    const x = u * px, y = v * py;
+    const ix = Math.floor(x), iy = Math.floor(y);
+    let best = 9;
+    for (let j = -1; j <= 1; j++) {
+      const cy = iy + j;
+      let wy = cy % py; if (wy < 0) wy += py;
+      for (let i = -1; i <= 1; i++) {
+        const cx = ix + i;
+        let wx = cx % px; if (wx < 0) wx += px;
+        const k = wy * px + wx;
+        const dx = cx + jx[k] - x, dy = cy + jy[k] - y;
+        const d = dx * dx + dy * dy;
+        if (d < best) best = d;
+      }
+    }
+    return Math.sqrt(best);
+  }
+}

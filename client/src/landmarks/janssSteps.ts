@@ -7,7 +7,7 @@ import type { Poi, XZ } from '../../../shared/types.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } from './types.ts';
 import { buildJanssProfile, JANSS_STEP_COUNT, type JanssProfile, type JanssProfileOptions } from './_outdoor_janssProfile.ts';
 import { Disposables, makeBrickTexture, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
-import { byQuality, clamp, smoothstep, yawOf } from './_outdoor_util.ts';
+import { byQuality, clamp, yawOf } from './_outdoor_util.ts';
 
 export const JANSS_POI_ID = 'way/179397901';
 /** Real-geometry fallback (zone 'ucla') used when the POI is not supplied. */
@@ -150,27 +150,25 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
   }
 
   // ------------------------------------------------------------ flanking grass slopes
-  const blend = opts.blend ?? 9;
-  const flank = (x: number, z: number): number => {
-    const g = groundAt(x, z);
-    const [, tt] = profile.toLocal(x, z);
-    const d = Math.max(0, Math.abs(tt) - (half + wt));
-    return profile.carveGround(x, z, g) + 0.1 * (1 - smoothstep(0, blend, d));
-  };
+  // A narrow grass shoulder beside each wall: it follows the carved ground just above it and its outer
+  // edge tucks under the terrain so there is no visible seam. (The integrator's ground mesh should apply
+  // model.carveGround; the shoulder hides the coarse terrain grid right next to the brickwork.)
   {
+    const shoulder = Math.min(opts.blend ?? 9, 4.5);
+    const flank = (x: number, z: number, lift: number): number => profile.carveGround(x, z, groundAt(x, z)) + lift;
     const nS = Math.max(4, Math.round(length / byQuality(q, 6, 3.5, 2.5)));
-    const nT = byQuality(q, 2, 4, 6);
-    const col = new THREE.Color();
+    const nT = byQuality(q, 2, 3, 4);
     for (const side of [-1, 1]) {
       for (let i = 0; i < nS; i++) {
         for (let j = 0; j < nT; j++) {
           const s0 = (length * i) / nS, s1 = (length * (i + 1)) / nS;
-          const t0 = side * (half + wt + (blend * j) / nT), t1 = side * (half + wt + (blend * (j + 1)) / nT);
+          const t0 = side * (half + wt + (shoulder * j) / nT), t1 = side * (half + wt + (shoulder * (j + 1)) / nT);
+          const l0 = 0.12, l1 = j === nT - 1 ? -0.35 : 0.12;
           const a = profile.toZone(s0, t0), bb = profile.toZone(s1, t0), c = profile.toZone(s1, t1), d = profile.toZone(s0, t1);
-          const A: [number, number, number] = [a[0], flank(a[0], a[1]), a[1]], B: [number, number, number] = [bb[0], flank(bb[0], bb[1]), bb[1]];
-          const C: [number, number, number] = [c[0], flank(c[0], c[1]), c[1]], D: [number, number, number] = [d[0], flank(d[0], d[1]), d[1]];
-          col.set((i + j) % 2 ? PAL.grass : PAL.grassDark);
-          if (side > 0) plain.quad(A, D, C, B, col.getHex()); else plain.quad(A, B, C, D, col.getHex());
+          const A: [number, number, number] = [a[0], flank(a[0], a[1], l0), a[1]], B: [number, number, number] = [bb[0], flank(bb[0], bb[1], l0), bb[1]];
+          const C: [number, number, number] = [c[0], flank(c[0], c[1], l1), c[1]], D: [number, number, number] = [d[0], flank(d[0], d[1], l1), d[1]];
+          const col = (i * 3 + j) % 4 === 0 ? PAL.grassDark : PAL.grass;
+          if (side > 0) plain.quad(A, D, C, B, col); else plain.quad(A, B, C, D, col);
         }
       }
     }

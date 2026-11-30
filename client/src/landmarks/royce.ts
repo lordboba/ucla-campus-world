@@ -1,31 +1,44 @@
 // ROYCE HALL (1929, Lombard Romanesque): procedural landmark model built in zone coordinates from
 // the real OSM footprint. Public API of this file:
 //
-//   royceHall: LandmarkFactory                      — pass { quality, buildings: [the 'Royce Hall' Building], pois: [] }
-//   createRoyceHall(input, options?): RoyceHallModel — same, with an optional shared material set
-//   royceAsymmetry                                  — documented-difference data for the plaque (also on the model)
+//   royceHall: LandmarkFactory                       — pass { quality, buildings: [the 'Royce Hall' Building], pois: [] }
+//   createRoyceHall(input, options?): RoyceHallModel — same, plus RPOptions { materials?, facing? }
+//   royceAsymmetry                                   — tower-difference data for the plaque (also on model.asymmetry)
+//   createRPMaterials(quality): RPMaterials          — the shared material set (re-exported; same one as powell.ts)
+//
+// RoyceHallModel = LandmarkModel (types.ts) + { frame, masses, triangles, lowTriangles, surfaceAt(x, z),
+//                                               asymmetry, towers: { west, east } apex positions }.
+// The factories throw a labelled Error ("royce-hall: ...") if the footprint is missing, non-finite or degenerate.
 //
 // INTEGRATION (after the core is finished; nothing here touches Game):
-//   1. const b = zone.buildings.find(x => x.name === 'Royce Hall');
-//      const model = createRoyceHall({ quality, buildings: [b], pois: [] }, { materials: shared });
-//   2. scene.add(model.group, model.lowGroup); seat both on the terrain with group.position.y = ground height
-//      (per-building ground height from terrain-ucla.json or heightfield.heightAt(...model.frame.origin));
-//      toggle group/lowGroup visibility by camera distance against model.lodDistance.
-//   3. Hide/skip the generic extruded buildings whose id is in model.replaces, and replace their collision
-//      prism by model.solids: collisionGrid.add(s.ring, s.holes, base + s.bottom, base + s.top, ref).
-//   4. Feed model.grapplePoints (+ base height) to the traversal system; model.surfaceAt(x, z) gives the roof
-//      height above the base for landing on the roofs.
-//   5. Put the fact plaque / interaction marker at model.plaque.pos (yaw model.plaque.facing) and show
-//      model.asymmetry.description there.
-//   6. model.dispose() on zone unload (also dispose the shared material set if you passed one).
+//   1. const b = zone.buildings.find(x => x.name === 'Royce Hall');               // id way/422876632
+//      const mats = createRPMaterials(quality);                                   // one set for Royce AND Powell
+//      const model = createRoyceHall({ quality, buildings: [b], pois: [] }, { materials: mats });
+//   2. scene.add(model.group, model.lowGroup); seat BOTH on the terrain with group.position.y = base, where base is
+//      the building's ground height (terrain-ucla.json per-building value, or heightfield.heightAt at
+//      model.frame.origin). The model has a flat base at y = 0. Show `group` when the camera is nearer than
+//      model.lodDistance, else `lowGroup` (never both). Child meshes have matrixAutoUpdate = false: move the groups.
+//   3. Hide/skip the generic extruded buildings whose id is in model.replaces, and register model.solids instead of
+//      their prism: collisionGrid.add(s.ring, s.holes, base + s.bottom, base + s.top, ref). The solids cover the
+//      whole mass incl. towers; the loggia/portal are visual recesses, not walkable.
+//   4. Feed model.grapplePoints (y + base) to the traversal system; model.surfaceAt(x, z) (+ base) gives the roof
+//      height for landing on the roofs (undefined off the building).
+//   5. Put the fact plaque / interaction marker at model.plaque.pos (y + base, yaw model.plaque.facing) and show
+//      model.asymmetry.description there (fact id model.asymmetry.sourceFactId). The opening counts in
+//      westTower/eastTower are flagged detailStatus 'interpretation' (the source says THAT the towers differ, not
+//      how): show modelNote only as "in this model ...", never as a sourced fact.
+//   6. On zone unload / quality change: model.dispose() (idempotent), then mats.dispose() once all users are gone.
+//   There is no update(): the model costs nothing per frame beyond its draw calls (6 full / 1 far).
 //
 // Layout is authored in the footprint's local frame (X along the facade, Z out of it; see _rp_frame.ts);
 // the facade side is detected from the footprint itself (it comes out facing SOUTH for the real data).
-import type { Building } from '../../../shared/types.ts';
 import type { LandmarkFactory, LandmarkInput } from './types.ts';
-import { analyzeFootprint, toZone, type FootprintFrame } from './_rp_frame.ts';
+import { toZone, type FootprintFrame } from './_rp_frame.ts';
 import { Geo, ngonRing, rectRing, type P2, type V3 } from './_rp_geom.ts';
-import { DETAIL, assemble, storeyWall, type Detail, type Mass, type RPModel, type RPOptions } from './_rp_build.ts';
+import { DETAIL, assemble, landmarkFrame, normQuality, storeyWall, type Detail, type Mass, type RPModel, type RPOptions } from './_rp_build.ts';
+
+export { createRPMaterials, type RPMaterials } from './_rp_materials.ts';
+export { TRIANGLE_BUDGET, type RPModel, type RPOptions } from './_rp_build.ts';
 
 export interface RoyceBelfryTier {
   /** Round-arched openings per tower face in this tier. */
@@ -44,24 +57,40 @@ export interface RoyceTowerSpec {
   summary: string;
 }
 export interface RoyceAsymmetry {
+  /** Plaque text: only what the sourced fact supports, plus where to look. */
   description: string;
+  /** The sourced fact this is based on (data/facts/candidates/royce-powell-quad.json). */
+  sourceFactId: string;
+  sourceUrl: string;
+  sourceQuote: string;
   /**
-   * 'unverified': the fact files (data/facts/verified/*.json, data/facts/candidates/royce-powell-quad.json)
-   * did not exist when this model was written, so the exact opening counts below are a modelling choice that
-   * reproduces "the two towers differ in their upper stages", NOT a sourced count. Replace the specs (and set
-   * this to 'verified') once the sourced wording lands.
+   * The source documents THAT the towers are only nearly symmetrical ("near-symmetry", "asymmetrical features"),
+   * not HOW they differ. The opening counts below are therefore this model's interpretation of the difference
+   * (same height, plan and cap; different arrangement of arched openings in the upper stages), not sourced counts.
    */
-  sourceStatus: 'unverified' | 'verified';
+  detailStatus: 'interpretation' | 'sourced';
+  /** One sentence the plaque may add to say what the in-game model shows. */
+  modelNote: string;
+  /** The LEFT tower as seen from the quad (geographic west on the real, south-facing footprint). */
   westTower: RoyceTowerSpec;
+  /** The RIGHT tower as seen from the quad (geographic east). */
   eastTower: RoyceTowerSpec;
 }
 
 export const royceAsymmetry: RoyceAsymmetry = {
   description:
-    'Look closely at the twin towers: they are not a matching pair. Their upper stages differ — the west tower ' +
-    'opens in two wide arches below three narrower ones, while the east tower stacks a low band of four small ' +
-    'arches under two tall ones.',
-  sourceStatus: 'unverified',
+    "Royce Hall's twin towers are an abstract reference to those of Sant'Ambrogio in Milan, and they are only " +
+    'nearly symmetrical: look closely at the upper stages and you will find the two towers are not a matching pair.',
+  sourceFactId: 'royce-hall-towers-near-symmetry',
+  sourceUrl: 'https://en.wikipedia.org/wiki/Royce_Hall',
+  sourceQuote:
+    'While very different in their composition and near-symmetry, the two towers of Royce make an abstract reference ' +
+    "to those of the famous Abbey Church of Sant'Ambrogio in Milan. [...] the monument is a must-see for anyone who " +
+    'visits UCLA, especially because of its asymmetrical features.',
+  detailStatus: 'interpretation',
+  modelNote:
+    'In this model the west tower opens in two wide arches below three narrower ones, while the east tower stacks a ' +
+    'low band of four small arches under two tall ones.',
   westTower: {
     tiers: [{ openings: 2, width: 1.9, height: 4.0 }, { openings: 3, width: 1.2, height: 4.2 }],
     shaftSlits: 1,
@@ -76,7 +105,7 @@ export const royceAsymmetry: RoyceAsymmetry = {
 
 export interface RoyceHallModel extends RPModel {
   asymmetry: RoyceAsymmetry;
-  /** Tower apex positions (zone coordinates, y above base). */
+  /** Tower apex positions (zone coordinates, y above base). `west` is the left tower seen from the front (geographic west for the real footprint). */
   towers: { west: [number, number, number]; east: [number, number, number] };
 }
 
@@ -236,24 +265,18 @@ function royceMasses(frame: FootprintFrame): { masses: Mass[]; dims: Record<stri
   return { masses, dims };
 }
 
-function findBuilding(input: LandmarkInput, pattern: RegExp, label: string): Building {
-  const b = input.buildings.find(x => pattern.test(x.name ?? '')) ?? input.buildings[0];
-  if (!b || b.footprint.length < 4) throw new Error(`${label}: input.buildings must contain the building footprint`);
-  return b;
-}
-
 export function createRoyceHall(input: LandmarkInput, options?: RPOptions): RoyceHallModel {
-  const building = findBuilding(input, /royce/i, 'royce-hall');
-  const frame = analyzeFootprint(building.footprint);
-  const d = DETAIL[input.quality];
+  const quality = normQuality(input.quality);
+  const { frame } = landmarkFrame(input, /royce/i, 'royce-hall', options);
+  const d = DETAIL[quality];
   const g = new Geo(frame);
   const { masses, dims } = royceMasses(frame);
 
-  // which local side is geographically west? (local +X is east when the facade faces south)
-  const pW = toZone(frame, -1, 0), pE = toZone(frame, 1, 0);
-  const minusIsWest = pW[0] < pE[0] || (pW[0] === pE[0] && pW[1] > pE[1]);
-  const specMinus = minusIsWest ? royceAsymmetry.westTower : royceAsymmetry.eastTower;
-  const specPlus = minusIsWest ? royceAsymmetry.eastTower : royceAsymmetry.westTower;
+  // Local -X is always the viewer's LEFT when looking at the facade (along = out rotated, see _rp_frame.ts),
+  // which is geographic WEST for the real south-facing footprint. Tying the specs to left/right rather than to
+  // the compass keeps the building from turning into its mirror image if the footprint is ever rotated.
+  const specMinus = royceAsymmetry.westTower;
+  const specPlus = royceAsymmetry.eastTower;
 
   buildTower(g, d, -TOWER_IN - TOWER_W, -TOWER_IN, specMinus);
   buildTower(g, d, TOWER_IN, TOWER_IN + TOWER_W, specPlus);
@@ -324,7 +347,7 @@ export function createRoyceHall(input: LandmarkInput, options?: RPOptions): Royc
   grapple.push([(dims.stX0 + dims.stX1) / 2, 25.6, (dims.stZ0 + dims.bodyBack) / 2], [dims.stX0, 23.5, dims.stZ0], [dims.stX1, 23.5, dims.stZ0]);
 
   const base = assemble({
-    id: 'royce-hall', name: 'Royce Hall', quality: input.quality, frame, geo: g, masses, grapple,
+    id: 'royce-hall', name: 'Royce Hall', quality, frame, geo: g, masses, grapple,
     plaque: [TOWER_IN + TOWER_W + 2.2, 0, WING_FRONT + 3.0],
     replaces: input.buildings.map(b => b.id), options,
   });
@@ -334,7 +357,7 @@ export function createRoyceHall(input: LandmarkInput, options?: RPOptions): Royc
   };
   return Object.assign(base, {
     asymmetry: royceAsymmetry,
-    towers: { west: apex(minusIsWest ? -1 : 1), east: apex(minusIsWest ? 1 : -1) },
+    towers: { west: apex(-1), east: apex(1) },
   });
 }
 

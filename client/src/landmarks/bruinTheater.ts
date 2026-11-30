@@ -17,14 +17,14 @@
 import * as THREE from 'three';
 import type { Building, XZ } from '../../../shared/types.ts';
 import type { LandmarkInput, LandmarkSolid } from './types.ts';
-import { GeoBatch, addGlyph, basisMatrix, circleRing, countStats, disposeTree, orientedRectRing, yawToward } from './_rooms_util.ts';
-import { BROXTON_WEYBURN, GlowSet, addFacade, buildBulbs, fallbackFootprint, fitCircle, pickBuilding, type TheaterModel } from './_rooms_theater.ts';
+import { GeoBatch, addGlyph, basisMatrix, circleRing, countStats, disposeTree, orientedRectRing, pushOutside, yawToward } from './_rooms_util.ts';
+import { BROXTON_WEYBURN, GlowSet, addFacade, buildBulbs, fallbackFootprint, finiteXZ, fitCircle, pickBuilding, usableBuilding, type TheaterModel } from './_rooms_theater.ts';
 
 export const BRUIN_OSM_ID = 'way/425181743';
 /** Top of the fin sign above the base, metres. */
 export const BRUIN_FIN_TOP = 19.7;
 const NAME_RE = /bruin theat/i;
-const MARQUEE = { depth: 3.2, bottom: 4.0, top: 5.4 };
+const MARQUEE = { depth: 3.3, bottom: 3.9, top: 5.6 };
 const FIN = { inner: -0.4, outer: 2.7, straightTop: 16.6, thick: 0.5 };
 
 export interface BruinTheaterOptions {
@@ -46,6 +46,7 @@ export interface BruinCorner { center: XZ; radius: number; dir: XZ; halfSpan: nu
  */
 export function locateBruinCorner(ring: XZ[], hint: XZ): BruinCorner {
   const n = ring.length;
+  if (n < 3) { const c = ring[0] ?? hint; return { center: [c[0], c[1]], radius: 5.5, dir: [-Math.SQRT1_2, Math.SQRT1_2], halfSpan: 1.3 }; }
   let i0 = 0, best = Infinity;
   for (let i = 0; i < n; i++) { const d = Math.hypot(ring[i]![0] - hint[0], ring[i]![1] - hint[1]); if (d < best) { best = d; i0 = i; } }
   const edge = (i: number): number => { const p = ring[((i % n) + n) % n]!, q = ring[(((i + 1) % n) + n) % n]!; return Math.hypot(q[0] - p[0], q[1] - p[1]); };
@@ -76,25 +77,31 @@ export function locateBruinCorner(ring: XZ[], hint: XZ): BruinCorner {
   const v = ring[i0]!;
   const l = Math.hypot(cx - v[0], cz - v[1]) || 1;
   const center: XZ = [v[0] + ((cx - v[0]) / l) * 4, v[1] + ((cz - v[1]) / l) * 4];
-  const hl = Math.hypot(hint[0] - center[0], hint[1] - center[1]) || 1;
-  return { center, radius: 5.5, dir: [(hint[0] - center[0]) / hl, (hint[1] - center[1]) / hl], halfSpan: 1.3 };
+  const hl = Math.hypot(hint[0] - center[0], hint[1] - center[1]);
+  const dir: XZ = hl > 1e-6 ? [(hint[0] - center[0]) / hl, (hint[1] - center[1]) / hl] : [-Math.SQRT1_2, Math.SQRT1_2];
+  return { center, radius: 5.5, dir, halfSpan: 1.3 };
 }
 
+const bright = (hex: string, k: number): THREE.Color => new THREE.Color(hex).multiplyScalar(k);   // see foxTheater.ts
 const C = {
-  cream: '#efe6cf', creamShade: '#e2d8be', roof: '#878b8d', coping: '#2b5aa8', dark: '#1d2228', fin: '#17408b',
-  fascia: '#f4f1e6', boothBlue: '#1f4f9c', yellow: '#f6cf3a',
+  cream: bright('#f4ecd6', 1.22), creamShade: '#e6dcc2', roof: '#878b8d', coping: '#2b5aa8', dark: '#1d2228', fin: '#17408b',
+  fascia: bright('#f4f1e6', 1.25), boothBlue: '#1f4f9c', yellow: '#f6cf3a',
 };
 
 export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOptions = {}): TheaterModel {
   const q = input.quality;
   const phone = q === 'phone', desktop = q === 'desktop';
-  const hint = opts.cornerHint ?? BROXTON_WEYBURN;
+  const hint = finiteXZ(opts.cornerHint, BROXTON_WEYBURN);
   const found = findBruinBuilding(input.buildings) ?? input.buildings[0];
-  const building = found ?? fallbackFootprint(hint[0] + 22, hint[1] - 30, 14, 20);
+  // a missing or degenerate footprint (< 3 usable vertices, no area) is replaced by a plain block near the corner
+  const building = usableBuilding(found) ?? { ...fallbackFootprint(hint[0] + 22, hint[1] - 30, 14, 20), id: found?.id ?? '' };
   const ring = building.footprint;
   const H = Math.min(13, Math.max(8, building.height || 10));
-  const corner: BruinCorner = opts.drum
-    ? { center: opts.drum.center, radius: opts.drum.radius, dir: opts.drum.dir, halfSpan: 1.75 }
+  // an explicit drum is used only when it is sane (finite centre, non-zero direction); its radius is clamped to 3..14 m
+  const od = opts.drum;
+  const odLen = od ? Math.hypot(od.dir[0], od.dir[1]) : 0;
+  const corner: BruinCorner = od && finiteXZ(od.center, hint) === od.center && Number.isFinite(od.radius) && od.radius > 0 && odLen > 1e-6 && Number.isFinite(odLen)
+    ? { center: [od.center[0], od.center[1]], radius: Math.min(14, Math.max(3, od.radius)), dir: [od.dir[0] / odLen, od.dir[1] / odLen], halfSpan: 1.75 }
     : locateBruinCorner(ring, hint);
   const [cx, cz] = corner.center;
   const R = corner.radius;
@@ -125,6 +132,7 @@ export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOption
   const seg = phone ? 14 : desktop ? 32 : 22;
   body.cyl(cx, DRUM_TOP / 2, cz, R + 0.15, R + 0.15, DRUM_TOP, seg, C.cream);
   body.cyl(cx, DRUM_TOP + 0.12, cz, R + 0.32, R + 0.32, 0.24, seg, C.coping);
+  body.cyl(cx, DRUM_TOP + 0.25, cz, R - 0.1, R - 0.1, 0.02, seg, C.roof);
   const arcSeg = phone ? 8 : desktop ? 22 : 14;
   for (const y of [7.4, 8.3, 9.2]) blue.arcTube(cx, y, cz, R + 0.2, theta - span, theta + span, arcSeg, 0.14, 0.24, '#ffffff');
   yellow.arcTube(cx, DRUM_TOP - 1.1, cz, R + 0.2, theta - span, theta + span, arcSeg, 0.14, 0.2, '#ffffff');
@@ -146,10 +154,10 @@ export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOption
   for (let i = 0; i <= mSeg; i++) { const u = theta - mSpan + (2 * mSpan * i) / mSeg; marqueeRing.push([cx + Math.cos(u) * Ro, cz + Math.sin(u) * Ro]); }
   for (let i = mSeg; i >= 0; i--) { const u = theta - mSpan + (2 * mSpan * i) / mSeg; marqueeRing.push([cx + Math.cos(u) * (R - 0.2), cz + Math.sin(u) * (R - 0.2)]); }
   body.prism(marqueeRing, MARQUEE.bottom, MARQUEE.top, C.fascia, C.roof, true);
-  blue.arcTube(cx, MARQUEE.top - 0.1, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.12, 0.2, '#ffffff');
-  blue.arcTube(cx, MARQUEE.bottom + 0.1, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.12, 0.2, '#ffffff');
-  yellow.arcTube(cx, MARQUEE.bottom + 0.52, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.1, 0.1, '#ffffff');
-  yellow.arcTube(cx, MARQUEE.top - 0.52, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.1, 0.1, '#ffffff');
+  blue.arcTube(cx, MARQUEE.top - 0.09, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.12, 0.18, '#ffffff');
+  blue.arcTube(cx, MARQUEE.bottom + 0.09, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.12, 0.18, '#ffffff');
+  yellow.arcTube(cx, MARQUEE.bottom + 0.36, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.1, 0.1, '#ffffff');
+  yellow.arcTube(cx, MARQUEE.top - 0.36, cz, Ro + 0.05, theta - mSpan, theta + mSpan, mSeg, 0.1, 0.1, '#ffffff');
   blue.arcTube(cx, MARQUEE.top + 0.14, cz, Ro - 0.35, theta - mSpan, theta + mSpan, mSeg, 0.12, 0.28, '#ffffff');
   const bulbPts: number[] = [];
   const rows = phone ? [1.6] : desktop ? [0.8, 1.6, 2.4] : [1.0, 2.2];
@@ -184,7 +192,7 @@ export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOption
   const rc = R + 1.42;
   for (const side of [1, -1]) {
     for (let i = 0; i < word.length; i++) {
-      const y = 15.3 - i * 2.15;
+      const y = 15.45 - i * 2.15;
       const o: [number, number, number] = [cx + X[0] * rc + Z[0] * side * FIN.thick / 2, y, cz + X[2] * rc + Z[2] * side * FIN.thick / 2];
       sign.push(basisMatrix([X[0] * side, 0, X[2] * side], Y, [Z[0] * side, 0, Z[2] * side], o));
       addGlyph(sign, word[i]!, 1.75, 0.12, '#ffffff', 1.0);
@@ -203,7 +211,7 @@ export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOption
   const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   group.add(new THREE.Mesh(body.build(), bodyMat));
   group.add(new THREE.Mesh(win.build(), glow.material('#2a3440', '#ffc978', 0, 0.95)));
-  group.add(new THREE.Mesh(sign.build(), glow.material('#ffd94a', '#ffc830', 0.15, 1.6)));
+  group.add(new THREE.Mesh(sign.build(), glow.material('#ffd94a', '#ffc830', 0.4, 1.6)));
   group.add(new THREE.Mesh(blue.build(), glow.material('#2f7bff', '#1f6bff', 0.2, 2.0)));
   group.add(new THREE.Mesh(yellow.build(), glow.material('#ffd94a', '#ffbf2e', 0.2, 1.8)));
   group.add(buildBulbs(bulbPts, phone ? 0.07 : 0.055, glow));
@@ -230,7 +238,7 @@ export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOption
     { ring: circleRing(bx, bz, 0.9, 8), bottom: 0, top: 2.4 },
   ];
   const grapplePoints: [number, number, number][] = [
-    [cx + dx * (R + 0.4), BRUIN_FIN_TOP, cz + dz * (R + 0.4)],
+    [cx + dx * (R + FIN.inner), BRUIN_FIN_TOP, cz + dz * (R + FIN.inner)],      // apex of the rounded fin top
     [cx + dx * (R + FIN.outer), FIN.straightTop, cz + dz * (R + FIN.outer)],
     [cx + dx * R, DRUM_TOP + 0.24, cz + dz * R],
     [cx + dx * Ro, MARQUEE.top, cz + dz * Ro],
@@ -241,12 +249,12 @@ export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOption
   }
   // plaque on the pavement in front of the marquee, a little to one side of the booth axis
   const pu = theta + 0.55;
-  const plaquePos: [number, number, number] = [cx + Math.cos(pu) * (Ro + 1.3), 0, cz + Math.sin(pu) * (Ro + 1.3)];
+  const pp = pushOutside(cx + Math.cos(pu) * (Ro + 1.3), cz + Math.sin(pu) * (Ro + 1.3), ring, 0.8);   // never inside the block
+  const plaquePos: [number, number, number] = [pp[0], 0, pp[1]];
 
   glow.apply(0);
   const stats = { high: countStats(group), low: countStats(lowGroup) };
   let disposed = false;
-  let lastTime = 0;
   return {
     id: 'bruin-theater', name: 'Bruin Theater',
     group, lowGroup, lodDistance: 220, solids, grapplePoints,
@@ -254,12 +262,8 @@ export function buildBruinTheater(input: LandmarkInput, opts: BruinTheaterOption
     replaces: building.id ? [building.id] : [],
     height: BRUIN_FIN_TOP, stats,
     get emissiveLevel(): number { return glow.level; },
-    set emissiveLevel(v: number) {
-      const l = v < 0 ? 0 : v > 1 ? 1 : v;
-      if (l === glow.level) return;
-      glow.level = l; glow.apply(lastTime); glow.syncSprites(group);
-    },
-    update(_dt: number, time: number): void { lastTime = time; glow.apply(time); },
+    set emissiveLevel(v: number) { if (glow.setLevel(v)) glow.refresh(); },
+    update(_dt: number, time: number): void { glow.apply(time); },
     dispose(): void {
       if (disposed) return;
       disposed = true;

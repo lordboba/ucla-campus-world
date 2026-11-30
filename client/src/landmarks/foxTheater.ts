@@ -6,7 +6,8 @@
 //
 // PUBLIC API
 //   buildFoxTheater(input: LandmarkInput, opts?: FoxTheaterOptions): TheaterModel   (a LandmarkFactory)
-//   FOX_OSM_ID, FOX_TOWER_HEIGHT, FOX_CORNER_HINT, findFoxBuilding(buildings), placeFoxTower(ring, hint)
+//   FOX_OSM_ID, FOX_TOWER_HEIGHT, FOX_CORNER_HINT, findFoxBuilding(buildings), placeFoxTower(ring, hint),
+//   openEntranceCourt(ring, placement)
 //
 // INTEGRATION
 //   const b = findFoxBuilding(zone.buildings);                      // way/425181752 in world/ucla.json
@@ -24,17 +25,19 @@
 import * as THREE from 'three';
 import type { Building, XZ } from '../../../shared/types.ts';
 import type { LandmarkInput, LandmarkSolid } from './types.ts';
-import { GeoBatch, addGlyph, circleRing, countStats, disposeTree, distToRing, pointInRing, yawToward } from './_rooms_util.ts';
-import { BROXTON_WEYBURN, GlowSet, addFacade, buildBulbs, fallbackFootprint, pickBuilding, samplePolyline, type TheaterModel } from './_rooms_theater.ts';
+import { GeoBatch, addGlyph, circleRing, countStats, disposeTree, distToRing, pointInRing, pushOutside, ringArea, yawToward } from './_rooms_util.ts';
+import { BROXTON_WEYBURN, GlowSet, addFacade, buildBulbs, fallbackFootprint, finiteXZ, pickBuilding, samplePolyline, usableBuilding, type TheaterModel } from './_rooms_theater.ts';
 
 export const FOX_OSM_ID = 'way/425181752';
 /** 170 ft. */
 export const FOX_TOWER_HEIGHT = 51.8;
 export const FOX_CORNER_HINT: XZ = BROXTON_WEYBURN;
+/** A point inside the theater's footprint (where the tower stands) for the position-only lookup. */
+const FOX_INSIDE_HINT: XZ = [-304, 919];
 const NAME_RE = /fox|village theat/i;
 const TOWER_HALF = 3.6;
 const BODY_HEIGHT = 11;
-const MARQUEE = { ext: 3.4, cut: 2.2, bottom: 4.3, top: 5.5 };
+const MARQUEE = { ext: 4.2, cut: 2.8, bottom: 4.2, top: 5.7 };
 
 export interface FoxTheaterOptions {
   /** Street corner the entrance faces (zone xz). Default: Broxton / Weyburn intersection. */
@@ -46,7 +49,7 @@ export interface FoxTheaterOptions {
 }
 
 export function findFoxBuilding(buildings: Building[]): Building | undefined {
-  return pickBuilding(buildings, FOX_OSM_ID, NAME_RE, FOX_CORNER_HINT);
+  return pickBuilding(buildings, FOX_OSM_ID, NAME_RE, FOX_INSIDE_HINT);
 }
 
 export interface TowerPlacement { center: XZ; yaw: number; }
@@ -79,6 +82,7 @@ function frameYaw(ring: XZ[], center: XZ, hint: XZ): number {
  * inside the footprint while the marquee side looks out onto open ground. Deterministic.
  */
 export function placeFoxTower(ring: XZ[], hint: XZ): TowerPlacement {
+  if (ring.length < 3) return { center: [(ring[0] ?? hint)[0], (ring[0] ?? hint)[1]], yaw: 0 };
   let anchor = ring[0]!, ad = Infinity;
   for (const p of ring) { const d = Math.hypot(p[0] - hint[0], p[1] - hint[1]); if (d < ad) { ad = d; anchor = p; } }
   const a = TOWER_HALF;
@@ -111,22 +115,45 @@ export function placeFoxTower(ring: XZ[], hint: XZ): TowerPlacement {
   return { center, yaw: frameYaw(ring, center, hint) };
 }
 
+// The stucco is over-bright (albedo > 1) on purpose: under the game's sun + hemisphere rig a plain white
+// Lambert surface renders light grey, and this tower has to read as WHITE against its neighbours.
+const bright = (hex: string, k: number): THREE.Color => new THREE.Color(hex).multiplyScalar(k);
+/**
+ * The OSM outline includes thin canopy tabs in front of the entrance; extruded to full height they
+ * would wall off the marquee. Drops footprint vertices in the open quadrant in front of the tower's
+ * street faces (kept only when that removes < 15 % of the area), so the corner reads as a forecourt.
+ */
+export function openEntranceCourt(ring: XZ[], place: TowerPlacement): XZ[] {
+  const a = TOWER_HALF, c = Math.cos(place.yaw), s = Math.sin(place.yaw);
+  const out = ring.filter((p) => {
+    const dx = p[0] - place.center[0], dz = p[1] - place.center[1];
+    const lx = dx * c - dz * s, lz = dx * s + dz * c;
+    return !(lx > a - 0.5 && lz > -a && lx < a + 16 && lz < a + 16);
+  });
+  if (out.length < 3 || out.length === ring.length || Math.abs(ringArea(out)) < 0.85 * Math.abs(ringArea(ring))) return ring;
+  return out;
+}
+
 const C = {
-  stucco: '#f1ede2', stuccoShade: '#e3ddce', trim: '#fbf9f2', tile: '#b5522f', tileDark: '#9a4326', roof: '#8d8477',
+  stucco: bright('#f8f5ee', 1.32), stuccoShade: bright('#ece7dc', 1.25), trim: bright('#fbf9f2', 1.4), tile: '#b5522f', tileDark: '#9a4326', roof: '#8d8477',
   dark: '#1f2226', signBack: '#14315e', metal: '#b9c0c4', fascia: '#8c1c22', soffit: '#f3e7c4', boothTile: '#1f6f6b',
 };
 
 export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = {}): TheaterModel {
   const q = input.quality;
   const phone = q === 'phone', desktop = q === 'desktop';
-  const hint = opts.cornerHint ?? FOX_CORNER_HINT;
+  const hint = finiteXZ(opts.cornerHint, FOX_CORNER_HINT);
   const found = findFoxBuilding(input.buildings) ?? input.buildings[0];
-  const building = found ?? fallbackFootprint(hint[0] - 22, hint[1] - 22, 14, 14);
-  const ring = building.footprint;
-  const place: TowerPlacement = opts.towerCenter
-    ? { center: opts.towerCenter, yaw: opts.yaw ?? frameYaw(ring, opts.towerCenter, hint) }
-    : placeFoxTower(ring, hint);
-  if (opts.yaw !== undefined) place.yaw = opts.yaw;
+  // a missing or degenerate footprint (< 3 usable vertices, no area) is replaced by a plain block near the corner
+  const building = usableBuilding(found) ?? { ...fallbackFootprint(hint[0] - 22, hint[1] - 22, 14, 14), id: found?.id ?? '' };
+  const footprint = building.footprint;
+  const towerCenter = opts.towerCenter && finiteXZ(opts.towerCenter, hint) === opts.towerCenter ? opts.towerCenter : undefined;
+  const yawOpt = opts.yaw !== undefined && Number.isFinite(opts.yaw) ? opts.yaw : undefined;
+  const place: TowerPlacement = towerCenter
+    ? { center: [towerCenter[0], towerCenter[1]], yaw: yawOpt ?? frameYaw(footprint, towerCenter, hint) }
+    : placeFoxTower(footprint, hint);
+  if (yawOpt !== undefined) place.yaw = yawOpt;
+  const ring = openEntranceCourt(footprint, place);
   const W = (lx: number, lz: number): XZ => localToWorld(place, lx, lz);
   const frame = new THREE.Matrix4().makeTranslation(place.center[0], 0, place.center[1]).multiply(new THREE.Matrix4().makeRotationY(place.yaw));
   const a = TOWER_HALF;
@@ -184,7 +211,8 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
     if (!phone) {
       for (const sx of [-1, 1]) win.box(sx * 1.1, 24.5, 3.1 + 0.02, 0.5, 6.0, 0.04, '#ffffff');
       win.box(0, 17.2, 3.1 + 0.02, 0.5, 3.0, 0.04, '#ffffff');
-      for (const sx of [-1.7, 0, 1.7]) win.box(sx, 9.4, a + 0.02, 0.8, 2.4, 0.04, '#ffffff');
+      // base windows only on the two street faces: the other two are buried in the 11 m body
+      if (k < 2) for (const sx of [-1.7, 0, 1.7]) win.box(sx, 9.4, a + 0.02, 0.8, 2.4, 0.04, '#ffffff');
     }
     // arched entrance on the two street faces (+z and +x  ->  k = 0 and k = 1)
     if (k < 2) {
@@ -206,7 +234,7 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
     const p = outer[i]!, p2 = outer[i + 1]!;
     const len = Math.hypot(p2[0] - p[0], p2[1] - p[1]);
     const nx = (p2[1] - p[1]) / len, nz = -(p2[0] - p[0]) / len;           // outward (away from the tower)
-    sign.box((p[0] + p2[0]) / 2 + nx * 0.03, (MARQUEE.bottom + MARQUEE.top) / 2, (p[1] + p2[1]) / 2 + nz * 0.03, len - 0.7, 0.72, 0.06, '#ffffff', Math.atan2(-(p2[1] - p[1]), p2[0] - p[0]));
+    sign.box((p[0] + p2[0]) / 2 + nx * 0.03, (MARQUEE.bottom + MARQUEE.top) / 2, (p[1] + p2[1]) / 2 + nz * 0.03, len - 0.7, 0.95, 0.06, '#ffffff', Math.atan2(-(p2[1] - p[1]), p2[0] - p[0]));
   }
   const bulbPts: number[] = [];
   const id = (x: number, z: number): XZ => [x, z];
@@ -214,7 +242,7 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
   samplePolyline(bulbPts, outer, MARQUEE.bottom + 0.1, sp, -0.09, id);
   samplePolyline(bulbPts, outer, MARQUEE.top - 0.1, sp, -0.09, id);
   if (!phone) for (const off of desktop ? [0.9, 1.8, 2.7] : [1.4]) samplePolyline(bulbPts, outer, MARQUEE.bottom - 0.08, sp * 1.6, off, id);
-  const BOOTH: XZ = [a + 1.35, a + 1.35];
+  const BOOTH: XZ = [a + 1.7, a + 1.7];
   body.cyl(BOOTH[0], 0.55, BOOTH[1], 0.95, 0.95, 1.1, 8, C.boothTile, Math.PI / 8);
   body.cyl(BOOTH[0], 1.14, BOOTH[1], 1.0, 1.0, 0.08, 8, C.trim, Math.PI / 8);
   win.cyl(BOOTH[0], 1.75, BOOTH[1], 0.88, 0.88, 1.14, 8, '#ffffff', Math.PI / 8, true);
@@ -227,7 +255,7 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
   const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true });
   group.add(new THREE.Mesh(body.build(), bodyMat));
   group.add(new THREE.Mesh(win.build(), glow.material('#2a3440', '#ffc978', 0, 0.95)));
-  group.add(new THREE.Mesh(sign.build(), glow.material('#fff4d6', '#ffe2a0', 0.12, 1.5)));
+  group.add(new THREE.Mesh(sign.build(), glow.material('#fff4d6', '#ffe2a0', 0.3, 1.5)));
   group.add(new THREE.Mesh(neon.build(), glow.material('#ff6a4a', '#ff4a2e', 0.2, 1.8)));
   const bulbs = buildBulbs(bulbPts, phone ? 0.07 : 0.055, glow);
   bulbs.applyMatrix4(frame);
@@ -269,13 +297,13 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
   // plaque on the pavement beyond the chamfered marquee corner, pushed out until it is clear of the footprint
   let pl = W(e + 0.4, e + 0.4);
   for (let i = 1; i < 8 && (pointInRing(pl[0], pl[1], ring) || distToRing(pl[0], pl[1], ring) < 0.8); i++) pl = W(e + 0.4 + i, e + 0.4 + i);
+  pl = pushOutside(pl[0], pl[1], ring, 0.8);            // tower deep inside a huge block: nearest pavement instead
   const out = W(1, 1);
   const facing = yawToward(out[0] - place.center[0], out[1] - place.center[1]);
 
   glow.apply(0);
   const stats = { high: countStats(group), low: countStats(lowGroup) };
   let disposed = false;
-  let lastTime = 0;
   return {
     id: 'fox-theater', name: 'Fox Westwood Village Theater',
     group, lowGroup, lodDistance: 320, solids, grapplePoints,
@@ -283,12 +311,8 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
     replaces: building.id ? [building.id] : [],
     height: FOX_TOWER_HEIGHT, stats,
     get emissiveLevel(): number { return glow.level; },
-    set emissiveLevel(v: number) {
-      const l = v < 0 ? 0 : v > 1 ? 1 : v;
-      if (l === glow.level) return;
-      glow.level = l; glow.apply(lastTime); glow.syncSprites(group);
-    },
-    update(_dt: number, time: number): void { lastTime = time; glow.apply(time); },
+    set emissiveLevel(v: number) { if (glow.setLevel(v)) glow.refresh(); },
+    update(_dt: number, time: number): void { glow.apply(time); },
     dispose(): void {
       if (disposed) return;
       disposed = true;

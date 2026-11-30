@@ -1,21 +1,30 @@
 // POWELL LIBRARY (1929, Romanesque Revival): procedural landmark model built in zone coordinates from
 // the real OSM footprint. Public API of this file:
 //
-//   powellLibrary: LandmarkFactory                        — pass { quality, buildings: [the 'Powell Library' Building], pois: [] }
-//   createPowellLibrary(input, options?): PowellLibraryModel — same, with an optional shared material set
+//   powellLibrary: LandmarkFactory                           — pass { quality, buildings: [the 'Powell Library' Building], pois: [] }
+//   createPowellLibrary(input, options?): PowellLibraryModel — same, plus RPOptions { materials?, facing? }
+//   createRPMaterials(quality): RPMaterials                  — the shared material set (same one as royce.ts)
+//   TRIANGLE_BUDGET                                          — per-preset triangle ceilings asserted by the tests
 //
-// INTEGRATION: identical to royce.ts (see the header there): add group + lowGroup, seat on the terrain,
-// hide model.replaces, register model.solids with the CollisionGrid, feed grapplePoints / surfaceAt to the
-// traversal system, put the plaque at model.plaque, dispose() on unload. Share one material set between the
-// two landmarks with createRPMaterials(quality) from _rp_materials.ts (re-exported below).
+// PowellLibraryModel = LandmarkModel (types.ts) + { frame, masses, triangles, lowTriangles, surfaceAt(x, z),
+//                                                   tower: octagon centre / radius / heights }.
+// Throws a labelled Error ("powell-library: ...") if the footprint is missing, non-finite or degenerate.
 //
-// The facade side is detected from the footprint (straight symmetric frontage); for the real data it faces
-// NORTH toward Royce Hall, with the octagonal tower over the centre of the front block.
-import type { Building } from '../../../shared/types.ts';
+// INTEGRATION: identical to royce.ts (see the numbered steps in its header): find the building by name
+// 'Powell Library' (id way/422876626), add group + lowGroup and seat both on the terrain, hide model.replaces,
+// register model.solids with the CollisionGrid, feed grapplePoints / surfaceAt to the traversal system, put the
+// plaque at model.plaque, dispose() on unload. Share ONE material set between the two landmarks:
+//   const mats = createRPMaterials(quality);
+//   createRoyceHall(inputR, { materials: mats }); createPowellLibrary(inputP, { materials: mats });
+//   ... model.dispose() for both, then mats.dispose().
+//
+// The facade side is detected from the footprint (mirror symmetry x straight frontage, see _rp_frame.ts); for the
+// real data it faces NORTH toward Royce Hall, with the octagonal tower over the centre of the front block.
+// RPOptions.facing ('north' | 'east' | 'south' | 'west') overrides the detection if the data ever changes shape.
 import type { LandmarkFactory, LandmarkInput } from './types.ts';
-import { analyzeFootprint, toZone, type FootprintFrame } from './_rp_frame.ts';
+import { toZone, type FootprintFrame } from './_rp_frame.ts';
 import { Geo, ngonRing, rectRing, type P2, type V3 } from './_rp_geom.ts';
-import { DETAIL, assemble, storeyWall, type Detail, type Mass, type RPModel, type RPOptions } from './_rp_build.ts';
+import { DETAIL, assemble, landmarkFrame, normQuality, storeyWall, type Detail, type Mass, type RPModel, type RPOptions } from './_rp_build.ts';
 
 export { createRPMaterials, type RPMaterials } from './_rp_materials.ts';
 export { TRIANGLE_BUDGET, type RPModel, type RPOptions } from './_rp_build.ts';
@@ -26,7 +35,7 @@ export interface PowellLibraryModel extends RPModel {
 }
 
 // ---- dimensions (metres, local frame) ----
-const PAV_HALF = 9.1, PAV_EAVE = 18, PAV_RIDGE = 21.6, PAV_TURRET = 20, PAV_TURRET_TOP = 22.6;
+const PAV_HALF = 9.1, PAV_EAVE = 18, PAV_RIDGE = 21.6, PAV_TURRET = 20, PAV_TURRET_TOP = 22.6, PAV_TURRET_R = 1.15;
 const MAIN_FRONT = -1.6, MAIN_EAVE = 16, MAIN_RIDGE = 20;
 const OCT_R = 8.1, OCT_BASE = 20.6, OCT_CORNICE = 30.6, OCT_ROOF = 34, OCT_TOP = 35.8;
 const WING_EAVE = 14, WING_RIDGE = 17.6;
@@ -49,6 +58,9 @@ function powellMasses(frame: FootprintFrame): { masses: Mass[]; dims: Record<str
     { t: 'gable', axis: 'z', x0: -dims.wingIn, x1: dims.wingIn, z0: dims.rearBack, z1: dims.mainBack, eave: REAR_EAVE, ridge: REAR_RIDGE },
     { t: 'gable', axis: 'z', x0: -dims.wingOut, x1: -dims.wingIn, z0: dims.wingBack, z1: dims.mainBack, eave: WING_EAVE, ridge: WING_RIDGE },
     { t: 'gable', axis: 'z', x0: dims.wingIn, x1: dims.wingOut, z0: dims.wingBack, z1: dims.mainBack, eave: WING_EAVE, ridge: WING_RIDGE },
+    // slim corner turrets of the entrance pavilion (they project ~1.2 m in front of the facade)
+    { t: 'ngon', cx: -PAV_HALF, cz: 0, r: PAV_TURRET_R, n: 8, rot: Math.PI / 8, eave: PAV_TURRET, apex: PAV_TURRET_TOP },
+    { t: 'ngon', cx: PAV_HALF, cz: 0, r: PAV_TURRET_R, n: 8, rot: Math.PI / 8, eave: PAV_TURRET, apex: PAV_TURRET_TOP },
   ];
   return { masses, dims };
 }
@@ -83,7 +95,7 @@ function buildPavilion(g: Geo, d: Detail, back: number): void {
   // slim octagonal corner turrets with tiled caps
   for (const s of [-1, 1]) {
     const cx = s * A, n = d.round >= 12 ? 8 : 6;
-    g.prism('band', ngonRing(cx, 0, 1.15, n, Math.PI / n), 0, PAV_TURRET);
+    g.prism('band', ngonRing(cx, 0, PAV_TURRET_R, n, Math.PI / n), 0, PAV_TURRET);
     g.prism('stone', ngonRing(cx, 0, 1.3, n, Math.PI / n), PAV_TURRET - 0.5, PAV_TURRET);
     g.cone('tile', ngonRing(cx, 0, 1.5, n, Math.PI / n), PAV_TURRET, [cx, PAV_TURRET_TOP, 0]);
   }
@@ -144,16 +156,10 @@ function buildMainFront(g: Geo, d: Detail, half: number, back: number): void {
   g.gable('tile', 'brick', -half, half, back, MAIN_FRONT, MAIN_EAVE, MAIN_RIDGE, 'x', [true, true]);
 }
 
-function findBuilding(input: LandmarkInput): Building {
-  const b = input.buildings.find(x => /powell/i.test(x.name ?? '')) ?? input.buildings[0];
-  if (!b || b.footprint.length < 4) throw new Error('powell-library: input.buildings must contain the building footprint');
-  return b;
-}
-
 export function createPowellLibrary(input: LandmarkInput, options?: RPOptions): PowellLibraryModel {
-  const building = findBuilding(input);
-  const frame = analyzeFootprint(building.footprint);
-  const d = DETAIL[input.quality];
+  const quality = normQuality(input.quality);
+  const { frame } = landmarkFrame(input, /powell/i, 'powell-library', options);
+  const d = DETAIL[quality];
   const g = new Geo(frame);
   const { masses, dims } = powellMasses(frame);
 
@@ -195,7 +201,7 @@ export function createPowellLibrary(input: LandmarkInput, options?: RPOptions): 
   grapple.push([0, REAR_RIDGE, dims.rearBack]);
 
   const base = assemble({
-    id: 'powell-library', name: 'Powell Library', quality: input.quality, frame, geo: g, masses, grapple,
+    id: 'powell-library', name: 'Powell Library', quality, frame, geo: g, masses, grapple,
     plaque: [PAV_HALF + 3.2, 0, 2.2],
     replaces: input.buildings.map(b => b.id), options,
   });

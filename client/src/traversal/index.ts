@@ -1,0 +1,69 @@
+// Traversal: the game's grapple-and-swing movement (public API).
+//
+// What is in here
+//   stepTraversal / stepTraversalInto   pure deterministic simulation: on-foot (same speeds as player/controller.ts),
+//                                       grapple swing, pump, reel, release boost, chained swings, wall-run,
+//                                       wall-climb / mantle, landing roll, swept collision, zone bounds.
+//   TraversalWorld + buildAnchorIndex   solids (prisms) and grapple anchors derived from a Zone.
+//   TraversalDriver                     fixed-timestep wrapper with render interpolation and input latching.
+//   GrappleLineRenderer                 ribbon lines + anchor flash for local and remote players (three.js).
+//   traversalAnim / poseHint            anim names ('fall' | 'swing' | 'wallrun' | 'climb' | 'roll' + idle/walk/run) and pose hints.
+//   suggestFov / suggestCamDist / suggestLookAhead / speedFx   camera suggestions (pure).
+//   createSwingBot / runBot             scripted traveller that uses only TraversalInput (tests, e2e, attract mode).
+//
+// Wiring into Game (after the core is finished) — nothing in here touches Game on its own:
+//   1. World, once per exterior zone (after the zone + terrain are loaded):
+//        const world = buildAnchorIndex(zone, {
+//          groundAt: (x, z) => heightfield.heightAt(x, z),
+//          buildingGround: (id) => terrainFile.buildingGround[id],
+//          baseOf: ...          // only if buildings are NOT seated at BuildingGround.y by the renderer
+//          skipBuilding: (b) => landmarkReplaces.has(b.id),
+//          extraSolids: landmark.solids (bottom/top offset by the landmark base height),
+//          landmarkPoints: landmark.grapplePoints (y offset by the landmark base height),
+//          trees: collectTreePositions(zone, collider),   // so anchors match the trees that are drawn
+//        });
+//      Interiors: pass a TraversalWorld with their own prisms and no anchors (on-foot only), or keep using
+//      PlayerController there.
+//   2. Simulation: const driver = new TraversalDriver(world); driver.teleport(x, y, z, yaw) on spawn / setZone /
+//      player.teleport. Each frame, instead of the movement part of PlayerController.update():
+//        input: fill a TraversalInput from player/input.ts — moveX, moveY, run, jump = input.jumpHeld,
+//               camYaw/camPitch = player.camYaw/camPitch, grapple = (KeyQ || right mouse || touch 'swing' button held),
+//               reel = wheel or R/F (optional), aim* = camera forward when pointer-locked (optional).
+//               While game.blockInput(...) is active or !player.canMove pass createInput() (neutral).
+//        driver.update(dt, input);
+//        player.position.set(driver.render.x, driver.render.y, driver.render.z); player.yaw = driver.render.yaw;
+//        player.groundY = driver.state.y when grounded (so the existing orbit camera floor clamp keeps working);
+//        then player.updateCamera(dt, collider) as today.
+//      The avatar: Avatar.update(dt, anim, speed) with anim = traversalAnim(driver.state); poseHint() gives lean /
+//      bank / spin / arm raise for the new anims ('fall' | 'swing' | 'wallrun' | 'climb' | 'roll').
+//   3. Camera feel (optional): camera.fov = lerp(fov, suggestFov(baseFov, speed)); boom = suggestCamDist(player.camDist, speed, attached);
+//      add suggestLookAhead(state, tmp) to the look-at target.
+//   4. Network: state.anim = traversalAnim(driver.state) (PlayerState.anim | TraversalAnim) and the PlayerTraversalExt
+//      field g = attached ? [ax, ay, az] : null on the outgoing 'state' message. Positions are plain p = [x, y, z];
+//      top speed is capped at TRAVERSAL.MAX_SPEED (38 m/s), under the server's 60 m/s validation.
+//   5. Lines: const lines = new GrappleLineRenderer({ quality }); scene.add(lines.group) (re-parent on scene switch).
+//      Every frame: lines.setLocal(driver.state, pose, 'local', render.x, render.y, render.z);
+//      for each visible remote player: lines.setRemote(id, interpolatedP, playerState.g, colour);
+//      lines.retain(id => id === 'local' || remotePlayers.has(id)); lines.update(dt, camera). dispose() on shutdown.
+//   6. Events for audio / fx: compare driver.state.attachSeq / releaseSeq / landSeq with the previous frame
+//      (e.g. bus.emit('traversal:attach', ...)); state.lastBoost > 1 right after a release = well-timed launch.
+//   7. Touch: add one 'swing' button to ui/touchControls.ts that sets a boolean while pressed -> input.grapple.
+//      Press = fire at the best anchor (keeps looking while held if none is in reach), hold = stay attached,
+//      release = launch. Keyboard: hold Q / right mouse to swing, Space = jump (or release with a hop), Shift = run.
+//
+// Dev harness: client/harness/traversal.html (vite dev server), window.__trav.
+export { TRAVERSAL, createInput, createState, copyState } from './types.ts';
+export type { Anchor, AnchorKind, Prism, TraversalBounds, TraversalInput, TraversalState, TraversalWorld, WallMode } from './types.ts';
+export { stepTraversal, stepTraversalInto, attachTo, traversalDebug } from './step.ts';
+export { buildAnchorIndex, TraversalWorldIndex } from './world.ts';
+export type { AnchorIndexOptions } from './world.ts';
+export { pickAnchor, lineClear, swingBlocked, intentDir } from './aim.ts';
+export { supportAt, segmentBlocked, prismContaining, insidePrismXZ } from './geom.ts';
+export { TraversalDriver } from './driver.ts';
+export { traversalAnim, poseHint, createPoseHint, suggestFov, suggestCamDist, suggestLookAhead, speedFx } from './camera.ts';
+export type { PoseHint, TraversalAnimName } from './camera.ts';
+export { ribbonPoint, RIBBON_THROW_TIME, RIBBON_FLASH_TIME } from './ribbon.ts';
+export { GrappleLineRenderer } from './lineRenderer.ts';
+export type { GrappleLineOptions } from './lineRenderer.ts';
+export { createSwingBot, runBot, heightAboveGround } from './bot.ts';
+export type { BotRunResult, SwingBot, SwingBotOptions } from './bot.ts';

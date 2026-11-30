@@ -134,7 +134,7 @@ describe('First Day Schedule', () => {
         // generous: at least 2x the straight-line walking time at 1.4 m/s
         if (prev) expect(o.timeLimitMs!).toBeGreaterThanOrEqual((distXZ(prev, o.place.pos) / WALK_SPEED) * 2 * 1000);
         expect(o.label).not.toMatch(/\b[A-Z]{2,}\s?\d{1,3}[A-Z]?\b:/); // nothing that looks like a course number
-        expect(o.label).toMatch(/^Period \d: .+ (Lecture|Seminar|Discussion|Section)( \d)? in /);
+        expect(o.label).toMatch(/^Period \d: (.+ )?(Lecture|Seminar|Discussion|Section)( \d)? in /);
         prev = o.place.pos;
       }
       expect(bs.size).toBe(4);
@@ -236,7 +236,7 @@ describe('Swing Time Trials', () => {
     sweep((d, s) => generateSwingTrial(d, s), 100, (p) => {
       const o = p.objectives[0]!;
       if (o.kind !== 'time-trial') throw new Error('shape');
-      routes.add(o.label.replace(/\(.*/, ''));
+      routes.add(o.label.replace(/ \(\d+ rings\)$/, '').replace(/the Hill \(.*?\)/, 'the Hill (dorm)'));
       expect(o.checkpoints.length).toBeGreaterThanOrEqual(3);
       expect(o.checkpoints.length).toBeLessThanOrEqual(13);
       for (let i = 0; i < o.checkpoints.length; i++) {
@@ -253,7 +253,7 @@ describe('Swing Time Trials', () => {
     expect(routes.size).toBeGreaterThanOrEqual(6);
     expect([...routes].some((r) => /Royce Hall to Pauley Pavilion/.test(r))).toBe(true);
     expect([...routes].some((r) => /Janss Steps to Inverted Fountain/.test(r))).toBe(true);
-    if (W.dorms) expect([...routes].some((r) => /the Hill .* to Powell Library/.test(r))).toBe(true);
+    if (W.dorms) expect([...routes].some((r) => /the Hill \(dorm\) to Powell Library/.test(r))).toBe(true);
   });
 });
 

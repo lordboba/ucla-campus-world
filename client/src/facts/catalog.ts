@@ -4,6 +4,7 @@
 import type {
   Building, ClassroomFile, DormFile, FactFile, Poi, PoiFile, PoiKind, TunnelFile, ZoneId,
 } from '../../../shared/types.ts';
+import { FactIndex } from './factIndex.ts';
 import { STAMP_CATEGORIES, stampKey, type LandmarkDef, type StampCategory, type StampDef } from './types.ts';
 
 export interface CatalogSources {
@@ -26,7 +27,7 @@ const SCULPTURE: ReadonlySet<PoiKind> = new Set<PoiKind>(['artwork', 'statue', '
 
 /** Stamp category of a POI, or null when the POI is not collectible (unnamed, street furniture ...). */
 export function poiStampCategory(poi: Pick<Poi, 'kind' | 'name'>): StampCategory | null {
-  if (!poi.name || !poi.name.trim()) return null;
+  if (typeof poi.name !== 'string' || !poi.name.trim()) return null;
   if (DINING.has(poi.kind)) return 'dining';
   if (poi.kind === 'library') return 'library';
   if (SPORTS_ALWAYS.has(poi.kind) || SPORTS_NAMED.has(poi.kind)) return 'sports';
@@ -47,9 +48,11 @@ export class StampCatalog {
     for (const c of STAMP_CATEGORIES) this.lists[c] = [];
 
     if (src.facts) {
-      const places = new Map(src.facts.places.map((p) => [p.id, p]));
-      for (const f of src.facts.facts) {
-        const p = places.get(f.placeId);
+      // through FactIndex, so the total only counts facts that can actually be found in the world
+      // (bad shapes, duplicates and facts whose place is missing are dropped exactly as the markers drop them)
+      const index = new FactIndex(src.facts);
+      for (const f of index.facts) {
+        const p = index.placeOf(f);
         this.add({ category: 'fact', id: f.id, name: f.title, zone: p?.zone, pos: p?.pos });
       }
     }
@@ -58,24 +61,27 @@ export class StampCatalog {
     }
     const enterable = src.isEnterable ?? defaultIsEnterable;
     for (const z of src.zones ?? []) {
-      for (const b of z.buildings) {
-        if (!enterable(b)) continue;
+      for (const b of z?.buildings ?? []) {
+        if (!b || typeof b.id !== 'string' || !enterable(b)) continue;
         this.add({ category: 'building', id: b.id, name: b.name ?? b.code ?? b.id, zone: z.id, pos: b.centroid });
       }
     }
     for (const c of src.classrooms?.classrooms ?? []) {
+      if (!c || typeof c.id !== 'string') continue;
       this.add({ category: 'classroom', id: c.id, name: `${c.buildingName} ${c.room}`, zone: c.osmBuildingId ? 'ucla' : undefined });
     }
     for (const d of src.dorms?.dorms ?? []) {
-      if (!d.inZone) continue;
+      if (!d || typeof d.id !== 'string' || !d.inZone) continue;
       this.add({ category: 'dorm', id: d.id, name: d.shortName ?? d.name, zone: 'ucla' });
     }
     for (const p of src.pois?.pois ?? []) {
+      if (!p || typeof p.id !== 'string') continue;
       const cat = poiStampCategory(p);
       if (cat) this.add({ category: cat, id: p.id, name: p.name as string, zone: p.zone, pos: p.pos });
     }
     for (const s of src.tunnels?.stamps ?? []) {
-      const node = src.tunnels?.nodes.find((n) => n.id === s.nodeId);
+      if (!s || typeof s.id !== 'string') continue;
+      const node = src.tunnels?.nodes?.find((n) => n.id === s.nodeId);
       this.add({ category: 'tunnel', id: s.id, name: s.name, zone: src.tunnels?.zone, pos: node?.pos });
     }
   }

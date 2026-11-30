@@ -257,6 +257,14 @@ describe('Royce Hall specifics', () => {
   it('exposes the tower asymmetry and the two towers differ', () => {
     expect(m.asymmetry).toBe(royceAsymmetry);
     expect(royceAsymmetry.description.length).toBeGreaterThan(40);
+    expect(royceAsymmetry.description).toMatch(/nearly symmetrical/);
+    expect(royceAsymmetry.sourceFactId).toBe('royce-hall-towers-near-symmetry');
+    expect(royceAsymmetry.sourceQuote).toMatch(/near-symmetry/);
+    // near-symmetry: same number of tiers and same overall belfry height, different arrangement
+    const sum = (t: { height: number }[]): number => t.reduce((a, x) => a + x.height, 0);
+    expect(royceAsymmetry.westTower.tiers.length).toBe(royceAsymmetry.eastTower.tiers.length);
+    expect(sum(royceAsymmetry.westTower.tiers)).toBeCloseTo(sum(royceAsymmetry.eastTower.tiers), 6);
+    expect(m.towers.west[1]).toBe(m.towers.east[1]);
     const w = royceAsymmetry.westTower, e = royceAsymmetry.eastTower;
     expect(w).not.toEqual(e);
     expect(w.tiers.map(t => t.openings)).not.toEqual(e.tiers.map(t => t.openings));

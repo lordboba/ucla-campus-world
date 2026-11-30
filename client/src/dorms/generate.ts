@@ -224,14 +224,14 @@ class Gen {
     // ---- single rooms (halls and plazas)
     const beds = clamp(occ, 1, 4);
     if (rt.bath === 'private') {
-      const podW = 1.8, podD = 2.6;
+      const podW = 1.8, podD = 2.7;
       const entry = fb.room('entry', R(f, podW, 0, w, podD), `${num}`, `${num}`);
       const bath = fb.room('bath', R(f, 0, 0, podW, podD), 'Bath', `${num}.bath`, { bathKind: 'private' });
       const bed = this.bedroom(fb, R(f, 0, podD, w, rd), `${num}`, `${num}.room`, rt, { beds, lofted, ac, wardrobes: beds - Math.min(2, beds), fridge: beds >= 2 });
       this.entryWardrobes.set(entry.id, Math.min(2, beds));
       fb.door(f.corridor, entry.id, fx(f, podW + 0.68), fz(f, 0), 'x', DOOR_W);
       fb.door(entry.id, bath.id, fx(f, podW), fz(f, 1.75), 'z', DOOR_W);
-      fb.door(entry.id, bed.id, fx(f, (podW + w) / 2), fz(f, podD), 'x', w - podW - 0.5, 'open');
+      fb.door(entry.id, bed.id, fx(f, (podW + 0.1 + w - 0.75) / 2), fz(f, podD), 'x', w - podW - 0.85, 'open');
       fb.unit(num, rt, beds, [entry, bath, bed], entry);
       return;
     }
@@ -239,7 +239,7 @@ class Gen {
       const k = this.podRooms(rt);
       if (k === 2) {
         // two rooms, one bathroom between their entries with a door on each side
-        const hw = w / 2, bathW = 2.4, hallD = 2.6, eW = hw - bathW / 2;
+        const hw = w / 2, bathW = 2.4, hallD = 2.7, eW = hw - bathW / 2;
         const bath = fb.room('bath', R(f, eW, 0, eW + bathW, hallD), 'Bath', `${num}.bath`, { bathKind: 'shared' });
         const num2 = fb.nextNumber();
         const mk = (n: number, u0: number, u1: number, e0: number, e1: number, doorU: number, bathU: number, first: boolean): DormRoom[] => {
@@ -248,7 +248,7 @@ class Gen {
           this.entryWardrobes.set(entry.id, Math.min(2, beds));
           fb.door(f.corridor, entry.id, fx(f, doorU), fz(f, 0), 'x', DOOR_W);
           fb.door(entry.id, bath.id, fx(f, bathU), fz(f, 1.75), 'z', DOOR_W);
-          fb.door(entry.id, bed.id, fx(f, (e0 + e1) / 2), fz(f, hallD), 'x', e1 - e0 - 0.5, 'open');
+          fb.door(entry.id, bed.id, fx(f, (e0 + e1) / 2 + (first ? 0.325 : -0.325)), fz(f, hallD), 'x', e1 - e0 - 0.85, 'open');
           const rooms = first ? [entry, bed, bath] : [entry, bed];
           fb.unit(n, rt, beds, rooms, entry);
           return rooms;

@@ -26,24 +26,26 @@ export interface KickFlight {
   apex: number;          // highest point
 }
 
-const clamp = (v: number, lo: number, hi: number): number => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : lo);
+/** Clamp; a non-finite value becomes `fallback` (default: the low end). */
+const clamp = (v: number, lo: number, hi: number, fallback = lo): number => (Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : fallback);
 
 /**
  * @param power 0..1 (clamped)
  * @param angle elevation in degrees (clamped to KICK.minAngle..maxAngle)
  * @param aimX  -1..1 left/right aim (clamped), mapped to +-KICK.maxAimYaw
  * @param wind  m/s in the kicker frame: x > 0 blows to the right, z > 0 is a tailwind
+ * Non-finite inputs are neutral, never extreme: power -> 0, angle -> minAngle, aimX -> 0 (straight), wind -> calm.
  */
 export function simulateKick(power: number, angle: number, aimX: number, wind: Wind = { x: 0, z: 0 }): KickFlight {
   const speed = KICK.minSpeed + (KICK.maxSpeed - KICK.minSpeed) * clamp(power, 0, 1);
   const elev = (clamp(angle, KICK.minAngle, KICK.maxAngle) * Math.PI) / 180;
-  const yaw = clamp(aimX, -1, 1) * KICK.maxAimYaw;
+  const yaw = clamp(aimX, -1, 1, 0) * KICK.maxAimYaw;
   const horiz = speed * Math.cos(elev);
   const vx = horiz * Math.sin(yaw);
   const vz = horiz * Math.cos(yaw);
   const vy = speed * Math.sin(elev);
-  const ax = KICK.windCoupling * clamp(wind.x, -KICK.maxWind, KICK.maxWind);
-  const az = KICK.windCoupling * clamp(wind.z, -KICK.maxWind, KICK.maxWind);
+  const ax = KICK.windCoupling * clamp(wind?.x, -KICK.maxWind, KICK.maxWind, 0);
+  const az = KICK.windCoupling * clamp(wind?.z, -KICK.maxWind, KICK.maxWind, 0);
   const flightTime = (2 * vy) / KICK.gravity;
   return {
     vx, vy, vz, ax, az, flightTime,
@@ -61,7 +63,7 @@ export function kickPosition(f: KickFlight, t: number): [number, number, number]
 
 /** Where the ball crosses the vertical plane `distance` metres downfield, or null when it lands short. */
 export function kickAtDistance(f: KickFlight, distance: number): { x: number; y: number; t: number } | null {
-  if (!(distance > 0)) return null;
+  if (!(distance > 0) || !Number.isFinite(distance)) return null;
   let t: number;
   if (Math.abs(f.az) < 1e-9) {
     if (f.vz <= 0) return null;
@@ -83,6 +85,7 @@ export function judgeKick(f: KickFlight, goal: GoalGeometry): KickOutcome {
   if (!c) return 'short';
   const half = goal.width / 2 - KICK.ballRadius;
   const dx = c.x - goal.centerX;
+  if (!Number.isFinite(dx) || !Number.isFinite(half) || !Number.isFinite(goal.crossbarHeight)) return 'short'; // malformed posts can never score
   if (dx < -half) return 'wide-left';
   if (dx > half) return 'wide-right';
   if (c.y < goal.crossbarHeight + KICK.ballRadius) return 'under';

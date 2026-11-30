@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+  <title>Traversal sandbox — UCLA Campus World</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc4e8; font: 13px/1.35 system-ui, sans-serif; color: #fff; }
+    canvas#view { display: block; width: 100vw; height: 100vh; touch-action: none; }
+    #hud { position: fixed; left: 12px; top: 10px; text-shadow: 0 1px 2px #000a; pointer-events: none; white-space: pre; font-variant-numeric: tabular-nums; }
+    #help { position: fixed; right: 12px; top: 10px; text-align: right; text-shadow: 0 1px 2px #000a; pointer-events: none; opacity: .85; white-space: pre; }
+    #plot { position: fixed; left: 12px; bottom: 12px; width: 360px; height: 120px; background: #0b1524b0; border-radius: 6px; pointer-events: none; }
+    #swing { position: fixed; right: 300px; bottom: 28px; width: 92px; height: 92px; border-radius: 50%; border: 2px solid #fffc; background: #2774aecc; color: #fff;
+      font: 600 14px system-ui, sans-serif; letter-spacing: .06em; touch-action: none; user-select: none; -webkit-user-select: none; }
+    #swing.on { background: #ffd100; color: #123; }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="hud"></div>
+  <div id="help"></div>
+  <canvas id="plot" width="360" height="120"></canvas>
+  <button id="swing">SWING</button>
+  <script type="module" src="/src/traversal/harness.ts"></script>
+</body>
+</html>

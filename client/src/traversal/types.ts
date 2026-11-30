@@ -43,6 +43,8 @@ export const TRAVERSAL = {
   /** Seconds the line may pass through a solid before it snaps off. */
   BLOCK_TIME: 0.35,
   GRAPPLE_COOLDOWN: 0.12,
+  /** While the button is held with nothing in reach, the aim-assist retries this often (s). */
+  RETRY_INTERVAL: 0.1,
   /** Hop given when a line is attached from the ground / when releasing with jump. */
   ATTACH_HOP: 4.5,
   RELEASE_HOP: 3,
@@ -127,6 +129,8 @@ export interface TraversalState {
   exhausted: boolean;
   prevGrapple: boolean;
   prevJump: boolean;
+  /** The swing button was pressed and is still held without a line: keep looking for an anchor. */
+  armed: boolean;
   /** Speed multiplier granted by the last release (1 = none); for HUD / fx. */
   lastBoost: number;
   /** Event counters (increment on attach / release / landing) so renderers and audio can react. */
@@ -150,7 +154,8 @@ export interface TraversalInput {
   jump: boolean;
   /**
    * Held state of the swing button (touch 'swing' button, right mouse or Q):
-   * press = attach to the best anchor, hold = stay attached, release = launch.
+   * press = attach to the best anchor (if none is in reach yet, holding keeps looking), hold = stay attached,
+   * release = launch. After a release with jump or an automatic detach a fresh press is needed.
    */
   grapple: boolean;
   /** Manual reel: -1 reel in ... +1 pay out (mouse wheel / R,F). Optional, 0 = automatic only. */
@@ -211,7 +216,7 @@ export function createState(x = 0, y = 0, z = 0, yaw = 0): TraversalState {
     attached: false, ax: 0, ay: 0, az: 0, ropeLen: 0, anchorId: -1, taut: false, attachAge: 0, blockedT: 0, stallT: 0,
     wall: 0, wnx: 0, wnz: 0, wallT: 0, wallSpeed: 0, wallTop: 0, climbed: 0, wallCooldown: 0,
     rollT: 0, launched: false, airT: 0, grappleCooldown: 0,
-    stamina: 1, exhausted: false, prevGrapple: false, prevJump: false,
+    stamina: 1, exhausted: false, prevGrapple: false, prevJump: false, armed: false,
     lastBoost: 1, attachSeq: 0, releaseSeq: 0, landSeq: 0, time: 0,
   };
 }
@@ -225,7 +230,7 @@ export function copyState(dst: TraversalState, src: TraversalState): TraversalSt
   dst.wall = src.wall; dst.wnx = src.wnx; dst.wnz = src.wnz; dst.wallT = src.wallT; dst.wallSpeed = src.wallSpeed;
   dst.wallTop = src.wallTop; dst.climbed = src.climbed; dst.wallCooldown = src.wallCooldown;
   dst.rollT = src.rollT; dst.launched = src.launched; dst.airT = src.airT; dst.grappleCooldown = src.grappleCooldown;
-  dst.stamina = src.stamina; dst.exhausted = src.exhausted; dst.prevGrapple = src.prevGrapple; dst.prevJump = src.prevJump;
+  dst.stamina = src.stamina; dst.exhausted = src.exhausted; dst.prevGrapple = src.prevGrapple; dst.prevJump = src.prevJump; dst.armed = src.armed;
   dst.lastBoost = src.lastBoost; dst.attachSeq = src.attachSeq; dst.releaseSeq = src.releaseSeq; dst.landSeq = src.landSeq;
   dst.time = src.time;
   return dst;

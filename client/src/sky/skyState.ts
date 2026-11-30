@@ -245,7 +245,9 @@ function airMass(elevationDeg: number): number {
 export function skyStateInto(
   out: SkyState, dateMs: number, inputs: WeatherInputs, latDeg: number, lonDeg: number, opts?: SkyOptions,
 ): SkyState {
-  const clearVis = opts?.clearVisibilityM ?? DEFAULT_CLEAR_VIS_M;
+  const cv = opts?.clearVisibilityM;
+  // A missing / zero / negative / NaN draw distance must not turn into infinite fog density.
+  const clearVis = cv !== undefined && cv > 0 && Number.isFinite(cv) ? cv : DEFAULT_CLEAR_VIS_M;
   sunPositionInto(sunPos, dateMs, latDeg, lonDeg);
   moonPositionInto(moonPos, dateMs, latDeg, lonDeg);
   const e = sunPos.elevation;
@@ -266,7 +268,10 @@ export function skyStateInto(
 
   // Weather terms.
   const cloud = clamp01(inputs.cloudCover);
-  const precip = Math.max(0, inputs.precipMmH);
+  // Rain needs cloud to fall from. Every rainy report already implies cover >= 0.8, so this only
+  // matters while the controller is blending (clear -> rain: the deck builds first, then streaks
+  // appear; rain -> clear: the rain stops before the sky opens) and for malformed reports.
+  const precip = Math.max(0, inputs.precipMmH) * smoothstep(0.35, 0.8, cloud);
   const rain = rainIntensityFor(precip);
   const clearDensity = FOG_K / clearVis;
   const density = Math.max(clearDensity, inputs.fogDensity);
@@ -413,6 +418,7 @@ export class SkyController {
   private override: SkyTestOverride | null = null;
   private wet = 0;
   private needSnap = true;
+  private lastTimeMs = 0;
 
   constructor(options: SkyControllerOptions = {}) {
     const z = ZONE_LATLON[options.zone ?? 'ucla'];
@@ -422,15 +428,23 @@ export class SkyController {
     this.blendSeconds = options.blendSeconds ?? 10;
   }
 
-  /** Latest weather report for the current zone (null = none yet -> clear-sky fallback). */
+  /**
+   * Latest weather report for the current zone (null = none yet -> clear-sky fallback).
+   * The first non-null report snaps; every later one eases in over `blendSeconds`.
+   */
   setWeather(weather: Weather | null): void {
+    // The first real report after "none yet" is shown at once (sky, rain and ground wetness) instead
+    // of fading in from the clear placeholder; later refreshes blend.
+    if (this.weather === null && weather !== null) this.needSnap = true;
     this.weather = weather;
     if (!this.override?.weather) weatherInputs(weather, this.target);
   }
 
   getWeather(): Weather | null { return this.override?.weather ?? this.weather; }
 
-  setLocation(lat: number, lon: number): void { this.lat = lat; this.lon = lon; }
+  setLocation(lat: number, lon: number): void {
+    if (Number.isFinite(lat) && Number.isFinite(lon)) { this.lat = Math.max(-90, Math.min(90, lat)); this.lon = lon; }
+  }
   setZone(zone: ZoneId): void { const z = ZONE_LATLON[zone]; this.setLocation(z.lat, z.lon); }
 
   /** Skip the easing on the next update (use after a zone switch or the very first weather report). */
@@ -466,7 +480,11 @@ export class SkyController {
       c.windZ = ease(c.windZ, t.windZ, step, tau * 0.6);
       c.storm = ease(c.storm, t.storm, step, tau);
     }
-    skyStateInto(s, this.effectiveTime(nowMs), c, this.lat, this.lon, this.opts);
+    // A non-finite clock (e.g. a not-yet-synchronised server time) must not poison the state with
+    // NaN: keep evaluating the last good instant instead.
+    let timeMs = this.effectiveTime(nowMs);
+    if (Number.isFinite(timeMs)) this.lastTimeMs = timeMs; else timeMs = this.lastTimeMs;
+    skyStateInto(s, timeMs, c, this.lat, this.lon, this.opts);
 
     // Wetness: soak quickly in proportion to the rain, dry over minutes (faster in sun and wind).
     const wetTarget = s.wetness;

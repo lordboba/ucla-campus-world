@@ -1,8 +1,8 @@
 // ROSE BOWL (zone 'rosebowl', OSM relation/1640891 + stadium POI way/5208863 + pitch way/119369552).
 //
-// The bowl is modelled as a family of concentric ellipses fitted to the real outline: the inner ellipse is
-// the field-level floor (fitted to the footprint's hole), the outer one the rim (fitted to the footprint,
-// ignoring the press-box / gate bumps). Its axes come from the real pitch polygon, so yard lines and goal
+// The bowl is modelled as a family of concentric superellipses fitted to the real outline: the inner one is
+// the field-level floor (the footprint's hole is a rounded rectangle, exponent ~3.4), the outer one the rim
+// (the footprint is a true ellipse once the press-box / gate bumps are ignored). Its axes come from the real pitch polygon, so yard lines and goal
 // posts sit exactly on the mapped field. Seating is a continuous rake from field level to a rim walkway;
 // 28 numbered vomitories ("section tunnels") are open stair slots that start at a gate in the outer wall and
 // surface in the upper bowl, so surfaceAt() stays single valued and a player can walk gate -> seat -> field.
@@ -12,8 +12,8 @@
 import type { Building, Poi, XZ } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } from './types.ts';
-import { Frame, clamp, fitCentredEllipse, hash01, pointInRing, principalAxis, ringCentroid, YD, FT } from './_venue_math.ts';
-import { assembleVenue, boxSolid, GeomBuilder, lightTower, makeBuilders, paintRoseEmblem, type FlagSpec, type UVRect, type V3, type VenueStats } from './_venue_geom.ts';
+import { Frame, clamp, fitSuperellipse, hash01, pointInRing, principalAxis, ringCentroid, YD, FT } from './_venue_math.ts';
+import { assembleVenue, boxSolid, GeomBuilder, lightTower, makeBuilders, mixHex, paintRoseEmblem, type FlagSpec, type UVRect, type V3, type VenueStats } from './_venue_geom.ts';
 
 export const ROSE_BOWL_ID = 'rose-bowl';
 export const ROSE_BOWL_BUILDING_ID = 'relation/1640891';
@@ -134,8 +134,10 @@ interface SectionGeo { phi: number; half: number; rise: number; tEmerge: number;
 export interface RoseBowlLayout {
   /** Local frame: origin at midfield, +v along the field towards the south end zone, +u towards the east stand. */
   frame: Frame;
-  /** Semi-axes (u, v) of the field-level ellipse and of the outer wall. */
+  /** Semi-axes (u, v) of the field-level outline and of the outer wall. */
   ai: number; bi: number; ao: number; bo: number;
+  /** Superellipse exponents of those two outlines (2 = ellipse, larger = boxier); interpolated in between. */
+  ni: number; no: number;
   fieldY: number;
   rimY: number;
   /** Top of the perimeter parapet. */
@@ -197,24 +199,25 @@ export function roseBowlLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>,
     frame = new Frame(c[0], c[1], ax[1], -ax[0]);
   } else frame = new Frame(0, 0, 1, 0);
 
-  let ao = 107, bo = 133, ai = 51, bi = 70;
+  let ao = 107, bo = 127, ai = 50, bi = 69, ni = 3.4, no = 2;
+  const norm = (u: number, v: number, a: number, b: number, n: number): number => Math.pow(Math.pow(Math.abs(u) / a, n) + Math.pow(Math.abs(v) / b, n), 1 / n);
   if (ring) {
     const local = ring.map(p => frame.toLocal(p[0], p[1]));
-    const fit = fitCentredEllipse(local, 0.07);
+    const fit = fitSuperellipse(local, 2, 3);
     if (fit && fit.a > 40 && fit.b > 40) {
-      // Shrink to a low percentile of the outline's normalised radius so the ellipse sits inside the footprint.
-      const rho = local.map(([u, v]) => Math.hypot(u / fit.a, v / fit.b)).sort((p, q) => p - q);
+      // Shrink to a low percentile of the outline's normalised radius so the wall sits inside the footprint.
+      const rho = local.map(([u, v]) => norm(u, v, fit.a, fit.b, fit.n)).sort((p, q) => p - q);
       const s = clamp(rho[Math.floor(rho.length * 0.12)], 0.93, 1);
-      ao = fit.a * s; bo = fit.b * s;
-      ai = ao * 0.47; bi = bo * 0.52;
+      ao = fit.a * s; bo = fit.b * s; no = fit.n;
+      ai = ao * 0.46; bi = bo * 0.54;
     }
   }
   if (hole) {
-    const fit = fitCentredEllipse(hole.map(p => frame.toLocal(p[0], p[1])), 0.1);
-    if (fit && fit.a > 25 && fit.b > 35 && fit.a < ao * 0.7 && fit.b < bo * 0.7) { ai = fit.a; bi = fit.b; }
+    const fit = fitSuperellipse(hole.map(p => frame.toLocal(p[0], p[1])), 2, 5);
+    if (fit && fit.a > 25 && fit.b > 35 && fit.a < ao * 0.7 && fit.b < bo * 0.7) { ai = fit.a; bi = fit.b; ni = fit.n; }
   }
-  // The field-level ellipse must hold the gridiron plus a sideline margin.
-  const need = Math.hypot((FOOTBALL.width / 2 + 2.5) / ai, (FOOTBALL.length / 2 + 3) / bi) / 0.97;
+  // The field-level outline must hold the gridiron plus a sideline margin.
+  const need = norm(FOOTBALL.width / 2 + 2.5, FOOTBALL.length / 2 + 3, ai, bi, ni) / 0.97;
   if (need > 1) { ai *= need; bi *= need; }
 
   const fieldDepth = Math.max(0, opts.fieldDepth ?? 0);
@@ -227,12 +230,14 @@ export function roseBowlLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>,
   const slots: SectionGeo[] = [];
   const sections: RoseBowlSection[] = [];
   const step = (Math.PI * 2) / ROSE_BOWL_SECTION_COUNT;
-  const base: Omit<RoseBowlLayout, 'sections' | 'goalPosts'> = { frame, ai, bi, ao, bo, fieldY, rimY, wallTop: rimY + PARAPET, tRim, gateY, fieldDepth, slots };
+  const base: Omit<RoseBowlLayout, 'sections' | 'goalPosts'> = { frame, ai, bi, ao, bo, ni, no, fieldY, rimY, wallTop: rimY + PARAPET, tRim, gateY, fieldDepth, slots };
+  const q0: XZ = [0, 0], q1: XZ = [0, 0];
   for (let k = 0; k < ROSE_BOWL_SECTION_COUNT; k++) {
     const phi = (k + 0.5) * step;
-    const s = Math.sin(phi), c = Math.cos(phi);
-    const width = Math.hypot((ao - ai) * s, (bo - bi) * c);          // radial depth of the stand at phi
-    const arc = Math.hypot(ao * c, bo * s);                           // |dP/dphi| on the outer wall
+    bowlUV(base, phi, 0, q0); bowlUV(base, phi, 1, q1);
+    const width = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]);           // radial depth of the stand at phi
+    bowlUV(base, phi - 0.005, 1, q0); bowlUV(base, phi + 0.005, 1, q1);
+    const arc = Math.hypot(q1[0] - q0[0], q1[1] - q0[1]) / 0.01;      // |dP/dphi| on the outer wall
     const rise = width * STAIR_SLOPE;
     const tEmerge = (gateY + rise - fieldY) / (rise + TOTAL_RISE / tRim);
     slots.push({ phi, half: SLOT_WIDTH / 2 / arc, rise, tEmerge });
@@ -240,11 +245,11 @@ export function roseBowlLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>,
   for (let k = 0; k < ROSE_BOWL_SECTION_COUNT; k++) {
     const g = slots[k];
     const P = (phi: number, t: number): [number, number, number] => {
-      const u = -(ai + (ao - ai) * t) * Math.sin(phi), v = (bi + (bo - bi) * t) * Math.cos(phi);
-      const x = frame.x(u, v), z = frame.z(u, v);
+      bowlUV(base, phi, t, q0);
+      const x = frame.x(q0[0], q0[1]), z = frame.z(q0[0], q0[1]);
       return [x, bowlSurface(base, x, z) ?? gateY, z];
     };
-    const gate = P(g.phi, 1 - 0.5 / Math.hypot((ao - ai) * Math.sin(g.phi), (bo - bi) * Math.cos(g.phi)));
+    const gate = P(g.phi, 1 - 0.5 / (g.rise / STAIR_SLOPE));
     const entrance = P(g.phi, g.tEmerge - 0.03);
     const seatT = 0.14 + 0.36 * hash01(k * 7 + 3);
     const seatPos = P(g.phi + step * (0.2 + 0.18 * hash01(k * 13 + 1)), seatT);
@@ -266,26 +271,44 @@ export function roseBowlLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>,
 
 type BowlCore = Omit<RoseBowlLayout, 'sections' | 'goalPosts'>;
 
-/** Radial parameter of local point (u, v): 0 on the field ellipse, 1 on the outer wall (monotonic, bisection). */
+/** Local (u, v) of the bowl point at angle phi (0 = south end, clockwise seen from above) and radial parameter t. */
+function bowlUV(L: BowlCore, phi: number, t: number, out: XZ): XZ {
+  const s = Math.sin(phi), c = Math.cos(phi), e = 2 / (L.ni + (L.no - L.ni) * t);
+  out[0] = -(L.ai + (L.ao - L.ai) * t) * Math.sign(s) * Math.pow(Math.abs(s), e);
+  out[1] = (L.bi + (L.bo - L.bi) * t) * Math.sign(c) * Math.pow(Math.abs(c), e);
+  return out;
+}
+
+/** Superellipse level of local (u, v) at radial parameter t: < 1 inside that outline, > 1 outside. */
+function bowlLevel(L: BowlCore, u: number, v: number, t: number): number {
+  const n = L.ni + (L.no - L.ni) * t;
+  return Math.pow(Math.abs(u) / (L.ai + (L.ao - L.ai) * t), n) + Math.pow(Math.abs(v) / (L.bi + (L.bo - L.bi) * t), n);
+}
+
+/** Radial parameter of local point (u, v): 0 on the field outline, 1 on the outer wall (monotonic, bisection). */
 function radialT(L: BowlCore, u: number, v: number): number {
   let lo = 0, hi = 1;
-  const da = L.ao - L.ai, db = L.bo - L.bi;
   for (let i = 0; i < 22; i++) {
-    const t = (lo + hi) / 2, a = L.ai + da * t, b = L.bi + db * t;
-    if ((u * u) / (a * a) + (v * v) / (b * b) > 1) lo = t; else hi = t;
+    const t = (lo + hi) / 2;
+    if (bowlLevel(L, u, v, t) > 1) lo = t; else hi = t;
   }
   return (lo + hi) / 2;
 }
 
+function bowlPhi(L: BowlCore, u: number, v: number, t: number): number {
+  const h = (L.ni + (L.no - L.ni) * t) / 2;
+  const su = Math.pow(Math.abs(u) / (L.ai + (L.ao - L.ai) * t), h), cv = Math.pow(Math.abs(v) / (L.bi + (L.bo - L.bi) * t), h);
+  const phi = Math.atan2(u > 0 ? -su : su, v < 0 ? -cv : cv);
+  return phi < 0 ? phi + Math.PI * 2 : phi;
+}
+
 function bowlSurface(L: BowlCore, x: number, z: number): number | undefined {
   const u = L.frame.u(x, z), v = L.frame.v(x, z);
-  if ((u * u) / (L.ao * L.ao) + (v * v) / (L.bo * L.bo) > 1) return undefined;
-  if ((u * u) / (L.ai * L.ai) + (v * v) / (L.bi * L.bi) <= 1) return L.fieldY;
+  if (bowlLevel(L, u, v, 1) > 1) return undefined;
+  if (bowlLevel(L, u, v, 0) <= 1) return L.fieldY;
   const t = radialT(L, u, v);
   const stand = t >= L.tRim ? L.rimY : L.fieldY + (t / L.tRim) * (L.rimY - L.fieldY);
-  const a = L.ai + (L.ao - L.ai) * t, b = L.bi + (L.bo - L.bi) * t;
-  let phi = Math.atan2(-u / a, v / b);
-  if (phi < 0) phi += Math.PI * 2;
+  const phi = bowlPhi(L, u, v, t);
   const step = (Math.PI * 2) / L.slots.length;
   const k = Math.min(L.slots.length - 1, Math.floor(phi / step));
   const g = L.slots[k];
@@ -307,8 +330,8 @@ export function roseBowlSurfaceAt(layout: RoseBowlLayout, x: number, z: number):
 /** Section whose wedge contains zone point (x, z) (by angle around the bowl), e.g. to check "in your section". */
 export function roseBowlSectionAt(layout: RoseBowlLayout, x: number, z: number): RoseBowlSection {
   const u = layout.frame.u(x, z), v = layout.frame.v(x, z);
-  let phi = Math.atan2(-u / layout.ao, v / layout.bo);
-  if (phi < 0) phi += Math.PI * 2;
+  const t = bowlLevel(layout, u, v, 1) >= 1 ? 1 : bowlLevel(layout, u, v, 0) <= 1 ? 0 : radialT(layout, u, v);
+  const phi = bowlPhi(layout, u, v, t);
   const n = layout.sections.length;
   return layout.sections[Math.min(n - 1, Math.floor((phi / (Math.PI * 2)) * n))];
 }
@@ -327,16 +350,16 @@ export interface RoseBowlModel extends LandmarkModel {
   terrainCeilingAt(x: number, z: number): number | undefined;
 }
 
-interface Detail { tiers: number; nb: number; fieldSeg: number; hash: 0 | 1 | 2; flags: number; poleSeg: number; pilasters: boolean; atlas: number; }
+interface Detail { arcade: boolean; tiers: number; nb: number; fieldSeg: number; hash: 0 | 1 | 2; flags: number; poleSeg: number; pilasters: boolean; atlas: number; }
 const DETAIL: Record<QualityPreset, Detail> = {
-  phone: { tiers: 12, nb: 1, fieldSeg: 32, hash: 0, flags: 14, poleSeg: 5, pilasters: false, atlas: 1024 },
-  laptop: { tiers: 24, nb: 1, fieldSeg: 48, hash: 1, flags: 28, poleSeg: 6, pilasters: true, atlas: 1024 },
-  desktop: { tiers: 44, nb: 2, fieldSeg: 72, hash: 2, flags: 28, poleSeg: 8, pilasters: true, atlas: 2048 },
+  phone: { arcade: false, tiers: 12, nb: 1, fieldSeg: 32, hash: 0, flags: 14, poleSeg: 5, pilasters: false, atlas: 1024 },
+  laptop: { arcade: true, tiers: 24, nb: 1, fieldSeg: 48, hash: 1, flags: 28, poleSeg: 6, pilasters: true, atlas: 1024 },
+  desktop: { arcade: true, tiers: 44, nb: 2, fieldSeg: 72, hash: 2, flags: 28, poleSeg: 8, pilasters: true, atlas: 2048 },
 };
 export const ROSE_BOWL_TRIANGLE_BUDGET: Record<QualityPreset, number> = { phone: 9000, laptop: 20000, desktop: 40000 };
 
 const C = {
-  wallBase: 0xb3a995, wallUpper: 0xe6dfd0, pilaster: 0xf1ece0, concrete: 0xa7a299, stair: 0x8c877d, rim: 0xbdb8ac,
+  wallBase: 0xb3a995, wallUpper: 0xe6dfd0, recess: 0xc9bfa9, clay: 0xb5774f, bench: 0xe9e9e4, pilaster: 0xf1ece0, concrete: 0xa7a299, stair: 0x8c877d, rim: 0xbdb8ac,
   seatA: 0xb4bcc4, seatB: 0xa2abb5, seatUpperA: 0xc2c7cb, seatUpperB: 0xb0b6bb, premiumA: 0x9a2a3a, premiumB: 0x86222f, riser: 0x666b70,
   grassA: 0x3f8f3c, grassB: 0x378236, surround: 0x2f6e33, endZone: 0x2a6cab, white: 0xf4f4ef, gold: 0xf2c81e,
   press: 0xd9d4c8, pressDark: 0x55606b, glass: 0x23364a, board: 0x1a1d22, facade: 0xe9e2d2, arch: 0x2b2622, signPanel: 0x16382a,
@@ -348,8 +371,9 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
   const { frame, ai, bi, ao, bo, fieldY, rimY, wallTop, tRim, gateY } = L;
   const B = makeBuilders(frame, D.atlas);
   const sb = B.solid, db = B.decal, gb = B.glass, tb = B.sign, atlas = B.atlas;
-  const da = ao - ai, dbv = bo - bi, R = rimY - fieldY;
-  const P = (phi: number, t: number, y: number): V3 => [-(ai + da * t) * Math.sin(phi), y, (bi + dbv * t) * Math.cos(phi)];
+  const R = rimY - fieldY, meanWidth = (ao - ai + bo - bi) / 2;
+  const pq: XZ = [0, 0];
+  const P = (phi: number, t: number, y: number): V3 => { bowlUV(L, phi, t, pq); return [pq[0], y, pq[1]]; };
   const step = (Math.PI * 2) / ROSE_BOWL_SECTION_COUNT;
   const N = D.tiers;
   const solids: LandmarkSolid[] = [];
@@ -377,7 +401,7 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
         }
         const frac = j / N;
         const tread = premium && frac < 0.45 ? (j & 1 ? C.premiumA : C.premiumB) : frac < 0.5 ? (j & 1 ? C.seatA : C.seatB) : (j & 1 ? C.seatUpperA : C.seatUpperB);
-        sb.quad(P(p0, t0, hPrev), P(p1, t0, hPrev), P(p1, t0, h), P(p0, t0, h), C.riser);
+        sb.quad(P(p0, t0, hPrev), P(p1, t0, hPrev), P(p1, t0, h), P(p0, t0, h), mixHex(tread, C.riser, 0.45));
         sb.quad(P(p0, t0, h), P(p1, t0, h), P(p1, t1, h), P(p0, t1, h), tread);
       }
       const hLast = fieldY + ((N - 0.5) / N) * R;
@@ -399,12 +423,22 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
         sb.quad(P(p0, tRim, rimY), P(p1, tRim, rimY), P(p1, 1, rimY), P(p0, 1, rimY), C.rim);
         sb.quad(P(p0, 1, 0), P(p1, 1, 0), P(p1, 1, DOOR_H), P(p0, 1, DOOR_H), C.wallBase);
         sb.quad(P(p0, 1, DOOR_H), P(p1, 1, DOOR_H), P(p1, 1, wallTop), P(p0, 1, wallTop), C.wallUpper);
+        if (D.arcade) {
+          // recessed arched bay: the arcade rhythm of the exterior
+          const pc = (p0 + p1) / 2, hp = (p1 - p0) * 0.33, ay0 = DOOR_H + 1.2, ay1 = wallTop - 5.2, to = 1.003;
+          const ry = Math.min(3.2, hp * (g.rise / STAIR_SLOPE) * 0.9);
+          db.quad(P(pc + hp, to, ay0), P(pc - hp, to, ay0), P(pc - hp, to, ay1), P(pc + hp, to, ay1), C.recess);
+          for (let a = 0; a < 5; a++) {
+            const a0 = (a / 5) * Math.PI, a1 = ((a + 1) / 5) * Math.PI;
+            db.tri(P(pc, to, ay1), P(pc + hp * Math.cos(a0), to, ay1 + ry * Math.sin(a0)), P(pc + hp * Math.cos(a1), to, ay1 + ry * Math.sin(a1)), C.recess);
+          }
+        }
       }
     }
     // collision: the wall arc from this tunnel to the next, and the lintel over the gate
     const next = L.slots[(k + 1) % ROSE_BOWL_SECTION_COUNT];
     const a0 = g.phi + g.half, a1 = (k + 1.5) * step - next.half;
-    const tin = 1 - 1.1 / ((da + dbv) / 2);
+    const tin = 1 - 1.1 / meanWidth;
     const arcPts = 2 + D.nb;
     const outer: XZ[] = [], inner: XZ[] = [];
     for (let i = 0; i <= arcPts; i++) {
@@ -418,7 +452,8 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
 
     if (D.pilasters) {
       const pb = k * step, o = P(pb, 1.004, 0);
-      const rot = Math.atan2(bo * Math.sin(pb), ao * Math.cos(pb)) + Math.PI; // tangent direction of the wall
+      const ta = P(pb - 0.01, 1, 0), tc = P(pb + 0.01, 1, 0);
+      const rot = Math.atan2(tc[2] - ta[2], tc[0] - ta[0]);              // tangent direction of the wall
       sb.box(o[0], 0, o[2], 1.3, wallTop + 0.4, 1.0, C.pilaster, rot);
     }
     if (k % 2 === 0) G(P(k * step, 1, wallTop));
@@ -428,8 +463,14 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
   const hw = FOOTBALL.width / 2, hl = FOOTBALL.length / 2, gl = hl - FOOTBALL.endZone;
   {
     const ell: XZ[] = [];
-    for (let i = 0; i < D.fieldSeg; i++) { const p = (i / D.fieldSeg) * Math.PI * 2; ell.push([-ai * Math.sin(p), bi * Math.cos(p)]); }
-    sb.poly(ell, fieldY, C.surround, [[[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]]]);
+    for (let i = 0; i < D.fieldSeg; i++) { const q = P((i / D.fieldSeg) * Math.PI * 2, 0, 0); ell.push([q[0], q[2]]); }
+    const innerEll = ell.map(([u, v]) => [u * 0.93, v * 0.95] as XZ);
+    sb.poly(ell, fieldY, C.clay, [innerEll]);
+    sb.poly(innerEll, fieldY, C.surround, [[[-hw, -hl], [hw, -hl], [hw, hl], [-hw, hl]]]);
+    for (const s of [-1, 1]) {
+      sb.box(s * (hw + 5.2), fieldY, 0, 0.6, 0.5, 44, C.bench);
+      db.strip([[s * (hw + 2), -25 * YD], [s * (hw + 3.8), -25 * YD], [s * (hw + 3.8), 25 * YD], [s * (hw + 2), 25 * YD]], fieldY + 0.03, 0.2, C.white);
+    }
     for (let i = 0; i < 20; i++) {
       const v0 = -gl + i * 5 * YD;
       sb.rect(0, v0 + 2.5 * YD, fieldY, hw * 2, 5 * YD, i & 1 ? C.grassA : C.grassB);
@@ -452,8 +493,8 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
     for (const n of [10, 20, 30, 40, 50]) cells.set(n, atlas.text(String(n).split('').join(' '), 128, 64, numStyle));
     for (let i = 2; i <= 18; i += 2) {
       const n = 10 * Math.min(i / 2, 10 - i / 2), v = -gl + i * 5 * YD, cell = cells.get(n)!;
-      tb.rect(-hw + 9 * YD, v, ly, 4.2, 1.9, 0xffffff, Math.PI / 2, cell);
-      tb.rect(hw - 9 * YD, v, ly, 4.2, 1.9, 0xffffff, -Math.PI / 2, cell);
+      tb.rect(-hw + 9 * YD, v, ly, 6.4, 3, 0xffffff, Math.PI / 2, cell);
+      tb.rect(hw - 9 * YD, v, ly, 6.4, 3, 0xffffff, -Math.PI / 2, cell);
     }
     const ezStyle = { color: '#f2c81e', stroke: '#16345c', font: '900 %px Georgia, "Times New Roman", serif' };
     tb.rect(0, -(gl + hl) / 2, ly, 36, 6.4, 0xffffff, Math.PI, atlas.text('U C L A', 640, 112, ezStyle));
@@ -518,7 +559,11 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
     sb.box(0, rimY, front - 0.4, 43, 1.3, 0.8, C.pilaster);
     for (let i = -2; i <= 2; i++) {
       db.quad([i * 7.6 - 1.9, 0.05, front + 0.03], [i * 7.6 + 1.9, 0.05, front + 0.03], [i * 7.6 + 1.9, 8.6, front + 0.03], [i * 7.6 - 1.9, 8.6, front + 0.03], C.arch);
-      db.quad([i * 7.6 - 2.5, 9.4, front + 0.03], [i * 7.6 + 2.5, 9.4, front + 0.03], [i * 7.6 + 2.5, 10.1, front + 0.03], [i * 7.6 - 2.5, 10.1, front + 0.03], C.wallBase);
+      for (let k = 0; k < 6; k++) {
+        const a0 = (k / 6) * Math.PI, a1 = ((k + 1) / 6) * Math.PI;
+        db.tri([i * 7.6, 8.6, front + 0.03], [i * 7.6 + 1.9 * Math.cos(a0), 8.6 + 1.9 * Math.sin(a0), front + 0.03], [i * 7.6 + 1.9 * Math.cos(a1), 8.6 + 1.9 * Math.sin(a1), front + 0.03], C.arch);
+      }
+      db.quad([i * 7.6 - 2.6, 12.4, front + 0.03], [i * 7.6 + 2.6, 12.4, front + 0.03], [i * 7.6 + 2.6, 13, front + 0.03], [i * 7.6 - 2.6, 13, front + 0.03], C.wallBase);
     }
     for (const u of [-20.4, 20.4]) sb.box(u, 0, front + 0.3, 2.2, rimY + 1.3, 1.4, C.pilaster);
     solids.push(boxSolid(frame, 0, fv, 42, fd, 0, rimY + 1.3));
@@ -546,16 +591,16 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
   for (const p of input.pois) {
     if (p.kind !== 'mast') continue;
     const u = frame.u(p.pos[0], p.pos[1]), v = frame.v(p.pos[0], p.pos[1]);
-    const rho = Math.hypot(u / ao, v / bo);
-    if (rho > 0.85 && rho < 1.2) masts.push([u, v]);
+    const lvl = bowlLevel(L, u, v, 1);
+    if (lvl > 0.72 && lvl < 1.45) masts.push([u, v]);
   }
   if (masts.length < 4) {
     masts.length = 0;
-    for (let i = 0; i < 8; i++) { const p = ((i + 0.5) / 8) * Math.PI * 2; masts.push([-(ao + 2.5) * Math.sin(p), (bo + 2.5) * Math.cos(p)]); }
+    for (let i = 0; i < 8; i++) { const q = P(((i + 0.5) / 8) * Math.PI * 2, 1.04, 0); masts.push([q[0], q[2]]); }
   }
   for (const [u, v] of masts) {
     G(lightTower(sb, u, v, 0, 42, -u, -v, D.poleSeg));
-    if (Math.hypot(u / ao, v / bo) > 1.005) solids.push(boxSolid(frame, u, v, 1.2, 1.2, 0, 42));
+    if (bowlLevel(L, u, v, 1) > 1.01) solids.push(boxSolid(frame, u, v, 1.2, 1.2, 0, 42));
   }
 
   // ---- rim flags ----------------------------------------------------------------------------------------
@@ -609,8 +654,7 @@ export const roseBowl: LandmarkFactory = input => createRoseBowl(input);
 
 /** True when zone point (x, z) is inside the stadium's outer wall. */
 export function insideRoseBowl(layout: RoseBowlLayout, x: number, z: number): boolean {
-  const u = layout.frame.u(x, z), v = layout.frame.v(x, z);
-  return (u * u) / (layout.ao * layout.ao) + (v * v) / (layout.bo * layout.bo) <= 1;
+  return bowlLevel(layout, layout.frame.u(x, z), layout.frame.v(x, z), 1) <= 1;
 }
 
 /** Pick the inputs the factory needs out of the full zone data (convenience for the integrator / harness). */

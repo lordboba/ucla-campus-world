@@ -54,6 +54,7 @@ export class SkySystem {
   private zone: ZoneId;
   private scene: THREE.Scene | null = null;
   private indoor = false;
+  private weatherList: readonly Weather[] | null = null;
 
   constructor(options: SkySystemOptions) {
     this.preset = options.preset;
@@ -83,6 +84,10 @@ export class SkySystem {
     if (!this.indoor) {
       scene.add(this.group);
       scene.fog = this.fog;
+    } else {
+      // Re-attaching the same scene as indoor must take the dome / rain / fog back out.
+      scene.remove(this.group);
+      if (scene.fog === this.fog) scene.fog = null;
     }
     this.rain.enabled = !this.indoor;
   }
@@ -98,16 +103,29 @@ export class SkySystem {
   /** Feed the latest report for the CURRENT zone (from S2CWeather); null = none yet. */
   setWeather(weather: Weather | null): void { this.controller.setWeather(weather); }
 
-  /** Pick this zone's entry out of an S2CWeather payload and apply it. */
+  /**
+   * Pick this zone's entry out of an S2CWeather payload and apply it. The list is remembered, so a
+   * later setZone() switches to the other zone's report without the integrator re-feeding it.
+   * A list with no entry for the current zone leaves the current weather unchanged.
+   */
   setWeatherList(list: readonly Weather[]): void {
-    for (const w of list) if (w.zone === this.zone) { this.controller.setWeather(w); return; }
+    if (!Array.isArray(list)) return;
+    this.weatherList = list;
+    for (const w of list) if (w && w.zone === this.zone) { this.controller.setWeather(w); return; }
   }
 
-  /** Switch the geographic anchor (sun/moon geometry). Weather for the new zone must be fed separately. */
+  /**
+   * Switch the geographic anchor (sun/moon geometry) and, if the last setWeatherList() payload has a
+   * report for the new zone, to that report. The change is applied at once (no blend). If weather is
+   * fed with setWeather() instead, call it again for the new zone.
+   */
   setZone(zone: ZoneId): void {
-    if (zone === this.zone) return;
+    if (zone === this.zone || !(zone in ZONE_LATLON)) return;
     this.zone = zone;
     this.controller.setZone(zone);
+    if (this.weatherList) {
+      for (const w of this.weatherList) if (w && w.zone === zone) { this.controller.setWeather(w); break; }
+    }
     this.controller.snap();
   }
 
@@ -123,6 +141,9 @@ export class SkySystem {
    * @param pixelRatio renderer.getPixelRatio() (star size); default 1
    */
   update(dt: number, nowMs: number, camera: THREE.Camera, focus?: { x: number; y: number; z: number }, pixelRatio = 1): SkyState {
+    // A NaN / negative / infinite frame time must not poison the accumulated wind time, cloud drift
+    // or rain offsets (they are shared with other modules' shaders and never recover from NaN).
+    if (!(dt > 0) || !Number.isFinite(dt)) dt = 0;
     const s = this.controller.update(dt, nowMs);
     const ll = ZONE_LATLON[this.zone];
 

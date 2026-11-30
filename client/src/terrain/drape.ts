@@ -29,7 +29,19 @@ export interface DrapePolylineOptions {
   maxLift?: number;
 }
 
-const EMPTY: MeshData = { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), indices: new Uint32Array(0) };
+/** A fresh empty mesh (never a shared instance: callers may hand the arrays to three.js or mutate them). */
+function emptyMesh(): MeshData {
+  return { positions: new Float32Array(0), normals: new Float32Array(0), uvs: new Float32Array(0), indices: new Uint32Array(0) };
+}
+
+/** Finest useful resolution relative to the grid: the bilinear ground has no detail below a fraction of a cell. */
+const MIN_SEG_CELLS = 1 / 8;
+/** Vertex budget of one drapePolyline call; longer / finer requests are coarsened to fit instead of allocated. */
+const MAX_RIBBON_VERTICES = 2_000_000;
+
+function positive(v: number | undefined, fallback: number): number {
+  return v !== undefined && v > 0 && Number.isFinite(v) ? v : fallback;
+}
 
 function writeVertex(hf: Heightfield, x: number, z: number, offset: number, pos: Float32Array, nor: Float32Array, v: number): void {
   pos[v * 3] = x; pos[v * 3 + 1] = hf.heightAt(x, z) + offset; pos[v * 3 + 2] = z;
@@ -52,14 +64,29 @@ export function drapePolyline(
   points: ReadonlyArray<XZPoint>, width: number, hf: Heightfield, maxSegLen: number = hf.cellSize,
   opts: DrapePolylineOptions = {},
 ): MeshData {
-  const offset = opts.offset ?? 0.06;
-  const miterLimit = opts.miterLimit ?? 2;
-  const seg = maxSegLen > 0 ? maxSegLen : hf.cellSize;
-  // 1. resample the centre line
+  const offset = Number.isFinite(opts.offset) ? (opts.offset as number) : 0.06;
+  const miterLimit = positive(opts.miterLimit, 2);
+  if (!(width > 0) || !Number.isFinite(width)) return emptyMesh();
+  // Segment length: non-positive / NaN => one cell; never finer than a fraction of a cell; coarsened until the
+  // whole ribbon fits the vertex budget (a hostile 1000 km line must not allocate gigabytes).
+  let seg = Math.max(positive(maxSegLen, hf.cellSize), hf.cellSize * MIN_SEG_CELLS);
+  {
+    let total = 0, px = NaN, pz = NaN, count = 0;
+    for (let i = 0; i < points.length; i++) {
+      const x = points[i][0], z = points[i][1];
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      if (count++ > 0) total += Math.hypot(x - px, z - pz);
+      px = x; pz = z;
+    }
+    if (!Number.isFinite(total)) return emptyMesh();
+    while ((total / seg + count) * (Math.ceil(width / seg) + 1) > MAX_RIBBON_VERTICES) seg *= 2;
+  }
+  // 1. resample the centre line (non-finite points are skipped)
   const cx: number[] = [], cz: number[] = [], cd: number[] = [];
   let dist = 0;
   for (let i = 0; i < points.length; i++) {
     const x = points[i][0], z = points[i][1];
+    if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
     if (cx.length === 0) { cx.push(x); cz.push(z); cd.push(0); continue; }
     const px = cx[cx.length - 1], pz = cz[cz.length - 1];
     const len = Math.hypot(x - px, z - pz);
@@ -72,7 +99,7 @@ export function drapePolyline(
     dist += len;
   }
   const rows = cx.length;
-  if (rows < 2 || !(width > 0)) return EMPTY;
+  if (rows < 2) return emptyMesh();
 
   const across = Math.max(1, Math.ceil(width / seg));
   const cols = across + 1;
@@ -80,7 +107,7 @@ export function drapePolyline(
   const normals = new Float32Array(rows * cols * 3);
   const uvs = new Float32Array(rows * cols * 2);
   const indices = new Uint32Array((rows - 1) * across * 6);
-  const vScale = 1 / (opts.uvScale ?? width);
+  const vScale = 1 / positive(opts.uvScale, width);
   const half = width / 2;
 
   for (let i = 0; i < rows; i++) {
@@ -114,7 +141,7 @@ export function drapePolyline(
   }
   // Clear ground that rises between vertices: for every mesh edge, compare the ground under its midpoint with the
   // edge itself and raise both ends by the shortfall (capped). Computed from the unlifted heights, applied once.
-  const maxLift = opts.maxLift ?? 0.5;
+  const maxLift = Number.isFinite(opts.maxLift) ? (opts.maxLift as number) : 0.5;
   if (maxLift > 0) {
     const lift = new Float32Array(rows * cols);
     const edge = (a: number, b: number): void => {
@@ -163,31 +190,39 @@ export interface DrapeRingOptions {
  * All triangles face up (+y).
  */
 export function drapeRing(ring: ReadonlyArray<XZPoint>, hf: Heightfield, opts: DrapeRingOptions = {}): MeshData {
-  const maxEdge = opts.maxEdge && opts.maxEdge > 0 ? opts.maxEdge : hf.cellSize * 4;
-  const tolerance = opts.tolerance ?? 0.08;
-  const minEdge2 = (opts.minEdge ?? hf.cellSize) ** 2;
+  const maxEdge = positive(opts.maxEdge, hf.cellSize * 4);
+  const tolerance = Number.isFinite(opts.tolerance) ? (opts.tolerance as number) : 0.08;
+  // never refine below a fraction of a cell, whatever minEdge says: the ground has no detail there
+  const minEdge2 = Math.max(positive(opts.minEdge, hf.cellSize), hf.cellSize * MIN_SEG_CELLS) ** 2;
   const sampleStep = hf.cellSize / 2;
-  const offset = opts.offset ?? 0.04;
-  const uvInv = 1 / (opts.uvScale ?? 8);
-  const maxTriangles = opts.maxTriangles ?? 200000;
+  const offset = Number.isFinite(opts.offset) ? (opts.offset as number) : 0.04;
+  const uvInv = 1 / positive(opts.uvScale, 8);
+  const maxTriangles = opts.maxTriangles !== undefined && opts.maxTriangles >= 0 ? opts.maxTriangles : 200000;
 
   const xs: number[] = [], zs: number[] = [];
   const flat: number[] = [], holeIdx: number[] = [];
-  const pushRing = (r: ReadonlyArray<XZPoint>): void => {
-    let n = r.length;
-    // drop an explicit closing point
-    if (n > 1 && r[0][0] === r[n - 1][0] && r[0][1] === r[n - 1][1]) n--;
-    for (let i = 0; i < n; i++) { xs.push(r[i][0]); zs.push(r[i][1]); flat.push(r[i][0], r[i][1]); }
+  /** Append a ring's usable vertices (finite, no repeats, no explicit closing point); false when fewer than 3 remain. */
+  const pushRing = (r: ReadonlyArray<XZPoint>): boolean => {
+    const start = xs.length;
+    for (let i = 0; i < r.length; i++) {
+      const x = r[i][0], z = r[i][1];
+      if (!Number.isFinite(x) || !Number.isFinite(z)) continue;
+      const last = xs.length - 1;
+      if (last >= start && xs[last] === x && zs[last] === z) continue;
+      xs.push(x); zs.push(z);
+    }
+    if (xs.length - start > 1 && xs[start] === xs[xs.length - 1] && zs[start] === zs[zs.length - 1]) { xs.pop(); zs.pop(); }
+    if (xs.length - start < 3) { xs.length = start; zs.length = start; return false; }
+    for (let i = start; i < xs.length; i++) flat.push(xs[i], zs[i]);
+    return true;
   };
-  pushRing(ring);
-  if (xs.length < 3) return EMPTY;
+  if (!pushRing(ring)) return emptyMesh();
   for (const h of opts.holes ?? []) {
-    if (h.length < 3) continue;
-    holeIdx.push(xs.length);
-    pushRing(h);
+    const at = xs.length;
+    if (pushRing(h)) holeIdx.push(at);
   }
   let tris: number[] = Earcut.triangulate(flat, holeIdx, 2);
-  if (tris.length < 3) return EMPTY;
+  if (tris.length < 3) return emptyMesh();
 
   // orient every triangle to face up and drop degenerate ones
   {

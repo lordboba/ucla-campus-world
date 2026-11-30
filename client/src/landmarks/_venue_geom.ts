@@ -115,6 +115,17 @@ export class GeomBuilder {
     }
   }
 
+  /**
+   * Vertical panel centred at (cu, cv) facing the horizontal normal (nu, nv), `eps` in front of that point.
+   * UVs are laid out so text reads correctly for a viewer standing in front of it.
+   */
+  panel(cu: number, cv: number, y0: number, y1: number, width: number, nu: number, nv: number, color: number, uv?: UVRect, eps = 0): void {
+    const l = Math.hypot(nu, nv) || 1; nu /= l; nv /= l;
+    const ru = nv, rv = -nu, h = width / 2; // viewer's right when looking at the panel
+    const ou = cu + nu * eps, ov = cv + nv * eps;
+    this.quad([ou - ru * h, y0, ov - rv * h], [ou + ru * h, y0, ov + rv * h], [ou + ru * h, y1, ov + rv * h], [ou - ru * h, y1, ov - rv * h], color, uv);
+  }
+
   /** Vertical (optionally tapered) cylinder; `capTop` closes the top. */
   cyl(cu: number, cv: number, y0: number, y1: number, r0: number, r1: number, seg: number, color: number, capTop = true): void {
     for (let i = 0; i < seg; i++) {
