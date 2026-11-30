@@ -42,6 +42,8 @@ export interface TunnelHooks {
   onStamp?(ev: TunnelStampEvent): void;
   /** A chamber map board was used. Return true when you show the map yourself (scene.mapCanvas is kept up to date). */
   onMap?(canvas: HTMLCanvasElement): boolean | void;
+  /** The built-in map overlay opened / closed: block game input while it is up (else Esc also opens the menu). */
+  onMapToggle?(open: boolean): void;
   /** The player moved into another segment / node (HUD area name, "which building is above me"). */
   onLocation?(ev: TunnelLocationEvent): void;
   toast?(text: string): void;
@@ -361,12 +363,14 @@ export class TunnelScene implements GameScene {
     window.addEventListener('keydown', this.onKey);
     this.uiRoot.appendChild(el);
     this.overlay = el;
+    this.hooks.onMapToggle?.(true);
   }
 
   closeMap(): void {
     if (!this.overlay) return;
     this.overlay.remove(); this.overlay = null;
     window.removeEventListener('keydown', this.onKey);
+    this.hooks.onMapToggle?.(false);
   }
 
   get mapOpen(): boolean { return this.overlay !== null; }

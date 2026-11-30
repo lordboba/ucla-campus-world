@@ -166,6 +166,14 @@ const BOELTER = 'relation/6287582';
   await a.click('.gp-menu-tab[data-tab="controls"]').catch(() => {}); await shot(a, '19-menu-controls');
   await a.click('#menu-close'); await sleep(300);
   check('menu closes, input back', !(await state(a)).gameplay.menuOpen && (await state(a)).inputEnabled);
+  // The close button re-captures the mouse. Headless Chromium (software GL) leaks memory in the browser and
+  // renderer processes for as long as the pointer stays locked while frames are slow — it grows by GBs within
+  // minutes and the tab is OOM-killed (reproduced on the pre-terrain base build too) — so release the lock here.
+  // Losing the lock opens the menu again (as Esc does in a real browser); Esc closes it without re-locking.
+  info.relocked = await a.evaluate(() => { const locked = !!document.pointerLockElement; document.exitPointerLock(); return locked; });
+  await sleep(400);
+  if ((await state(a)).gameplay.menuOpen) { await a.keyboard.press('Escape'); await sleep(300); }
+  check('pointer released, menu closed, input back', !(await state(a)).gameplay.menuOpen && (await state(a)).inputEnabled && !(await a.evaluate(() => !!document.pointerLockElement)));
 
   // ---------------- exit through the lobby door with E
   await a.evaluate(() => window.__game.leaveRoom()); await a.evaluate(() => window.__game.exitBuilding());
@@ -195,12 +203,12 @@ const BOELTER = 'relation/6287582';
   // walk into the bowl through a tunnel with the keyboard (from the arrival plaza towards the field centre)
   const st = await a.evaluate(() => window.__game.roseBowl.stadium.model.f);
   info.stadiumFrame = st;
-  const walkToward = async (tx, tz, ms) => {
+  const walkToward = async (tx, tz, ms, near = 6) => {
     const t0 = Date.now();
     await a.keyboard.down('KeyW'); await a.keyboard.down('ShiftLeft');
     while (Date.now() - t0 < ms) {
       const d = await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), 0.3, 8); return Math.hypot(dx, dz); }, [tx, tz]);
-      if (d < 6) break;
+      if (d < near) break;
       await sleep(250);
     }
     await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(300);
@@ -215,7 +223,11 @@ const BOELTER = 'relation/6287582';
   await a.evaluate(() => window.__game.look(0.4, 0.75, 70));
   await shot(a, '24-rosebowl-bowl-high');
   // up a stairway into the stands, on foot
-  const seat = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = ((12.5) / 192) * Math.PI * 2, t = 0.55; return m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); });
+  // Segment 12 is a stairway. Walk to its foot first and then straight up it: since the world has real heights
+  // the player follows the ground and can no longer hop 1.3 m up the SIDE of a stair flight (climb rule in
+  // player/controller.ts), so the route is the one a person would take.
+  const [foot, seat] = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = (12 / 192) * Math.PI * 2; const at = (t) => m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); return [at(-0.16), at(0.55)]; });
+  await walkToward(foot[0], foot[1], 60000, 1.5);
   await walkToward(seat[0], seat[1], 60000);
   info.inStands = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
   // the bowl stands on a levelled terrain pad: heights are relative to its base (0 in a flat world)

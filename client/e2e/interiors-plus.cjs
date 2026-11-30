@@ -228,6 +228,9 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   await ev(() => { const g = window.__game; const s = g.boelter3420.spots().find((x) => x.kind === 'plaque'); g.teleport(s.x + 1.2, s.z); g.look(Math.PI / 2, 0.1, 2.6); });
   await shot('boelter-3420-plaque-wall');
   await ev(() => { window.__game.boelter3420.use('plaque'); }); await shot('boelter-3420-plaque-card', 300); await ev(() => window.__game.boelter3420.closeCard());
+  // "Room info (P)" of the landmark room must not call it a generic room without classroom data
+  const p3420 = await ev(() => { const g = window.__game; g.interiors.openPhoto(0); const t = g.interiors.viewer.el.innerText; g.interiors.closeOverlays(); return t; });
+  check('3420 room info is not the generic-room text', /Birthplace of the Internet/.test(p3420) && /reconstruction/.test(p3420) && !/Generic room/.test(p3420), p3420.slice(0, 300));
   const left = await ev(() => { const g = window.__game; g.leaveRoom(); const s = g.getState(); const ok = g.enterRoom('BOELTER-3420'); const s2 = g.getState(); g.exitBuilding(); return { scene: s.scene, floor: s.floor, again: ok && s2.scene === 'room:BOELTER-3420', out: g.getState().scene, lm: g.app.services.get('landmarks').filter((l) => l.indoor) }; });
   check('leave 3420 to the corridor; enterRoom(BOELTER-3420) from anywhere; landmarks service', left.scene === `interior:${BOELTER}` && left.floor === 3 && left.again && left.out === 'exterior:ucla' && left.lm.length === 1 && left.lm[0].classroomId === 'BOELTER-3420', left);
 
@@ -299,6 +302,12 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   });
   check('entrance notice: disclaimer + verified six-mile fact', notice.n === 79 && notice.focus === 'Read the notice' && !!notice.card && /imagin/i.test(notice.card.title) && /imaginative approximation/i.test(notice.card.body[0]) && notice.card.facts.length === 1 && /https:\/\//.test(notice.card.facts[0]) && /invented for the game/.test(notice.card.note), notice);
   await shot('tunnel-notice-card', 300); await ev(() => window.__game.tunnels.closeCard());
+  // survey map is modal: input is blocked while it is up, and Esc closes the map WITHOUT opening the main menu
+  await page.locator('[data-testid=tunnel-chip] button', { hasText: 'Survey map' }).click(); await sleep(500);
+  const map1 = await ev(() => ({ open: window.__game.tunnels.state().mapOpen, input: window.__game.getState().inputEnabled }));
+  await page.keyboard.press('Escape'); await sleep(500);
+  const map2 = await ev(() => ({ open: window.__game.tunnels.state().mapOpen, input: window.__game.getState().inputEnabled, menu: window.__game.getState().gameplay.menuOpen }));
+  check('survey map blocks input; Esc closes it and not the game', map1.open && !map1.input && !map2.open && map2.input && !map2.menu, [map1, map2]);
   const nodes = await ev(() => window.__game.tunnels.listNodes());
   const junction = nodes.find((n) => n.kind === 'junction' && /Trunk/.test(n.label || '')) || nodes.find((n) => n.kind === 'junction');
   const chamber = nodes.find((n) => n.kind === 'chamber');

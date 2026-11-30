@@ -123,6 +123,8 @@ export async function register(ctx: AppContext): Promise<void> {
       hooks: {
         onExit: (ev) => { leaveThrough(ev.node); },
         onStamp: (ev) => { stampViaFacts = ev.firstTime && stampIfPossible(ctx, 'tunnel', ev.stamp.id); },
+        // the survey map is a modal overlay: no walking behind it, and Esc closes it instead of opening the menu
+        onMapToggle: (open) => { game.blockInput('tunnel-map', open); if (open) game.input.releaseLock(); },
         // the facts feature toasts a NEW stamp itself; do not say it twice
         toast: (text) => { const skip = stampViaFacts && text.startsWith('Stamp collected'); stampViaFacts = false; if (!skip) game.bus.emit('ui:toast', { text, ms: 3600 }); },
         onLocation: (ev) => {
@@ -186,7 +188,9 @@ export async function register(ctx: AppContext): Promise<void> {
     placeAt(p);
     game.renderer.compile(sc.scene, game.camera);
     syncLabel();
-    game.bus.emit('ui:toast', { text: warned ? `Utility tunnels — an imagined layout, not the real UCLA tunnels` : `Utility tunnels: ${file.disclaimer.trim()}`, ms: warned ? 2400 : 7000 });
+    // first visit: a short player-facing notice (the full data disclaimer is one tap away: chip "About" / every entrance sign);
+    // the raw disclaimer is a paragraph about data fields and buried a phone screen for 7 s
+    game.bus.emit('ui:toast', { text: warned ? 'Utility tunnels — an imagined layout, not the real UCLA tunnels' : 'Utility tunnels — an IMAGINED layout made for exploration, not the real UCLA tunnels. Only the blue underpasses are real (OpenStreetMap). "About" has the details.', ms: warned ? 2400 : 6000 });
     warned = true;
     return true;
   };
