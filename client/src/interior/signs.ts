@@ -41,7 +41,7 @@ function wrapText(g: CanvasRenderingContext2D, text: string, maxW: number): stri
 }
 
 /** Draw text lines onto a new canvas. Lines that would overflow the bottom are dropped. */
-export function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
+function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = o.width; c.height = o.height;
   const g = c.getContext('2d')!;

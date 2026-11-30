@@ -24,7 +24,7 @@ import { buildBusPath, samplePath, type BusPath } from './path.ts';
 import { BusRideScene, RIDE_INTERIOR, RIDE_SCENE_ID } from './rideScene.ts';
 import { BusSchedule, type BusPhase } from './schedule.ts';
 
-export const STOP_RANGE = 70;       // a bus serves the nearest stop within this distance of the player
+const STOP_RANGE = 70;       // a bus serves the nearest stop within this distance of the player
 const STOP_KEEP = 95;               // ...and keeps serving it until the player is this far away
 const BOARD_RADIUS = 9;             // auto-boarding needs the waiting player this close to the stop
 const APPROACH = 60, DEPART = 70;

@@ -14,6 +14,7 @@ import type { Building } from '../../../shared/types.ts';
 import type { Guide, Waypoint } from '../core/events.ts';
 import type { DirectoryEntry } from '../data/campus.ts';
 import { buildingDisplayName } from '../data/campus.ts';
+import { disposeTree } from '../interior/signs.ts';
 import { applyWaypoint, type GameplayCampus, type GameplayHost, type IndoorGuideProvider } from './host.ts';
 import { buildingWaypoint, classroomWaypoint, outdoorGuide, waypointReached } from './waypoints.ts';
 
@@ -48,6 +49,7 @@ export class Guidance {
   dispose(): void {
     for (const off of this.offs) off();
     this.marker.removeFromParent();
+    disposeTree(this.marker); // 3 geometries + 2 materials
     this.host.state.guide = null;
   }
 

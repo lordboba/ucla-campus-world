@@ -19,7 +19,6 @@ export class Hud {
   private attribution = h('div', { class: 'attribution', id: 'attribution' });
   private showFps = false;
   private acc = 0;
-  private zoneKey = '';
 
   constructor(private host: UiHost) {
     const svgNs = 'http://www.w3.org/2000/svg';
@@ -82,11 +81,7 @@ export class Hud {
     this.acc = 0;
     const zone = this.host.currentZone();
     const where = s.interior ? s.indoorLabel : s.nearBuilding;
-    const zoneName = zone?.name ?? '…', zoneKey = `${zoneName}\n${where ?? ''}`;
-    if (zoneKey !== this.zoneKey) { // rebuild the label only when it changed, not 6 times a second
-      this.zoneKey = zoneKey;
-      this.zoneEl.replaceChildren(zoneName, ...(where ? [' · ', h('b', {}, where)] : []));
-    }
+    this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [' · ', h('b', {}, where)] : []));
     if (s.interior) setText(this.coordEl, s.floor !== null ? 'Indoors · procedural interior' : 'On the bus');
     else if (zone) {
       const ll = xzToLonLat(s.pos[0], s.pos[2], zone.origin);

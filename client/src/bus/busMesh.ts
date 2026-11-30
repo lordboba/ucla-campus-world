@@ -5,8 +5,8 @@
 import * as THREE from 'three';
 import { GeomBuilder } from '../world/geomBuilder.ts';
 
-export const BUS_LENGTH = 11;
-export const BUS_WIDTH = 2.55;
+const BUS_LENGTH = 11;
+const BUS_WIDTH = 2.55;
 /** Cabin floor height: seated riders use this as their groundY. */
 export const BUS_FLOOR_Y = 0.75;
 const WHEEL_R = 0.5;

@@ -27,7 +27,7 @@ Open http://localhost:8787 in two tabs or on two machines to see multiplayer. `P
 the listen address. For development: `npm run dev:server` and `npm run dev:client` (Vite on :5173, `/ws` proxied).
 Without a reachable server the game still works single-player, including an offline Class Rush.
 
-    npm test          # server (35) + tools (29) + client (106) unit tests
+    npm test          # server (36) + tools (31) + client (110) unit tests, then check:interiors (below)
     npm --prefix client run e2e               # two-browser Playwright walkthrough against :8787 (see below)
     npm --prefix client run check:interiors   # generates every interior; checks every classroom has a door and every
                                               # enterable building a door that can be reached and focused on foot

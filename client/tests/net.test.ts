@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
-import { SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
+import { INTERP_DELAY_MS, SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
 import { sameStorey, sharesSpace } from '../src/net/remotePlayers.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
 
@@ -53,6 +53,17 @@ describe('SnapshotBuffer', () => {
     b.push(100, 0, 0, 0, 0); b.push(100, 1, 0, 0, 0); b.push(90, 2, 0, 0, 0);
     expect(b.latest!.t).toBeGreaterThan(100);
     b.sample(101, out); expect(Number.isFinite(out.x)).toBe(true);
+  });
+  it('renders far enough in the past that 10 Hz snapshots always bracket the render time', () => {
+    // a remote moving 1 m per snapshot, one snapshot every 100 ms; at any moment before the next snapshot arrives,
+    // sampling at now - INTERP_DELAY_MS must interpolate (exact position), never extrapolate past the newest one
+    const b = new SnapshotBuffer();
+    for (let t = 0; t <= 1000; t += 100) b.push(t, t / 100, 0, 0, 0);
+    for (let now = 1000; now < 1100; now += 7) {
+      b.sample(now - INTERP_DELAY_MS, out);
+      expect(out.x).toBeCloseTo((now - INTERP_DELAY_MS) / 100, 9);
+      expect(out.x).toBeLessThan(b.latest!.x);
+    }
   });
 });
 

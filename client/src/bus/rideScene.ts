@@ -133,6 +133,7 @@ export class BusRideScene implements GameScene {
   dispose(): void {
     this.bus.dispose();
     this.signTex?.dispose();
-    this.scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); });
+    // geometries and materials (ground, hills, the freeway strip and its clones, the shared sign material)
+    this.scene.traverse((o) => { const m = o as THREE.Mesh; m.geometry?.dispose(); (m.material as THREE.Material | undefined)?.dispose(); });
   }
 }

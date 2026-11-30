@@ -152,7 +152,7 @@ export function isTeleport(
   return d > (LIMITS.maxSpeed * Math.max(0, dtMs)) / 1000 + LIMITS.speedSlack;
 }
 
-/** Sliding-window rate limiter; the caller supplies the clock. */
+/** Sliding-window rate limiter; the caller supplies the clock. `max` must be finite (it sizes the ring buffer). */
 export class RateLimiter {
   // Accepted timestamps in a fixed ring (oldest at `head`): no per-message allocation or array shifting.
   private readonly hits: Float64Array;

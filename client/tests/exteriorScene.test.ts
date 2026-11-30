@@ -1,0 +1,37 @@
+import * as THREE from 'three';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { EventBus, type GameEvents } from '../src/core/events.ts';
+import { createState } from '../src/core/state.ts';
+import { makeFixtureZone } from '../src/dev/fixtures.ts';
+import { InteractionSystem } from '../src/player/interaction.ts';
+import { ExteriorScene } from '../src/world/exteriorScene.ts';
+
+// textures.ts / textSprite.ts draw on canvases: a no-op 2D context is enough to build the scene in node
+const ctx = new Proxy({}, {
+  get: (_t, k) => (k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : () => {}),
+  set: () => true,
+});
+beforeAll(() => { vi.stubGlobal('document', { createElement: () => ({ width: 0, height: 0, getContext: () => ctx }) }); });
+afterAll(() => { vi.unstubAllGlobals(); });
+
+describe('ExteriorScene.dispose', () => {
+  it('releases every geometry and material of the scene (the Rose Bowl swap disposes a built exterior)', () => {
+    const bus = new EventBus<GameEvents>();
+    const zone = makeFixtureZone('ucla');
+    const ext = new ExteriorScene(zone, bus, createState(), new InteractionSystem(bus));
+    ext.update(0.5, new THREE.PerspectiveCamera(), zone.spawn[0], zone.spawn[1]); // creates label sprites
+    const live = new Set<THREE.EventDispatcher<{ dispose: object }>>();
+    ext.scene.traverse((o) => {
+      if (o instanceof THREE.Sprite) return; // label sprites share three's one sprite quad; LabelManager disposes their materials
+      const m = o as THREE.Mesh;
+      for (const r of [m.geometry, ...(Array.isArray(m.material) ? m.material : [m.material])]) {
+        if (!r || live.has(r)) continue;
+        live.add(r);
+        r.addEventListener('dispose', () => live.delete(r));
+      }
+    });
+    expect(live.size).toBeGreaterThan(10);
+    ext.dispose();
+    expect([...live].map((r) => (r as { type?: string }).type)).toEqual([]);
+  });
+});

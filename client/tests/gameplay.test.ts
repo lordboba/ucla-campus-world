@@ -189,6 +189,20 @@ describe('Guidance', () => {
     g.clear();
     expect(f.state.waypoint).toBeNull();
   });
+  it('dispose detaches the marker, stops updating and releases its GPU resources', () => {
+    const f = fakeHost();
+    const g = new Guidance(f.host, f.campus, null);
+    const resources = new Set<THREE.BufferGeometry | THREE.Material>(), released = new Set<unknown>();
+    g.marker.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) resources.add(m.geometry).add(m.material as THREE.Material); });
+    for (const r of resources) r.addEventListener('dispose', () => { released.add(r); });
+    g.goTo('way/2', { silent: true });
+    g.dispose();
+    expect(g.marker.parent).toBeNull();
+    expect(resources.size).toBe(5);  // diamond, ring, pillar geometries + the gold and the translucent material
+    expect(released.size).toBe(resources.size);
+    f.step();
+    expect(f.state.guide).toBeNull();
+  });
 });
 
 describe('RushMode', () => {

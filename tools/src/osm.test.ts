@@ -159,7 +159,8 @@ test('Grid.nearestDist equals the brute-force minimum over query() for the same 
 test('entrances: doorsteps of different buildings keep their distance (doors across an alley are staggered)', () => {
   const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
   // A (0..20 x 0..10) and B (0..20 x 13.2..23.2) face each other across a 3.2 m alley; the only footpath is a
-  // short piece in the middle of the alley, so the best door of both is at x = 10 - 0.8 m between the doorsteps.
+  // short piece in the middle of the alley, so both buildings would pick x = 10; door spacing must push the
+  // second door at least 2.3 m along its wall.
   const xml = `<?xml version="1.0"?><osm version="0.6">
     <node id="1" ${ll(0, 0)}/><node id="2" ${ll(0, 10)}/><node id="3" ${ll(20, 10)}/><node id="4" ${ll(20, 0)}/>
     <node id="5" ${ll(0, 13.2)}/><node id="6" ${ll(0, 23.2)}/><node id="7" ${ll(20, 23.2)}/><node id="8" ${ll(20, 13.2)}/>

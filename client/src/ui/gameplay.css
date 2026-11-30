@@ -33,7 +33,6 @@
 .gp-rush.done { border-color: #8fe38f; }
 @keyframes gp-pulse { 50% { opacity: 0.45; } }
 
-
 /* ---------- scoreboard ---------- */
 .gp-score { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none !important; }
 .gp-score.sticky { pointer-events: auto !important; background: rgba(10,18,30,0.45); }

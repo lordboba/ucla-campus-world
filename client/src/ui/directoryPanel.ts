@@ -9,7 +9,7 @@ import { h } from './dom.ts';
 
 export type DirectoryFilter = 'all' | 'building' | 'classroom';
 /** Rows rendered at once; the list says so and asks to refine the search. */
-export const DIRECTORY_PAGE = 120;
+const DIRECTORY_PAGE = 120;
 
 export interface DirectoryCounts { buildings: number; namedBuildings: number; classrooms: number; }
 

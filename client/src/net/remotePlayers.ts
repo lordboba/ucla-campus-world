@@ -32,9 +32,6 @@ export class RemotePlayers {
   private remotes = new Map<string, Remote>();
   private sample: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
 
-  /** Floor height under the local player (set by Game) so jumping does not hide people. */
-  groundY: () => number = () => this.state.pos[1];
-
   constructor(bus: GameBus, private state: LocalState) {
     this.group.name = 'remote-players';
     bus.on('net:welcome', ({ players }) => { this.clear(); this.apply(players); });
@@ -91,9 +88,9 @@ export class RemotePlayers {
 
   update(dt: number): void {
     const t = performance.now() - INTERP_DELAY_MS;
-    const me = this.state;
+    const me = this.state, myY = me.pos[1];
     for (const r of this.remotes.values()) {
-      const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], this.groundY()));
+      const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], myY));
       r.avatar.group.visible = visible;
       if (!visible || !r.buffer.sample(t, this.sample)) continue;
       const s = this.sample;

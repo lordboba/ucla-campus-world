@@ -152,6 +152,9 @@ export class ExteriorScene implements GameScene {
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
+      // materials are per scene (sky, ground, trees, doors, beacon...); their maps are the shared
+      // textures.ts singletons and must stay alive for the other zone's scene
+      if (mesh.material) for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) m.dispose();
     });
   }
 }

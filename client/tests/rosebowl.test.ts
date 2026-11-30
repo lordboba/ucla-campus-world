@@ -135,6 +135,7 @@ describe('collision walls (CollisionGrid form)', () => {
   it('the field wall stops players at seat wedges, from both sides', () => {
     expect(walk(-0.1, 0.1, SEAT_SEG, () => 0)).toBeLessThan(0);
     expect(walk(0.05, -0.1, SEAT_SEG, () => ROW0_H)).toBeGreaterThan(0);
+    for (const w of walls) { expect(w.ring.length).toBe(4); expect(w.top).toBeGreaterThan(w.bottom); }
   });
   it('field stairs and tunnels are open', () => {
     expect(walk(-0.1, 0.1, STAIR_SEG, (t) => (t > 0 ? ROW0_H : 0))).toBeCloseTo(0.1, 2);
