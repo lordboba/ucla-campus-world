@@ -104,8 +104,9 @@ describe('adaptive resolution', () => {
     expect(nextPixelRatio(1, 45, 0.5, 2, 9)).toBe(1);
   });
   it('parses URL options', () => {
-    expect(readQualityOptions('')).toEqual({ antialias: true, fixedRatio: null });
-    expect(readQualityOptions('?aa=0&res=0.5')).toEqual({ antialias: false, fixedRatio: 0.5 });
+    expect(readQualityOptions('')).toEqual({ antialias: true, fixedRatio: null, shadows: true });
+    expect(readQualityOptions('?aa=0&res=0.5')).toEqual({ antialias: false, fixedRatio: 0.5, shadows: true })
+    expect(readQualityOptions('?shadows=0').shadows).toBe(false);
     expect(readQualityOptions('?res=abc').fixedRatio).toBeNull();
   });
 });

@@ -124,9 +124,11 @@ function addBuilding(chunk: Chunk, b: Building): void {
   if (y0 > 0.2) addCap(chunk.roofs, outer, holes, y0, false, base.r * 0.5, base.g * 0.5, base.b * 0.5);
 }
 
-export function buildBuildingMeshes(zone: Zone): BuildingMeshes {
+/** `skip`: ids of buildings drawn by something else (landmark models). */
+export function buildBuildingMeshes(zone: Pick<Zone, 'buildings'>, skip: ReadonlySet<string> = new Set()): BuildingMeshes {
   const chunks = new Map<string, Chunk>();
   for (const b of zone.buildings) {
+    if (skip.has(b.id)) continue;
     const key = `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`;
     let chunk = chunks.get(key);
     if (!chunk) { chunk = { walls: new GeomBuilder(), roofs: new GeomBuilder() }; chunks.set(key, chunk); }
@@ -146,6 +148,7 @@ export function buildBuildingMeshes(zone: Zone): BuildingMeshes {
       triangles += part.vertexCount / 3;
       const mesh = new THREE.Mesh(geom, mat);
       mesh.name = `chunk:${key}:${uv ? 'walls' : 'roofs'}`;
+      mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
       group.add(mesh);
     }

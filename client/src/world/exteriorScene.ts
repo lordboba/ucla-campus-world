@@ -12,6 +12,7 @@ import { buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
 import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
+import { landmarksFor, loadLandmarkModel, type Landmark } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { buildSky, type Sky } from './sky.ts';
 
@@ -45,6 +46,9 @@ export class ExteriorScene implements GameScene {
   private sky: Sky;
   private labels = new LabelManager();
   private buildingMeshes: BuildingMeshes;
+  private landmarks: Landmark[];
+  private extraMeshes: BuildingMeshes[] = [];
+  private disposed = false;
   private named: { b: Building; r: number }[] = [];
   private beacon: THREE.Mesh;
   private locTimer = 0;
@@ -61,16 +65,25 @@ export class ExteriorScene implements GameScene {
       if (NO_COLLIDE.has(b.kind) || b.footprint.length < 3) return;
       this.collider.add(b.footprint, b.holes, b.minHeight ?? 0, Math.max(b.height, 3), i);
     });
+    this.landmarks = landmarksFor(zone.id, zone.buildings.map((b) => b.id));
+    const modelled = new Set(this.landmarks.map((l) => l.buildingId));
+    for (const lm of this.landmarks) {
+      for (const [x0, x1, z0, z1, top] of lm.solids) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, 0, top, -1);
+    }
 
     this.sky = buildSky(this.scene);
     this.scene.add(buildGround(zone));
-    this.buildingMeshes = buildBuildingMeshes(zone);
+    this.buildingMeshes = buildBuildingMeshes(zone, modelled);
     this.scene.add(this.buildingMeshes.group);
+    for (const lm of this.landmarks) this.loadLandmark(lm);
     const trees = collectTreePositions(zone, this.collider);
-    this.scene.add(buildTrees(trees));
+    const treeGroup = buildTrees(trees);
+    treeGroup.traverse((o) => { o.castShadow = true; });
+    this.scene.add(treeGroup);
     this.scene.add(buildBusStops(zone.busStops, zone.roads));
     this.doors = collectDoors(zone, isEnterable);
-    this.scene.add(buildDoors(this.doors));
+    // landmark models have their own doors; their entrances stay interactable
+    this.scene.add(buildDoors(this.doors.filter((d) => !modelled.has(d.building.id))));
 
     const labelItems: LabelItem[] = [];
     for (const b of zone.buildings) {
@@ -97,6 +110,28 @@ export class ExteriorScene implements GameScene {
       buildings: zone.buildings.length, chunks: this.buildingMeshes.chunkCount, triangles: this.buildingMeshes.triangles,
       trees: trees.length, doors: this.doors.length, busStops: zone.busStops.length,
     };
+  }
+
+  private loadLandmark(lm: Landmark): void {
+    loadLandmarkModel(lm).then((group) => {
+      if (this.disposed) return;
+      this.scene.add(group);
+    }).catch((err) => {
+      console.warn(`[landmarks] ${lm.url} failed to load, using the extruded building`, err);
+      if (this.disposed) return;
+      const fallback = buildBuildingMeshes({ buildings: this.zone.buildings.filter((b) => b.id === lm.buildingId) });
+      this.extraMeshes.push(fallback);
+      this.scene.add(fallback.group);
+    });
+  }
+
+  /** Floor height under (x, z): landmark stairs and landings, otherwise the flat ground. */
+  groundAt(x: number, z: number): number {
+    for (const lm of this.landmarks) {
+      const y = lm.groundAt(x, z);
+      if (y !== null) return y;
+    }
+    return 0;
   }
 
   enter(): void {
@@ -129,7 +164,7 @@ export class ExteriorScene implements GameScene {
   }
 
   update(dt: number, camera: THREE.PerspectiveCamera, px: number, pz: number): void {
-    this.sky.update(camera);
+    this.sky.update(camera, px, pz);
     this.labels.update(dt, px, pz, camera);
     if (this.beacon.visible) (this.beacon.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.15 * Math.sin(performance.now() / 300);
     this.locTimer += dt;
@@ -147,8 +182,10 @@ export class ExteriorScene implements GameScene {
   }
 
   dispose(): void {
+    this.disposed = true;
     this.labels.dispose();
     this.buildingMeshes.dispose();
+    for (const m of this.extraMeshes) m.dispose();
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();

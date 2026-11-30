@@ -122,6 +122,14 @@ export class PlayerController {
     this.updateCamera(dt, collider);
   }
 
+  /** Undo this frame's horizontal move (the game refused it, e.g. a step that is too tall). */
+  blockMove(x: number, z: number): void {
+    this.position.x = x; this.position.z = z;
+    this.avatar.group.position.copy(this.position);
+    this.speed = 0;
+    this.state.pos[0] = x; this.state.pos[2] = z;
+  }
+
   /** Orbit camera only (used while the start screen is up / when movement is not wanted). */
   updateCamera(dt: number, collider: Collider | null): void {
     const t = this.target.set(this.position.x, this.position.y + EYE, this.position.z);

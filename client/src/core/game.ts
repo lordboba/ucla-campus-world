@@ -28,6 +28,9 @@ import { createState, type LocalState } from './state.ts';
 
 export type FrameSystem = (dt: number, now: number) => void;
 
+/** Highest step (m) the player can walk up in one go; anything taller blocks like a wall. */
+export const MAX_CLIMB = 0.55;
+
 export class Game implements UiHost {
   readonly bus: GameBus = new EventBus<GameEvents>();
   readonly state: LocalState = createState();
@@ -55,6 +58,8 @@ export class Game implements UiHost {
     const q = readQualityOptions();
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: q.antialias, powerPreference: 'high-performance' });
     this.quality = new AdaptiveResolution(this.renderer, q, () => this.resize());
+    this.renderer.shadowMap.enabled = q.shadows;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, FOG_FAR + 400);
     this.scenes = new SceneManager(this.bus);
     this.input = new Input(canvas);
@@ -65,6 +70,11 @@ export class Game implements UiHost {
     this.ui = new Ui(this, this.input, canvas);
     this.loop = new MainLoop((dt, now) => this.tick(dt, now));
 
+    // the avatar casts a real sun shadow (its blob shadow is the transparent quad under the feet)
+    this.player.avatar.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && !(m.material as THREE.Material).transparent) m.castShadow = true;
+    });
     this.scenes.carry(this.player.avatar.group);
     this.scenes.carry(this.remotes.group);
     window.addEventListener('resize', () => this.resize());
@@ -180,7 +190,16 @@ export class Game implements UiHost {
     s.fps = this.loop.fps;
     if (s.started) this.quality.update(dt, s.fps);
     if (s.started) {
+      const fromX = this.player.position.x, fromZ = this.player.position.z;
+      if (scene.groundAt) this.player.groundY = scene.groundAt(fromX, fromZ);
       this.player.update(dt, scene.collider, scene.bounds);
+      if (scene.groundAt) {
+        // stairs and landings: follow the height field, but refuse steps taller than MAX_CLIMB
+        const p = this.player.position;
+        const g = scene.groundAt(p.x, p.z);
+        if (g - Math.max(p.y, this.player.groundY) > MAX_CLIMB) this.player.blockMove(fromX, fromZ);
+        else this.player.groundY = g;
+      }
       this.interactions.update(s.pos[0], s.pos[2]);
       if (this.input.consume('interact')) this.interactions.trigger();
     } else {

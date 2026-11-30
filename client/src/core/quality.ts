@@ -1,16 +1,17 @@
 // Render quality: URL options and adaptive resolution.
 //   ?aa=0      disable MSAA          ?res=<n>  fixed pixel ratio (disables adaptation)
+//   ?shadows=0 disable sun shadows
 // Adaptive resolution lowers the pixel ratio when the frame rate stays low
 // (weak GPUs / software rendering) and raises it again when there is headroom.
 
 import type * as THREE from 'three';
 
-export interface QualityOptions { antialias: boolean; fixedRatio: number | null; }
+export interface QualityOptions { antialias: boolean; fixedRatio: number | null; shadows: boolean; }
 
 export function readQualityOptions(search: string = location.search): QualityOptions {
   const q = new URLSearchParams(search);
   const res = parseFloat(q.get('res') ?? '');
-  return { antialias: q.get('aa') !== '0', fixedRatio: Number.isFinite(res) && res > 0 ? Math.min(res, 3) : null };
+  return { antialias: q.get('aa') !== '0', fixedRatio: Number.isFinite(res) && res > 0 ? Math.min(res, 3) : null, shadows: q.get('shadows') !== '0' };
 }
 
 /** Pure step function (unit tested): next pixel ratio for a measured fps. */
