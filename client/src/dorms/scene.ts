@@ -47,6 +47,9 @@ class FloorCollider implements Collider {
   segmentCast(ax: number, az: number, bx: number, bz: number, ay: number, by: number): number { return this.grid.segmentCast(ax, az, bx, bz, ay, by); }
 }
 
+/** Live scenes sharing the module's materials / prototype geometries (freed when the last one is disposed). */
+let liveScenes = 0;
+
 export class DormInteriorScene implements GameScene {
   readonly id: string;
   readonly scene = new THREE.Scene();
@@ -57,12 +60,17 @@ export class DormInteriorScene implements GameScene {
   private active = false;
   private floor = -1;
   private roomCache: DormRoom | null = null;
+  private disposed = false;
+  private targets: DormRoomTarget[] | null = null;
+  /** Bumped on every floor change / dispose so a late elevator-picker answer is ignored. */
+  private epoch = 0;
 
   constructor(readonly layout: DormLayout, private deps: DormSceneDeps) {
     this.id = `dorm:${layout.dormId}`;
     this.collider = this.floorCollider;
     this.bounds = { minX: 0.3, maxX: layout.width - 0.3, minZ: 0.3, maxZ: layout.depth - 0.3 };
     this.scene.background = new THREE.Color(0x14161b);
+    liveScenes++;
     this.setFloor(layout.entrance.floor, null, false);
   }
 
@@ -79,6 +87,7 @@ export class DormInteriorScene implements GameScene {
   }
   exit(_nextId: string | null): void {
     this.active = false;
+    this.epoch++;
     this.deps.interactions?.removeByOwner(this.id);
   }
   update(_dt: number, camera: THREE.PerspectiveCamera, _playerX: number, _playerZ: number): void {
@@ -87,11 +96,17 @@ export class DormInteriorScene implements GameScene {
   }
   groundAt(_x: number, _z: number): number { return 0; }
 
+  /** Idempotent. Shared materials / prototypes are freed when the last live dorm scene is disposed. */
   dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.active = false;
+    this.epoch++;
     this.deps.interactions?.removeByOwner(this.id);
     this.build?.dispose();
     this.build = null;
-    disposeDormAssets();
+    this.floorCollider.grid = new CollisionGrid(4);
+    if (--liveScenes <= 0) { liveScenes = 0; disposeDormAssets(); }
   }
 
   // ---------------------------------------------------------------- floors
@@ -101,9 +116,10 @@ export class DormInteriorScene implements GameScene {
    * the player is moved there through deps.placePlayer. Returns false for an invalid floor.
    */
   setFloor(index: number, arriveAt: string | DormSpawn | null = 'elevator', announce = true): boolean {
-    const fl = this.layout.floors[index];
-    if (!fl) return false;
+    const fl = Number.isInteger(index) ? this.layout.floors[index] : undefined;
+    if (!fl || this.disposed) return false;
     if (index !== this.floor) {
+      this.epoch++;
       this.build?.dispose();
       this.build = buildDormFloor(this.layout, index, this.deps.quality, { owner: this.id });
       this.scene.add(this.build.group);
@@ -117,8 +133,7 @@ export class DormInteriorScene implements GameScene {
     if (arriveAt) {
       const spot = typeof arriveAt === 'string' ? fl.connectors.find((c) => c.id === arriveAt) ?? fl.connectors[0] : arriveAt;
       // arriving through a connector: face back out of the stairwell / elevator
-      const yaw = typeof arriveAt === 'string' ? spot.yaw + Math.PI : spot.yaw;
-      if (spot) this.deps.placePlayer?.(spot.x, spot.z, yaw, this.collider);
+      if (spot) this.deps.placePlayer?.(spot.x, spot.z, typeof arriveAt === 'string' ? spot.yaw + Math.PI : spot.yaw, this.collider);
     }
     return true;
   }
@@ -140,7 +155,7 @@ export class DormInteriorScene implements GameScene {
    * Returns true when the target belonged to this scene.
    */
   handleInteract(target: { kind: string; owner: string; data?: unknown }): boolean {
-    if (target.owner !== this.id || !target.kind.startsWith('dorm:')) return false;
+    if (this.disposed || target.owner !== this.id || !target.kind.startsWith('dorm:')) return false;
     const data = target.data as DormInteractData | undefined;
     if (!data) return false;
     switch (data.type) {
@@ -154,11 +169,18 @@ export class DormInteriorScene implements GameScene {
       case 'stairs': this.setFloor(data.toFloor, data.connectorId); break;
       case 'elevator': {
         const n = this.layout.floors.length;
-        const done = (to: number | null): void => { if (to !== null && to !== this.floor) this.setFloor(to, data.connectorId); };
+        const epoch = this.epoch;
+        // a picker may answer late: ignore it when the floor changed meanwhile, the scene was exited or disposed
+        const done = (to: number | null | undefined): void => {
+          if (typeof to !== 'number' || this.epoch !== epoch || to === this.floor) return;
+          this.setFloor(to, data.connectorId);
+        };
         if (this.deps.pickFloor) {
           const choices: DormFloorChoice[] = this.layout.floors.map((f) => ({ index: f.index, label: f.index === 0 ? 'G' : String(f.level) }));
-          void Promise.resolve(this.deps.pickFloor(this.floor, choices)).then(done);
-        } else done((this.floor + 1) % n);
+          let picked: Promise<number | null> | number | null;
+          try { picked = this.deps.pickFloor(this.floor, choices); } catch { picked = null; }
+          void Promise.resolve(picked).then(done, () => undefined);
+        } else if (n > 1) this.setFloor((this.floor + 1) % n, data.connectorId);
         break;
       }
     }
@@ -168,7 +190,7 @@ export class DormInteriorScene implements GameScene {
   // ---------------------------------------------------------------- rooms / automation
 
   /** Every room of the building with a safe standing spot. */
-  teleportTargets(): DormRoomTarget[] { return listEnterableRooms(this.layout); }
+  teleportTargets(): DormRoomTarget[] { return (this.targets ??= listEnterableRooms(this.layout)); }
 
   /** Switch to the room's floor and place the player just inside its door. */
   teleportToRoom(roomId: string): DormRoomTarget | null {

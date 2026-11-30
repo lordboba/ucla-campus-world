@@ -279,6 +279,23 @@ describe('stairs and bridges', () => {
     expect(climbing).toBeGreaterThan(60);     // plenty of real flights on the hills
   });
 
+  it('every real stair run is climbable: even risers, no knee-high step', () => {
+    let worst = 0, over = 0;
+    const stairs = planFor('desktop').corridors.filter((c) => c.kind === 'stairs');
+    for (const c of stairs) {
+      let r = c.heights[0] - STAIR_LIFT - c.y0;
+      for (let i = 1; i < c.heights.length; i++) r = Math.max(r, c.heights[i] - c.heights[i - 1]);
+      if (r > worst) worst = r;
+      if (r > 0.2 + 1e-6) {
+        over++;
+        // only when the treads are already as short as allowed (terrain steeper than a staircase can be)
+        expect(c.tread, `${c.id} riser ${r.toFixed(2)}`).toBeLessThan(0.27 * 2);
+      }
+    }
+    expect(worst).toBeLessThan(0.45);          // below any sane character step-up + jump
+    expect(over).toBeLessThan(stairs.length * 0.05);
+  });
+
   it('surfaceAt follows the steps and is undefined off the stairs', () => {
     const plan = planFor('desktop');
     const index = new SurfaceIndex();

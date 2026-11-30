@@ -15,6 +15,8 @@ export const DEFAULT_STAIR_WIDTH = 2.5;
 const MIN_TREAD = 0.27;
 const IDEAL_RISER = 0.165;
 const MAX_FLAT_TREAD = 1.6;
+/** Risers above this trigger more (shorter) steps than tagged / ideal, down to the minimum tread. */
+export const MAX_RISER = 0.2;
 /** Treads sit this far above the sampled ground so the top step never z-fights with the terrain mesh. */
 export const STAIR_LIFT = 0.03;
 
@@ -50,10 +52,11 @@ const tmpPt = { x: 0, z: 0, tx: 0, tz: 0 };
 
 /**
  * Stairs following the terrain between the ends of `poi.line`. The ground is sampled every 0.25 m (highest of the
- * centre line and both edges), made monotonic
- * (running maximum from the bottom) and cut into N flat steps; each step's top is the profile height at its upper
- * edge, so a step never sinks below the ground and the top step is flush with the upper landing.
- * N = tags.step_count when plausible, else rise / 16.5 cm, bounded so treads are 0.27 .. 1.6 m deep.
+ * centre line and both edges), made monotonic (running maximum from the bottom) and cut into N flat steps. A step's
+ * top is never below the ground at its upper edge, the top step is flush with the upper landing, and the climb is
+ * spread over the steps so risers stay even and climbable (<= 0.2 m wherever 0.27 m treads allow it).
+ * N = tags.step_count when plausible, else rise / 16.5 cm, bounded so treads are 0.27 .. 1.6 m deep; more steps
+ * than that are used when the terrain would otherwise force a riser above 0.2 m.
  */
 export function buildStairCorridor(poi: Poi, groundAt: GroundFn, defaultWidth = DEFAULT_STAIR_WIDTH): Corridor | null {
   if (!poi.line) return null;
@@ -91,16 +94,29 @@ export function buildStairCorridor(poi: Poi, groundAt: GroundFn, defaultWidth = 
   if (Number.isInteger(tagged) && tagged >= 1 && tagged <= 400) n = tagged;
   if (n < minN) n = minN;
   if (n > maxN) n = maxN;
-  const tread = length / n;
-  const heights = new Array<number>(n);
-  for (let i = 0; i < n; i++) {
-    const f = (((i + 1) * tread) / length) * (samples - 1);
-    const k = Math.min(samples - 1, Math.floor(f));
-    const k1 = Math.min(samples - 1, k + 1);
-    heights[i] = mono[k] + (mono[k1] - mono[k]) * (f - k);
+
+  // Terrain rarely climbs evenly: cutting steps straight out of it gives a flat run and then one knee-high riser.
+  // So: (1) each step's top is at least the ground at its upper edge, (2) the climb is spread over the steps below
+  // (steps are only ever RAISED, never sunk) so no riser exceeds `cap`, the smallest bound the terrain allows for
+  // this step count, and (3) while that bound is unclimbable and shorter treads are possible, use more steps.
+  let tread = length, heights: number[] = [];
+  for (let attempt = 0; attempt < 4; attempt++) {
+    tread = length / n;
+    heights = new Array<number>(n);
+    let cap = 0;
+    for (let i = 0; i < n; i++) {
+      const f = (((i + 1) * tread) / length) * (samples - 1);
+      const k = Math.min(samples - 1, Math.floor(f));
+      const k1 = Math.min(samples - 1, k + 1);
+      heights[i] = i === n - 1 ? y1 : mono[k] + (mono[k1] - mono[k]) * (f - k);
+      const need = (heights[i] - y0) / (i + 1);
+      if (need > cap) cap = need;
+    }
+    for (let i = n - 2; i >= 0; i--) if (heights[i] < heights[i + 1] - cap) heights[i] = heights[i + 1] - cap;
+    for (let i = 1; i < n; i++) if (heights[i] < heights[i - 1]) heights[i] = heights[i - 1];
+    if (cap <= MAX_RISER + 1e-6 || n >= maxN) break;
+    n = Math.min(maxN, Math.max(n + 1, Math.ceil((n * cap) / IDEAL_RISER)));
   }
-  heights[n - 1] = y1;
-  for (let i = 1; i < n; i++) if (heights[i] < heights[i - 1]) heights[i] = heights[i - 1];
   for (let i = 0; i < n; i++) heights[i] += STAIR_LIFT;
 
   return {

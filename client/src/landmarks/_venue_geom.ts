@@ -468,6 +468,7 @@ export function assembleVenue(p: VenueParts): VenueModel {
   }
   if (b.glass.triangles > 0) {
     const glassMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
+    glassMat.forceSinglePass = true;   // one draw call instead of three.js' back-then-front pair for double-sided transparency
     disposables.push(glassMat);
     add(b.glass, glassMat, 'glass', 5);
   }

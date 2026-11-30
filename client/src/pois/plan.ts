@@ -3,7 +3,7 @@
 import type { Poi, PoiKind, XZ, ZoneId } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { classifyPoi, PROP_TYPES, type AreaBuilder, type Handling, type LineBuilder, type PropType } from './classify.ts';
-import { buildBridgeCorridor, buildStairCorridor, finiteGround, type Corridor, type GroundFn } from './surfaces.ts';
+import { buildBridgeCorridor, buildStairCorridor, corridorHeightAtS, finiteGround, type Corridor, type GroundFn } from './surfaces.ts';
 import {
   chunkCoord, chunkKey, cleanLine, cleanRing, cumulative, densify, hash01, orientedBox, PathIndex, pointAt, pointInRing,
   yawToward, type PathLike,
@@ -382,13 +382,16 @@ export function buildPoiPlan(allPois: ReadonlyArray<Poi>, o: PoiPlanOptions): Po
       job.corridor = c; plan.corridors.push(c);
       if (c.length > 4) {                      // railings stop players walking off the side
         const pts = densify(c.pts, 6);
+        let sAlong = 0;
         for (let i = 1; i < pts.length; i++) {
           const a = pts[i - 1], b = pts[i];
           const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+          const da = corridorHeightAtS(c, sAlong), db = corridorHeightAtS(c, sAlong + l);
+          sAlong += l;
           if (l < 0.05) continue;
           const nx = (b[1] - a[1]) / l, nz = -(b[0] - a[0]) / l;
-          const ya = g(a[0], a[1]), yb = g(b[0], b[1]);
-          const lo = Math.min(c.y0, c.y1, ya, yb), hi = Math.max(c.y0, c.y1, ya, yb) + 1.2;
+          // from just under the deck to the top of the rail: the space below a span stays walkable
+          const lo = Math.min(da, db) - 0.8, hi = Math.max(da, db) + 1.2;
           for (const side of [-1, 1]) {
             const o0 = side * (c.width / 2 - 0.08), o1 = side * (c.width / 2 + 0.08);
             plan.solids.push({ poiId: poi.id, kind: poi.kind, bottom: lo, top: hi, ring: [

@@ -32,7 +32,7 @@ export interface GoalPost {
   id: 'north' | 'south';
   /** Point on the field surface directly below the middle of the crossbar (zone coordinates, y above base). */
   base: [number, number, number];
-  /** Unit vector along the crossbar (zone x, z). */
+  /** Unit vector along the crossbar (zone x, z), pointing to the KICKER'S RIGHT (kicker faces along `out`). */
   axis: XZ;
   /** Unit vector pointing from the field through the goal (zone x, z). */
   out: XZ;
@@ -41,7 +41,7 @@ export interface GoalPost {
   uprightTopY: number;
   /** Half the inside distance between the uprights (18 ft 6 in / 2). */
   halfWidth: number;
-  /** Upright foot points on the crossbar (zone coordinates). */
+  /** Upright foot points on the crossbar (zone coordinates), left / right as the kicker sees them. */
   left: [number, number, number];
   right: [number, number, number];
 }
@@ -52,7 +52,7 @@ export interface FieldGoalResult {
   reason: FieldGoalReason;
   /** True when the ball passed the goal plane coming from the field. */
   crossed: boolean;
-  /** Signed offset along `post.axis` at the crossing (0 = dead centre); NaN when it never crossed. */
+  /** Signed offset along `post.axis` at the crossing (0 = dead centre, positive = kicker's right); NaN when it never crossed. */
   lateral: number;
   /** Height above the crossbar at the crossing (negative = under); NaN when it never crossed. */
   clearance: number;
@@ -260,12 +260,12 @@ export function roseBowlLayout(input: Pick<LandmarkInput, 'buildings' | 'pois'>,
 
   const mkPost = (id: 'north' | 'south', sign: number): GoalPost => {
     const v = (sign * FOOTBALL.length) / 2, hw = FOOTBALL.uprightGap / 2;
-    const axis: XZ = [frame.ux, frame.uz];
     const out: XZ = [-frame.uz * sign, frame.ux * sign];
-    const cy = fieldY + FOOTBALL.crossbarHeight;
+    const axis: XZ = [-out[1], out[0]];            // the kicker's right: east at the north goal, west at the south goal
+    const cy = fieldY + FOOTBALL.crossbarHeight, bx = frame.x(0, v), bz = frame.z(0, v);
     return {
-      id, base: [frame.x(0, v), fieldY, frame.z(0, v)], axis, out, crossbarY: cy, uprightTopY: cy + FOOTBALL.uprightHeight, halfWidth: hw,
-      left: [frame.x(-hw, v), cy, frame.z(-hw, v)], right: [frame.x(hw, v), cy, frame.z(hw, v)],
+      id, base: [bx, fieldY, bz], axis, out, crossbarY: cy, uprightTopY: cy + FOOTBALL.uprightHeight, halfWidth: hw,
+      left: [bx - axis[0] * hw, cy, bz - axis[1] * hw], right: [bx + axis[0] * hw, cy, bz + axis[1] * hw],
     };
   };
   return { ...base, sections, goalPosts: [mkPost('north', -1), mkPost('south', 1)] };
@@ -612,9 +612,10 @@ export function createRoseBowl(input: LandmarkInput, opts: RoseBowlOptions = {})
       gb.quad([fu, ya, len / 2 - 1], [fu, ya, -len / 2 + 1], [fu, yb, -len / 2 + 1], [fu, yb, len / 2 - 1], C.glass);
     }
     // lift / stair tower behind the press box: centred between gates 7 and 8 (v = -14.3 / +14.3) so neither opens onto it
-    sb.box(-ao - 8.5, 0, 0, 14, y0 + hgt, 20, C.press);
-    sb.box(-ao - 8.5, y0 + hgt, 0, 15, 0.5, 21, C.pressDark);
-    solids.push(boxSolid(frame, -ao - 8.5, 0, 14, 20, 0, y0 + hgt + 0.5));
+    // ... and butted against the wall (0.5 m overlap) so no dead-end alley is left between the two
+    sb.box(-ao - 6.5, 0, 0, 14, y0 + hgt, 20, C.press);
+    sb.box(-ao - 6.5, y0 + hgt, 0, 15, 0.5, 21, C.pressDark);
+    solids.push(boxSolid(frame, -ao - 6.5, 0, 14, 20, 0, y0 + hgt + 0.5));
     solids.push(boxSolid(frame, cu, 0, dep, len, y0, y0 + hgt + 0.5));
     G([cu + dep / 2, y0 + hgt + 0.5, -len / 2]); G([cu + dep / 2, y0 + hgt + 0.5, len / 2]);
   }

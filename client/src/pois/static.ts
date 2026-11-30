@@ -110,7 +110,7 @@ function buildStairs(job: StaticJob, ctx: StaticCtx): void {
   const wood = job.poi.tags?.surface === 'wood';
   const treadA = wood ? COL.wood : COL.concreteLight, treadB = wood ? 0x7d5536 : COL.concrete, riser = wood ? COL.woodDark : COL.concreteDark;
   const hw = c.width / 2, n = c.heights.length;
-  const skirts = ctx.quality !== 'phone';
+  const minSkirt = ctx.quality === 'phone' ? 0.3 : 0.1;    // phone: only where a tread would visibly float
   let prevH = c.y0 - 0.12;
   for (let i = 0; i < n; i++) {
     const h = c.heights[i];
@@ -125,12 +125,12 @@ function buildStairs(job: StaticJob, ctx: StaticCtx): void {
       b.color(riser);
       b.quadN([L0[0], prevH, L0[2]], [R0[0], prevH, R0[2]], R0, L0, -fx, 0, -fz);
     }
-    if (skirts) {
+    {
       b.color(riser);
       // side skirts only where the flank is actually exposed above the ground
       const gl = Math.min(g(L0[0], L0[2]), g(L1[0], L1[2])), gr = Math.min(g(R0[0], R0[2]), g(R1[0], R1[2]));
-      if (h - gl > 0.1) b.quadN([L0[0], gl - 0.2, L0[2]], [L1[0], gl - 0.2, L1[2]], L1, L0, -rx0, 0, -rz0);
-      if (h - gr > 0.1) b.quadN([R0[0], gr - 0.2, R0[2]], [R1[0], gr - 0.2, R1[2]], R1, R0, rx0, 0, rz0);
+      if (h - gl > minSkirt) b.quadN([L0[0], gl - 0.2, L0[2]], [L1[0], gl - 0.2, L1[2]], L1, L0, -rx0, 0, -rz0);
+      if (h - gr > minSkirt) b.quadN([R0[0], gr - 0.2, R0[2]], [R1[0], gr - 0.2, R1[2]], R1, R0, rx0, 0, rz0);
     }
     prevH = h;
   }

@@ -96,6 +96,7 @@ export class LobbyManager {
 
   // ------------------------------------------------------------------ lobby operations
   create(playerId: string, activity: ActivityId, seed: number, buildingId: string | undefined, now: number): void {
+    if (!Number.isFinite(now)) return this.error(playerId, 'rejected', 'this activity is not available right now'); // a broken clock must not leave a player-less lobby behind
     if (this.byPlayer.has(playerId)) return this.error(playerId, 'rejected', 'leave your current lobby first');
     if (this.lobbies.size >= this.maxLobbies) return this.error(playerId, 'rejected', 'too many open lobbies - join one instead');
     let cfg: TagConfig | HideSeekConfig | string;
@@ -105,7 +106,10 @@ export class LobbyManager {
       cfg = 'this activity is not available right now';
     }
     if (typeof cfg === 'string') return this.error(playerId, 'rejected', cfg);
-    const maxPlayers = Math.max(1, Math.min(Math.floor(cfg.maxPlayers) || 1, QUEST_LIMITS.maxLobbyPlayers));
+    // A config with a non-finite / non-positive duration would make a round that never ends (and a lobby that
+    // is never idle-closed); a broken provider must not be able to do that.
+    if (!configUsable(activity, cfg)) return this.error(playerId, 'rejected', 'this activity is not available right now');
+    const maxPlayers = Math.max(2, Math.min(Math.floor(cfg.maxPlayers) || 2, QUEST_LIMITS.maxLobbyPlayers));
     const minPlayers = Math.max(2, Math.min(Math.floor(cfg.minPlayers) || 2, maxPlayers));
     const base: Base = { id: `L${(++this.seq).toString(36)}`, lastActivityAt: now, lastStateAt: now, infoJson: '' };
     const l: Lobby = activity === 'bear-tag'
@@ -203,6 +207,9 @@ export class LobbyManager {
   hsFound(playerId: string, targetId: string, now: number): void {
     const l = this.lobbyOf(playerId);
     if (!l || l.activity !== 'hide-seek') return this.error(playerId, 'not-in-lobby', 'you are not in a Hide and Seek lobby');
+    // Apply the clock first: the checks below read the phase, and a claim that arrives just after the
+    // hiding -> seeking boundary (before the next tick) must not skip them.
+    if (isRunning(l)) this.hs(l, { t: 'tick' }, now);
     const s = l.state;
     const a = this.io.getPlayer(playerId), b = this.io.getPlayer(targetId);
     const target = s.players.find((p) => p.id === targetId);
@@ -272,11 +279,17 @@ export class LobbyManager {
   private applyMove(l: Lobby, playerId: string, st: QuestPlayerView, now: number): void {
     if (l.activity === 'bear-tag') {
       if (!finite3(st.p)) return;
-      const c = l.state.config;
-      // Interior coordinates are not campus coordinates: a player indoors must never earn plinth safety
-      // because their room-local x/z happens to coincide with the statue.
-      if (st.interior !== null && st.zone === c.zone && Math.hypot(st.p[0] - c.bearPos[0], st.p[2] - c.bearPos[1]) <= c.plinthRadius) return;
-      this.tag(l, { t: 'move', id: playerId, zone: st.zone, p: [st.p[0], st.p[1], st.p[2]] }, now);
+      const input: TagInput = { t: 'move', id: playerId, zone: st.zone, p: [st.p[0], st.p[1], st.p[2]] };
+      if (st.interior === null) { this.tag(l, input, now); return; }
+      // Interior coordinates are not campus coordinates: a player indoors must never earn (or keep) plinth
+      // safety because their room-local x/z happens to coincide with the statue. The position itself is still
+      // fed, so a later claim inside the same building compares current positions, not stale outdoor ones.
+      const before = l.state.players.find((p) => p.id === playerId);
+      const r = tagStep(l.state, input, now);
+      const me = r.state.players.find((p) => p.id === playerId);
+      if (me) { me.safeUntil = 0; me.safeReadyAt = before?.safeReadyAt ?? 0; } // r.state is a fresh copy: safe to patch
+      l.state = r.state;
+      this.after(l, r.events.filter((e) => !(e.t === 'safe' && e.id === playerId)), now);
       return;
     }
     const s = l.state;
@@ -368,3 +381,16 @@ export class LobbyManager {
 }
 
 const NONE: Rejection[] = [];
+
+const pos = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v) && v > 0;
+const nonNeg = (v: unknown): boolean => typeof v === 'number' && Number.isFinite(v) && v >= 0;
+function configUsable(activity: ActivityId, cfg: TagConfig | HideSeekConfig): boolean {
+  if (activity === 'bear-tag') {
+    const c = cfg as TagConfig;
+    return pos(c.durationMs) && nonNeg(c.countdownMs) && nonNeg(c.itFreezeMs) && nonNeg(c.safeMs) && nonNeg(c.safeCooldownMs)
+      && pos(c.tagRadius) && nonNeg(c.plinthRadius) && Array.isArray(c.bearPos) && Number.isFinite(c.bearPos[0]) && Number.isFinite(c.bearPos[1]);
+  }
+  const c = cfg as HideSeekConfig;
+  return nonNeg(c.hideMs) && pos(c.seekMs) && Array.isArray(c.classroomIds) && c.classroomIds.length > 0
+    && typeof c.buildingId === 'string' && c.buildingId.length > 0;
+}

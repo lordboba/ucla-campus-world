@@ -170,8 +170,8 @@ export function createPauleyPavilion(input: LandmarkInput): PauleyModel {
   }
   // blue band with lettering under the eaves
   const by0 = y1 - 4.6, by1 = y1 - 0.9;
-  const nameCell = atlas.text('PAULEY PAVILION', 900, 96, { color: '#ffffff', bg: '#2774ae', font: '700 %px "Helvetica Neue", Arial, sans-serif' });
-  const bruinCell = atlas.text('UCLA  BRUINS', 760, 96, { color: '#f2c81e', bg: '#2774ae', font: '700 %px "Helvetica Neue", Arial, sans-serif' });
+  const nameCell = atlas.text('PAULEY PAVILION', 900, 96, { color: '#ffffff', font: '700 %px "Helvetica Neue", Arial, sans-serif' });
+  const bruinCell = atlas.text('UCLA  BRUINS', 760, 96, { color: '#f2c81e', font: '700 %px "Helvetica Neue", Arial, sans-serif' });
   for (const [pu, pv, nu, nv, w, cell] of [
     [cu, box.v0, 0, -1, bw, nameCell], [cu, box.v1, 0, 1, bw, nameCell], [box.u0, cv, -1, 0, bd, bruinCell], [box.u1, cv, 1, 0, bd, bruinCell],
   ] as const) {

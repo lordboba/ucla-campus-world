@@ -1,6 +1,6 @@
 // Standalone dev harness for the sports-venue landmarks: /harness/landmarks-venues.html
 // URL parameters: ?venue=rosebowl|pauley|drake|jackie &q=desktop|laptop|phone &view=aerial|field|street &low=1 &debug=1
-// Scripting hook: window.__venues = { ready, show(venue, quality), cam(px, py, pz, tx, ty, tz), model, errors }.
+// Scripting hook: window.__venues = { ready, show(venue, quality), cam(px, py, pz, tx, ty, tz), info(), model, errors }.
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import type { Poi, PoiFile, Zone } from '../../../shared/types.ts';
@@ -47,6 +47,8 @@ const hook = {
   model: null as Model | null,
   show: (venue: VenueId, quality: QualityPreset): void => { ui.venue.value = venue; ui.quality.value = quality; rebuild(); },
   cam: (px: number, py: number, pz: number, tx: number, ty: number, tz: number): void => { camera.position.set(px, py, pz); controls.target.set(tx, ty, tz); controls.update(); },
+  /** Measured cost of the last rendered frame (whole harness scene incl. the ground plane = 1 call / 2 triangles). */
+  info: (): { calls: number; triangles: number; geometries: number; textures: number } => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, geometries: renderer.info.memory.geometries, textures: renderer.info.memory.textures }),
 };
 (window as unknown as { __venues: typeof hook }).__venues = hook;
 window.addEventListener('error', e => hook.errors.push(String(e.message)));
@@ -122,7 +124,7 @@ function setView(view: ViewId): void {
   const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
   const r = Math.hypot(s.x, s.z) / 2;
   const venue = ui.venue.value as VenueId;
-  if (view === 'aerial') hook.cam(c.x + r * 0.45, r * 0.85, c.z + r * 1.0, c.x, 0, c.z);
+  if (view === 'aerial') { const k = venue === 'pauley' ? 1.45 : 1; hook.cam(c.x + r * 0.45 * k, r * 0.85 * k, c.z + r * 1.0 * k, c.x, 0, c.z); }
   else if (view === 'street') {
     const p = model.plaque.pos, d = new THREE.Vector3(p[0] - c.x, 0, p[2] - c.z).normalize();
     hook.cam(p[0] + d.x * r * 0.45, 9, p[2] + d.z * r * 0.45, c.x, s.y * 0.45, c.z);

@@ -136,6 +136,7 @@ function standHeightRF(r: number, f: number): number | undefined {
 /** Walkable height at zone (x, z): grandstand rake, mound or field level; undefined off the playing surface. */
 export function baseballSurfaceAt(L: BaseballLayout, x: number, z: number): number | undefined {
   const r = L.frame.u(x, z), f = -L.frame.v(x, z);
+  if (!(r === r && f === f)) return undefined;                // NaN input
   const s = standHeightRF(r, f);
   if (s !== undefined) return Math.max(s, 0);
   if (!pointInRing(x, z, L.fieldRing)) return undefined;

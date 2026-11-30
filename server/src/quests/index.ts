@@ -64,6 +64,21 @@
 //     quest:error 'lobby-closed'). Host migration is the state machines' (next player in join order).
 //   * Rejections of lobby operations arrive as quest:error; rejected tag:claim / hs:found arrive as
 //     tag:event / hs:event { t: 'rejected' } to the claimer only.
+//   * Positions, rooms and solo times are client-reported: the server checks consistency (same zone and
+//     interior, distance, room ids, plausible durations), not truth. host.getPlayer is called on the hot
+//     path (every accepted 'state' and every claim) and must be an O(1) lookup returning the LIVE player.
+//   * Bear Tag indoors: tags need both players in the same zone AND interior; a player inside a building
+//     never earns or keeps plinth safety (interior coordinates are not campus coordinates).
+//   * Hide and Seek claims need seeker and hider in the lobby's building (PlayerState.interior ===
+//     Building.id; set strictInterior: false if the client reports interiors differently), within
+//     hideSeekFoundRadiusM, on top of the shared same-room rule. The clock is applied before the checks.
+//   * lobby:create is refused ('rejected') when the config provider returns a reason, throws, or returns a
+//     config with non-finite / non-positive durations; maxPlayers is clamped to [2, 16], minPlayers to >= 2.
+//   * Hub.disconnect: call quests.onLeave(p.id) while or after the player is removed - it sends nothing to the
+//     leaver and only needs host.send to be a no-op for unknown ids. Result names come from getPlayer, so
+//     members who left before the end are simply absent from activity:result.
+//   * Cost (measured, 16-player lobby, Node 22, shared 4-CPU box): onPlayerState ~1 us, tick ~1 us per
+//     running lobby; one tag:state / hs:state per member per second while a round runs.
 //   * Leaderboards are in memory only and keyed by sanitised display name (shared insertBoardEntry).
 // ============================================================================================
 export { QuestServer, HIDDEN_INTERIOR, type QuestHost, type QuestServerOptions } from './questServer.ts';

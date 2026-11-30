@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { PAULEY_BUILDING_ID, PAULEY_TRIANGLE_BUDGET, createPauleyPavilion, pauleyInputFrom, pauleyLayout, pauleyPavilion, pauleySurfaceAt } from '../../src/landmarks/_venue_index.ts';
 import { distToRing, pointInRing, ringCentroid } from '../../src/landmarks/_venue_math.ts';
-import { QUALITIES, boxInside, building, contractProblems, geometryHash, groupBox, meshCount, pois, ucla } from './_data.ts';
+import { QUALITIES, boxInside, building, contractProblems, geometryHash, groupBox, meshCount, pois, solidContaining, ucla } from './_data.ts';
 
 const input = (q = 'desktop' as const) => pauleyInputFrom(ucla.buildings, pois, q);
 const b = building(ucla, PAULEY_BUILDING_ID);
@@ -68,9 +68,20 @@ describe('Pauley Pavilion model', () => {
     const box = groupBox(a);
     expect(box.max.y).toBeCloseTo(L.crownY + 0.2, 0);                  // arched trusses crown the building
     expect(box.min.y).toBeGreaterThanOrEqual(0);
-    expect(a.solids).toHaveLength(1);
+    // concourse prism on the whole footprint + arena-box prism above it; both roofs stay free to stand on
+    expect(a.solids).toHaveLength(2);
     expect(a.solids[0].ring).toEqual(b.footprint);
-    expect(a.solids[0].bottom).toBe(0); expect(a.solids[0].top).toBeGreaterThan(15);
+    expect(a.solids[0].bottom).toBe(0); expect(a.solids[0].top).toBe(7);
+    expect(a.solids[1].bottom).toBe(7); expect(a.solids[1].top).toBe(a.layout.roofY);
+    for (const g of a.grapplePoints) {
+      const s = a.surfaceAt!(g[0], g[2]);
+      // nobody who lands on a roof next to a grapple point is inside a solid
+      if (s !== undefined) expect(solidContaining(a.solids, g[0], s, g[2]), `grapple ${g}`).toBeUndefined();
+    }
+    const cen = ringCentroid(b.footprint);
+    expect(solidContaining(a.solids, cen[0], 1, cen[1])).toBeDefined();                 // cannot walk through the arena
+    expect(solidContaining(a.solids, cen[0], 10, cen[1])).toBeDefined();                // ... nor fly through the box
+    expect(solidContaining(a.solids, cen[0], a.layout.roofY, cen[1])).toBeUndefined();  // but can stand on its roof
     expect(pointInRing(a.plaque.pos[0], a.plaque.pos[2], b.footprint)).toBe(false);
     expect(distToRing(a.plaque.pos[0], a.plaque.pos[2], b.footprint)).toBeLessThan(15);
     expect(a.grapplePoints.some(g => g[1] > L.trussY)).toBe(true);

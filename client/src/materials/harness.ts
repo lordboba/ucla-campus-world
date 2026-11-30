@@ -374,6 +374,21 @@ async function main(): Promise<void> {
 
   (window as unknown as Record<string, unknown>).__materials = {
     setView, setCamera, setNight, setWet, gpuHashCheck,
+    /** Rough frame cost: n full renders, each forced to complete by reading one pixel back; returns ms per frame. */
+    bench: (n = 20, baseline = false): number => {
+      // baseline = true renders the same geometry with a stock untextured MeshStandardMaterial for comparison
+      const stock = baseline ? new THREE.MeshStandardMaterial({ color: 0x999999 }) : null;
+      scene.overrideMaterial = stock;
+      const gl = renderer.getContext();
+      const px = new Uint8Array(4);
+      const once = (): void => { renderer.render(scene, camera); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); };
+      once();
+      const t = performance.now();
+      for (let k = 0; k < n; k++) once();
+      const ms = (performance.now() - t) / n;
+      scene.overrideMaterial = null; stock?.dispose(); dirty = true;
+      return ms;
+    },
     info: () => ({ calls: renderer.info.render.calls, triangles: renderer.info.render.triangles, frames, atlasMs, buildings: slice.length, preset }),
     dispose: () => { buildingGeom.dispose(); surfaceGeom.dispose(); mats.dispose(); controls.dispose(); renderer.dispose(); },
   };

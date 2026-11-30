@@ -198,6 +198,8 @@ export class SignLayer {
 
   /** Re-select the nearest signs when the camera has moved (or every 0.5 s). Allocation-free. */
   update(dt: number, camX: number, camZ: number): void {
+    if (!(dt > 0)) dt = 0;                 // NaN / negative dt must not disable the re-sort throttle
+    if (!Number.isFinite(camX) || !Number.isFinite(camZ)) return;
     this.timer -= dt;
     const moved = Math.abs(camX - this.lastX) + Math.abs(camZ - this.lastZ);
     if (moved < 4 && this.timer > 0) return;
