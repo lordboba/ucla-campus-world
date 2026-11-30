@@ -3,13 +3,13 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "workspaces": ["shared", "tools", "server", "client"],
   "scripts": {
-    "data": "npm run -w tools build:all",
-    "dev:server": "npm run -w server dev",
-    "dev:client": "npm run -w client dev",
-    "build": "npm run -w client build && npm run -w server build",
-    "start": "npm run -w server start",
-    "test": "npm run -w server test --if-present && npm run -w tools test --if-present && npm run -w client test --if-present"
+    "setup": "npm --prefix tools install && npm --prefix server install && npm --prefix client install",
+    "data": "npm --prefix tools run build:all",
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "start": "npm --prefix server run start",
+    "test": "npm --prefix server test && npm --prefix tools test && npm --prefix client test"
   }
 }
