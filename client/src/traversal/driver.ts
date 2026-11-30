@@ -24,7 +24,7 @@ export class TraversalDriver {
 
   teleport(x: number, y: number, z: number, yaw = this.state.yaw): void {
     const anchorless = createState(x, y, z, yaw);
-    anchorless.stamina = this.state.stamina; anchorless.time = this.state.time;
+    anchorless.time = this.state.time;
     anchorless.attachSeq = this.state.attachSeq; anchorless.releaseSeq = this.state.releaseSeq; anchorless.landSeq = this.state.landSeq;
     copyState(this.state, anchorless); copyState(this.prev, anchorless);
     this.acc = 0; this.syncRender(1);

@@ -509,13 +509,8 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
   wishMag = mag0 > 1 ? 1 : mag0;
   const camYaw = fin(input.camYaw);
   const sin = Math.sin(camYaw), cos = Math.cos(camYaw);
-  const wantRun = !!input.run && wishMag > 0.05;
-  if (s.exhausted && s.stamina > 0.25) s.exhausted = false;
-  const running = wantRun && !s.exhausted;
-  // same sprint stamina as the plain controller; swinging / wall moves are free and let it recover
-  const drain = running && !s.launched && !s.attached;
-  s.stamina = Math.min(1, Math.max(0, s.stamina + (drain ? -dt / 9 : dt / 5)));
-  if (s.stamina <= 0) s.exhausted = true;
+  // sprinting is unlimited: running whenever the run input is held with a move direction
+  const running = !!input.run && wishMag > 0.05;
   topSpeed = running ? T.RUN_SPEED : T.WALK_SPEED;
   wishX = -sin * my + cos * mx; wishZ = -cos * my - sin * mx;
   wantX = wishX * topSpeed; wantZ = wishZ * topSpeed;

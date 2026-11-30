@@ -10,7 +10,7 @@ const b = zone.bounds;
 
 function check(s: TraversalState, label: string): void {
   const ok = Number.isFinite(s.x) && Number.isFinite(s.y) && Number.isFinite(s.z) && Number.isFinite(s.vx) && Number.isFinite(s.vy) &&
-    Number.isFinite(s.vz) && Number.isFinite(s.yaw) && Number.isFinite(s.ropeLen) && Number.isFinite(s.stamina);
+    Number.isFinite(s.vz) && Number.isFinite(s.yaw) && Number.isFinite(s.ropeLen);
   if (!ok) throw new Error(`${label}: non-finite state ${JSON.stringify(s)}`);
   if (s.x < b.minX || s.x > b.maxX || s.z < b.minZ || s.z > b.maxZ) throw new Error(`${label}: out of bounds ${s.x}, ${s.z}`);
   const g = world.groundAt(s.x, s.z);

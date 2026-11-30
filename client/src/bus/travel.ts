@@ -222,7 +222,8 @@ export class BusTravel {
       samplePath(path, at, this.pose);
       const g = bus.group;
       if (!g.visible) { g.visible = true; g.rotation.y = this.pose.yaw; this.lastS = at; }
-      g.position.set(this.pose.x, 0, this.pose.z);
+      // wheels on the terrain (the kerb path is 2D); the body stays level — stops are on gentle ground
+      g.position.set(this.pose.x, game.exterior(zone.id)?.terrainAt(this.pose.x, this.pose.z) ?? 0, this.pose.z);
       // ease the heading so polyline corners do not snap
       let d = this.pose.yaw - g.rotation.y;
       d = Math.atan2(Math.sin(d), Math.cos(d));

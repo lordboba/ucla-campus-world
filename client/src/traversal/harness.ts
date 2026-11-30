@@ -378,7 +378,7 @@ async function main(): Promise<void> {
     hud.textContent =
       `${pose.anim.toUpperCase()}${bot ? '  [autopilot]' : ''}\n` +
       `speed ${sp.toFixed(1)} m/s   height ${(s.y - world.groundAt(s.x, s.z)).toFixed(1)} m   rope ${s.attached ? s.ropeLen.toFixed(1) + ' m' : '—'}\n` +
-      `pos ${s.x.toFixed(0)}, ${s.y.toFixed(0)}, ${s.z.toFixed(0)}   stamina ${(s.stamina * 100).toFixed(0)}%   boost x${s.lastBoost.toFixed(2)}\n` +
+      `pos ${s.x.toFixed(0)}, ${s.y.toFixed(0)}, ${s.z.toFixed(0)}   boost x${s.lastBoost.toFixed(2)}\n` +
       `swings ${stats.swings}   max ${stats.maxSpeed.toFixed(1)} m/s   ${stats.fps.toFixed(0)} fps   anchors ${world.anchors.length}`;
     drawPlot();
     stats.frames++;

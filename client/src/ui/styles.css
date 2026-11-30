@@ -15,6 +15,7 @@ button { font: inherit; cursor: pointer; }
 .hud-info .dim { opacity: 0.8; font-variant-numeric: tabular-nums; }
 /* real LA time + weather (app/features/sky.ts): one line, never wraps (ellipsis on narrow screens) */
 .hud-info .hud-sky { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+@media (max-width: 700px) { .hud-info .hud-sky-wind { display: none; } }
 .hud-info .net-online { color: #8fe38f; } .hud-info .net-offline { color: #ffb3a1; } .hud-info .net-connecting { color: #ffe08a; }
 .hud-fps { font-variant-numeric: tabular-nums; }
 .hud-buttons { display: flex; gap: 6px; pointer-events: auto; }

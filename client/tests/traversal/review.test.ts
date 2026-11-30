@@ -15,7 +15,7 @@ import { buildAnchorIndex } from '../../src/traversal/world.ts';
 import { loadRealWorld, simpleWorld } from './helpers.ts';
 
 const speed = (s: TraversalState): number => Math.hypot(s.vx, s.vy, s.vz);
-const finite = (s: TraversalState): boolean => [s.x, s.y, s.z, s.vx, s.vy, s.vz, s.yaw, s.ropeLen, s.stamina, s.time].every(Number.isFinite);
+const finite = (s: TraversalState): boolean => [s.x, s.y, s.z, s.vx, s.vy, s.vz, s.yaw, s.ropeLen, s.time].every(Number.isFinite);
 
 describe('states handed in from outside', () => {
   const { zone, world } = loadRealWorld();

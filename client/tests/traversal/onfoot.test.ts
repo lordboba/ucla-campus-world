@@ -9,7 +9,7 @@ import { simpleWorld } from './helpers.ts';
 function referenceController() {
   const WALK = 5, RUN = 10.5, JUMP = 6.2, GRAV = 18;
   const damp = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
-  const st = { x: 0, y: 0, z: 0, velX: 0, velY: 0, velZ: 0, onGround: true, stamina: 1, exhausted: false, prevJump: false };
+  const st = { x: 0, y: 0, z: 0, velX: 0, velY: 0, velZ: 0, onGround: true, prevJump: false };
   return {
     st,
     update(dt: number, input: TraversalInput): void {
@@ -17,11 +17,7 @@ function referenceController() {
       const mag = Math.hypot(mx, my);
       if (mag > 1) { mx /= mag; my /= mag; }
       const sin = Math.sin(input.camYaw), cos = Math.cos(input.camYaw);
-      const wantRun = input.run && mag > 0.05;
-      if (st.exhausted && st.stamina > 0.25) st.exhausted = false;
-      const running = wantRun && !st.exhausted;
-      st.stamina = Math.min(1, Math.max(0, st.stamina + (running ? -dt / 9 : dt / 5)));
-      if (st.stamina <= 0) st.exhausted = true;
+      const running = input.run && mag > 0.05;
       const top = running ? RUN : WALK;
       const wantX = (-sin * my + cos * mx) * top, wantZ = (-cos * my - sin * mx) * top;
       const k = damp(st.onGround ? 14 : 3, dt);
@@ -41,7 +37,7 @@ describe('on foot (never grappling)', () => {
   // anchors and a far building exist, but the swing button is never touched
   const world = simpleWorld([[0, 20, -15], [10, 25, 10]], [{ ring: [[200, 200], [220, 200], [220, 220], [200, 220]], bottom: -5, top: 30 }]);
 
-  it('matches the plain controller: walk, run, turn, jump, stamina', () => {
+  it('matches the plain controller: walk, run, turn, jump', () => {
     const ref = referenceController();
     const s = createState(0, 0, 0);
     const inp = createInput();
@@ -58,7 +54,6 @@ describe('on foot (never grappling)', () => {
       maxErr = Math.max(maxErr, Math.hypot(s.x - ref.st.x, s.z - ref.st.z));
       maxJump = Math.max(maxJump, s.y); refMaxJump = Math.max(refMaxJump, ref.st.y);
       expect(Math.abs(s.y - ref.st.y)).toBeLessThan(0.12);
-      expect(s.stamina).toBeCloseTo(ref.st.stamina, 6);
       expect(s.attached).toBe(false);
       expect(s.wall).toBe(0);
       expect(s.rollT).toBe(0);
@@ -68,6 +63,21 @@ describe('on foot (never grappling)', () => {
     expect(Math.abs(maxJump - refMaxJump)).toBeLessThan(0.08);
     expect(s.grounded).toBe(true);
     expect(Math.hypot(s.vx, s.vz)).toBeLessThan(0.01);
+  });
+
+  it('sprint speed is sustained indefinitely (no stamina)', () => {
+    const big = simpleWorld([], [], 2000); // 120 s of sprinting covers ~1260 m: keep the zone edge out of the way
+    const s = createState(0, 0, 0);
+    const inp = createInput(); inp.moveY = 1; inp.run = true;
+    const dt = 1 / 60;
+    for (let i = 0; i < 60 * 120; i++) {
+      stepTraversalInto(s, s, inp, big, dt);
+      if (i >= 120) expect(Math.hypot(s.vx, s.vz)).toBeCloseTo(T.RUN_SPEED, 2);
+    }
+    expect(Math.hypot(s.x, s.z)).toBeGreaterThan(T.RUN_SPEED * 119);
+    expect(traversalAnim(s)).toBe('run');
+    expect('stamina' in s).toBe(false);
+    expect('exhausted' in s).toBe(false);
   });
 
   it('walk and run speeds are the controller constants', () => {

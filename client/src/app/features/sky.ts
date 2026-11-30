@@ -78,7 +78,8 @@ export function register(ctx: AppContext): void {
   ctx.services.set('sky', service);
 
   // ---- HUD: one compact line "3:07 PM · 64°F · Mostly Cloudy · Wind 8 mph W" (LA time, real weather)
-  const line = h('div', { class: 'dim hud-sky', id: 'hud-sky', title: 'Real Los Angeles time and weather' });
+  const main = h('span', {}), wind = h('span', { class: 'hud-sky-wind' });
+  const line = h('div', { class: 'dim hud-sky', id: 'hud-sky', title: 'Real Los Angeles time and weather' }, main, wind);
   document.getElementById('hud-info')?.append(line);
   let acc = 1;
   game.addSystem((dt) => {
@@ -87,7 +88,11 @@ export function register(ctx: AppContext): void {
     acc = 0;
     const clock = formatLaClock(game.sky.controller.effectiveTime(game.net.serverNow()));
     const wx = formatWeatherHud(game.sky.controller.getWeather(), 'imperial');
-    setText(line, wx ? `${clock} · ${wx}` : `${clock} · Los Angeles`);
+    // "clock · temp · sky" always; the wind part is a separate span that narrow (phone) layouts hide
+    const cut = wx.indexOf(' · Wind'), calm = wx.indexOf(' · Calm');
+    const at = cut >= 0 ? cut : calm;
+    setText(main, wx ? `${clock} · ${at >= 0 ? wx.slice(0, at) : wx}` : `${clock} · Los Angeles`);
+    setText(wind, wx && at >= 0 ? wx.slice(at) : '');
   });
 
   // ---- TEST ONLY: pin the sky's clock / weather. Reachable from window.__game only, never from UI.

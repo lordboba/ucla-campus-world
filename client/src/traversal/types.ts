@@ -128,8 +128,6 @@ export interface TraversalState {
   launched: boolean;
   airT: number;
   grappleCooldown: number;
-  stamina: number;
-  exhausted: boolean;
   prevGrapple: boolean;
   prevJump: boolean;
   /** The swing button was pressed and is still held without a line: keep looking for an anchor. */
@@ -219,7 +217,7 @@ export function createState(x = 0, y = 0, z = 0, yaw = 0): TraversalState {
     attached: false, ax: 0, ay: 0, az: 0, ropeLen: 0, anchorId: -1, taut: false, attachAge: 0, blockedT: 0, stallT: 0,
     wall: 0, wnx: 0, wnz: 0, wallT: 0, wallSpeed: 0, wallTop: 0, climbed: 0, wallCooldown: 0,
     rollT: 0, launched: false, airT: 0, grappleCooldown: 0,
-    stamina: 1, exhausted: false, prevGrapple: false, prevJump: false, armed: false,
+    prevGrapple: false, prevJump: false, armed: false,
     lastBoost: 1, attachSeq: 0, releaseSeq: 0, landSeq: 0, time: 0,
   };
 }
@@ -233,7 +231,7 @@ export function copyState(dst: TraversalState, src: TraversalState): TraversalSt
   dst.wall = src.wall; dst.wnx = src.wnx; dst.wnz = src.wnz; dst.wallT = src.wallT; dst.wallSpeed = src.wallSpeed;
   dst.wallTop = src.wallTop; dst.climbed = src.climbed; dst.wallCooldown = src.wallCooldown;
   dst.rollT = src.rollT; dst.launched = src.launched; dst.airT = src.airT; dst.grappleCooldown = src.grappleCooldown;
-  dst.stamina = src.stamina; dst.exhausted = src.exhausted; dst.prevGrapple = src.prevGrapple; dst.prevJump = src.prevJump; dst.armed = src.armed;
+  dst.prevGrapple = src.prevGrapple; dst.prevJump = src.prevJump; dst.armed = src.armed;
   dst.lastBoost = src.lastBoost; dst.attachSeq = src.attachSeq; dst.releaseSeq = src.releaseSeq; dst.landSeq = src.landSeq;
   dst.time = src.time;
   return dst;
