@@ -81,7 +81,7 @@ export class ExteriorScene implements GameScene {
       labelItems.push({ id: b.id, text: b.name, x: b.centroid[0], y: b.height + 5, z: b.centroid[1], range: 180 + Math.min(r, 120), accent: b.code ? '#ffd100' : undefined });
     }
     for (const s of zone.busStops) {
-      labelItems.push({ id: s.id, text: /^bus stop/i.test(s.name) ? s.name : `Bus stop · ${s.name}`, x: s.pos[0], y: 4.2, z: s.pos[1], range: 70, accent: '#2774ae' });
+      labelItems.push({ id: s.id, text: /^bus stop/i.test(s.name) ? s.name : `Bus stop · ${s.name}`, x: s.pos[0], y: 4.2, z: s.pos[1], range: 70, accent: '#2774ae', minSize: 0.4 });
     }
     this.labels.setItems(labelItems);
     this.scene.add(this.labels.group);

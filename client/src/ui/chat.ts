@@ -12,6 +12,7 @@ export class Chat {
   readonly el: HTMLElement;
   private log = h('div', { class: 'chat-log', id: 'chat-log' });
   private input = h('input', { type: 'text', class: 'hidden', id: 'chat-input', maxlength: 200, placeholder: 'Say something…  (Enter to send, Esc to cancel)', autocomplete: 'off' });
+  private offlineShown = false;
   private hint = h('div', { class: 'chat-hint' }, 'Press Enter to chat');
 
   constructor(private host: UiHost) {
@@ -21,8 +22,11 @@ export class Chat {
     bus.on('net:joined', ({ player }) => { if (player.id !== host.state.playerId) this.system(`${player.name} joined`); });
     bus.on('net:left', ({ name }) => { if (name) this.system(`${name} left`); });
     bus.on('net:status', ({ status }) => {
-      if (status === 'online') this.system('Connected to the campus server');
-      else if (status === 'offline' && host.state.started) this.system('Offline — playing single player (retrying in the background)');
+      if (status === 'online') { this.offlineShown = false; this.system('Connected to the campus server'); }
+      else if (status === 'offline' && host.state.started && !this.offlineShown) {
+        this.offlineShown = true; // retries flip the status repeatedly; say it once
+        this.system('Offline — playing single player (retrying in the background)');
+      }
     });
 
     window.addEventListener('keydown', (e) => {

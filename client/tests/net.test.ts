@@ -90,3 +90,22 @@ describe('map projection', () => {
     expect(x).toBeCloseTo(6); expect(y).toBeCloseTo(8); expect(c).toBe(true);
   });
 });
+
+import { nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
+
+describe('adaptive resolution', () => {
+  it('drops when slow, recovers only after a good streak, and stays within limits', () => {
+    expect(nextPixelRatio(1, 20, 0.5, 2, 0)).toBeCloseTo(0.85);
+    expect(nextPixelRatio(1, 5, 0.5, 2, 0)).toBeCloseTo(0.7);
+    expect(nextPixelRatio(0.55, 5, 0.5, 2, 0)).toBe(0.5);
+    expect(nextPixelRatio(1, 60, 0.5, 2, 1)).toBe(1);
+    expect(nextPixelRatio(1, 60, 0.5, 2, 3)).toBeCloseTo(1.15);
+    expect(nextPixelRatio(1.9, 60, 0.5, 2, 3)).toBe(2);
+    expect(nextPixelRatio(1, 45, 0.5, 2, 9)).toBe(1);
+  });
+  it('parses URL options', () => {
+    expect(readQualityOptions('')).toEqual({ antialias: true, fixedRatio: null });
+    expect(readQualityOptions('?aa=0&res=0.5')).toEqual({ antialias: false, fixedRatio: 0.5 });
+    expect(readQualityOptions('?res=abc').fixedRatio).toBeNull();
+  });
+});

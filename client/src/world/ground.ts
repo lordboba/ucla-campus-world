@@ -87,7 +87,7 @@ export function buildGround(zone: Zone): THREE.Group {
   const plane = new THREE.PlaneGeometry(size, size);
   plane.rotateX(-Math.PI / 2);
   const uv = plane.getAttribute('uv') as THREE.BufferAttribute;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (size / 24), uv.getY(i) * (size / 24));
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * (size / 14), uv.getY(i) * (size / 14));
   const ground = new THREE.Mesh(plane, new THREE.MeshBasicMaterial({ color: GROUND_COLOR, map: tex, depthTest: false, depthWrite: false }));
   ground.position.set((zone.bounds.minX + zone.bounds.maxX) / 2, 0, (zone.bounds.minZ + zone.bounds.maxZ) / 2);
   ground.renderOrder = LAYER.ground; ground.name = 'ground-plane'; ground.frustumCulled = false;

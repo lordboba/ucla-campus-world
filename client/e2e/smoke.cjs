@@ -5,7 +5,7 @@
 const { chromium } = require('playwright');
 const path = require('path');
 
-const BASE = process.env.BASE || 'http://127.0.0.1:4173';
+const BASE = (process.env.BASE || 'http://127.0.0.1:4173') + (process.env.QUERY || '');
 const SHOTS = path.join(__dirname, '..', '.shots');
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -75,13 +75,20 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   });
   if (probe) {
     await sleep(300);
-    await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW'); await sleep(1800);
+    await page.keyboard.down('ShiftLeft'); await page.keyboard.down('KeyW');
+    // run until the wall stops us (frame rate independent)
+    for (let i = 0, last = null; i < 40; i++) {
+      await sleep(400);
+      const p = (await state()).position;
+      if (last && Math.hypot(p.x - last.x, p.z - last.z) < 0.02) break;
+      last = p;
+    }
     await page.keyboard.up('KeyW'); await page.keyboard.up('ShiftLeft');
     await sleep(300);
     s = await state();
     const inside = await page.evaluate(() => { const g = window.__game.game; const p = g.state.pos; return g.exterior().collider.polyAt(p[0], p[2]); });
     const side = (s.position.x - probe.f.x) * probe.f.nx + (s.position.z - probe.f.z) * probe.f.nz;
-    check('collision blocks building', inside === -1 && side > 0.3 && side < 1.5, JSON.stringify({ inside, side }));
+    check('collision blocks building', inside === -1 && side > 0.3 && side < 0.6, JSON.stringify({ inside, side }));
     check('entrance prompt', !!s.focus && s.focus.kind === 'entrance', JSON.stringify(s.focus));
     report.prompt = await page.locator('#prompt').innerText().catch(() => null);
     await shot('04-entrance');
@@ -149,6 +156,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   s = await state();
   report.final = { net: s.net, drawCalls: s.counts.drawCalls, triangles: s.counts.triangles };
+  report.wsErrors = errors.filter((e) => /WebSocket/.test(e)).length;
+  for (let i = errors.length - 1; i >= 0; i--) if (/WebSocket/.test(errors[i]) && s.net.status !== 'online') errors.splice(i, 1);
   report.errors = errors; report.warnings = warnings.slice(0, 10);
   await browser.close();
   const failed = Object.values(report.checks).filter((v) => v !== 'ok').length;

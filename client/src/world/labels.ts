@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { clamp } from '../core/math.ts';
 import { makeTextSprite, type TextSprite } from './textSprite.ts';
 
-export interface LabelItem { id: string; text: string; x: number; y: number; z: number; accent?: string; /** visible range in metres */ range?: number; }
+export interface LabelItem { id: string; text: string; x: number; y: number; z: number; accent?: string; /** visible range in metres */ range?: number; /** world height (m) when the camera is close; default 0.7 */ minSize?: number; }
 
 const MAX_VISIBLE = 18;
 const CACHE_LIMIT = 72;
@@ -33,7 +33,7 @@ export class LabelManager {
       const { item, ts } = this.active[i];
       const d = Math.hypot(item.x - cp.x, item.y - cp.y, item.z - cp.z);
       const range = item.range ?? 230;
-      const s = clamp(d * 0.028, 1.1, 9);
+      const s = clamp(d * 0.028, item.minSize ?? 0.7, 9);
       ts.sprite.scale.set(s * ts.aspect, s, 1);
       ts.sprite.material.opacity = clamp((range - Math.hypot(item.x - refX, item.z - refZ)) / 50, 0, 1);
     }

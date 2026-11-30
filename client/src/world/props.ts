@@ -30,29 +30,62 @@ export function collectTreePositions(zone: Zone, solids: CollisionGrid, maxTrees
   return out;
 }
 
-export function buildTrees(positions: XZ[]): THREE.Group {
+/** Unit tree (height 1): brown 5-sided trunk + low-poly crown, coloured per vertex. */
+function treeGeometry(): THREE.BufferGeometry {
+  const gb = new GeomBuilder();
+  const trunk = new THREE.Color('#6b4a32'), leaf = new THREE.Color('#5f9a48');
+  const SIDES = 5, TR = 0.035, TH = 0.5;
+  for (let i = 0; i < SIDES; i++) {
+    const a0 = (i / SIDES) * Math.PI * 2, a1 = ((i + 1) / SIDES) * Math.PI * 2;
+    const x0 = Math.cos(a0) * TR, z0 = Math.sin(a0) * TR, x1 = Math.cos(a1) * TR, z1 = Math.sin(a1) * TR;
+    gb.tri(x0, 0, z0, x1, TH, z1, x1, 0, z1, trunk.r, trunk.g, trunk.b);
+    gb.tri(x0, 0, z0, x0, TH, z0, x1, TH, z1, trunk.r, trunk.g, trunk.b);
+  }
+  const ico = new THREE.IcosahedronGeometry(0.36, 1).toNonIndexed();
+  const p = ico.getAttribute('position');
+  for (let i = 0; i < p.count; i += 3) {
+    // darker underside, lighter top for a little depth without shadows
+    const cy = (p.getY(i) + p.getY(i + 1) + p.getY(i + 2)) / 3;
+    const k = 0.78 + 0.5 * (cy / 0.36 + 1) / 2;
+    gb.tri(p.getX(i), p.getY(i) + 0.66, p.getZ(i), p.getX(i + 1), p.getY(i + 1) + 0.66, p.getZ(i + 1), p.getX(i + 2), p.getY(i + 2) + 0.66, p.getZ(i + 2), leaf.r * k, leaf.g * k, leaf.b * k);
+  }
+  ico.dispose();
+  return gb.build();
+}
+
+/** Trees as one InstancedMesh per chunk (frustum-culled per chunk), 90 triangles per tree. */
+export function buildTrees(positions: XZ[], chunkSize = 256): THREE.Group {
   const group = new THREE.Group();
   group.name = 'trees';
   if (!positions.length) return group;
-  const trunkGeo = new THREE.CylinderGeometry(0.16, 0.24, 1, 6);
-  trunkGeo.translate(0, 0.5, 0);
-  const crownGeo = new THREE.IcosahedronGeometry(1, 1);
-  const trunks = new THREE.InstancedMesh(trunkGeo, new THREE.MeshLambertMaterial({ color: '#6b4a32' }), positions.length);
-  const crowns = new THREE.InstancedMesh(crownGeo, new THREE.MeshLambertMaterial({ color: '#ffffff' }), positions.length);
+  const geo = treeGeometry();
+  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const buckets = new Map<string, XZ[]>();
+  for (const t of positions) {
+    const k = `${Math.floor(t[0] / chunkSize)},${Math.floor(t[1] / chunkSize)}`;
+    const list = buckets.get(k);
+    if (list) list.push(t); else buckets.set(k, [t]);
+  }
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
   const up = new THREE.Vector3(0, 1, 0);
   const rnd = mulberry32(1234);
-  positions.forEach((t, i) => {
-    const h = 2.4 + rnd() * 2.6, r = 1.6 + rnd() * 1.6;
-    q.setFromAxisAngle(up, rnd() * Math.PI * 2);
-    m.compose(p.set(t[0], 0, t[1]), q, s.set(1, h, 1)); trunks.setMatrixAt(i, m);
-    m.compose(p.set(t[0], h + r * 0.55, t[1]), q, s.set(r, r * (0.85 + rnd() * 0.4), r)); crowns.setMatrixAt(i, m);
-    crowns.setColorAt(i, c.setHSL(0.27 + rnd() * 0.07, 0.42 + rnd() * 0.15, 0.3 + rnd() * 0.12));
-  });
-  trunks.instanceMatrix.needsUpdate = true; crowns.instanceMatrix.needsUpdate = true;
-  if (crowns.instanceColor) crowns.instanceColor.needsUpdate = true;
-  trunks.computeBoundingSphere(); crowns.computeBoundingSphere();
-  group.add(trunks, crowns);
+  for (const [key, list] of buckets) {
+    const mesh = new THREE.InstancedMesh(geo, mat, list.length);
+    mesh.name = `trees:${key}`;
+    list.forEach((t, i) => {
+      const h = 5 + rnd() * 5, w = h * (0.8 + rnd() * 0.5);
+      q.setFromAxisAngle(up, rnd() * Math.PI * 2);
+      m.compose(p.set(t[0], 0, t[1]), q, s.set(w, h, w));
+      mesh.setMatrixAt(i, m);
+      // per-tree tint (kept near white so the trunk stays brown)
+      mesh.setColorAt(i, c.setHSL(0.2 + rnd() * 0.15, 0.3, 0.72 + rnd() * 0.22));
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    mesh.computeBoundingSphere(); mesh.computeBoundingBox();
+    mesh.matrixAutoUpdate = false;
+    group.add(mesh);
+  }
   return group;
 }
 
@@ -61,11 +94,13 @@ export function buildTrees(positions: XZ[]): THREE.Group {
 export function busStopYaw(pos: XZ, roads: Polyline[]): number {
   let best = Infinity, dx = 0, dz = 1;
   for (const r of roads) {
+    // buses run on real streets: a service lane only wins when it is much closer
+    const penalty = r.kind === 'service' ? 4 : 1;
     for (let i = 1; i < r.points.length; i++) {
       const a = r.points[i - 1], b = r.points[i];
       const t = closestTOnSegment(pos[0], pos[1], a[0], a[1], b[0], b[1]);
       const qx = a[0] + (b[0] - a[0]) * t - pos[0], qz = a[1] + (b[1] - a[1]) * t - pos[1];
-      const d = qx * qx + qz * qz;
+      const d = (qx * qx + qz * qz) * penalty * penalty;
       if (d < best) { best = d; dx = qx; dz = qz; }
     }
   }

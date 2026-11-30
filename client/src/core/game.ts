@@ -22,6 +22,7 @@ import { loadClassrooms, loadZone } from '../world/loader.ts';
 import { FOG_FAR } from '../world/sky.ts';
 import { EventBus, type GameBus, type GameEvents, type Waypoint } from './events.ts';
 import { MainLoop } from './loop.ts';
+import { AdaptiveResolution, readQualityOptions } from './quality.ts';
 import { SceneManager } from './sceneManager.ts';
 import { createState, type LocalState } from './state.ts';
 
@@ -40,6 +41,7 @@ export class Game implements UiHost {
   readonly remotes: RemotePlayers;
   readonly ui: Ui;
   readonly loop: MainLoop;
+  readonly quality: AdaptiveResolution;
   /** Resolves when the first zone is built and the render loop is running. */
   readonly ready: Promise<void>;
 
@@ -50,8 +52,9 @@ export class Game implements UiHost {
   private fixture = false;
 
   constructor(readonly canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    const q = readQualityOptions();
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: q.antialias, powerPreference: 'high-performance' });
+    this.quality = new AdaptiveResolution(this.renderer, q, () => this.resize());
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, FOG_FAR + 400);
     this.scenes = new SceneManager(this.bus);
     this.input = new Input(canvas);
@@ -175,6 +178,7 @@ export class Game implements UiHost {
     if (!scene) return;
     const s = this.state;
     s.fps = this.loop.fps;
+    if (s.started) this.quality.update(dt, s.fps);
     if (s.started) {
       this.player.update(dt, scene.collider, scene.bounds);
       this.interactions.update(s.pos[0], s.pos[2]);
@@ -201,7 +205,7 @@ export class Game implements UiHost {
       started: s.started, zone: s.zone, zoneName: zone?.name ?? null, fixture: this.fixture, scene: this.scenes.current?.id ?? null,
       position: { x: s.pos[0], y: s.pos[1], z: s.pos[2] }, yaw: s.yaw, anim: s.anim,
       interior: s.interior, room: s.room, nearBuilding: s.nearBuilding,
-      fps: Math.round(this.loop.fps * 10) / 10, frameMs: Math.round(this.loop.frameMs * 100) / 100,
+      fps: Math.round(this.loop.fps * 10) / 10, frameMs: Math.round(this.loop.frameMs * 100) / 100, pixelRatio: Math.round(this.quality.ratio * 100) / 100,
       net: { status: s.netStatus, playerId: s.playerId, pingMs: s.pingMs },
       focus: this.interactions.focus ? { id: this.interactions.focus.id, kind: this.interactions.focus.kind, prompt: this.interactions.focus.prompt } : null,
       waypoint: s.waypoint, inputEnabled: this.input.enabled, pointerLocked: this.input.locked,
