@@ -1,0 +1,214 @@
+{
+ "score": {
+  "slug": "olympic_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:23",
+  "mae": 1.4,
+  "rmse": 4.395,
+  "within_1m": 0.767,
+  "missing_m2": 202.5,
+  "extra_m2": 13.5,
+  "issues": 11,
+  "issue_m2": 210.3
+ },
+ "issues": [
+  {
+   "id": "olympic_hall#11",
+   "area_m2": 48.0,
+   "err_mean": -6.35,
+   "lidar_h": 6.35,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -870.0,
+    194.7
+   ],
+   "bbox": [
+    -876.5,
+    -861.0,
+    189.4,
+    196.9
+   ]
+  },
+  {
+   "id": "olympic_hall#8",
+   "area_m2": 28.0,
+   "err_mean": -8.21,
+   "lidar_h": 8.61,
+   "model_h": 0.4,
+   "cls": "missing_mass",
+   "center": [
+    -856.2,
+    175.3
+   ],
+   "bbox": [
+    -857.5,
+    -855.0,
+    168.4,
+    180.9
+   ]
+  },
+  {
+   "id": "olympic_hall#9",
+   "area_m2": 29.5,
+   "err_mean": -6.71,
+   "lidar_h": 7.16,
+   "model_h": 0.45,
+   "cls": "missing_mass",
+   "center": [
+    -857.2,
+    190.3
+   ],
+   "bbox": [
+    -862.5,
+    -854.5,
+    184.4,
+    194.4
+   ]
+  },
+  {
+   "id": "olympic_hall#5",
+   "area_m2": 21.8,
+   "err_mean": -5.35,
+   "lidar_h": 7.78,
+   "model_h": 2.43,
+   "cls": "height",
+   "center": [
+    -873.2,
+    146.8
+   ],
+   "bbox": [
+    -874.5,
+    -871.5,
+    140.9,
+    151.9
+   ]
+  },
+  {
+   "id": "olympic_hall#4",
+   "area_m2": 16.5,
+   "err_mean": -6.75,
+   "lidar_h": 14.51,
+   "model_h": 7.76,
+   "cls": "height",
+   "center": [
+    -856.4,
+    141.4
+   ],
+   "bbox": [
+    -858.5,
+    -854.0,
+    138.4,
+    144.4
+   ]
+  },
+  {
+   "id": "olympic_hall#3",
+   "area_m2": 22.8,
+   "err_mean": 1.86,
+   "lidar_h": 26.17,
+   "model_h": 28.03,
+   "cls": "height",
+   "center": [
+    -860.0,
+    135.2
+   ],
+   "bbox": [
+    -863.5,
+    -857.0,
+    131.9,
+    137.9
+   ]
+  },
+  {
+   "id": "olympic_hall#6",
+   "area_m2": 9.5,
+   "err_mean": -3.29,
+   "lidar_h": 3.29,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -874.1,
+    155.7
+   ],
+   "bbox": [
+    -875.0,
+    -872.5,
+    152.9,
+    159.4
+   ]
+  },
+  {
+   "id": "olympic_hall#7",
+   "area_m2": 8.8,
+   "err_mean": -2.5,
+   "lidar_h": 2.5,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -855.8,
+    164.7
+   ],
+   "bbox": [
+    -857.0,
+    -855.0,
+    162.4,
+    166.9
+   ]
+  },
+  {
+   "id": "olympic_hall#1",
+   "area_m2": 12.2,
+   "err_mean": -1.58,
+   "lidar_h": 27.55,
+   "model_h": 25.97,
+   "cls": "height",
+   "center": [
+    -889.8,
+    126.1
+   ],
+   "bbox": [
+    -892.5,
+    -886.5,
+    123.0,
+    128.0
+   ]
+  },
+  {
+   "id": "olympic_hall#2",
+   "area_m2": 7.0,
+   "err_mean": -1.71,
+   "lidar_h": 32.98,
+   "model_h": 31.27,
+   "cls": "height",
+   "center": [
+    -865.7,
+    130.6
+   ],
+   "bbox": [
+    -867.0,
+    -864.5,
+    128.9,
+    132.4
+   ]
+  },
+  {
+   "id": "olympic_hall#10",
+   "area_m2": 6.2,
+   "err_mean": 1.84,
+   "lidar_h": 25.91,
+   "model_h": 27.75,
+   "cls": "height",
+   "center": [
+    -866.7,
+    188.2
+   ],
+   "bbox": [
+    -868.5,
+    -865.0,
+    187.4,
+    189.4
+   ]
+  }
+ ]
+}

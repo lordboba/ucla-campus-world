@@ -1,0 +1,124 @@
+{
+ "score": {
+  "slug": "brain_research_institute",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:06:54",
+  "mae": 1.45,
+  "rmse": 4.976,
+  "within_1m": 0.704,
+  "missing_m2": 88.5,
+  "extra_m2": 1.2,
+  "issues": 6,
+  "issue_m2": 141.1
+ },
+ "issues": [
+  {
+   "id": "brain_research_institute#2",
+   "area_m2": 13.0,
+   "err_mean": -11.31,
+   "lidar_h": 11.31,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -31.6,
+    -534.2
+   ],
+   "bbox": [
+    -32.9,
+    -30.9,
+    -537.6,
+    -530.6
+   ]
+  },
+  {
+   "id": "brain_research_institute#5",
+   "area_m2": 17.5,
+   "err_mean": -5.88,
+   "lidar_h": 5.88,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -50.0,
+    -501.3
+   ],
+   "bbox": [
+    -51.4,
+    -48.4,
+    -505.1,
+    -497.6
+   ]
+  },
+  {
+   "id": "brain_research_institute#1",
+   "area_m2": 6.0,
+   "err_mean": -6.94,
+   "lidar_h": 6.94,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -31.3,
+    -540.2
+   ],
+   "bbox": [
+    -32.4,
+    -30.4,
+    -542.1,
+    -538.1
+   ]
+  },
+  {
+   "id": "brain_research_institute#6",
+   "area_m2": 17.8,
+   "err_mean": -1.81,
+   "lidar_h": 3.1,
+   "model_h": 1.29,
+   "cls": "height",
+   "center": [
+    -21.3,
+    -496.7
+   ],
+   "bbox": [
+    -25.9,
+    -17.9,
+    -498.1,
+    -495.6
+   ]
+  },
+  {
+   "id": "brain_research_institute#4",
+   "area_m2": 11.0,
+   "err_mean": -2.41,
+   "lidar_h": 41.59,
+   "model_h": 39.18,
+   "cls": "height",
+   "center": [
+    -20.6,
+    -509.3
+   ],
+   "bbox": [
+    -21.9,
+    -18.9,
+    -511.1,
+    -507.1
+   ]
+  },
+  {
+   "id": "brain_research_institute#3",
+   "area_m2": 75.8,
+   "err_mean": 0.06,
+   "lidar_h": 44.18,
+   "model_h": 44.24,
+   "cls": "height",
+   "center": [
+    -36.4,
+    -504.0
+   ],
+   "bbox": [
+    -40.9,
+    -32.4,
+    -511.6,
+    -498.1
+   ]
+  }
+ ]
+}

@@ -1,0 +1,268 @@
+{
+ "score": {
+  "slug": "peter_morton_medical_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:27",
+  "mae": 1.826,
+  "rmse": 5.573,
+  "within_1m": 0.813,
+  "missing_m2": 567.2,
+  "extra_m2": 3.8,
+  "issues": 14,
+  "issue_m2": 556.1
+ },
+ "issues": [
+  {
+   "id": "peter_morton_medical_building#1",
+   "area_m2": 276.8,
+   "err_mean": -4.87,
+   "lidar_h": 6.01,
+   "model_h": 1.14,
+   "cls": "height",
+   "center": [
+    -250.8,
+    -670.3
+   ],
+   "bbox": [
+    -256.2,
+    -229.8,
+    -704.6,
+    -621.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#4",
+   "area_m2": 64.2,
+   "err_mean": -17.1,
+   "lidar_h": 25.58,
+   "model_h": 8.48,
+   "cls": "height",
+   "center": [
+    -216.4,
+    -665.8
+   ],
+   "bbox": [
+    -220.8,
+    -214.8,
+    -679.1,
+    -649.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#11",
+   "area_m2": 29.2,
+   "err_mean": -14.75,
+   "lidar_h": 23.7,
+   "model_h": 8.95,
+   "cls": "height",
+   "center": [
+    -224.8,
+    -606.0
+   ],
+   "bbox": [
+    -225.8,
+    -223.2,
+    -614.1,
+    -597.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#3",
+   "area_m2": 19.0,
+   "err_mean": -15.06,
+   "lidar_h": 23.46,
+   "model_h": 8.41,
+   "cls": "height",
+   "center": [
+    -219.3,
+    -684.4
+   ],
+   "bbox": [
+    -221.2,
+    -218.2,
+    -688.1,
+    -679.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#8",
+   "area_m2": 20.0,
+   "err_mean": -13.36,
+   "lidar_h": 23.08,
+   "model_h": 9.72,
+   "cls": "height",
+   "center": [
+    -224.5,
+    -628.8
+   ],
+   "bbox": [
+    -225.8,
+    -223.2,
+    -634.1,
+    -623.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#2",
+   "area_m2": 19.2,
+   "err_mean": -13.81,
+   "lidar_h": 23.14,
+   "model_h": 9.33,
+   "cls": "height",
+   "center": [
+    -222.2,
+    -693.5
+   ],
+   "bbox": [
+    -224.2,
+    -221.2,
+    -697.6,
+    -688.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#7",
+   "area_m2": 13.0,
+   "err_mean": -17.21,
+   "lidar_h": 23.94,
+   "model_h": 6.73,
+   "cls": "height",
+   "center": [
+    -224.8,
+    -645.4
+   ],
+   "bbox": [
+    -225.8,
+    -223.2,
+    -650.1,
+    -641.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#13",
+   "area_m2": 21.8,
+   "err_mean": -6.44,
+   "lidar_h": 6.44,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -253.7,
+    -596.5
+   ],
+   "bbox": [
+    -255.8,
+    -250.2,
+    -601.6,
+    -593.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#14",
+   "area_m2": 46.8,
+   "err_mean": -2.28,
+   "lidar_h": 5.74,
+   "model_h": 3.45,
+   "cls": "height",
+   "center": [
+    -249.2,
+    -585.3
+   ],
+   "bbox": [
+    -250.8,
+    -247.2,
+    -593.1,
+    -577.1
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#9",
+   "area_m2": 6.5,
+   "err_mean": -15.45,
+   "lidar_h": 24.77,
+   "model_h": 9.32,
+   "cls": "height",
+   "center": [
+    -225.2,
+    -618.9
+   ],
+   "bbox": [
+    -225.8,
+    -224.2,
+    -621.1,
+    -616.6
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#12",
+   "area_m2": 12.2,
+   "err_mean": -5.68,
+   "lidar_h": 5.68,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -254.5,
+    -609.5
+   ],
+   "bbox": [
+    -255.8,
+    -253.8,
+    -612.6,
+    -605.6
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#10",
+   "area_m2": 9.0,
+   "err_mean": -6.84,
+   "lidar_h": 6.84,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -255.1,
+    -617.5
+   ],
+   "bbox": [
+    -256.2,
+    -253.8,
+    -619.1,
+    -615.6
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#5",
+   "area_m2": 10.2,
+   "err_mean": -3.19,
+   "lidar_h": 29.66,
+   "model_h": 26.47,
+   "cls": "height",
+   "center": [
+    -237.5,
+    -676.0
+   ],
+   "bbox": [
+    -239.8,
+    -235.2,
+    -677.1,
+    -674.6
+   ]
+  },
+  {
+   "id": "peter_morton_medical_building#6",
+   "area_m2": 8.2,
+   "err_mean": -3.22,
+   "lidar_h": 29.69,
+   "model_h": 26.47,
+   "cls": "height",
+   "center": [
+    -237.5,
+    -671.9
+   ],
+   "bbox": [
+    -239.8,
+    -235.2,
+    -673.1,
+    -671.1
+   ]
+  }
+ ]
+}

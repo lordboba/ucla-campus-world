@@ -1,0 +1,109 @@
+{
+ "id": "way/422876582",
+ "name": "Kinsey Teaching Pavilion",
+ "osm_height": 30.6,
+ "osm_levels": 8,
+ "ground": {
+  "median": 133.11,
+  "p5": 132.59,
+  "p95": 133.78
+ },
+ "height": {
+  "p50": 7.99,
+  "p90": 8.29,
+  "p99": 8.72,
+  "max": 28.93
+ },
+ "roof_cover": 0.958,
+ "veg_share_in_footprint": 0.037,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 5.29,
+   "zmax": 6.23,
+   "area": 367.0,
+   "cx": 248.4,
+   "cy": -89.8,
+   "bbox": [
+    227.2,
+    270.1,
+    -94.2,
+    -85.2
+   ],
+   "slope_deg": 0.2,
+   "rms": 0.73,
+   "downhill_deg": null
+  },
+  {
+   "z": 8.21,
+   "zmax": 8.25,
+   "area": 183.2,
+   "cx": 252.1,
+   "cy": -95.9,
+   "bbox": [
+    226.2,
+    272.6,
+    -98.8,
+    -88.8
+   ],
+   "slope_deg": 2.1,
+   "rms": 0.3,
+   "downhill_deg": null
+  },
+  {
+   "z": 8.28,
+   "zmax": 8.32,
+   "area": 183.0,
+   "cx": 249.4,
+   "cy": -100.0,
+   "bbox": [
+    226.2,
+    272.6,
+    -101.8,
+    -97.2
+   ],
+   "slope_deg": 0.7,
+   "rms": 0.05,
+   "downhill_deg": null
+  },
+  {
+   "z": 8.89,
+   "zmax": 12.99,
+   "area": 29.5,
+   "cx": 226.7,
+   "cy": -89.6,
+   "bbox": [
+    225.7,
+    228.2,
+    -96.2,
+    -86.2
+   ],
+   "slope_deg": 51.4,
+   "rms": 2.47,
+   "downhill_deg": 91
+  },
+  {
+   "z": 5.23,
+   "zmax": 7.46,
+   "area": 15.0,
+   "cx": 264.9,
+   "cy": -92.7,
+   "bbox": [
+    262.1,
+    267.1,
+    -94.2,
+    -91.2
+   ],
+   "slope_deg": 10.8,
+   "rms": 0.46,
+   "downhill_deg": 345
+  }
+ ],
+ "grid": {
+  "x0": 212.4,
+  "y0": -115.0,
+  "cell": 0.5,
+  "nx": 147,
+  "ny": 86
+ }
+}

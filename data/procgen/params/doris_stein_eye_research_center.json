@@ -1,0 +1,78 @@
+{
+ "osm": "way/422876543",
+ "name": "Doris Stein Eye Research Center",
+ "slug": "doris_stein_eye_research_center",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 19.9,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 21.69,
+   "evidence": {
+    "area": 2193.8,
+    "base": 19.38,
+    "pitched_frac": 0.2,
+    "parapet": 0.65
+   },
+   "poly": [
+    [
+     -76.7,
+     -693.8
+    ],
+    [
+     -76.5,
+     -739.7
+    ],
+    [
+     -29.1,
+     -739.7
+    ],
+    [
+     -28.9,
+     -693.4
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   -28.9,
+   -693.4
+  ],
+  [
+   -76.7,
+   -693.8
+  ],
+  [
+   -76.5,
+   -739.7
+  ],
+  [
+   -29.1,
+   -739.7
+  ]
+ ],
+ "shift": [
+  2.5,
+  0.5
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 15.4,
+  "lidar_height": {
+   "p50": 19.25,
+   "p90": 20.09,
+   "p99": 21.84,
+   "max": 25.98
+  },
+  "ground": {
+   "median": 105.16,
+   "p5": 104.7,
+   "p95": 110.27
+  }
+ }
+}

@@ -1,0 +1,34 @@
+{
+ "score": {
+  "slug": "strathmore_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:36",
+  "mae": 3.973,
+  "rmse": 7.113,
+  "within_1m": 0.158,
+  "missing_m2": 19.2,
+  "extra_m2": 81.0,
+  "issues": 1,
+  "issue_m2": 679.2
+ },
+ "issues": [
+  {
+   "id": "strathmore_building#1",
+   "area_m2": 679.2,
+   "err_mean": 4.55,
+   "lidar_h": 16.88,
+   "model_h": 21.44,
+   "cls": "height",
+   "center": [
+    -112.0,
+    -300.5
+   ],
+   "bbox": [
+    -119.3,
+    -101.3,
+    -333.8,
+    -264.2
+   ]
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "score": {
+  "slug": "krieger_a",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:15",
+  "mae": 0.574,
+  "rmse": 1.466,
+  "within_1m": 0.883,
+  "missing_m2": 48.2,
+  "extra_m2": 3.8,
+  "issues": 3,
+  "issue_m2": 35.2
+ },
+ "issues": [
+  {
+   "id": "krieger_a#3",
+   "area_m2": 16.2,
+   "err_mean": -2.12,
+   "lidar_h": 2.19,
+   "model_h": 0.07,
+   "cls": "height",
+   "center": [
+    -1001.4,
+    480.7
+   ],
+   "bbox": [
+    -1002.8,
+    -999.8,
+    477.9,
+    483.4
+   ]
+  },
+  {
+   "id": "krieger_a#1",
+   "area_m2": 9.5,
+   "err_mean": -2.85,
+   "lidar_h": 2.85,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -1010.8,
+    451.6
+   ],
+   "bbox": [
+    -1011.8,
+    -1009.3,
+    449.4,
+    453.9
+   ]
+  },
+  {
+   "id": "krieger_a#2",
+   "area_m2": 9.5,
+   "err_mean": -2.51,
+   "lidar_h": 2.64,
+   "model_h": 0.12,
+   "cls": "missing_mass",
+   "center": [
+    -1007.6,
+    464.5
+   ],
+   "bbox": [
+    -1008.8,
+    -1006.3,
+    462.4,
+    466.4
+   ]
+  }
+ ]
+}

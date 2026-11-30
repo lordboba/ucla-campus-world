@@ -26,6 +26,12 @@ export interface LandmarkManifest {
   url: string;
   solids: Solid[];
   ramps: Ramp[];
+  /** Generated buildings (tools/blender/procgen): a light model for distance; `url` is then the
+   *  full-detail one, loaded only when the player comes near (see lodWantsNear). */
+  farUrl?: string;
+  /** Blender-free footprint centre (game x, z) and radius, for the distance test. */
+  center?: [number, number];
+  radius?: number;
 }
 
 export interface Landmark {
@@ -35,6 +41,10 @@ export interface Landmark {
   /** Model URL relative to the page (the GLB is authored in world coordinates). */
   url: string;
   solids: Solid[];
+  /** Light model shown at a distance; when set, `url` is loaded only near the player. */
+  farUrl?: string;
+  center?: [number, number];
+  radius?: number;
   /** Floor height at (x, z) on the landmark's grounds, or null when not on them. */
   groundAt(x: number, z: number): number | null;
 }
@@ -52,6 +62,9 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     buildingId: m.buildingId,
     url: m.url,
     solids: m.solids,
+    farUrl: m.farUrl,
+    center: m.center,
+    radius: m.radius,
     groundAt(x, z) {
       let best: number | null = null;
       for (const r of m.ramps) {
@@ -64,7 +77,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
 }
 
 // Every exported building drops a manifest next to this file; nothing to register by hand.
-const manifests = import.meta.glob<LandmarkManifest>('./landmarks/*.json', { eager: true, import: 'default' });
+const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json'], { eager: true, import: 'default' });
 
 export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => landmarkFromManifest(manifests[k]));
 
@@ -75,6 +88,31 @@ export function landmarkById(buildingId: string): Landmark | undefined {
 export function landmarksFor(zone: ZoneId, buildingIds: Iterable<string>): Landmark[] {
   const ids = new Set(buildingIds);
   return LANDMARKS.filter((l) => l.zone === zone && ids.has(l.buildingId));
+}
+
+/** Distance LOD with hysteresis: full detail inside NEAR_IN metres of the building's edge, back to
+ *  the light model beyond NEAR_OUT, unchanged in between (so walking along the boundary doesn't
+ *  reload it every frame). */
+export const NEAR_IN = 180;
+export const NEAR_OUT = 260;
+export function lodWantsNear(lm: Pick<Landmark, 'center' | 'radius'>, x: number, z: number, isNear: boolean): boolean {
+  if (!lm.center) return true;
+  const d = Math.hypot(x - lm.center[0], z - lm.center[1]) - (lm.radius ?? 0);
+  return isNear ? d < NEAR_OUT : d < NEAR_IN;
+}
+
+/** Free a loaded model's GPU resources (geometry, materials, textures). */
+export function disposeModel(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    mesh.geometry?.dispose();
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      const std = m as THREE.MeshStandardMaterial;
+      for (const t of [std.map, std.normalMap, std.aoMap, std.roughnessMap, std.metalnessMap]) t?.dispose();
+      m.dispose();
+    }
+  });
 }
 
 let loader: GLTFLoader | null = null;
@@ -89,8 +127,8 @@ function gltfLoader(): GLTFLoader {
 }
 
 /** Load a landmark model, ready to add to the scene (static, shadow casting and receiving). */
-export async function loadLandmarkModel(lm: Landmark, anisotropy = 8): Promise<THREE.Group> {
-  const gltf = await gltfLoader().loadAsync(lm.url);
+export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url): Promise<THREE.Group> {
+  const gltf = await gltfLoader().loadAsync(url);
   const group = new THREE.Group();
   group.name = `landmark:${lm.buildingId}`;
   group.add(gltf.scene);

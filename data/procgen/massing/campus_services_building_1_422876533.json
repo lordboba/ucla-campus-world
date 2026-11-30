@@ -1,0 +1,45 @@
+{
+ "id": "way/422876533",
+ "name": "Campus Services Building 1",
+ "osm_height": 16.6,
+ "osm_levels": 4,
+ "ground": {
+  "median": 109.65,
+  "p5": 109.4,
+  "p95": 109.85
+ },
+ "height": {
+  "p50": 4.92,
+  "p90": 5.13,
+  "p99": 5.29,
+  "max": 5.68
+ },
+ "roof_cover": 0.985,
+ "veg_share_in_footprint": 0.0,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 4.94,
+   "zmax": 5.21,
+   "area": 108.8,
+   "cx": -327.7,
+   "cy": -376.8,
+   "bbox": [
+    -334.9,
+    -320.4,
+    -381.4,
+    -372.4
+   ],
+   "slope_deg": 1.9,
+   "rms": 0.25,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -349.2,
+  "y0": -394.6,
+  "cell": 0.5,
+  "nx": 85,
+  "ny": 72
+ }
+}

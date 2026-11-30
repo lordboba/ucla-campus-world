@@ -1,0 +1,52 @@
+{
+ "score": {
+  "slug": "rosenfeld_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:30",
+  "mae": 1.17,
+  "rmse": 3.372,
+  "within_1m": 0.806,
+  "missing_m2": 88.8,
+  "extra_m2": 2.0,
+  "issues": 2,
+  "issue_m2": 55.5
+ },
+ "issues": [
+  {
+   "id": "rosenfeld_hall#2",
+   "area_m2": 49.5,
+   "err_mean": -7.11,
+   "lidar_h": 7.37,
+   "model_h": 0.27,
+   "cls": "missing_mass",
+   "center": [
+    -68.5,
+    -464.7
+   ],
+   "bbox": [
+    -77.0,
+    -62.5,
+    -466.4,
+    -460.4
+   ]
+  },
+  {
+   "id": "rosenfeld_hall#1",
+   "area_m2": 6.0,
+   "err_mean": -4.67,
+   "lidar_h": 4.67,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -52.1,
+    -497.9
+   ],
+   "bbox": [
+    -53.0,
+    -50.5,
+    -499.4,
+    -496.4
+   ]
+  }
+ ]
+}

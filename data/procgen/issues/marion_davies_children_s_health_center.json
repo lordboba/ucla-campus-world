@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "marion_davies_children_s_health_center",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:18",
+  "mae": 0.684,
+  "rmse": 1.408,
+  "within_1m": 0.698,
+  "missing_m2": 42.0,
+  "extra_m2": 0.5,
+  "issues": 5,
+  "issue_m2": 42.5
+ },
+ "issues": [
+  {
+   "id": "marion_davies_children_s_health_center#1",
+   "area_m2": 9.0,
+   "err_mean": -10.15,
+   "lidar_h": 10.15,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    128.4,
+    -665.0
+   ],
+   "bbox": [
+    128.0,
+    128.9,
+    -668.1,
+    -661.6
+   ]
+  },
+  {
+   "id": "marion_davies_children_s_health_center#5",
+   "area_m2": 6.5,
+   "err_mean": -4.3,
+   "lidar_h": 4.3,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    145.2,
+    -612.9
+   ],
+   "bbox": [
+    143.9,
+    146.4,
+    -614.1,
+    -611.6
+   ]
+  },
+  {
+   "id": "marion_davies_children_s_health_center#3",
+   "area_m2": 9.8,
+   "err_mean": -1.84,
+   "lidar_h": 2.64,
+   "model_h": 0.8,
+   "cls": "missing_mass",
+   "center": [
+    163.6,
+    -650.2
+   ],
+   "bbox": [
+    162.4,
+    164.4,
+    -652.6,
+    -647.6
+   ]
+  },
+  {
+   "id": "marion_davies_children_s_health_center#4",
+   "area_m2": 11.0,
+   "err_mean": -1.6,
+   "lidar_h": 3.25,
+   "model_h": 1.65,
+   "cls": "height",
+   "center": [
+    163.5,
+    -638.5
+   ],
+   "bbox": [
+    162.4,
+    164.4,
+    -640.6,
+    -636.1
+   ]
+  },
+  {
+   "id": "marion_davies_children_s_health_center#2",
+   "area_m2": 6.2,
+   "err_mean": -2.25,
+   "lidar_h": 2.66,
+   "model_h": 0.42,
+   "cls": "missing_mass",
+   "center": [
+    163.6,
+    -664.1
+   ],
+   "bbox": [
+    162.4,
+    164.4,
+    -666.1,
+    -662.1
+   ]
+  }
+ ]
+}

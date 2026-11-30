@@ -1,0 +1,160 @@
+{
+ "score": {
+  "slug": "entrepreneurs_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:06",
+  "mae": 1.672,
+  "rmse": 3.948,
+  "within_1m": 0.731,
+  "missing_m2": 146.2,
+  "extra_m2": 0.0,
+  "issues": 8,
+  "issue_m2": 296.9
+ },
+ "issues": [
+  {
+   "id": "entrepreneurs_hall#8",
+   "area_m2": 44.8,
+   "err_mean": -6.92,
+   "lidar_h": 7.78,
+   "model_h": 0.86,
+   "cls": "missing_mass",
+   "center": [
+    79.7,
+    306.5
+   ],
+   "bbox": [
+    69.8,
+    91.2,
+    303.9,
+    309.4
+   ]
+  },
+  {
+   "id": "entrepreneurs_hall#6",
+   "area_m2": 21.2,
+   "err_mean": -10.29,
+   "lidar_h": 10.76,
+   "model_h": 0.47,
+   "cls": "missing_mass",
+   "center": [
+    36.1,
+    298.2
+   ],
+   "bbox": [
+    30.8,
+    40.8,
+    296.4,
+    299.9
+   ]
+  },
+  {
+   "id": "entrepreneurs_hall#3",
+   "area_m2": 22.5,
+   "err_mean": -6.67,
+   "lidar_h": 6.88,
+   "model_h": 0.21,
+   "cls": "missing_mass",
+   "center": [
+    34.6,
+    280.2
+   ],
+   "bbox": [
+    29.8,
+    37.2,
+    276.9,
+    282.4
+   ]
+  },
+  {
+   "id": "entrepreneurs_hall#2",
+   "area_m2": 9.0,
+   "err_mean": -10.62,
+   "lidar_h": 10.62,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    81.8,
+    272.9
+   ],
+   "bbox": [
+    79.2,
+    84.2,
+    270.9,
+    274.9
+   ]
+  },
+  {
+   "id": "entrepreneurs_hall#1",
+   "area_m2": 153.2,
+   "err_mean": 0.43,
+   "lidar_h": 15.14,
+   "model_h": 15.57,
+   "cls": "height",
+   "center": [
+    52.6,
+    274.5
+   ],
+   "bbox": [
+    36.2,
+    73.2,
+    270.9,
+    278.4
+   ]
+  },
+  {
+   "id": "entrepreneurs_hall#7",
+   "area_m2": 6.2,
+   "err_mean": -9.39,
+   "lidar_h": 14.18,
+   "model_h": 4.79,
+   "cls": "height",
+   "center": [
+    46.9,
+    304.3
+   ],
+   "bbox": [
+    45.8,
+    48.2,
+    302.4,
+    305.9
+   ]
+  },
+  {
+   "id": "entrepreneurs_hall#4",
+   "area_m2": 19.2,
+   "err_mean": 3.01,
+   "lidar_h": 18.88,
+   "model_h": 21.89,
+   "cls": "height",
+   "center": [
+    70.6,
+    290.4
+   ],
+   "bbox": [
+    69.8,
+    71.8,
+    285.4,
+    294.9
+   ]
+  },
+  {
+   "id": "entrepreneurs_hall#5",
+   "area_m2": 20.8,
+   "err_mean": -1.22,
+   "lidar_h": 23.04,
+   "model_h": 21.82,
+   "cls": "height",
+   "center": [
+    50.8,
+    295.8
+   ],
+   "bbox": [
+    48.8,
+    54.2,
+    292.4,
+    297.9
+   ]
+  }
+ ]
+}

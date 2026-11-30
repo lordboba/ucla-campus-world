@@ -1,0 +1,160 @@
+{
+ "score": {
+  "slug": "melnitz_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:19",
+  "mae": 0.78,
+  "rmse": 3.271,
+  "within_1m": 0.897,
+  "missing_m2": 140.8,
+  "extra_m2": 0.0,
+  "issues": 8,
+  "issue_m2": 149.7
+ },
+ "issues": [
+  {
+   "id": "melnitz_hall#7",
+   "area_m2": 22.2,
+   "err_mean": -21.34,
+   "lidar_h": 24.07,
+   "model_h": 2.73,
+   "cls": "height",
+   "center": [
+    360.8,
+    619.7
+   ],
+   "bbox": [
+    356.9,
+    363.9,
+    617.0,
+    621.5
+   ]
+  },
+  {
+   "id": "melnitz_hall#6",
+   "area_m2": 12.5,
+   "err_mean": -22.73,
+   "lidar_h": 24.8,
+   "model_h": 2.06,
+   "cls": "height",
+   "center": [
+    330.1,
+    614.7
+   ],
+   "bbox": [
+    328.4,
+    331.9,
+    612.5,
+    616.5
+   ]
+  },
+  {
+   "id": "melnitz_hall#1",
+   "area_m2": 26.5,
+   "err_mean": 4.13,
+   "lidar_h": 2.71,
+   "model_h": 6.84,
+   "cls": "height",
+   "center": [
+    345.8,
+    555.0
+   ],
+   "bbox": [
+    339.4,
+    351.4,
+    554.0,
+    556.0
+   ]
+  },
+  {
+   "id": "melnitz_hall#4",
+   "area_m2": 31.0,
+   "err_mean": 3.23,
+   "lidar_h": 6.65,
+   "model_h": 9.88,
+   "cls": "height",
+   "center": [
+    402.2,
+    602.3
+   ],
+   "bbox": [
+    400.4,
+    404.9,
+    595.0,
+    609.0
+   ]
+  },
+  {
+   "id": "melnitz_hall#8",
+   "area_m2": 9.0,
+   "err_mean": -5.96,
+   "lidar_h": 5.96,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    353.4,
+    620.4
+   ],
+   "bbox": [
+    351.4,
+    355.4,
+    619.0,
+    621.5
+   ]
+  },
+  {
+   "id": "melnitz_hall#5",
+   "area_m2": 19.5,
+   "err_mean": 2.65,
+   "lidar_h": 7.23,
+   "model_h": 9.88,
+   "cls": "height",
+   "center": [
+    403.5,
+    614.9
+   ],
+   "bbox": [
+    400.4,
+    405.9,
+    611.5,
+    617.5
+   ]
+  },
+  {
+   "id": "melnitz_hall#3",
+   "area_m2": 19.8,
+   "err_mean": -2.38,
+   "lidar_h": 3.31,
+   "model_h": 0.92,
+   "cls": "missing_mass",
+   "center": [
+    333.8,
+    565.3
+   ],
+   "bbox": [
+    332.4,
+    335.4,
+    561.5,
+    569.0
+   ]
+  },
+  {
+   "id": "melnitz_hall#2",
+   "area_m2": 9.2,
+   "err_mean": -2.45,
+   "lidar_h": 2.69,
+   "model_h": 0.24,
+   "cls": "missing_mass",
+   "center": [
+    353.1,
+    560.4
+   ],
+   "bbox": [
+    351.4,
+    354.9,
+    558.5,
+    562.0
+   ]
+  }
+ ]
+}

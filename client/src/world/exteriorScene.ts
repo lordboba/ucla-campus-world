@@ -12,7 +12,7 @@ import { buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
 import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
-import { landmarksFor, loadLandmarkModel, type Landmark } from './landmarks.ts';
+import { disposeModel, landmarksFor, loadLandmarkModel, lodWantsNear, type Landmark } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
@@ -51,6 +51,9 @@ export class ExteriorScene implements GameScene {
   private landmarks: Landmark[];
   private extraMeshes: BuildingMeshes[] = [];
   private disposed = false;
+  /** Generated landmarks with a light far model: which detail level is showing. */
+  private lods: { lm: Landmark; far: THREE.Group | null; near: THREE.Group | null; loading: boolean }[] = [];
+  private lodTimer = 0;
   private named: { b: Building; r: number }[] = [];
   private beacon: THREE.Mesh;
   private locTimer = 0;
@@ -118,17 +121,54 @@ export class ExteriorScene implements GameScene {
   setEnvironment(env: SkyEnvironment): void { this.sky.setEnvironment(env); }
 
   private loadLandmark(lm: Landmark): void {
+    if (lm.farUrl) {
+      const entry = { lm, far: null as THREE.Group | null, near: null as THREE.Group | null, loading: false };
+      this.lods.push(entry);
+      loadLandmarkModel(lm, 8, lm.farUrl).then((group) => {
+        if (this.disposed) { disposeModel(group); return; }
+        entry.far = group;
+        group.visible = !entry.near;
+        this.scene.add(group);
+      }).catch((err) => this.landmarkFailed(lm, err));
+      return;
+    }
     loadLandmarkModel(lm).then((group) => {
       if (this.disposed) return;
       this.scene.add(group);
-    }).catch((err) => {
-      console.warn(`[landmarks] ${lm.url} failed to load, using the extruded building`, err);
-      if (this.disposed) return;
-      const fallback = buildBuildingMeshes({ buildings: this.zone.buildings.filter((b) => b.id === lm.buildingId) });
-      this.extraMeshes.push(fallback);
-      this.scene.add(fallback.group);
-    });
+    }).catch((err) => this.landmarkFailed(lm, err));
   }
+
+  private landmarkFailed(lm: Landmark, err: unknown): void {
+    console.warn(`[landmarks] ${lm.farUrl ?? lm.url} failed to load, using the extruded building`, err);
+    if (this.disposed) return;
+    const fallback = buildBuildingMeshes({ buildings: this.zone.buildings.filter((b) => b.id === lm.buildingId) });
+    this.extraMeshes.push(fallback);
+    this.scene.add(fallback.group);
+  }
+
+  /** Swap generated buildings between their light and full models as the player moves. */
+  private updateLods(px: number, pz: number): void {
+    let inflight = this.lods.filter((e) => e.loading).length;
+    for (const e of this.lods) {
+      const want = lodWantsNear(e.lm, px, pz, !!e.near);
+      if (want && !e.near && !e.loading && inflight < 3) {
+        e.loading = true; inflight++;
+        loadLandmarkModel(e.lm).then((group) => {
+          e.loading = false;
+          if (this.disposed || !lodWantsNear(e.lm, this.lastPos[0], this.lastPos[1], true)) { disposeModel(group); return; }
+          e.near = group;
+          this.scene.add(group);
+          if (e.far) e.far.visible = false;
+        }).catch((err) => { e.loading = false; console.warn(`[landmarks] ${e.lm.url} failed; keeping the far model`, err); });
+      } else if (!want && e.near) {
+        this.scene.remove(e.near);
+        disposeModel(e.near);
+        e.near = null;
+        if (e.far) e.far.visible = true;
+      }
+    }
+  }
+  private lastPos: [number, number] = [0, 0];
 
   /** Floor height under (x, z): landmark stairs and landings, otherwise the flat ground. */
   groundAt(x: number, z: number): number {
@@ -172,6 +212,9 @@ export class ExteriorScene implements GameScene {
     this.sky.update(camera, px, pz);
     this.labels.update(dt, px, pz, camera);
     if (this.beacon.visible) (this.beacon.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.15 * Math.sin(performance.now() / 300);
+    this.lastPos = [px, pz];
+    this.lodTimer += dt;
+    if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }
     this.locTimer += dt;
     if (this.locTimer > 0.25) { this.locTimer = 0; this.state.nearBuilding = this.buildingNear(px, pz)?.name ?? null; }
   }

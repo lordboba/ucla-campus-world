@@ -1,0 +1,304 @@
+{
+ "score": {
+  "slug": "parking_9",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:28",
+  "mae": 1.479,
+  "rmse": 3.665,
+  "within_1m": 0.8,
+  "missing_m2": 99.5,
+  "extra_m2": 21.0,
+  "issues": 16,
+  "issue_m2": 693.0
+ },
+ "issues": [
+  {
+   "id": "parking_9#5",
+   "area_m2": 475.2,
+   "err_mean": 10.38,
+   "lidar_h": 14.83,
+   "model_h": 25.21,
+   "cls": "height",
+   "center": [
+    97.9,
+    -331.5
+   ],
+   "bbox": [
+    84.5,
+    110.5,
+    -345.8,
+    -316.2
+   ]
+  },
+  {
+   "id": "parking_9#1",
+   "area_m2": 36.8,
+   "err_mean": -4.48,
+   "lidar_h": 14.6,
+   "model_h": 10.11,
+   "cls": "height",
+   "center": [
+    43.3,
+    -360.0
+   ],
+   "bbox": [
+    38.5,
+    48.5,
+    -362.8,
+    -357.2
+   ]
+  },
+  {
+   "id": "parking_9#15",
+   "area_m2": 7.5,
+   "err_mean": -20.61,
+   "lidar_h": 20.61,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -40.6,
+    -296.3
+   ],
+   "bbox": [
+    -43.0,
+    -38.0,
+    -297.8,
+    -295.2
+   ]
+  },
+  {
+   "id": "parking_9#6",
+   "area_m2": 6.8,
+   "err_mean": -14.42,
+   "lidar_h": 17.17,
+   "model_h": 2.75,
+   "cls": "height",
+   "center": [
+    -61.6,
+    -339.6
+   ],
+   "bbox": [
+    -63.0,
+    -60.0,
+    -341.8,
+    -337.2
+   ]
+  },
+  {
+   "id": "parking_9#2",
+   "area_m2": 17.8,
+   "err_mean": -3.06,
+   "lidar_h": 9.86,
+   "model_h": 6.8,
+   "cls": "height",
+   "center": [
+    -60.7,
+    -351.0
+   ],
+   "bbox": [
+    -62.0,
+    -59.5,
+    -356.2,
+    -346.2
+   ]
+  },
+  {
+   "id": "parking_9#11",
+   "area_m2": 29.2,
+   "err_mean": 1.79,
+   "lidar_h": 10.32,
+   "model_h": 12.11,
+   "cls": "height",
+   "center": [
+    -12.8,
+    -305.9
+   ],
+   "bbox": [
+    -14.0,
+    -11.0,
+    -310.8,
+    -301.2
+   ]
+  },
+  {
+   "id": "parking_9#4",
+   "area_m2": 46.5,
+   "err_mean": 0.94,
+   "lidar_h": 11.03,
+   "model_h": 11.96,
+   "cls": "height",
+   "center": [
+    -11.6,
+    -344.7
+   ],
+   "bbox": [
+    -15.0,
+    -9.0,
+    -352.2,
+    -337.2
+   ]
+  },
+  {
+   "id": "parking_9#9",
+   "area_m2": 11.5,
+   "err_mean": -3.27,
+   "lidar_h": 9.2,
+   "model_h": 5.92,
+   "cls": "height",
+   "center": [
+    -61.1,
+    -318.7
+   ],
+   "bbox": [
+    -63.0,
+    -60.0,
+    -321.2,
+    -315.2
+   ]
+  },
+  {
+   "id": "parking_9#8",
+   "area_m2": 7.0,
+   "err_mean": -3.8,
+   "lidar_h": 9.99,
+   "model_h": 6.19,
+   "cls": "height",
+   "center": [
+    -60.9,
+    -324.9
+   ],
+   "bbox": [
+    -62.0,
+    -60.0,
+    -326.8,
+    -323.2
+   ]
+  },
+  {
+   "id": "parking_9#12",
+   "area_m2": 10.8,
+   "err_mean": 1.98,
+   "lidar_h": 31.12,
+   "model_h": 33.11,
+   "cls": "height",
+   "center": [
+    62.4,
+    -309.3
+   ],
+   "bbox": [
+    60.0,
+    64.0,
+    -310.8,
+    -307.8
+   ]
+  },
+  {
+   "id": "parking_9#14",
+   "area_m2": 9.2,
+   "err_mean": 1.66,
+   "lidar_h": 12.64,
+   "model_h": 14.29,
+   "cls": "height",
+   "center": [
+    -34.2,
+    -299.8
+   ],
+   "bbox": [
+    -37.5,
+    -30.5,
+    -300.2,
+    -299.2
+   ]
+  },
+  {
+   "id": "parking_9#13",
+   "area_m2": 9.0,
+   "err_mean": -1.67,
+   "lidar_h": 13.65,
+   "model_h": 11.98,
+   "cls": "height",
+   "center": [
+    -53.6,
+    -304.3
+   ],
+   "bbox": [
+    -56.5,
+    -50.5,
+    -305.2,
+    -303.8
+   ]
+  },
+  {
+   "id": "parking_9#3",
+   "area_m2": 6.5,
+   "err_mean": 1.96,
+   "lidar_h": 31.02,
+   "model_h": 32.98,
+   "cls": "height",
+   "center": [
+    62.0,
+    -353.0
+   ],
+   "bbox": [
+    61.5,
+    62.5,
+    -355.2,
+    -350.8
+   ]
+  },
+  {
+   "id": "parking_9#16",
+   "area_m2": 6.2,
+   "err_mean": 1.99,
+   "lidar_h": 13.18,
+   "model_h": 15.17,
+   "cls": "height",
+   "center": [
+    -29.1,
+    -295.1
+   ],
+   "bbox": [
+    -30.0,
+    -28.0,
+    -296.8,
+    -293.2
+   ]
+  },
+  {
+   "id": "parking_9#10",
+   "area_m2": 7.0,
+   "err_mean": -1.31,
+   "lidar_h": 9.71,
+   "model_h": 8.4,
+   "cls": "height",
+   "center": [
+    -60.6,
+    -310.6
+   ],
+   "bbox": [
+    -61.5,
+    -60.0,
+    -313.2,
+    -308.2
+   ]
+  },
+  {
+   "id": "parking_9#7",
+   "area_m2": 6.0,
+   "err_mean": 0.46,
+   "lidar_h": 32.59,
+   "model_h": 33.05,
+   "cls": "height",
+   "center": [
+    71.2,
+    -335.3
+   ],
+   "bbox": [
+    70.0,
+    72.5,
+    -336.2,
+    -334.2
+   ]
+  }
+ ]
+}

@@ -1,0 +1,178 @@
+{
+ "score": {
+  "slug": "fowler_museum",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:07",
+  "mae": 0.946,
+  "rmse": 2.8,
+  "within_1m": 0.84,
+  "missing_m2": 144.8,
+  "extra_m2": 45.8,
+  "issues": 9,
+  "issue_m2": 219.8
+ },
+ "issues": [
+  {
+   "id": "fowler_museum#5",
+   "area_m2": 56.2,
+   "err_mean": -10.05,
+   "lidar_h": 10.14,
+   "model_h": 0.09,
+   "cls": "missing_mass",
+   "center": [
+    104.2,
+    217.0
+   ],
+   "bbox": [
+    102.5,
+    105.0,
+    202.3,
+    233.8
+   ]
+  },
+  {
+   "id": "fowler_museum#7",
+   "area_m2": 44.0,
+   "err_mean": 9.51,
+   "lidar_h": 0.23,
+   "model_h": 9.74,
+   "cls": "extra_mass",
+   "center": [
+    77.1,
+    213.7
+   ],
+   "bbox": [
+    72.0,
+    82.0,
+    210.3,
+    216.8
+   ]
+  },
+  {
+   "id": "fowler_museum#2",
+   "area_m2": 13.8,
+   "err_mean": -7.3,
+   "lidar_h": 7.3,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    98.4,
+    182.7
+   ],
+   "bbox": [
+    95.0,
+    101.5,
+    181.3,
+    183.8
+   ]
+  },
+  {
+   "id": "fowler_museum#8",
+   "area_m2": 24.0,
+   "err_mean": -3.65,
+   "lidar_h": 13.39,
+   "model_h": 9.74,
+   "cls": "height",
+   "center": [
+    69.3,
+    221.3
+   ],
+   "bbox": [
+    67.0,
+    72.0,
+    218.8,
+    223.3
+   ]
+  },
+  {
+   "id": "fowler_museum#4",
+   "area_m2": 23.2,
+   "err_mean": -3.72,
+   "lidar_h": 13.46,
+   "model_h": 9.74,
+   "cls": "height",
+   "center": [
+    86.0,
+    204.3
+   ],
+   "bbox": [
+    83.5,
+    88.5,
+    201.8,
+    206.8
+   ]
+  },
+  {
+   "id": "fowler_museum#3",
+   "area_m2": 23.2,
+   "err_mean": -3.66,
+   "lidar_h": 13.4,
+   "model_h": 9.74,
+   "cls": "height",
+   "center": [
+    69.3,
+    204.4
+   ],
+   "bbox": [
+    67.0,
+    72.0,
+    201.8,
+    206.8
+   ]
+  },
+  {
+   "id": "fowler_museum#9",
+   "area_m2": 16.2,
+   "err_mean": -3.73,
+   "lidar_h": 13.47,
+   "model_h": 9.74,
+   "cls": "height",
+   "center": [
+    86.5,
+    221.2
+   ],
+   "bbox": [
+    84.0,
+    88.5,
+    218.8,
+    223.3
+   ]
+  },
+  {
+   "id": "fowler_museum#1",
+   "area_m2": 12.0,
+   "err_mean": -4.1,
+   "lidar_h": 4.1,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    74.7,
+    182.9
+   ],
+   "bbox": [
+    72.0,
+    77.0,
+    181.3,
+    183.8
+   ]
+  },
+  {
+   "id": "fowler_museum#6",
+   "area_m2": 7.2,
+   "err_mean": 4.75,
+   "lidar_h": 5.16,
+   "model_h": 9.91,
+   "cls": "height",
+   "center": [
+    53.5,
+    212.4
+   ],
+   "bbox": [
+    53.0,
+    54.0,
+    209.8,
+    214.8
+   ]
+  }
+ ]
+}

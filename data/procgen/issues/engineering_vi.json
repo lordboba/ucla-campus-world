@@ -1,0 +1,196 @@
+{
+ "score": {
+  "slug": "engineering_vi",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:06",
+  "mae": 2.624,
+  "rmse": 6.049,
+  "within_1m": 0.658,
+  "missing_m2": 340.5,
+  "extra_m2": 4.5,
+  "issues": 10,
+  "issue_m2": 458.5
+ },
+ "issues": [
+  {
+   "id": "engineering_vi#4",
+   "area_m2": 158.5,
+   "err_mean": -6.28,
+   "lidar_h": 8.82,
+   "model_h": 2.54,
+   "cls": "height",
+   "center": [
+    -15.4,
+    -155.5
+   ],
+   "bbox": [
+    -38.2,
+    2.2,
+    -161.6,
+    -142.6
+   ]
+  },
+  {
+   "id": "engineering_vi#2",
+   "area_m2": 68.2,
+   "err_mean": -7.51,
+   "lidar_h": 9.89,
+   "model_h": 2.38,
+   "cls": "height",
+   "center": [
+    -2.3,
+    -178.3
+   ],
+   "bbox": [
+    -9.2,
+    1.2,
+    -189.6,
+    -171.1
+   ]
+  },
+  {
+   "id": "engineering_vi#1",
+   "area_m2": 24.0,
+   "err_mean": -18.37,
+   "lidar_h": 24.9,
+   "model_h": 6.53,
+   "cls": "height",
+   "center": [
+    -2.0,
+    -195.3
+   ],
+   "bbox": [
+    -4.2,
+    -0.2,
+    -200.1,
+    -191.1
+   ]
+  },
+  {
+   "id": "engineering_vi#6",
+   "area_m2": 54.5,
+   "err_mean": -5.8,
+   "lidar_h": 30.81,
+   "model_h": 25.01,
+   "cls": "height",
+   "center": [
+    -37.1,
+    -139.9
+   ],
+   "bbox": [
+    -45.2,
+    -26.2,
+    -143.1,
+    -137.6
+   ]
+  },
+  {
+   "id": "engineering_vi#5",
+   "area_m2": 43.0,
+   "err_mean": -5.51,
+   "lidar_h": 30.41,
+   "model_h": 24.9,
+   "cls": "height",
+   "center": [
+    -42.3,
+    -148.2
+   ],
+   "bbox": [
+    -45.8,
+    -38.2,
+    -151.1,
+    -145.1
+   ]
+  },
+  {
+   "id": "engineering_vi#8",
+   "area_m2": 33.5,
+   "err_mean": -5.51,
+   "lidar_h": 24.56,
+   "model_h": 19.06,
+   "cls": "height",
+   "center": [
+    -14.2,
+    -137.9
+   ],
+   "bbox": [
+    -19.2,
+    -6.8,
+    -140.1,
+    -134.1
+   ]
+  },
+  {
+   "id": "engineering_vi#7",
+   "area_m2": 38.0,
+   "err_mean": -2.87,
+   "lidar_h": 6.42,
+   "model_h": 3.55,
+   "cls": "height",
+   "center": [
+    -3.2,
+    -137.5
+   ],
+   "bbox": [
+    -8.2,
+    -0.2,
+    -142.6,
+    -133.6
+   ]
+  },
+  {
+   "id": "engineering_vi#3",
+   "area_m2": 18.8,
+   "err_mean": -4.45,
+   "lidar_h": 29.45,
+   "model_h": 25.0,
+   "cls": "height",
+   "center": [
+    -36.4,
+    -171.7
+   ],
+   "bbox": [
+    -41.2,
+    -31.8,
+    -174.6,
+    -170.1
+   ]
+  },
+  {
+   "id": "engineering_vi#10",
+   "area_m2": 13.2,
+   "err_mean": -5.08,
+   "lidar_h": 5.08,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -27.9,
+    -135.2
+   ],
+   "bbox": [
+    -32.2,
+    -23.8,
+    -136.1,
+    -134.6
+   ]
+  },
+  {
+   "id": "engineering_vi#9",
+   "area_m2": 6.8,
+   "err_mean": -7.49,
+   "lidar_h": 7.49,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -37.7,
+    -135.1
+   ],
+   "bbox": [
+    -39.8,
+    -35.8,
+    -136.6,
+    -134.1
+   ]
+  }
+ ]
+}

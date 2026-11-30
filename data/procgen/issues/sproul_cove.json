@@ -1,0 +1,88 @@
+{
+ "score": {
+  "slug": "sproul_cove",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:34",
+  "mae": 1.468,
+  "rmse": 4.851,
+  "within_1m": 0.788,
+  "missing_m2": 83.8,
+  "extra_m2": 1.2,
+  "issues": 4,
+  "issue_m2": 54.2
+ },
+ "issues": [
+  {
+   "id": "sproul_cove#3",
+   "area_m2": 16.5,
+   "err_mean": -7.35,
+   "lidar_h": 7.35,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -643.2,
+    83.7
+   ],
+   "bbox": [
+    -645.6,
+    -640.1,
+    81.0,
+    85.5
+   ]
+  },
+  {
+   "id": "sproul_cove#2",
+   "area_m2": 17.2,
+   "err_mean": -4.41,
+   "lidar_h": 28.52,
+   "model_h": 24.1,
+   "cls": "height",
+   "center": [
+    -633.0,
+    77.7
+   ],
+   "bbox": [
+    -635.1,
+    -631.1,
+    75.5,
+    80.0
+   ]
+  },
+  {
+   "id": "sproul_cove#4",
+   "area_m2": 9.0,
+   "err_mean": -3.08,
+   "lidar_h": 4.57,
+   "model_h": 1.49,
+   "cls": "height",
+   "center": [
+    -638.7,
+    87.9
+   ],
+   "bbox": [
+    -639.6,
+    -637.1,
+    85.0,
+    91.0
+   ]
+  },
+  {
+   "id": "sproul_cove#1",
+   "area_m2": 11.5,
+   "err_mean": -2.1,
+   "lidar_h": 2.68,
+   "model_h": 0.58,
+   "cls": "missing_mass",
+   "center": [
+    -639.5,
+    31.0
+   ],
+   "bbox": [
+    -641.6,
+    -637.1,
+    29.4,
+    32.5
+   ]
+  }
+ ]
+}

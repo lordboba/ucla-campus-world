@@ -1,0 +1,124 @@
+{
+ "score": {
+  "slug": "wasserman_football_center",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:41",
+  "mae": 1.724,
+  "rmse": 4.559,
+  "within_1m": 0.823,
+  "missing_m2": 123.5,
+  "extra_m2": 6.2,
+  "issues": 6,
+  "issue_m2": 276.5
+ },
+ "issues": [
+  {
+   "id": "wasserman_football_center#3",
+   "area_m2": 106.0,
+   "err_mean": 8.0,
+   "lidar_h": 9.03,
+   "model_h": 17.03,
+   "cls": "height",
+   "center": [
+    -323.7,
+    -188.3
+   ],
+   "bbox": [
+    -328.6,
+    -315.6,
+    -193.4,
+    -180.9
+   ]
+  },
+  {
+   "id": "wasserman_football_center#1",
+   "area_m2": 79.0,
+   "err_mean": 8.46,
+   "lidar_h": 5.11,
+   "model_h": 13.57,
+   "cls": "height",
+   "center": [
+    -325.0,
+    -217.3
+   ],
+   "bbox": [
+    -338.1,
+    -315.1,
+    -220.4,
+    -214.9
+   ]
+  },
+  {
+   "id": "wasserman_football_center#6",
+   "area_m2": 40.5,
+   "err_mean": -16.33,
+   "lidar_h": 18.4,
+   "model_h": 2.06,
+   "cls": "height",
+   "center": [
+    -338.3,
+    -153.3
+   ],
+   "bbox": [
+    -339.1,
+    -337.6,
+    -166.9,
+    -139.9
+   ]
+  },
+  {
+   "id": "wasserman_football_center#2",
+   "area_m2": 36.5,
+   "err_mean": -5.29,
+   "lidar_h": 18.52,
+   "model_h": 13.23,
+   "cls": "height",
+   "center": [
+    -336.6,
+    -203.7
+   ],
+   "bbox": [
+    -338.6,
+    -334.1,
+    -207.9,
+    -199.4
+   ]
+  },
+  {
+   "id": "wasserman_football_center#4",
+   "area_m2": 6.5,
+   "err_mean": -14.75,
+   "lidar_h": 14.75,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -338.6,
+    -183.8
+   ],
+   "bbox": [
+    -339.1,
+    -338.1,
+    -186.9,
+    -180.4
+   ]
+  },
+  {
+   "id": "wasserman_football_center#5",
+   "area_m2": 8.0,
+   "err_mean": 9.04,
+   "lidar_h": 7.96,
+   "model_h": 17.0,
+   "cls": "height",
+   "center": [
+    -317.3,
+    -182.1
+   ],
+   "bbox": [
+    -318.6,
+    -315.6,
+    -183.9,
+    -179.9
+   ]
+  }
+ ]
+}

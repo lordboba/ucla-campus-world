@@ -1,0 +1,34 @@
+{
+ "score": {
+  "slug": "geffen_hall_12978307#2",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:09",
+  "mae": 0.575,
+  "rmse": 1.893,
+  "within_1m": 0.929,
+  "missing_m2": 37.0,
+  "extra_m2": 1.5,
+  "issues": 1,
+  "issue_m2": 14.2
+ },
+ "issues": [
+  {
+   "id": "geffen_hall_12978307#2#1",
+   "area_m2": 14.2,
+   "err_mean": -4.38,
+   "lidar_h": 5.37,
+   "model_h": 0.99,
+   "cls": "missing_mass",
+   "center": [
+    152.9,
+    -716.6
+   ],
+   "bbox": [
+    151.4,
+    154.4,
+    -718.9,
+    -713.9
+   ]
+  }
+ ]
+}

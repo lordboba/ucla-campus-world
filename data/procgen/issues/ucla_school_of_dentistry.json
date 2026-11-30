@@ -1,0 +1,142 @@
+{
+ "score": {
+  "slug": "ucla_school_of_dentistry",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:39",
+  "mae": 2.726,
+  "rmse": 8.091,
+  "within_1m": 0.787,
+  "missing_m2": 127.2,
+  "extra_m2": 0.0,
+  "issues": 7,
+  "issue_m2": 112.6
+ },
+ "issues": [
+  {
+   "id": "ucla_school_of_dentistry#3",
+   "area_m2": 42.8,
+   "err_mean": -29.91,
+   "lidar_h": 30.38,
+   "model_h": 0.46,
+   "cls": "missing_mass",
+   "center": [
+    214.0,
+    -510.1
+   ],
+   "bbox": [
+    211.1,
+    216.6,
+    -517.1,
+    -502.6
+   ]
+  },
+  {
+   "id": "ucla_school_of_dentistry#4",
+   "area_m2": 11.5,
+   "err_mean": -29.39,
+   "lidar_h": 29.39,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    213.0,
+    -500.0
+   ],
+   "bbox": [
+    211.1,
+    215.1,
+    -501.6,
+    -498.1
+   ]
+  },
+  {
+   "id": "ucla_school_of_dentistry#2",
+   "area_m2": 8.2,
+   "err_mean": -29.16,
+   "lidar_h": 29.16,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    208.6,
+    -518.2
+   ],
+   "bbox": [
+    206.6,
+    210.6,
+    -519.1,
+    -517.1
+   ]
+  },
+  {
+   "id": "ucla_school_of_dentistry#1",
+   "area_m2": 6.8,
+   "err_mean": -28.77,
+   "lidar_h": 28.77,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    202.6,
+    -518.1
+   ],
+   "bbox": [
+    201.1,
+    204.1,
+    -519.1,
+    -517.1
+   ]
+  },
+  {
+   "id": "ucla_school_of_dentistry#6",
+   "area_m2": 8.8,
+   "err_mean": -13.09,
+   "lidar_h": 13.09,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    170.9,
+    -495.1
+   ],
+   "bbox": [
+    169.1,
+    173.1,
+    -496.6,
+    -494.1
+   ]
+  },
+  {
+   "id": "ucla_school_of_dentistry#5",
+   "area_m2": 21.5,
+   "err_mean": 3.43,
+   "lidar_h": 26.37,
+   "model_h": 29.8,
+   "cls": "height",
+   "center": [
+    156.7,
+    -496.8
+   ],
+   "bbox": [
+    151.1,
+    163.1,
+    -497.6,
+    -496.1
+   ]
+  },
+  {
+   "id": "ucla_school_of_dentistry#7",
+   "area_m2": 13.0,
+   "err_mean": -2.77,
+   "lidar_h": 6.89,
+   "model_h": 4.13,
+   "cls": "height",
+   "center": [
+    193.2,
+    -495.4
+   ],
+   "bbox": [
+    190.6,
+    196.1,
+    -496.6,
+    -493.6
+   ]
+  }
+ ]
+}

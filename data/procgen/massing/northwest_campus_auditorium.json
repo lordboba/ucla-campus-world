@@ -1,0 +1,77 @@
+{
+ "id": "way/422876603",
+ "name": "Northwest Campus Auditorium",
+ "osm_height": 38,
+ "osm_levels": 10,
+ "ground": {
+  "median": 143.01,
+  "p5": 142.2,
+  "p95": 143.99
+ },
+ "height": {
+  "p50": 7.46,
+  "p90": 8.3,
+  "p99": 8.67,
+  "max": 9.01
+ },
+ "roof_cover": 0.981,
+ "veg_share_in_footprint": 0.012,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 7.48,
+   "zmax": 8.61,
+   "area": 613.0,
+   "cx": -596.6,
+   "cy": 92.0,
+   "bbox": [
+    -606.2,
+    -585.2,
+    73.2,
+    111.8
+   ],
+   "slope_deg": 1.0,
+   "rms": 0.26,
+   "downhill_deg": null
+  },
+  {
+   "z": 5.63,
+   "zmax": 8.25,
+   "area": 188.2,
+   "cx": -584.9,
+   "cy": 108.7,
+   "bbox": [
+    -592.2,
+    -579.8,
+    92.8,
+    123.2
+   ],
+   "slope_deg": 2.1,
+   "rms": 0.56,
+   "downhill_deg": null
+  },
+  {
+   "z": 8.3,
+   "zmax": 8.91,
+   "area": 114.0,
+   "cx": -596.6,
+   "cy": 109.9,
+   "bbox": [
+    -606.2,
+    -588.2,
+    105.8,
+    114.2
+   ],
+   "slope_deg": 0.5,
+   "rms": 0.27,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -619.5,
+  "y0": 60.0,
+  "cell": 0.5,
+  "nx": 107,
+  "ny": 154
+ }
+}

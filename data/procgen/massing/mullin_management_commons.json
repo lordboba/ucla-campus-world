@@ -1,0 +1,61 @@
+{
+ "id": "way/184488681",
+ "name": "Mullin Management Commons",
+ "osm_height": 15,
+ "osm_levels": 4,
+ "ground": {
+  "median": 125.44,
+  "p5": 124.94,
+  "p95": 126.16
+ },
+ "height": {
+  "p50": 16.96,
+  "p90": 17.07,
+  "p99": 17.81,
+  "max": 17.93
+ },
+ "roof_cover": 0.98,
+ "veg_share_in_footprint": 0.019,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 16.97,
+   "zmax": 17.79,
+   "area": 657.5,
+   "cx": 14.2,
+   "cy": 335.4,
+   "bbox": [
+    2.3,
+    27.4,
+    319.6,
+    350.6
+   ],
+   "slope_deg": 0.3,
+   "rms": 0.46,
+   "downhill_deg": null
+  },
+  {
+   "z": 12.56,
+   "zmax": 14.58,
+   "area": 56.5,
+   "cx": 24.3,
+   "cy": 322.1,
+   "bbox": [
+    19.4,
+    27.4,
+    318.1,
+    328.1
+   ],
+   "slope_deg": 2.9,
+   "rms": 0.61,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -11.4,
+  "y0": 304.4,
+  "cell": 0.5,
+  "nx": 105,
+  "ny": 121
+ }
+}

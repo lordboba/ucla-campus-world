@@ -1,0 +1,93 @@
+{
+ "id": "way/422876568",
+ "name": "Gardenia Residential Building",
+ "osm_height": 30.7,
+ "osm_levels": 8,
+ "ground": {
+  "median": 137.65,
+  "p5": 131.41,
+  "p95": 145.64
+ },
+ "height": {
+  "p50": 18.64,
+  "p90": 23.04,
+  "p99": 23.36,
+  "max": 25.43
+ },
+ "roof_cover": 0.841,
+ "veg_share_in_footprint": 0.155,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 18.62,
+   "zmax": 20.42,
+   "area": 415.0,
+   "cx": -751.0,
+   "cy": -32.7,
+   "bbox": [
+    -780.6,
+    -726.1,
+    -43.8,
+    -18.8
+   ],
+   "slope_deg": 2.1,
+   "rms": 0.78,
+   "downhill_deg": null
+  },
+  {
+   "z": 18.62,
+   "zmax": 20.42,
+   "area": 235.8,
+   "cx": -805.1,
+   "cy": -17.2,
+   "bbox": [
+    -819.6,
+    -781.1,
+    -21.8,
+    -11.2
+   ],
+   "slope_deg": 0.6,
+   "rms": 0.57,
+   "downhill_deg": null
+  },
+  {
+   "z": 23.04,
+   "zmax": 23.42,
+   "area": 162.5,
+   "cx": -786.3,
+   "cy": -14.5,
+   "bbox": [
+    -796.1,
+    -775.6,
+    -18.8,
+    -10.2
+   ],
+   "slope_deg": 1.4,
+   "rms": 0.44,
+   "downhill_deg": null
+  },
+  {
+   "z": 22.98,
+   "zmax": 23.4,
+   "area": 100.0,
+   "cx": -765.3,
+   "cy": -25.0,
+   "bbox": [
+    -773.1,
+    -757.1,
+    -29.8,
+    -19.2
+   ],
+   "slope_deg": 10.8,
+   "rms": 1.97,
+   "downhill_deg": 61
+  }
+ ],
+ "grid": {
+  "x0": -832.9,
+  "y0": -57.5,
+  "cell": 0.5,
+  "nx": 241,
+  "ny": 121
+ }
+}

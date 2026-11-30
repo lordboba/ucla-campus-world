@@ -1,0 +1,88 @@
+{
+ "score": {
+  "slug": "rieber_vista",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:29",
+  "mae": 1.661,
+  "rmse": 5.887,
+  "within_1m": 0.874,
+  "missing_m2": 112.8,
+  "extra_m2": 1.8,
+  "issues": 4,
+  "issue_m2": 57.3
+ },
+ "issues": [
+  {
+   "id": "rieber_vista#4",
+   "area_m2": 14.0,
+   "err_mean": -13.68,
+   "lidar_h": 13.68,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -744.1,
+    135.1
+   ],
+   "bbox": [
+    -746.6,
+    -741.1,
+    133.8,
+    136.3
+   ]
+  },
+  {
+   "id": "rieber_vista#1",
+   "area_m2": 27.8,
+   "err_mean": -5.83,
+   "lidar_h": 30.4,
+   "model_h": 24.57,
+   "cls": "height",
+   "center": [
+    -750.7,
+    88.5
+   ],
+   "bbox": [
+    -754.6,
+    -747.6,
+    86.3,
+    90.8
+   ]
+  },
+  {
+   "id": "rieber_vista#2",
+   "area_m2": 6.0,
+   "err_mean": -16.83,
+   "lidar_h": 16.83,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -755.7,
+    113.7
+   ],
+   "bbox": [
+    -757.1,
+    -754.6,
+    112.3,
+    114.8
+   ]
+  },
+  {
+   "id": "rieber_vista#3",
+   "area_m2": 9.5,
+   "err_mean": -9.95,
+   "lidar_h": 9.95,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -728.4,
+    122.4
+   ],
+   "bbox": [
+    -729.6,
+    -727.1,
+    120.3,
+    124.3
+   ]
+  }
+ ]
+}

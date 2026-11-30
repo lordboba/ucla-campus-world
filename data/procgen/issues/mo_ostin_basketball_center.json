@@ -1,0 +1,124 @@
+{
+ "score": {
+  "slug": "mo_ostin_basketball_center",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:20",
+  "mae": 2.497,
+  "rmse": 3.59,
+  "within_1m": 0.349,
+  "missing_m2": 74.0,
+  "extra_m2": 106.0,
+  "issues": 6,
+  "issue_m2": 1376.9
+ },
+ "issues": [
+  {
+   "id": "mo_ostin_basketball_center#1",
+   "area_m2": 1244.8,
+   "err_mean": 3.49,
+   "lidar_h": 10.27,
+   "model_h": 13.76,
+   "cls": "height",
+   "center": [
+    -385.8,
+    -175.6
+   ],
+   "bbox": [
+    -422.1,
+    -355.6,
+    -202.1,
+    -154.1
+   ]
+  },
+  {
+   "id": "mo_ostin_basketball_center#6",
+   "area_m2": 91.8,
+   "err_mean": 3.43,
+   "lidar_h": 7.12,
+   "model_h": 10.54,
+   "cls": "height",
+   "center": [
+    -405.8,
+    -157.5
+   ],
+   "bbox": [
+    -425.1,
+    -389.6,
+    -160.1,
+    -155.1
+   ]
+  },
+  {
+   "id": "mo_ostin_basketball_center#5",
+   "area_m2": 7.0,
+   "err_mean": -7.45,
+   "lidar_h": 8.94,
+   "model_h": 1.49,
+   "cls": "height",
+   "center": [
+    -356.8,
+    -172.7
+   ],
+   "bbox": [
+    -357.6,
+    -356.1,
+    -175.1,
+    -170.1
+   ]
+  },
+  {
+   "id": "mo_ostin_basketball_center#3",
+   "area_m2": 17.8,
+   "err_mean": -2.56,
+   "lidar_h": 13.17,
+   "model_h": 10.61,
+   "cls": "height",
+   "center": [
+    -371.2,
+    -180.1
+   ],
+   "bbox": [
+    -374.6,
+    -367.6,
+    -181.6,
+    -178.6
+   ]
+  },
+  {
+   "id": "mo_ostin_basketball_center#2",
+   "area_m2": 9.0,
+   "err_mean": -4.19,
+   "lidar_h": 5.9,
+   "model_h": 1.71,
+   "cls": "height",
+   "center": [
+    -425.1,
+    -180.6
+   ],
+   "bbox": [
+    -427.6,
+    -422.6,
+    -182.1,
+    -178.6
+   ]
+  },
+  {
+   "id": "mo_ostin_basketball_center#4",
+   "area_m2": 6.5,
+   "err_mean": 1.97,
+   "lidar_h": 8.67,
+   "model_h": 10.64,
+   "cls": "height",
+   "center": [
+    -359.0,
+    -176.1
+   ],
+   "bbox": [
+    -360.1,
+    -358.1,
+    -178.1,
+    -173.6
+   ]
+  }
+ ]
+}

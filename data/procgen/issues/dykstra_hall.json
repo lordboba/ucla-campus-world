@@ -1,0 +1,124 @@
+{
+ "score": {
+  "slug": "dykstra_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:04",
+  "mae": 1.781,
+  "rmse": 3.986,
+  "within_1m": 0.506,
+  "missing_m2": 32.8,
+  "extra_m2": 12.0,
+  "issues": 6,
+  "issue_m2": 284.4
+ },
+ "issues": [
+  {
+   "id": "dykstra_hall#3",
+   "area_m2": 87.5,
+   "err_mean": 2.6,
+   "lidar_h": 31.11,
+   "model_h": 33.71,
+   "cls": "height",
+   "center": [
+    -577.5,
+    -106.6
+   ],
+   "bbox": [
+    -589.9,
+    -568.4,
+    -110.0,
+    -103.5
+   ]
+  },
+  {
+   "id": "dykstra_hall#1",
+   "area_m2": 81.2,
+   "err_mean": 2.6,
+   "lidar_h": 31.08,
+   "model_h": 33.68,
+   "cls": "height",
+   "center": [
+    -542.8,
+    -106.8
+   ],
+   "bbox": [
+    -550.4,
+    -533.4,
+    -111.5,
+    -103.5
+   ]
+  },
+  {
+   "id": "dykstra_hall#2",
+   "area_m2": 55.2,
+   "err_mean": 2.6,
+   "lidar_h": 31.11,
+   "model_h": 33.71,
+   "cls": "height",
+   "center": [
+    -598.8,
+    -107.0
+   ],
+   "bbox": [
+    -604.9,
+    -590.9,
+    -110.5,
+    -104.0
+   ]
+  },
+  {
+   "id": "dykstra_hall#4",
+   "area_m2": 46.0,
+   "err_mean": 2.57,
+   "lidar_h": 31.15,
+   "model_h": 33.71,
+   "cls": "height",
+   "center": [
+    -519.4,
+    -106.7
+   ],
+   "bbox": [
+    -526.9,
+    -513.9,
+    -110.0,
+    -104.5
+   ]
+  },
+  {
+   "id": "dykstra_hall#6",
+   "area_m2": 7.0,
+   "err_mean": -7.14,
+   "lidar_h": 7.14,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -562.5,
+    -98.8
+   ],
+   "bbox": [
+    -564.4,
+    -560.9,
+    -100.0,
+    -98.0
+   ]
+  },
+  {
+   "id": "dykstra_hall#5",
+   "area_m2": 7.5,
+   "err_mean": 2.42,
+   "lidar_h": 31.1,
+   "model_h": 33.51,
+   "cls": "height",
+   "center": [
+    -530.8,
+    -105.1
+   ],
+   "bbox": [
+    -532.4,
+    -528.9,
+    -106.5,
+    -103.5
+   ]
+  }
+ ]
+}

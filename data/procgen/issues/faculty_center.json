@@ -1,0 +1,250 @@
+{
+ "score": {
+  "slug": "faculty_center",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:07",
+  "mae": 1.889,
+  "rmse": 2.916,
+  "within_1m": 0.389,
+  "missing_m2": 55.0,
+  "extra_m2": 150.5,
+  "issues": 13,
+  "issue_m2": 1300.5
+ },
+ "issues": [
+  {
+   "id": "faculty_center#6",
+   "area_m2": 394.2,
+   "err_mean": 3.1,
+   "lidar_h": 3.69,
+   "model_h": 6.79,
+   "cls": "height",
+   "center": [
+    438.8,
+    -73.3
+   ],
+   "bbox": [
+    424.1,
+    455.6,
+    -92.6,
+    -53.6
+   ]
+  },
+  {
+   "id": "faculty_center#4",
+   "area_m2": 425.5,
+   "err_mean": 2.16,
+   "lidar_h": 4.4,
+   "model_h": 6.56,
+   "cls": "height",
+   "center": [
+    443.8,
+    -98.6
+   ],
+   "bbox": [
+    423.6,
+    459.6,
+    -115.1,
+    -81.1
+   ]
+  },
+  {
+   "id": "faculty_center#12",
+   "area_m2": 291.0,
+   "err_mean": 2.85,
+   "lidar_h": 4.02,
+   "model_h": 6.86,
+   "cls": "height",
+   "center": [
+    437.9,
+    -35.1
+   ],
+   "bbox": [
+    422.6,
+    448.1,
+    -44.6,
+    -21.6
+   ]
+  },
+  {
+   "id": "faculty_center#11",
+   "area_m2": 41.0,
+   "err_mean": 3.41,
+   "lidar_h": 3.5,
+   "model_h": 6.91,
+   "cls": "height",
+   "center": [
+    439.9,
+    -47.8
+   ],
+   "bbox": [
+    435.6,
+    443.6,
+    -50.6,
+    -45.1
+   ]
+  },
+  {
+   "id": "faculty_center#5",
+   "area_m2": 8.5,
+   "err_mean": -13.78,
+   "lidar_h": 20.84,
+   "model_h": 7.06,
+   "cls": "height",
+   "center": [
+    441.9,
+    -98.3
+   ],
+   "bbox": [
+    440.1,
+    443.6,
+    -99.6,
+    -96.6
+   ]
+  },
+  {
+   "id": "faculty_center#2",
+   "area_m2": 10.5,
+   "err_mean": -11.01,
+   "lidar_h": 11.27,
+   "model_h": 0.26,
+   "cls": "missing_mass",
+   "center": [
+    427.8,
+    -120.0
+   ],
+   "bbox": [
+    426.1,
+    429.6,
+    -122.1,
+    -118.1
+   ]
+  },
+  {
+   "id": "faculty_center#13",
+   "area_m2": 19.2,
+   "err_mean": 4.0,
+   "lidar_h": 0.54,
+   "model_h": 4.53,
+   "cls": "extra_mass",
+   "center": [
+    422.1,
+    -31.9
+   ],
+   "bbox": [
+    421.1,
+    423.6,
+    -36.6,
+    -27.6
+   ]
+  },
+  {
+   "id": "faculty_center#1",
+   "area_m2": 21.8,
+   "err_mean": 2.99,
+   "lidar_h": 2.79,
+   "model_h": 5.78,
+   "cls": "height",
+   "center": [
+    442.1,
+    -121.3
+   ],
+   "bbox": [
+    438.6,
+    446.1,
+    -124.6,
+    -118.6
+   ]
+  },
+  {
+   "id": "faculty_center#9",
+   "area_m2": 9.0,
+   "err_mean": -6.39,
+   "lidar_h": 10.77,
+   "model_h": 4.38,
+   "cls": "height",
+   "center": [
+    457.8,
+    -68.2
+   ],
+   "bbox": [
+    455.6,
+    460.1,
+    -70.1,
+    -66.1
+   ]
+  },
+  {
+   "id": "faculty_center#3",
+   "area_m2": 14.0,
+   "err_mean": -2.29,
+   "lidar_h": 2.43,
+   "model_h": 0.15,
+   "cls": "height",
+   "center": [
+    451.7,
+    -116.8
+   ],
+   "bbox": [
+    450.1,
+    452.6,
+    -120.1,
+    -113.6
+   ]
+  },
+  {
+   "id": "faculty_center#7",
+   "area_m2": 28.5,
+   "err_mean": -0.92,
+   "lidar_h": 2.24,
+   "model_h": 1.32,
+   "cls": "height",
+   "center": [
+    461.2,
+    -85.3
+   ],
+   "bbox": [
+    457.6,
+    463.6,
+    -89.1,
+    -80.6
+   ]
+  },
+  {
+   "id": "faculty_center#8",
+   "area_m2": 11.5,
+   "err_mean": 2.18,
+   "lidar_h": 4.37,
+   "model_h": 6.55,
+   "cls": "height",
+   "center": [
+    421.7,
+    -70.0
+   ],
+   "bbox": [
+    419.1,
+    424.1,
+    -71.6,
+    -68.6
+   ]
+  },
+  {
+   "id": "faculty_center#10",
+   "area_m2": 25.8,
+   "err_mean": 0.6,
+   "lidar_h": 5.26,
+   "model_h": 5.86,
+   "cls": "height",
+   "center": [
+    453.2,
+    -52.1
+   ],
+   "bbox": [
+    450.6,
+    457.1,
+    -55.1,
+    -49.1
+   ]
+  }
+ ]
+}

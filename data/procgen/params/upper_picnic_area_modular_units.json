@@ -1,0 +1,78 @@
+{
+ "osm": "way/422876654",
+ "name": "Upper Picnic Area Modular Units",
+ "slug": "upper_picnic_area_modular_units",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 4.54,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 6.12,
+   "evidence": {
+    "area": 217.0,
+    "base": 4.12,
+    "pitched_frac": 0.22,
+    "parapet": null
+   },
+   "poly": [
+    [
+     -751.4,
+     496.3
+    ],
+    [
+     -765.1,
+     510.6
+    ],
+    [
+     -773.0,
+     503.1
+    ],
+    [
+     -759.4,
+     488.7
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   -759.4,
+   488.7
+  ],
+  [
+   -751.4,
+   496.3
+  ],
+  [
+   -765.1,
+   510.6
+  ],
+  [
+   -773,
+   503.1
+  ]
+ ],
+ "shift": [
+  0.5,
+  0.0
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 4.5,
+  "lidar_height": {
+   "p50": 4.14,
+   "p90": 4.29,
+   "p99": 6.51,
+   "max": 7.04
+  },
+  "ground": {
+   "median": 163.65,
+   "p5": 162.98,
+   "p95": 164.28
+  }
+ }
+}

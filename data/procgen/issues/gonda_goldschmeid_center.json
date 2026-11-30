@@ -1,0 +1,124 @@
+{
+ "score": {
+  "slug": "gonda_goldschmeid_center",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:10",
+  "mae": 2.302,
+  "rmse": 6.182,
+  "within_1m": 0.621,
+  "missing_m2": 134.2,
+  "extra_m2": 0.2,
+  "issues": 6,
+  "issue_m2": 327.3
+ },
+ "issues": [
+  {
+   "id": "gonda_goldschmeid_center#2",
+   "area_m2": 105.2,
+   "err_mean": -5.81,
+   "lidar_h": 17.5,
+   "model_h": 11.69,
+   "cls": "height",
+   "center": [
+    -54.1,
+    -414.0
+   ],
+   "bbox": [
+    -57.3,
+    -50.3,
+    -431.9,
+    -395.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#4",
+   "area_m2": 140.2,
+   "err_mean": 3.78,
+   "lidar_h": 41.77,
+   "model_h": 45.55,
+   "cls": "height",
+   "center": [
+    -63.8,
+    -389.5
+   ],
+   "bbox": [
+    -68.8,
+    -57.3,
+    -400.4,
+    -377.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#1",
+   "area_m2": 14.2,
+   "err_mean": -10.71,
+   "lidar_h": 28.49,
+   "model_h": 17.78,
+   "cls": "height",
+   "center": [
+    -69.3,
+    -432.5
+   ],
+   "bbox": [
+    -73.3,
+    -65.3,
+    -433.4,
+    -431.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#5",
+   "area_m2": 47.2,
+   "err_mean": 0.57,
+   "lidar_h": 11.4,
+   "model_h": 11.97,
+   "cls": "height",
+   "center": [
+    -55.1,
+    -374.6
+   ],
+   "bbox": [
+    -62.8,
+    -49.3,
+    -379.9,
+    -371.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#6",
+   "area_m2": 10.5,
+   "err_mean": 1.81,
+   "lidar_h": 29.22,
+   "model_h": 31.03,
+   "cls": "height",
+   "center": [
+    -67.4,
+    -374.1
+   ],
+   "bbox": [
+    -70.8,
+    -64.8,
+    -375.4,
+    -373.4
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#3",
+   "area_m2": 10.0,
+   "err_mean": 1.87,
+   "lidar_h": 43.78,
+   "model_h": 45.65,
+   "cls": "height",
+   "center": [
+    -67.3,
+    -403.8
+   ],
+   "bbox": [
+    -69.8,
+    -65.3,
+    -405.4,
+    -402.9
+   ]
+  }
+ ]
+}

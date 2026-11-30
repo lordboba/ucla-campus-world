@@ -1,0 +1,286 @@
+{
+ "score": {
+  "slug": "magnolia_court",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:22",
+  "mae": 2.123,
+  "rmse": 3.367,
+  "within_1m": 0.482,
+  "missing_m2": 91.0,
+  "extra_m2": 17.0,
+  "issues": 15,
+  "issue_m2": 1007.0
+ },
+ "issues": [
+  {
+   "id": "magnolia_court#6",
+   "area_m2": 265.5,
+   "err_mean": 3.13,
+   "lidar_h": 13.24,
+   "model_h": 16.37,
+   "cls": "height",
+   "center": [
+    -587.6,
+    -803.2
+   ],
+   "bbox": [
+    -601.1,
+    -575.1,
+    -819.0,
+    -787.0
+   ]
+  },
+  {
+   "id": "magnolia_court#2",
+   "area_m2": 127.8,
+   "err_mean": 5.45,
+   "lidar_h": 7.81,
+   "model_h": 13.26,
+   "cls": "height",
+   "center": [
+    -592.0,
+    -831.1
+   ],
+   "bbox": [
+    -605.6,
+    -581.1,
+    -839.0,
+    -823.0
+   ]
+  },
+  {
+   "id": "magnolia_court#11",
+   "area_m2": 188.8,
+   "err_mean": 3.09,
+   "lidar_h": 13.35,
+   "model_h": 16.44,
+   "cls": "height",
+   "center": [
+    -620.2,
+    -788.4
+   ],
+   "bbox": [
+    -632.6,
+    -605.1,
+    -799.0,
+    -779.0
+   ]
+  },
+  {
+   "id": "magnolia_court#12",
+   "area_m2": 53.0,
+   "err_mean": 5.39,
+   "lidar_h": 3.54,
+   "model_h": 8.93,
+   "cls": "height",
+   "center": [
+    -586.5,
+    -789.5
+   ],
+   "bbox": [
+    -592.1,
+    -581.1,
+    -796.5,
+    -783.0
+   ]
+  },
+  {
+   "id": "magnolia_court#3",
+   "area_m2": 105.5,
+   "err_mean": -2.7,
+   "lidar_h": 4.06,
+   "model_h": 1.36,
+   "cls": "height",
+   "center": [
+    -608.4,
+    -825.5
+   ],
+   "bbox": [
+    -622.1,
+    -591.1,
+    -832.0,
+    -819.5
+   ]
+  },
+  {
+   "id": "magnolia_court#5",
+   "area_m2": 66.8,
+   "err_mean": 2.45,
+   "lidar_h": 6.81,
+   "model_h": 9.26,
+   "cls": "height",
+   "center": [
+    -619.9,
+    -812.5
+   ],
+   "bbox": [
+    -629.6,
+    -612.1,
+    -819.0,
+    -806.5
+   ]
+  },
+  {
+   "id": "magnolia_court#4",
+   "area_m2": 15.8,
+   "err_mean": 7.09,
+   "lidar_h": 6.59,
+   "model_h": 13.68,
+   "cls": "height",
+   "center": [
+    -576.0,
+    -826.1
+   ],
+   "bbox": [
+    -579.1,
+    -572.6,
+    -828.5,
+    -824.0
+   ]
+  },
+  {
+   "id": "magnolia_court#1",
+   "area_m2": 33.2,
+   "err_mean": 3.19,
+   "lidar_h": 1.5,
+   "model_h": 4.68,
+   "cls": "height",
+   "center": [
+    -608.6,
+    -844.8
+   ],
+   "bbox": [
+    -612.1,
+    -605.1,
+    -848.5,
+    -841.0
+   ]
+  },
+  {
+   "id": "magnolia_court#7",
+   "area_m2": 12.8,
+   "err_mean": 5.96,
+   "lidar_h": 2.32,
+   "model_h": 8.29,
+   "cls": "height",
+   "center": [
+    -592.5,
+    -814.1
+   ],
+   "bbox": [
+    -594.1,
+    -590.6,
+    -817.5,
+    -811.0
+   ]
+  },
+  {
+   "id": "magnolia_court#13",
+   "area_m2": 6.0,
+   "err_mean": 11.91,
+   "lidar_h": 2.88,
+   "model_h": 14.79,
+   "cls": "height",
+   "center": [
+    -611.5,
+    -789.2
+   ],
+   "bbox": [
+    -612.6,
+    -610.1,
+    -791.0,
+    -788.0
+   ]
+  },
+  {
+   "id": "magnolia_court#10",
+   "area_m2": 18.0,
+   "err_mean": 3.6,
+   "lidar_h": 7.49,
+   "model_h": 11.1,
+   "cls": "height",
+   "center": [
+    -637.6,
+    -803.4
+   ],
+   "bbox": [
+    -641.1,
+    -633.1,
+    -805.5,
+    -801.5
+   ]
+  },
+  {
+   "id": "magnolia_court#14",
+   "area_m2": 10.5,
+   "err_mean": 2.44,
+   "lidar_h": 10.97,
+   "model_h": 13.41,
+   "cls": "height",
+   "center": [
+    -603.8,
+    -778.9
+   ],
+   "bbox": [
+    -605.1,
+    -602.1,
+    -782.0,
+    -776.0
+   ]
+  },
+  {
+   "id": "magnolia_court#9",
+   "area_m2": 81.0,
+   "err_mean": -0.18,
+   "lidar_h": 2.98,
+   "model_h": 2.8,
+   "cls": "height",
+   "center": [
+    -610.7,
+    -799.2
+   ],
+   "bbox": [
+    -624.1,
+    -597.6,
+    -808.0,
+    -790.5
+   ]
+  },
+  {
+   "id": "magnolia_court#8",
+   "area_m2": 6.8,
+   "err_mean": 2.08,
+   "lidar_h": 5.5,
+   "model_h": 7.58,
+   "cls": "height",
+   "center": [
+    -571.5,
+    -810.2
+   ],
+   "bbox": [
+    -573.1,
+    -570.1,
+    -811.5,
+    -809.0
+   ]
+  },
+  {
+   "id": "magnolia_court#15",
+   "area_m2": 15.5,
+   "err_mean": 0.86,
+   "lidar_h": 2.2,
+   "model_h": 3.06,
+   "cls": "height",
+   "center": [
+    -608.4,
+    -770.2
+   ],
+   "bbox": [
+    -612.1,
+    -604.6,
+    -772.0,
+    -768.5
+   ]
+  }
+ ]
+}

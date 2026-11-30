@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "physics_astronomy_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:28",
+  "mae": 1.067,
+  "rmse": 2.564,
+  "within_1m": 0.85,
+  "missing_m2": 52.0,
+  "extra_m2": 11.5,
+  "issues": 5,
+  "issue_m2": 99.5
+ },
+ "issues": [
+  {
+   "id": "physics_astronomy_building#4",
+   "area_m2": 9.5,
+   "err_mean": -17.12,
+   "lidar_h": 17.12,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    246.5,
+    -38.5
+   ],
+   "bbox": [
+    245.2,
+    247.8,
+    -40.0,
+    -37.0
+   ]
+  },
+  {
+   "id": "physics_astronomy_building#3",
+   "area_m2": 51.0,
+   "err_mean": 2.38,
+   "lidar_h": 21.66,
+   "model_h": 24.05,
+   "cls": "height",
+   "center": [
+    213.8,
+    -36.3
+   ],
+   "bbox": [
+    211.8,
+    216.2,
+    -42.0,
+    -29.0
+   ]
+  },
+  {
+   "id": "physics_astronomy_building#5",
+   "area_m2": 14.0,
+   "err_mean": -2.16,
+   "lidar_h": 23.0,
+   "model_h": 20.84,
+   "cls": "height",
+   "center": [
+    209.3,
+    -11.6
+   ],
+   "bbox": [
+    206.8,
+    212.2,
+    -13.5,
+    -10.5
+   ]
+  },
+  {
+   "id": "physics_astronomy_building#2",
+   "area_m2": 10.0,
+   "err_mean": -2.45,
+   "lidar_h": 2.45,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    247.0,
+    -52.5
+   ],
+   "bbox": [
+    246.2,
+    247.8,
+    -55.5,
+    -49.5
+   ]
+  },
+  {
+   "id": "physics_astronomy_building#1",
+   "area_m2": 15.0,
+   "err_mean": 0.34,
+   "lidar_h": 20.4,
+   "model_h": 20.75,
+   "cls": "height",
+   "center": [
+    209.2,
+    -55.8
+   ],
+   "bbox": [
+    206.2,
+    212.2,
+    -57.0,
+    -53.5
+   ]
+  }
+ ]
+}

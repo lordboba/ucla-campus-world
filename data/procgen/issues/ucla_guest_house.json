@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "ucla_guest_house",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:39",
+  "mae": 1.53,
+  "rmse": 2.688,
+  "within_1m": 0.506,
+  "missing_m2": 48.0,
+  "extra_m2": 1.2,
+  "issues": 5,
+  "issue_m2": 216.5
+ },
+ "issues": [
+  {
+   "id": "ucla_guest_house#3",
+   "area_m2": 96.5,
+   "err_mean": 2.88,
+   "lidar_h": 8.68,
+   "model_h": 11.56,
+   "cls": "height",
+   "center": [
+    515.4,
+    400.1
+   ],
+   "bbox": [
+    509.1,
+    522.0,
+    394.2,
+    407.2
+   ]
+  },
+  {
+   "id": "ucla_guest_house#4",
+   "area_m2": 48.8,
+   "err_mean": 2.57,
+   "lidar_h": 8.78,
+   "model_h": 11.35,
+   "cls": "height",
+   "center": [
+    509.2,
+    417.0
+   ],
+   "bbox": [
+    504.6,
+    512.5,
+    412.8,
+    421.8
+   ]
+  },
+  {
+   "id": "ucla_guest_house#1",
+   "area_m2": 35.0,
+   "err_mean": 2.34,
+   "lidar_h": 8.67,
+   "model_h": 11.01,
+   "cls": "height",
+   "center": [
+    507.7,
+    381.4
+   ],
+   "bbox": [
+    505.1,
+    510.6,
+    375.8,
+    387.2
+   ]
+  },
+  {
+   "id": "ucla_guest_house#5",
+   "area_m2": 26.0,
+   "err_mean": 1.36,
+   "lidar_h": 9.3,
+   "model_h": 10.67,
+   "cls": "height",
+   "center": [
+    496.3,
+    420.1
+   ],
+   "bbox": [
+    493.1,
+    499.1,
+    416.8,
+    423.2
+   ]
+  },
+  {
+   "id": "ucla_guest_house#2",
+   "area_m2": 10.2,
+   "err_mean": 1.92,
+   "lidar_h": 8.87,
+   "model_h": 10.79,
+   "cls": "height",
+   "center": [
+    522.2,
+    380.3
+   ],
+   "bbox": [
+    520.5,
+    523.5,
+    378.2,
+    382.8
+   ]
+  }
+ ]
+}

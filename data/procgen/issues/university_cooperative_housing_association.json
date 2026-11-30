@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "university_cooperative_housing_association",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:39",
+  "mae": 1.908,
+  "rmse": 5.202,
+  "within_1m": 0.734,
+  "missing_m2": 86.8,
+  "extra_m2": 1.8,
+  "issues": 5,
+  "issue_m2": 100.5
+ },
+ "issues": [
+  {
+   "id": "university_cooperative_housing_association#4",
+   "area_m2": 7.5,
+   "err_mean": 18.57,
+   "lidar_h": 5.71,
+   "model_h": 24.27,
+   "cls": "height",
+   "center": [
+    -615.7,
+    -255.6
+   ],
+   "bbox": [
+    -617.9,
+    -613.9,
+    -257.1,
+    -254.1
+   ]
+  },
+  {
+   "id": "university_cooperative_housing_association#3",
+   "area_m2": 57.8,
+   "err_mean": -0.84,
+   "lidar_h": 4.82,
+   "model_h": 3.98,
+   "cls": "height",
+   "center": [
+    -632.9,
+    -251.9
+   ],
+   "bbox": [
+    -638.4,
+    -627.4,
+    -260.6,
+    -243.6
+   ]
+  },
+  {
+   "id": "university_cooperative_housing_association#2",
+   "area_m2": 16.2,
+   "err_mean": -2.44,
+   "lidar_h": 26.53,
+   "model_h": 24.09,
+   "cls": "height",
+   "center": [
+    -622.6,
+    -262.7
+   ],
+   "bbox": [
+    -624.9,
+    -620.4,
+    -265.1,
+    -260.1
+   ]
+  },
+  {
+   "id": "university_cooperative_housing_association#1",
+   "area_m2": 7.8,
+   "err_mean": -2.73,
+   "lidar_h": 4.32,
+   "model_h": 1.59,
+   "cls": "height",
+   "center": [
+    -631.9,
+    -273.1
+   ],
+   "bbox": [
+    -633.9,
+    -629.9,
+    -274.1,
+    -271.6
+   ]
+  },
+  {
+   "id": "university_cooperative_housing_association#5",
+   "area_m2": 11.2,
+   "err_mean": 1.79,
+   "lidar_h": 26.81,
+   "model_h": 28.6,
+   "cls": "height",
+   "center": [
+    -610.9,
+    -252.0
+   ],
+   "bbox": [
+    -612.9,
+    -608.9,
+    -254.1,
+    -250.1
+   ]
+  }
+ ]
+}

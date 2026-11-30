@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LANDMARKS, landmarkById, landmarkFromManifest, landmarksFor, rampHeight, type Ramp } from '../src/world/landmarks.ts';
+import { LANDMARKS, NEAR_IN, NEAR_OUT, landmarkById, landmarkFromManifest, landmarksFor, lodWantsNear, rampHeight, type Ramp } from '../src/world/landmarks.ts';
 
 const POWELL_ID = 'way/422876626';
 
@@ -46,6 +46,29 @@ describe('Powell entrance stair (from its manifest)', () => {
       const y = ground(168, z) ?? 0;
       expect(Math.abs(y - prev)).toBeLessThan(0.55);
       prev = y;
+    }
+  });
+});
+
+describe('distance LOD for generated buildings', () => {
+  const lm = { center: [100, 0] as [number, number], radius: 20 };
+  it('loads full detail inside NEAR_IN of the edge and drops it beyond NEAR_OUT', () => {
+    expect(lodWantsNear(lm, 100 + 20 + NEAR_IN - 1, 0, false)).toBe(true);
+    expect(lodWantsNear(lm, 100 + 20 + NEAR_IN + 1, 0, false)).toBe(false);
+    expect(lodWantsNear(lm, 100 + 20 + NEAR_OUT + 1, 0, true)).toBe(false);
+  });
+  it('keeps the current level between the two distances (no reload churn)', () => {
+    const mid = 100 + 20 + (NEAR_IN + NEAR_OUT) / 2;
+    expect(lodWantsNear(lm, mid, 0, true)).toBe(true);
+    expect(lodWantsNear(lm, mid, 0, false)).toBe(false);
+  });
+  it('treats landmarks without a centre (hand-built ones) as always near', () => {
+    expect(lodWantsNear({}, 5000, 5000, false)).toBe(true);
+  });
+  it('gives every generated manifest a light far model next to its full one', () => {
+    for (const l of LANDMARKS.filter((x) => x.farUrl)) {
+      expect(l.farUrl).toMatch(/^models\/.+_far\.glb$/);
+      expect(l.center).toHaveLength(2);
     }
   });
 });

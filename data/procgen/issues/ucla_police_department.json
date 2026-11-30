@@ -1,0 +1,142 @@
+{
+ "score": {
+  "slug": "ucla_police_department",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:38",
+  "mae": 0.975,
+  "rmse": 2.275,
+  "within_1m": 0.776,
+  "missing_m2": 76.8,
+  "extra_m2": 1.5,
+  "issues": 7,
+  "issue_m2": 114.0
+ },
+ "issues": [
+  {
+   "id": "ucla_police_department#5",
+   "area_m2": 62.8,
+   "err_mean": 3.36,
+   "lidar_h": 10.6,
+   "model_h": 13.96,
+   "cls": "height",
+   "center": [
+    -125.8,
+    -393.6
+   ],
+   "bbox": [
+    -131.2,
+    -119.7,
+    -399.1,
+    -389.1
+   ]
+  },
+  {
+   "id": "ucla_police_department#6",
+   "area_m2": 6.5,
+   "err_mean": -9.99,
+   "lidar_h": 9.99,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -116.3,
+    -384.9
+   ],
+   "bbox": [
+    -117.2,
+    -115.7,
+    -387.1,
+    -382.6
+   ]
+  },
+  {
+   "id": "ucla_police_department#2",
+   "area_m2": 11.8,
+   "err_mean": -3.43,
+   "lidar_h": 3.43,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -144.2,
+    -412.5
+   ],
+   "bbox": [
+    -145.2,
+    -143.2,
+    -416.6,
+    -408.6
+   ]
+  },
+  {
+   "id": "ucla_police_department#4",
+   "area_m2": 10.2,
+   "err_mean": 2.45,
+   "lidar_h": 9.47,
+   "model_h": 11.93,
+   "cls": "height",
+   "center": [
+    -123.7,
+    -405.2
+   ],
+   "bbox": [
+    -125.2,
+    -121.7,
+    -407.1,
+    -403.6
+   ]
+  },
+  {
+   "id": "ucla_police_department#3",
+   "area_m2": 8.0,
+   "err_mean": 3.02,
+   "lidar_h": 9.83,
+   "model_h": 12.85,
+   "cls": "height",
+   "center": [
+    -121.7,
+    -408.8
+   ],
+   "bbox": [
+    -123.7,
+    -120.2,
+    -410.1,
+    -407.1
+   ]
+  },
+  {
+   "id": "ucla_police_department#7",
+   "area_m2": 7.2,
+   "err_mean": -2.89,
+   "lidar_h": 3.57,
+   "model_h": 0.68,
+   "cls": "missing_mass",
+   "center": [
+    -120.2,
+    -379.3
+   ],
+   "bbox": [
+    -122.2,
+    -118.7,
+    -380.6,
+    -378.1
+   ]
+  },
+  {
+   "id": "ucla_police_department#1",
+   "area_m2": 7.5,
+   "err_mean": -2.37,
+   "lidar_h": 2.37,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -141.4,
+    -421.7
+   ],
+   "bbox": [
+    -142.7,
+    -140.2,
+    -423.6,
+    -420.1
+   ]
+  }
+ ]
+}

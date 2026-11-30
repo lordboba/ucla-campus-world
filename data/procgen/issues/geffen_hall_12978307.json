@@ -1,0 +1,160 @@
+{
+ "score": {
+  "slug": "geffen_hall_12978307",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:09",
+  "mae": 2.36,
+  "rmse": 4.115,
+  "within_1m": 0.531,
+  "missing_m2": 94.2,
+  "extra_m2": 3.5,
+  "issues": 8,
+  "issue_m2": 386.7
+ },
+ "issues": [
+  {
+   "id": "geffen_hall_12978307#3",
+   "area_m2": 248.2,
+   "err_mean": 4.43,
+   "lidar_h": 18.25,
+   "model_h": 22.68,
+   "cls": "height",
+   "center": [
+    181.1,
+    -716.1
+   ],
+   "bbox": [
+    175.2,
+    185.2,
+    -732.6,
+    -700.6
+   ]
+  },
+  {
+   "id": "geffen_hall_12978307#7",
+   "area_m2": 39.2,
+   "err_mean": -3.35,
+   "lidar_h": 5.41,
+   "model_h": 2.07,
+   "cls": "height",
+   "center": [
+    190.0,
+    -697.5
+   ],
+   "bbox": [
+    183.2,
+    195.7,
+    -701.1,
+    -695.6
+   ]
+  },
+  {
+   "id": "geffen_hall_12978307#4",
+   "area_m2": 23.8,
+   "err_mean": 4.73,
+   "lidar_h": 12.39,
+   "model_h": 17.12,
+   "cls": "height",
+   "center": [
+    171.4,
+    -725.2
+   ],
+   "bbox": [
+    169.7,
+    173.2,
+    -730.6,
+    -720.6
+   ]
+  },
+  {
+   "id": "geffen_hall_12978307#1",
+   "area_m2": 41.8,
+   "err_mean": 2.63,
+   "lidar_h": 16.47,
+   "model_h": 19.1,
+   "cls": "height",
+   "center": [
+    178.7,
+    -738.3
+   ],
+   "bbox": [
+    174.7,
+    182.7,
+    -741.1,
+    -734.1
+   ]
+  },
+  {
+   "id": "geffen_hall_12978307#5",
+   "area_m2": 7.0,
+   "err_mean": 7.42,
+   "lidar_h": 12.74,
+   "model_h": 20.15,
+   "cls": "height",
+   "center": [
+    172.0,
+    -717.8
+   ],
+   "bbox": [
+    171.2,
+    173.2,
+    -719.6,
+    -716.1
+   ]
+  },
+  {
+   "id": "geffen_hall_12978307#6",
+   "area_m2": 6.2,
+   "err_mean": -8.21,
+   "lidar_h": 8.21,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    192.0,
+    -716.5
+   ],
+   "bbox": [
+    190.7,
+    193.2,
+    -717.6,
+    -715.1
+   ]
+  },
+  {
+   "id": "geffen_hall_12978307#8",
+   "area_m2": 7.0,
+   "err_mean": -6.93,
+   "lidar_h": 7.64,
+   "model_h": 0.71,
+   "cls": "missing_mass",
+   "center": [
+    174.2,
+    -697.4
+   ],
+   "bbox": [
+    172.7,
+    175.7,
+    -698.6,
+    -696.1
+   ]
+  },
+  {
+   "id": "geffen_hall_12978307#2",
+   "area_m2": 13.5,
+   "err_mean": 0.05,
+   "lidar_h": 12.11,
+   "model_h": 12.16,
+   "cls": "height",
+   "center": [
+    171.0,
+    -734.9
+   ],
+   "bbox": [
+    170.2,
+    172.7,
+    -738.1,
+    -731.6
+   ]
+  }
+ ]
+}

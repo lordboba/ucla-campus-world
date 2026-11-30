@@ -1,0 +1,34 @@
+{
+ "score": {
+  "slug": "ucla_botanical_garden_shadehouse_north",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:37",
+  "mae": 0.704,
+  "rmse": 1.067,
+  "within_1m": 0.701,
+  "missing_m2": 0.8,
+  "extra_m2": 7.8,
+  "issues": 1,
+  "issue_m2": 6.8
+ },
+ "issues": [
+  {
+   "id": "ucla_botanical_garden_shadehouse_north#1",
+   "area_m2": 6.8,
+   "err_mean": 1.97,
+   "lidar_h": 0.14,
+   "model_h": 2.11,
+   "cls": "height",
+   "center": [
+    325.8,
+    -547.4
+   ],
+   "bbox": [
+    323.9,
+    327.9,
+    -549.0,
+    -546.0
+   ]
+  }
+ ]
+}

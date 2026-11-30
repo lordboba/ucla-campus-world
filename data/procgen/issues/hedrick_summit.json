@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "hedrick_summit",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:12",
+  "mae": 1.55,
+  "rmse": 5.249,
+  "within_1m": 0.835,
+  "missing_m2": 152.5,
+  "extra_m2": 4.5,
+  "issues": 5,
+  "issue_m2": 98.1
+ },
+ "issues": [
+  {
+   "id": "hedrick_summit#1",
+   "area_m2": 33.0,
+   "err_mean": 16.6,
+   "lidar_h": 5.82,
+   "model_h": 22.42,
+   "cls": "height",
+   "center": [
+    -805.8,
+    315.7
+   ],
+   "bbox": [
+    -811.2,
+    -801.2,
+    313.9,
+    317.9
+   ]
+  },
+  {
+   "id": "hedrick_summit#3",
+   "area_m2": 22.8,
+   "err_mean": 17.49,
+   "lidar_h": 7.64,
+   "model_h": 25.13,
+   "cls": "height",
+   "center": [
+    -815.5,
+    338.1
+   ],
+   "bbox": [
+    -818.8,
+    -812.8,
+    335.9,
+    340.4
+   ]
+  },
+  {
+   "id": "hedrick_summit#2",
+   "area_m2": 24.8,
+   "err_mean": 4.45,
+   "lidar_h": 26.84,
+   "model_h": 31.29,
+   "cls": "height",
+   "center": [
+    -825.0,
+    327.0
+   ],
+   "bbox": [
+    -825.8,
+    -824.2,
+    319.9,
+    333.4
+   ]
+  },
+  {
+   "id": "hedrick_summit#4",
+   "area_m2": 11.5,
+   "err_mean": -1.62,
+   "lidar_h": 8.15,
+   "model_h": 6.53,
+   "cls": "height",
+   "center": [
+    -768.9,
+    336.6
+   ],
+   "bbox": [
+    -772.2,
+    -765.2,
+    335.9,
+    337.9
+   ]
+  },
+  {
+   "id": "hedrick_summit#5",
+   "area_m2": 6.0,
+   "err_mean": -2.35,
+   "lidar_h": 2.35,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -762.3,
+    338.3
+   ],
+   "bbox": [
+    -764.2,
+    -760.8,
+    336.9,
+    338.9
+   ]
+  }
+ ]
+}

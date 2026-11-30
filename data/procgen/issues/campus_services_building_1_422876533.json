@@ -1,0 +1,15 @@
+{
+ "score": {
+  "slug": "campus_services_building_1_422876533",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:06:56",
+  "mae": 0.545,
+  "rmse": 1.514,
+  "within_1m": 0.921,
+  "missing_m2": 18.5,
+  "extra_m2": 0.0,
+  "issues": 0,
+  "issue_m2": 0
+ },
+ "issues": []
+}

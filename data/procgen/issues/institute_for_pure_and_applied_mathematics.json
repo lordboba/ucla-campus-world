@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "institute_for_pure_and_applied_mathematics",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:13",
+  "mae": 0.641,
+  "rmse": 2.197,
+  "within_1m": 0.846,
+  "missing_m2": 47.8,
+  "extra_m2": 2.0,
+  "issues": 5,
+  "issue_m2": 50.0
+ },
+ "issues": [
+  {
+   "id": "institute_for_pure_and_applied_mathematics#2",
+   "area_m2": 7.2,
+   "err_mean": -10.53,
+   "lidar_h": 13.94,
+   "model_h": 3.41,
+   "cls": "height",
+   "center": [
+    206.7,
+    -104.6
+   ],
+   "bbox": [
+    204.9,
+    208.4,
+    -106.7,
+    -102.7
+   ]
+  },
+  {
+   "id": "institute_for_pure_and_applied_mathematics#1",
+   "area_m2": 12.0,
+   "err_mean": -5.38,
+   "lidar_h": 5.74,
+   "model_h": 0.37,
+   "cls": "missing_mass",
+   "center": [
+    186.9,
+    -108.9
+   ],
+   "bbox": [
+    183.9,
+    189.4,
+    -110.2,
+    -107.2
+   ]
+  },
+  {
+   "id": "institute_for_pure_and_applied_mathematics#4",
+   "area_m2": 13.8,
+   "err_mean": 2.06,
+   "lidar_h": 3.69,
+   "model_h": 5.75,
+   "cls": "height",
+   "center": [
+    186.5,
+    -93.3
+   ],
+   "bbox": [
+    184.9,
+    187.9,
+    -96.2,
+    -91.2
+   ]
+  },
+  {
+   "id": "institute_for_pure_and_applied_mathematics#3",
+   "area_m2": 10.5,
+   "err_mean": 2.01,
+   "lidar_h": 3.43,
+   "model_h": 5.44,
+   "cls": "height",
+   "center": [
+    186.3,
+    -102.9
+   ],
+   "bbox": [
+    184.4,
+    187.9,
+    -104.2,
+    -101.7
+   ]
+  },
+  {
+   "id": "institute_for_pure_and_applied_mathematics#5",
+   "area_m2": 6.5,
+   "err_mean": -0.87,
+   "lidar_h": 5.03,
+   "model_h": 4.16,
+   "cls": "height",
+   "center": [
+    191.1,
+    -75.4
+   ],
+   "bbox": [
+    188.9,
+    192.9,
+    -76.7,
+    -74.2
+   ]
+  }
+ ]
+}

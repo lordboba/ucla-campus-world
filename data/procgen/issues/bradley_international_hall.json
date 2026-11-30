@@ -1,0 +1,304 @@
+{
+ "score": {
+  "slug": "bradley_international_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:06:54",
+  "mae": 1.662,
+  "rmse": 3.158,
+  "within_1m": 0.655,
+  "missing_m2": 216.8,
+  "extra_m2": 12.8,
+  "issues": 16,
+  "issue_m2": 712.4
+ },
+ "issues": [
+  {
+   "id": "bradley_international_hall#13",
+   "area_m2": 103.2,
+   "err_mean": -6.75,
+   "lidar_h": 6.84,
+   "model_h": 0.09,
+   "cls": "missing_mass",
+   "center": [
+    -495.2,
+    -138.6
+   ],
+   "bbox": [
+    -498.6,
+    -489.1,
+    -155.7,
+    -122.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#7",
+   "area_m2": 177.2,
+   "err_mean": -3.83,
+   "lidar_h": 9.63,
+   "model_h": 5.8,
+   "cls": "height",
+   "center": [
+    -466.7,
+    -166.2
+   ],
+   "bbox": [
+    -480.1,
+    -457.6,
+    -174.7,
+    -151.2
+   ]
+  },
+  {
+   "id": "bradley_international_hall#4",
+   "area_m2": 29.2,
+   "err_mean": 4.3,
+   "lidar_h": 6.77,
+   "model_h": 11.07,
+   "cls": "height",
+   "center": [
+    -523.2,
+    -179.1
+   ],
+   "bbox": [
+    -528.6,
+    -514.6,
+    -181.2,
+    -176.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#3",
+   "area_m2": 7.5,
+   "err_mean": 7.68,
+   "lidar_h": 1.83,
+   "model_h": 9.51,
+   "cls": "height",
+   "center": [
+    -536.0,
+    -180.4
+   ],
+   "bbox": [
+    -538.1,
+    -534.1,
+    -181.2,
+    -179.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#8",
+   "area_m2": 11.0,
+   "err_mean": 4.23,
+   "lidar_h": 6.1,
+   "model_h": 10.33,
+   "cls": "height",
+   "center": [
+    -481.9,
+    -165.6
+   ],
+   "bbox": [
+    -485.6,
+    -478.1,
+    -166.2,
+    -165.2
+   ]
+  },
+  {
+   "id": "bradley_international_hall#10",
+   "area_m2": 9.8,
+   "err_mean": 3.12,
+   "lidar_h": 12.59,
+   "model_h": 15.71,
+   "cls": "height",
+   "center": [
+    -479.5,
+    -162.5
+   ],
+   "bbox": [
+    -481.6,
+    -477.6,
+    -163.7,
+    -161.2
+   ]
+  },
+  {
+   "id": "bradley_international_hall#16",
+   "area_m2": 7.5,
+   "err_mean": -4.02,
+   "lidar_h": 4.02,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -470.7,
+    -123.7
+   ],
+   "bbox": [
+    -472.1,
+    -469.1,
+    -125.2,
+    -122.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#15",
+   "area_m2": 12.0,
+   "err_mean": -2.11,
+   "lidar_h": 14.68,
+   "model_h": 12.57,
+   "cls": "height",
+   "center": [
+    -477.6,
+    -149.1
+   ],
+   "bbox": [
+    -480.1,
+    -474.1,
+    -150.2,
+    -147.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#11",
+   "area_m2": 6.5,
+   "err_mean": 2.84,
+   "lidar_h": 12.81,
+   "model_h": 15.65,
+   "cls": "height",
+   "center": [
+    -473.1,
+    -162.8
+   ],
+   "bbox": [
+    -474.6,
+    -471.1,
+    -163.7,
+    -161.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#14",
+   "area_m2": 8.0,
+   "err_mean": -2.08,
+   "lidar_h": 14.65,
+   "model_h": 12.57,
+   "cls": "height",
+   "center": [
+    -478.5,
+    -154.5
+   ],
+   "bbox": [
+    -480.1,
+    -476.6,
+    -155.7,
+    -153.2
+   ]
+  },
+  {
+   "id": "bradley_international_hall#9",
+   "area_m2": 7.0,
+   "err_mean": 2.23,
+   "lidar_h": 13.1,
+   "model_h": 15.33,
+   "cls": "height",
+   "center": [
+    -489.9,
+    -162.1
+   ],
+   "bbox": [
+    -492.1,
+    -488.6,
+    -163.7,
+    -160.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#1",
+   "area_m2": 299.8,
+   "err_mean": 0.05,
+   "lidar_h": 9.91,
+   "model_h": 9.96,
+   "cls": "height",
+   "center": [
+    -490.9,
+    -183.1
+   ],
+   "bbox": [
+    -525.1,
+    -474.1,
+    -191.2,
+    -174.2
+   ]
+  },
+  {
+   "id": "bradley_international_hall#5",
+   "area_m2": 6.2,
+   "err_mean": -1.84,
+   "lidar_h": 9.32,
+   "model_h": 7.48,
+   "cls": "height",
+   "center": [
+    -494.6,
+    -176.6
+   ],
+   "bbox": [
+    -495.6,
+    -493.6,
+    -178.2,
+    -174.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#6",
+   "area_m2": 7.2,
+   "err_mean": 1.31,
+   "lidar_h": 2.41,
+   "model_h": 3.73,
+   "cls": "height",
+   "center": [
+    -527.7,
+    -173.7
+   ],
+   "bbox": [
+    -528.6,
+    -526.1,
+    -175.7,
+    -172.2
+   ]
+  },
+  {
+   "id": "bradley_international_hall#12",
+   "area_m2": 6.5,
+   "err_mean": -1.3,
+   "lidar_h": 14.06,
+   "model_h": 12.76,
+   "cls": "height",
+   "center": [
+    -466.2,
+    -160.9
+   ],
+   "bbox": [
+    -468.1,
+    -464.6,
+    -161.7,
+    -159.7
+   ]
+  },
+  {
+   "id": "bradley_international_hall#2",
+   "area_m2": 13.8,
+   "err_mean": -0.25,
+   "lidar_h": 1.58,
+   "model_h": 1.33,
+   "cls": "height",
+   "center": [
+    -468.7,
+    -185.4
+   ],
+   "bbox": [
+    -472.1,
+    -465.1,
+    -186.2,
+    -184.2
+   ]
+  }
+ ]
+}

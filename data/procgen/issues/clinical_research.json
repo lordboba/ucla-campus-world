@@ -1,0 +1,160 @@
+{
+ "score": {
+  "slug": "clinical_research",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:06:59",
+  "mae": 1.234,
+  "rmse": 3.541,
+  "within_1m": 0.827,
+  "missing_m2": 99.8,
+  "extra_m2": 0.2,
+  "issues": 8,
+  "issue_m2": 94.3
+ },
+ "issues": [
+  {
+   "id": "clinical_research#4",
+   "area_m2": 21.2,
+   "err_mean": -12.59,
+   "lidar_h": 12.59,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    197.5,
+    -555.5
+   ],
+   "bbox": [
+    196.9,
+    198.4,
+    -561.8,
+    -548.8
+   ]
+  },
+  {
+   "id": "clinical_research#3",
+   "area_m2": 7.5,
+   "err_mean": -11.95,
+   "lidar_h": 12.61,
+   "model_h": 0.67,
+   "cls": "missing_mass",
+   "center": [
+    197.6,
+    -571.0
+   ],
+   "bbox": [
+    196.9,
+    198.4,
+    -573.2,
+    -568.8
+   ]
+  },
+  {
+   "id": "clinical_research#5",
+   "area_m2": 9.8,
+   "err_mean": -8.94,
+   "lidar_h": 8.94,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    198.1,
+    -540.5
+   ],
+   "bbox": [
+    196.9,
+    199.4,
+    -542.2,
+    -538.8
+   ]
+  },
+  {
+   "id": "clinical_research#7",
+   "area_m2": 7.0,
+   "err_mean": -12.02,
+   "lidar_h": 12.54,
+   "model_h": 0.52,
+   "cls": "missing_mass",
+   "center": [
+    197.4,
+    -528.1
+   ],
+   "bbox": [
+    196.4,
+    198.4,
+    -530.2,
+    -525.8
+   ]
+  },
+  {
+   "id": "clinical_research#2",
+   "area_m2": 8.8,
+   "err_mean": -7.33,
+   "lidar_h": 7.33,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    177.7,
+    -574.2
+   ],
+   "bbox": [
+    176.4,
+    178.9,
+    -575.8,
+    -572.8
+   ]
+  },
+  {
+   "id": "clinical_research#1",
+   "area_m2": 6.0,
+   "err_mean": -8.63,
+   "lidar_h": 12.28,
+   "model_h": 3.65,
+   "cls": "height",
+   "center": [
+    197.6,
+    -577.0
+   ],
+   "bbox": [
+    196.9,
+    198.4,
+    -578.8,
+    -575.2
+   ]
+  },
+  {
+   "id": "clinical_research#6",
+   "area_m2": 27.5,
+   "err_mean": -1.49,
+   "lidar_h": 15.78,
+   "model_h": 14.28,
+   "cls": "height",
+   "center": [
+    190.5,
+    -528.2
+   ],
+   "bbox": [
+    185.9,
+    193.4,
+    -532.8,
+    -524.8
+   ]
+  },
+  {
+   "id": "clinical_research#8",
+   "area_m2": 6.5,
+   "err_mean": 4.17,
+   "lidar_h": 14.06,
+   "model_h": 18.23,
+   "cls": "height",
+   "center": [
+    173.7,
+    -529.2
+   ],
+   "bbox": [
+    170.9,
+    176.4,
+    -529.8,
+    -528.8
+   ]
+  }
+ ]
+}

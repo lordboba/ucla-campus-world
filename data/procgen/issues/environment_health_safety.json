@@ -1,0 +1,88 @@
+{
+ "score": {
+  "slug": "environment_health_safety",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:05",
+  "mae": 2.138,
+  "rmse": 2.746,
+  "within_1m": 0.282,
+  "missing_m2": 69.8,
+  "extra_m2": 4.0,
+  "issues": 4,
+  "issue_m2": 503.0
+ },
+ "issues": [
+  {
+   "id": "environment_health_safety#2",
+   "area_m2": 481.0,
+   "err_mean": 2.71,
+   "lidar_h": 5.71,
+   "model_h": 8.42,
+   "cls": "height",
+   "center": [
+    -389.7,
+    -298.2
+   ],
+   "bbox": [
+    -394.8,
+    -384.2,
+    -329.4,
+    -270.9
+   ]
+  },
+  {
+   "id": "environment_health_safety#4",
+   "area_m2": 7.8,
+   "err_mean": -5.51,
+   "lidar_h": 5.51,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -397.7,
+    -292.9
+   ],
+   "bbox": [
+    -398.8,
+    -396.8,
+    -294.4,
+    -290.9
+   ]
+  },
+  {
+   "id": "environment_health_safety#3",
+   "area_m2": 6.0,
+   "err_mean": -5.75,
+   "lidar_h": 5.75,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -397.2,
+    -316.1
+   ],
+   "bbox": [
+    -397.8,
+    -396.8,
+    -318.4,
+    -313.9
+   ]
+  },
+  {
+   "id": "environment_health_safety#1",
+   "area_m2": 8.2,
+   "err_mean": -2.91,
+   "lidar_h": 2.91,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -388.9,
+    -333.9
+   ],
+   "bbox": [
+    -391.8,
+    -386.2,
+    -334.4,
+    -332.9
+   ]
+  }
+ ]
+}

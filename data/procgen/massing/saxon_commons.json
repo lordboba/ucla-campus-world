@@ -1,0 +1,45 @@
+{
+ "id": "way/590016591",
+ "name": "Saxon Commons",
+ "osm_height": 10,
+ "osm_levels": 3,
+ "ground": {
+  "median": 151.77,
+  "p5": 151.03,
+  "p95": 151.85
+ },
+ "height": {
+  "p50": 8.82,
+  "p90": 9.33,
+  "p99": 10.13,
+  "max": 10.23
+ },
+ "roof_cover": 0.953,
+ "veg_share_in_footprint": 0.033,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 8.82,
+   "zmax": 9.64,
+   "area": 230.5,
+   "cx": -810.3,
+   "cy": 47.1,
+   "bbox": [
+    -826.4,
+    -794.4,
+    42.0,
+    52.5
+   ],
+   "slope_deg": 1.4,
+   "rms": 0.44,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -840.1,
+  "y0": 28.3,
+  "cell": 0.5,
+  "nx": 119,
+  "ny": 76
+ }
+}

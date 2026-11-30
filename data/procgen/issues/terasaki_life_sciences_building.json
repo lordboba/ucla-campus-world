@@ -1,0 +1,268 @@
+{
+ "score": {
+  "slug": "terasaki_life_sciences_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:07:38",
+  "mae": 1.301,
+  "rmse": 3.591,
+  "within_1m": 0.779,
+  "missing_m2": 157.0,
+  "extra_m2": 2.5,
+  "issues": 14,
+  "issue_m2": 181.3
+ },
+ "issues": [
+  {
+   "id": "terasaki_life_sciences_building#11",
+   "area_m2": 24.0,
+   "err_mean": -8.61,
+   "lidar_h": 16.73,
+   "model_h": 8.12,
+   "cls": "height",
+   "center": [
+    344.1,
+    -399.4
+   ],
+   "bbox": [
+    337.1,
+    348.1,
+    -402.9,
+    -395.4
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#5",
+   "area_m2": 17.2,
+   "err_mean": -7.04,
+   "lidar_h": 7.04,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    360.1,
+    -418.3
+   ],
+   "bbox": [
+    358.6,
+    362.1,
+    -422.4,
+    -414.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#10",
+   "area_m2": 24.2,
+   "err_mean": -4.91,
+   "lidar_h": 5.15,
+   "model_h": 0.24,
+   "cls": "missing_mass",
+   "center": [
+    411.0,
+    -406.0
+   ],
+   "bbox": [
+    408.1,
+    414.1,
+    -412.4,
+    -399.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#12",
+   "area_m2": 15.5,
+   "err_mean": -5.95,
+   "lidar_h": 6.32,
+   "model_h": 0.37,
+   "cls": "missing_mass",
+   "center": [
+    403.0,
+    -391.1
+   ],
+   "bbox": [
+    399.1,
+    406.6,
+    -393.4,
+    -389.4
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#8",
+   "area_m2": 12.5,
+   "err_mean": -5.97,
+   "lidar_h": 6.36,
+   "model_h": 0.39,
+   "cls": "missing_mass",
+   "center": [
+    360.5,
+    -412.0
+   ],
+   "bbox": [
+    358.6,
+    362.6,
+    -414.4,
+    -409.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#1",
+   "area_m2": 10.2,
+   "err_mean": -6.99,
+   "lidar_h": 6.99,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    343.2,
+    -450.0
+   ],
+   "bbox": [
+    341.6,
+    344.6,
+    -452.9,
+    -446.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#7",
+   "area_m2": 16.2,
+   "err_mean": -3.06,
+   "lidar_h": 25.63,
+   "model_h": 22.57,
+   "cls": "height",
+   "center": [
+    355.9,
+    -411.2
+   ],
+   "bbox": [
+    354.1,
+    357.6,
+    -415.4,
+    -408.4
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#13",
+   "area_m2": 6.8,
+   "err_mean": -7.24,
+   "lidar_h": 9.81,
+   "model_h": 2.57,
+   "cls": "height",
+   "center": [
+    374.0,
+    -385.2
+   ],
+   "bbox": [
+    372.6,
+    375.1,
+    -386.9,
+    -383.4
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#14",
+   "area_m2": 7.2,
+   "err_mean": -6.58,
+   "lidar_h": 8.18,
+   "model_h": 1.59,
+   "cls": "height",
+   "center": [
+    365.8,
+    -383.3
+   ],
+   "bbox": [
+    364.1,
+    367.1,
+    -384.9,
+    -381.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#9",
+   "area_m2": 16.2,
+   "err_mean": 2.08,
+   "lidar_h": 25.78,
+   "model_h": 27.85,
+   "cls": "height",
+   "center": [
+    338.8,
+    -410.1
+   ],
+   "bbox": [
+    336.6,
+    341.1,
+    -412.9,
+    -407.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#4",
+   "area_m2": 11.0,
+   "err_mean": 2.58,
+   "lidar_h": 22.85,
+   "model_h": 25.43,
+   "cls": "height",
+   "center": [
+    334.2,
+    -419.2
+   ],
+   "bbox": [
+    332.6,
+    335.6,
+    -422.4,
+    -415.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#2",
+   "area_m2": 6.5,
+   "err_mean": 3.89,
+   "lidar_h": 22.85,
+   "model_h": 26.73,
+   "cls": "height",
+   "center": [
+    329.4,
+    -445.6
+   ],
+   "bbox": [
+    327.6,
+    330.6,
+    -447.4,
+    -443.4
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#6",
+   "area_m2": 6.0,
+   "err_mean": 2.58,
+   "lidar_h": 22.8,
+   "model_h": 25.38,
+   "cls": "height",
+   "center": [
+    330.7,
+    -415.3
+   ],
+   "bbox": [
+    328.6,
+    332.6,
+    -416.4,
+    -413.9
+   ]
+  },
+  {
+   "id": "terasaki_life_sciences_building#3",
+   "area_m2": 7.8,
+   "err_mean": 1.74,
+   "lidar_h": 24.72,
+   "model_h": 26.46,
+   "cls": "height",
+   "center": [
+    327.3,
+    -431.7
+   ],
+   "bbox": [
+    324.6,
+    329.6,
+    -433.4,
+    -429.9
+   ]
+  }
+ ]
+}

@@ -1,0 +1,61 @@
+{
+ "id": "way/422876573",
+ "name": "Hitch Residential Suites",
+ "osm_height": 10,
+ "osm_levels": 3,
+ "ground": {
+  "median": 163.65,
+  "p5": 161.9,
+  "p95": 166.06
+ },
+ "height": {
+  "p50": 6.63,
+  "p90": 7.16,
+  "p99": 7.46,
+  "max": 7.64
+ },
+ "roof_cover": 0.976,
+ "veg_share_in_footprint": 0.018,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 6.43,
+   "zmax": 7.1,
+   "area": 121.2,
+   "cx": -906.5,
+   "cy": 288.5,
+   "bbox": [
+    -917.1,
+    -898.6,
+    280.4,
+    297.9
+   ],
+   "slope_deg": 2.1,
+   "rms": 0.16,
+   "downhill_deg": null
+  },
+  {
+   "z": 7.01,
+   "zmax": 7.49,
+   "area": 66.2,
+   "cx": -915.0,
+   "cy": 291.1,
+   "bbox": [
+    -920.6,
+    -910.6,
+    285.9,
+    296.4
+   ],
+   "slope_deg": 5.1,
+   "rms": 0.09,
+   "downhill_deg": 65
+  }
+ ],
+ "grid": {
+  "x0": -933.9,
+  "y0": 267.1,
+  "cell": 0.5,
+  "nx": 100,
+  "ny": 90
+ }
+}

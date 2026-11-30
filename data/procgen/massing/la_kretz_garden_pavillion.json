@@ -1,0 +1,61 @@
+{
+ "id": "way/1081958241",
+ "name": "La Kretz Garden Pavillion",
+ "osm_height": 4.6,
+ "osm_levels": 1,
+ "ground": {
+  "median": 117.66,
+  "p5": 117.27,
+  "p95": 122.89
+ },
+ "height": {
+  "p50": 4.27,
+  "p90": 4.77,
+  "p99": 10.49,
+  "max": 11.76
+ },
+ "roof_cover": 0.737,
+ "veg_share_in_footprint": 0.262,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 4.27,
+   "zmax": 5.57,
+   "area": 133.5,
+   "cx": 225.1,
+   "cy": -471.6,
+   "bbox": [
+    220.2,
+    232.2,
+    -483.9,
+    -458.9
+   ],
+   "slope_deg": 4.0,
+   "rms": 0.72,
+   "downhill_deg": 110
+  },
+  {
+   "z": 8.34,
+   "zmax": 11.75,
+   "area": 44.0,
+   "cx": 226.0,
+   "cy": -464.0,
+   "bbox": [
+    220.2,
+    232.7,
+    -474.4,
+    -456.4
+   ],
+   "slope_deg": 41.2,
+   "rms": 2.45,
+   "downhill_deg": 140
+  }
+ ],
+ "grid": {
+  "x0": 206.4,
+  "y0": -497.7,
+  "cell": 0.5,
+  "nx": 86,
+  "ny": 110
+ }
+}
