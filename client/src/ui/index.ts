@@ -29,7 +29,7 @@ export class Ui {
     this.fullmap = new FullMap(host);
     this.touch = isTouchDevice() ? new TouchControls(input, canvas, () => host.interact()) : null;
     this.root.append(this.hud.el, this.minimap.el, this.chat.el);
-    if (this.touch) this.root.append(this.touch.el);
+    if (this.touch) { this.root.append(this.touch.el); this.root.classList.add('touch-ui'); }
     this.root.append(this.fullmap.el, this.start.el, this.hud.attributionEl);
 
     host.bus.on('game:started', () => {

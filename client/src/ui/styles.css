@@ -42,7 +42,7 @@ button { font: inherit; cursor: pointer; }
   .compass { top: 152px; }
   .toasts { top: 196px; }
 }
-@media (pointer: coarse) { .chat { bottom: 200px; } .prompt { bottom: 210px; } }
+#ui.touch-ui .chat { bottom: 200px; } #ui.touch-ui .prompt { bottom: 210px; } #ui.touch-ui .help { display: none; }
 
 /* ---------- chat ---------- */
 .chat { position: absolute; left: 12px; bottom: 40px; width: min(360px, 62vw); font-size: 13px; pointer-events: none !important; }
