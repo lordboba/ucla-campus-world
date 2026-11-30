@@ -310,3 +310,42 @@ test('per-address connection limit answers 429', async () => {
     again.close(); b.close();
   } finally { await s2.close(); }
 });
+
+// ---- weather wiring (server.ts): S2CWeather on join and on change; the suite never touches the network ----
+test('weather: fallback report on join (live fetching is off by default), broadcast when a refresh changes it', async () => {
+  const c = await new Client().open();
+  c.send({ t: 'join', name: 'Wx', color: '#123456' });
+  await c.next('welcome');
+  const first = await c.next('weather');
+  assert.deepEqual(first.weather.map((w) => w.zone), ['ucla', 'rosebowl', 'jrs']);
+  assert.ok(first.weather.every((w) => w.source === 'fallback' && w.condition === 'clear'));
+  await srv.weather.refresh(true); // fetching disabled -> still fallback -> nothing new is broadcast
+  assert.ok(first.weather.every((w) => w.source === 'fallback'));
+  c.ws.close();
+
+  // a server with an injected (fake) api.weather.gov: the joined player is told when the first refresh lands
+  const fake = (async (url: string) => {
+    const json = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
+    if (/\/points\//.test(url)) return json({ properties: { observationStations: 'https://api.weather.gov/gridpoints/X/1,1/stations', forecastHourly: null } });
+    if (/\/stations$/.test(url)) return json({ features: [{ properties: { stationIdentifier: 'KTST' } }] });
+    if (/observations\/latest$/.test(url)) return json({ properties: { timestamp: new Date().toISOString(), textDescription: 'Light Rain', temperature: { unitCode: 'wmoUnit:degC', value: 12 }, cloudLayers: [{ amount: 'OVC' }], precipitationLastHour: { unitCode: 'wmoUnit:mm', value: 2 } } });
+    return { ok: false, status: 404, json: async () => ({}) };
+  }) as import('../src/weather/index.ts').FetchLike;
+  const s2 = await startServer({ port: 0, host: '127.0.0.1', classrooms: () => [{ id: 'T-100' }], weather: { fetchImpl: fake, zones: [{ zone: 'ucla', lat: 34.07, lon: -118.44 }] } });
+  try {
+    const ws = new WebSocket(`ws://127.0.0.1:${s2.port}/ws`);
+    const got: S2C[] = [];
+    ws.on('message', (d) => got.push(JSON.parse(d.toString())));
+    await new Promise((r) => ws.once('open', r));
+    ws.send(JSON.stringify({ t: 'join', name: 'Rainy', color: '#abcdef' }));
+    const until = async (pred: () => boolean) => { const t0 = Date.now(); while (!pred() && Date.now() - t0 < 3000) await new Promise((r) => setTimeout(r, 10)); assert.ok(pred()); };
+    await until(() => got.some((m) => m.t === 'weather'));
+    await s2.weather.refresh(true);
+    await until(() => got.filter((m) => m.t === 'weather').length >= 2);
+    const last = got.filter((m) => m.t === 'weather').pop() as Extract<S2C, { t: 'weather' }>;
+    assert.equal(last.weather[0]!.source, 'nws');
+    assert.equal(last.weather[0]!.station, 'KTST');
+    assert.ok(last.weather[0]!.precipMmH > 0);
+    ws.close();
+  } finally { await s2.close(); }
+});
