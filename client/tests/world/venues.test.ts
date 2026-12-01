@@ -60,12 +60,12 @@ describe('statues of the landmark models', () => {
     const s = list[0];
     expect(s.name).toBe('John Wooden statue');
     expect([s.slug, s.buildingId]).toEqual(['pauley_pavilion', 'way/422876622']);
-    expect([s.x, s.z]).toEqual([-277.5, 11.1]);
+    expect([s.x, s.z]).toEqual([-223.5, 10.3]);
     expect(s.groundY).toBe(-1.42);
     expect(s.feetY).toBeCloseTo(-0.52, 6);
     expect(s.topY).toBeCloseTo(1.92, 6);
     expect(s.yaw).toBeCloseTo(0, 6);                           // faces north, towards Bruin Walk
-    expect(s.front(2)).toEqual([-277.5, 9.1]);
+    expect(s.front(2)).toEqual([-223.5, 8.3]);
     expect([s.sculptor, s.year]).toEqual(['Blair Buswell', 2012]);
     // its plinth is the manifest's one solid; the reading spot in front of it is outside it and on the levelled plaza
     const [x0, x1, z0, z1, top] = lm('pauley_pavilion').solids[0];
