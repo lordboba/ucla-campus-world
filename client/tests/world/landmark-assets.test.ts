@@ -21,6 +21,7 @@ const MIN_AO_BYTES = 4096;
 interface Manifest {
   slug: string; name: string; zone: string; buildingId: string | null; url: string;
   solids: number[][]; ramps: Record<string, number | string>[];
+  holes?: number[][][]; clearances?: Record<string, number>[];
 }
 interface Gltf {
   extensionsUsed?: string[]; extensionsRequired?: string[];
@@ -79,6 +80,17 @@ describe('landmark assets', () => {
           for (const k of ['x0', 'x1', 'z0', 'z1', 'a0', 'a1', 'h0', 'h1']) expect(Number.isFinite(r[k] as number), `${k} ${JSON.stringify(r)}`).toBe(true);
           expect(r.axis === 'x' || r.axis === 'z', JSON.stringify(r)).toBe(true);
           expect((r.x0 as number) <= (r.x1 as number) && (r.z0 as number) <= (r.z1 as number), JSON.stringify(r)).toBe(true);
+        }
+      });
+
+      it('optional courtyard holes and walk-under clearances are finite and well-formed', () => {
+        for (const ring of m.holes ?? []) {
+          expect(ring.length, 'hole ring').toBeGreaterThanOrEqual(3);
+          for (const p of ring) expect(p.length === 2 && p.every(Number.isFinite), JSON.stringify(p)).toBe(true);
+        }
+        for (const c of m.clearances ?? []) {
+          for (const k of ['x0', 'x1', 'z0', 'z1', 'under']) expect(Number.isFinite(c[k]), `${k} ${JSON.stringify(c)}`).toBe(true);
+          expect(c.x0 < c.x1 && c.z0 < c.z1 && c.under > 0, JSON.stringify(c)).toBe(true);
         }
       });
 

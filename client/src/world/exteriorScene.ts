@@ -23,7 +23,7 @@ import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from './entranceRules.ts';
 import { addTerrainBuildingSolids } from './solids.ts';
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
-import { disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
+import { clearanceLift, disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment, type SkyLook } from './sky.ts';
@@ -184,7 +184,14 @@ export class ExteriorScene implements GameScene {
     this.landmarks = landmarksFor(zone.id, zone.buildings.map((b) => b.id));
     // (a stadium model is walked in: its footprint is no prism — the manifest's solids and ramps are the stadium)
     this.structural = new Set(this.landmarks.filter((l) => l.structural).map((l) => l.buildingId));
-    addTerrainBuildingSolids(this.collider, zone, terrain, this.structural);
+    // bridge parts whose model leaves a walk underneath (manifest clearances): the collider starts at the soffit
+    const lifts = new Map<string, number>();
+    for (const lm of this.landmarks) {
+      const b = lm.clearances?.length ? zone.buildings.find((x) => x.id === lm.buildingId) : undefined;
+      const lift = b ? clearanceLift(b.footprint, lm.clearances) : undefined;
+      if (lift !== undefined) lifts.set(lm.buildingId, lift);
+    }
+    addTerrainBuildingSolids(this.collider, zone, terrain, this.structural, lifts);
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
     const modelled = quality.landmarkModels ? this.modelled : this.structural;
     const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));

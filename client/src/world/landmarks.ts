@@ -33,6 +33,27 @@ export interface LandmarkManifest {
   /** Blender-free footprint centre (game x, z) and radius, for the distance test. */
   center?: [number, number];
   radius?: number;
+  /** Parts of the footprint open to the sky (courtyards), rings of [x, z]. Informational: the zone's own
+   *  Building.holes already open the collider there; exporters repeat them so a spec can add more. */
+  holes?: [number, number][][];
+  /** Walk-under boxes (bridges): inside one the footprint collider starts `under` metres above the base. */
+  clearances?: Clearance[];
+}
+
+/** See LandmarkManifest.clearances (game x / z, `under` above the manifest base). */
+export interface Clearance { x0: number; x1: number; z0: number; z1: number; under: number }
+
+/**
+ * Height above its base at which a building's footprint collider starts, from its landmark's clearances: the
+ * lowest soffit of the boxes that contain the whole footprint (a bridge part), or undefined when none does.
+ */
+export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]>, clearances: ReadonlyArray<Clearance> | undefined, margin = 1.5): number | undefined {
+  let lift: number | undefined;
+  for (const c of clearances ?? []) {
+    if (!(c.under > 0) || !Number.isFinite(c.under)) continue;
+    if (footprint.every(([x, z]) => x >= c.x0 - margin && x <= c.x1 + margin && z >= c.z0 - margin && z <= c.z1 + margin)) lift = Math.min(lift ?? Infinity, c.under);
+  }
+  return lift;
 }
 
 export interface Landmark {
@@ -44,6 +65,8 @@ export interface Landmark {
   solids: Solid[];
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
+  /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
+  clearances?: ReadonlyArray<Clearance>;
   /** Light model shown at a distance; when set, `url` is loaded only near the player. */
   farUrl?: string;
   center?: [number, number];
@@ -94,6 +117,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     url: m.url,
     solids: m.solids,
     ramps,
+    clearances: m.clearances,
     farUrl: m.farUrl,
     center: m.center,
     radius: m.radius,
