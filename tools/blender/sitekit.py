@@ -371,10 +371,52 @@ def translucent(name, alpha):
     pipeline._sitekit_alpha = True
 
 
+def export_compat():
+    """Export fixes for this run. (1) The kit's AO bake fails silently without OpenImageDenoise. (2) The kit's pipeline.export_glb passes glTF exporter options of Blender >= 4.2
+    (export_vertex_color / export_all_vertex_colors). On older Blender (4.0 here) map them to the
+    old names for this run, so --export works."""
+    import bpy
+    from ucla_arch import pipeline
+    if getattr(pipeline, '_sitekit_export', False):
+        return
+    pipeline._sitekit_export = True
+    # the AO bake renders with the scene's Cycles settings: without OpenImageDenoise (distro Blender)
+    # the bake silently writes nothing unless denoising is off, so honour ARCH_DENOISE=0 there too
+    orig_bake = pipeline.bake_ao
+
+    def bake_ao(*a, **kw):
+        if os.environ.get('ARCH_DENOISE', '1') == '0':
+            bpy.context.scene.cycles.use_denoising = False
+        return orig_bake(*a, **kw)
+    pipeline.bake_ao = bake_ao
+    if bpy.app.version >= (4, 2, 0):
+        return
+    op = bpy.ops.export_scene.gltf
+
+    class _Shim:
+        def __call__(self, **kw):
+            vc = kw.pop('export_vertex_color', None)
+            kw.pop('export_all_vertex_colors', None)
+            if vc is not None:
+                kw['export_colors'] = vc != 'NONE'
+            return op(**kw)
+
+    class _Ops:
+        gltf = _Shim()
+
+    class _Bpy:
+        def __getattr__(self, k):
+            return getattr(bpy, k)
+    shim = _Bpy()
+    shim.ops = type('O', (), {'export_scene': _Ops(), '__getattr__': lambda self, k: getattr(bpy.ops, k)})()
+    pipeline.bpy = shim
+
+
 def define_site_materials():
     """bronze (dark statuary patina), bronze_light, steel_rust (Cor-ten), steel_paint (red/black/
     white/blue painted steel), steel_bright (stainless), granite (pink-grey), concrete, pebbles (river
     stones), water (own material so the game can animate it), lawn, bark, foliage, bricktread."""
+    export_compat()
     d = materials.define
     d('bronze', texture=_noise_tex((0.30, 0.20, 0.12), 0.18, 20, 3, streak=0.25), tile=(1.5, 1.5), metal=0.75, rough=0.42)
     d('bronze_light', texture=_noise_tex((0.46, 0.31, 0.17), 0.15, 20, 4), tile=(1.5, 1.5), metal=0.8, rough=0.38)
