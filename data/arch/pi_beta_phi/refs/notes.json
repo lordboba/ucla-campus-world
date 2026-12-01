@@ -1,0 +1,31 @@
+{
+ "chapter": "Pi Beta Phi",
+ "letters": "ΠΒΦ",
+ "osm": "way/422245342",
+ "address": "700 Hilgard Avenue (1960 yearbook)",
+ "facts": [
+  {
+   "text": "OSM way/422245342: start_date=1929",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1960 yearbook: '700 Hilgard' on the Pi Beta Phi page. California Delta chapter installed 1927.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 352: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=352"
+  }
+ ],
+ "photos": [
+  {
+   "file": "data/raw/arch/pi_beta_phi/southern_campus_1938_p416_doorway.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=416",
+   "licence": "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)",
+   "author": "Associated Students of UCLA (Southern Campus yearbook)",
+   "date": "1937/1938",
+   "shows": "Thick smooth light stucco wall with a deep plain door reveal (no visible moulding), dark door opening, low step; plain massive Spanish-style wall. Very little of the facade visible.",
+   "match": "Caption on the Pi Beta Phi page: the co-ed 'leaves the house'; assumed to be the Pi Phi house (1929). Weak.",
+   "confidence": "low"
+  }
+ ],
+ "description": null,
+ "grade": "B",
+ "grade_basis": "1938 detail photo (doorway) + address"
+}

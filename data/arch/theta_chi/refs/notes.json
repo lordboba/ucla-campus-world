@@ -1,0 +1,24 @@
+{
+ "chapter": "Theta Chi",
+ "letters": "ΘΧ",
+ "osm": "way/230372381",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/230372381: start_date=1940, no address tag",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1960: 'their heated backyard swimming pool'.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 424: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=424"
+  },
+  {
+   "text": "Beta Alpha chapter installed 1931; in 1938 lived in the upper half of a duplex shared with Lambda Chi Alpha.",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 376: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=376"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

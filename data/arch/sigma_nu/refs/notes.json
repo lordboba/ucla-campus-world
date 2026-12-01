@@ -1,0 +1,28 @@
+{
+ "chapter": "Sigma Nu",
+ "letters": "ΣΝ",
+ "osm": "way/230058825",
+ "address": "601 Gayley Avenue",
+ "facts": [
+  {
+   "text": "OSM way/230058825: addr 601 Gayley Avenue, start_date=1940",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Sigma Nu's Epsilon Pi chapter opened at UCLA in 1930; the house has a library.",
+   "source": "https://newsroom.ucla.edu/magazine/sigma-nu-fraternity-it-services"
+  },
+  {
+   "text": "1940 yearbook: 'An English Tudor style house is being built by the local fraternity, ground-breaking for which took place in February with Provost Hedrick officiating.'",
+   "source": "Southern Campus 1940 (UCLA yearbook), PDF page 437: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1940univ).pdf?page=437"
+  },
+  {
+   "text": "1960 yearbook refers to the Sigma Nu house as 'The Castle'.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 411: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=411"
+  }
+ ],
+ "photos": [],
+ "description": "English Tudor Revival house built 1940 (half-timbering/steep gables expected but not seen in any photo); nicknamed 'The Castle' by 1960.",
+ "grade": "B",
+ "grade_basis": "text: English Tudor house begun 1940, \"The Castle\""
+}

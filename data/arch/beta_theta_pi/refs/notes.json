@@ -1,0 +1,35 @@
+{
+ "chapter": "Beta Theta Pi",
+ "letters": "ΒΘΠ",
+ "osm": "way/185084339",
+ "address": "581 Gayley Avenue",
+ "facts": [
+  {
+   "text": "OSM way/185084339: addr 581 Gayley Avenue, start_date=1930, height 9.2 m, wikidata=Q123456211",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Wikidata Q123456211 'Beta Theta Pi House': street address 581 Gayley Avenue, PCAD building id 1267, archINFORM project 61267; no architect/style/heritage/image statements.",
+   "source": "https://www.wikidata.org/wiki/Q123456211"
+  },
+  {
+   "text": "Gamma Nu chapter installed 1926. 1938 caption: 'Gathered on the balcony of their beautiful chapter house overlooking Gayley Avenue'.",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 366: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=366"
+  }
+ ],
+ "photos": [
+  {
+   "file": "data/raw/arch/beta_theta_pi/southern_campus_1938_p366_balcony.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=366",
+   "licence": "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)",
+   "author": "Associated Students of UCLA (Southern Campus yearbook)",
+   "date": "1937/1938",
+   "shows": "Close B/W view looking up at an upper-floor balcony . Smooth white/light stucco wall; balcony railing of thin wrought iron with large S-scroll/curlicue ornament; above, a further storey with deep openings shaded by dark (wood) shutters or awnings and a row of projecting timber brackets/corbels under a second balcony or eave; tall narrow window with a light frame at left. Strongly Spanish/Mediterranean Revival in character. Only a fragment of the facade; roof not visible.",
+   "match": "Caption on the Beta Theta Pi page says it is the balcony of their chapter house overlooking Gayley Avenue; OSM building dates from 1930 so 1938 shows the same building (likely the Gayley-facing side).",
+   "confidence": "medium"
+  }
+ ],
+ "description": "Fragmentary 1938 evidence: Spanish/Mediterranean Revival house in smooth white stucco with an upper balcony on the Gayley Avenue side, wrought-iron scroll railing, timber brackets/corbels and dark shutters.",
+ "grade": "B",
+ "grade_basis": "1938 detail photo (balcony) + address"
+}

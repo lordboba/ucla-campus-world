@@ -44,8 +44,18 @@
     ],
     "area_m2": 674
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 2,
+    "notes": "data/arch/sigma_chi/refs/notes.json",
+    "shows": [
+     "B/W street view of the new (1959) Sigma Chi house from below, across a street with 1950s cars. Mid-century modern, flat roofs with thin projecting eaves/fascia; long horizontal composition of 2 storeys stepped along a hillside. Upper storey: continuous ribbon of windows under a thin flat roof, with a projecting solid (stucco/panel) balcony band in front; lower storey recessed behind a light solid parapet band with full-height glazing. Building sits on a tall sloping landscaped bank / retaining wall above the street; a straight concrete exterior stair with solid side walls climbs diagonally from the sidewalk to the entry level. At far left a taller light rectangular block (stair tower?) with a narrow vertical window strip. Thin trees (eucalyptus/birch-like) in front. No Greek letters legible."
+    ]
+   },
+   "grade": "A"
   },
   {
    "slug": "alpha_tau_omega",
@@ -53,8 +63,8 @@
    "letters": "ΑΤΩ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "CONFLICT: Wikidata Q123456224 gives 613 Gayley Avenue, but OSM gives 613 Gayley to Phi Kappa Psi (way/230058821)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/231967283",
    "in_game_zone": true,
    "identification": "OSM name tag",
@@ -80,8 +90,14 @@
     ],
     "area_m2": 480
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/alpha_tau_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "theta_delta_chi",
@@ -89,8 +105,8 @@
    "letters": "ΘΔΧ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "547 Gayley Avenue (1950 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/231967244",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=fraternity",
@@ -117,8 +133,14 @@
     ],
     "area_m2": 486
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/theta_delta_chi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B"
   },
   {
    "slug": "phi_delta_theta",
@@ -154,8 +176,14 @@
     ],
     "area_m2": 434
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/phi_delta_theta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "beta_theta_pi",
@@ -191,8 +219,18 @@
     ],
     "area_m2": 454
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/beta_theta_pi/refs/notes.json",
+    "shows": [
+     "Close B/W view looking up at an upper-floor balcony . Smooth white/light stucco wall; balcony railing of thin wrought iron with large S-scroll/curlicue ornament; above, a further storey with deep openings shaded by dark (wood) shutters or awnings and a row of projecting timber brackets/corbels under a second balcony or eave; tall narrow window with a light frame at left. Strongly Spanish/Mediterranean Revival in character. Only a fragment of the facade; roof not visible."
+    ]
+   },
+   "grade": "B"
   },
   {
    "slug": "sigma_phi_epsilon",
@@ -228,8 +266,14 @@
     ],
     "area_m2": 469
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/sigma_phi_epsilon/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "sigma_nu",
@@ -264,8 +308,14 @@
     ],
     "area_m2": 576
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 4,
+    "notes": "data/arch/sigma_nu/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B"
   },
   {
    "slug": "alpha_gamma_omega",
@@ -300,8 +350,14 @@
     ],
     "area_m2": 362
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_gamma_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "triangle",
@@ -339,8 +395,14 @@
     ],
     "area_m2": 348
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/triangle/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "lambda_chi_alpha",
@@ -375,8 +437,18 @@
     ],
     "area_m2": 419
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/lambda_chi_alpha/refs/notes.json",
+    "shows": [
+     "Architectural RENDERING (watercolour-style drawing), not a photo, of the new 1950 house seen from a front corner. International-Style modern box, 2 storeys, flat roof with thin coping; long horizontal ribbon of identical square/vertical windows on the upper floor (some with angled awning sashes open) under the roof edge; a deep projecting horizontal balcony/sunshade band across the facade between floors and another at ground level; ground floor recessed with large glazing; a separate lower wing at left; entry at right with the letters ΛΧΑ on the wall near the door; planter boxes and paved forecourt, people on the lawn."
+    ]
+   },
+   "grade": "A"
   },
   {
    "slug": "zeta_beta_tau",
@@ -412,8 +484,14 @@
     ],
     "area_m2": 346
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 5,
+    "notes": "data/arch/zeta_beta_tau/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B"
   },
   {
    "slug": "phi_kappa_psi",
@@ -449,8 +527,14 @@
     ],
     "area_m2": 524
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/phi_kappa_psi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "theta_xi",
@@ -485,8 +569,18 @@
     ],
     "area_m2": 576
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/theta_xi/refs/notes.json",
+    "shows": [
+     "Patio scene (ping-pong) against a rear/courtyard wall: smooth light stucco, two pairs of tall glazed French doors in dark-stained wood frames set in deep reveals, a small multi-pane casement window with wood trim at left, concrete/flagstone patio paving. No roof visible."
+    ]
+   },
+   "grade": "B"
   },
   {
    "slug": "phi_kappa_sigma",
@@ -522,8 +616,18 @@
     ],
     "area_m2": 366
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/phi_kappa_sigma/refs/notes.json",
+    "shows": [
+     "Front entrance: . Smooth white-painted stucco wall; recessed entrance with a panelled wooden door (horizontal raised panels); a climbing vine/creeper covering the wall above and around the door; low entry landing of concrete edged with a brick soldier course; large potted shrubs either side. Spanish/Monterey-revival domestic character; roof not visible."
+    ]
+   },
+   "grade": "B"
   },
   {
    "slug": "sigma_pi",
@@ -531,8 +635,8 @@
    "letters": "ΣΠ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "612 Landfair Avenue (1960 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/230372388",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=fraternity",
@@ -558,8 +662,14 @@
     ],
     "area_m2": 580
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/sigma_pi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B"
   },
   {
    "slug": "delta_sigma_phi",
@@ -567,8 +677,8 @@
    "letters": "ΔΣΦ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "620 Landfair Avenue (1960 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/230372386",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=fraternity",
@@ -594,8 +704,14 @@
     ],
     "area_m2": 454
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/delta_sigma_phi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B"
   },
   {
    "slug": "delta_tau_delta",
@@ -630,8 +746,14 @@
     ],
     "area_m2": 399
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/delta_tau_delta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "sigma_alpha_epsilon",
@@ -666,8 +788,14 @@
     ],
     "area_m2": 408
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/sigma_alpha_epsilon/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "theta_chi",
@@ -703,8 +831,14 @@
     ],
     "area_m2": 278
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/theta_chi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "alpha_epsilon_pi",
@@ -739,8 +873,18 @@
     ],
     "area_m2": 380
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/alpha_epsilon_pi/refs/notes.json",
+    "shows": [
+     "The Phi Sigma Delta house at 645 Landfair (1950): white-painted (stucco/clapboard-smooth) house on a corner lot behind lawn, clipped hedges and columnar cypress, curving drive. Left: 2-storey block with low-pitched hipped roof, plain chimney stack at far left, letters ΦΣΔ mounted between the ground- and first-floor windows, multi-pane casement/sash windows, flight of steps up to the entrance beside a small palm; right: 1-storey wing with low hipped roof, a curved multi-pane bay window and a shuttered window. A second photo on the page shows a white wall with big ΦΣΔ letters above shuttered windows and an entrance."
+    ]
+   },
+   "grade": "A"
   },
   {
    "slug": "pi_kappa_phi",
@@ -776,8 +920,14 @@
     ],
     "area_m2": 1195
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/pi_kappa_phi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "gamma_phi_beta",
@@ -813,8 +963,14 @@
     ],
     "area_m2": 677
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/gamma_phi_beta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "alpha_gamma_delta",
@@ -849,8 +1005,14 @@
     ],
     "area_m2": 553
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_gamma_delta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "alpha_chi_omega",
@@ -885,8 +1047,14 @@
     ],
     "area_m2": 567
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_chi_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "delta_gamma",
@@ -922,8 +1090,14 @@
     ],
     "area_m2": 514
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/delta_gamma/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "pi_beta_phi",
@@ -931,8 +1105,8 @@
    "letters": "ΠΒΦ",
    "type": "sorority",
    "row": "sorority row (Hilgard Ave, east of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "700 Hilgard Avenue (1960 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/422245342",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=sorority",
@@ -958,8 +1132,18 @@
     ],
     "area_m2": 600
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 2,
+    "notes": "data/arch/pi_beta_phi/refs/notes.json",
+    "shows": [
+     "Thick smooth light stucco wall with a deep plain door reveal (no visible moulding), dark door opening, low step; plain massive Spanish-style wall. Very little of the facade visible."
+    ]
+   },
+   "grade": "B"
   },
   {
    "slug": "chi_omega",
@@ -967,8 +1151,8 @@
    "letters": "ΧΩ",
    "type": "sorority",
    "row": "sorority row (Hilgard Ave, east of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "708 Hilgard Avenue (1960 yearbook, OCR-read; medium)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/422245544",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=sorority",
@@ -994,8 +1178,14 @@
     ],
     "area_m2": 578
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/chi_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "alpha_phi",
@@ -1030,8 +1220,14 @@
     ],
     "area_m2": 609
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_phi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "kappa_alpha_theta",
@@ -1039,8 +1235,8 @@
    "letters": "ΚΑΘ",
    "type": "sorority",
    "row": "sorority row (Hilgard Ave, east of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "736 Hilgard Avenue",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/422245573",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=sorority",
@@ -1066,8 +1262,14 @@
     ],
     "area_m2": 729
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/kappa_alpha_theta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "kappa_kappa_gamma",
@@ -1102,8 +1304,14 @@
     ],
     "area_m2": 683
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/kappa_kappa_gamma/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "kappa_delta",
@@ -1139,8 +1347,14 @@
     ],
     "area_m2": 700
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/kappa_delta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   },
   {
    "slug": "alpha_delta_pi",
@@ -1175,8 +1389,14 @@
     ],
     "area_m2": 651
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/alpha_delta_pi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C"
   }
  ]
 }

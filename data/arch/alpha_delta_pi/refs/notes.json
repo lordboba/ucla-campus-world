@@ -1,0 +1,24 @@
+{
+ "chapter": "Alpha Delta Pi",
+ "letters": "ΑΔΠ",
+ "osm": "way/422242502",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/422242502: start_date=1928",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1950: President announced commencement of construction on a new wing which would make it the row's largest house.",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 278: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=278"
+  },
+  {
+   "text": "1956 caption: ADPis 'swing open the doors of their hilltop house'.",
+   "source": "Southern Campus 1956 (UCLA yearbook), PDF page 360: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1956univ).pdf?page=360"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

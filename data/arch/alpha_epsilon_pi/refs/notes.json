@@ -1,0 +1,35 @@
+{
+ "chapter": "Alpha Epsilon Pi",
+ "letters": "ΑΕΠ",
+ "osm": "way/113902574",
+ "address": "645 [Landfair Avenue?] per OSM housenumber; 1960 yearbook gives 565 Gayley Avenue",
+ "facts": [
+  {
+   "text": "OSM way/113902574: addr:housenumber=645 (no street), start_date=1941; centroid ~40 m east of Landfair Ave near its south end",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1950: AEPi 'very pleased over the plans for their new modernistic house to be started in September on fraternity row'.",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 333: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=333"
+  },
+  {
+   "text": "1950: Phi Sigma Delta 'opened the doors of 645 Landfair', 'the beautiful house recently acquired... has an advantage of a large corner lot and close to campus location'. Phi Sigma Delta merged into AEPi nationally (1970), so OSM's '645' AEPi building may be this ex-Phi Sigma Delta house - INFERENCE, unverified.",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 367: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=367"
+  }
+ ],
+ "photos": [
+  {
+   "file": "data/raw/arch/alpha_epsilon_pi/southern_campus_1950_p367_phi_sigma_delta_645_landfair.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=367",
+   "licence": "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)",
+   "author": "Associated Students of UCLA (Southern Campus yearbook)",
+   "date": "1949/1950",
+   "shows": "The Phi Sigma Delta house at 645 Landfair (1950): white-painted (stucco/clapboard-smooth) house on a corner lot behind lawn, clipped hedges and columnar cypress, curving drive. Left: 2-storey block with low-pitched hipped roof, plain chimney stack at far left, letters ΦΣΔ mounted between the ground- and first-floor windows, multi-pane casement/sash windows, flight of steps up to the entrance beside a small palm; right: 1-storey wing with low hipped roof, a curved multi-pane bay window and a shuttered window. A second photo on the page shows a white wall with big ΦΣΔ letters above shuttered windows and an entrance.",
+   "match": "Only by address: OSM housenumber 645 near Landfair + 1941 build date + Phi Sigma Delta/AEPi national merger. Not confirmed that the current AEPi building is this house.",
+   "confidence": "low"
+  }
+ ],
+ "description": null,
+ "grade": "A",
+ "grade_basis": "1950 yearbook photo of the 645 Landfair house; OSM gives this building housenumber 645 and Landfair is its nearest street. Photo shows a previous chapter (Phi Sigma Delta) - letters follow OSM (ΑΕΠ)"
+}

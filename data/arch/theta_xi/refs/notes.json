@@ -1,0 +1,35 @@
+{
+ "chapter": "Theta Xi",
+ "letters": "ΘΞ",
+ "osm": "way/230058826",
+ "address": "629 Gayley Avenue",
+ "facts": [
+  {
+   "text": "OSM way/230058826: addr 629 Gayley Avenue, start_date=1939",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1940: 'One of the first houses built on this campus, Theta Xi is situated on Gayley. The house is built around a large oak tree and overlooks the campus.'",
+   "source": "Southern Campus 1940 (UCLA yearbook), PDF page 444: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1940univ).pdf?page=444"
+  },
+  {
+   "text": "1960 yearbook: parties 'at 629 Gayley'; pool parties (pool also mentioned 1956).",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 419: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=419"
+  }
+ ],
+ "photos": [
+  {
+   "file": "data/raw/arch/theta_xi/southern_campus_1938_p388_patio.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=388",
+   "licence": "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)",
+   "author": "Associated Students of UCLA (Southern Campus yearbook)",
+   "date": "1937/1938",
+   "shows": "Patio scene (ping-pong) against a rear/courtyard wall: smooth light stucco, two pairs of tall glazed French doors in dark-stained wood frames set in deep reveals, a small multi-pane casement window with wood trim at left, concrete/flagstone patio paving. No roof visible.",
+   "match": "Caption on the Theta Xi page: 'The Theta Xi patio is a favorite spot'. OSM dates the building 1939, so this 1938 photo may show an earlier building or the same one if OSM's year is off.",
+   "confidence": "low"
+  }
+ ],
+ "description": "Early Gayley house built around a large oak, overlooking campus; light stucco walls with paired French doors onto a patio (1938 photo, building identity uncertain); pool by 1956.",
+ "grade": "B",
+ "grade_basis": "1938 detail photo (patio wall, identity uncertain) + text"
+}
