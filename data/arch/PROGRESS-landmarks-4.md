@@ -30,3 +30,5 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | School of Law (+ Darling Law Library) | school_of_law | way/422876640 | done | 15150 | 0.46 | old building hip tile roofs + portico; striped-brick library with stepped corner tower; 3 rounds |
 | Vatche and Tamar Manoukian Medical Building (100 UCLA Medical Plaza) | ucla_medical_plaza_100 | way/422876595 | done (honest massing, no photos) | 9866 | 0.26 | lidar steps, rounded glass NE corner estimated |
 | Wendy and Leonard Goldberg Medical Building (300 UCLA Medical Plaza) | ucla_medical_plaza_300 | way/422876596 | done (honest massing, no photos) | 5640 | 0.16 | lidar steps; 21 m lobby volume at OSM entrance |
+| Doris Stein Eye Research Center | doris_stein_eye_research_center | way/422876543 | done (honest massing, facade guessed) | 4586 | 0.13 | no photo; lidar roof 19.25 |
+| Semel Institute | semel_institute_for_neuroscience_and_human_behavior | way/44669501 | done (honest massing, facade generic) | 5533 | 0.45 | no photo; lidar slab 45.7, wings 40.9, penthouse 50.4, podium 2.7 |

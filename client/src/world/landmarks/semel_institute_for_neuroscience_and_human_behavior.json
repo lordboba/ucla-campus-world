@@ -1,0 +1,10 @@
+{
+  "slug": "semel_institute_for_neuroscience_and_human_behavior",
+  "name": "Semel Institute for Neuroscience and Human Behavior",
+  "zone": "ucla",
+  "buildingId": "way/44669501",
+  "url": "models/semel_institute_for_neuroscience_and_human_behavior.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 5533, "glb_mb": 0.87}
+}
