@@ -222,5 +222,6 @@
   "USGS 3DEP lidar CA_LosAngeles_B23 2023 (public domain)",
   "(c) OpenStreetMap contributors (ODbL)",
   "data/floors/RESEARCH.md"
- ]
+ ],
+ "angleSnapped": "pattern angles within 12 deg of the local campus grid snapped to it (procgen/ground_classes.py)"
 }

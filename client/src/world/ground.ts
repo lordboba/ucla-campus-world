@@ -212,8 +212,89 @@ export function classUniforms(c: GroundClasses): Record<string, THREE.IUniform> 
   return { uClsSdf: { value: c.sdf }, uClsCol: { value: c.colours }, uClsClip: { value: c.clip } };
 }
 
+/**
+ * Paving materials (tools/floors: UCLA hardscape research, 22 seamless materials) and where they go
+ * (world/<zone>.floors.webp: R = material index into `legend`, G = pattern angle, 0.5 m cells).
+ * The albedo (x baked joint AO) of each floor material is packed into one texture array at load.
+ */
+export interface Floors { index: THREE.Texture; array: THREE.DataArrayTexture; tiles: number[]; means: THREE.Vector3[]; ready: { value: number } }
+const FLOOR_PX = 512;
+const floorCache = new WeakMap<Terrain, Floors | null>();
+export function groundFloors(terrain: Terrain): Floors | null {
+  if (floorCache.has(terrain)) return floorCache.get(terrain)!;
+  const g = terrain.ground;
+  if (!g) { floorCache.set(terrain, null); return null; }
+  const dir = g.file.slice(0, g.file.lastIndexOf('/') + 1);
+  const n = 16;
+  const array = new THREE.DataArrayTexture(new Uint8Array(FLOOR_PX * FLOOR_PX * 4 * n), FLOOR_PX, FLOOR_PX, n);
+  array.wrapS = array.wrapT = THREE.RepeatWrapping;
+  array.colorSpace = THREE.SRGBColorSpace;
+  array.generateMipmaps = true; array.minFilter = THREE.LinearMipmapLinearFilter; array.magFilter = THREE.LinearFilter;
+  array.anisotropy = 8;
+  const index = new THREE.TextureLoader().load(`${dir}${terrainZone(g.file)}.floors.webp`);
+  index.flipY = false; index.colorSpace = THREE.NoColorSpace;
+  index.magFilter = index.minFilter = THREE.NearestFilter; index.generateMipmaps = false;
+  const out: Floors = { index, array, tiles: new Array(n).fill(2), means: Array.from({ length: n }, () => new THREE.Vector3(0.4, 0.4, 0.4)), ready: { value: 0 } };
+  void (async () => {
+    try {
+      const fj = await (await fetch(`${dir}${terrainZone(g.file)}.floors.json`, { cache: 'no-cache' })).json();
+      const man = await (await fetch('textures/floors/manifest.json', { cache: 'no-cache' })).json();
+      const legend: string[] = fj.legend;
+      const cv = document.createElement('canvas'); cv.width = cv.height = FLOOR_PX;
+      const ctx = cv.getContext('2d', { willReadFrequently: true })!;
+      const data = array.image.data as Uint8Array;
+      await Promise.all(legend.map(async (id, k) => {
+        const mat = man.materials[id];
+        if (!k || !mat) return;
+        out.tiles[k] = mat.tile; out.means[k].set(...(mat.meanAlbedoLinear as [number, number, number]));
+        const load = async (f: string) => createImageBitmap(await (await fetch(`textures/floors/${f}`)).blob());
+        const [alb, ao] = await Promise.all([load(mat.maps.albedo), mat.maps.ao ? load(mat.maps.ao) : Promise.resolve(null)]);
+        // draw sequentially (one shared canvas): albedo, multiplied by the joint AO
+        await (layerLock = layerLock.then(() => {
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.drawImage(alb, 0, 0, FLOOR_PX, FLOOR_PX);
+          if (ao) { ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(ao, 0, 0, FLOOR_PX, FLOOR_PX); }
+          data.set(ctx.getImageData(0, 0, FLOOR_PX, FLOOR_PX).data, k * FLOOR_PX * FLOOR_PX * 4);
+        }));
+      }));
+      array.needsUpdate = true;
+      out.ready.value = 1;
+    } catch (err) { console.warn('[floors] paving materials failed to load; plain paving colours', err); }
+  })();
+  floorCache.set(terrain, out);
+  return out;
+}
+let layerLock: Promise<void> = Promise.resolve();
+function terrainZone(file: string): string { const b = file.slice(file.lastIndexOf('/') + 1); return b.slice(0, b.indexOf('.')); }
+
+/** GLSL: the paving material colour at world (x, z) for hard class `cls` (0 asphalt, 1 paving). */
+const FLOOR_GLSL = /* glsl */ `
+  uniform sampler2D uFloorIdx; uniform highp sampler2DArray uFloorTex; uniform float uFloorTile[16]; uniform vec3 uFloorMean[16];
+  uniform float uFloorOn;
+  vec3 floorCol( vec2 uv, vec2 xz, float cls, vec3 field ) {
+    vec4 fi = texture2D( uFloorIdx, uv );
+    float idx = floor( fi.r * 255.0 + 0.5 );
+    // the class decides asphalt vs paving (its edges are the exact ones); the map picks the kind
+    if ( cls < 0.5 ) { if ( idx < 13.5 ) idx = 14.0; }
+    else if ( idx < 0.5 || idx > 13.5 ) idx = 1.0;
+    float th = fi.g * 255.0 / 256.0 * PI;
+    float c = cos( th ), s = sin( th );
+    int i = int( idx );
+    float tile = uFloorTile[ i ];
+    vec2 p = vec2( xz.x * c - xz.y * s, -xz.x * s - xz.y * c ) / tile;
+    vec3 alb = texture( uFloorTex, vec3( p, idx ) ).rgb;
+    // the material's own colour (albedo -> the ground's display colours) blended with the aerial's local tone
+    vec3 own = alb / 0.45;
+    vec3 toned = field * alb / max( uFloorMean[ i ], vec3( 0.02 ) );
+    return mix( field, mix( own, toned, 0.5 ), uFloorOn );
+  }
+`;
+export function floorUniforms(f: Floors): Record<string, THREE.IUniform> {
+  return { uFloorIdx: { value: f.index }, uFloorTex: { value: f.array }, uFloorTile: { value: f.tiles }, uFloorMean: { value: f.means }, uFloorOn: f.ready };
+}
+
 /** Unlit terrain: GROUND_COLOR x noise, land-use colours from the area texture, x slope light (vertex colour). */
-function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, classes: GroundClasses | null = null): THREE.MeshBasicMaterial {
+function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, classes: GroundClasses | null = null, floors: Floors | null = null): THREE.MeshBasicMaterial {
   const tint = groundTint();
   const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(GROUND_COLOR).multiply(tint), map: groundTexture(), vertexColors: true });
   mat.onBeforeCompile = (sh) => {
@@ -221,11 +302,12 @@ function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, cl
     sh.uniforms.areaTint = { value: tint };
     sh.uniforms.areaRect = { value: new THREE.Vector4(area.x0, area.z0, 1 / area.w, 1 / area.h) };
     if (classes) Object.assign(sh.uniforms, classUniforms(classes));
+    if (classes && floors) Object.assign(sh.uniforms, floorUniforms(floors));
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec4 areaRect;\nvarying vec2 vAreaUv;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAreaUv = (position.xz - areaRect.xy) * areaRect.zw;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nvarying vec2 vAreaUv;\n' + (classes ? CLASS_GLSL : ''))
+      .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nuniform vec4 areaRect;\nvarying vec2 vAreaUv;\n' + (classes ? CLASS_GLSL : '') + (classes && floors ? FLOOR_GLSL : ''))
       .replace('#include <map_fragment>', classes
         // crisp surfaces: class by signed distance, each with its own smooth colour, a darker kerb line
         // along the edges of hard surfaces; the noise tile adds fine grain (its mean is ~0.87)
@@ -234,8 +316,11 @@ function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, cl
             vec3 d = classDist( vAreaUv ), m = classMask( d );
             vec3 col = classCol( vAreaUv, 3.0 );
             col = mix( col, classCol( vAreaUv, 2.0 ), m.b );
-            col = mix( col, classCol( vAreaUv, 1.0 ), m.g );
-            col = mix( col, classCol( vAreaUv, 0.0 ), m.r );
+            ${floors ? `vec2 wxz = vAreaUv / areaRect.zw + areaRect.xy;
+            col = mix( col, floorCol( vAreaUv, wxz, 1.0, classCol( vAreaUv, 1.0 ) ), m.g );
+            col = mix( col, floorCol( vAreaUv, wxz, 0.0, classCol( vAreaUv, 0.0 ) ), m.r );`
+            : `col = mix( col, classCol( vAreaUv, 1.0 ), m.g );
+            col = mix( col, classCol( vAreaUv, 0.0 ), m.r );`}
             float hard = max( m.r, m.g );
             float edge = min( abs( d.r ), abs( d.g ) );
             col *= 1.0 - 0.22 * hard * ( 1.0 - smoothstep( 0.04, 0.16, edge ) );
@@ -246,7 +331,7 @@ function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, cl
           ? '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = areaTint * ac.rgb * mix(vec3(1.0), sampledDiffuseColor.rgb / 0.87, 0.5); }'
           : '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }');
   };
-  mat.customProgramCacheKey = () => (classes ? 'terrain-classes' : photo ? 'terrain-photo' : 'terrain-area');
+  mat.customProgramCacheKey = () => (classes ? (floors ? 'terrain-floors' : 'terrain-classes') : photo ? 'terrain-photo' : 'terrain-area');
   return mat;
 }
 
@@ -355,7 +440,7 @@ function buildTerrainGround(zone: Zone, terrain: Terrain): THREE.Group {
   const group = new THREE.Group();
   group.name = 'ground';
   const photo = groundImageTexture(terrain);
-  const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo, photo ? groundClasses(terrain) : null);
+  const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo, photo ? groundClasses(terrain) : null, photo ? groundFloors(terrain) : null);
   for (const m of terrainMeshes(terrain, mat)) group.add(m);
   // the ground image already shows the real roads, paths and plazas (OSM's are centre lines with
   // guessed widths), so the OSM layers are drawn only without it

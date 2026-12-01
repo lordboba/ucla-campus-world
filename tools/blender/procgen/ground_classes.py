@@ -80,6 +80,30 @@ def axis_field(zone, meta, res, tile=60.0):
     return np.arctan2(acc[..., 1], acc[..., 0]) / 4, tile
 
 
+def snap_floor_angles(floors, axes, res, H, W, tol=12.0):
+    """Paving patterns line up across a whole quad: snap each cell's pattern angle (floors map G =
+    angle / 180 * 256) to the local campus grid (axis + k * 90 deg) when within `tol` degrees, so
+    neighbouring walks share one band grid; curving walks keep their own angle."""
+    field, tile = axes
+    zz, xx = np.mgrid[0:H, 0:W]
+    ti = np.clip((zz * res / tile).astype(int), 0, field.shape[0] - 1)
+    tj = np.clip((xx * res / tile).astype(int), 0, field.shape[1] - 1)
+    # the floors map angle is measured from +x towards -z (its uv formula); the field is atan2 in
+    # pixel space (x right, z down), i.e. the opposite sense
+    axis = (-np.degrees(field[ti, tj])) % 90.0
+    G = floors[:H, :W, 1].astype(np.float32) * 180.0 / 256.0
+    on = floors[:H, :W, 0] > 0
+    d = (G - axis + 45.0) % 90.0 - 45.0                    # signed distance to the nearest grid direction
+    snap = on & (np.abs(d) < tol)
+    G2 = np.where(snap, (G - d) % 180.0, G)
+    floors[:H, :W, 1] = np.clip(np.round(G2 * 256.0 / 180.0), 0, 255).astype(np.uint8)
+    Image.fromarray(floors, 'RGB').save(os.path.join(WORLD, 'ucla.floors.webp'), lossless=True, method=6)
+    fl_path = os.path.join(WORLD, 'ucla.floors.json')
+    fl = json.load(open(fl_path)); fl['angleSnapped'] = 'pattern angles within %g deg of the local campus grid snapped to it (procgen/ground_classes.py)' % tol
+    json.dump(fl, open(fl_path, 'w'), indent=1)
+    print('floor pattern angles snapped to the campus grid: %.0f%% of paved cells' % (100 * snap.sum() / max(1, on.sum())))
+
+
 def orthogonalize(pts, ang, tol_deg=12.0):
     """Snap near-axis edges of an outline to the local grid's two axes (rotate, align the shared
     coordinate of each near-axis edge, rotate back); diagonal and curved edges are left alone."""
@@ -138,6 +162,22 @@ def main():
     zone = json.load(open(os.path.join(WORLD, 'ucla.json')))
     H, W = lab.shape
     Hf, Wf = H * UP, W * UP
+
+    # asphalt vs paving from the floors map (tools/floors: aerial + lidar intensity + OSM tell
+    # asphalt from concrete much better than brightness, which also catches shade)
+    floors_png = os.path.join(WORLD, 'ucla.floors.webp')
+    floors = None
+    if os.path.exists(floors_png):
+        floors = np.asarray(Image.open(floors_png).convert('RGB')).copy()
+        fl = json.load(open(os.path.join(WORLD, 'ucla.floors.json')))
+        asph = [fl['legend'].index(n) for n in ('asphalt_road', 'asphalt_parking') if n in fl['legend']]
+        fidx = floors[:H, :W, 0]
+        hard = (lab == 0) | (lab == 1)
+        is_asph = np.isin(fidx, asph)
+        lab = lab.copy()
+        lab[hard & is_asph] = 0
+        lab[hard & ~is_asph & (fidx > 0)] = 1
+        print('asphalt/paving from the floors map: asphalt %.1f%%, paving %.1f%%' % (100 * (lab == 0).mean(), 100 * (lab == 1).mean()))
     pix = lambda p: ((p[0] - meta['x0']) / res, (p[1] - meta['z0']) / res)
 
     # 1. measured strips for mapped paths and roads (straight OSM centrelines, constant width)
@@ -184,6 +224,8 @@ def main():
 
     # 3. cleaned, traced, simplified class shapes, squared to the local campus grid
     axes = axis_field(zone, meta, res)
+    if floors is not None:
+        snap_floor_angles(floors, axes, res, H, W)
     shapes = {}
     for k in (2, 1, 0):
         m = clean(lab == k, res)
