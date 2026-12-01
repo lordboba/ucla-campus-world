@@ -18,7 +18,7 @@
 //   "in Vicinity" weather is not treated as weather at the station; non-finite/non-positive numeric
 //   options fall back to their defaults. Worst case one refresh pass takes ~7 requests x timeoutMs
 //   per zone (zones run in parallel) and onChange fires after the slowest zone finishes.
-//   DEFAULT_WEATHER_ZONES (ucla, rosebowl), JACKIE_ROBINSON_STADIUM_ZONE (example extra zone)
+//   DEFAULT_WEATHER_ZONES (ucla, rosebowl, jrs = Jackie Robinson Stadium)
 //
 // INTEGRATION (after the core server is finished; nothing here edits hub.ts / index.ts)
 //   1. shared/types.ts: add S2CWeather (shared/protocol-ext.ts) to the S2C union. Extra zones
@@ -30,7 +30,7 @@
 //          (`for (const cb of joinHooks) cb((m) => this.sendTo(conn, m))`), or
 //        - a small adapter object with those two methods around whatever the hub exposes.
 //   3. server/src/index.ts (or server.ts where the Hub is created):
-//        const weather = new WeatherService();        // zones default to ucla + rosebowl
+//        const weather = new WeatherService();        // zones default to ucla + rosebowl + jrs
 //        const detach = attachWeather(hub, weather);
 //        weather.start();
 //        // on shutdown: weather.stop(); detach();
@@ -46,6 +46,6 @@ export {
   type ForecastPeriod, type ParsedObservation, type WeatherZoneId,
 } from './parse.ts';
 export {
-  DEFAULT_USER_AGENT, DEFAULT_WEATHER_ZONES, JACKIE_ROBINSON_STADIUM_ZONE, WeatherService, weatherBroadcastKey,
+  DEFAULT_USER_AGENT, DEFAULT_WEATHER_ZONES, WeatherService, weatherBroadcastKey,
   type FetchLike, type WeatherServiceOptions, type WeatherZoneConfig,
 } from './service.ts';

@@ -162,8 +162,8 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await sleep(400);
     const dg = (await gs(a)).gameplay.guide;
     check('dorm-move-in: indoor guidance to the room in the hall', !!dg && new RegExp(`Room ${dormWp.room}`).test(dg.text), dg);
-    // stand in the corridor a few metres from the room door, camera in front of the avatar so the box shows
-    await a.evaluate((g) => { window.__game.teleport(g.x - 5, g.z); const p = window.__game.getState().position; window.__game.look(Math.atan2(-(g.x - p.x), -(g.z - p.z)) + Math.PI, 0.12, 3.2); }, dg);
+    // in the corridor by the elevator, facing the room; camera above and behind so the boxes in the arms show
+    await a.evaluate((g) => { const p = window.__game.getState().position; window.__game.look(Math.atan2(-(g.x - p.x), -(g.z - p.z)), 0.55, 3.4); }, dg);
     await shot(a, '07-move-in-box-in-corridor');
     fin = await a.evaluate(() => window.__game.quests.finish());
     check('dorm-move-in: finished with the cart (mastery title)', fin.ok && fin.result.mastery && fin.result.rewards.includes('title-floor-legend'), fin);
@@ -175,7 +175,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     st = await qs(a);
     info.traversal = st.traversal;
     check('swing-trials: rings + beacon in the world', st.props.rings.length >= 2 && !!st.props.beacon, st.props);
-    await a.evaluate((w) => { window.__game.teleport(w.x - 22, w.z + 22); window.__game.look(Math.PI * 1.25, 0.1, 8); }, st.questWaypoint);
+    await a.evaluate((w) => { window.__game.teleport(w.x - 20, w.z + 20); const p = window.__game.getState().position; window.__game.look(Math.atan2(-(w.x - p.x), -(w.z - p.z)), 0.12, 7); }, st.questWaypoint);
     await sleep(700);
     info.drawCalls = { freeRoamBruinPlaza: calls0, withBeaconAnd3Rings: await a.evaluate(() => window.__game.game.renderer.info.render.calls) };
     await shot(a, '08-time-trial-rings');
@@ -244,11 +244,12 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await shot(a, '13-wardrobe');
     await a.evaluate(() => window.__game.quests.close());
     await a.evaluate(() => { window.__game.quests.equip('title-punctual'); window.__game.quests.equip('acc-cardboard-box'); window.__game.quests.equip('trail-bell-schedule'); window.__game.quests.equip('line-gold-thread'); });
-    await a.evaluate(() => { window.__game.teleport(-94, 0); window.__game.look(0.5, 0.2, 4.5); });
+    await a.evaluate(() => { document.querySelectorAll('.qs-result button').forEach((b) => { if (/free roam/i.test(b.textContent)) b.click(); }); window.__game.teleport(-94, 0); window.__game.look(0.5, 0.2, 4.5); });
     await a.keyboard.down('KeyW'); await sleep(2500); await a.keyboard.up('KeyW');
     st = await qs(a);
     check('cosmetics: title + hat + trail on the avatar, line colour for traversal', st.cosmetics.me.title === 'Syllabus Survivor' && st.cosmetics.me.accessory === 'acc-cardboard-box' && st.cosmetics.me.trail === 'trail-bell-schedule' && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
     await a.screenshot({ path: path.join(SHOTS, '14-cosmetics-on-avatar.png'), timeout: 180000 });
+    await a.evaluate(() => document.querySelector('.qs-result button')?.click());
     await a.evaluate(() => window.__game.quests.unequip('title'));
     check('cosmetics: can be taken off', (await qs(a)).cosmetics.me.title === null && !(await qs(a)).cosmetics.sent.includes('title-punctual'));
     await a.evaluate(() => window.__game.quests.equip('title-punctual'));
@@ -295,11 +296,13 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     const lobbyId = (await qs(a)).lobby.mine.id;
     await b.evaluate(() => window.__game.quests.openLobby('bear-tag'));
     check('tag: B sees the open lobby and joins', await waitFor(async () => (await qs(b)).lobby.open.some((l) => l.id === lobbyId), 8000) && await b.evaluate((id) => window.__game.quests.lobby.join(id), lobbyId) && await waitFor(async () => (await qs(a)).lobby.mine.playerIds.length === 2, 6000), (await qs(b)).lobby);
-    check('tag: activity tracker + gather waypoint at the Bruin Bear', await waitFor(async () => { const s = await qs(b); return s.activity?.questId === 'bear-tag' && !!s.waypoint && /Bruin Bear/.test(s.waypoint.label); }, 5000), (await qs(b)).waypoint);
+    // (both stand at Bruin Plaza already, so the optional "gather at the Bear" step is done the moment they join)
+    check('tag: activity tracker for both, gather point is the Bruin Bear', await waitFor(async () => (await qs(b)).activity?.questId === 'bear-tag' && (await qs(a)).activity?.questId === 'bear-tag', 5000) && await visible(b, '.qs-tracker'), (await qs(b)).activity);
+    const bear = await b.evaluate(() => window.__game.app.services.get('quests').manager.getState().activity.objectives[0].place.pos);
+    check('tag: gather place resolved from the real Bruin Bear POI', Array.isArray(bear) && Math.hypot(bear[0] + 93.4, bear[1] - 6.5) < 5, bear);
     await a.evaluate(() => window.__game.quests.openLobby('bear-tag')); await sleep(700);
     await shot(a, '22-tag-lobby');
     await a.evaluate(() => window.__game.quests.close()); await b.evaluate(() => window.__game.quests.close());
-    const gw = (await qs(b)).waypoint, bear = [gw.x, gw.z];
     await a.evaluate(([x, z]) => { window.__game.teleport(x + 12, z + 6); }, bear);
     await b.evaluate(([x, z]) => { window.__game.teleport(x - 12, z + 6); }, bear);
     await sleep(600);
@@ -412,7 +415,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await p.evaluate((w) => { window.__game.enterBuilding(w.buildingId); window.__game.setFloor(w.floor); }, w);
     await sleep(400);
     const g = (await gs(p)).gameplay.guide;
-    await p.evaluate((g) => { window.__game.teleport(g.x - 5, g.z); const q = window.__game.getState().position; window.__game.look(Math.atan2(-(g.x - q.x), -(g.z - q.z)) + Math.PI, 0.12, 3.2); }, g);
+    await p.evaluate((g) => { const q = window.__game.getState().position; window.__game.look(Math.atan2(-(g.x - q.x), -(g.z - q.z)), 0.55, 3.4); }, g);
     await shot(p, 'p-05-move-in-box-in-corridor');
     await p.evaluate(() => { window.__game.quests.abandon(); window.__game.exitBuilding(); });
     await p.evaluate(() => window.__game.quests.start('game-day', 7));

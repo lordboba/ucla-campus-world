@@ -16,9 +16,8 @@ export interface WeatherZoneConfig { zone: WeatherZoneId; lat: number; lon: numb
 export const DEFAULT_WEATHER_ZONES: readonly WeatherZoneConfig[] = [
   { zone: 'ucla', lat: 34.071, lon: -118.444 },
   { zone: 'rosebowl', lat: 34.1613, lon: -118.1676 },
+  { zone: 'jrs', lat: 34.0592, lon: -118.4593 }, // Jackie Robinson Stadium (origin of world/jrs.json)
 ];
-/** Example of an extra zone: pass `[...DEFAULT_WEATHER_ZONES, JACKIE_ROBINSON_STADIUM_ZONE]`. */
-export const JACKIE_ROBINSON_STADIUM_ZONE: WeatherZoneConfig = { zone: 'jackierobinson', lat: 34.0631, lon: -118.459 };
 
 export const DEFAULT_USER_AGENT = 'ucla-campus-world/0.1 (campus game server)';
 

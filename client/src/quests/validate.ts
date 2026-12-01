@@ -8,7 +8,7 @@ type Rec = Record<string, unknown>;
 const obj = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
 const str = (v: unknown): v is string => typeof v === 'string';
 const fin = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
-const zone = (v: unknown): boolean => v === 'ucla' || v === 'rosebowl';
+const zone = (v: unknown): boolean => v === 'ucla' || v === 'rosebowl' || v === 'jrs';
 const xz = (v: unknown): boolean => Array.isArray(v) && v.length >= 2 && fin(v[0]) && fin(v[1]);
 const strings = (v: unknown): v is string[] => Array.isArray(v) && v.every(str);
 const opt = (v: unknown, check: (x: unknown) => boolean): boolean => v === undefined || check(v);

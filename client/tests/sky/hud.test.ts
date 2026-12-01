@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { Weather, WeatherCondition } from '../../../shared/protocol-ext.ts';
-import { compassPoint, conditionLabel, formatLaClock, formatWeatherHud } from '../../src/sky/hud.ts';
+import type { Weather } from '../../../shared/protocol-ext.ts';
+import { compassPoint, formatLaClock, formatWeatherHud } from '../../src/sky/hud.ts';
 import { fallbackWeather } from '../../src/sky/skyState.ts';
 
 const base: Weather = {
@@ -16,6 +16,7 @@ describe('hud formatting', () => {
       [base, 'metric', '18°C · Mostly Cloudy · Wind 13 km/h W'],
       [base, undefined, '64°F · Mostly Cloudy · Wind 8 mph W'], // defaults to imperial
       [{ ...base, tempC: null, windSpeedMs: null, windDirDeg: null, description: '' }, undefined, 'Cloudy'],
+      [{ ...base, tempC: null, windSpeedMs: null, description: '', condition: 'partly-cloudy' }, undefined, 'Partly Cloudy'],
       [{ ...base, tempC: null }, undefined, 'Mostly Cloudy · Wind 8 mph W'],
       [{ ...base, windDirDeg: null }, undefined, '64°F · Mostly Cloudy · Wind 8 mph'],
       [{ ...base, tempC: NaN, windSpeedMs: NaN }, undefined, 'Mostly Cloudy'],
@@ -31,12 +32,9 @@ describe('hud formatting', () => {
     for (const [w, units, want] of cases) expect(formatWeatherHud(w, units)).toBe(want);
   });
 
-  it('compassPoint wraps 16 points; conditionLabel title-cases', () => {
+  it('compassPoint wraps 16 points', () => {
     for (const [deg, want] of [[0, 'N'], [359, 'N'], [45, 'NE'], [202.5, 'SSW'], [-90, 'W'], [900, 'S']] as const) {
       expect(compassPoint(deg)).toBe(want);
-    }
-    for (const [c, want] of [['partly-cloudy', 'Partly Cloudy'], ['thunderstorm', 'Thunderstorm']] as const) {
-      expect(conditionLabel(c as WeatherCondition)).toBe(want);
     }
   });
 

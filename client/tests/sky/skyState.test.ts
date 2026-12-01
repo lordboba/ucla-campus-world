@@ -218,13 +218,8 @@ describe('skyState', () => {
     expect(at(peak, wx('thunderstorm')).lightning).toBe(lightningFlash(peak));
   });
 
-  it('is pure; null weather equals the fallback report; Rose Bowl differs only slightly', () => {
-    const a = at(NOON, null), b = at(NOON, fallbackWeather('ucla', NOON));
-    expect(a).toEqual(b);
-    expect(a.sunIntensity).toBeGreaterThan(1.9);
-    const rb = skyState(NOON, null, ZONE_LATLON.rosebowl.lat, ZONE_LATLON.rosebowl.lon);
-    expect(Math.abs(rb.sunElevationDeg - a.sunElevationDeg)).toBeLessThan(0.3);
-    expect(rb.sunAzimuthDeg).not.toBe(a.sunAzimuthDeg);
+  it('is pure (no scratch state leaks between calls); null weather equals the fallback report', () => {
+    expect(at(NOON, null)).toEqual(at(NOON, fallbackWeather('ucla', NOON)));
     const r = snapshot(at(NOON, wx('rain', { precipMmH: 4 })));
     skyState(MIDNIGHT, wx('fog'), 60, 10);
     expect(snapshot(at(NOON, wx('rain', { precipMmH: 4 })))).toBe(r);

@@ -64,7 +64,7 @@ export interface ServerOptions {
 export const GAME_WEATHER_ZONES: readonly WeatherZoneConfig[] = [
   { zone: 'ucla', lat: 34.071, lon: -118.444 },
   { zone: 'rosebowl', lat: 34.1613, lon: -118.1676 },
-  { zone: 'jrs', lat: 34.0566, lon: -118.4601 }, // Jackie Robinson Stadium
+  { zone: 'jrs', lat: 34.0592, lon: -118.4593 }, // Jackie Robinson Stadium (origin of world/jrs.json)
 ];
 
 export interface GameServer {

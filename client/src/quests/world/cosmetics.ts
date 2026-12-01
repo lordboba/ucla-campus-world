@@ -103,6 +103,14 @@ export class CosmeticsLayer {
     }
   }
 
+  /** Show / hide the labels (title, badge) of one avatar - the local player's when the camera is right behind the head. */
+  setLabelsVisible(key: string, visible: boolean): void {
+    const e = this.entries.get(key);
+    if (!e) return;
+    if (e.title) e.title.object.visible = visible;
+    if (e.badge) e.badge.object.visible = visible;
+  }
+
   /** Drop the decorations of avatars that were not passed to apply() since the last sweep. */
   sweep(): void {
     for (const [key, e] of this.entries) {

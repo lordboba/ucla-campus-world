@@ -65,7 +65,7 @@ const DEFAULT_IGNORED = ['entrance', 'busStop'];
 export function defaultMapScene(id: string): QuestEvent[] {
   if (id.startsWith('exterior:')) {
     const zone = id.slice('exterior:'.length);
-    return zone === 'ucla' || zone === 'rosebowl' ? [{ t: 'entered-zone', zone }] : [];
+    return zone === 'ucla' || zone === 'rosebowl' || zone === 'jrs' ? [{ t: 'entered-zone', zone }] : [];
   }
   if (id.startsWith('interior:')) return [{ t: 'entered-building', buildingId: id.slice('interior:'.length) }];
   return [];

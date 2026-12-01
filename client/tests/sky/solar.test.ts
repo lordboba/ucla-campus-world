@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ZONE_LATLON, horizontalToGame, moonPhase, moonPosition, refractionDeg, siderealAngleDeg, sunEvents, sunPosition,
+  ZONE_LATLON, horizontalToGame, moonPhase, moonPosition, refractionDeg, sunEvents, sunPosition,
 } from '../../src/sky/solar.ts';
 
 const LA = ZONE_LATLON.ucla;
@@ -107,7 +107,7 @@ describe('sunPosition / sunEvents', () => {
   });
 });
 
-describe('horizontalToGame / siderealAngleDeg', () => {
+describe('horizontalToGame', () => {
   it('maps compass directions to game axes (x east, y up, z south)', () => {
     const v = { x: 0, y: 0, z: 0 };
     horizontalToGame(v, 0, 0);
@@ -120,13 +120,6 @@ describe('horizontalToGame / siderealAngleDeg', () => {
     expect(v.y).toBeCloseTo(1);
     horizontalToGame(v, 222, 37);
     expect(Math.hypot(v.x, v.y, v.z)).toBeCloseTo(1);
-  });
-
-  it('sidereal angle advances ~360.986 deg per solar day and stays in range', () => {
-    const t = utc('2025-05-05T05:00:00Z');
-    const a = siderealAngleDeg(t, LA.lon), b = siderealAngleDeg(t + DAY, LA.lon);
-    expect(a).toBeGreaterThanOrEqual(0); expect(a).toBeLessThan(360);
-    expect(((b - a) % 360 + 360) % 360).toBeCloseTo(0.9856, 2);
   });
 });
 

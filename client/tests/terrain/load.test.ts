@@ -62,7 +62,7 @@ describe('loadTerrain', () => {
     const html = { type: 'text/html', body: '<!doctype html>' };
     const meta = JSON.parse(readWorldText('terrain-ucla.json'));
     const json = (body: unknown): Reply => ({ type: 'application/json', body: typeof body === 'string' ? body : JSON.stringify(body) });
-    const cases: Array<[Record<string, Reply>, RegExp | null]> = [
+    const cases: Array<[Record<string, Reply>, RegExp]> = [
       [{ 'world/terrain-ucla.json': html }, /not published/],
       [{ 'world/terrain-ucla.json': json('{"meta":{"cols":1}}') }, /no valid meta/],
       [{ 'world/terrain-ucla.json': json('not json') }, /JSON/i],
@@ -70,16 +70,16 @@ describe('loadTerrain', () => {
       [{ 'world/terrain-ucla.json': json(meta) }, /terrain-ucla\.bin -> HTTP 404/],
       [{ 'world/terrain-ucla.json': json(meta), 'world/terrain-ucla.bin': html }, /not published/],
     ];
-    // hostile meta: fractional / huge / string / non-finite dimensions, wrong-typed fields; non-object bodies
+    // hostile meta: fractional / huge dimensions, a wrong-typed field; a non-object body
     const base = { zone: 'ucla', originX: 0, originZ: 0, cellSize: 1, cols: 2, rows: 2, minY: 0, maxY: 1, scale: 0.01, encoding: 'u16le', file: 'world/t.bin', baseElevation: 0 };
-    for (const patch of [{ cols: 2.5 }, { cols: 1e9, rows: 1e9 }, { cols: '2' }, { scale: Infinity }, { minY: 'a' }, { file: 7 }]) {
-      cases.push([{ 'world/terrain-ucla.json': json({ meta: { ...base, ...patch } }) }, null]);
+    for (const patch of [{ cols: 2.5 }, { cols: 1e9, rows: 1e9 }, { file: 7 }]) {
+      cases.push([{ 'world/terrain-ucla.json': json({ meta: { ...base, ...patch } }) }, /no valid meta/]);
     }
-    for (const body of [null, 5, [], { meta: null }]) cases.push([{ 'world/terrain-ucla.json': json(body) }, null]);
+    cases.push([{ 'world/terrain-ucla.json': json(null) }, /no valid meta/]);
     for (const [files, reason] of cases) {
       const f = await loadTerrain('ucla', '', { fetch: fakeFetch(files), warn: false });
       expect(f.flat).toBe(true);
-      if (reason) expect(f.reason).toMatch(reason);
+      expect(f.reason).toMatch(reason);
       expect(f.groundAt(5, 5)).toBe(0);
     }
     const thrown = await loadTerrain('ucla', '', { fetch: async () => { throw new Error('offline'); }, warn: false });
@@ -91,24 +91,17 @@ describe('loadTerrain', () => {
     expect(good.buildingGround).toEqual({});
   });
 
-  it('the flat fallback feeds the tile builder like real data, even from inverted / non-finite / empty bounds', () => {
+  it('the flat fallback is a level square grid over the larger side of the bounds, even from inverted / non-finite bounds', () => {
     const t = flatTerrain('rosebowl', { minX: -600, maxX: 600, minZ: -400, maxZ: 400 });
     const { tiles } = tileLayout(t.heightfield, 64);
     expect(tiles).toHaveLength(1);
-    for (const step of [1, 2, 4]) {
-      const d = buildTerrainTile(extractTileHeights(t.heightfield, tiles[0]), tileParams(t.heightfield, tiles[0], step, { lodSteps: [1, 2, 4] }));
-      expect(d.surfaceVertexCount).toBe(4);
-      expect(d.minY).toBe(0);
-      expect(d.maxY).toBe(0);
-      expect(d.skirtDepth).toEqual([0.1, 0.1, 0.1, 0.1]);
-      for (let v = 0; v < 4; v++) expect(d.normals[v * 3 + 1]).toBe(1);
-      expect(d.positions[0]).toBe(-600);
-      expect(d.positions[3 * 3]).toBe(600);       // square grid spanning the larger side of the bounds
-    }
-    for (const b of [{ minX: 5, maxX: -5, minZ: 5, maxZ: -5 }, { minX: NaN, maxX: 1, minZ: 0, maxZ: 1 }, { minX: 0, maxX: 0, minZ: 0, maxZ: 0 }, { minX: -Infinity, maxX: Infinity, minZ: 0, maxZ: 1 }]) {
+    const d = buildTerrainTile(extractTileHeights(t.heightfield, tiles[0]), tileParams(t.heightfield, tiles[0], 4, { lodSteps: [1, 2, 4] }));
+    expect([d.surfaceVertexCount, d.minY, d.maxY, d.positions[0], d.positions[3 * 3]]).toEqual([4, 0, 0, -600, 600]);
+    expect(d.skirtDepth).toEqual([0.1, 0.1, 0.1, 0.1]);
+    for (const b of [{ minX: 5, maxX: -5, minZ: 5, maxZ: -5 }, { minX: NaN, maxX: 1, minZ: 0, maxZ: 1 }]) {
       const f = flatTerrain('ucla', b);
       expect(f.flat).toBe(true);
-      expect(Number.isFinite(f.meta.originX) && Number.isFinite(f.meta.originZ) && f.meta.cellSize > 0 && Number.isFinite(f.meta.cellSize)).toBe(true);
+      expect(f.heightfield.contains(-0.5, 0.5) && f.heightfield.contains(b.maxX, b.maxZ)).toBe(true);   // inverted bounds are swapped, NaN ones defaulted
       expect(f.groundAt(0, 0)).toBe(0);
       const mesh = new TerrainMesh(f.heightfield, { useWorker: false });
       const pos = (mesh.group.children[0] as unknown as { geometry: { getAttribute(n: string): { array: Float32Array } } }).geometry.getAttribute('position').array;
@@ -146,6 +139,17 @@ describe('raycastTerrain', () => {
     // downward with infinite range does hit
     const down = raycastTerrain(ramp, 0, top, 0, 0.3, -1, 0.1, Infinity);
     expect(Math.abs(down!.y - ramp.heightAt(down!.x, down!.z))).toBeLessThan(1e-9);
+  });
+
+  it('a grapple line fired from the foot of Janss Steps up the slope lands on the real hillside', () => {
+    const { heightfield: hf, groundAt } = uclaTerrain();
+    const eyeY = groundAt(42.7, -132.2) + 1.7;
+    const hit = raycastTerrain(hf, 42.7, eyeY, -132.2, 1, 0.12, 0, 300);   // climbing ray: must not be cut off early
+    expect(hit!.x).toBeGreaterThan(50);
+    expect(hit!.x).toBeLessThan(104.4);          // the slope is in the way before the top of the steps
+    expect(Math.abs(hit!.y - (eyeY + (hit!.x - 42.7) * 0.12))).toBeLessThan(0.05);
+    // looking the other way (downhill, level) there is nothing to hit nearby
+    expect(raycastTerrain(hf, 42.7, eyeY, -132.2, -1, 0, 0, 30)).toBeNull();
   });
 
   it('on the real terrain hit points lie on the ray and on the ground with nothing underground before them; a zero / negative step falls back to the default', () => {

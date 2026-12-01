@@ -619,6 +619,8 @@ export async function register(ctx: AppContext): Promise<void> {
       }
     }
     cosmetics.apply('me', game.player.avatar.group, s.cos, true, dt, itId !== null && itId === me ? 'IT' : null, 2.3);
+    // indoors the camera is pulled in behind the head: our own title would fill the screen
+    if (cosmetics.has('me')) { const a = game.player.avatar.group.position, c = game.camera.position; cosmetics.setLabelsVisible('me', Math.hypot(c.x - a.x, c.y - a.y - 2.3, c.z - a.z) > 2.4); }
     game.remotes.forEach((id, st, avatar, visible) => { if (st.cos || itId === id || cosmetics.has(id)) cosmetics.apply(id, avatar, st.cos, visible, dt, itId === id ? 'IT' : null); });
     cosmetics.sweep();
 

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import type { S2CWeather, Weather } from '../../shared/protocol-ext.ts';
 import {
-  DEFAULT_USER_AGENT, DEFAULT_WEATHER_ZONES, JACKIE_ROBINSON_STADIUM_ZONE, WeatherService, attachWeather, weatherBroadcastKey,
+  DEFAULT_USER_AGENT, DEFAULT_WEATHER_ZONES, WeatherService, attachWeather, weatherBroadcastKey,
   type FetchLike,
 } from '../src/weather/index.ts';
 
@@ -21,6 +21,7 @@ function fakeNws(overrides: Record<string, Reply> = {}) {
   const routes: Record<string, Reply> = {
     [`${API}/points/34.071,-118.444`]: fx('ucla-points.json'),
     [`${API}/points/34.1613,-118.1676`]: fx('rosebowl-points.json'),
+    [`${API}/points/34.0592,-118.4593`]: fx('ucla-points.json'), // Jackie Robinson Stadium: same forecast grid cell family as UCLA
     [`${API}/gridpoints/LOX/149,48/stations`]: fx('ucla-stations.json'),
     [`${API}/gridpoints/LOX/160,50/stations`]: fx('rosebowl-stations.json'),
     [`${API}/gridpoints/LOX/149,48/forecast/hourly`]: fx('ucla-forecast-hourly.json'),
@@ -47,7 +48,8 @@ function setup(overrides: Record<string, Reply> = {}, opts: Partial<ConstructorP
   const clock = { t: NOW };
   const nws = fakeNws(overrides);
   const logs: string[] = [];
-  const svc = new WeatherService({ fetchImpl: nws.fetchImpl, now: () => clock.t, log: (m) => logs.push(m), ...opts });
+  // the request-count tests below are written for two zones; the default list (with jrs) is pinned in the first test
+  const svc = new WeatherService({ fetchImpl: nws.fetchImpl, now: () => clock.t, log: (m) => logs.push(m), zones: DEFAULT_WEATHER_ZONES.slice(0, 2), ...opts });
   return { clock, nws, svc, logs };
 }
 const obs = (base: string, props: Record<string, unknown>): any => {
@@ -57,11 +59,12 @@ const obs = (base: string, props: Record<string, unknown>): any => {
 };
 const zone = (ws: Weather[], id: string): Weather => ws.find((w) => w.zone === id)!;
 
-test('default zones are ucla and rosebowl; get() serves clear-sky fallback before the first fetch', () => {
-  assert.deepEqual(DEFAULT_WEATHER_ZONES.map((z) => z.zone), ['ucla', 'rosebowl']);
-  const { svc, nws } = setup();
+test('default zones are ucla, rosebowl and jrs; get() serves clear-sky fallback before the first fetch', () => {
+  assert.deepEqual(DEFAULT_WEATHER_ZONES.map((z) => z.zone), ['ucla', 'rosebowl', 'jrs']);
+  assert.deepEqual(DEFAULT_WEATHER_ZONES[2], { zone: 'jrs', lat: 34.0592, lon: -118.4593 });
+  const { svc, nws } = setup({}, { zones: DEFAULT_WEATHER_ZONES });
   const ws = svc.get();
-  assert.deepEqual(ws.map((w) => [w.zone, w.source, w.condition, w.cloudCover, w.precipMmH]), [['ucla', 'fallback', 'clear', 0, 0], ['rosebowl', 'fallback', 'clear', 0, 0]]);
+  assert.deepEqual(ws.map((w) => [w.zone, w.source, w.condition, w.cloudCover, w.precipMmH]), [['ucla', 'fallback', 'clear', 0, 0], ['rosebowl', 'fallback', 'clear', 0, 0], ['jrs', 'fallback', 'clear', 0, 0]]);
   assert.equal(nws.calls.length, 0);
 });
 
@@ -157,11 +160,11 @@ test('in-flight de-duplication: concurrent refreshes share one request chain', a
   const changes: Weather[][] = [];
   svc.onChange((w) => changes.push(w));
   const pending = [svc.refresh(), svc.refresh(), svc.refresh(true), svc.refresh()];
-  assert.equal(started, 2); // one /points request per zone, nothing duplicated
+  assert.equal(started, DEFAULT_WEATHER_ZONES.length); // one /points request per zone (ucla, rosebowl, jrs), nothing duplicated
   release();
   const results = await Promise.all(pending);
-  assert.equal(nws.calls.length, 6);
-  for (const r of results) assert.deepEqual(r.map((w) => w.source), ['nws', 'nws']);
+  assert.equal(nws.calls.length, 3 * DEFAULT_WEATHER_ZONES.length);
+  for (const r of results) assert.deepEqual(r.map((w) => w.source), ['nws', 'nws', 'nws']);
   assert.equal(changes.length, 1);
 });
 
@@ -289,9 +292,9 @@ test('malformed bodies (HTML error page, empty station list, json() rejecting) d
   assert.deepEqual((await a.svc.refresh()).map((w) => w.source), ['fallback', 'fallback']);
   const bad: FetchLike = async () => ({ ok: true, status: 200, json: async () => { throw new SyntaxError('Unexpected token <'); } });
   const svc = new WeatherService({ fetchImpl: bad, now: () => NOW });
-  assert.deepEqual((await svc.refresh()).map((w) => w.source), ['fallback', 'fallback']);
+  assert.deepEqual((await svc.refresh()).map((w) => w.source), ['fallback', 'fallback', 'fallback']);
   const sync = new WeatherService({ fetchImpl: (() => { throw new Error('sync boom'); }) as FetchLike, now: () => NOW });
-  assert.deepEqual((await sync.refresh()).map((w) => w.source), ['fallback', 'fallback']);
+  assert.deepEqual((await sync.refresh()).map((w) => w.source), ['fallback', 'fallback', 'fallback']);
 });
 
 test('timeout: a hanging request is abandoned and aborted', async () => {
@@ -357,16 +360,17 @@ test('weatherBroadcastKey ignores timestamps and jitter, sees real changes', () 
   }
 });
 
-test('additional zones by config (Jackie Robinson Stadium); duplicates and invalid coordinates are dropped', async () => {
+test('additional zones by config; duplicates and invalid coordinates are dropped', async () => {
   const points = fx('ucla-points.json');
   const { svc, nws } = setup({ [`${API}/points/34.0631,-118.459`]: points }, {
-    zones: [...DEFAULT_WEATHER_ZONES, JACKIE_ROBINSON_STADIUM_ZONE, { zone: 'ucla', lat: 1, lon: 2 }, { zone: 'nowhere', lat: Number.NaN, lon: 0 }],
+    zones: [...DEFAULT_WEATHER_ZONES, { zone: 'extra', lat: 34.0631, lon: -118.459 }, { zone: 'ucla', lat: 1, lon: 2 }, { zone: 'nowhere', lat: Number.NaN, lon: 0 }],
   });
-  assert.deepEqual(svc.get().map((w) => w.zone), ['ucla', 'rosebowl', 'jackierobinson']);
+  assert.deepEqual(svc.get().map((w) => w.zone), ['ucla', 'rosebowl', 'jrs', 'extra']);
   const ws = await svc.refresh();
   assert.equal(nws.count(/\/points\/34\.0631,-118\.459$/), 1);
-  const j = ws[2]!;
-  assert.deepEqual([j.zone as string, j.source, j.station, j.condition], ['jackierobinson', 'nws', 'KSMO', 'cloudy']);
+  const j = ws[3]!;
+  assert.deepEqual([j.zone as string, j.source, j.station, j.condition], ['extra', 'nws', 'KSMO', 'cloudy']);
+  assert.deepEqual([ws[2]!.zone, ws[2]!.source, ws[2]!.station], ['jrs', 'nws', 'KSMO']); // the default Jackie Robinson Stadium zone
   // coordinates are sent with at most 4 decimals
   const precise = setup({}, { zones: [{ zone: 'x', lat: 34.07100004, lon: -118.44399999 }] });
   await precise.svc.refresh();
