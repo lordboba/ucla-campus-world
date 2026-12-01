@@ -11,6 +11,7 @@ import { Campus, isEnterable } from './data/campus.ts';
 import { loadImportance, onImportanceChanged } from './data/importance.ts';
 import { registerGameplay, type Gameplay } from './game/index.ts';
 import { registerInteriors, type InteriorSystem } from './interior/index.ts';
+import { addSignatureEntrances } from './interior/signature/registry.ts';
 import { registerRoseBowl } from './rosebowl/index.ts';
 import { loadClassrooms } from './world/loader.ts';
 
@@ -21,7 +22,9 @@ const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(
 const game = new Game(canvas);
 // only IMPORTANT buildings get a door (data/campus.ts isEnterable = shared/importance.ts); the rosebowl zone gets the modelled bowl instead of the OSM extrusion
 const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
-game.createExterior = (zone, opts) => roseBowl.createExterior(zone, opts); // opts: terrain + what the graphics settings allow, from Game
+// opts: terrain + what the graphics settings allow, from Game. Real doors missing from the map data (shared/extraEntrances.ts:
+// Royce Hall's quad porch) are appended to the zone's buildings before the exterior builds its doors.
+game.createExterior = (zone, opts) => { addSignatureEntrances(zone); return roseBowl.createExterior(zone, opts); };
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
 
 let interiors: InteriorSystem | null = null;

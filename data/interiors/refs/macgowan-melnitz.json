@@ -1,0 +1,446 @@
+{
+  "building": "Macgowan Hall and Melnitz Hall (UCLA School of Theater, Film and Television)",
+  "key": "macgowan-melnitz",
+  "osmId": "relation/6287589",
+  "relatedOsmIds": {
+    "Macgowan Hall": "relation/6287589",
+    "Melnitz Hall": "way/422876598",
+    "Melnitz East": "way/422876597",
+    "Macgowan East": "way/422876727"
+  },
+  "footprintNote": "Building ids are from client/public/world/ucla.json. MacGowan Hall relation/6287589 (code MACGOWN): bbox x 330.3..426.4 (~96 m) by y -573.5..-506.4 (~67 m), centroid [383.7,-536.1], one inner hole ~9.4 x 9.3 m at x 379.7..389.1, y -521.3..-512 (a light well or courtyard, unverified), and an entrance at [330.5,-513.4]. OSM gives it 25.6 m and 7 levels, but these are unverified OSM tags and conflict with the low-rise impression. Melnitz Hall way/422876598 (code MELNITZ): bbox x 329.6..407.6 (~78 m) by y -619.3..-554.8 (~64 m), entrance [330.5,-619.1]; OSM gives 11.8 m and 3 levels, and Wikidata also gives 3 floors. Melnitz East way/422876597 (~27 x 31 m) and Macgowan East way/422876727 (~16 x 18 m) are separate annexes. Wikidata coordinates: Macgowan 34.07594,-118.43957; Melnitz 34.07643,-118.44000.",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=UCLA_School_of_Theater,_Film_and_Television",
+      "title": "Wikipedia: UCLA School of Theater, Film and Television",
+      "usedFor": "Macgowan Hall home to Theater from 1963; Motion Pictures/TV/Radio moved into Melnitz Hall 1967; Melnitz can project nitrate film; buildings named for Kenneth Macgowan and William Melnitz context"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=History_of_the_University_of_California,_Los_Angeles",
+      "title": "Wikipedia: History of UCLA",
+      "usedFor": "Melnitz Hall listed among 1960s building-boom additions; post-1948 campus style (brick walls, tile roofs, stone trim retained) - general campus context only"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Kellie_Waymire",
+      "title": "Wikipedia: Kellie Waymire",
+      "usedFor": "Ralph Freud Playhouse is housed in Macgowan Hall"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Reprise_Theatre_Company",
+      "title": "Wikipedia: Reprise Theatre Company",
+      "usedFor": "resident company at the Freud Playhouse (use history only)"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=UCLA_Film_%26_Television_Archive",
+      "title": "Wikipedia: UCLA Film & Television Archive",
+      "usedFor": "Archive formerly screened at the James Bridges Theater on the UCLA campus (building not stated)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/ucla-theater-film-television-elizabeth-kenneth-whitney",
+      "title": "UCLA Newsroom (2019-12-10): $10 million commitment from Elizabeth and Kenneth Whitney",
+      "usedFor": "Freud Playhouse built 1962, named 1969 for Ralph Freud; planned Clive Wilkinson renovation (approx. 500 seats, new balcony, reception lobby, lighting grid, green rooms) scheduled for 2024 and renaming to Whitney Family Theater in the Ralph Freud Playhouse"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/donor-s-gift-renovates-54-seat-screening-room-for-ucla-tft",
+      "title": "UCLA Newsroom (2015-01-20): Donor's gift renovates 54-seat screening room for UCLA TFT",
+      "usedFor": "Darren Star Screening Room, 54 seats, in Melnitz Hall; equipment; designed by Clive Wilkinson; video link to James Bridges Theater"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/places-everyone-the-2013-14-tft-248515",
+      "title": "UCLA Newsroom: Places, everyone! The 2013-14 TFT theater season",
+      "usedFor": "venues in Macgowan Hall: Freud Playhouse, Little Theater, Black Box Theater 1340 Macgowan Hall; Theater Lab in Melnitz Hall; parking in Structure 3"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/curtains-up-the-2014-15-ucla-tft-theater-season-has-arrived",
+      "title": "UCLA Newsroom: Curtains up - 2014-15 UCLA TFT theater season",
+      "usedFor": "Freud Playhouse, Little Theater, Theater Lab in Melnitz Hall as venues"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/ucla-school-of-theater-film-and-television-announces-2019-2020-theater-season",
+      "title": "UCLA Newsroom: UCLA TFT announces 2019-2020 theater season",
+      "usedFor": "'Theater 1340 Macgowan Hall' naming; Freud Playhouse and Little Theater still in use 2019-20"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/the-ucla-theater-department-announces-20172018-season",
+      "title": "UCLA Newsroom (2017-10-26): UCLA theater department announces 2017-18 season",
+      "usedFor": "Freud Playhouse and Little Theater as mainstage venues"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/it-s-finally-showtime-for-musical-theater-students",
+      "title": "UCLA Newsroom: It's finally showtime for musical theater students",
+      "usedFor": "rehearsals move from classrooms in Macgowan Hall into the Freud Playhouse"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/carol-burnett-endows-scholarship-ucla-theater-film-television-school",
+      "title": "UCLA Newsroom: Carol Burnett endows scholarship",
+      "usedFor": "lobby of the Freud Playhouse used to showcase items; Freud Playhouse is home to musical theater produced within the school"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/tft-sketch-to-screen-design-panel-march-11",
+      "title": "UCLA Newsroom: Sketch to Screen design panel",
+      "usedFor": "James Bridges Theater 'on the UCLA campus' still used as event venue"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/refik-anadol-moment-of-reflection",
+      "title": "UCLA Newsroom: Refik Anadol 'Moment of Reflection'",
+      "usedFor": "sculpture garden lies between Macgowan Hall and Bunche Hall (exterior context)"
+    },
+    {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q105732726|Q105732728|Q105550633|Q105550849&format=json&props=claims|labels",
+      "title": "Wikidata Q105732726 (Macgowan Hall), Q105732728 (Macgowan Hall East), Q105550633 (Melnitz Hall), Q105550849 (East Melnitz Building)",
+      "usedFor": "inception years, architect items, addresses, OSM ids, Melnitz floor count/area/cost; Wikidata cites spaceinventory.ucla.edu (not fetched, not on reachable host list)"
+    },
+    {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q105550793|Q105552273|Q106384142|Q7864046&format=json&props=labels|descriptions&languages=en",
+      "title": "Wikidata labels for architect/occupant items",
+      "usedFor": "Q105550793 = Charles Luckman Associates; Q105552273 = Appleton, Mechur and Associates"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:MK_Asante_at_UCLA.jpg",
+      "title": "Wikimedia Commons: File:MK Asante at UCLA.jpg (CC BY-SA 4.0, User:Throwacoup)",
+      "usedFor": "only located interior photo: James Bridges Theater stage and screen, 2020"
+    },
+    {
+      "url": "https://commons.wikimedia.org/w/api.php?format=json&action=query&list=search&srnamespace=6&srsearch=%22Melnitz%20Hall%22%20OR%20%22Macgowan%20Hall%22%20OR%20%22Bridges%20Theater%22%20OR%20%22Freud%20Playhouse%22&srlimit=50",
+      "title": "Wikimedia Commons file search (Macgowan/Melnitz/Freud/Bridges)",
+      "usedFor": "establishing that Commons has essentially no interior photos of these buildings; no Commons categories exist for Macgowan Hall, Melnitz Hall or Freud Playhouse"
+    },
+    {
+      "url": "https://commons.wikimedia.org/w/api.php?format=json&action=query&generator=geosearch&ggscoord=34.0752%7C-118.4395&ggsradius=150&ggslimit=100&ggsnamespace=6&prop=imageinfo&iiprop=url%7Cextmetadata&iiurlwidth=1024",
+      "title": "Wikimedia Commons geosearch 150 m around Macgowan/Melnitz",
+      "usedFor": "no geotagged interior photos of either building"
+    },
+    {
+      "url": "client/public/world/classrooms.json",
+      "title": "Project file: registrar room list",
+      "usedFor": "room numbers in MACGOWN, MCGWN E and MELNITZ (none general-assignment, so no DTS room photos)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Macgowan Hall became home to the Theater department in 1963; the Department of Motion Pictures, Television and Radio moved into Melnitz Hall in 1967.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=UCLA_School_of_Theater,_Film_and_Television"
+    },
+    {
+      "claim": "Melnitz Hall is one of the few film theaters in the country able to project nitrate-base motion pictures (Wikipedia, uncited claim; the specific auditorium is not named).",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=UCLA_School_of_Theater,_Film_and_Television"
+    },
+    {
+      "claim": "Kenneth Macgowan (drama critic, film producer) became chair of Theater Arts in 1961; William Melnitz chaired the Theater Arts Department from 1947 and was founding dean of the College of Fine Arts.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=UCLA_School_of_Theater,_Film_and_Television"
+    },
+    {
+      "claim": "The Ralph Freud Playhouse is housed in Macgowan Hall.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Kellie_Waymire"
+    },
+    {
+      "claim": "The Freud Playhouse was built in 1962 and named in 1969 for Ralph Freud, founder of the UCLA department of theater arts. 'Freud' is pronounced 'frood'.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-theater-film-television-elizabeth-kenneth-whitney"
+    },
+    {
+      "claim": "In Dec 2019 a $10M Whitney gift funded a Clive Wilkinson Architects redesign of the Freud Playhouse, scheduled for completion in 2024, renaming it the Whitney Family Theater in the Ralph Freud Playhouse: approx. 500 seats in a more intimate configuration, a new balcony, a reception lobby, updated lighting/sound booths, a new lighting grid, and reconfigured green rooms and dressing/hair/makeup rooms.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-theater-film-television-elizabeth-kenneth-whitney"
+    },
+    {
+      "claim": "The Freud Playhouse has hosted the Olympic Arts Festival, the Wooster Group, the Berliner Ensemble, the Royal Court Theatre and the Suzuki Company of Toga.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-theater-film-television-elizabeth-kenneth-whitney"
+    },
+    {
+      "claim": "The Freud Playhouse has a lobby used for displays and is home to musical theater produced within the school.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/carol-burnett-endows-scholarship-ucla-theater-film-television-school"
+    },
+    {
+      "claim": "Musical rehearsals move from classrooms in Macgowan Hall into the Freud Playhouse before opening.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/it-s-finally-showtime-for-musical-theater-students"
+    },
+    {
+      "claim": "TFT productions take place at venues in Macgowan Hall: the Freud Playhouse, the Little Theater, and the Black Box Theater in room 1340 Macgowan Hall.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/places-everyone-the-2013-14-tft-248515"
+    },
+    {
+      "claim": "Room 1340 Macgowan Hall was billed as 'Theater 1340 Macgowan Hall' in the 2019-20 season.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-school-of-theater-film-and-television-announces-2019-2020-theater-season"
+    },
+    {
+      "claim": "Melnitz Hall contains a 'Theater Lab' used for undergraduate play productions.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/curtains-up-the-2014-15-ucla-tft-theater-season-has-arrived"
+    },
+    {
+      "claim": "The Darren Star Screening Room, a 54-seat screening room in Melnitz Hall, reopened in January 2015 after a renovation designed by Clive Wilkinson; it has DCP/HD projection with Dolby 3-D, Dolby Surround 7.1, two Strong Simplex 35mm film projectors, and a videoconference system with robotic cameras linking it to the James Bridges Theater.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/donor-s-gift-renovates-54-seat-screening-room-for-ucla-tft"
+    },
+    {
+      "claim": "The UCLA Film & Television Archive formerly screened films at the James Bridges Theater on the UCLA campus.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=UCLA_Film_%26_Television_Archive"
+    },
+    {
+      "claim": "Wikidata gives Macgowan Hall an inception of 1963, the architect Charles Luckman Associates, and the address 245 Charles E. Young Drive East (it cites UCLA's space inventory).",
+      "sourceUrl": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q105732726|Q105732728|Q105550633|Q105550849&format=json&props=claims|labels"
+    },
+    {
+      "claim": "Wikidata gives Melnitz Hall an inception of 1967, the architect Charles Luckman Associates, 3 floors, an area of 107,986 sq ft, a cost of US$7,025,755 and the address 235 Charles E. Young Drive East (it cites UCLA's space inventory).",
+      "sourceUrl": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q105732726|Q105732728|Q105550633|Q105550849&format=json&props=claims|labels"
+    },
+    {
+      "claim": "Wikidata gives Macgowan Hall East an inception of 1998 (243 Charles E. Young Drive East), and the East Melnitz Building an inception of 1992 with the architect Appleton, Mechur and Associates.",
+      "sourceUrl": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q105732726|Q105732728|Q105550633|Q105550849&format=json&props=claims|labels"
+    },
+    {
+      "claim": "The sculpture garden lies between Macgowan Hall and Bunche Hall.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/refik-anadol-moment-of-reflection"
+    }
+  ],
+  "floors": [
+    {
+      "level": 1,
+      "label": "Macgowan Hall (relation/6287589, 1963): ground-level performance venues. The level of each venue is not published; level 1 is assumed for the theatres because room 1340 is a first-floor registrar room.",
+      "spaces": [
+        {
+          "name": "Ralph Freud Playhouse (Whitney Family Theater in the Ralph Freud Playhouse, if the 2024 renovation was completed)",
+          "purpose": "Main proscenium-style mainstage of the Department of Theater: musicals, opera with Opera UCLA/Philharmonia, visiting companies. The 'proscenium' label is an assumption; no source describes the stage type.",
+          "connectsTo": [
+            "Freud Playhouse lobby",
+            "Macgowan Hall rehearsal classrooms (rehearsals move from classrooms into the Freud)",
+            "green rooms / dressing, hair and makeup rooms (named in the renovation plan)"
+          ],
+          "approxSizeM": {
+            "w": 24,
+            "d": 30,
+            "h": 12
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Estimate: a raked fan or rectangular auditorium facing an end stage, with a balcony (the balcony is new in the 2019 renovation plan). The approx. 500 seats are published only for the renovated design.",
+          "ceiling": "unknown; a 'state-of-the-art lighting grid' is named in the renovation plan",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown; presumably none in the auditorium (estimate)",
+          "lighting": "theatrical; updated lighting and sound booths in the renovation plan",
+          "furniture": "fixed theatre seating, approx. 500 after the renovation (published plan figure)",
+          "colours": [],
+          "notableFeatures": "Built 1962, named 1969 for Ralph Freud. Pronounced 'frood'. It has hosted the Berliner Ensemble, the Royal Court, the Wooster Group and the Olympic Arts Festival (year not stated). Its lobby is used for displays. No interior photo was found, so the look is unknown and whether the renovation was completed is unconfirmed.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Freud Playhouse lobby",
+          "purpose": "audience foyer; displays; receptions (the renovation plan calls for 'an inviting lobby created to host receptions')",
+          "connectsTo": [
+            "Ralph Freud Playhouse",
+            "Macgowan Hall exterior / courtyard (unverified)"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Existence sourced; form, size and finish unknown.",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Little Theater",
+          "purpose": "Second, smaller mainstage in Macgowan Hall for undergraduate and MFA productions",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Placed in Macgowan Hall by the 2013-14 season listing ('Little Theater, Magowan Hall'). Seat count, stage type and finishes are not found.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Black Box Theater / Theater 1340 (room 1340 Macgowan Hall)",
+          "purpose": "Flexible studio theatre for new plays and the New Play Festival",
+          "connectsTo": [],
+          "approxSizeM": {
+            "w": 15,
+            "d": 15,
+            "h": 7
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Generic black-box assumption: a square-ish flat-floor room with a pipe grid. Not sourced.",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Room 1340 is listed on floor 1 in the registrar list (MACGOWN-1340). Its dimensions are a typical black-box guess.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Macgowan Hall classrooms / rehearsal rooms",
+          "purpose": "Theater classes and rehearsal (registrar rooms 1154, 1165, 1167, 1200B, 1220, 1330, 1340, 1350; 2203, 2204B, 2217, 2310B, 2310C, 2330, 2534; 3312)",
+          "connectsTo": [
+            "Ralph Freud Playhouse"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "None of these are general-assignment rooms, so there are no DTS photos. The room numbers come from the project registrar list, and their uses beyond 'classrooms' are not known.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "Melnitz Hall (way/422876598, 1967; 3 floors per Wikidata): film/TV department",
+      "spaces": [
+        {
+          "name": "Darren Star Screening Room",
+          "purpose": "54-seat screening room for critical-studies classes, special screenings, panels and lectures",
+          "connectsTo": [
+            "James Bridges Theater (video link only, not a physical link)"
+          ],
+          "approxSizeM": {
+            "w": 9,
+            "d": 12,
+            "h": 4.5
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Estimate: a small rectangular room with stepped or raked seating facing a screen, plus a projection booth at the rear (it holds two 35mm projectors). No photo was found. The size is a rough estimate from the 54-seat count, not from the footprint or a photo.",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "54 seats (published)",
+          "colours": [],
+          "notableFeatures": "Renovated 2014-15 to a Clive Wilkinson Associates design. DCP/HD with Dolby 3-D and HFR, Dolby 7.1, two Strong Simplex 35mm projectors, Blu-ray/DVD, and videoconferencing with robotic cameras. The floor level is not published.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Theater Lab (Melnitz Hall)",
+          "purpose": "Theater-department production space in Melnitz Hall (undergraduate 'Project' plays)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Existence and building sourced. Level, size and form unknown.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Melnitz Hall classrooms and labs",
+          "purpose": "Registrar rooms 1409, 1410A, 1422A, 1439A, 1441, 1446A, 1451B, 1462A, 1470, 1473A; 2410, 2457, 2471, 2474, 2479, 2487, 2534, 2536, 2544, 2558, 2568B, 2585, 2586B, 2589; A405 (floor 0 / basement level per the list)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "None are general-assignment rooms, so there are no DTS photos. The registrar list's floor 0 for A405 suggests a lower level, but this is unverified.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "label": "Location not verified: James Bridges Theater (the lead says Melnitz Hall; no fetched source states its building)",
+      "spaces": [
+        {
+          "name": "James Bridges Theater",
+          "purpose": "TFT's principal cinema: screenings, panels and lectures. It was formerly a UCLA Film & Television Archive screening venue.",
+          "connectsTo": [
+            "Darren Star Screening Room (video link)"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-photo",
+          "shape": "From the photo: a wide, tall projection screen spans the whole back of a shallow stage. The screen is matte grey when unlit, with a blue-lit projected title card at the right. The stage front is flat and black.",
+          "ceiling": "not visible",
+          "floor": "stage deck is black/very dark (only the strip at the bottom edge is visible)",
+          "walls": "the full rear is the screen surface; side walls not visible",
+          "columnsArches": "none visible",
+          "windows": "none visible",
+          "lighting": "Warm front spotlighting on the speaker. The house reads dark. The screen glows with the projected image.",
+          "furniture": "A row of black-canvas director's chairs with natural light-wood frames stands across the stage for a panel. The speaker uses a handheld corded microphone.",
+          "colours": [
+            "#7d7d80",
+            "#141414",
+            "#d8b98c",
+            "#1c1c1c",
+            "#3d8fd6"
+          ],
+          "notableFeatures": "Seat count, size and the nitrate-projection capability (Wikipedia attributes that to 'Melnitz Hall' generally) are unsourced. Placing it in Melnitz Hall is a lead only.",
+          "photoRefs": [
+            {
+              "file": "File:MK Asante at UCLA.jpg",
+              "licence": "CC BY-SA 4.0",
+              "author": "Throwacoup (Wikimedia Commons user)",
+              "whatItShows": "Speaker on stage in the James Bridges Theater, 2 March 2020 (per description). Tight shot: a big grey screen fills the background, director's chairs on stage, blue projected title at right. No view of the seating, ceiling or walls."
+            }
+          ],
+          "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "circulation": "Mostly unknown. Sourced: musical rehearsals move from Macgowan Hall classrooms into the Freud Playhouse, the Freud has its own lobby, and the Freud, the Little Theater and the Black Box 1340 all sit in Macgowan Hall. The Theater Lab and the Darren Star Screening Room are in Melnitz Hall. The Darren Star room has only a video link to the James Bridges Theater. No published floor plans, corridor layout or stairs were found. Melnitz Hall's main mapped entrance is at its west end ([330.5,-619.1]), and Macgowan's is at its west end ([330.5,-513.4]). Both face Charles E. Young Drive East per the Wikidata addresses (the street side is inferred). The sculpture garden lies between Macgowan Hall and Bunche Hall.",
+  "signatureMoments": [
+    "Entering the Ralph Freud Playhouse ('frood'): a large mainstage theatre of approx. 500 seats with a balcony (2019 renovation plan). This is the TFT theatre flagship, built 1962 and named 1969.",
+    "The Freud Playhouse lobby as a reception and display foyer before shows",
+    "The Little Theater, the smaller mainstage in Macgowan Hall",
+    "Theater 1340: a black-box studio in room 1340, Macgowan Hall",
+    "A cinema with a wall-to-wall projection screen and director's chairs on the stage, as in the James Bridges Theater photo",
+    "The intimate 54-seat Darren Star Screening Room in Melnitz Hall, with twin 35mm projectors in the booth",
+    "The Melnitz Hall Theater Lab"
+  ],
+  "unknowns": [
+    "No interior photos of the Freud Playhouse, Little Theater, Theater 1340, Darren Star Screening Room, Theater Lab, lobbies or corridors were found on Wikimedia Commons. Commons has no categories for Macgowan Hall, Melnitz Hall or the Freud Playhouse, and a geosearch within 150 m found none.",
+    "The building that houses the James Bridges Theater is not confirmed by any fetched source (the lead says Melnitz). Its seat count and dimensions are also unknown.",
+    "Sound stages: no fetched source mentions sound stages in Melnitz or Macgowan Hall. This lead is unverified.",
+    "Whether the Freud Playhouse renovation (scheduled for 2024) was completed is unknown; no newsroom follow-up was found. The current seat count, finishes and balcony status are unknown, and the pre-renovation seat count was not found.",
+    "Little Theater: seat count, stage type, level and finishes unknown.",
+    "Floor levels of all named venues are unpublished. Room 1340 sits on floor 1 per the registrar list.",
+    "Nitrate-capable projection (Wikipedia, uncited) is not tied to a specific room.",
+    "Architect attributions (Charles Luckman Associates for both halls; Appleton, Mechur and Associates for East Melnitz) come from Wikidata, which cites spaceinventory.ucla.edu. That page was not fetched (host not on the reachable list).",
+    "OSM tags give Macgowan 7 levels and 25.6 m height. This is unverified and may reflect the fly tower or a mapping error.",
+    "www.tft.ucla.edu was refused by the proxy (403 CONNECT), so the school's own venue pages (capacities, tech specs) could not be read. The cap.ucla.edu/venues page returned 404.",
+    "File:Artist-Sculptor, Nijel Binns featured artist at UCLA.jpg (Commons, CC BY-SA 4.0) is categorised under UCLA TFT. It shows warm red-brown vertical wood wall panelling below a red-brick band, but its room and building are not stated, so it is not used.",
+    "Wikimedia API rate-limiting (HTTP 429) was frequent. Searches were completed, but with few results."
+  ]
+}

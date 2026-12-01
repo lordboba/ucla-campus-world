@@ -1,0 +1,263 @@
+{
+  "building": "Charles E. Young Research Library",
+  "key": "yrl",
+  "osmId": "way/422876535",
+  "footprintNote": "client/public/world/ucla.json Building.id way/422876535 (code YRL): main block x 194.5..268.5 (~74 m) by y -467.2..-411.7 (~55.5 m), plus a projecting bay x 241.7..261.9 by y -411.7..-397.9 (~20 x 14 m) that holds the mapped entrance at [251.8, -397.9]; height 27.3 m, 7 levels (OSM tags, not verified against a UCLA source).",
+  "sources": [
+    {"url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Charles_E._Young_Research_Library&redirects=1", "title": "Wikipedia: Charles E. Young Research Library (plain-text extract)", "usedFor": "architects, dates, renovation details (open staircase, scrolling ticker, exposed board-formed concrete columns at 20 ft spacing, research commons pods, Cafe 451, Bradbury quote)"},
+    {"url": "https://en.wikipedia.org/w/index.php?title=Charles_E._Young_Research_Library&action=raw", "title": "Wikipedia wikitext (for citations)", "usedFor": "the citations behind the article; they point to interiorsandsources.com, metropolismag.com and pcad.lib.washington.edu, which this session could not reach"},
+    {"url": "https://www.library.ucla.edu/visit/locations/research-library", "title": "UCLA Library: Charles E. Young Research Library", "usedFor": "space names, room numbers, floors, pod and study-room counts, reading room size of collection, history"},
+    {"url": "https://www.library.ucla.edu/visit/locations/library-special-collections", "title": "UCLA Library: Library Special Collections", "usedFor": "Special Collections at A1713 YRL, on the A level, one level below the lobby"},
+    {"url": "https://www.library.ucla.edu/visit/locations/east-asian-library", "title": "UCLA Library: Richard C. Rudolph East Asian Library", "usedFor": "East Asian Library at 21617 YRL, on the second floor, moved into YRL in 1971"},
+    {"url": "https://www.library.ucla.edu/help/services-resources/library-conference-spaces", "title": "UCLA Library: Library Conference Spaces", "usedFor": "conference room names and capacities"},
+    {"url": "https://www.library.ucla.edu/help/services-resources/clicc-classrooms", "title": "UCLA Library: CLICC Classrooms", "usedFor": "CLICC RC Classroom (YRL 11630F), 26 seats and its equipment"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Inside_of_Charles_E._Young_Research_Library.jpg", "title": "Commons: Inside of Charles E. Young Research Library (Josh Lee, 2012, CC BY-SA 3.0)", "usedFor": "the only Commons interior photo explicitly of YRL: a four-panel collage of the first-floor Research Commons"},
+    {"url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Charles_E._Young_Research_Library.jpg", "title": "Commons: 2019 UCLA Charles E. Young Research Library (Beyond My Ken, CC BY-SA 4.0)", "usedFor": "the entrance canopy and ground-floor glazing, which set the lobby threshold"},
+    {"url": "https://commons.wikimedia.org/wiki/File:YRL_Visit.jpg", "title": "Commons: YRL Visit (Mc4625391, 2018, CC BY-SA 4.0)", "usedFor": "a stacks aisle (the building is identified by the filename only)"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Chinese_Collection_Shelves.jpg", "title": "Commons: Chinese Collection Shelves (Jet787-2020, photo dated 2007, CC BY-SA 4.0)", "usedFor": "East Asian Library shelving (the spine labels read 'E. Asian Lib.'; Commons does not name the building)"},
+    {"url": "file:client/public/world/classrooms.json", "title": "Project registrar classroom list (buildingCode YRL)", "usedFor": "registrar room numbers 11360, 11630F, 11630L, 23167, A1300, A1713A; none is general-assignment, so DTS has no room photos"},
+    {"url": "file:client/public/world/ucla.json", "title": "Project campus world (OSM-derived)", "usedFor": "footprint, height, levels, entrance point"}
+  ],
+  "facts": [
+    {"claim": "Designed by A. Quincy Jones and Frederick Earl Emmons in the Mid-Century Modern style; it has a concrete skeleton, dark glass windows and a deep floorplate.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Charles_E._Young_Research_Library&redirects=1"},
+    {"claim": "The east half opened in 1964 and the second phase (west half) was completed in 1970. It was originally called the 'University Research Library' (URL) and was renamed for Chancellor Charles E. Young in 1997.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "Major interior renovations were completed in 2009 (A level) and 2011 (first floor) to designs by Perkins and Will.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "The renovation did not touch the traditional book stacks on the upper floors.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Charles_E._Young_Research_Library&redirects=1"},
+    {"claim": "The renovation kept the signature open staircase that runs through three floors and added a continuously scrolling text ticker reminding users there are floors above and below.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Charles_E._Young_Research_Library&redirects=1"},
+    {"claim": "The original load-bearing concrete columns, spaced every 20 feet, were stripped of paint to expose the imprint of the wood formwork.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Charles_E._Young_Research_Library&redirects=1"},
+    {"claim": "The cafe was named 'Cafe 451' (after Bradbury's Fahrenheit 451), and the Bradbury quote 'Without libraries, what have we? We have no past, and no future.' was painted in a frequently used stairwell.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Charles_E._Young_Research_Library&redirects=1"},
+    {"claim": "Wikipedia says the research commons has 22 technology-enabled pods for up to 10 users each, with large LCD monitors.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Charles_E._Young_Research_Library&redirects=1"},
+    {"claim": "The current UCLA Library page says there are twenty collaboration pods in the first-floor Research Commons, each seating six to eight people and equipped with LCD screens. This conflicts with Wikipedia's figure.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "There are fifteen group study rooms in the first-floor Research Commons, each with seating, power and a screen for up to eight people.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "The YRL Research Help Desk is on the first floor next to Cafe 451, which is also on the first floor.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "The first-floor Reading Room (11720 YRL) has study space, power outlets, a scanner, lockers and a reference collection of about 28,000 volumes, and is open to all.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "The Garden Commons on the A level has study spaces with power outlets, a printer, maps and microform.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "UCLA Library Special Collections is at A1713 YRL on the A level, one level down from the YRL lobby.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/library-special-collections"},
+    {"claim": "The Richard C. Rudolph East Asian Library is at 21617 YRL on the second floor. It moved into YRL in 1971, after the second phase was completed, from the Powell Library basement.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/east-asian-library"},
+    {"claim": "The YRL West Classroom is at 23167 YRL, on the second floor. The locations page says 24 seats; the conference-spaces page says a maximum capacity of 30.", "sourceUrl": "https://www.library.ucla.edu/help/services-resources/library-conference-spaces"},
+    {"claim": "Conference spaces: Main Conference Room (capacity 160), Presentation Room (50), Executive Conference Room (8), Green Room (8), West Classroom (30).", "sourceUrl": "https://www.library.ucla.edu/help/services-resources/library-conference-spaces"},
+    {"claim": "The CLICC RC Classroom (YRL 11630F) has 26 seats, a smart whiteboard, a short-throw projector, a DTEN TV and mobile all-in-one desks. The YRL locations page gives the room as 11360F instead.", "sourceUrl": "https://www.library.ucla.edu/help/services-resources/clicc-classrooms"},
+    {"claim": "Faculty carrels are on floors 3-5 of YRL.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "YRL also houses the UCLA Library Data Science Center, the Henry J. Bruman Map Collection and many central administrative units of the UCLA Library.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"},
+    {"claim": "The library is on the northeast end of campus, next to the Franklin D. Murphy Sculpture Garden, at 280 Charles E. Young Drive North.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/research-library"}
+  ],
+  "floors": [
+    {
+      "level": 0,
+      "label": "A level (one level below the lobby)",
+      "spaces": [
+        {
+          "name": "UCLA Library Special Collections (A1713)",
+          "purpose": "Special Collections reading room and services, open to all",
+          "connectsTo": ["Garden Commons", "Lobby / Research Commons (one level up)"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown: no interior photo found",
+          "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "Presumably the same 20 ft (~6.1 m) concrete column grid as the rest of the building (inferred, not documented for this room)",
+          "windows": "unknown", "lighting": "unknown", "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Registrar also lists room A1713A. Exhibitions are run under LSC, but the exhibition space was not located.",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Garden Commons",
+          "purpose": "Study space with power outlets, a printer, maps and microform (A level; renovated 2009)",
+          "connectsTo": ["UCLA Library Special Collections (A1713)", "open staircase"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "The name suggests it faces a garden or sunken court; this is not confirmed", "lighting": "unknown", "furniture": "Study tables; map cases and microform readers implied by the listed services",
+          "colours": [],
+          "notableFeatures": "Where the Henry J. Bruman Map Collection sits in the building is not stated; the Garden Commons 'maps' service hints at it.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "First floor: lobby and Research Commons (renovated 2011, Perkins and Will)",
+      "spaces": [
+        {
+          "name": "Entrance canopy and lobby threshold",
+          "purpose": "Main entry from the plaza",
+          "connectsTo": ["Research Commons"],
+          "approxSizeM": {"w": 30, "d": 8, "h": 4.5},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "A long flat white canopy on slender square white posts runs in front of a recessed, fully glazed ground floor. Low steps and a ramp with steel handrails lead up to it.",
+          "ceiling": "Flat white canopy soffit with recessed linear light slots",
+          "floor": "Pale concrete or pavers outside",
+          "walls": "Floor-to-ceiling dark tinted glass with thin dark mullions",
+          "columnsArches": "Five or more slender square white canopy posts; no arches",
+          "windows": "Dark glass storefront along the whole ground floor",
+          "lighting": "Daylight; slot lights in the canopy",
+          "furniture": "Waste bins near the doors",
+          "colours": ["#f2f1ec", "#2b2d2c", "#cfc9bd"],
+          "notableFeatures": "The fascia carries 'CHARLES E. YOUNG RESEARCH LIBRARY' in small capitals. Above, the upper floors have a white precast facade of tall, deep vertical fins.",
+          "photoRefs": [{"file": "File:2019 UCLA Charles E. Young Research Library.jpg", "licence": "CC BY-SA 4.0", "author": "Beyond My Ken", "whatItShows": "Exterior of the entrance: white canopy on posts, dark glass ground floor, vertical-fin upper facade, trees in front"}],
+          "confidence": "medium"
+        },
+        {
+          "name": "Research Commons (with collaboration pods)",
+          "purpose": "Open, technology-enabled collaborative study floor: pods with LCD screens, help desk, links to group study rooms and the classroom",
+          "connectsTo": ["Entrance canopy and lobby threshold", "Cafe 451", "YRL Research Help Desk", "Group study rooms (15)", "YRL Reading Room (11720)", "CLICC RC Classroom (11630F)", "open staircase"],
+          "approxSizeM": {"w": 60, "d": 45, "h": 3.9},
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Deep, open-plan floor plate on a regular square column grid. The photos show long sight-lines with glazing at the far end.",
+          "ceiling": "Two finishes. In the circulation zones, a warm wood-slat (linear wood panel) ceiling with recessed round downlights. Over the pod areas, white acoustic tile with long linear fluorescent fixtures and at least one large elliptical dropped soffit with cove lighting.",
+          "floor": "Glossy honey/amber wood-look flooring in the circulation paths. Dark charcoal-brown patterned carpet under the pod clusters, with slate-blue inset strips in places.",
+          "walls": "Freestanding white panel walls carrying large LCD screens (single and three-panel arrays). Frosted glass partitions with a large circular graphic.",
+          "columnsArches": "Square raw concrete columns, grey and unpainted, on a 20 ft (~6.1 m) grid. Per Wikipedia the paint was stripped to show the wood-form imprint. No arches.",
+          "windows": "Bright glazing visible at the far ends of the floor",
+          "lighting": "Bright, even and cool: recessed downlights in the wood ceiling, linear fluorescents in the white tile, cove light around the elliptical soffit",
+          "furniture": "Collaboration pods: high, curved white shell enclosures, open on one side, around lime-green and teal upholstered banquettes, with a table and an LCD screen. Tall white-framed task stools with lime-green or orange seats. Square high tables. A standing service counter in the distance.",
+          "colours": ["#f2f2ee", "#8dc63f", "#1f6f78", "#e8762c", "#c98a3c", "#9a5a30", "#3a3532", "#a8a59d"],
+          "notableFeatures": "The white shell pods in lime and teal are the image of this floor. Pod count is disputed: 20 for 6-8 people (UCLA Library, current) against 22 for up to 10 (Wikipedia, about 2012). Fifteen group study rooms for up to 8 are also on this floor.",
+          "photoRefs": [{"file": "File:Inside of Charles E. Young Research Library.jpg", "licence": "CC BY-SA 3.0", "author": "Josh Lee", "whatItShows": "Four-panel collage from 2012. TL: wood-slat ceiling over an amber floor, concrete column, white LCD wall, people at a counter. TR: white shell pods with lime and teal banquettes on dark carpet under an elliptical soffit. BL: pods with lime and orange stools, white tile ceiling, linear lights, concrete column. BR: frosted glass partition with a circle motif and a white wall with a three-screen LCD display."}],
+          "confidence": "medium"
+        },
+        {
+          "name": "Cafe 451",
+          "purpose": "Cafe, named after Bradbury's Fahrenheit 451",
+          "connectsTo": ["Research Commons", "YRL Research Help Desk"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "On the first floor, next to the Research Help Desk",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "YRL Research Help Desk",
+          "purpose": "Drop-in and scheduled research help",
+          "connectsTo": ["Cafe 451", "Research Commons"],
+          "approxSizeM": null, "sizeBasis": "estimated-from-photo",
+          "shape": "Service counter. The counter in the collage's top-left panel may be this desk; that is unconfirmed.",
+          "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "Counter",
+          "colours": [], "notableFeatures": "", "photoRefs": [], "confidence": "low"
+        },
+        {
+          "name": "YRL Reading Room (11720)",
+          "purpose": "Reading room with a reference collection of about 28,000 volumes, a scanner and lockers; open to all",
+          "connectsTo": ["Research Commons"],
+          "approxSizeM": null, "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "Reference shelving (implied)", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "Study tables, lockers, a scanner (listed services)",
+          "colours": [], "notableFeatures": "", "photoRefs": [], "confidence": "low"
+        },
+        {
+          "name": "CLICC RC Classroom (11630F)",
+          "purpose": "Technology-enabled classroom with 26 seats",
+          "connectsTo": ["Research Commons"],
+          "approxSizeM": null, "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "Smart whiteboard", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown",
+          "furniture": "Mobile all-in-one individual desks, a short-throw projector and a DTEN TV",
+          "colours": [],
+          "notableFeatures": "Room number differs by source: 11630F (CLICC page, registrar) against 11360F (YRL page). The registrar also lists 11360 and 11630L.",
+          "photoRefs": [], "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Second floor",
+      "spaces": [
+        {
+          "name": "Richard C. Rudolph East Asian Library (21617)",
+          "purpose": "Chinese, Japanese and Korean language collections, reference and computers",
+          "connectsTo": ["open staircase"],
+          "approxSizeM": null, "sizeBasis": "estimated-from-footprint",
+          "shape": "Stack shelving in ranges",
+          "ceiling": "White acoustic tile (corner of photo)", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "Fluorescent",
+          "furniture": "Steel cantilever shelving painted blue-teal, packed with multi-volume sets in lime-green and red bindings with gold Chinese lettering and 'NON-CIRC' / 'E. Asian Lib.' labels",
+          "colours": ["#3e7f9a", "#b9d34a", "#d8263a", "#1a1a1a"],
+          "notableFeatures": "The photo dates from 2007 and Commons does not name the building. The 'E. Asian Lib.' labels and the library page put the EAL in YRL.",
+          "photoRefs": [{"file": "File:Chinese_Collection_Shelves.jpg", "licence": "CC BY-SA 4.0", "author": "Jet787-2020", "whatItShows": "Close oblique view of teal steel shelves holding a long run of a multi-volume Chinese collectanea in green and red bindings"}],
+          "confidence": "medium"
+        },
+        {
+          "name": "YRL West Classroom (23167)",
+          "purpose": "Workshops, meetings and instruction; 24 seats (locations page) or capacity 30 (conference-spaces page)",
+          "connectsTo": [],
+          "approxSizeM": null, "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "Projection screen", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown",
+          "furniture": "Laptop, projector, DTEN D7 screen",
+          "colours": [], "notableFeatures": "", "photoRefs": [], "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Upper floors (3-5 confirmed for faculty carrels; OSM says 7 levels): stacks, untouched by the 2009-11 renovation",
+      "spaces": [
+        {
+          "name": "Book stacks (upper floors)",
+          "purpose": "Research collections for faculty and graduate students; faculty carrels on floors 3-5",
+          "connectsTo": ["open staircase", "elevators (assumed)"],
+          "approxSizeM": {"w": 1.0, "d": 30, "h": 2.6},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Long, narrow aisles (about 1 m wide, estimated) between double-faced steel shelf ranges",
+          "ceiling": "Low, light ceiling with exposed rows of fluorescent tubes running along the aisle",
+          "floor": "Glossy beige/cream vinyl tile",
+          "walls": "Range end panels; one end wall is painted burnt orange",
+          "columnsArches": "None visible in the aisle",
+          "windows": "None visible",
+          "lighting": "Bright, flat fluorescent strip light",
+          "furniture": "Pale beige/khaki enamel steel shelving with curved, hook-shaped bookend dividers; books of mixed colours",
+          "colours": ["#d9d4b0", "#cdbfa3", "#c8642a", "#f4f1e6"],
+          "notableFeatures": "Unrenovated 1960s-70s stack character",
+          "photoRefs": [{"file": "File:YRL Visit.jpg", "licence": "CC BY-SA 4.0", "author": "Mc4625391", "whatItShows": "Selfie of three visitors in a stack aisle: beige steel shelves with curved bookends, glossy beige floor, fluorescent strips, an orange end panel. The location comes from the filename only, and the floor is unknown."}],
+          "confidence": "medium"
+        },
+        {
+          "name": "Faculty carrels (floors 3-5)",
+          "purpose": "Reservable faculty study carrels",
+          "connectsTo": ["Book stacks (upper floors)"],
+          "approxSizeM": null, "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "unknown",
+          "colours": [], "notableFeatures": "", "photoRefs": [], "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": -99,
+      "label": "Floor not documented",
+      "spaces": [
+        {
+          "name": "Main Conference Room",
+          "purpose": "Large events, up to 160 people, divisible for smaller groups",
+          "connectsTo": [], "approxSizeM": null, "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown",
+          "furniture": "Podium, projector and screen, in-room cameras, a Surface Hub",
+          "colours": [], "notableFeatures": "Also listed: the Presentation Room (50), the Executive Conference Room (8) and the Green Room (8). Their floors are not stated.", "photoRefs": [], "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "circulation": "From the plaza, visitors climb low steps or a ramp, pass under the long white canopy and through dark glass doors into the first-floor lobby and Research Commons (sources). Per Wikipedia, the signature open staircase, kept in the renovation, runs through three floors, and a scrolling text ticker tells users there are floors above and below. The three floors are most likely A level, 1 and 2, but that is not stated. Special Collections and the Garden Commons are one level down from the lobby (A level). The East Asian Library and the West Classroom are on floor 2. Stacks and faculty carrels are on floors 3-5 and above. Elevator and core positions are not documented. The structure is on a 20 ft (~6.1 m) square column grid (Wikipedia). The mapped entrance at [251.8, -397.9] sits on the ~20 x 14 m projecting bay of the footprint.",
+  "signatureMoments": [
+    "The long white entrance canopy on slender posts in front of a dark glass ground floor, under a white facade of vertical fins",
+    "Research Commons: white curved shell collaboration pods with lime-green and teal banquettes and LCD screens on dark carpet",
+    "Raw, unpainted square concrete columns on a ~6 m grid that show the imprint of their wood formwork",
+    "A warm wood-slat ceiling with recessed downlights over a glossy amber floor, against white tile ceilings with an elliptical cove-lit soffit over the pod zones",
+    "The open staircase through three floors, with a scrolling text ticker announcing the floors above and below",
+    "Cafe 451 and the Bradbury quote painted in a stairwell: 'Without libraries, what have we? We have no past, and no future.'",
+    "Narrow, fluorescent-lit stack aisles upstairs, with pale beige steel shelving, curved bookends and glossy vinyl floors",
+    "East Asian Library shelving: long runs of red and green multi-volume Chinese sets on teal shelves"
+  ],
+  "unknowns": [
+    "No interior photos found for the lobby proper, the staircase, the ticker, Cafe 451, the Reading Room, Special Collections, the Garden Commons, conference rooms or the classrooms. Commons has one explicit YRL interior image (a collage); two more are attributed by filename or spine label only.",
+    "Wikipedia's citations (interiorsandsources.com, metropolismag.com, pcad.lib.washington.edu) and the old library.ucla.edu/yrl/about page could not be checked: those hosts are blocked, and the old page was not tried.",
+    "static.library.ucla.edu (UCLA Library page photos) is blocked (CONNECT 403). thumb.wikimedia.org is blocked; upload.wikimedia.org only serves standard thumb widths (500, 1280); 1024px returned 400.",
+    "newsroom.ucla.edu search renders client-side, so no renovation press release was found. cap.ucla.edu was not tried.",
+    "Pod count conflicts: 20 for 6-8 people (UCLA Library) against 22 for up to 10 (Wikipedia).",
+    "The CLICC RC classroom number conflicts: 11630F against 11360F. The West Classroom capacity conflicts: 24 against 30.",
+    "Floor-to-floor height, ceiling heights, staircase position and form, and elevator and core positions are not documented. h values are estimates (27.3 m OSM height / 7 levels ≈ 3.9 m).",
+    "The total number of floors is uncertain. OSM says 7 levels; UCLA sources confirm A, 1, 2 and 3-5.",
+    "Which floor holds the conference rooms, the Data Science Center and the Bruman Map Collection is not documented. The library.ucla.edu/visit/locations/data-science-center URL returned 404.",
+    "Building orientation relative to the footprint axes was not verified. The 1964 east half versus the 1970 west half division inside the plan is not mapped.",
+    "The en.wikipedia.org API rate-limited heavily (HTTP 429). The article text and wikitext were retrieved, but not the parse/images endpoint.",
+    "The registrar rooms A1300, A1713A, 11360 and 11630L are not general-assignment, so no DTS photos exist. A1300's purpose is unknown."
+  ]
+}

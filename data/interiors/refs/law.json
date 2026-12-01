@@ -1,0 +1,350 @@
+{
+  "building": "UCLA School of Law (Law Building, incl. Hugh and Hazel Darling Law Library)",
+  "key": "law",
+  "osmId": "way/422876640",
+  "footprintNote": "client/public/world/ucla.json Building.id way/422876640, name 'School of Law', code LAW. One 47-vertex outline spanning x 436.9..562.8 (~126 m) by y -274.2..-161.6 (~113 m); centroid [509.2,-222.4]; one mapped entrance at [451.7,-274] (on the y-minimum edge, near the west end); OSM height 29 m, levels 8 (OSM tags, unverified; Wikipedia says three storeys plus a five-storey library tower). The outline does not separate the 1951 original, the 1967 wing, the 1990 clinical wing or the library. Wikidata Q8012898 (UCLA School of Law) carries OSM way 422876640 (P10689).",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_School_of_Law&redirects=1",
+      "title": "Wikipedia: UCLA School of Law (plain-text extract)",
+      "usedFor": "building history: 1949 opening in barracks, 1951 original Law Building, 1963-67 remodel + new wing + air conditioning, 1990 clinical wing, Darling Law Library completed Jan 2000; 'three-story brick building' with 'law library tower extending to five stories'; 'dark, drafty classrooms'; Dodd Hall offices"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=parse&page=UCLA_School_of_Law&prop=wikitext|externallinks&format=json",
+      "title": "Wikipedia: UCLA School of Law (wikitext)",
+      "usedFor": "citations: campus description cites Cooper (book, pp. 358-359, via Google Books - not fetched); image File:UCLA School of Law south entrance.jpg 'facing Charles E. Young Drive East'"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/cappello-gives-1-million-for-ucla-law-trial-advocacy-program",
+      "title": "UCLA Newsroom: UCLA Law gets $1 million gift for trial advocacy program (2017)",
+      "usedFor": "A. Barry Cappello Courtroom opened 2009; hosts Ninth Circuit and Federal Circuit proceedings, lectures, mock trials and moot court; courtroom photo"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/ucla-law-celebrates-69th-commencement",
+      "title": "UCLA Newsroom: UCLA Law celebrates 69th commencement (2020)",
+      "usedFor": "2020 virtual commencement streamed from the Hugh and Hazel Darling Law Library (photo shows only a backdrop, no room)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/dept/faculty/law-librarian-named-ucla-s-librarian-of-the-year",
+      "title": "UCLA Newsroom: Law librarian named UCLA's Librarian of the Year (2014)",
+      "usedFor": "confirms the law library's name 'Hugh and Hazel Darling Law Library' as part of UCLA School of Law"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/newly-minted-ucla-law-grad-argues-before-ninth-circuit",
+      "title": "UCLA Newsroom: Newly minted UCLA Law grad argues before Ninth Circuit (2017)",
+      "usedFor": "photo of law-reporter shelving (location unstated); mentions practice 'moots' with law professors as judges (location not given)"
+    },
+    {
+      "url": "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list",
+      "title": "UCLA Registrar: building list",
+      "usedFor": "registrar building code LAW = 'Law Building'"
+    },
+    {
+      "url": "client/public/world/classrooms.json",
+      "title": "Project file: registrar room list (originally from sa.ucla.edu ClassroomGridSearch, not re-fetched)",
+      "usedFor": "29 LAW room numbers by floor; all generalAssignment=false so dts.ucla.edu has no room photos"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Special:EntityData/Q8012898.json",
+      "title": "Wikidata Q8012898",
+      "usedFor": "OSM way 422876640 link; inception 1949; no architect or building data"
+    },
+    {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:UCLA_School_of_Law&cmlimit=200&format=json",
+      "title": "Commons Category:UCLA School of Law",
+      "usedFor": "only one file (south entrance exterior) plus subcategories"
+    },
+    {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:Hugh_and_Hazel_Darling_Law_Library,_UCLA_School_of_Law&cmlimit=200&format=json",
+      "title": "Commons Category:Hugh and Hazel Darling Law Library",
+      "usedFor": "4 files, all exterior views of the tower; no interiors"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Law_south_entrance.jpg",
+      "title": "Commons: UCLA School of Law south entrance.jpg",
+      "usedFor": "entrance portico appearance"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Hughandhazeldarlinglawlibrary.jpg",
+      "title": "Commons: Hughandhazeldarlinglawlibrary.jpg",
+      "usedFor": "library tower massing and window pattern (exterior only)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "UCLA School of Law opened September 1949 in temporary quarters in former military barracks behind Royce Hall and moved into the original Law Building on its completion in 1951.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_School_of_Law&redirects=1"
+    },
+    {
+      "claim": "In October 1963 a remodel and expansion was announced that added air conditioning and a new wing; the wing was completed January 1967.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_School_of_Law&redirects=1"
+    },
+    {
+      "claim": "A clinical-education wing was added in 1990 and the Hugh and Hazel Darling Law Library was completed after four years of construction (History section says January 2000; Campus section says 2001 - the article is internally inconsistent).",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_School_of_Law&redirects=1"
+    },
+    {
+      "claim": "The school is housed in a three-story brick building known simply as the Law Building, with the law library tower extending to five stories.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_School_of_Law&redirects=1"
+    },
+    {
+      "claim": "The oldest parts of the Law Building's interior are described as having a 'high school atmosphere' and 'dark, drafty classrooms' (Wikipedia quoting Cooper pp. 358-359).",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_School_of_Law&redirects=1"
+    },
+    {
+      "claim": "A few offices, such as the Office of Career Services, are in the adjacent Dodd Hall.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_School_of_Law&redirects=1"
+    },
+    {
+      "claim": "UCLA Law opened the A. Barry Cappello Courtroom in 2009; it has hosted proceedings of the U.S. Court of Appeals for the Ninth Circuit and Federal Circuit, lectures, and numerous mock trials and moot court proceedings, and the twice-annual Cappello Courtroom Series.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/cappello-gives-1-million-for-ucla-law-trial-advocacy-program"
+    },
+    {
+      "claim": "The 2020 virtual commencement was streamed from the school's Hugh and Hazel Darling Law Library.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-law-celebrates-69th-commencement"
+    },
+    {
+      "claim": "Registrar building code LAW is 'Law Building'.",
+      "sourceUrl": "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list"
+    },
+    {
+      "claim": "The south entrance faces Charles E. Young Drive East (Wikipedia image caption).",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=UCLA_School_of_Law&prop=wikitext|externallinks&format=json"
+    }
+  ],
+  "floors": [
+    {
+      "level": 0,
+      "label": "Lower level (registrar 'A' prefix rooms)",
+      "spaces": [
+        {
+          "name": "Room A122",
+          "purpose": "registrar-listed room (non-general-assignment; use unknown)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Only evidence is the room number in classrooms.json (floor 0). Whether 'A' denotes a basement/A-level is an inference.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "Ground / entrance floor",
+      "spaces": [
+        {
+          "name": "South entrance porch (exterior-to-interior threshold)",
+          "purpose": "main pedestrian entrance",
+          "connectsTo": [
+            "entrance lobby (not documented)"
+          ],
+          "approxSizeM": {
+            "w": 14,
+            "d": 4,
+            "h": 7
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "recessed rectangular porch behind three tall rectangular openings separated by cast-stone-framed brick piers",
+          "ceiling": "not visible (deep shadow)",
+          "floor": "concrete steps (~10 risers) up to the porch, dark metal handrails",
+          "walls": "red brick with cream cast-stone surrounds and banding",
+          "columnsArches": "flat-headed rectangular openings, no arches; brick piers",
+          "windows": "dark glazed doors/storefront at the back of the porch",
+          "lighting": "daylight; a campus lamp post on the plaza",
+          "furniture": "low cream concrete planter wall with raised dark letters 'SCHOOL OF LAW'; benches on the lawn",
+          "colours": [
+            "#b8654c",
+            "#d9c8a2",
+            "#b4553d",
+            "#3a3a38"
+          ],
+          "notableFeatures": "Opening sizes estimated from the photo using step risers (~15 cm) as scale. Whether this is the mapped OSM entrance at [451.7,-274] is plausible (south edge) but unconfirmed.",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/law/south_entrance.jpg (Commons: File:UCLA School of Law south entrance.jpg)",
+              "licence": "CC BY-SA 3.0",
+              "author": "Coolcaesar (en.wikipedia)",
+              "whatItShows": "EXTERIOR, photographed 2014-08-30. Two-storey red-brick block with cast-stone banding and a red clay-tile hipped roof; the entry is a recessed porch behind three very tall rectangular openings framed in cream cast stone (piers between them), reached by a wide flight of ~10 shallow concrete steps with dark metal handrails. A low cream concrete planter wall in front carries raised dark letters 'SCHOOL OF LAW'. Inside the openings: dark glazed doors/storefront and a deep shadowed porch. Upper floor has small square-ish multi-pane windows in a row."
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Ground-floor rooms 1102, 1310, 1314, 1327, 1337, 1347, 1357, 1420, 1430, 1447, 1457",
+          "purpose": "registrar-listed rooms (non-general-assignment, presumably law classrooms; function per room unknown)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Room numbers from classrooms.json floor 1: 1102, 1310, 1314, 1327, 1337, 1347, 1357, 1420, 1430, 1447, 1457. No photos or capacities found (law.ucla.edu blocked; not in DTS general-assignment inventory). Wikipedia only says the oldest classrooms are 'dark, drafty'.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Second floor",
+      "spaces": [
+        {
+          "name": "Rooms 2326, 2357, 2442, 2448, 2467, 2473, 2476, 2477, 2480, 2483, 2484",
+          "purpose": "registrar-listed rooms (non-general-assignment)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Room numbers from classrooms.json floor 2: 2326, 2357, 2442, 2448, 2467, 2473, 2476, 2477, 2480, 2483, 2484.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Third floor",
+      "spaces": [
+        {
+          "name": "Rooms 3211A, 3393, 3467, 3473, 3483, 3484",
+          "purpose": "registrar-listed rooms (non-general-assignment)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Room numbers from classrooms.json floor 3: 3211A, 3393, 3467, 3473, 3483, 3484.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": null,
+      "label": "Level not documented",
+      "spaces": [
+        {
+          "name": "A. Barry Cappello Courtroom",
+          "purpose": "teaching/moot courtroom; also hosts real Ninth Circuit and Federal Circuit sessions, lectures, mock trials (opened 2009)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-photo",
+          "shape": "rectangular courtroom; raised bench at the front wall, counsel area and gallery seating facing it (inferred from one photo)",
+          "ceiling": "not visible in photo",
+          "floor": "not visible",
+          "walls": "bench wall clad in large cream/beige veined marble slabs; side wall of tall walnut-toned wood panels in a regular grid",
+          "columnsArches": "none visible",
+          "windows": "none visible",
+          "lighting": "even, warm artificial light",
+          "furniture": "raised wood judges' bench/witness box; brown leather high-back chairs at the bench; rows of caramel-tan leather high-back swivel chairs; wood counsel tables; US and California flags on poles; pull-down projection screen; ceiling-high loudspeaker and PTZ camera",
+          "colours": [
+            "#e2d5c1",
+            "#c9a98a",
+            "#7b5233",
+            "#a57a58",
+            "#5c3a22"
+          ],
+          "notableFeatures": "Courtroom identity rests on the photo caption 'Capello in court' in the Cappello gift story; size, floor level and location within the building not found.",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/law/news_cappello_court.jpg (UCLA Newsroom image 'Capello in court')",
+              "licence": "UCLA Newsroom press image; copyright UCLA, licence not stated (reference only, do not ship)",
+              "author": "UCLA (credit not shown in fetched HTML)",
+              "whatItShows": "INTERIOR. Courtroom seen from the gallery/counsel area. Back (bench) wall faced in large slabs of cream/beige marble with tan-pink veining; a right-hand wall of tall rectangular walnut-toned wood panels in a regular grid with thin reveals. Raised wooden judges' bench / witness box in mid-brown wood with a brown leather high-back chair behind it; a pull-down projection screen hanging in front of the marble wall; US flag (left) and California state flag (centre-right) on gold-finial poles; a black loudspeaker and a small PTZ camera mounted high on the wood wall; foreground rows of tan/caramel leather high-back swivel chairs and a wood counsel-table edge. Lighting even and warm; no windows visible. Caption in the article is just 'Capello in court' on the story about the A. Barry Cappello Courtroom, so the room is very probably that courtroom but the caption does not name it."
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Hugh and Hazel Darling Law Library",
+          "purpose": "law school library (completed ~2000), in a five-storey tower",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "tower, stepped/tiered toward the top (exterior); interior plan unknown",
+          "ceiling": "unknown; the exterior shows a glazed crown with tall gridded bay windows on the top storey, suggesting a day-lit top room (inference only)",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "exterior: white-framed multi-pane windows, larger tall bays toward the top",
+          "lighting": "unknown",
+          "furniture": "unknown; one UCLA photo (location unstated) shows wood shelving of Supreme Court Reporter and Federal Reporter 3d volumes",
+          "colours": [
+            "#b8654c",
+            "#ddcca6",
+            "#a8673d"
+          ],
+          "notableFeatures": "No interior photographs found on Commons or reachable UCLA hosts. The 2020 commencement was streamed from it but the photo shows only a blue backdrop.",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/law/darling_tower.jpg (Commons: File:Hughandhazeldarlinglawlibrary.jpg)",
+              "licence": "CC BY-SA 4.0",
+              "author": "Coolcaesar",
+              "whatItShows": "EXTERIOR of the Darling Law Library tower, 2016-06-27. Stepped tower in red brick with frequent thick horizontal cream cast-stone bands (roughly every 4-6 brick courses), white-framed multi-pane windows; the upper floors set back in tiers and the top is a glazed lantern-like crown with tall gridded window bays on each face under a flat cream cornice. Ground floor has a cream stone base course."
+            },
+            {
+              "file": "data/raw/interiors/law/news_arias_volokh.jpg (UCLA Newsroom image 'Elizabeth Arias and Eugene Volokh', Joshua Rich/UCLA)",
+              "licence": "UCLA Newsroom press image; copyright UCLA, licence not stated (reference only)",
+              "author": "Joshua Rich/UCLA",
+              "whatItShows": "INTERIOR, location NOT stated (could be the law library or an office). Floor-to-ceiling medium-orange-brown wood shelving, ~6 shelves visible, filled with law reporter sets: 'Supreme Court Reporter' volumes (tan spines with red and black labels) on the left, 'Federal Reporter 3d Series' (tan with red/black bands, gold numbers) on the right, each with a white call-number sticker at the foot."
+            }
+          ],
+          "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "circulation": "Not documented. Known only: main south entrance up a broad flight of steps into a recessed three-opening porch facing Charles E. Young Drive East (photo + Wikipedia caption); OSM maps one entrance at [451.7,-274] on the south (y-min) edge near the west end of the footprint. Room numbering suggests floors 1-3 plus a lower 'A' level. Positions of stairs, lifts, the courtroom and the library within the ~126 x 113 m footprint are unknown.",
+  "signatureMoments": [
+    "Recessed south porch: three tall cast-stone-framed openings over a broad flight of steps, with 'SCHOOL OF LAW' lettering on a low cream wall in front",
+    "Red-brick-and-cast-stone banded walls with a red tile roof (exterior, carried into the threshold)",
+    "Darling Law Library tower: stepped red-and-cream striped tower crowned by a glazed lantern-like top storey (exterior; interior unknown)",
+    "Cappello Courtroom: cream veined-marble bench wall flanked by walnut grid panelling, US and California flags, rows of tan leather high-back chairs",
+    "Shelves of tan-red-black law reporter sets (Supreme Court Reporter, Federal Reporter) on warm wood shelving"
+  ],
+  "unknowns": [
+    "law.ucla.edu is blocked by the proxy (CONNECT 403), so the school's own pages (library hours/floor guide, courtroom page, room directory, capacities) could not be read.",
+    "thumb.wikimedia.org blocked (403); upload.wikimedia.org 1024px thumbnails return HTTP 400 (only standard widths, 960px used); Wikimedia APIs heavily 429-rate-limited.",
+    "No interior photos of the Law Building or Darling Law Library exist on Commons (categories UCLA School of Law and Hugh and Hazel Darling Law Library contain only exteriors).",
+    "Library interior: plan, reading rooms, stacks, stairs, ceiling, materials - all unknown. Architect of the library and of the 1951/1967/1990 phases not found in any fetched source.",
+    "Library completion date: Wikipedia says January 2000 in one section and 2001 in another.",
+    "Cappello Courtroom: floor, location, dimensions and capacity unknown; identification of the photo rests on its caption 'Capello in court'.",
+    "Location of the Arias/Volokh bookshelf photo is not stated - may not be the law library.",
+    "Classroom room functions, sizes, seating and furnishings unknown; LAW rooms are not general-assignment so dts.ucla.edu has no photos.",
+    "Lobby/entrance hall interior and any other named spaces (e.g. student lounge, clinic wing) not documented.",
+    "OSM tags (height 29 m, 8 levels) conflict with Wikipedia (3 storeys + 5-storey tower); unverified.",
+    "Commons 'Alan Smolinisky 2015 UCLA Law School Speech.jpg' (CC BY-SA 3.0, Caseypsmith) was viewed: podium with 'UCLA LAW' panel before cream drapery at an alumni event; venue not stated, so not used.",
+    "Cooper book cited by Wikipedia (Google Books) not fetched; s3.amazonaws.com (UCLA Newsroom image host) was reachable and used for press images."
+  ]
+}

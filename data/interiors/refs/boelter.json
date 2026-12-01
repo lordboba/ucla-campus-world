@@ -1,0 +1,247 @@
+{
+  "building": "Boelter Hall",
+  "key": "boelter",
+  "osmId": "relation/6287582",
+  "worldBuilding": {
+    "id": "relation/6287582",
+    "code": "BOELTER",
+    "source": "client/public/world/ucla.json",
+    "footprintBBoxM": { "w": 81.3, "d": 91.3 },
+    "footprintOuterAreaM2": 7089,
+    "courtyardHole": { "bboxM": { "w": 34.7, "d": 49.9 }, "areaM2": 1399, "note": "single inner ring in 'holes' (x 77.6-112.3, y 209.6-259.5); the building is a closed ring around an open-air courtyard" },
+    "netFootprintAreaM2": 5690,
+    "heightM": 38.1,
+    "levels": 8,
+    "entranceCount": 5,
+    "note": "Computed from the 15-point footprint and 13-point hole in ucla.json (metres). Height/levels are the world data's values, not published figures; registrar room numbers run from 1xxx to 9xxx (see classrooms.json), so the 8 'levels' may undercount, probably because the building steps down a slope (unverified)."
+  },
+  "sources": [
+    { "url": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering", "title": "Wikipedia: UCLA Samueli School of Engineering (fetched via API, Boelter_Hall redirects here)", "usedFor": "Boelter Hall = Engineering II and III, named for first dean L. M. K. Boelter; room 3420 converted into the Kleinrock Internet Heritage Site and Archive / Kleinrock Internet History Center" },
+    { "url": "https://en.wikipedia.org/wiki/Leonard_Kleinrock", "title": "Wikipedia: Leonard Kleinrock", "usedFor": "First message from Boelter Hall 3420 at 10:30 pm on 29 Oct 1969 (SDS Sigma 7 host to SRI SDS 940, 'lo'); room restored to its 1969 condition and opened 29 Oct 2011" },
+    { "url": "https://www.wikidata.org/wiki/Q105410916", "title": "Wikidata: Boelter Hall", "usedFor": "Inception 1959, architect Stanton & Stockwell, modern architecture, address 580 Portola Plaza, OSM relation 6287582" },
+    { "url": "https://newsroom.ucla.edu/magazine/boelter-hall-leonard-kleinrock-floor-tiles", "title": "UCLA Magazine: Boelter Hall's Buried Secret (Oct 1, 2013)", "usedFor": "Binary floor tile pattern ('Lo and behold!') near the southeast second-floor entrance to the Student Creativity Center, directly beneath 3420; tile colours; refurbishment in 2011; plan drawing and photo of the stair/tiles" },
+    { "url": "https://newsroom.ucla.edu/stories/government-funding-made-the-birth-of-the-internet-possible", "title": "UCLA Newsroom: Government funding made the birth of the internet possible at UCLA (Aug 15, 2025)", "usedFor": "Calls 3420 'the basement lab'; still frame shows green wall and blackboard with network sketch" },
+    { "url": "https://newsroom.ucla.edu/stories/ucla-internet-50-celebration", "title": "UCLA Newsroom: As internet turns 50 (Oct 30, 2019)", "usedFor": "Corroborates LOGIN sent from room 3420 of Boelter Hall on the evening of Oct 29, 1969" },
+    { "url": "https://www.library.ucla.edu/visit/locations/science-engineering-library/", "title": "UCLA Library: Science and Engineering Library", "usedFor": "SEL/Boelter at 8270 Boelter Hall via northeast elevator or stairs; Research Commons 8251; Learning Commons 8270; group study room 8251A; STEM Collaborative Learning Center" },
+    { "url": "https://dts.ucla.edu/classroom/boelter-3400", "title": "DTS: Boelter 3400", "usedFor": "Capacity 174, fixed seating, projection, document camera; room photo" },
+    { "url": "https://dts.ucla.edu/classroom/boelter-2444", "title": "DTS: Boelter 2444", "usedFor": "Capacity 80, fixed seating; room photo" },
+    { "url": "https://dts.ucla.edu/classroom/boelter-5440", "title": "DTS: Boelter 5440", "usedFor": "Capacity 44 active learning room, movable furniture, four interactive whiteboard stations; room photo" },
+    { "url": "https://dts.ucla.edu/classroom-search", "title": "DTS classroom search", "usedFor": "List of 18 general-assignment Boelter classrooms" },
+    { "url": "https://commons.wikimedia.org/wiki/File:Interface_Message_Processor_Front_Panel.jpg", "title": "Commons: Interface Message Processor Front Panel", "usedFor": "IMP front panel in 3420 at the 2011 opening" },
+    { "url": "https://commons.wikimedia.org/wiki/File:The_SDS_Sigma-7_The_First_Computer_to_be_Connected_to_the_Internet_(6294434636).jpg", "title": "Commons: The SDS Sigma-7", "usedFor": "Sigma 7 tape cabinet in 3420, wall colour, chalkboard" },
+    { "url": "https://commons.wikimedia.org/wiki/File:Magnetic_tapes_of_the_SDS_Sigma_7_mainframe_computer_-_UCLA_Boelter_3420_laboratory_-_2011.jpg", "title": "Commons: Magnetic tapes of the SDS Sigma 7 - Boelter 3420", "usedFor": "Tape rack prop and green wall" },
+    { "url": "https://commons.wikimedia.org/wiki/File:The_IMP_Log_The_Very_First_Message_Sent_on_the_Internet_(6293913865).jpg", "title": "Commons: The IMP Log", "usedFor": "IMP log display in 3420" },
+    { "url": "https://commons.wikimedia.org/wiki/File:Boelter_Hall,_UCLA.jpg", "title": "Commons: Boelter Hall, UCLA (entrance)", "usedFor": "Exterior entrance: glass vestibule, brick, steps, 'BOELTER HALL' lettering (threshold/material reference only)" }
+  ],
+  "facts": [
+    { "claim": "Boelter Hall is the main building of the UCLA engineering school and comprises Engineering II and III.", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering" },
+    { "claim": "Named after Llewellyn M. K. Boelter, first dean of the school.", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering" },
+    { "claim": "Wikidata gives inception 1959, architect Stanton & Stockwell, style modern architecture, address 580 Portola Plaza.", "sourceUrl": "https://www.wikidata.org/wiki/Q105410916" },
+    { "claim": "At 10:30 pm on 29 October 1969, from Boelter Hall 3420, Charley Kline transmitted from UCLA's SDS Sigma 7 host to SRI's SDS 940; 'lo' got through before a crash; a full login followed about an hour later.", "sourceUrl": "https://en.wikipedia.org/wiki/Leonard_Kleinrock" },
+    { "claim": "Room 3420 was restored to its 1969 condition as the Kleinrock Internet Heritage Site and Archive, with a grand opening on 29 October 2011; it is now called the Kleinrock Internet History Center.", "sourceUrl": "https://en.wikipedia.org/wiki/Leonard_Kleinrock" },
+    { "claim": "UCLA Newsroom (2025) refers to 'the basement lab in 3420 Boelter Hall'.", "sourceUrl": "https://newsroom.ucla.edu/stories/government-funding-made-the-birth-of-the-internet-possible" },
+    { "claim": "Floor tiles near the southeast second-floor entrance to the Student Creativity Center spell 'Lo and behold!' in binary: 14 bars of eight tiles, charcoal-gray (0) and gray-beige 'greige' (1), designed by Erik Hagen and laid during a fall 2011 refurbishment; the pattern is directly beneath Boelter Hall 3420.", "sourceUrl": "https://newsroom.ucla.edu/magazine/boelter-hall-leonard-kleinrock-floor-tiles" },
+    { "claim": "The Science and Engineering Library (SEL/Boelter) is at 8270 Boelter Hall, reached via the northeast elevator or stairs; the SEL Research Commons is 8251 (with group study room 8251A) and also hosts the STEM Collaborative Learning Center; the SEL Learning Commons is 8270.", "sourceUrl": "https://www.library.ucla.edu/visit/locations/science-engineering-library/" },
+    { "claim": "Boelter 3400 is a 174-seat general-assignment classroom with fixed seating, projection and a document camera.", "sourceUrl": "https://dts.ucla.edu/classroom/boelter-3400" },
+    { "claim": "Boelter 2444 seats 80 with fixed seating.", "sourceUrl": "https://dts.ucla.edu/classroom/boelter-2444" },
+    { "claim": "Boelter 5440 is a 44-seat active learning classroom with movable furniture and Epson interactive whiteboards at four stations; not available after 6 pm.", "sourceUrl": "https://dts.ucla.edu/classroom/boelter-5440" },
+    { "claim": "DTS lists 18 general-assignment classrooms in Boelter: 2444, 2760, 3400, 4283, 4413, 5249, 5252, 5264, 5272, 5273, 5280, 5419, 5420, 5422, 5436, 5440, 5514, 9436.", "sourceUrl": "https://dts.ucla.edu/classroom-search" }
+  ],
+  "floors": [
+    {
+      "level": 2,
+      "label": "Floor 2 (southeast entrance level)",
+      "spaces": [
+        {
+          "name": "Southeast second-floor entrance lobby / 'Lo and behold!' binary tile floor (outside the Student Creativity Center)",
+          "purpose": "Entrance and circulation; Easter-egg tribute to the first internet message",
+          "connectsTo": ["Student Creativity Center", "southeast exterior entrance", "short stair up to a corridor"],
+          "approxSizeM": { "w": 6, "d": 12, "h": 3.5 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Elongated L-shaped lobby. The published plan shows two blocks of 7 striped bars (14 total), each bar 8 tiles long, split by a band of steps; a square inset with a 2x2 dark tile at the top right.",
+          "ceiling": "not visible in photos",
+          "floor": "Light speckled terrazzo-like tile grid with bars of charcoal-gray and greige tiles: 14 bars of 8 tiles = binary 'Lo and behold!' (dark = 0, light = 1, per the article)",
+          "walls": "Plain off-white/cream painted walls",
+          "columnsArches": "none visible",
+          "windows": "not visible in the photo",
+          "lighting": "Bright, even; source not visible",
+          "furniture": "none",
+          "colours": ["#f2efe6", "#4a4a4c", "#b9a88a", "#e8e4da", "#2b2b2b", "#b5763a"],
+          "notableFeatures": "Short flight of about 6 white steps with black nosing strips and a dark metal handrail rising to a corridor with a light-wood door; stripes run across the floor at the foot of the stairs. Directly beneath room 3420.",
+          "photoRefs": [
+            { "file": "data/raw/interiors/boelter/news_kleinrock_tiles.jpg", "licence": "UCLA Newsroom image (photo credit HauChee Chung); reuse terms not stated - reference only", "author": "HauChee Chung / UCLA", "whatItShows": "Kleinrock standing on the striped tiles; white walls; steps with black nosings and a dark rail lead up to a corridor with a wooden door" },
+            { "file": "data/raw/interiors/boelter/news_tiles_mid.jpg", "licence": "UCLA Newsroom image; reuse terms not stated - reference only", "author": "UCLA (plan drawing)", "whatItShows": "Plan drawing of the tile layout: two blocks of 7 dark/beige/white bars and a stair band between them" }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Boelter 2444 (classroom)",
+          "purpose": "General-assignment classroom, 80 seats",
+          "connectsTo": ["floor 2 corridor"],
+          "approxSizeM": { "w": 11, "d": 13, "h": 3 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular, flat floor",
+          "ceiling": "Low suspended acoustic-tile ceiling with recessed fluorescent panels",
+          "floor": "Light speckled vinyl tile in a grid",
+          "walls": "Pale grey/white painted walls; dark (brown) pilasters at the front",
+          "columnsArches": "Projecting wall piers at the front corners",
+          "windows": "A window on the right wall (blinds)",
+          "lighting": "Fluorescent troffers",
+          "furniture": "Rows of brown upholstered fixed seats with fold-up tablet arms; a dark laminate instructor table with chairs at the front-left; wall of green chalkboards with a pull-down projection screen in the middle",
+          "colours": ["#e6e3dc", "#6b4b3e", "#3a3a3a", "#2f4a3a", "#cfcac0"],
+          "notableFeatures": "Classic 1960s-style lecture room look",
+          "photoRefs": [
+            { "file": "data/raw/interiors/boelter/dts_2444.jpg", "licence": "UCLA DTS website image; reuse terms not stated - reference only", "author": "UCLA DTS", "whatItShows": "View from the back corner: brown seats, chalkboards, screen, low tile ceiling" }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Floor 3",
+      "spaces": [
+        {
+          "name": "Boelter 3420 - Kleinrock Internet History Center (formerly Kleinrock Internet Heritage Site and Archive)",
+          "purpose": "Restored 1969 ARPANET lab and museum; first internet message sent from here on 29 Oct 1969",
+          "connectsTo": ["floor 3 corridor"],
+          "approxSizeM": { "w": 6, "d": 8, "h": 3 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Small rectangular room (estimated; no plan or dimensions found)",
+          "ceiling": "not visible in any photo found",
+          "floor": "not clearly visible",
+          "walls": "Pale lime/celery-green painted walls (in every interior photo)",
+          "columnsArches": "none visible",
+          "windows": "none visible in the photos",
+          "lighting": "Not visible; photos look evenly lit",
+          "furniture": "Grey sheet-metal cabinet with the IMP front panel (IMP STATUS PANEL with 24 white indicator lamps; INTERFACE MESSAGE PROCESSOR / BBN nameplate; IMP REGISTER PANEL with toggles and a rotary REGISTER knob); SDS Sigma 7 cabinets (one plain light-grey cabinet with an 'SDS' badge, one with a mustard/tan face, two grey reel-to-reel tapes, a blue horizontal band, dark smoked-glass lower panel, row of white buttons and blue 'SDS' display at the top); a grey steel shelf with a wire rack of white and blue tape canisters; a wood-framed blackboard with a chalk network sketch (UCSB, IBM 360, IMP); a table or display case where the IMP log is shown open on a dark surface",
+          "colours": ["#c9dd8e", "#d9d9d4", "#c9a45c", "#2f7fd0", "#2a2a2a", "#f2f2ee", "#b5121b"],
+          "notableFeatures": "The IMP log page showing '22:30 Talked to SRI Host to Host', signed CSK; the IMP cabinet; the Sigma 7 tape drive; chalkboard with network diagram",
+          "photoRefs": [
+            { "file": "data/raw/interiors/boelter/imp_panel.jpg", "licence": "CC BY-SA 3.0", "author": "FastLizard4 (Andrew Adams)", "whatItShows": "IMP cabinet front panels with red labels, against a green wall" },
+            { "file": "data/raw/interiors/boelter/sigma7.jpg", "licence": "CC BY-SA 2.0", "author": "Andrew \"FastLizard4\" Adams", "whatItShows": "Sigma 7 tape drive cabinet next to a plain grey cabinet; green wall; edge of a blackboard with the 'IMP' / 'IBM 360' / 'UCSB' chalk diagram" },
+            { "file": "data/raw/interiors/boelter/sigma7_tapes.jpg", "licence": "CC BY-SA 2.0", "author": "Andrew \"FastLizard4\" Adams", "whatItShows": "Wire rack of white tape canisters with blue reels on a grey steel shelf, green wall behind" },
+            { "file": "data/raw/interiors/boelter/imp_log.jpg", "licence": "CC BY-SA 2.0", "author": "Andrew \"FastLizard4\" Adams", "whatItShows": "The handwritten IMP LOG page for 29-30 Oct 1969 laid on a dark surface among other papers" },
+            { "file": "data/raw/interiors/boelter/news_funding.jpg", "licence": "UCLA Newsroom video still; reuse terms not stated - reference only", "author": "UCLA", "whatItShows": "Kleinrock in front of a wood-framed blackboard with a network-cloud chalk sketch; green wall" }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Boelter 3400 (large lecture hall)",
+          "purpose": "General-assignment lecture hall, 174 seats",
+          "connectsTo": ["floor 3 corridor"],
+          "approxSizeM": { "w": 18, "d": 16, "h": 6 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Raked (stepped) auditorium; the rows curve slightly toward a flat front stage",
+          "ceiling": "Stepped white ceiling with curved soffits and recessed downlights",
+          "floor": "Stepped tiers with fixed seats; light flat floor at the front",
+          "walls": "Front wall of big white whiteboard/projection panels on a dark wood dado; warm wood band at the top of the wall",
+          "columnsArches": "none visible",
+          "windows": "none visible",
+          "lighting": "Recessed round downlights; lit green exit sign at the front right",
+          "furniture": "Burgundy/brown upholstered fixed theatre seats with tablet arms; small wooden table at the front; rolling whiteboards",
+          "colours": ["#ecebe6", "#6e3a22", "#5a2c2a", "#d8d4c8", "#3a2a22"],
+          "notableFeatures": "Largest general-assignment room in Boelter; a document camera at the media cabinet",
+          "photoRefs": [
+            { "file": "data/raw/interiors/boelter/dts_3400.jpg", "licence": "UCLA DTS website image; reuse terms not stated - reference only", "author": "UCLA DTS", "whatItShows": "View from the upper-right seats: tiered rows, white panel front wall over wood wainscot, curved ceiling with downlights" }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 5,
+      "label": "Floor 5 (classroom floor)",
+      "spaces": [
+        {
+          "name": "Boelter 5440 (active learning classroom)",
+          "purpose": "44-seat active learning classroom",
+          "connectsTo": ["floor 5 corridor"],
+          "approxSizeM": { "w": 10, "d": 9, "h": 3 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular, flat floor",
+          "ceiling": "Suspended white acoustic tile with recessed square LED/fluorescent panels",
+          "floor": "Wood-look plank flooring",
+          "walls": "White walls with large whiteboards; a light-wood wainscot along the lower walls",
+          "columnsArches": "none",
+          "windows": "none visible",
+          "lighting": "Recessed square panels",
+          "furniture": "Wood-laminate group tables with black task chairs and some tall stools; ceiling-mounted projectors; interactive whiteboards at four stations",
+          "colours": ["#f1f0ec", "#b88a5a", "#8a6a4a", "#1f1f1f", "#d8d6d0"],
+          "notableFeatures": "Modern renovation, unlike the older-style rooms",
+          "photoRefs": [
+            { "file": "data/raw/interiors/boelter/dts_5440.jpg", "licence": "UCLA DTS website image; reuse terms not stated - reference only", "author": "UCLA DTS", "whatItShows": "Group tables, black chairs, whiteboards, wood wainscot and flooring" }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Other floor-5 general-assignment classrooms (5249, 5252, 5264, 5272, 5273, 5280, 5419, 5420, 5422, 5436, 5514 seminar)",
+          "purpose": "Classrooms seating 14-92 (capacities in client/public/world/classrooms.json, from DTS)",
+          "connectsTo": ["floor 5 corridor"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown; not studied (only the DTS photos exist, not opened)",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "mostly fixed seating per DTS feature lists; 5252 has movable tablet desks; 5514 has a conference table",
+          "colours": [],
+          "notableFeatures": "Floor 5 holds most of the building's general-assignment classrooms",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 8,
+      "label": "Floor 8 (Science and Engineering Library)",
+      "spaces": [
+        {
+          "name": "SEL/Boelter - Science and Engineering Library (8270) incl. SEL Learning Commons (8270) and SEL Research Commons (8251, group study 8251A; STEM Collaborative Learning Center)",
+          "purpose": "Engineering and physical-sciences library, study and group collaboration space",
+          "connectsTo": ["northeast elevator", "northeast stairs"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown (the library page mentions laptop lending, print/copy/scan, ADA stations, group study room)",
+          "colours": [],
+          "notableFeatures": "Reached via the northeast elevator or stairs (per UCLA Library)",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "circulation": "From the world footprint, Boelter is a closed rectangular ring (about 81 x 91 m outer) around an open courtyard (about 35 x 50 m); corridors probably run around this ring (this layout is inferred from the footprint, not documented). Room numbers start with the floor digit (2444 = floor 2, ... 9436 = floor 9), so the building has at least 9 numbered floors even though the world data says 8 levels. The southeast floor-2 entrance opens into the binary-tile lobby, with a short stair up toward a corridor; room 3420 is directly above that lobby. The library on floor 8 is reached by the northeast elevator or stairs. UCLA calls 3420 a 'basement' lab, which suggests the building steps down a hillside so that floor 3 is partly below grade on one side; this is not confirmed.",
+  "signatureMoments": [
+    "Room 3420: pale green walls, the grey BBN Interface Message Processor cabinet with its red-labelled 'IMP STATUS PANEL' and 'IMP REGISTER PANEL'",
+    "The SDS Sigma 7 tape cabinet: mustard-tan face, two grey tape reels, a blue band and a blue 'SDS' badge",
+    "The open IMP LOG page: '22:30 Talked to SRI Host to Host', signed CSK",
+    "A blackboard with a chalk ARPANET diagram (IMP, UCSB, IBM 360)",
+    "The 'Lo and behold!' binary floor: charcoal and greige tile bars at the southeast floor-2 entrance, directly below 3420, next to white steps with black nosings",
+    "The 174-seat raked lecture hall 3400: burgundy seats, a white panel front wall over a dark wood dado, a curved ceiling with downlights",
+    "An older-style classroom (2444): brown fixed seats, green chalkboards, low tile ceiling",
+    "Exterior threshold (Commons entrance photo): red-brick upper floors and low brick walls lettered 'BOELTER HALL', a glass-and-aluminium double-door vestibule and broad concrete steps"
+  ],
+  "unknowns": [
+    "No published floor plans or room dimensions; every size here is estimated from photos.",
+    "No photos found of the corridors, the courtyard, the Student Creativity Center or the SEL library interior. The SEL hero image is at static.library.ucla.edu, which is blocked here.",
+    "Ceiling, floor and windows of 3420 are not visible in any photo found; the room's size and its position on floor 3 are unknown.",
+    "Wikipedia calls the place the 'Kleinrock Internet Heritage Site and Archive' / 'Kleinrock Internet History Center'; the 2013 UCLA article says 'Kleinrock Internet History Center'.",
+    "Newsroom calls 3420 a 'basement lab' while the tile article puts it above a floor-2 entrance; the grade change around the building is unverified.",
+    "The world data says 8 levels, but registrar rooms go up to 9xxx (9413, 9436).",
+    "Wikidata gives architect Stanton & Stockwell and inception 1959. Wikipedia says the building comprises Engineering II and III but gives no separate dates; no primary UCLA source found for construction dates.",
+    "The DTS/Newsroom photo licences are not stated; use them only as authoring references, not as textures.",
+    "Commons has no category for Boelter Hall; only 3420 artefact photos (FastLizard4, 2011) and one exterior entrance photo were found.",
+    "Did not open the DTS photos for 2760, 4283, 4413, 5249-5514 or 9436 (all available at dts.ucla.edu/classroom/boelter-<room>)."
+  ]
+}

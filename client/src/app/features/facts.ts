@@ -79,7 +79,7 @@ interface LobbyScene {
   scene: { add(o: unknown): void };
   floor: number;
   floorPlan: { y: number };
-  plan: { buildingId: string; entryFloor: number; lobby: { depth: number; width: number } };
+  plan: { buildingId: string; entryFloor: number; lobby: { depth: number; width: number }; infoSpot?: { x: number; y: number; z: number }; procedural?: boolean };
 }
 function asLobbyScene(s: unknown): LobbyScene | null {
   const c = s as Partial<LobbyScene> | null;
@@ -303,8 +303,9 @@ export async function register(ctx: AppContext): Promise<void> {
     if (!lobby) {
       const info = infoModel(cur.plan.buildingId);
       if (!info) return;
-      const L = cur.plan.lobby, x = -L.depth + 2.4, z = -(L.width / 2) + 0.9;
-      const entryY = cur.floor === cur.plan.entryFloor ? cur.floorPlan.y : 0;
+      // generated interiors: a corner of the lobby box; a plan that names its own spot (signature interiors) is followed
+      const L = cur.plan.lobby, at = cur.plan.infoSpot, x = at?.x ?? -L.depth + 2.4, z = at?.z ?? -(L.width / 2) + 0.9;
+      const entryY = at?.y ?? (cur.floor === cur.plan.entryFloor ? cur.floorPlan.y : 0);
       const plaque = createLobbyPlaque(info.model, x, entryY, z, 0);
       cur.scene.add(plaque.object);
       lobby = { scene: cur, sceneId: cur.id, buildingId: cur.plan.buildingId, plaque, x, z, entry: cur.plan.entryFloor, shown: false };

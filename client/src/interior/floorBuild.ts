@@ -23,7 +23,7 @@ export class RoomCollider extends CollisionGrid {
   }
 }
 
-export interface FloorSpot { kind: 'door' | 'exit' | 'stairs-up' | 'stairs-down' | 'elevator' | 'portal'; x: number; z: number; radius: number; prompt: string; door?: DoorSlot; exit?: ExitDoor; portal?: PortalDoor; }
+export interface FloorSpot { kind: 'door' | 'exit' | 'stairs-up' | 'stairs-down' | 'elevator' | 'portal' | 'plaque'; x: number; z: number; radius: number; prompt: string; door?: DoorSlot; exit?: ExitDoor; portal?: PortalDoor; /** Signature interiors: floor height of the spot, and a plaque's text. */ y?: number; fact?: { title: string; text: string; source?: string }; }
 
 /**
  * A door at the east end of a corridor that leads out of the generic interior into something else (the utility
