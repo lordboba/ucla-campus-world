@@ -21,6 +21,7 @@ import type { DirectoryEntry } from '../../data/campus.ts';
 import { setDormVenueHook } from '../../dorms/index.ts';
 import type { AppContext } from '../context.ts';
 import { infoCard } from './interiorsPlus.ts';
+import { signMesh, signTexture } from '../../interior/signs.ts';
 
 type DiningModule = typeof import('../../dining/index.ts');
 type RealScene = InstanceType<DiningModule['DiningScene']>;
@@ -225,6 +226,42 @@ export async function register(ctx: AppContext): Promise<void> {
 
   const service: DiningService = { venues: () => file.venues, current: () => current?.scene.real ?? null, enter, load: loadDining };
   ctx.services.set('dining', service);
+
+  // ---- outside: a small post sign by the door of every venue building ("FEAST at Rieber · Rieber Hall")
+  ctx.onZone((world) => {
+    if (world.zone.id !== 'ucla') return;
+    const ext = game.scenes.get('exterior:ucla');
+    if (!ext) return;
+    const group = new THREE.Group();
+    group.name = 'dining-signs';
+    const byB = new Map<string, DiningVenue[]>();
+    for (const v of file.venues) {
+      const b = v.entry === 'own' ? (v.buildingId ? campus.buildingById.get(v.buildingId) : undefined) : v.entry === 'dorm' ? hostBuilding(v) : undefined;
+      if (b) byB.set(b.id, [...(byB.get(b.id) ?? []), v]);
+    }
+    for (const [bid, list] of byB) {
+      const b = campus.buildingById.get(bid)!;
+      const [ex, ez] = b.entrances[0];
+      const [cx, cz] = b.centroid;
+      const len = Math.hypot(ex - cx, ez - cz) || 1, ox = (ex - cx) / len, oz = (ez - cz) / len;
+      // 2.2 m out from the door, 1.8 m to the side: beside the path, never on it
+      const px = ex + ox * 2.2 - oz * 1.8, pz = ez + oz * 2.2 + ox * 1.8;
+      const y = world.groundAt(px, pz);
+      const tex = signTexture([
+        ...list.map((v) => ({ text: v.name, size: 44, weight: 800, color: '#ffffff', wrap: false, align: 'center' as const })),
+        { text: list.length > 1 ? 'Dining inside' : v0Line(list[0]), size: 28, weight: 600, color: '#ffe9a6', wrap: false, align: 'center' as const, gap: 6 },
+      ], { width: 512, height: 96 + list.length * 60, background: '#12304d', border: '#ffd100', vcenter: true });
+      const h = 0.36 + list.length * 0.24;
+      const sign = signMesh(tex, 1.5, h, true);
+      sign.position.set(px, y + 1.25 + h / 2, pz);
+      sign.rotation.y = Math.atan2(ox, oz);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 1.25, 0.08), new THREE.MeshLambertMaterial({ color: 0x2b2f36 }));
+      post.position.set(px, y + 0.625, pz);
+      group.add(sign, post);
+    }
+    ext.scene.add(group);
+  });
+  function v0Line(v: DiningVenue): string { return v.style === 'ayce' ? 'Residential restaurant · meal swipe' : 'Quick service · take-out'; }
 
   // ---- directory: every venue, with where it is
   const entries: DirectoryEntry[] = file.venues.map((v) => {
