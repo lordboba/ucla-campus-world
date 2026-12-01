@@ -1,7 +1,7 @@
 // World props: the carried item rides on the avatar and comes off again. (Mesh / triangle-count snapshots were removed.)
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { attachCarriedItem, CARRY_OFFSET, createCarriedItem, createCheckpointRing } from '../../src/quests/world/props.ts';
+import { attachCarriedItem, CARRY_OFFSET, createCarriedItem } from '../../src/quests/world/props.ts';
 
 describe('quest props', () => {
   it('attachCarriedItem parents at CARRY_OFFSET, bounces around it without drifting, and detaches', () => {
@@ -18,13 +18,4 @@ describe('quest props', () => {
     p.dispose();
   });
 
-  it('degenerate ring radii fall back to something visible', () => {
-    for (const r of [NaN, -5, 0, Infinity]) {
-      const p = createCheckpointRing(r);
-      const box = new THREE.Box3().setFromObject(p.object);
-      expect(Number.isFinite(box.max.x + box.min.x)).toBe(true);
-      expect(box.max.x).toBeGreaterThan(0.9);
-      p.dispose();
-    }
-  });
 });

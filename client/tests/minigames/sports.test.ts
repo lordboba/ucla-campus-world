@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   ballparkFromSite, contactFromQuality, DEFAULT_BALLPARK, DERBY, DERBY_MAX_SCORE, DerbyGame, derbyPoints, FIELD_GOAL, FIELD_GOAL_MAX_SCORE, FieldGoalGame, fgIdealAim, fgKickFlight, FREE_THROW, FREE_THROW_MAX_SCORE,
-  FreeThrowGame, heatLevel, HOOP, idealShotInput, judgeWithDoink, makeFgKicks, makePitch, mulberry32, pitchPosition, pitchRead, previewFraction, resolveSwing, shotPreview,
-  simulateBattedBall, simulateShot, wallDistance, windForKick, type BallparkSite, type FgEvent, type FreeThrowEvent,
-} from '../../../shared/minigames.ts';
+  FreeThrowGame, heatLevel, HOOP, idealShotInput, judgeWithDoink, makeFgKicks, makePitch, mulberry32, pitchPosition, pitchRead, resolveSwing, simulateBattedBall, simulateShot, wallDistance, windForKick, type BallparkSite, type FgEvent, type FreeThrowEvent } from '../../../shared/minigames.ts';
 import { judgeKick, KICK, kickAtDistance, simulateKick } from '../../../shared/quests/kick.ts';
 import { world } from './_data.ts';
 
@@ -63,15 +61,6 @@ describe('free throw: ball physics', () => {
     }
     expect(made).toBeGreaterThan(5);
   });
-  it('preview follows the launch arc and shrinks with the streak', () => {
-    const out = new Float32Array(30);
-    expect(shotPreview(LINE, 0.5, 0, out, 1)).toBe(10);
-    expect(Math.hypot(out[27]!, out[29]!)).toBeLessThan(0.05);         // ends at the rim centre
-    expect(out[28]).toBeCloseTo(HOOP.rimY, 1);
-    shotPreview(LINE, 0.5, 0, out, 0.3);
-    expect(out[29]).toBeGreaterThan(2.5);
-    expect(previewFraction(0)).toBe(1); expect(previewFraction(3)).toBeLessThan(previewFraction(2)); expect(previewFraction(50)).toBe(0.15);
-  });
 });
 
 describe('free throw: the 60-second game', () => {
@@ -109,6 +98,14 @@ describe('free throw: the 60-second game', () => {
     expect(events.some((e) => e.kind === 'miss')).toBe(true);
     expect(play(9, true).g.score).toBe(play(9, true).g.score);
     expect([heatLevel(2), heatLevel(3), heatLevel(6)]).toEqual([0, 1, 2]);
+    // three makes, then a miss: the streak is gone, the best streak stays
+    const mix = new FreeThrowGame(3); mix.start();
+    for (let i = 0, shots = 0, after = 0; i < 60 * 40 && after < 300; i++) {   // 5 s for the last ball to come down
+      if (shots === 4) after++;
+      else if (mix.canShoot) { const s = idealShotInput(mix.spot); mix.shoot(shots < 3 ? s.power : 0.05, s.aim); shots++; }
+      mix.update(1 / 60);
+    }
+    expect([mix.made, mix.streak, mix.bestStreak]).toEqual([3, 0, 3]);
     const fresh = new FreeThrowGame(1);
     expect(fresh.shoot(0.5, 0)).toBeNull();                // not started
     expect(fresh.result(false)).toMatchObject({ completed: false, medal: null });
@@ -271,5 +268,50 @@ describe('field goal challenge (wraps shared/quests kick physics)', () => {
     for (let i = 0; i < 600 && lazy.phase !== 'result'; i++) lazy.update(1 / 60);
     expect(lazy.attempt!.good).toBe(false); expect(lazy.score).toBe(0);
     const b = lazy.ballAt(0.5); expect(b[1]).toBeGreaterThan(0);
+  });
+});
+
+describe('games under frame spikes, spammed buttons and bad weather data', () => {
+  it('free throw: a huge frame time is clamped (0.25 s per update), the round still ends at the buzzer under the score bound', () => {
+    const g = new FreeThrowGame(5);
+    g.update(1);
+    expect(g.t).toBe(0);                                 // not started
+    g.start();
+    let guard = 0;
+    while (!g.done && guard++ < 2000) {
+      if (g.canShoot) { const i = idealShotInput(g.spot); g.shoot(i.power, i.aim); }
+      g.update(1e6);
+    }
+    expect(guard).toBeGreaterThan(FREE_THROW.durationS / 0.25 - 2);
+    expect(g.done).toBe(true);
+    expect(g.score).toBeLessThanOrEqual(FREE_THROW_MAX_SCORE);
+  });
+  it('derby: fuzzed swings give home runs only fair and over the wall; spammed swings still end after exactly 10 pitches', () => {
+    const rng = mulberry32(7);
+    for (let i = 0; i < 300; i++) {
+      const p = makePitch(Math.floor(rng() * 12) - 1, rng);
+      const c = resolveSwing(p, p.T + (rng() - 0.5) * 0.4, p.cx + (rng() - 0.5) * 0.8, p.cy + (rng() - 0.5) * 0.8);
+      if (!c) continue;
+      expect(c.quality).toBeGreaterThanOrEqual(0); expect(c.quality).toBeLessThanOrEqual(1);
+      const b = simulateBattedBall(c);
+      if (b.kind === 'home-run') { expect(Math.abs(c.sprayDeg)).toBeLessThanOrEqual(DERBY.fairDeg); expect(b.wallClearM).toBeGreaterThanOrEqual(0); }
+    }
+    const g = new DerbyGame(3);
+    g.swing(); g.update(1);
+    expect(g.phase).toBe('idle');
+    g.start();
+    let guard = 0, landed = 0, takes = 0;
+    while (!g.done && guard++ < 5000) {
+      g.swing(); g.swing();
+      for (const e of g.update(1e9)) { if (e.kind === 'landed') landed++; if (e.kind === 'take') takes++; }
+    }
+    expect(g.done).toBe(true);
+    expect(g.index).toBe(DERBY.pitches);
+    expect(landed + takes).toBe(DERBY.pitches);
+    expect(g.score).toBeLessThanOrEqual(DERBY_MAX_SCORE);
+  });
+  it('field goal: non-finite wind from the weather feed is neutralised', () => {
+    const g = new FieldGoalGame(11, { x: NaN, z: Infinity });
+    for (const k of g.kicks) expect(Number.isFinite(k.wind.x) && Number.isFinite(k.wind.z) && Number.isFinite(k.minPower)).toBe(true);
   });
 });

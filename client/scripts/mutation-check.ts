@@ -20,7 +20,8 @@
 // file is restored in a finally block (also on SIGINT/SIGTERM) and the journal entry removed only after the
 // restored bytes have been verified. If the process is killed hard (container restart) the journal entry
 // stays behind: `--restore` puts every journalled file back and refuses to start new work until it is clean.
-// Result: KILLED (a listed test failed = good), SURVIVED (tests passed = coverage gap or equivalent mutant),
+// Result: KILLED (a listed test failed, or its suite threw while loading = good; a mutant that does not
+// compile is reported as ERROR, never as killed), SURVIVED (tests passed = coverage gap or equivalent mutant),
 // SKIPPED (find text not unique / file dirty), ERROR (vitest could not run).
 /* eslint-disable no-console */
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -108,10 +109,16 @@ function runOne(table: string, m: Mutation, timeoutS: number, forceDirty: boolea
     const summary = /Tests\s+(.*)/.exec(out)?.[1]?.trim() ?? '';
     if (run.error) { outcome = 'ERROR'; detail = String(run.error.message); }
     else if (run.status === 0) { outcome = 'SURVIVED'; detail = summary; }
-    else if (/\bfailed\b/.test(summary) || /FAIL /.test(out)) {
+    else if (/\b\d+ failed\b/.test(summary)) {
       outcome = 'KILLED';
       const first = /(?:×|✗|FAIL)\s+(.*)/.exec(out)?.[1]?.trim() ?? summary;
       detail = first.slice(0, 110);
+    } else if (/Transform failed|SyntaxError|Unexpected token|Expected ".*" but found/.test(out)) {
+      // the mutated file does not compile: that proves nothing about the tests
+      outcome = 'ERROR'; detail = 'mutant does not compile: ' + (/(?:Transform failed|SyntaxError|Unexpected token)[^\n]*/.exec(out)?.[0] ?? '').slice(0, 80);
+    } else if (/Failed Suites|FAIL /.test(out)) {
+      // a suite threw while collecting (module-level fixture code hit the broken behaviour)
+      outcome = 'KILLED'; detail = 'suite failed while loading: ' + (/Error: [^\n]*/.exec(out)?.[0] ?? '').slice(0, 80);
     } else { outcome = 'ERROR'; detail = (out.trim().split('\n').pop() ?? '').slice(0, 110); }
   } finally {
     if (!restoreEntry(entry)) { console.error(`!!! ${m.file} could not be restored — run with --restore`); process.exitCode = 3; }

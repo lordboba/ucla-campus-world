@@ -643,6 +643,8 @@ export async function register(ctx: AppContext): Promise<void> {
       if (!sc) continue;
       if (sp.prop) {
         sp.prop.position.set(sp.x, sp.where === 'tunnels' ? sp.y ?? 0 : sp.y ?? groundAt(sp.zone, sp.x, sp.z), sp.z);
+        // a camera activity played on the spot (the Rose Bowl tee is ON the kicking line): its own post steps aside while it runs
+        sp.prop.visible = !(cur && !cur.real && cur.id === sp.activity);
         if (sp.prop.parent !== sc.scene) sc.scene.add(sp.prop);
       }
       const here = sc === sceneNow && (sp.where === 'tunnels' || !s.interior);

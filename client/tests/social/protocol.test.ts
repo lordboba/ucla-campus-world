@@ -89,6 +89,8 @@ describe('TokenBucket', () => {
     expect(b.waitMs(3)).toBeGreaterThan(900);
     expect([b.take(900), b.take(1100), b.take(1200), b.take(60_000)]).toEqual([false, true, false, true]);
     expect(b.waitMs(60_000)).toBe(0);
+    // a long quiet spell does not save up more than one burst
+    expect([b.take(9e6), b.take(9e6), b.take(9e6), b.take(9e6)]).toEqual([true, true, true, false]);
   });
   it('survives a broken or backwards clock without opening up', () => {
     const b = new TokenBucket(2, 1000);

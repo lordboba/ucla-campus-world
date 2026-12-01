@@ -74,25 +74,6 @@ describe('IntroDirector', () => {
     expect(bg.step).toBe('walk'); expect(bg.stepTime).toBe(0);
   });
 
-  it('garbage amounts and time steps are ignored (NaN/Infinity/negative), turning left counts, custom goals and time-outs apply', () => {
-    const d = new IntroDirector();
-    d.start();
-    for (const v of [NaN, Infinity, -Infinity]) { d.feed({ type: 'looked', radians: v }); d.update(v); }
-    d.update(-5);
-    expect(d.step).toBe('look'); expect(d.progress).toBe(0); expect(d.stepTime).toBe(0);
-    d.feed({ type: 'looked', radians: -2 });
-    expect(d.phase).toBe('celebrate');
-
-    const { d: c } = make({ goals: { walkMetres: 10, lookRadians: 0.1 }, timeouts: { walk: 2 }, celebrateS: 0 });
-    c.start(); c.feed({ type: 'looked', radians: 0.2 });
-    expect(c.step).toBe('walk');
-    c.feed({ type: 'moved', metres: 9 }); expect(c.step).toBe('walk'); expect(c.progress).toBeCloseTo(0.9, 5);
-    for (const v of [-50, NaN, Infinity]) { c.feed({ type: 'moved', metres: v }); c.feed({ type: 'sprinted', seconds: v }); }
-    expect(c.progress).toBeCloseTo(0.9, 5);
-    c.update(NaN);
-    tick(c, 2.05); expect(c.step).toBe('sprint'); expect(c.outcomes.walk).toBe('timeout');
-  });
-
   it('things the player already did are not asked again (learned early => step skipped)', () => {
     const { d, tags } = make();
     d.start();

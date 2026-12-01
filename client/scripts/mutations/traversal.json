@@ -1,0 +1,149 @@
+[
+ {
+  "name": "release boost ignores time on the line (tap farming)",
+  "file": "client/src/traversal/step.ts",
+  "find": "* (held < 0 ? 0 : held > 1 ? 1 : held);",
+  "replace": "* 1;",
+  "tests": [
+   "tests/traversal/physics.test.ts"
+  ]
+ },
+ {
+  "name": "speed cap removed",
+  "file": "client/src/traversal/step.ts",
+  "find": "if (sp2 > T.MAX_SPEED * T.MAX_SPEED) {",
+  "replace": "if (sp2 > 1e12) {",
+  "tests": [
+   "tests/traversal/physics.test.ts",
+   "tests/traversal/robustness.test.ts"
+  ]
+ },
+ {
+  "name": "no coyote time",
+  "file": "client/src/traversal/step.ts",
+  "find": "s.coyoteT = T.COYOTE_TIME; }",
+  "replace": "s.coyoteT = 0; }",
+  "tests": [
+   "tests/traversal/feel.test.ts"
+  ]
+ },
+ {
+  "name": "no jump buffer",
+  "file": "client/src/traversal/step.ts",
+  "find": "else if (jumpPressed) s.jumpBufT = T.JUMP_BUFFER;",
+  "replace": "else if (jumpPressed) s.jumpBufT = 0;",
+  "tests": [
+   "tests/traversal/feel.test.ts"
+  ]
+ },
+ {
+  "name": "tap jump as high as a held jump",
+  "file": "client/src/traversal/step.ts",
+  "find": "else if (!jumpHeld) { s.vy *= T.JUMP_CUT; s.jumpCut = false; }",
+  "replace": "else if (!jumpHeld) { s.jumpCut = false; }",
+  "tests": [
+   "tests/traversal/feel.test.ts"
+  ]
+ },
+ {
+  "name": "line through a solid never detaches",
+  "file": "client/src/traversal/step.ts",
+  "find": "if (s.blockedT > T.BLOCK_TIME || dx",
+  "replace": "if (dx",
+  "tests": [
+   "tests/traversal/physics.test.ts"
+  ]
+ },
+ {
+  "name": "hard landing does not roll",
+  "file": "client/src/traversal/step.ts",
+  "find": "s.rollT = T.ROLL_TIME;\n    s.vx *= T.ROLL_KEEP",
+  "replace": "s.rollT = 0;\n    s.vx *= T.ROLL_KEEP",
+  "tests": [
+   "tests/traversal/onfoot.test.ts"
+  ]
+ },
+ {
+  "name": "steep bank is not refused (climb rule off)",
+  "file": "client/src/traversal/step.ts",
+  "find": "  if (!canClimb(groundProbe, px, pz, s.x, s.z, py)) {",
+  "replace": "  if (false) {",
+  "tests": [
+   "tests/traversal/feel.test.ts"
+  ]
+ },
+ {
+  "name": "spawn inside a building is not moved out",
+  "file": "client/src/traversal/step.ts",
+  "find": "  traversalDebug.unsticks++;",
+  "replace": "  traversalDebug.unsticks++; return;",
+  "tests": [
+   "tests/traversal/physics.test.ts"
+  ]
+ },
+ {
+  "name": "kerbs are not stepped onto",
+  "file": "client/src/traversal/step.ts",
+  "find": "if (s.y >= p.top - T.STEP_UP) {",
+  "replace": "if (s.y >= p.top) {",
+  "tests": [
+   "tests/traversal/onfoot.test.ts"
+  ]
+ },
+ {
+  "name": "aim-assist ignores line of sight",
+  "file": "client/src/traversal/aim.ts",
+  "find": "if (!lineClear(world, s.x, sy, s.z, a.x, a.y, a.z)) continue;",
+  "replace": "",
+  "tests": [
+   "tests/traversal/physics.test.ts",
+   "tests/traversal/world.test.ts"
+  ]
+ },
+ {
+  "name": "aim-assist accepts anchors out of range",
+  "file": "client/src/traversal/aim.ts",
+  "find": "if (rd > T.RANGE || rd",
+  "replace": "if (rd",
+  "tests": [
+   "tests/traversal/physics.test.ts",
+   "tests/traversal/world.test.ts"
+  ]
+ },
+ {
+  "name": "driver: frame spike not capped",
+  "file": "client/src/traversal/driver.ts",
+  "find": "this.acc += Math.min(frameDt, this.fixedDt * this.maxTicksPerFrame);",
+  "replace": "this.acc += Math.min(frameDt, 1);",
+  "tests": [
+   "tests/traversal/presentation.test.ts"
+  ]
+ },
+ {
+  "name": "driver: tap between ticks is lost",
+  "file": "client/src/traversal/driver.ts",
+  "find": "if (input.jump) this.jumpLatch = true;",
+  "replace": "",
+  "tests": [
+   "tests/traversal/presentation.test.ts"
+  ]
+ },
+ {
+  "name": "combo chain never ends on the ground",
+  "file": "client/src/traversal/feel.ts",
+  "find": "if (this.combo > 0 && this.groundT > COMBO_GRACE) {",
+  "replace": "if (this.combo > 99 && this.groundT > COMBO_GRACE) {",
+  "tests": [
+   "tests/traversal/feel.test.ts"
+  ]
+ },
+ {
+  "name": "a short touch-down already ends the combo (no grace)",
+  "file": "client/src/traversal/feel.ts",
+  "find": "if (this.combo > 0 && this.groundT > COMBO_GRACE) {",
+  "replace": "if (this.combo > 0 && this.groundT > 0) {",
+  "tests": [
+   "tests/traversal/feel.test.ts"
+  ]
+ }
+]

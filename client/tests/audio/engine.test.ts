@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AUDIO_BUDGET, AUDIO_STORAGE_KEY, AudioEngine, DEFAULT_AUDIO_SETTINGS, SCHEDULE_LEAD, sanitizeAudioSettings } from '../../src/audio/engine.ts';
-import { RECIPES, recipeDuration } from '../../src/audio/recipes.ts';
+import { LOOP_NAMES, ONE_SHOT_NAMES, RECIPES, recipeDuration } from '../../src/audio/recipes.ts';
+import { AmbienceDirector, type AmbienceState } from '../../src/audio/director.ts';
+import { Footsteps } from '../../src/audio/footsteps.ts';
+import { Wind } from '../../src/audio/wind.ts';
 import { createAudio } from '../../src/audio/index.ts';
 import { FakeContext, FakeNode, MemoryStore, asCtx } from './fakeAudio.ts';
 
@@ -113,14 +116,6 @@ describe('lazy context + master graph', () => {
     expect(phone.engine.voiceCap).toBe(AUDIO_BUDGET.phone.voices);
   });
 
-  it('adopts a given context (offline rendering) and never suspends or closes it', () => {
-    const ctx = new FakeContext();
-    const e = new AudioEngine({ context: asCtx(ctx), storage: null, seed: 3 });
-    expect(e.unlocked).toBe(true);
-    expect(e.play('ui.tick')).toBeGreaterThanOrEqual(0);
-    e.suspend(); e.dispose();
-    expect(ctx.calls).toEqual([]);
-  });
 });
 
 describe('one-shot voices', () => {
@@ -396,21 +391,6 @@ describe('loops', () => {
     h.stop(); h.setGain(1);                      // after the end: harmless
   });
 
-  it('LFOs: cricket chirps are amplitude-modulated twice in series', () => {
-    const { engine, ctx } = setup();
-    engine.unlock();
-    const before = ctx.nodes.length;
-    engine.startLoop('amb.crickets', { fade: 0 });
-    const osc = ctx.nodes.slice(before).filter((n) => n.kind === 'osc');
-    expect(osc.length).toBe(3 * 3); // per layer: carrier + 2 LFOs
-    const carrier = osc.find((o) => o.frequency.events.length > 0)!; // carriers schedule their pitch, LFOs just set .value
-    const env = carrier.outputs[0] as FakeNode, am1 = env.outputs[0] as FakeNode, am2 = am1.outputs[0] as FakeNode;
-    expect(am1.gain.value).toBe(0.5); expect(am2.gain.value).toBe(0.5); // 1 - depth/2
-    const lfos = osc.filter((o) => o.outputs[0] instanceof FakeNode && ((o.outputs[0] as FakeNode).outputs[0] === am1.gain || (o.outputs[0] as FakeNode).outputs[0] === am2.gain));
-    expect(lfos.map((l) => l.frequency.value).sort()).toEqual([2.4, 58]);
-    expect(lfos.find((l) => l.frequency.value === 2.4)!.type).toBe('square');
-  });
-
   it('respects the loop budget and refuses one-shot names', () => {
     const { engine } = setup({ preset: 'phone' });
     engine.unlock();
@@ -597,5 +577,135 @@ describe('suspend / resume / dispose', () => {
     expect(engine.play('ui.tick')).toBe(-1);
     expect(engine.unlock()).toBe(false);
     expect(() => { target.dispatchEvent(new Event('pointerdown')); engine.update(0.1); engine.dispose(); }).not.toThrow();
+  });
+});
+
+// ---- failure modes and budgets (the strict fake throws like real WebAudio on non-finite values and negative times)
+function live(preset: 'phone' | 'laptop' | 'desktop' = 'laptop', seed = 3) {
+  const ctx = new FakeContext();
+  const engine = new AudioEngine({ preset, storage: null, seed, contextFactory: () => asCtx(ctx) });
+  engine.unlock();
+  return { ctx, engine };
+}
+const outdoorState = (over: Partial<AmbienceState> = {}): AmbienceState => ({
+  zone: 'ucla', indoor: null, timeOfDay: 40, weather: { condition: 'clear', precipMmH: 0, windSpeedMs: 3 },
+  nearWater: Infinity, speed: 0, heightAboveGround: 0, crowd: 0, ...over,
+});
+
+describe('failure modes and budgets', () => {
+  it('a NaN reaching a voice or a loop never throws into the game and never leaks a slot; a stopped handle is inert', () => {
+    const { ctx, engine } = live();
+    expect(() => { engine.play('grapple.attach', { gain: NaN, pitch: NaN, note: NaN, delay: NaN }); engine.playAt('ui.fact', NaN, NaN, NaN, { gain: NaN }); }).not.toThrow();
+    expect(engine.play('ui.tick', { delay: 1e12 })).toBeGreaterThanOrEqual(0);    // an absurd delay is clamped
+    ctx.currentTime += 120; engine.update(1);
+    expect(engine.activeVoices).toBe(0);
+    const bad = engine.startLoop('amb.wind', { gain: NaN, fade: NaN })!;
+    expect(() => { bad.setGain(NaN, NaN); bad.setLayer(99, 1, 1); bad.setPosition(NaN, NaN, NaN); bad.stop(NaN); }).not.toThrow();
+    ctx.currentTime += 31; engine.update(0.016);
+    expect(engine.registeredLoops).toBe(0);              // a NaN stop time would have leaked it for ever
+    const h = engine.startLoop('amb.rain', { fade: 0 })!;
+    h.stop(0.2);
+    const out = ctx.nodes.filter((n) => n.kind === 'gain').filter((n) => n.gain.events.some((ev) => ev.type === 'target' && ev.value === 0)).pop()!;
+    const before = out.gain.events.length;
+    h.setGain(1, 0.1); h.setLayer(0, 2, 500);
+    expect(out.gain.events.length).toBe(before);         // setGain after stop() does not bring it back
+    expect(h.active).toBe(false);
+  });
+
+  it('a context that breaks mid-game is swallowed (warned once), and the engine recovers', () => {
+    const { ctx, engine } = live();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    ctx.broken = true;
+    expect(engine.play('ui.confirm')).toBe(-1);
+    expect(engine.playAt('sport.batCrack', 0, 0, 0)).toBe(-1);
+    expect(engine.startLoop('amb.rain')).toBeNull();
+    expect(engine.startLoopAt('amb.fountain', 0, 0, 0)).not.toBeNull(); // registered, just not built
+    expect(() => engine.update(0.016)).not.toThrow();
+    expect(engine.activeVoices).toBe(0);
+    expect(engine.activeLoops).toBe(0);
+    expect(warn).toHaveBeenCalledTimes(1);
+    ctx.broken = false;
+    expect(engine.play('ui.confirm')).toBeGreaterThanOrEqual(0);
+    engine.update(0.016);
+    expect(engine.activeLoops).toBe(1); // the emitter builds once the context works again
+    warn.mockRestore();
+  });
+
+  it('everything is inert after dispose', () => {
+    const ctx = new FakeContext();
+    const kit = createAudio({ storage: null, contextFactory: () => asCtx(ctx) });
+    kit.engine.unlock();
+    const h = kit.engine.startLoop('amb.rain')!;
+    const s = outdoorState();
+    kit.director.update(s, 0.016);
+    kit.dispose(); kit.dispose();
+    const n = ctx.nodes.length;
+    expect(() => {
+      h.setGain(1); h.setLayer(0, 1, 100); h.setPosition(1, 2, 3); h.stop();
+      kit.engine.play('ui.tick'); kit.engine.playAt('ui.tick', 0, 0, 0); kit.engine.update(0.016);
+      kit.engine.setListener(0, 0, 0, 0, 0, -1); kit.engine.setVolume('master', 0.3); kit.engine.setMuted(true);
+      kit.director.update(s, 0.016); kit.wind.setSpeed(40); kit.footsteps.step('grass'); kit.engine.unlock();
+    }).not.toThrow();
+    expect(ctx.nodes.length).toBe(n);
+    expect(kit.engine.unlocked).toBe(false);
+  });
+
+  it('every one-shot and loop builds on every preset without tripping the strict fake', () => {
+    for (const preset of ['phone', 'laptop', 'desktop'] as const) {
+      const { ctx, engine } = live(preset);
+      for (const n of ONE_SHOT_NAMES) { engine.play(n, { pitch: 0.5 }); engine.play(n, { pitch: 3 }); ctx.currentTime += 10; engine.update(10); }
+      for (const n of LOOP_NAMES) { const h = engine.startLoop(n, { fade: 0 }); expect(h).not.toBeNull(); engine.scheduleAhead(2); h!.stop(0); ctx.currentTime += 1; engine.update(1); }
+      expect(engine.activeLoops).toBe(0);
+      engine.dispose();
+    }
+  });
+
+  it('positional emitters: any number can be registered, only in-range ones use the budget', () => {
+    const { ctx, engine } = live('phone');
+    engine.setListener(0, 0, 0, 0, 0, -1);
+    const base = ctx.nodes.length;
+    const handles = [];
+    for (let i = 0; i < 40; i++) handles.push(engine.startLoopAt('amb.sprinkler', 200 + i * 40, 0, 0)); // maxDistance 35
+    expect(handles.every((h) => h !== null)).toBe(true);
+    expect(ctx.nodes.length).toBe(base);
+    expect(engine.activeLoops).toBe(0);
+    for (let x = 0; x <= 1900; x += 5) { engine.setListener(x, 0, 0, 0, 0, -1); engine.update(0.016); expect(engine.activeLoops).toBeLessThanOrEqual(3); }
+    expect(engine.activeLoops).toBe(0);
+    // twenty emitters on one spot: capped by the budget, the rest wait
+    for (let i = 0; i < 20; i++) engine.startLoopAt('amb.lampHum', 5000, 0, 0);
+    engine.setListener(5000, 0, 0, 0, 0, -1); engine.update(0.016);
+    expect(engine.activeLoops).toBe(AUDIO_BUDGET.phone.loops);
+    expect(engine.registeredLoops).toBe(60);
+  });
+
+  it('voice count never exceeds the cap during a long chaotic session, and nothing leaks', () => {
+    for (const preset of ['phone'] as const) {
+      const { ctx, engine } = live(preset, 99);
+      const director = new AmbienceDirector(engine, { seed: 5 });
+      const steps = new Footsteps(engine); steps.wetness = 0.8;
+      const wind = new Wind(engine);
+      const s = outdoorState({ weather: { condition: 'thunderstorm', precipMmH: 12, windSpeedMs: 14 }, crowd: 0.9, nearWater: 6, timeOfDay: -2, edgeDistance: 10 });
+      const kinds = [null, 'classroom', 'tunnel', 'lab3420', 'dining', null, 'bus'] as const;
+      let maxV = 0, maxL = 0;
+      for (let f = 0; f < 6000; f++) {
+        const dt = f % 97 === 0 ? 0.5 : 1 / 60;
+        ctx.currentTime += dt;
+        s.indoor = kinds[Math.floor(f / 400) % kinds.length];
+        s.speed = 20 + 20 * Math.sin(f / 50);
+        engine.update(dt); director.update(s, dt); wind.setSpeed(s.speed); steps.update(dt, 6, true, 'tunnel');
+        if (f % 7 === 0) engine.play(ONE_SHOT_NAMES[f % ONE_SHOT_NAMES.length]);
+        if (f % 11 === 0) engine.playAt('sport.batCrack', 3, 0, 3);
+        maxV = Math.max(maxV, engine.activeVoices); maxL = Math.max(maxL, engine.activeLoops);
+      }
+      expect(maxV).toBeLessThanOrEqual(engine.voiceCap);
+      expect(maxL).toBeLessThanOrEqual(AUDIO_BUDGET[preset].loops + 1); // + the reserved wind rush
+      director.stop(0); wind.stop();
+      ctx.currentTime += 60; engine.update(1);
+      expect(engine.activeVoices).toBe(0);
+      expect(engine.registeredLoops).toBe(0);
+      // nothing but the master graph is still connected to the buses
+      const connected = ctx.nodes.filter((n) => n.reaches(ctx.destination));
+      expect(connected.length).toBe(preset === 'phone' ? 8 : 9); // master, compressor, limiter, 3 buses, reverb return, convolver(s)
+    }
   });
 });

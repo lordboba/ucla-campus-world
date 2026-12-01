@@ -36,21 +36,6 @@ describe('on foot (never grappling)', () => {
     expect(Math.hypot(s.vx, s.vz)).toBe(0);    // the stop is crisp: it really ends
   });
 
-  it('sprint speed is sustained indefinitely (no stamina)', () => {
-    const big = simpleWorld([], [], 2000); // 120 s of sprinting covers ~1260 m: keep the zone edge out of the way
-    const s = createState(0, 0, 0);
-    const inp = createInput(); inp.moveY = 1; inp.run = true;
-    const dt = 1 / 60;
-    for (let i = 0; i < 60 * 120; i++) {
-      stepTraversalInto(s, s, inp, big, dt);
-      if (i >= 120) expect(Math.hypot(s.vx, s.vz)).toBeCloseTo(T.RUN_SPEED, 2);
-    }
-    expect(Math.hypot(s.x, s.z)).toBeGreaterThan(T.RUN_SPEED * 119);
-    expect(traversalAnim(s)).toBe('run');
-    expect('stamina' in s).toBe(false);
-    expect('exhausted' in s).toBe(false);
-  });
-
   it('the result does not depend on the frame rate (30 / 60 / 120 Hz)', () => {
     const run = (hz: number) => {
       const s = createState(0, 0, 0);

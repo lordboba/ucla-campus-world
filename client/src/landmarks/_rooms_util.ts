@@ -299,7 +299,6 @@ const GLYPHS: Record<string, Stroke[]> = {
   N: [[0, 0, 0, 6], [0, 6, 4, 0], [4, 0, 4, 6]],
 };
 export const GLYPH_ASPECT = 4 / 6;
-export function hasGlyph(ch: string): boolean { return ch in GLYPHS; }
 
 /**
  * Adds one letter to `batch`, centred on the batch origin in its local XY plane (x right, y up),

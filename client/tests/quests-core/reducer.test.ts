@@ -3,10 +3,10 @@ import {
   COSMETIC_REWARDS, QUEST_DEFS, QUEST_EFFECT_KINDS, abandonQuest, advanceQuest, currentObjective, generateBearTag,
   generateDormMoveIn, generateFinalsDelivery, generateFirstDay, generateGameDay, generateHideSeek, generateLandmarkTour,
   generatePhotoHunt, generateSwingTrial, generateTunnelSurvey, classRushPlan, getQuestDef, getReward, questTimeLeft,
-  simulateKick, isGood, solveKick, stampKey, startQuest, waypointFor,
+  simulateKick, isGood, solveKick, stampKey, startQuest, waypointFor, mulberry32, reviveQuestInstance,
 } from '../../../shared/quests.ts';
 import type { QuestEffect, QuestEvent, QuestInstance, QuestObjective, QuestPlan } from '../../../shared/quests.ts';
-import { loadWorld, nextEvent, playThrough } from './helpers.ts';
+import { allFinite, deepFreeze, loadWorld, nextEvent, playThrough } from './helpers.ts';
 
 const W = loadWorld();
 const data = W.data;
@@ -67,15 +67,17 @@ describe('every quest: start -> finish', () => {
       expect(again.instance).toEqual(run.instance);
       expect(again.effects).toEqual(run.effects);
     });
+  }
 
-    it(`${id} can be abandoned at any point with no penalty`, () => {
+  it('every quest can be abandoned at any point with no penalty', () => {
+    for (const [id, make] of PLANS) {
       const plan = make();
-      if (!plan) return;
+      if (!plan) continue;
       let inst = startQuest(plan, T0).instance;
       const frozen = JSON.stringify(inst);
       // abandon immediately
       const a0 = abandonQuest(inst, T0 + 1);
-      expect(a0.instance.status).toBe('abandoned');
+      expect(a0.instance.status, id).toBe('abandoned');
       expect(kinds(a0.effects)).toContain('ended');
       expect(a0.effects.some((e) => e.t === 'reward' || e.t === 'complete')).toBe(false);
       expect(a0.effects.find((e) => e.t === 'toast' && /no penalty/i.test(e.text))).toBeTruthy();
@@ -96,11 +98,13 @@ describe('every quest: start -> finish', () => {
         // the same quest can be started again straight away
         expect(startQuest(plan, now + 2).instance.status).toBe('active');
       }
-    });
+    }
+  });
 
-    it(`${id} ignores unrelated events and survives JSON persistence`, () => {
+  it('every quest ignores unrelated events and survives JSON persistence', () => {
+    for (const [id, make] of PLANS) {
       const plan = make();
-      if (!plan) return;
+      if (!plan) continue;
       let inst = startQuest(plan, T0).instance;
       const noise: QuestEvent[] = [
         { t: 'entered-building', buildingId: 'way/0' }, { t: 'reached-poi', poiId: 'node/0' }, { t: 'interacted', targetId: 'nothing' },
@@ -110,13 +114,13 @@ describe('every quest: start -> finish', () => {
       for (const ev of noise) {
         const r = advanceQuest(inst, ev, T0 + 10);
         expect(r.instance.status).toBe('active');
-        expect(r.instance.index).toBe(0);
+        expect(r.instance.index, `${id} ${ev.t}`).toBe(0);
         inst = r.instance;
       }
       const revived = JSON.parse(JSON.stringify(inst)) as QuestInstance;
-      expect(playThrough(revived, T0 + 10).instance.status).toBe('completed');
-    });
-  }
+      expect(playThrough(revived, T0 + 10).instance.status, id).toBe('completed');
+    }
+  });
 });
 
 describe('First Day Schedule details', () => {
@@ -446,5 +450,209 @@ describe('design guarantees: opt-in, abandonable, cosmetic-only, nothing gated',
       expect(getReward(d.rewardId), d.id).toBeTruthy();
       if (d.masteryRewardId !== undefined) expect(getReward(d.masteryRewardId), d.id).toBeTruthy();
     }
+  });
+});
+
+// ================================================================ edge cases, fuzzing and regressions
+// ---------------------------------------------------------------- reducer
+const SOLO: [string, (seed: number) => QuestPlan | null][] = [
+  ['first-day', (s) => generateFirstDay(data, s).quest],
+  ['photo-hunt', (s) => generatePhotoHunt(data, s).quest],
+  ['finals-delivery', (s) => generateFinalsDelivery(data, s).quest],
+  ['game-day', (s) => generateGameDay(data, s).quest],
+  ['dorm-move-in', (s) => generateDormMoveIn(data, s).quest],
+  ['swing-trials', (s) => generateSwingTrial(data, s).quest],
+  ['landmark-tour', (s) => generateLandmarkTour(data, s).quest],
+  ['tunnel-survey', (s) => generateTunnelSurvey(data, s).quest],
+  ['bear-tag', (s) => generateBearTag(data, s).quest],
+  ['hide-seek', (s) => generateHideSeek(data, s).quest],
+];
+const available = SOLO.filter(([, g]) => g(1) !== null);
+
+describe('advanceQuest: hostile inputs', () => {
+
+  it('a clock that jumps backwards never yields a negative time or a free medal-by-underflow', () => {
+    const plan = generateSwingTrial(data, 4).quest!;
+    let inst = startQuest(plan, T0).instance;
+    inst = advanceQuest(inst, nextEvent(inst), T0 + 60_000).instance; // first ring at +60 s
+    let fx = [] as ReturnType<typeof advanceQuest>['effects'];
+    let guard = 0;
+    while (inst.status === 'active' && guard++ < 50) { const r = advanceQuest(inst, nextEvent(inst), T0 + 1000); inst = r.instance; fx = r.effects; }
+    expect(inst.status).toBe('completed');
+    const done = fx.find((e) => e.t === 'complete');
+    expect(done && done.t === 'complete' && done.ms).toBe(0);
+    expect(inst.resultMs).toBe(0);
+    const day = playThrough(startQuest(generateLandmarkTour(data, 1).quest!, T0).instance, T0, -1000);
+    const dd = day.effects.find((e) => e.t === 'complete');
+    expect(dd && dd.t === 'complete' && dd.ms).toBe(0);
+  });
+
+  it('degenerate objectives finish instead of trapping the player', () => {
+    const base = { id: 'x', label: 'degenerate' };
+    const place = { zone: 'ucla' as const, pos: [0, 0] as [number, number], radius: 5, label: 'p' };
+    const point = { kind: 'point' as const, id: 'pt', place };
+    const cases: QuestObjective[] = [
+      { ...base, kind: 'kick-field-goal', kicks: [], needed: 3 },
+      { ...base, kind: 'time-trial', checkpoints: [], zone: 'ucla', medals: { goldMs: 1, silverMs: 2, bronzeMs: 3 }, distance: 0 },
+      { ...base, kind: 'tunnel-stamps', stampIds: [], needed: 5, places: {} },
+      { ...base, kind: 'carry', item: { id: 'i', label: 'an i', plural: 'is' }, items: 0, pickup: point, dropoff: point },
+    ];
+    for (const obj of cases) {
+      const inst = startQuest({ questId: 'landmark-tour', seed: 0, title: 't', summary: 's', objectives: [obj] }, T0).instance;
+      const r = advanceQuest(inst, { t: 'tick' }, T0 + 1000);
+      expect(r.instance.status, obj.kind).toBe('completed');
+      expect(r.effects.some((e) => e.t === 'complete')).toBe(true);
+    }
+    // a sheet that asks for more stamps than it lists finishes when every listed stamp is in
+    const few: QuestObjective = { ...base, kind: 'tunnel-stamps', stampIds: ['a', 'b'], needed: 9, places: {} };
+    let inst = startQuest({ questId: 'tunnel-survey', seed: 0, title: 't', summary: 's', objectives: [few] }, T0).instance;
+    inst = advanceQuest(inst, { t: 'collected', stampKey: 'tunnel:a' }, T0 + 1).instance;
+    expect(inst.status).toBe('active');
+    inst = advanceQuest(inst, { t: 'collected', stampKey: 'tunnel:b' }, T0 + 2).instance;
+    expect(inst.status).toBe('completed');
+    // an empty plan is complete at once and inert afterwards
+    const empty = startQuest({ questId: 'first-day', seed: 0, title: 't', summary: 's', objectives: [] }, T0);
+    expect(empty.instance.status).toBe('completed');
+    expect(advanceQuest(empty.instance, { t: 'tick' }, T0 + 5).effects).toEqual([]);
+  });
+
+  it('carrying is cleared from the avatar when a run is abandoned or times out mid-carry', () => {
+    const plan = generateFinalsDelivery(data, 5).quest;
+    if (!plan) return;
+    let inst = startQuest(plan, T0).instance;
+    inst = advanceQuest(inst, nextEvent(inst), T0 + 1000).instance;
+    expect(inst.progress.carrying).toBe(1);
+    expect(abandonQuest(inst, T0 + 2000).effects).toContainEqual({ t: 'carry', item: null, count: 0 });
+    const out = advanceQuest(inst, { t: 'tick' }, T0 + plan.timeLimitMs! + 1);
+    expect(out.instance.status).toBe('failed-timeout');
+    expect(out.effects).toContainEqual({ t: 'carry', item: null, count: 0 });
+    expect(out.effects.some((e) => e.t === 'reward' || e.t === 'complete')).toBe(false);
+  });
+
+  it('fuzz: random event storms on every quest never throw, never mutate, keep state sane and terminal states final', () => {
+    const b0 = W.ucla.buildings[0]!.id;
+    for (const [name, gen] of available) {
+      for (let seed = 0; seed < 6; seed++) {
+        const plan = deepFreeze(gen(seed)!);
+        const rng = mulberry32(seed * 31 + 5);
+        let inst = startQuest(plan, T0).instance;
+        let now = T0;
+        let lastIndex = 0;
+        let lastScore = 0;
+        let rewards = 0;
+        let completes = 0;
+        for (let i = 0; i < 300; i++) {
+          const r = rng();
+          now += rng() < 0.05 ? Math.floor(rng() * 600_000) : Math.floor(rng() * 3000);
+          const obj = inst.objectives[Math.min(inst.index, inst.objectives.length - 1)]!;
+          const place = 'place' in obj && obj.place ? obj.place : null;
+          let ev: QuestEvent;
+          if (r < 0.2 && inst.status === 'active') ev = nextEvent(inst);
+          else if (r < 0.3) ev = { t: 'tick' };
+          else if (r < 0.4) ev = { t: 'reached-point', zone: rng() < 0.8 ? 'ucla' : 'rosebowl', pos: place ? [place.pos[0] + (rng() * 2 - 1) * 30, place.pos[1] + (rng() * 2 - 1) * 30] : [rng() * 100, rng() * 100], agl: rng() * 60 };
+          else if (r < 0.45) ev = { t: 'reached-point', zone: 'ucla', pos: [NaN, NaN] };
+          else if (r < 0.5) ev = { t: 'entered-building', buildingId: b0 };
+          else if (r < 0.55) ev = { t: 'entered-room', classroomId: 'NOPE-1' };
+          else if (r < 0.6) ev = { t: 'entered-dorm-room', dormId: 'nope', room: ' 1 0 1 ' };
+          else if (r < 0.65) ev = { t: 'kicked', power: rng() * 3 - 1, angle: rng() < 0.2 ? NaN : rng() * 90, aimX: rng() * 4 - 2 };
+          else if (r < 0.7) ev = { t: 'checkpoint', index: Math.floor(rng() * 14) - 1 };
+          else if (r < 0.75) ev = { t: 'collected', stampKey: rng() < 0.5 ? 'tunnel:' : 'garbage' };
+          else if (r < 0.8) ev = { t: 'interacted', targetId: rng() < 0.5 ? 'cart' : 'nothing' };
+          else if (r < 0.85) ev = { t: 'skip' };
+          else if (r < 0.9) ev = { t: 'tagged', targetId: 'x' };
+          else if (r < 0.93) ev = { t: 'match-ended', outcome: 'draw', points: rng() < 0.5 ? NaN : -50 };
+          else if (r < 0.96) ev = { t: 'reached-section', sectionId: 'zzz' };
+          else if (r < 0.98) ev = { t: 'reached-poi', poiId: 'nope' };
+          else ev = { t: 'entered-zone', zone: 'ucla' };
+          const before = deepFreeze(inst);
+          const step = advanceQuest(before, ev, now);
+          const next = step.instance;
+          if (before.status !== 'active') { expect(next).toBe(before); expect(step.effects).toEqual([]); }
+          expect(allFinite(next), `${name} seed ${seed} ${ev.t}`).toBeNull();
+          expect(next.index).toBeGreaterThanOrEqual(lastIndex);
+          expect(next.index).toBeLessThanOrEqual(next.objectives.length);
+          expect(next.score).toBeGreaterThanOrEqual(lastScore);
+          expect(next.status === 'completed').toBe(next.index === next.objectives.length);
+          expect(next.progress.carrying).toBeGreaterThanOrEqual(0);
+          for (const fx of step.effects) {
+            expect(QUEST_EFFECT_KINDS).toContain(fx.t);
+            if (fx.t === 'reward') rewards++;
+            if (fx.t === 'complete') { completes++; expect(fx.ms).toBeGreaterThanOrEqual(0); expect(Number.isFinite(fx.score)).toBe(true); }
+          }
+          lastIndex = next.index;
+          lastScore = next.score;
+          inst = next;
+        }
+        expect(completes).toBeLessThanOrEqual(1);
+        expect(rewards).toBeLessThanOrEqual(2);
+        if (inst.status !== 'completed') expect(rewards).toBe(0);
+      }
+    }
+  });
+
+  it('wrong-order and replayed progress events cannot skip ahead', () => {
+    const plan = generateSwingTrial(data, 9).quest!;
+    const obj = plan.objectives[0]!;
+    if (obj.kind !== 'time-trial') throw new Error('expected a time trial');
+    let inst = startQuest(plan, T0).instance;
+    const last = obj.checkpoints.length - 1;
+    inst = advanceQuest(inst, { t: 'checkpoint', index: last }, T0 + 1).instance;
+    inst = advanceQuest(inst, { t: 'reached-point', zone: 'ucla', pos: obj.checkpoints[last]!.pos, agl: obj.checkpoints[last]!.y }, T0 + 2).instance;
+    expect(inst.progress.checkpoint).toBe(0);
+    // right spot on the ground far below a rooftop ring does not count when agl is reported
+    const high = obj.checkpoints.findIndex((c) => c.y >= 25);
+    if (high === 0) {
+      inst = advanceQuest(inst, { t: 'reached-point', zone: 'ucla', pos: obj.checkpoints[0]!.pos, agl: 0 }, T0 + 3).instance;
+      expect(inst.progress.checkpoint).toBe(0);
+    }
+    inst = advanceQuest(inst, { t: 'checkpoint', index: 0 }, T0 + 4).instance;
+    inst = advanceQuest(inst, { t: 'checkpoint', index: 0 }, T0 + 5).instance;
+    expect(inst.progress.checkpoint).toBe(1);
+    // wrong zone at the right coordinates
+    inst = advanceQuest(inst, { t: 'reached-point', zone: 'rosebowl', pos: obj.checkpoints[1]!.pos, agl: obj.checkpoints[1]!.y }, T0 + 6).instance;
+    expect(inst.progress.checkpoint).toBe(1);
+  });
+});
+
+describe('reviveQuestInstance (persisted runs)', () => {
+  it('accepts every real instance at every step after a JSON round trip', () => {
+    for (const [name, gen] of available) {
+      let inst = startQuest(gen(2)!, T0).instance;
+      let now = T0;
+      let guard = 0;
+      for (;;) {
+        const revived = reviveQuestInstance(JSON.parse(JSON.stringify(inst)));
+        expect(revived, name).toEqual(inst);
+        if (inst.status !== 'active' || guard++ > 200) break;
+        now += 1000;
+        inst = advanceQuest(revived!, nextEvent(revived!), now).instance;
+      }
+      expect(inst.status).toBe('completed');
+    }
+  });
+
+  it('rejects junk and stale shapes instead of letting advanceQuest crash on them', () => {
+    const good = JSON.parse(JSON.stringify(startQuest(generateFirstDay(data, 1).quest!, T0).instance)) as QuestInstance & Record<string, unknown>;
+    expect(reviveQuestInstance(good)).not.toBeNull();
+    const broken: unknown[] = [
+      null, undefined, 5, 'x', [], {},
+      { ...good, questId: 'not-a-quest' },
+      { ...good, status: 'locked' },
+      { ...good, objectives: 'no' },
+      { ...good, objectives: [{ kind: 'unlock-door', label: 'x' }] },
+      { ...good, index: 99 },
+      { ...good, index: -1 },
+      { ...good, index: 1.5 },
+      { ...good, progress: undefined },
+      { ...good, progress: { ...good.progress, collected: undefined } },
+      { ...good, progress: { ...good.progress, collected: [1] } },
+      { ...good, progress: { ...good.progress, carrying: '1' } },
+      { ...good, startedAt: null },
+      { ...good, score: 'lots' },
+      { ...good, deadline: 'soon' },
+      { ...good, mastery: 1 },
+      { ...good, status: 'active', index: good.objectives.length },
+    ];
+    for (const b of broken) expect(reviveQuestInstance(b)).toBeNull();
   });
 });

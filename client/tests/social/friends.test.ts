@@ -58,6 +58,8 @@ describe('friend markers', () => {
     expect(labelledMarkers(m, 50, 5).map((x) => x.id)).toEqual(['a', 'b']);
     expect(labelledMarkers(m, 1000, 5).map((x) => x.id)).toEqual(['a', 'b', 'd']);
     expect(labelledMarkers(m, 1000, 1).map((x) => x.id)).toEqual(['a']);
+    // a favourite in another zone is listed but never labelled on this zone's map
+    expect(labelledMarkers(friendMarkers(players, me, (n) => n === 'Cy', world), 1000, 5).map((x) => x.id)).not.toContain('c');
   });
 });
 
