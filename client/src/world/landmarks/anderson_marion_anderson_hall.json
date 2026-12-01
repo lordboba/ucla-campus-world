@@ -1,0 +1,10 @@
+{
+  "slug": "anderson_marion_anderson_hall",
+  "name": "Marion Anderson Hall",
+  "zone": "ucla",
+  "buildingId": "way/1067733260",
+  "url": "models/anderson_marion_anderson_hall.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 5130, "glb_mb": 0.63}
+}

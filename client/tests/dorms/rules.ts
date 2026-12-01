@@ -27,12 +27,27 @@ export function checkStyleRules(dorm: Dorm, layout: DormLayout): string[] {
     const hasResidents = fl.units.length > 0;
     if (fl.index > 0 && !hasResidents) bad(`${tag} is a resident floor without units`);
     if (anyCommunal && hasResidents && !kinds.has('communal-bath')) bad(`${tag} has communal-bath rooms but no communal bathroom`);
-    if (anyCommunal && fl.index > 0 && fl.rooms.filter((r) => r.kind === 'communal-bath').length !== 1) bad(`${tag} should have exactly one communal bathroom block`);
+    // gender-specific community bathrooms (classic / deluxe): one men's and one women's on every resident floor
+    const restrooms = fl.rooms.filter((r) => r.kind === 'communal-bath').map((r) => r.label).sort().join('|');
+    if (anyCommunal && hasResidents && restrooms !== "Men's Restroom|Women's Restroom") bad(`${tag} should have a men's and a women's restroom, has ${restrooms}`);
     if (allCommunal && kinds.has('bath')) bad(`${tag} has a private/shared bath in an all-communal hall`);
+    if (dorm.housingType === 'suite') {
+      // suites: outside entrance to every unit, no indoor hallway or lounges (open-air walkway instead)
+      if (kinds.has('corridor') || kinds.has('lounge') || kinds.has('study')) bad(`${tag} suites must not have an indoor corridor / lounge / study room`);
+      if (!kinds.has('gallery')) bad(`${tag} suites need an open-air walkway`);
+    } else if (kinds.has('gallery')) bad(`${tag} has an open-air walkway but is not a suite building`);
+    if (halls || dorm.housingType === 'plaza') {
+      // study lounge on every floor (UCLA Housing: "study lounges on every floor"); laundry on the ground floor only
+      if (!kinds.has('study')) bad(`${tag} has no study lounge`);
+      if ((fl.index === 0) !== kinds.has('laundry')) bad(`${tag} laundry must be on the ground floor only`);
+    }
     if (fl.index > 0) {
-      if (dorm.housingType !== 'apartment' && !kinds.has('lounge')) bad(`${tag} has no floor lounge`);
+      if (dorm.housingType !== 'apartment' && dorm.housingType !== 'suite' && !kinds.has('lounge')) bad(`${tag} has no floor lounge`);
       if ((halls || dorm.housingType === 'plaza') && (!kinds.has('study') || !kinds.has('ra'))) bad(`${tag} lacks study room / RA room`);
     }
+    // AC units only where the hall type has air conditioning (deluxe, plaza)
+    const ac = dorm.housingType === 'deluxe-hall' || dorm.housingType === 'plaza';
+    if (!ac && fl.rooms.some((r) => countKind([r], 'ac-unit') > 0)) bad(`${tag} has an AC unit but ${dorm.housingType} has no air conditioning`);
     for (const room of fl.rooms) {
       if (room.kind === 'communal-bath') {
         if (countKind([room], 'toilet-stall') < 2 || countKind([room], 'shower-stall') < 2 || countKind([room], 'sink-counter') < 2) bad(`${tag} communal bath ${room.id} lacks stalls/showers/sinks`);

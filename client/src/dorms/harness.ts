@@ -1,5 +1,6 @@
 // Standalone dev harness for the dorms module (client/harness/dorms.html).
 // URL params: dorm=<id> floor=<index> view=iso|top|walk room=<roomId> quality=phone|laptop|desktop fixture=1
+//             daylight=0..1 (0 night, 1 day; window.__dorms.daylight = k changes it live)
 // Exposes window.__dorms for headless checks.
 
 import * as THREE from 'three';
@@ -34,6 +35,7 @@ window.addEventListener('error', (e) => H.errors.push(String(e.message)));
 
 let view = params.get('view') ?? 'iso';
 let quality = (params.get('quality') ?? 'laptop') as QualityPreset;
+const daylightParam = Number(params.get('daylight') ?? 1);
 let focusRoom: DormRoom | null = null;
 const interactables = new Map<string, DormInteractable>();
 let focused: DormInteractable | null = null;
@@ -52,6 +54,7 @@ function load(dorm: Dorm, floor = 0, roomId: string | null = null): void {
   H.layout = layout; H.issues = validateLayout(layout);
   const scene = new DormInteriorScene(layout, {
     quality,
+    daylight: () => (H as unknown as { daylight?: number }).daylight ?? (Number.isFinite(daylightParam) ? daylightParam : 1),
     interactions: { add: (it) => { interactables.set(it.id, it); }, removeByOwner: (o) => { for (const [k, v] of interactables) if (v.owner === o) interactables.delete(k); } },
     emit: (_t, p) => toast(p.text),
     placePlayer: (x, z, yaw, col) => { H.player.x = x; H.player.z = z; H.player.yaw = yaw; col.resolveCircle(H.player, 0.4, 0); },

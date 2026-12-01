@@ -1,0 +1,13 @@
+{
+  "slug": "theta_delta_chi",
+  "name": "Theta Delta Chi",
+  "zone": "ucla",
+  "buildingId": "way/231967244",
+  "url": "models/theta_delta_chi.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": -571.11, "x1": -568.96, "z0": 210.23, "z1": 212.12, "axis": "z", "a0": 211.71, "a1": 210.65, "h0": 0.0, "h1": 0.0},
+    {"x0": -570.55, "x1": -567.78, "z0": 207.96, "z1": 211.06, "axis": "z", "a0": 210.65, "a1": 208.37, "h0": 0.0, "h1": -1.259}
+  ],
+  "stats": {"triangles": 2304, "glb_mb": 0.32}
+}

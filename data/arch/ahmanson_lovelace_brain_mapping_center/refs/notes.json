@@ -1,0 +1,41 @@
+{
+  "sources": [
+    {
+      "url": "https://www.openstreetmap.org/way/422876521",
+      "title": "OSM way 422876521 (height 13.7, website bmap.ucla.edu)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Footprint, name, height 13.7 from OSM",
+      "sourceUrl": "https://www.openstreetmap.org/way/422876521"
+    }
+  ],
+  "architect": null,
+  "year": null,
+  "floors": "2 + raised middle (estimated)",
+  "height": "9.5 m main, 11.3-12.2 m raised middle, 4.7 m south part (lidar)",
+  "materials": [
+    "cream plaster (assumed)"
+  ],
+  "colours": [],
+  "defining_features": [
+    "low flat block with raised middle",
+    "single-storey south part"
+  ],
+  "photoRefs": [],
+  "placement": {
+    "blender_xy": [
+      -35.2,
+      -475.2
+    ],
+    "game_xz": [
+      -35.2,
+      475.2
+    ]
+  },
+  "confidence": "poor",
+  "estimated": [
+    "facade (no photograph available)"
+  ]
+}

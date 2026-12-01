@@ -1,0 +1,79 @@
+{
+ "sources": [
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Murphy_Sculpture_Garden.jpg",
+   "title": "Murphy Sculpture Garden (Commons, Simon Cobb, 2020, public domain) - Macgowan's south front in the background"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105732726",
+   "title": "Wikidata: UCLA Macgowan Hall"
+  },
+  {
+   "url": "https://www.openstreetmap.org/relation/6287589",
+   "title": "OSM relation 6287589 (outer 422876487, inner 422876507)"
+  },
+  {
+   "url": "data/procgen/massing/macgowan_hall.json",
+   "title": "LIDAR massing (read only)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Inception 1963; architect Charles Luckman Associates",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105732726"
+  },
+  {
+   "claim": "main roof 9.9 m, fly tower 24.2 m, second stage house 15.4 m, west wing 6.6-7.9 m",
+   "sourceUrl": "data/procgen/massing/macgowan_hall.json"
+  },
+  {
+   "claim": "south front: tan brick, two full-height glazed bays with dark vertical fins between slender white piers, raised brick terrace; smooth cream fly tower",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Murphy_Sculpture_Garden.jpg"
+  }
+ ],
+ "architect": "Charles Luckman Associates",
+ "year": 1963,
+ "floors": 3,
+ "height": "9.9 m main, 24.4 m fly tower (LIDAR)",
+ "materials": [
+  "tan brick",
+  "dark glass with dark vertical metal fins",
+  "white precast piers/coping",
+  "cream stucco fly towers"
+ ],
+ "colours": [
+  "tan/salmon brick",
+  "white",
+  "cream",
+  "dark glass"
+ ],
+ "defining_features": [
+  "long low brick front on the sculpture garden",
+  "finned glazed lobby bays between white piers",
+  "tall plain cream fly tower of the Freud Playhouse at the east end"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/macgowan_hall/garden.jpg",
+   "licence": "Public domain",
+   "author": "Simon Cobb",
+   "whatItShows": "south front across the sculpture garden lawn, partly hidden by trees"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   378.4,
+   540.0
+  ],
+  "game_xz": [
+   378.4,
+   -540.0
+  ]
+ },
+ "unverified": [
+  "x positions of the glazed bays (read from a distant oblique photo)",
+  "north/east/west faces (punched windows estimated)",
+  "courtyard walls"
+ ],
+ "confidence": "fair (south) / poor (rest)"
+}

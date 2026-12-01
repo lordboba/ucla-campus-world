@@ -1,0 +1,111 @@
+{
+  "id": "epicuria-ackerman",
+  "name": "Epicuria at Ackerman",
+  "aka": [],
+  "building": "Ackerman Union, Level A (address says Level 1)",
+  "complex": "Main campus (NOT on the Hill)",
+  "address": "Ackerman Union, 308 Westwood Plaza, Los Angeles",
+  "onHill": false,
+  "dormIds": [],
+  "style": "quick-service",
+  "concept": "Satellite of Epicuria at Covel: Mediterranean pizzas, salads, sandwiches, pastas; grab-and-go section; first Housing-Dining restaurant on main campus to take BruinCard.",
+  "stations": [
+    {
+      "name": "Salads",
+      "kinds": "salads"
+    },
+    {
+      "name": "Salad Add-Ons",
+      "kinds": "salad proteins/add-ons"
+    },
+    {
+      "name": "Neapolitan Pizzas",
+      "kinds": "pizza"
+    },
+    {
+      "name": "Pastas",
+      "kinds": "pasta"
+    },
+    {
+      "name": "Sandwiches",
+      "kinds": "sandwiches"
+    },
+    {
+      "name": "Beer & Wine",
+      "kinds": "beer and wine"
+    },
+    {
+      "name": "Beverage Selections",
+      "kinds": "drinks"
+    },
+    {
+      "name": "Sides",
+      "kinds": "sides"
+    }
+  ],
+  "seating": {
+    "description": "Comfortable, spacious dining room; grab-and-go section; large outdoor patio.",
+    "capacity": null,
+    "patio": true,
+    "source": "https://dining.ucla.edu/epicuria-at-ackerman/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": null,
+      "lunch": {
+        "open": "11:00",
+        "close": "16:00",
+        "text": "11:00 a.m. - 4:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": null,
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "Quick-service counter: order at the counter (or ahead in the Transact Mobile Ordering app with a QR code pickup within 1 h), pay with a meal swipe from the plan, BruinCard EasyPay, or credit card; eat in or take out.",
+  "appearance": {
+    "interior": null,
+    "exterior": null,
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located on Level A of Ackerman Union",
+      "source": "https://dining.ucla.edu/epicuria-at-ackerman/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours L 11-4, D 5-9",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Dining room, grab-and-go, large patio",
+      "source": "https://dining.ucla.edu/epicuria-at-ackerman/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "photos",
+    "weekend hours"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

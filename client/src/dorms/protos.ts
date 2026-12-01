@@ -8,11 +8,13 @@ import type { DormFurnitureKind } from './types.ts';
 import { FURNITURE } from './furnitureKinds.ts';
 import { Geo } from './geo.ts';
 
+// Room furniture from photos (hall-types.json appearance): honey / oak wood, light laminate desk tops.
 const C = {
-  wood: 0xb58a5a, woodDark: 0x7a5636, woodLight: 0xd2b48c, white: 0xf2efe8, sheet: 0xe9e6df, steel: 0xaab0b6, dark: 0x2c2f36,
+  wood: 0xc08f55, woodDark: 0x8a5e34, woodLight: 0xd9b27c, white: 0xf2efe8, sheet: 0xe9e6df, steel: 0xaab0b6, dark: 0x2c2f36,
   black: 0x17181c, glass: 0x9fc4d6, green: 0x4f8f4a, greenDark: 0x356b36, pot: 0xa0563a, tile: 0xdfe6ea, cork: 0xb98d5b,
   cardboard: 0xb4915f, bronze: 0x8a6a3a, gold: 0xe2c044, red: 0xc0483e, blue: 0x3f6fae, yellow: 0xe0b23c, tint: 0xffffff,
-  porcelain: 0xf5f6f4, mirror: 0xc4d8e2, counter: 0x55585e, cab: 0xe6dfd2,
+  porcelain: 0xf5f6f4, mirror: 0xc4d8e2, counter: 0x55585e, cab: 0xe6dfd2, granite: 0x3a3836, laminate: 0xc9c6bf,
+  bulb: 0xffe2a0, cream: 0xf3ead6,
 };
 
 type B = (x0: number, y0: number, z0: number, x1: number, y1: number, z1: number, color: number, mask?: number, top?: number) => void;
@@ -74,23 +76,22 @@ const DEFS: Record<DormFurnitureKind, Def> = {
   },
   'desk': (b, w, d) => {
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
-    b(x0, 0.72, z0, x1, 0.76, z1, C.woodLight);
+    b(x0, 0.72, z0, x1, 0.76, z1, C.laminate);
     b(x0, 0, z0 + 0.03, x0 + 0.04, 0.72, z1, C.wood); b(x1 - 0.36, 0, z0 + 0.03, x1, 0.72, z1, C.wood);
     b(x1 - 0.34, 0.5, z0 + 0.01, x1 - 0.02, 0.52, z0 + 0.03, C.woodDark); b(x1 - 0.34, 0.26, z0 + 0.01, x1 - 0.02, 0.28, z0 + 0.03, C.woodDark);
     b(x0, 0.76, z1 - 0.2, x1, 0.8, z1, C.wood); b(x0, 0.76, z1 - 0.22, x0 + 0.03, 1.3, z1, C.wood); b(x1 - 0.03, 0.76, z1 - 0.22, x1, 1.3, z1, C.wood);
     b(x0, 1.04, z1 - 0.22, x1, 1.07, z1, C.wood); b(x0, 1.27, z1 - 0.22, x1, 1.3, z1, C.wood); b(x0, 0.76, z1 - 0.02, x1, 1.3, z1, C.woodDark);
     books(b, x0 + 0.06, x0 + 0.6, 1.07, z1 - 0.2, z1 - 0.04);
-    books(b, x0 + 0.5, x1 - 0.08, 0.8, z1 - 0.2, z1 - 0.04);
-    b(x0 + 0.3, 0.76, z0 + 0.12, x0 + 0.64, 0.775, z0 + 0.36, C.steel); b(x0 + 0.3, 0.775, z0 + 0.36, x0 + 0.64, 1.0, z0 + 0.375, C.dark);   // laptop
-    b(x0 + 0.08, 0.76, z0 + 0.1, x0 + 0.16, 0.86, z0 + 0.18, C.tint, 1);                                                                 // mug
-    b(x1 - 0.2, 0.76, z0 + 0.2, x1 - 0.12, 0.78, z0 + 0.28, C.dark); b(x1 - 0.17, 0.78, z0 + 0.23, x1 - 0.15, 1.02, z0 + 0.25, C.dark); b(x1 - 0.24, 1.0, z0 + 0.14, x1 - 0.08, 1.04, z0 + 0.3, C.yellow); // lamp
+    books(b, x0 + 0.62, x1 - 0.08, 0.8, z1 - 0.2, z1 - 0.04);
+    b(x1 - 0.34, 0.5, z0 + 0.01, x1 - 0.02, 0.52, z0 + 0.03, C.woodDark);
   },
   'chair': (b) => chairAt(b, 0, 0, -1, C.dark),
   'wardrobe': (b, w, d) => {
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
     b(x0, 0, z0 + 0.02, x1, 1.8, z1, C.wood);
-    b(x0 + 0.02, 0.08, z0, -0.005, 1.78, z0 + 0.02, C.woodLight); b(0.005, 0.08, z0, x1 - 0.02, 1.78, z0 + 0.02, C.woodLight);
-    b(-0.05, 0.9, z0 - 0.02, -0.03, 1.05, z0, C.steel); b(0.03, 0.9, z0 - 0.02, 0.05, 1.05, z0, C.steel);
+    b(x0 + 0.02, 0.62, z0, -0.005, 1.78, z0 + 0.02, C.woodLight); b(0.005, 0.62, z0, x1 - 0.02, 1.78, z0 + 0.02, C.woodLight);
+    b(-0.05, 1.1, z0 - 0.02, -0.03, 1.25, z0, C.steel); b(0.03, 1.1, z0 - 0.02, 0.05, 1.25, z0, C.steel);
+    for (const y of [0.06, 0.34]) { b(x0 + 0.02, y, z0, x1 - 0.02, y + 0.25, z0 + 0.02, C.woodLight); b(-0.08, y + 0.11, z0 - 0.02, 0.08, y + 0.14, z0, C.steel); }
     b(x0 + 0.08, 1.8, z0 + 0.1, x0 + 0.5, 1.95, z1 - 0.08, C.tint, 1);                    // storage bin on top
     b(x1 - 0.32, 1.8, z0 + 0.12, x1 - 0.06, 1.92, z1 - 0.1, C.cardboard);
   },
@@ -108,7 +109,11 @@ const DEFS: Record<DormFurnitureKind, Def> = {
     b(-w / 2 + 0.1, h * 0.45, -d / 2 - 0.008, w / 2 - 0.1, h * 0.75, -d / 2 - 0.004, C.white);
     b(-w / 2 + 0.16, h * 0.2, -d / 2 - 0.008, w / 2 - 0.16, h * 0.3, -d / 2 - 0.004, C.dark);
   },
-  'bin': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.dark, 0, C.black); },
+  'bin': (b, w, d, h) => {
+    b(-w / 2, 0, -d / 2, -0.01, h, d / 2, C.dark, 0, C.black);                                 // trash
+    b(0.01, 0, -d / 2, w / 2, h * 0.92, d / 2, 0x2f6fb3, 0, 0x234f80);                         // recycling
+    b(0.1, h * 0.5, -d / 2 - 0.004, w / 2 - 0.08, h * 0.62, -d / 2, C.white);
+  },
   'plant': (b) => {
     b(-0.17, 0, -0.17, 0.17, 0.36, 0.17, C.pot); b(-0.03, 0.36, -0.03, 0.03, 0.7, 0.03, C.woodDark);
     b(-0.25, 0.6, -0.25, 0.25, 0.95, 0.25, C.green); b(-0.18, 0.95, -0.2, 0.2, 1.2, 0.16, C.greenDark); b(-0.1, 1.2, -0.1, 0.12, 1.35, 0.1, C.green);
@@ -150,8 +155,8 @@ const DEFS: Record<DormFurnitureKind, Def> = {
   },
   'front-desk': (b, w, d, h) => {
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
-    b(x0, 0, z0, x1, 1.05, z0 + 0.3, C.wood); b(x0, 1.05, z0 - 0.04, x1, h, z0 + 0.36, C.woodLight);
-    b(x0, 0.72, z0 + 0.3, x1, 0.76, z1, C.woodLight); b(x0, 0, z0 + 0.3, x0 + 0.05, 0.72, z1, C.wood); b(x1 - 0.05, 0, z0 + 0.3, x1, 0.72, z1, C.wood);
+    b(x0, 0, z0, x1, 1.05, z0 + 0.3, C.wood); b(x0, 1.05, z0 - 0.04, x1, h, z0 + 0.36, C.granite);
+    b(x0, 0.72, z0 + 0.3, x1, 0.76, z1, C.granite); b(x0, 0, z0 + 0.3, x0 + 0.05, 0.72, z1, C.wood); b(x1 - 0.05, 0, z0 + 0.3, x1, 0.72, z1, C.wood);
     b(x0 + 0.2, 0.2, z0 - 0.012, x1 - 0.2, 0.85, z0, 0x2d68a8); b(x0 + 0.5, 0.45, z0 - 0.02, x1 - 0.5, 0.6, z0 - 0.012, C.gold);
     b(-0.3, 0.76, z1 - 0.3, 0.3, 0.8, z1 - 0.12, C.dark); b(-0.28, 0.8, z0 + 0.42, 0.28, 1.2, z0 + 0.45, C.black);
     b(x1 - 0.7, h, z0 + 0.05, x1 - 0.5, h + 0.16, z0 + 0.2, C.green); b(x0 + 0.3, h, z0 + 0.04, x0 + 0.7, h + 0.03, z0 + 0.3, C.white);
@@ -173,13 +178,14 @@ const DEFS: Record<DormFurnitureKind, Def> = {
     b(x0 + 0.05, 0.76, z0 + 0.005, x1 - 0.05, 0.9, z0 + 0.02, C.steel); b(x0 + 0.1, 0.8, z0, x0 + 0.2, 0.86, z0 + 0.005, 0x4aa3df);
   },
   'dryer': (b, w, d, h) => {
+    // stacked front-load washer (bottom, glass door) + dryer (top) tower
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
-    b(x0 + 0.01, 0, z0 + 0.02, x1 - 0.01, h, z1, C.white); b(x0 + 0.01, h / 2 - 0.01, z0 + 0.015, x1 - 0.01, h / 2 + 0.01, z0 + 0.02, C.dark);
-    for (const y of [0.18, h / 2 + 0.18]) { b(x0 + 0.14, y, z0, x1 - 0.14, y + 0.44, z0 + 0.02, C.dark); b(x0 + 0.2, y + 0.06, z0 - 0.01, x1 - 0.2, y + 0.38, z0, 0x55606b); b(x0 + 0.05, y + 0.52, z0 + 0.005, x1 - 0.05, y + 0.64, z0 + 0.02, C.steel); }
+    b(x0 + 0.01, 0, z0 + 0.02, x1 - 0.01, h, z1, C.white); b(x0 + 0.01, h / 2 - 0.01, z0 + 0.015, x1 - 0.01, h / 2 + 0.01, z0 + 0.02, C.steel);
+    for (const y of [0.18, h / 2 + 0.18]) { b(x0 + 0.14, y, z0, x1 - 0.14, y + 0.44, z0 + 0.02, C.steel); b(x0 + 0.2, y + 0.06, z0 - 0.01, x1 - 0.2, y + 0.38, z0, y < 0.5 ? C.glass : 0x55606b); b(x0 + 0.05, y + 0.52, z0 + 0.005, x1 - 0.05, y + 0.64, z0 + 0.02, 0xdfe3e6); b(x0 + 0.08, y + 0.55, z0, x0 + 0.16, y + 0.6, z0 + 0.005, 0x4aa3df); }
   },
   'folding-table': (b, w, d, h) => {
     const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
-    b(x0, h - 0.05, z0, x1, h, z1, C.white); for (const px of [x0 + 0.1, x1 - 0.15]) { b(px, 0, z0 + 0.08, px + 0.05, h - 0.05, z0 + 0.13, C.steel); b(px, 0, z1 - 0.13, px + 0.05, h - 0.05, z1 - 0.08, C.steel); }
+    b(x0, h - 0.05, z0, x1, h, z1, C.granite); b(x0 + 0.06, 0, z0 + 0.06, x1 - 0.06, h - 0.05, z1 - 0.06, C.woodDark);
     b(x0 + 0.15, h, z0 + 0.12, x0 + 0.7, h + 0.28, z1 - 0.12, C.tint, 1); b(x1 - 0.7, h, z0 + 0.2, x1 - 0.2, h + 0.1, z1 - 0.2, C.white);
   },
   'serving-counter': (b, w, d, h) => {
@@ -336,6 +342,70 @@ const DEFS: Record<DormFurnitureKind, Def> = {
     b(x0, 0, z0 + 0.03, x1, h, z1, C.tint, 1); b(x0 + 0.06, 0.55, z0, x1 - 0.28, h - 0.1, z0 + 0.03, C.black);
     for (let y = 0.7; y < h - 0.2; y += 0.26) { b(x0 + 0.08, y, z0 - 0.004, x1 - 0.3, y + 0.02, z0, C.steel); let i = 0; for (let x = x0 + 0.1; x + 0.08 < x1 - 0.3; x += 0.11) b(x, y + 0.02, z0 - 0.004, x + 0.08, y + 0.18, z0, [C.red, C.yellow, C.green, C.blue, C.white][(i++ + Math.round(y * 10)) % 5]); }
     b(x1 - 0.22, 0.9, z0, x1 - 0.06, 1.3, z0 + 0.03, C.dark); b(x0 + 0.1, 0.15, z0, x1 - 0.3, 0.4, z0 + 0.03, C.dark);
+  },
+  'dresser': (b, w, d, h) => {
+    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
+    b(x0, 0.04, z0 + 0.02, x1, h, z1, C.wood, 0, C.woodLight);
+    for (let i = 0; i < 3; i++) { const y = 0.08 + i * 0.25; b(x0 + 0.03, y, z0, x1 - 0.03, y + 0.22, z0 + 0.02, C.woodLight); b(-0.08, y + 0.1, z0 - 0.02, 0.08, y + 0.13, z0, C.steel); }
+  },
+  'vestibule': (b, w, d, h) => {
+    // card-access vestibule: glass side screens, header, card reader by the inner opening (the way through stays open)
+    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2, f = 0x3d3a36;
+    for (const px of [x0, x1 - 0.05]) { b(px, 0, z0, px + 0.05, h, z0 + 0.05, f); b(px, 0, z1 - 0.05, px + 0.05, h, z1, f); b(px + 0.015, 0.05, z0 + 0.05, px + 0.035, h - 0.08, z1 - 0.05, C.glass); b(px, 0, z0, px + 0.05, 0.08, z1, f); }
+    b(x0, h - 0.1, z0, x1, h, z0 + 0.06, f); b(x0, h - 0.1, z1 - 0.06, x1, h, z1, f);
+    b(x0 + 0.06, 1.05, z0 - 0.0, x0 + 0.16, 1.25, z0 + 0.03, C.dark); b(x0 + 0.08, 1.15, z0 - 0.004, x0 + 0.14, 1.2, z0, 0x45c06a);
+    b(x0 + 0.2, 0.002, z0 + 0.1, x1 - 0.2, 0.012, z1 - 0.1, 0x4a4540);                       // entrance mat
+  },
+  'banner': (b, w, d, h) => {
+    // theme-floor banner: fabric with a coloured band (text from the plate atlas)
+    b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.tint, 1);
+    b(-w / 2 - 0.04, h, -d / 2 - 0.02, w / 2 + 0.04, h + 0.03, d / 2, C.woodDark);
+    b(-w / 2, 0, -d / 2 - 0.004, w / 2, 0.06, -d / 2, C.cream);
+  },
+  'sign-board': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, 0x1d2f4f); b(-w / 2 + 0.02, 0.02, -d / 2 - 0.003, w / 2 - 0.02, 0.05, -d / 2, C.gold); },
+  'thermostat': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.white); b(-w / 2 + 0.02, h * 0.5, -d / 2 - 0.004, w / 2 - 0.02, h - 0.02, -d / 2, 0x6fb6d9); },
+  'laptop': (b, w, d, h) => {
+    b(-w / 2, 0, -d / 2, w / 2, 0.018, d / 2, C.steel); b(-w / 2 + 0.02, 0.018, -d / 2 + 0.03, w / 2 - 0.02, 0.02, d / 2 - 0.12, C.dark);
+    b(-w / 2, 0.018, d / 2 - 0.015, w / 2, h, d / 2, C.steel, 0); b(-w / 2 + 0.015, 0.03, d / 2 - 0.02, w / 2 - 0.015, h - 0.015, d / 2 - 0.015, C.tint, 1);
+  },
+  'books': (b, w, d, h) => {
+    b(-w / 2, 0, -d / 2, w / 2, 0.035, d / 2, C.red); b(-w / 2 + 0.01, 0.035, -d / 2 + 0.005, w / 2 - 0.02, 0.07, d / 2 - 0.01, C.tint, 1);
+    b(-w / 2 + 0.02, 0.07, -d / 2, w / 2 - 0.005, 0.1, d / 2 - 0.02, C.blue); b(-w / 2, 0.1, -d / 2 + 0.01, w / 2 - 0.03, h, d / 2, C.cream);
+  },
+  'desk-lamp': (b, w, d, h) => {
+    b(-w / 2, 0, -d / 2, w / 2, 0.02, d / 2, C.dark); b(-0.012, 0.02, -0.012, 0.012, h - 0.1, 0.012, C.dark);
+    b(-w / 2, h - 0.12, -d / 2, w / 2, h, d / 2, C.tint, 1); b(-w / 2 + 0.02, h - 0.125, -d / 2 + 0.02, w / 2 - 0.02, h - 0.12, d / 2 - 0.02, C.bulb);
+  },
+  'mug': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.tint, 1, C.woodDark); b(w / 2, h * 0.3, -0.01, w / 2 + 0.02, h * 0.75, 0.01, C.tint, 1); },
+  'plant-small': (b, w, d, h) => { b(-w / 2 + 0.03, 0, -d / 2 + 0.03, w / 2 - 0.03, h * 0.4, d / 2 - 0.03, C.tint, 1); b(-w / 2, h * 0.4, -d / 2, w / 2, h * 0.8, d / 2, C.green); b(-w / 4, h * 0.8, -d / 4, w / 4, h, d / 4, C.greenDark); },
+  'shoes': (b, w, d, h) => {
+    for (const [x, c] of [[-w / 2, C.tint], [0.02, C.dark]] as [number, number][]) {
+      b(x, 0, -d / 2, x + 0.1, 0.03, d / 2 - 0.02, C.white); b(x, 0.03, -d / 2 + 0.06, x + 0.1, h, d / 2 - 0.04, c, c === C.tint ? 1 : 0);
+      b(x + 0.12, 0, -d / 2 + 0.02, x + 0.22, 0.03, d / 2, C.white); b(x + 0.12, 0.03, -d / 2 + 0.08, x + 0.22, h, d / 2 - 0.02, c, c === C.tint ? 1 : 0);
+    }
+  },
+  'laundry-basket': (b, w, d, h) => {
+    const x0 = -w / 2, x1 = w / 2, z0 = -d / 2, z1 = d / 2;
+    b(x0, 0, z0, x1, 0.03, z1, C.tint, 1); b(x0, 0, z0, x0 + 0.02, h, z1, C.tint, 1); b(x1 - 0.02, 0, z0, x1, h, z1, C.tint, 1); b(x0, 0, z0, x1, h, z0 + 0.02, C.tint, 1); b(x0, 0, z1 - 0.02, x1, h, z1, C.tint, 1);
+    b(x0 + 0.03, 0.03, z0 + 0.03, x1 - 0.03, h - 0.06, z1 - 0.03, C.white); b(x0 + 0.08, h - 0.08, z0 + 0.06, x1 - 0.12, h + 0.0, z1 - 0.1, C.blue);
+  },
+  'string-lights': (b, w, d, h) => {
+    b(-w / 2, h - 0.012, -d / 2, w / 2, h - 0.004, d / 2, 0x3b3b3b);
+    for (let i = 0; i < 12; i++) { const x = -w / 2 + 0.08 + (i * (w - 0.16)) / 11, sag = Math.sin((i / 11) * Math.PI) * 0.06; b(x - 0.018, h - 0.06 - sag, -d / 2, x + 0.018, h - 0.02 - sag, d / 2, i % 3 === 0 ? 0xfff0c0 : C.bulb); }
+  },
+  'door-deco': (b, w, d, h) => {
+    // dry-erase board with doodles + three blank, coloured name-tag shapes above it (never names)
+    const bh = h * 0.6;
+    b(-w / 2, 0, -d / 2, w / 2, bh, d / 2, C.steel); b(-w / 2 + 0.02, 0.02, -d / 2 - 0.003, w / 2 - 0.02, bh - 0.02, -d / 2, C.white);
+    b(-w / 2 + 0.06, bh * 0.62, -d / 2 - 0.006, 0.05, bh * 0.66, -d / 2 - 0.003, C.blue); b(-0.02, bh * 0.35, -d / 2 - 0.006, w / 2 - 0.08, bh * 0.39, -d / 2 - 0.003, C.red);
+    b(-w / 2 + 0.1, bh * 0.18, -d / 2 - 0.006, -w / 2 + 0.16, bh * 0.5, -d / 2 - 0.003, C.green);
+    b(-w / 2 + 0.04, bh + 0.04, -d / 2, -w / 2 + 0.14, bh + 0.16, d / 2, C.tint, 1);
+    b(-0.06, bh + 0.06, -d / 2, 0.06, bh + 0.18, d / 2, C.yellow);
+    b(w / 2 - 0.15, bh + 0.03, -d / 2, w / 2 - 0.03, h, d / 2, 0xd17a9b);
+  },
+  'sconce': (b, w, d, h) => {
+    b(-0.04, 0, d / 2 - 0.02, 0.04, h, d / 2, 0xc9b27c);
+    b(-w / 2, h * 0.15, -d / 2, w / 2, h * 0.85, d / 2 - 0.02, 0xfff1d0);
   },
 };
 

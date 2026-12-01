@@ -1,0 +1,2119 @@
+{
+  "generatedAt": "2026-12-01",
+  "note": "Per hall type: furniture per room type, bath arrangement, floor layout, amenities, appearance. \"estimate\": true marks values not published by UCLA. Photos referenced were studied from data/raw/hill/photos (not committed).",
+  "claims": [
+    {
+      "claim": "Each resident gets an extra-long twin bed; linens must fit an extra long twin bed (36\" x 80\").",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+      "estimate": false
+    },
+    {
+      "claim": "Every room is furnished with a bed (twin XL), desk, dresser (both closet and drawer space) for each resident.",
+      "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+      "estimate": false
+    },
+    {
+      "claim": "Rooms are furnished with a bed, desk and desk chair, and storage space for each resident.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+      "estimate": false
+    },
+    {
+      "claim": "Trash and recycling bins are provided in rooms; restrooms are cleaned and restocked (toilet paper, trash bags) by Housekeeping.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+      "estimate": false
+    },
+    {
+      "claim": "Free-standing microwaves are not allowed; residents may rent a MicroFridge (combination microwave + mini fridge) through Housing or bring one mini-fridge per room.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+      "estimate": false
+    },
+    {
+      "claim": "One mini refrigerator per room, under 6 cubic feet, U.L. approved, not operated in a closet; MicroFridges are permitted; rental micro-refrigerators available via front desks while supplies last.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Bunked beds may only be assembled by certified Housing staff; bed adjustment requests are made via the Front Desk in the first two weeks of fall for a fee, and beds are returned to original configuration at move-out.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Elevated beds (bunks and lofts) must not be located directly in front of a window; guard rails may not be removed; ladders and replacement guard rails are available from each residence hall front desk.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Residents may not bring materials to make lofted beds, waterbeds, AC units, space heaters, halogen lamps, coffee makers, toasters.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+      "estimate": false
+    },
+    {
+      "claim": "Room windows designed for screens must keep screens centred and in place; window safety latches may not be bypassed.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Room access is coded onto the resident's BruinCard (card-reader locks on room, bathroom and building doors).",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Furniture (including mattresses) may not be removed from the room; common-area furniture must stay in common areas.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "UCLA notes furniture may not match occupancy (e.g. triple furniture present in a double), i.e. room furniture sets are per bed space.",
+      "source": "https://housing.ucla.edu/2020-2021-undergraduate-residential-experience",
+      "estimate": false
+    },
+    {
+      "claim": "Prohibited in rooms: halogen lamps, coffee makers, hot water dispensers, toasters, toaster ovens, freestanding microwaves, open-coil appliances, candles/incense, grills, space heaters, AC units, hoverboards, waterbeds, loft-building materials, dartboards; fish tanks up to 10 gallons allowed.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+      "estimate": false
+    },
+    {
+      "claim": "Vacuums can be borrowed from the front desk.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+      "estimate": false
+    },
+    {
+      "claim": "Cooking is limited to designated community kitchens and designated barbecues.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Quiet hours 10:00pm-8:00am daily in all buildings and common areas incl. laundry rooms and hallways.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Bicycles/scooters may not be stored in stairwells, lounges, lobbies or hallways; bicycle racks are outside (ask the front desk for locations).",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Optional DormHealth Linen Plan: white Twin XL sheet set and bath towel exchanged at the four front desks.",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    }
+  ],
+  "hallTypes": {
+    "classic-hall": {
+      "label": "Classic Residence Hall",
+      "buildings": [
+        "dykstra-hall",
+        "hedrick-hall",
+        "rieber-hall",
+        "sproul-hall"
+      ],
+      "roomTypes": {
+        "classic-single": {
+          "occupancy": 1,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "no air conditioning",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 1,
+            "bedConfiguration": "single bed"
+          },
+          "dimensions": {
+            "sqft": 110,
+            "ft": [
+              9.5,
+              11.5
+            ],
+            "estimate": true
+          },
+          "note": "Single rate exists (2026-27) and is listed for Dykstra in dorms.json; not described on the classic page."
+        },
+        "classic-double": {
+          "occupancy": 2,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "no air conditioning",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 2,
+            "bedConfiguration": "two beds, may be bunked or lofted by Housing staff on request"
+          },
+          "dimensions": {
+            "sqft": 175,
+            "ft": [
+              12,
+              14.5
+            ],
+            "estimate": true
+          }
+        },
+        "classic-triple": {
+          "occupancy": 3,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "no air conditioning",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 3,
+            "bedConfiguration": "typically one bunk pair + one single/lofted bed (photo evidence), assembled only by Housing staff"
+          },
+          "dimensions": {
+            "sqft": 210,
+            "ft": [
+              13,
+              16
+            ],
+            "estimate": true
+          }
+        }
+      },
+      "dimensionsNote": "UCLA Housing does not publish room dimensions for any Hill room type; values are estimates for procedural generation, sized from typical US residence halls and the published relative statements (\"more spacious rooms\" for deluxe/plaza vs classic).",
+      "bath": {
+        "type": "communal",
+        "detail": "Community bathrooms with 4-6 shower stalls, toilets and sinks; gender-specific, shared by ~40-50 residents per floor.",
+        "gender": "separate men's/women's (Wikipedia: \"gender-specific bathroom\"); all-gender facilities in classic halls not published"
+      },
+      "layout": {
+        "pattern": "high-rise slab; residents grouped by floor; rooms off long corridors (double-loaded corridor is an estimate from the facades)",
+        "floorLounges": "study lounge on every floor",
+        "socialLounges": "large social lounges per building",
+        "laundry": "one communal laundry room on the ground floor of each building",
+        "kitchen": "not published per building (cooking only in designated community kitchens)",
+        "frontDesk": "Hedrick, Rieber and Sproul halls each have a front desk; Dykstra uses the De Neve desk in De Neve Commons",
+        "ra": "one or two RAs per floor/community",
+        "elevators": "present (high-rise) - estimate",
+        "stairs": "enclosed stair cores; Hedrick Hall shows a glazed curtain-wall tower where wings meet (photo)"
+      },
+      "amenities": [
+        "Communal Bathroom",
+        "No Air Conditioning",
+        "Study Lounges on Every Floor",
+        "Centralized Laundry Room"
+      ],
+      "appearance": {
+        "exterior": "Late-1950s/60s modernist high-rise slabs in cream/beige concrete with a regular grid of recessed window bays; Hedrick Hall has projecting metal sun-shade louvers over each window and a blue-green glass curtain-wall tower where wings meet; Rieber Hall is a long 8-9 storey cream slab with uniform window grid and glazed ground floor; Dykstra is a similar cream slab with horizontal window bands.",
+        "room": "Warm honey-toned wood: wood-panelled walls/wardrobes, solid wood bunk beds with ladders, slat-back wooden chairs, beige carpet, white ceiling with vent, wood door with keycard reader; aluminium-framed windows.",
+        "corridor": "not photographed in sources found",
+        "lighting": "surface/recessed fluorescent ceiling fixtures (photos through windows) - estimate"
+      },
+      "claims": [
+        {
+          "claim": "The original four buildings on campus; classic buildings offer the high-rise experience: community bathrooms with 4-6 shower stalls, toilets and sinks, study lounges on every floor, double and triple room types; Dykstra, Rieber, Hedrick and Sproul, one at each court around the Hill.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Communal laundry room is located on the ground floor of each building; each building also has large social lounges for programs.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Classic halls do not have air conditioning.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Every room is furnished with a bed (twin XL), desk, dresser (both closet and drawer space) for each resident.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Rooms are furnished with a bed, desk and desk chair, and storage space for each resident.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Each resident gets an extra-long twin bed; linens must fit an extra long twin bed (36\" x 80\").",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Trash and recycling bins are provided in rooms; restrooms are cleaned and restocked (toilet paper, trash bags) by Housekeeping.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Free-standing microwaves are not allowed; residents may rent a MicroFridge (combination microwave + mini fridge) through Housing or bring one mini-fridge per room.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "One mini refrigerator per room, under 6 cubic feet, U.L. approved, not operated in a closet; MicroFridges are permitted; rental micro-refrigerators available via front desks while supplies last.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Bunked beds may only be assembled by certified Housing staff; bed adjustment requests are made via the Front Desk in the first two weeks of fall for a fee, and beds are returned to original configuration at move-out.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Elevated beds (bunks and lofts) must not be located directly in front of a window; guard rails may not be removed; ladders and replacement guard rails are available from each residence hall front desk.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Residents may not bring materials to make lofted beds, waterbeds, AC units, space heaters, halogen lamps, coffee makers, toasters.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Room windows designed for screens must keep screens centred and in place; window safety latches may not be bypassed.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Room access is coded onto the resident's BruinCard (card-reader locks on room, bathroom and building doors).",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Furniture (including mattresses) may not be removed from the room; common-area furniture must stay in common areas.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "UCLA notes furniture may not match occupancy (e.g. triple furniture present in a double), i.e. room furniture sets are per bed space.",
+          "source": "https://housing.ucla.edu/2020-2021-undergraduate-residential-experience",
+          "estimate": false
+        },
+        {
+          "claim": "Traditional high-rise halls group students by floor, sharing a gender-specific bathroom with 40-50 others.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Each floor or community is overseen by one or two Resident Assistants.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "UCLA Housing photo of a Hill room: walls and wardrobes clad in warm honey-toned wood panelling, solid-wood bunk bed with ladder, slat-back wooden chair, beige carpet, wood door with keycard reader, white ceiling with supply vent.",
+          "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/dorm.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "UCLA Housing collage photo of a triple: two blond-wood bunk/loft beds with integrated ladders, wooden chairs, built-in wood wardrobes, white walls, beige carpet, a wide aluminium-framed window with city view and a beige pleated valance/curtain.",
+          "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/start-off-hero.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "Hedrick Hall exterior: cream concrete grid with recessed window bays and projecting metal sun-shade louvers; central blue-green glass curtain-wall tower.",
+          "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Hall_UCLA_2015.4.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "Rieber Hall seen from Rieber Court: long cream slab, ~8-9 floors of regular window grid, glazed ground floor; court landscaped with pines, palms and brick-banded concrete paths.",
+          "source": "https://commons.wikimedia.org/wiki/File:Rieber_Court_UCLA.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "Room dimensions for classic rooms are not published (values here are estimates).",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": true
+        }
+      ],
+      "notFound": [
+        "room dimensions",
+        "whether classic triples are always bunked",
+        "in-room sink",
+        "corridor/floor plan drawings",
+        "all-gender bathroom availability in classic halls",
+        "which floor holds the social lounge"
+      ]
+    },
+    "deluxe-hall": {
+      "label": "Deluxe Residence Hall",
+      "buildings": [
+        "sproul-cove",
+        "sproul-landing",
+        "de-neve-holly",
+        "de-neve-gardenia",
+        "olympic-hall",
+        "centennial-hall"
+      ],
+      "roomTypes": {
+        "deluxe-double": {
+          "occupancy": 2,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "air conditioning (in-room thermostat)",
+                "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 2,
+            "bedConfiguration": "two beds, bunk/loft only by Housing staff"
+          },
+          "dimensions": {
+            "sqft": 200,
+            "ft": [
+              12.5,
+              16
+            ],
+            "estimate": true
+          }
+        },
+        "deluxe-triple": {
+          "occupancy": 3,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "air conditioning (in-room thermostat)",
+                "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 3,
+            "bedConfiguration": "typically one bunk pair + one bed (estimate)"
+          },
+          "dimensions": {
+            "sqft": 250,
+            "ft": [
+              14,
+              18
+            ],
+            "estimate": true
+          }
+        }
+      },
+      "dimensionsNote": "UCLA Housing does not publish room dimensions for any Hill room type; values are estimates for procedural generation, sized from typical US residence halls and the published relative statements (\"more spacious rooms\" for deluxe/plaza vs classic).",
+      "bath": {
+        "type": "communal",
+        "detail": "Community bathrooms with 4-6 shower stalls, toilets and sinks (same as classic).",
+        "gender": "a UCLA Newsroom photo is captioned \"Unisex bathroom in Sproul Landing\", so at least some deluxe community bathrooms are all-gender/unisex; per-floor split not published"
+      },
+      "layout": {
+        "pattern": "high-rise towers (\"same high rise feel as the classic buildings\"); rooms off corridors (estimate)",
+        "floorLounges": "study lounge on every floor",
+        "socialLounges": "large social lounges per building",
+        "laundry": "communal laundry room on the ground floor of each building",
+        "trashChutes": "dual-stream (trash/recycling) chutes in Sproul Cove/Landing",
+        "frontDesk": "no desk in-building published; Sproul Cove/Landing -> Sproul Hall desk; Holly/Gardenia -> De Neve desk; Olympic/Centennial -> Rieber Hall desk",
+        "ra": "one or two RAs per floor/community",
+        "elevators": "present (high-rise) - estimate"
+      },
+      "amenities": [
+        "Communal Bathroom",
+        "Air Conditioning",
+        "Study Lounges on Every Floor",
+        "Centralized Laundry Room"
+      ],
+      "appearance": {
+        "exterior": "Sproul Landing (photo from Sproul Cove): 8-9 storey tower in taupe/greige fibre-cement panels with staggered punched windows, a full-height glazed stair/lounge slot, grey corrugated-metal rooftop mechanical penthouse, red-brick base walls with landscaped terraces and stairs between buildings. Post-2012 towers: Sproul Landing/Cove clad in rust-red (weathering-steel coloured) metal panels with tall glazed stair/lounge bays and grey panel walls; Olympic/Centennial (2021) take design cues from trees, with tree-bark-patterned columns rising two storeys in the study space; Holly/Gardenia continue De Neve's cream stucco.",
+        "room": "not photographed in sources found; furniture set same as classic (twin XL, desk, chair, dresser, closet); in-room thermostat",
+        "lighting": "not published"
+      },
+      "claims": [
+        {
+          "claim": "Deluxe halls feature the same high-rise feel as the classic buildings, with community bathrooms with 4-6 shower stalls, toilets and sinks, study lounges on every floor; buildings: Sproul Cove, Sproul Landing, Holly, Gardenia, Olympic, Centennial; communal laundry on the ground floor; large social lounges.",
+          "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Deluxe halls have air conditioning.",
+          "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Deluxe format has more spacious rooms than the classic halls and a thermostat in each room to control air-conditioning.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Every room is furnished with a bed (twin XL), desk, dresser (both closet and drawer space) for each resident.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Rooms are furnished with a bed, desk and desk chair, and storage space for each resident.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Each resident gets an extra-long twin bed; linens must fit an extra long twin bed (36\" x 80\").",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Trash and recycling bins are provided in rooms; restrooms are cleaned and restocked (toilet paper, trash bags) by Housekeeping.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Free-standing microwaves are not allowed; residents may rent a MicroFridge (combination microwave + mini fridge) through Housing or bring one mini-fridge per room.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "One mini refrigerator per room, under 6 cubic feet, U.L. approved, not operated in a closet; MicroFridges are permitted; rental micro-refrigerators available via front desks while supplies last.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Bunked beds may only be assembled by certified Housing staff; bed adjustment requests are made via the Front Desk in the first two weeks of fall for a fee, and beds are returned to original configuration at move-out.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Elevated beds (bunks and lofts) must not be located directly in front of a window; guard rails may not be removed; ladders and replacement guard rails are available from each residence hall front desk.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Room windows designed for screens must keep screens centred and in place; window safety latches may not be bypassed.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Room access is coded onto the resident's BruinCard (card-reader locks on room, bathroom and building doors).",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Sproul Cove/Landing: low-flow toilets and shower heads, occupancy sensors, double-paned windows, ample natural light, dual-stream trash chutes, laundry machines that text when cycles finish.",
+          "source": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+          "estimate": false
+        },
+        {
+          "claim": "Newsroom photo caption: \"Unisex bathroom in Sproul Landing\".",
+          "source": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+          "estimate": false
+        },
+        {
+          "claim": "UCLA Housing photo of a deluxe tower: rust-red metal-clad stair/lounge bay with tall glazing next to grey panel walls, concrete walkway with metal railing.",
+          "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/deluxe_0.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "Olympic Hall columns that soar through two levels of the study space are made to look like tree bark; first two floors are study spaces with a fireplace.",
+          "source": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+          "estimate": false
+        },
+        {
+          "claim": "Deluxe room dimensions are not published (estimates).",
+          "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+          "estimate": true
+        }
+      ],
+      "notFound": [
+        "room dimensions",
+        "floor plans",
+        "whether every deluxe bathroom is all-gender",
+        "bunk configuration in deluxe triples"
+      ]
+    },
+    "plaza-private-bath": {
+      "label": "Plaza with private bath",
+      "buildings": [
+        "de-neve-acacia",
+        "de-neve-birch",
+        "de-neve-cedar",
+        "de-neve-dogwood",
+        "de-neve-evergreen",
+        "de-neve-fir",
+        "sunset-village-courtside",
+        "rieber-terrace",
+        "rieber-vista"
+      ],
+      "roomTypes": {
+        "plaza-double-private-bath": {
+          "occupancy": 2,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "air conditioning (in-room thermostat)",
+                "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": true,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 2,
+            "bedConfiguration": "two beds; loft/bunk only by staff"
+          },
+          "dimensions": {
+            "sqft": 200,
+            "ft": [
+              12.5,
+              16
+            ],
+            "bathSqft": 40,
+            "estimate": true
+          }
+        },
+        "plaza-triple-private-bath": {
+          "occupancy": 3,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "air conditioning (in-room thermostat)",
+                "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": true,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 3,
+            "bedConfiguration": "one bunk/loft pair + one bed (estimate)"
+          },
+          "dimensions": {
+            "sqft": 260,
+            "ft": [
+              14,
+              18.5
+            ],
+            "bathSqft": 40,
+            "estimate": true
+          }
+        }
+      },
+      "dimensionsNote": "UCLA Housing does not publish room dimensions for any Hill room type; values are estimates for procedural generation, sized from typical US residence halls and the published relative statements (\"more spacious rooms\" for deluxe/plaza vs classic).",
+      "bath": {
+        "type": "private",
+        "detail": "One attached en-suite bathroom per room (Courtside: \"1 dorm ... has one attached en suite bathroom\").",
+        "gender": "n/a (room-private)"
+      },
+      "layout": {
+        "pattern": "De Neve and Sunset Village are broken into smaller mid-rise buildings with courtyards and grassy nooks; Sunset Village buildings are 8 semi-connected \"houses\" of 50-100 students; Rieber Terrace/Vista are high-rise with study lounges on every floor",
+        "floorLounges": "study lounges per building (low-rise) / every floor (high-rise)",
+        "laundry": "community laundry rooms (De Neve/Sunset); ground floor (Rieber Terrace/Vista)",
+        "frontDesk": "De Neve desk (De Neve Commons) for De Neve; Rieber Hall desk for Rieber Terrace/Vista; Sunset Village grouped with Sproul Hall desk on contacts page",
+        "elevators": "Delta Terrace has an elevator to the mailroom level (B3); others estimate"
+      },
+      "amenities": [
+        "Private or shared bathroom",
+        "Air Conditioning",
+        "Study Lounges",
+        "Community Laundry Rooms"
+      ],
+      "appearance": {
+        "exterior": "De Neve: Mediterranean-style 4-7 storey cream/white stucco blocks with brown clay-tile hip roofs, arched and rectangular punched windows, dark green trim, red-tile/terracotta accents, Italian cypress and lawns with brick-edged walks. Rieber Terrace/Vista: beige high-rise slabs with gridded windows, red-brick pilasters at grade and steel canopies over entrances along a palm-lined drive.",
+        "room": "plaza room photo (Hedrick Summit, same plaza furniture): oak loft bed over desk with hutch, oak dresser, dark grey carpet, white walls, large aluminium window with awning vent, white curtain"
+      },
+      "claims": [
+        {
+          "claim": "Plaza buildings: De Neve, Sunset Village, Rieber Terrace and Vista, Hedrick Summit; a mixture of rooms with private bathrooms and bathrooms shared by an adjoining room; De Neve and Sunset Village are broken up into smaller buildings with courtyards and grassy nooks, with study lounges for the individual buildings and community laundry rooms; Rieber Terrace, Rieber Vista and Hedrick Summit offer a high-rise experience with study lounges on every floor and the laundry room on the ground floor; social spaces and lounges in all plaza buildings.",
+          "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+          "estimate": false
+        },
+        {
+          "claim": "Plaza buildings have air conditioning.",
+          "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+          "estimate": false
+        },
+        {
+          "claim": "The Plaza has more spacious rooms than the Halls and a private bathroom or a bathroom shared with an adjacent room.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Courtside consists only of \"plaza private\" rooms, where one room (typically a double or triple) has one attached en-suite bathroom; Sunset Village buildings are each 8 houses of ~50-100 students.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Every room is furnished with a bed (twin XL), desk, dresser (both closet and drawer space) for each resident.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Rooms are furnished with a bed, desk and desk chair, and storage space for each resident.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Each resident gets an extra-long twin bed; linens must fit an extra long twin bed (36\" x 80\").",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Trash and recycling bins are provided in rooms; restrooms are cleaned and restocked (toilet paper, trash bags) by Housekeeping.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Free-standing microwaves are not allowed; residents may rent a MicroFridge (combination microwave + mini fridge) through Housing or bring one mini-fridge per room.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "One mini refrigerator per room, under 6 cubic feet, U.L. approved, not operated in a closet; MicroFridges are permitted; rental micro-refrigerators available via front desks while supplies last.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Bunked beds may only be assembled by certified Housing staff; bed adjustment requests are made via the Front Desk in the first two weeks of fall for a fee, and beds are returned to original configuration at move-out.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Elevated beds (bunks and lofts) must not be located directly in front of a window; guard rails may not be removed; ladders and replacement guard rails are available from each residence hall front desk.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Room windows designed for screens must keep screens centred and in place; window safety latches may not be bypassed.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Room access is coded onto the resident's BruinCard (card-reader locks on room, bathroom and building doors).",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "UCLA Housing plaza photo: white stucco blocks with red clay tile roofs, cypress trees, lawn and brick-red paths.",
+          "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/plaza_0.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "De Neve buildings seen from above: cream stucco 4-6 storey blocks with brown tile hip roofs, arched-top windows, dark green trim, separated by pines; De Neve Commons has a green curved (barrel) roof.",
+          "source": "https://commons.wikimedia.org/wiki/File:De_Neve_and_Dykstra_Hall_UCLA.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "Photo of a Hedrick Summit (plaza) room: honey-coloured solid oak/maple loft bed frame with the desk tucked underneath, a two-shelf hutch/bookshelf above the desk, desk with pencil drawer and a pedestal of drawers, wooden slat-back desk chair, matching oak 2-drawer dresser, dark grey carpet, white walls, large aluminium-framed window with an awning-style bottom vent and white sheer curtain.",
+          "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+          "estimate": false
+        },
+        {
+          "claim": "Plaza room dimensions not published (estimates).",
+          "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+          "estimate": true
+        }
+      ],
+      "notFound": [
+        "room and bathroom dimensions",
+        "bathroom fixture list (shower vs tub)",
+        "which De Neve buildings have shared vs private bath beyond the rate pages"
+      ]
+    },
+    "plaza-shared-bath": {
+      "label": "Plaza with shared bath",
+      "buildings": [
+        "sunset-village-canyon-point",
+        "sunset-village-delta-terrace",
+        "hedrick-summit",
+        "rieber-terrace",
+        "rieber-vista"
+      ],
+      "roomTypes": {
+        "plaza-double-shared-bath": {
+          "occupancy": 2,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "air conditioning (in-room thermostat)",
+                "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 2,
+            "bedConfiguration": "two beds; loft/bunk only by staff"
+          },
+          "dimensions": {
+            "sqft": 190,
+            "ft": [
+              12,
+              16
+            ],
+            "bathSqft": 45,
+            "estimate": true
+          }
+        },
+        "plaza-triple-shared-bath": {
+          "occupancy": 3,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "air conditioning (in-room thermostat)",
+                "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 3,
+            "bedConfiguration": "one bunk/loft pair + one bed (estimate)"
+          },
+          "dimensions": {
+            "sqft": 250,
+            "ft": [
+              14,
+              18
+            ],
+            "bathSqft": 45,
+            "estimate": true
+          }
+        }
+      },
+      "dimensionsNote": "UCLA Housing does not publish room dimensions for any Hill room type; values are estimates for procedural generation, sized from typical US residence halls and the published relative statements (\"more spacious rooms\" for deluxe/plaza vs classic).",
+      "bath": {
+        "type": "shared-adjoining",
+        "detail": "Two rooms (doubles or triples) share one bathroom between them in a jack-and-jill layout.",
+        "gender": "shared by the two adjoining rooms"
+      },
+      "layout": {
+        "pattern": "pairs of rooms flanking a jack-and-jill bathroom off a corridor; Hedrick Summit is a 9-floor high-rise; Canyon Point/Delta Terrace are low-rise houses",
+        "floorLounges": "study lounges on every floor (Hedrick Summit); per building (Sunset Village)",
+        "laundry": "ground floor (high-rise) / community laundry rooms"
+      },
+      "amenities": [
+        "Private or shared bathroom",
+        "Air Conditioning",
+        "Study Lounges",
+        "Community Laundry Rooms"
+      ],
+      "appearance": {
+        "exterior": "Hedrick Summit (2005): beige panel facade with aluminium ribbon windows topped by horizontal metal sun-shade louvers, red-brick piers and wall sections, steel-and-glass entrance canopy, glazed double doors, plaza paved in concrete with red-brick bands and brick-capped seat walls.",
+        "room": "oak loft bed with desk and two-shelf hutch underneath, oak dresser, wooden chair, dark grey carpet, white walls, white sheer curtains, large window with bottom awning vent; ceiling fluorescent fixtures visible through windows",
+        "corridor": "Hedrick Summit corridor (photo): double-loaded corridor ~6 ft wide with cream/pale-yellow walls, darker taupe carpet, flush wood-veneer (orange-brown) room doors with keypad/card lever locks and small dark room-number plaques, framed notice boards between doors, frosted wall sconces plus linear ceiling light coves, lowered soffits at intervals, exit door with green EXIT sign at the far end."
+      },
+      "claims": [
+        {
+          "claim": "Canyon Point and Delta Terrace consist solely of \"plaza shared\" rooms, wherein two rooms (double or triple) share a bathroom in a jack-and-jill layout.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Plaza buildings offer rooms with private bathrooms and bathrooms shared by an adjoining room; air conditioning.",
+          "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+          "estimate": false
+        },
+        {
+          "claim": "Hedrick Summit: nine floors, about 900 people; TV lounge, recreation room, study lounges and controllable AC for every individual room.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Every room is furnished with a bed (twin XL), desk, dresser (both closet and drawer space) for each resident.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Rooms are furnished with a bed, desk and desk chair, and storage space for each resident.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Each resident gets an extra-long twin bed; linens must fit an extra long twin bed (36\" x 80\").",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Trash and recycling bins are provided in rooms; restrooms are cleaned and restocked (toilet paper, trash bags) by Housekeeping.",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "One mini refrigerator per room, under 6 cubic feet, U.L. approved, not operated in a closet; MicroFridges are permitted; rental micro-refrigerators available via front desks while supplies last.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Bunked beds may only be assembled by certified Housing staff; bed adjustment requests are made via the Front Desk in the first two weeks of fall for a fee, and beds are returned to original configuration at move-out.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Elevated beds (bunks and lofts) must not be located directly in front of a window; guard rails may not be removed; ladders and replacement guard rails are available from each residence hall front desk.",
+          "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+          "estimate": false
+        },
+        {
+          "claim": "Photo of a Hedrick Summit (plaza) room: honey-coloured solid oak/maple loft bed frame with the desk tucked underneath, a two-shelf hutch/bookshelf above the desk, desk with pencil drawer and a pedestal of drawers, wooden slat-back desk chair, matching oak 2-drawer dresser, dark grey carpet, white walls, large aluminium-framed window with an awning-style bottom vent and white sheer curtain.",
+          "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+          "estimate": false
+        },
+        {
+          "claim": "Hedrick Summit corridor photo: straight double-loaded corridor, cream walls, taupe carpet, wood-veneer doors with card/keypad locks, wall sconces and ceiling light coves.",
+          "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit,_UCLA.JPG",
+          "estimate": false
+        },
+        {
+          "claim": "Hedrick Summit entrance at 240 De Neve Drive: steel/glass canopy, glazed doors, brick piers, cream panel facade with sun-shade louvers, curtains in windows.",
+          "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+          "estimate": false
+        },
+        {
+          "claim": "Shared-bath plaza dimensions not published (estimates).",
+          "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+          "estimate": true
+        }
+      ],
+      "notFound": [
+        "room dimensions",
+        "bathroom fixture list"
+      ]
+    },
+    "plaza-single-pod": {
+      "label": "Plaza single pod",
+      "buildings": [
+        "hedrick-summit",
+        "rieber-terrace",
+        "rieber-vista"
+      ],
+      "roomTypes": {
+        "plaza-single-pod": {
+          "occupancy": 1,
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "air conditioning (in-room thermostat)",
+                "source": "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 1,
+            "bedConfiguration": "single bed, may be lofted over desk (photo shows loft frames in plaza rooms)"
+          },
+          "dimensions": {
+            "sqft": 95,
+            "ft": [
+              8.5,
+              11
+            ],
+            "estimate": true
+          }
+        }
+      },
+      "dimensionsNote": "UCLA Housing does not publish room dimensions for any Hill room type; values are estimates for procedural generation, sized from typical US residence halls and the published relative statements (\"more spacious rooms\" for deluxe/plaza vs classic).",
+      "bath": {
+        "type": "pod-shared",
+        "detail": "Single rooms clustered in a pod sharing one bathroom per five rooms (from the 2026-27 rate page, as recorded in dorms.json)."
+      },
+      "layout": {
+        "pattern": "cluster (\"pod\") of ~5 single rooms around/next to a shared bathroom inside the plaza high-rises (Hedrick Summit, Rieber Terrace, Rieber Vista); internal pod layout not published"
+      },
+      "amenities": [
+        "Air Conditioning",
+        "Study Lounges",
+        "Community Laundry Rooms"
+      ],
+      "appearance": {
+        "room": "Hedrick Summit single (photo): narrow room ~8-9 ft wide; window on the short far wall with full-height cream pleated drapes on a ceiling track; oak twin-XL bed on a low wooden frame along one long wall (navy vinyl mattress); opposite wall: tall two-door oak wardrobe by the door, oak desk with light grey laminate top, pedestal drawers and a two-shelf open hutch, oak 3-drawer dresser, slat-back oak chair; walls white with a greige painted accent panel; grey-brown loop carpet; door with lever handle and keycard lock."
+      },
+      "claims": [
+        {
+          "claim": "Plaza single pod: shared bathroom per five rooms (rate-page note carried in client/public/world/dorms.json, source https://portal.housing.ucla.edu/2026-2027-academic-year-rates).",
+          "source": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+          "estimate": false
+        },
+        {
+          "claim": "Hedrick Summit single room photo: oak twin-XL bed, tall two-door oak wardrobe, oak desk with laminate top + open two-shelf hutch, oak 3-drawer dresser, oak chair, cream pleated full-height drapes over one window, grey carpet.",
+          "source": "https://commons.wikimedia.org/wiki/File:UCLA_Hedrick_Summit_Single_Room.JPG",
+          "estimate": false
+        },
+        {
+          "claim": "Every room is furnished with a bed (twin XL), desk, dresser (both closet and drawer space) for each resident.",
+          "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+          "estimate": false
+        },
+        {
+          "claim": "Each resident gets an extra-long twin bed; linens must fit an extra long twin bed (36\" x 80\").",
+          "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+          "estimate": false
+        },
+        {
+          "claim": "Pod layout and single room size are not published (estimates).",
+          "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+          "estimate": true
+        }
+      ],
+      "notFound": [
+        "pod floor plan",
+        "pod bathroom fixture count",
+        "single room dimensions"
+      ]
+    },
+    "suite": {
+      "label": "Suites",
+      "buildings": [
+        "hitch-suites",
+        "saxon-suites"
+      ],
+      "roomTypes": {
+        "suite-double": {
+          "occupancy": 2,
+          "scope": "bedroom",
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "no air conditioning",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 2,
+            "bedConfiguration": "two beds"
+          },
+          "dimensions": {
+            "bedroomSqft": 170,
+            "livingRoomSqft": 190,
+            "bathSqft": 50,
+            "estimate": true
+          }
+        },
+        "suite-triple": {
+          "occupancy": 3,
+          "scope": "bedroom",
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "extra-long twin (36 x 80 in mattress)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "desk chair",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "dresser (drawer space)",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "closet / wardrobe space",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false,
+                "note": "published as \"closet and drawer space\"; photos show built-in wooden wardrobes"
+              },
+              {
+                "item": "hutch / bookshelf over desk",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "seen in a Hedrick Summit room photo; not listed by UCLA Housing"
+              }
+            ],
+            "perRoom": [
+              {
+                "item": "trash and recycling bins",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "mini-fridge or rented MicroFridge (optional, resident-supplied/rented, max 1 per room)",
+                "source": "https://housing.ucla.edu/my-housing/moving-in/what-to-bring-what-not-to-bring",
+                "estimate": false
+              },
+              {
+                "item": "window with screen",
+                "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+                "estimate": false
+              },
+              {
+                "item": "window coverings (curtains/drapes)",
+                "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+                "estimate": true,
+                "note": "not published; photos show white/beige curtains"
+              },
+              {
+                "item": "carpet floor",
+                "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+                "estimate": true,
+                "note": "photos show carpet; suites renovations list \"new carpeting and wall coverings\""
+              },
+              {
+                "item": "no air conditioning",
+                "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+                "estimate": false
+              },
+              {
+                "item": "sink in room",
+                "present": false,
+                "source": null,
+                "estimate": true,
+                "note": "not published; classic/deluxe sinks are in community bathrooms; plaza/suite sinks assumed in the attached bathroom"
+              }
+            ],
+            "beds": 3,
+            "bedConfiguration": "bunk pair + bed (estimate)"
+          },
+          "dimensions": {
+            "bedroomSqft": 220,
+            "livingRoomSqft": 190,
+            "bathSqft": 50,
+            "estimate": true
+          }
+        }
+      },
+      "livingRoomFurniture": [
+        {
+          "item": "couch",
+          "source": "https://portal.housing.ucla.edu/new-students/suites",
+          "estimate": false
+        },
+        {
+          "item": "chairs",
+          "source": "https://portal.housing.ucla.edu/new-students/suites",
+          "estimate": false
+        },
+        {
+          "item": "coffee table",
+          "source": "https://portal.housing.ucla.edu/new-students/suites",
+          "estimate": false
+        },
+        {
+          "item": "multipurpose table",
+          "source": "https://portal.housing.ucla.edu/new-students/suites",
+          "estimate": false
+        }
+      ],
+      "dimensionsNote": "UCLA Housing does not publish room dimensions for any Hill room type; values are estimates for procedural generation, sized from typical US residence halls and the published relative statements (\"more spacious rooms\" for deluxe/plaza vs classic).",
+      "bath": {
+        "type": "suite-shared",
+        "detail": "Each suite: common living room + two bedrooms that share one bathroom (4-6 students per suite)."
+      },
+      "layout": {
+        "pattern": "low-rise (3-storey) buildings, each unit entered from outside (exterior walkways/stairs); no common hallways, restrooms or lounges inside the buildings; each complex has a separate commons building with study/social space, laundry, offices (Hitch also kitchen)",
+        "laundry": "community laundry rooms in the Hitch and Saxon commons buildings",
+        "kitchen": "Hitch commons: communal kitchen + upper-level multipurpose room (bookable)",
+        "frontDesk": "Hitch -> Hedrick Hall desk; Saxon -> Rieber Hall desk"
+      },
+      "amenities": [
+        "Shared Bathroom",
+        "No Air Conditioning",
+        "Living Rooms",
+        "Community Study Spaces",
+        "Community Laundry Rooms"
+      ],
+      "appearance": {
+        "exterior": "Hitch and Saxon were rebuilt 2014/2015 with new siding, quality-glazed windows and sun-shading devices; 3-storey blocks under large trees in a wooded, park-like corner; commons buildings are dark-clad (dark bronze/corten-coloured) boxes with large glazing - Saxon's cantilevers 30 ft over a former canyon with a shaded outdoor area beneath.",
+        "interior": "Hitch commons lounge: floor-to-ceiling glazing with dark mullions onto eucalyptus trees and a balcony railing; navy-blue tufted fabric sofa; carpet.",
+        "room": "new carpeting and wall coverings (renovation)"
+      },
+      "claims": [
+        {
+          "claim": "Suites (Hitch, Saxon): each complex is broken into smaller buildings with outside entrances to each unit; a common living room and two rooms that share a bathroom; community laundry rooms at Hitch and Saxon; no air conditioning; nestled within large trees.",
+          "source": "https://portal.housing.ucla.edu/new-students/suites",
+          "estimate": false
+        },
+        {
+          "claim": "Every room is furnished with a bed (twin XL), desk, dresser (closet and drawer space) per resident; living rooms are furnished with a couch, chairs, coffee table and multipurpose table.",
+          "source": "https://portal.housing.ucla.edu/new-students/suites",
+          "estimate": false
+        },
+        {
+          "claim": "Suites are standalone units supporting 4-6 students, with private bathroom and living space; buildings share a laundry room and outdoor recreational amenities.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Saxon is suite-style housing without any common hallways, restrooms or lounges.",
+          "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+          "estimate": false
+        },
+        {
+          "claim": "Hitch and Saxon renovations: new exteriors, quality-glazed windows, new bathroom fixtures and finishes, new carpeting and wall coverings; seismic upgrades, fire alarm and sprinklers; new commons building roughly twice the size of the originals.",
+          "source": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter",
+          "estimate": false
+        },
+        {
+          "claim": "Hitch Suites: four three-storey residential buildings, formerly wooden-shingle clad; new two-storey commons with kitchen, laundry and shared study/hang-out space (LEED Platinum).",
+          "source": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+          "estimate": false
+        },
+        {
+          "claim": "UCLA Housing photo: dark-clad cantilevered commons building with large windows above a landscaped path (suites page thumbnail).",
+          "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/suites_0.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "UCLA Housing photo \"A student relaxes while studying\" (hitch-couch.jpg): navy tufted sofa before floor-to-ceiling windows looking into eucalyptus trees.",
+          "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/hitch-couch.jpg",
+          "estimate": false
+        },
+        {
+          "claim": "Suite room/living-room dimensions not published (estimates).",
+          "source": "https://portal.housing.ucla.edu/new-students/suites",
+          "estimate": true
+        }
+      ],
+      "notFound": [
+        "suite floor plans",
+        "room dimensions",
+        "whether suites have in-unit sinks outside the bathroom"
+      ]
+    },
+    "apartment": {
+      "label": "University apartments (off-Hill; included for completeness)",
+      "buildings": "all onHill:false apartment entries in dorms.json",
+      "roomTypes": {
+        "apartment-bedroom": {
+          "furniture": {
+            "perResident": [
+              {
+                "item": "bed",
+                "size": "twin XL",
+                "source": "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+                "estimate": false
+              },
+              {
+                "item": "desk",
+                "source": "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+                "estimate": false
+              },
+              {
+                "item": "closet and drawer space",
+                "source": "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+                "estimate": false
+              }
+            ],
+            "perUnit": [
+              {
+                "item": "couches, coffee tables, dining tables",
+                "source": "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+                "estimate": false
+              },
+              {
+                "item": "refrigerator, stove, dishwasher",
+                "source": "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+                "estimate": false
+              },
+              {
+                "item": "shared kitchen and living room",
+                "source": "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+                "estimate": false
+              }
+            ]
+          }
+        }
+      },
+      "bath": {
+        "type": "in-unit",
+        "detail": "bathroom count per unit varies by floor plan (see dorms.json room types)"
+      },
+      "layout": {
+        "pattern": "apartment buildings (4-17 storeys) around courtyards; community laundry in every building; exercise room at 4 buildings, barbecues at 7"
+      },
+      "claims": [
+        {
+          "claim": "All undergraduate apartments come fully furnished with a shared kitchen and living room; each student has a bed (twin XL), desk, closet and drawer space; couches, coffee tables and dining tables in living/dining areas; utilities and wireless internet included.",
+          "source": "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+          "estimate": false
+        },
+        {
+          "claim": "Every undergraduate apartment building has refrigerator, stove, dishwasher, community laundry and internet; heating/AC is central, wall-unit or ceiling fans depending on building.",
+          "source": "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+          "estimate": false
+        }
+      ],
+      "notFound": [
+        "apartment furniture finishes"
+      ]
+    }
+  },
+  "photosStudied": [
+    {
+      "file": "data/raw/hill/photos/hedrick-summit-room.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:UCLA_dorm_room.JPG",
+      "license": "Public domain",
+      "shows": "plaza room (Hedrick Summit) desk + loft bed"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-dorm.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/dorm.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "wood-panelled room with bunk bed"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-start-off-hero.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/start-off-hero.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "triple room with two bunk/lofts"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-laundry.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/laundry.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "laundry room"
+    },
+    {
+      "file": "data/raw/hill/photos/hedrick-summit-single.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:UCLA_Hedrick_Summit_Single_Room.JPG",
+      "license": "CC BY-SA 4.0",
+      "shows": "plaza single room"
+    },
+    {
+      "file": "data/raw/hill/photos/hedrick-summit-inside.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit,_UCLA.JPG",
+      "license": "CC BY 3.0",
+      "shows": "Hedrick Summit corridor"
+    },
+    {
+      "file": "data/raw/hill/photos/carnesale-commons.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
+      "license": "CC BY-SA 4.0",
+      "shows": "Carnesale Commons with Sproul Landing behind"
+    },
+    {
+      "file": "data/raw/hill/photos/sproul-hall-landing.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Sproul_Hall_and_Sproul_Landing,_from_Sproul_Cove,_UCLA_(2015).jpg",
+      "license": "CC BY-SA 4.0",
+      "shows": "Sproul Hall and Sproul Landing from Sproul Cove"
+    },
+    {
+      "file": "data/raw/hill/photos/rieber-terrace.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Rieber_Terrace,_UCLA.jpg",
+      "license": "CC BY-SA 3.0",
+      "shows": "Rieber Terrace entrance"
+    },
+    {
+      "file": "data/raw/hill/photos/study-at-hedrick.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Study_at_Hedrick,_front_study_area,_UCLA_(August_2017).jpg",
+      "license": "CC BY-SA 2.0",
+      "shows": "The Study at Hedrick"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-frontdesk.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/frontdesk.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "Sproul front desk"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-gym.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/gym.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "fitness center (likely Bruin Fitness Center)"
+    },
+    {
+      "file": "data/raw/hill/photos/hedrick-summit-ext.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+      "license": "Public domain",
+      "shows": "Hedrick Summit entrance"
+    },
+    {
+      "file": "data/raw/hill/photos/hedrick-hall.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Hall_UCLA_2015.4.jpg",
+      "license": "CC BY-SA 4.0",
+      "shows": "Hedrick Hall exterior"
+    },
+    {
+      "file": "data/raw/hill/photos/rieber-court.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Rieber_Court_UCLA.jpg",
+      "license": "CC BY-SA 4.0",
+      "shows": "Rieber Hall and court"
+    },
+    {
+      "file": "data/raw/hill/photos/rieber-plaza.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:Rieber_Plaza.JPG",
+      "license": "Public domain",
+      "shows": "Rieber Plaza at night"
+    },
+    {
+      "file": "data/raw/hill/photos/de-neve-dykstra.jpg",
+      "source": "https://commons.wikimedia.org/wiki/File:De_Neve_and_Dykstra_Hall_UCLA.jpg",
+      "license": "CC BY-SA 4.0",
+      "shows": "De Neve roofs and Dykstra slab"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-plaza_0.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/plaza_0.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "plaza (Mediterranean stucco) exterior"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-deluxe_0.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/deluxe_0.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "deluxe tower exterior"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-classic_0.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/classic_0.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "classic hall entrance with glass curtain-wall tower"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-suites_0.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/suites_0.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "suites commons building"
+    },
+    {
+      "file": "data/raw/hill/photos/housing-hitch-couch.jpg",
+      "source": "https://portal.housing.ucla.edu/sites/default/files/media/images/hitch-couch.jpg",
+      "license": "UCLA Housing website (study only)",
+      "shows": "suites commons lounge"
+    }
+  ],
+  "notFound": [
+    "Published room dimensions (sq ft or ft x ft) for any Hill room type - none on housing.ucla.edu, reslife.ucla.edu or Wikipedia; all dimensions are estimates",
+    "Published floor plans for Hill buildings (the \"Housing Building Maps\" links point to housing.ucla.edu/maps/och-map.htm, which returns 404)",
+    "Explicit hutch/bookshelf, wardrobe type, window-covering type, in-room sink in any official furniture list",
+    "Corridor photos for any Hill building other than Hedrick Summit; floor-lounge photos for any building",
+    "Whether classic/deluxe community bathrooms are separate-gender or all-gender per floor (only Wikipedia \"gender-specific\" for classic and a Newsroom \"Unisex bathroom in Sproul Landing\" caption)"
+  ]
+}

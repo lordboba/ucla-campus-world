@@ -1,0 +1,154 @@
+{
+  "id": "bruin-cafe",
+  "name": "Bruin Café",
+  "aka": [
+    "B-Cafe"
+  ],
+  "building": "Sproul Hall (adjacent to the ground floor)",
+  "complex": "Sproul Plaza",
+  "address": "350 De Neve Drive, Los Angeles, CA 90095",
+  "onHill": true,
+  "dormIds": [
+    "sproul-hall",
+    "sproul-cove",
+    "sproul-landing"
+  ],
+  "style": "quick-service",
+  "concept": "Fast-casual cafe: made-to-order sandwiches, salads, wraps, soups, specialty coffee/tea, smoothies and acai bowls; weekly rotating global dinner specials.",
+  "stations": [
+    {
+      "name": "Breakfast Specials",
+      "kinds": "breakfast plates/sandwiches"
+    },
+    {
+      "name": "Daily Specials",
+      "kinds": "rotating specials"
+    },
+    {
+      "name": "Toasted Sandwiches",
+      "kinds": "pressed/toasted sandwiches"
+    },
+    {
+      "name": "Entree Salads",
+      "kinds": "composed salads"
+    },
+    {
+      "name": "Entree Soups",
+      "kinds": "soups"
+    },
+    {
+      "name": "Grab & Go Sandwiches",
+      "kinds": "pre-packed sandwiches"
+    },
+    {
+      "name": "Grab & Go Salads",
+      "kinds": "pre-packed salads"
+    },
+    {
+      "name": "Acai Bowls & Fresh Fruit Smoothies",
+      "kinds": "acai bowls, smoothies"
+    },
+    {
+      "name": "Fair Trade Coffee & Tea",
+      "kinds": "coffee and tea"
+    },
+    {
+      "name": "Pastries",
+      "kinds": "baked goods"
+    },
+    {
+      "name": "Parfaits / Fruit Cups",
+      "kinds": "parfaits, cut fruit"
+    },
+    {
+      "name": "Sides",
+      "kinds": "sides"
+    }
+  ],
+  "stationsNote": "Menu categories (single all-day menu), names title-cased from the page; also \"Bruin Cafe Dressings\".",
+  "seating": {
+    "description": "Indoor dining space and outdoor patio, both used for eating and studying.",
+    "capacity": null,
+    "patio": true,
+    "source": "https://dining.ucla.edu/bruin-cafe/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": {
+        "open": "07:00",
+        "close": "10:00",
+        "text": "7:00 a.m. - 10:00 a.m."
+      },
+      "lunch": {
+        "open": "11:00",
+        "close": "15:00",
+        "text": "11:00 a.m. - 3:00 p.m."
+      },
+      "dinner": {
+        "open": "16:00",
+        "close": "21:00",
+        "text": "4:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": {
+          "open": "16:00",
+          "close": "21:00",
+          "text": "4:00 p.m. - 9:00 p.m."
+        },
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "Quick-service counter: order at the counter (or ahead in the Transact Mobile Ordering app with a QR code pickup within 1 h), pay with a meal swipe from the plan, BruinCard EasyPay, or credit card; eat in or take out. To-Go Lunch pickup point (1 lunch swipe, Mon-Fri 7-11 am). Transact mobile ordering QR shown on page.",
+  "appearance": {
+    "interior": "Not photographed in fetched sources.",
+    "exterior": "Ground floor of Sproul Hall with an outdoor patio (official text).",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located at Sproul Hall; indoor dining space and outdoor patio",
+      "source": "https://dining.ucla.edu/bruin-cafe/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours B 7-10, L 11-3, D 4-9",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Sunday dinner 4-9 pm (post-holiday Sunday panel)",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "To-Go Lunch pickup point",
+      "source": "https://dining.ucla.edu/to-go-lunches/",
+      "estimate": false
+    },
+    {
+      "claim": "Category names parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/bruin-cafe/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "capacity",
+    "Saturday hours",
+    "Sunday brunch",
+    "interior photo"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

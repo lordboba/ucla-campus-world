@@ -1,0 +1,13 @@
+{
+  "slug": "gamma_phi_beta",
+  "name": "Gamma Phi Beta",
+  "zone": "ucla",
+  "buildingId": "relation/6277700",
+  "url": "models/gamma_phi_beta.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 472.05, "x1": 473.57, "z0": 208.28, "z1": 210.28, "axis": "x", "a0": 473.4, "a1": 472.22, "h0": 0.8, "h1": 0.8},
+    {"x0": 471.42, "x1": 472.4, "z0": 208.16, "z1": 210.05, "axis": "x", "a0": 472.22, "a1": 471.6, "h0": 0.8, "h1": 0.524}
+  ],
+  "stats": {"triangles": 1910, "glb_mb": 0.29}
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "neuroscience_research_building",
+  "name": "Neuroscience Research Building",
+  "zone": "ucla",
+  "buildingId": "way/422876601",
+  "url": "models/neuroscience_research_building.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 8900, "glb_mb": 1.08}
+}

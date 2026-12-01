@@ -1,0 +1,16 @@
+{
+ "chapter": "Sigma Phi Epsilon",
+ "letters": "ΣΦΕ",
+ "osm": "way/231967266",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/231967266: start_date=1929, no address tag",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

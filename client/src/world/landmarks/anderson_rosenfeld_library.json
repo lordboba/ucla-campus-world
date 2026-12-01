@@ -1,0 +1,10 @@
+{
+  "slug": "anderson_rosenfeld_library",
+  "name": "Rosenfeld Library",
+  "zone": "ucla",
+  "buildingId": "way/854806689",
+  "url": "models/anderson_rosenfeld_library.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 1464, "glb_mb": 0.22}
+}

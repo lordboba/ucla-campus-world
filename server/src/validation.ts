@@ -1,5 +1,6 @@
 // Pure input validation / sanitisation for the wire protocol. No I/O, no clocks.
 import type { C2S, PlayerState, ZoneId } from '../../shared/types.ts';
+import { MOUNT_MAX_SPEED, decodeMount } from '../../shared/mount.ts';
 
 export const LIMITS = {
   maxMessageBytes: 4096,
@@ -10,6 +11,7 @@ export const LIMITS = {
   minY: -1_000,
   maxY: 5_000,
   maxSpeed: 60,         // m/s
+  mountMaxSpeed: MOUNT_MAX_SPEED, // m/s while the report says the player rides the bear (shared/mount.ts)
   speedSlack: 5,        // metres of tolerance for jitter / batching
   chatBurst: 5,
   chatWindowMs: 5_000,
@@ -106,8 +108,15 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
     if (Math.hypot(gx - x, gy - y, gz - z) > LIMITS.grappleMax) return 'state: grapple anchor out of range';
     if (interior === null) g = [gx, gy, gz]; // a line indoors is dropped, not an error
   }
+  // riding the bear (display only): 1 + variant; anything else is a bad frame; indoors it is dropped
+  let mnt: number | undefined;
+  if (m.m !== undefined && m.m !== null && m.m !== 0) {
+    if (decodeMount(m.m) === null) return 'state: bad m';
+    if (interior === null) mnt = m.m as number;
+  }
   return {
     ...(cos ? { cos } : {}),
+    ...(mnt ? { m: mnt } : {}),
     ...(g ? { g } : {}),
     // explicit teleport (map teleport, test helpers): relocation.ts rule (c); anything truthy-looking else is ignored
     ...(m.tp === 1 || m.tp === true ? { tp: 1 as const } : {}),
@@ -162,17 +171,27 @@ export function parseC2S(raw: string): ParseResult {
 }
 
 /**
- * Speed sanity: true when moving prev -> next in dtMs would exceed 60 m/s (plus a small slack).
- * Zone or interior changes are legitimate teleports (bus ride, entering/leaving a building).
+ * Speed cap by state (m/s): riding the bear on both ends of the move (PlayerState.m) -> mountMaxSpeed, else maxSpeed.
+ * A move that starts or ends on foot (mounting, the rider leaping off into a swing) gets the on-foot / swing cap, so
+ * the mount flag can only ever make the check stricter — it never raises the limit.
+ */
+export function speedCap(prev: Pick<PlayerState, 'm'>, next: Pick<PlayerState, 'm'>): number {
+  return decodeMount(prev.m) !== null && decodeMount(next.m) !== null ? Math.min(LIMITS.maxSpeed, LIMITS.mountMaxSpeed) : LIMITS.maxSpeed;
+}
+
+/**
+ * Speed sanity: true when moving prev -> next in dtMs would exceed the state's speed cap (speedCap: 60 m/s on foot /
+ * swinging, 42 m/s riding the bear) plus a small slack. Zone or interior changes are legitimate teleports (bus ride,
+ * entering/leaving a building).
  */
 export function isTeleport(
-  prev: Pick<PlayerState, 'zone' | 'interior' | 'p'>,
-  next: Pick<PlayerState, 'zone' | 'interior' | 'p'>,
+  prev: Pick<PlayerState, 'zone' | 'interior' | 'p' | 'm'>,
+  next: Pick<PlayerState, 'zone' | 'interior' | 'p' | 'm'>,
   dtMs: number,
 ): boolean {
   if (prev.zone !== next.zone || prev.interior !== next.interior) return false;
   const d = Math.hypot(next.p[0] - prev.p[0], next.p[1] - prev.p[1], next.p[2] - prev.p[2]);
-  return d > (LIMITS.maxSpeed * Math.max(0, dtMs)) / 1000 + LIMITS.speedSlack;
+  return d > (speedCap(prev, next) * Math.max(0, dtMs)) / 1000 + LIMITS.speedSlack;
 }
 
 /** Sliding-window rate limiter; the caller supplies the clock. `max` must be finite (it sizes the ring buffer). */

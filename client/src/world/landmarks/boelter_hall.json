@@ -1,0 +1,15 @@
+{
+  "slug": "boelter_hall",
+  "name": "Boelter Hall",
+  "zone": "ucla",
+  "buildingId": "relation/6287582",
+  "url": "models/boelter_hall.glb",
+  "solids": [
+    [82.0, 85.7, 279.2, 282.5, 0.9],
+    [94.8, 98.5, 279.2, 282.5, 0.9],
+    [98.0, 101.7, 279.2, 282.5, 0.9],
+    [110.8, 114.5, 279.2, 282.5, 0.9]
+  ],
+  "ramps": [],
+  "stats": {"triangles": 8537, "glb_mb": 1.02}
+}

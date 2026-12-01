@@ -1,0 +1,10 @@
+{
+  "slug": "wasserman_building",
+  "name": "Wasserman Building",
+  "zone": "ucla",
+  "buildingId": "way/422876545",
+  "url": "models/wasserman_building.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 6168, "glb_mb": 0.78}
+}

@@ -1,0 +1,61 @@
+{
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/UCLA_School_of_Nursing",
+   "title": "UCLA_School_of_Nursing"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105031822",
+   "title": "Q105031822"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Opened 1981, houses School of Nursing; 700 Tiverton Ave",
+   "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Nursing"
+  },
+  {
+   "claim": "15 floors, 198.81 ft, architect Rochlin & Baran",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105031822"
+  }
+ ],
+ "osm": "way/184480980",
+ "architect": "Rochlin & Baran",
+ "year": "1981 (opened April 9, 1981)",
+ "floors": "15 (Wikidata)",
+ "height": "Wikidata 198.81 ft (60.6 m); lidar roof 64.0 m",
+ "materials": [
+  "dark red-brown brick",
+  "dark glass",
+  "sloped glass spandrel bands"
+ ],
+ "colours": [
+  "purple-brown brick",
+  "near-black glass"
+ ],
+ "defining_features": [
+  "brick-clad corner piers/notched corners",
+  "full-width dark glass bands with inclined spandrels on every floor",
+  "brick entrance stair on the south"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/factor_health_sciences_building/UCLA_School_of_Nursing_Factor_Building_with_person_at_door.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Rgale417",
+   "whatItShows": "south entrance: dark brick pier, inclined dark-glass bands per floor, brick stair"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   183.4,
+   -469.6
+  ],
+  "game_xz": [
+   183.4,
+   469.6
+  ]
+ },
+ "confidence": "fair",
+ "lidar": "data/procgen/massing (read only) used for every height"
+}

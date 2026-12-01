@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { DormInteriorScene, FIXTURE_DORMS, generateDormBuilding, plaqueText } from '../../src/dorms/index.ts';
+import { DormInteriorScene, FIXTURE_DORMS, generateDormBuilding, plaqueText, setDormDaylight } from '../../src/dorms/index.ts';
 import type { DormInteractable, DormLayout, DormSceneDeps } from '../../src/dorms/index.ts';
 
 function rig(layout: DormLayout, extra: Partial<DormSceneDeps> = {}) {
@@ -31,7 +31,7 @@ describe('DormInteriorScene', () => {
     expect(log.floors).toEqual([0]);
     expect(items.size).toBe(0);                       // nothing registered before enter()
     scene.enter('exterior:ucla');
-    expect([...items.values()].map((i) => i.kind).sort()).toEqual(['dorm:elevator', 'dorm:exit', 'dorm:plaque', 'dorm:stairs', 'dorm:stairs']);
+    expect([...items.values()].map((i) => i.kind).sort()).toEqual(['dorm:elevator', 'dorm:exit', 'dorm:plaque', 'dorm:stairs', 'dorm:stairs', ...(classic.floors[0].rooms.some((r) => r.kind === 'dining') ? ['dorm:venue'] : [])].sort());
     expect([...items.values()].every((i) => i.owner === scene.id)).toBe(true);
     scene.exit('exterior:ucla');
     expect(items.size).toBe(0);
@@ -132,5 +132,28 @@ describe('DormInteriorScene', () => {
     expect(scene.current!.ceiling.visible).toBe(false);
     scene.dispose();
     expect(scene.current).toBeNull();
+  });
+
+  it('follows the time of day: deps.daylight (polled in update) or setDormDaylight; light count never changes', () => {
+    const cam = new THREE.PerspectiveCamera();
+    let k = 1;
+    const a = rig(classic, { daylight: () => k });
+    const lights = (sc: DormInteriorScene): THREE.Light[] => sc.current!.lights;
+    const n = lights(a.scene).length, dayHemi = lights(a.scene)[0].intensity;
+    k = 0; a.scene.update(0.016, cam, 0, 0);
+    expect(lights(a.scene)[0].intensity).toBeLessThan(dayHemi);
+    expect(lights(a.scene).length).toBe(n);
+    expect(a.scene.daylight).toBe(0);
+    a.scene.setFloor(1, null, false);                       // a new floor starts at the current time of day
+    expect(lights(a.scene)[0].intensity).toBeLessThan(dayHemi);
+    a.scene.dispose();
+    const b = rig(classic);
+    const day = lights(b.scene)[0].intensity;
+    setDormDaylight(0);
+    expect(lights(b.scene)[0].intensity).toBeLessThan(day);
+    setDormDaylight(NaN);                                   // garbage = back to the default (full day)
+    expect(lights(b.scene)[0].intensity).toBeCloseTo(day, 6);
+    setDormDaylight(1);
+    b.scene.dispose();
   });
 });

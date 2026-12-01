@@ -1,0 +1,20 @@
+{
+ "chapter": "Kappa Delta",
+ "letters": "ΚΔ",
+ "osm": "way/422242496",
+ "address": "800 [Hilgard Avenue] (OSM housenumber only)",
+ "facts": [
+  {
+   "text": "OSM way/422242496: addr:housenumber=800, start_date=1932",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1950: 'Kappa Delta's newly decorated house'.",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 306: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=306"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

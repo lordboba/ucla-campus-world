@@ -1,0 +1,60 @@
+{
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/UCLA_School_of_Dentistry",
+   "title": "UCLA_School_of_Dentistry"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "The School of Dentistry is located in the Center for Health Sciences building",
+   "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Dentistry"
+  }
+ ],
+ "osm": "way/230758455",
+ "architect": "unknown (CHS vocabulary, Becket era)",
+ "year": "unknown (1960s, part of CHS)",
+ "floors": "8 levels incl. ground (lidar 30.1 m, setback top 34.3 m); OSM levels=3 is wrong",
+ "height": "30.1 m (lidar), 34.3 m top",
+ "materials": [
+  "orange-red brick",
+  "cream concrete piers",
+  "perforated metal sunshade hoods"
+ ],
+ "colours": [
+  "orange brick",
+  "cream",
+  "light grey grilles"
+ ],
+ "defining_features": [
+  "brick spandrels between slender cream piers",
+  "tilted grille hoods over every window band",
+  "glazed ground floor"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/school_of_dentistry/UCLA_School_of_Dentistry.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "DocFreeman24",
+   "whatItShows": "Tiverton drive between Dentistry (right, 8 levels with drive-through) and the Dentistry Clinics wing (left, = Clinical Research footprint): slender cream piers, orange brick spandrels, tilted perforated-metal sunshade hoods over every window band"
+  },
+  {
+   "file": "data/raw/arch/school_of_dentistry/Outside_of_the_UCLA_School_of_Dentistry_-_Photo_credit_Christelle_Nahas.jpg",
+   "licence": "CC BY-SA 2.5",
+   "author": "Christelle Nahas",
+   "whatItShows": "Dentistry Clinics wing close-up: piers, brick, grille hoods, recessed glazed ground floor; dark granite-clad block at the corner entrance"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   180.6,
+   -508.3
+  ],
+  "game_xz": [
+   180.6,
+   508.3
+  ]
+ },
+ "confidence": "fair",
+ "lidar": "data/procgen/massing (read only) used for every height"
+}

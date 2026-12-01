@@ -1,0 +1,13 @@
+{
+  "slug": "kappa_delta",
+  "name": "Kappa Delta",
+  "zone": "ucla",
+  "buildingId": "way/422242496",
+  "url": "models/kappa_delta.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 422.85, "x1": 425.01, "z0": 501.2, "z1": 503.2, "axis": "z", "a0": 502.7, "a1": 501.7, "h0": 0.0, "h1": 0.0},
+    {"x0": 423.52, "x1": 426.43, "z0": 499.07, "z1": 502.2, "axis": "z", "a0": 501.7, "a1": 499.57, "h0": 0.0, "h1": -1.385}
+  ],
+  "stats": {"triangles": 1752, "glb_mb": 0.27}
+}

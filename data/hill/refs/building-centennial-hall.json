@@ -1,0 +1,72 @@
+{
+  "id": "centennial-hall",
+  "name": "Centennial Hall",
+  "hallType": "deluxe-hall",
+  "complex": null,
+  "roomTypes": [
+    "deluxe-double",
+    "deluxe-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Rieber Hall front desk",
+    "deskLocation": "ground floor of Rieber Hall",
+    "note": "Rieber Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "olympic-centennial",
+    "page": "https://reslife.ucla.edu/on-campus/centennial-hall",
+    "estimate": false
+  },
+  "yearOpened": 2021,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 9,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "265 De Neve Drive; twin of Olympic Hall on the former Lot 15 between Saxon and Hitch",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Centennial Hall named for UCLA's centennial, completed 2021, deluxe triple and double rooms.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Makerspace is located between Olympic and Centennial.",
+      "source": "https://newsroom.ucla.edu/stories/where-ideas-take-form-inside-the-ucla-makerspace",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Hall acts as Olympic and Centennial's front desk.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floors (assumed = Olympic 9)",
+    "floor plan"
+  ]
+}

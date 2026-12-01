@@ -1,0 +1,56 @@
+{
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Semel_Institute_for_Neuroscience_and_Human_Behavior",
+      "title": "Wikipedia: Semel Institute"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q7449197",
+      "title": "Wikidata: Semel Institute"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/44669501",
+      "title": "OSM way 44669501 (10 levels)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "The UCLA Neuropsychiatric Institute and Hospital opened in 1961",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Semel_Institute_for_Neuroscience_and_Human_Behavior"
+    },
+    {
+      "claim": "Coordinates 34.06577, -118.4448 match the footprint",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q7449197"
+    }
+  ],
+  "architect": null,
+  "year": 1961,
+  "floors": "11 (lidar height / estimated storey)",
+  "height": "slab roof 45.7 m, wings 40.9 m, penthouse 50.4 m, podium 2.7 m, SE block 6.9 m (lidar)",
+  "materials": [
+    "warm beige precast frame (assumed)",
+    "dark recessed glass (assumed)"
+  ],
+  "colours": [],
+  "defining_features": [
+    "long east-west tower slab",
+    "north wing joining the Brain Research Institute",
+    "planted one-storey podium on the south-west"
+  ],
+  "photoRefs": [],
+  "placement": {
+    "blender_xy": [
+      -51.9,
+      -576.6
+    ],
+    "game_xz": [
+      -51.9,
+      576.6
+    ]
+  },
+  "confidence": "poor",
+  "estimated": [
+    "facade (no photograph available)",
+    "storey heights"
+  ]
+}

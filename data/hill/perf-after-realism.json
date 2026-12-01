@@ -1,0 +1,1431 @@
+{
+  "label": "after-realism",
+  "date": "2026-12-01T06:11:26.093Z",
+  "base": "http://127.0.0.1:8797",
+  "renderer": "software WebGL (SwiftShader), headless Chromium",
+  "bundle": {
+    "dist": "/home/user/ucla-campus-world/client/dist",
+    "chunks": [
+      {
+        "file": "assets/index-XM-48pLk.js",
+        "bytes": 2484527,
+        "gzip": 834737,
+        "brotli": 676952,
+        "initial": true,
+        "dorms": true
+      },
+      {
+        "file": "assets/rose_bowl-DmEezc9M.js",
+        "bytes": 1106248,
+        "gzip": 144841,
+        "brotli": 98531,
+        "initial": false,
+        "dorms": false
+      },
+      {
+        "file": "assets/dining-B1iur639.js",
+        "bytes": 61944,
+        "gzip": 24047,
+        "brotli": 21186,
+        "initial": false,
+        "dorms": false
+      },
+      {
+        "file": "assets/index-sSCC-W62.css",
+        "bytes": 32430,
+        "gzip": 7060,
+        "brotli": 6320,
+        "initial": true,
+        "dorms": false
+      },
+      {
+        "file": "assets/fixtures-DpQWRTWl.js",
+        "bytes": 1903,
+        "gzip": 1048,
+        "brotli": 923,
+        "initial": false,
+        "dorms": false
+      }
+    ],
+    "initialJs": {
+      "files": [
+        "assets/index-XM-48pLk.js"
+      ],
+      "bytes": 2484527,
+      "gzip": 834737,
+      "brotli": 676952
+    },
+    "dormsChunk": [
+      "assets/index-XM-48pLk.js"
+    ]
+  },
+  "presets": {
+    "phone": {
+      "preset": "phone",
+      "settings": {
+        "preset": "phone",
+        "pixelRatioMax": 1,
+        "shadows": 0,
+        "post": false,
+        "dynamicResolution": false
+      },
+      "viewport": "640x400",
+      "res": 1,
+      "loadMs": 23384,
+      "outdoor": {
+        "info": {
+          "calls": 198,
+          "triangles": 338370,
+          "geometries": 469,
+          "textures": 97,
+          "programs": 42
+        },
+        "frame": {
+          "n": 10,
+          "mean": 328.9,
+          "p50": 332.8,
+          "p95": 361.2,
+          "max": 361.2,
+          "fps": 3
+        }
+      },
+      "baseline": {
+        "heap": {
+          "usedMB": 49.2,
+          "totalMB": 50.3,
+          "performanceMemoryMB": 202.9
+        },
+        "info": {
+          "calls": 198,
+          "triangles": 338370,
+          "geometries": 469,
+          "textures": 97,
+          "programs": 42
+        }
+      },
+      "dorms": {
+        "dykstra-hall": {
+          "enter": {
+            "ret": true,
+            "syncMs": 163.2,
+            "toFramesMs": 749.1,
+            "info": {
+              "calls": 5,
+              "triangles": 66118,
+              "geometries": 474,
+              "textures": 98,
+              "programs": 54
+            },
+            "cold": true
+          },
+          "state": {
+            "floors": 10,
+            "roomsOnFloor": 40,
+            "unitsOnFloor": 30,
+            "width": 76,
+            "depth": 12.6,
+            "meshes": 5
+          },
+          "lobby": {
+            "frame": {
+              "n": 107,
+              "mean": 28.3,
+              "p50": 27,
+              "p95": 35.2,
+              "max": 40.9,
+              "fps": 35.4
+            },
+            "info": {
+              "calls": 5,
+              "triangles": 66118,
+              "geometries": 474,
+              "textures": 98,
+              "programs": 54
+            },
+            "heap": {
+              "usedMB": 52.4,
+              "totalMB": 54.2,
+              "performanceMemoryMB": 212.6
+            }
+          },
+          "reenter": {
+            "ret": true,
+            "syncMs": 45.7,
+            "toFramesMs": 666.3,
+            "info": {
+              "calls": 5,
+              "triangles": 66118,
+              "geometries": 544,
+              "textures": 125,
+              "programs": 54
+            }
+          },
+          "corridor": {
+            "floorIndex": 1,
+            "roomId": "f2.corridor",
+            "kind": "corridor",
+            "floorChange": {
+              "syncMs": 26.4,
+              "toFramesMs": 316.7
+            },
+            "frame": {
+              "n": 74,
+              "mean": 40.9,
+              "p50": 40.1,
+              "p95": 48.2,
+              "max": 59.2,
+              "fps": 24.4
+            },
+            "info": {
+              "calls": 21,
+              "triangles": 70638,
+              "geometries": 544,
+              "textures": 125,
+              "programs": 54
+            }
+          },
+          "walk": {
+            "floorIndex": 1,
+            "roomsOnFloor": 42,
+            "visited": 16,
+            "frame": {
+              "n": 48,
+              "mean": 35.1,
+              "p50": 35,
+              "p95": 44.5,
+              "max": 50.4,
+              "fps": 28.5
+            },
+            "teleportSyncMs": {
+              "n": 16,
+              "mean": 0.3,
+              "p50": 0.2,
+              "p95": 0.6,
+              "max": 0.6,
+              "fps": 3902.4
+            },
+            "calls": {
+              "min": 21,
+              "max": 21
+            },
+            "triangles": {
+              "min": 70638,
+              "max": 70638
+            }
+          },
+          "enterRoom": [
+            {
+              "fromFloor": 1,
+              "toFloor": 9,
+              "room": "1001",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 21.9,
+              "toFramesMs": 209.9,
+              "calls": 21,
+              "triangles": 71192
+            },
+            {
+              "fromFloor": 9,
+              "toFloor": 5,
+              "room": "601",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 24.1,
+              "toFramesMs": 210.9,
+              "calls": 21,
+              "triangles": 71194
+            },
+            {
+              "fromFloor": 5,
+              "toFloor": 0,
+              "room": "101",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 26.4,
+              "toFramesMs": 215.2,
+              "calls": 21,
+              "triangles": 66780
+            },
+            {
+              "fromFloor": 0,
+              "toFloor": 2,
+              "room": "301",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 23.9,
+              "toFramesMs": 203.6,
+              "calls": 21,
+              "triangles": 71234
+            }
+          ],
+          "floorChange": {
+            "n": 8,
+            "syncMs": {
+              "n": 8,
+              "mean": 20.5,
+              "p50": 20.6,
+              "p95": 26.4,
+              "max": 26.4,
+              "fps": 48.9
+            },
+            "toFramesMs": {
+              "n": 8,
+              "mean": 187.5,
+              "p50": 187.5,
+              "p95": 202.5,
+              "max": 202.5,
+              "fps": 5.3
+            },
+            "allOk": true
+          },
+          "heapInside": {
+            "usedMB": 53.6,
+            "totalMB": 54.9,
+            "performanceMemoryMB": 212.4
+          },
+          "infoInside": {
+            "calls": 21,
+            "triangles": 71234,
+            "geometries": 544,
+            "textures": 125,
+            "programs": 54
+          }
+        },
+        "rieber-terrace": {
+          "enter": {
+            "ret": true,
+            "syncMs": 119.9,
+            "toFramesMs": 805.4,
+            "info": {
+              "calls": 5,
+              "triangles": 64762,
+              "geometries": 544,
+              "textures": 125,
+              "programs": 52
+            },
+            "cold": false
+          },
+          "state": {
+            "floors": 9,
+            "roomsOnFloor": 65,
+            "unitsOnFloor": 25,
+            "width": 76,
+            "depth": 18,
+            "meshes": 5
+          },
+          "lobby": {
+            "frame": {
+              "n": 94,
+              "mean": 32.2,
+              "p50": 29.6,
+              "p95": 40.9,
+              "max": 157,
+              "fps": 31.1
+            },
+            "info": {
+              "calls": 5,
+              "triangles": 64762,
+              "geometries": 544,
+              "textures": 125,
+              "programs": 52
+            },
+            "heap": {
+              "usedMB": 55.4,
+              "totalMB": 57.3,
+              "performanceMemoryMB": 213.7
+            }
+          },
+          "reenter": {
+            "ret": true,
+            "syncMs": 39.5,
+            "toFramesMs": 589.6,
+            "info": {
+              "calls": 5,
+              "triangles": 64762,
+              "geometries": 557,
+              "textures": 143,
+              "programs": 52
+            }
+          },
+          "corridor": {
+            "floorIndex": 1,
+            "roomId": "f2.corridor",
+            "kind": "corridor",
+            "floorChange": {
+              "syncMs": 22.6,
+              "toFramesMs": 220.8
+            },
+            "frame": {
+              "n": 72,
+              "mean": 42.1,
+              "p50": 41.2,
+              "p95": 53.4,
+              "max": 58.9,
+              "fps": 23.7
+            },
+            "info": {
+              "calls": 21,
+              "triangles": 77934,
+              "geometries": 557,
+              "textures": 143,
+              "programs": 52
+            }
+          },
+          "walk": {
+            "floorIndex": 1,
+            "roomsOnFloor": 78,
+            "visited": 16,
+            "frame": {
+              "n": 48,
+              "mean": 35.8,
+              "p50": 33.8,
+              "p95": 49.2,
+              "max": 51.8,
+              "fps": 27.9
+            },
+            "teleportSyncMs": {
+              "n": 16,
+              "mean": 0.2,
+              "p50": 0.2,
+              "p95": 0.4,
+              "max": 0.4,
+              "fps": 5714.3
+            },
+            "calls": {
+              "min": 21,
+              "max": 21
+            },
+            "triangles": {
+              "min": 77934,
+              "max": 77934
+            }
+          },
+          "enterRoom": [
+            {
+              "fromFloor": 1,
+              "toFloor": 8,
+              "room": "901",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 36.5,
+              "toFramesMs": 225.5,
+              "calls": 21,
+              "triangles": 80436
+            },
+            {
+              "fromFloor": 8,
+              "toFloor": 4,
+              "room": "501",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 21,
+              "toFramesMs": 192.6,
+              "calls": 21,
+              "triangles": 77662
+            },
+            {
+              "fromFloor": 4,
+              "toFloor": 0,
+              "room": "101",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 16.8,
+              "toFramesMs": 196.2,
+              "calls": 21,
+              "triangles": 65424
+            },
+            {
+              "fromFloor": 0,
+              "toFloor": 2,
+              "room": "301",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 29.5,
+              "toFramesMs": 203.3,
+              "calls": 21,
+              "triangles": 76570
+            }
+          ],
+          "floorChange": {
+            "n": 8,
+            "syncMs": {
+              "n": 8,
+              "mean": 23.2,
+              "p50": 23.7,
+              "p95": 31.8,
+              "max": 31.8,
+              "fps": 43.1
+            },
+            "toFramesMs": {
+              "n": 8,
+              "mean": 194.8,
+              "p50": 196.7,
+              "p95": 218.2,
+              "max": 218.2,
+              "fps": 5.1
+            },
+            "allOk": true
+          },
+          "heapInside": {
+            "usedMB": 56.7,
+            "totalMB": 58.2,
+            "performanceMemoryMB": 216.1
+          },
+          "infoInside": {
+            "calls": 21,
+            "triangles": 77662,
+            "geometries": 557,
+            "textures": 143,
+            "programs": 52
+          }
+        },
+        "hitch-suites": {
+          "enter": {
+            "ret": true,
+            "syncMs": 56.3,
+            "toFramesMs": 597.3,
+            "info": {
+              "calls": 5,
+              "triangles": 47658,
+              "geometries": 557,
+              "textures": 143,
+              "programs": 52
+            },
+            "cold": false
+          },
+          "state": {
+            "floors": 3,
+            "roomsOnFloor": 34,
+            "unitsOnFloor": 7,
+            "width": 62.1,
+            "depth": 12.4,
+            "meshes": 5
+          },
+          "lobby": {
+            "frame": {
+              "n": 135,
+              "mean": 22.3,
+              "p50": 22,
+              "p95": 27.3,
+              "max": 31.3,
+              "fps": 44.8
+            },
+            "info": {
+              "calls": 5,
+              "triangles": 47658,
+              "geometries": 557,
+              "textures": 143,
+              "programs": 52
+            },
+            "heap": {
+              "usedMB": 55,
+              "totalMB": 56.6,
+              "performanceMemoryMB": 211.7
+            }
+          },
+          "reenter": {
+            "ret": true,
+            "syncMs": 30.6,
+            "toFramesMs": 594.2,
+            "info": {
+              "calls": 5,
+              "triangles": 47658,
+              "geometries": 561,
+              "textures": 148,
+              "programs": 53
+            }
+          },
+          "corridor": {
+            "floorIndex": 1,
+            "roomId": "f2.walkway",
+            "kind": "gallery",
+            "floorChange": {
+              "syncMs": 15.4,
+              "toFramesMs": 173.3
+            },
+            "frame": {
+              "n": 91,
+              "mean": 33.2,
+              "p50": 32.8,
+              "p95": 38.8,
+              "max": 59.2,
+              "fps": 30.1
+            },
+            "info": {
+              "calls": 22,
+              "triangles": 53044,
+              "geometries": 561,
+              "textures": 149,
+              "programs": 53
+            }
+          },
+          "walk": {
+            "floorIndex": 1,
+            "roomsOnFloor": 36,
+            "visited": 16,
+            "frame": {
+              "n": 48,
+              "mean": 38.1,
+              "p50": 37.2,
+              "p95": 43,
+              "max": 85.8,
+              "fps": 26.2
+            },
+            "teleportSyncMs": {
+              "n": 16,
+              "mean": 0.2,
+              "p50": 0.2,
+              "p95": 0.8,
+              "max": 0.8,
+              "fps": 4705.9
+            },
+            "calls": {
+              "min": 21,
+              "max": 22
+            },
+            "triangles": {
+              "min": 53042,
+              "max": 53044
+            }
+          },
+          "enterRoom": [
+            {
+              "fromFloor": 1,
+              "toFloor": 2,
+              "room": "301",
+              "kind": "living",
+              "ok": true,
+              "syncMs": 20.3,
+              "toFramesMs": 178.2,
+              "calls": 21,
+              "triangles": 52954
+            },
+            {
+              "fromFloor": 2,
+              "toFloor": 1,
+              "room": "201",
+              "kind": "living",
+              "ok": true,
+              "syncMs": 18.6,
+              "toFramesMs": 179.3,
+              "calls": 21,
+              "triangles": 53042
+            },
+            {
+              "fromFloor": 1,
+              "toFloor": 0,
+              "room": "101",
+              "kind": "living",
+              "ok": true,
+              "syncMs": 18.6,
+              "toFramesMs": 206.9,
+              "calls": 21,
+              "triangles": 48320
+            }
+          ],
+          "floorChange": {
+            "n": 1,
+            "syncMs": {
+              "n": 1,
+              "mean": 16.6,
+              "p50": 16.6,
+              "p95": 16.6,
+              "max": 16.6,
+              "fps": 60.2
+            },
+            "toFramesMs": {
+              "n": 1,
+              "mean": 183.5,
+              "p50": 183.5,
+              "p95": 183.5,
+              "max": 183.5,
+              "fps": 5.4
+            },
+            "allOk": true
+          },
+          "heapInside": {
+            "usedMB": 55.4,
+            "totalMB": 56.8,
+            "performanceMemoryMB": 212.5
+          },
+          "infoInside": {
+            "calls": 22,
+            "triangles": 53044,
+            "geometries": 561,
+            "textures": 149,
+            "programs": 53
+          }
+        }
+      },
+      "cycles": {
+        "dorm": "dykstra-hall",
+        "n": 30,
+        "roundTripMs": {
+          "n": 30,
+          "mean": 1229.9,
+          "p50": 1229,
+          "p95": 1343.6,
+          "max": 1372.1,
+          "fps": 0.8
+        },
+        "baseline": {
+          "heap": {
+            "usedMB": 49.2,
+            "totalMB": 50.3,
+            "performanceMemoryMB": 202.9
+          },
+          "info": {
+            "calls": 198,
+            "triangles": 338370,
+            "geometries": 469,
+            "textures": 97,
+            "programs": 42
+          }
+        },
+        "beforeCycles": {
+          "heap": {
+            "usedMB": 54.4,
+            "totalMB": 55.8,
+            "performanceMemoryMB": 208.3
+          },
+          "info": {
+            "calls": 198,
+            "triangles": 338357,
+            "geometries": 567,
+            "textures": 164,
+            "programs": 50
+          }
+        },
+        "after": {
+          "heap": {
+            "usedMB": 55,
+            "totalMB": 56.5,
+            "performanceMemoryMB": 208.8
+          },
+          "info": {
+            "calls": 198,
+            "triangles": 338357,
+            "geometries": 589,
+            "textures": 193,
+            "programs": 52
+          }
+        },
+        "deltaVsBaseline": {
+          "heap": {
+            "usedMB": 5.8,
+            "totalMB": 6.2,
+            "performanceMemoryMB": 5.9
+          },
+          "info": {
+            "calls": 0,
+            "triangles": -13,
+            "geometries": 120,
+            "textures": 96,
+            "programs": 10
+          }
+        },
+        "deltaVsBeforeCycles": {
+          "heap": {
+            "usedMB": 0.6,
+            "totalMB": 0.7,
+            "performanceMemoryMB": 0.5
+          },
+          "info": {
+            "calls": 0,
+            "triangles": 0,
+            "geometries": 22,
+            "textures": 29,
+            "programs": 2
+          }
+        }
+      },
+      "errors": []
+    },
+    "laptop": {
+      "preset": "laptop",
+      "settings": {
+        "preset": "laptop",
+        "pixelRatioMax": 1,
+        "shadows": 1,
+        "post": true,
+        "dynamicResolution": false
+      },
+      "viewport": "640x400",
+      "res": 1,
+      "loadMs": 62692,
+      "outdoor": {
+        "info": {
+          "calls": 371,
+          "triangles": 914819,
+          "geometries": 618,
+          "textures": 127,
+          "programs": 69
+        },
+        "frame": {
+          "n": 2,
+          "mean": 1523.3,
+          "p50": 1563.2,
+          "p95": 1563.2,
+          "max": 1563.2,
+          "fps": 0.7
+        }
+      },
+      "baseline": {
+        "heap": {
+          "usedMB": 58.2,
+          "totalMB": 59.3,
+          "performanceMemoryMB": 226.9
+        },
+        "info": {
+          "calls": 371,
+          "triangles": 914819,
+          "geometries": 618,
+          "textures": 127,
+          "programs": 69
+        }
+      },
+      "dorms": {
+        "dykstra-hall": {
+          "enter": {
+            "ret": true,
+            "syncMs": 116.1,
+            "toFramesMs": 2087.5,
+            "info": {
+              "calls": 28,
+              "triangles": 84422,
+              "geometries": 632,
+              "textures": 128,
+              "programs": 87
+            },
+            "cold": true
+          },
+          "state": {
+            "floors": 10,
+            "roomsOnFloor": 40,
+            "unitsOnFloor": 30,
+            "width": 76,
+            "depth": 12.6,
+            "meshes": 14
+          },
+          "lobby": {
+            "frame": {
+              "n": 35,
+              "mean": 86.4,
+              "p50": 87.6,
+              "p95": 105.3,
+              "max": 105.9,
+              "fps": 11.6
+            },
+            "info": {
+              "calls": 28,
+              "triangles": 84422,
+              "geometries": 632,
+              "textures": 128,
+              "programs": 87
+            },
+            "heap": {
+              "usedMB": 62.4,
+              "totalMB": 64.1,
+              "performanceMemoryMB": 235.3
+            }
+          },
+          "reenter": {
+            "ret": true,
+            "syncMs": 39.4,
+            "toFramesMs": 2494.3,
+            "info": {
+              "calls": 28,
+              "triangles": 84422,
+              "geometries": 862,
+              "textures": 201,
+              "programs": 87
+            }
+          },
+          "corridor": {
+            "floorIndex": 1,
+            "roomId": "f2.corridor",
+            "kind": "corridor",
+            "floorChange": {
+              "syncMs": 23.3,
+              "toFramesMs": 510.4
+            },
+            "frame": {
+              "n": 30,
+              "mean": 102.3,
+              "p50": 103.8,
+              "p95": 113.4,
+              "max": 114,
+              "fps": 9.8
+            },
+            "info": {
+              "calls": 44,
+              "triangles": 90710,
+              "geometries": 862,
+              "textures": 201,
+              "programs": 89
+            }
+          },
+          "walk": {
+            "floorIndex": 1,
+            "roomsOnFloor": 42,
+            "visited": 16,
+            "frame": {
+              "n": 48,
+              "mean": 92.7,
+              "p50": 93.3,
+              "p95": 109.8,
+              "max": 118.1,
+              "fps": 10.8
+            },
+            "teleportSyncMs": {
+              "n": 16,
+              "mean": 0.2,
+              "p50": 0.2,
+              "p95": 0.5,
+              "max": 0.5,
+              "fps": 4571.4
+            },
+            "calls": {
+              "min": 44,
+              "max": 44
+            },
+            "triangles": {
+              "min": 90710,
+              "max": 90710
+            }
+          },
+          "enterRoom": [
+            {
+              "fromFloor": 1,
+              "toFloor": 9,
+              "room": "1001",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 22.9,
+              "toFramesMs": 350.7,
+              "calls": 44,
+              "triangles": 90966
+            },
+            {
+              "fromFloor": 9,
+              "toFloor": 5,
+              "room": "601",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 22.1,
+              "toFramesMs": 358.7,
+              "calls": 44,
+              "triangles": 91046
+            },
+            {
+              "fromFloor": 5,
+              "toFloor": 0,
+              "room": "101",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 27.4,
+              "toFramesMs": 351.6,
+              "calls": 44,
+              "triangles": 85084
+            },
+            {
+              "fromFloor": 0,
+              "toFloor": 2,
+              "room": "301",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 19.2,
+              "toFramesMs": 298.6,
+              "calls": 44,
+              "triangles": 90340
+            }
+          ],
+          "floorChange": {
+            "n": 8,
+            "syncMs": {
+              "n": 8,
+              "mean": 19.9,
+              "p50": 20.2,
+              "p95": 24.2,
+              "max": 24.2,
+              "fps": 50.2
+            },
+            "toFramesMs": {
+              "n": 8,
+              "mean": 313.3,
+              "p50": 316.3,
+              "p95": 335,
+              "max": 335,
+              "fps": 3.2
+            },
+            "allOk": true
+          },
+          "heapInside": {
+            "usedMB": 64.1,
+            "totalMB": 65.4,
+            "performanceMemoryMB": 235.5
+          },
+          "infoInside": {
+            "calls": 44,
+            "triangles": 90340,
+            "geometries": 862,
+            "textures": 201,
+            "programs": 89
+          }
+        },
+        "rieber-terrace": {
+          "enter": {
+            "ret": true,
+            "syncMs": 97.2,
+            "toFramesMs": 2610.6,
+            "info": {
+              "calls": 30,
+              "triangles": 82532,
+              "geometries": 864,
+              "textures": 201,
+              "programs": 89
+            },
+            "cold": false
+          },
+          "state": {
+            "floors": 9,
+            "roomsOnFloor": 65,
+            "unitsOnFloor": 25,
+            "width": 76,
+            "depth": 18,
+            "meshes": 16
+          },
+          "lobby": {
+            "frame": {
+              "n": 35,
+              "mean": 86.8,
+              "p50": 86.3,
+              "p95": 109.3,
+              "max": 110.3,
+              "fps": 11.5
+            },
+            "info": {
+              "calls": 30,
+              "triangles": 82532,
+              "geometries": 864,
+              "textures": 201,
+              "programs": 89
+            },
+            "heap": {
+              "usedMB": 66.3,
+              "totalMB": 67.7,
+              "performanceMemoryMB": 238.1
+            }
+          },
+          "reenter": {
+            "ret": true,
+            "syncMs": 32.8,
+            "toFramesMs": 2300.3,
+            "info": {
+              "calls": 30,
+              "triangles": 82532,
+              "geometries": 927,
+              "textures": 212,
+              "programs": 89
+            }
+          },
+          "corridor": {
+            "floorIndex": 1,
+            "roomId": "f2.corridor",
+            "kind": "corridor",
+            "floorChange": {
+              "syncMs": 34.3,
+              "toFramesMs": 340.3
+            },
+            "frame": {
+              "n": 29,
+              "mean": 103.7,
+              "p50": 103,
+              "p95": 124.3,
+              "max": 125.3,
+              "fps": 9.6
+            },
+            "info": {
+              "calls": 46,
+              "triangles": 100498,
+              "geometries": 927,
+              "textures": 212,
+              "programs": 87
+            }
+          },
+          "walk": {
+            "floorIndex": 1,
+            "roomsOnFloor": 78,
+            "visited": 16,
+            "frame": {
+              "n": 48,
+              "mean": 87.4,
+              "p50": 84.4,
+              "p95": 117.2,
+              "max": 133.3,
+              "fps": 11.4
+            },
+            "teleportSyncMs": {
+              "n": 16,
+              "mean": 0.2,
+              "p50": 0.2,
+              "p95": 0.2,
+              "max": 0.2,
+              "fps": 6666.7
+            },
+            "calls": {
+              "min": 46,
+              "max": 46
+            },
+            "triangles": {
+              "min": 100498,
+              "max": 100498
+            }
+          },
+          "enterRoom": [
+            {
+              "fromFloor": 1,
+              "toFloor": 8,
+              "room": "901",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 24.3,
+              "toFramesMs": 257.9,
+              "calls": 46,
+              "triangles": 103656
+            },
+            {
+              "fromFloor": 8,
+              "toFloor": 4,
+              "room": "501",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 22.3,
+              "toFramesMs": 258.5,
+              "calls": 46,
+              "triangles": 100380
+            },
+            {
+              "fromFloor": 4,
+              "toFloor": 0,
+              "room": "101",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 20,
+              "toFramesMs": 287.4,
+              "calls": 46,
+              "triangles": 83194
+            },
+            {
+              "fromFloor": 0,
+              "toFloor": 2,
+              "room": "301",
+              "kind": "bedroom",
+              "ok": true,
+              "syncMs": 18.3,
+              "toFramesMs": 318.4,
+              "calls": 46,
+              "triangles": 98408
+            }
+          ],
+          "floorChange": {
+            "n": 8,
+            "syncMs": {
+              "n": 8,
+              "mean": 23.2,
+              "p50": 23.3,
+              "p95": 34.1,
+              "max": 34.1,
+              "fps": 43
+            },
+            "toFramesMs": {
+              "n": 8,
+              "mean": 288,
+              "p50": 290.9,
+              "p95": 313.1,
+              "max": 313.1,
+              "fps": 3.5
+            },
+            "allOk": true
+          },
+          "heapInside": {
+            "usedMB": 67.6,
+            "totalMB": 69.5,
+            "performanceMemoryMB": 239
+          },
+          "infoInside": {
+            "calls": 46,
+            "triangles": 100380,
+            "geometries": 927,
+            "textures": 212,
+            "programs": 87
+          }
+        },
+        "hitch-suites": {
+          "enter": {
+            "ret": true,
+            "syncMs": 51.6,
+            "toFramesMs": 2277.5,
+            "info": {
+              "calls": 24,
+              "triangles": 56290,
+              "geometries": 921,
+              "textures": 212,
+              "programs": 89
+            },
+            "cold": false
+          },
+          "state": {
+            "floors": 3,
+            "roomsOnFloor": 34,
+            "unitsOnFloor": 7,
+            "width": 62.1,
+            "depth": 12.4,
+            "meshes": 10
+          },
+          "lobby": {
+            "frame": {
+              "n": 50,
+              "mean": 60.5,
+              "p50": 59,
+              "p95": 81,
+              "max": 91,
+              "fps": 16.5
+            },
+            "info": {
+              "calls": 24,
+              "triangles": 56290,
+              "geometries": 921,
+              "textures": 212,
+              "programs": 89
+            },
+            "heap": {
+              "usedMB": 65.5,
+              "totalMB": 67.1,
+              "performanceMemoryMB": 235.5
+            }
+          },
+          "reenter": {
+            "ret": true,
+            "syncMs": 28,
+            "toFramesMs": 2369.4,
+            "info": {
+              "calls": 24,
+              "triangles": 56290,
+              "geometries": 922,
+              "textures": 217,
+              "programs": 90
+            }
+          },
+          "corridor": {
+            "floorIndex": 1,
+            "roomId": "f2.walkway",
+            "kind": "gallery",
+            "floorChange": {
+              "syncMs": 16.2,
+              "toFramesMs": 294.1
+            },
+            "frame": {
+              "n": 37,
+              "mean": 83.1,
+              "p50": 81.2,
+              "p95": 96.9,
+              "max": 120.5,
+              "fps": 12
+            },
+            "info": {
+              "calls": 43,
+              "triangles": 62280,
+              "geometries": 924,
+              "textures": 218,
+              "programs": 89
+            }
+          },
+          "walk": {
+            "floorIndex": 1,
+            "roomsOnFloor": 36,
+            "visited": 16,
+            "frame": {
+              "n": 48,
+              "mean": 80.5,
+              "p50": 77.5,
+              "p95": 99.4,
+              "max": 112.3,
+              "fps": 12.4
+            },
+            "teleportSyncMs": {
+              "n": 16,
+              "mean": 0.2,
+              "p50": 0.2,
+              "p95": 0.3,
+              "max": 0.3,
+              "fps": 4848.5
+            },
+            "calls": {
+              "min": 42,
+              "max": 43
+            },
+            "triangles": {
+              "min": 62278,
+              "max": 62280
+            }
+          },
+          "enterRoom": [
+            {
+              "fromFloor": 1,
+              "toFloor": 2,
+              "room": "301",
+              "kind": "living",
+              "ok": true,
+              "syncMs": 15.6,
+              "toFramesMs": 243.7,
+              "calls": 42,
+              "triangles": 62402
+            },
+            {
+              "fromFloor": 2,
+              "toFloor": 1,
+              "room": "201",
+              "kind": "living",
+              "ok": true,
+              "syncMs": 16.3,
+              "toFramesMs": 238.7,
+              "calls": 42,
+              "triangles": 62278
+            },
+            {
+              "fromFloor": 1,
+              "toFloor": 0,
+              "room": "101",
+              "kind": "living",
+              "ok": true,
+              "syncMs": 20.6,
+              "toFramesMs": 264.4,
+              "calls": 40,
+              "triangles": 56952
+            }
+          ],
+          "floorChange": {
+            "n": 1,
+            "syncMs": {
+              "n": 1,
+              "mean": 15.7,
+              "p50": 15.7,
+              "p95": 15.7,
+              "max": 15.7,
+              "fps": 63.7
+            },
+            "toFramesMs": {
+              "n": 1,
+              "mean": 241.3,
+              "p50": 241.3,
+              "p95": 241.3,
+              "max": 241.3,
+              "fps": 4.1
+            },
+            "allOk": true
+          },
+          "heapInside": {
+            "usedMB": 65.7,
+            "totalMB": 67.1,
+            "performanceMemoryMB": 235.7
+          },
+          "infoInside": {
+            "calls": 43,
+            "triangles": 62280,
+            "geometries": 924,
+            "textures": 218,
+            "programs": 89
+          }
+        }
+      },
+      "cycles": {
+        "dorm": "dykstra-hall",
+        "n": 30,
+        "roundTripMs": {
+          "n": 30,
+          "mean": 4401,
+          "p50": 4424.5,
+          "p95": 4718.5,
+          "max": 4783,
+          "fps": 0.2
+        },
+        "baseline": {
+          "heap": {
+            "usedMB": 58.2,
+            "totalMB": 59.3,
+            "performanceMemoryMB": 226.9
+          },
+          "info": {
+            "calls": 371,
+            "triangles": 914819,
+            "geometries": 618,
+            "textures": 127,
+            "programs": 69
+          }
+        },
+        "beforeCycles": {
+          "heap": {
+            "usedMB": 64.1,
+            "totalMB": 65.3,
+            "performanceMemoryMB": 232.9
+          },
+          "info": {
+            "calls": 371,
+            "triangles": 914779,
+            "geometries": 923,
+            "textures": 233,
+            "programs": 83
+          }
+        },
+        "after": {
+          "heap": {
+            "usedMB": 64.3,
+            "totalMB": 66.3,
+            "performanceMemoryMB": 233
+          },
+          "info": {
+            "calls": 371,
+            "triangles": 914779,
+            "geometries": 950,
+            "textures": 276,
+            "programs": 87
+          }
+        },
+        "deltaVsBaseline": {
+          "heap": {
+            "usedMB": 6.1,
+            "totalMB": 7,
+            "performanceMemoryMB": 6.1
+          },
+          "info": {
+            "calls": 0,
+            "triangles": -40,
+            "geometries": 332,
+            "textures": 149,
+            "programs": 18
+          }
+        },
+        "deltaVsBeforeCycles": {
+          "heap": {
+            "usedMB": 0.2,
+            "totalMB": 1,
+            "performanceMemoryMB": 0.1
+          },
+          "info": {
+            "calls": 0,
+            "triangles": 0,
+            "geometries": 27,
+            "textures": 43,
+            "programs": 4
+          }
+        }
+      },
+      "errors": []
+    }
+  },
+  "commit": "364ebd9dad73590531fe6b04744c04f75c005d0e",
+  "dirty": false,
+  "chromium": "158.0.8127.36"
+}

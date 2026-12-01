@@ -1,0 +1,69 @@
+{
+  "sources": [
+    {
+      "url": "https://www.wikidata.org/wiki/Q105695292",
+      "title": "Wikidata: UCLA Geffen Hall"
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/12978307",
+      "title": "OSM relation 12978307 (3 outer rings, height 15, 4 levels)"
+    },
+    {
+      "url": "data/procgen/massing/geffen_hall_12978307*.json",
+      "title": "lidar massing summaries (read only)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Opened 2017",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105695292"
+    },
+    {
+      "claim": "Address 885 Tiverton Drive; coordinates 34.06457, -118.44224, i.e. between the three OSM rings, which sit on the east side of Tiverton Drive north of Le Conte Avenue - the OSM placement is correct",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105695292"
+    },
+    {
+      "claim": "Named for David Geffen (P138)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105695292"
+    }
+  ],
+  "architect": "Mehrdad Yazdani / Yazdani Studio of CannonDesign (from the brief; not verified from a fetched source)",
+  "year": 2017,
+  "floors": "3 above its upper grade (+2 below toward the courtyard)",
+  "height": "roof 13.5 m above its base (lidar)",
+  "materials": [
+    "glass",
+    "white vertical fins",
+    "terracotta-coloured vertical fins",
+    "white slab-edge bands"
+  ],
+  "colours": [
+    "white",
+    "terracotta",
+    "glass"
+  ],
+  "defining_features": [
+    "three parts around a courtyard with a large preserved tree",
+    "screen of vertical fins over glass",
+    "tall west bar on Tiverton Drive",
+    "north block on ground 6.7 m higher than the courtyard"
+  ],
+  "photoRefs": [],
+  "placement": {
+    "blender_xy": [
+      159.9,
+      -700.1
+    ],
+    "game_xz": [
+      159.9,
+      700.1
+    ]
+  },
+  "confidence": "poor",
+  "estimated": [
+    "facade: no photograph of the building could be fetched (Commons has none; Commons geosearch near the site returns only unrelated images); fin pitch, colour mix and ratio are guesses from the description",
+    "storey heights",
+    "tree size and species",
+    "entrance canopies placed at the game entrance points"
+  ]
+}

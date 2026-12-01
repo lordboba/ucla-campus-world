@@ -1,0 +1,65 @@
+{
+  "id": "sunset-village-courtside",
+  "name": "Sunset Village - Courtside (C)",
+  "hallType": "plaza",
+  "complex": "Sunset Village",
+  "roomTypes": [
+    "plaza-double-private-bath",
+    "plaza-triple-private-bath"
+  ],
+  "frontDesk": {
+    "servedBy": "Sproul Hall front desk",
+    "deskLocation": "lobby of Sproul Hall",
+    "note": "Sproul Hall front desk (contact grouping); Wikipedia: Covel Commons",
+    "estimate": true,
+    "source": "https://housing.ucla.edu/ucla-housing-contacts"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "community laundry rooms",
+  "lounges": [
+    "building study lounges"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "sunset-village",
+    "page": "https://reslife.ucla.edu/on-campus/canyon-point",
+    "estimate": false
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 4,
+    "source": "osm"
+  },
+  "capacity": null,
+  "entrances": "8 houses with separate entrances on the ground floor, connected to each other on the second and third floors",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Courtside has only plaza private rooms (one en-suite bathroom per room); all 8 houses in Courtside have separate entrances on the ground floor but are connected on the second and third floors.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Housing photo \"Courtside\" exists on the new-students page.",
+      "source": "https://housing.ucla.edu/new-students",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "house plan"
+  ]
+}

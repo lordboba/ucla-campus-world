@@ -6,6 +6,7 @@ import {
   furnitureRect, generateDormBuilding, isSolid,
 } from '../../src/dorms/index.ts';
 import type { DormLayout } from '../../src/dorms/index.ts';
+import { MERGE_CHUNK } from '../../src/dorms/buildFloor.ts';
 
 const R = 0.4; // PLAYER_RADIUS (player/controller.ts)
 const layouts: DormLayout[] = FIXTURE_DORMS.map((d) => generateDormBuilding(d));
@@ -114,7 +115,8 @@ describe('buildDormFloor', () => {
   it('builds every fixture floor in a few draw calls inside the floor plate, disposes cleanly; an invalid floor index throws', () => {
     for (const layout of layouts) layout.floors.forEach((fl, fi) => {
       const phone = buildDormFloor(layout, fi, 'phone');
-      expect(phone.drawCalls).toBeLessThanOrEqual(4);
+      // shell, ceiling, decals, windows + the merged furniture split into x-bands of MERGE_CHUNK m (frustum culling)
+      expect(phone.drawCalls).toBeLessThanOrEqual(4 + Math.ceil(layout.width / MERGE_CHUNK) + 1);
       expect(phone.group.children.filter((o) => (o as THREE.Mesh).isMesh)).toHaveLength(phone.drawCalls);
       const laptop = buildDormFloor(layout, fi, 'laptop');
       expect(laptop.drawCalls, `${layout.dormId} F${fi}`).toBeLessThanOrEqual(16);
@@ -130,7 +132,7 @@ describe('buildDormFloor', () => {
       // all geometry is finite and inside the floor plate (plus wall thickness)
       for (const o of laptop.group.children) {
         const m = o as THREE.Mesh;
-        if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh) continue;
+        if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || m.name === 'scenery') continue;   // scenery: ground beyond a suite walkway
         m.geometry.computeBoundingBox();
         const bb = m.geometry.boundingBox!;
         expect(Number.isFinite(bb.min.x + bb.max.x + bb.min.y + bb.max.y + bb.min.z + bb.max.z)).toBe(true);
@@ -144,6 +146,61 @@ describe('buildDormFloor', () => {
       expect(parent.children).toHaveLength(0);
     });
     expect(() => buildDormFloor(layouts[0], 99, 'laptop')).toThrow();
+    disposeDormAssets();
+  });
+
+  it('clutter follows the quality preset: phone minimal, laptop more, desktop full — merged, so no extra draw calls', () => {
+    const layout = layouts[0];
+    const phone = buildDormFloor(layout, 1, 'phone'), laptop = buildDormFloor(layout, 1, 'laptop'), desktop = buildDormFloor(layout, 1, 'desktop');
+    expect(laptop.triangles).toBeGreaterThan(phone.triangles);
+    expect(desktop.triangles).toBeGreaterThan(laptop.triangles);
+    expect(desktop.drawCalls).toBe(laptop.drawCalls);
+    // colliders do not depend on the preset (clutter is never solid)
+    expect(phone.colliders).toEqual(desktop.colliders);
+    phone.dispose(); laptop.dispose(); desktop.dispose();
+    disposeDormAssets();
+  });
+
+  it('setDaylight changes light intensities / colours but never the number of lights', () => {
+    for (const quality of ['phone', 'laptop', 'desktop'] as const) {
+      const b = buildDormFloor(layouts[0], 1, quality);
+      const count = b.lights.length, types = b.lights.map((l) => l.type).join();
+      b.setDaylight(1);
+      const day = b.lights.map((l) => l.intensity);
+      const winDay = ((b.group.getObjectByName('windows') as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHex();
+      b.setDaylight(0);
+      const night = b.lights.map((l) => l.intensity);
+      const winNight = ((b.group.getObjectByName('windows') as THREE.Mesh).material as THREE.MeshBasicMaterial).color.getHex();
+      expect(b.lights.length).toBe(count);
+      expect(b.lights.map((l) => l.type).join()).toBe(types);
+      expect(night).not.toEqual(day);
+      expect(night[0]).toBeLessThan(day[0]);                     // hemisphere dims at night
+      expect(night[1]).toBe(0);                                  // no sun at night
+      expect(winNight).not.toBe(winDay);                         // dark windows
+      for (const k of [NaN, -1, 2]) b.setDaylight(k);            // garbage is clamped, never throws
+      b.dispose();
+    }
+    disposeDormAssets();
+  });
+
+  it('suites: no ceiling over the open-air walkway and a railing on its open side', () => {
+    const suite = generateDormBuilding(FIXTURE_DORMS.find((d) => d.housingType === 'suite')!);
+    const fl = suite.floors[1];
+    const walk = fl.rooms.find((r) => r.kind === 'gallery')!;
+    const b = buildDormFloor(suite, 1, 'laptop');
+    const pos = b.ceiling.geometry.getAttribute('position');
+    for (let i = 0; i < pos.count; i++) {
+      const x = pos.getX(i), z = pos.getZ(i);
+      const inside = x > walk.rect.x0 + 0.01 && x < walk.rect.x1 - 0.01 && z > walk.rect.z0 + 0.01 && z < walk.rect.z1 - 0.01;
+      expect(inside).toBe(false);
+    }
+    // the shell has no full-height wall along the walkway's open edge: sample the top of the plate edge
+    const shell = b.group.getObjectByName('shell') as THREE.Mesh;
+    const sp = shell.geometry.getAttribute('position');
+    let tallAtEdge = 0;
+    for (let i = 0; i < sp.count; i++) if (Math.abs(sp.getZ(i) - (walk.rect.z1 + 0.06)) < 0.02 && sp.getY(i) > 2 && sp.getX(i) > 1 && sp.getX(i) < walk.rect.x1 - 1) tallAtEdge++;
+    expect(tallAtEdge).toBe(0);
+    b.dispose();
     disposeDormAssets();
   });
 });

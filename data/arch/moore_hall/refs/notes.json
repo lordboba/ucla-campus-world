@@ -1,0 +1,30 @@
+{
+  "sources": [
+    {"url": "https://en.wikipedia.org/wiki/UCLA_School_of_Education_and_Information_Studies", "title": "UCLA School of Education and Information Studies (Wikipedia), section Location"},
+    {"url": "https://www.wikidata.org/wiki/Q105413971", "title": "Wikidata: UCLA Moore Hall"},
+    {"url": "https://www.openstreetmap.org/way/422876599", "title": "OSM way 422876599 Moore Hall"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Moore_Hall,_UCLA.jpg", "title": "Commons: Moore Hall, UCLA"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Moore_Hall_West_Side.jpg", "title": "Commons: Moore Hall West Side"},
+    {"url": "data/procgen/massing/moore_hall.json", "title": "LIDAR massing summary"}
+  ],
+  "facts": [
+    {"claim": "Built 1930, designed by George W. Kelham; Romanesque Revival; refurbished in the 1950s by Kemper Nomland and in 1993 by Robert Englekirk & Associates", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Education_and_Information_Studies"},
+    {"claim": "Located directly south of Powell Library, adjacent to Bruin Walk, Kerckhoff Hall and Ackerman Union", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Education_and_Information_Studies"},
+    {"claim": "Wikidata coordinates 34.07043, -118.44265 match the OSM footprint centroid 34.07042, -118.44268 (game xz 121.4, 63.9): placement verified", "sourceUrl": "https://www.wikidata.org/wiki/Q105413971"},
+    {"claim": "LIDAR eave layer ~16.7 m, ridges 19.3-19.8 m, SW pavilion 13.2 m; courtyard ~2.4 m below east grade (terrain)", "sourceUrl": "data/procgen/massing/moore_hall.json"}
+  ],
+  "architect": "George W. Kelham",
+  "year": 1930,
+  "floors": 3,
+  "height": "eave ~16 m, ridge ~19.7 m above east grade",
+  "materials": ["red brick", "banded brick and cast-stone ground storey", "terracotta ornament band", "cast stone courses, sills, cornice", "Mission clay tile hipped roofs"],
+  "colours": ["brick red", "stone buff", "tile red-orange"],
+  "defining_features": ["E/comb plan with a sunken west courtyard", "banded base, ornament band, rect 2nd-floor and round-arched 3rd-floor windows with alternating voussoirs", "arched corbel table under the cornice (rendered as the kit's blind-arcade texture strip for the triangle budget)", "broad brick stair to the central west door", "two-storey arched loggia on the south wing's courtyard face", "low hipped tile roofs"],
+  "photoRefs": [
+    {"file": "data/raw/arch/moore_hall/moore1.jpg", "licence": "CC BY 2.5", "author": "Infernalfox", "whatItShows": "courtyard-side elevation with a projecting pavilion; register heights"},
+    {"file": "data/raw/arch/moore_hall/moore_west.jpg", "licence": "CC BY 3.0", "author": "Ucla90024", "whatItShows": "west courtyard: central stair and door, loggia wing on the right"}
+  ],
+  "placement": {"blender_xy": [121.4, -63.9], "game_xz": [121.4, 63.9]},
+  "not_seen": ["east, north and south outer faces (standard elevation used)", "pavilion heights other than the LIDAR's 13.2 m"],
+  "confidence": "good"
+}

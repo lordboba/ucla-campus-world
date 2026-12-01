@@ -1,0 +1,71 @@
+{
+  "id": "rieber-vista",
+  "name": "Rieber Vista",
+  "hallType": "plaza",
+  "complex": "Rieber Court",
+  "roomTypes": [
+    "plaza-double-shared-bath",
+    "plaza-triple-shared-bath",
+    "plaza-double-private-bath",
+    "plaza-triple-private-bath",
+    "plaza-single-pod"
+  ],
+  "frontDesk": {
+    "servedBy": "Rieber Hall front desk",
+    "deskLocation": "ground floor of Rieber Hall",
+    "note": "Rieber Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "rieber-vista",
+    "page": "https://reslife.ucla.edu/on-campus/rieber-vista",
+    "estimate": false
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 9,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "280 De Neve Drive; one of three buildings around Rieber Court",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Rieber Court is surrounded by Rieber Terrace, Rieber Hall and Rieber Vista.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Vista is a high-rise plaza with study lounges on every floor and ground-floor laundry.",
+      "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "year opened",
+    "floors",
+    "floor plan"
+  ]
+}

@@ -1,0 +1,139 @@
+{
+ "osm": "way/422876536",
+ "name": "Collins Executive Education Center",
+ "sources": [
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:UCLA_Anderson_School_of_Management.jpg",
+   "title": "anderson_2020.jpg"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Anderson_School.jpg",
+   "title": "anderson_school_2007a.jpg"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Anderson_School_of_Management_UCLA.jpg",
+   "title": "anderson_school_2007b.jpg"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:UCLA_Anderson_School_Collins_Center.jpg",
+   "title": "collins.jpg"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Rosenfeldlib.jpg",
+   "title": "rosenfeld.jpg"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Anderson_School_of_Management,_2nd_floor_patio,_empty,_UCLA_(September_2017).jpg",
+   "title": "patio_2017.jpg"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/184446757",
+   "title": "OSM way 184446757"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/184488678",
+   "title": "OSM way 184488678"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/184488681",
+   "title": "OSM way 184488681"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/185081403",
+   "title": "OSM way 185081403"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876536",
+   "title": "OSM way 422876536"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/854806689",
+   "title": "OSM way 854806689"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/1067733260",
+   "title": "OSM way 1067733260"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/1152240365",
+   "title": "OSM way 1152240365"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/1152240367",
+   "title": "OSM way 1152240367"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/1152741100",
+   "title": "OSM way 1152741100"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Rose-red brick walls striped with buff cast-stone bands; small square punched windows",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anderson_School.jpg"
+  },
+  {
+   "claim": "Courtyard walls are concave curves on ground-storey loggias of round brick columns under stone lintels lettered with the hall names (Cornell, Entrepreneurs)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anderson_School.jpg"
+  },
+  {
+   "claim": "Top storey is a clerestory window strip under a thin projecting metal roof",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anderson_School_of_Management_UCLA.jpg"
+  },
+  {
+   "claim": "A brick bridge with tall windows spans the broad south stairs between Gold Hall and Entrepreneurs Hall",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Anderson_School_of_Management_UCLA.jpg"
+  },
+  {
+   "claim": "Tall halls (Gold, Entrepreneurs, Cornell) share a roof at 146.6 m NAVD88; Mullin, Rosenfeld, Collins at 142.4 m",
+   "sourceUrl": "data/procgen/massing/*.json (lidar)"
+  },
+  {
+   "claim": "OSM names building:part way/1152240365 \"Korn Convocation Hall\" and way/1067733260 \"Marion Anderson Hall\"",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/1152240365"
+  }
+ ],
+ "architect": "Pei Cobb Freed & Partners",
+ "year": "1995",
+ "floors": "estimated from photos/lidar",
+ "height": "lidar roof 18.0 m (OSM 25.1 m not used)",
+ "materials": [
+  "rose-red brick",
+  "buff cast stone bands",
+  "grey-green metal roof skirts",
+  "glass"
+ ],
+ "colours": [
+  "brick ~#b86b4f",
+  "stone ~#d8c9a8",
+  "metal ~#80908a"
+ ],
+ "defining_features": [
+  "lower three-storey curved drum over the whole outline",
+  "sharp-cornered rectangular block with flat parapet rising behind the drum",
+  "full-height glazed slot beside a narrow pier",
+  "entry at the drum foot under a lettered stone lintel",
+  "buff stone banding on brick"
+ ],
+ "photoRefs": [
+  {
+   "file": "https://commons.wikimedia.org/wiki/File:UCLA_Anderson_School_Collins_Center.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "Ucla90024",
+   "whatItShows": "Collins Center for Executive Education, 2008: banded brick, curved drum, glazed corner slot, recessed lettered entry",
+   "local": "data/raw/arch/anderson/collins.jpg"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   -41.4,
+   279
+  ],
+  "game_xz": [
+   -41.4,
+   -279
+  ]
+ },
+ "confidence": "fair",
+ "notes": "Wikipedia API was rate-limited (429) during research; facts are from Commons photos, OSM tags and lidar only."
+}

@@ -1,0 +1,24 @@
+{
+ "chapter": "Delta Sigma Phi",
+ "letters": "ΔΣΦ",
+ "osm": "way/230372386",
+ "address": "620 Landfair Avenue (1960 yearbook)",
+ "facts": [
+  {
+   "text": "OSM way/230372386: start_date=1930, no address tag",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1960 yearbook: 'Delta Sigs returned to their big white abode at 620 Landfair'.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 383: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=383"
+  },
+  {
+   "text": "Beta Gamma chapter installed 1927 (1938 yearbook); 1956 mentions 'Landfair Hill Mob' party.",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 371: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=371"
+  }
+ ],
+ "photos": [],
+ "description": "'Big white' house at 620 Landfair (text only).",
+ "grade": "B",
+ "grade_basis": "text: 'big white abode' (1950)"
+}
