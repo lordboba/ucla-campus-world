@@ -15,3 +15,4 @@ Ride a small, friendly, original bronze bear around campus. Wiring: `client/src/
 
 Progress log (newest last):
 - core module + feature + protocol field `m` + server speed cap by state + unit tests
+- e2e/mount.cjs: solo/route/multi/phone all passing against the real game (route via Bruin Walk footways, Janss Steps)

@@ -186,6 +186,22 @@ export function register(ctx: AppContext): void {
 
   // ------------------------------------------------------------------ movement (wraps the traversal mover)
   const inp: MountInput = { moveX: 0, moveY: 0, run: false, jump: false, dash: false, camYaw: 0 };
+  // test hooks: scripted input for a while / an autopilot along waypoints (window.__game.mount.setInput / autopilot)
+  let scripted: { input: Partial<MountInput>; until: number } | null = null;
+  let pilot: { pts: [number, number][]; i: number; run: boolean; arrive: number; done: boolean } | null = null;
+  const applyTestInput = (): void => {
+    if (pilot && !pilot.done) {
+      const t = pilot.pts[pilot.i];
+      const d = Math.hypot(t[0] - bs.x, t[1] - bs.z);
+      if (d < pilot.arrive) { if (++pilot.i >= pilot.pts.length) { pilot.done = true; inp.moveX = 0; inp.moveY = 0; return; } }
+      const n = pilot.pts[pilot.i];
+      inp.camYaw = Math.atan2(-(n[0] - bs.x), -(n[1] - bs.z)); inp.moveX = 0; inp.moveY = 1; inp.run = pilot.run;
+    } else if (pilot?.done) { inp.moveX = 0; inp.moveY = 0; }
+    else if (scripted) {
+      if (bs.time >= scripted.until) scripted = null;
+      else Object.assign(inp, scripted.input);
+    }
+  };
   const mover: PlayerMover = {
     ready: () => (machine.active ? !!exterior() : inner?.ready() ?? false),
     teleport(x, y, z, yaw) {
@@ -218,6 +234,7 @@ export function register(ctx: AppContext): void {
       inp.moveX = free ? intent.moveX : 0; inp.moveY = free ? intent.moveY : 0; inp.run = intent.run; inp.camYaw = intent.camYaw;
       inp.jump = free && intent.jump && !jumpWas; jumpWas = intent.jump;
       inp.dash = free && dashQueued; dashQueued = false;
+      if (free) applyTestInput();
       stepMount(bs, inp, dt, world, onMount);
       p.set(bs.x, bs.y, bs.z); ctl.yaw = bs.yaw; ctl.groundY = bs.groundY;
       const hs = bs.groundSpeed;
@@ -302,7 +319,11 @@ export function register(ctx: AppContext): void {
     if (sc instanceof ExteriorScene) {
       sc.scene.add(fxGroup, pads);
       if (!stops.length) buildStops(game.state.zone);
-    } else { fxGroup.removeFromParent(); pads.removeFromParent(); }
+    } else {
+      // indoors / bus / tunnels: no pads and no bear-stop prompts (interiors have their own coordinates)
+      fxGroup.removeFromParent(); pads.removeFromParent();
+      game.interactions.removeByOwner(STOP_OWNER); stops = [];
+    }
   };
   game.bus.on('scene:changed', () => { stops = []; parent(); });
   parent();
@@ -540,5 +561,31 @@ export function register(ctx: AppContext): void {
     /** Local rider: avatar feet y vs bear feet y (the rider must sit on the bear, not float / clip). */
     rider: () => { const av = player.avatar.group; bear.saddleWorld(v3); return { avatarY: av.position.y, bearY: bs.y, saddleY: v3.y, hipY: av.position.y + RIDER_HIP, visible: bear.group.visible }; },
     body: () => ({ ...BODY }),
+    /** Scripted ride input { moveX, moveY, run, jump, dash, camYaw } for `seconds` of bear time; null clears. */
+    setInput: (partial: Partial<MountInput> | null, seconds = 1) => { pilot = null; scripted = partial ? { input: partial, until: bs.time + seconds } : null; },
+    /** Ride along [x, z] waypoints (steering only: the same physics and world); null stops. */
+    autopilot: (pts: [number, number][] | null, opts: { run?: boolean; arrive?: number } = {}) => { scripted = null; pilot = pts && pts.length ? { pts, i: 0, run: opts.run ?? true, arrive: opts.arrive ?? 3, done: false } : null; },
+    autopilotState: () => (pilot ? { done: pilot.done, index: pilot.i, of: pilot.pts.length } : null),
+    /**
+     * Step the LIVE ride synchronously (no rendering) for `seconds` at 60 Hz with the scripted input / autopilot:
+     * routes at full speed under software GL. Returns { time, dist, maxSpeed, events }.
+     */
+    advance: (seconds: number) => {
+      if (!machine.riding || !started) return null;
+      const ev: Record<string, number> = {};
+      let dist = 0, maxSp = 0, t = 0;
+      for (let i = 0; i < Math.round(seconds * 60); i++) {
+        const x0 = bs.x, z0 = bs.z;
+        inp.jump = false; inp.dash = false; applyTestInput();
+        stepMount(bs, inp, 1 / 60, world, (e) => { ev[e.type] = (ev[e.type] ?? 0) + 1; onMount(e); });
+        dist += Math.hypot(bs.x - x0, bs.z - z0); maxSp = Math.max(maxSp, bs.groundSpeed); t += 1 / 60;
+        if (pilot?.done) break;
+      }
+      player.position.set(bs.x, bs.y, bs.z); player.yaw = bs.yaw; player.groundY = bs.groundY;
+      s.pos[0] = bs.x; s.pos[1] = bs.y; s.pos[2] = bs.z;
+      return { time: t, dist, maxSpeed: maxSp, events: ev, pos: [bs.x, bs.y, bs.z] };
+    },
+    /** On-foot sprint speed over flat ground for comparison (controller constant). */
+    footSprint: 10.5,
   };
 }
