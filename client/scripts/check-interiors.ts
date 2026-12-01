@@ -11,7 +11,8 @@
 import { readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { ClassroomFile, DormFile, TunnelFile, Zone } from '../../shared/types.ts';
+import type { ClassroomFile, CourtyardFile, DormFile, TunnelFile, Zone } from '../../shared/types.ts';
+import { applyCourtyards } from '../src/courtyards/apply.ts';
 import { classroomLayout, genericLayout } from '../src/classroom/layout.ts';
 import { Campus, isEnterable } from '../src/data/campus.ts';
 import { generateDormBuilding, listEnterableRooms, reachableRooms, roomKey, validateLayout } from '../src/dorms/index.ts';
@@ -22,6 +23,8 @@ import { entranceReach } from './entrance-reach.ts';
 const here = dirname(fileURLToPath(import.meta.url));
 const world = resolve(here, '../public/world');
 const zone = JSON.parse(readFileSync(resolve(world, 'ucla.json'), 'utf8')) as Zone;
+// the zone as the game builds it: courts cut / court doors appended (world/loader.ts -> courtyards/apply.ts)
+applyCourtyards(zone, JSON.parse(readFileSync(resolve(world, 'courtyards.json'), 'utf8')) as CourtyardFile);
 const file = JSON.parse(readFileSync(resolve(world, 'classrooms.json'), 'utf8')) as ClassroomFile;
 const dormFile = JSON.parse(readFileSync(resolve(world, 'dorms.json'), 'utf8')) as DormFile;
 const tunnelFile = JSON.parse(readFileSync(resolve(world, 'tunnels.json'), 'utf8')) as TunnelFile;

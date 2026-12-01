@@ -80,18 +80,23 @@ function solidAt(p: XZ, buildings: Building[]): Building | undefined {
 }
 
 /** Point of `ring` nearest to `ref`, kept >= 1.5 m (or half the edge) away from the edge's corners: a door on a corner has no clear wall normal. */
-export function doorOnRing(ring: XZ[], ref: XZ): XZ {
-  let best = Infinity, out: XZ = ring[0];
+export function doorOnRing(ring: XZ[], ref: XZ, ok: (door: XZ, inward: XZ) => boolean = () => true): XZ | null {
+  const cands: { p: XZ; d: number; n: XZ }[] = [];
+  const ccw = signedArea(ring) > 0;
   for (let i = 0; i < ring.length; i++) {
     const a = ring[i], b = ring[(i + 1) % ring.length], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
     if (l < 1.2) continue;
     const m = Math.min(1.5, l / 2) / l;
     let t = ((ref[0] - a[0]) * dx + (ref[1] - a[1]) * dz) / (l * l);
     t = Math.max(m, Math.min(1 - m, t));
-    const p: XZ = [a[0] + dx * t, a[1] + dz * t], d = Math.hypot(p[0] - ref[0], p[1] - ref[1]);
-    if (d < best) { best = d; out = p; }
+    const p: XZ = [a[0] + dx * t, a[1] + dz * t];
+    // normal pointing into the ring (left of the edge for a counter-clockwise ring in x/z shoelace sense)
+    const n: XZ = ccw ? [-dz / l, dx / l] : [dz / l, -dx / l];
+    cands.push({ p, d: Math.hypot(p[0] - ref[0], p[1] - ref[1]), n });
   }
-  return out;
+  cands.sort((x, y) => x.d - y.d);
+  for (const c of cands) if (ok(c.p, c.n)) return c.p;
+  return null;
 }
 
 const enterable = (b: Building): boolean => b.kind !== 'part' && !!(b.name || b.code);
@@ -213,7 +218,10 @@ export function buildCourtyards({ zoneId, zone, data, overrides, plants }: Court
         const onRing = b.entrances.some((e) => nearestOnRing(ring, e).dist < 1);
         if (enterable(b) && !onRing) {
           const ref: XZ = b.entrances[0] ?? b.centroid;
-          doors.push({ buildingId: b.id, pos: roundPt(doorOnRing(ring, ref)) });
+          // the spot a player steps out to (1.2 .. 2.6 m into the court) must be open ground, not another outline in the court
+          const free = (p: XZ, n: XZ): boolean => [0.6, 1.2, 2.6].every((d) => { const q: XZ = [p[0] + n[0] * d, p[1] + n[1] * d]; return pointInRing(q, ring) && !solidAt(q, buildings); });
+          const at = doorOnRing(ring, ref, free);
+          if (at) doors.push({ buildingId: b.id, pos: roundPt(at) });
         }
       } else {
         // the enterable bordering outline with the longest edge along the court; the door goes on ITS wall
@@ -229,8 +237,10 @@ export function buildCourtyards({ zoneId, zone, data, overrides, plants }: Court
           let pick: XZ | null = null, pd = Infinity;
           for (const p of ring) { const q = nearestOnRing(best.b.footprint, p); if (q.dist < pd) { pd = q.dist; pick = q.point; } }
           if (pick && pd < 2.5) {
-            const at = doorOnRing(best.b.footprint, pick);
-            if (!best.b.entrances.some((e) => Math.hypot(e[0] - at[0], e[1] - at[1]) < 1)) doors.push({ buildingId: best.b.id, pos: roundPt(at) });
+            // on the building's wall, stepping out (away from the building) into the court
+            const free = (p: XZ, n: XZ): boolean => [0.6, 1.2, 2.6].every((d) => { const q: XZ = [p[0] - n[0] * d, p[1] - n[1] * d]; return pointInRing(q, ring) && !solidAt(q, buildings); });
+            const at = doorOnRing(best.b.footprint, pick, free);
+            if (at && !best.b.entrances.some((e) => Math.hypot(e[0] - at[0], e[1] - at[1]) < 1)) doors.push({ buildingId: best.b.id, pos: roundPt(at) });
           }
         }
       }
