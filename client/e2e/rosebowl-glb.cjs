@@ -248,15 +248,16 @@ const V_SOUTH = Math.min(...apronLocal.map((p) => p[1]));
   check('from the west stop: under the pavilion\'s arcade (it was a wall) into the concourse, at grade', wIn0 < 2.5 && pwl[0] > -100 && Math.abs(info.pavilion.y) < 0.1 && /Concourse/.test(info.pavilion.hud || ''), info.pavilion);
   await lookAt(...toWorld(pwl[0], pwl[1] - 30), 0.15, 5); await shot('5c-under-the-arcade');
   // on at the stand between two tunnels: the concourse's inner wall (under row 41) ends the walk, still at grade
-  const V_WALL = 29, innerWall = M.walls.filter((w) => w.kind === 'concourse' && w.base <= 0.01).map((w) => [toLocal(...w.a), toLocal(...w.b)])
-    .find(([p, q]) => p[0] < -60 && q[0] < -60 && Math.min(p[1], q[1]) < V_WALL - 1.5 && Math.max(p[1], q[1]) > V_WALL + 1.5);
-  const wallU = innerWall ? (innerWall[0][0] + innerWall[1][0]) / 2 : NaN;
+  const V_WALL = 29, innerWalls = M.walls.filter((w) => w.kind === 'concourse' && w.base <= 0.01);
+  /** Distance (m) from (x, z) to the nearest full-height run of the concourse's inner wall (its centre line). */
+  const toInnerWall = (x, z) => Math.min(...innerWalls.map((w) => { const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], k = Math.min(1, Math.max(0, ((x - w.a[0]) * dx + (z - w.a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - w.a[0] - dx * k, z - w.a[1] - dz * k); }));
   const lineUp = toWorld(-92, V_WALL), atStand = toWorld(-60, V_WALL);
   await walkToward(lineUp[0], lineUp[1], 30000, 1.5);
   await walkToward(atStand[0], atStand[1], 14000, 1);
   const pi = await pos(), pil = toLocal(pi[0], pi[1]);
-  info.innerWall = { wallU: +wallU.toFixed(2), stoppedAtU: +pil[0].toFixed(2), v: +pil[1].toFixed(2), y: await rel(), hud: await hud() };
-  check('the concourse ends at its inner wall under the stand (no way on between two tunnels)', pil[0] > wallU - 4 && pil[0] < wallU - 0.3 && Math.abs(info.innerWall.y) < 0.1, info.innerWall);
+  info.innerWall = { startU: -92, stoppedAtU: +pil[0].toFixed(2), v: +pil[1].toFixed(2), fromWallLine: +toInnerWall(pi[0], pi[1]).toFixed(2), y: await rel(), hud: await hud() };
+  // (the player's circle against the wall's collision: 0.35 + half its thickness from the wall's line)
+  check('the concourse ends at its inner wall under the stand (no way on between two tunnels)', pil[0] > -90 && info.innerWall.fromWallLine > 0.3 && info.innerWall.fromWallLine < 1.2 && Math.abs(info.innerWall.y) < 0.1 && /Concourse/.test(info.innerWall.hud || ''), info.innerWall);
   await lookAt(atStand[0], atStand[1], 0.1, 5); await shot('5e-concourse-inner-wall');
   const W = 21, LW = tunnelLength(W), wOut = along(W, LW + 1.5), wMid = along(W, LW * 0.55), wIn = along(W, -1.4), wOutL = toLocal(wOut[0], wOut[1]);
   // back to the stop, then along the arcade (between the two rows of piers) from north of the entry tower to tunnel 21's mouth
