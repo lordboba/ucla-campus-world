@@ -12,6 +12,7 @@ import { register as ambient } from './features/ambient.ts';
 import { register as campusLife } from '../life/feature.ts';
 import { register as audio } from './features/audio.ts';
 import { register as benchmark } from './features/benchmark.ts';
+import { register as bikes } from './features/bikes.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as dining } from './features/dining.ts';
@@ -50,8 +51,9 @@ const FEATURES: Feature[] = [
   { name: 'stairs', register: stairs },           // OSM stairways through one stair abstraction (railings from OSM tags); before pois, which then skips its own stair corridors
   { name: 'passages', register: passages },       // portal frames + lights of the passages the loader cut open (world/passages.json)
   { name: 'courtyards', register: courtyards },   // courtyard ground treatment, plants, passages (the loader already cut / opened them)
-  { name: 'pois', register: pois },
-  { name: 'traffic', register: traffic },         // traffic signals / pedestrian signals / crosswalk paint / stop signs (world/street-furniture.json)               // street furniture, stairs / bridges / walls, name signs, Places directory
+  { name: 'bikes', register: bikes },             // bike racks, shelters, share docks, parked bicycles (world/bike.json; before pois: its procedural racks step aside)
+  { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
+  { name: 'traffic', register: traffic },         // traffic signals / pedestrian signals / crosswalk paint / stop signs (world/street-furniture.json)
   { name: 'softBounds', register: softBounds },
   { name: 'stadiumReturn', register: stadiumReturn }, // Rose Bowl / Jackie Robinson Stadium: return beacons, "Back to campus" in the menu and on the map
   // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)

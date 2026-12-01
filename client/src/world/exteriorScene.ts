@@ -23,7 +23,7 @@ import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from './entranceRules.ts';
 import { addTerrainBuildingSolids } from './solids.ts';
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
-import { disposeModel, landmarksFor, loadLandmarkModel, lodWantsNear, type Landmark } from './landmarks.ts';
+import { disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment, type SkyLook } from './sky.ts';
@@ -67,6 +67,33 @@ export const DOOR_GRADE_TOLERANCE = 0.4;
 
 export const exteriorSceneId = (zone: string): string => `exterior:${zone}`;
 
+/**
+ * A building landmark model that comes and goes with the player's distance (world/landmarks.ts planStreaming).
+ * While `model` is null the building is drawn as its plain extrusion: `standIn`, a mesh pair of its own that is
+ * only shown / hidden (no geometry is rebuilt on a swap).
+ */
+interface StreamedLandmark {
+  lm: Landmark;
+  center: [number, number]; radius: number;
+  standIn: THREE.Object3D[];
+  model: THREE.Group | null;
+  loading: boolean;
+  /** The file did not load: the stand-in stays (no retry). */
+  failed: boolean;
+  triangles: number; textureBytes: number;
+}
+
+/** window.__game.buildingLandmarkInfo(): one row per building landmark of the zone. */
+export interface BuildingLandmarkInfo {
+  buildingId: string; url: string; structural: boolean;
+  state: 'loaded' | 'loading' | 'unloaded' | 'failed' | 'off';
+  /** Metres from the player to the building's bounding circle at the last distance check. */
+  dist: number;
+  /** The plain extrusion is drawn in the model's place right now. */
+  extrusion: boolean;
+  triangles: number; textureBytes: number;
+}
+
 export class ExteriorScene implements GameScene {
   readonly id: string;
   readonly scene = new THREE.Scene();
@@ -102,7 +129,12 @@ export class ExteriorScene implements GameScene {
   private frames = 0;
   private deferredStarted = false;
   private greeneryLoading = false; private grassLoading = false; private extrasStarted = false;
-  private landmarkModels = new Map<Landmark, THREE.Group>();
+  /** Building landmarks without a far model: streamed by distance (updateLandmarkStreaming). */
+  private streamed: StreamedLandmark[] = [];
+  private standIns: BuildingMeshes | null = null;
+  private streamTimer = 1;
+  /** Counts for tests / reports: model swaps since the scene was built. */
+  readonly streamStats = { loads: 0, unloads: 0, discarded: 0 };
   private env: SkyEnvironment | null = null;
   private labels = new LabelManager();
   private buildingMeshes: BuildingMeshes;
@@ -172,6 +204,24 @@ export class ExteriorScene implements GameScene {
     this.scene.add(this.ground);
     this.buildingMeshes = buildBuildingMeshes(zone, modelled, terrain);
     this.scene.add(this.buildingMeshes.group);
+    // Stand-ins: the extrusion of every building a landmark model replaces, one mesh pair per building (two shared
+    // materials), drawn while its model is not there (not fetched yet, out of range, failed). Swapping is a
+    // visibility flag — the chunked meshes above are never rebuilt for it.
+    const standIns = this.standIns = buildBuildingMeshes({ buildings: zone.buildings.filter((b) => this.modelled.has(b.id)) }, new Set(), terrain, (b) => b.id);
+    standIns.group.name = 'landmark-stand-ins';
+    this.scene.add(standIns.group);
+    for (const lm of this.landmarks) {
+      const b = byId.get(lm.buildingId);
+      let center: [number, number] = lm.center ?? [0, 0], radius = lm.radius ?? 0;
+      if (b) {
+        center = [b.centroid[0], b.centroid[1]]; radius = 0;
+        for (const p of b.footprint) radius = Math.max(radius, Math.hypot(p[0] - center[0], p[1] - center[1]));
+      }
+      const meshes = standIns.group.children.filter((o) => o.name === `chunk:${lm.buildingId}:walls` || o.name === `chunk:${lm.buildingId}:roofs`);
+      for (const o of meshes) { const g = (o as THREE.Mesh).geometry; g.computeBoundingSphere(); }
+      this.streamed.push({ lm, center, radius, standIn: meshes, model: null, loading: false, failed: false, triangles: 0, textureBytes: 0 });
+    }
+    this.syncStandIns();
     if (!terrain.flat) this.scene.add(this.landmarkFoundations(byId));
     const trees = collectTreePositions(zone, this.collider);
     const treeGroup = this.treeGroup = buildTrees(trees, 256, terrain);
@@ -252,7 +302,10 @@ export class ExteriorScene implements GameScene {
   private startDeferredLoads(): void {
     this.deferredStarted = true;
     const q = this.quality;
-    for (const lm of this.landmarks) if (q.landmarkModels || lm.structural) this.loadLandmark(lm);
+    // landmark models: the ones with a light far model start with it (near model by distance: updateLods); the
+    // others are fetched by distance, nearest first (updateLandmarkStreaming, from update())
+    for (const lm of this.landmarks) if (lm.farUrl && (q.landmarkModels || lm.structural)) this.loadFarModel(lm);
+    this.streamTimer = 1;
     // lidar trees / lawn grass exist only for zones with the exterior layer's own terrain file (not for our converted USGS zones)
     if (this.terrain.flat || !this.terrain.meta?.file) return;
     if (!this.greenery && !this.greeneryLoading) {
@@ -323,15 +376,102 @@ export class ExteriorScene implements GameScene {
     if (this.shrubs) { this.shrubs.lodScale = q.treeLodScale; this.shrubs.minLod = q.treeMinLod; this.shrubs.maxDistance = q.drawDistance * 1.05; }
     if (this.grass) { this.grass.setDensity(q.grassDensity); this.grass.group.visible = q.grassDensity > 0; }
     else if (this.deferredStarted) this.loadGrass();
+    // a new texture size cap / anisotropy: free the streamed models, they come back by distance with the new one
+    if (q.landmarkTextureSize !== prev.landmarkTextureSize || q.anisotropy !== prev.anisotropy) for (const e of this.streamed) this.unloadStreamed(e);
     if (q.landmarkModels !== prev.landmarkModels) {
-      if (q.landmarkModels) { if (this.deferredStarted) for (const lm of this.landmarks) this.loadLandmark(lm); }
+      if (q.landmarkModels) { if (this.deferredStarted) for (const lm of this.landmarks) if (lm.farUrl && !this.lods.some((e) => e.lm === lm)) this.loadFarModel(lm); }
       else {
-        for (const [lm, g] of [...this.landmarkModels]) { if (lm.structural) continue; this.scene.remove(g); disposeModel(g); this.landmarkModels.delete(lm); }
+        for (const e of this.streamed) if (!e.lm.structural) this.unloadStreamed(e);
         for (const e of this.lods) { for (const g of [e.far, e.near]) if (g) { this.scene.remove(g); disposeModel(g); } }
         this.lods = [];
       }
       this.rebuildBuildings();
     }
+    this.syncStandIns();
+    this.streamTimer = 1; // radii follow the draw distance: check on the next frame
+  }
+
+  /** Is this landmark's model (not its extrusion) what the settings ask for? */
+  private modelWanted(lm: Landmark): boolean { return this.quality.landmarkModels || lm.structural; }
+
+  /**
+   * Show each stand-in extrusion exactly while its building is neither in the chunked meshes (it is one of
+   * hiddenBuildings() because a model stands for it) nor has a model in the scene nor is drawn by a feature.
+   * A flag per mesh: this is the whole cost of a model swap on the extrusion side.
+   */
+  private syncStandIns(): void {
+    for (const e of this.streamed) {
+      const lod = e.lm.farUrl ? this.lods.find((l) => l.lm === e.lm) : undefined;
+      const present = !!e.model || !!(lod && (lod.far || lod.near));
+      const show = this.modelWanted(e.lm) && !present && !this.replaced.has(e.lm.buildingId);
+      for (const o of e.standIn) o.visible = show;
+    }
+  }
+
+  private unloadStreamed(e: StreamedLandmark): void {
+    if (!e.model) return;
+    this.scene.remove(e.model);
+    disposeModel(e.model);
+    e.model = null; e.triangles = 0; e.textureBytes = 0;
+    this.streamStats.unloads++;
+    for (const o of e.standIn) o.visible = this.modelWanted(e.lm) && !this.replaced.has(e.lm.buildingId);
+  }
+
+  private streamItems(px: number, pz: number): StreamItem<StreamedLandmark>[] {
+    const items: StreamItem<StreamedLandmark>[] = [];
+    for (const e of this.streamed) {
+      if (e.lm.farUrl || e.failed) continue;
+      // a model the settings do not ask for is infinitely far: it is freed and never fetched
+      const dist = this.modelWanted(e.lm) ? edgeDistance(e.center, e.radius, px, pz) : Infinity;
+      items.push({ key: e, dist, structural: e.lm.structural, state: e.model ? 'loaded' : e.loading ? 'loading' : 'unloaded' });
+    }
+    return items;
+  }
+
+  /**
+   * Fetch the landmark models the player is near (nearest first, MAX_LANDMARK_LOADS at a time) and free the ones
+   * left behind: world/landmarks.ts planStreaming with the radii of the draw distance. Every 0.5 s.
+   */
+  private updateLandmarkStreaming(px: number, pz: number): void {
+    const radii = streamRadii(this.quality.drawDistance);
+    const plan = planStreaming(this.streamItems(px, pz), radii);
+    for (const e of plan.unload) this.unloadStreamed(e);
+    for (const e of plan.load) {
+      e.loading = true;
+      const q = this.quality;
+      loadLandmarkModel(e.lm, q.anisotropy, e.lm.url, q.landmarkTextureSize).then((group) => {
+        e.loading = false;
+        // still wanted where the player is NOW, under the settings of NOW?
+        const stale = q.landmarkTextureSize !== this.quality.landmarkTextureSize || q.anisotropy !== this.quality.anisotropy;
+        if (this.disposed || e.model || stale || !this.modelWanted(e.lm)
+          || !streamWants(edgeDistance(e.center, e.radius, this.lastPos[0], this.lastPos[1]), e.lm.structural, true, streamRadii(this.quality.drawDistance))) {
+          disposeModel(group); this.streamStats.discarded++; return;
+        }
+        e.model = this.placeModel(e.lm, group);
+        let tris = 0;
+        group.traverse((o) => { const g = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined; if (g) tris += (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3; });
+        e.triangles = Math.round(tris); e.textureBytes = modelTextureBytes(group);
+        this.scene.add(group);
+        for (const o of e.standIn) o.visible = false;
+        this.streamStats.loads++;
+      }).catch((err) => { e.loading = false; e.failed = true; this.landmarkFailed(e.lm, err); });
+    }
+  }
+
+  /** Per building landmark: is its model in the scene, and what is drawn in its place (test hook, reports). */
+  landmarkStreamInfo(): BuildingLandmarkInfo[] {
+    const [px, pz] = this.lastPos;
+    return this.streamed.map((e) => {
+      const lod = e.lm.farUrl ? this.lods.find((l) => l.lm === e.lm) : undefined;
+      const loaded = !!e.model || !!(lod && (lod.far || lod.near));
+      return {
+        buildingId: e.lm.buildingId, url: e.lm.url, structural: e.lm.structural,
+        state: !this.modelWanted(e.lm) ? 'off' : loaded ? 'loaded' : e.failed ? 'failed' : e.loading ? 'loading' : 'unloaded',
+        dist: Math.round(edgeDistance(e.center, e.radius, px, pz)),
+        extrusion: this.modelWanted(e.lm) ? e.standIn.some((o) => o.visible) : !this.replaced.has(e.lm.buildingId),
+        triangles: e.triangles, textureBytes: e.textureBytes,
+      };
+    });
   }
 
   /** Does the HDR sky light still have to be fetched for this scene? (Game loads it once for all scenes.) */
@@ -347,7 +487,11 @@ export class ExteriorScene implements GameScene {
     if (next.size === this.replaced.size && [...next].every((id) => this.replaced.has(id))) return;
     this.replaced = next;
     this.rebuildBuildings();
+    this.syncStandIns();
   }
+
+  /** Buildings a landmark model stands in for under the current settings (their extrusion is a stand-in, not part of the chunks). */
+  modelBuildings(): ReadonlySet<string> { return this.quality.landmarkModels ? this.modelled : this.structural; }
 
   /** Ids currently not drawn as generic extrusions (landmark models + replaced buildings). */
   hiddenBuildings(): Set<string> {
@@ -459,33 +603,24 @@ export class ExteriorScene implements GameScene {
     return mesh;
   }
 
-  private loadLandmark(lm: Landmark): void {
-    if (lm.farUrl) {
-      const entry = { lm, far: null as THREE.Group | null, near: null as THREE.Group | null, loading: false };
-      this.lods.push(entry);
-      loadLandmarkModel(lm, 8, lm.farUrl).then((group) => {
-        if (this.disposed) { disposeModel(group); return; }
-        this.placeModel(lm, group);
-        entry.far = group;
-        group.visible = !entry.near;
-        this.scene.add(group);
-      }).catch((err) => this.landmarkFailed(lm, err));
-      return;
-    }
-    if (this.landmarkModels.has(lm)) return;
-    loadLandmarkModel(lm, this.quality.anisotropy).then((group) => {
-      if (this.disposed || !(this.quality.landmarkModels || lm.structural) || this.landmarkModels.has(lm)) { disposeModel(group); return; }
-      this.landmarkModels.set(lm, group);
-      this.scene.add(this.placeModel(lm, group));
+  /** A landmark with a light far model: that one is kept at every distance (the full model: updateLods). */
+  private loadFarModel(lm: Landmark): void {
+    const entry = { lm, far: null as THREE.Group | null, near: null as THREE.Group | null, loading: false };
+    this.lods.push(entry);
+    loadLandmarkModel(lm, 8, lm.farUrl, this.quality.landmarkTextureSize).then((group) => {
+      // (the settings switched the models off meanwhile: setQuality emptied `lods`)
+      if (this.disposed || !this.lods.includes(entry)) { disposeModel(group); return; }
+      this.placeModel(lm, group);
+      entry.far = group;
+      group.visible = !entry.near;
+      this.scene.add(group);
+      this.syncStandIns();
     }).catch((err) => this.landmarkFailed(lm, err));
   }
 
+  /** The stand-in extrusion simply stays (syncStandIns shows it while no model is in the scene). */
   private landmarkFailed(lm: Landmark, err: unknown): void {
     console.warn(`[landmarks] ${lm.farUrl ?? lm.url} failed to load, using the extruded building`, err);
-    if (this.disposed) return;
-    const fallback = buildBuildingMeshes({ buildings: this.zone.buildings.filter((b) => b.id === lm.buildingId) }, new Set(), this.terrain);
-    this.extraMeshes.push(fallback);
-    this.scene.add(fallback.group);
   }
 
   /** Swap generated buildings between their light and full models as the player moves. */
@@ -495,9 +630,9 @@ export class ExteriorScene implements GameScene {
       const want = lodWantsNear(e.lm, px, pz, !!e.near);
       if (want && !e.near && !e.loading && inflight < 3) {
         e.loading = true; inflight++;
-        loadLandmarkModel(e.lm).then((group) => {
+        loadLandmarkModel(e.lm, this.quality.anisotropy, e.lm.url, this.quality.landmarkTextureSize).then((group) => {
           e.loading = false;
-          if (this.disposed || !lodWantsNear(e.lm, this.lastPos[0], this.lastPos[1], true)) { disposeModel(group); return; }
+          if (this.disposed || !this.lods.includes(e) || !lodWantsNear(e.lm, this.lastPos[0], this.lastPos[1], true)) { disposeModel(group); return; }
           e.near = this.placeModel(e.lm, group);
           this.scene.add(group);
           if (e.far) e.far.visible = false;
@@ -611,6 +746,7 @@ export class ExteriorScene implements GameScene {
     this.grass?.update(px, pz);
     this.lodTimer += dt;
     if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }
+    if (this.deferredStarted && (this.streamTimer += dt) > 0.5) { this.streamTimer = 0; this.updateLandmarkStreaming(px, pz); }
     this.locTimer += dt;
     if (this.locTimer > 0.25) { this.locTimer = 0; this.state.nearBuilding = this.buildingNear(px, pz)?.name ?? null; }
   }
@@ -629,7 +765,12 @@ export class ExteriorScene implements GameScene {
     this.disposed = true;
     this.labels.dispose();
     this.buildingMeshes.dispose();
+    this.standIns?.dispose();
     for (const m of this.extraMeshes) m.dispose();
+    // landmark models own their textures (unlike the rest of the scene: see below)
+    for (const e of this.streamed) if (e.model) { this.scene.remove(e.model); disposeModel(e.model); e.model = null; }
+    for (const e of this.lods) for (const g of [e.far, e.near]) if (g) { this.scene.remove(g); disposeModel(g); }
+    this.lods = [];
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();

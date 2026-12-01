@@ -19,6 +19,7 @@ import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
 import { DEFAULT_EXCLUDE, PlaceDirectory, PoiLayer, type PlaceCategory, type PlaceEntry, type PoiLayerStats } from '../../pois/index.ts';
 import type { DirectoryEntry } from '../../data/campus.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
+import type { BikeSceneryService } from './bikes.ts';
 import { landmarksService } from './landmarks.ts';
 import { stairsService } from './stairs.ts';
 import { skyService } from './sky.ts';
@@ -71,7 +72,9 @@ export async function register(ctx: AppContext): Promise<void> {
   };
   // + the OSM stair ways the stairs feature (app/features/stairs.ts) builds where the exterior layer has no flight,
   // + bridge ways lying on an underpass deck (app/features/passages.ts): they are on the structure, not at street level
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? []), ...((ctx.services.get('passages') as { onStructure?: string[] } | undefined)?.onStructure ?? [])]);
+  /** Bicycle parking / repair / rental features the bike scenery layer draws from its own models (app/features/bikes.ts). */
+  const bikeScenery = (zone: ZoneId): string[] => (ctx.services.get('bikeScenery') as BikeSceneryService | undefined)?.replacedPois(zone) ?? [];
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? []), ...((ctx.services.get('passages') as { onStructure?: string[] } | undefined)?.onStructure ?? []), ...bikeScenery(zone)]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);
