@@ -112,6 +112,11 @@
       "url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Powell_Library_rear_2.jpg",
       "title": "2019 UCLA Powell Library rear 2.jpg",
       "usedFor": "Rear wings and central block storey count (~4)."
+    },
+    {
+      "url": "repo:client/public/world/classrooms.json (records cite https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch; that host was not fetched in this research)",
+      "title": "Repo classroom dataset (registrar-derived)",
+      "usedFor": "List and floor numbers of the 10 POWELL registrar classrooms (not independently re-verified)."
     }
   ],
   "facts": [
@@ -204,8 +209,12 @@
       "sourceUrl": "https://en.wikipedia.org/wiki/Powell_Library"
     },
     {
-      "claim": "Registrar lists 10 Powell classrooms: 186, 228, 238, 270, 285, 307, 320, 320B, 320C, 330 (non-general-assignment).",
-      "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (via repo client/public/world/classrooms.json; not re-fetched)"
+      "claim": "The game's registrar data lists 10 Powell classrooms: 186 (floor 1), 228, 238, 270, 285 (floor 2), 307, 320, 320B, 320C, 330 (floor 3); all flagged non-general-assignment.",
+      "sourceUrl": "repo:client/public/world/classrooms.json (records cite https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch; that host was not fetched in this research)"
+    },
+    {
+      "claim": "Ray Bradbury came to the basement typewriter room in 1950 and 1953 with a bag of dimes for rental typewriters and typed 'The Fireman' in nine days at a total cost of $9.80.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour"
     }
   ],
   "footprint": {
@@ -386,7 +395,7 @@
           "lighting": "unknown",
           "furniture": "Computer/laptop tables, printers.",
           "colours": [],
-          "notableFeatures": "FLOOR NOT VERIFIED - the library page only says 'Located in Powell Library'. Placed here as a guess.",
+          "notableFeatures": "FLOOR NOT VERIFIED. The library location data only says 'Located in Powell Library'. Guessed library URLs for a CLICC page returned 404, and the library site search renders in the browser, so it returned nothing usable. Placed on floor 1 as a guess.",
           "photoRefs": [],
           "confidence": "low"
         }
@@ -428,7 +437,7 @@
               "commonsFile": "File:Architect and engineer (1930) (14589680719).jpg",
               "licence": "No known copyright restrictions (Internet Archive Book Images / Flickr Commons)",
               "author": "Architect and Engineer magazine, 1930 (scan: Internet Archive Book Images)",
-              "whatItShows": "Period (c.1929-30) photo, uncaptioned on Commons but matching HABS A-3: the 2nd-floor Rotunda's triple arcade seen obliquely - buff patterned brick, square piers faced with polychrome relief tiles, carved terracotta impost capitals, a large Roman-numeral clock above the centre arch, iron lanterns hung in the arches, and behind the arcade a stair balustrade with small arched openings descending to the left; floor of light/dark tile squares."
+              "whatItShows": "Period (c.1929-30) photo, uncaptioned on Commons but matching HABS A-3: the 2nd-floor Rotunda's triple arcade seen obliquely - buff patterned brick, square piers faced with polychrome relief tiles, carved terracotta impost capitals, a large Roman-numeral clock above the centre arch, iron lanterns hung in the arches, and behind the arcade a stair balustrade with small arched openings descending to the left; pale tile floor with a faint grid."
             }
           ],
           "confidence": "low"
@@ -451,10 +460,10 @@
           "sizeBasis": "estimated-from-photo",
           "shape": "Regular octagon in plan (8 faces; HABS A-3 and the 2012 colour photo). Each face at floor level has a big round arch: on the north face a TRIPLE arcade (three round arches on two slender square piers) opening to a short vestibule and then the reading room; on diagonal faces single tall arches filled with pierced geometric tile grilles; other faces have open arches/doorways. Width across flats estimated ~16 m (central rear block of the footprint is 18.4 m wide, x 158.8-177.2).",
           "ceiling": "Coved/cloister vault of ochre-gold textured plaster rising from an ornamented frieze to a gilded multi-pointed star medallion at the crown (2012 colour photo); HABS 1994 shows the crown area flattish with a broad stencilled border.",
-          "floor": "Checkerboard of light (cream/white) and dark (black) square tiles (1930 photo and 2012 photo).",
+          "floor": "Today: black-and-white checkerboard tile is visible at the bottom-left of the 2012 photo, near a doorway; the rest of the floor is hidden by tables. In 1930 the floor reads as a pale tile with a faint grid, not a strong checkerboard (estimate: the visible checkerboard may belong to an adjoining space). Confidence: medium.",
           "walls": "Exposed buff/tan brick laid in decorative patterns: dark-header stripes, a diaper/lozenge band at ~2/3 height, dark tile dado band at ~1.2 m, dark base course. Arch heads have double rings of radial brick with an outer band of patterned brick (1930 photo).",
           "columnsArches": "Lower register: round arches ~6-7 m tall; triple arcade piers are slender square shafts faced with polychrome relief tiles (vine/rosette roundels) on dark tile plinths, topped by carved terracotta impost capitals with interlace/animal relief and a wide impost block. Upper register (clerestory): on each face two round-headed windows (some faces blind arches) set in recessed arched panels with alternating red/buff brick voussoirs.",
-          "windows": "Clerestory of paired round-headed windows with leaded glazing in a pattern of elongated hexagons/lozenges (HABS A-3), daylit in 2012 photo.",
+          "windows": "Clerestory band of round-headed windows, each set in a recessed arch outlined by alternating red/buff brick voussoirs; the number varies by face in the 2012 photo (about 2 to 4 per face as seen, which may reflect unequal face widths or perspective - unverified). Leaded glazing in an elongated hexagon/lozenge pattern (HABS A-3). Daylit.",
           "lighting": "One large drum chandelier hanging on long rods from the crown (opal glass drum with radial spokes on the underside, dark metal rims); wrought-iron lanterns in the arcade bays.",
           "furniture": "Today: long study tables, research-help/writing-center consultation tables; historically open floor.",
           "colours": [
@@ -467,7 +476,7 @@
             "#f1ead8",
             "#1c1c1c"
           ],
-          "notableFeatures": "Large analogue clock with Roman numerals on the wall above the north triple arcade; octagonal brick volume; star medallion at the vault crown; tile-grille-filled arches.",
+          "notableFeatures": "Skeleton clock above the north triple arcade: individual Roman-numeral characters and hands fixed directly onto the patterned brick, no dial face (1930 photo). Octagonal brick volume; gilded star medallion at the vault crown; tile-grille-filled arches; dark patterned-tile dado band at about 1.2 m; pierced wrought-iron lanterns hanging in the arcade bays.",
           "photoRefs": [
             {
               "commonsFile": "File:Powell Library second floor Rotunda, entry to main reading room, facing north. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-3.tif",
@@ -485,7 +494,7 @@
               "commonsFile": "File:Architect and engineer (1930) (14589680719).jpg",
               "licence": "No known copyright restrictions (Internet Archive Book Images / Flickr Commons)",
               "author": "Architect and Engineer magazine, 1930 (scan: Internet Archive Book Images)",
-              "whatItShows": "Period (c.1929-30) photo, uncaptioned on Commons but matching HABS A-3: the 2nd-floor Rotunda's triple arcade seen obliquely - buff patterned brick, square piers faced with polychrome relief tiles, carved terracotta impost capitals, a large Roman-numeral clock above the centre arch, iron lanterns hung in the arches, and behind the arcade a stair balustrade with small arched openings descending to the left; floor of light/dark tile squares."
+              "whatItShows": "Period (c.1929-30) photo, uncaptioned on Commons but matching HABS A-3: the 2nd-floor Rotunda's triple arcade seen obliquely - buff patterned brick, square piers faced with polychrome relief tiles, carved terracotta impost capitals, a large Roman-numeral clock above the centre arch, iron lanterns hung in the arches, and behind the arcade a stair balustrade with small arched openings descending to the left; pale tile floor with a faint grid; dark patterned-tile dado band about 1.2 m up the brick piers."
             }
           ],
           "confidence": "high"
@@ -882,7 +891,8 @@
     "Current state after the recent (2023 scaffolding; 2026 LA Conservancy Preservation Award with Moore Ruble Yudell credited in an image filename) renovation - the award article redirects off-site to laconservancy.org, which is blocked.",
     "loc.gov HABS data pages (written history, measured drawings if any) were blocked.",
     "Interior of the Rotunda clerestory: how it is lit (exterior light wells or roof) not determined.",
-    "Whether 'Club Powell' and Rotunda event descriptions reflect current use (Wikipedia, not re-verified)."
+    "Whether 'Club Powell' and Rotunda event descriptions reflect current use (Wikipedia, not re-verified).",
+    "CLICC lab floor and room: library pages tried returned 404 and the site search renders client-side. registrar.ucla.edu home page fetched but has no room directory. The registrar classroom list comes from the repo dataset and was not re-fetched from sa.ucla.edu."
   ],
   "buildNotes": [
     "All ceiling ornament can be procedurally generated: 8-point-star / interlace lattice textures on canvas, 16-rib star fan, arcade of small arches as instanced geometry.",
