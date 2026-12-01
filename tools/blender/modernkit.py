@@ -34,7 +34,7 @@ records every wall frame with the Building so the kit's coverage/corner checks k
 Also: penthouse, skylight, bridge, pilotis, canopy, fins, louvers, band, parapet_ring.
 
 FOOTPRINTS. osm_poly(b | id), rect, orect (rotated rectangle), offset (inset/outset a polygon),
-principal_angle, clip_rect, lidar(slug) (the other contributor's lidar massing stats, read only).
+principal_angle, area, centroid, lidar(slug) (the other contributor's lidar massing stats, read only).
 """
 
 import json

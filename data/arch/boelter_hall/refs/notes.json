@@ -1,0 +1,28 @@
+{
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering", "title": "UCLA Samueli School of Engineering (Wikipedia)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:UCLA_Henry_Samueli_School_of_Engineering_and_Applied_Science.jpg", "title": "Court of Sciences front (Commons, CC0)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:Solar_eclipse_viewing_@_ucla_court_of_sciences_(39462093861).jpg", "title": "Solar eclipse viewing at the Court of Sciences (Commons)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:Boelter_Hall,_UCLA.jpg", "title": "Boelter Hall entrance (Commons)"},
+  {"url": "data/procgen/overrides/boelter_hall.json", "title": "other contributor's Street View notes (second-hand, west front)"},
+  {"url": "data/procgen/massing/boelter_hall.json", "title": "lidar massing summary"}
+ ],
+ "facts": [
+  {"claim": "The main building is Boelter Hall (Engineering II and III), named after Llewellyn M. K. Boelter, the first dean", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering"},
+  {"claim": "Room 3420, where the first ARPANET message was sent, is now the Kleinrock Internet History Center", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering"}
+ ],
+ "architect": "not verified",
+ "year": "1960s (not verified exactly)",
+ "floors": "east wing 8 (5 above the Court of Sciences), other wings 6-7 (estimated)",
+ "height": "east wing 34.7 m, other wings 26.3 m, towers 34.6-40 m (lidar, above median ground)",
+ "materials": ["red brick spandrel bands", "white concrete columns and slabs", "light aluminium louvred sunshades", "concrete screen-block grille", "dark glass"],
+ "colours": ["red brick", "white/cream concrete", "silver louvres"],
+ "defining_features": ["Court of Sciences front: brick spandrel bands, window strips with louvred sunshades, thin white columns at ~8 m bays", "screen-block grille bays at both ends of the court front", "roof-deck screen rail", "ring of wings round a tree-filled courtyard", "west front: deep concrete frame with open walkways (second-hand)", "entrance with granite steps, brick planters on a fieldstone base"],
+ "photoRefs": [
+  {"file": "data/raw/arch/engineering_v/hsseas.jpg", "licence": "CC0", "author": "Simon Cobb (Sic19)", "whatItShows": "Boelter Hall's east front from the Court of Sciences (downloaded into the engineering_v folder)"},
+  {"file": "data/raw/arch/boelter_hall/eclipse.jpg", "licence": "CC BY-SA 2.0", "author": "Flickr user (see Commons)", "whatItShows": "east front, roof rail, sunshades"},
+  {"file": "data/raw/arch/boelter_hall/b1.jpg", "licence": "CC BY 2.0", "author": "Flickr user (see Commons)", "whatItShows": "an entrance: steps, recessed glazed lobby, brick bands with louvred sunshades, planter wall"}
+ ],
+ "placement": {"blender_xy": [92.5, -234.8], "game_xz": [92.5, 234.8]},
+ "confidence": "fair (east front good; west second-hand; courtyard and N/S faces estimated)"
+}

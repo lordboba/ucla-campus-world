@@ -37,9 +37,9 @@ def glass_bay(fr, u0, u1, v0, v1):
 
 
 # main block: brick hall with flat roof, recessed ground storey (glass)
-an.hall(b, main, floors, eave, skirt=0, parapet=1.0, paired=(), bay=3.0,
+an.hall(b, main, floors, eave, skirt=0, parapet=1.0, paired=(), bay=3.0, win_floors=None, stripes=False, court=False,
         ground={0: 'glass', 1: 'glass', 2: 'glass'})
-an.hall(b, west, [0.0, 5.0], west_top - 0.8, skirt=0, parapet=0.8, skip=(1,), ground={0: 'glass', 3: 'glass'})
+an.hall(b, west, [0.0, 5.0], west_top - 0.8, skirt=0, parapet=0.8, skip=(1,), bay=3.0, win_floors=None, stripes=False, court=False, ground={0: 'glass', 3: 'glass'})
 # glass bays: north front (to the road) and east front (to Westwood Plaza)
 frN = Frame((121.4, 353.3), (82.0, 353.1))
 glass_bay(frN, 6.0, 15.0, 5.0, 17.4)

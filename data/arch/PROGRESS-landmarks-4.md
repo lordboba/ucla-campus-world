@@ -27,7 +27,7 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Macgowan East | macgowan_east | way/422876727 | massing | 0.6k | 0.06 | honest massing, no photo |
 | Melnitz Hall | melnitz_hall | way/422876598 | massing | 5.2k | 0.14 | honest massing, no photo; facade estimated after Macgowan |
 | Melnitz East | melnitz_east | way/422876597 | massing | 1.7k | 0.09 | honest massing, no photo |
-| School of Law (+ Darling Law Library) | school_of_law | way/422876640 | done | 15150 | 0.46 | old building hip tile roofs + portico; striped-brick library with stepped corner tower; 3 rounds |
+| School of Law (+ Darling Law Library) | school_of_law | way/422876640 | done (critique round applied) | 15770 | 0.46 | bold 45% cast-stone striping, single framed windows, shoulder ledges, raised portico + steps, deep cornice, 4-column tower windows, thin cap, SW wing hip roof |
 | Vatche and Tamar Manoukian Medical Building (100 UCLA Medical Plaza) | ucla_medical_plaza_100 | way/422876595 | done (honest massing, no photos) | 9866 | 0.26 | lidar steps, rounded glass NE corner estimated |
 | Wendy and Leonard Goldberg Medical Building (300 UCLA Medical Plaza) | ucla_medical_plaza_300 | way/422876596 | done (honest massing, no photos) | 5640 | 0.16 | lidar steps; 21 m lobby volume at OSM entrance |
 | Doris Stein Eye Research Center | doris_stein_eye_research_center | way/422876543 | done (honest massing, facade guessed) | 4586 | 0.13 | no photo; lidar roof 19.25 |
@@ -39,3 +39,36 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Gold-Entrepreneurs bridge (part) | anderson_gold_entrepreneurs_bridge | way/1152741100 | done r2 | 166 | 0.05 | Anderson complex |
 | Cornell-Entrepreneurs bridge (part) | anderson_cornell_entrepreneurs_bridge | way/1152240367 | done r2 | 166 | 0.05 | Anderson complex |
 | Marion Anderson Hall (part) | anderson_marion_anderson_hall | way/1067733260 | done r2 | 5162 | 0.19 | Anderson complex |
+| Peter Morton Medical Building (200 UCLA Medical Plaza) | ucla_medical_plaza_200 | way/422876623 | done (honest massing, no photos) | 13919 | 0.42 | serrated east bays from footprint, lidar penthouses |
+| Gonda (Goldschmied) Neuroscience and Genetics Research Center | gonda_neuroscience_and_genetics_research_center | way/422876569 | done (honest massing, no photos) | 9428 | 0.40 | 45.5/35.3 lidar split; brick + diaper band estimated |
+| MacDonald Medical Research Laboratory | macdonald_medical_research_laboratory | way/422876593 | done (honest massing, no photos) | 9324 | 0.38 | lidar ring/inner/core roofs; VSBA diaper brick estimated |
+| Biomedical Sciences Research Building (OSM: Orthopaedic Hospital Research Center, 615 CEY Dr S) | biomedical_sciences_research_building | way/422876610 | done (honest massing, no photos; identification fair) | 12218 | 0.42 | curtain wall on curved SE front estimated |
+| Neuroscience Research Building (Gordon NRB) | neuroscience_research_building | way/422876601 | done (honest massing, no photos) | 8900 | 0.36 | 5 storeys per Wikidata; glazed entrance facet estimated |
+| California NanoSystems Institute | california_nanosystems_institute | relation/13007994 | done (6 Commons photos) | 8988 | 0.35 | lifted banded wings, brick towers, court with bridges under elevated blocks, lattice parking plinth |
+| Public Affairs Building (Luskin) | public_affairs_building | way/422876627 | done | 6894 | 0.28 | 1958 fins + tan brick + grilles, entry canopy; 2 rounds |
+| Reed Neurological Research Center | reed_neurological_research_center | way/44669498 | done (honest massing) | 4308 | 0.18 | no photo; lidar 30.9/26.3/34.6, annex 10.3/14.6 |
+| Brain Research Institute | brain_research_institute | way/179088301 | done (honest massing) | 9811 | 0.30 | no photo; lidar 39.2, towers 46 |
+| Ahmanson-Lovelace Brain Mapping Center | ahmanson_lovelace_brain_mapping_center | way/422876521 | done (honest massing) | 1424 | 0.06 | no photo; lidar 9.5/11.3/4.7 |
+| Engineering VI | engineering_vi | way/184444681 | done | 14326 | 0.39 | 1 photo (E end) + second-hand SV notes; lidar blocks 24.9/30.3/10.6; 2 rounds; supersedes procgen overrides/engineering_vi |
+| GSE&IS Building | gseis_building | way/422876567 | done (honest massing, no photo) | 2578 | 0.12 | footprint + LIDAR height, assumed brick skin |
+| Gold Hall | anderson_gold_hall | way/184446757 | done r3 | 5654 | 0.25 | re-export: open plinth at loggias/entries, deep entries |
+| Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done r3 | 5197 | 0.24 | re-export: open plinth at loggias/entries, deep entries |
+| Cornell Hall | anderson_cornell_hall | way/184488678 | done r3 | 5110 | 0.24 | re-export: open plinth at loggias/entries, deep entries |
+| Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done r2 | 5000 | 0.20 | re-export: open plinth at loggias/entries, deep entries |
+| Engineering IV | engineering_iv | way/422260003 | done | 8482 | 0.35 | 2 photos (W front); terraced planter front + brick towers; N/E second-hand; 2 rounds; supersedes procgen overrides/engineering_iv |
+| Geffen Hall (main) | geffen_hall | relation/12978307 | done (massing from lidar, facade from description) | 6545 | 0.36 | no photo; courtyard + tree; supersedes procgen override geffen_hall_12978307 |
+| Geffen Hall west bar | geffen_hall_1 | relation/12978307#1 | done | 2866 | 0.11 | lidar 23.4 + plant strip 26.8 |
+| Geffen Hall north block | geffen_hall_2 | relation/12978307#2 | done | 2073 | 0.10 | lidar 13.5 on upper grade |
+| Engineering V | engineering_v | way/422876660 | done | 5061 | 0.21 | 1 photo (S entry: louvre screen between brick piers); brick wings estimated; lidar 22.8/19.0 + SW deck; 2 rounds; no procgen override (params/engineering_v only) |
+| Moore Hall | moore_hall | way/422876599 | done | 14048 | 0.58 | Romanesque kit (no mullions, corbel table as texture for budget); placement verified vs Wikidata |
+| Boelter Hall | boelter_hall | relation/6287582 | done | 8537 | 0.36 | 3 photos (E court front x2, entrance); ring of wings round open courtyard (lidar); E court level +12 m; W balcony frame second-hand; 2 rounds; supersedes procgen overrides/boelter_hall |
+| Gold Hall | anderson_gold_hall | way/184446757 | done (critic round) | 2869 | 0.18 | stepped massing, striped plinth, sparse windows, circular arc, paired columns, 9 m pyramid |
+| Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done (critic round) | 2908 | 0.19 | stepped massing, striped plinth, sparse windows, circular arc, paired columns, 9 m pyramid |
+| Cornell Hall | anderson_cornell_hall | way/184488678 | done (critic round) | 2935 | 0.18 | sparse windows, striped plinth, circular arc, paired columns, 9 m pyramid; east tab dropped |
+| Collins Executive Education Center | anderson_collins_executive_education_center | way/422876536 | done (critic round) | 1916 | 0.12 | 3-storey drum + rectangular block behind + glazed slot |
+| Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done (critic round) | 1864 | 0.12 | sparse windows, striped plinth |
+| Rosenfeld Library | anderson_rosenfeld_library | way/854806689 | done (critic round) | 1464 | 0.10 | sparse windows, striped plinth |
+| Korn Convocation Hall (part) | anderson_korn_convocation_hall | way/1152240365 | done (critic round) | 559 | 0.06 | sparse windows |
+| Gold-Entrepreneurs bridge (part) | anderson_gold_entrepreneurs_bridge | way/1152741100 | done (critic round) | 198 | 0.05 | stone coping |
+| Cornell-Entrepreneurs bridge (part) | anderson_cornell_entrepreneurs_bridge | way/1152240367 | done (critic round) | 198 | 0.05 | stone coping |
+| Marion Anderson Hall (part) | anderson_marion_anderson_hall | way/1067733260 | done (critic round) | 5130 | 0.19 | re-export (dense windows kept: 2018 building) |

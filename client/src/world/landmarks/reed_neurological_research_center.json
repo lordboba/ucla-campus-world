@@ -1,0 +1,10 @@
+{
+  "slug": "reed_neurological_research_center",
+  "name": "Reed Neurological Research Center",
+  "zone": "ucla",
+  "buildingId": "way/44669498",
+  "url": "models/reed_neurological_research_center.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 4308, "glb_mb": 0.51}
+}

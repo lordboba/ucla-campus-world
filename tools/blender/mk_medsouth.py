@@ -154,7 +154,7 @@ def fin_screen(levels, glass='glass_curtain', slab='panel_white', slab_h=(0.45, 
     return skin
 
 
-def tree(acc, x, y, z, height=14.0, spread=16.0, trunk_r=0.6, seed=3, ratio=0.12, mat='foliage', bark='bark'):
+def tree(acc, x, y, z, height=14.0, spread=16.0, trunk_r=0.6, seed=3, ratio=0.2, mat='foliage', bark='bark'):
     """Broad mature tree: a trunk forking into 3-4 limbs and a wide, flattish canopy of metaballs."""
     import sitekit
     rnd = random.Random(seed)
@@ -166,9 +166,9 @@ def tree(acc, x, y, z, height=14.0, spread=16.0, trunk_r=0.6, seed=3, ratio=0.12
         a = 2 * math.pi * k / nl + rnd.uniform(-0.3, 0.3)
         r = spread * 0.28
         tip = (x + r * math.cos(a), y + r * math.sin(a), z + height * 0.62)
-        sitekit.tube(acc, [(x, y, fork - 0.3), tip], trunk_r * 0.55, bark, seg=6, caps=False)
-    for k in range(9):
-        a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(0.0, spread * 0.32)
-        balls.append(dict(co=(x + r * math.cos(a), y + r * math.sin(a), z + height * rnd.uniform(0.66, 0.8)),
-                          r=spread * 0.26, type='ELLIPSOID', size=(1.0, 1.0, 0.55)))
+        sitekit.tube(acc, [(x, y, fork - 0.3), tip], trunk_r * 0.4, bark, seg=6, caps=False)
+    for k in range(11):
+        a = rnd.uniform(0, 2 * math.pi); r = rnd.uniform(0.0, spread * 0.36)
+        balls.append(dict(co=(x + r * math.cos(a), y + r * math.sin(a), z + height * rnd.uniform(0.6, 0.75)),
+                          r=spread * 0.3, type='ELLIPSOID', size=(1.0, 1.0, 0.55)))
     sitekit.organic(acc, balls, mat, res=0.6, threshold=0.6, ratio=ratio, min_z=z + height * 0.35)

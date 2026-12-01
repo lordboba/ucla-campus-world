@@ -44,8 +44,8 @@ Z0 = mk.ground_drop(b)
 # ----------------------------------------------------------------------------------------------
 # materials: Barton Myers's striped brick, its cast-stone base storey, multi-pane window glass
 # ----------------------------------------------------------------------------------------------
-BRICK_TONES = [(0.62, 0.32, 0.26), (0.66, 0.36, 0.29), (0.57, 0.29, 0.24), (0.69, 0.40, 0.32), (0.60, 0.34, 0.29)]
-STONE = np.array((0.83, 0.75, 0.60))
+BRICK_TONES = [(0.62, 0.38, 0.34), (0.66, 0.42, 0.37), (0.58, 0.35, 0.31), (0.68, 0.45, 0.40), (0.60, 0.40, 0.36)]
+STONE = np.array((0.88, 0.82, 0.68))
 
 
 def _striped(bands, seed, stone_frac=None):
@@ -78,7 +78,7 @@ def _striped(bands, seed, stone_frac=None):
     return make
 
 
-materials.define('law_banded', texture=_striped([(0, 3), (8, 1), (13, 2), (21, 1), (26, 4), (35, 1), (41, 2), (47, 1)], 41),
+materials.define('law_banded', texture=_striped([(0, 4), (7, 1), (11, 3), (18, 1), (22, 5), (31, 2), (37, 1), (41, 4), (48, 1)], 41),
                  tile=(2.032, 3.886), rough=0.85, nstrength=1.0)
 materials.define('law_base', texture=_striped([(0, 9), (10, 8), (19, 9), (29, 7), (37, 14)], 42),
                  tile=(2.032, 3.886), rough=0.85, nstrength=1.0)
@@ -100,6 +100,7 @@ def _panes(pw=0.42, ph=0.5, bar=0.035):
 
 
 materials.define('law_glass', texture=_panes(), tile=(0.42, 0.5), rough=0.12, metal=0.2)
+materials.define('law_glass_lg', texture=_panes(0.8, 1.0, 0.03), tile=(0.8, 1.0), rough=0.12, metal=0.2)
 materials.define('law_stone', texture=mk._panel_tex(tuple(STONE), 0.04, 1.2, 0.6, seed=43), tile=(1.2, 0.6), rough=0.8, nstrength=0.7)
 
 BRICK_OLD = 'law_brick'
@@ -193,78 +194,99 @@ def old_skin(top):
         base(acc, fr, u0, u1, v0, v1)
         if v0 < 8.4 < v1:
             mk.band(acc, fr, u0, u1, 8.25, 8.6, 0.12, 'law_stone')        # moulded band under the top storey
+        for z in (9.0, 11.6):                                               # thin stone stripes in the top storey
+            if v0 < z < v1 - 0.3 and top > 11.0:
+                mk.band(acc, fr, u0, u1, z - 0.09, z + 0.09, 0.03, 'law_stone')
         if v1 > 6.5 and top <= 9.5:
             mk.band(acc, fr, u0, u1, top - 0.45, top, 0.18, 'law_stone')  # low wings' cornice
     return skin
 
 
-for k in ('NW_END', 'N_BLOCK', 'W_RANGE', 'SW_LOW', 'SW_LOW2', 'C_LOW', 'C_MID', 'E_LOW1', 'E_LOW2'):
-    flat = k not in PITCHED
+for k in ('NW_END', 'N_BLOCK', 'W_RANGE', 'SW_LOW', 'C_LOW', 'C_MID', 'E_LOW1', 'E_LOW2'):
+    flat = k not in PITCHED and k != 'SW_LOW'
     mk.volume(b, POLYS[k], Z0, H[k], skin=sided(k, old_skin(H[k])), roof=flat, parapet=0.6 if flat else 0.0,
               parapet_mat=BRICK_OLD, coping='law_stone')
 
 # hipped Mission-tile roofs over the old ranges (north block + west range joined; south range apart)
-b.roof(EAVE_N, PITCH, kind='hip', poly=[mk.rect(450.0, 531.0, 255.4, 274.1), W_RANGE], over=0.7,
+b.roof(EAVE_N, PITCH, kind='hip', poly=[mk.rect(450.0, 531.0, 255.4, 274.1), W_RANGE], over=1.1, t=0.45,
        adjoining=[NW_END])
+# the low south-west wing: tile hip roof at its cornice level
+b.roof(H['SW_LOW'], PITCH, kind='hip', poly=[mk.rect(471.1, 498.0, 179.7, 185.3), mk.rect(471.1, 493.0, 185.3, 213.9)],
+       over=0.6, adjoining=[S_RANGE, W_RANGE, C_MID])
 
 # ----------------------------------------------------------------------------------------------
 # south range with the entrance portico (south face, y = 185.3, x 498..525)
 # ----------------------------------------------------------------------------------------------
 PORT = (503.5, 519.5)                # portico: three openings between cast-stone piers
 P_TOP = 8.2
+G_LAWN = mk.ground_at(b, 511.0, 177.0)
+P_FL = G_LAWN + 1.5                  # the porch is raised ~1.5 m above the lawn (about ten risers)
 
 
 def south_front(acc, fr, u0, u1, v0, v1):
-    # fr runs east -> west? (S_RANGE edge 0 runs west->east with +w south)
+    """S_RANGE edge 0 runs west -> east with +w south. Blank brick flanking the portico on the lower
+    floors (as photographed), the top storey's windows, a deep stone cornice at 7.9-8.8."""
     a, c = PORT[0] - 493.0, PORT[1] - 493.0
-    old_skin(EAVE_S)(acc, fr, u0, a, v0, v1)
-    old_skin(EAVE_S)(acc, fr, c, u1, v0, v1)
-    # above the portico: brick with four small windows
-    mk.punched(BRICK_OLD, [OLD_FLOORS[2]], bay=4.0, win_w=1.3, margin=1.2, glass='law_glass', recess=0.2,
-               sill_mat='law_stone')(acc, fr, a, c, P_TOP, v1)
-    mk.band(acc, fr, u0, u1, 8.25, 8.6, 0.14, 'law_stone')
-    # the portico: three tall openings, 1.6 m piers, recessed porch 3 m deep with glazed back wall
+    top = mk.punched(BRICK_OLD, [OLD_FLOORS[2]], bay=4.0, win_w=1.3, margin=1.2, glass='law_glass', recess=0.2,
+                     sill_mat='law_stone')
+    for (s0, s1) in ((u0, a), (c, u1)):
+        shape(acc, fr, rect_pts(s0, s1, v0, 7.9), w0=0.0, mat=BRICK_OLD)
+        top(acc, fr, s0, s1, 7.9, v1)
+    top(acc, fr, a, c, 7.9, v1)
+    for z in (9.0, 11.6):
+        mk.band(acc, fr, u0, u1, z - 0.09, z + 0.09, 0.03, 'law_stone')
+    # deep cast-stone cornice at the second-floor-roof level, with a stepped under-course
+    mk.band(acc, fr, u0 - 0.3, u1 + 0.3, 7.65, 7.9, 0.25, 'law_stone')
+    mk.band(acc, fr, u0 - 0.5, u1 + 0.5, 7.9, 8.8, 0.5, 'law_stone')
+    # the portico: three tall openings between cast-stone piers, recessed porch 3 m deep, raised floor
     w_op = (c - a - 4 * 1.3) / 3
     ops = []
     for i in range(3):
         o0 = a + 1.3 + i * (w_op + 1.3)
         ops.append((o0, o0 + w_op))
-    holes = [rect_pts(o0, o1, 0.0, 7.4) for o0, o1 in ops]
-    shape(acc, fr, rect_pts(a, c, max(v0, 0.0), P_TOP), holes=holes, w0=0.0, w1=-0.1, mat='law_stone')
-    if v0 < 0:
-        shape(acc, fr, rect_pts(a, c, v0, 0.0), w0=0.0, mat='law_stone')
+    holes = [rect_pts(o0, o1, P_FL, 7.4) for o0, o1 in ops]
+    shape(acc, fr, rect_pts(a, c, P_FL, 7.65), holes=holes, w0=0.0, w1=-0.1, mat='law_stone')
+    shape(acc, fr, rect_pts(a, c, v0, P_FL), w0=0.0, mat='law_stone')
     for o0, o1 in ops:
-        fbox(acc, fr, o0 - 0.25, o0, 0.0, 7.65, 0.18, 0.0, 'law_stone')   # surround reveals
-        fbox(acc, fr, o1, o1 + 0.25, 0.0, 7.65, 0.18, 0.0, 'law_stone')
+        fbox(acc, fr, o0 - 0.25, o0, P_FL, 7.65, 0.18, 0.0, 'law_stone')   # surround reveals
+        fbox(acc, fr, o1, o1 + 0.25, P_FL, 7.65, 0.18, 0.0, 'law_stone')
         fbox(acc, fr, o0 - 0.25, o1 + 0.25, 7.4, 7.65, 0.18, 0.0, 'law_stone')
-    # porch: back wall (dark glass and doors in the two outer bays, brick in the east one), soffit, sides
     D = 3.0
-    shape(acc, fr, rect_pts(a + 1.3, c - 1.3, 0.0, 7.4), w0=-D, mat='glass_dark', ao=0.6)
-    fbox(acc, fr, ops[2][0], ops[2][1], 0.0, 7.4, -D + 0.05, -D, BRICK_OLD)
+    shape(acc, fr, rect_pts(a + 1.3, c - 1.3, P_FL, 7.4), w0=-D, mat='glass_dark', ao=0.6)
+    fbox(acc, fr, ops[2][0], ops[2][1], P_FL, 7.4, -D + 0.05, -D, BRICK_OLD)
     for k in range(1, 6):
         uu = a + 1.3 + (c - a - 2.6) * k / 6
-        fbox(acc, fr, uu - 0.05, uu + 0.05, 0.0, 7.4, -D + 0.12, -D, 'alum_dark')
-    fbox(acc, fr, a + 1.3, c - 1.3, 2.9, 3.0, -D + 0.12, -D, 'alum_dark')
+        fbox(acc, fr, uu - 0.05, uu + 0.05, P_FL, 7.4, -D + 0.12, -D, 'alum_dark')
+    fbox(acc, fr, a + 1.3, c - 1.3, P_FL + 2.9, P_FL + 3.0, -D + 0.12, -D, 'alum_dark')
     p = [fr.P(a + 1.3, 7.4, 0), fr.P(c - 1.3, 7.4, 0), fr.P(c - 1.3, 7.4, -D), fr.P(a + 1.3, 7.4, -D)]
     acc.oface([tuple(q) for q in p], 'law_stone', (0, 0, -1), geom.AO_SOFFIT)
-    p = [fr.P(a + 1.3, 0.02, 0), fr.P(c - 1.3, 0.02, 0), fr.P(c - 1.3, 0.02, -D), fr.P(a + 1.3, 0.02, -D)]
+    p = [fr.P(a + 1.3, P_FL + 0.02, 0), fr.P(c - 1.3, P_FL + 0.02, 0), fr.P(c - 1.3, P_FL + 0.02, -D),
+         fr.P(a + 1.3, P_FL + 0.02, -D)]
     acc.oface([tuple(q) for q in p], 'law_stone', (0, 0, 1))
 
 
 mk.volume(b, S_RANGE, Z0, EAVE_S, skin=sided('S_RANGE', old_skin(EAVE_S)), roof=False,
           overrides={0: south_front})
-b.roof(EAVE_S, 0.24, kind='hip', poly=[S_RANGE], over=0.7, adjoining=[LIB_N, LIB_SW])
+b.roof(EAVE_S, 0.24, kind='hip', poly=[S_RANGE], over=1.1, t=0.45, adjoining=[LIB_N, LIB_SW])
 
-# entrance steps from the lawn and the low cast-stone walls with the school's name panel
+# raised terrace in front of the portico, the name wall before the west and middle openings, and the
+# broad flight sweeping down to the lawn east of it
 FS = Frame((493.0, 185.3), (528.0, 185.3))       # +w south
-g_low = mk.ground_at(b, 511.0, 176.0)
-mk.stair_steps(b, FS, PORT[0] - 493.0 + 1.0, PORT[1] - 493.0 - 1.0, 0.0, 6.5, g_low, 0.0, mat='law_stone')
-for uu in (PORT[0] - 493.0 - 0.3, PORT[1] - 493.0 - 0.6):
-    fbox(G, FS, uu, uu + 0.9, g_low - 0.3, 1.1, 7.0, 0.0, 'law_stone')
-# the name wall in front of the west bays
-fbox(G, FS, PORT[0] - 493.0 - 6.0, PORT[0] - 493.0 - 0.3, g_low - 0.3, 0.9, 7.6, 6.8, 'law_stone')
-b.solid(*sorted((FS.P(PORT[0] - 493.0 - 6.0, 0, 6.8).x, FS.P(PORT[0] - 493.0 - 0.3, 0, 7.6).x)),
-        *sorted((FS.P(0, 0, 6.8).y, FS.P(0, 0, 7.6).y)), 0.9)
+UA, UC = PORT[0] - 493.0, PORT[1] - 493.0
+TER = 2.2                                        # terrace depth
+fbox(G, FS, UA - 0.5, UC + 3.5, G_LAWN - 0.3, P_FL, TER, 0.0, 'law_stone')
+p = [FS.P(UA - 0.5, P_FL, 0.0), FS.P(UC + 3.5, P_FL, 0.0), FS.P(UC + 3.5, P_FL, TER), FS.P(UA - 0.5, P_FL, TER)]
+G.oface([tuple(q) for q in p], 'law_stone', (0, 0, 1))
+q0, q1 = FS.P(UA - 0.5, 0, 0.0), FS.P(UC + 3.5, 0, TER)
+b.ramp(min(q0.x, q1.x), max(q0.x, q1.x), min(q0.y, q1.y), max(q0.y, q1.y), 'x', q0.x, P_FL, q1.x, P_FL)
+U_ST = UA + 1.3 + 2 * ((UC - UA - 5.2) / 3 + 1.3) - 0.6        # stair starts at the east opening
+mk.stair_steps(b, FS, U_ST, UC + 3.5, TER, TER + 10 * 0.32, G_LAWN, P_FL, mat='law_stone', riser=0.15)
+# name wall (cast stone) in front of the west and middle openings
+fbox(G, FS, UA - 0.5, U_ST - 0.2, G_LAWN - 0.3, P_FL + 0.95, TER + 0.6, TER, 'law_stone')
+q0, q1 = FS.P(UA - 0.5, 0, TER), FS.P(U_ST - 0.2, 0, TER + 0.6)
+b.solid(min(q0.x, q1.x), max(q0.x, q1.x), min(q0.y, q1.y), max(q0.y, q1.y), P_FL + 0.95)
+# low cheek wall at the stair's east end
+fbox(G, FS, UC + 3.5, UC + 4.0, G_LAWN - 0.3, P_FL + 0.6, TER + 3.2, 0.0, 'law_stone')
 
 # ----------------------------------------------------------------------------------------------
 # Darling Law Library: striped brick, cast-stone ground storey, paired windows in stone surrounds
@@ -273,38 +295,50 @@ LF = [Z0 + 0.0, 1.4, 5.3, 9.2, 13.1]            # storey floors (street level is
 LWIN = [(z + 0.9, z + 3.0) for z in LF[1:]]
 
 
-def lib_skin(top):
-    fl = [(max(Z0 + 0.8, -1.7), 0.7)] + [f for f in LWIN if f[1] < top - 0.5]
-
+def lib_skin(top, paired=False, pitch_w=4.3, centred=False):
+    """Striped-brick wall with windows in full cast-stone frames. Pairs only on the tower shaft;
+    elsewhere single tall windows ~1.5 m wide at ~4.3 m. The base storey's windows sit on the local
+    ground (none where the ground is high and that storey is a basement)."""
     def skin(acc, fr, u0, u1, v0, v1):
         L = u1 - u0
         if L < 3.0:
             shape(acc, fr, rect_pts(u0, u1, v0, v1), w0=0.0, mat='law_banded')
             return
-        n = max(1, int(round((L - 2.0) / 5.4)))
-        pitch = (L - 2.0) / n
+        m = fr.P((u0 + u1) / 2, 0, 1.5)
+        g = mk.ground_at(b, m.x, m.y)
+        fl = ([(g + 0.7, min(g + 3.1, 0.8))] if g < -1.0 else []) + [f for f in LWIN if f[1] < top - 0.5]
+        if centred:
+            cs = [(u0 + u1) / 2]
+        else:
+            n = max(1, int(round((L - 1.6) / pitch_w)))
+            cs = [u0 + 0.8 + (L - 1.6) * (i + 0.5) / n for i in range(n)]
         holes = []
-        for i in range(n):
-            cu = u0 + 1.0 + pitch * (i + 0.5)
-            for s in (-1, 1):
-                w0_, w1_ = cu + s * 0.2, cu + s * 1.5
+        for cu in cs:
+            spans = [(cu - 1.5, cu - 0.2), (cu + 0.2, cu + 1.5)] if paired else [(cu - 0.75, cu + 0.75)]
+            for (w0_, w1_) in spans:
                 for lo, hi in fl:
                     if lo >= v0 + 0.1 and hi <= v1 - 0.1:
-                        holes.append((min(w0_, w1_), max(w0_, w1_), lo, hi))
-        # wall: cast-stone base storey below 1.4, striped brick above
+                        holes.append((w0_, w1_, lo, hi))
         zb = min(max(v0, 1.4), v1)
-        for (m, a_, c_) in (('law_base', v0, zb), ('law_banded', zb, v1)):
+        for (mm, a_, c_) in (('law_base', v0, zb), ('law_banded', zb, v1)):
             if c_ - a_ > 0.05:
                 hs = [h for h in holes if h[2] >= a_ - 0.01 and h[3] <= c_ + 0.01]
-                mk._holes_wall(acc, fr, u0, u1, a_, c_, m, hs, 0.25, 'law_glass')
-        for (a_, c_, lo, hi) in holes:                  # stone surround: head and sill
-            fbox(acc, fr, a_ - 0.18, c_ + 0.18, hi, hi + 0.3, 0.08, 0.0, 'law_stone')
-            fbox(acc, fr, a_ - 0.12, c_ + 0.12, lo - 0.14, lo, 0.1, 0.0, 'law_stone')
+                mk._holes_wall(acc, fr, u0, u1, a_, c_, mm, hs, 0.25, 'law_glass')
+        for (a_, c_, lo, hi) in holes:                  # full stone frame: head, sill, jambs
+            fbox(acc, fr, a_ - 0.22, c_ + 0.22, hi, hi + 0.32, 0.08, 0.0, 'law_stone')
+            fbox(acc, fr, a_ - 0.16, c_ + 0.16, lo - 0.16, lo, 0.1, 0.0, 'law_stone')
+            fbox(acc, fr, a_ - 0.16, a_, lo, hi, 0.06, 0.0, 'law_stone')
+            fbox(acc, fr, c_, c_ + 0.16, lo, hi, 0.06, 0.0, 'law_stone')
     return skin
 
 
 def _noop(acc, fr, u0, u1, v0, v1):
     pass
+
+
+def _is_shoulder_face(fr):
+    m = fr.P(fr.L / 2, 0, 0)
+    return abs(m.x - 562.5) < 0.2 and 172.0 < m.y < 179.0
 
 
 def _is_tower_face(i, fr):
@@ -319,25 +353,42 @@ def stone_ledge(k, poly, z):
             fbox(B, fr, -0.1, L + 0.1, z - 0.5, z + 0.1, 0.25, 0.0, 'law_stone')
 
 
+def lib_south(acc, fr, u0, u1, v0, v1):
+    """LIB_S street face west of the south shoulder pavilion (the pavilion builds its own wall)."""
+    lib_skin(H['LIB_S'])(acc, fr, u0, 546.4 - 533.0, v0, v1)
+
+
 for k in ('LIB_N', 'LIB_SW', 'LIB_S'):
     mk.volume(b, POLYS[k], Z0, H[k], skin=sided(k, lib_skin(H[k])), parapet=0.0 if k == 'LIB_S' else 0.5,
               parapet_mat='law_banded',
-              coping='law_stone', overrides=(lambda i, fr: _noop if _is_tower_face(i, fr) else None))
+              coping='law_stone', overrides=(lambda i, fr: _noop if (_is_tower_face(i, fr) or _is_shoulder_face(fr))
+                                             else (lib_south if k == 'LIB_S' and fr.L > 15 and abs(fr.P(0, 0, 0).y - 161.6) < 0.1
+                                                   else None)))
     stone_ledge(k, POLYS[k], H[k])
 
-# shoulder pavilions: rise 1.4 m above the south block, stone-capped
-for sh in (SH_S, SH_E):
-    mk.volume(b, sh, H['LIB_S'] - 0.6, 18.4, skin='law_banded', parapet=0.0, note=False)
-    prism(B, mk.offset(sh, 0.2), 18.4, 18.75, 'law_stone', top=True, bottom=True)
+# shoulder pavilions beside the tower: one centred window per floor; the lower part stands 0.3 m
+# proud with a stone ledge about two storeys below the top, the wall above set back; stone cap
+SH_TOP, SH_LEDGE = 18.4, 18.4 - 2 * 3.9
+for sh, lower in ((SH_S, mk.rect(546.4, 552.6, 161.3, 168.0)), (SH_E, mk.rect(556.5, 562.8, 172.1, 178.8))):
+    mk.volume(b, lower, Z0, SH_LEDGE, skin=sided('SH', lib_skin(SH_LEDGE, centred=True)), roof=True, note=False)
+    prism(B, mk.offset(lower, 0.12), SH_LEDGE - 0.1, SH_LEDGE + 0.25, 'law_stone', top=True, bottom=True)
+    mk.volume(b, sh, SH_LEDGE, SH_TOP, skin=sided('SH', lib_skin(SH_TOP, centred=True)), parapet=0.0, note=False)
+    prism(B, mk.offset(sh, 0.2), SH_TOP, SH_TOP + 0.35, 'law_stone', top=True, bottom=True)
 
 
 # ----------------------------------------------------------------------------------------------
 # the library tower on the corner: shaft with a tall two-storey window, two setback stages, cap
 # ----------------------------------------------------------------------------------------------
-def tall_window_skin(mat, win_w, lo, hi, ledge=True):
+def tall_window_skin(mat, win_w, lo, hi, ledge=True, cols=4, transoms=()):
+    """One big window: `cols` columns of large panes between cast-stone mullions, stone transoms."""
     def skin(acc, fr, u0, u1, v0, v1):
         c = (u0 + u1) / 2
-        mk._holes_wall(acc, fr, u0, u1, v0, v1, mat, [(c - win_w / 2, c + win_w / 2, lo, hi)], 0.3, 'law_glass')
+        mk._holes_wall(acc, fr, u0, u1, v0, v1, mat, [(c - win_w / 2, c + win_w / 2, lo, hi)], 0.3, 'law_glass_lg')
+        for k in range(1, cols):
+            uu = c - win_w / 2 + win_w * k / cols
+            fbox(acc, fr, uu - 0.09, uu + 0.09, lo, hi, -0.08, -0.3, 'law_stone')
+        for z in transoms:
+            fbox(acc, fr, c - win_w / 2, c + win_w / 2, z - 0.09, z + 0.09, -0.08, -0.3, 'law_stone')
         fbox(acc, fr, c - win_w / 2 - 0.25, c + win_w / 2 + 0.25, lo - 0.3, lo, 0.14, 0.0, 'law_stone')
         fbox(acc, fr, c - win_w / 2 - 0.25, c + win_w / 2 + 0.25, hi, hi + 0.35, 0.1, 0.0, 'law_stone')
         if ledge:
@@ -345,34 +396,34 @@ def tall_window_skin(mat, win_w, lo, hi, ledge=True):
     return skin
 
 
-T1, T2, T3, TCAP = 21.0, 23.4, 24.4, 24.9
+T1, T2, T3, TCAP = 20.5, 23.0, 25.0, 25.3
 WIN_LO = 13.9
 
 
 def tower_face(acc, fr, u0, u1, v0, v1):
-    lib_skin(WIN_LO - 0.3)(acc, fr, u0, u1, v0, WIN_LO - 0.4)
-    tall_window_skin('law_banded', 4.2, WIN_LO, 20.3)(acc, fr, u0, u1, WIN_LO - 0.4, v1)
+    lib_skin(WIN_LO - 0.3, paired=True)(acc, fr, u0, u1, v0, WIN_LO - 0.4)
+    tall_window_skin('law_banded', 4.2, WIN_LO, 19.7, transoms=(16.9,))(acc, fr, u0, u1, WIN_LO - 0.4, v1)
 
 
 mk.volume(b, TOWER, Z0, T1, skin=sided('TOWER', tower_face), roof=True)
 ST2 = mk.offset(TOWER, -0.9)
-mk.volume(b, ST2, T1, T2, skin=tall_window_skin('law_banded', 3.0, 21.5, 23.0), roof=True, note=False)
+mk.volume(b, ST2, T1, T2, skin=tall_window_skin('law_banded', 3.2, T1 + 0.45, T2 - 0.55), roof=True, note=False)
 ST3 = mk.offset(TOWER, -1.7)
-mk.volume(b, ST3, T2, TCAP, skin=mk.ribbon('law_stone', [(T2 + 0.2, TCAP - 0.15)], glass='law_glass', mull=0.9,
-                                             margin=0.5), roof=True, note=False)
-prism(B, mk.offset(TOWER, -0.6), TCAP, TCAP + 0.3, 'law_stone', top=False, bottom=True)
-prism(B, mk.offset(TOWER, -0.2), TCAP + 0.3, TCAP + 0.6, 'law_stone', top=True, bottom=True)
-prism(B, mk.offset(TOWER, -2.2), TCAP + 0.6, 25.7, 'law_stone', top=True)
-# corner piers: buttress-like on the shaft's three street corners, then on the second stage
+mk.volume(b, ST3, T2, T3, skin=tall_window_skin('law_banded', 2.4, T2 + 0.4, T3 - 0.5, cols=3), roof=True, note=False)
+# the cap: one thin wide slab overhanging stage 3 by ~1 m, slightly flared underneath
+prism(B, mk.offset(ST3, 0.5), TCAP - 0.3, TCAP, 'law_stone', top=False, bottom=True)
+prism(B, mk.offset(ST3, 1.0), TCAP, TCAP + 0.35, 'law_stone', top=True, bottom=True)
+# corner piers stepping back with each stage, stone-capped
 for (cx, cy, sx, sy) in ((553.8, 162.0, 1, 1), (562.8, 162.0, -1, 1), (562.6, 170.8, -1, -1)):
     x0, x1 = sorted((cx - sx * 0.15, cx + sx * 1.3)); y0, y1 = sorted((cy - sy * 0.15, cy + sy * 1.3))
-    box(B, x0, x1, y0, y1, 9.2, T1 + 0.7, 'law_banded')
-    box(B, x0 - 0.08, x1 + 0.08, y0 - 0.08, y1 + 0.08, T1 + 0.4, T1 + 0.75, 'law_stone')
+    box(B, x0, x1, y0, y1, 9.2, T1 + 0.6, 'law_banded')
+    box(B, x0 - 0.08, x1 + 0.08, y0 - 0.08, y1 + 0.08, T1 + 0.3, T1 + 0.65, 'law_stone')
 for (cx, cy, sx, sy) in ((553.8, 162.0, 1, 1), (562.8, 162.0, -1, 1), (562.6, 170.8, -1, -1), (553.8, 170.8, 1, -1)):
-    c2x, c2y = cx + sx * 0.9, cy + sy * 0.9
-    x0, x1 = sorted((c2x - sx * 0.12, c2x + sx * 1.0)); y0, y1 = sorted((c2y - sy * 0.12, c2y + sy * 1.0))
-    box(B, x0, x1, y0, y1, T1, T2 + 0.5, 'law_banded')
-    box(B, x0 - 0.06, x1 + 0.06, y0 - 0.06, y1 + 0.06, T2 + 0.25, T2 + 0.55, 'law_stone')
+    for (d0, z0, z1, wd) in ((0.9, T1, T2 + 0.45, 1.0), (1.7, T2, T3 + 0.2, 0.75)):
+        c2x, c2y = cx + sx * d0, cy + sy * d0
+        x0, x1 = sorted((c2x - sx * 0.12, c2x + sx * wd)); y0, y1 = sorted((c2y - sy * 0.12, c2y + sy * wd))
+        box(B, x0, x1, y0, y1, z0, z1, 'law_banded')
+        box(B, x0 - 0.06, x1 + 0.06, y0 - 0.06, y1 + 0.06, z1 - 0.3, z1, 'law_stone')
 
 # ----------------------------------------------------------------------------------------------
 # rooftop plant on the library and the old building's flat blocks
