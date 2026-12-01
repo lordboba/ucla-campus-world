@@ -1,0 +1,63 @@
+{
+ "sources": [
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876623",
+   "title": "OSM way 422876623 tags (addr:housenumber 200, UCLA Medical Plaza)"
+  },
+  {
+   "url": "data/procgen/massing/peter_morton_medical_building.json",
+   "title": "lidar massing summary (other contributor, read-only)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search (Commons text search)",
+   "title": "Commons search \"UCLA Medical Plaza\" etc: no photo of the building"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch (150 m radius)",
+   "title": "Commons geosearch: no photo of the building"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Peter Morton Medical Building is 200 UCLA Medical Plaza",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876623"
+  },
+  {
+   "claim": "OSM height 31.0 m",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876623"
+  },
+  {
+   "claim": "alt_name Medical Plaza 200",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876623"
+  },
+  {
+   "claim": "lidar main roof 26.5 m; rooftop masses 31.4 / 34.4 m",
+   "sourceUrl": "data/procgen/massing/peter_morton_medical_building.json"
+  }
+ ],
+ "architect": null,
+ "year": null,
+ "floors": null,
+ "height": 31.0,
+ "materials": [
+  "ESTIMATED: precast / metal panel spandrels, ribbon glazing"
+ ],
+ "colours": [
+  "ESTIMATED"
+ ],
+ "defining_features": [
+  "lidar roof steps (see spec docstring)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   -235.9,
+   -638.3
+  ],
+  "game_xz": [
+   -235.9,
+   638.3
+  ]
+ },
+ "confidence": "poor"
+}

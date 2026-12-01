@@ -1,0 +1,54 @@
+{
+ "sources": [
+  {
+   "url": "https://www.openstreetmap.org/way/422876598",
+   "title": "OSM way/422876598"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105550633",
+   "title": "Wikidata: UCLA Melnitz Hall"
+  },
+  {
+   "url": "data/procgen/massing/melnitz_hall.json",
+   "title": "LIDAR massing (read only)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Inception 1967; architect Charles Luckman Associates",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105550633"
+  },
+  {
+   "claim": "main roof 9.9 m, south wing 8.5 m",
+   "sourceUrl": "data/procgen/massing/melnitz_hall.json"
+  }
+ ],
+ "architect": "Charles Luckman Associates",
+ "year": 1967,
+ "floors": 3,
+ "height": "9.9 m (LIDAR; OSM 11.8)",
+ "materials": [
+  "estimated: buff brick, light precast piers"
+ ],
+ "colours": [
+  "estimated"
+ ],
+ "defining_features": [
+  "long flat-roofed three-storey block with a lower south wing (massing only)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   368.6,
+   598.0
+  ],
+  "game_xz": [
+   368.6,
+   -598.0
+  ]
+ },
+ "unverified": [
+  "entire facade treatment: no photo found on Commons (rate-limited searches for 'Melnitz', 'School of Theater Film Television', 'James Bridges Theater' gave nothing)"
+ ],
+ "confidence": "poor"
+}

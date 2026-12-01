@@ -1,0 +1,10 @@
+{
+  "slug": "anderson_korn_convocation_hall",
+  "name": "Korn Convocation Hall",
+  "zone": "ucla",
+  "buildingId": "way/1152240365",
+  "url": "models/anderson_korn_convocation_hall.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 951, "glb_mb": 0.15}
+}

@@ -1,0 +1,50 @@
+{
+ "sources": [
+  {
+   "url": "https://www.openstreetmap.org/way/422876727",
+   "title": "OSM way/422876727"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105732728",
+   "title": "Wikidata item"
+  },
+  {
+   "url": "data/procgen/massing/macgowan_east.json",
+   "title": "LIDAR massing (read only)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "roof 5.6 m",
+   "sourceUrl": "data/procgen/massing/macgowan_east.json"
+  }
+ ],
+ "architect": "unknown",
+ "year": "unknown",
+ "floors": 2,
+ "height": "5.6 m (LIDAR; OSM 6.7)",
+ "materials": [
+  "estimated"
+ ],
+ "colours": [
+  "estimated"
+ ],
+ "defining_features": [
+  "small two-storey annex (massing only)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   431.5,
+   565.0
+  ],
+  "game_xz": [
+   431.5,
+   -565.0
+  ]
+ },
+ "unverified": [
+  "everything except massing: no photo found"
+ ],
+ "confidence": "poor"
+}

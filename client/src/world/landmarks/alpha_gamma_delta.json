@@ -1,0 +1,13 @@
+{
+  "slug": "alpha_gamma_delta",
+  "name": "Alpha Gamma Delta",
+  "zone": "ucla",
+  "buildingId": "way/422245375",
+  "url": "models/alpha_gamma_delta.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 464.62, "x1": 466.13, "z0": 245.39, "z1": 247.38, "axis": "x", "a0": 465.97, "a1": 464.79, "h0": 0.71, "h1": 0.71},
+    {"x0": 463.37, "x1": 464.95, "z0": 245.16, "z1": 247.16, "axis": "x", "a0": 464.79, "a1": 463.53, "h0": 0.71, "h1": 0.02}
+  ],
+  "stats": {"triangles": 2288, "glb_mb": 0.33}
+}

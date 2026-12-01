@@ -381,7 +381,11 @@ export interface WalkGraph {
   minComp: number;
 }
 
-export interface WalkGraphOptions { maxSeg?: number; minComp?: number; }
+export interface WalkGraphOptions {
+  maxSeg?: number; minComp?: number;
+  /** Which buildings have a door walkers can head for (the game passes THE ENTERABLE RULE, data/campus.ts). Default: every named / coded one. */
+  hasDoor?: (b: Building) => boolean;
+}
 
 const SIT_POIS = new Set(['bench', 'picnic_table', 'outdoor_seating']);
 const CAFE_POIS = new Set(['cafe', 'fast_food', 'restaurant', 'food_court']);
@@ -406,6 +410,7 @@ export function buildWalkGraph(
   const pending: { kind: WalkDestKind; name: string; node: number; spur: number }[] = [];
   for (const b of zone.buildings) {
     if (!(b.name || b.code) || !b.entrances.length || b.kind === 'part') continue;
+    if (opts.hasDoor && !opts.hasDoor(b)) continue; // exterior only: nobody walks up to a wall
     const e = b.entrances[0];
     let dx = e[0] - b.centroid[0], dz = e[1] - b.centroid[1];
     const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l;

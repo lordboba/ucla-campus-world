@@ -1,0 +1,103 @@
+{
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/California_NanoSystems_Institute",
+   "title": "Wikipedia: California NanoSystems Institute"
+  },
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/relation/13007994",
+   "title": "OSM relation 13007994"
+  },
+  {
+   "url": "data/procgen/massing/california_nanosystems_institute.json",
+   "title": "lidar massing summary"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "CNSI interior walkways are built over a parking structure",
+   "sourceUrl": "https://en.wikipedia.org/wiki/California_NanoSystems_Institute"
+  },
+  {
+   "claim": "wing roofs 19.2 m with screens to 22 m; middle 18.4 / 14.7 m; open court to the deck; brick towers 22-25 m",
+   "sourceUrl": "data/procgen/massing/california_nanosystems_institute.json"
+  }
+ ],
+ "architect": "Rafael Vinoly Architects (per task brief; not re-verified on Wikipedia, which does not name the architect)",
+ "year": 2007,
+ "floors": "4 above the deck (estimated)",
+ "height": 22.0,
+ "materials": [
+  "grey metal panels",
+  "ribbon glazing",
+  "recessed louvre band",
+  "ribbed metal plant screen",
+  "red brick stair towers",
+  "steel bridges",
+  "cream panel soffit",
+  "concrete lattice screens (parking structure)"
+ ],
+ "colours": [
+  "warm grey",
+  "dark glass",
+  "UCLA red brick",
+  "dark grey + rust-orange bridges",
+  "cream soffit"
+ ],
+ "defining_features": [
+  "west wing lifted one storey over the parking deck between brick end towers",
+  "band order: panel / ribbon / panel / recessed louvres / panel / ribbon / panel / ribbed screen",
+  "open central court on the parking deck crossed by steel bridges and stairs at several levels",
+  "elevated blocks with a large flat soffit over the court",
+  "brick corner towers"
+ ],
+ "photoRefs": [
+  {
+   "file": "https://commons.wikimedia.org/wiki/File:Bridges_at_the_CNSI_Building,_UCLA_-_panoramio.jpg",
+   "licence": "CC BY-SA 3.0",
+   "author": "panoramio user (see Commons)",
+   "whatItShows": "court: bridges, soffit, lattice screen, brick"
+  },
+  {
+   "file": "https://commons.wikimedia.org/wiki/File:California_NanoSystems_Institute,_exterior_parking_lot_view,_UCLA.jpg",
+   "licence": "CC BY 2.0",
+   "author": "Flickr user (see Commons)",
+   "whatItShows": "west face from the parking deck: lifted banded block, brick end towers"
+  },
+  {
+   "file": "https://commons.wikimedia.org/wiki/File:California_NanoSystems_Institute,_interior_parking_lot_view,_UCLA.jpg",
+   "licence": "CC BY 2.0",
+   "author": "Flickr user (see Commons)",
+   "whatItShows": "under the soffit: bridges, lobby glazing"
+  },
+  {
+   "file": "https://commons.wikimedia.org/wiki/File:California_Nanosystems_Institute,_interior_walkways,_UCLA.jpg",
+   "licence": "CC BY 2.0",
+   "author": "Flickr user (see Commons)",
+   "whatItShows": "court bridges with orange undersides, cables"
+  },
+  {
+   "file": "https://commons.wikimedia.org/wiki/File:Nanosysten_UCLA.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Alboychenko08",
+   "whatItShows": "lattice screens of the parking structure, soffit, brick tower"
+  },
+  {
+   "file": "https://commons.wikimedia.org/wiki/File:Robots_UCLA.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Alboychenko08",
+   "whatItShows": "entry walk, ground-floor glazing under panel bands, brick tower"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   95.9,
+   -326.4
+  ],
+  "game_xz": [
+   95.9,
+   326.4
+  ]
+ },
+ "confidence": "fair"
+}

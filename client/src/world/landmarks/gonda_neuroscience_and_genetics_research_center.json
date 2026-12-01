@@ -1,0 +1,10 @@
+{
+  "slug": "gonda_neuroscience_and_genetics_research_center",
+  "name": "Gonda (Goldschmeid) Center",
+  "zone": "ucla",
+  "buildingId": "way/422876569",
+  "url": "models/gonda_neuroscience_and_genetics_research_center.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 9428, "glb_mb": 1.19}
+}

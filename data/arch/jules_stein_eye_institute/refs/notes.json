@@ -1,0 +1,25 @@
+{
+  "sources": [
+    {"url": "https://commons.wikimedia.org/wiki/File:Jules_Stein_Eye_Institute.jpg", "title": "Jules Stein Eye Institute (DocFreeman24, May 2021)"},
+    {"url": "https://en.wikipedia.org/wiki/Jules_Stein_Eye_Institute", "title": "Wikipedia: Jules Stein Eye Institute"},
+    {"url": "https://www.wikidata.org/wiki/Q6306029", "title": "Wikidata: UCLA Jules Stein Eye Institute"},
+    {"url": "https://www.openstreetmap.org/way/422876579", "title": "OSM way 422876579 (height 20.8)"}
+  ],
+  "facts": [
+    {"claim": "Founded / building opened 1966", "sourceUrl": "https://www.wikidata.org/wiki/Q6306029"},
+    {"claim": "Architect Welton Becket and Associates", "sourceUrl": "https://www.wikidata.org/wiki/Q6306029"},
+    {"claim": "Coordinates 34.065054, -118.443831 (matches the OSM footprint centroid)", "sourceUrl": "https://www.wikidata.org/wiki/Q6306029"},
+    {"claim": "East front: full-height square white travertine piers carrying a deep flat roof with coffered soffit, rose marble walls with grouped tall narrow windows, framed glazed entrance, red-brick fan-pattern plaza paving", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Jules_Stein_Eye_Institute.jpg"}
+  ],
+  "architect": "Welton Becket and Associates",
+  "year": 1966,
+  "floors": "4 above the plaza; 2 more exposed on the downhill west side (estimated)",
+  "height": "roof 15.1-16.4 m above plaza base (lidar); OSM 20.8 not used",
+  "materials": ["white travertine piers and fascia", "rose/pink veined marble wall panels", "aluminium-framed glass", "red brick plaza paving"],
+  "colours": ["white", "rose pink", "dark glass"],
+  "defining_features": ["peristyle of full-height square piers", "deep flat roof slab with thick fascia and coffered soffit", "rose marble walls with groups of narrow windows per bay", "framed glass entrance on Stein Plaza", "south podium deck at plaza level"],
+  "photoRefs": [{"file": "data/raw/arch/jules_stein_eye_institute/jsei_docfreeman.jpg", "licence": "CC BY-SA 4.0", "author": "DocFreeman24", "whatItShows": "east (plaza) front and entrance, looking south-west"}],
+  "placement": {"blender_xy": [13.0, -662.8], "game_xz": [13.0, 662.8]},
+  "estimated": ["colonnade on all four sides (only the east front is photographed)", "3 m wall inset", "storey heights", "podium walls and west lower storeys", "entrance position mid east front"],
+  "confidence": "fair"
+}

@@ -1,0 +1,49 @@
+{
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/David_Geffen_School_of_Medicine_at_UCLA",
+   "title": "David_Geffen_School_of_Medicine_at_UCLA"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105732738",
+   "title": "Q105732738"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Inception 1962, architect Welton Becket and Associates",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105732738"
+  },
+  {
+   "claim": "Marion Davies Childrens Center founded under dean Mellinkoff (1962-86)",
+   "sourceUrl": "https://en.wikipedia.org/wiki/David_Geffen_School_of_Medicine_at_UCLA"
+  }
+ ],
+ "osm": "way/44669492",
+ "architect": "Welton Becket & Associates (Wikidata)",
+ "year": "1962 (Wikidata)",
+ "floors": "~3 (lidar 10.4 m); OSM height 68.3 m / 19 levels is wrong (lidar shows a low block)",
+ "height": "10.4 m (lidar), rooftop element to 20 m",
+ "materials": [
+  "assumed CHS brick/pier/louvre vocabulary"
+ ],
+ "colours": [
+  "assumed"
+ ],
+ "defining_features": [
+  "low block south of CHS joined to the CHS south wing by a narrow link at (140,-608)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   144.2,
+   -644.1
+  ],
+  "game_xz": [
+   144.2,
+   644.1
+  ]
+ },
+ "confidence": "poor",
+ "lidar": "data/procgen/massing (read only) used for every height"
+}

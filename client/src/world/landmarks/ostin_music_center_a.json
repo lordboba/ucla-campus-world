@@ -1,0 +1,13 @@
+{
+  "slug": "ostin_music_center_a",
+  "name": "Ostin Music Center A",
+  "zone": "ucla",
+  "buildingId": "way/1026506167",
+  "url": "models/ostin_music_center_a.glb",
+  "solids": [
+    [308.5, 316.0, 57.4, 61.5, 0.75],
+    [316.5, 320.5, 57.0, 60.0, 0.75]
+  ],
+  "ramps": [],
+  "stats": {"triangles": 378, "glb_mb": 0.09}
+}

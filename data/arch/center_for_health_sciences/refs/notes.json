@@ -1,0 +1,89 @@
+{
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center",
+   "title": "Ronald_Reagan_UCLA_Medical_Center"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105025171",
+   "title": "Q105025171"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Sprawling 11-story brick building designed by Welton Becket, built in phases, first completed 1953",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"
+  },
+  {
+   "claim": "Tic-tac-toe layout of intersecting wings creating courtyards",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"
+  },
+  {
+   "claim": "First floor walls clad in naturally weathered unfilled travertine",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"
+  },
+  {
+   "claim": "Red brick walls with horizontal bands of stainless-steel louvres over the windows",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"
+  },
+  {
+   "claim": "Inception 1954, 12 floors, height 159.05 ft, architect Welton Becket",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105025171"
+  }
+ ],
+ "osm": "relation/331542",
+ "architect": "Welton Becket (and Welton Becket & Associates for later phases)",
+ "year": "1953-1955 first phases (Wikidata inception 1954); extended through the 1960s",
+ "floors": "12 (Wikidata) in the 46.5 m south slab; 7-8 in the 30 m wings",
+ "height": "Wikidata 159.05 ft (48.5 m); lidar wings 29.9-30.6 m, south slab 46.5 m, north tower 35-38 m",
+ "materials": [
+  "red/buff blended brick",
+  "cream concrete frame",
+  "stainless-steel louvred sunshades",
+  "weathered travertine ground floor"
+ ],
+ "colours": [
+  "orange-red brick",
+  "cream/tan concrete",
+  "silver-grey louvres"
+ ],
+ "defining_features": [
+  "tic-tac-toe plan of intersecting wings around courtyards",
+  "12-storey south slab (old hospital)",
+  "brick spandrels in a cream pier/beam frame",
+  "horizontal louvre screens over every window band",
+  "travertine ground floor"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/ronald_reagan_medical_center/rr_heli.jpg (Commons: Bell 412EP - N304FD.jpg, fetched by the Reagan agent)",
+   "licence": "see Commons",
+   "author": "see Commons",
+   "whatItShows": "top of an old Medical Center (CHS) wing: blended red/buff brick spandrels in a cream concrete frame (piers + deep roof beam), stainless louvred sunshade screens over the window bands"
+  },
+  {
+   "file": "data/raw/arch/school_of_dentistry/UCLA_School_of_Dentistry.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "DocFreeman24",
+   "whatItShows": "Tiverton drive between Dentistry (right, 8 levels with drive-through) and the Dentistry Clinics wing (left, = Clinical Research footprint): slender cream piers, orange brick spandrels, tilted perforated-metal sunshade hoods over every window band"
+  },
+  {
+   "file": "data/raw/arch/school_of_dentistry/Outside_of_the_UCLA_School_of_Dentistry_-_Photo_credit_Christelle_Nahas.jpg",
+   "licence": "CC BY-SA 2.5",
+   "author": "Christelle Nahas",
+   "whatItShows": "Dentistry Clinics wing close-up: piers, brick, grille hoods, recessed glazed ground floor; dark granite-clad block at the corner entrance"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   86.9,
+   -527.2
+  ],
+  "game_xz": [
+   86.9,
+   527.2
+  ]
+ },
+ "confidence": "fair",
+ "lidar": "data/procgen/massing (read only) used for every height"
+}

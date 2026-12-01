@@ -50,6 +50,8 @@ export interface LocalState {
   g?: [number, number, number] | null;
   /** Equipped cosmetic reward ids, sent with our state so others see our title / trail. (quests feature) */
   cos?: string[];
+  /** Riding the mini Bruin Bear: 1 + variant (shared/mount.ts), unset on foot. (mount feature) */
+  m?: number;
 }
 
 export function createState(): LocalState {

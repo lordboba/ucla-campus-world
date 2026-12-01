@@ -1,0 +1,67 @@
+{
+ "sources": [
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876601",
+   "title": "OSM way 422876601"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105534102",
+   "title": "Wikidata Q105534102: UCLA Laurie and Steven C. Gordon Neuroscience Research Building"
+  },
+  {
+   "url": "data/procgen/massing/neuroscience_research_building.json",
+   "title": "lidar massing summary"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search (Commons text search)",
+   "title": "Commons text search: no photo"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch (150 m radius)",
+   "title": "Commons geosearch: no photo"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "architect None",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105534102"
+  },
+  {
+   "claim": "inception 2004",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105534102"
+  },
+  {
+   "claim": "5 floors (Wikidata P1101)",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105534102"
+  },
+  {
+   "claim": "west bar 32.6 m, east wing / SE part 24.7 m, penthouse ~33 m",
+   "sourceUrl": "data/procgen/massing/neuroscience_research_building.json"
+  }
+ ],
+ "architect": null,
+ "year": 2004,
+ "floors": 5,
+ "height": 32.2,
+ "materials": [
+  "ESTIMATED: campus red brick, precast string courses, punched windows"
+ ],
+ "colours": [
+  "ESTIMATED: UCLA red brick, cream precast"
+ ],
+ "defining_features": [
+  "lidar roof steps (see spec)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   51.2,
+   -392.5
+  ],
+  "game_xz": [
+   51.2,
+   392.5
+  ]
+ },
+ "confidence": "poor"
+}

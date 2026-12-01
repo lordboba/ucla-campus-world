@@ -1,0 +1,14 @@
+{
+  "slug": "schoenberg_music_building",
+  "name": "Schoenberg Music Building",
+  "zone": "ucla",
+  "buildingId": "way/422876611",
+  "url": "models/schoenberg_music_building.glb",
+  "solids": [
+    [336.4, 355.0, -29.2, -26.4, 0.45]
+  ],
+  "ramps": [
+    {"x0": 341.61, "x1": 349.64, "z0": -30.29, "z1": -28.91, "axis": "z", "a0": -29.0, "a1": -30.2, "h0": 0.45, "h1": 0.0}
+  ],
+  "stats": {"triangles": 1598, "glb_mb": 0.21}
+}
