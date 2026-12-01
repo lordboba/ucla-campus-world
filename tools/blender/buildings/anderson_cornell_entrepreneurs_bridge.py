@@ -19,7 +19,7 @@ an.setup()
 deck, roof = an.lz(b, 11.6), an.lz(b, 19.3)
 P = [(48.7, 310.2), (66.0, 306.9), (65.8, 316.0), (48.7, 316.0)]
 # west end faces the courtyard, east end faces Briskin Family Plaza; the long sides abut the halls
-an.bridge(b, [((48.7, 316.0), (48.7, 310.2)), ((66.0, 306.9), (65.8, 316.0))], deck, roof, floors=[deck + 3.9],
+an.bridge(b, [((48.7, 316.0), (48.7, 310.2)), ((66.0, 306.9), (65.8, 316.0))], deck, roof, floors=[deck + 2.0], win_h=3.9,
           bay=2.6)
 prism(b.B, P, deck - 0.8, deck - 0.79, an.STONE, top=False, bottom=True)
 b.flat_roof(P, roof, mat='flatroof')

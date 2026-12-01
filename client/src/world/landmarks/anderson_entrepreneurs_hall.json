@@ -1,0 +1,10 @@
+{
+  "slug": "anderson_entrepreneurs_hall",
+  "name": "Entrepreneurs Hall",
+  "zone": "ucla",
+  "buildingId": "way/185081403",
+  "url": "models/anderson_entrepreneurs_hall.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 4793, "glb_mb": 0.67}
+}

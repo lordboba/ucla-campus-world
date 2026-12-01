@@ -1,0 +1,10 @@
+{
+  "slug": "center_for_health_sciences",
+  "name": "Center for Health Sciences",
+  "zone": "ucla",
+  "buildingId": "relation/331542",
+  "url": "models/center_for_health_sciences.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 16655, "glb_mb": 1.65}
+}

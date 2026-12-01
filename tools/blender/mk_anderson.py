@@ -45,7 +45,7 @@ BROOF = 'anderson_brick_roof'
 
 def setup():
     mk.setup()
-    tones = [(0.64, 0.33, 0.25), (0.68, 0.37, 0.28), (0.59, 0.30, 0.23), (0.71, 0.40, 0.30), (0.62, 0.32, 0.26)]
+    tones = [(0.72, 0.42, 0.31), (0.76, 0.46, 0.34), (0.67, 0.38, 0.29), (0.78, 0.49, 0.36), (0.70, 0.40, 0.31)]
     materials.define(BRICK, texture=mk._brick_tex(tones, seed=31), tile=(2.032, 1.2192), rough=0.88, nstrength=1.1)
     materials.define(BROOF, texture=mk._brick_tex(tones, seed=33), tile=(2.032, 1.2192), rough=0.88, nstrength=1.1,
                      roof=True)
@@ -270,7 +270,7 @@ def hall(b, poly, floors, z_eave, z_top=None, z0=None, loggia_edges=(), plain_ed
         ring_band(acc, P, 0.04, z0, bt, STONE)
     for f in floors[1:]:
         if f < z_eave - 2.0:
-            ring_band(acc, P, 0.06, f - 0.25, f + 0.35, STONE)
+            ring_band(acc, P, 0.06, f - 0.3, f + 0.45, STONE)
             if f + 2.95 < (cl[0] if cl else z_eave) - 0.3:
                 ring_band(acc, P, 0.04, f + 2.8, f + 2.95, STONE)
     if skirt > 0:
@@ -316,14 +316,14 @@ def pyramid(b, poly, z0, h, acc=None):
     geom.pyramid(acc, P, z0 + 1.1, z0 + 1.1 + h, BROOF)
 
 
-def bridge(b, edges, z_deck, z_roof, floors=(), bay=2.4, acc=None):
+def bridge(b, edges, z_deck, z_roof, floors=(), bay=2.4, win_h=2.4, acc=None):
     """Enclosed brick bridge over a walkway: the long walls (edges as (p0, p1) pairs, outside to the
     right) in brick with tall paired windows per storey (floors: local floor levels on the bridge), a
     deep stone band at the deck and a stone coping; the soffit over the passage in stone."""
     acc = b.B if acc is None else acc
     for (p0, p1) in edges:
         fr = Frame(p0, p1)
-        wall(b, fr, 0.0, fr.L, z_deck, z_roof, [z_deck] + list(floors), bay=bay, win_w=1.2, win_h=2.4, sill=0.9,
+        wall(b, fr, 0.0, fr.L, z_deck, z_roof, [z_deck] + list(floors), bay=bay, win_w=1.2, win_h=win_h, sill=0.9,
              ground='plain', margin=0.5, acc=acc)
         fbox(acc, fr, 0.0, fr.L, z_deck - 0.8, z_deck + 0.4, 0.1, 0.0, STONE)
         fbox(acc, fr, 0.0, fr.L, z_roof - 0.5, z_roof, 0.15, 0.0, STONE)

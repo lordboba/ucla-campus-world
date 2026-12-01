@@ -1,0 +1,46 @@
+{
+ "sources": [
+  {
+   "url": "https://www.openstreetmap.org/way/422876597",
+   "title": "OSM way/422876597"
+  },
+  {
+   "url": "data/procgen/massing/melnitz_east.json",
+   "title": "LIDAR massing (read only)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "roof 12.1 m, plant box 14.7 m, stair tower ~21 m",
+   "sourceUrl": "data/procgen/massing/melnitz_east.json"
+  }
+ ],
+ "architect": "unknown",
+ "year": "unknown",
+ "floors": 3,
+ "height": "12.1 m (LIDAR; OSM 13.4)",
+ "materials": [
+  "estimated"
+ ],
+ "colours": [
+  "estimated"
+ ],
+ "defining_features": [
+  "box with east stair tower (massing only)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   426.5,
+   599.2
+  ],
+  "game_xz": [
+   426.5,
+   -599.2
+  ]
+ },
+ "unverified": [
+  "everything except massing: no photo found"
+ ],
+ "confidence": "poor"
+}

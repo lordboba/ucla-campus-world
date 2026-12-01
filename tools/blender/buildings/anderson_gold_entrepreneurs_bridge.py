@@ -19,7 +19,7 @@ an.setup()
 deck, roof = an.lz(b, 11.0), an.lz(b, 19.6)
 S0, S1 = (26.5, 283.4), (35.0, 283.3)      # south front (to the plaza)
 N0, N1 = (35.0, 296.3), (28.9, 296.6)      # north front (to the courtyard)
-an.bridge(b, [(S0, S1), (N0, N1)], deck, roof, floors=[deck + 4.0])
+an.bridge(b, [(S0, S1), (N0, N1)], deck, roof, floors=[deck + 2.2], win_h=4.2)
 box = [S0, S1, N0, N1]
 prism(b.B, box, deck - 0.8, deck - 0.79, an.STONE, top=False, bottom=True)   # soffit over the passage
 b.flat_roof(box, roof, mat='flatroof')

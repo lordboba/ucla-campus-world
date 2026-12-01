@@ -80,27 +80,46 @@ def inside(poly, x, y):
 # ------------------------------------------------------------------------------------------ massing
 
 class Cell:
-    """A ground-up part: poly (Blender XY), roof top z, skin (a modernkit skin, or fn(i, fr, L) ->
-    skin), parapet height above the roof (0 = none), parapet material, open=True for a void (no
-    walls, no roof: courtyards, open-air plazas under a bridge)."""
+    """A part: poly (Blender XY), roof top z, skin (a modernkit skin, or an @edgefn fn(i, fr, L) ->
+    skin), parapet height above the roof (0 = none), parapet material, open=True for a void.
+    z0: bottom of the walls (default: the massing's z0, i.e. ground-up); a cell with z0 well above
+    the ground is LIFTED (a bridge / block on piers) and gets a soffit (mat `soffit`) underneath.
+    Cells may overlap in plan (e.g. a plinth under a lifted block): walls are built only where no
+    other cell occupies the space just outside them."""
 
     def __init__(self, name, poly, top, skin='precast', parapet=0.0, pmat=None, coping='alum',
-                 roof_mat='flatroof', open=False, z0=None, cap=None):
+                 roof_mat='flatroof', open=False, z0=None, cap=None, soffit='soffit', roof=True):
         self.name, self.poly, self.top, self.skin = name, geom.ccw(poly) if poly else [], top, skin
         self.parapet, self.pmat, self.coping, self.roof_mat = parapet, pmat, coping, roof_mat
-        self.open, self.z0, self.cap = open, z0, cap
+        self.open, self.z0, self.cap, self.soffit, self.roof = open, z0, cap, soffit, roof
 
 
-def _neighbour_top(cells, me, x, y):
+def _subtract(iv, a, b):
+    out = []
+    for (lo, hi) in iv:
+        if b <= lo + 0.05 or a >= hi - 0.05:
+            out.append((lo, hi))
+            continue
+        if a > lo + 0.05:
+            out.append((lo, a))
+        if b < hi - 0.05:
+            out.append((b, hi))
+    return out
+
+
+def _exposed(cells, me, base, x, y, z0):
+    iv = [(base, me.top)]
     for c in cells:
-        if c is not me and c.poly and inside(c.poly, x, y):
-            return -999.0 if c.open else c.top
-    return None
+        if c is me or c.open or not c.poly or not inside(c.poly, x, y):
+            continue
+        cz0 = z0 if c.z0 is None else c.z0
+        iv = _subtract(iv, cz0, c.top)
+    return tuple((round(a, 3), round(b, 3)) for a, b in iv)
 
 
 def massing(b, cells, z0, acc=None, step=1.0, probe=0.3):
-    """Build every cell: exposed walls (skins), flat roofs, parapets on exposed edges. Returns the
-    list of (cell, i, Frame, u0, u1, v0) wall runs that were built."""
+    """Build every cell: exposed wall intervals (skins), flat roofs, parapets where the wall top is
+    exposed, soffits under lifted cells. Returns the list of (cell, i, Frame, u0, u1, v0, v1) runs."""
     acc = b.B if acc is None else acc
     runs = []
     for c in cells:
@@ -117,16 +136,8 @@ def massing(b, cells, z0, acc=None, step=1.0, probe=0.3):
             n = max(1, int(round(L / step)))
             states = []
             for k in range(n):
-                u = (k + 0.5) * L / n
-                q = fr.P(u, 0, probe)
-                nt = _neighbour_top(cells, c, q.x, q.y)
-                if nt is None:
-                    states.append(base)
-                elif nt >= c.top - 0.05:
-                    states.append(None)
-                else:
-                    states.append(max(base, nt))
-            # group runs
+                q = fr.P((k + 0.5) * L / n, 0, probe)
+                states.append(_exposed(cells, c, base, q.x, q.y, z0))
             k = 0
             while k < n:
                 s = states[k]
@@ -134,25 +145,33 @@ def massing(b, cells, z0, acc=None, step=1.0, probe=0.3):
                 while j + 1 < n and states[j + 1] == s:
                     j += 1
                 u0, u1 = k * L / n, (j + 1) * L / n
-                if s is not None and c.top - s > 0.05:
-                    sk = c.skin(i, fr, L) if callable(c.skin) and getattr(c.skin, '_edgefn', False) else c.skin
-                    mk._as_skin(sk)(acc, fr, u0, u1, s, c.top)
-                    if c.parapet > 0:
-                        pm = c.pmat or (c.skin if isinstance(c.skin, str) else 'precast')
-                        fbox(acc, fr, u0, u1, c.top, c.top + c.parapet, 0.0, -0.3, pm)
-                        if c.coping:
-                            fbox(acc, fr, u0, u1, c.top + c.parapet, c.top + c.parapet + 0.08, 0.05, -0.35, c.coping)
-                    if c.cap:
-                        h, proj, mat = c.cap
-                        fbox(acc, fr, u0, u1, c.top, c.top + h, proj, -0.3, mat)
-                    runs.append((c, i, fr, u0, u1, s))
+                sk = c.skin(i, fr, L) if callable(c.skin) and getattr(c.skin, '_edgefn', False) else c.skin
+                for (lo, hi) in s:
+                    if hi - lo < 0.05:
+                        continue
+                    mk._as_skin(sk)(acc, fr, u0, u1, lo, hi)
+                    runs.append((c, i, fr, u0, u1, lo, hi))
+                    if abs(hi - c.top) < 0.01:
+                        if c.parapet > 0:
+                            pm = c.pmat or (c.skin if isinstance(c.skin, str) else 'precast')
+                            fbox(acc, fr, u0, u1, c.top, c.top + c.parapet, 0.0, -0.3, pm)
+                            if c.coping:
+                                fbox(acc, fr, u0, u1, c.top + c.parapet, c.top + c.parapet + 0.08, 0.05, -0.35, c.coping)
+                        if c.cap:
+                            h, proj, mat = c.cap
+                            fbox(acc, fr, u0, u1, c.top, c.top + h, proj, -0.3, mat)
                 k = j + 1
             if acc is b.B:
                 b._note_frame(fr)
-        if acc is b.B:
-            b.flat_roof(P, c.top, mat=c.roof_mat)
-        else:
-            prism(acc, P, c.top - 0.01, c.top, c.roof_mat)
+        if c.roof:
+            if acc is b.B:
+                b.flat_roof(P, c.top, mat=c.roof_mat)
+            else:
+                prism(acc, P, c.top - 0.01, c.top, c.roof_mat)
+        if c.z0 is not None and c.z0 > z0 + 0.5 and c.soffit:
+            from mathutils import Vector, geometry
+            for t in geometry.tessellate_polygon([[Vector((p[0], p[1], 0)) for p in P]]):
+                acc.oface([(P[k][0], P[k][1], c.z0) for k in t], c.soffit, (0, 0, -1), mk.AO_SOFFIT)
     return runs
 
 
