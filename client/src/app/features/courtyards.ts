@@ -72,7 +72,11 @@ export async function register(ctx: AppContext): Promise<void> {
     const { to, from } = ev.target.data as { to: [number, number]; from: [number, number] };
     // step out 4.5 m beyond the far end (past its own interactable's centre, so E does not bounce straight back)
     const dx = to[0] - from[0], dz = to[1] - from[1], l = Math.hypot(dx, dz) || 1;
-    game.teleport(to[0] + (dx / l) * 4.5, to[1] + (dz / l) * 4.5);
+    // the first spot beyond the mouth that is not inside a building (a passage can end against another wing)
+    const col = game.exterior()?.collider;
+    const d = [4.5, 3, 2, 1.2, 0.6].find((k) => !col || col.polyAt(to[0] + (dx / l) * k, to[1] + (dz / l) * k) < 0) ?? 0.6;
+    // an explicit teleport for the server (net.markTeleport inside game.teleport): the walk-through is a jump of 10-30 m
+    game.teleport(to[0] + (dx / l) * d, to[1] + (dz / l) * d);
     ev.handled = true;
   });
 

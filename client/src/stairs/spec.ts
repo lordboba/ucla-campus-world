@@ -255,8 +255,9 @@ export function resolveStair(way: Pick<StairWay, 'id' | 'name' | 'line' | 'tags'
 
 /**
  * Treads + landings of a laid-out flight fitted to the terrain: each piece at max(nominal height, highest ground
- * across the full width over the piece + STAIR_LIFT), the last at least the top ground; then lower pieces are raised
- * so no riser exceeds the cap (the climb is spread downwards, steps are never sunk), then made non-decreasing.
+ * across the full width over the piece + STAIR_LIFT), bounded so the first riser and the last are climbable
+ * (<= cap) and nothing rises above the top; then lower pieces are raised so no riser exceeds the cap, then made non-decreasing.
+ * Where the terrain bulges beyond those bounds the treads stay under it (the lidar ground shows through).
  */
 export function fitTreads(run: readonly XZ[], cum: readonly number[], flights: readonly Flight[], landings: readonly Landing[], tread: number, riser: number,
   width: number, yTop: number, ground: GroundFn): Tread[] {
@@ -278,11 +279,16 @@ export function fitTreads(run: readonly XZ[], cum: readonly number[], flights: r
     }
     return g + STAIR_LIFT;
   };
-  for (const q of out) q.y = Math.max(q.y, groundOver(q.s0, q.s1));
-  out[out.length - 1].y = Math.max(out[out.length - 1].y, yTop);
-  const cap = Math.max(riser, MAX_RISER);
-  for (let i = out.length - 2; i >= 0; i--) if (out[i].y < out[i + 1].y - cap) out[i].y = out[i + 1].y - cap;
-  for (let i = 1; i < out.length; i++) if (out[i].y < out[i - 1].y) out[i].y = out[i - 1].y;
+  // Bounds that keep BOTH ends walkable whatever the terrain does: tread i is never more than (i + 1) * cap above the
+  // bottom ground (reachable from below), never less than yTop - (n - 1 - i) * cap (reaches the top), never above the
+  // top (no hump to climb over), and the last tread IS the top ground.
+  const cap = Math.max(riser, MAX_RISER), n = out.length, y0 = out[0].y - riser;
+  out.forEach((q, i) => {
+    const want = i === n - 1 ? yTop : Math.min(yTop, Math.max(q.y, groundOver(q.s0, q.s1)));
+    q.y = Math.max(Math.min(want, y0 + (i + 1) * cap), yTop - (n - 1 - i) * cap);
+  });
+  for (let i = n - 2; i >= 0; i--) if (out[i].y < out[i + 1].y - cap) out[i].y = out[i + 1].y - cap;
+  for (let i = 1; i < n; i++) if (out[i].y < out[i - 1].y) out[i].y = out[i - 1].y;
   return out;
 }
 

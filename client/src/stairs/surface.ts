@@ -65,19 +65,40 @@ export function railOffsets(spec: StairSpec): number[] {
   return out;
 }
 
+/**
+ * Arc-length intervals with no rail: around each bend of the line, hw * tan(turn / 2) on both sides (where the inner
+ * rail lines of the two legs would cross into the walkway), capped at 2 m; bends under ~10 degrees need none.
+ */
+export function railGaps(spec: Pick<StairSpec, 'run' | 'cum' | 'width'>): [number, number][] {
+  const out: [number, number][] = [], hw = spec.width / 2;
+  for (let i = 1; i < spec.run.length - 1; i++) {
+    const a = spec.run[i - 1], b = spec.run[i], c = spec.run[i + 1];
+    const t = Math.abs(Math.atan2((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]), (b[0] - a[0]) * (c[0] - b[0]) + (b[1] - a[1]) * (c[1] - b[1])));
+    if (t < 0.17) continue;
+    const d = Math.min(2, hw * Math.tan(Math.min(t, 2.6) / 2) + 0.1);
+    out.push([spec.cum[i] - d, spec.cum[i] + d]);
+  }
+  return out;
+}
+export const inGap = (gaps: readonly [number, number][], a: number, b: number): boolean => gaps.some(([g0, g1]) => a < g1 && b > g0);
+
 /** Arc-length pieces a rail is split into: each flight and each landing (so the prisms hug the pitch). */
 export function railPieces(spec: StairSpec): [number, number][] {
   const cuts = new Set<number>([RAIL_END_GAP, spec.length - RAIL_END_GAP]);
   for (const f of spec.flights) { cuts.add(f.s0); cuts.add(f.s1); }
   for (const l of spec.landings) { cuts.add(l.s0); cuts.add(l.s1); }
+  for (const c of spec.cum) cuts.add(c);   // bends of the line: a prism is a straight chord and must not cut a corner
   // long flights: pieces of at most 3 m so a prism's height range stays tight around the pitched rail
   const sorted = [...cuts].filter((s) => s >= RAIL_END_GAP - 1e-6 && s <= spec.length - RAIL_END_GAP + 1e-6).sort((a, b) => a - b);
   const out: [number, number][] = [];
+  const gaps = railGaps(spec);
+  for (const g of gaps) { if (g[0] > 0) sorted.push(g[0]); if (g[1] < spec.length) sorted.push(g[1]); }
+  sorted.sort((x, y) => x - y);
   for (let i = 1; i < sorted.length; i++) {
     const a = sorted[i - 1], b = sorted[i];
     if (b - a < 0.05) continue;
     const n = Math.ceil((b - a) / 3);
-    for (let k = 0; k < n; k++) out.push([a + ((b - a) * k) / n, a + ((b - a) * (k + 1)) / n]);
+    for (let k = 0; k < n; k++) { const p0 = a + ((b - a) * k) / n, p1 = a + ((b - a) * (k + 1)) / n; if (!inGap(gaps, p0 + 1e-3, p1 - 1e-3)) out.push([p0, p1]); }
   }
   return out;
 }
@@ -89,7 +110,8 @@ export function railSolids(spec: StairSpec): RailSolid[] {
   const p = { x: 0, z: 0, tx: 1, tz: 0 }, q = { x: 0, z: 0, tx: 1, tz: 0 };
   for (const off of railOffsets(spec)) {
     for (const [a, b] of railPieces(spec)) {
-      pointAt(spec.run, spec.cum, a, p); pointAt(spec.run, spec.cum, b, q);
+      // just inside the piece: at a bend the end points must take THIS segment's tangent
+      pointAt(spec.run, spec.cum, a + 1e-4, p); pointAt(spec.run, spec.cum, b - 1e-4, q);
       const h = RAIL_THICK / 2;
       // right normal of the tangent: (-tz, tx)
       const ring: XZ[] = [

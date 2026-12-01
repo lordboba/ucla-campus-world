@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GeomBuilder } from '../pois/geom.ts';
 import { nosingAtS, pointAt, rampHeightAtS, type StairSpec, type StairSurface } from './spec.ts';
-import { RAIL_END_GAP, RAIL_HEIGHT, railOffsets } from './surface.ts';
+import { inGap, RAIL_END_GAP, RAIL_HEIGHT, railGaps, railOffsets } from './surface.ts';
 
 export type GroundFn = (x: number, z: number) => number;
 export interface BuildOptions { ground: GroundFn; phone?: boolean }
@@ -95,15 +95,20 @@ function addRail(b: GeomBuilder, spec: StairSpec, off: number, phone: boolean): 
     for (let k = 0; k < n; k++) posts.push(a + ((c - a) * k) / n);
   }
   posts.push(sB);
+  const gaps = railGaps(spec);
+  for (const g of gaps) for (const e of g) if (e > sA && e < sB) posts.push(e);
+  posts.sort((x, y) => x - y);
   const postW = timber ? 0.1 : 0.05;
   paint(b, timber ? TIMBER : STEEL);
   for (const s of posts) {
+    if (gaps.some(([g0, g1]) => s > g0 + 1e-3 && s < g1 - 1e-3)) continue;
     const y = nosingAtS(spec, s), p = at(spec, s, off, y);
     b.box(p[0], y + RAIL_HEIGHT / 2, p[2], postW, RAIL_HEIGHT, postW, 0, true);
   }
   // rails: a beam per post interval (follows bends, pitch and landings)
   for (let i = 1; i < posts.length; i++) {
     const s0 = posts[i - 1], s1 = posts[i];
+    if (s1 - s0 < 1e-3 || inGap(gaps, s0 + 1e-3, s1 - 1e-3)) continue;
     const y0 = nosingAtS(spec, s0), y1 = nosingAtS(spec, s1);
     // a landing edge inside the interval: break the rail there so it stays level over the landing
     const mids = spec.landings.flatMap((l) => [l.s0, l.s1]).filter((s) => s > s0 + 0.05 && s < s1 - 0.05);

@@ -11,6 +11,10 @@ import type { OsmData, OsmWay } from './osm-fetch.ts';
 import { centroid, ensureCCW, nearestOnRing, pointInRing, project, r1, roundPt, signedArea, type Tags } from './osm-geo.ts';
 
 export const MIN_AREA = 40;
+/** Kinds whose inner rings are not courtyards (a stadium's hole is its field; gaps between stands are not courts). */
+export const NOT_COURTS = new Set(['stadium', 'grandstand', 'roof', 'parking', 'carport']);
+/** A court narrower than this (2 * area / perimeter) is a light well / gap, not a place to step out into: no door. */
+export const MIN_DOOR_WIDTH = 4;
 
 export interface CourtyardOverride {
   id: string; name?: string; kind: 'enclosed' | 'cut';
@@ -115,7 +119,7 @@ export function buildCourtyards({ zoneId, zone, data, overrides, plants }: Court
   const byId = new Map(buildings.map((b) => [b.id, b]));
   const courts: Omit<Courtyard, 'ground' | 'groundDefaulted' | 'features' | 'plants' | 'passages' | 'openPaths' | 'doors'>[] = [];
   for (const b of buildings) {
-    if (b.kind === 'part') continue;
+    if (b.kind === 'part' || NOT_COURTS.has(b.kind)) continue;
     (b.holes ?? []).forEach((h, i) => {
       if (h.length < 3 || area(h) < MIN_AREA) return;
       courts.push({ id: `${b.id}#hole${i}`, zone: zoneId, name: b.name ? `${b.name} courtyard` : undefined, kind: 'hole', buildingIds: [b.id], ring: ensureCCW(h), area: r1(area(h)), source: `OSM inner ring of ${b.id}` });
@@ -212,7 +216,9 @@ export function buildCourtyards({ zoneId, zone, data, overrides, plants }: Court
 
     // no way in at grade: a door from the building (appended entrance on the court's edge)
     const doors: Courtyard['doors'] = [];
-    if (!passages.length && !openPaths.length) {
+    let perim = 0;
+    for (let i = 0; i < ring.length; i++) perim += Math.hypot(ring[(i + 1) % ring.length][0] - ring[i][0], ring[(i + 1) % ring.length][1] - ring[i][1]);
+    if (!passages.length && !openPaths.length && (2 * c.area) / perim >= MIN_DOOR_WIDTH) {
       if (c.kind !== 'enclosed') {
         const b = byId.get(c.buildingIds[0])!;
         const onRing = b.entrances.some((e) => nearestOnRing(ring, e).dist < 1);

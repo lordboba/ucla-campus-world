@@ -125,12 +125,31 @@ describe('fitting to the terrain', () => {
     // an S-shaped bank: steep in the middle, so the ground is above the straight line in the upper half
     const bulge = (x: number) => 3 * (1 - Math.cos((Math.PI * Math.max(0, Math.min(10, x))) / 10)) / 2 + (x > 5 ? 0.6 * Math.sin((Math.PI * (x - 5)) / 5) : 0);
     const s = resolveStair(way({}), (x) => bulge(x)).spec!;
-    for (const q of s.treads) expect(q.y).toBeGreaterThanOrEqual(bulge((q.s0 + q.s1) / 2) + 0.039);
+    const cap = Math.max(s.riser, 0.2);
+    s.treads.forEach((q, i) => expect(q.y).toBeGreaterThanOrEqual(Math.min(bulge((q.s0 + q.s1) / 2) + 0.039, s.y1, s.y0 + (i + 1) * cap) - 1e-9));
+    expect(s.treads[0].y - s.y0).toBeLessThanOrEqual(cap + 1e-9);
     for (let i = 1; i < s.treads.length; i++) {
       expect(s.treads[i].y).toBeGreaterThanOrEqual(s.treads[i - 1].y);
       expect(s.treads[i].y - s.treads[i - 1].y).toBeLessThanOrEqual(Math.max(s.riser, 0.2) + 1e-9);
     }
     expect(s.treads[s.treads.length - 1].s1).toBeCloseTo(s.length, 6);
+  });
+  it('a cross slope / bump at the bottom never makes the first riser unclimbable (review: way/44674443)', () => {
+    const r = resolveStair({ id: 'way/x', line: [[0, 0], [10, 0]], tags: {} }, (x, z) => 0.33 * x + 0.5 * z).spec!;
+    const cap = Math.max(r.riser, 0.2);
+    expect(r.treads[0].y - r.y0).toBeLessThanOrEqual(cap + 1e-9);
+    for (let i = 1; i < r.treads.length; i++) expect(r.treads[i].y - r.treads[i - 1].y).toBeLessThanOrEqual(cap + 1e-9);
+    expect(r.treads[r.treads.length - 1].y).toBeCloseTo(r.y1, 9);
+  });
+  it('rail prisms follow the bends of the line (review: chords cut corners)', () => {
+    const r = resolveStair({ id: 'way/b', line: [[0, 0], [5, 0], [5, 5]], tags: { handrail: 'yes' } }, (x, z) => (x + z) * 0.2).spec!;
+    const g = new CollisionGrid(4);
+    for (const q of railSolids(r)) g.add(q.ring, undefined, q.bottom, q.top, 1);
+    for (let k = 0.5; k < 9.5; k += 0.25) {
+      const p = k < 5 ? { x: k, z: 0 } : { x: 5, z: k - 5 };
+      const y = stairHeightAtS(r, k);
+      expect(g.resolveCircle({ ...p }, 0.4, y), `blocked on the centre line at s=${k}`).toBe(false);
+    }
   });
   it('on an even slope the treads keep the nominal even risers', () => {
     const s = spec({}, 2, 10);
