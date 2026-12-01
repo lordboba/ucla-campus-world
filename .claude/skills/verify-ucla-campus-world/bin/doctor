@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Read-only: is this run's instance worth driving?  bin/doctor <run-id>   (exit 0 = yes)
+set -uo pipefail
+source "$(dirname "$0")/_env.sh"
+need_run "${1:-}"; RUN="$(run_dir "$1")"; bad=0
+ok() { echo "ok   $*"; }; no() { echo "FAIL $*"; bad=1; }
+PID="$(cat "$RUN/server.pid" 2>/dev/null)"; PORT="$(cat "$RUN/port" 2>/dev/null)"; BASE="http://127.0.0.1:$PORT"
+kill -0 "$PID" 2>/dev/null && ok "server pid $PID alive" || no "server pid ${PID:-?} not running"
+OWNER="$(lsof -nP -iTCP:"$PORT" -sTCP:LISTEN -t 2>/dev/null | head -1)"
+[ "$OWNER" = "$PID" ] && ok "port $PORT owned by our pid" || no "port $PORT owned by '${OWNER:-nobody}', expected $PID"
+H="$(curl -fsS --max-time 3 "$BASE/healthz" 2>/dev/null)" && ok "healthz $H" || no "healthz unreachable at $BASE"
+curl -fsS --max-time 3 "$BASE/" 2>/dev/null | grep -q "<title>UCLA Campus World</title>" && ok "serves the game page" || no "index.html not served"
+[ "$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "$BASE/ws")" = 426 ] && ok "/ws is the websocket endpoint" || no "/ws did not answer 426"
+read -r REV DIRTY < <(tr '\n' ' ' < "$RUN/build-rev")
+NOWREV="$(git -C "$REPO" rev-parse --short HEAD)"; NOWDIRTY="$(git -C "$REPO" status --porcelain | wc -l | tr -d ' ')"
+[ "$REV" = "$NOWREV" ] && ok "build is from HEAD $REV ($DIRTY dirty files then, $NOWDIRTY now)" || no "build is from $REV, HEAD is now $NOWREV: relaunch"
+[ -f "$TOOLS/node_modules/playwright/package.json" ] && ok "playwright installed" || no "playwright missing: run bin/setup"
+exit $bad
