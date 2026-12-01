@@ -50,7 +50,7 @@ describe('published passages applied to ucla', () => {
   });
   it('portal frames at mouths and lights inside for a building passage; none for a landmark-modelled building', () => {
     const byId = new Map(zone.buildings.map((b) => [b.id, b]));
-    const p = file.passages.find((x) => x.id === 'way/229938449')!;          // Tiverton Drive through the School of Dentistry
+    const p = file.passages.find((x) => x.id === 'way/1065595804')!;         // Boelter Hall's passage (generic extrusion)
     const s = new GeomBuilder(), l = new GeomBuilder();
     addPassage(s, l, p, byId, () => 0, () => 0);
     expect(s.triangles).toBeGreaterThan(0);
@@ -60,5 +60,16 @@ describe('published passages applied to ucla', () => {
     const s2 = new GeomBuilder(), l2 = new GeomBuilder();
     addPassage(s2, l2, royce, byId, () => 0, () => 0);
     expect(s2.triangles + l2.triangles).toBe(0);
+  });
+});
+
+describe('underpass deck yields to a landmark model of its structure', () => {
+  it('no synthetic deck when Parking 8 is modelled; the street is still restored', () => {
+    const file = read<PassageFile>('passages.json');
+    const zone = read<Zone>('ucla.json');
+    const r = applyPassages(zone, file, new Set(['way/422876617']));
+    expect(r.buildings).toBe(0);
+    expect(zone.buildings.some((b) => b.id === 'synthetic/strathmore-place-deck')).toBe(false);
+    expect(zone.roads.some((x) => x.id === 'way/24783494')).toBe(true);
   });
 });
