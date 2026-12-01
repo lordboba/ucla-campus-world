@@ -196,6 +196,9 @@ const BOELTER = 'relation/6287582';
   await a.evaluate(() => window.__game.look(0.8, 0.3, 12));
   await shot(a, '20-bus-stop');
   await a.keyboard.press('KeyE');
+  // E opens the destination picker (bus/picker.ts): search for the Rose Bowl, Enter rides
+  check('bus picker opens', await waitFor(async () => (await state(a)).bus.pickerOpen, 5000), (await state(a)).bus);
+  await a.keyboard.type('rose bowl'); await a.keyboard.press('Enter');
   check('riding (anim bus)', await waitFor(async () => { const s = await state(a); return s.bus.riding && s.anim === 'bus'; }, 45000), await state(a).then((s) => [s.bus, s.anim, s.scene]));
   await waitFor(async () => (await state(a)).scene !== 'exterior:ucla', 5000); await shot(a, '21-bus-ride');
   check('A arrives at the Rose Bowl', await waitFor(async () => { const s = await state(a); return s.zone === 'rosebowl' && !s.bus.riding && s.scene === 'exterior:rosebowl'; }, 40000), await state(a).then((s) => [s.zone, s.scene, s.bus]));
@@ -247,6 +250,8 @@ const BOELTER = 'relation/6287582';
   info.returnPrompt = (await state(a)).focus?.prompt;
   await a.evaluate(() => window.__game.look(0.5, 0.3, 12)); await shot(a, '26-rosebowl-return-stop');
   await a.keyboard.press('KeyE');
+  await waitFor(async () => (await state(a)).bus.pickerOpen, 5000);
+  await a.keyboard.type('ucla'); await a.keyboard.press('Enter');
   check('A back at UCLA', await waitFor(async () => { const s = await state(a); return s.zone === 'ucla' && !s.bus.riding && s.scene === 'exterior:ucla'; }, 90000), await state(a).then((s) => [s.zone, s.scene, s.bus]));
   const back = (await state(a)).position;
   check('returned next to the boarding stop', Math.hypot(back.x - stop.pos[0], back.z - stop.pos[1]) < 25, [back, stop.pos]);

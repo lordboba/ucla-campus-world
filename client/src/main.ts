@@ -39,6 +39,7 @@ const ready = game.ready.then(async () => {
   game.leaveInterior = () => interiors?.exitBuilding() ?? false;
   // ?round=<ms>&inter=<ms> shorten the OFFLINE Class Rush timers (tests)
   gameplay = registerGameplay(game, campus, { interiors, rush: { roundMs: num('round'), intermissionMs: num('inter') } });
+  travel.mountSettings(document.getElementById('set-graphics')); // "Instant bus travel" on the menu's Settings page
   // feature modules (terrain, sky, landmarks, traversal, dorms, tunnels, facts, quests ...): see app/index.ts
   app = createContext(game, campus, interiors, gameplay);
   // base slices other features look up lazily (quests: real bus rides, Rose Bowl seat sections)
@@ -115,6 +116,18 @@ const api = {
   goTo: (id: string) => gameplay?.goTo(id) ?? false,
   /** Ride the bus to the other zone (or `dest`); instant skips the ride sequence. */
   rideBus: (dest?: ZoneId, instant = false) => travel.rideTo(dest, { instant }),
+  // ---- bus network (bus/travel.ts) ----
+  /** Stops of the current zone, nearest first: { id, name, routes, pos, zone, dist }. */
+  busStops: () => travel.listStops(),
+  /** Ride from the stop the player stands at to a stop (any zone that is loaded); instant: skip the animation (default: the setting). */
+  rideToStop: (stopId: string, instant?: boolean) => travel.rideToStop(stopId, instant === undefined ? {} : { instant }),
+  /** Timing of the last ride (ms): busWaitMs, totalMs (choice → standing there), visibleMs (+ fade-in), landing. */
+  busTiming: () => travel.lastTiming,
+  /** Open the destination picker at the stop the player stands at (false: not at a stop). */
+  openBusPicker: () => { const st = travel.stopAtPlayer(); if (!st) return false; travel.useStop(st); return true; },
+  /** Rows listed in the open picker: { kind: 'stop', id } | { kind: 'zone', zone }. */
+  busPickerRows: () => travel.picker.choices().map((c) => (c.kind === 'stop' ? { kind: c.kind, id: c.stop.id, name: c.stop.name, zone: c.zone } : c)),
+  setInstantBus: (on: boolean) => travel.setInstant(on),
 };
 
 declare global { interface Window { __game: typeof api; } }

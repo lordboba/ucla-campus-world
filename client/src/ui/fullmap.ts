@@ -44,6 +44,8 @@ export class FullMap {
   private search = h('input', { type: 'text', id: 'map-search', placeholder: 'Search buildings…', autocomplete: 'off' });
   private list = h('div', { class: 'fullmap-list', id: 'map-list' });
   private count = h('div', { class: 'fullmap-count' });
+  /** Feature overlays (see MapOverlay). */
+  readonly overlays = new Set<MapOverlay>();
   private t: MapTransform = { scale: 1, offX: 0, offY: 0 };
   private zone: Zone | null = null;
   private isOpen = false;
@@ -98,6 +100,7 @@ export class FullMap {
       const r = c.getBoundingClientRect();
       const [x, z] = mapToWorld(this.t, e.clientX - r.left, e.clientY - r.top);
       if (e.shiftKey) { this.lastPick = { building: this.buildingAt(x, z), x, z }; this.teleportToPick(); return; }
+      for (const o of this.overlays) if (o.pick?.(x, z, 12 / this.t.scale)) return;
       this.clickWorld(x, z);
     });
     c.addEventListener('dblclick', (e) => { e.preventDefault(); this.teleportToPick(); });
@@ -259,6 +262,7 @@ export class FullMap {
       g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fillStyle = '#ffd100'; g.fill(); g.strokeStyle = '#0f1c2c'; g.lineWidth = 2.5; g.stroke();
       g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fillStyle = '#0f1c2c'; g.fill();
     }
+    for (const o of this.overlays) o.draw(g, (x, z) => worldToMap(t, x, z), t.scale);
     for (const p of this.host.remoteStates()) {
       if (p.zone !== this.zone.id) continue;
       const [x, y] = worldToMap(t, p.p[0], p.p[2]);
@@ -269,4 +273,13 @@ export class FullMap {
       drawArrow(g, x, y, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 10, '#d62828');
     }
   }
+}
+
+/**
+ * Extra markers drawn over the map by a feature (bus stops ...). draw() runs on every map refresh;
+ * pick() gets each plain click first (world x/z and a hit radius in metres) and returns true when it used it.
+ */
+export interface MapOverlay {
+  draw(g: CanvasRenderingContext2D, toMap: (x: number, z: number) => [number, number], scale: number): void;
+  pick?(x: number, z: number, hitRadius: number): boolean;
 }
