@@ -116,6 +116,8 @@ export function register(ctx: AppContext): void {
      * state: 'loaded' | 'loading' | 'unloaded' | 'failed' | 'off', dist, extrusion, triangles, textureBytes }].
      */
     buildingLandmarkInfo: (zone?: ZoneId) => game.exterior(zone ?? game.state.zone)?.landmarkStreamInfo() ?? [],
+    /** Walk-in landmarks: [{ buildingId, open (false = footprint prism restored), walkable, cells, trapped, rampCellsWalked, seals }] (world/structuralAccess.ts). */
+    structuralAccess: (zone?: ZoneId) => game.exterior(zone ?? game.state.zone)?.structuralAccess ?? [],
     /** Model swaps of the exterior scene since it was built: { loads, unloads, discarded }. */
     landmarkStreamStats: (zone?: ZoneId) => ({ ...(game.exterior(zone ?? game.state.zone)?.streamStats ?? { loads: 0, unloads: 0, discarded: 0 }) }),
     /** Ground a building stands on (its floor, door sills and model origin). */
