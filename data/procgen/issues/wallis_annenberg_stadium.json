@@ -1,0 +1,322 @@
+{
+ "score": {
+  "slug": "wallis_annenberg_stadium",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:27",
+  "mae": 0.729,
+  "rmse": 2.117,
+  "within_1m": 0.854,
+  "missing_m2": 715.5,
+  "extra_m2": 104.0,
+  "issues": 17,
+  "issue_m2": 1354.0
+ },
+ "issues": [
+  {
+   "id": "wallis_annenberg_stadium#3",
+   "area_m2": 819.8,
+   "err_mean": 1.17,
+   "lidar_h": 4.01,
+   "model_h": 5.18,
+   "cls": "height",
+   "center": [
+    -177.3,
+    183.4
+   ],
+   "bbox": [
+    -185.7,
+    -171.2,
+    148.4,
+    220.9
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#2",
+   "area_m2": 81.5,
+   "err_mean": -4.48,
+   "lidar_h": 8.87,
+   "model_h": 4.39,
+   "cls": "height",
+   "center": [
+    -86.0,
+    152.3
+   ],
+   "bbox": [
+    -91.2,
+    -82.2,
+    145.4,
+    158.9
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#11",
+   "area_m2": 55.8,
+   "err_mean": -3.47,
+   "lidar_h": 3.91,
+   "model_h": 0.44,
+   "cls": "missing_mass",
+   "center": [
+    -142.4,
+    245.3
+   ],
+   "bbox": [
+    -156.7,
+    -130.7,
+    241.9,
+    246.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#10",
+   "area_m2": 46.0,
+   "err_mean": 3.9,
+   "lidar_h": 7.01,
+   "model_h": 10.91,
+   "cls": "height",
+   "center": [
+    -105.4,
+    243.1
+   ],
+   "bbox": [
+    -110.7,
+    -99.2,
+    240.4,
+    245.9
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#8",
+   "area_m2": 42.8,
+   "err_mean": -2.36,
+   "lidar_h": 2.82,
+   "model_h": 0.46,
+   "cls": "missing_mass",
+   "center": [
+    -186.4,
+    232.9
+   ],
+   "bbox": [
+    -187.7,
+    -185.7,
+    221.9,
+    243.9
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#9",
+   "area_m2": 49.8,
+   "err_mean": -1.88,
+   "lidar_h": 2.16,
+   "model_h": 0.28,
+   "cls": "height",
+   "center": [
+    -93.5,
+    243.6
+   ],
+   "bbox": [
+    -99.7,
+    -87.2,
+    237.9,
+    250.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#15",
+   "area_m2": 22.8,
+   "err_mean": -3.5,
+   "lidar_h": 3.94,
+   "model_h": 0.44,
+   "cls": "missing_mass",
+   "center": [
+    -122.7,
+    245.4
+   ],
+   "bbox": [
+    -128.2,
+    -118.2,
+    243.9,
+    246.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#5",
+   "area_m2": 38.5,
+   "err_mean": -1.84,
+   "lidar_h": 2.51,
+   "model_h": 0.67,
+   "cls": "missing_mass",
+   "center": [
+    -186.1,
+    199.9
+   ],
+   "bbox": [
+    -187.7,
+    -184.2,
+    191.4,
+    207.9
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#17",
+   "area_m2": 36.2,
+   "err_mean": -1.67,
+   "lidar_h": 1.67,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -119.7,
+    249.1
+   ],
+   "bbox": [
+    -128.2,
+    -111.7,
+    247.9,
+    251.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#14",
+   "area_m2": 16.0,
+   "err_mean": -2.95,
+   "lidar_h": 3.39,
+   "model_h": 0.44,
+   "cls": "missing_mass",
+   "center": [
+    -176.0,
+    245.3
+   ],
+   "bbox": [
+    -179.7,
+    -172.7,
+    243.9,
+    246.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#1",
+   "area_m2": 14.5,
+   "err_mean": -2.13,
+   "lidar_h": 2.48,
+   "model_h": 0.35,
+   "cls": "height",
+   "center": [
+    -86.8,
+    120.5
+   ],
+   "bbox": [
+    -87.7,
+    -85.7,
+    116.5,
+    124.0
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#16",
+   "area_m2": 7.8,
+   "err_mean": -3.54,
+   "lidar_h": 13.23,
+   "model_h": 9.68,
+   "cls": "height",
+   "center": [
+    -106.3,
+    247.6
+   ],
+   "bbox": [
+    -108.7,
+    -104.2,
+    246.4,
+    248.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#6",
+   "area_m2": 6.8,
+   "err_mean": 1.99,
+   "lidar_h": 1.95,
+   "model_h": 3.94,
+   "cls": "height",
+   "center": [
+    -87.0,
+    214.0
+   ],
+   "bbox": [
+    -88.7,
+    -85.2,
+    212.4,
+    214.9
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#4",
+   "area_m2": 6.0,
+   "err_mean": -2.01,
+   "lidar_h": 2.59,
+   "model_h": 0.58,
+   "cls": "missing_mass",
+   "center": [
+    -186.7,
+    187.2
+   ],
+   "bbox": [
+    -187.2,
+    -186.2,
+    184.4,
+    189.9
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#13",
+   "area_m2": 9.5,
+   "err_mean": -1.25,
+   "lidar_h": 3.8,
+   "model_h": 2.55,
+   "cls": "height",
+   "center": [
+    -115.2,
+    245.2
+   ],
+   "bbox": [
+    -117.2,
+    -113.7,
+    243.4,
+    246.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#7",
+   "area_m2": 92.2,
+   "err_mean": -0.12,
+   "lidar_h": 5.39,
+   "model_h": 5.27,
+   "cls": "height",
+   "center": [
+    -90.9,
+    226.0
+   ],
+   "bbox": [
+    -95.7,
+    -84.7,
+    216.4,
+    235.4
+   ]
+  },
+  {
+   "id": "wallis_annenberg_stadium#12",
+   "area_m2": 8.0,
+   "err_mean": -0.01,
+   "lidar_h": 2.68,
+   "model_h": 2.67,
+   "cls": "height",
+   "center": [
+    -97.4,
+    243.2
+   ],
+   "bbox": [
+    -98.7,
+    -96.2,
+    241.9,
+    244.4
+   ]
+  }
+ ]
+}

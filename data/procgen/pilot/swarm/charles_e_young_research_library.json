@@ -1,0 +1,5 @@
+{
+  "style": "modern_concrete",
+  "style_args": {"mat": "concrete", "floor_h": 3.9, "window": "tall", "win_w": 1.0, "win_frac": 0.7, "sill": true, "bay": 1.4, "parapet_mat": "concrete"},
+  "notes": "Posed photo 821197222110652 (front elevation facing the camera; the wall's compass facing is not in the file name, so no wall was forced). Pale concrete facade with a dense vertical mullion grid of tall narrow windows, dark glazing set back, and a thin horizontal spandrel line at each floor. Large flat cantilevered canopy on slim columns at the base over a stepped plaza: NOT placed, because the photographed wall's facing is unknown and a canopy on the S wall did not appear in the photo's view. Only one photo, so other walls keep the generator default. Storey height 3.9 m fits the lidar eave heights (about 27 m for roughly 7 storeys)."
+}

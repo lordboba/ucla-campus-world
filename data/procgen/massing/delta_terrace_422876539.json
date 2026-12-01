@@ -1,0 +1,45 @@
+{
+ "id": "way/422876539",
+ "name": "Delta Terrace",
+ "osm_height": 12.1,
+ "osm_levels": 3,
+ "ground": {
+  "median": 147.16,
+  "p5": 143.9,
+  "p95": 149.0
+ },
+ "height": {
+  "p50": 9.45,
+  "p90": 9.52,
+  "p99": 10.4,
+  "max": 10.66
+ },
+ "roof_cover": 0.986,
+ "veg_share_in_footprint": 0.012,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 9.45,
+   "zmax": 9.63,
+   "area": 527.5,
+   "cx": -655.1,
+   "cy": 247.1,
+   "bbox": [
+    -679.0,
+    -631.5,
+    236.6,
+    257.1
+   ],
+   "slope_deg": 0.1,
+   "rms": 0.09,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -692.3,
+  "y0": 222.8,
+  "cell": 0.5,
+  "nx": 149,
+  "ny": 98
+ }
+}

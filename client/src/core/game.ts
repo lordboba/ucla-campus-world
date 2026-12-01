@@ -9,8 +9,8 @@
 //   - game.ui.root        DOM container for extra overlay widgets
 //   - game.perf           PerfSystem: quality settings, post chain, dynamic resolution, frame stats
 //                         (change settings through game.applyQuality(); 'quality:changed' on the bus)
-//   - game.sky            SkySystem: real LA time + server weather; attached to outdoor scenes
-//                         (game.setWeather() feeds it; the instance is REBUILT on preset changes)
+//   - game.sky            SkyDriver: real LA time + server weather driving the lit exterior's rig
+//                         (world/sky.ts) and the rain; game.setWeather() feeds it
 
 import * as THREE from 'three';
 import type { PlayerState, Zone, ZoneId } from '../../../shared/types.ts';
@@ -22,12 +22,17 @@ import { InteractionSystem } from '../player/interaction.ts';
 import type { UiHost } from '../ui/host.ts';
 import { Ui } from '../ui/index.ts';
 import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData, type ExteriorOptions } from '../world/exteriorScene.ts';
-import { loadClassrooms, loadZone, loadZoneTerrain } from '../world/loader.ts';
+import { loadClassrooms, loadZone } from '../world/loader.ts';
+import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
+import { LIGHTING, loadSkyEnvironment } from '../world/sky.ts';
+import { worldQuality } from '../world/worldQuality.ts';
+import { loadZoneTerrain, type TerrainSource } from '../world/zoneTerrain.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import { overlayRequested } from '../perf/overlay.ts';
 import { PRESET_LABELS, resolveQuality, saveSettings, type QualitySettings, type StorageLike } from '../perf/settings.ts';
 import { PerfSystem, readNavigator, readRendererCaps, safeLocalStorage } from '../perf/system.ts';
-import { SkySystem } from '../sky/skySystem.ts';
+import { SkyDriver } from '../sky/driver.ts';
+import { ungradeNeutral, ungradeToSrgb } from '../sky/gradeInverse.ts';
 import type { SkyTestOverride } from '../sky/skyState.ts';
 import { EventBus, type GameBus, type GameEvents, type Waypoint } from './events.ts';
 import { MainLoop } from './loop.ts';
@@ -51,21 +56,22 @@ export class Game implements UiHost {
   readonly loop: MainLoop;
   /** Quality settings, post-processing chain, dynamic resolution and frame statistics (perf/system.ts). */
   readonly perf: PerfSystem;
-  /** Real-time sky; replaced by a new instance when the graphics preset changes — always read game.sky. */
-  sky: SkySystem;
+  /** Real time + weather for the outdoor rig (sun, sky light, fog, rain). */
+  readonly sky: SkyDriver;
   /** Legacy view of the render resolution (game/host.ts GameplayHost.quality). */
   readonly quality = { get ratio(): number { return 1; } };
   /** Resolves when the first zone is built and the render loop is running. */
   readonly ready: Promise<void>;
 
-  private zones = new Map<ZoneId, { zone: Zone; fixture: boolean }>();
+  private zones = new Map<ZoneId, { zone: Zone; fixture: boolean; terrain: TerrainSource }>();
+  /** Leave whatever interior the player is in (main.ts wires the interior system); true when now outdoors. */
+  leaveInterior: (() => boolean) | null = null;
   private blocks = new Set<string>();
   private systems: FrameSystem[] = [];
   private classroomCount = 0;
   private fixture = false;
   private storage: StorageLike | null = null;
-  private weather: Weather[] = [];
-  private skyOverride: SkyTestOverride | null = null;
+  private envLoading = false;
   /** Builds the exterior scene of a freshly loaded zone (main.ts swaps in the Rose Bowl aware factory). */
   createExterior: (zone: Zone, opts: ExteriorOptions) => ExteriorScene = (zone, opts) => new ExteriorScene(zone, this.bus, this.state, this.interactions, opts);
 
@@ -86,7 +92,8 @@ export class Game implements UiHost {
     });
     Object.defineProperty(this.quality, 'ratio', { get: () => this.perf.pixelRatio });
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, Game.farPlane(q.settings.drawDistance));
-    this.sky = new SkySystem({ preset: q.settings.preset, zone: this.state.zone, drawDistance: q.settings.drawDistance });
+    const wq = worldQuality(q.settings);
+    this.sky = new SkyDriver({ preset: q.settings.preset, zone: this.state.zone, rig: LIGHTING, drawDistance: wq.drawDistance, fogStart: wq.fogStart, envLighting: wq.envLighting });
     this.scenes = new SceneManager(this.bus);
     this.input = new Input(canvas);
     this.interactions = new InteractionSystem(this.bus);
@@ -98,7 +105,11 @@ export class Game implements UiHost {
 
     this.scenes.carry(this.player.avatar.group);
     this.scenes.carry(this.remotes.group);
-    this.player.avatar.group.traverse((o) => { if ((o as THREE.Mesh).isMesh) o.castShadow = true; });
+    // the avatar casts a real sun shadow (its blob shadow is the transparent quad under the feet)
+    this.player.avatar.group.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && !(m.material as THREE.Material).transparent) m.castShadow = true;
+    });
     this.bus.on('scene:changed', () => this.onSceneChanged());
     window.addEventListener('resize', () => this.resize());
     this.resize();
@@ -155,13 +166,15 @@ export class Game implements UiHost {
   async setZone(id: ZoneId, at?: { x: number; z: number }): Promise<void> {
     let entry = this.zones.get(id);
     if (!entry) {
-      entry = await loadZone(id);
-      // real terrain (flat fallback when the zone has none); the exterior is built ON it
-      const terrain = await loadZoneTerrain(entry.zone, entry.fixture);
+      const loaded = await loadZone(id);
+      // ONE terrain per zone (world/zoneTerrain.ts; flat fallback when the zone has none); the exterior is built ON it
+      const zt = await loadZoneTerrain(loaded.zone, loaded.fixture);
       if (this.zones.has(id)) entry = this.zones.get(id)!; // loaded concurrently by another caller
       else {
+        entry = { ...loaded, terrain: zt.source };
         this.zones.set(id, entry);
-        this.scenes.register(this.createExterior(entry.zone, { terrain, quality: this.perf.settings.preset }));
+        this.scenes.register(this.createExterior(entry.zone, { terrain: zt.terrain, usgs: zt.usgs, quality: worldQuality(this.perf.settings) }));
+        this.loadEnvironment();
         this.bus.emit('zone:loaded', entry);
       }
     }
@@ -169,34 +182,49 @@ export class Game implements UiHost {
     this.state.zone = id; this.state.interior = null; this.state.room = null;
     const scene = this.scenes.switchTo(exteriorSceneId(id));
     this.onSceneChanged(); // also when the scene did not change (same zone): zone-dependent state below
-    this.player.groundY = 0;
     const spawn = at ?? { x: entry.zone.spawn[0], z: entry.zone.spawn[1] };
-    this.player.teleport(spawn.x, spawn.z, scene.collider, 0); // lands on the terrain (player.groundProbe)
+    this.player.groundY = scene.groundAt?.(spawn.x, spawn.z, Infinity) ?? 0;
+    this.player.teleport(spawn.x, spawn.z, scene.collider, this.player.groundY); // lands on the terrain (player.groundProbe)
     // compile shaders up-front so the first frames do not hitch
     this.renderer.compile(scene.scene, this.camera);
   }
 
-  /** Per-scene wiring: terrain following, sky attachment and the post chain's scene. */
+  /** Per-scene wiring: terrain following, tone mapping, rain and the post chain's scene. */
   private onSceneChanged(): void {
     const scene = this.scenes.current;
     if (!scene) return;
     // height field: only outdoor exteriors are followed by the controller; interiors manage groundY themselves
-    this.player.groundProbe = scene instanceof ExteriorScene ? (x, z, fromY) => scene.groundAt(x, z, fromY) : null;
+    const ext = scene instanceof ExteriorScene ? scene : null;
+    this.player.groundProbe = ext ? (x, z, fromY) => ext.groundAt(x, z, fromY) : null;
+    // hillsides: the camera boom is shortened where it would pass under the bare terrain
+    this.player.cameraGround = ext && !ext.terrain.flat ? ext.terrainHeight : null;
     this.attachSky(scene);
     this.perf.setScene(scene.scene, this.camera);
+    // the lit exterior brings its own grading (AgX "Punchy"); other scenes follow the tone mapping setting
+    this.perf.setSceneToneMapping(scene.toneMapping ?? null);
   }
 
   private attachSky(scene: GameScene): void {
     if (scene.outdoor) { this.sky.setZone(this.state.zone); this.sky.attach(scene.scene); }
-    else this.sky.detach(); // indoors: no dome, rain or fog; interiors bring their own lights
+    else this.sky.detach(); // indoors: no rain; interiors bring their own lights
+  }
+
+  /** The HDR sky light (env/sky.hdr, prefiltered once) for every exterior that wants it; skipped while the settings say so. */
+  private loadEnvironment(): void {
+    if (this.envLoading) return;
+    const want = (): ExteriorScene[] => this.scenes.ids().map((id) => this.scenes.get(id)).filter((sc): sc is ExteriorScene => sc instanceof ExteriorScene && sc.wantsEnvironment);
+    if (!want().length) return;
+    this.envLoading = true;
+    loadSkyEnvironment(this.renderer).then((env) => { for (const sc of want()) sc.setEnvironment(env); })
+      .catch((err) => console.warn('[sky] sky.hdr failed to load; keeping the hemisphere light', err))
+      .finally(() => { this.envLoading = false; });
   }
 
   // ------------------------------------------------------------ quality / sky / weather
   /**
-   * Apply graphics settings (menu panel, automatic downgrade, tests): renderer + post chain at once,
-   * then everything that was BUILT for the old settings is rebuilt — terrain LOD tiles of every loaded
-   * exterior and the sky (dome tessellation, rain budget, shadow rig) on a preset change, the sky's
-   * fog range and the camera far plane on a draw-distance change. Emits 'quality:changed'.
+   * Apply graphics settings (menu panel, automatic downgrade, tests): renderer + post chain at once, then
+   * the lit exterior layer of every loaded zone (world/worldQuality.ts: shadows, tree detail, grass, HDR sky
+   * light, landmark models), the fog range, the rain budget and the camera far plane. Emits 'quality:changed'.
    */
   applyQuality(settings: QualitySettings, opts: { persist?: boolean } = {}): void {
     const prev = this.perf.settings;
@@ -205,39 +233,25 @@ export class Game implements UiHost {
     if (opts.persist !== false) saveSettings(this.storage, cur);
     const far = Game.farPlane(cur.drawDistance);
     if (this.camera.far !== far) { this.camera.far = far; this.camera.updateProjectionMatrix(); }
-    if (cur.preset !== prev.preset) {
-      for (const id of this.scenes.ids()) { const sc = this.scenes.get(id); if (sc instanceof ExteriorScene) sc.setQuality(cur.preset); }
-    }
-    if (cur.preset !== prev.preset || cur.drawDistance !== prev.drawDistance) this.rebuildSky();
+    const wq = worldQuality(cur);
+    for (const id of this.scenes.ids()) { const sc = this.scenes.get(id); if (sc instanceof ExteriorScene) sc.setQuality(wq); }
+    this.sky.configure(cur.preset, wq);
+    this.loadEnvironment();
     this.resize();
     this.bus.emit('quality:changed', { settings: cur, previous: prev });
   }
 
-  /** Far plane for a draw distance: the sky's fog is ~95 % at drawDistance, so little is lost just beyond it (the dome ignores the far plane). */
+  /** Far plane for a draw distance: the fog ends at drawDistance, so nothing is lost just beyond it (the sky background ignores the far plane). */
   static farPlane(drawDistance: number): number { return Math.round(drawDistance * 1.25); }
 
-  private rebuildSky(): void {
-    const s = this.perf.settings;
-    this.sky.dispose();
-    this.sky = new SkySystem({ preset: s.preset, zone: this.state.zone, drawDistance: s.drawDistance });
-    if (this.weather.length) this.sky.setWeatherList(this.weather);
-    if (this.skyOverride) this.sky.setTestOverride(this.skyOverride);
-    const scene = this.scenes.current;
-    if (scene) this.attachSky(scene);
-    this.bus.emit('sky:rebuilt', { sky: this.sky });
-  }
-
   /** Latest weather reports from the server (all zones); the sky picks the current zone's entry. */
-  setWeather(list: Weather[]): void {
-    this.weather = list;
-    this.sky.setWeatherList(list);
-  }
+  setWeather(list: Weather[]): void { this.sky.setWeatherList(list); }
 
   /** TEST ONLY — pin the sky's clock and/or weather (window.__game.setSkyForTest). Never wired to player UI. */
-  setSkyTestOverride(override: SkyTestOverride | null): void {
-    this.skyOverride = override;
-    this.sky.setTestOverride(override);
-  }
+  setSkyTestOverride(override: SkyTestOverride | null): void { this.sky.setTestOverride(override); }
+
+  /** Where a loaded zone's terrain comes from: 'lidar' (the zone's own terrain file), 'usgs' (our 3DEP heightfield) or 'flat'. */
+  terrainSource(id: ZoneId = this.state.zone): TerrainSource | null { return this.zones.get(id)?.terrain ?? null; }
 
   /** Move the player within the current scene (pushed out of solids). */
   teleport(x: number, z: number): void {
@@ -253,6 +267,30 @@ export class Game implements UiHost {
   currentZone(): Zone | null { return this.zones.get(this.state.zone)?.zone ?? null; }
   cameraYaw(): number { return this.player.camYaw; }
   remoteStates(): PlayerState[] { return this.remotes.states(); }
+
+  /**
+   * Map teleport (double-click / Shift+click / "Go"): move within the current zone, optionally facing a point.
+   * The target is kept inside the zone's soft boundary; from indoors the player steps out of the building first,
+   * and where that is not possible (tunnels, a bus ride) nothing moves and a hint says why.
+   */
+  teleportTo(x: number, z: number, face?: { x: number; z: number }): void {
+    if (this.state.interior || this.state.room || !(this.scenes.current instanceof ExteriorScene)) {
+      const out = this.leaveInterior?.() === true && this.scenes.current instanceof ExteriorScene && !this.state.interior;
+      if (!out) { this.bus.emit('ui:toast', { text: 'Teleporting works outdoors only — leave this place first', ms: 2600 }); return; }
+    }
+    const zone = this.currentZone(), sb = zone?.softBounds;
+    if (zone) {
+      const b = zone.bounds;
+      x = Math.min(Math.max(x, sb?.minX ?? b.minX), sb?.maxX ?? b.maxX);
+      z = Math.min(Math.max(z, sb?.minZ ?? b.minZ), sb?.maxZ ?? b.maxZ);
+    }
+    this.teleport(x, z);
+    if (face) {
+      const p = this.player.position;
+      if (Math.hypot(face.x - p.x, face.z - p.z) > 0.5) this.player.face(Math.atan2(-(face.x - p.x), -(face.z - p.z)));
+    }
+    this.bus.emit('ui:toast', { text: 'Teleported', ms: 1200 });
+  }
 
   setWaypoint(w: Waypoint | null): void {
     this.state.waypoint = w;
@@ -298,10 +336,22 @@ export class Game implements UiHost {
     this.net.update(dt);
     for (let i = 0; i < this.systems.length; i++) this.systems[i](dt, now);
     this.ui.update(dt, this.loop.frameMs);
-    // sky last, so shadows / rain / dome follow the camera where the systems above left it this frame
-    const sky = this.sky.update(dt, this.net.serverNow(), this.camera, this.player.position, this.perf.pixelRatio);
-    this.renderer.toneMappingExposure = scene.outdoor ? sky.exposure : 1;
-    if (scene instanceof ExteriorScene) scene.setWetness(sky.wetness);
+    // sky last, so the rain follows the camera where the systems above left it this frame: real time + weather
+    // drive the exterior's rig (sun, sky light, fog, ground light); the grading exposure is the rig's
+    const look = this.sky.update(dt, this.net.serverNow(), this.camera);
+    const exposure = TONE_MAPPING_EXPOSURE * look.exposure;
+    if (scene instanceof ExteriorScene) {
+      if (this.perf.getPostStatus().usingComposer) {
+        // post chain: the scene is graded AFTER fog / background are mixed in, so give those display colours
+        // as the linear values that grade to them (sky/gradeInverse.ts)
+        for (let c = 0; c < 3; c++) {
+          look.fogColor[c] = ungradeNeutral(look.fogColor[c], exposure);
+          look.backgroundColor[c] = ungradeToSrgb(look.backgroundColor[c], exposure);
+        }
+      }
+      scene.applySky(look);
+    }
+    this.renderer.toneMappingExposure = scene.outdoor ? exposure : 1;
     this.perf.render(dt);
   }
 

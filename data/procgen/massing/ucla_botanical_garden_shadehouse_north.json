@@ -1,0 +1,61 @@
+{
+ "id": "way/1081958233",
+ "name": "UCLA Botanical Garden Shadehouse North",
+ "osm_height": 4,
+ "osm_levels": 1,
+ "ground": {
+  "median": 117.14,
+  "p5": 116.63,
+  "p95": 117.64
+ },
+ "height": {
+  "p50": 1.95,
+  "p90": 3.66,
+  "p99": 3.79,
+  "max": 3.87
+ },
+ "roof_cover": 0.972,
+ "veg_share_in_footprint": 0.011,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 3.27,
+   "zmax": 3.77,
+   "area": 22.8,
+   "cx": 329.3,
+   "cy": -551.2,
+   "bbox": [
+    326.4,
+    331.9,
+    -553.5,
+    -549.0
+   ],
+   "slope_deg": 8.4,
+   "rms": 0.62,
+   "downhill_deg": 292
+  },
+  {
+   "z": 1.11,
+   "zmax": 2.85,
+   "area": 21.5,
+   "cx": 334.1,
+   "cy": -553.0,
+   "bbox": [
+    330.9,
+    336.9,
+    -555.5,
+    -550.5
+   ],
+   "slope_deg": 2.7,
+   "rms": 0.8,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": 312.6,
+  "y0": -569.2,
+  "cell": 0.5,
+  "nx": 76,
+  "ny": 69
+ }
+}

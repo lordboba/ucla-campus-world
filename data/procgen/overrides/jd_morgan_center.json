@@ -1,0 +1,21 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.2,
+  "window": "punched",
+  "win_w": 1.2,
+  "win_frac": 0.6,
+  "sill": true
+ },
+ "walls": {
+  "N": {
+   "floors": 2,
+   "window": "punched",
+   "win_w": 1.2,
+   "bay": 3.9
+  }
+ },
+ "notes": "sv_N (Street View, looking at N wall): two-storey red brick wall with rows of tall punched windows, a lighter upper band of glazing over a set-back parapet, and a glazed corner block at the east end. Chose modern_brick (brick, punched windows) instead of the default modern_stucco. Mapillary 813795236172974 and 312441190247137 show a brick-banded plaza and tan/cream facades but no clear wall elevation for the other faces, so S/E/W walls are left at defaults.",
+ "_source": "swarm (haiku)"
+}

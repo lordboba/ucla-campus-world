@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "window": "punched", "win_w": 1.6},
+  "walls": {"N": {"mat": "concrete", "window": "punched", "win_w": 1.6}},
+  "notes": "Only the N wall has a photo (sv_N, heading 178, behind a construction fence). The photo shows pale concrete/stucco walls on the adjacent buildings and a low tan plaza wall, so N is set to concrete with punched windows. Round 2 switched from ribbon to punched because ribbon on concrete produced diagonal slab artifacts in round 1. The close-up 1112104472617824.jpg shows grey concrete panels with brick paving bands, not wall bands, so no brick bands were added. Other walls have no photo and keep the generator default. The style and window choices are a weak guess, since the target wall is mostly hidden in sv_N."
+}

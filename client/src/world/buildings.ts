@@ -7,8 +7,8 @@
 import * as THREE from 'three';
 import type { Building, XZ, Zone } from '../../../shared/types.ts';
 import { hashString, pointInRing, ringCentroid, ringSignedArea } from '../core/math.ts';
-import type { BuildingSeat } from '../terrain/seat.ts';
 import { GeomBuilder } from './geomBuilder.ts';
+import { Terrain } from './terrain.ts';
 import { FACADE_BAYS, FACADE_FLOORS, facadeTexture } from './textures.ts';
 
 export const CHUNK_SIZE = 256;
@@ -89,15 +89,46 @@ function addCap(out: GeomBuilder, outer: XZ[], holes: XZ[][], y: number, up: boo
   }
 }
 
-function addBuilding(chunk: Chunk, b: Building, seat: BuildingSeat | null): void {
+/**
+ * Foundation walls on a slope: along each edge of a (positively wound) ring, wall from just below
+ * the terrain up to `top` wherever the ground falls away under the building's floor.
+ */
+export function addFoundation(out: GeomBuilder, ring: XZ[], top: number, terrain: Terrain, r: number, g: number, b: number): void {
+  if (terrain.flat) return;
+  for (let i = 0, n = ring.length; i < n; i++) {
+    const a = ring[i], c = ring[(i + 1) % n];
+    const dx = c[0] - a[0], dz = c[1] - a[1];
+    const len = Math.hypot(dx, dz);
+    if (len < 0.05) continue;
+    const nx = dz / len, nz = -dx / len;
+    const steps = Math.max(1, Math.ceil(len / terrain.cell));
+    for (let s = 0; s < steps; s++) {
+      const t0 = s / steps, t1 = (s + 1) / steps;
+      const x0 = a[0] + dx * t0, z0 = a[1] + dz * t0, x1 = a[0] + dx * t1, z1 = a[1] + dz * t1;
+      // sample a little outside the wall, where the ground is seen
+      const g0 = terrain.heightAt(x0 + nx * 0.5, z0 + nz * 0.5) - 0.3, g1 = terrain.heightAt(x1 + nx * 0.5, z1 + nz * 0.5) - 0.3;
+      if (g0 > top - 0.25 && g1 > top - 0.25) continue;
+      const b0 = Math.min(g0, top), b1 = Math.min(g1, top);
+      out.vertex(x0, b0, z0, nx, 0, nz, r, g, b);
+      out.vertex(x1, top, z1, nx, 0, nz, r, g, b);
+      out.vertex(x1, b1, z1, nx, 0, nz, r, g, b);
+      out.vertex(x0, b0, z0, nx, 0, nz, r, g, b);
+      out.vertex(x0, top, z0, nx, 0, nz, r, g, b);
+      out.vertex(x1, top, z1, nx, 0, nz, r, g, b);
+    }
+  }
+}
+
+const FOUNDATION = new THREE.Color('#8d877c');
+const NO_FOUNDATION = new Set(['roof', 'carport']);
+
+function addBuilding(chunk: Chunk, b: Building, terrain: Terrain): void {
   if (b.footprint.length < 3) return;
   const outer = oriented(b.footprint, true);
   const holes = (b.holes ?? []).filter((h) => h.length >= 3).map((h) => oriented(h, false));
   const seed = hashString(b.id);
-  // terrain seat: the ground floor sits at seat.baseY (highest ground under the footprint, see terrain/seat.ts)
-  const baseY = seat?.baseY ?? 0, minH = Math.max(0, b.minHeight ?? 0);
-  const y0 = baseY + minH;
-  const y1 = Math.max(baseY + b.height, y0 + 0.5);
+  const y0 = b.minHeight ?? 0;
+  const y1 = Math.max(b.height, y0 + 0.5);
   const base = tmpColor.set(buildingBaseColor(b));
   // subtle per-building brightness variation so neighbours do not blend together
   const vary = 0.9 + ((seed >>> 8) % 100) / 100 * 0.2;
@@ -105,46 +136,47 @@ function addBuilding(chunk: Chunk, b: Building, seat: BuildingSeat | null): void
   const windows = !WINDOWLESS.has(b.kind) && y1 - y0 > 2.4;
   const levels = Math.max(1, Math.round(b.levels * ((y1 - y0) / Math.max(b.height, 0.5))));
 
-  addWalls(chunk.walls, outer, y0, y1, levels, windows, base.r, base.g, base.b, seed % 97);
-  for (const h of holes) addWalls(chunk.walls, h, y0, y1, levels, windows, base.r, base.g, base.b, seed % 89);
+  // the ground the building stands on (terrain.py: median ground round the footprint)
+  const g0 = terrain.baseOf(b.id, b.centroid);
+  addWalls(chunk.walls, outer, g0 + y0, g0 + y1, levels, windows, base.r, base.g, base.b, seed % 97);
+  for (const h of holes) addWalls(chunk.walls, h, g0 + y0, g0 + y1, levels, windows, base.r, base.g, base.b, seed % 89);
+  if (y0 < 0.2 && !NO_FOUNDATION.has(b.kind)) {
+    const f = tmpColor2.copy(FOUNDATION).lerp(base, 0.25);
+    addFoundation(chunk.walls, outer, g0 + y0 + 0.02, terrain, f.r, f.g, f.b);
+    for (const h of holes) addFoundation(chunk.walls, h, g0 + y0 + 0.02, terrain, f.r, f.g, f.b);
+  }
 
   const c = ringCentroid(outer);
   // houses, and small anonymous low-rise buildings (sheds, cottages), get a pitched roof
   const houseLike = HOUSE_KINDS.has(b.kind) || (b.kind === 'yes' && !b.name && b.levels <= 2 && Math.abs(ringSignedArea(outer)) < 320);
-  const hip = houseLike && holes.length === 0 && outer.length <= 10 && y1 - baseY < 14 && pointInRing(c[0], c[1], outer) && b.roofShape !== 'flat';
+  const hip = houseLike && holes.length === 0 && outer.length <= 10 && y1 < 14 && pointInRing(c[0], c[1], outer) && b.roofShape !== 'flat';
   if (hip) {
     const rc = tmpColor2.set(HIP_ROOF_COLORS[seed % HIP_ROOF_COLORS.length]);
-    const apex = y1 + 1.6 + (seed % 5) * 0.2;
+    const apex = g0 + y1 + 1.6 + (seed % 5) * 0.2;
     for (let i = 0, n = outer.length; i < n; i++) {
       const a = outer[i], d = outer[(i + 1) % n];
-      chunk.roofs.tri(a[0], y1, a[1], c[0], apex, c[1], d[0], y1, d[1], rc.r, rc.g, rc.b);
+      chunk.roofs.tri(a[0], g0 + y1, a[1], c[0], apex, c[1], d[0], g0 + y1, d[1], rc.r, rc.g, rc.b);
     }
   } else {
     // flat roof: desaturated, slightly darker version of the wall colour
     const rc = tmpColor2.copy(base).lerp(new THREE.Color('#8f9296'), 0.55);
-    addCap(chunk.roofs, outer, holes, y1, true, rc.r, rc.g, rc.b);
+    addCap(chunk.roofs, outer, holes, g0 + y1, true, rc.r, rc.g, rc.b);
   }
-  if (minH > 0.2) addCap(chunk.roofs, outer, holes, y0, false, base.r * 0.5, base.g * 0.5, base.b * 0.5);
-  else if (seat && seat.plinthHeight > 0 && seat.exposed > 0.02) {
-    // plinth: a plain foundation wall from the floor down to 1 m below the lowest ground under the footprint
-    const k = 0.62;
-    const pb = y0 - seat.plinthHeight - minH;
-    addWalls(chunk.walls, outer, pb, y0, 1, false, base.r * k, base.g * k, base.b * k, 0);
-    for (const h of holes) addWalls(chunk.walls, h, pb, y0, 1, false, base.r * k, base.g * k, base.b * k, 0);
-  }
+  if (y0 > 0.2) addCap(chunk.roofs, outer, holes, g0 + y0, false, base.r * 0.5, base.g * 0.5, base.b * 0.5);
 }
 
-/** `seatOf` gives each building's terrain seat (null / omitted = flat world at y 0). */
-export function buildBuildingMeshes(zone: Zone, seatOf?: (b: Building) => BuildingSeat | null): BuildingMeshes {
+/** `skip`: ids of buildings drawn by something else (landmark models). */
+export function buildBuildingMeshes(zone: Pick<Zone, 'buildings'>, skip: ReadonlySet<string> = new Set(), terrain: Terrain = Terrain.flat()): BuildingMeshes {
   const chunks = new Map<string, Chunk>();
   for (const b of zone.buildings) {
+    if (skip.has(b.id)) continue;
     const key = `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`;
     let chunk = chunks.get(key);
     if (!chunk) { chunk = { walls: new GeomBuilder(), roofs: new GeomBuilder() }; chunks.set(key, chunk); }
-    try { addBuilding(chunk, b, seatOf?.(b) ?? null); } catch (err) { console.warn('[buildings] skipped', b.id, err); }
+    try { addBuilding(chunk, b, terrain); } catch (err) { console.warn('[buildings] skipped', b.id, err); }
   }
-  const wallMat = new THREE.MeshLambertMaterial({ vertexColors: true, map: facadeTexture() });
-  const roofMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: facadeTexture(), roughness: 0.92, metalness: 0 });
+  const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   const group = new THREE.Group();
   group.name = 'buildings';
   let triangles = 0;
@@ -157,8 +189,8 @@ export function buildBuildingMeshes(zone: Zone, seatOf?: (b: Building) => Buildi
       triangles += part.vertexCount / 3;
       const mesh = new THREE.Mesh(geom, mat);
       mesh.name = `chunk:${key}:${uv ? 'walls' : 'roofs'}`;
-      mesh.matrixAutoUpdate = false;
       mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.matrixAutoUpdate = false;
       group.add(mesh);
     }
   }

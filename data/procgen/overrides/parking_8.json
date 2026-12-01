@@ -1,0 +1,43 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 3.3,
+  "window": "tall",
+  "win_w": 2.2,
+  "win_frac": 0.7
+ },
+ "walls": {
+  "W": {
+   "mat": "brick",
+   "window": "none",
+   "floors": 2,
+   "bands": {
+    "mat": "brick",
+    "h": 0.22,
+    "every": 1.25
+   }
+  },
+  "N": {
+   "mat": "stucco",
+   "window": "tall",
+   "win_w": 2.6,
+   "win_frac": 0.9,
+   "floors": 2
+  }
+ },
+ "kit": [
+  {
+   "type": "canopy",
+   "wall": "W",
+   "u0": 0.85,
+   "u1": 1.0,
+   "depth": 3,
+   "height": 4,
+   "z0": 0,
+   "w0": 0
+  }
+ ],
+ "notes": "Parking structure. Photo sv_W (west wall): brick with thin horizontal courses, about two storeys above the pavement, few small openings, a canopy/entry at the far right end. Photo sv_N (north wall): pale tan stucco with a curved top edge and tall lattice/screen panels between piers, a clearance sign at the base. Walls E, S and the small faces have no photo, so they keep the default. The lidar massing and eave heights are kept.",
+ "_source": "swarm (haiku)"
+}

@@ -1,0 +1,93 @@
+{
+ "id": "way/422876536",
+ "name": "Collins Executive Education Center",
+ "osm_height": 25.1,
+ "osm_levels": 7,
+ "ground": {
+  "median": 124.34,
+  "p5": 123.9,
+  "p95": 124.93
+ },
+ "height": {
+  "p50": 18.02,
+  "p90": 18.85,
+  "p99": 20.04,
+  "max": 20.58
+ },
+ "roof_cover": 0.959,
+ "veg_share_in_footprint": 0.034,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 18.04,
+   "zmax": 18.94,
+   "area": 601.0,
+   "cx": -42.1,
+   "cy": 278.5,
+   "bbox": [
+    -56.3,
+    -28.3,
+    263.9,
+    292.9
+   ],
+   "slope_deg": 0.0,
+   "rms": 0.66,
+   "downhill_deg": null
+  },
+  {
+   "z": 9.55,
+   "zmax": 10.68,
+   "area": 39.0,
+   "cx": -38.5,
+   "cy": 292.6,
+   "bbox": [
+    -45.8,
+    -30.8,
+    289.9,
+    295.4
+   ],
+   "slope_deg": 11.4,
+   "rms": 0.72,
+   "downhill_deg": 19
+  },
+  {
+   "z": 13.67,
+   "zmax": 15.82,
+   "area": 27.0,
+   "cx": -28.1,
+   "cy": 276.7,
+   "bbox": [
+    -30.3,
+    -26.3,
+    268.4,
+    283.9
+   ],
+   "slope_deg": 5.8,
+   "rms": 0.79,
+   "downhill_deg": 68
+  },
+  {
+   "z": 19.76,
+   "zmax": 20.52,
+   "area": 19.0,
+   "cx": -42.9,
+   "cy": 276.4,
+   "bbox": [
+    -45.8,
+    -38.3,
+    274.4,
+    278.4
+   ],
+   "slope_deg": 51.5,
+   "rms": 4.34,
+   "downhill_deg": 14
+  }
+ ],
+ "grid": {
+  "x0": -69.6,
+  "y0": 249.7,
+  "cell": 0.5,
+  "nx": 113,
+  "ny": 118
+ }
+}

@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.2, "window": "punched", "win_w": 1.2, "win_frac": 0.6, "sill": false},
+  "walls": {"SE": {"floors": 3, "window": "punched", "win_w": 1.2}},
+  "notes": "Only photo: sv_SE.jpg (Street View facing SE). It shows a cream/beige stucco residential block, about 3 storeys, with punched rectangular windows, small railed balconies and a terracotta tile roof edge. Chose modern_stucco with punched windows and 3 storeys on the SE wall only. No photos of the other walls, so they keep the generator defaults. Tile roofs are not expressible in the form."
+}

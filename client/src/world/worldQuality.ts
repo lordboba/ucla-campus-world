@@ -1,0 +1,68 @@
+// How the graphics settings (perf/settings.ts QualitySettings — the ONE quality system) gate the lit exterior
+// layer: sun shadows (sky.ts), lawn grass (grass.ts), lidar trees (greenery.ts), the aerial ground image
+// (ground.ts), the HDR sky light and the landmark models. Pure; unit tested in tests/world/worldQuality.test.ts.
+import type { QualitySettings } from '../perf/settings.ts';
+
+export interface WorldQuality {
+  /** Sun shadow map on / off and its size (px). */
+  shadows: boolean;
+  shadowMapSize: number;
+  /** Share of lawn cells planted with grass blades near the player; 0 = no grass (nothing is loaded). */
+  grassDensity: number;
+  /** Share of the lidar trees drawn. */
+  treeDensity: number;
+  /** Multiplier of the greenery library's LOD distances (greenery.ts LOD_SCALE = 0.7 is the authored look). */
+  treeLodScale: number;
+  /** Lowest tree LOD ever shown: 0 = hero models up close, 1 = never better than the mid model. */
+  treeMinLod: 0 | 1;
+  /** Longest side (px) of the aerial ground image on the GPU. */
+  groundTextureSize: number;
+  /** Distance LOD of the terrain chunks under the ground image (ground.ts TerrainLod); null = full detail everywhere. */
+  terrainLod: { chunk: number; near: number; mid: number } | null;
+  /** Texture anisotropy of the ground image and landmark models. */
+  anisotropy: number;
+  /** Image-based sky light from env/sky.hdr; off = hemisphere stand-in (no HDR download, no PMREM). */
+  envLighting: boolean;
+  /** Detailed landmark models (GLB). */
+  landmarkModels: boolean;
+  /** Fog end / start (m) on a clear day. */
+  drawDistance: number;
+  fogStart: number;
+  /** Rain streak budget. */
+  rainParticles: number;
+}
+
+/** greenery.ts LOD_SCALE: the look the tree library was tuned for (desktop preset). */
+const AUTHORED_TREE_LOD_SCALE = 0.7;
+/** treeImpostorDistance of the desktop preset = the authored LOD distances. */
+const AUTHORED_TREE_DISTANCE = 160;
+
+/** terrainLodBias 0..3 -> chunk LOD of the terrain (near must stay above the 80 m shadow-catcher range). */
+const TERRAIN_LODS: Array<WorldQuality['terrainLod']> = [null, { chunk: 32, near: 240, mid: 700 }, { chunk: 32, near: 110, mid: 300 }, { chunk: 32, near: 90, mid: 200 }];
+
+export function worldQuality(s: QualitySettings): WorldQuality {
+  const treeLodScale = AUTHORED_TREE_LOD_SCALE * Math.min(1.5, Math.max(0.1, s.treeImpostorDistance / AUTHORED_TREE_DISTANCE));
+  return {
+    shadows: s.shadows > 0,
+    shadowMapSize: s.shadowMapSize,
+    grassDensity: Math.min(1, Math.max(0, s.grassDensity)),
+    treeDensity: Math.min(1, Math.max(0.05, s.treeDensity)),
+    treeLodScale,
+    // hero trees are 14k-65k triangles each: only where the LOD distances are close to the authored ones
+    treeMinLod: s.treeImpostorDistance < 120 ? 1 : 0,
+    groundTextureSize: s.groundTextureSize,
+    terrainLod: TERRAIN_LODS[Math.min(3, Math.max(0, Math.round(s.terrainLodBias)))],
+    anisotropy: s.preset === 'phone' ? 1 : s.preset === 'laptop' ? 4 : 8,
+    envLighting: s.envLighting,
+    landmarkModels: s.landmarkModels,
+    drawDistance: s.drawDistance,
+    fogStart: Math.min(s.fogStart, s.drawDistance),
+    rainParticles: s.rainParticles,
+  };
+}
+
+/** The authored look (every knob at main's defaults); used when no settings are given (tests, harnesses). */
+export const FULL_WORLD_QUALITY: WorldQuality = {
+  shadows: true, shadowMapSize: 2048, grassDensity: 1, treeDensity: 1, treeLodScale: AUTHORED_TREE_LOD_SCALE, treeMinLod: 0,
+  groundTextureSize: 4096, terrainLod: null, anisotropy: 8, envLighting: true, landmarkModels: true, drawDistance: 1700, fogStart: 350, rainParticles: 5000,
+};

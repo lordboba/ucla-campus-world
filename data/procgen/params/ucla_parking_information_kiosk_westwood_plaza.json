@@ -1,0 +1,78 @@
+{
+ "osm": "way/792359253",
+ "name": "UCLA Parking Information Kiosk Westwood Plaza",
+ "slug": "ucla_parking_information_kiosk_westwood_plaza",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 3.58,
+   "roof": "hip",
+   "pitch": 0.574,
+   "ridge": 3.97,
+   "evidence": {
+    "area": 19.5,
+    "base": 3.62,
+    "pitched_frac": 0.53,
+    "parapet": null
+   },
+   "poly": [
+    [
+     -89.5,
+     -319.5
+    ],
+    [
+     -88.7,
+     -313.4
+    ],
+    [
+     -91.8,
+     -313.0
+    ],
+    [
+     -92.6,
+     -319.1
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   -92.6,
+   -319.1
+  ],
+  [
+   -89.5,
+   -319.5
+  ],
+  [
+   -88.7,
+   -313.4
+  ],
+  [
+   -91.8,
+   -313
+  ]
+ ],
+ "shift": [
+  1.5,
+  -0.5
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 10,
+  "lidar_height": {
+   "p50": 3.43,
+   "p90": 3.69,
+   "p99": 3.73,
+   "max": 3.73
+  },
+  "ground": {
+   "median": 113.22,
+   "p5": 112.98,
+   "p95": 113.54
+  }
+ }
+}

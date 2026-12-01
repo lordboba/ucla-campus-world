@@ -1,0 +1,78 @@
+{
+ "osm": "way/422876573",
+ "name": "Hitch Residential Suites",
+ "slug": "hitch_residential_suites_422876573",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 7.01,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 7.46,
+   "evidence": {
+    "area": 253.5,
+    "base": 6.62,
+    "pitched_frac": 0.19,
+    "parapet": null
+   },
+   "poly": [
+    [
+     -921.9,
+     289.88
+    ],
+    [
+     -901.67,
+     279.1
+    ],
+    [
+     -896.45,
+     288.87
+    ],
+    [
+     -916.68,
+     299.65
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   -916.7,
+   299.6
+  ],
+  [
+   -921.9,
+   289.9
+  ],
+  [
+   -901.7,
+   279.1
+  ],
+  [
+   -896.4,
+   288.9
+  ]
+ ],
+ "shift": [
+  0.5,
+  -0.5
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 10,
+  "lidar_height": {
+   "p50": 6.63,
+   "p90": 7.16,
+   "p99": 7.46,
+   "max": 7.64
+  },
+  "ground": {
+   "median": 163.65,
+   "p5": 161.9,
+   "p95": 166.06
+  }
+ }
+}

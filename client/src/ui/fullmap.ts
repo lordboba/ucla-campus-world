@@ -1,6 +1,7 @@
 // Full-screen map (M): pan/zoom vector map of the current zone, searchable list
-// of named buildings, click a building or any point to set a waypoint (no
-// teleporting — the HUD compass and a beacon in the world guide the player).
+// of named buildings. Click a building or any point to set a waypoint (the HUD
+// compass and a beacon in the world guide the player); double-click / Shift+click
+// on the map, or "Go" in the list, teleports there.
 
 import type { Building, Zone } from '../../../shared/types.ts';
 import { yawToBearingDeg } from '../core/math.ts';
@@ -9,6 +10,23 @@ import { h } from './dom.ts';
 import type { UiHost } from './host.ts';
 import { drawArrow, drawZone } from './mapDraw.ts';
 import { fitTransform, mapToWorld, worldToMap, zoomAt, type MapTransform } from './mapProjection.ts';
+
+/**
+ * Where to put the player to look at a building: 10 m out from its main entrance (away from the
+ * centroid), facing the entrance. Without entrances: 10 m south of the footprint, facing north.
+ */
+export function buildingViewpoint(b: Building): { x: number; z: number; face: { x: number; z: number } } {
+  const e = b.entrances[0];
+  if (!e) {
+    let maxZ = -Infinity;
+    for (const p of b.footprint) maxZ = Math.max(maxZ, p[1]);
+    return { x: b.centroid[0], z: (Number.isFinite(maxZ) ? maxZ : b.centroid[1]) + 10, face: { x: b.centroid[0], z: b.centroid[1] } };
+  }
+  let dx = e[0] - b.centroid[0], dz = e[1] - b.centroid[1];
+  const d = Math.hypot(dx, dz) || 1;
+  dx /= d; dz /= d;
+  return { x: e[0] + dx * 10, z: e[1] + dz * 10, face: { x: e[0], z: e[1] } };
+}
 
 /** Case-insensitive match on name or registrar code; every query word must occur. */
 export function filterBuildings(buildings: Building[], query: string): Building[] {
@@ -31,6 +49,8 @@ export class FullMap {
   private isOpen = false;
   private dirty = false;
   private drag: { x: number; y: number; moved: boolean } | null = null;
+  /** What the last click picked, so a double-click teleports there even after the map re-centres. */
+  private lastPick: { building: Building | null; x: number; z: number } | null = null;
   private timer = 0;
   /** Offscreen copy of the static part of the picture (zone geometry + building names) for the view in viewKey. */
   private layer: HTMLCanvasElement | null = null;
@@ -49,7 +69,7 @@ export class FullMap {
         h('button', { type: 'button', onclick: () => this.centerOn(host.state.pos[0], host.state.pos[2], 1.6) }, 'Find me')),
     );
     this.el = h('div', { class: 'fullmap hidden', id: 'fullmap' },
-      h('div', { class: 'fullmap-canvas' }, this.canvas, h('div', { class: 'fullmap-tip' }, 'Click to set a waypoint · drag to pan · wheel to zoom')),
+      h('div', { class: 'fullmap-canvas' }, this.canvas, h('div', { class: 'fullmap-tip' }, 'Click: waypoint · Double-click or Shift+click: teleport · Drag: pan · Wheel: zoom')),
       side);
 
     host.bus.on('ui:map', ({ open }) => this.setOpen(open));
@@ -77,8 +97,10 @@ export class FullMap {
       if (!d || d.moved) return;
       const r = c.getBoundingClientRect();
       const [x, z] = mapToWorld(this.t, e.clientX - r.left, e.clientY - r.top);
+      if (e.shiftKey) { this.lastPick = { building: this.buildingAt(x, z), x, z }; this.teleportToPick(); return; }
       this.clickWorld(x, z);
     });
+    c.addEventListener('dblclick', (e) => { e.preventDefault(); this.teleportToPick(); });
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = c.getBoundingClientRect();
@@ -169,7 +191,9 @@ export class FullMap {
     if (!this.zone) return;
     const items = filterBuildings(this.zone.buildings, this.search.value);
     this.list.replaceChildren(...items.slice(0, 400).map((b) =>
-      h('button', { class: 'fullmap-item', type: 'button', 'data-id': b.id, onclick: () => this.pick(b) }, b.name ?? b.code ?? b.id, b.code && b.name ? h('small', {}, b.code) : null)));
+      h('div', { class: 'fullmap-row' },
+        h('button', { class: 'fullmap-item', type: 'button', 'data-id': b.id, onclick: () => this.pick(b) }, b.name ?? b.code ?? b.id, b.code && b.name ? h('small', {}, b.code) : null),
+        h('button', { class: 'fullmap-go', type: 'button', title: `Teleport to ${b.name ?? b.code ?? 'building'}`, onclick: () => this.teleportToBuilding(b) }, 'Go'))));
     this.count.textContent = `${items.length} named building${items.length === 1 ? '' : 's'}${this.zone.buildings.length ? ` of ${this.zone.buildings.length} mapped` : ''}`;
   }
 
@@ -181,15 +205,37 @@ export class FullMap {
     this.centerOn(b.centroid[0], b.centroid[1], 1.2);
   }
 
-  private clickWorld(x: number, z: number): void {
-    if (!this.zone) return;
-    // nearest named building whose centroid is close to the click, else a free point
+  /** Nearest named building whose centroid is close to (x, z). */
+  private buildingAt(x: number, z: number): Building | null {
+    if (!this.zone) return null;
     let best: Building | null = null, bestD = 30;
     for (const b of this.zone.buildings) {
       if (!b.name) continue;
       const d = Math.hypot(b.centroid[0] - x, b.centroid[1] - z);
       if (d < bestD) { bestD = d; best = b; }
     }
+    return best;
+  }
+
+  private teleportToBuilding(b: Building): void {
+    const v = buildingViewpoint(b);
+    this.host.teleportTo(v.x, v.z, v.face);
+    this.setOpen(false);
+  }
+
+  private teleportToPick(): void {
+    const p = this.lastPick;
+    if (!p) return;
+    if (p.building) { this.teleportToBuilding(p.building); return; }
+    this.host.teleportTo(p.x, p.z);
+    this.setOpen(false);
+  }
+
+  private clickWorld(x: number, z: number): void {
+    if (!this.zone) return;
+    // nearest named building whose centroid is close to the click, else a free point
+    const best = this.buildingAt(x, z);
+    this.lastPick = { building: best, x, z };
     if (best) this.pick(best);
     else { this.host.setWaypoint({ x, z, label: 'Waypoint', zone: this.zone.id }); this.dirty = true; }
   }

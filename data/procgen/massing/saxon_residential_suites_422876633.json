@@ -1,0 +1,61 @@
+{
+ "id": "way/422876633",
+ "name": "Saxon Residential Suites",
+ "osm_height": 11.9,
+ "osm_levels": 3,
+ "ground": {
+  "median": 151.76,
+  "p5": 149.59,
+  "p95": 152.0
+ },
+ "height": {
+  "p50": 8.73,
+  "p90": 8.79,
+  "p99": 8.87,
+  "max": 21.33
+ },
+ "roof_cover": 0.893,
+ "veg_share_in_footprint": 0.096,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 8.73,
+   "zmax": 8.84,
+   "area": 299.2,
+   "cx": -819.9,
+   "cy": 19.4,
+   "bbox": [
+    -836.1,
+    -804.6,
+    12.8,
+    28.4
+   ],
+   "slope_deg": 0.4,
+   "rms": 0.12,
+   "downhill_deg": null
+  },
+  {
+   "z": 8.8,
+   "zmax": 21.32,
+   "area": 21.8,
+   "cx": -835.6,
+   "cy": 16.1,
+   "bbox": [
+    -836.6,
+    -834.1,
+    12.8,
+    20.9
+   ],
+   "slope_deg": 83.8,
+   "rms": 2.68,
+   "downhill_deg": 74
+  }
+ ],
+ "grid": {
+  "x0": -850.4,
+  "y0": -0.4,
+  "cell": 0.5,
+  "nx": 119,
+  "ny": 85
+ }
+}

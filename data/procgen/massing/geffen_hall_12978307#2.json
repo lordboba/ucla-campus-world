@@ -1,0 +1,61 @@
+{
+ "id": "relation/12978307#2",
+ "name": "Geffen Hall",
+ "osm_height": 15,
+ "osm_levels": 4,
+ "ground": {
+  "median": 119.07,
+  "p5": 112.38,
+  "p95": 119.74
+ },
+ "height": {
+  "p50": 13.49,
+  "p90": 13.63,
+  "p99": 18.65,
+  "max": 18.77
+ },
+ "roof_cover": 0.967,
+ "veg_share_in_footprint": 0.031,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 13.5,
+   "zmax": 13.85,
+   "area": 620.8,
+   "cx": 160.2,
+   "cy": -698.7,
+   "bbox": [
+    149.9,
+    169.4,
+    -716.4,
+    -682.9
+   ],
+   "slope_deg": 0.2,
+   "rms": 0.4,
+   "downhill_deg": null
+  },
+  {
+   "z": 5.64,
+   "zmax": 13.41,
+   "area": 25.8,
+   "cx": 161.0,
+   "cy": -717.5,
+   "bbox": [
+    154.4,
+    168.4,
+    -718.4,
+    -715.9
+   ],
+   "slope_deg": 62.9,
+   "rms": 1.52,
+   "downhill_deg": 177
+  }
+ ],
+ "grid": {
+  "x0": 136.2,
+  "y0": -731.6,
+  "cell": 0.5,
+  "nx": 94,
+  "ny": 124
+ }
+}

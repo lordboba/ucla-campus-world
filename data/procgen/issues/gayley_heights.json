@@ -1,0 +1,160 @@
+{
+ "score": {
+  "slug": "gayley_heights",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:56",
+  "mae": 6.611,
+  "rmse": 15.269,
+  "within_1m": 0.677,
+  "missing_m2": 199.8,
+  "extra_m2": 88.0,
+  "issues": 8,
+  "issue_m2": 353.4
+ },
+ "issues": [
+  {
+   "id": "gayley_heights#2",
+   "area_m2": 31.0,
+   "err_mean": -41.94,
+   "lidar_h": 45.1,
+   "model_h": 3.16,
+   "cls": "height",
+   "center": [
+    -402.5,
+    -789.3
+   ],
+   "bbox": [
+    -405.6,
+    -399.6,
+    -794.8,
+    -784.2
+   ]
+  },
+  {
+   "id": "gayley_heights#8",
+   "area_m2": 9.5,
+   "err_mean": -50.27,
+   "lidar_h": 51.51,
+   "model_h": 1.25,
+   "cls": "height",
+   "center": [
+    -413.3,
+    -770.1
+   ],
+   "bbox": [
+    -415.6,
+    -411.1,
+    -771.2,
+    -768.8
+   ]
+  },
+  {
+   "id": "gayley_heights#4",
+   "area_m2": 33.2,
+   "err_mean": 8.21,
+   "lidar_h": 3.72,
+   "model_h": 11.93,
+   "cls": "height",
+   "center": [
+    -483.7,
+    -780.8
+   ],
+   "bbox": [
+    -486.1,
+    -480.6,
+    -787.8,
+    -774.8
+   ]
+  },
+  {
+   "id": "gayley_heights#1",
+   "area_m2": 8.5,
+   "err_mean": 27.32,
+   "lidar_h": 0.6,
+   "model_h": 27.92,
+   "cls": "extra_mass",
+   "center": [
+    -446.4,
+    -798.0
+   ],
+   "bbox": [
+    -447.6,
+    -445.1,
+    -800.8,
+    -795.2
+   ]
+  },
+  {
+   "id": "gayley_heights#6",
+   "area_m2": 243.2,
+   "err_mean": 0.39,
+   "lidar_h": 23.58,
+   "model_h": 23.97,
+   "cls": "height",
+   "center": [
+    -459.7,
+    -763.4
+   ],
+   "bbox": [
+    -470.1,
+    -442.1,
+    -779.2,
+    -750.8
+   ]
+  },
+  {
+   "id": "gayley_heights#7",
+   "area_m2": 12.0,
+   "err_mean": -7.65,
+   "lidar_h": 7.65,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -476.3,
+    -770.7
+   ],
+   "bbox": [
+    -478.6,
+    -473.6,
+    -774.2,
+    -767.8
+   ]
+  },
+  {
+   "id": "gayley_heights#3",
+   "area_m2": 8.0,
+   "err_mean": 2.08,
+   "lidar_h": 10.77,
+   "model_h": 12.85,
+   "cls": "height",
+   "center": [
+    -427.6,
+    -789.5
+   ],
+   "bbox": [
+    -429.1,
+    -425.6,
+    -791.2,
+    -788.2
+   ]
+  },
+  {
+   "id": "gayley_heights#5",
+   "area_m2": 8.0,
+   "err_mean": -1.88,
+   "lidar_h": 29.62,
+   "model_h": 27.74,
+   "cls": "height",
+   "center": [
+    -477.9,
+    -783.4
+   ],
+   "bbox": [
+    -479.1,
+    -476.6,
+    -785.2,
+    -781.2
+   ]
+  }
+ ]
+}

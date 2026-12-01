@@ -1,0 +1,21 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "concrete",
+  "floor_h": 4.0,
+  "window": "ribbon",
+  "spandrel": "brick",
+  "parapet_mat": "concrete"
+ },
+ "floors": 7,
+ "walls": {
+  "W": {
+   "mat": "concrete",
+   "window": "ribbon",
+   "spandrel": "brick",
+   "floor_h": 4.0
+  }
+ },
+ "notes": "sv_W photo: salmon/terracotta spandrels and deep projecting slabs over continuous glazing, pale cream vertical fins between bays, about 6-7 storeys. Only the W facade has a photo, so only W walls are set; S, E, N walls keep the generator default. Floors from lidar eave heights (~27-30 m) at ~4 m storeys.",
+ "_source": "swarm (haiku)"
+}

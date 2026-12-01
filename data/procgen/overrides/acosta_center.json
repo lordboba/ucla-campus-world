@@ -1,0 +1,16 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "window": "ribbon",
+  "floor_h": 4.2
+ },
+ "walls": {
+  "W": {
+   "mat": "stucco",
+   "window": "ribbon"
+  }
+ },
+ "notes": "sv_W: smooth tan stucco wall with one long ribbon of windows high up; no brick. sv_W_2: brick stripes with cream bands, tan stucco above, a glazed window at the left end. Round 2 drops the solid brick base (it read as a heavy band) and keeps stucco + ribbon on the W walls, which both photos face. The other walls (S, E, N) have no photo and stay at the stucco default.",
+ "_source": "swarm (haiku)"
+}

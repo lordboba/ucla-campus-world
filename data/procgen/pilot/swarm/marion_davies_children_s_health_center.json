@@ -1,0 +1,7 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.2, "window": "ribbon", "win_frac": 0.5},
+  "floors": 4,
+  "walls": {"W": {"window": "ribbon"}, "E": {"window": "ribbon"}},
+  "notes": "sv_W and sv_S show red brick with long continuous horizontal glazed bands on every storey, no stone base. sv_E shows a curved brick facade with a louvred band. Brick mat, ribbon windows, 4 storeys. No photo of the N wall: left at default. No kit pieces: the glass stair slot on sv_W is not expressible cleanly."
+}

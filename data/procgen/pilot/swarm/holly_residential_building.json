@@ -1,0 +1,7 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.2, "window": "punched", "win_w": 2.8, "win_frac": 0.75, "sill": true},
+  "floors": 10,
+  "walls": {"N": {"window": "punched", "win_w": 2.8, "win_frac": 0.75, "sill": true, "mat": "stucco"}},
+  "notes": "sv_N.jpg (Street View, heading 208, the only photo): tan/beige stucco-like curved facade, about 10 storeys, horizontal rows of wide punched windows with light green curtains, projecting vertical fins at the window bays. Only the wall in this photo is styled (N entry); other walls left at the modern_stucco default since no photo shows them. The facade curves in the photo; the generator has no curved wall, so that is not reproduced. No entrance or canopy clearly visible, so no kit pieces."
+}

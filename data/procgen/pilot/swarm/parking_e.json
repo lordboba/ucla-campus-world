@@ -1,0 +1,9 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.0, "window": "punched", "win_w": 1.6, "sill": false},
+  "floors": 2,
+  "walls": {
+    "S": {"base": {"mat": "concrete", "h": 2.5}, "window": "punched", "win_w": 1.6}
+  },
+  "notes": "Only one photo (sv_S, S wall). It shows a pale stucco block with a lattice (breeze-block) ground floor, a concrete retaining wall in front with a slatted canopy on top, and a brick building behind (not this building). Stucco over a concrete base on the S wall only; no glazing (the photo shows lattice, not glass). The lidar part p0 has a 1.0 m eave, which the photo contradicts (the stucco block rises well above the concrete wall), but the form can't set part height. Other walls have no photo and are left at default. Floors set to 2 from the photo."
+}

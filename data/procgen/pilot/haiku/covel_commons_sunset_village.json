@@ -1,0 +1,15 @@
+{
+  "style": "modern_stucco",
+  "floors": 5,
+  "walls": {
+    "N": {
+      "mat": "stucco",
+      "window": "punched",
+      "win_w": 1.6,
+      "win_frac": 0.6,
+      "sill": true,
+      "bands": {"mat": "brick", "h": 0.22, "every": "floor"}
+    }
+  },
+  "notes": "Only one photo (sv_N.jpg, Street View looking at the N wall, 44% clear). N wall: cream/pale stucco with thin terracotta brick bands at each floor line, punched window bays with recessed balconies and arched openings on upper floors, a perforated brick panel on the upper-left, and a ground-level open service/truck bay with columns. Floors set to 5 to match the ~22 m eave of the main N block (ground bay plus about four upper storeys); the photo supports about 4 upper floors. Other walls have no photo: left at the generator default, except that the style and floor count are building-wide, so they also apply to them. Not expressed: the perforated brick screen panels and the recessed ground-level service bay (no recess or screen part in the kit), and the arched balcony openings (punched windows only)."
+}

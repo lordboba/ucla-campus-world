@@ -1,0 +1,5 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.3, "window": "punched", "win_w": 2.8, "win_frac": 0.6, "sill": true},
+  "notes": "Photo 994751917039814 (Mapillary, heading 214.79, looks SW at a wall facing NE, so it is not one of the N/E/S/W faces). It shows a cream stucco block of about 8 storeys with wide window openings set between pale vertical piers, and a brick-capped low planter wall at the base. Applied as a building-wide style since only this one photo exists. Storey height 3.3 m fits the 26.5 m main eave (8 storeys). No photo for other walls, so their roof, podium and entrance details keep generator defaults."
+}

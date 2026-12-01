@@ -1,0 +1,13 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.0, "window": "punched", "win_w": 1.0, "win_frac": 0.6},
+  "walls": {
+    "N": {"window": "punched", "win_w": 0.5, "win_frac": 0.35, "ground": "glazed"}
+  },
+  "kit": [
+    {"type": "entrance_tower", "wall": "N", "u": 0.3, "width": 6, "depth": 1.0, "height": 6},
+    {"type": "canopy", "wall": "N", "u0": 0.6, "u1": 0.95, "depth": 4, "height": 4, "z0": 0},
+    {"type": "stair", "wall": "N", "u": 0.3, "width": 8, "rise": 0.3, "run": 3}
+  ],
+  "notes": "Photo sv_N (N wall, curved salmon/terracotta stucco entrance block with tall glazed bays and dark double doors, 'INTERNATIONAL HALL' lettering) and sv_N_2 (N wall, stepped taller volume with a few small square windows, covered loading dock lower right). Colour is salmon, not the cream the generator uses; the form has no colour field. N wall is blank above a glazed ground floor because the photos show few upper windows. Entrance tower and canopy positions are estimates from the photos; no photo covers E, S or W walls, so they stay at default."
+}

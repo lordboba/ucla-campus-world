@@ -1,0 +1,17 @@
+{
+ "style": "romanesque",
+ "floors": 3,
+ "walls": {
+  "N": {
+   "floors": 3
+  },
+  "S": {
+   "floors": 3
+  },
+  "W": {
+   "floors": 2
+  }
+ },
+ "notes": "Photos show a red-brick building with cream stone bands, striped brick/stone towers at the corners, arched windows and a three-bay arched entrance on the N facade (sv_N). sv_S shows brick with cream stucco panels, arched upper windows and a projecting stone-trimmed entrance. sv_W shows a low brick wall with arched niches and stucco panels, about 2 storeys. Round 2 dropped the arcade kit piece: it rendered as a blank cream slab, not the recessed arched entrance in the photo. The arched entrance is left to the romanesque default. E and remaining walls have no photo and are left at default. Caveat: sv_N resembles Royce Hall; building identity was not confirmed beyond the photo file names.",
+ "_source": "swarm (haiku)"
+}

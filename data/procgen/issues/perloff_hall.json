@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "perloff_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:13",
+  "mae": 1.389,
+  "rmse": 3.265,
+  "within_1m": 0.814,
+  "missing_m2": 102.0,
+  "extra_m2": 149.8,
+  "issues": 5,
+  "issue_m2": 381.8
+ },
+ "issues": [
+  {
+   "id": "perloff_hall#4",
+   "area_m2": 274.5,
+   "err_mean": 5.02,
+   "lidar_h": 1.27,
+   "model_h": 6.29,
+   "cls": "height",
+   "center": [
+    349.0,
+    251.9
+   ],
+   "bbox": [
+    339.8,
+    360.2,
+    242.6,
+    263.6
+   ]
+  },
+  {
+   "id": "perloff_hall#1",
+   "area_m2": 77.2,
+   "err_mean": -11.99,
+   "lidar_h": 14.34,
+   "model_h": 2.35,
+   "cls": "height",
+   "center": [
+    336.8,
+    233.7
+   ],
+   "bbox": [
+    327.2,
+    345.8,
+    231.1,
+    237.1
+   ]
+  },
+  {
+   "id": "perloff_hall#2",
+   "area_m2": 11.8,
+   "err_mean": -6.27,
+   "lidar_h": 12.93,
+   "model_h": 6.66,
+   "cls": "height",
+   "center": [
+    355.6,
+    234.2
+   ],
+   "bbox": [
+    353.8,
+    357.8,
+    232.1,
+    236.6
+   ]
+  },
+  {
+   "id": "perloff_hall#3",
+   "area_m2": 6.8,
+   "err_mean": -7.18,
+   "lidar_h": 9.33,
+   "model_h": 2.15,
+   "cls": "height",
+   "center": [
+    313.1,
+    235.2
+   ],
+   "bbox": [
+    310.8,
+    315.8,
+    234.1,
+    236.1
+   ]
+  },
+  {
+   "id": "perloff_hall#5",
+   "area_m2": 11.5,
+   "err_mean": -3.48,
+   "lidar_h": 13.08,
+   "model_h": 9.6,
+   "cls": "height",
+   "center": [
+    367.2,
+    272.3
+   ],
+   "bbox": [
+    363.2,
+    370.8,
+    271.6,
+    274.1
+   ]
+  }
+ ]
+}

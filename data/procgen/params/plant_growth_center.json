@@ -1,0 +1,78 @@
+{
+ "osm": "way/422876680",
+ "name": "Plant Growth Center",
+ "slug": "plant_growth_center",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 5.38,
+   "roof": "hip",
+   "pitch": 0.344,
+   "ridge": 6.02,
+   "evidence": {
+    "area": 888.5,
+    "base": 5.62,
+    "pitched_frac": 0.56,
+    "parapet": null
+   },
+   "poly": [
+    [
+     343.7,
+     -542.81
+    ],
+    [
+     360.76,
+     -507.77
+    ],
+    [
+     340.25,
+     -497.79
+    ],
+    [
+     323.19,
+     -532.83
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   323.2,
+   -532.9
+  ],
+  [
+   343.6,
+   -542.7
+  ],
+  [
+   360.9,
+   -507.8
+  ],
+  [
+   340.2,
+   -497.8
+  ]
+ ],
+ "shift": [
+  1.0,
+  0.5
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 9,
+  "lidar_height": {
+   "p50": 5.56,
+   "p90": 6.03,
+   "p99": 6.12,
+   "max": 6.71
+  },
+  "ground": {
+   "median": 120.01,
+   "p5": 116.48,
+   "p95": 121.04
+  }
+ }
+}

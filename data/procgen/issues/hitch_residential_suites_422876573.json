@@ -1,0 +1,70 @@
+{
+ "score": {
+  "slug": "hitch_residential_suites_422876573",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:58",
+  "mae": 0.715,
+  "rmse": 1.523,
+  "within_1m": 0.841,
+  "missing_m2": 17.0,
+  "extra_m2": 0.8,
+  "issues": 3,
+  "issue_m2": 43.2
+ },
+ "issues": [
+  {
+   "id": "hitch_residential_suites_422876573#1",
+   "area_m2": 27.2,
+   "err_mean": -3.35,
+   "lidar_h": 3.35,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -897.3,
+    282.9
+   ],
+   "bbox": [
+    -900.6,
+    -893.6,
+    277.9,
+    287.9
+   ]
+  },
+  {
+   "id": "hitch_residential_suites_422876573#2",
+   "area_m2": 8.8,
+   "err_mean": -2.46,
+   "lidar_h": 2.46,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -903.9,
+    294.2
+   ],
+   "bbox": [
+    -905.6,
+    -902.1,
+    292.4,
+    295.9
+   ]
+  },
+  {
+   "id": "hitch_residential_suites_422876573#3",
+   "area_m2": 7.2,
+   "err_mean": -2.56,
+   "lidar_h": 2.56,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -907.9,
+    296.1
+   ],
+   "bbox": [
+    -909.6,
+    -906.1,
+    294.9,
+    297.4
+   ]
+  }
+ ]
+}

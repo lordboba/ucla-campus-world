@@ -1,0 +1,49 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 3.2,
+  "window": "ribbon",
+  "win_frac": 0.6,
+  "sill": true,
+  "spandrel": "stucco",
+  "parapet_mat": "stucco"
+ },
+ "floors": 8,
+ "walls": {
+  "N": {
+   "window": "ribbon",
+   "win_frac": 0.6
+  },
+  "S": {
+   "window": "punched",
+   "win_w": 1.6,
+   "ground": "glazed"
+  },
+  "E": {
+   "window": "punched",
+   "win_w": 1.6
+  }
+ },
+ "kit": [
+  {
+   "type": "storefront",
+   "wall": "S",
+   "u0": 0.6,
+   "u1": 0.95,
+   "height": 4.0
+  },
+  {
+   "type": "canopy",
+   "wall": "S",
+   "u0": 0.6,
+   "u1": 0.95,
+   "depth": 4,
+   "height": 4.5,
+   "z0": 0,
+   "w0": 0
+  }
+ ],
+ "notes": "Photos: Mapillary and sv_N show pale stucco/stone-panel facade with horizontal ribbon window bands and about 8 storeys, dark roof box at the top (sv_N). sv_S shows the glazed entrance pavilion with a flat overhanging canopy at the base and a brick plinth, with punched windows above. Walls N (ribbon) and S (punched, glazed base, canopy) have photos. E has no clear photo; left mostly at default apart from punched windows, which is a guess. W, and the lower lidar parts, have no photo and are left at default. Tower and parts unchanged; the dark roof box and brick plinth are not expressed.",
+ "_source": "swarm (haiku)"
+}

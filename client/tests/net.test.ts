@@ -117,6 +117,8 @@ describe('legacy quality URL options (?aa, ?res) through perf/settings', () => {
     const plain = resolveQuality({ search: '?q=desktop', storage: null }).settings;
     expect(plain).toEqual(presetSettings('desktop'));
     expect(resolveQuality({ search: '?q=laptop&res=abc', storage: null }).settings.dynamicResolution).toBe(true);
+    // ?shadows=0 (added with the sun shadows of the lit exterior) switches them off on every preset
+    for (const q of ['phone', 'laptop', 'desktop'] as const) expect(resolveQuality({ search: `?q=${q}&shadows=0`, storage: null }).settings.shadows).toBe(0);
   });
   it('a software renderer starts on the phone preset; ?q= wins over the heuristic', () => {
     const caps = { rendererString: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', maxTextureSize: 8192, isWebGL2: true };

@@ -1,0 +1,8 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.0, "parapet_mat": "concrete"},
+  "walls": {
+    "N": {"window": "ribbon", "win_frac": 0.56, "sill": false, "floor_course": null, "parapet_mat": "concrete"}
+  },
+  "notes": "Only photo 1732058393661253 (heading ~172, looking S at the N-facing walls). Red brick with continuous horizontal ribbon windows (white frames) between solid brick spandrels, ~5 storeys at ~4 m, thin pale concrete coping, no stone floor lines or sills. Real building also has white concrete vertical pilasters framing the bays and a recessed open ground floor (pilotis) under a mosaic tile frieze at the NE part: not expressible, left out. E/S/W walls have no photo: left at modern_brick defaults (brick material confirmed, window type unknown)."
+}

@@ -1,40 +1,70 @@
-// terrain feature — fills the per-zone ZoneWorld from the terrain the exterior scene was built on.
-// Loading (world/loader.ts loadZoneTerrain), the LOD ground mesh, draped roads/paths/areas, building
-// seats, collision heights and doors at grade are base-world code (world/exteriorScene.ts, because the
-// first zone is built before any feature registers). This file publishes those results to the other
-// features through ctx.worlds and turns ZoneWorld.groundAt into THE walkable-height query of the
-// exterior scene, so surfaces that later features add (landmark steps, POI bridges) are walked on.
+// terrain feature — fills the per-zone ZoneWorld from the ONE terrain the exterior scene was built on
+// (world/zoneTerrain.ts: UCLA = the lit exterior layer's lidar terrain, world/ucla.terrain.*; Rose Bowl and
+// Jackie Robinson Stadium = our USGS 3DEP heightfield converted to the same sampler; fixtures = flat).
+// Loading, the ground meshes, building seats, collision heights and doors are base-world code
+// (world/exteriorScene.ts, because the first zone is built before any feature registers). This file
+// publishes those results to the other features through ctx.worlds, turns ZoneWorld.groundAt into THE
+// walkable-height query of the exterior scene (so surfaces that later features add — landmark steps, POI
+// bridges — are walked on), and keeps the scene in step with what features put into the ZoneWorld:
+// replacedBuildings (their generic extrusion is hidden) and solids (added to the scene's collision grid).
 import type { ZoneId } from '../../../../shared/types.ts';
-import { raycastTerrain, type TerrainHit } from '../../terrain/load.ts';
 import { canClimb } from '../../player/controller.ts';
-import type { AppContext, ZoneWorld } from '../context.ts';
+import { raycastSampler, type SamplerHit } from '../../world/zoneTerrain.ts';
+import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
+
+export type TerrainHit = SamplerHit;
 
 export interface TerrainService {
   /** First hit of a ray with the bare terrain of the current zone (grapple, placement); null on a miss. */
   raycast(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number, maxDist: number, out?: TerrainHit): TerrainHit | null;
+  /** Push ZoneWorld.replacedBuildings / solids of a zone into its exterior scene now (also done once a second). */
+  sync(zone?: ZoneId): void;
 }
 export const terrainService = (ctx: AppContext): TerrainService | undefined => ctx.services.get('terrain') as TerrainService | undefined;
 
 export function register(ctx: AppContext): void {
   const { game } = ctx;
+  /** Solids already handed to each zone's collision grid. */
+  const pushed = new Map<ZoneId, Set<WorldSolid>>();
+
+  const sync = (zone: ZoneId = game.state.zone): void => {
+    const world = ctx.worlds.get(zone), scene = game.exterior(zone);
+    if (!world || !scene) return;
+    // buildings a landmark model of the exterior layer already stands in for are "replaced" for everybody
+    for (const id of scene.hiddenBuildings()) world.replacedBuildings.add(id);
+    scene.setReplacedBuildings(world.replacedBuildings);
+    let done = pushed.get(zone);
+    if (!done) pushed.set(zone, done = new Set());
+    for (const s of world.solids) {
+      if (done.has(s)) continue;
+      done.add(s);
+      scene.collider.add(s.ring, s.holes, s.bottom, s.top, -2000 - done.size);
+    }
+  };
 
   ctx.onZone((world: ZoneWorld) => {
     const scene = game.exterior(world.zone.id);
     if (!scene) return;
-    world.heightfield = scene.terrain.flat ? null : scene.terrain.heightfield;
+    world.heightfield = scene.terrain.flat ? null : scene.terrain;
     world.terrainAt = (x, z) => scene.terrainAt(x, z);
     world.buildingBaseY = (b) => scene.buildingBaseY(b);
-    // surface the scene owns itself (the Rose Bowl stands on their levelled pad)
-    if (scene.baseSurface && !world.surfaces.includes(scene.baseSurface)) world.surfaces.push(scene.baseSurface);
+    // surfaces the scene owns itself: landmark stairs / landings of the exterior layer, the Rose Bowl stands
+    const own = (x: number, z: number, fromY?: number): number | undefined => scene.surfaceAt(x, z, fromY);
+    world.surfaces.push(own);
     // from here on the player (and everything else asking the scene) walks on ZoneWorld.groundAt
     scene.groundProvider = (x, z, fromY) => world.groundAt(x, z, fromY);
+    sync(world.zone.id);
   });
+
+  let acc = 0;
+  game.addSystem((dt) => { acc += dt; if (acc >= 1) { acc = 0; sync(); } });
 
   ctx.services.set('terrain', {
     raycast(ox, oy, oz, dx, dy, dz, maxDist, out) {
-      const hf = ctx.world().heightfield;
-      return hf ? raycastTerrain(hf, ox, oy, oz, dx, dy, dz, maxDist, out) : null;
+      const t = ctx.world().heightfield;
+      return t ? raycastSampler(t, ox, oy, oz, dx, dy, dz, maxDist, out) : null;
     },
+    sync,
   } satisfies TerrainService);
 
   // ---- window.__game test helpers
@@ -43,21 +73,20 @@ export function register(ctx: AppContext): void {
     groundAt: (x: number, z: number, zone?: ZoneId) => ctx.world(zone).groundAt(x, z, Infinity),
     /** Bare terrain height at (x, z). */
     terrainAt: (x: number, z: number, zone?: ZoneId) => ctx.world(zone).terrainAt(x, z),
-    /** Terrain summary of a zone: real or flat, grid, height range, LOD tile statistics. */
+    /** Terrain summary of a zone: where the heights come from, grid, ground image, counts of surfaces / solids. */
     terrainInfo: (zone?: ZoneId) => {
-      const w = ctx.world(zone), scene = game.exterior(w.zone.id);
-      const hf = scene?.terrain.heightfield;
+      const w = ctx.world(zone), scene = game.exterior(w.zone.id), t = scene?.terrain;
       return {
-        zone: w.zone.id, flat: !w.heightfield, reason: scene?.terrain.reason ?? null,
-        grid: hf ? { cols: hf.cols, rows: hf.rows, cellSize: hf.cellSize, minY: hf.meta.minY, maxY: hf.meta.maxY } : null,
-        mesh: scene?.ground.terrain.stats() ?? null, decalTriangles: scene?.ground.decalTriangles ?? 0,
-        surfaces: w.surfaces.length, solids: w.solids.length,
+        zone: w.zone.id, flat: !w.heightfield, source: game.terrainSource(w.zone.id),
+        grid: t && !t.flat ? { nx: t.nx, nz: t.nz, cell: t.cell, x0: t.x0, z0: t.z0, x1: t.x1, z1: t.z1 } : null,
+        groundImage: t?.ground?.file ?? null,
+        surfaces: w.surfaces.length, solids: w.solids.length, replacedBuildings: [...w.replacedBuildings],
       };
     },
-    /** Seat of a building: ground-floor height, exposed plinth, ground range under the footprint. */
+    /** Ground a building stands on (its floor, door sills and model origin). */
     buildingSeat: (buildingId: string, zone?: ZoneId) => {
       const w = ctx.world(zone), b = w.zone.buildings.find((x) => x.id === buildingId);
-      return b ? game.exterior(w.zone.id)?.seatOf(b) ?? null : null;
+      return b ? { baseY: w.buildingBaseY(b), groundAtCentroid: w.terrainAt(b.centroid[0], b.centroid[1]) } : null;
     },
     /**
      * Every entrance door of the current zone with its sill height and where a player would stand:

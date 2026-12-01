@@ -1,0 +1,250 @@
+{
+ "score": {
+  "slug": "john_wooden_center",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:00",
+  "mae": 1.027,
+  "rmse": 2.367,
+  "within_1m": 0.759,
+  "missing_m2": 196.0,
+  "extra_m2": 150.8,
+  "issues": 13,
+  "issue_m2": 1504.2
+ },
+ "issues": [
+  {
+   "id": "john_wooden_center#4",
+   "area_m2": 761.5,
+   "err_mean": 3.3,
+   "lidar_h": 8.9,
+   "model_h": 12.2,
+   "cls": "height",
+   "center": [
+    -105.5,
+    27.2
+   ],
+   "bbox": [
+    -130.4,
+    -78.4,
+    15.8,
+    43.2
+   ]
+  },
+  {
+   "id": "john_wooden_center#3",
+   "area_m2": 83.5,
+   "err_mean": 6.17,
+   "lidar_h": 0.25,
+   "model_h": 6.43,
+   "cls": "extra_mass",
+   "center": [
+    -108.3,
+    14.7
+   ],
+   "bbox": [
+    -123.4,
+    -90.9,
+    13.2,
+    16.2
+   ]
+  },
+  {
+   "id": "john_wooden_center#1",
+   "area_m2": 52.8,
+   "err_mean": 9.34,
+   "lidar_h": 3.26,
+   "model_h": 12.59,
+   "cls": "height",
+   "center": [
+    -132.5,
+    14.4
+   ],
+   "bbox": [
+    -137.9,
+    -125.4,
+    10.2,
+    17.8
+   ]
+  },
+  {
+   "id": "john_wooden_center#5",
+   "area_m2": 135.5,
+   "err_mean": 3.44,
+   "lidar_h": 9.4,
+   "model_h": 12.84,
+   "cls": "height",
+   "center": [
+    -135.0,
+    62.4
+   ],
+   "bbox": [
+    -137.4,
+    -132.9,
+    32.2,
+    89.8
+   ]
+  },
+  {
+   "id": "john_wooden_center#13",
+   "area_m2": 131.8,
+   "err_mean": -3.43,
+   "lidar_h": 9.46,
+   "model_h": 6.03,
+   "cls": "height",
+   "center": [
+    -134.7,
+    111.9
+   ],
+   "bbox": [
+    -170.4,
+    -97.4,
+    110.8,
+    112.8
+   ]
+  },
+  {
+   "id": "john_wooden_center#6",
+   "area_m2": 52.2,
+   "err_mean": -6.59,
+   "lidar_h": 6.64,
+   "model_h": 0.06,
+   "cls": "missing_mass",
+   "center": [
+    -160.0,
+    44.4
+   ],
+   "bbox": [
+    -169.4,
+    -151.4,
+    41.8,
+    45.8
+   ]
+  },
+  {
+   "id": "john_wooden_center#11",
+   "area_m2": 96.0,
+   "err_mean": 2.26,
+   "lidar_h": 10.18,
+   "model_h": 12.44,
+   "cls": "height",
+   "center": [
+    -118.2,
+    98.2
+   ],
+   "bbox": [
+    -136.9,
+    -97.9,
+    95.8,
+    99.8
+   ]
+  },
+  {
+   "id": "john_wooden_center#8",
+   "area_m2": 64.8,
+   "err_mean": 2.29,
+   "lidar_h": 10.29,
+   "model_h": 12.59,
+   "cls": "height",
+   "center": [
+    -159.2,
+    98.0
+   ],
+   "bbox": [
+    -173.4,
+    -143.4,
+    91.8,
+    99.2
+   ]
+  },
+  {
+   "id": "john_wooden_center#7",
+   "area_m2": 11.2,
+   "err_mean": -11.14,
+   "lidar_h": 11.14,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -84.7,
+    94.0
+   ],
+   "bbox": [
+    -85.4,
+    -83.4,
+    91.2,
+    96.8
+   ]
+  },
+  {
+   "id": "john_wooden_center#2",
+   "area_m2": 38.2,
+   "err_mean": -2.94,
+   "lidar_h": 9.64,
+   "model_h": 6.7,
+   "cls": "height",
+   "center": [
+    -152.6,
+    11.8
+   ],
+   "bbox": [
+    -165.4,
+    -139.4,
+    11.2,
+    12.2
+   ]
+  },
+  {
+   "id": "john_wooden_center#9",
+   "area_m2": 25.2,
+   "err_mean": -1.31,
+   "lidar_h": 12.65,
+   "model_h": 11.34,
+   "cls": "height",
+   "center": [
+    -154.1,
+    94.1
+   ],
+   "bbox": [
+    -158.4,
+    -150.4,
+    92.2,
+    96.2
+   ]
+  },
+  {
+   "id": "john_wooden_center#10",
+   "area_m2": 11.0,
+   "err_mean": -1.75,
+   "lidar_h": 11.76,
+   "model_h": 10.01,
+   "cls": "height",
+   "center": [
+    -162.2,
+    93.8
+   ],
+   "bbox": [
+    -164.4,
+    -159.9,
+    92.8,
+    94.8
+   ]
+  },
+  {
+   "id": "john_wooden_center#12",
+   "area_m2": 40.5,
+   "err_mean": -0.03,
+   "lidar_h": 9.14,
+   "model_h": 9.11,
+   "cls": "height",
+   "center": [
+    -92.9,
+    107.5
+   ],
+   "bbox": [
+    -96.9,
+    -87.9,
+    103.8,
+    112.2
+   ]
+  }
+ ]
+}

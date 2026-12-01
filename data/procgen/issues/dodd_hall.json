@@ -1,0 +1,142 @@
+{
+ "score": {
+  "slug": "dodd_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:50",
+  "mae": 1.271,
+  "rmse": 2.349,
+  "within_1m": 0.632,
+  "missing_m2": 37.0,
+  "extra_m2": 3.2,
+  "issues": 7,
+  "issue_m2": 528.6
+ },
+ "issues": [
+  {
+   "id": "dodd_hall#6",
+   "area_m2": 418.8,
+   "err_mean": 2.74,
+   "lidar_h": 11.57,
+   "model_h": 14.3,
+   "cls": "height",
+   "center": [
+    441.7,
+    202.5
+   ],
+   "bbox": [
+    436.1,
+    447.6,
+    183.2,
+    222.2
+   ]
+  },
+  {
+   "id": "dodd_hall#4",
+   "area_m2": 28.0,
+   "err_mean": 4.28,
+   "lidar_h": 7.04,
+   "model_h": 11.31,
+   "cls": "height",
+   "center": [
+    420.7,
+    178.9
+   ],
+   "bbox": [
+    419.1,
+    422.6,
+    174.2,
+    183.7
+   ]
+  },
+  {
+   "id": "dodd_hall#1",
+   "area_m2": 17.0,
+   "err_mean": -2.53,
+   "lidar_h": 3.23,
+   "model_h": 0.7,
+   "cls": "missing_mass",
+   "center": [
+    425.7,
+    159.9
+   ],
+   "bbox": [
+    420.6,
+    431.6,
+    159.2,
+    161.2
+   ]
+  },
+  {
+   "id": "dodd_hall#5",
+   "area_m2": 16.5,
+   "err_mean": -1.74,
+   "lidar_h": 2.87,
+   "model_h": 1.13,
+   "cls": "height",
+   "center": [
+    457.6,
+    182.1
+   ],
+   "bbox": [
+    454.6,
+    460.6,
+    179.7,
+    184.7
+   ]
+  },
+  {
+   "id": "dodd_hall#7",
+   "area_m2": 13.5,
+   "err_mean": -1.98,
+   "lidar_h": 1.98,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    459.3,
+    192.9
+   ],
+   "bbox": [
+    458.1,
+    460.1,
+    189.2,
+    196.7
+   ]
+  },
+  {
+   "id": "dodd_hall#2",
+   "area_m2": 20.8,
+   "err_mean": 0.99,
+   "lidar_h": 10.87,
+   "model_h": 11.86,
+   "cls": "height",
+   "center": [
+    441.2,
+    167.8
+   ],
+   "bbox": [
+    439.6,
+    443.6,
+    163.7,
+    170.7
+   ]
+  },
+  {
+   "id": "dodd_hall#3",
+   "area_m2": 14.0,
+   "err_mean": 0.54,
+   "lidar_h": 16.79,
+   "model_h": 17.33,
+   "cls": "height",
+   "center": [
+    429.4,
+    174.5
+   ],
+   "bbox": [
+    426.1,
+    432.6,
+    173.2,
+    176.2
+   ]
+  }
+ ]
+}

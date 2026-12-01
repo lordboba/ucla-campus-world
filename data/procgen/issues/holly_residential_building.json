@@ -1,0 +1,70 @@
+{
+ "score": {
+  "slug": "holly_residential_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:00",
+  "mae": 2.131,
+  "rmse": 6.907,
+  "within_1m": 0.804,
+  "missing_m2": 83.0,
+  "extra_m2": 13.0,
+  "issues": 3,
+  "issue_m2": 46.0
+ },
+ "issues": [
+  {
+   "id": "holly_residential_building#1",
+   "area_m2": 11.0,
+   "err_mean": -27.79,
+   "lidar_h": 27.79,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -721.0,
+    -17.4
+   ],
+   "bbox": [
+    -724.5,
+    -718.0,
+    -18.2,
+    -16.8
+   ]
+  },
+  {
+   "id": "holly_residential_building#2",
+   "area_m2": 18.5,
+   "err_mean": -11.66,
+   "lidar_h": 29.05,
+   "model_h": 17.39,
+   "cls": "height",
+   "center": [
+    -726.8,
+    -8.6
+   ],
+   "bbox": [
+    -729.0,
+    -724.5,
+    -11.2,
+    -6.2
+   ]
+  },
+  {
+   "id": "holly_residential_building#3",
+   "area_m2": 16.5,
+   "err_mean": 9.63,
+   "lidar_h": 6.02,
+   "model_h": 15.65,
+   "cls": "height",
+   "center": [
+    -719.1,
+    -3.3
+   ],
+   "bbox": [
+    -721.0,
+    -715.5,
+    -5.2,
+    0.2
+   ]
+  }
+ ]
+}

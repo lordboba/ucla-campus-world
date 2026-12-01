@@ -1,0 +1,38 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "window": "punched",
+  "win_w": 1.6,
+  "sill": true
+ },
+ "walls": {
+  "W": {
+   "base": {
+    "mat": "concrete",
+    "h": 4.5
+   }
+  }
+ },
+ "kit": [
+  {
+   "type": "arcade",
+   "wall": "W",
+   "u0": 0.0,
+   "u1": 0.45,
+   "height": 6.0,
+   "depth": 5.0,
+   "bays": 4
+  },
+  {
+   "type": "stair",
+   "wall": "W",
+   "u": 0.2,
+   "width": 8,
+   "rise": 1.0,
+   "run": 3
+  }
+ ],
+ "notes": "sv_W.jpg (W wall, only photo): near W end is a pale concrete colonnade at ground level (tall square columns under a deep flat canopy), with a wide stair up to it. Brick visible further back behind trees. Modeled as brick upper walls with a concrete base on W and an arcade on the W-left portion. Upper storey count not visible in the photo, so floors left at generator default. No photos of N, E, S walls, so they keep defaults.",
+ "_source": "swarm (haiku)"
+}

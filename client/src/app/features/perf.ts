@@ -1,4 +1,7 @@
 // perf feature — graphics quality presets, the player-facing graphics panel and frame statistics.
+// ONE quality system: perf/settings.ts QualitySettings (?q=phone|laptop|desktop, ?aa, ?res, ?shadows, ?post,
+// ?draw, ?perf=1, the saved choice, this panel). The knobs of the lit exterior layer (formerly core/quality.ts
+// plus constants in world/*.ts) are fields of it and are applied by Game.applyQuality -> world/worldQuality.ts.
 // The PerfSystem itself lives in Game (core/game.ts: the renderer needs the preset at creation and the
 // frame goes through perf.render()); this file keeps AppContext.quality current, mounts the quality
 // panel of perf/panel.ts inside the Esc menu's Settings tab (graphics options only — no time-of-day
@@ -23,10 +26,15 @@ export interface PerfService {
   enableControls(keys: FeatureKey[]): void;
 }
 
-/** Settings that are consumed today (renderer, post chain, dynamic resolution, sky / camera range). */
+/**
+ * Settings that are consumed today: renderer, post chain, dynamic resolution, camera / fog range, and the
+ * lit exterior layer through world/worldQuality.ts (sun shadows + map size, HDR sky light, lawn grass,
+ * tree detail distance + density, ground image size, landmark models, rain streaks).
+ */
 const WIRED_CONTROLS: FeatureKey[] = [
-  'dynamicResolution', 'pixelRatioMax', 'pixelRatioMin', 'frameBudgetMs', 'msaa', 'shadows',
-  'post', 'toneMapping', 'ao', 'bloom', 'bloomStrength', 'aa', 'drawDistance',
+  'dynamicResolution', 'pixelRatioMax', 'pixelRatioMin', 'frameBudgetMs', 'msaa', 'shadows', 'shadowMapSize',
+  'post', 'toneMapping', 'ao', 'bloom', 'bloomStrength', 'aa', 'drawDistance', 'fogStart',
+  'envLighting', 'grassDensity', 'treeImpostorDistance', 'treeDensity', 'groundTextureSize', 'landmarkModels', 'terrainLodBias',
 ];
 
 /** Typed accessor for other features: quality settings + frame statistics. */

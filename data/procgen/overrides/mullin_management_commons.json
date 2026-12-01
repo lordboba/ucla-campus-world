@@ -1,0 +1,23 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.3,
+  "window": "punched",
+  "win_w": 1.3,
+  "win_frac": 0.7,
+  "sill": true,
+  "base": {
+   "mat": "stone",
+   "h": 4.3
+  },
+  "bands": {
+   "mat": "stone",
+   "h": 0.25,
+   "every": "floor"
+  }
+ },
+ "floors": 4,
+ "notes": "Only the N wall has a photo (sv_N.jpg). Brick upper walls with cream stone bands at each floor line, a stone-panelled base storey with thin red stripes, punched windows with stone sills, about 4 storeys under the 17.4 m eave. style_args apply to all walls because no other wall has a photo; the E, S and W facades are guesses and should be checked against their photos if they exist.",
+ "_source": "swarm (haiku)"
+}

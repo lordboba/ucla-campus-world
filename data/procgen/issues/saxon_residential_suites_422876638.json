@@ -1,0 +1,106 @@
+{
+ "score": {
+  "slug": "saxon_residential_suites_422876638",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:17",
+  "mae": 1.096,
+  "rmse": 3.131,
+  "within_1m": 0.829,
+  "missing_m2": 69.0,
+  "extra_m2": 13.8,
+  "issues": 5,
+  "issue_m2": 61.8
+ },
+ "issues": [
+  {
+   "id": "saxon_residential_suites_422876638#1",
+   "area_m2": 18.5,
+   "err_mean": 5.48,
+   "lidar_h": 2.87,
+   "model_h": 8.35,
+   "cls": "height",
+   "center": [
+    -812.9,
+    59.7
+   ],
+   "bbox": [
+    -815.0,
+    -810.5,
+    57.1,
+    62.1
+   ]
+  },
+  {
+   "id": "saxon_residential_suites_422876638#5",
+   "area_m2": 6.0,
+   "err_mean": -15.1,
+   "lidar_h": 15.1,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -841.7,
+    113.8
+   ],
+   "bbox": [
+    -843.0,
+    -840.5,
+    112.2,
+    115.2
+   ]
+  },
+  {
+   "id": "saxon_residential_suites_422876638#3",
+   "area_m2": 13.0,
+   "err_mean": 6.14,
+   "lidar_h": 2.59,
+   "model_h": 8.73,
+   "cls": "height",
+   "center": [
+    -820.8,
+    65.8
+   ],
+   "bbox": [
+    -825.5,
+    -817.5,
+    64.7,
+    66.7
+   ]
+  },
+  {
+   "id": "saxon_residential_suites_422876638#2",
+   "area_m2": 8.5,
+   "err_mean": -3.89,
+   "lidar_h": 3.89,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -820.5,
+    59.8
+   ],
+   "bbox": [
+    -823.0,
+    -818.0,
+    59.1,
+    60.6
+   ]
+  },
+  {
+   "id": "saxon_residential_suites_422876638#4",
+   "area_m2": 15.8,
+   "err_mean": -1.92,
+   "lidar_h": 2.64,
+   "model_h": 0.72,
+   "cls": "missing_mass",
+   "center": [
+    -820.4,
+    76.1
+   ],
+   "bbox": [
+    -823.0,
+    -817.5,
+    74.7,
+    77.7
+   ]
+  }
+ ]
+}

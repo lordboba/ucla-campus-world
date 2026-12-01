@@ -157,9 +157,28 @@ export class PostPipeline {
   private applyToneMapping(): void {
     // OutputPass reads renderer.toneMapping; three never tone-maps while rendering into a render target, so
     // the same renderer setting is correct for both the composer path and the direct path.
-    const mode = this.settings.toneMapping ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping;
+    // A scene may bring its own tone mapping (the lit exterior: AgX "Punchy", world/grading.ts); otherwise the setting decides.
+    const mode = this.sceneToneMapping ?? (this.settings.toneMapping ? THREE.ACESFilmicToneMapping : THREE.NoToneMapping);
     if (this.renderer.toneMapping !== mode) this.renderer.toneMapping = mode;
   }
+
+  /** Tone mapping of the scene being shown (GameScene.toneMapping); null = follow the `toneMapping` setting. */
+  setSceneToneMapping(mode: THREE.ToneMapping | null): void {
+    if (this.sceneToneMapping === mode) return;
+    this.sceneToneMapping = mode;
+    this.applyToneMapping();
+    this.syncBloomThreshold();
+  }
+
+  /**
+   * Bloom threshold in linear scene values. Scenes with their own grading are lit in physical units (sunlit
+   * walls and the HDR sky are well above 1), so only what is far brighter than the sunlit scene may glow there.
+   */
+  private syncBloomThreshold(): void {
+    const bloom = this.passes.get('bloom') as UnrealBloomPass | undefined;
+    if (bloom) bloom.threshold = this.sceneToneMapping !== null ? Math.max(12, this.opts.bloomThreshold ?? 1.0) : this.opts.bloomThreshold ?? 1.0;
+  }
+  private sceneToneMapping: THREE.ToneMapping | null = null;
 
   private resizeTargets(): void {
     const c = this.composer;
@@ -220,6 +239,7 @@ export class PostPipeline {
       }
       this.guard(id, pass);
       this.passes.set(id, pass);
+      if (id === 'bloom') this.syncBloomThreshold();
       composer.addPass(pass);
       this.chain.push(id);
     }
@@ -242,7 +262,7 @@ export class PostPipeline {
         return ao;
       }
       case 'bloom': return new UnrealBloomPass(new THREE.Vector2(w, h), this.settings.bloomStrength, this.opts.bloomRadius ?? 0.35, this.opts.bloomThreshold ?? 1.0);
-      case 'output': return new OutputPass();
+      case 'output': return new GradedOutputPass();
       case 'fxaa': return new ShaderPass(FXAAShader);
       case 'smaa': return new SMAAPass(w, h);
     }
@@ -287,6 +307,35 @@ export class PostPipeline {
       this.shaderLogged = true;
       console.error('[perf] shader error in a scene material:', gl.getProgramInfoLog(program) || gl.getShaderInfoLog(fs) || gl.getShaderInfoLog(vs));
     }
+  }
+}
+
+/**
+ * OutputPass that also knows THREE.CustomToneMapping (three's own handles only its built-in operators): the
+ * CustomToneMapping() of the tone mapping shader chunk — world/grading.ts installs AgX "Punchy" there — is applied
+ * to the composed image, so the lit exterior is graded the same with and without the post chain.
+ */
+class GradedOutputPass extends OutputPass {
+  private customFor: string | null = null;
+  constructor() {
+    super();
+    const m = this.material as THREE.RawShaderMaterial;
+    m.fragmentShader = m.fragmentShader.replace('#ifdef LINEAR_TONE_MAPPING', '#ifdef CUSTOM_TONE_MAPPING\n\t\t\t\tgl_FragColor.rgb = CustomToneMapping( gl_FragColor.rgb );\n\t\t\t#elif defined( LINEAR_TONE_MAPPING )');
+  }
+  override render(renderer: THREE.WebGLRenderer, writeBuffer: THREE.WebGLRenderTarget, readBuffer: THREE.WebGLRenderTarget, deltaTime: number, maskActive: boolean): void {
+    const self = this as unknown as { _toneMapping: THREE.ToneMapping | null; _outputColorSpace: string | null };
+    if (renderer.toneMapping === THREE.CustomToneMapping) {
+      if (this.customFor !== renderer.outputColorSpace) {
+        this.customFor = renderer.outputColorSpace;
+        const defines: Record<string, string> = { CUSTOM_TONE_MAPPING: '' };
+        if (THREE.ColorManagement.getTransfer(renderer.outputColorSpace) === THREE.SRGBTransfer) defines.SRGB_TRANSFER = '';
+        this.material.defines = defines;
+        this.material.needsUpdate = true;
+      }
+      // keep the base class from resetting the defines
+      self._toneMapping = renderer.toneMapping; self._outputColorSpace = renderer.outputColorSpace;
+    } else if (this.customFor !== null) { this.customFor = null; self._toneMapping = null; }
+    super.render(renderer, writeBuffer, readBuffer, deltaTime, maskActive);
   }
 }
 

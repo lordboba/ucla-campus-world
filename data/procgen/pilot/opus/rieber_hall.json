@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.0, "window": "punched", "win_w": 2.4, "win_frac": 0.5,
+                 "floor_course": "stucco", "sill": false, "parapet_mat": "stucco"},
+  "notes": "Only photo 994751917039814 (heading ~215, looking SW at the NE-facing side: N and E walls). Pale cream stucco slab, ~9 storeys at ~3 m (26.5 m eave), each bay one wide horizontal window (~2.4 m, ~half the storey) between white vertical pilasters, with a cream spandrel band per floor. Wall material/windows applied building-wide (uniform dorm cladding assumed). The podium ground floor behind the site wall is pale glass/panel shop-front, but ground='glazed' rendered as a near-black strip that read worse than plain stucco, so it was dropped (round 2). The brick-capped wall in the photo foreground is a site wall, not the building. S/W walls and the hip-roof part p8 have no photo: left at default."
+}

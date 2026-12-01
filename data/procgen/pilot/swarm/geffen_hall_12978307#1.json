@@ -1,0 +1,11 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.1, "window": "punched", "win_w": 1.8, "sill": true},
+  "floors": 6,
+  "walls": {
+    "W": {"window": "tall", "win_w": 2.8, "win_frac": 0.8, "bay": 3.2},
+    "S": {"mat": "stucco", "window": "ribbon"},
+    "N": {"mat": "brick", "window": "ribbon", "ground": "glazed"}
+  },
+  "notes": "sv_W: brick face with a tall glazed mullion grid on the right part. sv_S: white stucco with ribbon glazing and a rail at roof level. sv_N: brick panel with a white stucco column and a louvered sunshade at the top. No photo of E, so E is left at the default (only floors=6 applies). Floors 6 matches the 24.6 m eave at about 4.1 m per storey."
+}

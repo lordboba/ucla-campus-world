@@ -1,0 +1,9 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "window": "none", "parapet_mat": "brick"},
+  "walls": {
+    "N": {"window": "none", "parapet_mat": "brick", "base": {"mat": "concrete", "h": 3.0}},
+    "W": {"window": "none", "parapet_mat": "brick", "bay": 3.5}
+  },
+  "notes": "sv_N (N wall): smooth cream/beige stucco wall, brown-red thin cap along the top edge, dark corrugated roll-up door across the base (not expressible; base kept concrete). No windows visible. sv_W (W wall): cream panels separated by white vertical fins at roughly 3.5 m spacing, same brown-red cap. Upper storey count and windows not visible in either photo, so floors and other walls are left at the generator default. Other walls had no photo."
+}

@@ -57,6 +57,17 @@ export interface QualitySettings {
   maxDynamicLights: number;
   /** Remote player avatar detail. */
   remotePlayerDetail: PlayerDetail;
+  // ---- the lit exterior layer (world/sky.ts, ground.ts, grass.ts, greenery.ts, landmarks.ts); mapped by world/worldQuality.ts
+  /** Lawn grass blades near the player: share of lawn cells planted, 0 = no grass. */
+  grassDensity: number;
+  /** Share of the lidar trees that are drawn (the rest are skipped, far ones first to go are never the near ones). */
+  treeDensity: number;
+  /** Longest side (px) of the aerial ground image as uploaded to the GPU (the file is 4096 px). */
+  groundTextureSize: 1024 | 2048 | 4096;
+  /** Image-based sky light from env/sky.hdr (prefiltered); off = hemisphere light stand-in, no HDR load. */
+  envLighting: boolean;
+  /** Detailed landmark models (GLB, loaded after the first frames); off = the extruded building. */
+  landmarkModels: boolean;
 }
 
 const PRESET_TABLE: Record<QualityPreset, QualitySettings> = {
@@ -68,15 +79,17 @@ const PRESET_TABLE: Record<QualityPreset, QualitySettings> = {
     terrainLodBias: 2, buildingLodDistances: [60, 180, 450],
     drawDistance: 500, fogStart: 250, treeImpostorDistance: 40, propDensity: 0.35,
     interiorWindows: false, rainParticles: 1500, maxDynamicLights: 2, remotePlayerDetail: 'low',
+    grassDensity: 0, treeDensity: 0.5, groundTextureSize: 2048, envLighting: false, landmarkModels: true,
   },
   laptop: {
     preset: 'laptop', frameBudgetMs: 1000 / 60,
     pixelRatioMin: 0.6, pixelRatioMax: 1.5, dynamicResolution: true,
-    msaa: 0, shadows: 1, shadowMapSize: 2048,
+    msaa: 0, shadows: 1, shadowMapSize: 1024,
     post: true, toneMapping: true, ao: false, bloom: true, bloomStrength: 0.22, aa: 'fxaa',
     terrainLodBias: 1, buildingLodDistances: [120, 350, 900],
     drawDistance: 1000, fogStart: 550, treeImpostorDistance: 90, propDensity: 0.7,
     interiorWindows: true, rainParticles: 5000, maxDynamicLights: 6, remotePlayerDetail: 'medium',
+    grassDensity: 0.5, treeDensity: 1, groundTextureSize: 4096, envLighting: true, landmarkModels: true,
   },
   desktop: {
     preset: 'desktop', frameBudgetMs: 1000 / 60,
@@ -86,6 +99,7 @@ const PRESET_TABLE: Record<QualityPreset, QualitySettings> = {
     terrainLodBias: 0, buildingLodDistances: [220, 600, 1800],
     drawDistance: 2000, fogStart: 1100, treeImpostorDistance: 160, propDensity: 1,
     interiorWindows: true, rainParticles: 12000, maxDynamicLights: 12, remotePlayerDetail: 'high',
+    grassDensity: 1, treeDensity: 1, groundTextureSize: 4096, envLighting: true, landmarkModels: true,
   },
 };
 
@@ -147,6 +161,11 @@ export const FEATURES: readonly Feature[] = [
   { key: 'buildingLod2', label: 'Building far distance', param: 'blod2', group: 'World', kind: 'range', min: 100, max: 3000, step: 50, unit: 'm', advanced: true },
   { key: 'treeImpostorDistance', label: 'Tree detail distance', param: 'trees', group: 'World', kind: 'range', min: 10, max: 400, step: 10, unit: 'm' },
   { key: 'propDensity', label: 'Prop density', param: 'props', group: 'World', kind: 'range', min: 0, max: 1, step: 0.05 },
+  { key: 'grassDensity', label: 'Lawn grass', param: 'grass', group: 'World', kind: 'range', min: 0, max: 1, step: 0.05 },
+  { key: 'treeDensity', label: 'Tree density', param: 'treedensity', group: 'World', kind: 'range', min: 0.1, max: 1, step: 0.05 },
+  { key: 'groundTextureSize', label: 'Ground image', param: 'groundtex', group: 'World', kind: 'select', options: [{ value: 1024, label: '1024' }, { value: 2048, label: '2048' }, { value: 4096, label: '4096' }] },
+  { key: 'envLighting', label: 'HDR sky light', param: 'env', group: 'Lighting', kind: 'toggle' },
+  { key: 'landmarkModels', label: 'Landmark models', param: 'landmarks', group: 'World', kind: 'toggle' },
   { key: 'remotePlayerDetail', label: 'Other players', param: 'players', group: 'World', kind: 'select', options: [{ value: 'low', label: 'Simple' }, { value: 'medium', label: 'Standard' }, { value: 'high', label: 'Detailed' }] },
 ];
 

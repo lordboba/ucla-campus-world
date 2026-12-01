@@ -1,0 +1,13 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.2, "window": "punched", "win_w": 1.6, "win_frac": 0.6, "sill": true},
+  "walls": {
+    "N": {"ground": "glazed", "bands": {"mat": "brick", "h": 0.22, "every": 1.25}},
+    "W": {"window": "punched", "win_w": 1.2, "win_frac": 0.7}
+  },
+  "kit": [
+    {"type": "storefront", "wall": "N", "u0": 0.2, "u1": 0.7, "height": 4.0},
+    {"type": "canopy", "wall": "N", "u0": 0.45, "u1": 0.8, "depth": 5, "height": 4.5, "curved": true, "z0": 0, "w0": 0}
+  ],
+  "notes": "Plaza-side podium (user_plaza_N, no pose): stone-coloured concrete with thin red-brown horizontal bands about every storey, glazed UCLA Store entrance at ground level, curved timber canopies over the terrace. Bands and glazed ground are on N only. W (sv_W, Street View): cream/white upper mass with dense punched windows and no bands, so bands are off there. The egg-crate concrete screen on the W upper floors is not expressible, so I did not fake it. E, S and the other walls have no photo and keep the default. The floor count stays at default since no photo gives a clear storey count."
+}

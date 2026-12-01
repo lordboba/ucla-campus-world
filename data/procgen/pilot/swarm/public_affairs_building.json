@@ -1,0 +1,5 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.8, "window": "ribbon", "win_frac": 0.6, "sill": false},
+  "notes": "Mapillary photo 142692417820431: low-to-mid-rise buff/tan concrete-stucco frame, long horizontal ribbon glazing on upper floors, deep cantilevered flat canopy over a glazed entrance at ground level, brick-toned paving in front. Chose stucco-pale mat with ribbon windows and 3.8 m storeys. sv_S photo shows only sky and trees, so no wall-specific entries were made; canopy not added because the photo's wall facing is unknown."
+}

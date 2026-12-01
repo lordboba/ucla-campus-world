@@ -1,0 +1,126 @@
+{
+ "osm": "way/184488681",
+ "name": "Mullin Management Commons",
+ "slug": "mullin_management_commons",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 17.36,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 17.75,
+   "evidence": {
+    "area": 756.2,
+    "base": 16.88,
+    "pitched_frac": 0.09,
+    "parapet": null
+   },
+   "poly": [
+    [
+     -0.8,
+     321.01
+    ],
+    [
+     17.38,
+     319.37
+    ],
+    [
+     21.0,
+     325.0
+    ],
+    [
+     25.51,
+     328.14
+    ],
+    [
+     27.78,
+     327.93
+    ],
+    [
+     29.62,
+     348.29
+    ],
+    [
+     1.89,
+     350.8
+    ]
+   ]
+  },
+  {
+   "name": "p1",
+   "kind": "block",
+   "eave": 12.96,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 13.71,
+   "evidence": {
+    "area": 100.0,
+    "base": 12.62,
+    "pitched_frac": 0.28,
+    "parapet": null
+   },
+   "poly": [
+    [
+     17.01,
+     318.04
+    ],
+    [
+     28.13,
+     317.03
+    ],
+    [
+     29.11,
+     327.81
+    ],
+    [
+     25.51,
+     328.14
+    ],
+    [
+     21.0,
+     325.0
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   0.7,
+   321.7
+  ],
+  [
+   28.7,
+   316.4
+  ],
+  [
+   28.6,
+   346.9
+  ],
+  [
+   0.6,
+   352.4
+  ]
+ ],
+ "shift": [
+  1.5,
+  -0.5
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 15,
+  "lidar_height": {
+   "p50": 16.96,
+   "p90": 17.07,
+   "p99": 17.81,
+   "max": 17.93
+  },
+  "ground": {
+   "median": 125.44,
+   "p5": 124.94,
+   "p95": 126.16
+  }
+ }
+}

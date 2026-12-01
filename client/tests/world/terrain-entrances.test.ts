@@ -1,4 +1,6 @@
-// Real-data check: on the real terrain, every enterable building of every zone has a door a player can walk
+// Real-data check: on the terrain the GAME uses (world/zoneTerrain.ts — UCLA: the lit exterior's lidar terrain
+// world/ucla.terrain.*; Rose Bowl / Jackie Robinson Stadium: our USGS heightfield converted to the same
+// sampler), every enterable building of every zone has a door a player can walk
 // to from the spawn (collision at seated heights + the controller's climb rule), the spawn is not inside
 // terrain or a solid, and leaving a building never puts the player in a solid. See scripts/terrain-reach.ts.
 //
@@ -11,15 +13,40 @@ import type { TerrainFile, Zone } from '../../../shared/types.ts';
 import { isEnterable } from '../../src/data/campus.ts';
 import { StadiumModel, prepareStadiumZone } from '../../src/rosebowl/model.ts';
 import { flattenStadiumPad } from '../../src/rosebowl/pad.ts';
-import { flatTerrain, terrainFromFile } from '../../src/terrain/load.ts';
+import { terrainFromFile, type TerrainData } from '../../src/terrain/load.ts';
+import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
+import { terrainFromUsgs } from '../../src/world/zoneTerrain.ts';
 import { terrainReach, type TerrainReachOptions } from '../../scripts/terrain-reach.ts';
 import { readWorld, readWorldText } from '../terrain/helpers.ts';
 
-function load(id: string): { zone: Zone; terrain: ReturnType<typeof terrainFromFile> } | null {
+/** Our USGS terrain of a zone (the pad test and the conversion input). */
+function loadUsgs(id: string): { zone: Zone; terrain: TerrainData } | null {
   try {
     const zone = JSON.parse(readWorldText(`${id}.json`)) as Zone;
     const file = JSON.parse(readWorldText(`terrain-${id}.json`)) as TerrainFile;
     return { zone, terrain: terrainFromFile(file, readWorld(`terrain-${id}.bin`)) };
+  } catch { return null; }
+}
+
+/** The zone's lidar terrain file (world/<zone>.terrain.json + .bin), decoded like world/terrain.ts loadTerrain; null when the zone has none. */
+function loadLidar(id: string): Terrain | null {
+  try {
+    const meta = JSON.parse(readWorldText(`${id}.terrain.json`)) as TerrainMeta;
+    const bytes = readWorld(meta.file);
+    const raw = new Int16Array(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
+    const h = new Float32Array(raw.length);
+    for (let k = 0; k < raw.length; k++) h[k] = raw[k] * meta.scale;
+    return new Terrain(meta, h);
+  } catch { return null; }
+}
+
+/** What the game builds a zone on (world/zoneTerrain.ts loadZoneTerrain): the lidar file when there is one, else our USGS data. */
+function load(id: string): { zone: Zone; lidar: Terrain | null; usgs: TerrainData | null } | null {
+  try {
+    const zone = JSON.parse(readWorldText(`${id}.json`)) as Zone;
+    const lidar = loadLidar(id);
+    const usgs = lidar ? null : loadUsgs(id)?.terrain ?? null;
+    return lidar || usgs ? { zone, lidar, usgs } : null;
   } catch { return null; }
 }
 
@@ -41,22 +68,25 @@ describe('every entrance is reachable on the real terrain', () => {
   for (const id of ['ucla', 'rosebowl', 'jrs']) {
     const data = load(id);
     it.skipIf(!data)(`${id}: spawn is free, every enterable building has a walkable door, exits are free`, () => {
-      let { zone, terrain } = data!;
+      let { zone } = data!;
+      const { lidar, usgs } = data!;
       const opts: TerrainReachOptions = { isEnterable };
-      if (id === 'rosebowl') {
+      let terrain: Terrain;
+      if (id === 'ucla') expect(lidar, 'UCLA must run on the lidar terrain file, not on terrain-ucla.*').not.toBeNull();
+      if (lidar) terrain = lidar;
+      else if (id === 'rosebowl') {
         // same preparation as rosebowl/index.ts: stadium extrusion replaced by the model on its levelled pad
         const prepared = prepareStadiumZone(zone)!;
         const model = new StadiumModel(prepared.frame);
-        const pad = flattenStadiumPad(terrain, model);
-        zone = prepared.zone; terrain = pad.terrain;
-        opts.reseat = pad.affects;
+        const pad = flattenStadiumPad(usgs!, model);
+        zone = prepared.zone; terrain = terrainFromUsgs(pad.terrain, zone, pad.affects);
         opts.solids = model.walls().map((w) => ({ ring: w.ring as [number, number][], bottom: pad.baseY + w.bottom, top: pad.baseY + w.top }));
         opts.surface = (x, z, fromY) => (model.contains(x, z) ? pad.baseY + model.groundAt(x, z, (fromY ?? 0) - pad.baseY) : undefined);
-      }
+      } else terrain = terrainFromUsgs(usgs!, zone);
       const r = terrainReach(zone, terrain, opts);
       console.log(summarize(r));
       // flat reference (same footprints, no relief): what the terrain adds is the difference
-      const flat = terrainReach(zone, flatTerrain(zone.id, zone.bounds), { isEnterable, solids: undefined });
+      const flat = terrainReach(zone, Terrain.flat(), { isEnterable, solids: undefined });
       const flatUnreachable = new Set(flat.unreachableBuildings), flatBadExits = new Set(flat.badExits);
       const known = new Set(KNOWN_ENCLOSED[id] ?? []), knownExits = new Set([...(KNOWN_ENCLOSED_EXITS[id] ?? []), ...[...known].flatMap((b) => r.doors.filter((d) => d.buildingId === b).map((d) => `${b}:${d.entranceIndex}`))]);
       console.log(`[terrain reach] ${id}: flat reference ${flat.unreachableBuildings.length} unreachable buildings, ${flat.badExits.length} bad exits; caused by terrain: ${r.unreachableBuildings.filter((b) => !flatUnreachable.has(b)).length} buildings, ${r.badExits.filter((e) => !flatBadExits.has(e)).length} exits`);
@@ -97,7 +127,7 @@ describe('climb rule (player/controller.ts canClimb)', () => {
 });
 
 describe('Rose Bowl pad (rosebowl/pad.ts)', () => {
-  const data = load('rosebowl');
+  const data = loadUsgs('rosebowl');
   it.skipIf(!data)('levels the real terrain under the bowl, blends out, and leaves the rest untouched', () => {
     const { zone, terrain } = data!;
     const model = new StadiumModel(prepareStadiumZone(zone)!.frame);

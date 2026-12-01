@@ -1,0 +1,286 @@
+{
+ "score": {
+  "slug": "edwin_w_pauley_pavilion",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:51",
+  "mae": 4.793,
+  "rmse": 5.664,
+  "within_1m": 0.24,
+  "missing_m2": 282.5,
+  "extra_m2": 66.8,
+  "issues": 15,
+  "issue_m2": 9708.4
+ },
+ "issues": [
+  {
+   "id": "edwin_w_pauley_pavilion#3",
+   "area_m2": 9080.8,
+   "err_mean": -6.33,
+   "lidar_h": 17.4,
+   "model_h": 11.07,
+   "cls": "height",
+   "center": [
+    -257.7,
+    -72.6
+   ],
+   "bbox": [
+    -314.4,
+    -200.9,
+    -113.9,
+    -31.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#14",
+   "area_m2": 247.5,
+   "err_mean": 6.05,
+   "lidar_h": 4.62,
+   "model_h": 10.67,
+   "cls": "height",
+   "center": [
+    -252.6,
+    -16.4
+   ],
+   "bbox": [
+    -285.9,
+    -213.9,
+    -18.9,
+    -13.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#13",
+   "area_m2": 58.2,
+   "err_mean": 7.65,
+   "lidar_h": 4.63,
+   "model_h": 12.28,
+   "cls": "height",
+   "center": [
+    -295.7,
+    -17.0
+   ],
+   "bbox": [
+    -305.9,
+    -285.4,
+    -18.9,
+    -14.9
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#2",
+   "area_m2": 45.0,
+   "err_mean": -7.74,
+   "lidar_h": 10.39,
+   "model_h": 2.65,
+   "cls": "height",
+   "center": [
+    -317.7,
+    -108.6
+   ],
+   "bbox": [
+    -318.9,
+    -315.9,
+    -116.9,
+    -99.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#10",
+   "area_m2": 28.8,
+   "err_mean": -8.67,
+   "lidar_h": 10.72,
+   "model_h": 2.04,
+   "cls": "height",
+   "center": [
+    -317.7,
+    -31.8
+   ],
+   "bbox": [
+    -319.4,
+    -315.9,
+    -37.9,
+    -26.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#11",
+   "area_m2": 20.2,
+   "err_mean": -10.89,
+   "lidar_h": 11.03,
+   "model_h": 0.14,
+   "cls": "missing_mass",
+   "center": [
+    -310.4,
+    -23.3
+   ],
+   "bbox": [
+    -311.9,
+    -309.4,
+    -27.4,
+    -19.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#9",
+   "area_m2": 28.2,
+   "err_mean": -7.71,
+   "lidar_h": 10.13,
+   "model_h": 2.42,
+   "cls": "height",
+   "center": [
+    -317.8,
+    -43.8
+   ],
+   "bbox": [
+    -319.4,
+    -315.4,
+    -47.9,
+    -38.9
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#8",
+   "area_m2": 21.8,
+   "err_mean": -8.04,
+   "lidar_h": 9.87,
+   "model_h": 1.83,
+   "cls": "height",
+   "center": [
+    -318.0,
+    -53.0
+   ],
+   "bbox": [
+    -319.4,
+    -316.4,
+    -56.4,
+    -48.9
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#5",
+   "area_m2": 19.8,
+   "err_mean": -8.67,
+   "lidar_h": 10.01,
+   "model_h": 1.34,
+   "cls": "height",
+   "center": [
+    -318.0,
+    -84.1
+   ],
+   "bbox": [
+    -319.4,
+    -316.4,
+    -88.9,
+    -79.9
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#6",
+   "area_m2": 21.0,
+   "err_mean": -8.14,
+   "lidar_h": 9.95,
+   "model_h": 1.81,
+   "cls": "height",
+   "center": [
+    -317.9,
+    -72.2
+   ],
+   "bbox": [
+    -319.4,
+    -315.9,
+    -75.9,
+    -67.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#7",
+   "area_m2": 18.8,
+   "err_mean": -8.56,
+   "lidar_h": 9.98,
+   "model_h": 1.41,
+   "cls": "height",
+   "center": [
+    -318.1,
+    -62.3
+   ],
+   "bbox": [
+    -319.4,
+    -316.4,
+    -65.9,
+    -57.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#4",
+   "area_m2": 15.8,
+   "err_mean": -9.05,
+   "lidar_h": 9.89,
+   "model_h": 0.84,
+   "cls": "missing_mass",
+   "center": [
+    -317.9,
+    -93.0
+   ],
+   "bbox": [
+    -319.4,
+    -316.4,
+    -96.4,
+    -89.4
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#15",
+   "area_m2": 35.5,
+   "err_mean": 2.86,
+   "lidar_h": 6.38,
+   "model_h": 9.24,
+   "cls": "height",
+   "center": [
+    -200.6,
+    -16.9
+   ],
+   "bbox": [
+    -208.4,
+    -192.4,
+    -17.9,
+    -15.9
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#12",
+   "area_m2": 6.8,
+   "err_mean": 8.16,
+   "lidar_h": 3.65,
+   "model_h": 11.81,
+   "cls": "height",
+   "center": [
+    -308.0,
+    -17.5
+   ],
+   "bbox": [
+    -309.4,
+    -306.9,
+    -18.9,
+    -15.9
+   ]
+  },
+  {
+   "id": "edwin_w_pauley_pavilion#1",
+   "area_m2": 60.2,
+   "err_mean": -0.21,
+   "lidar_h": 11.26,
+   "model_h": 11.05,
+   "cls": "height",
+   "center": [
+    -190.2,
+    -117.1
+   ],
+   "bbox": [
+    -199.4,
+    -186.9,
+    -124.4,
+    -103.4
+   ]
+  }
+ ]
+}

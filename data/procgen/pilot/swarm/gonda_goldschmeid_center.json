@@ -1,0 +1,15 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.1, "window": "punched", "win_w": 2.0, "win_frac": 0.7, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.22, "every": "floor"}},
+  "floors": 11,
+  "walls": {
+    "S": {"mat": "glass", "window": "none", "ground": "glazed",
+          "base": {"mat": "concrete", "h": 3.0}, "bands": null, "sill": false},
+    "W": {"mat": "brick", "window": "punched", "win_w": 2.0, "win_frac": 0.7, "sill": true}
+  },
+  "kit": [
+    {"type": "canopy", "wall": "S", "u0": 0.2, "u1": 0.7, "depth": 5, "height": 4.5, "z0": 3.0, "w0": 0}
+  ],
+  "notes": "sv_S (Street View, pale grey glass grid curtain-wall tower, concrete piers and a glazed ground floor under a soffit canopy) -> S wall as glass with a concrete base and glazed ground. The render reads darker than the photo, which the form cannot express (glass colour is fixed). sv_W (brick tower, wide punched windows, stone bands roughly every floor) -> W wall brick with wider punched windows and sills. Storey count 11 from lidar eave heights (~45 m / 4.1 m). N wall: sv_N shows only a street sign and tree, so default. E wall: no photo, so default."
+}

@@ -1,0 +1,12 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.0,
+  "window": "ribbon",
+  "win_frac": 0.6
+ },
+ "floors": 1,
+ "notes": "Photo 205106364526896 (street view, no facing name) shows a low, single-storey pavilion with a wide, low-pitched wood-shingled roof on deep overhangs and a warm tan/brown wood-clad lower wall, with red tile roofs of neighbouring buildings behind. Round 2: brick (warm, closest to the tan-brown wall tone available) instead of white stucco, one storey, ribbon windows. Wall facings are unknown from the photo, so walls are left at default. Wood-shingle roof and tan wood cladding have no form field; the lidar hips stay red tile.",
+ "_source": "swarm (haiku)"
+}

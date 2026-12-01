@@ -1,0 +1,28 @@
+{
+ "id": "way/1476659846",
+ "name": "Bel Air West Gate",
+ "osm_height": 10,
+ "osm_levels": 3,
+ "ground": {
+  "median": 160.51,
+  "p5": 159.82,
+  "p95": 161.6
+ },
+ "height": {
+  "p50": 7.24,
+  "p90": 7.24,
+  "p99": 7.24,
+  "max": 7.24
+ },
+ "roof_cover": 0.1,
+ "veg_share_in_footprint": 0.9,
+ "building_class_share": 0.0,
+ "parts": [],
+ "grid": {
+  "x0": -1021.4,
+  "y0": 608.8,
+  "cell": 0.5,
+  "nx": 87,
+  "ny": 86
+ }
+}

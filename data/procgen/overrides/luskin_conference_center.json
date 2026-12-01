@@ -1,0 +1,19 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 3.9,
+  "window": "punched",
+  "win_w": 2.0,
+  "win_frac": 0.6,
+  "sill": true,
+  "bands": {
+   "mat": "stone",
+   "h": 0.2,
+   "every": "floor"
+  }
+ },
+ "floors": 6,
+ "notes": "sv_S: red brick walls with thin cream stone bands at each floor line, wide punched windows with cream stone surrounds and sills, a cream-stone wing and a glass slot. Round 2 widened the windows to match the wider openings in the S photo. sv_E shows mostly sky and trees, so E walls are left at default. Storey count from the S elevation (about 6 floors plus a set-back top).",
+ "_source": "swarm (haiku)"
+}

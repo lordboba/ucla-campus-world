@@ -1,0 +1,25 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.2,
+  "window": "punched",
+  "win_w": 1.6,
+  "bands": {
+   "mat": "concrete",
+   "h": 0.22,
+   "every": "floor"
+  }
+ },
+ "floors": 3,
+ "walls": {
+  "E": {
+   "base": {
+    "mat": "stucco",
+    "h": 4.2
+   }
+  }
+ },
+ "notes": "sv_E: upper storeys are red brick with horizontal concrete bands and punched windows; the lower storey on the east face is white stucco with louvred openings. sv_N: brick with light concrete bands and a glass tower at the right edge. Brick and punched windows are used on all walls. The curved brick parapet and glass tower are not in the kit and are left out. W and S walls have no photo and keep the default.",
+ "_source": "swarm (haiku)"
+}

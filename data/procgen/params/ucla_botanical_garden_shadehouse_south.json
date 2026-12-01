@@ -1,0 +1,78 @@
+{
+ "osm": "way/1081958234",
+ "name": "UCLA Botanical Garden Shadehouse South",
+ "slug": "ucla_botanical_garden_shadehouse_south",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 1.25,
+   "roof": "hip",
+   "pitch": 0.509,
+   "ridge": 3.81,
+   "evidence": {
+    "area": 88.5,
+    "base": 1.12,
+    "pitched_frac": 0.71,
+    "parapet": null
+   },
+   "poly": [
+    [
+     330.46,
+     -563.49
+    ],
+    [
+     333.09,
+     -556.74
+    ],
+    [
+     321.69,
+     -552.31
+    ],
+    [
+     319.06,
+     -559.06
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   319,
+   -559.1
+  ],
+  [
+   330.4,
+   -563.4
+  ],
+  [
+   333.2,
+   -556.7
+  ],
+  [
+   321.7,
+   -552.4
+  ]
+ ],
+ "shift": [
+  1.5,
+  3.0
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 4,
+  "lidar_height": {
+   "p50": 0.88,
+   "p90": 1.37,
+   "p99": 4.07,
+   "max": 4.08
+  },
+  "ground": {
+   "median": 116.72,
+   "p5": 116.13,
+   "p95": 117.22
+  }
+ }
+}

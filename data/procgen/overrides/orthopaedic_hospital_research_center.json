@@ -1,0 +1,15 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.0,
+  "window": "punched",
+  "win_w": 2.4,
+  "win_frac": 0.55,
+  "sill": true,
+  "spandrel": "stucco"
+ },
+ "floors": 6,
+ "notes": "sv_S and sv_SE: red brick facade with cream stone spandrel panels at each floor line, wide horizontal punched windows with grey heads and cream sills, six storeys with a thin cream parapet/cornice. Curved corner on the SE side (sv_SE). No photo of the N, W or E walls: left at the default style/floors except the building-wide floor count and brick material.",
+ "_source": "swarm (haiku)"
+}

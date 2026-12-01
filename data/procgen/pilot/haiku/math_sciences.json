@@ -1,0 +1,7 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "window": "punched", "win_w": 2.4, "win_frac": 0.6, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.15, "every": "floor"}},
+  "floors": 5,
+  "notes": "Photo 1732058393661253.jpg (posed, street-level): red brick mid-century block with about 4-5 storeys of wide rectangular windows in horizontal rows, with light stone floor lines between floors and narrow brick piers between bays. Ground level has a recessed covered entry with a mural panel wall at the right. Single photo and its facing is not identified, so one brick style is applied to all walls with no wall-specific overrides; the covered entry is not placed because its wall is unknown. Floor count of 5 follows the 20 m eave of the lidar parts."
+}

@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.9, "window": "punched", "win_w": 1.6,
+                 "win_frac": 0.6, "sill": true},
+  "notes": "sv_S shows the south side under construction: pale stucco tower on the right with punched windows (modern_stucco, punched, 1.6 m wide), brick block behind it on the left (not forced onto the model). sv_S_2 is mostly sky with a glazed tower edge at the bottom right, so no reliable detail for other walls; they keep the style_args default. Floor count left to the lidar eave heights."
+}

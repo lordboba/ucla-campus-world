@@ -1,0 +1,34 @@
+{
+ "score": {
+  "slug": "campus_services_building_1_422876533",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:45",
+  "mae": 0.77,
+  "rmse": 1.769,
+  "within_1m": 0.857,
+  "missing_m2": 17.8,
+  "extra_m2": 18.5,
+  "issues": 1,
+  "issue_m2": 17.0
+ },
+ "issues": [
+  {
+   "id": "campus_services_building_1_422876533#1",
+   "area_m2": 17.0,
+   "err_mean": 3.75,
+   "lidar_h": 0.0,
+   "model_h": 3.75,
+   "cls": "extra_mass",
+   "center": [
+    -336.1,
+    -374.6
+   ],
+   "bbox": [
+    -337.4,
+    -334.9,
+    -377.9,
+    -371.4
+   ]
+  }
+ ]
+}

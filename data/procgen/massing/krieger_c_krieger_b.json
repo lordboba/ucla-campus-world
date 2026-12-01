@@ -1,0 +1,45 @@
+{
+ "id": "way/422876715",
+ "name": "Krieger C;Krieger B",
+ "osm_height": 4.8,
+ "osm_levels": 1,
+ "ground": {
+  "median": 155.68,
+  "p5": 154.97,
+  "p95": 155.89
+ },
+ "height": {
+  "p50": 3.59,
+  "p90": 3.68,
+  "p99": 3.78,
+  "max": 4.52
+ },
+ "roof_cover": 0.957,
+ "veg_share_in_footprint": 0.038,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 3.59,
+   "zmax": 3.76,
+   "area": 260.8,
+   "cx": -1024.1,
+   "cy": 502.4,
+   "bbox": [
+    -1037.5,
+    -1010.5,
+    491.9,
+    513.4
+   ],
+   "slope_deg": 0.5,
+   "rms": 0.12,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -1052.3,
+  "y0": 478.6,
+  "cell": 0.5,
+  "nx": 111,
+  "ny": 97
+ }
+}

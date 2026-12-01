@@ -1,0 +1,21 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floors": 4,
+  "window": "punched",
+  "win_w": 1.5,
+  "win_frac": 0.7,
+  "sill": true,
+  "bands": {
+   "mat": "stone",
+   "h": 0.25,
+   "every": "floor"
+  },
+  "floor_course": "stone",
+  "parapet_mat": "stone"
+ },
+ "floors": 4,
+ "notes": "Photos sv_N and sv_W: red brick with a cream stone band at every floor line, stone-trimmed punched windows with sills, stone parapet/cornice at the top. Upper gabled/terrace bays on the N side seen in sv_N. Storey count taken as 4 from the photos. No photo of the S, E or other walls: left at the default style.",
+ "_source": "swarm (haiku)"
+}

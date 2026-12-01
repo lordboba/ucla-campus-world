@@ -1,0 +1,88 @@
+{
+ "score": {
+  "slug": "kinsey_teaching_pavilion",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:01",
+  "mae": 1.681,
+  "rmse": 4.773,
+  "within_1m": 0.812,
+  "missing_m2": 58.8,
+  "extra_m2": 39.8,
+  "issues": 4,
+  "issue_m2": 139.8
+ },
+ "issues": [
+  {
+   "id": "kinsey_teaching_pavilion#4",
+   "area_m2": 76.0,
+   "err_mean": -9.01,
+   "lidar_h": 14.45,
+   "model_h": 5.43,
+   "cls": "height",
+   "center": [
+    249.1,
+    -84.4
+   ],
+   "bbox": [
+    228.7,
+    271.6,
+    -85.2,
+    -83.8
+   ]
+  },
+  {
+   "id": "kinsey_teaching_pavilion#3",
+   "area_m2": 36.5,
+   "err_mean": 6.0,
+   "lidar_h": 0.02,
+   "model_h": 6.03,
+   "cls": "extra_mass",
+   "center": [
+    277.4,
+    -96.3
+   ],
+   "bbox": [
+    275.6,
+    278.6,
+    -102.2,
+    -90.2
+   ]
+  },
+  {
+   "id": "kinsey_teaching_pavilion#1",
+   "area_m2": 13.5,
+   "err_mean": -12.0,
+   "lidar_h": 12.0,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    262.4,
+    -103.7
+   ],
+   "bbox": [
+    259.1,
+    267.1,
+    -105.2,
+    -102.8
+   ]
+  },
+  {
+   "id": "kinsey_teaching_pavilion#2",
+   "area_m2": 13.8,
+   "err_mean": -8.8,
+   "lidar_h": 8.8,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    232.2,
+    -103.2
+   ],
+   "bbox": [
+    227.2,
+    237.2,
+    -103.8,
+    -102.8
+   ]
+  }
+ ]
+}

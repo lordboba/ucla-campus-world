@@ -1,0 +1,7 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "window": "punched", "win_w": 1.4, "win_frac": 0.6, "sill": true},
+  "floors": 4,
+  "walls": {"S": {"mat": "stucco", "window": "punched", "win_w": 1.4, "win_frac": 0.6, "sill": true}},
+  "notes": "Photos: sv_S (Street View, faces S, 4 storeys) shows pale cream stucco with projecting stucco fins/bands, punched windows in horizontal rows with sills, and a brick-faced wing on the right (east end) at about 3-4 storeys. Mapillary 230973928821480 and 1207478543017926 show the same cream stucco block with brick panels at one end, 4 storeys, and a recessed ground floor. floors=4 matches the 13.2 m eave of the main part. Only the S wall has a photo; other walls are left at the generator default. The brick wing is not expressed separately (no per-part material key), so it is not faked."
+}

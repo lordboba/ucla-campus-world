@@ -1,0 +1,78 @@
+{
+ "osm": "way/422876565",
+ "name": "Pritzker Hall",
+ "slug": "pritzker_hall",
+ "style": null,
+ "parts": [
+  {
+   "name": "p1",
+   "kind": "block",
+   "eave": 37.38,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 38.66,
+   "evidence": {
+    "area": 385.5,
+    "base": 36.88,
+    "pitched_frac": 0.26,
+    "parapet": null
+   },
+   "poly": [
+    [
+     283.15,
+     -166.35
+    ],
+    [
+     314.35,
+     -166.25
+    ],
+    [
+     314.25,
+     -135.05
+    ],
+    [
+     283.05,
+     -135.15
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   314.3,
+   -135
+  ],
+  [
+   283,
+   -135.1
+  ],
+  [
+   283.1,
+   -166.4
+  ],
+  [
+   314.4,
+   -166.3
+  ]
+ ],
+ "shift": [
+  1.5,
+  1.0
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 41.7,
+  "lidar_height": {
+   "p50": 40.94,
+   "p90": 40.97,
+   "p99": 41.09,
+   "max": 43.15
+  },
+  "ground": {
+   "median": 129.08,
+   "p5": 127.3,
+   "p95": 134.18
+  }
+ }
+}

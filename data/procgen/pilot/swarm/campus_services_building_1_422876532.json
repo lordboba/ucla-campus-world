@@ -1,0 +1,7 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "window": "punched", "win_w": 1.8, "win_frac": 0.5, "sill": true, "parapet_mat": "concrete"},
+  "floors": 2,
+  "walls": {"W": {"mat": "brick", "window": "none", "bands": {"mat": "stucco", "h": 0.25, "every": "floor"}, "floors": 2}},
+  "notes": "Only sv_W.jpg (W wall) was available. Photo: two-storey red brick, pale cream lattice/screen panel across the upper centre of the wall (not expressible as a kit piece, approximated as blank brick with a cream band at each floor), white bays and panels at ground level (not glazed), lower canopy at the left end. Current model had 3 storeys of punched windows; set to 2 floors. Other walls have no photo and are left at generator defaults."
+}

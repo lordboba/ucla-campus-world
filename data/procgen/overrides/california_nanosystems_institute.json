@@ -1,0 +1,27 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.0,
+  "window": "punched",
+  "win_w": 1.4,
+  "win_frac": 0.7,
+  "sill": true,
+  "bands": {
+   "mat": "stone",
+   "h": 0.15,
+   "every": "floor"
+  }
+ },
+ "floors": 5,
+ "walls": {
+  "W": {
+   "mat": "stucco",
+   "floors": 2,
+   "window": "none",
+   "parapet_mat": "stucco"
+  }
+ },
+ "notes": "sv_W (Street View, facing W, 64.9 m wall): brick mass on the left with stone sills; right side is a two-storey pale stucco frame with perforated screen panels, glazed floors set back above. Brick elsewhere with pale stone bands and punched windows, about 5 storeys (eaves ~19-22 m). Untagged photos 4080767058682660 and 764336914444116 do not map to a wall, so they were not used for facing choices. The perforated screen panels cannot be expressed by the kit, so the W lower block is a blank stucco wall (generator issue).",
+ "_source": "swarm (haiku)"
+}

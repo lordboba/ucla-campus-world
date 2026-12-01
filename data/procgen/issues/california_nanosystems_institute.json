@@ -1,0 +1,340 @@
+{
+ "score": {
+  "slug": "california_nanosystems_institute",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:46",
+  "mae": 3.517,
+  "rmse": 6.932,
+  "within_1m": 0.571,
+  "missing_m2": 148.2,
+  "extra_m2": 447.0,
+  "issues": 18,
+  "issue_m2": 1631.0
+ },
+ "issues": [
+  {
+   "id": "california_nanosystems_institute#5",
+   "area_m2": 1096.0,
+   "err_mean": 11.16,
+   "lidar_h": 8.01,
+   "model_h": 19.17,
+   "cls": "height",
+   "center": [
+    96.9,
+    -327.1
+   ],
+   "bbox": [
+    84.5,
+    110.0,
+    -352.2,
+    -300.2
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#8",
+   "area_m2": 73.2,
+   "err_mean": -14.91,
+   "lidar_h": 15.21,
+   "model_h": 0.29,
+   "cls": "missing_mass",
+   "center": [
+    137.8,
+    -327.5
+   ],
+   "bbox": [
+    136.6,
+    138.6,
+    -347.8,
+    -304.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#7",
+   "area_m2": 227.2,
+   "err_mean": -2.96,
+   "lidar_h": 22.07,
+   "model_h": 19.11,
+   "cls": "height",
+   "center": [
+    115.1,
+    -327.1
+   ],
+   "bbox": [
+    111.0,
+    119.0,
+    -348.2,
+    -306.2
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#2",
+   "area_m2": 98.2,
+   "err_mean": 4.08,
+   "lidar_h": 15.33,
+   "model_h": 19.41,
+   "cls": "height",
+   "center": [
+    97.2,
+    -358.6
+   ],
+   "bbox": [
+    87.0,
+    106.5,
+    -361.8,
+    -355.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#17",
+   "area_m2": 9.8,
+   "err_mean": -19.08,
+   "lidar_h": 22.2,
+   "model_h": 3.11,
+   "cls": "height",
+   "center": [
+    114.0,
+    -294.1
+   ],
+   "bbox": [
+    113.0,
+    116.0,
+    -296.8,
+    -290.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#12",
+   "area_m2": 6.8,
+   "err_mean": 19.17,
+   "lidar_h": 0.0,
+   "model_h": 19.17,
+   "cls": "extra_mass",
+   "center": [
+    86.2,
+    -313.5
+   ],
+   "bbox": [
+    85.0,
+    87.5,
+    -314.8,
+    -311.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#13",
+   "area_m2": 20.5,
+   "err_mean": 2.64,
+   "lidar_h": 20.03,
+   "model_h": 22.68,
+   "cls": "height",
+   "center": [
+    132.3,
+    -302.7
+   ],
+   "bbox": [
+    130.6,
+    134.1,
+    -309.2,
+    -297.2
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#16",
+   "area_m2": 6.0,
+   "err_mean": -7.44,
+   "lidar_h": 21.21,
+   "model_h": 13.77,
+   "cls": "height",
+   "center": [
+    76.0,
+    -296.3
+   ],
+   "bbox": [
+    74.0,
+    78.0,
+    -297.2,
+    -295.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#3",
+   "area_m2": 11.2,
+   "err_mean": -2.9,
+   "lidar_h": 19.78,
+   "model_h": 16.87,
+   "cls": "height",
+   "center": [
+    60.1,
+    -359.7
+   ],
+   "bbox": [
+    58.5,
+    62.0,
+    -361.2,
+    -358.2
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#4",
+   "area_m2": 9.2,
+   "err_mean": 3.52,
+   "lidar_h": 20.28,
+   "model_h": 23.8,
+   "cls": "height",
+   "center": [
+    112.2,
+    -354.3
+   ],
+   "bbox": [
+    110.5,
+    114.5,
+    -355.8,
+    -352.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#15",
+   "area_m2": 10.5,
+   "err_mean": 2.5,
+   "lidar_h": 19.91,
+   "model_h": 22.42,
+   "cls": "height",
+   "center": [
+    127.4,
+    -298.2
+   ],
+   "bbox": [
+    125.0,
+    129.6,
+    -299.2,
+    -296.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#9",
+   "area_m2": 8.8,
+   "err_mean": 2.69,
+   "lidar_h": 19.42,
+   "model_h": 22.12,
+   "cls": "height",
+   "center": [
+    132.3,
+    -335.8
+   ],
+   "bbox": [
+    131.6,
+    133.6,
+    -338.2,
+    -333.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#6",
+   "area_m2": 7.5,
+   "err_mean": -2.7,
+   "lidar_h": 21.87,
+   "model_h": 19.17,
+   "cls": "height",
+   "center": [
+    83.1,
+    -348.4
+   ],
+   "bbox": [
+    82.5,
+    83.5,
+    -351.8,
+    -345.2
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#11",
+   "area_m2": 12.0,
+   "err_mean": 1.64,
+   "lidar_h": 20.25,
+   "model_h": 21.88,
+   "cls": "height",
+   "center": [
+    122.8,
+    -315.8
+   ],
+   "bbox": [
+    121.5,
+    124.5,
+    -318.8,
+    -313.2
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#14",
+   "area_m2": 8.0,
+   "err_mean": 2.36,
+   "lidar_h": 19.71,
+   "model_h": 22.07,
+   "cls": "height",
+   "center": [
+    123.2,
+    -302.6
+   ],
+   "bbox": [
+    121.5,
+    124.5,
+    -304.2,
+    -300.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#10",
+   "area_m2": 7.8,
+   "err_mean": -2.07,
+   "lidar_h": 21.18,
+   "model_h": 19.11,
+   "cls": "height",
+   "center": [
+    121.2,
+    -327.8
+   ],
+   "bbox": [
+    118.5,
+    124.0,
+    -328.8,
+    -326.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#1",
+   "area_m2": 8.8,
+   "err_mean": -1.34,
+   "lidar_h": 19.56,
+   "model_h": 18.22,
+   "cls": "height",
+   "center": [
+    81.2,
+    -359.8
+   ],
+   "bbox": [
+    80.0,
+    83.5,
+    -362.2,
+    -356.8
+   ]
+  },
+  {
+   "id": "california_nanosystems_institute#18",
+   "area_m2": 9.5,
+   "err_mean": -0.57,
+   "lidar_h": 19.73,
+   "model_h": 19.16,
+   "cls": "height",
+   "center": [
+    59.8,
+    -293.1
+   ],
+   "bbox": [
+    58.0,
+    62.0,
+    -294.8,
+    -291.8
+   ]
+  }
+ ]
+}

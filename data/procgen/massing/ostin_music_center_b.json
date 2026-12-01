@@ -1,0 +1,77 @@
+{
+ "id": "way/1026506158",
+ "name": "Ostin Music Center B",
+ "osm_height": 15,
+ "osm_levels": 4,
+ "ground": {
+  "median": 132.63,
+  "p5": 131.26,
+  "p95": 133.82
+ },
+ "height": {
+  "p50": 14.45,
+  "p90": 15.87,
+  "p99": 16.51,
+  "max": 16.74
+ },
+ "roof_cover": 0.815,
+ "veg_share_in_footprint": 0.183,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 14.5,
+   "zmax": 16.5,
+   "area": 180.5,
+   "cx": 321.6,
+   "cy": -83.3,
+   "bbox": [
+    315.8,
+    327.8,
+    -95.2,
+    -70.7
+   ],
+   "slope_deg": 1.4,
+   "rms": 0.76,
+   "downhill_deg": null
+  },
+  {
+   "z": 10.32,
+   "zmax": 10.64,
+   "area": 109.0,
+   "cx": 323.2,
+   "cy": -100.3,
+   "bbox": [
+    317.8,
+    329.8,
+    -106.2,
+    -95.7
+   ],
+   "slope_deg": 1.2,
+   "rms": 0.07,
+   "downhill_deg": null
+  },
+  {
+   "z": 14.61,
+   "zmax": 15.74,
+   "area": 31.2,
+   "cx": 318.8,
+   "cy": -89.0,
+   "bbox": [
+    316.2,
+    322.8,
+    -93.2,
+    -85.7
+   ],
+   "slope_deg": 11.0,
+   "rms": 0.24,
+   "downhill_deg": 276
+  }
+ ],
+ "grid": {
+  "x0": 302.5,
+  "y0": -119.4,
+  "cell": 0.5,
+  "nx": 84,
+  "ny": 125
+ }
+}

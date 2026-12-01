@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "ucla-arch": {
+      "type": "stdio",
+      "command": "uv",
+      "args": ["run", "--script", "tools/blender/arch_mcp.py"]
+    }
+  }
+}
