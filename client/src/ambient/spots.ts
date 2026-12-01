@@ -23,6 +23,8 @@ export interface GameDay {
   fill?: number;
   /** Metres between pennant poles along the rim (default 9). */
   pennantSpacing?: number;
+  /** Real standing height at (x, z), when the stadium is a model with its own rows; overrides y0 + rise * t for the crowd. */
+  heightAt?: (x: number, z: number) => number | undefined;
 }
 
 function inRing(x: number, z: number, ring: readonly XZ[]): boolean {

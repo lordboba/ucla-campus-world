@@ -59,14 +59,15 @@ const CLEAR: AmbientWeather = { condition: 'clear', precipMmH: 0, tempC: 18, win
 const NO_SPOTS: readonly XZ[] = [];
 
 /** Seat bowl of the Rose Bowl model as four arcs (the tunnel mouths on the axes stay empty). */
-export function roseBowlStands(f: StadiumFrame, baseY: number): GameDay {
+export function roseBowlStands(f: StadiumFrame, baseY: number, surfaceAt?: (x: number, z: number) => number | undefined): GameDay {
   const yaw = Math.atan2(f.wz, f.wx), gap = 0.075;
   const depth = SEAT_END * ((f.A - f.a0) + (f.B - f.b0)) / 2;
   const stands = [0, 1, 2, 3].map((k) => ({
     cx: f.cx, cz: f.cz, rx: f.b0 + 1, rz: f.a0 + 1, depth: depth - 2, rise: ROWS * ROW_RISE, y0: baseY + ROW0_H, yaw,
     a0: k * Math.PI / 2 + gap, a1: (k + 1) * Math.PI / 2 - gap,
   }));
-  return { stands, fill: 0.85 };
+  // The installed stadium (a landmark model since the GLB swap) has its own row heights: the crowd sits on those.
+  return { stands, fill: 0.85, ...(surfaceAt ? { heightAt: surfaceAt } : {}) };
 }
 
 interface Entry {
@@ -154,8 +155,8 @@ export async function register(ctx: AppContext): Promise<void> {
     // game day in the stands (Rose Bowl: from the stadium model the base module installed)
     const want = stadiumEventActive(ctx);
     if (want !== e.gameDay) {
-      const st = e.world.zone.id === 'rosebowl' ? (ctx.services.get('rosebowl') as { stadium?: { model: { f: StadiumFrame }; baseY: number } | null } | undefined)?.stadium : null;
-      if (want && st) e.life.setGameDay(roseBowlStands(st.model.f, st.baseY));
+      const st = e.world.zone.id === 'rosebowl' ? (ctx.services.get('rosebowl') as { stadium?: { model: { f: StadiumFrame }; baseY: number; surfaceAt?: (x: number, z: number) => number | undefined } | null } | undefined)?.stadium : null;
+      if (want && st) e.life.setGameDay(roseBowlStands(st.model.f, st.baseY, st.surfaceAt));
       else e.life.setGameDay(null);
       e.gameDay = want;
     }
