@@ -68,7 +68,7 @@ const approx = (what: string): Fact => ({
 // ------------------------------------------------------------------ levels and palette
 const F1 = 0, F2 = 4.5, F3 = 9, F4 = 13.5;
 const C = {
-  oak: '#4c3a28', oakMid: '#5e4a34', oakDark: '#33271b', castStone: '#d9c9a8', stoneShadow: '#c8b48e', ashlar: '#e3d3ae',
+  oak: '#4a3c2e', oakMid: '#5c4c3c', oakDark: '#30271e', castStone: '#d9c9a8', stoneShadow: '#c8b48e', ashlar: '#e3d3ae',
   cream: '#ece4d2', brick: '#8e5440', mortar: '#d2c6b0', gold: '#b8862e', goldDark: '#8a6220', pewter: '#9a9892', iron: '#2b2724',
   beam: '#3b2a1e', popcorn: '#ece8de', pier: '#f2efe8', brass: '#b08d57', navy: '#2b3446', mustard: '#e8b72a', moss: '#6f9a3a',
   ucla: '#2774ae', gold2: '#f2c94c',
@@ -418,8 +418,8 @@ export default defineSignature({
     // (the ofrenda photo of the Grand Salon event: probably the salon's foyer).
     b.space('foyer', {
       name: 'Tower Foyer', shape: rect(29.8, 41.6, 40.8, 50.5), floor: 1, y: F1, height: 5.6,
-      floorMat: { kind: 'parquet', color: '#6b4a2e', color2: '#4a3422' }, wallMat: { kind: 'panel', color: C.oakMid, color2: C.oakDark },
-      ceiling: { kind: 'beamed', spacing: 2.2, dir: 'x', depth: 0.35, color: '#d8c49a', beamColor: C.oak }, light: 1.35,
+      floorMat: { kind: 'parquet', color: '#6b4a2e', color2: '#4a3422' }, wallMat: { kind: 'panel', color: '#66553f', color2: '#3c3126' },
+      ceiling: { kind: 'beamed', spacing: 2.2, dir: 'x', depth: 0.35, color: '#d8c49a', beamColor: C.oak }, light: 1.7,
       facts: [approx('Event photos show a room with full-height oak panelling, Gothic lanterns and parquet; placing it in the tower is an estimate.')],
     });
     b.door('porch', 'foyer', [35.3, 41.6], { width: 2.6, height: 3.6, top: 'pointed', leaves: C.oak, frame: C.castStone });
@@ -494,7 +494,7 @@ export default defineSignature({
     // ================================================================ floor 1 — main corridor and the south half
     b.space('corridor1', {
       name: 'Main Corridor', shape: rect(19.5, 50.5, 65.2, 54.5), floor: 1, y: F1, height: 4.0,
-      floorMat: { kind: 'tile', color: '#a2563c', color2: '#6e3a28' }, wallMat: { kind: 'plaster', color: C.cream },
+      floorMat: { kind: 'tile', color: '#8f5f48', color2: '#5e3e30' }, wallMat: { kind: 'plaster', color: C.cream },
       wainscot: { height: 1.3, kind: 'wood', color: C.oak, rail: C.oakDark }, ceiling: { kind: 'beamed', spacing: 2.4, dir: 'z', depth: 0.3, color: '#e9dfc8', beamColor: '#6b4a2e' },
       facts: [approx('The ground floor is reached from the tower porch and an east door; the corridor joining the rooms is estimated.')],
     });
@@ -509,7 +509,7 @@ export default defineSignature({
     // Main stair: dog-leg flights with half landings, linking floors 1-3 (position and design estimated).
     b.space('stair', {
       name: 'Main Stair', shape: rect(30.5, 54.5, 36.5, 66), floor: 1, y: F1, height: F3 + 4.5,
-      floorMat: { kind: 'tile', color: '#a2563c', color2: '#6e3a28' }, wallMat: { kind: 'plaster', color: C.cream },
+      floorMat: { kind: 'tile', color: '#8f5f48', color2: '#5e3e30' }, wallMat: { kind: 'plaster', color: C.cream },
       wainscot: { height: 1.3, kind: 'wood', color: C.oak, rail: C.oakDark }, ceiling: { kind: 'beamed', spacing: 2, dir: 'x', color: '#e9dfc8', beamColor: '#6b4a2e' },
       facts: [approx('The building has three public floors above the lawn; the position and design of its stairs are not published.')],
     });
@@ -517,9 +517,9 @@ export default defineSignature({
     const galleryShape = rect(30.5, 54.5, 36.5, 57.6), halfLanding = rect(30.8, 61.8, 36.2, 65.7);
     const flight = { width: 2.2, steps: 14, run: 0.3, style: 'stone', balustrade: 'metal', color: C.castStone } as const;
     b.landing('stair_h1', halfLanding, 1, F1 + 2.25);
-    b.space('stair_g2', { name: 'Main Stair · floor 2', shape: galleryShape, floor: 2, y: F2, height: 4.5, edges: { 0: 'open', 1: 'open', 2: 'rail', 3: 'open' }, ceiling: { kind: 'none' }, floorMat: { kind: 'tile', color: '#a2563c', color2: '#6e3a28' } });
+    b.space('stair_g2', { name: 'Main Stair · floor 2', shape: galleryShape, floor: 2, y: F2, height: 4.5, edges: { 0: 'open', 1: 'open', 2: 'rail', 3: 'open' }, ceiling: { kind: 'none' }, floorMat: { kind: 'tile', color: '#8f5f48', color2: '#5e3e30' } });
     b.landing('stair_h2', halfLanding, 2, F2 + 2.25);
-    b.space('stair_g3', { name: 'Main Stair · floor 3', shape: galleryShape, floor: 3, y: F3, height: 4.5, edges: { 0: 'open', 1: 'open', 2: 'rail', 3: 'open' }, ceiling: { kind: 'none' }, floorMat: { kind: 'tile', color: '#a2563c', color2: '#6e3a28' } });
+    b.space('stair_g3', { name: 'Main Stair · floor 3', shape: galleryShape, floor: 3, y: F3, height: 4.5, edges: { 0: 'open', 1: 'open', 2: 'rail', 3: 'open' }, ceiling: { kind: 'none' }, floorMat: { kind: 'tile', color: '#8f5f48', color2: '#5e3e30' } });
     b.stair({ from: 'stair', to: 'stair_h1', start: [32.0, 57.6], dir: 's', ...flight });
     b.stair({ from: 'stair_h1', to: 'stair_g2', start: [35.0, 61.8], dir: 'n', ...flight });
     b.stair({ from: 'stair_g2', to: 'stair_h2', start: [32.0, 57.6], dir: 's', ...flight });
@@ -599,9 +599,9 @@ export default defineSignature({
         approx('Events use the "Kerckhoff Coffee House Patio"; which side of the building it is on was not verified.'),
       ],
     });
-    b.door('coffee', 'patio', [47.7, 62.1], { width: 1.9, height: 3.0, top: 'pointed', leaves: C.oak, frame: C.castStone });
-    b.door('corridor1', 'patio', [56.5, 54.5], { width: 2.0, height: 3.2, top: 'pointed', leaves: C.oak, frame: C.castStone });
-    backdrop(b, 'patio', { walls: [[[80, 50], [80, 88]], [[80, 88], [44, 88]]], y0: -2, y1: 12.9, top: [47.7, 54.5, 80, 88], ground: [[65.2, 54.5, 80, 88], [47.7, 70, 65.2, 88]] });
+    b.door('patio', 'coffee', [47.7, 62.1], { width: 1.9, height: 3.0, top: 'pointed', leaves: C.oak, frame: C.castStone });
+    b.door('patio', 'corridor1', [56.5, 54.5], { width: 2.0, height: 3.2, top: 'pointed', leaves: C.oak, frame: C.castStone });
+    backdrop(b, 'patio', { walls: [[[80, 54.5], [80, 88]], [[80, 88], [44, 88]]], y0: -2, y1: 12.9, top: [47.7, 54.5, 80, 88], ground: [[65.2, 54.5, 80, 88], [47.7, 70, 65.2, 88]] });
     pointedSurround(b, 'patio', [56.5, 54.5], { w: 2.0, h: 3.2, crockets: true });
     pointedSurround(b, 'patio', [47.7, 62.1], { w: 1.9, h: 3.0 });
     for (const x of [51.3, 61.5]) tudorWindow(b, 'patio', [x, 54.5], { w: 2.0, h: 2.6, sill: 1.0, cols: 3, rows: 2, medallions: 'none' });
@@ -620,8 +620,11 @@ export default defineSignature({
     for (const x of [53.5, 59.5]) gothicLantern(b, 'patio', [x, 54.5], 3.2, { light: x === 53.5 });
     b.cafeTables('patio', [[52.0, 58.5], [55.0, 60.5], [58.5, 58.6], [61.6, 61.2], [52.5, 64.8], [56.4, 66.0], [60.6, 66.4]], { color: '#5a5a58' });
     for (const [p, c] of [[[55.0, 60.5], '#3f6b4a'], [[61.6, 61.2], '#3f6b4a'], [[56.4, 66.0], '#8a2f2a']] as [Vec2, string][]) umbrella(b, 'patio', p, c);
-    for (const z of [57, 60.5, 64, 67.5]) b.plant('patio', [64.5, z], 1.1);
-    for (const x of [54.5, 58, 61.5]) b.plant('patio', [x, 69.4], 1.1);
+    custom(b, 'patio', (k) => { // clipped hedge along the open east and south-east sides (as along the north front)
+      const T = k.THREE, pm = k.kit.plain();
+      k.batch.add(pm, new T.BoxGeometry(0.8, 1.15, 15.4), { m: new T.Matrix4().makeTranslation(65.55, 0.575, 62.25), color: '#4b6e3a' });
+      k.batch.add(pm, new T.BoxGeometry(13.5, 1.15, 0.8), { m: new T.Matrix4().makeTranslation(58.65, 0.575, 70.35), color: '#4b6e3a' });
+    });
     b.plaque('patio', onWall(b, 'patio', [49.6, 54.5]), 's', {
       title: 'Kerckhoff Patio on film',
       text: 'The patio stood in for Harvard in Legally Blonde and is crossed in the rain in Oppenheimer; the Coffee House appears in Scream 2.',
@@ -632,7 +635,7 @@ export default defineSignature({
     // (room 128 hosted its 2017 party), the Black Bruin Resource Center and the student media wing.
     b.space('corridorS', {
       name: 'West Corridor', shape: rect(26.5, 54.5, 30.5, 86.5), floor: 1, y: F1, height: 3.6,
-      floorMat: { kind: 'tile', color: '#a2563c', color2: '#6e3a28' }, wallMat: { kind: 'plaster', color: C.cream },
+      floorMat: { kind: 'tile', color: '#8f5f48', color2: '#5e3e30' }, wallMat: { kind: 'plaster', color: C.cream },
       wainscot: { height: 1.3, kind: 'wood', color: C.oak, rail: C.oakDark }, ceiling: { kind: 'flat', color: '#ece4d2' },
       facts: [approx('Rooms 109 and 128, the Transfer Student Center, the BBRC and the student media wing are all in Kerckhoff; their floors and positions are estimates.')],
     });
@@ -679,7 +682,7 @@ export default defineSignature({
     // 18 x 7 ft mural wall (abstract placeholder, not the real mural).
     b.space('bbrc', {
       name: 'Black Bruin Resource Center', shape: rect(17.1, 72, 26.5, 86.7), floor: 1, y: F1, height: 3.3,
-      floorMat: { kind: 'wood', color: '#9a7a58', color2: '#7a5c40' }, wallMat: { kind: 'plaster', color: '#f4f4f2' }, ceiling: { kind: 'flat', color: C.navy }, light: 1.25,
+      floorMat: { kind: 'wood', color: '#9a7a58', color2: '#7a5c40' }, wallMat: { kind: 'plaster', color: '#f4f4f2' }, ceiling: { kind: 'flat', color: '#3d4a6a' }, light: 1.25,
       facts: [
         { title: 'Black Bruin Resource Center', text: 'Opened 27 September 2021: a 1,500 sq ft space with meeting and program space, computers, a printing station and couches, meant to feel like a living room.', source: BBRC_CREATE },
         approx('The BBRC is in Kerckhoff Hall; its floor and position are not published.'),
@@ -731,7 +734,7 @@ export default defineSignature({
     // ================================================================ floor 2 — meeting rooms and club offices (no sourced content)
     b.space('corridor2', {
       name: 'Second-floor Corridor', shape: rect(19.5, 50.5, 65.2, 54.5), floor: 2, y: F2, height: 3.5,
-      floorMat: { kind: 'tile', color: '#a2563c', color2: '#6e3a28' }, wallMat: { kind: 'plaster', color: C.cream },
+      floorMat: { kind: 'tile', color: '#8f5f48', color2: '#5e3e30' }, wallMat: { kind: 'plaster', color: C.cream },
       wainscot: { height: 1.2, kind: 'wood', color: C.oak, rail: C.oakDark }, ceiling: { kind: 'flat', color: '#ece4d2' },
       facts: [approx('The second floor holds meeting rooms and student organisation offices; nothing more specific was found.')],
     });
@@ -761,7 +764,7 @@ export default defineSignature({
     // ================================================================ floor 3 — study lounge and student government
     b.space('corridor3', {
       name: 'Third-floor Corridor', shape: rect(19.5, 50.5, 62, 54.5), floor: 3, y: F3, height: 3.5,
-      floorMat: { kind: 'tile', color: '#a2563c', color2: '#6e3a28' }, wallMat: { kind: 'plaster', color: C.cream },
+      floorMat: { kind: 'tile', color: '#8f5f48', color2: '#5e3e30' }, wallMat: { kind: 'plaster', color: C.cream },
       wainscot: { height: 1.2, kind: 'wood', color: C.oak, rail: C.oakDark }, ceiling: { kind: 'flat', color: '#ece4d2' },
       facts: [approx('Room 313 and the Louise Kerckhoff Study Lounge are on the third floor; the corridor is estimated.')],
     });
@@ -826,7 +829,7 @@ export default defineSignature({
       floorMat: { kind: 'wood', color: '#7a5434', color2: '#5a3e28' },
       facts: [approx('A gallery inside the tower, under the four spires.')],
     });
-    b.stair({ from: 'tower3', to: 'tower4', start: [31.6, 48.8], dir: 'n', width: 1.4, steps: 27, run: 0.25, style: 'wood', balustrade: 'balusters', color: C.oakMid });
+    b.stair({ from: 'tower3', to: 'tower4', start: [31.6, 48.8], dir: 'n', width: 1.4, steps: 27, run: 0.25, style: 'wood', balustrade: 'balusters', color: '#6a5a48' });
     b.lift('tower4', [36.5, 40.2], 'n');
     for (const x of [32.6, 35.3, 38.0]) tudorWindow(b, 'tower3', [x, 38], { w: 1.1, h: 2.8, sill: 5.0, cols: 2, rows: 3, medallions: 'none' });
     for (const x of [33.5, 37.5]) tudorWindow(b, 'tower3', [x, 38], { w: 1.4, h: 2.4, sill: 1.0, cols: 2, rows: 2, medallions: 'none' });
