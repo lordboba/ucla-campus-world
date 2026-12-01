@@ -13,6 +13,12 @@
 // off: the model's solids describe the real mass), surfaceAt -> ZoneWorld.surfaces (steps and stands for
 // everybody, roofs only for somebody already up there), grapplePoints -> ZoneWorld.grapplePoints, LOD toggle,
 // update(dt, time), dispose on a preset change (the models are rebuilt for the new preset; collision is not).
+// INTERIM RULE: a landmark the exterior layer has its own GLB + manifest for (world/landmarks.ts LANDMARKS, matched by
+// building / POI id or slug: landmarks/supersede.ts — Powell today; Royce, Drake, the Bear, the Inverted Fountain,
+// the sculpture garden and Janss Steps are being modelled) is NOT drawn by us: no model in the scene, no replaced
+// building, no solids of ours (the manifest's solids and the building prism stand). The gameplay data survives the
+// swap: registry entry, plaque position and grapple points still come from our module, and our walkable surface
+// (steps, stands) stays unless the manifest brings its own (ramps) over the same ground.
 // All models are original procedural art. Royce Hall: the two towers of this model differ slightly as an
 // ARTISTIC NOD to its documented model, Sant'Ambrogio in Milan (fact 'royce-model-santambrogio-unequal-towers');
 // nothing documents that Royce's own towers differ, and no text here says so.
@@ -25,6 +31,8 @@ import { OUTDOOR_LANDMARK_POI_IDS, bruinBearFactory, createJanssSteps, invertedF
 import { createDrakeStadium, createJackieRobinsonStadium, createPauleyPavilion, drakeInputFrom, pauleyInputFrom } from '../../landmarks/_venue_index.ts';
 import { buildBruinTheater, buildFoxTheater, findBruinBuilding, findFoxBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
 import { createRPMaterials, createRoyceHall, type RPMaterials } from '../../landmarks/royce.ts';
+import { glbFor } from '../../landmarks/supersede.ts';
+import { LANDMARKS, type Landmark } from '../../world/landmarks.ts';
 import { FIELD_LEN, ROWS, SEAT_END, SEGMENTS, StadiumModel, rowHeight, rowT, type RoseBowlHandle } from '../../rosebowl/index.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 import { landmarkList, type LandmarkEntry } from './interiorsPlus.ts';
@@ -43,7 +51,12 @@ interface Placed {
   surface: SurfaceKind;
   near: boolean;
   theater?: TheaterModel;
+  /** Set when the exterior layer has its own model for this landmark: ours is data only (not in the scene). */
+  glb?: Landmark;
 }
+
+/** LOD distances per preset (phone: the cheap far model takes over sooner). */
+const LOD_SCALE: Record<QualityPreset, number> = { phone: 0.75, laptop: 1, desktop: 1.2 };
 
 /** What is known about a landmark whether or not a model of ours stands there. */
 interface Def { id: string; name: string; zone: ZoneId; buildingId?: string; poiId?: string; model: 'ours' | 'exterior-layer' | 'base' | 'none'; note?: string }
@@ -120,7 +133,23 @@ export async function register(ctx: AppContext): Promise<void> {
           if (box.isEmpty()) { const pl = r.model.plaque.pos; c = [pl[0], pl[2]]; rad = 12; }
           else { c = [(box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2]; rad = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2; }
         }
-        out.push({ id, name, zone, model: r.model, baseY: r.baseY, center: c, radius: rad, surface, near: true, theater: 'emissiveLevel' in r.model ? (r.model as TheaterModel) : undefined });
+        const p: Placed = { id, name, zone, model: r.model, baseY: r.baseY, center: c, radius: rad, surface, near: true, theater: 'emissiveLevel' in r.model ? (r.model as TheaterModel) : undefined };
+        // the exterior layer's own model wins (when the preset shows landmark models at all)
+        const glb = game.perf.settings.landmarkModels ? glbFor(id, zone, LANDMARKS) : undefined;
+        if (glb) {
+          p.glb = glb;
+          // keep our walkable surface only where the manifest has none of its own
+          if (surface !== 'none' && r.model.surfaceAt) {
+            let own = false;
+            for (let i = 0; i < 64 && !own; i++) {
+              const a = i * 2.399963, rr = rad * Math.sqrt((i + 0.5) / 64), x = c[0] + Math.cos(a) * rr, z = c[1] + Math.sin(a) * rr;
+              if (r.model.surfaceAt(x, z) !== undefined && glb.groundAt(x, z) !== null) own = true;
+            }
+            if (own) p.surface = 'none';
+          }
+          r.model.dispose(); // GPU resources are not needed; plaque / grapple points / surfaceAt are plain data
+        }
+        out.push(p);
       } catch (err) {
         failures.push({ id, error: String(err) });
         console.error(`[landmarks] ${id} failed to build — the generic building / ground stays`, err);
@@ -180,11 +209,12 @@ export async function register(ctx: AppContext): Promise<void> {
   const install = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);
     if (!scene) return;
-    for (const p of placed.get(zone) ?? []) { p.model.group.removeFromParent(); p.model.lowGroup.removeFromParent(); p.model.dispose(); }
+    for (const p of placed.get(zone) ?? []) { p.model.group.removeFromParent(); p.model.lowGroup.removeFromParent(); if (!p.glb) p.model.dispose(); }
     if (zone === 'ucla' && rpMaterials) { rpMaterials.dispose(); rpMaterials = null; }
     const list = buildZone(world, quality);
     placed.set(zone, list);
     for (const p of list) {
+      if (p.glb) continue;
       p.model.lowGroup.visible = false;
       scene.scene.add(p.model.group, p.model.lowGroup);
     }
@@ -192,6 +222,8 @@ export async function register(ctx: AppContext): Promise<void> {
     wired.add(zone);
     const index = new Map(world.zone.buildings.map((b, i) => [b.id, i]));
     for (const p of list) {
+      for (const g of p.model.grapplePoints) world.grapplePoints.push([g[0], g[1] + p.baseY, g[2]]);
+      if (p.glb) continue; // the exterior layer's model brings its own solids and keeps the building prism
       for (const id of p.model.replaces) {
         world.replacedBuildings.add(id);
         // the building's own prism (footprint x full height) gives way to the model's solids
@@ -199,7 +231,6 @@ export async function register(ctx: AppContext): Promise<void> {
         if (ref !== undefined) for (const poly of scene.collider.polys) if (poly.ref === ref) { poly.bottom = -1e9; poly.top = -1e9; }
       }
       for (const s of p.model.solids) world.solids.push({ ring: s.ring as [number, number][], holes: s.holes as [number, number][][] | undefined, bottom: p.baseY + s.bottom, top: p.baseY + s.top } satisfies WorldSolid);
-      for (const g of p.model.grapplePoints) world.grapplePoints.push([g[0], g[1] + p.baseY, g[2]]);
     }
     // one provider per zone, reading the CURRENT models (a preset change swaps them; their surfaces are preset independent)
     world.surfaces.push((x, z, fromY) => {
@@ -221,7 +252,7 @@ export async function register(ctx: AppContext): Promise<void> {
   };
 
   game.bus.on('quality:changed', ({ settings, previous }) => {
-    if (settings.preset === previous.preset) return;
+    if (settings.preset === previous.preset && settings.landmarkModels === previous.landmarkModels) return;
     for (const zone of [...placed.keys()]) { const w = ctx.worlds.get(zone); if (w) install(w, settings.preset); }
   });
 
@@ -238,15 +269,18 @@ export async function register(ctx: AppContext): Promise<void> {
     if (lodAcc >= 0.25) {
       lodAcc = 0;
       game.camera.getWorldPosition(cam);
+      const scale = LOD_SCALE[ctx.quality] ?? 1;
       for (const p of list) {
-        const d = Math.hypot(cam.x - p.center[0], cam.z - p.center[1]) - p.radius;
+        if (p.glb) continue;
+        const d = Math.hypot(cam.x - p.center[0], cam.z - p.center[1]) - p.radius, lod = p.model.lodDistance * scale;
         // hysteresis so walking along the boundary does not flicker
-        p.near = p.near ? d < p.model.lodDistance * 1.08 : d < p.model.lodDistance;
+        p.near = p.near ? d < lod * 1.08 : d < lod;
         p.model.group.visible = p.near; p.model.lowGroup.visible = !p.near;
       }
     }
     const dark = 1 - (skyService(ctx)?.state.daylight ?? 1);
     for (const p of list) {
+      if (p.glb) continue;
       if (p.theater) p.theater.emissiveLevel = dark;
       if (p.near) p.model.update?.(dt, time);
     }
@@ -288,7 +322,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const p = model(zone, id);
       if (!p) return;
       const pl = p.model.plaque.pos;
-      upsert({ id, name, zone, pos: [pl[0], pl[2]], ...extra }, { id, name, zone, buildingId: extra.buildingId, poiId: extra.poiId, model: 'ours', note });
+      upsert({ id, name, zone, pos: [pl[0], pl[2]], ...extra }, { id, name, zone, buildingId: extra.buildingId, poiId: extra.poiId, model: p.glb ? 'exterior-layer' : 'ours', note: p.glb ? undefined : note });
     };
     const ucla = zoneOf('ucla');
     if (ucla && ctx.worlds.has('ucla')) {
@@ -374,7 +408,7 @@ export async function register(ctx: AppContext): Promise<void> {
 
   const service: LandmarksService = {
     list: () => landmarkList(ctx),
-    models: (zone = game.state.zone) => (placed.get(zone) ?? []).map((p) => ({ id: p.id, name: p.name, model: p.model, baseY: p.baseY, near: p.near })),
+    models: (zone = game.state.zone) => (placed.get(zone) ?? []).filter((p) => !p.glb).map((p) => ({ id: p.id, name: p.name, model: p.model, baseY: p.baseY, near: p.near })),
     plaque: (id) => {
       for (const l of placed.values()) for (const p of l) if (p.id === id) { const q = p.model.plaque; return { zone: p.zone, pos: [q.pos[0], q.pos[1] + p.baseY, q.pos[2]], facing: q.facing }; }
       return null;
@@ -397,7 +431,7 @@ export async function register(ctx: AppContext): Promise<void> {
   Object.assign(ctx.testApi, {
     /**
      * The landmark registry with what stands there: [{ id, name, zone, pos, buildingId, poiId, classroomId, indoor,
-     * model: 'ours' | 'exterior-layer' | 'base' | 'none', note, built, baseY, near, lodDistance, replaces,
+     * model: 'ours' | 'exterior-layer' | 'base' | 'none', note, built (our model is in the scene), supersededBy (GLB url), surface, baseY, near, lodDistance, replaces,
      * solids, grapplePoints, meshes, triangles, lowTriangles, plaque, terrainUnder: { min, max } }].
      */
     listLandmarks: () => landmarkList(ctx).map((l) => {
@@ -410,9 +444,9 @@ export async function register(ctx: AppContext): Promise<void> {
         for (let i = 0; i < 48; i++) { const a = (i / 48) * Math.PI * 2, rr = p.radius * (i % 3 === 0 ? 0.9 : i % 3 === 1 ? 0.5 : 0.2); const y = w.terrainAt(p.center[0] + Math.cos(a) * rr, p.center[1] + Math.sin(a) * rr); min = Math.min(min, y); max = Math.max(max, y); }
         terrainUnder = { min, max };
       }
-      const full = p ? meshCount(p.model.group) : null, low = p ? meshCount(p.model.lowGroup) : null;
+      const full = p && !p.glb ? meshCount(p.model.group) : null, low = p && !p.glb ? meshCount(p.model.lowGroup) : null;
       return {
-        ...l, model: l.indoor ? 'room' : def?.model ?? 'none', note: def?.note ?? null, built: !!p, baseY: p?.baseY ?? null, near: p?.near ?? null,
+        ...l, model: l.indoor ? 'room' : def?.model ?? 'none', note: def?.note ?? null, built: !!p && !p.glb, supersededBy: p?.glb?.url ?? null, surface: p?.surface ?? null, baseY: p?.baseY ?? null, near: p?.near ?? null,
         lodDistance: p?.model.lodDistance ?? null, replaces: p?.model.replaces ?? [], solids: p?.model.solids.length ?? 0, grapplePoints: p?.model.grapplePoints.length ?? 0,
         meshes: full?.meshes ?? 0, triangles: full?.triangles ?? 0, lowMeshes: low?.meshes ?? 0, lowTriangles: low?.triangles ?? 0,
         plaque: p ? [p.model.plaque.pos[0], p.model.plaque.pos[1] + p.baseY, p.model.plaque.pos[2]] : null, terrainUnder,

@@ -1,11 +1,9 @@
-// Bus travel between the zones ('ucla', 'rosebowl', 'jrs' = Jackie Robinson Stadium).
+// Bus travel between the zones ('ucla' <-> 'rosebowl').
 //
 //   const travel = registerBusTravel(game);      // once, right after `new Game(canvas)`
 //
 // What it does (no changes to core/world files needed):
-//   * relabels the exterior scene's bus-stop interactables ("Bruin Bus — <stop>");
-//   * E at a stop opens the destination picker (every other zone; E again / Enter = the highlighted one,
-//     1-9 = pick directly, Esc = close) — the pick then works as before: board if the bus is there, else wait;
+//   * relabels the exterior scene's bus-stop interactables ("Bus to the Rose Bowl — <stop>");
 //   * runs a bus for the stop nearest to the player (within STOP_RANGE): it pulls up along the
 //     adjacent road, waits with open doors, and leaves again (bus/schedule.ts, bus/path.ts);
 //   * handles 'interact' on kind 'busStop': boards when the bus is at the stop, otherwise calls
@@ -25,9 +23,6 @@ import { BUS_FLOOR_Y, BUS_SEATS, buildBus, type BusMesh } from './busMesh.ts';
 import { buildBusPath, samplePath, type BusPath } from './path.ts';
 import { BusRideScene, RIDE_INTERIOR, RIDE_SCENE_ID } from './rideScene.ts';
 import { BusSchedule, type BusPhase } from './schedule.ts';
-import { busDestinations } from './destinations.ts';
-
-export { BUS_ZONES, busDestinations } from './destinations.ts';
 
 const STOP_RANGE = 70;       // a bus serves the nearest stop within this distance of the player
 const STOP_KEEP = 95;               // ...and keeps serving it until the player is this far away
@@ -52,13 +47,6 @@ export interface RideOptions {
 
 const ZONE_LABEL: Record<ZoneId, string> = { ucla: 'UCLA', rosebowl: 'the Rose Bowl', jrs: 'Jackie Robinson Stadium' };
 const otherZone = (z: ZoneId): ZoneId => (z === 'ucla' ? 'rosebowl' : 'ucla');
-/** Per destination: picker line, head sign, the two overhead road signs of the ride, panel / arrival wording. */
-const ROUTE: Record<ZoneId, { pick: string; head: string; signs: [string, string]; arriving: string; panelTo: string; arrived: string }> = {
-  ucla: { pick: 'UCLA · Westwood', head: 'UCLA', signs: ['405 SOUTH', 'Westwood · UCLA'], arriving: 'UCLA', panelTo: 'UCLA, Westwood', arrived: '.' },
-  rosebowl: { pick: 'Rose Bowl Stadium · Pasadena', head: 'Rose Bowl', signs: ['134 EAST', 'Pasadena · Rose Bowl'], arriving: 'the Rose Bowl', panelTo: 'Rose Bowl Stadium, Pasadena (about 26 miles from UCLA; the real ride takes ~45 min)', arrived: ' — the stadium is straight ahead; walk in through a tunnel.' },
-  jrs: { pick: 'Jackie Robinson Stadium · UCLA baseball', head: 'J. Robinson Stadium', signs: ['WEST LOS ANGELES', 'Jackie Robinson Stadium'], arriving: 'Jackie Robinson Stadium', panelTo: 'Jackie Robinson Stadium, West Los Angeles (UCLA baseball, a short ride from campus)', arrived: ' — the ballpark is right there; walk in past the grandstand.' },
-};
-const ZONE_FROM: Record<ZoneId, string> = { ucla: 'UCLA', rosebowl: 'Rose Bowl Stadium', jrs: 'Jackie Robinson Stadium' };
 
 export class BusTravel {
   /** True from boarding until the player stands in the destination zone. */
@@ -86,12 +74,6 @@ export class BusTravel {
   private panelText: HTMLElement;
   private chipText = '';
   private homeStop: RegExp;
-  /** Destination picked at the active stop (null until the player picks one). */
-  dest: ZoneId | null = null;
-  /** Destination picker (E at a stop). */
-  private picker: HTMLElement;
-  private pickStop: BusStop | null = null;
-  private pickIndex = 0;
 
   constructor(private game: Game, opts: BusTravelOptions = {}) {
     this.rideSeconds = opts.rideSeconds ?? 8;
@@ -105,20 +87,8 @@ export class BusTravel {
     const track = el('height:6px;border-radius:3px;background:rgba(255,255,255,.2);margin-top:8px;overflow:hidden', 'bus-ride-track');
     this.panelBar = el('height:100%;width:0;background:#ffd100', 'bus-ride-bar');
     track.append(this.panelBar); this.panel.append(this.panelText, track);
-    this.picker = el('position:fixed;left:50%;bottom:190px;transform:translateX(-50%);width:min(420px,92vw);background:rgba(16,28,44,.94);color:#fff;border:1px solid rgba(255,255,255,.25);border-left:4px solid #ffd100;border-radius:10px;padding:10px 12px;font:500 14px system-ui,sans-serif;z-index:16;display:none', 'bus-picker');
-    game.ui.root.append(this.chip, this.panel, this.picker, this.fade);
-    window.addEventListener('keydown', (e) => {
-      if (!this.pickStop) return;
-      const t = e.target as HTMLElement | null;
-      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
-      const opts = busDestinations(this.game.state.zone);
-      if (e.code === 'Escape') { this.closePicker(); e.stopPropagation(); }
-      else if (e.code === 'Enter') this.choose(opts[this.pickIndex]);
-      else if (e.code === 'ArrowDown' || e.code === 'ArrowUp') { this.pickIndex = (this.pickIndex + (e.code === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length; this.renderPicker(); }
-      else if (/^Digit[1-9]$/.test(e.code)) { const z = opts[Number(e.code.slice(5)) - 1]; if (z) this.choose(z); }
-    }, true);
+    game.ui.root.append(this.chip, this.panel, this.fade);
     if (game.ui.root.classList.contains('touch-ui')) { // keep clear of the touch buttons / HUD box
-      this.picker.style.bottom = 'auto'; this.picker.style.top = '240px';
       this.chip.style.bottom = 'auto'; this.chip.style.top = '200px';
       this.panel.style.top = '200px';
     }
@@ -137,9 +107,8 @@ export class BusTravel {
   /** Seconds until a bus has its doors open at the active stop (null: no stop in range). */
   eta(): number | null { return this.schedule ? this.schedule.eta() : null; }
 
-  status(): { riding: boolean; activeStop: string | null; phase: BusPhase | null; eta: number | null; waitingAt: string | null; busVisible: boolean; returnStopId: string | null; dest: ZoneId | null; picker: ZoneId[] | null } {
+  status(): { riding: boolean; activeStop: string | null; phase: BusPhase | null; eta: number | null; waitingAt: string | null; busVisible: boolean; returnStopId: string | null } {
     return {
-      dest: this.dest, picker: this.pickStop ? busDestinations(this.game.state.zone) : null,
       riding: this.riding, activeStop: this.activeStop?.id ?? null, phase: this.schedule?.phase ?? null, eta: this.eta(),
       waitingAt: this.waitingAt, busVisible: !!this.vehicle?.group.visible && !!this.vehicle.group.parent, returnStopId: this.returnStopId,
     };
@@ -156,66 +125,27 @@ export class BusTravel {
   private relabel(): void {
     const zone = this.game.currentZone();
     if (!zone || this.game.scenes.current?.id !== exteriorSceneId(zone.id)) return;
-    const dests = busDestinations(zone.id).map((z) => ROUTE[z].head).join(' · ');
+    const dest = ZONE_LABEL[otherZone(zone.id)];
     for (const s of zone.busStops) {
       const it = this.game.interactions.get(`bus:${s.id}`);
-      if (it) it.prompt = `Bruin Bus (${dests}) — ${s.name}`;
+      if (it) it.prompt = `${zone.id === 'ucla' ? 'Bus to' : 'Bus back to'} ${dest} — ${s.name}`;
     }
   }
 
-  /** E at a bus stop: open the destination picker; E again takes the highlighted destination. */
+  /** E at a bus stop: board if the bus is there, else call it and wait. */
   useStop(stop: BusStop): void {
     if (this.riding) return;
     const zone = this.game.currentZone();
     if (!zone) return;
-    if (this.pickStop === stop) { this.choose(busDestinations(zone.id)[this.pickIndex]); return; }
     if (this.activeStop !== stop) this.serve(stop, zone);
-    this.pickStop = stop;
-    const opts = busDestinations(zone.id);
-    this.pickIndex = Math.max(0, this.dest ? opts.indexOf(this.dest) : 0);
-    this.renderPicker();
-  }
-
-  private renderPicker(): void {
-    const zone = this.game.currentZone();
-    if (!zone || !this.pickStop) { this.picker.style.display = 'none'; return; }
-    const opts = busDestinations(zone.id);
-    const title = document.createElement('div');
-    title.textContent = 'Bruin Bus — where to?';
-    title.style.cssText = 'font-weight:700;margin-bottom:6px';
-    const rows = opts.map((z, i) => {
-      const b = document.createElement('button');
-      b.type = 'button'; b.dataset.zone = z;
-      b.textContent = `${i + 1} · ${ROUTE[z].pick}`;
-      b.style.cssText = `display:block;width:100%;text-align:left;margin:3px 0;padding:7px 9px;border-radius:7px;border:1px solid rgba(255,255,255,${i === this.pickIndex ? '.7' : '.2'});background:${i === this.pickIndex ? '#2774ae' : 'rgba(255,255,255,.07)'};color:#fff;font:600 14px system-ui,sans-serif;cursor:pointer`;
-      b.addEventListener('click', () => this.choose(z));
-      return b;
-    });
-    const hint = document.createElement('div');
-    hint.textContent = 'E / Enter: highlighted · number: pick · Esc or walk away: stay';
-    hint.style.cssText = 'opacity:.75;font-size:12px;margin-top:5px';
-    this.picker.replaceChildren(title, ...rows, hint);
-    this.picker.style.display = 'block';
-  }
-
-  private closePicker(): void { this.pickStop = null; this.picker.style.display = 'none'; }
-
-  /** A destination was picked at the picker's stop: board if the bus is there, else call it and wait. */
-  choose(dest: ZoneId | undefined): void {
-    const stop = this.pickStop, zone = this.game.currentZone();
-    this.closePicker();
-    if (!dest || !stop || !zone || this.riding || dest === zone.id) return;
-    if (this.activeStop !== stop) this.serve(stop, zone);
-    this.dest = dest;
-    this.vehicle?.setDestination(ROUTE[dest].head);
     const sch = this.schedule!;
-    if (sch.phase === 'dwell') { void this.rideTo(dest, { from: stop }); return; }
+    if (sch.phase === 'dwell') { void this.rideTo(otherZone(zone.id), { from: stop }); return; }
     this.waitingAt = stop.id;
     sch.hurry();
     const eta = Math.ceil(sch.eta());
     this.game.bus.emit('ui:toast', {
-      text: sch.phase === 'departing' ? `You just missed it — the next bus to ${ZONE_LABEL[dest]} comes in ${eta} s. Wait at the stop.`
-        : `Bus to ${ZONE_LABEL[dest]} arrives in ${eta} s — wait at the stop to board.`,
+      text: sch.phase === 'departing' ? `You just missed it — the next bus to ${ZONE_LABEL[otherZone(zone.id)]} comes in ${eta} s. Wait at the stop.`
+        : `Bus to ${ZONE_LABEL[otherZone(zone.id)]} arrives in ${eta} s — wait at the stop to board.`,
       ms: 3500,
     });
   }
@@ -227,7 +157,7 @@ export class BusTravel {
     if (dwellNow) this.schedule.startDwell(6);
     this.path = buildBusPath(stop.pos, zone.roads, APPROACH, DEPART);
     this.vehicle ??= buildBus();
-    this.vehicle.setDestination('Bruin Bus');
+    this.vehicle.setDestination(zone.id === 'ucla' ? 'Rose Bowl' : 'UCLA');
     this.vehicle.setDoorsOpen(dwellNow);
     this.vehicle.group.visible = false;
     this.game.scenes.current?.scene.add(this.vehicle.group);
@@ -236,8 +166,7 @@ export class BusTravel {
 
   private dropBus(): void {
     this.vehicle?.group.removeFromParent();
-    this.activeStop = null; this.schedule = null; this.path = null; this.waitingAt = null; this.dest = null;
-    this.closePicker();
+    this.activeStop = null; this.schedule = null; this.path = null; this.waitingAt = null;
     this.setChip('');
   }
 
@@ -281,7 +210,7 @@ export class BusTravel {
     if (changed === 'dwell') {
       bus.setDoorsOpen(true);
       if (this.waitingAt === stop.id) {
-        if (dist <= BOARD_RADIUS && this.dest) { void this.rideTo(this.dest, { from: stop }); return; }
+        if (dist <= BOARD_RADIUS) { void this.rideTo(otherZone(zone.id), { from: stop }); return; }
         this.waitingAt = null;
       }
     } else if (changed === 'departing') bus.setDoorsOpen(false);
@@ -304,13 +233,11 @@ export class BusTravel {
     }
 
     // status chip while the player stands at the stop
-    if (this.pickStop && dist > 8) this.closePicker(); // walked away from the stop
     if (dist <= 6) {
-      const dest = this.dest ? `to ${ZONE_LABEL[this.dest]}` : '';
-      this.setChip(this.pickStop ? ''
-        : sch.phase === 'dwell' ? `The Bruin Bus ${dest ? `${dest} ` : ''}is here — press E to ${this.dest ? 'change destination or board' : 'choose a destination'} (leaves in ${Math.ceil(sch.left)} s)`
-          : this.waitingAt === stop.id ? `Waiting for the bus ${dest} — ${Math.ceil(sch.eta())} s`
-            : `Next Bruin Bus in ${Math.ceil(sch.eta())} s — press E to choose a destination`);
+      const dest = ZONE_LABEL[otherZone(zone.id)];
+      this.setChip(sch.phase === 'dwell' ? `Bus to ${dest} is here — press E to board (leaves in ${Math.ceil(sch.left)} s)`
+        : this.waitingAt === stop.id ? `Waiting for the bus to ${dest} — ${Math.ceil(sch.eta())} s`
+          : `Next bus to ${dest} in ${Math.ceil(sch.eta())} s — press E to wait for it`);
     } else this.setChip('');
   }
 
@@ -338,7 +265,6 @@ export class BusTravel {
     const game = this.game, player = game.player, s = game.state;
     if (this.riding || !s.started) return false;
     if (dest === s.zone && !s.interior) return false;
-    this.closePicker();
     this.riding = true;
     const origin = s.zone, originPos = { x: s.pos[0], z: s.pos[2] };
     if (opts.from && origin === 'ucla') this.returnStopId = opts.from.id;
@@ -364,16 +290,18 @@ export class BusTravel {
         // --- on the bus ---
         this.dropBus();
         if (!this.rideScene) { this.rideScene = new BusRideScene(); game.scenes.register(this.rideScene); }
-        this.rideScene.setRoute(ROUTE[dest].signs, ROUTE[dest].head);
+        this.rideScene.setRoute(dest === 'rosebowl' ? ['134 EAST', 'Pasadena · Rose Bowl'] : ['405 SOUTH', 'Westwood · UCLA'], dest === 'rosebowl' ? 'Rose Bowl' : 'UCLA');
         s.interior = RIDE_INTERIOR; s.room = null;
-        s.indoorLabel = `Bruin Bus → ${ZONE_FROM[dest]}`;
+        s.indoorLabel = `Bruin Bus → ${dest === 'rosebowl' ? 'Rose Bowl Stadium' : 'UCLA'}`;
         game.scenes.switchTo(RIDE_SCENE_ID);
         const seat = BUS_SEATS[hashString(s.playerId ?? s.name) % BUS_SEATS.length];
         const bx = this.rideScene.bus.group.position.x;
         player.groundY = BUS_FLOOR_Y;
         player.teleport(bx + seat[0], seat[1], undefined, BUS_FLOOR_Y);
         player.yaw = 0; player.camYaw = -0.95; player.camPitch = 0.2; player.camDist = 13;
-        this.panelText.textContent = `Bruin Bus · ${ZONE_FROM[origin]} → ${ROUTE[dest].panelTo}`;
+        this.panelText.textContent = dest === 'rosebowl'
+          ? 'Bruin Bus · UCLA → Rose Bowl Stadium, Pasadena (about 26 miles; the real ride takes ~45 min)'
+          : 'Bruin Bus · Rose Bowl Stadium → UCLA, Westwood';
         this.panelBar.style.width = '0';
         this.panel.style.display = 'block';
         this.fade.style.opacity = '0';
@@ -384,7 +312,7 @@ export class BusTravel {
           if (player.groundY !== BUS_FLOOR_Y) player.groundY = BUS_FLOOR_Y;
         }
         this.panel.style.display = 'none';
-        this.fade.textContent = `Arriving at ${ROUTE[dest].arriving}…`;
+        this.fade.textContent = `Arriving at ${dest === 'rosebowl' ? 'the Rose Bowl' : 'UCLA'}…`;
         this.fade.style.opacity = '1';
         await this.wait(0.45);
       }
@@ -401,7 +329,7 @@ export class BusTravel {
       restore();
       if (faceYaw !== null) player.face(faceYaw);
       if (stop && game.currentZone()) { this.serve(stop, game.currentZone()!, true); this.relabel(); }
-      game.bus.emit('ui:toast', { text: stop ? `Arrived at ${stop.name}${ROUTE[dest].arrived}` : `Arrived at ${ZONE_LABEL[dest]}.`, ms: 4200 });
+      game.bus.emit('ui:toast', { text: stop ? `Arrived at ${stop.name}${dest === 'rosebowl' ? ' — the stadium is straight ahead; walk in through a tunnel.' : '.'}` : `Arrived at ${ZONE_LABEL[dest]}.`, ms: 4200 });
       return true;
     } catch (err) {
       console.error('[bus] ride failed', err);

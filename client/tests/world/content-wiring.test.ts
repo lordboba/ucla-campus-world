@@ -1,16 +1,16 @@
 // Wiring of the world content layers (app/features/{pois,landmarks,softBounds}.ts and the small base hooks they
-// need): soft boundary push, bus destinations, host display names, the directory's Places tab, the Janss Steps
+// need): soft boundary push, host display names, the directory's Places tab, the Janss Steps
 // option for an uncarved terrain, and the material rule of the lit exterior (no Lambert: it ignores the sky light).
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Building } from '../../../shared/types.ts';
 import { SOFT_BAND, softPush } from '../../src/app/features/softBounds.ts';
-import { BUS_ZONES, busDestinations } from '../../src/bus/destinations.ts';
 import { searchDirectory, type DirectoryEntry } from '../../src/data/campus.ts';
 import { createJanssSteps } from '../../src/landmarks/janssSteps.ts';
 import { createFlagMaterial, createPropMaterial, createWaterMaterial } from '../../src/pois/materials.ts';
 import { directoryCounts } from '../../src/ui/directoryPanel.ts';
 import { applyDisplayNames } from '../../src/world/loader.ts';
+import { GLB_RULES, glbFor } from '../../src/landmarks/supersede.ts';
 
 describe('soft boundary push', () => {
   it('always moves back toward the line, never past it, and never lets the overshoot exceed the band', () => {
@@ -30,15 +30,6 @@ describe('soft boundary push', () => {
       for (let t = 0; t < 4; t += dt) over = softPush(over, dt);
       expect(over).toBeLessThan(0.05);
     }
-  });
-});
-
-describe('bus destinations', () => {
-  it('offers every other zone; Rose Bowl is the default from UCLA and UCLA from anywhere else', () => {
-    expect(BUS_ZONES).toEqual(['ucla', 'rosebowl', 'jrs']);
-    expect(busDestinations('ucla')).toEqual(['rosebowl', 'jrs']);
-    expect(busDestinations('rosebowl')).toEqual(['ucla', 'jrs']);
-    expect(busDestinations('jrs')).toEqual(['ucla', 'rosebowl']);
   });
 });
 
@@ -93,5 +84,22 @@ describe('materials under the lit exterior rig', () => {
       expect(m.metalness).toBe(0);
       m.dispose();
     }
+  });
+});
+
+describe('our procedural landmarks step aside for the exterior layer\'s GLB landmarks', () => {
+  const glb = (buildingId: string, slug: string, zone = 'ucla') => ({ zone, buildingId, url: `models/${slug}.glb` });
+  it('matches by building / POI id, or by slug', () => {
+    const list = [glb('way/422876626', 'powell_library'), glb('way/422876632', 'royce_hall'), glb('poi-or-anything', 'janss_steps'), glb('x', 'bruin-bear'), glb('y', 'murphy_sculpture_garden')];
+    expect(glbFor('royce-hall', 'ucla', list)?.url).toBe('models/royce_hall.glb');
+    expect(glbFor('janss-steps', 'ucla', list)?.url).toBe('models/janss_steps.glb');
+    expect(glbFor('bruin-bear', 'ucla', list)?.url).toBe('models/bruin-bear.glb');
+    expect(glbFor('sculptures', 'ucla', list)?.url).toBe('models/murphy_sculpture_garden.glb');
+  });
+  it('does not match other landmarks, other zones or unknown ids', () => {
+    const list = [glb('way/422876626', 'powell_library'), glb('way/1', 'bruin_plaza'), glb('way/665447306', 'drake_stadium', 'rosebowl')];
+    for (const id of Object.keys(GLB_RULES)) expect(glbFor(id, 'ucla', list)).toBeUndefined();
+    expect(glbFor('nope', 'ucla', list)).toBeUndefined();
+    expect(glbFor('bruin-theater', 'ucla', [glb('x', 'bruin_bear')])).toBeUndefined();
   });
 });
