@@ -86,6 +86,9 @@ interface StreamedLandmark {
   triangles: number; textureBytes: number;
 }
 
+/** Far models (light: 170 kB on average) of generated landmarks being fetched / decoded at once. */
+const MAX_FAR_LOADS = 4;
+
 /** window.__game.buildingLandmarkInfo(): one row per building landmark of the zone. */
 export interface BuildingLandmarkInfo {
   buildingId: string; url: string; structural: boolean;
@@ -145,7 +148,7 @@ export class ExteriorScene implements GameScene {
   private extraMeshes: BuildingMeshes[] = [];
   private disposed = false;
   /** Generated landmarks with a light far model: which detail level is showing. */
-  private lods: { lm: Landmark; far: THREE.Group | null; near: THREE.Group | null; loading: boolean }[] = [];
+  private lods: { lm: Landmark; far: THREE.Group | null; near: THREE.Group | null; loading: boolean; /** The far model did not load: the stand-in stays (no retry). */ farFailed: boolean }[] = [];
   private lodTimer = 0;
   private named: { b: Building; r: number }[] = [];
   readonly terrain: Terrain;
@@ -330,10 +333,9 @@ export class ExteriorScene implements GameScene {
   private startDeferredLoads(): void {
     this.deferredStarted = true;
     const q = this.quality;
-    // landmark models: the ones with a light far model start with it (near model by distance: updateLods); the
-    // others are fetched by distance, nearest first (updateLandmarkStreaming, from update())
-    for (const lm of this.landmarks) if (lm.farUrl && (q.landmarkModels || lm.structural)) this.loadFarModel(lm);
-    this.streamTimer = 1;
+    // landmark models: all fetched by distance, nearest first, from update() — the generated ones their light far
+    // model and, close by, the full one (updateLods); the others their one model (updateLandmarkStreaming)
+    this.streamTimer = 1; this.lodTimer = 1;
     // lidar trees / lawn grass exist only for zones with the exterior layer's own terrain file (not for our converted USGS zones)
     if (this.terrain.flat || !this.terrain.meta?.file) return;
     if (!this.greenery && !this.greeneryLoading) {
@@ -425,8 +427,7 @@ export class ExteriorScene implements GameScene {
     // a new texture size cap / anisotropy: free the streamed models, they come back by distance with the new one
     if (q.landmarkTextureSize !== prev.landmarkTextureSize || q.anisotropy !== prev.anisotropy) for (const e of this.streamed) this.unloadStreamed(e);
     if (q.landmarkModels !== prev.landmarkModels) {
-      if (q.landmarkModels) { if (this.deferredStarted) for (const lm of this.landmarks) if (lm.farUrl && !this.lods.some((e) => e.lm === lm)) this.loadFarModel(lm); }
-      else {
+      if (!q.landmarkModels) {
         for (const e of this.streamed) if (!e.lm.structural) this.unloadStreamed(e);
         for (const e of this.lods) { for (const g of [e.far, e.near]) if (g) { this.scene.remove(g); disposeModel(g); } }
         this.lods = [];
@@ -434,7 +435,7 @@ export class ExteriorScene implements GameScene {
       this.rebuildBuildings();
     }
     this.syncStandIns();
-    this.streamTimer = 1; // radii follow the draw distance: check on the next frame
+    this.streamTimer = 1; this.lodTimer = 1; // radii follow the draw distance: check on the next frame
   }
 
   /** Is this landmark's model (not its extrusion) what the settings ask for? */
@@ -512,7 +513,7 @@ export class ExteriorScene implements GameScene {
       const loaded = !!e.model || !!(lod && (lod.far || lod.near));
       return {
         buildingId: e.lm.buildingId, url: e.lm.url, structural: e.lm.structural,
-        state: !this.modelWanted(e.lm) ? 'off' : loaded ? 'loaded' : e.failed ? 'failed' : e.loading ? 'loading' : 'unloaded',
+        state: !this.modelWanted(e.lm) ? 'off' : loaded ? 'loaded' : e.failed || lod?.farFailed ? 'failed' : e.loading || lod ? 'loading' : 'unloaded',
         dist: Math.round(edgeDistance(e.center, e.radius, px, pz)),
         extrusion: this.modelWanted(e.lm) ? e.standIn.some((o) => o.visible) : !this.replaced.has(e.lm.buildingId),
         triangles: e.triangles, textureBytes: e.textureBytes,
@@ -648,19 +649,46 @@ export class ExteriorScene implements GameScene {
     return mesh;
   }
 
-  /** A landmark with a light far model: that one is kept at every distance (the full model: updateLods). */
+  /** A landmark with a light far model: that one is kept while the player is within the streaming radius (the full model: updateLods). */
   private loadFarModel(lm: Landmark): void {
-    const entry = { lm, far: null as THREE.Group | null, near: null as THREE.Group | null, loading: false };
+    const entry = { lm, far: null as THREE.Group | null, near: null as THREE.Group | null, loading: false, farFailed: false };
     this.lods.push(entry);
     loadLandmarkModel(lm, 8, lm.farUrl, this.quality.landmarkTextureSize).then((group) => {
-      // (the settings switched the models off meanwhile: setQuality emptied `lods`)
+      // (the settings switched the models off, or the player left, meanwhile: the entry is gone from `lods`)
       if (this.disposed || !this.lods.includes(entry)) { disposeModel(group); return; }
       this.placeModel(lm, group);
       entry.far = group;
       group.visible = !entry.near;
       this.scene.add(group);
+      this.streamStats.loads++;
       this.syncStandIns();
-    }).catch((err) => this.landmarkFailed(lm, err));
+    }).catch((err) => { entry.farFailed = true; this.landmarkFailed(lm, err); });
+  }
+
+  /**
+   * Which generated landmarks have their far model in the scene: the ones within the streaming radius of the draw
+   * distance, like the hand-built models (world/landmarks.ts planStreaming; nearest first, MAX_FAR_LOADS at a time).
+   * Beyond it a generated building is its stand-in extrusion again, and its models are freed.
+   */
+  private streamFarModels(px: number, pz: number): void {
+    const items: StreamItem<StreamedLandmark>[] = [];
+    for (const e of this.streamed) {
+      if (!e.lm.farUrl) continue;
+      const lod = this.lods.find((l) => l.lm === e.lm);
+      if (lod?.farFailed) continue; // no retry: the stand-in stays
+      const dist = this.modelWanted(e.lm) ? edgeDistance(e.center, e.radius, px, pz) : Infinity;
+      items.push({ key: e, dist, structural: e.lm.structural, state: !lod ? 'unloaded' : lod.far ? 'loaded' : 'loading' });
+    }
+    const plan = planStreaming(items, streamRadii(this.quality.drawDistance), MAX_FAR_LOADS);
+    for (const e of plan.unload) {
+      const i = this.lods.findIndex((l) => l.lm === e.lm);
+      if (i < 0) continue;
+      for (const g of [this.lods[i].far, this.lods[i].near]) if (g) { this.scene.remove(g); disposeModel(g); }
+      this.lods.splice(i, 1);
+      this.streamStats.unloads++;
+    }
+    for (const e of plan.load) this.loadFarModel(e.lm);
+    if (plan.unload.length) this.syncStandIns();
   }
 
   /** The stand-in extrusion simply stays (syncStandIns shows it while no model is in the scene). */
@@ -670,6 +698,7 @@ export class ExteriorScene implements GameScene {
 
   /** Swap generated buildings between their light and full models as the player moves. */
   private updateLods(px: number, pz: number): void {
+    this.streamFarModels(px, pz);
     let inflight = this.lods.filter((e) => e.loading).length;
     for (const e of this.lods) {
       const want = lodWantsNear(e.lm, px, pz, !!e.near);
@@ -796,7 +825,7 @@ export class ExteriorScene implements GameScene {
     this.grass?.update(px, pz);
     this.clumps?.update(dt, px, pz);
     this.lodTimer += dt;
-    if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }
+    if (this.deferredStarted && this.lodTimer > 0.5) { this.lodTimer = 0; this.updateLods(px, pz); }
     if (this.deferredStarted && (this.streamTimer += dt) > 0.5) { this.streamTimer = 0; this.updateLandmarkStreaming(px, pz); }
     this.locTimer += dt;
     if (this.locTimer > 0.25) { this.locTimer = 0; this.state.nearBuilding = this.buildingNear(px, pz)?.name ?? null; }
