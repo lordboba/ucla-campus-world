@@ -28,7 +28,7 @@ export function orderBuilding(b: Building): Building {
  * "has a usable door" and "is enterable in the game" are the same thing.
  */
 export function isEnterable(b: Pick<Building, 'kind' | 'entrances' | 'footprint' | 'minHeight'>): boolean {
-  return hasUsableDoor(b);
+  return hasUsableDoor({ id: '', ...b }); // the structural check never reads the id
 }
 
 /** Valid Classroom.floor range of a building: [1 - basementLevels, levels]. */
