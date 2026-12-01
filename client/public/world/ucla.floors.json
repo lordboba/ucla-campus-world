@@ -1,0 +1,226 @@
+{
+ "file": "ucla.floors.webp",
+ "x0": -1209.0,
+ "z0": -987.0,
+ "w": 1956.0,
+ "h": 2304.0,
+ "cell": 0.5,
+ "px": [
+  3912,
+  4608
+ ],
+ "layout": "row 0 at z0, x fastest (same rectangle as ucla.ground.json, 0.5 m cells, on the NAIP grid)",
+ "channels": {
+  "R": "material index into `legend` (0 = not a hard surface: building, lawn, planting, water, sports surface)",
+  "G": "pattern angle theta = G / 256 * 180 degrees (0 where R = 0). Texture coordinates: u = (x cos(theta) - z sin(theta)) / tile, v = (-x sin(theta) - z cos(theta)) / tile, which lays the texture's v axis along the nearest walk or road (or building edge)",
+  "B": "unused (0)"
+ },
+ "legend": [
+  "none",
+  "concrete_walk",
+  "concrete_sidewalk",
+  "concrete_plaza",
+  "concrete_banded",
+  "concrete_banded_small",
+  "concrete_paver",
+  "exposed_aggregate",
+  "stone_ashlar",
+  "brick_running",
+  "brick_historic",
+  "brick_herringbone",
+  "paver_maroon",
+  "decomposed_granite",
+  "asphalt_road",
+  "asphalt_parking"
+ ],
+ "materials": "../textures/floors/manifest.json",
+ "areaM2": {
+  "concrete_walk": 283166,
+  "concrete_sidewalk": 323308,
+  "concrete_plaza": 42844,
+  "concrete_banded": 21986,
+  "concrete_banded_small": 5194,
+  "concrete_paver": 0,
+  "exposed_aggregate": 1945,
+  "stone_ashlar": 3805,
+  "brick_running": 31528,
+  "brick_historic": 1108,
+  "brick_herringbone": 0,
+  "paver_maroon": 566,
+  "decomposed_granite": 792,
+  "asphalt_road": 353150,
+  "asphalt_parking": 131963
+ },
+ "places": [
+  {
+   "name": "Core campus: Royce Quad, Dickson Plaza and Court, Powell, Janss top",
+   "box": [
+    55,
+    -265,
+    345,
+    -40
+   ],
+   "osm": [],
+   "remapped_m2": {
+    "buff": 10579,
+    "grey": 3448,
+    "red": 796
+   },
+   "source": "HSK-11 'Brick banding example: North of Royce'; Powell front walk photo (PD); Daily Bruin on the quad",
+   "confidence": "sourced"
+  },
+  {
+   "name": "Janss Steps landings and Wilson Plaza axis",
+   "box": [
+    -60,
+    -200,
+    55,
+    -55
+   ],
+   "osm": [],
+   "remapped_m2": {
+    "buff": 3619,
+    "grey": 343,
+    "red": 315
+   },
+   "source": "Janss_Steps.jpg (CC BY 2.0), UCLA-Wilson_Plaza.jpg (CC BY-SA 2.0)",
+   "confidence": "inferred (matches HSK-02)"
+  },
+  {
+   "name": "Bruin Walk, Pauley to Bruin Plaza (segments 2-3)",
+   "box": [
+    -330,
+    -12,
+    -95,
+    16
+   ],
+   "osm": [],
+   "remapped_m2": {
+    "buff": 3282,
+    "grey": 780,
+    "red": 113
+   },
+   "source": "Landscape Plan 2022 pp. 83-84 ('Bricks', special paving); PauleyPavilionExterior.jpg (CC BY-SA 3.0)",
+   "confidence": "sourced category, pattern inferred"
+  },
+  {
+   "name": "Bruin Walk west segment (43 ft plain concrete)",
+   "box": [
+    -490,
+    -8,
+    -330,
+    40
+   ],
+   "osm": [],
+   "remapped_m2": {
+    "buff": 886,
+    "grey": 770,
+    "red": 0
+   },
+   "source": "Landscape Plan 2022 p. 83 ('43 feet wide concrete walk ... about 9% slope')",
+   "confidence": "sourced"
+  },
+  {
+   "name": "Bruin Plaza and the Ackerman Union frontage",
+   "box": [
+    -125,
+    -32,
+    20,
+    14
+   ],
+   "osm": [
+    "Bruin Plaza"
+   ],
+   "remapped_m2": {
+    "red": 566,
+    "buff": 2158,
+    "grey": 564
+   },
+   "source": "UCLA Magazine 2013 (1984 interlocking pavers); Ackerman_Union,_UCLA_Store.jpg (CC BY 3.0); NAIP 2024 shows the star pattern",
+   "confidence": "inferred"
+  },
+  {
+   "name": "Engineering V / VI stepped walk",
+   "box": [
+    -5,
+    130,
+    5,
+    205
+   ],
+   "osm": [],
+   "remapped_m2": {
+    "buff": 63,
+    "grey": 217,
+    "red": 0
+   },
+   "source": "Architectural Guidelines 2023 p. 1.03 photo (type 3, double bands)",
+   "confidence": "sourced (photo)"
+  },
+  {
+   "name": "Court of Sciences north (massive paving)",
+   "box": [
+    140,
+    160,
+    190,
+    280
+   ],
+   "osm": [],
+   "remapped_m2": {
+    "any": 3805
+   },
+   "source": "Landscape Plan 2022 pp. 91-92 (photo p. 91); material unconfirmed",
+   "confidence": "inferred"
+  },
+  {
+   "name": "Murphy Sculpture Garden",
+   "box": null,
+   "osm": [
+    "Murphy Sculpture Garden"
+   ],
+   "remapped_m2": {
+    "red": 125,
+    "buff": 1676,
+    "grey": 269
+   },
+   "source": "UCLA Magazine (formal brick plaza, textured curving paths); TCLF",
+   "confidence": "sourced (brick plaza) / inferred (paths)"
+  },
+  {
+   "name": "Hill: Covel Commons, Sproul Landing and Cove",
+   "box": [
+    -665,
+    -275,
+    -480,
+    -25
+   ],
+   "osm": [],
+   "remapped_m2": {
+    "buff": 4688,
+    "red": 144
+   },
+   "source": "Landscape Plan 2022 p. 58 photo (Covel plaza: buff concrete with brick bands); Sproul Landing 2015 (CC BY-SA 4.0)",
+   "confidence": "inferred"
+  },
+  {
+   "name": "De Neve Plaza",
+   "box": null,
+   "osm": [
+    "De Neve Plaza"
+   ],
+   "remapped_m2": {
+    "buff": 506,
+    "red": 0
+   },
+   "source": "no specification found; Hill pattern assumed",
+   "confidence": "inferred"
+  }
+ ],
+ "method": "tools/floors/README.md (placement)",
+ "generator": "tools/floors/placement.py",
+ "sources": [
+  "USGS NAIP 2024 (public domain)",
+  "USGS 3DEP lidar CA_LosAngeles_B23 2023 (public domain)",
+  "(c) OpenStreetMap contributors (ODbL)",
+  "data/floors/RESEARCH.md"
+ ]
+}
