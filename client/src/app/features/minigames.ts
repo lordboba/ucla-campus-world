@@ -134,7 +134,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const progress = new MiniProgress(storage);
   const bestRuns = new BestRunStore(storage);
   const terrainAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).terrainAt(x, z); } catch { return 0; } };
-  const groundAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).groundAt(x, z, Infinity); } catch { return 0; } };
+  const groundAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).groundAt(x, z, 'top'); } catch { return 0; } };
   const exteriorActive = (zone: ZoneId = s.zone): boolean => { const ext = game.exterior(zone); return !!ext && game.scenes.current === ext && !s.interior; };
   const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
   const laDate = (): string => laDateString(game.net.serverNow());

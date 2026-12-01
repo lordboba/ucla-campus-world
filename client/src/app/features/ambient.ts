@@ -121,7 +121,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const trees = await loadTrees(world);
       const quality: QualityPreset = ctx.quality;
       // terrain plus low walkable surfaces (steps, landings); never the top of a bridge or the stands
-      const groundAt = (x: number, z: number): number => world.groundAt(x, z, world.terrainAt(x, z) + 2.5);
+      const groundAt = (x: number, z: number): number => world.groundAt(x, z, 'street');
       const vents = id === 'ucla' ? tunnelsService(ctx)?.listNodes().filter((n) => n.accessKind === 'hatch').map((n): XZ => [n.x, n.z]) : undefined;
       const life = new AmbientLife({
         zone: world.zone, pois: poisService(ctx)?.file.pois.filter((p) => p.zone === id), quality, groundAt,
@@ -260,7 +260,7 @@ export async function register(ctx: AppContext): Promise<void> {
           if (d < best) best = d;
         }
         const r = (v: number): number => Math.round(v * 100) / 100;
-        out.push({ x: r(x), z: r(z), y: r(e.world.groundAt(x, z, e.world.terrainAt(x, z) + 2.5)), terrain: r(e.world.terrainAt(x, z)), pathDist: r(best), inside: e.life.walk.buildings.inside(x, z) });
+        out.push({ x: r(x), z: r(z), y: r(e.world.groundAt(x, z, 'street')), terrain: r(e.world.terrainAt(x, z)), pathDist: r(best), inside: e.life.walk.buildings.inside(x, z) });
       }
       return out;
     },

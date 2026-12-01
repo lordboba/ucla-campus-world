@@ -83,7 +83,7 @@ export function register(ctx: AppContext): void {
     const own = (x: number, z: number, fromY?: number): number | undefined => scene.surfaceAt(x, z, fromY);
     world.surfaces.push(own);
     // from here on the player (and everything else asking the scene) walks on ZoneWorld.groundAt
-    scene.groundProvider = (x, z, fromY) => world.groundAt(x, z, fromY);
+    scene.groundProvider = (x, z, fromY) => world.groundAt(x, z, fromY ?? 'floor');
     sync(world.zone.id);
   });
 
@@ -101,7 +101,7 @@ export function register(ctx: AppContext): void {
   // ---- window.__game test helpers
   Object.assign(ctx.testApi, {
     /** Walkable height at (x, z) in the current (or given) zone, as the player controller sees it. */
-    groundAt: (x: number, z: number, zone?: ZoneId) => ctx.world(zone).groundAt(x, z, Infinity),
+    groundAt: (x: number, z: number, zone?: ZoneId) => ctx.world(zone).groundAt(x, z, 'top'),
     /** Bare terrain height at (x, z). */
     terrainAt: (x: number, z: number, zone?: ZoneId) => ctx.world(zone).terrainAt(x, z),
     /** Terrain summary of a zone: where the heights come from, grid, ground image, counts of surfaces / solids. */
@@ -134,7 +134,7 @@ export function register(ctx: AppContext): void {
      */
     doorList: () => (game.exterior()?.doors ?? []).map((d) => {
       const sx = d.frame.x + d.frame.nx * 1.2, sz = d.frame.z + d.frame.nz * 1.2;
-      return { buildingId: d.building.id, entranceIndex: d.entranceIndex, x: d.frame.x, z: d.frame.z, y: d.y, standX: sx, standZ: sz, standY: ctx.world().groundAt(sx, sz, Infinity), enterable: d.enterable };
+      return { buildingId: d.building.id, entranceIndex: d.entranceIndex, x: d.frame.x, z: d.frame.z, y: d.y, standX: sx, standZ: sz, standY: ctx.world().groundAt(sx, sz, 'top'), enterable: d.enterable };
     }),
     /**
      * Where somebody walking up to each door stands (world/doorSill.ts doorApproach) against where leaving by that
@@ -145,11 +145,11 @@ export function register(ctx: AppContext): void {
     doorApproachReport: (modelledOnly = true) => {
       const w = ctx.world(), scene = game.exterior(w.zone.id);
       if (!scene) return [];
-      const probe = (x: number, z: number, fromY?: number): number => w.groundAt(x, z, fromY);
+      const probe = (x: number, z: number, fromY?: number): number => w.groundAt(x, z, fromY ?? 'floor');
       const modelled = scene.modelBuildings();
       return scene.doors.filter((d) => d.enterable && (!modelledOnly || modelled.has(d.building.id))).map((d) => {
         const approach = doorApproach(d.building, d.entranceIndex, probe, scene.collider);
-        const e = exitSpot(d.building, d.entranceIndex, scene.collider, (x, z) => w.groundAt(x, z, Infinity)), top = w.groundAt(e.x, e.z, Infinity);
+        const e = exitSpot(d.building, d.entranceIndex, scene.collider, (x, z) => w.groundAt(x, z, 'top')), top = w.groundAt(e.x, e.z, 'top');
         return {
           buildingId: d.building.id, name: d.building.name ?? null, entranceIndex: d.entranceIndex, approach,
           exit: { x: e.x, z: e.z, top, inSolid: scene.collider.resolveCircle({ x: e.x, z: e.z }, PLAYER_RADIUS, top) },
@@ -159,7 +159,7 @@ export function register(ctx: AppContext): void {
     },
     /** Can a player on the ground walk in a straight line from a to b? (climb rule only, no building collision) */
     canWalk: (ax: number, az: number, bx: number, bz: number) => {
-      const w = ctx.world(), probe = (x: number, z: number, y?: number): number => w.groundAt(x, z, y);
+      const w = ctx.world(), probe = (x: number, z: number, y?: number): number => w.groundAt(x, z, y ?? 'floor');
       const n = Math.max(1, Math.ceil(Math.hypot(bx - ax, bz - az) / 0.3));
       let px = ax, pz = az, y = probe(ax, az, Infinity);
       for (let i = 1; i <= n; i++) {
