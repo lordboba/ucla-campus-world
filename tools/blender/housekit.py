@@ -303,6 +303,12 @@ MONTEREY = Style(  # two-storey stucco/brick with a cantilevered wooden balcony,
     win_h=1.55, win_frame=(0.93, 0.92, 0.88), shutters=(0.16, 0.20, 0.17), casing=True, reveal=0.10, sill=True,
     door='panel', door_color=(0.14, 0.16, 0.15), door_arch=False, base_course=None)
 
+POSTWAR = Style(  # 1945-60 two-storey stucco house: low hipped shingle roof, plain 1/1 windows
+    name='post-war stucco', wall=None, wall_color=(0.90, 0.88, 0.82), roof_kind='hip', pitch=0.4,
+    roof_mat=None, over=0.6, fascia='paint', trim_color=(0.92, 0.91, 0.87), storey=3.0, win='1/1', win_w=1.2,
+    win_h=1.4, win_frame=(0.85, 0.85, 0.82), shutters=None, casing=False, reveal=0.08, sill=True,
+    door='panel', door_color=(0.35, 0.25, 0.16), door_arch=False, base_course=None)
+
 MODERN = Style(  # post-war / late-century stucco block: flat or low roof, aluminium sliders
     name='late-20th-century stucco block', wall=None, wall_color=(0.90, 0.88, 0.83), roof_kind='flat', pitch=0.3,
     roof_mat=None, over=0.6, fascia='paint', trim_color=(0.85, 0.84, 0.80), storey=3.0, win='grid 1x2', win_w=1.6,
@@ -390,15 +396,16 @@ class House:
         self.roof_mat = style.roof_mat or (tile_roof() if style is SPANISH or style.get('name', '').startswith('Spanish') else shingle())
         # entrances (game xz -> Blender XY) and the front edge
         self.entrances = [site_data.game_to_blender(*e) for e in self.b.osm.get('entrances', [])]
-        self.front = front if front is not None else (self.nearest_edge(*self.entrances[0])[0] if self.entrances else
-                                                      max(self.E, key=lambda e: e['length'])['i'])
+        if front is None or front == 'street':
+            front = self.street_edge()
+        if front is None:
+            front = self.nearest_edge(*self.entrances[0])[0] if self.entrances else max(self.E, key=lambda e: e['length'])['i']
+        self.front = front
         fe = self.edge(self.front)
         if floor0 is None:
-            if self.entrances:
-                ex, ey = self.entrances[0]
-            else:
-                ex, ey = fe.P(fe.L / 2, 0, 1.0)[:2]
-            floor0 = max(0.0, min(3.6, self.gz(ex + fe.n.x * 1.5, ey + fe.n.y * 1.5) + 0.15))
+            # ground floor a step or two above the ground in front of the street side
+            g = sorted(self.edge_ground(fe, fe.L * k / 4, 1.5) for k in (1, 2, 3))[1]
+            floor0 = max(0.0, min(3.6, g + 0.45))
         self.floor0 = round(floor0, 2)
         lv = self.b.osm.get('levels') or 2
         if storeys is None:
@@ -492,11 +499,12 @@ class House:
             i = self.front
         fr = self.edge(i)
         if u is None:
+            u = fr.L / 2
             if self.entrances:
-                ii, t, d = self.nearest_edge(*self.entrances[0])
-                u = t if ii == i else fr.L / 2
-            else:
-                u = fr.L / 2
+                ex, ey = self.entrances[0]
+                t = (Vector((ex, ey, 0)) - fr.o).dot(fr.d)
+                if 0.8 < t < fr.L - 0.8 and abs((Vector((ex, ey, 0)) - fr.o).dot(fr.n)) < 3.0:
+                    u = t
         u = min(max(u, w / 2 + 0.3), fr.L - w / 2 - 0.3)
         if z is None:
             z = self.floor0
@@ -543,9 +551,23 @@ class House:
             if walk_to is not None:
                 self.walk([(p[0], p[1]), walk_to], w=min(w, 1.5))
 
-    def street_point(self, p, n, reach=45.0, kinds=('residential', 'tertiary', 'secondary', 'unclassified', 'primary', 'living_street')):
-        """Where a straight walk from p along direction n (Blender XY) meets the nearest street's
-        kerb (centreline minus half its width), or None if no street is within `reach`."""
+    def street_edge(self, min_len=4.5):
+        """The footprint edge that faces the street: the longest-weighted edge whose outward normal
+        from its middle reaches a street soonest."""
+        best = None
+        for e in self.E:
+            if e['length'] < min_len:
+                continue
+            fr = Frame(e['p0'], e['p1'])
+            hit = self._street_hit(fr.P(fr.L / 2, 0, 0.1), fr.n)
+            if hit is None:
+                continue
+            score = hit[0] - 0.35 * e['length']
+            if best is None or score < best[0]:
+                best = (score, e['i'])
+        return best[1] if best else None
+
+    def _street_hit(self, p, n, reach=45.0, kinds=('residential', 'tertiary', 'secondary', 'unclassified', 'primary', 'living_street')):
         best = None
         ox, oy, dx, dy = p[0], p[1], n.x, n.y
         for r in site_data.zone('ucla')['roads']:
@@ -560,11 +582,17 @@ class House:
                 t = ((a[0] - ox) * ey - (a[1] - oy) * ex) / den
                 s_ = ((a[0] - ox) * dy - (a[1] - oy) * dx) / den
                 if 0 <= s_ <= 1 and 0 < t < reach and (best is None or t < best[0]):
-                    best = (t, float(r.get('width') or 6.0))
+                    best = (t, float(r.get('width') or 6.0), r.get('name'))
+        return best
+
+    def street_point(self, p, n, reach=45.0):
+        """Where a straight walk from p along direction n (Blender XY) meets the nearest street's
+        kerb (centreline minus half its width), or None if no street is within `reach`."""
+        best = self._street_hit(p, n, reach)
         if best is None:
             return None
         t = best[0] - best[1] / 2 - 0.3
-        return (ox + dx * t, oy + dy * t) if t > 0.5 else None
+        return (p[0] + n.x * t, p[1] + n.y * t) if t > 0.5 else None
 
     def _ramp_frame(self, fr, u0, u1, w0, w1, h0, h1):
         """A walkable ramp over a rectangle given in frame coords (axis-aligned bbox in game coords)."""
@@ -1056,9 +1084,8 @@ class House:
         around the house. Prints the triangle count."""
         if not self.masses:
             self.roof()
-        if not self.doors and self.entrances:
-            ii, t, d = self.nearest_edge(*self.entrances[0])
-            self.door(ii, t)
+        if not self.doors:
+            self.door()
         self._build_roofs()
         for e in self.E:
             if e['length'] < 0.05:
