@@ -43,3 +43,20 @@ two after a teleport (a bigger A* budget is used then).
 ## Adding a club
 Append one entry to `CLUBS` in `clubs.ts` (see its doc comment: id, name, booth slot, colour, lines, member spot/prop,
 hidden extra). The booth, member, sticker and extra follow automatically; tests/life/clubs.test.ts checks placement.
+
+## Measured cost (SOFTWARE WebGL / swiftshader in headless Chromium, 800x500, res 0.6 — relative numbers only)
+Weekday, Bruin Walk 9:54 (class change, booths up) and the Hill 18:12 (dinner); feature on vs `__game.life.setEnabledForTest(false)`.
+| preset | spot | NPCs drawn | draw calls on / off | frame ms on / off | census ms (2 Hz) | pose ms / frame |
+|---|---|---|---|---|---|---|
+| phone | Bruin Walk | 18 | 239 / 215 | 8.5 / 7.7 | 0.9 | 0.06 |
+| phone | Hill | 18 | 154 / 151 | 6.7 / 6.7 | 0.6 | 0.05 |
+| laptop | Bruin Walk | 60 | 469 / 444 | 13.5 / 11.7 | 1.1 | 0.21 |
+| laptop | Hill | 60 | 227 / 224 | 10.5 / 8.9 | 0.6 | 0.13 |
+| desktop | Bruin Walk | 109 | 735 / 689 | 28.3 / 19.1 | 3.7 | 0.68 |
+| desktop | Hill | 120 | 393 / 387 | 21.2 / 12.1 | 1.9 | 0.49 |
+The crowd itself is 3 draw calls; the rest near Bruin Walk is the three club booths (6 meshes each) and, on desktop, shadow
+passes. Under software rasterisation the frame-time delta is dominated by drawing up to 120 figures (desktop).
+JS heap: within +-15 MB noise between on and off.
+Simulation CPU (in-browser `bench`, uncapped radius 400 m at Bruin Walk): 0 simulated -> 0.1 ms census; ~350 -> 1.3 ms census /
+0.3 ms pose; ~950 -> ~5-6 ms census / 0.9 ms pose; ~1300 -> ~5.5 ms / 1.6 ms. Node (tests/life/crowd.test.ts): 0 / 372 / 1055 / 1502
+simulated -> 0.06 / 0.65 / 3.2 / 4.1 ms census. Off-screen NPCs are pure data (hash per stream cycle, no objects).
