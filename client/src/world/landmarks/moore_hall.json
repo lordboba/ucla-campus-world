@@ -1,0 +1,12 @@
+{
+  "slug": "moore_hall",
+  "name": "Moore Hall",
+  "zone": "ucla",
+  "buildingId": "way/422876599",
+  "url": "models/moore_hall.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 114.64, "x1": 120.66, "z0": 61.2, "z1": 66.42, "axis": "x", "a0": 120.65, "a1": 114.65, "h0": 0.0, "h1": 0.053333333333334565}
+  ],
+  "stats": {"triangles": 14048, "glb_mb": 1.68}
+}

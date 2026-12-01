@@ -20,37 +20,37 @@ Not photographed: the east and north/south outer faces (the standard elevation i
 """
 
 from ucla_arch import *
-from ucla_arch import geom
+from ucla_arch import geom, materials
 from ucla_arch.geom import Frame, fbox
 import modernkit as mk
-import os
-VAR = os.environ.get('MOORE_VAR', '')
 
 b = Building('moore_hall', osm='way/422876599')
 mk.setup()
 Z0 = mk.ground_drop(b)
+materials.define('moore_banded', texture='banded', tile=(2.0, 1.1), rough=0.88, nstrength=1.4)
 
 BAND, ORN0, ORN1, UP0 = 4.3, 4.45, 5.15, 5.35
 FRIEZE, CORN, EAVE, PITCH = 15.5, 15.95, 16.1, 0.40
-MUL = 'nomull' not in VAR
-WIN2 = Win(1.6, 6.1, 8.7, kind='rect', sill=True, mullions=MUL)
-WIN3 = Win(1.7, 9.9, 13.5, hood='nohood' not in VAR, sill=True, d=0.3, mullions=MUL)
-WIN1 = Win(1.6, 1.0, 3.5, kind='rect', sill=True, mullions=MUL)
+WIN2 = Win(1.6, 6.1, 8.7, kind='rect', sill=True, mullions=False)
+WIN3 = Win(1.7, 9.9, 13.5, hood=True, sill=True, d=0.3, mullions=False, seg=6)
+WIN1 = Win(1.6, 1.0, 3.5, kind='rect', sill=False, mullions=False)
 
 
 def elev(door=None, upper_extra=(), up_per_bay=(WIN2, WIN3), base_per_bay=(WIN1,), cornice=True):
-    regs = [Wall(Z0, BAND, 'brick' if 'nobanded' in VAR else 'banded', per_bay=list(base_per_bay), extra=[door] if door else []),
+    regs = [Wall(Z0, BAND, 'moore_banded', per_bay=list(base_per_bay), extra=[door] if door else []),
             Course(BAND, ORN0, proj=0.1), Ornament(ORN0, ORN1), Course(ORN1, UP0, proj=0.1),
-            Wall(UP0, FRIEZE, 'brick', per_bay=list(up_per_bay), extra=list(upper_extra))]
+            Wall(UP0, FRIEZE - 0.75 if cornice else FRIEZE, 'brick', per_bay=list(up_per_bay), extra=list(upper_extra))]
     if cornice:
-        regs.append(Cornice(FRIEZE, CORN, corbels='nocorb' not in VAR, bay=1.1 if 'bay' in VAR else 0.55))
+        # the arched corbel table as the kit's blind-arcade terracotta texture (geometry corbels cost
+        # ~12k triangles here), under a plain stone cornice
+        regs += [Ornament(FRIEZE - 0.75, FRIEZE), Cornice(FRIEZE, CORN, corbels=False)]
     return regs
 
 
 # edges (see `arch footprint way/422876599`): 9 = spine's courtyard face (west), 10 = south wing's
 # courtyard face (north), 8 = north wing's courtyard face (south), 21/22 = east projection,
 # 3-7 / 11-15 = west pavilions
-PAV = {3, 4, 5, 6, 7, 11, 12, 13, 14, 15}
+PAV = {4, 5, 6, 12, 13, 14}
 
 
 def regs_for(e):
@@ -72,7 +72,11 @@ def regs_for(e):
     return elev()
 
 
-b.wrap(regs_for, bay=3.9)
+b.wrap(regs_for, bay=4.3)
+# the wings' west walls behind the lower pavilions, above the pavilion roofs
+for p0, p1 in (((97.7, -38.1), (97.75, -45.1)), ((97.4, -82.8), (97.3, -89.5))):
+    facade(b, b.frame(p0, p1), [Wall(11.3, FRIEZE - 0.75, 'brick'), Ornament(FRIEZE - 0.75, FRIEZE),
+                                Cornice(FRIEZE, CORN, corbels=False)], ends=('concave', 'concave'))
 
 # roofs: main E plan at one eave; the west pavilions lower
 P = mk.osm_poly(b)
