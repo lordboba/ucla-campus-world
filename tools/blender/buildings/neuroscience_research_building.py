@@ -10,7 +10,8 @@ and there is no Wikipedia article. Labelled known / estimated:
   north of centre, the east wing and the south-east part at 24.7 m, a plant penthouse to ~33 m on
   the east wing; ~20% of the footprint under tree canopy in the lidar.
 - Estimated: the campus red brick with precast string courses and punched windows (UCLA brick
-  rule), a glazed entrance front with a canopy, storey heights (5.0 m ground + 4.5 m above).
+  rule), a glazed entrance front with a canopy, storey heights (5 storeys per Wikidata: 5.5 m ground +
+  four of 5.3 m; the west bar's top ~6 m read as a plant level).
 """
 
 import math
@@ -34,9 +35,9 @@ print('NRB ground_drop', Z0, 'entry', round(mk.ground_at(b, *ENTRY), 2), 'NE', r
 
 GL = 'glass_dark'
 PUNCH0 = mk.punched('brick', [(0.9, 4.0)], bay=3.4, win_w=2.4, glass=GL, sill_mat='precast')
-LAB = mr.brick_lab('brick', 5.0, 4.5, 6, bay=3.4, win_w=2.1, sill=1.0, head=3.5, glass=GL, ground=PUNCH0)
-ENTRY_SKIN = mk.stack([(5.0, mk.storefront(glass='glass_curtain', frame='alum_dark', head=4.4, wall='precast')),
-                       (99, mk.curtain(glass='glass_curtain', frame='alum', mull=1.5, floor=4.5, z_floor0=5.0,
+LAB = mr.brick_lab('brick', 5.5, 5.3, 4, bay=3.4, win_w=2.1, sill=1.1, head=4.0, glass=GL, ground=PUNCH0)
+ENTRY_SKIN = mk.stack([(5.5, mk.storefront(glass='glass_curtain', frame='alum_dark', head=4.4, wall='precast')),
+                       (99, mk.curtain(glass='glass_curtain', frame='alum', mull=1.5, floor=5.3, z_floor0=5.5,
                                        spandrel='panel_grey', spandrel_h=1.0))])
 
 

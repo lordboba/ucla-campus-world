@@ -36,8 +36,8 @@ FRIEZE = 26.9
 LAB = mr.brick_lab('brick', 4.6, 4.3, 6, bay=3.3, win_w=2.0, sill=1.0, head=3.2, glass=GL,
                    ground=mk.punched('brick', [(0.9, 3.7)], bay=3.3, win_w=2.2, glass=GL, sill_mat='precast'))
 LAB_N = mr.brick_lab('brick', 4.6, 4.3, 6, bay=3.3, win_w=2.0, sill=1.0, head=3.2, glass=GL,
-                     ground=mk.split([(10.0, mk.storefront(glass='glass_curtain', frame='alum_dark', head=4.0, wall='precast')),
-                                      (0, mk.punched('brick', [(0.9, 3.7)], bay=3.3, win_w=2.2, glass=GL, sill_mat='precast'))]))
+                     ground=mk.split([(-10.0, mk.punched('brick', [(0.9, 3.7)], bay=3.3, win_w=2.2, glass=GL, sill_mat='precast')),
+                                      (0, mk.storefront(glass='glass_curtain', frame='alum_dark', head=4.0, wall='precast'))]))
 PLANT = mk.punched('mr_brick_diaper', [(31.6, 35.6)], bay=4.0, win_w=2.6, margin=1.5, glass='mech', recess=0.3)
 
 
