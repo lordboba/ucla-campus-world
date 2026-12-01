@@ -20,12 +20,12 @@ import type { InteractionSystem } from '../player/interaction.ts';
 import { addFoundation, buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
 import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from './entranceRules.ts';
-import { addTerrainBuildingSolids } from './solids.ts';
-import { applyStructuralAccess, type StructuralDecision } from './structuralAccess.ts';
+import { buildZoneCollider, landmarkSurfaceAt } from './zoneCollider.ts';
+import type { StructuralDecision } from './structuralAccess.ts';
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
 import { grassMode } from './groundDetail.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
-import { OUTLINES_DRAWN_BY, clearanceLift, disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
+import { OUTLINES_DRAWN_BY, disposeModel, edgeDistance, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment, type SkyLook } from './sky.ts';
@@ -190,46 +190,21 @@ export class ExteriorScene implements GameScene {
     }
     const byId = new Map(zone.buildings.map((b) => [b.id, b]));
     const baseOf = (b: Building): number => terrain.baseOf(b.id, b.centroid);
+    const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));
 
-    // solids stand on their building's ground; ground-floor ones reach well below it (hillsides)
-    this.landmarks = landmarksFor(zone.id, zone.buildings.map((b) => b.id));
-    // (a stadium model is walked in: its footprint is no prism — the manifest's solids and ramps are the stadium)
-    this.structural = new Set(this.landmarks.filter((l) => l.structural).map((l) => l.buildingId));
-    // bridge parts whose model leaves a walk underneath (manifest clearances): the collider starts at the soffit
-    const lifts = new Map<string, number>();
-    for (const lm of this.landmarks) {
-      const b = lm.clearances?.length ? zone.buildings.find((x) => x.id === lm.buildingId) : undefined;
-      const lift = b ? clearanceLift(b.footprint, lm.clearances) : undefined;
-      if (lift !== undefined) lifts.set(lm.buildingId, lift);
-    }
-    // generated (lidar) models carry their massing parts as blocks: those are the building's collision while the models
-    // are drawn, so nobody stands on (or walks through) an OSM prism of another height and outline than the model
-    const ownCollision = new Set(quality.landmarkModels ? this.landmarks.filter((l) => l.ownCollision).map((l) => l.buildingId) : []);
-    addTerrainBuildingSolids(this.collider, zone, terrain, ownCollision.size ? new Set([...this.structural, ...ownCollision]) : this.structural, lifts);
+    // the zone's collision (world/zoneCollider.ts: footprint prisms on their seats, the landmark models' solids and
+    // walls, walk-in models finished by structuralAccess) — shared with the headless world sweep
+    const zc = buildZoneCollider(this.collider, zone, terrain, quality.landmarkModels);
+    this.landmarks = zc.landmarks;
+    this.structural = zc.structural;
+    this.landmarkBase = zc.landmarkBase;
+    this.modelSolidPolys = zc.modelSolidPolys;
+    this.structuralAccess = zc.structuralAccess;
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
     // outlines that another building's hand-built model draws (landmarks.ts OUTLINES_DRAWN_BY): their extrusion is that model's stand-in
     const drawnBy = Object.entries(OUTLINES_DRAWN_BY).filter(([id, slug]) => zone.buildings.some((b) => b.id === id) && this.landmarks.some((l) => l.slug === slug));
     for (const [id] of drawnBy) this.modelled.add(id);
     const modelled = quality.landmarkModels ? this.modelled : this.structural;
-    const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));
-    const firstModelSolid = this.collider.polys.length;
-    for (const lm of this.landmarks) {
-      const b = byId.get(lm.buildingId);
-      const g = b ? baseOf(b) : terrain.baseOf(lm.buildingId, lm.center);
-      this.landmarkBase.set(lm, g);
-      // same ref as the building's footprint, so both count as "its own building" for label sight lines
-      const ref = indexOf.get(lm.buildingId) ?? -1;
-      lm.solids.forEach(([x0, x1, z0, z1, top], i) => {
-        if (!lm.replacedSolids?.has(i)) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, ref);
-      });
-      // (with the models off the extrusion is drawn, and its prism collides: not the model's blocks too)
-      if (!lm.ownCollision || ownCollision.has(lm.buildingId)) for (const w of lm.walls ?? []) this.collider.add(w.ring, w.holes, g + (w.bottom ?? -60), g + w.top, ref);
-    }
-    this.modelSolidPolys = [firstModelSolid, this.collider.polys.length];
-    // walk-in models nobody can walk into get their footprint prism back; pockets nobody could leave are closed
-    // (not for a model that carries its own authored collision lines — the Rose Bowl's manifest `walls`: its author's
-    // checker proves every tunnel open, and this single-layer flood would misjudge the decks over its tunnels)
-    this.structuralAccess = applyStructuralAccess(this.collider, zone, terrain, this.landmarks.filter((l) => !l.walls?.length));
 
     this.sky = buildSky(this.scene, terrain, { shadows: quality.shadows, shadowMapSize: quality.shadowMapSize });
     // flat ground cover is decided here, like the ground image size: a later grassDensity change applies from the next load
@@ -736,15 +711,8 @@ export class ExteriorScene implements GameScene {
    * ground) and baseSurface (the Rose Bowl stands); undefined when (x, z) is over neither.
    */
   surfaceAt(x: number, z: number, fromY?: number): number | undefined {
-    // (every physics probe of every walker comes through here: ~100 landmarks, most of them far away)
-    const lms = this.landmarks;
-    for (let i = 0; i < lms.length; i++) {
-      const lm = lms[i], b = lm.groundBounds;
-      if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue; // not on this landmark's grounds: groundAt() is null there
-      const base = this.landmarkBase.get(lm) ?? 0;
-      const y = lm.groundAt(x, z, fromY === undefined ? undefined : fromY - base); // (feet height selects a landmark's deck layer)
-      if (y !== null) return y + base;
-    }
+    const y = landmarkSurfaceAt(this.landmarks, this.landmarkBase, x, z, fromY);
+    if (y !== undefined) return y;
     return this.baseSurface?.(x, z, fromY);
   }
 
