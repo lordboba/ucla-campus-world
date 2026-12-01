@@ -37,6 +37,10 @@ const SQ = Math.SQRT1_2;
 const SIDE_OFF_HOME = BASEBALL.backstop, SIDE_OFF_POLE = 7;      // foul-territory width at home / at the pole
 const STAND_END = 52, STAND_DEPTH = 13, STAND_WALL = 1.3, STAND_SLOPE = 0.45, STAND_RAMP = 8;
 const FIELD_Y = 0.04;
+// Field entrances: a 5 m gate in each low side wall just past the stand end, with a ramp running straight out of it
+// (the field is levelled on the highest ground under it, so the ground outside is usually lower; the ramp simply
+// runs down until the terrain takes over — the ground probe takes the higher of the two).
+const GATE_S = STAND_END + 4, GATE_HALF = 2.5, RAMP_LEN = 34, RAMP_SLOPE = 0.2;
 
 /** Distance (m) from home plate to the outfield fence at `theta` radians from the centre-field axis (|theta| <= PI/4). */
 export function fenceDistance(theta: number): number {
@@ -72,6 +76,8 @@ export interface BaseballLayout {
   fieldRing: XZ[];
   /** Generated site outline hugging the whole ballpark (zone coordinates); use it as the zone's building footprint. */
   siteRing: XZ[];
+  /** Field entrances (zone coordinates): the gate in the side wall and the far foot of its ramp; [0] third-base (left) side, [1] first-base (right) side. */
+  gates: { side: 'third' | 'first'; pos: XZ; foot: XZ }[];
   fieldY: number;
 }
 
@@ -115,6 +121,10 @@ export function baseballLayout(home: XZ = [0, 0], facing = -Math.PI / 4): Baseba
     fence, markers,
     fieldRing: boundaryRF(0, 36, 10).map(p => Z(p[0], p[1])),
     siteRing: boundaryRF(-(STAND_DEPTH + 5), 18, 8).map(p => Z(p[0], p[1])),
+    gates: ([-1, 1] as const).map(sd => {
+      const o = sideOffset(GATE_S), at = (d: number): XZ => Z(sd * SQ * (GATE_S + o + d), SQ * (GATE_S - o - d));
+      return { side: sd < 0 ? 'third' as const : 'first' as const, pos: at(0), foot: at(RAMP_LEN) };
+    }),
     fieldY: FIELD_Y,
   };
 }
@@ -141,7 +151,12 @@ export function baseballSurfaceAt(L: BaseballLayout, x: number, z: number): numb
   if (!(r === r && f === f)) return undefined;                // NaN input
   const s = standHeightRF(r, f);
   if (s !== undefined) return Math.max(s, 0);
-  if (!pointInRing(x, z, L.fieldRing)) return undefined;
+  if (!pointInRing(x, z, L.fieldRing)) {
+    // gate ramp: level with the field at the gate, falling away outwards (relative to the field, so it may be negative)
+    const rr = Math.abs(r), sg = (rr + f) * SQ, d = (rr - f) * SQ - sideOffset(sg);
+    if (Math.abs(sg - GATE_S) <= GATE_HALF && d > -0.6 && d <= RAMP_LEN) return L.fieldY - Math.max(0, d) * RAMP_SLOPE;
+    return undefined;
+  }
   const dm = Math.hypot(r, f - BASEBALL.moundCentre);
   if (dm < BASEBALL.moundRadius) return L.fieldY + BASEBALL.moundHeight * clamp((BASEBALL.moundRadius - dm) / (BASEBALL.moundRadius - 0.9), 0, 1);
   return L.fieldY;
@@ -288,7 +303,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
   // low side walls from the stand ends to the poles, with a gate in each so nobody is fenced in
   for (const s of [-1, 1]) {
     const W = (dist: number): XZ => [s * (SQ * dist + SQ * sideOffset(dist)), SQ * dist - SQ * sideOffset(dist)];
-    const runs: [number, number][] = [[STAND_END, STAND_END + 1.5], [STAND_END + 5, sp]];
+    const runs: [number, number][] = [[STAND_END, GATE_S - GATE_HALF], [GATE_S + GATE_HALF, sp]];
     for (const [s0, s1] of runs) {
       const a = W(s0), c = W(s1);
       sb.quad(p(a[0], 0, a[1]), p(c[0], 0, c[1]), p(c[0], 1.25, c[1]), p(a[0], 1.25, a[1]), C.fence);
@@ -297,6 +312,30 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
     const e = W(sp), pole: XZ = [s * SQ * sp, SQ * sp];
     sb.quad(p(e[0], 0, e[1]), p(pole[0], 0, pole[1]), p(pole[0], fh, pole[1]), p(e[0], 1.25, e[1]), C.fence);
     solids.push(wallSolid(zone(e[0], e[1]), zone(pole[0], pole[1]), 0.4, 0, 1.25));
+  }
+
+  // ---- field entrances: ramp out of each gate, a gantry sign over it and a gold light pillar ------------------
+  for (const s of [-1, 1]) {
+    const o = sideOffset(GATE_S);
+    /** along the wall `a` metres from the gate centre, `d` metres out of the gate */
+    const R = (a: number, d: number, y: number): V3 => p(s * SQ * (GATE_S + a + o + d), y, SQ * (GATE_S + a - o - d));
+    const h = GATE_HALF, y1 = fy - RAMP_LEN * RAMP_SLOPE, deck = fy + 0.02;
+    for (const flip of [false, true]) {      // deck seen from above whichever side it is on
+      const q: [V3, V3, V3, V3] = [R(-h, 0, deck), R(h, 0, deck), R(h, RAMP_LEN, y1), R(-h, RAMP_LEN, y1)];
+      if (flip) q.reverse();
+      sb.quad(q[0], q[1], q[2], q[3], C.apron);
+    }
+    for (const a of [-h, h]) {               // side skirts down to the ground, kerbs on top
+      sb.quad(R(a, 0, deck), R(a, RAMP_LEN, y1), R(a, RAMP_LEN, y1 - 1), R(a, 0, y1 - 1), C.wall);
+      sb.quad(R(a, RAMP_LEN, y1), R(a, 0, deck), R(a, 0, y1 - 1), R(a, RAMP_LEN, y1 - 1), C.wall);
+      sb.beam(R(a, 0, deck + 0.12), R(a, RAMP_LEN, y1 + 0.12), 0.24, C.white);
+      sb.beam(R(a, 0.1, 0), R(a, 0.1, 5.2), 0.3, C.dark);      // gantry posts
+    }
+    for (const dir of [1, -1]) {
+      const c = R(0, 0.1, 0);
+      tb.panel(c[0], c[2], 3.9, 5.2, 2 * h + 0.3, dir * s * SQ, dir * SQ, 0xffffff, atlas.text('FIELD ENTRANCE', 360, 60, { color: '#f6f6f0', bg: '#1f4f8a' }), 0.16);
+    }
+    sb.beam(R(-h, 0.1, 5.2), R(h, 0.1, 5.2), 0.3, C.dark);
   }
 
   // ---- grandstand wrapping the backstop and both baselines ---------------------------------------------

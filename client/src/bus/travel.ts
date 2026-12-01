@@ -548,8 +548,8 @@ export class BusTravel {
         landing: landing ? { x: pos[0], y: pos[1], z: pos[2], free: landing.free, groundY: player.groundY } : null,
       };
       game.bus.emit('ui:toast', {
-        text: stop ? `Arrived at ${stop.name}${dest === 'rosebowl' && kind === 'zone' ? ' — the stadium is straight ahead; walk in through a gate.' : '.'}${dest !== 'ucla' && kind === 'zone' ? ' Back to campus: press E at any shuttle sign (one at every gate), or Menu › Back to campus.' : ''}` : `Arrived at ${ZONE_LABEL[dest]}.`,
-        ms: dest !== 'ucla' && kind === 'zone' ? 6500 : 3000,
+        text: stop ? `Arrived at ${stop.name}${dest === 'rosebowl' && kind === 'zone' ? ' — the stadium is straight ahead; walk in through a gate.' : dest === 'jrs' && kind === 'zone' ? ' — the way onto the field is the gate and ramp at the far end of either stand: follow a gold light pillar (FIELD ENTRANCE sign).' : '.'}${dest !== 'ucla' && kind === 'zone' ? ' Back to campus: press E at any shuttle sign (one at every gate), or Menu › Back to campus.' : ''}` : `Arrived at ${ZONE_LABEL[dest]}.`,
+        ms: dest === 'jrs' && kind === 'zone' ? 9000 : dest !== 'ucla' && kind === 'zone' ? 6500 : 3000,
       });
       return true;
     } catch (err) {

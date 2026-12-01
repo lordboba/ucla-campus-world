@@ -435,6 +435,14 @@ export class InteriorSystem {
         host.scenes.switchTo(scene.id);
         if (e.spawn) this.place(e.spawn.x, e.spawn.z, e.spawn.y, e.spawn.yaw);
         else this.place(e.x + 1.8, e.z, scene.floorPlan.y, YAW_EAST);
+        // Hand-authored interiors: the entrance doors are open in the collider, so the camera of a player who has just
+        // stepped in ended up outside, showing the back of the door. Keep it on the inner side of every entrance
+        // (door = 1.6 m behind its spawn point, see signature/compat.ts; facing yaw = into the room).
+        host.player.cameraDoors = plan!.exits.filter((x) => x.spawn).map((x) => {
+          const nx = -Math.sin(x.spawn!.yaw), nz = -Math.cos(x.spawn!.yaw);
+          return { x: x.spawn!.x - nx * 1.6, z: x.spawn!.z - nz * 1.6, nx, nz, half: 3.5 };
+        });
+        if (!host.player.cameraDoors.length) host.player.cameraDoors = null;
       }
       this.savedCamDist ??= host.player.camDist;
       host.player.camDist = Math.min(host.player.camDist, 4.6);
@@ -715,6 +723,7 @@ export class InteriorSystem {
     this.signature.onLeave();
     host.player.groundY = 0;
     if (this.savedCamDist !== null) { host.player.camDist = this.savedCamDist; this.savedCamDist = null; }
+    host.player.cameraDoors = null;
     if (room && host.scenes.current !== room.scene) host.scenes.unregister(room.scene.id);
     this.syncChip();
   }

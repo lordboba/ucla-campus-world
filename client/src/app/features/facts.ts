@@ -373,6 +373,8 @@ export async function register(ctx: AppContext): Promise<void> {
   }
   const mount = (): void => { if (!addHudButton(button, { narrow: 'row', root: game.ui.root })) game.ui.root.append(button); };
   mount();
+  // Esc closes the fact card on screen first; only the next Esc opens the menu
+  ctx.gameplay.menu.escapeGuards.push(() => { if (!facts.card.visible || facts.card.waiting) return false; facts.card.dismiss(); return true; });
   const openAlmanac = (tab?: AlmanacTab): void => { if (game.state.started) facts.panel.setOpen(true, tab); };
   button.addEventListener('click', (e) => { if (!game.state.started) { e.stopImmediatePropagation(); } }, true);
   window.addEventListener('keydown', (e) => {

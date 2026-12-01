@@ -14,6 +14,7 @@ import { RETURN_STOPS, RETURN_ZONES } from '../../../../shared/returnPoints.ts';
 import type { BusStop, ZoneId } from '../../../../shared/types.ts';
 import type { BusTravel } from '../../bus/travel.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
+import { baseballLayout } from '../../landmarks/jackieRobinson.ts';
 
 export interface StadiumReturnService {
   /** Return points of a zone (its bus stops), nearest to the player first when it is the current zone. */
@@ -31,6 +32,7 @@ export function register(ctx: AppContext): void {
 
   // ------------------------------------------------------------------ beacons + map markers
   const beaconMat = new THREE.MeshBasicMaterial({ color: '#4fb4ff', transparent: true, opacity: 0.38, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
+  const gateMat = new THREE.MeshBasicMaterial({ color: '#ffd100', transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide, fog: false, toneMapped: false });
   const beaconGeo = new THREE.CylinderGeometry(0.9, 0.9, 60, 10, 1, true);
   beaconGeo.translate(0, 30, 0);
   const done = new Set<ZoneId>();
@@ -48,6 +50,21 @@ export function register(ctx: AppContext): void {
       game.ui.fullmap.markers.push({ id: `return:${s.id}`, zone, x: s.pos[0], z: s.pos[1], label: 'Bus to campus' });
     }
     scene.scene.add(group);
+    // Jackie Robinson Stadium: the two field entrances (gate + ramp at the end of each stand) get a gold pillar
+    // and a map marker, so the way INTO the ballpark is as findable as the way back to campus
+    if (zone === 'jrs') void fetch('./world/jrs-site.json').then((r) => (r.ok ? r.json() : null)).then((site: { home?: [number, number]; facing?: number } | null) => {
+      if (!site || !Array.isArray(site.home)) return;
+      const gates = new THREE.Group();
+      gates.name = 'field-gate-beacons';
+      for (const g of baseballLayout(site.home, site.facing).gates) {
+        const m = new THREE.Mesh(beaconGeo, gateMat);
+        m.position.set(g.pos[0], world.terrainAt(g.pos[0], g.pos[1]) + 3.2, g.pos[1]);
+        m.matrixAutoUpdate = false; m.updateMatrix();
+        gates.add(m);
+        game.ui.fullmap.markers.push({ id: `gate:jrs-${g.side}`, zone, x: g.pos[0], z: g.pos[1], label: 'Field entrance' });
+      }
+      scene.scene.add(gates);
+    }).catch(() => { /* no site file: the ballpark is not built either */ });
   });
   game.addSystem(() => { if (isReturnZone(game.state.zone)) beaconMat.opacity = 0.3 + 0.12 * Math.sin(performance.now() / 400); });
 

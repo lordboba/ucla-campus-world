@@ -87,6 +87,12 @@ export class PlayerController {
    * traversal feature outdoors; null elsewhere.
    */
   cameraOcclusion: ((tx: number, ty: number, tz: number, dx: number, dy: number, dz: number, len: number) => number) | null = null;
+  /**
+   * Doorways the camera must stay on the inner side of: point on the door, unit normal pointing INTO the room, half
+   * width (m). For interiors whose collider is open at the entrance door (the player leaves through it with E): the
+   * boom of a player who has just stepped in would otherwise end outside, looking at the back of the door.
+   */
+  cameraDoors: Array<{ x: number; z: number; nx: number; nz: number; half: number }> | null = null;
   /** The own avatar is hidden while the camera boom is squeezed shorter than this (m). Scenes with tight rooms may raise it (signature interiors: 1.5) and must restore it. */
   avatarHideDist = 1.0;
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
@@ -290,6 +296,16 @@ export class PlayerController {
     if (collider) {
       const hit = collider.segmentCast(t.x, t.z, t.x + ox * want, t.z + oz * want, t.y, t.y + sp * want);
       if (hit < 1) want = Math.max(0.6, want * hit - 0.35);
+    }
+    if (this.cameraDoors) {
+      for (const dr of this.cameraDoors) {
+        const inside = (t.x - dr.x) * dr.nx + (t.z - dr.z) * dr.nz, out = -(ox * dr.nx + oz * dr.nz);
+        if (inside <= 0 || out <= 1e-3) continue;               // the player is not in front of this door / the boom does not point at it
+        const lim = (inside - 0.35) / out;
+        if (lim >= want) continue;
+        const hx = t.x + ox * lim - dr.x, hz = t.z + oz * lim - dr.z;
+        if (Math.abs(hz * dr.nx - hx * dr.nz) <= dr.half) want = Math.max(0.6, lim);
+      }
     }
     const ground = this.cameraGround;
     if (ground) {
