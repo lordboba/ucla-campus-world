@@ -11,10 +11,18 @@
 import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
 import { GeomBuilder } from './geomBuilder.ts';
+import { landmarkRampRects } from './stairSkips.ts';
 import type { Terrain } from './terrain.ts';
 
 export interface Flight {
   line: XZ[]; bottomY: number; topY: number; steps: number; width: number; skip?: boolean;
+  /**
+   * Skipped at load (skipFlightsOnRamps), not in the published file: the ground texture still cuts the ground
+   * away inside this flight, so Stairs closes the hole with plain blocks: sunk PLUG_DROP below the flight's steps
+   * under the landmark's own ramps (out of sight), level with the ground in the strip beside them (no gap to
+   * look through). Not walked on.
+   */
+  plug?: boolean;
   sides?: { left?: { kind: string; dh: number }; right?: { kind: string; dh: number } };
 }
 interface Stair { id: string; name?: string; osm?: string[]; flights: Flight[]; materials?: Record<string, string> }
@@ -107,11 +115,16 @@ export function skipFlightsOnRamps(file: StairsFile, rects: ReadonlyArray<readon
           if (rects.some((r) => x >= r[0] && x <= r[1] && z >= r[2] && z <= r[3])) on++;
         }
       }
-      if (on >= share * (NS + 1) * (NL + 1)) { f.skip = true; skipped++; }
+      if (on >= share * (NS + 1) * (NL + 1)) { f.skip = true; f.plug = true; skipped++; }
     }
   }
   return skipped;
 }
+
+/** How far below a flight's own steps the blocks of a `plug` flight stay (m). */
+const PLUG_DROP = 0.8;
+/** A plug piece within this distance (m) of a landmark ramp counts as under the landmark (its side walls stand there). */
+const PLUG_MARGIN = 0.6;
 
 /** A flight reduced to what walking needs. */
 interface Ramp { ax: number; az: number; ux: number; uz: number; len: number; hw: number; y0: number; y1: number }
@@ -139,13 +152,14 @@ export class Stairs {
       return m ? new THREE.Color().setRGB(m[0], m[1], m[2], THREE.LinearSRGBColorSpace) : new THREE.Color(fallback);
     };
     const gb = new GeomBuilder();
+    const rects = landmarkRampRects(zone);
     let n = 0;
     const s = new Stairs(0);
     for (const st of file.stairs) {
       const tread = colour(st.materials?.tread, '#b9ad98');
       const wall = colour(st.materials?.cheek ?? st.materials?.wall, '#a59b8c');
       for (const fl of st.flights) {
-        if (fl.skip || fl.line.length < 2 || fl.steps < 1) continue;
+        if ((fl.skip && !fl.plug) || fl.line.length < 2 || fl.steps < 1) continue;
         const a = fl.line[0], b = fl.line[fl.line.length - 1];
         const dx = b[0] - a[0], dz = b[1] - a[1], len = Math.hypot(dx, dz);
         if (len < 0.2) continue;
@@ -158,11 +172,22 @@ export class Stairs {
           const t = k / 4;
           for (const side of [-1, 1]) low = Math.min(low, terrain.heightAt(a[0] + dx * t + nx * hw * side, a[1] + dz * t + nz * hw * side));
         }
-        const base = low - 0.6;
+        const base = low - 0.6 - (fl.plug ? PLUG_DROP : 0);
         for (let i = 0; i < N; i++) {
           const top = fl.bottomY + (i + 1) * (rise / N);
           const sMid = (i + 0.5) * run;
           const cx = a[0] + ux * sMid, cz = a[1] + uz * sMid;
+          if (fl.plug) {
+            // pieces <= 1 m wide across the flight: sunk under the landmark's ramps, at ground level beside them
+            const P = Math.max(1, Math.ceil(fl.width / 1)), pw = fl.width / P;
+            for (let k = 0; k < P; k++) {
+              const l = -hw + (k + 0.5) * pw, px = cx + nx * l, pz = cz + nz * l;
+              const under = rects.some((r) => px >= r[0] - PLUG_MARGIN && px <= r[1] + PLUG_MARGIN && pz >= r[2] - PLUG_MARGIN && pz <= r[3] + PLUG_MARGIN);
+              const pt = under ? top - PLUG_DROP : terrain.heightAt(px, pz);
+              gb.box(px, 0, pz, yaw, 0, (pt + base) / 2, 0, pw + 0.002, pt - base, run + 0.002, tread);
+            }
+            continue;
+          }
           gb.box(cx, 0, cz, yaw, 0, (top + base) / 2, 0, fl.width, top - base, run + 0.002, tread);
           // cheek walls where the flight has them: a 0.3 m wall stepping up 0.5 m above the treads;
           // elsewhere, where the ground beside the flight is 12 cm+ below the treads, a plain side
@@ -176,6 +201,7 @@ export class Stairs {
             gb.box(sx, 0, sz, yaw, 0, (top + up + base) / 2, 0, 0.3, top + up - base, run + 0.002, wall);
           }
         }
+        if (fl.plug) continue;
         s.addRamp({ ax: a[0], az: a[1], ux, uz, len, hw, y0: fl.bottomY, y1: fl.topY });
         n++;
       }
