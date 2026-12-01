@@ -14,5 +14,5 @@ bike prop kit + client/public/world/bike.json.
 - [x] luskin_conference_center built+exported (78fdee2); critique running -> data/arch/luskin_conference_center/critique.md, then fixes
 - [~] _parking.py generator + specs (agent running; log data/arch/parking/PROGRESS.md)
 - [x] bike kit + bike.json done (5a1fc5b)
-- [ ] critiques (Luskin, 2 parking structures)
+- [ ] critiques: Luskin + ONE parking structure only (owner policy 05:26: one round, 5 diffs, fixed; max 3 build rounds per asset; run tools/blender/check_assets.py after every export)
 - [ ] npm test / build, report to coordinator session_01DKpsxenDWJrj6qFTaynaF8 AND integration session session_01DKpsxdSvczpWcweAeBAPja (branch integration)
