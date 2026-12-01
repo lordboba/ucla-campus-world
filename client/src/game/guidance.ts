@@ -141,7 +141,7 @@ export class Guidance {
     }
     if (!sceneId.startsWith('exterior:')) return null; // bus ride etc.
     // a place outside every zone (Clark Library): there is nowhere to walk to — say how to get there
-    if (w.offCampus) return { text: `${w.label} is off campus — open the map (M) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
+    if (w.offCampus) return { text: `${w.label} is off campus — open the map (${(host.ui as { touch?: boolean }).touch ? 'Menu › Map' : 'M'}) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
     let g = outdoorGuide(w, s.pos[0], s.pos[2], s.zone, host.currentZone()?.busStops ?? []);
     if (w.zone === s.zone && !g.arrived) for (const fn of this.outdoorVia) { const v = fn(w, s.pos[0], s.pos[2]); if (v) { g = { text: v.text, x: v.x, y: 0, z: v.z, arrived: false }; break; } }
     // stand the marker on the ground there (the campus is hilly)

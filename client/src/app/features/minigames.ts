@@ -210,7 +210,7 @@ export async function register(ctx: AppContext): Promise<void> {
     },
     reward: (id) => {
       // ONE cosmetics system: the quests wardrobe (shared/quests/catalog.ts lists the mini-* rewards)
-      try { if (questsService(ctx)?.manager.grantReward(id)) toast(`New cosmetic: ${getReward(id)?.name ?? id} — Quests (J) › Wardrobe`, 4200); } catch { /* quests feature not there */ }
+      try { if (questsService(ctx)?.manager.grantReward(id)) toast(`New cosmetic: ${getReward(id)?.name ?? id} — ${game.ui.touch ? 'Activities › Quests' : 'Quests (J)'} › Wardrobe`, 4200); } catch { /* quests feature not there */ }
     },
     onExit: (result) => { finish(result); },
     leaderboard: board,

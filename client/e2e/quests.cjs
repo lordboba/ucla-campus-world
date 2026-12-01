@@ -431,7 +431,9 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await a.reload();
     await a.evaluate(() => window.__game.ready);
     await a.evaluate(() => window.__game.start('Perry', '#2774ae'));
-    await waitFor(async () => (await qs(a)).ready, 10000);
+    // the quests feature registers after the base game is ready: wait for its test API, then for its data (slow under software GL)
+    await waitFor(() => a.evaluate(() => !!window.__game.quests), 60000);
+    await waitFor(async () => (await qs(a)).ready, 60000);
     await sleep(1500);
     const st = await qs(a), after = pick(st);
     const stampsAfter = await a.evaluate(() => window.__game.facts.stampTotals().all.have);
