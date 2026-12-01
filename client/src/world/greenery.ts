@@ -59,6 +59,7 @@ export class Greenery {
   /** Graphics settings: trees further than this (beyond the fog) are not drawn at all. */
   maxDistance = Infinity;
   private bucketed: [number, number, number, number, number] = [Infinity, Infinity, NaN, NaN, NaN];
+  private touched = new Set<Bucket>();
 
   private constructor(file: TreeFile) {
     this.group.name = 'greenery';
@@ -157,13 +158,17 @@ export class Greenery {
     const last = this.bucketed;
     if (Math.hypot(px - last[0], pz - last[1]) < 1.5 && last[2] === this.lodScale && last[3] === this.minLod && last[4] === this.maxDistance) return;
     last[0] = px; last[1] = pz; last[2] = this.lodScale; last[3] = this.minLod; last[4] = this.maxDistance;
-    const touched = new Set<Bucket>();
-    for (const inst of this.instances) {
-      const d = Math.hypot(inst.x - px, inst.z - pz);
+    // (12,000 plants every 0.4 s while walking: no per-call Set, no Math.hypot — a builtin call that boxes its result)
+    const touched = this.touched, list = this.instances;
+    touched.clear();
+    for (let i = 0; i < list.length; i++) {
+      const inst = list[i], dx = inst.x - px, dz = inst.z - pz, d = Math.sqrt(dx * dx + dz * dz);
       inst.lod = d > this.maxDistance ? -1 : Math.max(this.minLod, treeLod(d, this.lodDist[inst.mi], this.lodScale));
-      for (const b of inst.bucket) if (!touched.has(b)) { touched.add(b); b.count = 0; }
+      const bs = inst.bucket;
+      for (let k = 0; k < bs.length; k++) { const b = bs[k]; if (!touched.has(b)) { touched.add(b); b.count = 0; } }
     }
-    for (const inst of this.instances) {
+    for (let i = 0; i < list.length; i++) {
+      const inst = list[i];
       const b = inst.bucket[inst.lod];
       if (!b) continue;
       for (const im of b.meshes) im.setMatrixAt(b.count, inst.matrix);
