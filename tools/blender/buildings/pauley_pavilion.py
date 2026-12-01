@@ -388,7 +388,9 @@ b.paving([(P[6][0] - 5.0, P[6][1] + 0.02), (P[6][0] - 0.02, P[6][1] + 0.02), (P[
 # tan leaning terracotta right behind the figure and leaning glass a few metres to the photo's left, i.e. the figure
 # stands in front of a terracotta flank beside the entrance glass. Which flank and the exact offsets are an ESTIMATE:
 # west flank, 4.5 m west of the vestibule, 4.5 m in front of the wall, facing north across Bruin Walk.
-SX, SY = P[3][0] - 4.5, P[4][1] + 4.5
+# UPDATE: OpenStreetMap maps the statue itself (node/8039231557 'John R. Wooden', artwork_type=statue, bronze) at
+# game x -223.5, z 10.3 on the north plaza, east of the vestibule. That mapped position replaces the estimate.
+SX, SY = -223.5, -10.3
 HEAD = 0.0                    # compass heading the figure faces (north)
 FIG_H = 2.44                  # 8 ft (Wikipedia / UCLA Newsroom)
 PL_H = 0.9                    # plinth height (ESTIMATE)
@@ -558,7 +560,7 @@ sk.manifest_extras(
     apron=[[round(x, 2), round(-y, 2)] for x, y in apron],
     entrances=ENTRANCES,
     statue=[dict(name='John Wooden statue', x=round(SX, 2), z=round(-SY, 2), y=PL_H, height=FIG_H, facing=[round(fwd[0], 3), round(-fwd[1], 3)], heading=HEAD,
-                 sculptor='Blair Buswell', year=2012, basis='north plaza, beside the north entrance (UCLA Newsroom); exact spot ESTIMATED')],
+                 sculptor='Blair Buswell', year=2012, basis='position from OpenStreetMap node/8039231557; facing and plinth size ESTIMATED')],
 )
 for e in ENTRANCES:
     print('entrance', e)
