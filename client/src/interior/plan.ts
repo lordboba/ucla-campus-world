@@ -48,6 +48,8 @@ export interface DoorSlot {
   index: number;
   /** Door centre on the corridor wall, local coordinates. */
   x: number; z: number;
+  /** Signature interiors: where the player stands in front of the door (leaving the room puts them here, facing yaw). */
+  out?: { x: number; y: number; z: number; yaw: number };
 }
 
 export interface FloorPlan {
@@ -75,6 +77,8 @@ export interface ExitDoor {
   entranceIndex: number;
   /** Door centre on the lobby's west wall. */
   x: number; z: number;
+  /** Signature interiors: where the player appears when entering through this door. */
+  spawn?: { x: number; y: number; z: number; yaw: number };
 }
 
 export interface InteriorPlan {
@@ -88,8 +92,11 @@ export interface InteriorPlan {
   exits: ExitDoor[];
   corridorWidth: number;
   classroomCount: number;
-  /** Always true: shown in the lobby and in the README. */
-  procedural: true;
+  /** True for generated interiors; false for hand-authored signature interiors (interior/signature/). */
+  procedural: boolean;
+  /** Signature interiors: registry key, and Building.entrances index → exits index. */
+  signature?: string;
+  entranceMap?: number[];
 }
 
 export type PlanBuilding = Pick<Building, 'id' | 'name' | 'kind' | 'footprint' | 'levels' | 'entrances'>;
@@ -231,6 +238,8 @@ export function generateInterior(building: PlanBuilding, classrooms: readonly Cl
 
 /** The lobby door used for a given building entrance (several entrances can share one door). */
 export function exitForEntrance(plan: InteriorPlan, entranceIndex: number): ExitDoor {
+  const mapped = plan.entranceMap?.[entranceIndex];
+  if (mapped !== undefined && plan.exits[mapped]) return plan.exits[mapped];
   const n = plan.exits.length;
   return plan.exits[((entranceIndex % n) + n) % n];
 }
