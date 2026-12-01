@@ -1,0 +1,221 @@
+{
+  "building": "UCLA Meyer and Renee Luskin Conference Center",
+  "key": "luskin",
+  "osmId": "way/407528998",
+  "footprintNote": "client/public/world/ucla.json Building.id way/407528998 (name 'Luskin Conference Center', no code). Bounding box x -199.3..-125.2 (~74 m) by z 144.4..231.3 (~87 m). The east face has a recess about 22 m wide (x -147.4..-125.6) and 36 m long (z 169.6..205.5) that holds the only mapped entrance at [-143.3, 187.3]; read with the 'luskin-ready' photo, this recess is the gated, brick-walled entry forecourt. OSM gives height 10 m / 3 levels, which is almost certainly too low: the 2012 UCLA Magazine article planned a seven-story building, the 2016 articles count 254 guest rooms, and the 2012 sketch shows a 4-5 storey block. Treat the height as unverified.",
+  "sources": [
+    {"url": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens", "title": "UCLA Newsroom: UCLA Meyer and Renee Luskin Conference Center opens (Oct 7, 2016)", "usedFor": "opening date, 25,000 sq ft conference space, 254 guest rooms, restaurant, 125-car underground parking, 'grand ballroom' with a stage, ribbon-cutting and panel photos"},
+    {"url": "https://newsroom.ucla.edu/stories/old-school-photography-technique-showcases-royce-hall-in-uclas-newest-building", "title": "UCLA Newsroom: Old-school photography technique on display in UCLA's newest building (Oct 13, 2016)", "usedFor": "Royce Hall ambrotype (18 ft x 6 ft, three panels) behind the lobby reception desk; about 60 artworks in the public lobby and second level; photo of the reception desk"},
+    {"url": "https://newsroom.ucla.edu/stories/new-luskin-conference-center-showcases-ucla-and-its-celebrated-artists", "title": "UCLA Newsroom: New conference center showcases UCLA and its celebrated artists (Oct 13, 2016)", "usedFor": "art collection (about 400 pieces in total, nearly 60 by UCLA alumni/faculty), shown on the first two levels, which are open to the public; Ehrlich 7-ft 'Powell' slide mosaic; photo of a corridor wall with art"},
+    {"url": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability", "title": "UCLA Newsroom: New UCLA Luskin conference center shines as a showplace for sustainability (Feb 8, 2017)", "usedFor": "windows in the lobby and meeting rooms, FSC wood veneer in the lobby, insulated glass, 92% recycled structural steel, local brick, Plateia wine kegs, place settings without linens and bowls carved from Himalayan salt; photos of the wood-panelled stair wall and a table setting"},
+    {"url": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-sustainability", "title": "UCLA Magazine: Beauty and the Bellwether (Jan 2017, with June 2017 update)", "usedFor": "LEED Platinum awarded June 2017; first major conference 'Earth Now, Earth 2050' in October 2016; exterior photo"},
+    {"url": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-symposium", "title": "UCLA Magazine: A Conference Center Could Be Coming Soon (Apr 2012)", "usedFor": "the 2012 plan (seven stories, built on the Parking Structure 6 site at the north end of Westwood Plaza, $152M cost, $40M Luskin gift); Hornberger + Worstell pencil sketch of the courtyard"},
+    {"url": "https://newsroom.ucla.edu/stories/plateias-sommelier-is-an-expert-in-wine-and-service", "title": "UCLA Newsroom: Sommelier at UCLA's Plateia (Feb 18, 2020)", "usedFor": "Plateia is a Mediterranean-inspired restaurant in the center, with wine in steel kegs; three interior photos of the Plateia dining room"},
+    {"url": "https://newsroom.ucla.edu/magazine/ucla-for-life-meyer-luskin", "title": "UCLA Magazine: UCLA for Life: Meyer Luskin (Apr 2026)", "usedFor": "the center is still in use in 2026 with food service (chef Jeromy Sung, the Luskin Burger)"},
+    {"url": "https://newsroom.ucla.edu/stories/claims-against-approval-process-242540", "title": "UCLA Newsroom op-ed (Jan 10, 2013)", "usedFor": "the site is Lot 6, at the centre of campus"},
+    {"url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=University_of_California,_Los_Angeles", "title": "Wikipedia: University of California, Los Angeles (extract)", "usedFor": "only confirms that UCLA Hospitality runs the center as one of two on-campus hotels; there is no dedicated Wikipedia article"}
+  ],
+  "facts": [
+    {"claim": "The center has been open since August 2016; the official grand opening and ribbon-cutting were in the week of October 7, 2016.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens"},
+    {"claim": "It has 25,000 square feet of conference space, 254 guest rooms, a restaurant and underground parking for 125 vehicles.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens"},
+    {"claim": "Opening panels were held on a stage in the center's 'grand ballroom'.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens"},
+    {"claim": "An 18 ft x 6 ft ambrotype of Royce Hall by Luther Gerlach, in three panels, hangs behind the reception desk in the lobby. The much smaller 27 x 9 in original hangs in one of the conference rooms.", "sourceUrl": "https://newsroom.ucla.edu/stories/old-school-photography-technique-showcases-royce-hall-in-uclas-newest-building"},
+    {"claim": "Nearly 60 pieces of fine art hang throughout the public lobby and second level. The first two levels are open to the public.", "sourceUrl": "https://newsroom.ucla.edu/stories/new-luskin-conference-center-showcases-ucla-and-its-celebrated-artists"},
+    {"claim": "The collection includes about 400 unique pieces, among them Richard Ehrlich's 'Powell', a 7-foot-wide mosaic of Powell Library made from about 3,000 art slides.", "sourceUrl": "https://newsroom.ucla.edu/stories/new-luskin-conference-center-showcases-ucla-and-its-celebrated-artists"},
+    {"claim": "Windows dominate the lobby and meeting rooms. The lobby windows use insulated glass.", "sourceUrl": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability"},
+    {"claim": "The wood veneer in the lobby area is FSC-certified.", "sourceUrl": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability"},
+    {"claim": "About 92 percent of the structural steel frame is recycled content. The exterior walls are mostly locally made brick, chosen to echo Royce Hall and Powell Library.", "sourceUrl": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability"},
+    {"claim": "Plateia restaurant serves California wine on tap from kegs. Its place settings use reusable mats instead of linens, and its bowls are carved from Himalayan salt.", "sourceUrl": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability"},
+    {"claim": "Plateia is described as a Mediterranean-inspired, California-fresh restaurant in the Luskin Conference Center.", "sourceUrl": "https://newsroom.ucla.edu/stories/plateias-sommelier-is-an-expert-in-wine-and-service"},
+    {"claim": "The building received LEED Platinum certification in June 2017.", "sourceUrl": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-sustainability"},
+    {"claim": "The first major conference held there was 'Earth Now, Earth 2050' in October 2016.", "sourceUrl": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-sustainability"},
+    {"claim": "The 2012 plan was a seven-story center on the Parking Structure 6 site at the north end of Westwood Plaza, with 25,000 sq ft of meeting space, 250 guest rooms and 125 underground parking spaces, costing an estimated $152 million ($40 million from Meyer and Renee Luskin). The courtyard sketch is credited to Hornberger + Worstell.", "sourceUrl": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-symposium"},
+    {"claim": "UCLA Hospitality runs two on-campus hotels: the UCLA Guest House and the Meyer and Renee Luskin Conference Center.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=University_of_California,_Los_Angeles"}
+  ],
+  "floors": [
+    {
+      "level": 1,
+      "label": "Ground / lobby level (public)",
+      "spaces": [
+        {
+          "name": "Entry forecourt",
+          "purpose": "Gated pedestrian approach from the east side into the lobby",
+          "connectsTo": ["Lobby and reception"],
+          "approxSizeM": {"w": 22, "d": 36, "h": null},
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Open rectangular recess in the east face of the footprint. A straight concrete path with red brick borders leads to a tall black metal gate.",
+          "ceiling": "Open sky. A flat, thin steel canopy is cantilevered over the inner doors.",
+          "floor": "Light grey concrete paving edged with bands of red brick laid lengthwise",
+          "walls": "Low limestone-coloured walls with red brick bands. One carries the incised wording 'MEYER & RENEE / LUSKIN / CONFERENCE / CENTER'. Behind them are a beige stone facade, tall dark-framed windows and red brick.",
+          "columnsArches": "None seen",
+          "windows": "Tall glazed openings above the entry, seen from outside",
+          "lighting": "Night photo shows downlights under the canopy and an uplit sign wall",
+          "furniture": "Planting beds of drought-tolerant plants on both sides",
+          "colours": ["#d9c7a6", "#a8553f", "#c9c4bb", "#2b2b2b"],
+          "notableFeatures": "Engraved name wall; black steel gate; brick-bordered walk",
+          "photoRefs": [
+            {"file": "data/raw/interiors/luskin/img_ready.jpg", "licence": "UCLA Newsroom photo (UCLA, all rights reserved; reference only)", "author": "UCLA (newsroom.ucla.edu, opening story)", "whatItShows": "Daytime view of the entry: gate, name wall, brick-bordered path, canopy, glazed upper facade"},
+            {"file": "data/raw/interiors/luskin/img_ribbon.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Reed Hutchinson/UCLA", "whatItShows": "Night view of the same entry with the lit sign wall during the ribbon-cutting"}
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Lobby and reception",
+          "purpose": "Arrival, check-in and public art display",
+          "connectsTo": ["Entry forecourt", "Feature stair to second level", "Plateia restaurant", "Ballroom / meeting rooms (location unknown)"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Unknown overall. The reception wall is a straight wall about 6-7 m long, wide enough for the 18-ft (5.5 m) Royce Hall triptych with margin.",
+          "ceiling": "Not seen in the reception photo. The stair photo shows a tall space, at least two storeys where the stair rises.",
+          "floor": "Pale cream stone or porcelain at the reception desk",
+          "walls": "Behind reception: cream limestone-like stone in horizontal courses with a split, rippled face. Elsewhere: FSC wood veneer panels in honey-blonde, set in a grid of long horizontal boards with fine reveals (stair photo).",
+          "columnsArches": "None seen",
+          "windows": "Published: windows dominate the lobby. The stair photo shows tall mullioned windows casting vertical bars of sunlight onto the wood wall.",
+          "lighting": "Abundant daylight. A strip light picks out the ambrotype.",
+          "furniture": "Reception is two pairs of free-standing wooden desk pods in a warm mid-brown veneer with pale granite tops. The pair at each end is taller (check-in stations); the lower inner pods hold stacked key cards or brochures.",
+          "colours": ["#e6dccb", "#a06a3a", "#c9a46a", "#d8d2c4", "#2a2a2a"],
+          "notableFeatures": "The Royce Hall ambrotype (18 ft x 6 ft, three panels, sepia and black) above the reception desks; artworks hung throughout",
+          "photoRefs": [
+            {"file": "data/raw/interiors/luskin/img_royce.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Reed Hutchinson/UCLA", "whatItShows": "Reception desk with two staff, the Royce Hall triptych above, the rippled cream stone wall and the pale floor"},
+            {"file": "data/raw/interiors/luskin/img_shades.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Jamie Kripke/UCLA", "whatItShows": "Tall honey-coloured wood-veneer wall with sunlight bars from the window mullions, and a stair with glass balustrade and stainless handrails"}
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Feature stair",
+          "purpose": "Public vertical circulation from the lobby to the second level, where the art and meeting rooms are",
+          "connectsTo": ["Lobby and reception", "Second-level public/meeting corridor"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Straight run rising along a tall wood-veneer wall",
+          "ceiling": "Double height or more (estimate)",
+          "floor": "Not seen",
+          "walls": "Honey-blonde wood veneer in long horizontal boards",
+          "columnsArches": "None",
+          "windows": "Large windows opposite (inferred from the shadows)",
+          "lighting": "Daylight",
+          "furniture": "None",
+          "colours": ["#c9a46a", "#8a6a3e", "#b8c0c0"],
+          "notableFeatures": "Frameless glass balustrade with brushed stainless-steel top rails and handrails; sunlight bars across the wood",
+          "photoRefs": [
+            {"file": "data/raw/interiors/luskin/img_shades.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Jamie Kripke/UCLA", "whatItShows": "The stair and wood wall"}
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Plateia restaurant",
+          "purpose": "Mediterranean-inspired restaurant and bar (published); wine on tap",
+          "connectsTo": ["Lobby and reception (assumed)", "Private dining room at the far end"],
+          "approxSizeM": {"w": 12, "d": 20, "h": 4.5},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Long rectangular hall seen down its long axis. A central communal high-top table runs most of its length. A glass-doored private room sits at the far end.",
+          "ceiling": "White flat central band with linear air diffusers. Along both long sides are stepped wood-slat soffits/coffers in warm brown, and a dark wood-batten panel runs down the middle edge. Track spotlights sit along the soffits.",
+          "floor": "Carpet in dark slate grey-green with wavy, sand-coloured flowing lines, like water ripples",
+          "walls": "Long side walls hold upholstered banquettes in tan/camel. Above them are large timber-framed window bays filled with art glass, or backlit panels, in vertical streaks of blue, teal, green and gold. There are cream stone-clad pilasters between the bays, and the end wall is warm beige.",
+          "columnsArches": "Square cream stone-clad piers between the window bays (about 0.8 m, estimate)",
+          "windows": "Window bays in a 3x3 grid of panes on each side, filled with streaked blue-green art glass, or film/backlit panels (not determined)",
+          "lighting": "A cluster of tall cylindrical glass-and-metal lantern pendants hangs over the communal table. A long rectangular white linear pendant hangs in the private room. Recessed downlights and track spots.",
+          "furniture": "Long dark-wood communal high-top with black leather bar stools. Smaller dark-wood two- and four-tops with wooden chairs along the banquettes. Cobalt-blue tumblers, grey woven place mats with no tablecloths, olive-oil cruets.",
+          "colours": ["#3a3f3c", "#c8a46e", "#b9874f", "#2f2a26", "#1f4fbf", "#3fa6b8", "#e8e2d4", "#5a3e2a"],
+          "notableFeatures": "Cobalt-blue glassware on bare dark tables; the long communal table; streaked blue/teal art-glass window bays; mountain landscape painting (blue and orange) on the end wall of the private room; wine on tap",
+          "photoRefs": [
+            {"file": "data/raw/interiors/luskin/img_calash1.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Felicia Caldwell/UCLA", "whatItShows": "Full view of the Plateia dining hall down its long axis"},
+            {"file": "data/raw/interiors/luskin/img_calash2.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Felicia Caldwell/UCLA", "whatItShows": "Same view, slightly wider, showing the side corridor opening at right"},
+            {"file": "data/raw/interiors/luskin/img_calash3.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Felicia Caldwell/UCLA", "whatItShows": "Same view, different crop"},
+            {"file": "data/raw/interiors/luskin/img_table.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Jamie Kripke/UCLA", "whatItShows": "Round dark table with grey woven mats, cobalt glasses, a salt-block caddy and black leather chairs"}
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": "unknown (1 or 2)",
+      "label": "Meeting level",
+      "spaces": [
+        {
+          "name": "Grand ballroom (reported by others as 'Centennial Ballroom'; that name NOT verified)",
+          "purpose": "Largest event room; held the opening panels on a stage",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Unknown. Event photos show only a raised stage area.",
+          "ceiling": "Not visible; dark above the stage",
+          "floor": "The stage is black (event riser, probably temporary)",
+          "walls": "During the event, blue-lit UCLA backdrop drapes; the permanent finishes were not visible",
+          "columnsArches": "Unknown",
+          "windows": "Unknown for this room (published: windows dominate the meeting rooms in general)",
+          "lighting": "Theatrical blue wash during the event",
+          "furniture": "Event setup: cream lounge armchairs and small side tables",
+          "colours": ["#1e5bd8", "#111111", "#d8d2c0"],
+          "notableFeatures": "None verifiable",
+          "photoRefs": [
+            {"file": "data/raw/interiors/luskin/img_ghez.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "UCLA (opening story)", "whatItShows": "Opening panel on a stage with a blue UCLA backdrop"},
+            {"file": "data/raw/interiors/luskin/img_barreto.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "UCLA (opening story)", "whatItShows": "Second opening panel on the same stage"}
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Public second-level corridor / gallery",
+          "purpose": "Circulation to the meeting rooms; hangs part of the art collection",
+          "connectsTo": ["Feature stair"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Unknown",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Large-format panels in pale warm beige, possibly porcelain or stone, with thin horizontal joints and wall-washer lighting",
+          "columnsArches": "Unknown",
+          "windows": "Unknown",
+          "lighting": "Picture lighting",
+          "furniture": "Unknown",
+          "colours": ["#e3d3bb"],
+          "notableFeatures": "Richard Ehrlich's 'Powell', a 7-ft-wide mosaic of 35mm slides showing Powell Library",
+          "photoRefs": [
+            {"file": "data/raw/interiors/luskin/img_052.jpg", "licence": "UCLA Newsroom photo (reference only)", "author": "Reed Hutchinson/UCLA", "whatItShows": "Ehrlich with 'Powell' on a pale beige panelled wall"}
+          ],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": "upper",
+      "label": "Guest room floors",
+      "spaces": [
+        {
+          "name": "Guest rooms (254 in total)",
+          "purpose": "Overnight rooms for UCLA-affiliated visitors",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "No interior information found",
+          "ceiling": "Unknown", "floor": "Unknown", "walls": "Unknown", "columnsArches": "Unknown", "windows": "Unknown", "lighting": "Unknown", "furniture": "Unknown",
+          "colours": [],
+          "notableFeatures": "None verifiable",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "circulation": "Visitors enter on the east side through a gated, brick-walled forecourt (the recess in the OSM footprint, entrance at [-143.3, 187.3]) into a daylit lobby. A two-desk-pair reception sits against a cream stone wall under the Royce Hall ambrotype. A straight feature stair with a glass balustrade runs along a tall wood-veneer wall to the public second level, where art and meeting rooms are. The first two levels are public; the guest floors are above. Where Plateia, the ballroom and the guest-room cores sit in plan was not found.",
+  "signatureMoments": [
+    "The 18 ft x 6 ft sepia ambrotype of Royce Hall, in three panels, above the wooden reception pods on a rippled cream stone wall",
+    "Tall honey-blonde wood-veneer wall striped with bars of sunlight beside the glass-balustrade stair",
+    "Plateia: long dark communal high-top under clustered glass lantern pendants, flanked by tan banquettes and blue/teal streaked art-glass window bays",
+    "Cobalt-blue glassware on bare dark tables with grey woven mats (no tablecloths)",
+    "Wavy sand-on-slate carpet in Plateia",
+    "Gated entry forecourt with the incised 'MEYER & RENEE LUSKIN CONFERENCE CENTER' wall and red-brick-edged path",
+    "Art from UCLA alumni and faculty hung throughout the public levels, including the slide-mosaic 'Powell'"
+  ],
+  "unknowns": [
+    "No Wikipedia article exists for the building. Wikimedia Commons searches (file and category namespaces) found no photos of the center, so every photo used is UCLA Newsroom copyright and is for reference only, not for redistribution.",
+    "The official site luskinconferencecenter.ucla.edu (floor plans, room names and capacities) was blocked by the network proxy.",
+    "The name 'Centennial Ballroom' could not be verified; UCLA sources call it only the 'grand ballroom'. Its size, capacity, ceiling and finishes are unknown.",
+    "No meeting-room names, counts or capacities were found beyond the total of 25,000 sq ft.",
+    "Which floor each space is on: the lobby is on level 1, but which floor Plateia and the ballroom are on is not stated.",
+    "Storey count and height: OSM says 3 levels / 10 m; the 2012 plan said seven stories. The as-built storey count was not found.",
+    "Architect of record: the 2012 sketch is credited to Hornberger + Worstell, but the as-built architect is not confirmed by any fetched source.",
+    "Nothing at all about the guest-room interiors or corridors.",
+    "Whether Plateia's blue-streaked window bays are art glass, printed film or backlit panels."
+  ]
+}
