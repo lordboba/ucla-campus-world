@@ -249,7 +249,7 @@ export function register(ctx: AppContext): void {
       const sp = Math.min(1.4, hs / BEAR.GALLOP);
       const fovT = reduced ? 0 : sp * 12 + (bs.dashT > 0 ? 6 : 0);
       fx.fovAdd += (fovT - fx.fovAdd) * k(4);
-      fx.distScale += (1.25 + 0.3 * Math.min(1, sp) - fx.distScale) * k(3);
+      fx.distScale += (1.12 + 0.26 * Math.min(1, sp) - fx.distScale) * k(3);
       const fwdX = -Math.sin(bs.yaw), fwdZ = -Math.cos(bs.yaw), la = reduced ? 0 : Math.min(1.6, hs * 0.08);
       fx.lookX += (fwdX * la - fx.lookX) * k(4); fx.lookZ += (fwdZ * la - fx.lookZ) * k(4);
       fx.lookY += (0.85 - fx.lookY) * k(6);
@@ -272,6 +272,15 @@ export function register(ctx: AppContext): void {
   // ------------------------------------------------------------------ bear stops
   let stops: Stop[] = [];
   const pads = new THREE.Group(); pads.name = 'mount:stops';
+  /** Bear-stop prompts are for summoning: shown on foot only (C gets off anywhere). */
+  let stopPrompts = false;
+  const syncStopPrompts = (): void => {
+    const want = stops.length > 0 && !machine.active && !!exterior();
+    if (want === stopPrompts) return;
+    stopPrompts = want;
+    game.interactions.removeByOwner(STOP_OWNER);
+    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: 'Ride the mini Bruin Bear (C)', owner: STOP_OWNER, data: st });
+  };
   const buildStops = (zone: ZoneId): void => {
     if (zone !== 'ucla') return;
     const z = game.zoneData(zone);
@@ -299,13 +308,13 @@ export function register(ctx: AppContext): void {
     for (const st of list) { const p = { x: st.x, z: st.z }; sc?.collider.resolveCircle(p, 1.3, ctx.world(zone).groundAt(p.x, p.z, Infinity)); st.x = p.x; st.z = p.z; }
     stops = list;
     pads.clear();
-    game.interactions.removeByOwner(STOP_OWNER);
     for (const st of stops) {
       const m = makeStopPad();
       m.position.set(st.x, ctx.world(zone).groundAt(st.x, st.z, Infinity) + 0.06, st.z);
       pads.add(m);
-      game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: 'Ride the mini Bruin Bear (C)', owner: STOP_OWNER, data: st });
     }
+    stopPrompts = false; game.interactions.removeByOwner(STOP_OWNER);
+    syncStopPrompts();
   };
   game.bus.on('interact', (ev) => {
     if (ev.target.kind !== 'bearStop') return;
@@ -322,7 +331,7 @@ export function register(ctx: AppContext): void {
     } else {
       // indoors / bus / tunnels: no pads and no bear-stop prompts (interiors have their own coordinates)
       fxGroup.removeFromParent(); pads.removeFromParent();
-      game.interactions.removeByOwner(STOP_OWNER); stops = [];
+      game.interactions.removeByOwner(STOP_OWNER); stops = []; stopPrompts = false;
     }
   };
   game.bus.on('scene:changed', () => { stops = []; parent(); });
@@ -338,6 +347,7 @@ export function register(ctx: AppContext): void {
   function frame(dt: number): void {
     const e = env();
     if (s.started) onMachine(machine.update(dt, e));
+    syncStopPrompts();
     roar = Math.max(0, roar - dt * 1.4);
     // ---- local bear + rider
     const b = machine.blend, active = machine.active;
@@ -476,8 +486,9 @@ export function register(ctx: AppContext): void {
     chip.style.display = riding || machine.phase === 'queued' ? 'block' : 'none';
     if (machine.phase === 'queued') chip.textContent = '🐻 Bear on its way — land to hop on';
     else if (riding) {
-      const cd = bs.dashCd > 0 ? `dash ${bs.dashCd.toFixed(1)}s` : 'F dash';
-      chip.textContent = `🐻 ${Math.round(bs.groundSpeed * 3.6)} km/h · Shift gallop · Space pounce · ${cd} · C get off`;
+      const kmh = Math.round(bs.groundSpeed * 3.6);
+      if (touchBox) chip.textContent = `🐻 ${kmh} km/h · ${bs.dashCd > 0 ? `dash ${bs.dashCd.toFixed(1)}s` : 'dash ready'}`;
+      else chip.textContent = `🐻 ${kmh} km/h · Shift gallop · Space pounce · ${bs.dashCd > 0 ? `dash ${bs.dashCd.toFixed(1)}s` : 'F dash'} · C get off`;
     }
     if (bearBtn) bearBtn.classList.toggle('on', machine.active || machine.phase === 'queued');
     if (dashBtn) { dashBtn.style.display = machine.riding ? '' : 'none'; dashBtn.classList.toggle('cd', bs.dashCd > 0); }
