@@ -325,7 +325,7 @@ export class LifeCrowd {
       case 'fromClass': return coreShare(hour, wd) * (0.1 + 1.5 * classOutWave(hour, wd)) * rainK;
       case 'stroll': return coreShare(hour, wd) * 0.55 * rainK;
       case 'hill': return hillShare(hour, wd) * (0.35 + 0.9 * mealRush(hour).amount) * (clock.phase === 'move-in' ? 1.4 : 1);
-      case 'medical': return 0.25 + 0.45 * coreShare(hour, wd);
+      case 'medical': return 0.08 + 0.6 * coreShare(hour, wd);   // hospitals never sleep, but nights are quiet
       case 'skate': return coreShare(hour, wd) * 0.7 * (1 - clock.rain);
       case 'cart': return wd === 0 || wd === 6 ? 0 : 0.6 * daylight(hour);
       case 'ra': return hour >= 19 && hour < 23.5 ? 0.8 : 0;
