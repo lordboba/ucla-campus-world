@@ -15,7 +15,7 @@ import sitekit as sk
 
 sk.define_site_materials()
 sk.smooth('stones', 'brick_buff', 'concrete', 'waterfall')
-sk.translucent('water', 0.42)
+sk.translucent('water', 0.3)
 materials.define('cobbles', texture=sk._pebbles(seed=35, size=512, tile=2.0, n=150, rmin=0.09, rvar=0.08, tones=[
     (0.72, 0.45, 0.24), (0.62, 0.36, 0.20), (0.78, 0.56, 0.33), (0.55, 0.40, 0.28), (0.68, 0.50, 0.36),
     (0.80, 0.66, 0.48), (0.50, 0.30, 0.18), (0.70, 0.60, 0.50)]), tile=(1.5, 1.5), rough=0.4, nstrength=1.4)
@@ -63,16 +63,16 @@ for k in range(SEG):
 # loose pale boulders standing out of the sheet (the bed itself is mortared cobbles: the texture)
 rng = random.Random(7)
 stones = []
-for _ in range(48):
+for _ in range(30):
     a = rng.uniform(0, 2 * math.pi)
     t = rng.uniform(0.05, 0.9)
     x, y, z = bed_point(a, t)
-    r = rng.uniform(0.16, 0.3)
+    r = rng.uniform(0.2, 0.34)
     stones.append(dict(type='ELLIPSOID', co=(x, y, z), r=r,
                        size=(rng.uniform(1.0, 1.5), rng.uniform(0.75, 1.0), rng.uniform(0.4, 0.55)),
                        rot=(0, 0, rng.uniform(0, math.pi)), stiff=8.0))
 sk.organic(B, stones, 'stones', res=0.05, threshold=0.6, ratio=0.3)
-materials.define('stones', texture=sk._noise_tex((0.78, 0.70, 0.58), 0.15, 10, 37), tile=(0.6, 0.6), rough=0.35)
+materials.define('stones', texture=sk._noise_tex((0.72, 0.62, 0.48), 0.2, 10, 37), tile=(0.6, 0.6), rough=0.35)
 
 # --- the well: a water curtain down a round shaft --------------------------------------------------
 sk.lathe(B, WELL[0], WELL[1], [(WELL_R + 0.12, WELL_LIP + 0.04), (WELL_R, WELL_LIP - 0.03), (WELL_R, WELL_DEPTH)],

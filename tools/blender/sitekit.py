@@ -287,7 +287,7 @@ def _lawn(seed=41, size=512):
 def _water(seed=51, size=256):
     def make():
         n = textures.vnoise(size, size, 16, 16, 4, seed)
-        col = np.array((0.30, 0.36, 0.34))[None, None, :] * (0.85 + 0.3 * n)[..., None]
+        col = np.array((0.42, 0.40, 0.33))[None, None, :] * (0.85 + 0.3 * n)[..., None]
         return {'color': col, 'normal': textures.normal_from_height(n, 4.0)}
     return make
 
