@@ -57,10 +57,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const okA = await visible(a, want), okB = await visible(b, want);
     let detail = { a: sa, b: sb, aSees: (await st(a)).counts.remoteVisible, bSees: (await st(b)).counts.remoteVisible };
     if (want === 1 && okA) {
-      await sleep(800);
-      const rp = await a.evaluate(() => { const g = window.__game.game.remotes.group.children.find((c) => c.visible); return g ? [g.position.x, g.position.y, g.position.z] : null; });
-      const bp = (await st(b)).position;
-      detail.posError = rp ? +Math.hypot(rp[0] - bp.x, rp[1] - bp.y, rp[2] - bp.z).toFixed(2) : null;
+      // goSpace() is a jump inside one interior: the server (relocation rules) ignores it until enough time has passed
+      // to have walked it, and a standing client re-sends its state only once a second - so the remote avatar
+      // arrives a moment later. Poll instead of sampling once.
+      let bp = (await st(b)).position;
+      await waitFor(async () => {
+        const rp = await a.evaluate(() => { const g = window.__game.game.remotes.group.children.find((c) => c.visible); return g ? [g.position.x, g.position.y, g.position.z] : null; });
+        bp = (await st(b)).position;
+        detail.posError = rp ? +Math.hypot(rp[0] - bp.x, rp[1] - bp.y, rp[2] - bp.z).toFixed(2) : null;
+        return detail.posError !== null && detail.posError < 1.5;
+      }, 8000);
       if (sa === sb) {
         await a.evaluate(([x, z]) => { const p = window.__game.game.state.pos; window.__game.look(Math.atan2(-(x - p[0]), -(z - p[2])), 0.1, 5); }, [bp.x, bp.z]);
         await sleep(900);

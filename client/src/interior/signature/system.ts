@@ -54,6 +54,8 @@ export class SignatureSupport {
   private noteShown = false;
   private walking: SignatureScene | null = null;
   private demoRegistered = false;
+  /** Where the player stood on the previous frame of the active signature scene. */
+  private last: { scene: SignatureScene; x: number; z: number; y: number } | null = null;
   private savedHide: number | null = null;
 
   constructor(private host: InteriorHost, private data: InteriorData) {
@@ -83,15 +85,31 @@ export class SignatureSupport {
       this.savedHide ??= p.avatarHideDist;
       p.avatarHideDist = SIG_AVATAR_HIDE;
     }
-    const g = cur.groundAt(p.position.x, p.position.z);
+    // Follow the floor along this frame's move in short pieces: at low frame rates one frame can cross two seating
+    // tiers or risers, and judged in one go the next floor "within a step" would be the hall underneath the balcony.
+    const x = p.position.x, z = p.position.z, feet = p.position.y, last = this.last;
+    let y = feet;
+    if (last && last.scene === cur) {
+      const dx = x - last.x, dz = z - last.z, d = Math.hypot(dx, dz);
+      if (d > 0.25 && d < 4) { // longer = a teleport (floor picker, leaving a room): judged at the new place only
+        y = Math.max(feet, last.y);
+        const n = Math.ceil(d / 0.25);
+        for (let i = 1; i < n; i++) {
+          const h = cur.world.surfaces.ground(last.x + (dx * i) / n, last.z + (dz * i) / n, y)?.h;
+          if (h !== undefined) y = Math.max(h, Math.min(y, feet)); // up by steps; down only as far as the player already is
+        }
+      }
+    }
+    const g = cur.world.surfaces.ground(x, z, y)?.h ?? feet;
     p.groundY = g;
     // a step up (riser, seating tier, stage edge): stand on it in the same frame instead of one frame later, so the
     // feet are never drawn (or sent to the server) inside the floor at low frame rates
     if (p.position.y < g) { p.position.y = g; p.avatar.group.position.y = g; host.state.pos[1] = g; }
+    if (last) { last.scene = cur; last.x = x; last.z = z; last.y = p.position.y; } else this.last = { scene: cur, x, z, y: p.position.y };
   }
 
   private stopWalking(): void {
-    this.walking = null;
+    this.walking = null; this.last = null;
     if (this.savedHide !== null) { this.host.player.avatarHideDist = this.savedHide; this.savedHide = null; }
   }
 
