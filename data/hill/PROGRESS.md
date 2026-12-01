@@ -6,13 +6,13 @@ client/src/dorms/, client/src/dining/ (new), tools dorm pipeline, world/dorms.js
 ## Status
 - [x] Part 1 research dossier (data/hill/refs/*.json) — dining (11 venues), housing (hall-types, 24 buildings, reslife)
 - [x] Baseline perf (client/e2e/hill-perf.cjs, scripts/dorm-gen-bench.ts -> data/hill/perf-baseline.*)
-- [ ] Dorm realism (subagent in progress: client/src/dorms + tests/dorms)
+- [x] Dorm realism (subagent; 5 commits)
 - [x] Dining module + provider + dorm foyer hook + tests + check:interiors gate (tools/src/dining*.ts -> world/dining.json)
-- [ ] Dining realism pass per venue (ceiling heights, palettes), exterior venue signs
-- [ ] Optimisation
-- [ ] Tests / check:interiors extension
-- [ ] Playwright walkthrough + screenshots + review
-- [ ] Messages to gameplay + coordinating sessions
+- [x] Dining realism pass per venue, exterior venue signs
+- [x] Optimisation (typed-array bake, furniture x-bands; data/hill/perf-summary.md)
+- [x] Tests / check:interiors extension
+- [x] Playwright walkthrough + ONE combined review (1 blocker, 3 major fixed)
+- [x] Slices 1-3 sent to integration + coordinating sessions
 
 ## Notes
 - Interiors plug in via InteriorSystem.providers (see client/src/interior/dormProvider.ts).
