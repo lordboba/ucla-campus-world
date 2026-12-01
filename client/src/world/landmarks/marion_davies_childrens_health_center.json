@@ -1,0 +1,10 @@
+{
+  "slug": "marion_davies_childrens_health_center",
+  "name": "Marion Davies Children's Health Center",
+  "zone": "ucla",
+  "buildingId": "way/44669492",
+  "url": "models/marion_davies_childrens_health_center.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 1572, "glb_mb": 0.21}
+}

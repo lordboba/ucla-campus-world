@@ -12,3 +12,8 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Ostin Music Center B | ostin_music_center_b | way/1026506158 | done | 2.3k | 0.08 | glazed NW corner + white blade racks, red plank boxes, braced south opening; 2 photos |
 | Ronald Reagan UCLA Medical Center | ronald_reagan_medical_center | relation/2389785 | done (critique fixed) | 15671 | 0.57 | 3 rounds + critique round; lidar heights; 5 Commons photos; supersedes procgen ronald_reagan_ucla_medical_center |
 | Jules Stein Eye Institute | jules_stein_eye_institute | way/422876579 | done | 12498 | 0.42 | peristyle + rose marble from 1 Commons photo; lidar roof 16.3; south podium deck; colonnade assumed on all sides |
+| Center for Health Sciences | center_for_health_sciences | relation/331542 | done r2 | 16655 | 0.44 | Becket brick/pier/louvre skin, lidar blocks (mk_chs) |
+| UCLA School of Dentistry | school_of_dentistry | way/230758455 | done r2 | 2690 | 0.14 | photos x2 |
+| Clinical Research (Dentistry Clinics) | clinical_research | way/964822668 | done r1 | 2268 | 0.12 | |
+| School of Public Health | school_of_public_health | way/230758451 | done r1 | 8558 | 0.16 | ribbon windows |
+| Factor Health Sciences Bldg | factor_health_sciences_building | way/184480980 | done r1 | 1910 | 0.08 | |
