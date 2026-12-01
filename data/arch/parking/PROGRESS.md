@@ -14,6 +14,10 @@ Owner session: parking generator (tools/blender/buildings/_parking.py + parking_
 - transportation.ucla.edu: blocked (curl 000).
 
 ## Status
-- [ ] inventory.json / notes.json
-- [ ] _parking.py generator
-- [ ] specs + builds + exports
+- [x] inventory.json (merge_inventory.py) / inventory_osm.json (build_inventory.py) / refs/notes.json
+- [x] _parking.py generator (3 rounds on P8 + P2)
+- [x] exported + draco + check_assets ok: parking_1, 2, 3, 8, 9, dd, rc
+- Not modelled (reasons in inventory.json): Parking E, way/422876529 (PS 18?), Westwood Village garages, P32, Courtside, P5, P4/P7 (underground), pavilions.
+- Export command: scratchpad exp.sh -> barch build ... --export --ao-size 2048 --ao-samples 48; node tools/blender/draco_glb.cjs; python3 tools/blender/check_assets.py <slugs>
+- Known game issue: footprint colliders use ucla.json heights (P8 21.8, P2 27.1, P9 33.5, P1 21.3, P3 14.6, DD 10, RC 8)
+  which are above the real LiDAR roofs, so the roof walk records only work once those heights are lowered to the roof heights.
