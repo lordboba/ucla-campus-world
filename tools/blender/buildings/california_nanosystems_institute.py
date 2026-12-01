@@ -188,3 +188,6 @@ mk.plaza(b, [(135.3, -352.0), (142.0, -352.0), (142.0, -300.0), (135.3, -300.0)]
 b.ramp(84.0, 111.0, -357.0, -296.4, 'x', 84.0, DECK, 111.0, DECK)   # the court deck
 
 print(b.summary())
+
+# courtyard open to the sky: tell the game collider (modernkit.manifest_extra)
+mk.manifest_extra(b, holes=mk.osm_holes(b))
