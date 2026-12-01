@@ -11,7 +11,7 @@
 import type { Building, Passage, PassageForm, PassageMouth, PassagePiece, Polyline, XZ, Zone, ZoneId } from '../../shared/types.ts';
 import type { OsmData, OsmWay } from './osm-fetch.ts';
 import { centroid, ensureCCW, ensureCW, pointInRing, project, r1, roundPt } from './osm-geo.ts';
-import { area, bufferLine, inside, intersect, subtract, type Poly, type Ring } from './polyclip.ts';
+import { area, bufferLine, inside, intersect, subtract, type Poly, type Ring } from '../../shared/polyclip.ts';
 
 export interface UnderpassOverride {
   id: string; name: string; osmIds: string[]; structure: string;
@@ -33,6 +33,9 @@ export function parseLength(v: string | undefined): number | undefined {
 
 export function passageKind(t: Record<string, string>): Passage['kind'] | 'covered' | undefined {
   if (!t.highway || t.area === 'yes') return undefined;
+  // only openings at street level: a covered bridge / skyway (bridge, layer > 0, level > 0) or an underground way
+  // (layer < 0, tunnel=yes) is not a gap in the ground storey
+  if ((t.bridge && t.bridge !== 'no') || Number(t.layer) > 0 || Number(t.layer) < 0 || Number(t.level) > 0 || t.tunnel === 'yes') return undefined;
   if (t.tunnel === 'building_passage' || t.covered === 'building_passage') return 'passage';
   if (t.covered === 'arcade' || t.covered === 'colonnade' || t.covered === 'yes' || t.arcade) return 'covered';
   return undefined;
@@ -155,6 +158,7 @@ export function buildPassages(zoneId: ZoneId, data: OsmData, zone: Pick<Zone, 'o
     // a covered walk is an arcade only when the outline swallowed it (mostly inside); a free-standing canopy is not
     if (!hits.length || (kind === 'arcade' && inLen < 0.5 * total)) continue;
     const mouths: PassageMouth[] = [];
+    const strips: { ring: XZ[]; centre: XZ[] }[] = [];
     const ids: string[] = [];
     let clearance = Infinity, clearanceSource: Passage['clearanceSource'] = 'default';
     for (const { b, runs } of hits) {
@@ -164,6 +168,7 @@ export function buildPassages(zoneId: ZoneId, data: OsmData, zone: Pick<Zone, 'o
       if (cl.clearance < clearance) { clearance = cl.clearance; clearanceSource = cl.src; }
       for (const r of runs) {
         const strip = bufferLine(r.pts as [number, number][], width) as Ring;
+        strips.push({ ring: strip.map((q) => roundPt(q as XZ)), centre: r.pts.map(roundPt) });
         const list = cutsOf.get(b.id) ?? [];
         list.push({ strip, clearance: cl.clearance });
         cutsOf.set(b.id, list);
@@ -180,7 +185,7 @@ export function buildPassages(zoneId: ZoneId, data: OsmData, zone: Pick<Zone, 'o
     if (!ids.length) continue;
     passages.push({
       id: `way/${w.id}`, zone: zoneId, kind, osmIds: [`way/${w.id}`], ...(w.tags.name ? { name: w.tags.name } : {}), highway: w.tags.highway,
-      buildingIds: ids, line: line.map(roundPt), width: r1(width), widthSource, clearance: r1(clearance), clearanceSource, mouths,
+      buildingIds: ids, line: line.map(roundPt), width: r1(width), widthSource, clearance: r1(clearance), clearanceSource, mouths, strips,
       ...(ids.some((id) => modelled.has(id)) ? { modelled: ids.filter((id) => modelled.has(id)) } : {}),
       source: kind === 'passage' ? `OSM ${w.tags.tunnel === 'building_passage' ? 'tunnel' : 'covered'}=building_passage` : `OSM covered=${w.tags.covered ?? 'arcade'} inside the building outline`,
     });

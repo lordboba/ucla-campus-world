@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { area, bufferLine, clip, inside, intersect, subtract, type Ring } from './polyclip.ts';
+import { area, bufferLine, clip, inside, intersect, subtract, type Ring } from '../../shared/polyclip.ts';
 
 const sq = (x: number, y: number, w: number, h = w): Ring => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
 const A = (rs: Ring[]) => rs.reduce((s, r) => s + Math.abs(area(r)), 0);
