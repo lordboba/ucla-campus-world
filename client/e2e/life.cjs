@@ -8,7 +8,7 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 const Q = process.argv[2] || 'phone';
 const SHOTS = path.join(__dirname, '..', '.shots', 'life'); fs.mkdirSync(SHOTS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PLACES = { bruinwalk: [-60, 8, Math.PI / 2], cos: [150, 262, 0.6], royce: [168, -150, 0], hill: [-575, 40, Math.PI / 2], med: [40, 520, Math.PI], booths: [-71, 5, 0] };
+const PLACES = { bruinwalk: [-60, 8, Math.PI / 2], cos: [150, 262, 0.6], royce: [168, -150, 0], hill: [-575, 40, Math.PI / 2], med: [-112, 575, Math.PI / 2], booths: [-71, 5, 0] };
 const HOURS = [8.85, 12.5, 18.2, 23];
 (async () => {
   const want = (process.argv[3] || Object.keys(PLACES).join(',')).split(',');
