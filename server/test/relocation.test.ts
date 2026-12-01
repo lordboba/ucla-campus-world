@@ -2,6 +2,7 @@
 // a bus ride between real stops, through a building's door, within reach of the last outdoor position, or as an
 // explicit (rate limited, credit-excluded) teleport. No network; the last test reads the published world files.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -142,5 +143,10 @@ test('published world: real stops and entrances are found (ucla, rosebowl, jrs)'
   assert.equal(atBuilding(w, 'ucla', 'way/422876626', powellDoor[0], powellDoor[1], 45), true);
 
   assert.ok(powell.entrances.length > 0 && powell.bbox[0] < powell.bbox[1]);
+  // court doors (courtyards.json) are entrances too: the client lets a player leave into the court, and some court
+  // doors are farther than doorM from every mapped entrance (School of Law west court: 64 m)
+  const courts = JSON.parse(readFileSync(path.join(dir, 'courtyards.json'), 'utf8')).courtyards as { id: string; doors: { buildingId: string; pos: [number, number] }[] }[];
+  const lawDoor = courts.find((c) => c.id === 'law-west-court')!.doors[0]!;
+  assert.equal(atBuilding(w, 'ucla', lawDoor.buildingId, lawDoor.pos[0], lawDoor.pos[1], 5), true);
   assert.equal(w.building('ucla', 'tunnels'), null);
 });
