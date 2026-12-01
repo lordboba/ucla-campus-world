@@ -23,4 +23,5 @@ an.bridge(b, [((48.7, 316.0), (48.7, 310.2)), ((66.0, 306.9), (65.8, 316.0))], d
           bay=2.6)
 prism(b.B, P, deck - 0.8, deck - 0.79, an.STONE, top=False, bottom=True)
 b.flat_roof(P, roof, mat='flatroof')
+mk.parapet_ring(b.B, P, roof, 0.5, 0.3, an.BRICK, an.STONE, 0.15)   # coping against the halls' taller walls
 print(b.summary())
