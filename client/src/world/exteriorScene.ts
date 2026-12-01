@@ -587,10 +587,9 @@ export class ExteriorScene implements GameScene {
 
   private rebuildBuildings(): void {
     const skip = this.hiddenBuildings();
-    this.scene.remove(this.buildingMeshes.group);
-    this.buildingMeshes.dispose();
-    this.buildingMeshes = buildBuildingMeshes(this.zone, skip, this.terrain);
-    this.scene.add(this.buildingMeshes.group);
+    // only the 256 m chunks whose buildings changed are extruded again (three features replace three buildings at
+    // start-up: 3 of 69 chunks instead of all 1,454 buildings a second time)
+    this.buildingMeshes.setSkip(skip);
     this.rebuildDoorMeshes(skip);
     this.stats.chunks = this.buildingMeshes.chunkCount; this.stats.triangles = this.buildingMeshes.triangles;
   }
