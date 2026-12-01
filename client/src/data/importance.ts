@@ -38,7 +38,23 @@ export function extendImportance(extra: { signature?: Iterable<string>; landmark
 export function importanceCtx(): ImportanceCtx { return ctx; }
 /** True once the world files were installed (false: built-in registries only). */
 export function importanceInstalled(): boolean { return installed; }
-export function importanceOf(b: ImportanceBuilding): Importance { return buildingImportance(b, ctx); }
+/**
+ * The rule for one building, remembered per building object for the installed context: start-up asks ~314,000
+ * times for 1,454 buildings (door collection, directory, stamp filters, labels ...). An entry is only used while
+ * the context is the same object and every building field the rule reads is unchanged (entrances are appended and
+ * buildings renamed after loading), so the answer is always what buildingImportance() would return now.
+ * The returned object is shared: read it, do not change it.
+ */
+interface Memo { ctx: ImportanceCtx; imp: Importance; kind: string | undefined; name: string | undefined; doors: number; outline: number; minHeight: number | undefined; id: string }
+const memo = new WeakMap<ImportanceBuilding, Memo>();
+export function importanceOf(b: ImportanceBuilding): Importance {
+  const doors = b.entrances?.length ?? 0, outline = b.footprint === undefined ? -1 : b.footprint.length;
+  const m = memo.get(b);
+  if (m && m.ctx === ctx && m.id === b.id && m.kind === b.kind && m.name === b.name && m.doors === doors && m.outline === outline && m.minHeight === b.minHeight) return m.imp;
+  const imp = buildingImportance(b, ctx);
+  memo.set(b, { ctx, imp, kind: b.kind, name: b.name, doors, outline, minHeight: b.minHeight, id: b.id });
+  return imp;
+}
 export function importanceSummary(buildings: ReadonlyArray<ImportanceBuilding>): ImportanceSummary { return summarizeImportance(buildings, ctx); }
 /** Called after every install / extend. Returns the unsubscribe function. */
 export function onImportanceChanged(fn: () => void): () => void { listeners.add(fn); return () => listeners.delete(fn); }
