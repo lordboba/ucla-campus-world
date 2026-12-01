@@ -61,3 +61,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Geffen Hall north block | geffen_hall_2 | relation/12978307#2 | done | 2073 | 0.10 | lidar 13.5 on upper grade |
 | Engineering V | engineering_v | way/422876660 | done | 5061 | 0.21 | 1 photo (S entry: louvre screen between brick piers); brick wings estimated; lidar 22.8/19.0 + SW deck; 2 rounds; no procgen override (params/engineering_v only) |
 | Moore Hall | moore_hall | way/422876599 | done | 14048 | 0.58 | Romanesque kit (no mullions, corbel table as texture for budget); placement verified vs Wikidata |
+| Boelter Hall | boelter_hall | relation/6287582 | done | 8537 | 0.36 | 3 photos (E court front x2, entrance); ring of wings round open courtyard (lidar); E court level +12 m; W balcony frame second-hand; 2 rounds; supersedes procgen overrides/boelter_hall |
