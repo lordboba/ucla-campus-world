@@ -14,6 +14,7 @@ import { makeBuildingLocator, TunnelNav } from './nav.ts';
 import { FOG_COLOR, LightPool, SteamPuffs, TunnelRenderer, type ClusterView } from './render.ts';
 import { exitName, tunnelDisclaimer, TunnelSignage } from './signage.ts';
 import { buildClusters, ClusterStreamer, type Cluster } from './stream.ts';
+import { requireJson } from '../data/json.ts';
 
 /** The part of InteractionSystem (client/src/player/interaction.ts) the scene uses. */
 export interface TunnelInteractionHost {
@@ -409,7 +410,5 @@ function titleCase(s: string): string {
 
 /** Fetch world/tunnels.json relative to the page (same convention as world/loader.ts). */
 export async function loadTunnelFile(baseUrl = './'): Promise<TunnelFile> {
-  const res = await fetch(`${baseUrl}world/tunnels.json`);
-  if (!res.ok) throw new Error(`tunnels: world/tunnels.json -> HTTP ${res.status}`);
-  return (await res.json()) as TunnelFile;
+  return requireJson<TunnelFile>(`${baseUrl}world/tunnels.json`); // shared with the other readers of the file (data/json.ts)
 }

@@ -41,6 +41,7 @@ import type { AppContext } from '../context.ts';
 import { discoverQuietly } from './interiorsPlus.ts';
 import { questsService } from './quests.ts';
 import { TUNNELS_INTERIOR, tunnelsService } from './tunnels.ts';
+import { loadJson } from '../../data/json.ts';
 
 const OWNER = 'minigames';
 const ARENA_ID = 'arena:free-throw';
@@ -140,7 +141,7 @@ export async function register(ctx: AppContext): Promise<void> {
   let files: Awaited<ReturnType<typeof loadFactsData>> | null = null;
   const filesReady = loadFactsData('world/').then((f) => { files = f; }, () => { /* hunts report it */ });
   let jrsSite: (BallparkSite & { home: XZ; facing: number; centerField?: XZ }) | null = null;
-  const siteReady = fetch('./world/jrs-site.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.home)) jrsSite = j; }, () => { /* derby reports it */ });
+  const siteReady = loadJson<BallparkSite & { home: XZ; facing: number; centerField?: XZ }>('world/jrs-site.json').then((j) => { if (j && Array.isArray(j.home)) jrsSite = j; }, () => { /* derby reports it */ });
 
   // ------------------------------------------------------------------ styles: hide the game HUD while a minigame owns the camera
   const style = document.createElement('style');

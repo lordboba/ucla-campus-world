@@ -12,6 +12,7 @@ import type { CollisionGrid } from './collision.ts';
 import { coveredGroundAt } from './covered.ts';
 import { gltfLoader } from './landmarks.ts';
 import type { Terrain } from './terrain.ts';
+import { loadJson, requireJson } from '../data/json.ts';
 
 export interface TreeFile {
   models: string[];
@@ -69,14 +70,14 @@ export class Greenery {
    * `opts.density`: share of the plants kept (graphics settings; decided per plant by a stable hash of its index).
    */
   static async load(zone: string, terrain: Terrain, collider?: CollisionGrid, opts: { kind?: 'trees' | 'shrubs'; density?: number; lodScale?: number; minLod?: number } = {}): Promise<Greenery | null> {
-    const res = await fetch(`world/${zone}.${opts.kind ?? 'trees'}.json`, { cache: 'no-cache' });
-    if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
-    const file = (await res.json()) as TreeFile;
+    const shared = await loadJson<TreeFile>(`world/${zone}.${opts.kind ?? 'trees'}.json`);
+    if (!shared) return null;
+    const file: TreeFile = { ...shared }; // the parsed file is shared (data/json.ts): the filtered list below is this layer's own
     // (plants the lidar saw on a lid do not stand on the street below it: world/covered.ts)
     file.trees = file.trees.filter((t) => !coveredGroundAt(zone, t[0], t[1]));
     const density = opts.density ?? 1;
     if (density < 1) file.trees = file.trees.filter((_t, i) => (Math.imul(i + 1, 0x9e3779b1) >>> 0) / 4294967296 < density);
-    const manifest = (await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json()) as Manifest;
+    const manifest = await requireJson<Manifest>('models/greenery/manifest.json');
     const g = new Greenery(file);
     if (opts.lodScale !== undefined) g.lodScale = opts.lodScale;
     if (opts.minLod !== undefined) g.minLod = opts.minLod;

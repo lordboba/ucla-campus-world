@@ -27,6 +27,7 @@ import { HURRIED, LIFE_BUDGETS, LifeCrowd, type CrowdClock, type Npc } from './c
 import { buildPlaces, type PlaceData, type Places } from './places.ts';
 import { laTime, termPhase, type TermPhase } from './schedule.ts';
 import { LifeView } from './view.ts';
+import { requireJson } from '../data/json.ts';
 
 const ZONE: ZoneId = 'ucla';
 const OWNER = 'campus-life';
@@ -55,7 +56,7 @@ export async function register(ctx: AppContext): Promise<void> {
 
   const loadData = async (): Promise<void> => {
     if (data) return;
-    const get = async <T>(f: string): Promise<T> => (await (await fetch(`world/${f}`)).json()) as T;
+    const get = <T>(f: string): Promise<T> => requireJson<T>(`world/${f}`); // shared with the other readers (data/json.ts)
     const [c, d] = await Promise.all([get<{ classrooms: PlaceData['classrooms'] }>('classrooms.json'), get<{ dorms: PlaceData['dorms'] }>('dorms.json')]);
     data = { classrooms: c.classrooms, dorms: d.dorms };
   };

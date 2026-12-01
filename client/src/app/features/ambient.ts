@@ -29,6 +29,7 @@ import { poisService } from './pois.ts';
 import { questsService } from './quests.ts';
 import { skyService } from './sky.ts';
 import { tunnelsService } from './tunnels.ts';
+import { loadJson } from '../../data/json.ts';
 
 /** yaw: three.js heading (forward = (-sin yaw, -cos yaw) in x/z). */
 export interface AmbientBus { x: number; y: number; z: number; yaw: number; atStop: boolean }
@@ -94,9 +95,8 @@ export async function register(ctx: AppContext): Promise<void> {
     if (treesOf.has(id)) return treesOf.get(id) ?? undefined;
     let out: XZ[] | null = null;
     try {
-      const res = await fetch(`world/${id}.trees.json`);
-      if (res.ok) {
-        const file = (await res.json()) as { trees?: number[][] };
+      const file = await loadJson<{ trees?: number[][] }>(`world/${id}.trees.json`);
+      if (file) {
         const b = world.zone.bounds, inside = (file.trees ?? []).filter((t) => t[0] > b.minX && t[0] < b.maxX && t[1] > b.minZ && t[1] < b.maxZ);
         const stride = Math.max(1, Math.ceil(inside.length / TREE_CAP));
         out = [];

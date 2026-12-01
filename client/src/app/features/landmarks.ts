@@ -40,6 +40,7 @@ import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 import { landmarkList, type LandmarkEntry } from './interiorsPlus.ts';
 import { skyService } from './sky.ts';
 import { terrainService } from './terrain.ts';
+import { loadJson } from '../../data/json.ts';
 
 /** How a model's surfaceAt is offered to walkers: 'ground' = steps / stands / plinths, 'roof' = only from above. */
 type SurfaceKind = 'ground' | 'roof' | 'none';
@@ -125,8 +126,8 @@ const ringCentre = (ring: ReadonlyArray<XZ>): { c: XZ; r: number } => {
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game, campus, gameplay } = ctx;
-  const poiFile = await fetch('./world/pois.json').then((r) => (r.ok ? (r.json() as Promise<PoiFile>) : null)).catch(() => null);
-  const jrsSite = await fetch('./world/jrs-site.json').then((r) => (r.ok ? (r.json() as Promise<JrsSite>) : null)).catch(() => null);
+  const poiFile = await loadJson<PoiFile>('world/pois.json');
+  const jrsSite = await loadJson<JrsSite>('world/jrs-site.json');
   const pois: Poi[] = poiFile?.pois ?? [];
   if (!poiFile) console.warn('[landmarks] world/pois.json is not available — outdoor landmarks use their built-in geometry');
 

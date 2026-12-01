@@ -13,6 +13,7 @@ import type { XZ } from '../../../shared/types.ts';
 import { GeomBuilder } from './geomBuilder.ts';
 import { landmarkRampRects } from './stairSkips.ts';
 import type { Terrain } from './terrain.ts';
+import { loadJson } from '../data/json.ts';
 
 export interface Flight {
   line: XZ[]; bottomY: number; topY: number; steps: number; width: number; skip?: boolean;
@@ -146,7 +147,7 @@ export class Stairs {
       if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
       file = (await res.json()) as StairsFile;
     }
-    const man = await fetch('textures/floors/manifest.json', { cache: 'no-cache' }).then((r) => r.json()).catch(() => null);
+    const man = await loadJson<{ materials?: Record<string, { meanAlbedoLinear?: number[] }> }>('textures/floors/manifest.json');
     const colour = (id: string | undefined, fallback: string): THREE.Color => {
       const m = id && man?.materials?.[id]?.meanAlbedoLinear;
       return m ? new THREE.Color().setRGB(m[0], m[1], m[2], THREE.LinearSRGBColorSpace) : new THREE.Color(fallback);

@@ -9,6 +9,7 @@ import {
   type Importance, type ImportanceBuilding, type ImportanceCtx, type ImportanceInput, type ImportanceSummary,
 } from '../../../shared/importance.ts';
 import type { ClassroomFile, DormFile, FactFile, PoiFile, TunnelFile, Zone, ZoneId } from '../../../shared/types.ts';
+import { loadJson } from './json.ts';
 
 let input: ImportanceInput = {};
 let ctx: ImportanceCtx = importanceContext(input);
@@ -53,13 +54,7 @@ export function importanceInputFromFiles(files: {
   };
 }
 
-async function fetchJson<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url);
-    if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
-    return (await res.json()) as T;
-  } catch { return null; }
-}
+const fetchJson = loadJson; // shared with every other reader of these files (data/json.ts)
 
 /** Fetch the files the rule reads besides the zone + classroom list (already loaded by the caller) and install it. */
 export async function loadImportance(ucla: Pick<Zone, 'buildings'>, classrooms: ClassroomFile | null, base = 'world/'): Promise<ImportanceCtx> {

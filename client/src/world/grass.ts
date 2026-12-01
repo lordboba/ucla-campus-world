@@ -17,6 +17,7 @@ import { COVERED_GLSL, coveredUniforms } from './covered.ts';
 import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
 import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
 import type { Terrain } from './terrain.ts';
+import { requireJson } from '../data/json.ts';
 
 /** Carpet radius (m) round the player; it fades out over the last quarter. */
 const RADIUS = 60;
@@ -101,7 +102,7 @@ export class Grass {
     const classes = groundClasses(terrain);
     if (!g || !classes || terrain.flat) return null;
     const zone = terrain.meta?.zone ?? '';
-    const manifest = await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json();
+    const manifest = await requireJson<{ surfaces?: unknown }>('models/greenery/manifest.json');
     const surfaces = manifest.surfaces as Record<string, SurfaceSpec> | undefined;
     if (!surfaces?.lawn) return null;
     const loader = new THREE.TextureLoader();
