@@ -9,6 +9,8 @@ export class Input {
   /** When false (start screen, chat focused, map open) all gameplay input reads as neutral. */
   enabled = false;
   locked = false;
+  /** While true mouse / touch look is ignored (a radial wheel is open and steers with the pointer). */
+  lookFrozen = false;
   private keys = new Set<string>();
   private pressed = new Set<Action>();
   private lookX = 0; private lookY = 0; private zoom = 0;
@@ -39,7 +41,7 @@ export class Input {
     });
     on(window, 'mouseup', () => { this.dragging = false; });
     on(window, 'mousemove', (e: MouseEvent) => {
-      if (!this.enabled || !(this.locked || this.dragging)) return;
+      if (!this.enabled || this.lookFrozen || !(this.locked || this.dragging)) return;
       this.lookX += e.movementX; this.lookY += e.movementY;
     });
     on(canvas, 'wheel', (e: WheelEvent) => { if (this.enabled) { this.zoom += Math.sign(e.deltaY); e.preventDefault(); } }, { passive: false });
@@ -62,7 +64,7 @@ export class Input {
 
   // ---- touch controls feed these ----
   setMove(x: number, y: number, run = false): void { this.touchX = x; this.touchY = y; this.touchRun = run; }
-  addLook(dx: number, dy: number): void { if (this.enabled) { this.lookX += dx; this.lookY += dy; } }
+  addLook(dx: number, dy: number): void { if (this.enabled && !this.lookFrozen) { this.lookX += dx; this.lookY += dy; } }
   press(a: Action): void { if (this.enabled) this.pressed.add(a); }
 
   // ---- read by the controller ----

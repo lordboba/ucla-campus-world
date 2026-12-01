@@ -133,6 +133,19 @@ export const SOCIAL_CSS = `
   .so-photo-shutter { width: 46px; height: 46px; }
 }
 
+/* ---------- social panel (quick chat, people, look / photo shortcuts) ---------- */
+.so-panel { position: fixed; right: 10px; top: 56px; z-index: 28; width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 72px); overflow-y: auto; pointer-events: auto;
+  background: var(--so-panel); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+.so-panel h3 { margin: 8px 2px 6px; font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--so-gold); }
+.so-panel h3:first-child { margin-top: 0; }
+.so-panel-head { display: flex; align-items: center; justify-content: space-between; }
+.so-panel-head b { font-size: 15px; }
+.so-panel-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.so-panel-row .so-btn { min-height: 36px; padding: 6px 11px; font-size: 12.5px; }
+.so-panel .so-friends { width: auto; background: none; border: none; padding: 0; }
+.so-panel .so-friends h3 { display: none; }
+.so-panel-note { font-size: 11px; opacity: 0.7; margin: 6px 2px 0; }
+
 /* ---------- friends list ---------- */
 .so-friends { width: min(320px, calc(100vw - 16px)); background: var(--so-panel); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 8px; }
 .so-friends h3 { margin: 2px 6px 6px; font-size: 13px; color: var(--so-gold); }

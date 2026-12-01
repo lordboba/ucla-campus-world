@@ -29,6 +29,8 @@ export interface QuestUiOptions {
   extras?: () => BoardExtras;
   /** Opens the stamp book of the facts module; when given, the Campus Explorer card gets a button. */
   onOpenStampBook?: () => void;
+  /** Opens the character look editor of the social feature; when given, the wardrobe gets a "Character look" button (one wardrobe: earned cosmetics here, colours / outfit there). */
+  onOpenLook?: () => void;
   /** Touch layout (moves the undo toast above the touch controls). Default: coarse pointer media query. */
   touch?: boolean;
 }
@@ -397,6 +399,7 @@ export class QuestUi {
     panel.replaceChildren(
       this.header('Wardrobe', { back: true }),
       h('div', { class: 'qs-sub', text: `${w.owned} of ${w.total} cosmetics earned. Titles, trails, line colours, accessories and stamp pages only: nothing here changes what you can do.` }),
+      this.opts.onOpenLook ? h('div', { class: 'qs-sub' }, h('button', { class: 'qs-btn qs-small', type: 'button', 'data-fk': 'look', onclick: () => { this.close(); this.opts.onOpenLook?.(); } }, 'Character look: colours, outfit, hats…')) : null,
       body,
     );
   }

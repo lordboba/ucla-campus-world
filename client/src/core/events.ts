@@ -7,6 +7,7 @@ import type { Interactable } from '../player/interaction.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import type { QualitySettings } from '../perf/settings.ts';
 import type { QuestBusEvents } from '../quests/events.ts';
+import type { S2CSocial } from '../../../shared/social.ts';
 
 export type NetStatus = 'offline' | 'connecting' | 'online';
 
@@ -48,6 +49,8 @@ export interface GameEvents extends QuestBusEvents {
   'waypoint:changed': { waypoint: Waypoint | null };
   'ui:toast': { text: string; ms?: number };
   'ui:map': { open: boolean };
+  /** A modal panel started / stopped blocking gameplay input (Game.blockInput: 'menu', 'map', 'almanac', 'quests', 'chat' ...). */
+  'ui:panel': { reason: string; open: boolean };
   /** UI asks the net layer to send a chat line. */
   'chat:send': { text: string };
   'net:status': { status: NetStatus };
@@ -58,6 +61,8 @@ export interface GameEvents extends QuestBusEvents {
   'net:chat': { id: string; name: string; text: string; ts: number };
   'net:game': { game: NetGameState; event?: 'round-start' | 'round-won' | 'round-timeout' };
   'net:error': { message: string };
+  /** A social frame from the server (emote / ping / appearance / sit / state / denied); app/features/social.ts consumes it. */
+  'net:social': { msg: S2CSocial };
   /** Server weather report (all zones), on join and whenever it changes. Also stored in AppContext.weather. */
   'net:weather': { weather: Weather[] };
   /** Graphics settings changed (Game.applyQuality); the exterior layer, fog range and rain budget already follow them. */

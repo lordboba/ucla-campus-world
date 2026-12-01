@@ -317,6 +317,7 @@ export interface TerrainFile {
 
 import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';
 import type { C2SQuest, S2CQuest } from './quests/protocol.ts';
+import type { C2SSocial, S2CSocial } from './social.ts';
 
 // ---------------- network protocol (JSON text frames over WebSocket, path /ws) ----------------
 export interface PlayerState {
@@ -345,7 +346,8 @@ export type C2S =
   | { t: 'chat'; text: string }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
   | { t: 'ping'; ts: number }
-  | C2SQuest;                             // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
+  | C2SQuest                              // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
+  | C2SSocial;                            // emotes, quick-chat pings, appearance, sitting (shared/social.ts)
 export type S2C =
   | { t: 'welcome'; id: string; players: PlayerState[]; game: GameState; serverTime: number }
   | { t: 'joined'; player: PlayerState }
@@ -357,7 +359,8 @@ export type S2C =
   | { t: 'pong'; ts: number; serverTime: number }
   | { t: 'error'; message: string }
   | S2CWeather                            // live weather, on join and on change (shared/protocol-ext.ts)
-  | S2CQuest;                             // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
+  | S2CQuest                              // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
+  | S2CSocial;                            // emotes, quick-chat pings, appearance, sitting (shared/social.ts)
 
 export const SERVER_PORT = 8787;
 export const WS_PATH = '/ws';

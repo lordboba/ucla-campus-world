@@ -4,6 +4,7 @@ import { isC2SQuestType } from '../../shared/quests/protocol.ts';
 import type { PlayerState, S2C, ZoneId } from '../../shared/types.ts';
 import { ClassRush, type GameOptions } from './game.ts';
 import { QuestServer, fixtureActivityConfigs, type ActivityConfigs, type LobbyOptions } from './quests/index.ts';
+import { SocialService, isC2SSocialType } from './social/index.ts';
 import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S } from './validation.ts';
 
 export interface Transport {
@@ -40,6 +41,8 @@ export class Hub {
   readonly game: ClassRush;
   /** Opt-in quests: Class Rush opt-in policy, Tag / Hide-and-Seek lobbies, solo leaderboards. */
   readonly quests: QuestServer;
+  /** Emotes, quick-chat pings, appearance and seats (server/src/social): validated, rate limited relay. */
+  readonly social: SocialService;
   private readonly now: () => number;
   private readonly maxPlayers: number;
   private readonly conns = new Set<Conn>();
@@ -71,6 +74,12 @@ export class Hub {
       configs: configs ?? fixtureActivityConfigs(),
       rush: this.game,
       ...lobbyOpts,
+    });
+    this.social = new SocialService({
+      send: (id, msg) => { const c = this.players.get(id); if (c) this.sendTo(c, msg); },
+      broadcast: (msg, filter) => this.broadcastWhere(msg, filter),
+      getPlayer: (id) => this.players.get(id)?.player ?? null,
+      now: this.now,
     });
   }
 
@@ -104,6 +113,7 @@ export class Hub {
     this.dirtyZones.add(p.zone);
     // lobbies, Class Rush opt-in (opted-in players get the updated rush:state) and rate limiters
     this.quests.onLeave(p.id);
+    this.social.onLeave(p.id); // frees the seat
     this.broadcast({ t: 'left', id: p.id });
   }
 
@@ -175,6 +185,12 @@ export class Hub {
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
         return this.quests.onRaw(conn.player.id, peek);
       }
+      // social frames (social:emote / ping / appearance / sit): same routing, handled by the SocialService
+      if (peek !== null && typeof peek === 'object' && isC2SSocialType((peek as { t?: unknown }).t)) {
+        if (Buffer.byteLength(raw, 'utf8') > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+        if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
+        return this.social.onRaw(conn.player.id, peek);
+      }
     }
     const parsed = parseC2S(raw);
     if (!parsed.ok) return this.sendTo(conn, { t: 'error', message: parsed.error });
@@ -210,6 +226,7 @@ export class Hub {
       this.sendTo(conn, { t: 'welcome', id: player.id, players: this.roster(), game: this.quests.gameFor(player.id), serverTime: now });
       // per-player greetings of attached services (weather report ...), right after the welcome
       for (const cb of this.joinHooks) { try { cb((m) => this.sendTo(conn, m), player); } catch (err) { console.error('[hub] join hook error', err); } }
+      this.social.sendState(player.id); // everybody's look, seat and running looped emote
       this.broadcast({ t: 'joined', player }, conn);
       return;
     }
@@ -227,7 +244,8 @@ export class Hub {
         }
         if (!(player.zone === msg.zone && player.interior === msg.interior && player.room === msg.room && player.anim === msg.anim
           && player.yaw === msg.yaw && player.p[0] === msg.p[0] && player.p[1] === msg.p[1] && player.p[2] === msg.p[2])) this.dirtyZones.add(msg.zone);
-        if (player.zone !== msg.zone) { this.zonesDirty = true; this.dirtyZones.add(player.zone); }
+        const zoneChanged = player.zone !== msg.zone;
+        if (zoneChanged) { this.zonesDirty = true; this.dirtyZones.add(player.zone); }
         player.zone = msg.zone;
         player.interior = msg.interior;
         player.room = msg.room;
@@ -241,6 +259,7 @@ export class Hub {
         conn.hasState = true;
         conn.lastStateAt = now;
         this.quests.onPlayerState(player.id, player); // tag / hide-and-seek positions and rooms
+        if (zoneChanged) this.social.sendState(player.id); // emote starts are zone-scoped: catch up on arrival
         return;
       }
       case 'chat': {

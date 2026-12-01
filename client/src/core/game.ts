@@ -299,8 +299,11 @@ export class Game implements UiHost {
   }
 
   blockInput(reason: string, blocked: boolean): void {
+    const was = this.blocks.has(reason);
     if (blocked) this.blocks.add(reason); else this.blocks.delete(reason);
     this.refreshInput();
+    // hook for the audio feature (panel open / close sounds): every modal panel goes through here
+    if (was !== blocked) this.bus.emit('ui:panel', { reason, open: blocked });
   }
 
   interact(): void { this.interactions.trigger(); }

@@ -51,6 +51,8 @@ function limb(upperMat: THREE.Material, lowerMat: THREE.Material, w: number, upp
 }
 
 export class Avatar {
+  /** Photo mode "freeze pose": while true no avatar animates (every rig keeps the pose it has). */
+  static frozen = false;
   readonly group = new THREE.Group();
   private body = new THREE.Group();
   private shirt: THREE.MeshStandardMaterial;
@@ -92,6 +94,7 @@ export class Avatar {
    * frequency); `heightAboveGround` keeps the blob shadow on the floor while jumping.
    */
   update(dt: number, anim: AvatarAnim, speed: number, heightAboveGround = 0): void {
+    if (Avatar.frozen) return;
     this.time += dt;
     const moving = anim === 'walk' || anim === 'run';
     this.blend += ((moving ? 1 : 0) - this.blend) * damp(10, dt);

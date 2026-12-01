@@ -25,6 +25,11 @@ export class Minimap {
    * it drew something, false to fall back to the "Indoors" notice. (g, canvas size in px, device pixel ratio)
    */
   indoorPainter: ((g: CanvasRenderingContext2D, px: number, dpr: number) => boolean) | null = null;
+  /**
+   * Extra outdoor layers drawn over the map and the player dots, under the own arrow (the social feature: player
+   * names, ping dots). `project` maps zone (x, z) to canvas pixels; `radius` is the usable radius in pixels.
+   */
+  readonly overlays: Array<(g: CanvasRenderingContext2D, project: (x: number, z: number) => [number, number], dpr: number, radius: number) => void> = [];
 
   constructor(private host: UiHost) {
     this.el = h('div', { class: 'minimap-wrap hidden' },
@@ -89,6 +94,7 @@ export class Minimap {
       g.beginPath(); g.arc(half + dx, half + dy, 3.5 * dpr, 0, Math.PI * 2);
       g.fillStyle = p.color; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.2 * dpr; g.stroke();
     }
+    if (this.overlays.length) { const project = (wx: number, wz: number): [number, number] => [half + (wx - x) * k, half + (wz - z) * k]; for (const o of this.overlays) o(g, project, dpr, half); }
     drawArrow(g, half, half, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 8 * dpr, '#d62828');
   }
 }

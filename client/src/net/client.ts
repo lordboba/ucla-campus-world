@@ -138,6 +138,9 @@ export class NetClient {
       case 'error': this.bus.emit('net:error', { message: msg.message }); break;
       case 'weather': if (Array.isArray(msg.weather)) this.bus.emit('net:weather', { weather: msg.weather }); break;
       // every other frame belongs to the opt-in quests protocol (rush:state, lobby:*, tag:*, hs:*, quest:*)
+      // social:* frames (shared/social.ts) go to the social feature
+      case 'social:emote': case 'social:ping': case 'social:appearance': case 'social:sit': case 'social:state': case 'social:denied':
+        this.bus.emit('net:social', { msg }); break;
       default: this.bus.emit('quest:server', { msg }); break;
     }
   }

@@ -263,6 +263,8 @@ export async function register(ctx: AppContext): Promise<void> {
     onOpenChange: (open) => { game.blockInput('quests', open); if (open) game.input.releaseLock(); },
     extras: () => { const t = factsService(ctx)?.totals().all; return t ? { stamps: { collected: t.have, total: t.total } } : {}; },
     onOpenStampBook: () => factsService(ctx)?.openAlmanac(),
+    // one wardrobe: the social feature's look editor (colours, outfit, hats) is reached from here too
+    onOpenLook: () => (ctx.services.get('social') as { openLook?: () => void } | undefined)?.openLook?.(),
   });
   const view = ui;
 
