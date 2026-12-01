@@ -2,7 +2,8 @@
 // every 0.5 s) and the load-time texture size cap.
 import { describe, expect, it } from 'vitest';
 import { presetSettings } from '../../src/perf/settings.ts';
-import { ByteCache, LANDMARKS, MAX_LANDMARK_LOADS, STREAM_HYSTERESIS, STRUCTURAL_EXTRA, cappedSize, edgeDistance, planStreaming, streamRadii, streamWants, type StreamItem } from '../../src/world/landmarks.ts';
+import * as THREE from 'three';
+import { ByteCache, LANDMARKS, MAX_LANDMARK_LOADS, STREAM_HYSTERESIS, STRUCTURAL_EXTRA, cappedSize, edgeDistance, modelTextureBytes, planStreaming, streamRadii, streamWants, type StreamItem } from '../../src/world/landmarks.ts';
 import { worldQuality } from '../../src/world/worldQuality.ts';
 
 const item = (key: string, dist: number, state: StreamItem<string>['state'] = 'unloaded', structural = false): StreamItem<string> => ({ key, dist, structural, state });
@@ -118,6 +119,25 @@ describe('texture size cap', () => {
     expect(cappedSize(64, 64, 2048)).toBeNull();
     expect(cappedSize(4096, 4096, Infinity)).toBeNull();
     expect(cappedSize(4096, 1, 1024)).toEqual([1024, 1]);
+  });
+});
+
+describe('texture bytes of a model', () => {
+  it('counts an image once however many Texture objects share it (one baked AO image, one Texture per material)', () => {
+    const image = (w: number, h: number) => ({ width: w, height: h }) as unknown as HTMLImageElement;
+    const ao = new THREE.Texture(image(2048, 2048));
+    const root = new THREE.Group();
+    for (let i = 0; i < 9; i++) {
+      const m = new THREE.MeshStandardMaterial();
+      m.aoMap = ao.clone();               // GLTFLoader: a Texture per material, the same Source
+      m.map = new THREE.Texture(image(256, 256)); // each its own image
+      root.add(new THREE.Mesh(new THREE.BufferGeometry(), m));
+    }
+    const mip = 4 / 3;
+    expect(modelTextureBytes(root)).toBe(Math.round(2048 * 2048 * 4 * mip + 9 * 256 * 256 * 4 * mip)); // 25 MB, not 204 MB
+    const flat = new THREE.Texture(image(64, 64)); flat.generateMipmaps = false;
+    const one = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshStandardMaterial({ map: flat }));
+    expect(modelTextureBytes(one)).toBe(64 * 64 * 4);
   });
 });
 

@@ -440,12 +440,21 @@ export function modelTextures(root: THREE.Object3D): Set<THREE.Texture> {
   return out;
 }
 
-/** GPU bytes of a model's textures (RGBA8 with a full mip chain), an estimate for reports and tests. */
+/**
+ * GPU bytes of a model's textures (RGBA8 with a full mip chain), an estimate for reports and tests.
+ * Counted per IMAGE, not per THREE.Texture: GLTFLoader hands every material its own Texture object for the one
+ * baked AO image (5-9 materials per building), and three.js uploads a shared image (Texture.source) once — summing
+ * per Texture reported 49.5 MB for a house whose textures take 12 MB (campus at spawn: 9,089 MB instead of 1,241 MB).
+ */
 export function modelTextureBytes(root: THREE.Object3D): number {
   let bytes = 0;
+  const seen = new Set<unknown>();
   for (const t of modelTextures(root)) {
     const img = t.image as { width?: number; height?: number } | undefined;
-    if (img?.width && img.height) bytes += img.width * img.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
+    const key: unknown = t.source ?? img;
+    if (!img?.width || !img.height || seen.has(key)) continue;
+    seen.add(key);
+    bytes += img.width * img.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
   }
   return Math.round(bytes);
 }
@@ -497,6 +506,8 @@ export function disposeModel(root: THREE.Object3D): void {
         // GPU side only. The decoded ImageBitmap is NOT closed here: three.js uploads a disposed texture again if
         // its mesh is ever drawn again (a kept scene after a zone change, a shared material), and a closed bitmap
         // then fails the upload ("source data has been detached"). Unreferenced bitmaps are collected.
+        // (Measured 2026-12: closing them when a streamed model is unloaded for good changes nothing — a 3-lap tour
+        // with 310 unloads held 1.93 GB of renderer memory without the close and 1.98 GB with it.)
         t.dispose();
       }
       m.dispose();
