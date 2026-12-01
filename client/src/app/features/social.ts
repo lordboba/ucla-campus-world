@@ -471,6 +471,8 @@ export function register(ctx: AppContext): void {
     if (!s.started || !game.input.enabled || panel.isOpen || emoteWheel.isOpen || chatWheel.isOpen) return false;
     return playEmote('eight-clap');
   };
+  // also reachable from Menu > Game > Activities on every device (the HUD itself carries no feature buttons)
+  if (SOCIAL_PRESETS_ENABLED) addHudButton(h('button', { type: 'button', id: 'activity-eight-clap', title: 'Perform the UCLA Eight Clap (8)', onclick: directEightClap }, '8-Clap (8)'));
   if (SOCIAL_PRESETS_ENABLED && game.ui.touch) {
     const button = h('button', { type: 'button', id: 'touch-eight-clap', class: 'touch-eight-clap',
       'aria-label': 'Perform the UCLA Eight Clap', 'aria-keyshortcuts': '8', onclick: directEightClap }, '8-Clap');
