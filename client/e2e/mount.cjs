@@ -89,10 +89,17 @@ const ROUTE = [[-71, 3], [30, 3], [34, -8], [33, -66], [35, -122], [44, -132], [
       await p.evaluate(() => window.__game.look(0, 0.12, 6));
       await shot(p, 'solo-03-pounce');
       check('Space pounces (airborne) and lands again', air && await waitFor(async () => (await M(p)).grounded, 5000));
-      // dash + roar
+      // dash + roar: back on the open quad heading east (the side-view camera above steered the bear north), then F.
+      // Checked through the dash counter + cooldown right after it fires: the 0.55 s dash itself can fall between two
+      // samples at software-GL frame rates.
+      await p.evaluate(() => { window.__game.teleport(150, -136); window.__game.look(-Math.PI / 2, 0.25, 7); });
+      await waitFor(async () => (await M(p)).speed > 14, 8000);
+      const d0 = (await S(p)).dashes;
       await key(p, 'KeyF');
-      const dashed = await waitFor(async () => { const s = await M(p); return s.dashing && s.speed > 21; }, 4000);
-      check('F dashes (speed > 21 m/s) and starts the cooldown', dashed && (await M(p)).dashCd > 0, await M(p));
+      const fired = await waitFor(async () => (await S(p)).dashes > d0, 6000);
+      const afterDash = await M(p);
+      await sleep(1500);
+      check('F dashes (counter, cooldown running, top speed > 21 m/s)', fired && afterDash.dashCd > 0 && (await S(p)).maxSpeed > 21, { afterDash, stats: await S(p) });
       await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft');
       // get off at a gallop: the hop lands beside where the bear pulls up, never snaps back (review finding)
       await waitFor(async () => (await M(p)).speed > 15, 6000);
@@ -253,10 +260,12 @@ const ROUTE = [[-71, 3], [30, 3], [34, -8], [33, -66], [35, -122], [44, -132], [
       check('touch: BEAR summons', await waitFor(async () => (await M(p)).phase === 'riding', 8000), await M(p));
       const dashVisible = await p.evaluate(() => getComputedStyle(document.getElementById('touch-dash')).display !== 'none');
       check('touch: DASH button shown while riding', dashVisible);
-      await p.evaluate(() => window.__game.mount.setInput({ moveY: 1, run: true, camYaw: -Math.PI / 2 }, 6));
+      await p.evaluate(() => window.__game.mount.setInput({ moveY: 1, run: true, camYaw: -Math.PI / 2 }, 30));
       await waitFor(async () => (await M(p)).speed > 10, 8000);
+      const td0 = (await S(p)).dashes;
       await p.tap('#touch-dash');
-      check('touch: DASH dashes', await waitFor(async () => (await M(p)).dashing, 4000), await M(p));
+      const tFired = await waitFor(async () => (await S(p)).dashes > td0, 6000);
+      check('touch: DASH dashes (counter + cooldown)', tFired && (await M(p)).dashCd > 0, { state: await M(p), stats: await S(p) });
       await p.evaluate(() => window.__game.look(-Math.PI / 2 + 0.6, 0.2, 6));
       await shot(p, 'phone-01-riding');
       await p.tap('#touch-bear');
