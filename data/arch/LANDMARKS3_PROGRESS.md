@@ -11,7 +11,7 @@ bike prop kit + client/public/world/bike.json.
 3. Helpers (scratchpad, recreate if lost): barch = arch with a 2-slot flock semaphore; wget2s = 1 req / 2 s fetch; gitlock = flock'd git.
 
 ## Status
-- [x] luskin_conference_center built+exported (78fdee2); critique running -> data/arch/luskin_conference_center/critique.md, then fixes
+- [x] luskin_conference_center DONE: critique fixed in c116f30 (33,185 tris, 1.49 MB, check ok)
 - [~] _parking.py generator + specs (agent running; log data/arch/parking/PROGRESS.md)
 - [x] bike kit + bike.json done (5a1fc5b)
 - [ ] critiques: Luskin + ONE parking structure only (owner policy 05:26: one round, 5 diffs, fixed; max 3 build rounds per asset; run tools/blender/check_assets.py after every export)
