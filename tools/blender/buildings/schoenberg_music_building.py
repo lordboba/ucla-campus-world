@@ -56,10 +56,17 @@ def portico(acc, fr, u0, u1, v0, v1):
     gfr = fr
     for k in range(5):
         a, c = piers[k] + 0.3, piers[k + 1] - 0.3
-        if k == 4:      # west end bay: brick infill
+        west_end = (k == 4) if fr.d.x > 0 else (k == 0)
+        east_end = (k == 0) if fr.d.x > 0 else (k == 4)
+        if west_end:    # west end bay: brick infill
             shape(acc, gfr, rect_pts(a, c, v0, 7.4), w0=-D, mat=BRICK)
-        else:
-            mk.curtain('glass_dark', 'alum_dark', mull=1.15, floor=3.6, z_floor0=0.0)(acc, Frame(fr.P(0, 0, -D).to_2d(),
+            continue
+        if east_end:    # east end bay: close-set cream fins in front of the glass
+            for j in range(1, 8):
+                uu = a + (c - a) * j / 8
+                fbox(acc, fr, uu - 0.07, uu + 0.07, v0, 7.4, -D + 0.7, -D + 0.05, TRIM)
+        if True:
+            mk.curtain('glass_curtain', 'alum_dark', mull=1.15, floor=3.6, z_floor0=0.0)(acc, Frame(fr.P(0, 0, -D).to_2d(),
                                                                                                 fr.P(L, 0, -D).to_2d()),
                                                                                       a, c, v0, 7.4)
     # clerestory band (dark glass) and soffit
@@ -75,7 +82,19 @@ def portico(acc, fr, u0, u1, v0, v1):
     acc.oface([tuple(a), tuple(e), tuple(d), tuple(c)], TRIM, (0, 0, -1), 0.7)
 
 
-mk.volume(b, MAIN, Z0, ROOF, skin=BRICK, overrides={P_PORTICO: portico, P_WEST: west_entry, P_SE: se_entry},
+def pick(i, fr):
+    """Choose the skin by the wall's midpoint (robust to the polygon's vertex order)."""
+    m = fr.P(fr.L / 2, 0, 0)
+    if abs(m.y - 26.4) < 0.5 and 340 < m.x < 352:
+        return portico
+    if abs(m.x - 337.3) < 0.5 and 5 < m.y < 25:
+        return west_entry
+    if abs(m.x - 376.5) < 0.5 and -95 < m.y < -67:
+        return se_entry
+    return None
+
+
+mk.volume(b, MAIN, Z0, ROOF, skin=BRICK, overrides=pick,
           parapet=0.8, parapet_mat=BRICK, coping=TRIM)
 
 # low roofs and raised roofs from the lidar

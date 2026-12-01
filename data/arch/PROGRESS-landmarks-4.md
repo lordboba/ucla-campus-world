@@ -7,3 +7,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | building | slug | OSM id | status | tris | glb MB | notes |
 |---|---|---|---|---|---|---|
 | Broad Art Center | broad_art_center | relation/12967372 | done | 13.8k | 0.50 | Meier galleries+wood louvres, white boxes, concrete core, sawtooth canopy wing; 3 rounds; supersedes procgen params/broad_art_center |
+| Schoenberg Music Building | schoenberg_music_building | way/422876611 | done | 1.6k | 0.10 | brick box + north portico from 1 photo; other faces plain brick (unseen); LIDAR roof steps |
