@@ -55,9 +55,10 @@
   "rows": "77 rows (brief); rise 0.30 m, tread ~0.78 m (sides) to ~0.84 m (ends) - estimated from footprint depth / row count",
   "sinking": "field ~8.4 m below the surrounding grade: ~1.8 m padded field wall (rb_16) below row 1; tunnels enter level and open on a cross-aisle at row 23 (ESTIMATE: no published figure found)",
   "rim": "top row 16.2 m, parapet 17.3 m above grade (ESTIMATE from photos: columns ~11-12 m tall)",
-  "pavilion": "~114 m long (v -62..52), roof ~32 m above grade (seven storeys; length estimated from the 2018 aerials)",
+  "pavilion": "~128 m long between its two stair / lift cores (local v -65..63.2, centred on midfield = tunnel 21; was 114 m, v -62..52, which put the north core on tunnel 19's mouth), roof ~32 m above grade (seven storeys). It BRIDGES the concourse: the block behind the rim stands on two rows of piers over an open arcade 5 m clear, so the five west tunnels run out beneath it (ESTIMATE of the structure; the fact that those tunnels are in use is from the 2018 aerials rb_00/rb_01, which show the west stand's portal wells under the pavilion like everywhere else). The entry tower (premium entrance, OSM bump) stands in the fence line: no public west gate (ASSUMPTION)",
   "sign": "flat stucco panel ~27 m wide x ~6.2 m tall standing just proud of the fascia (bottom on the fascia line), raised centre over 27-74 % of its width rising ~1.6 m more under a Mission-tile hip with a small vented gable; script letters with cap height about half the panel; rose (bloom over the 'B', bud, long stem sweeping left with five leaves) above the gap between the words (MEASURED from the 2006 photo rb_17, panel width as scale)",
-  "colonnade": "round columns ~10.8 m tall (about 9 diameters) to a ring girder; an open ~2-2.5 m zone of radial brackets rises outward from the girder to the foot of the fascia; fascia + parapet ~3.5 m (ESTIMATE from HABS rb_11 with a person on the steps as scale, and rb_12)"
+  "colonnade": "round columns ~10.8 m tall (about 9 diameters) to a ring girder; an open ~2-2.5 m zone of radial brackets rises outward from the girder to the foot of the fascia; fascia + parapet ~3.5 m (ESTIMATE from HABS rb_11 with a person on the steps as scale, and rb_12)",
+  "tunnels": "28 tunnels, all open; each is an open well through rows 24-33 behind the cross-aisle (white cheek walls, rb_10), then roofed: the seating carries on over it from row 34 to the rim, a head-wall parapet over the mouth (the 2018 aerial rb_01 shows seat rows above every portal). A field-level players' tunnel opens in the field wall on the south axis (ESTIMATE of position; rb_16 shows a field-level tunnel)"
  },
  "materials": {
   "concrete": "light grey-beige cast concrete stands, board-formed inner walls",
@@ -229,6 +230,17 @@
     "field lowered to give a ~1.8 m padded field wall; midfield emblem no longer on a white disc",
     "sign moved proud of the fascia (the fascia cornice line was cutting across it)",
     "walk height field resampled at 1 m with a tighter fit (seams that blocked climbing dropped from ~2 % to ~0.3 % of uphill steps)"
+   ]
+  },
+  {
+   "date": "2026-12-01",
+   "changes": [
+    "collision at the source: oriented walls (tunnel cheeks and side walls, head walls, continuous rim parapet, all 98 fence runs + 2 returns), pavilion blocks, apron polygon, frame, tunnels, gates as optional manifest fields",
+    "pavilion re-seated on an arcade (piers) so tunnels 19-23 run out under it; cores moved clear of tunnels 19 and 23; block centred on midfield; premium entrance doors and canopy on the entry tower, fence returns onto it",
+    "seating (not aisle steps) over the roofed tunnels, head-wall parapet instead of a rail; `decks` layer for the rows over the tunnels",
+    "8 columns of the ring stood inside tunnel corridors (3, 6, 10, 13, 17, 20, 24, 27): every column now stands at least 1.1 m beside a corridor",
+    "players' tunnel cut at field level (south axis)",
+    "walk tiles run edge to edge: seat steps of 0.25 m rising 0.45-1.2 m between tiles 0.43 % -> 0.17 %"
    ]
   }
  ]
