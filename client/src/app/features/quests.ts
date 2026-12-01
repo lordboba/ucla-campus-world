@@ -302,6 +302,9 @@ export async function register(ctx: AppContext): Promise<void> {
     return { hidden, left: 12, startTop: Math.max(hudBottom + 6, game.ui.touch ? 0 : 148), columns: stickRight > 0 ? [Math.round(stickRight + 12)] : [], obstacles };
   }
 
+  // (declared before the UI is built: with a run restored from the save the constructor already draws the tracker,
+  // which asks guide.hidden() — a later `let` was still in its dead zone and the whole feature failed to register)
+  let guideDismissed = false, clearingOwn = false;
   ui = new QuestUi({
     root: game.ui.root, manager,
     bindKeys: false, // J is bound below so the board respects the game's input blocking / start screen
@@ -339,7 +342,6 @@ export async function register(ctx: AppContext): Promise<void> {
     return { wp: { ...questWp.wp, x: pos[0], z: pos[1] }, place: { ...place, pos } };
   }
   /** The player dismissed the quest's guidance; `clearingOwn`: the quest itself is taking its waypoint down. */
-  let guideDismissed = false, clearingOwn = false;
   function applyQuestWaypoint(): void {
     const target = questTarget();
     if (!target) { if (s.waypoint?.quest) { clearingOwn = true; try { applyWaypoint(game, null); } finally { clearingOwn = false; } } guideDismissed = false; return; }
