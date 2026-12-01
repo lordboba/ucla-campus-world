@@ -46,3 +46,6 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Neuroscience Research Building (Gordon NRB) | neuroscience_research_building | way/422876601 | done (honest massing, no photos) | 8900 | 0.36 | 5 storeys per Wikidata; glazed entrance facet estimated |
 | California NanoSystems Institute | california_nanosystems_institute | relation/13007994 | done (6 Commons photos) | 8988 | 0.35 | lifted banded wings, brick towers, court with bridges under elevated blocks, lattice parking plinth |
 | Public Affairs Building (Luskin) | public_affairs_building | way/422876627 | done | 6894 | 0.28 | 1958 fins + tan brick + grilles, entry canopy; 2 rounds |
+| Reed Neurological Research Center | reed_neurological_research_center | way/44669498 | done (honest massing) | 4308 | 0.18 | no photo; lidar 30.9/26.3/34.6, annex 10.3/14.6 |
+| Brain Research Institute | brain_research_institute | way/179088301 | done (honest massing) | 9811 | 0.30 | no photo; lidar 39.2, towers 46 |
+| Ahmanson-Lovelace Brain Mapping Center | ahmanson_lovelace_brain_mapping_center | way/422876521 | done (honest massing) | 1424 | 0.06 | no photo; lidar 9.5/11.3/4.7 |

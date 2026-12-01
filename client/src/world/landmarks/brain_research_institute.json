@@ -1,0 +1,10 @@
+{
+  "slug": "brain_research_institute",
+  "name": "Brain Research Institute",
+  "zone": "ucla",
+  "buildingId": "way/179088301",
+  "url": "models/brain_research_institute.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 9811, "glb_mb": 1.08}
+}
