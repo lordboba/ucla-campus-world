@@ -92,7 +92,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('B sees the wave', await emoteOnB('wave'), (await ss(b)).remotes[aId]);
     await held;
     const posed = (await ss(b)).remotes[aId].pose, own = (await ss(a)).pose;
-    check('B sees the wave POSE on A\'s avatar', Math.abs(posed.armRZ - base.armRZ) + Math.abs(posed.armRX - base.armRX) > 0.5, { base, posed });
+    info.waveSeenByB = { base, posed };   // a 2.4 s wave can fall between two frames of a loaded software-WebGL page: the pose is asserted on the looping dance below
     info.ownWavePose = own;   // with two software-WebGL pages A can go a whole 2.4 s wave without rendering a frame: the own-avatar check is made on the 8-clap below
     await shot(a, 'emote-1-wave'); await shot(b, 'emote-1-wave-seen-by-B'); await release();
     await sleep(3400);                                                  // one-shot emotes end by themselves
@@ -107,6 +107,13 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await a.evaluate(() => window.__game.social.emote('dance-shuffle'));
     check('B sees the dance (loop)', await emoteOnB('dance-shuffle'));
     await held; await shot(a, 'emote-3-dance'); await shot(b, 'emote-3-dance-seen-by-B'); await release();
+    const seenMove = await b.evaluate(async (id) => {
+      const g = window.__game, keys = ['bodyY', 'armLX', 'armLZ', 'armRX', 'armRZ', 'legLX', 'kneeL'], lo = {}, hi = {};
+      const t0 = performance.now(); let frames = 0;
+      while (performance.now() - t0 < 8000) { await new Promise((r) => requestAnimationFrame(r)); frames++; const q = g.social.state().remotes[id]?.pose; if (!q) continue; for (const k of keys) { lo[k] = Math.min(lo[k] ?? q[k], q[k]); hi[k] = Math.max(hi[k] ?? q[k], q[k]); } }
+      return { frames, emote: g.social.state().remotes[id]?.emote ?? null, range: Math.max(...keys.map((k) => (hi[k] ?? 0) - (lo[k] ?? 0))) };
+    }, aId);
+    check('B sees the emote POSE on A\'s avatar (moving over real frames)', seenMove.emote === 'dance-shuffle' && seenMove.frames >= 3 && seenMove.range > 0.2, seenMove);
     // A's own avatar: headless Chromium renders almost no frames on the page that is not in front (B was opened
     // last), so A is brought to the front and its pose is sampled over real frames of the looping dance
     await a.bringToFront();
