@@ -25,6 +25,26 @@
     {
       "url": "https://www.openstreetmap.org/way/232480963",
       "title": "OSM way/232480963 Marshall Field"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Federica_Botter_competing_for_UCLA.jpg",
+      "title": "Federica Botter competing for UCLA.jpg (11 April 2024, 'during a competition at Drake Stadium - Los Angeles')"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/drake-stadium-track-to-be-named-after-betsy-and-rafer-johnson",
+      "title": "UCLA Newsroom, 16 Oct 2019: Drake Stadium track to be named after Betsy and Rafer Johnson"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/manny-pacquiao-drake-stadium-mayweather",
+      "title": "UCLA Magazine, July 2015: Training in Title Town (the 'Drake snake' up and down the stadium stairs)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/club-sports",
+      "title": "UCLA Magazine, April 2017: club sports (a small gym 'underneath the Drake Stadium bleachers')"
+    },
+    {
+      "url": "client/public/world/ucla.terrain.json",
+      "title": "Game terrain (USGS 3DEP lidar 2023, levelled to building bases): the stadium's pad and the ground round it"
     }
   ],
   "facts": [
@@ -57,10 +77,6 @@
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Uclastadium.jpg"
     },
     {
-      "claim": "The D-zones inside both curves and an apron beyond the north curve are red track surface (field events: shot circles, discus/hammer cage, pole vault).",
-      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG"
-    },
-    {
       "claim": "Tall light poles with rectangular lamp banks stand along the east side and at the south end; a small blue-framed scoreboard stands at the south end.",
       "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG"
     },
@@ -79,30 +95,62 @@
     {
       "claim": "USGS lidar (client/public/world/ucla.terrain.bin) is 6-14 m above the track just outside both OSM end edges of the stand: the hillside wraps round the stand ends.",
       "sourceUrl": "https://www.openstreetmap.org/way/665447306"
+    },
+    {
+      "claim": "The track surface is BLUE with white lane lines by 2024: light blue lanes and a darker blue D-zone inside the curve. (It was brick red in the 2007 and 2008 photos.)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Federica_Botter_competing_for_UCLA.jpg"
+    },
+    {
+      "claim": "UCLA's own 2019 graphic for the naming of the Betsy and Rafer Johnson Track shows a blue track with white lane lines; the track was dedicated on 25 October 2019.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/drake-stadium-track-to-be-named-after-betsy-and-rafer-johnson"
+    },
+    {
+      "claim": "In 2024 the west stand is still open concrete terracing with light cream backless bench planks, plain concrete aisle steps with a dark centre handrail, and the segmented concrete front parapet with gaps; spectators sit on the benches.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Federica_Botter_competing_for_UCLA.jpg"
+    },
+    {
+      "claim": "The benches are backless planks on closely spaced supports (2007 close view from the stand); no individual chairs, no seat backs.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Uclastadium.jpg"
+    },
+    {
+      "claim": "The east side has three low aluminium bleacher units in a row behind the back straight, each with lighter aisle strips near its ends and a mesh guard behind; a black fence separates them from the Intramural Field.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Uclastadium.jpg"
+    },
+    {
+      "claim": "People train by running the stadium stairs (the 'Drake snake').",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/manny-pacquiao-drake-stadium-mayweather"
+    },
+    {
+      "claim": "There is a small gym (the 'Bear Cave') underneath the Drake Stadium bleachers - not modelled (no plan or photo).",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/club-sports"
+    },
+    {
+      "claim": "Game terrain: the stadium is seated on a pad at y = 2.02 (terrain bases) while the lidar ground in the pitch (an OSM hole of the footprint) and east / south-east of the footprint is at about -0.3 .. -1.4, i.e. the pad is ~2.5 m above the real field level; the hill west of the footprint is at 16.2 .. 16.9, level with the modelled top concourse (16.83). Just outside the footprint the terrain climbs from the pad back to the lidar over one or two 3 m cells.",
+      "sourceUrl": "client/public/world/ucla.terrain.json"
     }
   ],
   "dimensions": {
     "footprint_bbox_m": "153.3 x 222.2 (OSM way/665447306), OSM height 22 m",
     "track": "9 lanes x 1.22 m; OSM curve arcs fit outer radius ~51.4 m, centres 71.4 m apart (broad-curve 400 m track, inner radius ~40.4 m); home (west) straight extended as a chute from y 8.9 to 199.4 (Blender XY)",
     "pitch": "62.7 x 106.5 m (OSM Marshall Field)",
-    "grandstand": "34 rows (estimated from photo + capacity: ~165-173 m rows x 34 rows x 0.5 m/seat ~ 11,500), tread 0.85 m, riser 0.42 m, top concourse ~14.8 m above the track; USGS lidar in client/public/world/ucla.terrain.bin puts the ground just west of the footprint ~14.5 m above the track, i.e. the stand is built into the hillside",
-    "east_bleachers": "8 rows, ~2.8 m high, four sections (estimated from Uclastadium.jpg)",
+    "grandstand": "34 rows (estimated from photo + capacity: ~165-173 m rows x 34 rows x 0.5 m/seat ~ 11,500), tread 0.85 m, riser 0.42 m, top concourse ~14.8 m above the track; USGS lidar in client/public/world/ucla.terrain.bin puts the ground just west of the footprint ~14.5 m above the track, i.e. the stand is built into the hillside; Dec 2026: with the real field ~2.5 m below the game's pad the real stand is ~17 m tall (about 40 rows at this riser) - the model keeps 34 rows so that its top meets the game's hill",
+    "east_bleachers": "3 units of 28 m x 8 rows (0.8 m tread, 0.4 m riser), y 65.5..152.5 (ESTIMATE from sight lines in Uclastadium.jpg; row count not resolvable)",
     "light_poles": "~27 m (estimated)",
     "scoreboard": "~10 m wide (estimated from Drake_Stadium_2008.JPG)"
   },
   "materials_colours": {
-    "track": "brick-red polyurethane, lighter pinkish-red aprons, white lane lines",
+    "track": "light blue polyurethane (lanes), darker blue D-zones and north apron, white lane lines; yellow relay-zone marks are the usual convention, not confirmed by a photo",
     "field": "natural grass with mowing stripes",
-    "grandstand": "light grey board-formed concrete terracing, light grey/tan bench planks, dark steel rails",
+    "grandstand": "light grey board-formed concrete terracing, cream bench planks, dark steel aisle rails",
     "bleachers": "bare aluminium",
     "scoreboard": "dark face in a UCLA-blue frame",
     "fences": "black steel / chain-link"
   },
   "definingFeatures": [
-    "nine-lane red track around a natural-grass soccer field, oriented north-south",
+    "nine-lane BLUE track (white lines) around a natural-grass field, oriented north-south",
     "one large open concrete grandstand on the west side, built into the hill, top walkway at hill level",
     "low aluminium bleachers along the east straight",
-    "red D-zones with field-event areas, discus/hammer cage at the north end",
+    "darker blue D-zones with field-event areas, discus/hammer cage at the north end",
     "tall light poles on the east side and ends, small scoreboard at the south end",
     "segmented concrete parapet blocks along the stand front; panels and dark piers along the top row",
     "stand ends banked into the hillside"
@@ -119,12 +167,48 @@
       "licence": "CC BY-SA 3.0",
       "author": "Nikhil Kulkarni (user:Nikkul)",
       "whatItShows": "View from the west grandstand looking east/south-east: bench rows, south curve and D-zone, east aluminium bleachers, light poles, Intramural Field and Royce Hall beyond"
+    },
+    {
+      "file": "data/raw/arch/drake_stadium/botter2024.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "Loverofsports55 (Wikimedia Commons)",
+      "whatItShows": "April 2024, from the infield towards the west stand: blue track with white lines (two blues), concrete front parapet blocks, cream benches with spectators, an aisle with a dark handrail"
+    },
+    {
+      "file": "data/raw/arch/drake_stadium/newsroom_2019_johnson_track.jpg",
+      "licence": "(c) UCLA Athletics / UCLA Newsroom - study only",
+      "author": "UCLA Athletics",
+      "whatItShows": "2019 naming graphic: a blue track lane with white lines behind the portraits"
     }
   ],
   "notFound": [
-    "entry gates: no reference photo; modelled as brick gate piers at the OSM entrance (south-east) and at the north end",
-    "Federica Botter competing for UCLA.jpg (2024) could not be downloaded (Wikimedia rate limit)",
-    "press box: none visible in the 2008 photo; the earlier guessed two-level box was removed (Dec 2026 review). If one was added after 2008, no reachable photo shows it.",
-    "Further Commons/Wikipedia photos could not be fetched during the Dec 2026 review (HTTP 429 rate limit on all Wikimedia APIs)."
-  ]
+    "year the track was resurfaced in blue: no reachable source gives it (red in July 2008, blue in UCLA's October 2019 graphic and in the April 2024 photo)",
+    "lane numbers, relay exchange marks, start lines: no photo resolves them; modelled from the standard 400 m layout (finish at the south end of the home straight, counter-clockwise running) - positions are estimates",
+    "press box: none on the concourse in the 2008 photo; the 2024 photo does not show the top of the stand. None is modelled.",
+    "seat numbers / section signs: not legible in any reachable photo; the model has texture seat marks and plain section number plates 1-9 (estimate)",
+    "entry gates: no reference photo; brick gate piers at the OSM entrance (south-east) and at the north end, and three openings in the back parapet onto the hill, are estimates",
+    "east bleachers: unit positions along the straight and the row count are estimates; whether they are still there after 2007 is not confirmed",
+    "Commons search API was rate-limited (HTTP 429) throughout Dec 2026; the Commons category holds only the 2007 and 2008 photos; uclabruins.com is not reachable"
+  ],
+  "capacity": {
+    "real": 11700,
+    "modelled_west": "34 rows x 9 sections, 0.46 m per seat: see `seats` in the manifest (~11,100)",
+    "modelled_east": "3 units x 8 rows (~1,300; whether these count towards the 11,700 is not known)"
+  },
+  "seatingLayout": "West stand: 34 bench rows in 9 sections between 8 radial aisles (aisle count ESTIMATED from the 2008 photo), backless cream planks, seat marks every 0.46 m (seat numbering itself is not legible in any photo: texture marks only); front parapet blocks with gaps at the aisles, panels and piers along the top row, top concourse at hill level. East: three aluminium bleacher units with two aisles each.",
+  "model_dec2026": {
+    "triangles": 61055,
+    "glb_mb_after_draco": 1.31,
+    "manifest_kb": 161,
+    "solids": 46,
+    "ramps": 712,
+    "walls": 81,
+    "gates": 5,
+    "seat_segments": 378,
+    "seats": 12509,
+    "west_stand": "34 rows x 9 sections, 11,237 seats at 0.46 m (real capacity 11,700)",
+    "east_bleachers": "3 units x 8 rows x 3 segments, 1,272 seats (estimate)",
+    "walk_check": "python3 tools/blender/buildings/_drake_walk.py -> RESULT OK (ways in: main gate, north gate, three openings of the back parapet); --game (the conditions of client/tests/world/structural-access.test.ts) -> 0 trapped cells",
+    "placement": "Blender X = game x, Blender Y = -game z, model z 0 = terrain base 2.02 of way/665447306; ground surfaces 0.08-0.12 m above the pad"
+  }
 }

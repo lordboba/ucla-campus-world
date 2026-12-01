@@ -28,10 +28,13 @@ describe('free-standing GLB landmarks', () => {
     // models that are walked in (stadiums, parking decks: no footprint prism, loaded on every setting); dressed buildings are not
     const structural = LANDMARKS.filter((l) => l.structural).map((l) => l.url);
     expect(structural).toContain('models/drake_stadium.glb');
-    expect(structural.filter((u) => !/^models\/(drake_stadium|parking_\w+)\.glb$/.test(u))).toEqual([]);
+    expect(structural).toContain('models/wallis_annenberg_stadium.glb');
+    expect(structural.filter((u) => !/^models\/(drake_stadium|wallis_annenberg_stadium|parking_\w+)\.glb$/.test(u))).toEqual([]);
     expect(structural).not.toContain('models/powell_library.glb');
     expect(glbFor('drake-stadium', 'ucla', LANDMARKS)?.url).toBe('models/drake_stadium.glb');
-    expect(glbFor('pauley-pavilion', 'ucla', LANDMARKS)).toBeUndefined();
+    // Pauley Pavilion's exterior is a dressed building (no ramps): not structural, and our procedural arena steps aside for it
+    expect(structural).not.toContain('models/pauley_pavilion.glb');
+    expect(glbFor('pauley-pavilion', 'ucla', LANDMARKS)?.url).toBe('models/pauley_pavilion.glb');
   });
 
   it('puts the Bruin Bear on its map node and seats it on the ground there', () => {

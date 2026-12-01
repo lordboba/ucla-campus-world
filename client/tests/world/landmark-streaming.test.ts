@@ -161,6 +161,6 @@ describe('model file cache', () => {
 describe('the shipped manifests', () => {
   it('structural landmarks are the walk-in ones (parking decks, stadiums); none has a far model yet', () => {
     const structural = LANDMARKS.filter((l) => l.structural).map((l) => l.url.replace(/^models\/|\.glb$/g, '')).sort();
-    expect(structural).toEqual(['drake_stadium', 'parking_1', 'parking_2', 'parking_3', 'parking_8', 'parking_9', 'parking_dd', 'parking_rc']);
+    expect(structural).toEqual(['drake_stadium', 'parking_1', 'parking_2', 'parking_3', 'parking_8', 'parking_9', 'parking_dd', 'parking_rc', 'wallis_annenberg_stadium']);
   });
 });

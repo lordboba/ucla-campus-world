@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import type { Poi, ZoneId } from '../../../../shared/types.ts';
 import { ExteriorScene } from '../../world/exteriorScene.ts';
+import { landmarkSeats } from '../../world/venues.ts';
 import { Avatar } from '../../player/avatar.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
@@ -190,7 +191,8 @@ export function register(ctx: AppContext): void {
       }
     }
     const world = ctx.world(zone);
-    return seatsFromPois(fake, { zone, groundAt: (x, z) => world.terrainAt(x, z), placement: (poi) => place.get(poi.id) ?? null });
+    // + the benches and chairs of the stadium models (world/venues.ts: the manifests' seat rows)
+    return [...seatsFromPois(fake, { zone, groundAt: (x, z) => world.terrainAt(x, z), placement: (poi) => place.get(poi.id) ?? null }), ...landmarkSeats(world.zone, (b) => world.buildingBaseY(b))];
   };
   const roomSeats = (scene: unknown): Seat[] => {
     const list = (scene as { layout?: { seats?: { x: number; y: number; z: number; rot: number }[] } }).layout?.seats;

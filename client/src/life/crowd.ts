@@ -8,6 +8,7 @@
 import { hash01, yawOf, angleDelta } from '../ambient/rng.ts';
 import type { WalkGraph } from '../ambient/walkGraph.ts';
 import type { XZ } from '../../../shared/types.ts';
+import { modelledTrack } from '../world/tracks.ts';
 import type { AcademicArea } from './areas.ts';
 import type { Anchor, Places } from './places.ts';
 import {
@@ -700,13 +701,17 @@ export class LifeCrowd {
     return rec;
   }
 
-  /** Stadium-shaped loop around the track (from the pitch POIs around it; falls back to a 400 m oval at the anchor). */
+  /** Joggers keep this far (m) inside the outer edge of a modelled track: with their lane offsets (-1.6 .. +1.7 m) that is its outer four lanes. */
+  private static readonly JOG_LANES_IN = 2.3;
+  /** Stadium-shaped loop around the track: the modelled track's outer lanes, else a 400 m oval at the anchor. */
   private trackLoop(a: Anchor): PathRec | null {
     if (this.jogLoop) return this.jogLoop;
     // a 400 m oval (two 84 m straights, 36.5 m bends) around the track POI, long axis north-south as at Drake Stadium;
     // joggers use the outer lanes (+1.5 m)
-    const half = 42, r = 36.5 + 1.5, pts: XZ[] = [];
-    const cx = a.x, cz = a.z;
+    // (where the track is a landmark model — Drake Stadium — the loop follows ITS outer lanes: world/venues.ts)
+    const modelled = modelledTrack(a.x, a.z);
+    const half = modelled ? (modelled.zSouth - modelled.zNorth) / 2 : 42, r = modelled ? modelled.outer - LifeCrowd.JOG_LANES_IN : 36.5 + 1.5, pts: XZ[] = [];
+    const cx = modelled ? modelled.cx : a.x, cz = modelled ? (modelled.zNorth + modelled.zSouth) / 2 : a.z;
     for (let k = 0; k <= 12; k++) pts.push([cx + r, cz + half - (2 * half * k) / 12]);                                   // east straight, northwards
     for (let k = 1; k <= 16; k++) { const ang = (Math.PI * k) / 16; pts.push([cx + Math.cos(ang) * r, cz - half - Math.sin(ang) * r]); }   // north bend
     for (let k = 1; k <= 12; k++) pts.push([cx - r, cz - half + (2 * half * k) / 12]);                                   // west straight, southwards

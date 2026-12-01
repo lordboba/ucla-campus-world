@@ -15,7 +15,7 @@
 // match exactly. Carpets fade out with distance into the ground's class colours.
 
 import * as THREE from 'three';
-import { COVERED_GLSL, coveredUniforms } from './covered.ts';
+import { COVERED_GLSL, MODEL_FLOOR_GLSL, coveredUniforms, modelFloorUniforms } from './covered.ts';
 import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
 import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
 import { PLANTING_INDEX } from './groundDetail.ts';
@@ -299,7 +299,7 @@ function natureGlsl(kinds: number[]): string {
 function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, body: string, zone: string): THREE.Material {
   const mat = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms, coveredUniforms(zone));
+    Object.assign(sh.uniforms, uniforms, coveredUniforms(zone), modelFloorUniforms(zone));
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float aLayer; attribute vec3 aShade;
@@ -312,6 +312,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
       .replace('#include <common>', `#include <common>
         ${CLASS_GLSL}
         ${COVERED_GLSL}
+        ${MODEL_FLOOR_GLSL}
         uniform sampler2D uPlant; uniform vec4 uRect; uniform vec2 uRectSize;
         uniform vec2 uCenter; uniform float uRadius; uniform vec3 uTint; uniform vec3 uShadowRatio;
         varying vec2 vXZ; varying float vLayer; varying vec3 vShade;
@@ -320,7 +321,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
         ${body}`)
       .replace('#include <map_fragment>', `
         vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
-        if ( onStairs( guv ) || coveredGround( vXZ ) ) discard;   // (nothing grows on a street under a lid: world/covered.ts)
+        if ( onStairs( guv ) || coveredGround( vXZ ) || modelFloor( vXZ ) ) discard;   // (nothing grows on a street under a lid, nor under a model's own floor: world/covered.ts)
         vec3 d = classDist( guv ), m = classMask( d );
         float inside, h; vec3 col;
         surface( guv, d, m, inside, h, col );

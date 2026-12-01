@@ -10,6 +10,7 @@
 import type { XZ } from '../../../shared/types.ts';
 import { gradeTerrainForStairs, skipFlightsOnRamps, type StairsFile } from './stairs.ts';
 import { landmarkRampRects } from './stairSkips.ts';
+import { levelLandmarkAprons } from './apron.ts';
 
 export interface TerrainMeta {
   zone: string;
@@ -208,6 +209,10 @@ export function loadTerrain(zone: string): Promise<Terrain> {
         const h = new Float32Array(raw.length);
         for (let k = 0; k < raw.length; k++) h[k] = raw[k] * meta.scale;
         const t = new Terrain(meta, h);
+        // level ground under the landmark models that ask for it (their manifest's apron: world/apron.ts), first of all
+        // (the stairs are graded on the levelled ground; a flight ending at an apron's edge — the steps on Bruin Walk, 2 m
+        // from Pauley's plaza — may pull the nodes beside it back to the lidar ground, a few cm: still under the paving)
+        for (const a of levelLandmarkAprons(zone, h, meta, meta.bases ?? {})) console.info(`[terrain] ${zone}: apron of ${a.slug} levelled at ${a.level} (${a.moved} of ${a.inside} nodes moved, ${a.lowered} lowered beside it; max -${a.maxDrop.toFixed(2)} / +${a.maxRise.toFixed(2)} m)`);
         // the ground fitted to the outdoor stairs (stairs.ts), before anything is placed on it
         const sr = await fetch(`world/${zone}.stairs.json`, { cache: 'no-cache' }).catch(() => null);
         if (sr?.ok && !(sr.headers.get('content-type') ?? '').includes('text/html')) {

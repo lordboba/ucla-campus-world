@@ -1,7 +1,8 @@
 // Extra entrances: real street doors that are missing from the map data (world/<zone>.json Building.entrances).
 // Data only, shared by both sides so they always agree:
 //   - the client appends them to Building.entrances before a zone's exterior builds its doors (main.ts
-//     createExterior -> client/src/interior/signature/registry.ts addSignatureEntrances), so the door marker,
+//     createExterior -> client/src/interior/signature/registry.ts addSignatureEntrances; doors of landmark models:
+//     world/loader.ts -> client/src/world/landmarkEntrances.ts), so the door marker,
 //     the "Enter" prompt and the exit spot exist like for any mapped entrance (indices continue after the
 //     mapped ones, in the order listed here);
 //   - the server counts them as real entrances for the relocation rules (server/src/worldAnchors.ts: an interior
@@ -14,6 +15,12 @@ export const EXTRA_ENTRANCES: Readonly<Partial<Record<ZoneId, Readonly<Record<st
   ucla: {
     // Royce Hall: OSM has only the rear (Royce Drive) door; the main entrance is the arcaded porch on the quad (south face).
     'way/422876632': [[167.6, -164.1]],
+    // Pauley Pavilion: OSM has only the four corner doors (south-east and south-west). The landmark model
+    // (client/src/world/landmarks/pauley_pavilion.json `entrances`) shows six more door groups: the south entrance,
+    // the Bruin Den student entrance (north-west corner) and the four door groups of the north front door under the
+    // canopy. Kept in step with the manifest by client/tests/world/landmark-entrances.test.ts; the client appends
+    // them at zone load (client/src/world/landmarkEntrances.ts).
+    'way/422876622': [[-263.4, 120.76], [-312, 21], [-247.6, 13.49], [-255.6, 13.46], [-261.6, 13.44], [-269.6, 13.41]],
   },
 };
 

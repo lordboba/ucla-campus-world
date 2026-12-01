@@ -55,8 +55,14 @@ export interface LandmarkManifest {
   tunnels?: LandmarkTunnel[];
   /** Open gaps of a perimeter fence. */
   gates?: LandmarkGate[];
-  /** Polygon of the ground that must be level with the model's ground (the terrain is levelled under it). */
+  /** Polygon of the ground that must be level with the model's ground (the terrain is levelled under it: world/apron.ts). */
   apron?: XZ[];
+  /** Rows of seats (stadium benches / chairs): world/landmarkSeats.ts turns them into seat spots. */
+  seats?: SeatRow[];
+  /** Door groups the model shows, on the footprint's edges (world/landmarkEntrances.ts moves / adds the building's doors). */
+  entrances?: LandmarkEntrance[];
+  /** Statues standing on the model's grounds (world/landmarkStatues.ts). */
+  statue?: LandmarkStatue[];
 }
 
 /** [x, z] in zone coordinates. */
@@ -72,6 +78,16 @@ export interface LandmarkDeck { ring: XZ[]; y: number[]; under?: number }
 /** Centre line a -> b of a corridor `width` wide; `open` false = deliberately closed. */
 export interface LandmarkTunnel { id: number | string; a: XZ; b: XZ; width: number; open: boolean; note?: string }
 export interface LandmarkGate { name: string; a: XZ; b: XZ }
+/**
+ * `n` seats side by side on the line a -> b (seat k at a + (b - a)(k + 0.5) / n), facing `facing` / `face` (unit x, z).
+ * Two exporter dialects: Drake Stadium writes `y` = the row's floor and `h` = the bench height above it; Wallis
+ * Annenberg writes `y` = the seat surface and no `h`. Both above the manifest base (world/landmarkSeats.ts reads either).
+ */
+export interface SeatRow { a: XZ; b: XZ; n: number; y: number; h?: number; facing?: XZ; face?: XZ; yaw?: number; stand?: string; kind?: string; row?: number; section?: number }
+/** A door group at (x, z) on a footprint edge, facing out. */
+export interface LandmarkEntrance { name: string; x: number; z: number; facing: XZ; doors?: number; basis?: string }
+/** A statue: plinth centre (x, z), feet `y` above the manifest base, figure `height`; `heading` 0 = facing north (-z). */
+export interface LandmarkStatue { name: string; x: number; z: number; y: number; height: number; facing: XZ; heading?: number; sculptor?: string; year?: number; basis?: string }
 
 /** Local (u, v) <-> zone (x, z) of a manifest frame (the exporter's axis vectors are unit to 4 digits). */
 export function frameAxes(f: Pick<LandmarkFrame, 'centre' | 'u' | 'v'>): { toWorld(u: number, v: number): XZ; toLocal(x: number, z: number): XZ } {
@@ -167,6 +183,8 @@ export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]
 export interface LandmarkWall { ring: [number, number][]; top: number; bottom?: number; /** The manifest's label (WallRun.kind / LandmarkBlock.kind) and name, for reports. */ kind?: string; name?: string }
 
 export interface Landmark {
+  /** Manifest slug and display name. */
+  slug: string; name: string;
   zone: ZoneId;
   /** OSM id of the building the model replaces. */
   buildingId: string;
@@ -186,6 +204,9 @@ export interface Landmark {
   tunnels?: readonly LandmarkTunnel[];
   gates?: readonly LandmarkGate[];
   apron?: readonly XZ[];
+  seats?: readonly SeatRow[];
+  entrances?: readonly LandmarkEntrance[];
+  statues?: readonly LandmarkStatue[];
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
   /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
@@ -286,12 +307,13 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     return best;
   };
   return {
+    slug: m.slug, name: m.name,
     zone: m.zone,
     buildingId: m.buildingId,
     url: m.url,
     solids: m.solids,
     walls: walls.length ? walls : undefined,
-    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron,
+    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron, seats: m.seats, entrances: m.entrances, statues: m.statue,
     ramps,
     clearances: m.clearances,
     farUrl: m.farUrl,

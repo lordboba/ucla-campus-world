@@ -1,0 +1,78 @@
+{
+  "slug": "wallis_annenberg_stadium",
+  "osm": "way/1350369662",
+  "researched": "2026-12-01",
+  "sources": [
+    {"url": "https://en.wikipedia.org/wiki/Wallis_Annenberg_Stadium", "title": "Wallis Annenberg Stadium - Wikipedia (wikitext read 2026-12-01)"},
+    {"url": "https://newsroom.ucla.edu/releases/ucla-athletics-receives-5-million-donation-for-soccer-venue", "title": "UCLA Athletics receives $5 million donation for soccer venue - UCLA Newsroom, 12 April 2016"},
+    {"url": "https://commons.wikimedia.org/wiki/Category:Wallis_Annenberg_Stadium", "title": "Wikimedia Commons category (two photographs)"},
+    {"url": "https://www.openstreetmap.org/way/1350369662", "title": "OpenStreetMap: stadium outline, pitch way/44650306, neighbouring buildings way/422876684, way/422876709, way/422876692"},
+    {"url": "data/procgen/massing/wallis_annenberg_stadium.json", "title": "USGS 3DEP lidar CA_LosAngeles_B23 (2023) surface segments over the footprint (repo file)"},
+    {"url": "client/public/world/ucla.terrain.json", "title": "Game terrain (same lidar, ground class), base 2.5 m for the building id"}
+  ],
+  "facts": [
+    {"claim": "Soccer-specific stadium on the UCLA campus, opened 17 August 2018; home of UCLA men's and women's soccer and men's rugby.", "sourceUrl": "https://en.wikipedia.org/wiki/Wallis_Annenberg_Stadium"},
+    {"claim": "Seated capacity 2,145; record attendance 2,446 (30 October 2022).", "sourceUrl": "https://en.wikipedia.org/wiki/Wallis_Annenberg_Stadium"},
+    {"claim": "Surface: natural grass. Scoreboard: Daktronics LED video board.", "sourceUrl": "https://en.wikipedia.org/wiki/Wallis_Annenberg_Stadium"},
+    {"claim": "Built on the former North Athletic Field; construction began autumn 2016, privately funded; named for Wallis Annenberg (Annenberg Foundation lead gift of $5 million).", "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-athletics-receives-5-million-donation-for-soccer-venue"},
+    {"claim": "2016 plan (phased): seating for 3,000, a spectator amenity building (restrooms, concessions), a day-of-game locker room building, stadium lighting, a scoreboard system.", "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-athletics-receives-5-million-donation-for-soccer-venue"},
+    {"claim": "Entry gate: two tall chamfered brick piers with stone bands and caps, a dark beam between them lettered WALLIS ANNENBERG STADIUM in gold capitals, black steel picket gate leaves and fence; plaque 'Arthur E. Levine and Lauren B. Leichtman Family Foundation Entry'.", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wallis_Annenberg_Stadium_-_May_2021.jpg"},
+    {"claim": "Main stand: an elevated aluminium bleacher with an elevated front walkway and stairs, aisles with centre handrails, a chain-link guard at the back, a grey modular press box raised behind the top rows, a scaffold camera platform, a blue 'UCLA' windscreen along the pitch side; bluish seats in the section next to the press box.", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Wallis_Annenberg_Stadium_-_May_2021.jpg"},
+    {"claim": "Opposite side (east): a long low aluminium bleacher (about 8 rows) with a front guard rail in front of a wall of brick piers and beige panels with big capped end piers; a brick pavilion with a tile roof behind its middle (the Parking Structure 4 stair pavilion, OSM way/422876692); a small prefab shed at the north end; black picket fence beyond the south end.", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Rugby_at_the_Wally.jpg"},
+    {"claim": "Lidar: stepped surface on the WEST side from x -168.7 to -185.2, y 148.4 to 220.4, rising from 1.7 m (front walkway) to 7.7 m; a 4.5 x 6.5 m object with its top at 9.6-10.0 m at y 185-191 (press box); low stepped surface 1.1-1.5 m on the EAST side at x -92.7..-90.7, y 161-195; masts up to 30.8 m; pitch 0.3-0.7 m above the footprint base (crowned).", "sourceUrl": "data/procgen/massing/wallis_annenberg_stadium.json"}
+  ],
+  "dimensions": {
+    "footprint_m": "104 x 131 (OSM bbox), long axis north-south",
+    "grass_m": "68 x 117.2 (OSM pitch polygon = the hole of the footprint)",
+    "pitch_markings_m": "110 x 64 - ESTIMATE (no source for the marked size; fitted inside the grass)",
+    "west_stand": "72 m long, 15 rows, tread 0.80 m, riser 0.37 m, front walkway +1.70 m, top row +7.25 m (lidar profile; row count read from the 2021 photo, +-1)",
+    "east_bleachers": "49 m long, 8 rows, tread 0.61 m, riser 0.20 m (rows counted in the 2023 photo; length scaled from the 12.4 m pavilion behind it)",
+    "gate": "piers 1.8 m across, 5.8 m tall, 4.2 m clear opening - scaled from the 2021 photo, ESTIMATE",
+    "light_masts": "28 m shaft + head (lidar max 30.8 m)"
+  },
+  "capacity": {
+    "real_seated": 2145,
+    "modelled_west": 2070,
+    "modelled_east": 776,
+    "note": "The west stand alone matches the published 2,145 within 4 %; the east bleachers (visible in the 2023 photo) come on top. Whether the published figure counts them is not known."
+  },
+  "seating_layout": {
+    "west": "main stand on the west side, 6 sections between 5 aisles, bench rows (aluminium planks with seat numbers); the two centre sections modelled with blue chairbacks",
+    "east": "8-row bleacher, 5 sections, plain aluminium benches",
+    "north_south": "no seating at the ends"
+  },
+  "materials_colours": {
+    "stands": "mill-finish aluminium planks and decking, galvanised steel frame",
+    "chairbacks": "UCLA blue (centre of the west stand)",
+    "gate_and_wall": "red-brown campus brick, tan cast-stone bands and caps, beige stucco panels",
+    "fence": "black steel pickets; blue windscreen with white-blue UCLA script on the pitch side of the west stand",
+    "press_box": "grey-beige modular unit"
+  },
+  "defining_features": [
+    "brick gate piers with the gold-lettered sign beam",
+    "elevated aluminium west stand with press box",
+    "east bleachers against the brick-pier wall with Kerckhoff / Royce / Powell beyond",
+    "crowned natural-grass pitch with mowing stripes"
+  ],
+  "estimates_and_unknowns": [
+    "Gate position: placed on the 12 m recess of the east edge (OSM footprint notch at y 124.9-136.9, by the Westwood Plaza walk). The 2021 photo looks north-west across the pitch at the west stand, which fits this corner, but no map source names the gate's place.",
+    "North gate: a plain fence gate between the two older north buildings - NOT verified, added so the venue has a second way in from the path along the north side.",
+    "Scoreboard: a Daktronics video board exists (Wikipedia); its place (north end) and size are NOT verified - neither photo shows it.",
+    "Light masts: four, positions approximate (lidar parts and the 2021 photo give one mast behind the west stand near y 170-177 and a tall object near y 213; the east ones are from lidar part outlines only).",
+    "Blue chairbacks in the centre of the west stand: read from a low-resolution photo (bluish seats beside the press box); extent (two centre sections, all rows) is an estimate.",
+    "NE corner block (x -95.2..-91.9, y 216..231, roof 4.3 m): lidar shows a flat roof there; its use and look are unknown, built as plain massing.",
+    "Team / locker room building: the 2016 plan lists one; the two-storey buildings on the north edge are separate OSM buildings (way/422876684, way/422876709) and are left to the game's own blocks - which of them (if any) holds the locker rooms was not verified.",
+    "Marked pitch size, team benches, ball-stop nets and advertising boards: no source; benches, nets and boards are not modelled.",
+    "The 'Ucla' script on the windscreen is set in Blender's default font, not the real script wordmark."
+  ],
+  "placement": {
+    "blender": "X east, Y north, Z up; footprint x -188.4..-84.3, y 115.2..246.4; pitch centre (-134.0, 180.3); z = 0 at the terrain base of way/1350369662",
+    "game": "x east, z south (= -Y): pitch centre x -134.0, z -180.3; base y 2.5; stadium floor y 2.75; pitch y 2.75 (grass edge) .. 3.36 (long axis); west stand walkway y 4.2, top row y 9.75",
+    "ground": "game terrain inside the footprint ring is 2.5-3.05, the lidar pitch 2.53-3.17 (crowned; the model pitch is 2.75-3.36, at least 0.06 above it); outside: west 0.8-2.6 and south 0.5-2.2 (lower: the plinth under the fence shows as a low retaining wall), north 3.0-3.9 and north-east 4.0-4.6 (higher: the fence plinth is raised to 2.3 m there), east 2.3-2.9 (level with the floor at the gate)"
+  },
+  "photoRefs": [
+    {"file": "data/raw/arch/wallis_annenberg_stadium/stadium_may_2021.jpg", "licence": "CC BY-SA 4.0", "author": "DocFreeman24 (Wikimedia Commons)", "whatItShows": "The entry gate (brick piers, sign beam, picket gates) and, through it, the west stand with press box, camera platform, light mast and blue windscreen", "source": "https://commons.wikimedia.org/wiki/File:Wallis_Annenberg_Stadium_-_May_2021.jpg"},
+    {"file": "data/raw/arch/wallis_annenberg_stadium/rugby_at_the_wally_2023.jpg", "licence": "CC BY-SA 4.0", "author": "Eulat05 (Wikimedia Commons)", "whatItShows": "View east from the top of the west stand: pitch with mowing stripes, the east bleachers, the brick-pier wall, the parking pavilion, shed, fence; Kerckhoff, Royce and Powell beyond", "source": "https://commons.wikimedia.org/wiki/File:UCLA_Rugby_at_the_Wally.jpg"}
+  ],
+  "not_reachable": "uclabruins.com (facility page with official dimensions), Google imagery, the Daily Bruin. Wikimedia API was rate-limited once (HTTP 429) and answered on retry."
+}
