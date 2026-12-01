@@ -28,8 +28,7 @@ g = pk.Garage(
         pk.corridor([(-299.6, -253.8), (-299.8, -268.5)], 6.0, 'driveway way/1074632532', margin=0.3),
         pk.corridor([(-226.8, -253.8), (-226.6, -262.0), (-226.4, -267.9)], 6.0, 'driveway way/230372392', margin=0.3),
     ],
-    number=8,
 )
 g.build()
-# the Strathmore Place underpass deck: x -331.2..-200.6 (tunnel portals), game z 234..261 (Y -261..-234)
-g.bridge((-331.2, -200.6, -261.0, -234.0), 5.2, col_rows=[-235.2, -259.6])
+# the Strathmore Place underpass deck: x -331.2..-200.6 (tunnel portals), game z 234..262 (Y -262..-234)
+g.bridge((-331.2, -200.6, -262.0, -234.0), 5.2, col_rows=[-235.2, -259.6])

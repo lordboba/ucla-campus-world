@@ -66,6 +66,7 @@ def define_materials():
     d('asphalt', texture=sk._noise_tex((0.17, 0.17, 0.17), 0.12, 60, 23), tile=(4.0, 4.0), rough=0.95)
     d('turf', texture=sk._noise_tex((0.20, 0.38, 0.12), 0.12, 40, 26), tile=(3.0, 3.0), rough=0.95)
     d('solar', color=(0.05, 0.08, 0.17), metal=0.3, rough=0.25)
+    d('pk_glass', color=(0.33, 0.42, 0.46), metal=0.4, rough=0.08)
 
 
 # ---------------------------------------------------------------------------------------------- 2D helpers
@@ -177,7 +178,7 @@ def _seg_rect(a, b, half):
 class Garage:
     def __init__(self, slug, osm, roof, zones=(), poly=None, f2f=3.3, facing='concrete', name=None,
                  entries=(), lamps=None, cores='auto', corridors=(), links=(), access='auto', ramps=True,
-                 field=None, solar=(), number=None, review_terrain=True):
+                 field=None, solar=(), review_terrain=True):
         define_materials()
         self.b = b = Building(slug, osm=osm, name=name)
         self.B, self.G = b.B, b.G
@@ -195,7 +196,6 @@ class Garage:
         self.want_ramps = ramps
         self.field = field
         self.solar = list(solar)
-        self.number = number
         self.review_terrain = review_terrain
         tm = json.load(open(os.path.join(site_data.REPO, 'client', 'public', 'world', 'ucla.terrain.json')))
         cx = sum(p[0] for p in self.fp) / len(self.fp); cy = sum(p[1] for p in self.fp) / len(self.fp)
@@ -299,7 +299,10 @@ class Garage:
             self._review_ground()
         self.report['zones'] = [dict(roof=z['roof'], levels=[round(v, 2) for v in self.levels(i)]) for i, z in enumerate(self.zones)]
         self.report['default'] = dict(roof=self.roof, levels=[round(v, 2) for v in self.levels(-1)])
-        print('PARKING', json.dumps(self.report))
+        out = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), '.out', self.b.slug)
+        os.makedirs(out, exist_ok=True)
+        self._report_path = os.path.join(out, 'parking_report.json')
+        self._dump()
         return b
 
     # ---------------------------------------------------------------- cores
@@ -461,6 +464,12 @@ class Garage:
                     a, c = self.wld(ua, vm), self.wld(ub, vm)
                     self._sloped_wall(a, c, z0, z1, 0.9, 0.2, 'pcon')
 
+    def _dump(self):
+        self.report['solids'] = len(self.b.solids)
+        self.report['ramps'] = len(self.b.ramps)
+        with open(self._report_path, 'w') as f:
+            json.dump(self.report, f, indent=1)
+
     def _wall_seg(self, a, c, z0, z1, t, mat, want=None):
         fr = Frame(a, c)
         geom.fbox(self.B, fr, 0, fr.L, z0, z1, -t / 2, t / 2, mat)
@@ -524,7 +533,10 @@ class Garage:
         for i in range(n):
             a, c = fp[i], fp[(i + 1) % n]
             fr = Frame(a, c)
-            if fr.L < 0.3 or i in self.core_edges:
+            if fr.L < 0.3:
+                continue
+            self.b._note_frame(fr)
+            if i in self.core_edges:
                 continue
             for (s0, s1, zi) in self._edge_segments(a, c):
                 lv = self.levels(zi)
@@ -683,7 +695,7 @@ class Garage:
                     continue
                 gw = min(2.4, fr.L * 0.45)
                 u0 = fr.L / 2 - gw / 2
-                geom.fbox(B, fr, u0, u0 + gw, 0.4, top - 0.6, 0.0, 0.05, 'glass')
+                geom.fbox(B, fr, u0, u0 + gw, 0.4, top - 0.6, 0.0, 0.05, 'pk_glass')
                 for t in range(1, int((top - 1.0) / 3.3) + 1):
                     geom.fbox(B, fr, u0, u0 + gw, 0.4 + t * 3.3 - 0.08, 0.4 + t * 3.3 + 0.08, 0.0, 0.09, 'metal')
                 geom.fbox(B, fr, u0 - 0.08, u0, 0.4, top - 0.6, 0.0, 0.1, 'metal')
@@ -777,30 +789,51 @@ class Garage:
             self._solar(r)
 
     def _zone_steps(self):
+        """Vertical face + guard wall where two roof zones meet (runs merged per zone edge)."""
         B = self.B
         for z in self.zones:
             q = z['poly']
             for k in range(len(q)):
                 a, c = q[k], q[(k + 1) % len(q)]
                 fr = Frame(a, c)
+                runs, cur = [], None
                 u = 0.0
                 while u < fr.L - 0.01:
-                    u1 = min(fr.L, u + 1.0)
+                    u1 = min(fr.L, u + 0.5)
                     m = fr.P((u + u1) / 2, 0, 0)
                     pin, pout = fr.P((u + u1) / 2, 0, -0.4), fr.P((u + u1) / 2, 0, 0.4)
+                    key = None
                     if self.inside(pin.x, pin.y) and self.inside(pout.x, pout.y) and \
                             not any(pip(m.x, m.y, l['poly']) for l in self.links):
                         zi, zo = self.roof_at(pin.x, pin.y), self.roof_at(pout.x, pout.y)
                         if abs(zi - zo) > 0.05:
-                            lo, hi = sorted((zi, zo))
-                            P0, P1 = fr.P(u, 0, 0), fr.P(u1, 0, 0)
-                            want = tuple(fr.n) if zo < zi else tuple(-fr.n)
-                            B.oface([(P0.x, P0.y, lo - SLAB), (P1.x, P1.y, lo - SLAB), (P1.x, P1.y, hi), (P0.x, P0.y, hi)], 'pcon', want)
-                            w = -0.1 if zi > zo else 0.1
-                            geom.fbox(B, fr, u, u1, hi, hi + 1.0, w - 0.1, w + 0.1, 'pcon')
-                            mm = fr.P((u + u1) / 2, 0, w)
-                            self.b.solid(mm.x - 0.5, mm.x + 0.5, mm.y - 0.5, mm.y + 0.5, hi + 1.0)
+                            key = (zi, zo)
+                    if cur and key != cur[2]:
+                        runs.append(cur); cur = None
+                    if key and cur is None:
+                        cur = [u, u1, key]
+                    elif key:
+                        cur[1] = u1
                     u = u1
+                if cur:
+                    runs.append(cur)
+                for u0, u1, (zi, zo) in runs:
+                    lo, hi = sorted((zi, zo))
+                    P0, P1 = fr.P(u0, 0, 0), fr.P(u1, 0, 0)
+                    want = tuple(fr.n) if zo < zi else tuple(-fr.n)
+                    B.oface([(P0.x, P0.y, lo - SLAB), (P1.x, P1.y, lo - SLAB), (P1.x, P1.y, hi), (P0.x, P0.y, hi)], 'pcon', want)
+                    w = -0.1 if zi > zo else 0.1
+                    geom.fbox(B, fr, u0, u1, hi, hi + 1.0, w - 0.1, w + 0.1, 'pcon')
+                    geom.fbox(B, fr, u0, u1, hi + 1.0, hi + 1.06, w - 0.13, w + 0.13, 'pcon_dark')
+                    a2, c2 = fr.P(u0, 0, w), fr.P(u1, 0, w)
+                    if abs(fr.d.x) > 0.999 or abs(fr.d.y) > 0.999:
+                        self.b.solid(min(a2.x, c2.x) - 0.1, max(a2.x, c2.x) + 0.1, min(a2.y, c2.y) - 0.1, max(a2.y, c2.y) + 0.1, hi + 1.0)
+                    else:
+                        uu = u0
+                        while uu < u1:
+                            mm = fr.P(min(uu + 0.5, u1), 0, w)
+                            self.b.solid(mm.x - 0.3, mm.x + 0.3, mm.y - 0.3, mm.y + 0.3, hi + 1.0)
+                            uu += 1.0
 
     def _field(self, u0, u1, v0, v1, fence=4.0):
         B = self.B
@@ -1064,9 +1097,9 @@ class Garage:
         x0, x1, y0, y1 = rect
         B.oface([(x0, y0, top), (x1, y0, top), (x1, y1, top), (x0, y1, top)], 'deck_top', (0, 0, 1))
         B.oface([(x0, y0, top - SLAB), (x1, y0, top - SLAB), (x1, y1, top - SLAB), (x0, y1, top - SLAB)], 'pcon', (0, 0, -1), geom.AO_SOFFIT)
-        # fascia / edge beams
+        # edge beams along the long sides (they meet the ground / the structure: no rail)
         for y in (y0, y1):
-            box(B, x0, x1, y - 0.3 if y == y1 else y, y if y == y1 else y + 0.3, top - SLAB - depth, top + (1.05 if y == y0 else 0), mat, bottom=True)
+            box(B, x0, x1, y - 0.3 if y == y1 else y, y if y == y1 else y + 0.3, top - SLAB - depth, top, mat, bottom=True)
         for x in (x0, x1):
             box(B, x - 0.25 if x == x1 else x, x if x == x1 else x + 0.25, y0, y1, top - SLAB - depth, top, mat, bottom=True)
             if rail_ends:
@@ -1076,7 +1109,7 @@ class Garage:
         x = x0 + girder / 2
         n_cols = 0
         while x < x1 - 1.0:
-            box(B, x - 0.3, x + 0.3, y0, y1, top - SLAB - depth, top - SLAB, mat, bottom=True, top=False)
+            box(B, x - 0.3, x + 0.3, y0 + 0.3, y1 - 0.3, top - SLAB - depth, top - SLAB, mat, bottom=True, top=False)
             for yc in col_rows:
                 if self.in_corridor(x, yc, 0.4):
                     continue
@@ -1087,13 +1120,14 @@ class Garage:
             x += girder
         soffit = top - SLAB - depth
         self.report.setdefault('bridges', []).append(dict(rect=rect, top=top, soffit=round(soffit, 2), columns=n_cols))
+        self._dump()
         return soffit
 
     # ---------------------------------------------------------------- review ground
     def _review_ground(self):
         xs = [p[0] for p in self.fp]; ys = [p[1] for p in self.fp]
         pad = 25
-        sk.terrain_drape(self.G, min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad, 'paving', dz=-self.base,
+        sk.terrain_drape(self.G, min(xs) - pad, max(xs) + pad, min(ys) - pad, max(ys) + pad, 'lawn', dz=-self.base,
                          skip=lambda x, y: self.inside(x, y))
         for c in self.corridors:
             for a, bb in zip(c['pts'], c['pts'][1:]):
