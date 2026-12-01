@@ -46,6 +46,10 @@ glass_bay(frN, 6.0, 15.0, 5.0, 17.4)
 frE = Frame((121.6, 316.7), (121.4, 353.3))
 glass_bay(frE, 22.0, 30.0, 5.0, 17.4)
 # top storey recessed behind a deep frame on the north-west part of the north front
-fbox(b.B, frN, 22.0, 38.0, eave - 0.9, eave + 1.0, 2.5, 0.0, an.STONE)
+fbox(b.B, frN, 21.4, 38.6, eave - 0.9, eave + 1.0, 2.5, 0.0, an.STONE)          # deep stone-faced frame: head
+for u in (21.4, 38.0):                                                         # and jambs
+    fbox(b.B, frN, u, u + 0.6, floors[3] - 0.5, eave - 0.9, 2.5, 0.0, an.STONE)
+mk.curtain(glass='glass_blue', frame='alum', mull=1.4, floor=4.2, z_floor0=floors[3])(
+    b.B, Frame(frN.P(22.0, 0, 0.05)[:2], frN.P(38.0, 0, 0.05)[:2]), 0.0, 16.0, floors[3] - 0.5, eave - 0.9)
 mk.penthouse(b, mk.rect(96.0, 110.0, 328.0, 342.0), eave, 2.2, mat='mech')
 print(b.summary())

@@ -26,6 +26,6 @@ P = [(35.1, 274.1), (70.0, 273.6), (69.6, 306.2), (48.7, 310.2), (47.5, 306.1), 
 floors = an.floor_lines(b, an.A_TALL_EAVE)
 eave, top = an.lz(b, an.A_TALL_EAVE), an.lz(b, an.A_TALL_TOP)
 # edges: 0 S front, 1 E (above Korn Convocation Hall), 2 N walk, 3-7 courtyard arc, 8 W (stairs / bridge)
-an.hall(b, P, floors, eave, top, loggia_edges=(3, 4, 5, 6, 7), paired=(0,), entries={0: [31.5]})
+an.hall(b, P, floors, eave, top, loggia_edges=(3, 4, 5, 6, 7), paired=(0, 8), entries={0: [31.5]})
 an.pyramid(b, mk.rect(48.8, 54.2, 292.4, 297.9), top, 2.4)
 print(b.summary())

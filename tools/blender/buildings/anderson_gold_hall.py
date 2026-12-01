@@ -27,6 +27,6 @@ floors = an.floor_lines(b, an.A_TALL_EAVE)
 eave, top = an.lz(b, an.A_TALL_EAVE), an.lz(b, an.A_TALL_TOP)
 
 # edges (CCW from the SW corner): 0 S front, 1 E (stairs/bridge), 2-5 courtyard arc, 6 N walk, 7 W front
-an.hall(b, P, floors, eave, top, loggia_edges=(2, 3, 4, 5), paired=(0, 7), entries={7: [25.4]})
+an.hall(b, P, floors, eave, top, loggia_edges=(2, 3, 4, 5), paired=(0, 1, 7), entries={7: [25.4]})
 an.pyramid(b, mk.rect(13.4, 19.4, 291.9, 297.9), top, 2.6)
 print(b.summary())
