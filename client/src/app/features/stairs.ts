@@ -19,6 +19,7 @@ import type { StairSpec } from '../../stairs/spec.ts';
 import { resolveStair } from '../../stairs/spec.ts';
 import { railSolids, StairIndex } from '../../stairs/surface.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
+import { LANDMARKS } from '../../world/landmarks.ts';
 import { terrainService } from './terrain.ts';
 
 export interface StairsService {
@@ -31,7 +32,17 @@ export interface StairsService {
 }
 export const stairsService = (ctx: AppContext): StairsService | undefined => ctx.services.get('stairs') as StairsService | undefined;
 
-const manifests = Object.values(import.meta.glob<LandmarkCover>(['../../world/landmarks/*.json', '../../world/landmarks/gen/*.json'], { eager: true, import: 'default' }));
+// rose_bowl.json (1.6 MB) stays out of the entry chunk: world/landmarks.ts loads it lazily with its zone, and
+// coverOf() below picks it up from there once that zone is loaded.
+const manifests = Object.values(import.meta.glob<LandmarkCover>(['../../world/landmarks/*.json', '../../world/landmarks/gen/*.json', '!../../world/landmarks/rose_bowl.json'], { eager: true, import: 'default' }));
+
+/** The eager manifests plus the zone's lazily loaded landmarks (known by the time the zone's world is built). */
+function coverOf(zone: ZoneId): LandmarkCover[] {
+  const known = new Set(manifests.map((m) => `models/${m.slug}.glb`));
+  const lazy = LANDMARKS.filter((l) => l.zone === zone && !known.has(l.url))
+    .map((l): LandmarkCover => ({ slug: l.url.replace(/^.*\//, '').replace(/\.glb$/, ''), zone: l.zone, buildingId: l.buildingId, solids: l.solids, ramps: [...l.ramps] }));
+  return lazy.length ? [...manifests, ...lazy] : manifests;
+}
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game } = ctx;
@@ -54,7 +65,7 @@ export async function register(ctx: AppContext): Promise<void> {
     // the exterior layer's own flights (world/<zone>.stairs.json) are what is drawn and walked: rails only there
     const ext = (game.exterior(world.zone.id)?.terrain.stairs?.stairs ?? []) as unknown as ExtStair[];
     const covered = coveredWayIds(ext);
-    const decisions = planStairs({ stairs: file.stairs.filter((w) => !covered.has(w.id)) }, world.zone.id, (x, z) => world.terrainAt(x, z), manifests);
+    const decisions = planStairs({ stairs: file.stairs.filter((w) => !covered.has(w.id)) }, world.zone.id, (x, z) => world.terrainAt(x, z), coverOf(world.zone.id));
     const rails = railSpecs(ext, file.stairs.filter((w) => w.zone === world.zone.id));
     const index = new StairIndex();
     for (const d of decisions) if (d.spec) index.add(d.spec);
