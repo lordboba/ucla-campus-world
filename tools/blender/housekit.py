@@ -568,11 +568,17 @@ class House:
             top = z - (k + 1) * r
             fbox(self.G, fr, u0 + 0.0, u1 - 0.0, gmin, top, landing + (k + 1) * tread, landing + k * tread, mat)
         if cheeks and n >= 3:
-            for uu in (u0 - 0.25, u1):
-                shape(self.G, fr, [(uu, gmin), (uu + 0.25, gmin), (uu + 0.25, z + 0.45), (uu, z + 0.45)], w0=landing + run * 0.15, w1=0.0,
-                      mat=self.trim if self.S is not SPANISH else self.wall, outer_sides=True)
-                shape(self.G, fr, [(uu, gmin), (uu + 0.25, gmin), (uu + 0.25, z + 0.45 - drop * 0.85), (uu, z + 0.45)],
-                      w0=landing + run, w1=landing + run * 0.15, mat=self.trim if self.S is not SPANISH else self.wall, outer_sides=True)
+            # raking cheek walls: in a vertical plane along the flight (perpendicular to the wall),
+            # level beside the landing, then sloping down with the steps to the ground at the foot
+            cm = self.trim if self.S is not SPANISH else self.wall
+            L = landing + run
+            for uc in (u0 - 0.125, u1 + 0.125):
+                a, b_ = fr.P(uc, 0, 0.0), fr.P(uc, 0, L)
+                cf = Frame((a[0], a[1]), (b_[0], b_[1]))
+                shape(self.G, cf, [(0.0, gmin), (L, gmin), (L, g + 0.6), (landing, z + 0.6), (0.0, z + 0.6)],
+                      w0=0.125, w1=-0.125, mat=cm, outer_sides=True, back=True)
+                xs = (a[0], b_[0]); ys = (a[1], b_[1])
+                self.b.solid(min(xs) - 0.125, max(xs) + 0.125, min(ys) - 0.125, max(ys) + 0.125, z + 0.6)
         # walkable: landing flat at z, steps as a slope down to the ground
         self._ramp_frame(fr, u0, u1, 0.0, landing, z, z)
         if n:
