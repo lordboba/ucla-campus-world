@@ -148,6 +148,7 @@ export class LifeCrowd {
   private readonly byKey = new Map<number, Npc>();
   private readonly tmpA: Anchor[] = [];
   private queryBudget = 0;
+  private lastPx = Infinity; private lastPz = Infinity; private warm = 0;
   private phase: TermPhase = 'normal';
   private jogLoop: PathRec | null = null;
   private tourPath: { path: PathRec; dwell: Dwell[] } | null | undefined = undefined;
@@ -156,8 +157,10 @@ export class LifeCrowd {
     this.walk = walk; this.places = places; this.seed = o.seed ?? 1919; this.budget = o.budget;
     this.busSeconds = o.busSeconds ?? (() => null);
     this.density = o.density ?? 1;
+    if (this.density <= 0) return;   // an empty crowd (benchmarks)
     this.buildStreams();
     this.buildSlots();
+    if (this.density < 1) for (let i = this.slots.length - 1; i >= 0; i--) if (h01(this.seed, i, 0, 98) >= this.density) this.slots.splice(i, 1);
   }
 
   // ---------------------------------------------------------------- build
@@ -262,7 +265,12 @@ export class LifeCrowd {
     const t0 = now();
     this.cand.length = 0;
     this.stats.simulated = 0;
-    this.queryBudget = 14;
+    // A* budget per census; after a teleport / the first census a bigger one fills the surroundings at once (the
+    // crowd is deterministic either way, a cold path cache only delays when far trips appear)
+    const jumped = Math.abs(px - this.lastPx) + Math.abs(pz - this.lastPz) > 60;
+    this.lastPx = px; this.lastPz = pz;
+    this.queryBudget = jumped ? 160 : this.warm > 0 ? 60 : 16;
+    if (jumped) this.warm = 4; else if (this.warm > 0) this.warm--;
     this.phase = clock.phase;
     const R = this.budget.radius;
     const near = this.places.near(px, pz, R + MAX_TRIP_M, this.tmpA);
@@ -482,7 +490,7 @@ export class LifeCrowd {
 
   /** Tour group: guide walking backwards + followers, Bruin Bear -> Janss Steps -> Powell -> Royce, weekdays 10-16. */
   private censusTour(clock: CrowdClock, px: number, pz: number, R: number): void {
-    if (clock.weekday === 0 || clock.weekday === 6 || clock.hour < 10 || clock.hour > 16.5) return;
+    if (this.density <= 0 || clock.weekday === 0 || clock.weekday === 6 || clock.hour < 10 || clock.hour > 16.5) return;
     const sp = this.places.spots;
     if (this.tourPath === undefined) {
       const stops = [sp.bear, sp.janss, sp.powell, sp.royce].filter(Boolean) as XZ[];
@@ -631,8 +639,8 @@ export class LifeCrowd {
       const a = L[i], b = L[j], dx = b.x - a.x, dz = b.z - a.z, d2 = dx * dx + dz * dz;
       if (d2 > 0.55 || d2 < 1e-6) continue;
       const d = Math.sqrt(d2), push = (0.75 - d) * 0.5 / d;
-      if (a.walk > 0.5) { a.x -= dx * push; a.z -= dz * push; }
-      if (b.walk > 0.5) { b.x += dx * push; b.z += dz * push; }
+      if (a.walk > 0.5 && !inside(a.x - dx * push, a.z - dz * push)) { a.x -= dx * push; a.z -= dz * push; }
+      if (b.walk > 0.5 && !inside(b.x + dx * push, b.z + dz * push)) { b.x += dx * push; b.z += dz * push; }
     }
     this.stats.frameMs = now() - f0;
   }
@@ -666,9 +674,16 @@ export class LifeCrowd {
     const len = g.findPath(a, b, this.pathBuf, 0, PATH_BUF, 6000, 1.2);
     let rec: PathRec | null = null;
     if (len >= 2 && this.pathBuf[len - 1] === b) {
-      const pts: XZ[] = [[fa.x, fa.z]];
+      // the hop between an anchor (doorstep, bench) and its path node is kept only when it does not cut a footprint
+      const clear = (ax: number, az: number, bx: number, bz: number): boolean => {
+        for (let k = 1; k < 12; k++) if (this.walk.buildings.inside(ax + (bx - ax) * k / 12, az + (bz - az) * k / 12)) return false;
+        return true;
+      };
+      const pts: XZ[] = [];
+      const n0 = this.pathBuf[0], n1 = this.pathBuf[len - 1];
+      if (clear(fa.x, fa.z, g.x[n0], g.z[n0])) pts.push([fa.x, fa.z]);
       for (let k = 0; k < len; k++) pts.push([g.x[this.pathBuf[k]], g.z[this.pathBuf[k]]]);
-      pts.push([fb.x, fb.z]);
+      if (clear(g.x[n1], g.z[n1], fb.x, fb.z)) pts.push([fb.x, fb.z]);
       rec = pathFromPoints(pts);
     }
     if (this.pathCache.size > 600) { const first = this.pathCache.keys().next().value as number; this.pathCache.delete(first); }

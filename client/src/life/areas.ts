@@ -39,7 +39,7 @@ export const CODE_AREA: Readonly<Record<string, AcademicArea>> = {
   // libraries
   POWELL: 'library', YRL: 'library', ROSNFLD: 'library', CLARK: 'library',
   // the Hill (residence halls and their commons)
-  CARNESL: 'hill', COVEL: 'hill', 'DE NEVE': 'hill', HEDRICK: 'hill', HITCH: 'hill', RIEBER: 'hill', SPROUL: 'hill', OLYMPIC: 'hill', 'CNYN PT': 'hill',
+  CARNESL: 'hill', BRADLEY: 'hill', COVEL: 'hill', 'DE NEVE': 'hill', HEDRICK: 'hill', HITCH: 'hill', RIEBER: 'hill', SPROUL: 'hill', OLYMPIC: 'hill', 'CNYN PT': 'hill',
   // athletics
   WOODEN: 'athletics',
   // general (student union, offices, venues): explicit so the tests can tell "general on purpose" from "unmapped"

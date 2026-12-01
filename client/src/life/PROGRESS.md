@@ -3,5 +3,5 @@ Branch feature/campus-life (from feature/dorms-facts-quests 4ad6fa8). New code o
 - [x] read ambient module; plan: deterministic crowd (seed + LA clock) on top of ambient walk graph + figure renderer
 - [x] areas, schedule, places, crowd, view, chatter, bubbles, clubs, clubsView, feature (wired in app/index.ts)
 - [x] line banks + RESEARCH.md
-- [ ] tests, perf numbers, playwright screenshots, reviewer, final messages
+- [x] tests/life (38)  - [ ] perf numbers, playwright screenshots (e2e/life.cjs), reviewer, final messages
 Existing files touched: client/src/app/index.ts (+2 lines: import + FEATURES entry after ambient)
