@@ -327,7 +327,11 @@
     ]
    ],
    "source": "Open space enclosed by the OSM building outlines named in `between`, traced on a 2 m grid (courtyard audit, 2026-12-01); OSM-derived, edges +-1 m; Wikipedia 'UCLA Anderson School of Management': the four halls form an inner circle; UCLA campus-plants DB pins 'Anderson central court'",
-   "approximate": false
+   "approximate": false,
+   "groundTreatment": {
+    "ground": "paving",
+    "note": "APPROXIMATION requested by the project owner: OSM maps no surface in the court; drawn as paving over the aerial ground. The real court mixes paving, planting and a coral tree (UCLA campus-plants DB pin 'below Coral tree in Anderson Center Court')."
+   }
   },
   {
    "id": "law-west-court",

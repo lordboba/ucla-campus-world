@@ -357,6 +357,7 @@ export interface Courtyard {
   area: number;                // m2
   ground: CourtyardGround;     // what covers most of it: lawn when OSM lawn features cover > 50 %, else paving
   groundDefaulted: boolean;    // true when no OSM feature says what the ground is (paving assumed)
+  groundApproximate?: string;  // set when an override asks for the ground to be drawn anyway (an approximation): the reason
   features: CourtyardFeature[];
   plants: CourtyardPlant[];
   passages: { osmId: string; outer: XZ; inner: XZ; buildingId: string }[]; // OSM building passages from outside into the court
@@ -372,11 +373,46 @@ export interface CourtyardFile {
   courtyards: Courtyard[];     // sorted by id
 }
 
+// ---------------- passages (world/passages.json) ----------------
+// Walk-through openings: OSM building passages (tunnel|covered=building_passage), covered walks inside building
+// outlines (covered=arcade|colonnade|yes), and street-level underpasses under structures (override, e.g. Strathmore
+// Place under Parking Structure 8). Built by tools/src/passages.ts; the client (client/src/passages) replaces each
+// affected building's mass by `forms` (rendering AND collision) and draws portals + lights.
+export interface PassagePiece { ring: XZ[]; holes?: XZ[][]; minHeight?: number } // minHeight > 0: the mass above an opening
+export interface PassageForm { buildingId: string; pieces: PassagePiece[] } // replaces Building footprint/holes/minHeight
+export interface PassageMouth { pos: XZ; out: XZ; buildingId: string } // where the way crosses the outline; out = unit vector out of the building
+export interface Passage {
+  id: string;                  // first OSM way id, or "override/<slug>"
+  zone: ZoneId;
+  kind: 'passage' | 'arcade' | 'underpass';
+  osmIds: string[];
+  name?: string;
+  highway: string;             // highway=* of the way
+  buildingIds: string[];       // buildings cut (or the structure over an underpass)
+  line: XZ[];                  // centre line of the opening
+  width: number; widthSource: 'osm' | 'lanes' | 'default' | 'override';
+  clearance: number; clearanceSource: 'osm' | 'default' | 'override'; // metres above the building's base
+  mouths: PassageMouth[];
+  modelled?: string[];         // buildings drawn by a landmark model: only their collision is opened
+  approximate?: boolean;
+  source: string;
+}
+export interface PassageFile {
+  generatedAt: string;
+  attribution: string;
+  passages: Passage[];
+  forms: PassageForm[];
+  extraBuildings: Building[];  // synthetic structure parts (underpass decks), kind 'part', id "synthetic/<slug>"
+  restoredWays: { target: 'roads' | 'paths'; line: Polyline }[]; // street-level ways the zone pipeline dropped (tunnel/layer<0)
+  onStructure: string[];       // OSM bridge ways lying on an underpass deck (layer > 0): not to be rebuilt at street level by the POI layer
+}
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json, world/jrs.json (Zone),
 // world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
 // world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,
 // world/terrain-ucla.json, world/terrain-rosebowl.json, world/terrain-jrs.json (TerrainFile) + the .bin height grids they name,
 // world/stairs.json (StairFile, tools/src/stairs.ts), world/courtyards.json (CourtyardFile, tools/src/courtyards.ts),
+// world/passages.json (PassageFile, tools/src/passages.ts),
 // world/jrs-site.json (home plate + field orientation of Jackie Robinson Stadium, written by tools/src/jrs-site.ts)
 
 import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';

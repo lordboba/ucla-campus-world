@@ -3,8 +3,9 @@
 // fallback) a small generated fixture is used instead so the client still runs.
 
 import { RETURN_STOPS } from '../../../shared/returnPoints.ts';
-import type { ClassroomFile, CourtyardFile, Zone, ZoneId } from '../../../shared/types.ts';
+import type { ClassroomFile, CourtyardFile, PassageFile, Zone, ZoneId } from '../../../shared/types.ts';
 import { applyCourtyards } from '../courtyards/apply.ts';
+import { applyPassages } from '../passages/apply.ts';
 
 export interface LoadedZone { zone: Zone; fixture: boolean; }
 
@@ -66,6 +67,9 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
         // courts OSM lacks are cut into their building, court doors appended (courtyards/apply.ts; in memory only)
         const courts = await fetchJson<CourtyardFile>('world/courtyards.json');
         if (courts && Array.isArray(courts.courtyards)) applyCourtyards(zone, courts);
+        // passages cut through buildings, the underpass deck + the street under it (passages/apply.ts; in memory only)
+        const passages = await fetchJson<PassageFile>('world/passages.json');
+        if (passages && Array.isArray(passages.passages)) applyPassages(zone, passages);
         // the stadium zones' extra return stops (shared/returnPoints.ts; the server counts them as stops too)
         for (const s of RETURN_STOPS[id] ?? []) if (!zone.busStops.some((b) => b.id === s.id)) zone.busStops.push({ ...s, pos: [s.pos[0], s.pos[1]], routes: [...s.routes] });
         const sp = SPAWN_OVERRIDES[id];

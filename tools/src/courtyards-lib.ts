@@ -20,6 +20,7 @@ export interface CourtyardOverride {
   id: string; name?: string; kind: 'enclosed' | 'cut';
   between?: string[]; building?: string;
   ring: XZ[]; source: string; approximate?: boolean;
+  groundTreatment?: { ground: 'paving' | 'lawn'; note: string };
 }
 export interface PlantRow { species: string; family: string; common: string; lat: number; lon: number; location: string }
 
@@ -117,7 +118,7 @@ export function buildCourtyards({ zoneId, zone, data, overrides, plants }: Court
   // buildings with cut rings already applied (so solids / doors see the courts the client will have)
   const buildings: Building[] = zone.buildings.map((b) => ({ ...b, holes: b.holes ? [...b.holes] : undefined }));
   const byId = new Map(buildings.map((b) => [b.id, b]));
-  const courts: Omit<Courtyard, 'ground' | 'groundDefaulted' | 'features' | 'plants' | 'passages' | 'openPaths' | 'doors'>[] = [];
+  const courts: (Omit<Courtyard, 'ground' | 'groundDefaulted' | 'features' | 'plants' | 'passages' | 'openPaths' | 'doors'> & { treat?: CourtyardOverride['groundTreatment'] })[] = [];
   for (const b of buildings) {
     if (b.kind === 'part' || NOT_COURTS.has(b.kind)) continue;
     (b.holes ?? []).forEach((h, i) => {
@@ -132,7 +133,7 @@ export function buildCourtyards({ zoneId, zone, data, overrides, plants }: Court
       if (!b) throw new Error(`courtyard override ${o.id}: unknown building ${o.building}`);
       (b.holes ??= []).push(ring);
     } else for (const id of o.between ?? []) if (!byId.has(id)) throw new Error(`courtyard override ${o.id}: unknown building ${id}`);
-    courts.push({ id: o.id, zone: zoneId, name: o.name, kind: o.kind, buildingIds: o.kind === 'cut' ? [o.building!] : [...(o.between ?? [])], ring, area: r1(area(ring)), source: o.source, ...(o.approximate ? { approximate: true } : {}) });
+    courts.push({ id: o.id, zone: zoneId, name: o.name, kind: o.kind, buildingIds: o.kind === 'cut' ? [o.building!] : [...(o.between ?? [])], ring, area: r1(area(ring)), source: o.source, ...(o.approximate ? { approximate: true } : {}), ...(o.groundTreatment ? { treat: o.groundTreatment } : {}) });
   }
 
   // OSM features (areas + points) once
@@ -251,7 +252,8 @@ export function buildCourtyards({ zoneId, zone, data, overrides, plants }: Court
         }
       }
     }
-    out.push({ ...c, ground, groundDefaulted: lawn === 0 && !paved, features, plants: plantsIn, passages, openPaths, doors });
+    const { treat, ...rest } = c;
+    out.push({ ...rest, ground: treat?.ground ?? ground, groundDefaulted: !treat && lawn === 0 && !paved, ...(treat ? { groundApproximate: treat.note } : {}), features, plants: plantsIn, passages, openPaths, doors });
   }
   out.sort((a, b) => (a.id < b.id ? -1 : 1));
   return out;

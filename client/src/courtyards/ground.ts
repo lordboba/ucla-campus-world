@@ -29,7 +29,7 @@ const PAVE = [0xc9bfae, 0xbfb4a2], LAWN = [0x5f8a3a, 0x58823a], BED = 0x8c8478, 
 /** Surface of the cell at (x, z) and whether OSM says so: a feature covering it, else the court's ground (OSM unless groundDefaulted). */
 export function cellSurface(c: Courtyard, x: number, z: number): { s: 'paving' | 'lawn'; osm: boolean } {
   for (const f of c.features) if (f.ring && (f.kind === 'lawn' || f.kind === 'paving' || f.kind === 'seating') && inRing(x, z, f.ring)) return { s: f.kind === 'lawn' ? 'lawn' : 'paving', osm: true };
-  return { s: c.ground, osm: !c.groundDefaulted };
+  return { s: c.ground, osm: !c.groundDefaulted && !c.groundApproximate };
 }
 
 export interface CourtBuild { triangles: number; cells: number; trunks: { x: number; z: number; r: number }[] }

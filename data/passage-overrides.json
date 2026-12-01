@@ -1,0 +1,22 @@
+{
+ "about": "Street-level underpasses OSM maps only as tunnel ways (no structure over them). Read by tools/src/passages.ts. Every value names its source; 'approximate' marks what is not measured.",
+ "underpasses": [
+  {
+   "id": "strathmore-place",
+   "name": "Strathmore Place underpass (Parking Structure 8)",
+   "osmIds": ["way/24783494", "way/495918958", "way/810515187"],
+   "structure": "way/422876617",
+   "deck": { "minX": -331.2, "maxX": -200.6, "minZ": 237.0, "maxZ": 262.0 },
+   "clearance": 4.6,
+   "deckTop": 9.0,
+   "restore": [
+    { "osmId": "way/24783494", "target": "roads", "kind": "unclassified", "width": 7 },
+    { "osmId": "way/495918958", "target": "roads", "kind": "unclassified", "width": 6.6 },
+    { "osmId": "way/810515187", "target": "paths", "kind": "footway", "width": 2.5 },
+    { "osmId": "way/230372392", "target": "roads", "kind": "service", "width": 3.5 }
+   ],
+   "source": "Extent: OSM tunnel=yes + layer=-1 on both one-way carriageways of Strathmore Place (way/24783494, way/495918958) and its tunnel sidewalk (way/810515187), x -331.2..-200.6; the deck joins the south edge of the OSM outline of Parking 8 (way/422876617, z ~261-268) and covers the sidewalk (z 239.5-241) + 2 m. APPROXIMATE: deck top 9.0 m = the lidar roof height of Parking 8 next to the street (data/procgen/massing/parking_8.json parts p50 8.2-10.0 m; OSM height=21.8 is not what the lidar sees); clearance 4.6 m is a default (OSM has no maxheight on these ways; the Parking 8 driveway bridge way/230372376 has maxheight 8'3\" for its own entrance only).",
+   "approximate": true
+  }
+ ]
+}

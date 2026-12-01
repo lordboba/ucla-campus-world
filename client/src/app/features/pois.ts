@@ -69,8 +69,9 @@ export async function register(ctx: AppContext): Promise<void> {
     const file = game.exterior(zone)?.terrain.stairs;
     return file ? file.stairs.filter((st) => st.flights.some((f) => !f.skip)).flatMap((st) => st.osm ?? []) : [];
   };
-  // + the OSM stair ways the stairs feature (app/features/stairs.ts) builds where the exterior layer has no flight
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? [])]);
+  // + the OSM stair ways the stairs feature (app/features/stairs.ts) builds where the exterior layer has no flight,
+  // + bridge ways lying on an underpass deck (app/features/passages.ts): they are on the structure, not at street level
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? []), ...((ctx.services.get('passages') as { onStructure?: string[] } | undefined)?.onStructure ?? [])]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);
