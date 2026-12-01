@@ -204,6 +204,8 @@ export interface Landmark {
    * on top here") gets the deck.
    */
   groundAt(x: number, z: number, fromY?: number): number | null;
+  /** [x0, x1, z0, z1] outside which groundAt() is always null (the box round the ramps and decks); x0 > x1: nowhere. */
+  groundBounds: readonly [number, number, number, number];
   /**
    * The model IS the place people walk in (a stadium: seating rows and aisles as ramps inside the footprint), not a
    * dressed-up building: the footprint is no collision prism (the manifest's solids are), and the model is loaded on
@@ -228,11 +230,13 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
   const ramps = m.ramps;
   // many ramps (a stadium's rows): a uniform grid of the ramps touching each cell, built on first use
   let grid: Map<number, Ramp[]> | null = null, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  // the box around all ramps: a ground query anywhere else on campus (the scene asks every landmark, for every
+  // physics probe) is answered by four comparisons instead of a walk over the ramps
+  for (const r of ramps) { minX = Math.min(minX, r.x0); maxX = Math.max(maxX, r.x1); minZ = Math.min(minZ, r.z0); maxZ = Math.max(maxZ, r.z1); }
   const cellOf = (x: number, z: number): number => (Math.floor(x / INDEX_CELL) + 32768) * 65536 + (Math.floor(z / INDEX_CELL) + 32768);
   const build = (): Map<number, Ramp[]> => {
     const g = new Map<number, Ramp[]>();
     for (const r of ramps) {
-      minX = Math.min(minX, r.x0); maxX = Math.max(maxX, r.x1); minZ = Math.min(minZ, r.z0); maxZ = Math.max(maxZ, r.z1);
       for (let i = Math.floor(r.x0 / INDEX_CELL); i <= Math.floor(r.x1 / INDEX_CELL); i++) {
         for (let j = Math.floor(r.z0 / INDEX_CELL); j <= Math.floor(r.z1 / INDEX_CELL); j++) {
           const k = (i + 32768) * 65536 + (j + 32768), list = g.get(k);
@@ -267,10 +271,10 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     return best;
   };
   const rampAt = (x: number, z: number): number | null => {
+    if (x < minX || x > maxX || z < minZ || z > maxZ) return null; // (also: no ramps at all)
     let list: Ramp[] | undefined = ramps;
     if (ramps.length > INDEX_RAMPS) {
       grid ??= build();
-      if (x < minX || x > maxX || z < minZ || z > maxZ) return null;
       list = grid.get(cellOf(x, z));
       if (!list) return null;
     }
@@ -294,6 +298,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     center: m.center,
     radius: m.radius,
     structural: !!m.buildingId && ramps.length >= STRUCTURAL_RAMPS,
+    groundBounds: [Math.min(minX, dx0 - DECK_MARGIN), Math.max(maxX, dx1 + DECK_MARGIN), Math.min(minZ, dz0 - DECK_MARGIN), Math.max(maxZ, dz1 + DECK_MARGIN)],
     groundAt(x, z, fromY) {
       const low = rampAt(x, z);
       if (fromY === undefined || !decks.length) return low;

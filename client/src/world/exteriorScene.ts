@@ -674,7 +674,11 @@ export class ExteriorScene implements GameScene {
    * ground) and baseSurface (the Rose Bowl stands); undefined when (x, z) is over neither.
    */
   surfaceAt(x: number, z: number, fromY?: number): number | undefined {
-    for (const lm of this.landmarks) {
+    // (every physics probe of every walker comes through here: ~100 landmarks, most of them far away)
+    const lms = this.landmarks;
+    for (let i = 0; i < lms.length; i++) {
+      const lm = lms[i], b = lm.groundBounds;
+      if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue; // not on this landmark's grounds: groundAt() is null there
       const base = this.landmarkBase.get(lm) ?? 0;
       const y = lm.groundAt(x, z, fromY === undefined ? undefined : fromY - base); // (feet height selects a landmark's deck layer)
       if (y !== null) return y + base;
