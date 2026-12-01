@@ -406,7 +406,7 @@ export class QuestUi {
       const primary = c.action === 'start' || c.action === 'rush-on' || c.action === 'open-lobby';
       foot.append(h('button', {
         class: `qs-btn${primary ? ' qs-primary' : ''}`, type: 'button', text: c.actionLabel, disabled: c.disabled, 'data-fk': `card-${c.id}`,
-        'data-autofocus': first ? '' : undefined, 'aria-label': `${c.actionLabel}: ${c.title}`,
+        'aria-label': `${c.actionLabel}: ${c.title}`,   // never focused by default: Enter on a freshly opened board must not start a quest
         onclick: () => { this.act(c.action, c.id); },
       }));
     }

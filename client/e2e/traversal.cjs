@@ -136,7 +136,14 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
       return null;
     });
     info.reticleSpot = spot;
-    check('reticle marks the candidate anchor', !!spot && await waitFor(async () => (await tstats(p)).reticle, 15000), [spot, await tstats(p)]);
+    // the ring is drawn only on an anchor that is IN the frame (none is parked at the screen edge): look up at it
+    let ringed = false;
+    for (const pitch of [0.1, -0.1, -0.3, -0.5, -0.7]) {
+      if (!spot || ringed) break;
+      await T(p, ([sp, pt]) => window.__game.look(Math.atan2(-(sp.c.x - sp.x), -(sp.c.z - sp.z)), pt, 9), [spot, pitch]);
+      ringed = await waitFor(async () => (await tstats(p)).reticle, 4000);
+    }
+    check('reticle marks the candidate anchor', !!spot && ringed, [spot, await tstats(p)]);
     await T(p, () => { window.__game.teleport(165, -140); window.__game.look(-Math.PI / 2, 0.25, 9); });
     await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); await sleep(1200);
     await p.keyboard.down('KeyQ');
@@ -272,7 +279,7 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     const b = await open('Bob', '#3bb273', DESKTOP, '?q=laptop&aa=0&res=0.6');
     const state = (p) => p.evaluate(() => window.__game.getState());
     check('A online', await waitFor(async () => (await state(a)).net.status === 'online'));
-    check('B online', await waitFor(async () => (await state(b)).net.status === 'online'));
+    check('B online', await waitFor(async () => (await state(b)).net.status === 'online', 120000));   // second software-WebGL page: the world load alone can take over 30 s
     await T(a, () => { const g = window.__game; g.teleport(165, -140); g.look(-Math.PI / 2, 0.2, 9); });
     await T(b, () => { const g = window.__game; g.teleport(150, -125); });
     check('B sees A', await waitFor(async () => (await state(b)).counts.remoteVisible === 1), (await state(b)).counts);

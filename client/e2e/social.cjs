@@ -101,14 +101,23 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await a.evaluate(() => window.__game.social.emote('eight-clap'));
     check('B sees the 8-clap', await emoteOnB('eight-clap'));
     await held;
-    const ownClap = (await ss(a)).pose;
-    check('A plays the emote on its own avatar', Math.abs(ownClap.armRZ) + Math.abs(ownClap.armRX) > 0.5, ownClap);
     await shot(a, 'emote-2-eight-clap'); await shot(b, 'emote-2-eight-clap-seen-by-B'); await release();
     await sleep(4600);
     held = holdPose('dance-shuffle', 1300);
     await a.evaluate(() => window.__game.social.emote('dance-shuffle'));
     check('B sees the dance (loop)', await emoteOnB('dance-shuffle'));
     await held; await shot(a, 'emote-3-dance'); await shot(b, 'emote-3-dance-seen-by-B'); await release();
+    // A's own avatar: headless Chromium renders almost no frames on the page that is not in front (B was opened
+    // last), so A is brought to the front and its pose is sampled over real frames of the looping dance
+    await a.bringToFront();
+    const ownMove = await a.evaluate(async () => {
+      const g = window.__game, keys = ['bodyY', 'armLX', 'armLZ', 'armRX', 'armRZ', 'legLX', 'kneeL'], lo = {}, hi = {};
+      const t0 = performance.now(); let frames = 0;
+      while (performance.now() - t0 < 8000) { await new Promise((r) => requestAnimationFrame(r)); frames++; const q = g.social.state().pose; for (const k of keys) { lo[k] = Math.min(lo[k] ?? q[k], q[k]); hi[k] = Math.max(hi[k] ?? q[k], q[k]); } }
+      return { frames, emote: g.social.state().emote, range: Math.max(...keys.map((k) => hi[k] - lo[k])) };
+    });
+    check('A plays the emote on its own avatar', ownMove.emote === 'dance-shuffle' && ownMove.frames >= 3 && ownMove.range > 0.2, ownMove);
+    await b.bringToFront();
     // a late joiner / zone arrival is told about the running loop (social:state), movement cancels it for everybody
     await a.keyboard.down('KeyW'); await sleep(900); await a.keyboard.up('KeyW');
     check('moving cancels the emote', await waitFor(async () => (await ss(a)).emote === null && (await ss(b)).remotes[aId].emote === null, 8000), [(await ss(a)).emote, (await ss(b)).remotes[aId]?.emote]);

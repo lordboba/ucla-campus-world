@@ -394,8 +394,9 @@ export function register(ctx: AppContext): void {
       if (a) {
         v3.set(a.x, a.y, a.z).project(game.camera);
         const w = game.canvas.clientWidth, h = game.canvas.clientHeight;
-        // anchors are often above the frame: the reticle then sits at the screen edge in their direction
-        const on = v3.z > -1 && v3.z < 1;
+        // The reticle marks an anchor the player can SEE and would grab. An anchor above / beside the frame gets no
+        // ring: parked at the screen edge it was on screen all the time (the minimal HUD has no such fixture).
+        const on = v3.z > -1 && v3.z < 1 && Math.abs(v3.x) <= 0.94 && Math.abs(v3.y) <= 0.9;
         const sx = v3.x < -0.94 ? -0.94 : v3.x > 0.94 ? 0.94 : v3.x, sy = v3.y < -0.9 ? -0.9 : v3.y > 0.9 ? 0.9 : v3.y;
         const rx = (sx * 0.5 + 0.5) * w;
         let ry = (-sy * 0.5 + 0.5) * h;
