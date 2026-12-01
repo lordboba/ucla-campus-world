@@ -10,7 +10,7 @@ import { CollisionGrid } from '../../src/world/collision.ts';
 import { entranceFrame } from '../../src/world/entrances.ts';
 
 const WORLD = new URL('../../public/world/', import.meta.url);
-const read = <T>(n: string): T => JSON.parse(readFileSync(new URL(n, WORLD), 'utf8')) as T;
+const read = <T>(n: string): T => JSON.parse(readFileSync(new URL(n, WORLD).pathname, 'utf8')) as T;
 
 const square = (x0: number, z0: number, s: number): [number, number][] => [[x0, z0], [x0 + s, z0], [x0 + s, z0 + s], [x0, z0 + s]];
 const bldg = (): Building => ({ id: 'way/1', name: 'Hall', kind: 'university', footprint: square(0, 0, 40), height: 12, levels: 3, centroid: [20, 20], entrances: [[20, 0]] });

@@ -15,6 +15,11 @@ import type { AppContext, ZoneWorld } from '../context.ts';
 import { terrainService } from './terrain.ts';
 
 const OWNER = 'courtyards';
+/** Where the interactable of a passage end stands: 3.5 m beyond `end`, away from the other end (OSM often has an entrance node AT the mouth, and doors get a head start). */
+export const passageSpot = (end: [number, number], other: [number, number]): [number, number] => {
+  const dx = end[0] - other[0], dz = end[1] - other[1], l = Math.hypot(dx, dz) || 1;
+  return [end[0] + (dx / l) * 3.5, end[1] + (dz / l) * 3.5];
+};
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game } = ctx;
@@ -31,8 +36,10 @@ export async function register(ctx: AppContext): Promise<void> {
     for (const c of built.get(game.state.zone)?.courts ?? []) {
       for (const p of c.passages) {
         const name = c.name ?? 'the courtyard';
-        game.interactions.add({ id: `courtyard:${p.osmId}:out`, kind: 'courtyard:passage', owner: OWNER, x: p.outer[0], z: p.outer[1], radius: 2.2, prompt: `Walk through the passage to ${name}`, data: { to: p.inner, from: p.outer } });
-        game.interactions.add({ id: `courtyard:${p.osmId}:in`, kind: 'courtyard:passage', owner: OWNER, x: p.inner[0], z: p.inner[1], radius: 2.2, prompt: 'Walk out through the passage', data: { to: p.outer, from: p.inner } });
+        // out from each mouth: a building door at the mouth (doors get a head start) must not win the prompt there
+        const [ox, oz] = passageSpot(p.outer, p.inner), [ix, iz] = passageSpot(p.inner, p.outer);
+        game.interactions.add({ id: `courtyard:${p.osmId}:out`, kind: 'courtyard:passage', owner: OWNER, x: ox, z: oz, radius: 2.2, prompt: `Walk through the passage to ${name}`, data: { to: p.inner, from: p.outer } });
+        game.interactions.add({ id: `courtyard:${p.osmId}:in`, kind: 'courtyard:passage', owner: OWNER, x: ix, z: iz, radius: 2.2, prompt: 'Walk out through the passage', data: { to: p.outer, from: p.inner } });
       }
     }
   };
@@ -63,9 +70,9 @@ export async function register(ctx: AppContext): Promise<void> {
   game.bus.on('interact', (ev) => {
     if (ev.target.kind !== 'courtyard:passage') return;
     const { to, from } = ev.target.data as { to: [number, number]; from: [number, number] };
-    // step 1 m beyond the far end, facing on
+    // step out 4.5 m beyond the far end (past its own interactable's centre, so E does not bounce straight back)
     const dx = to[0] - from[0], dz = to[1] - from[1], l = Math.hypot(dx, dz) || 1;
-    game.teleport(to[0] + (dx / l) * 1, to[1] + (dz / l) * 1);
+    game.teleport(to[0] + (dx / l) * 4.5, to[1] + (dz / l) * 4.5);
     ev.handled = true;
   });
 
