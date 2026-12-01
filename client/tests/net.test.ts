@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
+import { flatGrass, nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
 import { INTERP_DELAY_MS, SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
 import { sameStorey, sharesSpace } from '../src/net/remotePlayers.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
@@ -118,6 +118,9 @@ describe('adaptive resolution', () => {
     expect(readQualityOptions('?aa=0&res=0.5')).toEqual({ antialias: false, fixedRatio: 0.5, shadows: true })
     expect(readQualityOptions('?shadows=0').shadows).toBe(false);
     expect(readQualityOptions('?res=abc').fixedRatio).toBeNull();
+    expect(flatGrass('')).toBe(false);
+    expect(flatGrass('?prof&grass=flat')).toBe(true);
+    expect(flatGrass('?grass=shells')).toBe(false);
   });
 });
 

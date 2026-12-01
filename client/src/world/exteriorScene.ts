@@ -11,6 +11,7 @@ import type { InteractionSystem } from '../player/interaction.ts';
 import { addFoundation, buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
 import { ENTRANCE_REACH, ENTRANCE_STANDOFF, NO_COLLIDE } from './entranceRules.ts';
+import { flatGrass } from '../core/quality.ts';
 import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
 import { disposeModel, landmarksFor, loadLandmarkModel, lodWantsNear, type Landmark } from './landmarks.ts';
@@ -106,7 +107,8 @@ export class ExteriorScene implements GameScene {
     }
 
     this.sky = buildSky(this.scene, terrain);
-    this.scene.add(buildGround(zone, terrain));
+    const flat = flatGrass();
+    this.scene.add(buildGround(zone, terrain, { flatGrass: flat }));
     this.buildingMeshes = buildBuildingMeshes(zone, modelled, terrain);
     this.scene.add(this.buildingMeshes.group);
     for (const lm of this.landmarks) this.loadLandmark(lm);
@@ -124,7 +126,7 @@ export class ExteriorScene implements GameScene {
         this.scene.add(g.group);
         this.stats.trees = g.count;
       }).catch((err) => console.warn('[greenery] trees failed to load; keeping the placeholder trees', err));
-      Grass.load(terrain).then((g) => {
+      if (!flat) Grass.load(terrain).then((g) => {
         if (!g || this.disposed) { g?.dispose(); return; }
         this.grass = g;
         this.scene.add(g.group);
