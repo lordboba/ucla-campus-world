@@ -1,4 +1,10 @@
-"""Clinical Research (OSM way/964822668) — DRAFT."""
+"""Clinical Research (OSM way/964822668): the low wing south of the Dentistry building on the Tiverton
+drive, signed "School of Dentistry Clinics" in the Commons photo of Dentistry (refs/notes.json).
+
+Known: CHS vocabulary (cream piers, orange brick, grille sunshade hoods, glazed ground floor). Heights
+from lidar: 14.0 m with an upper part to 18.6 m. Estimated: storey heights, bays. Its north wall against
+Dentistry and the west wall against the CHS east wing are hidden.
+"""
 
 from ucla_arch import *
 import modernkit as mk

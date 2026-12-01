@@ -1,4 +1,10 @@
-"""Marion Davies Children's Health Center (OSM way/44669492) — DRAFT."""
+"""Marion Davies Children's Health Center (OSM way/44669492), Welton Becket & Associates, 1962
+(Wikidata Q105732738), on the south side of CHS, joined to the CHS south wing by a narrow link.
+
+HONEST MASSING: no photograph was found. OSM's height=68.3 m / 19 levels is wrong — lidar shows a low
+block (roof 10.4 m) with a rooftop element to ~20 m. The facade uses the CHS (Becket) vocabulary of
+the same firm and decade as an assumption, not an observation.
+"""
 
 from ucla_arch import *
 import modernkit as mk

@@ -1,4 +1,22 @@
-"""Center for Health Sciences (CHS), UCLA — DRAFT massing pass (facades refined after photo study)."""
+"""Center for Health Sciences (CHS), UCLA — the old UCLA Medical Center / School of Medicine complex
+(Welton Becket, first phase 1953-55, extended in the 1960s; OSM relation/331542).
+
+Known (Wikipedia "Ronald Reagan UCLA Medical Center", Wikidata Q105025171, photos in
+data/arch/center_for_health_sciences/refs/notes.json): a sprawling brick building with a
+"tic-tac-toe" plan of intersecting wings around courtyards; red brick walls with horizontal bands of
+stainless-steel louvres over the windows; a ground floor clad in weathered travertine; 12 floors /
+159 ft at the tallest. Photos of CHS wings (Dentistry, a hospital wing top) show the shared vocabulary:
+slender cream concrete piers and a deep cream roof beam framing orange-red brick spandrels, a tilted
+grille sunshade hood over every window band.
+
+Massing: axis-aligned wings fitted to the OSM footprint and the lidar roof parts
+(data/procgen/massing/center_for_health_sciences.json): 30 m wings (north bar, three cross bars, south
+protrusions), the 46.5 m south slab (old hospital), a 35-38 m north tower, 25.8-30.6 m NE wings, low
+(5-9 m) podiums on the north and south, one-storey fills in the courtyards (inside the relation's
+holes), rooftop plant rooms at their lidar heights. Estimated: storey heights (4.6 m ground + 3.9 m),
+bay width (6.4 m), which faces carry travertine; the walls shared with Dentistry, Public Health,
+Clinical Research and the Marion Davies link are not built (mk_chs.blocks hides them).
+"""
 
 from ucla_arch import *
 from ucla_arch.geom import Frame, fbox, shape, rect_pts, prism
@@ -68,6 +86,16 @@ OTHERS = [C.Occ(147.3, 216.5, -518.9, -497.2, 30.1, 'dentistry'),
           C.Occ(-11.7, -7.5, -565.4, -562.5, 10.0, 'way/1025625363')]
 
 C.blocks(b, BL, z0, OTHERS)
+# courtyard fills lie in the relation's holes: record them as solid for the game
+for k in BL:
+    if k.name.startswith('court_'):
+        b.solid(k.x0, k.x1, k.y0, k.y1, k.top)
+# entrances (OSM): east lobby canopies
+for (y0, y1) in ((-579.5, -572.0), (-525.5, -518.0)):
+    from ucla_arch.geom import Frame
+    x = 148.6 if y0 < -560 else 147.5
+    fr = Frame((x, y0), (x, y1))
+    mk.canopy(b.B, fr, 0.0, y1 - y0, 3.6, 3.5, mat='chs_concrete', posts=[0.6, y1 - y0 - 0.6], post_mat='chs_concrete', post_r=0.25)
 for (x0, x1, y0, y1, zt) in PH:
     base = max(k.top for k in BL if k.x0 <= (x0 + x1) / 2 <= k.x1 and k.y0 <= (y0 + y1) / 2 <= k.y1)
     mk.penthouse(b, mk.rect(x0, x1, y0, y1), base, zt - base, mat='chs_brick' if zt - base > 4 else 'mech')

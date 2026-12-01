@@ -315,12 +315,13 @@ def _is_tower_face(i, fr):
 def stone_ledge(k, poly, z):
     for i, fr, L in mk.edge_frames(poly):
         p = fr.P(L / 2, 0, 0.6)
-        if neighbour_h(k, p.x, p.y) is None and L > 1.0:
+        if neighbour_h(k, p.x, p.y) is None and L > 1.0 and not _is_tower_face(i, fr):
             fbox(B, fr, -0.1, L + 0.1, z - 0.5, z + 0.1, 0.25, 0.0, 'law_stone')
 
 
 for k in ('LIB_N', 'LIB_SW', 'LIB_S'):
-    mk.volume(b, POLYS[k], Z0, H[k], skin=sided(k, lib_skin(H[k])), parapet=0.5, parapet_mat='law_banded',
+    mk.volume(b, POLYS[k], Z0, H[k], skin=sided(k, lib_skin(H[k])), parapet=0.0 if k == 'LIB_S' else 0.5,
+              parapet_mat='law_banded',
               coping='law_stone', overrides=(lambda i, fr: _noop if _is_tower_face(i, fr) else None))
     stone_ledge(k, POLYS[k], H[k])
 

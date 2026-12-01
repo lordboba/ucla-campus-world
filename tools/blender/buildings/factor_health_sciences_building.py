@@ -1,4 +1,12 @@
-"""Doris and Louis Factor Health Sciences Building (OSM way/184480980) — DRAFT."""
+"""Doris and Louis Factor Health Sciences Building (School of Nursing; OSM way/184480980, 700 Tiverton
+Ave). Rochlin & Baran, opened 1981; 15 floors, 198.8 ft (Wikidata Q105031822).
+
+Known from one Commons photo (south entrance, refs/notes.json): dark purple-brown brick piers at the
+notched corners, the broad faces glazed in near-black glass with an inclined (outward-leaning) glass
+spandrel band on every floor. Heights from lidar: roof 64 m, plant to 69 m. Estimated: which faces are
+glazed vs brick (long faces glazed, corner notches brick), storey height 4.0 m, parapet. The many short
+OSM corner edges are simplified to rectangular notches.
+"""
 
 from ucla_arch import *
 import modernkit as mk

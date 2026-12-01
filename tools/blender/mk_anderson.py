@@ -160,20 +160,20 @@ def wall(b, fr, u0, u1, z0, z1, floors, bay=3.4, win_w=1.3, win_h=1.7, sill=1.0,
                 holes.append((c - win_w / 2, c + win_w / 2, lo, hi))
     elif ground == 'glass' and len(floors) > 1:
         for c in cs:
-            fronts.append((c - bay / 2 + 0.45, c + bay / 2 - 0.45, g_lo, min(floors[1] - 0.9, f0 + 3.6)))
+            fronts.append((c - bay / 2 + 0.45, c + bay / 2 - 0.45, g_lo, min(floors[1] - 0.9, f0 + 3.6), 0.3))
     if lg is None:
         for e in entries:
             a, c = max(u0 + 0.4, e - 2.0), min(u1 - 0.4, e + 2.0)
             if c - a > 1.2 and f0 + 3.6 < z1:
                 fronts = [fr_ for fr_ in fronts if fr_[1] < a or fr_[0] > c]
-                fronts.append((a, c, g_lo, f0 + 3.6))
+                fronts.append((a, c, g_lo, f0 + 3.6, 1.6))
     cl = None
     if clerestory and L > 2.0:
         cl = (u0 + 0.35, u1 - 0.35, clerestory[0], clerestory[1])
     def quad(a, c, lo, hi, w, mat, ao=1.0):
         shape(acc, fr, rect_pts(a, c, lo, hi), w0=w, mat=mat, ao=ao)
 
-    upper = holes + fronts + ([cl] if cl else [])
+    upper = holes + [f[:4] for f in fronts] + ([cl] if cl else [])
     if lg and (lg[4] or lg[5]):
         # loggia reaching the wall end(s): build the face around it in pieces (a hole may not touch the outline)
         la, lc, llo, lhi = lg[:4]
@@ -195,14 +195,16 @@ def wall(b, fr, u0, u1, z0, z1, floors, bay=3.4, win_w=1.3, win_h=1.7, sill=1.0,
         quad(m - 0.04, m + 0.04, lo, hi, -recess + 0.04, FRAME)
         t = lo + (hi - lo) * 0.62
         quad(a, c, t - 0.04, t + 0.04, -recess + 0.05, FRAME)
-    for (a, c, lo, hi) in fronts:
-        reveal(acc, fr, a, c, lo, hi, recess + 0.3, STONE)
-        quad(a, c, lo, hi, -recess - 0.3, 'glass_curtain', 0.85)
+    for (a, c, lo, hi, dd) in fronts:
+        reveal(acc, fr, a, c, lo, hi, recess + dd, STONE, bottom=False)
+        quad(a, c, lo, hi, -recess - dd, 'glass_curtain', 0.8)
         n = max(1, int(round((c - a) / 1.3)))
         for k in range(1, n):
             uu = a + (c - a) * k / n
-            quad(uu - 0.05, uu + 0.05, lo, hi, -recess - 0.26, FRAME)
-        quad(a, c, lo + 2.6, lo + 2.7, -recess - 0.25, FRAME)
+            quad(uu - 0.05, uu + 0.05, lo, hi, -recess - dd + 0.04, FRAME)
+        quad(a, c, lo + 2.6, lo + 2.7, -recess - dd + 0.05, FRAME)
+        if dd > 1.0:   # entry: stone lintel over the recess (lettered on the real buildings; no text here)
+            fbox(acc, fr, a - 0.3, c + 0.3, hi, hi + 0.9, 0.06, 0.0, STONE)
     if cl:
         a, c, lo, hi = cl
         reveal(acc, fr, a, c, lo, hi, recess + 0.2, STONE)
@@ -266,8 +268,12 @@ def hall(b, poly, floors, z_eave, z_top=None, z0=None, loggia_edges=(), plain_ed
         wall(b, fr, 0.0, Ln, z0, z_eave, floors, loggia=lg, entries=entries.get(i, ()),
              ground=ground.get(i, 'windows'), paired=(i in paired), bay=bay, clerestory=cl, acc=acc)
     bt = floors[0] + 0.9 if base_top is None else base_top
+    open_e = set(loggia_edges) | {i for i in entries if entries[i]} | {i for i, k in ground.items() if k == 'glass'}
+    closed = [i for i in range(n) if i not in open_e and i not in skip]
     if bt > z0 + 0.1:
-        ring_band(acc, P, 0.04, z0, bt, STONE)
+        ring_band(acc, P, 0.04, z0, bt, STONE, edges=closed)
+    if floors[0] > z0 + 0.1:
+        ring_band(acc, P, 0.04, z0, floors[0], STONE, edges=[i for i in open_e if i not in skip])
     for f in floors[1:]:
         if f < z_eave - 2.0:
             ring_band(acc, P, 0.06, f - 0.3, f + 0.45, STONE)
@@ -327,3 +333,19 @@ def bridge(b, edges, z_deck, z_roof, floors=(), bay=2.4, win_h=2.4, acc=None):
              ground='plain', margin=0.5, acc=acc)
         fbox(acc, fr, 0.0, fr.L, z_deck - 0.8, z_deck + 0.4, 0.1, 0.0, STONE)
         fbox(acc, fr, 0.0, fr.L, z_roof - 0.5, z_roof, 0.15, 0.0, STONE)
+
+
+def clip_half(poly, a, b_, c):
+    """The part of a polygon where a*x + b_*y <= c (Sutherland-Hodgman, one half-plane); CCW kept."""
+    out = []
+    n = len(poly)
+    f = lambda p: a * p[0] + b_ * p[1] - c
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        fp, fq = f(p), f(q)
+        if fp <= 0:
+            out.append(tuple(p))
+        if (fp < 0 < fq) or (fq < 0 < fp):
+            t = fp / (fp - fq)
+            out.append((p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t))
+    return geom.ccw(out)

@@ -203,3 +203,66 @@ def office_skin(mat, glass, z_first, ftf, n, ground=None, mull=1.5, sill=0.95, h
     if ground is None:
         return up
     return mk.stack([(z_first, ground), (999, up)])
+
+
+# ------------------------------------------------------------------------------------------ brick labs
+
+def define_brick_materials():
+    """mr_brick_diaper: the campus red brick with a diamond (diaper) pattern of lighter bricks, one
+    diamond per 2.03 x 1.22 m tile (for the patterned bands of the Venturi Scott Brown labs)."""
+    import numpy as np
+    from ucla_arch import materials
+    base = mk._brick_tex([(0.55, 0.24, 0.17), (0.60, 0.28, 0.19), (0.50, 0.21, 0.15), (0.58, 0.30, 0.22)], seed=9)
+
+    def make():
+        d = base()
+        col = d['color']
+        H, W = col.shape[:2]
+        yy, xx = np.mgrid[0:H, 0:W]
+        u = xx / W; v = yy / H
+        dia = np.abs(u - 0.5) * 2 + np.abs(v - 0.5) * 2
+        ring = (np.abs(dia - 0.75) < 0.09) | (dia < 0.12)
+        light = np.array((0.80, 0.70, 0.55))
+        col = np.where(ring[..., None], col * 0.35 + light[None, None, :] * 0.65, col)
+        d['color'] = np.clip(col, 0, 1)
+        return d
+    materials.define('mr_brick_diaper', texture=make, tile=(2.032, 1.2192), rough=0.88, nstrength=1.2)
+
+
+def brick_lab(mat, z_first, ftf, n, bay=3.2, win_w=1.9, sill=0.9, head=None, glass='glass_dark', ground=None,
+              band='precast', band_h=0.35, margin=1.0, mull=None):
+    """Brick lab elevation: punched windows (one per bay per storey) with precast sills, a
+    projecting precast string course at every floor line, optional ground-floor skin."""
+    fl = mk.floors(z_first, ftf, n, sill=sill, head=(ftf - 1.0) if head is None else head)
+    wall = mk.punched(mat, fl, bay=bay, win_w=win_w, margin=margin, glass=glass, recess=0.25, sill_mat='precast',
+                      mull=mull)
+
+    def skin(acc, fr, u0, u1, v0, v1):
+        if ground is not None and v0 < z_first - 0.05:
+            mk._as_skin(ground)(acc, fr, u0, u1, v0, min(v1, z_first))
+            v0 = min(v1, z_first)
+        if v1 - v0 < 0.05:
+            return
+        wall(acc, fr, u0, u1, v0, v1)
+        for k in range(n + 1):
+            z = z_first + k * ftf
+            if v0 + 0.1 < z < v1 - 0.1 and band:
+                fbox(acc, fr, u0, u1, z - band_h / 2, z + band_h / 2, 0.08, 0.0, band)
+    return skin
+
+
+def clip_plane(poly, nx, ny, c, keep_le=True):
+    """The part of a polygon where nx*x + ny*y <= c (or >= c with keep_le=False)."""
+    s = 1.0 if keep_le else -1.0
+    out = []
+    P = list(poly)
+    for i in range(len(P)):
+        a, q = P[i], P[(i + 1) % len(P)]
+        fa = s * (nx * a[0] + ny * a[1] - c); fq = s * (nx * q[0] + ny * q[1] - c)
+        if fa <= 0:
+            out.append(a)
+        if (fa <= 0) != (fq <= 0):
+            t = fa / (fa - fq)
+            out.append((a[0] + t * (q[0] - a[0]), a[1] + t * (q[1] - a[1])))
+    out = _dedupe(out)
+    return geom.ccw(out) if len(out) >= 3 and abs(mk.area(out)) > 0.5 else []

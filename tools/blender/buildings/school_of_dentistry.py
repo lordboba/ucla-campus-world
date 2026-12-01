@@ -1,4 +1,11 @@
-"""UCLA School of Dentistry wing (OSM way/230758455, 10833 Le Conte Ave / 714 Tiverton Ave) — DRAFT."""
+"""UCLA School of Dentistry wing of the Center for Health Sciences (OSM way/230758455, 714 Tiverton Ave).
+
+Known from two Commons photos (refs/notes.json): the CHS vocabulary — slender cream concrete piers,
+orange-red brick spandrels, a tilted perforated-metal sunshade hood over every window band, glazed
+ground floor; eight levels. Heights from lidar: 30.1 m, a setback top storey / plant floor to 34.3 m
+(OSM's 3 levels / 11.8 m is wrong). Estimated: storey height (4.6 + 3.55 m), bay width. Walls against
+CHS and the Clinical Research wing are hidden (mk_chs.blocks).
+"""
 
 from ucla_arch import *
 import modernkit as mk

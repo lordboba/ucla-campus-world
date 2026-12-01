@@ -64,7 +64,7 @@ DECK = -0.6
 print('CNSI ground_drop', Z0, 'E entry', round(mk.ground_at(b, 135.1, -319.2), 2),
       'court', round(mk.ground_at(b, 98, -326), 2), 'W', round(mk.ground_at(b, 56.7, -326), 2))
 
-PANEL, GL, BRICK = 'panel_grey', 'glass_curtain', 'brick_red'
+PANEL, GL, BRICK = 'panel_grey', 'glass_curtain', 'brick'
 
 
 # ------------------------------------------------------------------------------------ skins
