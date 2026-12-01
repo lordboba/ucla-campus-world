@@ -623,3 +623,20 @@ def _patch_export_for_blender_40():
 
 
 _patch_export_for_blender_40()
+
+
+# --- distro Blender has no OpenImageDenoise: with denoising on, the AO bake silently writes a blank
+# image, so turn it off for the bake when ARCH_DENOISE=0 ----------------------------------------------
+def _patch_bake_denoise():
+    import bpy
+    from ucla_arch import pipeline
+    orig = pipeline.bake_ao
+
+    def bake_ao(*a, **kw):
+        if os.environ.get('ARCH_DENOISE', '1') == '0':
+            bpy.context.scene.cycles.use_denoising = False
+        return orig(*a, **kw)
+    pipeline.bake_ao = bake_ao
+
+
+_patch_bake_denoise()
