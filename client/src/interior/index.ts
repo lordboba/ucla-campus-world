@@ -34,6 +34,7 @@ import { classroomLayout, genericLayout, type RoomLayout } from '../classroom/la
 import { PhotoViewer } from '../classroom/photoViewer.ts';
 import { RoomScene, type RoomInfo, type WalkInRoom } from '../classroom/roomScene.ts';
 import type { GameBus, Guide, InteractEvent, Waypoint } from '../core/events.ts';
+import { doorApproach } from '../world/doorSill.ts';
 import type { GameScene, SceneManager } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
@@ -167,8 +168,8 @@ export class InteriorSystem {
   readonly providers: InteriorProvider[] = [];
   /** Ground height outdoors at (x, z); the app sets it to the terrain (flat world: 0). */
   exteriorGround: (x: number, z: number, fromY?: number) => number = () => 0;
-  /** Height the player stood at when walking in at `entranceIndex` (null: not entered on foot at that door). */
-  private entryY: number | null = null;
+  /** Door approach spots (world/doorSill.ts, ~50 ms each): computed on first exit through a door, then reused. */
+  private approaches = new Map<string, { x: number; z: number; y: number } | null>();
   private alt: AltInterior | null = null;
   private specials = new Map<string, SpecialRoomSpec[]>();
   private specialByKey = new Map<string, { buildingId: string; spec: SpecialRoomSpec }>();
@@ -417,10 +418,6 @@ export class InteriorSystem {
     try {
       this.returnScene = returnScene; this.returnPos = returnPos;
       this.building = b; this.entranceIndex = entranceIndex;
-      // remembered so leaving by the same door puts the player back on the level they came from, not on whatever
-      // is highest there (a landmark model's ramp or plinth above the door)
-      const door = b.entrances[entranceIndex], pos = host.state.pos;
-      this.entryY = cur?.startsWith('exterior:') && door && Math.hypot(pos[0] - door[0], pos[2] - door[1]) < 8 ? pos[1] : null;
       host.state.interior = b.id; host.state.room = null;
       if (alt) {
         this.alt = alt;
@@ -565,10 +562,22 @@ export class InteriorSystem {
           host.player.teleport(returnPos.x, returnPos.z, ext.collider, y);
         } else {
           const spot = exitSpot(b, idx, ext.collider, ext.groundAt ? (x, z) => ext.groundAt!(x, z, Infinity) : undefined);
+          // Where somebody walking up to this door stands: the highest surface at the stand-off point can be a stair
+          // flight or a model's plinth passing over the doorstep (Boelter Hall door 0 put the player 3.4 m up).
+          const key = `${ext.id}|${b.id}|${idx}`;
+          let ap = this.approaches.get(key);
+          if (ap === undefined) {
+            ap = null;
+            if (ext.groundAt && b.entrances[idx]) {
+              try { const a = doorApproach(b, idx, (x, z, fromY) => ext.groundAt!(x, z, fromY), ext.collider ?? null); if (a.connected && a.dist < 8) ap = { x: a.x, z: a.z, y: a.y }; } catch { /* keep the stand-off spot */ }
+            }
+            this.approaches.set(key, ap);
+          }
+          const px = ap?.x ?? spot.x, pz = ap?.z ?? spot.z;
           // flat world: 0; with terrain the controller's ground probe settles the player on the ground anyway
-          const y = this.exteriorGround(spot.x, spot.z, idx === this.entranceIndex && this.entryY !== null ? this.entryY + 1.2 : undefined);
+          const y = ap ? ap.y : this.exteriorGround(px, pz);
           host.player.groundY = y;
-          host.player.teleport(spot.x, spot.z, ext.collider, y);
+          host.player.teleport(px, pz, ext.collider, y);
           host.player.face(Math.atan2(-spot.nx, -spot.nz));
         }
       }
