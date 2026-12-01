@@ -1,0 +1,10 @@
+{
+  "slug": "engineering_vi",
+  "name": "Engineering VI",
+  "zone": "ucla",
+  "buildingId": "way/184444681",
+  "url": "models/engineering_vi.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 14326, "glb_mb": 1.52}
+}

@@ -37,7 +37,7 @@ FL_N = [GF + 4.6 * k for k in range(6)]          # north block: six storeys, roo
 ROOF_N = 30.3
 
 # ------------------------------------------------------------------------------------------- volumes
-S_HI = [(-59.5, -197.5), (-58.3, -200.5), (-5.1, -200.4), (-4.8, -187.2), (-3.2, -174.0), (-25.0, -171.8),
+S_HI = [(-59.5, -197.5), (-58.3, -200.5), (-52.9, -200.7), (-52.8, -199.1), (-44.0, -199.7), (-43.9, -200.8), (-5.1, -200.4), (-4.8, -187.2), (-3.2, -174.0), (-25.0, -171.8),
         (-40.6, -172.3), (-40.6, -161.5), (-43.8, -162.0), (-55.4, -163.1), (-56.1, -164.2)]
 S_LOW = [(-40.6, -172.3), (-25.0, -171.8), (-26.5, -160.2), (-40.6, -161.5)]
 LINK = [(-43.8, -162.0), (-40.6, -161.5), (-40.0, -157.2), (-43.4, -157.2)]
@@ -51,7 +51,7 @@ win_n = mk.floors(GF, 4.6, 5, sill=0.9, head=3.7)
 ground = mk.storefront('glass_curtain', 'alum_dark', mull=1.8, head=4.2, wall=BR)
 
 
-def brick_grid(fl_z, wins, bay=3.2):
+def brick_grid(fl_z, wins, bay=3.7):
     """Brick with punched windows (one per bay per storey), sills, cream band at each floor line."""
     body = mk.punched(BR, wins, bay=bay, win_w=1.7, margin=1.0, glass='glass_blue', recess=0.25, sill_mat='eng_castst')
 
@@ -92,8 +92,7 @@ def east_north(acc, fr, u0, u1, v0, v1):
     """Angled east face north of the slot: grey metal panels with punched windows over a brick base."""
     mk.curtain('glass_blue', 'alum', mull=1.0, floor=4.5, z_floor0=GF)(acc, fr, 0.0, 1.2, v0, v1)
     mk.stack([(GF, mk.punched(BR, [(0.5, 3.4)], centers=[4.0], win_w=1.6, glass='glass_dark')),
-              (99, mk.punched('panel_grey', win_s, bay=3.0, win_w=2.0, margin=0.8, glass='glass_blue', recess=0.2,
-                              mull=1.0))])(acc, fr, 1.2, u1, v0, v1)
+              (99, mk.punched('panel_grey', win_s, bay=3.0, win_w=2.0, margin=0.8, glass='glass_blue', recess=0.2))])(acc, fr, 1.2, u1, v0, v1)
 
 
 def pick_s(i, fr):
@@ -148,7 +147,7 @@ mk.volume(b, N_WEST, Z0, 24.6 - 1.2, skin=brick_grid(FL_N, win_n), overrides=lam
           parapet=1.2, parapet_mat=BR, coping='eng_castst')
 
 # rooftop plant (lidar 26.8-29.5 over the middle of the south block; ~31 over the north block)
-mk.penthouse(b, mk.rect(-44.0, -12.0, -188.0, -176.0), ROOF_S - 1.3, 4.0)
+mk.penthouse(b, mk.rect(-44.0, -12.0, -188.0, -176.0), ROOF_S - 1.3, 3.0)
 mk.penthouse(b, mk.rect(-40.0, -26.0, -150.0, -141.0), ROOF_N - 1.2, 2.6)
 
 # site: paving along the east walk and at the corner entrance

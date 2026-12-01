@@ -1,0 +1,25 @@
+{
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering", "title": "UCLA Samueli School of Engineering (Wikipedia)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:Ucla-eng-vi.jpg", "title": "Engineering VI Building (Commons)"},
+  {"url": "data/procgen/overrides/engineering_vi.json", "title": "other contributor's Street View notes (second-hand)"},
+  {"url": "data/procgen/massing/engineering_vi.json", "title": "lidar massing summary"}
+ ],
+ "facts": [
+  {"claim": "Engineering I was demolished in August 2011 to be replaced by Engineering VI", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering"},
+  {"claim": "Phase I dedicated 19 March 2015; phase II broke ground then; completed and opened 2018", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering"},
+  {"claim": "Address 420 Westwood Plaza (sign in the Commons photo)", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Ucla-eng-vi.jpg"}
+ ],
+ "architect": "not verified (not in the sources reached)",
+ "year": "2015 (phase I) / 2018 (phase II)",
+ "floors": "5 (south block) / 6 (north block), estimated from photo + lidar",
+ "height": "south block 24.9 m, north block 30.3 m, link 10.6 m (lidar)",
+ "materials": ["orange-red modular brick with recessed courses", "curtain glass", "grey horizontal sunshade blades", "grey metal panels", "cast-stone floor bands"],
+ "colours": ["orange-red brick", "silver-grey metal", "blue-grey glass"],
+ "defining_features": ["cantilevered SE glass bay wrapped by sunshade blade bands on brick-clad round columns", "glazed rooftop box over the bay", "full-height glass slot at the corner entrance", "brick bay with tall windows and slot windows", "set-back grey metal panel portion", "two blocks (5 and 6 storeys) joined by a low link"],
+ "photoRefs": [
+  {"file": "data/raw/arch/engineering_vi/e6a.jpg", "licence": "CC BY-SA 4.0", "author": "Mustafa (Commons)", "whatItShows": "east end of the south block from the walk by Engineering V: glass bay, brick bay, slot, grey panel portion"}
+ ],
+ "placement": {"blender_xy": [-32.0, -170.1], "game_xz": [-32.0, 170.1]},
+ "confidence": "fair (east end good, other faces second-hand or estimated)"
+}
