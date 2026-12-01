@@ -1,67 +1,35 @@
-// Collision of the Rose Bowl MODEL that its manifest cannot express (the manifest's solids are axis-aligned boxes):
-// applied to the landmark when its manifest is loaded (world/landmarks.ts loadZoneLandmarks). Pure.
+// Collision of the Rose Bowl MODEL: which of its manifest's legacy boxes the manifest's own oriented walls replace
+// (applied to the landmark when the manifest is loaded: world/landmarks.ts loadZoneLandmarks). Pure.
 //
-// THE RULE (see tests/rosebowl-glb.test.ts for the counts):
-//   1. Every manifest solid that is the exporter's bounding box of a straight wall run — a tunnel side wall piece
-//      (top 3.4), a rim parapet piece (top 17.3) or a perimeter fence run (top 2.4), recomputed in geometry.ts and
-//      matched to 3 cm — is REMOVED: for a run that is not axis-parallel that box is as wide as the run is long
-//      (it filled the 3 m tunnel corridors: 21 of 28 tunnels were blocked).
-//   2. Every such run comes back as a thin rectangle along its real line (Landmark.walls). The fence gets ALL its
-//      98 runs (the exporter only boxed the 42 near-axis ones); its four gates stay open.
-//   3. The Terry Donahue Pavilion's blocks (geometry.ts PAVILION_BLOCKS; the manifest has no solid for it) are added.
-// Columns, palms, goal posts and the video board's legs keep their manifest boxes.
-import type { Landmark, LandmarkWall, Solid } from '../world/landmarks.ts';
-import { PAVILION_BLOCKS, blockRing, fenceSegments, parapetSegments, segmentBox, tunnelWallSegments, wallRing, type WallSegment } from './geometry.ts';
+// The manifest (client/src/world/landmarks/rose_bowl.json, format documented at the top of its exporter
+// tools/blender/buildings/rose_bowl.py) carries every wall twice: in `solids` as the axis-aligned bounding box of
+// each straight run — for a run that is not axis-parallel as wide as the run is long: those boxes filled the tunnel
+// corridors — and in `walls` as the run itself, with the fence complete and the pavilion in `blocks`.
+// world/landmarks.ts turns `walls` and `blocks` into Landmark.walls for every landmark; what is left to say here is
+// which legacy boxes must then NOT collide. The exporter names them by their tops: 3.4 = tunnel walls, 17.3 = rim
+// parapet, 2.4 = fence. (Checked against the asset in tests/rosebowl-glb.test.ts: they are 518 of the 618 boxes, all
+// of them wall-sized; the columns (14.1), palms, goal posts and the video board's legs have other tops and stay.)
+import type { Landmark, Solid } from '../world/landmarks.ts';
 
-/** Collision thickness (m): [towards the walking side, away from it]. Thicker than drawn so a fast step cannot skip a wall. */
-const THICKNESS: Record<WallSegment['kind'], [number, number]> = { tunnel: [0.15, 0.6], parapet: [0.3, 0.3], fence: [0.25, 0.25] };
-const MATCH = 0.03;
+/** Tops (m above the stadium's ground) of the legacy boxes that the manifest's `walls` stand in for. */
+export const LEGACY_WALL_TOPS: readonly number[] = [3.4, 17.3, 2.4];
 
-export interface RoseBowlCollisionReport {
-  /** Manifest boxes removed, by kind of wall run. */
-  removed: Record<WallSegment['kind'], number>;
-  /** Oriented walls added, by kind (pavilion = its blocks). */
-  added: Record<WallSegment['kind'] | 'pavilion', number>;
-  /** Wall runs the exporter boxed that were NOT found in the manifest (0 while port and asset agree). */
-  unmatched: number;
-  /** Manifest boxes in all, and how many of them still collide as boxes. */
-  solidsBefore: number; solidsAfter: number;
-}
-
-export function roseBowlCollision(solids: readonly Solid[]): { replaced: Set<number>; walls: LandmarkWall[]; report: RoseBowlCollisionReport } {
-  const report: RoseBowlCollisionReport = {
-    removed: { tunnel: 0, parapet: 0, fence: 0 }, added: { tunnel: 0, parapet: 0, fence: 0, pavilion: 0 }, unmatched: 0,
-    solidsBefore: solids.length, solidsAfter: 0,
-  };
+/** Indices of the legacy wall boxes in `solids`. */
+export function legacyWallBoxes(solids: readonly Solid[]): Set<number> {
   const gone = new Set<number>();
-  // manifest boxes by top height, so each run only looks at the few candidates of its kind
-  const byTop = new Map<number, number[]>();
-  const key = (top: number): number => Math.round(top * 100);
-  solids.forEach((s, i) => { const l = byTop.get(key(s[4])); if (l) l.push(i); else byTop.set(key(s[4]), [i]); });
-  const walls: LandmarkWall[] = [];
-  const runs: Array<WallSegment & { boxed?: boolean }> = [...tunnelWallSegments(), ...parapetSegments(), ...fenceSegments()];
-  for (const run of runs) {
-    if (run.boxed !== false) {
-      const box = segmentBox(run);
-      const hit = (byTop.get(key(run.top)) ?? []).find((i) => !gone.has(i) && box.every((v, k) => Math.abs(solids[i][k] - v) <= MATCH));
-      if (hit === undefined) report.unmatched++; else { gone.add(hit); report.removed[run.kind]++; }
-    }
-    const [near, far] = THICKNESS[run.kind];
-    walls.push({ ring: wallRing(run, near, far), top: run.top });
-    report.added[run.kind]++;
-  }
-  for (const b of PAVILION_BLOCKS) { walls.push({ ring: blockRing(b), top: b.top, bottom: b.bottom }); report.added.pavilion++; }
-  report.solidsAfter = solids.length - gone.size;
-  return { replaced: gone, walls, report };
+  solids.forEach((s, i) => { if (LEGACY_WALL_TOPS.some((t) => Math.abs(s[4] - t) < 0.005)) gone.add(i); });
+  return gone;
 }
 
 /**
- * The landmark with the rule above applied (a new object; the manifest is not touched). Landmark.solids stays the
- * manifest's list (tools and tests read the tunnel walls from it); the removed boxes are Landmark.replacedSolids,
- * which the scene leaves out of its collider.
+ * The landmark with its legacy wall boxes marked as replaced (a new object; the manifest is not touched, and
+ * Landmark.solids stays its list as authored). A manifest WITHOUT oriented walls (an old export) is returned as it
+ * is: its boxes are then all the collision there is — fat, most tunnels closed, but nothing is walk-through.
  */
 export function withRoseBowlCollision(lm: Landmark): Landmark {
-  const fixed = roseBowlCollision(lm.solids);
-  if (fixed.report.unmatched) console.warn(`[rosebowl] ${fixed.report.unmatched} wall runs of the model were not found in its manifest: rosebowl/geometry.ts and the asset disagree`);
-  return { ...lm, walls: [...(lm.walls ?? []), ...fixed.walls], replacedSolids: fixed.replaced };
+  if (!lm.walls?.some((w) => w.kind === 'tunnel')) {
+    console.warn('[rosebowl] the manifest has no oriented walls: colliding with its legacy boxes');
+    return lm;
+  }
+  return { ...lm, replacedSolids: legacyWallBoxes(lm.solids) };
 }

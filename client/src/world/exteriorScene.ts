@@ -212,7 +212,9 @@ export class ExteriorScene implements GameScene {
     }
     this.modelSolidPolys = [firstModelSolid, this.collider.polys.length];
     // walk-in models nobody can walk into get their footprint prism back; pockets nobody could leave are closed
-    this.structuralAccess = applyStructuralAccess(this.collider, zone, terrain, this.landmarks);
+    // (not for a model that carries its own authored collision lines — the Rose Bowl's manifest `walls`: its author's
+    // checker proves every tunnel open, and this single-layer flood would misjudge the decks over its tunnels)
+    this.structuralAccess = applyStructuralAccess(this.collider, zone, terrain, this.landmarks.filter((l) => !l.walls?.length));
 
     this.sky = buildSky(this.scene, terrain, { shadows: quality.shadows, shadowMapSize: quality.shadowMapSize });
     this.ground = buildGround(zone, terrain, { groundTextureSize: quality.groundTextureSize, anisotropy: quality.anisotropy, terrainLod: quality.terrainLod });
@@ -674,8 +676,9 @@ export class ExteriorScene implements GameScene {
    */
   surfaceAt(x: number, z: number, fromY?: number): number | undefined {
     for (const lm of this.landmarks) {
-      const y = lm.groundAt(x, z);
-      if (y !== null) return y + (this.landmarkBase.get(lm) ?? 0);
+      const base = this.landmarkBase.get(lm) ?? 0;
+      const y = lm.groundAt(x, z, fromY === undefined ? undefined : fromY - base); // (feet height selects a landmark's deck layer)
+      if (y !== null) return y + base;
     }
     return this.baseSurface?.(x, z, fromY);
   }

@@ -98,9 +98,14 @@ const RETURN_MS = 20000;
     check('stops: the shuttle has a free place to stand at every Rose Bowl gate stop', gates.every((r) => r.busFree && r.roadDist >= 7), gates.filter((r) => !(r.busFree && r.roadDist >= 7)));
     check('stops: every Rose Bowl stop can be walked to from the arrival stop', rb.every((r) => r.reached), rb.filter((r) => !r.reached));
     check('stops: a beacon and a map marker at every Rose Bowl stop', rb.every((r) => r.beacon && r.marker), rb.filter((r) => !(r.beacon && r.marker)));
-    // the stops are not inside a volume the stadium model draws without collision (the west pavilion; shared/returnPoints.ts)
-    const inPavilion = await a.evaluate(() => { const g = window.__game, f = g.roseBowl.stadium.model.f, out = []; for (const r of g.returnPoints('rosebowl')) { const dx = r.pos[0] - f.cx, dz = r.pos[1] - f.cz, u = dx * f.wx + dz * f.wz, v = -(dx * f.lx + dz * f.lz); if (u > -139 && u < -96 && v > -74 && v < 64 && !(u < -121 && Math.abs(v) > 16)) out.push({ id: r.id, u, v }); } return out; });
-    check('stops: no Rose Bowl stop stands inside the west pavilion', inPavilion.length === 0, inPavilion);
+    // the stops are not inside or under the west pavilion (the blocks of the stadium model's manifest; shared/returnPoints.ts)
+    const inPavilion = await a.evaluate(() => {
+      const g = window.__game, blocks = (g.roseBowl.stadium.landmark?.walls ?? []).filter((w) => w.kind === 'pavilion'), out = [];
+      const inside = (ring, x, z) => { let c = false; for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) { const a = ring[i], b = ring[j]; if ((a[1] > z) !== (b[1] > z) && x < a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) c = !c; } return c; };
+      for (const r of g.returnPoints('rosebowl')) { const b = blocks.find((w) => inside(w.ring, r.pos[0], r.pos[1])); if (b) out.push({ id: r.id, block: b.name }); }
+      return { blocks: blocks.length, out };
+    });
+    check('stops: no Rose Bowl stop stands inside or under the west pavilion', inPavilion.blocks > 0 && inPavilion.out.length === 0, inPavilion);
     const gate = gates.find((r) => r.id === 'return/rosebowl-east');
     await a.evaluate(([x, z]) => { const g = window.__game; g.teleport(x - 5, z + 4); g.look(-0.9, 0.3, 11); }, gate.pos);
     await sleep(5000); await shot(a, '01-rosebowl-east-gate-stop');
@@ -166,12 +171,12 @@ const RETURN_MS = 20000;
     // the mouth of an open tunnel (east side): the nearest return point is the gate's stop, in sight
     await goZone(a, 'rosebowl');
     const mouth = await a.evaluate(() => {
-      // tunnel mouths from the model's manifest: the outer ends of its 3.4 m corridor walls; the one nearest the east stop
-      const g = window.__game, st = g.roseBowl.stadium, f = st.model.f, e = g.returnPoints('rosebowl').find((r) => r.id === 'return/rosebowl-east');
+      // tunnel mouths from the model's manifest (`tunnels`: b = the rim end of the centre line); the one nearest the east stop
+      const g = window.__game, st = g.roseBowl.stadium, e = g.returnPoints('rosebowl').find((r) => r.id === 'return/rosebowl-east');
       let best = null, bd = Infinity;
-      for (const s of st.landmark.solids) { if (Math.abs(s[4] - 3.4) > 0.01) continue; const x = (s[0] + s[1]) / 2, z = (s[2] + s[3]) / 2; if (st.model.param(x, z).t < 0.93) continue; const d = Math.hypot(x - e.pos[0], z - e.pos[1]); if (d < bd) { bd = d; best = [x, z]; } }
-      const l = Math.hypot(best[0] - f.cx, best[1] - f.cz); // a few metres outside the facade, in front of that wall end
-      return { at: [best[0] + ((best[0] - f.cx) / l) * 3, best[1] + ((best[1] - f.cz) / l) * 3], stopDist: bd };
+      for (const t of st.landmark.tunnels) { const d = Math.hypot(t.b[0] - e.pos[0], t.b[1] - e.pos[1]); if (d < bd) { bd = d; best = t; } }
+      const l = Math.hypot(best.b[0] - best.a[0], best.b[1] - best.a[1]); // a few metres out of the mouth, on the tunnel's line
+      return { at: [best.b[0] + ((best.b[0] - best.a[0]) / l) * 3, best.b[1] + ((best.b[1] - best.a[1]) / l) * 3], stopDist: bd };
     });
     await a.evaluate(([x, z]) => window.__game.teleport(x, z), mouth.at); await sleep(800);
     const fromMouth = await a.evaluate(() => window.__game.returnPoints('rosebowl')[0]);

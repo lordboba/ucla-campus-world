@@ -1,12 +1,11 @@
 // The Rose Bowl as the exterior layer's MODEL (world/landmarks: rose_bowl.glb + its manifest), the parts that are
 // pure (no three.js / DOM; tests/rosebowl-glb.test.ts): the bowl frame over the model's ramps, and the ground the model
-// needs — levelled under its apron, plaza and fence, sunk inside the bowl. rosebowl/index.ts builds the scene on it.
+// needs — levelled under its apron, plaza and fence (the manifest's `apron` polygon), sunk inside the bowl. rosebowl/index.ts builds the scene on it.
 import type { Zone } from '../../../shared/types.ts';
 import type { TerrainData } from '../terrain/load.ts';
-import type { Landmark } from '../world/landmarks.ts';
+import { ringOutside, segmentDistance, type Landmark } from '../world/landmarks.ts';
 import type { Terrain } from '../world/terrain.ts';
 import { terrainFromUsgs } from '../world/zoneTerrain.ts';
-import { APRON_RADIUS, FIELD_Y, TUNNEL_S0, apronDistance, contourS } from './geometry.ts';
 import { StadiumModel, type PreparedZone } from './model.ts';
 import { flattenStadiumPad, sinkBowl, type PadApron } from './pad.ts';
 
@@ -16,9 +15,14 @@ import { flattenStadiumPad, sinkBowl, type PadApron } from './pad.ts';
  */
 export class GlbStadiumModel extends StadiumModel {
   private top: number | null = null;
-  /** rel(x, z): walkable height of the model relative to the field, or null off its ramps. */
-  /** `corridor(x, z)`: is this point in one of the model's gate corridors (the tunnels and their run under the upper rows)? */
-  constructor(f: StadiumModel['f'], private rel: (x: number, z: number) => number | null, private corridor?: (x: number, z: number) => boolean) { super(f); }
+  /** Height of the tunnels' floor relative to the field (set by seatStadiumModel). */
+  corridorLevel = Infinity;
+  /**
+   * rel(x, z, y): walkable height of the model relative to the field for somebody whose feet are at y (relative to
+   * the field; without one: from above), or null off its ramps.
+   * `corridor(x, z)`: is this point on the plan of one of the model's gate tunnels?
+   */
+  constructor(f: StadiumModel['f'], private rel: (x: number, z: number, y?: number) => number | null, private corridor?: (x: number, z: number) => boolean) { super(f); }
 
   /** Height of the top row above the field: read once along a few radial lines. */
   private topHeight(): number {
@@ -34,9 +38,10 @@ export class GlbStadiumModel extends StadiumModel {
   override describe(x: number, z: number, y = 0): string | null {
     const { t, phi } = this.param(x, z);
     if (t >= 1) return null;
-    const h = this.rel(x, z);
+    const h = this.rel(x, z, y);
     if (t < 0 || (h !== null && h < 0.3 && y < 1)) return 'On the field';
-    if (this.corridor?.(x, z)) return 'Gate tunnel';
+    // in a tunnel's corridor or its open well, i.e. on its level floor (not on the rows carried over it)
+    if (h !== null && Math.abs(h - this.corridorLevel) < 0.05 && this.corridor?.(x, z)) return 'Gate tunnel';
     // under the stands or between ramps
     if (h === null || y < h - 2.5) return 'Concourse';
     // the real bowl has 77 rows from the field wall to the rim: an even rise is close enough for a seat number
@@ -52,8 +57,19 @@ export const SINK_T = 0.62;
 export const SINK_UNDER = 0.25;
 /** Width (m) of the slope from the model's level ground (apron to the fence, south plaza) down / up to the real terrain. */
 export const APRON_SKIRT = 24;
-/** The ground the Rose Bowl model needs level (pad.ts PadApron). */
-export const ROSE_BOWL_APRON: PadApron = { outside: apronDistance, skirt: APRON_SKIRT, reach: APRON_RADIUS + APRON_SKIRT + 8 };
+/** Height of the field relative to the model's ground when the manifest names no level and has no ramp at the centre. */
+const FIELD_REL = -8.4;
+/**
+ * The ground the model needs level (pad.ts PadApron), from the manifest's `apron` polygon (everything inside the
+ * fence and the south plaza, each plus 3 m). Undefined for a manifest without one: the pad is then the default
+ * ellipse round the facade.
+ */
+export function apronOf(lm: Pick<Landmark, 'apron'>, centre: readonly [number, number]): PadApron | undefined {
+  const ring = lm.apron;
+  if (!ring || ring.length < 3) return undefined;
+  const radius = Math.max(...ring.map((p) => Math.hypot(p[0] - centre[0], p[1] - centre[1])));
+  return { outside: (x, z) => ringOutside(ring, x, z), skirt: APRON_SKIRT, reach: radius + APRON_SKIRT + 8 };
+}
 
 export interface SeatedStadiumModel {
   model: GlbStadiumModel;
@@ -73,16 +89,18 @@ export interface SeatedStadiumModel {
  * 8.4 m BELOW its ground, and a ground that cannot be sunk would lie over it — the caller falls back to the procedural
  * bowl, whose field is AT the ground.
  */
-export function seatStadiumModel(usgs: TerrainData | null | undefined, prepared: PreparedZone, lm: Pick<Landmark, 'groundAt'>): SeatedStadiumModel | null {
+export function seatStadiumModel(usgs: TerrainData | null | undefined, prepared: PreparedZone, lm: Pick<Landmark, 'groundAt' | 'frame' | 'tunnels' | 'apron'>): SeatedStadiumModel | null {
   if (!usgs || usgs.flat) return null;
   const { stadium, frame } = prepared;
   // the model's own heights: y = 0 at the stadium's ground, the field below it
-  const fieldRel = lm.groundAt(frame.cx, frame.cz) ?? FIELD_Y;
-  const model = new GlbStadiumModel(frame, (x, z) => { const h = lm.groundAt(x, z); return h === null ? null : h - fieldRel; },
-    // a gate corridor: the ramps at the stadium's ground level behind the cross-aisle (no row is at that height)
-    (x, z) => { const h = lm.groundAt(x, z); return h !== null && Math.abs(h) < 0.05 && contourS(x, z) > TUNNEL_S0; });
+  const fieldRel = lm.groundAt(frame.cx, frame.cz) ?? lm.frame?.field ?? FIELD_REL;
+  const tunnels = lm.tunnels ?? [];
+  const model = new GlbStadiumModel(frame, (x, z, y) => { const h = lm.groundAt(x, z, y === undefined ? Infinity : y + fieldRel); return h === null ? null : h - fieldRel; },
+    // the plan of a gate tunnel: within half its width (and its walls) of its centre line, from the cross-aisle's edge out
+    (x, z) => tunnels.some((t) => segmentDistance(t.a, t.b, x, z) < t.width / 2 + 0.5 && (x - t.a[0]) * (t.b[0] - t.a[0]) + (z - t.a[1]) * (t.b[1] - t.a[1]) > 0));
+  model.corridorLevel = (lm.frame?.crossAisle ?? lm.frame?.ground ?? 0) - fieldRel;
   const zone: Zone = { ...prepared.zone, buildings: [...prepared.zone.buildings, { ...stadium, entrances: [] }] };
-  const pad = flattenStadiumPad(usgs, model, ROSE_BOWL_APRON);
+  const pad = flattenStadiumPad(usgs, model, apronOf(lm, [frame.cx, frame.cz]));
   const sunk = sinkBowl(pad.terrain, model, pad.baseY + fieldRel - SINK_UNDER, SINK_T);
   const terrain = terrainFromUsgs(sunk, zone, pad.affects);
   // the model stands on the pad, not on whatever is measured under its (now sunk) footprint

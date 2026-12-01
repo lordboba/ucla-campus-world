@@ -2,21 +2,30 @@
 //   arrive by bus from UCLA, stand on the plaza; all 8 stops on the visible ground and clear of solids; the ground
 //   level with the model along its whole perimeter (fence, apron ring, plaza); on foot from the shuttle stop through
 //   the south gate and tunnel, down an aisle to the field; a diagonal tunnel end to end; no way out of it sideways;
-//   the pavilion and a diagonal fence run block.
+//   the rows carried over a tunnel walked across and the corridor beneath walked under them; west tunnel 21 from the
+//   pavilion's arcade to the cross-aisle; the players' tunnel; the entry tower in the fence line; a diagonal fence run.
+// Every position comes from the model's manifest (src/world/landmarks/rose_bowl.json: frame, tunnels, gates, walls, apron).
 // Screenshots go to client/.shots/rosebowl-glb/ (or SHOTS=...). The sky is pinned to noon with the TEST-ONLY hook.
 //   BASE=http://127.0.0.1:8799 NODE_PATH=/opt/node-tools/node_modules node e2e/rosebowl-glb.cjs
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
-const os = require('os');
 const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 const SHOTS = process.env.SHOTS || path.join(__dirname, '..', '.shots', 'rosebowl-glb');
 fs.mkdirSync(SHOTS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// the model's geometry (src/rosebowl/geometry.ts is pure): bundled for node on the fly
-const geoFile = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'rb-geo-')), 'geometry.cjs');
-require(path.join(__dirname, '..', 'node_modules', 'esbuild')).buildSync({ entryPoints: [path.join(__dirname, '..', 'src', 'rosebowl', 'geometry.ts')], bundle: true, format: 'cjs', platform: 'node', outfile: geoFile, logLevel: 'silent' });
-const G = require(geoFile);
+const M = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'src', 'world', 'landmarks', 'rose_bowl.json'), 'utf8'));
+const F = M.frame;
+const toWorld = (u, v) => [F.centre[0] + u * F.u[0] + v * F.v[0], F.centre[1] + u * F.u[1] + v * F.v[1]];
+const toLocal = (x, z) => [(x - F.centre[0]) * F.u[0] + (z - F.centre[1]) * F.u[1], (x - F.centre[0]) * F.v[0] + (z - F.centre[1]) * F.v[1]];
+const tunnelLength = (i) => Math.hypot(M.tunnels[i].b[0] - M.tunnels[i].a[0], M.tunnels[i].b[1] - M.tunnels[i].a[1]);
+const tunnelDir = (i) => { const t = M.tunnels[i], l = tunnelLength(i); return [(t.b[0] - t.a[0]) / l, (t.b[1] - t.a[1]) / l]; };
+/** `d` metres along tunnel i's centre line from its cross-aisle end (negative: on the cross-aisle), `off` metres aside. */
+const along = (i, d, off = 0) => { const t = M.tunnels[i], [dx, dz] = tunnelDir(i); return [t.a[0] + dx * d - dz * off, t.a[1] + dz * d + dx * off]; };
+const FENCE = M.walls.filter((w) => w.kind === 'fence');
+const apronLocal = M.apron.map((p) => toLocal(p[0], p[1]));
+/** Local v of the south edge of the levelled ground (the plaza's, 3 m beyond its paving). */
+const V_SOUTH = Math.min(...apronLocal.map((p) => p[1]));
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -61,8 +70,6 @@ const G = require(geoFile);
     fs.writeFileSync(path.join(SHOTS, name + '.png'), Buffer.from(url.split(',')[1], 'base64'));
   };
   const tp = async (x, z) => { await a.evaluate(([px, pz]) => window.__game.teleport(px, pz), [x, z]); await sleep(500); };
-  const mid = (i) => (G.TUNNELS[i].psi0 + G.TUNNELS[i].psi1) / 2;
-
   check('online', await waitFor(async () => (await state()).net.status === 'online', 15000));
   // ---------------- by bus from UCLA (as e2e/full.cjs)
   const stop = await a.evaluate(() => window.__game.game.zoneData('ucla').busStops.find((s) => s.name === 'UCLA Gateway Plaza'));
@@ -81,7 +88,8 @@ const G = require(geoFile);
   await sleep(1500);
   const st = await a.evaluate(() => { const s = window.__game.roseBowl.stadium; return { groundY: s.groundY, baseY: s.baseY, glb: !!s.landmark, solids: s.landmark?.solids.length, replaced: s.landmark?.replacedSolids?.size, walls: s.landmark?.walls?.length, colliderSolids: s.wallCount, f: s.model.f }; });
   info.stadium = st;
-  check('GLB mode with the collision rule applied (618 manifest boxes, 518 replaced, 579 walls)', st.glb && st.solids === 618 && st.replaced === 518 && st.walls === 579 && st.colliderSolids === 679, st);
+  info.manifest = { solids: M.solids.length, walls: M.walls.length, blocks: M.blocks.length, decks: M.decks.length };
+  check('GLB mode: the manifest\'s oriented walls and blocks collide, its legacy wall boxes do not', st.glb && st.solids === M.solids.length && st.replaced > 400 && st.replaced < st.solids && st.walls === M.walls.length + M.blocks.length && st.colliderSolids === st.solids - st.replaced + st.walls, st);
   const arrival = await pos();
   const arrivalGround = await a.evaluate(([x, z]) => { const s = window.__game.game.scenes.current; return [s.terrainAt(x, z), s.groundAt(x, z)]; }, arrival);
   info.arrival = { pos: arrival, terrain: arrivalGround[0], ground: arrivalGround[1] };
@@ -103,11 +111,12 @@ const G = require(geoFile);
   info.stops = stopRows;
   check('8 stops: player y == pad == terrain, nothing solid within 3 m', stopRows.length === 8 && stopRows.every((r) => Math.abs(r.y - r.pad) < 0.06 && Math.abs(r.terrain - r.pad) < 0.06 && !r.solidWithin3m), stopRows);
 
-  // ---------------- the ground against the model along its perimeter (every ~5 m)
+  // ---------------- the ground against the model along its perimeter (fence runs, gate posts, just outside every tunnel mouth)
   const per = [];
-  for (let i = 0; i < 220; i++) { const psi = (i / 220) * Math.PI * 2; per.push(G.contourPoint(G.FENCE_S, psi), G.contourPoint(G.APRON_S, psi), G.contourPoint(1 + 1 / 62, psi)); }
-  for (let u = G.PLAZA.u0; u <= G.PLAZA.u1; u += 4) per.push(G.toWorld(u, G.PLAZA.v0), G.toWorld(u, G.PLAZA.v1));
-  for (let v = G.PLAZA.v0; v <= G.PLAZA.v1; v += 4) per.push(G.toWorld(G.PLAZA.u0, v), G.toWorld(G.PLAZA.u1, v));
+  for (const f of FENCE) per.push(f.a, f.b, [(f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2]);
+  for (const gt of M.gates) per.push(gt.a, gt.b);
+  for (let i = 0; i < M.tunnels.length; i++) per.push(along(i, tunnelLength(i) + 3));
+  for (let u = -34; u <= 34; u += 4) per.push(toWorld(u, V_SOUTH + 3.5), toWorld(u, V_SOUTH + 30));
   info.perimeter = await a.evaluate((pts) => {
     const g = window.__game, sc = g.game.scenes.current, pad = g.roseBowl.stadium.groundY; let max = 0, at = null;
     for (const [x, z] of pts) { const d = Math.abs(sc.terrainAt(x, z) - pad); if (d > max) { max = d; at = [x, z]; } }
@@ -116,63 +125,146 @@ const G = require(geoFile);
   check('ground level with the model on its whole perimeter', info.perimeter.maxMismatch < 0.05, info.perimeter);
 
   // plaza edge, where the pad meets the terrain: from the lawn south-west of it, and along its south edge
-  const sw = G.toWorld(G.PLAZA.u0 - 12, G.PLAZA.v0 - 16);
-  await tp(sw[0], sw[1]); await lookAt(...G.toWorld(0, G.PLAZA.v0 + 6), 0.2, 12); await shot('2-plaza-edge-skirt');
-  await viewShot('2b-plaza-skirt-from-south', G.toWorld(-60, G.PLAZA.v0 - 45), G.toWorld(0, G.PLAZA.v0 + 10), 6, -6);
+  const sw = toWorld(-46, V_SOUTH - 13);
+  await tp(sw[0], sw[1]); await lookAt(...toWorld(0, V_SOUTH + 9), 0.2, 12); await shot('2-plaza-edge-skirt');
+  await viewShot('2b-plaza-skirt-from-south', toWorld(-60, V_SOUTH - 42), toWorld(0, V_SOUTH + 13), 6, -6);
 
-  // ---------------- on foot: shuttle stop -> south gate -> south tunnel -> cross-aisle -> down an aisle -> field
+  const rel = async () => { const p = await pos(); return +(p[2] - st.groundY).toFixed(2); };
+  const hud = async () => (await state()).nearBuilding;
+  // ---------------- on foot: shuttle stop -> south gate -> south tunnel -> cross-aisle -> down the rows -> field
   const shuttle = stops.find((s) => s.id.startsWith('synthetic/'));
   await tp(shuttle.pos[0], shuttle.pos[1]);
-  const gate = G.toWorld(-3.9, -160), mouth0 = G.contourPoint(1 + 5 / 62, mid(0)), aisle0 = G.contourPoint((G.ROW_S[22] + G.ROW_S[23]) / 2, mid(0));
-  info.walkIn = { gate: await walkToward(gate[0], gate[1]), mouth: await walkToward(mouth0[0], mouth0[1]), crossAisle: await walkToward(aisle0[0], aisle0[1]) };
-  check('walked shuttle stop -> south gate -> tunnel -> cross-aisle', info.walkIn.crossAisle < 3.1, info.walkIn);
-  const aisleSlot = G.SLOTS.find((s) => s.kind === 'A' && s.bay === 0), apsi = (aisleSlot.psi0 + aisleSlot.psi1) / 2;
-  const aisleTop = G.contourPoint((G.ROW_S[22] + G.ROW_S[23]) / 2, apsi), aisleMid = G.contourPoint(G.ROW_S[12], apsi), onField = G.contourPoint(-0.25, apsi);
-  await walkToward(aisleTop[0], aisleTop[1], 30000, 2);
-  await walkToward(aisleMid[0], aisleMid[1], 30000, 2.5);
-  await lookAt(st.f.cx, st.f.cz, 0.25, 5); await shot('4-field-from-aisle');
-  info.aisle = { left: await walkToward(onField[0], onField[1], 40000, 3), near: (await state()).nearBuilding, y: (await pos())[2], fieldY: st.baseY };
-  check('down the aisle onto the field', /On the field/.test(info.aisle.near || '') && Math.abs(info.aisle.y - st.baseY) < 0.1, info.aisle);
+  const sg = M.gates.find((gt) => gt.name === 'south'), gate = [(sg.a[0] + sg.b[0]) / 2, (sg.a[1] + sg.b[1]) / 2];
+  const L0 = tunnelLength(0), mouth0 = along(0, L0 + 5), aisle0 = along(0, -1.4);
+  info.walkIn = { gate: await walkToward(gate[0], gate[1]), mouth: await walkToward(mouth0[0], mouth0[1]), crossAisle: await walkToward(aisle0[0], aisle0[1]), y: await rel() };
+  check('walked shuttle stop -> south gate -> tunnel -> cross-aisle (at grade)', info.walkIn.crossAisle < 3.1 && Math.abs(info.walkIn.y) < 0.4, info.walkIn);
+  // the head wall over the mouth we came out of, and the rows carried on over the tunnel behind it
+  await lookAt(...along(0, 12), -0.12, 6); await shot('3c-south-tunnel-mouth-headwall-from-cross-aisle');
+  // down the rows 9 m aside of the tunnel (the players' tunnel is on the tunnel's own line), onto the field
+  const rowsTop = along(0, -1.4, 9), rowsMid = along(0, -11, 9), onField = toWorld(toLocal(...along(0, -30, 9))[0] * 0.5, toLocal(...along(0, -30, 9))[1] * 0.75);
+  await walkToward(rowsTop[0], rowsTop[1], 30000, 2);
+  await walkToward(rowsMid[0], rowsMid[1], 30000, 2.5);
+  await lookAt(st.f.cx, st.f.cz, 0.25, 5); await shot('4-field-from-the-rows');
+  info.rows = { left: await walkToward(onField[0], onField[1], 40000, 3), near: await hud(), y: (await pos())[2], fieldY: st.baseY };
+  check('down the rows onto the field', /On the field/.test(info.rows.near || '') && Math.abs(info.rows.y - st.baseY) < 0.1, info.rows);
 
-  // ---------------- a diagonal tunnel (bay 4: about 51 deg round from the south axis), end to end, both ways
-  const T = 4, tin = G.contourPoint((G.ROW_S[22] + G.ROW_S[23]) / 2, mid(T)), tmid = G.contourPoint(0.72, mid(T)), tout = G.contourPoint(1 + 6 / 62, mid(T));
+  // ---------------- the players' tunnel: the cut through the front rows on the south axis, from the field
+  const cheeks = M.walls.filter((w) => w.kind === 'fieldtunnel' && w.base <= F.field + 0.01);
+  const nearer = (w) => (Math.hypot(w.a[0] - F.centre[0], w.a[1] - F.centre[1]) < Math.hypot(w.b[0] - F.centre[0], w.b[1] - F.centre[1]) ? [w.a, w.b] : [w.b, w.a]);
+  const ce = cheeks.map(nearer), pt0 = [(ce[0][0][0] + ce[1][0][0]) / 2, (ce[0][0][1] + ce[1][0][1]) / 2], pt1 = [(ce[0][1][0] + ce[1][1][0]) / 2, (ce[0][1][1] + ce[1][1][1]) / 2];
+  const ptl = Math.hypot(pt1[0] - pt0[0], pt1[1] - pt0[1]), ptd = [(pt1[0] - pt0[0]) / ptl, (pt1[1] - pt0[1]) / ptl];
+  await tp(pt0[0] - ptd[0] * 9, pt0[1] - ptd[1] * 9);
+  await lookAt(pt1[0], pt1[1], 0.1, 4); await shot('8-players-tunnel-from-the-field');
+  const ptIn = await walkToward(pt1[0] + ptd[0] * 10, pt1[1] + ptd[1] * 10, 12000, 1, 0.15, 3);
+  const pp = await pos(), ptAlong = (pp[0] - pt0[0]) * ptd[0] + (pp[1] - pt0[1]) * ptd[1], ptOff = Math.abs(-(pp[0] - pt0[0]) * ptd[1] + (pp[1] - pt0[1]) * ptd[0]);
+  info.playersTunnel = { cut: +ptl.toFixed(1), reachedAlong: +ptAlong.toFixed(2), off: +ptOff.toFixed(2), aboveField: +(pp[2] - st.baseY).toFixed(2), left: +ptIn.toFixed(1), hud: await hud() };
+  await shot('8b-players-tunnel-inside');
+  check('players\' tunnel: walked from the field into the cut, between its cheeks, not up onto the rows', ptAlong > 0.5 && ptAlong < ptl + 8 && ptOff < 1.6 && info.playersTunnel.aboveField < 1, info.playersTunnel);
+
+  // ---------------- a diagonal tunnel (4: about 51 deg round from the south axis), end to end, both ways
+  const T = 4, LT = tunnelLength(T), tin = along(T, -1.4), tmid = along(T, LT * 0.62), tout = along(T, LT + 6);
   await tp(tout[0], tout[1]);
   const d1 = await walkToward(tmid[0], tmid[1], 40000);
   await lookAt(tin[0], tin[1], 0.12, 3.5); await shot('3a-diagonal-corridor-under-the-stands');
-  info.corridorHud = (await state()).nearBuilding;
-  const tdeep = G.contourPoint(0.5, mid(T)); // inside the roofed part (between the lintel and the inner wall)
+  info.corridorHud = await hud(); info.corridorY = await rel();
+  check('in the corridor: at grade, HUD "Gate tunnel" (not lifted onto the rows above)', Math.abs(info.corridorY) < 0.1 && /Gate tunnel/.test(info.corridorHud || ''), [info.corridorY, info.corridorHud]);
+  const tdeep = along(T, 9.5); // inside the roofed part (between the head wall and the concourse)
   await walkToward(tdeep[0], tdeep[1], 30000, 2.5);
   await lookAt(tin[0], tin[1], 0.1, 2.6); await shot('3-diagonal-tunnel');
   const d2 = await walkToward(tin[0], tin[1], 40000);
   const d3 = await walkToward(tout[0], tout[1], 60000);
-  info.diagonal = { toMiddle: d1, toCrossAisle: d2, backOut: d3 };
-  check('diagonal tunnel walked in and back out', d1 < 3.1 && d2 < 3.1 && d3 < 3.1, info.diagonal);
-  // sideways out of it: from the middle, push at both walls for a few seconds
-  const edge = G.contourPoint(0.72, G.TUNNELS[T].psi1), half = Math.hypot(edge[0] - tmid[0], edge[1] - tmid[1]), nx = (edge[0] - tmid[0]) / half, nz = (edge[1] - tmid[1]) / half;
+  info.diagonal = { toMiddle: d1, toCrossAisle: d2, backOut: d3, y: await rel() };
+  check('diagonal tunnel walked in and back out', d1 < 3.1 && d2 < 3.1 && d3 < 3.1 && Math.abs(info.diagonal.y) < 0.1, info.diagonal);
+  // sideways out of it: from the middle, push at both sides for a few seconds
+  const half = M.tunnels[T].width / 2, [tdx, tdz] = tunnelDir(T);
   const side = [];
   for (const sgn of [1, -1]) {
-    await tp(tmid[0], tmid[1]);
-    await walkToward(tmid[0] + nx * sgn * 12, tmid[1] + nz * sgn * 12, 9000, 1);
-    const p = await pos(), s = G.contourS(p[0], p[1]);
-    side.push({ off: +Math.abs((p[0] - tmid[0]) * nx + (p[1] - tmid[1]) * nz).toFixed(2), s: +s.toFixed(3), y: +(p[2] - st.groundY).toFixed(2) });
+    // (a teleport lands on top: the rows over the tunnel; walk in from outside instead)
+    await tp(tout[0], tout[1]); await walkToward(tmid[0], tmid[1], 40000, 1.5);
+    const to = along(T, LT * 0.62, sgn * 12);
+    await walkToward(to[0], to[1], 9000, 1);
+    const p = await pos(), d = (p[0] - M.tunnels[T].a[0]) * tdx + (p[1] - M.tunnels[T].a[1]) * tdz;
+    side.push({ off: +Math.abs(-(p[0] - tmid[0]) * tdz + (p[1] - tmid[1]) * tdx).toFixed(2), along: +d.toFixed(1), y: +(p[2] - st.groundY).toFixed(2) });
   }
-  info.sideways = { halfWidth: +half.toFixed(2), side };
-  check('no way out of the tunnel sideways', side.every((r) => (r.s > 0.995 || r.s < G.TUNNEL_S0 + 0.005 || r.off < half + 1) && Math.abs(r.y) < 0.3), info.sideways);
+  info.sideways = { halfWidth: +half.toFixed(2), length: +LT.toFixed(1), side };
+  check('no way out of the tunnel sideways', side.every((r) => (r.along > LT - 0.3 || r.along < 0.3 || r.off < half + 1.5) && Math.abs(r.y) < 0.3), info.sideways);
 
-  // ---------------- the pavilion: straight at it from the west stop
+  // ---------------- the rows carried over that tunnel: stand on them, walk across the slot along a row
+  await tp(tmid[0], tmid[1]);
+  info.deck = { onTop: await rel(), hud: await hud() };
+  await lookAt(...along(T, LT * 0.62, -8), 0.35, 6); await shot('9-on-the-rows-over-tunnel-4');
+  const rowA = along(T, LT * 0.62, 5), rowB = along(T, LT * 0.62, -5);
+  await tp(rowA[0], rowA[1]); info.deck.beside = await rel();
+  let minY = Infinity;
+  await a.keyboard.down('KeyW');
+  for (let t0 = Date.now(), best = Infinity; Date.now() - t0 < 30000;) {
+    const r = await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), 0.35, 6); return [Math.hypot(dx, dz), p.y]; }, rowB);
+    minY = Math.min(minY, r[1] - st.groundY); best = Math.min(best, r[0]);
+    if (r[0] < 1.2) break;
+    await sleep(120);
+  }
+  await a.keyboard.up('KeyW'); await sleep(400);
+  const pd = await pos();
+  info.deck.across = { left: +Math.hypot(pd[0] - rowB[0], pd[1] - rowB[1]).toFixed(2), minY: +minY.toFixed(2), endY: await rel(), hud: await hud() };
+  check('rows over a tunnel: on top after a teleport, walked across the slot along the row without dropping into the corridor',
+    info.deck.onTop > F.tunnelClear && /Row \d+/.test(info.deck.hud || '') && info.deck.across.left < 2.5 && info.deck.across.minY > info.deck.beside - 1.5, info.deck);
+  await shot('9b-across-the-slot');
+  // up to the rim over the tunnel: the parapet
+  const rimIn = along(T, LT - 2.5);
+  await walkToward(rimIn[0], rimIn[1], 30000, 1.5, 0.3, 5);
+  const beyond = along(T, LT + 8);
+  await walkToward(beyond[0], beyond[1], 8000, 1, 0.3, 5);
+  const pr = await pos(), prAlong = (pr[0] - M.tunnels[T].a[0]) * tdx + (pr[1] - M.tunnels[T].a[1]) * tdz;
+  info.rim = { along: +prAlong.toFixed(2), length: +LT.toFixed(2), y: await rel(), rim: F.rim };
+  check('at the rim over the tunnel: stopped by the parapet on the top row', prAlong < LT + 0.6 && info.rim.y > F.rim - 1.5, info.rim);
+  await lookAt(beyond[0], beyond[1], 0.45, 6); await shot('10-rim-parapet-over-tunnel-4');
+  await viewShot('10b-headwall-and-rows-over-tunnel-4', along(T, -9, 5), along(T, 12), 7, -12, 70);
+  await viewShot('10c-rim-over-tunnel-4-from-outside', along(T, LT + 16, 6), along(T, LT - 2), 4, 20, 70);
+
+  // ---------------- the pavilion: from the west stop under its arcade, into west tunnel 21, to the cross-aisle
   const west = stops.find((s) => s.id === 'return/rosebowl-west');
   await tp(west.pos[0], west.pos[1]);
-  const wl = G.toLocal(west.pos[0], west.pos[1]), into = G.toWorld(-70, wl[1]);
-  await walkToward(into[0], into[1], 9000, 1);
-  const pw = await pos(), pwl = G.toLocal(pw[0], pw[1]);
-  info.pavilion = { stoppedAtU: +pwl[0].toFixed(2), backWallU: -116 };
-  check('the pavilion blocks (stopped at its back wall)', pwl[0] < -116.3 && pwl[0] > -118, info.pavilion);
-  await viewShot('5-pavilion-outside', G.toWorld(-185, -75), G.toWorld(-116, 0), 14, -2, 75);
-  await viewShot('5b-pavilion-west-stop', G.toWorld(-128, 75), G.toWorld(-122, 20), 3, 2, 80);
+  const wl = toLocal(west.pos[0], west.pos[1]), into = toWorld(wl[0] + 60, wl[1]);
+  await walkToward(into[0], into[1], 12000, 1);
+  const pw = await pos(), pwl = toLocal(pw[0], pw[1]);
+  info.pavilion = { westStopU: +wl[0].toFixed(1), stoppedAtU: +pwl[0].toFixed(2), y: await rel() };
+  check('from the west stop: under the pavilion\'s arcade (it was a wall), as far as the foot of the stand', pwl[0] > wl[0] + 5 && pwl[0] < -95 && Math.abs(info.pavilion.y) < 0.2, info.pavilion);
+  await lookAt(...toWorld(pwl[0], pwl[1] - 30), 0.15, 5); await shot('5c-under-the-arcade');
+  const W = 21, LW = tunnelLength(W), wOut = along(W, LW + 1.5), wMid = along(W, LW * 0.55), wIn = along(W, -1.4), wOutL = toLocal(wOut[0], wOut[1]);
+  // back to the stop, then along the arcade (between the two rows of piers) from north of the entry tower to tunnel 21's mouth
+  // (the free-camera stills come after the walk: the player does not walk on after one until it is teleported)
+  await tp(west.pos[0], west.pos[1]);
+  const lane = toWorld(wOutL[0], wl[1]);
+  const w0 = await walkToward(lane[0], lane[1], 30000, 1.5);
+  await lookAt(wOut[0], wOut[1], 0.12, 5); await shot('5d-in-the-arcade');
+  const w1 = await walkToward(wOut[0], wOut[1], 60000, 1.5, 0.15, 5);
+  await lookAt(wIn[0], wIn[1], 0.08, 4); await shot('11-tunnel-21-mouth-from-the-arcade');
+  const yArc = await rel();
+  const w2 = await walkToward(wMid[0], wMid[1], 40000, 2);
+  await lookAt(wIn[0], wIn[1], 0.1, 3.2); await shot('11c-inside-tunnel-21');
+  const yMid = await rel(), hudMid = await hud();
+  const w3 = await walkToward(wIn[0], wIn[1], 40000, 2);
+  await lookAt(st.f.cx, st.f.cz, 0.2, 5); await shot('11d-tunnel-21-cross-aisle');
+  info.tunnel21 = { toArcadeLane: w0, toMouth: w1, toMiddle: w2, toCrossAisle: w3, yArcade: yArc, yMiddle: yMid, hudMiddle: hudMid, yEnd: await rel(), hudEnd: await hud() };
+  await viewShot('5-pavilion-outside', toWorld(-185, -75), toWorld(-116, 0), 14, -2, 75);
+  await viewShot('5b-arcade-lengthwise', toWorld(wOutL[0], 60), toWorld(wOutL[0], 0), 1.8, 3, 75);
+  check('west tunnel 21: from the west stop along the arcade, through the tunnel at grade, to the cross-aisle', w1 < 2.5 && w2 < 3.1 && w3 < 3.1 && Math.abs(yArc) < 0.2 && Math.abs(yMid) < 0.1 && /Gate tunnel/.test(hudMid || '') && Math.abs(info.tunnel21.yEnd) < 0.4, info.tunnel21);
+
+  // ---------------- the entry tower in the fence line (the old west gate): straight at it from outside
+  const tower = M.blocks.find((b) => /tower/.test(b.name || '')), tl = tower.ring.map((p) => toLocal(p[0], p[1]));
+  const tU = Math.min(...tl.map((p) => p[0])), tV = (Math.min(...tl.map((p) => p[1])) + Math.max(...tl.map((p) => p[1]))) / 2;
+  const tFrom = toWorld(tU - 9, tV), tTo = toWorld(tU + 30, tV);
+  await tp(tFrom[0], tFrom[1]);
+  await lookAt(tTo[0], tTo[1], 0.25, 9); await shot('12-entry-tower-in-the-fence-line');
+  await walkToward(tTo[0], tTo[1], 9000, 1, 0.25, 7);
+  const pt = await pos(), ptl2 = toLocal(pt[0], pt[1]);
+  info.tower = { faceU: +tU.toFixed(1), stoppedAtU: +ptl2[0].toFixed(2) };
+  check('the entry tower is solid (no west gate)', ptl2[0] < tU + 0.3, info.tower);
+  await shot('12b-at-the-entry-tower-doors');
+  await viewShot('12c-west-fence-meets-the-tower', toWorld(tU - 22, tV + 34), toWorld(tU + 4, tV + 8), 5, -6, 70);
 
   // ---------------- a diagonal fence run (south-east), from inside
-  const runs = G.fenceSegments().filter((f) => !f.boxed);
-  const run = runs.find((f) => { const [u, v] = G.toLocal((f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2); return u > 60 && v < -60; }) || runs[0];
+  const run = FENCE.find((f) => { const [u, v] = toLocal((f.a[0] + f.b[0]) / 2, (f.a[1] + f.b[1]) / 2); return u > 60 && v < -60; }) || FENCE[0];
   const fm = [(run.a[0] + run.b[0]) / 2, (run.a[1] + run.b[1]) / 2], fl = Math.hypot(run.b[0] - run.a[0], run.b[1] - run.a[1]);
   let fnx = -(run.b[1] - run.a[1]) / fl, fnz = (run.b[0] - run.a[0]) / fl;
   if ((fm[0] - st.f.cx) * fnx + (fm[1] - st.f.cz) * fnz < 0) { fnx = -fnx; fnz = -fnz; } // outward
@@ -182,7 +274,7 @@ const G = require(geoFile);
   info.fence = { run: [run.a, run.b].map((p) => p.map((v) => +v.toFixed(1))), across: +across.toFixed(2) };
   check('a diagonal fence run blocks', across < -0.3, info.fence);
   await lookAt(run.b[0], run.b[1], 0.3, 9); await shot('6-fence-diagonal');
-  await viewShot('7-overview-from-south-east', G.toWorld(230, -260), G.toWorld(0, -40), 60, -14, 60);
+  await viewShot('7-overview-from-south-east', toWorld(230, -260), toWorld(0, -40), 60, -14, 60);
 
   check('no console errors', errors.length === 0, errors.slice(0, 8));
   fs.writeFileSync(path.join(SHOTS, 'report.json'), JSON.stringify({ checks, info, errors }, null, 1));
