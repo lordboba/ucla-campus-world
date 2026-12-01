@@ -1,0 +1,119 @@
+[
+ {
+  "name": "frame: non-finite footprint coordinate accepted",
+  "file": "client/src/landmarks/_rp_frame.ts",
+  "find": "if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) throw",
+  "replace": "if (!p) throw",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "frame: sliver footprint accepted",
+  "file": "client/src/landmarks/_rp_frame.ts",
+  "find": "if (b.xMax - b.xMin < MIN_EXTENT || b.zMax - b.zMin < MIN_EXTENT) throw",
+  "replace": "if (b.xMax - b.xMin < 0 || b.zMax - b.zMin < 0) throw",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "build: footprint errors lose the landmark label",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "    throw new Error(`${label}: ${(e as Error).message}`);",
+  "replace": "    throw e;",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "build: takes the first building instead of the named one",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "const building = list.find(x => pattern.test(x.name ?? '')) ?? list[0];",
+  "replace": "const building = list[0];",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "collision: flat masses have no solid",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "if (m.t === 'flat') { out.push({ ring: ring(rectRing(m.x0, m.x1, m.z0, m.z1)), bottom: 0, top: m.top }); continue; }",
+  "replace": "if (m.t === 'flat') { continue; }",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "collision: gabled masses solid up to twice the eave (invisible wall above roof)",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "    out.push({ ring: ring(rectRing(m.x0, m.x1, m.z0, m.z1)), bottom: 0, top: m.eave });",
+  "replace": "    out.push({ ring: ring(rectRing(m.x0, m.x1, m.z0, m.z1)), bottom: 0, top: m.eave * 2 });",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "surfaceAt returns the lowest mass instead of the highest",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "if (h !== undefined && (best === undefined || h > best)) best = h;",
+  "replace": "if (h !== undefined && (best === undefined || h < best)) best = h;",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "grapple points left in local coordinates",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "    grapplePoints: a.grapple.map(zone3),",
+  "replace": "    grapplePoints: a.grapple,",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "plaque faces into the building",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "plaque: { pos: zone3(a.plaque), facing: frame.yaw },",
+  "replace": "plaque: { pos: zone3(a.plaque), facing: frame.yaw + Math.PI },",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "Royce plaque inside the building",
+  "file": "client/src/landmarks/royce.ts",
+  "find": "    plaque: [TOWER_IN + TOWER_W + 2.2, 0, WING_FRONT + 3.0],",
+  "replace": "    plaque: [TOWER_IN + TOWER_W + 2.2, 0, WING_FRONT - 12.0],",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "dispose leaks geometries",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "      for (const g of geometries) g.dispose();\n",
+  "replace": "",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "dispose also destroys injected shared materials",
+  "file": "client/src/landmarks/_rp_build.ts",
+  "find": "      owned?.dispose();",
+  "replace": "      mats.dispose();",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ },
+ {
+  "name": "Royce towers mirrored (west spec on the right)",
+  "file": "client/src/landmarks/royce.ts",
+  "find": "towers: { west: apex(-1), east: apex(1) },",
+  "replace": "towers: { west: apex(1), east: apex(-1) },",
+  "tests": [
+   "tests/landmarks-rp/landmarks-rp.test.ts"
+  ]
+ }
+]

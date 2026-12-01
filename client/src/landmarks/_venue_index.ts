@@ -58,10 +58,10 @@
 
 export { roseBowl, createRoseBowl, roseBowlLayout, roseBowlSurfaceAt, roseBowlSectionAt, roseBowlPoint, roseBowlCoords, roseBowlInputFrom, insideRoseBowl, judgeFieldGoal, isFieldGoalGood, sampleKick, FOOTBALL, ROSE_BOWL_ID, ROSE_BOWL_BUILDING_ID, ROSE_BOWL_POI_ID, ROSE_BOWL_SECTION_COUNT, ROSE_BOWL_TRIANGLE_BUDGET } from './rosebowl.ts';
 export type { RoseBowlModel, RoseBowlLayout, RoseBowlSection, RoseBowlOptions, GoalPost, FieldGoalResult, FieldGoalReason } from './rosebowl.ts';
-export { pauleyPavilion, createPauleyPavilion, pauleyLayout, pauleySurfaceAt, pauleyInputFrom, PAULEY_ID, PAULEY_BUILDING_ID, PAULEY_TRIANGLE_BUDGET } from './pauley.ts';
+export { pauleyPavilion, createPauleyPavilion, pauleyLayout, pauleySurfaceAt, pauleyInputFrom, PAULEY_ID, PAULEY_BUILDING_ID } from './pauley.ts';
 export type { PauleyModel, PauleyLayout, PauleyEntrance } from './pauley.ts';
-export { drakeStadium, createDrakeStadium, drakeLayout, drakeSurfaceAt, drakeInputFrom, fitTrack, trackPoint, laneAt, laneLength, laneStagger, laneMeasureRadius, standHeight, DRAKE_ID, DRAKE_BUILDING_ID, DRAKE_TRACK_ID, DRAKE_LANES, DRAKE_TRIANGLE_BUDGET } from './drake.ts';
+export { drakeStadium, createDrakeStadium, drakeLayout, drakeSurfaceAt, drakeInputFrom, fitTrack, trackPoint, laneAt, laneLength, laneStagger, laneMeasureRadius, standHeight, DRAKE_ID, DRAKE_BUILDING_ID, DRAKE_TRACK_ID, DRAKE_LANES } from './drake.ts';
 export type { DrakeModel, DrakeLayout, TrackGeometry } from './drake.ts';
-export { jackieRobinsonStadium, createJackieRobinsonStadium, baseballLayout, baseballSurfaceAt, fenceDistance, BASEBALL, JACKIE_ROBINSON_ID, JACKIE_ROBINSON_TRIANGLE_BUDGET } from './jackieRobinson.ts';
+export { jackieRobinsonStadium, createJackieRobinsonStadium, baseballLayout, baseballSurfaceAt, fenceDistance, BASEBALL, JACKIE_ROBINSON_ID } from './jackieRobinson.ts';
 export type { JackieRobinsonModel, BaseballLayout, BaseballSite } from './jackieRobinson.ts';
 export type { VenueStats } from './_venue_geom.ts';

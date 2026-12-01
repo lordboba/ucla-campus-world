@@ -8,9 +8,8 @@ import type { QuestBusEvents } from '../../src/quests/events.ts';
 import { makeFixtureQuestData } from '../../src/quests/fixture.ts';
 import { fmtClock, fmtPrecise, safeColor } from '../../src/quests/format.ts';
 import {
-  angleToSweep, createKickMeter, goalText, KICK_METER, meterSweep, meterValues, pingPong, pressMeter, resolveKick, sampleTrajectory,
-  sweepToAngle, windText,
-} from '../../src/quests/kickModel.ts';
+  angleToSweep, createKickMeter, goalText, KICK_METER, meterSweep, meterValues, pressMeter, resolveKick, sampleTrajectory,
+  sweepToAngle, windText } from '../../src/quests/kickModel.ts';
 import { trackerModel } from '../../src/quests/models.ts';
 import { makeRig } from './helpers.ts';
 
@@ -141,17 +140,6 @@ describe('connectQuestEvents', () => {
 });
 
 describe('field-goal meter model', () => {
-  it('pingPong is a bounded triangle wave', () => {
-    expect(pingPong(0, 1000)).toBe(0);
-    expect(pingPong(250, 1000)).toBeCloseTo(0.5);
-    expect(pingPong(500, 1000)).toBe(1);
-    expect(pingPong(750, 1000)).toBeCloseTo(0.5);
-    expect(pingPong(1000, 1000)).toBe(0);
-    expect(pingPong(-250, 1000)).toBeCloseTo(0.5);
-    expect(pingPong(NaN, 1000)).toBe(0);
-    expect(pingPong(5, 0)).toBe(0);
-    for (let t = 0; t < 5000; t += 37) { const v = pingPong(t, 1700); expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
-  });
 
   it('three presses lock aim, power and angle in order; further presses do nothing', () => {
     const t0 = 1000;

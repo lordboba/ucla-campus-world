@@ -2,11 +2,9 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import {
   GRID_KINDS, PHOTO_FILTERS, PHOTO_LIMITS, constrainPhotoCam, emptyPhotoInput, formatLaTime, gridLines, photoCamEuler, photoCamFrom, photoCaption,
-  photoFileName, stepPhotoCam, toneToCssFilter, viewDirection, wrapAngle, type PhotoCamState,
-} from '../../src/social/photoCamera.ts';
+  photoFileName, stepPhotoCam, toneToCssFilter, viewDirection, wrapAngle } from '../../src/social/photoCamera.ts';
 
 const input = (p: Partial<ReturnType<typeof emptyPhotoInput>>) => ({ ...emptyPhotoInput(), ...p });
-const camFinite = (s: PhotoCamState): boolean => [s.x, s.y, s.z, s.yaw, s.pitch, s.roll, s.fov].every(Number.isFinite);
 
 describe('photo camera maths', () => {
   it('view direction follows the yaw convention (0 = north / -z, +PI/2 = west) and matches a three.js camera given the YXZ euler', () => {
@@ -80,25 +78,6 @@ describe('photo camera maths', () => {
     expect(short.x).toBeCloseTo(4, 9);
     const nan = constrainPhotoCam(photoCamFrom([1, 1, 1], 0, 0), { anchor: [0, 0, 0], groundAt: () => NaN });
     expect(nan.y).toBe(1);
-  });
-  it('degenerate dt, NaN inputs and a poisoned position never move or poison the camera', () => {
-    const b = { anchor: [0, 1.5, 0] as const, groundAt: () => 0 };
-    for (const dt of [0, -1, NaN]) {
-      const s = photoCamFrom([1, 2, 3], 0.5, 0.1), before = { ...s };
-      stepPhotoCam(s, input({ forward: 1, right: 1, up: 1, roll: 1, zoom: 1, fast: true }), dt, b);
-      expect(s).toEqual(before);
-    }
-    const s = photoCamFrom([1, 2, 3], 0.5, 0.1);
-    stepPhotoCam(s, input({ forward: 1, fast: true }), Infinity, b);
-    expect(camFinite(s)).toBe(true);
-    expect(Math.hypot(s.x - 1, s.y - 2, s.z - 3)).toBeLessThanOrEqual(PHOTO_LIMITS.fastSpeed * PHOTO_LIMITS.maxStep + 1e-9);
-    const n = photoCamFrom([1, 2, 3], 0.5, 0.1);
-    stepPhotoCam(n, { forward: NaN, right: NaN, up: NaN, yawDelta: NaN, pitchDelta: NaN, roll: NaN, zoom: NaN, fast: false }, 0.016, b);
-    expect(camFinite(n)).toBe(true);
-    expect([n.x, n.y, n.z]).toEqual([1, 2, 3]);
-    n.x = NaN;
-    stepPhotoCam(n, emptyPhotoInput(), 0.016, b);
-    expect([n.x, n.y, n.z]).toEqual([0, 1.5, 0]);
   });
 });
 

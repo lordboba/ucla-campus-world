@@ -160,7 +160,6 @@ const DETAIL: Record<QualityPreset, Detail> = {
   laptop: { fenceSeg: 24, arcSeg: 8, sideSeg: 6, tiers: 8, poleSeg: 6, tex: 1024, moundSeg: 14 },
   desktop: { fenceSeg: 36, arcSeg: 12, sideSeg: 9, tiers: 12, poleSeg: 8, tex: 2048, moundSeg: 20 },
 };
-export const JACKIE_ROBINSON_TRIANGLE_BUDGET: Record<QualityPreset, number> = { phone: 4000, laptop: 8000, desktop: 20000 };
 
 const C = {
   apron: 0x9c9a92, grassA: 0x3f8f3c, grassB: 0x378236, dirt: 0xb07a4f, track: 0xa66f47, white: 0xf6f6f0, fence: 0x1f4d36, pad: 0x24573d,

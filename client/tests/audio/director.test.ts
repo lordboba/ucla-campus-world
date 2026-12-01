@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { AmbienceDirector, BEDS, BED_INDEX, ambienceTargets, dayness, distanceToBounds, rainAmount, type AmbienceState, type BedName } from '../../src/audio/director.ts';
-import { AudioEngine } from '../../src/audio/engine.ts';
+import { AUDIO_BUDGET, AudioEngine } from '../../src/audio/engine.ts';
+import { LOOP_NAMES } from '../../src/audio/recipes.ts';
 import { Footsteps } from '../../src/audio/footsteps.ts';
 import { Wind, windCutoff } from '../../src/audio/wind.ts';
 import { FakeContext, asCtx } from './fakeAudio.ts';
@@ -322,5 +323,48 @@ describe('Wind', () => {
     wind.setSpeed(25);                                   // and it comes back
     expect(engine.activeLoops).toBe(1);
     wind.dispose();
+  });
+});
+
+describe('loop budget on phones', () => {
+  const live = (preset: 'phone' | 'laptop') => {
+    const ctx = new FakeContext();
+    const engine = new AudioEngine({ preset, storage: null, seed: 3, contextFactory: () => asCtx(ctx) });
+    engine.unlock();
+    return { ctx, engine };
+  };
+  const outdoorState = base;
+
+  it('the wind rush always gets a loop, even when ambience used the whole budget', () => {
+    const { engine } = live('phone');
+    const n = AUDIO_BUDGET.phone.loops;
+    for (let i = 0; i < n; i++) expect(engine.startLoop(LOOP_NAMES[i + 1])).not.toBeNull();
+    expect(engine.startLoop('amb.crowd')).toBeNull();
+    const wind = new Wind(engine);
+    wind.setSpeed(40);
+    expect(engine.activeLoops).toBe(n + 1);
+  });
+
+  it('phone: entering a room with a full loop budget starts the room tone within half a second', () => {
+    const { ctx, engine } = live('phone');
+    const d = new AmbienceDirector(engine, { seed: 1 });
+    const s = outdoorState({ timeOfDay: 0, weather: { condition: 'clear', precipMmH: 0, windSpeedMs: 10 }, nearWater: 5, crowd: 0.8, edgeDistance: 5 });
+    const tick = (n: number): void => { for (let i = 0; i < n; i++) { ctx.currentTime += 1 / 30; engine.update(1 / 30); d.update(s, 1 / 30); } };
+    tick(60);
+    expect(engine.activeLoops).toBe(AUDIO_BUDGET.phone.loops); // saturated outdoors
+    s.indoor = 'classroom';
+    tick(15); // 0.5 s
+    expect(d.playing('room.classroom')).toBe(true);
+    tick(200);
+    expect(BEDS.filter((b) => d.playing(b))).toEqual(['room.classroom']);
+  });
+
+  it('a frame hitch is not a burst of footsteps (dt is clamped to 0.25 s)', () => {
+    const { engine } = live('laptop');
+    const play = vi.spyOn(engine, 'play');
+    const f = new Footsteps(engine);
+    for (let i = 0; i < 100; i++) f.update(1e6, 1.4, true, 'concrete');
+    expect(play.mock.calls.length).toBeGreaterThan(30);
+    expect(play.mock.calls.length).toBeLessThanOrEqual(50);
   });
 });

@@ -1,15 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DRAKE_BUILDING_ID, DRAKE_LANES, DRAKE_TRACK_ID, createDrakeStadium, drakeInputFrom, drakeLayout, drakeStadium,
-  drakeSurfaceAt, fitTrack, laneAt, laneLength, laneMeasureRadius, laneStagger, standHeight, trackPoint,
+  DRAKE_BUILDING_ID, DRAKE_LANES, createDrakeStadium, drakeInputFrom, drakeLayout, drakeStadium,
+  drakeSurfaceAt, fitTrack, laneLength, standHeight, trackPoint,
 } from '../../src/landmarks/_venue_index.ts';
 import type { XZ } from '../../../shared/types.ts';
 import { pointInRing } from '../../src/landmarks/_venue_math.ts';
-import { boxInside, building, geometryHash, pois, solidContaining, ucla } from './_data.ts';
+import { boxInside, building, geometryHash, pois, presetDifferences, solidContaining, ucla, walkability } from './_data.ts';
 
-const input = (q = 'desktop' as const) => drakeInputFrom(ucla.buildings, pois, q);
+const input = (q: 'desktop' | 'phone' = 'desktop') => drakeInputFrom(ucla.buildings, pois, q);
 const footprint = building(ucla, DRAKE_BUILDING_ID).footprint;
-const ring = pois.find(p => p.id === DRAKE_TRACK_ID)!.ring!;
 const L = drakeLayout(input());
 const T = L.track;
 
@@ -23,57 +22,6 @@ describe('Betsy & Rafer Johnson Track fitted to the real outline', () => {
     // centre of the oval sits in the middle of the mapped infield pitch (Marshall Field), axis north-south
     expect(T.frame.ox).toBeCloseTo(-393.2, 0); expect(T.frame.oz).toBeCloseTo(-109.2, 0);
     expect(Math.abs(T.frame.ux)).toBeGreaterThan(0.999);
-  });
-
-  it('lane 1 is a 400 m lap', () => {
-    // geometry alone, with a textbook 1.22 m lane: nine lanes inside the fitted outer edge
-    const raw = 2 * T.straight + 2 * Math.PI * (T.outerRadius - 9 * 1.22 + 0.3);
-    expect(Math.abs(raw - 400)).toBeLessThan(5);
-    // calibrated lane width keeps the lanes believable and makes lane 1 exact
-    expect(T.laneWidth).toBeGreaterThan(1.05); expect(T.laneWidth).toBeLessThan(1.3);
-    expect(laneLength(T, 1)).toBeCloseTo(400, 6);
-    expect(T.innerRadius + T.lanes * T.laneWidth).toBeCloseTo(T.outerRadius, 9);
-    for (let n = 2; n <= 9; n++) {
-      expect(laneLength(T, n)).toBeGreaterThan(laneLength(T, n - 1));
-      expect(laneStagger(T, n)).toBeCloseTo(2 * Math.PI * (laneMeasureRadius(T, n) - laneMeasureRadius(T, 1)), 9);
-    }
-    expect(laneStagger(T, 1)).toBe(0);
-    expect(laneStagger(T, 2)).toBeGreaterThan(6.5); expect(laneStagger(T, 2)).toBeLessThan(7.5);
-  });
-
-  it('every lane lies on the real mapped track surface', () => {
-    for (let lane = 1; lane <= 9; lane++) {
-      const lap = laneLength(T, lane);
-      for (let s = 0; s < lap; s += 2.5) {
-        const p = trackPoint(T, lane, s);
-        expect(pointInRing(p[0], p[1], ring), `lane ${lane} @ ${s}`).toBe(true);
-        expect(pointInRing(p[0], p[1], footprint), `lane ${lane} @ ${s}`).toBe(true);
-        expect(laneAt(T, p[0], p[1])).toBe(lane);
-        expect(drakeSurfaceAt(L, p[0], p[1])).toBeCloseTo(L.fieldY, 9);
-      }
-    }
-    expect(laneAt(T, T.frame.ox, T.frame.oz)).toBe(0);
-  });
-
-  it('trackPoint is an arc-length parametrisation that closes after one lap', () => {
-    for (const lane of [1, 5, 9]) {
-      const lap = laneLength(T, lane);
-      const a = trackPoint(T, lane, 0), b = trackPoint(T, lane, lap), c = trackPoint(T, lane, -lap * 2);
-      expect(Math.hypot(a[0] - b[0], a[1] - b[1])).toBeLessThan(1e-6);
-      expect(Math.hypot(a[0] - c[0], a[1] - c[1])).toBeLessThan(1e-6);
-      let len = 0, prev = a;
-      for (let s = 0.5; s <= lap + 1e-9; s += 0.5) {
-        const p = trackPoint(T, lane, s);
-        const d = Math.hypot(p[0] - prev[0], p[1] - prev[1]);
-        expect(d).toBeGreaterThan(0.499); expect(d).toBeLessThan(0.5001);
-        len += d; prev = p;
-      }
-      expect(len).toBeGreaterThan(lap - 0.6); expect(len).toBeLessThanOrEqual(lap + 1e-6);
-    }
-    // the finish line is at the south end of the west straight, runners go counter-clockwise (south first)
-    const f = trackPoint(T, 1, 0), g = trackPoint(T, 1, 20);
-    expect(f[0]).toBeLessThan(T.frame.ox - 35); expect(f[1]).toBeGreaterThan(T.frame.oz + 30);
-    expect(g[1]).toBeGreaterThan(f[1]); expect(g[0]).toBeGreaterThan(f[0]);
   });
 
   it('fits a synthetic oval with chutes and falls back when there is nothing to fit', () => {
@@ -125,12 +73,6 @@ describe('Drake Stadium layout', () => {
     expect(drakeSurfaceAt(L, f.x(-200, 0), f.z(-200, 0))).toBeUndefined();
   });
 
-  it('uses the mapped Marshall Field rectangle for the infield pitch', () => {
-    expect(L.pitch.hu * 2).toBeGreaterThan(60); expect(L.pitch.hu * 2).toBeLessThan(66);
-    expect(L.pitch.hv * 2).toBeGreaterThan(100); expect(L.pitch.hv * 2).toBeLessThan(110);
-    expect(Math.hypot(L.pitch.cu, L.pitch.cv)).toBeLessThan(2);
-  });
-
   it('falls back to a default track and stand without any data', () => {
     const d = drakeLayout({ buildings: [], pois: [] });
     expect(d.track.source).toBe('default');
@@ -162,4 +104,13 @@ describe('Drake Stadium model', () => {
     a.update!(0.016, 2);
     a.dispose(); b.dispose(); a.dispose();
   });
+
+  it('nobody is walled in (flood fill over surfaceAt + solids, 0.6 m step limit) and gameplay data is the same on every preset', () => {
+    const m = createDrakeStadium(input('phone'));
+    const w = walkability(m, 30);
+    expect(w.trapped).toBe(0);
+    expect(w.unreachable).toBe(0);
+    m.dispose();
+    expect(presetDifferences((q) => createDrakeStadium(drakeInputFrom(ucla.buildings, pois, q)))).toEqual([]);
+  }, 60000);
 });

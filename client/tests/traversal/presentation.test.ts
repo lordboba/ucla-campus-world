@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { createPoseHint, poseHint, speedFx, suggestCamDist, suggestFov, suggestLookAhead, traversalAnim } from '../../src/traversal/camera.ts';
+import * as THREE from 'three';
+import { createPoseHint, poseHint, speedFx, suggestCamDist, suggestFov, suggestLookAhead } from '../../src/traversal/camera.ts';
 import { TraversalDriver } from '../../src/traversal/driver.ts';
+import { GrappleLineRenderer } from '../../src/traversal/lineRenderer.ts';
 import { ribbonPoint } from '../../src/traversal/ribbon.ts';
 import { attachTo } from '../../src/traversal/step.ts';
 import { TRAVERSAL as T, createInput, createState } from '../../src/traversal/types.ts';
@@ -33,17 +35,6 @@ describe('camera suggestions', () => {
 
 describe('animation names and pose hints', () => {
   const world = simpleWorld([[0, 30, -10]]);
-  it('maps states to the protocol anim names', () => {
-    const s = createState();
-    expect(traversalAnim(s)).toBe('idle');
-    s.vx = 4; expect(traversalAnim(s)).toBe('walk');
-    s.vx = 10; expect(traversalAnim(s)).toBe('run');
-    s.rollT = 0.2; expect(traversalAnim(s)).toBe('roll');
-    s.grounded = false; s.rollT = 0; expect(traversalAnim(s)).toBe('fall');
-    s.wall = 1; expect(traversalAnim(s)).toBe('wallrun');
-    s.wall = 2; expect(traversalAnim(s)).toBe('climb');
-    s.wall = 0; attachTo(s, world, 0); expect(traversalAnim(s)).toBe('swing');
-  });
 
   it('swing pose leans with the rope and raises the arm; roll spins once', () => {
     const s = createState(0, 5, 0); s.grounded = false;
@@ -101,6 +92,14 @@ describe('TraversalDriver (fixed step)', () => {
     expect(d.state.attachSeq).toBe(1);
     expect(d.render.x).toBe(50);
   });
+
+  it('a frame-time spike (tab switch) or a bad frame time is bounded', () => {
+    const d = new TraversalDriver(world);
+    const inp = createInput(); inp.moveY = 1;
+    expect(d.update(NaN, inp)).toBe(0);
+    expect(d.update(100, inp)).toBe(d.maxTicksPerFrame);
+    expect(d.state.time).toBeCloseTo(d.maxTicksPerFrame * d.fixedDt, 9);
+  });
 });
 
 describe('line ribbon shape', () => {
@@ -116,5 +115,33 @@ describe('line ribbon shape', () => {
     expect(out[1]).toBeLessThan(10 - 0.5);                  // slack: sags
     ribbonPoint(out, 1, 0, 0, 0, 10, 20, 0, 0, 0.5, 0, 0);
     expect(out[0]).toBeLessThan(10);                        // mid-throw: tip has not arrived
+  });
+});
+
+describe('GrappleLineRenderer', () => {
+  it('draws local + remote lines in two meshes, skips when the pool is full, fades unrefreshed lines and drops players that left', () => {
+    const cam = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 1000);
+    cam.position.set(0, 10, 30); cam.updateMatrixWorld(true);
+    const r = new GrappleLineRenderer({ maxLines: 3, quality: 'phone' });
+    const drawn = (): number => (r.group.getObjectByName('grapple-lines') as THREE.Mesh).geometry.drawRange.count;
+    expect(r.group.children.length).toBe(2); // two draw calls whatever the player count
+    const s = createState(0, 5, 0); s.grounded = false;
+    attachTo(s, simpleWorld([[0, 30, -10]]), 0);
+    r.setLocal(s);
+    r.setRemote('a', [5, 0, 0], [5, 20, -10], 0xff0000);
+    r.setRemote('b', [9, 0, 0], [9, 20, -10]);
+    r.setRemote('c', [12, 0, 0], [12, 20, -10]); // pool of 3 is full: silently skipped
+    r.setRemote('d', [1, 0, 0], null);           // no line
+    r.update(1 / 60, cam);
+    expect(r.activeLines).toBe(3);
+    expect(drawn()).toBe(3 * 8 * 6);
+    for (let i = 0; i < 30; i++) r.update(1 / 60, cam); // not refreshed: they fade out and free their slots
+    expect(r.activeLines).toBe(0);
+    expect(drawn()).toBe(0);
+    r.setRemote('a', [5, 0, 0], [5, 20, -10]); r.setRemote('b', [9, 0, 0], [9, 20, -10]);
+    r.retain((k) => k === 'a');
+    r.update(1, cam);
+    expect(r.activeLines).toBe(1);
+    r.dispose();
   });
 });

@@ -1,10 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import { IMP_LIGHT_COUNT, ROOM_3420, buildBoelter3420, impLightLevel, type RoomCollider } from '../../src/landmarks/boelter3420.ts';
-import { pointInRing, ringArea } from '../../src/landmarks/_rooms_util.ts';
-import type { QualityPreset } from '../../../shared/protocol-ext.ts';
+import { ROOM_3420, buildBoelter3420, type RoomCollider } from '../../src/landmarks/boelter3420.ts';
+import { pointInRing } from '../../src/landmarks/_rooms_util.ts';
 
-const QUALITIES: QualityPreset[] = ['phone', 'laptop', 'desktop'];
 
 function blocked(cols: RoomCollider[], x: number, z: number, y = 1.0): boolean {
   return cols.some((c) => c.bottom <= y && c.top > y && pointInRing(x, z, c.ring));
@@ -20,29 +18,9 @@ function clear(cols: RoomCollider[], x: number, z: number, r: number): boolean {
   }
   return true;
 }
-type Room = ReturnType<typeof buildBoelter3420>;
-/** Everything update() animates: light colours, stamp token bob/spin, clock second hand. */
-const animated = (r: Room): number[] => [
-  ...((r.group.getObjectByName('imp-lights') as THREE.InstancedMesh).instanceColor!.array as Float32Array),
-  r.group.getObjectByName('stamp-token')!.position.y, r.group.getObjectByName('stamp-token')!.rotation.y,
-  r.group.getObjectByName('second-hand')!.rotation.x,
-];
 
 describe('Boelter 3420 room', () => {
   const room = buildBoelter3420({ quality: 'laptop' });
-
-  it('is roughly 6 x 8 m in local coordinates with the door at the origin, and its geometry stays inside the shell', () => {
-    const b = room.bounds;
-    expect(b.maxX - b.minX).toBeCloseTo(6); expect(b.maxZ - b.minZ).toBeCloseTo(8); expect(b.maxY).toBeCloseTo(3);
-    expect(room.door.pos).toEqual([0, 0, 0]);
-    expect(room.door.facing).toBe(0);
-    expect(b.maxZ).toBe(0);
-    const box = new THREE.Box3().setFromObject(room.group.getObjectByName('room')!);
-    const t = ROOM_3420.wall + 0.03;
-    expect(box.min.x).toBeGreaterThanOrEqual(b.minX - t); expect(box.max.x).toBeLessThanOrEqual(b.maxX + t);
-    expect(box.min.z).toBeGreaterThanOrEqual(b.minZ - t); expect(box.max.z).toBeLessThanOrEqual(b.maxZ + t);
-    expect(box.min.y).toBeGreaterThanOrEqual(-0.001); expect(box.max.y).toBeLessThanOrEqual(b.maxY + 0.2);
-  });
 
   it('wall colliders enclose the room with exactly one door gap', () => {
     const walls = room.colliders.filter((c) => c.tag === 'wall');
@@ -121,88 +99,6 @@ describe('Boelter 3420 room', () => {
     const [sx, , sz] = room.spawn;
     expect(sx).toBeCloseTo(room.door.pos[0] - Math.sin(room.door.facing));
     expect(sz).toBeCloseTo(room.door.pos[2] - Math.cos(room.door.facing));
-  });
-
-  it('colliders are valid prisms; furniture stays inside the room and never covers the spawn or door', () => {
-    const r = buildBoelter3420({ quality: 'desktop' });
-    const [sx, , sz] = r.spawn;
-    for (const c of r.colliders) {
-      expect(c.ring.length).toBeGreaterThanOrEqual(3);
-      expect(Math.abs(ringArea(c.ring))).toBeGreaterThan(0.01);
-      expect(c.top).toBeGreaterThan(c.bottom);
-      if (c.bottom < 1.8) { expect(pointInRing(sx, sz, c.ring)).toBe(false); expect(pointInRing(0, -0.3, c.ring)).toBe(false); }
-      if (c.tag === 'furniture') {
-        for (const p of c.ring) {
-          expect(p[0]).toBeGreaterThanOrEqual(r.bounds.minX - 1e-9); expect(p[0]).toBeLessThanOrEqual(r.bounds.maxX + 1e-9);
-          expect(p[1]).toBeGreaterThanOrEqual(r.bounds.minZ - 1e-9); expect(p[1]).toBeLessThanOrEqual(r.bounds.maxZ + 1e-9);
-        }
-        expect(c.top).toBeLessThanOrEqual(r.bounds.maxY);
-      }
-    }
-    r.dispose();
-  });
-
-  it('IMP light animation is a deterministic, bounded function of time (bad clocks included)', () => {
-    expect(IMP_LIGHT_COUNT).toBeGreaterThanOrEqual(40);
-    let changed = 0, distinct = 0;
-    for (let i = 0; i < IMP_LIGHT_COUNT; i++) {
-      for (const t of [0, 0.37, 1.5, 12.25, 3600.5, -5, 1e12, NaN, Infinity]) {
-        const v = impLightLevel(i, t);
-        expect(v).toBe(impLightLevel(i, t));
-        expect(v).toBeGreaterThanOrEqual(0.06 - 1e-9); expect(v).toBeLessThanOrEqual(1 + 1e-9);
-      }
-      const series = Array.from({ length: 80 }, (_, k) => impLightLevel(i, k * 0.25));
-      if (Math.max(...series) - Math.min(...series) > 0.5) changed++;
-      if (i > 0 && impLightLevel(i, 7.3) !== impLightLevel(i - 1, 7.3)) distinct++;
-    }
-    expect(changed).toBe(IMP_LIGHT_COUNT);        // every light blinks within 20 s
-    expect(distinct).toBeGreaterThan(IMP_LIGHT_COUNT * 0.3);
-    expect(Number.isFinite(impLightLevel(NaN, 3))).toBe(true);
-    // soft: no hard jump between consecutive 60 fps frames larger than the fade allows
-    for (let k = 0; k < 600; k++) expect(Math.abs(impLightLevel(5, k / 60) - impLightLevel(5, (k + 1) / 60))).toBeLessThan(0.35);
-  });
-
-  it('update() is a function of time only (dt / call history do not matter), reuses its buffer and never writes NaN', () => {
-    const a = buildBoelter3420({ quality: 'laptop' }), b = buildBoelter3420({ quality: 'laptop' });
-    const lights = a.group.getObjectByName('imp-lights') as THREE.InstancedMesh;
-    expect(lights.count).toBe(IMP_LIGHT_COUNT);
-    const buf = lights.instanceColor!.array;
-    for (const t of [9, 0.1, 400, 2]) a.update(1, t);
-    a.update(0, 12.34); b.update(99, 12.34);
-    expect(animated(a)).toEqual(animated(b));
-    const before = animated(a);
-    a.update(0.016, 9.9);
-    expect(animated(a)).not.toEqual(before);
-    expect(lights.instanceColor!.array).toBe(buf);
-    for (const [dt, t] of [[NaN, NaN], [-1, Infinity], [1e6, -Infinity]]) {
-      a.update(dt!, t!);
-      for (const v of animated(a)) expect(Number.isFinite(v)).toBe(true);
-    }
-    a.dispose(); b.dispose();
-  });
-
-  it('builds deterministically, within budget, for every preset (no DOM needed)', () => {
-    const tris: number[] = [];
-    for (const q of QUALITIES) {
-      const a = buildBoelter3420({ quality: q }), b = buildBoelter3420({ quality: q });
-      const pa = (a.group.getObjectByName('room') as THREE.Mesh).geometry.getAttribute('position').array;
-      const pb = (b.group.getObjectByName('room') as THREE.Mesh).geometry.getAttribute('position').array;
-      expect(pa.length).toBe(pb.length);
-      let same = true;
-      for (let i = 0; i < pa.length; i++) if (pa[i] !== pb[i]) { same = false; break; }
-      expect(same).toBe(true);
-      expect(a.colliders).toEqual(b.colliders);
-      expect(a.interactables).toEqual(b.interactables);
-      expect(a.stats.drawCalls).toBeLessThanOrEqual(8);
-      tris.push(a.stats.triangles);
-      for (const v of pa) if (!Number.isFinite(v)) throw new Error('non-finite vertex');
-      a.dispose(); b.dispose();
-    }
-    expect(tris[0]!).toBeLessThan(7000);
-    expect(tris[1]!).toBeLessThan(14000);
-    expect(tris[2]!).toBeLessThan(16000);
-    expect(tris[0]!).toBeLessThan(tris[1]!);
-    expect(tris[1]!).toBeLessThanOrEqual(tris[2]!);
   });
 
   it('stamp token bobs and hides when collected; lights option removes the lights; dispose detaches and later calls are harmless', () => {

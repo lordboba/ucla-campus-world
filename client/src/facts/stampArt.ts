@@ -23,7 +23,7 @@ export interface StampArt {
 }
 
 /** Three inks per category; the stamp key picks one. */
-export const STAMP_INKS: Record<StampCategory, [string, string, string]> = {
+const STAMP_INKS: Record<StampCategory, [string, string, string]> = {
   fact: ['#b8860b', '#a0700a', '#c79a1e'],
   landmark: ['#1f5f9a', '#2774ae', '#184b7a'],
   building: ['#7a4a2a', '#8c5a34', '#6b3f22'],

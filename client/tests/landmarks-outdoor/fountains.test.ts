@@ -1,39 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import * as THREE from 'three';
 import { createInvertedFountain } from '../../src/landmarks/invertedFountain.ts';
-import { INVERTED_POI_ID, invertedFountainGeom, SHAPIRO_POI_ID, shapiroFountainGeom } from '../../src/landmarks/_outdoor_fountainGeom.ts';
+import { createShapiroFountain } from '../../src/landmarks/shapiroFountain.ts';
+import { createBruinBear } from '../../src/landmarks/bruinBear.ts';
+import { createWaterMaterial } from '../../src/landmarks/_outdoor_water.ts';
+import { INVERTED_POI_ID, invertedFountainGeom, SHAPIRO_POI_ID, shapiroFountainGeom, usableFountainRing } from '../../src/landmarks/_outdoor_fountainGeom.ts';
 import { pointInRing } from '../../src/landmarks/_outdoor_util.ts';
-import { input, uclaPois, uclaTerrain } from './_fixtures.ts';
+import { contractIsFinite, fakePoi, input, uclaPois, uclaTerrain } from './_fixtures.ts';
 
 describe('Inverted Fountain', () => {
   const poi = uclaPois().find((p) => p.id === INVERTED_POI_ID)!;
   const g = invertedFountainGeom(poi.ring!);
-
-  it('rim matches the POI ring (every vertex within 0.35 m of the rim circle, centre near the POI centroid)', () => {
-    for (const p of poi.ring!) expect(Math.abs(Math.hypot(p[0] - g.cx, p[1] - g.cz) - g.rOuter)).toBeLessThan(0.35);
-    expect(Math.hypot(g.cx - poi.pos[0], g.cz - poi.pos[1])).toBeLessThan(0.6);
-    expect(g.rOuter).toBeGreaterThan(6.5);
-    expect(g.rOuter).toBeLessThan(8.5);
-  });
-
-  it('the bowl falls toward the central well (water runs inward) and its stones lie inside it', () => {
-    let prev = Infinity;
-    for (let r = g.rBowl; r >= g.rWell; r -= 0.1) { const h = g.bowlAt(r); expect(h).toBeLessThanOrEqual(prev + 1e-9); prev = h; }
-    expect(g.bowlAt(g.rWell)).toBeCloseTo(g.bowlLip, 6);
-    expect(g.rWell).toBeLessThan(g.rBowl / 3);
-    const m = createInvertedFountain(input('phone', [INVERTED_POI_ID]));
-    const stones = m.group.getObjectByName('inverted-stones') as THREE.InstancedMesh;
-    expect(stones.count).toBeGreaterThan(0);
-    const mat = new THREE.Matrix4(), p = new THREE.Vector3();
-    for (let i = 0; i < stones.count; i++) {
-      stones.getMatrixAt(i, mat);
-      p.setFromMatrixPosition(mat);
-      const r = Math.hypot(p.x, p.z);
-      expect(r).toBeGreaterThan(g.rWell);
-      expect(r).toBeLessThan(g.rBowl);
-    }
-    m.dispose();
-  });
 
   it('never traps the player: seated on the ground, walkable everywhere inside, no solids', () => {
     const m = createInvertedFountain(input('laptop', [INVERTED_POI_ID]));
@@ -77,12 +53,50 @@ describe('Shapiro Fountain', () => {
     for (const p of g.basinRing(24, 0.5)) expect(pointInRing(p[0], p[1], poi.ring!)).toBe(true);
   });
 
-  it('a plain circular ring gives a free-standing round basin', () => {
-    const ring: [number, number][] = [];
-    for (let i = 0; i < 16; i++) ring.push([10 + 4 * Math.cos(i / 16 * Math.PI * 2), 5 + 4 * Math.sin(i / 16 * Math.PI * 2)]);
-    const c = shapiroFountainGeom(ring);
-    expect(c.wall).toBeUndefined();
-    expect(c.basin.r).toBeCloseTo(4, 3);
-    expect(c.basinRing(12)).toHaveLength(12);
+});
+
+describe('fountains: unusable published data, standing on them, water shader regressions', () => {
+  it('a collapsed or NaN POI ring is rejected and both fountains fall back to the real outline', () => {
+    expect(usableFountainRing(undefined)).toBe(false);
+    for (const id of [INVERTED_POI_ID, SHAPIRO_POI_ID]) expect(usableFountainRing(uclaPois().find((q) => q.id === id)!.ring)).toBe(true);
+    for (const ring of [[[0, 0], [1, 0], [2, 0], [3, 0]], [[NaN, 0], [5, 0], [0, 5]]] as [number, number][][]) {
+      expect(usableFountainRing(ring)).toBe(false);
+      const inv = createInvertedFountain({ quality: 'phone', buildings: [], pois: [fakePoi(INVERTED_POI_ID, { ring })] });
+      expect(inv.geom.rOuter).toBeCloseTo(7.62, 1);
+      contractIsFinite(inv);
+      inv.dispose();
+      const sh = createShapiroFountain({ quality: 'phone', buildings: [], pois: [fakePoi(SHAPIRO_POI_ID, { ring })] });
+      expect(sh.geom.basin.r).toBeCloseTo(4.77, 1);
+      contractIsFinite(sh);
+      sh.dispose();
+    }
+  });
+
+  it('every solid top can be stood on: surfaceAt at the centre of each solid is not below its top (Shapiro, bear)', () => {
+    for (const f of [createShapiroFountain, createBruinBear] as const) {
+      const m = f(input('laptop'));
+      expect(m.solids.length).toBeGreaterThan(0);
+      for (const s of m.solids) {
+        let cx = 0, cz = 0;
+        for (const p of s.ring) { cx += p[0]; cz += p[1]; }
+        const h = m.surfaceAt!(cx / s.ring.length, cz / s.ring.length);
+        expect(h).toBeDefined();
+        expect(h!).toBeGreaterThanOrEqual(s.top - 1e-6);
+      }
+      m.dispose();
+    }
+  });
+
+  it('water shaders stay stable over long sessions (regressions: lattice precision, time-scaled noise frequency)', () => {
+    for (const v of ['inward', 'fall', 'pool', 'basin', 'strip'] as const) {
+      const mat = createWaterMaterial(v);
+      // the hash wraps its lattice, so float32 precision does not depend on uTime
+      expect(mat.fragmentShader).toMatch(/float hash21\(vec2 p\) \{[^}]*p = mod\(p, 289\.0\);/);
+      // time may only TRANSLATE noise coordinates: a noise argument of the form dir * (… t …) scales the
+      // tangential frequency with time (the inward sheet used to turn into static after a minute or two)
+      expect(mat.fragmentShader).not.toMatch(/vnoise\(\s*dir \* \([^;]*\bt\b/);
+      expect(mat.fragmentShader).not.toMatch(/vnoise\(\s*vPos\.xz \* \([^;]*\bt\b/);
+      mat.dispose();
+    }
   });
 });

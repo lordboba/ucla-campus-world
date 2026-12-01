@@ -1,0 +1,128 @@
+[
+ {
+  "name": "Drake: stand surface ignores the stand depth (walks on air behind the stand)",
+  "file": "client/src/landmarks/drake.ts",
+  "find": "    if (d <= depth) return standHeight(d);",
+  "replace": "    return standHeight(d);",
+  "tests": [
+   "tests/landmarks-venues/drake.test.ts"
+  ]
+ },
+ {
+  "name": "Drake: stand does not rise",
+  "file": "client/src/landmarks/drake.ts",
+  "find": "return STAND_FRONT_H + depth * STAND_SLOPE; }",
+  "replace": "return STAND_FRONT_H; }",
+  "tests": [
+   "tests/landmarks-venues/drake.test.ts"
+  ]
+ },
+ {
+  "name": "Drake: surface outside the footprint",
+  "file": "client/src/landmarks/drake.ts",
+  "find": "  return pointInRing(x, z, L.footprint) ? L.fieldY : undefined;\n}",
+  "replace": "  return L.fieldY;\n}",
+  "tests": [
+   "tests/landmarks-venues/drake.test.ts"
+  ]
+ },
+ {
+  "name": "Drake: fallback track when nothing to fit is not the standard oval",
+  "file": "client/src/landmarks/drake.ts",
+  "find": "straight: 84.39, innerRadius: 36.5,",
+  "replace": "straight: 60, innerRadius: 36.5,",
+  "tests": [
+   "tests/landmarks-venues/drake.test.ts"
+  ]
+ },
+ {
+  "name": "Drake: back wall collision stands in front of the stand (fences the track off)",
+  "file": "client/src/landmarks/drake.ts",
+  "find": "solids.push(wallSolid(f.toZone(U(d + 0.3), a.v), f.toZone(U(d + 0.3), b.v), 0.6, 0, standHeight(d) + 1.1));",
+  "replace": "solids.push(wallSolid(f.toZone(U(-2), a.v), f.toZone(U(-2), b.v), 0.6, 0, standHeight(d) + 1.1));",
+  "tests": [
+   "tests/landmarks-venues/drake.test.ts"
+  ]
+ },
+ {
+  "name": "Pauley: arena box roof not walkable",
+  "file": "client/src/landmarks/pauley.ts",
+  "find": "v <= L.box.v1 + ROOF_OVERHANG) return L.roofY;",
+  "replace": "v <= L.box.v1 + ROOF_OVERHANG) return CONCOURSE_ROOF;",
+  "tests": [
+   "tests/landmarks-venues/pauley.test.ts"
+  ]
+ },
+ {
+  "name": "Pauley: surface outside the footprint",
+  "file": "client/src/landmarks/pauley.ts",
+  "find": "  return pointInRing(x, z, L.footprint) ? CONCOURSE_ROOF : undefined;",
+  "replace": "  return CONCOURSE_ROOF;",
+  "tests": [
+   "tests/landmarks-venues/pauley.test.ts"
+  ]
+ },
+ {
+  "name": "Pauley: mapped side entrances face inwards",
+  "file": "client/src/landmarks/pauley.ts",
+  "find": "facing: yawOf(outwardNormal(footprint, c, e[0], e[1]).n), main: false",
+  "replace": "facing: yawOf(outwardNormal(footprint, c, e[0], e[1]).n) + Math.PI, main: false",
+  "tests": [
+   "tests/landmarks-venues/pauley.test.ts"
+  ]
+ },
+ {
+  "name": "Pauley: no main entrance flagged",
+  "file": "client/src/landmarks/pauley.ts",
+  "find": "facing: yawOf(outwardNormal(footprint, c, m[0], m[1]).n), main: true",
+  "replace": "facing: yawOf(outwardNormal(footprint, c, m[0], m[1]).n), main: false",
+  "tests": [
+   "tests/landmarks-venues/pauley.test.ts"
+  ]
+ },
+ {
+  "name": "Baseball: fence distance not 330 at the lines",
+  "file": "client/src/landmarks/jackieRobinson.ts",
+  "find": "Math.pow(k, 1.12);",
+  "replace": "Math.pow(k, 2) * 0.9;",
+  "tests": [
+   "tests/landmarks-venues/baseball.test.ts"
+  ]
+ },
+ {
+  "name": "Baseball: mound is flat",
+  "file": "client/src/landmarks/jackieRobinson.ts",
+  "find": "if (dm < BASEBALL.moundRadius) return L.fieldY + BASEBALL.moundHeight *",
+  "replace": "if (dm < BASEBALL.moundRadius) return L.fieldY + 0 *",
+  "tests": [
+   "tests/landmarks-venues/baseball.test.ts"
+  ]
+ },
+ {
+  "name": "Baseball: field surface continues beyond the fence",
+  "file": "client/src/landmarks/jackieRobinson.ts",
+  "find": "  if (!pointInRing(x, z, L.fieldRing)) return undefined;",
+  "replace": "",
+  "tests": [
+   "tests/landmarks-venues/baseball.test.ts"
+  ]
+ },
+ {
+  "name": "Baseball: outfield fence has no collision",
+  "file": "client/src/landmarks/jackieRobinson.ts",
+  "find": "solids.push(wallSolid(L.fence[i], L.fence[i + 1], 0.5, 0, fh));",
+  "replace": "",
+  "tests": [
+   "tests/landmarks-venues/baseball.test.ts"
+  ]
+ },
+ {
+  "name": "Baseball: side walls have no gate (player fenced in)",
+  "file": "client/src/landmarks/jackieRobinson.ts",
+  "find": "[[STAND_END, STAND_END + 1.5], [STAND_END + 5, sp]]",
+  "replace": "[[STAND_END - 3, sp]]",
+  "tests": [
+   "tests/landmarks-venues/baseball.test.ts"
+  ]
+ }
+]

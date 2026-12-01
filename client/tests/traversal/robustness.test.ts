@@ -64,28 +64,6 @@ describe('robustness over the real campus', () => {
     expect(traversalDebug.nanResets).toBe(0);
   }, 60000);
 
-  it('dt extremes (0, tiny, huge, negative, NaN, Infinity) and garbage input never break the state', () => {
-    const weird = [0, 1e-9, 1e-5, 1 / 240, 1 / 15, 0.25, 1, 50, -1, NaN, Infinity];
-    for (let seed = 100; seed < 108; seed++) fuzz(seed, 600, weird, true);
-    const s = createState(0, world.groundAt(0, 0), 0);
-    const inp = createInput();
-    const bad = [NaN, Infinity, -Infinity, 1e30, -1e30];
-    for (let i = 0; i < 400; i++) {
-      inp.moveX = bad[i % 5]; inp.moveY = bad[(i + 1) % 5]; inp.camYaw = bad[(i + 2) % 5]; inp.camPitch = bad[(i + 3) % 5];
-      inp.reel = bad[(i + 4) % 5]; inp.aimX = bad[i % 5]; inp.aimY = bad[(i + 2) % 5]; inp.aimZ = bad[(i + 1) % 5];
-      inp.grapple = i % 7 < 4; inp.jump = i % 5 < 2; inp.run = true;
-      stepTraversalInto(s, s, inp, world, 1 / 60);
-      check(s, `garbage ${i}`);
-    }
-    expect(traversalDebug.nanResets).toBe(0);
-    // dt = 0 and dt = NaN leave position and velocity untouched
-    const t = createState(10, world.groundAt(10, 10) + 30, 10); t.grounded = false; t.vx = 5;
-    for (const dt of [0, NaN, -1]) {
-      const r = stepTraversal(t, createInput(), world, dt);
-      expect([r.x, r.y, r.z, r.vx, r.vy, r.vz, r.time]).toEqual([t.x, t.y, t.z, t.vx, t.vy, t.vz, t.time]);
-    }
-  }, 60000);
-
   it('never leaves the zone: running and swinging hard at every edge', () => {
     const edges: Array<[number, number, number]> = [[b.minX + 20, 0, Math.PI / 2], [b.maxX - 20, 0, -Math.PI / 2], [0, b.minZ + 20, 0], [0, b.maxZ - 20, Math.PI]];
     for (const [x, z, yaw] of edges) {

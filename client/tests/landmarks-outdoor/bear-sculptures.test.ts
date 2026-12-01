@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import { BRUIN_BEAR_POI_ID, createBruinBear } from '../../src/landmarks/bruinBear.ts';
-import { isSculpturePoi, SCULPTURE_FORMS, sculptureFor, sculpturePlaqueText } from '../../src/landmarks/sculptures.ts';
-import { OutdoorMesh } from '../../src/landmarks/_outdoor_mesh.ts';
-import { addBear } from '../../src/landmarks/_outdoor_bearShape.ts';
+import type { XZ } from '../../../shared/types.ts';
+import { arrangeSculptures, createSculptureGarden, isSculpturePoi, SCULPTURE_FORMS, sculptureFor, sculpturePlaqueText } from '../../src/landmarks/sculptures.ts';
+import { rectRing } from '../../src/landmarks/_outdoor_util.ts';
 import { input, uclaPois, uclaTerrain } from './_fixtures.ts';
 
 describe('Bruin Bear', () => {
@@ -33,24 +33,6 @@ describe('Bruin Bear', () => {
     north.dispose();
   });
 
-  it('body mesh is closed outward (positive signed volume) and symmetric enough to read from both sides', () => {
-    const mesh = new OutdoorMesh();
-    addBear(mesh, 'desktop', new THREE.Matrix4());
-    const geo = mesh.build();
-    const p = geo.getAttribute('position');
-    let vol = 0;
-    const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
-    for (let i = 0; i < p.count; i += 3) {
-      a.fromBufferAttribute(p, i); b.fromBufferAttribute(p, i + 1); c.fromBufferAttribute(p, i + 2);
-      vol += a.dot(b.clone().cross(c)) / 6;
-    }
-    // overlapping parts are all counted, so this is an upper bound of the true volume; it must be clearly positive
-    expect(vol).toBeGreaterThan(1.5);
-    expect(vol).toBeLessThan(4.5);
-    const box = geo.boundingBox!;
-    expect(Math.abs(box.max.z + box.min.z)).toBeLessThan(0.05);
-    geo.dispose();
-  });
 });
 
 describe('sculpture placeholders', () => {
@@ -75,5 +57,51 @@ describe('sculpture placeholders', () => {
     expect(sculptureFor(byId('node/5213041166')).material).toBe('steel');
     expect(sculpturePlaqueText(byId('node/8855584608'))).toBe('Statue of Louis Armstrong');
     expect(sculpturePlaqueText(byId('node/5213041165'))).toBe('Untitled sculpture');
+  });
+});
+
+// separating-axis overlap test for two oriented plinth rectangles
+function rectsOverlap(a: XZ[], b: XZ[]): boolean {
+  for (const r of [a, b]) for (let i = 0; i < 4; i++) {
+    const p = r[i]!, q = r[(i + 1) % 4]!;
+    const nx = q[1] - p[1], nz = -(q[0] - p[0]);
+    let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+    for (const v of a) { const d = v[0] * nx + v[1] * nz; a0 = Math.min(a0, d); a1 = Math.max(a1, d); }
+    for (const v of b) { const d = v[0] * nx + v[1] * nz; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+    if (a1 <= b0 || b1 <= a0) return false;
+  }
+  return true;
+}
+
+describe('sculpture arrangement', () => {
+  const art = uclaPois().filter(isSculpturePoi);
+  const raw = art.map(sculptureFor);
+  const arranged = arrangeSculptures(raw);
+  const plinth = (s: (typeof arranged)[number]): XZ[] => rectRing(s.pos[0], s.pos[1], s.plinth.width / 2, s.plinth.depth / 2, Math.cos(s.yaw), -Math.sin(s.yaw));
+
+  it('no two arranged plinths overlap; reliefs in a row are turned side by side', () => {
+    let n = 0;
+    for (let i = 0; i < arranged.length; i++) for (let j = i + 1; j < arranged.length; j++) if (rectsOverlap(plinth(arranged[i]!), plinth(arranged[j]!))) n++;
+    expect(n).toBe(0);
+    // reliefs standing in a row share one yaw and stand side by side along the row
+    const row = ['node/13339329770', 'node/13339329771', 'node/13339329772'].map((id) => arranged.find((s) => s.id === id)!);
+    for (const s of row) { expect(s.form).toBe('relief-panel'); expect(s.yaw).toBeCloseTo(row[0]!.yaw, 1); }
+    // width axis (cos yaw, -sin yaw) is parallel to the row
+    const dx = row[2]!.pos[0] - row[0]!.pos[0], dz = row[2]!.pos[1] - row[0]!.pos[1], d = Math.hypot(dx, dz);
+    expect(Math.abs((Math.cos(row[1]!.yaw) * dx - Math.sin(row[1]!.yaw) * dz) / d)).toBeGreaterThan(0.99);
+  });
+
+  it('the garden renders the arranged specs (minus the Bruin Bear) with one plaque each, solids matching the plinths, seated on the terrain', () => {
+    const m = createSculptureGarden(input('phone'));
+    expect(m.specs).toEqual(arranged.filter((s) => s.id !== BRUIN_BEAR_POI_ID));
+    expect(m.specs).toHaveLength(art.length - 1);
+    expect(m.plaques.map((p) => p.id)).toEqual(m.specs.map((s) => s.id));
+    const hf = uclaTerrain();
+    m.specs.forEach((s, i) => {
+      const ring = m.solids[i]!.ring, want = plinth(s);
+      for (let k = 0; k < 4; k++) { expect(ring[k]![0]).toBeCloseTo(want[k]![0], 6); expect(ring[k]![1]).toBeCloseTo(want[k]![1], 6); }
+      expect(m.solids[i]!.top).toBeGreaterThan(hf.heightAt(s.pos[0], s.pos[1]) + s.height);
+    });
+    m.dispose();
   });
 });

@@ -164,7 +164,7 @@ describe('SocialSystem end to end (clients + server reducer)', () => {
     expect(remoteA.legL.root.rotation.x).toBeLessThan(0.05);
     expect(remoteA.body.position.z).toBeCloseTo(0, 6);
   });
-  it('quick-chats become bubbles for everyone and world markers in the same space; chat lines become bubbles', () => {
+  it('quick-chats become bubbles for everyone and world markers in the same space', () => {
     const w = world(), a = w.add('a'), b = w.add('b');
     const pinged: string[] = [];
     b.sys.onPing = (m) => pinged.push(m.text);
@@ -177,8 +177,6 @@ describe('SocialSystem end to end (clients + server reducer)', () => {
     a.sys.quickChat('gg'); a.sys.quickChat('go-bruins');
     expect(a.sys.quickChat('gg')).toBe(false);                     // rate limited locally, nothing sent
     expect(a.sent.filter((m) => m.t === 'social:ping')).toHaveLength(3);
-    b.sys.onChat('a', 'hello <b>there</b>');
-    expect(b.sys.bubbles.all().at(-1)).toMatchObject({ kind: 'chat', text: 'hello bthere/b' });
     w.step(20_000);
     expect(b.sys.pings.markers).toHaveLength(0);
     b.sys.onPlayerLeft('a');

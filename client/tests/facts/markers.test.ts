@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
+import type * as THREE from 'three';
 import type { FactFile } from '../../../shared/types.ts';
 import { Almanac } from '../../src/facts/almanac.ts';
 import { StampCatalog } from '../../src/facts/catalog.ts';
 import { FactIndex } from '../../src/facts/factIndex.ts';
+import { FactMarkers } from '../../src/facts/factMarkers.ts';
 import { FIXTURE_FACTS } from '../../src/facts/fixture.ts';
 import { FactField, layoutMarkers, selectVisible, type MarkerSpec } from '../../src/facts/markerModel.ts';
 import { ProximityStamper } from '../../src/facts/stamper.ts';
@@ -267,5 +269,34 @@ describe('ProximityStamper', () => {
     expect(a.hasStamp('landmark', 'bruin-bear') && a.hasStamp('dining', 'node/1')).toBe(true);
     expect(a.hasStamp('library', 'node/4')).toBe(false);
     expect(s.update(399, 401).map((d) => d.id)).toEqual(['node/4']);
+  });
+});
+
+describe('regressions', () => {
+  it('a NaN player position discovers nothing and awards no stamps (it used to discover every plaque in the zone)', () => {
+    const almanac = new Almanac();
+    const field = new FactField(new FactIndex(FIXTURE_FACTS), 'ucla', almanac);
+    expect(field.update(NaN, 0)).toHaveLength(0);
+    expect(almanac.factCount).toBe(0);
+    const st = new ProximityStamper(new StampCatalog({ landmarks: [{ id: 'a', name: 'A', zone: 'ucla', pos: [0, 0] }] }), 'ucla', almanac);
+    expect(st.update(NaN, NaN)).toHaveLength(0);
+    expect(st.update(3, 4).map((d) => d.id)).toEqual(['a']);
+  });
+
+  it('FactMarkers: a frame spike advances the glow clock by at most one second; discovery works through the renderer; dispose is idempotent', () => {
+    const almanac = new Almanac();
+    let discovered = 0;
+    const m = new FactMarkers({ index: new FactIndex(FIXTURE_FACTS), zone: 'ucla', almanac, quality: 'phone', onDiscover: (f) => { discovered += f.length; } });
+    const glow = m.object.children[1] as THREE.Mesh;
+    m.update(1e5, 0, 0);
+    expect((glow.material as THREE.ShaderMaterial).uniforms.uTime.value).toBe(1);
+    const royce = m.field.marker('way/422876632')!;
+    m.update(0.016, royce.x, royce.z);
+    expect(discovered).toBe(1);
+    expect(m.visibleCount).toBeGreaterThan(0);
+    m.dispose();
+    m.dispose();
+    expect(m.object.children).toHaveLength(0);
+    m.update(0.016, royce.x, royce.z); // no throw after dispose
   });
 });

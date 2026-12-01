@@ -3,10 +3,9 @@ import type { XZ, ZoneId } from '../../../shared/types.ts';
 import {
   WALK_SPEED, distXZ, dormRoomFloor, generateBearTag, generateDormMoveIn, generateFinalsDelivery, generateFirstDay,
   generateGameDay, generateHideSeek, generateLandmarkTour, generatePhotoHunt, generateSwingTrial, generateTunnelSurvey,
-  classRushPlan, hashSeed, isGood, mulberry32, questDataFromFiles, resolveLandmarks, simulateKick, solveKick,
-} from '../../../shared/quests.ts';
+  classRushPlan, hashSeed, isGood, mulberry32, questDataFromFiles, resolveLandmarks, simulateKick, solveKick, roofHeightAt } from '../../../shared/quests.ts';
 import type { QuestData, QuestObjective, QuestPlace, QuestPlan, QuestTarget } from '../../../shared/quests.ts';
-import { loadWorld } from './helpers.ts';
+import { deepFreeze, loadWorld } from './helpers.ts';
 
 const W = loadWorld();
 const data = W.data;
@@ -347,24 +346,6 @@ describe('multiplayer activity generators', () => {
   });
 });
 
-describe('off-campus rooms are never targeted', () => {
-  it('excludes every offCampusId classroom from all classroom-picking generators', () => {
-    const off = new Set(W.classrooms.classrooms.filter((c) => c.offCampusId !== undefined).map((c) => c.id));
-    if (off.size === 0) return;
-    const seen = new Set<string>();
-    for (const seed of SEEDS) {
-      for (const g of [generateFirstDay(data, seed), generatePhotoHunt(data, seed), generateFinalsDelivery(data, seed)]) {
-        for (const o of g.quest?.objectives ?? []) {
-          if (o.kind === 'enter-classroom' || o.kind === 'photo-identify') seen.add(o.classroomId);
-          if (o.kind === 'carry' && o.dropoff.kind === 'classroom') seen.add(o.dropoff.classroomId);
-        }
-      }
-      for (const id of generateHideSeek(data, seed).quest ? (generateHideSeek(data, seed) as { config: { classroomIds: string[] } }).config.classroomIds : []) seen.add(id);
-    }
-    for (const id of off) expect(seen.has(id)).toBe(false);
-  });
-});
-
 describe('sparse or broken data never throws', () => {
   const gens: [string, Gen][] = [
     ['first-day', generateFirstDay], ['photo-hunt', generatePhotoHunt], ['finals-delivery', generateFinalsDelivery],
@@ -406,5 +387,136 @@ describe('mulberry32', () => {
     // reference values pin the algorithm so client and server can never drift apart
     const r = mulberry32(1);
     expect([r(), r()].map((x) => Math.floor(x * 1e6))).toEqual([627073, 2735]);
+  });
+});
+
+// ================================================================ edge cases, fuzzing and regressions
+// ---------------------------------------------------------------- generators
+describe('generators: hostile options and solvability', () => {
+
+  it('generators never mutate the data they are given (deep-frozen world, 5 seeds)', () => {
+    const frozen = deepFreeze(questDataFromFiles({
+      ucla: JSON.parse(JSON.stringify(W.ucla)), rosebowl: W.rosebowl ? JSON.parse(JSON.stringify(W.rosebowl)) : null,
+      classrooms: JSON.parse(JSON.stringify(W.classrooms)), dorms: W.dorms ? JSON.parse(JSON.stringify(W.dorms)) : null,
+      // the same inputs as helpers.loadWorld() gives `data` (facts supply the landmark plaque texts)
+      facts: W.facts ? JSON.parse(JSON.stringify(W.facts)) : null,
+      pois: W.pois ? JSON.parse(JSON.stringify(W.pois)) : null, tunnels: W.tunnels ? JSON.parse(JSON.stringify(W.tunnels)) : null,
+      ...(data.seatSections ? { seatSections: JSON.parse(JSON.stringify(data.seatSections)) } : {}),
+    }));
+    for (let seed = 0; seed < 5; seed++) {
+      for (const g of [generateFirstDay, generatePhotoHunt, generateFinalsDelivery, generateGameDay, generateDormMoveIn, generateSwingTrial, generateLandmarkTour, generateTunnelSurvey, generateBearTag, generateHideSeek]) {
+        const a = g(frozen, seed);
+        const b = g(data, seed);
+        // a TypeError from writing to frozen data would surface as { quest: null, reason }
+        expect(a.quest === null ? a.reason : null, g.name).toBe(b.quest === null ? b.reason : null);
+        expect(JSON.stringify(a)).toBe(JSON.stringify(b));
+      }
+    }
+  });
+
+  it('time-trial rings are never inside a solid building: every ring clears every roof it touches', () => {
+    const ucla = data.zones.ucla!;
+    let lifted = 0;
+    for (let seed = 0; seed < 200; seed++) {
+      const o = generateSwingTrial(data, seed).quest!.objectives[0]!;
+      if (o.kind !== 'time-trial') throw new Error('expected a time trial');
+      for (const c of o.checkpoints) {
+        const roof = roofHeightAt(ucla, c.pos, c.radius);
+        expect(c.y, `seed ${seed} ring at ${c.pos.join(',')}`).toBeGreaterThanOrEqual(Math.round(roof + 6) - 1);
+        if (roof > 0) lifted++;
+      }
+    }
+    expect(lifted).toBeGreaterThan(100); // the check is not vacuous: plenty of rings do sit over buildings
+    // independent check of roofHeightAt itself: a building centroid inside its own outline reports >= its height
+    let checked = 0;
+    for (const b of W.ucla.buildings.slice(0, 300)) {
+      if (b.height > 0 && roofHeightAt(ucla, b.footprint[0]!, 0.5) >= b.height) checked++;
+    }
+    expect(checked).toBeGreaterThan(290);
+    expect(roofHeightAt(ucla, [ucla.bounds.minX - 500, ucla.bounds.minZ - 500], 10)).toBe(0);
+    // footprint-less summaries still work (centroid fallback)
+    expect(roofHeightAt({ buildings: [{ id: 'b', centroid: [0, 0], entrances: [], height: 20 }] }, [10, 10], 5)).toBe(20);
+    expect(roofHeightAt({ buildings: [{ id: 'b', centroid: [0, 0], entrances: [], height: 20 }] }, [100, 10], 5)).toBe(0);
+  });
+
+  it('dorm move-in: the default room number is one every generated floor has (x01..x04), on a real floor', () => {
+    if (!W.dorms) return;
+    const byId = new Map(W.dorms.dorms.map((d) => [d.id, d]));
+    for (let seed = 0; seed < 200; seed++) {
+      const q = generateDormMoveIn(data, seed).quest!;
+      const o = q.objectives[0]!;
+      if (o.kind !== 'carry' || o.dropoff.kind !== 'dorm-room') throw new Error('expected a dorm carry');
+      const dorm = byId.get(o.dropoff.dormId)!;
+      const n = parseInt(o.dropoff.room, 10);
+      expect(o.dropoff.floor).toBeGreaterThanOrEqual(1);
+      expect(o.dropoff.floor).toBeLessThanOrEqual(dorm.floors);
+      expect(Math.floor(n / 100)).toBe(o.dropoff.floor);
+      expect(n % 100).toBeGreaterThanOrEqual(1);
+      expect(n % 100).toBeLessThanOrEqual(4);
+    }
+    // an integrator-supplied room list wins, and junk entries in it are ignored
+    const q = generateDormMoveIn(data, 1, { roomNumbers: () => [null as never, { room: '', floor: 1 }, { room: 'B12', floor: 2 }] }).quest!;
+    const o = q.objectives[0]!;
+    expect(o.kind === 'carry' && o.dropoff.kind === 'dorm-room' && o.dropoff.room).toBe('B12');
+  });
+
+});
+
+// ---------------------------------------------------------------- rules that real data alone cannot prove
+describe('rules checked on synthetic worlds (the real files never exercise them)', () => {
+  const bounds = { minX: -500, maxX: 500, minZ: -500, maxZ: 500 };
+  const bld = (id: string, x: number, name?: string, kind?: string) => ({ id, ...(name ? { name } : {}), ...(kind ? { kind } : {}), centroid: [x, 0] as [number, number], entrances: [[x, 10] as [number, number]], height: 12 });
+  const room = (id: string, buildingId: string, extra: Record<string, unknown> = {}) => ({
+    id, buildingCode: 'XX', buildingName: `Hall ${buildingId}`, room: id.split('-')[1]!, floor: 1, features: [], photos: [`photos/${id}.webp`],
+    generalAssignment: true, osmBuildingId: buildingId, ...extra,
+  });
+
+  it('a classroom flagged off-campus is never used, even when it also names an on-campus building', () => {
+    const d = {
+      zones: { ucla: { id: 'ucla' as const, bounds, buildings: [bld('a', 0, 'A'), bld('b', 40, 'B'), bld('c', 80, 'C'), bld('d', 120, 'D'), bld('e', 160, 'E')], busStops: [] } },
+      classrooms: [room('A-1', 'a'), room('B-1', 'b'), room('C-1', 'c'), room('D-1', 'd'), room('E-1', 'e', { offCampusId: 'clark' }), room('E-2', 'e', { offCampusId: 'clark' })],
+    };
+    for (let seed = 0; seed < 60; seed++) {
+      const fd = generateFirstDay(d, seed).quest!;
+      for (const o of fd.objectives) expect(o.kind === 'enter-classroom' && o.buildingId).not.toBe('e');
+      const ph = generatePhotoHunt(d, seed).quest!.objectives[0]!;
+      expect(ph.kind === 'photo-identify' && ph.buildingId).not.toBe('e');
+    }
+    expect(generateFirstDay(d, 1, { stops: 5 }).quest).toBeNull(); // only 4 usable buildings
+    expect(generateHideSeek(d, 1, { buildingId: 'e', minRooms: 2 }).quest).toBeNull();
+  });
+
+  it('a delivery never ends in the building it was picked up in, however close the buildings are', () => {
+    const d = {
+      zones: { ucla: { id: 'ucla' as const, bounds, buildings: [bld('a', 0, 'A'), bld('b', 30, 'B')], busStops: [] } },
+      classrooms: [room('A-1', 'a'), room('A-2', 'a'), room('A-3', 'a'), room('A-4', 'a'), room('B-1', 'b')],
+      pois: [{ id: 'node/1', kind: 'cafe' as const, name: 'Counter', zone: 'ucla' as const, pos: [0, 5] as [number, number], buildingId: 'a' }],
+    };
+    for (let seed = 0; seed < 60; seed++) {
+      const q = generateFinalsDelivery(d, seed).quest!;
+      expect(q.objectives).toHaveLength(1);
+      const o = q.objectives[0]!;
+      expect(o.kind === 'carry' && o.dropoff.kind === 'classroom' && o.dropoff.classroomId).toBe('B-1');
+    }
+    // with every classroom inside the pickup building there is nowhere to deliver: null + reason, no throw
+    const same = { ...d, classrooms: d.classrooms.filter((c) => c.osmBuildingId === 'a'), zones: { ucla: { ...d.zones.ucla, buildings: [bld('a', 0, 'A'), bld('b', 30, 'B')] } } };
+    const r = generateFinalsDelivery(same, 1);
+    expect(r.quest).toBeNull();
+    expect(r.reason).toMatch(/finals-delivery/);
+  });
+
+  it('only named, whole, ENTERABLE buildings get a building stamp (no anonymous sheds, no building parts, no exterior-only buildings)', async () => {
+    const { buildStampBook, stampKey } = await import('../../../shared/quests.ts');
+    const { buildingImportance } = await import('../../../shared/importance.ts');
+    const { importanceOfQuestData } = await import('../../../shared/quests/data.ts');
+    // 'a' hosts a classroom (clause a of shared/importance.ts); 'x' is named but nothing makes it important
+    const room = { id: 'A-1', buildingCode: 'A', buildingName: 'A', room: '1', floor: 1, features: [], photos: [], generalAssignment: true, osmBuildingId: 'a' };
+    const book = buildStampBook({ zones: { ucla: { id: 'ucla', bounds, buildings: [bld('a', 0, 'A'), bld('x', 120, 'X'), bld('anon', 40), bld('part', 80, 'Tower', 'part')], busStops: [] } }, classrooms: [room] });
+    expect(book.keys.building).toEqual([stampKey('building', 'a')]);
+    const real = buildStampBook(data);
+    const ctx = importanceOfQuestData(data);
+    const named = new Set([...W.ucla.buildings, ...(W.rosebowl?.buildings ?? [])].filter((b) => b.name && (b.kind as string) !== 'part' && buildingImportance(b, ctx).enterable).map((b) => stampKey('building', b.id)));
+    expect(new Set(real.keys.building)).toEqual(named);
+    expect(named.size).toBeGreaterThan(100);
   });
 });
