@@ -15,7 +15,7 @@
 //   FRIENDS       names on the minimap / full map (ui overlays), people list with favourites and "Meet up".
 //
 // Base hooks used: bus 'net:social' (net/client.ts), RemotePlayers.avatarGroup, Avatar.frozen, Input.lookFrozen,
-// Minimap.overlays / FullMap.overlays, QuestUi option onOpenLook. Service: socialService(ctx). Tests: __game.social.
+// Minimap.overlays / FullMap.layers, QuestUi option onOpenLook. Service: socialService(ctx). Tests: __game.social.
 import * as THREE from 'three';
 import type { Poi, ZoneId } from '../../../../shared/types.ts';
 import { ExteriorScene } from '../../world/exteriorScene.ts';
@@ -402,7 +402,7 @@ export function register(ctx: AppContext): void {
       drawLabel(g, m.label, x, y - 7 * dpr, 10 * dpr, m.favourite);
     }
   });
-  game.ui.fullmap.overlays.push((g, project, zoneId) => {
+  game.ui.fullmap.layers.push((g, project, zoneId) => {
     const now = game.net.serverNow();
     if (zoneId === s.zone) for (const m of social.pings.markers) {
       if (m.space !== null) continue;

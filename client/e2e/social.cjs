@@ -48,8 +48,6 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
   const visible = (p, sel) => p.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }, sel);
   /** Camera in front of the own avatar (yaw = where the avatar faces), `dist` metres away. */
   const frontCam = (p, yaw, dist = 4.2, pitch = 0.12) => p.evaluate(([y, d, pi]) => { const g = window.__game; g.look(y, pi, d); g.game.player.camYaw = y + Math.PI; }, [yaw, dist, pitch]);
-  /** Screenshot with every pose held (software WebGL takes seconds per screenshot; a one-shot emote would be over). */
-  const poseShot = async (p, name) => { await p.evaluate(() => window.__game.social.freeze(true)); await shot(p, name); await p.evaluate(() => window.__game.social.freeze(false)); };
   const savePng = (dataUrl, name) => fs.writeFileSync(path.join(SHOTS, name + '.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
 
   // =====================================================================================================
@@ -66,31 +64,44 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     const pa = await a.evaluate(([x, z]) => window.__game.teleport(x + 2.2, z + 1.5), [seat.x, seat.z]);
     const pb = await b.evaluate(([x, z]) => window.__game.teleport(x + 2.6, z - 1.2), [pa.x, pa.z]);
     const yawAB = Math.atan2(-(pb.x - pa.x), -(pb.z - pa.z));           // A faces B
-    await frontCam(a, yawAB);
-    await b.evaluate(([y]) => window.__game.look(y, 0.16, 5.2), [yawAB + Math.PI]); // B looks at A over its own shoulder
+    const yawA = yawAB + Math.PI / 2;                                    // A stands side-on to B, so neither camera has the other avatar in the way
+    await frontCam(a, yawA);
+    await b.evaluate(([y]) => { const g = window.__game; g.look(y, 0.16, 4.6); g.game.player.camYaw = y + 0.55; }, [yawAB + Math.PI]); // B looks at A past its own shoulder
     check('B sees A', await waitFor(async () => (await ss(b)).remotes[aId]?.visible === true), await ss(b));
     const base = (await ss(b)).remotes[aId].pose;
 
     // ---------------- emotes: A -> B, pose on the real avatar, three screenshots mid-pose
+    // software WebGL takes seconds per screenshot: hold the pose `ms` into the emote (timed inside each page) on both screens
+    const holdIn = (p, id, who, ms) => p.evaluate(async ([id, who, ms]) => {
+      const g = window.__game, t0 = performance.now();
+      while (performance.now() - t0 < 15000) { const st = g.social.state(); if ((who ? st.remotes[who]?.emote : st.emote) === id) break; await new Promise((r) => setTimeout(r, 40)); }
+      await new Promise((r) => setTimeout(r, ms));
+      g.social.freeze(true);
+    }, [id, who, ms]);
+    const holdPose = (id, ms) => Promise.all([holdIn(a, id, null, ms), holdIn(b, id, aId, Math.max(200, ms - 250))]);
+    const release = () => Promise.all([a, b].map((p) => p.evaluate(() => window.__game.social.freeze(false))));
     const emoteOnB = async (id) => waitFor(async () => (await ss(b)).remotes[aId]?.emote === id, 12000, 120);
+    let held = holdPose('wave', 900);
     const two = await a.evaluate(() => [window.__game.social.emote('wave'), window.__game.social.emote('cheer')]);   // same task: inside the 350 ms interval
     check('A wave starts', two[0]);
     check('rate limit: a second emote at once is refused locally', !two[1]);
     check('B sees the wave', await emoteOnB('wave'), (await ss(b)).remotes[aId]);
-    await sleep(700);
+    await held;
     const posed = (await ss(b)).remotes[aId].pose, own = (await ss(a)).pose;
     check('B sees the wave POSE on A\'s avatar', Math.abs(posed.armRZ - base.armRZ) + Math.abs(posed.armRX - base.armRX) > 0.5, { base, posed });
     check('A plays it on its own avatar', Math.abs(own.armRZ) + Math.abs(own.armRX) > 0.5, own);
-    await poseShot(a, 'emote-1-wave');
-    await sleep(3200);                                                  // one-shot emotes end by themselves
+    await shot(a, 'emote-1-wave'); await shot(b, 'emote-1-wave-seen-by-B'); await release();
+    await sleep(3400);                                                  // one-shot emotes end by themselves
     check('the wave ends on both sides', (await ss(a)).emote === null && (await ss(b)).remotes[aId].emote === null, [(await ss(a)).emote, (await ss(b)).remotes[aId].emote]);
+    held = holdPose('eight-clap', 3100);                               // the cheer at the end of the 8-clap
     await a.evaluate(() => window.__game.social.emote('eight-clap'));
     check('B sees the 8-clap', await emoteOnB('eight-clap'));
-    await sleep(500); await poseShot(a, 'emote-2-eight-clap');
-    await sleep(4200);
+    await held; await shot(a, 'emote-2-eight-clap'); await shot(b, 'emote-2-eight-clap-seen-by-B'); await release();
+    await sleep(4600);
+    held = holdPose('dance-shuffle', 1300);
     await a.evaluate(() => window.__game.social.emote('dance-shuffle'));
     check('B sees the dance (loop)', await emoteOnB('dance-shuffle'));
-    await sleep(600); await poseShot(a, 'emote-3-dance'); await poseShot(b, 'emote-3-dance-seen-by-B');
+    await held; await shot(a, 'emote-3-dance'); await shot(b, 'emote-3-dance-seen-by-B'); await release();
     // a late joiner / zone arrival is told about the running loop (social:state), movement cancels it for everybody
     await a.keyboard.down('KeyW'); await sleep(900); await a.keyboard.up('KeyW');
     check('moving cancels the emote', await waitFor(async () => (await ss(a)).emote === null && (await ss(b)).remotes[aId].emote === null, 8000), [(await ss(a)).emote, (await ss(b)).remotes[aId]?.emote]);
@@ -131,7 +142,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     const enc = await a.evaluate(() => window.__game.social.setAppearance({ body: '#6a4bb3', secondary: '#ffd100', top: 'varsity', bottom: 'shorts', hat: 'cap', glasses: 'shades', pack: 'daypack', hair: 5, tone: 2 }));
     check('B receives A\'s look and dresses the avatar', await waitFor(async () => { const r = (await ss(b)).remotes[aId]; return r.appearance === enc && r.outfitMeshes > 0; }), [(await ss(b)).remotes[aId], enc]);
     check('A wears it too', (await ss(a)).outfitMeshes > 0 && (await ss(a)).appearance === enc);
-    await frontCam(a, yawAB, 3.4, 0.1);
+    await frontCam(a, yawA, 3.4, 0.1);
     await shot(a, 'customised-avatar'); await shot(b, 'customised-avatar-seen-by-B');
 
     // ---------------- sitting on a bench

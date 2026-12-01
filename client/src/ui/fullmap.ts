@@ -45,7 +45,7 @@ export class FullMap {
   /** Landmark markers of all zones (only the current zone's are drawn). Features push here; a click on one sets a waypoint to it. */
   readonly markers: MapMarker[] = [];
   /** Extra layers over the map, under the own arrow (the social feature: player names, meet-up target, pings). Canvas units are CSS pixels. */
-  readonly overlays: Array<(g: CanvasRenderingContext2D, project: (x: number, z: number) => [number, number], zoneId: string, scale: number) => void> = [];
+  readonly layers: Array<(g: CanvasRenderingContext2D, project: (x: number, z: number) => [number, number], zoneId: string, scale: number) => void> = [];
   private canvas = h('canvas', { id: 'fullmap-canvas' });
   private g: CanvasRenderingContext2D;
   private search = h('input', { type: 'text', id: 'map-search', placeholder: 'Search buildings…', autocomplete: 'off' });
@@ -306,7 +306,7 @@ export class FullMap {
       const [x, y] = worldToMap(t, p.p[0], p.p[2]);
       g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fillStyle = p.color; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
     }
-    for (const o of this.overlays) o(g, (wx, wz) => worldToMap(t, wx, wz), this.zone.id, t.scale);
+    for (const o of this.layers) o(g, (wx, wz) => worldToMap(t, wx, wz), this.zone.id, t.scale);
     if (s.zone === this.zone.id) {
       const [x, y] = worldToMap(t, s.pos[0], s.pos[2]);
       drawArrow(g, x, y, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 10, '#d62828');
