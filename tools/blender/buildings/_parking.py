@@ -343,7 +343,7 @@ class Garage:
                     for k in sorted({i0, i1}):
                         u, v = ks[k]
                         su = 1 if u < 0 else -1; sv = 1 if v < 0 else -1
-                        ua, ub = sorted((u + su * 0.3, u + su * 7.3)); va, vb = sorted((v + sv * 0.3, v + sv * 5.8))
+                        ua, ub = sorted((u + su * 1.5, u + su * 8.5)); va, vb = sorted((v + sv * 1.5, v + sv * 7.0))
                         poly = self.lrect(ua, ub, va, vb)
                         if all(self.inside(*p) for p in poly):
                             cores.append(dict(poly=poly, bump=None))
