@@ -166,6 +166,52 @@ def snap_floor_angles(floors, axes, res, H, W, tol=12.0):
     print('floor pattern angles snapped to the campus grid: %.0f%% of paved cells' % (100 * snap.sum() / max(1, on.sum())))
 
 
+def walk_patterns(floors, walk_strips, res, H, W):
+    """Each walk is paved as one piece: one material (the floors map's majority along it), its
+    pattern laid along the walk (texture v along each segment, so joints and brick bands cross it at
+    right angles) and centred on it (B = the pattern's cross offset, so a banded walk has a band
+    along each edge, not a band wherever the world grid happens to fall). Narrow walks first, so the
+    wider walk wins where they meet."""
+    R, G, B = floors[:H, :W, 0], floors[:H, :W, 1], floors[:H, :W, 2]
+    B[:] = 0
+    fl = json.load(open(os.path.join(WORLD, 'ucla.floors.json')))
+    man = json.load(open(os.path.join(REPO, 'client', 'public', 'textures', 'floors', 'manifest.json')))['materials']
+    legend = fl['legend']
+    paving = [k for k, n in enumerate(legend) if k and not n.startswith('asphalt')]
+    tile = {k: man[n]['tile'] for k, n in enumerate(legend) if n in man}
+    n_done = 0
+    for ls, w in sorted(walk_strips, key=lambda t: t[1]):
+        area = ls.buffer((w / 2 + 0.5) / res, cap_style=2, join_style=2, mitre_limit=2.0)
+        m = burn(area, (H, W), 1)
+        vals = R[m]
+        vals = vals[np.isin(vals, paving)]
+        mat = int(np.bincount(vals).argmax()) if len(vals) else legend.index('concrete_walk')
+        t = tile.get(mat, 2.0)
+        pts = list(ls.coords)
+        for (ax, az), (bx, bz) in zip(pts[:-1], pts[1:]):
+            L = math.hypot(bx - ax, bz - az)
+            if L < 1e-6:
+                continue
+            dx, dz = (bx - ax) / L, (bz - az) / L
+            th = math.atan2(-dx, -dz) % math.pi                  # texture v along the segment (ground.ts floorCol)
+            seg = LineString([(ax, az), (bx, bz)]).buffer((w / 2 + 0.5) / res, cap_style=2)
+            sm = burn(seg, (H, W), 1)
+            c, s_ = math.cos(th), math.sin(th)
+            # floorCol uses world x/z; pixel (ax, az) is world (x0 + ax*res, z0 + az*res)
+            x = fl['x0'] + ax * res; z = fl['z0'] + az * res
+            u0 = (x * c - z * s_) / t
+            off = (0.5 - u0) % 1.0                               # centre the walk on a field
+            R[sm] = mat
+            G[sm] = int(round(th / math.pi * 256)) % 256
+            B[sm] = int(round(off * 255))
+        n_done += 1
+    floors[:H, :W, 0], floors[:H, :W, 1], floors[:H, :W, 2] = R, G, B
+    Image.fromarray(floors, 'RGB').save(os.path.join(WORLD, 'ucla.floors.webp'), lossless=True, method=6)
+    fl['walkPatterns'] = 'per walk: one material, pattern along the walk, B = cross offset (x 1/255 tile) centring it (procgen/ground_classes.py)'
+    json.dump(fl, open(os.path.join(WORLD, 'ucla.floors.json'), 'w'), indent=1)
+    print('walk patterns: %d walks paved along their own direction' % n_done)
+
+
 def orthogonalize(pts, ang, tol_deg=12.0):
     """Snap near-axis edges of an outline to the local grid's two axes (rotate, align the shared
     coordinate of each near-axis edge, rotate back); diagonal and curved edges are left alone."""
@@ -189,7 +235,7 @@ def orthogonalize(pts, ang, tol_deg=12.0):
     return [(x * c - y * s_, x * s_ + y * c) for x, y in q]
 
 
-def polygons(m, res, axes=None, tol=0.8):
+def polygons(m, res, axes=None, tol=0.8, smooth=0.7):
     """Mask (pixel grid) -> simplified, grid-squared shapely geometry (pixel units)."""
     out = []
     for g, v in features.shapes(m.astype(np.uint8), mask=m, connectivity=8):
@@ -206,8 +252,8 @@ def polygons(m, res, axes=None, tol=0.8):
             holes = [orthogonalize(list(r.coords[:-1]), ang) for r in P.interiors]
             Q = Polygon(ext, [h for h in holes if len(h) >= 3]).buffer(0) if len(ext) >= 3 else P
             P = Q if not Q.is_empty else P
-        # smooth: open + close by 0.7 m (drops spikes and notches, rounds corners slightly)
-        r = 0.7 / res
+        # smooth: open + close by `smooth` m (drops spikes and notches narrower than 2x it)
+        r = smooth / res
         S = P.buffer(-r, join_style=2).buffer(2 * r, join_style=1).buffer(-r, join_style=2)
         P = S if not S.is_empty else P
         out.append(P)
@@ -218,6 +264,48 @@ def burn(geom, shape_hw, scale):
     if geom is None or geom.is_empty:
         return np.zeros(shape_hw, bool)
     return features.rasterize([(geom, 1)], out_shape=shape_hw, transform=Affine.scale(1 / scale), dtype=np.uint8).astype(bool)
+
+
+def confirmed_walks(walks, dt, pix, res, H, W, meta):
+    """Only walks that are really there: OSM also maps informal desire lines across lawns, which
+    drawn as paving tangle the quads. A walk is kept if the 2024 aerial shows paving along at least
+    half of it, or the printed campus map (procgen/campus_map.py, 1984) draws a walk along at least
+    60% of it (within 9 m: the map is ~2 m/px and drawn in oblique view), or it is steps / a
+    pedestrian street. Outside the map's campus the aerial alone decides, with trees given the
+    benefit of the doubt (walks under canopy are kept)."""
+    mp = os.path.join(ORTHO, 'map1984_walks.npy')
+    mw = np.load(mp) if os.path.exists(mp) else None
+    near_map = covered = None
+    if mw is not None:
+        near_map = ndimage.distance_transform_edt(mw[:H, :W] != 1) * res < 9.0
+        covered = mw[:H, :W] != 255
+    lab = np.load(os.path.join(ORTHO, 'ground_classes.npy'))
+    canopy = lab == 3                                         # planting / tree shade in the photo
+    keep, drop, stats = [], [], dict(photo=0, map=0, kind=0, canopy=0)
+    for l in walks:
+        pts = [pix(p) for p in l['points']]
+        if len(pts) < 2:
+            continue
+        ls = LineString(pts)
+        n = max(3, int(ls.length * res / 1.5))
+        ss = [ls.interpolate(t, normalized=True) for t in np.linspace(0, 1, n)]
+        ij = [(min(H - 1, max(0, int(q.y))), min(W - 1, max(0, int(q.x)))) for q in ss]
+        on_photo = np.mean([dt[i, j] > 0.3 for i, j in ij])
+        if l['kind'] in ('steps', 'pedestrian') or ls.length * res < 4:
+            keep.append(l); stats['kind'] += 1; continue
+        if on_photo >= 0.5:
+            keep.append(l); stats['photo'] += 1; continue
+        inside = covered is not None and np.mean([covered[i, j] for i, j in ij]) > 0.5
+        if inside:
+            if np.mean([near_map[i, j] for i, j in ij]) >= 0.6:
+                keep.append(l); stats['map'] += 1; continue
+        elif np.mean([canopy[i, j] for i, j in ij]) >= 0.5:
+            keep.append(l); stats['canopy'] += 1; continue
+        drop.append(l)
+    print('walks: %d kept (aerial %d, 1984 map %d, steps/plaza/short %d, under trees %d), %d dropped as unconfirmed' % (
+        len(keep), stats['photo'], stats['map'], stats['kind'], stats['canopy'], len(drop)))
+    json.dump([l['id'] for l in drop], open(os.path.join(ORTHO, 'walks_dropped.json'), 'w'))
+    return keep
 
 
 def main():
@@ -245,12 +333,15 @@ def main():
         lab[hard & ~is_asph & (fidx > 0)] = 1
         print('asphalt/paving from the floors map: asphalt %.1f%%, paving %.1f%%' % (100 * (lab == 0).mean(), 100 * (lab == 1).mean()))
     pix = lambda p: ((p[0] - meta['x0']) / res, (p[1] - meta['z0']) / res)
+    ring_px = lambda r: [pix(p) for p in r]
 
     # 1. measured strips for mapped paths and roads (straight OSM centrelines, constant width)
     hard = (lab == 0) | (lab == 1)
     dt = ndimage.distance_transform_edt(hard) * res              # metres to the nearest non-hard pixel
+    measured = []                                                 # (centreline px, width m) per strip
     def strips(lines, lo, hi, default_min):
         geoms, widths = [], []
+        measured.clear()
         for l in lines:
             pts = [pix(p) for p in l['points']]
             if len(pts) < 2:
@@ -264,9 +355,13 @@ def main():
             w = round(float(np.clip(w, lo, hi)) * 4) / 4          # quarter-metre widths, like built walks
             widths.append(w)
             geoms.append(ls.buffer(w / 2 / res, cap_style=2, join_style=2, mitre_limit=2.0))
+            measured.append((ls, w))
         print('  %d strips, width p10/50/90 %s m' % (len(geoms), np.percentile(widths, [10, 50, 90]).round(1)), flush=True)
         return unary_union(geoms) if geoms else None
-    path_geom = strips([p for p in zone['paths'] if p['kind'] in ('footway', 'pedestrian', 'path', 'steps', 'cycleway')], 1.2, 14.0, 1.6)
+    walks = [p for p in zone['paths'] if p['kind'] in ('footway', 'pedestrian', 'path', 'steps', 'cycleway')]
+    walks = confirmed_walks(walks, dt, pix, res, H, W, meta)
+    path_geom = strips(walks, 1.2, 14.0, 1.6)
+    walk_strips = list(measured)
     road_geom = strips(zone['roads'], 3.0, 24.0, 3.0)
 
     # 2a. map data first. The photo's small shapes are noise (shade, worn grass, a parked car, a
@@ -281,14 +376,24 @@ def main():
         sz = ndimage.sum(np.ones_like(lab_), lab_, np.arange(1, n + 1)) * res * res
         return np.isin(lab_, 1 + np.nonzero(sz >= min_m2)[0])
     big_hard = big((lab == 0) | (lab == 1), 150)
+    # walks and roads are drawn by their straight strips; the photo's own outline of them wobbles
+    # with shade, parked cars, driveways and lawn edging (wavy road edges, notched sidewalks). So
+    # the photo's hard shapes are cut back from a corridor round every walk (2.5 m) and road (4 m);
+    # what is left and still big (plazas, car parks, courts: 150 m2+) is kept and regrown into the
+    # corridor where the photo has it (so a plaza still meets its walk), the rest is dropped.
+    if path_geom is not None or road_geom is not None:
+        near_walk = ndimage.distance_transform_edt(~burn(path_geom, (H, W), 1)) * res < 2.5 if path_geom is not None else np.zeros((H, W), bool)
+        near_road = ndimage.distance_transform_edt(~burn(road_geom, (H, W), 1)) * res < 4.0 if road_geom is not None else np.zeros((H, W), bool)
+        hard0 = big_hard
+        kept = big(hard0 & ~(near_walk | near_road), 150)
+        big_hard = ndimage.binary_dilation(kept, iterations=int(round(4.0 / res)), mask=hard0)
+        print('photo hard shapes off walks / roads: %.0f%% of their area kept (plazas, lots, courts)' % (100 * big_hard.sum() / max(1, hard0.sum())))
     big_plant = big(lab == 3, 250)
     new = np.full((H, W), 2, np.uint8)
     new[big_plant] = 3
     new[big_hard & (lab == 0)] = 0
     new[big_hard & (lab == 1)] = 1
     AREA_CLASS = {'grass': 2, 'pitch': 2, 'forest': 3, 'parking': 0, 'plaza': 1, 'water': 1, 'track': 1, 'sand': 1}
-    def ring_px(r):
-        return [pix(p) for p in r]
     for kind in ('grass', 'pitch', 'forest', 'parking', 'plaza', 'track', 'sand', 'water'):   # later wins
         polys = [Polygon(ring_px(a['ring'])).buffer(0) for a in zone['areas'] if a['kind'] == kind and len(a['ring']) >= 3]
         if polys:
@@ -306,7 +411,7 @@ def main():
                                               or f.get('surface') in ('asphalt', 'concrete', 'paved', 'sand'))))]
         if hard:
             new[burn(unary_union(hard), (H, W), 1)] = 1
-        bpolys = [Polygon(ring_px(b['footprint'])).buffer(0) for b in zone['buildings'] if len(b['footprint']) >= 3]
+    bpolys = [Polygon(ring_px(b['footprint'])).buffer(0) for b in zone['buildings'] if len(b['footprint']) >= 3]
     bmask = burn(unary_union(bpolys), (H, W), 1)
     band = (ndimage.distance_transform_edt(~bmask) * res < 1.4) & ~bmask & (new == 2)
     new[band] = 3
@@ -338,10 +443,12 @@ def main():
     if floors is not None:
         clean_floor_materials(floors, res, H, W)
         snap_floor_angles(floors, axes, res, H, W)
+        walk_patterns(floors, walk_strips, res, H, W)
     shapes = {}
     for k in (2, 1, 0):
         m = clean(lab == k, res)
-        shapes[k] = polygons(m, res, axes)
+        # hard surfaces: notches and bumps under ~3 m are wobble from the photo, not built shape
+        shapes[k] = polygons(m, res, axes, tol=1.2, smooth=1.5) if k in (0, 1) else polygons(m, res, axes)
         print('%-8s %.1f%% after cleaning' % (CLASSES[k], 100 * m.mean()), flush=True)
 
     # 4. paint at res / UP in priority order, then signed distances
@@ -382,6 +489,37 @@ def main():
                          made='tools/blender/procgen/ground_classes.py')
     json.dump(gj, open(os.path.join(WORLD, 'ucla.ground.json'), 'w'), indent=1)
     planting_surfaces(coarse, meta, res, zone)
+    trees_on_soil(coarse, bmask, burn(stairs_geom, (H, W), 1) if stairs_geom is not None else np.zeros((H, W), bool), meta, res)
+
+
+def trees_on_soil(lab, bmask, stairs, meta, res, clearance=0.6, max_move=6.0):
+    """Trunks stand in lawns and beds, not on walks. trees.py puts each trunk at the centre of its
+    lidar crown, and campus crowns overhang the walks, so many trunks landed on paving or asphalt.
+    Such a trunk moves to the nearest lawn / planting point at least `clearance` in from any hard
+    edge, within its own crown (at most `max_move`). A tree with no soil under its crown is a real
+    plaza or street tree (a tree well) and stays. Rewrites world/ucla.trees.json in place."""
+    path = os.path.join(WORLD, 'ucla.trees.json')
+    tf = json.load(open(path))
+    H, W = lab.shape
+    hard = (lab == 0) | (lab == 1) | stairs | bmask
+    soil = ~hard & (ndimage.distance_transform_edt(~hard) * res >= clearance)
+    dist, (iz, ix) = ndimage.distance_transform_edt(~soil, return_indices=True)
+    moved = kept = 0
+    shifts = []
+    for t in tf['trees']:
+        j = int((t[0] - meta['x0']) / res); i = int((t[1] - meta['z0']) / res)
+        if not (0 <= i < H and 0 <= j < W) or not hard[i, j]:
+            continue
+        d = dist[i, j] * res
+        if d <= min(max_move, max(2.0, t[3])):
+            t[0] = round(meta['x0'] + (ix[i, j] + 0.5) * res, 1)
+            t[1] = round(meta['z0'] + (iz[i, j] + 0.5) * res, 1)
+            moved += 1; shifts.append(d)
+        else:
+            kept += 1
+    json.dump(tf, open(path, 'w'), separators=(',', ':'))
+    print('trees on soil: %d trunks moved off paving into lawn / beds (shift p50/p90 %s m), %d kept as plaza / street trees, of %d' % (
+        moved, np.percentile(shifts, [50, 90]).round(1) if shifts else '-', kept, len(tf['trees'])))
 
 
 SURFACES = ['none', 'mulch', 'soil', 'litter', 'ivy', 'iceplant']     # index = value / 40 in ucla.planting.webp

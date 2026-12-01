@@ -283,7 +283,8 @@ const FLOOR_GLSL = /* glsl */ `
     float c = cos( th ), s = sin( th );
     int i = int( idx );
     float tile = uFloorTile[ i ];
-    vec2 p = vec2( xz.x * c - xz.y * s, -xz.x * s - xz.y * c ) / tile;
+    // b: the pattern's offset across a walk (its fields centred on the walk; ground_classes.py)
+    vec2 p = vec2( xz.x * c - xz.y * s, -xz.x * s - xz.y * c ) / tile + vec2( fi.b, 0.0 );
     vec3 alb = texture( uFloorTex, vec3( p, idx ) ).rgb;
     // the material's own colour (albedo -> the ground's display colours) blended with the aerial's local tone
     vec3 own = alb / 0.45;

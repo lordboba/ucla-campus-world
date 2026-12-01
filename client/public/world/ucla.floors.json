@@ -223,5 +223,6 @@
   "(c) OpenStreetMap contributors (ODbL)",
   "data/floors/RESEARCH.md"
  ],
- "angleSnapped": "pattern angles within 12 deg of the local campus grid snapped to it (procgen/ground_classes.py)"
+ "angleSnapped": "pattern angles within 12 deg of the local campus grid snapped to it (procgen/ground_classes.py)",
+ "walkPatterns": "per walk: one material, pattern along the walk, B = cross offset (x 1/255 tile) centring it (procgen/ground_classes.py)"
 }

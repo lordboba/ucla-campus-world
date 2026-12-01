@@ -81,6 +81,10 @@ export class Grass {
     for (let k = 0; k < count; k++) mesh.setMatrixAt(k, id);
     mesh.frustumCulled = false;
     mesh.receiveShadow = true; mesh.castShadow = false;
+    // drawn after the shadow catcher (a transparent pass, sky.ts): the carpet shades itself from the
+    // shadow map, and the catcher, drawn on the terrain just below, would darken it a second time
+    material.transparent = true;
+    mesh.renderOrder = 2;
     mesh.name = `carpet:${name}`;
     this.geoms.push(g);
     const center = new THREE.Vector2();
@@ -233,7 +237,7 @@ const LAWN_GLSL = /* glsl */ `
     float h1 = texture2D( uHgt, p1 ).r, h2 = texture2D( uHgt, p2 ).r;
     bool f = h1 >= h2;
     h = ( f ? h1 : h2 ) * taper;
-    col = classCol( guv, 2.0 ) * clamp( texture2D( uAlb, f ? p1 : p2 ).rgb / uMean, 0.82, 1.18 );
+    col = classCol( guv, 2.0 ) * clamp( texture2D( uAlb, f ? p1 : p2 ).rgb / uMean, 0.85, 1.1 );
   }`;
 
 /** Planting: which surface from the 1 m planting map (boundaries wobbled ~0.6 m), then only that surface's textures. */
@@ -290,7 +294,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
         // low contrast between shells, and the carpet's colour eases into the ground's smooth class
         // colour with distance: no dither, no speckle at the edge
         col = mix( classCol( guv, ${name === 'lawn' ? '2.0' : '3.0'} ), col, fade );
-        diffuseColor.rgb = col * mix( 0.86, 1.06, vLayer );`)
+        diffuseColor.rgb = col * mix( 0.80, 0.96, vLayer );   // tips and top shells average to the ground's own lawn colour: no brighter square round the player`)
       .replace('#include <opaque_fragment>', `{
         float sunVis = 1.0;
         #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0

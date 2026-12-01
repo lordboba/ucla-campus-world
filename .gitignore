@@ -39,3 +39,7 @@ data/procgen/ortho/
 data/procgen/terrain_preview.png
 # building fix rounds (compare sheets contain Street View frames: local only)
 data/procgen/fix/
+# printed campus maps (UCLA publications, reference only: local)
+data/procgen/maps/
+# generator test builds
+data/procgen/gentest/
