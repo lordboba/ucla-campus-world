@@ -6,7 +6,7 @@
 export type Action = 'jump' | 'interact';
 
 export class Input {
-  /** When false (start screen, chat focused, map open) all gameplay input reads as neutral. */
+  /** When false (start screen, map or menu open) all gameplay input reads as neutral. */
   enabled = false;
   locked = false;
   private keys = new Set<string>();

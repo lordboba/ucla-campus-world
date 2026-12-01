@@ -1,6 +1,6 @@
 // Full-screen map (M): pan/zoom vector map of the current zone, searchable list
 // of named buildings. Click a building or any point to set a waypoint (the HUD
-// compass and a beacon in the world guide the player); double-click / Shift+click
+// guide bar and a beacon in the world guide the player); double-click / Shift+click
 // on the map, or "Go" in the list, teleports there.
 
 import type { Building, Zone } from '../../../shared/types.ts';

@@ -17,7 +17,7 @@ export interface UiHost {
   setWaypoint(w: Waypoint | null): void;
   /** Move the local player to (x, z) in the current zone (outdoors), optionally facing (faceX, faceZ). */
   teleportTo(x: number, z: number, face?: { x: number; z: number }): void;
-  /** Block/unblock gameplay input for a named reason ('chat', 'map', ...). */
+  /** Block/unblock gameplay input for a named reason ('map', 'menu', ...). */
   blockInput(reason: string, blocked: boolean): void;
   start(name: string, color: string): void;
   /** Trigger the focused interactable (touch button / prompt click). */

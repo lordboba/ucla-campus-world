@@ -22,7 +22,6 @@ export interface GameplayHost {
   readonly ui: {
     readonly root: HTMLElement;
     readonly fullmap?: { readonly el: HTMLElement; readonly open: boolean; setOpen(open: boolean): void; centerOn(x: number, z: number, minScale?: number): void };
-    readonly hud?: { toggleFps(): void };
   };
   addSystem(fn: (dt: number, now: number) => void): () => void;
   blockInput(reason: string, blocked: boolean): void;

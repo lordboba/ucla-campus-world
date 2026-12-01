@@ -54,10 +54,10 @@ export class TouchControls {
     jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input.press('jump'); });
     const useBtn = h('button', { type: 'button', id: 'touch-use' }, 'Use');
     useBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); onInteract(); });
-    const chatBtn = h('button', { type: 'button', id: 'touch-map' }, 'Map');
-    chatBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' })); });
+    const mapBtn = h('button', { type: 'button', id: 'touch-map' }, 'Map');
+    mapBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' })); });
 
-    this.el = h('div', { class: 'touch hidden' }, stick, h('div', { class: 'touch-buttons' }, runBtn, jumpBtn, chatBtn, useBtn));
+    this.el = h('div', { class: 'touch hidden' }, stick, h('div', { class: 'touch-buttons' }, runBtn, jumpBtn, mapBtn, useBtn));
   }
 
   show(): void { this.el.classList.remove('hidden'); }

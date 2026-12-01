@@ -1,6 +1,6 @@
 // Esc menu: Resume, Class Rush join/leave, map & directory, scoreboard, settings
-// (mouse sensitivity, draw distance, graphics quality), controls help and the
-// data / licence notes.
+// (mouse sensitivity, draw distance, graphics quality), controls help and a link
+// to the credits page (public/credits.html).
 //
 // Pointer-lock UX: the browser itself releases the lock on Esc and does NOT
 // deliver that key press to the page, so the menu opens whenever the lock is
@@ -13,7 +13,10 @@ import { h } from '../ui/dom.ts';
 import type { GameplayHost } from '../game/host.ts';
 import { DRAW_RANGE, QUALITY_LABEL, SENSITIVITY_RANGE, type Quality, type SettingsStore } from './settings.ts';
 
-export type MenuTab = 'game' | 'settings' | 'controls' | 'about';
+export type MenuTab = 'game' | 'settings' | 'controls';
+
+/** Standalone page: data sources, licences and what the game is. */
+export const CREDITS_URL = 'credits.html';
 
 export interface MenuActions {
   rushJoined(): boolean;
@@ -36,8 +39,6 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['R', 'Join / leave Class Rush'],
   ['P', 'Photo viewer (inside a classroom with photos)'],
   ['F', 'Floor selector (inside a building)'],
-  ['Enter', 'Chat'],
-  ['F3', 'FPS counter'],
   ['Esc', 'This menu — also frees the mouse'],
   ['Touch', 'Left stick moves, drag the view to look, buttons: Run · Jump · Map · Use · Menu'],
 ];
@@ -96,22 +97,13 @@ export class Menu {
       setRow('Mouse sensitivity', 'set-sens', slider('set-sens', SENSITIVITY_RANGE, s.sensitivity, (v) => `${v.toFixed(2)}×`, (v) => settings.set({ sensitivity: v })), 'Also scales touch look.'),
       setRow('Draw distance', 'set-draw', slider('set-draw', DRAW_RANGE, s.drawDistance, (v) => `${v.toFixed(0)} m`, (v) => settings.set({ drawDistance: v })), 'How far the campus is drawn before it fades into haze. Lower is faster.'),
       setRow('Graphics quality', 'set-quality', quality, 'Render resolution. The game also lowers it automatically when the frame rate drops.'),
-      h('div', { class: 'gp-menu-row' },
-        btn('set-reset', 'Reset to defaults', () => settings.reset()),
-        btn('set-fps', 'Toggle FPS counter (F3)', () => host.ui.hud?.toggleFps())));
+      h('div', { class: 'gp-menu-row' }, btn('set-reset', 'Reset to defaults', () => settings.reset())));
 
     // ---- controls page ----
     const controls = h('div', { class: 'gp-menu-page' },
       h('div', { class: 'gp-keys', id: 'menu-controls' }, ...CONTROLS.flatMap(([k, what]) => [h('kbd', {}, k), h('span', {}, what)])));
 
-    // ---- about page ----
-    const about = h('div', { class: 'gp-menu-page gp-about' },
-      h('p', {}, 'UCLA Campus World maps every building of the UCLA campus and every classroom published by the registrar, plus the Rose Bowl (take a bus from any campus stop).'),
-      h('p', {}, h('b', {}, 'Interiors are procedural approximations. '), 'Real floor plans are not public, so lobbies, corridors and room positions are generated from each building\'s footprint, number of levels and classroom list. Room numbers, capacities, equipment and photos are real.'),
-      h('p', {}, 'Map data © OpenStreetMap contributors (ODbL). Classroom data and photos are taken from public UCLA pages (registrar.ucla.edu, dts.ucla.edu) and remain © The Regents of the University of California; they are not covered by this project\'s licence. Not affiliated with or endorsed by UCLA.'),
-      h('p', {}, h('b', {}, 'Class Rush: '), 'an optional race — everybody who joined runs to the same classroom; first one in wins 100 points, later arrivals 25. Offline it runs as a solo time trial.'));
-
-    const tabs: Array<[MenuTab, string, HTMLElement]> = [['game', 'Game', game], ['settings', 'Settings', settingsPage], ['controls', 'Controls', controls], ['about', 'About', about]];
+    const tabs: Array<[MenuTab, string, HTMLElement]> = [['game', 'Game', game], ['settings', 'Settings', settingsPage], ['controls', 'Controls', controls]];
     const tabRow = h('div', { class: 'gp-menu-tabs', role: 'tablist' });
     const body = h('div', { class: 'gp-menu-body' });
     for (const [id, label, page] of tabs) {
@@ -121,7 +113,8 @@ export class Menu {
     }
     const card = h('div', { class: 'gp-menu-card', role: 'dialog', 'aria-label': 'Game menu' },
       h('h2', {}, 'UCLA ', h('span', {}, 'Campus World'), h('button', { type: 'button', class: 'gp-menu-x', id: 'menu-close', 'aria-label': 'Close menu', onclick: () => this.setOpen(false, true) }, '×')),
-      tabRow, body);
+      tabRow, body,
+      h('a', { class: 'gp-menu-credits', id: 'menu-credits', href: CREDITS_URL, target: '_blank', rel: 'noopener' }, 'Credits'));
     this.el = h('div', { class: 'gp-menu hidden', id: 'menu' }, card);
     this.el.addEventListener('pointerdown', (e) => { if (e.target === this.el) this.setOpen(false, true); });
     this.button = h('button', { type: 'button', id: 'menu-toggle', class: 'gp-menu-toggle', title: 'Menu (Esc)', onclick: () => this.setOpen(!this.isOpen) }, 'Menu');
@@ -132,7 +125,7 @@ export class Menu {
       if (e.code !== 'Escape' || !host.state.started) return;
       if (this.isOpen) { this.setOpen(false); return; }
       if (isTyping(e.target)) return;
-      if (host.input.enabled) this.setOpen(true); // another overlay (map, chat, photo viewer…) handles its own Esc
+      if (host.input.enabled) this.setOpen(true); // another overlay (map, photo viewer…) handles its own Esc
     };
     window.addEventListener('keydown', onKey, true);
     const onLock = (): void => {
