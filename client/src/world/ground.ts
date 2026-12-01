@@ -5,6 +5,7 @@
 
 import * as THREE from 'three';
 import type { Area, Polyline, XZ, Zone } from '../../../shared/types.ts';
+import { COVERED_GLSL, coveredUniforms } from './covered.ts';
 import { appendRibbon } from './ribbon.ts';
 import { groundIrradiance, groundTint, LIGHTING, SKY } from './sky.ts';
 import type { Terrain } from './terrain.ts';
@@ -347,7 +348,7 @@ export function floorUniforms(f: Floors): Record<string, THREE.IUniform> {
 }
 
 /** Unlit terrain: GROUND_COLOR x noise, land-use colours from the area texture, x slope light (vertex colour). */
-function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, classes: GroundClasses | null = null, floors: Floors | null = null): THREE.MeshBasicMaterial {
+function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, classes: GroundClasses | null = null, floors: Floors | null = null, zone = ''): THREE.MeshBasicMaterial {
   const tint = groundTint();
   const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(GROUND_COLOR).multiply(tint), map: groundTexture(), vertexColors: true });
   mat.userData.areaTint = tint; // setGroundLight() scales it with the time of day
@@ -357,12 +358,13 @@ function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, cl
     sh.uniforms.areaRect = { value: new THREE.Vector4(area.x0, area.z0, 1 / area.w, 1 / area.h) };
     if (classes) Object.assign(sh.uniforms, classUniforms(classes));
     if (classes && floors) Object.assign(sh.uniforms, floorUniforms(floors));
+    Object.assign(sh.uniforms, coveredUniforms(zone));
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec4 areaRect;\nvarying vec2 vAreaUv;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAreaUv = (position.xz - areaRect.xy) * areaRect.zw;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nuniform vec4 areaRect;\nvarying vec2 vAreaUv;\n' + (classes ? CLASS_GLSL : '') + (classes && floors ? FLOOR_GLSL : ''))
-      .replace('#include <map_fragment>', classes
+      .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nuniform vec4 areaRect;\nvarying vec2 vAreaUv;\n' + COVERED_GLSL + (classes ? CLASS_GLSL : '') + (classes && floors ? FLOOR_GLSL : ''))
+      .replace('#include <map_fragment>', (classes
         // crisp surfaces: class by signed distance, each with its own smooth colour, a darker kerb line
         // along the edges of hard surfaces; the noise tile adds fine grain (its mean is ~0.87)
         ? `#include <map_fragment>
@@ -384,7 +386,9 @@ function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, cl
         : photo
           // ground image everywhere; the noise tile only adds fine grain on top (its mean is ~0.87)
           ? '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = areaTint * ac.rgb * mix(vec3(1.0), sampledDiffuseColor.rgb / 0.87, 0.5); }'
-          : '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }');
+          : '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }')
+        // street-level ground under a structure (world/covered.ts): asphalt, whatever is mapped from above
+        + '\n{ if ( coveredGround( vAreaUv / areaRect.zw + areaRect.xy ) ) diffuseColor.rgb = areaTint * COVERED_ASPHALT * mix( vec3( 1.0 ), sampledDiffuseColor.rgb / 0.87, 0.6 ); }');
   };
   mat.customProgramCacheKey = () => (classes ? (floors ? 'terrain-floors' : 'terrain-classes') : photo ? 'terrain-photo' : 'terrain-area');
   return mat;
@@ -552,7 +556,7 @@ function buildTerrainGround(zone: Zone, terrain: Terrain, opts: GroundOptions): 
   group.name = 'ground';
   const photo = groundImageTexture(terrain, opts);
   // origin/main's crisp surface classes + paving materials ride on the ground image (all quality presets)
-  const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo, photo ? groundClasses(terrain) : null, photo ? groundFloors(terrain) : null);
+  const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo, photo ? groundClasses(terrain) : null, photo ? groundFloors(terrain) : null, zone.id);
   // distance LOD only under the ground image: the draped road / path layers below need the exact triangles everywhere
   const lod = photo ? opts.terrainLod ?? null : null, chunks: LodChunk[] = [];
   for (const m of terrainMeshes(terrain, mat, lod, chunks)) group.add(m);
