@@ -396,3 +396,47 @@ def define_site_materials():
     d('brick_buff', texture=_brickset(BUFF_TONES, course=0.075, blen=0.23, nbx=9, tile=2.07), tile=(2.07, 2.07), rough=0.88, nstrength=1.4)
     d('paver_buff', texture=_brickset(BUFF_TONES * 0.95, course=0.1, blen=0.2, nbx=10, seed=83), tile=(2.0, 2.0), rough=0.9, nstrength=1.2)
     d('waterfall', texture=_waterfall(), tile=(1.5, 1.2), rough=0.1)
+
+
+# ---------------------------------------------------------------------------------------------- site on slopes
+
+
+def stair_at(b, z0, **kw):
+    """b.stair(**kw) raised by z0: the kit's stair always starts at z = 0, so this builds it on a
+    scratch Building and copies the geometry, ramps and solids over with the offset."""
+    from ucla_arch import building as bmod
+    s = bmod.Building('_scratch', name='_scratch')
+    bmod._CURRENT.remove(s)
+    s.stair(**kw)
+    for f, m, ao in zip(s.G.F, s.G.M, s.G.AO):
+        b.G.face([(s.G.V[i][0], s.G.V[i][1], s.G.V[i][2] + z0) for i in f], m, ao)
+    for r in s.ramps:
+        r = dict(r); r['h0'] = round(r['h0'] + z0, 3); r['h1'] = round(r['h1'] + z0, 3)
+        b.ramps.append(r)
+    for x0, x1, y0, y1, top in s.solids:
+        b.solids.append([x0, x1, y0, y1, round(top + z0, 2)])
+
+
+def exporting():
+    import sys
+    return '--export' in sys.argv
+
+
+def terrain_drape(acc, x0, x1, y0, y1, mat, dz=0.0, skip=None, zone='ucla'):
+    """Creates: the game's terrain surface over the Blender-XY rectangle, on the terrain's own grid
+    triangles (so it lies in the same planes as the game ground), raised by dz. skip(x, y) -> True
+    leaves out a triangle (e.g. under a stair). Used for review renders of sloped sites."""
+    terrain_h(0, 0, zone)
+    m, h = _TERRAIN[zone]
+    c = m['cell']
+    i0 = int(math.floor((x0 - m['x0']) / c)); i1 = int(math.ceil((x1 - m['x0']) / c))
+    j0 = int(math.floor((-y1 - m['z0']) / c)); j1 = int(math.ceil((-y0 - m['z0']) / c))
+    P = lambda i, j: (m['x0'] + i * c, -(m['z0'] + j * c), float(h[j, i]) + dz)
+    for j in range(j0, j1):
+        for i in range(i0, i1):
+            a, b_, cc, d = P(i, j), P(i + 1, j), P(i + 1, j + 1), P(i, j + 1)
+            for tri in ((a, b_, cc), (a, cc, d)):
+                cx = sum(p[0] for p in tri) / 3; cy = sum(p[1] for p in tri) / 3
+                if skip is not None and skip(cx, cy):
+                    continue
+                acc.oface(list(tri), mat, (0, 0, 1))
