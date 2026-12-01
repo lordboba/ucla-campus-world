@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ZoneId } from '../../../shared/types.ts';
+import { romanesqueOverride } from './landmarkTextures.ts';
 
 /** Axis-aligned solid: [minX, maxX, minZ, maxZ, top]. */
 export type Solid = [number, number, number, number, number];
@@ -138,6 +139,7 @@ function retune(m: THREE.MeshStandardMaterial): void {
 
 /** Load a landmark model, ready to add to the scene (static, shadow casting and receiving). */
 export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url): Promise<THREE.Group> {
+  const romanesque = romanesqueOverride(url);   // Royce / Powell only (see landmarkTextures.ts); null otherwise
   const gltf = await gltfLoader().loadAsync(url);
   const group = new THREE.Group();
   group.name = `landmark:${lm.buildingId}`;
@@ -153,6 +155,7 @@ export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.u
       retune(std);
     }
   });
+  await romanesque?.(gltf.scene, anisotropy);
   group.updateMatrixWorld(true);
   group.traverse((o) => { o.matrixAutoUpdate = false; });
   return group;

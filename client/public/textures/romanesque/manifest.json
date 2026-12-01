@@ -1,0 +1,520 @@
+{
+  "generatedBy": "data/textures/romanesque/build.mjs",
+  "scope": "Royce Hall and Powell Library only",
+  "conventions": {
+    "albedo": "sRGB",
+    "normal": "OpenGL (+Y), tangent space; linear",
+    "orm": "linear; R = ambient occlusion, G = roughness, B = metalness (0)",
+    "uv": "all maps tile on TEXCOORD_0 (planar UVs in metres / the kit tile); set flipY = false as GLTFLoader does; repeat = glbTile / tileMetres",
+    "wrap": "RepeatWrapping on both axes; every texture is seamless",
+    "normalCheck": {
+      "topArrisG": 0.56,
+      "bottomArrisG": 0.376,
+      "convention": "OpenGL (+Y)"
+    }
+  },
+  "textures": {
+    "brick_wall": {
+      "use": "main wall brick (replaces ucla_brick on Royce/Powell)",
+      "files": {
+        "albedo": "brick_wall_albedo.webp",
+        "normal": "brick_wall_normal.webp",
+        "orm": "brick_wall_orm.webp"
+      },
+      "pixels": [
+        2048,
+        2048
+      ],
+      "tileMetres": [
+        3,
+        3
+      ],
+      "source": {
+        "library": "Poly Haven",
+        "asset": "brick_wall_006",
+        "url": "https://polyhaven.com/a/brick_wall_006",
+        "authors": [
+          "Jan Burghardt"
+        ],
+        "licence": "CC0 1.0",
+        "resolution": "2k jpg"
+      },
+      "colourAdjust": {
+        "brightness": 0.95,
+        "saturation": 0.8,
+        "hue": 0,
+        "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+      },
+      "matchedTo": {
+        "crop": "brick",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "why": "closest to the photos in what reads at game distance: strongly variegated salmon / rose / dark-red bricks in light buff mortar, standard-size bricks (39 courses / 3 m = 77 mm), and a 3 m tile with no visible repeat on long walls. Caveat: the bricks are a little rougher and less regular than the crisp UCLA face brick",
+      "albedoMeanSrgb": [
+        158,
+        112,
+        86
+      ],
+      "sourceMeanSrgb": [
+        172,
+        116,
+        83
+      ],
+      "bytes": 2115032
+    },
+    "brick_alt": {
+      "use": "alternate wall brick: crisp, clean running bond (also the brick inside the banded / tower composites)",
+      "files": {
+        "albedo": "brick_alt_albedo.webp",
+        "normal": "brick_alt_normal.webp",
+        "orm": "brick_alt_orm.webp"
+      },
+      "pixels": [
+        2048,
+        2048
+      ],
+      "tileMetres": [
+        1.4,
+        1.4
+      ],
+      "source": {
+        "library": "Poly Haven",
+        "asset": "red_brick",
+        "url": "https://polyhaven.com/a/red_brick",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0 1.0",
+        "resolution": "2k jpg"
+      },
+      "colourAdjust": {
+        "brightness": 1.1,
+        "saturation": 0.95,
+        "hue": 0,
+        "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+      },
+      "matchedTo": {
+        "crop": "brick",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "why": "clean, well-kept running-bond facing brick; exactly 20 courses / 1.4 m = 70 mm courses, ~225 mm brick module. Caveats: grey rather than buff mortar, less variegated, and the 1.4 m tile shows a repeat grid on large plain walls",
+      "albedoMeanSrgb": [
+        154,
+        115,
+        93
+      ],
+      "sourceMeanSrgb": [
+        142,
+        103,
+        80
+      ],
+      "bytes": 1994282
+    },
+    "stone_band": {
+      "use": "buff cast stone / sandstone ashlar for bands, quoins and trim (replaces ucla_stone)",
+      "files": {
+        "albedo": "stone_band_albedo.webp",
+        "normal": "stone_band_normal.webp",
+        "orm": "stone_band_orm.webp"
+      },
+      "pixels": [
+        2048,
+        2048
+      ],
+      "tileMetres": [
+        3,
+        3
+      ],
+      "source": {
+        "library": "Poly Haven",
+        "asset": "sandstone_blocks_08",
+        "url": "https://polyhaven.com/a/sandstone_blocks_08",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0 1.0",
+        "resolution": "2k jpg"
+      },
+      "colourAdjust": {
+        "brightness": 1.06,
+        "saturation": 1.25,
+        "hue": 0,
+        "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+      },
+      "matchedTo": {
+        "crop": "stone",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "why": "smooth, fine-jointed buff ashlar in 0.6 m courses with ~1 m blocks: reads as the cast-stone trim",
+      "albedoMeanSrgb": [
+        178,
+        155,
+        118
+      ],
+      "sourceMeanSrgb": [
+        165,
+        146,
+        116
+      ],
+      "bytes": 260330
+    },
+    "stone_ornament": {
+      "use": "plain warm stone for voussoirs and carved ornament (replaces the base under ucla_ornament)",
+      "files": {
+        "albedo": "stone_ornament_albedo.webp",
+        "normal": "stone_ornament_normal.webp",
+        "orm": "stone_ornament_orm.webp"
+      },
+      "pixels": [
+        1024,
+        1024
+      ],
+      "tileMetres": [
+        3,
+        3
+      ],
+      "source": {
+        "library": "Poly Haven",
+        "asset": "sandstone_blocks_04",
+        "url": "https://polyhaven.com/a/sandstone_blocks_04",
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0 1.0",
+        "resolution": "2k jpg"
+      },
+      "colourAdjust": {
+        "brightness": 0.95,
+        "saturation": 0.95,
+        "hue": 0,
+        "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+      },
+      "matchedTo": {
+        "crop": "stone",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "why": "smooth warm sandstone with almost no joints, so it does not fight modelled or painted ornament",
+      "albedoMeanSrgb": [
+        187,
+        156,
+        121
+      ],
+      "sourceMeanSrgb": [
+        197,
+        165,
+        128
+      ],
+      "bytes": 393810
+    },
+    "roof_tile": {
+      "use": "red clay barrel (Mission) tile (replaces ucla_roof)",
+      "files": {
+        "albedo": "roof_tile_albedo.webp",
+        "normal": "roof_tile_normal.webp",
+        "orm": "roof_tile_orm.webp"
+      },
+      "pixels": [
+        2048,
+        2048
+      ],
+      "tileMetres": [
+        2.5,
+        2.5
+      ],
+      "source": {
+        "library": "Poly Haven",
+        "asset": "clay_roof_tiles_02",
+        "url": "https://polyhaven.com/a/clay_roof_tiles_02",
+        "authors": [
+          "Amal Kumar"
+        ],
+        "licence": "CC0 1.0",
+        "resolution": "2k jpg"
+      },
+      "colourAdjust": {
+        "brightness": 1.18,
+        "saturation": 0.72,
+        "hue": 4,
+        "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+      },
+      "suggestedTileMetres": [
+        4,
+        4
+      ],
+      "suggestedTileNote": "the scanned tiles are small (~0.1 m pitch at true scale); UCLA barrel tiles are ~0.2-0.25 m, so stretch the tile to ~4 m",
+      "matchedTo": {
+        "crop": "roof",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "why": "the only clean two-piece barrel tile in the library; variegated orange-red; toned down toward the salmon terracotta of the real roofs",
+      "albedoMeanSrgb": [
+        153,
+        104,
+        74
+      ],
+      "sourceMeanSrgb": [
+        145,
+        80,
+        43
+      ],
+      "bytes": 1557670
+    },
+    "paving_brick": {
+      "use": "herringbone red brick paving (arcade floors, brick bands)",
+      "files": {
+        "albedo": "paving_brick_albedo.webp",
+        "normal": "paving_brick_normal.webp",
+        "orm": "paving_brick_orm.webp"
+      },
+      "pixels": [
+        1024,
+        1024
+      ],
+      "tileMetres": [
+        1.98,
+        1.98
+      ],
+      "source": {
+        "library": "Poly Haven",
+        "asset": "herringbone_brick_03",
+        "url": "https://polyhaven.com/a/herringbone_brick_03",
+        "authors": [
+          "Charlotte Baglioni"
+        ],
+        "licence": "CC0 1.0",
+        "resolution": "2k jpg"
+      },
+      "colourAdjust": {
+        "brightness": 1.12,
+        "saturation": 1.15,
+        "hue": 0,
+        "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+      },
+      "matchedTo": {
+        "crop": "paving",
+        "photo": "Royce Hall, exterior walkway.jpg"
+      },
+      "why": "clean red/rose herringbone pavers as in the Royce arcade",
+      "albedoMeanSrgb": [
+        139,
+        100,
+        81
+      ],
+      "sourceMeanSrgb": [
+        123,
+        90,
+        73
+      ],
+      "bytes": 578670
+    },
+    "paving_stone": {
+      "use": "buff stone / concrete slab paving",
+      "files": {
+        "albedo": "paving_stone_albedo.webp",
+        "normal": "paving_stone_normal.webp",
+        "orm": "paving_stone_orm.webp"
+      },
+      "pixels": [
+        1024,
+        1024
+      ],
+      "tileMetres": [
+        2.15,
+        2.15
+      ],
+      "source": {
+        "library": "Poly Haven",
+        "asset": "patio_tiles",
+        "url": "https://polyhaven.com/a/patio_tiles",
+        "authors": [
+          "Dario Barresi"
+        ],
+        "licence": "CC0 1.0",
+        "resolution": "2k jpg"
+      },
+      "colourAdjust": {
+        "brightness": 1.08,
+        "saturation": 0.6,
+        "hue": 8,
+        "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+      },
+      "matchedTo": {
+        "crop": "stone",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "why": "plain square slabs with fine joints; desaturated from orange to the buff of the plaza paving",
+      "albedoMeanSrgb": [
+        173,
+        147,
+        117
+      ],
+      "sourceMeanSrgb": [
+        177,
+        129,
+        86
+      ],
+      "bytes": 133780
+    },
+    "banded": {
+      "use": "brick courses alternating with projecting stone courses (replaces ucla_banded); the vertical period must stay locked to the geometry",
+      "files": {
+        "albedo": "banded_albedo.webp",
+        "normal": "banded_normal.webp",
+        "orm": "banded_orm.webp"
+      },
+      "pixels": [
+        2048,
+        804
+      ],
+      "tileMetres": [
+        2.8,
+        1.1
+      ],
+      "composite": {
+        "of": [
+          "brick_alt",
+          "stone_band"
+        ],
+        "glbTileMetres": [
+          2,
+          1.1
+        ],
+        "repeat": [
+          0.714286,
+          1
+        ],
+        "periodMetres": 0.55,
+        "layersBottomUp": [
+          {
+            "kind": "brick",
+            "metres": 0.15,
+            "courses": 2
+          },
+          {
+            "kind": "stone",
+            "metres": 0.4
+          }
+        ],
+        "note": "V must not be rescaled or offset: image bottom row = V 0 (flipY = false). Only U repeats at a different period (2.8 m instead of the kit 2.0 m)."
+      },
+      "source": {
+        "library": "Poly Haven",
+        "asset": "red_brick + sandstone_blocks_08",
+        "url": [
+          "https://polyhaven.com/a/red_brick",
+          "https://polyhaven.com/a/sandstone_blocks_08"
+        ],
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0 1.0"
+      },
+      "colourAdjust": {
+        "brick": {
+          "brightness": 1.1,
+          "saturation": 0.95,
+          "hue": 0,
+          "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+        },
+        "stone": {
+          "brightness": 1.06,
+          "saturation": 1.25,
+          "hue": 0,
+          "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+        }
+      },
+      "matchedTo": {
+        "crop": "brick",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "albedoMeanSrgb": [
+        171,
+        143,
+        109
+      ],
+      "why": "the kit bakes the brick/stone banding of the tower and base zones into one material, so a plain brick swap would lose the bands",
+      "bytes": 252426
+    },
+    "tower": {
+      "use": "brick courses alternating with projecting stone courses (replaces ucla_tower); the vertical period must stay locked to the geometry",
+      "files": {
+        "albedo": "tower_albedo.webp",
+        "normal": "tower_normal.webp",
+        "orm": "tower_orm.webp"
+      },
+      "pixels": [
+        2048,
+        878
+      ],
+      "tileMetres": [
+        2.8,
+        1.2
+      ],
+      "composite": {
+        "of": [
+          "brick_alt",
+          "stone_band"
+        ],
+        "glbTileMetres": [
+          2,
+          1.2
+        ],
+        "repeat": [
+          0.714286,
+          1
+        ],
+        "periodMetres": 0.6,
+        "layersBottomUp": [
+          {
+            "kind": "brick",
+            "metres": 0.4,
+            "courses": 6
+          },
+          {
+            "kind": "stone",
+            "metres": 0.2
+          }
+        ],
+        "note": "V must not be rescaled or offset: image bottom row = V 0 (flipY = false). Only U repeats at a different period (2.8 m instead of the kit 2.0 m)."
+      },
+      "source": {
+        "library": "Poly Haven",
+        "asset": "red_brick + sandstone_blocks_08",
+        "url": [
+          "https://polyhaven.com/a/red_brick",
+          "https://polyhaven.com/a/sandstone_blocks_08"
+        ],
+        "authors": [
+          "Rob Tuytel"
+        ],
+        "licence": "CC0 1.0"
+      },
+      "colourAdjust": {
+        "brick": {
+          "brightness": 1.1,
+          "saturation": 0.95,
+          "hue": 0,
+          "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+        },
+        "stone": {
+          "brightness": 1.06,
+          "saturation": 1.25,
+          "hue": 0,
+          "method": "sharp.modulate on the albedo only (brightness x, saturation x, hue degrees)"
+        }
+      },
+      "matchedTo": {
+        "crop": "brick",
+        "photo": "Royce hall small roof.jpg"
+      },
+      "albedoMeanSrgb": [
+        163,
+        129,
+        101
+      ],
+      "why": "the kit bakes the brick/stone banding of the tower and base zones into one material, so a plain brick swap would lose the bands",
+      "bytes": 550832
+    }
+  },
+  "totalBytes": 7836832
+}
