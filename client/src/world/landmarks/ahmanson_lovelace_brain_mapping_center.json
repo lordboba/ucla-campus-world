@@ -1,0 +1,10 @@
+{
+  "slug": "ahmanson_lovelace_brain_mapping_center",
+  "name": "Ahmanson-Lovelace Brain Mapping Center",
+  "zone": "ucla",
+  "buildingId": "way/422876521",
+  "url": "models/ahmanson_lovelace_brain_mapping_center.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 1424, "glb_mb": 0.17}
+}

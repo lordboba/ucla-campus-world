@@ -1,0 +1,13 @@
+{
+  "slug": "delta_sigma_phi",
+  "name": "Delta Sigma Phi",
+  "zone": "ucla",
+  "buildingId": "way/230372386",
+  "url": "models/delta_sigma_phi.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": -458.33, "x1": -456.2, "z0": 441.98, "z1": 444.09, "axis": "z", "a0": 442.6, "a1": 443.47, "h0": 0.51, "h1": 0.51},
+    {"x0": -458.99, "x1": -457.03, "z0": 442.84, "z1": 444.78, "axis": "z", "a0": 443.47, "a1": 444.16, "h0": 0.51, "h1": -0.039}
+  ],
+  "stats": {"triangles": 1646, "glb_mb": 0.26}
+}

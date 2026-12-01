@@ -1,0 +1,13 @@
+{
+  "slug": "kappa_alpha_theta",
+  "name": "Kappa Alpha Theta",
+  "zone": "ucla",
+  "buildingId": "way/422245573",
+  "url": "models/kappa_alpha_theta.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 450.16, "x1": 452.01, "z0": 449.49, "z1": 451.63, "axis": "x", "a0": 451.63, "a1": 450.54, "h0": 0.0, "h1": 0.0},
+    {"x0": 445.81, "x1": 450.92, "z0": 447.45, "z1": 451.12, "axis": "x", "a0": 450.54, "a1": 446.2, "h0": 0.0, "h1": -2.443}
+  ],
+  "stats": {"triangles": 1730, "glb_mb": 0.26}
+}

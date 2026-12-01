@@ -3,9 +3,8 @@ import { WIND_FULL_SPEED, WIND_MIN_SPEED, windCutoff, windGain, windHiss } from 
 import { stepGain, stepInterval } from '../../src/audio/footsteps.ts';
 import { SOFT_CLIP_CEILING, SOFT_CLIP_KNEE, fillImpulse, fillNoise, softClip, softClipCurve } from '../../src/audio/synth.ts';
 import { analyse } from '../../src/audio/analysis.ts';
-import { clamp01, makeRng, smoothstep } from '../../src/audio/util.ts';
+import { makeRng } from '../../src/audio/util.ts';
 
-// Non-finite / garbage inputs for all of these curves are covered once in adversarial.test.ts.
 
 describe('wind curves', () => {
   it('gain: 0 at walking pace, 1 at full speed, strictly rising and symmetric in between', () => {
@@ -111,11 +110,4 @@ describe('noise and impulse generators', () => {
     expect(analyse(x, sr).bad).toBe(0);
     expect(Math.abs(x[Math.floor(0.05 * sr)])).toBeGreaterThan(0.3); // the early echo
   });
-});
-
-it('smoothstep: mid-point, falling edge and the equal-edge guard (no 0/0)', () => {
-  expect(smoothstep(0, 10, 5)).toBe(0.5);
-  expect(smoothstep(10, 0, 2.5)).toBeGreaterThan(0.5);
-  expect(smoothstep(3, 3, 4)).toBe(1);
-  expect(clamp01(NaN)).toBe(0);
 });

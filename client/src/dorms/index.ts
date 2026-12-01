@@ -9,6 +9,7 @@
 //   floorInteractables(layout, floorIndex, owner)             exit / plaque / stairs / elevator (pure)
 //   listEnterableRooms(layout) -> DormRoomTarget[]            every room + a free standing spot (teleport targets)
 //   class DormInteriorScene implements GameScene              one floor at a time, floor switching, exit, plaque
+//   setDormDaylight(k)                                        time of day for every live dorm scene (0 night .. 1 day)
 //   FIXTURE_DORMS                                             5 representative dorms for tests / offline dev
 //   Everything else exported below (computeWalls, floorColliderBoxes, FURNITURE, roomWalkable, ...) is for
 //   tests and tooling; an integrator only needs the names listed above.
@@ -37,7 +38,11 @@
 //          onPlaque: (plaque) => showInfoCard(plaque),                 // optional; default is a toast (plaqueText)
 //          onFloorChanged: (i) => { game.state.floor = i + 1; },       // optional (state field owned by the core)
 //          pickFloor: (cur, floors) => openElevatorPicker(cur, floors) // optional UI; default = up one floor, wraps
+//          daylight: () => sky.daylight01(),                           // optional: 0 night .. 1 day, polled per frame
 //        });
+//      or, without deps.daylight, call setDormDaylight(k) (0 night .. 1 day) whenever the time of day changes
+//      (e.g. once a second): every live dorm scene follows it. Only intensities / colours / uniforms change,
+//      never the light count, so no shader recompiles. Night = dark windows, dim corridors, warm lamp-lit rooms.
 //        game.scenes.register(scene); game.scenes.switchTo(scene.id); activeDorm = scene;
 //        game.renderer.compile(scene.scene, game.camera);              // optional: avoids a first-frame shader hitch
 //        game.state.interior = building.id;
@@ -70,7 +75,7 @@ import type { FootprintHint } from './types.ts';
 export * from './types.ts';
 export { generateDormBuilding, HOUSING_LABEL, DORM_MIN_WIDTH, DORM_MAX_WIDTH } from './generate.ts';
 export { validateLayout, reachableRooms, buildRoomGraph, roomWalkable, roomKey, countDesks, countKind } from './validate.ts';
-export { computeWalls, floorColliderBoxes, furnitureRect, doorsOfRoom, doorInside } from './geom.ts';
+export { computeWalls, floorColliderBoxes, furnitureRect, doorsOfRoom, doorInside, doorBands } from './geom.ts';
 export type { ColliderBox, WallSeg } from './geom.ts';
 export { FURNITURE, isSolid, sleepsOf, desksOf } from './furnitureKinds.ts';
 export { floorInteractables, listEnterableRooms, floorLabel } from './interact.ts';
@@ -78,9 +83,15 @@ export type { DormInteractable, DormInteractData, DormRoomTarget } from './inter
 export { buildFloorCollider } from './collide.ts';
 export { buildDormFloor, disposeDormAssets } from './buildFloor.ts';
 export type { DormFloorBuild, BuildFloorOptions } from './buildFloor.ts';
-export { DormInteriorScene, plaqueText } from './scene.ts';
+export { DormInteriorScene, plaqueText, setDormDaylight } from './scene.ts';
 export type { DormSceneDeps, DormInteractionSink, DormFloorChoice } from './scene.ts';
 export { FIXTURE_DORMS } from './fixtures.ts';
+export { setDormVenueHook, dormVenueHook, venueSpots } from './venues.ts';
+export { FRONT_DESKS, FRONT_DESK_DORMS, LLC_BY_DORM, MAIL_CENTER_DORM, frontDeskFor } from './reslife.ts';
+export type { FrontDesk } from './reslife.ts';
+export { roomWindows, windowZone, WINDOW_ROOMS } from './geom.ts';
+export type { WindowSpan } from './geom.ts';
+export type { DormVenueHook, DormVenueRef, VenueSpot } from './venues.ts';
 
 /**
  * Width/depth of the smallest rectangle (over all edge directions) enclosing a building footprint.

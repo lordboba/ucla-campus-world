@@ -23,6 +23,6 @@ top = an.lz(b, an.A_GROUND + 14.1)
 eave = top - 1.0
 floors = an.floor_lines(b, an.A_GROUND + 14.1)
 # edges: 0 S, 1-4 angled east fronts (plaza), 5 N (walk), 6 W (Entrepreneurs' wall: skip)
-an.hall(b, P, floors, eave, skirt=0, parapet=1.0, skip=(6,), bay=4.4,
+an.hall(b, P, floors, eave, skirt=0, parapet=1.0, skip=(6,), court=False,
         ground={1: 'glass', 2: 'glass', 3: 'glass', 4: 'glass'})
 print(b.summary())

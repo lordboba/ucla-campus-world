@@ -1,0 +1,20 @@
+{
+ "chapter": "Phi Kappa Psi",
+ "letters": "ΦΚΨ",
+ "osm": "way/230058821",
+ "address": "613 Gayley Avenue (OSM; Wikidata Q123456224 assigns 613 Gayley to ATO - conflict)",
+ "facts": [
+  {
+   "text": "OSM way/230058821: addr 613 Gayley Avenue, start_date=2013, 23 units",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1950 yearbook photo shows a 'PHI PSI PRESENTS' banner hung on a house front with ΦΚΨ letters above (that earlier house, not the 2013 building).",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 361: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=361"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

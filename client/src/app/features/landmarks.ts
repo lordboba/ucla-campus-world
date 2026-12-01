@@ -288,7 +288,9 @@ export async function register(ctx: AppContext): Promise<void> {
         world.replacedBuildings.add(id);
         // the building's own prism (footprint x full height) gives way to the model's solids
         const ref = index.get(id);
-        if (ref !== undefined) for (const poly of scene.collider.polys) if (poly.ref === ref) { poly.bottom = -1e9; poly.top = -1e9; }
+        // (not the exterior layer's model solids: they share the building's ref for label sight lines only)
+        const [m0, m1] = scene.modelSolidPolys, polys = scene.collider.polys;
+        if (ref !== undefined) for (let i = 0; i < polys.length; i++) if (polys[i].ref === ref && (i < m0 || i >= m1)) { polys[i].bottom = -1e9; polys[i].top = -1e9; }
       }
     }
     // one provider per zone, reading the CURRENT models (a preset change swaps them; their surfaces are preset independent)

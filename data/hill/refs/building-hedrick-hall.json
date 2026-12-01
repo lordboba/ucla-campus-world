@@ -1,0 +1,105 @@
+{
+  "id": "hedrick-hall",
+  "name": "Hedrick Hall",
+  "hallType": "classic-hall",
+  "complex": "Hedrick Court",
+  "roomTypes": [
+    "classic-double",
+    "classic-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Hedrick Hall front desk",
+    "deskLocation": "ground floor of Hedrick Hall",
+    "note": "in building (ground floor) - serves Hedrick Hall, Hedrick Summit, Hitch Suites",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center (Delta Terrace); Wikipedia lists mailroom services on the ground floor of Hedrick Hall (likely outdated)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge",
+    "recreation facilities on ground floor",
+    "The Study at Hedrick (24h, up to 400 students)"
+  ],
+  "diningInBuilding": [
+    "The Study at Hedrick (takeout + 24h study lounge, adjacent to ground floor)"
+  ],
+  "livingLearningCommunities": [
+    "Creative Collective",
+    "First to Go"
+  ],
+  "reslifeCommunity": {
+    "community": "hedrick-hall",
+    "page": "https://reslife.ucla.edu/on-campus/hedrick-hall",
+    "estimate": false
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 8,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "250 De Neve Drive; Hedrick turnaround (vehicle loop) used for move-out loading; Hedrick Court",
+  "commons": null,
+  "appearance": "cream concrete frame with recessed window bays and projecting metal sun-shade louvers; blue-green glass curtain-wall tower where the wings meet (photo)",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Front desk and mailroom services and recreation facilities are on the ground floor of Hedrick Hall; The Study at Hedrick, a takeout option connected to a 24-hour study lounge, is adjacent to the ground floor; primarily houses 1st-year students.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Hedrick dining hall closed 2015-16 and was transformed into a late-night study lounge accommodating up to 400 students with coffee/snacks (\"Hedrick Study\", opened fall 2016).",
+      "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+      "estimate": false
+    },
+    {
+      "claim": "Hedrick Hall front desk is one of the four front desks.",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "The Study: WEPA B&W and colour printers; 24-hour study space.",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "LLCs in Hedrick Hall: Creative Collective; First to Go.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "The Hedrick turnaround is available first come first served for move-out loading.",
+      "source": "https://housing.ucla.edu/moving-out/on-campus-housing",
+      "estimate": false
+    },
+    {
+      "claim": "The Study interior photo: glass walls to trees, slate floor, wood coffered ceiling, branch chandelier, giant glass-and-driftwood table.",
+      "source": "https://commons.wikimedia.org/wiki/File:The_Study_at_Hedrick,_front_study_area,_UCLA_(August_2017).jpg",
+      "estimate": false
+    },
+    {
+      "claim": "Exterior photo: cream grid facade with metal sun-shade louvers and a glass curtain-wall tower.",
+      "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Hall_UCLA_2015.4.jpg",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "year opened",
+    "floors (estimate in dorms.json)",
+    "floor plan"
+  ]
+}

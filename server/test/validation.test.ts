@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LIMITS, RateLimiter, isTeleport, parseC2S, sanitizeChat, sanitizeColor, sanitizeName } from '../src/validation.ts';
+import { LIMITS, RateLimiter, isTeleport, parseC2S, sanitizeColor, sanitizeName } from '../src/validation.ts';
 
 test('sanitizeName: trims, strips control chars, bounds to 20, falls back', () => {
   assert.equal(sanitizeName('  Joe\u0000 \n Bruin  '), 'Joe Bruin');
@@ -17,13 +17,6 @@ test('sanitizeColor: only #rrggbb', () => {
   for (const bad of ['red', '#fff', '#12345g', '2774ae', '#2774ae00', null, 7, '#2774ae;x']) assert.equal(sanitizeColor(bad), null);
 });
 
-test('sanitizeChat: trims, max 200, rejects empty', () => {
-  assert.equal(sanitizeChat('  hi\tthere \n'), 'hi there');
-  assert.equal(sanitizeChat('a'.repeat(500))!.length, 200);
-  assert.equal(sanitizeChat('   \n '), null);
-  assert.equal(sanitizeChat({}), null);
-});
-
 const state = (o: object = {}) => JSON.stringify({ t: 'state', zone: 'ucla', interior: null, room: null, p: [1, 2, 3], yaw: 0.5, anim: 'walk', ...o });
 
 test('parseC2S: accepts every valid message type', () => {
@@ -33,7 +26,6 @@ test('parseC2S: accepts every valid message type', () => {
     ok: true,
     msg: { t: 'state', zone: 'ucla', interior: 'way/1', room: 'BOELTER-3400', p: [1, 2, 3], yaw: 0.5, anim: 'walk' },
   });
-  assert.deepEqual(parseC2S('{"t":"chat","text":" yo "}'), { ok: true, msg: { t: 'chat', text: 'yo' } });
   assert.deepEqual(parseC2S('{"t":"claim","classroomId":"MOORE-100"}'), { ok: true, msg: { t: 'claim', classroomId: 'MOORE-100' } });
   assert.deepEqual(parseC2S('{"t":"ping","ts":5}'), { ok: true, msg: { t: 'ping', ts: 5 } });
 });
@@ -64,7 +56,7 @@ test('parseC2S: rejects malformed input without throwing', () => {
     state({ p: [1e9, 0, 0] }), state({ yaw: 'a' }), state({ anim: 'fly' }), state({ interior: 5 }), state({ interior: '' }),
     state({ room: 'x'.repeat(65) }), state({ room: 'a\u0000b' }),
     '{"t":"state","zone":"ucla","interior":null,"room":null,"p":[1e999,0,0],"yaw":0,"anim":"idle"}',
-    '{"t":"chat"}', '{"t":"chat","text":"   "}', '{"t":"claim"}', '{"t":"claim","classroomId":""}', '{"t":"ping"}', '{"t":"ping","ts":"1"}',
+    '{"t":"chat","text":"hi"}', '{"t":"claim"}', '{"t":"claim","classroomId":""}', '{"t":"ping"}', '{"t":"ping","ts":"1"}',
   ];
   for (const raw of bad) {
     const r = parseC2S(raw);
@@ -74,7 +66,7 @@ test('parseC2S: rejects malformed input without throwing', () => {
 });
 
 test('parseC2S: enforces the 4 KB message limit', () => {
-  const r = parseC2S(JSON.stringify({ t: 'chat', text: 'a'.repeat(LIMITS.maxMessageBytes) }));
+  const r = parseC2S(JSON.stringify({ t: 'join', name: 'a'.repeat(LIMITS.maxMessageBytes), color: '' }));
   assert.deepEqual(r, { ok: false, error: 'message too large' });
 });
 

@@ -1,0 +1,10 @@
+{
+  "slug": "macdonald_medical_research_laboratory",
+  "name": "MacDonald Medical Research Laboratory",
+  "zone": "ucla",
+  "buildingId": "way/422876593",
+  "url": "models/macdonald_medical_research_laboratory.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 9938, "glb_mb": 1.19}
+}

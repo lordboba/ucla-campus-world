@@ -139,13 +139,15 @@ export class CollisionGrid implements Collider {
     return moved;
   }
 
-  segmentCast(ax: number, az: number, bx: number, bz: number, ay: number, by: number): number {
+  /** `ignoreRef`: solids added with this ref are skipped (a building never hides its own label). */
+  segmentCast(ax: number, az: number, bx: number, bz: number, ay: number, by: number, ignoreRef?: number): number {
     let best = 1;
     const minX = Math.min(ax, bx), maxX = Math.max(ax, bx), minZ = Math.min(az, bz), maxZ = Math.max(az, bz);
     const minY = Math.min(ay, by), maxY = Math.max(ay, by);
     const c = this.query(minX, minZ, maxX, maxZ);
     for (let i = 0; i < c.length; i++) {
       const poly = this.polys[c[i]];
+      if (poly.ref === ignoreRef) continue;
       // a hit needs a height strictly between bottom and top and a point inside both bounding boxes
       if (minY >= poly.top || maxY <= poly.bottom) continue;
       if (maxX < poly.minX || minX > poly.maxX || maxZ < poly.minZ || minZ > poly.maxZ) continue;

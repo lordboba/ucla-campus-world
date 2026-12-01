@@ -308,7 +308,7 @@ export function register(ctx: AppContext): void {
   loose.on('traversal:combo', (p) => { const n = num(p?.count, 0); if (n >= 2) play('grapple.combo', { note: n - 1 }); }); // count 0 = the chain ended
 
   // ---- UI ----------------------------------------------------------------------------------------------
-  game.bus.on('ui:panel', ({ reason, open }) => { if (!QUIET_PANELS.has(reason)) play(reason === 'chat' ? 'ui.tick' : open ? 'ui.open' : 'ui.close'); });
+  game.bus.on('ui:panel', ({ reason, open }) => { if (!QUIET_PANELS.has(reason)) play(open ? 'ui.open' : 'ui.close'); });
   game.bus.on('waypoint:changed', ({ waypoint }) => { if (waypoint && !waypoint.quest && !waypoint.rush) play('ui.confirm'); });
   game.bus.on('net:error', () => { play('ui.error'); });
   document.addEventListener('click', (ev) => {

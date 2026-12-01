@@ -93,3 +93,19 @@ export function playThrough(start: QuestInstance, t0: number, stepMs = 1000, max
   }
   return { instance, effects, steps, now };
 }
+
+export function deepFreeze<T>(o: T): T {
+  if (typeof o === 'object' && o !== null && !Object.isFrozen(o)) {
+    Object.freeze(o);
+    for (const v of Object.values(o as Record<string, unknown>)) deepFreeze(v);
+  }
+  return o;
+}
+/** Path of the first non-finite number inside `o`, or null. */
+export function allFinite(o: unknown, path = ''): string | null {
+  if (typeof o === 'number') return Number.isFinite(o) ? null : path;
+  if (typeof o === 'object' && o !== null) {
+    for (const [k, v] of Object.entries(o as Record<string, unknown>)) { const bad = allFinite(v, `${path}.${k}`); if (bad) return bad; }
+  }
+  return null;
+}

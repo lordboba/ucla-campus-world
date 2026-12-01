@@ -1,0 +1,129 @@
+{
+  "id": "cafe-1919",
+  "name": "Café 1919",
+  "aka": [
+    "Cafe 1919",
+    "MCMXIX"
+  ],
+  "building": "Delta Terrace (adjacent to the ground floor)",
+  "complex": "Sunset Village",
+  "address": "330 De Neve Drive, Los Angeles, CA 90095",
+  "onHill": true,
+  "dormIds": [
+    "sunset-village-delta-terrace",
+    "sunset-village-canyon-point",
+    "sunset-village-courtside"
+  ],
+  "style": "quick-service",
+  "concept": "Italian-inspired cafe: hot panini, individual pizzas (pizzette), salads, soft pretzels and artisanal gelato.",
+  "stations": [
+    {
+      "name": "Daily Specials",
+      "kinds": "specials"
+    },
+    {
+      "name": "Insalate",
+      "kinds": "salads"
+    },
+    {
+      "name": "Panini",
+      "kinds": "pressed sandwiches"
+    },
+    {
+      "name": "Pizzette",
+      "kinds": "small pizzas"
+    },
+    {
+      "name": "Dolci",
+      "kinds": "desserts"
+    },
+    {
+      "name": "Soft Baked Pretzel",
+      "kinds": "pretzels and dips"
+    },
+    {
+      "name": "Gelato",
+      "kinds": "gelato"
+    },
+    {
+      "name": "Toppings",
+      "kinds": "gelato toppings"
+    },
+    {
+      "name": "Sides",
+      "kinds": "sides"
+    }
+  ],
+  "stationsNote": "Menu categories, title-cased; also Salad Dressings, Pretzel Sauce.",
+  "seating": {
+    "description": "Outdoor courtyard patio (from official photo): wrought-iron bistro tables and chairs, brown market umbrellas printed \"MCMXIX\" / \"Café 1919\", string lights overhead, potted bougainvillea and Italian cypress.",
+    "capacity": null,
+    "patio": true,
+    "source": "https://dining.ucla.edu/cafe-1919/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": null,
+      "lunch": {
+        "open": "11:00",
+        "close": "15:00",
+        "text": "11:00 a.m. - 3:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": null,
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "Payment via Meal Plan, BruinCard EasyPay, Visitor BruinCard EasyPay, or credit card (photo ID required, name on card); no cash. Counter order, eat in or take out.",
+  "appearance": {
+    "interior": "Not photographed.",
+    "exterior": "Official photo: courtyard paved in grey concrete squares with red-brick banding, tan/peach stucco wall of Delta Terrace with tall narrow vertical dark windows and a perforated breeze-block screen, white stucco wing with square-hole block pattern, a dark-brown angled awning sign \"CAFE 1919\" over glass double doors at right.",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located in Delta Terrace, Italian-inspired menu",
+      "source": "https://dining.ucla.edu/cafe-1919/",
+      "estimate": false
+    },
+    {
+      "claim": "Payment methods incl. credit card, no cash",
+      "source": "https://dining.ucla.edu/cafe-1919/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours L 11-3, D 5-9; no breakfast",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Patio description from official photo",
+      "source": "https://dining.ucla.edu/cafe-1919/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "capacity",
+    "weekend hours",
+    "interior photo"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

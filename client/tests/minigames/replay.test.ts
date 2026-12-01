@@ -3,7 +3,10 @@ import {
   base64ToBytes, BestRunStore, BEST_RUN_KEY, bytesToBase64, decodeGhost, encodeGhost, formatDelta, formatRunTime, ghostCheckpointTimes, GhostRecorder, GHOST_LIMITS,
   medalFor, RunTimer, sampleGhost, startOwnGhostRace, startSharedGhostRace, type Checkpoint3, type GhostFrame,
 } from '../../../shared/replay.ts';
+import { minPlausibleMs, mulberry32, validateRun, type TrialCourse } from '../../../shared/minigames.ts';
 import { MemoryStore } from './_data.ts';
+
+const finite = (...v: number[]): boolean => v.every(Number.isFinite);
 
 /** A lively one-minute run: swinging arcs at up to ~35 m/s with grapple anchors changing every 2 s. */
 function run(seconds: number, hz = 10): GhostFrame[] {
@@ -177,5 +180,120 @@ describe('BestRunStore + race flows', () => {
     expect(shared.splits[0]).toBe(0);
     expect(shared.splits[1]).toBeGreaterThan(4500);
     expect(startSharedGhostRace('garbage', 'x', cps)).toBeNull();
+  });
+});
+
+describe('ghosts from the network and odd recordings', () => {
+  const frames = (n: number, f: (i: number) => [number, number, number]): GhostFrame[] => Array.from({ length: n }, (_, i) => ({ pos: f(i), yaw: i * 0.1, anim: 'run' }));
+  it('fuzzed / hostile / truncated / oversized / wrong-version strings never throw and never decode to NaN', () => {
+    const rng = mulberry32(4);
+    const good = encodeGhost(frames(50, (i) => [i, 2, -i]), 5000);
+    const bytes = base64ToBytes(good)!;
+    for (let i = 0; i < 600; i++) {
+      const b = bytes.slice(0, Math.max(0, Math.floor(rng() * (bytes.length + 8)) - 4 + (rng() < 0.5 ? bytes.length : 0)));
+      for (let k = 0; k < 4; k++) if (b.length) b[Math.floor(rng() * b.length)] = Math.floor(rng() * 256);
+      const g = decodeGhost(bytesToBase64(b));
+      if (!g) continue;
+      expect(g.count).toBeLessThanOrEqual(6000);
+      for (let s = 0; s < g.count; s++) expect(finite(g.x[s]!, g.y[s]!, g.z[s]!, g.yaw[s]!)).toBe(true);
+      const pose = sampleGhost(g, rng() * 1e7 - 1e3);
+      expect(finite(...pose.pos, pose.yaw)).toBe(true);
+    }
+    const wrongVersion = bytes.slice(); wrongVersion[1] = 50;                       // 'G2': a format this build does not read
+    for (const junk of [null, 5, {}, '', '====', 'G1', 'A'.repeat(GHOST_LIMITS.maxBase64 + 4), good + 'AAAA', good.slice(4), good.slice(0, -8), `H${good.slice(1)}`, bytesToBase64(wrongVersion), 'ÿÿÿÿ']) {
+      expect(decodeGhost(junk)).toBeNull();
+    }
+    // a header that claims far more samples than it carries (6000 = the cap; 2^32-1 must be refused before anything is allocated)
+    for (const n of [6000, 0xffffffff]) { const lie = bytes.slice(0, 24); new DataView(lie.buffer).setUint32(4, n, true); expect(decodeGhost(bytesToBase64(lie))).toBeNull(); }
+  });
+  it('edge-case ghosts: huge jumps stay closed-loop; empty and single-sample ghosts decode, sample and time', () => {
+    const g = decodeGhost(encodeGhost(frames(40, (i) => [i % 2 ? 5000 : -5000, i * 3, 20_000 + i]), 4000))!;
+    expect(g.count).toBe(40);
+    // +-655 m per sample is the most a delta can carry: the decoder lags but must converge when the run settles
+    const s = decodeGhost(encodeGhost(frames(60, (i) => (i < 5 ? [0, 0, 0] : [3000, 10, -3000])), 6000))!;
+    expect(Math.abs(s.x[59]! - 3000)).toBeLessThan(0.03); expect(Math.abs(s.z[59]! + 3000)).toBeLessThan(0.03);
+    const empty = decodeGhost(encodeGhost([], 0))!;
+    expect(empty.count).toBe(0);
+    expect(sampleGhost(empty, 100).done).toBe(true);
+    expect(ghostCheckpointTimes(empty, [{ pos: [0, 0, 0], radius: 5 }])).toEqual([]);
+    const one = decodeGhost(encodeGhost(frames(1, () => [1, 2, 3]), 0))!;
+    const pose = sampleGhost(one, 1e9);
+    expect(pose.pos[0]).toBeCloseTo(1, 1); expect(pose.done).toBe(true);
+    expect(ghostCheckpointTimes(one, [{ pos: [1, 2, 3], radius: 1 }, { pos: [1, 2, 3], radius: 1 }])).toEqual([0, 0]);
+  });
+  it('recorder: junk frames, time going backwards, a long stall, overflow', () => {
+    const r = new GhostRecorder();
+    r.push(NaN, { pos: [0, 0, 0], yaw: 0 });
+    r.push(-5, { pos: [0, 0, 0], yaw: 0 });
+    r.push(0, { pos: [NaN, 0, 0], yaw: 0 });
+    expect(r.count).toBe(0);
+    expect(decodeGhost(r.finish())!.count).toBe(0);
+    r.push(0, { pos: [0, 0, 0], yaw: NaN, anim: 'not-an-anim', grapple: [NaN, 0, 0] });
+    r.push(500, { pos: [5, 0, 0], yaw: 0 });
+    r.push(200, { pos: [99, 99, 99], yaw: 0 });            // backwards: ignored
+    r.push(30_000, { pos: [10, 0, 0], yaw: 0 });           // tab was hidden for half a minute
+    const g = decodeGhost(r.finish())!;
+    expect(g.count).toBe(301);
+    expect(g.x[5]!).toBeCloseTo(5, 1); expect(g.x[300]!).toBeCloseTo(10, 1);
+    for (let i = 0; i < g.count; i++) expect(Math.abs(g.x[i]!)).toBeLessThan(11);
+    const big = new GhostRecorder();
+    big.push(0, { pos: [0, 0, 0], yaw: 0 }); big.push(1e9, { pos: [1, 0, 0], yaw: 0 });
+    expect(big.full).toBe(true);
+    expect(decodeGhost(big.finish())!.count).toBe(6000);
+  });
+  it('RunTimer: several gates in one frame, no double finish, backwards does not count', () => {
+    const cps = [{ pos: [0, 0, 0] as [number, number, number], radius: 2 }, { pos: [10, 0, 0] as [number, number, number], radius: 2 }, { pos: [20, 0, 0] as [number, number, number], radius: 2 }];
+    const t = new RunTimer(cps, [0, 900, 2100]);
+    t.update([-50, 0, 0], 0);
+    const hits = t.update([50, 0, 0], 1000);             // sweeps through all three in one frame
+    expect(hits.map((h) => h.index)).toEqual([0, 1, 2]);
+    expect(t.finished).toBe(true);
+    expect(t.finishedMs).toBe(200);
+    expect(hits[2]!.delta).toBe(200 - 2100);
+    expect(t.update([0, 0, 0], 2000)).toEqual([]);
+    expect(t.elapsed(99_999)).toBe(200);
+    // going backwards through the gates in one sweep must NOT count
+    const back = new RunTimer(cps);
+    back.update([50, 0, 0], 0);
+    expect(back.update([-50, 0, 0], 1000).map((h) => h.index)).toEqual([0]);
+  });
+});
+
+describe('run validation (server side)', () => {
+  const course: TrialCourse = {
+    id: 'c', name: 'c', zone: 'ucla', lengthM: 300, medals: { goldMs: 20_000, silverMs: 30_000, bronzeMs: 40_000 },
+    checkpoints: [0, 100, 200, 300].map((x) => ({ pos: [x, 20, 0] as [number, number, number], radius: 5 })),
+  };
+  const ghostAt = (speed: number, opts: { skip?: boolean; wait?: number } = {}): { ms: number; ghost: string } => {
+    const fr: GhostFrame[] = [];
+    const wait = opts.wait ?? 0;
+    for (let i = 0; ; i++) {
+      const x = Math.max(0, (i - wait) / 10) * speed;
+      // the "skip" run swerves 30 m wide of the third ring (smoothly: no speed or teleport flag)
+      fr.push({ pos: [x, 20, opts.skip && x > 100 ? 30 * Math.sin((Math.PI * (x - 100)) / 200) : 0], yaw: 0, anim: 'swing' });
+      if (x >= 300) break;
+    }
+    const g = decodeGhost(encodeGhost(fr, 0))!;
+    const t = ghostCheckpointTimes(g, course.checkpoints);
+    const ms = t.length === 4 ? t[3]! - t[0]! : Math.round(((fr.length - 1 - wait) * 100));
+    return { ms, ghost: encodeGhost(fr, ms) };
+  };
+  it('accepts honest speeds up to the limit (also after waiting in the start gate), rejects anything faster or a ring missed', () => {
+    expect(validateRun(course, ghostAt(20))).toBeNull();
+    expect(validateRun(course, ghostAt(37))).toBeNull();
+    // waiting INSIDE the start gate: the clock of RunTimer starts on first contact, so does the ghost check
+    expect(validateRun(course, ghostAt(20, { wait: 30 }))).toBeNull();
+    expect(validateRun(course, ghostAt(60))).not.toBeNull();
+    expect(validateRun(course, ghostAt(120))).not.toBeNull();
+    expect(validateRun(course, { ms: minPlausibleMs(course) - 1 })).toBe('faster than possible');
+    // a slow run whose ghost teleports 100 m between two samples (the total time alone looks honest)
+    const jump: GhostFrame[] = [];
+    for (let i = 0; i <= 200; i++) jump.push({ pos: [i * 0.5, 20, 0], yaw: 0, anim: 'run' });
+    for (let i = 0; i <= 200; i++) jump.push({ pos: [200 + i * 0.5, 20, 0], yaw: 0, anim: 'run' });
+    expect(validateRun(course, { ms: 40_000, ghost: encodeGhost(jump, 40_000) })).toBe('ghost moves faster than possible');
+    expect(validateRun(course, ghostAt(20, { skip: true }))).toMatch(/misses checkpoint 3/);
+    // courses without a start and a finish gate accept nothing
+    expect(validateRun({ ...course, checkpoints: [] }, { ms: 5000 })).not.toBeNull();
+    expect(validateRun({ ...course, checkpoints: course.checkpoints.slice(0, 1) }, { ms: 5000 })).not.toBeNull();
   });
 });

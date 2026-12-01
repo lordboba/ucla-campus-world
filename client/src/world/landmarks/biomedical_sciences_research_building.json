@@ -1,0 +1,10 @@
+{
+  "slug": "biomedical_sciences_research_building",
+  "name": "Orthopaedic Hospital Research Center",
+  "zone": "ucla",
+  "buildingId": "way/422876610",
+  "url": "models/biomedical_sciences_research_building.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 12398, "glb_mb": 1.4}
+}

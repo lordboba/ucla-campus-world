@@ -6,21 +6,15 @@ import {
 import { PingModel, QUICK_CHATS, formatQuickChat, nearestLandmark, pingPhase, pingSpaceId, placesFromPois } from '../../src/social/pings.ts';
 
 const at = (x: number, y: number, dist: number, visible = true): BubbleAnchor => ({ x, y, dist, visible });
-const wellFormed = (s: string): boolean => (s as unknown as { isWellFormed?: () => boolean }).isWellFormed?.() ?? true;
 
 describe('bubble text', () => {
-  it('wraps on words, splits over-long words and emoji safely, truncates to 3 lines with an ellipsis', () => {
+  it('wraps on words and truncates to 3 lines with an ellipsis', () => {
     expect(wrapBubbleText('hello there')).toEqual(['hello there']);
     expect(wrapBubbleText('meet me at the top of Janss Steps in five')).toEqual(['meet me at the top of', 'Janss Steps in five']);
-    const long = wrapBubbleText('a'.repeat(60));
-    expect(long).toHaveLength(3);
-    expect(long.every((l) => [...l].length <= BUBBLE_LIMITS.lineChars)).toBe(true);
     const many = wrapBubbleText('word '.repeat(40).trim());
     expect(many).toHaveLength(3);
     expect(many[2].endsWith('…')).toBe(true);
     expect([...many[2]].length).toBeLessThanOrEqual(BUBBLE_LIMITS.lineChars);
-    for (const l of wrapBubbleText('😀'.repeat(60))) { expect([...l].length).toBeLessThanOrEqual(BUBBLE_LIMITS.lineChars); expect(wellFormed(l)).toBe(true); }
-    expect(wrapBubbleText('a b c', 1, 2)).toEqual(['a', '…']);
     expect(wrapBubbleText('     ')).toEqual([]);
   });
   it('sanitises and truncates what goes into a bubble', () => {

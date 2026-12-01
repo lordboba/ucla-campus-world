@@ -1,0 +1,6 @@
+[
+ {"name":"10-preview-left-only-44631299","stair":"way/44631299","preview":{"handrail":"no","handrail:left":"yes"}},
+ {"name":"11-preview-right-only-44631299","stair":"way/44631299","preview":{"handrail":"no","handrail:right":"yes"}},
+ {"name":"12-preview-wide-centre-44631299","stair":"way/44631299","preview":{"width":"6"}},
+ {"name":"13-laptop-midrail-76434961","stair":"way/76434961","preview":null,"dist":8}
+]

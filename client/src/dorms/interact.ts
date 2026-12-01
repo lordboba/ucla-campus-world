@@ -3,11 +3,12 @@
 
 import type { DormLayout, DormRoomKind } from './types.ts';
 import { doorInside } from './geom.ts';
+import { venueSpots } from './venues.ts';
 
 /** Structurally compatible with player/interaction.ts `Interactable`. */
 export interface DormInteractable {
   id: string;
-  kind: 'dorm:exit' | 'dorm:plaque' | 'dorm:stairs' | 'dorm:elevator';
+  kind: 'dorm:exit' | 'dorm:plaque' | 'dorm:stairs' | 'dorm:elevator' | 'dorm:venue';
   x: number; z: number;
   radius: number;
   prompt: string;
@@ -18,7 +19,8 @@ export type DormInteractData =
   | { type: 'exit'; dormId: string }
   | { type: 'plaque'; dormId: string }
   | { type: 'stairs'; dormId: string; connectorId: string; toFloor: number }
-  | { type: 'elevator'; dormId: string; connectorId: string; floors: number };
+  | { type: 'elevator'; dormId: string; connectorId: string; floors: number }
+  | { type: 'venue'; dormId: string; venueId: string; name: string };
 
 export function floorLabel(index: number): string { return index === 0 ? 'ground floor' : `floor ${index + 1}`; }
 
@@ -37,6 +39,9 @@ export function floorInteractables(layout: DormLayout, floorIndex: number, owner
   }
   if (floorIndex === layout.plaque.floor) {
     out.push({ id: `${base}:plaque`, kind: 'dorm:plaque', x: layout.plaque.x, z: layout.plaque.z, radius: 1.1, prompt: `Read the plaque`, owner, data: { type: 'plaque', dormId: layout.dormId } });
+  }
+  if (floorIndex === 0) {
+    for (const v of venueSpots(layout)) out.push({ id: `${base}:venue:${v.venue.id}`, kind: 'dorm:venue', x: v.sx, z: v.sz, radius: 1.4, prompt: `Enter ${v.venue.name}`, owner, data: { type: 'venue', dormId: layout.dormId, venueId: v.venue.id, name: v.venue.name } });
   }
   const n = layout.floors.length;
   for (const c of fl.connectors) {

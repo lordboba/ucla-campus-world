@@ -125,19 +125,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   out.phoneMap.closed = await ph.evaluate(() => document.getElementById('fullmap').classList.contains('hidden'));
   await ph.context().close();
 
-  // 8. phone landscape: chat must not overlap the HUD buttons
-  const pl = await open('Land', { viewport: { width: 844, height: 390 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
-  await waitFor(async () => (await pl.locator('#chat-log').innerText()).length > 0, 8000);
-  await sleep(500);
-  out.landscape = await pl.evaluate(() => {
-    const R = (e) => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)]; };
-    const hit = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
-    const chat = R(document.querySelector('.chat')), btns = R(document.querySelector('.hud-buttons')), stick = R(document.querySelector('.touch-stick')), tb = R(document.querySelector('.touch-buttons')), hud = R(document.querySelector('.hud-left'));
-    return { chat, btns, stick, touchButtons: tb, hud, chatText: document.getElementById('chat-log').innerText, overlapButtons: hit(chat, btns), overlapHud: hit(chat, hud), overlapStick: hit(chat, stick), overlapTouchButtons: hit(chat, tb) };
-  });
-  await pl.screenshot({ path: path.join(SHOTS, 'phone-landscape.png') });
-  await pl.context().close();
-
   out.errors = errors;
   console.log(JSON.stringify(out, null, 1));
   await browser.close();

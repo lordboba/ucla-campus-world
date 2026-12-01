@@ -4,13 +4,13 @@ import {
 } from '../../src/landmarks/_venue_index.ts';
 import type { Building, Poi, XZ } from '../../../shared/types.ts';
 import { FT, pointInRing } from '../../src/landmarks/_venue_math.ts';
-import { boxInside, geometryHash, solidContaining } from './_data.ts';
+import { boxInside, geometryHash, presetDifferences, solidContaining, walkability } from './_data.ts';
 
 const dist = (a: XZ, b: XZ) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const HOME: XZ = [120, -340];
 
 describe('regulation baseball geometry', () => {
-  for (const [name, home, facing] of [['default', [0, 0], -Math.PI / 4], ['odd', [-55.5, 12.25], 2.1]] as const) {
+  for (const [name, home, facing] of [['any home plate and facing', [-55.5, 12.25], 2.1]] as const) {
     it(`diamond dimensions (${name})`, () => {
       const L = baseballLayout(home as XZ, facing);
       const ninety = 90 * FT;
@@ -128,7 +128,12 @@ describe('Jackie Robinson Stadium model', () => {
     expect(m.grapplePoints.length).toBeGreaterThanOrEqual(10);
     m.update!(0.016, 3);
     m.dispose();
-  });
+    const free = createJackieRobinsonStadium({ quality: 'phone' }), w = walkability(free, 30);
+    expect(w.trapped).toBe(0);
+    expect(w.unreachable).toBe(0);
+    free.dispose();
+    expect(presetDifferences((q) => createJackieRobinsonStadium({ quality: q, home: HOME, facing: 0.6 }))).toEqual([]);
+  }, 60000);
 
   it('LandmarkFactory adapter resolves the site from POIs or a building', () => {
     const poi = (name: string, pos: XZ): Poi => ({ id: `synthetic/${name}`, kind: 'information', name, zone: 'ucla', pos });

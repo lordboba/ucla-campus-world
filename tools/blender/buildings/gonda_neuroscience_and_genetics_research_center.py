@@ -76,4 +76,5 @@ mk.canopy(b.B, fr_e, u_door - 6.0, u_door + 6.0, 4.4, 3.0, mat='precast', posts=
 c = fr_e.P(u_door, 0, 5.0)
 mk.plaza(b, mk.orect(c.x, c.y, 16.0, 10.0, 97))
 
+mk.passages(b)
 print(b.summary())

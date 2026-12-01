@@ -3,7 +3,9 @@ import { Almanac, ALMANAC_STORAGE_KEY, GentleHint, migrateAlmanacData, type Alma
 import { poiStampCategory, StampCatalog } from '../../src/facts/catalog.ts';
 import { FactIndex } from '../../src/facts/factIndex.ts';
 import { FIXTURE_FACTS } from '../../src/facts/fixture.ts';
-import { buildLandmarks } from '../../src/facts/landmarks.ts';
+import type { FactFile } from '../../../shared/types.ts';
+import * as questStamps from '../../../shared/quests/stamps.ts';
+import { buildLandmarks, landmarksFromStampKeys } from '../../src/facts/landmarks.ts';
 import { parseStampKey, STAMP_CATEGORIES, stampKey } from '../../src/facts/types.ts';
 import { MemoryStorage, worldFiles } from './_data.ts';
 
@@ -328,5 +330,70 @@ describe('Almanac: persistence', () => {
     s.failWrites = false;
     expect(a.save()).toBe(true);
     expect(a.lastStorageError).toBeNull();
+  });
+});
+
+describe('half-written data files, the shared stamp vocabulary and hostile storage', () => {
+  it('the catalog tolerates half-written files and only counts facts that can be found in the world', () => {
+    const facts = {
+      places: [FIXTURE_FACTS.places[0], null],
+      facts: [FIXTURE_FACTS.facts[0], FIXTURE_FACTS.facts[0], { ...FIXTURE_FACTS.facts[0], id: 'orphan', placeId: 'nowhere' }, { id: 7 }, null],
+    } as unknown as FactFile;
+    const catalog = new StampCatalog({
+      facts,
+      zones: [{ id: 'ucla', buildings: [null, { id: 'way/1', name: 'A', centroid: [0, 0] }, { id: 'way/1#1', name: 'A wing', kind: 'part' }, { id: 'way/2' }] as never }, null as never],
+      classrooms: { classrooms: [null, { id: 'C-1', buildingName: 'A', room: '1', osmBuildingId: 'way/1' }, { id: 'C-2', buildingName: 'Far', room: '2', offCampusId: 'x' },
+        { id: 'C-3', buildingName: 'Gone', room: '3', osmBuildingId: 'way/404' }] } as never,
+      dorms: { dorms: [null, { id: 'd', name: 'D', inZone: true, osmBuildingIds: ['way/1'] }, { id: 'e', name: 'E', inZone: true, osmBuildingIds: ['way/404'] }, { id: 'f', name: 'F', inZone: false, osmBuildingIds: ['way/1'] }] } as never,
+      pois: { pois: [null, { id: 'p', kind: 'library', name: 7 }, { id: 'q', kind: 'library', name: 'Q', zone: 'ucla', pos: [0, 0] }] } as never,
+      tunnels: { stamps: [null, { id: 's', name: 'S', nodeId: 'n' }] } as never,
+    });
+    expect(catalog.total('fact')).toBe(1); // the orphan can never be discovered, so it must not count
+    expect(catalog.total('building')).toBe(1);
+    expect(catalog.total('classroom')).toBe(1);
+    expect(catalog.total('dorm')).toBe(1);
+    expect(catalog.total('library')).toBe(1);
+    expect(catalog.total('tunnel')).toBe(1);
+    expect(() => new StampCatalog({ facts: {} as never })).not.toThrow();
+    expect(() => buildLandmarks({ facts: {} as never, pois: { pois: [null] } as never, zones: [null as never] })).not.toThrow();
+    // 100 % is reachable: discovering every indexed fact completes the fact category
+    const idx = new FactIndex(facts), almanac = new Almanac();
+    for (const f of idx.facts) almanac.discoverFact(f.id);
+    expect(almanac.progress(new StampCatalog({ facts })).percent).toBe(100);
+  });
+
+  it('uses the same categories and key format', () => {
+    expect([...STAMP_CATEGORIES]).toEqual([...questStamps.STAMP_CATEGORIES]);
+    for (const c of STAMP_CATEGORIES) {
+      for (const id of ['way/1', 'stamp/steam-junction', 'a:b:c', 'BOELTER-3420']) {
+        expect(stampKey(c, id)).toBe(questStamps.stampKey(c, id));
+        expect(parseStampKey(stampKey(c, id))).toEqual(questStamps.parseStampKey(questStamps.stampKey(c, id)));
+      }
+    }
+    expect(parseStampKey('bogus:1')).toBeNull();
+    expect(parseStampKey(':1')).toBeNull();
+    expect(parseStampKey('fact')).toBeNull();
+  });
+
+  it('landmarksFromStampKeys skips unknown keys and duplicates', () => {
+    const refs = [{ id: 'a', name: 'A', zone: 'ucla' as const, pos: [1, 2] as [number, number] }];
+    const pois = { pois: [{ id: 'node/9', name: 'Nine', zone: 'ucla', pos: [3, 4], kind: 'artwork' }, null] } as never;
+    expect(landmarksFromStampKeys(['landmark:a', 'landmark:node/9', 'landmark:zzz', 'landmark:a', 'a', ''], refs, pois).map((l) => l.id)).toEqual(['a', 'node/9']);
+    expect(landmarksFromStampKeys([], refs)).toEqual([]);
+  });
+
+  it('ignores hostile keys, non-numeric and negative timestamps, and oversized ids', () => {
+    const raw = JSON.parse('{"v":2,"facts":{"__proto__":5,"constructor":1,"ok":-3,"fine":12,"":1},"stamps":{"fact:x":1,"bogus:1":1,"building:way/1":"soon","tunnel:t":7},"updatedAt":"x"}') as unknown;
+    const m = migrateAlmanacData(raw, 99)!;
+    expect(m.data.facts.fine).toBe(12);
+    expect(m.data.facts.ok).toBe(99);
+    expect(Object.keys(m.data.stamps).sort()).toEqual(['building:way/1', 'tunnel:t']);
+    expect(m.data.stamps['building:way/1']).toBe(99);
+    expect(m.data.updatedAt).toBe(99);
+    expect(({} as Record<string, unknown>).fine).toBeUndefined(); // no prototype pollution
+    const a = new Almanac();
+    expect(a.importJSON(JSON.stringify({ v: 2, facts: { ['x'.repeat(201)]: 1 }, stamps: {} }))).toBe(0);
+    for (const junk of ['', 'null', '42', '"str"', '{}', '{"v":2}', '{"v":"2","facts":{}}', '[1,2']) expect(a.importJSON(junk), junk).toBe(-1);
+    expect(a.factCount).toBe(0);
   });
 });

@@ -1,0 +1,20 @@
+{
+ "chapter": "Alpha Chi Omega",
+ "letters": "ΑΧΩ",
+ "osm": "way/422245394",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/422245394: start_date=1930",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Alpha Psi chapter installed 1926 (1938 yearbook).",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 396: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=396"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

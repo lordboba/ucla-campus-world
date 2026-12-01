@@ -11,7 +11,7 @@ is one bus ride away (board at any campus bus stop).
   (1,095 on campus, 1 at the off-campus Clark Library); 190 with a real photo and equipment list, 726 with a
   published capacity
 * a second zone, **Rose Bowl**, with the stadium modelled as a walkable bowl (tiers, field, tunnels, scoreboard)
-* multiplayer over WebSocket: avatars, chat, and the optional **Class Rush** race to a random classroom
+* multiplayer over WebSocket: avatars and the optional **Class Rush** race to a random classroom
 
 ### Which buildings can be entered
 
@@ -57,7 +57,7 @@ Without a reachable server the game still works single-player, including an offl
 
 **Real time, real weather.** The sky always shows the real Los Angeles time (sun and moon from the clock,
 synchronised with the server) and the real weather: the server polls the US National Weather Service
-(`api.weather.gov`, public domain, no key) every 10 minutes per zone and sends it to all players; the HUD shows
+(`api.weather.gov`, public domain, no key) every 10 minutes per zone and sends it to all players; the Esc menu shows
 the LA clock and the current conditions. There is no in-game control for either. Server environment:
 
     WEATHER=off             # no live fetching (clients see clear skies); the unit tests never touch the network
@@ -91,10 +91,8 @@ choice is saved. First start picks a preset from the device. URL overrides: `?q=
 | F | Floor selector (inside a building) |
 | P | Photo and info viewer (inside a classroom) |
 | R | Join / leave Class Rush |
-| J | Quest board (all quests are optional; also the "Quests" HUD button and the notice boards in the world) |
+| J | Quest board (all quests are optional; also "Quest Board" in the Esc menu and the notice boards in the world) |
 | Tab (hold) | Scoreboard |
-| Enter | Chat |
-| F3 | FPS counter |
 | Esc | Menu (controls help, settings: mouse sensitivity, draw distance, graphics quality); always frees the mouse |
 
 Touch devices get an on-screen stick, look-by-drag and Run / Jump / Map / Use buttons.
@@ -105,11 +103,11 @@ the stadium takes you back to the stop you boarded at.
 
 **Class Rush.** Opt in with R, from the menu or from its card on the quest board (one switch, three places).
 The server picks a classroom for the players who opted in; a banner shows building, room and countdown, and a
-waypoint (3D beacon, compass, distance, then "go to floor N, room X" indoors) leads there. Entering the room
+waypoint (3D beacon, guide bar with distance, then "go to floor N, room X" indoors) leads there. Entering the room
 claims it automatically: first player 100 points, later arrivals 25. Players who have not opted in receive
 nothing about the rounds.
 
-**Quests (all opt-in).** Free roam is the default: until you open the quest board (J, the "Quests" button, or a
+**Quests (all opt-in).** Free roam is the default: until you open the quest board (J, "Quest Board" in the Esc menu, or a
 wooden notice board at Bruin Plaza, De Neve Plaza, the Court of Sciences or the Rose Bowl shuttle stop) nothing
 quest-related is on screen. Every quest can be dropped at any moment with no penalty (and picked back up with
 Undo for 8 s), nothing in the world is locked behind progress, and rewards are cosmetic only: titles over your
@@ -138,7 +136,7 @@ with two browsers against a running server.
 
 | Data | Source | Licence / terms |
 | --- | --- | --- |
-| Buildings, roads, paths, areas, trees, bus stops, routes | OpenStreetMap public API (api.openstreetmap.org) | © OpenStreetMap contributors, Open Database License (ODbL) 1.0. Attribution is shown in game. |
+| Buildings, roads, paths, areas, trees, bus stops, routes | OpenStreetMap public API (api.openstreetmap.org) | © OpenStreetMap contributors, Open Database License (ODbL) 1.0. Credited on the game's credits page (`client/public/credits.html`). |
 | Classroom inventory, building list, Schedule of Classes room grid | registrar.ucla.edu, sa.ucla.edu (public pages) | © The Regents of the University of California. Not covered by this repository's licence. |
 | Classroom capacity, type, equipment and photos | dts.ucla.edu classroom pages (public pages) | © The Regents of the University of California. Not covered by this repository's licence. |
 | Terrain elevation | U.S. Geological Survey, 3D Elevation Program (3DEP) | Public domain (U.S. Government work). |
@@ -177,7 +175,7 @@ set `NODE_USE_ENV_PROXY=1` so Node's fetch honours an HTTPS proxy.
 
     shared/types.ts   data-file and network contracts (Zone, Building, Classroom, PlayerState, C2S / S2C)
     tools/            Node data pipeline (OSM -> Zone JSON, registrar/DTS -> classrooms + photos)
-    server/           Node + ws: static files from client/dist, /ws protocol, 10 Hz snapshots, chat, Class Rush
+    server/           Node + ws: static files from client/dist, /ws protocol, 10 Hz snapshots, Class Rush
     client/           Vite + TypeScript + three.js (bundled from npm, no CDN, procedural textures)
 
 Client modules (`client/src`):

@@ -1,0 +1,13 @@
+{
+  "slug": "zeta_beta_tau",
+  "name": "Zeta Beta Theta",
+  "zone": "ucla",
+  "buildingId": "way/230058828",
+  "url": "models/zeta_beta_tau.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": -494.6, "x1": -492.8, "z0": 359.23, "z1": 361.35, "axis": "x", "a0": -493.15, "a1": -494.25, "h0": 0.7, "h1": 0.7},
+    {"x0": -495.78, "x1": -493.9, "z0": 358.73, "z1": 360.88, "axis": "x", "a0": -494.25, "a1": -495.43, "h0": 0.7, "h1": 0.1}
+  ],
+  "stats": {"triangles": 4753, "glb_mb": 0.57}
+}

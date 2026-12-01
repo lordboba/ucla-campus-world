@@ -18,7 +18,7 @@ export interface KickMeter {
 export const KICK_METER = { aimPeriodMs: 2100, powerPeriodMs: 1700, anglePeriodMs: 1900, minSpeed: 0.7 } as const;
 
 /** Ping-pong 0 -> 1 -> 0 with the given period; starts at 0. Non-finite input => 0. */
-export function pingPong(elapsedMs: number, periodMs: number): number {
+function pingPong(elapsedMs: number, periodMs: number): number {
   if (!Number.isFinite(elapsedMs) || !(periodMs > 0)) return 0;
   const u = (((elapsedMs % periodMs) + periodMs) % periodMs) / periodMs;
   return u < 0.5 ? u * 2 : 2 - u * 2;

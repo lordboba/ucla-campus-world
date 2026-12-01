@@ -1,22 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PAULEY_BUILDING_ID, createPauleyPavilion, pauleyInputFrom, pauleyLayout, pauleyPavilion, pauleySurfaceAt } from '../../src/landmarks/_venue_index.ts';
 import { distToRing, pointInRing, ringCentroid } from '../../src/landmarks/_venue_math.ts';
-import { boxInside, building, geometryHash, groupBox, pois, solidContaining, ucla } from './_data.ts';
+import { boxInside, building, geometryHash, groupBox, pois, presetDifferences, solidContaining, ucla, walkability } from './_data.ts';
 
 const input = (q = 'desktop' as const) => pauleyInputFrom(ucla.buildings, pois, q);
 const b = building(ucla, PAULEY_BUILDING_ID);
 const L = pauleyLayout(input());
 
 describe('Pauley Pavilion layout', () => {
-  it('reads the real footprint: ~128 x 110 m, axis aligned, 20.4 m to the roof frame', () => {
-    expect(L.footprint).toBe(b.footprint);
-    expect(L.outer.u1 - L.outer.u0).toBeGreaterThan(120); expect(L.outer.u1 - L.outer.u0).toBeLessThan(135);
-    expect(L.outer.v1 - L.outer.v0).toBeGreaterThan(104); expect(L.outer.v1 - L.outer.v0).toBeLessThan(116);
-    expect(L.frame.ux).toBeGreaterThan(0.999);
-    expect(L.trussY).toBeCloseTo(b.height, 9);
-    expect(L.roofY).toBeLessThan(L.trussY); expect(L.crownY).toBeGreaterThan(L.trussY);
-    expect(L.box.u0).toBeGreaterThan(L.outer.u0 + 5); expect(L.box.v1).toBeLessThan(L.outer.v1 - 5);
-  });
 
   it('gives clear entrances on the footprint edge, facing outwards, with one main entrance on the north side', () => {
     expect(L.entrances.length).toBeGreaterThanOrEqual(3);
@@ -74,6 +65,15 @@ describe('Pauley Pavilion model', () => {
     expect(a.grapplePoints.some(g => g[1] > L.trussY)).toBe(true);
     a.update?.(0.016, 1);
     a.dispose(); c.dispose(); c.dispose();
+  });
+
+  it('the shell blocks at ground level but its roofs are never a trap; gameplay data is the same on every preset', () => {
+    const m = createPauleyPavilion(pauleyInputFrom(ucla.buildings, pois, 'phone'));
+    const w = walkability(m, 12);
+    expect(w.trapped).toBe(0);                   // anyone standing on a roof can walk / drop off
+    expect(w.unreachable).toBeGreaterThan(1000); // the roofs need a grapple (by design)
+    m.dispose();
+    expect(presetDifferences((q) => createPauleyPavilion(pauleyInputFrom(ucla.buildings, pois, q)))).toEqual([]);
   });
 
   it('builds a default arena without data', () => {

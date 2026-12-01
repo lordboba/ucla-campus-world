@@ -1,0 +1,88 @@
+{
+  "id": "dykstra-hall",
+  "name": "Dykstra Hall",
+  "hallType": "classic-hall",
+  "complex": "De Neve Plaza",
+  "roomTypes": [
+    "classic-single",
+    "classic-double",
+    "classic-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "De Neve front desk",
+    "deskLocation": "De Neve Commons (lobby)",
+    "note": "De Neve front desk in De Neve Commons",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center (Delta Terrace)",
+  "laundry": "ground floor (classic halls)",
+  "lounges": [
+    "study lounge on every floor",
+    "large social lounge(s)"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [
+    "American Indian and Pacific Islander",
+    "Global Health",
+    "Pilipinx"
+  ],
+  "reslifeCommunity": {
+    "community": "dykstra-hall",
+    "page": "https://reslife.ucla.edu/on-campus/dykstra-hall",
+    "estimate": false
+  },
+  "yearOpened": 1959,
+  "renovated": "reopened 2013-14 after a year of renovations",
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 10,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "Address 401 CEY Drive West; connected by bridge to De Neve Commons; part of De Neve Plaza for practical purposes",
+  "commons": "De Neve Commons (physically connected; \"Dykstra Hall Bridge\")",
+  "appearance": "cream concrete high-rise slab with horizontal bands of windows, seen behind De Neve's tile roofs (photo)",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Built in 1959, Dykstra was the first dorm on the Hill and the first co-ed residence hall in the United States; considered part of De Neve Plaza; physically connected to De Neve Commons; front desk and mailroom services, recreational rooms and closest dining are in De Neve Commons; reopened 2013-14 after a year of renovations.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "De Neve Learning Center P333 is next to the Dykstra Hall Bridge.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "LLCs in Dykstra: American Indian and Pacific Islander; Global Health; Pilipinx.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "Dykstra Hall is a classic hall (communal bathrooms, no AC, study lounges every floor, ground-floor laundry).",
+      "source": "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+      "estimate": false
+    },
+    {
+      "claim": "ResLife community page lists RD, ARD, Graduate RD and a Faculty-in-Residence for Dykstra.",
+      "source": "https://reslife.ucla.edu/on-campus/dykstra-hall",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "number of floors (dorms.json uses an OSM-height estimate)",
+    "floor plan",
+    "entrance positions"
+  ]
+}

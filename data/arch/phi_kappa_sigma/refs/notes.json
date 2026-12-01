@@ -1,0 +1,35 @@
+{
+ "chapter": "Phi Kappa Sigma",
+ "letters": "ΦΚΣ",
+ "osm": "way/230058822",
+ "address": "10938 Strathmore Drive",
+ "facts": [
+  {
+   "text": "OSM way/230058822: addr 10938 Strathmore Drive, start_date=1929, wikidata=Q123457167",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Wikidata Q123457167 'Phi Kappa Sigma Fraternity House [University of California]': architects Sumner Spaulding (Q18158294), Walter I. Webber (Q123457163) and William Field Staunton Jr. (Q123457166) [the firm Webber, Staunton & Spaulding]; PCAD building 1188; archINFORM 60289. No style/heritage/image statements.",
+   "source": "https://www.wikidata.org/wiki/Q123457167"
+  },
+  {
+   "text": "Alpha Psi chapter installed 1926 (1938 yearbook).",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 380: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=380"
+  }
+ ],
+ "photos": [
+  {
+   "file": "data/raw/arch/phi_kappa_sigma/southern_campus_1938_p380_doorway.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=380",
+   "licence": "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)",
+   "author": "Associated Students of UCLA (Southern Campus yearbook)",
+   "date": "1937/1938",
+   "shows": "Front entrance: . Smooth white-painted stucco wall; recessed entrance with a panelled wooden door (horizontal raised panels); a climbing vine/creeper covering the wall above and around the door; low entry landing of concrete edged with a brick soldier course; large potted shrubs either side. Spanish/Monterey-revival domestic character; roof not visible.",
+   "match": "Caption: 'Adorning the Phi Kap doorstep is Jack Streeton...' on the Phi Kappa Sigma page; building dates from 1929 so 1938 shows this house.",
+   "confidence": "medium"
+  }
+ ],
+ "description": "1929 house by Webber, Staunton & Spaulding: white smooth stucco, recessed panelled wood front door with vines over the entry, brick-edged entry step (1938 photo).",
+ "grade": "B",
+ "grade_basis": "1938 detail photo (front door) + architects (Wikidata)"
+}

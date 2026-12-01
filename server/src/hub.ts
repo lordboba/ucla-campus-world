@@ -29,7 +29,6 @@ export interface Conn {
   reloc: RelocationMemory;
   /** Explicit teleports (state frames flagged tp): RELOCATION.teleportBurst per teleportWindowMs. */
   teleports: RateLimiter;
-  chat: RateLimiter;
   flood: RateLimiter;
 }
 
@@ -124,7 +123,6 @@ export class Hub {
       lastTeleportAt: -Infinity,
       reloc: { fix: null, doorInterior: null, boarded: false },
       teleports: new RateLimiter(RELOCATION.teleportBurst, RELOCATION.teleportWindowMs),
-      chat: new RateLimiter(LIMITS.chatBurst, LIMITS.chatWindowMs),
       flood: new RateLimiter(LIMITS.floodBurst, LIMITS.floodWindowMs),
     };
     this.conns.add(conn);
@@ -322,10 +320,6 @@ export class Hub {
         this.quests.onPlayerState(player.id, player); // tag / hide-and-seek positions and rooms
         if (zoneChanged) this.social.sendState(player.id); // emote starts are zone-scoped: catch up on arrival
         return;
-      }
-      case 'chat': {
-        if (!conn.chat.allow(now)) return this.sendTo(conn, { t: 'error', message: 'chat rate limit: max 5 messages per 5 s' });
-        return this.broadcast({ t: 'chat', id: player.id, name: player.name, text: msg.text, ts: now });
       }
       case 'claim': {
         // opted-in players only; a valid claim is announced to every opted-in player as rush:state

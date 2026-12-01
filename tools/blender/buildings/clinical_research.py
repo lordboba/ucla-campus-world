@@ -24,4 +24,5 @@ for k in BL:
     k.skin = C.chs_skin(FLOORS, ground='storefront')
 OTHERS = [C.Occ(147.3, 216.5, -518.6, -497.2, 30.1, 'dentistry'), C.Occ(148.4, 177.7, -571.5, -555.9, 13.4, 'chs_e_low')]
 C.blocks(b, BL, z0, OTHERS)
+mk.passages(b)
 print(b.summary())

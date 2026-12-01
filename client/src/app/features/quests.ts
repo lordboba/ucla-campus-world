@@ -47,6 +47,7 @@ import { createCartProp, createKickStage, footTrialPlan, QUEST_CART_INTERACT, sw
 import type { KickStage } from '../../quests/world/extras.ts';
 import { FIELD_LEN, prepareStadiumZone, ROWS, rowHeight, rowT, SEAT_END, SEGMENTS, StadiumModel } from '../../rosebowl/index.ts';
 import type { RoseBowlHandle } from '../../rosebowl/index.ts';
+import type { RoseBowlExtras } from './landmarks.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { loadZone } from '../../world/loader.ts';
 import { makeTextSprite } from '../../world/textSprite.ts';
@@ -288,9 +289,26 @@ export async function register(ctx: AppContext): Promise<void> {
 
   // ------------------------------------------------------------------ waypoint through the base guidance
   let lastWp: Waypoint | null = s.waypoint;
+  /**
+   * The quest's current target. "Find your seats" is planned on the stand-in bowl (before the Rose Bowl is ever loaded);
+   * once the stadium is installed the waypoint / beacon stand on a real seat of the same section of the INSTALLED
+   * stadium (ctx.services 'rosebowl' sections(): a walkable row of the model), at the height of that row.
+   */
+  function questTarget(): typeof questWp {
+    if (!questWp) return null;
+    const obj = objectiveOf(manager.getState());
+    if (obj?.kind !== 'reach-seat-section') return questWp;
+    let seat: { id: string; pos: XZ } | undefined;
+    try { seat = (roseBowl as Partial<RoseBowlExtras> | undefined)?.sections?.().find((x) => x.id === obj.sectionId); } catch { /* stadium not installed */ }
+    if (!seat) return questWp;
+    const { y: _planned, ...place } = questWp.place; // no planned height: the beacon stands on the row itself (groundAt)
+    const pos: XZ = [r1(seat.pos[0]), r1(seat.pos[1])];
+    return { wp: { ...questWp.wp, x: pos[0], z: pos[1] }, place: { ...place, pos } };
+  }
   function applyQuestWaypoint(): void {
-    if (!questWp) { if (s.waypoint?.quest) applyWaypoint(game, null); return; }
-    const { wp, place } = questWp;
+    const target = questTarget();
+    if (!target) { if (s.waypoint?.quest) applyWaypoint(game, null); return; }
+    const { wp, place } = target;
     let w: Waypoint = { ...wp, quest: true };
     const obj = objectiveOf(manager.getState());
     if (wp.classroomId) {
@@ -367,7 +385,7 @@ export async function register(ctx: AppContext): Promise<void> {
     plaqueAt = null;
 
     // ---- beacon at the waypoint place (outdoors in its zone; a short one at tunnel markers underground)
-    const place = questWp?.place ?? null;
+    const place = questTarget()?.place ?? null;
     const underground = s.interior === TUNNELS_INTERIOR && obj?.kind === 'tunnel-stamps';
     if (place && scene && place.zone === zone && (ext || underground)) {
       const radius = Math.max(2, Math.min(40, place.radius));
@@ -591,7 +609,8 @@ export async function register(ctx: AppContext): Promise<void> {
       let sec = '';
       if (ext && s.zone === 'rosebowl' && stadium) {
         const base = roseBowl?.stadium?.baseY ?? 0;
-        const m = /^Section (\d+)/.exec(stadium.model.describe(s.pos[0], s.pos[2], s.pos[1] - base) ?? '');
+        // the INSTALLED stadium names the place (the same text as the HUD's "Section n · Row m"); the stand-in bowl only before that
+        const m = /^Section (\d+)/.exec((roseBowl?.stadium?.model ?? stadium.model).describe(s.pos[0], s.pos[2], s.pos[1] - base) ?? '');
         if (m) sec = m[1]!;
       }
       if (sec !== lastSection) { lastSection = sec; if (sec) manager.feed({ t: 'reached-section', sectionId: sec }); }
@@ -744,7 +763,12 @@ export async function register(ctx: AppContext): Promise<void> {
       case 'enter-classroom': case 'photo-identify': did = await hitTarget({ kind: 'classroom', classroomId: obj.classroomId, buildingId: obj.buildingId, place: obj.place }); break;
       case 'enter-building': did = await hitTarget({ kind: 'building', buildingId: obj.buildingId, place: obj.place }); break;
       case 'enter-dorm-room': did = await hitTarget({ kind: 'dorm-room', dormId: obj.dormId, buildingIds: obj.buildingIds, room: obj.room, floor: obj.floor, place: obj.place }); break;
-      case 'go-to': case 'reach-poi': case 'reach-seat-section': did = await hitTarget({ kind: 'point', id: obj.id, place: obj.place }); break;
+      case 'go-to': case 'reach-poi': did = await hitTarget({ kind: 'point', id: obj.id, place: obj.place }); break;
+      case 'reach-seat-section': {
+        if (!(await goOutside(obj.place.zone))) { did = `could not get outside in ${obj.place.zone}`; break; }
+        did = await hitTarget({ kind: 'point', id: obj.id, place: questTarget()?.place ?? obj.place }); // the seat the waypoint shows
+        break;
+      }
       case 'enter-zone': did = (await goOutside(obj.zone)) ? `bus to ${obj.zone}` : `bus to ${obj.zone} FAILED`; break;
       case 'carry': did = await hitTarget(inst.progress.carrying > 0 ? obj.dropoff : obj.pickup); break;
       case 'read-plaque': {
@@ -810,7 +834,7 @@ export async function register(ctx: AppContext): Promise<void> {
       undo: st.undo, lastResult: st.lastResult ? { questId: st.lastResult.questId, ms: st.lastResult.ms, score: st.lastResult.score, medal: st.lastResult.medal ?? null, mastery: st.lastResult.mastery, rewards: st.lastResult.rewards.map((r) => r.reward.id) } : null,
       rewards: [...st.rewards], equipped: { ...st.equipped }, records: st.records, unavailable: st.unavailable,
       lobby: { mine: st.lobby.lobby, open: st.lobby.lobbies, tag: st.lobby.tag ? { phase: st.lobby.tag.phase, itId: st.lobby.tag.itId, endsAt: st.lobby.tag.phaseEndsAt } : null, hs: st.lobby.hs ? { phase: st.lobby.hs.phase, seekerId: st.lobby.hs.seekerId, endsAt: st.lobby.hs.phaseEndsAt, players: st.lobby.hs.players } : null, result: st.lobby.result, error: st.lobby.error, feed: st.lobby.feed },
-      view: view.openView, waypoint: s.waypoint, questWaypoint: questWp?.wp ?? null,
+      view: view.openView, waypoint: s.waypoint, questWaypoint: questTarget()?.wp ?? null,
       props: {
         beacon: beacon ? { x: beacon.prop.object.position.x, y: beacon.prop.object.position.y, z: beacon.prop.object.position.z, inScene: beacon.prop.object.parent === sceneOf() } : null,
         rings: [...rings.keys()], cart: cart ? { x: cart.x, z: cart.z } : null, carried: !!carried && carried.prop.object.parent === game.player.avatar.group,

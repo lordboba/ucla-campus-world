@@ -1,0 +1,24 @@
+{
+ "chapter": "Sigma Pi",
+ "letters": "ΣΠ",
+ "osm": "way/230372388",
+ "address": "612 Landfair Avenue (1960 yearbook)",
+ "facts": [
+  {
+   "text": "OSM way/230372388: start_date=1930, no address tag; centroid lies just east of Landfair Ave",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1960 yearbook: 'Parties, banquets and gracious livers of 612 Landfair'.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 412: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=412"
+  },
+  {
+   "text": "1950 yearbook: 'The boys had a knack for changing their southern mansion into almost any place'.",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 379: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=379"
+  }
+ ],
+ "photos": [],
+ "description": "Described as a 'southern mansion' (1950) at 612 Landfair - suggests a Southern Colonial / columned house (text only).",
+ "grade": "B",
+ "grade_basis": "text: 'southern mansion' (1950)"
+}

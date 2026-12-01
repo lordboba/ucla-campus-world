@@ -70,4 +70,5 @@ mk.canopy(b.B, fr, -1.0, 9.0, 4.6, 3.5, mat='alum_white', posts=[-0.5, 8.5])
 c = fr.P(4.0, 0, 6.0)
 mk.plaza(b, mk.orect(c.x, c.y, 14.0, 9.0, 60.6))
 
+mk.passages(b)
 print(b.summary())

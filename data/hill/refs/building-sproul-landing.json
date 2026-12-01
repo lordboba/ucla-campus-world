@@ -1,0 +1,83 @@
+{
+  "id": "sproul-landing",
+  "name": "Sproul Landing",
+  "hallType": "deluxe-hall",
+  "complex": "Sproul Plaza",
+  "roomTypes": [
+    "deluxe-double",
+    "deluxe-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Sproul Hall front desk",
+    "deskLocation": "lobby of Sproul Hall",
+    "note": "Sproul Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "Sproul Landing Living Room (24h study, B&W WEPA printer)"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "sproul-cove-landing",
+    "page": "https://reslife.ucla.edu/on-campus/sproul-cove-landing",
+    "estimate": false
+  },
+  "yearOpened": 2013,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 9,
+    "source": "estimate"
+  },
+  "capacity": "~850 together with Sproul Cove",
+  "entrances": "380 De Neve Drive; on the former site of the Office of Residential Life; next to Carnesale Commons",
+  "commons": null,
+  "appearance": "taupe fibre-cement panel tower with staggered windows, full-height glazed stair/lounge slot, grey corrugated rooftop penthouse, brick base; 50 aeroponic towers (2,200 plants) on the building",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Sproul Landing stands on the former site of the Office of Residential Life.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Sproul Landing Living Room: 24-hour study space with B&W printer.",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "Newsroom photo caption \"Unisex bathroom in Sproul Landing\".",
+      "source": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+      "estimate": false
+    },
+    {
+      "claim": "50 aeroponic towers on Sproul Landing grow 2,200 plants for Bruin Plate.",
+      "source": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "estimate": false
+    },
+    {
+      "claim": "Photo: taupe panel tower with glazed vertical slot and grey rooftop penthouse, brick-walled terraces and stairs at its base.",
+      "source": "https://commons.wikimedia.org/wiki/File:Sproul_Hall_and_Sproul_Landing,_from_Sproul_Cove,_UCLA_(2015).jpg",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floors",
+    "floor plan",
+    "whether \"Sproul Landing Living Room\" is the same space as the Carnesale Commons \"Living Room\""
+  ]
+}

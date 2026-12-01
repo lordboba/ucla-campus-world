@@ -117,9 +117,13 @@ export function skyFromCover(cover: number): WeatherCondition {
   return 'clear';
 }
 
+/** Longest weather description read (real ones are under 100 characters). */
+const MAX_TEXT = 256;
+
 function readText(e: Evidence, raw: string): void {
   // "Showers in Vicinity" / "Thunderstorm in Vicinity" = within ~16 km but NOT at the station.
-  const t = raw.toLowerCase().replace(/[a-z/ -]*?\b(thunderstorms?|showers?|rain|fog|t-?storms?)\s+in\s+vicinity/g, ' ');
+  // A station description is a few words. Cap it: the lazy prefix below backtracks quadratically on long input.
+  const t = raw.slice(0, MAX_TEXT).toLowerCase().replace(/[a-z/ -]*?\b(thunderstorms?|showers?|rain|fog|t-?storms?)\s+in\s+vicinity/g, ' ');
   if (!t.trim()) return;
   if (/thunder|t-?storm|tstm/.test(t)) e.thunder = true;
   if (/drizzle/.test(t)) e.drizzle = true;

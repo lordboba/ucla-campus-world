@@ -120,7 +120,6 @@ const DETAIL: Record<QualityPreset, Detail> = {
   laptop: { mullion: 6, trussBay: 9, roofTrusses: 5, archSeg: 6, ribs: 14, diagonals: true, flags: 4 },
   desktop: { mullion: 4.2, trussBay: 7, roofTrusses: 7, archSeg: 8, ribs: 7, diagonals: true, flags: 4 },
 };
-export const PAULEY_TRIANGLE_BUDGET: Record<QualityPreset, number> = { phone: 3500, laptop: 8000, desktop: 20000 };
 
 const C = {
   podium: 0x9d9a92, glass: 0x79c2e2, core: 0xf3e6c9, mullion: 0xe9ecee, roofEdge: 0xf0ede6, roofTop: 0xa9a8a2, box: 0xcdbfae, rib: 0xdccfbf,

@@ -91,6 +91,10 @@
   {
    "claim": "OSM names building:part way/1152240365 \"Korn Convocation Hall\" and way/1067733260 \"Marion Anderson Hall\"",
    "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/1152240365"
+  },
+  {
+   "claim": "Courtyard arc vertices of Gold, Entrepreneurs and Cornell fit one circle, centre (32.25, 312.9) Blender XY, radius 16.7 m (residual < 0.15 m except one Gold vertex at 0.45 m)",
+   "sourceUrl": "OSM footprints (critic check)"
   }
  ],
  "architect": "Pei Cobb Freed & Partners",
@@ -109,11 +113,12 @@
   "metal ~#80908a"
  ],
  "defining_features": [
-  "buff stone banding on brick",
-  "courtyard loggias of round brick columns",
-  "clerestory under thin metal roof",
-  "brick pyramids at courtyard corners",
-  "brick bridges over walkways"
+  "mostly blank brick with wide buff bands; few windows",
+  "striped stone/brick plinth",
+  "courtyard loggia of paired round brick columns",
+  "one row of small square windows under the clerestory on the courtyard arc",
+  "thin near-flat metal cantilever over the clerestory",
+  "~9 m brick pyramid behind the courtyard crest"
  ],
  "photoRefs": [
   {

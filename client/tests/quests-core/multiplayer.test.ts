@@ -1,10 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   TAG_SLACK_M, createHideSeekState, createTagState, generateBearTag, generateHideSeek, hideSeekOutcomeFor, hideSeekStep,
-  hideSeekViewFor, isTagSafe, tagOutcomeFor, tagStep,
-} from '../../../shared/quests.ts';
+  hideSeekViewFor, isTagSafe, tagOutcomeFor, tagStep, mulberry32 } from '../../../shared/quests.ts';
 import type { HideSeekConfig, HideSeekEvent, HideSeekInput, HideSeekState, TagConfig, TagEvent, TagInput, TagState } from '../../../shared/quests.ts';
-import { loadWorld } from './helpers.ts';
+import { allFinite, deepFreeze, loadWorld } from './helpers.ts';
 
 const data = loadWorld().data;
 const T0 = 1_000_000;
@@ -362,5 +361,238 @@ describe('hideSeekStep', () => {
     const ev = sim.do({ t: 'tick' }, SEEK0 + HC.seekMs + 10_000);
     expect(ev.map((e) => e.t)).toEqual(['seeking', 'ended']);
     expect(sim.s.winner).toBe('hiders');
+  });
+});
+
+// ================================================================ edge cases, fuzzing and regressions
+// ---------------------------------------------------------------- tag
+const tagConfig = (): TagConfig => {
+  const g = generateBearTag(data, 7);
+  if (!g.quest) throw new Error(g.reason);
+  return g.config;
+};
+function startedTag(n = 3): { s: TagState; now: number; cfg: TagConfig } {
+  const cfg = tagConfig();
+  let s = createTagState(cfg);
+  let now = T0;
+  for (let i = 0; i < n; i++) s = tagStep(s, { t: 'join', id: `p${i}` }, now).state;
+  s = tagStep(s, { t: 'start', by: 'p0' }, now).state;
+  now += cfg.countdownMs;
+  s = tagStep(s, { t: 'tick' }, now).state;
+  expect(s.phase).toBe('playing');
+  return { s, now, cfg };
+}
+
+describe('tagStep: hostile inputs', () => {
+  it('a NaN / missing position is ignored and can never make a tag land', () => {
+    let { s, now, cfg } = startedTag(2);
+    const it = s.itId!;
+    const other = s.players.find((p) => p.id !== it)!.id;
+    const far: [number, number, number] = [cfg.bearPos[0] + 300, 0, cfg.bearPos[1] + 300];
+    s = tagStep(s, { t: 'move', id: other, zone: 'ucla', p: far }, now).state;
+    for (const bad of [[NaN, 0, 0], [0, NaN, 0], [0, 0, Infinity], [1, 2], null, 'x'] as never[]) {
+      const r = tagStep(s, { t: 'move', id: it, zone: 'ucla', p: bad }, now);
+      expect(r.state.players.find((p) => p.id === it)!.p).toBeNull();
+      s = r.state;
+    }
+    now += cfg.itFreezeMs + 1;
+    const claim = tagStep(s, { t: 'claim', by: it, target: other }, now);
+    expect(claim.events).toEqual([{ t: 'rejected', id: it, reason: 'too far away' }]);
+    expect(claim.state.itId).toBe(it);
+  });
+
+  it('a claim that arrives after the end time (before the next tick) does not change the result', () => {
+    let { s, now, cfg } = startedTag(2);
+    const it = s.itId!;
+    const other = s.players.find((p) => p.id !== it)!.id;
+    const at: [number, number, number] = [cfg.bearPos[0] + 50, 0, cfg.bearPos[1] + 50];
+    s = tagStep(s, { t: 'move', id: it, zone: 'ucla', p: at }, now).state;
+    s = tagStep(s, { t: 'move', id: other, zone: 'ucla', p: at }, now).state;
+    const endsAt = s.phaseEndsAt;
+    const late = tagStep(s, { t: 'claim', by: it, target: other }, endsAt + 400);
+    expect(late.state.phase).toBe('ended');
+    expect(late.events[0]).toMatchObject({ t: 'ended', reason: 'time' });
+    expect(late.events.some((e) => e.t === 'tagged')).toBe(false);
+    expect(late.state.ranking![0]!.id).toBe(other);
+    expect(late.state.ranking!.find((r) => r.id === it)!.itMs).toBe(cfg.durationMs);
+  });
+
+  it('an ended lobby that empties out becomes joinable again', () => {
+    let { s, now } = startedTag(2);
+    s = tagStep(s, { t: 'leave', id: 'p1' }, now).state;
+    expect(s.phase).toBe('ended');
+    s = tagStep(s, { t: 'leave', id: 'p0' }, now).state;
+    expect(s.phase).toBe('lobby');
+    expect(s.hostId).toBeNull();
+    const j = tagStep(s, { t: 'join', id: 'new' }, now + 5);
+    expect(j.events).toEqual([{ t: 'joined', id: 'new' }, { t: 'host', id: 'new' }]);
+  });
+
+  it('fuzz: 8 seeds x 800 random inputs keep every invariant, never mutate the input, replay identically', () => {
+    const cfg = tagConfig();
+    const ids = ['a', 'b', 'c', 'd', 'e', 'ghost'];
+    for (let seed = 0; seed < 8; seed++) {
+      const run = (): { states: string; final: TagState } => {
+        const rng = mulberry32(seed);
+        let s = createTagState({ ...cfg, seed, maxPlayers: 4 });
+        let now = T0;
+        let playingSince = 0;
+        const trace: string[] = [];
+        for (let i = 0; i < 800; i++) {
+          const r = rng();
+          const id = ids[Math.floor(rng() * ids.length)]!;
+          const other = ids[Math.floor(rng() * ids.length)]!;
+          const dt = rng() < 0.02 ? Math.floor(rng() * 400_000) : rng() < 0.1 ? 0 : Math.floor(rng() * 1500);
+          now += dt;
+          let input: TagInput;
+          if (r < 0.1) input = { t: 'join', id };
+          else if (r < 0.14) input = { t: 'leave', id };
+          else if (r < 0.2) input = { t: 'start', by: id };
+          else if (r < 0.55) input = { t: 'move', id, zone: rng() < 0.9 ? 'ucla' : 'rosebowl', p: [cfg.bearPos[0] + (rng() * 2 - 1) * 6, rng() * 3, cfg.bearPos[1] + (rng() * 2 - 1) * 6] };
+          else if (r < 0.8) input = { t: 'claim', by: id, target: other };
+          else if (r < 0.97) input = { t: 'tick' };
+          else input = { t: 'reset', by: id };
+          const before = s.phase;
+          const step = tagStep(deepFreeze(s), input, now);
+          s = step.state;
+          if (before !== 'playing' && s.phase === 'playing') playingSince = now;
+          // invariants
+          expect(allFinite(s)).toBeNull();
+          expect(new Set(s.players.map((p) => p.id)).size).toBe(s.players.length);
+          expect(s.players.length).toBeLessThanOrEqual(4);
+          if (s.players.length > 0) expect(s.players.some((p) => p.id === s.hostId)).toBe(true); else expect(s.hostId).toBeNull();
+          if (s.phase === 'playing') {
+            expect(s.players.some((p) => p.id === s.itId)).toBe(true);
+            expect(s.players.length).toBeGreaterThanOrEqual(cfg.minPlayers);
+            expect(now).toBeLessThan(s.phaseEndsAt);
+            expect(s.phaseEndsAt - playingSince).toBe(cfg.durationMs);
+          } else {
+            expect(s.itId).toBeNull();
+          }
+          if (s.phase === 'countdown') expect(s.players.length).toBeGreaterThanOrEqual(cfg.minPlayers);
+          if (s.phase === 'ended') {
+            expect(s.ranking).toBeDefined();
+            expect(s.endReason).toBeDefined();
+            // nobody can have been "it" for longer than the round lasted
+            for (const p of s.players) { expect(p.itMs).toBeGreaterThanOrEqual(0); expect(p.itMs).toBeLessThanOrEqual(cfg.durationMs); }
+            if (s.endReason === 'time') expect(s.players.reduce((a, p) => a + p.itMs, 0)).toBeLessThanOrEqual(cfg.durationMs);
+          } else {
+            expect(s.ranking).toBeUndefined();
+          }
+          for (const e of step.events) if (e.t === 'tagged') { expect(e.by).not.toBe(e.target); expect(s.itId).toBe(e.target); }
+          trace.push(`${s.phase}:${s.itId}:${s.players.length}`);
+        }
+        return { states: trace.join('|'), final: s };
+      };
+      const a = run();
+      const b = run();
+      expect(a.states).toBe(b.states);
+      expect(a.final).toEqual(b.final);
+    }
+  });
+});
+
+// ---------------------------------------------------------------- hide and seek
+const hsConfig = (): HideSeekConfig => {
+  const g = generateHideSeek(data, 3);
+  if (!g.quest) throw new Error(g.reason);
+  return g.config;
+};
+
+describe('hideSeekStep: hostile inputs', () => {
+  it('slipping into a room after the count ended (before the tick) does not count as hidden', () => {
+    const cfg = hsConfig();
+    let s = createHideSeekState(cfg);
+    for (const id of ['s', 'h1', 'h2']) s = hideSeekStep(s, { t: 'join', id }, T0).state;
+    s = hideSeekStep(s, { t: 'start', by: 's', seekerId: 's' }, T0).state;
+    s = hideSeekStep(s, { t: 'move', id: 'h1', interior: cfg.buildingId, room: cfg.classroomIds[0]! }, T0 + 1000).state;
+    const lateMove = hideSeekStep(s, { t: 'move', id: 'h2', interior: cfg.buildingId, room: cfg.classroomIds[1]! }, T0 + cfg.hideMs + 300);
+    expect(lateMove.state.phase).toBe('seeking');
+    expect(lateMove.events[0]).toEqual({ t: 'seeking', endsAt: T0 + cfg.hideMs + cfg.seekMs, hiding: 1 });
+    expect(lateMove.state.players.find((p) => p.id === 'h2')).toMatchObject({ found: true, foundReason: 'no-room' });
+    expect(lateMove.state.players.find((p) => p.id === 'h1')).toMatchObject({ found: false, hideRoom: cfg.classroomIds[0] });
+  });
+
+  it('a claim after the seek clock ran out is rejected and the hiders keep their win', () => {
+    const cfg = hsConfig();
+    let s = createHideSeekState(cfg);
+    for (const id of ['s', 'h1']) s = hideSeekStep(s, { t: 'join', id }, T0).state;
+    s = hideSeekStep(s, { t: 'start', by: 's', seekerId: 's' }, T0).state;
+    const room = cfg.classroomIds[0]!;
+    s = hideSeekStep(s, { t: 'move', id: 'h1', interior: cfg.buildingId, room }, T0 + 1000).state;
+    s = hideSeekStep(s, { t: 'tick' }, T0 + cfg.hideMs).state;
+    s = hideSeekStep(s, { t: 'move', id: 's', interior: cfg.buildingId, room }, T0 + cfg.hideMs + 10).state;
+    const late = hideSeekStep(s, { t: 'claim', by: 's', target: 'h1' }, T0 + cfg.hideMs + cfg.seekMs + 200);
+    expect(late.state.phase).toBe('ended');
+    expect(late.state.winner).toBe('hiders');
+    expect(late.events.some((e) => e.t === 'found')).toBe(false);
+    expect(late.events.at(-1)).toEqual({ t: 'rejected', id: 's', reason: 'no round is being played' });
+  });
+
+  it('an emptied ended lobby is joinable again', () => {
+    const cfg = hsConfig();
+    let s = createHideSeekState(cfg);
+    for (const id of ['s', 'h1']) s = hideSeekStep(s, { t: 'join', id }, T0).state;
+    s = hideSeekStep(s, { t: 'start', by: 's', seekerId: 's' }, T0).state;
+    s = hideSeekStep(s, { t: 'leave', id: 's' }, T0 + 5).state;
+    expect(s.phase).toBe('ended');
+    s = hideSeekStep(s, { t: 'leave', id: 'h1' }, T0 + 6).state;
+    expect(s.phase).toBe('lobby');
+    expect(hideSeekStep(s, { t: 'join', id: 'new' }, T0 + 7).state.hostId).toBe('new');
+  });
+
+  it('fuzz: 8 seeds x 800 random inputs keep every invariant, never mutate the input, replay identically', () => {
+    const cfg = { ...hsConfig(), hideMs: 8000, seekMs: 20_000, maxPlayers: 4 };
+    const ids = ['a', 'b', 'c', 'd', 'e', 'ghost'];
+    const rooms = [...cfg.classroomIds.slice(0, 3), 'NOT-A-ROOM', null];
+    for (let seed = 0; seed < 8; seed++) {
+      const run = (): { trace: string; final: HideSeekState } => {
+        const rng = mulberry32(seed + 1000);
+        let s = createHideSeekState({ ...cfg, seed });
+        let now = T0;
+        const trace: string[] = [];
+        for (let i = 0; i < 800; i++) {
+          const r = rng();
+          const id = ids[Math.floor(rng() * ids.length)]!;
+          const other = ids[Math.floor(rng() * ids.length)]!;
+          now += rng() < 0.02 ? Math.floor(rng() * 60_000) : rng() < 0.1 ? 0 : Math.floor(rng() * 800);
+          let input: HideSeekInput;
+          if (r < 0.1) input = { t: 'join', id };
+          else if (r < 0.14) input = { t: 'leave', id };
+          else if (r < 0.2) input = rng() < 0.5 ? { t: 'start', by: id } : { t: 'start', by: id, seekerId: other };
+          else if (r < 0.5) { const room = rooms[Math.floor(rng() * rooms.length)]!; input = { t: 'move', id, interior: room === null ? null : cfg.buildingId, room }; }
+          else if (r < 0.8) input = { t: 'claim', by: id, target: other };
+          else if (r < 0.97) input = { t: 'tick' };
+          else input = { t: 'reset', by: id };
+          const step = hideSeekStep(deepFreeze(s), input, now);
+          s = step.state;
+          expect(allFinite(s)).toBeNull();
+          expect(new Set(s.players.map((p) => p.id)).size).toBe(s.players.length);
+          expect(s.players.length).toBeLessThanOrEqual(4);
+          if (s.players.length > 0) expect(s.players.some((p) => p.id === s.hostId)).toBe(true); else expect(s.hostId).toBeNull();
+          if (s.phase === 'hiding' || s.phase === 'seeking') {
+            expect(now).toBeLessThan(s.phaseEndsAt);
+            const seeker = s.players.filter((p) => p.role === 'seeker');
+            expect(seeker.map((p) => p.id)).toEqual([s.seekerId]);
+            const hid = s.players.filter((p) => p.role === 'hider');
+            expect(hid.length).toBeGreaterThanOrEqual(1);
+            if (s.phase === 'seeking') {
+              expect(hid.some((h) => !h.found)).toBe(true);
+              for (const h of hid) if (!h.found) { expect(cfg.classroomIds).toContain(h.hideRoom); expect(h.room).toBe(h.hideRoom); }
+            }
+            if (s.phase === 'hiding') for (const h of hid) expect(h.found).toBe(false);
+          }
+          if (s.phase === 'ended') { expect(s.winner).toBeDefined(); expect(s.endReason).toBeDefined(); } else { expect(s.winner).toBeUndefined(); }
+          if (s.phase === 'lobby') for (const p of s.players) expect(p.role).toBeNull();
+          for (const e of step.events) if (e.t === 'found' && e.reason === 'found') expect(e.id).not.toBe(s.seekerId);
+          trace.push(`${s.phase}:${s.seekerId}:${s.players.filter((p) => p.found).length}`);
+        }
+        return { trace: trace.join('|'), final: s };
+      };
+      const a = run();
+      const b = run();
+      expect(a.trace).toBe(b.trace);
+      expect(a.final).toEqual(b.final);
+    }
   });
 });

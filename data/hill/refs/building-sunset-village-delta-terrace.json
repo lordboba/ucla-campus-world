@@ -1,0 +1,79 @@
+{
+  "id": "sunset-village-delta-terrace",
+  "name": "Sunset Village - Delta Terrace (B)",
+  "hallType": "plaza",
+  "complex": "Sunset Village",
+  "roomTypes": [
+    "plaza-double-shared-bath",
+    "plaza-triple-shared-bath"
+  ],
+  "frontDesk": {
+    "servedBy": "Sproul Hall front desk",
+    "deskLocation": "lobby of Sproul Hall",
+    "note": "Sproul Hall front desk (contact grouping); Wikipedia: Covel Commons",
+    "estimate": true,
+    "source": "https://housing.ucla.edu/ucla-housing-contacts"
+  },
+  "mailroom": "Housing Mail Center is in Delta Terrace (B3, by the elevator)",
+  "laundry": "community laundry rooms",
+  "lounges": [
+    "Sunset Village Learning Center (room 150)",
+    "building study lounges"
+  ],
+  "diningInBuilding": [
+    "Café 1919 (adjacent to ground floor)"
+  ],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "sunset-village",
+    "page": "https://reslife.ucla.edu/on-campus/canyon-point",
+    "estimate": false
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 3,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "room 150 is across from the main entrance of Covel Commons; 8 houses",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "All on-campus residents receive mail/packages at the Housing Mail Center located in Delta Terrace.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing",
+      "estimate": false
+    },
+    {
+      "claim": "Sunset Village Learning Center is in Delta Terrace Room 150 across from the main entrance to Covel Commons.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "Café 1919 adjacent to the ground floor of Delta Terrace; plaza-shared rooms only; 8 houses.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Delta Terrace closed 2015-16 for renovation, reopened fall 2016.",
+      "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floors",
+    "house layout"
+  ]
+}

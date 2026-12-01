@@ -45,7 +45,7 @@ import { portalSpot, type FloorBuildInfo, type PortalDoor } from './floorBuild.t
 import { FloorPicker } from './floorPicker.ts';
 import { InteriorScene, type InteriorSpotData } from './interiorScene.ts';
 import { CORRIDOR_W, exitForEntrance, findDoor, floorLabel, floorOf, generateInterior, type DoorSlot, type ExitDoor, type InteriorPlan, type SpecialRoom } from './plan.ts';
-import { SignatureSupport, type SignatureHelpers } from './signature/system.ts';
+import { SIGNATURE_HUD_NOTE, SignatureSupport, type SignatureHelpers } from './signature/system.ts';
 import { approximateSpace, type SignatureScene } from './signature/scene.ts';
 
 /** What the system needs from the game (core/game.ts Game satisfies it structurally). */
@@ -745,7 +745,8 @@ export class InteriorSystem {
     s.floor = scene.floor;
     const where = this.room ? (this.room.door.kind !== 'generic' ? `Room ${this.room.door.label}` : this.room.door.label)
       : this.signature.isScene(scene) && scene.space?.hud ? scene.space.name + (approximateSpace(scene.space) && !/approx/i.test(scene.space.name) ? ' (approx.)' : '') : '';
-    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, where].filter(Boolean).join(' · ');
+    // the HUD's location line is the only place that can say what kind of interior this is
+    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, where, !this.room && this.signature.isScene(scene) ? SIGNATURE_HUD_NOTE : ''].filter(Boolean).join(' · ');
     this.syncChip();
   }
 

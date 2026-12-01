@@ -58,7 +58,7 @@ def _stucco_tex(color, seed):
 def stucco(color=(0.90, 0.86, 0.78), seed=11):
     """Smooth-trowelled painted stucco in `color` (sRGB 0..1). Returns the material name."""
     name = 'hk_stucco_' + _hex(color)
-    materials.define(name, texture=_stucco_tex(color, seed), tile=(3.0, 3.0), rough=0.92, nstrength=0.6)
+    materials.define(name, texture=_stucco_tex(color, seed), tile=(3.0, 3.0), rough=0.92, nstrength=0.2)
     return name
 
 
@@ -354,6 +354,28 @@ def text_width(text, size, gap=0.28):
     return sum(GLYPHS[c][0] * size for c in text) + gap * size * (len(text) - 1)
 
 
+def offset_poly(pts, d):
+    """Outward offset of a counter-clockwise polygon by d (mitred; nearly straight corners just
+    shift along the normal)."""
+    n = len(pts)
+    out = []
+    for k in range(n):
+        a, b_, c = pts[k - 1], pts[k], pts[(k + 1) % n]
+        def nrm(p, q):
+            L = math.hypot(q[0] - p[0], q[1] - p[1]) or 1.0
+            return ((q[1] - p[1]) / L, -(q[0] - p[0]) / L)
+        n1, n2 = nrm(a, b_), nrm(b_, c)
+        bx, by = n1[0] + n2[0], n1[1] + n2[1]
+        bl = math.hypot(bx, by)
+        if bl < 1e-6:
+            out.append((b_[0] + n1[0] * d, b_[1] + n1[1] * d)); continue
+        bx, by = bx / bl, by / bl
+        cosh = bx * n1[0] + by * n1[1]
+        k_ = d / max(cosh, 0.35)
+        out.append((b_[0] + bx * k_, b_[1] + by * k_))
+    return out
+
+
 # ================================================================================ the house
 
 
@@ -605,6 +627,45 @@ class House:
         t = best[0] - best[1] / 2 - 0.3
         return (p[0] + n.x * t, p[1] + n.y * t) if t > 0.5 else None
 
+    def side_stair(self, i, u_top, w0, w1, z, rise=0.17, tread=0.32, direction=-1, mat='hk_concrete', walls=True, landing=1.4):
+        """Creates: a straight flight running parallel to edge i, in the strip w0..w1 in front of it,
+        climbing toward u_top where a landing at height z meets the door (grounds). It starts where
+        the steps reach the ground; direction=-1 means it rises with increasing u. Raking solid side
+        walls; walkable ramps for flight and landing."""
+        fr = self.edge(i)
+        ua, ub = u_top - landing / 2, u_top + landing / 2
+        g = min(self.edge_ground(fr, u_top, (w0 + w1) / 2), z)
+        n = max(1, int(math.ceil((z - g) / rise)))
+        gb = g - 0.4
+        fbox(self.G, fr, ua, ub, gb, z, w1, 0.0, mat)
+        self._ramp_frame(fr, ua, ub, 0.0, w1, z, z)
+        r = (z - g) / n
+        u_end = ua - n * tread if direction < 0 else ub + n * tread
+        for k in range(n):
+            top = z - (k + 1) * r
+            if direction < 0:
+                a_, b_ = ua - (k + 1) * tread, ua - k * tread
+            else:
+                a_, b_ = ub + k * tread, ub + (k + 1) * tread
+            g_k = min(self.edge_ground(fr, (a_ + b_) / 2, (w0 + w1) / 2) - 0.3, top - 0.2)
+            fbox(self.G, fr, a_, b_, g_k, top, w1, w0, mat)
+        lo, hi = sorted((u_end, ua if direction < 0 else ub))
+        pa, pb = fr.P(lo, 0, (w0 + w1) / 2), fr.P(hi, 0, (w0 + w1) / 2)
+        hz = (g, z) if direction < 0 else (z, g)
+        xs = [fr.P(u, 0, w)[0] for u in (lo, hi) for w in (w0, w1)]; ys = [fr.P(u, 0, w)[1] for u in (lo, hi) for w in (w0, w1)]
+        ax = 'x' if abs(fr.d.x) >= abs(fr.d.y) else 'y'
+        self.b.ramp(min(xs), max(xs), min(ys), max(ys), ax, pa[0] if ax == 'x' else pa[1], round(hz[0], 3), pb[0] if ax == 'x' else pb[1], round(hz[1], 3))
+        if walls:
+            wm = self.trim
+            t = 0.2
+            for (wa, wb) in ((w1, w1 + t),):
+                a_, b_ = (u_end, ua) if direction < 0 else (ub, u_end)
+                za, zb = (g + 0.9, z + 0.9) if direction < 0 else (z + 0.9, g + 0.9)
+                shape(self.G, fr, [(a_, gb), (b_, gb), (b_, zb), (a_, za)], w0=wb, w1=wa, mat=wm, outer_sides=True, back=True)
+                p0, p1 = fr.P(a_, 0, wa), fr.P(b_, 0, wb)
+                self.b.solid(min(p0[0], p1[0]), max(p0[0], p1[0]), min(p0[1], p1[1]), max(p0[1], p1[1]), max(za, zb))
+        return u_end
+
     def _ramp_frame(self, fr, u0, u1, w0, w1, h0, h1):
         """A walkable ramp over a rectangle given in frame coords (axis-aligned bbox in game coords)."""
         pts = [fr.P(u, 0, w) for u in (u0, u1) for w in (w0, w1)]
@@ -718,7 +779,7 @@ class House:
                 if walk_to is not None:
                     self.walk([(p[0], p[1]), walk_to], w=1.5)
 
-    def balcony(self, i, u0, u1, z, depth=1.0, rail='iron', mat=None, brackets=True):
+    def balcony(self, i, u0, u1, z, depth=1.0, rail='iron', mat=None, brackets=True, rail_h=1.0):
         """Creates: a balcony slab on edge i (u0..u1) at floor height z, `depth` m out, with an
         'iron' railing (posts + top rail), a 'solid' parapet or a 'wood' Monterey railing, and
         brackets under it."""
@@ -726,9 +787,9 @@ class House:
         m = mat or self.trim
         fbox(self.B, fr, u0, u1, z - 0.15, z, depth, 0.0, m)
         if rail == 'solid':
-            fbox(self.B, fr, u0, u1, z, z + 1.0, depth, depth - 0.15, m)
+            fbox(self.B, fr, u0, u1, z, z + rail_h, depth, depth - 0.15, m)
             for uu in (u0, u1 - 0.15):
-                fbox(self.B, fr, uu, uu + 0.15, z, z + 1.0, depth - 0.15, 0.0, m)
+                fbox(self.B, fr, uu, uu + 0.15, z, z + rail_h, depth - 0.15, 0.0, m)
         else:
             rm = 'hk_iron' if rail == 'iron' else m
             n = max(2, int((u1 - u0) / (0.45 if rail == 'iron' else 0.25)))
@@ -860,7 +921,7 @@ class House:
         for s in (-1, 1):
             geom.beam(self.B, fr.P(L / 2 + s * L * 0.3, eave + 0.2, 0.025), fr.P(L / 2 + s * 0.1, eave + (apex - eave) * 0.6, 0.025), 0.16, 0.05, m)
 
-    def letter_board(self, i, u, v, size=0.5, text=None, board=(0.14, 0.12, 0.10), color='white', pad=0.18, proud=0.06):
+    def letter_board(self, i, u, v, size=0.5, text=None, board=(0.14, 0.12, 0.10), color='white', pad=0.18, proud=0.06, out=0.0):
         """Creates: the chapter's Greek letters as plain raised block capitals on a board fixed to
         edge i, centred at (u, v). Only for chapters identified from OSM / a published address."""
         text = text or self.letters
@@ -869,8 +930,9 @@ class House:
         fr = self.edge(i)
         W = text_width(text, size)
         bm = paint(board, name='hk_board_' + _hex(board)) if board else None
+        proud += out
         if bm:
-            fbox(self.B, fr, u - W / 2 - pad, u + W / 2 + pad, v - size / 2 - pad, v + size / 2 + pad, proud, 0.0, bm)
+            fbox(self.B, fr, u - W / 2 - pad, u + W / 2 + pad, v - size / 2 - pad, v + size / 2 + pad, proud, out, bm)
         lm = {'white': 'hk_letter_white', 'gold': 'hk_letter_gold', 'blue': 'hk_letter_blue'}.get(color, color)
         x = u - W / 2
         sw = size * 0.13
@@ -1052,7 +1114,11 @@ class House:
                 continue
             q = [fr.P(x, y, -d) for x, y in ((u0, v0), (u1, v0), (u1, v1), (u0, v1))] if o['k'] == 'rect' else None
             if q:
-                self.B.face(q, o['mat'], 1.0, [(0, 0), (1, 0), (1, 1), (0, 1)])
+                r = o.get('rep', 1)
+                self.B.face(q, o['mat'], 1.0, [(0, 0), (r, 0), (r, 1), (0, 1)])
+                for k in range(1, int(o.get('mullions', 0))):   # real mullions between ribbon panes
+                    um = u0 + (u1 - u0) * k / o['mullions']
+                    fbox(self.B, fr, um - 0.04, um + 0.04, v0, v1, -d + 0.06, -d, o.get('mullion_mat', 'hk_iron'))
             else:
                 geom.fan(self.B, fr, geom.ccw(hp), -d, o['mat'], uvfn=lambda uu, vv: ((uu - u0) / (u1 - u0), (vv - v0) / (v1 - v0)))
             if o.get('casing'):
@@ -1071,6 +1137,9 @@ class House:
     def _build_roofs(self):
         for m in self.masses:
             k0 = len(self.B.M)
+            if m['roof'] == 'slab':
+                self._slab_roof(m['poly'] or self.fp, m['eave'], m['over'], m.get('t', 0.3))
+                continue
             if m['roof'] == 'flat':
                 poly = m['poly'] or self.fp
                 self.b.flat_roof(poly, m['eave'] - 0.6, 'hk_flat')
@@ -1098,6 +1167,46 @@ class House:
             for k in range(k0, len(self.B.M)):
                 if self.B.M[k] == 'stone':
                     self.B.M[k] = fascia
+
+    def _slab_roof(self, poly, z, over, t, mat=None):
+        """Creates: a modern flat roof - the roof surface at z over poly, a slab that projects `over`
+        beyond the walls with a fascia `t` deep and a soffit underneath."""
+        pts = geom.ccw(list(poly))
+        out = offset_poly(pts, over)
+        self.b.flat_roof(pts, z, 'hk_flat')
+        fm = mat or self.trim
+        n = len(pts)
+        for k in range(n):
+            a, b_ = pts[k], pts[(k + 1) % n]
+            A, B_ = out[k], out[(k + 1) % n]
+            self.B.oface([(a[0], a[1], z), (b_[0], b_[1], z), (B_[0], B_[1], z), (A[0], A[1], z)], 'hk_flat', (0, 0, 1))
+            self.B.oface([(a[0], a[1], z - t), (b_[0], b_[1], z - t), (B_[0], B_[1], z - t), (A[0], A[1], z - t)], fm, (0, 0, -1), geom.AO_SOFFIT)
+            nx, ny = (B_[1] - A[1]), -(B_[0] - A[0])
+            self.B.oface([(A[0], A[1], z - t), (B_[0], B_[1], z - t), (B_[0], B_[1], z + 0.08), (A[0], A[1], z + 0.08)], fm, (nx, ny, 0))
+        self.b.roof_plans.append(dict(eave=z, pitch=0.0, kind='slab', angle_deg=0.0, parts=[dict(rect=(0, 0, 0, 0), sides={}, ridge='-', ridge_z=z + 0.08, vertical=[])]))
+
+    def ribbon(self, i, v0, v1, u0=0.5, u1=None, pane=1.25, mat=None, depth=0.12, mullions=True, mullion_mat='hk_iron'):
+        """Adds a ribbon window to edge i: one continuous glazed band from u0 to u1 (default the
+        whole edge less 0.5 m), v0..v1, in panes about `pane` m wide (texture repeat + mullions)."""
+        fr = self.edge(i)
+        u1 = fr.L - 0.5 if u1 is None else u1
+        n = max(1, int(round((u1 - u0) / pane)))
+        mat = mat or window_mat('grid 1x1', self.S.win_frame)
+        self.ops[i].append(dict(k='rect', u0=u0, u1=u1, v0=v0, v1=v1, mat=mat, d=depth, casing=False, shutters=False, sill=False,
+                                manual=True, rep=n, mullions=n if mullions else 0, mullion_mat=mullion_mat))
+
+    def tower(self, poly, top, mat=None, over=0.3, strip=None):
+        """Creates: a taller flat-topped block (stair tower) over poly from the ground to `top`, with a
+        thin slab cap; strip=(Frame, u_centre, v0, v1, width) adds a vertical window strip on that face."""
+        pts = geom.ccw(list(poly))
+        m = mat or self.wall
+        gmin = min(self.gz(*p) for p in pts) - 0.3
+        prism(self.B, pts, min(0.0, gmin), top, m, top=False)
+        self._slab_roof(pts, top, over, 0.25)
+        if strip:
+            fr, uc, v0, v1, w = strip
+            self.B.face([fr.P(uc - w / 2, v0, 0.02), fr.P(uc + w / 2, v0, 0.02), fr.P(uc + w / 2, v1, 0.02), fr.P(uc - w / 2, v1, 0.02)],
+                        window_mat('grid 6x1', self.S.win_frame), 1.0, [(0, 0), (1, 0), (1, 1), (0, 1)])
 
     def osm_ridge(self):
         """Highest roof point implied by the OSM height (LA County lidar), in the model frame: the
@@ -1141,7 +1250,7 @@ class House:
                 continue
             self._build_wall(e['i'])
         tris = lambda acc: sum(len(f) - 2 for f in acc.F)
-        self.b.warn('(info) housekit %s: base %.2f, floor0 %.2f, storeys %d, eave %.2f, ridge %.2f (OSM height %.1f); building %d tris, grounds %d tris'
+        self.b.warn(('(info) housekit %s: front edge #' + str(self.front) + ', base %.2f, floor0 %.2f, storeys %d, eave %.2f, ridge %.2f (OSM height %.1f); building %d tris, grounds %d tris')
               % (self.b.slug, self.base, self.floor0, self.storeys, self.eave, self.ridge_top(), self.b.osm.get('height', 0),
                  tris(self.B), tris(self.G)))
         if self.extra_notes:

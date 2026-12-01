@@ -1,8 +1,8 @@
-"""Theta Delta Chi (ΘΔΧ), address not published in OSM; OSM way/231967244 (built 1935 per OSM start_date,
-height 10.2 m, 3 levels).
+"""Theta Delta Chi (ΘΔΧ), 547 Gayley Avenue (1950 yearbook); OSM way/231967244, built 1935.
 
-GRADE C (first pass): footprint, height and OSM start_date only. The spanish style is a
-period approximation chosen from the build year, not from a photograph of this house.
+GRADE B (text): the 1950 yearbook calls it a "large Spanish-style house" with a rear patio and pool.
+Reproduced: Spanish Colonial Revival - stucco walls, clay barrel-tile roof, arched door, casements.
+No photo: proportions, colours and all details are an approximation.
 References: data/arch/theta_delta_chi/refs/notes.json.
 """
 

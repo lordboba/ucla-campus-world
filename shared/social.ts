@@ -16,6 +16,16 @@
 //   after validation and rate limiting. All of it is cosmetic.
 import type { ZoneId } from './types.ts';
 
+// ---------------------------------------------------------------- feature flag
+/**
+ * ONE switch for the preset social signals: quick-chat phrases (wheel on V, Social panel), world pings (X),
+ * emotes (wheel on T, Emote entry) and the bubbles / beacons they show over avatars.
+ * These are fixed phrases and poses, not typed text — free-text chat does not exist in the game any more.
+ * false: the client offers none of it and ignores such frames, and the server refuses 'social:emote' and
+ * 'social:ping' (appearance and sitting keep working).
+ */
+export const SOCIAL_PRESETS_ENABLED: boolean = true;
+
 // ---------------------------------------------------------------- ids
 export const EMOTE_IDS = ['wave', 'cheer', 'dance-shuffle', 'dance-bounce', 'eight-clap', 'point', 'shrug', 'sit', 'thumbs-up', 'facepalm', 'bow'] as const;
 export type EmoteId = (typeof EMOTE_IDS)[number];

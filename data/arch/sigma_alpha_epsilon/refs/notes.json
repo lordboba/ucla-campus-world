@@ -1,0 +1,20 @@
+{
+ "chapter": "Sigma Alpha Epsilon",
+ "letters": "ΣΑΕ",
+ "osm": "way/230372387",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/230372387: start_date=1940, no address tag",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1940: 'In the fall the S.A.E.'s will be living in a much publicized new house on Gayley.' California Delta chapter installed 1929.",
+   "source": "Southern Campus 1940 (UCLA yearbook), PDF page 439: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1940univ).pdf?page=439"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

@@ -93,6 +93,21 @@ function plain(res: ServerResponse, code: number, body: string): void {
   res.end(body);
 }
 
+/** RFC 9110 conditional GET: If-None-Match wins over If-Modified-Since. Weak comparison (the gzip variant shares the tag). */
+export function notModified(req: IncomingMessage, etag: string, mtimeMs: number): boolean {
+  const inm = req.headers['if-none-match'];
+  if (typeof inm === 'string' && inm.length <= 1024) {
+    const bare = etag.replace(/^W\//, '');
+    return inm.trim() === '*' || inm.split(',').some((t) => t.trim().replace(/^W\//, '') === bare);
+  }
+  const ims = req.headers['if-modified-since'];
+  if (typeof ims === 'string' && ims.length <= 64) {
+    const t = Date.parse(ims);
+    return Number.isFinite(t) && Math.floor(mtimeMs / 1000) * 1000 <= t;
+  }
+  return false;
+}
+
 export function serveStatic(root: string, req: IncomingMessage, res: ServerResponse): void {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.setHeader('allow', 'GET, HEAD');
@@ -123,6 +138,16 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
     // Vite fingerprints everything under assets/, the rest (index.html, world data) must revalidate.
     'cache-control': /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache',
   };
+  // Validators: world data, models and textures are not fingerprinted, so they revalidate on every visit
+  // ('no-cache'); with an ETag that costs a 304 with no body instead of re-downloading megabytes.
+  const etag = `W/"${st.size.toString(16)}-${Math.floor(st.mtimeMs).toString(16)}"`;
+  headers['etag'] = etag;
+  headers['last-modified'] = new Date(Math.floor(st.mtimeMs / 1000) * 1000).toUTCString();
+  if (notModified(req, etag, st.mtimeMs)) {
+    headers['vary'] = 'accept-encoding';
+    res.writeHead(304, headers);
+    return void res.end();
+  }
   const gzip = COMPRESSIBLE.has(ext) && st.size > 1024 && /\bgzip\b/.test(String(req.headers['accept-encoding'] ?? ''));
   const cached = gzip && req.method === 'GET' ? gzipCacheGet(file, st) : null;
   if (gzip) {

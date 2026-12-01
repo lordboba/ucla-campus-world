@@ -1,0 +1,130 @@
+[
+ {
+  "name": "Boelter 3420: door gap walled up",
+  "file": "client/src/landmarks/boelter3420.ts",
+  "find": "  solid(-DW / 2, 0, DW / 2, T, H, 'wall', DH);",
+  "replace": "  solid(-DW / 2, 0, DW / 2, T, H, 'wall', 0);",
+  "tests": [
+   "tests/landmarks-rooms/boelter3420.test.ts"
+  ]
+ },
+ {
+  "name": "Boelter 3420: north wall missing (walk out of the room)",
+  "file": "client/src/landmarks/boelter3420.ts",
+  "find": "  solid(-hw, -D - T, hw, -D, H, 'wall');\n",
+  "replace": "",
+  "tests": [
+   "tests/landmarks-rooms/boelter3420.test.ts"
+  ]
+ },
+ {
+  "name": "Boelter 3420: no lintel above the door",
+  "file": "client/src/landmarks/boelter3420.ts",
+  "find": "  solid(-DW / 2, 0, DW / 2, T, H, 'wall', DH);\n",
+  "replace": "",
+  "tests": [
+   "tests/landmarks-rooms/boelter3420.test.ts"
+  ]
+ },
+ {
+  "name": "Boelter 3420: spawn outside the door",
+  "file": "client/src/landmarks/boelter3420.ts",
+  "find": "    spawn: [0, 0, -1],",
+  "replace": "    spawn: [0, 0, 1],",
+  "tests": [
+   "tests/landmarks-rooms/boelter3420.test.ts"
+  ]
+ },
+ {
+  "name": "Boelter 3420: stamp interaction radius too small to reach",
+  "file": "client/src/landmarks/boelter3420.ts",
+  "find": "radius: 1.6, prompt: 'Collect the Boelter 3420 stamp'",
+  "replace": "radius: 0.3, prompt: 'Collect the Boelter 3420 stamp'",
+  "tests": [
+   "tests/landmarks-rooms/boelter3420.test.ts"
+  ]
+ },
+ {
+  "name": "Boelter 3420: collected stamp token stays visible",
+  "file": "client/src/landmarks/boelter3420.ts",
+  "find": "setStampCollected(collected: boolean): void { token.visible = !collected; },",
+  "replace": "setStampCollected(_collected: boolean): void { token.visible = true; },",
+  "tests": [
+   "tests/landmarks-rooms/boelter3420.test.ts"
+  ]
+ },
+ {
+  "name": "theaters: position fallback grabs any building however far",
+  "file": "client/src/landmarks/_rooms_theater.ts",
+  "find": "  let best = maxDist;",
+  "replace": "  let best = 1e9;",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ]
+ },
+ {
+  "name": "theaters: name fallback ignored",
+  "file": "client/src/landmarks/_rooms_theater.ts",
+  "find": "let b = buildings.find((x) => x.id === id) ?? buildings.find((x) => x.name !== undefined && nameRe.test(x.name));",
+  "replace": "let b = buildings.find((x) => x.id === id);",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ]
+ },
+ {
+  "name": "theaters: night glow level not clamped",
+  "file": "client/src/landmarks/_rooms_theater.ts",
+  "find": "const l = v < 0 ? 0 : v > 1 ? 1 : v;",
+  "replace": "const l = v;",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ]
+ },
+ {
+  "name": "theaters: non-finite footprint vertices kept",
+  "file": "client/src/landmarks/_rooms_util.ts",
+  "find": "    if (!p || !Number.isFinite(p[0]) || !Number.isFinite(p[1])) continue;",
+  "replace": "    if (!p) continue;",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ],
+  "expect": "survive",
+  "note": "equivalent mutant: a ring with a NaN vertex has a NaN area and is rejected by the area check two lines below, so the builders fall back either way"
+ },
+ {
+  "name": "Fox: marquee collision reaches the ground (entrance walled off)",
+  "file": "client/src/landmarks/foxTheater.ts",
+  "find": "bottom: MARQUEE.bottom - 0.04, top: MARQUEE.top },",
+  "replace": "bottom: 0, top: MARQUEE.top },",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ]
+ },
+ {
+  "name": "Fox: entrance court not opened (canopy tabs extruded)",
+  "file": "client/src/landmarks/foxTheater.ts",
+  "find": "    return !(lx > a - 0.5 && lz > -a && lx < a + 16 && lz < a + 16);",
+  "replace": "    return true;",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ]
+ },
+ {
+  "name": "Fox: upper tower has no collision",
+  "file": "client/src/landmarks/foxTheater.ts",
+  "find": "    { ring: sq(2.1), bottom: 31.5, top: 45.3 },\n",
+  "replace": "",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ]
+ },
+ {
+  "name": "Bruin: generic building not replaced",
+  "file": "client/src/landmarks/bruinTheater.ts",
+  "find": "    replaces: building.id ? [building.id] : [],",
+  "replace": "    replaces: [],",
+  "tests": [
+   "tests/landmarks-rooms/theaters.test.ts"
+  ]
+ }
+]

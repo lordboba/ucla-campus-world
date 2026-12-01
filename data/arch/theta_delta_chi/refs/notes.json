@@ -1,0 +1,20 @@
+{
+ "chapter": "Theta Delta Chi",
+ "letters": "ΘΔΧ",
+ "osm": "way/231967244",
+ "address": "547 Gayley Avenue (1950 yearbook)",
+ "facts": [
+  {
+   "text": "OSM way/231967244: start_date=1935, no address tag",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "'Near the top of the row at 547 Gayley stands the large Spanish-style house of the Theta Delta Chi's, which overlooks their fabulous new swimming pool ... their spacious patio surrounded pool, complete with tropical palms'",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 389: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=389"
+  }
+ ],
+ "photos": [],
+ "description": "Large Spanish-style (Spanish Colonial Revival) house near the north/top end of the Gayley row, overlooking a rear patio and swimming pool with palms (1950 yearbook text; no photo found).",
+ "grade": "B",
+ "grade_basis": "text: 'large Spanish-style house' (1950)"
+}

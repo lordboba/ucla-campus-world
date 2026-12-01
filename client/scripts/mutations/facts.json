@@ -1,0 +1,141 @@
+[
+ {
+  "name": "markers: NaN position discovers every plaque",
+  "file": "client/src/facts/markerModel.ts",
+  "find": "    if (!Number.isFinite(x) || !Number.isFinite(z)) return found;\n    const ms = this.markers;",
+  "replace": "    const ms = this.markers;",
+  "tests": [
+   "tests/facts/markers.test.ts"
+  ],
+  "expect": "survive",
+  "note": "equivalent mutant: with a NaN position the distance test `!(d2 <= r2)` already skips every marker; the explicit guard is belt and braces (kept regression test covers the behaviour)"
+ },
+ {
+  "name": "markers: distance test lets NaN through (the original bug)",
+  "file": "client/src/facts/markerModel.ts",
+  "find": "      if (!(d2 <= r2)) continue;",
+  "replace": "      if (d2 > r2) continue;",
+  "tests": [
+   "tests/facts/markers.test.ts"
+  ],
+  "expect": "survive",
+  "note": "equivalent while the isFinite guard above it exists; the pair is covered by the next mutation"
+ },
+ {
+  "name": "markers: both NaN guards removed",
+  "file": "client/src/facts/markerModel.ts",
+  "find": "    if (!Number.isFinite(x) || !Number.isFinite(z)) return found;\n    const ms = this.markers;\n    for (let i = 0; i < ms.length; i++) {\n      const dx = ms[i].x - x, dz = ms[i].z - z, d2 = dx * dx + dz * dz;\n      if (this.inside[i]) { if (d2 > e2) this.inside[i] = 0; continue; }\n      if (!(d2 <= r2)) continue;",
+  "replace": "    const ms = this.markers;\n    for (let i = 0; i < ms.length; i++) {\n      const dx = ms[i].x - x, dz = ms[i].z - z, d2 = dx * dx + dz * dz;\n      if (this.inside[i]) { if (d2 > e2) this.inside[i] = 0; continue; }\n      if (d2 > r2) continue;",
+  "tests": [
+   "tests/facts/markers.test.ts"
+  ]
+ },
+ {
+  "name": "markers: no hysteresis (re-arms at the discovery radius)",
+  "file": "client/src/facts/markerModel.ts",
+  "find": "      if (this.inside[i]) { if (d2 > e2) this.inside[i] = 0; continue; }",
+  "replace": "      if (this.inside[i]) { if (d2 > r2 * 0.01) this.inside[i] = 0; continue; }",
+  "tests": [
+   "tests/facts/markers.test.ts"
+  ]
+ },
+ {
+  "name": "markers: proximity reveals every fact of a place at once",
+  "file": "client/src/facts/markerModel.ts",
+  "find": "        if (!this.all) break;",
+  "replace": "",
+  "tests": [
+   "tests/facts/markers.test.ts"
+  ]
+ },
+ {
+  "name": "sanitize: links with credentials accepted",
+  "file": "client/src/facts/sanitize.ts",
+  "find": "  if (u.username || u.password) return null;",
+  "replace": "",
+  "tests": [
+   "tests/facts/sanitize.test.ts"
+  ]
+ },
+ {
+  "name": "sanitize: non-http schemes accepted",
+  "file": "client/src/facts/sanitize.ts",
+  "find": "  if (!/^https?:\\/\\//i.test(s)) return null;\n",
+  "replace": "",
+  "tests": [
+   "tests/facts/sanitize.test.ts"
+  ]
+ },
+ {
+  "name": "almanac: merge keeps the latest timestamp",
+  "file": "client/src/facts/almanac.ts",
+  "find": "      if (cur === undefined) { this.facts.set(id, t); added++; } else if (t < cur) this.facts.set(id, t);",
+  "replace": "      if (cur === undefined) { this.facts.set(id, t); added++; } else if (t > cur) this.facts.set(id, t);",
+  "tests": [
+   "tests/facts/almanac.test.ts"
+  ]
+ },
+ {
+  "name": "almanac: corrupt storage not kept aside",
+  "file": "client/src/facts/almanac.ts",
+  "find": "      this.trySet(`${this.storageKey}:corrupt`, text);",
+  "replace": "",
+  "tests": [
+   "tests/facts/almanac.test.ts"
+  ]
+ },
+ {
+  "name": "almanac: newer-version save not backed up",
+  "file": "client/src/facts/almanac.ts",
+  "find": "    if (m.from > ALMANAC_VERSION) this.trySet(`${this.storageKey}:backup-v${m.from}`, text);",
+  "replace": "",
+  "tests": [
+   "tests/facts/almanac.test.ts"
+  ]
+ },
+ {
+  "name": "almanac: 100 % shown when rounding up",
+  "file": "client/src/facts/almanac.ts",
+  "find": "percent: total && have === total ? 100 : Math.min(99, Math.floor(ratio * 100)) };",
+  "replace": "percent: Math.round(ratio * 100 + 9) };",
+  "tests": [
+   "tests/facts/almanac.test.ts"
+  ]
+ },
+ {
+  "name": "almanac: oversized ids accepted on import",
+  "file": "client/src/facts/almanac.ts",
+  "find": "      if (!k || k.length > 200 || !accept(k)) continue;",
+  "replace": "      if (!k || !accept(k)) continue;",
+  "tests": [
+   "tests/facts/almanac.test.ts"
+  ]
+ },
+ {
+  "name": "view: undiscovered facts leak their title",
+  "file": "client/src/facts/almanacView.ts",
+  "find": "      id: fact.id, known: false, title: '???', text: '',",
+  "replace": "      id: fact.id, known: false, title: fact.title, text: '',",
+  "tests": [
+   "tests/facts/view.test.ts"
+  ]
+ },
+ {
+  "name": "view: locked fact stamps show their name",
+  "file": "client/src/facts/almanacView.ts",
+  "find": "  return !tile.have && tile.def.category === 'fact' ? '???' : tile.def.name;",
+  "replace": "  return tile.def.name;",
+  "tests": [
+   "tests/facts/view.test.ts"
+  ]
+ },
+ {
+  "name": "card queue: the same fact is queued twice",
+  "file": "client/src/facts/cardQueue.ts",
+  "find": "      if (this.current?.fact.id === it.fact.id || this.pending.some((p) => p.fact.id === it.fact.id)) continue;",
+  "replace": "",
+  "tests": [
+   "tests/facts/cardQueue.test.ts"
+  ]
+ }
+]

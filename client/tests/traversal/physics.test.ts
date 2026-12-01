@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { attachTo, stepTraversal, stepTraversalInto } from '../../src/traversal/step.ts';
+import { attachTo, stepTraversal, stepTraversalInto, traversalDebug } from '../../src/traversal/step.ts';
 import { TRAVERSAL as T, createInput, createState } from '../../src/traversal/types.ts';
 import type { TraversalState, TraversalWorld } from '../../src/traversal/types.ts';
 import { simpleWorld } from './helpers.ts';
@@ -167,6 +167,7 @@ describe('grapple behaviour', () => {
   it.each([
     ['nothing is in range', simpleWorld([[0, 30, -200]])],
     ['the only line is blocked by a solid', simpleWorld([[0, 30, -20]], [slab])],
+    ['the only anchor is beyond the range (though inside the square the index is asked for)', simpleWorld([[-0.8 * T.RANGE, 30, -0.8 * T.RANGE]])],
   ])('when %s the button does nothing and walking continues', (_label, world) => {
     const s = createState(0, 0, 0);
     const inp = createInput(); inp.moveY = 1; inp.grapple = true;
@@ -258,5 +259,80 @@ describe('grapple behaviour', () => {
     inp.aimX = 18 / d; inp.aimY = (16 - T.HAND) / d; inp.aimZ = -6 / d;
     const b = stepTraversal(s, inp, world, 1 / 60);
     expect(b.anchorId).toBe(1);
+  });
+});
+
+describe('regressions from the adversarial review', () => {
+  it('just inside a wall it is pushed out sideways; deep inside it is put on the roof; a line is dropped', () => {
+    const box = { ring: [[-10, -10], [10, -10], [10, 10], [-10, 10]] as [number, number][], bottom: -5, top: 12 };
+    const w = simpleWorld([[0, 30, -30]], [box]);
+    const shallow = stepTraversal(createState(9.2, 0, 0), createInput(), w, 1 / 60);
+    expect(shallow.x).toBeGreaterThan(10 + T.RADIUS - 0.01);
+    expect(shallow.y).toBeLessThan(1);
+    const deepStart = createState(0, 0, 0);
+    deepStart.attached = true; deepStart.anchorId = 0; deepStart.ax = 0; deepStart.ay = 30; deepStart.az = -30; deepStart.ropeLen = 40;
+    const deep = stepTraversal(deepStart, createInput(), w, 1 / 60);
+    expect(deep.y).toBe(12);
+    expect(deep.grounded).toBe(true);
+    expect(deep.attached).toBe(false);
+    expect(deep.releaseSeq).toBe(1);
+    // an ordinary step never needs it
+    const before = traversalDebug.unsticks;
+    const s = createState(30, 0, 0);
+    const inp = createInput(); inp.moveX = -1; inp.camYaw = 0; inp.run = true;
+    for (let i = 0; i < 300; i++) { inp.jump = i % 20 < 2; stepTraversalInto(s, s, inp, w, 1 / 60); }
+    expect(traversalDebug.unsticks).toBe(before);
+    expect(s.x).toBeGreaterThan(10); // stopped by the wall
+  });
+
+  it('a press that arrives on a dt = 0 call is not swallowed', () => {
+    const w = simpleWorld([[0, 25, -20]]);
+    const s = createState();
+    const inp = createInput(); inp.grapple = true;
+    stepTraversalInto(s, s, inp, w, 0);
+    expect(s.attached).toBe(false);
+    stepTraversalInto(s, s, inp, w, 1 / 60);
+    expect(s.attached).toBe(true);
+    const j = createState();
+    const ji = createInput(); ji.jump = true;
+    stepTraversalInto(j, j, ji, simpleWorld(), NaN);
+    stepTraversalInto(j, j, ji, simpleWorld(), 1 / 60);
+    expect(j.grounded).toBe(false);
+    expect(j.vy).toBeGreaterThan(5);
+  });
+
+  it('tapping the swing button cannot farm the release boost: it needs time on the line', () => {
+    const w = simpleWorld([[0, 40, -15]]);
+    // rising at the ideal launch angle, fast enough for a boost
+    const mk = (): TraversalState => {
+      const s = createState(0, 10, 0);
+      s.grounded = false; s.launched = true;
+      s.vz = -14 * Math.cos(T.BOOST_ANGLE); s.vy = 14 * Math.sin(T.BOOST_ANGLE);
+      return s;
+    };
+    const press = createInput(); press.grapple = true;
+    const free = createInput();
+    // tap: attach, let go on the next tick
+    const tap = mk(), v0 = speed(tap);
+    stepTraversalInto(tap, tap, press, w, 1 / 60);
+    expect(tap.attached).toBe(true);
+    stepTraversalInto(tap, tap, free, w, 1 / 60);
+    expect(tap.attached).toBe(false);
+    expect(tap.lastBoost).toBe(1);
+    expect(speed(tap)).toBeLessThanOrEqual(v0 + 1e-6);
+    // repeated tapping while rising never gains speed either
+    const spam = mk();
+    let maxSp = speed(spam);
+    for (let i = 0; i < 60 && spam.vy > 0; i++) {
+      stepTraversalInto(spam, spam, i % 2 === 0 ? press : free, w, 1 / 120);
+      maxSp = Math.max(maxSp, speed(spam));
+    }
+    expect(spam.attachSeq).toBeGreaterThan(1);
+    expect(maxSp).toBeLessThanOrEqual(v0 + 1e-6);
+    // the same release after a real hold is boosted
+    const held = mk();
+    attachTo(held, w, 0); held.prevGrapple = true; held.attachAge = T.BOOST_MIN_HOLD + T.BOOST_FULL_HOLD;
+    stepTraversalInto(held, held, free, w, 1 / 120);
+    expect(held.lastBoost).toBeGreaterThan(1.08);
   });
 });

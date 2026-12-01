@@ -1,0 +1,13 @@
+{
+  "slug": "alpha_delta_pi",
+  "name": "Alpha Delta Pi",
+  "zone": "ucla",
+  "buildingId": "way/422242502",
+  "url": "models/alpha_delta_pi.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 428.55, "x1": 430.71, "z0": 534.75, "z1": 536.74, "axis": "z", "a0": 536.25, "a1": 535.25, "h0": 0.98, "h1": 0.98},
+    {"x0": 429.21, "x1": 431.41, "z0": 533.68, "z1": 535.74, "axis": "z", "a0": 535.25, "a1": 534.18, "h0": 0.98, "h1": 0.269}
+  ],
+  "stats": {"triangles": 2112, "glb_mb": 0.31}
+}

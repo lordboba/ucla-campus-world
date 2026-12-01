@@ -1,0 +1,68 @@
+{
+  "id": "sproul-cove",
+  "name": "Sproul Cove",
+  "hallType": "deluxe-hall",
+  "complex": "Sproul Plaza",
+  "roomTypes": [
+    "deluxe-double",
+    "deluxe-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Sproul Hall front desk",
+    "deskLocation": "lobby of Sproul Hall",
+    "note": "Sproul Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor (deluxe); laundry machines text residents when done",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "sproul-cove-landing",
+    "page": "https://reslife.ucla.edu/on-campus/sproul-cove-landing",
+    "estimate": false
+  },
+  "yearOpened": 2013,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 8,
+    "source": "estimate"
+  },
+  "capacity": "~850 together with Sproul Landing",
+  "entrances": "330 De Neve Drive; stands on the previously unoccupied ridge below Rieber Hall",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Sproul Cove and Sproul Landing were completed in September 2013; Sproul Cove stands on the previously unoccupied ridge below Rieber Hall.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Sproul Cove and Sproul Landing house about 850 students collectively; part of a trio with Sproul Presidio just south of Covel Commons; dual-stream trash chutes; double-paned windows.",
+      "source": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floors",
+    "floor plan",
+    "entrance positions"
+  ]
+}

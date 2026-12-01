@@ -237,3 +237,28 @@ describe('swing-trial course wire (the course travels with the submission, the b
     expect(parseC2SMini({ t: 'mini:submit', boardId: 'swing-trial:x', score: 20000, course: { cps: 'no' } })).toBeNull();
   });
 });
+
+describe('tunnel dash over many seeds', () => {
+  it('24 seeds, both variants, 0-3 stamps: a plan with distinct nodes and positive legs every time', () => {
+    for (let seed = 1; seed <= 24; seed++) {
+      const plan = generateDash(g, seed * 104729, { variant: seed % 2 ? 'normal' : 'lights-out', stamps: seed % 4 })!;
+      expect(plan).not.toBeNull();
+      expect(plan.legs.length).toBe((seed % 4) + 1);
+      const ids = [plan.startNode, ...plan.legs.map((l) => l.targetNode)];
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const l of plan.legs) expect(l.pathM).toBeGreaterThan(0);
+    }
+  });
+  it('wild movement never takes the runner out of the tunnels', () => {
+    const d = new TunnelDash(g, generateDash(g, 5)!); d.start();
+    const rng = mulberry32(8);
+    for (let i = 0; i < 3000; i++) {
+      d.move((rng() - 0.5) * 1e6, (rng() - 0.5) * 4, i % 7 === 0 ? 1e6 : 1 / 30);
+      d.update(1 / 30);
+      expect(Number.isFinite(d.pos[0] + d.pos[1] + d.ms + d.travelled + d.y)).toBe(true);
+    }
+    let best = Infinity;
+    for (const p of g.pieces) { const dx = p.bx - p.ax, dz = p.bz - p.az, l2 = dx * dx + dz * dz; let k = l2 > 0 ? ((d.pos[0] - p.ax) * dx + (d.pos[1] - p.az) * dz) / l2 : 0; k = Math.max(0, Math.min(1, k)); best = Math.min(best, Math.hypot(d.pos[0] - p.ax - dx * k, d.pos[1] - p.az - dz * k)); }
+    expect(best).toBeLessThan(4);
+  });
+});

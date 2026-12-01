@@ -1,0 +1,54 @@
+{
+  "sources": [
+    {
+      "url": "https://www.wikidata.org/wiki/Q105771065",
+      "title": "Wikidata: UCLA Reed Neurological Research Center"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/44669498",
+      "title": "OSM way 44669498"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Built 1970",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105771065"
+    },
+    {
+      "claim": "Architect Welton Becket and Associates",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105771065"
+    },
+    {
+      "claim": "Coordinates 34.06629, -118.44486 match the footprint",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105771065"
+    }
+  ],
+  "architect": "Welton Becket and Associates",
+  "year": 1970,
+  "floors": "8 (estimated from lidar)",
+  "height": "core 30.9 m, side strips 26.3 m, top structure 34.6 m, east annex 10.3/14.6 m (lidar); OSM 10 m is wrong",
+  "materials": [
+    "pale precast frame (assumed)",
+    "dark glass"
+  ],
+  "colours": [],
+  "defining_features": [
+    "stepped block, taller middle",
+    "low east annex against the Brain Research Institute"
+  ],
+  "photoRefs": [],
+  "placement": {
+    "blender_xy": [
+      -74.2,
+      -528.2
+    ],
+    "game_xz": [
+      -74.2,
+      528.2
+    ]
+  },
+  "confidence": "poor",
+  "estimated": [
+    "facade (no photograph available)"
+  ]
+}

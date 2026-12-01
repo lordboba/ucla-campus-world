@@ -1,0 +1,20 @@
+{
+ "chapter": "Phi Delta Theta",
+ "letters": "ΦΔΘ",
+ "osm": "way/231967287",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/231967287: start_date=1950, no address tag",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "In 1938 the Phi Delts were in a 'mansion on Rochester Avenue' (i.e. before the present Gayley-area building).",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 378: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=378"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

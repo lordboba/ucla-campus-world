@@ -239,7 +239,6 @@ const DETAIL: Record<QualityPreset, Detail> = {
   laptop: { arcSeg: 16, tiers: 14, stationStride: 2, poleSeg: 6, flags: 6, circleSeg: 20 },
   desktop: { arcSeg: 24, tiers: 24, stationStride: 1, poleSeg: 8, flags: 8, circleSeg: 28 },
 };
-export const DRAKE_TRIANGLE_BUDGET: Record<QualityPreset, number> = { phone: 5000, laptop: 10000, desktop: 20000 };
 
 const C = {
   track: 0x2f6fb5, trackDark: 0x2a63a3, apron: 0x9a9a92, grassA: 0x3f8f3c, grassB: 0x378236, infield: 0x347a35, white: 0xf4f4ef,

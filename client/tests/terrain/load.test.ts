@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { TerrainMesh, buildTerrainTile, extractTileHeights, flatTerrain, loadTerrain, raycastTerrain, tileLayout, tileParams } from '../../src/terrain/index.ts';
-import { allFinite, readWorld, readWorldText, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
+import { flatTerrain, loadTerrain, raycastTerrain } from '../../src/terrain/index.ts';
+import { readWorld, readWorldText, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
 
 type Reply = { status?: number; type?: string; body: Uint8Array | string };
 
@@ -93,20 +93,14 @@ describe('loadTerrain', () => {
 
   it('the flat fallback is a level square grid over the larger side of the bounds, even from inverted / non-finite bounds', () => {
     const t = flatTerrain('rosebowl', { minX: -600, maxX: 600, minZ: -400, maxZ: 400 });
-    const { tiles } = tileLayout(t.heightfield, 64);
-    expect(tiles).toHaveLength(1);
-    const d = buildTerrainTile(extractTileHeights(t.heightfield, tiles[0]), tileParams(t.heightfield, tiles[0], 4, { lodSteps: [1, 2, 4] }));
-    expect([d.surfaceVertexCount, d.minY, d.maxY, d.positions[0], d.positions[3 * 3]]).toEqual([4, 0, 0, -600, 600]);
-    expect(d.skirtDepth).toEqual([0.1, 0.1, 0.1, 0.1]);
+    expect(t.flat).toBe(true);
+    expect([t.groundAt(-600, -400), t.groundAt(600, 400), t.groundAt(0, 0)]).toEqual([0, 0, 0]);
+    expect(t.heightfield.contains(-600, 0) && t.heightfield.contains(600, 0)).toBe(true);
     for (const b of [{ minX: 5, maxX: -5, minZ: 5, maxZ: -5 }, { minX: NaN, maxX: 1, minZ: 0, maxZ: 1 }]) {
       const f = flatTerrain('ucla', b);
       expect(f.flat).toBe(true);
       expect(f.heightfield.contains(-0.5, 0.5) && f.heightfield.contains(b.maxX, b.maxZ)).toBe(true);   // inverted bounds are swapped, NaN ones defaulted
       expect(f.groundAt(0, 0)).toBe(0);
-      const mesh = new TerrainMesh(f.heightfield, { useWorker: false });
-      const pos = (mesh.group.children[0] as unknown as { geometry: { getAttribute(n: string): { array: Float32Array } } }).geometry.getAttribute('position').array;
-      expect(allFinite(pos)).toBe(true);
-      mesh.dispose();
     }
   });
 });

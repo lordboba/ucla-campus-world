@@ -167,3 +167,17 @@ describe('playing a hunt', () => {
     expect(fast.result()).toMatchObject({ score: 5000, medal: 'gold' });
   });
 });
+
+describe('a one-place fact file', () => {
+  it('gives a one-stop hunt; a wrong plaque and a plaque read twice do not score', () => {
+    const one: FactFile = { generatedAt: '', sources: [], places: [facts.places.find((p) => facts.facts.some((f) => f.placeId === p.id) && p.zone === 'ucla')!], facts: facts.facts };
+    const plan = generateHunt(one, 1, { length: 20 })!;
+    expect(plan.stops.length).toBe(1);
+    const h = new ScavengerHunt(plan); h.start();
+    expect(h.readPlaque('nope').ok).toBe(false);
+    expect(h.readPlaque(plan.stops[0]!.placeId).ok).toBe(true);
+    expect(h.done).toBe(true);
+    expect(h.readPlaque(plan.stops[0]!.placeId).ok).toBe(false);
+    expect(h.score).toBeLessThanOrEqual(h.maxScore);
+  });
+});

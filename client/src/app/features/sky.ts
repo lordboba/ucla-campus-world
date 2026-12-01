@@ -79,10 +79,11 @@ export function register(ctx: AppContext): void {
   };
   ctx.services.set('sky', service);
 
-  // ---- HUD: one compact line "3:07 PM · 64°F · Mostly Cloudy · Wind 8 mph W" (LA time, real weather)
+  // ---- one compact line "3:07 PM · 64°F · Mostly Cloudy · Wind 8 mph W" (LA time, real weather). The HUD shows
+  // only the location, so the line sits in the Esc menu under the status line (Game page).
   const main = h('span', {}), wind = h('span', { class: 'hud-sky-wind' });
-  const line = h('div', { class: 'dim hud-sky', id: 'hud-sky', title: 'Real Los Angeles time and weather' }, main, wind);
-  document.getElementById('hud-info')?.append(line);
+  const line = h('div', { class: 'gp-menu-status hud-sky', id: 'hud-sky', title: 'Real Los Angeles time and weather' }, main, wind);
+  ctx.gameplay.menu.el.querySelector('#menu-status')?.after(line);
   let acc = 1;
   game.addSystem((dt) => {
     acc += dt;

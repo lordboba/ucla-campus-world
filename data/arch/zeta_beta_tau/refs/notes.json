@@ -1,0 +1,32 @@
+{
+ "chapter": "Zeta Beta Tau",
+ "letters": "ΖΒΤ",
+ "osm": "way/230058828",
+ "address": "10924 Strathmore Drive",
+ "facts": [
+  {
+   "text": "OSM way/230058828: name='Zeta Beta Theta' (sic), addr 10924 Strathmore Drive, start_date=1938",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Correct name is Zeta Beta Tau (ΖΒΤ): yearbooks 1938/1950/1960 print 'ZETA BETA TAU'/'ZBT'; Alpha Rho chapter installed 1927.",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 389: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=389"
+  },
+  {
+   "text": "1938: 'Zeta Beta Tau will next semester move from this present home into a new chapter house on Strathmore Avenue' (the photo on that page shows the OLD house, not this building).",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 389: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=389"
+  },
+  {
+   "text": "1956 caption calls it 'the ZBT Strathmore White House'.",
+   "source": "Southern Campus 1956 (UCLA yearbook), PDF page 466: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1956univ).pdf?page=466"
+  },
+  {
+   "text": "1960: ZBT made 'interior improvements to the colonial structure at 10924 Strathmore'.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 422: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=422"
+  }
+ ],
+ "photos": [],
+ "description": "White Colonial-Revival house (1938) at 10924 Strathmore Drive, nicknamed the 'Strathmore White House' (text only, no photo).",
+ "grade": "B",
+ "grade_basis": "text: white colonial, 'Strathmore White House'"
+}

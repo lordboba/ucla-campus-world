@@ -1,0 +1,20 @@
+{
+ "chapter": "Chi Omega",
+ "letters": "ΧΩ",
+ "osm": "way/422245544",
+ "address": "708 Hilgard Avenue (1960 yearbook, OCR-read; medium)",
+ "facts": [
+  {
+   "text": "OSM way/422245544: start_date=1929",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1960 yearbook, second page of the Chi Omega spread: '708 Hilgard Avenue found itself bursting at the seams [as the Chi] Os claimed 21 new pledges'.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 331: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=331"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

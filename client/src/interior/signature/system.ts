@@ -18,8 +18,11 @@ import { quietSpot, SignatureScene, signatureQuality, type SpaceInfo } from './s
 import type { SignatureLayout } from './types.ts';
 import { validateSignature, type ValidationReport } from './validate.ts';
 
-/** The HUD's second line while inside a signature interior (LocalState.indoorNote, ui/hud.ts). */
-export const SIGNATURE_HUD_NOTE = 'Indoors · hand-authored interior (approximate)';
+/**
+ * Said in the HUD while inside a signature interior. The HUD has one location line (ui/hud.ts: LocalState.indoorLabel),
+ * so InteriorSystem appends it there: "Powell Library · Second floor · Main Reading Room · hand-authored interior (approximate)".
+ */
+export const SIGNATURE_HUD_NOTE = 'hand-authored interior (approximate)';
 /** Own avatar hidden when the camera boom is squeezed shorter than this (m); the controller's default is 1.0. */
 export const SIG_AVATAR_HIDE = 1.5;
 
@@ -66,7 +69,6 @@ export class SignatureSupport {
    *     surface not more than SIG_MAX_CLIMB above the feet — is written to player.groundY here; the controller's
    *     built-in walker then stands the player on it (steps up, any drop down). Walls, rails and balustrades are the
    *     scene collider's job.
-   *   - the HUD's second line (LocalState.indoorNote) says the interior is hand-authored;
    *   - the own avatar is hidden a little earlier when the camera is squeezed in (small rooms, stair halls).
    */
   private frame(): void {
@@ -81,7 +83,6 @@ export class SignatureSupport {
       this.savedHide ??= p.avatarHideDist;
       p.avatarHideDist = SIG_AVATAR_HIDE;
     }
-    if (host.state.indoorNote !== SIGNATURE_HUD_NOTE) host.state.indoorNote = SIGNATURE_HUD_NOTE;
     const g = cur.groundAt(p.position.x, p.position.z);
     p.groundY = g;
     // a step up (riser, seating tier, stage edge): stand on it in the same frame instead of one frame later, so the
@@ -92,7 +93,6 @@ export class SignatureSupport {
   private stopWalking(): void {
     this.walking = null;
     if (this.savedHide !== null) { this.host.player.avatarHideDist = this.savedHide; this.savedHide = null; }
-    if (this.host.state.indoorNote === SIGNATURE_HUD_NOTE) this.host.state.indoorNote = null;
   }
 
   /** InteriorSystem.cleanup(): the player left the building (any way). */

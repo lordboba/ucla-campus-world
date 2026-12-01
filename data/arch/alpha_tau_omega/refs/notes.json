@@ -1,0 +1,24 @@
+{
+ "chapter": "Alpha Tau Omega",
+ "letters": "ΑΤΩ",
+ "osm": "way/231967283",
+ "address": "CONFLICT: Wikidata Q123456224 gives 613 Gayley Avenue, but OSM gives 613 Gayley to Phi Kappa Psi (way/230058821)",
+ "facts": [
+  {
+   "text": "OSM way/231967283: name=Alpha Tau Omega, start_date=1957, height 9.0 m, wikidata=Q123456224 (no address tag)",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Wikidata Q123456224 ('Alpha Tau Omega', instance of fraternity and sorority housing): street address '613 Gayley Avenue, 90024 Los Angeles', coordinates 34.0695,-118.4511, PCAD building id 1288, archINFORM project 61288, OSM way 231967283. The 613 Gayley address conflicts with OSM's Phi Kappa Psi (613 Gayley, way/230058821); the Wikidata coordinate is ~200 m NW of 613 Gayley, near the north bend of Gayley. Not resolved.",
+   "source": "https://www.wikidata.org/wiki/Q123456224"
+  },
+  {
+   "text": "1960 yearbook (Kappa Sigma page): 'For quite a few years the Kappa Sigs were located so that the ATO's were [neighbours]... Now that the ATO's have moved, they own upper Strathmore' -> ATO had moved from upper Strathmore Drive by 1959-60 (consistent with the 1957 OSM date of the current building).",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 389: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=389"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

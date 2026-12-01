@@ -9,10 +9,12 @@ import type { InteriorSystem } from '../interior/index.ts';
 import type { AppContext, ZoneWorld } from './context.ts';
 import { register as registerFacts } from './features/facts.ts';
 import { register as ambient } from './features/ambient.ts';
+import { register as campusLife } from '../life/feature.ts';
 import { register as audio } from './features/audio.ts';
 import { register as benchmark } from './features/benchmark.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
+import { register as dining } from './features/dining.ts';
 import { register as intro } from './features/intro.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
@@ -21,6 +23,10 @@ import { register as minigames } from './features/minigames.ts';
 import { register as siteLandmarks } from './features/siteLandmarks.ts';
 import { register as perf } from './features/perf.ts';
 import { register as pois } from './features/pois.ts';
+import { register as stairs } from './features/stairs.ts';
+import { register as courtyards } from './features/courtyards.ts';
+import { register as passages } from './features/passages.ts';
+import { register as traffic } from './features/traffic.ts';
 import { register as softBounds } from './features/softBounds.ts';
 import { register as stadiumReturn } from './features/stadiumReturn.ts';
 import { register as quests } from './features/quests.ts';
@@ -41,7 +47,11 @@ const FEATURES: Feature[] = [
   // world content on top of the lit exterior (keep after terrain + sky and before facts / quests / traversal):
   { name: 'landmarks', register: landmarks },     // landmark models, registry (services 'landmarks'), map stars, Rose Bowl extras
   { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
-  { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
+  { name: 'stairs', register: stairs },           // OSM stairways through one stair abstraction (railings from OSM tags); before pois, which then skips its own stair corridors
+  { name: 'passages', register: passages },       // portal frames + lights of the passages the loader cut open (world/passages.json)
+  { name: 'courtyards', register: courtyards },   // courtyard ground treatment, plants, passages (the loader already cut / opened them)
+  { name: 'pois', register: pois },
+  { name: 'traffic', register: traffic },         // traffic signals / pedestrian signals / crosswalk paint / stop signs (world/street-furniture.json)               // street furniture, stairs / bridges / walls, name signs, Places directory
   { name: 'softBounds', register: softBounds },
   { name: 'stadiumReturn', register: stadiumReturn }, // Rose Bowl / Jackie Robinson Stadium: return beacons, "Back to campus" in the menu and on the map
   // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)
@@ -51,6 +61,7 @@ const FEATURES: Feature[] = [
   // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
   { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers
   { name: 'dorms', register: dorms },                 // dorm interiors for every building of dorms.json
+  { name: 'dining', register: dining },               // Hill dining venues (world/dining.json; lazy chunk client/src/dining)
   { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
   { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
   // gameplay: opt-in quests (keep AFTER facts / dorms / tunnels / landmark rooms; other services are looked up lazily)
@@ -63,6 +74,7 @@ const FEATURES: Feature[] = [
   { name: 'intro', register: intro },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
+  { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
   // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()
   { name: 'benchmark', register: benchmark },

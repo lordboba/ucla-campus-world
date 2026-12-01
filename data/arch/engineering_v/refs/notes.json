@@ -1,0 +1,25 @@
+{
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering", "title": "UCLA Samueli School of Engineering (Wikipedia)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:UCLA_Engineering.JPG", "title": "UCLA Engineering.JPG ('Engineering Five', Commons)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:Ucla-eng-vi.jpg", "title": "Engineering VI photo (Engineering V's west face at its right edge)"},
+  {"url": "data/procgen/massing/engineering_v.json", "title": "lidar massing summary"}
+ ],
+ "facts": [
+  {"claim": "Engineering V houses the Department of Bioengineering and the Department of Materials Science and Engineering", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering"},
+  {"claim": "Entrance address 410 Westwood Plaza (lettering over the doors)", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Engineering.JPG"}
+ ],
+ "architect": "not verified",
+ "year": "not verified",
+ "floors": "lobby + 5 on the low south side (lidar 22.8 m roof; OSM 28.8 m from the south street)",
+ "height": "east block 22.8 m, west block 19.0 m above median ground; SW deck ~0 m (lidar)",
+ "materials": ["red brick with cast-stone bands", "curtain glass", "light-grey aluminium sunshade louvres", "concrete column"],
+ "colours": ["red brick", "buff cast stone", "silver-grey louvres", "blue-grey glass"],
+ "defining_features": ["south entry bay: louvre-screened curtain wall between tall banded brick piers", "deep louvred sunshade canopy at the roof line", "recessed glazed lobby with one round column", "glazed corner beside the entry bay", "brick wings with tall windows and cast-stone floor bands"],
+ "photoRefs": [
+  {"file": "data/raw/arch/engineering_v/e5a.jpg", "licence": "CC BY-SA 3.0", "author": "nikkul", "whatItShows": "south entry front (410 Westwood Plaza) and forecourt"},
+  {"file": "data/raw/arch/engineering_vi/e6a.jpg", "licence": "CC BY-SA 4.0", "author": "Mustafa", "whatItShows": "Engineering V's brick west face at the right edge"}
+ ],
+ "placement": {"blender_xy": [21.3, -165.9], "game_xz": [21.3, 165.9]},
+ "confidence": "fair (entry front good; other faces estimated from its brick wing)"
+}

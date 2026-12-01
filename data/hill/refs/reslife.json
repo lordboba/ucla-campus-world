@@ -1,0 +1,781 @@
+{
+  "generatedAt": "2026-12-01",
+  "claims": [
+    {
+      "claim": "Residential Life creates safe, supportive, inclusive communities; 24/7 duty system run by Assistant Directors, Resident Directors and Resident Assistants; Housing Dispatch (310) 206-9633 open 24/7.",
+      "source": "https://reslife.ucla.edu/",
+      "estimate": false
+    },
+    {
+      "claim": "Residential Life office: 205 Bradley Hall, 417 Charles E Young Dr W.",
+      "source": "https://reslife.ucla.edu/",
+      "estimate": false
+    },
+    {
+      "claim": "All communities have live-in staff; on-campus communities have resident directors, RAs and faculty-in-residence.",
+      "source": "https://reslife.ucla.edu/communities",
+      "estimate": false
+    },
+    {
+      "claim": "Hill RAs are live-in student leaders compensated with room and board.",
+      "source": "https://reslife.ucla.edu/student-staff-positions/resident-assistant",
+      "estimate": false
+    },
+    {
+      "claim": "Each floor or community is overseen by one or two RAs; classic RA programs include trips to Santa Monica, the Ropes Course at Sunset Rec, free massages during midterms.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Student Life on the Hill is under ResLife (formerly Office of Residential Life, ORL); ORL relocated to Tom Bradley International Hall when Sproul Landing was built on its former site.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "All on-campus residents receive mail/packages at the Housing Mail Center located in Delta Terrace at Sunset Village; mailing address format 330 De Neve Drive, <Building>, Room <#>.",
+      "source": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing",
+      "estimate": false
+    },
+    {
+      "claim": "Sunset Learning Center printer is at Delta Terrace B3, \"by elevator to the Mailroom\".",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "Front desks lend vacuums, issue temporary meal passes, handle bed-adjustment requests, ladders/guard rails, keys for programme rooms and linen exchanges.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    },
+    {
+      "claim": "Prohibited items list (\"Send It Home\") includes microwaves, toasters, coffee makers, AC units, space heaters, candles; all residence halls non-smoking.",
+      "source": "https://reslife.ucla.edu/communities",
+      "estimate": false
+    },
+    {
+      "claim": "Study spaces on the Hill: Epicuria at Covel late-night study (week 4, Sun-Thu 10PM-2AM, free coffee/tea); Covel 227 (6AM-12AM daily); 24-hour study at Sproul Landing Living Room, Hedrick Study, Olympic Hall Understory & Canopy; Sunset Village Learning Center (150) and De Neve Learning Center (P333) with set hours.",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "WEPA print stations on the Hill: Covel Commons lobby (colour); De Neve front desk lobby (B&W); De Neve Learning Center 3rd floor (colour); Hedrick Hall The Study (B&W + colour); Olympic Hall Study Lounge (colour); Rieber Hall lobby (B&W); Sproul Landing Living Room (B&W); Sunset Learning Center, Delta Terrace B3 by elevator to the Mailroom (B&W + colour).",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "Learning Centers team manages: De Neve Learning Center; Sunset Village Learning Center; MakerSpace @ Olympic Hall; Multimedia Production Studio in De Neve; UCLA Housing Media Team creative space in De Neve; free with BruinCard.",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "Sunset Village Learning Center: Delta Terrace Room 150, across from the main entrance to Covel Commons; lobby/video-game lounge (couches, counter study, 3 TV monitors for console gaming, 2 WEPA printers), Main Lab 1 and Lab 2 (up to 20 people each); rainbow/pastel carpet.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "De Neve Learning Center: 3rd floor of De Neve Commons, room P333, next to the Dykstra Hall Bridge; lobby (couches, outlets, 2 WEPA printers), Music Production Studio (iMacs, MIDI keyboards, beat pads, sound recording booth) and computer lab.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "De Neve Studio: 3rd floor De Neve Commons next to the Jacaranda Room, side by side with the media team room; green-screen filming, private music studio sessions, podcasting; pink neon lighting in photos.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "Makerspace on the Hill is in Olympic Hall: 3D printers, laser cutters, sewing machines, woodworking and metalworking tools (Mon-Fri 12-9:30pm, Sat-Sun 12-5:30pm).",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "Makerspace is located between the Olympic and Centennial residence halls; staffed by technicians; managed by a Residential Life staff member; embroidery too.",
+      "source": "https://newsroom.ucla.edu/stories/where-ideas-take-form-inside-the-ucla-makerspace",
+      "estimate": false
+    },
+    {
+      "claim": "Eclipse Gaming & Dev Lounge: Rieber room RH145; Xbox Series X, PlayStation 5, high-spec PCs, retro arcade machine.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "Learning Centers rent board games, camera kits, music production and podcast kits (De Neve LC); seasonal Keurig coffee station during finals.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "Faculty-in-Residence live in the residence halls (one listed per community: De Neve West, De Neve East, De Neve Towers, Olympic, Centennial, Rieber Hall, Rieber Vista, Rieber Terrace, Sunset Village West/East, Sproul Hall, Sproul Cove & Landing, Hedrick Hall, Hedrick Summit, Dykstra, Hitch & Saxon).",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "GE Freshman Clusters and Fiat Lux one-unit seminars, several taught by Faculty-in-Residence.",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "Living Learning Communities are each tied to a floor in a building; locations: Afrikan Diaspora - Rieber Hall; American Indian and Pacific Islander - Dykstra; Chicanx/Latinx - Sproul Hall; Creative Collective - Hedrick Hall; First to Go - Hedrick Hall; Global Health - Dykstra; Pilipinx - Dykstra; Public Service & Civic Engagement - Rieber Hall; Sustainability - Rieber Hall; Gender, Sexuality & Society - De Neve Cedar & Dogwood; Interfaith - De Neve Acacia; Technology & Innovation - Olympic Hall; Transfer Experience - De Neve Holly.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "Each LLC has a Community Development Intern plus RA; LLC Welcome Reception during Zero Week.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "Transfer Connection LLC (new 2024-25) is in the University Apartments in the Southwest Campus (off the Hill).",
+      "source": "https://reslife.ucla.edu/living-learning/transfer-connection",
+      "estimate": false
+    },
+    {
+      "claim": "Resident government: Resident Government Councils per community, On-Campus Housing Council (OCHC, Hill-wide), Team Green (Energy Games).",
+      "source": "https://reslife.ucla.edu/get-involved",
+      "estimate": false
+    },
+    {
+      "claim": "Co-programming proposals with ResLife; self-serve room reservations for small-group study/rehearsal; UCLA Catering & Meeting Rooms books Hill venues; UCLA Recreation oversees Sunset Canyon Recreation Center and other Hill locations.",
+      "source": "https://reslife.ucla.edu/programming",
+      "estimate": false
+    },
+    {
+      "claim": "UCLA Housing produces thousands of programs a year: True Bruin Welcome, TEDxUCLA, UCLA Geek Week; health/wellness workshops, hackathons, open mic nights; photos of Holi festival and slip-and-slide on the Hill.",
+      "source": "https://housing.ucla.edu/new-students",
+      "estimate": false
+    },
+    {
+      "claim": "Hill amenities listed by Housing: high-speed internet, fitness center, convenience store, streaming, mail center, laundry rooms, music practice rooms, outdoor recreation facilities, community gardens, routine housekeeping, maintenance, 24-hour front desk support.",
+      "source": "https://housing.ucla.edu/new-students",
+      "estimate": false
+    },
+    {
+      "claim": "Fitness and recreation centers are available in selected residential buildings; tennis courts and Olympic-size outdoor pools at Sunset Canyon Recreation Center.",
+      "source": "https://housing.ucla.edu/student-housing/freshman-students/living-on-campus/take-a-break-from-academics",
+      "estimate": false
+    },
+    {
+      "claim": "Next to Sunset Village is the Sunset Canyon Recreation Center, primary sports complex on the Hill: tennis, swimming pools, basketball and volleyball courts.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Bruin Fitness Center (BFit): 14,000 sq ft on the ground level of Carnesale Commons, below Bruin Plate; 11-14 ft ceilings; garage-door-like side window; opened fall 2015 for undergraduates.",
+      "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+      "estimate": false
+    },
+    {
+      "claim": "Piano Project placed public pianos outside Covel Commons, Bruin Plate and elsewhere.",
+      "source": "https://newsroom.ucla.edu/stories/the-hill-is-alive-with-the-sound-of-music",
+      "estimate": false
+    },
+    {
+      "claim": "Hitch commons: upper-level multipurpose room and communal kitchen students can book; two regulation \"Mondo\" basketball courts + two asphalt courts with restrooms, vending and water fountain.",
+      "source": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter",
+      "estimate": false
+    },
+    {
+      "claim": "Saxon: outdoor barbecue area on the east side; outdoor cinema projected onto the commons building; LED fire pit.",
+      "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+      "estimate": false
+    },
+    {
+      "claim": "Quiet hours 10pm-8am daily.",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": false
+    }
+  ],
+  "staffCommunities": {
+    "source": "https://reslife.ucla.edu/communities",
+    "note": "ResLife community pages (RD/ARD/FIR listed per community). De Neve is split into De Neve East, De Neve West (plaza) and De Neve Towers (deluxe: Holly & Gardenia).",
+    "communities": {
+      "sunset-village": {
+        "page": "https://reslife.ucla.edu/on-campus/canyon-point",
+        "buildings": [
+          "sunset-village-canyon-point",
+          "sunset-village-courtside",
+          "sunset-village-delta-terrace"
+        ],
+        "note": "Two RD areas: \"Courtside / Canyon Point 1-4\" and \"Delta / Canyon Point 5-8\"; FIRs for Sunset Village East and West."
+      },
+      "olympic-centennial": {
+        "page": "https://reslife.ucla.edu/on-campus/centennial-hall",
+        "buildings": [
+          "olympic-hall",
+          "centennial-hall"
+        ],
+        "note": "separate RD/ARD for each hall"
+      },
+      "de-neve-east": {
+        "page": "https://reslife.ucla.edu/on-campus/de-neve-east",
+        "buildings": [
+          "de-neve-acacia",
+          "de-neve-birch",
+          "de-neve-cedar",
+          "de-neve-dogwood"
+        ],
+        "estimate": true,
+        "note": "membership not published; assigned by position (eastern four plaza houses)"
+      },
+      "de-neve-west": {
+        "page": "https://reslife.ucla.edu/on-campus/de-neve-west",
+        "buildings": [
+          "de-neve-evergreen",
+          "de-neve-fir"
+        ],
+        "estimate": true,
+        "note": "membership not published; page header photo is the Evergreen building"
+      },
+      "de-neve-towers": {
+        "page": "https://reslife.ucla.edu/on-campus/de-neve-towers",
+        "buildings": [
+          "de-neve-holly",
+          "de-neve-gardenia"
+        ],
+        "estimate": true,
+        "note": "page header photo is the Holly building; listed under Deluxe Residence Halls"
+      },
+      "dykstra-hall": {
+        "page": "https://reslife.ucla.edu/on-campus/dykstra-hall",
+        "buildings": [
+          "dykstra-hall"
+        ]
+      },
+      "hedrick-hall": {
+        "page": "https://reslife.ucla.edu/on-campus/hedrick-hall",
+        "buildings": [
+          "hedrick-hall"
+        ]
+      },
+      "hedrick-summit": {
+        "page": "https://reslife.ucla.edu/on-campus/hedrick-summit",
+        "buildings": [
+          "hedrick-summit"
+        ]
+      },
+      "hitch-saxon": {
+        "page": "https://reslife.ucla.edu/on-campus/hitch-suites",
+        "buildings": [
+          "hitch-suites",
+          "saxon-suites"
+        ],
+        "note": "same RD/ARD/FIR listed for both"
+      },
+      "rieber-hall": {
+        "page": "https://reslife.ucla.edu/on-campus/rieber-hall",
+        "buildings": [
+          "rieber-hall"
+        ]
+      },
+      "rieber-terrace": {
+        "page": "https://reslife.ucla.edu/on-campus/rieber-terrace",
+        "buildings": [
+          "rieber-terrace"
+        ]
+      },
+      "rieber-vista": {
+        "page": "https://reslife.ucla.edu/on-campus/rieber-vista",
+        "buildings": [
+          "rieber-vista"
+        ]
+      },
+      "sproul-cove-landing": {
+        "page": "https://reslife.ucla.edu/on-campus/sproul-cove-landing",
+        "buildings": [
+          "sproul-cove",
+          "sproul-landing"
+        ]
+      },
+      "sproul-hall": {
+        "page": "https://reslife.ucla.edu/on-campus/sproul-hall",
+        "buildings": [
+          "sproul-hall"
+        ]
+      }
+    }
+  },
+  "frontDesks": {
+    "de-neve": {
+      "name": "De Neve front desk",
+      "location": "De Neve Commons (lobby)",
+      "serves": [
+        "dykstra-hall",
+        "de-neve-acacia",
+        "de-neve-birch",
+        "de-neve-cedar",
+        "de-neve-dogwood",
+        "de-neve-evergreen",
+        "de-neve-fir",
+        "de-neve-gardenia",
+        "de-neve-holly"
+      ]
+    },
+    "hedrick": {
+      "name": "Hedrick Hall front desk",
+      "location": "ground floor of Hedrick Hall",
+      "serves": [
+        "hedrick-hall",
+        "hedrick-summit",
+        "hitch-suites"
+      ]
+    },
+    "rieber": {
+      "name": "Rieber Hall front desk",
+      "location": "ground floor of Rieber Hall",
+      "serves": [
+        "rieber-hall",
+        "rieber-terrace",
+        "rieber-vista",
+        "saxon-suites",
+        "olympic-hall",
+        "centennial-hall"
+      ]
+    },
+    "sproul": {
+      "name": "Sproul Hall front desk",
+      "location": "lobby of Sproul Hall",
+      "serves": [
+        "sproul-hall",
+        "sproul-cove",
+        "sproul-landing",
+        "sunset-village-canyon-point",
+        "sunset-village-delta-terrace",
+        "sunset-village-courtside"
+      ]
+    }
+  },
+  "mailroom": {
+    "name": "Housing Mail Center",
+    "location": "Delta Terrace, Sunset Village (lower level B3, reached by elevator)",
+    "serves": "all on-campus residents",
+    "source": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-on-campus-housing"
+  },
+  "livingLearningCommunities": [
+    {
+      "name": "Afrikan Diaspora",
+      "buildings": [
+        "rieber-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "American Indian and Pacific Islander",
+      "buildings": [
+        "dykstra-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Chicanx/Latinx",
+      "buildings": [
+        "sproul-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Creative Collective",
+      "buildings": [
+        "hedrick-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "First to Go",
+      "buildings": [
+        "hedrick-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Global Health",
+      "buildings": [
+        "dykstra-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Pilipinx",
+      "buildings": [
+        "dykstra-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Public Service & Civic Engagement",
+      "buildings": [
+        "rieber-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Sustainability",
+      "buildings": [
+        "rieber-hall"
+      ],
+      "hallType": "classic",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Gender, Sexuality, & Society",
+      "buildings": [
+        "de-neve-cedar",
+        "de-neve-dogwood"
+      ],
+      "hallType": "plaza private bath",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Interfaith",
+      "buildings": [
+        "de-neve-acacia"
+      ],
+      "hallType": "plaza private bath",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Technology & Innovation",
+      "buildings": [
+        "olympic-hall"
+      ],
+      "hallType": "deluxe",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Transfer Experience",
+      "buildings": [
+        "de-neve-holly"
+      ],
+      "hallType": "deluxe",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    },
+    {
+      "name": "Transfer Connection",
+      "buildings": [],
+      "hallType": "off-Hill university apartments (Southwest Campus)",
+      "source": "https://reslife.ucla.edu/living-learning-communities"
+    }
+  ],
+  "learningCentres": [
+    {
+      "name": "De Neve Learning Center",
+      "building": "De Neve Commons",
+      "room": "P333 (3rd floor, next to Dykstra Hall Bridge)",
+      "contents": [
+        "lobby with couches/outlets",
+        "2 WEPA printers",
+        "Music Production Studio with recording booth",
+        "computer lab"
+      ],
+      "hours": "Mon-Thu 12pm-12am, Fri 12-5pm, Sat closed, Sun 6pm-12am",
+      "source": "https://reslife.ucla.edu/learning-centers"
+    },
+    {
+      "name": "De Neve Studio / Multimedia Production Studio",
+      "building": "De Neve Commons",
+      "room": "3rd floor next to Jacaranda Room",
+      "contents": [
+        "green screen",
+        "music studio",
+        "podcasting"
+      ],
+      "source": "https://reslife.ucla.edu/learning-centers"
+    },
+    {
+      "name": "Sunset Village Learning Center",
+      "building": "Delta Terrace",
+      "room": "150, across from Covel Commons main entrance",
+      "contents": [
+        "video game lounge with 3 TVs",
+        "counter study",
+        "Main Lab 1 and Lab 2 (20 people each)",
+        "WEPA B&W + colour"
+      ],
+      "hours": "Mon-Thu 12pm-12am, Fri 12-5pm, Sat 12-8pm, Sun 6pm-12am",
+      "source": "https://reslife.ucla.edu/learning-centers"
+    },
+    {
+      "name": "Makerspace",
+      "building": "Olympic Hall (between Olympic and Centennial)",
+      "contents": [
+        "3D printers",
+        "laser cutters",
+        "sewing/embroidery machines",
+        "woodworking and metalworking tools",
+        "adjacent computer lab"
+      ],
+      "source": "https://reslife.ucla.edu/learning-centers"
+    },
+    {
+      "name": "Eclipse Gaming & Dev Lounge",
+      "building": "Rieber Hall",
+      "room": "RH145",
+      "contents": [
+        "Xbox Series X",
+        "PS5",
+        "gaming PCs",
+        "retro arcade machine"
+      ],
+      "source": "https://reslife.ucla.edu/learning-centers"
+    }
+  ],
+  "studySpaces": [
+    {
+      "name": "The Study at Hedrick",
+      "building": "hedrick-hall",
+      "hours": "24h",
+      "capacity": "up to 400 students (converted from Hedrick dining hall, opened fall 2016)",
+      "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health"
+    },
+    {
+      "name": "Olympic Hall Understory & Canopy",
+      "building": "olympic-hall",
+      "hours": "24h",
+      "note": "first two floors; fireplace; tree-bark columns; open to all Housing residents",
+      "source": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls"
+    },
+    {
+      "name": "Sproul Landing Living Room",
+      "building": "sproul-landing",
+      "hours": "24h",
+      "source": "https://reslife.ucla.edu/academics"
+    },
+    {
+      "name": "Covel 227",
+      "building": "Covel Commons",
+      "hours": "6AM-12AM",
+      "source": "https://reslife.ucla.edu/academics"
+    },
+    {
+      "name": "Epicuria at Covel late-night study",
+      "building": "Covel Commons",
+      "hours": "week 4 Sun-Thu 10PM-2AM",
+      "source": "https://reslife.ucla.edu/academics"
+    }
+  ],
+  "fitness": [
+    {
+      "name": "Bruin Fitness Center (BFit)",
+      "building": "Carnesale Commons ground level",
+      "sqft": 14000,
+      "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health"
+    },
+    {
+      "name": "Sunset Canyon Recreation Center",
+      "location": "next to Sunset Village",
+      "contents": [
+        "tennis courts",
+        "Olympic-size outdoor pools",
+        "basketball courts",
+        "volleyball courts",
+        "Ropes Course"
+      ],
+      "operator": "UCLA Recreation",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+    },
+    {
+      "name": "Hitch basketball courts",
+      "location": "Hitch Suites",
+      "contents": [
+        "2 regulation Mondo-surface courts",
+        "2 smaller asphalt courts",
+        "restrooms, vending, water fountain"
+      ],
+      "source": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter"
+    }
+  ],
+  "communityKitchens": [
+    {
+      "location": "Hitch Suites commons building (upper level, with multipurpose room)",
+      "source": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter"
+    },
+    {
+      "location": "other designated community kitchens exist (\"cooking is limited to designated community kitchens and designated barbecues\") but are not listed",
+      "source": "https://reslife.ucla.edu/rules/on-campus-housing-regulations",
+      "estimate": true
+    }
+  ],
+  "barbecues": [
+    {
+      "location": "Saxon Suites east side",
+      "source": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter"
+    }
+  ],
+  "musicPracticeRooms": {
+    "exists": true,
+    "source": "https://housing.ucla.edu/new-students",
+    "locations": "not published"
+  },
+  "commons": {
+    "de-neve-commons": {
+      "contents": [
+        "De Neve front desk (lobby) with B&W WEPA printer",
+        "De Neve Residential Restaurant (lower level; nightly De Neve Late Night)",
+        "classrooms and conference facilities",
+        "De Neve Learning Center P333 (3rd floor)",
+        "De Neve Studio + Housing Media Team space (3rd floor, next to Jacaranda Room)",
+        "recreational rooms (Wikipedia)"
+      ],
+      "connections": "physically connected to Dykstra Hall (the \"Dykstra Hall Bridge\" is next to P333) and contiguous with Acacia and Birch",
+      "appearance": "green standing-seam curved (barrel) roof seen from above (photo)",
+      "claims": [
+        {
+          "claim": "Front desk services, classrooms and conference facilities are in De Neve Commons; dining: De Neve Residential Restaurant, converted nightly to De Neve Late Night.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Dykstra is physically connected to De Neve Commons, which is contiguous with Acacia View and Birch Heights; Dykstra's front desk, mailroom services, recreational rooms and closest dining are in De Neve Commons.",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "De Neve Learning Center P333 on the 3rd floor of De Neve Commons, next to the Dykstra Hall Bridge; De Neve Studio next to the Jacaranda Room.",
+          "source": "https://reslife.ucla.edu/learning-centers",
+          "estimate": false
+        },
+        {
+          "claim": "De Neve Commons roof: green curved metal roof (photo of De Neve and Dykstra).",
+          "source": "https://commons.wikimedia.org/wiki/File:De_Neve_and_Dykstra_Hall_UCLA.jpg",
+          "estimate": false
+        }
+      ]
+    },
+    "covel-commons": {
+      "contents": [
+        "Epicuria at Covel dining (formerly Covel Commons Residential Restaurant; late-night study in week 4)",
+        "Covel 227 study room",
+        "lobby WEPA colour printer",
+        "classrooms and conference facilities",
+        "front desk and mailroom (per Wikipedia - likely outdated: current pages list four desks and the mail center in Delta Terrace)"
+      ],
+      "connections": "faces the Sunset Village plaza; Delta Terrace room 150 is across from its main entrance; housing tours start in front of Covel Commons",
+      "claims": [
+        {
+          "claim": "Front desk and mailroom services, classrooms and conference facilities are located in Covel Commons; dining Epicuria (formerly Covel Commons Residential Restaurant).",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Housing tours start at 1 p.m. in front of Covel Commons in the Sunset Village plaza (tours currently suspended); walk uphill ~15 minutes from the Bruin bear statue at Morgan Center.",
+          "source": "https://housing.ucla.edu/my-housing/maps-and-tours/on-campus-housing-walking-tour",
+          "estimate": false
+        },
+        {
+          "claim": "Covel 227 study room 6AM-12AM; Covel Commons lobby colour WEPA printer.",
+          "source": "https://reslife.ucla.edu/academics",
+          "estimate": false
+        },
+        {
+          "claim": "Public piano outside Covel Commons (Piano Project).",
+          "source": "https://newsroom.ucla.edu/stories/the-hill-is-alive-with-the-sound-of-music",
+          "estimate": false
+        }
+      ]
+    },
+    "carnesale-commons": {
+      "contents": [
+        "Bruin Plate (750-seat health-themed dining hall)",
+        "Palisades Room: 6,700 sq ft multipurpose space seating 640 theatre-style",
+        "The Living Room: 2,700 sq ft meeting space above the dining hall opening to an outdoor patio with campus views",
+        "Bruin Fitness Center (ground level, 14,000 sq ft)"
+      ],
+      "formerName": "Sproul Presidio (renamed October 2013 for Chancellor Emeritus Albert Carnesale)",
+      "appearance": "Two-storey glazed pavilion (dark mullions, deep metal fascia) on a red-brick base at the street corner, with a stair to an entrance terrace; towers of Sproul Landing (cream panels, metal sun-shade hoods over windows) rise behind; views east over Drake Stadium.",
+      "claims": [
+        {
+          "claim": "Sproul Presidio (Carnesale Commons): 750-seat dining hall; Palisades Room 6,700 sq ft seating 640 theatre-style; Living Room 2,700 sq ft above the dining hall opening onto an outdoor patio; fitness room planned at ground level.",
+          "source": "https://newsroom.ucla.edu/releases/new-sproul-halls-welcome-first-248338",
+          "estimate": false
+        },
+        {
+          "claim": "Bruin Fitness 14,000 sq ft on the ground level of Carnesale Commons, right below Bruin Plate.",
+          "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+          "estimate": false
+        },
+        {
+          "claim": "Carnesale Commons offers one of the best views at UCLA looking east over Drake Stadium.",
+          "source": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+          "estimate": false
+        },
+        {
+          "claim": "Bruin Plate located in Carnesale Commons; conference facilities in the Northwest Campus Auditorium and Carnesale Commons; gym Bruin Fitness Center (BFit).",
+          "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+          "estimate": false
+        },
+        {
+          "claim": "Photo: glazed two-storey pavilion on red-brick base at a curving road corner, Sproul Landing tower behind.",
+          "source": "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
+          "estimate": false
+        }
+      ]
+    },
+    "hitch-commons": {
+      "contents": [
+        "study/social space",
+        "communal kitchen + upper-level bookable multipurpose room",
+        "laundry",
+        "offices"
+      ],
+      "claims": [
+        {
+          "claim": "Two-storey Hitch commons with kitchen, laundry and shared study space; LEED Platinum; views into the woods.",
+          "source": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+          "estimate": false
+        }
+      ]
+    },
+    "saxon-commons": {
+      "contents": [
+        "study, social and office space",
+        "laundry"
+      ],
+      "claims": [
+        {
+          "claim": "Saxon commons building cantilevered 30 ft over a former canyon with a shaded outdoor common area underneath; opposite end doubles as an outdoor movie screen.",
+          "source": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+          "estimate": false
+        }
+      ]
+    }
+  },
+  "appearance": {
+    "frontDesk": "Sproul front desk photo: polished dark speckled granite counter on a warm wood front, flat-screen monitors, staff in navy UCLA shirts, beige stone wall and lobby lights behind.",
+    "laundry": "Laundry photo: white stacked front-load washer/dryer towers along one wall, a dark brown granite-look folding island and window-side folding counter, white walls, 2x4 acoustic tile ceiling with fluorescent troffers, a band of large windows, tan seamless epoxy floor.",
+    "fitness": "Fitness photo (BFit): exposed concrete columns, wood-slat ceiling panels, grey rubber floor, sectional glass garage door, wall TVs, treadmill row and stretch mats.",
+    "studyLounge": "The Study at Hedrick: floor-to-ceiling glazing onto trees, dark slate-tile and white stone floor, wood-slat/rust-coloured coffered ceiling with branching globe chandelier, giant glass-topped table on a driftwood/root base, grey upholstered lounge chairs and sofas, warm downlights.",
+    "loungeGeneric": "Housing study photo: pale grey fabric sofas, wood tables, black chairs, patterned carpet, warm wood wall panels.",
+    "sources": [
+      "https://portal.housing.ucla.edu/sites/default/files/media/images/frontdesk.jpg",
+      "https://portal.housing.ucla.edu/sites/default/files/media/images/laundry.jpg",
+      "https://portal.housing.ucla.edu/sites/default/files/media/images/gym.jpg",
+      "https://commons.wikimedia.org/wiki/File:The_Study_at_Hedrick,_front_study_area,_UCLA_(August_2017).jpg",
+      "https://portal.housing.ucla.edu/sites/default/files/media/images/study.jpg"
+    ]
+  },
+  "notFound": [
+    "Locations of music practice rooms (Housing says they exist; no page lists them)",
+    "Community kitchen locations other than Hitch commons",
+    "Covel Commons room list beyond Covel 227 / Epicuria / lobby",
+    "A current statement of whether Covel Commons still has a front desk (Wikipedia says yes; Housing linen FAQ lists only four desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall)",
+    "Floor-by-floor location of LLC floors",
+    "De Neve East/West building membership (estimated by position)",
+    "Hill events calendar contents (reslife.ucla.edu loads events dynamically)",
+    "Sunset Canyon Recreation Center details from UCLA Recreation (recreation.ucla.edu not on the allowed host list)",
+    "reserve.reslife.ucla.edu (room reservation system) and ask.housing.ucla.edu not fetched - hosts not on the allowed list"
+  ]
+}

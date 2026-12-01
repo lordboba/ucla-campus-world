@@ -1,5 +1,5 @@
 // Full two-player walkthrough against the real game server (default http://127.0.0.1:8787 serving client/dist):
-// join, movement, chat, map + directory, building interior, floors, classroom + photo, Class Rush win,
+// join, movement, map + directory, building interior, floors, classroom + photo, Class Rush win,
 // bus to the Rose Bowl and back, phone viewport. Screenshots go to client/.shots/final/.
 //   NODE_PATH=/opt/node-tools/node_modules node e2e/full.cjs
 const { chromium } = require('playwright');
@@ -36,7 +36,7 @@ const BOELTER = 'relation/6287582';
   const waitFor = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(200); } return false; };
   const shot = async (p, name) => { await sleep(700); await p.screenshot({ path: path.join(SHOTS, name + '.png'), timeout: 180000 }); }; // generous: software WebGL on a busy host can take a long time per frame
 
-  // ---------------- join / see each other / move / chat
+  // ---------------- join / see each other / move
   const a = await open('Alice', '#e4572e');
   const b = await open('Bob', '#3bb273');
   check('A online', await waitFor(async () => (await state(a)).net.status === 'online'));
@@ -49,18 +49,18 @@ const BOELTER = 'relation/6287582';
   await sleep(1200);
   const remotePos = (p) => p.evaluate(() => { const g = window.__game.game.remotes.group.children[0]; return g ? { x: g.position.x, y: g.position.y, z: g.position.z, visible: g.visible } : null; });
   const b0 = (await state(b)).position;
-  await b.bringToFront(); await b.keyboard.down('KeyW'); await sleep(2500); await b.keyboard.up('KeyW'); await sleep(1200);
+  await b.bringToFront(); await b.keyboard.down('KeyW'); await sleep(2500); await b.keyboard.up('KeyW');
+  // Poll instead of a fixed sleep: on a slow page (~1 fps) the remote avatar lags well over a second.
+  const near = async (viewer, mover) => { const r = await remotePos(viewer), m = (await state(mover)).position; return !!r && Math.hypot(r.x - m.x, r.z - m.z) < 1.5; };
+  await waitFor(() => near(a, b), 15000);
   const b1 = (await state(b)).position, r1 = await remotePos(a);
   check('B walked with W', Math.hypot(b1.x - b0.x, b1.z - b0.z) > 1, [b0, b1]);
   check('A sees B move', !!r1 && Math.hypot(r1.x - b1.x, r1.z - b1.z) < 1.5, [r1, b1]);
   const a0 = (await state(a)).position;
-  await a.bringToFront(); await a.keyboard.down('KeyD'); await sleep(1500); await a.keyboard.up('KeyD'); await sleep(1200);
+  await a.bringToFront(); await a.keyboard.down('KeyD'); await sleep(1500); await a.keyboard.up('KeyD');
+  await waitFor(() => near(b, a), 15000);
   const a1 = (await state(a)).position, ra = await remotePos(b);
   check('B sees A move', Math.hypot(a1.x - a0.x, a1.z - a0.z) > 1 && !!ra && Math.hypot(ra.x - a1.x, ra.z - a1.z) < 1.5, [a0, a1, ra]);
-  await b.bringToFront(); await b.keyboard.press('Enter'); await sleep(200); await b.keyboard.type('hi alice'); await b.keyboard.press('Enter');
-  check('chat B->A', await waitFor(async () => (await a.locator('#chat-log').innerText()).includes('hi alice'), 5000));
-  await a.bringToFront(); await a.keyboard.press('Enter'); await sleep(200); await a.keyboard.type('hello bob'); await a.keyboard.press('Enter');
-  check('chat A->B', await waitFor(async () => (await b.locator('#chat-log').innerText()).includes('hello bob'), 5000));
   await a.evaluate(() => window.__game.look(0.6, 0.3, 9));
   await shot(a, '01-campus-exterior');
   await a.evaluate(() => window.__game.look(0.6, 0.9, 60));

@@ -2,6 +2,7 @@
 // a bus ride between real stops, through a building's door, within reach of the last outdoor position, or as an
 // explicit (rate limited, credit-excluded) teleport. No network; the last test reads the published world files.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -132,7 +133,9 @@ test('published world: real stops and entrances are found (ucla, rosebowl, jrs)'
   // the zone file's own shuttle stop plus the return points outside the gates (shared/returnPoints.ts)
   assert.deepEqual(w.stops('jrs'), [[62.7, 106.1], [-10, 82]]);
   assert.ok(w.stops('rosebowl')!.some((s) => s[0] === 0 && s[1] === 171.3));
-  assert.ok(w.stops('rosebowl')!.some((s) => s[0] === -122.2 && s[1] === -2.9));
+  // the seven gate stops on the Rose Bowl concourse, in the file's order (north, clockwise): placed at the stadium
+  // model's tunnel mouths — change them only together with shared/returnPoints.ts and client/e2e/return.cjs
+  assert.deepEqual(w.stops('rosebowl')!.slice(-7), [[10, -141.4], [96.9, -67], [111, 8], [89.2, 93.3], [-73, 113.5], [-130.7, -30.6], [-101.2, -94]]);
   // the hook for the "important buildings only" rule: a building that cannot be entered grants no door move
   setEnterableBuildingRule((_zone, id) => id !== 'way/422876626');
   assert.equal(atBuilding(w, 'ucla', 'way/422876626', powellDoor[0], powellDoor[1], 45), false);
@@ -140,5 +143,10 @@ test('published world: real stops and entrances are found (ucla, rosebowl, jrs)'
   assert.equal(atBuilding(w, 'ucla', 'way/422876626', powellDoor[0], powellDoor[1], 45), true);
 
   assert.ok(powell.entrances.length > 0 && powell.bbox[0] < powell.bbox[1]);
+  // court doors (courtyards.json) are entrances too: the client lets a player leave into the court, and some court
+  // doors are farther than doorM from every mapped entrance (School of Law west court: 64 m)
+  const courts = JSON.parse(readFileSync(path.join(dir, 'courtyards.json'), 'utf8')).courtyards as { id: string; doors: { buildingId: string; pos: [number, number] }[] }[];
+  const lawDoor = courts.find((c) => c.id === 'law-west-court')!.doors[0]!;
+  assert.equal(atBuilding(w, 'ucla', lawDoor.buildingId, lawDoor.pos[0], lawDoor.pos[1], 5), true);
   assert.equal(w.building('ucla', 'tunnels'), null);
 });

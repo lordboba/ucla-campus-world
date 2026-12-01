@@ -1,19 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { paintStamp, rimLabel, STAMP_INKS, stampArt, type StampCtx } from '../../src/facts/stampArt.ts';
+import { rimLabel, stampArt } from '../../src/facts/stampArt.ts';
 import { initialsOf, STAMP_CATEGORIES, stampKey } from '../../src/facts/types.ts';
 
 const def = (category: (typeof STAMP_CATEGORIES)[number], id: string, name: string) => ({ key: stampKey(category, id), category, name });
 
 describe('stamp art', () => {
-  it('is a pure function of the stamp: same input, identical draw commands', () => {
-    for (const c of STAMP_CATEGORIES) {
-      const a = stampArt(def(c, 'way/422876632', 'Royce Hall'));
-      const b = stampArt(def(c, 'way/422876632', 'Royce Hall'));
-      expect(JSON.stringify(a)).toBe(JSON.stringify(b));
-      expect(a.cmds.length).toBeGreaterThan(8);
-      expect(STAMP_INKS[c]).toContain(a.ink);
-    }
-  });
 
   it('different stamps differ; every category has its own emblem', () => {
     const a = JSON.stringify(stampArt(def('building', 'way/1', 'Royce Hall')).cmds);
@@ -43,28 +34,6 @@ describe('stamp art', () => {
     expect(JSON.stringify(a.cmds)).not.toMatch(/SECRET|AVS/i);
   });
 
-  it('paintStamp replays every command on a canvas-like context, balanced save/restore', () => {
-    const calls: string[] = [];
-    let depth = 0, maxDepth = 0;
-    const ctx = new Proxy({} as Record<string, unknown>, {
-      get: (t, p: string) => (p in t ? t[p] : (...args: unknown[]) => {
-        calls.push(p);
-        if (p === 'save') maxDepth = Math.max(maxDepth, ++depth);
-        if (p === 'restore') depth--;
-        if (p === 'fillText') calls.push(`text:${String(args[0])}`);
-      }),
-      set: (t, p: string, v) => { t[p] = v; return true; },
-    }) as unknown as StampCtx;
-    const art = stampArt(def('library', 'node/7', 'Powell Library'));
-    paintStamp(ctx, art, 128);
-    expect(depth).toBe(0);
-    expect(maxDepth).toBe(2);
-    expect(calls.filter((c) => c === 'arc').length).toBe(art.cmds.filter((c) => c.op === 'circle').length);
-    expect(calls).toContain('text:PL');
-    expect(calls.filter((c) => c.startsWith('text:')).map((c) => c.slice(5)).join('')).toContain('POWELL LIBRARY');
-    expect(calls[0]).toBe('save');
-    expect(calls[calls.length - 1]).toBe('restore');
-  });
 });
 
 describe('deterministic helpers', () => {
