@@ -408,8 +408,10 @@ class House:
         self.masses = []          # (poly, eave)
         self.ops = {e['i']: [] for e in self.E}   # per edge: opening dicts
         self.edge_cfg = {}
+        self.blockers = {}        # per edge: (u0, u1, v0, v1) where no automatic window goes
         self.doors = []
         self.roofed = False
+        self.extra_notes = []
         self.extra_tris = 0
 
     # ------------------------------------------------------------------ frames and terrain
@@ -480,7 +482,7 @@ class House:
 
     # ------------------------------------------------------------------ doors and steps
     def door(self, i=None, u=None, w=1.0, h=2.2, z=None, mat=None, arch=None, surround='casing', steps=True,
-             landing=1.2, walk_to=None, double=False, transom=False, hood=None):
+             landing=1.2, walk_to='street', double=False, transom=False, hood=None):
         """Creates: a door opening in edge i (default the front, at the OSM entrance) with its leaf,
         a surround ('casing' plain trim, 'pediment' trim with a pediment, 'fanlight' an arched light
         over it, 'none'), and - when the sill is above the ground - a stoop with steps down to the
@@ -536,7 +538,33 @@ class House:
             self._ramp_frame(fr, u0, u1, landing, landing + run, z, g)
         if walk_to is not None:
             p = fr.P(u, 0, landing + run)
-            self.walk([(p[0], p[1]), walk_to], w=min(w, 1.5))
+            if walk_to == 'street':
+                walk_to = self.street_point(p, fr.n)
+            if walk_to is not None:
+                self.walk([(p[0], p[1]), walk_to], w=min(w, 1.5))
+
+    def street_point(self, p, n, reach=45.0, kinds=('residential', 'tertiary', 'secondary', 'unclassified', 'primary', 'living_street')):
+        """Where a straight walk from p along direction n (Blender XY) meets the nearest street's
+        kerb (centreline minus half its width), or None if no street is within `reach`."""
+        best = None
+        ox, oy, dx, dy = p[0], p[1], n.x, n.y
+        for r in site_data.zone('ucla')['roads']:
+            if r.get('kind') not in kinds:
+                continue
+            pts = [site_data.game_to_blender(*q) for q in r['points']]
+            for a, b_ in zip(pts, pts[1:]):
+                ex, ey = b_[0] - a[0], b_[1] - a[1]
+                den = dx * ey - dy * ex
+                if abs(den) < 1e-9:
+                    continue
+                t = ((a[0] - ox) * ey - (a[1] - oy) * ex) / den
+                s_ = ((a[0] - ox) * dy - (a[1] - oy) * dx) / den
+                if 0 <= s_ <= 1 and 0 < t < reach and (best is None or t < best[0]):
+                    best = (t, float(r.get('width') or 6.0))
+        if best is None:
+            return None
+        t = best[0] - best[1] / 2 - 0.3
+        return (ox + dx * t, oy + dy * t) if t > 0.5 else None
 
     def _ramp_frame(self, fr, u0, u1, w0, w1, h0, h1):
         """A walkable ramp over a rectangle given in frame coords (axis-aligned bbox in game coords)."""
@@ -582,7 +610,7 @@ class House:
 
     # ------------------------------------------------------------------ porches
     def portico(self, i, u0, u1, depth, cols=4, z=None, top=None, col_r=0.2, roof='pediment', pitch=0.4,
-                order='round', mat=None, rail=False, steps=True, deck_mat='hk_concrete', walk_to=None):
+                order='round', mat=None, rail=False, steps=True, deck_mat='hk_concrete', walk_to='street'):
         """Creates: a porch or portico in front of edge i between u0 and u1, `depth` m out: a deck at
         z (default the ground floor), `cols` columns ('round' tapered with base and capital, or
         'square' posts) up to `top` (default one storey; pass the eave for a full-height portico),
@@ -646,7 +674,10 @@ class House:
                 self._ramp_frame(fr, uc - sw / 2, uc + sw / 2, depth, depth + n * 0.32, z, g)
             if walk_to is not None:
                 p = fr.P(uc, 0, depth + n * 0.32)
-                self.walk([(p[0], p[1]), walk_to], w=1.5)
+                if walk_to == 'street':
+                    walk_to = self.street_point(p, fr.n)
+                if walk_to is not None:
+                    self.walk([(p[0], p[1]), walk_to], w=1.5)
 
     def balcony(self, i, u0, u1, z, depth=1.0, rail='iron', mat=None, brackets=True):
         """Creates: a balcony slab on edge i (u0..u1) at floor height z, `depth` m out, with an
@@ -821,6 +852,20 @@ class House:
                     shape(self.B, fr, quad, w0=w0, w1=proud, mat=lm, outer_sides=True)
             x += (adv + 0.28) * size
 
+    def letters_default(self, size=0.5, **kw):
+        """The letter board on the front wall, centred over the main door, in the band between the
+        top storey's window heads and the eave. Windows that would sit behind it are left out."""
+        if not self.letters:
+            return
+        i, u = (self.doors[0][0], self.doors[0][1]) if self.doors else (self.front, self.edge(self.front).L / 2)
+        fr = self.edge(i)
+        W = text_width(self.letters, size) + 0.36
+        u = min(max(u, W / 2 + 0.4), fr.L - W / 2 - 0.4)
+        top = self._top_at(i, fr)
+        v = top - 0.25 - size / 2 - 0.18
+        self.blockers.setdefault(i, []).append((u - W / 2 - 0.2, u + W / 2 + 0.2, v - size / 2 - 0.3, v + size / 2 + 0.3))
+        self.letter_board(i, u, v, size=size, **kw)
+
     # ------------------------------------------------------------------ site
     def low_wall(self, pts, h=0.6, t=0.3, mat=None, cap=True):
         """Creates: a low garden wall along the polyline pts (Blender XY), following the ground,
@@ -908,6 +953,8 @@ class House:
                     continue
                 if any(o['k'] == 'door' and o['u0'] - 0.5 < u + ww / 2 and u - ww / 2 < o['u1'] + 0.5 and o['v0'] - 0.3 < v1 and v0 < o['v1'] + 0.3
                        for o in self.ops[i]):
+                    continue
+                if any(b0 < u + ww / 2 and u - ww / 2 < b1 and c0 < v1 and v0 < c1 for b0, b1, c0, c1 in self.blockers.get(i, [])):
                     continue
                 if any(o.get('manual') and o['u0'] - 0.2 < u + ww / 2 and u - ww / 2 < o['u1'] + 0.2 and o['v0'] < v1 and v0 < o['v1']
                        for o in self.ops[i]):
@@ -1018,9 +1065,11 @@ class House:
                 continue
             self._build_wall(e['i'])
         tris = lambda acc: sum(len(f) - 2 for f in acc.F)
-        print('housekit %s: base %.2f, floor0 %.2f, storeys %d, eave %.2f, ridge %.2f (OSM height %.1f); building %d tris, grounds %d tris'
+        self.b.warn('(info) housekit %s: base %.2f, floor0 %.2f, storeys %d, eave %.2f, ridge %.2f (OSM height %.1f); building %d tris, grounds %d tris'
               % (self.b.slug, self.base, self.floor0, self.storeys, self.eave, self.ridge_top(), self.b.osm.get('height', 0),
                  tris(self.B), tris(self.G)))
+        if self.extra_notes:
+            self.b.warn('(info) ' + '; '.join(self.extra_notes))
         if review_terrain and not sk.exporting():
             xs = [p[0] for p in self.fp]; ys = [p[1] for p in self.fp]
             pad = 14
