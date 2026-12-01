@@ -102,7 +102,7 @@ export function registerRoseBowl(game: Game, opts: { exterior?: ExteriorOptions;
         scene.baseSurface = (x, z) => (model.param(x, z).t < 0 ? g + fieldRel : undefined);
         const empty = new THREE.Group();
         handle.stadium = {
-          model, scene, name: stadium.name ?? 'Rose Bowl Stadium', wallCount: lm.solids.length + (lm.walls?.length ?? 0), baseY: g + fieldRel, groundY: g, landmark: lm,
+          model, scene, name: stadium.name ?? 'Rose Bowl Stadium', wallCount: lm.solids.length - (lm.replacedSolids?.size ?? 0) + (lm.walls?.length ?? 0), baseY: g + fieldRel, groundY: g, landmark: lm,
           meshes: { group: empty, triangles: 0, setLabelVisible: () => {}, dispose: () => {} } as unknown as StadiumMeshes,
           surfaceAt: (x, z) => { const h = lm.groundAt(x, z); return h !== null ? g + h : model.param(x, z).t < 0 ? g + fieldRel : undefined; },
         };

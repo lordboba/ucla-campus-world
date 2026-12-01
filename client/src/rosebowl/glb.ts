@@ -6,7 +6,7 @@ import type { TerrainData } from '../terrain/load.ts';
 import type { Landmark } from '../world/landmarks.ts';
 import type { Terrain } from '../world/terrain.ts';
 import { terrainFromUsgs } from '../world/zoneTerrain.ts';
-import { APRON_RADIUS, FIELD_Y, apronDistance } from './geometry.ts';
+import { APRON_RADIUS, FIELD_Y, TUNNEL_S0, apronDistance, contourS } from './geometry.ts';
 import { StadiumModel, type PreparedZone } from './model.ts';
 import { flattenStadiumPad, sinkBowl, type PadApron } from './pad.ts';
 
@@ -17,7 +17,8 @@ import { flattenStadiumPad, sinkBowl, type PadApron } from './pad.ts';
 export class GlbStadiumModel extends StadiumModel {
   private top: number | null = null;
   /** rel(x, z): walkable height of the model relative to the field, or null off its ramps. */
-  constructor(f: StadiumModel['f'], private rel: (x: number, z: number) => number | null) { super(f); }
+  /** `corridor(x, z)`: is this point in one of the model's gate corridors (the tunnels and their run under the upper rows)? */
+  constructor(f: StadiumModel['f'], private rel: (x: number, z: number) => number | null, private corridor?: (x: number, z: number) => boolean) { super(f); }
 
   /** Height of the top row above the field: read once along a few radial lines. */
   private topHeight(): number {
@@ -35,7 +36,8 @@ export class GlbStadiumModel extends StadiumModel {
     if (t >= 1) return null;
     const h = this.rel(x, z);
     if (t < 0 || (h !== null && h < 0.3 && y < 1)) return 'On the field';
-    // under the stands (a gate corridor at grade) or between ramps
+    if (this.corridor?.(x, z)) return 'Gate tunnel';
+    // under the stands or between ramps
     if (h === null || y < h - 2.5) return 'Concourse';
     // the real bowl has 77 rows from the field wall to the rim: an even rise is close enough for a seat number
     const row = Math.min(GLB_ROWS, Math.max(1, 1 + Math.floor((h / this.topHeight()) * GLB_ROWS)));
@@ -76,7 +78,9 @@ export function seatStadiumModel(usgs: TerrainData | null | undefined, prepared:
   const { stadium, frame } = prepared;
   // the model's own heights: y = 0 at the stadium's ground, the field below it
   const fieldRel = lm.groundAt(frame.cx, frame.cz) ?? FIELD_Y;
-  const model = new GlbStadiumModel(frame, (x, z) => { const h = lm.groundAt(x, z); return h === null ? null : h - fieldRel; });
+  const model = new GlbStadiumModel(frame, (x, z) => { const h = lm.groundAt(x, z); return h === null ? null : h - fieldRel; },
+    // a gate corridor: the ramps at the stadium's ground level behind the cross-aisle (no row is at that height)
+    (x, z) => { const h = lm.groundAt(x, z); return h !== null && Math.abs(h) < 0.05 && contourS(x, z) > TUNNEL_S0; });
   const zone: Zone = { ...prepared.zone, buildings: [...prepared.zone.buildings, { ...stadium, entrances: [] }] };
   const pad = flattenStadiumPad(usgs, model, ROSE_BOWL_APRON);
   const sunk = sinkBowl(pad.terrain, model, pad.baseY + fieldRel - SINK_UNDER, SINK_T);

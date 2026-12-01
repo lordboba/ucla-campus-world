@@ -68,6 +68,8 @@ export interface Landmark {
   solids: Solid[];
   /** Solids the manifest's boxes cannot express, added by game code when the manifest is loaded (the Rose Bowl: rosebowl/collision.ts). */
   walls?: LandmarkWall[];
+  /** Indices into `solids` of the boxes that `walls` stand in for: listed as authored, but NOT in the scene's collider. */
+  replacedSolids?: ReadonlySet<number>;
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
   /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */

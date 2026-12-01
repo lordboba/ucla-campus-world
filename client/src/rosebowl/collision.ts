@@ -24,10 +24,11 @@ export interface RoseBowlCollisionReport {
   added: Record<WallSegment['kind'] | 'pavilion', number>;
   /** Wall runs the exporter boxed that were NOT found in the manifest (0 while port and asset agree). */
   unmatched: number;
+  /** Manifest boxes in all, and how many of them still collide as boxes. */
   solidsBefore: number; solidsAfter: number;
 }
 
-export function roseBowlCollision(solids: readonly Solid[]): { solids: Solid[]; walls: LandmarkWall[]; report: RoseBowlCollisionReport } {
+export function roseBowlCollision(solids: readonly Solid[]): { replaced: Set<number>; walls: LandmarkWall[]; report: RoseBowlCollisionReport } {
   const report: RoseBowlCollisionReport = {
     removed: { tunnel: 0, parapet: 0, fence: 0 }, added: { tunnel: 0, parapet: 0, fence: 0, pavilion: 0 }, unmatched: 0,
     solidsBefore: solids.length, solidsAfter: 0,
@@ -50,14 +51,17 @@ export function roseBowlCollision(solids: readonly Solid[]): { solids: Solid[]; 
     report.added[run.kind]++;
   }
   for (const b of PAVILION_BLOCKS) { walls.push({ ring: blockRing(b), top: b.top, bottom: b.bottom }); report.added.pavilion++; }
-  const kept = solids.filter((_, i) => !gone.has(i));
-  report.solidsAfter = kept.length;
-  return { solids: kept, walls, report };
+  report.solidsAfter = solids.length - gone.size;
+  return { replaced: gone, walls, report };
 }
 
-/** The landmark with the rule above applied (a new object; the manifest is not touched). */
+/**
+ * The landmark with the rule above applied (a new object; the manifest is not touched). Landmark.solids stays the
+ * manifest's list (tools and tests read the tunnel walls from it); the removed boxes are Landmark.replacedSolids,
+ * which the scene leaves out of its collider.
+ */
 export function withRoseBowlCollision(lm: Landmark): Landmark {
   const fixed = roseBowlCollision(lm.solids);
   if (fixed.report.unmatched) console.warn(`[rosebowl] ${fixed.report.unmatched} wall runs of the model were not found in its manifest: rosebowl/geometry.ts and the asset disagree`);
-  return { ...lm, solids: fixed.solids, walls: [...(lm.walls ?? []), ...fixed.walls] };
+  return { ...lm, walls: [...(lm.walls ?? []), ...fixed.walls], replacedSolids: fixed.replaced };
 }

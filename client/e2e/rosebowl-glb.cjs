@@ -37,18 +37,28 @@ const G = require(geoFile);
   /** yaw that faces (tx, tz) from (x, z): 0 = north, PI/2 = west. */
   const yawTo = (x, z, tx, tz) => Math.atan2(-(tx - x), -(tz - z));
   const lookAt = async (tx, tz, pitch = 0.3, dist = 8) => { const p = await pos(); await a.evaluate(([y, pi, d]) => window.__game.look(y, pi, d), [yawTo(p[0], p[1], tx, tz), pitch, dist]); };
-  /** Hold W (+ Shift) towards (tx, tz) until within `near` metres, `ms` passed, or no progress for 5 s; distance left. */
-  const walkToward = async (tx, tz, ms = 90000, near = 1.5, pitch = 0.3, dist = 8) => {
-    const t0 = Date.now(); let best = Infinity, bestAt = Date.now(), d = Infinity;
-    await a.keyboard.down('KeyW'); await a.keyboard.down('ShiftLeft');
+  /**
+   * Hold W towards (tx, tz) (sprinting while far) until within `near` metres, `ms` passed, or no progress for 6 s.
+   * Returns the closest the player came (software GL runs at 2-3 fps: a frame moves metres, so `near` is generous).
+   */
+  const walkToward = async (tx, tz, ms = 90000, near = 3, pitch = 0.3, dist = 8) => {
+    const t0 = Date.now(); let best = Infinity, bestAt = Date.now(), sprint = false;
+    await a.keyboard.down('KeyW');
     while (Date.now() - t0 < ms) {
-      d = await a.evaluate(([x, z, pi, di]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), pi, di); return Math.hypot(dx, dz); }, [tx, tz, pitch, dist]);
+      const d = await a.evaluate(([x, z, pi, di]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), pi, di); return Math.hypot(dx, dz); }, [tx, tz, pitch, dist]);
+      if (d < best - 0.3) { best = d; bestAt = Date.now(); } else if (Date.now() - bestAt > 6000) break;
       if (d < near) break;
-      if (d < best - 0.3) { best = d; bestAt = Date.now(); } else if (Date.now() - bestAt > 5000) break;
-      await sleep(200);
+      if (d > 25 && !sprint) { await a.keyboard.down('ShiftLeft'); sprint = true; } else if (d <= 25 && sprint) { await a.keyboard.up('ShiftLeft'); sprint = false; }
+      await sleep(150);
     }
-    await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(300);
-    return d;
+    await a.keyboard.up('KeyW'); if (sprint) await a.keyboard.up('ShiftLeft'); await sleep(400);
+    return best;
+  };
+  /** A still from a free camera (window.__game.view: avatar and labels hidden): `height` m above the ground at `from`, aimed at `to`. */
+  const viewShot = async (name, from, to, height, pitchDeg = -8, hfov = 70) => {
+    const heading = (Math.atan2(to[0] - from[0], -(to[1] - from[1])) * 180) / Math.PI;
+    const url = await a.evaluate(([x, z, h, hd, pt, fov]) => window.__game.view(x, z, h, hd, pt, fov, 960, 540), [from[0], from[1], height, heading, pitchDeg, hfov]);
+    fs.writeFileSync(path.join(SHOTS, name + '.png'), Buffer.from(url.split(',')[1], 'base64'));
   };
   const tp = async (x, z) => { await a.evaluate(([px, pz]) => window.__game.teleport(px, pz), [x, z]); await sleep(500); };
   const mid = (i) => (G.TUNNELS[i].psi0 + G.TUNNELS[i].psi1) / 2;
@@ -69,9 +79,9 @@ const G = require(geoFile);
   // the model itself (streamed): wait for it before looking
   check('stadium model loaded', await waitFor(() => a.evaluate(() => { const i = window.__game.buildingLandmarkInfo?.() ?? []; const r = i.find((x) => x.buildingId === 'relation/1640891'); return !!r && (r.loaded === true || r.state === 'loaded' || r.shown === 'model' || r.model === true); }), 120000), await a.evaluate(() => (window.__game.buildingLandmarkInfo?.() ?? []).find((x) => x.buildingId === 'relation/1640891')));
   await sleep(1500);
-  const st = await a.evaluate(() => { const s = window.__game.roseBowl.stadium; return { groundY: s.groundY, baseY: s.baseY, glb: !!s.landmark, solids: s.landmark?.solids.length, walls: s.landmark?.walls?.length, f: s.model.f }; });
+  const st = await a.evaluate(() => { const s = window.__game.roseBowl.stadium; return { groundY: s.groundY, baseY: s.baseY, glb: !!s.landmark, solids: s.landmark?.solids.length, replaced: s.landmark?.replacedSolids?.size, walls: s.landmark?.walls?.length, colliderSolids: s.wallCount, f: s.model.f }; });
   info.stadium = st;
-  check('GLB mode with the collision rule applied (100 boxes + 579 walls)', st.glb && st.solids === 100 && st.walls === 579, st);
+  check('GLB mode with the collision rule applied (618 manifest boxes, 518 replaced, 579 walls)', st.glb && st.solids === 618 && st.replaced === 518 && st.walls === 579 && st.colliderSolids === 679, st);
   const arrival = await pos();
   const arrivalGround = await a.evaluate(([x, z]) => { const s = window.__game.game.scenes.current; return [s.terrainAt(x, z), s.groundAt(x, z)]; }, arrival);
   info.arrival = { pos: arrival, terrain: arrivalGround[0], ground: arrivalGround[1] };
@@ -105,39 +115,44 @@ const G = require(geoFile);
   }, per);
   check('ground level with the model on its whole perimeter', info.perimeter.maxMismatch < 0.05, info.perimeter);
 
-  // plaza edge, where the pad meets the terrain: from the plaza's south-east corner looking west along its south edge
-  const corner = G.toWorld(G.PLAZA.u1 + 6, G.PLAZA.v0 - 14), edgeMid = G.toWorld(-10, G.PLAZA.v0);
-  await tp(corner[0], corner[1]); await lookAt(edgeMid[0], edgeMid[1], 0.25, 16); await shot('2-plaza-edge-skirt');
+  // plaza edge, where the pad meets the terrain: from the lawn south-west of it, and along its south edge
+  const sw = G.toWorld(G.PLAZA.u0 - 12, G.PLAZA.v0 - 16);
+  await tp(sw[0], sw[1]); await lookAt(...G.toWorld(0, G.PLAZA.v0 + 6), 0.2, 12); await shot('2-plaza-edge-skirt');
+  await viewShot('2b-plaza-skirt-from-south', G.toWorld(-60, G.PLAZA.v0 - 45), G.toWorld(0, G.PLAZA.v0 + 10), 6, -6);
 
   // ---------------- on foot: shuttle stop -> south gate -> south tunnel -> cross-aisle -> down an aisle -> field
   const shuttle = stops.find((s) => s.id.startsWith('synthetic/'));
   await tp(shuttle.pos[0], shuttle.pos[1]);
   const gate = G.toWorld(-3.9, -160), mouth0 = G.contourPoint(1 + 5 / 62, mid(0)), aisle0 = G.contourPoint((G.ROW_S[22] + G.ROW_S[23]) / 2, mid(0));
   info.walkIn = { gate: await walkToward(gate[0], gate[1]), mouth: await walkToward(mouth0[0], mouth0[1]), crossAisle: await walkToward(aisle0[0], aisle0[1]) };
-  check('walked shuttle stop -> south gate -> tunnel -> cross-aisle', info.walkIn.crossAisle < 1.6, info.walkIn);
+  check('walked shuttle stop -> south gate -> tunnel -> cross-aisle', info.walkIn.crossAisle < 3.1, info.walkIn);
   const aisleSlot = G.SLOTS.find((s) => s.kind === 'A' && s.bay === 0), apsi = (aisleSlot.psi0 + aisleSlot.psi1) / 2;
   const aisleTop = G.contourPoint((G.ROW_S[22] + G.ROW_S[23]) / 2, apsi), aisleMid = G.contourPoint(G.ROW_S[12], apsi), onField = G.contourPoint(-0.25, apsi);
-  await walkToward(aisleTop[0], aisleTop[1], 30000, 0.8);
-  await walkToward(aisleMid[0], aisleMid[1], 30000, 1.0);
+  await walkToward(aisleTop[0], aisleTop[1], 30000, 2);
+  await walkToward(aisleMid[0], aisleMid[1], 30000, 2.5);
   await lookAt(st.f.cx, st.f.cz, 0.25, 5); await shot('4-field-from-aisle');
-  info.aisle = { left: await walkToward(onField[0], onField[1], 40000, 1.5), near: (await state()).nearBuilding, y: (await pos())[2], fieldY: st.baseY };
+  info.aisle = { left: await walkToward(onField[0], onField[1], 40000, 3), near: (await state()).nearBuilding, y: (await pos())[2], fieldY: st.baseY };
   check('down the aisle onto the field', /On the field/.test(info.aisle.near || '') && Math.abs(info.aisle.y - st.baseY) < 0.1, info.aisle);
 
   // ---------------- a diagonal tunnel (bay 4: about 51 deg round from the south axis), end to end, both ways
   const T = 4, tin = G.contourPoint((G.ROW_S[22] + G.ROW_S[23]) / 2, mid(T)), tmid = G.contourPoint(0.72, mid(T)), tout = G.contourPoint(1 + 6 / 62, mid(T));
   await tp(tout[0], tout[1]);
-  const d1 = await walkToward(tmid[0], tmid[1], 40000, 1.2);
-  await lookAt(tin[0], tin[1], 0.12, 3.5); await shot('3-diagonal-tunnel');
-  const d2 = await walkToward(tin[0], tin[1], 40000, 1.2);
-  const d3 = await walkToward(tout[0], tout[1], 60000, 1.2);
+  const d1 = await walkToward(tmid[0], tmid[1], 40000);
+  await lookAt(tin[0], tin[1], 0.12, 3.5); await shot('3a-diagonal-corridor-under-the-stands');
+  info.corridorHud = (await state()).nearBuilding;
+  const tdeep = G.contourPoint(0.5, mid(T)); // inside the roofed part (between the lintel and the inner wall)
+  await walkToward(tdeep[0], tdeep[1], 30000, 2.5);
+  await lookAt(tin[0], tin[1], 0.1, 2.6); await shot('3-diagonal-tunnel');
+  const d2 = await walkToward(tin[0], tin[1], 40000);
+  const d3 = await walkToward(tout[0], tout[1], 60000);
   info.diagonal = { toMiddle: d1, toCrossAisle: d2, backOut: d3 };
-  check('diagonal tunnel walked in and back out', d1 < 1.3 && d2 < 1.3 && d3 < 1.3, info.diagonal);
+  check('diagonal tunnel walked in and back out', d1 < 3.1 && d2 < 3.1 && d3 < 3.1, info.diagonal);
   // sideways out of it: from the middle, push at both walls for a few seconds
   const edge = G.contourPoint(0.72, G.TUNNELS[T].psi1), half = Math.hypot(edge[0] - tmid[0], edge[1] - tmid[1]), nx = (edge[0] - tmid[0]) / half, nz = (edge[1] - tmid[1]) / half;
   const side = [];
   for (const sgn of [1, -1]) {
     await tp(tmid[0], tmid[1]);
-    await walkToward(tmid[0] + nx * sgn * 12, tmid[1] + nz * sgn * 12, 7000, 1);
+    await walkToward(tmid[0] + nx * sgn * 12, tmid[1] + nz * sgn * 12, 9000, 1);
     const p = await pos(), s = G.contourS(p[0], p[1]);
     side.push({ off: +Math.abs((p[0] - tmid[0]) * nx + (p[1] - tmid[1]) * nz).toFixed(2), s: +s.toFixed(3), y: +(p[2] - st.groundY).toFixed(2) });
   }
@@ -152,8 +167,8 @@ const G = require(geoFile);
   const pw = await pos(), pwl = G.toLocal(pw[0], pw[1]);
   info.pavilion = { stoppedAtU: +pwl[0].toFixed(2), backWallU: -116 };
   check('the pavilion blocks (stopped at its back wall)', pwl[0] < -116.3 && pwl[0] > -118, info.pavilion);
-  const pvFrom = G.toWorld(-131, 40), pvAt = G.toWorld(-116, 0);
-  await tp(pvFrom[0], pvFrom[1]); await lookAt(pvAt[0], pvAt[1], 0.45, 16); await shot('5-pavilion-outside');
+  await viewShot('5-pavilion-outside', G.toWorld(-185, -75), G.toWorld(-116, 0), 14, -2, 75);
+  await viewShot('5b-pavilion-west-stop', G.toWorld(-128, 75), G.toWorld(-122, 20), 3, 2, 80);
 
   // ---------------- a diagonal fence run (south-east), from inside
   const runs = G.fenceSegments().filter((f) => !f.boxed);
@@ -167,6 +182,7 @@ const G = require(geoFile);
   info.fence = { run: [run.a, run.b].map((p) => p.map((v) => +v.toFixed(1))), across: +across.toFixed(2) };
   check('a diagonal fence run blocks', across < -0.3, info.fence);
   await lookAt(run.b[0], run.b[1], 0.3, 9); await shot('6-fence-diagonal');
+  await viewShot('7-overview-from-south-east', G.toWorld(230, -260), G.toWorld(0, -40), 60, -14, 60);
 
   check('no console errors', errors.length === 0, errors.slice(0, 8));
   fs.writeFileSync(path.join(SHOTS, 'report.json'), JSON.stringify({ checks, info, errors }, null, 1));

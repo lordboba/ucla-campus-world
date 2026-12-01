@@ -36,7 +36,7 @@ let g = 0;
 /** The scene's collider for a landmark (ExteriorScene: solids and walls from 60 m under the base). */
 function colliderOf(l: Landmark): CollisionGrid {
   const grid = new CollisionGrid();
-  for (const [x0, x1, z0, z1, top] of l.solids) grid.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, 0);
+  l.solids.forEach(([x0, x1, z0, z1, top], i) => { if (!l.replacedSolids?.has(i)) grid.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, 0); });
   for (const w of l.walls ?? []) grid.add(w.ring, undefined, g + (w.bottom ?? -60), g + w.top, 0);
   return grid;
 }
@@ -76,14 +76,16 @@ beforeAll(() => {
 
 describe('exporter geometry port (rosebowl/geometry.ts) against the manifest', () => {
   it('finds every wall box of the manifest and replaces it by an oriented wall', () => {
-    const { report, walls, solids } = roseBowlCollision(manifest.solids);
+    const { report, walls, replaced } = roseBowlCollision(manifest.solids);
     console.log('[rosebowl collision]', JSON.stringify(report));
     expect(report.unmatched).toBe(0);
     expect(report.removed).toEqual({ tunnel: 336, parapet: 140, fence: 42 });
     expect(report.added).toEqual({ tunnel: 336, parapet: 140, fence: 98, pavilion: PAVILION_BLOCKS.length });
     expect([report.solidsBefore, report.solidsAfter]).toEqual([618, 100]); // left: 92 columns, 4 palms, 2 goal posts, 2 video board legs
-    expect(solids.length + walls.length).toBe(100 + 336 + 140 + 98 + 5);
-    expect(manifest.solids.length).toBe(618); // the manifest itself is untouched
+    expect([replaced.size, walls.length]).toEqual([518, 336 + 140 + 98 + 5]);
+    // the landmark keeps the manifest's list as authored (the scene skips the replaced boxes)
+    expect(lm.solids).toBe(manifest.solids); expect(manifest.solids.length).toBe(618);
+    expect(lm.replacedSolids?.size).toBe(518); expect(raw.replacedSolids).toBeUndefined();
     expect(tunnelWallSegments().length).toBe(BAYS * 2 * 6);
     expect(parapetSegments().length).toBe(140);
     expect(fenceSegments().filter((f) => !f.boxed).length).toBe(56);
@@ -132,9 +134,9 @@ describe('the model on the terrain (seatStadiumModel)', () => {
     expect(m.describe(f.cx + 400, f.cz, 0)).toBeNull();
     const sections = new Set<string>();
     let lastRow = 0;
-    for (let seg = 3; seg < 192; seg += 8) {
-      const phi = StadiumModel.centrePhi(seg);
-      const p = m.point(0.5, phi), y = (lm.groundAt(p[0], p[1]) ?? 0) - seated.fieldRel;
+    for (const sl of SLOTS) {
+      if (sl.kind !== 'S') continue;
+      const p = contourPoint(0.6, (sl.psi0 + sl.psi1) / 2), y = (lm.groundAt(p[0], p[1]) ?? 0) - seated.fieldRel;
       const d = m.describe(p[0], p[1], y)!;
       expect(d).toMatch(/^Section \d+ · Row \d+$/);
       sections.add(d.split(' · ')[0]);
@@ -151,6 +153,10 @@ describe('the model on the terrain (seatStadiumModel)', () => {
     // far below a row (under the stands): the concourse
     const q = contourPoint(ROW_S[70], (seats.psi0 + seats.psi1) / 2);
     expect(m.describe(q[0], q[1], 8.4)).toBe('Concourse');
+    // in a gate corridor (tunnel 4, under the upper rows) and on the cross-aisle in front of it
+    const c = contourPoint(0.72, tunnelMid(4)), x = contourPoint((ROW_S[CROSS_AISLE_ROW] + TUNNEL_S0) / 2, tunnelMid(4));
+    expect(m.describe(c[0], c[1], -seated.fieldRel)).toBe('Gate tunnel');
+    expect(m.describe(x[0], x[1], -seated.fieldRel)).toMatch(/^Section \d+ · Row \d+$/);
   });
   it('the grid-indexed groundAt equals a scan over all 13,278 ramps', () => {
     expect(lm.ramps.length).toBe(13278);
