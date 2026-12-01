@@ -88,6 +88,10 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('fresh profile: the intro starts by itself, never blocking', s.active && s.phase === 'step' && s.step === 'look' && s.seen === false && s.inputEnabled === true, s);
     check('look: chip with the mouse glyph and a Skip button', s.chipVisible && /Look around/.test(s.chipTitle) && (await p.evaluate(() => !!document.querySelector('.ucw-intro-skip') && !!document.querySelector('.ucw-intro-glyphs .mouse'))), s);
     await shot(p, 'intro-01-look');
+    // (software rendering: the screenshot above can take longer than the 7 s time-out of the first step, so the
+    // step clock is restarted here; the profile is still a fresh one and every step below is done by real input)
+    await p.evaluate(() => window.__game.intro.start());
+    await sleep(200);
     // ---- look: a real mouse drag across the view
     await p.mouse.move(400, 360); await p.mouse.down();
     for (let x = 400; x <= 1000; x += 60) { await p.mouse.move(x, 360); await sleep(30); }
