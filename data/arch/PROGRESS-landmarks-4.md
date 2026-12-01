@@ -56,3 +56,6 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Cornell Hall | anderson_cornell_hall | way/184488678 | done r3 | 5110 | 0.24 | re-export: open plinth at loggias/entries, deep entries |
 | Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done r2 | 5000 | 0.20 | re-export: open plinth at loggias/entries, deep entries |
 | Engineering IV | engineering_iv | way/422260003 | done | 8482 | 0.35 | 2 photos (W front); terraced planter front + brick towers; N/E second-hand; 2 rounds; supersedes procgen overrides/engineering_iv |
+| Geffen Hall (main) | geffen_hall | relation/12978307 | done (massing from lidar, facade from description) | 6545 | 0.36 | no photo; courtyard + tree; supersedes procgen override geffen_hall_12978307 |
+| Geffen Hall west bar | geffen_hall_1 | relation/12978307#1 | done | 2866 | 0.11 | lidar 23.4 + plant strip 26.8 |
+| Geffen Hall north block | geffen_hall_2 | relation/12978307#2 | done | 2073 | 0.10 | lidar 13.5 on upper grade |
