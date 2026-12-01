@@ -1,0 +1,641 @@
+{
+ "version": 1,
+ "generator": "tools/floors/textures.py",
+ "conventions": {
+  "tile": "`tile` metres = one texture repeat, square; uv = world metres / tile (rotate per region, see ucla.floors.json `angle`)",
+  "albedo": "sRGB webp, true colour; meanAlbedoLinear is the tile mean in linear RGB. To match the aerial, tint: albedo * (aerialLinear / meanAlbedoLinear) (keeps the pattern, takes the colour).",
+  "normal": "tangent space, OpenGL / three.js convention (+X = +u, +Y = +v), lossless webp, linear data",
+  "rough": "roughness in all channels (three.js reads G), linear data",
+  "ao": "cavity AO from the height field (three.js aoMap reads R), linear data"
+ },
+ "materials": {
+  "brick_running": {
+   "tile": 1.8287999999999998,
+   "px": 1024,
+   "pxPerM": 559.9,
+   "maps": {
+    "albedo": "brick_running_albedo.webp",
+    "normal": "brick_running_normal.webp",
+    "rough": "brick_running_rough.webp",
+    "ao": "brick_running_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.3455,
+    0.1443,
+    0.1004
+   ],
+   "seam": 0.611,
+   "meanAlbedoSRGB": "#9d6856",
+   "roughness": 0.831,
+   "ao": 0.973,
+   "description": "UCLA 4-Color Blend Norman brick laid flat (3 1/2 x 11 1/2 in face), running bond, 1/4 in joints. The campus standard brick (Guidelines p. 1.01).",
+   "places": [
+    "brick-paved plazas and courts (Murphy Sculpture Garden formal plaza, Sproul court)",
+    "header-course bands framing precast pavers"
+   ],
+   "pattern": "running bond (half lap)",
+   "unitSize": [
+    0.089,
+    0.292
+   ],
+   "joint": 0.0064
+  },
+  "brick_rowlock": {
+   "tile": 0.9143999999999999,
+   "px": 512,
+   "pxPerM": 559.9,
+   "maps": {
+    "albedo": "brick_rowlock_albedo.webp",
+    "normal": "brick_rowlock_normal.webp",
+    "rough": "brick_rowlock_rough.webp",
+    "ao": "brick_rowlock_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.3493,
+    0.1539,
+    0.1108
+   ],
+   "seam": 0.179,
+   "meanAlbedoSRGB": "#9d6b5a",
+   "roughness": 0.837,
+   "ao": 0.964,
+   "description": "UCLA Blend Norman brick set on edge (rowlock, 2 3/16 x 11 1/2 in face), stack bond, long axis along u: one 12 in band per 1/3 of the tile in u (HSK-02).",
+   "places": [
+    "12 in brick bands and edging strips laid as geometry (walk borders, Inverted Fountain rim)"
+   ],
+   "pattern": "rowlock stack, 3 bands of 12 in",
+   "unitSize": [
+    0.056,
+    0.292
+   ],
+   "joint": 0.0064
+  },
+  "brick_historic": {
+   "tile": 2.032,
+   "px": 1024,
+   "pxPerM": 503.9,
+   "maps": {
+    "albedo": "brick_historic_albedo.webp",
+    "normal": "brick_historic_normal.webp",
+    "rough": "brick_historic_rough.webp",
+    "ao": "brick_historic_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.2405,
+    0.1185,
+    0.0843
+   ],
+   "seam": 0.626,
+   "meanAlbedoSRGB": "#845a4b",
+   "roughness": 0.839,
+   "ao": 0.962,
+   "description": "Older (1929-era) red-brown clay brick with flashed units, 4 x 8 in, running bond, 3/8 in grey mortar joints.",
+   "places": [
+    "Janss Steps treads and risers",
+    "Powell Library entry steps",
+    "1920s-30s brick walks"
+   ],
+   "pattern": "running bond (half lap)",
+   "unitSize": [
+    0.092,
+    0.194
+   ],
+   "joint": 0.0095,
+   "stair": true
+  },
+  "brick_herringbone": {
+   "tile": 2.032,
+   "px": 1024,
+   "pxPerM": 503.9,
+   "maps": {
+    "albedo": "brick_herringbone_albedo.webp",
+    "normal": "brick_herringbone_normal.webp",
+    "rough": "brick_herringbone_rough.webp",
+    "ao": "brick_herringbone_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.2493,
+    0.124,
+    0.0889
+   ],
+   "seam": 0.615,
+   "meanAlbedoSRGB": "#865d4d",
+   "roughness": 0.839,
+   "ao": 0.964,
+   "description": "Older red-brown clay brick 4 x 8 in, 90-degree herringbone, 3/8 in light grey mortar.",
+   "places": [
+    "Royce Hall arcade (loggia) floor",
+    "historic brick courts"
+   ],
+   "pattern": "herringbone 90",
+   "unitSize": [
+    0.092,
+    0.194
+   ],
+   "joint": 0.0095
+  },
+  "paver_maroon": {
+   "tile": 2.032,
+   "px": 1024,
+   "pxPerM": 503.9,
+   "maps": {
+    "albedo": "paver_maroon_albedo.webp",
+    "normal": "paver_maroon_normal.webp",
+    "rough": "paver_maroon_rough.webp",
+    "ao": "paver_maroon_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.2002,
+    0.0862,
+    0.0767
+   ],
+   "seam": 0.972,
+   "meanAlbedoSRGB": "#7a514c",
+   "roughness": 0.864,
+   "ao": 0.971,
+   "description": "Maroon interlocking concrete pavers 4 x 8 in with chamfered edges, 90-degree herringbone, sand-swept joints (1984 Bruin Walk rebuild; pattern inferred).",
+   "places": [
+    "Bruin Plaza and the Ackerman Union frontage (1984 interlocking pavers)"
+   ],
+   "pattern": "herringbone 90",
+   "unitSize": [
+    0.098,
+    0.2
+   ],
+   "joint": 0.003
+  },
+  "concrete_paver": {
+   "tile": 2.4383999999999997,
+   "px": 1024,
+   "pxPerM": 419.9,
+   "maps": {
+    "albedo": "concrete_paver_albedo.webp",
+    "normal": "concrete_paver_normal.webp",
+    "rough": "concrete_paver_rough.webp",
+    "ao": "concrete_paver_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4737,
+    0.4093,
+    0.2896
+   ],
+   "seam": 0.162,
+   "meanAlbedoSRGB": "#b6aa91",
+   "roughness": 0.863,
+   "ao": 0.983,
+   "description": "Precast concrete pavers 12 x 12 in, Miami Buff blend, stack bond, sand joints (standard paving type 1; unit size inferred).",
+   "places": [
+    "precast-paver fields framed by brick header bands (e.g. north of Marion Anderson Hall)"
+   ],
+   "pattern": "stack / grid",
+   "unitSize": [
+    0.3,
+    0.3
+   ],
+   "joint": 0.003
+  },
+  "stone_ashlar": {
+   "tile": 3.6575999999999995,
+   "px": 1024,
+   "pxPerM": 280.0,
+   "maps": {
+    "albedo": "stone_ashlar_albedo.webp",
+    "normal": "stone_ashlar_normal.webp",
+    "rough": "stone_ashlar_rough.webp",
+    "ao": "stone_ashlar_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4651,
+    0.4053,
+    0.3533
+   ],
+   "seam": 1.186,
+   "meanAlbedoSRGB": "#b4a99f",
+   "roughness": 0.803,
+   "ao": 0.984,
+   "description": "Large rectangular slabs 1-4 ft in random ashlar, mixed grey / buff / mauve, narrow joints (material unconfirmed: sandstone or coloured concrete slabs; inferred from the Landscape Plan p. 91 photo).",
+   "places": [
+    "Court of Sciences north (\"massive paving area\")"
+   ],
+   "pattern": "random ashlar on a 1 ft grid",
+   "unitSize": [
+    0.6,
+    1.2
+   ],
+   "joint": 0.006
+  },
+  "concrete_walk": {
+   "tile": 3.0479999999999996,
+   "px": 1024,
+   "pxPerM": 336.0,
+   "maps": {
+    "albedo": "concrete_walk_albedo.webp",
+    "normal": "concrete_walk_normal.webp",
+    "rough": "concrete_walk_rough.webp",
+    "ao": "concrete_walk_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4757,
+    0.3995,
+    0.2699
+   ],
+   "seam": 1.002,
+   "meanAlbedoSRGB": "#b7a98d",
+   "roughness": 0.888,
+   "ao": 0.985,
+   "description": "Miami Buff integral-colour concrete (the campus standard), broom finish across the walk, tooled joints on a 5 ft grid with smooth trowelled margins; tile = 2 x 2 panels. Broom streaks run along u: lay v along the walk.",
+   "places": [
+    "campus walks without bands (default for paved paths on campus)",
+    "ramps (flat parts)",
+    "Hill walks"
+   ],
+   "pattern": "scored 5 x 5 ft",
+   "joint": 0.006,
+   "jointGrid": 1.524
+  },
+  "concrete_sidewalk": {
+   "tile": 3.0479999999999996,
+   "px": 1024,
+   "pxPerM": 336.0,
+   "maps": {
+    "albedo": "concrete_sidewalk_albedo.webp",
+    "normal": "concrete_sidewalk_normal.webp",
+    "rough": "concrete_sidewalk_rough.webp",
+    "ao": "concrete_sidewalk_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.3904,
+    0.3703,
+    0.3318
+   ],
+   "seam": 1.0,
+   "meanAlbedoSRGB": "#a7a39b",
+   "roughness": 0.888,
+   "ao": 0.985,
+   "description": "Uncoloured grey concrete sidewalk, broom finish, tooled joints on a 5 ft grid; tile = 2 x 2 panels. Lay v along the street.",
+   "places": [
+    "street sidewalks along Le Conte, Gayley, Hilgard, Sunset and the campus drives"
+   ],
+   "pattern": "scored 5 x 5 ft",
+   "joint": 0.006,
+   "jointGrid": 1.524
+  },
+  "concrete_plaza": {
+   "tile": 3.6575999999999995,
+   "px": 1024,
+   "pxPerM": 280.0,
+   "maps": {
+    "albedo": "concrete_plaza_albedo.webp",
+    "normal": "concrete_plaza_normal.webp",
+    "rough": "concrete_plaza_rough.webp",
+    "ao": "concrete_plaza_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4367,
+    0.4048,
+    0.3501
+   ],
+   "seam": 1.0,
+   "meanAlbedoSRGB": "#b0aa9f",
+   "roughness": 0.9,
+   "ao": 0.986,
+   "description": "Plain light concrete, light broom, saw-cut joints on a 6 ft grid; tile = 2 x 2 panels.",
+   "places": [
+    "Bruin Walk west segment (43 ft wide plain concrete)",
+    "large plain concrete plazas"
+   ],
+   "pattern": "saw-cut 6 x 6 ft",
+   "joint": 0.004,
+   "jointGrid": 1.8288
+  },
+  "concrete_banded": {
+   "tile": 2.54,
+   "px": 1536,
+   "pxPerM": 604.7,
+   "maps": {
+    "albedo": "concrete_banded_albedo.webp",
+    "normal": "concrete_banded_normal.webp",
+    "rough": "concrete_banded_rough.webp",
+    "ao": "concrete_banded_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4351,
+    0.3345,
+    0.2272
+   ],
+   "seam": 0.124,
+   "meanAlbedoSRGB": "#ae987f",
+   "roughness": 0.872,
+   "ao": 0.978,
+   "description": "UCLA standard walk: Miami Buff broom concrete in 7 ft 4 in fields split in equal halves by score lines, framed by 12 in bands of UCLA Blend Norman brick on edge, 12 x 12 in mitred medallions at band crossings (HSK-02, HSK-11). Tile = one 8 ft 4 in band module; the bands run along the tile edges.",
+   "places": [
+    "the UCLA standard walk: Royce / Powell walks (HSK-11 \"North of Royce\")",
+    "Janss Steps landings",
+    "Wilson Plaza axis walk",
+    "Bruin Walk Pauley segment",
+    "Covel / Hill walks with bands"
+   ],
+   "pattern": "12 in rowlock bands, 8 ft 4 in grid, small medallions",
+   "joint": 0.0064,
+   "jointGrid": 2.54
+  },
+  "concrete_banded_small": {
+   "tile": 1.9304,
+   "px": 1024,
+   "pxPerM": 530.5,
+   "maps": {
+    "albedo": "concrete_banded_small_albedo.webp",
+    "normal": "concrete_banded_small_normal.webp",
+    "rough": "concrete_banded_small_rough.webp",
+    "ao": "concrete_banded_small_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.433,
+    0.325,
+    0.2213
+   ],
+   "seam": 0.118,
+   "meanAlbedoSRGB": "#ad957d",
+   "roughness": 0.865,
+   "ao": 0.976,
+   "description": "As concrete_banded with 5 ft 4 in fields (split in halves of 2 ft 8 in): tile = one 6 ft 4 in band module.",
+   "places": [
+    "narrower banded walks: 5 ft 4 in fields (HSK-11)",
+    "Hill walks with bands"
+   ],
+   "pattern": "12 in rowlock bands, 6 ft 4 in grid, small medallions",
+   "joint": 0.0064,
+   "jointGrid": 1.9304
+  },
+  "exposed_aggregate": {
+   "tile": 1.5239999999999998,
+   "px": 1024,
+   "pxPerM": 671.9,
+   "maps": {
+    "albedo": "exposed_aggregate_albedo.webp",
+    "normal": "exposed_aggregate_normal.webp",
+    "rough": "exposed_aggregate_rough.webp",
+    "ao": "exposed_aggregate_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.3129,
+    0.2808,
+    0.2321
+   ],
+   "seam": 0.289,
+   "meanAlbedoSRGB": "#968f83",
+   "roughness": 0.844,
+   "ao": 0.971,
+   "description": "Exposed-aggregate concrete: rounded river pebbles 5-13 mm in a grey-buff matrix, tooled joint at the tile edge (one 5 ft panel per tile).",
+   "places": [
+    "Murphy Sculpture Garden curving paths (textured concrete, inferred)",
+    "1960s-70s walks"
+   ],
+   "pattern": "scored 5 x 5 ft",
+   "joint": 0.008,
+   "jointGrid": 1.524
+  },
+  "decomposed_granite": {
+   "tile": 2.0,
+   "px": 1024,
+   "pxPerM": 512.0,
+   "maps": {
+    "albedo": "decomposed_granite_albedo.webp",
+    "normal": "decomposed_granite_normal.webp",
+    "rough": "decomposed_granite_rough.webp",
+    "ao": "decomposed_granite_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.458,
+    0.3352,
+    0.2016
+   ],
+   "seam": 0.929,
+   "meanAlbedoSRGB": "#b39b7b",
+   "roughness": 0.96,
+   "ao": 0.977,
+   "description": "Polymer-stabilised decomposed granite: compacted tan fines with 2-7 mm granite grit.",
+   "places": [
+    "stabilised DG garden paths (campus standard LSK-11)",
+    "tree wells"
+   ],
+   "pattern": "random"
+  },
+  "asphalt_road": {
+   "tile": 2.0,
+   "px": 1024,
+   "pxPerM": 512.0,
+   "maps": {
+    "albedo": "asphalt_road_albedo.webp",
+    "normal": "asphalt_road_normal.webp",
+    "rough": "asphalt_road_rough.webp",
+    "ao": "asphalt_road_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.1036,
+    0.0995,
+    0.0913
+   ],
+   "seam": 0.861,
+   "meanAlbedoSRGB": "#595754",
+   "roughness": 0.908,
+   "ao": 0.985,
+   "description": "Aged dense-graded asphalt: grey oxidised binder, 3-11 mm aggregate showing at the surface.",
+   "places": [
+    "campus roads (Charles E Young Dr, Westwood Plaza, Strathmore, De Neve Dr)",
+    "service roads"
+   ],
+   "pattern": "random"
+  },
+  "asphalt_parking": {
+   "tile": 2.0,
+   "px": 1024,
+   "pxPerM": 512.0,
+   "maps": {
+    "albedo": "asphalt_parking_albedo.webp",
+    "normal": "asphalt_parking_normal.webp",
+    "rough": "asphalt_parking_rough.webp",
+    "ao": "asphalt_parking_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.1382,
+    0.1301,
+    0.1169
+   ],
+   "seam": 0.897,
+   "meanAlbedoSRGB": "#66635e",
+   "roughness": 0.92,
+   "ao": 0.985,
+   "description": "Older, raveled asphalt: light oxidised binder, more exposed aggregate, scattered oil drips.",
+   "places": [
+    "surface parking lots",
+    "service yards and unidentified dark paving"
+   ],
+   "pattern": "random"
+  },
+  "stair_tread_concrete": {
+   "tile": 1.0,
+   "px": 512,
+   "pxPerM": 512.0,
+   "maps": {
+    "albedo": "stair_tread_concrete_albedo.webp",
+    "normal": "stair_tread_concrete_normal.webp",
+    "rough": "stair_tread_concrete_rough.webp",
+    "ao": "stair_tread_concrete_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4848,
+    0.4072,
+    0.275
+   ],
+   "seam": 0.973,
+   "meanAlbedoSRGB": "#b8aa8e",
+   "roughness": 0.88,
+   "ao": 0.989,
+   "description": "Miami Buff concrete tread: fine broom along u (lay u along the step), no joints.",
+   "places": [
+    "concrete stair treads and landings (Hill stairs, Bruin Walk steps)"
+   ],
+   "pattern": "random",
+   "stair": true
+  },
+  "stair_nosing_concrete": {
+   "tile": 0.5,
+   "px": 256,
+   "pxPerM": 512.0,
+   "maps": {
+    "albedo": "stair_nosing_concrete_albedo.webp",
+    "normal": "stair_nosing_concrete_normal.webp",
+    "rough": "stair_nosing_concrete_rough.webp",
+    "ao": "stair_nosing_concrete_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.0901,
+    0.0836,
+    0.0753
+   ],
+   "seam": 0.994,
+   "meanAlbedoSRGB": "#53504c",
+   "roughness": 0.95,
+   "ao": 0.981,
+   "description": "Dark grey abrasive nosing strip with grooves along u (contrasting strip; lay u along the step edge).",
+   "places": [
+    "nosing strip of concrete treads (first ~3 in of the tread)"
+   ],
+   "pattern": "parallel grooves",
+   "stair": true
+  },
+  "stair_riser_concrete": {
+   "tile": 1.0,
+   "px": 512,
+   "pxPerM": 512.0,
+   "maps": {
+    "albedo": "stair_riser_concrete_albedo.webp",
+    "normal": "stair_riser_concrete_normal.webp",
+    "rough": "stair_riser_concrete_rough.webp",
+    "ao": "stair_riser_concrete_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4446,
+    0.3758,
+    0.2579
+   ],
+   "seam": 0.971,
+   "meanAlbedoSRGB": "#b1a48a",
+   "roughness": 0.72,
+   "ao": 0.997,
+   "description": "Smooth form-finished buff concrete with scattered bug holes (air voids).",
+   "places": [
+    "concrete stair risers",
+    "curb faces"
+   ],
+   "pattern": "random",
+   "stair": true
+  },
+  "cast_stone": {
+   "tile": 1.0,
+   "px": 512,
+   "pxPerM": 512.0,
+   "maps": {
+    "albedo": "cast_stone_albedo.webp",
+    "normal": "cast_stone_normal.webp",
+    "rough": "cast_stone_rough.webp",
+    "ao": "cast_stone_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.5386,
+    0.4566,
+    0.2896
+   ],
+   "seam": 0.943,
+   "meanAlbedoSRGB": "#c1b392",
+   "roughness": 0.86,
+   "ao": 0.99,
+   "description": "Buff cast stone / precast: fine sand-blasted face with small pinholes and soft weathering.",
+   "places": [
+    "Janss Steps cheek walls and pedestals",
+    "wall caps, benches, thresholds (Royce arcade steps)"
+   ],
+   "pattern": "random",
+   "stair": true,
+   "wall": true
+  },
+  "wall_concrete": {
+   "tile": 2.4383999999999997,
+   "px": 1024,
+   "pxPerM": 419.9,
+   "maps": {
+    "albedo": "wall_concrete_albedo.webp",
+    "normal": "wall_concrete_normal.webp",
+    "rough": "wall_concrete_rough.webp",
+    "ao": "wall_concrete_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.4133,
+    0.3674,
+    0.2724
+   ],
+   "seam": 1.001,
+   "meanAlbedoSRGB": "#aba38e",
+   "roughness": 0.8,
+   "ao": 0.997,
+   "description": "Smooth plywood-form concrete in a buff-grey: form joints on a 4 x 2 ft grid, tie holes 2 ft apart, light run-off streaks (image down = down the wall).",
+   "places": [
+    "concrete and plastered stair cheek walls, retaining and seat walls (Bruin Walk west, Covel)"
+   ],
+   "pattern": "form panels 4 x 2 ft",
+   "wall": true
+  },
+  "wall_brick": {
+   "tile": 1.8287999999999998,
+   "px": 1024,
+   "pxPerM": 559.9,
+   "maps": {
+    "albedo": "wall_brick_albedo.webp",
+    "normal": "wall_brick_normal.webp",
+    "rough": "wall_brick_rough.webp",
+    "ao": "wall_brick_ao.webp"
+   },
+   "meanAlbedoLinear": [
+    0.3609,
+    0.1766,
+    0.1285
+   ],
+   "seam": 0.4,
+   "meanAlbedoSRGB": "#a0705e",
+   "roughness": 0.843,
+   "ao": 0.957,
+   "description": "UCLA Blend Norman face brick (2 2/3 x 12 in modular) in running bond with a 4 in offset, slightly concave tooled joints (Guidelines p. 1.01). Image up = up the wall.",
+   "places": [
+    "brick cheek, planter and seat walls (Powell entry, Sproul Landing, Engineering V/VI)"
+   ],
+   "pattern": "running bond, 1/3 offset",
+   "unitSize": [
+    0.057,
+    0.292
+   ],
+   "joint": 0.0095,
+   "wall": true
+  }
+ }
+}

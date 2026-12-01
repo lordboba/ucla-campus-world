@@ -1,31 +1,25 @@
 {
- "style": "modern_stucco",
+ "style": "modern_brick",
  "style_args": {
-  "mat": "stucco",
+  "mat": "brick",
   "floor_h": 3.3,
-  "window": "tall",
-  "win_w": 2.2,
-  "win_frac": 0.7
+  "window": "none",
+  "sill": false,
+  "floor_course": null,
+  "parapet_mat": "brick",
+  "tower_mat": "brick"
  },
  "walls": {
-  "W": {
-   "mat": "brick",
-   "window": "none",
-   "floors": 2,
-   "bands": {
-    "mat": "brick",
-    "h": 0.22,
-    "every": 1.25
-   }
-  },
   "N": {
    "mat": "stucco",
    "window": "tall",
    "win_w": 2.6,
    "win_frac": 0.9,
-   "floors": 2
+   "floors": 2,
+   "parapet_mat": "stucco"
   }
  },
+ "parts": {"p2": {"roof": "flat"}, "tower0": null},
  "kit": [
   {
    "type": "canopy",
@@ -35,9 +29,9 @@
    "depth": 3,
    "height": 4,
    "z0": 0,
-   "w0": 0
+   "w0": 0,
+   "curved": false
   }
  ],
- "notes": "Parking structure. Photo sv_W (west wall): brick with thin horizontal courses, about two storeys above the pavement, few small openings, a canopy/entry at the far right end. Photo sv_N (north wall): pale tan stucco with a curved top edge and tall lattice/screen panels between piers, a clearance sign at the base. Walls E, S and the small faces have no photo, so they keep the default. The lidar massing and eave heights are kept.",
- "_source": "swarm (haiku)"
+ "notes": "Parking structure. sv_W (heading 154): a long, low, dark red-brown brick wall with faint horizontal coursing, no windows, a flat top, and a small canopy entry at the right end. So all walls default to blank brick, and p2's red hip roof is made flat (the photo clearly shows a flat top). tower0 (20.9 m pyramid) is dropped: where the game puts a tan tower at the right of sv_W, the photo shows only trees and sky above the entry canopy. sv_N (heading 168): a pale tan curved wall with tall lattice/screen panels between piers, so N walls are stucco with tall openings (no lattice material; the curve is not expressible). E and S have no photo and follow the brick default."
 }

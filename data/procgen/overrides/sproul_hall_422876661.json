@@ -2,11 +2,14 @@
  "style": "modern_stucco",
  "style_args": {
   "mat": "stucco",
-  "floor_h": 3.9,
-  "window": "ribbon",
-  "win_frac": 0.6,
-  "sill": false
+  "floor_h": 2.95,
+  "window": "punched",
+  "win_w": 2.6,
+  "win_frac": 0.45,
+  "bay": 3.6,
+  "sill": false,
+  "tower_mat": "stucco"
  },
- "notes": "Photos 1497458998902800 and 29243057401990114 (unposed) show pale buff stucco/concrete with horizontal ribbon window bands, and a brown brick tower behind (also visible at the far right of sv_E). sv_E (E wall) is mostly a construction frame; its tower behind has punched windows, so ribbon is a judgement call. No wall-specific facing could be confirmed, so per-wall entries are left at default. Storey height from the banded floors (~3.9 m).",
- "_source": "swarm (haiku)"
+ "notes": "Photos 1497458998902800 and 29243057401990114 (unposed) show pale buff stucco/concrete residence-hall walls with rows of separate wide, short punched windows (dark-framed, about 2.5 m wide, one per room) on ~3 m storeys, plus blank tan-brick end walls. sv_E (E wall) is mostly a construction frame; the finished tower at its right also has rows of punched windows, not glazing. Fix round: ribbon glazing replaced with wide punched windows at a 3.6 m bay and ~2.95 m storeys, matching the room-by-room rows in the photos. Walls keep the building-wide setting (no photo pins a facing). Round 2: the tall 34.6 m slab (lidar tower1) was drawn in the red banded Royce-style tower brick; set tower_mat to stucco since the tall block in 1497458998902800 reads cream with tan ends, not red. Not expressible: brick on only the end walls of a part, and windows on a lidar tower part (tower parts get blank walls).",
+ "_source": "swarm (haiku) + fix round"
 }

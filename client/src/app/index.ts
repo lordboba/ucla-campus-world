@@ -82,7 +82,7 @@ export function createContext(game: Game, campus: Campus, interiors: InteriorSys
           zone: data, heightfield: null,
           terrainAt: () => 0,
           groundAt(x, z, fromY) {
-            let y = world.terrainAt(x, z);
+            let y = world.cutAt?.(x, z) ?? world.terrainAt(x, z);
             for (const s of world.surfaces) { const sy = s(x, z, fromY); if (sy !== undefined && sy > y) y = sy; }
             return y;
           },

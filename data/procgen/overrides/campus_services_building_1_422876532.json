@@ -21,6 +21,25 @@
    "floors": 2
   }
  },
- "notes": "Only sv_W.jpg (W wall) was available. Photo: two-storey red brick, pale cream lattice/screen panel across the upper centre of the wall (not expressible as a kit piece, approximated as blank brick with a cream band at each floor), white bays and panels at ground level (not glazed), lower canopy at the left end. Current model had 3 storeys of punched windows; set to 2 floors. Other walls have no photo and are left at generator defaults.",
+ "kit": [
+  {
+   "type": "storefront",
+   "wall": "W",
+   "u0": 0.26,
+   "u1": 0.78,
+   "height": 4.2
+  },
+  {
+   "type": "canopy",
+   "wall": "W",
+   "u0": 0.0,
+   "u1": 0.22,
+   "depth": 8,
+   "height": 4.6,
+   "spacing": 6,
+   "curved": false
+  }
+ ],
+ "notes": "Fix pass (opus): added the glazed/white service bays along the ground floor under the centre (u 0.29-0.78) and the fuel-station canopy on posts at the left end of the W wall, both measured off sv_W. The pale perforated breeze-block screen across the upper centre and the rooftop dishes cannot be expressed (no screen/panel kit piece for part of a wall, no roof equipment). Only sv_W.jpg (W wall) was available. Photo: two-storey red brick, pale cream lattice/screen panel across the upper centre of the wall (not expressible as a kit piece, approximated as blank brick with a cream band at each floor), white bays and panels at ground level (not glazed), lower canopy at the left end. Current model had 3 storeys of punched windows; set to 2 floors. Other walls have no photo and are left at generator defaults.",
  "_source": "swarm (haiku)"
 }

@@ -10,12 +10,17 @@
  },
  "walls": {
   "N": {
-   "floors": 2,
-   "window": "punched",
-   "win_w": 1.2,
-   "bay": 3.9
+   "window": "tall",
+   "win_w": 0.9,
+   "bay": 3.4,
+   "sill": false,
+   "bands": {
+    "mat": "stone",
+    "h": 0.15,
+    "every": 1.6
+   }
   }
  },
- "notes": "sv_N (Street View, looking at N wall): two-storey red brick wall with rows of tall punched windows, a lighter upper band of glazing over a set-back parapet, and a glazed corner block at the east end. Chose modern_brick (brick, punched windows) instead of the default modern_stucco. Mapillary 813795236172974 and 312441190247137 show a brick-banded plaza and tan/cream facades but no clear wall elevation for the other faces, so S/E/W walls are left at defaults.",
- "_source": "swarm (haiku)"
+ "notes": "sv_N (Street View, looking S at the N wall): red brick lower volume crossed by several thin light stone courses, a row of tall narrow slot windows, a set-back upper volume in tan metal panels with a ribbon of glazing, and a glazed corner block at the east end. Fix pass (eval r0, scores 20/55): N wall windows changed to tall narrow slots at a 3.4 m spacing with thin stone bands every 1.6 m; dropped the N-wall floors=2 override so storeys follow each part's eave. The set-back tan/glass upper volume can't be given its own material: the form is per wall facing, not per part, so it stays brick. Mapillary 813795236172974 (looking E) shows a brick-banded plaza and, at the right, a wall with a cream band and a dark ribbon window; its pose puts the model straight ahead where the photo shows trees and plaza, so it was not used to change walls. S/E/W walls keep the brick defaults.",
+ "_source": "swarm (haiku), fix pass"
 }
