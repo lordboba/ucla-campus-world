@@ -23,3 +23,7 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done r1 | 4793 | 0.24 | Anderson complex, shared mk_anderson.py |
 | Cornell Hall | anderson_cornell_hall | way/184488678 | done r1 | 5112 | 0.24 | Anderson complex, shared mk_anderson.py |
 | Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done r1 | 5042 | 0.20 | Anderson complex, shared mk_anderson.py |
+| MacGowan Hall | macgowan_hall | relation/6287589 | done | 6.4k | 0.18 | LIDAR stage houses + courtyard; south front from 1 distant photo; other faces estimated |
+| Macgowan East | macgowan_east | way/422876727 | massing | 0.6k | 0.06 | honest massing, no photo |
+| Melnitz Hall | melnitz_hall | way/422876598 | massing | 5.2k | 0.14 | honest massing, no photo; facade estimated after Macgowan |
+| Melnitz East | melnitz_east | way/422876597 | massing | 1.7k | 0.09 | honest massing, no photo |

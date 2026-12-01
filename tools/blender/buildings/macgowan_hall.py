@@ -47,6 +47,7 @@ def finned_glass(pier_pitch, fin_pitch=0.45):
         for k in range(n + 1):
             u = u0 + (u1 - u0) * k / n
             fbox(acc, fr, max(u0, u - 0.22), min(u1, u + 0.22), v0, v1, 0.1, -0.6, TRIM)
+        fbox(acc, fr, u0, u1, 6.4, 6.65, 0.05, -0.6, TRIM)            # transom band
         m = int((u1 - u0) / fin_pitch)
         for k in range(1, m):
             u = u0 + (u1 - u0) * k / m
