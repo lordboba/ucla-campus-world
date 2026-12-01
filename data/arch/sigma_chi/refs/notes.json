@@ -9,7 +9,7 @@
    "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
   },
   {
-   "text": "'Fall saw the opening of new Sigma Chi house. Featuring the latest in modern design, the structure provides living facilities for 37 men.' (1959-60 school year)",
+   "text": "'Fall saw the opening of new Sigma Chi house. Featuring the latest in modern design...' (1959-60 school year)",
    "source": "Southern Campus 1960 (UCLA yearbook), PDF page 409: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=409"
   }
  ],
@@ -25,7 +25,7 @@
    "confidence": "high"
   }
  ],
- "description": "Late-1950s mid-century modern chapter house (opened fall 1959, 37 residents): two long flat-roofed storeys stepped on a hillside above the street, ribbon windows, cantilevered solid balcony band, smooth light stucco/panel walls, raised on a planted bank with a diagonal concrete entry stair.",
+ "description": "Late-1950s mid-century modern chapter house (opened fall 1959): two long flat-roofed storeys stepped on a hillside above the street, ribbon windows, cantilevered solid balcony band, smooth light stucco/panel walls, raised on a planted bank with a diagonal concrete entry stair.",
  "grade": "A",
  "grade_basis": "1960 yearbook photo of the whole street front (house opened 1959)"
 }
