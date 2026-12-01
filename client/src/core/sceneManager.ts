@@ -8,6 +8,7 @@
 
 import type * as THREE from 'three';
 import type { Collider } from '../world/collision.ts';
+import type { SkyLook } from '../world/sky.ts';
 import type { GameBus } from './events.ts';
 
 export interface SceneBounds { minX: number; maxX: number; minZ: number; maxZ: number; }
@@ -36,6 +37,8 @@ export interface GameScene {
   groundAt?(x: number, z: number, fromY?: number): number;
   /** True for scenes under the open sky: Game drives their light rig from the real time / weather and lets it rain there. */
   readonly outdoor?: boolean;
+  /** Outdoor scenes with a light rig of their own (exteriors, the bus ride): the rig look of this frame. */
+  applySky?(look: SkyLook & { groundScale: readonly [number, number, number] }): void;
   /** Tone mapping while this scene is shown (default: the quality settings' choice, see perf/postfx.ts). */
   readonly toneMapping?: THREE.ToneMapping;
   dispose?(): void;

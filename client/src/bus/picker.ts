@@ -81,8 +81,8 @@ export class BusPicker {
    */
   private armed = false;
 
-  /** onPick: a destination was chosen; onClose: closed without a choice; onMap: "Pick on map". */
-  constructor(root: HTMLElement, private cb: { onPick(c: PickerChoice): void; onClose(): void; onMap?(): void }) {
+  /** onPick: a destination was chosen; onClose: closed without a choice; onMap: "Pick on map"; onIntent: the highlighted row changed (null: nothing listed). */
+  constructor(root: HTMLElement, private cb: { onPick(c: PickerChoice): void; onClose(): void; onMap?(): void; onIntent?(c: PickerChoice | null): void }) {
     if (!document.getElementById('bus-picker-style')) { const st = el('style'); st.id = 'bus-picker-style'; st.textContent = CSS; document.head.append(st); }
     this.el = el('div', 'hidden'); this.el.id = 'bus-picker';
     this.el.setAttribute('role', 'dialog'); this.el.setAttribute('aria-label', 'Choose a bus destination');
@@ -172,6 +172,7 @@ export class BusPicker {
     this.active = i;
     const b = this.rows[i]?.btn;
     if (b) { b.classList.add('active'); b.setAttribute('aria-selected', 'true'); b.scrollIntoView({ block: 'nearest' }); }
+    this.cb.onIntent?.(this.rows[i]?.choice ?? null);
   }
 
   private row(choice: PickerChoice, name: string, sub: string, dist: string, cls = ''): HTMLButtonElement {

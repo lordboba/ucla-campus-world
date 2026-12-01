@@ -127,6 +127,9 @@ export class BusTravel {
   /** No "press E" chip until then (the arrival toast is showing). */
   private chipQuietUntil = 0;
   private mapWasOpen = false;
+  /** Zone being built ahead of a ride (see preload()). */
+  private preloadZone: ZoneId | null = null;
+  private preloadTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private game: Game, opts: BusTravelOptions = {}) {
     this.rideSeconds = opts.rideSeconds ?? RIDE_TIMES.zoneRide;
@@ -153,6 +156,7 @@ export class BusTravel {
       onPick: (c) => { this.closePicker(); void this.go(c); },
       onClose: () => this.closePicker(),
       onMap: () => { this.closePicker(); game.ui.fullmap.setOpen(true); },
+      onIntent: (c) => this.preload(c && c.zone !== game.state.zone ? c.zone : null),
     });
     this.mapOverlay = this.createMapOverlay();
     game.ui.fullmap.overlays.add(this.mapOverlay);
@@ -250,7 +254,27 @@ export class BusTravel {
     this.picker.show({ zone, origin: stop, waypoint: this.game.state.waypoint, zones: ZONES, remote: ucla ? { zone: ucla, label: 'UCLA' } : null });
   }
 
+  /**
+   * The highlighted picker row points at another zone: build that zone's scene in idle time, so the ride does not
+   * wait for it on arrival (a first Rose Bowl ride used to spend 3–4 s there). Cancelled when the highlight moves
+   * on or the picker closes before the build started; a ride that starts meanwhile simply finds it done or does it.
+   */
+  private preload(zone: ZoneId | null): void {
+    if (zone === this.preloadZone) return;
+    this.preloadZone = zone;
+    if (this.preloadTimer) { clearTimeout(this.preloadTimer); this.preloadTimer = null; }
+    if (!zone || this.game.zoneData(zone)) return;
+    const wanted = (): boolean => this.preloadZone === zone && (this.picker.open || this.riding);
+    // after the highlight has rested a moment (typing in the search box moves it), then when the browser is idle
+    this.preloadTimer = setTimeout(() => {
+      this.preloadTimer = null;
+      const run = (): void => { if (wanted()) void this.game.preloadZone(zone, () => !wanted()).catch(() => undefined); };
+      if (typeof requestIdleCallback === 'function') requestIdleCallback(run, { timeout: 1200 }); else run();
+    }, 450);
+  }
+
   private closePicker(): void {
+    this.preload(null);
     this.game.blockInput('bus-picker', false);
     if (this.relock) { this.relock = false; this.game.input.requestLock(); }
   }
@@ -417,6 +441,8 @@ export class BusTravel {
     if (kind === 'local' && (!opts.toStopId || opts.toStopId === from?.id)) return false;
     if (this.picker.open) { this.picker.hide(); this.closePicker(); }
     this.riding = true; this.skipping = false;
+    // not from a stop (tests / quest helpers): the server takes boarding away from a stop only as an explicit teleport
+    if (!from) game.net.markTeleport(4000);
     if (from && origin === 'ucla' && kind === 'zone') this.returnStopId = from.id;
     const instant = opts.instant ?? this.instant;
     const cam = { dist: player.camDist, pitch: player.camPitch };

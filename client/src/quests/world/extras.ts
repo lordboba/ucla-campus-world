@@ -213,7 +213,8 @@ export function createAccessory(rewardId: string, color?: string): QuestProp {
  * integrated campus (simulated seconds; client/scripts/traversal-sweep.ts and window.__game.traversal.flyTrial):
  * free cross-campus swinging averages 12 - 13 m/s of straight-line progress; a runner who never swings manages
  * about 9 m/s where a straight run exists at all (the on-foot bot finishes 17 of 42 routes); the (clumsy) course
- * bot, which stops under every hoop, flies whole courses at 4 - 7 m/s and finishes 7 of 10. Gold therefore needs
+ * bot, which stops under every hoop, flies whole courses at 4 - 11 m/s (finishing 11 of 15 runs: one gold, one
+ * silver, the rest bronze or slower). Gold therefore needs
  * chained swings at ~85 - 90 % of the free-swing pace, silver is about a flawless sprint, bronze a relaxed run —
  * a course can always be finished without swinging, because the hoops reach down to the ground.
  */

@@ -39,6 +39,17 @@ export function applyDisplayNames(zone: Pick<Zone, 'buildings'>): void {
   }
 }
 
+/**
+ * THE one place where a zone's spawn point differs from the published data (in memory only; world/<zone>.json and
+ * the pipeline are untouched, building ids stay stable). `spawn` replaces Zone.spawn for everybody who reads it;
+ * `lookAt` is what a freshly spawned player faces (app/features/siteLandmarks.ts applies it on Play).
+ * ucla: the data's spawn (-94.2, -0.3) is 7 m north of the Bruin Bear, beside it; players now appear on the plaza
+ * 6 m in front of the statue (node/566579946 at (-93.4, 6.5), facing east), looking at it.
+ */
+export const SPAWN_OVERRIDES: Partial<Record<ZoneId, { spawn: [number, number]; lookAt: [number, number] }>> = {
+  ucla: { spawn: [-87.6, 4.4], lookAt: [-93.4, 6.5] },
+};
+
 const zoneCache = new Map<ZoneId, Promise<LoadedZone>>();
 
 export function loadZone(id: ZoneId): Promise<LoadedZone> {
@@ -50,6 +61,8 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
         zone.areas ??= []; zone.trees ??= []; zone.busStops ??= [];
         for (const b of zone.buildings) b.entrances ??= [];
         applyDisplayNames(zone);
+        const sp = SPAWN_OVERRIDES[id];
+        if (sp) zone.spawn = [sp.spawn[0], sp.spawn[1]];
         return { zone, fixture: false };
       }
       console.warn(`[world] world/${id}.json not available — using generated fixture`);

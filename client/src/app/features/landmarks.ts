@@ -27,7 +27,9 @@ import type { Building, Poi, PoiFile, XZ, ZoneId } from '../../../../shared/type
 import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
 import type { DirectoryEntry } from '../../data/campus.ts';
 import type { LandmarkModel } from '../../landmarks/types.ts';
-import { OUTDOOR_LANDMARK_POI_IDS, bruinBearFactory, createJanssSteps, invertedFountainFactory, shapiroFountainFactory, sculpturesFactory } from '../../landmarks/_outdoor_index.ts';
+import { OUTDOOR_LANDMARK_POI_IDS, bruinBearFactory, createJanssSteps, createSculptureGarden, invertedFountainFactory, isSculpturePoi, shapiroFountainFactory, sculpturesFactory } from '../../landmarks/_outdoor_index.ts';
+import { SCULPTURE_DEFAULT_EXCLUDE } from '../../landmarks/sculptures.ts';
+import { GLB_UNAVAILABLE, siteCoversPiece, siteFor } from '../../landmarks/glbSites.ts';
 import { createDrakeStadium, createJackieRobinsonStadium, createPauleyPavilion, drakeInputFrom, pauleyInputFrom } from '../../landmarks/_venue_index.ts';
 import { buildBruinTheater, buildFoxTheater, findBruinBuilding, findFoxBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
 import { createRPMaterials, createRoyceHall, type RPMaterials } from '../../landmarks/royce.ts';
@@ -53,6 +55,8 @@ interface Placed {
   theater?: TheaterModel;
   /** Set when the exterior layer has its own model for this landmark: ours is data only (not in the scene). */
   glb?: Landmark;
+  /** Built without the pieces an exterior-layer model covers (campus sculptures minus the garden's). */
+  partial?: boolean;
 }
 
 /** LOD distances per preset (phone: the cheap far model takes over sooner). */
@@ -68,6 +72,26 @@ export interface LandmarksService {
   models(zone?: ZoneId): ReadonlyArray<{ id: string; name: string; model: LandmarkModel; baseY: number; near: boolean }>;
   /** Plaque position (absolute y) of a landmark of ours, for fact markers / quests. */
   plaque(id: string): { zone: ZoneId; pos: [number, number, number]; facing: number } | null;
+  /** The exterior-layer model (GLB) standing in for one of our landmarks right now, if any. */
+  glbOf(id: string, zone: ZoneId): Landmark | undefined;
+  /** Rebuild a zone's models (a GLB became unavailable: landmarks/glbSites.ts GLB_UNAVAILABLE). */
+  reinstall(zone: ZoneId): void;
+  /** Name plates of the procedural sculptures standing in a zone right now (title + artist text; absolute y). */
+  sculpturePlaques(zone: ZoneId): ReadonlyArray<{ id: string; text: string; pos: [number, number, number] }>;
+}
+
+/**
+ * Switch collision prisms on / off in place (CollisionGrid has no remove): a switched-off prism has bottom = top = -1e9
+ * (the convention the traversal anchor index and the replaced-building prisms already use). `solids` are the
+ * WorldSolid objects handed to ZoneWorld.solids; their collider prisms are found by ring identity.
+ */
+export function setSolidsEnabled(collider: { polys: Array<{ rings: unknown[]; bottom: number; top: number }> }, solids: ReadonlyArray<WorldSolid>, heights: ReadonlyArray<readonly [number, number]>, on: boolean): void {
+  const at = new Map<unknown, number>();
+  solids.forEach((s, i) => { at.set(s.ring, i); s.bottom = on ? heights[i][0] : -1e9; s.top = on ? heights[i][1] : -1e9; });
+  for (const poly of collider.polys) {
+    const i = at.get(poly.rings[0]);
+    if (i !== undefined) { poly.bottom = solids[i].bottom; poly.top = solids[i].top; }
+  }
 }
 export const landmarksService = (ctx: AppContext): LandmarksService | undefined => ctx.services.get('landmarkModels') as LandmarksService | undefined;
 
@@ -112,6 +136,11 @@ export async function register(ctx: AppContext): Promise<void> {
   const defs: Def[] = [];
   const failures: { id: string; error: string }[] = [];
   let rpMaterials: RPMaterials | null = null;
+  /** The exterior layer's own model for one of our landmarks, while the settings show landmark models and its file loads. */
+  const activeGlb = (id: string, zone: ZoneId): Landmark | undefined =>
+    game.perf.settings.landmarkModels ? glbFor(id, zone, GLB_UNAVAILABLE.size ? LANDMARKS.filter((l) => !GLB_UNAVAILABLE.has(l.url)) : LANDMARKS) : undefined;
+  /** Our solids per zone:landmark as first built (collision is preset independent), switched with what is drawn. */
+  const solidSets = new Map<string, { solids: WorldSolid[]; heights: [number, number][] }>();
 
   // ------------------------------------------------------------------ building the models of a zone
   const buildZone = (world: ZoneWorld, quality: QualityPreset): Placed[] => {
@@ -119,7 +148,7 @@ export async function register(ctx: AppContext): Promise<void> {
     const terrain = (x: number, z: number): number => world.terrainAt(x, z);
     const zonePois = pois.filter((p) => p.zone === zone);
     const byId = new Map(world.zone.buildings.map((b) => [b.id, b]));
-    const add = (id: string, name: string, surface: SurfaceKind, make: () => { model: LandmarkModel; baseY: number; ring?: ReadonlyArray<XZ> } | null): void => {
+    const add = (id: string, name: string, surface: SurfaceKind, make: () => { model: LandmarkModel; baseY: number; ring?: ReadonlyArray<XZ>; /** already built without the pieces a GLB covers */ partial?: boolean } | null): void => {
       try {
         const r = make();
         if (!r) return;
@@ -133,9 +162,9 @@ export async function register(ctx: AppContext): Promise<void> {
           if (box.isEmpty()) { const pl = r.model.plaque.pos; c = [pl[0], pl[2]]; rad = 12; }
           else { c = [(box.min.x + box.max.x) / 2, (box.min.z + box.max.z) / 2]; rad = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2; }
         }
-        const p: Placed = { id, name, zone, model: r.model, baseY: r.baseY, center: c, radius: rad, surface, near: true, theater: 'emissiveLevel' in r.model ? (r.model as TheaterModel) : undefined };
+        const p: Placed = { id, name, zone, model: r.model, baseY: r.baseY, center: c, radius: rad, surface, near: true, theater: 'emissiveLevel' in r.model ? (r.model as TheaterModel) : undefined, partial: r.partial };
         // the exterior layer's own model wins (when the preset shows landmark models at all)
-        const glb = game.perf.settings.landmarkModels ? glbFor(id, zone, LANDMARKS) : undefined;
+        const glb = r.partial ? undefined : activeGlb(id, zone);
         if (glb) {
           p.glb = glb;
           // keep our walkable surface only where the manifest has none of its own
@@ -166,7 +195,14 @@ export async function register(ctx: AppContext): Promise<void> {
       add('inverted-fountain', 'Inverted Fountain', 'ground', () => ({ model: invertedFountainFactory(input), baseY: 0 }));
       add('shapiro-fountain', 'Shapiro Fountain', 'ground', () => ({ model: shapiroFountainFactory(input), baseY: 0 }));
       add('bruin-bear', 'The Bruin Bear', 'ground', () => ({ model: bruinBearFactory(input), baseY: 0 }));
-      add('sculptures', 'Campus sculptures', 'ground', () => ({ model: sculpturesFactory(input), baseY: 0 }));
+      add('sculptures', 'Campus sculptures', 'ground', () => {
+        // the sculpture garden's own model covers only the garden: our placeholders inside it give way, the other
+        // campus artworks stay ours
+        const g = activeGlb('sculptures', zone), site = g ? siteFor(g) : undefined;
+        if (!site?.covers) return { model: sculpturesFactory(input), baseY: 0 };
+        const inside = zonePois.filter((p) => isSculpturePoi(p) && siteCoversPiece(site, p.pos[0], p.pos[1], p.name)).map((p) => p.id);
+        return { model: createSculptureGarden(input, { exclude: [...SCULPTURE_DEFAULT_EXCLUDE, ...inside] }), baseY: 0, partial: true };
+      });
 
       const royce = byId.get(ROYCE_ID) ?? world.zone.buildings.find((b) => b.name === 'Royce Hall');
       if (royce) add('royce-hall', 'Royce Hall', 'roof', () => {
@@ -218,7 +254,28 @@ export async function register(ctx: AppContext): Promise<void> {
       p.model.lowGroup.visible = false;
       scene.scene.add(p.model.group, p.model.lowGroup);
     }
-    if (wired.has(zone)) return;
+    // our solids follow what is drawn: on while our model stands, off while the exterior layer's model (which brings
+    // its own solids) does. Registered the first time each landmark is built; switched in place afterwards.
+    const syncSolids = (): void => {
+      const live = new Set<string>();
+      for (const p of list) {
+        const key = `${zone}:${p.id}:${p.partial ? 'partial' : 'full'}`;
+        if (!p.glb) live.add(key);
+        let set = solidSets.get(key);
+        if (!set) {
+          set = { solids: [], heights: [] };
+          for (const s of p.model.solids) {
+            set.solids.push({ ring: s.ring as [number, number][], holes: s.holes as [number, number][][] | undefined, bottom: p.baseY + s.bottom, top: p.baseY + s.top } satisfies WorldSolid);
+            set.heights.push([p.baseY + s.bottom, p.baseY + s.top]);
+          }
+          solidSets.set(key, set);
+          world.solids.push(...set.solids);
+        }
+      }
+      terrainService(ctx)?.sync(zone);
+      for (const [key, set] of solidSets) if (key.startsWith(`${zone}:`)) setSolidsEnabled(scene.collider, set.solids, set.heights, live.has(key));
+    };
+    if (wired.has(zone)) { syncSolids(); return; }
     wired.add(zone);
     const index = new Map(world.zone.buildings.map((b, i) => [b.id, i]));
     for (const p of list) {
@@ -230,7 +287,6 @@ export async function register(ctx: AppContext): Promise<void> {
         const ref = index.get(id);
         if (ref !== undefined) for (const poly of scene.collider.polys) if (poly.ref === ref) { poly.bottom = -1e9; poly.top = -1e9; }
       }
-      for (const s of p.model.solids) world.solids.push({ ring: s.ring as [number, number][], holes: s.holes as [number, number][][] | undefined, bottom: p.baseY + s.bottom, top: p.baseY + s.top } satisfies WorldSolid);
     }
     // one provider per zone, reading the CURRENT models (a preset change swaps them; their surfaces are preset independent)
     world.surfaces.push((x, z, fromY) => {
@@ -250,12 +306,13 @@ export async function register(ctx: AppContext): Promise<void> {
       }
       return best;
     });
-    terrainService(ctx)?.sync(zone);
+    syncSolids();
   };
 
   game.bus.on('quality:changed', ({ settings, previous }) => {
     if (settings.preset === previous.preset && settings.landmarkModels === previous.landmarkModels) return;
     for (const zone of [...placed.keys()]) { const w = ctx.worlds.get(zone); if (w) install(w, settings.preset); }
+    registry();
   });
 
   // ------------------------------------------------------------------ per frame: LOD, night glow, animation
@@ -344,7 +401,7 @@ export async function register(ctx: AppContext): Promise<void> {
       fromModel('ucla', 'fox-theater', 'Fox Westwood Village Theater', { buildingId: fox?.model.replaces[0] });
       fromModel('ucla', 'bruin-theater', 'Bruin Theater', { buildingId: bruin?.model.replaces[0] });
       const garden = poiByName('ucla', SCULPTURE_GARDEN_POI);
-      if (garden) upsert({ id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', pos: [garden.pos[0], garden.pos[1]], poiId: garden.id }, { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', poiId: garden.id, model: model('ucla', 'sculptures') ? 'ours' : 'none', note: 'Sculptures are abstract placeholders, not copies of the artworks.' });
+      if (garden) upsert({ id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', pos: [garden.pos[0], garden.pos[1]], poiId: garden.id }, { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', poiId: garden.id, model: activeGlb('sculptures', 'ucla') ? 'exterior-layer' : model('ucla', 'sculptures') ? 'ours' : 'none', note: 'Sculptures are abstract stand-ins, not copies of the artworks.' });
     }
     // Rose Bowl: listed from the start (quests / the directory point at it before the zone is ever loaded)
     const rb = zoneOf('rosebowl'), st = (ctx.services.get('rosebowl') as RoseBowlHandle | undefined)?.stadium;
@@ -414,6 +471,12 @@ export async function register(ctx: AppContext): Promise<void> {
     plaque: (id) => {
       for (const l of placed.values()) for (const p of l) if (p.id === id) { const q = p.model.plaque; return { zone: p.zone, pos: [q.pos[0], q.pos[1] + p.baseY, q.pos[2]], facing: q.facing }; }
       return null;
+    },
+    glbOf: (id, zone) => activeGlb(id, zone),
+    reinstall: (zone) => { const w = ctx.worlds.get(zone); if (w && placed.has(zone)) { install(w, ctx.quality); registry(); } },
+    sculpturePlaques: (zone) => {
+      const p = placed.get(zone)?.find((x) => x.id === 'sculptures' && !x.glb), m = p?.model as (LandmarkModel & { plaques?: { id: string; text: string; pos: [number, number, number] }[] }) | undefined;
+      return (m?.plaques ?? []).map((q) => ({ id: q.id, text: q.text, pos: [q.pos[0], q.pos[1] + (p?.baseY ?? 0), q.pos[2]] as [number, number, number] }));
     },
   };
   ctx.services.set('landmarkModels', service);

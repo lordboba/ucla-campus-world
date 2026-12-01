@@ -66,6 +66,19 @@
 //   - GrappleLineRenderer: setLocal()/setRemote() must be called every frame while a line exists (a line that is
 //     not refreshed retracts in 0.16 s); at most maxLines (24) lines, extra ones are skipped. 2 draw calls total.
 //
+// Added by the integration / game-feel pass (app/features/traversal.ts is the wiring):
+//   buildAnchorIndexFromSolids       the world from the EXACT solids a scene collides with (its CollisionGrid).
+//   TraversalWorld.groundAt(x, z, fromY)   walkable ground incl. stairs / decks / roofs within reach of the feet.
+//   pickSwingAnchor / lastPick       the anchor choice re-ranked by a PREDICTED swing (the candidate arcs are simulated);
+//                                    lastPick.blocked = that anchor's swing would end in a wall -> the line ZIPs
+//                                    the player to the roof edge instead (state.zip; a tap is enough, jump cancels).
+//   on foot: response curves (GROUND_ACCEL / GROUND_STOP ...), coyote time, jump buffer, variable jump height,
+//            the walker's climb rule (player/climbRule.ts); in the air: glancing wall hits deflect (DEFLECT_KEEP).
+//   state counters for events: jumpSeq / landImpact / impactSeq (+ attachSeq / releaseSeq / landSeq).
+//   feel.ts FeelTracker (events + combo), fx.ts TraversalFx (dust, wind streaks), hud.ts TraversalHud (reticle,
+//   combo chip, speed), sweep.ts (route sweep + on-foot measurements; scripts/traversal-sweep.ts, e2e/traversal.cjs).
+//   traversalDebug.legacyAim: MEASUREMENT ONLY — the pre-pass anchor choice / wall response for before / after runs.
+//
 // Dev harness: client/harness/traversal.html (vite dev server), window.__trav.
 export { TRAVERSAL, createInput, createState, copyState } from './types.ts';
 export type { Anchor, AnchorKind, Prism, TraversalBounds, TraversalInput, TraversalState, TraversalWorld, WallMode } from './types.ts';
@@ -81,4 +94,6 @@ export { ribbonPoint, RIBBON_THROW_TIME, RIBBON_FLASH_TIME } from './ribbon.ts';
 export { GrappleLineRenderer } from './lineRenderer.ts';
 export type { GrappleLineOptions } from './lineRenderer.ts';
 export { createSwingBot, runBot, heightAboveGround } from './bot.ts';
+export { FeelTracker, COMBO_GRACE } from './feel.ts';
+export type { FeelEmit, FeelEvents } from './feel.ts';
 export type { BotRunResult, SwingBot, SwingBotOptions } from './bot.ts';

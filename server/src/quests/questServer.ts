@@ -22,6 +22,8 @@ export interface QuestHost {
   now(): number;
   /** [0, 1); used for lobby seeds when the client sends none. Defaults to Math.random. */
   random?(): number;
+  /** Server time of the player's last teleport (explicit map teleport or refused jump); -Infinity when none / unknown. */
+  teleportedAt?(playerId: string): number;
 }
 
 export interface QuestServerOptions extends LobbyOptions {
@@ -139,6 +141,11 @@ export class QuestServer {
       case 'quest:done': {
         if (now - lim.lastDoneAt < QUEST_LIMITS.doneCooldownMs) return this.limited(playerId);
         lim.lastDoneAt = now;
+        // a run that included a teleport is finished for the player but earns no leaderboard entry
+        if ((this.host.teleportedAt?.(playerId) ?? -Infinity) > now - msg.ms - QUEST_LIMITS.teleportGraceMs) {
+          this.error(playerId, 'rejected', 'not on the leaderboard: the run included a teleport');
+          return this.host.send(playerId, { t: 'quest:board', questId: msg.questId, entries: this.boards.get(msg.questId) });
+        }
         this.boards.submit(msg, me.name, now);
         return this.host.send(playerId, { t: 'quest:board', questId: msg.questId, entries: this.boards.get(msg.questId) });
       }

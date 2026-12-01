@@ -72,6 +72,12 @@ export class PlayerController {
   groundProbe: GroundProbe | null = null;
   /** Bare ground height anywhere in the scene (terrain), so the camera boom stays out of hillsides. */
   cameraGround: ((x: number, z: number) => number) | null = null;
+  /**
+   * Soft view blockers the collider does not know (tree crowns): given the look-at point, the unit boom direction
+   * and the boom length wanted, returns the length that keeps the camera out of them (<= len). Set by the
+   * traversal feature outdoors; null elsewhere.
+   */
+  cameraOcclusion: ((tx: number, ty: number, tz: number, dx: number, dy: number, dz: number, len: number) => number) | null = null;
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
   canMove = true;
   speed = 0;
@@ -262,7 +268,9 @@ export class PlayerController {
       if (d2 > MAX_TRAIL * MAX_TRAIL) { const k = 1 - MAX_TRAIL / Math.sqrt(d2); f.x += dx * k; f.y += dy * k; f.z += dz * k; }
       t.copy(f);
     } else { this.follow.copy(t); this.followValid = true; }
-    t.x += fx.lookX; t.y += fx.lookY; t.z += fx.lookZ;
+    // look-ahead, scaled down while the boom is squeezed in (walls, tree crowns) so the player stays in frame
+    const la = this.curDist >= 6 ? 1 : this.curDist / 6;
+    t.x += fx.lookX * la; t.y += fx.lookY * la; t.z += fx.lookZ * la;
     const fov = this.baseFov + fx.fovAdd;
     if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     const cp = Math.cos(this.camPitch), sp = Math.sin(this.camPitch);
@@ -281,6 +289,7 @@ export class PlayerController {
         if (t.y + sp * f < ground(t.x + ox * f, t.z + oz * f) - 0.5) { want = Math.max(0.6, ((k - 1) / n) * want); break; }
       }
     }
+    if (this.cameraOcclusion && this.groundProbe) want = Math.max(0.6, this.cameraOcclusion(t.x, t.y, t.z, ox, sp, oz, want));
     // snap in immediately, ease back out
     this.curDist = want < this.curDist ? want : this.curDist + (want - this.curDist) * damp(4, dt);
     const d = this.curDist;

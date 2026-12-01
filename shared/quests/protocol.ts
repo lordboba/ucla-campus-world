@@ -89,6 +89,11 @@ export const QUEST_LIMITS = {
   claimsPerSecond: 4,
   /** quest:done per player: at most one per this many ms. */
   doneCooldownMs: 5_000,
+  /**
+   * A run during which the server saw the player teleport (the map's teleport, a refused jump) is not
+   * leaderboard-eligible: no teleport may fall inside [end - ms - this, end]. Bus rides and doors are not teleports.
+   */
+  teleportGraceMs: 1_500,
   /** Fastest believable run per solo quest, ms (loose: generous to honest players, rejects obvious junk). */
   minSoloMs: {
     'first-day': 20_000, 'photo-hunt': 3_000, 'finals-delivery': 20_000, 'game-day': 15_000, 'dorm-move-in': 10_000,

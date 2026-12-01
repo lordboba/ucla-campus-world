@@ -33,6 +33,30 @@ export interface QuestUiOptions {
   onOpenLook?: () => void;
   /** Touch layout (moves the undo toast above the touch controls). Default: coarse pointer media query. */
   touch?: boolean;
+  /**
+   * Cards of the board's "Activities" section (the minigames: app/features/minigames.ts feeds it from ACTIVITIES).
+   * The board only renders them; a button closes the board and runs its callback. Empty / omitted = no section.
+   */
+  activities?: () => BoardActivityCard[];
+  /**
+   * The kicking contest is opened ("Take the kick" on the tracker, the tee in the world). Return true when the
+   * integrator presents it itself (the Rose Bowl Field Goal minigame); otherwise the built-in overlay opens.
+   */
+  onOpenKick?: () => boolean;
+}
+
+/** One card of the "Activities" section (plain data + callbacks; this module knows nothing about minigames). */
+export interface BoardActivityCard {
+  id: string; title: string; blurb: string;
+  /** Short facts under the title ("1-2 min", "Pauley Pavilion", "Solo"). */
+  meta: string[];
+  rewards: { name: string; slot: string; hint: string; color: string | null; owned: boolean }[];
+  bestText: string;
+  note?: string;
+  accent?: string;
+  /** One or two letters for the tile. */
+  glyph?: string;
+  actions: { id: string; label: string; primary?: boolean; disabled?: boolean; run(): void }[];
 }
 
 type View = 'board' | 'wardrobe' | 'lobby' | 'photo' | 'kick';
@@ -148,7 +172,7 @@ export class QuestUi {
   /** Photo Hunt viewer; does nothing unless a photo hunt is running. */
   openPhoto(): void { if (this.manager.photo()) this.open('photo'); }
   /** Field-goal overlay; does nothing unless the kicking contest is the current objective. */
-  openKick(): void { if (this.manager.kickSetup()) this.open('kick'); }
+  openKick(): void { if (!this.manager.kickSetup()) return; if (this.opts.onOpenKick?.() === true) { if (this.view !== null) this.close(); return; } this.open('kick'); }
   closeAll(): void { this.close(); }
 
   /**
@@ -312,7 +336,45 @@ export class QuestUi {
     const banner = h('div', { class: 'qs-freeroam' }, h('span', {}, h('b', { text: 'Free roam is the default. ' }), 'Everything here is optional. Drop any quest whenever you like: no penalty, and nothing on campus is ever locked.'));
     const grid = h('div', { class: 'qs-grid' });
     cards.forEach((c, i) => grid.append(this.card(c, i === 0)));
-    panel.replaceChildren(head, h('div', { class: 'qs-body', 'data-scroll': 'board' }, banner, grid));
+    const body = h('div', { class: 'qs-body', 'data-scroll': 'board' }, banner, grid);
+    // minigames: short opt-in activities at real places, listed under the quests (solo: hidden by the Multiplayer tab)
+    const acts = this.filter === 'multiplayer' ? [] : this.opts.activities?.() ?? [];
+    if (acts.length > 0) {
+      const agrid = h('div', { class: 'qs-grid', 'data-section': 'activities' });
+      for (const a of acts) agrid.append(this.activityCard(a));
+      body.append(h('div', { class: 'qs-section-title', id: 'qs-activities' }, h('span', { text: 'Activities' }), h('b', { text: 'Minigames: 1 to 3 minutes, leave any time' })), agrid);
+    }
+    panel.replaceChildren(head, body);
+  }
+
+  private activityCard(c: BoardActivityCard): HTMLElement {
+    const el = h('article', { class: 'qs-card', style: `--qs-accent:${c.accent ?? '#ffd100'}`, 'aria-label': c.title, 'data-activity': c.id });
+    const meta = h('div', { class: 'qs-meta' });
+    for (const m of c.meta) meta.append(h('span', { text: m }));
+    el.append(h('div', { class: 'qs-card-top' },
+      h('span', { class: 'qs-tile', 'aria-hidden': 'true', style: 'font-weight:800;font-size:15px', text: c.glyph ?? c.title.slice(0, 1) }),
+      h('div', { style: 'min-width:0;flex:1' }, h('h3', { text: c.title }), meta),
+      h('span', { class: 'qs-pill qs-solo', text: 'Activity' })));
+    el.append(h('p', { class: 'qs-blurb', text: c.blurb }));
+    const rewards = h('div', { class: 'qs-rewards', 'aria-label': 'Cosmetic rewards' });
+    for (const r of c.rewards) {
+      const sw = h('span', { class: 'qs-swatch' });
+      if (r.color !== null) sw.style.background = r.color;
+      rewards.append(h('div', { class: 'qs-reward', title: `${r.slot}: ${r.name} - ${r.hint}` }, sw,
+        h('span', { class: 'qs-reward-text' }, h('span', { class: 'qs-reward-name', text: r.name }), h('span', { class: 'qs-reward-how', text: `  ${r.slot} · ${r.hint}` })),
+        r.owned ? h('span', { class: 'qs-owned', title: 'Owned' }, icon('check', 16), h('span', { class: 'qs-sr', text: 'owned' })) : null));
+    }
+    el.append(rewards);
+    if (c.note) el.append(h('div', { class: 'qs-note', text: c.note }));
+    const foot = h('div', { class: 'qs-card-foot' }, h('span', { class: 'qs-best', text: c.bestText }));
+    for (const a of c.actions) {
+      foot.append(h('button', {
+        class: `qs-btn${a.primary ? ' qs-primary' : ' qs-quiet qs-small'}`, type: 'button', text: a.label, disabled: a.disabled === true, 'data-fk': `act-${c.id}-${a.id}`,
+        'aria-label': `${a.label}: ${c.title}`, onclick: () => { this.close(); a.run(); },
+      }));
+    }
+    el.append(foot);
+    return el;
   }
 
   private card(c: QuestCard, first: boolean): HTMLElement {

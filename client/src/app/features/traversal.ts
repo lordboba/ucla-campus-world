@@ -67,7 +67,7 @@ const TREE_TOP = 0.86, TREE_MIN = 5.5, TREE_MAX = 30;
 const SOFT_EDGE = 12;
 
 interface TreeFile { trees: number[][] }
-interface ZoneEntry { world: TraversalWorldIndex; sig: string; }
+interface ZoneEntry { world: TraversalWorldIndex; sig: string; checkedAt: number; }
 
 export function register(ctx: AppContext): void {
   const { game } = ctx;
@@ -131,17 +131,68 @@ export function register(ctx: AppContext): void {
       groundAt: (x, z, fromY) => w.groundAt(x, z, fromY === undefined ? Infinity : fromY),
       landmarkPoints: w.grapplePoints, treeTops,
     });
-    worlds.set(zone, { world, sig });
+    worlds.set(zone, { world, sig, checkedAt: performance.now() });
+    crowns.set(zone, buildCrowns(zone));
     return world;
+  };
+
+  // ---- tree crowns as soft camera blockers (the collider only has the trunks): spheres in a coarse grid
+  const CROWN_CELL = 24;
+  const crownKey = (cx: number, cz: number): number => (cx + 4096) * 8192 + (cz + 4096);
+  const buildCrowns = (zone: ZoneId): Map<number, number[]> => {
+    const grid = new Map<number, number[]>();
+    const tf = treeFiles.get(zone), w = ctx.worlds.get(zone);
+    if (!tf || tf === 'loading' || !w) return grid;
+    const density = worldQuality(game.perf.settings).treeDensity;
+    tf.trees.forEach((t, i) => {
+      if (density < 1 && (Math.imul(i + 1, 0x9e3779b1) >>> 0) / 4294967296 >= density) return;
+      const h = Math.min(t[2], TREE_MAX + 10);
+      if (!(h >= 4)) return;
+      const r = Math.max(1.8, Math.min(t[3] * 0.85, h * 0.42)), cy = w.terrainAt(t[0], t[1]) + h - r * 1.05;
+      for (let cx = Math.floor((t[0] - r) / CROWN_CELL); cx <= Math.floor((t[0] + r) / CROWN_CELL); cx++) {
+        for (let cz = Math.floor((t[1] - r) / CROWN_CELL); cz <= Math.floor((t[1] + r) / CROWN_CELL); cz++) {
+          const k = crownKey(cx, cz), list = grid.get(k);
+          if (list) list.push(t[0], cy, t[1], r); else grid.set(k, [t[0], cy, t[1], r]);
+        }
+      }
+    });
+    return grid;
+  };
+  const crowns = new Map<ZoneId, Map<number, number[]>>();
+  /** Boom length that keeps the camera out of tree crowns the player is not in (never shorter than 3 m for a crown). */
+  const crownFree = (tx: number, ty: number, tz: number, dx: number, dy: number, dz: number, len: number): number => {
+    const grid = crowns.get(game.state.zone);
+    if (!grid || grid.size === 0) return len;
+    let best = len;
+    const ex = tx + dx * len, ez = tz + dz * len;
+    const x0 = Math.floor(Math.min(tx, ex) / CROWN_CELL), x1 = Math.floor(Math.max(tx, ex) / CROWN_CELL);
+    const z0 = Math.floor(Math.min(tz, ez) / CROWN_CELL), z1 = Math.floor(Math.max(tz, ez) / CROWN_CELL);
+    for (let cx = x0; cx <= x1; cx++) for (let cz = z0; cz <= z1; cz++) {
+      const list = grid.get(crownKey(cx, cz));
+      if (!list) continue;
+      for (let i = 0; i < list.length; i += 4) {
+        const ox = tx - list[i], oy = ty - list[i + 1], oz = tz - list[i + 2], r = list[i + 3];
+        const c = ox * ox + oy * oy + oz * oz - r * r;
+        if (c <= 0) continue;                       // the player is inside this crown: nothing to gain
+        const b = ox * dx + oy * dy + oz * dz, disc = b * b - c;
+        if (b >= 0 || disc <= 0) continue;           // pointing away / missing it
+        const enter = -b - Math.sqrt(disc);
+        if (enter < best) best = enter;
+      }
+    }
+    return best < len ? Math.max(Math.min(3, len), best - 0.4) : len;
   };
 
   /** The current zone's world, (re)built when its inputs changed. Null while the zone has no exterior yet. */
   const ensureWorld = (zone: ZoneId = game.state.zone): TraversalWorldIndex | null => {
     loadTrees(zone);
+    // the inputs are compared twice a second (the signature walks the collision grid), not every frame
+    const have = worlds.get(zone), now = performance.now();
+    if (have && now - have.checkedAt < 500) return have.world;
     const sig = signature(zone);
     if (sig === null) return null;
-    const have = worlds.get(zone);
-    return have && have.sig === sig ? have.world : build(zone, sig);
+    if (have && have.sig === sig) { have.checkedAt = now; return have.world; }
+    return build(zone, sig);
   };
 
   // ------------------------------------------------------------------ simulation
@@ -248,6 +299,7 @@ export function register(ctx: AppContext): void {
   const wrap = (a: number): number => { a = (a + Math.PI) % (Math.PI * 2); if (a <= 0) a += Math.PI * 2; return a - Math.PI; };
   const driverInputYaw = (): number => driver.lastInput.camYaw;
   player.mover = mover;
+  player.cameraOcclusion = crownFree;
 
   // ------------------------------------------------------------------ presentation
   const lines = new GrappleLineRenderer({ quality: ctx.quality, color: DEFAULT_LINE });

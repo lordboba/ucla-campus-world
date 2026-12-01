@@ -90,7 +90,12 @@ class TunnelDashMinigame extends BaseMinigame {
     this.lamp.scale.setScalar(this.dash.revealRadius);
     this.target = this.mesh(this.own(new THREE.CylinderGeometry(DASH.reachM, DASH.reachM, 0.5, 24, 1, true)), this.basic(0x8ff0a4, { transparent: true, opacity: 0.8, side: THREE.DoubleSide, depthWrite: false }), 0, 0.4, 0);
     if (this.race) { this.ghost = new GhostPlayer(this.race.ghost, { avatar: opts.avatar, route: !dark }); this.group.add(this.ghost.group); }
-    if (!this.standIn) this.group.visible = false;
+    if (!this.standIn) {
+      // real tunnel scene: the map-table view is not drawn, but the ghost (and the particle bursts) run in the real
+      // corridors. Ghost samples are 1 m above the floor (the course datum): seat the avatar back on the floor.
+      for (const o of [this.pieces, under, this.sticks, this.player, this.lamp, this.target]) o.visible = false;
+      if (this.ghost) this.ghost.group.position.y = -1;
+    }
 
     // HUD minimap of everything seen so far
     this.map = this.ui.el.ownerDocument.createElement('canvas');

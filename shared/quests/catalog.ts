@@ -45,6 +45,25 @@ export const COSMETIC_REWARDS: readonly CosmeticReward[] = [
   r('line-postmark', 'line-color', 'Postmark Line', '150 stamps collected.', '#c0392b'),
   r('acc-compass-beanie', 'accessory', 'Compass Beanie', '400 stamps collected.'),
   r('title-knows-every-door', 'title', 'Knows Every Door', '1000 stamps collected.'),
+  // minigame medals (shared/minigames.ts ACTIVITIES[].rewards: bronze / silver / gold of each activity)
+  r('mini-ft-wristband', 'accessory', 'Shooter Headband', 'Bronze in the Pauley Free-Throw Shootout.', '#2774ae'),
+  r('mini-ft-title-sharpshooter', 'title', 'Sharpshooter', 'Silver in the Pauley Free-Throw Shootout.'),
+  r('mini-ft-gold-net-trail', 'trail', 'Golden Net Trail', 'Gold in the Pauley Free-Throw Shootout.', '#ffd100'),
+  r('mini-hr-batting-cap', 'accessory', 'Batting Practice Cap', 'Bronze in the Jackie Robinson Home-Run Derby.', '#1f3a5f'),
+  r('mini-hr-title-slugger', 'title', 'Steele Field Slugger', 'Silver in the Jackie Robinson Home-Run Derby.'),
+  r('mini-hr-comet-trail', 'trail', 'Comet Trail', 'Gold in the Jackie Robinson Home-Run Derby.', '#ff8a3d'),
+  r('mini-fg-kicking-sock', 'accessory', 'Kicker Beanie', 'Bronze in the Rose Bowl Field Goal Challenge.', '#d9534f'),
+  r('mini-fg-title-ice-cold', 'title', 'Ice Cold', 'Silver in the Rose Bowl Field Goal Challenge.'),
+  r('mini-fg-golden-tee', 'accessory', 'Golden Tee Cap', 'Gold in the Rose Bowl Field Goal Challenge.', '#ffd100'),
+  r('mini-trial-goggles', 'accessory', 'Trial Goggles Cap', 'Bronze in a Swing Time Trial ghost race.', '#8bb8e8'),
+  r('mini-trial-title-pacesetter', 'title', 'Pacesetter', 'Silver in a Swing Time Trial ghost race.'),
+  r('mini-trial-ghost-line', 'line-color', 'Ghost Line', 'A pale spectral grapple line. Gold in a Swing Time Trial ghost race.', '#bfe9ff'),
+  r('mini-hunt-magnifier', 'accessory', 'Fact Finder Cap', 'Bronze in the Fun-Fact Scavenger Hunt.', '#6b8e6b'),
+  r('mini-hunt-title-fact-finder', 'title', 'Fact Finder', 'Silver in the Fun-Fact Scavenger Hunt.'),
+  r('mini-hunt-lantern', 'accessory', 'Lantern Hat', 'Gold in the Fun-Fact Scavenger Hunt.', '#f2c14e'),
+  r('mini-dash-headlamp', 'accessory', 'Dash Headlamp', 'Bronze in the Tunnel Maze Dash.', '#f4f1e8'),
+  r('mini-dash-title-pathfinder', 'title', 'Pathfinder', 'Silver in the Tunnel Maze Dash.'),
+  r('mini-dash-glow-trail', 'trail', 'Glow Stick Trail', 'Gold in the Tunnel Maze Dash.', '#7dffb0'),
 ];
 
 const REWARD_BY_ID = new Map(COSMETIC_REWARDS.map((x) => [x.id, x]));

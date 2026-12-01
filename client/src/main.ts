@@ -67,7 +67,7 @@ const api = {
   /** Skip the start screen. */
   start: (name = 'Tester', color = '#2774ae') => game.start(name, color),
   teleport: (x: number, z: number) => { game.teleport(x, z); return game.getState().position; },
-  setZone: (id: ZoneId) => game.setZone(id).then(() => game.getState()),
+  setZone: (id: ZoneId) => { game.net.markTeleport(4000); return game.setZone(id).then(() => game.getState()); }, // a zone change without a bus ride: an explicit teleport for the server
   /** Aim avatar + camera: yaw 0 = north, PI/2 = west. Optional camera pitch (rad) and distance (m). */
   look: (yaw: number, pitch?: number, dist?: number) => {
     game.player.face(yaw);
@@ -105,11 +105,12 @@ const api = {
   // ---- travel shortcuts (tests) ----
   // an id that is not a campus building is looked up in the CURRENT zone (Rose Bowl / Jackie Robinson Stadium
   // buildings are only known to the interiors once a door hands them over), so sweeps can enter them by id too
-  enterBuilding: (buildingId: string, entranceIndex = 0) =>
-    interiors?.enterBuilding(game.zoneData(game.state.zone)?.buildings.find((b) => b.id === buildingId) ?? buildingId, entranceIndex),
+  // (entering from anywhere is an explicit teleport for the server: net.markTeleport)
+  enterBuilding: (buildingId: string, entranceIndex = 0) => (game.net.markTeleport(),
+    interiors?.enterBuilding(game.zoneData(game.state.zone)?.buildings.find((b) => b.id === buildingId) ?? buildingId, entranceIndex)),
   setFloor: (floor: number) => interiors?.setFloor(floor),
   /** Classroom.id: enters the host building, changes floor and walks into the room. */
-  enterRoom: (classroomId: string) => interiors?.enterRoom(classroomId),
+  enterRoom: (classroomId: string) => (game.net.markTeleport(), interiors?.enterRoom(classroomId)),
   leaveRoom: () => interiors?.leaveRoom(),
   exitBuilding: () => interiors?.exitBuilding(),
   /** Set a waypoint to a Building.id / Classroom.id. */

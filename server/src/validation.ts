@@ -109,6 +109,8 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
   return {
     ...(cos ? { cos } : {}),
     ...(g ? { g } : {}),
+    // explicit teleport (map teleport, test helpers): relocation.ts rule (c); anything truthy-looking else is ignored
+    ...(m.tp === 1 || m.tp === true ? { tp: 1 as const } : {}),
     t: 'state',
     zone: m.zone as ZoneId,
     interior,

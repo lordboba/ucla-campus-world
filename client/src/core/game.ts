@@ -162,6 +162,26 @@ export class Game implements UiHost {
     return () => { const i = this.systems.indexOf(fn); if (i >= 0) this.systems.splice(i, 1); };
   }
 
+  /**
+   * Load a zone and build its exterior scene WITHOUT switching to it (the bus picker does this for the zone a ride
+   * is about to go to, so stepping off does not wait for the build). `cancelled` is asked before each stage; the
+   * scene build itself (one synchronous step) cannot be interrupted. Resolves true when the zone is ready.
+   */
+  async preloadZone(id: ZoneId, cancelled: () => boolean = () => false): Promise<boolean> {
+    if (this.zones.has(id)) return true;
+    const loaded = await loadZone(id);
+    if (cancelled()) return false;
+    const zt = await loadZoneTerrain(loaded.zone, loaded.fixture);
+    if (this.zones.has(id)) return true;
+    if (cancelled()) return false;
+    const entry = { ...loaded, terrain: zt.source };
+    this.zones.set(id, entry);
+    this.scenes.register(this.createExterior(entry.zone, { terrain: zt.terrain, usgs: zt.usgs, quality: worldQuality(this.perf.settings) }));
+    this.loadEnvironment();
+    this.bus.emit('zone:loaded', entry);
+    return true;
+  }
+
   /** Load (if needed) and switch to a zone's exterior scene; places the player at `at` or the zone spawn. */
   async setZone(id: ZoneId, at?: { x: number; z: number }): Promise<void> {
     let entry = this.zones.get(id);
@@ -253,8 +273,9 @@ export class Game implements UiHost {
   /** Where a loaded zone's terrain comes from: 'lidar' (the zone's own terrain file), 'usgs' (our 3DEP heightfield) or 'flat'. */
   terrainSource(id: ZoneId = this.state.zone): TerrainSource | null { return this.zones.get(id)?.terrain ?? null; }
 
-  /** Move the player within the current scene (pushed out of solids). */
+  /** Move the player within the current scene (pushed out of solids). An explicit teleport for the server (net.markTeleport). */
   teleport(x: number, z: number): void {
+    this.net.markTeleport();
     this.player.teleport(x, z, this.scenes.current?.collider);
   }
 
@@ -343,7 +364,7 @@ export class Game implements UiHost {
     // drive the exterior's rig (sun, sky light, fog, ground light); the grading exposure is the rig's
     const look = this.sky.update(dt, this.net.serverNow(), this.camera);
     const exposure = TONE_MAPPING_EXPOSURE * look.exposure;
-    if (scene instanceof ExteriorScene) {
+    if (scene.outdoor && scene.applySky) { // exteriors and the bus ride
       if (this.perf.getPostStatus().usingComposer) {
         // post chain: the scene is graded AFTER fog / background are mixed in, so give those display colours
         // as the linear values that grade to them (sky/gradeInverse.ts)

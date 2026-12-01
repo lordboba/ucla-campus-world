@@ -12,9 +12,12 @@ import { register as ambient } from './features/ambient.ts';
 import { register as audio } from './features/audio.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
+import { register as intro } from './features/intro.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
 import { register as landmarks } from './features/landmarks.ts';
+import { register as minigames } from './features/minigames.ts';
+import { register as siteLandmarks } from './features/siteLandmarks.ts';
 import { register as perf } from './features/perf.ts';
 import { register as pois } from './features/pois.ts';
 import { register as softBounds } from './features/softBounds.ts';
@@ -34,6 +37,7 @@ const FEATURES: Feature[] = [
   { name: 'sky', register: sky },
   // world content on top of the lit exterior (keep after terrain + sky and before facts / quests / traversal):
   { name: 'landmarks', register: landmarks },     // landmark models, registry (services 'landmarks'), map stars, Rose Bowl extras
+  { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
   { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
   { name: 'softBounds', register: softBounds },
   // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)
@@ -48,6 +52,10 @@ const FEATURES: Feature[] = [
   { name: 'quests', register: quests },
   // social: emotes, sitting, quick chat / pings / bubbles, character look, photo mode, friends (after pois + quests: seats, one wardrobe)
   { name: 'social', register: social },
+  // minigames: six opt-in activities on the quest board's "Activities" section + in-world posts (after quests / tunnels / facts / social)
+  { name: 'minigames', register: minigames },
+  // first minute: spawn framing, the skippable learn-by-doing intro, "What next?", one-time tips (after traversal / quests / minigames)
+  { name: 'intro', register: intro },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')

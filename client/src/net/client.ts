@@ -141,6 +141,8 @@ export class NetClient {
       // social:* frames (shared/social.ts) go to the social feature
       case 'social:emote': case 'social:ping': case 'social:appearance': case 'social:sit': case 'social:state': case 'social:denied':
         this.bus.emit('net:social', { msg }); break;
+      // mini:* frames (shared/minigames.ts: leaderboards + ghosts) go to the minigames feature
+      case 'mini:submitted': case 'mini:top': case 'mini:ghost': this.bus.emit('net:mini', { msg }); break;
       default: this.bus.emit('quest:server', { msg }); break;
     }
   }
@@ -153,6 +155,14 @@ export class NetClient {
 
   /** "I am in the target classroom" (Class Rush). */
   claim(classroomId: string): boolean { return this.send({ t: 'claim', classroomId }); }
+
+  /**
+   * The player was just moved by an explicit teleport (the map's teleport, test helpers): our state reports carry
+   * tp: 1 for a moment, so the server accepts the jump (rate limited; a quest / time-trial run across it earns no
+   * leaderboard entry — server/src/relocation.ts). Without it a jump is ignored until it could have been walked.
+   */
+  markTeleport(ms = 2500): void { this.tpUntil = performance.now() + ms; this.lastSent = ''; }
+  private tpUntil = 0;
 
   /** Send our state right now, bypassing the send rate and the duplicate filter (bus rides: see bus/travel.ts). */
   flush(): void { this.sendAcc = 1; this.lastSent = ''; this.update(0); }
@@ -169,6 +179,7 @@ export class NetClient {
       p: [r(s.pos[0]), r(s.pos[1]), r(s.pos[2])], yaw: r(s.yaw), anim: s.anim,
       ...(s.g && !s.interior ? { g: [r(s.g[0]), r(s.g[1]), r(s.g[2])] as [number, number, number] } : {}), // grapple anchor: others draw our line
       ...(s.cos && s.cos.length ? { cos: s.cos } : {}), // equipped quest cosmetics (title, trail ...), display only
+      ...(performance.now() < this.tpUntil ? { tp: 1 as const } : {}),
     } satisfies C2S);
     const now = performance.now();
     if (payload === this.lastSent && now - this.lastSentAt < IDLE_RESEND_MS) return;

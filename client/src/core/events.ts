@@ -8,6 +8,7 @@ import type { Weather } from '../../../shared/protocol-ext.ts';
 import type { QualitySettings } from '../perf/settings.ts';
 import type { QuestBusEvents } from '../quests/events.ts';
 import type { S2CSocial } from '../../../shared/social.ts';
+import type { S2CMini } from '../../../shared/minigames.ts';
 
 export type NetStatus = 'offline' | 'connecting' | 'online';
 
@@ -63,6 +64,8 @@ export interface GameEvents extends QuestBusEvents {
   'net:error': { message: string };
   /** A social frame from the server (emote / ping / appearance / sit / state / denied); app/features/social.ts consumes it. */
   'net:social': { msg: S2CSocial };
+  /** A minigame leaderboard frame from the server (mini:submitted / mini:top / mini:ghost); app/features/minigames.ts consumes it. */
+  'net:mini': { msg: S2CMini };
   /** Server weather report (all zones), on join and whenever it changes. Also stored in AppContext.weather. */
   'net:weather': { weather: Weather[] };
   // ---- game feel (emitted by app/features/traversal.ts outdoors; audio / fx hook these) ----

@@ -53,6 +53,14 @@ describe('InteractionSystem', () => {
     sys.removeByOwner('s');
     expect(sys.count).toBe(0); expect(sys.focus).toBeNull(); expect(sys.trigger()).toBe(false);
   });
+  it('prefers a bus stop over a plaque next to it unless the plaque is clearly closer', () => {
+    const sys = new InteractionSystem(new EventBus<GameEvents>());
+    sys.add({ id: 'stop', kind: 'busStop', x: 0, z: 0, radius: 4.5, prompt: 'bus', owner: 's' });
+    sys.add({ id: 'plaque', kind: 'fact', x: 3, z: 0, radius: 3, prompt: 'fact', owner: 's' });
+    sys.update(2, 0); expect(sys.focus!.id).toBe('stop');     // 2 m from the stop, 1 m from the plaque
+    sys.update(3.2, 0); expect(sys.focus!.id).toBe('plaque'); // standing at the plaque
+    sys.update(5, 0); expect(sys.focus!.id).toBe('plaque');   // out of the stop's reach
+  });
   it('reports unhandled triggers and survives throwing listeners', () => {
     const bus = new EventBus<GameEvents>();
     const sys = new InteractionSystem(bus);

@@ -2142,8 +2142,49 @@ export interface MiniBoardEntry {
   hasGhost?: boolean;
 }
 
+/**
+ * A swing-trial course as it travels with a submission (the server has no terrain, so it cannot regenerate the
+ * rings): checkpoints [x, y, z, radius] in absolute zone coordinates (0.01 m) + [gold, silver, bronze] ms. The
+ * board id is `swing-trial:<courseWireId(wire)>`, so a board and its rings cannot be separated: everybody on a
+ * board flew the same course, and validateRun checks the ghost against exactly those rings.
+ */
+export interface MiniCourseWire { cps: [number, number, number, number][]; medals: [number, number, number] }
+export const COURSE_WIRE_LIMITS = { minCps: 2, maxCps: 40, minLengthM: 40, minRadius: 2, maxRadius: 40, maxCoord: 50_000 } as const;
+const q2 = (v: number): number => Math.round(v * 100) / 100 + 0;
+export function courseToWire(course: Pick<TrialCourse, 'checkpoints' | 'medals'>): MiniCourseWire {
+  return {
+    cps: course.checkpoints.map((c) => [q2(c.pos[0]), q2(c.pos[1]), q2(c.pos[2]), q2(c.radius)]),
+    medals: [Math.round(course.medals.goldMs), Math.round(course.medals.silverMs), Math.round(course.medals.bronzeMs)],
+  };
+}
+/** Course id bound to the wire content ("c" + base-36 hash). */
+export function courseWireId(w: MiniCourseWire): string { return `c${hashSeed(JSON.stringify([w.cps, w.medals])).toString(36)}`; }
+/** Strict decoder: a clean wire copy or null (shape, counts, finite bounded numbers, increasing medal times). */
+export function parseCourseWire(raw: unknown): MiniCourseWire | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as { cps?: unknown; medals?: unknown };
+  const L = COURSE_WIRE_LIMITS;
+  if (!Array.isArray(r.cps) || r.cps.length < L.minCps || r.cps.length > L.maxCps || !Array.isArray(r.medals) || r.medals.length !== 3) return null;
+  const cps: [number, number, number, number][] = [];
+  for (const c of r.cps) {
+    if (!Array.isArray(c) || c.length !== 4 || !c.every((v) => typeof v === 'number' && Number.isFinite(v) && Math.abs(v) <= L.maxCoord)) return null;
+    if (c[3] < L.minRadius || c[3] > L.maxRadius) return null;
+    cps.push([q2(c[0]), q2(c[1]), q2(c[2]), q2(c[3])]);
+  }
+  const m = r.medals as unknown[];
+  if (!m.every((v) => typeof v === 'number' && Number.isInteger(v) && v > 0 && v <= TRIAL_LIMITS.maxMs) || !((m[0] as number) <= (m[1] as number) && (m[1] as number) <= (m[2] as number))) return null;
+  return { cps, medals: [m[0] as number, m[1] as number, m[2] as number] };
+}
+/** The TrialCourse of a wire (id = courseWireId). Null when the course is degenerate (too short to be a race). */
+export function courseFromWire(w: MiniCourseWire, name = 'Swing time trial', zone: ZoneId = 'ucla'): TrialCourse | null {
+  const checkpoints: Checkpoint3[] = w.cps.map((c) => ({ pos: [c[0], c[1], c[2]], radius: c[3] }));
+  const lengthM = courseLength(checkpoints);
+  if (!(lengthM >= COURSE_WIRE_LIMITS.minLengthM)) return null;
+  return { id: courseWireId(w), name, zone, checkpoints, lengthM, medals: { goldMs: w.medals[0], silverMs: w.medals[1], bronzeMs: w.medals[2] } };
+}
+
 export type C2SMini =
-  | { t: 'mini:submit'; boardId: string; score: number; seed?: number; ghost?: string }
+  | { t: 'mini:submit'; boardId: string; score: number; seed?: number; ghost?: string; course?: MiniCourseWire }
   | { t: 'mini:top'; boardId: string; n?: number }
   | { t: 'mini:ghost'; boardId: string; name: string };
 export type S2CMini =
@@ -2195,6 +2236,7 @@ export function parseC2SMini(raw: unknown): C2SMini | null {
   const out: C2SMini = { t: 'mini:submit', boardId, score: m.score };
   if (m.seed !== undefined) { if (typeof m.seed !== 'number' || !Number.isInteger(m.seed) || m.seed < 0 || m.seed > 0xffffffff) return null; out.seed = m.seed; }
   if (m.ghost !== undefined) { if (typeof m.ghost !== 'string' || m.ghost.length > TRIAL_LIMITS.maxGhostChars) return null; out.ghost = m.ghost; }
+  if (m.course !== undefined) { const c = parseCourseWire(m.course); if (!c) return null; out.course = c; }
   return out;
 }
 

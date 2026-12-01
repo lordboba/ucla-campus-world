@@ -34,6 +34,8 @@ export interface DirectorOptions {
   celebrateS?: number;
   /** The "What next?" card closes itself after this long (0 = stays until dismissed). */
   cardTimeoutS?: number;
+  /** Steps that are never asked for (e.g. 'swing' when the game has no traversal): passed over like an 'early' success. */
+  skipSteps?: readonly IntroStepId[];
 }
 
 /** Finite and positive, else 0. */
@@ -57,6 +59,7 @@ export class IntroDirector {
   private readonly celebrateS: number; private readonly cardTimeoutS: number;
   private look = 0; private walk = 0; private sprint = 0; private jumped = false; private swung = false; private map = false;
   private celebrateLeft = 0;
+  private readonly skipSteps: ReadonlySet<IntroStepId>;
   /** Bumped by every start(): lets a signal emitter notice that a listener restarted the intro. */
   private run = 0;
   private readonly listeners = new Set<(s: IntroSignal) => void>();
@@ -65,6 +68,7 @@ export class IntroDirector {
     this.timeouts = { ...DEFAULT_TIMEOUTS, ...o.timeouts };
     this.lookGoal = o.goals?.lookRadians ?? 1.2; this.walkGoal = o.goals?.walkMetres ?? 4; this.sprintGoal = o.goals?.sprintSeconds ?? 1.2;
     this.celebrateS = o.celebrateS ?? 0.9; this.cardTimeoutS = o.cardTimeoutS ?? 45;
+    this.skipSteps = new Set(o.skipSteps ?? []);
   }
 
   onSignal(fn: (s: IntroSignal) => void): () => void { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; }
@@ -162,7 +166,7 @@ export class IntroDirector {
   private advance(): void {
     this.index++;
     // things the player already did on their own are not asked for again
-    while (this.index < INTRO_STEPS.length && this.progressOf(INTRO_STEPS[this.index]) >= 1) {
+    while (this.index < INTRO_STEPS.length && (this.progressOf(INTRO_STEPS[this.index]) >= 1 || this.skipSteps.has(INTRO_STEPS[this.index]))) {
       const s = INTRO_STEPS[this.index];
       this.outcomes[s] = 'early';
       const run = this.run, at = this.index;

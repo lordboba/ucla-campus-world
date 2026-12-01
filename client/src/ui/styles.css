@@ -127,3 +127,5 @@ button { font: inherit; cursor: pointer; }
 /* the one SWING button sits above the 2x2 button grid, in thumb reach, and is larger than the others */
 .touch-swing { position: absolute; right: 44px; bottom: 208px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,209,0,0.8); background: rgba(15,28,44,0.55); color: #ffd100; font-weight: 800; font-size: 14px; touch-action: none; }
 .touch-swing.on { background: rgba(255,209,0,0.85); color: #0f1c2c; transform: scale(0.94); }
+/* phone landscape: no room above the grid (the minimap is there) — SWING goes to its left, at thumb height */
+@media (max-height: 460px) { .touch-swing { right: 172px; bottom: 88px; width: 76px; height: 76px; } }

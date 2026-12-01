@@ -1,18 +1,24 @@
 // HTTP + WebSocket transport around the Hub.
+import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { WS_PATH } from '../../shared/types.ts';
+import { WS_PATH, type TunnelFile } from '../../shared/types.ts';
 import { ClassroomStore } from './classrooms.ts';
 import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
+import type { WorldAnchors } from './relocation.ts';
+import { loadWorldAnchors } from './worldAnchors.ts';
+import { MINI_MAX_FRAME_BYTES } from './minigames/index.ts';
 import { activityConfigsFromQuestData, loadQuestData, type ActivityConfigs } from './quests/index.ts';
 import { serveStatic, urlPathOf } from './static.ts';
 import { LIMITS } from './validation.ts';
 import { WeatherService, attachWeather, type FetchLike, type WeatherZoneConfig } from './weather/index.ts';
 
 export interface ServerOptions {
+  /** World data for the relocation rules (tests); default: read from the published world files. */
+  world?: WorldAnchors;
   port?: number;
   host?: string;
   clientDist?: string;
@@ -123,6 +129,9 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     spaceChangeMinMs: opts.spaceChangeMinMs ?? 1_000,
     idleSnapMs: opts.idleSnapMs,
     quests: { configs: opts.questConfigs ?? worldQuestConfigs(opts, log) },
+    minigames: { tunnels: worldTunnels(opts, log) },
+    // bus stops + building entrances for the relocation rules (same directories as the quest data)
+    world: opts.world ?? loadWorldAnchors([...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])], log),
   });
   // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
   const weather = new WeatherService({
@@ -168,7 +177,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     }
   });
 
-  const wss = new WebSocketServer({ noServer: true, maxPayload: LIMITS.maxMessageBytes, perMessageDeflate: false });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: Math.max(LIMITS.maxMessageBytes, MINI_MAX_FRAME_BYTES), perMessageDeflate: false }); // base frames stay capped at LIMITS.maxMessageBytes in parseC2S; only mini:* (ghosts) may be larger
   const alive = new WeakMap<WebSocket, boolean>();
 
   http.on('upgrade', (req, socket, head) => {
@@ -272,6 +281,24 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
  * looked for next to the classrooms file and in clientDist/world. Loaded lazily and retried while missing, so a
  * server started before the first client build still gets real configs once the files exist.
  */
+/** world/tunnels.json for the Tunnel Maze Dash leaderboards (same directories as the quest data; lazy, retried while missing). */
+function worldTunnels(opts: ServerOptions, log: (m: string) => void): () => TunnelFile | null {
+  const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
+  let file: TunnelFile | null = null;
+  let lastTry = -Infinity;
+  return () => {
+    if (file || Date.now() - lastTry < 30_000) return file;
+    lastTry = Date.now();
+    for (const dir of dirs) {
+      try {
+        const f = JSON.parse(readFileSync(path.join(dir, 'tunnels.json'), 'utf8')) as TunnelFile;
+        if (f && Array.isArray(f.nodes) && Array.isArray(f.segments)) { file = f; log(`minigames: tunnels from ${dir}`); break; }
+      } catch { /* not there */ }
+    }
+    return file;
+  };
+}
+
 function worldQuestConfigs(opts: ServerOptions, log: (m: string) => void): ActivityConfigs {
   const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
   let data: ReturnType<typeof loadQuestData> = null;

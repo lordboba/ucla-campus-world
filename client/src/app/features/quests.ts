@@ -23,7 +23,7 @@
 
 import * as THREE from 'three';
 import {
-  currentObjective, getQuestDef, getReward, QUEST_DEFS, questDataFromFiles, resolveLandmarks, roofHeightAt, solveKick,
+  currentObjective, generateSwingTrial, getQuestDef, getReward, QUEST_DEFS, questDataFromFiles, resolveLandmarks, roofHeightAt, solveKick,
   STAMP_CATEGORY_REWARD, STAMP_MILESTONES,
 } from '../../../../shared/quests.ts';
 import type {
@@ -40,7 +40,7 @@ import {
   attachCarriedItem, connectQuestEvents, createCarriedItem, createCheckpointRing, createObjectiveBeacon, createQuestBoardProp,
   QUEST_BOARD_INTERACT, QUEST_SAVE_KEY, QuestManager, QuestUi, sampleTrajectory,
 } from '../../quests/index.ts';
-import type { CheckpointRing, ObjectiveBeacon, QuestManagerState, QuestProp, QuestWaypoint } from '../../quests/index.ts';
+import type { BoardActivityCard, CheckpointRing, ObjectiveBeacon, QuestManagerState, QuestProp, QuestWaypoint } from '../../quests/index.ts';
 import { CosmeticsLayer, lineColorOf } from '../../quests/world/cosmetics.ts';
 import { createCartProp, createKickStage, footTrialPlan, QUEST_CART_INTERACT, swingTrialPlan } from '../../quests/world/extras.ts';
 import type { KickStage } from '../../quests/world/extras.ts';
@@ -80,7 +80,17 @@ export interface QuestsService {
   /** True while a time trial is the current objective (traversal may emit bus 'traversal:checkpoint' { index }). */
   trialRings(): { index: number; rings: { x: number; y: number; z: number; radius: number }[] } | null;
   openBoard(): void;
+  /**
+   * The time-trial objective the Swing Time Trials quest would run for `seed` (hoops with the traversal feature,
+   * a foot course without it), or null when the data cannot generate one. The minigames feature builds its
+   * ghost-race courses from this, so quest and minigame share one course generator.
+   */
+  trialObjective(seed: number): Extract<QuestObjective, { kind: 'time-trial' }> | null;
+  /** Rose Bowl kicking geometry (goal-line centre, kick direction, kicker's right), null until the stadium is known. */
+  kickGeometry(): { goal: XZ; dir: XZ; right: XZ; spot: XZ } | null;
 }
+/** What the quest board / the Game Day kick ask of the minigames feature (ctx.services 'minigames'; looked up lazily). */
+interface MinigamesForQuests { boardCards?(): BoardActivityCard[]; questKick?(): boolean }
 export const questsService = (ctx: AppContext): QuestsService | undefined => ctx.services.get('quests') as QuestsService | undefined;
 
 const r1 = (v: number): number => Math.round(v * 10) / 10 + 0;
@@ -266,6 +276,10 @@ export async function register(ctx: AppContext): Promise<void> {
     onOpenStampBook: () => factsService(ctx)?.openAlmanac(),
     // one wardrobe: the social feature's look editor (colours, outfit, hats) is reached from here too
     onOpenLook: () => (ctx.services.get('social') as { openLook?: () => void } | undefined)?.openLook?.(),
+    // minigames (app/features/minigames.ts registers later; looked up when the board is drawn): the "Activities" section,
+    // and ONE kick implementation - the Game Day kicks are presented by the Rose Bowl Field Goal minigame when it is there
+    activities: () => { try { return (ctx.services.get('minigames') as MinigamesForQuests | undefined)?.boardCards?.() ?? []; } catch { return []; } },
+    onOpenKick: () => { try { return (ctx.services.get('minigames') as MinigamesForQuests | undefined)?.questKick?.() === true; } catch { return false; } },
   });
   const view = ui;
 
@@ -667,6 +681,14 @@ export async function register(ctx: AppContext): Promise<void> {
       return { index: st.solo.progress.checkpoint, rings: obj.checkpoints.map((c) => ({ x: c.pos[0], y: terrainAt(obj.zone, c.pos[0], c.pos[1]) + Math.max(0, c.y), z: c.pos[1], radius: c.radius })) };
     },
     openBoard: () => { if (s.started) view.openBoard(); },
+    trialObjective: (seed) => {
+      const g = generateSwingTrial(data, seed >>> 0);
+      if (!('quest' in g) || !g.quest) return null;
+      const plan = ctx.services.has('traversal') ? swingTrialPlan(g.quest, zones.get('ucla')!) : footTrialPlan(g.quest, zones.get('ucla')!);
+      const o = plan.objectives[0];
+      return o && o.kind === 'time-trial' && o.checkpoints.length >= 2 ? o : null;
+    },
+    kickGeometry,
   };
   ctx.services.set('quests', service);
 

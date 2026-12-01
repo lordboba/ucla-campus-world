@@ -30,6 +30,17 @@ describe('SnapshotBuffer', () => {
     b.sample(50, out);
     expect(Math.abs(Math.abs(out.yaw) - Math.PI)).toBeLessThan(0.05);
   });
+  it('a burst of two snapshots 1 ms apart (stalled frame) does not turn the last step of a stop into a long overshoot', () => {
+    const b = new SnapshotBuffer(), out: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
+    b.push(1000, 0, 0, 0, 0); b.push(1100, 0.5, 0, 0, 0);
+    b.push(1300, 1.0, 0, 0, 0); b.push(1301, 1.21, 0, 0, 0); // processed back to back
+    b.sample(5000, out);                                      // long after: held
+    expect(out.x).toBeGreaterThanOrEqual(1.21);
+    expect(out.x).toBeLessThan(1.21 + 0.6);                   // was 1.21 + 0.21 * 125 = 27.5 m
+    b.sample(1300.5, out);
+    expect(out.speed).toBeLessThan(10);
+  });
+
   it('extrapolates briefly then holds', () => {
     const b = new SnapshotBuffer();
     b.push(0, 0, 0, 0, 0); b.push(100, 1, 0, 0, 0);

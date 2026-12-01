@@ -117,7 +117,7 @@ export type {
 export { connectQuestEvents, connectQuestNet, defaultMapScene, interactTargetId } from './events.ts';
 export type { BusLike, ConnectOptions, QuestBusEvents } from './events.ts';
 export { QuestUi } from './ui/questUi.ts';
-export type { QuestUiOptions } from './ui/questUi.ts';
+export type { BoardActivityCard, QuestUiOptions } from './ui/questUi.ts';
 export { buildBoard, hudModel, questCard, trackerModel, wardrobeModel } from './models.ts';
 export type { BoardExtras, BoardFilter, HudModel, QuestCard, TrackerItem, TrackerModel, WardrobeModel } from './models.ts';
 export { initialLobbyState, lobbyView, reduceLobby } from './lobbyModel.ts';

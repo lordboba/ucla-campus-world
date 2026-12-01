@@ -25,6 +25,13 @@ export interface Interactable {
 
 const CELL = 8;
 
+/**
+ * Head start (metres) of a kind when several interactables are in reach: the nearest wins, but transport and doors
+ * count as this much nearer than they are — at a bus stop with a fact plaque next to the pole, E takes the bus unless
+ * the player stands clearly closer to the plaque (which stays readable from its far side).
+ */
+export const KIND_BIAS: Readonly<Record<string, number>> = { busStop: 2.5, entrance: 1.5, 'tunnel-entrance': 1.5, door: 1, exit: 1, 'room:exit': 1 };
+
 export class InteractionSystem {
   focus: Interactable | null = null;
   enabled = true;
@@ -62,7 +69,7 @@ export class InteractionSystem {
   get(id: string): Interactable | undefined { return this.byId.get(id); }
   all(): IterableIterator<Interactable> { return this.byId.values(); }
 
-  /** Nearest interactable whose radius contains (x, z), or null. */
+  /** Nearest interactable whose radius contains (x, z) — after the head start of its kind (KIND_BIAS) — or null. */
   nearest(x: number, z: number): Interactable | null {
     let best: Interactable | null = null, bestD = Infinity;
     const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
@@ -73,7 +80,9 @@ export class InteractionSystem {
         for (let i = 0; i < list.length; i++) {
           const it = list[i];
           const d = Math.hypot(it.x - x, it.z - z);
-          if (d <= it.radius && d < bestD) { bestD = d; best = it; }
+          if (d > it.radius) continue;
+          const score = d - (KIND_BIAS[it.kind] ?? 0);
+          if (score < bestD) { bestD = score; best = it; }
         }
       }
     }

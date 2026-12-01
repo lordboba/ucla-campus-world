@@ -318,6 +318,7 @@ export interface TerrainFile {
 import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';
 import type { C2SQuest, S2CQuest } from './quests/protocol.ts';
 import type { C2SSocial, S2CSocial } from './social.ts';
+import type { C2SMini, S2CMini } from './minigames.ts';
 
 // ---------------- network protocol (JSON text frames over WebSocket, path /ws) ----------------
 export interface PlayerState {
@@ -342,12 +343,13 @@ export interface GameState {
 }
 export type C2S =
   | { t: 'join'; name: string; color: string }
-  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null; cos?: string[] }
+  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null; cos?: string[]; /** this frame reports an explicit teleport (map teleport): rate limited by the server, not eligible for quest / time-trial credit */ tp?: 1 }
   | { t: 'chat'; text: string }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
   | { t: 'ping'; ts: number }
   | C2SQuest                              // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
-  | C2SSocial;                            // emotes, quick-chat pings, appearance, sitting (shared/social.ts)
+  | C2SSocial                             // emotes, quick-chat pings, appearance, sitting (shared/social.ts)
+  | C2SMini;                              // minigame leaderboards + ghosts (shared/minigames.ts)
 export type S2C =
   | { t: 'welcome'; id: string; players: PlayerState[]; game: GameState; serverTime: number }
   | { t: 'joined'; player: PlayerState }
@@ -360,7 +362,8 @@ export type S2C =
   | { t: 'error'; message: string }
   | S2CWeather                            // live weather, on join and on change (shared/protocol-ext.ts)
   | S2CQuest                              // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
-  | S2CSocial;                            // emotes, quick-chat pings, appearance, sitting (shared/social.ts)
+  | S2CSocial                             // emotes, quick-chat pings, appearance, sitting (shared/social.ts)
+  | S2CMini;                              // minigame leaderboards + ghosts (shared/minigames.ts)
 
 export const SERVER_PORT = 8787;
 export const WS_PATH = '/ws';

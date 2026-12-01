@@ -175,6 +175,8 @@ export class Avatar {
       if (anim === 'climb' && !pose) t.armRaise = 0.5 + 0.5 * Math.sin(this.time * 14);
     } else if (this.wasAir && this.travAnim !== 'roll') this.squash = Math.max(this.squash, 0.45); // touched down
     this.wasAir = air;
+    // a hint-less (remote) avatar in the air has no ground height to put its blob shadow on: hide it meanwhile
+    this.shadow.visible = !(air && !pose && anim !== 'roll');
     this.airBlend += ((air ? 1 : 0) - this.airBlend) * damp(air ? 16 : 9, dt);
     this.squash *= Math.exp(-9 * dt);
     const sq = this.squash < 0.005 ? 0 : this.squash;
