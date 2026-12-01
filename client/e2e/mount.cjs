@@ -84,11 +84,13 @@ const ROUTE = [[-71, 3], [30, 3], [34, -8], [33, -66], [35, -122], [44, -132], [
       const gal = await M(p);
       await shot(p, 'solo-02-gallop');
       // pounce
+      // counted by the mount's own jump / land counters: below 1 fps the whole pounce can fall between two polls of `grounded`
+      const stats0 = await p.evaluate(() => window.__game.mount.stats());
       await key(p, 'Space');
-      const air = await waitFor(async () => !(await M(p)).grounded, 3000);
+      const air = await waitFor(async () => !(await M(p)).grounded || (await p.evaluate(() => window.__game.mount.stats())).jumps > stats0.jumps, 8000);
       await p.evaluate(() => window.__game.look(0, 0.12, 6));
       await shot(p, 'solo-03-pounce');
-      check('Space pounces (airborne) and lands again', air && await waitFor(async () => (await M(p)).grounded, 5000));
+      check('Space pounces (airborne) and lands again', air && await waitFor(async () => { const st = await p.evaluate(() => window.__game.mount.stats()); return st.jumps > stats0.jumps && st.lands > stats0.lands && (await M(p)).grounded; }, 15000));
       // dash + roar: back on the open quad heading east (the side-view camera above steered the bear north), then F.
       // Checked through the dash counter + cooldown right after it fires: the 0.55 s dash itself can fall between two
       // samples at software-GL frame rates.
