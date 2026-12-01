@@ -1,0 +1,188 @@
+{
+  "building": "Edwin W. Pauley Pavilion",
+  "key": "pauley",
+  "osmId": "way/422876622",
+  "footprintNote": "client/public/world/ucla.json Building.id way/422876622 ('Edwin W. Pauley Pavilion'): footprint bbox x -319.6..-191.1 (~128.5 m), y 13.4..123.7 (~110.3 m), height 20.4 m, levels 5. This outline includes the 2012 concourse ring, so the bowl itself is smaller (estimated).",
+  "sources": [
+    {"url": "https://en.wikipedia.org/wiki/Pauley_Pavilion", "title": "Pauley Pavilion (Wikipedia, extract + wikitext infobox via API)", "usedFor": "capacity, court name, 3-court floor configuration, south service tunnel, seating layout history, banners, architects, dates"},
+    {"url": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics", "title": "A Star Is Reborn: The New Pauley (UCLA Magazine, Oct 1 2012)", "usedFor": "concourse widths, entrances, Wooden statue, Bruin Den entrance, Pavilion Club, LED ribbon, banners in rafters, centred court, seat types, locker rooms; photos nr_5..nr_8"},
+    {"url": "https://newsroom.ucla.edu/magazine/pauley-pavilion-makeover", "title": "A Star Is Reborn (UCLA Magazine, Jan 1 2013)", "usedFor": "Wooden Way exhibit, concourse amenities (100 flat-screen TVs), 33-month $136M makeover; photos nr_opening_madness_hero, nr_1..nr_4"},
+    {"url": "https://commons.wikimedia.org/wiki/Category:Pauley_Pavilion", "title": "Wikimedia Commons category Pauley Pavilion", "usedFor": "interior photos (2026 court series, LA Hacks 2014, 2013 bowl)"}
+  ],
+  "facts": [
+    {"claim": "Designed by Welton Becket; dedicated June 1965; named for UC Regent Edwin W. Pauley.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "Renovated 2010-12 (architect of renovation NBBJ per infobox), reopened Nov 9 2012; renovation cost $136 million.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "Original structural engineer Richard R. Bradshaw, Inc.; roof described in a 1967 Modern Steel Construction article titled 'UCLA's Steel Space Frame: Beauty on a Budget'.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "11,307 permanent theater-style upholstered seats plus retractable seats for 2,492 (466 backless seats used by band and students); basketball capacity 13,800.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "With floor seats retracted there is room for three full-size basketball courts; the floor also serves as a convention hall or dining area.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "A tunnel on the south side lets trucks/service vehicles enter; it is the backstage entrance for players, performers and broadcast staff.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "The floor is named 'Nell and John Wooden Court' (named December 20, 2003).", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "Media sit high in permanent seating dead-centre on the north side; since 2014 the student section occupies the 100-level south side seats and the west corner, overflow in the 200 level; the band has been courtside on the west side since 2003.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "Only national/NCAA championship banners are displayed; men's banners blue with gold lettering, women's gold with blue lettering; 11 men's NCAA basketball banners, 1 AIAW women's basketball banner, 2 volleyball and 2 gymnastics banners listing years. Retired jersey numbers hang in the rafters.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "An 8-foot bronze statue of John Wooden by Blair Buswell was dedicated Oct 26 2012.", "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"},
+    {"claim": "Renovated court is centred, removing the 'abyss' beyond the baselines; all seats except the west bleachers are individual seats with cup holders, including lower retractable sections.", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"},
+    {"claim": "Five main entrances; front door now faces north with the Wooden statue; student 'Bruin Den' entrance at the northwest corner with its own concession.", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"},
+    {"claim": "A new terracotta-and-glass structure wraps the old arena forming a concourse more than 40 ft wide on the north, 20 ft on south and east, 9 ft on the west (old walkway was 8 ft).", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"},
+    {"claim": "Restrooms quadrupled (women's), 2.5x larger (men's); 25% more concession points; a merchandise store replaced carts.", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"},
+    {"claim": "HD scoreboard and an LED ribbon that winds around the top of the arena; felt championship banners hung from the rafters.", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"},
+    {"claim": "Pavilion Club for donors is below the concourse but above court level on the north side; only place alcohol is served.", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"},
+    {"claim": "Men's and women's locker rooms have 3-ft-wide lockers beneath a eucalyptus wood ceiling, each connected to a student lounge; also training, equipment and weight rooms.", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"},
+    {"claim": "The concourse includes a Jamba Juice, California Pizza Kitchen and 100 flat-screen TVs; 'Wooden Way' is an exhibit on John Wooden's life and career.", "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-makeover"}
+  ],
+  "floors": [
+    {
+      "level": 0,
+      "label": "Event floor / court level",
+      "spaces": [
+        {
+          "name": "Nell and John Wooden Court (arena floor)",
+          "purpose": "Basketball, volleyball, gymnastics; with retractable seats stowed, three practice courts or flat-floor events (LA Hacks 2014 photo shows hundreds of banquet tables).",
+          "connectsTo": ["Arena bowl seating", "South service tunnel", "Locker rooms / team areas"],
+          "approxSizeM": {"w": 28.7, "d": 15.2, "h": null},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular playing court (standard NCAA 94x50 ft assumed) centred in a larger rectangular hardwood apron; whole floor large enough for 3 full courts when retractables are stowed (published), i.e. roughly 50 x 35 m estimated.",
+          "ceiling": "Open to arena roof structure (see bowl).",
+          "floor": "Light honey-coloured maple. Out-of-bounds bands and painted lanes in UCLA blue; centre circle carries the blue-and-gold script 'UCLA BRUINS' logo (2012-13 photos); 'WOODEN COURT' lettering in blue along the sidelines (visible in 2013 photo). 2026 photos show a small blue/gold centre logo and 'B1G' logos in the blue lane paint. A wide unpainted wood/concrete apron surrounds court for benches, scorer's table, band riser.",
+          "walls": "Low dark-grey/charcoal walls form the front of the retracted-seat pits; grey drapes behind team bench in one photo.",
+          "columnsArches": "None on floor.",
+          "windows": "None.",
+          "lighting": "Bright white sports lighting from roof; full blackout capability with spotlights for introductions (published; seen in 2026_03 photo with phone lights).",
+          "furniture": "Team bench chairs (black), scorer's table with LED fascia, stanchion baskets with blue/gold padded bases, metal crowd barriers, band in backless bleachers at the west end.",
+          "colours": ["#D9B98A", "#2774AE", "#FFD100", "#1B2A44", "#3A3D42"],
+          "notableFeatures": "Court name 'Nell and John Wooden Court'; centred court (published) with seats close behind baselines.",
+          "photoRefs": [
+            {"file": "data/raw/interiors/pauley/img/c_2013.jpg (Commons: File:Pauley Pavilion 2013.JPG)", "licence": "CC BY-SA 3.0", "author": "Socalphoto", "whatItShows": "Court from lower sideline, 'UCLA BRUINS' centre logo, 'WOODEN COURT' sideline lettering, blue lanes, centre-hung board."},
+            {"file": "data/raw/interiors/pauley/img/nr_3.jpg (UCLA Magazine 'Dancers @ Center Court')", "licence": "UCLA Newsroom press image (rights not stated; reference only)", "author": "Michal Czerwonka", "whatItShows": "Centre-court logo close up, light maple, black bench chairs, lower bowl seating."},
+            {"file": "data/raw/interiors/pauley/img/c_lahacks.jpg (Commons: File:LA Hacks Spring 2014.jpg)", "licence": "CC BY-SA 3.0", "author": "Hadar Dor", "whatItShows": "Flat-floor configuration with tables; retractable lower seats stowed behind dark walls; stage screen at east/west end."}
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "South service tunnel",
+          "purpose": "Truck/service vehicle entry; backstage entrance for players, performers, broadcast staff.",
+          "connectsTo": ["Nell and John Wooden Court (arena floor)"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Only its existence and south-side location are documented.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Locker rooms (men's and women's basketball) with student lounges",
+          "purpose": "Team spaces; training, equipment and weight rooms also exist.",
+          "connectsTo": ["Nell and John Wooden Court (arena floor)"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "Eucalyptus wood ceiling (published).",
+          "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown",
+          "furniture": "3-ft-wide lockers with charging stations (published); lounge with TV/game console (published).",
+          "colours": [],
+          "notableFeatures": "No photos found; exact location within the building not documented.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "Arena bowl (lower 100 level and upper 200 level seating)",
+      "spaces": [
+        {
+          "name": "Arena bowl",
+          "purpose": "Spectator seating, 13,800 for basketball.",
+          "connectsTo": ["Nell and John Wooden Court (arena floor)", "Concourse"],
+          "approxSizeM": {"w": 95, "d": 80, "h": 20},
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Rectangular bowl with chamfered corners wrapping the court on all four sides: a steep continuous lower tier (partly retractable at floor level) and an upper tier set back behind a cross-aisle; straight steep stairs with metal handrails divide seating into wedges. Bowl width estimated by subtracting the published concourse widths from the ~128 x 110 m footprint.",
+          "ceiling": "Exposed dark-painted (near black/charcoal) steel space-frame/truss roof with deep diagonal members, catwalks and rigging grid; reads as a dark lattice above the lights. Original roof documented as a steel space frame.",
+          "floor": "Grey concrete risers and stairs.",
+          "walls": "Grey concrete/painted fascias; a dark band where the upper tier meets the roof carries a continuous LED ribbon board (blue/white graphics) ringing the arena, with a gold/yellow fascia strip just above/below it in the 2012-26 photos.",
+          "columnsArches": "No interior columns — clear-span roof (visual).",
+          "windows": "None visible into the bowl; small lit vomitory openings and glazed rooms at the top of the lower tier/corners (possibly club or suites areas—not verified).",
+          "lighting": "Ring of sports floodlights hung in the truss above the court; LED ribbon glow; full-dark mode with spotlights for intros.",
+          "furniture": "Individual upholstered/plastic seats with cup holders: lower bowl seats bright UCLA blue, upper sections darker navy blue; west-end backless bleachers for band and students; glass/metal balcony rails at upper cross-aisle.",
+          "colours": ["#2E6DB4", "#1E3463", "#8E8F8C", "#1A1C22", "#FFC72C", "#E6A817"],
+          "notableFeatures": "Four-sided centre-hung Daktronics video board topped by white 'EDWIN W PAULEY PAVILION' lettering (later 'presented by WESCOM'), blue side panels with 'UCLA BRUINS' script logos framed in yellow, a circular LED ring beneath. Championship banners and retired numbers hang from the roof trusses on both long sides.",
+          "photoRefs": [
+            {"file": "data/raw/interiors/pauley/img/c_2026_01.jpg (Commons: File:Pauley Pavilion Court at UCLA Basketball 2026 01.jpg)", "licence": "CC BY-SA 4.0", "author": "Luis Ochea", "whatItShows": "Corner view of full bowl, dark truss roof, row of gold championship banners (1964-1975, 1995, 2026 etc.), centre-hung board, LED ribbon."},
+            {"file": "data/raw/interiors/pauley/img/c_2026_02.jpg (Commons: ...2026 02.jpg)", "licence": "CC BY-SA 4.0", "author": "Luis Ochea", "whatItShows": "Sideline view from upper cross-aisle behind glass rail; banners row; full court and opposite stands with stairs."},
+            {"file": "data/raw/interiors/pauley/img/c_2026_03.jpg (Commons: ...2026 03.jpg)", "licence": "CC BY-SA 4.0", "author": "Luis Ochea", "whatItShows": "Blackout intro lighting, spotlit court, phone lights in stands."},
+            {"file": "data/raw/interiors/pauley/img/nr_opening_madness_hero.jpg (UCLA Magazine Jan 2013 hero)", "licence": "UCLA Newsroom press image (reference only)", "author": "Michal Czerwonka", "whatItShows": "Wide bowl from upper corner; blue seats, LED ribbon reading 'BRUINS BASKETBALL', retractable seat sections, band riser, banners."},
+            {"file": "data/raw/interiors/pauley/img/nr_2.jpg (UCLA Magazine 'Pauley Pavilion')", "licence": "UCLA Newsroom press image (reference only)", "author": "Michal Czerwonka", "whatItShows": "Close-up of centre-hung board: 'EDWIN W PAULEY PAVILION' crown lettering, blue/yellow side wings with UCLA Bruins script, circular ring, blue seats and steel stairs behind."},
+            {"file": "data/raw/interiors/pauley/img/nr_5.jpg (UCLA Magazine 2012 'The New Pauley Pavilion')", "licence": "UCLA Newsroom press image (reference only)", "author": "James Erin de Jauregui", "whatItShows": "Underside of scoreboard: steel frame, circular ring, dark roof trusses above."},
+            {"file": "data/raw/interiors/pauley/img/nr_4.jpg (UCLA Magazine 'Womens Basketball')", "licence": "UCLA Newsroom press image (reference only)", "author": "Michal Czerwonka", "whatItShows": "Courtside: LED fascia 'WELCOME TO PAULEY PAVILION', grey drape, white rails, exit sign."}
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Pavilion Club",
+          "purpose": "Donor/club lounge open before games and at halftime; only place alcohol is served.",
+          "connectsTo": ["Concourse", "Arena bowl"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown", "floor": "unknown", "walls": "unknown", "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Located below the concourse but above court level on the north side (published). No photo found.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Concourse (perimeter ring inside the 2012 terracotta-and-glass skin)",
+      "spaces": [
+        {
+          "name": "Concourse",
+          "purpose": "Circulation around the bowl; concessions (incl. Jamba Juice, California Pizza Kitchen), merchandise store, restrooms, 100 flat-screen TVs, 'Wooden Way' exhibit.",
+          "connectsTo": ["Arena bowl", "North main entrance (Wooden statue)", "Bruin Den entrance (northwest corner)", "Pavilion Club"],
+          "approxSizeM": {"w": 12.2, "d": null, "h": null},
+          "sizeBasis": "published",
+          "shape": "Ring around the bowl of unequal width: >40 ft (~12.2 m) north, 20 ft (~6.1 m) south and east, 9 ft (~2.7 m) west (published).",
+          "ceiling": "White-painted exposed steel with large diagonal braces (seen through the glazing and in an interior detail photo); blue perforated-metal panels with a lighter cloud/dot camouflage pattern appear in one interior photo (exact location unverified).",
+          "floor": "unknown (no clear photo).",
+          "walls": "Outer wall: tall glass curtain wall with white vertical fins between bands of beige terracotta panels (seen from outside). Inner wall: brushed-steel signage band with dimensional 'UCLA BRUINS' script logo over a bright golden-yellow wall, with large cut-steel letters (partial words visible) and etched glass — likely Wooden Way/store fit-out, unverified.",
+          "columnsArches": "White diagonal steel braces visible behind glazing.",
+          "windows": "Floor-to-roof glazed curtain wall sections on the facade.",
+          "lighting": "Linear fluorescent/LED strip lights along the signage band; daylight through glazing.",
+          "furniture": "unknown (concession counters and TVs documented but not photographed).",
+          "colours": ["#F2B53A", "#B9BCBF", "#FFFFFF", "#D8CBB8", "#3F7FC8", "#9FC3C4"],
+          "notableFeatures": "Wooden Way exhibit about John Wooden; Wooden statue at north front door.",
+          "photoRefs": [
+            {"file": "data/raw/interiors/pauley/img/nr_8.jpg (UCLA Magazine 2012 'Pauley Pavilion' mid)", "licence": "UCLA Newsroom press image (reference only)", "author": "James Erin de Jauregui", "whatItShows": "Interior signage band: steel 'UCLA BRUINS' logo, gold wall, cut-metal letters, strip light."},
+            {"file": "data/raw/interiors/pauley/img/nr_7.jpg (UCLA Magazine 'Wall Graphics')", "licence": "UCLA Newsroom press image (reference only)", "author": "James Erin de Jauregui", "whatItShows": "Blue perforated metal panels with cloud pattern under white steel bracing."},
+            {"file": "data/raw/interiors/pauley/img/nr_6.jpg (UCLA Magazine 'South Entrance')", "licence": "UCLA Newsroom press image (reference only)", "author": "James Erin de Jauregui", "whatItShows": "Exterior of south entrance: glass curtain wall with white fins flanked by terracotta panels; white diagonal braces visible inside."}
+          ],
+          "confidence": "medium"
+        }
+      ]
+    }
+  ],
+  "circulation": "Five main entrances (published); main front door faces north with the Wooden statue; Bruin Den student entrance at the NW corner; trucks/backstage via a south tunnel to the floor. Inside, a perimeter concourse (widest on the north, narrowest on the west) rings the bowl; spectators pass through vomitories and descend steep straight stairs into the lower bowl or climb to the upper tier; an upper cross-aisle with glass rails separates tiers (visual). Pavilion Club sits between concourse and court on the north side. Vertical relationship between concourse and bowl tiers is not documented: estimated that the concourse is at the level of the cross-aisle between lower and upper seating.",
+  "signatureMoments": [
+    "The four-sided centre-hung video board crowned with white 'EDWIN W PAULEY PAVILION' lettering, blue wings with yellow-trimmed 'UCLA BRUINS' scripts and a circular LED ring below",
+    "A row of gold-and-navy 'UCLA 1 ... NATIONAL CHAMPIONS' banners hanging from the dark roof trusses along both long sides, plus retired numbers",
+    "Light maple 'Nell and John Wooden Court' with UCLA-blue lanes and a blue-and-gold centre logo",
+    "A sea of UCLA-blue seats in the lower bowl, darker navy in the upper tier, cut by steep straight stairways",
+    "The continuous LED ribbon board ringing the bowl under a gold fascia band",
+    "Exposed dark steel space-frame roof with hanging floodlight clusters",
+    "Band and students on backless bleachers at the west end",
+    "Bright, wide north concourse with gold walls, brushed-steel UCLA signage and the Wooden statue at the north front door"
+  ],
+  "unknowns": [
+    "No interior photos of the concourse floor, concessions, Wooden Way exhibit, Pavilion Club, locker rooms or the south tunnel were found; descriptions of those are from text only.",
+    "Exact court/floor and bowl dimensions not published in reachable sources; court size assumes NCAA standard 94x50 ft; bowl size estimated from footprint minus published concourse widths.",
+    "Roof clear span and height not found (AISC 1967 'UCLA's Steel Space Frame' PDF on aisc.org not on the reachable host list; not fetched).",
+    "uclabruins.com official facility page and the old New Pauley FAQ (web.archive.org) were unreachable (connection refused by proxy).",
+    "Commons rate-limited heavily (HTTP 429) during research; only the Pauley Pavilion category and one search were queried; subcategory 'Arizona Wildcats at UCLA Bruin's men's basketball (February 26, 2011)' (pre-renovation) not examined. File:Mighty Bruins.jpg not downloaded.",
+    "Number of levels/tiers inside (OSM says 5 levels) and which level the concourse is on are not documented.",
+    "Banner colours: Wikipedia says men's banners are blue with gold lettering and women's gold with blue lettering, but in the 2026 photos the banners read as gold fields with navy lettering blocks under arena lighting; one banner reads '2026' (sport not verified).",
+    "Orientation of ucla.json local axes (which of x/y is north) not verified; seating sides (north press, south students) cannot yet be mapped to footprint coordinates with certainty.",
+    "No registrar classrooms in classrooms.json reference Pauley."
+  ]
+}

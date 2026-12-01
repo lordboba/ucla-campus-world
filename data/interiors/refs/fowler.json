@@ -1,0 +1,544 @@
+{
+ "building": "Fowler Museum at UCLA",
+ "key": "fowler",
+ "osmId": "relation/6287586",
+ "code": "FOWLER",
+ "worldBuilding": {
+  "id": "relation/6287586",
+  "name": "Fowler Museum",
+  "levels": 4,
+  "heightM": 16.8,
+  "footprintBBoxM": {
+   "x": [
+    40.3,
+    101.3
+   ],
+   "z": [
+    -247.6,
+    -184.6
+   ],
+   "w": 61.0,
+   "d": 63.0
+  },
+  "footprintAreaM2": 3027,
+  "courtyardHoleM": {
+   "x": [
+    70.3,
+    82.5
+   ],
+   "z": [
+    -219.8,
+    -207.6
+   ],
+   "w": 12.2,
+   "d": 12.2
+  },
+  "entrance": [
+   57.4,
+   -204.6
+  ],
+  "note": "From client/public/world/ucla.json (OSM-derived; x east, z appears to increase southward). The 12.2 m square hole is taken to be the inner (Davis) courtyard - an inference from the photo, not a published figure."
+ },
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Fowler_Museum_at_UCLA",
+   "title": "Fowler Museum at UCLA - Wikipedia",
+   "usedFor": "history, 1992 opening, architects Arnold C. Savrann and John Carl Warnecke, $22M cost, two permanent exhibitions plus four temporary galleries, Cotsen Institute on bottom floor, location next to Royce and Kaufman"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/magazine/fowler-museum-director-marla-berns",
+   "title": "Beautiful Connections (UCLA Magazine, July 1, 2002)",
+   "usedFor": "galleries arrayed around a garden courtyard; 2001 $2.3M renovation with new entrance, six new galleries and 20,000 sq ft plaza"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/eight-things-you-might-not-know-about-uclas-cotsen-institute-of-archaeology",
+   "title": "Eight things you might not know about UCLA's Cotsen Institute of Archaeology (UCLA Newsroom)",
+   "usedFor": "Cotsen offices, classrooms and 18 labs under the Fowler; 'Fowler Museum, A Level'; Lenart Auditorium is in the Fowler"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/from-desk-drawer-to-top-drawer-245282",
+   "title": "From desk drawer to top-drawer: the Cotsen turns 40 (UCLA Newsroom)",
+   "usedFor": "Cotsen occupies the building's 'labyrinthine basement'; Lenart Auditorium in the Fowler Building; gives 1990 as opening year (conflicts with Wikipedia)"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/dolores-huerta-delivers-sixth-annual-winston-c-doby-lecture-at-ucla",
+   "title": "Labor activist Dolores Huerta fires up crowd at UCLA (UCLA Newsroom)",
+   "usedFor": "Lenart Auditorium is the Fowler Museum's lecture venue"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/releases/condoleezza-rice-on-democracy-243857",
+   "title": "Condoleezza Rice speaks on democracy and revolutions (UCLA Newsroom)",
+   "usedFor": "Lenart Auditorium in the Fowler Museum used as overflow venue for a live stream"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/search?q=Fowler+Museum+courtyard",
+   "title": "UCLA Newsroom search results: 'Fowler Museum courtyard'",
+   "usedFor": "listing snippet: May 30 (2018) concert 'held in the Fowler Museum's Davis Courtyard'; tai chi followed by tea in the courtyard"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/what-ucla-did-during-summer-vacation-at-night",
+   "title": "What UCLA did (at night) on its summer vacation (UCLA Newsroom)",
+   "usedFor": "photo caption: textile artworks hung on gallery walls at 'Textiles as Monument' opening (photo not downloaded)"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/fowler-a103b",
+   "title": "Fowler A103B | UCLA DTS",
+   "usedFor": "capacity 320, fixed seating, projection, BruinCast; room photo"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/fowler-a139",
+   "title": "Fowler A139 | UCLA DTS",
+   "usedFor": "capacity 104, fixed furniture, ceiling microphone; room photo"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Fowler_Museum_at_UCLA",
+   "title": "Wikimedia Commons category: Fowler Museum at UCLA",
+   "usedFor": "list of building photos (courtyard, front, SW view, Janss view, construction)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Fowler_courtyard.jpg",
+   "title": "File:Fowler courtyard.jpg",
+   "usedFor": "courtyard description"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Fowler_front.jpg",
+   "title": "File:Fowler front.jpg",
+   "usedFor": "entrance description"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Fowler.JPG",
+   "title": "File:Fowler.JPG",
+   "usedFor": "exterior massing / tower"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Fowler_Museum_UCLA.JPG",
+   "title": "File:Fowler Museum UCLA.JPG",
+   "usedFor": "setting north of Janss Steps (file description)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Fowler_Museum_Construction_stg2.jpg",
+   "title": "File:Fowler Museum Construction stg2.jpg",
+   "usedFor": "construction excavation showing the building is sunk deep into the slope (deep basement)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Collections_of_the_Fowler_Museum_at_UCLA",
+   "title": "Wikimedia Commons category: Collections of the Fowler Museum at UCLA",
+   "usedFor": "2018 gallery photos by Daderot (wall/plinth colours, display methods)"
+  },
+  {
+   "url": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch",
+   "title": "UCLA Registrar classroom grid (via project file client/public/world/classrooms.json; not fetched by this agent)",
+   "usedFor": "registrar room list for building code FOWLER: 0DR, 1459, 2329A, 2450, A103B, A139, A163, A222, A312, A322, A410, A419"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Opened September 30, 1992 as the Fowler Museum of Cultural History; renamed Fowler Museum at UCLA in 2006.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Fowler_Museum_at_UCLA"
+  },
+  {
+   "claim": "The $22-million building was designed by architects Arnold C. Savrann and John Carl Warnecke.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Fowler_Museum_at_UCLA"
+  },
+  {
+   "claim": "The museum has two permanent exhibitions ('Intersections: World Arts, Local Lives' and 'Reflecting Culture: The Francis E. Fowler, Jr. Collection of Silver') and four other galleries for temporary exhibitions.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Fowler_Museum_at_UCLA"
+  },
+  {
+   "claim": "The museum is in the northern part of the campus adjacent to Royce Hall and Glorya Kaufman Hall; the UCLA Cotsen Institute of Archaeology is housed in the bottom floor.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Fowler_Museum_at_UCLA"
+  },
+  {
+   "claim": "The galleries are arrayed around a serene garden courtyard.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/fowler-museum-director-marla-berns"
+  },
+  {
+   "claim": "A $2.3-million renovation of the exhibition space completed in 2001 gave the museum a new entrance, six new galleries and an adjoining 20,000-square-foot plaza.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/fowler-museum-director-marla-berns"
+  },
+  {
+   "claim": "The Cotsen Institute's offices, classrooms and 18 labs are located beneath the Fowler Museum; its open house is held at 'Fowler Museum, A Level'.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/eight-things-you-might-not-know-about-uclas-cotsen-institute-of-archaeology"
+  },
+  {
+   "claim": "The Cotsen Institute has occupied the building's 'labyrinthine basement' since the museum opened (this source says 1990).",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/from-desk-drawer-to-top-drawer-245282"
+  },
+  {
+   "claim": "Lenart Auditorium is in the Fowler Museum and is used for lectures (e.g. Dolores Huerta's 2019 Doby lecture; Cotsen lectures).",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/dolores-huerta-delivers-sixth-annual-winston-c-doby-lecture-at-ucla"
+  },
+  {
+   "claim": "Lenart Auditorium served as an overflow venue for a live-streamed lecture.",
+   "sourceUrl": "https://newsroom.ucla.edu/releases/condoleezza-rice-on-democracy-243857"
+  },
+  {
+   "claim": "The courtyard is called the Davis Courtyard and hosts concerts (e.g. a 2018 Thelonious Monk ensemble concert).",
+   "sourceUrl": "https://newsroom.ucla.edu/search?q=Fowler+Museum+courtyard"
+  },
+  {
+   "claim": "Room Fowler A103B has capacity 320 with fixed seating, video projection and BruinCast video recording.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/fowler-a103b"
+  },
+  {
+   "claim": "Room Fowler A139 has capacity 104 with fixed furniture and a ceiling microphone system.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/fowler-a139"
+  },
+  {
+   "claim": "The museum sits north of the Janss Steps.",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fowler_Museum_UCLA.JPG"
+  }
+ ],
+ "floors": [
+  {
+   "level": 0,
+   "label": "A Level (basement / lowest level): Cotsen Institute and lecture rooms",
+   "spaces": [
+    {
+     "name": "Lenart Auditorium (believed to be registrar room A103B)",
+     "purpose": "Lecture hall for museum and campus talks; general-assignment auditorium",
+     "connectsTo": [
+      "A Level corridors",
+      "Cotsen Institute labs"
+     ],
+     "approxSizeM": {
+      "w": 18,
+      "d": 22,
+      "h": 5
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular hall; seating in two banks separated by an aisle, facing a low raised stage across the front wall (DTS photo). Floor looks only gently raked.",
+     "ceiling": "Flat white suspended ceiling with fluorescent troffer panels and a stepped soffit along the sides; recessed downlights.",
+     "floor": "Grey carpet in the aisle.",
+     "walls": "Light beige walls with a dark-wood dado rail / wainscot; tall pale acoustic panels on the side wall.",
+     "columnsArches": "None visible.",
+     "windows": "None visible (interior/below-grade room).",
+     "lighting": "Fluorescent troffers plus downlights.",
+     "furniture": "About 320 fixed upholstered theatre seats with black backs and orange/rust seat cushions; dark wood lectern at stage left; wide projection screen centred on the front wall; small steps up to the stage.",
+     "colours": [
+      "#1f1f22",
+      "#c8602a",
+      "#e6dccb",
+      "#6b4428",
+      "#8d8a85",
+      "#f4f2ec"
+     ],
+     "notableFeatures": "Name and use as lecture hall are published; that it is room A103B (the only 320-seat auditorium the registrar lists in FOWLER, on level 0) is an inference, not stated by any source fetched.",
+     "photoRefs": [
+      {
+       "file": "https://dts.ucla.edu/sites/default/files/Fowler-A103B.jpeg",
+       "licence": "unknown (UCLA DTS website photo; not openly licensed)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "Room A103B from the back: two banks of upholstered theatre seats, side aisle, low stage, wide projection screen"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Classroom A139",
+     "purpose": "General-assignment classroom (104 seats)",
+     "connectsTo": [
+      "A Level corridors"
+     ],
+     "approxSizeM": {
+      "w": 13,
+      "d": 12,
+      "h": 3.2
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular, flat floor.",
+     "ceiling": "White acoustic tile with fluorescent troffers.",
+     "floor": "Light grey-beige resilient flooring.",
+     "walls": "Beige/off-white with a dark wood chair rail.",
+     "columnsArches": "None visible.",
+     "windows": "None visible.",
+     "lighting": "Fluorescent troffers.",
+     "furniture": "Rows of beige fixed seats; long grey-topped tables with black chairs; two projection screens and a whiteboard at front; wood lectern/media cabinet.",
+     "colours": [
+      "#d9cfbf",
+      "#6f7277",
+      "#2a2a30",
+      "#ece8df",
+      "#6b4428"
+     ],
+     "notableFeatures": "",
+     "photoRefs": [
+      {
+       "file": "https://dts.ucla.edu/sites/default/files/Fowler-A139.jpeg",
+       "licence": "unknown (UCLA DTS website photo; not openly licensed)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "Room A139 from the back: rows of beige fixed seats, long grey tables, two screens, lectern"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Cotsen Institute of Archaeology offices and labs",
+     "purpose": "Archaeology offices, classrooms and 18 research labs (e.g. Andean, Egyptian, human origins, zooarchaeology)",
+     "connectsTo": [
+      "Lenart Auditorium",
+      "Cotsen Institute entrance (exterior plaque on tower)"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "Described as a 'labyrinthine basement'; layout not documented.",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "unknown",
+     "windows": "unknown",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "Registrar lists A-level rooms A163, A222, A312, A322, A410, A419 (purposes unknown).",
+     "photoRefs": [],
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "label": "Museum entry level (galleries around the courtyard)",
+   "spaces": [
+    {
+     "name": "Main entrance",
+     "purpose": "Public entry to the museum",
+     "connectsTo": [
+      "entrance plaza (20,000 sq ft plaza added 2001)",
+      "galleries",
+      "Davis Courtyard"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Exterior: tall round-arched opening set in a cast-stone frame, with an oculus window above and the carved lettering 'FOWLER MUSEUM OF CULTURAL HISTORY'. Interior lobby not documented.",
+     "ceiling": "unknown (interior)",
+     "floor": "Approach paved in buff concrete with red-brick bands.",
+     "walls": "Red brick with cast-stone trim, quoins and string courses.",
+     "columnsArches": "Round arch over door; arched twin openings in the adjacent tower.",
+     "windows": "Circular oculus over the entrance.",
+     "lighting": "unknown",
+     "furniture": "Dark green metal-framed glass double doors.",
+     "colours": [
+      "#a85a44",
+      "#e3d6bf",
+      "#3f5148",
+      "#a0402c",
+      "#2a9fd8"
+     ],
+     "notableFeatures": "Brick campanile-like tower with red clay tile hip roof and paired arched openings, hung with a 'Fowler Museum at UCLA' banner; separate 'Cotsen Institute of Archaeology' stone plaque. The lettering still read 'of Cultural History' in the 2014 photo.",
+     "photoRefs": [
+      {
+       "file": "File:Fowler front.jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "Caterpillar84",
+       "whatItShows": "Exterior (2014): arched main entrance under 'FOWLER MUSEUM OF CULTURAL HISTORY' lettering and oculus, bell-tower with banner, Cotsen Institute plaque"
+      },
+      {
+       "file": "File:Fowler.JPG",
+       "licence": "CC BY-SA 3.0",
+       "author": "Fuzzy901",
+       "whatItShows": "Exterior from south-west (2008): tower, cast-stone quoins, ivy-covered lower storey, upper terrace with glazing"
+      },
+      {
+       "file": "File:Fowler Museum UCLA.JPG",
+       "licence": "CC BY-SA 3.0",
+       "author": "Josh Lee (Polk540)",
+       "whatItShows": "Exterior seen from the Janss Steps lawn (2011)"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Davis Courtyard (inner courtyard)",
+     "purpose": "Open-air garden courtyard the galleries are arranged around; used for concerts, tai chi and tea",
+     "connectsTo": [
+      "galleries (glazed double doors on several sides)"
+     ],
+     "approxSizeM": {
+      "w": 12.2,
+      "d": 12.2,
+      "h": 9.5
+     },
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "Square open court, open to the sky; width/depth from the 12.2 m square hole in the OSM footprint, height estimated from the photo (two storeys).",
+     "ceiling": "Open sky.",
+     "floor": "Salmon/terracotta-pink square pavers with a darker red stone band forming a square-and-diamond border around the fountain; small round bronze drain grates.",
+     "walls": "Red-brown brick with varied tones in running bond; cream cast-stone sills, string course and arch surrounds; red clay tile roof edge visible at the top corner.",
+     "columnsArches": "Ground storey: arcade of round arches in cast-stone surrounds, each filled with glazing or dark green glass double doors. Upper storey: large round-arched windows in cast-stone frames.",
+     "windows": "Dark reflective glass in all arches, upper and lower.",
+     "lighting": "Daylight; small wall-mounted lamp/camera fixtures.",
+     "furniture": "Central fountain: wide low basin (square with stepped/notched corners) in cream cast stone, lined with turquoise tile, with a single bowl on a green-patinated pedestal in the middle. Large cream round planters with kentia-type palms; a raised brick planter with a broad umbrella tree (schefflera-like); smaller potted plants.",
+     "colours": [
+      "#a85a44",
+      "#c9775f",
+      "#e3d6bf",
+      "#d9a48f",
+      "#b5574a",
+      "#3fc1c0",
+      "#6f8f5e",
+      "#3f5148",
+      "#e8d8bf"
+     ],
+     "notableFeatures": "The fountain and the two tiers of arches are the defining image. A dedication plaque is set on the planter behind the fountain (text not legible at this resolution).",
+     "photoRefs": [
+      {
+       "file": "File:Fowler courtyard.jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "Caterpillar84",
+       "whatItShows": "Inner courtyard (photo 2025-07-30): fountain, two-storey arcaded brick walls, potted palms, umbrella tree"
+      }
+     ],
+     "confidence": "high"
+    },
+    {
+     "name": "Exhibition galleries (two permanent + four temporary)",
+     "purpose": "Permanent exhibitions 'Intersections: World Arts, Local Lives' and 'Reflecting Culture' (silver), plus four galleries for changing exhibitions",
+     "connectsTo": [
+      "Davis Courtyard",
+      "Main entrance"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Gallery rooms arranged around the courtyard; individual plans and sizes not found.",
+     "ceiling": "Dark/black above the displays in the 2018 photos (spotlit, low ambient light); exact form unknown.",
+     "floor": "unknown",
+     "walls": "Painted in strong exhibition-specific colours in 2018 photos: teal, saturated red, pale blue-grey, plum; changing exhibitions repaint.",
+     "columnsArches": "unknown",
+     "windows": "None visible in gallery photos.",
+     "lighting": "Directional track/spot lighting with hard shadows on walls.",
+     "furniture": "Stepped painted plinths in the wall colour (teal), boldly coloured plinths (orange, yellow), thin black metal stands and wire mounts for puppets and masks, glass vitrines with coloured liners.",
+     "colours": [
+      "#2f8f93",
+      "#b3161c",
+      "#b9c8cc",
+      "#e2701c",
+      "#f0dc7a",
+      "#7a3d55",
+      "#1b1b1b"
+     ],
+     "notableFeatures": "Objects visible in 2018 photos include a Chokwe chair, an Elema eharo mask, Javanese wayang golek puppets (Hanuman) and Japanese ema plaques; which gallery each was in is not recorded.",
+     "photoRefs": [
+      {
+       "file": "File:Chair, Chokwe peoples, Democratic Republic of the Congo, 1800s, wood, leather, brass - Fowler Museum - University of California, Los Angeles - DSC02355.jpg",
+       "licence": "Public domain",
+       "author": "Daderot",
+       "whatItShows": "Gallery display: object on stepped teal-painted plinths against matching teal wall, dark ceiling area"
+      },
+      {
+       "file": "File:Eharo mask, 1 of 2, Elema peoples, Papuan Gulf, Gulf Province, Papua New Guinea, early 1900s, bark cloth, bamboo, wood, plant fiber, pigment - Fowler Museum - University of California, Los Angeles - DSC02425.jpg",
+       "licence": "Public domain",
+       "author": "Daderot",
+       "whatItShows": "Gallery display: pale blue-grey wall, bright orange and yellow plinths, thin black metal stand, spotlight shadows"
+      },
+      {
+       "file": "File:Hanuman, rod puppet (wayang golek), West Java, Indonesia, early to mid 1900s, wood, cloth - Fowler Museum - University of California, Los Angeles - DSC02430.jpg",
+       "licence": "Public domain",
+       "author": "Daderot",
+       "whatItShows": "Gallery display: puppets on wire mounts against saturated red wall, warm spotlighting"
+      },
+      {
+       "file": "File:Ema (votive plaque), Japan, 1935, wood, paint - Fowler Museum - University of California, Los Angeles - DSC02493.jpg",
+       "licence": "Public domain",
+       "author": "Daderot",
+       "whatItShows": "Case display: plaque on plum/maroon case liner, black back"
+      }
+     ],
+     "confidence": "low"
+    },
+    {
+     "name": "Silver gallery (Reflecting Culture: The Francis E. Fowler, Jr. Collection of Silver)",
+     "purpose": "Permanent exhibition of European and American silver (16th-19th c.)",
+     "connectsTo": [
+      "other galleries"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-photo",
+     "shape": "unknown",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "unknown",
+     "windows": "none visible",
+     "lighting": "Case lighting giving bright highlights on silver.",
+     "furniture": "Glass cases with deep green malachite-like faux-finish interiors (photographed 2018).",
+     "colours": [
+      "#1f5a44",
+      "#2e7356",
+      "#c9cccf",
+      "#f2f2f0"
+     ],
+     "notableFeatures": "That the green cases belong to this exhibition is inferred from the silver objects shown; not confirmed by a source.",
+     "photoRefs": [
+      {
+       "file": "File:Epergne, Daniel Smith and Robert Sharp, London, 1763-1764, silver - Fowler Museum - University of California, Los Angeles - DSC02587.jpg",
+       "licence": "Public domain",
+       "author": "Daderot",
+       "whatItShows": "Silver display case: deep green malachite-like faux-finish case interior with white panel; silver epergne"
+      }
+     ],
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "label": "Upper level",
+   "spaces": [
+    {
+     "name": "Upper level (rooms 2329A, 2450 per registrar)",
+     "purpose": "unknown (likely offices/galleries; not documented)",
+     "connectsTo": [],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "Upper storey has large round-arched windows overlooking the courtyard (courtyard photo); exterior shows a recessed glazed terrace/balcony on the upper floor (SW photo).",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "unknown",
+     "windows": "Round-arched windows onto the courtyard.",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "",
+     "photoRefs": [
+      {
+       "file": "File:Fowler courtyard.jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "Caterpillar84",
+       "whatItShows": "Inner courtyard (photo 2025-07-30): fountain, two-storey arcaded brick walls, potted palms, umbrella tree"
+      },
+      {
+       "file": "File:Fowler.JPG",
+       "licence": "CC BY-SA 3.0",
+       "author": "Fuzzy901",
+       "whatItShows": "Exterior from south-west (2008): tower, cast-stone quoins, ivy-covered lower storey, upper terrace with glazing"
+      }
+     ],
+     "confidence": "low"
+    }
+   ]
+  }
+ ],
+ "circulation": "Visitors enter through the arched main entrance (next to the tower) from the plaza on the Royce Hall/Janss Steps side; the galleries ring the open Davis Courtyard, whose glass double doors open onto it from the gallery arcade. The Cotsen Institute and lecture rooms, including Lenart Auditorium, are on the A Level below, reached by stairs and lifts that are not documented. The building is cut deep into the hillside (construction photo), so the A Level is below grade on the uphill side. No floor plan, stair or elevator positions, or lobby layout were found.",
+ "signatureMoments": [
+  "Arched entrance under carved 'FOWLER MUSEUM OF CULTURAL HISTORY' lettering with an oculus window above, next to a brick bell-tower carrying a blue Fowler banner",
+  "The Davis Courtyard: a square open court with a cream stone fountain basin lined in turquoise tile, with a single green bowl in the middle",
+  "Two storeys of round brick-and-cast-stone arches around the courtyard, dark glass in every arch",
+  "Palms in big cream planters and a sprawling umbrella tree in the courtyard",
+  "Dim galleries with walls in saturated colours (teal, red, blue-grey) and spotlit objects on coloured plinths",
+  "Silver gallery cases with deep green malachite-like interiors",
+  "Lenart Auditorium: rows of black seats with orange cushions facing a big screen"
+ ],
+ "unknowns": [
+  "No floor plan, gallery names/numbers, gallery dimensions, or lobby/stair/elevator layout found; fowler.ucla.edu and fowler.arts.ucla.edu are blocked by the proxy (403).",
+  "No interior photos of the lobby, museum store, stairs or wide gallery views on Commons; Commons gallery photos are 2018 object close-ups that show only wall/plinth colours.",
+  "Identity of Lenart Auditorium with registrar room A103B is inferred (320-seat auditorium on A level), not confirmed; Lenart's exact level and capacity not published in fetched sources.",
+  "Opening date conflict: Wikipedia says the museum opened September 30, 1992; the Cotsen 40th-anniversary story says 1990.",
+  "Purposes of registrar rooms 0DR, 1459, 2329A, 2450, A163, A222, A312, A322, A410, A419 unknown.",
+  "Mapping of OSM levels (4) to museum levels (A, 1, 2...) is uncertain; registrar floor 0 = 'A' rooms is the only link.",
+  "Courtyard dedication plaque text not legible; whether 'Davis Courtyard' is the inner fountain court is inferred (it is the only courtyard documented).",
+  "Gallery wall colours change per exhibition; 2018 colours are not current.",
+  "Wikipedia-cited sources on other hosts (magazine.ucla.edu, alumni.ucla.edu, web.archive.org, latimes.com, dailybruin.com) not reachable; Commons API rate-limited (429) part way, so some thumbnails were not downloaded.",
+  "Location of the 2001 'new entrance' and 20,000 sq ft plaza relative to the footprint not determined."
+ ]
+}

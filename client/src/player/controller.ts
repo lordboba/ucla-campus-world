@@ -78,6 +78,8 @@ export class PlayerController {
    * traversal feature outdoors; null elsewhere.
    */
   cameraOcclusion: ((tx: number, ty: number, tz: number, dx: number, dy: number, dz: number, len: number) => number) | null = null;
+  /** The own avatar is hidden while the camera boom is squeezed shorter than this (m). Scenes with tight rooms may raise it (signature interiors: 1.5) and must restore it. */
+  avatarHideDist = 1.0;
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
   canMove = true;
   speed = 0;
@@ -298,7 +300,7 @@ export class PlayerController {
     const floor = this.groundProbe ? Math.max(this.groundProbe(cx, cz, this.position.y) + 0.35, Math.min(this.groundY, this.position.y) - 40) : this.groundY + 0.25;
     this.camera.position.set(cx, Math.max(floor, t.y + sp * d), cz);
     this.camera.lookAt(t);
-    this.avatar.group.visible = d > 1.0; // do not look through our own head when squeezed against a wall
+    this.avatar.group.visible = d > this.avatarHideDist; // do not look through our own head when squeezed against a wall
   }
 
   /** Back to the plain orbit camera (the built-in walker is moving the player). */

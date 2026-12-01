@@ -1,0 +1,687 @@
+{
+  "building": "UCLA Anderson School of Management complex (John E. Anderson Graduate School of Management): Gold Hall, Cornell Hall, Entrepreneurs Hall, Mullin Management Commons, Eugene and Maxine Rosenfeld Management Library, Collins Center for Executive Education, Marion Anderson Hall, around a central courtyard",
+  "key": "anderson",
+  "osmId": "way/184446757",
+  "osmIdNote": "No single footprint exists for the complex. client/public/world/ucla.json pieces: Gold Hall way/184446757 (code GOLD, chosen as primary: the anchor building, 3 of the 4 courtyard buildings meet it), Cornell Hall way/184488678 (CORNELL), Mullin Management Commons way/184488681, Entrepreneurs Hall way/185081403 (ENTRPNR), Collins Executive Education Center way/422876536 (COLLINS), Rosenfeld Library way/854806689 (ROSNFLD), plus unnamed slivers way/1152240365, way/1152240367, way/1152741100 that sit inside/against Entrepreneurs/Cornell. Marion Anderson Hall has NO named footprint: Wikidata Q105653401's coordinate (34.07398,-118.44291 -> local x~100.5, y~-329.4) falls inside both 'Parking 5' way/30724960 and the unnamed 4-vertex rectangle way/1067733260 (x 71.9..121.6, y -353.3..-316.4, ~50 x 37 m); way/1067733260 is the likely Marion Anderson Hall footprint (inference, consistent with 'removing part of Lot 5'). classrooms.json currently maps ANDERSON rooms to Parking 5 (way/30724960). Wikidata Q2197052 (the school) carries OSM way 184488683, which is not present in ucla.json.",
+  "footprintNote": "World coords: x east, y = -north (metres from 34.071,-118.444). The four courtyard buildings: Gold (SW, x -7..29, y -310..-274), Entrepreneurs (SE, x 26..90, y -310..-274), Mullin (NW, x 1..29, y -352..-316), Cornell (NE, x 36..72, y -350..-307). The unbuilt core between them, roughly x 1..48, y -325..-297, is the courtyard (concave curves on Gold's NE corner, Cornell's SW and Entrepreneurs' N edge). Rosenfeld Library is the northernmost block (x 27..72, y -389..-359); Collins stands apart to the west (x -58..-25, y -297..-262), a curved drum. OSM heights 10-15 m / 3-4 levels (Collins 25 m / 7 levels) are OSM tags, unverified.",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_Anderson_School_of_Management&redirects=1",
+      "title": "Wikipedia: UCLA Anderson School of Management (plain-text extract)",
+      "usedFor": "six-building 285,000 sq ft complex by Henry N. Cobb (Pei Cobb Freed) with Leidenfrost/Horowitz, $75M, opened 1995; four main buildings Mullin/Cornell/Entrepreneurs/Gold form an inner circle; Collins connected to Gold; Marion Anderson Hall opened 12 Feb 2020, 64,000 sq ft, ~$80M, Gensler interiors + Pei Cobb Freed exterior, four floors, LEED Platinum, main entrance to the complex"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=parse&page=UCLA_Anderson_School_of_Management&prop=wikitext|externallinks&format=json&redirects=1",
+      "title": "Wikipedia: UCLA Anderson School of Management (wikitext + external links)",
+      "usedFor": "citations behind the campus section (anderson.ucla.edu, gensler.com, blogs.anderson.ucla.edu - all off the reachable host list)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture",
+      "title": "UCLA Magazine: A Village on Campus: The Anderson School Complex (Mary Daily, 15 Sep 2021)",
+      "usedFor": "Cobb's 'village' plan: four buildings around a courtyard likened to a town square, five-storey limit with top two floors set back, three of four entrances open onto 60-ft atria; staircase up from the courtyard to a fifth building, Wells Fargo Court and a brick tower with a light slot; indoor circulation through Cornell/Gold/Entrepreneurs/Mullin/Rosenfeld; library 'final surprise' enormous window; Collins nearer Sunset; brick from the original quarry matching Powell/Royce; Marion Anderson Hall on north side replacing part of Lot 5, opened 2020; two images"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/hidden-gems-at-ucla",
+      "title": "UCLA Magazine: Hidden Gems (1 Apr 2020)",
+      "usedFor": "Rosenfeld Library art: Alexander Calder tapestry #6 (Turquoise, 1976), works by Robert Weingarten, Lita Albuquerque, Jane Gottlieb; nearby square floor tiles representing the Pythagorean theorem"
+    },
+    {
+      "url": "https://www.library.ucla.edu/visit/locations/eugene-and-maxine-rosenfeld-management-library/",
+      "title": "UCLA Library: Eugene and Maxine Rosenfeld Management Library",
+      "usedFor": "library occupies the entire E-Building of the Anderson complex; main entrance on the west side of Parking Structure 5; address E-201; 'comfortable and light-filled' study spaces, computers, ADA stations, print/copy/scan, research help"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "title": "UCLA Magazine: UCLA building name origins",
+      "usedFor": "Cornell Hall constructed 1995 (Clark and B.J. Cornell); Leon and Toby Gold Hall; Korn Convocation Hall named for Lester and Carolbeth Korn; Mullin Management Commons (Peter Mullin); Collins Center (James A. Collins)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ucla-campus-building-inscriptions",
+      "title": "UCLA Magazine: campus building inscriptions",
+      "usedFor": "'May La Force Be With You' inscription on one of the courtyard columns (1995), honouring Dean Clayburn La Force"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/chairman-of-blackrock-shares-his-views-on-world-s-largest-economies",
+      "title": "UCLA Newsroom: Chairman of BlackRock shares his views... (11 Mar 2016)",
+      "usedFor": "Korn Convocation Hall used for a large public speaker event (audience) - confirms it exists and is an auditorium-type venue"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/eugene-rosenfeld-real-estate-entrepreneur-and-philanthropist",
+      "title": "UCLA Newsroom: In memoriam Eugene Rosenfeld (9 Oct 2024)",
+      "usedFor": "library naming: Eugene and Maxine Rosenfeld Management Library, gift in late 1980s for the complex completed 1995"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/marion-anderson-donates-100-million-to-ucla-anderson-school-of-management",
+      "title": "UCLA Newsroom: Marion Anderson donates $100 million (13 May 2015)",
+      "usedFor": "$40M seed for a new building with technology-enhanced classrooms, spaces connecting students with faculty and alumni, research centers and faculty"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/mba-business-management-anderson-technology",
+      "title": "UCLA Magazine: Not Your Father's M.B.A. (1 Oct 2015)",
+      "usedFor": "entrepreneurship accelerator opening in Rosenfeld Library (fall 2015)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/james-collins-alumnus-food-industry-trailblazer-dedicated-donor",
+      "title": "UCLA Newsroom: James Collins in memoriam",
+      "usedFor": "Executive Education Center named for James A. Collins"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/latest-devices-technologies-highlighted-at-anderson-s-own-consumer-electronics-show",
+      "title": "UCLA Newsroom: Anderson's own Consumer Electronics Show (9 Jan 2015)",
+      "usedFor": "exhibits staged outside Gold Hall (courtyard used for events)"
+    },
+    {
+      "url": "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list",
+      "title": "UCLA Registrar: building list",
+      "usedFor": "building codes ANDERSON = Marion Anderson Hall, COLLINS, CORNELL, ENTRPNR, GOLD, ROSNFLD = Eugene and Maxine Rosenfeld Library"
+    },
+    {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q2197052&props=claims|labels&languages=en&format=json",
+      "title": "Wikidata Q2197052 (UCLA Anderson School of Management)",
+      "usedFor": "coordinate 34.073833,-118.443539; OSM way 184488683 (not in ucla.json)"
+    },
+    {
+      "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q105653401&props=claims|labels|descriptions&languages=en&format=json",
+      "title": "Wikidata Q105653401 (UCLA Marion Anderson Hall)",
+      "usedFor": "coordinate 34.07398,-118.44291 (used to locate footprint); 4 floors; 64,000 sq ft; cost $80M; address 110 Westwood Plaza"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Henry_N._Cobb&redirects=1",
+      "title": "Wikipedia: Henry N. Cobb",
+      "usedFor": "lists UCLA Anderson School of Management (1995) among Cobb's works"
+    },
+    {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:UCLA_Anderson_School_of_Management&cmlimit=500&format=json",
+      "title": "Commons: Category:UCLA Anderson School of Management (members)",
+      "usedFor": "photo inventory - only 7 files, 1 interior-adjacent (patio); no interior of Korn Hall, library or classrooms"
+    },
+    {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&prop=categories|imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1024&cllimit=50&format=json&titles=File:UCLA%20Anderson%20School%20of%20Management.jpg|File:UCLA%20Anderson%20School%20Collins%20Center.jpg|File:Anderson%20School%20of%20Management%20UCLA.jpg|File:Anderson%20School%20of%20Management,%202nd%20floor%20patio,%20empty,%20UCLA%20(September%202017).jpg|File:Anderson%20School.jpg|File:Rosenfeldlib.jpg",
+      "title": "Commons imageinfo/extmetadata for six Anderson files",
+      "usedFor": "licences, authors, dates"
+    },
+    {
+      "url": "https://commons.wikimedia.org/w/api.php?action=query&prop=categories|imageinfo&iiprop=url|size|extmetadata&iiurlwidth=1024&cllimit=50&format=json&titles=File:Atrium%20Marion%20Anderson%20Hall%20UCLA.jpg",
+      "title": "Commons imageinfo for File:Atrium Marion Anderson Hall UCLA.jpg",
+      "usedFor": "only true interior photo on Commons; CC BY-SA 4.0, Lesmc987, 2020-01-30"
+    },
+    {
+      "url": "client/public/world/ucla.json (local repo file)",
+      "title": "Repo world data",
+      "usedFor": "footprints and Building.ids (see osmIdNote/footprintNote)"
+    },
+    {
+      "url": "client/public/world/classrooms.json (local repo file; upstream https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch, not fetched by this agent)",
+      "title": "Repo classroom list",
+      "usedFor": "room numbers per building: Collins A201/A301/A416, Gold B117/B208X/B301/B308/B312/B313/B413, Entrepreneurs C301/C303/C314/C315, Cornell D301-D313/D414, Rosenfeld E214, Marion Anderson Hall G304/G305/G313/G419/G503; all generalAssignment=false (no DTS photos)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Complex of six buildings, 285,000 sq ft, designed by Henry N. Cobb of Pei Cobb Freed & Partners with executive architects Leidenfrost/Horowitz & Associates; cost $75 million; officially opened 1995.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_Anderson_School_of_Management&redirects=1"
+    },
+    {
+      "claim": "Four main buildings - Mullin, Cornell, Entrepreneurs and Gold - form an inner circle; the Collins building is connected to Gold.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_Anderson_School_of_Management&redirects=1"
+    },
+    {
+      "claim": "Cobb designed four buildings around a courtyard he likened to a town square, limited to five storeys with the top two floors set back.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "Entrances to three of the four courtyard buildings open onto 60-foot-tall atria that bring courtyard light inside.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "At the top of a staircase ascending from the courtyard are a fifth building, the Wells Fargo Court, and a brick tower with a slot where light peeps through.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "One can circulate through Cornell, Gold, Entrepreneurs, Mullin and Rosenfeld Library without stepping outside; the complex also provides a public route down from Lot 5 toward Bruin Walk.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "The library at the north end has an enormous window looking out to the landscape, which Cobb called a 'final surprise'.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "Cobb used brick and cast concrete matching Powell Library and Royce Hall, spending three years to find the original quarry, and windows meant to 'resonate' with theirs.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "The site was along Stone Canyon Creek and the buildings follow the uphill topography, starting at the creek and climbing.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "Collins Center for Executive Education sits closer to Sunset Boulevard.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "Marion Anderson Hall, the seventh building, was built on the north side on part of Lot 5 and opened in 2020.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture"
+    },
+    {
+      "claim": "Marion Anderson Hall opened 12 Feb 2020: 64,000 sq ft, about $80 million, donor-funded, interior architecture by Gensler, exterior by Pei Cobb Freed & Partners, four floors, LEED Platinum, serves as the main entrance to the complex.",
+      "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=UCLA_Anderson_School_of_Management&redirects=1"
+    },
+    {
+      "claim": "Marion Anderson Hall is at 110 Westwood Plaza; coordinate 34.07398,-118.44291.",
+      "sourceUrl": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q105653401&props=claims|labels|descriptions&languages=en&format=json"
+    },
+    {
+      "claim": "The new building was planned with technology-enhanced classrooms, spaces connecting students with faculty and alumni, research centres and faculty offices.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/marion-anderson-donates-100-million-to-ucla-anderson-school-of-management"
+    },
+    {
+      "claim": "The Rosenfeld Management Library occupies the entire E-Building of the complex; its main entrance is on the west side of Parking Structure 5; mailing address E-201.",
+      "sourceUrl": "https://www.library.ucla.edu/visit/locations/eugene-and-maxine-rosenfeld-management-library/"
+    },
+    {
+      "claim": "Rosenfeld Library study spaces are described as comfortable and light-filled, with computers and collections; ADA stations, print/copy/scan, research help.",
+      "sourceUrl": "https://www.library.ucla.edu/visit/locations/eugene-and-maxine-rosenfeld-management-library/"
+    },
+    {
+      "claim": "Rosenfeld Library displays an Alexander Calder tapestry, #6 (Turquoise, 1976), with works by Robert Weingarten, Lita Albuquerque and Jane Gottlieb; nearby square floor tiles represent the Pythagorean theorem.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/hidden-gems-at-ucla"
+    },
+    {
+      "claim": "An entrepreneurship accelerator opened in Rosenfeld Library in fall 2015.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/mba-business-management-anderson-technology"
+    },
+    {
+      "claim": "The library is named the Eugene and Maxine Rosenfeld Management Library after a late-1980s gift toward the complex completed in 1995.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/eugene-rosenfeld-real-estate-entrepreneur-and-philanthropist"
+    },
+    {
+      "claim": "Korn Convocation Hall is named for Lester Korn and Carolbeth Korn; it is the school's convocation hall.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins"
+    },
+    {
+      "claim": "Korn Convocation Hall hosted the Dean's Distinguished Speaker Series talk by Laurence Fink before an audience (March 2016).",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/chairman-of-blackrock-shares-his-views-on-world-s-largest-economies"
+    },
+    {
+      "claim": "Cornell Hall was constructed in 1995 and named for Clark and Barbara June (B.J.) Cornell.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins"
+    },
+    {
+      "claim": "A 1995 inscription 'May La Force Be With You' is on one of the courtyard columns, honouring Dean Clayburn La Force.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-campus-building-inscriptions"
+    },
+    {
+      "claim": "Registrar building codes: ANDERSON (Marion Anderson Hall), COLLINS, CORNELL, ENTRPNR, GOLD, ROSNFLD.",
+      "sourceUrl": "https://registrar.ucla.edu/faculty-staff/classrooms-and-scheduling/building-list"
+    }
+  ],
+  "floors": [
+    {
+      "level": 0,
+      "label": "Courtyard level (open-air heart of the original 1995 complex, ringed by Gold, Entrepreneurs, Cornell, Mullin)",
+      "spaces": [
+        {
+          "name": "Central courtyard ('town square')",
+          "purpose": "Outdoor hub; arcaded entrances into the surrounding halls; event space (exhibits staged outside Gold Hall per newsroom 2015)",
+          "connectsTo": [
+            "Gold Hall atrium",
+            "Entrepreneurs Hall entrance arcade",
+            "Cornell Hall entrance arcade",
+            "Mullin Management Commons",
+            "Staircase up to Wells Fargo Court"
+          ],
+          "approxSizeM": {
+            "w": 40,
+            "d": 28,
+            "h": null
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Irregular, roughly oval void bounded by concave curved facades (Cornell and Entrepreneurs curve around it); unbuilt area in ucla.json approx x 1..48, y -325..-297",
+          "ceiling": "Open sky; ground-floor arcades are covered by the building above",
+          "floor": "Pale grey concrete squares framed by red-brick soldier bands in a large grid (UCLA campus paving idiom); central oval lawn bed",
+          "walls": "Red brick with continuous horizontal cast-stone bands at every floor and between; top floor set back as glazed clerestory under a deep projecting metal eave; carved building names in the stone frieze over the arcades ('CLARK & BJ CORNELL HALL', 'ENTREPRENEURS HALL')",
+          "columnsArches": "Arcade of paired round brick columns with cast-stone capitals/rings and bases supporting a curved stone-banded lintel; no arches. One column bears the 'May La Force Be With You' inscription",
+          "windows": "Small punched square windows in the brick; continuous ribbon clerestory at top floor",
+          "lighting": "Daylight; wall sconces in the arcades",
+          "furniture": "Large spreading tree propped on wooden crutches in the lawn; potted trees in terracotta pots; benches in arcades; trash/recycling cans",
+          "colours": [
+            "#b5563d",
+            "#a54a35",
+            "#d8c8a8",
+            "#cfc8bc",
+            "#4f8a2f",
+            "#5b4a3a"
+          ],
+          "notableFeatures": "Concave arcade sweeping around a lawn; carved names on the frieze; the propped tree; checkerboard brick-and-concrete paving",
+          "photoRefs": [
+            {
+              "file": "File:Anderson School.jpg",
+              "licence": "CC BY-SA 2.0",
+              "author": "asianjournalusa (Flickr)",
+              "whatItShows": "Main courtyard (2007): curved facades of Cornell Hall ('CLARK & BJ CORNELL HALL' carved in the frieze) and Entrepreneurs Hall ('ENTREPRENEUR...'), ground-floor arcade of paired round brick columns with cast-stone capitals, a broad spreading tree propped on wooden crutches in a lawn bed, paving of pale concrete squares framed by red-brick bands. Local copy img_anderson_school.jpg"
+            },
+            {
+              "file": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/20218/613a843e2cfac2723123ed59_UC82+hail+01/UC82+hail+01_mid.jpg",
+              "licence": "All rights reserved - 'Courtesy of UCLA Anderson School of Management' via UCLA Newsroom; reference only, do not ship",
+              "author": "UCLA Anderson School of Management",
+              "whatItShows": "Courtyard (sunny, pro photo): sweeping concave brick facade with continuous cast-stone bands, arcade of paired cylindrical brick columns with stone capitals/rings, 'CLARK & BJ CORNELL HALL' frieze, oval lawn, top floor set back as a glazed clerestory under a projecting metal eave, small gabled brick roof forms. Local copy img_nr_courtyard.jpg"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Entry plaza and grand exterior stair under the brick bridge",
+          "purpose": "Approach into the complex from the south/lower campus, climbing the slope",
+          "connectsTo": [
+            "Central courtyard"
+          ],
+          "approxSizeM": {
+            "w": 15,
+            "d": 12,
+            "h": 8
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Wide straight stone stair (two runs with a landing) rising between two brick buildings and passing under a bridging upper floor",
+          "ceiling": "Open; underside of the bridge forms a dark soffit tunnel at the top",
+          "floor": "Concrete-and-brick checker paving at the bottom, pale concrete treads",
+          "walls": "Banded brick and cast stone; base wall carved 'THE JOHN E ANDERSON GRADUATE SCHOOL OF MANAGEMENT' with a bronze bust in a niche",
+          "columnsArches": "None",
+          "windows": "Punched multi-pane windows in brick above",
+          "lighting": "Daylight; small wall lights",
+          "furniture": "Steel pipe handrails, lamppost, bins",
+          "colours": [
+            "#b5563d",
+            "#d8c8a8",
+            "#cfc8bc",
+            "#a54a35"
+          ],
+          "notableFeatures": "Carved school name with bust at the foot of the stair; bridge overhead",
+          "photoRefs": [
+            {
+              "file": "File:Anderson School of Management UCLA.jpg",
+              "licence": "CC BY-SA 2.0",
+              "author": "asianjournalusa (Flickr)",
+              "whatItShows": "Entry plaza and broad stair climbing between buildings under a brick bridge/passage; carved 'THE JOHN E ANDERSON GRADUATE SCHOOL OF MANAGEMENT' on banded brick-and-stone base wall with a bronze bust in a niche; checkerboard brick-and-concrete paving. Local copy img_asm_ucla.jpg"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "Building ground floors off the courtyard",
+      "spaces": [
+        {
+          "name": "Atria (60 ft) of three of the four courtyard buildings - which three is not documented",
+          "purpose": "Entrance halls bringing courtyard light inside; circulation",
+          "connectsTo": [
+            "Central courtyard",
+            "Upper floors via galleries"
+          ],
+          "approxSizeM": {
+            "w": null,
+            "d": null,
+            "h": 18.3
+          },
+          "sizeBasis": "published",
+          "shape": "Tall multi-storey void; the one photo shows stacked curved (elliptical/round) gallery balconies around the void with an oculus-like skylight",
+          "ceiling": "Skylight/oculus ring at top; smooth white plaster soffits",
+          "floor": "Unknown",
+          "walls": "Smooth white/off-white plaster",
+          "columnsArches": "None visible",
+          "windows": "Skylight; light from courtyard entrances (published)",
+          "lighting": "Daylight from above; small round downlights",
+          "furniture": "Frosted green-tinted glass balustrade panels on steel posts with round steel handrail on each gallery",
+          "colours": [
+            "#f3f1ec",
+            "#e6e2da",
+            "#cfe0da",
+            "#8e9a98"
+          ],
+          "notableFeatures": "Stacked curved galleries viewed from below; 60-ft height is published (w/d are not)",
+          "photoRefs": [
+            {
+              "file": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/20218/UC82+hail+02.jpg",
+              "licence": "All rights reserved - 'Courtesy of UCLA Anderson School of Management' via UCLA Newsroom; reference only, do not ship",
+              "author": "UCLA Anderson School of Management",
+              "whatItShows": "Looking up inside one of the complex's atria (building not identified): stacked curved/elliptical gallery balconies with smooth white plaster fascias, frosted-green glass balustrade panels on steel posts with a round steel handrail, an oculus-like skylight at the top. Local copy img_nr_hail02.jpg"
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Korn Convocation Hall",
+          "purpose": "School's convocation hall / large lecture-event auditorium (speaker series)",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Unknown",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Unknown",
+          "columnsArches": "Unknown",
+          "windows": "Unknown",
+          "lighting": "Unknown",
+          "furniture": "Unknown",
+          "colours": [],
+          "notableFeatures": "Exists and hosts large audiences; building, level, capacity and interior NOT found in any reachable source; level 1 placement is a placeholder",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Collins Center for Executive Education entrance",
+          "purpose": "Executive education building, connected to Gold Hall, nearer Sunset Blvd",
+          "connectsTo": [
+            "Gold Hall"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Exterior shows a curved brick drum with a recessed rectangular entry; footprint ~33 x 35 m with a rounded north-west side",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Exterior: brick with cast-stone bands, carved name over entry",
+          "columnsArches": "None",
+          "windows": "Exterior: punched windows, vertical slot glazing",
+          "lighting": "Unknown",
+          "furniture": "Unknown",
+          "colours": [
+            "#b5563d",
+            "#d8c8a8"
+          ],
+          "notableFeatures": "Interior undocumented; only exterior photo available",
+          "photoRefs": [
+            {
+              "file": "File:UCLA Anderson School Collins Center.jpg",
+              "licence": "CC BY-SA 3.0 / GFDL",
+              "author": "Ucla90024",
+              "whatItShows": "EXTERIOR of Collins Center for Executive Education (2008): curved brick drum with cast-stone bands, recessed dark entrance with 'COLLINS CENTER FOR EXECUTIVE E...' carved above, Romanesque arched brick building (older campus) at right. Local copy img_collins.jpg"
+            }
+          ],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Upper court level (top of the courtyard stair)",
+      "spaces": [
+        {
+          "name": "Second-floor patio (outdoor dining terrace)",
+          "purpose": "Outdoor seating terrace with a glazed storefront (food/cafe-like) opening onto it",
+          "connectsTo": [
+            "Central courtyard (via stair)",
+            "adjacent building ground floor via glass doors"
+          ],
+          "approxSizeM": {
+            "w": 30,
+            "d": 20,
+            "h": null
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Open paved terrace between a flat brick facade and a curved brick facade",
+          "ceiling": "Open sky; white canvas awning over the storefront",
+          "floor": "Grey concrete squares with red-brick band grid",
+          "walls": "Red brick with cast-stone bands; curved facade with top-floor ribbon clerestory under a deep eave and a small gable",
+          "columnsArches": "Paired brick columns of an arcade visible in background",
+          "windows": "Full-height glass storefront at ground; two-light punched windows above",
+          "lighting": "Dusk photo: warm interior light through storefront, wall sconces in the arcade",
+          "furniture": "About a dozen round metal pedestal tables, aluminium slat-back stacking chairs, large square white market umbrellas, potted trees in terracotta pots",
+          "colours": [
+            "#b5563d",
+            "#d8c8a8",
+            "#9e9a92",
+            "#c0c4c6",
+            "#f0efea"
+          ],
+          "notableFeatures": "Whether this is the published 'Wells Fargo Court' is not confirmed",
+          "photoRefs": [
+            {
+              "file": "File:Anderson School of Management, 2nd floor patio, empty, UCLA (September 2017).jpg",
+              "licence": "CC BY-SA 2.0",
+              "author": "seaternity (Flickr)",
+              "whatItShows": "Outdoor 'second floor' patio at dusk: grey concrete paving with red-brick bands in a grid, round metal tables, aluminium slat chairs, large white square umbrellas, potted trees in terracotta pots, glazed storefront under a white awning on the left, curved brick facade with ribbon clerestory under a deep eave behind. Local copy img_patio.jpg"
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Wells Fargo Court and slotted brick tower",
+          "purpose": "Upper court at the top of the staircase from the main courtyard, next to a fifth building",
+          "connectsTo": [
+            "Central courtyard (staircase)"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Unknown",
+          "ceiling": "Open",
+          "floor": "Unknown",
+          "walls": "Brick tower with a vertical slot where light shows through (published)",
+          "columnsArches": "Unknown",
+          "windows": "Light slot in tower",
+          "lighting": "Daylight",
+          "furniture": "Unknown",
+          "colours": [
+            "#b5563d"
+          ],
+          "notableFeatures": "Published but no photo found; tower location within the complex unknown",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Rosenfeld Management Library (E-Building, north end) - level unknown; entrance on west side of Parking Structure 5",
+      "spaces": [
+        {
+          "name": "Rosenfeld Library entrance porch",
+          "purpose": "Main library entrance",
+          "connectsTo": [
+            "Library reading/study areas",
+            "Parking Structure 5 (west side)"
+          ],
+          "approxSizeM": {
+            "w": 6,
+            "d": 4,
+            "h": 4
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Deep rectangular recessed porch cut into the brick mass",
+          "ceiling": "Flat buff/cream soffit",
+          "floor": "Concrete squares with red-brick bands",
+          "walls": "Brick with cast-stone band; 'ROSENFELD LIBRARY' carved in a cast-stone lintel in serif capitals",
+          "columnsArches": "None",
+          "windows": "Full-height aluminium-framed glass storefront and doors",
+          "lighting": "Rows of ceiling downlights visible inside",
+          "furniture": "Small plaques/intercom by door",
+          "colours": [
+            "#b5563d",
+            "#d9c9a8",
+            "#ece3cf",
+            "#7a7f80"
+          ],
+          "notableFeatures": "Brightly coloured abstract artwork visible through the glass just inside",
+          "photoRefs": [
+            {
+              "file": "File:Rosenfeldlib.jpg",
+              "licence": "Public domain (PD-user)",
+              "author": "Destitute (en.wikipedia)",
+              "whatItShows": "Rosenfeld Library entrance (2007): deep recessed porch with buff soffit, 'ROSENFELD LIBRARY' carved in a cast-stone lintel, full-height glass doors/storefront, a colourful abstract artwork visible just inside, brick walls with stone band, brick-banded paving. Local copy img_rosenfeld.jpg"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Rosenfeld Library study and collection spaces",
+          "purpose": "Business/management library: study seating, computers, ADA stations, print/copy/scan, research help; entrepreneurship accelerator (2015)",
+          "connectsTo": [
+            "Library entrance",
+            "Cornell/Gold/Entrepreneurs/Mullin via indoor circulation"
+          ],
+          "approxSizeM": {
+            "w": 45,
+            "d": 25,
+            "h": null
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Whole E-Building; footprint ~45 x 24-30 m (x 27..72, y -389..-359)",
+          "ceiling": "Unknown",
+          "floor": "Includes square floor tiles laid out to represent the Pythagorean theorem (published); otherwise unknown",
+          "walls": "Hung with Calder tapestry #6 'Turquoise' (1976) and works by Weingarten, Albuquerque, Gottlieb",
+          "columnsArches": "Unknown",
+          "windows": "An enormous window looking out to the landscape at the north end (published); 'light-filled'",
+          "lighting": "Unknown",
+          "furniture": "Study seating, public computers",
+          "colours": [
+            "#40b5ad"
+          ],
+          "notableFeatures": "Calder tapestry; Pythagorean-theorem tile floor; huge north window. No interior photo obtained (UCLA Library illustration is on a blocked host). Tapestry colour '#40b5ad' only reflects its title 'Turquoise' - not observed",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "label": "Marion Anderson Hall (2020, north side on former part of Lot 5; four floors; main entrance to the complex)",
+      "spaces": [
+        {
+          "name": "Marion Anderson Hall atrium and grand stair",
+          "purpose": "Multi-level social/study atrium joining the floors; lounge seating; overlooks an upper event hall",
+          "connectsTo": [
+            "Upper-level event hall (glass wall)",
+            "lower lounge levels",
+            "classrooms G3xx-G5xx (room numbers only)"
+          ],
+          "approxSizeM": {
+            "w": 14,
+            "d": 25,
+            "h": 16
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Tall rectilinear void with stepped lower floor plates; a long straight white stair (two flights with mid landing) runs along the left wall; a second stair with timber treads descends on the right",
+          "ceiling": "White plaster soffit with a large rectangular light well; a deep sloping white skylight/clerestory at the top lined with layered white fins",
+          "floor": "Light grey/beige patterned carpet tiles in a loose checker; pale stone strips at edges and landings; white/pale stone stair treads",
+          "walls": "Smooth white; a screen of tall, closely spaced white vertical fins/mullions in front of a full-height glazed wall to the event hall; warm light-wood panel at the hall entry",
+          "columnsArches": "One square white column on the lower level; no arches",
+          "windows": "Tall glazed wall with horizontal mullions at the far end giving onto a terrace with treetops and brick buildings; glass doors to a balcony",
+          "lighting": "Mostly daylight from above; recessed downlights",
+          "furniture": "Cognac/tan leather sofas and a matching ottoman, round white tables, grey swivel lounge chairs, bar-height counter with stools, white curved banquette; frameless glass balustrades with slim steel handrails",
+          "colours": [
+            "#f4f3ef",
+            "#e9e6df",
+            "#b8b2a6",
+            "#8e8a84",
+            "#b27a4f",
+            "#c9a77c",
+            "#dfe7e5"
+          ],
+          "notableFeatures": "Fin-screened glass wall to the event hall; floating straight white stair; stepped lounge terraces; adjacent upper hall has a faceted light-toned ceiling, carpet and a lectern",
+          "photoRefs": [
+            {
+              "file": "File:Atrium Marion Anderson Hall UCLA.jpg",
+              "licence": "CC BY-SA 4.0",
+              "author": "Lesmc987",
+              "whatItShows": "Marion Anderson Hall atrium looking down from an upper landing (photo dated 2020-01-30): straight white stair, glass balustrades, layered white fins and a glazed wall onto an upper event hall, lounge furniture on stepped lower levels. Local copy data/raw/interiors/anderson/img_atrium.jpg"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Marion Anderson Hall upper event hall (name unknown)",
+          "purpose": "Large event/assembly room seen through the atrium's glass wall (lectern present)",
+          "connectsTo": [
+            "Atrium"
+          ],
+          "approxSizeM": {
+            "w": 20,
+            "d": 15,
+            "h": 6
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Large rectangular open room",
+          "ceiling": "Faceted panelled ceiling in light warm tone with dark joints",
+          "floor": "Grey-beige carpet",
+          "walls": "Floor-to-ceiling glazing with brick buildings beyond",
+          "columnsArches": "None visible",
+          "windows": "Full-height glazing on outer walls",
+          "lighting": "Daylight; ceiling-integrated",
+          "furniture": "Wooden lectern",
+          "colours": [
+            "#d9cbb5",
+            "#c9c2b6",
+            "#f2f1ec"
+          ],
+          "notableFeatures": "Only glimpsed through the fin screen; identity unknown",
+          "photoRefs": [
+            {
+              "file": "File:Atrium Marion Anderson Hall UCLA.jpg",
+              "licence": "CC BY-SA 4.0",
+              "author": "Lesmc987",
+              "whatItShows": "Marion Anderson Hall atrium looking down from an upper landing (photo dated 2020-01-30): straight white stair, glass balustrades, layered white fins and a glazed wall onto an upper event hall, lounge furniture on stepped lower levels. Local copy data/raw/interiors/anderson/img_atrium.jpg"
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Marion Anderson Hall exterior (for orientation)",
+          "purpose": "Reference for envelope only",
+          "connectsTo": [],
+          "approxSizeM": {
+            "w": 50,
+            "d": 37,
+            "h": 18
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Rectangular block, probably ucla.json way/1067733260",
+          "ceiling": "n/a",
+          "floor": "n/a",
+          "walls": "Red brick with cast-stone bands; deep recessed glazed bays; cantilevered corner over a dark base",
+          "columnsArches": "None",
+          "windows": "Large blue-tinted curtain-wall bays, horizontal louvre screens, punched windows",
+          "lighting": "n/a",
+          "furniture": "Roof railing / terrace",
+          "colours": [
+            "#b9634a",
+            "#d8c8a8",
+            "#5f86b8"
+          ],
+          "notableFeatures": "'MARION ANDERSON HALL' carved over the base",
+          "photoRefs": [
+            {
+              "file": "File:UCLA Anderson School of Management.jpg",
+              "licence": "CC0",
+              "author": "Simon Cobb (User:Sic19)",
+              "whatItShows": "EXTERIOR of Marion Anderson Hall (2020-02-02; 'MARION ANDERSON HALL' carved over the base): red brick with cast-stone bands, big recessed glazed bays with horizontal louvres, a cantilevered corner, roof terrace railing. Local copy img_exterior2020.jpg"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    }
+  ],
+  "circulation": "Published: four buildings ring a courtyard and climb the slope from the old Stone Canyon Creek line; three of their entrances open into 60-ft atria; a staircase climbs from the courtyard to an upper level holding a fifth building, the Wells Fargo Court and a brick tower with a light slot; Cornell, Gold, Entrepreneurs, Mullin and Rosenfeld Library connect indoors; a public route runs from Lot 5 down through the complex toward Bruin Walk; Collins is connected to Gold; Marion Anderson Hall (2020) on the north side is now the main entrance; Rosenfeld Library's entrance is on the west side of Parking Structure 5. Room-number prefixes in the repo's classroom data line up with buildings: A=Collins, B=Gold, C=Entrepreneurs, D=Cornell, E=Rosenfeld (also 'E-Building' per UCLA Library), G=Marion Anderson Hall; Mullin's letter (presumably F) is not confirmed. The first digit of a room number appears to be the floor (classrooms.json floor field). Exact stair, lift and bridge positions are unknown.",
+  "signatureMoments": [
+    "The concave courtyard arcade of paired round brick columns with stone capitals, with 'CLARK & BJ CORNELL HALL' and 'ENTREPRENEURS HALL' carved in the frieze",
+    "Red brick with stacked cast-stone bands and setback glazed clerestory top floors under deep eaves (Powell/Royce brick, modern massing)",
+    "Brick-and-concrete grid paving, the oval lawn and the big propped tree in the courtyard",
+    "The broad stair climbing under a brick bridge past the carved 'THE JOHN E ANDERSON GRADUATE SCHOOL OF MANAGEMENT' and bronze bust",
+    "60-ft atria with stacked curved white galleries and glass balustrades",
+    "Marion Anderson Hall atrium: floating white stair, white fin screen over a glass wall, cognac leather lounges",
+    "Rosenfeld Library: carved stone 'ROSENFELD LIBRARY' entrance, Calder 'Turquoise' tapestry, Pythagorean-theorem floor tiles and the huge north window",
+    "'May La Force Be With You' inscribed on a courtyard column"
+  ],
+  "unknowns": [
+    "Korn Convocation Hall: which building/level, capacity, shape, finishes - no reachable source and no photo found",
+    "No interior photos of Rosenfeld Library, Gold, Cornell, Entrepreneurs, Mullin or Collins on Commons (category holds 7 files); UCLA Library's library illustration is on static.library.ucla.edu (proxy 403)",
+    "Which three of the four courtyard buildings have the 60-ft atria; the newsroom atrium photo is unlabelled",
+    "Location of the Wells Fargo Court and the slotted brick tower, and which building is the 'fifth building' at the top of the stair",
+    "Whether the Commons '2nd floor patio' is the Wells Fargo Court",
+    "Marion Anderson Hall floor plan, room names (incl. the upper event hall), and its footprint: no named footprint in ucla.json; way/1067733260 is an inference from the Wikidata coordinate; classrooms.json maps ANDERSON rooms to Parking 5 way/30724960, which is probably wrong",
+    "Mullin Management Commons interior and room prefix",
+    "Floor levels relative to the courtyard on the sloping site; the 'level' numbers in this file are groupings, not storeys",
+    "Blocked/unavailable: www.anderson.ucla.edu (proxy 403; floor directory, MAH page, Rosenfeld Library site), www.ucla.edu/about/buildings/management.html (404; archived copy on web.archive.org not on allow list), gensler.com and blogs.anderson.ucla.edu (not on allow list), sa.ucla.edu (not fetched)",
+    "No DTS classroom photos: none of the Anderson rooms is a general-assignment classroom",
+    "Wikidata Q2197052 cites OSM way 184488683, absent from ucla.json"
+  ]
+}

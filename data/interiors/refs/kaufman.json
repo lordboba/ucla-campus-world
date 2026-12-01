@@ -1,0 +1,500 @@
+{
+  "building": "Glorya Kaufman Hall",
+  "key": "kaufman",
+  "osmId": "way/422876580",
+  "worldBuilding": {
+    "id": "way/422876580",
+    "code": "KAUFMAN",
+    "source": "client/public/world/ucla.json",
+    "footprintBBoxM": {
+      "w": 73.7,
+      "d": 49.9
+    },
+    "footprintAreaM2": 2978,
+    "heightM": 20.5,
+    "levels": 5,
+    "entranceCount": 1,
+    "note": "bbox/area computed from the 24-point footprint (metres). Height/levels are the world data values, not published figures. The single world entrance is at [-9.5,-170.8], on the footprint edge with the largest y."
+  },
+  "sources": [
+    {
+      "url": "https://www.wikidata.org/wiki/Q105771063",
+      "title": "Wikidata: UCLA Kaufman Hall (Q105771063)",
+      "usedFor": "OSM way 422876580, inception 1932, architect Allison & Allison, address 120 Westwood Plaza"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Glorya_Kaufman",
+      "title": "Wikipedia: Glorya Kaufman",
+      "usedFor": "Donation to UCLA in 1999, building named for her"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/UCLA_School_of_the_Arts_and_Architecture",
+      "title": "Wikipedia: UCLA School of the Arts and Architecture",
+      "usedFor": "Building houses World Arts and Cultures"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/world-arts-and-cultures-program",
+      "title": "UCLA Magazine (2000): World Arts and Cultures program",
+      "usedFor": "Renovation funding, architect Moore Ruble Yudell, planned theatre (299 seat, former basketball court, balcony on three sides, retractable seating), planned 99-seat outdoor pavilion, mandala ground floor over locker-room peristyle"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/ucla-department-of-world-arts-242913",
+      "title": "UCLA Newsroom: WACD events winter 2013",
+      "usedFor": "Name and room number 'Glorya Kaufman Dance Theater (Room 200)'"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/axis-dance-company-performs-as-248709",
+      "title": "UCLA Newsroom: AXIS Dance Company performs (2013)",
+      "usedFor": "Theater room 200 confirmed"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/disabled-dancers-learn-to-redefine-the-aesthetics-of-movement-at-ucla",
+      "title": "UCLA Newsroom: Disabled dancers learn to redefine the aesthetics of movement (2019)",
+      "usedFor": "Studio and 'black box theater' references; interior photos"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+      "title": "UCLA Newsroom: 17 places you won't see on the official campus tour",
+      "usedFor": "Six-lane 25-yard outdoor pool, ex-Women's Gym; pool photo"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ucla-campus-swimming-pools",
+      "title": "UCLA Magazine: UCLA campus swimming pools",
+      "usedFor": "North Pool north of Kaufman, signage from inside, wet classroom"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/student-lifeguards-training-campus-pools-baywatch",
+      "title": "UCLA Magazine: student lifeguards",
+      "usedFor": "North Pool six-lane outdoor pool behind Kaufman Hall"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/ucla-nears-completion-of-comprehensive-249736",
+      "title": "UCLA Newsroom (2013): seismic program nears completion",
+      "usedFor": "Former women's gymnasium became Kaufman Hall via state seismic funds + donor funds; exterior photo"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/in-memoriam:-jeff-averill-longtime-ucla-campus-architect",
+      "title": "UCLA Newsroom: In memoriam Jeff Averill",
+      "usedFor": "Campus architect involved in Kaufman renovation"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "title": "UCLA Magazine: UCLA building name origins",
+      "usedFor": "Gift enabled restoration of the Dance Building"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ucla-dance",
+      "title": "UCLA Magazine (2013): UCLA dance",
+      "usedFor": "WAC and Dance merged 1995; Kaufman Hall is department HQ"
+    },
+    {
+      "url": "https://dts.ucla.edu/classroom/kaufman-101",
+      "title": "DTS Classroom Search: Kaufman 101",
+      "usedFor": "Capacity 52, photo"
+    },
+    {
+      "url": "https://dts.ucla.edu/classroom/kaufman-136",
+      "title": "DTS Classroom Search: Kaufman 136",
+      "usedFor": "Capacity 12, photo"
+    },
+    {
+      "url": "https://dts.ucla.edu/classroom/kaufman-153",
+      "title": "DTS Classroom Search: Kaufman 153",
+      "usedFor": "Capacity 26, photo"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Category:Glorya_Kaufman_Hall",
+      "title": "Commons: Category Glorya Kaufman Hall",
+      "usedFor": "Only 2 exterior photos (plus 1 uncategorised exterior); no interior photos on Commons"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Building inception 1932; architect Allison & Allison; address 120 Westwood Plaza; OSM way 422876580",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105771063"
+    },
+    {
+      "claim": "Formerly the Women's Gym; dance (then within Physical Education) was housed there",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/world-arts-and-cultures-program"
+    },
+    {
+      "claim": "Renovation funded by ~$17M state/federal seismic money plus $18M from Glorya Kaufman (~$35M total)",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/world-arts-and-cultures-program"
+    },
+    {
+      "claim": "Kaufman donated US$18 million in 1999 and the hall was named in her honour",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Glorya_Kaufman"
+    },
+    {
+      "claim": "First of UCLA's academic core buildings named for a woman",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/world-arts-and-cultures-program"
+    },
+    {
+      "claim": "Moore Ruble Yudell (Buzz Yudell) chosen to redesign the interior",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/world-arts-and-cultures-program"
+    },
+    {
+      "claim": "Plan (2000, 'still subject to change'): 299-seat flexible indoor theatre in the old basketball court with a simple balcony suspended on three sides and rolling retractable seating banks; 99-seat outdoor pavilion at the corner of the grassy dance area opposite the pool, inspired by a Balinese pavilion",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/world-arts-and-cultures-program"
+    },
+    {
+      "claim": "Plan (2000): ground floor configured as squares layered on circles (a mandala) with a curving boulevard through the middle, superimposed on the surviving peristyle of columns from the Women's Gym ground-floor locker room",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/world-arts-and-cultures-program"
+    },
+    {
+      "claim": "The performance space is the Glorya Kaufman Dance Theater, Room 200",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-department-of-world-arts-242913"
+    },
+    {
+      "claim": "2019 showcase held at 'Kaufman Hall's black box theater'; dancers worked on 'the studio floor in Kaufman Hall'",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/disabled-dancers-learn-to-redefine-the-aesthetics-of-movement-at-ucla"
+    },
+    {
+      "claim": "Six-lane, 25-yard outdoor swimming pool at Kaufman Hall survives from the Women's Gym",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour"
+    },
+    {
+      "claim": "North Pool is just north of Kaufman Hall; signs inside Kaufman point to it; an above-ground 'wet classroom' adjoins it",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-campus-swimming-pools"
+    },
+    {
+      "claim": "Seismic mitigation funds plus donor funds created new facilities within the former women's gymnasium",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-nears-completion-of-comprehensive-249736"
+    },
+    {
+      "claim": "Kaufman 101: capacity 52, fixed seating; Kaufman 136: seminar, capacity 12; Kaufman 153: capacity 26, movable tablet desks",
+      "sourceUrl": "https://dts.ucla.edu/classroom/kaufman-101"
+    },
+    {
+      "claim": "Houses the Department of World Arts and Cultures/Dance (merged 1995)",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-dance"
+    }
+  ],
+  "floors": [
+    {
+      "level": 1,
+      "label": "Ground floor (classrooms, offices, studios; former locker room)",
+      "spaces": [
+        {
+          "name": "Ground-floor 'mandala' circulation and former locker-room peristyle (as planned, 2000)",
+          "purpose": "Main ground-floor circulation linking entries, classrooms, offices, studios",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Per 2000 UCLA Magazine: ground floor configured as 'a series of squares layered upon circles', with 'a curving boulevard that sweeps through the middle of the building', laid over the surviving peristyle of columns of the Women's Gym ground-floor locker room. NOT verified as built - no interior photo found.",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "A peristyle (ring/rows) of columns surviving from the locker room (published as existing in 2000).",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Mandala pattern was meant to quote Tibetan visual art; 'series of byways that encourage relaxed connection'.",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Kaufman 101",
+          "purpose": "General-assignment classroom, capacity 52, fixed seating",
+          "connectsTo": [],
+          "approxSizeM": {
+            "w": 11,
+            "d": 10,
+            "h": 3.2
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular; long continuous fixed table rows facing front, apparently on shallow tiers (rows step up toward rear)",
+          "ceiling": "Flat, white, projector hung from ceiling",
+          "floor": "Low carpet, grey-beige",
+          "walls": "White/off-white painted; dark green chalkboard panels flanking a central pull-down screen",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "Fluorescent, even",
+          "furniture": "Long pale grey laminate tables on black steel pedestals with fixed swivel tablet-arm chairs upholstered in teal-grey with grey shells",
+          "colours": [
+            "#d9d6cc",
+            "#5f716b",
+            "#f1efe9",
+            "#2f3d35"
+          ],
+          "notableFeatures": "DTS lists video projection, voice & media sound, live-stream capable.",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/kaufman/dts_Kaufman-101.jpeg",
+              "licence": "UCLA DTS classroom photo - reference only, not openly licensed",
+              "author": "UCLA Digital & Technology Solutions",
+              "whatItShows": "View from rear: rows of fixed tables, screen and chalkboards at front, door at left."
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Kaufman 136",
+          "purpose": "General-assignment seminar room, capacity 12, movable furniture",
+          "connectsTo": [],
+          "approxSizeM": {
+            "w": 5,
+            "d": 7,
+            "h": 3
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Narrow rectangle with one long conference table",
+          "ceiling": "Flat white, single linear fixture",
+          "floor": "Beige carpet",
+          "walls": "White; whiteboards on both long walls; wall-mounted flat screen on end wall",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "Fluorescent",
+          "furniture": "Block of pale sage-green tables forming one conference table; black mesh task chairs on casters",
+          "colours": [
+            "#c8d1b0",
+            "#1d1d1f",
+            "#f3f1ea",
+            "#cdbfa6"
+          ],
+          "notableFeatures": "",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/kaufman/dts_Kaufman-136.jpeg",
+              "licence": "UCLA DTS classroom photo - reference only, not openly licensed",
+              "author": "UCLA Digital & Technology Solutions",
+              "whatItShows": "Seminar table with 12 chairs facing a flat screen."
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Kaufman 153",
+          "purpose": "General-assignment classroom, capacity 26, movable tablet desks",
+          "connectsTo": [],
+          "approxSizeM": {
+            "w": 8,
+            "d": 7,
+            "h": 3
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular flat-floor room",
+          "ceiling": "Flat white; wall speakers high on front wall",
+          "floor": "Light vinyl tile/linoleum",
+          "walls": "Cream/beige paint with whiteboards across front wall, framed projection screen in black surround, lectern with monitor at right",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "Fluorescent",
+          "furniture": "Black plastic tablet-arm chairs on movable bases",
+          "colours": [
+            "#e7e0c9",
+            "#1b1b1b",
+            "#f5f5f0",
+            "#d9d4c4"
+          ],
+          "notableFeatures": "",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/kaufman/dts_Kaufman-153.jpeg",
+              "licence": "UCLA DTS classroom photo - reference only, not openly licensed",
+              "author": "UCLA Digital & Technology Solutions",
+              "whatItShows": "Front of room: screen, whiteboards, lectern, black tablet chairs."
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Dance studios (names/numbers unverified)",
+          "purpose": "Studio teaching and rehearsal for World Arts and Cultures/Dance",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown; studios described generically ('network of state-of-the-art studios' planned in 2000; 'the studio floor in Kaufman Hall' in 2019)",
+          "ceiling": "unknown",
+          "floor": "If nr_ddl_5 is a studio: honey strip hardwood",
+          "walls": "If nr_ddl_5 is a studio: cream paint, a mirror panel, drapes (black and rust-orange)",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [
+            "#c8914f",
+            "#e9e3d3"
+          ],
+          "notableFeatures": "Room numbers 145, 160, 180, 1000 (floor 1) and 208, 214, 230, 240, 250 (floor 2) appear in the registrar grid as department-controlled rooms; which are studios is unknown.",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/kaufman/nr_ddl_5.jpg",
+              "licence": "UCLA Newsroom photo, (c) UCLA Regents - reference only, not openly licensed",
+              "author": "Reed Hutchinson/UCLA",
+              "whatItShows": "Possible studio (see theatre entry)."
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Rooms 145, 160, 180, 1000",
+          "purpose": "Listed in registrar classroom grid (department-controlled, not general assignment); function unknown",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Upper floor (theatre, studios) - level assignment from room numbering in registrar data",
+      "spaces": [
+        {
+          "name": "Glorya Kaufman Dance Theater (Room 200)",
+          "purpose": "Main flexible performance space of the Department of World Arts and Cultures/Dance; student showcases (WACSMASH!), MFA concerts, film premieres, workshops",
+          "connectsTo": [
+            "upper-level corridors (unknown)",
+            "lobby/stairs (unknown)"
+          ],
+          "approxSizeM": {
+            "w": 24,
+            "d": 18,
+            "h": 9
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Large rectangular open floor with no fixed stage; occupies what a 2000 UCLA Magazine article says was planned to be converted from the Women's Gym's old basketball court (a court is roughly 28 x 15 m, so the room is probably of that order). Estimate only.",
+          "ceiling": "High; photos taken from an elevated viewpoint show a grid of vertical black pipes/lighting hangers dropping from above the drapes - consistent with a theatrical lighting grid. Ceiling surface itself not visible.",
+          "floor": "Light honey-coloured narrow-strip hardwood (maple-like) sprung-dance-style floor across the whole room, glossy, with visible board seams; no marley in the photographed configuration.",
+          "walls": "Fully masked in floor-to-ceiling black velour drapes gathered in deep folds, running round at least two sides in the theatre photos. In the workshop photo (possibly this room or a studio) one stretch has rust-orange drapes, an exposed cream-painted wall with a mirror panel, and black drapes.",
+          "columnsArches": "None visible in the photographed area (clear-span former gym volume).",
+          "windows": "None visible (drapes cover the walls).",
+          "lighting": "Theatrical: warm front/top light pooling on the wood floor, dark surround; vertical pipe hangers visible at top of frame.",
+          "furniture": "Audience seated above floor level (photos shot from above over heads of seated audience). 2000 article describes planned rolling banks of retractable seating that fold away and a simple balcony suspended on three sides; the workshop photo shows folded/stacked grey upholstered seat banks on steel-frame risers against rust-orange drapes, and loose black stacking chairs.",
+          "colours": [
+            "#c8914f",
+            "#0e0c0c",
+            "#b85a2a",
+            "#e9e3d3",
+            "#6d6e70"
+          ],
+          "notableFeatures": "Published: called 'Glorya Kaufman Dance Theater (Room 200)' in UCLA event releases 2013; 2019 story calls the showcase venue 'Kaufman Hall's black box theater'. Planned design (2000): 299-seat flexible indoor performance space, 'serenely plain and elegant' with three-sided suspended balcony and retractable seating; Peter Sellars asked for a warm wood-lined space ('No more black boxes', 'Soundstage meets Shinto shrine'). Whether the balcony/wood lining were built is NOT verified; the 2019 photos show black drapes.",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/kaufman/nr_ddl_1.jpg",
+              "licence": "UCLA Newsroom photo, (c) UCLA Regents - reference only, not openly licensed",
+              "author": "Reed Hutchinson/UCLA",
+              "whatItShows": "Performance seen from above: wide expanse of honey hardwood floor, black velour drapes on two sides, vertical pipe hangers at top, audience heads in foreground. Photo is from the 2019 Dancing Disability Lab story; the article places the week's work in 'the studio floor in Kaufman Hall' and the showcase in 'Kaufman Hall's black box theater', but captions do not say which room each photo shows - attribution to a specific room is inferred."
+            },
+            {
+              "file": "data/raw/interiors/kaufman/nr_ddl_2.jpg",
+              "licence": "UCLA Newsroom photo, (c) UCLA Regents - reference only, not openly licensed",
+              "author": "Reed Hutchinson/UCLA",
+              "whatItShows": "Same space, wider: seven performers spread across the floor, gives sense of a very wide stage area (~15+ m across), drapes and grid above."
+            },
+            {
+              "file": "data/raw/interiors/kaufman/nr_ddl_6.jpg",
+              "licence": "UCLA Newsroom photo, (c) UCLA Regents - reference only, not openly licensed",
+              "author": "Reed Hutchinson/UCLA",
+              "whatItShows": "Close view of the board floor and black drape base line."
+            },
+            {
+              "file": "data/raw/interiors/kaufman/nr_ddl_5.jpg",
+              "licence": "UCLA Newsroom photo, (c) UCLA Regents - reference only, not openly licensed",
+              "author": "Reed Hutchinson/UCLA",
+              "whatItShows": "Workshop in lit room: same strip-wood floor, folded grey seating banks on risers at left against rust-orange drapes, black drapes, cream wall with mirror, whiteboard on wheels, loose chairs. May be the theatre in rehearsal mode or a studio - unverified."
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Rooms 208, 214, 230, 240, 250",
+          "purpose": "Listed in registrar classroom grid (department-controlled); function unknown - plausibly studios",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "label": "Outdoor (north side)",
+      "spaces": [
+        {
+          "name": "North Pool (outdoor)",
+          "purpose": "Outdoor recreational pool: adult swim lessons, Bruin Swim Club, American Red Cross classes, lifeguard training",
+          "connectsTo": [
+            "Kaufman Hall interior (signed route)",
+            "adjacent above-ground 'wet classroom'"
+          ],
+          "approxSizeM": {
+            "w": 11,
+            "d": 22.9,
+            "h": 0
+          },
+          "sizeBasis": "published",
+          "shape": "Rectangular six-lane, 25-yard (22.9 m) outdoor pool directly against the north side of the building; width ~11 m is an estimate from six lanes.",
+          "ceiling": "unknown",
+          "floor": "Concrete deck; pale blue/turquoise pool shell with dark lane lines",
+          "walls": "Enclosed by low red-brick wall; building face behind is buff stucco/brick with arched openings, glazed upper level and terra-cotta tile roofs",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "Benches, lifeguard chair on deck",
+          "colours": [
+            "#3fb7d6",
+            "#b5654a",
+            "#d9c9a8",
+            "#b4503a"
+          ],
+          "notableFeatures": "Survives from the Women's Gym era; 'If you find yourself indoors at Kaufman, look for signs pointing you to the pool.'",
+          "photoRefs": [
+            {
+              "file": "data/raw/interiors/kaufman/nr_kaufman_pool.jpg",
+              "licence": "UCLA Newsroom photo, (c) UCLA Regents - reference only, not openly licensed",
+              "author": "UCLA",
+              "whatItShows": "Aerial view of the six-lane pool behind Kaufman Hall, brick enclosure, deck, two-storey north wing with tile roof and glazed clerestory, Spaulding/athletics fields beyond."
+            }
+          ],
+          "confidence": "high"
+        }
+      ]
+    }
+  ],
+  "exterior": "From newsroom photo (nr_kaufman_hall.jpg): red brick with buff cast-stone banding, polychrome striped brick pilasters/piers, three tall round arches forming a deep entry loggia at the top of a broad flight of steps, dark doors inside the arches, small arched windows and corbel-table cornice, red clay tile roof. Colours approx #b8654c brick, #e2cfae stone, #a84a33 roof.",
+  "circulation": "Very little verified. Main entry through the triple-arched loggia on the Westwood Plaza side (exterior photo). Interior signage leads through the building to the North Pool on the north side (published). 2000 plan described a curving 'boulevard' sweeping through the ground floor; whether built is unverified. No stair, elevator or lobby descriptions or photos found.",
+  "signatureMoments": [
+    "Triple round-arched brick entrance loggia at the top of broad steps (Women's Gym facade)",
+    "Glorya Kaufman Dance Theater (Room 200): huge open honey-coloured hardwood floor ringed by black velour drapes under a lighting grid - the old basketball court",
+    "Retractable / folded seating banks and a theatre usable as a rehearsal room",
+    "Six-lane 25-yard outdoor North Pool against the building's north side, signed from inside",
+    "Dance studios with sprung wood floors, mirrors and drapes",
+    "Ordinary general-assignment classrooms 101 (fixed tiered rows), 136 (seminar), 153 (tablet chairs)"
+  ],
+  "unknowns": [
+    "No interior photos of Kaufman Hall exist on Wikimedia Commons (category holds 2 exterior images); no lobby, corridor, stair or courtyard photos found anywhere reachable",
+    "Whether the planned mandala ground floor, curving boulevard, three-sided balcony, wood lining of the theatre, and 99-seat outdoor Balinese-style pavilion were built as described in the 2000 article",
+    "Actual seat count and dimensions of Room 200; its floor level (assumed 2 from room number)",
+    "Which captioned 2019 photos show the theatre vs a studio",
+    "Functions of rooms 145, 160, 180, 1000, 208, 214, 230, 240, 250; number and names of studios",
+    "Renovation completion date (not found on reachable sources; arts.ucla.edu / wacd.ucla.edu / mryarchitects.com not on allowed host list)",
+    "Exterior Commons thumbnails failed to download (upload.wikimedia.org returned error pages / rate limiting); exterior described from newsroom photo instead",
+    "Newsroom and DTS photos are not openly licensed - usable as modelling reference only",
+    "World data lists 5 levels and 20.5 m height; real floor count not verified"
+  ]
+}

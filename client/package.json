@@ -10,6 +10,7 @@
     "test": "vitest run",
     "e2e": "NODE_PATH=/opt/node-tools/node_modules node e2e/full.cjs",
     "e2e:quests": "NODE_PATH=/opt/node-tools/node_modules node e2e/quests.cjs",
+    "e2e:signature": "NODE_PATH=/opt/node-tools/node_modules node e2e/signature.cjs && NODE_PATH=/opt/node-tools/node_modules node e2e/signature-mp.cjs",
     "check:interiors": "vite-node scripts/check-interiors.ts"
   },
   "dependencies": {
