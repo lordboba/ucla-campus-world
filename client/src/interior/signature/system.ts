@@ -5,6 +5,7 @@
 import type { Building, Classroom } from '../../../../shared/types.ts';
 import type { Guide, Waypoint } from '../../core/events.ts';
 import { buildingDisplayName } from '../../data/campus.ts';
+import { extendImportance } from '../../data/importance.ts';
 import type { InteriorData, InteriorHost, InteriorSystem } from '../index.ts';
 import type { PortalDoor } from '../floorBuild.ts';
 import { exitForEntrance, findDoor, floorOf, type InteriorPlan } from '../plan.ts';
@@ -49,6 +50,7 @@ export class SignatureSupport {
   private compiled = new Map<string, CompiledSignature>();
   private noteShown = false;
   private walking: SignatureScene | null = null;
+  private demoRegistered = false;
   private savedHide: number | null = null;
 
   constructor(private host: InteriorHost, private data: InteriorData) {
@@ -190,6 +192,8 @@ export class SignatureSupport {
         if (!(await this.registry.load(e.buildingId))) return false;
         let b = this.data.buildingById.get(e.buildingId);
         if (!b && e.buildingId === DEMO_BUILDING_ID) b = demoBuilding(host.state.pos[0], host.state.pos[2]);
+        // the enterable rule (shared/importance.ts) knows only real buildings: the ?sigdemo fixture registers itself
+        if (e.buildingId === DEMO_BUILDING_ID && !this.demoRegistered) { this.demoRegistered = true; extendImportance({ signature: [DEMO_BUILDING_ID] }); }
         if (!b) return false;
         if (sys.inside && sys.currentPlan?.buildingId !== b.id) sys.exitBuilding();
         return sys.enterBuilding(b, entranceIndex);

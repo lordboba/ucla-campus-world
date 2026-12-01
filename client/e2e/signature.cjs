@@ -100,6 +100,8 @@ async function main() {
     const page = await (await browser.newContext({ viewport: VIEW })).newPage();
     page.on('console', (m) => { if (m.type() === 'error' && !/WebSocket|ws:\/\//.test(m.text())) errors.push(m.text()); });
     page.on('pageerror', (e) => errors.push('pageerror ' + e.message));
+    // no pointer lock in automated runs (see e2e/full.cjs: headless Chromium + pointer lock = a mouse-move storm)
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = function () { return Promise.resolve(); }; });
     await page.goto(BASE + '/?aa=0&res=0.75');
     await page.evaluate(() => window.__game.ready);
     await page.evaluate(() => window.__game.start('Walker', '#e4572e'));

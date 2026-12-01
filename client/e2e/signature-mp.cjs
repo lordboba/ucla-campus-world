@@ -16,6 +16,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const open = async (name, color) => {
     const page = await (await browser.newContext({ viewport: { width: 640, height: 360 } })).newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
+    // no pointer lock in automated runs (see e2e/full.cjs: headless Chromium + pointer lock = a mouse-move storm)
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = function () { return Promise.resolve(); }; });
     await page.goto(BASE + '/?aa=0&res=0.75');
     await page.evaluate(() => window.__game.ready);
     await page.evaluate(([n, c]) => window.__game.start(n, c), [name, color]);
