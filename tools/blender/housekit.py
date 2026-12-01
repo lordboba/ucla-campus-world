@@ -411,7 +411,16 @@ class House:
         if storeys is None:
             storeys = lv if self.floor0 < 1.6 else max(1, lv - 1)
         self.storeys = storeys
-        self.eave = eave if eave is not None else round(self.floor0 + storeys * style.storey + 0.35, 2)
+        if eave is None:
+            sh = style.storey
+            if style.roof_kind != 'flat':
+                # fit the storeys under the OSM (lidar) height, leaving at least 1.6 m of roof
+                room = self.osm_ridge() - 1.6 - self.floor0 - 0.35
+                if room < storeys * sh:
+                    sh = max(2.75, room / storeys)
+                    self.S = style = style.replace(storey=round(sh, 2))
+            eave = round(self.floor0 + storeys * sh + 0.35, 2)
+        self.eave = eave
         self.masses = []          # (poly, eave)
         self.ops = {e['i']: [] for e in self.E}   # per edge: opening dicts
         self.edge_cfg = {}
@@ -419,6 +428,8 @@ class House:
         self.doors = []
         self.roofed = False
         self.extra_notes = []
+        self._windowed = set()
+        self.budget = 5700
         self.extra_tris = 0
 
     # ------------------------------------------------------------------ frames and terrain
@@ -456,19 +467,19 @@ class House:
         return self.gz(p[0], p[1])
 
     # ------------------------------------------------------------------ configuration
-    def mass(self, poly, eave, roof='hip', pitch=None, over=None, roof_mat=None, adjoining=(), axis_deg=None):
+    def mass(self, poly, eave, roof='hip', pitch=None, over=None, roof_mat=None, adjoining=(), axis_deg=None, max_ridge=None):
         """Declares a roofed mass: walls on footprint edges inside poly rise to `eave`, and the
         roof over poly is built by the kit's roof planner (valleys between wings). Declare the main
         block first; a lower wing passes adjoining=[main poly] so its roof stops against the wall."""
         self.masses.append(dict(poly=poly, eave=eave, roof=roof, pitch=pitch or self.S.pitch,
                                 over=self.S.over if over is None else over, mat=roof_mat or self.roof_mat,
-                                adjoining=adjoining, axis_deg=axis_deg))
+                                adjoining=adjoining, axis_deg=axis_deg, max_ridge=max_ridge))
 
-    def roof(self, kind=None, pitch=None, over=None, mat=None, axis_deg=None, snap=0.8):
+    def roof(self, kind=None, pitch=None, over=None, mat=None, axis_deg=None, snap=0.8, max_ridge='osm'):
         """Shortcut for one mass over the whole footprint at the house eave."""
         self.masses.append(dict(poly=None, eave=self.eave, roof=kind or self.S.roof_kind, pitch=pitch or self.S.pitch,
                                 over=self.S.over if over is None else over, mat=mat or self.roof_mat, adjoining=(),
-                                axis_deg=axis_deg, snap=snap))
+                                axis_deg=axis_deg, snap=snap, max_ridge=max_ridge))
 
     def cfg(self, i, **kw):
         """Per-edge overrides: bays=n | us=[u...] (window centres), storeys=[k...] (which storeys get
@@ -995,7 +1006,8 @@ class House:
         fr = self.edge(i)
         c = self.edge_cfg.get(i, {})
         top = self._top_at(i, fr)
-        self._auto_windows(i, fr, top)
+        if i not in self._windowed:
+            self._auto_windows(i, fr, top)
         ops = self.ops[i]
         holes = []
         for o in ops:
@@ -1071,12 +1083,35 @@ class House:
                     self.B.M[-1] = self.B.M[-1]
                 continue
             gw = self.wall
+            mr = m.get('max_ridge', 'osm' if m['poly'] is None else None)
+            if mr == 'osm':
+                mr = self.osm_ridge()
+            if mr is not None:
+                rz = self._trial_ridge(m)
+                if rz > mr + 0.05:
+                    newp = max(0.22, m['pitch'] * max(0.0, mr - m['eave']) / max(rz - m['eave'], 0.1))
+                    self.extra_notes.append('pitch %.2f -> %.2f to keep the ridge near the OSM height (%.1f)' % (m['pitch'], newp, mr))
+                    m['pitch'] = newp
             self.b.roof(m['eave'], m['pitch'], kind=m['roof'], poly=m['poly'] or self.fp, over=m['over'], adjoining=m['adjoining'],
                         snap=m.get('snap', 0.8), gable_wall=gw, chevron=False, mat=m['mat'], axis_deg=m['axis_deg'], t=0.14)
             fascia = self.trim
             for k in range(k0, len(self.B.M)):
                 if self.B.M[k] == 'stone':
                     self.B.M[k] = fascia
+
+    def osm_ridge(self):
+        """Highest roof point implied by the OSM height (LA County lidar), in the model frame: the
+        height above the mean ground along the footprint."""
+        g = sum(self.gz(*p) for p in self.fp) / self.n
+        return max(0.0, g) + float(self.b.osm.get('height') or 0)
+
+    def _trial_ridge(self, m):
+        from ucla_arch import building as bmod
+        s = bmod.Building('_trial', footprint=self.fp, name='_trial')
+        bmod._CURRENT.remove(s)
+        plan = kit_roofs.build_roof(s, m['poly'] or self.fp, m['eave'], m['pitch'], kind=m['roof'], over=m['over'],
+                                    adjoining=m['adjoining'], snap=m.get('snap', 0.8), chevron=False, mat=m['mat'], axis_deg=m['axis_deg'])
+        return max(p['ridge_z'] for p in plan)
 
     def finish(self, site=True, review_terrain=True):
         """Builds the walls (with every opening declared so far plus automatic windows), the roofs,
@@ -1087,6 +1122,20 @@ class House:
         if not self.doors:
             self.door()
         self._build_roofs()
+        # automatic windows first, then keep the house inside its triangle budget
+        for e in self.E:
+            if e['length'] >= 0.05:
+                self._auto_windows(e['i'], self.edge(e['i']), self._top_at(e['i'], self.edge(e['i'])))
+                self._windowed.add(e['i'])
+        wins = [o for ops in self.ops.values() for o in ops if o['k'] != 'door']
+        est = lambda: sum(len(f) - 2 for f in self.B.F) + 8 * len(self.E) + sum(
+            22 + (16 if o.get('casing') else 0) + (10 if o.get('sill') else 0) + (20 if o.get('shutters') else 0) for o in wins)
+        for key, label in (('shutters', 'shutters'), ('casing', 'window casings'), ('sill', 'sills')):
+            if est() <= self.budget:
+                break
+            for o in wins:
+                o[key] = False
+            self.extra_notes.append('dropped %s to stay within %d triangles' % (label, self.budget))
         for e in self.E:
             if e['length'] < 0.05:
                 continue
