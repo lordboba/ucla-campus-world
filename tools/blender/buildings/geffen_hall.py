@@ -29,7 +29,7 @@ import modernkit as mk
 import mk_medsouth as ms
 
 b = Building('geffen_hall', osm='relation/12978307')
-mk.setup()
+ms.setup()
 
 z0 = mk.ground_drop(b)
 LV = [0.0, 4.5, 8.4, 12.3, 16.2, 20.1]          # floor levels (this part's frame)

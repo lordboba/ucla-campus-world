@@ -10,6 +10,8 @@ zoned(b, zones, z0, skin_for, ...)
       - inside a LOWER zone  -> wall only from that zone's roof (+ its parapet) to this roof
       - inside an equal/higher zone, or inside a neighbour building -> no wall (avoids coincident,
         z-fighting walls between adjoining parts and buildings)
+    neighbours: polygons, or (polygon, top_z in this building's frame) so that the wall shows above
+    a lower neighbour's roof.
     skin_for(zone_index, Frame, kind) -> a modernkit skin; kind is 'ext' or 'step'.
     Parapets are built only on exterior / step edges.
 
@@ -29,6 +31,14 @@ from mathutils import Vector
 import modernkit as mk
 from ucla_arch import geom
 from ucla_arch.geom import Frame, fbox, shape, rect_pts, prism
+
+
+def setup():
+    """modernkit.setup() plus this group's plain fin colours (smooth, untextured)."""
+    from ucla_arch import materials
+    mk.setup()
+    materials.define('fin_white', color=(0.90, 0.89, 0.86), rough=0.45, metal=0.1)
+    materials.define('fin_terra', color=(0.70, 0.38, 0.25), rough=0.6)
 
 
 def _pip(pt, poly):
@@ -64,7 +74,8 @@ def zoned(b, zones, z0, skin_for, neighbours=(), parapet_mat='panel_white', para
           roof_mat='flatroof', acc=None, probe=0.35):
     acc = b.B if acc is None else acc
     Z = [(geom.ccw(p), h, ph) for (p, h, ph) in zones]
-    allpts = [q for (p, _, _) in Z for q in p]
+    NB = [(nb, None) if not (len(nb) == 2 and isinstance(nb[1], (int, float))) else nb for nb in neighbours]
+    allpts = [q for (p, _, _) in Z for q in p] + [q for (nb, _) in NB for q in nb]
     for zi, (P, h, ph) in enumerate(Z):
         n = len(P)
         for i in range(n):
@@ -72,10 +83,16 @@ def zoned(b, zones, z0, skin_for, neighbours=(), parapet_mat='panel_white', para
                 fr = Frame(a, c)
                 mid = fr.P(fr.L / 2, 0, probe)
                 m = (mid.x, mid.y)
-                if any(_pip(m, nb) for nb in neighbours):
+                lower = None; skip = False
+                for nb, top in NB:
+                    if _pip(m, nb):
+                        if top is None or top >= h - 0.05:
+                            skip = True
+                        else:
+                            lower = max(lower or -1e9, top)
+                if skip:
                     b._note_frame(fr)
                     continue
-                lower = None; skip = False
                 for zj, (Q, hq, phq) in enumerate(Z):
                     if zj != zi and _pip(m, Q):
                         if hq >= h - 0.05:
@@ -99,7 +116,7 @@ def zoned(b, zones, z0, skin_for, neighbours=(), parapet_mat='panel_white', para
 
 
 def fin_screen(levels, glass='glass_curtain', slab='panel_white', slab_h=(0.45, 0.35), slab_proj=0.18,
-               pitch=1.1, jitter=0.45, depth=0.6, t=0.14, mats=('alum_white', 'terracotta'), mix=None,
+               pitch=1.1, jitter=0.45, depth=0.6, t=0.14, mats=('fin_white', 'fin_terra'), mix=None,
                fin_from=None, fin_top_extra=0.0, seed=1, mull=1.5, margin=0.3, storefront_below=None):
     """levels: floor heights (absolute z in the building frame). Glass at w=0 with thin mullions every
     `mull`; a slab band (slab_h below/above each level) projecting slab_proj; fins projecting `depth`
