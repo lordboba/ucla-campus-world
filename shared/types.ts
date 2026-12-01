@@ -333,6 +333,8 @@ export interface PlayerState {
   g?: [number, number, number] | null;
   /** Equipped cosmetic reward ids (shared/quests/catalog.ts COSMETIC_REWARDS; at most 5: title, trail, accessory, line colour, stamp page). Display only. */
   cos?: string[];
+  /** Riding the mini Bruin Bear: 1 + variant (shared/mount.ts); absent = on foot. Outdoors only, display only. */
+  m?: number;
 }
 export interface GameState {
   round: number;
@@ -343,7 +345,7 @@ export interface GameState {
 }
 export type C2S =
   | { t: 'join'; name: string; color: string }
-  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null; cos?: string[]; /** this frame reports an explicit teleport (map teleport): rate limited by the server, not eligible for quest / time-trial credit */ tp?: 1 }
+  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null; cos?: string[]; /** riding the bear (shared/mount.ts) */ m?: number; /** this frame reports an explicit teleport (map teleport): rate limited by the server, not eligible for quest / time-trial credit */ tp?: 1 }
   | { t: 'chat'; text: string }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
   | { t: 'ping'; ts: number }
