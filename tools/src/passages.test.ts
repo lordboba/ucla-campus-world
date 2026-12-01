@@ -7,7 +7,7 @@ import { emptyData } from './osm-fetch.ts';
 import { pointInRing } from './osm-geo.ts';
 import { buildPassages, clearanceOf, cutBuilding, parseLength, passageKind, runsInside, validatePassages, widthOf } from './passages-lib.ts';
 import { PASSAGES_FILE } from './passages.ts';
-import { area, bufferLine } from './polyclip.ts';
+import { area, bufferLine } from '../../shared/polyclip.ts';
 import { readZone } from './pois.ts';
 
 const sq = (x: number, z: number, w: number, h = w): [number, number][] => [[x, z], [x + w, z], [x + w, z + h], [x, z + h]];

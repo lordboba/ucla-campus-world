@@ -393,6 +393,7 @@ export interface Passage {
   width: number; widthSource: 'osm' | 'lanes' | 'default' | 'override';
   clearance: number; clearanceSource: 'osm' | 'default' | 'override'; // metres above the building's base
   mouths: PassageMouth[];
+  strips?: { ring: XZ[]; centre: XZ[] }[]; // the cut footprints (opening width) and their centre lines, inside the buildings (+1 m)
   modelled?: string[];         // buildings drawn by a landmark model: only their collision is opened
   approximate?: boolean;
   source: string;

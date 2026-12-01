@@ -59,7 +59,7 @@ export function auditZone(zone: ZoneId) {
   return { zone, total: file.stairs.filter((w) => w.zone === zone).length, coveredByExteriorStairs: covered.size, built: rows.filter((r) => r.built).length, rows, rails: railRows };
 }
 
-if (!process.env.VITEST) {
+if (!process.env.VITEST && !process.env.NO_AUDIT_MAIN) {
   const zone = (process.argv.slice(2).find((a) => !a.startsWith('--') && !a.endsWith('.json')) ?? 'ucla') as ZoneId;
   const out = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
   const a = auditZone(zone);
