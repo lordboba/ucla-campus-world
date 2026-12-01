@@ -126,6 +126,7 @@ export function validateDiningLayout(l: DiningLayout): string[] {
   need('podium', l.podium.x, l.podium.z);
   need('trays', l.trays.x, l.trays.z, 0.4);
   need('dish return', l.dishReturn.x, l.dishReturn.z, 0.4);
+  if (l.sideDoor) need('side door', l.sideDoor.x, l.sideDoor.z, 0.3);
   for (const s of l.stations) need(`station ${s.id}`, s.serve.x, s.serve.z, 0.35);
   // a seat is usable when a walkable spot is within sitting reach (social SEAT_REACH 2.2; we ask for 1.5)
   for (const s of l.seats) need(`seat ${s.id} (${s.zone})`, s.x, s.z, 1.5);

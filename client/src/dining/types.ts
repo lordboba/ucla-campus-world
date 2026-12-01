@@ -83,6 +83,8 @@ export interface DiningLayout {
   podium: { x: number; z: number; yaw: number };
   trays: { x: number; z: number; yaw: number };
   dishReturn: { x: number; z: number; yaw: number };
+  /** Door to the rest of the building (venues with their own building: classrooms / meeting rooms upstairs). */
+  sideDoor: { x: number; z: number; yaw: number; wall: 'W' | 'E' } | null;
   /** Free points spread over the walkable floor (NPC idling / wander targets). */
   wander: XZ[];
   /** Walkable bounds (hall + patio). */

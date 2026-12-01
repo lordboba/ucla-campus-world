@@ -240,6 +240,14 @@ export function generateDiningLayout(venue: DiningVenue, opts: DiningGenOptions 
       : pside === 'W' ? { x0: 0, x1: land, z0: oc - 1.4, z1: oc + 1.4 } : { x0: W - land, x1: W, z0: oc - 1.4, z1: oc + 1.4 });
   }
 
+  // door to the rest of the building on a side wall near the entry (own-building venues only)
+  let sideDoor: DiningLayout['sideDoor'] = null;
+  if (venue.entry === 'own') {
+    const wall: 'W' | 'E' = pside === 'W' ? 'E' : 'W';
+    const z = D - 2.6;
+    sideDoor = { x: wall === 'W' ? 0.7 : W - 0.7, z, yaw: wall === 'W' ? -Math.PI / 2 : Math.PI / 2, wall };
+    b.keep.push(wall === 'W' ? { x0: 0, x1: 1.6, z0: z - 1.0, z1: z + 1.0 } : { x0: W - 1.6, x1: W, z0: z - 1.0, z1: z + 1.0 });
+  }
   let podium = { x: ex + 1.2, z: D - 3.6, yaw: -Math.PI / 2 };
   let trays = { x: ex + 1.6, z: D - 5.0, yaw: 0 };
   let dishReturn = { x: ex - 3.5, z: D - 1.2, yaw: Math.PI };
@@ -400,7 +408,7 @@ export function generateDiningLayout(venue: DiningVenue, opts: DiningGenOptions 
     venueId: venue.id, name: venue.name, style: venue.style, seed, width: W, depth: D, ceiling,
     servery: { x0: 0, z0: 0, x1: W, z1: r3(servery.z1) }, patio, openings: openings.map((o) => ({ ...o, a: r3(o.a), b: r3(o.b) })),
     items: b.items, seats: b.seats, stations, queues, entry: { x: r3(ex), z: D }, spawn,
-    podium: { x: r3(podium.x), z: r3(podium.z), yaw: podium.yaw }, trays, dishReturn,
+    podium: { x: r3(podium.x), z: r3(podium.z), yaw: podium.yaw }, trays, dishReturn, sideDoor,
     wander: [], bounds,
   };
   pruneUnreachableSeats(layout);

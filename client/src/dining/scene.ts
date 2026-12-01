@@ -16,7 +16,7 @@ import { disposeDiningPrototypes } from './protos.ts';
 
 export interface DiningInteractable {
   id: string; kind: string; x: number; z: number; radius: number; prompt: string; owner: string;
-  data: { type: 'exit' | 'podium' | 'trays' | 'station' | 'dish-return' | 'back' | 'hours'; stationId?: string };
+  data: { type: 'exit' | 'side' | 'podium' | 'trays' | 'station' | 'dish-return' | 'back' | 'hours'; stationId?: string };
 }
 export interface DiningInteractionSink { add(item: DiningInteractable): void; removeByOwner(owner: string): void; }
 
@@ -34,6 +34,8 @@ export interface DiningSceneDeps {
   exitLabel?: string;
   /** Play an emote on the local avatar (cosmetic reward for a finished plate). */
   emote?(id: 'thumbs-up' | 'cheer'): void;
+  /** Use the side door (own-building venues): go to the building's other floors (generic interior). */
+  onSideDoor?(scene: DiningScene): void;
   /** The meal period changed (opened / closed): refresh HUD labels. */
   onStatus?(scene: DiningScene): void;
 }
@@ -135,6 +137,7 @@ export class DiningScene implements GameScene {
     const l = this.layout, o = this.owner, out: DiningInteractable[] = [];
     const exitPrompt = this.deps.exitLabel ?? 'Exit';
     out.push({ id: `${o}:exit`, kind: 'room:exit', x: l.entry.x, z: l.entry.z - 0.5, radius: 1.3, prompt: exitPrompt, owner: o, data: { type: 'exit' } });
+    if (l.sideDoor) out.push({ id: `${o}:side`, kind: 'door', x: l.sideDoor.x, z: l.sideDoor.z, radius: 1.1, prompt: `${this.venue.buildingName}: classrooms & meeting rooms`, owner: o, data: { type: 'side' } });
     const ayce = this.venue.style === 'ayce';
     out.push({ id: `${o}:podium`, kind: 'dining:podium', x: l.podium.x, z: l.podium.z, radius: 1.2, prompt: ayce ? 'Tap BruinCard (meal swipe)' : 'Order at the counter', owner: o, data: { type: 'podium' } });
     out.push({ id: `${o}:trays`, kind: 'dining:trays', x: l.trays.x, z: l.trays.z, radius: 1.1, prompt: ayce ? 'Grab a tray and plate' : 'Grab a take-out bag', owner: o, data: { type: 'trays' } });
@@ -158,6 +161,7 @@ export class DiningScene implements GameScene {
     const toast = (text: string, ms = 2600): void => this.deps.emit?.('ui:toast', { text, ms });
     switch (d.type) {
       case 'exit': this.deps.onExit?.(this); return true;
+      case 'side': this.deps.onSideDoor?.(this); return true;
       case 'podium': {
         if (!this.status.open) { toast(`${this.venue.shortName}: ${this.status.label}. You are welcome to look around and sit.`, 4200); return true; }
         if (this.venue.style === 'ayce') {

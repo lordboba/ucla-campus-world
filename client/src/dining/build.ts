@@ -241,6 +241,14 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
       pane(o.side, o.a + 0.05, o.b - 0.05, 0.12, top - 0.06);
     }
   }
+  // side door to the rest of the building (wood leaf, frame, sign)
+  let sideSign = -1;
+  if (layout.sideDoor) {
+    const sd = layout.sideDoor, side = sd.wall, hw = 0.55;
+    wallBox(side, sd.z - hw - 0.06, sd.z - hw, 0, 2.2, 0x4a3a2c, 0.04); wallBox(side, sd.z + hw, sd.z + hw + 0.06, 0, 2.2, 0x4a3a2c, 0.04);
+    wallBox(side, sd.z - hw, sd.z + hw, 2.14, 2.2, 0x4a3a2c, 0.04);
+    wallBox(side, sd.z - hw, sd.z + hw, 0.02, 2.14, 0x8a5a3c, 0.025);
+  }
   // ceiling + soffit over the servery edge
   const ceilCol = venue.look.ceiling === 'open' ? 0x3a3d42 : venue.look.ceiling === 'wood' ? 0xb08a5e : 0xf1eee6;
   ceil.quad(0, H, 0, W, H, 0, W, H, D, 0, H, D, 0, -1, 0, ceilCol, 0);
@@ -256,6 +264,7 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   painters.push({ i: light, p: (g, c) => { g.fillStyle = '#fff6df'; g.fillRect(c.x, c.y, c.w, c.h); } });
   const soffit = atlas.alloc(1024, 128);
   painters.push({ i: soffit, p: signPainter(venue.name, accentCss, '#ffffff', venue.concept.length < 60 ? venue.concept : undefined) });
+  if (layout.sideDoor) { sideSign = atlas.alloc(512, 96); painters.push({ i: sideSign, p: signPainter(`${venue.buildingName}: rooms upstairs`, '#2b2f36', '#ffffff') }); }
   const exitSign = atlas.alloc(128, 48);
   painters.push({ i: exitSign, p: signPainter('EXIT', '#1a6b32', '#ffffff') });
   let hoursCell = -1;
@@ -309,6 +318,10 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   // soffit sign faces south over the servery edge
   wallDecal(W / 2, H - 0.66, sv.z1 + 0.025, Math.min(W - 2, 12), 0.6, Math.PI, uvOf(soffit));
   wallDecal(layout.entry.x, 2.62, D - 0.12, 0.9, 0.34, 0, uvOf(exitSign));
+  if (layout.sideDoor && sideSign >= 0) {
+    const sd = layout.sideDoor;
+    wallDecal(sd.wall === 'W' ? t : W - t, 2.3, sd.z, 1.6, 0.3, sd.wall === 'W' ? -Math.PI / 2 : Math.PI / 2, uvOf(sideSign));
+  }
   for (const [it, i] of decalFor) {
     const y = it.y ?? 2.3;
     if (it.kind === 'beverage-wall' || it.kind === 'grab-cooler') {

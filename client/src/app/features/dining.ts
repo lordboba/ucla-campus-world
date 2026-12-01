@@ -137,6 +137,7 @@ export async function register(ctx: AppContext): Promise<void> {
           exitLabel: venue.entry === 'dorm' ? `Back to ${venue.buildingName} lobby` : `Exit ${venue.buildingName}`,
           onExit: () => this.leaveVenue(),
           onStatus: () => interiors.refresh(),
+          onSideDoor: () => { interiors.enterBuilding(this.building, interiors.currentEntrance, { generic: true }); },
           emote: (id) => { (ctx.services.get('social') as { system?: { playEmote?(id: string): boolean } } | undefined)?.system?.playEmote?.(id); },
         });
       }, (r) => {
@@ -190,6 +191,13 @@ export async function register(ctx: AppContext): Promise<void> {
     },
   };
   interiors.providers.unshift(provider);
+  // the generic interior of an own-building venue (classrooms, meeting rooms) gets a door back to the restaurant
+  for (const [bid, v] of ownBuilding) {
+    interiors.addPortal(bid, {
+      id: `dining:${v.id}`, floor: 'entry', style: 'door', label: v.shortName, lines: [v.style === 'ayce' ? 'Residential restaurant' : 'Dining'],
+      prompt: `${v.name} (restaurant)`, onUse: () => { interiors.enterBuilding(bid, interiors.currentEntrance); },
+    });
+  }
 
   const enter = (venueId: string): boolean => {
     const v = byId.get(venueId);
