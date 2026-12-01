@@ -79,7 +79,7 @@ describe('budgets, placement and safety', () => {
       const c = fresh(q); run(c, laMs(2026, 12, 2, 11.95), 0, 3, 6);
       expect(c.live.length).toBeLessThanOrEqual(LIFE_BUDGETS[q].cap);
     }
-    expect(LIFE_BUDGETS.phone.cap).toBeLessThanOrEqual(16);
+    expect(LIFE_BUDGETS.phone.cap).toBeLessThanOrEqual(20);
   });
   it('no NPC stands inside a building footprint at several places and times', () => {
     const walk = uclaWalk();

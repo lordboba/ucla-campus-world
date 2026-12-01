@@ -52,7 +52,9 @@ export class LifeBubbles {
 
   /** Position every bubble. `anchor(key, out)` writes the head position; false = the speaker is gone. */
   update(nowS: number, camera: THREE.Camera, anchor: (key: number, out: THREE.Vector3) => boolean, w = innerWidth, h = innerHeight): void {
-    const top = Math.max(84, h * 0.16), bottom = h - Math.max(170, h * 0.28);
+    // HUD: info panel + button row top-left (to ~160 px), minimap top-right (to ~200 px), chat / touch controls at the
+    // bottom. Bubble bottoms stay between `top` and `bottom` (bubbles grow upwards from their anchor).
+    const bottom = h - Math.max(130, h * 0.22), top = Math.min(bottom - 20, Math.max(225, h * 0.24));
     let capY = bottom - 8;
     for (let i = this.live.length - 1; i >= 0; i--) {
       const l = this.live[i];
@@ -63,7 +65,7 @@ export class LifeBubbles {
       let x: number, y: number;
       if (onScreen) {
         x = (this.v.x * 0.5 + 0.5) * w; y = (-this.v.y * 0.5 + 0.5) * h;
-        x = Math.min(w - 140, Math.max(140, x)); y = Math.min(bottom, Math.max(top + 30, y));
+        x = Math.min(w - 140, Math.max(140, x)); y = Math.min(bottom, Math.max(top, y));
         l.el.style.opacity = String(Math.max(0.55, Math.min(1, 1.4 - dist / 20)));
       } else { x = w / 2; y = capY - 30; capY -= 34; l.el.style.opacity = '1'; }
       if (onScreen === l.caption) { l.caption = !onScreen; l.el.classList.toggle('cap', l.caption); }

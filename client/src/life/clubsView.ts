@@ -53,7 +53,7 @@ export function clubExtras(placed: readonly ClubPlace[]): (c: LifeCrowd, clock: 
         const d = Math.hypot(q.x - px, q.z - pz);
         if (d > c.budget.radius) continue;
         const key = (0x60000000 + ci * 16 + q.k) | 0;
-        const n = c.alloc(key, d * 0.5);  // club members win ties for the cap: they are what players look for
+        const n = c.alloc(key, d * 0.8);  // club members win close ties for the cap: they are what players look for
         c.dress(n, 'tabler', 'tabling', 'general', q.prop, key);
         n.src = { kind: 'slot', x: q.x, z: q.z, yaw: q.yaw, sit: 0, t0: -1e12, t1: 1e12, motion: 0, cx: q.x, cz: q.z, r: 0, w: 0 };
         (n as typeof n & { club?: string; member?: boolean }).club = p.club.id;

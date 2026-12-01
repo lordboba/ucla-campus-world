@@ -37,7 +37,7 @@ export const HURRIED: ReadonlySet<Activity> = new Set<Activity>(['late', 'toClas
 export interface CrowdBudget { cap: number; radius: number; }
 /** Materialised NPCs per preset (in addition to the ambient module's random walkers). */
 export const LIFE_BUDGETS: Record<'phone' | 'laptop' | 'desktop', CrowdBudget> = {
-  phone: { cap: 14, radius: 70 },
+  phone: { cap: 18, radius: 70 },
   laptop: { cap: 60, radius: 115 },
   desktop: { cap: 120, radius: 150 },
 };
