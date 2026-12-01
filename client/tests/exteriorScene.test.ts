@@ -5,6 +5,7 @@ import { createState } from '../src/core/state.ts';
 import { makeFixtureZone } from '../src/dev/fixtures.ts';
 import { InteractionSystem } from '../src/player/interaction.ts';
 import { ExteriorScene } from '../src/world/exteriorScene.ts';
+import { LabelManager } from '../src/world/labels.ts';
 
 // textures.ts / textSprite.ts draw on canvases: a no-op 2D context is enough to build the scene in node
 const ctx = new Proxy({}, {
@@ -33,5 +34,26 @@ describe('ExteriorScene.dispose', () => {
     expect(live.size).toBeGreaterThan(10);
     ext.dispose();
     expect([...live].map((r) => (r as { type?: string }).type)).toEqual([]);
+  });
+});
+
+describe('LabelManager line of sight', () => {
+  it('fades a label out when the camera cannot see its spot, and back in when it can', () => {
+    const labels = new LabelManager();
+    labels.setItems([{ id: 'a', text: 'Royce Hall', x: 0, y: 20, z: -50 }]);
+    let seen = false;
+    labels.setSight(() => seen);
+    const cam = new THREE.PerspectiveCamera();
+    const sprite = (): THREE.Sprite => labels.group.children[0] as THREE.Sprite;
+    labels.update(0.5, 0, 0, cam);
+    expect(sprite().visible).toBe(false);
+    seen = true;
+    labels.update(0.5, 0, 0, cam);
+    expect(sprite().visible).toBe(true);
+    expect(sprite().material.opacity).toBe(1);
+    seen = false;
+    labels.update(0.5, 0, 0, cam);
+    expect(sprite().visible).toBe(false);
+    labels.dispose();
   });
 });

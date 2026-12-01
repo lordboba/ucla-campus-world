@@ -220,8 +220,8 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     // ---- touch: ONE swing button (press = fire, hold = attached, release = launch)
     const t = await open('Touch', '#3bb273', PHONE, '?q=phone&aa=0&res=0.5', offline);
     await T(t, () => { window.__game.teleport(165, -140); window.__game.look(-Math.PI / 2, 0.25, 9); });
-    const btn = await T(t, () => { const b = document.getElementById('touch-swing'); if (!b) return null; const r = b.getBoundingClientRect(), hits = (sel) => [...document.querySelectorAll(sel)].some((el) => { const o = el.getBoundingClientRect(); return o.width > 0 && !(r.right < o.left || r.left > o.right || r.bottom < o.top || r.top > o.bottom); }); return { x: r.x, y: r.y, w: r.width, h: r.height, hidden: !!b.closest('.hidden'), overlapsButtons: hits('.touch-buttons') || hits('.minimap') || hits('.touch-stick') || hits('.chat') }; });
-    check('touch: a SWING button is on screen, clear of the other buttons, the stick, the chat and the minimap', !!btn && !btn.hidden && btn.w >= 60 && !btn.overlapsButtons && btn.y > 0, btn);
+    const btn = await T(t, () => { const b = document.getElementById('touch-swing'); if (!b) return null; const r = b.getBoundingClientRect(), hits = (sel) => [...document.querySelectorAll(sel)].some((el) => { const o = el.getBoundingClientRect(); return o.width > 0 && !(r.right < o.left || r.left > o.right || r.bottom < o.top || r.top > o.bottom); }); return { x: r.x, y: r.y, w: r.width, h: r.height, hidden: !!b.closest('.hidden'), overlapsButtons: hits('.touch-buttons') || hits('.minimap') || hits('.touch-stick') }; });
+    check('touch: a SWING button is on screen, clear of the other buttons, the stick and the minimap', !!btn && !btn.hidden && btn.w >= 60 && !btn.overlapsButtons && btn.y > 0, btn);
     await T(t, () => { const b = document.getElementById('touch-swing'); b.dispatchEvent(new PointerEvent('pointerdown', { pointerId: 7, bubbles: true, pointerType: 'touch' })); });
     const tAtt = await waitFor(async () => (await tstate(t)).attached, 12000);
     check('touch: pressing SWING attaches to the best anchor', tAtt, await tstate(t));

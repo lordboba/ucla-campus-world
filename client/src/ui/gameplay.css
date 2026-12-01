@@ -8,11 +8,9 @@
 .gp-btn.primary:hover { filter: brightness(1.07); background: var(--gold); }
 .gp-btn.accent { background: var(--blue); border-color: rgba(255,255,255,0.35); font-weight: 700; }
 
-/* ---------- top stack: guide bar + rush banner (below the compass) ---------- */
-.gp-top { position: absolute; left: 50%; top: var(--gp-top, 54px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: min(92vw, 640px); pointer-events: none !important; z-index: -1; }
-#ui .toasts { top: calc(var(--gp-top, 54px) + 30px + var(--gp-h)); }
-#ui.gp-guiding .compass .wp, #ui.gp-guiding .compass svg { display: none !important; }
-#ui.gp-guiding .compass { padding-right: 8px; }
+/* ---------- top stack: guide bar + rush banner (top centre) ---------- */
+.gp-top { position: absolute; left: 50%; top: var(--gp-top, 12px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: min(92vw, 640px); pointer-events: none !important; z-index: -1; }
+#ui .toasts { top: calc(var(--gp-top, 12px) + 4px + var(--gp-h)); }
 
 .gp-guide { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid rgba(255,209,0,0.55); border-radius: 999px; padding: 4px 6px 4px 8px; font-size: 13px; max-width: 100%; }
 .gp-guide svg { width: 24px; height: 24px; flex: none; }
@@ -92,7 +90,13 @@
 .gp-menu-note { margin: 0; font-size: 13px; opacity: 0.88; line-height: 1.4; }
 .gp-menu-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .gp-menu-row .gp-btn { flex: 1 1 150px; }
+/* feature entry buttons (ui/hudButtons.ts): they are plain <button>s made by the features, styled here */
+.gp-menu-activities { display: flex; flex-wrap: wrap; gap: 8px; }
+.gp-menu-activities button { flex: 1 1 150px; background: rgba(255,255,255,0.08); color: var(--txt); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 9px 12px; font-size: 14px; text-align: center; position: relative; }
+.gp-menu-activities button:hover { background: rgba(39,116,174,0.9); }
 .gp-menu-status { font-size: 12px; opacity: 0.75; }
+.gp-menu-credits { align-self: flex-end; margin-top: 10px; font-size: 12px; color: var(--txt); opacity: 0.7; }
+.gp-menu-credits:hover { opacity: 1; }
 .gp-set-row { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 2px 12px; align-items: center; }
 .gp-set-row label { font-size: 14px; font-weight: 600; }
 .gp-set-row small { grid-column: 2; font-size: 11px; opacity: 0.65; }
@@ -103,18 +107,10 @@
 .gp-set-row select option { color: #111; }
 .gp-keys { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 7px 14px; font-size: 13px; align-items: baseline; }
 .gp-keys kbd { background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 2px 8px; font-family: inherit; font-weight: 700; white-space: nowrap; justify-self: start; }
-.gp-about p { margin: 0; font-size: 13px; line-height: 1.5; opacity: 0.92; }
-.gp-about h3 { margin: 4px 0 0; font-size: 12px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.75; }
-.gp-credits { display: flex; flex-direction: column; gap: 6px; }
-.gp-credit { background: rgba(255,255,255,0.06); border-radius: 10px; padding: 8px 10px; font-size: 13px; line-height: 1.4; user-select: text; -webkit-user-select: text; }
-.gp-credit b { display: block; }
-.gp-credit-src, .gp-credit-src a { color: #9fd0f5; }
-.gp-credit small { display: block; opacity: 0.82; font-size: 12px; }
-.gp-credit-notes { margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.5; opacity: 0.92; display: flex; flex-direction: column; gap: 4px; }
 
 @media (max-width: 700px) {
-  .gp-top { top: var(--gp-top, 192px); }
-  #ui .toasts { top: calc(var(--gp-top, 192px) + 4px + var(--gp-h)); }
+  .gp-top { top: var(--gp-top, 150px); }
+  #ui .toasts { top: calc(var(--gp-top, 150px) + 4px + var(--gp-h)); }
   .gp-rush-target, .gp-rush-clock { font-size: 15px; }
   .fullmap-side.has-directory { width: auto; max-height: 52vh; }
   .gp-menu-card { padding: 14px 14px 12px; }

@@ -129,7 +129,7 @@ test('ws: upgrade only on /ws', async () => {
   assert.match(err.message, /404/);
 });
 
-test('two real clients: join / state / snap / chat / claim / leave', async () => {
+test('two real clients: join / state / snap / claim / leave', async () => {
   const a = await new Client().open();
   a.send({ t: 'join', name: '  Alice  ', color: '#2774AE' });
   const wa = await a.next('welcome');
@@ -180,13 +180,6 @@ test('two real clients: join / state / snap / chat / claim / leave', async () =>
   a.send({ t: 'ping', ts: 1234 });
   const pong = await a.next('pong');
   assert.equal(pong.ts, 1234);
-
-  // chat goes to both
-  b.send({ t: 'chat', text: '  go bruins!  ' });
-  for (const c of [a, b]) {
-    const chat = await c.next('chat');
-    assert.deepEqual([chat.id, chat.name, chat.text], [wb.id, 'Bob', 'go bruins!']);
-  }
 
   // Class Rush: opt in (both), then a claim is rejected until the server has seen Bob inside the target room
   b.send({ t: 'claim', classroomId: 'T-100' });

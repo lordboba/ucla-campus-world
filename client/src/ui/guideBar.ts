@@ -1,7 +1,5 @@
 // Guide bar: arrow + text + distance for the current guidance step (state.guide).
-// Unlike the HUD compass it also works indoors ("Go to floor 3, room 3400 —
-// elevator or stairs"). While it is visible the compass keeps only its heading
-// (see gameplay.css: #ui.gp-guiding).
+// It also works indoors ("Go to floor 3, room 3400 — elevator or stairs").
 
 import { bearingDeg, wrapAngle, yawToBearingDeg } from '../core/math.ts';
 import type { Guide } from '../core/events.ts';

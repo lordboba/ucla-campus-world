@@ -5,7 +5,6 @@ import { MOUNT_MAX_SPEED, decodeMount } from '../../shared/mount.ts';
 export const LIMITS = {
   maxMessageBytes: 4096,
   nameMax: 20,
-  chatMax: 200,
   idMax: 64,            // Building.id / Classroom.id string bound
   maxHorizontal: 50_000, // metres from a zone origin
   minY: -1_000,
@@ -13,8 +12,6 @@ export const LIMITS = {
   maxSpeed: 60,         // m/s
   mountMaxSpeed: MOUNT_MAX_SPEED, // m/s while the report says the player rides the bear (shared/mount.ts)
   speedSlack: 5,        // metres of tolerance for jitter / batching
-  chatBurst: 5,
-  chatWindowMs: 5_000,
   floodBurst: 120,      // total messages per connection ...
   floodWindowMs: 1_000, // ... per second (excess is dropped silently)
   grappleMax: 80,       // metres between a player and the grapple anchor they report (client rope: 54 m + lag)
@@ -54,13 +51,6 @@ export function sanitizeColor(raw: unknown): string | null {
 
 export function assignColor(seq: number): string {
   return PALETTE[((seq % PALETTE.length) + PALETTE.length) % PALETTE.length]!;
-}
-
-/** Trimmed, control characters removed, at most 200 chars. Null when nothing is left. */
-export function sanitizeChat(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const s = clip(raw.slice(0, 4096).replace(CONTROL, ' ').replace(/\s+/g, ' ').trim(), LIMITS.chatMax).trim();
-  return s.length > 0 ? s : null;
 }
 
 function finite(n: unknown): n is number {
@@ -134,7 +124,7 @@ export type ParseResult = { ok: true; msg: C2S } | { ok: false; error: string };
 
 /**
  * Parse + validate one text frame. For 'join' the name is already sanitised and the colour is
- * either a valid lowercase hex or '' (meaning "server assigns"). For 'chat' the text is sanitised.
+ * either a valid lowercase hex or '' (meaning "server assigns").
  */
 export function parseC2S(raw: string): ParseResult {
   if (typeof raw !== 'string') return { ok: false, error: 'text frames only' };
@@ -154,10 +144,6 @@ export function parseC2S(raw: string): ParseResult {
     case 'state': {
       const s = validateState(m);
       return typeof s === 'string' ? { ok: false, error: s } : { ok: true, msg: s };
-    }
-    case 'chat': {
-      const text = sanitizeChat(m.text);
-      return text === null ? { ok: false, error: 'chat: empty or invalid text' } : { ok: true, msg: { t: 'chat', text } };
     }
     case 'claim': {
       const id = optId(m.classroomId);

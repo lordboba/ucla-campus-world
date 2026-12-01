@@ -9,34 +9,16 @@ button { font: inherit; cursor: pointer; }
 
 /* ---------- HUD ---------- */
 .hud-left { position: absolute; left: 12px; top: 12px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; max-width: 46vw; pointer-events: none !important; }
-.hud-info { background: var(--panel); border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.45; min-width: 190px; pointer-events: none; }
-.hud-info .zone { font-weight: 700; font-size: 15px; }
-.hud-info .zone b { color: var(--gold); font-weight: 700; }
-.hud-info .dim { opacity: 0.8; font-variant-numeric: tabular-nums; }
-/* real LA time + weather (app/features/sky.ts): one line, never wraps (ellipsis on narrow screens) */
-.hud-info .hud-sky { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-@media (max-width: 700px) { .hud-info .hud-sky-wind { display: none; } }
-.hud-info .net-online { color: #8fe38f; } .hud-info .net-offline { color: #ffb3a1; } .hud-info .net-connecting { color: #ffe08a; }
-.hud-fps { font-variant-numeric: tabular-nums; }
+.hud-info { background: var(--panel); border-radius: 10px; padding: 6px 12px; font-size: 15px; font-weight: 700; pointer-events: none; }
+.hud-info b { color: var(--gold); font-weight: 700; }
 .hud-buttons { display: flex; gap: 6px; pointer-events: auto; }
 .hud-buttons button { background: var(--panel); color: var(--txt); border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 4px 9px; font-size: 12px; }
 .hud-buttons button:hover { background: rgba(39,116,174,0.9); }
-/* ui/hudButtons.ts: on wide screens the "more" wrapper dissolves into the row; on phones it is a dropdown (see the 700px block) */
-.hud-more, .hud-more-list { display: contents; }
-.hud-more-toggle { display: none; }
 .prompt { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--panel); border: 1px solid rgba(255,209,0,0.7); border-radius: 12px; padding: 9px 16px; font-size: 16px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .prompt kbd { display: inline-block; background: var(--gold); color: #1b1b1b; border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-weight: 700; font-family: inherit; }
-.toasts { position: absolute; left: 50%; top: 84px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none !important; }
+.toasts { position: absolute; left: 50%; top: 42px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none !important; }
 .toast { background: var(--panel); border-radius: 10px; padding: 7px 14px; font-size: 14px; animation: toast-in 0.2s ease-out; max-width: 80vw; text-align: center; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-.compass { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); background: var(--panel); border-radius: 999px; padding: 5px 14px 5px 8px; display: flex; align-items: center; gap: 9px; font-size: 13px; pointer-events: none !important; max-width: 60vw; }
-.compass .heading { font-weight: 700; width: 26px; text-align: center; color: var(--gold); }
-.compass svg { width: 26px; height: 26px; flex: none; transition: transform 0.08s linear; }
-.compass .wp { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.attribution { position: absolute; right: 8px; bottom: 6px; font-size: 11px; background: rgba(255,255,255,0.78); color: #222; padding: 2px 7px; border-radius: 6px; }
-.attribution a { color: #1a4f7a; }
-.help { position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); font-size: 12px; background: rgba(15,28,44,0.55); padding: 4px 12px; border-radius: 999px; white-space: nowrap; pointer-events: none !important; }
-@media (max-width: 820px) { .help { display: none; } }
 
 /* ---------- minimap ---------- */
 .minimap { position: absolute; right: 12px; top: 12px; width: 184px; height: 184px; border-radius: 50%; overflow: hidden; border: 3px solid rgba(15,28,44,0.85); box-shadow: 0 2px 10px rgba(0,0,0,0.35); cursor: pointer; background: #e9ecdf; }
@@ -44,38 +26,10 @@ button { font: inherit; cursor: pointer; }
 .minimap-n { position: absolute; right: 94px; top: 4px; font-size: 11px; font-weight: 800; color: #b3261e; background: #fff; border-radius: 50%; width: 18px; height: 18px; line-height: 18px; text-align: center; pointer-events: none !important; box-shadow: 0 1px 3px rgba(0,0,0,0.4); }
 @media (max-width: 700px) {
   .minimap { width: 128px; height: 128px; } .minimap-n { right: 66px; }
-  .hud-left { max-width: calc(100vw - 164px); } .hud-info { font-size: 12px; min-width: 0; }
-  .toasts { top: 196px; }
-  /* compact button row: the essentials stay, the rest folds into the "..." dropdown (ui/hudButtons.ts) */
-  .hud-buttons { flex-wrap: wrap; }
-  .hud-buttons button { padding: 7px 8px; }
-  /* the compass moves under the minimap so it never sits on the button row (whose y depends on the info box) */
-  .compass { left: auto; right: 12px; transform: none; top: 148px; max-width: 128px; padding: 4px 10px 4px 6px; }
-  .hud-buttons .hud-wide { display: none; }
-  .hud-more { display: block; position: relative; order: 99; }
-  .hud-more-toggle { display: inline-block; font-weight: 800; letter-spacing: 1px; }
-  .hud-more-list { display: none; position: absolute; left: 0; top: calc(100% + 6px); z-index: 6; flex-direction: column; align-items: stretch; gap: 6px; min-width: 130px; padding: 6px; border-radius: 10px; background: rgba(15,28,44,0.94); border: 1px solid rgba(255,255,255,0.18); box-shadow: 0 6px 18px rgba(0,0,0,0.4); }
-  .hud-more.open .hud-more-list { display: flex; }
-  .hud-more-list button { text-align: left; white-space: nowrap; }
-  .hud-more-list:empty { display: none !important; }
+  .hud-left { max-width: calc(100vw - 164px); } .hud-info { font-size: 13px; }
+  .toasts { top: 154px; }
 }
-#ui.touch-ui .chat { bottom: 252px; } #ui.touch-ui .prompt { bottom: 204px; font-size: 14px; padding: 7px 12px; } #ui.touch-ui .help { display: none; }
-/* phone landscape: there is no room above the stick, so the chat goes to its right along the bottom edge */
-@media (max-height: 460px) {
-  #ui.touch-ui .chat { left: 164px; bottom: 10px; width: min(300px, 36vw); font-size: 12px; }
-  #ui.touch-ui .chat-log { max-height: 80px; }
-}
-
-/* ---------- chat ---------- */
-.chat { position: absolute; left: 12px; bottom: 40px; width: min(360px, 62vw); font-size: 13px; pointer-events: none !important; }
-.chat-log { display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; max-height: 170px; overflow: hidden; }
-.chat-line { background: rgba(15,28,44,0.6); border-radius: 6px; padding: 2px 8px; align-self: flex-start; max-width: 100%; overflow-wrap: anywhere; transition: opacity 0.6s; }
-.chat-line.old { opacity: 0; }
-.chat.typing .chat-line.old { opacity: 0.85; }
-.chat-line .who { font-weight: 700; margin-right: 5px; }
-.chat-line.sys { font-style: italic; opacity: 0.9; }
-.chat input { pointer-events: auto; width: 100%; margin-top: 5px; background: var(--panel); border: 1px solid rgba(255,255,255,0.3); color: var(--txt); border-radius: 8px; padding: 7px 10px; font: inherit; outline: none; }
-.chat-hint { margin-top: 4px; opacity: 0.75; font-size: 12px; pointer-events: auto; cursor: pointer; display: inline-block; }
+#ui.touch-ui .prompt { bottom: 204px; font-size: 14px; padding: 7px 12px; }
 
 /* ---------- start screen ---------- */
 .start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(15,28,44,0.35), rgba(15,28,44,0.78)); }
@@ -94,7 +48,8 @@ button { font: inherit; cursor: pointer; }
 .play:disabled { opacity: 0.55; cursor: wait; }
 .play:not(:disabled):hover { filter: brightness(1.07); }
 .start-status { margin-top: 12px; font-size: 12px; opacity: 0.8; min-height: 16px; }
-.start-keys { margin-top: 10px; font-size: 12px; opacity: 0.7; line-height: 1.5; }
+.start-credits { display: inline-block; margin-top: 8px; font-size: 12px; color: var(--txt); opacity: 0.7; }
+.start-credits:hover { opacity: 1; }
 
 /* ---------- full map ---------- */
 /* z-index: the full-screen map covers every HUD widget (indoor chip, toasts ...) but stays below the menu (5) and modals (40) */

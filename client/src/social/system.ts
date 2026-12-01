@@ -152,10 +152,7 @@ export class SocialSystem {
   }
   stand(): void { if (this.sit.stand()) this.host.send({ t: 'social:sit', seat: null }); }
 
-  // ------------------------------------------------------------ chat bubbles / pings
-  /** A normal chat line arrived (bus event 'net:chat'): show it over the speaker. */
-  onChat(playerId: string, text: string): void { this.bubbles.add(playerId, text, this.host.serverNow(), 'chat'); }
-
+  // ------------------------------------------------------------ quick-chat bubbles / pings
   /** Send a quick-chat. Returns false when rate limited. The own bubble appears with the server echo (at once offline). */
   quickChat(id: QuickChatId, arg?: string): boolean {
     const now = this.host.serverNow(), p = this.host.position();

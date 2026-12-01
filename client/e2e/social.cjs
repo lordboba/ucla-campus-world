@@ -1,6 +1,6 @@
 // Social features end to end against the real game server (default http://127.0.0.1:8787 serving the built client):
 //   multi   two browser contexts: A emotes -> B sees the emote + the pose on A's avatar; movement cancels; rate limit;
-//           A pings / quick-chats / chats -> B sees the beacon and the bubbles (escaped); appearance propagates;
+//           A pings / quick-chats -> B sees the beacon and the bubbles (escaped); appearance propagates;
 //           sitting on a bench (occupancy, stand by moving); meet-up waypoint follows A; favourites; full map
 //   solo    one wardrobe with the quests feature (reward hat <-> accessory slot), classroom seats, photo mode
 //           (HUD hidden, input blocked, FOV / roll / grid, PNG capture, exit restores), persistence across reload
@@ -116,7 +116,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('releasing T plays the picked emote', await waitFor(async () => (await ss(a)).emote === 'wave', 4000, 100), (await ss(a)).emote);
     await sleep(3400);
 
-    // ---------------- ping + quick chat + chat bubbles
+    // ---------------- ping + quick chat bubbles (preset phrases only: there is no typed chat)
     const ap = (await gs(a)).position;
     check('A pings', await a.evaluate(([x, z]) => window.__game.social.ping(x, z), [ap.x + 4, ap.z + 3]));
     check('B sees the beacon', await waitFor(async () => (await ss(b)).pings.some((m) => m.from === aId && m.space === null)), (await ss(b)).pings);
@@ -125,16 +125,15 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await a.evaluate(() => window.__game.social.quickChat('meet-at'));
     check('B sees the quick-chat bubble with the nearest place', await waitFor(async () => (await ss(b)).bubbles.some((x) => x.owner === aId && x.kind === 'quick' && /^Meet at \S/.test(x.text))), (await ss(b)).bubbles);
     info.meetAt = (await ss(b)).bubbles.find((x) => x.kind === 'quick')?.text;
-    await a.evaluate(() => window.__game.game.bus.emit('chat:send', { text: 'hello <img src=x onerror=alert(1)> Bob' }));
-    await b.evaluate(() => window.__game.game.bus.emit('chat:send', { text: 'hi Alice!' }));
-    check('chat lines become bubbles over both avatars (on B\'s screen)', await waitFor(async () => { const s = await ss(b); return s.bubbles.some((x) => x.owner === aId && x.kind === 'chat') && s.bubbles.some((x) => x.owner === bId && x.kind === 'chat') && s.bubblesShown >= 2; }), await ss(b));
+    await b.evaluate(() => window.__game.social.quickChat('go-bruins'));
+    check('quick-chats become bubbles over both avatars (on B\'s screen)', await waitFor(async () => { const s = await ss(b); return s.bubbles.some((x) => x.owner === aId && x.kind === 'quick') && s.bubbles.some((x) => x.owner === bId && x.kind === 'quick') && s.bubblesShown >= 2; }), await ss(b));
     const dom = await b.evaluate(() => ({ n: document.querySelectorAll('.so-bubble').length, img: document.querySelectorAll('.so-bubbles img').length, html: document.querySelector('.so-bubbles').innerHTML.includes('<img') }));
     check('bubble text is escaped (no markup reaches the DOM)', dom.n >= 2 && dom.img === 0 && !dom.html, dom);
-    check('the chat box still shows the line', await b.evaluate(() => /hi Alice!/.test(document.getElementById('ui').textContent)));
+    check('there is no chat box and no free-text bubble', await b.evaluate(() => !document.getElementById('chat') && !document.getElementById('chat-input') && !document.getElementById('chat-log')) && (await ss(b)).bubbles.every((x) => x.kind !== 'chat'));
     await b.evaluate(([y]) => { const g = window.__game; g.look(y, 0.1, 5); g.game.player.camYaw = y - 1.1; }, [yawAB + Math.PI]);   // from the side: both avatars apart on screen
-    await a.evaluate(() => window.__game.game.bus.emit('chat:send', { text: 'see you at the fountain' }));
-    await b.evaluate(() => window.__game.game.bus.emit('chat:send', { text: 'on my way' }));
-    await sleep(400); await shot(b, 'chat-bubbles-two-avatars');
+    await a.evaluate(() => window.__game.social.quickChat('over-here'));
+    await b.evaluate(() => window.__game.social.quickChat('follow-me'));
+    await sleep(400); await shot(b, 'quick-chat-bubbles-two-avatars');
     for (let i = 0; i < 4; i++) await a.evaluate(() => window.__game.social.quickChat('gg'));
     check('pings are rate limited (burst of 3)', !(await a.evaluate(() => window.__game.social.quickChat('gg'))));
 
@@ -298,13 +297,13 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     const p = await open('Dee', '#ff8fab', { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }, '?q=phone&aa=0&res=0.5');
     check('phone online', await waitFor(async () => (await gs(p)).net.status === 'online'));
     const hud = await p.evaluate(() => {
-      const row = document.querySelector('.hud-buttons'), list = document.querySelector('.hud-more-list');
-      const inRow = [...row.children].filter((c) => c.tagName === 'BUTTON' && getComputedStyle(c).display !== 'none').map((c) => c.id);
-      return { inRow, emoteInMore: !!list && list.contains(document.getElementById('social-emote')), socialInMore: !!list && list.contains(document.getElementById('social-toggle')) };
+      const row = document.querySelector('.hud-buttons'), list = document.getElementById('menu-activities');
+      const inRow = [...row.querySelectorAll('button')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => c.id);
+      return { inRow, emoteInMenu: !!list && list.contains(document.getElementById('social-emote')), socialInMenu: !!list && list.contains(document.getElementById('social-toggle')) };
     });
-    check('phone HUD is not crowded: the social buttons live in the "more" list', hud.emoteInMore && hud.socialInMore && !hud.inRow.includes('social-emote'), hud);
-    await p.tap('#hud-more-toggle'); await sleep(300);
-    await shot(p, 'phone-hud-more');
+    check('phone HUD is not crowded: Menu is its only button, the social entries live in the menu', hud.emoteInMenu && hud.socialInMenu && hud.inRow.join() === 'menu-toggle', hud);
+    await p.tap('#menu-toggle'); await sleep(300);
+    await shot(p, 'phone-menu-activities');
     await p.tap('#social-toggle');
     check('phone: Social panel fits the screen', await p.evaluate(() => { const r = document.querySelector('.so-panel').getBoundingClientRect(); return r.width > 200 && r.left >= 0 && r.right <= innerWidth + 1 && r.bottom <= innerHeight + 1; }));
     await shot(p, 'phone-social-panel');

@@ -1,10 +1,10 @@
-// SOCIAL — emotes, sitting, quick-chat pings, chat bubbles, character customisation, photo mode, friends on the map.
+// SOCIAL — emotes, sitting, quick-chat pings and their bubbles, character customisation, photo mode, friends on the map.
 // Self-contained: nothing in client/src/core, player, net, ui or server/src was edited. Protocol: shared/social.ts.
 //
 // PUBLIC API (everything is re-exported below)
 //   SocialSystem(host)                 glue: local + remote emotes, seats, appearance, bubbles model, ping model.
 //                                      .playEmote(id) .cancelEmote() .setAppearance(a) .sitNearest(seats) .sitOn(seat)
-//                                      .stand() .quickChat(id, arg?) .pingAt(pos) .onChat(id, text)
+//                                      .stand() .quickChat(id, arg?) .pingAt(pos)
 //                                      .handleServer(S2CSocial) .onPlayerLeft(id) .reset() .announce() .update(dt, motion)
 //   EMOTES / getEmote / sampleEmote / EmotePlayback / eightClapBeats        pure pose functions of time
 //   findRig / applyPose                apply a Pose on top of the base Avatar animation (no avatar.ts changes)
@@ -42,7 +42,6 @@
 //                                                  wantsToMove: <any move / jump input held> }));
 //     Game.tick runs systems AFTER player.update() and remotes.update(): that order is required (poses are blended
 //     on top of what Avatar.update() wrote this frame).
-//       game.bus.on('net:chat', ({ id, text }) => social.onChat(id, text));
 //       game.bus.on('net:left', ({ id }) => social.onPlayerLeft(id));
 //       game.bus.on('net:welcome', () => { social.reset(); social.announce(); });
 //

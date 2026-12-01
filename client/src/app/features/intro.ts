@@ -81,7 +81,8 @@ export function register(ctx: AppContext): void {
         beacon.object.position.set(pos.x, pos.y - 26, pos.z);
         ext.scene.add(beacon.object);
       },
-      pulseMapButton: (on) => { for (const id of ['map-toggle', 'touch-map']) document.getElementById(id)?.classList.toggle('ucw-map-pulse', on); },
+      // the HUD has no Map button: the minimap (a click opens the map) and the touch Map button pulse
+      pulseMapButton: (on) => { for (const el of [game.ui.minimap.el.querySelector('.minimap'), document.getElementById('touch-map')]) el?.classList.toggle('ucw-map-pulse', on); },
       onCard: () => { cardUp = true; syncCard(); },
       onSuggestion: (id) => { lastSuggestion = id; queueMicrotask(() => suggest(id)); },
       onDone: () => { cardUp = false; syncCard(); beacon?.dispose(); beacon = null; },

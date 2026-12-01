@@ -510,10 +510,6 @@ export function register(ctx: AppContext): void {
       const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; again to get off) — Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E).';
       keys.append(k, w);
     }
-    const help = game.ui.root.querySelector('.hud .help');
-    if (help && !help.textContent?.includes('C bear')) help.textContent += ' · C bear';
-    const start = document.querySelector('.start-keys');
-    if (start && !start.textContent?.includes('C ride')) start.textContent += ' · C ride the Bruin Bear';
   };
   addHelp();
   game.bus.on('scene:changed', addHelp);
