@@ -669,8 +669,9 @@ export class ExteriorScene implements GameScene {
    */
   surfaceAt(x: number, z: number, fromY?: number): number | undefined {
     for (const lm of this.landmarks) {
-      const y = lm.groundAt(x, z);
-      if (y !== null) return y + (this.landmarkBase.get(lm) ?? 0);
+      const base = this.landmarkBase.get(lm) ?? 0;
+      const y = lm.groundAt(x, z, fromY === undefined ? undefined : fromY - base); // (feet height selects a landmark's deck layer)
+      if (y !== null) return y + base;
     }
     return this.baseSurface?.(x, z, fromY);
   }

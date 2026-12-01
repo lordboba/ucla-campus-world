@@ -8,10 +8,11 @@
 // walls and its height field are then lifted by that pad height (InstalledStadium.baseY).
 //
 // The stadium MODEL (world/landmarks: rose_bowl.glb; the normal case) is seated by glb.ts seatStadiumModel: the pad
-// is level under everything the model draws at its ground (apron ring out to the fence, south plaza — geometry.ts),
-// the bowl is sunk to just under the field. Its collision is the manifest's boxes as corrected by collision.ts
-// (walls along their real lines, the fence, the pavilion). The procedural bowl is the fallback when the manifest or
-// the terrain could not be loaded.
+// is level under everything the model draws at its ground (the manifest's `apron`: out to the fence, south plaza),
+// the bowl is sunk to just under the field. Its collision is the manifest's oriented walls and blocks plus the boxes
+// they do not replace (collision.ts); the rows carried over its tunnels are the manifest's `decks` (world/landmarks.ts
+// Landmark.groundAt: the layer is chosen by the feet height of whoever asks). The procedural bowl is the fallback when
+// the manifest or the terrain could not be loaded.
 //
 // Entry point:  registerRoseBowl(game)  — call once after `new Game(canvas)` (before the
 // rosebowl zone is first loaded). It needs no changes in core/world files: it listens for
@@ -104,7 +105,7 @@ export function registerRoseBowl(game: Game, opts: { exterior?: ExteriorOptions;
         handle.stadium = {
           model, scene, name: stadium.name ?? 'Rose Bowl Stadium', wallCount: lm.solids.length - (lm.replacedSolids?.size ?? 0) + (lm.walls?.length ?? 0), baseY: g + fieldRel, groundY: g, landmark: lm,
           meshes: { group: empty, triangles: 0, setLabelVisible: () => {}, dispose: () => {} } as unknown as StadiumMeshes,
-          surfaceAt: (x, z) => { const h = lm.groundAt(x, z); return h !== null ? g + h : model.param(x, z).t < 0 ? g + fieldRel : undefined; },
+          surfaceAt: (x, z) => { const h = lm.groundAt(x, z, Infinity); return h !== null ? g + h : model.param(x, z).t < 0 ? g + fieldRel : undefined; },
         };
         return scene;
       }

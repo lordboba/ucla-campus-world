@@ -22,7 +22,17 @@ interface Manifest {
   slug: string; name: string; zone: string; buildingId: string | null; url: string;
   solids: number[][]; ramps: Record<string, number | string>[];
   holes?: number[][][]; clearances?: Record<string, number>[];
+  // optional fields of world/landmarks.ts LandmarkManifest (oriented collision, second walkable layer, level ground)
+  frame?: Record<string, unknown>;
+  walls?: { a: number[]; b: number[]; thickness: number; base: number; top: number; kind: unknown }[];
+  blocks?: { ring: number[][]; base: number; top: number; kind: unknown; name?: unknown }[];
+  decks?: { ring: number[][]; y: number[]; under?: number }[];
+  tunnels?: { id: unknown; a: number[]; b: number[]; width: number; open: unknown; note?: unknown }[];
+  gates?: { name: unknown; a: number[]; b: number[] }[];
+  apron?: number[][];
 }
+const isPoint = (p: unknown): boolean => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite);
+const isRing = (r: unknown, min = 3): boolean => Array.isArray(r) && r.length >= min && r.every(isPoint);
 interface Gltf {
   extensionsUsed?: string[]; extensionsRequired?: string[];
   meshes?: { primitives: { indices?: number; attributes: Record<string, number> }[] }[];
@@ -92,6 +102,35 @@ describe('landmark assets', () => {
           for (const k of ['x0', 'x1', 'z0', 'z1', 'under']) expect(Number.isFinite(c[k]), `${k} ${JSON.stringify(c)}`).toBe(true);
           expect(c.x0 < c.x1 && c.z0 < c.z1 && c.under > 0, JSON.stringify(c)).toBe(true);
         }
+      });
+
+      it('optional frame, walls, blocks, decks, tunnels, gates and apron are finite and well-formed', () => {
+        if (m.frame) {
+          for (const k of ['centre', 'u', 'v']) expect(isPoint(m.frame[k]), `frame.${k}`).toBe(true);
+          for (const k of ['u', 'v']) expect(Math.abs(Math.hypot(...(m.frame[k] as number[])) - 1), `frame.${k} is a unit vector`).toBeLessThan(1e-3);
+          expect(Number.isFinite(m.frame.ground), 'frame.ground').toBe(true);
+          for (const [k, v] of Object.entries(m.frame)) if (typeof v === 'number') expect(Number.isFinite(v), `frame.${k}`).toBe(true);
+        }
+        for (const w of m.walls ?? []) {
+          expect(isPoint(w.a) && isPoint(w.b) && [w.thickness, w.base, w.top].every(Number.isFinite), JSON.stringify(w)).toBe(true);
+          expect(w.thickness > 0 && w.base < w.top && Math.hypot(w.a[0] - w.b[0], w.a[1] - w.b[1]) > 0, JSON.stringify(w)).toBe(true);
+          expect(typeof w.kind, JSON.stringify(w)).toBe('string');
+        }
+        for (const b of m.blocks ?? []) {
+          expect(isRing(b.ring) && Number.isFinite(b.base) && Number.isFinite(b.top) && b.base < b.top, JSON.stringify(b)).toBe(true);
+          expect(typeof b.kind === 'string' && (b.name === undefined || typeof b.name === 'string'), JSON.stringify(b)).toBe(true);
+        }
+        for (const d of m.decks ?? []) {
+          expect(isRing(d.ring, 4) && d.ring.length === 4, JSON.stringify(d)).toBe(true);
+          expect(Array.isArray(d.y) && d.y.length === 4 && d.y.every(Number.isFinite), JSON.stringify(d)).toBe(true);
+          if (d.under !== undefined) expect(Number.isFinite(d.under) && d.under > 0, JSON.stringify(d)).toBe(true);
+        }
+        for (const t of m.tunnels ?? []) {
+          expect(isPoint(t.a) && isPoint(t.b) && Number.isFinite(t.width) && t.width > 0 && typeof t.open === 'boolean', JSON.stringify(t)).toBe(true);
+          expect((typeof t.id === 'number' || typeof t.id === 'string') && (t.note === undefined || typeof t.note === 'string'), JSON.stringify(t)).toBe(true);
+        }
+        for (const g of m.gates ?? []) expect(isPoint(g.a) && isPoint(g.b) && typeof g.name === 'string', JSON.stringify(g)).toBe(true);
+        if (m.apron) expect(isRing(m.apron), 'apron ring').toBe(true);
       });
 
       it('has a home: an OSM building of its zone, or a free-standing placement', () => {

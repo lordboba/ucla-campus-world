@@ -33,7 +33,7 @@ export interface StadiumPad { terrain: TerrainData; baseY: number; /** True wher
 
 /**
  * The level ground a stadium MODEL needs beyond the default ellipse (its paved apron, plaza and fence: for the Rose
- * Bowl rosebowl/geometry.ts apronDistance): `outside(x, z)` = metres outside that ground (<= 0 on it). The pad is
+ * Bowl its manifest's `apron` polygon, rosebowl/glb.ts apronOf): `outside(x, z)` = metres outside that ground (<= 0 on it). The pad is
  * level on it and eases into the real ground over `skirt` metres; `reach` bounds it all (m from the frame's centre).
  */
 export interface PadApron { outside(x: number, z: number): number; skirt: number; reach: number }

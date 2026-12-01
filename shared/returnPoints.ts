@@ -6,8 +6,7 @@
 // (x east, z south). Kept here rather than in the generated world/<zone>.json so the pipeline output is untouched.
 // Rose Bowl: on the perimeter concourse at the stadium MODEL's gates — the mouths of its tunnels on the facade ring
 // (tools/blender/buildings/rose_bowl.py: 28 bays, each tunnel runs level from the facade to the cross-aisle; in the
-// manifest client/src/world/landmarks/rose_bowl.json they are the pairs of 3.4 m wall solids, the mouth is their outer
-// end). One stop per gate cluster — the north and east fence gates (their tunnels on the axes), the four diagonals
+// manifest client/src/world/landmarks/rose_bowl.json they are `tunnels`: centre lines, `b` = the mouth at the rim). One stop per gate cluster — the north and east fence gates (their tunnels on the axes), the four diagonals
 // and the west side — each 9-12 m straight out of a mouth and 4-6 m aside of the walking line, so it is the first thing
 // seen on the way out; the south main entrance keeps the zone's own shuttle stop ('synthetic/rosebowl-shuttle' at (0, 171.3)).
 // Every position was checked in the built game against the scene's collider and ground (e2e/return.cjs repeats it):
@@ -20,10 +19,11 @@
 //   east        (101.4, 11.9)          9 m / 5 m    (between the two east tunnels, east fence gate)
 //   southeast   (78.3, 88.0)          11 m / 5 m
 //   southwest   (-63.8, 106.2)        11 m / 4 m    (the first gate south of the pavilion)
-//   west        —                     behind the Terry Donahue Pavilion, north of its entry tower: the model's pavilion
-//                                     (local u -134..-99, v -69..59; drawn without collision solids) stands over the
-//                                     five west tunnel mouths and fills the west fence gate, so the stop is 7 m clear
-//                                     of its back wall on the outer apron instead
+//   west        —                     behind the Terry Donahue Pavilion, north of its entry tower, 7 m clear of the
+//                                     pavilion's back on the outer apron. The pavilion bridges the concourse on piers
+//                                     (an arcade 5 m clear): the five west tunnels (19-23) run out beneath it, so the
+//                                     stop is a short walk under the arcade from their mouths. There is no west fence
+//                                     gate: the entry tower stands in the fence line (manifest `blocks`, `gates`).
 //   northwest   (-89.0, -91.0)        11 m / 6 m
 // Jackie Robinson Stadium: behind home plate at the grandstand entrance (open grass by the access road, 10 m clear all
 // round); the zone's own shuttle stop is in the car park.

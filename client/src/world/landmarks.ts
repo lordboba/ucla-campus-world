@@ -38,7 +38,116 @@ export interface LandmarkManifest {
   holes?: [number, number][][];
   /** Walk-under boxes (bridges): inside one the footprint collider starts `under` metres above the base. */
   clearances?: Clearance[];
+  // --- optional fields of exporters that describe more than boxes and one walkable height per point (written by
+  // tools/blender/sitekit.py manifest_extras; first used by the Rose Bowl, documented in tools/blender/buildings/
+  // rose_bowl.py). All in game zone coordinates (x east, z south), heights in metres above the manifest base. A
+  // manifest without them works as before; a loader that reads `walls` should leave out the legacy `solids` they
+  // stand in for (which ones is the model's business: rosebowl/collision.ts).
+  /** The model's local frame and its named levels. */
+  frame?: LandmarkFrame;
+  /** Straight wall runs along their real lines (collision). */
+  walls?: WallRun[];
+  /** Solids of any outline, from `base` to `top` (collision; `base` > 0 = walk-under). */
+  blocks?: LandmarkBlock[];
+  /** A SECOND walkable layer lying over `ramps` (see Landmark.groundAt). */
+  decks?: LandmarkDeck[];
+  /** Centre lines of walk-through corridors. */
+  tunnels?: LandmarkTunnel[];
+  /** Open gaps of a perimeter fence. */
+  gates?: LandmarkGate[];
+  /** Polygon of the ground that must be level with the model's ground (the terrain is levelled under it). */
+  apron?: XZ[];
 }
+
+/** [x, z] in zone coordinates. */
+export type XZ = [number, number];
+/** See LandmarkManifest.frame: a point is centre + u * U + v * V; the levels are whatever the exporter names (ground, field, rim, ...). */
+export interface LandmarkFrame { centre: XZ; u: XZ; v: XZ; ground: number; field?: number; rim?: number; parapet?: number; crossAisle?: number; tunnelClear?: number; note?: string; zone?: string }
+/** A straight wall a -> b, `thickness` centred on the line, solid from `base` to `top`; `kind` is the exporter's label ('tunnel', 'fence', ...). */
+export interface WallRun { a: XZ; b: XZ; thickness: number; base: number; top: number; kind: string }
+/** A solid of any outline from `base` to `top`. */
+export interface LandmarkBlock { ring: XZ[]; base: number; top: number; kind: string; name?: string }
+/** A sloping walkable quad: y[i] = height at ring[i] (triangles 0-1-2 and 0-2-3); `under` = clear height beneath it. */
+export interface LandmarkDeck { ring: XZ[]; y: number[]; under?: number }
+/** Centre line a -> b of a corridor `width` wide; `open` false = deliberately closed. */
+export interface LandmarkTunnel { id: number | string; a: XZ; b: XZ; width: number; open: boolean; note?: string }
+export interface LandmarkGate { name: string; a: XZ; b: XZ }
+
+/** Local (u, v) <-> zone (x, z) of a manifest frame (the exporter's axis vectors are unit to 4 digits). */
+export function frameAxes(f: Pick<LandmarkFrame, 'centre' | 'u' | 'v'>): { toWorld(u: number, v: number): XZ; toLocal(x: number, z: number): XZ } {
+  const [cx, cz] = f.centre, [ux, uz] = f.u, [vx, vz] = f.v;
+  return {
+    toWorld: (u, v) => [cx + u * ux + v * vx, cz + u * uz + v * vz],
+    toLocal: (x, z) => [(x - cx) * ux + (z - cz) * uz, (x - cx) * vx + (z - cz) * vz],
+  };
+}
+
+/** Collision of a wall run is never thinner than this (m): a fence drawn 0.1 m thick must still stop a fast step. */
+export const MIN_WALL_COLLISION = 0.4;
+/** The wall run as a rectangle along its line, `over` metres longer at both ends so consecutive runs overlap at their bends. */
+export function wallRunRing(w: Pick<WallRun, 'a' | 'b' | 'thickness'>, over = 0.05): XZ[] {
+  const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], len = Math.hypot(dx, dz) || 1, tx = dx / len, tz = dz / len;
+  const h = Math.max(w.thickness, MIN_WALL_COLLISION) / 2, nx = -tz * h, nz = tx * h;
+  const ax = w.a[0] - tx * over, az = w.a[1] - tz * over, bx = w.b[0] + tx * over, bz = w.b[1] + tz * over;
+  return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]];
+}
+
+export function pointInRing(ring: ReadonlyArray<readonly [number, number]>, x: number, z: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if ((a[1] > z) !== (b[1] > z) && x < a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) inside = !inside;
+  }
+  return inside;
+}
+/** Distance (m) from (x, z) to the segment a-b. */
+export function segmentDistance(a: readonly [number, number], b: readonly [number, number], x: number, z: number): number {
+  const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+  const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)) : 0;
+  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+}
+/** How far (m) a point lies OUTSIDE a polygon: 0 inside it. */
+export function ringOutside(ring: ReadonlyArray<readonly [number, number]>, x: number, z: number): number {
+  if (pointInRing(ring, x, z)) return 0;
+  let d = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) d = Math.min(d, segmentDistance(ring[j], ring[i], x, z));
+  return d;
+}
+
+/**
+ * Height of a deck at (x, z), or null when the point is not over it. With `margin` (m) the deck also answers that
+ * far beyond its edges, on its own plane carried on.
+ */
+export function deckHeight(d: LandmarkDeck, x: number, z: number, margin = 0): number | null {
+  const r = d.ring;
+  let plane: number | null = null;
+  for (let k = 1; k + 1 < r.length; k++) {
+    const [ax, az] = r[0], [bx, bz] = r[k], [cx, cz] = r[k + 1];
+    const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+    if (Math.abs(det) < 1e-9) continue;
+    const wa = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det, wb = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det, wc = 1 - wa - wb;
+    const h = wa * d.y[0] + wb * d.y[k] + wc * d.y[k + 1];
+    if (wa >= -1e-6 && wb >= -1e-6 && wc >= -1e-6) return h;
+    plane ??= h;
+  }
+  if (!(margin > 0) || plane === null) return null;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (segmentDistance(r[j], r[i], x, z) <= margin) return plane;
+  return null;
+}
+/**
+ * A deck carries whoever's feet are at or above it, less this (m): a step up from the surface beside it (the Rose
+ * Bowl's decks meet the rows next to them within 0.5 m) — and far less than the clear height under any deck, so
+ * somebody walking (or jumping) in the corridor beneath is never lifted onto it.
+ */
+export const DECK_REACH = 0.6;
+/**
+ * A deck also carries a WALKER this far (m) beyond its edges, where the ramp beneath would be a drop of more than
+ * DECK_REACH. Ramps are axis-aligned tiles and decks follow the tunnel's line: along a diagonal tunnel the corridor's
+ * tiles stick out from under the deck in slivers (the Rose Bowl: up to 0.8 m, some 4 m2 per tunnel), and somebody
+ * walking along a row would fall through them into the corridor. Placement probes (no height / from above) get the
+ * exact outline.
+ */
+export const DECK_MARGIN = 0.8;
 
 /** See LandmarkManifest.clearances (game x / z, `under` above the manifest base). */
 export interface Clearance { x0: number; x1: number; z0: number; z1: number; under: number }
@@ -57,7 +166,7 @@ export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]
 }
 
 /** A solid of any outline (a wall along its real line): ring of [x, z], solid from `bottom` (default: far below the ground) to `top`, both above the base. */
-export interface LandmarkWall { ring: [number, number][]; top: number; bottom?: number }
+export interface LandmarkWall { ring: [number, number][]; top: number; bottom?: number; /** The manifest's label (WallRun.kind / LandmarkBlock.kind) and name, for reports. */ kind?: string; name?: string }
 
 export interface Landmark {
   zone: ZoneId;
@@ -66,10 +175,19 @@ export interface Landmark {
   /** Model URL relative to the page (the GLB is authored in world coordinates). */
   url: string;
   solids: Solid[];
-  /** Solids the manifest's boxes cannot express, added by game code when the manifest is loaded (the Rose Bowl: rosebowl/collision.ts). */
+  /** Solids the boxes cannot express: the manifest's `walls` (as rectangles along their lines) and `blocks`. */
   walls?: LandmarkWall[];
-  /** Indices into `solids` of the boxes that `walls` stand in for: listed as authored, but NOT in the scene's collider. */
+  /**
+   * Indices into `solids` of the legacy boxes that `walls` stand in for: listed as authored, but NOT in the scene's
+   * collider. Which boxes those are is the model's business (the Rose Bowl: rosebowl/collision.ts, set on load).
+   */
   replacedSolids?: ReadonlySet<number>;
+  /** The manifest's optional fields as authored (see LandmarkManifest). */
+  frame?: LandmarkFrame;
+  decks?: readonly LandmarkDeck[];
+  tunnels?: readonly LandmarkTunnel[];
+  gates?: readonly LandmarkGate[];
+  apron?: readonly XZ[];
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
   /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
@@ -78,8 +196,16 @@ export interface Landmark {
   farUrl?: string;
   center?: [number, number];
   radius?: number;
-  /** Floor height at (x, z) on the landmark's grounds, or null when not on them. */
-  groundAt(x: number, z: number): number | null;
+  /**
+   * Floor height at (x, z) on the landmark's grounds (above its base), or null when not on them: the highest ramp
+   * there — or, where a deck (the manifest's second layer: rows carried over a tunnel) lies over it, the deck when
+   * `fromY` (feet height of whoever asks, above the base) is at or above it less DECK_REACH. So a player in the
+   * tunnel stays in the tunnel and one on the rows walks over it. WITHOUT a height the answer is the LOWER layer
+   * (the ramps: what every manifest without decks answers, and where a marker or a prop placed without a height
+   * belongs — on a floor that can be reached from the ground); a probe from above (Infinity: teleports, "what is
+   * on top here") gets the deck.
+   */
+  groundAt(x: number, z: number, fromY?: number): number | null;
   /**
    * The model IS the place people walk in (a stadium: seating rows and aisles as ramps inside the footprint), not a
    * dressed-up building: the footprint is no collision prism (the manifest's solids are), and the model is loaded on
@@ -118,31 +244,63 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     }
     return g;
   };
+  // oriented collision: wall runs as rectangles along their lines, blocks as they are
+  const walls: LandmarkWall[] = [
+    ...(m.walls ?? []).map((w): LandmarkWall => ({ ring: wallRunRing(w), top: w.top, bottom: w.base, kind: w.kind })),
+    ...(m.blocks ?? []).map((b): LandmarkWall => ({ ring: b.ring, top: b.top, bottom: b.base, kind: b.kind, name: b.name })),
+  ];
+  // the second layer: few quads (the Rose Bowl has 112), each behind its bounding box
+  const decks = (m.decks ?? []).filter((d) => d.ring.length >= 3 && d.y.length === d.ring.length).map((d) => {
+    const xs = d.ring.map((p) => p[0]), zs = d.ring.map((p) => p[1]);
+    return { d, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  });
+  const dx0 = Math.min(...decks.map((b) => b.x0)), dx1 = Math.max(...decks.map((b) => b.x1)), dz0 = Math.min(...decks.map((b) => b.z0)), dz1 = Math.max(...decks.map((b) => b.z1));
+  const deckAt = (x: number, z: number, fromY: number, low: number | null): number | null => {
+    const m = Number.isFinite(fromY) ? DECK_MARGIN : 0;
+    if (x < dx0 - m || x > dx1 + m || z < dz0 - m || z > dz1 + m) return null;
+    let best: number | null = null;
+    for (const b of decks) {
+      if (x < b.x0 - m || x > b.x1 + m || z < b.z0 - m || z > b.z1 + m) continue;
+      let h = deckHeight(b.d, x, z);
+      // beside the deck: only over a drop (never in place of the surface the deck meets there)
+      if (h === null && m > 0 && low !== null) { h = deckHeight(b.d, x, z, m); if (h !== null && h - low <= DECK_REACH) h = null; }
+      if (h !== null && h <= fromY + DECK_REACH && (best === null || h > best)) best = h;
+    }
+    return best;
+  };
+  const rampAt = (x: number, z: number): number | null => {
+    let list: Ramp[] | undefined = ramps;
+    if (ramps.length > INDEX_RAMPS) {
+      grid ??= build();
+      if (x < minX || x > maxX || z < minZ || z > maxZ) return null;
+      list = grid.get(cellOf(x, z));
+      if (!list) return null;
+    }
+    let best: number | null = null;
+    for (let i = 0; i < list.length; i++) {
+      const h = rampHeight(list[i], x, z);
+      if (h !== null && (best === null || h > best)) best = h;
+    }
+    return best;
+  };
   return {
     zone: m.zone,
     buildingId: m.buildingId,
     url: m.url,
     solids: m.solids,
+    walls: walls.length ? walls : undefined,
+    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron,
     ramps,
     clearances: m.clearances,
     farUrl: m.farUrl,
     center: m.center,
     radius: m.radius,
     structural: !!m.buildingId && ramps.length >= STRUCTURAL_RAMPS,
-    groundAt(x, z) {
-      let list: Ramp[] | undefined = ramps;
-      if (ramps.length > INDEX_RAMPS) {
-        grid ??= build();
-        if (x < minX || x > maxX || z < minZ || z > maxZ) return null;
-        list = grid.get(cellOf(x, z));
-        if (!list) return null;
-      }
-      let best: number | null = null;
-      for (let i = 0; i < list.length; i++) {
-        const h = rampHeight(list[i], x, z);
-        if (h !== null && (best === null || h > best)) best = h;
-      }
-      return best;
+    groundAt(x, z, fromY) {
+      const low = rampAt(x, z);
+      if (fromY === undefined || !decks.length) return low;
+      const deck = deckAt(x, z, fromY, low);
+      return deck !== null && (low === null || deck > low) ? deck : low;
     },
   };
 }
@@ -156,7 +314,7 @@ export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => la
 /** Manifests fetched when their zone is first loaded (loadZoneLandmarks), per zone. */
 const lazyManifests = import.meta.glob<LandmarkManifest>('./landmarks/rose_bowl.json', { import: 'default' });
 const LAZY: Partial<Record<ZoneId, Array<() => Promise<Landmark>>>> = {
-  // the Rose Bowl's walls that run diagonally, its fence and its pavilion: rosebowl/collision.ts (loaded with the manifest)
+  // the Rose Bowl's legacy boxes that its manifest's oriented walls replace: rosebowl/collision.ts (loaded with the manifest)
   rosebowl: Object.values(lazyManifests).map((load) => async () => {
     const [m, fix] = await Promise.all([load(), import('../rosebowl/collision.ts')]);
     return fix.withRoseBowlCollision(landmarkFromManifest(m));
