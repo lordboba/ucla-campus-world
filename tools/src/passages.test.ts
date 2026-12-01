@@ -73,3 +73,22 @@ test('published passages.json: valid against ucla.json; the Strathmore underpass
   for (const id of ['way/1065595804', 'way/229938449', 'way/231693971']) assert.ok(f.passages.some((p) => p.id === id), id);
   assert.ok(f.onStructure.includes('way/810515192'));
 });
+
+test('raised floor: a passage above the sagging ground inside its building gets a floor from the ground outside its mouths', async () => {
+  const { mouthFloors } = await import('./passages-lib.ts');
+  // ground: plaza at 13 m outside x < 0 and x > 20, a pit down to 8 m inside (0..20)
+  const lidar = { heightAt: (x: number) => (x < 0 || x > 20 ? 13 : 8) };
+  const P: [number, number][] = [[-1, 0], [21, 0]];
+  const outside = (q: [number, number]) => q[0] < 0 || q[0] > 20;
+  assert.deepEqual(mouthFloors(P, outside, lidar), [13, 13]);
+  // a dead end inside the building takes the other end's floor
+  assert.deepEqual(mouthFloors([[-1, 0], [10, 0]], outside, lidar), [13, 13]);
+});
+
+test('published: the Geology passage (playtest) has a raised floor at plaza level and its soffit above it', () => {
+  const f: PassageFile = JSON.parse(readFileSync(PASSAGES_FILE, 'utf8'));
+  const p = f.passages.find((x) => x.id === 'way/231647232')!;
+  for (const s of p.strips!) { assert.ok(s.floor && s.floor[0] > 12.5 && s.floor[1] > 12.5, JSON.stringify(s.floor)); }
+  const form = f.forms.find((x) => x.buildingId === 'relation/6287595')!;
+  assert.ok(form.pieces.some((q) => q.height !== undefined), 'fill under the raised floor');
+});

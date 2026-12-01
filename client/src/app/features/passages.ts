@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import type { Building, Passage, PassageFile, ZoneId } from '../../../../shared/types.ts';
 import { GeomBuilder } from '../../pois/geom.ts';
 import { carveGrid, passageCuts } from '../../passages/carve.ts';
+import { addFloorSlab, floorsSurfaceAt, raisedFloors } from '../../passages/floor.ts';
 import { buildingBaseColor } from '../../world/buildings.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 import { skyService } from './sky.ts';
@@ -83,6 +84,10 @@ export async function register(ctx: AppContext): Promise<void> {
     const byId = new Map(world.zone.buildings.map((b) => [b.id, b]));
     const solid = new GeomBuilder(), lights = new GeomBuilder();
     for (const p of passages) addPassage(solid, lights, p, byId, (b) => world.buildingBaseY(b), (x, z) => world.terrainAt(x, z));
+    // raised floors (passages above the sagging lidar ground inside their building): walked + drawn as a slab
+    const floors = raisedFloors(passages);
+    for (const f of floors) addFloorSlab(solid, f, (x, z) => world.terrainAt(x, z), [0.62, 0.6, 0.56]);
+    if (floors.length) world.surfaces.push((x, z, fromY) => floorsSurfaceAt(floors, x, z, fromY));
     const group = new THREE.Group();
     group.name = 'passages';
     const frames = new THREE.Mesh(solid.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }));

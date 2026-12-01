@@ -8,6 +8,7 @@ import type { CourtyardFile, PassageFile, Zone } from '../../shared/types.ts';
 import { applyCourtyards } from '../src/courtyards/apply.ts';
 import { applyPassages } from '../src/passages/apply.ts';
 import { carvePassages } from '../src/passages/carve.ts';
+import { floorsSurfaceAt, raisedFloors } from '../src/passages/floor.ts';
 import { PLAYER_RADIUS } from '../src/player/playerConst.ts';
 import { canClimb } from '../src/player/climbRule.ts';
 import { CollisionGrid } from '../src/world/collision.ts';
@@ -37,14 +38,49 @@ export function auditPassages(): { checked: number; issues: WalkIssue[] } {
     for (const w of lm.walls ?? []) grid.add(w.ring, undefined, g + (w.bottom ?? -60), g + w.top, -1);
   }
   carvePassages(grid, file.passages.filter((p) => p.zone === 'ucla'), (x, z) => terrain.heightAt(x, z));
-  const probe = (x: number, z: number): number => terrain.heightAt(x, z);
+  // the game's walk surface: terrain, the raised passage floors, and the exterior layer's stair flights (walked as a
+  // ramp from bottom to top over their width: world/stairs.ts)
+  const floors = raisedFloors(file.passages.filter((p) => p.zone === 'ucla'));
+  type Fl = { line: [number, number][]; bottomY: number; topY: number; width: number; skip?: boolean };
+  let flights: Fl[] = [];
+  try { flights = (read<{ stairs: { flights: Fl[] }[] }>('ucla.stairs.json').stairs).flatMap((st) => st.flights).filter((f) => !f.skip && f.line.length >= 2); } catch { /* none */ }
+  const flightAt = (x: number, z: number): number | undefined => {
+    let best: number | undefined;
+    for (const f of flights) {
+      const a = f.line[0], b = f.line[f.line.length - 1], dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+      if (l2 < 0.01) continue;
+      const t = ((x - a[0]) * dx + (z - a[1]) * dz) / l2;
+      if (t < 0 || t > 1) continue;
+      if (Math.abs(((x - a[0]) * dz - (z - a[1]) * dx) / Math.sqrt(l2)) > f.width / 2) continue;
+      const y = f.bottomY + (f.topY - f.bottomY) * t;
+      if (best === undefined || y > best) best = y;
+    }
+    return best;
+  };
+  const probe = (x: number, z: number, fromY?: number): number => {
+    let y = terrain.heightAt(x, z);
+    const f = floorsSurfaceAt(floors, x, z, fromY); if (f !== undefined && f > y) y = f;
+    const st = flightAt(x, z); if (st !== undefined && st > y && (fromY === undefined || st <= fromY + 0.6)) y = st;
+    return y;
+  };
   const issues: WalkIssue[] = [];
   let checked = 0;
   for (const p of file.passages) {
     if (p.zone !== 'ucla' || p.kind === 'underpass' || !p.strips?.length) continue;
     checked++;
     for (const strip of p.strips) {
-      const c = strip.centre;
+      // walk from 3 m beyond each OPEN end (a mouth onto open ground) to 3 m beyond the other: plaza to plaza
+      const raw = strip.centre;
+      const ext = (a: [number, number], b: [number, number]): [number, number] | null => {
+        const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, q: [number, number] = [a[0] + ((a[0] - b[0]) / l) * 3, a[1] + ((a[1] - b[1]) / l) * 3];
+        for (let k = 0; k <= 6; k++) {                     // the whole extension must be open ground (a mouth), not a wall
+          const x = a[0] + ((q[0] - a[0]) * k) / 6, z = a[1] + ((q[1] - a[1]) * k) / 6;
+          if (grid.polyAt(x, z) !== -1 || grid.resolveCircle({ x, z }, PLAYER_RADIUS * 0.9, terrain.heightAt(x, z) + 0.05)) return null;
+        }
+        return q;
+      };
+      const head = ext(raw[0], raw[1]), tail = ext(raw[raw.length - 1], raw[raw.length - 2]);
+      const c = [...(head ? [head] : []), ...raw, ...(tail ? [tail] : [])];
       // the strip's first / last metre is the cut's extension beyond the way (into open ground at a mouth, or into the
       // wall where a covered stub ends at a door inside the building): only the way itself is audited
       let L = 0; for (let i = 1; i < c.length; i++) L += Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
@@ -56,12 +92,15 @@ export function auditPassages(): { checked: number; issues: WalkIssue[] } {
           const x0 = a[0] + ((b[0] - a[0]) * (k - 1)) / n, z0 = a[1] + ((b[1] - a[1]) * (k - 1)) / n;
           const x = a[0] + ((b[0] - a[0]) * k) / n, z = a[1] + ((b[1] - a[1]) * k) / n;
           s += l / n;
-          if (s < 1.05 || s > L - 1.05) continue;
-          const pos = { x, z }, y = probe(x, z);
-          const pushed = grid.resolveCircle(pos, PLAYER_RADIUS * 0.9, y) ? Math.hypot(pos.x - x, pos.z - z) : 0;
-          const up = canClimb(probe, x0, z0, x, z, probe(x0, z0)) && canClimb(probe, x, z, x0, z0, y);
+          if ((!head && s < 1.05) || (!tail && s > L - 1.05)) continue;
+          // feet carried along the walk in each direction (stacked surfaces are picked from where the feet are)
+          const yFwd = probe(x, z, probe(x0, z0, Infinity)), yBack = probe(x0, z0, probe(x, z, Infinity));
+          const pos = { x, z }, y = yFwd;
+          const pushed = grid.resolveCircle(pos, PLAYER_RADIUS * 0.9, y + 0.05) ? Math.hypot(pos.x - x, pos.z - z) : 0;
+          const up = canClimb(probe, x0, z0, x, z, probe(x0, z0, Infinity)) && canClimb(probe, x, z, x0, z0, probe(x, z, Infinity));
+          void yBack;
           if (pushed > 0.15 || !up) {
-            const climb = Math.abs(probe(x, z) - probe(x0, z0));
+            const climb = Math.abs(probe(x, z, Infinity) - probe(x0, z0, Infinity));
             if (!worst || pushed > (worst.push ?? 0)) worst = { id: p.id, kind: p.kind, at: [+x.toFixed(1), +z.toFixed(1)], ...(pushed > 0.15 ? { push: +pushed.toFixed(2) } : {}), ...(!up ? { climb: +climb.toFixed(2) } : {}), modelled: !!p.modelled?.length };
           }
         }

@@ -378,8 +378,15 @@ export interface CourtyardFile {
 // outlines (covered=arcade|colonnade|yes), and street-level underpasses under structures (override, e.g. Strathmore
 // Place under Parking Structure 8). Built by tools/src/passages.ts; the client (client/src/passages) replaces each
 // affected building's mass by `forms` (rendering AND collision) and draws portals + lights.
-export interface PassagePiece { ring: XZ[]; holes?: XZ[][]; minHeight?: number } // minHeight > 0: the mass above an opening
+export interface PassagePiece { ring: XZ[]; holes?: XZ[][]; minHeight?: number; height?: number } // minHeight > 0: the mass above an opening; height: a lower top (the fill under a raised passage floor)
 export interface PassageForm { buildingId: string; pieces: PassagePiece[] } // replaces Building footprint/holes/minHeight
+/**
+ * One cut through one building. `floor` (absolute game y at the centre line's first / last point, linear between) is
+ * set when the passage runs ABOVE the lidar ground inside the outline (the ground under a building sags towards its
+ * base: Geology's passage is at plaza level 5 m above it): the client walks and draws that floor, extended by `apron`
+ * metres beyond each mouth over any dip, and the opening's soffit is floor + clearance.
+ */
+export interface PassageStrip { ring: XZ[]; centre: XZ[]; floor?: [number, number]; apron?: [number, number] }
 export interface PassageMouth { pos: XZ; out: XZ; buildingId: string } // where the way crosses the outline; out = unit vector out of the building
 export interface Passage {
   id: string;                  // first OSM way id, or "override/<slug>"
@@ -393,7 +400,7 @@ export interface Passage {
   width: number; widthSource: 'osm' | 'lanes' | 'default' | 'override';
   clearance: number; clearanceSource: 'osm' | 'default' | 'override'; // metres above the building's base
   mouths: PassageMouth[];
-  strips?: { ring: XZ[]; centre: XZ[] }[]; // the cut footprints (opening width) and their centre lines, inside the buildings (+1 m)
+  strips?: PassageStrip[];     // the cut footprints (opening width) and their centre lines, inside the buildings (+1 m)
   modelled?: string[];         // buildings drawn by a landmark model: only their collision is opened
   approximate?: boolean;
   source: string;
