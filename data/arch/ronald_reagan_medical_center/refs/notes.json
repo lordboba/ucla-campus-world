@@ -1,0 +1,44 @@
+{
+  "building": "Ronald Reagan UCLA Medical Center",
+  "osm": "relation/2389785",
+  "sources": [
+    {"url": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center", "title": "Ronald Reagan UCLA Medical Center (Wikipedia)"},
+    {"url": "https://commons.wikimedia.org/wiki/Category:Ronald_Reagan_UCLA_Medical_Center", "title": "Commons category"},
+    {"url": "data/procgen/massing/ronald_reagan_ucla_medical_center.json", "title": "lidar massing summary (other contributor, read only)"}
+  ],
+  "facts": [
+    {"claim": "Opened and fully operational 29 June 2008; construction began 1999", "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"},
+    {"claim": "Designed by C. C. 'Didi' Pei of Pei Partnership Architects with I. M. Pei", "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"},
+    {"claim": "Sheathed in mechanically honed, cream-coloured, horizontally grained travertine panels on an interlocking panelised aluminium cladding system (Benson Industries)", "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"},
+    {"claim": "1.05 million sq ft; heliport 75CL", "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center"},
+    {"claim": "Main roofs 43.4 m (south wing, NE) and ~44.9 m (NW), penthouses ~49.3 m, core 52.6 m, low north and south wings 19.3 m, open entry court ~0 m", "sourceUrl": "data/procgen/massing/ronald_reagan_ucla_medical_center.json"}
+  ],
+  "architect": "Pei Partnership Architects (C. C. Pei with I. M. Pei)",
+  "year": 2008,
+  "floors": "10 above grade on the slabs (ground ~5.5 m + 9 x ~4.2 m, estimated); 5 on the low wings",
+  "height": "43.4-44.9 m main roofs, 49.3 m penthouses (lidar)",
+  "materials": ["cream travertine panels with dark grey joint bands", "dark grey stone (podium, stair columns)", "teal-green glass", "dark grey metal penthouses", "aluminium"],
+  "colours": ["cream / pale beige travertine", "mid-dark grey bands and penthouses", "green-teal glass"],
+  "defining_features": [
+    "several ten-storey travertine slabs around a central link, each with a large sloped dark-grey penthouse",
+    "panel grid with two darker horizontal joint bands per storey",
+    "paired deep-set square windows; two storeys of large gridded windows above the glazed ground floor",
+    "east entry court between the Emergency (SE) tower and the north wing, mouthed by diagonal steel struts",
+    "slim full-height glass slots at re-entrant corners",
+    "glass curtain wall with stacked terraces in the court",
+    "dark grey five-storey podium on the south with ambulance bays and a glass curtain-wall block above",
+    "curved south-west tower end",
+    "stacked fire-stair balcony columns on tower ends",
+    "cantilevered dark canopies: main entrance, Mattel Children's Hospital, Saperstein Emergency Center"
+  ],
+  "photoRefs": [
+    {"file": "Ronald Reagan UCLA Medical Center.jpg", "licence": "CC BY 4.0", "author": "Coolcaesar", "whatItShows": "east entrance (2024): Emergency tower with main canopy, glass slot, steel struts over the court mouth, north wing, penthouses"},
+    {"file": "Ronald Reagan UCLA Medical Center June 2012 001.jpg", "licence": "CC BY-SA 3.0", "author": "King of Hearts", "whatItShows": "Emergency tower south face, stair-balcony column, panel grid and grey bands, gridded windows, ER canopy"},
+    {"file": "Ronald Reagan UCLA Medical Center June 2012 002.jpg", "licence": "CC BY-SA 3.0", "author": "King of Hearts", "whatItShows": "south side: grey podium with ambulance bays, glass curtain block, curved SW tower"},
+    {"file": "UCLA Reagan Medical Center.JPG", "licence": "CC BY-SA 3.0", "author": "Fuzzy901", "whatItShows": "east entrance (2008), same as the 2024 view"},
+    {"file": "Mattel UCLA Hospital.jpg", "licence": "CC BY-SA 4.0", "author": "Ucla90024", "whatItShows": "east frontage with the glass terraced curtain wall between two slabs, Mattel canopy"}
+  ],
+  "placement": {"blender_xy": [-214.9, -502.0], "game_xz": [-214.9, 502.0]},
+  "unverified": "north and west elevations (no photo); which faces carry gridded windows; exact window counts; glass block height; helipad details",
+  "confidence": "fair"
+}

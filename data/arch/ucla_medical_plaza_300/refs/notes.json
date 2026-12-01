@@ -1,0 +1,59 @@
+{
+ "sources": [
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876596",
+   "title": "OSM way 422876596 tags (addr:housenumber 300, UCLA Medical Plaza)"
+  },
+  {
+   "url": "data/procgen/massing/wendy_and_leonard_goldberg_medical_building.json",
+   "title": "lidar massing summary (other contributor, read-only)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search (Commons text search)",
+   "title": "Commons search \"UCLA Medical Plaza\" etc: no photo of the building"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch (150 m radius)",
+   "title": "Commons geosearch: no photo of the building"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Wendy and Leonard Goldberg Medical Building is 300 UCLA Medical Plaza",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876596"
+  },
+  {
+   "claim": "OSM height 21.5 m",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876596"
+  },
+  {
+   "claim": "lidar roofs 13.5 / 9.4 / 18.3 / 21.1 m",
+   "sourceUrl": "data/procgen/massing/wendy_and_leonard_goldberg_medical_building.json"
+  }
+ ],
+ "architect": null,
+ "year": null,
+ "floors": null,
+ "height": 21.5,
+ "materials": [
+  "ESTIMATED: precast / metal panel spandrels, ribbon glazing"
+ ],
+ "colours": [
+  "ESTIMATED"
+ ],
+ "defining_features": [
+  "lidar roof steps (see spec docstring)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   -195.0,
+   -734.4
+  ],
+  "game_xz": [
+   -195.0,
+   734.4
+  ]
+ },
+ "confidence": "poor"
+}

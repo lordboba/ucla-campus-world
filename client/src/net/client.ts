@@ -179,6 +179,7 @@ export class NetClient {
       p: [r(s.pos[0]), r(s.pos[1]), r(s.pos[2])], yaw: r(s.yaw), anim: s.anim,
       ...(s.g && !s.interior ? { g: [r(s.g[0]), r(s.g[1]), r(s.g[2])] as [number, number, number] } : {}), // grapple anchor: others draw our line
       ...(s.cos && s.cos.length ? { cos: s.cos } : {}), // equipped quest cosmetics (title, trail ...), display only
+      ...(s.m && !s.interior ? { m: s.m } : {}), // riding the mini Bruin Bear (mount feature), display only
       ...(performance.now() < this.tpUntil ? { tp: 1 as const } : {}),
     } satisfies C2S);
     const now = performance.now();

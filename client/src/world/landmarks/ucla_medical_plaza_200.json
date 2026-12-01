@@ -1,0 +1,10 @@
+{
+  "slug": "ucla_medical_plaza_200",
+  "name": "Peter Morton Medical Building",
+  "zone": "ucla",
+  "buildingId": "way/422876623",
+  "url": "models/ucla_medical_plaza_200.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 13919, "glb_mb": 1.59}
+}

@@ -88,6 +88,10 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('fresh profile: the intro starts by itself, never blocking', s.active && s.phase === 'step' && s.step === 'look' && s.seen === false && s.inputEnabled === true, s);
     check('look: chip with the mouse glyph and a Skip button', s.chipVisible && /Look around/.test(s.chipTitle) && (await p.evaluate(() => !!document.querySelector('.ucw-intro-skip') && !!document.querySelector('.ucw-intro-glyphs .mouse'))), s);
     await shot(p, 'intro-01-look');
+    // (software rendering: the screenshot above can take longer than the 7 s time-out of the first step, so the
+    // step clock is restarted here; the profile is still a fresh one and every step below is done by real input)
+    await p.evaluate(() => window.__game.intro.start());
+    await sleep(200);
     // ---- look: a real mouse drag across the view
     await p.mouse.move(400, 360); await p.mouse.down();
     for (let x = 400; x <= 1000; x += 60) { await p.mouse.move(x, 360); await sleep(30); }
@@ -271,6 +275,9 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('tips: first time indoors shows its tip (real trigger)', await waitFor(async () => (await ts()).seen.indoors === true, 10000, 400), await ts());
     await shot(p, 'intro-11-tip-indoors');
     await p.evaluate(() => window.__game.exitBuilding());
+    // first rain: the tip reads the live weather of the zone (injected here: the test server runs with WEATHER=off)
+    await p.evaluate(() => { const g = window.__game; g.intro.tips.reset(); const w = g.app.weather.get('ucla') || {}; g.app.weather.set('ucla', { ...w, zone: 'ucla', source: 'nws', condition: 'rain', description: 'Light Rain', precipMmH: 1.2, cloudCover: 1, observedAt: Date.now(), fetchedAt: Date.now(), visibilityM: null, tempC: 14, windSpeedMs: 2, windDirDeg: 200, humidity: 0.9 }); });
+    check('tips: first rain shows the real-weather line', await waitFor(async () => (await ts()).seen.rain === true && /raining in Westwood/.test((await ts()).toast || ''), 8000, 400), await ts());
     await p.context().close();
   }
 

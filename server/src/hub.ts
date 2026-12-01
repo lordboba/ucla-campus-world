@@ -312,6 +312,9 @@ export class Hub {
         // grapple anchor (traversal): rides along in the snapshots while a line is attached
         if (msg.g) { const o = player.g; if (!o || o[0] !== msg.g[0] || o[1] !== msg.g[1] || o[2] !== msg.g[2]) this.dirtyZones.add(msg.zone); player.g = msg.g; }
         else if (player.g) { delete player.g; this.dirtyZones.add(msg.zone); }
+        // riding the mini Bruin Bear (display only; speed-capped by state in isTeleport)
+        if (msg.m) { if (player.m !== msg.m) this.dirtyZones.add(msg.zone); player.m = msg.m; }
+        else if (player.m) { delete player.m; this.dirtyZones.add(msg.zone); }
         if (!conn.hasState) conn.lastSpaceChangeAt = now; // the first report counts as a change of space
         if (msg.interior === null) conn.reloc.fix = { zone: msg.zone, x: msg.p[0], z: msg.p[2], at: now }; // last accepted outdoor position
         conn.hasState = true;

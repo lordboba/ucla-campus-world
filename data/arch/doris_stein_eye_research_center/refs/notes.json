@@ -1,0 +1,55 @@
+{
+  "sources": [
+    {
+      "url": "https://www.wikidata.org/wiki/Q105725136",
+      "title": "Wikidata: UCLA Doris Stein Eye Research Center"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/422876543",
+      "title": "OSM way 422876543 (height 15.4)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Built 1989",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105725136"
+    },
+    {
+      "claim": "Architect Welton Becket and Associates",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105725136"
+    },
+    {
+      "claim": "Coordinates 34.06453, -118.44455 match the footprint",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105725136"
+    }
+  ],
+  "architect": "Welton Becket and Associates",
+  "year": 1989,
+  "floors": "4 (estimated)",
+  "height": "roof 19.25 m above base (lidar); plant to 21.9 m",
+  "materials": [
+    "rose precast/stone (assumed)",
+    "bronze glass bands (assumed)",
+    "white stone bands (assumed)"
+  ],
+  "colours": [],
+  "defining_features": [
+    "square 48 x 46 m flat-roofed block",
+    "rooftop plant"
+  ],
+  "photoRefs": [],
+  "placement": {
+    "blender_xy": [
+      -52.8,
+      -716.6
+    ],
+    "game_xz": [
+      -52.8,
+      716.6
+    ]
+  },
+  "confidence": "poor",
+  "estimated": [
+    "entire facade treatment - no photograph available"
+  ]
+}

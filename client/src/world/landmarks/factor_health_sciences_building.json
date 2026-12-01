@@ -1,0 +1,10 @@
+{
+  "slug": "factor_health_sciences_building",
+  "name": "Factor Health Sciences Building",
+  "zone": "ucla",
+  "buildingId": "way/184480980",
+  "url": "models/factor_health_sciences_building.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 1910, "glb_mb": 0.23}
+}

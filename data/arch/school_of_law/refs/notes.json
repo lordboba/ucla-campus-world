@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {"url": "https://en.wikipedia.org/wiki/UCLA_School_of_Law", "title": "UCLA School of Law (Wikipedia)"},
+    {"url": "https://www.openstreetmap.org/way/422876640", "title": "OSM way 422876640 School of Law"},
+    {"url": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Law_south_entrance.jpg", "title": "Commons: south entrance"},
+    {"url": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Law_library_tower_1.jpg", "title": "Commons: library tower 1"},
+    {"url": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Law_library_tower_2.jpg", "title": "Commons: library tower 2"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Hughandhazeldarlinglawlibrary.jpg", "title": "Commons: Hugh and Hazel Darling Law Library"},
+    {"url": "data/procgen/massing/school_of_law.json", "title": "LIDAR massing summary (other contributor)"}
+  ],
+  "facts": [
+    {"claim": "School opened 1949 in temporary quarters and moved into the original Law Building on its completion in 1951", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Law"},
+    {"claim": "Housed in a three-storey brick building (the Law Building) with the law library tower extending to five storeys", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Law"},
+    {"claim": "Clinical wing added 1990, new law library 2001 (Wikipedia; the assignment gives the Darling library as Barton Myers, 1998)", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Law"},
+    {"claim": "South entrance faces Charles E. Young Drive East", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Law_south_entrance.jpg"},
+    {"claim": "LIDAR: old ranges eave 12.2-13.4 m with hip ridges 14.6-16.0 m; library blocks 12.8 and 17.0 m; tower top 25.7 m above median ground (south street ~2.5 m lower)", "sourceUrl": "data/procgen/massing/school_of_law.json"}
+  ],
+  "architect": "Law Building 1951 (architect not found in reachable sources); Hugh & Hazel Darling Law Library: Barton Myers Associates",
+  "year": "1951; clinical wing 1990; Darling Law Library 1998-2001",
+  "floors": "old building 3; library 5 (4 on the north block) plus tower stages",
+  "height": "old ranges eave ~12.5 m, ridges ~15 m; library 17 m; tower ~25.7 m above base (~28 m from the south street)",
+  "materials": ["orange-red brick (old building)", "red brick with irregular cast-stone horizontal stripes (library)", "cast stone base storey, window surrounds, ledges, tower cap", "Mission clay tile hipped roofs", "multi-pane windows with light frames"],
+  "colours": ["brick orange-red", "library brick pinkish red", "cast stone buff (0.83,0.75,0.60)", "tile roof red-orange"],
+  "defining_features": [
+    "stepped library tower on the SE street corner: shaft with paired windows, tall many-paned two-storey window, two setback stages with corner piers, flat projecting stone cap",
+    "irregular horizontal cast-stone striping over the whole library",
+    "narrow shoulder pavilions either side of the tower rising above the library roof",
+    "old Law Building: low hipped tile roofs with a broad light eave, moulded stone band under the top storey",
+    "south portico: three tall two-storey openings framed in cast stone, deep porch, broad steps and low stone walls with the school name"
+  ],
+  "photoRefs": [
+    {"file": "data/raw/arch/school_of_law/south_entrance.jpg", "licence": "CC BY-SA 3.0", "author": "Coolcaesar", "whatItShows": "1951 building south front: portico, hip tile roof, steps"},
+    {"file": "data/raw/arch/school_of_law/tower1.jpg", "licence": "CC BY-SA 3.0", "author": "Coolcaesar", "whatItShows": "library tower from the street corner (SE), striped brick, setbacks, cap"},
+    {"file": "data/raw/arch/school_of_law/tower2.jpg", "licence": "CC BY-SA 3.0", "author": "Coolcaesar", "whatItShows": "library tower and shoulder pavilions, window rhythm"},
+    {"file": "data/raw/arch/school_of_law/darling_library.jpg", "licence": "CC BY-SA 4.0", "author": "Coolcaesar", "whatItShows": "library tower 2016, stone base storey"}
+  ],
+  "placement": {"blender_xy": [509.2, 222.4], "game_xz": [509.2, -222.4]},
+  "not_seen": ["north, west and courtyard facades", "roofs of the low central / east / west blocks (flat assumed)", "clinical wing (1990) appearance"],
+  "confidence": "fair"
+}

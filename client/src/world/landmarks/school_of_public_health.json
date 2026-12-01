@@ -1,0 +1,10 @@
+{
+  "slug": "school_of_public_health",
+  "name": "School of Public Health",
+  "zone": "ucla",
+  "buildingId": "way/230758451",
+  "url": "models/school_of_public_health.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 9370, "glb_mb": 0.89}
+}

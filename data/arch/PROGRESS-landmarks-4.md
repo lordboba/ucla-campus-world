@@ -1,0 +1,41 @@
+# feature/blender-landmarks-4 progress log (medical + graduate-school buildings)
+
+Resume notes: helper module tools/blender/modernkit.py; specs in tools/blender/buildings/<slug>.py;
+refs in data/arch/<slug>/refs/notes.json. Per building: spec -> look/fix rounds -> --export ->
+node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line below.
+
+| building | slug | OSM id | status | tris | glb MB | notes |
+|---|---|---|---|---|---|---|
+| Broad Art Center | broad_art_center | relation/12967372 | done | 13.8k | 0.50 | Meier galleries+wood louvres, white boxes, concrete core, sawtooth canopy wing; 3 rounds; supersedes procgen params/broad_art_center |
+| Schoenberg Music Building | schoenberg_music_building | way/422876611 | done | 1.6k | 0.10 | brick box + north portico from 1 photo; other faces plain brick (unseen); LIDAR roof steps |
+| Ostin Music Center A (Ensemble Center) | ostin_music_center_a | way/1026506167 | done | 0.4k | 0.06 | red plank boxes, white entry canopy at Schoenberg; 1 photo |
+| Ostin Music Center B | ostin_music_center_b | way/1026506158 | done | 2.3k | 0.08 | glazed NW corner + white blade racks, red plank boxes, braced south opening; 2 photos |
+| Ronald Reagan UCLA Medical Center | ronald_reagan_medical_center | relation/2389785 | done (critique fixed) | 15671 | 0.57 | 3 rounds + critique round; lidar heights; 5 Commons photos; supersedes procgen ronald_reagan_ucla_medical_center |
+| Jules Stein Eye Institute | jules_stein_eye_institute | way/422876579 | done | 12498 | 0.42 | peristyle + rose marble from 1 Commons photo; lidar roof 16.3; south podium deck; colonnade assumed on all sides |
+| Center for Health Sciences | center_for_health_sciences | relation/331542 | done r2 | 16655 | 0.44 | Becket brick/pier/louvre skin, lidar blocks (mk_chs) |
+| UCLA School of Dentistry | school_of_dentistry | way/230758455 | done r2 | 2690 | 0.14 | photos x2 |
+| Clinical Research (Dentistry Clinics) | clinical_research | way/964822668 | done r1 | 2268 | 0.12 | |
+| School of Public Health | school_of_public_health | way/230758451 | done r1 | 8558 | 0.16 | ribbon windows |
+| Factor Health Sciences Bldg | factor_health_sciences_building | way/184480980 | done r1 | 1910 | 0.08 | |
+| Marion Davies Childrens Health Ctr | marion_davies_childrens_health_center | way/44669492 | done r1 | 1572 | 0.10 | no photos; OSM 68 m wrong, lidar 10.4 m |
+| Wasserman Building | wasserman_building | way/422876545 | done (massing honest, facade estimated) | 6168 | 0.30 | no photo available; lidar zones 23.5/26.9/28.1/14.7; Meier white panels + glass assumed |
+| Gold Hall | anderson_gold_hall | way/184446757 | done r1 | 5250 | 0.24 | Anderson complex, shared mk_anderson.py |
+| Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done r1 | 4793 | 0.24 | Anderson complex, shared mk_anderson.py |
+| Cornell Hall | anderson_cornell_hall | way/184488678 | done r1 | 5112 | 0.24 | Anderson complex, shared mk_anderson.py |
+| Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done r1 | 5042 | 0.20 | Anderson complex, shared mk_anderson.py |
+| MacGowan Hall | macgowan_hall | relation/6287589 | done | 6.4k | 0.18 | LIDAR stage houses + courtyard; south front from 1 distant photo; other faces estimated |
+| Macgowan East | macgowan_east | way/422876727 | massing | 0.6k | 0.06 | honest massing, no photo |
+| Melnitz Hall | melnitz_hall | way/422876598 | massing | 5.2k | 0.14 | honest massing, no photo; facade estimated after Macgowan |
+| Melnitz East | melnitz_east | way/422876597 | massing | 1.7k | 0.09 | honest massing, no photo |
+| School of Law (+ Darling Law Library) | school_of_law | way/422876640 | done | 15150 | 0.46 | old building hip tile roofs + portico; striped-brick library with stepped corner tower; 3 rounds |
+| Vatche and Tamar Manoukian Medical Building (100 UCLA Medical Plaza) | ucla_medical_plaza_100 | way/422876595 | done (honest massing, no photos) | 9866 | 0.26 | lidar steps, rounded glass NE corner estimated |
+| Wendy and Leonard Goldberg Medical Building (300 UCLA Medical Plaza) | ucla_medical_plaza_300 | way/422876596 | done (honest massing, no photos) | 5640 | 0.16 | lidar steps; 21 m lobby volume at OSM entrance |
+| Doris Stein Eye Research Center | doris_stein_eye_research_center | way/422876543 | done (honest massing, facade guessed) | 4586 | 0.13 | no photo; lidar roof 19.25 |
+| Semel Institute | semel_institute_for_neuroscience_and_human_behavior | way/44669501 | done (honest massing, facade generic) | 5533 | 0.45 | no photo; lidar slab 45.7, wings 40.9, penthouse 50.4, podium 2.7 |
+| CHS block final | center_for_health_sciences 16739 / school_of_dentistry 2690 / clinical_research 2268 / school_of_public_health 9370 / factor_health_sciences_building 1910 / marion_davies_childrens_health_center 1572 | | done (CHS 3 rounds, others 2) | | 0.43/0.14/0.12/0.18/0.08/0.10 | assetcheck PASS all |
+| Rosenfeld Library | anderson_rosenfeld_library | way/854806689 | done r2 | 3880 | 0.16 | Anderson complex |
+| Collins Executive Education Center | anderson_collins_executive_education_center | way/422876536 | done r2 | 3246 | 0.16 | Anderson complex |
+| Korn Convocation Hall (part) | anderson_korn_convocation_hall | way/1152240365 | done r1 | 951 | 0.07 | Anderson complex |
+| Gold-Entrepreneurs bridge (part) | anderson_gold_entrepreneurs_bridge | way/1152741100 | done r2 | 166 | 0.05 | Anderson complex |
+| Cornell-Entrepreneurs bridge (part) | anderson_cornell_entrepreneurs_bridge | way/1152240367 | done r2 | 166 | 0.05 | Anderson complex |
+| Marion Anderson Hall (part) | anderson_marion_anderson_hall | way/1067733260 | done r2 | 5162 | 0.19 | Anderson complex |

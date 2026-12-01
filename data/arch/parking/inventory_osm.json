@@ -1,0 +1,2943 @@
+{
+ "note": "Game frame: x east, z SOUTH (north = -z). Blender frame: X = x, Y = -z. Heights relative to the building base (client/public/world/ucla.terrain.json bases) unless \"abs\" (game y above h0 = 118.68 m NAVD88).",
+ "structures": [
+  {
+   "key": "parking_1",
+   "osm": "way/422876614",
+   "name": "Parking 1",
+   "kind": "multi-storey",
+   "note": "OSM name \"Parking 1\"; medical-centre district (Gayley Ave / Medical Plaza), customers.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "customers",
+    "amenity": "parking",
+    "building": "parking",
+    "ele": "127.1",
+    "fee": "yes",
+    "height": "21.3",
+    "name": "Parking 1",
+    "opening_hours": "Mo-Su 00:00-00:00",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -341.5,
+     -265.7
+    ],
+    "z": [
+     561,
+     722.8
+    ]
+   },
+   "centroid_game": [
+    -299.9,
+    648.3
+   ],
+   "ucla_json_height": 21.3,
+   "ucla_json_levels": 6,
+   "base_abs": -12.94,
+   "lidar": {
+    "file": "data/procgen/massing/parking_1.json",
+    "ground": {
+     "median": 105.74,
+     "p5": 105.18,
+     "p95": 109.29
+    },
+    "height": {
+     "p50": 15.48,
+     "p90": 15.65,
+     "p99": 19.66,
+     "max": 24.86
+    },
+    "parts": [
+     {
+      "z": 15.48,
+      "area": 9095,
+      "bbox_blender": [
+       -340.2,
+       -266.8,
+       -720.5,
+       -563.0
+      ]
+     },
+     {
+      "z": 13.49,
+      "area": 497,
+      "bbox_blender": [
+       -284.2,
+       -267.2,
+       -627.5,
+       -594.5
+      ]
+     },
+     {
+      "z": 16.41,
+      "area": 77,
+      "bbox_blender": [
+       -304.8,
+       -271.8,
+       -569.0,
+       -563.5
+      ]
+     },
+     {
+      "z": 19.8,
+      "area": 49,
+      "bbox_blender": [
+       -271.2,
+       -267.2,
+       -667.5,
+       -655.5
+      ]
+     },
+     {
+      "z": 12.69,
+      "area": 26,
+      "bbox_blender": [
+       -283.8,
+       -275.2,
+       -628.0,
+       -624.0
+      ]
+     },
+     {
+      "z": 16.64,
+      "area": 26,
+      "bbox_blender": [
+       -272.8,
+       -267.2,
+       -633.5,
+       -627.5
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "1894110702",
+     "game": [
+      -341.39,
+      704.0
+     ],
+     "blender": [
+      -341.39,
+      -704.0
+     ],
+     "dist": 0.1,
+     "tags": {
+      "amenity": "parking_entrance",
+      "level": "0",
+      "parking": "multi-storey",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "7169899014",
+     "game": [
+      -275.8,
+      627.15
+     ],
+     "blender": [
+      -275.8,
+      -627.15
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "9895709080",
+     "game": [
+      -265.94,
+      557.55
+     ],
+     "blender": [
+      -265.94,
+      -557.55
+     ],
+     "dist": 5.8,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "underground"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "parking_2",
+   "osm": "way/422876615",
+   "name": "Parking 2",
+   "kind": "multi-storey",
+   "note": "Parking Structure 2, Charles E. Young Dr East at Bruin Walk (UCLA Newsroom pedestrian-improvements story).",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "149.3",
+    "fee": "yes",
+    "height": "27.1",
+    "name": "Parking 2",
+    "opening_hours": "24/7",
+    "operator": "University of California, Los Angeles",
+    "operator:type": "university",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     351.2,
+     415.1
+    ],
+    "z": [
+     180.1,
+     349.9
+    ]
+   },
+   "centroid_game": [
+    386.1,
+    264.9
+   ],
+   "ucla_json_height": 27.1,
+   "ucla_json_levels": 7,
+   "base_abs": 9.29,
+   "lidar": {
+    "file": "data/procgen/massing/parking_2.json",
+    "ground": {
+     "median": 127.97,
+     "p5": 123.15,
+     "p95": 131.07
+    },
+    "height": {
+     "p50": 13.49,
+     "p90": 14.66,
+     "p99": 17.53,
+     "max": 24.93
+    },
+    "parts": [
+     {
+      "z": 14.59,
+      "area": 3036,
+      "bbox_blender": [
+       357.9,
+       413.9,
+       -298.1,
+       -233.6
+      ]
+     },
+     {
+      "z": 13.01,
+      "area": 2359,
+      "bbox_blender": [
+       358.4,
+       413.9,
+       -236.1,
+       -181.1
+      ]
+     },
+     {
+      "z": 13.0,
+      "area": 2338,
+      "bbox_blender": [
+       358.9,
+       413.9,
+       -348.6,
+       -294.6
+      ]
+     },
+     {
+      "z": 11.97,
+      "area": 647,
+      "bbox_blender": [
+       377.9,
+       395.9,
+       -240.6,
+       -203.6
+      ]
+     },
+     {
+      "z": 11.99,
+      "area": 624,
+      "bbox_blender": [
+       378.4,
+       396.9,
+       -326.6,
+       -291.1
+      ]
+     },
+     {
+      "z": 11.19,
+      "area": 43,
+      "bbox_blender": [
+       378.9,
+       395.9,
+       -292.1,
+       -289.1
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "1890995953",
+     "game": [
+      386.25,
+      349.9
+     ],
+     "blender": [
+      386.25,
+      -349.9
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "1890995955",
+     "game": [
+      358.33,
+      268.81
+     ],
+     "blender": [
+      358.33,
+      -268.81
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "yes",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "1890995957",
+     "game": [
+      358.06,
+      189.45
+     ],
+     "blender": [
+      358.06,
+      -189.45
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "yes",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "1991622557",
+     "game": [
+      385.79,
+      180.14
+     ],
+     "blender": [
+      385.79,
+      -180.14
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "8946090026",
+     "game": [
+      370.86,
+      349.91
+     ],
+     "blender": [
+      370.86,
+      -349.91
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "yes",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "parking_3",
+   "osm": "way/422876616",
+   "name": "Parking 3",
+   "kind": "multi-storey",
+   "note": "Parking Structure 3, north campus off Charles E. Young Dr North.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "163.3",
+    "height": "14.6",
+    "name": "Parking 3",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     303,
+     431
+    ],
+    "z": [
+     -762,
+     -636.1
+    ]
+   },
+   "centroid_game": [
+    368,
+    -683.3
+   ],
+   "ucla_json_height": 14.6,
+   "ucla_json_levels": 4,
+   "base_abs": 28.64,
+   "lidar": {
+    "file": "data/procgen/massing/parking_3.json",
+    "ground": {
+     "median": 147.32,
+     "p5": 143.12,
+     "p95": 151.72
+    },
+    "height": {
+     "p50": 8.78,
+     "p90": 14.86,
+     "p99": 15.45,
+     "max": 22.45
+    },
+    "parts": [
+     {
+      "z": 7.9,
+      "area": 3534,
+      "bbox_blender": [
+       304.2,
+       378.2,
+       637.4,
+       695.4
+      ]
+     },
+     {
+      "z": 9.36,
+      "area": 1891,
+      "bbox_blender": [
+       366.2,
+       412.2,
+       637.9,
+       691.4
+      ]
+     },
+     {
+      "z": 14.99,
+      "area": 1298,
+      "bbox_blender": [
+       338.2,
+       409.2,
+       694.9,
+       729.9
+      ]
+     },
+     {
+      "z": 13.86,
+      "area": 1150,
+      "bbox_blender": [
+       378.8,
+       429.2,
+       718.9,
+       759.9
+      ]
+     },
+     {
+      "z": 6.4,
+      "area": 318,
+      "bbox_blender": [
+       376.2,
+       394.2,
+       654.9,
+       672.9
+      ]
+     },
+     {
+      "z": 12.49,
+      "area": 192,
+      "bbox_blender": [
+       370.2,
+       388.8,
+       715.9,
+       734.4
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "2406058247",
+     "game": [
+      413.66,
+      -646.37
+     ],
+     "blender": [
+      413.66,
+      646.37
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "2406058253",
+     "game": [
+      398.35,
+      -708.33
+     ],
+     "blender": [
+      398.35,
+      708.33
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "7590629917",
+     "game": [
+      303.6,
+      -664.88
+     ],
+     "blender": [
+      303.6,
+      664.88
+     ],
+     "dist": 0.1,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "parking_8",
+   "osm": "way/422876617",
+   "name": "Parking 8",
+   "kind": "multi-storey",
+   "note": "Parking Structure 8, south of Strathmore Pl; Strathmore Place passes through a tunnel along its north side.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "yes",
+    "addr:housenumber": "501-555",
+    "addr:postcode": "90024",
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "134.7",
+    "fee": "yes",
+    "height": "21.8",
+    "name": "Parking 8",
+    "opening_hours": "24/7",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -384.7,
+     -121.4
+    ],
+    "z": [
+     261.2,
+     343.7
+    ]
+   },
+   "centroid_game": [
+    -253.6,
+    305
+   ],
+   "ucla_json_height": 21.8,
+   "ucla_json_levels": 6,
+   "base_abs": -7.18,
+   "lidar": {
+    "file": "data/procgen/massing/parking_8.json",
+    "ground": {
+     "median": 111.5,
+     "p5": 108.9,
+     "p95": 114.83
+    },
+    "height": {
+     "p50": 8.19,
+     "p90": 9.98,
+     "p99": 11.64,
+     "max": 23.16
+    },
+    "parts": [
+     {
+      "z": 7.1,
+      "area": 10035,
+      "bbox_blender": [
+       -383.4,
+       -242.4,
+       -342.4,
+       -267.9
+      ]
+     },
+     {
+      "z": 9.0,
+      "area": 6212,
+      "bbox_blender": [
+       -243.9,
+       -155.9,
+       -341.9,
+       -268.9
+      ]
+     },
+     {
+      "z": 10.01,
+      "area": 2398,
+      "bbox_blender": [
+       -161.9,
+       -122.4,
+       -341.4,
+       -267.4
+      ]
+     },
+     {
+      "z": 11.67,
+      "area": 95,
+      "bbox_blender": [
+       -207.9,
+       -194.4,
+       -271.4,
+       -262.4
+      ]
+     },
+     {
+      "z": 9.53,
+      "area": 82,
+      "bbox_blender": [
+       -336.4,
+       -322.9,
+       -270.9,
+       -262.4
+      ]
+     },
+     {
+      "z": 8.91,
+      "area": 53,
+      "bbox_blender": [
+       -355.9,
+       -338.4,
+       -342.4,
+       -338.9
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "2388838574",
+     "game": [
+      -341.83,
+      343.49
+     ],
+     "blender": [
+      -341.83,
+      -343.49
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "level": "2",
+      "parking": "multi-storey",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "2388838575",
+     "game": [
+      -289.64,
+      343.08
+     ],
+     "blender": [
+      -289.64,
+      -343.08
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "level": "3",
+      "parking": "rooftop",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "2388838576",
+     "game": [
+      -238.27,
+      343.17
+     ],
+     "blender": [
+      -238.27,
+      -343.17
+     ],
+     "dist": 0.1,
+     "tags": {
+      "access": "yes",
+      "amenity": "parking_entrance",
+      "level": "3",
+      "parking": "rooftop",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "2388838577",
+     "game": [
+      -187.65,
+      342.91
+     ],
+     "blender": [
+      -187.65,
+      -342.91
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "level": "2",
+      "parking": "multi-storey",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "2388838578",
+     "game": [
+      -360.33,
+      268.49
+     ],
+     "blender": [
+      -360.33,
+      -268.49
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "level": "0",
+      "parking": "multi-storey",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "2388838579",
+     "game": [
+      -226.42,
+      267.9
+     ],
+     "blender": [
+      -226.42,
+      -267.9
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "2388838580",
+     "game": [
+      -166.64,
+      267.68
+     ],
+     "blender": [
+      -166.64,
+      -267.68
+     ],
+     "dist": 0.1,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "level": "0",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "4226024762",
+     "game": [
+      -144.31,
+      342.67
+     ],
+     "blender": [
+      -144.31,
+      -342.67
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "level": "1",
+      "parking": "multi-storey",
+      "surface": "asphalt"
+     }
+    },
+    {
+     "node": "9856668501",
+     "game": [
+      -299.84,
+      268.46
+     ],
+     "blender": [
+      -299.84,
+      -268.46
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "level": "-1",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": [
+    {
+     "node": "13672142003",
+     "game": [
+      -196.29,
+      324.19
+     ],
+     "blender": [
+      -196.29,
+      -324.19
+     ]
+    },
+    {
+     "node": "13672142004",
+     "game": [
+      -232.08,
+      324.42
+     ],
+     "blender": [
+      -232.08,
+      -324.42
+     ]
+    },
+    {
+     "node": "13672142015",
+     "game": [
+      -273.78,
+      287.33
+     ],
+     "blender": [
+      -273.78,
+      -287.33
+     ]
+    }
+   ]
+  },
+  {
+   "key": "parking_9",
+   "osm": "way/422876618",
+   "name": "Parking 9",
+   "kind": "multi-storey",
+   "note": "Parking Structure 9 (permit); the east third of the OSM outline lies under / is shared with the California NanoSystems Institute.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "private",
+    "amenity": "parking",
+    "building": "yes",
+    "building:levels": "6",
+    "ele": "153.1",
+    "height": "33.5",
+    "layer": "0",
+    "name": "Parking 9",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -62.3,
+     108.7
+    ],
+    "z": [
+     291.8,
+     362
+    ]
+   },
+   "centroid_game": [
+    16.7,
+    327.5
+   ],
+   "ucla_json_height": 33.5,
+   "ucla_json_levels": 6,
+   "base_abs": -2.33,
+   "lidar": {
+    "file": "data/procgen/massing/parking_9.json",
+    "ground": {
+     "median": 116.35,
+     "p5": 113.18,
+     "p95": 118.78
+    },
+    "height": {
+     "p50": 11.09,
+     "p90": 30.85,
+     "p99": 33.07,
+     "max": 35.49
+    },
+    "parts": [
+     {
+      "z": 11.08,
+      "area": 3754,
+      "bbox_blender": [
+       -28.5,
+       58.0,
+       -355.8,
+       -298.2
+      ]
+     },
+     {
+      "z": 9.42,
+      "area": 1985,
+      "bbox_blender": [
+       -61.0,
+       -3.0,
+       -354.2,
+       -299.2
+      ]
+     },
+     {
+      "z": 30.9,
+      "area": 728,
+      "bbox_blender": [
+       61.5,
+       83.5,
+       -353.8,
+       -315.8
+      ]
+     },
+     {
+      "z": 13.53,
+      "area": 332,
+      "bbox_blender": [
+       -35.0,
+       2.0,
+       -323.2,
+       -311.2
+      ]
+     },
+     {
+      "z": 32.95,
+      "area": 277,
+      "bbox_blender": [
+       58.0,
+       72.0,
+       -353.8,
+       -298.2
+      ]
+     },
+     {
+      "z": 26.41,
+      "area": 164,
+      "bbox_blender": [
+       84.5,
+       107.5,
+       -352.2,
+       -342.8
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "566568562",
+     "game": [
+      21.12,
+      355.34
+     ],
+     "blender": [
+      21.12,
+      -355.34
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "1890995954",
+     "game": [
+      -38.45,
+      297.61
+     ],
+     "blender": [
+      -38.45,
+      -297.61
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "2393204873",
+     "game": [
+      7.84,
+      297.25
+     ],
+     "blender": [
+      7.84,
+      -297.25
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "8866870499",
+     "game": [
+      -62.26,
+      326.35
+     ],
+     "blender": [
+      -62.26,
+      -326.35
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "permit",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": [
+    {
+     "node": "12885545612",
+     "game": [
+      -38.97,
+      316.25
+     ],
+     "blender": [
+      -38.97,
+      -316.25
+     ]
+    },
+    {
+     "node": "12885545613",
+     "game": [
+      -39.24,
+      335.65
+     ],
+     "blender": [
+      -39.24,
+      -335.65
+     ]
+    },
+    {
+     "node": "12885545614",
+     "game": [
+      24.22,
+      316.38
+     ],
+     "blender": [
+      24.22,
+      -316.38
+     ]
+    },
+    {
+     "node": "12885545615",
+     "game": [
+      24.05,
+      335.33
+     ],
+     "blender": [
+      24.05,
+      -335.33
+     ]
+    },
+    {
+     "node": "12885545616",
+     "game": [
+      55.1,
+      316.39
+     ],
+     "blender": [
+      55.1,
+      -316.39
+     ]
+    },
+    {
+     "node": "12885545617",
+     "game": [
+      55.35,
+      335.56
+     ],
+     "blender": [
+      55.35,
+      -335.56
+     ]
+    }
+   ]
+  },
+  {
+   "key": "parking_dd",
+   "osm": "way/422876619",
+   "name": "Parking DD",
+   "kind": "multi-storey (hillside, mostly below upper grade)",
+   "note": "Parking DD by Dykstra Hall / De Neve; LA County height 1.6 m above its tagged ele.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "133.0",
+    "height": "1.6",
+    "name": "Parking DD",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -606,
+     -531.1
+    ],
+    "z": [
+     120.5,
+     158.9
+    ]
+   },
+   "centroid_game": [
+    -567.7,
+    138.7
+   ],
+   "ucla_json_height": 10,
+   "ucla_json_levels": 3,
+   "base_abs": 6.87,
+   "lidar": {
+    "file": "data/procgen/massing/parking_dd.json",
+    "ground": {
+     "median": 125.55,
+     "p5": 122.12,
+     "p95": 131.96
+    },
+    "height": {
+     "p50": 4.78,
+     "p90": 6.19,
+     "p99": 10.81,
+     "max": 19.27
+    },
+    "parts": [
+     {
+      "z": 6.04,
+      "area": 752,
+      "bbox_blender": [
+       -581.2,
+       -532.2,
+       -140.2,
+       -121.7
+      ]
+     },
+     {
+      "z": 4.71,
+      "area": 740,
+      "bbox_blender": [
+       -604.8,
+       -571.8,
+       -157.7,
+       -121.7
+      ]
+     },
+     {
+      "z": 3.04,
+      "area": 652,
+      "bbox_blender": [
+       -579.2,
+       -532.2,
+       -156.7,
+       -139.7
+      ]
+     },
+     {
+      "z": 5.82,
+      "area": 45,
+      "bbox_blender": [
+       -604.8,
+       -599.2,
+       -139.7,
+       -127.2
+      ]
+     },
+     {
+      "z": 5.77,
+      "area": 18,
+      "bbox_blender": [
+       -588.2,
+       -583.8,
+       -139.7,
+       -135.2
+      ]
+     },
+     {
+      "z": 4.17,
+      "area": 16,
+      "bbox_blender": [
+       -536.2,
+       -532.2,
+       -150.7,
+       -146.7
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "2408289215",
+     "game": [
+      -531.1,
+      130.53
+     ],
+     "blender": [
+      -531.1,
+      -130.53
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    }
+   ],
+   "roof_lamps": [
+    {
+     "node": "12883793244",
+     "game": [
+      -546.88,
+      138.89
+     ],
+     "blender": [
+      -546.88,
+      -138.89
+     ]
+    },
+    {
+     "node": "12883793245",
+     "game": [
+      -557.8,
+      139.11
+     ],
+     "blender": [
+      -557.8,
+      -139.11
+     ]
+    },
+    {
+     "node": "12883793246",
+     "game": [
+      -568.88,
+      139.27
+     ],
+     "blender": [
+      -568.88,
+      -139.27
+     ]
+    },
+    {
+     "node": "12883793247",
+     "game": [
+      -579.75,
+      139.46
+     ],
+     "blender": [
+      -579.75,
+      -139.46
+     ]
+    },
+    {
+     "node": "12883793248",
+     "game": [
+      -590.68,
+      139.46
+     ],
+     "blender": [
+      -590.68,
+      -139.46
+     ]
+    }
+   ]
+  },
+  {
+   "key": "parking_e",
+   "osm": "way/422876620",
+   "name": "Parking E",
+   "kind": "rooftop at grade over lower level(s)?",
+   "note": "Parking E (Lot E pay station area); LA County height 0.4 m, LiDAR roof 0.6 m: effectively an at-grade deck.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "118.8",
+    "fee": "yes",
+    "height": "0.4",
+    "name": "Parking E",
+    "opening_hours": "24/7",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     163.9,
+     195.3
+    ],
+    "z": [
+     636.7,
+     681.8
+    ]
+   },
+   "centroid_game": [
+    179.1,
+    658.6
+   ],
+   "ucla_json_height": 10,
+   "ucla_json_levels": 3,
+   "base_abs": 0.02,
+   "lidar": {
+    "file": "data/procgen/massing/parking_e.json",
+    "ground": {
+     "median": 118.7,
+     "p5": 115.63,
+     "p95": 119.85
+    },
+    "height": {
+     "p50": 0.62,
+     "p90": 0.7,
+     "p99": 3.91,
+     "max": 4.94
+    },
+    "parts": [
+     {
+      "z": 0.61,
+      "area": 1077,
+      "bbox_blender": [
+       165.2,
+       194.2,
+       -680.5,
+       -638.0
+      ]
+     },
+     {
+      "z": 0.69,
+      "area": 54,
+      "bbox_blender": [
+       189.7,
+       192.7,
+       -666.0,
+       -653.5
+      ]
+     },
+     {
+      "z": 3.91,
+      "area": 16,
+      "bbox_blender": [
+       180.7,
+       187.2,
+       -680.5,
+       -678.5
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "2392101238",
+     "game": [
+      190.79,
+      673.52
+     ],
+     "blender": [
+      190.79,
+      -673.52
+     ],
+     "dist": 0.2,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "2392101244",
+     "game": [
+      185.62,
+      636.64
+     ],
+     "blender": [
+      185.62,
+      -636.64
+     ],
+     "dist": 0.1,
+     "tags": {
+      "access": "yes",
+      "amenity": "parking_entrance",
+      "fee": "yes",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "parking_rc",
+   "osm": "way/422876621",
+   "name": "Parking RC",
+   "kind": "multi-storey (2 levels)",
+   "note": "Parking RC by Sunset Canyon Recreation Center.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "161.1",
+    "height": "8.0",
+    "name": "Parking RC",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -682.1,
+     -624.5
+    ],
+    "z": [
+     -492.3,
+     -446.4
+    ]
+   },
+   "centroid_game": [
+    -652.5,
+    -469.2
+   ],
+   "ucla_json_height": 8,
+   "ucla_json_levels": 2,
+   "base_abs": 34.34,
+   "lidar": {
+    "file": "data/procgen/massing/parking_rc.json",
+    "ground": {
+     "median": 153.02,
+     "p5": 150.87,
+     "p95": 159.93
+    },
+    "height": {
+     "p50": 4.57,
+     "p90": 6.99,
+     "p99": 14.5,
+     "max": 25.89
+    },
+    "parts": [
+     {
+      "z": 4.43,
+      "area": 835,
+      "bbox_blender": [
+       -674.4,
+       -625.9,
+       448.6,
+       490.6
+      ]
+     },
+     {
+      "z": 6.01,
+      "area": 266,
+      "bbox_blender": [
+       -669.4,
+       -643.9,
+       466.6,
+       481.6
+      ]
+     },
+     {
+      "z": 7.13,
+      "area": 154,
+      "bbox_blender": [
+       -677.9,
+       -660.4,
+       458.6,
+       476.1
+      ]
+     },
+     {
+      "z": 15.55,
+      "area": 34,
+      "bbox_blender": [
+       -661.9,
+       -646.9,
+       479.6,
+       485.6
+      ]
+     },
+     {
+      "z": 16.55,
+      "area": 28,
+      "bbox_blender": [
+       -678.4,
+       -673.9,
+       468.1,
+       474.1
+      ]
+     },
+     {
+      "z": 5.28,
+      "area": 13,
+      "bbox_blender": [
+       -657.9,
+       -657.9,
+       465.6,
+       467.1
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "2410170575",
+     "game": [
+      -674.84,
+      -456.47
+     ],
+     "blender": [
+      -674.84,
+      456.47
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    }
+   ],
+   "roof_lamps": [
+    {
+     "node": "12883793234",
+     "game": [
+      -641.59,
+      -475.24
+     ],
+     "blender": [
+      -641.59,
+      475.24
+     ]
+    },
+    {
+     "node": "12883793235",
+     "game": [
+      -651.83,
+      -469.82
+     ],
+     "blender": [
+      -651.83,
+      469.82
+     ]
+    },
+    {
+     "node": "12883793236",
+     "game": [
+      -662.78,
+      -465.2
+     ],
+     "blender": [
+      -662.78,
+      465.2
+     ]
+    }
+   ]
+  },
+  {
+   "key": "parking_18",
+   "osm": "way/422876529",
+   "name": null,
+   "kind": "multi-storey (hillside)",
+   "note": "Unnamed in OSM; on Le Conte Ave between the Doris Stein Eye Research Center and Geffen Hall, which is where UCLA Newsroom places Parking Structure 18 (identification inferred).",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "private",
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "115.3",
+    "height": "0.6",
+    "parking": "multi-storey",
+    "wheelchair": "yes"
+   },
+   "game_bbox": {
+    "x": [
+     -12.6,
+     129.4
+    ],
+    "z": [
+     694.9,
+     784.1
+    ]
+   },
+   "centroid_game": [
+    58.8,
+    740.7
+   ],
+   "ucla_json_height": 10,
+   "ucla_json_levels": 3,
+   "base_abs": -5.37,
+   "lidar": null,
+   "entrances": [
+    {
+     "node": "2341171119",
+     "game": [
+      -12.45,
+      773.85
+     ],
+     "blender": [
+      -12.45,
+      -773.85
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "2341171127",
+     "game": [
+      8.25,
+      729.94
+     ],
+     "blender": [
+      8.25,
+      -729.94
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "2392101218",
+     "game": [
+      -12.45,
+      782.24
+     ],
+     "blender": [
+      -12.45,
+      -782.24
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "3316424109",
+     "game": [
+      105.31,
+      771.81
+     ],
+     "blender": [
+      105.31,
+      -771.81
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "5541898524",
+     "game": [
+      107.12,
+      751.24
+     ],
+     "blender": [
+      107.12,
+      -751.24
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "7579293956",
+     "game": [
+      17.89,
+      734.51
+     ],
+     "blender": [
+      17.89,
+      -734.51
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "7579293971",
+     "game": [
+      7.28,
+      756.85
+     ],
+     "blender": [
+      7.28,
+      -756.85
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "7579293976",
+     "game": [
+      28.86,
+      711.97
+     ],
+     "blender": [
+      28.86,
+      -711.97
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "7579293967",
+     "game": [
+      108.81,
+      712.31
+     ],
+     "blender": [
+      108.81,
+      -712.31
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "7579293968",
+     "game": [
+      98.11,
+      733.72
+     ],
+     "blender": [
+      98.11,
+      -733.72
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "7579293975",
+     "game": [
+      87.32,
+      755.38
+     ],
+     "blender": [
+      87.32,
+      -755.38
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    }
+   ],
+   "roof_lamps": [
+    {
+     "node": "12885438377",
+     "game": [
+      42.38,
+      719.43
+     ],
+     "blender": [
+      42.38,
+      -719.43
+     ]
+    },
+    {
+     "node": "12885438379",
+     "game": [
+      21.94,
+      763.72
+     ],
+     "blender": [
+      21.94,
+      -763.72
+     ]
+    },
+    {
+     "node": "12885438378",
+     "game": [
+      95.23,
+      719.55
+     ],
+     "blender": [
+      95.23,
+      -719.55
+     ]
+    },
+    {
+     "node": "12885438380",
+     "game": [
+      74.49,
+      763.32
+     ],
+     "blender": [
+      74.49,
+      -763.32
+     ]
+    }
+   ]
+  },
+  {
+   "key": "gayley_1030",
+   "osm": "way/203316075",
+   "name": null,
+   "kind": "multi-storey",
+   "note": "1030 Gayley Ave public garage in Westwood Village (customers, fee); operator not tagged.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "customers",
+    "addr:housenumber": "1030",
+    "addr:postcode": "90024",
+    "addr:street": "Gayley Avenue",
+    "amenity": "parking",
+    "building": "parking",
+    "fee": "yes",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -335.8,
+     -271.4
+    ],
+    "z": [
+     982,
+     1071.2
+    ]
+   },
+   "centroid_game": [
+    -307.1,
+    1029.2
+   ],
+   "ucla_json_height": 12,
+   "ucla_json_levels": 3,
+   "base_abs": -19.46,
+   "lidar": null,
+   "entrances": [
+    {
+     "node": "8389693190",
+     "game": [
+      -301.16,
+      1067.6
+     ],
+     "blender": [
+      -301.16,
+      -1067.6
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "8855515464",
+     "game": [
+      -329.6,
+      987.49
+     ],
+     "blender": [
+      -329.6,
+      -987.49
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "broxton_garage",
+   "osm": "way/425181742",
+   "name": null,
+   "kind": "multi-storey",
+   "note": "Westwood Village garage between Broxton Ave and Westwood Blvd (shops on the ground floor); operator not tagged.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "building": "yes",
+    "ele": "110.4",
+    "fee": "yes",
+    "height": "10.5",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -241,
+     -181.2
+    ],
+    "z": [
+     978.5,
+     1057.9
+    ]
+   },
+   "centroid_game": [
+    -202.8,
+    1008.3
+   ],
+   "ucla_json_height": 10.5,
+   "ucla_json_levels": 3,
+   "base_abs": -19.02,
+   "lidar": null,
+   "entrances": [
+    {
+     "node": "8389693197",
+     "game": [
+      -238.46,
+      987.91
+     ],
+     "blender": [
+      -238.46,
+      -987.91
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "leconte_tiverton",
+   "osm": "way/810529342",
+   "name": null,
+   "kind": "multi-storey",
+   "note": "Westwood Village garage near Le Conte / Tiverton Ave; operator not tagged.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "building": "parking",
+    "fee": "yes",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     42.8,
+     124.5
+    ],
+    "z": [
+     818.9,
+     893.8
+    ]
+   },
+   "centroid_game": [
+    81.6,
+    854.8
+   ],
+   "ucla_json_height": 12,
+   "ucla_json_levels": 3,
+   "base_abs": -8.94,
+   "lidar": null,
+   "entrances": [
+    {
+     "node": "7578359628",
+     "game": [
+      84.65,
+      888.37
+     ],
+     "blender": [
+      84.65,
+      -888.37
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "private",
+      "amenity": "parking_entrance",
+      "parking": "underground"
+     }
+    },
+    {
+     "node": "8389698820",
+     "game": [
+      57.82,
+      893.74
+     ],
+     "blender": [
+      57.82,
+      -893.74
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "underground"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "weyburn_hilgard",
+   "osm": "way/810654874",
+   "name": null,
+   "kind": "multi-storey",
+   "note": "Garage near Weyburn / Hilgard Ave; operator not tagged.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "building": "parking",
+    "fee": "yes",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     152.2,
+     202.6
+    ],
+    "z": [
+     1024.5,
+     1076.3
+    ]
+   },
+   "centroid_game": [
+    177.8,
+    1053.1
+   ],
+   "ucla_json_height": 12,
+   "ucla_json_levels": 3,
+   "base_abs": -18.03,
+   "lidar": null,
+   "entrances": [
+    {
+     "node": "10557565679",
+     "game": [
+      192.42,
+      1037.27
+     ],
+     "blender": [
+      192.42,
+      -1037.27
+     ],
+     "dist": 0.0,
+     "tags": {
+      "access": "yes",
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "parking_32",
+   "osm": "way/425246943",
+   "name": "Parking 32",
+   "kind": "multi-storey",
+   "note": "Parking Structure 32 (operator UCLA) on Weyburn Pl / Kinross; FlyAway terminus (Wikipedia). Outside ucla.json bounds.",
+   "in_ucla_json": false,
+   "osm_tags": {
+    "amenity": "parking",
+    "building": "parking",
+    "ele": "108.7",
+    "fee": "yes",
+    "height": "10.9",
+    "name": "Parking 32",
+    "operator": "UCLA",
+    "parking": "multi-storey"
+   },
+   "game_bbox": {
+    "x": [
+     -403.73,
+     -290.75
+    ],
+    "z": [
+     1170.14,
+     1271.33
+    ]
+   },
+   "centroid_game": null,
+   "ucla_json_height": null,
+   "ucla_json_levels": null,
+   "base_abs": null,
+   "lidar": null,
+   "entrances": [
+    {
+     "node": "2341564656",
+     "game": [
+      -383.05,
+      1260.82
+     ],
+     "blender": [
+      -383.05,
+      -1260.82
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "maxheight": "6'8\"",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "7654003267",
+     "game": [
+      -334.55,
+      1244.9
+     ],
+     "blender": [
+      -334.55,
+      -1244.9
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "14099646940",
+     "game": [
+      -398.79,
+      1238.88
+     ],
+     "blender": [
+      -398.79,
+      -1238.88
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "level": "0",
+      "maxheight": "6'8\"",
+      "parking": "multi-storey"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "courtside_sv",
+   "osm": "relation/6287584",
+   "name": "Courtside",
+   "kind": "underground (under a residence hall)",
+   "note": "Courtside residence hall, parking=underground, parking:name=SV (Sunset Village).",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "building": "yes",
+    "building:levels": "4",
+    "ele": "158.8",
+    "height": "15.1",
+    "name": "Courtside",
+    "parking": "underground",
+    "parking:name": "SV",
+    "type": "multipolygon"
+   },
+   "game_bbox": {
+    "x": [
+     -580.7,
+     -499.1
+    ],
+    "z": [
+     -338.8,
+     -250.4
+    ]
+   },
+   "centroid_game": [
+    -539.8,
+    -294.4
+   ],
+   "ucla_json_height": 15.1,
+   "ucla_json_levels": 4,
+   "base_abs": 22.93,
+   "lidar": {
+    "file": "data/procgen/massing/courtside.json",
+    "ground": {
+     "median": 141.61,
+     "p5": 134.15,
+     "p95": 144.61
+    },
+    "height": {
+     "p50": 13.18,
+     "p90": 14.29,
+     "p99": 15.82,
+     "max": 16.23
+    },
+    "parts": [
+     {
+      "z": 13.55,
+      "area": 1870,
+      "bbox_blender": [
+       -576.5,
+       -502.0,
+       253.2,
+       335.1
+      ]
+     },
+     {
+      "z": 2.32,
+      "area": 592,
+      "bbox_blender": [
+       -560.0,
+       -519.0,
+       269.6,
+       317.6
+      ]
+     },
+     {
+      "z": 8.75,
+      "area": 236,
+      "bbox_blender": [
+       -553.0,
+       -530.5,
+       276.1,
+       311.6
+      ]
+     },
+     {
+      "z": 12.43,
+      "area": 167,
+      "bbox_blender": [
+       -578.5,
+       -527.0,
+       289.1,
+       337.1
+      ]
+     },
+     {
+      "z": 9.37,
+      "area": 80,
+      "bbox_blender": [
+       -539.5,
+       -529.0,
+       289.6,
+       305.1
+      ]
+     },
+     {
+      "z": 13.88,
+      "area": 58,
+      "bbox_blender": [
+       -566.5,
+       -553.5,
+       281.6,
+       288.6
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "4226028137",
+     "game": [
+      -518.23,
+      -316.65
+     ],
+     "blender": [
+      -518.23,
+      316.65
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "parking_5",
+   "osm": "way/30724960",
+   "name": "Parking 5",
+   "kind": "underground (under the Anderson School)",
+   "note": "OSM \"Parking 5\" outline = the Anderson School of Management complex (wikidata Q123456335 = Anderson School building); the game hosts Anderson there.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "amenity": "parking",
+    "building": "yes",
+    "fee": "yes",
+    "name": "Parking 5",
+    "parking": "multi-storey",
+    "wikidata": "Q123456335"
+   },
+   "game_bbox": {
+    "x": [
+     71.6,
+     122.1
+    ],
+    "z": [
+     -430.6,
+     -275.9
+    ]
+   },
+   "centroid_game": [
+    101.5,
+    -349.8
+   ],
+   "ucla_json_height": 10,
+   "ucla_json_levels": 3,
+   "base_abs": 13.2,
+   "lidar": {
+    "file": "data/procgen/massing/parking_5.json",
+    "ground": {
+     "median": 131.88,
+     "p5": 125.54,
+     "p95": 137.18
+    },
+    "height": {
+     "p50": 7.49,
+     "p90": 20.2,
+     "p99": 23.44,
+     "max": 24.09
+    },
+    "parts": [
+     {
+      "z": 7.48,
+      "area": 2290,
+      "bbox_blender": [
+       72.8,
+       120.3,
+       353.1,
+       429.1
+      ]
+     },
+     {
+      "z": 2.06,
+      "area": 1043,
+      "bbox_blender": [
+       85.3,
+       120.8,
+       277.1,
+       315.1
+      ]
+     },
+     {
+      "z": 20.12,
+      "area": 858,
+      "bbox_blender": [
+       82.3,
+       120.3,
+       315.6,
+       353.1
+      ]
+     },
+     {
+      "z": 11.48,
+      "area": 236,
+      "bbox_blender": [
+       73.3,
+       89.8,
+       325.1,
+       353.1
+      ]
+     },
+     {
+      "z": 7.06,
+      "area": 168,
+      "bbox_blender": [
+       73.3,
+       82.3,
+       317.6,
+       336.1
+      ]
+     },
+     {
+      "z": 23.45,
+      "area": 91,
+      "bbox_blender": [
+       85.3,
+       97.8,
+       338.6,
+       347.1
+      ]
+     }
+    ]
+   },
+   "entrances": [
+    {
+     "node": "2406058053",
+     "game": [
+      121.34,
+      -340.88
+     ],
+     "blender": [
+      121.34,
+      340.88
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance",
+      "parking": "multi-storey"
+     }
+    },
+    {
+     "node": "2406058088",
+     "game": [
+      120.5,
+      -423.04
+     ],
+     "blender": [
+      120.5,
+      423.04
+     ],
+     "dist": 0.1,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "2406058099",
+     "game": [
+      97.11,
+      -430.25
+     ],
+     "blender": [
+      97.11,
+      430.25
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "2406058100",
+     "game": [
+      113.1,
+      -430.5
+     ],
+     "blender": [
+      113.1,
+      430.5
+     ],
+     "dist": 0.0,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    },
+    {
+     "node": "7601308896",
+     "game": [
+      122.09,
+      -285.34
+     ],
+     "blender": [
+      122.09,
+      285.34
+     ],
+     "dist": 0.1,
+     "tags": {
+      "amenity": "parking_entrance"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "p4_pavilion_vehicle",
+   "osm": "way/422876692",
+   "name": null,
+   "kind": "entry pavilion of underground Parking 4",
+   "note": "building=parking 5x12 m next to the P4 vehicle entrance node 1991553942 (level -1, maxheight 8'1\").",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "building": "parking",
+    "ele": "128.3",
+    "height": "7.1"
+   },
+   "game_bbox": {
+    "x": [
+     -89.2,
+     -84.3
+    ],
+    "z": [
+     -190.6,
+     -178.1
+    ]
+   },
+   "centroid_game": [
+    -86.7,
+    -184.4
+   ],
+   "ucla_json_height": 7.1,
+   "ucla_json_levels": 2,
+   "base_abs": null,
+   "lidar": null,
+   "entrances": [],
+   "roof_lamps": []
+  },
+  {
+   "key": "p4_pavilion_stair",
+   "osm": "way/422876698",
+   "name": null,
+   "kind": "entry pavilion of underground Parking 4",
+   "note": "building=parking 7x7 m carrying node 9750742857 \"Entrance to Parking 4\" (stair/elevator kiosk).",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "building": "parking",
+    "ele": "127.9",
+    "height": "6.4"
+   },
+   "game_bbox": {
+    "x": [
+     -45.4,
+     -38.1
+    ],
+    "z": [
+     -96.4,
+     -89.2
+    ]
+   },
+   "centroid_game": [
+    -41.7,
+    -92.8
+   ],
+   "ucla_json_height": 6.4,
+   "ucla_json_levels": 2,
+   "base_abs": 2.78,
+   "lidar": null,
+   "entrances": [
+    {
+     "node": "9750742857",
+     "game": [
+      -41.97,
+      -96.35
+     ],
+     "blender": [
+      -41.97,
+      96.35
+     ],
+     "dist": 0.0,
+     "tags": {
+      "description": "Entrance to Parking 4",
+      "entrance": "yes",
+      "wheelchair": "yes"
+     }
+    }
+   ],
+   "roof_lamps": []
+  },
+  {
+   "key": "pavilion_royce_e",
+   "osm": "way/422876722",
+   "name": null,
+   "kind": "entry pavilion (underground parking?)",
+   "note": "building=parking 7x10 m east of Royce Hall next to a bridge (way/422876484); which garage it serves is not tagged.",
+   "in_ucla_json": true,
+   "osm_tags": {
+    "building": "parking",
+    "ele": "138.6",
+    "height": "9.5"
+   },
+   "game_bbox": {
+    "x": [
+     104.9,
+     111.7
+    ],
+    "z": [
+     -211.3,
+     -201.7
+    ]
+   },
+   "centroid_game": [
+    108.3,
+    -206.5
+   ],
+   "ucla_json_height": 9.5,
+   "ucla_json_levels": 2,
+   "base_abs": 9.56,
+   "lidar": null,
+   "entrances": [],
+   "roof_lamps": []
+  }
+ ],
+ "underground_nodes": [
+  {
+   "key": "parking_4",
+   "node": "1890835141",
+   "game": [
+    -66.48,
+    -142.77
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "fee": "yes",
+    "layer": "-1",
+    "name": "Parking 4",
+    "parking": "underground"
+   }
+  },
+  {
+   "key": "parking_7",
+   "node": "566556395",
+   "game": [
+    -269.04,
+    -154.95
+   ],
+   "tags": {
+    "amenity": "parking",
+    "fee": "yes",
+    "layer": "-1",
+    "name": "Parking 7",
+    "parking": "underground"
+   }
+  },
+  {
+   "key": "parking_mbmf",
+   "node": "1894113018",
+   "game": [
+    -191.43,
+    675.06
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "parking",
+    "fee": "yes",
+    "layer": "-1",
+    "name": "Parking MB/MF",
+    "parking": "underground"
+   }
+  }
+ ],
+ "entrances_unassigned": [
+  {
+   "node": "9239614808",
+   "game": [
+    -721.93,
+    881.69
+   ],
+   "tags": {
+    "amenity": "parking_entrance"
+   },
+   "nearest_building": "way/425246945",
+   "dist": 28
+  },
+  {
+   "node": "9239614810",
+   "game": [
+    -714.88,
+    890.37
+   ],
+   "tags": {
+    "amenity": "parking_entrance"
+   },
+   "nearest_building": "Jacaranda Court",
+   "dist": 31
+  },
+  {
+   "node": "10726914111",
+   "game": [
+    -547.73,
+    1101.56
+   ],
+   "tags": {
+    "amenity": "parking_entrance"
+   },
+   "nearest_building": "way/425246947",
+   "dist": 25
+  },
+  {
+   "node": "10726914113",
+   "game": [
+    -652.2,
+    860.44
+   ],
+   "tags": {
+    "amenity": "parking_entrance"
+   },
+   "nearest_building": "way/425246948",
+   "dist": 27
+  },
+  {
+   "node": "3756690532",
+   "game": [
+    -186.54,
+    645.76
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Vatche and Tamar Manoukian Medical Building",
+   "dist": 49
+  },
+  {
+   "node": "7169899038",
+   "game": [
+    -294.89,
+    541.5
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Theta Chi",
+   "dist": 66
+  },
+  {
+   "node": "7567809549",
+   "game": [
+    -195.3,
+    681.07
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Wendy and Leonard Goldberg Medical Building",
+   "dist": 53
+  },
+  {
+   "node": "7638792414",
+   "game": [
+    -193.37,
+    555.56
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Vatche and Tamar Manoukian Medical Building",
+   "dist": 56
+  },
+  {
+   "node": "8855515485",
+   "game": [
+    -118.12,
+    1260.62
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "multi-storey"
+   },
+   "nearest_building": "Westwood's Village Square",
+   "dist": 51
+  },
+  {
+   "node": "9236411353",
+   "game": [
+    5.54,
+    996.16
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "The Glendon",
+   "dist": 40
+  },
+  {
+   "node": "11225408926",
+   "game": [
+    -254.98,
+    1225.32
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "way/227712541",
+   "dist": 45
+  },
+  {
+   "node": "1956583545",
+   "game": [
+    -299.96,
+    481.99
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Theta Chi",
+   "dist": 60
+  },
+  {
+   "node": "1991553942",
+   "game": [
+    -71.09,
+    -178.01
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "parking_entrance",
+    "level": "-1",
+    "maxheight": "8'1\"",
+    "parking": "underground"
+   },
+   "nearest_building": "way/422876692",
+   "dist": 17
+  },
+  {
+   "node": "8229408190",
+   "game": [
+    -129.37,
+    147.69
+   ],
+   "tags": {
+    "access": "customers",
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Luskin Conference Center",
+   "dist": 54
+  },
+  {
+   "node": "8229427237",
+   "game": [
+    -129.1,
+    226.07
+   ],
+   "tags": {
+    "access": "customers",
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Luskin Conference Center",
+   "dist": 55
+  },
+  {
+   "node": "8931755839",
+   "game": [
+    -171.7,
+    233.79
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Luskin Conference Center",
+   "dist": 47
+  },
+  {
+   "node": "9882253247",
+   "game": [
+    -195.17,
+    236.63
+   ],
+   "tags": {
+    "amenity": "parking_entrance"
+   },
+   "nearest_building": "Luskin Conference Center",
+   "dist": 57
+  },
+  {
+   "node": "10834267958",
+   "game": [
+    24.32,
+    -96.65
+   ],
+   "tags": {
+    "description": "Entrance to Parking 4",
+    "entrance": "yes"
+   },
+   "nearest_building": "way/422876695",
+   "dist": 4
+  },
+  {
+   "node": "10834267963",
+   "game": [
+    -258.91,
+    -10.81
+   ],
+   "tags": {
+    "description": "Entrance to Parking 7",
+    "entrance": "yes"
+   },
+   "nearest_building": "Edwin W. Pauley Pavilion",
+   "dist": 79
+  },
+  {
+   "node": "14190815955",
+   "game": [
+    -198.87,
+    -111.53
+   ],
+   "tags": {
+    "amenity": "parking_entrance"
+   },
+   "nearest_building": "way/422876669",
+   "dist": 9
+  },
+  {
+   "node": "2408289253",
+   "game": [
+    -301.81,
+    -241.82
+   ],
+   "tags": {
+    "amenity": "parking_entrance",
+    "level": "-1",
+    "parking": "underground"
+   },
+   "nearest_building": "way/422876659",
+   "dist": 33
+  },
+  {
+   "node": "4240974484",
+   "game": [
+    179.07,
+    835.32
+   ],
+   "tags": {
+    "access": "private",
+    "amenity": "parking_entrance",
+    "parking": "underground"
+   },
+   "nearest_building": "Tiverton House",
+   "dist": 35
+  },
+  {
+   "node": "4875387093",
+   "game": [
+    137.51,
+    748.34
+   ],
+   "tags": {
+    "amenity": "parking_entrance"
+   },
+   "nearest_building": "Geffen Hall",
+   "dist": 27
+  },
+  {
+   "node": "9236411351",
+   "game": [
+    141.2,
+    892.37
+   ],
+   "tags": {
+    "access": "customers",
+    "amenity": "parking_entrance",
+    "maxheight": "7'7\"",
+    "parking": "underground"
+   },
+   "nearest_building": "Tiverton House",
+   "dist": 34
+  }
+ ]
+}
