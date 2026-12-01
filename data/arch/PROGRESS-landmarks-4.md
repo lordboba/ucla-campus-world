@@ -59,3 +59,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Geffen Hall (main) | geffen_hall | relation/12978307 | done (massing from lidar, facade from description) | 6545 | 0.36 | no photo; courtyard + tree; supersedes procgen override geffen_hall_12978307 |
 | Geffen Hall west bar | geffen_hall_1 | relation/12978307#1 | done | 2866 | 0.11 | lidar 23.4 + plant strip 26.8 |
 | Geffen Hall north block | geffen_hall_2 | relation/12978307#2 | done | 2073 | 0.10 | lidar 13.5 on upper grade |
+| Engineering V | engineering_v | way/422876660 | done | 5061 | 0.21 | 1 photo (S entry: louvre screen between brick piers); brick wings estimated; lidar 22.8/19.0 + SW deck; 2 rounds; no procgen override (params/engineering_v only) |
