@@ -11,8 +11,8 @@ bike prop kit + client/public/world/bike.json.
 3. Helpers (scratchpad, recreate if lost): barch = arch with a 2-slot flock semaphore; wget2s = 1 req / 2 s fetch; gitlock = flock'd git.
 
 ## Status
-- [~] luskin_conference_center (agent running; log data/arch/luskin_conference_center/PROGRESS.md)
+- [x] luskin_conference_center built+exported (78fdee2); critique running -> data/arch/luskin_conference_center/critique.md, then fixes
 - [~] _parking.py generator + specs (agent running; log data/arch/parking/PROGRESS.md)
-- [~] bike kit + bike.json (agent running; log data/arch/bike/PROGRESS.md)
+- [x] bike kit + bike.json done (5a1fc5b)
 - [ ] critiques (Luskin, 2 parking structures)
 - [ ] npm test / build, report to coordinator
