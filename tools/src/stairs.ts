@@ -12,7 +12,7 @@ import { loadCachedOsm } from './pois-lib.ts';
 import { RAW_DIR, WORLD_DIR, readZone } from './pois.ts';
 import { buildStairs, stairCoverage, validateStairs } from './stairs-lib.ts';
 
-export const STAIRS_FILE = join(WORLD_DIR, 'stairs.json');
+import { STAIRS_FILE } from './stairs-paths.ts';
 
 function main() {
   const prev: StairFile | null = existsSync(STAIRS_FILE) ? JSON.parse(readFileSync(STAIRS_FILE, 'utf8')) : null;
@@ -44,4 +44,4 @@ function main() {
   console.log(`[stairs] wrote ${STAIRS_FILE} (${stairs.length} ways)`);
 }
 
-main();
+if (process.argv[1]?.endsWith("stairs.ts")) main();

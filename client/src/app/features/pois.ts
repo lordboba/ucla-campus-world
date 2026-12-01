@@ -59,7 +59,8 @@ export async function register(ctx: AppContext): Promise<void> {
   const layers = new Map<ZoneId, PoiLayer>();
   /** Zones whose solids were handed to the ZoneWorld (append-only, first build). */
   const solidsDone = new Set<ZoneId>();
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? [])]);
+  // stairs: drawn and walked by the stairs feature (app/features/stairs.ts) when it registered
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...(ctx.services.has('stairs') ? ['stairs'] : [])]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);
