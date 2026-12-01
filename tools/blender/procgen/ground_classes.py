@@ -18,6 +18,7 @@ ucla.groundcol.webp (per-class colour fields), registered in ucla.ground.json.
 """
 
 import json
+import math
 import os
 
 import numpy as np
@@ -25,7 +26,7 @@ from PIL import Image
 from rasterio import features
 from rasterio.transform import Affine
 from scipy import ndimage
-from shapely.geometry import LineString, shape
+from shapely.geometry import LineString, Polygon, shape
 from shapely.ops import unary_union
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -53,11 +54,74 @@ def clean(m, res):
     return m
 
 
-def polygons(m, res, tol=0.4):
-    """Mask (pixel grid) -> simplified shapely geometry in pixel units of the fine grid."""
-    geoms = [shape(g).simplify(tol / res, preserve_topology=True)
-             for g, v in features.shapes(m.astype(np.uint8), mask=m, connectivity=8) if v == 1]
-    return unary_union([g for g in geoms if not g.is_empty]) if geoms else None
+def axis_field(zone, meta, res, tile=60.0):
+    """Campus grid direction per 60 m tile: the length-weighted dominant direction (mod 90 deg) of
+    the OSM building edges and path segments in and around the tile, in photo pixel space."""
+    W, H = meta['w'], meta['h']
+    nx, nz = int(W * res / tile) + 1, int(H * res / tile) + 1
+    acc = np.zeros((nz, nx, 2))
+    def add(a, b, wgt):
+        ax, az = (a[0] - meta['x0']) / res, (a[1] - meta['z0']) / res
+        bx, bz = (b[0] - meta['x0']) / res, (b[1] - meta['z0']) / res
+        L = math.hypot(bx - ax, bz - az)
+        if L < 1e-6:
+            return
+        t = 4 * math.atan2(bz - az, bx - ax)
+        i = int(min(nx - 1, max(0, (ax + bx) / 2 * res / tile))); j = int(min(nz - 1, max(0, (az + bz) / 2 * res / tile)))
+        acc[j, i] += wgt * L * np.array([math.cos(t), math.sin(t)])
+    for b in zone['buildings']:
+        fp = b['footprint']
+        for k in range(len(fp)):
+            add(fp[k], fp[(k + 1) % len(fp)], 1.0)
+    for p in zone['paths'] + zone['roads']:
+        for k in range(1, len(p['points'])):
+            add(p['points'][k - 1], p['points'][k], 2.0)
+    acc = np.stack([ndimage.gaussian_filter(acc[..., c], 0.8) for c in range(2)], -1)   # neighbours vote too
+    return np.arctan2(acc[..., 1], acc[..., 0]) / 4, tile
+
+
+def orthogonalize(pts, ang, tol_deg=12.0):
+    """Snap near-axis edges of an outline to the local grid's two axes (rotate, align the shared
+    coordinate of each near-axis edge, rotate back); diagonal and curved edges are left alone."""
+    if len(pts) < 4:
+        return pts
+    c, s_ = math.cos(-ang), math.sin(-ang)
+    q = [[x * c - y * s_, x * s_ + y * c] for x, y in pts]
+    n = len(q)
+    for _ in range(2):
+        for i in range(n):
+            a, b = q[i], q[(i + 1) % n]
+            dx, dy = b[0] - a[0], b[1] - a[1]
+            if abs(dx) + abs(dy) < 1e-6:
+                continue
+            d = abs(math.degrees(math.atan2(dy, dx))) % 180
+            if min(d, 180 - d) < tol_deg:
+                mm = (a[1] + b[1]) / 2; a[1] = b[1] = mm
+            elif abs(d - 90) < tol_deg:
+                mm = (a[0] + b[0]) / 2; a[0] = b[0] = mm
+    c, s_ = math.cos(ang), math.sin(ang)
+    return [(x * c - y * s_, x * s_ + y * c) for x, y in q]
+
+
+def polygons(m, res, axes=None, tol=0.8):
+    """Mask (pixel grid) -> simplified, grid-squared shapely geometry (pixel units)."""
+    out = []
+    for g, v in features.shapes(m.astype(np.uint8), mask=m, connectivity=8):
+        if v != 1:
+            continue
+        P = shape(g).simplify(tol / res, preserve_topology=True)
+        if P.is_empty:
+            continue
+        if axes is not None:
+            field, tile = axes
+            cx, cz = P.centroid.x, P.centroid.y
+            ang = field[int(min(field.shape[0] - 1, max(0, cz * res / tile))), int(min(field.shape[1] - 1, max(0, cx * res / tile)))]
+            ext = orthogonalize(list(P.exterior.coords[:-1]), ang)
+            holes = [orthogonalize(list(r.coords[:-1]), ang) for r in P.interiors]
+            Q = Polygon(ext, [h for h in holes if len(h) >= 3]).buffer(0) if len(ext) >= 3 else P
+            P = Q if not Q.is_empty else P
+        out.append(P)
+    return unary_union(out) if out else None
 
 
 def burn(geom, shape_hw, scale):
@@ -76,14 +140,7 @@ def main():
     Hf, Wf = H * UP, W * UP
     pix = lambda p: ((p[0] - meta['x0']) / res, (p[1] - meta['z0']) / res)
 
-    # 1. cleaned, traced, simplified class shapes
-    shapes = {}
-    for k in (2, 1, 0):
-        m = clean(lab == k, res)
-        shapes[k] = polygons(m, res)
-        print('%-8s %.1f%% after cleaning' % (CLASSES[k], 100 * m.mean()), flush=True)
-
-    # 2. measured strips for mapped paths and roads
+    # 1. measured strips for mapped paths and roads (straight OSM centrelines, constant width)
     hard = (lab == 0) | (lab == 1)
     dt = ndimage.distance_transform_edt(hard) * res              # metres to the nearest non-hard pixel
     def strips(lines, lo, hi, default_min):
@@ -98,15 +155,42 @@ def main():
             d = np.array([dt[min(H - 1, max(0, int(s.y))), min(W - 1, max(0, int(s.x)))] for s in samples])
             seen = d[d > 0.3]
             w = 2 * np.median(seen) if len(seen) >= max(2, n // 3) else max(l['width'], default_min)
-            w = float(np.clip(w, lo, hi))
+            w = round(float(np.clip(w, lo, hi)) * 4) / 4          # quarter-metre widths, like built walks
             widths.append(w)
             geoms.append(ls.buffer(w / 2 / res, cap_style=2, join_style=2, mitre_limit=2.0))
         print('  %d strips, width p10/50/90 %s m' % (len(geoms), np.percentile(widths, [10, 50, 90]).round(1)), flush=True)
         return unary_union(geoms) if geoms else None
-    path_geom = strips([p for p in zone['paths'] if p['kind'] in ('footway', 'pedestrian', 'path', 'steps', 'cycleway')], 1.2, 8.0, 1.6)
+    path_geom = strips([p for p in zone['paths'] if p['kind'] in ('footway', 'pedestrian', 'path', 'steps', 'cycleway')], 1.2, 14.0, 1.6)
     road_geom = strips(zone['roads'], 3.0, 24.0, 3.0)
 
-    # 3. paint at res / UP in priority order, then signed distances
+    # 2. lawns run right up to the walks: the photo's lawn edge wanders in the last metre or so
+    #    (shadows, worn grass, edging), so lawn takes the gap to a path strip, which then cuts it
+    #    with its own straight edge
+    strip_px = burn(path_geom, (H, W), 1)
+    near_strip = ndimage.distance_transform_edt(~strip_px) * res < 1.6
+    lawn0 = lab == 2
+    near_lawn = ndimage.distance_transform_edt(~lawn0) * res < 1.6
+    lab = lab.copy()
+    lab[near_strip & near_lawn & (lab != 0) & ~strip_px] = 2
+    # lawns run under their trees: holes in a lawn under 300 m2 (tree canopies read as litter,
+    # specks of shade) are lawn; walks across lawns are cut back in by the path strips
+    lawn1 = lab == 2
+    holes, nh = ndimage.label(ndimage.binary_fill_holes(lawn1) & ~lawn1)
+    if nh:
+        size = ndimage.sum(np.ones_like(holes), holes, np.arange(1, nh + 1)) * res * res
+        small = np.isin(holes, 1 + np.nonzero(size < 300)[0])
+        lab[small & (lab != 0)] = 2
+        print('lawn holes filled: %d (%.0f m2)' % (int((size < 300).sum()), small.sum() * res * res))
+
+    # 3. cleaned, traced, simplified class shapes, squared to the local campus grid
+    axes = axis_field(zone, meta, res)
+    shapes = {}
+    for k in (2, 1, 0):
+        m = clean(lab == k, res)
+        shapes[k] = polygons(m, res, axes)
+        print('%-8s %.1f%% after cleaning' % (CLASSES[k], 100 * m.mean()), flush=True)
+
+    # 4. paint at res / UP in priority order, then signed distances
     fine = np.full((Hf, Wf), 3, np.uint8)
     for k, g in ((2, shapes[2]), (1, shapes[1]), (0, shapes[0]), (1, path_geom), (0, road_geom)):
         fine[burn(g, (Hf, Wf), UP)] = k
