@@ -39,3 +39,5 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Gold-Entrepreneurs bridge (part) | anderson_gold_entrepreneurs_bridge | way/1152741100 | done r2 | 166 | 0.05 | Anderson complex |
 | Cornell-Entrepreneurs bridge (part) | anderson_cornell_entrepreneurs_bridge | way/1152240367 | done r2 | 166 | 0.05 | Anderson complex |
 | Marion Anderson Hall (part) | anderson_marion_anderson_hall | way/1067733260 | done r2 | 5162 | 0.19 | Anderson complex |
+| Peter Morton Medical Building (200 UCLA Medical Plaza) | ucla_medical_plaza_200 | way/422876623 | done (honest massing, no photos) | 13919 | 0.42 | serrated east bays from footprint, lidar penthouses |
+| Gonda (Goldschmied) Neuroscience and Genetics Research Center | gonda_neuroscience_and_genetics_research_center | way/422876569 | done (honest massing, no photos) | 9428 | 0.40 | 45.5/35.3 lidar split; brick + diaper band estimated |
