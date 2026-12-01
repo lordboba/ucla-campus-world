@@ -199,7 +199,10 @@ export class ExteriorScene implements GameScene {
       const lift = b ? clearanceLift(b.footprint, lm.clearances) : undefined;
       if (lift !== undefined) lifts.set(lm.buildingId, lift);
     }
-    addTerrainBuildingSolids(this.collider, zone, terrain, this.structural, lifts);
+    // generated (lidar) models carry their massing parts as blocks: those are the building's collision while the models
+    // are drawn, so nobody stands on (or walks through) an OSM prism of another height and outline than the model
+    const ownCollision = new Set(quality.landmarkModels ? this.landmarks.filter((l) => l.ownCollision).map((l) => l.buildingId) : []);
+    addTerrainBuildingSolids(this.collider, zone, terrain, ownCollision.size ? new Set([...this.structural, ...ownCollision]) : this.structural, lifts);
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
     const modelled = quality.landmarkModels ? this.modelled : this.structural;
     const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));
@@ -213,7 +216,8 @@ export class ExteriorScene implements GameScene {
       lm.solids.forEach(([x0, x1, z0, z1, top], i) => {
         if (!lm.replacedSolids?.has(i)) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, ref);
       });
-      for (const w of lm.walls ?? []) this.collider.add(w.ring, undefined, g + (w.bottom ?? -60), g + w.top, ref);
+      // (with the models off the extrusion is drawn, and its prism collides: not the model's blocks too)
+      if (!lm.ownCollision || ownCollision.has(lm.buildingId)) for (const w of lm.walls ?? []) this.collider.add(w.ring, w.holes, g + (w.bottom ?? -60), g + w.top, ref);
     }
     this.modelSolidPolys = [firstModelSolid, this.collider.polys.length];
     // walk-in models nobody can walk into get their footprint prism back; pockets nobody could leave are closed
