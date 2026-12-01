@@ -39,6 +39,8 @@ def setup():
     mk.setup()
     materials.define('fin_white', color=(0.90, 0.89, 0.86), rough=0.45, metal=0.1)
     materials.define('fin_terra', color=(0.70, 0.38, 0.25), rough=0.6)
+    materials.define('marble_rose', texture=mk._panel_tex((0.70, 0.50, 0.46), 0.10, 1.2, 0.9, joint=0.006, joint_dark=0.75,
+                                                          seed=31, vein=0.45), tile=(1.2, 0.9), rough=0.35, nstrength=0.5)
 
 
 def _pip(pt, poly):
