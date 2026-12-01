@@ -9,7 +9,7 @@ import { applyPassages } from '../passages/apply.ts';
 import { modelFloorRings } from './apron.ts';
 import { setModelFloors } from './covered.ts';
 import { applyLandmarkEntrances } from './landmarkEntrances.ts';
-import { LANDMARKS } from './landmarks.ts';
+import { LANDMARKS, loadZoneLandmarkData } from './landmarks.ts';
 import { loadJson } from '../data/json.ts';
 import { dropReplacedOutlines } from './replacedOutlines.ts';
 
@@ -57,7 +57,11 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
   let p = zoneCache.get(id);
   if (!p) {
     p = (async () => {
+      // the zone's landmark data chunks (generated models, roof collision), fetched beside the zone file: everything
+      // below that reads LANDMARKS (replaced outlines, entrances, model floors, passages) needs the complete list
+      const landmarkData = loadZoneLandmarkData(id);
       const zone = await fetchJson<Zone>(`world/${id}.json`);
+      await landmarkData;
       if (validZone(zone)) {
         zone.areas ??= []; zone.trees ??= []; zone.busStops ??= [];
         for (const b of zone.buildings) b.entrances ??= [];

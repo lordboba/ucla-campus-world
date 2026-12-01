@@ -10,10 +10,13 @@ import { exitSpot } from '../../src/interior/doorKeys.ts';
 import { PLAYER_RADIUS } from '../../src/player/playerConst.ts';
 import { CollisionGrid } from '../../src/world/collision.ts';
 import { doorApproach, doorApproachY } from '../../src/world/doorSill.ts';
-import { landmarksFor } from '../../src/world/landmarks.ts';
+import { loadZoneLandmarks, landmarksFor } from '../../src/world/landmarks.ts';
 import { addTerrainBuildingSolids } from '../../src/world/solids.ts';
 import { applyStructuralAccess } from '../../src/world/structuralAccess.ts';
 import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 describe('doorApproach (synthetic)', () => {
   // a 10 x 10 m block, its door in the middle of the east wall (x = 5), looking east: stand-off point (6.2, 0)

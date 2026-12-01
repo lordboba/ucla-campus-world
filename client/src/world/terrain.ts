@@ -7,10 +7,11 @@
 // paths) along the same grid lines and diagonals, so everything drawn on the ground lies exactly in
 // the terrain's planes. A zone without a terrain file is flat (Terrain.flat()).
 
-import type { XZ } from '../../../shared/types.ts';
+import type { XZ, ZoneId } from '../../../shared/types.ts';
 import { gradeTerrainForStairs, skipFlightsOnRamps, type StairsFile } from './stairs.ts';
 import { landmarkRampRects } from './stairSkips.ts';
 import { levelLandmarkAprons } from './apron.ts';
+import { loadZoneLandmarkData } from './landmarks.ts';
 
 export interface TerrainMeta {
   zone: string;
@@ -209,6 +210,8 @@ export function loadTerrain(zone: string): Promise<Terrain> {
         const h = new Float32Array(raw.length);
         for (let k = 0; k < raw.length; k++) h[k] = raw[k] * meta.scale;
         const t = new Terrain(meta, h);
+        // (the zone's landmarks complete first: world/landmarks.ts loadZoneLandmarkData; a no-op after world/loader.ts loadZone)
+        await loadZoneLandmarkData(zone as ZoneId);
         // level ground under the landmark models that ask for it (their manifest's apron: world/apron.ts), first of all
         // (the stairs are graded on the levelled ground; a flight ending at an apron's edge — the steps on Bruin Walk, 2 m
         // from Pauley's plaza — may pull the nodes beside it back to the lidar ground, a few cm: still under the paving)

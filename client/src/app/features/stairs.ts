@@ -32,16 +32,12 @@ export interface StairsService {
 }
 export const stairsService = (ctx: AppContext): StairsService | undefined => ctx.services.get('stairs') as StairsService | undefined;
 
-// rose_bowl.json (1.6 MB) stays out of the entry chunk: world/landmarks.ts loads it lazily with its zone, and
-// coverOf() below picks it up from there once that zone is loaded.
-const manifests = Object.values(import.meta.glob<LandmarkCover>(['../../world/landmarks/*.json', '../../world/landmarks/gen/*.json', '!../../world/landmarks/rose_bowl.json'], { eager: true, import: 'default' }));
-
-/** The eager manifests plus the zone's lazily loaded landmarks (known by the time the zone's world is built). */
+// No manifest glob here: the zone's landmarks — hand-built, generated (a lazily loaded chunk) and lazily loaded
+// manifests (the Rose Bowl's) — are all in world/landmarks.ts LANDMARKS by the time the zone's world is built
+// (Game.setZone awaits loadZoneLandmarks before the scene, and ctx.onZone comes after the scene).
 function coverOf(zone: ZoneId): LandmarkCover[] {
-  const known = new Set(manifests.map((m) => `models/${m.slug}.glb`));
-  const lazy = LANDMARKS.filter((l) => l.zone === zone && !known.has(l.url))
-    .map((l): LandmarkCover => ({ slug: l.url.replace(/^.*\//, '').replace(/\.glb$/, ''), zone: l.zone, buildingId: l.buildingId, solids: l.solids, ramps: [...l.ramps] }));
-  return lazy.length ? [...manifests, ...lazy] : manifests;
+  return LANDMARKS.filter((l) => l.zone === zone)
+    .map((l): LandmarkCover => ({ slug: l.slug, zone: l.zone, buildingId: l.buildingId, solids: l.solids, ramps: [...l.ramps] }));
 }
 
 export async function register(ctx: AppContext): Promise<void> {

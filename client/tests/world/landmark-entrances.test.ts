@@ -5,7 +5,10 @@ import { EXTRA_ENTRANCES } from '../../../shared/extraEntrances.ts';
 import type { Zone } from '../../../shared/types.ts';
 import { entranceFrame } from '../../src/world/entrances.ts';
 import { applyLandmarkEntrances, nearestGate, unmappedEntrances } from '../../src/world/landmarkEntrances.ts';
-import { LANDMARKS, segmentDistance } from '../../src/world/landmarks.ts';
+import { loadZoneLandmarks, LANDMARKS, segmentDistance } from '../../src/world/landmarks.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const WORLD = new URL('../../public/world/', import.meta.url);
 const load = (): Zone => JSON.parse(new TextDecoder().decode(readFileSync(new URL('ucla.json', WORLD) as unknown as string))) as Zone;

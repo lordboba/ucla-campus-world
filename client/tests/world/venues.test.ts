@@ -3,8 +3,11 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '../../../shared/types.ts';
 import { selectSeat, standUpPosition, type Seat } from '../../src/social/seats.ts';
-import { LANDMARKS } from '../../src/world/landmarks.ts';
+import { loadZoneLandmarks, LANDMARKS } from '../../src/world/landmarks.ts';
 import { DRAKE_TRACK, landmarkSeats, landmarkStatues, modelledTrack, statueStandIn, trackLoop } from '../../src/world/venues.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const WORLD = new URL('../../public/world/', import.meta.url);
 const json = <T>(name: string): T => JSON.parse(new TextDecoder().decode(readFileSync(new URL(name, WORLD) as unknown as string))) as T;

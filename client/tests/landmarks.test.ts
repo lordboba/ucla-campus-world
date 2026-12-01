@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { LANDMARKS, NEAR_IN, NEAR_OUT, landmarkById, landmarkFromManifest, landmarksFor, lodWantsNear, rampHeight, type Ramp } from '../src/world/landmarks.ts';
+import { loadZoneLandmarks, LANDMARKS, NEAR_IN, NEAR_OUT, landmarkById, landmarkFromManifest, landmarksFor, lodWantsNear, rampHeight, type Ramp } from '../src/world/landmarks.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const POWELL_ID = 'way/422876626';
 
