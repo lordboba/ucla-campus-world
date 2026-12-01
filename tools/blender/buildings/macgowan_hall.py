@@ -111,3 +111,6 @@ FWe = Frame((330.3, 550.6), (330.5, 506.4))
 mk.canopy(B, FWe, FWe.L - 10.0, FWe.L - 4.0, 3.6, 2.5, mat=TRIM)
 
 print(b.summary())
+
+# courtyard open to the sky: tell the game collider (modernkit.manifest_extra)
+mk.manifest_extra(b, holes=mk.osm_holes(b))

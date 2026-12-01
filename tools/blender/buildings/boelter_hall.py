@@ -264,3 +264,6 @@ for (a, c) in ((86.0, 94.5), (102.0, 110.5)):
 mk.passages(b)
 print(b.summary())
 print('tris', mk.tri_count(B), mk.tri_count(G))
+
+# courtyard open to the sky: tell the game collider (modernkit.manifest_extra)
+mk.manifest_extra(b, holes=mk.osm_holes(b))

@@ -25,4 +25,5 @@ prism(b.B, box, deck - 0.8, deck - 0.79, an.STONE, top=False, bottom=True)   # s
 b.flat_roof(box, roof, mat='flatroof')
 mk.parapet_ring(b.B, box, roof, 0.5, 0.3, an.BRICK, an.STONE, 0.15)
 # the OSM notch (29.1-32.1, 292.2-296.3) lies inside this box: covered by the deck, walls and roof, no hole
+mk.manifest_extra(b, clearances=[mk.clearance_over(box, deck - 0.8)])   # walk under the bridge
 print(b.summary())

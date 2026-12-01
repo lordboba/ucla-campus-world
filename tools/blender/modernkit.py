@@ -857,3 +857,55 @@ def passages(b, skip=(), **kw):
             out.append((p['id'], n))
     print('passages opened:', out)
     return out
+
+
+# ============================================================================================ manifest extras
+
+_EXTRA = {}
+
+
+def manifest_extra(b, holes=None, clearances=None):
+    """Adds optional collision fields to the exported manifest (client/src/world/landmarks/<slug>.json):
+      holes:      [[[x, z], ...], ...] GAME-coordinate rings (open, any winding): parts of the OSM
+                  footprint that are open to the sky and walkable at terrain height (courtyards).
+      clearances: [{x0, x1, z0, z1, under}] GAME-coordinate boxes where the footprint collider starts
+                  at `under` (m above the manifest base, the solids' datum) instead of the ground
+                  (the passage under a bridge).
+    Older loaders ignore both. Call anywhere in a spec; written on --export."""
+    from ucla_arch import pipeline
+    e = _EXTRA.setdefault(b.slug, {})
+    if holes:
+        e['holes'] = [[[round(float(x), 2), round(float(z), 2)] for x, z in ring] for ring in holes]
+    if clearances:
+        e['clearances'] = [{k: round(float(c[k]), 2) for k in ('x0', 'x1', 'z0', 'z1', 'under')} for c in clearances]
+    if getattr(pipeline, '_mk_manifest_extra', False):
+        return
+    pipeline._mk_manifest_extra = True
+    orig = pipeline.write_manifest
+
+    def write_manifest(bb, glb_name, stats, _orig=orig):
+        path = _orig(bb, glb_name, stats)
+        ex = _EXTRA.get(bb.slug)
+        if ex:
+            lines = open(path).read().rstrip('\n').split('\n')
+            k = next(i for i, l in enumerate(lines) if l.startswith('  "stats"'))
+            add = []
+            for key in ('holes', 'clearances'):
+                if key in ex:
+                    items = ',\n'.join('    ' + json.dumps(v, separators=(', ', ': ')) for v in ex[key])
+                    add.append('  "%s": [\n%s\n  ],' % (key, items))
+            lines[k:k] = add
+            open(path, 'w').write('\n'.join(lines) + '\n')
+        return path
+    pipeline.write_manifest = write_manifest
+
+
+def osm_holes(b):
+    """The OSM inner rings of the building (GAME coordinates, as in ucla.json)."""
+    return [[tuple(p) for p in ring] for ring in (b.osm.get('holes') or [])]
+
+
+def clearance_over(poly_xy, under):
+    """Clearance box (game coordinates) over a Blender-XY polygon's bounding box."""
+    xs = [p[0] for p in poly_xy]; ys = [p[1] for p in poly_xy]
+    return dict(x0=min(xs), x1=max(xs), z0=-max(ys), z1=-min(ys), under=under)

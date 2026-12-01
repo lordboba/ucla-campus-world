@@ -100,3 +100,6 @@ for (x0, x1, y0, y1, zt) in PH:
     base = max(k.top for k in BL if k.x0 <= (x0 + x1) / 2 <= k.x1 and k.y0 <= (y0 + y1) / 2 <= k.y1)
     mk.penthouse(b, mk.rect(x0, x1, y0, y1), base, zt - base, mat='chs_brick' if zt - base > 4 else 'mech')
 print(b.summary())
+
+# courtyard open to the sky: tell the game collider (modernkit.manifest_extra)
+mk.manifest_extra(b, holes=mk.osm_holes(b))
