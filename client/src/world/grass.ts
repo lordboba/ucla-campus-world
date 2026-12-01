@@ -278,6 +278,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
         ${body}`)
       .replace('#include <map_fragment>', `
         vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
+        if ( onStairs( guv ) ) discard;
         vec3 d = classDist( guv ), m = classMask( d );
         float inside, h; vec3 col;
         surface( guv, d, m, inside, h, col );

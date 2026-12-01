@@ -20,6 +20,7 @@ import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
 import { Terrain } from './terrain.ts';
 import { Greenery } from './greenery.ts';
 import { Grass } from './grass.ts';
+import { Stairs } from './stairs.ts';
 import { GeomBuilder } from './geomBuilder.ts';
 import { ringSignedArea } from '../core/math.ts';
 
@@ -65,6 +66,7 @@ export class ExteriorScene implements GameScene {
   readonly terrain: Terrain;
   greenery: Greenery | null = null;
   private shrubs: Greenery | null = null;
+  stairs: Stairs | null = null;
   private grass: Grass | null = null;
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
@@ -129,6 +131,12 @@ export class ExteriorScene implements GameScene {
         this.shrubs = g;
         this.scene.add(g.group);
       }).catch((err) => console.warn('[greenery] shrubs failed to load', err));
+      // outdoor stairs: real steps, walkable as ramps (the ground is cut away under them)
+      Stairs.load(zone.id, terrain).then((s) => {
+        if (!s || this.disposed) return;
+        this.stairs = s;
+        this.scene.add(s.group);
+      }).catch((err) => console.warn('[stairs] failed to load', err));
     }
     this.scene.add(buildBusStops(zone.busStops, zone.roads, terrain));
     this.doors = collectDoors(zone, isEnterable);
@@ -247,6 +255,8 @@ export class ExteriorScene implements GameScene {
       const y = lm.groundAt(x, z);
       if (y !== null) return y + (this.landmarkBase.get(lm) ?? 0);
     }
+    const st = this.stairs?.groundAt(x, z);
+    if (st !== undefined && st !== null) return st;
     return this.terrain.heightAt(x, z);
   }
 

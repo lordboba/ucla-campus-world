@@ -207,6 +207,8 @@ export const CLASS_GLSL = /* glsl */ `
     return texture2D( uClsCol, q + clamp( uv, 0.003, 0.997 ) * 0.5 ).rgb;
   }
   vec3 classMask( vec3 d ) { vec3 w = max( fwidth( d ), vec3( 0.02 ) ); return smoothstep( -w, w, d ); }
+  // outdoor stair flights (alpha = 1 - flight): the ground is cut away there, the steps are geometry
+  bool onStairs( vec2 uv ) { return texture2D( uClsSdf, uv ).a < 0.5; }
 `;
 export function classUniforms(c: GroundClasses): Record<string, THREE.IUniform> {
   return { uClsSdf: { value: c.sdf }, uClsCol: { value: c.colours }, uClsClip: { value: c.clip } };
@@ -313,6 +315,7 @@ function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, cl
         // along the edges of hard surfaces; the noise tile adds fine grain (its mean is ~0.87)
         ? `#include <map_fragment>
           {
+            if ( onStairs( vAreaUv ) ) discard;
             vec3 d = classDist( vAreaUv ), m = classMask( d );
             vec3 col = classCol( vAreaUv, 3.0 );
             col = mix( col, classCol( vAreaUv, 2.0 ), m.b );

@@ -54,6 +54,39 @@ def clean(m, res):
     return m
 
 
+def stair_footprints(meta, res):
+    """Outdoor stair flights (world/ucla.stairs.json, tools/floors) as pixel-space polygons. Flights
+    that overlap a hand-built landmark's own stairs (its ramps) are marked `skip` in the file: the
+    landmark draws those. Returns the union of the flights the game draws."""
+    sp = os.path.join(WORLD, 'ucla.stairs.json')
+    if not os.path.exists(sp):
+        return None
+    S = json.load(open(sp))
+    ramps = []
+    import glob
+    for f in glob.glob(os.path.join(REPO, 'client', 'src', 'world', 'landmarks', '*.json')):
+        for r in json.load(open(f)).get('ramps', []):
+            ramps.append(Polygon([(r['x0'] - 1, r['z0'] - 1), (r['x1'] + 1, r['z0'] - 1), (r['x1'] + 1, r['z1'] + 1), (r['x0'] - 1, r['z1'] + 1)]))
+    ramp_u = unary_union(ramps) if ramps else None
+    px = lambda p: ((p[0] - meta['x0']) / res, (p[1] - meta['z0']) / res)
+    keep, skipped = [], 0
+    for st in S['stairs']:
+        for fl in st['flights']:
+            a, b = fl['line'][0], fl['line'][-1]
+            world = LineString([a, b]).buffer(fl['width'] / 2, cap_style=2, join_style=2)
+            fl['skip'] = bool(ramp_u is not None and world.intersects(ramp_u))
+            if fl['skip']:
+                skipped += 1
+                continue
+            keep.append(LineString([px(a), px(b)]).buffer(fl['width'] / 2 / res, cap_style=2, join_style=2))
+    S.setdefault('conventions', {})
+    if isinstance(S['conventions'], dict):
+        S['conventions']['skip'] = 'flight overlaps a hand-built landmark\'s own stairs; the landmark draws it (procgen/ground_classes.py)'
+    json.dump(S, open(sp, 'w'), indent=1)
+    print('stairs: %d flights drawn, %d left to landmarks' % (len(keep), skipped))
+    return unary_union(keep) if keep else None
+
+
 def axis_field(zone, meta, res, tile=60.0):
     """Campus grid direction per 60 m tile: the length-weighted dominant direction (mod 90 deg) of
     the OSM building edges and path segments in and around the tile, in photo pixel space."""
@@ -246,7 +279,14 @@ def main():
         chans.append(np.asarray(img))
         del d
     rgb = (np.stack(chans, -1) * 255 + 0.5).astype(np.uint8)
-    Image.fromarray(rgb, 'RGB').save(os.path.join(WORLD, 'ucla.groundsdf.webp'), lossless=True, method=6)
+    # alpha: outdoor stair flights (the game cuts the terrain there; the steps are real geometry)
+    stairs_geom = stair_footprints(meta, res)
+    a = burn(stairs_geom, (Hf, Wf), UP).astype(np.float32) if stairs_geom is not None else np.zeros((Hf, Wf), np.float32)
+    a = np.asarray(Image.fromarray(a, 'F').resize((tw, th), Image.BILINEAR))
+    # alpha = 1 - stairs: transparent pixels lose their colour in image decoders, and inside a
+    # flight the terrain is cut away anyway
+    rgba = np.concatenate([rgb, ((1 - np.clip(a, 0, 1)) * 255 + 0.5).astype(np.uint8)[..., None]], -1)
+    Image.fromarray(rgba, 'RGBA').save(os.path.join(WORLD, 'ucla.groundsdf.webp'), lossless=True, exact=True, method=6)
     print('wrote ucla.groundsdf.webp %dx%d (%.1f MB)' % (tw, th, os.path.getsize(os.path.join(WORLD, 'ucla.groundsdf.webp')) / 1e6))
 
     # colour fields from the cleaned classes (water excluded: pools would tint their surroundings)
