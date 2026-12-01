@@ -274,8 +274,9 @@ const BOELTER = 'relation/6287582';
     check('A climbed the stairs into the stands', info.inStands.groundY - route.groundY > 4 && info.inStands.groundY - info.stadiumBaseY > 2 && /Row|Rim/.test(info.inStands.near || ''), { ...info.inStands, aboveStadiumGround: +(info.inStands.groundY - route.groundY).toFixed(2) });
     await lookAtCentre();
     await shot(a, '25-rosebowl-stands-view');
-    // in the middle of the tunnel the walker was at grade under the rows it carries, and the HUD said so
-    await ontoField({ ok: /Gate tunnel/.test(legs[1].near || '') && Math.abs(legs[1].y) < 0.1 && Math.abs(legs[2].y) < 0.5, tunnelWalk: legs });
+    // in the middle of the tunnel the walker was at grade under the rows it carries, and the HUD said so; it came out
+    // at the cross-aisle (at 2 fps a frame can carry it a row or two past the 2 m wide aisle before the walk stops)
+    await ontoField({ ok: /Gate tunnel/.test(legs[1].near || '') && Math.abs(legs[1].y) < 0.1 && Math.abs(legs[2].y) < 1.5 && /Row/.test(legs[2].near || ''), tunnelWalk: legs });
   } else {
     await ontoField({ ok: true });
     // up a stairway into the stands, on foot
