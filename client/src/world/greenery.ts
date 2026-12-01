@@ -12,6 +12,7 @@ import type { CollisionGrid } from './collision.ts';
 import { coveredGroundAt } from './covered.ts';
 import { gltfLoader } from './landmarks.ts';
 import type { Terrain } from './terrain.ts';
+import { loadJson, requireJson } from '../data/json.ts';
 
 export interface TreeFile {
   models: string[];
@@ -58,6 +59,7 @@ export class Greenery {
   /** Graphics settings: trees further than this (beyond the fog) are not drawn at all. */
   maxDistance = Infinity;
   private bucketed: [number, number, number, number, number] = [Infinity, Infinity, NaN, NaN, NaN];
+  private touched = new Set<Bucket>();
 
   private constructor(file: TreeFile) {
     this.group.name = 'greenery';
@@ -69,14 +71,14 @@ export class Greenery {
    * `opts.density`: share of the plants kept (graphics settings; decided per plant by a stable hash of its index).
    */
   static async load(zone: string, terrain: Terrain, collider?: CollisionGrid, opts: { kind?: 'trees' | 'shrubs'; density?: number; lodScale?: number; minLod?: number } = {}): Promise<Greenery | null> {
-    const res = await fetch(`world/${zone}.${opts.kind ?? 'trees'}.json`, { cache: 'no-cache' });
-    if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
-    const file = (await res.json()) as TreeFile;
+    const shared = await loadJson<TreeFile>(`world/${zone}.${opts.kind ?? 'trees'}.json`);
+    if (!shared) return null;
+    const file: TreeFile = { ...shared }; // the parsed file is shared (data/json.ts): the filtered list below is this layer's own
     // (plants the lidar saw on a lid do not stand on the street below it: world/covered.ts)
     file.trees = file.trees.filter((t) => !coveredGroundAt(zone, t[0], t[1]));
     const density = opts.density ?? 1;
     if (density < 1) file.trees = file.trees.filter((_t, i) => (Math.imul(i + 1, 0x9e3779b1) >>> 0) / 4294967296 < density);
-    const manifest = (await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json()) as Manifest;
+    const manifest = await requireJson<Manifest>('models/greenery/manifest.json');
     const g = new Greenery(file);
     if (opts.lodScale !== undefined) g.lodScale = opts.lodScale;
     if (opts.minLod !== undefined) g.minLod = opts.minLod;
@@ -156,13 +158,17 @@ export class Greenery {
     const last = this.bucketed;
     if (Math.hypot(px - last[0], pz - last[1]) < 1.5 && last[2] === this.lodScale && last[3] === this.minLod && last[4] === this.maxDistance) return;
     last[0] = px; last[1] = pz; last[2] = this.lodScale; last[3] = this.minLod; last[4] = this.maxDistance;
-    const touched = new Set<Bucket>();
-    for (const inst of this.instances) {
-      const d = Math.hypot(inst.x - px, inst.z - pz);
+    // (12,000 plants every 0.4 s while walking: no per-call Set, no Math.hypot — a builtin call that boxes its result)
+    const touched = this.touched, list = this.instances;
+    touched.clear();
+    for (let i = 0; i < list.length; i++) {
+      const inst = list[i], dx = inst.x - px, dz = inst.z - pz, d = Math.sqrt(dx * dx + dz * dz);
       inst.lod = d > this.maxDistance ? -1 : Math.max(this.minLod, treeLod(d, this.lodDist[inst.mi], this.lodScale));
-      for (const b of inst.bucket) if (!touched.has(b)) { touched.add(b); b.count = 0; }
+      const bs = inst.bucket;
+      for (let k = 0; k < bs.length; k++) { const b = bs[k]; if (!touched.has(b)) { touched.add(b); b.count = 0; } }
     }
-    for (const inst of this.instances) {
+    for (let i = 0; i < list.length; i++) {
+      const inst = list[i];
       const b = inst.bucket[inst.lod];
       if (!b) continue;
       for (const im of b.meshes) im.setMatrixAt(b.count, inst.matrix);

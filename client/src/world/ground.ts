@@ -11,6 +11,7 @@ import { appendRibbon } from './ribbon.ts';
 import { groundIrradiance, groundTint, LIGHTING, SKY } from './sky.ts';
 import type { Terrain } from './terrain.ts';
 import { groundTexture } from './textures.ts';
+import { requireJson } from '../data/json.ts';
 
 const AREA_COLORS: Record<Area['kind'], string> = {
   grass: '#7fae5b', forest: '#5d8f4a', water: '#5b9bd1', pitch: '#5fb357', parking: '#8f9296',
@@ -294,7 +295,7 @@ export function groundFloors(terrain: Terrain): Floors | null {
   void (async () => {
     try {
       const fj = await (await fetch(`${dir}${terrainZone(g.file)}.floors.json`, { cache: 'no-cache' })).json();
-      const man = await (await fetch('textures/floors/manifest.json', { cache: 'no-cache' })).json();
+      const man = await requireJson<{ materials: Record<string, any> }>('textures/floors/manifest.json'); // eslint-disable-line @typescript-eslint/no-explicit-any
       const legend: string[] = fj.legend;
       const cv = document.createElement('canvas'); cv.width = cv.height = FLOOR_PX;
       const ctx = cv.getContext('2d', { willReadFrequently: true })!;

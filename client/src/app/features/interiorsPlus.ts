@@ -15,6 +15,7 @@ import { isEnterable } from '../../data/campus.ts';
 import { importanceOf } from '../../data/importance.ts';
 import { InfoCard, type InfoCardFact } from '../../interior/infoCard.ts';
 import type { AppContext } from '../context.ts';
+import { loadJson } from '../../data/json.ts';
 
 // ---------------------------------------------------------------- shared helpers (used by the sibling features)
 /** The one info-card overlay (created on first use). */
@@ -31,7 +32,7 @@ export function infoCard(ctx: AppContext): InfoCard {
 let factFile: Promise<FactFile | null> | null = null;
 /** Verified facts by id from world/facts.json (fetched once; missing ids / a missing file are skipped). */
 export async function verifiedFacts(ids: readonly string[]): Promise<Fact[]> {
-  factFile ??= fetch('./world/facts.json').then((r) => (r.ok ? (r.json() as Promise<FactFile>) : null)).catch(() => null);
+  factFile ??= loadJson<FactFile>('world/facts.json');
   const file = await factFile;
   if (!file) return [];
   return ids.map((id) => file.facts.find((f) => f.id === id)).filter((f): f is Fact => !!f);

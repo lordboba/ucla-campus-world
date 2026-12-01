@@ -41,6 +41,11 @@ export interface BuildingMeshes {
   group: THREE.Group;
   chunkCount: number;
   triangles: number;
+  /**
+   * Change the set of buildings left out: only the chunks whose buildings changed are extruded again (the same
+   * geometry a full build with `skip` gives). Returns the number of chunks rebuilt.
+   */
+  setSkip(skip: ReadonlySet<string>): number;
   dispose(): void;
 }
 
@@ -173,36 +178,63 @@ function addBuilding(chunk: Chunk, b: Building, terrain: Terrain): void {
  * can be shown / hidden on its own.)
  */
 export function buildBuildingMeshes(zone: Pick<Zone, 'buildings'>, skip: ReadonlySet<string> = new Set(), terrain: Terrain = Terrain.flat(), chunkOf?: (b: Building) => string): BuildingMeshes {
-  const chunks = new Map<string, Chunk>();
-  for (const b of zone.buildings) {
-    if (skip.has(b.id)) continue;
-    const key = chunkOf ? chunkOf(b) : `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`;
-    let chunk = chunks.get(key);
-    if (!chunk) { chunk = { walls: new GeomBuilder(), roofs: new GeomBuilder() }; chunks.set(key, chunk); }
-    // passages cut through the mass (passages/forms.ts): the pieces beside and over the opening
-    for (const f of formsOf(b)) { try { addBuilding(chunk, f, terrain); } catch (err) { console.warn('[buildings] skipped', b.id, err); } }
-  }
+  const keyOf = (b: Building): string => (chunkOf ? chunkOf(b) : `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`);
+  // every building of a chunk, in zone order (skipped ones too: setSkip() re-extrudes a chunk from this list)
+  const members = new Map<string, Building[]>();
+  for (const b of zone.buildings) { const key = keyOf(b), list = members.get(key); if (list) list.push(b); else members.set(key, [b]); }
   const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: facadeTexture(), roughness: 0.92, metalness: 0 });
   const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   const group = new THREE.Group();
   group.name = 'buildings';
-  let triangles = 0;
-  const geoms: THREE.BufferGeometry[] = [];
-  for (const [key, chunk] of chunks) {
+  /** What is drawn per chunk now (a chunk whose buildings are all skipped has no entry). */
+  const built = new Map<string, { meshes: THREE.Mesh[]; triangles: number }>();
+  let current = new Set(skip);
+  const buildChunk = (key: string, skipNow: ReadonlySet<string>): { meshes: THREE.Mesh[]; triangles: number } | null => {
+    let chunk: Chunk | null = null;
+    for (const b of members.get(key) ?? []) {
+      if (skipNow.has(b.id)) continue;
+      chunk ??= { walls: new GeomBuilder(), roofs: new GeomBuilder() };
+      // passages cut through the mass (passages/forms.ts): the pieces beside and over the opening
+      for (const f of formsOf(b)) { try { addBuilding(chunk, f, terrain); } catch (err) { console.warn('[buildings] skipped', b.id, err); } }
+    }
+    if (!chunk) return null;
+    const out = { meshes: [] as THREE.Mesh[], triangles: 0 };
     for (const [part, mat, uv] of [[chunk.walls, wallMat, true], [chunk.roofs, roofMat, false]] as const) {
       if (!part.vertexCount) continue;
       const geom = part.build(uv);
-      geoms.push(geom);
-      triangles += part.vertexCount / 3;
+      out.triangles += part.vertexCount / 3;
       const mesh = new THREE.Mesh(geom, mat);
       mesh.name = `chunk:${key}:${uv ? 'walls' : 'roofs'}`;
       mesh.castShadow = true; mesh.receiveShadow = true;
       mesh.matrixAutoUpdate = false;
-      group.add(mesh);
+      out.meshes.push(mesh);
     }
-  }
-  return {
-    group, chunkCount: chunks.size, triangles,
-    dispose() { for (const g of geoms) g.dispose(); wallMat.dispose(); roofMat.dispose(); },
+    return out;
   };
+  const result: BuildingMeshes = {
+    group, chunkCount: 0, triangles: 0,
+    setSkip(next: ReadonlySet<string>): number {
+      // chunks holding a building whose skipped state changes
+      const dirty = new Set<string>();
+      for (const [key, list] of members) for (const b of list) if (current.has(b.id) !== next.has(b.id)) { dirty.add(key); break; }
+      for (const key of dirty) {
+        const old = built.get(key);
+        if (old) { for (const m of old.meshes) { group.remove(m); m.geometry.dispose(); } result.triangles -= old.triangles; built.delete(key); }
+        const now = buildChunk(key, next);
+        if (now) { for (const m of now.meshes) group.add(m); result.triangles += now.triangles; built.set(key, now); }
+      }
+      current = new Set(next);
+      result.chunkCount = built.size;
+      return dirty.size;
+    },
+    dispose() { for (const c of built.values()) for (const m of c.meshes) m.geometry.dispose(); wallMat.dispose(); roofMat.dispose(); },
+  };
+  for (const key of members.keys()) {
+    const now = buildChunk(key, current);
+    if (!now) continue;
+    for (const m of now.meshes) group.add(m);
+    result.triangles += now.triangles; built.set(key, now);
+  }
+  result.chunkCount = built.size;
+  return result;
 }

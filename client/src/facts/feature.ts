@@ -16,6 +16,7 @@ import { ProximityStamper } from './stamper.ts';
 import type { LandmarkDef, StampCategory, StampDef } from './types.ts';
 import { AlmanacPanel } from './ui/almanacPanel.ts';
 import { FactCardView } from './ui/factCard.ts';
+import { loadJson } from '../data/json.ts';
 
 export interface FactsData {
   facts?: FactFile | null;
@@ -56,13 +57,7 @@ export interface FactsFeatureOptions {
   onMarkersChanged?: (markers: FactMarkers) => void;
 }
 
-async function fetchJson<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url);
-    if (!res.ok) return null;
-    return (await res.json()) as T;
-  } catch { return null; }
-}
+const fetchJson = loadJson; // shared with every other reader of these files (data/json.ts)
 
 /** Fetches the optional data files the Almanac counts from. Missing files simply come back as null. */
 export async function loadFactsData(base = 'world/'): Promise<Required<Pick<FactsData, 'facts' | 'classrooms' | 'dorms' | 'pois' | 'tunnels'>>> {

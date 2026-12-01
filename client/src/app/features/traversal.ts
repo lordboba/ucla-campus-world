@@ -19,7 +19,7 @@
 import type { ZoneId } from '../../../../shared/types.ts';
 import type { MoveIntent, MoverResult, PlayerController, PlayerMover } from '../../player/controller.ts';
 import {
-  GrappleLineRenderer, TRAVERSAL as T, TraversalDriver, buildAnchorIndexFromSolids, createInput, createPoseHint, createSwingBot,
+  GrappleLineRenderer, TRAVERSAL as T, TraversalDriver, buildAnchorIndexFromSolids, createInput, createPoseHint, createState, createSwingBot,
   lastPick, pickSwingAnchor, poseHint, speedFx, suggestCamDist, suggestFov, suggestLookAhead, supportAt, traversalAnim, traversalDebug,
   type SolidInput, type SwingBot, type TraversalInput, type TraversalWorldIndex,
 } from '../../traversal/index.ts';
@@ -33,6 +33,7 @@ import * as THREE from 'three';
 import type { AppContext } from '../context.ts';
 import { LIDAR_TERRAIN_ZONES } from '../../world/zoneTerrain.ts';
 import type { QuestsService } from './quests.ts';
+import { loadJson } from '../../data/json.ts';
 
 export interface TraversalSnapshot {
   active: boolean; zone: ZoneId;
@@ -80,10 +81,7 @@ export function register(ctx: AppContext): void {
     // only zones of the lit exterior's pipeline publish a tree file; probing the others is a 404 in the console (fails the e2e)
     if (!LIDAR_TERRAIN_ZONES.has(zone)) { treeFiles.set(zone, null); return; }
     treeFiles.set(zone, 'loading');
-    fetch(`world/${zone}.trees.json`).then(async (res) => {
-      const ok = res.ok && !(res.headers.get('content-type') ?? '').includes('text/html');
-      treeFiles.set(zone, ok ? (await res.json()) as TreeFile : null);
-    }).catch(() => { treeFiles.set(zone, null); });
+    loadJson<TreeFile>(`world/${zone}.trees.json`).then((file) => { treeFiles.set(zone, file); }, () => { treeFiles.set(zone, null); });
   };
 
   const signature = (zone: ZoneId): string | null => {
@@ -203,7 +201,7 @@ export function register(ctx: AppContext): void {
   const pose = createPoseHint();
   const feel = new FeelTracker();
   const emit: FeelEmit = (type, payload) => { game.bus.emit(type, payload as never); onFeel(type, payload as Record<string, unknown>); };
-  const stats = { attaches: 0, releases: 0, boosts: 0, landings: 0, rolls: 0, jumps: 0, steps: 0, checkpoints: 0, rebuilds: 0 };
+  const stats = { attaches: 0, releases: 0, boosts: 0, landings: 0, rolls: 0, jumps: 0, steps: 0, checkpoints: 0, rebuilds: 0, picks: 0 };
   let lastX = NaN, lastY = NaN, lastZ = NaN, lastYaw = NaN;
   let bot: SwingBot | null = null;
   let scripted: { input: Partial<TraversalInput>; until: number } | null = null;
@@ -362,6 +360,20 @@ export function register(ctx: AppContext): void {
   const seen = new Set<string>();
   const v3 = new THREE.Vector3();
   let pickAcc = 0, candidate = -1, candidateZip = false;
+  // what the last reticle pick was computed from (see the reticle block below)
+  const pickState = createState(), pickInput = createInput();
+  const stateKeys = (Object.keys(pickState) as Array<keyof typeof pickState>).filter((k) => k !== 'time'); // the simulation clock always runs
+  const inputKeys = Object.keys(pickInput) as Array<keyof TraversalInput>;
+  let pickWorld: unknown = null, pickAnchors = -1, pickStale = Infinity;
+  const samePick = (st: typeof pickState, inp: TraversalInput, world: { anchors: { length: number } }): boolean => {
+    if (world !== pickWorld || world.anchors.length !== pickAnchors) return false;
+    for (const k of stateKeys) if (st[k] !== pickState[k]) return false;
+    for (const k of inputKeys) if (inp[k] !== pickInput[k]) return false;
+    return true;
+  };
+  const rememberPick = (st: typeof pickState, inp: TraversalInput, world: { anchors: { length: number } }): void => {
+    Object.assign(pickState, st); Object.assign(pickInput, inp); pickWorld = world; pickAnchors = world.anchors.length;
+  };
   game.addSystem((dt) => {
     const sc = game.scenes.current;
     if (!(sc instanceof ExteriorScene)) return;
@@ -389,7 +401,18 @@ export function register(ctx: AppContext): void {
     // reticle: the anchor the swing button would take right now
     if (active && !s.attached && player.canMove && game.input.enabled) {
       pickAcc += dt;
-      if (pickAcc >= 0.1) { pickAcc = 0; input.grapple = false; candidate = pickSwingAnchor(s, input, driver.world); candidateZip = lastPick.blocked; }
+      if (pickAcc >= 0.1) {
+        pickStale += pickAcc; pickAcc = 0; input.grapple = false;
+        // The predictor simulates up to 1.5 s of swing per candidate (measured: 9.5 ms per pick = 9% of a core,
+        // idle or not). Its answer only depends on the player's state, the input and the world: while NONE of them
+        // changed since the last pick (standing still, camera still) the answer is kept and only refreshed once a
+        // second (the world may have streamed something in). Any movement / camera motion picks at 10 Hz as before.
+        if (pickStale >= 1 || !samePick(s, input, driver.world)) {
+          pickStale = 0; rememberPick(s, input, driver.world);
+          candidate = pickSwingAnchor(s, input, driver.world); candidateZip = lastPick.blocked;
+          stats.picks++;
+        }
+      }
       const a = candidate >= 0 ? driver.world.anchors[candidate] : undefined;
       if (a) {
         v3.set(a.x, a.y, a.z).project(game.camera);
@@ -411,7 +434,7 @@ export function register(ctx: AppContext): void {
         for (const b of topBoxes) if (rx > b[0] && rx < b[1] && ry > b[2] && ry < b[3]) ry = b[3];
         hud.setReticle(on, rx, ry, candidateZip); // dashed = a zip to the ledge, solid = a swing
       } else hud.setReticle(false);
-    } else { hud.setReticle(false); candidate = -1; }
+    } else { hud.setReticle(false); candidate = -1; pickStale = Infinity; } // (the next pick is a fresh one)
 
     const speed = Math.sqrt(s.vx * s.vx + s.vy * s.vy + s.vz * s.vz);
     hud.setCombo(active ? feel.combo : 0, feel.comboAge, dt);

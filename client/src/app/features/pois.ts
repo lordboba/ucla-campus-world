@@ -24,6 +24,7 @@ import { landmarksService } from './landmarks.ts';
 import { stairsService } from './stairs.ts';
 import { skyService } from './sky.ts';
 import { terrainService } from './terrain.ts';
+import { requireJson } from '../../data/json.ts';
 
 export interface PoisService {
   /** Every named place of pois.json (all zones). */
@@ -54,9 +55,7 @@ const ZONE_NAME: Record<ZoneId, string> = { ucla: 'UCLA', rosebowl: 'Rose Bowl',
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game, campus, gameplay } = ctx;
-  const res = await fetch('./world/pois.json');
-  if (!res.ok) throw new Error(`world/pois.json: HTTP ${res.status}`);
-  const file = (await res.json()) as PoiFile;
+  const file = await requireJson<PoiFile>('world/pois.json'); // shared with the other readers of the file (data/json.ts)
   const directory = new PlaceDirectory(file.pois);
   const layers = new Map<ZoneId, PoiLayer>();
   /** Zones whose solids were handed to the ZoneWorld (append-only, first build). */

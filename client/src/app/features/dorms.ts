@@ -20,6 +20,7 @@ import { DormAlt, DormInteriors, type DormLink } from '../../interior/dormProvid
 import type { InfoCardModel } from '../../interior/infoCard.ts';
 import type { AppContext } from '../context.ts';
 import { infoCard, stampIfPossible } from './interiorsPlus.ts';
+import { requireJson } from '../../data/json.ts';
 
 export interface DormSweepEntry {
   dormId: string; name: string; buildingIds: string[];
@@ -87,9 +88,7 @@ function offMapCard(dorm: Dorm): InfoCardModel {
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game, campus, interiors, gameplay } = ctx;
-  const res = await fetch('./world/dorms.json');
-  if (!res.ok) throw new Error(`world/dorms.json -> HTTP ${res.status}`);
-  const file = (await res.json()) as DormFile;
+  const file = await requireJson<DormFile>('world/dorms.json'); // shared with the other readers of the file (data/json.ts)
   const linkSources: Array<(b: Building) => DormLink[]> = [];
 
   const provider = new DormInteriors(game, interiors, campus.buildingById, file.dorms, {

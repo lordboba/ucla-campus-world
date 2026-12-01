@@ -7,20 +7,13 @@ import type { ClassroomFile, CourtyardFile, PassageFile, Zone, ZoneId } from '..
 import { applyCourtyards } from '../courtyards/apply.ts';
 import { applyPassages } from '../passages/apply.ts';
 import { LANDMARKS } from './landmarks.ts';
+import { loadJson } from '../data/json.ts';
 
 export interface LoadedZone { zone: Zone; fixture: boolean; }
 
-async function fetchJson<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) return null;
-    const type = res.headers.get('content-type') ?? '';
-    if (type.includes('text/html')) return null; // SPA fallback, not our file
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
-}
+// world files come through the shared, memoized loader (data/json.ts): one request + one parse per file per page;
+// courtyards.json / passages.json used to be fetched again for every zone
+const fetchJson = loadJson;
 
 function validZone(z: Zone | null): z is Zone {
   return !!z && Array.isArray(z.buildings) && Array.isArray(z.roads) && Array.isArray(z.paths) && !!z.bounds && Array.isArray(z.spawn);

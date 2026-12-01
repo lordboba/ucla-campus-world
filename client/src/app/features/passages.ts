@@ -14,6 +14,7 @@ import { addFloorSlab, floorsSurfaceAt, raisedFloors } from '../../passages/floo
 import { buildingBaseColor } from '../../world/buildings.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 import { skyService } from './sky.ts';
+import { requireJson } from '../../data/json.ts';
 
 const c = new THREE.Color();
 const paint = (b: GeomBuilder, hex: string, k = 1): void => { c.set(hex); b.rgb(c.r * k, c.g * k, c.b * k); };
@@ -66,9 +67,7 @@ export function addPassage(solid: GeomBuilder, lights: GeomBuilder, p: Passage, 
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game } = ctx;
-  const res = await fetch('./world/passages.json');
-  if (!res.ok) throw new Error(`world/passages.json: HTTP ${res.status}`);
-  const file = (await res.json()) as PassageFile;
+  const file = await requireJson<PassageFile>('world/passages.json'); // shared with world/loader.ts (data/json.ts)
   // bridge ways on an underpass deck: the POI layer must not rebuild them at street level (app/features/pois.ts)
   ctx.services.set('passages', { onStructure: file.onStructure ?? [] });
   const built = new Map<ZoneId, { passages: Passage[]; lights: THREE.MeshBasicMaterial; triangles: number }>();
