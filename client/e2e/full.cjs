@@ -226,8 +226,9 @@ const BOELTER = 'relation/6287582';
   // Segment 12 is a stairway. Walk to its foot first and then straight up it: since the world has real heights
   // the player follows the ground and can no longer hop 1.3 m up the SIDE of a stair flight (climb rule in
   // player/controller.ts), so the route is the one a person would take.
-  const [foot, seat] = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = (12 / 192) * Math.PI * 2; const at = (t) => m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); return [at(-0.16), at(0.55)]; });
-  await walkToward(foot[0], foot[1], 60000, 1.5);
+  const [front, top, seat] = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = (12 / 192) * Math.PI * 2; const at = (t) => m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); return [at(-0.45), at(0.03), at(0.55)]; });
+  await walkToward(front[0], front[1], 60000, 2.5); // a spot on the field well in front of the 2.6 m wide flight, on its axis
+  await walkToward(top[0], top[1], 60000);          // to the foot of the flight, lined up with it
   await walkToward(seat[0], seat[1], 60000);
   info.inStands = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
   // the bowl stands on a levelled terrain pad: heights are relative to its base (0 in a flat world)

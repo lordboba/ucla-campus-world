@@ -19,11 +19,12 @@ const MAX_STEP = 0.3; // collision sub-step (m) so fast movement cannot tunnel t
 /**
  * Terrain following (only while a groundProbe is set, i.e. outdoors):
  * a move is refused when the ground rises by more than MAX_CLIMB over the last CLIMB_RUN metres of it
- * (steeper than ~58 degrees: retaining walls, cut banks, the face of a stand). Anything gentler is simply
+ * (steeper than ~61 degrees: retaining walls, cut banks, the face of a stand; two 0.43 m stair risers are
+ * still fine, so a stair flight can be joined from its side near the bottom). Anything gentler is simply
  * followed, going DOWN is always allowed (the player drops off ledges and falls), and a refused move is
  * retried along x and z separately so the player slides along the foot of a wall instead of sticking to it.
  */
-export const MAX_CLIMB = 0.8;
+export const MAX_CLIMB = 0.9;
 export const CLIMB_RUN = 0.5;
 /** Walking off an edge higher than this starts a fall instead of snapping the feet down. */
 const DROP_SNAP = 0.6;
