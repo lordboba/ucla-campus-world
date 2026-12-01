@@ -42,8 +42,9 @@ export class GlbStadiumModel extends StadiumModel {
     if (t < 0 || (h !== null && h < 0.3 && y < 1)) return 'On the field';
     // in a tunnel's corridor or its open well, i.e. on its level floor (not on the rows carried over it)
     if (h !== null && Math.abs(h - this.corridorLevel) < 0.05 && this.corridor?.(x, z)) return 'Gate tunnel';
-    // under the stands or between ramps
-    if (h === null || y < h - 2.5) return 'Concourse';
+    // under the stands or between ramps; the concourse under the upper rows is at grade with decks (rows) overhead
+    const above = this.rel(x, z);
+    if (h === null || y < h - 2.5 || (above !== null && above > h + 2.5 && y < h + 1)) return 'Concourse';
     // the real bowl has 77 rows from the field wall to the rim: an even rise is close enough for a seat number
     const row = Math.min(GLB_ROWS, Math.max(1, 1 + Math.floor((h / this.topHeight()) * GLB_ROWS)));
     return `Section ${Math.floor(StadiumModel.segmentOf(phi) / 8) + 1} · Row ${row}`;

@@ -141,13 +141,11 @@ export function deckHeight(d: LandmarkDeck, x: number, z: number, margin = 0): n
  */
 export const DECK_REACH = 0.6;
 /**
- * A deck also carries a WALKER this far (m) beyond its edges, where the ramp beneath would be a drop of more than
- * DECK_REACH. Ramps are axis-aligned tiles and decks follow the tunnel's line: along a diagonal tunnel the corridor's
- * tiles stick out from under the deck in slivers (the Rose Bowl: up to 0.8 m, some 4 m2 per tunnel), and somebody
- * walking along a row would fall through them into the corridor. Placement probes (no height / from above) get the
- * exact outline.
+ * A deck can carry a WALKER this far (m) beyond its edges where the ramp beneath would be a drop of more than
+ * DECK_REACH — a workaround for manifests whose decks stop short of the rows beside them. 0 = off: the Rose Bowl's
+ * decks now reach 1.6 m over the rows on both sides, and a margin would let a neighbour's extended plane answer.
  */
-export const DECK_MARGIN = 0.8;
+export const DECK_MARGIN = 0;
 
 /** See LandmarkManifest.clearances (game x / z, `under` above the manifest base). */
 export interface Clearance { x0: number; x1: number; z0: number; z1: number; under: number }

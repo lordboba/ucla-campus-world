@@ -318,7 +318,7 @@ describe('collision walk (CollisionGrid + climb rule, no browser)', () => {
     let worst = 0;
     for (const i of ALL) {
       const L = tunnelLength(i), half = TUNNELS[i].width / 2;
-      for (const f of [0.06, 0.15, 0.3, 0.5, 0.7, 0.9]) { // (the well between its cheek walls, the roofed part, the run under the upper rows)
+      for (const f of [0.06, 0.15, 0.27]) { // the walled part (the well between its cheek walls, the roofed part); beyond the concourse's inner wall (~31 %) a tunnel opens into the concourse
         const c = along(i, L * f);
         for (const side of [-1, 1]) {
           const t = trace(fixed, c, along(i, L * f, side * 9), 60), [dx, dz] = tunnelDir(i);
@@ -423,12 +423,12 @@ describe('collision walk (CollisionGrid + climb rule, no browser)', () => {
   it('the west stop: under the arcade to the foot of the stand; every return stop off the stand and inside the fence', () => {
     const west = STOPS.find((s) => s.id === 'return/rosebowl-west')!.pos, [uw, vw] = toLocal(west[0], west[1]);
     // straight at the bowl from the stop: under the block on its piers (it was the pavilion's back wall), as far as
-    // the foot of the upper rows (the concourse under them is not a walkable layer of the model)
+    // the concourse's inner wall (the concourse under the upper rows is a walkable level at grade)
     const over = BLOCKS.find((b) => b.base > 3 && pointInRing(b.ring, ...toWorld(uw + 9, vw)));
     const end = walk(fixed, west, toWorld(uw + 60, vw), 300), ue = toLocal(end[0], end[1])[0];
     console.log(`[rosebowl west stop] local u ${uw.toFixed(1)}, v ${vw.toFixed(1)}; walking at the bowl ends at u ${ue.toFixed(1)}${over ? ` (under '${over.name}')` : ''}`);
     expect(ue).toBeGreaterThan(uw + 5);
-    expect(lm.groundAt(end[0], end[1])).toBeNull(); // not on the stand
+    expect(lm.groundAt(end[0], end[1])).toBeCloseTo(0, 2); // at grade in the concourse, not on the stand
     // every return stop is on that ring: off the stand, inside the fence, clear of it
     for (const s of STOPS) {
       if (s.id === 'shuttle') continue;

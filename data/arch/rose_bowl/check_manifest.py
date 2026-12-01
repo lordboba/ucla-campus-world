@@ -13,6 +13,13 @@ manifest alone (plus, optionally, the un-Draco'd GLB for the pavilion footprint)
   4. pavilion  every pavilion vertex of the model lies in a `blocks` solid (needs --glb)
   5. apron     the polygon contains the fence, the gates and the south plaza
   6. seams     share of 0.3 m steps over the ramps that rise 0.45-1.2 m (a seam between tiles, not a wall)
+  7. row walk  the whole bowl above the cross-aisle on a 0.2 m grid, both layers, with the game's layer rule (a deck
+               carries feet at or above it less 0.6 m): no step to a neighbouring sample drops more than 0.45 m
+               unless a wall stands there for a player of radius 0.4 (cheek walls, head walls, rim parapet). This is
+               the test for corridor-level tiles sticking out from under a deck edge or past a wall.
+  8. concourse the ground level under the upper rows is reached at grade from the south gate under every deck,
+               with >= 2.2 m clear; the cross-aisle is NOT reached with the tunnels shut (the inner wall closes it)
+  9. head room >= 2.2 m between every row / deck sample and any block above it (the pavilion over the west stand)
 Exit code 1 when a check fails.
 """
 import json
@@ -234,7 +241,43 @@ for t in T:
     stamp(shut, a[0] - 4, a[0] + 4, a[1] - 4, a[1] + 4, lambda px, pz, a=a: np.hypot(px - a[0], pz - a[1]) <= 3.5)
 gate_mid = {g['name']: ((g['a'][0] + g['b'][0]) / 2, (g['a'][1] + g['b'][1]) / 2) for g in M['gates']}
 reach = flood(free0 & ~shut, gate_mid['south'])
-bad_t, min_clear = [], 9.0
+bad_t, min_clear, min_at, min_col = [], 9.0, None, 9.0
+STRICT = any(w['kind'] == 'concourse' for w in M['walls'])      # exports with the walkable concourse
+TW = [w for w in M['walls'] if w['kind'] == 'tunnel']
+KEPT = [sd for sd in M['solids'] if not any(abs(sd[4] - t_) < 0.005 for t_ in LEGACY_WALL_TOPS) and sd[4] > 0.3]
+
+
+def clear_width(p, n):
+    """Distance between the nearest wall faces left and right of p along +-n (None when a side has no wall within 5 m)."""
+    side = [None, None]
+    for w in TW:
+        a_, b_ = np.array(w['a']), np.array(w['b'])
+        if min(np.hypot(*(a_ - p)), np.hypot(*(b_ - p))) > 12:
+            continue
+        e = b_ - a_
+        den = n[0] * e[1] - n[1] * e[0]
+        if abs(den) < 1e-9:
+            continue
+        tt = ((a_[0] - p[0]) * e[1] - (a_[1] - p[1]) * e[0]) / den          # p + tt * n lies on the wall's line
+        uu = ((a_[0] - p[0]) * n[1] - (a_[1] - p[1]) * n[0]) / den
+        if not (-1e-6 <= uu <= 1 + 1e-6) or abs(tt) > 5:
+            continue
+        nw = np.array([-e[1], e[0]]) / np.hypot(*e)
+        face = abs(tt) - (w['thickness'] / 2) / max(abs(float(nw @ n)), 0.2)
+        k = 0 if tt < 0 else 1
+        if side[k] is None or face < side[k]:
+            side[k] = face
+    return None if side[0] is None or side[1] is None else side[0] + side[1]
+
+
+def column_clear(p):
+    """Distance from p to the nearest kept solid (columns, ...)."""
+    d = 9.0
+    for (x0, x1, z0, z1, top) in KEPT:
+        d = min(d, math.hypot(max(x0 - p[0], 0, p[0] - x1), max(z0 - p[1], 0, p[1] - z1)))
+    return d
+
+
 for t in T:
     a, b = np.array(t['a']), np.array(t['b'])
     L = float(np.hypot(*(b - a)))
@@ -252,36 +295,36 @@ for t in T:
     prev = None
     for sdist in np.arange(-1.5, L + 0.75, 0.25):
         p = a + d * sdist
-        for off in (-R_PLAYER, 0.0, R_PLAYER):
+        half = t['width'] / 2 - 0.1 if STRICT else R_PLAYER
+        for off in (-half, -R_PLAYER, 0.0, R_PLAYER, half):
             q = p + n * off
             h = h_at(*q)
             i, j = ij(*q)
-            # `ramps` is a 1 m raster: on the centre line the floor must be at grade to 6 cm, a player's radius
-            # to either side within a step
-            if not (np.isfinite(h) and abs(h) < (0.06 if off == 0.0 else 0.45)) and sdist <= L:
+            # the floor is at grade to 6 cm from wall to wall (to 0.1 m of the declared width: no row tile inside
+            # the corridor); a manifest of the first export (1 m raster, no refinement): on the centre line only
+            if not (np.isfinite(h) and abs(h) < (0.06 if off == 0.0 or STRICT else 0.45)) and 0 <= sdist <= L:
                 problems.append('no grade ramp at %.1f m, %.1f m off the centre line (h=%.2f)' % (sdist, off, h))
-            if BLK0[j, i]:
+            if BLK0[j, i] and abs(off) <= R_PLAYER + 1e-9:
                 problems.append('solid in the corridor at %.1f m' % sdist)
-        # clear width: first blocked cell either side
-        w = 0.0
-        for sgn in (-1, 1):
-            k = 0.0
-            while k < 4.0:
-                i, j = ij(*(p + n * sgn * k))
-                if BLKW[j, i]:
-                    break
-                k += CELL / 2
-            w += k
+        # clear width between the faces of the corridor's walls, exactly (a ray across the corridor from the centre line)
         if 0 <= sdist <= L:
-            min_clear = min(min_clear, w)
+            w = clear_width(p, n)
+            if w is not None and w < min_clear:
+                min_clear, min_at = w, (t['id'], round(float(sdist), 2))
+            col = column_clear(p)
+            if col < min_col:
+                min_col = col
     probe = a + d * (0.45 * L)
     i, j = ij(*probe)
     if not reach[j, i]:
         problems.append('no way from the corridor to the south gate without the cross-aisle')
     if problems:
         bad_t.append((t['id'], sorted(set(problems))[:4]))
-ok(not bad_t, 'every open tunnel: grade ramps cross-aisle -> rim, nothing solid on its line, and a way out to the south gate %s' % (bad_t or ''))
-print('       narrowest clear width between walls along the corridors: %.2f m (declared %.2f)' % (min_clear, min(t['width'] for t in T)))
+ok(not bad_t, 'every open tunnel: grade ramps cross-aisle -> rim%s, nothing solid on its line, and a way out to the south gate %s' % (' from wall to wall' if STRICT else '', bad_t or ''))
+declared = min(t['width'] for t in T)
+print('       narrowest clear width between wall faces along the corridors: %.3f m at tunnel %s (declared %.2f); nearest column / solid to a centre line: %.2f m' % ((min_clear,) + (min_at or (None,))[:1] + (declared, min_col)))
+ok(min_clear >= declared - 0.01 and declared >= 2.15, 'built width >= declared width >= 2.15 m in every corridor')
+ok(min_col >= declared / 2, 'no column or other solid within half the declared width of a centre line')
 under = [t['id'] for t in T if 'Pavilion' in t.get('note', '')]
 print('       under the pavilion: tunnels %s' % under)
 
@@ -312,22 +355,6 @@ for t in T:
             if prev is not None and abs(h - prev) > 0.2:
                 jumps.append((t['id'], round(float(sdist), 2), round(h - prev, 2)))
             prev = h
-            if off == 0.0:
-                # the rows beside the slot (legacy ramps) continue the deck: sideways step is walkable
-                for sgn in (-1, 1):
-                    k, hd = 0.25, h
-                    while k < 4.0:
-                        hk = deck_at(*(a + d * sdist + n * sgn * k))
-                        if hk is None:
-                            break
-                        k, hd = k + 0.25, hk
-                    hs = np.nan                 # first row cell beside the slot (`ramps` is a 1 m raster)
-                    for kk in np.arange(k, k + 1.6, 0.25):
-                        hs = h_at(*(a + d * sdist + n * sgn * kk))
-                        if np.isfinite(hs) and abs(hs) > 0.06:
-                            break
-                    if sdist < L - 1.0 and (not np.isfinite(hs) or abs(hs - hd) > 0.6):
-                        side.append((t['id'], round(float(sdist), 2), None if not np.isfinite(hs) else round(float(hs - hd), 2)))
     # parapet across the slot at the rim, head wall at the front of the deck
     pr = b + d * 0.25
     if any(w['kind'] == 'parapet' and w['base'] < F['rim'] < w['top'] and seg_d(pr[0], pr[1], w['a'], w['b']) <= w['thickness'] / 2 + 0.3 for w in M['walls']):
@@ -338,7 +365,7 @@ for t in T:
             head_ok += 1
 ok(not holes, 'no holes: deck or open well at every sample between cross-aisle and rim %s' % (holes[:6] or ''))
 ok(not jumps, 'decks continuous along the tunnel (no step > 0.2 m per 0.25 m) %s' % (jumps[:6] or ''))
-ok(len(side) <= 0, 'decks meet the rows beside them within 0.5 m %s' % (side[:6] or ''))
+print('       (how the decks meet the rows beside them: check 7)')
 ok(top_ok == 28, 'rim parapet across every tunnel slot (%d/28)' % top_ok)
 ok(head_ok == 28, 'head wall over every tunnel mouth, clear of the corridor below (%d/28)' % head_ok)
 
@@ -403,7 +430,10 @@ if glb:
         u, w = local(v[:, 0], v[:, 2])
         sel = (u < -99.5) & (w > -73) & (w < 71) & (v[:, 1] > 0.3) & (v[:, 1] < 36.5)
         # the bowl's own rim, fascia and columns pass through this box: only what is west of the rim line or above it
-        sel &= (u < -117.5) | (v[:, 1] > 17.6) | ((u < -110.4) & (u > -116.1) & (v[:, 1] < 15.1) & (np.abs(u + 113.25) > 2.0))
+        if any(bl['name'] == 'levels over the stand' and bl['base'] < 16 for bl in blocks):    # the first export's pavilion
+            sel &= (u < -117.5) | (v[:, 1] > 17.6) | ((u < -110.4) & (u > -116.1) & (v[:, 1] < 15.1) & (np.abs(u + 113.25) > 2.0))
+        else:       # behind the rim (its fascia reaches u = -113.1 on the west axis, -110.2 at v = +-30), or above the loggia
+            sel &= (u < -113.35) | ((np.abs(w) > 30.0) & (u < -110.45)) | (v[:, 1] > 18.7)
         for x, y, z in v[sel]:
             tot += 1
             hit = False
@@ -453,6 +483,165 @@ def self_x(A):
 
 
 ok(not self_x(A), 'is a simple polygon')
+
+# ---- 7. row walk (fine grid, both layers) -----------------------------------------------------------------------
+print('7. row walk')
+FC = 0.2
+fx0, fx1 = min(r['x0'] for r in M['ramps']) - 2, max(r['x1'] for r in M['ramps']) + 2
+fz0, fz1 = min(r['z0'] for r in M['ramps']) - 2, max(r['z1'] for r in M['ramps']) + 2
+FNX, FNZ = int((fx1 - fx0) / FC), int((fz1 - fz0) / FC)
+FX = fx0 + (np.arange(FNX) + 0.5) * FC
+FZ = fz0 + (np.arange(FNZ) + 0.5) * FC
+
+
+def fwin(x0, x1, z0, z1):
+    i0, i1 = max(0, int(math.ceil((x0 - fx0) / FC - 0.5))), min(FNX - 1, int(math.floor((x1 - fx0) / FC - 0.5)))
+    j0, j1 = max(0, int(math.ceil((z0 - fz0) / FC - 0.5))), min(FNZ - 1, int(math.floor((z1 - fz0) / FC - 0.5)))
+    return i0, i1, j0, j1
+
+
+LOW = np.full((FNZ, FNX), np.nan)                 # the ramps, evaluated exactly at every sample
+for r in M['ramps']:
+    i0, i1, j0, j1 = fwin(r['x0'], r['x1'], r['z0'], r['z1'])
+    if i1 < i0 or j1 < j0:
+        continue
+    a_ = FX[i0:i1 + 1][None, :] if r['axis'] == 'x' else FZ[j0:j1 + 1][:, None]
+    t_ = np.ones_like(a_) if r['a1'] == r['a0'] else np.clip((a_ - r['a0']) / (r['a1'] - r['a0']), 0, 1)
+    h_ = np.broadcast_to(r['h0'] + (r['h1'] - r['h0']) * t_, (j1 - j0 + 1, i1 - i0 + 1))
+    LOW[j0:j1 + 1, i0:i1 + 1] = np.fmax(LOW[j0:j1 + 1, i0:i1 + 1], h_)
+DECK = np.full((FNZ, FNX), np.nan)                # the decks (highest at every sample)
+for d_ in M['decks']:
+    rg, y_ = d_['ring'], d_['y']
+    i0, i1, j0, j1 = fwin(min(p_[0] for p_ in rg), max(p_[0] for p_ in rg), min(p_[1] for p_ in rg), max(p_[1] for p_ in rg))
+    if i1 < i0 or j1 < j0:
+        continue
+    px, pz = np.meshgrid(FX[i0:i1 + 1], FZ[j0:j1 + 1])
+    for (i_, j_, k_) in ((0, 1, 2), (0, 2, 3)):
+        (x0, z0), (x1, z1), (x2, z2) = rg[i_], rg[j_], rg[k_]
+        den = (z1 - z2) * (x0 - x2) + (x2 - x1) * (z0 - z2)
+        if abs(den) < 1e-9:
+            continue
+        wa = ((z1 - z2) * (px - x2) + (x2 - x1) * (pz - z2)) / den
+        wb = ((z2 - z0) * (px - x2) + (x0 - x2) * (pz - z2)) / den
+        ins = (wa >= -1e-6) & (wb >= -1e-6) & (wa + wb <= 1 + 1e-6)
+        hh = np.where(ins, wa * y_[i_] + wb * y_[j_] + (1 - wa - wb) * y_[k_], np.nan)
+        DECK[j0:j1 + 1, i0:i1 + 1] = np.fmax(DECK[j0:j1 + 1, i0:i1 + 1], hh)
+WBASE = np.full((FNZ, FNX), np.inf)               # walls within a player's radius of the sample: lowest base, highest top
+WTOP = np.full((FNZ, FNX), -np.inf)
+for w in M['walls']:
+    if w['kind'] == 'fence':
+        continue
+    rr = w['thickness'] / 2 + R_PLAYER
+    a_, b_ = w['a'], w['b']
+    i0, i1, j0, j1 = fwin(min(a_[0], b_[0]) - rr, max(a_[0], b_[0]) + rr, min(a_[1], b_[1]) - rr, max(a_[1], b_[1]) + rr)
+    if i1 < i0 or j1 < j0:
+        continue
+    px, pz = np.meshgrid(FX[i0:i1 + 1], FZ[j0:j1 + 1])
+    near = seg_d(px, pz, a_, b_) <= rr
+    WBASE[j0:j1 + 1, i0:i1 + 1] = np.where(near, np.minimum(WBASE[j0:j1 + 1, i0:i1 + 1], w['base']), WBASE[j0:j1 + 1, i0:i1 + 1])
+    WTOP[j0:j1 + 1, i0:i1 + 1] = np.where(near, np.maximum(WTOP[j0:j1 + 1, i0:i1 + 1], w['top']), WTOP[j0:j1 + 1, i0:i1 + 1])
+DECK_REACH, DROP = 0.6, 0.45
+
+
+def shifted(A, dj, di, fill):
+    out = np.full_like(A, fill)
+    src = A[max(dj, 0):FNZ + min(dj, 0), max(di, 0):FNX + min(di, 0)]
+    out[max(-dj, 0):FNZ + min(-dj, 0), max(-di, 0):FNX + min(-di, 0)] = src
+    return out
+
+
+viol = np.zeros((FNZ, FNX), dtype=bool)
+worst = np.zeros((FNZ, FNX))
+walked = 0
+with np.errstate(invalid='ignore'):
+    for layer in (LOW, DECK):
+        hp = layer
+        stand = np.isfinite(hp) & (hp > 0.2) & ~((WBASE < hp + HEAD) & (WTOP > hp + 0.3))
+        if layer is LOW:                             # under a deck that would carry these feet: the walker is on the deck
+            stand &= ~(np.isfinite(DECK) & (DECK > LOW) & (DECK <= LOW + DECK_REACH))
+        walked += int(stand.sum())
+        for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            lq, dq = shifted(LOW, dj, di, np.nan), shifted(DECK, dj, di, np.nan)
+            wbq, wtq = shifted(WBASE, dj, di, np.inf), shifted(WTOP, dj, di, -np.inf)
+            on_deck = np.isfinite(dq) & (dq <= hp + DECK_REACH) & (~np.isfinite(lq) | (dq > lq))
+            g = np.where(on_deck, dq, np.where(np.isfinite(lq), lq, 0.0))       # off the ramps: the level ground
+            wall_q = (wbq < hp + HEAD) & (wtq > hp + 0.3)
+            bad = stand & (hp - g > DROP) & ~wall_q
+            viol |= bad
+            worst = np.where(bad, np.maximum(worst, hp - g), worst)
+nv = int(viol.sum())
+ex = []
+if nv:
+    jj, ii = np.nonzero(viol)
+    order = np.argsort(-worst[jj, ii])[:8]
+    for k_ in order:
+        x_, z_ = float(FX[ii[k_]]), float(FZ[jj[k_]])
+        tn = min(T, key=lambda t: float(seg_d(x_, z_, t['a'], t['b'])))
+        ex.append('(%.1f,%.1f) h %.2f drop %.2f near tunnel %s' % (x_, z_, max(LOW[jj[k_], ii[k_]] if np.isfinite(LOW[jj[k_], ii[k_]]) else -9, DECK[jj[k_], ii[k_]] if np.isfinite(DECK[jj[k_], ii[k_]]) else -9), worst[jj[k_], ii[k_]], tn['id']))
+    per_t = {}
+    for x_, z_ in zip(FX[ii], FZ[jj]):
+        tn = min(T, key=lambda t: float(seg_d(x_, z_, t['a'], t['b'])))['id'] if nv < 20000 else '?'
+        per_t[tn] = per_t.get(tn, 0) + 1
+    print('       samples with a drop, by nearest tunnel: %s' % dict(sorted(per_t.items(), key=lambda kv: str(kv[0]))))
+ok(nv == 0, '%d samples above the cross-aisle walked in 4 directions on a %.1f m grid: %d meet a drop > %.2f m with no wall there (%.2f m2) %s' % (walked, FC, nv, DROP, nv * FC * FC, ex or ''))
+
+# ---- 8. concourse ---------------------------------------------------------------------------------------------------
+print('8. concourse')
+conc = [d_ for d_ in M['decks'] if d_.get('under', 0) > TUNNEL_CLEAR + 0.5] if (TUNNEL_CLEAR := F.get('tunnelClear', 3.1)) else []
+if not conc:
+    print('       (no decks over a concourse in this manifest: the upper rows are ramps, the ground under them is not walkable)')
+    ok(False, 'the concourse under the upper rows is a walkable level (decks over grade ramps)')
+else:
+    got = low_ = blocked = sealed = 0
+    court = [w for w in M['walls'] if w['kind'] == 'court']
+    for d_ in conc:
+        cx_, cz_ = sum(p_[0] for p_ in d_['ring']) / 4, sum(p_[1] for p_ in d_['ring']) / 4
+        pts_ = [(cx_, cz_)] + [((cx_ + p_[0]) / 2, (cz_ + p_[1]) / 2) for p_ in d_['ring']]
+        free_ = [q_ for q_ in pts_ if not BLK0[ij(*q_)[1], ij(*q_)[0]]]
+        hd = deck_at(cx_, cz_)
+        low_ += not (hd is not None and hd >= 2.2 + 0.6 and d_['under'] >= 2.2 and abs(h_at(cx_, cz_)) < 0.06)
+        if not free_:
+            blocked += 1
+        elif any(reach[ij(*q_)[1], ij(*q_)[0]] for q_ in free_):
+            got += 1
+        elif court and min(float(seg_d(cx_, cz_, w['a'], w['b'])) for w in court) < 20:
+            sealed += 1         # the closed rooms between the inner wall, the Court of Champions wall and two tunnels
+    ok(got + sealed == len(conc) - blocked, 'the ground under %d of %d concourse decks is reached at grade from the south gate with the cross-aisle shut; %d more lie in the walled rooms behind the Court of Champions wall (%d decks stand wholly on walls / columns)' % (got, len(conc), sealed, blocked))
+    ok(low_ == 0, 'every concourse deck lies over a grade ramp with >= 2.2 m clear (%d do not)' % low_)
+    leak = tested = 0
+    for t0_, t1_ in zip(T, T[1:] + T[:1]):
+        mx, mz = (t0_['a'][0] + t1_['a'][0]) / 2, (t0_['a'][1] + t1_['a'][1]) / 2
+        hm = h_at(mx, mz)
+        if np.isfinite(hm) and abs(hm) < 0.06:
+            tested += 1
+            i, j = ij(mx, mz)
+            leak += bool(reach[j, i])
+    ok(tested >= 10 and leak == 0, 'the cross-aisle is not reached from the concourse except through the tunnels (%d points tested, %d reached)' % (tested, leak))
+    under_low = int((np.isfinite(DECK) & np.isfinite(LOW) & (np.abs(LOW) < 0.06) & (DECK - LOW < 2.2) & ~((WBASE < HEAD) & (WTOP > 0.3))).sum())
+    ok(under_low == 0, 'head room under every deck over a floor at grade >= 2.2 m (%d samples lower)' % under_low)
+
+# ---- 9. head room under the blocks -----------------------------------------------------------------------------------
+print('9. head room')
+lowest, n_low, n_under = 99.0, 0, 0
+for bl in M['blocks']:
+    if bl['base'] <= 0.01:
+        continue
+    rg = bl['ring']
+    i0, i1, j0, j1 = fwin(min(p_[0] for p_ in rg), max(p_[0] for p_ in rg), min(p_[1] for p_ in rg), max(p_[1] for p_ in rg))
+    if i1 < i0 or j1 < j0:
+        continue
+    px, pz = np.meshgrid(FX[i0:i1 + 1], FZ[j0:j1 + 1])
+    ins = in_poly(px, pz, rg)
+    for layer in (LOW, DECK):
+        hh = layer[j0:j1 + 1, i0:i1 + 1]
+        with np.errstate(invalid='ignore'):
+            sel = ins & np.isfinite(hh) & (hh > 0.2) & (hh < bl['top'])
+        if sel.any():
+            room = bl['base'] - hh[sel]
+            n_under += int(sel.sum())
+            n_low += int((room < 2.2).sum())
+            lowest = min(lowest, float(room.min()))
+ok(n_low == 0, '%d row / deck samples lie under a block; lowest head room %.2f m; %d with less than 2.2 m' % (n_under, lowest if n_under else float('nan'), n_low))
 
 print('\n%s' % ('ALL CHECKS PASSED' if not FAIL else '%d CHECK(S) FAILED:\n  ' % len(FAIL) + '\n  '.join(FAIL)))
 sys.exit(1 if FAIL else 0)
