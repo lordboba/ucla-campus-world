@@ -156,3 +156,71 @@ def blocks(b, blks, z0, others=(), parapet_t=0.3, min_h=0.15):
             b.flat_roof(k.poly, k.top, mat=k.roof_mat)
         res[k.name] = out
     return res
+
+
+# ============================================================================================ CHS look
+# Welton Becket's medical centre (1950s-60s): a cream concrete frame (piers + a deep roof beam)
+# filled with red/buff blended brick spandrels; each window band is covered by a projecting screen of
+# horizontal stainless-steel louvres; the ground floor is clad in weathered travertine.
+
+def _setup_chs_materials():
+    from ucla_arch import materials
+    materials.define('chs_brick', texture=mk._brick_tex([(0.60, 0.31, 0.24), (0.66, 0.38, 0.29), (0.72, 0.47, 0.36),
+                                                         (0.56, 0.28, 0.22), (0.76, 0.56, 0.43), (0.64, 0.35, 0.27)],
+                                                        seed=31, mortar_col=(0.70, 0.64, 0.56)),
+                     tile=(2.032, 1.2192), rough=0.88, nstrength=1.2)
+    materials.define('chs_concrete', texture=mk._panel_tex((0.84, 0.80, 0.70), 0.04, 3.0, 1.5, joint=0.006,
+                                                            joint_dark=0.8, seed=33), tile=(3.0, 1.5), rough=0.85, nstrength=0.5)
+    materials.define('chs_louver', texture=mk._louvre_tex((0.80, 0.81, 0.82), pitch=0.15, seed=34), tile=(1.0, 1.2),
+                     rough=0.35, metal=0.6, nstrength=1.0)
+    materials.define('chs_travertine', texture=mk._panel_tex((0.83, 0.77, 0.66), 0.08, 1.2, 0.6, seed=35, vein=0.35,
+                                                              travertine=True), tile=(1.2, 0.6), rough=0.85, nstrength=1.0)
+
+
+def setup():
+    mk.setup()
+    _setup_chs_materials()
+
+
+def chs_skin(floor_z, bay=6.8, ground_top=4.6, sill=0.85, head=2.85, louver_proj=0.5, pier_w=0.9, pier_proj=0.65,
+             beam=0.8, brick='chs_brick', frame='chs_concrete', louver='chs_louver', glass='glass_dark',
+             ground='chs_travertine', ground_win=True, piers=True, louvers=True, beam_on=True):
+    """Becket CHS wall: travertine ground floor (to ground_top), brick spandrels with a glazed band per
+    storey (floor levels floor_z, band from +sill to +head) screened by a projecting louvre box, cream
+    concrete piers every ~bay and a deep cream roof beam at the top."""
+    def skin(acc, fr, u0, u1, v0, v1):
+        if u1 - u0 < 0.05 or v1 - v0 < 0.05:
+            return
+        gt = min(v1, ground_top)
+        if v0 < gt - 0.05:
+            if ground_win and u1 - u0 > 5.0:
+                mk.punched(ground, [(0.9, gt - 0.7)], bay=bay / 2, win_w=bay / 2 - 1.4, glass='glass_dark', recess=0.3)(
+                    acc, fr, u0, u1, v0, gt)
+            else:
+                shape(acc, fr, rect_pts(u0, u1, v0, gt), w0=0.0, mat=ground)
+        lo = max(v0, gt)
+        top = v1 - (beam if beam_on else 0.0)
+        z = lo
+        bands = []
+        for f in floor_z:
+            a, c = f + sill, f + head
+            if a >= lo - 0.01 and c <= top + 0.01:
+                bands.append((a, c))
+        for a, c in bands:
+            if a > z + 0.01:
+                shape(acc, fr, rect_pts(u0, u1, z, a), w0=0.0, mat=brick)
+            shape(acc, fr, rect_pts(u0, u1, a, c), w0=0.0, mat=glass, ao=0.8)
+            if louvers and u1 - u0 > 1.5:
+                fbox(acc, fr, u0 + 0.05, u1 - 0.05, a - 0.1, c + 0.15, louver_proj, 0.0, louver)
+            z = c
+        if top > z + 0.01:
+            shape(acc, fr, rect_pts(u0, u1, z, top), w0=0.0, mat=brick)
+        if beam_on and v1 - top > 0.01 and v1 - v0 > beam:
+            fbox(acc, fr, u0 - 0.0, u1, top, v1, pier_proj, 0.0, frame)
+        if piers and u1 - u0 > 2.0 and top - v0 > 1.0:
+            n = max(1, int(round((u1 - u0) / bay)))
+            for k in range(n + 1):
+                uu = u0 + (u1 - u0) * k / n
+                a_, c_ = max(u0, uu - pier_w / 2), min(u1, uu + pier_w / 2)
+                fbox(acc, fr, a_, c_, v0, top, pier_proj, 0.0, frame)
+    return skin
