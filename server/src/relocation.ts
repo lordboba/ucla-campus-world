@@ -27,8 +27,12 @@ export type XZ = readonly [number, number];
 export interface WorldAnchors {
   /** Bus stop positions of a zone; null when the zone's data is not available (then stops are not checked). */
   stops(zone: ZoneId): ReadonlyArray<XZ> | null;
-  /** A building of the zone by Building.id: its entrance points and footprint bounds; null when unknown. */
-  building(zone: ZoneId, id: string): { entrances: ReadonlyArray<XZ>; bbox: readonly [number, number, number, number] } | null;
+  /**
+   * A building of the zone by Building.id: its entrance points and footprint bounds; null when unknown.
+   * `enterable`: THE ENTERABLE RULE (shared/importance.ts) — false for a building the game offers no door or interior
+   * for (an interior entry into it is refused); undefined when the rule's data is not loaded (not checked).
+   */
+  building(zone: ZoneId, id: string): { entrances: ReadonlyArray<XZ>; bbox: readonly [number, number, number, number]; enterable?: boolean } | null;
 }
 
 export const RELOCATION = {
@@ -110,6 +114,8 @@ export function judgeSpaceChange(prev: SpaceState, next: SpaceState, mem: Reloca
       }
       return tp('boarding away from a bus stop');
     }
+    // a building of this zone that is exterior only (the enterable rule) has no interior to be in — not even as a teleport
+    if (world.building(next.zone, next.interior)?.enterable === false) return { ok: false, reason: 'not an enterable building' };
     // entering a building / the tunnels / a site: no outdoor position is gained. At its own door (from outdoors,
     // standing at it) the way back out of any of its entrances is a door move; a flagged entry from elsewhere (test
     // helpers) is paid for as a teleport and treated the same

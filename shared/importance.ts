@@ -180,7 +180,8 @@ export function importanceContext(input: ImportanceInput = {}): ImportanceCtx {
 // ---------------------------------------------------------------- the rule
 /** The structural part: a ground-level outline (not a building:part) with at least one door. */
 export function hasUsableDoor(b: ImportanceBuilding): boolean {
-  return b.kind !== 'part' && (b.entrances?.length ?? 0) > 0 && (b.footprint?.length ?? 0) >= 3 && (b.minHeight ?? 0) <= 1;
+  // (a summary without an outline — quest fixtures — is judged by its entrances alone)
+  return b.kind !== 'part' && (b.entrances?.length ?? 0) > 0 && (b.footprint === undefined || b.footprint.length >= 3) && (b.minHeight ?? 0) <= 1;
 }
 
 /** (e): the public kinds of a named campus building (empty when it is not one). */

@@ -14,7 +14,7 @@ import type { Building, Dorm, DormFile, FactFile, Fact, FactPlace, PoiFile, Zone
 import { questDataFromFiles, resolveLandmarks } from '../../../../shared/quests/data.ts';
 import { buildStampBook } from '../../../../shared/quests/stamps.ts';
 import { hasUsableDoor, isEnterable } from '../../data/campus.ts';
-import { onImportanceChanged } from '../../data/importance.ts';
+import { importanceCtx, onImportanceChanged } from '../../data/importance.ts';
 import {
   FactsFeature, PROXIMITY_CATEGORIES, PlaquePop, STAMP_CATEGORIES, buildingPlaque, createLobbyPlaque, dormPlaque,
   landmarksFromStampKeys, loadFactsData, stampKey,
@@ -160,12 +160,15 @@ export async function register(ctx: AppContext): Promise<void> {
     const zoneList = [...zones.values()];
     // landmark list = the quest stamp book's, so 'landmark:<id>' keys agree between the Almanac and the quests
     const qd = questDataFromFiles({ ucla, rosebowl: zones.get('rosebowl') ?? null, jrs: zones.get('jrs') ?? null, classrooms, dorms: dormsFile, facts: rawFacts, pois: poisFile, tunnels: files.tunnels });
+    qd.importance = importanceCtx(); // the installed rule (also what `include` below filters the building stamps by)
     const book = buildStampBook(qd);
     landmarks = landmarksFromStampKeys(book.keys.landmark, resolveLandmarks(qd).values(), poisFile);
     // fact places inside a building's solid get their marker at that building's door
     const reach = rawFacts ? relocatePlaces(rawFacts, zoneList, solidWithDoor) : null;
     moved = reach?.moved ?? [];
-    facts.setData({ facts: reach?.file ?? null, zones: zoneList, classrooms, dorms: dormsFile, pois: poisFile, tunnels: files.tunnels, landmarks, include });
+    facts.setData({ facts: reach?.file ?? null, zones: zoneList, classrooms, dorms: dormsFile, pois: poisFile, tunnels: files.tunnels, landmarks, include,
+      // 'Buildings entered': named whole buildings the rule lets the player enter (= shared/quests/stamps.ts)
+      isEnterable: (b) => !!b.name && b.kind !== 'part' && isEnterable(b as Building) });
     const lmBuilding = new Map(landmarks.map((l) => [l.id, l.buildingId]));
     const prox: StampDef[] = [];
     for (const c of PROXIMITY_CATEGORIES) prox.push(...facts.catalog.list(c));

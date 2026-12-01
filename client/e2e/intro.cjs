@@ -267,7 +267,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('settings: tips can be switched off (persisted)', off.shown === false && off.why === 'disabled' && (await p.evaluate(() => JSON.parse(localStorage.getItem('ucw.tips.v1')).enabled)) === false, off);
     await p.evaluate(() => window.__game.intro.tips.setEnabled(true));
     // first time indoors (real trigger)
-    await p.evaluate(() => window.__game.enterBuilding(window.__game.campus.zone.buildings.find((b) => b.entrances.length && b.name).id));
+    await p.evaluate(() => window.__game.enterBuilding(window.__game.sweep.buildings()[0]) /* an ENTERABLE building (the enterable rule): not every named building has a door */);
     check('tips: first time indoors shows its tip (real trigger)', await waitFor(async () => (await ts()).seen.indoors === true, 10000, 400), await ts());
     await shot(p, 'intro-11-tip-indoors');
     await p.evaluate(() => window.__game.exitBuilding());
