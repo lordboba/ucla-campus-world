@@ -94,13 +94,24 @@ const BOELTER = 'relation/6287582';
   await a.evaluate(() => window.__game.look(-Math.PI / 2, 0.15, 4.5));
   await shot(a, '07-lobby');
   check('B (outside) hidden from A', await waitFor(async () => (await state(a)).counts.remoteVisible === 0, 5000));
-  // an unnamed building is enterable through E as well
-  const house = await b.evaluate(() => { const g = window.__game; const bl = g.campus.zone.buildings.find((x) => !x.name && x.kind === 'house' && x.entrances.length); const d = g.game.exterior().doors.find((d) => d.building.id === bl.id); return { id: bl.id, e: bl.entrances[0], door: d ? { x: d.frame.x + d.frame.nx * 1.2, z: d.frame.z + d.frame.nz * 1.2 } : null }; });
-  await b.evaluate(([x, z]) => window.__game.teleport(x, z), house.door ? [house.door.x, house.door.z] : house.e);
-  check('unnamed house has entrance prompt', await waitFor(async () => (await state(b)).focus?.kind === 'entrance', 5000), [house, (await state(b)).focus]);
+  // THE ENTERABLE RULE (shared/importance.ts): an unnamed house is exterior only — no door, no prompt, no interior ...
+  const house = await b.evaluate(() => { const g = window.__game; const bl = g.campus.zone.buildings.find((x) => !x.name && x.kind === 'house' && x.entrances.length); const d = g.game.exterior().doors.find((d) => d.building.id === bl.id); const e0 = bl.entrances[0], dx = e0[0] - bl.centroid[0], dz = e0[1] - bl.centroid[1], len = Math.hypot(dx, dz) || 1; return { id: bl.id, e: [e0[0] + (dx / len) * 1.5, e0[1] + (dz / len) * 1.5], door: d ? d.frame : null, prompt: !!g.game.interactions.get(`entrance:${bl.id}:0`) }; });
+  check('unnamed house has no door marker and no entrance prompt', house.door === null && house.prompt === false, house);
+  await b.evaluate(([x, z]) => window.__game.teleport(x, z), house.e);
+  await sleep(600);
+  check('no Enter focus at the house', (await state(b)).focus?.kind !== 'entrance', (await state(b)).focus);
+  check('the house cannot be entered', (await b.evaluate((id) => window.__game.enterBuilding(id), house.id)) === false && (await state(b)).interior === null, (await state(b)).interior);
+  const ext = await b.evaluate(() => { const e = window.__game.sweep.exteriorOnlyBuildings(); return { count: e.count, named: e.named.length, doorPrompts: e.doorPrompts, unregistered: e.unregisteredLandmarkBuildings }; });
+  check('no exterior-only building has a door prompt', ext.count > 1000 && ext.doorPrompts === 0 && ext.unregistered.length === 0, ext);
+  info.exteriorOnly = ext;
+  // ... while an important building that hosts no classroom (LuValle Commons: a public campus building) is entered through E
+  const commons = await b.evaluate(() => { const g = window.__game; const l = g.sweep.importantBuildings().find((x) => x.id === 'relation/6287588') ?? g.sweep.importantBuildings().find((x) => x.zone === 'ucla' && !x.reasons.includes('classroom') && x.prompts > 0); const d = g.game.exterior().doors.find((d) => d.building.id === l.id); return { id: l.id, name: l.name, reasons: l.reasons, x: d.frame.x + d.frame.nx * 1.2, z: d.frame.z + d.frame.nz * 1.2 }; });
+  info.commons = commons;
+  await b.evaluate(([x, z]) => window.__game.teleport(x, z), [commons.x, commons.z]);
+  check('important building has entrance prompt', await waitFor(async () => (await state(b)).focus?.kind === 'entrance', 5000), [commons, (await state(b)).focus]);
   await b.evaluate(() => window.__game.interact());
-  check('B inside unnamed house', await waitFor(async () => (await state(b)).interior === house.id, 5000), (await state(b)).interior);
-  await shot(b, '08-house-lobby');
+  check('B inside the important building', await waitFor(async () => (await state(b)).interior === commons.id, 5000), (await state(b)).interior);
+  await shot(b, '08-commons-lobby');
   await b.evaluate(() => window.__game.exitBuilding());
   check('B back outside', await waitFor(async () => (await state(b)).interior === null, 5000));
   // B joins A in Boelter

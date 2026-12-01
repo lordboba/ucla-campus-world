@@ -271,6 +271,9 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('tips: first time indoors shows its tip (real trigger)', await waitFor(async () => (await ts()).seen.indoors === true, 10000, 400), await ts());
     await shot(p, 'intro-11-tip-indoors');
     await p.evaluate(() => window.__game.exitBuilding());
+    // first rain: the tip reads the live weather of the zone (injected here: the test server runs with WEATHER=off)
+    await p.evaluate(() => { const g = window.__game; g.intro.tips.reset(); const w = g.app.weather.get('ucla') || {}; g.app.weather.set('ucla', { ...w, zone: 'ucla', source: 'nws', condition: 'rain', description: 'Light Rain', precipMmH: 1.2, cloudCover: 1, observedAt: Date.now(), fetchedAt: Date.now(), visibilityM: null, tempC: 14, windSpeedMs: 2, windDirDeg: 200, humidity: 0.9 }); });
+    check('tips: first rain shows the real-weather line', await waitFor(async () => (await ts()).seen.rain === true && /raining in Westwood/.test((await ts()).toast || ''), 8000, 400), await ts());
     await p.context().close();
   }
 
