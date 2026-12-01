@@ -1,0 +1,59 @@
+{
+ "slug": "bike",
+ "name": "UCLA bike facilities (scenery props)",
+ "sources": [
+  {
+   "url": "https://www.openstreetmap.org (api.openstreetmap.org map tiles data/raw/osm/t1..t9.osm)",
+   "title": "OpenStreetMap: amenity=bicycle_parking / bicycle_repair_station / bicycle_rental / escooter_rental, shop=bicycle, bike counters (extract: data/arch/bike/osm_bike.json, ODbL)"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/dept/faculty/ride-your-way-to-wellness-during-ucla-bike-month",
+   "title": "UCLA Newsroom, 27 Apr 2026: Ride your way to wellness during UCLA Bike Month"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/dept/faculty/ride-and-shine-ucla-bike-month-has-arrived",
+   "title": "UCLA Newsroom, 28 Apr 2025: Ride and shine: UCLA Bike Month has arrived"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/releases/ucla-again-named-bike-friendly-university-honor",
+   "title": "UCLA Newsroom, 3 Nov 2023: UCLA continues its gold streak with national Bicycle Friendly University honor"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/ucla-awarded-gold-rating-as-a-bicycle-friendly-university",
+   "title": "UCLA Newsroom, 21 Oct 2019: UCLA awarded gold rating for work to make campus bicycle friendly"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/magazine/ucla-bicycle-master-plan",
+   "title": "UCLA Magazine, 1 Oct 2019: The Road to Car-Free Commutes"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/ucla-launches-bike-share-program",
+   "title": "UCLA Newsroom, 3 Oct 2017: UCLA launches bike share program"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/13-improvements-that-make-ucla-a-bicycle-friendly-university",
+   "title": "UCLA Newsroom, 5 Nov 2015: 13 improvements that make UCLA a Bicycle Friendly University"
+  }
+ ],
+ "facts": {
+  "bike_shop": "The UCLA Bike Shop is 'located at the northwest corner of the John Wooden Center' (Newsroom 2025 and 2026 photo captions); 'The Bike Shop in the Wooden Center' (UCLA Magazine 2019). OSM maps it as a node (node/2467158070, shop=bicycle, service:bicycle:rental/diy=yes, website recreation.ucla.edu/bikeshop) inside the building 'Wooden West' (way/422876656) - not a separate structure, so no frontage model.",
+  "parking_spaces": "'over 3,500 free bike parking spaces, plus BikeLink lockers and Bikeep racks for added security' (Newsroom, Nov 2023); 'more than 3,000 spaces with updated racks' and 'a smart bike locker system provides secure parking at five strategic campus locations' (UCLA Magazine, 2019); 'hundreds of accessible bike racks and lockers' (Newsroom, 2019).",
+  "lockers": "OSM: 6 bicycle_parking=lockers nodes, five operated by BIKELINK with refs 'UCLA: Powell Library' (8), 'UCLA: Schoenberg' (8), 'UCLA: School of Medicine' (8), 'UCLA: Parking Structure 7' (6), 'UCLA: Parking Structure 5 Level 1' (6) - matching the 'five strategic campus locations' of 2019 - plus one untagged locker node inside Parking Structure 2.",
+  "repair_stands": "'six bike repair stands scattered across campus each include an air pump, screw drivers, wrenches and other essential bike tools ... the station doubles as a place to hang ... your bike' (Newsroom, 2015); OSM now has 8 bicycle_repair_station nodes (7 linked to transportation.ucla.edu 'UCLA bike repair stands', 1 Dero station at the Broxton Avenue Bike Corral in Westwood Village). Colour of the UCLA stands not verified (the prop is blue).",
+  "bike_share": "Bruin Bike Share launched 3 Oct 2017: 130 blue smart bikes (Social Bicycles / CycleHop) at 18 hubs, 14 on campus and 4 in Westwood Village; joined Santa Monica and Beverly Hills as Bike Share Connect in 2018 (Newsroom 2017, 2019). By Nov 2023 Newsroom reports 'the arrival of Metro Bike Share on campus, with stations also installed in Westwood Village'. OSM: 6 Metro Bike Share stations (capacity 10-20, 96 docks in all) and 2 leftover Bruin Bike Share / Bike Share Connect nodes (not placed). Whether Bruin Bike Share still operates was not verified (its site and transportation.ucla.edu are not reachable from here).",
+  "bike_counters": "UCLA installed 'the first bike counter in the city in 2013' (Newsroom 2015); OSM has two (Strathmore, Westwood) - inventoried, not modelled.",
+  "e_scooters": "OSM has one amenity=escooter_rental node on campus (no operator tag) -> one scooter corral.",
+  "unreachable_hosts": "transportation.ucla.edu (main.transportation.ucla.edu bike + repair-stand pages), www.recreation.ucla.edu/bikeshop and bikelink.org could not be fetched (no response, curl status 000 - blocked from this environment); en.wikipedia.org has no article on Bruin Bike Share or Bike Share Connect (404) and none on the bike shop."
+ },
+ "dimensions_used": {
+  "inverted_U": "0.80 m wide, 0.85 m tall, 48 mm pipe, racks 1.0 m apart (APBP-style guidance 0.9-1.0 m; not a UCLA spec)",
+  "wave": "2.6 m long, 5 loops, 0.85 m tall",
+  "two_tier": "1.9 m section, 8 bikes, upper trays at 1.15 m",
+  "shelter": "6.0 x 2.8 m, 2.2-2.45 m clear, cantilevered, metal roof",
+  "locker": "0.76 x 1.95 x 1.27 m per bike",
+  "repair_station": "post 1.48 m with arms to ~1.6 m, floor pump 0.96 m",
+  "share_dock": "6 docks at 0.75 m pitch + kiosk 2.0 m (+ solar panel)",
+  "bicycle": "700c wheels (0.69 m), wheelbase 1.04 m, ~1.75 m long, bars 0.62 m wide, saddle 0.98 m",
+  "scooter": "1.1 m long, bars 1.11 m; corral 3.0 x 1.6 m"
+ }
+}

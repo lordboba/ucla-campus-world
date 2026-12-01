@@ -1,0 +1,71 @@
+{
+ "sources": [
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876610",
+   "title": "OSM way 422876610"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105695287",
+   "title": "Wikidata Q105695287: UCLA Orthopaedic Hospital Research Center (615 Charles E. Young Drive South)"
+  },
+  {
+   "url": "data/procgen/massing/orthopaedic_hospital_research_center.json",
+   "title": "lidar massing summary"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search (Commons text search)",
+   "title": "Commons text search: no photo"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch (150 m radius)",
+   "title": "Commons geosearch: no photo"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "architect Pelli Clarke Pelli Architects",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105695287"
+  },
+  {
+   "claim": "inception 2007",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105695287"
+  },
+  {
+   "claim": "address 615 Charles E. Young Drive South (same as the BSRB) - identification BSRB = this footprint is inferred from the shared address",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105695287"
+  },
+  {
+   "claim": "OSM name Orthopaedic Hospital Research Center, short_name OHRC",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876610"
+  },
+  {
+   "claim": "west 24.7 m (+28.5 block, ~32 m plant), east 23.7 m with 19.8 m margins, SW 5 m",
+   "sourceUrl": "data/procgen/massing/orthopaedic_hospital_research_center.json"
+  }
+ ],
+ "architect": "Pelli Clarke Pelli Architects",
+ "year": 2007,
+ "floors": 5,
+ "height": 31.2,
+ "materials": [
+  "ESTIMATED: campus red brick, precast string courses, punched windows"
+ ],
+ "colours": [
+  "ESTIMATED: UCLA red brick, cream precast"
+ ],
+ "defining_features": [
+  "lidar roof steps (see spec)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   249.2,
+   -402.0
+  ],
+  "game_xz": [
+   249.2,
+   402.0
+  ]
+ },
+ "confidence": "poor"
+}

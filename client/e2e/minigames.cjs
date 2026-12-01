@@ -5,12 +5,13 @@
 //   ft | derby | fg | trial | hunt | dash
 //           started from the board card AND from its in-world post, played to the results card (medal, best,
 //           board snippet), left -> free roam restored; abandoned mid-run -> restored; best persisted across a reload
+//   extras  hunt solved at the real fact marker; dash glow sticks + lights-out in the real tunnel scene
 //   multi   two contexts: A finishes a time trial and a tunnel dash -> B sees A on the boards and races A's ghost;
 //           a run with a teleport is cancelled; point boards
 //   input   real mouse / keyboard / touch (no bots): drag and Space shoot, Esc leaves, WASD + H in a hunt, Menu > Leave activity
 //   phone   390x844 touch viewport: the board section and every minigame HUD stay inside the screen
 // Screenshots go to client/.shots/minigames-intro/. The sky is pinned to noon with the TEST-ONLY hook.
-//   BASE=http://127.0.0.1:5437 NODE_PATH=/opt/node-tools/node_modules node e2e/minigames.cjs [board|ft|derby|fg|trial|hunt|dash|input|multi|phone ...]
+//   BASE=http://127.0.0.1:5437 NODE_PATH=/opt/node-tools/node_modules node e2e/minigames.cjs [board|ft|derby|fg|trial|hunt|dash|input|extras|multi|phone ...]
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -199,6 +200,41 @@ const SPEED = { trial: 26, hunt: 40, dash: 11 };
     check('input (touch): taps on the view stop the meters and the ball is kicked', await waitFor(async () => { const d = (await ms(p)).debug; return d.phase === 'flight' || d.phase === 'result' || d.index >= 1; }, 10000), (await ms(p)).debug);
     await p.evaluate(() => window.__game.minigames.abandon());
     await p.context().close();
+  }
+
+  // =====================================================================================================
+  if (want('extras')) {
+    const a = await open('Alice', '#e4572e');
+    // ---- hunt: the REAL fact marker of the clue's place solves it (E at the plaque) and the fact joins the Almanac
+    await a.evaluate(() => window.__game.minigames.start('scavenger-hunt', { skipIntro: true }));
+    await waitFor(async () => (await ms(a)).state === 'playing', 30000);
+    let d = (await ms(a)).debug;
+    check('hunt: the clue never names the place', !!d.clue && !!d.target && !d.clue.text.includes(d.target.name || '\u0000'), d.clue);
+    const cold = d.level;
+    const read = await a.evaluate((t) => { const g = window.__game; g.teleport(t.pos[0], t.pos[1] + 1.5); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); const it = g.game.interactions.get('fact:' + t.placeId); if (!it) return { marker: false }; g.game.bus.emit('interact', { target: it, handled: false }); return { marker: true }; }, d.target);
+    check('hunt: the place has a real fact marker', read.marker, d.target);
+    check('hunt: reading the real plaque solves the clue', await waitFor(async () => (await ms(a)).debug.index === 1 || (await ms(a)).debug.score > 0, 8000), (await ms(a)).debug);
+    const alm = await a.evaluate((t) => { const f = window.__game.app.services.get('facts'); return f.plaquesFor(t.placeId).some((p) => p.discovered > 0); }, d.target).catch((e) => String(e));
+    check('hunt: the fact joined the Almanac', alm === true, alm);
+    info.huntMeter = { before: cold };
+    await a.evaluate(() => { try { document.querySelector('.fx-card-layer button')?.click(); } catch { /* no card */ } window.__game.minigames.abandon(); });
+    await sleep(400);
+    // ---- dash: glow sticks in the real corridor, lights-out fog for the round only
+    await a.evaluate(() => window.__game.minigames.start('tunnel-dash', { variant: 'lights-out', skipIntro: true }));
+    await waitFor(async () => (await ms(a)).state === 'playing', 40000);
+    const fog = await a.evaluate(() => { const sc = window.__game.game.scenes.current.scene; return sc.fog ? { far: sc.fog.far, color: sc.fog.color.getHex() } : null; });
+    check('dash lights-out: the real tunnel goes dark (short black fog)', !!fog && fog.far <= 15 && fog.color === 0 && (await ms(a)).debug.variant === 'lights-out', fog);
+    await a.keyboard.press('KeyG');
+    await sleep(600);
+    const glow = await a.evaluate(() => { const g = window.__game.game.scenes.current.scene.getObjectByName('minigame:glow-sticks'); return { meshes: g ? g.children.length : -1, left: window.__game.minigames.state().debug.glowLeft }; });
+    check('dash: G drops a glow stick in the real corridor', glow.meshes === 1 && glow.left === 9, glow);
+    check('dash: the game minimap is hidden (the fog-of-war map is the only map)', await a.evaluate(() => getComputedStyle(document.querySelector('.minimap-wrap')).visibility === 'hidden' && !!document.querySelector('.mg-minimap')));
+    await shot(a, 'dash-03-lights-out');
+    await a.evaluate(() => window.__game.minigames.abandon());
+    await sleep(400);
+    const after = await a.evaluate(() => { const sc = window.__game.game.scenes.current.scene; return { dark: !!sc.fog && sc.fog.isFog === true && sc.fog.far <= 15, sticks: !!sc.getObjectByName('minigame:glow-sticks'), interior: window.__game.game.state.interior }; });
+    check('dash: leaving restores the tunnel lighting and removes the sticks; the player stays underground in free roam', after.dark === false && !after.sticks && after.interior === 'tunnels' && (await restored(a)).ok, after);
+    await a.context().close();
   }
 
   // =====================================================================================================

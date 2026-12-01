@@ -360,7 +360,6 @@ export async function register(ctx: AppContext): Promise<void> {
     starting = true;
     try {
       questsService(ctx)?.ui.closeAll();
-      const info = getActivity(id);
       const instant = opts.instantTravel;
       const extras = { ...(opts.seed !== undefined ? { seed: opts.seed >>> 0 } : {}), ...(opts.skipIntro ? { skipIntro: true } : {}), progress };
       const cleanups: Array<() => void> = [];
@@ -476,7 +475,6 @@ export async function register(ctx: AppContext): Promise<void> {
         default: return { ok: false, reason: `unknown activity ${String(id)}` };
       }
       cur = { ...base, ...more, id, session, sceneId: game.scenes.current?.id ?? '', cleanups, lastX: s.pos[0], lastZ: s.pos[2] } as Current;
-      void info;
       syncBlock();
       syncSpots();
       leaveBtn.textContent = `Leave activity: ${getActivity(id).title}`;
@@ -573,7 +571,6 @@ export async function register(ctx: AppContext): Promise<void> {
     const placeId = ev.target.id.startsWith('fact:') ? ev.target.id.slice(5) : ev.target.id;
     queueMicrotask(() => { if (cur === c && c.session.state === 'playing') (c.session.game as unknown as ScavengerApi).readPlaque(placeId); });
   });
-  // a bus ride or a zone change while a camera minigame is up cannot happen (input is blocked); real-player hunts just pause
 
   // ------------------------------------------------------------------ in-world posts
   let ready = false;
@@ -696,7 +693,7 @@ export async function register(ctx: AppContext): Promise<void> {
       meta: [`${a.estMinutes[0]}-${a.estMinutes[1]} min`, a.where.label, a.players === 'solo' ? 'Solo' : 'Solo + ghosts'],
       rewards: rewardChips(a.id),
       bestText: [medal ? `Best medal: ${medal}` : '', best !== null ? `Best ${best}` : ''].filter(Boolean).join(' · '),
-      note: a.id === 'tunnel-dash' ? 'The tunnel layout is imagined, not the real UCLA tunnels.' : a.id === 'scavenger-hunt' ? 'Every clue is built from verified Almanac facts. Same hunt for everybody today.' : a.id === 'swing-trial' ? 'Teleports and bus rides cancel a timed run.' : cur ? '' : '',
+      note: a.id === 'tunnel-dash' ? 'The tunnel layout is imagined, not the real UCLA tunnels.' : a.id === 'scavenger-hunt' ? 'Every clue is built from verified Almanac facts. Same hunt for everybody today.' : a.id === 'swing-trial' ? 'Teleports and bus rides cancel a timed run.' : '',
       actions: actions.map((x) => ({ ...x, disabled: !!cur })),
     };
   });

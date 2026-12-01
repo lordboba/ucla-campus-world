@@ -1,0 +1,63 @@
+{
+ "sources": [
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876593",
+   "title": "OSM way 422876593"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q107388055",
+   "title": "Wikidata Q107388055: UCLA MacDonald Medical Research Laboratory"
+  },
+  {
+   "url": "data/procgen/massing/macdonald_medical_research_laboratory.json",
+   "title": "lidar massing summary"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search (Commons text search)",
+   "title": "Commons text search: no photo"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch (150 m radius)",
+   "title": "Commons geosearch: no photo"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "architect Venturi, Rauch & Scott Brown",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q107388055"
+  },
+  {
+   "claim": "inception 1991",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q107388055"
+  },
+  {
+   "claim": "roof ring 30.7 m, inner 33.4 m, west block 36.5 m, stack 39.7 m",
+   "sourceUrl": "data/procgen/massing/macdonald_medical_research_laboratory.json"
+  }
+ ],
+ "architect": "Venturi, Rauch & Scott Brown",
+ "year": 1991,
+ "floors": 7,
+ "height": 39.1,
+ "materials": [
+  "ESTIMATED: campus red brick, precast string courses, punched windows"
+ ],
+ "colours": [
+  "ESTIMATED: UCLA red brick, cream precast"
+ ],
+ "defining_features": [
+  "lidar roof steps (see spec)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   -10.9,
+   -399.1
+  ],
+  "game_xz": [
+   -10.9,
+   399.1
+  ]
+ },
+ "confidence": "poor"
+}

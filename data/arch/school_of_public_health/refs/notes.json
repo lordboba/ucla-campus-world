@@ -1,0 +1,74 @@
+{
+ "sources": [
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:School_of_PubHealth.JPG",
+   "title": "File:School_of_PubHealth.JPG"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/UCLA_Fielding_School_of_Public_Health",
+   "title": "UCLA_Fielding_School_of_Public_Health"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "North entrance within the old UCLA Medical Center facility",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:School_of_PubHealth.JPG"
+  },
+  {
+   "claim": "Located within the Center for Health Sciences building; school established 1961",
+   "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Fielding_School_of_Public_Health"
+  }
+ ],
+ "osm": "way/230758451",
+ "architect": "unknown (part of the old UCLA Medical Center complex)",
+ "year": "unknown (school founded 1961)",
+ "floors": "7 (OSM), lidar 31.3 m with plant rooms to 37.7 m",
+ "height": "31.3 m (lidar)",
+ "materials": [
+  "orange-red brick",
+  "steel ribbon windows",
+  "cream render entrance box"
+ ],
+ "colours": [
+  "orange brick",
+  "light window frames",
+  "cream"
+ ],
+ "defining_features": [
+  "long continuous ribbon windows in plain brick",
+  "brick tower at the NE with punched windows",
+  "cream cantilevered entrance canopy on Charles E. Young Dr S"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/school_of_public_health/UCLA_School_of_Public_Health.jpg",
+   "licence": "CC0",
+   "author": "Sic19",
+   "whatItShows": "north facade from Charles E. Young Dr S: 6 ribbon-window floors over a brick podium, NE brick tower, cream entrance box"
+  },
+  {
+   "file": "data/raw/arch/school_of_public_health/UCLA_Fielding_School_of_Public_Health_-_Main_Entrance_.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Jurriaanlinsen",
+   "whatItShows": "cream cantilevered entrance canopy and glazed bay"
+  },
+  {
+   "file": "data/raw/arch/school_of_public_health/School_of_PubHealth.JPG",
+   "licence": "CC BY-SA 3.0",
+   "author": "Fuzzy901",
+   "whatItShows": "north entrance undercroft, brick, ribbon windows"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   33.7,
+   -470.9
+  ],
+  "game_xz": [
+   33.7,
+   470.9
+  ]
+ },
+ "confidence": "fair",
+ "lidar": "data/procgen/massing (read only) used for every height"
+}

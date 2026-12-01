@@ -1,0 +1,10 @@
+{
+  "slug": "ucla_medical_plaza_100",
+  "name": "Vatche and Tamar Manoukian Medical Building",
+  "zone": "ucla",
+  "buildingId": "way/422876595",
+  "url": "models/ucla_medical_plaza_100.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 9866, "glb_mb": 1.06}
+}

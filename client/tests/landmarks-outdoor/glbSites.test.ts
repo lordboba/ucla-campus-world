@@ -25,8 +25,11 @@ describe('free-standing GLB landmarks', () => {
     }
     // building landmarks are the exterior scene's business
     expect(siteFor({ url: 'models/powell_library.glb', buildingId: 'way/422876626' })).toBeUndefined();
-    // stadium models are walked in (no footprint prism, loaded on every setting); dressed buildings are not
-    expect(LANDMARKS.filter((l) => l.structural).map((l) => l.url)).toEqual(['models/drake_stadium.glb']);
+    // models that are walked in (stadiums, parking decks: no footprint prism, loaded on every setting); dressed buildings are not
+    const structural = LANDMARKS.filter((l) => l.structural).map((l) => l.url);
+    expect(structural).toContain('models/drake_stadium.glb');
+    expect(structural.filter((u) => !/^models\/(drake_stadium|parking_\w+)\.glb$/.test(u))).toEqual([]);
+    expect(structural).not.toContain('models/powell_library.glb');
     expect(glbFor('drake-stadium', 'ucla', LANDMARKS)?.url).toBe('models/drake_stadium.glb');
     expect(glbFor('pauley-pavilion', 'ucla', LANDMARKS)).toBeUndefined();
   });

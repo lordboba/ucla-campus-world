@@ -1,0 +1,22 @@
+{
+  "sources": [
+    {"url": "https://www.wikidata.org/wiki/Q105771343", "title": "Wikidata: UCLA Wasserman Building"},
+    {"url": "https://www.openstreetmap.org/way/422876545", "title": "OSM way 422876545 (full_name Edie & Lew Wasserman Building, height 31.8)"}
+  ],
+  "facts": [
+    {"claim": "Opened 2014", "sourceUrl": "https://www.wikidata.org/wiki/Q105771343"},
+    {"claim": "Coordinates 34.06523, -118.44473 (matches the OSM footprint)", "sourceUrl": "https://www.wikidata.org/wiki/Q105771343"},
+    {"claim": "Full name Edie & Lew Wasserman Building; clinic (Stein Eye / urology)", "sourceUrl": "https://www.openstreetmap.org/way/422876545"}
+  ],
+  "architect": "Richard Meier & Partners (from the brief; not verified from a fetched source)",
+  "year": 2014,
+  "floors": "6 + set-back top storey (from lidar heights)",
+  "height": "bar roof 23.5 m, top storey 26.9 m, towers 28.1 m, south wing 14.7 m (lidar)",
+  "materials": ["white metal panels", "clear glass curtain wall with white mullions", "white horizontal sunshade blades"],
+  "colours": ["white", "glass"],
+  "defining_features": ["long white bar with glazed north front", "set-back top storey", "end stair/lift towers", "low south wing", "horizontal sunshades on south faces"],
+  "photoRefs": [],
+  "placement": {"blender_xy": [-57.5, -635.2], "game_xz": [-57.5, 635.2]},
+  "estimated": ["everything about the facade layout - no photograph was available (Commons has none; only Wikimedia hosts were reachable)", "storey heights", "entrance canopy position"],
+  "confidence": "poor"
+}
