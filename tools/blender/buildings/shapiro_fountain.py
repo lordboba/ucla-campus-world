@@ -18,13 +18,16 @@ import sitekit as sk
 
 sk.define_site_materials()
 sk.smooth('coping', 'waterfall', 'foam')
-sk.translucent('water', 0.35)
+sk.translucent('water', 0.45)
+sk.translucent('waterfall', 0.5)
 sk.translucent('foam', 0.3)
-materials.define('water', texture=sk._water(), tile=(2.5, 2.5), rough=0.08)
+materials.define('water', texture=sk._noise_tex((0.33, 0.44, 0.51), 0.03, 12, 23), tile=(2.5, 2.5), rough=0.05)
+materials.define('waterline', color=(0.23, 0.21, 0.15), rough=0.6)
+materials.define('paver_royce', texture=sk._brickset([(0.63, 0.37, 0.28), (0.58, 0.33, 0.25), (0.66, 0.40, 0.30)], seed=96), tile=(2.0, 2.0), rough=0.9, nstrength=1.2)
 materials.define('foam', texture=sk._waterfall(seed=93, light=True), tile=(0.6, 2.0), rough=0.3)
-materials.define('waterfall', texture=sk._waterfall(seed=91, light=True), tile=(0.4, 1.5), rough=0.2, emit=((0.9, 0.93, 0.95), 0.25))
+materials.define('waterfall', texture=sk._waterfall(seed=97, light=True), tile=(0.5, 1.2), rough=0.3, emit=((0.9, 0.93, 0.95), 0.05))
 materials.define('coping', texture=sk._noise_tex((0.86, 0.80, 0.74), 0.06, 30, 21), tile=(2.0, 2.0), rough=0.7)
-materials.define('pool_blue', texture=sk._noise_tex((0.38, 0.56, 0.66), 0.08, 20, 22), tile=(2.0, 2.0), rough=0.4)
+materials.define('pool_blue', texture=sk._noise_tex((0.44, 0.62, 0.71), 0.05, 20, 22), tile=(2.0, 2.0), rough=0.4)
 # the four original buildings' brick ("from the same quarry")
 materials.define('brick_royce', texture=sk._brickset([(0.65, 0.38, 0.29), (0.60, 0.34, 0.26), (0.68, 0.41, 0.31), (0.56, 0.31, 0.24)],
                                                     course=0.075, blen=0.23, nbx=9, tile=2.07, seed=95), tile=(2.07, 2.07), rough=0.88, nstrength=1.4)
@@ -33,7 +36,7 @@ XS = 131.0                   # straight west edge of the basin (Blender X)
 YC = 132.35                  # centre of the straight edge (Blender Y)
 R = 4.6                      # radius of the semicircle (inside of the coping)
 COP = 0.5                    # coping width
-PL = 17.55                   # level of the paved apron where the lidar ground falls below it
+PL = 17.78                   # level of the paved apron round the basin (the lidar ground falls ~0.4 m east)
 B0 = 17.75                   # basin floor
 TOP = B0 + 0.45              # coping top: sitting height
 WATER = B0 + 0.32
@@ -54,10 +57,14 @@ D = [(XS + R * math.cos(A0 + (A1 - A0) * k / 32), YC + R * math.sin(A0 + (A1 - A
 for z, m in ((B0, 'pool_blue'), (WATER, 'water')):
     B.oface([(x, y, z) for x, y in D], m, (0, 0, 1))
 zb = low(XS, XS + R + COP, YC - R - COP, YC + R + COP)
-sk.lathe(B, XS, YC, [(R + 0.08, zb), (R + 0.08, TOP - 0.1)], 'brick_royce', seg=32, a0=A0, a1=A1)
-sk.lathe(B, XS, YC, [(R + 0.08, TOP - 0.1), (R + 0.14, TOP - 0.1), (R + 0.14, TOP - 0.05), (R + COP - 0.06, TOP - 0.03),
-                     (R + COP * 0.5, TOP), (R + 0.06, TOP - 0.03), (R, TOP - 0.08), (R, B0)],
-         'coping', seg=32, a0=A0, a1=A1)
+sk.lathe(B, XS, YC, [(R + COP - 0.02, zb), (R + COP - 0.02, TOP - 0.25)], 'brick_royce', seg=32, a0=A0, a1=A1)
+sk.lathe(B, XS, YC, [(R + COP - 0.02, TOP - 0.25), (R + COP, TOP - 0.18), (R + COP - 0.04, TOP - 0.04), (R + COP * 0.5, TOP),
+                     (R + 0.06, TOP - 0.04), (R, TOP - 0.12), (R, WATER + 0.02), (R, WATER - 0.1), (R, B0)],
+         'coping', seg=32, a0=A0, a1=A1, mats=['coping'] * 6 + ['waterline', 'coping'])
+for k in range(1, 12):   # joints between the coping slabs (about every 1.3 m)
+    t = A0 + (A1 - A0) * k / 12
+    p, q = (XS + (R + 0.02) * math.cos(t), YC + (R + 0.02) * math.sin(t)), (XS + (R + COP + 0.01) * math.cos(t), YC + (R + COP + 0.01) * math.sin(t))
+    geom.beam(B, (p[0], p[1], TOP + 0.002), (q[0], q[1], TOP - 0.17), 0.012, 0.012, 'waterline')
 
 # --- straight west side: cast-stone ledge (the edge slabs), raised blocks at the basin's ends --------
 LY0, LY1 = 121.2, 143.7
@@ -67,8 +74,9 @@ geom.box(B, LX0 - 0.05, LX1 + 0.05, LY0 - 0.05, LY1 + 0.05, TOP - 0.12, TOP, 'co
 geom.box(B, XS - 0.02, XS + 0.02, YC - R, YC + R, B0, TOP - 0.12, 'coping')       # inner face toward the water
 b.solid(LX0, LX1, LY0, LY1, TOP)
 for y in (YC - R - 0.45, YC + R + 0.45):
-    geom.box(B, LX0 - 0.1, LX1 + 0.6, y - 0.45, y + 0.45, low(LX0, LX1 + 0.6, y - 0.45, y + 0.45), TOP + 0.22, 'coping', bottom=True)
-    b.solid(LX0 - 0.1, LX1 + 0.6, y - 0.45, y + 0.45, TOP + 0.22)
+    geom.box(B, LX0 - 0.1, LX1 + 0.9, y - 0.5, y + 0.5, low(LX0, LX1 + 0.9, y - 0.5, y + 0.5), TOP + 0.02, 'brick_royce')
+    geom.box(B, LX0 - 0.15, LX1 + 0.95, y - 0.55, y + 0.55, TOP + 0.02, TOP + 0.27, 'coping', bottom=True)
+    b.solid(LX0 - 0.15, LX1 + 0.95, y - 0.55, y + 0.55, TOP + 0.27)
 
 # colliders along the curved wall (axis-aligned pieces); inside, the floor is walkable (graduates wade in)
 for k in range(8):
@@ -81,17 +89,22 @@ b.ramp(XS, XS + R * 0.7, YC - R * 0.7, YC + R * 0.7, 'x', XS, B0, XS + 1, B0)
 # --- the jet: nozzle, a tapering column, the crown falling back as spray, splash on the water ----------
 JX, JY = XS + 1.9, YC
 sk.lathe(B, JX, JY, [(0.12, B0), (0.1, WATER + 0.06), (0.06, WATER + 0.1)], 'bronze_light', seg=10)
-sk.lathe(B, JX, JY, [(0.09, WATER + 0.1), (0.07, B0 + JET * 0.5), (0.11, B0 + JET * 0.85), (0.22, B0 + JET), (0.0, B0 + JET + 0.25)],
-         'waterfall', seg=12)
-sk.lathe(B, JX, JY, [(0.18, B0 + JET * 0.97), (0.32, B0 + JET * 0.85), (0.5, B0 + JET * 0.5), (0.62, WATER + 0.05)][::-1],
+for k, (dx, dy, sc) in enumerate(((0.0, 0.0, 1.0), (0.05, -0.04, 0.8), (-0.04, 0.05, 1.15))):   # aerated column: 3 offset shells
+    top = B0 + JET * (1.0 - 0.06 * k)
+    sk.lathe(B, JX + dx, JY + dy, [(0.15 * sc, WATER + 0.1), (0.22 * sc, B0 + JET * 0.45), (0.35 * sc, top - 1.5),
+                                   (0.55 * sc, top - 0.7), (0.45 * sc, top - 0.15), (0.0, top)], 'waterfall', seg=12)
+sk.lathe(B, JX, JY, [(0.35, B0 + JET * 0.9), (0.5, B0 + JET * 0.65), (0.62, B0 + JET * 0.3), (0.7, WATER + 0.05)][::-1],
          'foam', seg=16)
-sk.annulus(B, JX, JY, 0.12, 1.3, WATER + 0.02, 'foam', seg=20)
+sk.annulus(B, JX, JY, 0.15, 0.8, WATER + 0.02, 'foam', seg=20)
 
 # --- quad paving around it: buff concrete squares with brick bands; level near the fountain (the lidar
 #     ground falls ~0.4 m east), following the ground where it is higher, with a brick edge where raised
-AX0, AX1, AY0, AY1, STEP = 122.0, 141.0, 117.0, 148.0, 1.0
+AX0, AX1, AY0, AY1, STEP = 124.0, 139.0, 119.0, 146.0, 0.5
 nx, ny = int((AX1 - AX0) / STEP), int((AY1 - AY0) / STEP)
-PZ = lambda x, y: max(T(x, y) + 0.03, PL)
+def PZ(x, y):
+    """Level round the basin, then easing back down to the ground (8% grade) beyond a 1.5 m band."""
+    d = max(math.hypot(max(x - XS, 0.0), y - YC) - (R + COP + 1.5), 0.0) if x > LX0 else max(LX0 - x - 1.5, 0.0)
+    return max(T(x, y) + 0.03, PL - 0.08 * d)
 in_basin = lambda x, y: x > LX0 and math.hypot(max(x - XS, 0), y - YC) < R + COP - 0.05 and abs(y - YC) < R + COP
 for i_ in range(nx):
     for j_ in range(ny):
@@ -99,7 +112,9 @@ for i_ in range(nx):
         x1, y1 = x0 + STEP, y0 + STEP
         if in_basin((x0 + x1) / 2, (y0 + y1) / 2):
             continue
-        G.oface([(x, y, PZ(x, y)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], 'paving', (0, 0, 1))
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        near = (cx > LX0 - 1.2 and math.hypot(max(cx - XS, 0), cy - YC) < R + COP + 1.3) or (LX0 - 1.2 < cx < LX0 and LY0 - 1.2 < cy < LY1 + 1.2)
+        G.oface([(x, y, PZ(x, y)) for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], 'paver_royce' if near else 'paving', (0, 0, 1))
 for (xa, ya, xb, yb, n) in ((AX0, AY0, AX1, AY0, (0, -1)), (AX1, AY0, AX1, AY1, (1, 0)), (AX1, AY1, AX0, AY1, (0, 1)), (AX0, AY1, AX0, AY0, (-1, 0))):
     L = math.hypot(xb - xa, yb - ya); k = int(L / STEP)
     for t in range(k):
