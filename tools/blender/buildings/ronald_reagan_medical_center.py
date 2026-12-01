@@ -81,12 +81,12 @@ def _grid_glass_tex():
 
 materials.define('rr_trav', texture=_trav_tex((0.87, 0.83, 0.75), 0.05, 31, (0.42, 0.41, 0.40)), tile=(1.4, 4.2),
                  rough=0.65, nstrength=0.7)
-materials.define('rr_grey', texture=_trav_tex((0.45, 0.44, 0.43), 0.06, 37, (0.33, 0.32, 0.32)), tile=(1.4, 4.2),
+materials.define('rr_char', texture=_trav_tex((0.28, 0.28, 0.28), 0.06, 37, (0.20, 0.20, 0.21)), tile=(1.4, 4.2),
                  rough=0.6, nstrength=0.7)
 materials.define('rr_gridglass', texture=_grid_glass_tex(), tile=(0.75, 0.62), rough=0.1, metal=0.3)
 materials.define('rr_win', texture=mk._glass_tex((0.36, 0.46, 0.47), (0.14, 0.20, 0.21), seed=17), tile=(2.2, 4.2), rough=0.06, metal=0.35)
 materials.define('rr_frame', color=(0.30, 0.31, 0.32), rough=0.45, metal=0.4)
-materials.define('rr_pent2', texture=mk._panel_tex((0.27, 0.28, 0.29), 0.03, 1.5, 0.75, joint=0.01, joint_dark=0.7, seed=41),
+materials.define('rr_pent3', texture=mk._panel_tex((0.32, 0.33, 0.35), 0.03, 1.5, 0.75, joint=0.01, joint_dark=0.7, seed=41),
                  tile=(1.5, 0.75), rough=0.45, metal=0.35, nstrength=0.5)
 
 # ============================================================================================ footprint
@@ -131,12 +131,13 @@ R = lambda x0, x1, y0, y1: [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
 # Cells: (name, polygon, top or None for open court, kind)
 T1, T2, LOW = 43.4, 44.9, 19.3
 CELLS = [
-    ('sw_tower', [SWa, (-253.0, S(-253.0)), (-253.0, YL), W5b] + CURVE, T1, 'tower'),
+    ('sw_tower', [(-286.5, -545.0), (-253.0, -545.0), (-253.0, YL), W5b] + CURVE[:5], T1, 'tower'),
+    ('podium_sw', [(-291.7, -544.9), (-286.5, -549.1), (-282.6, -551.0), SWa, (-253.0, S(-253.0)), (-253.0, -545.0), (-286.5, -545.0)], LOW, 'podium'),
     ('s_mid', R(-253.0, -198.0, -527.0, YL), T1, 'tower'),
     ('podium_w', [(-253.0, S(-253.0)), (-247.0, S(-247.0)), (-247.0, -527.0), (-253.0, -527.0)], LOW, 'podium'),
-    ('podium_c', [(-247.0, S(-247.0)), (-214.0, S(-214.0)), (-214.0, -537.0), (-247.0, -537.0)], LOW, 'podium'),
+    ('podium_c', [(-247.0, S(-247.0)), (-214.0, S(-214.0)), (-214.0, -548.0), (-247.0, -548.0)], LOW, 'podium'),
     ('podium_e', [(-214.0, S(-214.0)), (-198.0, S(-198.0)), (-198.0, -527.0), (-214.0, -527.0)], LOW, 'podium'),
-    ('glass_blk', R(-247.0, -214.0, -537.0, -527.0), 39.4, 'glass'),
+    ('glass_blk', R(-247.0, -214.0, -548.0, -527.0), 42.0, 'glass'),
     ('se_tower', [(-198.0, S(-198.0)), SE_, (E0(YL), YL), (-198.0, YL)], T1, 'tower'),
     ('link', [W5b, (-200.0, YL), (-200.0, YN), (Wn(YN), YN)], T1, 'tower'),
     ('court', [(-200.0, YL), (E0(YL), YL), NE0, (-200.0, YN)], None, 'court'),
@@ -199,6 +200,8 @@ def windows_for(kind, L, row_kind, solid=()):
         return out
     if L < 9.0:  # short (curved) faces: one window centred
         c = L / 2
+        if row_kind == 'few':
+            return out
         w = WW if row_kind in ('pair', 'grid') else min(L - 1.2, 5.5)
         return [(c - w / 2, c + w / 2, 'rr_win' if row_kind != 'grid' else 'rr_gridglass')]
     cs = pair_centres(L)
@@ -212,6 +215,9 @@ def windows_for(kind, L, row_kind, solid=()):
             out.append((c - 3.0, c + 3.0, 'rr_gridglass'))
         elif row_kind == 'store':
             out.append((c - 3.1, c + 3.1, 'glass_dark'))
+        elif row_kind == 'few':
+            if k % 3 == 1:
+                out.append((c - 1.3, c + 1.3, 'rr_win'))
         elif row_kind == 'bay':
             out.append((c - 3.6, c + 3.6, 'bay'))
     return out
@@ -237,7 +243,7 @@ def rr_wall(acc, fr, L, u0, u1, v0, v1, mat, rows, kind, solid=()):
             rec = 1.6 if g == 'bay' else REC
             gm = 'alum_dark' if g == 'bay' else g
             shape(acc, fr, rect_pts(a, c, lo, hi), w0=-rec, mat=gm, ao=0.8)
-            side = 'rr_grey' if g == 'bay' else 'rr_frame'
+            side = 'rr_char' if g == 'bay' else 'rr_frame'
             for (p, q) in (((a, lo), (a, hi)), ((c, hi), (c, lo)), ((a, hi), (c, hi)), ((c, lo), (a, lo))):
                 P0, P1 = fr.P(p[0], p[1], 0), fr.P(q[0], q[1], 0)
                 Q1, Q0 = fr.P(q[0], q[1], -rec), fr.P(p[0], p[1], -rec)
@@ -282,7 +288,8 @@ SPECIAL = {
 }
 
 # glazed vertical slots (u-range measured from the frame start, metres) and solid bays
-SLOT = {('se_tower', 'E'): 'end', ('ne_tower', 'E'): 'start'}
+SLOT = {('se_tower', 'E'): 'end'}
+STORE = {('se_tower', 'E'), ('se_tower', 'S'), ('ne_tower', 'S')}   # glazed ground floors (entrances)
 SLOT_W = 3.0
 
 
@@ -294,11 +301,13 @@ def build_wall(cell, kind, fr, L, u0, u1, v0, v1):
     if fn:
         fn(B, fr, L, u0, u1, v0, v1)
         return
-    mat = 'rr_grey' if kind == 'podium' else 'rr_trav'
+    mat = 'rr_char' if kind == 'podium' else 'rr_trav'
     if v1 - v0 < 3.0:  # thin strip above a lower neighbour
         shape(B, fr, rect_pts(u0, u1, v0, v1), w0=0.0, mat=mat)
         return
     rows = ROWS.get(kind, ROWS['tower'])
+    if (cell, face) not in STORE:
+        rows = [(lo, hi, 'few' if rk == 'store' else rk) for lo, hi, rk in rows]
     slot = SLOT.get((cell, face))
     if slot:
         s0, s1 = (L - SLOT_W, L) if slot == 'end' else (0.0, SLOT_W)
@@ -349,25 +358,31 @@ for name, poly, top, kind in CELLS:
             build_wall(name, kind, fr, L, u0, u1, lo, top)
             b._note_frame(Frame(fr.P(u0, 0, 0), fr.P(u1, 0, 0))) if (t is None) else None
             # parapet (travertine, aluminium coping)
-            fbox(B, fr, u0, u1, top, top + PARA_H, 0.0, -PARA_T, 'rr_grey' if kind == 'podium' else 'rr_trav')
+            fbox(B, fr, u0, u1, top, top + PARA_H, 0.0, -PARA_T, 'rr_char' if kind == 'podium' else 'rr_trav')
             fbox(B, fr, u0, u1, top + PARA_H, top + PARA_H + 0.06, 0.04, -PARA_T - 0.02, 'alum')
     b.flat_roof(poly, top)
 
 # open entry court: paving, plus the court's walls are built above as exterior walls of its neighbours
 court = [c for c in CELLS if c[0] == 'court'][0][1]
-b.paving(court, z=0.03, mat='concrete')
-b.flat_roof(court, 0.02)   # the kit's coverage check: the court is open to the sky
+b.flat_roof(court, 0.03, mat='concrete')
+b.flat_roof(court, 0.03)  # coverage   # the kit's coverage check: the court is open to the sky
 
 # ============================================================================================ rooftop
 def penthouse(x0, x1, y0, y1, z0, z1, inset=2.2):
     base = mk.rect(x0, x1, y0, y1)
     topp = mk.rect(x0 + inset, x1 - inset, y0 + inset, y1 - inset)
-    prism(B, base, z0, z0 + 1.2, 'rr_pent2', top=False)
-    frustum(B, [(x, y) for x, y in base], z0 + 1.2, topp, z1, 'rr_pent2')
+    prism(B, base, z0, z0 + 1.2, 'rr_pent3', top=False)
+    frustum(B, [(x, y) for x, y in base], z0 + 1.2, topp, z1, 'rr_pent3')
     b.flat_roof(topp, z1, mat='flatroof')
 
 
-penthouse(-293.0, -260.0, -546.0, -516.0, T1, 49.3)
+# round dark penthouse drum on the curved south-west tower, concentric with its curved end
+_dc, _dr = (-279.0, -529.5), 14.5
+_d0 = [(_dc[0] + _dr * math.cos(2 * math.pi * k / 24), _dc[1] + _dr * math.sin(2 * math.pi * k / 24)) for k in range(24)]
+_d1 = [(_dc[0] + (_dr - 1.6) * math.cos(2 * math.pi * k / 24), _dc[1] + (_dr - 1.6) * math.sin(2 * math.pi * k / 24)) for k in range(24)]
+prism(B, _d0, T1, T1 + 3.0, 'rr_pent3', top=False)
+frustum(B, _d0, T1 + 3.0, _d1, 49.3, 'rr_pent3')
+b.flat_roof(_d1, 49.3)
 penthouse(-194.0, -171.0, -544.0, -517.0, T1, 49.3)
 penthouse(-163.0, -136.0, -489.0, -460.0, T1, 49.3)
 penthouse(-256.0, -210.0, -509.0, -495.5, T1, 49.3, inset=1.8)
@@ -389,7 +404,7 @@ for (cx, cy) in ((-212.5, -470.0), (-252.0, -470.0)):
 # ============================================================================================ stair-balcony columns
 def stair_column(fr, uc, z_top, w=3.2, depth=1.6):
     """Dark grey fire-stair column standing proud of a facade, with a projecting slab at each floor."""
-    fbox(B, fr, uc - w / 2, uc + w / 2, Z0, z_top, depth * 0.6, 0.0, 'rr_grey')
+    fbox(B, fr, uc - w / 2, uc + w / 2, Z0, z_top, depth * 0.6, 0.0, 'rr_char')
     for k in range(10):
         z = 5.5 + 4.2 * k
         if z > z_top - 1:
@@ -402,17 +417,22 @@ fr_se_s = Frame((-198.0, S(-198.0)), SE_)                    # south face of the
 stair_column(fr_se_s, 2.2, T1 + 0.7)
 fr_ne_e = Frame(E1b, NE_)                                     # east face of the north-east tower
 stair_column(fr_ne_e, fr_ne_e.L - 2.2, T1 + 0.7)
-fr_sw_s = Frame(SWa, (-253.0, S(-253.0)))                     # south face of the SW tower, at the podium
+fr_sw_s = Frame((-286.5, -545.0), (-253.0, -545.0))         # south face of the SW tower, above the podium
 stair_column(fr_sw_s, fr_sw_s.L - 2.2, T1 + 0.7)
-fr_g_e = Frame((-214.0, -537.0), (-214.0, -527.0))            # glass block east end
-stair_column(fr_g_e, 5.0, 39.4 + 0.7, w=2.6, depth=1.2)
+fr_g_e = Frame((-214.0, -548.0), (-214.0, -527.0))            # glass block east end
+stair_column(fr_g_e, 8.0, 42.0 + 0.7, w=2.6, depth=1.2)
 
 # ============================================================================================ entry court mouth: steel struts
 # three diagonal tubes spanning the court mouth from the Emergency tower to the north wing
-for k, (za, zb) in enumerate(((17.0, 26.0), (22.0, 31.0), (27.0, 36.0))):
-    xa = -171.5 + 0.0 * k
-    p0 = Vector((xa, YL + 0.3, za)); p1 = Vector((xa - 1.0, YN - 0.3, zb))
-    geom.beam(B, p0, p1, 0.75, 0.75, 'steel_white')
+# nearly level grey tubes from the top half of the glass slot, falling slightly to the north wing
+for (za, zb) in ((30.0, 27.0), (33.0, 30.0), (36.0, 33.0)):
+    p0 = Vector((-170.5, YL - 1.0, za)); p1 = Vector((-170.5, YN + 1.0, zb))
+    geom.beam(B, p0, p1, 0.75, 0.75, 'rr_frame')
+# lower court mouth bridged over the drive-through: a 2-storey travertine band (sign band) z 5.5-14
+_br = [(-172.0, YL), (E0(YL), YL), (E0(YN), YN), (-172.0, YN)]
+prism(B, _br, 5.5, 14.0, 'rr_trav', top=True, bottom=True)
+_fb = Frame((E0(YL), YL), (E0(YN), YN))
+shape(B, _fb, rect_pts(1.5, _fb.L - 1.5, 9.2, 12.4), w0=0.05, mat='rr_gridglass')
 
 # ============================================================================================ canopies
 fr_se_e = Frame(SE_, (E0(YL), YL))                            # Emergency tower east face (main entrance)
