@@ -1,0 +1,10 @@
+{
+  "slug": "doris_stein_eye_research_center",
+  "name": "Doris Stein Eye Research Center",
+  "zone": "ucla",
+  "buildingId": "way/422876543",
+  "url": "models/doris_stein_eye_research_center.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 4586, "glb_mb": 0.49}
+}

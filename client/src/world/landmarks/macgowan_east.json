@@ -1,0 +1,10 @@
+{
+  "slug": "macgowan_east",
+  "name": "Macgowan East",
+  "zone": "ucla",
+  "buildingId": "way/422876727",
+  "url": "models/macgowan_east.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 574, "glb_mb": 0.11}
+}

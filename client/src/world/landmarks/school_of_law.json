@@ -1,0 +1,14 @@
+{
+  "slug": "school_of_law",
+  "name": "School of Law",
+  "zone": "ucla",
+  "buildingId": "way/422876640",
+  "url": "models/school_of_law.glb",
+  "solids": [
+    [497.5, 503.2, -178.5, -177.7, 0.9]
+  ],
+  "ramps": [
+    {"x0": 504.5, "x1": 518.5, "z0": -185.3, "z1": -178.8, "axis": "z", "a0": -185.3, "a1": -178.8, "h0": 0.0, "h1": -0.4166666666666643}
+  ],
+  "stats": {"triangles": 15150, "glb_mb": 1.64}
+}
