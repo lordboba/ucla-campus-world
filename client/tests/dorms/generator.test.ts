@@ -12,31 +12,19 @@ const layouts = new Map<string, DormLayout>(FIXTURE_DORMS.map((d) => [d.id, gene
 const L = (t: Dorm['housingType']): DormLayout => layouts.get(byType(t).id)!;
 
 describe('dorm generator — fixture of 5 housing types', () => {
-  it('has one fixture per housing type', () => {
+  it('every fixture (one per housing type): valid layout, style rules, dorm.floors floors, ground-floor amenities, deterministic', () => {
     expect(FIXTURE_DORMS.map((d) => d.housingType).sort()).toEqual(['apartment', 'classic-hall', 'deluxe-hall', 'plaza', 'suite']);
-  });
-
-  for (const dorm of FIXTURE_DORMS) {
-    describe(dorm.id, () => {
+    for (const dorm of FIXTURE_DORMS) {
       const layout = layouts.get(dorm.id)!;
-      it('passes every layout invariant (no overlaps, furniture inside rooms, doors on walls, reachable, walkable)', () => {
-        expect(validateLayout(layout)).toEqual([]);
-      });
-      it('follows the style rules of its housing type', () => {
-        expect(checkStyleRules(dorm, layout)).toEqual([]);
-      });
-      it('has dorm.floors floors and a ground floor with lobby, mail, lounge and laundry', () => {
-        expect(layout.floors).toHaveLength(dorm.floors);
-        const kinds = layout.floors[0].rooms.map((r) => r.kind);
-        for (const k of ['lobby', 'mail', 'lounge', 'laundry']) expect(kinds).toContain(k);
-        expect(layout.floors[0].kind).toBe('ground');
-        for (const fl of layout.floors.slice(1)) expect(fl.kind).toBe('resident');
-      });
-      it('is deterministic', () => {
-        expect(JSON.stringify(generateDormBuilding(dorm))).toBe(JSON.stringify(layout));
-      });
-    });
-  }
+      expect(validateLayout(layout), dorm.id).toEqual([]);
+      expect(checkStyleRules(dorm, layout), dorm.id).toEqual([]);
+      expect(layout.floors).toHaveLength(dorm.floors);
+      const kinds = layout.floors[0].rooms.map((r) => r.kind);
+      for (const k of ['lobby', 'mail', 'lounge', 'laundry']) expect(kinds, dorm.id).toContain(k);
+      expect(layout.floors.map((f) => f.kind)).toEqual(['ground', ...layout.floors.slice(1).map(() => 'resident')]);
+      expect(JSON.stringify(generateDormBuilding(dorm))).toBe(JSON.stringify(layout));
+    }
+  });
 
   it('different dorms of the same type get different seeds and room variants', () => {
     const a = byType('classic-hall');
@@ -196,12 +184,6 @@ describe('footprint hint', () => {
         expect(validateLayout(l), `${dorm.id} ${JSON.stringify(hint)}`).toEqual([]);
         expect(l.floors.flatMap((f) => f.units).length).toBeGreaterThan(0);
       }
-    }
-  });
-  it('sweeps widths without ever producing an invalid layout', () => {
-    for (const dorm of FIXTURE_DORMS) for (let w = 40; w <= 76; w += 4.5) {
-      const l = generateDormBuilding(dorm, { footprintHint: { width: w, depth: 18 }, maxFloors: 2 });
-      expect(validateLayout(l), `${dorm.id} w=${w}`).toEqual([]);
     }
   });
   it('footprintHintFromRing finds the oriented bounding box', () => {

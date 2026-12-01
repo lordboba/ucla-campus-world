@@ -14,6 +14,10 @@ describe('renderHillshade', () => {
     for (let y = 0; y < 30; y += 7) for (let x = 0; x < 40; x += 9) expect(px(img, x, y)).toEqual(first);
     const odd = renderHillshade(syntheticHeightfield((x) => x), { width: NaN, height: 2.9 });
     expect([odd.width, odd.height, odd.data.length]).toEqual([1, 2, 8]);
+    // hypsometric tint: low ground is green (g > r), high ground warm (r > g)
+    const tint = (y: number): number[] => px(renderHillshade(syntheticHeightfield(() => y), { width: 2, height: 2, minY: 0, maxY: 10, contourInterval: 0 }), 0, 0);
+    expect(tint(1)[1]).toBeGreaterThan(tint(1)[0] + 20);
+    expect(tint(9)[0]).toBeGreaterThan(tint(9)[1] + 20);
   });
 
   it('hillshadeValue lights slopes facing the light; a rendered ridge is brighter on its north-west flank', () => {

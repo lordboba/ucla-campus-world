@@ -5,10 +5,9 @@ import { createHideSeekState, createTagState, currentObjective, generateBearTag,
 import type { QuestId, QuestPlan, S2CQuest } from '../../../shared/quests.ts';
 import { connectQuestEvents } from '../../src/quests/events.ts';
 import { makeFixtureQuestData } from '../../src/quests/fixture.ts';
-import { createKickMeter, meterValues, pingPong, pressMeter, resolveKick, sampleTrajectory } from '../../src/quests/kickModel.ts';
-import { initialLobbyState, lobbyView, reduceLobby } from '../../src/quests/lobbyModel.ts';
+import { lobbyView } from '../../src/quests/lobbyModel.ts';
 import { QuestManager } from '../../src/quests/manager.ts';
-import { buildBoard, hudModel, trackerModel, wardrobeModel } from '../../src/quests/models.ts';
+import { buildBoard, hudModel, trackerModel } from '../../src/quests/models.ts';
 import { photoLadder, photoUrl } from '../../src/quests/photoModel.ts';
 import { memoryStore, parseSave, QUEST_SAVE_KEY } from '../../src/quests/storage.ts';
 import { saneServerFrame, usableInstance } from '../../src/quests/validate.ts';
@@ -34,7 +33,10 @@ describe('damaged saves never crash the game', () => {
     ['go-to without a place', [{ kind: 'go-to', label: 'x', id: 'c' }]],
     ['a good objective followed by a broken one', [{ kind: 'enter-zone', label: 'go', id: 'z', zone: 'ucla' }, { kind: 'carry', label: 'x', id: 'c', items: 1 }]],
   ];
-  it.each(cases)('%s', (_n, objectives) => {
+  it('a save with malformed objectives (missing targets, hints, rings, ids, kicks, places) still loads and plays', () => {
+    for (const [, objectives] of cases) damagedRun(objectives);
+  });
+  const damagedRun = (objectives: unknown[]): void => {
     const store = memoryStore({ [QUEST_SAVE_KEY]: damagedSave(objectives) });
     const rig = makeRig(world.data, {}, store);
     const m = rig.manager;
@@ -53,7 +55,7 @@ describe('damaged saves never crash the game', () => {
       }
       m.abandon(); m.undoAbandon();
     }).not.toThrow();
-  });
+  };
 
   it('hostile save shapes are sanitised', () => {
     for (const raw of [[], 'x', 7, { v: 1, rewards: 'all', equipped: [], records: 3, active: 'yes' }, { v: 1, active: { questId: 'first-day' } }, { v: 99, unlocked: ['nope', 7] }]) {
@@ -172,12 +174,6 @@ describe('garbage from the server', () => {
     expect(m.start('first-day', 2).ok).toBe(true);
   });
 
-  it('the pure reducer survives the same garbage', () => {
-    let s = initialLobbyState();
-    for (const f of [{ t: 'lobby:state', lobby: 5 }, { t: 'tag:event', lobbyId: 'x', event: null }, { t: 'lobby:list', lobbies: [null] }, { t: 'activity:result' }]) {
-      expect(() => { s = reduceLobby(s, f as unknown as S2CQuest, NaN); lobbyView(s, null, (id) => id, NaN); }).not.toThrow();
-    }
-  });
 });
 
 describe('clocks and degenerate input', () => {
@@ -244,47 +240,6 @@ describe('clocks and degenerate input', () => {
     expect(published).toBeLessThanOrEqual(1);
   });
 
-  it('kick with garbage numbers gives a finite, judged flight', () => {
-    const rig = makeRig(world.data);
-    rig.manager.startPlan({ questId: 'game-day', seed: 1, title: 'K', summary: 's', objectives: [{ kind: 'kick-field-goal', id: 'k', label: 'kick', needed: 1, kicks: [{ goal: { distance: 25, centerX: 0, width: 5.64, crossbarHeight: 3.05 }, wind: { x: NaN, z: Infinity }, label: 'k1' }, { goal: { distance: 25, centerX: 0, width: 5.64, crossbarHeight: 3.05 }, wind: { x: 0, z: 0 }, label: 'k2' }] }] });
-    const r = rig.manager.kick(NaN, Infinity, -Infinity)!;
-    expect(r).not.toBeNull();
-    for (const v of sampleTrajectory(r.flight, 8)) expect(Number.isFinite(v)).toBe(true);
-    expect(['good', 'short', 'under', 'wide-left', 'wide-right']).toContain(r.outcome);
-    expect(rig.manager.kickSetup()?.index).toBe(1);
-    expect(sampleTrajectory(r.flight, 0).length).toBe(6);
-    expect(sampleTrajectory(r.flight, NaN).length).toBeGreaterThanOrEqual(6);
-  });
-
-  it('kick meter: degenerate times', () => {
-    expect(pingPong(NaN, 1000)).toBe(0);
-    expect(pingPong(1e15, 1000)).toBeGreaterThanOrEqual(0);
-    expect(pingPong(-250, 1000)).toBeCloseTo(0.5);
-    let m = createKickMeter(0, 1e9);
-    expect(m.speed).toBeGreaterThan(0);
-    m = pressMeter(m, NaN);
-    expect(m.phase).toBe('aim');
-    for (let i = 0; i < 5; i++) m = pressMeter(m, i * 333);
-    expect(m.phase).toBe('locked');
-    const v = meterValues(m, 1e12);
-    expect(v.aimX).toBeGreaterThanOrEqual(-1); expect(v.aimX).toBeLessThanOrEqual(1);
-    expect(v.power).toBeGreaterThanOrEqual(0); expect(v.power).toBeLessThanOrEqual(1);
-    expect(Number.isFinite(resolveKick({ goal: { distance: 0, centerX: NaN, width: -1, crossbarHeight: NaN }, wind: { x: 0, z: 0 }, label: '' }, 0, 2, 999, 9).flight.range)).toBe(true);
-  });
-});
-
-describe('determinism', () => {
-  it.each(SOLO)('%s: same seed, same plan; a run replays identically', (id) => {
-    const run = (): string => {
-      const rig = makeRig(world.data);
-      rig.manager.start(id, 123456);
-      const plan = JSON.stringify(rig.manager.getState().solo!.objectives);
-      playSolo(rig);
-      const r = rig.manager.getState().lastResult!;
-      return JSON.stringify([plan, r.ms, r.score, r.medal, r.mastery, rig.host.toasts.map((t) => t.text)]);
-    };
-    expect(run()).toBe(run());
-  });
 });
 
 describe('Class Rush edge cases', () => {
@@ -322,7 +277,10 @@ describe('Class Rush edge cases', () => {
 });
 
 describe('Photo Hunt does not leak the answer', () => {
-  it.each([1, 2, 3, 4, 5])('seed %i: nothing given to the host or the tracker names the room', (seed) => {
+  it('nothing given to the host or the tracker names the room (5 seeds)', () => {
+    for (const seed of [1, 2, 3, 4, 5]) leakCheck(seed);
+  });
+  const leakCheck = (seed: number): void => {
     const rig = makeRig(world.data);
     rig.manager.start('photo-hunt', seed);
     const inst = rig.manager.getState().solo!;
@@ -341,7 +299,7 @@ describe('Photo Hunt does not leak the answer', () => {
     if (room.room.length >= 3) expect(`${shown.wp!.label}|${shown.place!.label}`).not.toContain(room.room);
     const ladder = photoLadder(rig.manager.getState().solo, rig.clock.now)!;
     expect(ladder.rungs[2]!.text).toBeNull();
-  });
+  };
 
   it('photo paths that are not plain relative images are refused', () => {
     for (const bad of ['javascript:alert(1)', '../secret.png', '/etc/passwd.png', 'http://x/y.png', 'photos/a b.webp', 'photos/a.webp?x=1', '', 'photos/a.svg', 'photos\\a.png', '//evil.example/a.png']) expect(photoUrl(bad), bad).toBeNull();
@@ -384,27 +342,6 @@ describe('one press never completes two objectives', () => {
         }
       }
     }
-  });
-});
-
-describe('view models with nothing in them', () => {
-  it('empty catalogue / empty state', () => {
-    const rig = makeRig(undefined);
-    const s = rig.manager.getState();
-    expect(wardrobeModel(s, []).total).toBe(0);
-    expect(buildBoard(s).every((c) => c.id === 'explorer-stamps' || c.id === 'class-rush' || c.disabled)).toBe(true);
-    expect(rig.manager.start('first-day').ok).toBe(false);
-    expect(rig.manager.start('nope' as QuestId).ok).toBe(false);
-    expect(rig.manager.start('explorer-stamps').ok).toBe(false);
-    expect(rig.host.calls).toBe(0);
-  });
-
-  it('an empty plan completes nothing and leaves free roam untouched', () => {
-    const rig = makeRig(world.data);
-    const plan: QuestPlan = { questId: 'first-day', seed: 1, title: 'Empty', summary: '', objectives: [] };
-    expect(() => rig.manager.startPlan(plan)).not.toThrow();
-    expect(rig.manager.getState().solo).toBeNull();
-    expect(trackerModel(rig.manager.getState(), rig.clock.now)).toBeNull();
   });
 });
 

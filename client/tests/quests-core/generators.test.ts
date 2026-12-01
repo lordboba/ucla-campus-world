@@ -111,14 +111,6 @@ function sweep(gen: Gen, minDistinct: number, each?: (p: QuestPlan) => void): Qu
   return plans;
 }
 
-describe('real data is present', () => {
-  it('loads the published world files', () => {
-    expect(W.classrooms.classrooms.length).toBeGreaterThan(500);
-    expect(W.ucla.buildings.length).toBeGreaterThan(500);
-    expect(W.pois, 'pois.json').toBeTruthy();
-  });
-});
-
 describe('First Day Schedule', () => {
   it('200 seeds: 4 real rooms in 4 different buildings with walkable passing periods', () => {
     const usedBuildings = new Set<string>();
@@ -382,16 +374,13 @@ describe('sparse or broken data never throws', () => {
   const empty: QuestData = { zones: {}, classrooms: [] };
   const bare: QuestData = { zones: { ucla: { id: 'ucla', bounds: W.ucla.bounds, buildings: [], busStops: [] } }, classrooms: W.classrooms.classrooms.slice(0, 50) };
   const junk = { zones: { ucla: { id: 'ucla', bounds: W.ucla.bounds, buildings: [{ id: 'x' }], busStops: [{}] } }, classrooms: [null, {}, { id: 'A', osmBuildingId: 'x' }], dorms: [null, {}], pois: [null, { zone: 'ucla', kind: 'cafe', name: 'c' }], tunnelStamps: [null, {}], seatSections: [null] } as unknown as QuestData;
-  for (const [name, gen] of gens) {
-    it(`${name}: null + reason`, () => {
-      for (const d of [empty, bare, junk]) {
-        const r = gen(d, 42);
-        expect(r.quest).toBeNull();
-        expect(typeof r.reason).toBe('string');
-        expect(r.reason!.length).toBeGreaterThan(10);
-      }
-    });
-  }
+  it('every generator answers empty, bare and junk worlds with null + a reason', () => {
+    for (const [name, gen] of gens) for (const d of [empty, bare, junk]) {
+      const r = gen(d, 42);
+      expect(r.quest, name).toBeNull();
+      expect(typeof r.reason === 'string' && r.reason.length > 10, name).toBe(true);
+    }
+  });
   it('a tiny valid world still generates what it can', () => {
     const tiny = questDataFromFiles({
       ucla: { ...W.ucla, buildings: W.ucla.buildings.filter((b) => ['ROYCE', 'POWELL', 'BOELTER', 'MS'].includes(b.code ?? '')), busStops: [] },

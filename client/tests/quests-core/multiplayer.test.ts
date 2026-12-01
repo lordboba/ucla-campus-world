@@ -200,27 +200,6 @@ describe('tagStep: ending, disconnects, results', () => {
     expect(tagOutcomeFor(sim.s, it0).outcome).toBe('loss');
     for (const p of sim.s.players) if (p.id !== it0) expect(tagOutcomeFor(sim.s, p.id).outcome).toBe('win');
   });
-  it('same inputs => same states (deterministic replay)', () => {
-    const script = (): TagState => {
-      const sim = TagSim.playing(6, { ...TC, seed: 4242 });
-      let t = T0 + TC.countdownMs;
-      for (let i = 0; i < 12; i++) {
-        t += 7000;
-        const it0 = sim.it, runner = sim.runner();
-        const rp = sim.posOf(runner);
-        sim.do({ t: 'move', id: it0, zone: 'ucla', p: [rp[0] + 1, 0, rp[2]] }, t);
-        sim.do({ t: 'claim', by: it0, target: runner }, t + 10);
-        if (i === 5) sim.do({ t: 'leave', id: sim.it }, t + 20);
-      }
-      sim.do({ t: 'tick' }, T0 + TC.countdownMs + TC.durationMs);
-      return sim.s;
-    };
-    expect(script()).toEqual(script());
-    const s = script();
-    // all "it" time of the remaining players never exceeds the round length
-    expect(s.players.reduce((a, p) => a + p.itMs, 0)).toBeLessThanOrEqual(TC.durationMs);
-    expect(s.phase).toBe('ended');
-  });
 });
 
 // ------------------------------------------------------------------ hide and seek

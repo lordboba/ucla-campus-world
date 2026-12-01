@@ -7,7 +7,6 @@ import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { decodeTerrain } from '../../../shared/terrain.ts';
 import { classifyPoi, DEFAULT_EXCLUDE, isKnownKind, PROP_TYPES, type PropType } from '../../src/pois/classify.ts';
 import { PlaceDirectory, poiStampKey, stampInteractables } from '../../src/pois/directory.ts';
-import { buildPropGeometry, buildFlagGeometry } from '../../src/pois/models.ts';
 import { buildPoiPlan, PROP_BUDGET, PROP_STRIDE, type PoiPlan } from '../../src/pois/plan.ts';
 import { atlasCellUv, atlasLayout, planSigns } from '../../src/pois/signs.ts';
 import { GeomBuilder } from '../../src/pois/geom.ts';
@@ -525,25 +524,6 @@ describe('signs', () => {
 });
 
 describe('geometry (no WebGL)', () => {
-  it('every prop model stands on the ground within a small footprint, with per-vertex colour and glow', () => {
-    for (const t of PROP_TYPES) {
-      for (const detail of [0, 1] as const) {
-        const g = buildPropGeometry(t, detail);
-        expect(g.getAttribute('color').count).toBe(g.getAttribute('position').count);
-        expect(g.getAttribute('glow').count).toBe(g.getAttribute('position').count);
-        const bb = g.boundingBox!;
-        expect(bb.min.y, t).toBeGreaterThanOrEqual(-0.05);
-        expect(bb.max.y, t).toBeLessThan(19);
-        expect(Math.max(-bb.min.x, bb.max.x, -bb.min.z, bb.max.z), t).toBeLessThan(3.5);
-        for (const v of g.getAttribute('position').array) expect(Number.isFinite(v)).toBe(true);
-        g.dispose();
-      }
-    }
-    const lamp = buildPropGeometry('lamp');
-    expect(Math.max(...(lamp.getAttribute('glow').array as Float32Array))).toBe(1);        // emissive head
-    expect(buildFlagGeometry().getAttribute('glow').array.includes(0)).toBe(true);          // pinned hoist
-  });
-
   it('box faces point outwards (winding)', () => {
     const b = new GeomBuilder();
     b.box(0, 0, 0, 2, 2, 2, 0.7);

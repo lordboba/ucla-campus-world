@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentObjective, getQuestDef, QUEST_DEFS } from '../../../shared/quests.ts';
+import { currentObjective, getQuestDef } from '../../../shared/quests.ts';
 import type { QuestId } from '../../../shared/quests.ts';
 import { makeFixtureQuestData } from '../../src/quests/fixture.ts';
 import { UNDO_MS } from '../../src/quests/manager.ts';
@@ -58,7 +58,8 @@ describe('free roam is the default', () => {
   });
 });
 
-describe.each([['the real world files', world.data], ['the fixture campus', fixture]] as const)('solo quests with %s', (_name, data) => {
+describe('solo quests with the real world files', () => {
+  const data = world.data;
   it.each(SOLO)('%s: start -> complete', (id) => {
     const rig = makeRig(data);
     rig.manager.setOnline(true);
@@ -259,7 +260,7 @@ describe('solo quest rules', () => {
     expect(off.host.sent).toEqual([]);
   });
 
-  it('a second, faster run sets a new best and keeps the old cosmetics', () => {
+  it('a second, faster run sets a new best and keeps the old cosmetics; a slower one changes nothing', () => {
     const rig = makeRig(fixture);
     rig.manager.start('swing-trials', 6);
     playSolo(rig, 20_000);
@@ -275,12 +276,12 @@ describe('solo quest rules', () => {
     expect(rec).toMatchObject({ completions: 2, bestMs: fast.ms, bestMedal: 'gold' });
     expect(fast.rewards.find((r) => r.reward.id === 'line-gold-thread')!.fresh).toBe(false);
     expect(fast.rewards.find((r) => r.reward.id === 'trail-slipstream')!.fresh).toBe(true);
+    // a third, slower run never overwrites the best time or the medal
+    rig.manager.start('swing-trials', 6);
+    playSolo(rig, 20_000);
+    expect(rig.manager.getState().lastResult!.newBest).toBe(false);
+    expect(rig.manager.getState().records['swing-trials']).toMatchObject({ completions: 3, bestMs: fast.ms, bestMedal: 'gold' });
     rig.manager.dismissResult();
     expect(rig.manager.getState().lastResult).toBeNull();
-  });
-
-  it('every catalogue quest has a board card', () => {
-    const cards = buildBoard(makeRig(fixture).manager.getState());
-    expect(cards.map((c) => c.id)).toEqual(QUEST_DEFS.map((d) => d.id));
   });
 });

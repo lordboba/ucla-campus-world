@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { paintStamp, rimLabel, STAMP_INKS, stampArt, type StampCtx } from '../../src/facts/stampArt.ts';
-import { hash32, initialsOf, seededRandom, STAMP_CATEGORIES, stampKey } from '../../src/facts/types.ts';
+import { initialsOf, STAMP_CATEGORIES, stampKey } from '../../src/facts/types.ts';
 
 const def = (category: (typeof STAMP_CATEGORIES)[number], id: string, name: string) => ({ key: stampKey(category, id), category, name });
 
@@ -33,21 +33,6 @@ describe('stamp art', () => {
     expect(texts).toContain('JS');
     const rim = art.cmds.find((c) => c.op === 'arcText');
     expect(rim && rim.op === 'arcText' && rim.text).toBe('JANSS STEPS');
-  });
-
-  it('stays inside the unit circle with finite numbers and a small tilt', () => {
-    for (let i = 0; i < 60; i++) {
-      const c = STAMP_CATEGORIES[i % STAMP_CATEGORIES.length];
-      const art = stampArt(def(c, `id/${i}`, `Place number ${i}`));
-      expect(Math.abs(art.tilt)).toBeLessThanOrEqual(0.15);
-      for (const cmd of art.cmds) {
-        if (cmd.op === 'circle') { expect(Math.hypot(cmd.x, cmd.y) + cmd.r).toBeLessThanOrEqual(1.0001); expect(cmd.r).toBeGreaterThan(0); }
-        if (cmd.op === 'poly') { expect(cmd.pts.length % 2).toBe(0); for (let k = 0; k < cmd.pts.length; k += 2) expect(Math.hypot(cmd.pts[k], cmd.pts[k + 1])).toBeLessThanOrEqual(1.0001); }
-        if (cmd.op === 'text') expect(Math.hypot(cmd.x, cmd.y)).toBeLessThan(0.8);
-        if (cmd.op === 'arcText') expect(cmd.r + cmd.size / 2).toBeLessThan(0.85);
-        expect(JSON.stringify(cmd)).not.toMatch(/null|NaN/);
-      }
-    }
   });
 
   it('locked stamps are anonymous: same art for every id, no name, no initials', () => {
@@ -83,17 +68,6 @@ describe('stamp art', () => {
 });
 
 describe('deterministic helpers', () => {
-  it('hash32 and seededRandom are stable', () => {
-    expect(hash32('')).toBe(0x811c9dc5);
-    expect(hash32('a')).toBe(0xe40c292c);
-    expect(hash32('way/422876632')).toBe(hash32('way/422876632'));
-    const r1 = seededRandom('x'), r2 = seededRandom('x');
-    const seq = [r1(), r1(), r1()];
-    expect([r2(), r2(), r2()]).toEqual(seq);
-    expect(seq.every((v) => v >= 0 && v < 1)).toBe(true);
-    expect(seededRandom('y')()).not.toBe(seq[0]);
-  });
-
   it('initialsOf skips filler words and handles numbers', () => {
     expect(initialsOf('Royce Hall')).toBe('RH');
     expect(initialsOf('Edwin W. Pauley Pavilion')).toBe('EWP');

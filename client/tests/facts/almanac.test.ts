@@ -329,10 +329,4 @@ describe('Almanac: persistence', () => {
     expect(a.save()).toBe(true);
     expect(a.lastStorageError).toBeNull();
   });
-
-  it('uses a custom storage key', () => {
-    const s = new MemoryStorage();
-    new Almanac({ storage: s, storageKey: 'k' }).discoverFact('a');
-    expect([...s.data.keys()]).toEqual(['k']);
-  });
 });

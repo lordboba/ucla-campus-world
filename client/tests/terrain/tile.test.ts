@@ -148,6 +148,25 @@ describe('buildTerrainTile', () => {
     }
   });
 
+  it("vertex colours: 'natural' (the production default) is a 0..1 multiplier that darkens steep ground; 'height' tints by elevation; 'none' has none", () => {
+    const colourOf = (fn: (x: number, z: number) => number, extra = {}): number[] => {
+      const h = syntheticHeightfield(fn);
+      const rect = tileLayout(h, 16).tiles[5];
+      const d = build(h, rect, 1, extra);
+      const v = Math.floor(d.surfaceVertexCount / 2);
+      expect(Array.from(d.colors!).every((c) => c >= 0 && c <= 1.1)).toBe(true);
+      return Array.from(d.colors!.slice(v * 3, v * 3 + 3));
+    };
+    const flat = colourOf(() => 0), steep = colourOf((x) => 1.2 * x);
+    expect(flat[1]).toBeGreaterThan(0.85);
+    expect(steep[1]).toBeLessThan(flat[1] - 0.1);
+    const low = colourOf(() => 1, { colorMode: 'height', colorMinY: 0, colorMaxY: 10 });
+    const high = colourOf(() => 9, { colorMode: 'height', colorMinY: 0, colorMaxY: 10 });
+    expect(Math.abs(low[0] - high[0]) + Math.abs(low[1] - high[1]) + Math.abs(low[2] - high[2])).toBeGreaterThan(0.15);
+    const h = hill();
+    expect(build(h, tileLayout(h, 16).tiles[5], 1, { colorMode: 'none' }).colors).toBeNull();
+  });
+
   it('normals match an analytic plane and the Heightfield normal', () => {
     const plane = syntheticHeightfield((x, z) => 0.3 * x - 0.2 * z);
     const rect = tileLayout(plane, 16).tiles[5];

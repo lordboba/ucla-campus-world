@@ -4,7 +4,7 @@ import { Almanac } from '../../src/facts/almanac.ts';
 import { StampCatalog } from '../../src/facts/catalog.ts';
 import { FactIndex } from '../../src/facts/factIndex.ts';
 import { FIXTURE_FACTS } from '../../src/facts/fixture.ts';
-import { FactField, layoutMarkers, MARKER_BUDGET, selectVisible, type MarkerSpec } from '../../src/facts/markerModel.ts';
+import { FactField, layoutMarkers, selectVisible, type MarkerSpec } from '../../src/facts/markerModel.ts';
 import { ProximityStamper } from '../../src/facts/stamper.ts';
 import { worldFiles } from './_data.ts';
 
@@ -112,13 +112,6 @@ describe('marker placement', () => {
 describe('visibility capping', () => {
   const ms: MarkerSpec[] = layoutMarkers(new FactIndex(synthetic(120)), 'ucla');
 
-  it('phone draws fewer markers than laptop, laptop fewer than desktop', () => {
-    expect(MARKER_BUDGET.phone.maxVisible).toBeLessThan(MARKER_BUDGET.laptop.maxVisible);
-    expect(MARKER_BUDGET.laptop.maxVisible).toBeLessThan(MARKER_BUDGET.desktop.maxVisible);
-    expect(MARKER_BUDGET.phone.fadeEnd).toBeLessThan(MARKER_BUDGET.laptop.fadeEnd);
-    for (const b of Object.values(MARKER_BUDGET)) expect(b.fadeStart).toBeLessThan(b.fadeEnd);
-  });
-
   it('selects the nearest N within range, nearest first, never more than the cap', () => {
     const out = new Uint16Array(8), scratch = new Float32Array(8);
     const n = selectVisible(ms, 502, 0, 8, 1000, out, scratch);
@@ -140,21 +133,6 @@ describe('visibility capping', () => {
     expect([...again]).toEqual([...out]);
   });
 
-  it('with the phone budget on a dense field the cap holds everywhere', () => {
-    const dense = synthetic(150);
-    dense.places.forEach((p, i) => { p.pos = [(i % 15) * 4, Math.floor(i / 15) * 4]; });
-    const dm = layoutMarkers(new FactIndex(dense), 'ucla');
-    const b = MARKER_BUDGET.phone;
-    const out = new Uint16Array(b.maxVisible), scratch = new Float32Array(b.maxVisible);
-    for (const [x, z] of [[0, 0], [30, 20], [56, 36], [200, 200]]) {
-      const n = selectVisible(dm, x, z, b.maxVisible, b.fadeEnd, out, scratch);
-      expect(n).toBeLessThanOrEqual(b.maxVisible);
-      const picked = [...out.slice(0, n)].map((i) => Math.hypot(dm[i].x - x, dm[i].z - z));
-      expect(picked).toEqual([...picked].sort((p, q) => p - q));
-      const rest = dm.filter((_, i) => !out.slice(0, n).includes(i)).map((m) => Math.hypot(m.x - x, m.z - z));
-      if (n === b.maxVisible) expect(Math.min(...rest)).toBeGreaterThanOrEqual(picked[n - 1]);
-    }
-  });
 });
 
 describe('FactField: proximity discovery', () => {

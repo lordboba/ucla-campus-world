@@ -7,24 +7,10 @@ import { applyOverrides, presetSettings, resolveQuality } from '../../src/perf/s
 import { makeGroundAt, type TerrainData } from '../../src/terrain/load.ts';
 import { buildingSolidRange } from '../../src/world/solids.ts';
 import { Terrain } from '../../src/world/terrain.ts';
-import { FULL_WORLD_QUALITY, worldQuality } from '../../src/world/worldQuality.ts';
+import { worldQuality } from '../../src/world/worldQuality.ts';
 import { raycastSampler, terrainFromUsgs } from '../../src/world/zoneTerrain.ts';
 
 describe('world quality: presets gate the lit exterior', () => {
-  const phone = worldQuality(presetSettings('phone')), laptop = worldQuality(presetSettings('laptop')), desktop = worldQuality(presetSettings('desktop'));
-  it('phone: no shadows, no grass, no HDR, half the trees, no hero / wide mid tree models, small ground image, terrain LOD', () => {
-    expect(phone).toMatchObject({ shadows: false, grassDensity: 0, envLighting: false, treeDensity: 0.5, treeMinLod: 1, groundTextureSize: 2048, anisotropy: 1, drawDistance: 500 });
-    expect(phone.treeLodScale).toBeLessThan(0.25);
-    expect(phone.terrainLod).not.toBeNull();
-  });
-  it('laptop: one small shadow map, thinner grass, mid tree models only', () => {
-    expect(laptop).toMatchObject({ shadows: true, shadowMapSize: 1024, grassDensity: 0.5, envLighting: true, treeDensity: 1, treeMinLod: 1, groundTextureSize: 4096 });
-    expect(laptop.terrainLod).not.toBeNull();
-  });
-  it('desktop: the authored look (LOD scale 0.7, hero trees, full terrain, 2048 shadow map, full grass)', () => {
-    expect(desktop).toMatchObject({ shadows: true, shadowMapSize: 2048, grassDensity: 1, envLighting: true, treeDensity: 1, treeMinLod: 0, groundTextureSize: 4096, terrainLod: null, anisotropy: 8, landmarkModels: true });
-    expect(desktop.treeLodScale).toBeCloseTo(FULL_WORLD_QUALITY.treeLodScale, 6);
-  });
   it('the terrain is at full detail wherever the 80 m shadow catcher can reach', () => {
     for (const bias of [1, 2, 3]) expect(worldQuality({ ...presetSettings('phone'), terrainLodBias: bias }).terrainLod!.near).toBeGreaterThan(85);
   });

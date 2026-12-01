@@ -10,7 +10,7 @@ import type { GameplayHost } from '../src/game/host.ts';
 import { LOCAL_PLAYER_ID, LocalRush, formatCountdown, nextPhase, scoreRows } from '../src/game/rush.ts';
 import { RushMode } from '../src/game/rushMode.ts';
 import { buildingWaypoint, classroomWaypoint, formatDistance, nearestBusStop, nearestEntrance, outdoorGuide, waypointReached } from '../src/game/waypoints.ts';
-import { DEFAULT_SETTINGS, SETTINGS_KEY, SettingsStore, qualityMaxRatio, sanitizeSettings, viewRange } from '../src/menu/settings.ts';
+import { DEFAULT_SETTINGS, SETTINGS_KEY, SettingsStore, sanitizeSettings } from '../src/menu/settings.ts';
 import { directoryCounts } from '../src/ui/directoryPanel.ts';
 
 const bld = (id: string, name: string | undefined, x: number, z: number, entrances: [number, number][] = [[x - 10, z], [x + 10, z]]): Building => ({
@@ -304,13 +304,6 @@ describe('settings', () => {
     expect(sanitizeSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(sanitizeSettings({ sensitivity: 99, drawDistance: -5, quality: 'ultra' })).toEqual({ sensitivity: 3, drawDistance: 300, quality: 'high' });
     expect(sanitizeSettings({ sensitivity: '2', quality: 'low' })).toEqual({ sensitivity: 1, drawDistance: 1700, quality: 'low' });
-  });
-  it('maps quality to a pixel-ratio cap and draw distance to fog / far plane', () => {
-    expect(qualityMaxRatio('low', 2)).toBe(0.6); expect(qualityMaxRatio('medium', 2)).toBe(1); expect(qualityMaxRatio('high', 3)).toBe(2); expect(qualityMaxRatio('high', 1)).toBe(1);
-    expect(viewRange(1700)).toEqual({ fogNear: 350, fogFar: 1700, cameraFar: 2100, skyScale: 1 });
-    const v = viewRange(300);
-    expect(v.fogFar).toBe(300); expect(v.cameraFar).toBe(700); expect(v.skyScale * 1000).toBeLessThan(v.cameraFar);
-    expect(viewRange(1)).toEqual(viewRange(300));
   });
   it('persists, notifies with the changed keys only, and survives corrupt storage', () => {
     const mem = new Map<string, string>([[SETTINGS_KEY, '{not json']]);

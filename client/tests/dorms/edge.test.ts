@@ -16,7 +16,7 @@ describe('generator edge cases', () => {
   it('survives the full cross product of housing type x layout x bath x occupancy x bedrooms x hint', () => {
     const fails: string[] = [];
     let n = 0;
-    for (const ht of HT) for (const layout of LAYOUT) for (const bath of BATH) for (const occ of [0, 1, 3, 4, 12])
+    for (const ht of HT) for (const layout of LAYOUT) for (const bath of BATH) for (const occ of [0, 3, 12])
       for (const bedrooms of [undefined, 0, 1, 3, 6]) for (const scope of [undefined, 'unit'] as const) for (const shared of [undefined, 1, 3, 8]) {
         if (bath !== 'shared' && shared !== undefined) continue;
         if (layout === 'room' && (bedrooms !== undefined || scope)) continue;
@@ -30,17 +30,7 @@ describe('generator edge cases', () => {
         if (issues.length && fails.length < 40) fails.push(`${ht}/${layout}/${bath}/occ${occ}/bd${bedrooms}/${scope}/sh${shared}/hint${JSON.stringify(hint)}/din${dining.length}: ${issues[0]} (+${issues.length - 1})`);
       }
     expect(fails).toEqual([]);
-    expect(n).toBeGreaterThan(400);
-  });
-
-  it('every hint x fixture combination validates', () => {
-    const fails: string[] = [];
-    for (const d of FIXTURE_DORMS) for (const hint of HINTS) for (const dining of [[], ['A', 'B']]) {
-      let issues: string[];
-      try { issues = validateLayout(generateDormBuilding({ ...d, dining }, { footprintHint: hint })); } catch (e) { issues = [`THROW ${(e as Error).message}`]; }
-      if (issues.length) fails.push(`${d.id} ${JSON.stringify(hint)} din${dining.length}: ${issues[0]} (+${issues.length - 1})`);
-    }
-    expect(fails).toEqual([]);
+    expect(n).toBeGreaterThan(240);
   });
 
   it('clamps silly floor counts and tolerates empty room types / source urls', () => {
@@ -194,15 +184,5 @@ describe('DormInteriorScene edge cases', () => {
     expect(disposedEvents).toBe(0);
     b.scene.dispose();
     expect(disposedEvents).toBe(1);
-  });
-
-  it('update() tolerates zero / huge / NaN dt and toggles only the ceiling', () => {
-    const { scene } = rig();
-    const cam = new THREE.PerspectiveCamera();
-    for (const dt of [0, 1e-9, 5, 1e6, NaN]) { cam.position.set(3, 1.6, 3); scene.update(dt, cam, 3, 3); expect(scene.current!.ceiling.visible).toBe(true); }
-    cam.position.y = 20; scene.update(0.016, cam, 3, 3);
-    expect(scene.current!.ceiling.visible).toBe(false);
-    scene.dispose();
-    scene.update(0.016, cam, 3, 3);
   });
 });

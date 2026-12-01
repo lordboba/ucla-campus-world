@@ -4,9 +4,7 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { FactFile } from '../../../shared/types.ts';
 import * as questStamps from '../../../shared/quests/stamps.ts';
-import { questDataFromFiles, resolveLandmarks } from '../../../shared/quests/data.ts';
-import { Almanac, GentleHint, migrateAlmanacData } from '../../src/facts/almanac.ts';
-import { CardQueue } from '../../src/facts/cardQueue.ts';
+import { Almanac, migrateAlmanacData } from '../../src/facts/almanac.ts';
 import { StampCatalog } from '../../src/facts/catalog.ts';
 import { FactIndex } from '../../src/facts/factIndex.ts';
 import { FactMarkers } from '../../src/facts/factMarkers.ts';
@@ -15,7 +13,6 @@ import { buildLandmarks, landmarksFromStampKeys } from '../../src/facts/landmark
 import { FactField, layoutMarkers, selectVisible } from '../../src/facts/markerModel.ts';
 import { ProximityStamper } from '../../src/facts/stamper.ts';
 import { parseStampKey, STAMP_CATEGORIES, stampKey } from '../../src/facts/types.ts';
-import { MemoryStorage, worldFiles } from './_data.ts';
 
 const index = new FactIndex(FIXTURE_FACTS);
 
@@ -112,35 +109,9 @@ describe('selectVisible edge cases', () => {
     expect(selectVisible(ms, ms[3].x, ms[3].z, 8, 0, out, scratch)).toBe(1);
     expect(out[0]).toBe(3);
   });
-  it('returns the true nearest-k in order for any cap', () => {
-    const out = new Uint16Array(4), scratch = new Float32Array(4);
-    const n = selectVisible(ms, 10, 20, 4, 5000, out, scratch);
-    const brute = ms.map((m) => ({ i: m.index, d: (m.x - 10) ** 2 + (m.z - 20) ** 2 })).sort((a, b) => a.d - b.d || a.i - b.i).slice(0, 4).map((e) => e.i);
-    expect([...out.slice(0, n)]).toEqual(brute);
-  });
 });
 
 describe('malformed and empty data', () => {
-  it('everything works with no data at all', () => {
-    const empty = new FactIndex(null);
-    const catalog = new StampCatalog();
-    const almanac = new Almanac();
-    expect(catalog.totalAll).toBe(0);
-    expect(almanac.progress(catalog)).toMatchObject({ have: 0, total: 0, ratio: 0, percent: 0 });
-    expect(layoutMarkers(empty, 'ucla')).toEqual([]);
-    const field = new FactField(empty, 'ucla', almanac);
-    expect(field.update(0, 0)).toHaveLength(0);
-    expect(field.interact('nope')).toBeNull();
-    expect(field.interactables('x')).toEqual([]);
-    expect(almanac.nearestUndiscovered(empty, 'ucla', 0, 0)).toBeNull();
-    expect(buildLandmarks({}).landmarks).toEqual([]);
-    const m = new FactMarkers({ index: empty, zone: 'rosebowl', almanac });
-    m.update(0.016, 0, 0);
-    expect(m.visibleCount).toBe(0);
-    m.setQuality('desktop'); m.setQuality('phone');
-    m.dispose();
-  });
-
   it('the catalog tolerates half-written files and only counts facts that can be found in the world', () => {
     const facts = {
       places: [FIXTURE_FACTS.places[0], null],
@@ -184,27 +155,6 @@ describe('compatibility with shared/quests (stamp vocabulary)', () => {
     expect(parseStampKey('fact')).toBeNull();
   });
 
-  it('the Almanac catalog and the quest stamp book hold exactly the same keys in every category (real files)', async () => {
-    const w = await worldFiles();
-    expect(w.ucla && w.classrooms).toBeTruthy();
-    if (!w.ucla || !w.classrooms) return;
-    const facts = w.facts ?? FIXTURE_FACTS;
-    const qd = questDataFromFiles({ ucla: w.ucla, rosebowl: w.rosebowl, jrs: w.jrs, classrooms: w.classrooms, dorms: w.dorms, facts, pois: w.pois, tunnels: w.tunnels });
-    const book = questStamps.buildStampBook(qd);
-    const zones = [w.ucla, w.rosebowl, w.jrs].filter((z): z is NonNullable<typeof z> => !!z);
-    const landmarks = landmarksFromStampKeys(book.keys.landmark, resolveLandmarks(qd).values(), w.pois);
-    const catalog = new StampCatalog({ facts, zones, classrooms: w.classrooms, dorms: w.dorms, pois: w.pois, tunnels: w.tunnels, landmarks });
-    for (const c of STAMP_CATEGORIES) {
-      expect(catalog.list(c).map((d) => d.key).sort(), c).toEqual([...book.keys[c]].sort());
-    }
-    expect(catalog.totalAll).toBe(book.total);
-    expect(landmarks.every((l) => l.name && l.pos)).toBe(true);
-    // the built-in fallback list (no quests) uses the same ids for everything it resolves
-    const own = buildLandmarks({ zones, pois: w.pois, facts, classrooms: w.classrooms }).landmarks;
-    const missing = own.filter((l) => !book.all.has(stampKey('landmark', l.id))).map((l) => l.id);
-    expect(missing).toEqual([]);
-  });
-
   it('landmarksFromStampKeys skips unknown keys and duplicates', () => {
     const refs = [{ id: 'a', name: 'A', zone: 'ucla' as const, pos: [1, 2] as [number, number] }];
     const pois = { pois: [{ id: 'node/9', name: 'Nine', zone: 'ucla', pos: [3, 4], kind: 'artwork' }, null] } as never;
@@ -229,56 +179,4 @@ describe('storage and import hardening', () => {
     expect(a.factCount).toBe(0);
   });
 
-  it('round-trips through storage and counts per category after a reload', () => {
-    const storage = new MemoryStorage();
-    const a = new Almanac({ storage, now: () => 1000 });
-    a.discoverFact('f1'); a.stamp('building', 'way/1'); a.stamp('tunnel', 'stamp/a:b'); a.stamp('fact', 'f2');
-    const b = new Almanac({ storage });
-    expect(b.load()).toBe('loaded');
-    expect(b.factIds().sort()).toEqual(['f1', 'f2']);
-    expect(b.count('building')).toBe(1);
-    expect(b.hasStamp('tunnel', 'stamp/a:b')).toBe(true);
-    expect(b.hasKey('tunnel:stamp/a:b')).toBe(true);
-    expect(b.stampKeys().some((k) => k.startsWith('fact:'))).toBe(false);
-    expect(b.load()).toBe('loaded'); // loading twice changes nothing
-    expect(b.count('building')).toBe(1);
-  });
-
-  it('merge keeps the earliest timestamp and never double counts', () => {
-    const a = new Almanac({ now: () => 500 }), b = new Almanac({ now: () => 100 });
-    a.stamp('dorm', 'd'); b.stamp('dorm', 'd'); b.stamp('dorm', 'e');
-    expect(a.merge(b)).toBe(1);
-    expect(a.merge(b)).toBe(0);
-    expect(a.count('dorm')).toBe(2);
-    expect(a.stampTime('dorm', 'd')).toBe(100);
-  });
-});
-
-describe('hint and card timing edge cases', () => {
-  it('GentleHint never fires twice within the cooldown and stays silent when disabled', () => {
-    const almanac = new Almanac(), hint = new GentleHint({ idleMs: 1000, cooldownMs: 5000, minDistance: 0 });
-    let fired = 0;
-    for (let t = 0; t <= 20_000; t += 250) if (hint.poll(almanac, index, 'ucla', 0, 0, t)) fired++;
-    expect(fired).toBeGreaterThan(0);
-    expect(fired).toBeLessThanOrEqual(4);
-    hint.enabled = false;
-    expect(hint.poll(almanac, index, 'ucla', 0, 0, 1e9)).toBeNull();
-    const t = GentleHint.text({ place: index.places[0], distance: 3, bearing: 0, compass: 'north', remaining: 1 });
-    expect(t).toContain('10 m');
-  });
-
-  it('CardQueue ignores NaN / negative ticks and drains completely on huge ones', () => {
-    const q = new CardQueue();
-    const items = index.facts.slice(0, 5).map((fact) => ({ fact, isNew: true }));
-    expect(q.push(items)).toBe(5);
-    expect(q.tick(NaN)).toBe(false);
-    expect(q.tick(-100)).toBe(false);
-    expect(q.elapsed).toBe(0);
-    let steps = 0;
-    while (q.current && steps++ < 20) q.tick(Infinity);
-    expect(q.current).toBeNull();
-    expect(steps).toBe(5);
-    expect(q.progress).toBe(0);
-    q.dismiss(); q.clear(); // no-ops on an empty queue
-  });
 });

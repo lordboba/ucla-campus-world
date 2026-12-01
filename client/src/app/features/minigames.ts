@@ -144,7 +144,19 @@ export async function register(ctx: AppContext): Promise<void> {
 
   // ------------------------------------------------------------------ styles: hide the game HUD while a minigame owns the camera
   const style = document.createElement('style');
-  style.textContent = '#ui.mg-focus > *:not(.mg-hud):not(.qs-root) { visibility: hidden !important; } #ui.mg-focus .qs-tracker, #ui.mg-focus .qs-hud-btn { visibility: hidden; } .mg-hud { z-index: 40; }';
+  style.textContent = [
+    // camera minigames: only the minigame HUD (and quest toasts) is on screen
+    '#ui.mg-focus > *:not(.mg-hud):not(.qs-root) { visibility: hidden !important; } #ui.mg-focus .qs-tracker, #ui.mg-focus .qs-hud-btn { visibility: hidden; } .mg-hud { z-index: 40; }',
+    // the game makes every child of #ui clickable: the minigame HUD must let the pointer through to the canvas / touch controls (its buttons opt back in)
+    '#ui > .mg-hud { pointer-events: none; }',
+    // real-player minigames: the game HUD stays usable; its info text / compass / chips make room for the round's top row
+    '#ui.mg-real #hud-info { display: none !important; } #ui.mg-real #compass, #ui.mg-real .help, #ui.mg-real .int-chip, #ui.mg-real #gp-top, #ui.mg-real #trav-combo { visibility: hidden !important; }',
+    '#ui.mg-real .hud-left { top: 66px; } #ui.mg-real .minimap-wrap { transform: translateY(60px); } #ui.mg-real.mg-nomap .minimap-wrap { visibility: hidden !important; }',
+    '#ui.mg-real .mg-top { max-width: 620px; margin: 0 auto; }',
+    '#ui.mg-real .mg-leave { right: auto; left: 50%; transform: translateX(-50%); top: calc(64px + env(safe-area-inset-top, 0px)); }',
+    '#ui.mg-real .mg-status { top: calc(104px + env(safe-area-inset-top, 0px)); padding: 0 12px; } #ui.mg-real .mg-clue { top: calc(132px + env(safe-area-inset-top, 0px)); } #ui.mg-real .mg-minimap { top: calc(112px + env(safe-area-inset-top, 0px)); }',
+    '@media (max-width: 700px) { #ui.mg-real .minimap-wrap { visibility: hidden !important; } #ui.mg-real .mg-leave { left: auto; right: 10px; transform: none; } #ui.mg-real .mg-clue { top: calc(150px + env(safe-area-inset-top, 0px)); } #ui.mg-real .mg-minimap { top: calc(150px + env(safe-area-inset-top, 0px)); } #ui.mg-real .mg-heat { bottom: calc(372px + env(safe-area-inset-bottom, 0px)); } #ui.mg-real .mg-controls { bottom: calc(300px + env(safe-area-inset-bottom, 0px)); } #ui.mg-real .mg-hint { display: none; } }',
+  ].join('\n');
   document.head.append(style);
 
   // ------------------------------------------------------------------ leaderboard RPC (mini:* frames)
@@ -207,7 +219,10 @@ export async function register(ctx: AppContext): Promise<void> {
     // rules / countdown / results cards are modal; camera minigames own the input for the whole round
     const want = !!cur && (camHeld || cur.session.state !== 'playing');
     if (want !== blocked) { blocked = want; game.blockInput(BLOCK, want); if (want) game.input.releaseLock(); }
-    game.ui.root.classList.toggle('mg-focus', !!cur && (!cur.real || camHeld));
+    const cl = game.ui.root.classList;
+    cl.toggle('mg-focus', !!cur && (!cur.real || camHeld));
+    cl.toggle('mg-real', !!cur && cur.real);
+    cl.toggle('mg-nomap', !!cur && cur.id === 'tunnel-dash'); // the dash's fog-of-war map is the only map of the round
   }
 
   /** The session ended (left from a card, abandoned, or cancelled): put free roam back exactly as it was. */
@@ -259,7 +274,7 @@ export async function register(ctx: AppContext): Promise<void> {
       if (t && pilot) {
         const dx = t[0] - p.x, dz = t[2] - p.z, dy = pilot.air ? t[1] - p.y : 0, d = Math.hypot(dx, dy, dz);
         if (d > 0.05) {
-          const k = Math.min(1, (pilot.speed * dt) / d);
+          const k = Math.min(1, (pilot.speed * Math.min(dt, 0.25)) / d); // the minigame clocks cap a frame at 0.25 s: keep the bot's speed honest at very low fps
           p.x += dx * k; p.z += dz * k; if (pilot.air) p.y += dy * k;
           moved = d * k;
           if (Math.hypot(dx, dz) > 0.2) ctl.yaw = Math.atan2(-dx, -dz);
@@ -490,6 +505,7 @@ export async function register(ctx: AppContext): Promise<void> {
     const c = cur;
     if (!c) return;
     const ses = c.session, playing = ses.state === 'playing';
+    if (!playing) { c.lastX = s.pos[0]; c.lastZ = s.pos[2]; }
     if (playing && c.real) {
       const sceneNow = game.scenes.current?.id ?? '';
       // a timed run does not survive a relocation (map teleport, bus, door): same rule as the server's
@@ -540,7 +556,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const t = pilot.target(), p = game.player.position;
       if (t) {
         const dx = t[0] - p.x, dz = t[2] - p.z, d = Math.hypot(dx, dz);
-        if (d > 0.05) { const k = Math.min(1, (pilot.speed * dt) / d); p.x += dx * k; p.z += dz * k; game.player.yaw = Math.atan2(-dx, -dz); s.pos[0] = p.x; s.pos[2] = p.z; game.player.avatar.group.position.copy(p); }
+        if (d > 0.05) { const k = Math.min(1, (pilot.speed * Math.min(dt, 0.25)) / d); p.x += dx * k; p.z += dz * k; game.player.yaw = Math.atan2(-dx, -dz); s.pos[0] = p.x; s.pos[2] = p.z; game.player.avatar.group.position.copy(p); }
       }
     } else if (pilot && game.player.mover !== pilotMover) game.player.mover = pilotMover;
     ses.update(dt);
@@ -722,7 +738,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const pilotFor = (c: Current, skill: number, speed?: number): Pilot | null => {
     if (c.id === 'swing-trial' && c.course) {
       const cps = c.course.checkpoints;
-      return { speed: speed ?? 12 + 14 * skill, air: true, target: () => { const d = c.session.debug() as { next?: number; finished?: boolean }; const cp = d.finished ? null : cps[Math.min(d.next ?? 0, cps.length - 1)]; return cp ? [cp.pos[0], cp.pos[1] - 0.5, cp.pos[2]] : null; } };
+      return { speed: speed ?? 12 + 14 * skill, air: true, target: () => { if (c.session.state !== 'playing') return null; const d = c.session.debug() as { next?: number; finished?: boolean }; const cp = d.finished ? null : cps[Math.min(d.next ?? 0, cps.length - 1)]; return cp ? [cp.pos[0], cp.pos[1] - 0.5, cp.pos[2]] : null; } };
     }
     if (c.id === 'scavenger-hunt') {
       const api = c.session.game as unknown as ScavengerApi;

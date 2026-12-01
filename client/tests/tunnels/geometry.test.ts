@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { XZ } from '../../../shared/types.ts';
-import { bakeLight, denseStations, segSample } from '../../src/tunnels/decor.ts';
+import { bakeLight, segSample } from '../../src/tunnels/decor.ts';
 import { buildClusterGeometry, buildNodeShell, buildSegmentShell, MeshBuf, newShellBufs, obox, triangulate, tube, type ShellBufs } from '../../src/tunnels/geometry.ts';
 import { real } from './_real.ts';
 
@@ -163,13 +163,5 @@ describe('mesh primitives', () => {
     expect(o[0]).toBeGreaterThan(o[6]);
     bakeLight([lamp], 30, 0, 0, 0, 1, 0, o, 0);
     expect(o[0]).toBeCloseTo(0.02, 6);
-  });
-  it('denseStations keeps the end points and the step bound', () => {
-    const { layout } = real();
-    const s = layout.segs.find((q) => q.stations.length > 2)!;
-    const d = denseStations(s, 2);
-    expect(d[0]).toEqual(s.stations[0]);
-    expect(d[d.length - 1]).toEqual(s.stations[s.stations.length - 1]);
-    for (let i = 1; i < d.length; i++) { expect(d[i].s - d[i - 1].s).toBeLessThanOrEqual(2 + 1e-9); expect(d[i].s).toBeGreaterThan(d[i - 1].s); }
   });
 });

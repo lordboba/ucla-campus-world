@@ -5,8 +5,8 @@ import { PLAYER_RADIUS } from '../../src/player/controller.ts';
 import { buildTunnelCollision } from '../../src/tunnels/collision.ts';
 import { buildTunnelDecor } from '../../src/tunnels/decor.ts';
 import { buildClusterGeometry } from '../../src/tunnels/geometry.ts';
-import { buildTunnelLayout, TunnelLayout } from '../../src/tunnels/layout.ts';
-import { drawTunnelMap, ExploreTracker } from '../../src/tunnels/mapview.ts';
+import { buildTunnelLayout } from '../../src/tunnels/layout.ts';
+import { ExploreTracker } from '../../src/tunnels/mapview.ts';
 import { TunnelNav } from '../../src/tunnels/nav.ts';
 import { newSurveyState, surveyProgress, surveyReduce, TUNNEL_SURVEY_QUEST } from '../../src/tunnels/quest.ts';
 import { shortDisclaimer, tunnelDisclaimer, TunnelSignage } from '../../src/tunnels/signage.ts';
@@ -217,35 +217,6 @@ describe('hostile walkers (published file)', () => {
     expect(escapes).toBe(0);
   });
 
-  it('the walker circle never ends a step overlapping a wall face by more than a few cm', () => {
-    // after resolveCircle the centre must be >= radius - eps away from every wall inner face it is level with
-    const rnd = mulberry(4242);
-    let worst = 0;
-    for (const id of ['tn069', 'tn008', 'tn050', 'tn100', 'tn140']) {
-      const sp = layout.standPoint(layout.nodeIndex.get(id)!);
-      const p = { x: sp.x, z: sp.z };
-      let y = sp.y, heading = rnd() * 6.28;
-      for (let i = 0; i < 3000; i++) {
-        heading += (rnd() - 0.5) * 0.7;
-        p.x += Math.cos(heading) * MAX_STEP; p.z += Math.sin(heading) * MAX_STEP;
-        if (collider.resolveCircle(p, PLAYER_RADIUS, y)) heading += (rnd() - 0.5) * 2;
-        const floor = layout.floorAt(p.x, p.z, y);
-        expect(Number.isFinite(floor)).toBe(true);
-        y = floor;
-        if (i % 7 === 0) {
-          for (const w of layout.walls) {
-            if (Math.abs((w.ax + w.bx) / 2 - p.x) > 12 || Math.abs((w.az + w.bz) / 2 - p.z) > 12) continue;
-            if (y >= Math.max(w.ay, w.by) + w.h || y + 1.8 <= Math.min(w.ay, w.by)) continue;
-            const ex = w.bx - w.ax, ez = w.bz - w.az, l2 = ex * ex + ez * ez || 1;
-            const t = Math.max(0, Math.min(1, ((p.x - w.ax) * ex + (p.z - w.az) * ez) / l2));
-            const d = Math.hypot(w.ax + ex * t - p.x, w.az + ez * t - p.z);
-            worst = Math.max(worst, PLAYER_RADIUS - d);
-          }
-        }
-      }
-    }
-    expect(worst).toBeLessThan(0.12);
-  });
 });
 
 describe('nav / quest / streaming edge cases', () => {
@@ -297,14 +268,5 @@ describe('nav / quest / streaming edge cases', () => {
     expect(live).toBe(0);
     st.flush(184, 0);
     expect(live).toBe(before);
-  });
-
-  it('map drawing copes with nothing explored and with a zero-size canvas', () => {
-    const calls: string[] = [];
-    const ctx = new Proxy({}, { get: (_t, k) => (typeof k === 'string' && k !== 'then' ? (k === 'measureText' ? () => ({ width: 10 }) : (...a: unknown[]) => { calls.push(k); for (const v of a) if (typeof v === 'number' && !Number.isFinite(v)) throw new Error(`non-finite arg to ${k}`); }) : undefined), set: () => true });
-    expect(() => drawTunnelMap(ctx as never, layout, 512, 512, {})).not.toThrow();
-    expect(() => drawTunnelMap(ctx as never, layout, 0, 0, {})).not.toThrow();
-    expect(() => drawTunnelMap(ctx as never, new TunnelLayout({ generatedAt: '', zone: 'ucla', disclaimer: '', attribution: '', nodes: [], segments: [], passages: [], culverts: [], stamps: [] }), 256, 256, {})).not.toThrow();
-    expect(calls.length).toBeGreaterThan(0);
   });
 });

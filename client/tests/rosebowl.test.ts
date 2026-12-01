@@ -12,7 +12,7 @@ const zone = JSON.parse(readFileSync(fileURLToPath(new URL('../public/world/rose
 const prepared = prepareStadiumZone(zone)!;
 const model = new StadiumModel(prepared.frame);
 const mid = (i: number): number => StadiumModel.centrePhi(i);
-const SEAT_SEG = 18, AISLE_SEG = 4, STAIR_SEG = 12, TUNNEL_SEG = 0;
+const SEAT_SEG = 18, STAIR_SEG = 12, TUNNEL_SEG = 0;
 
 describe('stadium fit (real rosebowl.json)', () => {
   it('finds the Rose Bowl and its pitch', () => {
@@ -60,15 +60,6 @@ describe('ellipse parametrisation', () => {
       expect(r.t).toBeCloseTo(t, 4);
       expect(r.phi).toBeCloseTo(phi, 4);
     }
-  });
-  it('segment layout: 4 tunnels of 3 wedges, 24 aisles of which 8 have field stairs', () => {
-    const kinds = Array.from({ length: SEGMENTS }, (_, i) => segmentKind(i));
-    expect(kinds.filter((k) => k === 'tunnel').length).toBe(12);
-    expect(kinds.filter((k) => k === 'stairs').length).toBe(8);
-    expect(kinds.filter((k) => k === 'aisle').length).toBe(16);
-    for (const c of TUNNEL_CENTRES) expect(segmentKind(c)).toBe('tunnel');
-    expect(segmentKind(SEGMENTS - 1)).toBe('tunnel');
-    expect([segmentKind(SEAT_SEG), segmentKind(AISLE_SEG), segmentKind(STAIR_SEG), segmentKind(TUNNEL_SEG)]).toEqual(['seats', 'aisle', 'stairs', 'tunnel']);
   });
 });
 

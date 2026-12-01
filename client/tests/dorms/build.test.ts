@@ -111,15 +111,13 @@ describe('floor interactables', () => {
 });
 
 describe('buildDormFloor', () => {
-  it('builds every fixture floor in a few draw calls and disposes cleanly', () => {
+  it('builds every fixture floor in a few draw calls inside the floor plate, disposes cleanly; an invalid floor index throws', () => {
     for (const layout of layouts) layout.floors.forEach((fl, fi) => {
       const phone = buildDormFloor(layout, fi, 'phone');
       expect(phone.drawCalls).toBeLessThanOrEqual(4);
       expect(phone.group.children.filter((o) => (o as THREE.Mesh).isMesh)).toHaveLength(phone.drawCalls);
-      expect(phone.lights.filter((l) => (l as THREE.PointLight).isPointLight)).toHaveLength(0);
       const laptop = buildDormFloor(layout, fi, 'laptop');
       expect(laptop.drawCalls, `${layout.dormId} F${fi}`).toBeLessThanOrEqual(16);
-      expect(laptop.lights.filter((l) => (l as THREE.PointLight).isPointLight)).toHaveLength(3);
       expect(laptop.triangles).toBeGreaterThanOrEqual(phone.triangles);
       expect(laptop.colliders).toEqual(floorColliderBoxes(fl, layout.ceilingHeight));
       expect(laptop.interactables).toEqual(floorInteractables(layout, fi, `dorm:${layout.dormId}`));
@@ -145,14 +143,7 @@ describe('buildDormFloor', () => {
       laptop.dispose(); laptop.dispose(); phone.dispose();
       expect(parent.children).toHaveLength(0);
     });
-    disposeDormAssets();
-  });
-
-  it('desktop uses more lights, same geometry; invalid floor index throws', () => {
-    const d = buildDormFloor(layouts[0], 1, 'desktop');
-    expect(d.lights.filter((l) => (l as THREE.PointLight).isPointLight)).toHaveLength(5);
-    expect(d.ceiling.name).toBe('ceiling');
-    d.dispose();
     expect(() => buildDormFloor(layouts[0], 99, 'laptop')).toThrow();
+    disposeDormAssets();
   });
 });

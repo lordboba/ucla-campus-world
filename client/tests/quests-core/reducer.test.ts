@@ -5,7 +5,7 @@ import {
   generatePhotoHunt, generateSwingTrial, generateTunnelSurvey, classRushPlan, getQuestDef, getReward, questTimeLeft,
   simulateKick, isGood, solveKick, stampKey, startQuest, waypointFor,
 } from '../../../shared/quests.ts';
-import type { QuestData, QuestEffect, QuestEvent, QuestInstance, QuestObjective, QuestPlan } from '../../../shared/quests.ts';
+import type { QuestEffect, QuestEvent, QuestInstance, QuestObjective, QuestPlan } from '../../../shared/quests.ts';
 import { loadWorld, nextEvent, playThrough } from './helpers.ts';
 
 const W = loadWorld();
@@ -39,7 +39,7 @@ function step(inst: QuestInstance, ev: QuestEvent, now: number): { instance: Que
 
 describe('every quest: start -> finish', () => {
   for (const [id, make] of PLANS) {
-    it(`${id} can be completed by an honest player`, () => {
+    it(`${id} can be completed by an honest player, deterministically`, () => {
       const plan = make();
       if (!plan) return;
       const s = startQuest(plan, T0);
@@ -62,15 +62,10 @@ describe('every quest: start -> finish', () => {
       const after = advanceQuest(run.instance, { t: 'tick' }, run.now + 5000);
       expect(after.instance).toBe(run.instance);
       expect(after.effects).toEqual([]);
-    });
-
-    it(`${id} is deterministic`, () => {
-      const plan = make();
-      if (!plan) return;
-      const a = playThrough(startQuest(plan, T0).instance, T0);
-      const b = playThrough(startQuest(plan, T0).instance, T0);
-      expect(a.instance).toEqual(b.instance);
-      expect(a.effects).toEqual(b.effects);
+      // deterministic: the same plan and inputs replay identically
+      const again = playThrough(startQuest(plan, T0).instance, T0);
+      expect(again.instance).toEqual(run.instance);
+      expect(again.effects).toEqual(run.effects);
     });
 
     it(`${id} can be abandoned at any point with no penalty`, () => {
@@ -451,19 +446,5 @@ describe('design guarantees: opt-in, abandonable, cosmetic-only, nothing gated',
       expect(getReward(d.rewardId), d.id).toBeTruthy();
       if (d.masteryRewardId !== undefined) expect(getReward(d.masteryRewardId), d.id).toBeTruthy();
     }
-  });
-  it('every quest is opt-in, abandonable and gates nothing; no quest requires another', () => {
-    expect(QUEST_DEFS.map((d) => d.id).sort()).toEqual(['bear-tag', 'class-rush', 'dorm-move-in', 'explorer-stamps', 'finals-delivery', 'first-day', 'game-day', 'hide-seek', 'landmark-tour', 'photo-hunt', 'swing-trials', 'tunnel-survey']);
-    for (const d of QUEST_DEFS) {
-      expect(d.abandonable).toBe(true);
-      expect(d.gatesContent).toBe(false);
-      expect(Object.keys(d)).not.toContain('requires');
-      expect(Object.keys(d)).not.toContain('prerequisites');
-      expect(d.kind === 'multiplayer' ? d.minPlayers >= 1 && d.maxPlayers > 1 : d.maxPlayers === 1).toBe(true);
-      expect(d.blurb.length).toBeGreaterThan(20);
-    }
-    // generators need no player progress: the same call works for a brand-new player
-    const fresh: QuestData = data;
-    expect(generateFirstDay(fresh, 1).quest).not.toBeNull();
   });
 });

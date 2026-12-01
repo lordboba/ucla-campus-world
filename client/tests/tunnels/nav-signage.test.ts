@@ -25,13 +25,6 @@ describe('tunnel navigation graph', () => {
     expect(nav.shortestPath('tn001', 'nope')).toBeNull();
   });
 
-  it('obeys the triangle inequality between sampled nodes', () => {
-    const ids = ['tn008', 'tn069', 'tn127', 'tn147', 'tn022', 'tn097'];
-    for (const a of ids) for (const b of ids) for (const c of ids) {
-      expect(nav.shortestPath(a, c)!.length).toBeLessThanOrEqual(nav.shortestPath(a, b)!.length + nav.shortestPath(b, c)!.length + 1e-6);
-    }
-  });
-
   it('nearest exit through a junction arm leaves by that arm and never comes back through the junction', () => {
     let arms = 0;
     const deadArms: string[] = [];

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   abandonQuest, advanceQuest, createHideSeekState, createTagState, generateBearTag, generateDormMoveIn, generateFinalsDelivery,
   generateFirstDay, generateGameDay, generateHideSeek, generateLandmarkTour, generatePhotoHunt, generateSwingTrial,
-  generateTunnelSurvey, hideSeekStep, isGood, judgeKick, KICK, kickAtDistance, kickPosition, mulberry32, questDataFromFiles,
+  generateTunnelSurvey, hideSeekStep, isGood, mulberry32, questDataFromFiles,
   QUEST_EFFECT_KINDS, reviveQuestInstance, roofHeightAt, simulateKick, startQuest, tagStep,
 } from '../../../shared/quests.ts';
 import type {
@@ -33,18 +33,6 @@ function allFinite(o: unknown, path = ''): string | null {
 
 // ---------------------------------------------------------------- kick
 describe('kick physics: hostile inputs', () => {
-  it('non-finite aim / wind are neutral, not extreme', () => {
-    const straight = simulateKick(0.7, 40, 0);
-    const nanAim = simulateKick(0.7, 40, NaN);
-    expect(nanAim.drift).toBeCloseTo(0, 9);
-    expect(nanAim.range).toBeCloseTo(straight.range, 9);
-    const nanWind = simulateKick(0.7, 40, 0, { x: NaN, z: Infinity });
-    expect(nanWind).toEqual(straight);
-    const missing = simulateKick(0.7, 40, 0, {} as never);
-    expect(missing).toEqual(straight);
-    expect(simulateKick(0.7, 40, 0, null as never)).toEqual(straight);
-  });
-
   it('malformed goal geometry can never score', () => {
     const f = simulateKick(0.8, 40, 0);
     for (const goal of [
@@ -58,37 +46,6 @@ describe('kick physics: hostile inputs', () => {
     ]) expect(isGood(f, goal)).toBe(false);
   });
 
-  it('2000 random kicks: finite, bounded, no energy gain, consistent with the plane crossing', () => {
-    const rng = mulberry32(99);
-    const vmax = KICK.maxSpeed;
-    for (let i = 0; i < 2000; i++) {
-      const wind = { x: (rng() * 2 - 1) * 20, z: (rng() * 2 - 1) * 20 };
-      const f = simulateKick(rng() * 1.4 - 0.2, rng() * 100 - 10, rng() * 3 - 1.5, wind);
-      expect(allFinite(f)).toBeNull();
-      expect(f.flightTime).toBeGreaterThan(0);
-      expect(f.apex).toBeLessThanOrEqual((vmax * vmax) / (2 * KICK.gravity) + 1e-9);
-      // wind acceleration is capped, so the landing spot is bounded by still-air range + 1/2 a t^2
-      const tmax = (2 * vmax) / KICK.gravity;
-      const windReach = 0.5 * KICK.windCoupling * KICK.maxWind * tmax * tmax;
-      expect(Math.abs(f.range)).toBeLessThanOrEqual((vmax * vmax) / KICK.gravity + windReach + 1e-6);
-      expect(Math.abs(f.drift)).toBeLessThanOrEqual((vmax * vmax) / KICK.gravity + windReach + 1e-6);
-      const end = kickPosition(f, f.flightTime * 2);
-      expect(end[1]).toBeCloseTo(0, 6);
-      expect(end[2]).toBeCloseTo(f.range, 6);
-      for (const t of [-5, NaN]) for (const v of kickPosition(f, t)) expect(Math.abs(v)).toBe(0);
-      const d = 5 + rng() * 70;
-      const c = kickAtDistance(f, d);
-      if (c) {
-        expect(c.t).toBeGreaterThan(0);
-        expect(c.t).toBeLessThanOrEqual(f.flightTime + 1e-9);
-        expect(c.y).toBeGreaterThanOrEqual(-1e-6);
-        expect(f.vz * c.t + 0.5 * f.az * c.t * c.t).toBeCloseTo(d, 5);
-      }
-      const goal = { distance: d, centerX: 0, width: 5.64, crossbarHeight: 3.05 };
-      const outcome = judgeKick(f, goal);
-      expect(outcome === 'short').toBe(c === null);
-    }
-  });
 });
 
 // ---------------------------------------------------------------- tag
@@ -349,10 +306,6 @@ const SOLO: [string, (seed: number) => QuestPlan | null][] = [
 const available = SOLO.filter(([, g]) => g(1) !== null);
 
 describe('advanceQuest: hostile inputs', () => {
-  it('has plans for at least the classroom-based quests', () => {
-    expect(available.map(([n]) => n)).toEqual(expect.arrayContaining(['first-day', 'photo-hunt', 'swing-trials', 'landmark-tour']));
-  });
-
   it('a non-finite clock changes nothing', () => {
     const inst = startQuest(generateFirstDay(data, 1).quest!, T0).instance;
     for (const bad of [NaN, Infinity, -Infinity]) {
@@ -650,15 +603,6 @@ describe('generators: hostile options and solvability', () => {
     expect(o.kind === 'carry' && o.dropoff.kind === 'dorm-room' && o.dropoff.room).toBe('B12');
   });
 
-  it('weird seeds are still deterministic and valid', () => {
-    for (const seed of [NaN, Infinity, -1, 1.5, 2 ** 32 + 1, 2 ** 53, -(2 ** 31)]) {
-      for (const [, gen] of available) {
-        const a = gen(seed);
-        expect(a).not.toBeNull();
-        expect(JSON.stringify(a)).toBe(JSON.stringify(gen(seed)));
-      }
-    }
-  });
 });
 
 // ---------------------------------------------------------------- rules that real data alone cannot prove

@@ -39,6 +39,8 @@ describe('kick physics', () => {
     expect(simulateKick(0.5, 500, 9)).toEqual(simulateKick(0.5, KICK.maxAngle, 1));
     expect(simulateKick(0.5, 45, 0, { x: 999, z: -999 })).toEqual(simulateKick(0.5, 45, 0, { x: KICK.maxWind, z: -KICK.maxWind }));
     for (const v of Object.values(simulateKick(NaN, NaN, NaN, { x: NaN, z: NaN }))) expect(Number.isFinite(v)).toBe(true);
+    // non-finite aim / wind (or no wind object at all) are neutral, not extreme
+    for (const w of [{ x: NaN, z: Infinity }, {} as never, null as never]) expect(simulateKick(0.7, 40, NaN, w)).toEqual(simulateKick(0.7, 40, 0));
   });
   it('aim and crosswind move the ball sideways symmetrically', () => {
     expect(simulateKick(0.7, 40, 0.5).drift).toBeGreaterThan(0);

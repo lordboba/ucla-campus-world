@@ -4,7 +4,8 @@
 // for a building of the zone; these are placed here from the table in landmarks/glbSites.ts (offset, base height,
 // terrain cut-outs), with the exterior layer's own loader (world/landmarks.ts loadLandmarkModel). Nothing authored
 // is changed: models, manifests and the terrain files are used as they are.
-// Per site: model in the scene (loaded after the first frames; removed when the "Landmark models" setting is off),
+// Per site: model in the scene (fetched when the camera comes within 260-600 m — 40 % of the draw distance — and
+// freed 150 m further out; removed when the "Landmark models" setting is off),
 // manifest solids -> ZoneWorld.solids (switched off in place while the model is not shown), manifest ramps ->
 // ZoneWorld.surfaces (Janss Steps, the fountain basin), terrain cut-outs (the fountain basin and its well: a
 // discard in the terrain material, patched at run time), water materials (ucla_water / ucla_foam / ucla_waterfall:
@@ -51,11 +52,21 @@ interface Placed {
   group: THREE.Group | null; loading: boolean; failed: boolean;
   triangles: number; meshes: number; textures: number;
   water: Water[];
+  /** Centre and radius of what the manifest places (zone coordinates), for the load distance. */
+  center: [number, number]; radius: number;
 }
+
+/**
+ * Models are fetched when the camera comes within loadDistance() of them and freed again 150 m further out: the four
+ * models hold about 200 MB of textures between them (the sculpture garden alone 110 MB), far too much to keep for a
+ * statue 600 m away. Collision and walkable surfaces do not depend on the model being loaded.
+ */
+const loadDistance = (drawDistance: number): number => Math.min(600, Math.max(260, drawDistance * 0.4));
+const UNLOAD_EXTRA = 150;
 
 export interface SiteLandmarksService {
   /** Free-standing GLB landmarks of a zone: { slug, landmarkId, shown, loaded, baseY }. */
-  sites(zone?: ZoneId): ReadonlyArray<{ slug: string; landmarkId: string; name: string; shown: boolean; loaded: boolean; baseY: number; offset: [number, number] }>;
+  sites(zone?: ZoneId): ReadonlyArray<{ slug: string; landmarkId: string; name: string; shown: boolean; loaded: boolean; baseY: number; offset: [number, number]; center: [number, number]; radius: number }>;
   /** Where a new player appears and what they look at (zone coordinates), for the intro shot. */
   spawnView(zone: ZoneId): { spawn: [number, number]; lookAt: [number, number]; yaw: number } | null;
 }
@@ -234,13 +245,16 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
     disposeModel(p.group);
     p.group = null; p.water = [];
   };
+  const camPos = new THREE.Vector3();
+  /** Distance from the camera to the edge of a site. */
+  const distanceTo = (p: Placed): number => { game.camera.getWorldPosition(camPos); return Math.hypot(camPos.x - p.center[0], camPos.z - p.center[1]) - p.radius; };
   const load = (p: Placed): void => {
     if (p.group || p.loading || !shown(p)) return;
     p.loading = true;
     loadLandmarkModel(p.lm, worldQuality(game.perf.settings).anisotropy).then((group) => {
       p.loading = false;
       const scene = game.exterior(p.zone);
-      if (!scene || !shown(p) || p.group) { disposeModel(group); return; }
+      if (!scene || !shown(p) || p.group || distanceTo(p) > loadDistance(worldQuality(game.perf.settings).drawDistance) + UNLOAD_EXTRA) { disposeModel(group); return; }
       group.name = `landmark:${p.site.slug}`;
       group.position.set(p.site.offset[0], p.baseY, p.site.offset[1]);
       group.updateMatrix();
@@ -280,9 +294,17 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
       if (!site || !lm) continue;
       const baseY = siteBaseY(site, world.terrainAt);
       const solids: WorldSolid[] = siteSolids(m, site, baseY).map((s) => ({ ring: s.ring, holes: s.holes, bottom: s.bottom, top: s.top }));
+      let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+      const grow = (ax: number, bx: number, az: number, bz: number): void => { x0 = Math.min(x0, ax); x1 = Math.max(x1, bx); z0 = Math.min(z0, az); z1 = Math.max(z1, bz); };
+      for (const s of solids) for (const q of s.ring) grow(q[0], q[0], q[1], q[1]);
+      for (const r of m.ramps) grow(r.x0 + site.offset[0], r.x1 + site.offset[0], r.z0 + site.offset[1], r.z1 + site.offset[1]);
+      for (const h of site.holes ?? []) grow(h.center[0] - h.radius, h.center[0] + h.radius, h.center[1] - h.radius, h.center[1] + h.radius);
+      if (site.covers) grow(site.covers[0], site.covers[1], site.covers[2], site.covers[3]);
+      if (!Number.isFinite(x0)) { const sp = world.zone.spawn; grow(sp[0], sp[0], sp[1], sp[1]); }
       list.push({
         site, manifest: m, lm, zone, baseY, solids, heights: solids.map((s) => [s.bottom, s.top] as [number, number]),
         surface: siteSurface(m, site, baseY), group: null, loading: false, failed: false, triangles: 0, meshes: 0, textures: 0, water: [],
+        center: [(x0 + x1) / 2, (z0 + z1) / 2], radius: Math.hypot(x1 - x0, z1 - z0) / 2,
       });
     }
     placed.set(zone, list);
@@ -323,7 +345,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   });
 
   // models are fetched after the zone has drawn a few frames (like the exterior layer's own landmark models)
-  let frames = 0, time = 0;
+  let frames = 0, time = 0, lodAcc = 1;
   game.addSystem((dt) => {
     const ext = game.exterior();
     if (!ext || game.scenes.current !== ext) { frames = 0; return; }
@@ -331,14 +353,20 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
     if (!list?.length) return;
     if (frames < 4) { frames++; return; }
     time = (time + dt) % 3600;
-    for (const p of list) {
-      if (!p.group) { load(p); continue; }
-      if (!p.water.length) continue;
-      const c = p.lm.center, pos = game.state.pos;
-      // water only moves when somebody is near enough to see it
-      const b = p.site.flowTo ?? (p.site.covers ? [(p.site.covers[0] + p.site.covers[1]) / 2, (p.site.covers[2] + p.site.covers[3]) / 2] : c ?? [pos[0], pos[2]]);
-      if (Math.hypot(pos[0] - b[0], pos[2] - b[1]) < 220) animate(p, dt, time);
+    lodAcc += dt;
+    if (lodAcc >= 0.5) {
+      lodAcc = 0;
+      const reach = loadDistance(worldQuality(game.perf.settings).drawDistance);
+      let changed = false;
+      for (const p of list) {
+        const d = distanceTo(p);
+        if (!p.group) { if (d < reach) load(p); }
+        else if (d > reach + UNLOAD_EXTRA) { unload(p); changed = true; }
+      }
+      if (changed) syncHoles(game.state.zone);
     }
+    // water only moves when somebody is near enough to see it
+    for (const p of list) if (p.group && p.water.length && distanceTo(p) < 220) animate(p, dt, time);
   });
 
   // ------------------------------------------------------------------ sculpture plaques (info card on E)
@@ -391,7 +419,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   });
 
   const service: SiteLandmarksService = {
-    sites: (zone = game.state.zone) => (placed.get(zone) ?? []).map((p) => ({ slug: p.site.slug, landmarkId: p.site.landmarkId, name: p.manifest.name, shown: shown(p), loaded: !!p.group, baseY: p.baseY, offset: [p.site.offset[0], p.site.offset[1]] as [number, number] })),
+    sites: (zone = game.state.zone) => (placed.get(zone) ?? []).map((p) => ({ slug: p.site.slug, landmarkId: p.site.landmarkId, name: p.manifest.name, shown: shown(p), loaded: !!p.group, baseY: p.baseY, offset: [p.site.offset[0], p.site.offset[1]] as [number, number], center: p.center, radius: p.radius })),
     spawnView,
   };
   ctx.services.set('siteLandmarks', service);

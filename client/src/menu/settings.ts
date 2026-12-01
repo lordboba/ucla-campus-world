@@ -30,22 +30,6 @@ export function sanitizeSettings(raw: unknown): Settings {
   };
 }
 
-/** Highest pixel ratio the renderer may use for a quality level. */
-export function qualityMaxRatio(q: Quality, devicePixelRatio: number): number {
-  const dpr = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? devicePixelRatio : 1;
-  if (q === 'low') return Math.min(dpr, 0.6);
-  if (q === 'medium') return Math.min(dpr, 1);
-  return Math.min(dpr, 2);
-}
-
-/** Fog range + camera far plane for a draw distance (1700 m reproduces the built-in 350 / 1700 / 2100). */
-export function viewRange(drawDistance: number): { fogNear: number; fogFar: number; cameraFar: number; skyScale: number } {
-  const d = Math.min(DRAW_RANGE.max, Math.max(DRAW_RANGE.min, drawDistance));
-  const cameraFar = d + 400;
-  // the sky dome (radius 1000, centred on the camera) must stay inside the far plane
-  return { fogNear: Math.round(d * (350 / 1700)), fogFar: d, cameraFar, skyScale: Math.min(1, (cameraFar * 0.9) / 1000) };
-}
-
 export interface KeyValueStore { getItem(key: string): string | null; setItem(key: string, value: string): void; }
 
 export class SettingsStore {

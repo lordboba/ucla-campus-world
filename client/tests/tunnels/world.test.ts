@@ -177,6 +177,11 @@ describe('survey quest + map', () => {
     p = surveyProgress(TUNNEL_SURVEY_QUEST, s, realFile.stamps.length);
     expect(p.complete).toBe(true); expect(p.mastered).toBe(true);
     expect(p.steps.map((x) => x.progress <= x.target)).toEqual([true, true, true]);
+    // a later, shorter traverse never lowers the best one
+    const best = s.bestTraverse;
+    s = surveyReduce(surveyReduce(s, { t: 'enter', nodeId: 'tn037' }, nav), { t: 'exit', nodeId: 'tn058' }, nav);
+    expect(nav.shortestPath('tn037', 'tn058')!.length).toBeLessThan(best);
+    expect(s.bestTraverse).toBe(best);
   });
 
   it('tracks exploration and draws only explored tunnels on the survey map', () => {

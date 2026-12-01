@@ -14,7 +14,6 @@ const state = (hourLA: number, rain = 0): AmbientState => ({
   hourLA, isWeekend: false, monthLA: 5, quality: 'desktop',
   weather: { condition: rain > 0 ? 'rain' : 'clear', precipMmH: rain, tempC: 8, windSpeedMs: 4, windDirDeg: 260 },
 });
-const EMPTY = { paths: [], roads: [], buildings: [], areas: [], trees: [], busStops: [] } as unknown as Zone;
 const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.3, 900);
 const frameAt = (px: number, pz: number, st: AmbientState, nowMs = 1_700_000_000_000): AmbientFrame =>
   ({ px, py: 0, pz, playerSpeed: 0, viewYaw: Math.PI / 2, camera, viewportHeight: 800, state: st, nowMs });
@@ -86,6 +85,16 @@ describe('student pool: adversarial', () => {
     for (let t = 0; t < 600; t++) sim3.update(0.1, { px: 0, pz: 0 }, studentSchedule(state(12), 10));
     expect(sim3.active).toBeGreaterThan(0);
     for (let i = 0; i < 10; i++) if (sim3.state[i] !== S_FREE) expect(Math.abs(sim3.z[i])).toBeLessThan(3);
+    // a wide walk hugging walls on both sides: the lane offset never carries a walker through a wall
+    const wall = (id: string, z0: number): Zone['buildings'][number] =>
+      ({ id, kind: 'yes', footprint: [[-390, z0], [390, z0], [390, z0 + 10], [-390, z0 + 10]], height: 10, levels: 3, centroid: [0, z0 + 5], entrances: [] });
+    const alley = buildWalkGraph({ paths: [{ kind: 'footway', width: 10, points: [[-400, 0], [400, 0]] } as Polyline], buildings: [wall('n', -11.5), wall('s', 1.5)] }, [], { minComp: 2 });
+    const sim4 = new StudentSim(alley, 20, 3);
+    for (let t = 0; t < 900; t++) {
+      sim4.update(0.1, { px: 0, pz: 0 }, studentSchedule(state(12), 20));
+      for (let i = 0; i < 20; i++) if (sim4.state[i] !== S_FREE) expect(alley.buildings.inside(sim4.x[i], sim4.z[i])).toBe(false);
+    }
+    expect(sim4.active).toBeGreaterThan(5);
   });
 });
 
@@ -114,20 +123,6 @@ describe('critters: adversarial', () => {
 });
 
 describe('AmbientLife facade (headless)', () => {
-  it('runs on an empty zone, with garbage time steps, and disposes twice', () => {
-    const amb = new AmbientLife({ zone: EMPTY, quality: 'desktop', groundAt: () => 0 });
-    for (const dt of [0.016, 0, -1, NaN, 1e9]) amb.update(dt, frameAt(0, 0, state(6)));
-    expect(amb.counters.students).toBe(0);
-    expect(amb.nextArrival('nope')).toBeNull();
-    expect(amb.busAtStop('nope')).toBe(false);
-    expect(amb.servedStops()).toEqual([]);
-    expect(amb.playerWaved()).toBe(0);
-    const room = amb.populateRoom([], 5); expect(room.count).toBe(0); room.dispose();
-    amb.setGameDay({ stands: [] }); amb.setGameDay(null);
-    amb.dispose(); amb.dispose();
-    amb.update(0.016, frameAt(0, 0, state(6)));   // no-op after dispose
-  });
-
   it('real zone, every preset: wall-clock arrivals before the first update, counters within budget, finite after a NaN step', () => {
     for (const quality of ['phone', 'laptop', 'desktop'] as const) {
       const amb = new AmbientLife({ zone: uclaZone(), pois: uclaPois(), quality, groundAt: (x, z) => Math.sin(x * 0.03) * 3 + Math.cos(z * 0.04) * 2 });

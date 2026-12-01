@@ -7,9 +7,10 @@
 //           board snippet), left -> free roam restored; abandoned mid-run -> restored; best persisted across a reload
 //   multi   two contexts: A finishes a time trial and a tunnel dash -> B sees A on the boards and races A's ghost;
 //           a run with a teleport is cancelled; point boards
+//   input   real mouse / keyboard / touch (no bots): drag and Space shoot, Esc leaves, WASD + H in a hunt, Menu > Leave activity
 //   phone   390x844 touch viewport: the board section and every minigame HUD stay inside the screen
 // Screenshots go to client/.shots/minigames-intro/. The sky is pinned to noon with the TEST-ONLY hook.
-//   BASE=http://127.0.0.1:5437 NODE_PATH=/opt/node-tools/node_modules node e2e/minigames.cjs [board|ft|derby|fg|trial|hunt|dash|multi|phone ...]
+//   BASE=http://127.0.0.1:5437 NODE_PATH=/opt/node-tools/node_modules node e2e/minigames.cjs [board|ft|derby|fg|trial|hunt|dash|input|multi|phone ...]
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -151,6 +152,54 @@ const SPEED = { trial: 26, hunt: 40, dash: 11 };
   }
 
   for (const key of ['ft', 'derby', 'fg', 'trial', 'hunt', 'dash']) if (want(key)) await activity(key);
+
+  // =====================================================================================================
+  if (want('input')) {
+    // real devices, no bots: mouse drag + keyboard on the desktop page, taps on the phone page
+    const a = await open('Alice', '#e4572e');
+    await a.evaluate(() => window.__game.minigames.start('free-throw', { skipIntro: true }));
+    await waitFor(async () => (await ms(a)).state === 'playing', 30000);
+    const shots0 = (await ms(a)).debug.shots;
+    await a.mouse.move(640, 300); await a.mouse.down(); await a.mouse.move(640, 380, { steps: 4 }); await a.mouse.move(640, 470, { steps: 4 }); await a.mouse.up();
+    check('input: a mouse drag on the canvas shoots a free throw', await waitFor(async () => (await ms(a)).debug.shots > shots0, 8000), (await ms(a)).debug);
+    await sleep(1500);
+    const shots1 = (await ms(a)).debug.shots;
+    await a.keyboard.down('Space'); await sleep(700); await a.keyboard.up('Space');
+    check('input: holding and releasing Space shoots', await waitFor(async () => (await ms(a)).debug.shots > shots1, 8000), (await ms(a)).debug);
+    check('input: the game input stays held during a camera minigame', (await gs(a)).inputEnabled === false);
+    await a.keyboard.press('Escape');
+    await sleep(500);
+    check('input: Esc leaves a camera minigame', (await restored(a)).ok && (await a.evaluate(() => document.getElementById('menu').classList.contains('hidden'))), (await restored(a)).st);
+    // real-player round: the avatar walks with the real keys under the minigame HUD; Esc opens the menu, which has the Leave button
+    await a.evaluate(() => window.__game.minigames.start('scavenger-hunt', { skipIntro: true }));
+    await waitFor(async () => (await ms(a)).state === 'playing', 30000);
+    const p0 = (await gs(a)).position;
+    await a.keyboard.down('KeyW'); await sleep(2500); await a.keyboard.up('KeyW');
+    const p1 = (await gs(a)).position;
+    check('input: WASD moves the real avatar during a hunt', Math.hypot(p1.x - p0.x, p1.z - p0.z) > 2 && (await gs(a)).inputEnabled, { p0, p1 });
+    await a.keyboard.press('KeyH');
+    check('input: H asks for a hint (hint ladder)', await waitFor(async () => (await ms(a)).debug.hintLevel === 1, 5000), (await ms(a)).debug);
+    await a.keyboard.press('Escape');
+    await sleep(400);
+    const leaveBtn = await a.evaluate(() => { const b = document.getElementById('menu-leave-activity'); const open = !document.getElementById('menu').classList.contains('hidden'); return { open, shown: !!b && b.style.display !== 'none', text: b && b.textContent }; });
+    check('input: Esc opens the menu with "Leave activity" during a real-player round', leaveBtn.open && leaveBtn.shown && /Leave activity/.test(leaveBtn.text), leaveBtn);
+    await a.click('#menu-leave-activity');
+    await sleep(500);
+    check('input: Menu > Leave activity restores free roam', (await restored(a)).ok, (await restored(a)).st);
+    await a.context().close();
+    const p = await open('Pat', '#17bebb', PHONE);
+    await p.evaluate(() => window.__game.minigames.start('field-goal', { skipIntro: true }));
+    await waitFor(async () => (await ms(p)).state === 'playing' && (await ms(p)).debug.phase === 'aim', 60000);
+    const kick = await p.evaluate(() => { const b = [...document.querySelectorAll('.mg-btn')].find((x) => /KICK/.test(x.textContent)); const r = b.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; });
+    await p.touchscreen.tap(kick[0], kick[1]);
+    check('input (touch): tapping KICK starts the power meter', await waitFor(async () => (await ms(p)).debug.phase !== 'aim', 6000), (await ms(p)).debug);
+    await p.touchscreen.tap(195, 420);
+    await sleep(400);
+    await p.touchscreen.tap(195, 420);
+    check('input (touch): taps on the view stop the meters and the ball is kicked', await waitFor(async () => { const d = (await ms(p)).debug; return d.phase === 'flight' || d.phase === 'result' || d.index >= 1; }, 10000), (await ms(p)).debug);
+    await p.evaluate(() => window.__game.minigames.abandon());
+    await p.context().close();
+  }
 
   // =====================================================================================================
   if (want('multi')) {

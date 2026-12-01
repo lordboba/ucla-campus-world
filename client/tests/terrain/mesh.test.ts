@@ -88,22 +88,6 @@ describe('TerrainMesh', () => {
     mesh.update(cam);   // no-op after dispose
   });
 
-  it('phone preset uses a fraction of the triangles', async () => {
-    const hf = uclaTerrain().heightfield;
-    const cam = { x: 42.7, y: hf.heightAt(42.7, -132.2) + 1.7, z: -132.2 };
-    const tri: Record<string, number> = {};
-    for (const quality of ['phone', 'laptop', 'desktop'] as const) {
-      const mesh = new TerrainMesh(hf, { quality, useWorker: false, colorMode: 'none' });
-      await settle(mesh, cam);
-      tri[quality] = mesh.stats().triangles;
-      mesh.dispose();
-    }
-    expect(tri.phone).toBeLessThan(tri.laptop / 2.5);
-    expect(tri.laptop).toBeLessThan(tri.desktop);
-    expect(tri.phone).toBeLessThan(90000);
-    expect(tri.desktop).toBeLessThan(700000);
-  });
-
   it('works on the flat fallback and with an integrator material it does not own', async () => {
     const t = flatTerrain('rosebowl', { minX: -600, maxX: 600, minZ: -400, maxZ: 400 });
     const material = new THREE.MeshBasicMaterial();

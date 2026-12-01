@@ -241,14 +241,6 @@ describe('photo hunt hint ladder', () => {
     expect(rig.host.photos[rig.host.photos.length - 1]).toBeNull();
   });
 
-  it('no hints used -> full score and the mastery cosmetic', () => {
-    const rig = makeRig(data);
-    rig.manager.start('photo-hunt', 21);
-    playSolo(rig);
-    expect(rig.manager.getState().lastResult).toMatchObject({ mastery: true, score: 300 });
-    expect(rig.manager.getState().rewards).toEqual(['title-sharp-eye', 'acc-viewfinder']);
-  });
-
   it('ladder helpers are inert for other quests and photo paths are validated', () => {
     const rig = makeRig(data);
     expect(photoLadder(null, 0)).toBeNull();

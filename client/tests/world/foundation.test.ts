@@ -57,8 +57,8 @@ describe('building seats on terrain (world/seats.ts)', () => {
 
 describe('test-only sky clock (app/features/sky.ts namedTime)', () => {
   const lat = 34.0689, lon = -118.4452;
-  for (const iso of ['2026-06-21T20:00:00Z', '2026-11-30T22:00:00Z', '2026-12-21T09:00:00Z']) {
-    it(`named moments follow the real ephemeris on ${iso.slice(0, 10)}`, () => {
+  it('named moments follow the real ephemeris (summer solstice, late autumn, winter solstice)', () => {
+    for (const iso of ['2026-06-21T20:00:00Z', '2026-11-30T22:00:00Z', '2026-12-21T09:00:00Z']) {
       const ref = Date.parse(iso);
       const ev = sunEvents(ref, lat, lon);
       const noon = namedTime('noon', ref, lat, lon), dusk = namedTime('dusk', ref, lat, lon), dawn = namedTime('dawn', ref, lat, lon), night = namedTime('night', ref, lat, lon);
@@ -71,6 +71,6 @@ describe('test-only sky clock (app/features/sky.ts namedTime)', () => {
       expect(sunPosition(dawn, lat, lon).elevation).toBeLessThan(8);
       expect(sunPosition(night, lat, lon).elevation).toBeLessThan(-18);
       expect(sunPosition(noon, lat, lon).elevation).toBeGreaterThan(30);
-    });
-  }
+    }
+  });
 });
