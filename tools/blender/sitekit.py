@@ -246,15 +246,14 @@ def _noise_tex(base, var, cells=24, seed=0, size=256, streak=None):
     return make
 
 
-def _pebbles(seed=31, size=512, tile=1.2):
+def _pebbles(seed=31, size=512, tile=1.2, tones=None, n=140, rmin=0.05, rvar=0.05):
     """River-stone bed: packed rounded stones of mixed greys and tans, dark wet gaps."""
     def make():
         r = np.random.default_rng(seed)
         U, V = textures.uv_grid(size, size, tile, tile)
         best = np.full((size, size), 9.0); second = np.full((size, size), 9.0); idx = np.zeros((size, size), int)
-        n = 140
         pts = r.random((n, 2)) * tile
-        rad = 0.05 + 0.05 * r.random(n)
+        rad = rmin + rvar * r.random(n)
         for k in range(n):
             for ox in (-tile, 0, tile):
                 for oy in (-tile, 0, tile):
@@ -263,9 +262,9 @@ def _pebbles(seed=31, size=512, tile=1.2):
                     second = np.where(closer, best, np.minimum(second, d))
                     idx = np.where(closer, k, idx)
                     best = np.where(closer, d, best)
-        tones = np.array([(0.55, 0.52, 0.47), (0.42, 0.40, 0.37), (0.63, 0.57, 0.48), (0.35, 0.33, 0.31),
+        tn = np.array(tones) if tones is not None else np.array([(0.55, 0.52, 0.47), (0.42, 0.40, 0.37), (0.63, 0.57, 0.48), (0.35, 0.33, 0.31),
                           (0.52, 0.45, 0.38), (0.66, 0.63, 0.58), (0.47, 0.39, 0.33)])
-        col = tones[r.integers(0, len(tones), n)][idx]
+        col = tn[r.integers(0, len(tn), n)][idx]
         dome = np.clip(1.0 - best ** 2, 0, 1)
         gap = np.clip((second - best) * 3.0, 0, 1)
         hgt = np.sqrt(dome) * gap
@@ -288,7 +287,7 @@ def _lawn(seed=41, size=512):
 def _water(seed=51, size=256):
     def make():
         n = textures.vnoise(size, size, 16, 16, 4, seed)
-        col = np.array((0.16, 0.24, 0.26))[None, None, :] * (0.85 + 0.3 * n)[..., None]
+        col = np.array((0.30, 0.36, 0.34))[None, None, :] * (0.85 + 0.3 * n)[..., None]
         return {'color': col, 'normal': textures.normal_from_height(n, 4.0)}
     return make
 
@@ -316,6 +315,59 @@ def _bricktread(seed=71):
     return make
 
 
+BUFF_TONES = np.array([(0.74, 0.55, 0.42), (0.70, 0.50, 0.38), (0.78, 0.60, 0.46), (0.66, 0.47, 0.36),
+                       (0.72, 0.57, 0.45), (0.80, 0.62, 0.47)])
+
+
+def _brickset(tones, course=0.1, blen=0.2, nbx=10, tile=2.0, seed=81, mortar=0.008, stack=False):
+    """Brick pavers / brick wall face in the given tones (running bond; stack=True for stack bond)."""
+    def make():
+        W = H = 512
+        U, V = textures.uv_grid(W, H, tile, tile)
+        if stack:
+            U = U + 0.0
+        c, h = textures.brick_field(U, V, course, blen, nbx, mortar=mortar, seed=seed, tones=tones)
+        col = textures.finish_color(c, h, W, H, seed + 1, mortar=np.array((0.66, 0.62, 0.56)))
+        return {'color': col, 'normal': textures.normal_from_height(textures.relief(h, W, H, seed + 2), 5.0)}
+    return make
+
+
+def _waterfall(seed=91, size=256):
+    """Falling water curtain: white vertical streaks over dark water (for a well's wall)."""
+    def make():
+        s = textures.vnoise(size, size, 48, 3, 3, seed)
+        n = textures.vnoise(size, size, 16, 16, 2, seed + 1)
+        w = np.clip((s - 0.35) * 2.2, 0, 1) * (0.7 + 0.3 * n)
+        col = np.array((0.12, 0.16, 0.17))[None, None, :] * (1 - w[..., None]) + np.array((0.85, 0.88, 0.88))[None, None, :] * w[..., None]
+        return {'color': col, 'normal': textures.normal_from_height(s, 3.0)}
+    return make
+
+
+_ALPHA = {}
+
+
+def translucent(name, alpha):
+    """Material `name` is exported alpha-blended (glTF alphaMode BLEND) with this opacity."""
+    import bpy
+    _ALPHA[name] = alpha
+    smooth()  # make sure the build_mesh wrapper is installed
+    from ucla_arch import pipeline
+    if getattr(pipeline, '_sitekit_alpha', False):
+        return
+    orig_make = materials.make
+
+    def make(nm):
+        m = orig_make(nm)
+        if nm in _ALPHA:
+            bsdf = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+            bsdf.inputs['Alpha'].default_value = _ALPHA[nm]
+            m.blend_method = 'BLEND'
+            m.shadow_method = 'NONE'
+        return m
+    materials.make = make
+    pipeline._sitekit_alpha = True
+
+
 def define_site_materials():
     """bronze (dark statuary patina), bronze_light, steel_rust (Cor-ten), steel_paint (red/black/
     white/blue painted steel), steel_bright (stainless), granite (pink-grey), concrete, pebbles (river
@@ -341,3 +393,6 @@ def define_site_materials():
     d('bark', texture=_noise_tex((0.25, 0.20, 0.16), 0.2, 8, 9, streak=0.4), tile=(1.0, 2.0), rough=0.95)
     d('foliage', texture=_noise_tex((0.17, 0.29, 0.10), 0.3, 48, 10), tile=(2.0, 2.0), rough=0.9)
     d('bricktread', texture=_bricktread(), tile=(2.0, 2.0), rough=0.85, nstrength=1.2)
+    d('brick_buff', texture=_brickset(BUFF_TONES, course=0.075, blen=0.23, nbx=9, tile=2.07), tile=(2.07, 2.07), rough=0.88, nstrength=1.4)
+    d('paver_buff', texture=_brickset(BUFF_TONES * 0.95, course=0.1, blen=0.2, nbx=10, seed=83), tile=(2.0, 2.0), rough=0.9, nstrength=1.2)
+    d('waterfall', texture=_waterfall(), tile=(1.5, 1.2), rough=0.1)
