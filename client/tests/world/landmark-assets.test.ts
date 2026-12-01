@@ -37,11 +37,13 @@ const manifests: Manifest[] = readdirSync(MANIFESTS).filter((f) => f.endsWith('.
 
 function readGlb(file: string): Gltf {
   const b = readFileSync(file);
-  expect(b.toString('latin1', 0, 4), `${file} magic`).toBe('glTF');
-  expect(b.readUInt32LE(8), `${file} declared length`).toBe(b.length);
-  const jsonLen = b.readUInt32LE(12);
-  expect(b.toString('latin1', 16, 20), `${file} first chunk`).toBe('JSON');
-  return JSON.parse(b.toString('utf8', 20, 20 + jsonLen)) as Gltf;
+  const dv = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const text = (from: number, to: number): string => new TextDecoder().decode(b.subarray(from, to));
+  expect(text(0, 4), `${file} magic`).toBe('glTF');
+  expect(dv.getUint32(8, true), `${file} declared length`).toBe(b.byteLength);
+  const jsonLen = dv.getUint32(12, true);
+  expect(text(16, 20), `${file} first chunk`).toBe('JSON');
+  return JSON.parse(text(20, 20 + jsonLen)) as Gltf;
 }
 
 const zoneBuildings = new Map<string, Set<string>>();
