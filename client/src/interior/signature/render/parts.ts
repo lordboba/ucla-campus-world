@@ -268,18 +268,19 @@ export function buildPart(ctx: ShellCtx, s: SpaceRec, p: PartSpec): void {
     case 'proscenium': {
       const len = Math.hypot(p.b[0] - p.a[0], p.b[1] - p.a[1]), ux = (p.b[0] - p.a[0]) / len, uz = (p.b[1] - p.a[1]) / len, ext = 1.2;
       const a: Vec2 = [p.a[0] - ux * ext, p.a[1] - uz * ext], b: Vec2 = [p.b[0] + ux * ext, p.b[1] + uz * ext];
-      const hole: Hole = { s0: ext, s1: ext + len, bottom: 0, top: p.height, shape: p.top === 'round' ? 'round' : 'flat' };
+      // round: a semicircular head springing at `height`
+      const hole: Hole = { s0: ext, s1: ext + len, bottom: 0, top: p.height + (p.top === 'round' ? len / 2 : 0), shape: p.top === 'round' ? 'round' : 'flat' };
       const col = p.color ?? '#b89a5a';
-      const top = p.height + (p.top === 'round' ? 0 : 0) + 1.6;
+      const top = hole.top + 1.2;
       batch.add(pm, wallGeo(len + 2 * ext, top, p.depth, [hole]), { m: edgeMatrix(a, b, p.y).multiply(M4().makeTranslation(0, 0, -p.depth / 2)), color: col });
       if (p.curtain) {
-        const cm = kit.plain(THREE.DoubleSide), sp = p.top === 'round' ? p.height - len / 2 : p.height;
+        const cm = kit.plain(THREE.DoubleSide), sp = p.height;
         const drape = (s0: number, s1: number, h: number, y0: number, folds: number): void => {
           const g = new THREE.PlaneGeometry(s1 - s0, h, folds * 4, 1);
           const pos = g.getAttribute('position') as THREE.BufferAttribute;
           for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin((pos.getX(i) / (s1 - s0)) * folds * Math.PI * 2) * 0.12);
           g.computeVertexNormals();
-          batch.add(cm, g, { m: edgeMatrix(a, b, p.y).multiply(M4().makeTranslation((s0 + s1) / 2, y0 + h / 2, p.depth / 2 + 0.25)), color: p.curtain, ao: (_x, y) => 0.7 + 0.3 * Math.min(1, (y - p.y) / 3) });
+          batch.add(cm, g, { m: edgeMatrix(a, b, p.y).multiply(M4().makeTranslation((s0 + s1) / 2, y0 + h / 2, -p.depth / 2 - 0.3)), color: p.curtain, ao: (_x, y) => 0.7 + 0.3 * Math.min(1, (y - p.y) / 3) });
         };
         drape(ext, ext + len * 0.28, sp, 0, 6);
         drape(ext + len * 0.72, ext + len, sp, 0, 6);

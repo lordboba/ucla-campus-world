@@ -16,6 +16,9 @@ import { classroomLayout, genericLayout } from '../src/classroom/layout.ts';
 import { Campus, isEnterable } from '../src/data/campus.ts';
 import { findDoor, generateInterior, validatePlan } from '../src/interior/plan.ts';
 import { entranceReach } from './entrance-reach.ts';
+import { compileSignature, type SignatureDef } from '../src/interior/signature/author.ts';
+import { DEMO_KEY, moduleKeys, moduleLoader, SIGNATURE_MANIFEST } from '../src/interior/signature/registry.ts';
+import { validateSignature } from '../src/interior/signature/validate.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const world = resolve(here, '../public/world');
@@ -84,6 +87,36 @@ for (const id of reach.exitInside) problems.push(`entrance ${id}: the exit spot 
 const unhosted = zone.buildings.filter((b) => b.code && !isEnterable(b)).map((b) => b.id);
 if (unhosted.length) console.log(`note: matched but not enterable (rooms moved to a stand-in): ${unhosted.join(', ')}`);
 if (classroomDoors !== file.classrooms.length) problems.push(`classroom doors (${classroomDoors}) != classrooms (${file.classrooms.length})`);
+
+// ---- signature interiors (interior/signature/): every building file compiles and validates ----
+const files = moduleKeys();
+for (const k of files) if (!k.startsWith('_') && !SIGNATURE_MANIFEST.some((e) => e.key === k)) problems.push(`signature: buildings/${k}.ts has no SIGNATURE_MANIFEST entry`);
+const planned = SIGNATURE_MANIFEST.filter((e) => !files.includes(e.key)).map((e) => e.key);
+for (const key of [...SIGNATURE_MANIFEST.map((e) => e.key).filter((k) => files.includes(k)), ...(files.includes(DEMO_KEY) ? [DEMO_KEY] : [])]) {
+  const entry = SIGNATURE_MANIFEST.find((e) => e.key === key);
+  const t0 = performance.now();
+  try {
+    const def = (await moduleLoader(key)!()).default as SignatureDef;
+    if (def.key !== key) problems.push(`signature ${key}: defineSignature key is "${def.key}"`);
+    let rooms = def.fixtureClassrooms ?? [];
+    if (entry) {
+      if (def.buildingId !== entry.buildingId) problems.push(`signature ${key}: buildingId ${def.buildingId} != manifest ${entry.buildingId}`);
+      const b = zone.buildings.find((x) => x.id === entry.buildingId);
+      if (!b) { problems.push(`signature ${key}: building ${entry.buildingId} is not in zone ucla`); continue; }
+      if (!isEnterable(b)) problems.push(`signature ${key}: building ${entry.buildingId} is not enterable`);
+      rooms = campus.roomsOf(b.id);
+    }
+    const L = compileSignature(def, { classrooms: rooms });
+    const r = validateSignature(L, { classrooms: rooms });
+    for (const e of r.errors) problems.push(`signature ${key}: ${e}`);
+    const st = r.stats;
+    console.log(`signature ${key.padEnd(10)} ${st.spaces} spaces, floors ${st.floors.join('/')}, ${st.stairs} stairs, ${st.openings} openings, ${st.parts} parts, ${st.lights} lights, ${st.classroomDoors}/${rooms.length} classroom doors, ${st.reachableNodes}/${st.freeNodes} walkable cells reachable, ${r.warnings.length} warnings (${Math.round(performance.now() - t0)} ms)`);
+    for (const w of r.warnings.slice(0, 8)) console.log(`  warning: ${w}`);
+  } catch (err) {
+    problems.push(`signature ${key}: threw ${(err as Error).message}`);
+  }
+}
+if (planned.length) console.log(`signature interiors planned (no buildings/<key>.ts yet, generic interior used): ${planned.join(', ')}`);
 if (problems.length) {
   console.error(`\nFAILED — ${problems.length} problem(s):`);
   for (const p of problems.slice(0, 50)) console.error('  ' + p);

@@ -1,0 +1,891 @@
+{
+  "building": "Powell Library (formerly College Library), UCLA",
+  "osmId": "way/422876626",
+  "code": "POWELL",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Powell_Library",
+      "title": "Powell Library - Wikipedia",
+      "usedFor": "History (1926-29, original four buildings), Romanesque Revival / Sant'Ambrogio model, north front with central tower and octagonal dome, entrance mosaics + Cicero inscription, printers' marks on Main Reading Room ceiling (2nd floor), Rotunda on 2nd floor hosts events, Night Powell, GSLIS in SW corner of top floor, Bradbury."
+    },
+    {
+      "url": "https://www.library.ucla.edu/visit/locations/powell-library/",
+      "title": "Powell Library | UCLA Library (location page + _payload.json)",
+      "usedFor": "Official list of spaces: First Floor Study Hall, 6 group study rooms, Circulation Desk (2nd floor), CLICC lab, Rose Gilbert Reading Room (2nd floor past the Rotunda), Main Reading Room (2nd floor), Rotunda (2nd floor), Powell 330 (7 tables, 28), Instructional Media Lab 270; address 10740 Dickson Plaza."
+    },
+    {
+      "url": "https://www.library.ucla.edu/help/services-resources/overnight-study-space/",
+      "title": "Night Powell | UCLA Library",
+      "usedFor": "Only the 1st-floor study hall open overnight; BruinCard check by CSOs; overnight self-service inventory."
+    },
+    {
+      "url": "https://www.library.ucla.edu/help/services-resources/powell-library-game-room/",
+      "title": "Powell Library Game Room | UCLA Library",
+      "usedFor": "Game Room is room 236A, accessed via the Main Reading Room; game shelves right of its entrance."
+    },
+    {
+      "url": "https://www.library.ucla.edu/help/services-resources/instructional-media-lab",
+      "title": "Instructional Media Lab | UCLA Library",
+      "usedFor": "Room 270, 2nd floor, east wing, across from Inquiry/Circulation Desk; 11 group rooms, 34-seat classroom."
+    },
+    {
+      "url": "https://www.library.ucla.edu/collections/powell-community-collections",
+      "title": "Powell Community Collections | UCLA Library",
+      "usedFor": "Collections in Main Reading Room; zines in Rose Gilbert Reading Room."
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+      "title": "17 places you won't see on the official UCLA campus tour - UCLA Newsroom",
+      "usedFor": "Basement room 60 Bradbury sign (Office of Instructional Development)."
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/6-million-gift-kwame-j-granderson-support-undergraduate-writing-center",
+      "title": "$6 million gift supports Undergraduate Writing Center - UCLA Newsroom",
+      "usedFor": "Writing Center appointments offered in Powell Library."
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/George_W._Kelham",
+      "title": "George W. Kelham - Wikipedia",
+      "usedFor": "Kelham as UCLA supervising architect (1927) incl. Powell Library."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Category:Interior_of_Powell_Library",
+      "title": "Category:Interior of Powell Library - Wikimedia Commons",
+      "usedFor": "43 HABS CA-2678-A photographs (1994, public domain) + colour photos; studied visually."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Category:Powell_Library",
+      "title": "Category:Powell Library - Wikimedia Commons",
+      "usedFor": "Exterior photos to locate facade windows, tower, entrance and rear wings."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Powell_Library_second_floor_Rotunda,_entry_to_main_reading_room,_facing_north._-_University_of_California_Los_Angeles,_Powell_Library,_Westwood,_Los_Angeles,_Los_Angeles_County,_CA_HABS_CA-2678-A-3.tif",
+      "title": "HABS CA-2678-A-3: second floor Rotunda, entry to main reading room, facing north",
+      "usedFor": "Rotunda form and its relation (north) to the Main Reading Room."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Powell_Library_main_reading_room_ceiling_rotunda,_facing_south._-_University_of_California_Los_Angeles,_Powell_Library,_Westwood,_Los_Angeles,_Los_Angeles_County,_CA_HABS_CA-2678-A-9.tif",
+      "title": "HABS CA-2678-A-9: main reading room ceiling rotunda, facing south",
+      "usedFor": "Octagonal ceiling is IN the reading room; triple arcade to the Rotunda in its south wall."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Powell_Library_main_reading_room_ceiling_rotunda_facing_north._-_University_of_California_Los_Angeles,_Powell_Library,_Westwood,_Los_Angeles,_Los_Angeles_County,_CA_HABS_CA-2678-A-7.tif",
+      "title": "HABS CA-2678-A-7: main reading room ceiling rotunda facing north",
+      "usedFor": "Triple arched window under the octagonal ceiling = facade triple window."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:View_of_Powell_Library_main_reading_room_ceiling,_suspension_system_above_ceiling._-_University_of_California_Los_Angeles,_Powell_Library,_Westwood,_Los_Angeles,_Los_Angeles_County,_HABS_CA-2678-A-41.tif",
+      "title": "HABS CA-2678-A-41: suspension system above ceiling",
+      "usedFor": "Decorative ceiling is suspended (other HABS detail files list related names Kelham, George W and Garnsey)."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Architect_and_engineer_(1930)_(14589680719).jpg",
+      "title": "Architect and engineer (1930) - Commons",
+      "usedFor": "Period photo of Rotunda arcade, tiled piers, clock, stair balustrade, lanterns."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Inside_of_Powell_Library.jpg",
+      "title": "Inside of Powell Library.jpg (Josh Lee, 2012)",
+      "usedFor": "Colour of Rotunda brick, vault, star medallion, chandelier, floor."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Studying_Students_inside_of_Powell_Library.jpg",
+      "title": "Studying Students inside of Powell Library.jpg (Josh Lee, 2012)",
+      "usedFor": "Colour and furniture of Main Reading Room."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Powell_library,_ceiling,_UCLA.jpg",
+      "title": "Powell library, ceiling, UCLA.jpg (Russell Neches, 2006)",
+      "usedFor": "Colours of painted beam ceiling and brick/terracotta arcade (room unidentified)."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Music_Library_Shelves_in_the_Powell_Library_Building.jpg",
+      "title": "Music Library Shelves in the Powell Library Building (1945)",
+      "usedFor": "Back-of-house stack appearance."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Powell_Library_1.jpg",
+      "title": "2019 UCLA Powell Library 1.jpg",
+      "usedFor": "Facade: entrance portal, triple window, tower position."
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Powell_Library_rear_2.jpg",
+      "title": "2019 UCLA Powell Library rear 2.jpg",
+      "usedFor": "Rear wings and central block storey count (~4)."
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Powell Library (formerly the College Library) was constructed 1926-1929 and was one of the original four buildings of the Westwood campus.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_Library"
+    },
+    {
+      "claim": "Its Romanesque Revival exterior, like Royce Hall's, is modelled on Milan's Basilica of Sant'Ambrogio.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_Library"
+    },
+    {
+      "claim": "The front facade faces north; it has two wings and a higher central tower topped by an octagonal dome (with arched balconies housing bell speakers) and a copper cupola with ball finial.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_Library"
+    },
+    {
+      "claim": "The entrance is adorned with mosaics, one showing two men holding a book inscribed 'Haec studia adulescentiam alunt, senectutem oblectant' (Cicero, Pro Archia).",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_Library"
+    },
+    {
+      "claim": "Renaissance printers' marks decorate the ceiling of the Main Reading Room, which is on the second floor.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_Library"
+    },
+    {
+      "claim": "The Rotunda is on the second floor; it houses research help, the Undergraduate Writing Center and Cluster Program consultation, offers study space and hosts special events.",
+      "sourceUrl": "https://www.library.ucla.edu/visit/locations/powell-library/"
+    },
+    {
+      "claim": "From the Rotunda the Main Reading Room lies to the north (HABS caption: 'second floor Rotunda, entry to main reading room, facing north').",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Powell_Library_second_floor_Rotunda,_entry_to_main_reading_room,_facing_north._-_University_of_California_Los_Angeles,_Powell_Library,_Westwood,_Los_Angeles,_Los_Angeles_County,_CA_HABS_CA-2678-A-3.tif"
+    },
+    {
+      "claim": "The octagonal painted ceiling ('ceiling rotunda') is part of the Main Reading Room ceiling, with east and west wing ceilings either side; facing south under it one sees the triple arcade to the Rotunda, facing north a triple arched window.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_Powell_Library_main_reading_room_ceiling_rotunda,_facing_south._-_University_of_California_Los_Angeles,_Powell_Library,_Westwood,_Los_Angeles,_Los_Angeles_County,_CA_HABS_CA-2678-A-9.tif"
+    },
+    {
+      "claim": "The decorative reading-room ceiling hangs from a suspension system above it.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_Powell_Library_main_reading_room_ceiling,_suspension_system_above_ceiling._-_University_of_California_Los_Angeles,_Powell_Library,_Westwood,_Los_Angeles,_Los_Angeles_County,_HABS_CA-2678-A-41.tif"
+    },
+    {
+      "claim": "HABS documented the interior in 1994 (photographer Jonathan Farrar), during renovation work.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Interior_of_Powell_Library"
+    },
+    {
+      "claim": "George W. Kelham was UCLA's supervising architect (1927) and his UCLA designs include Powell Library.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/George_W._Kelham"
+    },
+    {
+      "claim": "Powell First Floor Study Hall is a large quiet reading room and the overnight 'Night Powell' space; during Night Powell all other floors are closed; a physical BruinCard must be shown to CSOs.",
+      "sourceUrl": "https://www.library.ucla.edu/help/services-resources/overnight-study-space/"
+    },
+    {
+      "claim": "Night Powell self-service: 2 Wepa printers, 1 scanner/copier, 6 group study rooms, access to book stacks, overnight book return.",
+      "sourceUrl": "https://www.library.ucla.edu/help/services-resources/overnight-study-space/"
+    },
+    {
+      "claim": "Six group study rooms located by the first floor reading room, each for up to eight people with a screen.",
+      "sourceUrl": "https://www.library.ucla.edu/visit/locations/powell-library/"
+    },
+    {
+      "claim": "The Circulation Desk is on the second floor.",
+      "sourceUrl": "https://www.library.ucla.edu/visit/locations/powell-library/"
+    },
+    {
+      "claim": "The Rose Gilbert Reading Room is on the second floor, past the Rotunda, with magazines, journals, comfortable chairs and couches.",
+      "sourceUrl": "https://www.library.ucla.edu/visit/locations/powell-library/"
+    },
+    {
+      "claim": "Powell 330 has seven configurable tables and capacity 28.",
+      "sourceUrl": "https://www.library.ucla.edu/visit/locations/powell-library/"
+    },
+    {
+      "claim": "The Instructional Media Lab is room 270, second floor, east wing, across from the Inquiry/Circulation Desk; it has 11 group rooms and a 34-seat classroom.",
+      "sourceUrl": "https://www.library.ucla.edu/help/services-resources/instructional-media-lab"
+    },
+    {
+      "claim": "The Game Room is Powell 236A, accessible via the Main Reading Room.",
+      "sourceUrl": "https://www.library.ucla.edu/help/services-resources/powell-library-game-room/"
+    },
+    {
+      "claim": "Community Collections are in the Main Reading Room; zines are in the Rose Gilbert Reading Room.",
+      "sourceUrl": "https://www.library.ucla.edu/collections/powell-community-collections"
+    },
+    {
+      "claim": "Basement room 60 (Office of Instructional Development section) has a sign commemorating where Ray Bradbury typed 'The Fireman' (later Fahrenheit 451) on rented typewriters.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour"
+    },
+    {
+      "claim": "The Graduate School of Library (and Information) Service was housed for many years in the south-western corner of the top floor.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Powell_Library"
+    },
+    {
+      "claim": "Registrar lists 10 Powell classrooms: 186, 228, 238, 270, 285, 307, 320, 320B, 320C, 330 (non-general-assignment).",
+      "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch (via repo client/public/world/classrooms.json; not re-fetched)"
+    }
+  ],
+  "footprint": {
+    "source": "client/public/world/ucla.json way/422876626 (x east, z south-positive; north facade at z=-100.7)",
+    "overall": "x 134.2-201.7 (67.5 m) by z -100.7 to -24.7 (76 m); height 38.8 m; levels tag 10 (exaggerated - treat as basement + 3-4 storeys + tower)",
+    "frontBlock": "x 134.2-201.7, z -100.7 to ~-80.3: ~67.5 x 20 m. Holds Main Reading Room on floor 2 (estimate interior 63 x 15 m) and entrance hall/first-floor rooms below.",
+    "centralRearBlock": "x 158.8-177.2 (18.4 m), z -80 to -48 (32 m), plus a step to x 186 / z -41: Rotunda (estimated centre ~[168, -70]), grand stair, Rose Gilbert Reading Room (guess).",
+    "westWing": "x 134-150.6 (~15 m), z -80 to -24.8 (~55 m)",
+    "eastWing": "x 186.4-201.3 (~15 m), z -80 to -24.7 (~55 m): Instructional Media Lab 270 on floor 2.",
+    "gameEntrances": "[168.2,-100.7] = real main north entrance (verified by photos); [201,-72.5], [186.4,-29], [181.6,-41.2] = side/rear doors (real usage not verified).",
+    "towerAndCrossing": "Octagonal tower and the reading room crossing estimated centred ~[168, -90]."
+  },
+  "floors": [
+    {
+      "level": -1,
+      "label": "Basement",
+      "spaces": [
+        {
+          "name": "Basement offices (incl. room 60, 'Fahrenheit 451' room)",
+          "purpose": "Offices; UCLA Newsroom says room 60, in the section housing the Office of Instructional Development, has a sign commemorating where Ray Bradbury typed 'The Fireman' (1950) on rented typewriters.",
+          "connectsTo": [
+            "stairs",
+            "elevator"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown; assume corridor with offices",
+          "ceiling": "unknown (assume plain plaster, ~3 m)",
+          "floor": "unknown (assume linoleum/vinyl)",
+          "walls": "unknown (assume painted plaster)",
+          "columnsArches": "none known",
+          "windows": "unknown (possibly light-well windows)",
+          "lighting": "fluorescent assumed",
+          "furniture": "office furniture; a commemorative sign/plaque at room 60",
+          "colours": [],
+          "notableFeatures": "Plaque at room 60 commemorating Ray Bradbury writing the draft of Fahrenheit 451 here (dates 1950 and 1953 per Newsroom; Wikipedia says 1951).",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "First floor (ground / plaza level)",
+      "spaces": [
+        {
+          "name": "North entrance and entrance hall",
+          "purpose": "Main public entrance from Dickson Plaza / the Royce-Powell quad; leads to the grand staircase up to the 2nd-floor Rotunda.",
+          "connectsTo": [
+            "Grand staircase",
+            "Powell First Floor Study Hall",
+            "elevator",
+            "first-floor rooms"
+          ],
+          "approxSizeM": {
+            "w": 12,
+            "d": 10,
+            "h": 5.5
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Rectangular hall entered through the single round-arched portal at the centre of the north facade (game footprint entrance [168.2,-100.7]); sits under the centre bay of the Main Reading Room.",
+          "ceiling": "Probably the flat painted beam ceiling seen in the Neches 2006 photo (terracotta-red beams with blue/green/ochre star-rosette stencils, ochre plaster panels) - location of that photo is NOT confirmed.",
+          "floor": "Unknown; assume tile like the Rotunda (light/dark squares).",
+          "walls": "Probably exposed buff brick with patterned courses and terracotta trim (matches Rotunda and Neches photo); unverified for this room.",
+          "columnsArches": "Brick arcade with carved terracotta capitals (Neches photo) - assumed here.",
+          "windows": "Light only via the entrance portal and the small paired ground-floor windows of the facade.",
+          "lighting": "White glass drum pendants on chains (Neches photo).",
+          "furniture": "Security/BruinCard check point at night (Night Powell requires showing a physical BruinCard to CSOs).",
+          "colours": [
+            "#a5523e",
+            "#d8c39a",
+            "#b98a62",
+            "#3d5a80",
+            "#4f6b4a"
+          ],
+          "notableFeatures": "Exterior entrance portal carries mosaics; one shows two men holding a book with Cicero's 'Haec studia adulescentiam alunt, senectutem oblectant' (Wikipedia). Represent as an abstract original mosaic + plaque, do not reproduce.",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Powell library, ceiling, UCLA.jpg",
+              "licence": "CC BY 2.0",
+              "author": "Russell Neches",
+              "whatItShows": "COLOUR, 2006, captioned only 'Powell library, ceiling' (room not identified). Flat timber ceiling: deep cross beams painted terracotta-red with a narrow stencilled band and a frieze of circular star-rosettes (blue, green, ochre on red), smaller joists between them painted red with small blue/green lozenges at the ends, ochre-sand textured plaster panels between joists, carved/moulded corbel blocks where beams meet the wall; white glass drum pendant light on a chain; at right a buff brick arcade with carved terracotta capitals (vine relief) - so this is a brick-walled hall, probably the ground-floor entrance hall or stair hall (unverified)."
+            },
+            {
+              "commonsFile": "File:2019 UCLA Powell Library 1.jpg",
+              "licence": "CC BY-SA 4.0",
+              "author": "Beyond My Ken",
+              "whatItShows": "North (front) facade, 2019: central gabled frontispiece with a single round-arched entrance portal at the top of a short flight of brick steps, a band of small polychrome blind arches above it, a TRIPLE round-arched window (three tall lights between two columns) lighting the 2nd floor, a rose window in the gable; octagonal tower with arcaded top stage and tiled roof directly behind the gable; flanking wings with tall round-arched 2nd-floor windows and small paired windows on the ground floor; banded red brick and cast-stone base."
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Powell First Floor Study Hall (Night Powell)",
+          "purpose": "Large quiet reading room; the only part of the building open overnight as 'Night Powell' (BruinCard required). Self-service overnight: 2 Wepa printers, 1 scanner/copier, 6 group study rooms, access to book stacks, overnight book return.",
+          "connectsTo": [
+            "North entrance and entrance hall",
+            "Powell Group Study Rooms (6)",
+            "book stacks"
+          ],
+          "approxSizeM": {
+            "w": 25,
+            "d": 15,
+            "h": 4.5
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Rectangular room; exact location on the first floor not found (plausibly one half of the ground storey of the front block, under a wing of the Main Reading Room).",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "Small rectangular/paired ground-floor windows of the facade (exterior photos) if in the front block.",
+          "lighting": "unknown; assume modern pendant/fluorescent",
+          "furniture": "Study tables and chairs; printers; scanner/copier.",
+          "colours": [],
+          "notableFeatures": "'Club Powell' nickname partly attributed to Night Powell being open 24/7 from 3rd week (Wikipedia).",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Powell Group Study Rooms (6)",
+          "purpose": "Six bookable group rooms 'located by the first floor reading room', each with seating, power and a screen for up to eight people.",
+          "connectsTo": [
+            "Powell First Floor Study Hall (Night Powell)"
+          ],
+          "approxSizeM": {
+            "w": 4,
+            "d": 4,
+            "h": 3
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "small rectangular rooms",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "none",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "Table for 8, chairs, wall screen.",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Classroom POWELL 186",
+          "purpose": "Registrar classroom (non-general-assignment) on floor 1.",
+          "connectsTo": [
+            "first-floor corridor"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "none",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown (library says Powell classrooms are technology-enabled and reservable)",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "CLICC computer lab",
+          "purpose": "Large drop-in collaborative study/computer space with power outlets and Wepa printing.",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "Computer/laptop tables, printers.",
+          "colours": [],
+          "notableFeatures": "FLOOR NOT VERIFIED - the library page only says 'Located in Powell Library'. Placed here as a guess.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Second floor (main floor: Rotunda + Main Reading Room)",
+      "spaces": [
+        {
+          "name": "Grand staircase",
+          "purpose": "Ceremonial stair from the entrance hall up to the 2nd-floor Rotunda.",
+          "connectsTo": [
+            "North entrance and entrance hall",
+            "Rotunda"
+          ],
+          "approxSizeM": {
+            "w": 4,
+            "d": 12,
+            "h": 6
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Exact plan not found. The 1930 photo shows its top: the stair descends away from the Rotunda's north triple arcade (to the viewer's left), with a balustrade of small round-arched openings at the landing. Plausible reading: one or two flights rising southward from the entrance hall, arriving at a landing between the Rotunda's north arcade and the reading room.",
+          "ceiling": "unknown",
+          "floor": "Stone/tile treads assumed",
+          "walls": "Buff patterned brick (1930 photo)",
+          "columnsArches": "Landing balustrade = low solid parapet pierced by small round-arched openings on colonnettes (1930 photo).",
+          "windows": "unknown",
+          "lighting": "Hanging wrought-iron lanterns (1930 photo).",
+          "furniture": "none",
+          "colours": [
+            "#c9a982",
+            "#b98a62",
+            "#e6dcc8"
+          ],
+          "notableFeatures": "Arcaded balustrade.",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Architect and engineer (1930) (14589680719).jpg",
+              "licence": "No known copyright restrictions (Internet Archive Book Images / Flickr Commons)",
+              "author": "Architect and Engineer magazine, 1930 (scan: Internet Archive Book Images)",
+              "whatItShows": "Period (c.1929-30) photo, uncaptioned on Commons but matching HABS A-3: the 2nd-floor Rotunda's triple arcade seen obliquely - buff patterned brick, square piers faced with polychrome relief tiles, carved terracotta impost capitals, a large Roman-numeral clock above the centre arch, iron lanterns hung in the arches, and behind the arcade a stair balustrade with small arched openings descending to the left; floor of light/dark tile squares."
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Rotunda",
+          "purpose": "Octagonal hall at the top of the grand staircase and the vestibule to the Main Reading Room; today houses research help, the Undergraduate Writing Center and Cluster Program consultation, study tables and events (Edible Book Festival, silent disco, etc.).",
+          "connectsTo": [
+            "Grand staircase",
+            "Main Reading Room (via north triple arcade)",
+            "Rose Gilbert Reading Room ('past the Rotunda')",
+            "Circulation / Inquiry Desk",
+            "east and west wing corridors"
+          ],
+          "approxSizeM": {
+            "w": 16,
+            "d": 16,
+            "h": 17
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Regular octagon in plan (8 faces; HABS A-3 and the 2012 colour photo). Each face at floor level has a big round arch: on the north face a TRIPLE arcade (three round arches on two slender square piers) opening to a short vestibule and then the reading room; on diagonal faces single tall arches filled with pierced geometric tile grilles; other faces have open arches/doorways. Width across flats estimated ~16 m (central rear block of the footprint is 18.4 m wide, x 158.8-177.2).",
+          "ceiling": "Coved/cloister vault of ochre-gold textured plaster rising from an ornamented frieze to a gilded multi-pointed star medallion at the crown (2012 colour photo); HABS 1994 shows the crown area flattish with a broad stencilled border.",
+          "floor": "Checkerboard of light (cream/white) and dark (black) square tiles (1930 photo and 2012 photo).",
+          "walls": "Exposed buff/tan brick laid in decorative patterns: dark-header stripes, a diaper/lozenge band at ~2/3 height, dark tile dado band at ~1.2 m, dark base course. Arch heads have double rings of radial brick with an outer band of patterned brick (1930 photo).",
+          "columnsArches": "Lower register: round arches ~6-7 m tall; triple arcade piers are slender square shafts faced with polychrome relief tiles (vine/rosette roundels) on dark tile plinths, topped by carved terracotta impost capitals with interlace/animal relief and a wide impost block. Upper register (clerestory): on each face two round-headed windows (some faces blind arches) set in recessed arched panels with alternating red/buff brick voussoirs.",
+          "windows": "Clerestory of paired round-headed windows with leaded glazing in a pattern of elongated hexagons/lozenges (HABS A-3), daylit in 2012 photo.",
+          "lighting": "One large drum chandelier hanging on long rods from the crown (opal glass drum with radial spokes on the underside, dark metal rims); wrought-iron lanterns in the arcade bays.",
+          "furniture": "Today: long study tables, research-help/writing-center consultation tables; historically open floor.",
+          "colours": [
+            "#b98a62",
+            "#c9a982",
+            "#7a4a33",
+            "#2a2522",
+            "#d9b77a",
+            "#c9a24a",
+            "#f1ead8",
+            "#1c1c1c"
+          ],
+          "notableFeatures": "Large analogue clock with Roman numerals on the wall above the north triple arcade; octagonal brick volume; star medallion at the vault crown; tile-grille-filled arches.",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Powell Library second floor Rotunda, entry to main reading room, facing north. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-3.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Rotunda facing north (1994, during renovation): octagon with brick walls, diaper band, clerestory of leaded windows, chandelier, clock, triple arcade to the reading room with an inner second arcade and an arched window beyond; tile-grille arches on the diagonal faces."
+            },
+            {
+              "commonsFile": "File:Inside of Powell Library.jpg",
+              "licence": "CC BY-SA 3.0",
+              "author": "Josh Lee",
+              "whatItShows": "COLOUR, 2012, captioned '2nd floor'. The Rotunda looking up: tan/buff brick walls with darker patterned courses and a diaper band, round arches on every face at floor level (one filled with a pierced tile grille, others open with doorways/EXIT sign), clerestory band of paired round-headed windows framed by alternating red/buff brick voussoirs, ornamental stencil frieze, then a tall coved ochre/gold textured plaster vault rising to a gilded multi-point star medallion from which a long rod drops to a drum-shaped glass chandelier. Study tables with students on the floor; black-and-white checker floor visible bottom-left."
+            },
+            {
+              "commonsFile": "File:Architect and engineer (1930) (14589680719).jpg",
+              "licence": "No known copyright restrictions (Internet Archive Book Images / Flickr Commons)",
+              "author": "Architect and Engineer magazine, 1930 (scan: Internet Archive Book Images)",
+              "whatItShows": "Period (c.1929-30) photo, uncaptioned on Commons but matching HABS A-3: the 2nd-floor Rotunda's triple arcade seen obliquely - buff patterned brick, square piers faced with polychrome relief tiles, carved terracotta impost capitals, a large Roman-numeral clock above the centre arch, iron lanterns hung in the arches, and behind the arcade a stair balustrade with small arched openings descending to the left; floor of light/dark tile squares."
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "Main Reading Room - central crossing under the 'ceiling rotunda'",
+          "purpose": "Centre bay of the Main Reading Room, directly behind the facade frontispiece and under the octagonal tower; entered from the Rotunda through a triple arcade in its south wall.",
+          "connectsTo": [
+            "Rotunda (south triple arcade)",
+            "Main Reading Room - east wing",
+            "Main Reading Room - west wing"
+          ],
+          "approxSizeM": {
+            "w": 15,
+            "d": 15,
+            "h": 20
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Square bay (width of the hall) whose corners are cut by sloping triangular 'pendentive' panels to form an octagon, carrying an octagonal drum and a shallow octagonal wooden 'dome'.",
+          "ceiling": "THE SIGNATURE CEILING. Suspended painted wooden ceiling (HABS A-41/42/43 show its suspension system above). From bottom up: four sloping triangular corner panels with coffers in a star-and-hexagon pattern (some coffers carry heraldic/printer's-mark emblems); a drum ringed by a blind arcade of ~9 small round arches per face on colonnettes with carved head corbels, each arch filled with a stencilled star/interlace lattice; a dentil-and-zigzag cornice; then a shallow octagonal ceiling whose 16 radiating ribs meet in a 16-point star at the centre, with interlace (Celtic-knot-like strapwork) bands, rosettes and arabesque painting between the ribs, small round ventilation/lighting holes.",
+          "floor": "Red and black checkerboard tile (2012 colour photo of the reading room).",
+          "walls": "Smooth plaster, cream/ochre, with a moulded cornice band and a plain dado (HABS A-5, A-9).",
+          "columnsArches": "South wall: triple round arcade with brick voussoir rings (HABS A-9) opening to the Rotunda vestibule; large clock centred on the south wall above it (HABS A-9).",
+          "windows": "North wall: the facade's triple round-arched window (three tall lights, ~2.4 m x 7 m each, estimated) - HABS A-7.",
+          "lighting": "Daylight from triple window; ring/drum chandeliers.",
+          "furniture": "Long reading tables continue through the crossing (assumed).",
+          "colours": [
+            "#4a3020",
+            "#6b4a2e",
+            "#9c3b2a",
+            "#3d5a80",
+            "#4f6b4a",
+            "#c9a24a",
+            "#e3cf9e"
+          ],
+          "notableFeatures": "Octagonal painted wooden 'dome' with 16-point central star; blind arcade drum; triple window facing the quad; clock above the arcade to the Rotunda. Wikipedia: 'Renaissance Printers' Marks on the ceiling of Powell's Main Reading Room'.",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Powell Library main reading room ceiling rotunda, facing up. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-6.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Looking straight up: octagonal ceiling, 16 ribs to a central star, interlace bands, drum arcade around the edge, star-pattern corner panels."
+            },
+            {
+              "commonsFile": "File:View of Powell Library main reading room ceiling rotunda facing north. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-7.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Facing north: octagonal ceiling above three tall arched leaded windows (the facade triple window) in a smooth plaster wall."
+            },
+            {
+              "commonsFile": "File:View of Powell Library main reading room ceiling rotunda, facing south. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-9.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Facing south: octagonal ceiling above a plain plaster wall with a small clock and, at the bottom, the triple brick arcade to the Rotunda."
+            },
+            {
+              "commonsFile": "File:View of Powell Library main reading room ceiling, drum wall and pendentive at base of rotunda - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los HABS CA-2678-A-20.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Detail: drum blind arcade (round arches on colonnettes with carved corbels, stencilled lattice infills), dentil/zigzag cornice, coffered interlace ceiling above, star-coffered pendentive below."
+            },
+            {
+              "commonsFile": "File:Powell Library main reading room ceiling, rotunda drum wall, type A. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-21.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Detail of drum arcade panel: carved quatrefoil-cross relief on the arch spandrels, column with block capital and grotesque-head corbel, eight-point-star lattice stencil."
+            },
+            {
+              "commonsFile": "File:View of Powell Library main reading room ceiling, suspension system above ceiling. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, HABS CA-2678-A-41.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Steel suspension rods/frame above the decorative ceiling (it hangs from the roof structure)."
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "Main Reading Room - east and west wings",
+          "purpose": "Quiet study hall (Powell Main Reading Room) holding the Powell Community Collections (recent fiction, SF/fantasy, video games, etc.); gives access to the Game Room (236A).",
+          "connectsTo": [
+            "Main Reading Room - central crossing",
+            "Powell Library Game Room (236A)"
+          ],
+          "approxSizeM": {
+            "w": 24,
+            "d": 15,
+            "h": 14
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Each wing is a long rectangular hall (~24 m each side of the ~15 m crossing; total hall ~63 m x 15 m fitting the 67.5 m x ~20 m front block of the footprint, x 134.2-201.7, z -100.7 to -80.3). Single tall volume, windows on the north (quad) side and on the end walls.",
+          "ceiling": "Canted (trapezoidal-section) open timber ceiling: flat centre strip plus two sloping sides, made of closely spaced joists with box beams at intervals; the beams and the panel edges carry pierced interlace/strapwork 'lattice' ornament (star-and-cross geometric pattern, HABS A-28); flat panels painted with stencilled borders. Dark stained/painted wood with polychrome stencil.",
+          "floor": "Large red and black (very dark green) checkerboard tile, glossy (2012 photo).",
+          "walls": "Smooth cream-ochre plaster above; a continuous run of dark-wood bookcases about 2 m high along the walls below the windows; moulded cornice where the ceiling springs.",
+          "columnsArches": "No interior columns - clear span. Pilaster strips between window bays.",
+          "windows": "North wall: a regular row of very tall round-arched windows (estimate 6 per wing, ~2.4 m wide x ~7 m tall, sill ~3.5 m above floor, deep splayed plaster reveals, small-pane steel/wood sash). End walls (east and west): 2-3 arched windows. South wall: mostly blank.",
+          "lighting": "Strong daylight from north windows; ring/drum chandeliers on long rods; brass/green-shaded table lamps on the reading tables (2012 photo).",
+          "furniture": "Long dark-wood reading tables (~6 m, seating 10-12) in rows perpendicular to the windows; wooden slat-back chairs; low perimeter bookcases; game shelves next to the Game Room door.",
+          "colours": [
+            "#e3cf9e",
+            "#d8b56a",
+            "#4a3020",
+            "#5a3a22",
+            "#8e3b2e",
+            "#1f2b24",
+            "#c9a24a",
+            "#3d5a80"
+          ],
+          "notableFeatures": "One of the most photographed rooms on campus: tall arched windows + painted beamed ceiling + long tables with lamps. Renaissance printers' marks in the ceiling's star panels (Wikipedia; HABS A-31..35 'star panel' details).",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Powell Library main reading room and ceiling, facing east. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-4.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Facing east during 1994 seismic-era renovation: long hall, tall arched windows on left (north), canted timber ceiling with interlace beams, triple arcade on the right (south) wall, arched windows on the far end wall."
+            },
+            {
+              "commonsFile": "File:Powell Library main reading room and ceiling, facing west. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-5.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Facing west: same hall; octagonal crossing ceiling in foreground, canted ceiling continuing west, row of 7 tall arched windows on the right (north)."
+            },
+            {
+              "commonsFile": "File:View of Powell Library main reading room ceiling rotunda and east wing ceiling, facing east. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles HABS CA-2678-A-8.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Crossing and east wing ceiling: closely spaced joists with a central spine of pierced strapwork bosses."
+            },
+            {
+              "commonsFile": "File:View of Powell Library main reading room ceiling rotunda and west wing ceiling, facing west. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los HABS CA-2678-A-10.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Crossing and west wing ceiling."
+            },
+            {
+              "commonsFile": "File:View of Powell Library main reading room ceiling, east wing. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-28.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Flat centre panel of a wing ceiling: rows of 8-point-star coffers in interlaced strapwork with plain boarded panels between."
+            },
+            {
+              "commonsFile": "File:View of Powell main reading room ceiling, detail of star panel, type 1. - University of California Los Angeles, Powell Library, Westwood, Los Angeles, Los Angeles County, CA HABS CA-2678-A-31.tif",
+              "licence": "Public domain (HABS / US National Park Service work)",
+              "author": "Jonathan Farrar (HABS photographer), 1994",
+              "whatItShows": "Star panel type 1 (one of five painted star/printer's-mark panel types)."
+            },
+            {
+              "commonsFile": "File:Studying Students inside of Powell Library.jpg",
+              "licence": "CC BY-SA 3.0",
+              "author": "Josh Lee",
+              "whatItShows": "COLOUR, 2012, captioned '2nd floor' (filtered/warm-toned). Main Reading Room: very tall round-arched multi-pane windows with deep reveals in a cream/ochre plaster wall, sills about 3-4 m above floor; continuous run of low dark-wood bookcases (~2 m) along the wall under the windows; long dark-wood tables with brass/green-shaded table lamps; wooden slat-back chairs; glossy floor of large red and black (very dark green) checkerboard tiles laid diagonally to view; ring chandeliers on long rods."
+            }
+          ],
+          "confidence": "high"
+        },
+        {
+          "name": "Powell Library Game Room (236A)",
+          "purpose": "Video-game consoles and board games for in-house use; reached through the Main Reading Room; doors kept closed.",
+          "connectsTo": [
+            "Main Reading Room - east and west wings"
+          ],
+          "approxSizeM": {
+            "w": 6,
+            "d": 6,
+            "h": 3.5
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "small room off the reading room (side not stated)",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "none",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "TVs with consoles, sofas/chairs, board-game shelf.",
+          "colours": [],
+          "notableFeatures": "Game shelves are just to the right of its entrance in the Main Reading Room.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Circulation / Inquiry Desk",
+          "purpose": "Check-out, questions, directions; also lends console controllers and board games.",
+          "connectsTo": [
+            "Rotunda",
+            "Instructional Media Lab (270) across the corridor"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "service counter",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "Long counter, staff workstations.",
+          "colours": [],
+          "notableFeatures": "IML page places room 270 'on the east wing, across from the Inquiry/Circulation Desk' - so the desk is at the east-wing side of the 2nd floor.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Instructional Media Lab (room 270, registrar classroom POWELL 270)",
+          "purpose": "Media viewing stations, study cubicles, 11 group rooms for screening/conferences, and a 34-seat classroom (VHS/DVD/Blu-ray).",
+          "connectsTo": [
+            "east-wing corridor",
+            "Circulation / Inquiry Desk"
+          ],
+          "approxSizeM": {
+            "w": 14,
+            "d": 20,
+            "h": 3.5
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Suite in the 2nd floor of the east wing (wing is ~15 m wide: x 186-201, z -80 to -25).",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "none",
+          "windows": "Small rectangular windows of the rear wing (rear exterior photos).",
+          "lighting": "unknown",
+          "furniture": "Viewing carrels, cubicles, 11 small group rooms, 34-seat classroom.",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [
+            {
+              "commonsFile": "File:2019 UCLA Powell Library rear 2.jpg",
+              "licence": "CC BY-SA 4.0",
+              "author": "Beyond My Ken",
+              "whatItShows": "South (rear) court: a 4-storey central brick block flanked by plainer brick wings with small rectangular windows (stack/office floors), octagonal tower crowning the composition; a lawn court between the rear wings."
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Rose Gilbert Reading Room",
+          "purpose": "Quiet lounge-style reading room with popular magazines, journals and zines; comfortable chairs and couches; 'on the second floor, past the Rotunda'.",
+          "connectsTo": [
+            "Rotunda"
+          ],
+          "approxSizeM": {
+            "w": 12,
+            "d": 10,
+            "h": 4
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Rectangular; likely in the central rear block south of the Rotunda (inferred from 'past the Rotunda').",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "Possibly the rear-facing windows/balconettes of the central rear block (rear photo).",
+          "lighting": "unknown",
+          "furniture": "Armchairs, couches, magazine racks, zine shelves.",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [
+            {
+              "commonsFile": "File:2019 UCLA Powell Library rear 2.jpg",
+              "licence": "CC BY-SA 4.0",
+              "author": "Beyond My Ken",
+              "whatItShows": "South (rear) court: a 4-storey central brick block flanked by plainer brick wings with small rectangular windows (stack/office floors), octagonal tower crowning the composition; a lawn court between the rear wings."
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Classrooms POWELL 228, 238, 285",
+          "purpose": "Registrar classrooms on floor 2.",
+          "connectsTo": [
+            "wing corridors"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown; likely in the rear wings (numbering 2xx)",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "none",
+          "windows": "rear-wing rectangular windows (assumed)",
+          "lighting": "unknown",
+          "furniture": "technology-enabled classroom",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Third floor (rear wings / central rear block)",
+      "spaces": [
+        {
+          "name": "Powell 330 (active-learning classroom)",
+          "purpose": "Teaching space for active learning with technology and library collections: seven configurable tables, capacity 28; open for study when not reserved.",
+          "connectsTo": [
+            "third-floor corridor"
+          ],
+          "approxSizeM": {
+            "w": 10,
+            "d": 9,
+            "h": 3.5
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "rectangular",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "none",
+          "windows": "rear-wing windows (assumed)",
+          "lighting": "unknown",
+          "furniture": "7 movable tables x 4 seats, screens.",
+          "colours": [],
+          "notableFeatures": "",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Classrooms POWELL 307, 320, 320B, 320C",
+          "purpose": "Registrar classrooms on floor 3 (320B/320C are likely sub-rooms of 320).",
+          "connectsTo": [
+            "third-floor corridor"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "none",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Wikipedia: the Graduate School of Library and Information Science was long housed in the south-western corner of the top floor.",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Book stacks (historic)",
+          "purpose": "Closed/open stack floors in the rear wings.",
+          "connectsTo": [
+            "stairs",
+            "elevator"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "narrow aisles between floor-to-ceiling shelving",
+          "ceiling": "low plaster ceiling with exposed beams (1945 photo)",
+          "floor": "dark linoleum (1945 photo)",
+          "walls": "plain plaster",
+          "columnsArches": "none",
+          "windows": "small rectangular windows",
+          "lighting": "globe pendants (1945)",
+          "furniture": "steel shelving",
+          "colours": [
+            "#e8e2d4",
+            "#3a3a36"
+          ],
+          "notableFeatures": "Back-of-house look; current use of these floors not verified.",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Music Library Shelves in the Powell Library Building.jpg",
+              "licence": "CC0",
+              "author": "UCLA Library University Archives",
+              "whatItShows": "1945 photo of a utilitarian stack aisle in the building: floor-to-ceiling steel shelving on both sides, narrow aisle (~1.2 m), plain plaster ceiling with exposed beams, globe ceiling lights, dark linoleum floor. Shows how non-ceremonial back-of-house stack areas looked (location within the building not stated)."
+            }
+          ],
+          "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "circulation": "Main (verified) route: from Dickson Plaza/the quad climb the short flight of brick steps to the single round-arched portal at the centre of the north facade (under the triple window and tower); enter the ground-floor entrance hall (beamed painted ceiling, brick arcades - partly inferred). The grand staircase (exact plan unverified; best reading of the 1930 photo: rising south from the entrance hall) brings you up to the octagonal 2nd-floor Rotunda (brick, chandelier, clock). Turn back north through the triple arcade and a short vestibule into the centre of the Main Reading Room under the octagonal painted ceiling, with the triple window ahead; the reading room wings run east and west. From the Rotunda, the Rose Gilbert Reading Room is 'past the Rotunda' (south, inferred), the Circulation/Inquiry Desk and IML room 270 are toward the east wing, and the Game Room 236A opens off the reading room. Stairs/elevators in the rear wings serve floor 3 classrooms (307-330) and the basement (room 60). The First Floor Study Hall (Night Powell) and group rooms are on the ground floor; at night only that floor is open, entered via BruinCard check. Side/rear entrances in the game data (east side, rear wing ends, rear court) exist on the footprint but their real use was not verified.",
+  "signatureMoments": [
+    "The octagonal painted wooden 'dome' over the centre of the Main Reading Room: 16 radiating ribs to a central star, interlace bands, a drum of tiny blind arches, star-coffered corner pendentives.",
+    "The Main Reading Room itself: ~60 m long clear-span hall, row of very tall round-arched windows facing the quad, dark canted timber ceiling with pierced strapwork beams, long wooden tables with lamps, red-and-black checker floor.",
+    "The 2nd-floor Rotunda: octagonal buff-brick hall with patterned brickwork, clerestory of paired arched windows, gold plaster vault with star medallion, big drum chandelier, Roman-numeral clock over a triple arcade.",
+    "The triple arcade with tile-faced slender piers and carved terracotta capitals linking Rotunda and reading room.",
+    "The grand staircase with its arcaded balustrade rising from the entrance to the Rotunda.",
+    "The triple window seen from inside under the tower, framing the quad and Royce Hall opposite.",
+    "Night Powell: the ground-floor study hall lit at 3 a.m. with a BruinCard check at the door.",
+    "Small easter eggs: Game Room 236A off the reading room; the Bradbury 'Fahrenheit 451' plaque at basement room 60; the Cicero mosaic at the entrance (abstract placeholder + plaque)."
+  ],
+  "unknowns": [
+    "Exact plan and direction of the grand staircase (single vs double flight, where it starts) - no plan found; static.library.ucla.edu (Miriam Dudley's 'UCLA Powell Library Building' PDF) and web.archive.org were blocked by the proxy.",
+    "No floor plans or published dimensions found; all sizes are estimates from the OSM footprint and photo proportions.",
+    "Location (floor and wing) of the CLICC lab, the First Floor Study Hall, the group study rooms and classrooms 186/228/238/285/307/320/330.",
+    "Exact location of the Rose Gilbert Reading Room and the Circulation Desk beyond 'past the Rotunda' and 'across from room 270 in the east wing'.",
+    "Which room the Neches 2006 painted-beam-ceiling photo shows (assumed entrance hall/stair hall).",
+    "Whether the exterior tower sits exactly over the reading-room octagonal ceiling (strongly suggested by HABS A-7 + facade, not stated in text).",
+    "Current colours of the HABS (black-and-white) ceilings; ceiling polychromy colours given are estimates from the Neches colour photo of a similar ceiling.",
+    "Current state after the recent (2023 scaffolding; 2026 LA Conservancy Preservation Award with Moore Ruble Yudell credited in an image filename) renovation - the award article redirects off-site to laconservancy.org, which is blocked.",
+    "loc.gov HABS data pages (written history, measured drawings if any) were blocked.",
+    "Interior of the Rotunda clerestory: how it is lit (exterior light wells or roof) not determined.",
+    "Whether 'Club Powell' and Rotunda event descriptions reflect current use (Wikipedia, not re-verified)."
+  ],
+  "buildNotes": [
+    "All ceiling ornament can be procedurally generated: 8-point-star / interlace lattice textures on canvas, 16-rib star fan, arcade of small arches as instanced geometry.",
+    "Mosaics and any murals must be abstract original placeholders with a plaque naming the real work; HABS/Commons photos stay in data/raw/interiors/powell only."
+  ]
+}

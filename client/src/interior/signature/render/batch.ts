@@ -193,7 +193,23 @@ export function holeOutline(h: Hole): THREE.Vector2[] {
  * geometry, x along the wall, y up). Holes touching the bottom become notches (doors), the rest holes.
  */
 export function wallGeo(len: number, height: number, depth: number, holes: Hole[]): THREE.BufferGeometry {
-  const hs = holes.map((h) => ({ ...h, s0: Math.max(0.02, h.s0), s1: Math.min(len - 0.02, h.s1), top: Math.min(h.top, height - 0.08) }))
+  // an opening at least as tall as the piece splits it into separate pieces (no sliver above the opening)
+  const full = holes.filter((h) => h.bottom <= 0.02 && h.top >= height - 0.08).sort((a, b) => a.s0 - b.s0);
+  if (full.length) {
+    const parts: THREE.BufferGeometry[] = [];
+    let x = 0;
+    for (const f of [...full, { s0: len, s1: len } as Hole]) {
+      const a = x, b = Math.min(len, f.s0);
+      if (b - a > 0.03) {
+        const g = wallGeo(b - a, height, depth, holes.filter((h) => !full.includes(h) && h.s0 >= a && h.s1 <= b).map((h) => ({ ...h, s0: h.s0 - a, s1: h.s1 - a })));
+        g.translate(a, 0, 0); parts.push(g);
+      }
+      x = Math.max(x, f.s1);
+    }
+    return concatGeo(parts);
+  }
+  // an opening taller than the wall piece becomes a flat-topped notch (never an inverted arch)
+  const hs = holes.map((h) => (h.top > height - 0.08 ? { ...h, top: height - 0.08, shape: 'flat' as const } : { ...h })).map((h) => ({ ...h, s0: Math.max(0.02, h.s0), s1: Math.min(len - 0.02, h.s1) }))
     .filter((h) => h.s1 - h.s0 > 0.05 && h.top - h.bottom > 0.05).sort((a, b) => a.s0 - b.s0);
   const notches: Hole[] = [], inner: Hole[] = [];
   for (const h of hs) {
@@ -240,5 +256,22 @@ export function clipHalf(pts: readonly Vec2[], ox: number, oz: number, nx: numbe
     if (fa >= 0) out.push(a);
     if ((fa >= 0) !== (fb >= 0)) { const t = fa / (fa - fb); out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); }
   }
+  return out;
+}
+
+/** Concatenate non-indexed geometries with the same attributes (position, normal, uv). */
+export function concatGeo(parts: THREE.BufferGeometry[]): THREE.BufferGeometry {
+  const out = new THREE.BufferGeometry();
+  for (const name of ['position', 'normal', 'uv']) {
+    const arrs: number[] = [];
+    let size = name === 'uv' ? 2 : 3;
+    for (const p of parts) {
+      const g = p.index ? p.toNonIndexed() : p, a = g.getAttribute(name);
+      if (a) { size = a.itemSize; for (let i = 0; i < a.count * a.itemSize; i++) arrs.push((a.array as ArrayLike<number>)[i]); }
+      if (g !== p) g.dispose();
+    }
+    out.setAttribute(name, new THREE.Float32BufferAttribute(arrs, size));
+  }
+  for (const p of parts) p.dispose();
   return out;
 }

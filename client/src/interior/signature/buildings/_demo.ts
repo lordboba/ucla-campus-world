@@ -41,12 +41,12 @@ export default defineSignature({
       facts: [{ title: 'Demo rotunda', text: 'An octagon 20 m across the flats, domed on a windowed drum.', source: 'https://example.org/signature-demo' }],
     });
     b.door('vestibule', 'rotunda', [0, 10], { width: 3, height: 3.6, top: 'round', frame: '#b9a684' });
-    const diag = 7.2;
-    b.columns('rotunda', [[diag, diag], [-diag, diag], [diag, -diag], [-diag, -diag]].map(([x, z]) => [x * 0.71, z * 0.71] as const).map(([x, z]) => [x * 1.4, z * 1.4]), { order: 'corinthian', radius: 0.4, height: 7.5, color: '#e6dcc6' });
+    const d = 5.6; // columns on the diagonals, clear of the doorways on the flats
+    b.columns('rotunda', [[d, d], [-d, d], [d, -d], [-d, -d]], { order: 'corinthian', radius: 0.4, height: 7.5, color: '#e6dcc6' });
     b.chandelier('rotunda', [0, 0], { style: 'tiered', radius: 1.4, drop: 4, intensity: 90 });
     b.rug('rotunda', octagon(0, 0, 8), { color: '#6e2b24', color2: '#c9a45c' });
-    b.plaque('rotunda', [-4.1, 9.65], 's', { title: 'About this demo', text: 'Every space here is authored with the signature-interior API: walk the stair, sit in the lecture hall, open a classroom door.', source: 'https://example.org/signature-demo' });
-    b.artwork('rotunda', [6.5, 6.5 - 0.1], 'nw', { w: 3, h: 2, title: '"Untitled" — placeholder for a real mural', credit: 'Original abstract pattern, not a reproduction' });
+    b.plaque('rotunda', [-3, 9.65], 'n', { title: 'About this demo', text: 'Every space here is authored with the signature-interior API: walk the stair, sit in the lecture hall, open a classroom door.', source: 'https://example.org/signature-demo' });
+    b.artwork('rotunda', [6.6, 6.6], 'nw', { w: 3, h: 2, title: '"Untitled" — placeholder for a real mural', credit: 'Original abstract pattern, not a reproduction' });
 
     // tiered lecture hall (east)
     b.space('lecture', {
@@ -56,7 +56,7 @@ export default defineSignature({
     });
     b.door('rotunda', 'lecture', [10, 0], { width: 2.4, height: 3, top: 'round' });
     b.seating('lecture', { kind: 'linear', origin: [13.5, 0], dir: 'e', width: 11, rows: 8, rowDepth: 1.1, aisles: [0], aisleWidth: 1.4 }, { color: '#2b4f7a' });
-    b.proscenium('lecture', [11.2, -6], [11.2, 6], { height: 5.5, curtain: '#7a1f2a', top: 'round' });
+    b.proscenium('lecture', [11.2, 6], [11.2, -6], { height: 5, curtain: '#7a1f2a' });
     b.windows('lecture', [18, -8], 3, { width: 1.4, height: 3.2, sill: 3.2, top: 'round', glass: 'leaded', shaft: true });
     b.chandelier('lecture', [18, 0], { style: 'ring', radius: 1.2, drop: 1.8, intensity: 50 });
 

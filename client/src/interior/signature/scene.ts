@@ -18,7 +18,7 @@ import type { InteriorSpotData } from '../interiorScene.ts';
 import { interiorSceneId } from '../interiorScene.ts';
 import { floorOf, type FloorPlan, type InteriorPlan } from '../plan.ts';
 import { disposeTree, faceYaw, signMesh, signTexture } from '../signs.ts';
-import { centroidOf, type Vec2 } from './geom.ts';
+import { centroidOf, inwardNormal, nearestEdge, type Vec2 } from './geom.ts';
 import type { SignatureWorld } from './nav.ts';
 import { Batch, boxGeo } from './render/batch.ts';
 import { LightRig } from './render/lighting.ts';
@@ -52,6 +52,8 @@ export class SignatureScene implements GameScene {
   floorPlan: FloorPlan;
   /** Space the player stands in (null in a stairwell gap). */
   space: SpaceRec | null = null;
+  /** Test / screenshot camera: first person at eye height, yaw (0 = north) and pitch (rad, + = up). */
+  viewOverride: { yaw: number; pitch: number } | null = null;
   private root = new THREE.Group();
   private kit = new MaterialKit();
   private rig: LightRig;
@@ -190,12 +192,24 @@ export class SignatureScene implements GameScene {
     });
     if (this.plan.floors.length > 1) for (const l of this.layout.lifts) {
       this.spots.push({ kind: 'elevator', x: l.at[0], z: l.at[1], y: l.y, radius: 1.3, prompt: 'Elevator — choose a floor' });
-      const s = this.byId.get(l.space)!;
+      // doors on the nearest wall (when there is one within 2.5 m), sign above them
+      const s = this.byId.get(l.space)!, e = nearestEdge(s.pts, l.at[0], l.at[1]);
+      if (e.d > 2.5) continue;
+      const a = s.pts[e.index], c = s.pts[(e.index + 1) % s.pts.length], t = e.s / (e.len || 1), n = inwardNormal(a, c);
+      const fx = a[0] + (c[0] - a[0]) * t + n[0] * s.wallT, fz = a[1] + (c[1] - a[1]) * t + n[1] * s.wallT, yaw = Math.atan2(n[0], n[1]);
+      const door = new THREE.Group();
+      const steel = new THREE.MeshLambertMaterial({ color: '#a9b0b8' }), dark = new THREE.MeshLambertMaterial({ color: '#2a2f36' });
+      const frame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 2.3, 0.06), dark); frame.position.set(0, 1.15, 0.03);
+      const l1 = new THREE.Mesh(new THREE.BoxGeometry(0.86, 2.1, 0.04), steel); l1.position.set(-0.44, 1.05, 0.07);
+      const l2 = l1.clone(); l2.position.x = 0.44;
       const tex = signTexture([{ text: 'Elevator', size: 44, weight: 800, color: '#ffffff', wrap: false, align: 'center' }], { width: 256, height: 80, background: '#2a2f36', vcenter: true });
       const m = signMesh(tex, 1.1, 0.34);
       (m.material as THREE.MeshBasicMaterial).toneMapped = false;
-      m.position.set(l.at[0], s.y + 2.3, l.at[1]); m.rotation.y = l.yaw + Math.PI; this.root.add(m);
-      m.updateMatrix();
+      m.position.set(0, 2.55, 0.04);
+      door.add(frame, l1, l2, m);
+      door.position.set(fx, s.y, fz); door.rotation.y = yaw;
+      door.traverse((o) => o.updateMatrix());
+      this.root.add(door);
     }
     for (const p of this.layout.plaques) this.spots.push({ kind: 'plaque', x: p.at[0], z: p.at[1], y: p.y, radius: 1.4, prompt: `Read: ${p.fact.title}`, fact: p.fact });
   }
@@ -235,8 +249,9 @@ export class SignatureScene implements GameScene {
     this.offWaypoint?.(); this.offWaypoint = null;
   }
 
-  update(dt: number, _camera: THREE.PerspectiveCamera, px: number, pz: number): void {
+  update(dt: number, camera: THREE.PerspectiveCamera, px: number, pz: number): void {
     const py = this.state.pos[1];
+    if (this.viewOverride) { camera.position.set(px, py + 1.6, pz); camera.rotation.set(this.viewOverride.pitch, this.viewOverride.yaw, 0, 'YXZ'); }
     this.locatePlayer(px, py, pz);
     this.rig.update(dt, px, py, pz);
     this.bandTimer -= dt;

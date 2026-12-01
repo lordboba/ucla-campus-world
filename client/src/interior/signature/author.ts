@@ -375,7 +375,7 @@ export class Author {
   chandelier(space: string, at: Vec2, o: { style?: 'ring' | 'tiered' | 'lantern' | 'globe' | 'pendant'; radius?: number; drop?: number; color?: string; intensity?: number; range?: number; light?: boolean } = {}): void {
     const s = this.get(space), drop = o.drop ?? Math.min(3, s.height * 0.3), ceilY = s.y + s.height, y = ceilY - drop;
     this.part(space, { type: 'chandelier', at, y, style: o.style ?? 'ring', radius: o.radius ?? 0.9, color: o.color, drop, ceilY });
-    if (o.light !== false) this.lights.push({ x: at[0], y: y - 0.3, z: at[1], color: '#ffcf8a', intensity: o.intensity ?? 40, range: o.range ?? Math.max(10, s.height * 1.6), space, kind: 'warm' });
+    if (o.light !== false) this.lights.push({ x: at[0], y: y - 0.3, z: at[1], color: '#ffcf8a', intensity: o.intensity ?? 60, range: o.range ?? Math.max(12, s.height * 2.2), space, kind: 'warm' });
   }
 
   /** Wall sconces evenly spaced on the edge nearest to `near`. */
@@ -445,7 +445,11 @@ export class Author {
     }
   }
 
-  /** Proscenium arch frame on the line a→b (stage opening), with a curtain colour. */
+  /**
+   * Proscenium frame on the line a→b (the stage opening; the stage is on the RIGHT of a→b seen from above,
+   * i.e. opposite the inward normal side — put a→b so that the audience is on the left). `height` is the
+   * opening height (with top 'round', the springing height of a semicircular head). Curtains hang on the stage side.
+   */
   proscenium(space: string, a: Vec2, b: Vec2, o: { height?: number; depth?: number; curtain?: string; color?: string; top?: 'flat' | 'round' } = {}): void {
     const s = this.get(space);
     this.part(space, { type: 'proscenium', a, b, y: s.y, height: o.height ?? Math.min(s.height - 1, 9), depth: o.depth ?? 1, curtain: o.curtain, color: o.color, top: o.top ?? 'flat' });

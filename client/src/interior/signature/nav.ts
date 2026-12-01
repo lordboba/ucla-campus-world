@@ -196,6 +196,18 @@ export function buildCollider(L: SignatureLayout): SignatureCollider {
       col.addSolid([P(0, o0), P(st.length, o0), P(st.length, o1), P(0, o1)], lo, hi, `stairrail:${st.id}`);
     }
   }
+  // the mass under a flight: nobody walks under / into a stair from behind or below. Each tread's
+  // block stops 0.6 m under its tread, so a player on the flight (risers <= 0.25) never touches it.
+  for (const st of L.stairs) {
+    const lo = Math.min(st.baseY, st.topY), nx = -st.dir[1], nz = st.dir[0], hw = st.width / 2 - 0.02;
+    const n = st.kind === 'ramp' ? Math.max(1, Math.ceil(st.length / 0.3)) : st.steps, run = st.length / n;
+    for (let i = 0; i < n; i++) {
+      const h = stairHeightAt(st, (i + 0.5) * run);
+      if (h - lo <= 0.6) continue;
+      const P = (u: number, o: number): Vec2 => [st.start[0] + st.dir[0] * u + nx * o, st.start[1] + st.dir[1] * u + nz * o];
+      col.addSolid([P(i * run, -hw), P((i + 1) * run, -hw), P((i + 1) * run, hw), P(i * run, hw)], lo - 0.1, h - 0.6, `understair:${st.id}`);
+    }
+  }
   for (const s of L.solids) col.addSolid(s.pts, s.bottom, s.top, `part:${s.tag}:${s.space}`);
   return col;
 }

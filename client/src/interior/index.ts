@@ -32,6 +32,8 @@ import type { FloorBuildInfo } from './floorBuild.ts';
 import { FloorPicker } from './floorPicker.ts';
 import { InteriorScene, type InteriorSpotData } from './interiorScene.ts';
 import { CORRIDOR_W, exitForEntrance, findDoor, floorLabel, floorOf, generateInterior, type DoorSlot, type ExitDoor, type InteriorPlan } from './plan.ts';
+import { SignatureSupport, type SignatureHelpers } from './signature/system.ts';
+import type { SignatureScene } from './signature/scene.ts';
 
 /** What the system needs from the game (core/game.ts Game satisfies it structurally). */
 export interface InteriorHost {
@@ -73,7 +75,9 @@ export class InteriorSystem {
   readonly picker: FloorPicker;
   private plans = new Map<string, InteriorPlan>();
   private building: Building | null = null;
-  private scene: InteriorScene | null = null;
+  private scene: InteriorScene | SignatureScene | null = null;
+  /** Hand-authored interiors of signature buildings (interior/signature/). */
+  readonly signature: SignatureSupport;
   private room: { door: DoorSlot; scene: RoomScene } | null = null;
   private entranceIndex = 0;
   private returnScene: string | null = null;
@@ -81,6 +85,7 @@ export class InteriorSystem {
   private noteShown = false;
   private chip: HTMLElement;
   private chipKey = '';
+  private sigKey = '';
   private fade: HTMLElement;
   private offs: Array<() => void> = [];
   private busy = false;
@@ -99,6 +104,7 @@ export class InteriorSystem {
     };
     this.viewer = new PhotoViewer(root, onOverlay('photo'));
     this.picker = new FloorPicker(root, onOverlay('floors'));
+    this.signature = new SignatureSupport(host, data);
 
     this.offs.push(host.bus.on('interact', (ev) => this.onInteract(ev)));
     this.offs.push(host.bus.on('scene:changed', ({ id }) => this.onSceneChanged(id)));
@@ -115,6 +121,12 @@ export class InteriorSystem {
 
   /** Interior plan of a building (cached; deterministic). */
   planFor(buildingId: string): InteriorPlan | null {
+    const sig = this.signature.planFor(buildingId);
+    if (sig) return sig;
+    if (this.signature.registered(buildingId)) { // still loading: generic stand-in, not cached
+      const b = this.data.buildingById.get(buildingId);
+      return b ? { ...generateInterior(b, this.data.roomsOf(buildingId)), title: buildingDisplayName(b) } : null;
+    }
     let p = this.plans.get(buildingId);
     if (!p) {
       const b = this.data.buildingById.get(buildingId);
@@ -133,7 +145,7 @@ export class InteriorSystem {
     const door = plan ? findDoor(plan, classroomId) : undefined;
     if (!plan || !door || !buildingId) return null;
     const fp = floorOf(plan, door.floor)!;
-    return { buildingId, floor: door.floor, floorLabel: fp.label, door: { x: door.x, y: fp.y, z: door.z }, label: door.label };
+    return { buildingId, floor: door.floor, floorLabel: fp.label, door: { x: door.x, y: door.out?.y ?? fp.y, z: door.z }, label: door.label };
   }
 
   /**
@@ -149,6 +161,7 @@ export class InteriorSystem {
       if (key && this.room.door.key === key) return { text: `You are in ${w.label}`, x: l.spawn.x, y, z: l.depth / 2, arrived: true };
       return { text: 'Leave this room', x: l.spawn.x, y, z: l.depth - 0.7, arrived: false };
     }
+    if (this.signature.isScene(this.scene)) return this.signature.guide(this.scene, w, this.host.state.pos);
     const here = w.buildingId === plan.buildingId;
     const door = here && key ? findDoor(plan, key) : undefined;
     if (!here || (key && !door)) {
@@ -171,6 +184,7 @@ export class InteriorSystem {
       classroomsOnFloor: s?.floorPlan.classroomCount ?? 0, classroomsInBuilding: s?.plan.classroomCount ?? 0,
       room: r ? { key: r.info.key, title: r.info.title, kind: r.layout.kind, seats: r.layout.seats.length, capacityKnown: r.layout.capacityKnown, width: r.layout.width, depth: r.layout.depth, photos: r.panels.length, photosLoaded: r.loadedPhotos, photosFailed: r.panels.filter((p) => p.failed).length } : null,
       viewerOpen: this.viewer.open, pickerOpen: this.picker.open,
+      signature: this.signature.isScene(s) ? this.signature.describe(s) : null,
     };
   }
 
@@ -184,6 +198,11 @@ export class InteriorSystem {
       this.exitBuilding();
     }
     if (!this.data.buildingById.has(b.id)) this.data.buildingById.set(b.id, b); // e.g. a Rose Bowl zone building
+    // signature interior whose chunk is not loaded yet: enter as soon as it arrives
+    if (this.signature.registered(b.id) && !this.signature.ready(b.id)) {
+      this.signature.whenLoaded(b.id, () => { if (!this.scene && this.host.state.interior === null) this.enterBuilding(b, entranceIndex); });
+      return true;
+    }
     const plan = this.planFor(b.id);
     if (!plan) return false;
     const { host } = this;
@@ -191,20 +210,23 @@ export class InteriorSystem {
     try {
       this.returnScene = host.scenes.current?.id ?? null;
       this.building = b; this.entranceIndex = entranceIndex;
-      const scene = new InteriorScene(plan, this.buildInfo(plan), host.bus, host.state, host.interactions);
+      const scene = this.signature.createScene(b.id) ?? new InteriorScene(plan, this.buildInfo(plan), host.bus, host.state, host.interactions);
       host.scenes.register(scene);
       this.scene = scene;
       host.state.interior = b.id; host.state.room = null;
-      host.scenes.switchTo(scene.id);
       const e = exitForEntrance(plan, entranceIndex);
-      this.place(e.x + 1.8, e.z, scene.floorPlan.y, YAW_EAST);
+      if (e.spawn) host.state.pos[1] = e.spawn.y; // signature scenes locate the player on enter
+      host.scenes.switchTo(scene.id);
+      if (e.spawn) this.place(e.spawn.x, e.spawn.z, e.spawn.y, e.spawn.yaw);
+      else this.place(e.x + 1.8, e.z, scene.floorPlan.y, YAW_EAST);
       this.savedCamDist ??= host.player.camDist;
       host.player.camDist = Math.min(host.player.camDist, 4.6);
       host.renderer.compile(scene.scene, host.camera);
     } finally { this.busy = false; }
     this.flash(); this.syncLabel();
     host.bus.emit('ui:toast', { text: `${plan.title} — ${this.scene.floorPlan.label}${plan.classroomCount ? ` · ${plan.classroomCount} classrooms in this building` : ''}`, ms: 2600 });
-    if (!this.noteShown) {
+    if (!plan.procedural) this.signature.onEnter(plan);
+    else if (!this.noteShown) {
       this.noteShown = true;
       host.bus.emit('ui:toast', { text: 'Interiors are procedural approximations — real floor plans are not public. Room numbers, capacities and photos are real.', ms: 6000 });
     }
@@ -224,7 +246,8 @@ export class InteriorSystem {
       this.host.bus.emit('ui:toast', { text: `${scene.plan.title} — ${scene.floorPlan.label}`, ms: 1600 });
     }
     const fp = scene.floorPlan, hw = CORRIDOR_W / 2;
-    if (via === 'elevator') this.place(fp.elevator.x, fp.elevator.z - 0.3, fp.y, 0);
+    if (this.signature.isScene(scene)) { this.host.state.pos[1] = fp.y; this.place(fp.elevator.x, fp.elevator.z, fp.y, this.signature.anchorYaw(scene, fp.floor)); }
+    else if (via === 'elevator') this.place(fp.elevator.x, fp.elevator.z - 0.3, fp.y, 0);
     else this.place(fp.stairs.x + (via === 'stairs-up' ? 0.7 : -0.7), -hw + 0.7, fp.y, Math.PI); // step out of the stairwell facing the corridor
     this.syncLabel();
     return true;
@@ -246,7 +269,7 @@ export class InteriorSystem {
     const door = findDoor(scene.plan, key);
     if (!door) return false;
     if (this.room) { if (this.room.door.key === key) return true; this.leaveRoom(); }
-    if (scene.floor !== door.floor) this.setFloor(door.floor);
+    if (scene.floor !== door.floor) { if (door.out) scene.setFloor(door.floor); else this.setFloor(door.floor); }
     const { host } = this;
     const info = this.roomInfo(scene.plan, door, classroom);
     const layout: RoomLayout = classroom ? classroomLayout(classroom) : genericLayout(door.key, door.generic ?? 'office');
@@ -266,7 +289,7 @@ export class InteriorSystem {
 
   /** Back to the corridor, in front of the room's door. */
   leaveRoom(): boolean {
-    const room = this.room, scene = this.scene;
+    const room = this.room, scene = this.scene, host = this.host;
     if (!room || !scene) return false;
     this.viewer.close();
     this.busy = true;
@@ -276,7 +299,8 @@ export class InteriorSystem {
       this.host.scenes.switchTo(scene.id);
       this.host.scenes.unregister(room.scene.id); // disposes geometry and photo textures
       const d = room.door;
-      this.place(d.x, d.side * (CORRIDOR_W / 2 - 0.9), scene.floorPlan.y, d.side < 0 ? Math.PI : 0);
+      if (d.out) { host.state.pos[1] = d.out.y; this.place(d.out.x, d.out.z, d.out.y, d.out.yaw); }
+      else this.place(d.x, d.side * (CORRIDOR_W / 2 - 0.9), scene.floorPlan.y, d.side < 0 ? Math.PI : 0);
     } finally { this.busy = false; }
     this.flash(); this.syncLabel();
     return true;
@@ -313,6 +337,7 @@ export class InteriorSystem {
     const w = this.host.state.waypoint;
     const target = w?.classroomId && w.buildingId === scene.plan.buildingId ? findDoor(scene.plan, w.classroomId)?.floor ?? null : null;
     this.picker.show(scene.plan, scene.floor, target, (f) => this.setFloor(f, 'elevator'));
+    if (!scene.plan.procedural) { const note = this.picker.el.querySelector('.int-note'); if (note) note.textContent = 'Hand-authored interior based on published descriptions and photos of the real building; details are approximate.'; }
     return true;
   }
 
@@ -386,6 +411,7 @@ export class InteriorSystem {
     if (spot.kind === 'door' && spot.door) ev.handled = this.enterRoom(spot.door.key);
     else if (spot.kind === 'exit') ev.handled = this.exitBuilding(spot.exit);
     else if (spot.kind === 'elevator') ev.handled = this.openFloorPicker();
+    else if (spot.kind === 'plaque' && spot.fact) { this.host.bus.emit('ui:toast', { text: `${spot.fact.title} — ${spot.fact.text}${spot.fact.source ? ` (source: ${spot.fact.source})` : ''}`, ms: 9000 }); ev.handled = true; }
     else if (spot.kind === 'stairs-up') ev.handled = this.setFloor(this.scene.floor + 1, 'stairs-up');
     else if (spot.kind === 'stairs-down') ev.handled = this.setFloor(this.scene.floor - 1, 'stairs-down');
   }
@@ -413,6 +439,10 @@ export class InteriorSystem {
   }
 
   private frame(): void {
+    if (!this.room && this.signature.isScene(this.scene) && this.host.scenes.current === this.scene) {
+      const key = `${this.scene.space?.id ?? ''}|${this.scene.floor}`;
+      if (key !== this.sigKey) { this.sigKey = key; this.syncLabel(); }
+    }
     const room = this.room?.scene;
     if (room && this.host.scenes.current === room) {
       const s = this.host.state;
@@ -439,14 +469,17 @@ export class InteriorSystem {
   private syncLabel(): void {
     const s = this.host.state, scene = this.scene;
     if (!scene) { s.floor = null; s.indoorLabel = null; this.syncChip(); return; }
+    if (this.signature.isScene(scene) && !this.room) { scene.locatePlayer(s.pos[0], s.pos[1], s.pos[2]); this.sigKey = `${scene.space?.id ?? ''}|${scene.floor}`; }
     s.floor = scene.floor;
-    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, this.room ? (this.room.door.kind === 'classroom' ? `Room ${this.room.door.label}` : this.room.door.label) : ''].filter(Boolean).join(' · ');
+    const where = this.room ? (this.room.door.kind === 'classroom' ? `Room ${this.room.door.label}` : this.room.door.label) : this.signature.isScene(scene) && scene.space?.hud ? scene.space.name : '';
+    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, where].filter(Boolean).join(' · ');
     this.syncChip();
   }
 
   private syncChip(): void {
     const scene = this.scene, room = this.room;
-    const key = scene ? `${scene.id}|${scene.floor}|${room?.door.key ?? ''}` : '';
+    const sigSpace = this.signature.isScene(scene) ? scene.space : null;
+    const key = scene ? `${scene.id}|${scene.floor}|${room?.door.key ?? ''}|${sigSpace?.id ?? ''}` : '';
     if (key === this.chipKey) return;
     this.chipKey = key;
     if (!scene) { this.chip.classList.add('hidden'); this.chip.replaceChildren(); return; }
@@ -463,7 +496,8 @@ export class InteriorSystem {
     } else {
       b.textContent = scene.plan.title;
       line.append(b, ` · ${scene.floorPlan.label}`);
-      sub.textContent = scene.floorPlan.classroomCount ? `${scene.floorPlan.classroomCount} classroom${scene.floorPlan.classroomCount === 1 ? '' : 's'} on this floor · procedural interior` : 'procedural interior';
+      sub.textContent = !scene.plan.procedural ? [sigSpace?.hud ? sigSpace.name : '', 'hand-authored interior'].filter(Boolean).join(' · ')
+        : scene.floorPlan.classroomCount ? `${scene.floorPlan.classroomCount} classroom${scene.floorPlan.classroomCount === 1 ? '' : 's'} on this floor · procedural interior` : 'procedural interior';
       if (scene.plan.floors.length > 1) btn('Floors (F)', () => this.openFloorPicker());
       btn('Exit building', () => this.exitBuilding());
     }
@@ -480,7 +514,14 @@ export class InteriorSystem {
 
 /** Create the interior system and hook it into the game. */
 export function registerInteriors(host: InteriorHost, data: InteriorData): InteriorSystem {
-  return new InteriorSystem(host, data);
+  const sys = new InteriorSystem(host, data);
+  // window.__game.signature: test / screenshot helpers of signature interiors (main.ts defines __game)
+  const w = (typeof window !== 'undefined' ? window : undefined) as unknown as { __game?: Record<string, unknown> } | undefined;
+  if (w?.__game && !('signature' in w.__game)) {
+    const helpers: SignatureHelpers = sys.signature.helpers(sys);
+    Object.defineProperty(w.__game, 'signature', { value: helpers, enumerable: true });
+  }
+  return sys;
 }
 
 export { exitSpot, genericDoorBuilding } from './doorKeys.ts';

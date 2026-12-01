@@ -137,7 +137,7 @@ function buildWalls(ctx: ShellCtx, s: SpaceRec): void {
       const doors = cuts.filter((c) => c.kind !== 'window' && c.bottom < h).map(holeOf);
       const panelKey = w ? (w.kind === 'stone' || w.kind === 'marble' ? ctx.kit.floor({ kind: 'marble', color: w.color ?? '#8b7a64' }) : w.kind === 'tile' ? ctx.kit.wall({ kind: 'tile', color: w.color }) : ctx.kit.wall({ kind: 'panel', color: w.color ?? '#7a5434' })) : null;
       const inner = M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, s.wallT));
-      if (panelKey) batch.add(panelKey.key, wallGeo(len, h, 0.04, doors.map((d) => ({ ...d, top: Math.max(d.top, h + 0.1) }))), { m: inner, uvScale: panelKey.size, ao: null, color: '#dddddd' });
+      if (panelKey) batch.add(panelKey.key, wallGeo(len, h, 0.04, doors.map((d) => ({ ...d, top: h + 0.1, shape: 'flat' as const }))), { m: inner, uvScale: panelKey.size, ao: null, color: '#dddddd' });
       for (const [p, q] of solidRuns(len, doors)) {
         batch.add(ctx.kit.plain(), boxGeo(q - p, w ? 0.08 : h, w ? 0.09 : 0.03), { m: inner.clone().multiply(new THREE.Matrix4().makeTranslation((p + q) / 2, w ? h : h / 2, w ? 0.03 : 0.015)), color: w ? (w.rail ?? shade(w.color ?? '#7a5434', 0.8)) : '#6f6556', ao: null });
       }
@@ -370,7 +370,7 @@ export function buildDome(ctx: ShellCtx, outline: Vec2[], c: Vec2, springY: numb
   const g = surfaceGeo(nu, nv, (u, v, out) => {
     const p = at(u), k = Math.cos(v * vmax * Math.PI / 2);
     out.set(c[0] + (p[0] - c[0]) * k, y0 + rise * Math.sin(v * vmax * Math.PI / 2), c[1] + (p[1] - c[1]) * k);
-  }, Math.max(8, Math.round(P / 2.2)), Math.max(3, Math.round(rise / 1.6)));
+  }, Math.max(4, Math.round(P / 6)), Math.max(2, Math.round(rise / 4)));
   batch.add(key, g, { color: key.startsWith('plain') ? col : '#ffffff', ao: (_x, y) => 0.8 + 0.2 * Math.min(1, (y - y0) / rise) });
   for (let k = 0; k < o.ribs; k++) {
     const u = k / o.ribs;
@@ -452,7 +452,8 @@ export function buildOpenings(ctx: ShellCtx): void {
       const a = s.pts[c.edge], b = s.pts[(c.edge + 1) % s.pts.length], M = edgeMatrix(a, b, s.y);
       const h = holeOf(c), op = ops.get(c.opening);
       const len = edgeLen(a, b);
-      h.s0 = Math.max(0.02, h.s0); h.s1 = Math.min(len - 0.02, h.s1); h.top = Math.min(h.top, s.height - 0.08);
+      h.s0 = Math.max(0.02, h.s0); h.s1 = Math.min(len - 0.02, h.s1);
+      if (h.top > s.height - 0.08) { h.top = s.height - 0.08; h.shape = 'flat'; }
       if (h.s1 - h.s0 < 0.1) continue;
       if (c.kind === 'window') {
         glassPane(ctx, h, M.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0, s.wallT * 0.4)), op?.glass ?? 'clear', op?.palette);

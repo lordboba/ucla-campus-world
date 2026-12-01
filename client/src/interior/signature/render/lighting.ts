@@ -18,10 +18,10 @@ export class LightRig {
 
   constructor(private candidates: RigLight[], poolSize: number, ambient = 1) {
     this.group.name = 'lights';
-    const hemi = new THREE.HemisphereLight('#ffe9cf', '#5a4a3a', 1.35 * ambient);
-    const sky = new THREE.DirectionalLight('#dce8ff', 0.55);
+    const hemi = new THREE.HemisphereLight('#ffe6c8', '#4a3c30', 0.95 * ambient);
+    const sky = new THREE.DirectionalLight('#d6e4ff', 0.45);
     sky.position.set(0.35, 1, 0.55);
-    const fill = new THREE.AmbientLight('#fff3e2', 0.25 * ambient);
+    const fill = new THREE.AmbientLight('#fff3e2', 0.15 * ambient);
     this.group.add(hemi, sky, sky.target, fill);
     for (let i = 0; i < poolSize; i++) {
       const l = new THREE.PointLight('#ffd9a8', 0, 10, 2);
