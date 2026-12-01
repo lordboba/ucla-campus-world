@@ -72,6 +72,13 @@ for oid, v in osm.items():
                                facts=len(notes.get('facts') or []), notes='data/arch/%s/refs/notes.json' % s,
                                shows=[p.get('shows') for p in ph][:4])
         h['grade'] = notes.get('grade')
+    man = os.path.join(ROOT, 'client/src/world/landmarks/%s.json' % s)
+    glb = os.path.join(ROOT, 'client/public/models/%s.glb' % s)
+    if os.path.exists(man) and os.path.exists(glb):
+        mm = json.load(open(man))
+        h['model'] = dict(spec='tools/blender/buildings/%s.py' % s, glb='client/public/models/%s.glb' % s,
+                          manifest='client/src/world/landmarks/%s.json' % s, triangles=mm['stats']['triangles'],
+                          glb_mb=round(os.path.getsize(glb) / 1e6, 3), solids=len(mm['solids']), ramps=len(mm['ramps']))
     houses.append(h)
 
 houses.sort(key=lambda h: (h['game']['centroid'][0] > 0, h['game']['centroid'][1]))
@@ -83,6 +90,13 @@ out = dict(
              'client/public/world/ucla.json', 'per-house refs/notes.json (Wikipedia, Wikidata, Wikimedia Commons)'],
     counts=dict(fraternity=sum(h['type'] == 'fraternity' for h in houses), sorority=sum(h['type'] == 'sorority' for h in houses)),
     unidentified=[],
+    grades={g: sum(1 for h in houses if h['grade'] == g) for g in 'ABC'},
+    placement='Each GLB is authored in world coordinates (Blender X = game x, Blender Y = -game z, Z = up) with z = 0 at the game\'s '
+              'terrain base for its buildingId (client/public/world/ucla.terrain.json bases); the game places it at that base, so no offset is needed.',
+    not_included='1950/1960 yearbooks also give addresses for chapters with no OSM-tagged building in the zone (Phi Mu 646 Hilgard, '
+                 'Alpha Omicron Pi 894 Hilgard, Phi Sigma Sigma 972 Hilgard, Kappa Sigma "upper Strathmore", Sigma Alpha Mu on Gayley, '
+                 'Zeta Psi on Hilgard). No building in the game data carries those addresses, and the addresses are 60+ years old, '
+                 'so no building was assigned to them (see data/arch/greek_row/research_summary.md).',
     houses=houses,
 )
 json.dump(out, open(os.path.join(ROOT, 'data/arch/greek_row/inventory.json'), 'w'), indent=1, ensure_ascii=False)

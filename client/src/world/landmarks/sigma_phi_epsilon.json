@@ -1,0 +1,13 @@
+{
+  "slug": "sigma_phi_epsilon",
+  "name": "Sigma Phi Epsilon",
+  "zone": "ucla",
+  "buildingId": "way/231967266",
+  "url": "models/sigma_phi_epsilon.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": -597.3, "x1": -595.21, "z0": 317.82, "z1": 319.97, "axis": "x", "a0": -595.8, "a1": -596.71, "h0": 0.13, "h1": 0.13},
+    {"x0": -597.78, "x1": -596.12, "z0": 318.6, "z1": 320.38, "axis": "x", "a0": -596.71, "a1": -597.19, "h0": 0.13, "h1": -0.116}
+  ],
+  "stats": {"triangles": 1422, "glb_mb": 0.23}
+}
