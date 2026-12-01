@@ -39,8 +39,13 @@ const AUTHORED_TREE_LOD_SCALE = 0.7;
 /** treeImpostorDistance of the desktop preset = the authored LOD distances. */
 const AUTHORED_TREE_DISTANCE = 160;
 
-/** terrainLodBias 0..3 -> chunk LOD of the terrain (near must stay above the 80 m shadow-catcher range). */
-const TERRAIN_LODS: Array<WorldQuality['terrainLod']> = [null, { chunk: 32, near: 240, mid: 700 }, { chunk: 32, near: 110, mid: 300 }, { chunk: 32, near: 90, mid: 200 }];
+/**
+ * terrainLodBias 0..3 -> chunk LOD of the terrain (near must stay above the 80 m shadow-catcher range).
+ * Chunks of 64 cells (192 m), the size the no-LOD path uses: with 32 the terrain alone was 138-149 of the laptop
+ * preset's ~670 draw calls (phone 63-75 of ~320) for 6-9 % of the triangles; with 64 it is 43-47 (phone 24-28) for
+ * 18-28 k more triangles (+2 % laptop, +5 % phone) — a chunk is at full detail as soon as any of it is within `near`.
+ */
+const TERRAIN_LODS: Array<WorldQuality['terrainLod']> = [null, { chunk: 64, near: 240, mid: 700 }, { chunk: 64, near: 110, mid: 300 }, { chunk: 64, near: 90, mid: 200 }];
 
 export function worldQuality(s: QualitySettings): WorldQuality {
   const treeLodScale = AUTHORED_TREE_LOD_SCALE * Math.min(1.5, Math.max(0.1, s.treeImpostorDistance / AUTHORED_TREE_DISTANCE));
