@@ -251,7 +251,8 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   const load = (p: Placed): void => {
     if (p.group || p.loading || !shown(p)) return;
     p.loading = true;
-    loadLandmarkModel(p.lm, worldQuality(game.perf.settings).anisotropy).then((group) => {
+    const wq = worldQuality(game.perf.settings);
+    loadLandmarkModel(p.lm, wq.anisotropy, p.lm.url, wq.landmarkTextureSize).then((group) => {
       p.loading = false;
       const scene = game.exterior(p.zone);
       if (!scene || !shown(p) || p.group || distanceTo(p) > loadDistance(worldQuality(game.perf.settings).drawDistance) + UNLOAD_EXTRA) { disposeModel(group); return; }
@@ -340,6 +341,10 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   });
 
   game.bus.on('quality:changed', ({ settings, previous }) => {
+    // a new texture size cap (preset change): free the models; they come back at the new size on the next distance check
+    if (worldQuality(settings).landmarkTextureSize !== worldQuality(previous).landmarkTextureSize) {
+      for (const [zone, list] of placed) { for (const p of list) unload(p); syncHoles(zone); }
+    }
     if (settings.landmarkModels === previous.landmarkModels) return;
     for (const zone of placed.keys()) apply(zone);
   });
