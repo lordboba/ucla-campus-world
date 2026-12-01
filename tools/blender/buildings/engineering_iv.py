@@ -39,7 +39,6 @@ NW_TOWER = [(-41.3, -209.9), (-41.3, -220.1), (-35.0, -220.08), (-35.0, -209.88)
 MAIN = [(-20.5, -273.05), (3.3, -272.9), (3.3, -281.9), (37.6, -281.8), (37.4, -262.9), (42.1, -262.8), (42.0, -247.0),
         (37.4, -247.1), (37.2, -216.0), (40.5, -214.0), (40.5, -209.7), (-35.0, -209.88), (-35.0, -220.08),
         (-20.5, -220.0)]
-MAIN = MAIN[::-1] if False else MAIN
 
 # terraces: (west wall x, top z) bottom to top; the podium first
 STEPS = [(-27.5, 7.0), (-26.0, 13.0), (-24.5, 18.0), (-23.0, 23.5), (-21.6, 28.4)]
@@ -77,11 +76,10 @@ for k, (x, top) in enumerate(STEPS):
     if k == 0:
         west = podium
     elif k == 1:   # tall first glazed storey
-        west = mk.stack([(lo, WH), (99, mk.curtain('glass_dark', 'alum', mull=1.5, floor=0, z_floor0=0))])
-        west = mk.stack([(lo + 0.6, WH), (top - 1.2, mk.curtain('glass_dark', 'alum', mull=1.5, floor=0)), (99, WH)])
+        west = mk.stack([(lo, noop), (lo + 0.6, WH), (top - 1.2, mk.curtain('glass_dark', 'alum', mull=1.5, floor=0)), (99, WH)])
     else:
-        west = mk.stack([(lo, WH), (99, ribbon_white(lo, top))])
-    side = mk.stack([(lo, WH), (99, ribbon_white(lo, top))]) if k else podium
+        west = mk.stack([(lo, noop), (99, ribbon_white(lo, top))])
+    side = mk.stack([(lo, noop), (99, ribbon_white(lo, top))]) if k else podium
 
     def pick(i, fr, west=west, side=side):
         m = fr.P(fr.L / 2, 0, 0)
@@ -114,24 +112,20 @@ def pick_main(i, fr):
     if fr.L < 2.0:
         return 'precast_warm'
     if abs(m.y - YN) < 0.3 and m.x < XM + 1:            # NW wing's south face, above the terraces
-        return mk.stack([(7.0, podium)] + [(STEPS[j][1] if j < 4 else 99,
-                                            ribbon_white(STEPS[j - 1][1] if j else 7.0, STEPS[j][1]))
-                                           for j in range(1, 5)] +
-                        [(99, ribbon_white(STEPS[4][1], ROOF - 1.0))])
+        layers = [(7.0, podium)] + [(STEPS[j][1], ribbon_white(STEPS[j - 1][1], STEPS[j][1])) for j in range(1, 5)]
+        return mk.stack(layers + [(99, ribbon_white(STEPS[4][1], ROOF - 0.6))])
     if abs(m.x - XM) < 0.05:                            # top band over the last terrace
         return mk.stack([(STEPS[-1][1], noop), (99, WH)])
     return service
 
 
 mk.volume(b, MAIN, Z0, ROOF, skin=service, overrides=pick_main, parapet=0.0)
-mk.parapet_ring(B, MAIN, ROOF, 0.0001, t=0.01, mat=WH, coping='alum') if False else None
 
 # brick towers (pale banding) – the north-west wing, a south stair tower, a north stair overrun
 mk.volume(b, NW_TOWER, Z0, 34.4, skin=BR, cap=(0.3, 0.15, 'eng_castst'))
-mk.volume(b, mk.rect(9.5, 18.5, -281.85, -264.6), ROOF, 34.3, skin=BR, cap=(0.3, 0.15, 'eng_castst'), note=False)
-fr_ts = Frame((9.5, -281.86), (18.5, -281.86))
-mk.volume(b, mk.rect(9.5, 18.5, -281.85, -264.6), Z0, ROOF, skin=BR, roof=False, note=False,
-          overrides=lambda i, fr: noop if fr.P(fr.L / 2, 0, 0).y > -265 or fr.L < 10 and fr.P(0, 0, 0).y > -270 else None)
+F12 = Frame((3.3, -281.9), (37.6, -281.8))
+fbox(B, F12, 6.0, 15.4, Z0, ROOF, 0.4, -0.05, BR)          # south stair tower's face, full height
+mk.volume(b, mk.rect(9.3, 18.7, -282.25, -264.6), ROOF, 34.3, skin=BR, cap=(0.3, 0.15, 'eng_castst'), note=False)
 mk.volume(b, mk.rect(18.5, 23.5, -220.6, -212.0), ROOF, 37.0, skin=BR, cap=(0.3, 0.15, 'eng_castst'), note=False)
 mk.penthouse(b, mk.rect(-14.5, -7.5, -229.6, -222.0), ROOF, 2.9)
 mk.penthouse(b, mk.rect(5.0, 30.0, -255.0, -240.0), ROOF, 2.2)
