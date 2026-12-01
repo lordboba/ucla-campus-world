@@ -1,0 +1,85 @@
+{
+ "sources": [
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Ostin_Music_Center.jpg",
+   "title": "2019 UCLA Ostin Music Center (Commons, Beyond My Ken, CC BY-SA 4.0)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:UCLA_Herb_Alpert_School_of_Music_2.jpg",
+   "title": "UCLA Herb Alpert School of Music 2 (Commons, Yinglong999, CC BY-SA 4.0)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:OstinMusicEnsemble.jpg",
+   "title": "OstinMusicEnsemble (Commons, UCLAAlpert, CC BY-SA 4.0)"
+  },
+  {
+   "url": "data/procgen/massing/ostin_music_center_b.json",
+   "title": "LIDAR massing (read only)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Evelyn and Mo Ostin Music Center completed 2014, designed by Kevin Daly of Daly Genik Architects; part of the Herb Alpert School of Music",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Ostin_Music_Center.jpg"
+  },
+  {
+   "claim": "north part 14.5 m (16.5 peak), red box 15.7 m, south part 10.3 m",
+   "sourceUrl": "data/procgen/massing/ostin_music_center_b.json"
+  }
+ ],
+ "architect": "Kevin Daly (Daly Genik Architects)",
+ "year": 2014,
+ "floors": 3,
+ "height": "14.5-15.8 m north, 10.3 m south (LIDAR)",
+ "materials": [
+  "red horizontal timber planks",
+  "glass curtain wall with white frames",
+  "white steel racks with cream sunscreen blades",
+  "timber braces"
+ ],
+ "colours": [
+  "red cedar",
+  "white"
+ ],
+ "defining_features": [
+  "glazed NW corner behind racks of tilted cream blades rising above the parapet",
+  "red plank boxes cantilevered over a glazed ground floor",
+  "lower south block with a braced glazed opening"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/ostin_music_center_a/o1.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Beyond My Ken",
+   "whatItShows": "building B north-west corner: red plank box, glazed corner behind white racks of tilted cream blades, cantilever over glazed ground floor"
+  },
+  {
+   "file": "data/raw/arch/ostin_music_center_a/o2.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Yinglong999",
+   "whatItShows": "building B west front seen across the Inverted Fountain: louvred glass volume, tall red box, lower red block with braced glazed opening"
+  },
+  {
+   "file": "data/raw/arch/ostin_music_center_a/o3.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "UCLAAlpert",
+   "whatItShows": "building A (Ensemble Center) south front: two red plank boxes, white entry canopy against Schoenberg's brick, planters and steps"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   322.5,
+   -88.0
+  ],
+  "game_xz": [
+   322.5,
+   88.0
+  ]
+ },
+ "unverified": [
+  "east faces (plain planks)",
+  "exact rack count/pitch and blade angle",
+  "ground floor recess depth under the cantilever (modelled flush with a white soffit band)"
+ ],
+ "confidence": "fair"
+}
