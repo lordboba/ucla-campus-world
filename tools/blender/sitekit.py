@@ -10,6 +10,7 @@ straight into b.B / b.G. What they share lives here instead of in the kit's own 
   disc / annulus / tube      round flat pieces and round bars
   terrain_h(x, y)            ground height of the game's terrain (Blender XY) for following real slopes
   materials: bronze, steel_*, granite, pebbles, water, lawn, ...  (see define_site_materials)
+  manifest_extras(b, **fields)  extra optional fields for the landmark manifest (oriented walls, apron, ...)
 
 Each of these is a feature request for the kit (see the commit message / landmark report).
 """
@@ -410,6 +411,49 @@ def export_compat():
     shim = _Bpy()
     shim.ops = type('O', (), {'export_scene': _Ops(), '__getattr__': lambda self, k: getattr(bpy.ops, k)})()
     pipeline.bpy = shim
+
+
+def manifest_extras(b, **fields):
+    """Extra top-level fields for building b's landmark manifest (oriented walls, an apron polygon, a frame
+    note, ...). The kit's pipeline.write_manifest only knows solids and ramps; this wraps it for this run and
+    inserts `fields` before "stats", one list item per line like the kit's own lists. Loaders ignore keys they
+    do not know (client/src/world/landmarks.ts reads named fields only). Call again to add / replace fields."""
+    import json
+    from ucla_arch import pipeline
+    store = getattr(pipeline, '_sitekit_manifest_extras', None)
+    if store is None:
+        store = pipeline._sitekit_manifest_extras = {}
+        orig = pipeline.write_manifest
+
+        def write_manifest(bb, glb_name, stats):
+            path = orig(bb, glb_name, stats)
+            extra = store.get(bb.slug)
+            if not extra:
+                return path
+            with open(path) as f:
+                m = json.load(f)
+            st = m.pop('stats', None)
+            m.update(extra)
+            if st is not None:
+                m['stats'] = st
+            lines, keys = ['{'], list(m)
+            for i, k in enumerate(keys):
+                v, comma = m[k], (',' if i < len(keys) - 1 else '')
+                if isinstance(v, list) and k in ('solids', 'ramps'):          # exactly as the kit writes them
+                    body = ('\n' + ',\n'.join('    ' + json.dumps(x, separators=(', ', ': ')) for x in v) + '\n  ') if v else ''
+                    lines.append('  %s: [%s]%s' % (json.dumps(k), body, comma))
+                elif isinstance(v, list):
+                    body = ('\n' + ',\n'.join('    ' + json.dumps(x, separators=(',', ':')) for x in v) + '\n  ') if v else ''
+                    lines.append('  %s: [%s]%s' % (json.dumps(k), body, comma))
+                else:
+                    lines.append('  %s: %s%s' % (json.dumps(k), json.dumps(v), comma))
+            lines.append('}')
+            with open(path, 'w') as f:
+                f.write('\n'.join(lines) + '\n')
+            print('manifest + %s' % ', '.join(extra))
+            return path
+        pipeline.write_manifest = write_manifest
+    store.setdefault(b.slug, {}).update(fields)
 
 
 def define_site_materials():
