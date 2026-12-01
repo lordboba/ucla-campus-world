@@ -31,6 +31,11 @@ data/arch/**/*.jpg
 data/arch/**/*.jpeg
 data/arch/**/*.png
 data/arch/**/*.webp
+# "does it look like UCLA" review sheets (contain Street View frames: local only)
+data/procgen/eval/
+client/public/__bench.json
 # NAIP reference imagery (public domain, but large) and previews
 data/procgen/ortho/
 data/procgen/terrain_preview.png
+# building fix rounds (compare sheets contain Street View frames: local only)
+data/procgen/fix/

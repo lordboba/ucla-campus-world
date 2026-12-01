@@ -113,6 +113,35 @@ def axis_field(zone, meta, res, tile=60.0):
     return np.arctan2(acc[..., 1], acc[..., 0]) / 4, tile
 
 
+def clean_floor_materials(floors, res, H, W, win=2.5, min_island=30.0):
+    """One coherent material per paved area: majority vote over ~2.5 m, then material islands under
+    30 m2 (brick specks inside a concrete walk, concrete specks in a plaza) take their surroundings."""
+    R = floors[:H, :W, 0].copy()
+    on = R > 0
+    ids = [k for k in np.unique(R) if k > 0]
+    if not ids:
+        return
+    size = max(3, int(round(win / res)) | 1)
+    votes = np.stack([ndimage.uniform_filter((R == k).astype(np.float32), size) for k in ids])
+    R2 = np.where(on, np.asarray(ids, np.uint8)[votes.argmax(0)], 0).astype(np.uint8)
+    for _ in range(2):
+        for k in ids:
+            lab, n = ndimage.label(R2 == k)
+            if not n:
+                continue
+            area = ndimage.sum(np.ones_like(lab), lab, np.arange(1, n + 1)) * res * res
+            small = np.isin(lab, 1 + np.nonzero(area < min_island)[0])
+            if not small.any():
+                continue
+            # the most common other material around each small island
+            ring = ndimage.binary_dilation(small, iterations=2) & ~small & (R2 > 0) & (R2 != k)
+            if ring.any():
+                R2[small] = np.bincount(R2[ring]).argmax()
+    changed = (R2 != R) & on
+    floors[:H, :W, 0] = R2
+    print('floor materials cleaned: %.1f%% of paved cells changed' % (100 * changed.sum() / max(1, on.sum())))
+
+
 def snap_floor_angles(floors, axes, res, H, W, tol=12.0):
     """Paving patterns line up across a whole quad: snap each cell's pattern angle (floors map G =
     angle / 180 * 256) to the local campus grid (axis + k * 90 deg) when within `tol` degrees, so
@@ -177,6 +206,10 @@ def polygons(m, res, axes=None, tol=0.8):
             holes = [orthogonalize(list(r.coords[:-1]), ang) for r in P.interiors]
             Q = Polygon(ext, [h for h in holes if len(h) >= 3]).buffer(0) if len(ext) >= 3 else P
             P = Q if not Q.is_empty else P
+        # smooth: open + close by 0.7 m (drops spikes and notches, rounds corners slightly)
+        r = 0.7 / res
+        S = P.buffer(-r, join_style=2).buffer(2 * r, join_style=1).buffer(-r, join_style=2)
+        P = S if not S.is_empty else P
         out.append(P)
     return unary_union(out) if out else None
 
@@ -236,6 +269,38 @@ def main():
     path_geom = strips([p for p in zone['paths'] if p['kind'] in ('footway', 'pedestrian', 'path', 'steps', 'cycleway')], 1.2, 14.0, 1.6)
     road_geom = strips(zone['roads'], 3.0, 24.0, 3.0)
 
+    # 2a. map data first. The photo's small shapes are noise (shade, worn grass, a parked car, a
+    #     shrub), so it only contributes large, clear areas: hard surfaces of 150 m2+ (plazas,
+    #     courts, lots) and planting of 250 m2+ (wooded slopes, big beds). Everything else that is
+    #     not a walk, road or building is lawn; mapped areas (OSM lawns, pitches, lots, plazas,
+    #     pools, woods) are taken as drawn; and a planting bed runs along every building wall.
+    def big(mask, min_m2):
+        lab_, n = ndimage.label(clean(mask, res))
+        if not n:
+            return np.zeros_like(mask)
+        sz = ndimage.sum(np.ones_like(lab_), lab_, np.arange(1, n + 1)) * res * res
+        return np.isin(lab_, 1 + np.nonzero(sz >= min_m2)[0])
+    big_hard = big((lab == 0) | (lab == 1), 150)
+    big_plant = big(lab == 3, 250)
+    new = np.full((H, W), 2, np.uint8)
+    new[big_plant] = 3
+    new[big_hard & (lab == 0)] = 0
+    new[big_hard & (lab == 1)] = 1
+    AREA_CLASS = {'grass': 2, 'pitch': 2, 'forest': 3, 'parking': 0, 'plaza': 1, 'water': 1, 'track': 1, 'sand': 1}
+    def ring_px(r):
+        return [pix(p) for p in r]
+    for kind in ('grass', 'pitch', 'forest', 'parking', 'plaza', 'track', 'sand', 'water'):   # later wins
+        polys = [Polygon(ring_px(a['ring'])).buffer(0) for a in zone['areas'] if a['kind'] == kind and len(a['ring']) >= 3]
+        if polys:
+            new[burn(unary_union(polys), (H, W), 1)] = AREA_CLASS[kind]
+    bpolys = [Polygon(ring_px(b['footprint'])).buffer(0) for b in zone['buildings'] if len(b['footprint']) >= 3]
+    bmask = burn(unary_union(bpolys), (H, W), 1)
+    band = (ndimage.distance_transform_edt(~bmask) * res < 1.4) & ~bmask & (new == 2)
+    new[band] = 3
+    print('map-first ground: lawn %.1f%%, planting %.1f%%, paving %.1f%%, asphalt %.1f%%' % tuple(
+        100 * (new == k).mean() for k in (2, 3, 1, 0)))
+    lab = new
+
     # 2. lawns run right up to the walks: the photo's lawn edge wanders in the last metre or so
     #    (shadows, worn grass, edging), so lawn takes the gap to a path strip, which then cuts it
     #    with its own straight edge
@@ -258,6 +323,7 @@ def main():
     # 3. cleaned, traced, simplified class shapes, squared to the local campus grid
     axes = axis_field(zone, meta, res)
     if floors is not None:
+        clean_floor_materials(floors, res, H, W)
         snap_floor_angles(floors, axes, res, H, W)
     shapes = {}
     for k in (2, 1, 0):
@@ -343,8 +409,13 @@ def planting_surfaces(lab, meta, res, zone):
     wb = cdf / cdf[-1]; mb = cm / np.maximum(cdf, 1); mf = (cm[-1] - cm) / np.maximum(cdf[-1] - cdf, 1)
     thr = mids[np.argmax(wb * (1 - wb) * (mb - mf) ** 2)]
     under_plants = (Iu > thr) & (w_ > 0.05)
+    # leaf litter only in big wooded planting (400 m2+); a bed under one tree is a mulched bed
+    pl_lab, pn = ndimage.label(plant)
+    pl_size = ndimage.sum(np.ones_like(pl_lab), pl_lab, np.arange(1, pn + 1)) * res * res if pn else np.zeros(0)
+    wooded = np.isin(pl_lab, 1 + np.nonzero(pl_size >= 400)[0]) if pn else np.zeros_like(plant)
     s = np.zeros(lab.shape, np.uint8)
-    s[plant & canopy] = 3
+    s[plant & canopy] = 1
+    s[plant & canopy & wooded] = 3
     s[plant & canopy & under_plants] = 4
     s[plant & low] = 4
     s[plant & low & (slope > 20)] = 5
@@ -413,8 +484,10 @@ def colour_fields(out, lab, exclude):
         fld[never] = med
         # keep the photo's broad tone (a brick plaza is redder than a concrete walk) but not its
         # blotches: ~6 m smoothing, and at most +-18% away from the class's typical colour
-        fld = ndimage.gaussian_filter(fld, (1.5, 1.5, 0))
-        fld = np.clip(fld, med * 0.82, med * 1.18)
+        # (~12 m smoothing; the photo's tree shadows read as dark blobs on roads otherwise)
+        fld = ndimage.gaussian_filter(fld, (3, 3, 0))
+        span = {0: 0.06, 1: 0.12, 2: 0.08, 3: 0.12}[k]   # one even tone per class, not photo blotches
+        fld = np.clip(fld, med * (1 - span), med * (1 + span))
         atlas[(k // 2) * ch:(k // 2 + 1) * ch, (k % 2) * cw:(k % 2 + 1) * cw] = fld
     Image.fromarray(np.clip(atlas, 0, 255).astype(np.uint8)).save(os.path.join(WORLD, 'ucla.groundcol.webp'), quality=90, method=6)
     print('wrote ucla.groundcol.webp %dx%d' % (cw * 2, ch * 2))

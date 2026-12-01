@@ -86,6 +86,40 @@ const api = {
     r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
     return url;
   },
+  /**
+   * Render the scene from a photo's camera (for side-by-side checks against real photos): position
+   * (x, z) in the game frame, `height` m above the ground there, heading in degrees clockwise from
+   * north, pitch in degrees up, horizontal field of view in degrees. Labels and the player's avatar
+   * are hidden for the shot. Returns a PNG data URL; the live camera is not touched.
+   */
+  view: (x: number, z: number, height: number, headingDeg: number, pitchDeg: number, hfovDeg: number, w = 1024, h = 768): string => {
+    const scene = game.scenes.current;
+    if (!scene) return '';
+    const y = (scene.groundAt?.(x, z) ?? 0) + height;
+    const vfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfovDeg) / 2) * (h / w));
+    const cam = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(vfov), w / h, 0.3, game.camera.far);
+    const hd = THREE.MathUtils.degToRad(headingDeg), pt = THREE.MathUtils.degToRad(pitchDeg);
+    cam.position.set(x, y, z);
+    cam.lookAt(x + Math.sin(hd) * Math.cos(pt), y + Math.sin(pt), z - Math.cos(hd) * Math.cos(pt));
+    const r = game.renderer, prev = new THREE.Vector2();
+    r.getSize(prev);
+    const ratio = r.getPixelRatio();
+    r.setPixelRatio(1); r.setSize(w, h, false);
+    const labels = scene.scene.getObjectByName('labels'), avatar = game.player.avatar.group;
+    const lv = labels?.visible, av = avatar.visible;
+    if (labels) labels.visible = false;
+    avatar.visible = false;
+    // trees' detail and the grass carpets follow the player: centre them on this camera for the shot
+    const ext = game.exterior(), [px, , pz] = game.state.pos;
+    ext?.greenery?.update(1, x, z); ext?.grass?.update(x, z);
+    r.render(scene.scene, cam);
+    const url = r.domElement.toDataURL('image/png');
+    ext?.greenery?.update(1, px, pz); ext?.grass?.update(px, pz);
+    if (labels) labels.visible = lv!;
+    avatar.visible = av;
+    r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
+    return url;
+  },
   // ---- travel shortcuts (tests) ----
   enterBuilding: (buildingId: string, entranceIndex = 0) => interiors?.enterBuilding(buildingId, entranceIndex),
   setFloor: (floor: number) => interiors?.setFloor(floor),

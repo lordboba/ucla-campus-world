@@ -126,6 +126,16 @@ export function gltfLoader(): GLTFLoader {
   return loader;
 }
 
+/**
+ * Campus-wide corrections to the generated models' kit materials (by name), checked against the
+ * real-photo benchmark: UCLA's flat roofs are light gravel / white membrane (the kit's warm tar read
+ * brown from above), and windows read as pale reflective glass, not black holes.
+ */
+function retune(m: THREE.MeshStandardMaterial): void {
+  if (m.name === 'ucla_flatroof') m.color.setRGB(0.72, 0.70, 0.66, THREE.SRGBColorSpace);
+  else if (m.name === 'ucla_glass') { m.color.setScalar(3.2); m.roughness = 0.3; }
+}
+
 /** Load a landmark model, ready to add to the scene (static, shadow casting and receiving). */
 export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url): Promise<THREE.Group> {
   const gltf = await gltfLoader().loadAsync(url);
@@ -140,6 +150,7 @@ export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.u
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       const std = m as THREE.MeshStandardMaterial;
       for (const t of [std.map, std.normalMap, std.aoMap]) if (t) t.anisotropy = anisotropy;
+      retune(std);
     }
   });
   group.updateMatrixWorld(true);

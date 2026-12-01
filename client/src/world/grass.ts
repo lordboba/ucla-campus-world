@@ -18,9 +18,9 @@ import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
 import type { Terrain } from './terrain.ts';
 
 /** Carpet radius (m) round the player; it fades out over the last quarter. */
-const RADIUS = 90;
+const RADIUS = 60;
 /** Nature surfaces stop sooner (they are low and dark; the ground's planting colour carries them). */
-const NATURE_RADIUS = 60;
+const NATURE_RADIUS = 40;
 
 interface SurfaceSpec {
   name: string; albedo: string; height: string; repeatM: number; carpetHeightM: number; shells: number;
@@ -159,7 +159,7 @@ export class Grass {
         const s = surfaces[n], k = PLANTING_INDEX[n];
         const [a, h] = await Promise.all([tex(s.albedo, true), tex(s.height, false)]);
         nu[`uAlb${k}`] = { value: a }; nu[`uHgt${k}`] = { value: h };
-        nu[`uRep${k}`] = { value: 1 / s.repeatM }; nu[`uFrac${k}`] = { value: s.carpetHeightM / maxH };
+        nu[`uRep${k}`] = { value: 1 / s.repeatM }; nu[`uMean${k}`] = { value: new THREE.Vector3(...s.meanLinearAlbedo) }; nu[`uFrac${k}`] = { value: s.carpetHeightM / maxH };
       }
       nu.uCenter.value = grass.addSurface(carpetMaterial(nu, 'planting', natureGlsl(names.map((n) => PLANTING_INDEX[n]))), NATURE_SHELLS, true, 1, 'planting');
     }
@@ -233,17 +233,17 @@ const LAWN_GLSL = /* glsl */ `
     float h1 = texture2D( uHgt, p1 ).r, h2 = texture2D( uHgt, p2 ).r;
     bool f = h1 >= h2;
     h = ( f ? h1 : h2 ) * taper;
-    col = classCol( guv, 2.0 ) * clamp( texture2D( uAlb, f ? p1 : p2 ).rgb / uMean, 0.0, 2.0 );
+    col = classCol( guv, 2.0 ) * clamp( texture2D( uAlb, f ? p1 : p2 ).rgb / uMean, 0.82, 1.18 );
   }`;
 
 /** Planting: which surface from the 1 m planting map (boundaries wobbled ~0.6 m), then only that surface's textures. */
 function natureGlsl(kinds: number[]): string {
-  const decl = kinds.map((k) => `uniform sampler2D uAlb${k}; uniform sampler2D uHgt${k}; uniform float uRep${k}; uniform float uFrac${k};`).join('\n');
-  const pick = kinds.map((k, i) => `${i ? 'else ' : ''}if ( abs( k - ${k}.0 ) < 0.5 ) { SURF( uAlb${k}, uHgt${k}, uRep${k} ); h *= uFrac${k}; }`).join('\n    ');
+  const decl = kinds.map((k) => `uniform sampler2D uAlb${k}; uniform sampler2D uHgt${k}; uniform float uRep${k}; uniform float uFrac${k}; uniform vec3 uMean${k};`).join('\n');
+  const pick = kinds.map((k, i) => `${i ? 'else ' : ''}if ( abs( k - ${k}.0 ) < 0.5 ) { SURF( uAlb${k}, uHgt${k}, uRep${k}, uMean${k} ); h *= uFrac${k}; }`).join('\n    ');
   return /* glsl */ `
   ${decl}
   uniform float uDisplay;
-  #define SURF( A, H, R ) { vec2 q1 = vXZ * R, q2 = ROT * vXZ * ( R * 0.71 ) + vec2( 0.37, 0.61 ); float a1 = texture2D( H, q1 ).r, a2 = texture2D( H, q2 ).r; bool f = a1 >= a2; h = f ? a1 : a2; col = texture2D( A, f ? q1 : q2 ).rgb * uDisplay; }
+  #define SURF( A, H, R, M ) { vec2 q1 = vXZ * R, q2 = ROT * vXZ * ( R * 0.71 ) + vec2( 0.37, 0.61 ); float a1 = texture2D( H, q1 ).r, a2 = texture2D( H, q2 ).r; bool f = a1 >= a2; h = f ? a1 : a2; col = mix( M, texture2D( A, f ? q1 : q2 ).rgb, 0.55 ) * uDisplay; }  /* half contrast: texture, not speckle */
   void surface( vec2 guv, vec3 d, vec3 m, out float inside, out float h, out vec3 col ) {
     float planting = 1.0 - max( m.r, max( m.g, m.b ) );
     vec2 wob = ( vec2( texture2D( uHgt${kinds[0]}, vXZ * 0.11 ).r, texture2D( uHgt${kinds[0]}, vXZ.yx * 0.13 + 0.5 ).r ) - 0.5 ) * 1.2;
@@ -285,9 +285,12 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
         float fade = 1.0 - smoothstep( uRadius * 0.7, uRadius * 0.97, distance( vXZ, uCenter ) );
         if ( vLayer <= 0.0 ) {
           // base layer (planting): opaque wherever the surface is, dithered out with distance
-          if ( inside < 0.5 || fade < hash12( floor( vXZ * 8.0 ) ) ) discard;
+          if ( inside < 0.5 ) discard;
         } else if ( h * inside * fade < vLayer - 0.001 ) discard;
-        diffuseColor.rgb = col * mix( 0.72, 1.12, vLayer );`)
+        // low contrast between shells, and the carpet's colour eases into the ground's smooth class
+        // colour with distance: no dither, no speckle at the edge
+        col = mix( classCol( guv, ${name === 'lawn' ? '2.0' : '3.0'} ), col, fade );
+        diffuseColor.rgb = col * mix( 0.86, 1.06, vLayer );`)
       .replace('#include <opaque_fragment>', `{
         float sunVis = 1.0;
         #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0

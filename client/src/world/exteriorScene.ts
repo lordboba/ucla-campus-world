@@ -67,7 +67,7 @@ export class ExteriorScene implements GameScene {
   greenery: Greenery | null = null;
   private shrubs: Greenery | null = null;
   stairs: Stairs | null = null;
-  private grass: Grass | null = null;
+  grass: Grass | null = null;
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
   /** Ground each landmark model stands on. */
