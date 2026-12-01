@@ -637,6 +637,15 @@ export class LifeCrowd {
     this.stats.frameMs = now() - f0;
   }
 
+  /** Drop slot groups of `kind` (default every kind) whose anchor is within r of (x, z) - e.g. generic tabling at a club booth. */
+  removeSlotsNear(x: number, z: number, r: number, kind?: SlotKind): void {
+    for (let i = this.slots.length - 1; i >= 0; i--) {
+      const sl = this.slots[i];
+      if ((!kind || sl.kind === kind) && Math.hypot(sl.anchor.x - x, sl.anchor.z - z) < r) this.slots.splice(i, 1);
+    }
+  }
+  insideBuilding(x: number, z: number): boolean { return this.walk.buildings.inside(x, z); }
+
   /** NPCs within r of the player wave (the social emote hook). Returns how many. */
   waveBack(px: number, pz: number, r = 10): number {
     let c = 0;
