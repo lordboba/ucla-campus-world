@@ -31,6 +31,7 @@ import { ExteriorScene } from '../../world/exteriorScene.ts';
 import { worldQuality } from '../../world/worldQuality.ts';
 import * as THREE from 'three';
 import type { AppContext } from '../context.ts';
+import { LIDAR_TERRAIN_ZONES } from '../../world/zoneTerrain.ts';
 import type { QuestsService } from './quests.ts';
 
 export interface TraversalSnapshot {
@@ -77,6 +78,8 @@ export function register(ctx: AppContext): void {
   // ------------------------------------------------------------------ world
   const loadTrees = (zone: ZoneId): void => {
     if (treeFiles.has(zone)) return;
+    // only zones of the lit exterior's pipeline publish a tree file; probing the others is a 404 in the console (fails the e2e)
+    if (!LIDAR_TERRAIN_ZONES.has(zone)) { treeFiles.set(zone, null); return; }
     treeFiles.set(zone, 'loading');
     fetch(`world/${zone}.trees.json`).then(async (res) => {
       const ok = res.ok && !(res.headers.get('content-type') ?? '').includes('text/html');
