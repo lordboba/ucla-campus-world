@@ -27,3 +27,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Macgowan East | macgowan_east | way/422876727 | massing | 0.6k | 0.06 | honest massing, no photo |
 | Melnitz Hall | melnitz_hall | way/422876598 | massing | 5.2k | 0.14 | honest massing, no photo; facade estimated after Macgowan |
 | Melnitz East | melnitz_east | way/422876597 | massing | 1.7k | 0.09 | honest massing, no photo |
+| School of Law (+ Darling Law Library) | school_of_law | way/422876640 | done | 15150 | 0.46 | old building hip tile roofs + portico; striped-brick library with stepped corner tower; 3 rounds |
