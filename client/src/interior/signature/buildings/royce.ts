@@ -52,6 +52,25 @@ const C = {
   pale: '#dcc6a0', iron: '#2b2622',
 };
 
+/**
+ * Spaces built without a plan or photo (dossier confidence "low" or unknown): simpler, plausible versions.
+ * Each is named "… (approx.)" in the HUD and carries an "Approximate space" fact shown on entry.
+ */
+export const APPROXIMATE: Readonly<Record<string, string>> = {
+  lobby: 'only the painted faux-wood beams are documented',
+  west_lobby: 'documented (1998 doors to the Ahmanson terrace) but not its layout',
+  wing1w: 'rooms 148-160 are real; corridor position estimated',
+  wing1e: 'rooms 162-190 are real; corridor position estimated',
+  stair_e: 'stair and elevator positions are not published',
+  backstage: 'stage door and backstage not documented',
+  rear_hall: 'rear (Royce Drive) entrance hall estimated; B100 = CAP UCLA offices',
+  foyer2: 'humanities reception room (1998) placed on this floor by assumption',
+  side_e2: 'balcony access corridor estimated',
+  wing2e: 'department rooms 236-280A: no plan or photos',
+  wing3e: 'department rooms 306-342: no plan or photos',
+  pass3: 'third-floor circulation estimated',
+};
+
 const approx = (what: string): Fact => ({
   title: 'Approximate space',
   text: `${what} No floor plan or interior photo of this part of Royce Hall was found, so its shape and finishes are an informed estimate.`,
@@ -146,46 +165,57 @@ const vaultPainter = (ground: string, frame: string, fills: string[]): Painter =
     g.fillStyle = 'rgba(240,225,190,0.55)'; g.beginPath(); g.moveTo(cx, cy - ry * 0.6); g.lineTo(cx + rx * 0.45, cy); g.lineTo(cx, cy + ry * 0.6); g.lineTo(cx - rx * 0.45, cy); g.closePath(); g.fill();
     g.fillStyle = 'rgba(70,45,30,0.5)'; for (let k = 0; k < 6; k++) { const a = (k / 6) * Math.PI * 2; g.beginPath(); g.arc(cx + Math.cos(a) * rx * 0.62, cy + Math.sin(a) * ry * 0.62, n * 0.008, 0, 7); g.fill(); }
   });
-  // scroll tendrils linking medallions
-  g.strokeStyle = frame; g.lineWidth = n * 0.008;
+  // cream strapwork lattice between the medallions and scroll tendrils
+  g.strokeStyle = frame; g.lineWidth = n * 0.006;
+  for (const v of [0.08, 0.92]) { g.beginPath(); g.moveTo(n * 0.1, v * n); g.lineTo(n * 0.9, v * n); g.stroke(); }
+  for (const [u, v] of [[0.15, 0.35], [0.85, 0.35], [0.15, 0.65], [0.85, 0.65]]) { g.beginPath(); g.arc(u * n, v * n, n * 0.05, 0, 7); g.stroke(); }
+  g.lineWidth = n * 0.008;
   for (const v of [0.35, 0.65]) { g.beginPath(); for (let x = n * 0.12; x <= n * 0.88; x += 3) g.lineTo(x, v * n + Math.sin((x / n) * Math.PI * 6) * n * 0.025); g.stroke(); }
 };
 
-/** Royce house coffer: stepped red/cream mouldings with dentils, pale-blue back, white sunburst petals, gilt rosette. */
+/** Royce house coffer (after photo 08): bronze-gold stepped mouldings with egg-and-dart and red/cream dentils,
+ *  a smaller pale-blue back pierced by dark-blue oval petals, and a large bronze rosette. Original drawing. */
 const cofferPainter: Painter = (g, n) => {
   const ring = (inset: number, color: string): void => { g.fillStyle = color; g.fillRect(inset, inset, n - 2 * inset, n - 2 * inset); };
-  ring(0, '#7a3d2a'); ring(n * 0.03, '#c9a24a'); ring(n * 0.045, '#e9dcbf');
-  // dentils alternating red / cream
-  const d0 = n * 0.075, dw = n * 0.03;
+  ring(0, '#e9dcbc'); ring(n * 0.025, '#6e4f2c');
+  ring(n * 0.04, '#8a6a3a');
+  for (let x = n * 0.05; x < n * 0.95; x += n * 0.035) for (const [px, py, w, h] of [[x, n * 0.045, n * 0.022, n * 0.03], [x, n * 0.925, n * 0.022, n * 0.03], [n * 0.045, x, n * 0.03, n * 0.022], [n * 0.925, x, n * 0.03, n * 0.022]]) { g.fillStyle = '#c9a25a'; g.beginPath(); g.ellipse(px + w / 2, py + h / 2, w / 2, h / 2, 0, 0, 7); g.fill(); }
+  ring(n * 0.085, '#d2b06a'); ring(n * 0.1, '#efe3c4');
+  const d0 = n * 0.115, dw = n * 0.028;
+  ring(d0, '#5c4026');
   for (let x = d0; x < n - d0; x += dw) {
-    g.fillStyle = Math.round((x - d0) / dw) % 2 ? '#a3442f' : '#f1e6cc';
-    g.fillRect(x, d0, dw * 0.8, n * 0.035); g.fillRect(x, n - d0 - n * 0.035, dw * 0.8, n * 0.035);
-    g.fillRect(d0, x, n * 0.035, dw * 0.8); g.fillRect(n - d0 - n * 0.035, x, n * 0.035, dw * 0.8);
+    g.fillStyle = Math.round((x - d0) / dw) % 2 ? '#9b3a2a' : '#efe2c2';
+    g.fillRect(x, d0, dw * 0.75, n * 0.04); g.fillRect(x, n - d0 - n * 0.04, dw * 0.75, n * 0.04);
+    g.fillRect(d0, x, n * 0.04, dw * 0.75); g.fillRect(n - d0 - n * 0.04, x, n * 0.04, dw * 0.75);
   }
-  ring(n * 0.12, '#6b3527'); ring(n * 0.135, '#d9c39a'); ring(n * 0.16, '#7f8f9a');
-  ring(n * 0.17, '#5e86b4');
-  // sunburst petals
+  ring(n * 0.165, '#a07a3e'); ring(n * 0.18, '#5c4026'); ring(n * 0.2, '#c9a25a'); ring(n * 0.215, '#6e4f2c');
+  ring(n * 0.23, '#7a5a32');
+  g.fillStyle = '#d8b86e';
+  for (let x = n * 0.25; x < n * 0.75; x += n * 0.05) for (const [px, py] of [[x, n * 0.245], [x, n * 0.735]]) { g.beginPath(); g.moveTo(px, py + n * 0.02); g.lineTo(px + n * 0.015, py); g.lineTo(px + n * 0.03, py + n * 0.02); g.closePath(); g.fill(); }
+  ring(n * 0.27, '#e9dcbc');
+  ring(n * 0.28, '#9fb4c8');
   const c = n / 2;
-  g.fillStyle = '#eef2f2';
-  for (let i = 0; i < 16; i++) { g.save(); g.translate(c, c); g.rotate((i / 16) * Math.PI * 2); g.beginPath(); g.ellipse(0, -n * 0.2, n * 0.032, n * 0.1, 0, 0, 7); g.fill(); g.restore(); }
-  g.fillStyle = '#3f6693';
-  for (let i = 0; i < 16; i++) { g.save(); g.translate(c, c); g.rotate(((i + 0.5) / 16) * Math.PI * 2); g.beginPath(); g.ellipse(0, -n * 0.22, n * 0.012, n * 0.07, 0, 0, 7); g.fill(); g.restore(); }
-  // gilt rosette
-  g.fillStyle = '#a77a2c'; g.beginPath(); g.arc(c, c, n * 0.1, 0, 7); g.fill();
-  g.fillStyle = '#d8ad4e';
-  for (let i = 0; i < 10; i++) { g.save(); g.translate(c, c); g.rotate((i / 10) * Math.PI * 2); g.beginPath(); g.ellipse(0, -n * 0.055, n * 0.022, n * 0.05, 0, 0, 7); g.fill(); g.restore(); }
-  g.fillStyle = '#f0cf75'; g.beginPath(); g.arc(c, c, n * 0.028, 0, 7); g.fill();
+  for (let i = 0; i < 16; i++) {
+    g.save(); g.translate(c, c); g.rotate((i / 16) * Math.PI * 2);
+    g.fillStyle = '#efe7d2'; g.beginPath(); g.ellipse(0, -n * 0.15, n * 0.03, n * 0.075, 0, 0, 7); g.fill();
+    g.fillStyle = '#2f4a73'; g.beginPath(); g.ellipse(0, -n * 0.15, n * 0.02, n * 0.06, 0, 0, 7); g.fill();
+    g.restore();
+  }
+  g.fillStyle = '#5e4424'; g.beginPath(); g.arc(c, c, n * 0.115, 0, 7); g.fill();
+  for (let i = 0; i < 12; i++) { g.save(); g.translate(c, c); g.rotate((i / 12) * Math.PI * 2); g.fillStyle = i % 2 ? '#9a7640' : '#b48d4c'; g.beginPath(); g.ellipse(0, -n * 0.065, n * 0.03, n * 0.06, 0, 0, 7); g.fill(); g.restore(); }
+  g.fillStyle = '#c9a25a'; g.beginPath(); g.arc(c, c, n * 0.03, 0, 7); g.fill();
 };
 
-/** Coffer rib soffit: cream with a painted blue / terracotta / gold palmette band (original motif). */
+/** Coffer rib soffit: cream ground with lilac-blue and terracotta arabesques between gilt edges (original motif). */
 const ribPainter: Painter = (g, n) => {
-  g.fillStyle = '#ead9b6'; g.fillRect(0, 0, n, n);
-  g.fillStyle = '#b8893a'; g.fillRect(n * 0.08, 0, n * 0.04, n); g.fillRect(n * 0.88, 0, n * 0.04, n);
-  g.fillStyle = '#3f5f8a'; g.fillRect(n * 0.16, 0, n * 0.68, n);
-  for (let y = 0; y < n; y += n / 4) {
-    g.fillStyle = '#c9773f'; g.beginPath(); g.ellipse(n / 2, y + n / 8, n * 0.2, n * 0.09, 0, 0, 7); g.fill();
-    g.fillStyle = '#e9c66a'; g.beginPath(); g.moveTo(n / 2, y); g.lineTo(n * 0.62, y + n / 8); g.lineTo(n / 2, y + n / 4); g.lineTo(n * 0.38, y + n / 8); g.closePath(); g.fill();
-    g.fillStyle = '#efe4cc'; g.beginPath(); g.arc(n / 2, y + n / 8, n * 0.035, 0, 7); g.fill();
+  g.fillStyle = '#e8dcc0'; g.fillRect(0, 0, n, n);
+  g.fillStyle = '#b08a48'; g.fillRect(n * 0.06, 0, n * 0.035, n); g.fillRect(n * 0.905, 0, n * 0.035, n);
+  for (let y = 0; y < n; y += n / 3) {
+    g.fillStyle = '#7d86b0'; g.beginPath(); g.ellipse(n / 2, y + n / 6, n * 0.24, n * 0.1, 0, 0, 7); g.fill();
+    g.fillStyle = '#b5643f'; g.beginPath(); g.ellipse(n / 2, y + n / 6, n * 0.13, n * 0.06, 0, 0, 7); g.fill();
+    g.fillStyle = '#e8dcc0'; g.beginPath(); g.arc(n / 2, y + n / 6, n * 0.03, 0, 7); g.fill();
+    g.strokeStyle = '#6f78a3'; g.lineWidth = n * 0.02; g.beginPath(); g.moveTo(n * 0.25, y); g.quadraticCurveTo(n / 2, y + n * 0.1, n * 0.75, y); g.stroke();
+    g.fillStyle = '#a3503a'; for (const x of [0.22, 0.78]) { g.beginPath(); g.arc(n * x, y + n * 0.3, n * 0.03, 0, 7); g.fill(); }
   }
 };
 
@@ -212,7 +242,7 @@ function paintedVault(b: Author, space: string, x0: number, x1: number, z0: numb
 }
 
 /** Outdoor backdrop seen through the open arcades: sky, the quad's lawn and trees (original, unlit). */
-function backdrop(b: Author, space: string, x0: number, x1: number, z: number, y0: number, y1: number): void {
+function backdrop(b: Author, space: string, x0: number, x1: number, z: number, y0: number, y1: number, yaw = Math.PI): void {
   custom(b, space, (k) => {
     const m = canvasMesh(k, x1 - x0, y1 - y0, 1024, 256, (g, W, H) => {
       const sky = g.createLinearGradient(0, 0, 0, H * 0.62);
@@ -225,14 +255,16 @@ function backdrop(b: Author, space: string, x0: number, x1: number, z: number, y
       g.fillStyle = '#7fa35a'; g.fillRect(0, H * 0.6, W, H * 0.25);
       g.fillStyle = '#c9b79a'; g.fillRect(0, H * 0.85, W, H * 0.15);
     }, false);
-    m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z);
-    m.rotation.y = Math.PI; // faces north (towards the building)
+    // default: a plane spanning x0..x1 at z facing north; with another yaw, x0..x1 are z bounds and `z` is x
+    if (yaw === Math.PI) m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z);
+    else m.position.set(z, (y0 + y1) / 2, (x0 + x1) / 2);
+    m.rotation.y = yaw;
     return m;
   });
 }
 
 /** Horizontal brick courses banding a cream stone wall (the Lombard banding of photo 10). */
-function brickBands(b: Author, space: string, a: Vec2, c: Vec2, normal: Vec2, y0: number, y1: number, gaps: [number, number][], every = 0.75): void {
+function brickBands(b: Author, space: string, a: Vec2, c: Vec2, normal: Vec2, y0: number, y1: number, gaps: [number, number][], every = 1.05): void {
   custom(b, space, (k) => {
     const len = Math.hypot(c[0] - a[0], c[1] - a[1]), ux = (c[0] - a[0]) / len, uz = (c[1] - a[1]) / len, yaw = -Math.atan2(uz, ux);
     const runs: [number, number][] = [];
@@ -242,7 +274,8 @@ function brickBands(b: Author, space: string, a: Vec2, c: Vec2, normal: Vec2, y0
     for (let y = y0; y <= y1; y += every) for (const [s0, s1] of runs) {
       if (s1 - s0 < 0.1) continue;
       const m = (s0 + s1) / 2;
-      box(k, a[0] + ux * m + normal[0] * 0.01, y, a[1] + uz * m + normal[1] * 0.01, s1 - s0, 0.14, 0.03, C.brick, yaw);
+      // a band of three brick courses with thin mortar lines (Lombard banding)
+      for (let c = 0; c < 3; c++) box(k, a[0] + ux * m + normal[0] * 0.01, y + c * 0.085, a[1] + uz * m + normal[1] * 0.01, s1 - s0, 0.07, 0.025, c === 1 ? '#8f5242' : '#9c5c49', yaw);
     }
   });
 }
@@ -261,7 +294,7 @@ export default defineSignature({
     { label: 'Royce 362 — UCLA DTS', url: DTS362 },
     { label: 'Wikimedia Commons: Category Royce Hall (photos studied, not used in the game)', url: COMMONS },
   ],
-  floorLabels: { 0: 'Basement · rear entrance', 1: 'Main floor · loggia, lobby, orchestra', 2: 'Balcony level', 3: 'Third floor · Royce 362' },
+  floorLabels: { 0: 'Basement', 1: 'Main floor', 2: 'Balcony level', 3: 'Third floor' },
   build(b, env) {
     const room = (r: string) => env.classrooms.find((c) => c.room.toUpperCase() === r);
     const floorRooms = (f: number) => env.classrooms.filter((c) => Math.round(c.floor) === f);
@@ -271,13 +304,13 @@ export default defineSignature({
     const PORCH_H = 3.6, PORCH_R = 1.3;
     b.space('porch', {
       name: 'Entrance Porch', shape: rect(-8, 34, 8, 41), floor: 1, y: 0, height: PORCH_H,
-      floorMat: { kind: 'brick', color: '#9c4f3b', color2: '#cdb89a' }, wallMat: { kind: 'stone', color: C.castStone },
-      ceiling: { kind: 'barrel', axis: 'x', rise: PORCH_R, color: C.ochre, ribs: 4, accent: '#e8d9b8' },
+      floorMat: { kind: 'brick', color: '#94503e', color2: '#c9b597' }, wallMat: { kind: 'stone', color: '#efe3c8' }, light: 1.4,
+      ceiling: { kind: 'barrel', axis: 'x', rise: PORCH_R, color: '#dcbba2', ribs: 4, accent: '#f0e6cf' },
       facts: [{ title: 'Over the main doors', text: 'Two inscriptions frame the entrance: Plato — "They should learn beforehand the knowledge which they will require for their art" — and Josiah Royce — "The world is a progressively realized community of interpretation."', source: STONE }],
     });
     b.entrance('porch', [0, 41], 'n', { label: 'Exit to Dickson Court (the quad)', width: 3, height: 3.3, top: 'round' });
     for (const x of [-5.2, 5.2]) b.opening('porch', [x, 41], { width: 2.4, height: 2.8, sill: 0.62, top: 'round', frame: '#d9c8a6' });
-    paintedVault(b, 'porch', -7.85, 7.85, 34.15, 40.85, PORCH_H, PORCH_R, 3.9, 'royce:vault:porch', vaultPainter('#c98a5e', '#efe2c6', ['#6f8aa0', '#b5643f', '#8a7a52']));
+    paintedVault(b, 'porch', -7.85, 7.85, 34.15, 40.85, PORCH_H, PORCH_R, 3.9, 'royce:vault:porch', vaultPainter('#d6ae92', '#f2e8d2', ['#7f97a8', '#b97c66', '#a8997a']));
     b.chandelier('porch', [0, 37.5], { style: 'lantern', radius: 0.3, drop: 0.9, intensity: 18, range: 9 });
     custom(b, 'porch', (k) => {
       // the two entrance inscriptions flanking the main doors
@@ -300,8 +333,8 @@ export default defineSignature({
       const x0 = side < 0 ? -38 : 8, x1 = side < 0 ? -8 : 38, bay = (x1 - x0) / BAYS;
       b.space(id, {
         name: side < 0 ? 'West Loggia' : 'East Loggia', shape: rect(x0, 34, x1, 39.5), floor: 1, y: 0, height: LOG_H,
-        floorMat: { kind: 'brick', color: '#9c4f3b', color2: '#cdb89a' }, wallMat: { kind: 'stone', color: C.castStone },
-        ceiling: { kind: 'barrel', axis: 'x', rise: LOG_R, color: C.ochre, ribs: BAYS, accent: '#eadcbc' },
+        floorMat: { kind: 'brick', color: '#94503e', color2: '#c9b597' }, wallMat: { kind: 'stone', color: '#efe3c8' }, light: 1.45,
+        ceiling: { kind: 'barrel', axis: 'x', rise: LOG_R, color: '#dcbba2', ribs: BAYS, accent: '#f0e6cf' },
         facts: side < 0 ? [{ title: 'The loggia vaults', text: 'The vaults of the loggias carry mural paintings of the seals of ancient European universities and portraits of great thinkers, restored in the 1998 renovation. Here they are shown as original abstract medallions.', source: REVIVED }] : [],
       });
       b.door('porch', id, [side * 8, 36.75], { width: 3, height: 3.4, top: 'round', frame: '#d9c8a6' });
@@ -311,7 +344,7 @@ export default defineSignature({
       for (let i = 1; i < BAYS; i++) piers.push([x0 + bay * i, 38.82]);
       for (const c of centres) b.opening(id, c, { width: 3.0, height: 3.55, sill: 0.62, top: 'round', frame: '#d9c8a6' });
       b.columns(id, piers.flatMap((p) => [[p[0] - 0.36, p[1]], [p[0] + 0.36, p[1]]] as Vec2[]), { order: 'corinthian', radius: 0.23, height: 3.25, color: '#ebdfc6', capitalColor: '#e2d3b2' });
-      paintedVault(b, id, x0 + 0.15, x1 - 0.15, 34.15, 39.35, LOG_H, LOG_R, bay, 'royce:vault:loggia', vaultPainter('#cc9466', '#efe2c6', ['#7d93a3', '#b8674a', '#8c7d5a', '#a3704d']));
+      paintedVault(b, id, x0 + 0.15, x1 - 0.15, 34.15, 39.35, LOG_H, LOG_R, bay, 'royce:vault:loggia', vaultPainter('#d8b398', '#f2e8d2', ['#8a9fae', '#b97c66', '#a8997a', '#b98f78']));
       // stone medallions in the herringbone paving and lanterns on chains at each bay centre
       custom(b, id, (k) => {
         const mat = k.kit.painted('royce:medallion', medallionPainter, 256);
@@ -334,15 +367,19 @@ export default defineSignature({
         b.box(id, [(r0 + r1) / 2, 34.58], { w: r1 - r0, d: 0.52, h: 0.3, color: C.brickDark });
         b.box(id, [(r0 + r1) / 2, 34.6], { w: r1 - r0 + 0.04, d: 0.58, h: 0.12, y: 0.3, color: '#e2d6bc', solid: false });
       }
-      brickBands(b, id, [x0, 34.3], [x1, 34.3], [0, 1], 1.1, 4.3, doorsX.map((d) => [d - x0 - 1.7, d - x0 + 1.7] as [number, number]));
+      brickBands(b, id, [x0, 34.3], [x1, 34.3], [0, 1], 0.95, 4.3, doorsX.map((d) => [d - x0 - 1.7, d - x0 + 1.7] as [number, number]));
+      // daylight at the far end of the vista (photo 12): an arch in the end wall
+      const endX = side < 0 ? x0 : x1;
+      b.opening(id, [endX, 36.75], { width: 2.8, height: 3.5, sill: 0.62, top: 'round', frame: '#d9c8a6' });
+      backdrop(b, id, 33, 41, endX + side * 4, -1.5, 9, side < 0 ? Math.PI / 2 : -Math.PI / 2);
     }
     backdrop(b, 'porch', -46, 46, 45.5, -1.5, 13);
 
     // ---- Auditorium lobby (only the painted faux-wood beams are documented)
     b.space('lobby', {
-      name: 'Auditorium Lobby (approx.)', shape: rect(-15, 26, 15, 34), floor: 1, y: 0, height: 4.6,
+      name: 'Auditorium Lobby (approx.)', shape: rect(-15, 26, 15, 34), floor: 1, y: 0, height: 4.6, light: 1.3,
       floorMat: { kind: 'tile', color: '#c7ad86', color2: '#8a5a3a' }, wallMat: { kind: 'plaster', color: '#eadcc0' }, wainscot: { height: 1.2, kind: 'stone', color: '#b39d7c' },
-      ceiling: { kind: 'beamed', spacing: 2.5, dir: 'x', depth: 0.5, painted: true, color: '#a07a4c', beamColor: '#6b4a2e', accent: '#2f4f6a' },
+      ceiling: { kind: 'beamed', spacing: 2.5, dir: 'z', depth: 0.5, painted: true, color: '#a07a4c', beamColor: '#6b4a2e', accent: '#2f4f6a' },
       facts: [
         { title: 'Painted concrete beams', text: 'The concrete beams of Royce Hall are whitewashed everywhere except in the lobby, where they are painted to look like ornamented wood. There are few lobby spaces: new doors (1998) link the west lobby to the Ahmanson terrace.', source: REVIVED },
         approx('Only the painted beams of the lobby are documented.'),
@@ -363,7 +400,7 @@ export default defineSignature({
     b.space('west_lobby', {
       name: 'West Lobby (approx.)', shape: rect(-25, 26, -15, 34), floor: 1, y: 0, height: 4.6,
       floorMat: { kind: 'tile', color: '#c7ad86', color2: '#8a5a3a' }, wallMat: { kind: 'plaster', color: '#eadcc0' }, wainscot: { height: 1.2, kind: 'stone', color: '#b39d7c' },
-      ceiling: { kind: 'beamed', spacing: 2.5, dir: 'x', depth: 0.5, painted: true, color: '#a07a4c', beamColor: '#6b4a2e', accent: '#2f4f6a' },
+      ceiling: { kind: 'beamed', spacing: 2.5, dir: 'z', depth: 0.5, painted: true, color: '#a07a4c', beamColor: '#6b4a2e', accent: '#2f4f6a' },
       facts: [approx('The west lobby and its 1998 doors to the Ahmanson terrace are documented, but not their layout.')],
     });
     b.door('lobby', 'west_lobby', [-15, 30], { width: 2.4, height: 3.0, top: 'round' });
@@ -374,8 +411,8 @@ export default defineSignature({
     // ================================================================ the auditorium
     b.space('house', {
       name: 'Royce Hall Auditorium', shape: rect(-15, -10, 15, 26), floor: 1, y: HY, height: HOUSE_H,
-      floorMat: { kind: 'wood', color: C.oak, color2: '#9a6a3e' }, wallMat: { kind: 'brick', color: '#a85a40', color2: '#d6c3a5' },
-      ceiling: { kind: 'none' }, light: 1.35,
+      floorMat: { kind: 'wood', color: C.oak, color2: '#9a6a3e' }, wallMat: { kind: 'brick', color: '#a8654d', color2: '#cdb89c' },
+      ceiling: { kind: 'none' }, light: 1.6,
       tiers: { kind: 'linear', origin: [0, -6], dir: 's', rowDepth: 0.95, rise: 0.1, rows: 31 },
       facts: [
         { title: 'Royce Hall auditorium', text: 'An acoustically celebrated hall of about 1,800 seats (UCLA Magazine counts 1,836). The 1998 renovation replaced the carpet with a resonant hardwood floor and chose seat fabric for acoustic transparency.', source: REVIVED },
@@ -386,7 +423,7 @@ export default defineSignature({
     // ---- stage house
     b.space('stage', {
       name: 'Royce Hall Stage', shape: rect(-15, -22, 15, -10), floor: 1, y: -2.0, height: 14,
-      floorMat: { kind: 'wood', color: '#4a3a2c', color2: '#2e241b' }, wallMat: { kind: 'plaster', color: '#3b3631' }, ceiling: { kind: 'flat', color: '#1d1b19' }, light: 0.9,
+      floorMat: { kind: 'wood', color: '#5a4636', color2: '#3a2d22' }, wallMat: { kind: 'plaster', color: '#4a443d' }, ceiling: { kind: 'flat', color: '#1d1b19' }, light: 1.3,
       facts: [{ title: 'The university organist', text: "UCLA's university organist plays the 6,600-pipe Skinner organ in Royce Hall.", source: ORGAN }, { title: 'The stage inscription', text: '"Education is learning to use the tools which the race has found indispensable." — Ernest Carroll Moore; the inscription was transferred from the old Vermont Avenue campus.', source: STONE }],
     });
     for (const x of [-6.5, 6.5]) b.door('lobby', 'house', [x, 26], { width: 2.0, height: 2.7, leaves: '#5a3b28' });
@@ -396,7 +433,7 @@ export default defineSignature({
     b.pilasters('house', [-10.7, -9.55], [10.7, -9.55], 2, { width: 0.9, depth: 0.32, height: 11.9, order: 'square', color: '#e3d3b2' });
     for (const x of [-6.6, 6.6]) b.stair({ from: 'house', to: 'stage', start: [x, -7.9], dir: 'n', width: 1.4, steps: 7, run: 0.3, style: 'wood', balustrade: 'metal', color: '#6b4a2e', rails: 'both' });
     // clerestory openings of the acoustic galleries high on both side walls
-    for (const x of [-15, 15]) b.windows('house', [x, 8], 8, { width: 2.5, height: 2.2, sill: 15.3, glass: 'clear', margin: 1.6 });
+    for (const x of [-15, 15]) b.windows('house', [x, 8], 8, { width: 3.2, height: 2.5, sill: 15.1, glass: 'clear', margin: 1.0 });
     for (const [x, z] of [[-7, 0], [7, 0], [-7, 17], [7, 17]] as Vec2[]) b.light('house', [x, z], 12.5, { intensity: 150, range: 30 });
     b.plaque('house', [-10, 25.66], 'n', {
       title: 'A ceiling from Rome',
@@ -420,7 +457,7 @@ export default defineSignature({
         const cx = X0 + (i + 0.5) * cw, cz = Z0 + (j + 0.5) * cd;
         k.batch.add(back, new THREE.PlaneGeometry(cw, cd).rotateX(Math.PI / 2), { m: new THREE.Matrix4().setPosition(cx, BACK_Y, cz), ao: null });
         // two stepped moulding rings
-        for (const [inset, yy, col] of [[0.28, RIB_Y + 0.22, '#d9c39a'], [0.5, RIB_Y + 0.46, '#8a3f2c']] as [number, number, string][]) {
+        for (const [inset, yy, col] of [[0.26, RIB_Y + 0.22, '#e3d3ae'], [0.45, RIB_Y + 0.46, '#7a5a32']] as [number, number, string][]) {
           const w = cw - inset * 2, d = cd - inset * 2;
           box(k, cx, yy, cz - d / 2, w, 0.16, 0.12, col); box(k, cx, yy, cz + d / 2, w, 0.16, 0.12, col);
           box(k, cx - w / 2, yy, cz, 0.12, 0.16, d, col); box(k, cx + w / 2, yy, cz, 0.12, 0.16, d, col);
@@ -431,8 +468,8 @@ export default defineSignature({
       for (let i = 0; i <= NX; i++) for (let j = 0; j < NZ; j++) k.batch.add(rib, new THREE.BoxGeometry(0.46, ribH, cd), { m: new THREE.Matrix4().setPosition(X0 + i * cw, ribY, Z0 + (j + 0.5) * cd), ao: null });
       for (let j = 0; j <= NZ; j++) for (let i = 0; i < NX; i++) k.batch.add(rib, new THREE.BoxGeometry(0.46, ribH, cw).rotateY(Math.PI / 2), { m: new THREE.Matrix4().setPosition(X0 + (i + 0.5) * cw, ribY, Z0 + j * cd), ao: null });
       for (let i = 0; i <= NX; i++) for (let j = 0; j <= NZ; j++) {
-        k.batch.add(pm, new THREE.CylinderGeometry(0.3, 0.34, 0.1, 14), { m: new THREE.Matrix4().setPosition(X0 + i * cw, RIB_Y - 0.03, Z0 + j * cd), color: '#c99a3e', ao: null });
-        k.batch.add(pm, new THREE.SphereGeometry(0.13, 10, 6), { m: new THREE.Matrix4().setPosition(X0 + i * cw, RIB_Y - 0.08, Z0 + j * cd), color: '#e3bb5c', ao: null });
+        k.batch.add(pm, new THREE.CylinderGeometry(0.32, 0.36, 0.1, 12), { m: new THREE.Matrix4().setPosition(X0 + i * cw, RIB_Y - 0.03, Z0 + j * cd), color: '#8a6636', ao: null });
+        k.batch.add(pm, new THREE.SphereGeometry(0.14, 8, 4), { m: new THREE.Matrix4().setPosition(X0 + i * cw, RIB_Y - 0.08, Z0 + j * cd), color: '#b48d4c', ao: null });
       }
       // perimeter cove (sloped band from the wall top to the coffer grid) with a gilt edge and a blue frieze
       const W0 = -14.7, W1 = 14.7, V0 = -9.7, V1 = 25.7;
@@ -442,27 +479,33 @@ export default defineSignature({
       cove([W0, CEIL, V1], [W0, CEIL, V0], [X0, RIB_Y, Z0], [X0, RIB_Y, Z1]);
       cove([W1, CEIL, V0], [W1, CEIL, V1], [X1, RIB_Y, Z1], [X1, RIB_Y, Z0]);
       for (const [x, z, sx, sz] of [[0, Z0, X1 - X0, 0.2], [0, Z1, X1 - X0, 0.2], [X0, (Z0 + Z1) / 2, 0.2, Z1 - Z0], [X1, (Z0 + Z1) / 2, 0.2, Z1 - Z0]] as [number, number, number, number][]) box(k, x, RIB_Y - 0.06, z, sx + 0.2, 0.14, sz + 0.2, '#c99a3e');
-      for (const [x, z, sx, sz] of [[0, V0 + 0.32, W1 - W0 - 0.6, 0.06], [0, V1 - 0.32, W1 - W0 - 0.6, 0.06], [W0 + 0.32, 8, 0.06, V1 - V0 - 0.6], [W1 - 0.32, 8, 0.06, V1 - V0 - 0.6]] as [number, number, number, number][]) box(k, x, CEIL - 0.25, z, sx, 0.5, sz, C.blue);
+      for (const [x, z, sx, sz] of [[0, V0 + 0.32, W1 - W0 - 0.6, 0.06], [0, V1 - 0.32, W1 - W0 - 0.6, 0.06], [W0 + 0.32, 8, 0.06, V1 - V0 - 0.6], [W1 - 0.32, 8, 0.06, V1 - V0 - 0.6]] as [number, number, number, number][]) box(k, x, CEIL - 0.25, z, sx, 0.5, sz, '#6d84a3');
 
-      // pale terra-cotta block relief over the brick: three projections (acoustic diffusion), skipping windows
-      const winZ = Array.from({ length: 8 }, (_, i) => -10 + 1.6 + ((36 - 3.2) * (i + 0.5)) / 8);
-      const shadeOf = (h: number) => ['#dcc6a0', '#d3bb93', '#e3cfaa'][h % 3];
+      // pale terra-cotta cladding over the brick (1998): block courses in three projections, string courses,
+      // tall shallow pilaster strips between the clerestory openings
+      const winZ = Array.from({ length: 8 }, (_, i) => -10 + 1.0 + ((36 - 2.0) * (i + 0.5)) / 8);
+      const shadeOf = (h: number) => ['#dcc7a2', '#d5bf98', '#e2cfab'][((h % 3) + 3) % 3];
       const relief = (wall: 'w' | 'e' | 'n' | 's', s0: number, s1: number, y0: number, y1: number, skip: (s: number, y: number) => boolean): void => {
-        const BW = 1.2, BH = 0.6;
+        const BW = 1.8, BH = 0.9;
+        const put = (mid: number, y: number, len: number, hh: number, dep: number, col: string): void => {
+          if (wall === 'w') box(k, -14.7 + dep / 2, y, mid, dep, hh, len, col);
+          else if (wall === 'e') box(k, 14.7 - dep / 2, y, mid, dep, hh, len, col);
+          else if (wall === 'n') box(k, mid, y, -9.7 + dep / 2, len, hh, dep, col);
+          else box(k, mid, y, 25.7 - dep / 2, len, hh, dep, col);
+        };
         for (let r = 0, y = y0; y < y1 - 0.05; r++, y += BH) {
           const hh = Math.min(BH, y1 - y);
           for (let s = s0 - (r % 2 ? BW / 2 : 0); s < s1; s += BW) {
             const a = Math.max(s, s0), c2 = Math.min(s + BW, s1);
             if (c2 - a < 0.05 || skip((a + c2) / 2, y + hh / 2)) continue;
-            const h = Math.abs(Math.round(s * 7 + r * 13)) % 7, dep = h < 3 ? 0.05 : h < 5 ? 0.1 : 0.16, mid = (a + c2) / 2;
-            if (wall === 'w') box(k, -14.7 + dep / 2, y + hh / 2, mid, dep, hh - 0.015, c2 - a - 0.015, shadeOf(h));
-            else if (wall === 'e') box(k, 14.7 - dep / 2, y + hh / 2, mid, dep, hh - 0.015, c2 - a - 0.015, shadeOf(h));
-            else if (wall === 'n') box(k, mid, y + hh / 2, -9.7 + dep / 2, c2 - a - 0.015, hh - 0.015, dep, shadeOf(h));
-            else box(k, mid, y + hh / 2, 25.7 - dep / 2, c2 - a - 0.015, hh - 0.015, dep, shadeOf(h));
+            // three thicknesses in a regular rhythm: every third course projects, alternate blocks deeper
+            const deep = r % 3 === 1 ? (Math.round(s / BW) % 2 ? 0.16 : 0.1) : 0.05;
+            put((a + c2) / 2, y + hh / 2, c2 - a - 0.03, hh - 0.03, deep, shadeOf(r + Math.round(s / BW)));
           }
+          if (r % 3 === 2 && y + BH < y1) put((s0 + s1) / 2, y + BH, s1 - s0, 0.12, 0.2, '#cdb58c');
         }
       };
-      const winSkip = (s: number, y: number) => y > 12.0 && y < 14.6 && winZ.some((z) => Math.abs(z - s) < 1.4);
+      const winSkip = (s: number, y: number) => y > 11.9 && y < 14.8 && winZ.some((z) => Math.abs(z - s) < 1.85);
       relief('w', -9.7, 25.7, 6.4, CEIL, winSkip);
       relief('e', -9.7, 25.7, 6.4, CEIL, (s, y) => winSkip(s, y) || (y < 7.9 && s > 2.9 && s < 5.1));
       relief('s', -14.7, 14.7, 10.4, CEIL, () => false);
@@ -471,6 +514,11 @@ export default defineSignature({
       relief('n', -10.6, -9.2, HY, 8.7, () => false);
       relief('n', 9.2, 10.6, HY, 8.7, () => false);
       relief('n', -10.6, 10.6, 13.9, CEIL, () => false);
+      for (const sx of [-1, 1]) for (let i = 0; i <= 8; i++) {
+        const z = -10 + 1.0 + ((36 - 2.0) * i) / 8;
+        if (sx > 0 && z > 2.4 && z < 5.6) continue;
+        box(k, sx * (14.7 - 0.13), (6.4 + CEIL) / 2, z, 0.26, CEIL - 6.4, 0.7, '#e6d5b2');
+      }
 
       const out = new THREE.Group();
       // the stage inscription above the proscenium (carved band)
@@ -491,13 +539,16 @@ export default defineSignature({
           k.batch.add(pm, new THREE.ConeGeometry(0.055, 0.12, 8).rotateX(Math.PI), { m: new THREE.Matrix4().setPosition(px, OY0 + 0.09, -9.58), color: '#9fa4aa', ao: null });
         }
       }
-      // "pillow" modelling of the proscenium surround
-      for (const x of [-8.55, 8.55]) for (let y = HY + 0.6; y < 7.4; y += 1.15) k.batch.add(pm, new THREE.SphereGeometry(0.42, 12, 8).scale(0.6, 1.05, 0.4), { m: new THREE.Matrix4().setPosition(x, y + 0.5, -8.62), color: '#eadcbf', ao: null });
-      for (let x = -7.6; x <= 7.6; x += 1.27) k.batch.add(pm, new THREE.SphereGeometry(0.42, 12, 8).scale(1.05, 0.55, 0.4), { m: new THREE.Matrix4().setPosition(x, 8.12, -8.62), color: '#eadcbf', ao: null });
+      // stepped surround of the proscenium (its "pillow-like" modelling, simplified) and a dark wood stage apron
+      for (const [inset, dep, col] of [[-0.55, 0.25, '#e2d2b0'], [-0.25, 0.45, '#ecdfc3']] as [number, number, string][]) {
+        for (const x of [-8 + inset, 8 - inset]) box(k, x, (HY + 7.5 - inset) / 2, -8.62 + dep / 2, 0.3, 7.5 - inset - HY, dep, col);
+        box(k, 0, 7.5 - inset, -8.62 + dep / 2, 16 - 2 * inset + 0.3, 0.3, dep, col);
+      }
+      for (const [x0, x1] of [[-8, -7.35], [-5.85, 5.85], [7.35, 8]]) box(k, (x0 + x1) / 2, (HY - 2.0) / 2, -9.66, x1 - x0, -2.0 - HY, 0.06, '#3a2a1e');
       return out;
     });
 
-    b.light('stage', [0, -14], 7.5, { intensity: 90, range: 18 });
+    b.light('stage', [0, -14], 7.5, { intensity: 140, range: 20 });
     b.light('stage', [0, -19], 6.5, { intensity: 40, range: 14 });
     // demountable orchestra enclosure (light wood shell), the Turner organ console, a concert grand, orchestra chairs
     custom(b, 'stage', (k) => {
@@ -622,6 +673,7 @@ export default defineSignature({
     });
     b.door('foyer2', 'portico2', [0, 34], { width: 2.4, height: 3.0, top: 'round', leaves: '#5a3b28' });
     for (const x of [-5.2, 0, 5.2]) b.opening('portico2', [x, 41], { width: 2.6, height: 2.5, sill: 0.95, top: 'round', frame: '#d9c8a6' });
+    b.columns('portico2', [[-7.2, 40.3], [-2.6, 40.3], [2.6, 40.3], [7.2, 40.3]].flatMap(([x, z]) => [[x - 0.3, z], [x + 0.3, z]] as Vec2[]), { order: 'corinthian', radius: 0.18, height: 2.9, color: '#ebdfc6', capitalColor: '#e2d3b2' });
     paintedVault(b, 'portico2', -7.85, 7.85, 34.15, 40.85, 3.6, 1.3, 2.6, 'royce:vault:portico', vaultPainter('#b9845d', '#efe2c6', ['#5d7c95', '#a9563c', '#7f6f4a', '#9b8a62']));
     b.artwork('portico2', [-4.2, 34.36], 's', { w: 2.6, h: 1.0, y: 2.25, title: 'Placeholder: "Instruction of the World" (portico ceiling)', credit: 'Original abstract pattern — the real painting is not reproduced', palette: ['#c98a5e', '#efe2c6', '#5d7c95', '#a9563c', '#7f6f4a'] });
     b.plaque('portico2', [4.2, 34.36], 's', {
@@ -690,8 +742,8 @@ export default defineSignature({
     const R0 = F3, RW = 4.6, RIDGE = 3.4;
     b.space('r362', {
       name: 'Royce 362 · lecture hall under the roof', shape: rect(-8, 26, 8, 38), floor: 3, y: R0, height: RW,
-      floorMat: { kind: 'wood', color: '#7a5230', color2: '#5a3a22' }, wallMat: { kind: 'plaster', color: '#f1ede4' }, wainscot: { height: 1.0, kind: 'wood', color: '#5a3a22' },
-      ceiling: { kind: 'none' },
+      floorMat: { kind: 'wood', color: '#7a5230', color2: '#5a3a22' }, wallMat: { kind: 'plaster', color: '#f4f1ea' }, wainscot: { height: 1.0, kind: 'wood', color: '#5a3a22' },
+      ceiling: { kind: 'none' }, light: 1.8,
       tiers: { kind: 'linear', origin: [3.6, 32], dir: 'w', rowDepth: 0.95, rise: 0.15, rows: 11 },
       facts: [{ title: 'Royce 362', text: 'A 133-seat general-assignment lecture room with fixed seating (UCLA DTS) — the classroom with the most character in the building, under an exposed timber roof. Use the door marked 362 in the passage to take a seat in class.', source: DTS362 }],
     });
@@ -701,15 +753,15 @@ export default defineSignature({
     b.windows('r362', [-8, 32], 2, { width: 1.1, height: 3.0, sill: 1.15, glass: 'clear', margin: 3.0 });
     b.pilasters('r362', [-7.0, 37.66], [7.0, 37.66], 6, { width: 0.32, depth: 0.16, height: RW, order: 'square', color: '#3e2a1a' });
     b.pilasters('r362', [-7.0, 26.34], [7.0, 26.34], 6, { width: 0.32, depth: 0.16, height: RW, order: 'square', color: '#3e2a1a' });
-    for (const x of [-4.5, 1.5]) for (const z of [29.5, 34.5]) b.chandelier('r362', [x, z], { style: 'globe', radius: 0.5, drop: 0.4, intensity: 14, range: 10, light: z === 29.5 });
+    for (const x of [-4.5, 1.5]) for (const z of [29.5, 34.5]) b.chandelier('r362', [x, z], { style: 'globe', radius: 0.5, drop: 0.4, intensity: 30, range: 12 });
     b.box('r362', [6.7, 29.2], { w: 0.7, d: 0.55, h: 1.1, color: '#6b4528', mat: 'wood' });
     custom(b, 'r362', (k) => {
-      const { THREE } = k, wood = k.kit.wall({ kind: 'wood', color: '#5a3a22', color2: '#3f2816' }), dark = '#3a2616';
+      const { THREE } = k, wood = k.kit.wall({ kind: 'wood', color: '#7a5236', color2: '#5a3a22' }), dark = '#4a3020';
       k.batch.group = 'f3';
       const top = R0 + RW, x0 = -7.7, x1 = 7.7, zN = 26.3, zS = 37.7, zr = 32, ridge = top + RIDGE;
       // boarded roof planes (pitched about the long axis), gables in white plaster
-      k.batch.add(wood.key, quad(k, [[x0, top, zN], [x1, top, zN], [x1, ridge, zr], [x0, ridge, zr]], (x1 - x0) / wood.size, 6 / wood.size), { ao: null, color: '#9a8a7a' });
-      k.batch.add(wood.key, quad(k, [[x1, top, zS], [x0, top, zS], [x0, ridge, zr], [x1, ridge, zr]], (x1 - x0) / wood.size, 6 / wood.size), { ao: null, color: '#9a8a7a' });
+      k.batch.add(wood.key, quad(k, [[x0, top, zN], [x1, top, zN], [x1, ridge, zr], [x0, ridge, zr]], (x1 - x0) / wood.size, 6 / wood.size), { ao: null, color: '#ffffff' });
+      k.batch.add(wood.key, quad(k, [[x1, top, zS], [x0, top, zS], [x0, ridge, zr], [x1, ridge, zr]], (x1 - x0) / wood.size, 6 / wood.size), { ao: null, color: '#ffffff' });
       for (const x of [x0, x1]) {
         const g = new THREE.BufferGeometry();
         g.setAttribute('position', new THREE.Float32BufferAttribute([x, top, zN, x, top, zS, x, ridge, zr], 3));
@@ -737,6 +789,11 @@ export default defineSignature({
       box(k, 7.55, R0 + 2.0, 32, 0.04, 1.8, 2.4, '#f6f6f2');
       box(k, 7.5, R0 + 0.95, 32, 0.12, 0.05, 7.2, '#7a4f2a');
     });
+
+    // every approximate space says so on entry (the HUD name carries "(approx.)")
+    for (const [id, why] of Object.entries(APPROXIMATE)) {
+      if (!b.get(id).facts.some((f) => f.title === 'Approximate space')) b.fact(id, approx(`${why[0].toUpperCase()}${why.slice(1)}.`));
+    }
 
   },
 });
