@@ -1,6 +1,6 @@
 """Wave (serpentine) bike rack: one galvanised pipe bent into five loops, 2.6 m long and 0.85 m tall,
-on two end feet and the bottoms of the waves. Bikes push in between the loops from either side
-(nominally 6 here: one in each of the six low points, alternating sides). Used for OSM
+on two end feet and the bottoms of the waves. Bikes push their front wheel into a loop from either
+side (5 bikes here: one per loop, alternating sides; makers quote more). Used for OSM
 bicycle_parking=rack / wall_loops (the nearest analogue the kit has for a multi-bike rack).
 
 Original design. Authored at the origin: the rack runs along X, bikes park along Y (access +Y)."""
