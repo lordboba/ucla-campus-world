@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import type { Building, Passage, PassageFile, ZoneId } from '../../../../shared/types.ts';
 import { GeomBuilder } from '../../pois/geom.ts';
+import { carveGrid, passageCuts } from '../../passages/carve.ts';
 import { buildingBaseColor } from '../../world/buildings.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 import { skyService } from './sky.ts';
@@ -70,6 +71,9 @@ export async function register(ctx: AppContext): Promise<void> {
   // bridge ways on an underpass deck: the POI layer must not rebuild them at street level (app/features/pois.ts)
   ctx.services.set('passages', { onStructure: file.onStructure ?? [] });
   const built = new Map<ZoneId, { passages: Passage[]; lights: THREE.MeshBasicMaterial; triangles: number }>();
+  const carvers: (() => void)[] = [];
+  let carveAcc = 0;
+  game.addSystem((dt) => { carveAcc += dt; if (carveAcc >= 0.5) { carveAcc = 0; for (const c of carvers) c(); } });
 
   ctx.onZone((world: ZoneWorld) => {
     const zone = world.zone.id, scene = game.exterior(zone);
@@ -89,6 +93,13 @@ export async function register(ctx: AppContext): Promise<void> {
     group.add(frames, lamp);
     scene.scene.add(group);
     built.set(zone, { passages, lights: lightMat, triangles: solid.triangles + lights.triangles });
+    // collision: carve the openings out of every solid added by others (landmark solids / walls, model solids, POI
+    // walls) now and whenever more arrive (features push ZoneWorld.solids into the grid later: terrain.ts sync)
+    const cuts = passageCuts(passages, (x, z) => world.terrainAt(x, z));
+    let done = 0;
+    const carve = (): void => { const n = scene.collider.polys.length; if (n > done) { carveGrid(scene.collider, cuts, done); done = scene.collider.polys.length; } };
+    carve();
+    carvers.push(carve);
   });
 
   // lamps: dim by day, bright at night (the soffit is in shade anyway)

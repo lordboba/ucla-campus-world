@@ -61,6 +61,9 @@ export class Terrain {
 
   static flat(): Terrain { return new Terrain(null, null); }
 
+  /** Seat a building at `y` whatever the ground under its footprint (the Rose Bowl model stands on its levelled pad, over a sunk bowl). */
+  setBase(id: string, y: number): void { this.bases[id] = Math.round(y * 100) / 100; }
+
   get x1(): number { return this.x0 + (this.nx - 1) * this.cell; }
   get z1(): number { return this.z0 + (this.nz - 1) * this.cell; }
 

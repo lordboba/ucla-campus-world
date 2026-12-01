@@ -56,6 +56,9 @@ export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]
   return lift;
 }
 
+/** A solid of any outline (a wall along its real line): ring of [x, z], solid from `bottom` (default: far below the ground) to `top`, both above the base. */
+export interface LandmarkWall { ring: [number, number][]; top: number; bottom?: number }
+
 export interface Landmark {
   zone: ZoneId;
   /** OSM id of the building the model replaces. */
@@ -63,6 +66,10 @@ export interface Landmark {
   /** Model URL relative to the page (the GLB is authored in world coordinates). */
   url: string;
   solids: Solid[];
+  /** Solids the manifest's boxes cannot express, added by game code when the manifest is loaded (the Rose Bowl: rosebowl/collision.ts). */
+  walls?: LandmarkWall[];
+  /** Indices into `solids` of the boxes that `walls` stand in for: listed as authored, but NOT in the scene's collider. */
+  replacedSolids?: ReadonlySet<number>;
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
   /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
@@ -148,8 +155,12 @@ export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => la
 
 /** Manifests fetched when their zone is first loaded (loadZoneLandmarks), per zone. */
 const lazyManifests = import.meta.glob<LandmarkManifest>('./landmarks/rose_bowl.json', { import: 'default' });
-const LAZY: Partial<Record<ZoneId, Array<() => Promise<LandmarkManifest>>>> = {
-  rosebowl: Object.values(lazyManifests),
+const LAZY: Partial<Record<ZoneId, Array<() => Promise<Landmark>>>> = {
+  // the Rose Bowl's walls that run diagonally, its fence and its pavilion: rosebowl/collision.ts (loaded with the manifest)
+  rosebowl: Object.values(lazyManifests).map((load) => async () => {
+    const [m, fix] = await Promise.all([load(), import('../rosebowl/collision.ts')]);
+    return fix.withRoseBowlCollision(landmarkFromManifest(m));
+  }),
 };
 const lazyLoads = new Map<ZoneId, Promise<void>>();
 /**
@@ -160,7 +171,7 @@ const lazyLoads = new Map<ZoneId, Promise<void>>();
 export function loadZoneLandmarks(zone: ZoneId): Promise<void> {
   let p = lazyLoads.get(zone);
   if (!p) {
-    p = Promise.all((LAZY[zone] ?? []).map((load) => load().then((m) => { LANDMARKS.push(landmarkFromManifest(m)); })
+    p = Promise.all((LAZY[zone] ?? []).map((load) => load().then((lm) => { LANDMARKS.push(lm); })
       .catch((err) => console.warn(`[landmarks] a manifest of zone ${zone} failed to load`, err)))).then(() => undefined);
     lazyLoads.set(zone, p);
   }
@@ -322,9 +333,10 @@ export function disposeModel(root: THREE.Object3D): void {
       for (const k of TEXTURE_SLOTS) {
         const t = std[k];
         if (!t) continue;
+        // GPU side only. The decoded ImageBitmap is NOT closed here: three.js uploads a disposed texture again if
+        // its mesh is ever drawn again (a kept scene after a zone change, a shared material), and a closed bitmap
+        // then fails the upload ("source data has been detached"). Unreferenced bitmaps are collected.
         t.dispose();
-        // the decoded image too (an ImageBitmap holds its pixels until closed or collected)
-        (t.image as { close?: () => void } | null)?.close?.();
       }
       m.dispose();
     }

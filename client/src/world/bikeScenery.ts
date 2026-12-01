@@ -3,6 +3,7 @@
 // parts [model, x, z, heading] in game metres (x east, z south); 12 prop models in public/models/props/bike/.
 // The feature module (app/features/bikes.ts) turns the buckets made here into one InstancedMesh per cell and prop mesh.
 import type { ZoneId } from '../../../shared/types.ts';
+import { coveredGroundAt } from './covered.ts';
 
 /** [model, x, z, heading]: heading = compass bearing (deg clockwise from north = game -z) the prop's access side faces. */
 export type BikePart = [model: string, x: number, z: number, heading: number];
@@ -65,12 +66,13 @@ export interface BikeCell {
 }
 
 /** Bucket every placed part into square cells. Unknown models (not in file.models) are skipped. */
-export function bucketParts(file: Pick<BikeFile, 'items' | 'models'>, density: number, cell = BIKE_CELL): Map<string, BikeCell> {
+export function bucketParts(file: Pick<BikeFile, 'items' | 'models'> & { zone?: string }, density: number, cell = BIKE_CELL): Map<string, BikeCell> {
   const cells = new Map<string, BikeCell>();
   const box = new Map<string, [number, number, number, number]>();
   for (const item of file.items) {
     item.parts.forEach(([model, x, z, heading], index) => {
       if (!(model in file.models) || !Number.isFinite(x) || !Number.isFinite(z) || !partPlaced(item.id, index, model, density)) return;
+      if (file.zone && coveredGroundAt(file.zone, x, z)) return; // mapped on a lid above this ground (world/covered.ts)
       const [i, j] = cellOf(x, z, cell), key = cellKey(i, j);
       let c = cells.get(key);
       if (!c) { cells.set(key, c = { i, j, cx: 0, cz: 0, radius: 0, models: new Map(), count: 0 }); box.set(key, [Infinity, -Infinity, Infinity, -Infinity]); }

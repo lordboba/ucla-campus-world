@@ -12,6 +12,7 @@
 
 import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
+import { COVERED_GLSL, coveredUniforms } from './covered.ts';
 import { terrainShade } from './ground.ts';
 import { groundTint } from './sky.ts';
 import type { Terrain } from './terrain.ts';
@@ -225,30 +226,32 @@ const SITES_GLSL = /* glsl */ `
   }`;
 
 /** The pattern colour is the display colour; the ground's tint and slope light turn it into radiance. */
-function sitesMaterial(): THREE.ShaderMaterial {
+function sitesMaterial(zone: string): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTint: { value: groundTint() } }]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTint: { value: groundTint() } }, coveredUniforms(zone)]),
     vertexShader: /* glsl */ `
       attribute vec2 aLoc; attribute vec4 aInfo;
-      varying vec2 vLoc; varying vec4 vInfo; varying vec3 vShade;
+      varying vec2 vLoc; varying vec4 vInfo; varying vec3 vShade; varying vec2 vXZ;
       #include <common>
       #include <fog_pars_vertex>
       #include <logdepthbuf_pars_vertex>
       void main() {
-        vLoc = aLoc; vInfo = aInfo; vShade = color;
+        vLoc = aLoc; vInfo = aInfo; vShade = color; vXZ = position.xz;
         vec4 mvPosition = modelViewMatrix * vec4( position, 1.0 );
         gl_Position = projectionMatrix * mvPosition;
         #include <logdepthbuf_vertex>
         #include <fog_vertex>
       }`,
     fragmentShader: /* glsl */ `
-      varying vec3 vShade;
+      varying vec3 vShade; varying vec2 vXZ;
       #include <common>
+      ${COVERED_GLSL}
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       ${SITES_GLSL}
       void main() {
         #include <logdepthbuf_fragment>
+        if ( coveredGround( vXZ ) ) discard;                              // paint that belongs on a lid above this ground (world/covered.ts)
         float kind = floor( vInfo.x + 0.5 );
         if ( kind == 8.0 && fract( vLoc.x / 1.2 ) > 0.5 ) discard;      // zebra gaps show the road
         vec3 c = site();
@@ -282,7 +285,7 @@ export async function loadSites(zone: string, terrain: Terrain): Promise<THREE.M
   g.setAttribute('aLoc', new THREE.Float32BufferAttribute(b.loc, 2));
   g.setAttribute('aInfo', new THREE.Float32BufferAttribute(b.info, 4));
   g.computeBoundingSphere();
-  const mesh = new THREE.Mesh(g, sitesMaterial());
+  const mesh = new THREE.Mesh(g, sitesMaterial(zone));
   mesh.name = 'sites';
   mesh.renderOrder = 1;          // after the terrain (it writes no depth of its own)
   mesh.matrixAutoUpdate = false;
