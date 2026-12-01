@@ -214,8 +214,8 @@ const SPEED = { trial: 26, hunt: 40, dash: 11 };
     const read = await a.evaluate((t) => { const g = window.__game; g.teleport(t.pos[0], t.pos[1] + 1.5); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); const it = g.game.interactions.get('fact:' + t.placeId); if (!it) return { marker: false }; g.game.bus.emit('interact', { target: it, handled: false }); return { marker: true }; }, d.target);
     check('hunt: the place has a real fact marker', read.marker, d.target);
     check('hunt: reading the real plaque solves the clue', await waitFor(async () => (await ms(a)).debug.index === 1 || (await ms(a)).debug.score > 0, 8000), (await ms(a)).debug);
-    const alm = await a.evaluate((t) => { const f = window.__game.app.services.get('facts'); return f.plaquesFor(t.placeId).some((p) => p.found > 0 || (p.facts || []).some((x) => x.found)); }, d.target).catch(() => null);
-    check('hunt: the fact joined the Almanac', alm !== false, alm);
+    const alm = await a.evaluate((t) => { const f = window.__game.app.services.get('facts'); return f.plaquesFor(t.placeId).some((p) => p.discovered > 0); }, d.target).catch((e) => String(e));
+    check('hunt: the fact joined the Almanac', alm === true, alm);
     info.huntMeter = { before: cold };
     await a.evaluate(() => { try { document.querySelector('.fx-card-layer button')?.click(); } catch { /* no card */ } window.__game.minigames.abandon(); });
     await sleep(400);
@@ -232,8 +232,8 @@ const SPEED = { trial: 26, hunt: 40, dash: 11 };
     await shot(a, 'dash-03-lights-out');
     await a.evaluate(() => window.__game.minigames.abandon());
     await sleep(400);
-    const after = await a.evaluate(() => { const sc = window.__game.game.scenes.current.scene; return { fogFar: sc.fog ? sc.fog.far : null, sticks: !!sc.getObjectByName('minigame:glow-sticks'), interior: window.__game.game.state.interior }; });
-    check('dash: leaving restores the tunnel lighting and removes the sticks; the player stays underground in free roam', (after.fogFar === null || after.fogFar > 15) && !after.sticks && after.interior === 'tunnels' && (await restored(a)).ok, after);
+    const after = await a.evaluate(() => { const sc = window.__game.game.scenes.current.scene; return { dark: !!sc.fog && sc.fog.isFog === true && sc.fog.far <= 15, sticks: !!sc.getObjectByName('minigame:glow-sticks'), interior: window.__game.game.state.interior }; });
+    check('dash: leaving restores the tunnel lighting and removes the sticks; the player stays underground in free roam', after.dark === false && !after.sticks && after.interior === 'tunnels' && (await restored(a)).ok, after);
     await a.context().close();
   }
 
