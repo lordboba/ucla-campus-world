@@ -203,6 +203,7 @@ export class ExteriorScene implements GameScene {
       // same ref as the building's footprint, so both count as "its own building" for label sight lines
       const ref = indexOf.get(lm.buildingId) ?? -1;
       for (const [x0, x1, z0, z1, top] of lm.solids) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, ref);
+      for (const w of lm.walls ?? []) this.collider.add(w.ring, undefined, g + (w.bottom ?? -60), g + w.top, ref);
     }
     this.modelSolidPolys = [firstModelSolid, this.collider.polys.length];
 

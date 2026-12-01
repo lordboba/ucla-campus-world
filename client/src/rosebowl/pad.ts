@@ -32,11 +32,19 @@ export function sinkBowl(terrain: TerrainData, model: StadiumModel, y: number, t
 export interface StadiumPad { terrain: TerrainData; baseY: number; /** True where the heightfield was edited. */ affects(x: number, z: number): boolean; }
 
 /**
+ * The level ground a stadium MODEL needs beyond the default ellipse (its paved apron, plaza and fence: for the Rose
+ * Bowl rosebowl/geometry.ts apronDistance): `outside(x, z)` = metres outside that ground (<= 0 on it). The pad is
+ * level on it and eases into the real ground over `skirt` metres; `reach` bounds it all (m from the frame's centre).
+ */
+export interface PadApron { outside(x: number, z: number): number; skirt: number; reach: number }
+
+/**
  * Level the terrain under the stadium. Returns a NEW TerrainData (the input is not modified): pad height =
  * median real ground just outside the facade; inside PAD_T every node is at that height, between PAD_T and
- * PAD_BLEND_T the pad eases into the real ground (smoothstep), outside nothing changes.
+ * PAD_BLEND_T the pad eases into the real ground (smoothstep), outside nothing changes. With `apron` the level
+ * part and the skirt are the apron's instead of the two ellipses (the pad height is found the same way).
  */
-export function flattenStadiumPad(terrain: TerrainData, model: StadiumModel): StadiumPad {
+export function flattenStadiumPad(terrain: TerrainData, model: StadiumModel, apron?: PadApron): StadiumPad {
   const hf = terrain.heightfield;
   if (terrain.flat) return { terrain, baseY: hf.heightAt(model.f.cx, model.f.cz), affects: () => false };
   const ring: number[] = [];
@@ -45,15 +53,19 @@ export function flattenStadiumPad(terrain: TerrainData, model: StadiumModel): St
   const baseY = ring[ring.length >> 1];
   const data = new Uint16Array(hf.data);
   const { minY, scale } = hf.meta, cs = hf.cellSize;
-  // bounding box of the blend ellipse (axis-aligned box of a rotated ellipse, generous)
-  const R = Math.max(model.a(PAD_BLEND_T), model.b(PAD_BLEND_T)) + cs;
+  // bounding box of the blend ellipse (axis-aligned box of a rotated ellipse, generous) / of the apron and its skirt
+  const R = apron ? apron.reach + cs : Math.max(model.a(PAD_BLEND_T), model.b(PAD_BLEND_T)) + cs;
+  /** 0 = pad, 1 = real ground. */
+  const blend = (x: number, z: number): number => {
+    const k = apron ? apron.outside(x, z) / apron.skirt : (model.param(x, z).t - PAD_T) / (PAD_BLEND_T - PAD_T);
+    return k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k);
+  };
   const c0 = Math.max(0, Math.floor((model.f.cx - R - hf.minX) / cs)), c1 = Math.min(hf.cols - 1, Math.ceil((model.f.cx + R - hf.minX) / cs));
   const r0 = Math.max(0, Math.floor((model.f.cz - R - hf.minZ) / cs)), r1 = Math.min(hf.rows - 1, Math.ceil((model.f.cz + R - hf.minZ) / cs));
   for (let r = r0; r <= r1; r++) {
     for (let c = c0; c <= c1; c++) {
-      const t = model.param(hf.minX + c * cs, hf.minZ + r * cs).t;
-      if (t >= PAD_BLEND_T) continue;
-      const k = t <= PAD_T ? 0 : (t - PAD_T) / (PAD_BLEND_T - PAD_T), w = k * k * (3 - 2 * k); // 0 = pad, 1 = real ground
+      const w = blend(hf.minX + c * cs, hf.minZ + r * cs);
+      if (w >= 1) continue;
       const y = baseY + (hf.nodeHeight(c, r) - baseY) * w;
       data[r * hf.cols + c] = Math.min(65535, Math.max(0, Math.round((y - minY) / scale)));
     }
@@ -61,6 +73,6 @@ export function flattenStadiumPad(terrain: TerrainData, model: StadiumModel): St
   const heightfield = new Heightfield(hf.meta, data);
   return {
     terrain: { ...terrain, heightfield, groundAt: makeGroundAt(heightfield) }, baseY,
-    affects: (x, z) => Math.hypot(x - model.f.cx, z - model.f.cz) < R && model.param(x, z).t < PAD_BLEND_T + 0.1,
+    affects: (x, z) => Math.hypot(x - model.f.cx, z - model.f.cz) < R && (apron ? apron.outside(x, z) < apron.skirt + 2 * cs : model.param(x, z).t < PAD_BLEND_T + 0.1),
   };
 }
