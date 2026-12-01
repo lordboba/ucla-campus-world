@@ -39,6 +39,24 @@ export interface DormSceneDeps {
   onFloorChanged?(floorIndex: number, scene: DormInteriorScene): void;
   /** Elevator floor picker (UI). Without it the elevator goes up one floor and wraps to the ground floor. */
   pickFloor?(current: number, floors: DormFloorChoice[]): Promise<number | null> | number | null;
+  /**
+   * Time of day, 0 = night .. 1 = day (polled every frame, applied when it changes). Without it the scene follows
+   * setDormDaylight(); with neither it stays at full day.
+   */
+  daylight?: () => number;
+}
+
+/** Module-wide daylight (0 night .. 1 day) for scenes without deps.daylight; null = not set (full day). */
+let globalDaylight: number | null = null;
+const liveSet = new Set<DormInteriorScene>();
+
+/**
+ * Set the time of day for every dorm interior that has no deps.daylight (cheap: light intensities / colours and a
+ * few uniforms; the number of lights never changes, so no shader recompiles). Call it as often as you like.
+ */
+export function setDormDaylight(k: number): void {
+  globalDaylight = Number.isFinite(k) ? Math.min(1, Math.max(0, k)) : null;
+  for (const s of liveSet) s.refreshDaylight();
 }
 
 /** Stable Collider handed to the engine; the floor's grid is swapped underneath it. */
@@ -65,13 +83,19 @@ export class DormInteriorScene implements GameScene {
   private targets: DormRoomTarget[] | null = null;
   /** Bumped on every floor change / dispose so a late elevator-picker answer is ignored. */
   private epoch = 0;
+  /** Daylight currently applied to the build (NaN = never applied). */
+  private appliedDaylight = NaN;
+  /** Open-air walkway (suites): the background is the sky. */
+  private readonly openAir: boolean;
 
   constructor(readonly layout: DormLayout, private deps: DormSceneDeps) {
     this.id = `dorm:${layout.dormId}`;
     this.collider = this.floorCollider;
     this.bounds = { minX: 0.3, maxX: layout.width - 0.3, minZ: 0.3, maxZ: layout.depth - 0.3 };
+    this.openAir = layout.floors.some((f) => f.rooms.some((r) => r.kind === 'gallery'));
     this.scene.background = new THREE.Color(0x14161b);
     liveScenes++;
+    liveSet.add(this);
     this.setFloor(layout.entrance.floor, null, false);
   }
 
@@ -94,6 +118,25 @@ export class DormInteriorScene implements GameScene {
   update(_dt: number, camera: THREE.PerspectiveCamera, _playerX: number, _playerZ: number): void {
     // an orbit camera that rises above the ceiling looks down into the rooms
     if (this.build) this.build.ceiling.visible = camera.position.y < this.layout.ceilingHeight - 0.02;
+    if (this.deps.daylight) this.refreshDaylight();
+  }
+
+  /** Current time of day for this scene (0 night .. 1 day). */
+  get daylight(): number {
+    let k: number | null = null;
+    if (this.deps.daylight) { try { k = this.deps.daylight(); } catch { k = null; } }
+    if (k === null || !Number.isFinite(k)) k = globalDaylight ?? 1;
+    return Math.min(1, Math.max(0, k));
+  }
+
+  /** Re-apply the time of day to the current floor (no-op when unchanged). */
+  refreshDaylight(force = false): void {
+    if (!this.build) return;
+    const k = this.daylight;
+    if (!force && Math.abs(k - this.appliedDaylight) < 0.004) return;
+    this.appliedDaylight = k;
+    this.build.setDaylight(k);
+    if (this.openAir) (this.scene.background as THREE.Color).setRGB(0.03 + 0.55 * k, 0.05 + 0.7 * k, 0.11 + 0.8 * k, THREE.SRGBColorSpace);
   }
   groundAt(_x: number, _z: number): number { return 0; }
 
@@ -101,6 +144,7 @@ export class DormInteriorScene implements GameScene {
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    liveSet.delete(this);
     this.active = false;
     this.epoch++;
     this.deps.interactions?.removeByOwner(this.id);
@@ -127,6 +171,7 @@ export class DormInteriorScene implements GameScene {
       this.floorCollider.grid = buildFloorCollider(this.layout, index, this.build.colliders);
       this.floor = index;
       this.roomCache = null;
+      this.refreshDaylight(true);
       if (this.active) this.registerInteractables();
       this.deps.onFloorChanged?.(index, this);
       if (announce) this.deps.emit?.('ui:toast', { text: `${this.layout.plaque.shortName ?? this.layout.name} — ${floorLabel(index)}`, ms: 1800 });

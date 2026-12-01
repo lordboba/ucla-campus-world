@@ -1,6 +1,6 @@
 // Pure geometry helpers shared by the generator, validator, collider and mesh builder.
 
-import type { DormDoor, DormFloor, DormFurniture, DormRect, DormRoom } from './types.ts';
+import type { DormDoor, DormFloor, DormFurniture, DormRect, DormRoom, DormRoomKind } from './types.ts';
 import { WALL_T } from './types.ts';
 import { FURNITURE } from './furnitureKinds.ts';
 
@@ -89,6 +89,98 @@ export function doorKeepouts(room: DormRoom, door: DormDoor): DormRect[] {
   if (door.kind === 'exit') return [mk(hw, 1.5)];
   if (door.kind === 'open') return [mk(hw, 0.55), mk(Math.min(hw, 0.6), 1.0)];
   return [mk(hw, 1.0)];
+}
+
+/** Thin strips along the wall on both sides of every door opening of `room` (wall-mounted decor keeps off them). */
+export function doorBands(room: DormRoom, doors: DormDoor[]): DormRect[] {
+  const out: DormRect[] = [];
+  for (const d of doors) {
+    const hw = d.width / 2 + 0.12, depth = 0.4;
+    switch (doorSide(room, d)) {
+      case 'N': out.push({ x0: d.x - hw, x1: d.x + hw, z0: d.z, z1: d.z + depth }); break;
+      case 'S': out.push({ x0: d.x - hw, x1: d.x + hw, z0: d.z - depth, z1: d.z }); break;
+      case 'W': out.push({ x0: d.x, x1: d.x + depth, z0: d.z - hw, z1: d.z + hw }); break;
+      default: out.push({ x0: d.x - depth, x1: d.x, z0: d.z - hw, z1: d.z + hw });
+    }
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- windows
+
+/** Rooms that get windows on the exterior wall (and, for suites, on the wall facing the open-air walkway). */
+export const WINDOW_ROOMS = new Set<DormRoomKind>(['bedroom', 'ra', 'living', 'lounge', 'study', 'dining', 'kitchen', 'laundry', 'stairs']);
+
+export interface WindowSpan {
+  /** Direction the wall runs and its fixed coordinate. */
+  axis: 'x' | 'z'; c: number;
+  /** +1 / −1: direction from the wall into the room. */
+  face: 1 | -1;
+  a0: number; a1: number;
+  /** Sill / head heights. */
+  y0: number; y1: number;
+  /** The other side of this wall is the open-air walkway (visible from outside). */
+  gallery: boolean;
+}
+
+/**
+ * Windows of a room (pure; shared by the furniture placer — elevated beds never stand in front of one — and the
+ * mesh builder). Exterior plate walls get evenly spaced windows; a wall shared with an open-air walkway
+ * (suites) gets one window kept clear of the wall's doors.
+ */
+export function roomWindows(floor: DormFloor, room: DormRoom): WindowSpan[] {
+  if (!WINDOW_ROOMS.has(room.kind)) return [];
+  const r = room.rect, bb = floor.bbox, e = 1e-3;
+  const edges: { axis: 'x' | 'z'; c: number; face: 1 | -1; a: number; b: number; gallery: boolean }[] = [];
+  if (Math.abs(r.z0 - bb.z0) < e) edges.push({ axis: 'x', c: r.z0, face: 1, a: r.x0, b: r.x1, gallery: false });
+  if (Math.abs(r.z1 - bb.z1) < e) edges.push({ axis: 'x', c: r.z1, face: -1, a: r.x0, b: r.x1, gallery: false });
+  // end rooms: windows on the long facade only (one window wall keeps a corner free for a bunk / loft)
+  if (!edges.length && Math.abs(r.x0 - bb.x0) < e) edges.push({ axis: 'z', c: r.x0, face: 1, a: r.z0, b: r.z1, gallery: false });
+  if (!edges.length && Math.abs(r.x1 - bb.x1) < e) edges.push({ axis: 'z', c: r.x1, face: -1, a: r.z0, b: r.z1, gallery: false });
+  if (room.kind === 'living' || room.kind === 'bedroom') {
+    for (const g of floor.rooms) {
+      if (g.kind !== 'gallery') continue;
+      const a = Math.max(r.x0, g.rect.x0), b = Math.min(r.x1, g.rect.x1);
+      if (b - a < 1.8) continue;
+      if (Math.abs(r.z1 - g.rect.z0) < e) edges.push({ axis: 'x', c: r.z1, face: -1, a, b, gallery: true });
+      if (Math.abs(r.z0 - g.rect.z1) < e) edges.push({ axis: 'x', c: r.z0, face: 1, a, b, gallery: true });
+    }
+  }
+  const out: WindowSpan[] = [];
+  for (const ed of edges) {
+    const len = ed.b - ed.a;
+    if (len < 1.8) continue;
+    const holes = floor.doors.filter((d) => d.axis === ed.axis && Math.abs((d.axis === 'x' ? d.z : d.x) - ed.c) < e)
+      .map((d) => { const t = d.axis === 'x' ? d.x : d.z; return [t - d.width / 2 - 0.2, t + d.width / 2 + 0.2] as const; });
+    if (ed.gallery) {
+      // one window in the longest stretch of wall between door openings
+      const cuts = [[ed.a + 0.25, ed.b - 0.25] as [number, number]];
+      let free = cuts;
+      for (const [h0, h1] of holes) free = free.flatMap(([p, q]) => (h1 <= p || h0 >= q ? [[p, q] as [number, number]] : [[p, h0] as [number, number], [h1, q] as [number, number]].filter(([u, v]) => v - u > 0.05)));
+      const best = free.sort((u, v) => (v[1] - v[0]) - (u[1] - u[0]))[0];
+      if (!best || best[1] - best[0] < 1.0) continue;
+      const ww = Math.min(1.5, best[1] - best[0] - 0.2), mid = (best[0] + best[1]) / 2;
+      out.push({ axis: ed.axis, c: ed.c, face: ed.face, a0: mid - ww / 2, a1: mid + ww / 2, y0: 0.95, y1: 2.15, gallery: true });
+      continue;
+    }
+    const n = Math.max(1, Math.round(len / 4.2));
+    // narrow rooms get a narrower window so a bed fits in each corner beside it
+    const ww = Math.min(1.7, len / n - 1.0, Math.max(0.9, len - 2.3));
+    for (let i = 0; i < n; i++) {
+      const mid = ed.a + (len * (i + 0.5)) / n;
+      const a0 = mid - ww / 2, a1 = mid + ww / 2;
+      if (holes.some(([h0, h1]) => a1 > h0 && a0 < h1)) continue;
+      out.push({ axis: ed.axis, c: ed.c, face: ed.face, a0, a1, y0: 0.95, y1: 2.15, gallery: false });
+    }
+  }
+  return out;
+}
+
+/** Floor area in front of a window (elevated beds — bunks, lofts — may not stand there). */
+export function windowZone(w: WindowSpan, depth = 1.2): DormRect {
+  const a0 = w.a0 - 0.05, a1 = w.a1 + 0.05;
+  if (w.axis === 'x') return w.face > 0 ? { x0: a0, x1: a1, z0: w.c, z1: w.c + depth } : { x0: a0, x1: a1, z0: w.c - depth, z1: w.c };
+  return w.face > 0 ? { x0: w.c, x1: w.c + depth, z0: a0, z1: a1 } : { x0: w.c - depth, x1: w.c, z0: a0, z1: a1 };
 }
 
 export function doorsOfRoom(floor: DormFloor, roomId: string): DormDoor[] {

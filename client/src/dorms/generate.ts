@@ -1,17 +1,23 @@
 // PURE dorm layout generator: Dorm (world/dorms.json) -> DormLayout. No three.js, no DOM.
 //
-// Every floor is a double-loaded corridor bar: a north row and a south row of rooms on either side
-// of an east-west corridor, a stair core at each end and an elevator alcove next to the west stairs.
-// The ground floor carries the lobby (front desk, plaque, exit), mail room, lounge, laundry and -
-// when dorm.dining is non-empty - a full-depth dining hall at the east end; whatever length is left
-// is filled with resident units (so one-storey buildings still have homes). Upper floors are resident
-// floors in the style of the housing type. Nothing here is a real floor plan.
+// Halls, plazas and apartments: every floor is a double-loaded corridor bar — a north and a south row of rooms
+// on either side of an east-west corridor, a stair core at each end and an elevator alcove next to the west stairs.
+// Suites (Hitch, Saxon: "outside entrances to each unit", no indoor hallways or lounges) are single-loaded: one row
+// of suites along an open-air walkway ('gallery' room, no ceiling, railing on the open side).
+//
+// Ground floor (halls / plazas): lobby (exit, plaque; a staffed front desk only in the four desk buildings, a card
+// -access vestibule + "Front desk: <building>" sign everywhere else — reslife.ts), lounge, study lounge, laundry,
+// men's + women's restrooms in communal-bath buildings, a mail room only where the Housing Mail Center is, and —
+// when dorm.dining is non-empty — a dining foyer with the venue doors. Upper floors: resident rooms, a men's and a
+// women's communal bathroom (communal-bath types), floor lounge, study lounge and RA room. Room sizes follow the
+// dossier's estimated square footage (data/hill/refs/hall-types.json). Nothing here is a real floor plan.
 
 import type { Dorm, DormRoomType, XZ } from '../../../shared/types.ts';
 import type {
   DormConnector, DormDoor, DormDoorKind, DormFloor, DormGenOptions, DormLayout, DormRect, DormRoom, DormRoomKind, DormUnit,
 } from './types.ts';
 import { doorInside, doorsOfRoom, hashString, r3 } from './geom.ts';
+import { LLC_BY_DORM, MAIL_CENTER_DORM, frontDeskFor } from './reslife.ts';
 import { furnishFloor } from './furnish.ts';
 import type { BedroomCfg } from './furnish.ts';
 
@@ -23,13 +29,22 @@ export const HOUSING_LABEL: Record<Dorm['housingType'], string> = {
   'apartment': 'University Apartments',
 };
 
-const STYLE: Record<Dorm['housingType'], { rd: number; cw: number; width: number }> = {
-  'classic-hall': { rd: 5.4, cw: 2.0, width: 58 },
-  'deluxe-hall': { rd: 5.8, cw: 2.0, width: 58 },
-  'plaza': { rd: 7.0, cw: 2.0, width: 54 },
-  'suite': { rd: 8.6, cw: 1.8, width: 46 },
-  'apartment': { rd: 8.6, cw: 1.8, width: 52 },
+// rd = room depth (one row), cw = corridor / walkway width, width = default floor length; grow = how much deeper a
+// wide footprint may make the rooms (halls stay tight: a classic triple is ~210 sq ft).
+const STYLE: Record<Dorm['housingType'], { rd: number; cw: number; width: number; grow: number }> = {
+  'classic-hall': { rd: 4.8, cw: 2.0, width: 58, grow: 0.5 },
+  'deluxe-hall': { rd: 5.2, cw: 2.0, width: 58, grow: 0.5 },
+  'plaza': { rd: 7.0, cw: 2.0, width: 54, grow: 1.0 },
+  'suite': { rd: 9.6, cw: 1.8, width: 46, grow: 1.0 },
+  'apartment': { rd: 8.6, cw: 1.8, width: 52, grow: 1.2 },
 };
+
+/**
+ * Resident room width (along the corridor) for one-room units with a communal bath, by occupancy. With the row
+ * depth this gives the dossier's estimates: classic single ~130 / double ~175 / triple ~210 sq ft, deluxe double
+ * ~200 / triple ~250 sq ft.
+ */
+const HALL_ROOM_W: Record<'classic' | 'other', number[]> = { classic: [2.6, 2.6, 3.4, 4.1, 4.6], other: [2.9, 2.9, 3.6, 4.5, 5.0] };
 
 export const DORM_MIN_WIDTH = 40;
 export const DORM_MAX_WIDTH = 76;
@@ -96,6 +111,10 @@ class Gen {
   readonly entryWardrobes = new Map<string, number>();
   readonly kitchenLiving = new Set<string>();
   readonly hasCommunal: boolean;
+  /** Suites: single-loaded open-air walkway instead of an indoor corridor. */
+  readonly gallery: boolean;
+  readonly ac: boolean;
+  readonly desk: { name: string; here: boolean } | null;
   cursor = 0;
   plaqueRoom: DormRoom | null = null;
   exitDoor: DormDoor | null = null;
@@ -108,14 +127,20 @@ class Gen {
       if (t.layout !== 'room') rd = Math.max(rd, 8.6);
       else if (t.bath !== 'communal') rd = Math.max(rd, 7.0);
     }
+    this.gallery = dorm.housingType === 'suite';
     const hint = opts.footprintHint;
     let W = st.width;
     if (hint && hint.width > 0 && hint.depth > 0) {
       W = clamp(Math.max(hint.width, hint.depth), DORM_MIN_WIDTH, DORM_MAX_WIDTH);
-      rd = clamp((Math.min(hint.width, hint.depth) - st.cw) / 2, rd, rd + 1.2);
+      const spare = this.gallery ? Math.min(hint.width, hint.depth) - st.cw : (Math.min(hint.width, hint.depth) - st.cw) / 2;
+      rd = clamp(spare, rd, rd + st.grow);
     }
-    this.rd = r3(rd); this.cw = st.cw; this.W = Math.round(W * 10) / 10; this.D = r3(2 * this.rd + this.cw);
+    this.rd = r3(rd); this.cw = st.cw; this.W = Math.round(W * 10) / 10;
+    this.D = r3(this.gallery ? this.rd + this.cw : 2 * this.rd + this.cw);
     this.hasCommunal = this.types.some((t) => t.bath === 'communal');
+    // AC: deluxe and plaza only (classic halls and suites have none; apartments vary and get none here)
+    this.ac = dorm.housingType === 'deluxe-hall' || dorm.housingType === 'plaza';
+    this.desk = frontDeskFor(dorm.id);
   }
 
   // ------------------------------------------------------------ unit sizing
@@ -134,20 +159,20 @@ class Gen {
   private podRooms(rt: DormRoomType): number { return rt.bath === 'shared' ? Math.max(2, rt.bathSharedByRooms ?? 2) : 1; }
 
   unitWidth(rt: DormRoomType): number {
-    if (rt.layout === 'suite') return Math.max(2, rt.bedrooms ?? 2) * 4.4;
+    if (rt.layout === 'suite') return Math.max(2, rt.bedrooms ?? 2) * 3.3;
     if (rt.layout === 'apartment') {
       const beds = this.aptBeds(rt);
       if (!beds.length) return 4.8;
       return Math.max(7.2, beds.reduce((s, b) => s + (b <= 2 ? 3.4 : 3.9), 0) + this.aptBaths(rt) * 2.0);
     }
-    const occ = rt.occupancy;
-    if (rt.bath === 'private') return occ <= 1 ? 3.6 : 4.0;
+    const occ = clamp(rt.occupancy, 1, 4);
+    // plaza: ~200 / 260 sq ft rooms plus a ~45 sq ft bath (private pod or jack-and-jill between two rooms)
+    if (rt.bath === 'private') return occ <= 1 ? 3.6 : occ === 2 ? 3.8 : 4.4;
     if (rt.bath === 'shared') {
       const k = this.podRooms(rt);
-      return k === 2 ? 8.0 : k * (occ <= 1 ? 2.8 : 3.6) + 2.6;
+      return k === 2 ? (occ <= 2 ? 7.6 : 8.6) : k * (occ <= 1 ? 2.6 : 3.6) + 2.6;
     }
-    const deluxe = this.dorm.housingType !== 'classic-hall';
-    return (occ <= 1 ? 2.9 : occ === 2 ? 3.5 : 3.7) + (deluxe ? 0.5 : 0);
+    return HALL_ROOM_W[this.dorm.housingType === 'classic-hall' ? 'classic' : 'other'][occ];
   }
 
   // ------------------------------------------------------------ unit builders
@@ -160,18 +185,22 @@ class Gen {
 
   buildUnit(fb: FloorBuilder, f: Frame, w: number, rt: DormRoomType): void {
     const rd = this.rd, num = fb.nextNumber(), occ = Math.max(1, rt.occupancy);
-    const ac = this.dorm.housingType !== 'classic-hall';
+    const ac = this.ac;
     const lofted = rt.loftedBeds ?? (rt.layout === 'room' && occ >= 3);
     if (rt.layout === 'suite') {
-      const nb = Math.max(2, rt.bedrooms ?? 2), bathW = 2.4, Ld = 4.2, bw = w / nb;
+      // living room behind the front door (couch, chairs, coffee table, multipurpose table), the bathroom the
+      // bedrooms share beside it, bedrooms behind (hall-types.json: ~190 sq ft living, 170 / 220 sq ft bedrooms)
+      const nb = Math.max(2, rt.bedrooms ?? 2), bw = w / nb, Ld = r3(clamp(rd * 0.4, 3.4, 4.2));
+      const bathW = r3(clamp(w - (nb - 1) * bw - 1.3, 1.6, 2.2));
       const living = fb.room('living', R(f, 0, 0, w - bathW, Ld), `${num}`, `${num}`);
       const bath = fb.room('bath', R(f, w - bathW, 0, w, Ld), 'Bath', `${num}.bath`, { bathKind: 'shared' });
       fb.door(f.corridor, living.id, fx(f, (w - bathW) / 2), fz(f, 0), 'x', DOOR_W);
-      fb.door(living.id, bath.id, fx(f, w - bathW), fz(f, 2.7), 'z', DOOR_W);
+      fb.door(living.id, bath.id, fx(f, w - bathW), fz(f, Ld * 0.62), 'z', DOOR_W);
       const rooms = [living, bath];
       for (let i = 0; i < nb; i++) {
-        const b = this.bedroom(fb, R(f, i * bw, Ld, (i + 1) * bw, rd), `${num}${String.fromCharCode(65 + i)}`, `${num}${String.fromCharCode(97 + i)}`, rt, { beds: clamp(occ, 1, 4), lofted, ac, fridge: false });
-        const u = clamp(i * bw + (i === 0 ? 1.2 : bw / 2), i * bw + 0.75, Math.min((i + 1) * bw, w - bathW) - 0.75);
+        const b = this.bedroom(fb, R(f, i * bw, Ld, (i + 1) * bw, rd), `${num}${String.fromCharCode(65 + i)}`, `${num}${String.fromCharCode(97 + i)}`, rt, { beds: clamp(occ, 1, 4), lofted, ac });
+        const lo = i * bw + 0.58, hi = Math.min((i + 1) * bw, w - bathW) - 0.58;
+        const u = lo <= hi ? clamp(i * bw + (i === 0 ? 1.0 : bw / 2), lo, hi) : (lo + hi) / 2;
         fb.door(living.id, b.id, fx(f, u), fz(f, Ld), 'x', DOOR_W);
         rooms.push(b);
       }
@@ -227,7 +256,7 @@ class Gen {
       const podW = 1.8, podD = 2.7;
       const entry = fb.room('entry', R(f, podW, 0, w, podD), `${num}`, `${num}`);
       const bath = fb.room('bath', R(f, 0, 0, podW, podD), 'Bath', `${num}.bath`, { bathKind: 'private' });
-      const bed = this.bedroom(fb, R(f, 0, podD, w, rd), `${num}`, `${num}.room`, rt, { beds, lofted, ac, wardrobes: beds - Math.min(2, beds), fridge: beds >= 2 });
+      const bed = this.bedroom(fb, R(f, 0, podD, w, rd), `${num}`, `${num}.room`, rt, { beds, lofted, ac, wardrobes: beds - Math.min(2, beds) });
       this.entryWardrobes.set(entry.id, Math.min(2, beds));
       fb.door(f.corridor, entry.id, fx(f, podW + 0.68), fz(f, 0), 'x', DOOR_W);
       fb.door(entry.id, bath.id, fx(f, podW), fz(f, 1.75), 'z', DOOR_W);
@@ -244,7 +273,7 @@ class Gen {
         const num2 = fb.nextNumber();
         const mk = (n: number, u0: number, u1: number, e0: number, e1: number, doorU: number, bathU: number, first: boolean): DormRoom[] => {
           const entry = fb.room('entry', R(f, e0, 0, e1, hallD), `${n}`, `${n}`);
-          const bed = this.bedroom(fb, R(f, u0, hallD, u1, rd), `${n}`, `${n}.room`, rt, { beds, lofted, ac, wardrobes: beds - Math.min(2, beds), fridge: beds >= 2 });
+          const bed = this.bedroom(fb, R(f, u0, hallD, u1, rd), `${n}`, `${n}.room`, rt, { beds, lofted, ac, wardrobes: beds - Math.min(2, beds) });
           this.entryWardrobes.set(entry.id, Math.min(2, beds));
           fb.door(f.corridor, entry.id, fx(f, doorU), fz(f, 0), 'x', DOOR_W);
           fb.door(entry.id, bath.id, fx(f, bathU), fz(f, 1.75), 'z', DOOR_W);
@@ -295,7 +324,7 @@ class Gen {
       w: 3.3,
       build: (f, ww) => {
         const room = fb.room('ra', R(f, 0, 0, ww, this.rd), 'RA', 'ra', { beds: 1 });
-        this.bedroomCfg.set(room.id, { beds: 1, extras: 'ra', ac: this.dorm.housingType !== 'classic-hall' });
+        this.bedroomCfg.set(room.id, { beds: 1, extras: 'ra', ac: this.ac });
         fb.door(f.corridor, room.id, fx(f, 0.75), fz(f, 0), 'x', DOOR_W);
       },
     };
@@ -322,11 +351,15 @@ class Gen {
       },
     };
   }
-  lobby(fb: FloorBuilder): Slot {
+  /** Gender-specific communal bathroom (classic / deluxe: 4-6 toilets, showers and sinks). */
+  restroom(fb: FloorBuilder, who: 'Men' | 'Women'): Slot {
+    return this.simple(fb, 'communal-bath', `${who}'s Restroom`, 6.2);
+  }
+  lobby(fb: FloorBuilder, label = 'Lobby', w = 9): Slot {
     return {
-      w: 9,
+      w,
       build: (f, ww) => {
-        const room = fb.room('lobby', R(f, 0, 0, ww, this.rd), 'Lobby', 'lobby');
+        const room = fb.room('lobby', R(f, 0, 0, ww, this.rd), label, 'lobby');
         fb.door(f.corridor, room.id, fx(f, ww / 2), fz(f, 0), 'x', Math.min(3.2, ww - 1.5), 'open');
         this.exitDoor = fb.door('outside', room.id, fx(f, ww / 2), fz(f, this.rd), 'x', 1.9, 'exit');
         this.plaqueRoom = room;
@@ -397,6 +430,7 @@ class Gen {
   // ------------------------------------------------------------ floors
 
   buildFloor(index: number): DormFloor {
+    if (this.gallery) return this.buildGalleryFloor(index);
     const fb = new FloorBuilder(this, index);
     const { W, D, rd, cw } = this;
     const dorm = this.dorm;
@@ -416,20 +450,25 @@ class Gen {
     corridors.push(ring(corridor.rect));
     const north: RowPlan = [this.stairs(fb, 'stairs-w'), this.elevator(fb)];
     const south: RowPlan = [];
+    const study = (): Slot => this.simple(fb, 'study', 'Study Lounge', 4.6);
     if (ground) {
-      north.push(this.simple(fb, 'laundry', 'Laundry', 5.6), this.simple(fb, 'mail', 'Mail', 3.8));
-      if (this.hasCommunal) north.push(this.simple(fb, 'communal-bath', 'Restroom', 4.8));
+      north.push(this.simple(fb, 'laundry', 'Laundry', 5.6));
+      // mail goes to the Housing Mail Center in Delta Terrace (reslife.ts); apartments keep their own mailboxes
+      if (dorm.id === MAIL_CENTER_DORM) north.push(this.simple(fb, 'mail', 'Mail Center', 4.4));
+      else if (dorm.housingType === 'apartment') north.push(this.simple(fb, 'mail', 'Mail', 3.8));
+      if (halls) north.push(study());
+      if (this.hasCommunal) north.push(this.restroom(fb, 'Men'), this.restroom(fb, 'Women'));
       north.push('units');
       const sEnd = dining ? xEnd : W - STAIR_W;
       if (sEnd >= 34) south.push('units');
       south.push(this.simple(fb, 'lounge', 'Lounge', 7.6, 'open', 2.4), this.lobby(fb), 'units');
     } else {
       north.push('units');
-      if (this.hasCommunal) north.push(this.simple(fb, 'communal-bath', 'Bathroom', 7.2), 'units');
+      if (this.hasCommunal) north.push(this.restroom(fb, 'Men'), this.restroom(fb, 'Women'), 'units');
       south.push('units');
       if (dorm.housingType === 'apartment') south.push(this.simple(fb, 'storage', 'Trash & Recycling', 3.0));
       else south.push(this.simple(fb, 'lounge', 'Floor Lounge', 6.4, 'open', 2.2));
-      if (halls) south.push(this.simple(fb, 'study', 'Study Room', 4.6), this.raRoom(fb));
+      if (halls) south.push(study(), this.raRoom(fb));
       south.push('units');
     }
     if (dining) {
@@ -455,6 +494,42 @@ class Gen {
     };
     return floor;
   }
+
+  /**
+   * Suites: one row of units along an open-air walkway on the south side (outside entrance to every suite, no indoor
+   * hallway, no lounges). Ground floor: a breezeway through the building is the "lobby" (exit, plaque, notice board).
+   */
+  buildGalleryFloor(index: number): DormFloor {
+    const fb = new FloorBuilder(this, index);
+    const { W, D, rd, cw } = this;
+    const ground = index === 0;
+    const dining = ground && this.dorm.dining.length > 0;
+    this.cursor = index * 2;
+    const corridors: XZ[][] = [];
+    const ring = (r: DormRect): XZ[] => [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1]];
+    const xEnd = dining ? r3(W - STAIR_W - clamp(W * 0.14, 7, 9)) : W;
+    const walk = fb.room('gallery', { x0: 0, z0: rd, x1: xEnd, z1: rd + cw }, 'Walkway', 'walkway');
+    corridors.push(ring(walk.rect));
+    const north: RowPlan = [this.stairs(fb, 'stairs-w'), this.elevator(fb)];
+    if (ground) north.push(this.lobby(fb, 'Breezeway', 4.6));
+    if (this.hasCommunal) north.push(this.restroom(fb, 'Men'), this.restroom(fb, 'Women'));
+    north.push('units');
+    this.layoutRow(fb, 'N', walk.id, 0, dining ? xEnd : W - STAIR_W, north);
+    let stairsFrom = walk.id;
+    if (dining) {
+      const hall = fb.room('dining', { x0: xEnd, z0: 0, x1: W - STAIR_W, z1: D }, this.dorm.dining[0], 'dining');
+      fb.door(walk.id, hall.id, xEnd, rd + cw / 2, 'z', cw - 0.3, 'open');
+      const stub = fb.room('gallery', { x0: W - STAIR_W, z0: rd, x1: W, z1: rd + cw }, 'Walkway', 'walkway');
+      corridors.push(ring(stub.rect));
+      fb.door(hall.id, stub.id, W - STAIR_W, rd + cw / 2, 'z', Math.min(1.4, cw - 0.4), 'open');
+      stairsFrom = stub.id;
+    }
+    this.stairs(fb, 'stairs-e').build({ x0: W - STAIR_W, w: STAIR_W, zc: rd, sign: -1, corridor: stairsFrom, flip: false }, STAIR_W);
+    return {
+      index, level: index + 1, y: 0, kind: ground ? 'ground' : 'resident',
+      bbox: { x0: 0, z0: 0, x1: W, z1: D }, rooms: fb.rooms, doors: fb.doors, units: fb.units, corridors, connectors: fb.connectors,
+    };
+  }
 }
 
 /** Generate the whole building. Deterministic: same dorm + options => identical layout. */
@@ -465,19 +540,24 @@ export function generateDormBuilding(dorm: Dorm, opts: DormGenOptions = {}): Dor
   const nFloors = clamp(Math.round(dorm.floors) || 1, 1, maxFloors);
   const floorHeight = 3.2, ceilingHeight = 2.7;
   const floors: DormFloor[] = [];
+  // one themed corridor per Living Learning Community, on the upper floors in list order
+  const llcFloors = (LLC_BY_DORM[dorm.id] ?? []).map((name, i) => ({ name, floor: nFloors > 1 ? 1 + (i % (nFloors - 1)) : 0 }));
   for (let i = 0; i < nFloors; i++) {
     const floor = g.buildFloor(i);
     floor.y = r3(i * floorHeight);
+    floor.signs = [];
     furnishFloor(floor, {
       seed,
       bedroomCfg: (room) => g.bedroomCfg.get(room.id) ?? { beds: room.beds },
       entryWardrobes: (room) => g.entryWardrobes.get(room.id) ?? 0,
       hasKitchen: (room) => g.kitchenLiving.has(room.id),
+      frontDesk: g.desk,
+      banners: llcFloors.filter((l) => l.floor === i).map((l) => l.name),
     });
     for (const room of floor.rooms) {
       const doors = doorsOfRoom(floor, room.id);
       const main = doors.find((d) => d.b === room.id) ?? doors[0];
-      if (room.kind === 'corridor' || !main) {
+      if (room.kind === 'corridor' || room.kind === 'gallery' || !main) {
         room.spawn = { x: r3((room.rect.x0 + room.rect.x1) / 2), z: r3((room.rect.z0 + room.rect.z1) / 2), yaw: Math.PI / 2 };
       } else {
         const p = doorInside(room, main, 0.6);
@@ -504,5 +584,7 @@ export function generateDormBuilding(dorm: Dorm, opts: DormGenOptions = {}): Dor
       disclaimer: 'Interior is a generic procedural layout for this housing type, not a real floor plan.',
       floor: 0, x: r3(px), z: r3(pz),
     },
+    frontDesk: g.desk ? { ...g.desk } : null,
+    llcFloors,
   };
 }
