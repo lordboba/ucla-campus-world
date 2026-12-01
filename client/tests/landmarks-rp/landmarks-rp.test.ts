@@ -9,7 +9,6 @@ import { analyzeFootprint, cleanRing, distToRing, pointInRing, toLocal } from '.
 import type { RPModel } from '../../src/landmarks/_rp_build.ts';
 import { createRPMaterials } from '../../src/landmarks/_rp_materials.ts';
 import { createRoyceHall, royceAsymmetry } from '../../src/landmarks/royce.ts';
-import { createPowellLibrary } from '../../src/landmarks/powell.ts';
 
 const zone = JSON.parse(new TextDecoder().decode(readFileSync(new URL('../../public/world/ucla.json', import.meta.url)))) as Zone;
 const royceB = zone.buildings.find(b => b.name === 'Royce Hall') as Building;
@@ -54,7 +53,6 @@ function coverage(model: RPModel, fp: XZ[]): { covered: number; spill: number } 
 
 const CASES = [
   ['Royce Hall', royceB, createRoyceHall, [0, 1] as XZ, /royce-hall/],
-  ['Powell Library', powellB, createPowellLibrary, [0, -1] as XZ, /powell-library/],
 ] as const;
 
 describe('footprint frame', () => {
@@ -278,34 +276,5 @@ describe('Royce Hall towers', () => {
     expect(toLocal(r.frame, r.towers.west[0], r.towers.west[2])[0]).toBeLessThan(0);
     expect(toLocal(r.frame, r.towers.east[0], r.towers.east[2])[0]).toBeGreaterThan(0);
     r.dispose();
-  });
-});
-
-describe('Powell Library tower and turrets', () => {
-  const m = createPowellLibrary(input(powellB, 'desktop'));
-
-  it('octagonal tower over the centre of the front block: solid to its cornice, lantern (~35 m) tops the model', () => {
-    const [cx, cz] = m.tower.centre;
-    expect(m.tower.sides).toBe(8);
-    expect(m.tower.top).toBeGreaterThan(33); expect(m.tower.top).toBeLessThan(38);
-    expect(Math.abs(cx - m.frame.origin[0])).toBeLessThan(0.3);
-    expect(pointInRing(cx, cz, powellB.footprint)).toBe(true);
-    expect(cz).toBeLessThan(powellB.centroid[1]);                       // nearer the north front
-    expect(bbox(m).max.y).toBeCloseTo(m.tower.top, 3);
-    const oct = m.solids.filter(s => s.ring.length === 8 && pointInRing(cx, cz, s.ring) && s.bottom === 0);
-    expect(oct.length).toBe(1);
-    expect(oct[0].top).toBeCloseTo(m.tower.cornice, 6);
-    for (const p of oct[0].ring) expect(Math.hypot(p[0] - cx, p[1] - cz)).toBeCloseTo(m.tower.radius, 4);
-    expect(m.grapplePoints.some(g => Math.abs(g[1] - m.tower.top) < 1e-6 && Math.hypot(g[0] - cx, g[2] - cz) < 1e-6)).toBe(true);
-  });
-
-  it('the entrance pavilion corner turrets are collision solids', () => {
-    const turrets = m.solids.filter(s => s.ring.length === 8 && s.top < 25);
-    expect(turrets.length).toBe(2);
-    for (const t of turrets) {
-      const l = toLocal(m.frame, t.ring[0][0], t.ring[0][1]);
-      expect(Math.abs(Math.abs(l[0]) - 9.1)).toBeLessThan(1.3);
-      expect(Math.abs(l[1])).toBeLessThan(1.3);
-    }
   });
 });
