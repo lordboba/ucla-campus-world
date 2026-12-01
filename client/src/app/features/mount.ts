@@ -315,6 +315,9 @@ export function register(ctx: AppContext): void {
     const sc = game.exterior(zone);
     for (const st of list) { const p = { x: st.x, z: st.z }; sc?.collider.resolveCircle(p, 1.3, ctx.world(zone).groundAt(p.x, p.z, Infinity)); st.x = p.x; st.z = p.z; }
     stops = list;
+    // (rebuilt on every return to the exterior: the old pads' geometry / material must be freed, not just unparented —
+    // each enter + leave of a building left up to 5 circle geometries on the GPU; the paw texture is shared and stays)
+    for (const m of pads.children as THREE.Mesh[]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
     pads.clear();
     for (const st of stops) {
       const m = makeStopPad();
