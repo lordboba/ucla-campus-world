@@ -1,0 +1,40 @@
+{
+  "sources": [
+    {"url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Broad_Art_Center_1.jpg", "title": "2019 UCLA Broad Art Center 1 (Commons, Beyond My Ken)"},
+    {"url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Broad_Art_Center_2.jpg", "title": "2019 UCLA Broad Art Center 2 (Commons, Beyond My Ken)"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Broad_Art_Center,_by_Meier.jpg", "title": "Broad Art Center, by Meier (Commons, Bang-Ning Hsu, 2008)"},
+    {"url": "https://www.openstreetmap.org/relation/12967372", "title": "OSM relation 12967372 (height 40.3, 11 levels)"},
+    {"url": "data/procgen/massing/broad_art_center.json", "title": "LIDAR massing summary (other contributor, read only)"}
+  ],
+  "facts": [
+    {"claim": "Built 2006, designed by Richard Meier; houses the School of the Arts and Architecture; replaces a building damaged in the 1994 Northridge earthquake", "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Broad_Art_Center_1.jpg"},
+    {"claim": "Richard Serra's T.E.U.C.L.A. stands outside on the plaza", "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Broad_Art_Center_1.jpg"},
+    {"claim": "Tower roof ~34.6 m, a brim at ~37.7 m, east core/mech to 38.9-40.9 m, west stair tower ~39.6 m; low wings 9.55 m, NW part 7.5 m, NE part 4.5-7 m above median ground", "sourceUrl": "data/procgen/massing/broad_art_center.json"}
+  ],
+  "architect": "Richard Meier & Partners (2006 rebuild of the 1960s Dickson Art Center)",
+  "year": 2006,
+  "floors": "tower: 2-storey podium + 6 storeys over the plaza (estimated); low wings 2 storeys",
+  "height": "34.5 m roof, 37.65 m brim, 39-40.8 m core and stair tower (LIDAR)",
+  "materials": ["white enamel metal panels", "glass in white frames", "wooden horizontal sunscreen slats", "red-brown panels on the low west-of-plaza wing", "light board-marked concrete core", "metal railings"],
+  "colours": ["white", "red-brown", "warm brown wood", "light grey concrete", "blue-grey glass"],
+  "defining_features": [
+    "south face of the slab: stacked open galleries with thin metal railings and bands of horizontal wooden sunscreens",
+    "full-height white blade at the west end of the galleries, thin white roof brim floating above",
+    "stack of projecting white panel boxes (one per floor, staggered) at the east end of the galleries",
+    "tall light-concrete core at the east end with a glazed white-framed vertical slot",
+    "low two-storey red-brown wing along the west side of the plaza with an upper gallery walk under a row of glazed sawtooth canopies on slender white columns, open stair to the plaza",
+    "plaza with Serra's T.E.U.C.L.A. (modelled in sculpture_garden.py at (322, 487), not here) and a lawn with the low name wall"
+  ],
+  "photoRefs": [
+    {"file": "data/raw/arch/broad_art_center/c1.jpg", "licence": "CC BY-SA 4.0", "author": "Beyond My Ken", "whatItShows": "from the south across the plaza steps: canopy wing left, galleried slab, white base, Serra sculpture right"},
+    {"file": "data/raw/arch/broad_art_center/c2.jpg", "licence": "CC BY-SA 4.0", "author": "Beyond My Ken", "whatItShows": "from the south-east: sawtooth canopies, galleries with wood louvres, stacked white boxes, concrete core with glazed slot, lawn and name wall"},
+    {"file": "data/raw/arch/broad_art_center/meier.jpg", "licence": "CC BY-SA 2.0", "author": "Bang-Ning Hsu", "whatItShows": "close-up: wood louvre bands, balcony railings, rounded white panel boxes, concrete core"}
+  ],
+  "placement": {"blender_xy": [276.2, 540.5], "game_xz": [276.2, -540.5]},
+  "unverified": [
+    "north face of the tower, both north wings and the south/west faces of the low south wing (no photos): white panels / red-brown panels with ribbon windows assumed",
+    "storey heights (podium 9.6 m, 4.15 m storeys) and slat count/spacing",
+    "the low wing cladding reads as red-brown panels in the photos (could be stained wood or brick)"
+  ],
+  "confidence": "fair"
+}

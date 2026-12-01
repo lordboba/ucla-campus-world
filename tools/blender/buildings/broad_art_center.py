@@ -33,9 +33,9 @@ b = Building('broad_art_center', osm='relation/12967372')
 mk.setup()
 B, G = b.B, b.G
 
-materials.define('panel_rust', texture=mk._panel_tex((0.46, 0.24, 0.16), 0.04, 1.2, 2.4, joint=0.008, joint_dark=0.55, seed=31),
+materials.define('panel_rust', texture=mk._panel_tex((0.40, 0.21, 0.15), 0.04, 1.2, 2.4, joint=0.008, joint_dark=0.55, seed=31),
                  tile=(1.2, 2.4), rough=0.6, nstrength=0.6)
-materials.define('wood_louver', color=(0.50, 0.27, 0.14), rough=0.7)
+materials.define('wood_louver', color=(0.40, 0.22, 0.12), rough=0.7)
 materials.define('rail', color=(0.62, 0.63, 0.64), metal=0.6, rough=0.4)
 
 Z0 = mk.ground_drop(b)
@@ -115,7 +115,7 @@ for k in range(6):
     za, zb = 10.0, 11.7
     p = [FE.P(ua, za, 0.0), FE.P(ub, zb, 0.0), FE.P(ub, zb, CW), FE.P(ua, za, CW)]
     B.oface([tuple(q) for q in p], 'glass_curtain', (0, 0, 1))
-    B.oface([tuple(q) for q in reversed(p)], white, (0, 0, -1), 0.8)
+    B.oface([tuple(q) for q in reversed(p)], 'glass_curtain', (0, 0, -1), 0.9)
     # rib at the high end (white fin closing the step), purlins, outer fascia
     fr_rib = Frame(FE.P(ub, 0, 0).to_2d(), FE.P(ub, 0, CW).to_2d())
     fbox(B, fr_rib, 0.0, CW, za - 0.45, zb + 0.15, 0.12, -0.12, white)
@@ -132,12 +132,29 @@ for k in range(6):
     prism(B, ngon(c.x, c.y, 0.14, 8), Z0, F2 - 0.35, 'steel_white', top=False)
 
 # open stair from the plaza up to the gallery at the south end
-b.stair(x=(291.0, 292.7), foot=509.5, top=497.6, height=F2, landing=493.6, axis='y', cheeks=False,
-        rails=(291.05, 292.65), riser_mat='concrete', landing_mat='concrete')
+def open_stair(x0, x1, y_foot, y_top, z_top, z_foot=0.0, riser=0.16):
+    """Open steel stair along y: thin concrete treads on two white stringers, metal rails."""
+    n = max(1, int(round((z_top - z_foot) / riser)))
+    run = (y_top - y_foot) / n
+    for k in range(n):
+        ya, yb = y_foot + run * k, y_foot + run * (k + 1)
+        z = z_foot + (z_top - z_foot) * (k + 1) / n
+        box(G, x0 + 0.1, x1 - 0.1, min(ya, yb), max(ya, yb), z - 0.06, z, 'concrete', bottom=True)
+    for x in (x0 + 0.06, x1 - 0.06):
+        beam(G, (x, y_foot, z_foot - 0.1), (x, y_top, z_top - 0.05), 0.12, 0.35, 'steel_white')
+        beam(G, (x, y_foot, z_foot + 1.0), (x, y_top, z_top + 1.0), 0.05, 0.05, 'rail')
+        for t in (0.25, 0.5, 0.75):
+            yy = y_foot + (y_top - y_foot) * t; zz = z_foot + (z_top - z_foot) * t
+            beam(G, (x, yy, zz - 0.1), (x, yy, zz + 1.0), 0.04, 0.04, 'rail')
+    b.ramp(x0, x1, min(y_foot, y_top), max(y_foot, y_top), 'y', y_foot, z_foot, y_top, z_top)
+
+
+open_stair(291.0, 292.7, 509.5, 497.6, F2)
+b.solid(290.9, 292.8, 493.6, 497.6, F2)
 fbox(B, Frame((287.8, 493.2), (287.75, 497.6)), 0.0, 4.4, F2 - 0.35, F2, 5.0, 2.7, 'concrete')
 
 # ============================================================================ tower
-TOWER = mk.rect(XW, XE, WALL_Y, 563.2)
+TOWER = mk.rect(XW, XE, WALL_Y, 563.5)
 
 
 def tower_south(acc, fr, u0, u1, v0, v1):
@@ -187,7 +204,8 @@ for x in (262.0, 272.0, 282.0, 292.0, 302.0):
 BASE = [(282.5, 542.2), (298.8, 542.3), (304.1, 541.6), (305.7, 543.0), (305.4, 545.6), (XE, 545.6), (XE, WALL_Y),
         (282.5, WALL_Y)]
 base_front = mk.stack([(4.6, mk.storefront('glass_curtain', 'alum_white', mull=1.6, head=4.0, wall=white)),
-                       (99, mk.ribbon(white, [(5.6, 8.6)], glass='glass_blue', mull=1.5, mull_mat='alum_white', margin=0.8))])
+                       (99, mk.punched(white, [(5.3, 8.9)], bay=3.3, win_w=2.7, margin=0.9, glass='glass_blue', mull=0.9,
+                                       recess=0.3))])
 mk.volume(b, BASE, Z0, POD, skin=white, overrides={0: base_front, 1: base_front}, parapet=0.0)
 railing(B, Frame((282.5, 542.2), (298.8, 542.3)), 0.2, 16.1, POD, 0.1)
 railing(B, Frame((298.8, 542.3), (304.1, 541.6)), 0.1, 5.2, POD, 0.1)
@@ -211,10 +229,11 @@ for k in range(6):
 fbox(B, Frame((302.3, WALL_Y), (302.6, WALL_Y)), 0.0, 0.3, 3.0, ROOF + 2.0, 3.2, 0.0, white)
 
 CORE = mk.rect(XE, 317.2, 545.6, 562.0)
-core_s = mk.split([(2.6, mk.stack([(3.0, 'precast'), (37.0, mk.curtain('glass_curtain', 'alum_white', mull=0.9, floor=STORY,
-                                                                          z_floor0=POD)), (99, 'precast')])),
-                   (99, 'precast')])
-mk.volume(b, CORE, Z0, 39.0, skin='precast', overrides={0: core_s}, parapet=0.0)
+CONC = 'concrete_board'
+core_s = mk.split([(2.6, mk.stack([(3.0, CONC), (37.0, mk.curtain('glass_curtain', 'alum_white', mull=0.9, floor=STORY,
+                                                                     z_floor0=POD)), (99, CONC)])),
+                   (99, CONC)])
+mk.volume(b, CORE, Z0, 39.0, skin=CONC, overrides={0: core_s}, parapet=0.0)
 mk.penthouse(b, mk.rect(311.5, 316.0, 547.0, 552.0), 39.0, 1.8, mat='mech')
 # glazed slot frame
 FCS = Frame((XE, 545.6), (317.2, 545.6))
@@ -227,9 +246,9 @@ mk.volume(b, STAIR, Z0, 39.7, skin=mk.split([(-2.2, white), (-1.2, mk.stack([(2.
                                               (99, white)]), parapet=0.0)
 
 # ============================================================================ north wings
-NW_A = [(265.7, 563.2), (280.4, 563.2), (280.2, 593.1), (274.1, 593.2), (274.1, 587.0), (265.6, 587.05)]
+NW_A = [(265.7, 563.5), (280.4, 563.5), (280.2, 593.1), (274.1, 593.2), (274.1, 587.0), (265.6, 587.05)]
 NW_B = [(253.1, 568.7), (265.6, 568.8), (265.6, 587.05), (259.5, 587.1)]
-NE_C = [(297.9, 563.2), (314.5, 563.2), (314.5, 581.0), (298.0, 580.9)]
+NE_C = [(297.9, 563.5), (314.5, 563.5), (314.5, 581.0), (298.0, 580.9)]
 NE_D = [(314.5, 562.0), (319.9, 562.0), (319.8, 587.5), (317.3, 587.8), (317.5, 593.2), (296.2, 593.3), (296.1, 580.9),
         (314.5, 581.0)]
 north_skin = mk.stack([(8.8, mk.ribbon(white, [(1.0, 3.5), (F2 + 0.9, F2 + 3.3)], glass='glass_blue', mull=1.5,
@@ -251,6 +270,11 @@ mk.penthouse(b, mk.rect(244.8, 248.3, 501.8, 507.8), POD, 1.8)
 mk.penthouse(b, mk.rect(267.4, 272.4, 532.8, 539.2), POD, 1.3)
 
 # ============================================================================ plaza
-b.paving([(288.0, 496.0), (318.0, 496.0), (318.0, 541.4), (304.2, 541.4), (298.8, 542.1), (288.0, 542.1)], z=0.03)
+b.paving([(288.0, 496.0), (318.0, 496.0), (318.0, 528.0), (304.0, 528.0), (304.0, 541.6), (298.8, 542.1), (288.0, 542.1)],
+         z=0.03)
+# lawn in front of the core with a low concrete seat wall (the name wall stands here; no lettering)
+b.paving(mk.rect(304.0, 318.0, 528.0, 545.4), z=0.05, mat='lawn')
+box(G, 305.0, 316.5, 528.0, 528.6, 0.0, 0.55, 'concrete')
+b.solid(305.0, 316.5, 528.0, 528.6, 0.55)
 
 print(b.summary())
