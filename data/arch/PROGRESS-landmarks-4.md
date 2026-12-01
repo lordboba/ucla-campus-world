@@ -6,3 +6,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 
 | building | slug | OSM id | status | tris | glb MB | notes |
 |---|---|---|---|---|---|---|
+| Broad Art Center | broad_art_center | relation/12967372 | done | 13.8k | 0.50 | Meier galleries+wood louvres, white boxes, concrete core, sawtooth canopy wing; 3 rounds; supersedes procgen params/broad_art_center |
