@@ -1,0 +1,747 @@
+{
+ "building": "Haines Hall",
+ "key": "haines",
+ "osmId": "way/422876570",
+ "footprintNote": "client/public/world/ucla.json Building.id way/422876570 (code HAINES). 28-vertex outline spanning x 227.7..274.2 (~46.5 m) by y -253.9..-165.8 (~88 m); centroid [254.6,-209.8]; OSM height 21.3 m, 6 levels (OSM tags, unverified). Reading of the outline (estimate): a north block about 39 x 18 m (x 235-274, y -166..-184) and a south block about 39 x 21 m (x 235-274, y -233..-254) are joined by a long east range about 20 m deep (x 251-271) along the east face. A central projecting west bay about 23 x 21 m (x 227.7-251, y -197..-219) leaves two notches about 14 x 14 m on the west side (x 235-251, y -184..-197 and -219..-233), probably light courts. Mapped entrances: [271.1,-208.4] (middle of the east face, the main portal) and [271.8,-250.9] (SE corner).",
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=University_of_California,_Los_Angeles&prop=wikitext&format=json&redirects=1",
+   "title": "Wikipedia: University of California, Los Angeles (wikitext)",
+   "usedFor": "Chemistry Building now Haines Hall is one of the four original 1929 buildings; Royce and Haines on the north side of the quad, Powell and Kaplan on the south. There is no stand-alone 'Haines Hall' Wikipedia article (the page request returned nothing usable)."
+  },
+  {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=History_of_the_University_of_California,_Los_Angeles&prop=wikitext&format=json&redirects=1",
+   "title": "Wikipedia: History of the University of California, Los Angeles",
+   "usedFor": "Construction began May 7, 1928 on four buildings incl. the Chemistry Building (now Haines Hall) around a quadrangle; Kelham supervising architect; Romanesque style."
+  },
+  {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Fowler_Museum_at_UCLA&prop=wikitext&format=json&redirects=1",
+   "title": "Wikipedia: Fowler Museum at UCLA",
+   "usedFor": "The museum (founded 1963) had its first home in the basement of Haines Hall."
+  },
+  {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Black_Cat_Tavern&prop=wikitext&format=json&redirects=1",
+   "title": "Wikipedia: Black Cat Tavern",
+   "usedFor": "2014 Alma López mural located in the LGBTQ Studies offices in Haines Hall."
+  },
+  {
+   "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Albert_Carnesale&prop=wikitext&format=json&redirects=1",
+   "title": "Wikipedia: Albert Carnesale",
+   "usedFor": "Haines Hall was renovated during Carnesale's chancellorship (1997-2006); no detail of what was renovated."
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Special:EntityData/Q102957109.json",
+   "title": "Wikidata Q102957109 Haines Hall",
+   "usedFor": "Address 375 Portola Plaza; named after Charles Grove Haines; architects George W. Kelham and Killefer, Flammang, Purtill; occupants (Sociology, Anthropology, Chicano Studies Research Center, Bunche Center, Bunche Library and Media Center); OSM way 422876570."
+  },
+  {
+   "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q94941669|Q102941832|Q7864019|Q45137679|Q100709412|Q108225986|Q5545664|Q106065211|Q100999455|Q19844914&props=labels|descriptions&languages=en&format=json",
+   "title": "Wikidata labels for linked items",
+   "usedFor": "Resolving Wikidata item IDs to names."
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:Haines_Hall&cmlimit=500&format=json&cmtype=file|subcat",
+   "title": "Wikimedia Commons Category:Haines Hall",
+   "usedFor": "Only 3 files, all exterior; no interior photos."
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search&srsearch=%22Haines+Hall%22+UCLA&srnamespace=6&format=json&srlimit=100",
+   "title": "Wikimedia Commons file search \"Haines Hall\" UCLA",
+   "usedFor": "Confirmed no Commons interior photos (13 hits, only the same exteriors plus unrelated PDFs)."
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&titles=File:2019_UCLA_Haines_Hall_1.jpg|File:2019_UCLA_Haines_Hall_2.jpg|File:2019_UCLA_Royce_Hall_and_Haines_Hall.jpg&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1024&format=json",
+   "title": "Commons imageinfo/extmetadata for the 3 Haines files",
+   "usedFor": "Licence (CC BY-SA 4.0), author (Beyond My Ken), date 2019-10-10, thumbnails viewed."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+   "title": "UCLA Newsroom: UCLA moments - moving to Westwood",
+   "usedFor": "Kelham executive architect of the Chemistry Building (later Haines Hall); first Westwood students were Chemistry 1A (March 18, 1929) in the new Chemistry Building; renamed 1952 for Charles Grove Haines; northern Italian brick and terra cotta style."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/lgbtq-studies-program-celebrates-20-years",
+   "title": "UCLA Newsroom: The evolution of LGBTQ studies at UCLA (2017)",
+   "usedFor": "Black Cat Tavern protest mural (2014, Alma López and students) in the LGBTQ Studies common spaces/offices in Haines Hall."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/honoring-juneteenth-ucla-exploring-bruin-archives",
+   "title": "UCLA Newsroom: Honoring Juneteenth - exploring Bruin archives",
+   "usedFor": "Bunche Center library and media center and the Chicano Studies Research Center library are both in Haines Hall, with reading-room-use collections."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/ucla-marks-black-history-month-249928",
+   "title": "UCLA Newsroom: UCLA marks Black History Month (2014 listing)",
+   "usedFor": "Bunche Library and Media Center is Haines Hall 135 and hosts lectures, symposia and film screenings."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/releases/black-panthers-history-243046",
+   "title": "UCLA Newsroom release: Black Panthers history panel",
+   "usedFor": "Bunche Center event in Haines Hall Room 135."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/ucla-scholars-dip-into-the-presidential-race",
+   "title": "UCLA Newsroom: UCLA scholars dip into the presidential race (2016)",
+   "usedFor": "144 Haines Hall is the Chicano Studies Research Center Library, used for evening events."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/celebrating-black-history-and-culture-at-ucla",
+   "title": "UCLA Newsroom: Celebrating Black history and culture at UCLA",
+   "usedFor": "An event space called the Black Forum is in Haines Hall."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/celebrate-latino-culture-and-community-at-ucla",
+   "title": "UCLA Newsroom: Celebrate Latino culture and community at UCLA",
+   "usedFor": "CSRC exhibition on display at the center in Haines Hall."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/from-ancestral-traditions-to-contemporary-art-explore-indigenous-cultures-at-ucla",
+   "title": "UCLA Newsroom: Explore Indigenous cultures at UCLA",
+   "usedFor": "Talks held in A18 Haines Hall and 352 Haines Hall."
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/lighting-the-way-ucla-centennial",
+   "title": "UCLA Newsroom: Lighting the Way (centennial)",
+   "usedFor": "The quad lawn is surrounded by Royce, Powell, Kaplan and Haines, the campus's first four buildings."
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/haines-39",
+   "title": "DTS classroom page: Haines 39",
+   "usedFor": "Capacity 419, fixed seating, multiple projection, document camera at lectern, BruinCast video; room photo."
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/haines-a44",
+   "title": "DTS classroom page: Haines A44",
+   "usedFor": "Capacity 40 active learning classroom with four Epson interactive whiteboard stations; not available after 6 p.m."
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/haines-a2",
+   "title": "DTS classroom page: Haines A2",
+   "usedFor": "Room photo (capacity 138 per registrar list)."
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/haines-a18",
+   "title": "DTS classroom page: Haines A18",
+   "usedFor": "Room photo (capacity 140 per registrar list)."
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/haines-118",
+   "title": "DTS classroom page: Haines 118",
+   "usedFor": "Room photo (capacity 122 per registrar list)."
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/haines-220",
+   "title": "DTS classroom page: Haines 220",
+   "usedFor": "Room photo (capacity 122 per registrar list)."
+  },
+  {
+   "url": "client/public/world/classrooms.json",
+   "title": "Project registrar classroom list (HAINES)",
+   "usedFor": "Room numbers, floors (0 = A level / basement incl. room 39; 1, 2, 3), capacities, seating type and DTS photos for 17 general-assignment rooms; non-GA rooms 102, 153, 179, 215, 279, 310, 314, 332, 350, 352, A33, A37."
+  },
+  {
+   "url": "client/public/world/ucla.json",
+   "title": "Project campus model, Building way/422876570",
+   "usedFor": "Footprint (metres), entrances, OSM height 21.3 m and 6 levels (OSM tags, unverified)."
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Haines Hall was built as the Chemistry Building, one of the four original buildings of the Westwood campus (with the Library/Powell, Royce Hall and the Physics-Biology Building/Kaplan Hall), arranged around a quadrangle.",
+   "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=University_of_California,_Los_Angeles&prop=wikitext&format=json&redirects=1"
+  },
+  {
+   "claim": "Construction of the four original buildings officially began May 7, 1928.",
+   "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=History_of_the_University_of_California,_Los_Angeles&prop=wikitext&format=json&redirects=1"
+  },
+  {
+   "claim": "Royce Hall and Haines Hall form the north side of the original quad; Powell Library and Kaplan (formerly Kinsey) Hall the south.",
+   "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=University_of_California,_Los_Angeles&prop=wikitext&format=json&redirects=1"
+  },
+  {
+   "claim": "George W. Kelham served as executive architect for the Library and the Chemistry Building (later Haines Hall); the chosen northern Italian style was meant for 'texture and color in brick and terra cotta walls, colorful tile roofs and the richness of ornamental detail'.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood"
+  },
+  {
+   "claim": "On March 18, 1929, the 125 students of Hosmer W. Stone's Chemistry 1A course became the first students at Westwood, taught in the brand-new Chemistry Building.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood"
+  },
+  {
+   "claim": "The Chemistry Building was renamed in 1952 for political science professor Charles Grove Haines.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood"
+  },
+  {
+   "claim": "Wikidata lists the architects as George W. Kelham and Killefer, Flammang, Purtill, and the address as 375 Portola Plaza (the number 375 is visible over the main door in the Commons photo).",
+   "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q102957109.json"
+  },
+  {
+   "claim": "Wikidata lists occupants: UCLA Department of Sociology, UCLA Chicano Studies Research Center, UCLA Department of Anthropology, Ralph J. Bunche Center for African American Studies, and the Ralph J. Bunche Library and Media Center.",
+   "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q102957109.json"
+  },
+  {
+   "claim": "The Fowler Museum (founded 1963 as the Museum and Laboratories of Ethnic Arts and Technology) had its first home in the basement of Haines Hall.",
+   "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=Fowler_Museum_at_UCLA&prop=wikitext&format=json&redirects=1"
+  },
+  {
+   "claim": "Haines Hall was among buildings renovated during Albert Carnesale's chancellorship.",
+   "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=Albert_Carnesale&prop=wikitext&format=json&redirects=1"
+  },
+  {
+   "claim": "The Bunche Library and Media Center is Haines Hall 135 and hosts lectures, symposia and film series.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-marks-black-history-month-249928"
+  },
+  {
+   "claim": "144 Haines Hall is the Chicano Studies Research Center Library.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-scholars-dip-into-the-presidential-race"
+  },
+  {
+   "claim": "The Bunche Center library and the CSRC library in Haines Hall hold reading-room-use collections.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/honoring-juneteenth-ucla-exploring-bruin-archives"
+  },
+  {
+   "claim": "A mural of the 1967 Black Cat Tavern protests, made in 2014 by lecturer Alma López and her 'Queer Art in LA' students, is in the LGBTQ Studies offices / common spaces in Haines Hall.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/lgbtq-studies-program-celebrates-20-years"
+  },
+  {
+   "claim": "An event space called the Black Forum is in Haines Hall.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/celebrating-black-history-and-culture-at-ucla"
+  },
+  {
+   "claim": "Haines 39 is a 419-seat general-assignment room with fixed seating, multiple projection, a document camera at the lectern and BruinCast video recording.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/haines-39"
+  },
+  {
+   "claim": "Haines A44 is a 40-seat active learning classroom with four Epson interactive whiteboard stations and movable furniture.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/haines-a44"
+  },
+  {
+   "claim": "Registrar rooms exist on floor 0 (rooms 39 and A2-A82), floor 1 (102-179), floor 2 (215-279) and floor 3 (310-352).",
+   "sourceUrl": "client/public/world/classrooms.json"
+  }
+ ],
+ "floors": [
+  {
+   "level": 0,
+   "label": "A level (basement / raised basement; registrar floor 0) - incl. lecture hall 39",
+   "spaces": [
+    {
+     "name": "Haines 39 (lecture hall)",
+     "purpose": "Largest general-assignment lecture hall in the building, 419 fixed seats (DTS).",
+     "connectsTo": [
+      "A-level corridor (door in each front corner of the room; left one seen open with green EXIT sign over it)",
+      "raked aisles up to rear entrances (not visible, assumed)"
+     ],
+     "approxSizeM": {
+      "w": 22,
+      "d": 24,
+      "h": 7
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Wide, roughly rectangular raked auditorium. Seats rise in curved/angled rows toward the rear; a flat front stage zone runs across the full width.",
+     "ceiling": "Flat white ceiling (plaster or tile) with small round recessed downlights. A slightly lower white soffit over the front. Two projectors/speakers hang near the front.",
+     "floor": "Front zone: pale cream/beige hard floor (tile or polished concrete). Seating tiers on stepped risers with grey nosings; the left aisle has steps.",
+     "walls": "The front wall is white above, with dark brown wood panelling about 3 m high along the lower part to left and right. A central recessed white bay holds the whiteboard.",
+     "columnsArches": "None visible.",
+     "windows": "None visible in the photo.",
+     "lighting": "Recessed downlights. Wall-wash lighting on the front wall.",
+     "furniture": "Black upholstered fixed theatre seats with fold-down tablets in many rows. A black media cabinet / lectern at front centre. Grey/green waste bins by the front wall.",
+     "colours": [
+      "#f1efe9",
+      "#5a3a22",
+      "#1e1e1e",
+      "#e8e1d2",
+      "#cfcfcf"
+     ],
+     "notableFeatures": "Two large wood-framed projection screens high on the left and right of the front wall. Between them a wide two-panel sliding whiteboard in a white recess. Dark wood wainscot with a door in each front corner.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-39-1.jpg (from client/public/photos/HAINES-39-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-39.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "Haines 39 from the upper seating looking down to the front wall: screens, whiteboard, wood wainscot, corner doors, black seats"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Haines A18 (classroom)",
+     "purpose": "General-assignment classroom, 140 fixed seats (registrar); also used for public talks (Newsroom).",
+     "connectsTo": [
+      "A-level corridor (wood door with EXIT sign at front left)"
+     ],
+     "approxSizeM": {
+      "w": 12,
+      "d": 15,
+      "h": 3.2
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular flat-floored room, wider than deep at the front.",
+     "ceiling": "Suspended acoustic tile grid with square LED troffers. A ceiling-mounted projector box.",
+     "floor": "Charcoal-grey carpet.",
+     "walls": "Off-white painted walls. The front wall has two wide whiteboards split by a pilaster.",
+     "columnsArches": "One shallow pilaster on the front wall.",
+     "windows": "None visible.",
+     "lighting": "LED troffers.",
+     "furniture": "Grey padded tablet-arm chairs in rows on pedestals. Wood lectern front right. Small instructor table.",
+     "colours": [
+      "#f1efe9",
+      "#5d6168",
+      "#6e7073",
+      "#a8794a"
+     ],
+     "notableFeatures": "Typical renovated basement classroom with low ceiling.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-A18-1.jpg (from client/public/photos/HAINES-A18-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-A18.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "A18 from the rear: rows of grey tablet chairs, two whiteboards, lectern"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Haines A2 (classroom)",
+     "purpose": "General-assignment classroom, 138 fixed seats (registrar).",
+     "connectsTo": [
+      "A-level corridor"
+     ],
+     "approxSizeM": {
+      "w": 12,
+      "d": 14,
+      "h": 3.2
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular. Rows appear to step down slightly toward the front (shallow tiers).",
+     "ceiling": "Acoustic tile with square LED panels.",
+     "floor": "Dark grey carpet.",
+     "walls": "White. The front wall carries two long double-height whiteboard banks split by a pilaster.",
+     "columnsArches": "Front-wall pilaster.",
+     "windows": "None visible.",
+     "lighting": "LED troffers.",
+     "furniture": "Grey chairs on pedestals with small round grey tablet desks. Wood lectern at the front left.",
+     "colours": [
+      "#f1efe9",
+      "#5d6168",
+      "#6e7073",
+      "#a8794a"
+     ],
+     "notableFeatures": "Long sliding whiteboards.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-A2-1.jpg (from client/public/photos/HAINES-A2-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-A2.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "A2 from the side rear: tablet seats, whiteboards, lectern"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Haines A25 (classroom)",
+     "purpose": "General-assignment classroom, 73 fixed seats (registrar).",
+     "connectsTo": [
+      "A-level corridor"
+     ],
+     "approxSizeM": {
+      "w": 9,
+      "d": 10,
+      "h": 3.2
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular.",
+     "ceiling": "Acoustic tile grid with square LED panels and a ceiling projector.",
+     "floor": "Grey (vinyl or carpet).",
+     "walls": "Off-white. One wide whiteboard on the front wall.",
+     "columnsArches": "None.",
+     "windows": "One tall window at the right front, set in a deep reveal (thick masonry wall), with a white frame and a small transom.",
+     "lighting": "LED troffers plus the window.",
+     "furniture": "Black upholstered fixed seats with wooden armrests in rows. Dark wood lectern. Green bin.",
+     "colours": [
+      "#f1efe9",
+      "#1e1e1e",
+      "#5a3a22",
+      "#6b6b6b"
+     ],
+     "notableFeatures": "The deep window reveal shows the thickness of the original 1929 walls.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-A25-1.jpg (from client/public/photos/HAINES-A25-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-A25.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "A25: black fixed seats, wood lectern, whiteboard, deep-set window"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Haines A44 (active learning classroom)",
+     "purpose": "40-seat active learning room with four interactive whiteboard stations (DTS).",
+     "connectsTo": [
+      "A-level corridor (wood door with EXIT sign at right)"
+     ],
+     "approxSizeM": {
+      "w": 10,
+      "d": 10,
+      "h": 3.2
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Near-square.",
+     "ceiling": "Acoustic tile with LED panels. A wall-mounted short-throw projector over each whiteboard.",
+     "floor": "Grey carpet.",
+     "walls": "Off-white. Whiteboards on several walls. A wall-mounted touch screen.",
+     "columnsArches": "None visible.",
+     "windows": "None visible.",
+     "lighting": "LED troffers.",
+     "furniture": "White rectangular group tables with charcoal mesh chairs that have lime-green seats.",
+     "colours": [
+      "#f1efe9",
+      "#5d6168",
+      "#b5c43a",
+      "#2b2b2b"
+     ],
+     "notableFeatures": "Group tables facing several whiteboard stations.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-A44-1.jpg (from client/public/photos/HAINES-A44-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-A44.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "A44: white group tables, lime-seat chairs, whiteboards, projector"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Small A-level seminar rooms A6, A20, A24, A28, A74, A76, A78, A82",
+     "purpose": "General-assignment seminar rooms and classrooms, 20-28 seats (registrar).",
+     "connectsTo": [
+      "A-level corridor"
+     ],
+     "approxSizeM": {
+      "w": 7,
+      "d": 8,
+      "h": 3
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Small rectangles.",
+     "ceiling": "Acoustic tile with LED panels.",
+     "floor": "Grey vinyl plank or carpet.",
+     "walls": "White. Whiteboard on one wall.",
+     "columnsArches": "None.",
+     "windows": "Not visible in A20.",
+     "lighting": "LED troffers.",
+     "furniture": "A20: lime-green chairs with tablet tables, wood lectern, dark wood door with a glass vision panel. Others: movable tablet desks or seminar tables (DTS features).",
+     "colours": [
+      "#f1efe9",
+      "#b5c43a",
+      "#5a3a22",
+      "#8a8a86"
+     ],
+     "notableFeatures": "Only A20 was looked at in detail. A6, A24, A28, A74, A76, A78 and A82 photos exist locally but were not studied.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-A20-1.jpg (from client/public/photos/HAINES-A20-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-A20.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "A20: lime chairs, tablet tables, wood door with glass panel"
+      }
+     ],
+     "confidence": "low"
+    },
+    {
+     "name": "Former Fowler Museum space (historic, basement)",
+     "purpose": "From 1963 the first home of the Museum and Laboratories of Ethnic Arts and Technology (now the Fowler Museum).",
+     "connectsTo": [],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "unknown",
+     "windows": "unknown",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "Historic use only. The room location in the basement is unknown.",
+     "photoRefs": [],
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "label": "First floor (main entrance level from the quad; registrar floor 1)",
+   "spaces": [
+    {
+     "name": "Main entrance (375 Portola Plaza) and entry",
+     "purpose": "Ceremonial door from the quad side, reached by a flight of stone steps.",
+     "connectsTo": [
+      "entrance hall / corridors (interior not documented)"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Exterior: a tall cast-stone portal set in a projecting central bay.",
+     "ceiling": "unknown (interior)",
+     "floor": "Exterior steps: about 7 wide cast-stone steps with two central metal handrails. Paving outside is concrete squares with brick bands.",
+     "walls": "Exterior: red brick in alternating bands with buff cast-stone courses. The door surround is carved buff stone with arabesque relief.",
+     "columnsArches": "A large round brick arch with stone voussoirs frames a carved stone roundel above the portal. The portal has a small pediment with a figure in a niche.",
+     "windows": "A decorative metal grille / glazed transom fills the upper part of the doorway over glazed double doors.",
+     "lighting": "Two wall lanterns flank the door.",
+     "furniture": "none",
+     "colours": [
+      "#b5653f",
+      "#d8c39a",
+      "#2f4f4f",
+      "#5a3a22"
+     ],
+     "notableFeatures": "The number '375' is over the door. Recessed sculpted niches flank the bay. Diamond-pattern brick panels sit under the windows. A corbel-arch frieze runs under the cornice. Only the exterior is documented; no photos of the inside of the entrance hall were found.",
+     "photoRefs": [
+      {
+       "file": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Haines_Hall_1.jpg (local thumb data/raw/interiors/haines/)",
+       "licence": "CC BY-SA 4.0",
+       "author": "Beyond My Ken",
+       "whatItShows": "Main entrance portal, steps, lanterns, banded brick and stone, roundel in arch, '375'"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Bunche Library and Media Center (Haines 135)",
+     "purpose": "Ralph J. Bunche Center for African American Studies library and media centre. Reading-room collections. Hosts lectures, symposia and film screenings.",
+     "connectsTo": [
+      "first-floor corridor"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "unknown",
+     "windows": "unknown",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "Room number from Newsroom event listings. No interior photo found.",
+     "photoRefs": [],
+     "confidence": "low"
+    },
+    {
+     "name": "Chicano Studies Research Center Library (144 Haines Hall)",
+     "purpose": "CSRC library. Reading-room collections. Hosts evening events and exhibitions.",
+     "connectsTo": [
+      "first-floor corridor"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "unknown",
+     "windows": "unknown",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "Room number from a 2016 Newsroom listing. No interior photo found.",
+     "photoRefs": [],
+     "confidence": "low"
+    },
+    {
+     "name": "Haines 118 (classroom)",
+     "purpose": "General-assignment classroom, 122 fixed seats (registrar).",
+     "connectsTo": [
+      "first-floor corridor"
+     ],
+     "approxSizeM": {
+      "w": 12,
+      "d": 13,
+      "h": 3.6
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular, flat floor.",
+     "ceiling": "Acoustic tile grid with rectangular LED troffers. A large projector box hangs from the ceiling.",
+     "floor": "Grey wood-look vinyl plank.",
+     "walls": "White, with a warm wood base strip. Two large black-framed projection screens on the front wall, split by a pilaster.",
+     "columnsArches": "Front-wall pilaster.",
+     "windows": "One tall window at the front right with dark blinds.",
+     "lighting": "LED troffers plus the window.",
+     "furniture": "Grey mesh-back chairs on pedestals with wooden tablet arms. A blue-screened lectern / instructor station. A white side table.",
+     "colours": [
+      "#f1efe9",
+      "#8a8a86",
+      "#6e7073",
+      "#a8794a",
+      "#1a1a1a"
+     ],
+     "notableFeatures": "Twin screens. The tall window suggests an upper-floor outside wall.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-118-1.jpg (from client/public/photos/HAINES-118-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-118.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "118: twin screens, tablet chairs, plank floor, tall window"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Seminar rooms 110 and 122",
+     "purpose": "General-assignment seminar rooms, 20 seats each (registrar).",
+     "connectsTo": [
+      "first-floor corridor"
+     ],
+     "approxSizeM": {
+      "w": 7,
+      "d": 8,
+      "h": 3.6
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular. Tables in a U/hollow square.",
+     "ceiling": "Acoustic tile grid with LED troffers.",
+     "floor": "Grey/charcoal vinyl.",
+     "walls": "White. A large whiteboard on the long wall. A wall-mounted projector.",
+     "columnsArches": "None.",
+     "windows": "110: a tall window on the left wall. 122: none visible.",
+     "lighting": "LED troffers.",
+     "furniture": "White tables. 110 has lime-green chairs; 122 has orange chairs.",
+     "colours": [
+      "#f1efe9",
+      "#b5c43a",
+      "#e07a2e",
+      "#555"
+     ],
+     "notableFeatures": "122 has a tall dark-stained wood door with a high transom panel, probably original joinery (estimate).",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-110-1.jpg (from client/public/photos/HAINES-110-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-110.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "110: U-shaped white tables, lime chairs, whiteboard, tall window"
+      },
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-122-1.jpg (from client/public/photos/HAINES-122-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-122.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "122: hollow-square tables, orange chairs, dark wood door with transom"
+      }
+     ],
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "label": "Second floor (registrar floor 2)",
+   "spaces": [
+    {
+     "name": "Haines 220 (classroom)",
+     "purpose": "General-assignment classroom, 122 fixed seats (registrar).",
+     "connectsTo": [
+      "second-floor corridor"
+     ],
+     "approxSizeM": {
+      "w": 12,
+      "d": 13,
+      "h": 3.6
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular, flat floor. Fit-out matches 118.",
+     "ceiling": "Acoustic tile with LED troffers.",
+     "floor": "Grey wood-look vinyl plank.",
+     "walls": "White with a wood base strip. Two large screens. A white wall speaker.",
+     "columnsArches": "Front-wall pilaster.",
+     "windows": "None visible in the frame.",
+     "lighting": "LED troffers.",
+     "furniture": "Charcoal chairs with small tablet tables. A white pedestal lectern with a touch panel. A black AV rack cabinet on the right.",
+     "colours": [
+      "#f1efe9",
+      "#8a8a86",
+      "#333",
+      "#a8794a"
+     ],
+     "notableFeatures": "Twin screens.",
+     "photoRefs": [
+      {
+       "file": "data/raw/interiors/haines/dts_photos/HAINES-220-1.jpg (from client/public/photos/HAINES-220-1.webp; DTS original https://dts.ucla.edu/sites/default/files/Haines-220.jpeg)",
+       "licence": "UCLA DTS classroom photo, no open licence stated (reference only, do not redistribute)",
+       "author": "UCLA Digital & Technology Solutions",
+       "whatItShows": "220: twin screens, lectern, AV rack"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "LGBTQ Studies offices / common space with Black Cat Tavern mural",
+     "purpose": "Program offices. A 2014 mural of the 1967 Black Cat Tavern protests by Alma López and students.",
+     "connectsTo": [],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "A mural on one wall (content: 1967 protest outside the Black Cat Tavern).",
+     "columnsArches": "unknown",
+     "windows": "unknown",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "The floor is NOT known; it is placed here only for bookkeeping. The Newsroom photo of the mural is on a page but was not downloaded or studied.",
+     "photoRefs": [],
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "label": "Third floor (registrar floor 3)",
+   "spaces": [
+    {
+     "name": "Haines 352",
+     "purpose": "Room used for public lectures (Culture, Power and Social Change series); a non-general-assignment room on the registrar list.",
+     "connectsTo": [
+      "third-floor corridor"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "unknown",
+     "windows": "Probably round-arched windows, as on the top-floor facade (estimate).",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "Other third-floor registrar rooms: 310, 314, 332, 350 (no details).",
+     "photoRefs": [],
+     "confidence": "low"
+    }
+   ]
+  }
+ ],
+ "circulation": "No floor plan, directory or interior circulation photo was found. Inferred only, from registrar room numbers and the footprint: rooms run on four levels (A/basement = floor 0 incl. 39 and A2-A82; floor 1 = 1xx; floor 2 = 2xx; floor 3 = 3xx). The main entrance is the stepped portal in the centre of the long east (quad-facing) facade [271.1,-208.4]. A second mapped entrance is at the SE corner [271.8,-250.9]. Given the 20 m east range, a double-loaded corridor along the long axis (N-S) is likely (estimate). Haines 39, with 419 seats, is too big for the 20 m range; it most likely sits in the central west bay (about 23 x 21 m) or one of the end blocks (estimate, unverified). Stair and elevator locations are unknown.",
+ "signatureMoments": [
+  "Climbing the cast-stone steps to the carved stone portal marked '375', between two lanterns, under a big brick arch with a stone roundel",
+  "Red brick in horizontal bands with buff stone courses, diamond-pattern brick panels and a corbel-arch frieze (seen on approach from the quad, with Royce Hall's towers next door)",
+  "Haines 39: a 419-seat raked hall with black seats, dark wood wainscot, and twin screens flanking a central whiteboard",
+  "Low-ceilinged basement (A-level) classrooms with deep-set windows in the thick 1929 walls",
+  "The Bunche Library and Media Center (Haines 135) and the Chicano Studies Research Center Library (144) as reading-room destinations",
+  "The 2014 Black Cat Tavern protest mural in the LGBTQ Studies space",
+  "From outside, the south gable end with three tall arches on two columns over a recessed bay of windows"
+ ],
+ "unknowns": [
+  "No interior photo of any corridor, lobby, stair or entrance hall was found. Commons Category:Haines Hall has only 3 exterior photos.",
+  "No Wikipedia article for Haines Hall exists; no floor plan or published dimensions found.",
+  "The location of Haines 39 in the plan, its true dimensions, and its rear entrances are unknown (size is an estimate from one 320x240 photo).",
+  "'Arcades' lead NOT verified. No ground-level open arcade on Haines appears in the Commons photos (the arcade photo on Commons is of Royce Hall). Haines shows a three-arch, two-column recessed window bay on its south gable and round-arched upper windows.",
+  "Interiors of the Bunche Library (135), CSRC Library (144), Black Forum (room unknown) and LGBTQ Studies mural space (floor unknown): no photos or descriptions.",
+  "Scope of the renovation during Carnesale's tenure (1997-2006) and of later work: undocumented. The cap.ucla.edu search returned nothing relevant.",
+  "OSM says 6 levels / 21.3 m. The registrar shows only floors 0-3; the roof or attic levels are unverified.",
+  "The DTS photos are small (320x240 to 500x333) and carry no open licence, so use them as reference only.",
+  "chicano.ucla.edu, bunchecenter.ucla.edu and anderson.ucla.edu were blocked by the proxy; the Newsroom Black Cat mural photo was not retrieved.",
+  "DTS photos for A6, A24, A28, A74, A76, A78 and A82 were converted but not individually studied.",
+  "Original 1929 chemistry-lab interiors: no source found."
+ ]
+}
