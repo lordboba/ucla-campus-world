@@ -39,7 +39,7 @@ const HOURS = [8.85, 12.5, 18.2, 23];
       const bubbles = await page.evaluate(() => window.__game.life.bubbles());
       const file = `${Q}-${name}-${String(hr).replace('.', '_')}.png`;
       await page.screenshot({ path: path.join(SHOTS, file), timeout: 180000 });
-      const rec = { place: name, hour: hr, live: st && st.live, simulated: st && st.simulated, drawn: st && st.drawn, lifeCalls: st && st.drawCalls, frameCalls: (gs.render || gs.perf || gs).drawCalls, fps: gs.fps, frameMs: gs.frameMs, census: st && st.censusMs, pose: st && st.frameMs, activities: st && st.activities, bad: bad.length, bubbles, file };
+      const rec = { place: name, hour: hr, live: st && st.live, simulated: st && st.simulated, drawn: st && st.drawn, lifeCalls: st && st.drawCalls, frameCalls: gs.counts.drawCalls, fps: gs.fps, frameMs: gs.frameMs, census: st && st.censusMs, pose: st && st.frameMs, activities: st && st.activities, bad: bad.length, bubbles, file };
       console.log(JSON.stringify(rec));
       out.push(rec);
     }

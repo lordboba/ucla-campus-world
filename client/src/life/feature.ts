@@ -168,6 +168,7 @@ export async function register(ctx: AppContext): Promise<void> {
     if (s.started) place(); else game.bus.once('game:started', place);
   }
   let lastEmote: string | null = null;
+  let enabledForTest = true;
 
   // ---- per frame
   let censusAcc = 1, clockAcc = 1, focusAcc = 0, retry = 0;
@@ -177,7 +178,7 @@ export async function register(ctx: AppContext): Promise<void> {
     out.set(n.x, n.y + 2.05 * n.height - 0.4 * n.sit, n.z); return true;
   };
   game.addSystem((dt) => {
-    const active = !!built && game.scenes.current === game.exterior(ZONE) && s.zone === ZONE;
+    const active = !!built && enabledForTest && game.scenes.current === game.exterior(ZONE) && s.zone === ZONE;
     if (!built) {
       retry -= dt;
       if (retry <= 0) { retry = 1; if (s.zone === ZONE) void build(); }
@@ -253,6 +254,8 @@ export async function register(ctx: AppContext): Promise<void> {
       clockTest = hour === null || !Number.isFinite(hour) ? null : { hour: ((hour % 24) + 24) % 24, weekday, phase, atMs: game.net.serverNow() };
       clockAcc = 1; censusAcc = 1; return clockTest;
     },
+    /** TEST ONLY: switch the whole feature off / on (to measure what it adds to a frame). */
+    setEnabledForTest: (on: boolean) => { enabledForTest = !!on; return enabledForTest; },
     clubs: () => (built ? built.placed.map((p) => ({ id: p.club.id, name: p.club.name, booth: p.booth, member: p.member, extra: p.extra })) : []),
     stickers: () => ({ ...stickers }),
     chatter: (on?: boolean) => { if (on !== undefined) { chatter.enabled = on; if (!on) bubbles?.clear(); } return chatter.enabled; },
