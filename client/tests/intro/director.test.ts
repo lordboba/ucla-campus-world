@@ -173,3 +173,16 @@ describe('IntroDirector', () => {
     const e = make(); e.d.start(); e.d.choose('x'); e.d.closeCard(); expect(e.d.phase).toBe('step');   // ignored outside the card
   });
 });
+
+describe('IntroDirector: skipSteps (a game without the traversal feature)', () => {
+  it('passes over the swing step as "early" and still reaches the card', () => {
+    const d = new IntroDirector({ skipSteps: ['swing'], celebrateS: 0 });
+    const steps: string[] = [];
+    d.onSignal((s) => { if (s.type === 'step') steps.push(s.step); });
+    d.start();
+    for (const s of INTRO_STEPS) if (s !== 'swing') for (const ev of DO[s]) d.feed(ev);
+    expect(steps).toEqual(['look', 'walk', 'sprint', 'jump', 'map']);
+    expect(d.outcomes.swing).toBe('early');
+    expect(d.phase).toBe('card');
+  });
+});

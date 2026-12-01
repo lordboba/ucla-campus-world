@@ -215,3 +215,25 @@ describe('leaderboard protocol', () => {
     for (const e of list) expect(e.name.length).toBeLessThanOrEqual(MINI_LIMITS.nameMaxLen);
   });
 });
+
+describe('swing-trial course wire (the course travels with the submission, the board id is its hash)', () => {
+  it('round-trips, binds the id to the content and refuses malformed / degenerate courses', async () => {
+    const { courseFromWire, courseToWire, courseWireId, parseCourseWire } = await import('../../../shared/minigames.ts');
+    const wire = courseToWire({ checkpoints: [{ pos: [0, 8.004, 0], radius: 8 }, { pos: [90, 8, 10], radius: 8 }, { pos: [180, 9, 0], radius: 8 }], medals: { goldMs: 20000, silverMs: 30000, bronzeMs: 50000 } });
+    expect(wire.cps[0]).toEqual([0, 8, 0, 8]);                                  // quantised to 0.01 m
+    const parsed = parseCourseWire(JSON.parse(JSON.stringify(wire)))!;
+    expect(courseWireId(parsed)).toBe(courseWireId(wire));
+    const course = courseFromWire(parsed)!;
+    expect(course.id).toBe(courseWireId(wire));
+    expect(course.checkpoints).toHaveLength(3);
+    const moved = { ...wire, cps: wire.cps.map((c, i) => (i === 1 ? [c[0] + 1, c[1], c[2], c[3]] : c)) as typeof wire.cps };
+    expect(courseWireId(moved)).not.toBe(courseWireId(wire));
+    expect(parseCourseWire({ cps: [[0, 0, 0, 8]], medals: [1, 2, 3] })).toBeNull();                         // one ring
+    expect(parseCourseWire({ cps: [[0, 0, 0, 8], [NaN, 0, 0, 8]], medals: [1, 2, 3] })).toBeNull();
+    expect(parseCourseWire({ cps: wire.cps, medals: [3, 2, 1] })).toBeNull();                               // medal times must rise
+    expect(courseFromWire({ cps: [[0, 0, 0, 8], [5, 0, 0, 8]], medals: [1000, 2000, 3000] })).toBeNull();   // 5 m is not a race
+    const sub = parseC2SMini({ t: 'mini:submit', boardId: `swing-trial:${courseWireId(wire)}`, score: 20000, course: wire, extra: 1 });
+    expect(sub && sub.t === 'mini:submit' && sub.course).toEqual(parsed);
+    expect(parseC2SMini({ t: 'mini:submit', boardId: 'swing-trial:x', score: 20000, course: { cps: 'no' } })).toBeNull();
+  });
+});
