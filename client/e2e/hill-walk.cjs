@@ -38,6 +38,7 @@ async function startServer() {
     await page.evaluate(() => window.__game.ready);
     await page.evaluate(() => window.__game.start('Walker', '#2774ae'));
     const ev = (fn, a) => page.evaluate(fn, a);
+    await page.evaluate(({ p, d }) => { window.__walkPitch = p; window.__walkDist = d; }, { p: args.pitch ?? 0.9, d: args.dist ?? 4.5 });
     const frames = (n) => ev(async (n) => { for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r)); }, n);
     // review shots: hide the HUD (keep the canvas), close info cards
     const hideUi = () => ev(() => { try { window.__game.dorms.closeCard(); } catch {} const c = document.querySelector('canvas'); for (const el of document.body.querySelectorAll('*')) { if (el === c || el.contains(c)) continue; el.style.visibility = 'hidden'; } if (c) c.style.visibility = 'visible'; });
@@ -100,7 +101,8 @@ async function startServer() {
         result.dorms[dormId] = [];
         for (const [name, r] of targets) {
           const ok = await ev((rid) => window.__game.dorms.enterRoom(window.__game.dorms.state().dormId, `x@${rid}`), r.roomId);
-          await ev(() => window.__game.look(window.__game.getState().yaw, 0.35, 2.6));
+          // high oblique view over the room (the ceiling hides once the camera is above it), then eye level inside
+          await ev((rid) => { const g = window.__game; void rid; g.look(g.getState().yaw, Number(window.__walkPitch ?? 0.9), Number(window.__walkDist ?? 4.5)); }, r.roomId);
           await shot(`${dormId}-${name}`);
           result.dorms[dormId].push({ name, roomId: r.roomId, ok });
         }
