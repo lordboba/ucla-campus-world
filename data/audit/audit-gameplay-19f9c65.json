@@ -1,0 +1,879 @@
+{
+ "audit:tests": {
+  "headline": "The suite is mostly real behaviour tests (about 6.5 assertions per test, 19 of 24 hand-made mutants caught, 1,765 tests all green), so the waste is not weak tests: it is 18 test files for modules the game no longer loads, one 39.6 s server test stuck on a quadratic regex, three real-data sweeps that take 74 s of the client's 186 s test time, and a layer of adversarial/edge/review files (13 files, 3,563 lines, 41 s) that was the sole detector for 0 of 24 mutants. Nothing end-to-end runs in CI: the main Playwright walkthrough is already stale against the new door rule (2 failed checks) and did not finish in 9 minutes on software WebGL. The single most valuable change is a one-line cap on the weather description length, which takes the server suite from 46 s to about 7 s; next is deleting the dead-module tests and splitting a pre-merge run of about 58 s from a full gate of about 100 s.",
+  "metrics": [
+   {
+    "name": "Suite size at 19f9c65 (measured)",
+    "value": "163 test files / 1,765 tests / 32,045 test lines. Client 132 files, 1,442 tests (1,286 it() call sites), 25,463 lines; server 21 files, 159 tests, 3,951 lines; tools 10 files, 164 tests (3 skipped: raw OSM cache absent), 2,631 lines; shared 0 test files (covered through client/tests/quests-core and server tests). All pass."
+   },
+   {
+    "name": "Wall time per package (4 shared cores, load average 8-16 during the audit)",
+    "value": "client vitest 94.7 s wall (186 s summed test time); server 46.4 s; tools 5.5 s; check:interiors 6.7 s; total about 154 s. Also client tsc --noEmit 42 s, vite build 21 s, server tsc 10 s."
+   },
+   {
+    "name": "Slowest files (seconds, client unless noted)",
+    "value": "world/terrain-entrances 47.0; server weather-review 39.9; dorms/edge 18.7; minigames/hud-bots 8.6; quests-core/adversarial 6.3; landmarks-rp 5.8; terrain/drape 4.8; stream/trees 4.5; interiors-plus 4.4; dorms/real 4.4; server weather-service 3.8; ambient/adversarial 3.7; quests-core/generators 3.4; dorms/scene 3.2; materials/interior 3.1; dorms/build 2.9; server integration 2.9; terrain/tile 2.7; minigames/hunt 2.6; landmarks-venues/rosebowl 2.6"
+   },
+   {
+    "name": "Slowest single tests (seconds)",
+    "value": "server 'hostile / degenerate observation JSON' 39.6; terrain-entrances ucla 28.4 and rosebowl 17.5; dorms/edge cross product 14.3; hud-bots score distributions 7.5; interiors-plus dorm room numbers 3.5; stream/trees real zone 3.3; server weather 'start() timer on the real clock' 3.1; quests-core fuzz 2.7; terrain/drape real terrain 2.7"
+   },
+   {
+    "name": "Client time by test directory (summed seconds / tests)",
+    "value": "world 47.2/27; dorms 30.1/91; minigames 15.5/65; stream 10.2/41; quests-core 10.0/133; terrain 9.4/43; materials 7.6/51; root files 7.0/171; ambient 6.4/27; traversal 5.9/66; landmarks-venues 5.9/53; landmarks-rp 5.8/33; tunnels 5.1/54; pois 4.7/38; sky 4.1/47; audio 3.0/65; landmarks-outdoor 2.1/36; landmarks-rooms 2.1/35; facts 1.7/102; quests 1.1/101; perf 0.6/66; social 0.6/74; intro 0.2/23"
+   },
+   {
+    "name": "Test lines vs source lines per module",
+    "value": "server 3,951/3,655; shared/quests 2,217/2,663; terrain 1,327/1,941; audio 1,576/2,807; traversal 1,455/3,339; sky 963/2,263; stream 1,239/3,075; perf 1,178/3,012; materials 1,037/2,649; intro 383/966; minigames 1,282/3,497; facts 1,504/4,231; social 1,335/3,802; quests 1,726/5,027; tools 2,631/7,891; tunnels 1,245/3,893; dorms 856/3,095; landmarks 2,717/9,996; ambient 742/2,811; pois 978/3,741; world 432/3,321; root-tested core/game/net/ui/bus/interior/app etc 2,145/17,620"
+   },
+   {
+    "name": "Coverage (import-graph approximation; no vitest coverage provider installed)",
+    "value": "469 source files / 100,007 lines. 109 files / 26,146 lines are imported by no test even transitively: app 20 of 23 files (7,327 lines), minigames 14 of 17 (3,212), quests UI 6 (1,996), facts UI 10 (1,548), tunnels scene/render 4 (1,357), tools CLIs 4 (1,354), social 8 (1,320), bus 4 (942, incl. travel.ts 640). Imported by 5+ test files: shared/types.ts 69, shared/quests.ts 17, shared/protocol-ext.ts 12, traversal/types.ts 8, world/collision.ts 7, terrain/index.ts 7, traversal/step.ts 7, server quests/index.ts 7."
+   },
+   {
+    "name": "Source unreachable from client/src/main.ts",
+    "value": "70 of 402 client source files. 8,391 non-harness lines: stream/* 2,852; materials/* 2,198; terrain {drape,hillshade,terrainMesh,tile,tileBuilder,tileWorker,index} 1,345; sky {dome,lights,noise,shadowFit,skySystem,index} 845; perf {workerPool,index} 507; landmarks/powell 215; audio {analysis,verify} 208. Plus 5,248 lines of harness files."
+   },
+   {
+    "name": "Class shares (basis: titles of about 95 files read, about 12 bodies read, a pattern scan of all 1,599 it/test blocks)",
+    "value": "(a) behaviour about 65%; (b) near-duplicates about 3%; (c) tautology/constant about 1% (0 blocks made only of toBeDefined/not.toThrow; the 10 zero-assert hits assert through helpers); (d) no-throw/garbage-input hardening about 15% (193 of 1,286 client titles, 21 of 159 server); (e) triangle/draw-call budget about 2-4% (30 titles); (f) library behaviour under 1%; (g) test-only code about 1%; (h) dead code 9.6% (138 tests) plus 2.8% GLB-superseded fallback (40) plus 2.1% Rose Bowl being replaced (31)."
+   },
+   {
+    "name": "Class (h) by directory",
+    "value": "stream 100% (7 files, 41 tests); materials 100% (6 files, 51 tests); terrain 4 of 7 files (29 of 43 tests); perf/workerPool 17 of 66 tests; landmarks-outdoor 4 of 5 files test models replaced by GLBs (fallback only); sky/skyState mixes live skyState with dead skySystem/shadowFit/noise. All other directories 0%."
+   },
+   {
+    "name": "Mutation check (24 behaviour breaks in a scratch copy; critical paths, since the worst directories are dead code)",
+    "value": "19 of 24 detected (79%): client/shared 12 of 14, server 7 of 10. Detected: yaw interpolation, teleport glide, bus landing step and facing, enterable rule, climb limit, quest zone check, carry count, terrain triangle, collision under raised parts, door normal, settings load, bus arrival radius, exterior-only entry, door exit, speed check, rate limiter, tag radius, double claim. Not detected: building:part door clause, quest bestMs dropped on load, bus step-off without boarding, height range, teleport flag strictness. Each detected mutant failed 1-3 files except the enterable rule (6 files)."
+   },
+   {
+    "name": "Review-round test files",
+    "value": "13 client files named adversarial/edge/review/robustness: 173 tests, 3,563 lines, 41.2 s (22% of client test time). 72 of their 153 it-blocks are garbage-input hardening; 5 mention a bug that existed. Sole detector for 0 of 24 mutants."
+   },
+   {
+    "name": "End-to-end layer",
+    "value": "10 Playwright scripts in client/e2e, 2,895 lines, 0 run in CI, 2 have npm scripts. About 231 fixed sleeps totalling about 177 s; sleep/waitFor redefined in 8 files. full.cjs run here on software WebGL (loaded host): killed at 540 s after screenshot 24 of 33, 2 checks failed."
+   },
+   {
+    "name": "Test-reduction history (git)",
+    "value": "client tests 1,694 it / 28,336 lines at 89a98e4 (11-30 23:20), 1,261 / 25,003 at 5cf5e3d (01:36), 1,286 / 25,463 at HEAD. 'Test reduction' appears in WIP commit messages from 00:16 to 04:36; the dedicated commit 6525352 changed 33 files (+220/-712) and left all 18 dead-module files in place."
+   },
+   {
+    "name": "Target suite, before to after (do-first items only)",
+    "value": "Files 163 to 145; tests 1,765 to about 1,633; test lines 32,045 to about 28,700; full gate about 154 s to about 100 s (client about 82, server about 7, tools 5.5, check:interiors 6.7); new pre-merge subset about 58 s (client about 45, server about 7, tools 5.5). Client wall figures are estimates: summed test time times the observed 0.51 wall/sum ratio. A direct timing of the subset was not usable (97 s at load average 15.8)."
+   }
+  ],
+  "findings": [
+   {
+    "title": "One server test takes 39.6 s because the weather text parser is quadratic",
+    "where": "server/src/weather/parse.ts:122; server/test/weather-review.test.ts:36-58",
+    "evidence": "server/test/weather-review.test.ts runs in 39.9 s of the 46.4 s server suite; the test 'hostile / degenerate observation JSON never throws' reports 39,599 ms. It feeds textDescription 'x'.repeat(100_000) through parseObservation 4 times. Timing parseObservation alone: 1,000 chars 2 ms, 5,000 chars 116 ms, 20,000 chars 700 ms, 100,000 chars 13,611 ms. The cause is the lazy prefix in the regex at parse.ts:122 (/[a-z/ -]*?\\b(thunderstorms?|...)\\s+in\\s+vicinity/g).",
+    "change": "Cap the description before the regex (raw.slice(0, 256); real NWS descriptions are tens of characters). Leave the test as is: it then proves the cap.",
+    "effort": "S",
+    "benefit": "About 39 s off every npm test and CI run (server 46 s to about 7 s), and a 13 s event-loop stall on one oversized upstream string is removed.",
+    "risk": "Very low. A description longer than 256 characters would be truncated before keyword matching.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Delete 18 test files for modules the game no longer loads",
+    "where": "client/tests/stream/** (7 files), client/tests/materials/** (6), client/tests/terrain/{drape,hillshade,mesh,tile}.test.ts, client/tests/perf/workerPool.test.ts; sources client/src/stream, client/src/materials, client/src/terrain/{drape,hillshade,terrainMesh,tile,tileBuilder,tileWorker}.ts, client/src/perf/workerPool.ts",
+    "evidence": "An import walk from client/src/main.ts (script /tmp/claude-0/-home-user-ucla-campus-world/a8f20bdb-c626-5ece-a585-ce17e50f732e/scratchpad/audit-tests/reach.mjs, output reach.out in the same folder) reaches 332 of 402 client source files. Every file in stream/ and materials/ is unreachable, and grep finds no import of either from src/app, src/core or src/world. These 18 test files hold 138 tests, 3,379 lines and 26.3 s of summed test time (stream 41 tests/10.2 s, materials 51/7.6 s, terrain four 29/8.4 s, workerPool 17). They import only unreachable modules or the unreachable terrain/index.ts barrel.",
+    "change": "Delete the 18 test files together with the modules they test, in one commit; the source side is 8,391 unreachable non-harness lines and belongs to the architecture pass. If the owner wants a module kept for later, exclude its tests from the default run instead. Keep terrain/{load,seat,realdata}.test.ts; they import through the barrel and need their import repointed to terrain/load.ts and terrain/seat.ts. Split the three dead-module cases out of sky/skyState.test.ts only when sky/skySystem.ts is deleted.",
+    "effort": "S",
+    "benefit": "138 tests, 18 files and 3,379 test lines removed; 26 s of test time (about 13 s wall); agents stop maintaining tests for code that never ships.",
+    "risk": "Low. The harness pages client/harness/{stream,materials,terrain,perf}.html import these modules and must go in the same commit or they break.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Split a pre-merge run from the full gate: three real-data sweeps cost 74 s",
+    "where": "client/package.json scripts; client/tests/world/terrain-entrances.test.ts, client/tests/dorms/edge.test.ts, client/tests/minigames/hud-bots.test.ts",
+    "evidence": "Summed client test time is 186.3 s. terrain-entrances takes 47.0 s (two flood fills over every enterable door of three zones, on terrain and on a flat copy), dorms/edge 18.7 s (one cross-product test of 14.3 s), hud-bots 8.6 s (one bot-distribution test of 7.5 s). In the mutation run, 'vitest related <changed file>' ran only the affected tests and still found 12 of 14 client mutants.",
+    "change": "Add a test:fast script: vitest run excluding those three files, plus the server and tools suites. Keep npm test as the full gate in CI. Move the 20-line climb-rule unit test at terrain-entrances.test.ts:109-131 into a fast file so the pre-merge run keeps it. Tell agents to use 'npx vitest related <files>' while iterating. Do not thin the sweeps: the terrain-entrances flood caught 2 mutants.",
+    "effort": "S",
+    "benefit": "Pre-merge run of about 58 s instead of about 154 s (after the weather and dead-test fixes); full gate about 100 s. Across many agents running the suite repeatedly this is the largest recurring saving.",
+    "risk": "Low. A door made unreachable by terrain would be caught at the full gate, not pre-merge.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Five critical behaviours can be broken with every test still passing",
+    "where": "client/tests/importance.test.ts:31; client/tests/quests/persistence.test.ts:34-47; server/test/validation.test.ts; server/test/relocation.test.ts",
+    "evidence": "Undetected mutants (results in /tmp/claude-0/-home-user-ucla-campus-world/a8f20bdb-c626-5ece-a585-ce17e50f732e/scratchpad/audit-tests/mut-results.json): C6 removed the kind !== 'part' clause from hasUsableDoor (shared/importance.ts:184); the only 'part' fixture has entrances: []. C10 removed bestMs from cleanRecords (client/src/quests/storage.ts); the test titled 'keeps ... best times across reloads' asserts completions and bestMedal only. S5 removed the y range check in validateState; no test sends an out-of-range y. S7 made any tp value a teleport flag; tests only send tp: 1. S2 removed mem.boarded from the bus step-off rule (server/src/relocation.ts); no test starts a connection already inside 'bus:ride'.",
+    "change": "Add five assertions or cases, about 20 lines: a building:part with entrances is not enterable; bestMs survives a reload; y above maxY and below minY is rejected; tp: 2 and tp: 'yes' are not teleport flags; a first state in 'bus:ride' followed by a step-off at a far stop is refused.",
+    "effort": "S",
+    "benefit": "Mutation detection on these paths goes from 19 of 24 to 24 of 24; closes gaps in the door rule, save/load and relocation anti-cheat.",
+    "risk": "None.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Review rounds: the adversarial/edge/review test layer shows little return per round",
+    "where": "client/tests/{ambient,audio,minigames,quests,quests-core,tunnels}/adversarial.test.ts, {dorms,landmarks-outdoor,landmarks-venues,pois}/edge.test.ts, {facts,traversal}/review.test.ts, traversal/robustness.test.ts; server/test/{quests-adversarial,weather-review}.test.ts",
+    "evidence": "The 13 client files hold 173 tests, 3,563 lines and 41.2 s (22% of client test time; dorms/edge 18.7 s, quests-core/adversarial 6.3 s, ambient/adversarial 3.7 s). 72 of their 153 it-blocks are garbage-input hardening (NaN, hostile, junk, huge dt) of internal functions; grep finds 5 references to a bug that existed ('used to', 'regression'). In the mutation run they were the sole detector for 0 of 24 behaviour breaks, and all 5 undetected mutants were in plain feature rules these rounds never touched. The slowest server test (39.6 s) is also a review-round test. Git history has no per-round commits (120 commits, mostly WIP snapshots), so ROI per individual round cannot be measured; this is the measurable residue.",
+    "change": "Process rule: at most one review round per module. Its output is a list of defects found, plus one regression test per defect, added to the module's base test file. No new adversarial/edge/review files. Garbage-input sweeps only at trust boundaries (server validation, save parsing, fetched JSON). Do not mass-delete the existing 13 files: they run in under 10 s once dorms/edge leaves the pre-merge run, and they contain the real regression tests. In dorms/edge.test.ts run the flood fill on every 6th combination instead of every 3rd if the full gate needs the time.",
+    "effort": "S",
+    "benefit": "Stops roughly 270 lines and 3 s of test per module per extra round; a second and third round on a module is where the hardening-only tests come from. Up to 7 s saved in the full gate from the dorms/edge change.",
+    "risk": "Low. Hardening regressions in internal functions are slightly less guarded; the trust boundaries keep their sweeps.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "No end-to-end check runs in CI, and the main walkthrough is already stale and too slow",
+    "where": ".github/workflows/ci.yml; client/e2e/full.cjs:100-102; client/e2e/*.cjs",
+    "evidence": "ci.yml runs npm run setup, npm test and npm run build only. Running client/e2e/full.cjs against the built branch tip (server on a scratch port, software WebGL, loaded host) printed 'FAIL unnamed house has entrance prompt' and 'FAIL B inside unnamed house' (lines 100-102 expect an unnamed house to be enterable, which the important-buildings door rule removed), and was killed at 540 s after screenshot 24 of 33. Five logs from other sessions in the scratchpad (full1.log, full-base.log, full-main.log, full-small-cur.log, full-small-main.log) contain a Playwright TimeoutError from the same script. The 10 scripts total 2,895 lines with about 231 fixed sleeps (about 177 s). 20 of 23 files in client/src/app (7,327 lines of feature wiring) are imported by no unit test, so this layer is their only coverage.",
+    "change": "Write one smoke script of about 80 lines, cut from full.cjs: start the server on client/dist, one browser, join, walk, enter one classroom building and leave, ride one bus, assert no console errors. Use waitFor polling, no screenshots, no fixed sleeps. Run it in CI after the build. Fix or delete the two stale unnamed-house checks. Leave the other nine scripts as manual tools.",
+    "effort": "M",
+    "benefit": "Catches a broken boot, join, door or bus wiring before merge; today that class of defect is found only when someone runs a 9-minute script by hand. Expected cost about 1-2 minutes of CI on a hosted runner (not measured).",
+    "risk": "Medium. Software-WebGL timing in CI can flake; keep it to one page, generous polling timeouts and no frame-rate assertions. If it flakes twice, make it non-blocking instead of adding retries.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Process: five hours of in-file test pruning missed the whole-file deletions",
+    "where": "commit 6525352 and the WIP commits 3d3194b to 27546e0; client/tests",
+    "evidence": "Client tests went from 1,694 it-blocks / 28,336 lines (89a98e4, 23:20) to 1,286 / 25,463 at HEAD. 'Test reduction' is named in WIP commit messages from 00:16 to 04:36. The dedicated commit 6525352 edited 33 files (+220/-712 lines) by hand. The 18 dead-module files (3,379 lines, 138 tests) were untouched, although a 2-second import walk identifies them.",
+    "change": "Replace hand pruning with one mechanical rule: a test file whose imported client/src modules are all unreachable from main.ts is deleted with those modules. Run the import walk once per integration pass (the script reach.mjs in the audit scratch folder is 40 lines); do not build a CI gate for it. No further 'challenge each test' passes.",
+    "effort": "S",
+    "benefit": "One 2-second script run replaces multi-hour agent passes; the last pass removed about 490 lines net in one commit while 3,379 deletable lines stayed.",
+    "risk": "None.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Server and tools are never type-checked in CI; tools has a type error now",
+    "where": ".github/workflows/ci.yml; server/package.json (typecheck script exists); tools/src/placement-lib.ts:31",
+    "evidence": "CI runs tests through tsx, which strips types. 'npx tsc --noEmit' in tools reports: src/placement-lib.ts(31,24): error TS2345 ... Property 'id' is missing in type 'Pick<Building, ...>' but required in type 'ImportanceBuilding'. This is probably the door-rule work in progress; I did not chase it. The same command passes in server (10.5 s) and in client (42 s, already part of npm run build).",
+    "change": "Add 'npm --prefix server run typecheck' and a matching tools typecheck to the root test script. Fix the one tools error by passing id or widening the parameter type.",
+    "effort": "S",
+    "benefit": "About 15 s of CI closes a hole where contract drift between shared/ and server or tools compiles silently; one such drift exists today.",
+    "risk": "Low.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Two server tests depend on the real clock; one failed once under load",
+    "where": "server/test/integration.test.ts:293-313; server/test/weather-service.test.ts:396",
+    "evidence": "'sockets that never join are closed after the join timeout' failed in 1 of 7 runs (in the run for mutant S4, which does not touch that code; 6 clean reruns followed) at load average about 13. It sets joinTimeoutMs: 120 and then needs three sockets open and a fourth refused inside that window. 'start() timer keeps polling on the real clock' sleeps 3.1 s of real time.",
+    "change": "Raise joinTimeoutMs to 500 in that test (the later 250 ms wait becomes 600). Leave the 3.1 s timer test alone.",
+    "effort": "S",
+    "benefit": "Removes one observed false failure on busy hosts, where agents would otherwise re-run or investigate a non-defect.",
+    "risk": "None; the test gets about 0.4 s slower.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "Two Rose Bowl models and two test files; delete the loser's tests when the replacement lands",
+    "where": "client/tests/rosebowl.test.ts (src/rosebowl), client/tests/landmarks-venues/rosebowl.test.ts (src/landmarks/rosebowl.ts)",
+    "evidence": "Both files test a stadium fit from the same rosebowl.json: 15 and 16 tests, 412 lines, 2.6 s together. Each asserts 'finds the stadium and its pitch', a monotonic rise of the stands, and a default bowl without data. A rose_bowl.glb manifest already exists in client/src/world/landmarks/.",
+    "change": "When the Rose Bowl replacement is decided, delete the test file of whichever model is dropped, in the same commit. Nothing to do before that.",
+    "effort": "S",
+    "benefit": "15-16 tests and about 200 lines; removes the only clear near-duplicate pair found in the sample.",
+    "risk": "Low, provided it waits for the replacement decision.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "The bus ride state machine has no unit test",
+    "where": "client/src/bus/travel.ts (640 lines)",
+    "evidence": "No test file imports bus/travel.ts even transitively. Tests cover bus/path, schedule, landing, network, picker and timing; the server test bus-ride.test.ts mirrors 'the client timing of bus/travel.ts' with hand-copied numbers.",
+    "change": "Do not write a unit test first: the CI smoke script rides one bus, which covers the wiring. Add a unit test only if the smoke script proves flaky on the ride.",
+    "effort": "M",
+    "benefit": "Covered by the smoke script at no extra cost; a separate unit test would add about 100 lines for one state machine.",
+    "risk": "Low.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Tests of procedural landmarks now replaced by GLB models",
+    "where": "client/tests/landmarks-outdoor/{bear-sculptures,fountains,janss,edge}.test.ts, client/tests/landmarks-venues/drake.test.ts",
+    "evidence": "Manifests exist for bruin_bear, inverted_fountain, shapiro_fountain, janss_steps, sculpture_garden and drake_stadium (client/src/world/landmarks/*.json), and landmarks/supersede.ts makes the procedural model step aside. The procedural code still runs as a fallback when a GLB is in GLB_UNAVAILABLE (app/features/landmarks.ts:142). The 5 files are 40 tests, 776 lines, 2.6 s.",
+    "change": "None now. Delete these tests only if the architecture pass removes the procedural fallback.",
+    "effort": "S",
+    "benefit": "2.6 s and 776 lines, only if the fallback is deleted.",
+    "risk": "Deleting them while the fallback still ships removes its only tests.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Mass-deleting hardening tests by pattern",
+    "where": "client/tests/**",
+    "evidence": "193 of 1,286 client it-titles match NaN/garbage/hostile/junk/degenerate/sanitise. They are spread across 60 files and usually share an it-block with behaviour assertions (average 6.5 assertions per test). Outside dorms/edge they cost well under 10 s in total.",
+    "change": "None. Stop adding them (see the review-round finding) and leave the existing ones.",
+    "effort": "M",
+    "benefit": "Under 10 s; a regex deletion would also remove the 5 real regression tests and behaviour assertions that share blocks with them.",
+    "risk": "High relative to the gain.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Merging tests into table tests",
+    "where": "client/tests/**",
+    "evidence": "it.each/describe.each appear 10 times in 7 files, but tests already loop over fixtures inside one block (zones, presets, venues, quests). There are 1,599 it/test blocks carrying 10,458 assertions.",
+    "change": "None.",
+    "effort": "M",
+    "benefit": "No time saved and no defect prevented; only a different layout of the same assertions.",
+    "risk": "Churn across files that many agents edit.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Triangle and draw-call budget tests",
+    "where": "client/tests/{landmarks-*,pois,stream}/**",
+    "evidence": "30 it-titles mention budget, triangle or draw call. In live modules they sit next to geometric checks that would catch a visibly broken model (inside the footprint, solids match the visible mass, outward winding), for example landmarks-rooms/theaters.test.ts:170-187.",
+    "change": "None. The dead-module share goes with the stream deletion.",
+    "effort": "S",
+    "benefit": "Negligible time; they do guard the per-preset performance budgets.",
+    "risk": "None.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Adding a coverage provider or coverage gate",
+    "where": "client/package.json",
+    "evidence": "@vitest/coverage-v8 is not installed. The import graph already shows the picture: 109 source files / 26,146 lines with no importing test, concentrated in app/features, UI and scene glue.",
+    "change": "None. The untested code is wiring that the smoke script covers better than unit tests would.",
+    "effort": "S",
+    "benefit": "A percentage figure and no defect prevented; a gate would push agents to write the shape tests this audit recommends avoiding.",
+    "risk": "Encourages low-value tests.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Refactoring the nine other e2e scripts",
+    "where": "client/e2e/{bench,interiors-plus,intro,minigames,perf-profile,quests,review,social,traversal}.cjs",
+    "evidence": "sleep and waitFor are redefined in 8 files; about 157 s of fixed sleeps sit in these nine scripts. None runs in CI and only quests has an npm script.",
+    "change": "None. Treat them as manual tools; delete review.cjs (144 lines, 0 checks, 26 sleeps, screenshots only) if nobody claims it.",
+    "effort": "M",
+    "benefit": "No CI time, since they do not run there.",
+    "risk": "None.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Three tools tests always skip in CI",
+    "where": "tools/src/pois.test.ts, tools/src/osm.test.ts, tools/src/terrain.test.ts (skip messages name data/raw/osm)",
+    "evidence": "The tools run reports 3 skipped: 'live: the builder is deterministic and matches the published pois.json', 'live: every named OSM element in the cached raw data is represented', 'generator is deterministic and the published file is up to date'. The raw OSM cache is git-ignored (data/raw/).",
+    "change": "None. Committing the cache to make them run is not proportionate.",
+    "effort": "L",
+    "benefit": "Would detect published data drifting from the generator; that only matters when the pipeline is re-run, and whoever re-runs it has the cache.",
+    "risk": "None from leaving it.",
+    "doFirst": false,
+    "worthDoing": false
+   }
+  ],
+  "notChecked": [
+   "Line and branch coverage: no coverage provider is installed, so coverage is an import-graph approximation (a file imported by a test counts as covered even if only one export is exercised).",
+   "Nine of the ten e2e scripts were not run; only client/e2e/full.cjs was, once, from a scratch copy, on software WebGL with load average 8-16, and it was killed at 540 s. Its true runtime on an idle machine or a GPU is unknown.",
+   "CI runtime on GitHub runners was not measured; all times are from this shared 4-core machine and wall times vary with load. The pre-merge and full-gate client wall times are estimates from summed test time, not direct measurements.",
+   "Flake rates are not statistical: the one flaky server test was seen failing once in 7 runs; no other test was repeated.",
+   "Test bodies were read in full for about 12 files; the other roughly 85 sampled files were judged from their test titles and a pattern scan. Tools test bodies and most server test bodies were not read.",
+   "The 24 mutants were hand-picked on critical paths (door rule, validation, relocation, quest reducer, save/load, bus landing, terrain sampling, interpolation, collision); they are not a random sample, and no mutants were made in UI, audio, social or minigame code.",
+   "Whether the unreachable modules (stream, materials, terrain renderer, sky renderer, worker pool) are meant to be wired back in later was not established; the deletion advice assumes the merged visual layer has replaced them for good.",
+   "ROI of individual review rounds could not be measured from git: the history is mostly WIP snapshots without per-round commits, so only the residue (adversarial/edge/review test files) was evaluated.",
+   "The tools type error at tools/src/placement-lib.ts:31 was noted but not investigated; it may be mid-edit by another session.",
+   "The scripts client/scripts/traversal-sweep.ts and entrance-reach.ts were not run on their own."
+  ]
+ },
+ "audit:efficiency": {
+  "headline": "Per-frame game logic is already cheap (about 1 ms of update JS outdoors, 0.2-0.3 ms indoors, no leak over 20 enter/leave cycles); the waste is in loading and memory: 22.4 MB in 180 requests on every visit, roughly 5.3 s of main-thread long tasks at start-up, and about 585 MB of landmark textures. The single most valuable change is adding ETag/304 support to server/src/static.ts, because today every non-fingerprinted file is served `cache-control: no-cache` with no validator, so each visit re-downloads everything. GPU frame cost could not be measured here (software WebGL at about 1 fps on a contended machine), so draw-call and triangle findings are counts only and the one sustained walk profile was unusable.",
+  "metrics": [
+   {
+    "name": "Entry JS chunk",
+    "value": "2,420,801 B minified / 814 kB gzip; three.js 741 kB, app + shared code about 1.67 MB; only 2 lazy chunks (dev fixtures, Rose Bowl manifest 1.1 MB)"
+   },
+   {
+    "name": "Bundle bytes in functions never called (start-up + 5 s play)",
+    "value": "1,084,093 B = 44.8% (tunnels 98%, interior 92%, classroom 96%, minigames 86%)"
+   },
+   {
+    "name": "Cold load, laptop preset",
+    "value": "180 requests, 22.4 MB on the wire, 174 requests / 22.3 MB before all systems ready: tree+grass GLB 9.2 MB, landmark GLB 5.7 MB, ground images 3.6 MB, world JSON 1.6 MB, terrain bin 1.0 MB, JS+CSS 0.8 MB"
+   },
+   {
+    "name": "Cold load, phone preset",
+    "value": "155 requests, 20.8 MB (tree GLBs 8.9 MB although hero LOD is never shown)"
+   },
+   {
+    "name": "Duplicate fetches per page load",
+    "value": "25 requests, 923 kB wire, about 5.5 MB of JSON parsed again (pois.json x6, facts.json x6, dorms.json x5, tunnels.json x5, classrooms.json x4, trees.json x3)"
+   },
+   {
+    "name": "HTTP caching",
+    "value": "All of world/, models/, textures/, env/ served `cache-control: no-cache` with no ETag or Last-Modified; repeat visit re-downloads about 21.6 MB"
+   },
+   {
+    "name": "Start-up timing, render stubbed, localhost",
+    "value": "first zone ready 1.2-1.3 s; all systems ready 6.4-7.1 s; 17-24 long tasks totalling 5.3-5.6 s, longest 995 ms"
+   },
+   {
+    "name": "Start-up timing, software WebGL (not representative)",
+    "value": "all systems ready 44-65 s laptop, 19.8 s phone, because each software-rendered frame blocks 1-2 s between awaits"
+   },
+   {
+    "name": "Start-up JS hot spots (unminified, profiler on)",
+    "value": "buildBuildingMeshes x3 = 938 ms; landmarks install 714 ms; POI layer 562 ms; ground build 305 ms; facts 241 ms; sky PMREM 162 ms; buildingImportance 312,235 calls about 100 ms"
+   },
+   {
+    "name": "Per-frame update JS (render stubbed, 225-240 frames per sample)",
+    "value": "spawn about 0.95 ms, quad about 0.96 ms, Hill about 1.22 ms; building / classroom / dorm 0.2-0.3 ms"
+   },
+   {
+    "name": "Costliest frame system",
+    "value": "traversal reticle predictor: 0.40-0.77 ms/frame average = 60-78% of all addSystem time, spikes 6-14 ms"
+   },
+   {
+    "name": "renderer.info, phone (spawn / quad / Hill)",
+    "value": "227 / 266 / 172 draw calls; 233k / 322k / 195k triangles; no shadows, no post chain"
+   },
+   {
+    "name": "renderer.info, laptop (spawn / quad / Hill)",
+    "value": "417 / 538 / 238 draw calls; 635k / 853k / 670k triangles; shadow pass 157k / 157k / 224k triangles; terrain 165 / 219 / 72 draw calls; 548-617 geometries, 71-125 textures, 68-93 programs"
+   },
+   {
+    "name": "renderer.info, desktop (spawn / quad / Hill)",
+    "value": "884 / 1098 / 520 draw calls; 2.46M / 3.20M / 3.46M triangles; Hill is 89% trees (pine 1.04M main + 0.95M shadow)"
+   },
+   {
+    "name": "renderer.info, interiors (laptop)",
+    "value": "building 67 calls / 2k tris; classroom 38 / 7.6k; dorm 28 / 88k"
+   },
+   {
+    "name": "Memory at spawn (laptop)",
+    "value": "usedJSHeapSize 227-286 MB = about 59 MB V8 heap + 179 MB ArrayBuffers; 93.7 MB of that is CPU copies of exterior scene geometry; phone 188 MB"
+   },
+   {
+    "name": "Texture memory (computed from GLB image sizes, RGBA8 + mips)",
+    "value": "UCLA landmark GLBs 585 MB (four 4096x4096 atlases = 340 MB), ground image 72 MB, trees 86 MB, lawn mask 23 MB"
+   },
+   {
+    "name": "Leak check, 20 enter/leave cycles each",
+    "value": "classroom +1.7 MB, building +0.3 MB, dorm +0.5 MB; geometries plateau after first entry; bus listeners 113 and systems 24 unchanged. 20 distinct buildings: +11 MB, +103 geometries, +22 textures (cached, never evicted)"
+   },
+   {
+    "name": "Server at 2 / 20 / 100 players",
+    "value": "1.9 / 26.8 / 133 kB/s down per player (snapshot 288 / 2,678 / 13,343 B at 10 Hz); 13 MB/s total out at 100; server CPU 2.8% of a core (about 0.3 ms per tick); RSS 55 MB; up 1.0 kB/s per player"
+   },
+   {
+    "name": "Source not in the production bundle",
+    "value": "10,215 non-harness lines: stream 2,852, materials 2,198, terrain 1,345, landmarks 1,084, sky 845, perf/workerPool 413; plus about 4,600 test lines for stream, materials, terrain and sky"
+   }
+  ],
+  "findings": [
+   {
+    "title": "Static server sends no cache validators, so every visit re-downloads about 22 MB",
+    "where": "server/src/static.ts:121-126 (headers), :36 (COMPRESSIBLE)",
+    "evidence": "`curl -sI localhost:8931/models/greenery/moreton_bay_fig.glb` returns `cache-control: no-cache` and content-length 4490224 with no ETag or Last-Modified; same for /world/pois.json. Only assets/ (0.8 MB) is immutable. Cold load measured at 22.4 MB / 180 requests (load-laptop.txt). `.bin` is not in COMPRESSIBLE: ucla.terrain.bin is 1,004,314 B raw, 635,621 B gzipped.",
+    "change": "In serveStatic, emit a weak ETag from size + mtime (already stat'ed) plus Last-Modified, and answer If-None-Match / If-Modified-Since with 304. Add '.bin' and '.hdr' to COMPRESSIBLE. About 15 lines plus 2 tests.",
+    "effort": "S",
+    "benefit": "Repeat-visit transfer drops from about 21.6 MB to 304 headers only. In-page duplicate fetches also become 304s. Cold load shrinks by about 345 kB from gzipping the terrain bin.",
+    "risk": "Low. mtime-based ETags change on redeploy, which is the desired behaviour; if a CDN or proxy fronts the server, check it forwards validators.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Landmark GLBs carry 4096x4096 atlases: about 585 MB of texture memory on every preset, including phone",
+    "where": "client/public/models/{powell_library,kerckhoff_hall,drake_stadium,sculpture_garden}.glb; client/src/world/landmarks.ts:188-200 (loadLandmarkModel); client/src/perf/settings.ts:74-82 (phone has landmarkModels: true)",
+    "evidence": "WebP headers parsed out of each GLB (glbtex.mjs): Powell, Kerckhoff, Drake and the sculpture garden each hold one 4096x4096 image; Janss Steps and both fountains one 2048x2048. As RGBA8 with mips that is 585 MB for the UCLA landmarks (4 x 85 MB for the atlases alone). The loader only sets anisotropy; nothing caps size per preset.",
+    "change": "Smallest: in loadLandmarkModel, after load, replace any texture image whose longest side exceeds a per-preset cap (phone 1024, laptop 2048, desktop unchanged) with `createImageBitmap(img, { resizeWidth, resizeHeight })`, driven by a new WorldQuality field. Better later: re-export the four atlases at 2048 in tools/blender.",
+    "effort": "M",
+    "benefit": "Texture memory 585 MB -> 329 MB at a 2048 cap, 217 MB at a 1024 cap. Likely prevents tab kills on phones and integrated GPUs, but that needs a real device to confirm.",
+    "risk": "Softer facades on phone/laptop; the full-size image is still decoded once before resizing. Assets belong to the other contributor's Blender pipeline, so the runtime cap is the less invasive route.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "World JSON is fetched and parsed up to 6 times per page load",
+    "where": "client/src/facts/feature.ts:59-71, client/src/data/importance.ts:56-67, client/src/app/features/{pois.ts:55,landmarks.ts:128-129,dorms.ts:90,intro.ts:121,interiorsPlus.ts:34,minigames.ts:143,ambient.ts:95,traversal.ts:83}, client/src/world/{greenery.ts:68,loader.ts:12}, client/src/tunnels/scene.ts:412",
+    "evidence": "Network log of one load: pois.json x6, facts.json x6, dorms.json x5, tunnels.json x5, classrooms.json x4, ucla.trees.json x3 = 25 redundant requests, 923 kB on the wire, about 5.5 MB of JSON parsed again. Coverage shows three separate fetchJson helpers called 45 + 12 + 12 times. rosebowl.json (607 kB raw) and jrs.json are also fetched at UCLA start-up (bus/travel.ts:242, features/quests.ts:164, features/facts.ts:120).",
+    "change": "Add one `loadJsonOnce(url)` (a Map of url -> Promise) next to world/loader.ts and point the call sites at it. No await restructuring; each feature keeps its own call.",
+    "effort": "S",
+    "benefit": "25 fewer requests, 923 kB less transfer on a cold load, about 5.5 MB less JSON.parse on the main thread (roughly 50-100 ms), and one shared object instead of up to 6 copies in the heap.",
+    "risk": "Low. Callers that mutate the parsed object would now see each other's changes: greenery.ts:71 filters file.trees in place and needs a copy.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Campus building meshes are built 3 times during start-up",
+    "where": "client/src/world/exteriorScene.ts:159 (constructor), :286-290 and :368-372 (setReplacedBuildings -> rebuildBuildings); client/src/app/features/terrain.ts:37; callers in features/landmarks.ts (syncSolids) and siteLandmarks.ts",
+    "evidence": "Precise coverage call counts for one start-up: buildBuildingMeshes 3, rebuildBuildings 2, setReplacedBuildings 12. CPU profile with render stubbed: buildBuildingMeshes 938 ms inclusive, the largest single start-up item, for 1,454 buildings / 154k triangles. It sits inside the 995 ms and 630-780 ms long tasks.",
+    "change": "Coalesce the rebuild: setReplacedBuildings only marks dirty during feature registration and registerFeatures (app/index.ts:112) flushes once at the end. Alternatively compute the replaced set before the ExteriorScene is constructed.",
+    "effort": "S",
+    "benefit": "About 600 ms less blocked main thread at start-up on this machine (two of three builds), roughly 11% of the 5.3 s long-task total; two fewer 19 MB geometry allocate/dispose cycles.",
+    "risk": "Low-medium. For a few hundred ms the generic extrusion of a replaced building may still be visible behind the start screen; a preset change must still rebuild immediately.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Swing-reticle predictor simulates full physics 10 times a second even when nobody is swinging",
+    "where": "client/src/app/features/traversal.ts:387-389 (0.1 s cadence); client/src/traversal/step.ts:731-779 (arcScore / pickSwingAnchor)",
+    "evidence": "With render stubbed over 225-240 frames per sample, this system averages 0.40 / 0.45 / 0.77 ms per frame at spawn / quad / Hill, 60-78% of all 22 addSystem callbacks combined (0.64 / 0.65 / 0.99 ms), with spikes of 6.4-14.2 ms. It runs whenever the player is outdoors, unattached and able to move, including standing still.",
+    "change": "Skip the pick when position, camera yaw/pitch and move input are unchanged since the last one, and drop to every 0.25 s while grounded and not holding the swing button (pick immediately on press).",
+    "effort": "S",
+    "benefit": "About 0.4-0.8 ms/frame less main-thread JS outdoors (halves update-side JS) and removes the 10 Hz spike that can cost a dropped frame on phones.",
+    "risk": "Low. Reticle may lag up to 0.25 s while walking; traversal tests that assert the 0.1 s cadence need the same constant.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "buildingImportance is recomputed 312,235 times at start-up with no memo",
+    "where": "client/src/data/campus.ts:24 (isEnterable -> importanceOf); shared/importance.ts; callers features/facts.ts:135-178, world/props.ts:162",
+    "evidence": "Coverage call counts for one start-up: buildingImportance 312,235, importanceOf 311,957, isEnterable 315,044, hasUsableDoor 524,463 for 1,454 buildings (about 215 evaluations per building). Profile: isEnterable 112 ms, buildingImportance 85 ms inclusive.",
+    "change": "Cache importanceOf per Building in a WeakMap and clear it in the existing onImportanceChanged hook (main.ts:40).",
+    "effort": "S",
+    "benefit": "About 100 ms less start-up main-thread time; removes an O(buildings x callers) scan that grows with every feature that asks.",
+    "risk": "Low, provided every path that changes importance data goes through onImportanceChanged.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "94 MB of geometry is kept twice: on the GPU and as CPU typed arrays",
+    "where": "client/src/world/buildings.ts (chunk meshes), world/ground.ts:284-330 (terrain), world/landmarks.ts, pois layer, world/greenery.ts",
+    "evidence": "Runtime.getHeapUsage: V8 heap 59 MB but backingStorageSize 179 MB (performance.memory reports 227 MB). Summing BufferAttribute buffers in the exterior scene gives 93.7 MB: buildings 18.9, terrain 18.8, landmarks 13.8, POIs 11.7, fig 10.8, pine 4.8, sycamore 3.4 (bufs.txt). Phone preset still reports 188 MB.",
+    "change": "For static world meshes that are never raycast or read back (buildings, POI statics, landmark GLB meshes), compute bounds and then set `attribute.onUpload(function () { this.array = null })`. Start with those three groups (about 44 MB); leave terrain (LOD index swaps) and trees alone.",
+    "effort": "M",
+    "benefit": "About 44 MB less RAM per loaded zone on every device, more if trees are included later; matters most on phones.",
+    "risk": "Medium. Anything that later reads positions (raycasts, rebuildBuildings reuse, WebGL context-loss restore) breaks; run the leak cycle and a preset switch after the change.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Terrain is 165-219 draw calls on laptop for about 100k triangles",
+    "where": "client/src/world/worldQuality.ts:41 (TERRAIN_LODS chunk: 32); client/src/world/ground.ts:287",
+    "evidence": "Per-pass attribution (detail.txt): laptop spawn 165 of 417 draw calls are terrain tiles (91,648 triangles, about 555 per call); quad 219 of 538; desktop 330-438 because the AO pass draws the scene twice. Phone 72-80.",
+    "change": "Change the chunk size from 32 to 64 cells for the three LOD entries. One line; adjust tests/world/worldQuality.test.ts if it pins the value.",
+    "effort": "S",
+    "benefit": "About 120-165 fewer draw calls per frame on laptop (30-40% of the frame's calls) and about 250-330 on desktop. This is main-thread render-submit time; how many ms it saves needs a real GPU and driver.",
+    "risk": "Low. Coarser LOD and culling granularity means somewhat more terrain triangles, which are under 15% of the frame.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "Trees are never frustum-culled and all near/mid trees go into the shadow map",
+    "where": "client/src/world/greenery.ts:117-118 (frustumCulled = false; castShadow = li < 2), :145-168 (update); client/src/world/sky.ts:62 (SHADOW_RANGE = 80)",
+    "evidence": "Desktop at the Hill: 3.46M triangles per frame, of which pine 1.04M main + 0.95M shadow and sycamore 0.64M + 0.44M = 89%. Laptop at the Hill: 670k, of which trees 286k main + 200k shadow. The shadow camera covers +/-80 m, but every LOD0/LOD1 instance is submitted to both passes regardless of view direction.",
+    "change": "In Greenery.update, skip LOD0/LOD1 instances that are behind the camera plane by more than a margin of about 30 m, and re-bucket on yaw change as well as on movement. Do not touch the impostor LOD.",
+    "effort": "M",
+    "benefit": "Estimated 35-50% fewer triangles in tree-heavy views (desktop Hill 3.46M -> about 2M). Whether that buys frame time depends on whether the GPU is vertex-bound, so measure on real hardware first.",
+    "risk": "Medium: popping on fast camera turns, missing shadows from trees just behind the player, and extra instance-buffer uploads while turning.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "Phone and laptop download hero tree geometry they never draw",
+    "where": "client/public/models/greenery/*.glb (8.9 MB); client/src/world/worldQuality.ts:52 (treeMinLod = 1 when treeImpostorDistance < 120); client/src/perf/settings.ts:80,90; tools/blender/greenery/build.py",
+    "evidence": "Phone (treeImpostorDistance 40) and laptop (90) both get treeMinLod 1, so LOD0 is never shown. Manifest: LOD0 is 83% of sycamore triangles and 80% of pine. Geometry (file minus images) is about 5.1 MB of the 8.9 MB. The phone cold load still fetched all three files (load-phone.txt).",
+    "change": "Have the Blender export write LOD0 to a separate file per species and load it only when treeMinLod is 0.",
+    "effort": "M",
+    "benefit": "About 4 MB less on a phone/laptop cold load (18-19%), about 15 MB less decoded geometry in RAM, less Draco decode time.",
+    "risk": "Touches the other contributor's export pipeline and manifest format; a preset upgrade mid-session then needs a late load.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "Procedural landmark models are still built at start-up for sites a GLB has replaced",
+    "where": "client/src/app/features/landmarks.ts:183 (`r.model.dispose()` after build), :193-225; client/src/landmarks/{janssSteps,invertedFountain,shapiroFountain,bruinBear,drake,sculptures}.ts; landmarks/supersede.ts",
+    "evidence": "Coverage: createJanssSteps, createInvertedFountain, createShapiroFountain, createBruinBear, createDrakeStadium and createSculptureGarden each run once per start-up while the matching GLBs are also fetched. Profile: 33 + 25 + 14 + 37 + 13 + 50 = about 170 ms. The model is built in full and its GPU resources disposed, to keep plaque, grapple points and surfaceAt data.",
+    "change": "When a GLB is active for a landmark, call a data-only path (solids, grapple points, surfaceAt) and build meshes only if the GLB fails to load. Once the GLBs are final, delete the mesh builders.",
+    "effort": "M",
+    "benefit": "About 120-170 ms less start-up main-thread time now; later about 1,400 lines and 45 kB of bundle deleted.",
+    "risk": "Medium: the procedural model is the fallback when a GLB 404s, and solids/surfaces are derived from it. Wait until the landmark agents have finished.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "Snapshots resend every player's static fields 10 times a second",
+    "where": "server/src/hub.ts:169-203 (tick); shared/types.ts PlayerState; server/src/validation.ts:20 (comment already notes O(n^2)); client/src/net/client.ts 'snap' case",
+    "evidence": "Scripted ws load (srvload.txt): 133 B per player per snapshot. Per-client downlink 1.9 / 26.8 / 133 kB/s at 2 / 20 / 100 players; 13 MB/s server egress at 100. Each entry repeats id, name, color, zone, interior: null, room: null. Server CPU is not the limit (2.8% of a core, RSS 55 MB).",
+    "change": "Send only id, p, yaw, anim and non-null interior/room/g in 'snap'; name, colour and cosmetics already arrive via welcome/joined. The client merges into the existing entry instead of replacing it.",
+    "effort": "M",
+    "benefit": "About 55-60% smaller snapshots: at 100 players about 133 -> 55 kB/s per client and 13 -> 5.5 MB/s egress.",
+    "risk": "Low-medium: protocol change on both sides; quest redaction (redactSnap) and remotePlayers must cope with partial entries. Only matters above about 30 concurrent players.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "Phone preset downloads the full 3 MB ground image and then shrinks it",
+    "where": "client/public/world/ucla.ground.webp (3,058,440 B, 3477x4096); client/src/world/ground.ts:209; client/src/perf/settings.ts:81 (groundTextureSize 2048)",
+    "evidence": "Phone cold load: world images 2,987 kB. The preset caps the GPU copy at 2048, so three quarters of the decoded pixels are discarded.",
+    "change": "Publish a 2048 variant from the data pipeline and pick the file by groundTextureSize.",
+    "effort": "S",
+    "benefit": "About 2.2 MB less on a phone cold load (11%) and a 54 MB smaller transient decode.",
+    "risk": "Low; one more published file to keep in sync.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "All seven UCLA landmark GLBs load at start-up regardless of distance",
+    "where": "client/src/app/features/siteLandmarks.ts:254; client/src/world/landmarks.ts (lodWantsNear, farUrl already exist)",
+    "evidence": "Cold load fetched powell_library, kerckhoff_hall, drake_stadium, janss_steps, shapiro_fountain, inverted_fountain and bruin_bear = 5.7 MB within the first 35 s; coverage shows loadLandmarkModel called 14 times. Drake Stadium is about 600 m from spawn.",
+    "change": "Load a landmark's GLB when the player comes within its LOD distance plus a margin, reusing lodWantsNear.",
+    "effort": "M",
+    "benefit": "Up to about 4 MB less contention on the initial connection and delayed texture uploads. Largely redundant once HTTP caching and the texture cap are in.",
+    "risk": "Pop-in on approach; solids and ramps come from the manifest and must not wait for the mesh.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Lazy-loading feature code (tunnels, minigames, interiors, quests UI) is not worth doing now",
+    "where": "client/src/app/index.ts:10-30 (20 static feature imports); client/vite.config.ts",
+    "evidence": "44.8% of the entry chunk (1.08 MB minified) is never called during start-up + 5 s: tunnels 79 kB, minigames 78 + 40 + 18 kB, quests 78 kB, interior 43 kB, classroom 19 kB (covmap.txt). But the whole bundle is 0.8 MB of a 22.4 MB cold load, and the script-evaluation long tasks before the game object exists are only 69-87 ms.",
+    "change": "None for now. Revisit only after assets are under about 8 MB; then split tunnels and minigames behind their existing ensureScene/open entry points.",
+    "effort": "M",
+    "benefit": "At most about 275 kB minified / about 90 kB gzip (0.4% of cold bytes) and about 30 ms of parse time.",
+    "risk": "Turns synchronous feature APIs async across 20 features and their tests, for under 1% of load.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Splitting three.js into a vendor chunk is not worth doing now",
+    "where": "client/vite.config.ts:11",
+    "evidence": "three + examples are 741 kB of the 2.42 MB entry chunk, which is already fingerprinted and served immutable. A split only helps a returning visitor after a redeploy.",
+    "change": "None. If wanted later, one manualChunks line.",
+    "effort": "S",
+    "benefit": "About 230 kB gzip saved per returning visitor per deploy; nothing on first visit or between deploys.",
+    "risk": "None; simply low value.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Interior caches grow with every distinct building visited; leave as is",
+    "where": "client/src/interior/ and client/src/dorms/ scene caches",
+    "evidence": "20 enter/leave cycles of the same classroom, building or dorm are flat (heap 227.4 -> 229.9 MB, geometries plateau at 662 / 784). Entering 20 different buildings added 11 MB, 103 geometries and 22 textures that are never released: about 0.55 MB per building, so about 130 MB if all 242 enterable buildings are toured.",
+    "change": "None now. If phone memory reports come in, keep the last 8 interiors and dispose the rest.",
+    "effort": "S",
+    "benefit": "Bounds a worst case that needs a full campus tour to reach; no benefit to a normal session.",
+    "risk": "Re-entry hitch for evicted buildings.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "Superseded modules cost nothing at runtime but about 8,000 source lines and 4,600 test lines are still maintained",
+    "where": "client/src/stream/ (2,852 lines), client/src/materials/ (2,198), client/src/terrain/{tile,drape,terrainMesh,tileBuilder,hillshade,tileWorker}.ts (1,345), client/src/sky/{dome,skySystem,lights}.ts (845), client/src/landmarks/{rosebowl,powell}.ts (919), client/src/perf/workerPool.ts (413); tests under client/tests/{stream,materials,terrain,sky}",
+    "evidence": "Sourcemap attribution: 0 bytes from src/stream and src/materials in the production bundle, and 10,215 non-harness source lines in total contribute nothing. There are no duplicated terrain samplers or skies running per frame; the old ones are tree-shaken out. Their tests still run: stream 1,220 lines / 7 files, materials 1,037 / 6, terrain 1,423 / 9, sky 963 / 4.",
+    "change": "Delete the unbundled files and their tests in one commit, after cross-checking against the test and architecture audits (some terrain/sky test files cover live code).",
+    "effort": "S",
+    "benefit": "About 8,000 source and up to 4,600 test lines removed; shorter test and type-check runs; no runtime change.",
+    "risk": "Low: the bundle proves they are unreachable from main.ts, but the harness pages under client/harness/ still import some of them.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "Process: perf tooling measures fps under software GL, so the three largest costs were never seen",
+    "where": "client/src/perf/ (3,012 lines), client/src/app/features/benchmark.ts (284), client/e2e/perf-profile.cjs, client/e2e/bench.cjs",
+    "evidence": "The repo has a preset system, frame statistics, a benchmark feature and two profiling scripts, and earlier optimisation passes left careful per-frame work (gzip cache, tree re-bucket skip, terrain LOD). None of it reports transfer bytes, duplicate requests, texture memory or start-up long tasks, which is where this audit found the missing cache validators, the 585 MB of textures and the triple building build. Frame numbers in this environment are about 1 fps and say nothing about real hardware.",
+    "change": "Replace further optimisation or review rounds with one budget script (about 60 lines of Playwright, already written in scratch as load.cjs / loadstub.cjs / glbtex.mjs) run once per integration: requests, wire MB, duplicate URLs, long-task total with render stubbed, texture MB from GLB headers. Fail on regression against the numbers in this report.",
+    "effort": "S",
+    "benefit": "Catches the next 20 MB or 500 MB regression in about 2 minutes of machine time instead of an agent review round; makes per-frame micro-tuning without a GPU visibly unnecessary.",
+    "risk": "None beyond keeping thresholds current.",
+    "doFirst": false,
+    "worthDoing": true
+   }
+  ],
+  "notChecked": [
+   "Real GPU frame time, fps and GPU-bound vs CPU-bound split on any preset: software WebGL ran at about 1 fps here, so only draw calls, triangles, bytes and main-thread JS are reported.",
+   "Shader compile and link time on a real driver (68-103 programs; software GL showed 1.9 s in first-use linking), and whether renderer.compile() at zone load hides it.",
+   "Whether 585 MB of landmark textures actually crashes or evicts on a phone or integrated GPU, and real VRAM use after driver-side handling.",
+   "Fill-rate cost of the post chain (bloom, FXAA/SMAA, AO), shadow map resolution and dynamic-resolution behaviour; grass overdraw (162k triangles laptop, 673k desktop at the quad).",
+   "A sustained walk along Bruin Walk: the stubbed-render walk run got only 89 frames in 20 s with 1-4 s long tasks under machine load 15, so streaming hitches and per-frame allocation rate while moving are not established. That run did record about 240 kB allocated per frame, mostly in traversal collide/guard/segmentBlocked, but it is unreliable.",
+   "Render-side JS per frame (three.js traversal, sorting, uniform upload): the real-render samples had 5-24 frames each on a contended machine and are not trustworthy.",
+   "Time to interactive on a real network: all timings are localhost with zero latency; the 6.4-7.1 s all-ready figure is main-thread and local-fetch time only.",
+   "Rose Bowl and Jackie Robinson zones, the tunnels scene and the bus-ride sequence: renderer.info, zone-switch hitch and memory after a zone change were not measured.",
+   "Multiplayer client cost: remote-player rendering and snapshot handling with 20-100 visible players in the browser (only the server side was load-tested).",
+   "Server behaviour beyond 100 players, with quests, minigame ghost submissions or chat floods active; the load test sent movement frames only.",
+   "Audio engine cost with a running AudioContext (headless had no user gesture), and mobile Safari / Firefox behaviour generally.",
+   "Whether the proposed terrain chunk change and tree culling improve or hurt real frame time; both are stated as counts and need a GPU measurement before and after."
+  ]
+ },
+ "audit:architecture": {
+  "headline": "The module seam is in better shape than the history suggests: 402 files / 32 modules / 1,379 import edges, zero value-import cycles, 11 feature modules with fan-out 0, and every feature except four base slices goes through app/features \u2014 but the cost of \"one directory per agent\" landed elsewhere: about 9.6k lines of fully tested but never-wired or superseded code (own streaming, materials, terrain renderer, sky dome, worker pool), a 7.4k-line glue layer with 500-750-line register() closures and stringly-typed services that has unit tests on 2 of its 21 files, and 14 copies of pointInRing. The single most valuable change is to delete the unreachable modules with their 139 tests (about 9.6k source lines, 3.4k test lines, 11 s of test time, no production behaviour change), closely followed by pointing the UCLA tests at the terrain the game actually runs on (the two UCLA heightfields disagree by more than 1 m at 12.6% of sample points and the tests use the one the client never loads). Process conclusion: testing and review effort went to isolated modules before anyone knew whether they would be wired, while the integration glue where the real coupling lives got almost none \u2014 wire a thin slice first, then test and review once.",
+  "metrics": [
+   {
+    "name": "Worktree root (all paths below are relative to it)",
+    "value": "/tmp/claude-0/-home-user-ucla-campus-world/a8f20bdb-c626-5ece-a585-ce17e50f732e/scratchpad/auditwt"
+   },
+   {
+    "name": "client/src size (TypeScript parser over imports)",
+    "value": "402 .ts files, 32 modules (31 directories + main.ts), 1,379 internal file edges, 91 module-to-module edges"
+   },
+   {
+    "name": "Cycles",
+    "value": "0 file cycles on value imports; 1 type-only cycle of 4 files (core/events.ts, quests/events.ts, quests/manager.ts, player/interaction.ts); at module level one strongly connected component of 11 base modules (core, world, player, ui, net, game, interior, classroom, dorms, menu, dev); the other 21 modules are acyclic"
+   },
+   {
+    "name": "Feature isolation",
+    "value": "11 modules import nothing outside themselves and shared/ (ambient, audio, data, facts, landmarks, materials, minigames, perf, pois, sky, terrain); app/ imports 24 modules and is imported only by main.ts"
+   },
+   {
+    "name": "Reachability from client/src/main.ts",
+    "value": "332 of 402 files reachable by value imports; 61 files / 12,432 lines reachable only from the 20 harness pages; 9 files / 1,207 lines reachable only through type imports; 0 files unreferenced by anything"
+   },
+   {
+    "name": "Never-wired or superseded source safe to delete",
+    "value": "about 9,580 lines in 46 files (stream 3,092; materials 2,660; own terrain renderer 1,601; own sky dome/lights 1,022; perf worker pool + index + harness 836; landmarks/powell.ts + harness-rp 372)"
+   },
+   {
+    "name": "Tests that exercise only that code",
+    "value": "18 files, 139 tests, about 3,440 lines; measured with their 2 terrain neighbours (20 files, 151 tests): 12.8 s wall, 23.1 s test CPU"
+   },
+   {
+    "name": "Integration glue",
+    "value": "app/features: 21 files, 7,409 lines; register() closures of 743 (quests), 704 (minigames), 557 (social), 541 (traversal) lines; unit tests import 2 of the 21 files; core/game.ts (410 lines) has none; 10 e2e scripts (2,895 lines) are not in npm test or CI"
+   },
+   {
+    "name": "Most imported files",
+    "value": "shared/types.ts 180, shared/protocol-ext.ts 68, shared/quests.ts 32, app/context.ts 23, core/math.ts 22, traversal/types.ts 22, landmarks/types.ts 20, core/events.ts 19"
+   },
+   {
+    "name": "Most-changed source files (commits of 120)",
+    "value": "world/exteriorScene.ts 16, shared/types.ts 13, player/controller.ts 13, core/game.ts 12, main.ts 10, bus/travel.ts 10, server/src/hub.ts 10; 40 of 120 commits are WIP/in-flight snapshots, 13 are merges"
+   },
+   {
+    "name": "Event bus",
+    "value": "43 declared events; 8 never emitted (building:entered, room:entered, dorm:room-entered, poi:reached, section:reached, quest:event, quest:board, quest:use); 1 emitted with no listener (traversal:wind); ui:toast emitted from about 22 sites with 1 listener"
+   },
+   {
+    "name": "Location state (LocalState in core/state.ts)",
+    "value": "state.interior: 12 write sites in 8 files, read in 33 files, no change event, 3 sentinel conventions ('bus:ride', 'tunnels', Building.id); state.room: 12 writes in 7 files; state.floor: 9 writes in 5 files; state.zone: 1 writer"
+   },
+   {
+    "name": "Service registry (AppContext.services: Map<string, unknown>)",
+    "value": "23 string keys, 57 lookups, 51 with an `as` cast, 15 of them inline structural casts that bypass the typed accessor the owning feature already exports"
+   },
+   {
+    "name": "window.__game",
+    "value": "defined once (main.ts:141), about 30 base helpers + 50 keys merged flat from 21 features' ctx.testApi; 1 key collision (listLandmarks: landmarks.ts:526 overwritten by siteLandmarks.ts:432, deliberate wrap); no production code reads window.__game"
+   },
+   {
+    "name": "Protocol",
+    "value": "42 message types across 5 shared files; every C2S type has a client sender and a server handler, every S2C type a server sender and a client handler (no orphans found)"
+   },
+   {
+    "name": "Duplicated utilities (definitions, non-test)",
+    "value": "pointInRing/inRing 14 in client + 1 shared + 1 tools; hash functions 20; clamp 18; rng 10 in client + shared; ring area 10; smoothstep 8; angle wrap 6; lerp 6; DOM element helper 8; style injection in 11 files next to 4 css files"
+   },
+   {
+    "name": "UCLA heightfield divergence (terrain-ucla.* vs ucla.terrain.*)",
+    "value": "20 m grid, 8,181 points: median 0.07 m, p90 1.37 m, p99 5.45 m, max 12.0 m, 12.6% above 1 m; at 1,525 building entrances: median 0.19 m, 366 above 0.5 m, 196 above 1 m"
+   },
+   {
+    "name": "Generated data integrity today",
+    "value": "1,988 building-id references in classrooms/dorms/facts/tunnels/pois .json all resolve against the 3,087 buildings of the three zone files (0 missing); no file carries a schema version; only world/loader.ts validates shape"
+   },
+   {
+    "name": "World data fetch sites",
+    "value": "11 ad-hoc fetch() call sites in 9 files; facts.json fetched in 3 places, ucla.trees.json (341 kB) in 3, pois.json (324 kB) in 2, jrs-site.json in 2"
+   },
+   {
+    "name": "Client type-check",
+    "value": "npx tsc --noEmit: clean, 18.7 s wall (includes the 61 harness-only files)"
+   },
+   {
+    "name": "Error handling",
+    "value": "44 console.warn/error sites, 43 with a [module] tag; 180 catch sites, 41 empty (11 in app/features, mostly around optional-service calls)"
+   }
+  ],
+  "findings": [
+   {
+    "title": "1. Delete the never-wired and superseded modules with their tests (the explicit safe-to-delete list)",
+    "where": "client/src/stream/ (17 files), client/src/materials/ (11), client/src/terrain/{index,terrainMesh,tile,tileBuilder,tileWorker,hillshade,drape,harness}.ts, client/src/perf/{index,workerPool,harness,harness.jobs,harness.worker}.ts, client/src/sky/{index,harness,dome,lights,noise,shadowFit,skySystem}.ts, client/src/landmarks/{powell,harness-rp}.ts; client/harness/{stream,materials,terrain,perf,sky,landmarks-rp}.html; client/tests/stream/, client/tests/materials/, client/tests/perf/workerPool.test.ts, client/tests/terrain/{drape,hillshade,mesh,tile,realdata}.test.ts",
+    "evidence": "Import graph built with the TypeScript parser (scratch: audit-architecture/graph2.cjs, analyze.mjs): none of these files is reachable from client/src/main.ts by a value import. stream/ has module fan-in 0 (only stream/harness.ts imports stream/index.ts); materials/index.ts is imported only by materials/harness.ts and stream/harness.ts; perf/workerPool.ts only by stream/, perf/index.ts, perf/harness*; perf/index.ts only by perf/harness.ts; sky/index.ts only by sky/harness.ts; terrain/index.ts only by harnesses and tests; landmarks/powell.ts only by harness-rp.ts and one test. No app/features file imports stream or materials (grep returns nothing) although app/index.ts:1 and app/context.ts:2,17 still describe a 'stream' feature. Harness pages are not built (vite.config.ts has a single entry), not used by any e2e script, CI or README. Three small links need an edit rather than a plain delete: terrain/seat.ts imports a type from terrain/drape.ts; sky/driver.ts and app/features/sky.ts:13 import types (WindUniforms) from sky/skySystem.ts; tests/terrain/{load,seat}.test.ts and helpers.ts import the live load.ts/seat.ts through the terrain/index.ts barrel; tests/sky/skyState.test.ts imports sky/noise, shadowFit, skySystem.",
+    "change": "Delete the listed files. Move the two or three types that live code still imports (drape type into terrain/seat.ts or load.ts; WindUniforms into sky/driver.ts), re-point tests/terrain/{load,seat}.test.ts and helpers.ts at terrain/load.ts and terrain/seat.ts, drop the dome/shadow cases from tests/sky/skyState.test.ts, remove the 'stream' mentions in app/index.ts and app/context.ts. Do it as one commit so it is trivially revertible; the code stays in git history if streaming or the material atlas is ever wanted.",
+    "effort": "S",
+    "benefit": "About 9,580 source lines in 46 files, 6 harness pages, 139 tests / about 3,440 test lines removed; about 11 s less test wall time (20 files incl. two kept neighbours measured at 12.8 s); roughly a seventh of client/src no longer has to be read, type-checked or reviewed. Zero production bundle or behaviour change (none of it is reachable from the entry).",
+    "risk": "Low. The only real risk is a session currently mid-way through wiring one of these (check for open branches touching stream/ or materials/ first). tsc --noEmit plus npm test catch any missed type link.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "2. UCLA tests validate against a heightfield the game never loads",
+    "where": "client/public/world/terrain-ucla.{json,bin} (USGS, 1.32 MB) vs client/public/world/ucla.terrain.{json,bin} (lidar, live); client/tests/pois/{pois,layer}.test.ts:14-24, client/tests/traversal/helpers.ts:25, client/tests/landmarks-outdoor/_fixtures.ts:21, client/tests/terrain/helpers.ts:38, client/tests/stream/_data.ts:12; client/src/world/zoneTerrain.ts:6-8,40",
+    "evidence": "zoneTerrain.ts states 'The client NEVER loads world/terrain-<zone>.* for such a zone' and LIDAR_TERRAIN_ZONES = {'ucla'}; grep shows terrain-ucla is read only by harness pages and tests. Sampling both files (scratch node script): on a 20 m grid of 8,181 points the two differ by more than 1 m at 12.6% of points (p90 1.37 m, p99 5.45 m, max 12.0 m); at the 1,525 building entrances of ucla.json 366 differ by more than 0.5 m and 196 by more than 1 m. The POI layer (stairs, bridges, walls), traversal sweeps and outdoor landmark fixtures are all tested on the USGS grid while production places them on the lidar grid through ZoneWorld.terrainAt.",
+    "change": "Add one test helper that loads world/ucla.terrain.* through world/terrain.ts (Int16 x scale, 10 lines) and use it in the five helper/fixture files above; keep the USGS decoder tests on terrain-rosebowl/terrain-jrs, which are live. Then drop 'ucla' from the default zone list in tools/src/terrain.ts:178 and delete terrain-ucla.{json,bin}. Expect some POI/traversal assertions with hard-coded heights to need new numbers; those are exactly the places where the tests were asserting something that is not true in the game.",
+    "effort": "M",
+    "benefit": "Tests of UCLA ground-dependent geometry (pois 2 files, traversal helpers used by the traversal suite, landmarks-outdoor fixtures) start describing the shipped world; removes a 1.32 MB file from the deployed public/ folder and one of two sources of truth for UCLA height; prevents the class of defect 'stairs/doors float or sink by 1 m+ in game but tests pass'.",
+    "risk": "Medium-low: a handful of tests will fail on re-pointing and need judgement (genuine defect vs stale constant). tools/src/terrain.test.ts and server code do not read terrain-ucla (grep: server/src has no reference).",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "3. Type the service registry; remove the 15 inline duck-typed lookups",
+    "where": "client/src/app/context.ts:57 (services: Map<string, unknown>); lookups in client/src/app/features/minigames.ts:206,388,493,519, tunnels.ts:119,259, quests.ts:271,281,284,285,571, facts.ts:321, interiorsPlus.ts:43,49,66, dorms.ts:103, intro.ts:57, ambient.ts:155",
+    "evidence": "23 string keys, 57 services.get() calls, 51 followed by `as`. 17 features already export a typed accessor (audioService(ctx), questsService(ctx), ...) but 15 call sites redefine the shape inline, e.g. minigames.ts:206 `ctx.services.get('audio') as { play?(n, o?): number } | undefined)?.play?.(...)` and quests.ts:571 `(ctx.services.get('benchmark') as { running?: boolean })?.running`, often inside `try { } catch { }` (11 empty catches in app/features). Renaming or re-typing a service method compiles cleanly and silently turns the call into a no-op. Two keys even name the same domain ('landmarks' holding a list, 'landmarkModels' holding the service; interiorsPlus.ts:66 handles three possible shapes for 'landmarks').",
+    "change": "In app/context.ts replace the Map with `services: Partial<Services>` where `interface Services { audio: AudioService; quests: QuestsService; ... }` is built from the service interfaces the feature files already export (type-only imports, no runtime cycle). Replace the 15 inline casts with property access (`ctx.services.audio?.play(...)`), keep the optional chaining, delete the try/catch wrappers that only guarded the cast. No behaviour change.",
+    "effort": "S",
+    "benefit": "The compiler checks all 57 cross-feature calls; a rename can no longer silently disable sound, quest hooks or stamp awards; removes about 15 ad-hoc type literals and several empty catches. This is the cheapest protection for the layer that has almost no unit tests.",
+    "risk": "Low; purely a typing change. A few inline shapes will turn out not to match the real service (that is the point) and need a one-line fix.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "4. One memoized loader for world/*.json instead of 11 ad-hoc fetches",
+    "where": "client/src/world/loader.ts:10 (fetchJson, the only one that checks ok + content-type); client/src/app/features/landmarks.ts:128-129, pois.ts:55, minigames.ts:143, intro.ts:121, interiorsPlus.ts:34, ambient.ts:95, traversal.ts:83, dorms.ts:90; client/src/facts/feature.ts:61, world/greenery.ts:68, tunnels/scene.ts:412, data/importance.ts:58",
+    "evidence": "facts.json (147 kB) is fetched and parsed in three places (facts/feature.ts:61, intro.ts:121, interiorsPlus.ts:34), ucla.trees.json (341 kB) in three (world/greenery.ts:68, ambient.ts:95, traversal.ts:83), pois.json (324 kB) in two (landmarks.ts:128, pois.ts:55), jrs-site.json in two. URL forms differ ('./world/x', 'world/x', `${baseUrl}world/x`), only loader.ts guards against the dev server's HTML fallback, and cache policy differs (some 'no-cache', some default). No file has a schema version and nothing but validZone() checks shape.",
+    "change": "Export `loadWorldJson<T>(name): Promise<T | null>` from world/loader.ts (the existing fetchJson plus a Map cache keyed by name) and replace the 11 call sites. Do not add schema validation or versioning now: all 1,988 cross-file building-id references currently resolve, and the pipeline regenerates everything in one command (tools build:all).",
+    "effort": "S",
+    "benefit": "6 redundant fetch+JSON.parse passes over about 1.3 MB of JSON removed from start-up (time not measured; software-GL machine); one place to add a version check or a clear 'data is stale' message later; consistent offline/HTML-fallback behaviour for every data file.",
+    "risk": "Low. Callers that mutate the parsed object would now share it; grep the 11 sites for in-place edits when converting (loader.ts itself mutates the zone object, which is already shared).",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "5. Remove the 8 never-emitted quest events and the unlistened one; they document a mechanism the code does not use",
+    "where": "client/src/quests/events.ts:23-42 and 120-142 (QuestBusEvents + listeners); client/src/core/events.ts:89 ('traversal:wind'); actual mechanism at client/src/app/features/quests.ts:565-597",
+    "evidence": "grep over client/src (non-harness): 'building:entered', 'room:entered', 'dorm:room-entered', 'poi:reached', 'section:reached', 'quest:event', 'quest:board', 'quest:use' appear only in their declaration and in the listener in quests/events.ts; no emit exists. The quests glue instead polls state.interior / state.room / dorm room / seat section every frame and calls manager.feed() directly (quests.ts:575-597). 'traversal:wind' is emitted at traversal/feel.ts:97 (about 5 Hz) with no listener. quests/index.ts:55-56 still tells other modules to emit the dead events.",
+    "change": "Delete the 8 declarations and their listeners (about 25 lines) and the usage note in quests/index.ts; delete the 'traversal:wind' emit and declaration unless audio is about to use it. If item 12 is done later, the single location event replaces them properly.",
+    "effort": "S",
+    "benefit": "19% of the bus vocabulary (8 of 43) stops lying about how quests learn where the player is; the next session will not emit 'building:entered' in addition to the polling and double-feed the quest manager (a real double-count risk for 'enter N buildings' objectives).",
+    "risk": "Low. Check client/tests/quests for tests that drive the adapter through these events; convert them to manager.feed().",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "6. Put the wire sentinels and the zone list in shared/ (they are duplicated between client and server)",
+    "where": "client/src/bus/rideScene.ts:15 (RIDE_INTERIOR = 'bus:ride') vs server/src/relocation.ts:39 (rideInterior: 'bus:ride'); client/src/app/features/tunnels.ts:33 (TUNNELS_INTERIOR = 'tunnels') vs server/src/relocation.ts:9 (comment only); zone lists at client/src/bus/travel.ts:48, app/features/quests.ts:61, app/features/facts.ts:36, quests/validate.ts:11, quests/events.ts:68, server/src/validation.ts:23, tools/src/overrides.ts:47, tools/src/terrain.ts:178; client/src/social/friends.ts:45,144 uses startsWith('bus') while quests.ts:578 and intro.ts:191 use startsWith('bus:')",
+    "evidence": "The server's relocation rules accept a bus ride only when PlayerState.interior equals its own literal 'bus:ride'; the client sets the same literal from a separate constant. Nothing ties the two together, and a change on either side makes every ride look like an illegal teleport to the server with no compile error. The three-zone list is written out 8 times; adding a zone (jrs was added mid-project) means finding all 8.",
+    "change": "Add to shared/types.ts: `export const ZONE_IDS = ['ucla','rosebowl','jrs'] as const; export type ZoneId = typeof ZONE_IDS[number]; export const INTERIOR_BUS_RIDE = 'bus:ride'; export const INTERIOR_TUNNELS = 'tunnels';` and import them at the listed sites.",
+    "effort": "S",
+    "benefit": "Removes 2 silent client/server mismatch points and 7 duplicate zone lists; adding a fourth zone becomes a one-line change plus compiler errors where Record<ZoneId, ...> tables need an entry.",
+    "risk": "Very low.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "7. Run one end-to-end smoke in CI; the integration layer is otherwise untested",
+    "where": ".github/workflows/ci.yml (runs npm run setup, npm test, npm run build); package.json:13 (test script); client/e2e/*.cjs (10 scripts, 2,895 lines); client/src/app/features/ (21 files, 7,409 lines); client/src/core/game.ts",
+    "evidence": "Of the 132 client test files, only tests/world/content-wiring.test.ts (softBounds.ts) and tests/world/foundation.test.ts (sky.ts) import anything under app/; none imports core/game.ts or main.ts. The 26k lines of unit tests sit on pure modules with fan-out 0, while the code with the highest churn and coupling (exteriorScene.ts 16 commits, game.ts 12, main.ts 10, app/features/quests.ts 7) is exercised only by e2e scripts that neither npm test nor CI runs. registerFeatures() catches and logs a failing feature (app/index.ts:113), so a broken feature does not even fail the page load.",
+    "change": "Do not write unit tests for the glue. Add one CI step that builds, starts server + preview, runs client/e2e/full.cjs headless with SwiftShader, and fails if the console contains '[app] feature \"...\" failed to register' or any '[bus] handler ... threw'. Keep the other nine e2e scripts manual.",
+    "effort": "M",
+    "benefit": "Every push checks that all 21 features register and the base loop runs: the one class of defect (wiring breakage after a merge) that 26k lines of unit tests cannot see. Makes further review rounds on pure modules unnecessary as a safety net.",
+    "risk": "Software-GL e2e in CI can be slow or flaky; cap it to the single smoke script and a fixed timeout, and treat only registration errors and thrown handlers as failures.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "8. Process: adopt 8 rules for parallel sessions (what would have prevented the worst of the above)",
+    "where": "Project conventions (README.md or a short CONTRIBUTING section); evidence from client/src/landmarks/ (prefix files _outdoor_*, _rp_*, _rooms_*, _venue_*), client/tests/ layout, commit history",
+    "evidence": "What the one-directory-per-agent approach produced: (good) zero value-import cycles and 11 modules with no outward imports, so merges were mechanical; (bad) stream + materials + own terrain renderer + own sky dome were written, tested (139 tests) and in part reviewed (tests named review/adversarial exist in 10 files) before the merge decided the other contributor's world/ layer would be used; four agents sharing landmarks/ each wrote their own util file (pointInRing 4 times, hash 4 times in that one directory); 14 pointInRing copies overall; tests are flat for the base game (15 tests/*.test.ts) and per-module for features (22 directories, four of them named after sub-agents: landmarks-outdoor/-rooms/-rp/-venues); 40 of 120 commits are WIP snapshots mixing several sessions' work.",
+    "change": "Rules: (1) Wire before polish: a module gets a registered app/features entry and one e2e-visible effect before it gets more than a smoke test or any review round; modules not wired within one integration cycle are deleted, not kept 'for later'. (2) Feature modules may import shared/ and core/math.ts (and ui/dom.ts for DOM); copying a geometry, rng or DOM helper is not allowed, adding to core/math.ts is. (3) One owner per source of truth: before generating or rendering terrain, sky, landmarks or quality tables, name the existing owner in the task brief; a second implementation requires deleting the first in the same change. (4) Cross-feature calls go through a typed entry in the Services interface; no string lookups with inline casts, no empty catch around them. (5) Shared state fields (LocalState) are written only through a function in their owning module, which emits the change event; nobody else assigns them. (6) Any string or number that crosses client/server/tools (interior sentinels, zone ids, radii, speed caps) lives in shared/. (7) Tests that read client/public/world must load the same file the client loads for that zone; tests live in client/tests/<module>/ with the module's name. (8) Review once, at the integration diff (app/features + core + shared changes), not per isolated module; a second review round only for server validation, protocol and persistence changes.",
+    "effort": "S",
+    "benefit": "Prevents a repeat of roughly 9.6k dead source lines + 139 dead tests, the 14-fold utility duplication, the two-terrain divergence and the review effort spent on code that was never wired. Rule 8 puts review where the defects can actually be seen (the glue), which is the cheapest correct amount of review for this codebase.",
+    "risk": "None technical; rules only help if the session briefs include them.",
+    "doFirst": true,
+    "worthDoing": true
+   },
+   {
+    "title": "9. Procedural landmark models are fully built and then disposed when a GLB supersedes them",
+    "where": "client/src/app/features/landmarks.ts:154-182 (add(): make() runs, then activeGlb() is checked, then r.model.dispose()); client/src/landmarks/supersede.ts (GLB_RULES); superseded builders: landmarks/{bruinBear,invertedFountain,shapiroFountain,janssSteps,sculptures,drake,rosebowl}.ts plus _outdoor_{bearShape,fountainGeom,janssProfile,mesh,sculptureParams,water,util}.ts",
+    "evidence": "landmarks.ts:157 calls make() (geometry, materials, LODs) before line 170 asks whether a GLB of the exterior layer exists; line 182: 'r.model.dispose(); // GPU resources are not needed; plaque / grapple points / surfaceAt are plain data'. GLBs exist for bruin_bear, inverted_fountain, shapiro_fountain, janss_steps, sculpture_garden, drake_stadium, rose_bowl (client/public/models, client/src/world/landmarks/*.json), so with landmark models enabled about 7 procedural models (roughly 3.8k lines of builder code incl. helpers) are constructed at zone load only to read a plaque position, grapple points and a surface function. They also ship in the bundle as the fallback for the preset that hides landmark models and for a failed GLB download.",
+    "change": "Smallest step: measure the build time once (wrap buildZone in performance.now() via the existing __game.listLandmarks hook). If it is more than a few tens of ms, give LandmarkModel factories a `dataOnly` option (plaque, grapplePoints, solids, surfaceAt without meshes) and call it when activeGlb() is set. Do not delete the procedural builders while the phone preset (landmarkModels off) and the load-failure fallback still use them; decide that when the Rose Bowl replacement lands.",
+    "effort": "M",
+    "benefit": "Avoids constructing and immediately freeing 7 models' geometry on every UCLA / Rose Bowl load (ms not measured); clarifies which copy is live. Lines deleted: none now.",
+    "risk": "Medium: plaques, grapple anchors and walkable surfaces come from the procedural model objects; a data-only path that drifts from the mesh path would misplace them.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "10. Rose Bowl has three implementations; pick the survivor when the replacement lands",
+    "where": "client/src/rosebowl/ (4 files, 894 lines: procedural bowl, live when the GLB is absent/hidden; main.ts:24 swaps game.createExterior to it); client/src/landmarks/rosebowl.ts (704 lines, built by app/features/landmarks.ts and superseded at runtime); client/public/models/rose_bowl.glb + client/src/world/landmarks/rose_bowl.json (1.65 MB manifest, lazily imported, world/landmarks.ts:117-122)",
+    "evidence": "rosebowl/index.ts:39-43 documents both modes ('Set when the stadium is the exterior layer's model (rose_bowl.glb), not the procedural bowl'); app/features/landmarks.ts:416,441-449 branches on st.glb; services key 'rosebowl' is set in main.ts:53 and then mutated with Object.assign in landmarks.ts:490. Seat sections, goal posts and quests read from whichever is active (minigames.ts:493, quests.ts:152,597).",
+    "change": "No action while the replacement is in progress (task brief says so). When it lands: delete landmarks/rosebowl.ts and its test (client/tests/landmarks-venues/rosebowl.test.ts), keep rosebowl/ only if a no-GLB fallback is still required, and replace the Object.assign mutation with a field on the typed service (item 3).",
+    "effort": "M",
+    "benefit": "About 700-1,600 lines and one of the three code paths for seats/goal posts removed once decided; fewer 'which stadium is this' branches (7 files branch on zone === 'rosebowl' or st.glb).",
+    "risk": "Touching it now collides with the in-flight replacement.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "11. window.__game: guard the flat merge against accidental key collisions",
+    "where": "client/src/main.ts:55 (Object.assign(api, app.testApi)); client/src/app/features/landmarks.ts:526 and siteLandmarks.ts:428-432 (both define listLandmarks)",
+    "evidence": "About 50 keys from 21 features are merged flat into about 30 base helpers; a static scan found one duplicate key, listLandmarks, where siteLandmarks deliberately captures and wraps the earlier one (so the result depends on registration order). Nothing would report an accidental overwrite of, say, teleport or getState by a feature. No production code reads window.__game (grep: only main.ts:140-141).",
+    "change": "In main.ts replace Object.assign with a 6-line loop that console.warns when a testApi key already exists on api and is not listed in a tiny allow-list (listLandmarks). Do not namespace the helpers: the e2e scripts use 39 distinct __game.* accessors and renaming them buys nothing.",
+    "effort": "S",
+    "benefit": "Turns a silent test-helper overwrite (tests then exercise the wrong function) into a visible warning; 6 lines.",
+    "risk": "None.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "12. Location state has 8 writers and no change event (do when next touching interiors, not now)",
+    "where": "client/src/core/state.ts:15-18,39-47; writers: interior/index.ts:366,452,469,636,671, interior/dormProvider.ts, dorms/index.ts, app/features/dorms.ts, app/features/tunnels.ts:157,186, bus/travel.ts:496, core/game.ts:205; pollers: app/features/quests.ts:565-597, facts.ts:322-329, intro.ts:169-191",
+    "evidence": "state.interior is assigned at 12 sites in 8 files and read in 33; state.room 12 sites in 7 files; state.floor 9 in 5; indoorLabel 8 in 3. The field multiplexes three meanings by string convention (Building.id, 'tunnels', 'bus:ride'; room uses '#floor:<n>' for dorm floors) and consumers re-derive the kind with string tests at about 20 sites (e.g. quests.ts:578 `s.interior && s.interior !== TUNNELS_INTERIOR && !s.interior.startsWith('bus:')`, facts.ts:327 which omits that filter and is only safe because the catalog lookup misses). Because there is no event, three features keep their own lastInterior/lastRoom copies and diff every frame. state.waypoint similarly has 3 writers (core/game.ts setWaypoint, game/host.ts:54, app/features/social.ts:366) arbitrated by rush/quest flags.",
+    "change": "Add `setLocation(state, bus, { interior, room, floor, label })` in core/state.ts that assigns the fields and emits one 'location:changed' { kind: 'outdoor'|'building'|'tunnels'|'bus', previous } event; convert the 12 write sites mechanically; let quests/facts/intro subscribe instead of diffing. Keep the fields as they are (the wire format uses them).",
+    "effort": "M",
+    "benefit": "One place decides what 'indoors' means; removes 3 per-frame diff blocks and about 20 string-sentinel tests; prevents the next feature from treating the tunnels or the bus as a building (stamps, quests, friend status).",
+    "risk": "Medium: interior/index.ts transitions are order-sensitive (scene switch vs state write); do it together with an e2e run of interiors-plus.cjs and quests.cjs. Not urgent because the current code works.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "13. Small stale leftovers to remove in the same commit as item 1",
+    "where": "client/src/core/game.ts:60 (`quality = { get ratio() }` 'Legacy view'), client/src/menu/settings.ts:9-18 (Quality 'low'|'medium'|'high', drawDistance kept 'only so old saved settings parse'), client/src/app/index.ts:49 (traversal line carries softBounds' comment), client/src/quests/index.ts:55-56",
+    "evidence": "menu/settings.ts header: 'Graphics ... are NOT stored here any more ... the drawDistance / quality fields and their pure helpers below are kept only so old saved settings parse'; the project has no released users with saved settings. game.ts:60-61 keeps a getter object for 'game/host.ts GameplayHost.quality'.",
+    "change": "Delete the legacy fields/helpers and their tests, fix the two comments.",
+    "effort": "S",
+    "benefit": "About 60-100 lines and one more 'which quality setting is real' question removed; quality then has exactly one source (game.perf.settings, mirrored to ctx.quality by app/features/perf.ts:45,73).",
+    "risk": "Very low.",
+    "doFirst": false,
+    "worthDoing": true
+   },
+   {
+    "title": "14. NOT worth doing: mass de-duplication of math/geometry/DOM helpers",
+    "where": "pointInRing: client/src/core/math.ts:50, facts/reach.ts:15, rosebowl/model.ts:86, audio/groundSurface.ts:16, landmarks/_rp_frame.ts:37, _rooms_util.ts:60, _venue_math.ts:27, _outdoor_util.ts:96, pois/util.ts:22, traversal/geom.ts:5, stream/geom2d.ts:32, ambient/walkGraph.ts:13, ambient/spots.ts:28, shared/importance.ts:133, tools/src/osm-geo.ts:139; DOM helper h/el: ui/dom.ts:5, facts/ui/dom.ts:7, quests/ui/dom.ts:8, bus/picker.ts:54, social/styles.ts:171, intro/view.ts:9, minigames/hud.ts:112, classroom/photoViewer.ts:8",
+    "evidence": "Counts in the metrics (14 pointInRing, 20 hash, 18 clamp, 10 ring area, 8 smoothstep, 8 DOM helpers). Each copy is 5-10 lines, pure, and covered by its module's tests; no divergence that causes a defect was found.",
+    "change": "Leave existing copies. Apply rule 2 going forward (features may import core/math.ts and ui/dom.ts). Item 1 removes one copy for free (stream/geom2d.ts).",
+    "effort": "M",
+    "benefit": "A full consolidation would delete only about 300-400 lines while touching about 40 files and their tests.",
+    "risk": "Churn across every module for no user-visible gain; subtle edge-rule differences (boundary points) could change placement results.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "15. NOT worth doing: splitting the large register() closures or the base-module tangle",
+    "where": "client/src/app/features/quests.ts:148-891 (743 lines), minigames.ts:127-831 (704), social.ts:58-615 (557), traversal.ts:71-612 (541), landmarks.ts:126-567 (441); module SCC of core, world, player, ui, net, game, interior, classroom, dorms, menu, dev; upward imports core/game.ts -> perf/, sky/ and core/events.ts -> quests/events.ts, perf/settings.ts (types)",
+    "evidence": "The closures are long but linear wiring with no file-level cycles; the 11-module base SCC has zero value-import file cycles (the only file cycle is type-only, 4 files). core/game.ts importing perf and sky is a deliberate choice documented at game.ts:10-13 (they must exist before the first frame, before any feature registers).",
+    "change": "None now. When a glue file is next changed substantially, extract the piece being changed into the feature module where it can be unit tested (quests.ts per-frame location feed, lines 565-600, is the best first candidate and disappears with item 12).",
+    "effort": "L",
+    "benefit": "Readability only; no defect or performance evidence.",
+    "risk": "High regression risk in the least-tested layer for no measured gain.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "16. NOT worth doing: a central keyboard manager, a namespaced test API, schema validation of generated data, or splitting shared/minigames.ts",
+    "where": "21 window/document keydown listeners in 18 files (Escape handled in 19 files; KeyP in interior/index.ts:656 and app/features/social.ts:458, already coordinated by comment and state check); shared/minigames.ts (2,299 lines, imported by 15 client files and 1 server file); client/public/world/*.json",
+    "evidence": "No key conflict found in the binding table extracted from the sources (P is split by `!s.room`; J, B, M, T, V, X, G, H each have one owner outside minigames). Data: 1,988 of 1,988 building-id references across classrooms/dorms/facts/tunnels/pois resolve; the pipeline regenerates all files in one command. shared/minigames.ts is large but cohesive (pure simulation + validation shared with the server).",
+    "change": "None. If a key conflict ever appears, add a 20-line table of bindings to ui/, not a manager.",
+    "effort": "L",
+    "benefit": "None demonstrated.",
+    "risk": "Over-engineering; each would touch a dozen or more files.",
+    "doFirst": false,
+    "worthDoing": false
+   },
+   {
+    "title": "17. NOT worth doing now: deleting the harness pages of live modules",
+    "where": "client/harness/{ambient,audio,dorms,facts,intro,landmarks-outdoor,landmarks-rooms,landmarks-venues,minigames,pois,quests,social,traversal,tunnels}.html and the matching src/*/harness*.ts (about 16 files, about 3,900 lines), plus audio/{analysis,verify}.ts and facts/fixture.ts which only harnesses import",
+    "evidence": "Not referenced by e2e scripts, CI or either README; not part of the production build; they import only their own (live) module. They cost type-check time only (whole client tsc is 18.7 s).",
+    "change": "Leave them; delete a harness the next time its module's API change would require updating it (do not maintain them). Remove the 6 belonging to dead modules with item 1.",
+    "effort": "S",
+    "benefit": "About 3,900 lines if deleted, but zero runtime or test-time effect; some are still a quick way to look at one module in isolation.",
+    "risk": "None either way.",
+    "doFirst": false,
+    "worthDoing": false
+   }
+  ],
+  "notChecked": [
+   "Bundle size effect of the procedural landmark builders and of the eager world/landmarks/*.json manifests: no production build was run (vite build would write dist/ into the worktree); the dead modules in item 1 are unreachable from the entry, so their bundle effect is zero by construction.",
+   "Runtime cost of building-then-disposing superseded procedural landmarks (item 9) and of the duplicate JSON fetch/parse (item 4): not profiled; only the code path and file sizes were verified.",
+   "Full test suite and e2e scripts were not run; only the 20 test files tied to the deletion candidates (151 tests, all passing, 12.8 s) and client tsc --noEmit (clean, 18.7 s).",
+   "Server and tools internals beyond protocol routing: server/src (3.7k lines) and tools/src (10.5k lines) were checked for message handling, shared constants and terrain usage only; no dead-code or duplication pass was done inside them, and tools/blender and data/procgen were not examined.",
+   "Per-message validation depth on the server: every C2S type was confirmed to have a handler, but the field-level strictness of each validator (server/src/validation.ts, quests/validation.ts, shared/social.ts, shared/minigames.ts) was not audited.",
+   "Unused exports inside shared/: a name-based scan was inconclusive because shared/quests.ts re-exports the shared/quests/ files as a barrel; no shared file is unused (every one has client or server importers).",
+   "Resource disposal correctness: scene registration/unregistration sites were listed (interior/index.ts and rosebowl/index.ts unregister; tunnels, arena, bus ride and exterior scenes are registered once and kept), but GPU leak behaviour over long sessions was not measured. 56 bus.on() calls in app/features keep no unsubscribe handle, which is fine only because features are never unregistered.",
+   "Whether another active session is currently wiring stream/, materials/ or the sky dome: the audit saw only the snapshot at 19f9c65; check open branches before deleting.",
+   "Review-round ROI in numbers (defects found per round): the git history has no per-round markers (40 of 120 commits are mixed WIP snapshots), so this dimension can only show where test and review effort landed relative to where the integration risk is, not a per-round count.",
+   "Existence of a pipeline-side test that already checks cross-file building-id integrity: the data is consistent today (0 of 1,988 references missing) but tools/src/*.test.ts were not read to see whether that is enforced."
+  ]
+ }
+}
