@@ -13,8 +13,6 @@ __pycache__/
 # run_campus.py; reference photos are third-party (Mapillary CC BY-SA, Google Street View) and
 # never committed or shipped
 client/node_modules
-client/public/models/gen/
-client/src/world/landmarks/gen/
 data/procgen/mapillary/
 data/procgen/photos/
 data/procgen/streetview/
