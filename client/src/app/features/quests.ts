@@ -26,6 +26,7 @@ import {
   currentObjective, generateSwingTrial, getQuestDef, getReward, QUEST_DEFS, questDataFromFiles, resolveLandmarks, roofHeightAt, solveKick,
   STAMP_CATEGORY_REWARD, STAMP_MILESTONES,
 } from '../../../../shared/quests.ts';
+import { importanceCtx } from '../../data/importance.ts';
 import type {
   ActivityId, CosmeticSlot, LandmarkRef, QuestData, QuestEvent, QuestId, QuestInstance, QuestObjective, QuestPlace,
   QuestPlan, QuestTarget, S2CQuest, SeatSection, StampCategory,
@@ -186,7 +187,9 @@ export async function register(ctx: AppContext): Promise<void> {
       if (l.classroomId !== undefined) ref.classroomId = l.classroomId;
       landmarks.push(ref);
     }
-    return questDataFromFiles({ ...base, ...(stadium ? { seatSections: stadium.sections, goalPosts: GOAL_POSTS } : {}), landmarks });
+    const qd = questDataFromFiles({ ...base, ...(stadium ? { seatSections: stadium.sections, goalPosts: GOAL_POSTS } : {}), landmarks });
+    qd.importance = importanceCtx(); // THE ENTERABLE RULE as installed (data/importance.ts): same doors, same building stamps
+    return qd;
   };
   let data = buildData();
 

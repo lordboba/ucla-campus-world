@@ -4,20 +4,24 @@ import { describe, expect, it } from 'vitest';
 import type { Building, FactFile, Zone } from '../../../shared/types.ts';
 import { questDataFromFiles, resolveLandmarks } from '../../../shared/quests/data.ts';
 import { buildStampBook } from '../../../shared/quests/stamps.ts';
-import { isEnterable } from '../../src/data/campus.ts';
+import { hasUsableDoor, isEnterable } from '../../src/data/campus.ts';
+import { installImportanceFromWorld } from '../../scripts/importance-node.ts';
 import { Almanac } from '../../src/facts/almanac.ts';
 import { buildLandmarkView } from '../../src/facts/almanacView.ts';
 import { StampCatalog } from '../../src/facts/catalog.ts';
 import { FactIndex } from '../../src/facts/factIndex.ts';
 import { buildLandmarks, landmarksFromStampKeys } from '../../src/facts/landmarks.ts';
-import { containingBuilding, depthInside, indoorStamps, outsideDoor, relocatePlaces, type ReachBuilding } from '../../src/facts/reach.ts';
+import { containingBuilding, depthInside, indoorStamps, outsideDoor, relocatePlaces, streetSideStamps, type ReachBuilding } from '../../src/facts/reach.ts';
 import { ProximityStamper, PROXIMITY_CATEGORIES } from '../../src/facts/stamper.ts';
 import { STAMP_CATEGORIES, type StampDef } from '../../src/facts/types.ts';
 import { CREDITS, CREDIT_NOTES } from '../../src/menu/credits.ts';
 import { royceAsymmetry } from '../../src/landmarks/royce.ts';
 import { worldFiles } from './_data.ts';
 
+installImportanceFromWorld(); // THE ENTERABLE RULE from the published files, as in the game
 const enterable = (b: ReachBuilding): boolean => isEnterable(b as Building);
+// as in app/features/facts.ts: a plaque inside ANY solid building with a door stands at that door
+const solidWithDoor = (b: ReachBuilding): boolean => hasUsableDoor(b);
 
 async function real() {
   const w = await worldFiles();
@@ -35,8 +39,9 @@ async function real() {
     const b = byId.get(`${def.zone}|${def.id}`);
     return !b || isEnterable(b);
   };
-  const reach = relocatePlaces(w.facts, zones, enterable);
-  const catalog = new StampCatalog({ facts: reach.file, zones, classrooms: w.classrooms, dorms: w.dorms, pois: w.pois, tunnels: w.tunnels, landmarks, include });
+  const reach = relocatePlaces(w.facts, zones, solidWithDoor);
+  const catalog = new StampCatalog({ facts: reach.file, zones, classrooms: w.classrooms, dorms: w.dorms, pois: w.pois, tunnels: w.tunnels, landmarks, include,
+    isEnterable: (b) => !!b.name && b.kind !== 'part' && isEnterable(b as Building) }); // named + THE rule: what the feature passes
   return { w, zones, book, landmarks, catalog, reach };
 }
 
@@ -55,7 +60,13 @@ describe('real files: the Almanac and the quest stamp book agree, and 100 % is r
   it('every building / dorm stamp has a usable door', async () => {
     const r = await real();
     if (!r) return;
-    for (const z of r.zones) for (const b of z.buildings) if (b.name && b.kind !== 'part') expect(isEnterable(b), `${z.id} ${b.id} ${b.name}`).toBe(true);
+    // only enterable buildings (THE rule) have a building stamp; every one of them has a door in the data
+    const stamped = new Set(r.catalog.list('building').map((d) => d.id));
+    expect(stamped.size).toBeGreaterThan(100);
+    for (const z of r.zones) for (const b of z.buildings) {
+      if (stamped.has(b.id)) expect(isEnterable(b) && hasUsableDoor(b), `${z.id} ${b.id} ${b.name}`).toBe(true);
+      else if (b.name && b.kind !== 'part') expect(isEnterable(b), `${z.id} ${b.id} ${b.name} has no stamp`).toBe(false);
+    }
     const ucla = new Map(r.zones[0].buildings.map((b) => [b.id, b]));
     for (const d of r.w.dorms?.dorms ?? []) {
       if (!r.catalog.has(`dorm:${d.id}`)) continue;
@@ -67,7 +78,7 @@ describe('real files: the Almanac and the quest stamp book agree, and 100 % is r
     const r = await real();
     if (!r) return;
     for (const p of r.reach.file.places) {
-      const hit = containingBuilding(r.zones.find((z) => z.id === p.zone), p.pos[0], p.pos[1], enterable);
+      const hit = containingBuilding(r.zones.find((z) => z.id === p.zone), p.pos[0], p.pos[1], solidWithDoor);
       expect(hit ? hit.depth : 0, `${p.id} ${p.name}`).toBeLessThan(1.5);
     }
     for (const m of r.reach.moved) if (m.buildingId) expect(r.reach.file.places.find((p) => p.id === m.placeId)?.buildingId).toBe(m.buildingId);
@@ -87,6 +98,7 @@ describe('real files: the Almanac and the quest stamp book agree, and 100 % is r
     for (const c of PROXIMITY_CATEGORIES) prox.push(...r.catalog.list(c));
     const poiBuilding = new Map((r.w.pois?.pois ?? []).filter((p) => p.buildingId).map((p) => [p.id, p.buildingId!]));
     const indoor = indoorStamps(prox, r.zones, enterable, (d) => poiBuilding.get(d.id));
+    const street = streetSideStamps(prox, r.zones, enterable);
     const viaBuilding = new Set<StampDef>();
     for (const l of indoor.values()) for (const d of l) viaBuilding.add(d);
     expect(prox.length).toBeGreaterThan(150);
@@ -97,7 +109,18 @@ describe('real files: the Almanac and the quest stamp book agree, and 100 % is r
       expect(d.pos![0] >= b.minX && d.pos![0] <= b.maxX && d.pos![1] >= b.minZ && d.pos![1] <= b.maxZ, `${d.key} in bounds`).toBe(true);
       const hit = containingBuilding(zone, d.pos![0], d.pos![1], enterable);
       if (hit) expect(viaBuilding.has(d), `${d.key} is ${hit.depth.toFixed(1)} m inside ${hit.building.id}`).toBe(true);
+      // inside an EXTERIOR-ONLY building (THE ENTERABLE RULE): awarded from the street at its door, or it is so
+      // close to the wall that the ordinary proximity radius reaches it from outside
+      const solid = hit ? null : containingBuilding(zone, d.pos![0], d.pos![1]);
+      if (solid) {
+        const st = street.find((x) => x.def === d);
+        if (solid.depth >= 2) {
+          expect(st, `${d.key} is ${solid.depth.toFixed(1)} m inside exterior-only ${solid.building.id}`).toBeTruthy();
+          expect(containingBuilding(zone, st!.pos[0], st!.pos[1]), `${d.key}: street point is outdoors`).toBeNull();
+        }
+      }
     }
+    expect(street.length).toBeGreaterThan(20);
     // the stamper really awards an outdoor one at its position
     const outdoor = prox.find((d) => !viaBuilding.has(d) && d.zone === 'ucla')!;
     const almanac = new Almanac({ storage: null });

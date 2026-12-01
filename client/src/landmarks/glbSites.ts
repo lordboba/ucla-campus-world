@@ -36,6 +36,8 @@ export interface GlbSite {
   holes?: { center: XZ; radius: number }[];
   /** The terrain under the manifest's ramps is not drawn either (a stairway that covers its ground completely). */
   cutRamps?: boolean;
+  /** More rectangles [x0, x1, z0, z1] (after `offset`) of terrain the model covers itself. */
+  cutRects?: ReadonlyArray<readonly [number, number, number, number]>;
   /**
    * The model's ramps win over terrain that pokes through them by less than this (m): the player stands on the
    * model's surface, not on the lidar bump hidden under it. Without it the higher of the two is walked on.
@@ -85,6 +87,12 @@ export const GLB_SITES: ReadonlyArray<GlbSite> = [
   // the lidar ground is up to 0.31 m above the model's middle landing: the terrain under the stair is not drawn and
   // the stair's own surface is what is walked on
   { slug: 'janss_steps', landmarkId: 'janss-steps', offset: [0, 0], base: { kind: 'absolute' }, cutRamps: true, surfaceWins: 0.6 },
+  // Shapiro Fountain (absolute heights): the basin — floor 17.75, walkable: graduates wade in — replaces the ground
+  // under it; its floor is what is stood on where the lidar ground is a little higher
+  {
+    slug: 'shapiro_fountain', landmarkId: 'shapiro-fountain', offset: [0, 0], base: { kind: 'absolute' },
+    cutRects: [[131.0, 135.6, -136.95, -127.75]], surfaceWins: 0.8,
+  },
   {
     slug: 'sculpture_garden', landmarkId: 'sculptures', offset: [0, 0], base: { kind: 'absolute' },
     covers: [289, 439.1, -496.5, -394.5], coversMargin: 40,
@@ -173,9 +181,10 @@ export const inBox = (box: readonly [number, number, number, number], x: number,
 
 /** Rectangles [x0, x1, z0, z1] of terrain a site covers itself (its ramps, when cutRamps is set), in zone coordinates. */
 export function siteCutRects(m: SiteManifestLike, site: GlbSite): [number, number, number, number][] {
-  if (!site.cutRamps) return [];
   const [dx, dz] = site.offset;
-  return m.ramps.map((r) => [r.x0 + dx, r.x1 + dx, r.z0 + dz, r.z1 + dz]);
+  const out: [number, number, number, number][] = (site.cutRects ?? []).map((r) => [r[0], r[1], r[2], r[3]]);
+  if (site.cutRamps) for (const r of m.ramps) out.push([r.x0 + dx, r.x1 + dx, r.z0 + dz, r.z1 + dz]);
+  return out;
 }
 
 /** First two words of a title, without accents, punctuation or a leading article: "The Walking Man" = "Walking Man". */

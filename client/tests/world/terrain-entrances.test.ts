@@ -11,6 +11,7 @@
 import { describe, expect, it } from 'vitest';
 import type { TerrainFile, Zone } from '../../../shared/types.ts';
 import { isEnterable } from '../../src/data/campus.ts';
+import { installImportanceFromWorld } from '../../scripts/importance-node.ts';
 import { StadiumModel, prepareStadiumZone } from '../../src/rosebowl/model.ts';
 import { flattenStadiumPad } from '../../src/rosebowl/pad.ts';
 import { terrainFromFile, type TerrainData } from '../../src/terrain/load.ts';
@@ -64,6 +65,8 @@ function summarize(r: ReturnType<typeof terrainReach>): string {
     + `door sill below floor: >1 m ${r.sillBelowFloor.over1m}, >3 m ${r.sillBelowFloor.over3m}, max ${r.sillBelowFloor.max.toFixed(1)} m`;
 }
 
+installImportanceFromWorld(); // THE ENTERABLE RULE from the published files: "enterable" = what the game offers a door for
+
 describe('every entrance is reachable on the real terrain', () => {
   for (const id of ['ucla', 'rosebowl', 'jrs']) {
     const data = load(id);
@@ -85,6 +88,8 @@ describe('every entrance is reachable on the real terrain', () => {
       } else terrain = terrainFromUsgs(usgs!, zone);
       const r = terrainReach(zone, terrain, opts);
       console.log(summarize(r));
+      if (id === 'ucla') expect(r.enterable, 'the rule is installed: only the important buildings').toBeGreaterThan(120);
+      if (id === 'ucla') expect(r.enterable).toBeLessThan(260);
       // flat reference (same footprints, no relief): what the terrain adds is the difference
       const flat = terrainReach(zone, Terrain.flat(), { isEnterable, solids: undefined });
       const flatUnreachable = new Set(flat.unreachableBuildings), flatBadExits = new Set(flat.badExits);

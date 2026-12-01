@@ -78,7 +78,8 @@ describe('Campus Explorer Stamps', () => {
   const book = buildStampBook(data);
   it('totals are computed from the real data', () => {
     expect(book.keys.classroom.length).toBe(W.classrooms.classrooms.filter((c) => c.osmBuildingId && !c.offCampusId).length);
-    expect(book.keys.building.length).toBeGreaterThan(200);
+    expect(book.keys.building.length).toBeGreaterThan(100); // named ENTERABLE buildings only (shared/importance.ts)
+    expect(book.keys.building.length).toBeLessThan(200);
     expect(book.keys.landmark.length).toBeGreaterThanOrEqual(8);
     if (W.dorms) expect(book.keys.dorm.length).toBe(W.dorms.dorms.filter((d) => d.inZone).length);
     if (W.tunnels) expect(book.keys.tunnel.length).toBe(W.tunnels.stamps.length);
