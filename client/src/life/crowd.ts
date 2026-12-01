@@ -148,6 +148,7 @@ export class LifeCrowd {
   private readonly byKey = new Map<number, Npc>();
   private readonly tmpA: Anchor[] = [];
   private queryBudget = 0;
+  private frame = 0;
   private lastPx = Infinity; private lastPz = Infinity; private warm = 0;
   private phase: TermPhase = 'normal';
   private jogLoop: PathRec | null = null;
@@ -568,6 +569,7 @@ export class LifeCrowd {
    */
   pose(t: number, dt: number, px: number, pz: number, playerSpeed: number, groundAt: (x: number, z: number) => number): void {
     const f0 = now();
+    this.frame = (this.frame + 1) | 0;
     const inside = (x: number, z: number): boolean => this.walk.buildings.inside(x, z);
     for (const n of this.live) {
       const src = n.src;
@@ -636,7 +638,8 @@ export class LifeCrowd {
       n.dist = Math.hypot(x - px, z - pz);
       if (n.wave > 0 && n.activity !== 'dance') n.wave = Math.max(0, n.wave - dt);
       // ground (cached while the NPC moves less than 0.5 m)
-      if (Number.isNaN(n.lastY) || Math.abs(x - n.lastYX) + Math.abs(z - n.lastYZ) > 0.5) { n.lastY = groundAt(x, z); n.lastYX = x; n.lastYZ = z; }
+      // (and re-sampled every ~2 s anyway: terrain / landmark surfaces stream in after a teleport)
+      if (Number.isNaN(n.lastY) || Math.abs(x - n.lastYX) + Math.abs(z - n.lastYZ) > 0.5 || ((this.frame + n.key) & 127) === 0) { n.lastY = groundAt(x, z); n.lastYX = x; n.lastYZ = z; }
       n.y = n.lastY + (n.activity === 'skate' ? 0.11 : 0);
     }
     // keep apart: O(n^2) over at most `cap` (120) NPCs, only moving ones are nudged
@@ -700,12 +703,14 @@ export class LifeCrowd {
   /** Stadium-shaped loop around the track (from the pitch POIs around it; falls back to a 400 m oval at the anchor). */
   private trackLoop(a: Anchor): PathRec | null {
     if (this.jogLoop) return this.jogLoop;
+    // a 400 m oval (two 84 m straights, 36.5 m bends) around the track POI, long axis north-south as at Drake Stadium;
+    // joggers use the outer lanes (+1.5 m)
     const half = 42, r = 36.5 + 1.5, pts: XZ[] = [];
-    const cx = a.x - 7, cz = a.z + 2;
-    for (let k = 0; k <= 12; k++) pts.push([cx - half + (2 * half * k) / 12, cz + r]);
-    for (let k = 1; k <= 16; k++) { const ang = Math.PI / 2 - (Math.PI * k) / 16; pts.push([cx + half + Math.cos(ang) * r, cz + Math.sin(ang) * r]); }
-    for (let k = 1; k <= 12; k++) pts.push([cx + half - (2 * half * k) / 12, cz - r]);
-    for (let k = 1; k <= 16; k++) { const ang = -Math.PI / 2 - (Math.PI * k) / 16; pts.push([cx - half + Math.cos(ang) * r, cz + Math.sin(ang) * r]); }
+    const cx = a.x, cz = a.z;
+    for (let k = 0; k <= 12; k++) pts.push([cx + r, cz + half - (2 * half * k) / 12]);                                   // east straight, northwards
+    for (let k = 1; k <= 16; k++) { const ang = (Math.PI * k) / 16; pts.push([cx + Math.cos(ang) * r, cz - half - Math.sin(ang) * r]); }   // north bend
+    for (let k = 1; k <= 12; k++) pts.push([cx - r, cz - half + (2 * half * k) / 12]);                                   // west straight, southwards
+    for (let k = 1; k <= 16; k++) { const ang = Math.PI + (Math.PI * k) / 16; pts.push([cx + Math.cos(ang) * r, cz + half - Math.sin(ang) * r]); } // south bend
     const p = pathFromPoints(pts);
     p.loop = true;
     this.jogLoop = p;
