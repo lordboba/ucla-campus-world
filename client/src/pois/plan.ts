@@ -163,6 +163,9 @@ function boxRing(x: number, z: number, yaw: number, hx: number, hz: number): XZ[
 
 const tmpPt = { x: 0, z: 0, tx: 0, tz: 0 };
 
+/** Rise / run above which a mapped stairs line is not built (real flights stay under ~0.75; the terrain is sampled at both ends). */
+export const MAX_STAIR_SLOPE = 1.1;
+
 export function buildPoiPlan(allPois: ReadonlyArray<Poi>, o: PoiPlanOptions): PoiPlan {
   const groundAt: GroundFn = finiteGround(o.groundAt);
   const pathIndex = o.paths && o.paths.length ? new PathIndex(o.paths) : null;
@@ -375,6 +378,9 @@ export function buildPoiPlan(allPois: ReadonlyArray<Poi>, o: PoiPlanOptions): Po
     if (r.builder === 'stairs') {
       const c = buildStairCorridor(poi, g);
       if (!c) { d.status = 'no-geometry'; d.reason = 'degenerate stairs line'; stat(poi.kind).noGeometry++; continue; }
+      // a "flight" steeper than any real stair is a terrain step at a building edge / retaining wall crossing a short
+      // mapped line: as a walkable wedge it would only catch players placed at the door beside it (no stairs drawn)
+      if (Math.abs(c.y1 - c.y0) > MAX_STAIR_SLOPE * c.length) { d.status = 'no-geometry'; d.reason = 'steeper than a real flight (terrain step)'; stat(poi.kind).noGeometry++; continue; }
       job.corridor = c; plan.corridors.push(c);
     } else if (r.builder === 'bridge') {
       const c = buildBridgeCorridor(poi, g);

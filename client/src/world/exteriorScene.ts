@@ -318,7 +318,13 @@ export class ExteriorScene implements GameScene {
     let moved = 0;
     for (const d of this.doors) {
       const sx = d.frame.x + d.frame.nx * ENTRANCE_STANDOFF, sz = d.frame.z + d.frame.nz * ENTRANCE_STANDOFF;
-      const t = this.terrain.heightAt(sx, sz), g = this.groundAt(sx, sz, t + 0.6); // what somebody walking up to the door stands on
+      const t = this.terrain.heightAt(sx, sz);
+      let g = this.groundAt(sx, sz, t + 0.6); // what somebody walking up to the door stands on
+      // a deck above the doorstep (footbridge / stair landing) that is nearer the building's floor level than the
+      // ground under it: the door is ON the deck (a bridge leading to an upper entrance), and that is also where a
+      // player leaving the building is put
+      const top = this.groundAt(sx, sz, Infinity), base = this.buildingBaseY(d.building);
+      if (Number.isFinite(top) && top - g > DOOR_GRADE_TOLERANCE && Math.abs(top - base) < Math.abs(g - base)) g = top;
       if (!Number.isFinite(g) || Math.abs(g - d.y) <= DOOR_GRADE_TOLERANCE) continue;
       d.y = g; moved++;
     }

@@ -243,7 +243,9 @@ export async function register(ctx: AppContext): Promise<void> {
         if (s === undefined || !Number.isFinite(s)) continue;
         const y = s + p.baseY;
         // roofs carry only somebody who is already up there (grapple / jump landings), never a walker at the door
-        if (p.surface === 'roof' && !(fromY !== undefined && fromY >= y - 0.6)) continue;
+        // (a placement probe from above — teleport / leaving a building, fromY = Infinity — is not "up there":
+        // a map teleport onto Royce or Pauley must be pushed out to the ground like on any other building)
+        if (p.surface === 'roof' && !(fromY !== undefined && Number.isFinite(fromY) && fromY >= y - 0.6)) continue;
         if (best === undefined || y > best) best = y;
       }
       return best;

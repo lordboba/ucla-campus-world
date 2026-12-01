@@ -11,6 +11,8 @@ import { createFlagMaterial, createPropMaterial, createWaterMaterial } from '../
 import { directoryCounts } from '../../src/ui/directoryPanel.ts';
 import { applyDisplayNames } from '../../src/world/loader.ts';
 import { GLB_RULES, glbFor } from '../../src/landmarks/supersede.ts';
+import { MAX_STAIR_SLOPE, buildPoiPlan } from '../../src/pois/plan.ts';
+import type { Poi } from '../../../shared/types.ts';
 
 describe('soft boundary push', () => {
   it('always moves back toward the line, never past it, and never lets the overshoot exceed the band', () => {
@@ -101,5 +103,18 @@ describe('our procedural landmarks step aside for the exterior layer\'s GLB land
     for (const id of Object.keys(GLB_RULES)) expect(glbFor(id, 'ucla', list)).toBeUndefined();
     expect(glbFor('nope', 'ucla', list)).toBeUndefined();
     expect(glbFor('bruin-theater', 'ucla', [glb('x', 'bruin_bear')])).toBeUndefined();
+  });
+});
+
+describe('mapped stairs across a terrain step', () => {
+  // a 9.7 m terrain step (building edge / retaining wall) under a 4 m stairs line, and a real flight next to it
+  const cliff = (x: number, z: number): number => (x < 100 ? (z > 2 ? 9.7 : 0) : Math.max(0, Math.min(1, z / 10)) * 4);
+  const stairs = (id: string, x: number, len: number): Poi => ({ id, kind: 'stairs', zone: 'ucla', pos: [x, len / 2], line: [[x, 0], [x, len]] });
+  it('a flight steeper than MAX_STAIR_SLOPE is not built (no walkable wedge); a normal one is', () => {
+    const plan = buildPoiPlan([stairs('way/steep', 0, 4), stairs('way/ok', 200, 10)], { zone: 'ucla', quality: 'desktop', groundAt: cliff });
+    expect(plan.corridors.map((c) => c.id)).toEqual(['way/ok']);
+    expect(plan.dispositions.get('way/steep')?.status).toBe('no-geometry');
+    const ok = plan.corridors[0];
+    expect(Math.abs(ok.y1 - ok.y0) / ok.length).toBeLessThan(MAX_STAIR_SLOPE);
   });
 });
