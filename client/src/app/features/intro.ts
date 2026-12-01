@@ -31,6 +31,7 @@ import type { AppContext } from '../context.ts';
 import { landmarkList } from './interiorsPlus.ts';
 import { questsService } from './quests.ts';
 import { TUNNELS_INTERIOR } from './tunnels.ts';
+import { loadJson } from '../../data/json.ts';
 
 /** What other features get from ctx.services.get('intro'). */
 export interface IntroService {
@@ -165,7 +166,7 @@ export function register(ctx: AppContext): void {
   }
   // the real fact marker of the Bruin Bear (world/facts.json place/bruin-bear)
   let bearPlaque: [number, number] | null = null;
-  void fetch('./world/facts.json').then((r) => (r.ok ? r.json() : null)).then((f: { places?: Array<{ id: string; pos?: [number, number] }> } | null) => {
+  void loadJson<{ places?: Array<{ id: string; pos?: [number, number] }> }>('world/facts.json').then((f) => {
     const p = f?.places?.find((x) => x.id === 'place/bruin-bear');
     if (p?.pos) bearPlaque = p.pos;
   }).catch(() => { /* the landmark position is used instead */ });

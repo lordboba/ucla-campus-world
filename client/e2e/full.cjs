@@ -221,14 +221,15 @@ const BOELTER = 'relation/6287582';
   // walk into the bowl through a tunnel with the keyboard (from the arrival plaza towards the field centre)
   const st = await a.evaluate(() => window.__game.roseBowl.stadium.model.f);
   info.stadiumFrame = st;
-  const walkToward = async (tx, tz, ms, near = 6, sprint = true) => {
+  // `until`: an optional condition that ends the walk (checked every step, besides the distance and the time limit)
+  const walkToward = async (tx, tz, ms, near = 6, sprint = true, until = null) => {
     const t0 = Date.now();
     // face the target before the first step (W is camera-relative)
     await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; g.look(Math.atan2(-(x - p.x), -(z - p.z)), 0.3, 8); }, [tx, tz]);
     await a.keyboard.down('KeyW'); if (sprint) await a.keyboard.down('ShiftLeft');
     while (Date.now() - t0 < ms) {
       const d = await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), 0.3, 8); return Math.hypot(dx, dz); }, [tx, tz]);
-      if (d < near) break;
+      if (d < near || (until && await until())) break;
       await sleep(250);
     }
     await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(300);
@@ -265,7 +266,10 @@ const BOELTER = 'relation/6287582';
   if (route.via.length) {
     // (walking, not sprinting: at 2 fps a sprinting frame is longer than the corridor is wide)
     const legs = [];
-    for (const p of route.via) { await walkToward(p[0], p[1], 45000, 2, false); legs.push(await state(a).then((s) => ({ near: s.nearBuilding, y: +(s.position.y - route.groundY).toFixed(2) }))); }
+    // the last leg ends ON the rows beyond the tunnel: by what the HUD says, not by a time or a 2 m radius (below 1 fps
+    // a walk that stops 2 m short of a point 1.4 m past the tunnel's end is still inside the tunnel)
+    const onRows = async () => /Row/.test((await state(a)).nearBuilding || '');
+    for (const [i, p] of route.via.entries()) { const last = i === route.via.length - 1; await walkToward(p[0], p[1], last ? 120000 : 45000, last ? 0.5 : 2, false, last ? onRows : null); legs.push(await state(a).then((s) => ({ near: s.nearBuilding, y: +(s.position.y - route.groundY).toFixed(2) }))); }
     info.tunnelWalk = legs;
     // up the rows from the cross-aisle, on foot
     await walkToward(route.up[0], route.up[1], 45000, 2.5, false);

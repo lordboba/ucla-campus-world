@@ -12,13 +12,12 @@ import { addCourtyard } from '../../courtyards/ground.ts';
 import { GeomBuilder } from '../../pois/geom.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 import { terrainService } from './terrain.ts';
+import { requireJson } from '../../data/json.ts';
 
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game } = ctx;
-  const res = await fetch('./world/courtyards.json');
-  if (!res.ok) throw new Error(`world/courtyards.json: HTTP ${res.status}`);
-  const file = (await res.json()) as CourtyardFile;
+  const file = await requireJson<CourtyardFile>('world/courtyards.json'); // shared with world/loader.ts (data/json.ts)
   const built = new Map<ZoneId, { mesh: THREE.Mesh; triangles: number; courts: Courtyard[] }>();
 
   ctx.onZone((world: ZoneWorld) => {

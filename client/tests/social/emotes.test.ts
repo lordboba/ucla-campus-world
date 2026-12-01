@@ -6,6 +6,7 @@ import {
 } from '../../src/social/emotes.ts';
 import { POSE_KEYS, createPose, lerpPose, poseIsFinite, setNeutral, squat } from '../../src/social/pose.ts';
 import { applyPose, createTestAvatarGroup, findRig } from '../../src/social/rig.ts';
+import { EIGHT_CLAP_BEATS } from '../../src/social/eightClap.ts';
 
 describe('emote catalogue', () => {
   it('matches the protocol ids; every pose is finite, bounded and visibly moves the avatar', () => {
@@ -13,7 +14,8 @@ describe('emote catalogue', () => {
     const p = createPose(), n = createPose();
     for (const e of EMOTES) {
       expect(e.loop, e.id).toBe(LOOPING_EMOTES.has(e.id));
-      expect(e.loop ? e.duration === Infinity : e.duration > 1 && e.duration < 6).toBe(true);
+      if (e.id === 'eight-clap') expect(e.duration).toBe(EIGHT_CLAP.duration);
+      else expect(e.loop ? e.duration === Infinity : e.duration > 1 && e.duration < 6).toBe(true);
       const end = Number.isFinite(e.duration) ? e.duration : 12;
       let max = 0;
       for (let t = 0; t <= end; t += 0.1) {
@@ -36,7 +38,7 @@ describe('emote catalogue', () => {
 });
 
 describe('8-clap', () => {
-  it('has exactly eight evenly spaced claps before the cheer; hands together on the beat, apart between, arms up in the cheer', () => {
+  it('opens with eight chest-height claps and alternates fist pumps during both spell-outs', () => {
     const beats = eightClapBeats();
     expect(beats).toHaveLength(8);
     for (let i = 1; i < 8; i++) expect(beats[i] - beats[i - 1]).toBeCloseTo(EIGHT_CLAP.interval, 9);
@@ -50,9 +52,17 @@ describe('8-clap', () => {
     expect(p.armLZ).toBeCloseTo(-p.armRZ, 9);
     sampleEmote('eight-clap', beats[3] + EIGHT_CLAP.interval / 2, p);
     expect(p.armLZ - p.armRZ).toBeLessThan(closed - 0.5);
-    sampleEmote('eight-clap', EIGHT_CLAP.cheerFrom + 0.6, p);
-    expect(p.armLX).toBeGreaterThan(2.5); expect(p.armRX).toBeGreaterThan(2.5);
-    expect(getEmote('eight-clap').duration).toBe(EIGHT_CLAP.duration);
+    const symbols = EIGHT_CLAP_BEATS.map(beat => beat.kind === 'clap' ? '.' : beat.call);
+    expect(symbols.join('')).toBe('........U...C...L...A...UCLAFight!Fight!Fight!');
+    for (const beat of EIGHT_CLAP_BEATS) {
+      const t = beat.ms / 1000;
+      if (beat.kind === 'clap') { expect(clapCloseness(t)).toBeCloseTo(1); continue; }
+      sampleEmote('eight-clap', t, p);
+      const right = beat.call === 'U' || beat.call === 'L' || beat.call === 'Fight!';
+      expect(right ? p.armRX : p.armLX).toBeGreaterThan(2.5);
+      expect(right ? p.armLX : p.armRX).toBeLessThan(1.1);
+    }
+    expect(getEmote('eight-clap').duration * 1000).toBeGreaterThan(EIGHT_CLAP_BEATS.at(-1)!.ms);
   });
 });
 
@@ -151,7 +161,7 @@ describe('pose helpers and rig', () => {
     const headPos = new THREE.Vector3().setFromMatrixPosition(rig.head.matrixWorld);
     expect(headPos.z).toBeLessThan(-0.3);
     expect(headPos.y).toBeLessThan(1.5);
-    pose('eight-clap', 0.4);                              // first beat: hands together without swapping sides, in front of the chest
+    pose('eight-clap', EIGHT_CLAP.first);                 // first beat: hands together without swapping sides, in front of the chest
     const l = rig.armL.joint.localToWorld(new THREE.Vector3(0, -0.3, 0)), r = rig.armR.joint.localToWorld(new THREE.Vector3(0, -0.3, 0));
     expect(Math.abs(l.x - r.x)).toBeLessThan(0.16);
     expect(l.x).toBeLessThan(0.08); expect(r.x).toBeGreaterThan(-0.08);

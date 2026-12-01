@@ -250,7 +250,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const len = Math.hypot(ex - cx, ez - cz) || 1, ox = (ex - cx) / len, oz = (ez - cz) / len;
       // 2.2 m out from the door, 1.8 m to the side: beside the path, never on it
       const px = ex + ox * 2.2 - oz * 1.8, pz = ez + oz * 2.2 + ox * 1.8;
-      const y = world.groundAt(px, pz);
+      const y = world.groundAt(px, pz, 'floor');
       const tex = signTexture([
         ...list.map((v) => ({ text: v.name, size: 44, weight: 800, color: '#ffffff', wrap: false, align: 'center' as const })),
         { text: list.length > 1 ? 'Dining inside' : v0Line(list[0]), size: 28, weight: 600, color: '#ffe9a6', wrap: false, align: 'center' as const, gap: 6 },

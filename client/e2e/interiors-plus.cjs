@@ -219,7 +219,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
     return r;
   }, BOELTER);
   check('indoor guidance to 3420', /Floor 3, room 3420/.test(bo.guide1) && /Room 3420/.test(bo.guide3), bo);
-  check('3420 door on floor 3', bo.prompt === 'Enter 3420 — Birthplace of the Internet' && bo.doors === 11, bo);
+  check('3420 door on floor 3', bo.prompt === 'Enter 3420 — Birthplace of the Internet' && bo.doors === 12, bo);
   await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 3.6, 0.9); g.look(Math.PI / 2 - 0.12, 0.06, 2.8); });
   await shot('boelter-3420-door');
   const lab = await ev(() => {
@@ -256,7 +256,35 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   const p3420 = await ev(() => { const g = window.__game; g.interiors.openPhoto(0); const t = g.interiors.viewer.el.innerText; g.interiors.closeOverlays(); return t; });
   check('3420 room info is not the generic-room text', /Birthplace of the Internet/.test(p3420) && /reconstruction/.test(p3420) && !/Generic room/.test(p3420), p3420.slice(0, 300));
   const left = await ev(() => { const g = window.__game; g.leaveRoom(); const s = g.getState(); const ok = g.enterRoom('BOELTER-3420'); const s2 = g.getState(); g.exitBuilding(); return { scene: s.scene, floor: s.floor, again: ok && s2.scene === 'room:BOELTER-3420', out: g.getState().scene, lm: g.app.services.get('landmarks').filter((l) => l.indoor) }; });
-  check('leave 3420 to the corridor; enterRoom(BOELTER-3420) from anywhere; landmarks service', left.scene === `interior:${BOELTER}` && left.floor === 3 && left.again && left.out === 'exterior:ucla' && left.lm.length === 1 && left.lm[0].classroomId === 'BOELTER-3420', left);
+  check('leave 3420 to the corridor; enterRoom(BOELTER-3420) from anywhere; landmarks service', left.scene === `interior:${BOELTER}` && left.floor === 3 && left.again && left.out === 'exterior:ucla' && left.lm.some((entry) => entry.classroomId === 'BOELTER-3420'), left);
+
+  const sci = await ev(() => {
+    const g = window.__game;
+    const [entry] = g.gameplay.directory.query('romela', 'all');
+    if (!entry || !g.goTo(entry.id)) return {};
+    const { buildingId, floor } = g.getState().waypoint;
+    g.enterBuilding(buildingId);
+    g.setFloor(floor);
+    const interactAt = (item) => {
+      g.teleport(item.x, item.z);
+      g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
+      g.interact();
+    };
+    const door = [...g.game.interactions.all()].find((i) => i.kind === 'int:door' && i.id.endsWith(':' + entry.id));
+    if (!door) return {};
+    interactAt(door);
+    const inside = g.getState().scene;
+    const robot = [...g.game.interactions.all()].find((i) => i.kind === 'robot-demo');
+    if (!robot) return { inside };
+    interactAt(robot);
+    const emote = g.app.services.get('social').system.emote.id;
+    const exit = [...g.game.interactions.all()].find((i) => i.kind === 'room:exit');
+    interactAt(exit);
+    const back = g.getState();
+    g.exitBuilding();
+    return { inside, emote, back: back.scene, floor: back.floor };
+  });
+  check('RoMeLa map route, SCI lab door, robot Eight Clap and corridor return', sci.inside === 'room:BOELTER-SCI' && sci.emote === 'eight-clap' && sci.back === `interior:${BOELTER}` && sci.floor === 3, sci);
 
   // ---------------------------------------------------------------- basements + room variants
   const base = await ev(() => {

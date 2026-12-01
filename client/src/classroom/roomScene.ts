@@ -24,6 +24,8 @@ export interface RoomInfo {
   classroom: Classroom | null;
   /** Extra plaque lines (approximate host building, procedural note ...). */
   notes: string[];
+  /** Public references for a dedicated room's location and design. */
+  sources?: { title: string; url: string }[];
   /** Photo URLs (relative to the page). */
   photos: string[];
 }

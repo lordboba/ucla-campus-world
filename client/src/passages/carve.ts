@@ -15,8 +15,9 @@ export function passageCuts(passages: readonly Passage[], ground: (x: number, z:
   for (const p of passages) {
     if (p.kind === 'underpass') continue;           // the underpass deck is its own raised part
     for (const s of p.strips ?? []) {
-      let g = -Infinity;
-      for (const q of s.centre) g = Math.max(g, ground(q[0], q[1]));
+      // the soffit stands over the floor: the raised floor's top end (PassageStrip.floor), else the highest ground
+      let g = s.floor ? Math.max(s.floor[0], s.floor[1]) : -Infinity;
+      if (!s.floor) for (const q of s.centre) g = Math.max(g, ground(q[0], q[1]));
       let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
       for (const q of s.ring) { minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]); minZ = Math.min(minZ, q[1]); maxZ = Math.max(maxZ, q[1]); }
       out.push({ ring: s.ring as Ring, minX, maxX, minZ, maxZ, soffit: g + p.clearance });

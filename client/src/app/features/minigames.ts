@@ -43,6 +43,7 @@ import { questsService } from './quests.ts';
 import { stadiumReturnService } from './stadiumReturn.ts';
 import { timedTravelRefusal } from '../../quests/models.ts';
 import { TUNNELS_INTERIOR, tunnelsService } from './tunnels.ts';
+import { loadJson } from '../../data/json.ts';
 
 const OWNER = 'minigames';
 const ARENA_ID = 'arena:free-throw';
@@ -135,14 +136,14 @@ export async function register(ctx: AppContext): Promise<void> {
   const progress = new MiniProgress(storage);
   const bestRuns = new BestRunStore(storage);
   const terrainAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).terrainAt(x, z); } catch { return 0; } };
-  const groundAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).groundAt(x, z, Infinity); } catch { return 0; } };
+  const groundAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).groundAt(x, z, 'top'); } catch { return 0; } };
   const exteriorActive = (zone: ZoneId = s.zone): boolean => { const ext = game.exterior(zone); return !!ext && game.scenes.current === ext && !s.interior; };
   const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
   const laDate = (): string => laDateString(game.net.serverNow());
   let files: Awaited<ReturnType<typeof loadFactsData>> | null = null;
   const filesReady = loadFactsData('world/').then((f) => { files = f; }, () => { /* hunts report it */ });
   let jrsSite: (BallparkSite & { home: XZ; facing: number; centerField?: XZ }) | null = null;
-  const siteReady = fetch('./world/jrs-site.json').then((r) => (r.ok ? r.json() : null)).then((j) => { if (j && Array.isArray(j.home)) jrsSite = j; }, () => { /* derby reports it */ });
+  const siteReady = loadJson<BallparkSite & { home: XZ; facing: number; centerField?: XZ }>('world/jrs-site.json').then((j) => { if (j && Array.isArray(j.home)) jrsSite = j; }, () => { /* derby reports it */ });
 
   // ------------------------------------------------------------------ styles: hide the game HUD while a minigame owns the camera
   const style = document.createElement('style');

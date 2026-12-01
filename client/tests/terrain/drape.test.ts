@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { drapePolyline, drapeRing, mergeMeshData } from '../../src/terrain/index.ts';
-import type { MeshData } from '../../src/terrain/index.ts';
+import { drapePolyline, drapeRing, mergeMeshData } from '../../src/terrain/drape.ts';
+import type { MeshData } from '../../src/terrain/drape.ts';
 import { drapeError, expectValidMesh, planArea, ringArea, sameBytes, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
 
 type Ring = Array<[number, number]>;

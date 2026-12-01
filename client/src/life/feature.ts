@@ -27,6 +27,7 @@ import { HURRIED, LIFE_BUDGETS, LifeCrowd, type CrowdClock, type Npc } from './c
 import { buildPlaces, type PlaceData, type Places } from './places.ts';
 import { laTime, termPhase, type TermPhase } from './schedule.ts';
 import { LifeView } from './view.ts';
+import { requireJson } from '../data/json.ts';
 
 const ZONE: ZoneId = 'ucla';
 const OWNER = 'campus-life';
@@ -55,7 +56,7 @@ export async function register(ctx: AppContext): Promise<void> {
 
   const loadData = async (): Promise<void> => {
     if (data) return;
-    const get = async <T>(f: string): Promise<T> => (await (await fetch(`world/${f}`)).json()) as T;
+    const get = <T>(f: string): Promise<T> => requireJson<T>(`world/${f}`); // shared with the other readers (data/json.ts)
     const [c, d] = await Promise.all([get<{ classrooms: PlaceData['classrooms'] }>('classrooms.json'), get<{ dorms: PlaceData['dorms'] }>('dorms.json')]);
     data = { classrooms: c.classrooms, dorms: d.dorms };
   };
@@ -80,7 +81,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const placed = prev?.placed ?? placeClubs(places, blocked);
       for (const p of placed) if (p.booth) crowd.removeSlotsNear(p.booth.x, p.booth.z, 8);
       crowd.extras.push(clubExtras(placed));
-      const groundAt = (x: number, z: number): number => world.groundAt(x, z, world.terrainAt(x, z) + 2.5);
+      const groundAt = (x: number, z: number): number => world.groundAt(x, z, 'street');
       const view = new LifeView(crowd.budget.cap + 8, time, quality === 'phone' ? 0 : 1);
       const clubs = new ClubsView(places, placed, groundAt);
       prev?.view.dispose(); prev?.clubs.dispose();
@@ -169,6 +170,19 @@ export async function register(ctx: AppContext): Promise<void> {
   }
   let lastEmote: string | null = null;
   let enabledForTest = true;
+  function cheerPartner(): Npc | undefined {
+    if (!enabledForTest || !built || s.zone !== ZONE || game.scenes.current !== game.exterior(ZONE)) return;
+    const [x, y, z] = s.pos;
+    return built.crowd.live.find(n => n.fade > 0.6 && n.area !== 'library' && n.area !== 'medicine'
+      && (n.activity === 'hangout' || n.activity === 'tabling' || n.activity === 'play' || n.activity === 'stroll')
+      && Math.abs(n.y - y) < 2.5 && (n.x - x) ** 2 + (n.z - z) ** 2 < 6 ** 2);
+  }
+  game.bus.on('social:eight-clap', () => {
+    const n = cheerPartner();
+    if (!n) return;
+    n.wave = 2; n.glance = 1;
+    if (chatter.enabled) bubbles?.say(n.key, 'Go Bruins!', nowS());
+  });
 
   // ---- per frame
   let censusAcc = 1, clockAcc = 1, focusAcc = 0, retry = 0;
@@ -195,14 +209,14 @@ export async function register(ctx: AppContext): Promise<void> {
     if (!Number.isFinite(px) || !Number.isFinite(pz)) return;
     if (censusAcc >= 0.5) { censusAcc = 0; b.crowd.census(clock, px, pz); }
     time.value = (time.value + Math.min(dt, 0.1)) % 3600;
-    b.crowd.pose(clock.t, Math.min(dt, 0.1), px, pz, game.player.speed, (x, z) => b.world.groundAt(x, z, b.world.terrainAt(x, z) + 2.5));
+    b.crowd.pose(clock.t, Math.min(dt, 0.1), px, pz, game.player.speed, (x, z) => b.world.groundAt(x, z, 'street'));
     const night = clock.hour < 6.5 || clock.hour > 18.5 ? 1 : 0;
     b.view.sync(b.crowd.live, 0.3 * (1 - 0.7 * night));
     b.clubs.update(clock.t, clock.hour, px, pz);
 
     // wave back to the local player's emote (any emote that starts)
     const em = socialService(ctx)?.system.emote.id ?? null;
-    if (em && em !== lastEmote) b.crowd.waveBack(px, pz);
+    if (em && em !== 'eight-clap' && em !== lastEmote) b.crowd.waveBack(px, pz);
     lastEmote = em;
 
     // chatter
@@ -249,12 +263,12 @@ export async function register(ctx: AppContext): Promise<void> {
       drawCalls: built.view.drawCalls, hour: Math.round(clock.hour * 100) / 100, weekday: clock.weekday, phase: clock.phase, clockOverride: !!clockTest,
       chatter: chatter.enabled, bubbles: bubbles?.count ?? 0, activities: acts, roles, streams: c.streams.length, slots: c.slots.length, anchors: built.places.anchors.length };
   };
-  ctx.services.set('campusLife', { stats, crowd: () => built?.crowd ?? null });
+  ctx.services.set('campusLife', { stats, crowd: () => built?.crowd ?? null, hasCheerPartner: () => !!cheerPartner() });
   ctx.testApi.life = {
     stats,
     /** Live NPCs: position, drawn y vs ground, inside a footprint?, facing vs movement. */
     sample: () => (built ? built.crowd.live.map((n) => ({ key: n.key, role: n.role, activity: n.activity, area: n.area, x: +n.x.toFixed(2), z: +n.z.toFixed(2), y: +n.y.toFixed(2),
-      ground: +built!.world.groundAt(n.x, n.z, built!.world.terrainAt(n.x, n.z) + 2.5).toFixed(2), inside: built!.crowd.insideBuilding(n.x, n.z), yaw: +n.yaw.toFixed(2), fade: +n.fade.toFixed(2), dist: +n.dist.toFixed(1) })) : []),
+      ground: +built!.world.groundAt(n.x, n.z, 'street').toFixed(2), inside: built!.crowd.insideBuilding(n.x, n.z), yaw: +n.yaw.toFixed(2), fade: +n.fade.toFixed(2), dist: +n.dist.toFixed(1) })) : []),
     /** TEST ONLY: pin the LA hour / weekday (0 Sun) / term phase of the crowd (null = real time). The sky is not affected. */
     setClockForTest: (hour: number | null, weekday = 3, phase: TermPhase | null = null) => {
       clockTest = hour === null || !Number.isFinite(hour) ? null : { hour: ((hour % 24) + 24) % 24, weekday, phase, atMs: game.net.serverNow() };

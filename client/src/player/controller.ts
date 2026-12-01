@@ -120,7 +120,7 @@ export class PlayerController {
   private p2 = { x: 0, z: 0 };
   private target = new THREE.Vector3();
 
-  constructor(private camera: THREE.PerspectiveCamera, private input: Input, private state: LocalState) {
+  constructor(private camera: THREE.PerspectiveCamera, private input: Input, private state: LocalState, private onTeleport?: () => void) {
     this.avatar = new Avatar(state.color);
     this.baseFov = camera.fov;
   }
@@ -150,6 +150,7 @@ export class PlayerController {
     this.followValid = false; // the camera snaps with the player
     if (probe) this.mover?.teleport(this.position.x, y, this.position.z, this.yaw);
     this.syncState('idle');
+    this.onTeleport?.();
   }
 
   /** Point avatar and camera in a compass direction (yaw convention: 0 = north). */

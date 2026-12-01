@@ -8,7 +8,8 @@
 // and the building is split (polyclip.ts) into full-height pieces beside the opening and pieces from the clearance
 // upwards over it (`forms`). Width: width tag > lanes x 3.3 m > default per highway; clearance: maxheight > default,
 // never above the building's height - 1 m. Pure: tools/src/passages.ts does the I/O.
-import type { Building, Passage, PassageForm, PassageMouth, PassagePiece, Polyline, XZ, Zone, ZoneId } from '../../shared/types.ts';
+import type { Building, Passage, PassageForm, PassageMouth, PassagePiece, PassageStrip, Polyline, XZ, Zone, ZoneId } from '../../shared/types.ts';
+import type { Lidar } from './lidar.ts';
 import type { OsmData, OsmWay } from './osm-fetch.ts';
 import { centroid, ensureCCW, ensureCW, pointInRing, project, r1, roundPt } from './osm-geo.ts';
 import { area, bufferLine, inside, intersect, subtract, type Poly, type Ring } from '../../shared/polyclip.ts';
@@ -107,14 +108,19 @@ function simplify(pts: XZ[]): XZ[] {
 const toPoly = (b: Pick<Building, 'footprint' | 'holes'>): Poly => ({ outer: b.footprint as Ring, holes: (b.holes ?? []) as Ring[] });
 
 /** Pieces of a building after cutting the openings `cuts` (strip rings with their clearance). */
-export function cutBuilding(b: Pick<Building, 'footprint' | 'holes' | 'minHeight' | 'height'>, cuts: { strip: Ring; clearance: number }[]): PassagePiece[] {
+/** `clearance`: soffit height above the building's base; `fill`: top (above the base) of the solid under a raised passage floor. */
+export function cutBuilding(b: Pick<Building, 'footprint' | 'holes' | 'minHeight' | 'height'>, cuts: { strip: Ring; clearance: number; fill?: number }[]): PassagePiece[] {
   let full: Poly[] = [toPoly(b)];
   const over: PassagePiece[] = [];
   const base = b.minHeight ?? 0;
   for (const c of cuts) {
     const next: Poly[] = [];
     for (const p of full) {
-      for (const q of intersect(p, c.strip)) if (c.clearance < b.height - 0.3) over.push({ ring: q.outer as XZ[], holes: q.holes.length ? (q.holes as XZ[][]) : undefined, minHeight: Math.max(base, c.clearance) });
+      for (const q of intersect(p, c.strip)) {
+        const holes = q.holes.length ? (q.holes as XZ[][]) : undefined;
+        if (c.clearance < b.height - 0.3) over.push({ ring: q.outer as XZ[], holes, minHeight: Math.max(base, c.clearance) });
+        if (c.fill !== undefined && c.fill > base + 0.3) over.push({ ring: q.outer as XZ[], holes, ...(base > 0 ? { minHeight: base } : {}), height: Math.min(c.fill, b.height) });
+      }
       next.push(...subtract(p, c.strip));
     }
     full = next;
@@ -124,16 +130,34 @@ export function cutBuilding(b: Pick<Building, 'footprint' | 'holes' | 'minHeight
     .filter((p) => Math.abs(area(p.ring as Ring)) >= 0.2);
 }
 
+/**
+ * Floor at the two ends of a cut's centre line: at a mouth, the highest ground 1.5 .. 5 m out along the way (a plaza /
+ * path beyond the lidar's sag into the outline); at a dead end inside the building, the other end's floor.
+ */
+export function mouthFloors(P: XZ[], outside: (q: XZ) => boolean, lidar: Pick<Lidar, 'heightAt'>): [number, number] {
+  const n = P.length;
+  const at = (a: XZ, b: XZ): number | undefined => {
+    if (!outside(a)) return undefined;
+    const l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, ux = (a[0] - b[0]) / l, uz = (a[1] - b[1]) / l;
+    let g = -Infinity;
+    for (let d = 0.5; d <= 4; d += 0.5) g = Math.max(g, lidar.heightAt(a[0] + ux * d, a[1] + uz * d));
+    return g;
+  };
+  const s = at(P[0], P[1]), e = at(P[n - 1], P[n - 2]);
+  const inner = (q: XZ): number => lidar.heightAt(q[0], q[1]);
+  return [s ?? e ?? inner(P[0]), e ?? s ?? inner(P[n - 1])];
+}
+
 export interface PassageBuild { passages: Passage[]; forms: PassageForm[]; extraBuildings: Building[]; restoredWays: { target: 'roads' | 'paths'; line: Polyline }[]; onStructure: string[] }
 
-export function buildPassages(zoneId: ZoneId, data: OsmData, zone: Pick<Zone, 'origin' | 'buildings'>, overrides: UnderpassOverride[], modelled: ReadonlySet<string>): PassageBuild {
+export function buildPassages(zoneId: ZoneId, data: OsmData, zone: Pick<Zone, 'origin' | 'buildings'>, overrides: UnderpassOverride[], modelled: ReadonlySet<string>, lidar: Lidar | null = null): PassageBuild {
   const bbox = new Map<string, [number, number, number, number]>();
   for (const b of zone.buildings) {
     let a = Infinity, c = -Infinity, d = Infinity, e = -Infinity;
     for (const p of b.footprint) { a = Math.min(a, p[0]); c = Math.max(c, p[0]); d = Math.min(d, p[1]); e = Math.max(e, p[1]); }
     bbox.set(b.id, [a, c, d, e]);
   }
-  const cutsOf = new Map<string, { strip: Ring; clearance: number }[]>();
+  const cutsOf = new Map<string, { strip: Ring; clearance: number; fill?: number }[]>();
   const passages: Passage[] = [];
   const ways = [...data.ways.values()].filter((w) => passageKind(w.tags)).sort((a, b) => Number(a.id) - Number(b.id));
   for (const w of ways) {
@@ -158,7 +182,7 @@ export function buildPassages(zoneId: ZoneId, data: OsmData, zone: Pick<Zone, 'o
     // a covered walk is an arcade only when the outline swallowed it (mostly inside); a free-standing canopy is not
     if (!hits.length || (kind === 'arcade' && inLen < 0.5 * total)) continue;
     const mouths: PassageMouth[] = [];
-    const strips: { ring: XZ[]; centre: XZ[] }[] = [];
+    const strips: PassageStrip[] = [];
     const ids: string[] = [];
     let clearance = Infinity, clearanceSource: Passage['clearanceSource'] = 'default';
     for (const { b, runs } of hits) {
@@ -168,16 +192,45 @@ export function buildPassages(zoneId: ZoneId, data: OsmData, zone: Pick<Zone, 'o
       if (cl.clearance < clearance) { clearance = cl.clearance; clearanceSource = cl.src; }
       for (const r of runs) {
         const strip = bufferLine(r.pts as [number, number][], width) as Ring;
-        strips.push({ ring: strip.map((q) => roundPt(q as XZ)), centre: r.pts.map(roundPt) });
+        const P = r.pts;
+        const outside = (q: XZ): boolean => !pointInRing(q, b.footprint) || (b.holes ?? []).some((h) => pointInRing(q, h));
+        // the floor: the ground just outside each mouth (the lidar ground INSIDE an outline sags towards the base)
+        const entry: PassageStrip = { ring: strip.map((q) => roundPt(q as XZ)), centre: P.map(roundPt) };
+        let soffitRel = cl.clearance, fill: number | undefined;
+        if (lidar) {
+          const base = lidar.baseOf(b.id, b.centroid);
+          const ends = mouthFloors(P, outside, lidar);
+          let maxGround = -Infinity, gap = 0;
+          const n = P.length;
+          let L = 0; for (let i = 1; i < n; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+          let s = 0;
+          for (let i = 0; i < n; i++) {
+            if (i) s += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+            const g = lidar.heightAt(P[i][0], P[i][1]), f = ends[0] + ((ends[1] - ends[0]) * s) / (L || 1);
+            maxGround = Math.max(maxGround, g); gap = Math.max(gap, f - g);
+          }
+          // densify the gap test (the centre line is simplified to its bends)
+          for (let i = 1; i < n; i++) for (let k = 1; k < 8; k++) {
+            const x = P[i - 1][0] + ((P[i][0] - P[i - 1][0]) * k) / 8, z = P[i - 1][1] + ((P[i][1] - P[i - 1][1]) * k) / 8;
+            const g = lidar.heightAt(x, z); maxGround = Math.max(maxGround, g);
+          }
+          const raised = gap > 0.5;
+          const floorMax = raised ? Math.max(ends[0], ends[1]) : maxGround;
+          soffitRel = Math.max(cl.clearance, floorMax - base + (cl.clearance));
+          if (raised) {
+            entry.floor = [Math.round(ends[0] * 100) / 100, Math.round(ends[1] * 100) / 100];
+            entry.apron = [outside(P[0]) ? 4 : 0, outside(P[n - 1]) ? 4 : 0];
+            fill = Math.min(ends[0], ends[1]) - base - 0.05;
+          }
+        }
+        strips.push(entry);
         const list = cutsOf.get(b.id) ?? [];
-        list.push({ strip, clearance: cl.clearance });
+        list.push({ strip, clearance: soffitRel, ...(fill !== undefined ? { fill } : {}) });
         cutsOf.set(b.id, list);
         if (b.kind === 'part') continue;
-        const P = r.pts;
         const dir = (a: XZ, c: XZ): XZ => { const l = Math.hypot(a[0] - c[0], a[1] - c[1]) || 1; return [r1((a[0] - c[0]) / l * 100) / 100, r1((a[1] - c[1]) / l * 100) / 100]; };
         // a mouth wherever the opening reaches open ground: the cut's end (1 m beyond the run) is outside the outline
         // (also when the way itself ends ON the outline, as building_passage ways usually do)
-        const outside = (q: XZ): boolean => !pointInRing(q, b.footprint) || (b.holes ?? []).some((h) => pointInRing(q, h));
         if (r.enter || outside(P[0])) mouths.push({ pos: roundPt(P[1]), out: dir(P[0], P[1]), buildingId: b.id });
         if (r.exit || outside(P[P.length - 1])) mouths.push({ pos: roundPt(P[P.length - 2]), out: dir(P[P.length - 1], P[P.length - 2]), buildingId: b.id });
       }

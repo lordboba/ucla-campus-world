@@ -1,0 +1,35 @@
+{
+  "slug": "pauley_pavilion",
+  "name": "Edwin W. Pauley Pavilion",
+  "zone": "ucla",
+  "buildingId": "way/422876622",
+  "url": "models/pauley_pavilion.glb",
+  "solids": [
+    [-224.3, -222.7, 9.5, 11.1, 3.34]
+  ],
+  "ramps": [],
+  "apron": [
+    [-316.1,7.6],
+    [-192.6,7.6],
+    [-186.6,128.2],
+    [-324.1,122.4],
+    [-324.1,26.2],
+    [-316.1,26.2]
+  ],
+  "entrances": [
+    {"name":"East entrance (south-east corner, east face)","x":-191.46,"z":119.21,"facing":[0.997,-0.081],"doors":3,"basis":"OSM entrance node + 2012 photo (doors, EAST label)"},
+    {"name":"East entrance (south-east corner, south face)","x":-193.48,"z":123.3,"facing":[-0.164,0.986],"doors":2,"basis":"OSM entrance node + 2012 photo"},
+    {"name":"South entrance","x":-263.4,"z":120.76,"facing":[-0.005,1.0],"doors":3,"basis":"UCLA Magazine photo \"South Entrance\" (glass slot between terracotta blocks); position on the face ESTIMATED (centre)"},
+    {"name":"West entrance (south-west corner, south face)","x":-315.31,"z":118.15,"facing":[-0.062,0.998],"doors":2,"basis":"OSM entrance node; form ESTIMATED"},
+    {"name":"West entrance (south-west corner, west face)","x":-319.31,"z":113.7,"facing":[-1.0,0.003],"doors":2,"basis":"OSM entrance node; form ESTIMATED"},
+    {"name":"Bruin Den student entrance (north-west corner)","x":-312.0,"z":21.0,"facing":[-1.0,-0.019],"doors":3,"basis":"UCLA Magazine 2012: student entrance at the north-west corner; form ESTIMATED"},
+    {"name":"North entrance (front door), door group 1 of 4","x":-247.6,"z":13.49,"facing":[0.003,-1.0],"doors":2,"basis":"2012 photo of the north entrance (door pairs under the canopy); grouping ESTIMATED"},
+    {"name":"North entrance (front door), door group 2 of 4","x":-255.6,"z":13.46,"facing":[0.003,-1.0],"doors":2,"basis":"2012 photo of the north entrance (door pairs under the canopy); grouping ESTIMATED"},
+    {"name":"North entrance (front door), door group 3 of 4","x":-261.6,"z":13.44,"facing":[0.003,-1.0],"doors":2,"basis":"2012 photo of the north entrance (door pairs under the canopy); grouping ESTIMATED"},
+    {"name":"North entrance (front door), door group 4 of 4","x":-269.6,"z":13.41,"facing":[0.003,-1.0],"doors":2,"basis":"2012 photo of the north entrance (door pairs under the canopy); grouping ESTIMATED"}
+  ],
+  "statue": [
+    {"name":"John Wooden statue","x":-223.5,"z":10.3,"y":0.9,"height":2.44,"facing":[0.0,-1.0],"heading":0.0,"sculptor":"Blair Buswell","year":2012,"basis":"position from OpenStreetMap node/8039231557; facing and plinth size ESTIMATED"}
+  ],
+  "stats": {"triangles": 24907, "glb_mb": 3.1}
+}

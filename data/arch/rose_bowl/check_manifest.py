@@ -20,6 +20,15 @@ manifest alone (plus, optionally, the un-Draco'd GLB for the pavilion footprint)
   8. concourse the ground level under the upper rows is reached at grade from the south gate under every deck,
                with >= 2.2 m clear; the cross-aisle is NOT reached with the tunnels shut (the inner wall closes it)
   9. head room >= 2.2 m between every row / deck sample and any block above it (the pavilion over the west stand)
+ 10. field    `access` steps: every side of the field has >= 2 flights a walker climbs with the game's climb rule
+               (player/climbRule.ts: <= 0.9 m over the last 0.5 m of a move; and here <= 0.45 m per 0.25 m step); from
+               16 points round the field's edge row 1 is reached on foot; from the field the cross-aisle end of every
+               tunnel is reached on foot
+ 11. players' tunnel: level and free from the field to its documented end, which is a closed door (a wall from the
+               floor up, no field-level floor behind it, `open` false)
+ 12. approach a walker heading due north from the south plaza's centre (`approach.from`) and from the shuttle stop
+               reaches the cross-aisle through the main portal, its vestibule and tunnel 0, never turning more than
+               30 degrees off north (it slides along what it meets)
 Exit code 1 when a check fails.
 """
 import json
@@ -642,6 +651,190 @@ for bl in M['blocks']:
             n_low += int((room < 2.2).sum())
             lowest = min(lowest, float(room.min()))
 ok(n_low == 0, '%d row / deck samples lie under a block; lowest head room %.2f m; %d with less than 2.2 m' % (n_under, lowest if n_under else float('nan'), n_low))
+
+# ---- 10. field access ---------------------------------------------------------------------------------------
+print('10. field access')
+ACCESS = M.get('access', [])
+STEPS = [a for a in ACCESS if a['kind'] == 'steps']
+FIELD = F['field']
+BLKF = blockers(FIELD)
+MAX_CLIMB, STEP_RISE = 0.9, 0.45 + 0.02      # climbRule.ts over 0.5 m; the brief's per-0.25 m figure (+ rounding)
+with np.errstate(invalid='ignore'):
+    BLK_ANY = np.where(H < -1.9, BLKF, BLK0)  # walls for somebody standing on the lower layer there
+
+
+def may_step(j, i, dj, di):
+    """The game's climb rule for a move of one cell (0.25 m) from (j, i) on the lower layer."""
+    a, c = j + dj, i + di
+    if not (0 <= a < NZ and 0 <= c < NX):
+        return False
+    y, gb = H[j, i], H[a, c]
+    if not np.isfinite(gb) or BLK_ANY[a, c]:
+        return False
+    if gb <= y:
+        return True
+    back = H[a - 2 * dj, c - 2 * di]
+    back = y if not np.isfinite(back) else back
+    return gb - back <= MAX_CLIMB and gb - y <= STEP_RISE
+
+
+def climb_flood(start, stop=None, max_cells=4000000):
+    """Breadth-first walk from `start`; returns (dist array in cells, first cell where stop(h) holds or None)."""
+    dist = np.full((NZ, NX), -1, dtype=np.int32)
+    i, j = ij(*start)
+    dist[j, i] = 0
+    q = deque([(j, i)])
+    n = 0
+    while q:
+        j, i = q.popleft()
+        if stop is not None and stop(H[j, i]):
+            return dist, (j, i)
+        n += 1
+        if n > max_cells:
+            break
+        for dj, di in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            if dist[j + dj, i + di] < 0 and may_step(j, i, dj, di):
+                dist[j + dj, i + di] = dist[j, i] + 1
+                q.append((j + dj, i + di))
+    return dist, None
+
+
+ok(len(STEPS) >= 8, '%d flights of steps listed in `access`' % len(STEPS))
+SIDE = {'south': 0, 'east': 0, 'north': 0, 'west': 0}
+bad_g, worst_rise = [], 0.0
+for a in STEPS:
+    pa, pb = np.array(a['a']), np.array(a['b'])
+    d = (pb - pa) / np.hypot(*(pb - pa))
+    u, v = local(*pb)
+    side = 'south' if v < -45 else 'north' if v > 45 else 'east' if u > 0 else 'west'
+    # straight up the middle from 1.5 m out on the field to 1 m onto row 1, and 0.6 m either side of the centre line
+    good = True
+    for off in (-0.6, 0.0, 0.6):
+        p = pa - d * 1.5 + np.array([-d[1], d[0]]) * off
+        y = h_at(*p)
+        good &= abs(y - FIELD) < 0.02
+        for _ in range(int((np.hypot(*(pb - pa)) + 2.5) / 0.25)):
+            q_ = p + d * 0.25
+            gb, back = h_at(*q_), h_at(*(q_ - d * 0.5))
+            i_, j_ = ij(*q_)
+            if not np.isfinite(gb) or BLK_ANY[j_, i_] or (gb > y and (gb - back > MAX_CLIMB or gb - y > STEP_RISE)):
+                good = False
+                print('       flight %s: stopped at (%.2f, %.2f) offset %.1f: from %.2f to %.2f (0.5 m back: %.2f)%s' % (a['id'], q_[0], q_[1], off, y, gb, back, ' wall' if np.isfinite(gb) and BLK_ANY[j_, i_] else ''))
+                break
+            worst_rise = max(worst_rise, gb - y)
+            p, y = q_, gb
+        good &= y > FIELD + a['rise'] - 0.35
+    if good:
+        SIDE[side] += 1
+    else:
+        bad_g.append(a['id'])
+ok(not bad_g, 'every flight is climbed straight up its middle and 0.6 m either side (largest rise per 0.25 m: %.2f m) %s' % (worst_rise, bad_g or ''))
+ok(min(SIDE.values()) >= 2, 'flights per side of the field: %s (>= 2 each)' % ', '.join('%s %d' % kv for kv in SIDE.items()))
+# 16 points round the field's edge (1 m inside the wall on 16 bearings from the centre)
+EDGE = []
+for k in range(16):
+    ang = 2 * math.pi * (k + 0.5) / 16
+    r = 5.0
+    while abs(h_at(*world(r * math.cos(ang), r * math.sin(ang))) - FIELD) < 0.02 and r < 120:
+        r += 0.25
+    EDGE.append(world((r - 1.25) * math.cos(ang), (r - 1.25) * math.sin(ang)))
+far, stuck = 0.0, []
+for p in EDGE:
+    dist, hit = climb_flood(p, stop=lambda h: h > FIELD + 1.6)
+    if hit is None:
+        stuck.append([round(float(c), 1) for c in p])
+    else:
+        far = max(far, dist[hit] * CELL)
+ok(not stuck, 'from 16 points round the field edge a walker reaches row 1 on foot; longest way %.0f m %s' % (far, stuck or ''))
+dist, _ = climb_flood(world(0.0, 0.0))
+unreached = [t['id'] for t in T if dist[ij(*t['a'])[1], ij(*t['a'])[0]] < 0 and
+             dist[ij(*(np.array(t['a']) + (np.array(t['a']) - np.array(t['b'])) / np.hypot(*(np.array(t['a']) - np.array(t['b']))) * 1.2))[1],
+                  ij(*(np.array(t['a']) + (np.array(t['a']) - np.array(t['b'])) / np.hypot(*(np.array(t['a']) - np.array(t['b']))) * 1.2))[0]] < 0]
+ok(not unreached, 'from midfield the cross-aisle end of every tunnel is reached on foot (%d cells walked) %s' % (int((dist >= 0).sum()), unreached or ''))
+
+# ---- 11. players' tunnel ------------------------------------------------------------------------------------
+print("11. players' tunnel")
+DOORS = [a for a in ACCESS if a['kind'] == 'door']
+ok(len(DOORS) == 1 and DOORS[0].get('open') is False, "one players' tunnel listed, declared closed at its end")
+for a in DOORS:
+    pa, pb = np.array(a['a']), np.array(a['b'])
+    L = float(np.hypot(*(pb - pa)))
+    d = (pb - pa) / L
+    n_ok, first_bad = 0, None
+    for s_ in np.arange(-6.0, L - 0.8, 0.125):                # from 6 m out on the field to the door (less wall, player and a cell)
+        p = pa + d * s_
+        i_, j_ = ij(*p)
+        if abs(H[j_, i_] - FIELD) > 0.02 or BLKF[j_, i_]:
+            first_bad = first_bad or (round(float(p[0]), 1), round(float(p[1]), 1), round(float(H[j_, i_]), 2))
+        n_ok += 1
+    ok(first_bad is None, 'level and free from the field to the door (%.1f m walked) %s' % (n_ok * 0.125, first_bad or ''))
+    door = [w for w in M['walls'] if w['kind'] == 'door' and w['base'] <= FIELD + 0.01 and w['top'] >= FIELD + 2.0 and
+            float(seg_d(pb[0], pb[1], w['a'], w['b'])) < 0.3 and abs((w['b'][0] - w['a'][0]) * d[0] + (w['b'][1] - w['a'][1]) * d[1]) < 0.3 * math.hypot(w['b'][0] - w['a'][0], w['b'][1] - w['a'][1])]
+    ok(len(door) == 1, "a wall of kind 'door' stands across its end from the floor up (the closed doors)")
+    behind = [h_at(*(pb + d * s_)) for s_ in (0.6, 1.0, 2.0, 4.0)]
+    ok(all(h > FIELD + 1.5 for h in behind), 'no field-level floor behind the doors (heights there: %s)' % ', '.join('%.2f' % h for h in behind))
+    i_, j_ = ij(*(pb - d * 0.2))
+    ok(bool(BLKF[j_, i_]), 'a player cannot stand in the doorway')
+
+# ---- 12. the main approach ----------------------------------------------------------------------------------
+print('12. approach from the south')
+AP = M.get('approach')
+ok(AP is not None, '`approach` listed')
+SHUTTLE = (0.0, 171.3)       # game data: the zone's bus stop synthetic/rosebowl-shuttle
+if AP:
+    t0_ = next(t for t in T if t['id'] == AP['tunnel'])
+    # exact collision for this walk (the rasters above are 0.25 m): a disc of the player's radius against the walls,
+    # blocks and kept solids that stand between 0.3 and 1.8 m over the ground, within 60 m of the way in
+    def _nearby(x, z):
+        return abs(x - t0_['b'][0]) < 60 and abs(z - t0_['b'][1]) < 60
+    W12 = [w for w in M['walls'] if w['top'] > 0.3 and w['base'] < HEAD and (_nearby(*w['a']) or _nearby(*w['b']))]
+    B12 = [bl for bl in M['blocks'] if bl['top'] > 0.3 and bl['base'] < HEAD and any(_nearby(*p) for p in bl['ring'])]
+    S12 = [sd for sd in KEPT if _nearby(sd[0], sd[2])]
+
+    def free12(p):
+        i_, j_ = ij(*p)
+        if not grade[j_, i_]:
+            return False
+        for w in W12:
+            if float(seg_d(p[0], p[1], w['a'], w['b'])) < w['thickness'] / 2 + R_PLAYER:
+                return False
+        for (x0, x1, z0, z1, top) in S12:
+            if math.hypot(max(x0 - p[0], 0, p[0] - x1), max(z0 - p[1], 0, p[1] - z1)) < R_PLAYER:
+                return False
+        for bl in B12:
+            r = bl['ring']
+            if bool(in_poly(p[0], p[1], r)) or min(float(seg_d(p[0], p[1], r[k], r[(k + 1) % len(r)])) for k in range(len(r))) < R_PLAYER:
+                return False
+        return True
+
+    def north_walk(start):
+        """Push due north in 0.25 m steps; when that is blocked, the smallest turn (5 deg steps) that is free."""
+        p = np.array(start, dtype=float)
+        worst, path, where = 0.0, 0.0, None
+        for _ in range(4000):
+            if p[1] < t0_['a'][1] - 1.0:
+                return True, worst, path, p, where
+            for dev in [0] + [s_ * k for k in range(5, 65, 5) for s_ in (-1, 1)]:
+                a_ = math.radians(dev)
+                q_ = p + 0.25 * np.array([math.sin(a_), -math.cos(a_)])
+                if free12(q_):
+                    break
+            else:
+                return False, worst, path, p, where
+            if abs(dev) > worst:
+                worst, where = abs(dev), (round(float(p[0]), 1), round(float(p[1]), 1))
+            path += 0.25
+            p = q_
+        return False, worst, path, p, where
+    for nm, st in (('the plaza centre', AP['from']), ('the shuttle stop', SHUTTLE)):
+        done, worst, path, end, where = north_walk(st)
+        straight = st[1] - end[1]
+        ok(done and worst <= 30, 'due north from %s (%.1f, %.1f): %s after %.0f m of walking for %.0f m of northing; largest turn off north %d deg (at %s)'
+           % (nm, st[0], st[1], 'on the cross-aisle (%.1f, %.1f)' % tuple(end) if done else 'STOPPED at (%.1f, %.1f)' % tuple(end), path, straight, worst, where))
+    pa_, pb_ = AP['a'], AP['b']
+    lint = [w for w in M['walls'] if w['kind'] == 'court' and w['base'] >= AP['height'] - 0.01 and
+            float(seg_d((w['a'][0] + w['b'][0]) / 2, (w['a'][1] + w['b'][1]) / 2, pa_, pb_)) < 1.5]
+    ok(len(lint) >= 1 and math.hypot(pb_[0] - pa_[0], pb_[1] - pa_[1]) > 12, 'the portal is %.1f m wide and %.1f m clear under %d lintel runs' % (math.hypot(pb_[0] - pa_[0], pb_[1] - pa_[1]), AP['height'], len(lint)))
 
 print('\n%s' % ('ALL CHECKS PASSED' if not FAIL else '%d CHECK(S) FAILED:\n  ' % len(FAIL) + '\n  '.join(FAIL)))
 sys.exit(1 if FAIL else 0)

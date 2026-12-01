@@ -93,6 +93,7 @@ export interface SpecialRoomSpec extends SpecialRoom {
   title: string;
   subtitle?: string;
   notes?: string[];
+  sources?: RoomInfo['sources'];
   /** Build the room scene; its id must be roomSceneId(info.key). Called on every visit, disposed on leaving. */
   create(info: RoomInfo): WalkInRoom;
 }
@@ -312,7 +313,7 @@ export class InteriorSystem {
 
   /** Where a classroom's door is (for waypoint guidance). */
   locate(classroomId: string): RoomLocation | null {
-    const buildingId = this.data.hostOf.get(classroomId);
+    const buildingId = this.data.hostOf.get(classroomId) ?? this.specialByKey.get(classroomId)?.buildingId;
     const plan = buildingId ? this.planFor(buildingId) : null;
     const door = plan ? findDoor(plan, classroomId) : undefined;
     if (!plan || !door || !buildingId) return null;
@@ -648,6 +649,9 @@ export class InteriorSystem {
     for (const f of [...plan.floors].reverse()) {
       const cls = f.doors.filter((d) => d.kind === 'classroom');
       if (cls.length) directory.push(`${f.label}:  ${cls.length === 1 ? `room ${cls[0].label}` : `${cls.length} classrooms, ${cls[0].label} – ${cls[cls.length - 1].label}`}`);
+      for (const door of f.doors) {
+        if (door.kind === 'special') directory.push(`${f.label} · ${door.label} · ${door.sub}`);
+      }
     }
     if (!directory.length) directory.push('No scheduled classrooms in this building.', `${plan.floors.length} floor${plan.floors.length === 1 ? '' : 's'} of offices and common rooms.`);
     return { directory, photoKeys, portals: this.portalsOf(plan.buildingId) };
@@ -659,7 +663,7 @@ export class InteriorSystem {
     if (special) {
       return {
         key: door.key, title: special.title, subtitle: special.subtitle ?? `${fl} · ${door.sub}`, classroom: null, photos: [],
-        notes: special.notes ?? ['The room is an original reconstruction, not a survey of the real room.'],
+        notes: special.notes ?? ['The room is an original reconstruction, not a survey of the real room.'], sources: special.sources,
       };
     }
     if (!c) {

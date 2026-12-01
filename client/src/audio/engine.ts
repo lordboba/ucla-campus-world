@@ -354,6 +354,21 @@ export class AudioEngine {
     return this.trigger(r, this.ctx.currentTime + this.delayOf(opts), opts?.gain ?? 1, this.pitchOf(opts), true, x, y, z);
   }
 
+  /** Schedule a repeating one-shot on the audio clock. The group occupies one positional voice. */
+  playBeatsAt(name: OneShotName, x: number, y: number, z: number, delays: readonly number[]): (() => void) | null {
+    const r: Recipe | undefined = RECIPES[name];
+    if (!this.ctx || !r || r.loop || !delays.length) return null;
+    const layers = delays.flatMap(delay => r.layers.map(layer => ({ ...layer, at: delay + (layer.at ?? 0) })));
+    const index = this.trigger({ ...r, layers }, this.ctx.currentTime, 1, 1, true, x, y, z);
+    if (index < 0) return null;
+    const slot = this.slots[index], output = slot.out;
+    return () => {
+      if (slot.out !== output) return;  // already finished or this slot now belongs to another sound
+      this.stopSources(slot.sources, this.now());
+      this.releaseSlot(slot);
+    };
+  }
+
   /** Number of one-shot voices currently sounding. */
   get activeVoices(): number {
     const now = this.now();

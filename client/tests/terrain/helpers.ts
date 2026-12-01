@@ -3,8 +3,9 @@ import { readFileSync } from 'node:fs';
 import { expect } from 'vitest';
 import type { Poi, PoiFile, TerrainFile, TerrainMeta, Zone } from '../../../shared/types.ts';
 import { Heightfield } from '../../../shared/terrain.ts';
-import { terrainFromFile } from '../../src/terrain/index.ts';
-import type { MeshData, TerrainData } from '../../src/terrain/index.ts';
+import { terrainFromFile } from '../../src/terrain/load.ts';
+import type { MeshData } from '../../src/terrain/drape.ts';
+import type { TerrainData } from '../../src/terrain/load.ts';
 
 const WORLD = new URL('../../public/world/', import.meta.url);
 

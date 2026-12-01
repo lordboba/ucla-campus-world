@@ -8,7 +8,7 @@ import {
 } from '../../../shared/social.ts';
 import type { ZoneId } from '../../../shared/types.ts';
 import { BubbleModel } from './bubbles.ts';
-import { EmotePlayback, getEmote, movementCancelsEmote } from './emotes.ts';
+import { EIGHT_CLAP, EmotePlayback, getEmote, movementCancelsEmote, type PlayClaps } from './emotes.ts';
 import { applyAppearance } from './outfit.ts';
 import { PingModel, formatQuickChat, type PingMarker } from './pings.ts';
 import { createPose, type Pose } from './pose.ts';
@@ -32,6 +32,9 @@ export interface SocialHost {
   colorOf?(id: string): string | undefined;
   /** The server refused something ('taken' seat, rate limit): show it. Optional. */
   notify?(text: string): void;
+  /** Procedural handclap at chest height, in the same space as the listener. */
+  playClaps?: PlayClaps;
+  onEightClap?(startMs: number): void;
 }
 
 interface RemoteSocial {
@@ -50,6 +53,15 @@ export interface LocalMotion {
   speed: number;
   /** Any movement / jump input held (used to stand up from a seat). */
   wantsToMove: boolean;
+}
+
+type Reach = { x: number; y?: number; z: number; radius: number };
+
+function eightClapTimeAt(emote: EmotePlayback, now: number, reach: Reach, x: number, y: number, z: number): number {
+  if (emote.id !== 'eight-clap' || emote.cancelling || (x - reach.x) ** 2 + (z - reach.z) ** 2 > reach.radius ** 2) return -1;
+  if (reach.y !== undefined && Math.abs(y - reach.y) > 3) return -1;
+  const seconds = emote.time(now);
+  return seconds >= 0 && seconds < EIGHT_CLAP.duration ? seconds : -1;
 }
 
 export class SocialSystem {
@@ -97,6 +109,7 @@ export class SocialSystem {
     this.lastEmoteSent = now;
     this.emote.start(id, now);
     this.host.send({ t: 'social:emote', id, ts: Math.round(now) });
+    if (id === 'eight-clap') this.host.onEightClap?.(now);
     return true;
   }
   cancelEmote(): void {
@@ -107,6 +120,18 @@ export class SocialSystem {
   }
   /** Emote a remote player is currently playing (null when none). */
   remoteEmote(id: string): EmoteId | null { return this.remotes.get(id)?.emote.id ?? null; }
+
+  /** The earliest active cheer in reach drives a shared exhibit, regardless of which visitor is watching. */
+  nearbyEightClapTime(reach: Reach): number | null {
+    const now = this.host.serverNow(), [x, y, z] = this.host.position();
+    let elapsed = eightClapTimeAt(this.emote, now, reach, x, y, z);
+    for (const [id, { emote }] of this.remotes) {
+      if (emote.id !== 'eight-clap') continue;
+      const avatar = this.host.remoteAvatar(id);
+      if (avatar?.visible) elapsed = Math.max(elapsed, eightClapTimeAt(emote, now, reach, avatar.position.x, avatar.position.y, avatar.position.z));
+    }
+    return elapsed >= 0 ? elapsed : null;
+  }
 
   // ------------------------------------------------------------ appearance
   /**
@@ -220,11 +245,12 @@ export class SocialSystem {
     }
   }
   /** A player left (bus event 'net:left'). */
-  onPlayerLeft(id: string): void { this.remotes.delete(id); this.occupancy.remove(id); this.bubbles.removeOwner(id); }
+  onPlayerLeft(id: string): void { this.remotes.get(id)?.emote.stop(); this.remotes.delete(id); this.occupancy.remove(id); this.bubbles.removeOwner(id); }
   /** Connection lost / new welcome: forget everything known about other players. */
   reset(): void {
     // give back the joint channels this module owns on avatars that outlive the reset
     for (const [id, r] of this.remotes) {
+      r.emote.stop();
       if (!r.posed) continue;
       const g = this.host.remoteAvatar(id), rig = g ? findRig(g) : null;
       if (rig) applyPose(rig, this.pose, 0);
@@ -233,8 +259,11 @@ export class SocialSystem {
   }
 
   // ------------------------------------------------------------ frame
-  private poseAvatar(group: THREE.Object3D | null, emote: EmotePlayback, sitBlend: number, seatHeight: number, now: number, wasPosed: boolean): boolean {
+  private poseAvatar(owner: string, group: THREE.Object3D | null, emote: EmotePlayback, sitBlend: number, seatHeight: number, now: number, wasPosed: boolean): boolean {
+    emote.syncClaps(now, group?.visible ? group.position : null, this.host.playClaps);
     if (!group) return false;
+    const call = emote.takeEightClapCall(now);
+    if (call && group.visible) this.bubbles.add(owner, call.call, emote.startMs + call.ms, 'emote', 620);
     const w = emote.active ? emote.sample(now, this.pose) : 0;
     if (w <= 0 && sitBlend <= 0 && !wasPosed) return false;
     const rig = findRig(group);
@@ -262,16 +291,16 @@ export class SocialSystem {
     if (ev === 'stood' && seat) { this.sit.seat = null; this.onStood?.(seat); }
     const local = this.host.localAvatar();
     if (local && this.appearance && this.localApplied !== local) { if (applyAppearance(local, this.appearance)) this.localApplied = local; }
-    this.localPosed = this.poseAvatar(local, this.emote, this.sit.blend, seat?.height ?? DEFAULT_SEAT_HEIGHT, now, this.localPosed);
+    this.localPosed = this.poseAvatar(this.host.localId() ?? 'local', local, this.emote, this.sit.blend, seat?.height ?? DEFAULT_SEAT_HEIGHT, now, this.localPosed);
     // remotes
     const k = Math.min(1, dt * 6);
     for (const [id, r] of this.remotes) {
       const g = this.host.remoteAvatar(id);
-      if (!g) { r.appliedTo = null; continue; }
+      if (!g) { r.emote.silence(); r.appliedTo = null; continue; }
       if (r.appearance && r.appliedTo !== g) { if (applyAppearance(g, r.appearance)) r.appliedTo = g; }
       r.sitBlend += ((r.seat ? 1 : 0) - r.sitBlend) * k;
       if (!r.seat && r.sitBlend < 0.01) r.sitBlend = 0;
-      r.posed = this.poseAvatar(g, r.emote, r.sitBlend, DEFAULT_SEAT_HEIGHT, now, r.posed);
+      r.posed = this.poseAvatar(id, g, r.emote, r.sitBlend, DEFAULT_SEAT_HEIGHT, now, r.posed);
     }
     this.flushAppearance(now);
     this.pings.update(now, this.host.zone(), this.host.interior());

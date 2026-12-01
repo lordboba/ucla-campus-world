@@ -7,6 +7,7 @@ import { registerBusTravel } from './bus/index.ts';
 import { createContext, registerFeatures } from './app/index.ts';
 import type { AppContext } from './app/context.ts';
 import { Game } from './core/game.ts';
+import { Profiler } from './debug/profiler.ts';
 import { Campus, isEnterable } from './data/campus.ts';
 import { loadImportance, onImportanceChanged } from './data/importance.ts';
 import { registerGameplay, type Gameplay } from './game/index.ts';
@@ -26,6 +27,9 @@ const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnte
 // Royce Hall's quad porch) are appended to the zone's buildings before the exterior builds its doors.
 game.createExterior = (zone, opts) => { addSignatureEntrances(zone); return roseBowl.createExterior(zone, opts); };
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
+// microprofiler: ` (Backquote) toggles it, ?prof opens it on load
+const profiler = new Profiler(game);
+if (query.has('prof')) void game.ready.then(() => profiler.setOpen(true));
 
 let interiors: InteriorSystem | null = null;
 let gameplay: Gameplay | null = null;
@@ -61,7 +65,7 @@ const ready = game.ready.then(async () => {
 /** Test / debug handle. Everything here is safe to call from the console or Playwright. */
 const api = {
   /** The Game instance (bus, scenes, interactions, player, net, ui ...). */
-  game, roseBowl, travel,
+  game, roseBowl, travel, profiler,
   get interiors() { return interiors; },
   get gameplay() { return gameplay; },
   get campus() { return campus; },

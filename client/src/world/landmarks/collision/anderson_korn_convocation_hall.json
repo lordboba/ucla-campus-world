@@ -1,0 +1,1 @@
+{"buildingId":"way/1152240365","source":"tools/blender/procgen/collision.py --footprint","blocks":[{"ring":[[69.6,-306.3],[90.1,-302.1],[89.6,-294.1],[86.8,-284.8],[80.6,-276.1],[77.7,-273.6],[70,-273.5]],"base":-60.0,"top":12.83,"kind":"lidar-part","name":"anderson_korn_convocation_hall"}]}

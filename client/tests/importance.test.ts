@@ -13,7 +13,7 @@ import { buildStampBook } from '../../shared/quests/stamps.ts';
 import type { Building, XZ, Zone } from '../../shared/types.ts';
 import { installImportanceFromWorld, readWorldFiles } from '../scripts/importance-node.ts';
 import { Campus, isEnterable, isExteriorOnly, searchDirectory } from '../src/data/campus.ts';
-import { extendImportance, importanceInputFromFiles, installImportance } from '../src/data/importance.ts';
+import { extendImportance, importanceCtx, importanceInputFromFiles, importanceOf, installImportance } from '../src/data/importance.ts';
 import { streetSideStamps, STREET_SIDE_RADIUS } from '../src/facts/reach.ts';
 import { collectDoors } from '../src/world/props.ts';
 
@@ -175,6 +175,39 @@ describe('the rule on the published world', () => {
       expect(b.entrances.some((e) => Math.hypot(e[0] - s.pos[0], e[1] - s.pos[1]) < STREET_SIDE_RADIUS), s.def.name).toBe(true);
     }
     expect(streetSideStamps(defs, [ucla], () => true)).toEqual([]);
+  });
+  it('the remembered answer (data/importance.ts importanceOf) equals the rule for every building, also after the building or the rule changes', () => {
+    const all = (Object.values(files.zones) as Zone[]).flatMap((z) => z.buildings);
+    expect(all.length).toBeGreaterThan(3000);
+    for (let pass = 0; pass < 2; pass++) for (const b of all) expect(importanceOf(b), b.id).toEqual(buildingImportance(b, importanceCtx()));
+    expect(importanceOf(all[0])).toBe(importanceOf(all[0])); // remembered: the same object
+    // the building changes (doors appended after loading, renamed, re-kinded): the entry is not used
+    const cases: Array<(b: Building) => () => void> = [
+      (b) => { const e = b.entrances; b.entrances = []; return () => { b.entrances = e; }; },
+      (b) => { b.entrances.push([0, 0]); return () => { b.entrances.pop(); }; },
+      (b) => { const n = b.name; b.name = 'Science Library'; return () => { b.name = n; }; },
+      (b) => { const k = b.kind; b.kind = 'part'; return () => { b.kind = k; }; },
+      (b) => { const k = b.kind; b.kind = 'library'; return () => { b.kind = k; }; },
+      (b) => { const m = b.minHeight; b.minHeight = 9; return () => { b.minHeight = m; }; },
+      (b) => { const f = b.footprint; b.footprint = f.slice(0, 2); return () => { b.footprint = f; }; },
+    ];
+    for (const b of [...ucla.buildings.slice(0, 150), ...ucla.buildings.filter(isEnterable)]) {
+      for (const change of cases) {
+        importanceOf(b);
+        const undo = change(b);
+        expect(importanceOf(b), b.id).toEqual(buildingImportance(b, importanceCtx()));
+        undo();
+        expect(importanceOf(b), b.id).toEqual(buildingImportance(b, importanceCtx()));
+      }
+    }
+    // the rule changes: a new context drops every entry
+    const house = ucla.buildings.find((b) => b.kind === 'house' && b.entrances.length > 0)!;
+    expect(importanceOf(house).enterable).toBe(false);
+    extendImportance({ signature: [house.id] });
+    for (const b of all) expect(importanceOf(b), b.id).toEqual(buildingImportance(b, importanceCtx()));
+    expect(importanceOf(house).enterable).toBe(true);
+    installImportance(importanceInputFromFiles(files));
+    for (const b of all) expect(importanceOf(b), b.id).toEqual(buildingImportance(b, importanceCtx()));
   });
   it('a registry extension (a new signature interior) makes that building enterable and tells the listeners', () => {
     const house = ucla.buildings.find((b) => b.kind === 'house' && b.entrances.length > 0)!;

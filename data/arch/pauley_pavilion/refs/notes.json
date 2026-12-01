@@ -1,0 +1,231 @@
+{
+ "slug": "pauley_pavilion",
+ "osm": "way/422876622",
+ "researched": "2026-12-01",
+ "scope": "EXTERIOR only (the bowl is a later signature-interior job). Interior facts: data/interiors/refs/pauley.json.",
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Pauley_Pavilion",
+   "title": "Pauley Pavilion - Wikipedia (wikitext read 2026-12-01)"
+  },
+  {
+   "url": "https://en.wikipedia.org/wiki/Blair_Buswell",
+   "title": "Blair Buswell - Wikipedia (search snippet: the Wooden statue at Pauley, 26 Oct 2012)"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics",
+   "title": "A Star Is Reborn: The New Pauley - UCLA Magazine, 1 Oct 2012"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/half-a-century-of-history-at-pauley-pavilion",
+   "title": "Half a century of history at Pauley Pavilion - UCLA Newsroom, 2015 (photo gallery: 1965 exterior, 2012 north entrance, 2012 south-east corner, the Wooden statue, 2014 flood at the north steps)"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/releases/hundreds-gather-at-ucla-to-honor-coach-john-wooden-stamp",
+   "title": "Hundreds gather at UCLA to honor Coach John Wooden - UCLA Newsroom, Feb 2024"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/stories/inauguration-julio-frenk-preview-sites-events",
+   "title": "Chancellor Julio Frenk's inauguration: all you need to know - UCLA Newsroom, 2025"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Pauley_Pavilion",
+   "title": "Wikimedia Commons category (pre-renovation exteriors only; no post-2012 exterior and no statue photo there)"
+  },
+  {
+   "url": "data/procgen/massing/edwin_w_pauley_pavilion.json",
+   "title": "USGS 3DEP lidar CA_LosAngeles_B23 (2023) roof segments over the footprint (repo file, other contributor)"
+  },
+  {
+   "url": "client/public/world/ucla.json",
+   "title": "Game zone data: OSM footprint, entrance nodes, Bruin Walk (way/128137518), the steps north of it (way/1164891267)"
+  },
+  {
+   "url": "client/public/world/ucla.terrain.json",
+   "title": "Game terrain (lidar ground class): base -1.42 m for way/422876622"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Designed by Welton Becket, dedicated June 1965; renovated 2010-12 (NBBJ), reopened 9 Nov 2012.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"
+  },
+  {
+   "claim": "Original structural engineer Richard R. Bradshaw; the roof is a steel space frame ('UCLA's Steel Space Frame: Beauty on a Budget', Modern Steel Construction 1967).",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"
+  },
+  {
+   "claim": "A tunnel on the south side lets trucks and service vehicles in (backstage entrance).",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"
+  },
+  {
+   "claim": "An eight-foot bronze statue of Coach John Wooden by sculptor Blair Buswell was dedicated at the renovated arena on 26 October 2012.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion"
+  },
+  {
+   "claim": "The new Pauley has five main entrances; the building, formerly facing east, now faces north, where a statue of Coach Wooden stands at the front door; a student 'Bruin Den' entrance is at the north-west corner.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"
+  },
+  {
+   "claim": "The structure that surrounds the existing arena is finished with terracotta and glass and forms a concourse more than 40 ft wide on the north, 20 ft on the south and east, 9 ft on the west.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"
+  },
+  {
+   "claim": "The Wooden statue 'graces the arena's north entrance'.",
+   "sourceUrl": "https://newsroom.ucla.edu/releases/hundreds-gather-at-ucla-to-honor-coach-john-wooden-stamp"
+  },
+  {
+   "claim": "'the 8-foot bronze statue of John Wooden on the arena's north plaza'.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/inauguration-julio-frenk-preview-sites-events"
+  },
+  {
+   "claim": "Photo, north entrance 2012: glass wall leaning back with white fins and diagonal steel behind it; a deep dark flat canopy; bronze/copper capital letters EDWIN W. PAULEY PAVILION standing on the canopy edge; rows of glazed aluminium door pairs under it; a leaning panel wall with a white edge at the end; brick-banded concrete paving.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/half-a-century-of-history-at-pauley-pavilion"
+  },
+  {
+   "claim": "Photo, exterior 2012 (corner with doors labelled EAST): full-height glass corner under a pointed overhanging roof with a ribbed soffit and thin metal edge; the name over the doors; to the right a glazed ground storey under vertical pleated light panels; to the left pleated panels then tall tan terracotta blocks alternating with glass.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/half-a-century-of-history-at-pauley-pavilion"
+  },
+  {
+   "claim": "Photo 'South Entrance' (UCLA Magazine 2012): a glass slot with deep white vertical fins between two tan terracotta panel blocks, a white diagonal truss member visible behind the glass.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/pauley-pavilion-renovation-bruin-athletics"
+  },
+  {
+   "claim": "Photo, Wooden statue (Adam Fagen): standing figure in a suit and tie, glasses, arms folded across the chest, the right hand resting on the left upper arm, the left hand under the right elbow holding a rolled-up programme; behind it tan terracotta panels leaning back over a pale channel-glass ground storey, leaning glass with a white fin a few metres to the photo's left.",
+   "sourceUrl": "https://newsroom.ucla.edu/stories/half-a-century-of-history-at-pauley-pavilion"
+  },
+  {
+   "claim": "Photos 1965 and pre-2010 (Commons): low hipped roof whose edge is carried on white steel V-trusses over a recessed clerestory, a tan fascia band with the name below, recessed lower walls with tapered concrete columns.",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:PauleyPavilionExterior.jpg"
+  },
+  {
+   "claim": "Lidar: main roof a shallow pyramid, edge +16.2 m at x -315..-201, y -114.5..-30.5 (Blender XY), apex +19.9 m at (-257.7, -72.5); a lower roof at +9.9..11.1 m out to x -318.4..-192.4, y -122.4..-18.4; steep 60-75 degree faces between +10 and +16 m all round the main roof edge (the truss / clerestory band); a 23 degree surface +3.6..7.1 m over the north vestibule (x -272.9..-243.9, y -18.4..-14.4).",
+   "sourceUrl": "data/procgen/massing/edwin_w_pauley_pavilion.json"
+  },
+  {
+   "claim": "OSM: footprint 128.5 x 110.3 m with a 28.8 m wide, 2.3 m deep bay in the middle of the north side, a notch at the north-west corner, a pointed south-east corner; entrance nodes at the south-east and south-west corners (two each); Bruin Walk (5 m) runs 10 m north of the north wall; steps lead north from Bruin Walk on the entrance axis (x -259).",
+   "sourceUrl": "client/public/world/ucla.json"
+  }
+ ],
+ "dimensions": {
+  "footprint_m": "128.5 x 110.3 (OSM bbox)",
+  "arena_roof_1965_m": "115 x 85 at the edge, soffit +16.0, apex +19.9 (lidar)",
+  "ring_roof_2012_m": "soffit +10.2, top +10.9 (lidar 9.9..11.1); overhang 2 m east and south (lidar), none west / north",
+  "concourse_depth_m": "north 14.3, south 6.0, east 6.4, west 4.6 (footprint minus the lidar roof edge; published: >40 ft, 20 ft, 20 ft, 9 ft)",
+  "ground_storey_m": "4.4 - ESTIMATE from the corner photo (about 40 % of the wall)",
+  "north_lean": "flank walls lean back 2.7 m between +4.4 and +10.9 (lidar roof edge y -18.4); the entrance glass 5.0 m - ESTIMATE within the lidar envelope",
+  "north_canopy": "wedge: soffit +3.3 and top +4.4 at the wall, 3.0 m deep, front edge +3.73..3.95 (0.22 m); letters about 0.73 m cap height, tracked to about 21 m - ESTIMATE from the 2012 photo (critic pass; was a 1.1 m thick, 2.2 m deep slab)",
+  "truss_pitch_m": "8.2 (14 Vs on the long sides, 10 on the short) - counted approximately in the 1965 photo",
+  "osm_height_note": "OSM 20.4 m; lidar apex 19.9 m used",
+  "glass_fins": "north front: 0.34 m deep x 0.05 m blades at 1.44 m; flank and south slots: 0.28-0.30 m x 0.05 m at 1.0 m - ESTIMATE from the north-entrance and South Entrance photos (critic pass; were 0.45-0.55 m x 0.07-0.09 m)"
+ },
+ "capacity": "13,800 (basketball) - interior, not modelled here",
+ "seatingLayout": "not applicable (exterior only)",
+ "materialsColours": {
+  "terracotta": "tan / beige rain-screen panels, tall narrow format with staggered joints (#C2B08F)",
+  "glass": "blue-green curtain glass, white aluminium fins and mullions; clear-anodised door frames",
+  "pleated_panels": "off-white vertical folded panels on the east wall (#DED9CA)",
+  "canopy": "dark bronze-grey metal, light soffit; letters copper / bronze (#A8704F)",
+  "roof": "light membrane (kit 'flatroof', retuned light in the game); white-painted steel trusses",
+  "paving": "concrete flags with red brick bands (kit 'paving')",
+  "statue": "dark statuary bronze on a dark granite plinth"
+ },
+ "definingFeatures": [
+  "low hipped 1965 roof floating on white V-trusses above the concourse ring",
+  "leaning glass north front with white fins, canopy and bronze name letters",
+  "glass prow with the overhanging pointed roof at the south-east corner",
+  "tan terracotta blocks alternating with finned glass slots (south), pleated panels (east)",
+  "John Wooden statue on the north plaza"
+ ],
+ "entrances": "Five documented. Positions as modelled (Blender XY = game x, -z): NORTH front door: 4 door groups on the vestibule face y -13.4, x -247.6 .. -269.6 (centre -258.6) [photo; grouping estimated]. EAST: south-east corner, east face (-191.5, -119.2) and south face (-193.5, -123.3) [OSM nodes + photo]. WEST: south-west corner, south face (-315.3, -118.1) and west face (-319.3, -113.7) [OSM nodes; form estimated]. SOUTH: middle of the south face (-262.4, -120.8) [photo caption; position estimated]. BRUIN DEN: north-west corner, west-facing (-312.0, -21.0) [published; form estimated]. Exact values: manifest field `entrances` (game x / z).",
+ "statue": {
+  "subject": "John Wooden (UCLA head coach 1948-75)",
+  "sculptor": "Blair Buswell",
+  "dedicated": "2012-10-26",
+  "material": "bronze",
+  "height_m": 2.44,
+  "pose": "standing, suit and tie, arms folded, right hand on the left upper arm, rolled-up programme in the left hand under the right elbow (photo)",
+  "plinth": "ESTIMATE: 1.4 m square dark granite block 0.9 m high with a plain bronze name plaque (no photo of the base was reachable)",
+  "position_blender_xy": [
+   -277.5,
+   -11.1
+  ],
+  "position_game_xz": [
+   -277.5,
+   11.1
+  ],
+  "feet_height_above_base_m": 0.9,
+  "facing": "north (heading 0), towards Bruin Walk",
+  "positionBasis": "ESTIMATE. Published: 'north plaza', 'north entrance', 'at the front door'. The photo puts it in front of a leaning terracotta flank with leaning glass a few metres to one side. Modelled 4.5 m west of the entrance bay and 4.5 m in front of the wall, clear of Bruin Walk. Which flank, the offsets and the facing are not verified.",
+  "likeness": "none attempted: original simplified figure (stocky build, suit with open jacket, collar and tie, folded arms, rolled programme, heavy-rimmed glasses, hair combed back). The head is stylised, not a portrait.",
+  "critic": "Re-sculpted in the critic pass: narrower torso (0.43 m, was 0.50 m plus arms outside it), thicker sleeves with cuffs, shaped head with nose and glasses, darker bronze."
+ },
+ "site": "The game terrain is level within 0.1 m of the base all round the footprint (0.3-0.8 m higher only beyond the north-east corner, x > -190). The real brick steps north of Bruin Walk (2014 flood photo; OSM way/1164891267) lie outside this model on the game's own path. Paving: north plaza between the wall and Bruin Walk, aprons at the other entrances, all at +0.05 m.",
+ "estimatesAndGaps": [
+  "West side and Bruin Den entrance: no post-2012 photo reachable; plain terracotta over a mostly solid base, glazed doors at the OSM nodes.",
+  "Service / truck door on the south side: documented to exist, position unknown; modelled as a dark roll-up door in the westernmost south block.",
+  "Whether the white 1965 V-trusses are still exposed above the ring roof all round is inferred from the lidar's steep +10..+16 m band and from the trusses seen through the glass in two 2012 photos.",
+  "Diagonal steel seen behind the north glass is not modelled (the game's glass is opaque).",
+  "Number and spacing of terracotta blocks / glass slots on the south and north sides, door grouping at the north entrance.",
+  "Statue plinth, exact statue position and facing.",
+  "Blue-and-gold band over the Bruin Den doors (colours only) is a guess at the signage; no logos or wordmarks are modelled, only the building name (twice) and the statue's name.",
+  "OSM footprint may trace the ROOF edge (lidar lower roof ends ~1.2 m inside the OSM bbox): the model puts the walls on the footprint and the 2 m east/south overhang outside it; the real walls may sit 2-3 m further in."
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/pauley_pavilion/nr_north_entrance_2012.jpg",
+   "licence": "UCLA Newsroom press image (reference only)",
+   "author": "Reed Hutchinson / UCLA",
+   "whatItShows": "North entrance 2012: leaning finned glass, canopy with the name letters, door pairs, paving"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/nr_ext_2012.jpg",
+   "licence": "UCLA Newsroom press image (reference only)",
+   "author": "Reed Hutchinson / UCLA",
+   "whatItShows": "South-east glass prow with the EAST doors, overhanging roof, pleated east wall, terracotta blocks on the south"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/nr_wooden_statue.jpg",
+   "licence": "Flickr photo used by UCLA Newsroom (licence not stated; reference only)",
+   "author": "Adam Fagen",
+   "whatItShows": "The Wooden statue from the waist up: pose, suit, rolled programme; terracotta and glass behind"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/nr_6.jpg",
+   "licence": "UCLA Newsroom press image (reference only)",
+   "author": "James Erin de Jauregui",
+   "whatItShows": "'South Entrance': finned glass slot between terracotta blocks, looking up"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/nr_flood_2014.jpg",
+   "licence": "UCLA Newsroom press image (reference only)",
+   "author": "UCLA",
+   "whatItShows": "Brick steps north of the north entrance, canopy letters behind"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/nr_1965.jpg",
+   "licence": "UCLA Library photo via UCLA Newsroom (reference only)",
+   "author": "UCLA Library",
+   "whatItShows": "1965 aerial-oblique: hipped roof, V-truss band, recessed walls"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/c_ext2.jpg",
+   "licence": "see Commons file page (File:PauleyPavilionExterior.jpg)",
+   "author": "see Commons file page",
+   "whatItShows": "Pre-renovation wall: white V-trusses under the roof edge, name fascia, tapered columns"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/c_la_usa.jpg",
+   "licence": "see Commons file page (File:Pauley Pavilion (Los Angeles, USA).JPG)",
+   "author": "see Commons file page",
+   "whatItShows": "Pre-renovation view from Drake Stadium: roof, truss band, fascia"
+  },
+  {
+   "file": "data/raw/arch/pauley_pavilion/c_exterior_old.jpg",
+   "licence": "see Commons file page (File:Pauley Pavilion, exterior.JPG)",
+   "author": "see Commons file page",
+   "whatItShows": "Pre-renovation view from Drake Stadium (wider)"
+  }
+ ],
+ "researchLimits": "Wikimedia Commons API was rate-limited (HTTP 429) for most searches; no Commons photo of the statue or of the post-2012 exterior was found. uclabruins.com, Google and Flickr are not reachable. Commons licences / authors of the three pre-renovation photos could not be read back through the API (rate limit) - see the file pages."
+}

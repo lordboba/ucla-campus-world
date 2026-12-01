@@ -45,6 +45,7 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['Tab (hold)', 'Scoreboard'],
   ['R', 'Join / leave Class Rush'],
   ...(SOCIAL_PRESETS_ENABLED ? [
+    ['8', 'Perform the UCLA Eight Clap'],
     ['T (hold)', 'Emote wheel: move the mouse, release to play'],
     ['V (hold)', 'Quick chat wheel (preset phrases): move the mouse, release to say one'],
     ['X', 'Ping the spot you look at'],
@@ -55,6 +56,7 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
 ];
 /** Touch screens have no keys: the on-screen buttons, and where everything else is. Always the last rows. */
 const TOUCH_CONTROLS: ReadonlyArray<readonly [string, string]> = [
+  ...(SOCIAL_PRESETS_ENABLED ? [['Touch: 8-Clap', 'Tap 8-Clap to perform the UCLA cheer']] as const : []),
   ['Touch', 'Left stick moves, drag the view to look. Buttons: Run · Jump · Map · Use (interact — or tap the prompt) · SWING (hold to grapple, release to launch)'],
   ['Touch: Activities', `Opens this menu at Activities: Quests, Almanac, ${SOCIAL_PRESETS_ENABLED ? 'Emotes, Social (quick chat, ping)' : 'Social'}, Photo mode — everything the keys above do`],
 ];

@@ -4,6 +4,7 @@
 //           sitting on a bench (occupancy, stand by moving); meet-up waypoint follows A; favourites; full map
 //   solo    one wardrobe with the quests feature (reward hat <-> accessory slot), classroom seats, photo mode
 //           (HUD hidden, input blocked, FOV / roll / grid, PNG capture, exit restores), persistence across reload
+//   controls    Eight Clap shortcut, fan prompts, touch activation, travel cancellation and input guards
 //   phone   390x844 touch viewport: HUD not crowded (buttons in the "..." list), wheel, panel, editor, photo mode
 // Screenshots go to client/.shots/social/. The sky is pinned to noon with the TEST-ONLY hook so the shots are legible.
 //   BASE=http://127.0.0.1:5433 NODE_PATH=/opt/node-tools/node_modules node e2e/social.cjs [multi|solo|phone ...]
@@ -49,6 +50,79 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
   /** Camera in front of the own avatar (yaw = where the avatar faces), `dist` metres away. */
   const frontCam = (p, yaw, dist = 4.2, pitch = 0.12) => p.evaluate(([y, d, pi]) => { const g = window.__game; g.look(y, pi, d); g.game.player.camYaw = y + Math.PI; }, [yaw, dist, pitch]);
   const savePng = (dataUrl, name) => fs.writeFileSync(path.join(SHOTS, name + '.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
+
+  if (want('controls')) {
+    const p = await open('Cheer', '#2774ae', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, '?q=phone&intro=0&aa=0&res=0.5');
+    await p.waitForFunction(() => window.__game.game.net.online);
+    await p.evaluate(() => {
+      window.clapStarts = [];
+      window.__game.game.bus.on('social:eight-clap', ({ startMs }) => window.clapStarts.push(startMs));
+      window.observedEmotes = [];
+      const url = new URL('/ws', location.href);
+      url.protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const observer = new WebSocket(url);
+      observer.onopen = () => observer.send(JSON.stringify({ t: 'join', name: 'Cheer observer', color: '#2774ae' }));
+      observer.onmessage = ({ data }) => {
+        const frame = JSON.parse(data);
+        if (frame.t === 'welcome') window.clapObserverReady = true;
+        if (frame.t === 'social:emote' && frame.from === window.__game.game.state.playerId) window.observedEmotes.push(frame.id);
+      };
+    });
+    await p.waitForFunction(() => window.clapObserverReady);
+    const starts = () => p.evaluate(() => window.clapStarts.length);
+    await p.evaluate(() => {
+      const g = window.__game;
+      const key = (target = window, opts = {}) => target.dispatchEvent(new KeyboardEvent('keydown', { code: 'Digit8', bubbles: true, cancelable: true, ...opts }));
+      for (const option of ['repeat', 'shiftKey', 'ctrlKey', 'metaKey', 'altKey', 'isComposing']) key(window, { [option]: true });
+      for (const tag of ['input', 'textarea', 'select']) {
+        const field = document.createElement(tag); document.body.append(field); key(field); field.remove();
+      }
+      g.game.blockInput('test-overlay', true); key(); document.getElementById('touch-eight-clap').click(); g.app.services.get('social').eightClap(); g.game.blockInput('test-overlay', false);
+      g.social.openPanel(true); key(); g.social.openPanel(false);
+      g.profiler.setOpen(true); key(); g.profiler.setOpen(false);
+    });
+    check('8 ignores modified keys, typing, repeated presses, panels and profiler navigation', await starts() === 0);
+    await p.evaluate(() => window.__game.teleport(-96.5, -0.7));
+    const bearPrompt = p.locator('#cheer-prompt');
+    await bearPrompt.waitFor({ state: 'visible' });
+    check('fans beside the Bruin Bear offer a separate cheer prompt', (await bearPrompt.innerText()).includes('Bruin Bear') &&
+      await p.evaluate(() => window.__game.game.exterior().scene.getObjectByName('Eight Clap fans · bruin-bear')?.geometry.instanceCount === 2));
+    await p.keyboard.press('8');
+    check('8 starts the Eight Clap and emits one local start', await starts() === 1 && (await ss(p)).emote === 'eight-clap');
+    const mapStopped = await p.evaluate(() => {
+      const g = window.__game, pos = g.game.player.position;
+      g.game.teleportTo(pos.x + 4, pos.z + 4);
+      return g.app.services.get('social').system.emote.cancelling;
+    });
+    check('a same-scene map teleport cancels the cheer', mapStopped);
+    await p.waitForFunction(() => !window.__game.social.state().emote);
+    for (const size of [{ width: 390, height: 844 }, { width: 844, height: 390 }]) {
+      await p.setViewportSize(size);
+      const fits = await p.waitForFunction(() => {
+        const b = document.getElementById('touch-eight-clap'), r = b.getBoundingClientRect();
+        return r.width >= 44 && r.height >= 44 && r.left >= 0 && r.bottom <= innerHeight &&
+          document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === b;
+      }, null, { timeout: 8000 }).then(() => true, () => false); // mobile viewport and hit testing settle after rotation
+      const detail = !fits && await p.evaluate(() => {
+        const r = document.getElementById('touch-eight-clap').getBoundingClientRect();
+        return { bounds: r.toJSON(), viewport: [innerWidth, innerHeight, visualViewport.width, visualViewport.height, visualViewport.scale],
+          atButton: document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).map(el => el.id || el.className || el.tagName) };
+      });
+      check(`8-Clap has a reachable touch target at ${size.width} × ${size.height}`, fits, detail);
+    }
+    await p.evaluate(() => window.__game.facts.discoverAt('place/bruin-bear'));
+    const factLink = p.locator('.fx-card .fx-src');
+    await factLink.tap({ trial: true });
+    check('the landscape fact card keeps its source accessible', await factLink.isVisible());
+    await p.getByRole('button', { name: 'Perform the UCLA Eight Clap' }).tap();
+    check('tapping 8-Clap starts the same local emote', await starts() === 2 && (await ss(p)).emote === 'eight-clap');
+    await p.evaluate(() => window.__game.enterRoom('BOELTER-SCI'));
+    check('entering a room clears the outdoor cheer', await waitFor(async () => !(await ss(p)).emote, 4000, 100));
+    await p.waitForFunction(() => window.observedEmotes.length >= 4);
+    check('another socket sees each cheer start and stop on travel',
+      await p.evaluate(() => JSON.stringify(window.observedEmotes) === JSON.stringify(['eight-clap', null, 'eight-clap', null])));
+    await p.context().close();
+  }
 
   // =====================================================================================================
   if (want('multi')) {
@@ -97,7 +171,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await shot(a, 'emote-1-wave'); await shot(b, 'emote-1-wave-seen-by-B'); await release();
     await sleep(3400);                                                  // one-shot emotes end by themselves
     check('the wave ends on both sides', (await ss(a)).emote === null && (await ss(b)).remotes[aId].emote === null, [(await ss(a)).emote, (await ss(b)).remotes[aId].emote]);
-    held = holdPose('eight-clap', 3100);                               // the cheer at the end of the 8-clap
+    held = holdPose('eight-clap', 3640);                               // the first raised right fist on "U"
     await a.evaluate(() => window.__game.social.emote('eight-clap'));
     check('B sees the 8-clap', await emoteOnB('eight-clap'));
     await held;

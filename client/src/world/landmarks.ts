@@ -55,8 +55,17 @@ export interface LandmarkManifest {
   tunnels?: LandmarkTunnel[];
   /** Open gaps of a perimeter fence. */
   gates?: LandmarkGate[];
-  /** Polygon of the ground that must be level with the model's ground (the terrain is levelled under it). */
+  /** Polygon of the ground that must be level with the model's ground (the terrain is levelled under it: world/apron.ts). */
   apron?: XZ[];
+  /** Rows of seats (stadium benches / chairs): world/landmarkSeats.ts turns them into seat spots. */
+  seats?: SeatRow[];
+  /** Door groups the model shows, on the footprint's edges (world/landmarkEntrances.ts moves / adds the building's doors). */
+  entrances?: LandmarkEntrance[];
+  /** Statues standing on the model's grounds (world/landmarkStatues.ts). */
+  statue?: LandmarkStatue[];
+  /** The manifest's `blocks` ARE the building's collision (generated lidar models: tools/blender/procgen/collision.py
+   *  writes the massing parts the model is built from): the OSM footprint prism is left out while the model is shown. */
+  ownCollision?: boolean;
 }
 
 /** [x, z] in zone coordinates. */
@@ -66,12 +75,22 @@ export interface LandmarkFrame { centre: XZ; u: XZ; v: XZ; ground: number; field
 /** A straight wall a -> b, `thickness` centred on the line, solid from `base` to `top`; `kind` is the exporter's label ('tunnel', 'fence', ...). */
 export interface WallRun { a: XZ; b: XZ; thickness: number; base: number; top: number; kind: string }
 /** A solid of any outline from `base` to `top`. */
-export interface LandmarkBlock { ring: XZ[]; base: number; top: number; kind: string; name?: string }
+export interface LandmarkBlock { ring: XZ[]; /** Courtyards open to the sky through it. */ holes?: XZ[][]; base: number; top: number; kind: string; name?: string }
 /** A sloping walkable quad: y[i] = height at ring[i] (triangles 0-1-2 and 0-2-3); `under` = clear height beneath it. */
 export interface LandmarkDeck { ring: XZ[]; y: number[]; under?: number }
 /** Centre line a -> b of a corridor `width` wide; `open` false = deliberately closed. */
 export interface LandmarkTunnel { id: number | string; a: XZ; b: XZ; width: number; open: boolean; note?: string }
 export interface LandmarkGate { name: string; a: XZ; b: XZ }
+/**
+ * `n` seats side by side on the line a -> b (seat k at a + (b - a)(k + 0.5) / n), facing `facing` / `face` (unit x, z).
+ * Two exporter dialects: Drake Stadium writes `y` = the row's floor and `h` = the bench height above it; Wallis
+ * Annenberg writes `y` = the seat surface and no `h`. Both above the manifest base (world/landmarkSeats.ts reads either).
+ */
+export interface SeatRow { a: XZ; b: XZ; n: number; y: number; h?: number; facing?: XZ; face?: XZ; yaw?: number; stand?: string; kind?: string; row?: number; section?: number }
+/** A door group at (x, z) on a footprint edge, facing out. */
+export interface LandmarkEntrance { name: string; x: number; z: number; facing: XZ; doors?: number; basis?: string }
+/** A statue: plinth centre (x, z), feet `y` above the manifest base, figure `height`; `heading` 0 = facing north (-z). */
+export interface LandmarkStatue { name: string; x: number; z: number; y: number; height: number; facing: XZ; heading?: number; sculptor?: string; year?: number; basis?: string }
 
 /** Local (u, v) <-> zone (x, z) of a manifest frame (the exporter's axis vectors are unit to 4 digits). */
 export function frameAxes(f: Pick<LandmarkFrame, 'centre' | 'u' | 'v'>): { toWorld(u: number, v: number): XZ; toLocal(x: number, z: number): XZ } {
@@ -164,9 +183,11 @@ export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]
 }
 
 /** A solid of any outline (a wall along its real line): ring of [x, z], solid from `bottom` (default: far below the ground) to `top`, both above the base. */
-export interface LandmarkWall { ring: [number, number][]; top: number; bottom?: number; /** The manifest's label (WallRun.kind / LandmarkBlock.kind) and name, for reports. */ kind?: string; name?: string }
+export interface LandmarkWall { ring: [number, number][]; holes?: [number, number][][]; top: number; bottom?: number; /** The manifest's label (WallRun.kind / LandmarkBlock.kind) and name, for reports. */ kind?: string; name?: string }
 
 export interface Landmark {
+  /** Manifest slug and display name. */
+  slug: string; name: string;
   zone: ZoneId;
   /** OSM id of the building the model replaces. */
   buildingId: string;
@@ -186,6 +207,9 @@ export interface Landmark {
   tunnels?: readonly LandmarkTunnel[];
   gates?: readonly LandmarkGate[];
   apron?: readonly XZ[];
+  seats?: readonly SeatRow[];
+  entrances?: readonly LandmarkEntrance[];
+  statues?: readonly LandmarkStatue[];
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
   /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
@@ -204,12 +228,16 @@ export interface Landmark {
    * on top here") gets the deck.
    */
   groundAt(x: number, z: number, fromY?: number): number | null;
+  /** [x0, x1, z0, z1] outside which groundAt() is always null (the box round the ramps and decks); x0 > x1: nowhere. */
+  groundBounds: readonly [number, number, number, number];
   /**
    * The model IS the place people walk in (a stadium: seating rows and aisles as ramps inside the footprint), not a
    * dressed-up building: the footprint is no collision prism (the manifest's solids are), and the model is loaded on
    * every graphics setting — without it there would be nothing to stand on. Manifests with STRUCTURAL_RAMPS or more ramps.
    */
   structural: boolean;
+  /** See LandmarkManifest.ownCollision: `walls` (its blocks) stand in for the footprint prism while the model is shown. */
+  ownCollision?: boolean;
 }
 
 /** See Landmark.structural (Powell and Kerckhoff have 2 ramps: their front steps; Drake Stadium 76; the Rose Bowl 13,278). */
@@ -228,11 +256,13 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
   const ramps = m.ramps;
   // many ramps (a stadium's rows): a uniform grid of the ramps touching each cell, built on first use
   let grid: Map<number, Ramp[]> | null = null, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  // the box around all ramps: a ground query anywhere else on campus (the scene asks every landmark, for every
+  // physics probe) is answered by four comparisons instead of a walk over the ramps
+  for (const r of ramps) { minX = Math.min(minX, r.x0); maxX = Math.max(maxX, r.x1); minZ = Math.min(minZ, r.z0); maxZ = Math.max(maxZ, r.z1); }
   const cellOf = (x: number, z: number): number => (Math.floor(x / INDEX_CELL) + 32768) * 65536 + (Math.floor(z / INDEX_CELL) + 32768);
   const build = (): Map<number, Ramp[]> => {
     const g = new Map<number, Ramp[]>();
     for (const r of ramps) {
-      minX = Math.min(minX, r.x0); maxX = Math.max(maxX, r.x1); minZ = Math.min(minZ, r.z0); maxZ = Math.max(maxZ, r.z1);
       for (let i = Math.floor(r.x0 / INDEX_CELL); i <= Math.floor(r.x1 / INDEX_CELL); i++) {
         for (let j = Math.floor(r.z0 / INDEX_CELL); j <= Math.floor(r.z1 / INDEX_CELL); j++) {
           const k = (i + 32768) * 65536 + (j + 32768), list = g.get(k);
@@ -245,7 +275,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
   // oriented collision: wall runs as rectangles along their lines, blocks as they are
   const walls: LandmarkWall[] = [
     ...(m.walls ?? []).map((w): LandmarkWall => ({ ring: wallRunRing(w), top: w.top, bottom: w.base, kind: w.kind })),
-    ...(m.blocks ?? []).map((b): LandmarkWall => ({ ring: b.ring, top: b.top, bottom: b.base, kind: b.kind, name: b.name })),
+    ...(m.blocks ?? []).map((b): LandmarkWall => ({ ring: b.ring, holes: b.holes, top: b.top, bottom: b.base, kind: b.kind, name: b.name })),
   ];
   // the second layer: few quads (the Rose Bowl has 112), each behind its bounding box
   const decks = (m.decks ?? []).filter((d) => d.ring.length >= 3 && d.y.length === d.ring.length).map((d) => {
@@ -267,10 +297,10 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     return best;
   };
   const rampAt = (x: number, z: number): number | null => {
+    if (x < minX || x > maxX || z < minZ || z > maxZ) return null; // (also: no ramps at all)
     let list: Ramp[] | undefined = ramps;
     if (ramps.length > INDEX_RAMPS) {
       grid ??= build();
-      if (x < minX || x > maxX || z < minZ || z > maxZ) return null;
       list = grid.get(cellOf(x, z));
       if (!list) return null;
     }
@@ -282,18 +312,21 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     return best;
   };
   return {
+    slug: m.slug, name: m.name,
     zone: m.zone,
     buildingId: m.buildingId,
     url: m.url,
     solids: m.solids,
     walls: walls.length ? walls : undefined,
-    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron,
+    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron, seats: m.seats, entrances: m.entrances, statues: m.statue,
     ramps,
     clearances: m.clearances,
     farUrl: m.farUrl,
     center: m.center,
     radius: m.radius,
     structural: !!m.buildingId && ramps.length >= STRUCTURAL_RAMPS,
+    groundBounds: [Math.min(minX, dx0 - DECK_MARGIN), Math.max(maxX, dx1 + DECK_MARGIN), Math.min(minZ, dz0 - DECK_MARGIN), Math.max(maxZ, dz1 + DECK_MARGIN)],
+    ownCollision: !!m.ownCollision && walls.length > 0,
     groundAt(x, z, fromY) {
       const low = rampAt(x, z);
       if (fromY === undefined || !decks.length) return low;
@@ -306,8 +339,23 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
 // Every exported building drops a manifest next to this file; nothing to register by hand.
 // (Except the manifests of other zones' big models, LAZY below: megabytes of ramps that the start zone never needs.)
 const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json', '!./landmarks/rose_bowl.json'], { eager: true, import: 'default' });
+// Roof-true collision of the hand-built models, kept apart from their manifests (which their exporters rewrite):
+// landmarks/collision/<slug>.json { buildingId, blocks } from tools/blender/procgen/collision.py --footprint. The blocks
+// are the OSM outline (courtyards and passages kept) up to the model's drawn roof, so nobody stands on air above it or
+// sinks into it; they stand in for the footprint prism (LandmarkManifest.ownCollision).
+const roofCollision = import.meta.glob<{ buildingId: string; blocks: LandmarkBlock[] }>('./landmarks/collision/*.json', { eager: true, import: 'default' });
+const roofBySlug = new Map(Object.entries(roofCollision).map(([k, v]) => [k.replace(/^.*\//, '').replace(/\.json$/, ''), v]));
+function withRoofCollision(m: LandmarkManifest): LandmarkManifest {
+  const c = roofBySlug.get(m.slug);
+  if (!c || c.buildingId !== m.buildingId || !c.blocks.length) return m;
+  return { ...m, blocks: [...(m.blocks ?? []), ...c.blocks], ownCollision: true };
+}
 
-export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => landmarkFromManifest(manifests[k]));
+// A hand-built model wins over a generated one (landmarks/gen) of the same building: one model per building id.
+const handBuilt = new Set(Object.keys(manifests).filter((k) => !k.includes('/gen/')).map((k) => manifests[k].buildingId).filter(Boolean));
+const manifestKeys = Object.keys(manifests).sort().filter((k) => !(k.includes('/gen/') && handBuilt.has(manifests[k].buildingId)));
+
+export const LANDMARKS: Landmark[] = manifestKeys.map((k) => landmarkFromManifest(withRoofCollision(manifests[k])));
 
 /** Manifests fetched when their zone is first loaded (loadZoneLandmarks), per zone. */
 const lazyManifests = import.meta.glob<LandmarkManifest>('./landmarks/rose_bowl.json', { import: 'default' });
@@ -435,12 +483,21 @@ export function modelTextures(root: THREE.Object3D): Set<THREE.Texture> {
   return out;
 }
 
-/** GPU bytes of a model's textures (RGBA8 with a full mip chain), an estimate for reports and tests. */
+/**
+ * GPU bytes of a model's textures (RGBA8 with a full mip chain), an estimate for reports and tests.
+ * Counted per IMAGE, not per THREE.Texture: GLTFLoader hands every material its own Texture object for the one
+ * baked AO image (5-9 materials per building), and three.js uploads a shared image (Texture.source) once — summing
+ * per Texture reported 49.5 MB for a house whose textures take 12 MB (campus at spawn: 9,089 MB instead of 1,241 MB).
+ */
 export function modelTextureBytes(root: THREE.Object3D): number {
   let bytes = 0;
+  const seen = new Set<unknown>();
   for (const t of modelTextures(root)) {
     const img = t.image as { width?: number; height?: number } | undefined;
-    if (img?.width && img.height) bytes += img.width * img.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
+    const key: unknown = t.source ?? img;
+    if (!img?.width || !img.height || seen.has(key)) continue;
+    seen.add(key);
+    bytes += img.width * img.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
   }
   return Math.round(bytes);
 }
@@ -492,6 +549,8 @@ export function disposeModel(root: THREE.Object3D): void {
         // GPU side only. The decoded ImageBitmap is NOT closed here: three.js uploads a disposed texture again if
         // its mesh is ever drawn again (a kept scene after a zone change, a shared material), and a closed bitmap
         // then fails the upload ("source data has been detached"). Unreferenced bitmaps are collected.
+        // (Measured 2026-12: closing them when a streamed model is unloaded for good changes nothing — a 3-lap tour
+        // with 310 unloads held 1.93 GB of renderer memory without the close and 1.98 GB with it.)
         t.dispose();
       }
       m.dispose();

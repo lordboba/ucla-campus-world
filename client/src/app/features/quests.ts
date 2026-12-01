@@ -161,7 +161,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const roseBowl = ctx.services.get('rosebowl') as RoseBowlHandle | undefined;
   const exteriorActive = (): boolean => { const ext = game.exterior(); return !!ext && game.scenes.current === ext; };
   const terrainAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).terrainAt(x, z); } catch { return 0; } };
-  const groundAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).groundAt(x, z, Infinity); } catch { return 0; } };
+  const groundAt = (zone: ZoneId, x: number, z: number): number => { try { return ctx.world(zone).groundAt(x, z, 'top'); } catch { return 0; } };
 
   // ------------------------------------------------------------------ data
   const files = await loadFactsData('world/'); // HTTP-cached: the facts feature fetched the same files

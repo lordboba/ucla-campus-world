@@ -2,6 +2,8 @@
 // No three.js here; rig.ts applies the resulting Pose on top of the base avatar animation.
 import { EMOTE_IDS, LOOPING_EMOTES, type EmoteId } from '../../../shared/social.ts';
 import { HIP_HEIGHT, ramp, setNeutral, smooth, squat, windowed, type Pose } from './pose.ts';
+import { EIGHT_CLAP, EIGHT_CLAP_BEATS, eightClapPose } from './eightClap.ts';
+export { EIGHT_CLAP, clapCloseness, eightClapBeats } from './eightClap.ts';
 
 export interface EmoteDef {
   id: EmoteId;
@@ -19,22 +21,9 @@ export interface EmoteDef {
 const PI = Math.PI, TAU = Math.PI * 2;
 export const FADE_IN_S = 0.2;
 export const FADE_OUT_S = 0.25;
-
-// ---- the UCLA 8-clap: eight claps in rhythm, then a cheer -------------------------------------------------------
-export const EIGHT_CLAP = { first: 0.4, interval: 0.3, count: 8, cheerFrom: 2.75, duration: 4.4 } as const;
-/** Times (s) at which the hands meet. */
-export function eightClapBeats(): number[] {
-  const out: number[] = [];
-  for (let i = 0; i < EIGHT_CLAP.count; i++) out.push(EIGHT_CLAP.first + i * EIGHT_CLAP.interval);
-  return out;
-}
-/** 1 when the hands touch, 0 when fully apart (only during the clap section). */
-export function clapCloseness(t: number): number {
-  const ph = (t - EIGHT_CLAP.first) / EIGHT_CLAP.interval;
-  if (ph < -0.5 || ph > EIGHT_CLAP.count - 0.5) return 0;
-  const c = 0.5 + 0.5 * Math.cos(TAU * ph);
-  return c * c;
-}
+const clapTimes = EIGHT_CLAP_BEATS.filter(beat => beat.kind === 'clap').map(beat => beat.ms);
+const clapCalls = EIGHT_CLAP_BEATS.filter(beat => beat.kind === 'pump');
+export type PlayClaps = (position: { x: number; y: number; z: number }, delays: readonly number[]) => (() => void) | null;
 
 function armsUp(p: Pose, spread: number, bend: number): void {
   // raised arms: outwards keeps its sign
@@ -92,24 +81,7 @@ const DEFS: Record<EmoteId, EmoteDef> = {
   },
   'eight-clap': {
     id: 'eight-clap', label: '8-Clap', glyph: '8x', duration: EIGHT_CLAP.duration, loop: false,
-    pose(t, p) {
-      const cheer = ramp(t, EIGHT_CLAP.cheerFrom - 0.2, EIGHT_CLAP.cheerFrom + 0.1);
-      const c = clapCloseness(t);
-      // clap: forearms up in front of the chest, hands swing together
-      const inward = 0.26 + 0.36 * c;
-      p.armLX = 0.95; p.armRX = 0.95; p.elbowL = 1.25; p.elbowR = 1.25; p.armLZ = inward; p.armRZ = -inward;
-      p.bodyY = -0.015 * c; p.headRX = -0.05 * c;
-      if (cheer > 0) {
-        // fists punched up, three small hops
-        const tt = t - EIGHT_CLAP.cheerFrom, hop = tt > 0 ? Math.abs(Math.sin(tt * PI * 2.4)) : 0;
-        const k = cheer;
-        p.armLX += (PI - 0.2 - p.armLX) * k; p.armRX += (PI - 0.2 - p.armRX) * k;
-        p.armLZ += (-0.4 - p.armLZ) * k; p.armRZ += (0.4 - p.armRZ) * k;
-        p.elbowL += (0.15 + 0.5 * (1 - hop) - p.elbowL) * k; p.elbowR += (0.15 + 0.5 * (1 - hop) - p.elbowR) * k;
-        squat(p, 0.22 * (1 - hop) * k);
-        p.bodyY += 0.16 * hop * k; p.headRX = 0.2 * k;
-      }
-    },
+    pose: eightClapPose,
   },
   point: {
     id: 'point', label: 'Point', glyph: 'Pt', duration: 2.2, loop: false,
@@ -209,22 +181,51 @@ export class EmotePlayback {
   startMs = 0;
   private seenMs = 0;
   private cancelMs = -1;
+  private lastCall = -1;
+  private stopClaps: (() => void) | null = null;
+  private retryAudioMs = 0;
 
   /** `nowMs` = server clock now; `startMs` defaults to now (a remote start passes the sender's timestamp). */
   start(id: EmoteId, nowMs: number, startMs: number = nowMs): void {
+    this.silence();
     // never trust a start in the future or one that is already over
     const s = Math.min(startMs, nowMs);
     if (Number.isFinite(DEFS[id].duration) && (nowMs - s) / 1000 >= DEFS[id].duration) { this.id = null; return; }
     this.id = id; this.startMs = s; this.seenMs = nowMs; this.cancelMs = -1;
+    this.lastCall = -1;
   }
 
   /** Begin fading out (no-op when idle or already cancelling). */
-  cancel(nowMs: number): void { if (this.id && this.cancelMs < 0) this.cancelMs = nowMs; }
-  stop(): void { this.id = null; }
+  cancel(nowMs: number): void { if (this.id && this.cancelMs < 0) { this.cancelMs = nowMs; this.silence(); } }
+  stop(): void { this.id = null; this.silence(); }
   get active(): boolean { return this.id !== null; }
   get cancelling(): boolean { return this.id !== null && this.cancelMs >= 0; }
   /** Seconds into the emote. */
   time(nowMs: number): number { return (nowMs - this.startMs) / 1000; }
+
+  silence(): void { this.stopClaps?.(); this.stopClaps = null; this.retryAudioMs = 0; }
+
+  /** Schedule remaining contacts together so the renderer can drop frames without dropping claps. */
+  syncClaps(nowMs: number, position: Parameters<PlayClaps>[0] | null, play?: PlayClaps): void {
+    if (!position) { this.silence(); return; }
+    if (!play || this.id !== 'eight-clap' || this.cancelling || this.stopClaps || nowMs < this.retryAudioMs) return;
+    const ms = nowMs - this.startMs;
+    if (ms > clapTimes[clapTimes.length - 1]) return;
+    const delays = clapTimes.filter(t => t >= ms).map(t => (t - ms) / 1000);
+    this.stopClaps = play(position, delays);
+    this.retryAudioMs = nowMs + 500;  // try again if audio was locked or the avatar was out of earshot
+  }
+
+  /** Show the latest call still on screen, even if a slow frame spans a clap. */
+  takeEightClapCall(nowMs: number): (typeof clapCalls)[number] | undefined {
+    if (this.id !== 'eight-clap' || this.cancelling) return;
+    const ms = nowMs - this.startMs;
+    let i = this.lastCall;
+    while (i + 1 < clapCalls.length && clapCalls[i + 1].ms <= ms) i++;
+    if (i === this.lastCall) return;
+    this.lastCall = i;
+    if (ms - clapCalls[i].ms < 620) return clapCalls[i];
+  }
 
   /** Writes the pose and returns its blend weight; 0 = nothing to apply (and the playback is cleared). */
   sample(nowMs: number, out: Pose): number {
@@ -232,7 +233,7 @@ export class EmotePlayback {
     const t = this.time(nowMs);
     if (!Number.isFinite(t)) return 0;           // broken clock this frame: apply nothing, keep the emote
     const w = emoteWeight(this.id, t, (nowMs - this.seenMs) / 1000 + 1e-6, this.cancelMs >= 0 ? (nowMs - this.cancelMs) / 1000 : -1);
-    if (w <= 0 && (t > 0 || this.cancelMs >= 0)) { if (t >= FADE_IN_S || this.cancelMs >= 0) this.id = null; return 0; }
+    if (w <= 0 && (t > 0 || this.cancelMs >= 0)) { if (t >= FADE_IN_S || this.cancelMs >= 0) this.stop(); return 0; }
     sampleEmote(this.id, t, out);
     return w;
   }

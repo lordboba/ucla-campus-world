@@ -9,6 +9,7 @@ export class Hud {
   readonly el: HTMLElement;
   private zoneEl = h('div', { class: 'hud-info', id: 'hud-info' });
   private promptEl = h('div', { class: 'prompt hidden', id: 'prompt' });
+  readonly prompts = h('div', { class: 'hud-prompts' }, this.promptEl);
   private toasts = h('div', { class: 'toasts' });
   private acc = 1;
   private toastQueue: Array<{ text: string; ms: number }> = [];
@@ -17,12 +18,12 @@ export class Hud {
   constructor(private host: UiHost) {
     // .hud-buttons is where the gameplay slice puts the Menu button
     const buttons = h('div', { class: 'hud-buttons' });
-    this.el = h('div', { class: 'hud hidden' }, h('div', { class: 'hud-left' }, this.zoneEl, buttons), this.toasts, this.promptEl);
+    this.el = h('div', { class: 'hud hidden' }, h('div', { class: 'hud-left' }, this.zoneEl, buttons), this.toasts, this.prompts);
     this.promptEl.addEventListener('click', () => host.interact());
 
     host.bus.on('interact:focus', ({ target }) => {
       this.promptEl.classList.toggle('hidden', !target);
-      if (target) this.promptEl.replaceChildren(h('kbd', {}, isTouchDevice() ? 'Tap' : 'E'), target.prompt); // touch: the prompt itself (or Use) interacts
+      if (target) this.promptEl.replaceChildren(h('kbd', {}, isTouchDevice() ? 'Tap' : target.kind === 'robot-demo' ? '8' : 'E'), target.prompt);
     });
     host.bus.on('ui:toast', ({ text, ms }) => this.toast(text, ms));
     host.bus.on('net:error', ({ message }) => this.toast(`Server: ${message}`));

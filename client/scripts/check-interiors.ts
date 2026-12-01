@@ -35,6 +35,7 @@ import { validateSignature } from '../src/interior/signature/validate.ts';
 import { toInteriorPlan } from '../src/interior/signature/compat.ts';
 import { EXTRA_ENTRANCES, applyExtraEntrances } from '../../shared/extraEntrances.ts';
 import { segDist } from '../src/interior/signature/geom.ts';
+import { ARPANET_DOOR, BOELTER_HALL_ID, SCI_LAB } from '../src/interior/boelterRooms.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const world = resolve(here, '../public/world');
@@ -51,8 +52,7 @@ const tunnelFile = JSON.parse(readFileSync(resolve(world, 'tunnels.json'), 'utf8
 const worldFiles = readWorldFiles(world);
 const importance = installImportanceFromWorld(world, worldFiles);
 const campus = new Campus(zone, file);
-/** Landmark rooms added by app/features (kept in sync with app/features/boelter3420.ts BOELTER_3420). */
-const SPECIALS: Record<string, SpecialRoom[]> = { 'relation/6287582': [{ key: 'BOELTER-3420', floor: 3, label: '3420', sub: 'Birthplace of the Internet' }] };
+const SPECIALS: Record<string, SpecialRoom[]> = { [BOELTER_HALL_ID]: [ARPANET_DOOR, SCI_LAB] };
 
 const problems: string[] = [];
 let enterable = 0, skipped = 0, floors = 0, doors = 0, classroomDoors = 0, genericDoors = 0, withRooms = 0, maxFloors = 0, maxDoors = 0;

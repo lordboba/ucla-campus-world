@@ -1,0 +1,498 @@
+{
+ "ramps": 0,
+ "structural": false,
+ "entrances": [
+  {
+   "name": "East entrance (south-east corner, east face)",
+   "x": -191.46,
+   "z": 119.21,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": 0.0
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": 0.0
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": 0.0
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": 0.0
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": -0.01
+    }
+   ],
+   "nearestPath": {
+    "id": "way/1152292828",
+    "name": "footway",
+    "distance": 6.3
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 8.0,
+    "maxStep_m": 0.007
+   }
+  },
+  {
+   "name": "East entrance (south-east corner, south face)",
+   "x": -193.48,
+   "z": 123.3,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": -0.04
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": -0.06
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": -0.07
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": -0.08
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": -0.11
+    }
+   ],
+   "nearestPath": {
+    "id": "way/44631330",
+    "name": "cycleway",
+    "distance": 3.4
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 4.0,
+    "maxStep_m": 0.007
+   }
+  },
+  {
+   "name": "South entrance",
+   "x": -263.4,
+   "z": 120.76,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": 0.02
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": 0.02
+    }
+   ],
+   "nearestPath": {
+    "id": "way/44631330",
+    "name": "cycleway",
+    "distance": 4.1
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 4.2,
+    "maxStep_m": 0.003
+   }
+  },
+  {
+   "name": "West entrance (south-west corner, south face)",
+   "x": -315.31,
+   "z": 118.15,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": 0.04
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": 0.04
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": 0.05
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": 0.03
+    }
+   ],
+   "nearestPath": {
+    "id": "way/44631330",
+    "name": "cycleway",
+    "distance": 6.8
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 6.8,
+    "maxStep_m": 0.004
+   }
+  },
+  {
+   "name": "West entrance (south-west corner, west face)",
+   "x": -319.31,
+   "z": 113.7,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": 0.02
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": 0.02
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": 0.02
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": 0.0
+    }
+   ],
+   "nearestPath": {
+    "id": "way/44631345",
+    "name": "footway",
+    "distance": 2.8
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 2.8,
+    "maxStep_m": 0.006
+   }
+  },
+  {
+   "name": "Bruin Den student entrance (north-west corner)",
+   "x": -312.0,
+   "z": 21.0,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": 0.03
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": 0.04
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": 0.05
+    }
+   ],
+   "nearestPath": {
+    "id": "way/44631345",
+    "name": "footway",
+    "distance": 8.9
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 10.8,
+    "maxStep_m": 0.003
+   }
+  },
+  {
+   "name": "North entrance (front door), door group 1 of 4",
+   "x": -247.6,
+   "z": 13.49,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": -0.02
+    }
+   ],
+   "nearestPath": {
+    "id": "way/128137518",
+    "name": "Bruin Walk",
+    "distance": 7.7
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 7.8,
+    "maxStep_m": 0.005
+   }
+  },
+  {
+   "name": "North entrance (front door), door group 2 of 4",
+   "x": -255.6,
+   "z": 13.46,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": -0.01
+    }
+   ],
+   "nearestPath": {
+    "id": "way/128137518",
+    "name": "Bruin Walk",
+    "distance": 7.7
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 7.8,
+    "maxStep_m": 0.004
+   }
+  },
+  {
+   "name": "North entrance (front door), door group 3 of 4",
+   "x": -261.6,
+   "z": 13.44,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": -0.0
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": -0.0
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": -0.0
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": -0.0
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": -0.01
+    }
+   ],
+   "nearestPath": {
+    "id": "way/128137518",
+    "name": "Bruin Walk",
+    "distance": 7.6
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 7.8,
+    "maxStep_m": 0.004
+   }
+  },
+  {
+   "name": "North entrance (front door), door group 4 of 4",
+   "x": -269.6,
+   "z": 13.41,
+   "edgeDistance": 0.0,
+   "inFront": [
+    {
+     "d": 0.6,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 1.0,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 1.5,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 2.0,
+     "blocked": null,
+     "ground": -0.01
+    },
+    {
+     "d": 3.0,
+     "blocked": null,
+     "ground": -0.02
+    }
+   ],
+   "nearestPath": {
+    "id": "way/128137518",
+    "name": "Bruin Walk",
+    "distance": 7.6
+   },
+   "reachable": {
+    "ok": true,
+    "walk_m": 7.5,
+    "maxStep_m": 0.004
+   }
+  }
+ ],
+ "osmEntranceNodes": [
+  {
+   "x": -191.4,
+   "z": 120.1,
+   "nearestModelledDoor_m": 0.89
+  },
+  {
+   "x": -195.9,
+   "z": 122.9,
+   "nearestModelledDoor_m": 2.45
+  },
+  {
+   "x": -315.5,
+   "z": 118.1,
+   "nearestModelledDoor_m": 0.2
+  },
+  {
+   "x": -319.3,
+   "z": 114.7,
+   "nearestModelledDoor_m": 1.0
+  }
+ ],
+ "statue": {
+  "x": -223.5,
+  "z": 10.3,
+  "feet_y": 0.9,
+  "top_y": 3.34,
+  "solid": [
+   -224.3,
+   -222.7,
+   9.5,
+   11.1,
+   3.34
+  ],
+  "ground": 0.04,
+  "clearToWall_m": 4.66,
+  "clearToBruinWalkEdge_m": 2.27,
+  "solidOutsideFootprint": true,
+  "walkAllRound": true,
+  "reachableFromPath": {
+   "ok": true,
+   "walk_m": 4.0,
+   "maxStep_m": 0.003
+  }
+ },
+ "apron": {
+  "samples": 2617,
+  "groundMin": {
+   "h": -0.17,
+   "x": -200.10000000000002,
+   "z": 127.6
+  },
+  "groundMax": {
+   "h": 0.2,
+   "x": -193.10000000000002,
+   "z": 7.6
+  },
+  "paving": 0.05,
+  "buriedShare": 0.085
+ },
+ "base_game_y": -1.42,
+ "failures": []
+}

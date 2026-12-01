@@ -9,10 +9,12 @@
     "preview": "vite preview --host 127.0.0.1 --port 4173",
     "test": "vitest run",
     "e2e": "NODE_PATH=/opt/node-tools/node_modules node e2e/full.cjs",
+    "e2e:smoke": "NODE_PATH=/opt/node-tools/node_modules node e2e/smoke.cjs",
     "e2e:hud": "NODE_PATH=/opt/node-tools/node_modules node e2e/hud.cjs",
     "e2e:quests": "NODE_PATH=/opt/node-tools/node_modules node e2e/quests.cjs",
     "e2e:signature": "NODE_PATH=/opt/node-tools/node_modules node e2e/signature.cjs && NODE_PATH=/opt/node-tools/node_modules node e2e/signature-mp.cjs",
-    "check:interiors": "vite-node scripts/check-interiors.ts"
+    "check:interiors": "vite-node scripts/check-interiors.ts",
+    "check:reachable": "vite-node scripts/check-reachable.ts"
   },
   "dependencies": {
     "three": "^0.170.0"

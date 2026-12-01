@@ -1,5 +1,7 @@
 // Ground cover as continuous carpets grown on the terrain itself (no tiles, no grid): lawn on the
 // lawn class, and in planting areas mulch / soil / leaf litter / ivy / ice plant.
+// Only with ?grass=shells: by default the same surfaces are painted flat into the terrain
+// (groundDetail.ts), at about half the frame time.
 //
 // A patch of the terrain around the player (on the terrain's own nodes and triangles) is drawn as
 // thin shells per surface, each lifted a little further along the normal. Each pixel of each shell
@@ -13,10 +15,12 @@
 // match exactly. Carpets fade out with distance into the ground's class colours.
 
 import * as THREE from 'three';
-import { COVERED_GLSL, coveredUniforms } from './covered.ts';
+import { COVERED_GLSL, MODEL_FLOOR_GLSL, coveredUniforms, modelFloorUniforms } from './covered.ts';
 import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
 import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
+import { PLANTING_INDEX } from './groundDetail.ts';
 import type { Terrain } from './terrain.ts';
+import { requireJson } from '../data/json.ts';
 
 /** Carpet radius (m) round the player; it fades out over the last quarter. */
 const RADIUS = 60;
@@ -27,8 +31,6 @@ interface SurfaceSpec {
   name: string; albedo: string; height: string; repeatM: number; carpetHeightM: number; shells: number;
   meanLinearAlbedo: [number, number, number];
 }
-/** Planting surface index in ucla.planting.webp (value / 40). */
-const PLANTING_INDEX: Record<string, number> = { mulch: 1, soil: 2, litter: 3, ivy: 4, iceplant: 5 };
 
 /** A terrain patch (the terrain's own nodes and diagonals) that follows the player. */
 interface Patch { geom: THREE.BufferGeometry; pos: Float32Array; shade: Float32Array; n: number; ci: number; cj: number; centers: THREE.Vector2[] }
@@ -101,7 +103,7 @@ export class Grass {
     const classes = groundClasses(terrain);
     if (!g || !classes || terrain.flat) return null;
     const zone = terrain.meta?.zone ?? '';
-    const manifest = await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json();
+    const manifest = await requireJson<{ surfaces?: unknown }>('models/greenery/manifest.json');
     const surfaces = manifest.surfaces as Record<string, SurfaceSpec> | undefined;
     if (!surfaces?.lawn) return null;
     const loader = new THREE.TextureLoader();
@@ -297,7 +299,7 @@ function natureGlsl(kinds: number[]): string {
 function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, body: string, zone: string): THREE.Material {
   const mat = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms, coveredUniforms(zone));
+    Object.assign(sh.uniforms, uniforms, coveredUniforms(zone), modelFloorUniforms(zone));
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float aLayer; attribute vec3 aShade;
@@ -310,6 +312,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
       .replace('#include <common>', `#include <common>
         ${CLASS_GLSL}
         ${COVERED_GLSL}
+        ${MODEL_FLOOR_GLSL}
         uniform sampler2D uPlant; uniform vec4 uRect; uniform vec2 uRectSize;
         uniform vec2 uCenter; uniform float uRadius; uniform vec3 uTint; uniform vec3 uShadowRatio;
         varying vec2 vXZ; varying float vLayer; varying vec3 vShade;
@@ -318,7 +321,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
         ${body}`)
       .replace('#include <map_fragment>', `
         vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
-        if ( onStairs( guv ) || coveredGround( vXZ ) ) discard;   // (nothing grows on a street under a lid: world/covered.ts)
+        if ( onStairs( guv ) || coveredGround( vXZ ) || modelFloor( vXZ ) ) discard;   // (nothing grows on a street under a lid, nor under a model's own floor: world/covered.ts)
         vec3 d = classDist( guv ), m = classMask( d );
         float inside, h; vec3 col;
         surface( guv, d, m, inside, h, col );

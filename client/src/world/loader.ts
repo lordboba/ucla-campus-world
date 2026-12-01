@@ -6,21 +6,18 @@ import { RETURN_STOPS } from '../../../shared/returnPoints.ts';
 import type { ClassroomFile, CourtyardFile, PassageFile, Zone, ZoneId } from '../../../shared/types.ts';
 import { applyCourtyards } from '../courtyards/apply.ts';
 import { applyPassages } from '../passages/apply.ts';
+import { modelFloorRings } from './apron.ts';
+import { setModelFloors } from './covered.ts';
+import { applyLandmarkEntrances } from './landmarkEntrances.ts';
 import { LANDMARKS } from './landmarks.ts';
+import { loadJson } from '../data/json.ts';
+import { dropReplacedOutlines } from './replacedOutlines.ts';
 
 export interface LoadedZone { zone: Zone; fixture: boolean; }
 
-async function fetchJson<T>(url: string): Promise<T | null> {
-  try {
-    const res = await fetch(url, { cache: 'no-cache' });
-    if (!res.ok) return null;
-    const type = res.headers.get('content-type') ?? '';
-    if (type.includes('text/html')) return null; // SPA fallback, not our file
-    return (await res.json()) as T;
-  } catch {
-    return null;
-  }
-}
+// world files come through the shared, memoized loader (data/json.ts): one request + one parse per file per page;
+// courtyards.json / passages.json used to be fetched again for every zone
+const fetchJson = loadJson;
 
 function validZone(z: Zone | null): z is Zone {
   return !!z && Array.isArray(z.buildings) && Array.isArray(z.roads) && Array.isArray(z.paths) && !!z.bounds && Array.isArray(z.spawn);
@@ -65,6 +62,12 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
         zone.areas ??= []; zone.trees ??= []; zone.busStops ??= [];
         for (const b of zone.buildings) b.entrances ??= [];
         applyDisplayNames(zone);
+        // outlines a walk-in landmark model replaces (Drake's grandstand block) are not part of the zone
+        dropReplacedOutlines(zone);
+        // doors of landmark buildings follow their models: gates of walk-in stadiums, modelled entrances (in memory only)
+        applyLandmarkEntrances(zone);
+        // the ground layers draw nothing of their own under a landmark model's floor (world/covered.ts)
+        setModelFloors(zone.id, modelFloorRings(zone));
         // courts OSM lacks are cut into their building, court doors appended (courtyards/apply.ts; in memory only)
         const courts = await fetchJson<CourtyardFile>('world/courtyards.json');
         if (courts && Array.isArray(courts.courtyards)) applyCourtyards(zone, courts);

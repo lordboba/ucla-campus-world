@@ -170,17 +170,21 @@ export class EmitterView {
 const CROWD_VS = /* glsl */`
 attribute vec4 aSeed;   // phase, colour pick, size, -
 uniform float uTime, uScale; uniform vec3 uColorA, uColorB;
+uniform vec3 uClap; // world x, z and strength of the nearest section's response
 varying vec3 vCol;
 void main() {
   vec3 p = position;
   // a cheer rolls around the stands; everybody bobs a little out of sync
   float cheer = max(0.0, sin(uTime * 1.3 - aSeed.x * 6.2832));
   p.y += 0.12 * abs(sin(uTime * 3.0 + aSeed.y * 40.0)) + 0.45 * cheer * cheer * cheer;
+  float response = uClap.z * (1.0 - smoothstep(12.0, 48.0, distance(p.xz, uClap.xy)));
+  p.y += 0.9 * response;
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * mv;
   gl_PointSize = clamp(uScale * (0.42 + 0.16 * aSeed.z) / max(-mv.z, 0.5), 1.5, 22.0);
   vCol = aSeed.y < 0.42 ? uColorA : aSeed.y < 0.74 ? uColorB : mix(vec3(0.92), vec3(0.25, 0.27, 0.33), fract(aSeed.y * 9.0));
   vCol *= 0.8 + 0.2 * aSeed.z;
+  vCol = mix(vCol, uColorB, 0.65 * response);
 }`;
 const CROWD_FS = /* glsl */`
 varying vec3 vCol;
@@ -194,7 +198,7 @@ export class GameDayView {
 
   constructor(private readonly budget: number, private readonly time: { value: number }) {
     this.mat = new THREE.ShaderMaterial({ vertexShader: CROWD_VS, fragmentShader: CROWD_FS,
-      uniforms: { uTime: time, uScale: { value: 800 }, uColorA: { value: new THREE.Color(0x2774ae) }, uColorB: { value: new THREE.Color(0xffd100) } } });
+      uniforms: { uTime: time, uScale: { value: 800 }, uColorA: { value: new THREE.Color(0x2774ae) }, uColorB: { value: new THREE.Color(0xffd100) }, uClap: { value: new THREE.Vector3() } } });
     this.flagMat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
     this.flagMat.onBeforeCompile = (sh) => {
       sh.uniforms.uAmbTime = this.time;
@@ -260,5 +264,6 @@ export class GameDayView {
     this.group.add(pts, fm); this.group.visible = true;
   }
   setScale(scale: number): void { this.mat.uniforms.uScale.value = scale; }
+  setClap(x: number, z: number, strength: number): void { (this.mat.uniforms.uClap.value as THREE.Vector3).set(x, z, strength); }
   dispose(): void { this.set(null); this.group.removeFromParent(); this.mat.dispose(); this.flagMat.dispose(); }
 }

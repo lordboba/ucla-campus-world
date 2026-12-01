@@ -23,6 +23,7 @@ import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from './entranceRules.ts';
 import { addTerrainBuildingSolids } from './solids.ts';
 import { applyStructuralAccess, type StructuralDecision } from './structuralAccess.ts';
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
+import { grassMode } from './groundDetail.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
 import { clearanceLift, disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
@@ -33,6 +34,7 @@ import type { TerrainData } from '../terrain/load.ts';
 import { Terrain } from './terrain.ts';
 import { Greenery } from './greenery.ts';
 import { Grass } from './grass.ts';
+import { LawnClumps } from './lawnClumps.ts';
 import { loadSites } from './sites.ts';
 import { Stairs } from './stairs.ts';
 import { GeomBuilder } from './geomBuilder.ts';
@@ -181,6 +183,9 @@ export class ExteriorScene implements GameScene {
   private groundLight: { scale: readonly [number, number, number]; shadow: readonly [number, number, number] } | null = null;
   stairs: Stairs | null = null;
   grass: Grass | null = null;
+  clumps: LawnClumps | null = null;
+  /** ?grass=flat (default) | clumps | shells (groundDetail.ts grassMode); worldQuality.grassDensity 0 = none of them. */
+  private readonly grassKind = grassMode();
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
   /** collider.polys[from, to): the landmark models' own solids. They carry their building's ref (label sight lines), but are not its footprint prism. */
@@ -221,7 +226,10 @@ export class ExteriorScene implements GameScene {
       const lift = b ? clearanceLift(b.footprint, lm.clearances) : undefined;
       if (lift !== undefined) lifts.set(lm.buildingId, lift);
     }
-    addTerrainBuildingSolids(this.collider, zone, terrain, this.structural, lifts);
+    // generated (lidar) models carry their massing parts as blocks: those are the building's collision while the models
+    // are drawn, so nobody stands on (or walks through) an OSM prism of another height and outline than the model
+    const ownCollision = new Set(quality.landmarkModels ? this.landmarks.filter((l) => l.ownCollision).map((l) => l.buildingId) : []);
+    addTerrainBuildingSolids(this.collider, zone, terrain, ownCollision.size ? new Set([...this.structural, ...ownCollision]) : this.structural, lifts);
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
     const modelled = quality.landmarkModels ? this.modelled : this.structural;
     const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));
@@ -235,7 +243,8 @@ export class ExteriorScene implements GameScene {
       lm.solids.forEach(([x0, x1, z0, z1, top], i) => {
         if (!lm.replacedSolids?.has(i)) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, ref);
       });
-      for (const w of lm.walls ?? []) this.collider.add(w.ring, undefined, g + (w.bottom ?? -60), g + w.top, ref);
+      // (with the models off the extrusion is drawn, and its prism collides: not the model's blocks too)
+      if (!lm.ownCollision || ownCollision.has(lm.buildingId)) for (const w of lm.walls ?? []) this.collider.add(w.ring, w.holes, g + (w.bottom ?? -60), g + w.top, ref);
     }
     this.modelSolidPolys = [firstModelSolid, this.collider.polys.length];
     // walk-in models nobody can walk into get their footprint prism back; pockets nobody could leave are closed
@@ -244,7 +253,9 @@ export class ExteriorScene implements GameScene {
     this.structuralAccess = applyStructuralAccess(this.collider, zone, terrain, this.landmarks.filter((l) => !l.walls?.length));
 
     this.sky = buildSky(this.scene, terrain, { shadows: quality.shadows, shadowMapSize: quality.shadowMapSize });
-    this.ground = buildGround(zone, terrain, { groundTextureSize: quality.groundTextureSize, anisotropy: quality.anisotropy, terrainLod: quality.terrainLod });
+    // flat ground cover is decided here, like the ground image size: a later grassDensity change applies from the next load
+    const flatGrass = quality.grassDensity > 0 && this.grassKind !== 'shells';
+    this.ground = buildGround(zone, terrain, { groundTextureSize: quality.groundTextureSize, anisotropy: quality.anisotropy, terrainLod: quality.terrainLod, flatGrass });
     this.scene.add(this.ground);
     this.buildingMeshes = buildBuildingMeshes(zone, modelled, terrain);
     this.scene.add(this.buildingMeshes.group);
@@ -371,6 +382,7 @@ export class ExteriorScene implements GameScene {
     Greenery.load(this.zone.id, this.terrain, undefined, { kind: 'shrubs', density: q.treeDensity, lodScale: q.treeLodScale, minLod: q.treeMinLod }).then((g) => {
       if (!g || this.disposed) { g?.dispose(); return; }
       this.shrubs = g;
+      g.group.name = 'shrubs'; // its own row in the microprofiler (debug/profiler.ts), not a second 'greenery'
       g.lodScale = this.quality.treeLodScale; g.minLod = this.quality.treeMinLod; g.maxDistance = this.quality.drawDistance * 1.05;
       this.scene.add(g.group);
     }).catch((err) => console.warn('[greenery] shrubs failed to load', err));
@@ -394,6 +406,9 @@ export class ExteriorScene implements GameScene {
   }
 
   private loadGrass(): void {
+    // ?grass=flat (the default) is painted into the ground (groundDetail.ts): nothing to load; the shells are ?grass=shells
+    if (this.grassKind === 'clumps') { this.loadClumps(); return; }
+    if (this.grassKind !== 'shells') return;
     if (this.grass || this.grassLoading || this.terrain.flat || !this.terrain.meta?.file || this.quality.grassDensity <= 0) return;
     this.grassLoading = true;
     Grass.load(this.terrain).then((g) => {
@@ -405,6 +420,19 @@ export class ExteriorScene implements GameScene {
       this.lightUnlitLayers();
       this.scene.add(g.group);
     }).catch((err) => { this.grassLoading = false; console.warn('[greenery] lawn grass failed to load', err); });
+  }
+
+  /** ?grass=clumps: 3D lawn clumps round the player, over the flat lawn (lawnClumps.ts). */
+  private loadClumps(): void {
+    if (this.clumps || this.grassLoading || this.terrain.flat || !this.terrain.meta?.file || this.quality.grassDensity <= 0) return;
+    this.grassLoading = true;
+    LawnClumps.load(this.terrain).then((c) => {
+      this.grassLoading = false;
+      if (!c || this.disposed) { c?.dispose(); return; }
+      this.clumps = c;
+      c.group.visible = this.quality.grassDensity > 0;
+      this.scene.add(c.group);
+    }).catch((err) => { this.grassLoading = false; console.warn('[greenery] lawn clumps failed to load', err); });
   }
 
   /**
@@ -421,6 +449,7 @@ export class ExteriorScene implements GameScene {
     if (this.shrubs) { this.shrubs.lodScale = q.treeLodScale; this.shrubs.minLod = q.treeMinLod; this.shrubs.maxDistance = q.drawDistance * 1.05; }
     if (this.grass) { this.grass.setDensity(q.grassDensity); this.grass.group.visible = q.grassDensity > 0; }
     else if (this.deferredStarted) this.loadGrass();
+    if (this.clumps) this.clumps.group.visible = q.grassDensity > 0;
     // a new texture size cap / anisotropy: free the streamed models, they come back by distance with the new one
     if (q.landmarkTextureSize !== prev.landmarkTextureSize || q.anisotropy !== prev.anisotropy) for (const e of this.streamed) this.unloadStreamed(e);
     if (q.landmarkModels !== prev.landmarkModels) {
@@ -615,10 +644,9 @@ export class ExteriorScene implements GameScene {
 
   private rebuildBuildings(): void {
     const skip = this.hiddenBuildings();
-    this.scene.remove(this.buildingMeshes.group);
-    this.buildingMeshes.dispose();
-    this.buildingMeshes = buildBuildingMeshes(this.zone, skip, this.terrain);
-    this.scene.add(this.buildingMeshes.group);
+    // only the 256 m chunks whose buildings changed are extruded again (three features replace three buildings at
+    // start-up: 3 of 69 chunks instead of all 1,454 buildings a second time)
+    this.buildingMeshes.setSkip(skip);
     this.rebuildDoorMeshes(skip);
     this.stats.chunks = this.buildingMeshes.chunkCount; this.stats.triangles = this.buildingMeshes.triangles;
   }
@@ -703,7 +731,11 @@ export class ExteriorScene implements GameScene {
    * ground) and baseSurface (the Rose Bowl stands); undefined when (x, z) is over neither.
    */
   surfaceAt(x: number, z: number, fromY?: number): number | undefined {
-    for (const lm of this.landmarks) {
+    // (every physics probe of every walker comes through here: ~100 landmarks, most of them far away)
+    const lms = this.landmarks;
+    for (let i = 0; i < lms.length; i++) {
+      const lm = lms[i], b = lm.groundBounds;
+      if (x < b[0] || x > b[1] || z < b[2] || z > b[3]) continue; // not on this landmark's grounds: groundAt() is null there
       const base = this.landmarkBase.get(lm) ?? 0;
       const y = lm.groundAt(x, z, fromY === undefined ? undefined : fromY - base); // (feet height selects a landmark's deck layer)
       if (y !== null) return y + base;
@@ -790,6 +822,7 @@ export class ExteriorScene implements GameScene {
     this.greenery?.update(dt, px, pz);
     this.shrubs?.update(dt, px, pz);
     this.grass?.update(px, pz);
+    this.clumps?.update(dt, px, pz);
     this.lodTimer += dt;
     if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }
     if (this.deferredStarted && (this.streamTimer += dt) > 0.5) { this.streamTimer = 0; this.updateLandmarkStreaming(px, pz); }

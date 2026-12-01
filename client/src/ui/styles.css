@@ -14,7 +14,8 @@ button { font: inherit; cursor: pointer; }
 .hud-buttons { display: flex; gap: 6px; pointer-events: auto; }
 .hud-buttons button { background: var(--panel); color: var(--txt); border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 4px 9px; font-size: 12px; }
 .hud-buttons button:hover { background: rgba(39,116,174,0.9); }
-.prompt { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); background: var(--panel); border: 1px solid rgba(255,209,0,0.7); border-radius: 12px; padding: 9px 16px; font-size: 16px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.hud-prompts { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); display: grid; justify-items: center; gap: 5px; pointer-events: none; }
+.prompt { pointer-events: auto; background: var(--panel); color: var(--txt); border: 1px solid rgba(255,209,0,0.7); border-radius: 12px; padding: 9px 16px; font-size: 16px; white-space: nowrap; max-width: 92vw; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
 .prompt kbd { display: inline-block; background: var(--gold); color: #1b1b1b; border-radius: 6px; padding: 1px 8px; margin-right: 8px; font-weight: 700; font-family: inherit; }
 .toasts { position: absolute; left: 50%; top: 42px; transform: translateX(-50%); display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none !important; }
 .toast { background: var(--panel); border-radius: 10px; padding: 7px 14px; font-size: 14px; animation: toast-in 0.2s ease-out; max-width: 80vw; text-align: center; }
@@ -29,9 +30,10 @@ button { font: inherit; cursor: pointer; }
   .hud-left { max-width: calc(100vw - 164px); } .hud-info { font-size: 13px; }
   .toasts { top: 154px; }
 }
-#ui.touch-ui .prompt { bottom: 204px; font-size: 14px; padding: 7px 12px; }
+#ui.touch-ui .hud-prompts { bottom: 204px; }
+#ui.touch-ui .prompt { font-size: 14px; padding: 7px 12px; }
 /* phones held upright: the SWING button sits at the right at this height — the prompt keeps to the left of it */
-@media (max-width: 600px) and (min-height: 461px) { #ui.touch-ui .prompt { left: 12px; transform: none; max-width: calc(100vw - 148px); white-space: normal; } }
+@media (max-width: 600px) and (min-height: 461px) { #ui.touch-ui .hud-prompts { left: 12px; transform: none; justify-items: start; } #ui.touch-ui .prompt { max-width: calc(100vw - 148px); white-space: normal; } }
 
 /* ---------- start screen ---------- */
 .start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(15,28,44,0.35), rgba(15,28,44,0.78)); }
@@ -81,6 +83,9 @@ button { font: inherit; cursor: pointer; }
 .touch-buttons { position: absolute; right: 18px; bottom: 60px; display: grid; grid-template-columns: 64px 64px; gap: 10px; }
 .touch-buttons button { height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); background: rgba(15,28,44,0.5); color: #fff; font-weight: 700; font-size: 13px; touch-action: none; }
 .touch-buttons button.on { background: var(--blue); }
+.touch-eight-clap { position: absolute; right: 18px; bottom: 8px; width: 138px; height: 44px; border-radius: 22px; border: 2px solid rgba(255,209,0,0.8); background: var(--panel); color: var(--gold); font-size: 14px; font-weight: 800; touch-action: manipulation; }
+.touch-eight-clap:active { background: var(--gold); color: var(--ink); }
+.touch-eight-clap:focus-visible { outline: 3px solid white; outline-offset: 2px; }
 /* the one SWING button sits above the 2x2 button grid, in thumb reach, and is larger than the others */
 .touch-swing { position: absolute; right: 44px; bottom: 208px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,209,0,0.8); background: rgba(15,28,44,0.55); color: #ffd100; font-weight: 800; font-size: 14px; touch-action: none; }
 .touch-swing.on { background: rgba(255,209,0,0.85); color: #0f1c2c; transform: scale(0.94); }

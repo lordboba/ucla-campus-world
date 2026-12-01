@@ -32,7 +32,8 @@ const MIME: Record<string, string> = {
   '.ogg': 'audio/ogg',
   '.wav': 'audio/wav',
 };
-const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.map', '.svg', '.txt', '.gltf', '.webmanifest']);
+// .bin: the terrain heightfields (ucla.terrain.bin 1.0 MB raw, 0.64 MB gzipped); GLBs are Draco + WebP already.
+const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.json', '.map', '.svg', '.txt', '.gltf', '.webmanifest', '.bin']);
 
 // Gzipped bodies are kept per file (keyed by path, validated by mtime + size) so that the world JSON and
 // the bundle are compressed once per build instead of once per page load. Bounded; oldest entries go first.

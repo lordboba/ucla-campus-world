@@ -23,12 +23,18 @@ import { busAlong, busPhase, routePose, type BusPose } from '../../ambient/busTr
 import { sprinklerSpots } from '../../ambient/spots.ts';
 import { sprinklersOn } from '../../ambient/state.ts';
 import { ROWS, ROW0_H, ROW_RISE, SEAT_END, type StadiumFrame } from '../../rosebowl/model.ts';
+import { stadiumCheer, StadiumCheerBoard } from '../../rosebowl/eightClap.ts';
+import type { RoseBowlHandle } from '../../rosebowl/index.ts';
+import { clapCloseness } from '../../social/eightClap.ts';
 import { LIDAR_TERRAIN_ZONES } from '../../world/zoneTerrain.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 import { poisService } from './pois.ts';
 import { questsService } from './quests.ts';
 import { skyService } from './sky.ts';
 import { tunnelsService } from './tunnels.ts';
+import { socialService } from './social.ts';
+import type { AudioService } from './audio.ts';
+import { loadJson } from '../../data/json.ts';
 
 /** yaw: three.js heading (forward = (-sin yaw, -cos yaw) in x/z). */
 export interface AmbientBus { x: number; y: number; z: number; yaw: number; atStop: boolean }
@@ -77,6 +83,7 @@ interface Entry {
   poses: BusPose[];
   buses: AmbientBus[];
   gameDay: boolean;
+  cheerBoard?: StadiumCheerBoard;
 }
 
 export async function register(ctx: AppContext): Promise<void> {
@@ -94,9 +101,8 @@ export async function register(ctx: AppContext): Promise<void> {
     if (treesOf.has(id)) return treesOf.get(id) ?? undefined;
     let out: XZ[] | null = null;
     try {
-      const res = await fetch(`world/${id}.trees.json`);
-      if (res.ok) {
-        const file = (await res.json()) as { trees?: number[][] };
+      const file = await loadJson<{ trees?: number[][] }>(`world/${id}.trees.json`);
+      if (file) {
         const b = world.zone.bounds, inside = (file.trees ?? []).filter((t) => t[0] > b.minX && t[0] < b.maxX && t[1] > b.minZ && t[1] < b.maxZ);
         const stride = Math.max(1, Math.ceil(inside.length / TREE_CAP));
         out = [];
@@ -115,14 +121,16 @@ export async function register(ctx: AppContext): Promise<void> {
       const trees = await loadTrees(world);
       const quality: QualityPreset = ctx.quality;
       // terrain plus low walkable surfaces (steps, landings); never the top of a bridge or the stands
-      const groundAt = (x: number, z: number): number => world.groundAt(x, z, world.terrainAt(x, z) + 2.5);
+      const groundAt = (x: number, z: number): number => world.groundAt(x, z, 'street');
       const vents = id === 'ucla' ? tunnelsService(ctx)?.listNodes().filter((n) => n.accessKind === 'hatch').map((n): XZ => [n.x, n.z]) : undefined;
       const life = new AmbientLife({
         zone: world.zone, pois: poisService(ctx)?.file.pois.filter((p) => p.zone === id), quality, groundAt,
         hasDoor: isEnterable, // walkers only head for buildings that have a door (the enterable rule)
         steamVents: vents, ...(trees?.length ? { trees } : {}),
       });
-      entries.get(id)?.life.dispose();
+      const previous = entries.get(id);
+      previous?.cheerBoard?.dispose();
+      previous?.life.dispose();
       const poses: BusPose[] = [], buses: AmbientBus[] = [];
       for (let i = 0; i < (life.busRoute ? life.budget.buses : 0); i++) { poses.push({ x: 0, z: 0, yaw: 0, atStop: -1, moving: 0, s: 0 }); buses.push({ x: 0, y: 0, z: 0, yaw: 0, atStop: false }); }
       const spots = life.budget.emitterParticles > 0 ? sprinklerSpots(world.zone.areas, (x, z) => life.walk.buildings.inside(x, z)) : NO_SPOTS;
@@ -171,6 +179,22 @@ export async function register(ctx: AppContext): Promise<void> {
     frame.playerSpeed = game.player.speed; frame.viewYaw = game.player.camYaw;
     frame.viewportHeight = game.renderer.domElement.height;
     frame.nowMs = nowMs;
+    if (e.world.zone.id === 'rosebowl') {
+      const st = (ctx.services.get('rosebowl') as RoseBowlHandle | undefined)?.stadium;
+      const social = socialService(ctx)?.system;
+      const cheer = st && social ? stadiumCheer(st.model, social) : null;
+      if (cheer && st && !e.cheerBoard) {
+        e.cheerBoard = new StadiumCheerBoard(st);
+        e.life.group.add(e.cheerBoard.screen);
+      }
+      const crowdAnswers = e.cheerBoard?.update(cheer);
+      if (cheer && st && crowdAnswers) {
+        const { x, z } = cheer.spot;
+        const audio = ctx.services.get('audio') as AudioService | undefined;
+        audio?.playAt('sport.crowdOoh', x, (st.surfaceAt(x, z) ?? st.baseY) + 1.6, z);
+      }
+      if (e.gameDay) e.life.setCrowdClap(cheer?.spot.x ?? 0, cheer?.spot.z ?? 0, cheer ? clapCloseness(cheer.elapsed) : 0);
+    }
     e.life.update(dt, frame);
   });
 
@@ -236,7 +260,7 @@ export async function register(ctx: AppContext): Promise<void> {
           if (d < best) best = d;
         }
         const r = (v: number): number => Math.round(v * 100) / 100;
-        out.push({ x: r(x), z: r(z), y: r(e.world.groundAt(x, z, e.world.terrainAt(x, z) + 2.5)), terrain: r(e.world.terrainAt(x, z)), pathDist: r(best), inside: e.life.walk.buildings.inside(x, z) });
+        out.push({ x: r(x), z: r(z), y: r(e.world.groundAt(x, z, 'street')), terrain: r(e.world.terrainAt(x, z)), pathDist: r(best), inside: e.life.walk.buildings.inside(x, z) });
       }
       return out;
     },

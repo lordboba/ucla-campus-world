@@ -6,7 +6,7 @@ import type { Game } from '../core/game.ts';
 import type { Campus } from '../data/campus.ts';
 import type { Gameplay } from '../game/index.ts';
 import type { InteriorSystem } from '../interior/index.ts';
-import type { AppContext, ZoneWorld } from './context.ts';
+import { probeFromY, type AppContext, type ZoneWorld } from './context.ts';
 import { register as registerFacts } from './features/facts.ts';
 import { register as ambient } from './features/ambient.ts';
 import { register as campusLife } from '../life/feature.ts';
@@ -14,6 +14,8 @@ import { register as audio } from './features/audio.ts';
 import { register as benchmark } from './features/benchmark.ts';
 import { register as bikes } from './features/bikes.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
+import { register as sciLab } from './features/sciLab.ts';
+import { register as cheerSpots } from './features/cheerSpots.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as dining } from './features/dining.ts';
 import { register as intro } from './features/intro.ts';
@@ -66,10 +68,12 @@ const FEATURES: Feature[] = [
   { name: 'dining', register: dining },               // Hill dining venues (world/dining.json; lazy chunk client/src/dining)
   { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
   { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
+  { name: 'sciLab', register: sciLab },
   // gameplay: opt-in quests (keep AFTER facts / dorms / tunnels / landmark rooms; other services are looked up lazily)
   { name: 'quests', register: quests },
   // social: emotes, sitting, quick chat / pings / bubbles, character look, photo mode, friends (after pois + quests: seats, one wardrobe)
   { name: 'social', register: social },
+  { name: 'cheerSpots', register: cheerSpots },
   // minigames: six opt-in activities on the quest board's "Activities" section + in-world posts (after quests / tunnels / facts / social)
   { name: 'minigames', register: minigames },
   // first minute: spawn framing, the skippable learn-by-doing intro, "What next?", one-time tips (after traversal / quests / minigames)
@@ -97,7 +101,8 @@ export function createContext(game: Game, campus: Campus, interiors: InteriorSys
         const world: ZoneWorld = {
           zone: data, heightfield: null,
           terrainAt: () => 0,
-          groundAt(x, z, fromY) {
+          groundAt(x, z, probe) {
+            const fromY = probeFromY(probe, world.terrainAt, x, z);
             let y = world.cutAt?.(x, z) ?? world.terrainAt(x, z);
             for (const s of world.surfaces) { const sy = s(x, z, fromY); if (sy !== undefined && sy > y) y = sy; }
             return y;
