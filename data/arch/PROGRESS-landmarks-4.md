@@ -45,3 +45,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Biomedical Sciences Research Building (OSM: Orthopaedic Hospital Research Center, 615 CEY Dr S) | biomedical_sciences_research_building | way/422876610 | done (honest massing, no photos; identification fair) | 12218 | 0.42 | curtain wall on curved SE front estimated |
 | Neuroscience Research Building (Gordon NRB) | neuroscience_research_building | way/422876601 | done (honest massing, no photos) | 8900 | 0.36 | 5 storeys per Wikidata; glazed entrance facet estimated |
 | California NanoSystems Institute | california_nanosystems_institute | relation/13007994 | done (6 Commons photos) | 8988 | 0.35 | lifted banded wings, brick towers, court with bridges under elevated blocks, lattice parking plinth |
+| Public Affairs Building (Luskin) | public_affairs_building | way/422876627 | done | 6894 | 0.28 | 1958 fins + tan brick + grilles, entry canopy; 2 rounds |

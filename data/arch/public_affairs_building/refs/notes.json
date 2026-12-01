@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {"url": "https://www.wikidata.org/wiki/Q105397154", "title": "Wikidata: UCLA Public Affairs Building"},
+    {"url": "https://www.openstreetmap.org/way/422876627", "title": "OSM way 422876627 Public Affairs Building"},
+    {"url": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Public_Affairs.jpg", "title": "Commons: UCLA School of Public Affairs (2020)"},
+    {"url": "data/procgen/massing/public_affairs_building.json", "title": "LIDAR massing summary"}
+  ],
+  "facts": [
+    {"claim": "Built 1958, architect Risley & Gould, 7 storeys", "sourceUrl": "https://www.wikidata.org/wiki/Q105397154"},
+    {"claim": "Address 337 Charles E. Young Drive East", "sourceUrl": "https://www.openstreetmap.org/way/422876627"},
+    {"claim": "LIDAR: slab roof 24.1 m, penthouse 27.8 m, south block 8.7-10.2 m", "sourceUrl": "data/procgen/massing/public_affairs_building.json"}
+  ],
+  "architect": "Risley & Gould",
+  "year": 1958,
+  "floors": 7,
+  "height": "24.1 m roof (fascia ~25 m), penthouse 27.8 m",
+  "materials": ["white precast/concrete vertical fins", "pale tan stack-bond brick spandrels", "dark metal vertical-bar sun-grilles", "concrete entrance canopy", "glass lobby"],
+  "colours": ["fins white", "brick pale tan", "grilles dark grey"],
+  "defining_features": ["full-height slender white fins at ~4.6 m", "alternating tan brick spandrel / grille bands per storey", "thick cantilevered entrance canopy at the south end of the east face", "lower two-storey south block in the same skin"],
+  "photoRefs": [{"file": "data/raw/arch/public_affairs_building/pab1.jpg", "licence": "CC0", "author": "Simon Cobb", "whatItShows": "east face of the slab, entrance canopy, low south wing at left"}],
+  "placement": {"blender_xy": [444.0, 373.7], "game_xz": [444.0, -373.7]},
+  "not_seen": ["west, north and south faces", "LIDAR light-well at (446, 412) not modelled", "west and north projections (assumed tan brick)"],
+  "confidence": "fair"
+}
