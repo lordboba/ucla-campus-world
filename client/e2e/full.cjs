@@ -221,9 +221,11 @@ const BOELTER = 'relation/6287582';
   // walk into the bowl through a tunnel with the keyboard (from the arrival plaza towards the field centre)
   const st = await a.evaluate(() => window.__game.roseBowl.stadium.model.f);
   info.stadiumFrame = st;
-  const walkToward = async (tx, tz, ms, near = 6) => {
+  const walkToward = async (tx, tz, ms, near = 6, sprint = true) => {
     const t0 = Date.now();
-    await a.keyboard.down('KeyW'); await a.keyboard.down('ShiftLeft');
+    // face the target before the first step (W is camera-relative)
+    await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; g.look(Math.atan2(-(x - p.x), -(z - p.z)), 0.3, 8); }, [tx, tz]);
+    await a.keyboard.down('KeyW'); if (sprint) await a.keyboard.down('ShiftLeft');
     while (Date.now() - t0 < ms) {
       const d = await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), 0.3, 8); return Math.hypot(dx, dz); }, [tx, tz]);
       if (d < near) break;
@@ -231,11 +233,28 @@ const BOELTER = 'relation/6287582';
     }
     await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(300);
   };
-  const south = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model; return m.toWorld(m.f.A + 12, 0); });
-  await a.evaluate(([x, z]) => window.__game.teleport(x, z), south);
+  // The stadium MODEL (world/landmarks: rose_bowl.glb) has an open concourse under its upper rows, and the Court of
+  // Champions wall across it at the south end: a straight line from the plaza at the field no longer funnels into a
+  // tunnel. So the route is the one a visitor takes — the south gate tunnel along its own centre line (the manifest's
+  // `tunnels`), out onto the cross-aisle, a few metres along it (the players' tunnel is cut through the front rows on
+  // the tunnel's line) and down the rows. Still on foot all the way. Without the model (procedural bowl): straight in.
+  const route = await a.evaluate(() => {
+    const s = window.__game.roseBowl.stadium, m = s.model, t = s.landmark?.tunnels?.[0];
+    if (!t) return { start: m.toWorld(m.f.A + 12, 0), via: [] };
+    const l = Math.hypot(t.b[0] - t.a[0], t.b[1] - t.a[1]), dx = (t.b[0] - t.a[0]) / l, dz = (t.b[1] - t.a[1]) / l;
+    const at = (d, off = 0) => [t.a[0] + dx * d - dz * off, t.a[1] + dz * d + dx * off];
+    return { start: at(l + 10), via: [at(l - 3), at(l / 2), at(-1.4), at(-1.4, 9)], groundY: s.groundY };
+  });
+  await a.evaluate(([x, z]) => window.__game.teleport(x, z), route.start);
+  // (walking, not sprinting: at 2 fps a sprinting frame is longer than the corridor is wide)
+  const legs = [];
+  for (const p of route.via) { await walkToward(p[0], p[1], 45000, 2, false); legs.push(await state(a).then((s) => ({ near: s.nearBuilding, y: +(s.position.y - route.groundY).toFixed(2) }))); }
+  info.tunnelWalk = legs;
+  // in the middle of the tunnel: at grade under the rows it carries, and the HUD says so
+  const tunnelOk = !route.via.length || (/Gate tunnel/.test(legs[1].near || '') && Math.abs(legs[1].y) < 0.1 && Math.abs(legs[2].y) < 0.5);
   await walkToward(st.cx, st.cz, 60000);
   info.inBowl = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
-  check('A walked through the tunnel onto the field', /On the field/.test(info.inBowl.near || ''), info.inBowl);
+  check('A walked through the tunnel onto the field', tunnelOk && /On the field/.test(info.inBowl.near || ''), { ...info.inBowl, tunnelWalk: legs });
   await a.evaluate(() => window.__game.look(0.4, 0.2, 10));
   await shot(a, '23-rosebowl-field');
   await a.evaluate(() => window.__game.look(0.4, 0.75, 70));
