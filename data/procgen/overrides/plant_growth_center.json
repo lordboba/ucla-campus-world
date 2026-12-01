@@ -2,15 +2,19 @@
  "style": "glass_curtain",
  "style_args": {
   "mat": "glass",
-  "floors": 1,
-  "window": "tall",
+  "window": "none",
   "base": {
-   "mat": "stone",
-   "h": 0.9
+   "mat": "concrete",
+   "h": 0.6
   },
-  "bay": 3.0
+  "parapet_mat": "concrete"
  },
  "floors": 1,
- "notes": "Plant Growth Center is a glass greenhouse: steel-framed glass walls with mullion grids (sv_NW, sv_NE) and pitched glass gable roofs with truss lines (sv_NE, sv_SE). A short dark stone or concrete base sits at the bottom of the glass (sv_NW, sv_NE). Glass curtain style with a stone base. SW and SE walls have no clear facade photo; sv_SE only shows the glazed roofline, so they take the same global style. Lidar hip roof kept; the real roof is glass gables, which the form cannot express.",
- "_source": "swarm (haiku)"
+ "parts": {
+  "p0": {
+   "roof": "flat"
+  }
+ },
+ "notes": "Plant Growth Center is a glass greenhouse: clear glass walls in a light aluminium frame (sv_NW, sv_NE) over a low concrete/brick base, with glass gable roofs whose gable ends face the short sides (sv_NW shows two parallel gables, sv_NE a row of gables). Modelled as one storey of glass with no punched windows, a 0.6 m concrete base and a light eave. The real roof is a ridge-and-furrow of glass gables. The generator only makes one pitched roof, always in red tile (a gable even added a tiled pediment with dentils), so p0 is set flat: a light grey top reads closer to the pale glass roof than an orange tile hip. sv_SE shows mostly planting and the fence; nothing taken from it.",
+ "_source": "fix (opus)"
 }

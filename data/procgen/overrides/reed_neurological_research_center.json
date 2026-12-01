@@ -1,21 +1,16 @@
 {
- "style": "modern_stucco",
+ "style": "modern_concrete",
  "style_args": {
-  "mat": "concrete",
+  "mat": "brick",
   "floor_h": 4.0,
   "window": "ribbon",
-  "spandrel": "brick",
-  "parapet_mat": "concrete"
+  "win_frac": 0.55,
+  "bay": 5.0,
+  "sill": false,
+  "parapet_mat": "concrete",
+  "tower_mat": "concrete"
  },
  "floors": 7,
- "walls": {
-  "W": {
-   "mat": "concrete",
-   "window": "ribbon",
-   "spandrel": "brick",
-   "floor_h": 4.0
-  }
- },
- "notes": "sv_W photo: salmon/terracotta spandrels and deep projecting slabs over continuous glazing, pale cream vertical fins between bays, about 6-7 storeys. Only the W facade has a photo, so only W walls are set; S, E, N walls keep the generator default. Floors from lidar eave heights (~27-30 m) at ~4 m storeys.",
- "_source": "swarm (haiku)"
+ "parts": {"p1": {"roof": "flat"}, "tower0": {"roof": "flat"}},
+ "notes": "sv_W (heading 118): deep salmon/terracotta spandrel panels alternating with recessed ribbon glazing, framed by tall white concrete fins between bays, flat roof, about 7 storeys. The wall is now terracotta ('brick', the nearest hue: it renders salmon) with ribbon windows in ~5 m bays and a pale concrete parapet; the old cream wall with 0.7 m brick spandrel courses is gone. p1's hip roof and tower0's pyramid are set flat: the photo shows no tiled cap. Not expressible: the white vertical fins and the outward-sloping spandrel panels (no fin/pier kit); the saw-tooth W face comes from the lidar footprint. Only the W side has a photo; other walls follow the same building-wide form."
 }

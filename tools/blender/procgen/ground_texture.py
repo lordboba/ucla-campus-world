@@ -267,19 +267,107 @@ def main():
 
     # lawn mask (1 m cells, same rectangle) for the grass-blade instances: low green ground we can
     # see, specks removed and small holes (sprinkler heads, shadows of signs) closed
-    lawn_m = ground & veg & (h < 0.5) & (ndvi > 0.12) & ~paths & ~roads
-    lawn_m = ndimage.binary_closing(ndimage.binary_opening(lawn_m, iterations=2), iterations=2)
+    # visible low green ground, plus ground under canopy the lidar says is plants (lawns run under
+    # the trees; leaving those out punched a hole round every tree), minus mapped paths under trees
+    lawn_m = (ground & veg & (h < 0.6) & (ndvi > 0.08)) | (canopy & under_veg & ~paths & ~roads)
+    lawn_m &= ~bldg
+    lawn_m = ndimage.binary_opening(ndimage.binary_closing(lawn_m, iterations=3), iterations=1)
     l1 = lawn_m[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2).mean(axis=(1, 3)) > 0.5
-    # RGB = the ground image's colour of the cell (the blades take it, so they blend in), A = lawn
-    col1 = out[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2, 3).mean(axis=(1, 3))
-    rgba = np.concatenate([np.clip(col1, 0, 255) * l1[..., None], (l1 * 255)[..., None]], -1).astype(np.uint8)
-    Image.fromarray(rgba, 'RGBA').save(os.path.join(WORLD, 'ucla.lawn.webp'), lossless=True, method=6)
+    # soft coverage (grey 0..255, ~1 m blur): the game thresholds it smoothly, so lawn edges follow
+    # curves instead of 1 m steps, and grass height tapers towards the edge
+    soft = ndimage.gaussian_filter(l1.astype(np.float32), 1.0)
+    Image.fromarray(np.clip(soft * 255, 0, 255).astype(np.uint8), 'L').save(os.path.join(WORLD, 'ucla.lawn.webp'), lossless=True, method=6)
     gj = json.load(open(os.path.join(WORLD, 'ucla.ground.json')))
     gj['lawn'] = dict(file='ucla.lawn.webp', cell=2 * res, px=[W // 2, H // 2])
     json.dump(gj, open(os.path.join(WORLD, 'ucla.ground.json'), 'w'), indent=1)
     print('lawn mask: %.1f%% of the area (%d m2)' % (100 * l1.mean(), l1.sum() * (2 * res) ** 2))
-    print('wrote ucla.ground.webp %dx%d (%.2f m/px), %.1f MB' % (tw, th, res / f, os.path.getsize(os.path.join(WORLD, 'ucla.ground.webp')) / 1e6))
+    surface_classes(out, veg, remove, bldg, canopy, under_veg, paved_under, paths, roads, lawn_m, meta, res)
+
+
+CLASSES = ['asphalt', 'paving', 'lawn', 'planting']   # planting = everything else unbuilt (beds, earth, groundcover)
+SDF_CLIP = 4.0                                        # metres either side of an edge
+
+
+def surface_classes(out, veg, remove, bldg, canopy, under_veg, paved_under, paths, roads, lawn_m, meta, res):
+    """Crisp ground: a class per pixel, stored as signed distance fields (sharp edges at any zoom in
+    the shader) plus a smooth colour field per class (no colour bleeding across an edge).
+
+    ucla.groundsdf.webp: R asphalt, G paving, B lawn (signed distance, 0.5 = edge, +-SDF_CLIP m);
+    planting is where none of them is inside. ucla.groundcol.webp: 2x2 atlas of the four classes'
+    colour fields (2 m cells, each spread beyond its class so the shader can sample it anywhere)."""
+    H, W = out.shape[:2]
+    lum = out.mean(-1)
+    hard = (~veg & ~remove) | (canopy & ~under_veg & paved_under) | ((paths | roads) & canopy)
+    hard &= ~lawn_m
+    # asphalt: dark hard surfaces, or mapped roads (two-class split of the hard surfaces' brightness)
+    hv = lum[hard & ~remove]
+    hist, edges = np.histogram(hv, 128)
+    cdf = np.cumsum(hist); mids = (edges[:-1] + edges[1:]) / 2; cm = np.cumsum(hist * mids)
+    wb = cdf / cdf[-1]; mb = cm / np.maximum(cdf, 1); mf = (cm[-1] - cm) / np.maximum(cdf[-1] - cdf, 1)
+    t = mids[np.argmax(wb * (1 - wb) * (mb - mf) ** 2)]
+    dark = ndimage.uniform_filter(lum, 5) < t
+    asphalt = hard & (dark | (roads & ~paths))
+    paving = hard & ~asphalt
+    lawn = lawn_m & ~bldg
+    lab = np.full((H, W), 3, np.uint8)
+    lab[asphalt] = 0; lab[paving] = 1; lab[lawn] = 2
+    # clean: majority over 5x5 (1 m speckle), then drop islands under 2 m2
+    votes = np.stack([ndimage.uniform_filter((lab == k).astype(np.float32), 5) for k in range(4)])
+    lab = votes.argmax(0).astype(np.uint8)
+    for k in range(4):
+        m = lab == k
+        small = ndimage.binary_opening(m, iterations=1) ^ m
+        lab[small] = 3 if k != 3 else lab[small]
+    print('classes: ' + ', '.join('%s %.1f%%' % (n, 100 * (lab == k).mean()) for k, n in enumerate(CLASSES)))
+
+    f = min(1.0, MAX_TEX / max(W, H)); tw, th = int(round(W * f)), int(round(H * f))
+    sdf = []
+    for k in range(3):
+        m = lab == k
+        d = (ndimage.distance_transform_edt(m) - ndimage.distance_transform_edt(~m)) * res
+        sdf.append(np.clip(0.5 + d / (2 * SDF_CLIP), 0, 1))
+    rgba = np.stack(sdf + [np.ones_like(sdf[0])], -1)
+    img = Image.fromarray((rgba * 255).astype(np.uint8), 'RGBA').resize((tw, th), Image.BILINEAR)
+    img.save(os.path.join(WORLD, 'ucla.groundsdf.webp'), lossless=True, method=6)
+
+    np.save(os.path.join(ORTHO, 'ground_classes.npy'), lab)
+    colour_fields(out, lab, remove)
+
+
+def colour_fields(out, lab, remove):
+    """Each class's colour, averaged per 2 m cell over that class's own pixels (ground under trees
+    included: its colour was filled from the lidar classes), spread smoothly to cells without it,
+    and the class median wherever nothing is near. 2x2 atlas: asphalt, paving / lawn, planting."""
+    H, W = lab.shape
+    B = 4                                                  # 4 px = 2 m cells
+    ch, cw = H // B, W // B
+    blk = lambda a: a[:ch * B, :cw * B].reshape(ch, B, cw, B, *a.shape[2:]).sum(axis=(1, 3))
+    atlas = np.zeros((ch * 2, cw * 2, 3), np.float32)
+    for k in range(4):
+        m = (lab == k)
+        cnt = blk(m.astype(np.float32))
+        col = blk(np.where(m[..., None], out, 0).astype(np.float32)) / np.maximum(cnt, 1)[..., None]
+        known = cnt >= 2
+        fld = nconv_fill(np.where(known[..., None], col, 0).astype(np.float32), known)
+        never = ~known & (nconv_fill(known[..., None].astype(np.float32), known)[..., 0] < 0.5)
+        fld[never] = np.median(out[m & ~remove] if (m & ~remove).sum() > 100 else out[m], 0)
+        fld = ndimage.gaussian_filter(fld, (0.6, 0.6, 0))
+        atlas[(k // 2) * ch:(k // 2 + 1) * ch, (k % 2) * cw:(k % 2 + 1) * cw] = fld
+    Image.fromarray(atlas.astype(np.uint8)).save(os.path.join(WORLD, 'ucla.groundcol.webp'), quality=90, method=6)
+    gj = json.load(open(os.path.join(WORLD, 'ucla.ground.json')))
+    gj['classes'] = dict(names=CLASSES, sdf='ucla.groundsdf.webp', sdfClip=SDF_CLIP, colours='ucla.groundcol.webp',
+                         atlas='2x2: asphalt paving / lawn planting, each covering the whole rectangle')
+    json.dump(gj, open(os.path.join(WORLD, 'ucla.ground.json'), 'w'), indent=1)
+    print('wrote ucla.groundcol.webp %dx%d (%.1f MB)' % (cw * 2, ch * 2, os.path.getsize(os.path.join(WORLD, 'ucla.groundcol.webp')) / 1e6))
+
+
+def classes_only():
+    """Redo the colour fields from the saved class map + ground colours (no lidar/photo rerun)."""
+    lab = np.load(os.path.join(ORTHO, 'ground_classes.npy'))
+    out = np.load(os.path.join(ORTHO, 'ground_2024.npy')).astype(np.float32)
+    colour_fields(out, lab, np.zeros(lab.shape, bool))
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    classes_only() if '--colour-fields' in sys.argv else main()

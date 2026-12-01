@@ -16,7 +16,7 @@ const inRing = (ring: [number, number][], x: number, z: number): boolean => {
 describe('free-standing GLB landmarks', () => {
   it('every manifest without a building has a placement, and our procedural version steps aside for it', () => {
     const free = LANDMARKS.filter((l) => !l.buildingId);
-    expect(free.map((l) => l.url).sort()).toEqual(['models/bruin_bear.glb', 'models/inverted_fountain.glb', 'models/janss_steps.glb', 'models/sculpture_garden.glb']);
+    expect(free.map((l) => l.url).sort()).toEqual(['models/bruin_bear.glb', 'models/inverted_fountain.glb', 'models/janss_steps.glb', 'models/sculpture_garden.glb', 'models/shapiro_fountain.glb']);
     for (const l of free) {
       const site = siteFor(l)!;
       expect(site, l.url).toBeTruthy();
@@ -25,7 +25,10 @@ describe('free-standing GLB landmarks', () => {
     }
     // building landmarks are the exterior scene's business
     expect(siteFor({ url: 'models/powell_library.glb', buildingId: 'way/422876626' })).toBeUndefined();
-    expect(glbFor('shapiro-fountain', 'ucla', LANDMARKS)).toBeUndefined();
+    // stadium models are walked in (no footprint prism, loaded on every setting); dressed buildings are not
+    expect(LANDMARKS.filter((l) => l.structural).map((l) => l.url)).toEqual(['models/drake_stadium.glb']);
+    expect(glbFor('drake-stadium', 'ucla', LANDMARKS)?.url).toBe('models/drake_stadium.glb');
+    expect(glbFor('pauley-pavilion', 'ucla', LANDMARKS)).toBeUndefined();
   });
 
   it('puts the Bruin Bear on its map node and seats it on the ground there', () => {

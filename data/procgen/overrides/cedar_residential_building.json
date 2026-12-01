@@ -4,20 +4,11 @@
   "mat": "stucco",
   "floor_h": 4.1,
   "window": "punched",
-  "win_w": 1.7,
+  "win_w": 1.1,
   "win_frac": 0.5,
-  "sill": true
+  "sill": true,
+  "parapet_mat": "metal"
  },
  "floors": 4,
- "walls": {
-  "W": {
-   "mat": "stucco",
-   "window": "punched",
-   "win_w": 1.7,
-   "win_frac": 0.5,
-   "sill": true
-  }
- },
- "notes": "Only sv_W.jpg (Street View, W wall) was usable. It shows cream/tan stucco with a recessed vertical pilaster, punched windows with stone-coloured sills (two arched-top upper windows, one rectangular lower window), balconies on the right, and a green-grey coping at the roof edge. Floors set to 4 from the lidar eave height (16.6 m / ~4.1 m per storey). Windows widened to 1.7 m and made shorter to match the photo proportions. Other walls had no photo and are left at generator defaults. The arched window tops and the pilaster are not expressible in modern_stucco. The other photos (trees, road, sidewalk) show no building facade.",
- "_source": "swarm (haiku)"
+ "notes": "Only sv_W shows the building: warm tan stucco, a recessed vertical pilaster, narrow (~1 m) windows in pairs with terracotta sills (arched heads on the top floor, rectangular below), balconies at the right, and a hipped roof with a dark green-grey fascia at the eave. Windows narrowed to 1.1 m with sills; eave/cornice made dark metal to match the fascia. 4 storeys from the lidar eave. Not expressible: arched window heads on a stucco wall (only the romanesque style has arches, and it forces brick), paired windows (one window per bay), the pilaster and balconies. The grey grid-windowed block on the right of the game frame and the red brick at the far right are neighbouring buildings. The Mapillary photos (trees, road, sidewalk) show no facade."
 }

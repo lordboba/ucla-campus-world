@@ -34,6 +34,7 @@ export const ZONES: ZoneConfig[] = [
     bbox: { minLon: -118.456, minLat: 34.06, maxLon: -118.437, maxLat: 34.079 },
     origin: { lat: 34.071, lon: -118.444 },
     spawnNames: [/^(the )?bruin bear$/i, /^the bruin$/i, /^bruin plaza$/i],
+    // origin/main proposes spawning on the Royce quad at Powell instead: spawnHint { lat: 34.072067, lon: -118.442178 } (open question)
     spawnHint: { lat: 34.07098, lon: -118.44502 },
     // Soft southern edge of the playable world: z = 1000 is just south of Weyburn Avenue where it passes the Fox
     // Westwood Village Theater (way/425181752, southern tip z = 952.5; Weyburn runs at z 930..995 there, only its

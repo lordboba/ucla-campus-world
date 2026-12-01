@@ -34,7 +34,7 @@ import type { GameScene, SceneManager } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
-import { buildingDisplayName } from '../data/campus.ts';
+import { buildingDisplayName, isEnterable } from '../data/campus.ts';
 import { exitSpot, genericDoorBuilding } from './doorKeys.ts';
 import type { EntranceData } from '../world/exteriorScene.ts';
 import { portalSpot, type FloorBuildInfo, type PortalDoor } from './floorBuild.ts';
@@ -336,6 +336,11 @@ export class InteriorSystem {
   enterBuilding(target: string | Building, entranceIndex = 0, opts: EnterOptions = {}): boolean {
     const b = typeof target === 'string' ? this.data.buildingById.get(target) : target;
     if (!b || b.footprint.length < 3) return false;
+    // THE ENTERABLE RULE (shared/importance.ts): a building that is not important is exterior only — it has no interior
+    if (!isEnterable(b)) {
+      if (!opts.silent) this.host.bus.emit('ui:toast', { text: `${b.name ?? 'This building'} is exterior only — there is nothing to enter.`, ms: 2200 });
+      return false;
+    }
     const provider = opts.generic ? undefined : this.providers.find((p) => p.claims(b));
     let returnScene: string | null = null, returnPos = opts.returnPos ?? null;
     if (this.inside) {

@@ -63,9 +63,12 @@ export class Greenery {
     this.count = file.trees.length;
   }
 
-  /** `opts.density`: share of the trees kept (graphics settings; decided per tree by a stable hash of its index). */
-  static async load(zone: string, terrain: Terrain, collider?: CollisionGrid, opts: { density?: number; lodScale?: number; minLod?: number } = {}): Promise<Greenery | null> {
-    const res = await fetch(`world/${zone}.trees.json`, { cache: 'no-cache' });
+  /**
+   * `opts.kind`: world/<zone>.<kind>.json, 'trees' (lidar trees, the default) or 'shrubs' (bed shrubs).
+   * `opts.density`: share of the plants kept (graphics settings; decided per plant by a stable hash of its index).
+   */
+  static async load(zone: string, terrain: Terrain, collider?: CollisionGrid, opts: { kind?: 'trees' | 'shrubs'; density?: number; lodScale?: number; minLod?: number } = {}): Promise<Greenery | null> {
+    const res = await fetch(`world/${zone}.${opts.kind ?? 'trees'}.json`, { cache: 'no-cache' });
     if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
     const file = (await res.json()) as TreeFile;
     const density = opts.density ?? 1;

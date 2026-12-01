@@ -1,15 +1,7 @@
 {
  "style": "collegiate_gothic",
  "floors": 3,
- "walls": {
-  "N": {
-   "floors": 3
-  },
-  "E": {
-   "floors": 3
-  }
- },
- "notes": "sv_E (courtyard): brick walls with cream stone surrounds on tall rect windows, stone base, a stone band at each floor; a stone arcade with arches on the right side of the courtyard (not placed: wall facing unclear). sv_N: brick with stone bands and stone-framed windows, arched stone entrances at ground level. sv_S: only trees, sky and a brick corner at the edge, so no wall change from it. Walls without a photo (W, S) left at default. Arcade and entrance kit omitted because the courtyard wall facing is not certain.",
+ "notes": "sv_E (courtyard, looking W into the notch x 47.7-67, y -70..-54.5): brick walls with cream stone surrounds on tall rect windows, stone base, a stone band at each floor; along the S-facing courtyard wall (OSM edge 43) a stone arcade of pointed arches, now placed with the arcade kit. sv_N: brick and cream stone with stone-framed windows, arched stone entrances at ground level. sv_S: only trees, sky and a corner, no change from it. Fix round: removed the per-wall N/E entries ({floors: 3}); any per-wall entry switches that wall from the collegiate_gothic builder to the plain modern brick one, which is why N and E rendered as plain brick with square windows. All walls now use collegiate_gothic. Not expressible: pinnacles/tracery on the main tower, the oriel bay window, pointed (vs round) arches, the stone-heavy N facade.",
  "add_parts": [
   {
    "name": "nw_block",
@@ -41,5 +33,17 @@
  "_log": [
   "kerckhoff_hall#4 (168 m2, model 20.8 m too low): NW block at 22 m (parapet 24 m). Generator v2 no longer leaves a hole there but still models it at the main 13 m level, so it is added here. Game/OSM frame (lidar frame minus the [1.0, -0.5] shift): x 29.6..40.6, y -49.8..-37.8."
  ],
- "_source": "swarm (haiku)"
+ "_source": "swarm (haiku) + fix round",
+ "kit": [
+  {
+   "type": "arcade",
+   "edge": 43,
+   "u0": 0.0,
+   "u1": 1.0,
+   "height": 4.5,
+   "depth": 3.2,
+   "bays": 5,
+   "note": "courtyard loggia: pointed stone arches along the S-facing courtyard wall (sv_E right side)"
+  }
+ ]
 }

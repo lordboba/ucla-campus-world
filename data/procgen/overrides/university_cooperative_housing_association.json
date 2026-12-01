@@ -1,0 +1,13 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "concrete",
+  "parapet_mat": "concrete",
+  "floor_h": 3.0,
+  "window": "punched",
+  "win_w": 1.4,
+  "win_frac": 0.65,
+  "bay": 3.4
+ },
+ "notes": "Scored sheet 2962501964020756: the tall tan slab in the game foreground and the 3-storey peach-brick block on the real photo's left are NOT this building (UCHA is the far white tower at centre, mostly behind trees); that complaint is about neighbours and is not changed here. Mapillary 226082375551859 shows UCHA itself: a pale grey (not cream) stucco/concrete tower of ~8-9 storeys with stacked punched windows in red frames set in recessed vertical bays. Changed: grey concrete wall instead of cream stucco, storey height 3.0 m (8 storeys on the 24.5 m main part, 3 on the 8.9 m wings), narrower windows at tighter spacing. Not expressible: red window frames, recessed vertical window bays. 378933133416487 (sidewalk/car) and 509880283526066 (fraternity houses) do not show this building usefully."
+}

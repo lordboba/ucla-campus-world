@@ -11,10 +11,15 @@
  "floors": 2,
  "walls": {
   "S": {
+   "mat": "stucco",
+   "ground": "glazed",
    "window": "ribbon",
-   "spandrel": "stone"
+   "win_frac": 0.3,
+   "sill": false,
+   "floor_course": null,
+   "parapet_mat": "stucco",
+   "bands": {"mat": "concrete", "h": 0.1, "every": 0.4, "offset": 4.2}
   }
  },
- "notes": "Only sv_S shows this building: brick base with a curved tan louvered upper block and a glazed ground floor facing the camera. Brick was used for the main wall; the louvered tan cladding is approximated with a stone spandrel band, since the kit has no louvre material. sv_N shows sky, trees and a grey tiled tower, not this building, so the N and other walls keep the generator defaults. Floors set to 2 from the brick massing in the photo.",
- "_source": "swarm (haiku)"
+ "notes": "sv_S (S wall, heading 342): the S front is a curved upper band of pale tan horizontal louvres with a thin ribbon of windows, over a fully glazed ground floor; red brick on the wing to the right. Modelled as a stucco S wall with a glazed ground floor, a narrow ribbon window and thin closely spaced concrete bands standing in for the louvres (no louvre material in the form). The curved plan is not expressible (lidar footprint). The tall louvred block on a brick base at the left of sv_S is outside this footprint (the game shows a separate cream office block there): not changed here. sv_N shows trees, a traffic signal and a neighbouring tower, not this building: other walls keep the brick default."
 }

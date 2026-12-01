@@ -1,0 +1,14 @@
+{
+ "style": "romanesque",
+ "style_args": {"tower_mat": "brick"},
+ "parts": {
+  "p0": null,
+  "p1": {"roof": "flat"},
+  "p3": {"roof": "flat"},
+  "tower0": {"roof": "flat"},
+  "tower1": {"roof": "flat"},
+  "tower3": {"roof": "flat"}
+ },
+ "notes": "Photos: sv_N (heading 128) shows a red brick gate block with cream cast-stone trim and a FLAT roof beside the road, no pyramids; sv_E (looking W) shows red brick with cream trim, a low brick arcade of round arches between brick gate piers and a brick block with arched openings; sv_W is mostly sky with distant campus buildings: no 25 m roof anywhere. Fix pass (eval r0, scores 30/30/55): dropped p0 (the 1.2 ha playing field drawn as a flat roof slab, 0.8 m high); the lidar pyramids/hips whose ridges come from light poles and trees (tower0 ridge 29 m over a 9x73 m strip, p1 ridge 29 m, tower1 19 m, tower3 14 m, p3 12 m) set to flat roofs as the photos show; style romanesque for the red brick with cream bands and round-arched openings; tower parts (the gate blocks) in plain red brick instead of the heavy cream-striped tower material. p2's low hip (ridge 6.9 m) kept.",
+ "_source": "fix pass"
+}
