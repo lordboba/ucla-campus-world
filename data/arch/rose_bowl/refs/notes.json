@@ -1,0 +1,235 @@
+{
+ "slug": "rose_bowl",
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)",
+   "title": "Rose Bowl (stadium) - Wikipedia"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/index.php?search=Rose+Bowl+stadium+Pasadena&ns6=1",
+   "title": "Wikimedia Commons file search: HABS CAL,19-PASA,14 survey photos (1996) and 2018 aerials"
+  },
+  {
+   "url": "https://www.openstreetmap.org/relation/1640891",
+   "title": "OSM Rose Bowl Stadium outline (outer + inner ring)"
+  },
+  {
+   "url": "https://www.openstreetmap.org/way/119369552",
+   "title": "OSM pitch"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Opened October 1922, designed by Myron Hunt after the Yale Bowl; built as a horseshoe, south stands completed 1928 closing the bowl.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  },
+  {
+   "claim": "Uncovered: no roof over any seats.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  },
+  {
+   "claim": "Field alignment nearly north-south, offset slightly northwest; street-level elevation ~830 ft.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  },
+  {
+   "claim": "Modern capacity 89,702; aluminium benches since 1969, red seat backs added 1980-84.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  },
+  {
+   "claim": "North-end LED video board 30 ft tall by 77 ft wide (9.1 x 23 m), added in the 2011-2014 renovation.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  },
+  {
+   "claim": "Terry Donahue Pavilion (west side) is seven storeys: suites, loges, club seats, press box and broadcast centre.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  },
+  {
+   "claim": "Court of Champions with game-record plaques on the exterior wall at the south end; donor-brick plaza in front of the south main entrance (Gate A).",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  }
+ ],
+ "dimensions": {
+  "frame": "zone rosebowl, Blender XY = (game x, -game z); local frame centred on the pitch (-3.1, 2.65), long axis 7.3 deg west of north (from the OSM pitch way/119369552, 109.6 x 49.3 m = 120 x 53.3 yd)",
+  "outer": "OSM outer ring: ~221 m (E-W, excluding the west entry tower) x ~271 m (N-S); modelled as an ellipse with semi-axes 109.5 x 134.8 m (centre offset 2.6 m west)",
+  "fieldWall": "OSM inner ring ~99 x 139 m rounded rectangle; modelled as superellipse 49.0 x 69.6 m, exponent 3.4",
+  "rows": "77 rows (brief); rise 0.30 m, tread ~0.78 m (sides) to ~0.84 m (ends) - estimated from footprint depth / row count",
+  "sinking": "field ~8.4 m below the surrounding grade: ~1.8 m padded field wall (rb_16) below row 1; tunnels enter level and open on a cross-aisle at row 23 (ESTIMATE: no published figure found)",
+  "rim": "top row 16.2 m, parapet 17.3 m above grade (ESTIMATE from photos: columns ~11-12 m tall)",
+  "pavilion": "~114 m long (v -62..52), roof ~32 m above grade (seven storeys; length estimated from the 2018 aerials)",
+  "sign": "flat stucco panel ~27 m wide x ~6.2 m tall standing just proud of the fascia (bottom on the fascia line), raised centre over 27-74 % of its width rising ~1.6 m more under a Mission-tile hip with a small vented gable; script letters with cap height about half the panel; rose (bloom over the 'B', bud, long stem sweeping left with five leaves) above the gap between the words (MEASURED from the 2006 photo rb_17, panel width as scale)",
+  "colonnade": "round columns ~10.8 m tall (about 9 diameters) to a ring girder; an open ~2-2.5 m zone of radial brackets rises outward from the girder to the foot of the fascia; fascia + parapet ~3.5 m (ESTIMATE from HABS rb_11 with a person on the steps as scale, and rb_12)"
+ },
+ "materials": {
+  "concrete": "light grey-beige cast concrete stands, board-formed inner walls",
+  "stucco": "white/cream painted fascia, columns, sign, Court of Champions wall",
+  "seats": "maroon seat-backed chairs on both sidelines wrapping into the corners, light aluminium benches on the two ends (2018 aerials rb_00/rb_01)",
+  "sign": "script letters dark green with gold neon outline, red neon rose with green leaves (2006 photo); Mission tile cap",
+  "field": "natural grass, yellow single-pedestal goal posts",
+  "site": "asphalt concourse; brick plaza at the south entrance"
+ },
+ "definingFeatures": [
+  "single-tier elliptical bowl, open to the sky, field sunk below grade",
+  "ring of tall round columns carrying the upper rows over the perimeter concourse, with raking beams and white fascia/parapet",
+  "tunnel portals (white cheek-walled wells) on a cross-aisle about a third of the way up",
+  "south main entrance: Court of Champions wall behind the colonnade, the Rose Bowl sign with neon rose above the rim",
+  "Terry Donahue Pavilion: long multi-level glazed press/suite block along the west rim",
+  "north-end video board on legs above the rim",
+  "red seat sections on the sidelines, grey benches in the ends"
+ ],
+ "notFound": [
+  "published row rise / field depth below grade",
+  "exact pavilion length and floor heights",
+  "exact tunnel count and positions (HABS captions number tunnels up to 27, e.g. tunnel 27 on the west side; 28 assumed and spaced evenly)",
+  "current end-zone painting (left plain)",
+  "whether a second (south) video board exists today (not modelled)"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/rose_bowl/rb_00.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:2018.06.17_Over_the_Rose_Bowl,_Pasadena,_CA_USA_0039_(42855669451)_(cropped).jpg",
+   "licence": "CC BY-SA 2.0",
+   "author": "Ted Eytan",
+   "whatItShows": "2018 aerial from the south: sign, colonnade, bowl, seat colours, pavilion, north video board"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_01.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:2018.06.17_Over_the_Rose_Bowl,_Pasadena,_CA_USA_0046_(42855686701).jpg",
+   "licence": "CC BY-SA 2.0",
+   "author": "Ted Eytan",
+   "whatItShows": "2018 aerial from the south-west: pavilion massing, seat colours, south plaza, north video board"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_02.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_AERIAL_OVERALL_SITE_VIEW,_FACING_NORTH._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-16.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS aerial from the south: setting in the Arroyo Seco, overall ellipse"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_03.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_GRANDSTAND_AND_TUNNELS_12-8_VIEW,_FACING_SOUTHEAST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-19.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: east stand, tunnels 12-8 portals"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_04.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_NORTH_SCOREBOARD_DETAIL_VIEW,_FACING_NORTHEAST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-17.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: old north scoreboard"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_05.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_OVERALL_GRANDSTAND_AND_FIELD_VIEW,_FACING_EAST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-15.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: bowl and field facing east (tunnel portals on the cross-aisle)"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_06.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_OVERALL_GRANDSTAND_AND_FIELD_VIEW,_FACING_NORTH._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-13.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: bowl and field facing north from the south rim"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_07.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_OVERALL_GRANDSTAND_AND_FIELD_VIEW,_FACING_WEST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-14.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: bowl facing west (old press box, portals)"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_08.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_OVERALL_SOUTH_APPROACH_VIEW,_FACING_NORTHWEST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-10.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: south approach"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_09.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_PRESS_BOX_AND_GRANDSTAND_VIEW,_FACING_SOUTHWEST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-12.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: press box and grandstand"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_10.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_SOUTH_SCOREBOARD_AND_TUNNEL_25_VIEW,_FACING_SOUTH._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-23.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: tunnel 25 portal well (white cheek walls, rails) and old south scoreboard"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_11.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_SOUTH_SIDE_AND_SIGN_MAIN_ENTRY_VIEW,_FACING_NORTH._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-9.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: south main entry, sign with rose and script name, colonnade, Court of Champions wall"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_12.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_SOUTH_SIDE_SIGN_AND_MAIN_ENTRY_VIEW,_FACING_NORTHEAST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-1.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: south entry oblique: column ring, raking beams and soffit"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_13.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_SOUTH_SIDE_VIEW_FROM_EAST_BRIDGE,_FACING_NORTHWEST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-3.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: south side from the east bridge: columns, beams"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_14.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_TUNNEL_1_ENTRY_VIEW,_FACING_NORTHWEST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-130.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: tunnel 1 corridor through the concourse, board-formed inner wall, rock embankment"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_15.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_WEST_SIDE_OVERALL_VIEW,_FACING_NORTHEAST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-48.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: west side exterior, column ring and fascia"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_16.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:EXTERIOR_WEST_TUNNEL_AND_GRANDSTAND_VIEW,_FACING_SOUTHWEST._-_Rose_Bowl_Stadium,_1001_Rose_Bowl_Drive,_Pasadena,_Los_Angeles_County,_CA_HABS_CAL,19-PASA,14-25.tif",
+   "licence": "Public domain",
+   "author": "Positive Image Photographic Services",
+   "whatItShows": "1996 HABS: east tunnel at field level, lower bowl, field wall pads"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_17.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Rose_Bowl_Stadium_in_Pasadena_from_Flickr_182952103.jpg",
+   "licence": "CC BY 2.0",
+   "author": "Flickr user  Xurble",
+   "whatItShows": "2006 photo: south sign close-up (green script letters with gold neon outline, red rose)"
+  },
+  {
+   "file": "data/raw/arch/rose_bowl/rb_18.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Rose_Bowl_Stadium_satellite_view.png",
+   "licence": "Public domain",
+   "author": "NASA",
+   "whatItShows": "NASA satellite view"
+  }
+ ],
+ "criticReview": [
+  {
+   "date": "2026-12-01",
+   "changes": [
+    "sign panel re-proportioned to the 2006 photo (was ~10 m tall with letters in its lower half)",
+    "rose re-laid out as bloom + bud + long stem above the gap between the words",
+    "columns shortened to ~10.8 m with a ring girder and exposed radial brackets up to the fascia (were 13 m, running straight into the fascia)",
+    "maroon seating extended into the corners; seat red darkened toward maroon",
+    "field lowered to give a ~1.8 m padded field wall; midfield emblem no longer on a white disc",
+    "sign moved proud of the fascia (the fascia cornice line was cutting across it)",
+    "walk height field resampled at 1 m with a tighter fit (seams that blocked climbing dropped from ~2 % to ~0.3 % of uphill steps)"
+   ]
+  }
+ ]
+}
