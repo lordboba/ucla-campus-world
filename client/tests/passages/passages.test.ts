@@ -50,7 +50,7 @@ describe('published passages applied to ucla', () => {
   });
   it('portal frames at mouths and lights inside for a building passage; none for a landmark-modelled building', () => {
     const byId = new Map(zone.buildings.map((b) => [b.id, b]));
-    const p = file.passages.find((x) => x.id === 'way/1065595804')!;         // Boelter Hall's passage (generic extrusion)
+    const p = file.passages.find((x) => x.kind === 'passage' && !x.modelled && x.mouths.length > 0)!;   // any passage through a generic extrusion
     const s = new GeomBuilder(), l = new GeomBuilder();
     addPassage(s, l, p, byId, () => 0, () => 0);
     expect(s.triangles).toBeGreaterThan(0);
