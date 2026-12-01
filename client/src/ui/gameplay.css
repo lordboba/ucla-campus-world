@@ -188,3 +188,5 @@
 }
 /* one transient message at a time: a toast that arrives while a tip is up takes its place for a moment */
 #ui:has(.toasts .toast) .ucw-tip { visibility: hidden; }
+/* NPC chatter subtitles (client/src/life, .life-bubbles) are not drawn over an open panel, map or modal */
+#ui.panel-open .life-bubbles, body:has(#ui.panel-open) .life-bubbles { visibility: hidden !important; }

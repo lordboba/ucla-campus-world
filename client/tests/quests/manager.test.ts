@@ -3,7 +3,7 @@ import { currentObjective, getQuestDef, createHideSeekState, createTagState, gen
 import type { QuestId, QuestPlan, S2CQuest } from '../../../shared/quests.ts';
 import { makeFixtureQuestData } from '../../src/quests/fixture.ts';
 import { UNDO_MS } from '../../src/quests/manager.ts';
-import { buildBoard, hudModel, trackerModel } from '../../src/quests/models.ts';
+import { buildBoard, hudModel, timedTravelRefusal, trackerModel } from '../../src/quests/models.ts';
 import { loadWorld } from '../quests-core/helpers.ts';
 import { makeRig, playSolo } from './helpers.ts';
 import { connectQuestEvents } from '../../src/quests/events.ts';
@@ -575,3 +575,20 @@ function makeBus(): { on(type: string, fn: (p: unknown) => void): () => void; em
     emit(type, p) { for (const fn of [...(map.get(type) ?? [])]) fn(p); },
   };
 }
+
+// regression (fun review r1): the map teleport stayed enabled during Class Rush (and bus rides during any timed run)
+describe('timed runs refuse map teleports and bus rides', () => {
+  it('refuses during a Class Rush round being raced and a started Hoop Dash; free roam and untimed quests travel freely', () => {
+    const off = { joined: false, phase: 'idle', claimed: false };
+    expect(timedTravelRefusal('teleport', off, null)).toBeNull();
+    expect(timedTravelRefusal('teleport', { joined: true, phase: 'active', claimed: false }, null)).toMatch(/Map teleports are off during a Class Rush round/);
+    expect(timedTravelRefusal('bus', { joined: true, phase: 'active', claimed: false }, null)).toMatch(/Bus rides are off/);
+    expect(timedTravelRefusal('teleport', { joined: true, phase: 'active', claimed: true }, null)).toBeNull();     // already in the room
+    expect(timedTravelRefusal('teleport', { joined: true, phase: 'intermission', claimed: false }, null)).toBeNull();
+    const rig = makeRig(makeFixtureQuestData());
+    expect(rig.manager.start('swing-trials', 3).ok).toBe(true);
+    const waiting = rig.manager.getState().solo!;
+    expect(timedTravelRefusal('teleport', off, waiting)).toBeNull();                                               // getting to the start ring is free
+    expect(timedTravelRefusal('bus', off, { ...waiting, progress: { ...waiting.progress, checkpoint: 1, trialStartedAt: 5 } })).toMatch(/Hoop Dash clock/);
+  });
+});

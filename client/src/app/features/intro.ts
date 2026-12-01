@@ -313,7 +313,7 @@ export function register(ctx: AppContext): void {
     paused, panels: [...panels], anchorMark: mark.hidden ? null : { off: mark.classList.contains('off'), transform: mark.style.transform }, traversal: hasTraversal(), chipVisible: visible('.ucw-intro-chip'), chipTitle: game.ui.root.querySelector('.ucw-intro-title')?.textContent ?? null,
     chipHint: game.ui.root.querySelector('.ucw-intro-hint')?.textContent ?? null, glyphs: [...game.ui.root.querySelectorAll('.ucw-intro-glyphs > *')].map((e) => e.textContent || e.getAttribute('class') || ''),
     cardVisible: visible('.ucw-next'), cardHeld, suggestions: suggestions.map((x) => ({ id: x.id, title: x.title })), lastSuggestion,
-    beacon: beacon ? { x: beacon.object.position.x, y: beacon.object.position.y + 26, z: beacon.object.position.z } : null,
+    beacon: beacon && beaconPos ? { ...beaconPos } : null,
     mapPulse: !!document.querySelector('.ucw-map-pulse'), spawnShot: lastShot, camera: { yaw: game.player.camYaw, pitch: game.player.camPitch },
     waypoint: s.waypoint, inputEnabled: game.input.enabled,
   });

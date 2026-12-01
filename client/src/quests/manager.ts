@@ -165,7 +165,7 @@ const TICK_MS = 1000;
 const POSITION_MS = 250;
 const SOLO_GENERATED: readonly QuestId[] = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-move-in', 'swing-trials', 'landmark-tour', 'tunnel-survey'];
 
-export interface PlayerPosition { zone: ZoneId; x: number; z: number; /** metres above local ground */ agl?: number }
+export interface PlayerPosition { zone: ZoneId; x: number; z: number; /** metres above local ground */ agl?: number; /** simulation clock, ms (sum of the frame steps): time trials are measured on it */ sim?: number }
 
 /**
  * Wraps the injected host so that a throwing hook (a bug in the game's toast / waypoint / avatar code) is
@@ -251,11 +251,14 @@ export class QuestManager {
     this.equipped = save.equipped;
     this.records = save.records;
     this.trackerMinimized = save.trackerMinimized;
-    this.rush.optedIn = save.rushOptIn;
-    // A persisted run whose whole-run clock ran out while the game was closed is dropped silently (no nagging toast).
-    const now = this.clock();
-    if (save.active && !(save.active.deadline !== undefined && now >= save.active.deadline)) this.solo = save.active;
-    else if (save.active) this.saveDirty = true;
+    // Free roam is the default after a (re)load: the Class Rush opt-in is per session, and a run that was on a clock
+    // (whole-run deadline, a timed objective, a started time trial) goes back to "available" instead of having its
+    // clock run while the game was closed. Untimed runs resume where they were.
+    if (save.rushOptIn) this.saveDirty = true;
+    const a = save.active, cur = a ? a.objectives[a.index] : undefined;
+    const timed = !!a && (a.deadline !== undefined || cur?.timeLimitMs !== undefined || (cur?.kind === 'time-trial' && a.progress.trialStartedAt > 0));
+    if (a && !timed) this.solo = a;
+    else if (a) this.saveDirty = true;
     this.state = this.snapshot();
     if (opts.data) this.setData(opts.data);
     this.begin();
@@ -521,6 +524,7 @@ export class QuestManager {
       const ev = this.posEvent;
       ev.zone = pos!.zone; ev.pos[0] = pos!.x; ev.pos[1] = pos!.z;
       if (pos!.agl !== undefined && Number.isFinite(pos!.agl)) ev.agl = pos!.agl; else delete ev.agl;
+      if (pos!.sim !== undefined && Number.isFinite(pos!.sim)) ev.sim = pos!.sim; else delete ev.sim;
       this.step('solo', ev, now); this.step('activity', ev, now); this.step('rush', ev, now);
     }
     if (tick) {

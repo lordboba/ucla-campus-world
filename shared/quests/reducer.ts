@@ -113,7 +113,10 @@ export function waypointFor(instance: QuestInstance): QuestPlace | null {
       return next !== undefined ? obj.places[next] ?? null : null;
     }
     case 'collect-stamp': case 'enter-zone': case 'kick-field-goal': return obj.place ?? null;
-    case 'tag-player': case 'hide-seek-role': return null;
+    case 'tag-player': return null;
+    // the round started before this player got to the building (the gather step was skipped, not done): keep pointing
+    // at it (fun review r1: the hider had no waypoint). Once inside, the guide is free for whatever else is running.
+    case 'hide-seek-role': return instance.skippedCount > 0 ? obj.place ?? null : null;
     default: return obj.place;
   }
 }
@@ -312,8 +315,10 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
       const hit = (ev.t === 'checkpoint' && ev.index === p.checkpoint)
         || nearPlace({ zone: obj.zone, pos: c.pos, y: c.y, radius: c.radius, label: '' }, ev);
       if (!hit) return;
+      const sim = ev.t === 'reached-point' && ev.sim !== undefined && Number.isFinite(ev.sim) ? ev.sim : undefined;
       if (p.checkpoint === 0) {
         p.trialStartedAt = now;
+        if (sim !== undefined) p.trialSimStart = sim; else delete p.trialSimStart;
         fx.push({ t: 'toast', text: 'Go!', tone: 'good' });
       }
       p.checkpoint += 1;
@@ -321,7 +326,8 @@ function handleObjective(inst: QuestInstance, obj: QuestObjective, ev: QuestEven
         fx.push({ t: 'waypoint', place: waypointFor(inst) });
         return;
       }
-      const ms = Math.max(0, now - p.trialStartedAt);
+      // simulation time when both ends of the run have it (same clock as the activity's RunTimer); wall clock otherwise
+      const ms = Math.round(sim !== undefined && p.trialSimStart !== undefined && sim >= p.trialSimStart ? sim - p.trialSimStart : Math.max(0, now - p.trialStartedAt));
       const medal = medalFor(ms, obj.medals);
       inst.medal = medal;
       inst.resultMs = ms;

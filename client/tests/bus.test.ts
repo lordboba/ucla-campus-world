@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Polyline, Zone } from '../../shared/types.ts';
-import { KERB_OFFSET, buildBusPath, nearestRoadPoint, samplePath } from '../src/bus/path.ts';
+import { buildBusPath, kerbOffsetFor, nearestRoadPoint, samplePath } from '../src/bus/path.ts';
 import { BUS_TIMES, BusSchedule } from '../src/bus/schedule.ts';
 
 const road = (points: [number, number][], kind = 'tertiary', id = 'r'): Polyline => ({ id, kind, width: 7, points });
@@ -62,7 +62,7 @@ describe('bus path', () => {
     for (const pts of [[[-200, 10], [200, 10]], [[200, 10], [-200, 10]], [[-200, -10], [200, -10]], [[5, -200], [5, 200]]] as [number, number][][]) {
       const path = buildBusPath([0, 0], [road(pts)], 60, 70);
       const at = samplePath(path, path.stopS), ahead = samplePath(path, path.stopS + 1);
-      expect(Math.hypot(at.x, at.z)).toBeCloseTo(KERB_OFFSET, 3);
+      expect(Math.hypot(at.x, at.z)).toBeCloseTo(kerbOffsetFor(nearestRoadPoint([0, 0], [road(pts)])!.dist), 3);
       const dx = ahead.x - at.x, dz = ahead.z - at.z;
       // right of heading (dx, dz) is (-dz, dx); the stop (origin) must be on that side
       expect(-dz * -at.x + dx * -at.z).toBeGreaterThan(0);
@@ -78,13 +78,13 @@ describe('bus path', () => {
     const none = buildBusPath([10, 10], [], 60, 70);
     expect(none.total).toBeGreaterThan(50);
     const p = samplePath(none, none.stopS);
-    expect(Math.hypot(p.x - 10, p.z - 10)).toBeCloseTo(KERB_OFFSET, 3);
+    expect(Math.hypot(p.x - 10, p.z - 10)).toBeCloseTo(kerbOffsetFor(undefined), 3);
   });
   it('far road: straight run on the road side of the stop, parallel to the road', () => {
     const path = buildBusPath([0, 0], [road([[-100, -80], [100, -80]])], 60, 70);
     const at = samplePath(path, path.stopS), ahead = samplePath(path, path.stopS + 5);
     expect(at.x).toBeCloseTo(0, 6);
-    expect(at.z).toBeCloseTo(-KERB_OFFSET, 6);       // towards the road (north)
+    expect(at.z).toBeCloseTo(-kerbOffsetFor(80), 6); // towards the road (north)
     expect(ahead.z).toBeCloseTo(at.z, 6);            // parallel to it
     expect(ahead.x).toBeGreaterThan(at.x);           // heading east keeps the stop (to the south) on the right
     expect(path.toRoad[1]).toBeCloseTo(-1, 6);
@@ -111,7 +111,7 @@ describe('bus path', () => {
       for (const stop of zone.busStops) {
         const path = buildBusPath(stop.pos, zone.roads, 60, 70);
         const at = samplePath(path, path.stopS);
-        expect(Math.hypot(at.x - stop.pos[0], at.z - stop.pos[1])).toBeCloseTo(KERB_OFFSET, 2);
+        expect(Math.hypot(at.x - stop.pos[0], at.z - stop.pos[1])).toBeCloseTo(kerbOffsetFor(nearestRoadPoint(stop.pos, zone.roads)?.dist), 2);
         expect(path.stopS).toBeGreaterThanOrEqual(29.9);
         expect(path.total - path.stopS).toBeGreaterThanOrEqual(29.9);
       }

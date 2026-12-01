@@ -151,10 +151,10 @@ describe('time trial with the traversal feature', () => {
     const o = plan.objectives[0]!, f = foot.objectives[0]!;
     if (o.kind !== 'time-trial' || f.kind !== 'time-trial') throw new Error('not a time trial');
     expect(o.checkpoints.map((c) => c.pos)).toEqual(f.checkpoints.map((c) => c.pos)); // the same open-ground spots as the foot course
-    expect(o.checkpoints.every((c) => c.y === SWING_RING.y && c.radius === SWING_RING.radius && c.y <= c.radius)).toBe(true);
+    expect(o.checkpoints.every((c) => c.y === SWING_RING.y && c.radius === SWING_RING.radius && c.y > c.radius && c.y - c.radius <= 1.05)).toBe(true); // off the ground (no running under), within a running jump
     expect(o.label).not.toMatch(/on foot/);
     const speed = (ms: number): number => o.distance / (ms / 1000);
-    expect(speed(o.medals.goldMs)).toBeGreaterThan(8.4);                      // beyond a sprint (10.5 m/s with detours)
+    expect(speed(o.medals.goldMs)).toBeGreaterThan(10.5);                     // regression (fun r1): gold is beyond a flat-out sprint (10.5 m/s) — it needs swinging
     expect(speed(o.medals.goldMs)).toBeLessThan(SWING_MEDAL_SPEEDS.gold);     // ... but under the measured free-swing pace
     expect(o.medals.goldMs).toBeLessThan(o.medals.silverMs);
     expect(o.medals.silverMs).toBeLessThan(o.medals.bronzeMs);

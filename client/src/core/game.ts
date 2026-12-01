@@ -68,6 +68,8 @@ export class Game implements UiHost {
   private zones = new Map<ZoneId, { zone: Zone; fixture: boolean; terrain: TerrainSource }>();
   /** Leave whatever interior the player is in (main.ts wires the interior system); true when now outdoors. */
   leaveInterior: (() => boolean) | null = null;
+  /** Set by a feature (group B, fun-fix r1): a reason why a map teleport / bus ride is refused right now (a timed run is on), else null. */
+  travelGuard: ((how: 'teleport' | 'bus') => string | null) | null = null;
   private blocks = new Set<string>();
   private systems: FrameSystem[] = [];
   private classroomCount = 0;
@@ -318,6 +320,8 @@ export class Game implements UiHost {
    * and where that is not possible (tunnels, a bus ride) nothing moves and a hint says why.
    */
   teleportTo(x: number, z: number, face?: { x: number; z: number }): void {
+    const refused = this.travelGuard?.('teleport');
+    if (refused) { this.bus.emit('ui:toast', { text: refused, ms: 3600 }); return; }
     if (this.state.interior || this.state.room || !(this.scenes.current instanceof ExteriorScene)) {
       const out = this.leaveInterior?.() === true && this.scenes.current instanceof ExteriorScene && !this.state.interior;
       if (!out) { this.bus.emit('ui:toast', { text: 'Teleporting works outdoors only — leave this place first', ms: 2600 }); return; }
@@ -348,6 +352,8 @@ export class Game implements UiHost {
     this.refreshInput();
     // hook for the audio feature (panel open / close sounds): every modal panel goes through here
     if (was !== blocked) this.bus.emit('ui:panel', { reason, open: blocked });
+    // one class for "a panel / menu / modal is up": ambient DOM layers (NPC chatter bubbles) hide behind it with CSS
+    this.ui?.root.classList.toggle('panel-open', this.blocks.size > 0);
   }
 
   interact(): void { this.interactions.trigger(); }

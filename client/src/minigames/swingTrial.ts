@@ -53,6 +53,9 @@ class SwingTrialMinigame extends BaseMinigame {
   private ghostPassed = false;
   private started = false;
   private readonly camPos = new THREE.Vector3();
+  /** Real game: a tall light beam through the NEXT ring, so the start (and every next ring) reads from far away. */
+  private readonly beam: THREE.Mesh | null = null;
+  private beamAt = -2;
 
   constructor(opts: SwingTrialOptions) {
     super('swing-trial', opts);
@@ -95,7 +98,12 @@ class SwingTrialMinigame extends BaseMinigame {
       this.group.add(this.runner);
       this.ui.button('BOOST', 'Space', null, { primary: true, hold: { down: () => { this.boost = true; }, up: () => { this.boost = false; } } });
       this.ui.hint('Steer with A / D or a drag  ·  W / S climb and dive  ·  fly through every ring');
-    } else this.ui.hint('Swing through every ring in order');
+    } else {
+      const geo = this.own(new THREE.CylinderGeometry(1.1, 1.1, 180, 10, 1, true));
+      this.beam = this.mesh(geo, this.basic(0xffd100, { transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      this.beam.name = 'trial-next-beam';
+      this.ui.hint('Swing through every ring in order — the gold beam marks the next one  ·  G restarts at ring 1');
+    }
     this.refreshHud();
   }
 
@@ -235,7 +243,9 @@ class SwingTrialMinigame extends BaseMinigame {
   private refreshHud(): void {
     const ui = this.ui, t = this.timer;
     ui.left(formatRunTime(t.elapsed(this.clock)), 'Time');
-    ui.center(`${Math.min(t.next + 1, this.course.checkpoints.length)} / ${this.course.checkpoints.length}`, t.started ? 'Next ring' : 'Fly through the start ring');
+    const nx = this.course.checkpoints[Math.min(t.next, this.course.checkpoints.length - 1)]!;
+    const far = this.standIn ? '' : ` · ${Math.round(Math.hypot(nx.pos[0] - this.frame.pos[0], nx.pos[1] - this.frame.pos[1], nx.pos[2] - this.frame.pos[2]))} m`;
+    ui.center(`${Math.min(t.next + 1, this.course.checkpoints.length)} / ${this.course.checkpoints.length}`, (t.started ? 'Next ring' : this.standIn ? 'Fly through the start ring' : 'Start ring') + far);
     const best = this.race ? this.race.ms : this.store.get(this.course.id)?.ms ?? null;
     ui.right(best !== null ? formatRunTime(best) : formatRunTime(this.course.medals.goldMs), this.race ? this.race.label : best !== null ? 'Your best' : 'Gold time');
     ui.status(this.lastSplit, this.splitTone);
@@ -251,6 +261,12 @@ class SwingTrialMinigame extends BaseMinigame {
       if (i === next) { const s = this.course.checkpoints[i]!.radius * (1 + Math.sin(this.clock * 0.006) * 0.04); r.scale.setScalar(s); }
     }
     this.particles.update(dt);
+    if (this.beam && this.beamAt !== next) {
+      this.beamAt = next;
+      const c = this.course.checkpoints[next];
+      this.beam.visible = !!c && !this.timer.finished;
+      if (c) this.beam.position.set(c.pos[0], c.pos[1] + 50, c.pos[2]);
+    }
     if (!this.standIn || !this.runner) return;
     const g = this.glider;
     this.runner.position.set(g.pos[0], g.pos[1], g.pos[2]);
@@ -268,7 +284,7 @@ class SwingTrialMinigame extends BaseMinigame {
 
   debug(): Record<string, unknown> {
     const t = this.timer;
-    return { next: t.next, started: t.started, finished: t.finished, elapsed: Math.round(t.elapsed(this.clock)), splits: t.splits.slice(), race: this.race ? { source: this.race.source, label: this.race.label, ms: this.race.ms } : null, pos: [...this.frame.pos], ghostSamples: this.recorder.count, done: this.result !== null };
+    return { beam: this.beam ? { visible: this.beam.visible, at: this.beam.position.toArray() } : null, next: t.next, started: t.started, finished: t.finished, elapsed: Math.round(t.elapsed(this.clock)), splits: t.splits.slice(), race: this.race ? { source: this.race.source, label: this.race.label, ms: this.race.ms } : null, pos: [...this.frame.pos], ghostSamples: this.recorder.count, done: this.result !== null };
   }
 
   override dispose(): void { this.ghost?.dispose(); super.dispose(); }

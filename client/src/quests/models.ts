@@ -260,3 +260,17 @@ export function wardrobeModel(s: Pick<QuestManagerState, 'rewards' | 'equipped'>
   });
   return { sections, owned: sections.reduce((n, x) => n + x.ownedCount, 0), total: catalogue.length };
 }
+
+// ---------------------------------------------------------------- timed runs: no shortcuts (pure)
+/**
+ * Why a map teleport / bus ride is refused right now, or null when it is fine: a Class Rush round the player is
+ * racing (joined, round active, room not reached yet) or a Hoop Dash whose clock has started. Everything else —
+ * free roam, untimed quests, quests that include a bus leg — travels as usual.
+ */
+export function timedTravelRefusal(how: 'teleport' | 'bus', rush: { joined: boolean; phase: string; claimed: boolean }, solo: QuestInstance | null): string | null {
+  const what = how === 'bus' ? 'Bus rides' : 'Map teleports';
+  if (rush.joined && rush.phase === 'active' && !rush.claimed) return `${what} are off during a Class Rush round — get there on foot or by swinging (press R to leave Class Rush).`;
+  const obj = solo && solo.status === 'active' ? solo.objectives[solo.index] : undefined;
+  if (solo && obj?.kind === 'time-trial' && solo.progress.trialStartedAt > 0) return `${what} are off while the Hoop Dash clock is running — finish the hoops or drop the run first.`;
+  return null;
+}

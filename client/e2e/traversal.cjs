@@ -88,7 +88,7 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
         }, seed));
       }
       info.trials = res;
-      check('trial: the quest uses the traversal hoops (8 m up, reach the ground) when the service exists', res.every((r) => r.ringY && r.ringY.every((y) => y === 8) && r.radius === 8) && await T(p, () => window.__game.quests.state().traversal), res.map((r) => r.ringY));
+      check('trial: the quest uses the traversal hoops (10 m up, radius 9: 1 m clear of the ground) when the service exists', res.every((r) => r.ringY && r.ringY.every((y) => y === 10) && r.radius === 9) && await T(p, () => window.__game.quests.state().traversal), res.map((r) => r.ringY));
       check('trial: the bot finishes most courses', res.filter((r) => r.fly && r.fly.ok).length >= 3, res.map((r) => r.fly));
       await T(p, () => { if (window.__game.quests.state().solo) window.__game.quests.abandon(); });
     }

@@ -218,9 +218,14 @@ export function createAccessory(rewardId: string, color?: string): QuestProp {
  * chained swings at ~85 - 90 % of the free-swing pace, silver is about a flawless sprint, bronze a relaxed run —
  * a course can always be finished without swinging, because the hoops reach down to the ground.
  */
-export const SWING_MEDAL_SPEEDS = { gold: 11, silver: 8.5, bronze: 5 } as const;
-/** Height of a hoop's centre above the ground and its radius (m): swung through in the air, reachable from the ground. */
-export const SWING_RING = { y: 8, radius: 8 } as const;
+// Fun review r1 retune: with gold at 11 m/s a plain sprint (10.5 m/s) all but took gold, and hoops that reached the
+// ground rewarded running low. Gold now sits above the free-swing bot average (so it needs chained swings — a player
+// reaches the 38 m/s cap within 2 - 3 swings), silver is a flawless sprint with a jump through every hoop, bronze a jog.
+export const SWING_MEDAL_SPEEDS = { gold: 13.5, silver: 10, bronze: 5.5 } as const;
+/** Height of a hoop's centre above the ground and its radius (m): swung through in the air. */
+// The hoop's lowest point is 1 m above the ground: running flat underneath no longer counts, the natural line is in
+// the air; a running jump (apex ~1.07 m) still clips it, so a course can be finished where there is nothing to swing from.
+export const SWING_RING = { y: 10, radius: 9 } as const;
 
 /**
  * The Swing Time Trials WITH the traversal feature: the generator's rings sit 6 m above the tallest roof under

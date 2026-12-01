@@ -70,6 +70,10 @@ export function portalSpot(x1: number, index: number, count: number): { x: numbe
 
 const WALL_T = 0.2;
 const ALCOVE = { x0: 1.0, x1: 3.8, depth: 3.2 };
+/** Prompt spots of the stair flights: [x of "up", x of "down", radius]. Two flights never overlap; one takes the whole mouth. */
+export function stairSpots(hasUp: boolean, hasDown: boolean, midX = (ALCOVE.x0 + ALCOVE.x1) / 2): [number, number, number] {
+  return hasUp && hasDown ? [midX - 1.05, midX + 1.05, 1.0] : [midX, midX, 1.5];
+}
 const C = {
   floor: '#b9b4a6', lobbyFloor: '#cfc7b3', wall: '#ece6d8', wallLow: '#b7ad98', ceiling: '#f3f1ea', door: '#7a5230', doorGeneric: '#8b8f96',
   frame: '#3b2a1c', exit: '#2f7d46', steel: '#a9b0b8', step: '#8e8a80', dark: '#2a2f36', gold: '#ffd100', blue: '#2774ae',
@@ -128,13 +132,17 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
     const m = signMesh(signTexture([{ text, size: 44, color: '#ffffff', wrap: false, align: 'center' }], { width: 256, height: 80, background: color, vcenter: true }), 1.15, 0.36);
     m.position.set(x, y0 + 2.55, az0 + 0.02); group.add(m);
   };
+  // One clear prompt per flight (fun review r1: the two circles overlapped, so 1 m from "Stairs down" the prompt read
+  // "Stairs up", and neither reached the corridor). With both flights the spots sit either side of the railing and
+  // do not overlap; a single flight takes the whole alcove mouth. Both reach about a metre into the corridor.
+  const [upX, downX, stairR] = stairSpots(hasUp, hasDown, midX);
   if (hasUp) {
     stairSign(`▲ ${floorOf(plan, fp.floor + 1)!.label}`, (ALCOVE.x0 + midX) / 2, C.blue);
-    spots.push({ kind: 'stairs-up', x: (ALCOVE.x0 + midX) / 2, z: -hw - 0.45, radius: 1.0, prompt: `Stairs up to ${floorOf(plan, fp.floor + 1)!.label}` });
+    spots.push({ kind: 'stairs-up', x: upX, z: -hw - 0.1, radius: stairR, prompt: `Stairs — up to ${floorOf(plan, fp.floor + 1)!.label}` });
   }
   if (hasDown) {
     stairSign(`▼ ${floorOf(plan, fp.floor - 1)!.label}`, (midX + ALCOVE.x1) / 2, '#4a4f57');
-    spots.push({ kind: 'stairs-down', x: (midX + ALCOVE.x1) / 2, z: -hw - 0.45, radius: 1.0, prompt: `Stairs down to ${floorOf(plan, fp.floor - 1)!.label}` });
+    spots.push({ kind: 'stairs-down', x: downX, z: -hw - 0.1, radius: stairR, prompt: `Stairs — down to ${floorOf(plan, fp.floor - 1)!.label}` });
   }
 
   // ---- elevator (south wall) ----

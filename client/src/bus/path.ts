@@ -5,6 +5,13 @@
 import type { Polyline, XZ } from '../../../shared/types.ts';
 
 export const KERB_OFFSET = 3.0;
+/**
+ * Stops that are not at a kerb (the stadium gate stops stand 9 - 25 m from the nearest road, on a plaza): the bus
+ * halts further out, so it does not park on top of the sign and whoever waits next to it (fun review r1).
+ */
+export const PLAZA_KERB_OFFSET = 5.5, PLAZA_ROAD_DIST = 7.5;
+/** How far from `stop` the bus halts, given the distance to the nearest road (undefined: no road at all). */
+export function kerbOffsetFor(roadDist: number | undefined): number { return roadDist === undefined || roadDist >= PLAZA_ROAD_DIST ? PLAZA_KERB_OFFSET : KERB_OFFSET; }
 
 export interface RoadHit { road: Polyline; /** point index: the hit lies between points[index-1] and points[index] */ index: number; q: XZ; dist: number; tx: number; tz: number; }
 
@@ -72,6 +79,7 @@ function walk(pts: readonly XZ[], start: XZ, from: number, step: 1 | -1, want: n
 
 export function buildBusPath(stop: XZ, roads: readonly Polyline[], approach = 70, depart = 70, maxRoadDist = 45): BusPath {
   const hit = nearestRoadPoint(stop, roads);
+  const KERB = kerbOffsetFor(hit?.dist);
   let q: XZ, tx: number, tz: number, pts: readonly XZ[], index: number;
   if (hit && hit.dist <= maxRoadDist) { q = hit.q; tx = hit.tx; tz = hit.tz; pts = hit.road.points; index = hit.index; }
   else {
@@ -79,7 +87,7 @@ export function buildBusPath(stop: XZ, roads: readonly Polyline[], approach = 70
     // nearest road, parallel to it, so the bus stays in front of the shelter (which faces that road).
     let ux = 0, uz = 1; tx = 1; tz = 0;
     if (hit && hit.dist > 1e-6) { ux = (hit.q[0] - stop[0]) / hit.dist; uz = (hit.q[1] - stop[1]) / hit.dist; tx = hit.tx; tz = hit.tz; }
-    q = [stop[0] + ux * KERB_OFFSET, stop[1] + uz * KERB_OFFSET];
+    q = [stop[0] + ux * KERB, stop[1] + uz * KERB];
     pts = [[q[0] - tx, q[1] - tz], [q[0] + tx, q[1] + tz]]; index = 1;
   }
   // unit vector stop -> road
@@ -90,7 +98,7 @@ export function buildBusPath(stop: XZ, roads: readonly Polyline[], approach = 70
   if (nl > 0.3) { nx /= nl; nz /= nl; if (-tz * -nx + tx * -nz < 0) dir = -1; }
   else { nx = tz; nz = -tx; } // stop mapped on the centre line: put the bus on the left of +T
   const dx = tx * dir, dz = tz * dir;
-  const ox = stop[0] + nx * KERB_OFFSET - q[0], oz = stop[1] + nz * KERB_OFFSET - q[1];
+  const ox = stop[0] + nx * KERB - q[0], oz = stop[1] + nz * KERB - q[1];
   const before = walk(pts, q, dir === 1 ? index - 1 : index, dir === 1 ? -1 : 1, approach, Math.min(approach, 30), [-dx, -dz]);
   const after = walk(pts, q, dir === 1 ? index : index - 1, dir, depart, Math.min(depart, 30), [dx, dz]);
   const points: XZ[] = [...before.reverse(), q, ...after].map((p) => [p[0] + ox, p[1] + oz] as XZ);

@@ -136,9 +136,11 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('map: the Map button pulses', s.mapPulse === true && /Open the map/.test(s.chipTitle), s);
     await shot(p, 'intro-06-map');
     await p.keyboard.press('KeyM');
-    await waitFor(async () => (await is(p)).phase === 'card', 8000);
+    await waitFor(async () => (await is(p)).outcomes.map === 'success', 8000);
+    await sleep(2500);
     s = await is(p);
-    check('map: completed by opening the map; the card waits behind the open map', s.phase === 'card' && s.cardVisible === false && s.mapPulse === false, s);
+    // the intro is paused (hidden, timers stopped) while any panel is open: the card comes after the map is closed
+    check('map: completed by opening the map; the intro waits, hidden, behind the open map', s.outcomes.map === 'success' && s.paused === true && s.chipVisible === false && s.cardVisible === false && s.mapPulse === false, s);
     await p.keyboard.press('KeyM');
     check('"What next?" card appears once the map is closed', await waitFor(async () => (await is(p)).cardVisible === true, 6000), await is(p));
     s = await is(p);

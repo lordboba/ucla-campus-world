@@ -28,6 +28,8 @@ export function sameStorey(interior: string | null, ya: number, yb: number): boo
 
 /** World height (m) of a name tag at full size, and its height above the feet. */
 export const TAG_H = 0.42, TAG_Y = 2.25;
+/** Height of one plate (name + title line + gap) when plates of players on the same spot are stacked. */
+export const TAG_STACK = 0.78;
 
 /** Largest height (CSS px) a name tag may take on screen: small screens get a smaller cap (24 - 40 px). */
 export function tagCapPx(viewW: number, viewH: number): number {
@@ -134,8 +136,16 @@ export class RemotePlayers {
         const c = view.camera.position, g = r.avatar.group, ud = g.userData as { tagK?: number; tagLift?: number };
         const k = tagScale(Math.hypot(c.x - s.x, c.y - (s.y + TAG_Y), c.z - s.z), view.camera.fov, view.height, cap);
         ud.tagK = k;
+        // players standing on (nearly) the same spot: each plate (name + title) goes one step above the last
+        let stack = 0;
+        for (const o of this.remotes.values()) {
+          if (o === r) break;
+          if (o.avatar.group.visible && Math.hypot(o.avatar.group.position.x - s.x, o.avatar.group.position.z - s.z) < 1.2) stack++;
+        }
+        const raise = stack * TAG_STACK * k;
+        (ud as { tagRaise?: number }).tagRaise = raise;
         r.tag.sprite.scale.set(TAG_H * r.tag.aspect * k, TAG_H * k, 1);
-        r.tag.sprite.position.y = TAG_Y + (ud.tagLift ?? 0) * k;
+        r.tag.sprite.position.y = TAG_Y + (ud.tagLift ?? 0) * k + raise;
       }
     }
   }

@@ -22,6 +22,19 @@ export function nearestEntrance(b: Pick<Building, 'entrances' | 'centroid'>, x: 
   return best;
 }
 
+/**
+ * A building waypoint follows the walker round the building: when another entrance is at least `margin` metres
+ * nearer than the one the waypoint stands on, that one is returned (else null). The margin keeps the target from
+ * flipping back and forth half-way between two doors. (Fun review r1: the guide led to the door that was nearest
+ * when the waypoint was made — or the building's first one — which is often the far side by the time one arrives.)
+ */
+export function nearerDoor(b: Pick<Building, 'entrances' | 'centroid'>, w: { x: number; z: number }, x: number, z: number, margin = 12): XZ | null {
+  if (b.entrances.length < 2) return null;
+  const e = nearestEntrance(b, x, z);
+  if (e[0] === w.x && e[1] === w.z) return null;
+  return Math.hypot(e[0] - x, e[1] - z) + margin <= Math.hypot(w.x - x, w.z - z) ? e : null;
+}
+
 export function buildingWaypoint(b: Building, label: string, from: { x: number; z: number }, zone: ZoneId = 'ucla'): Waypoint {
   const e = nearestEntrance(b, from.x, from.z);
   return { x: e[0], z: e[1], label, zone, buildingId: b.id };
@@ -74,4 +87,49 @@ export function waypointReached(w: Waypoint, s: { zone: ZoneId; interior: string
 export function formatDistance(m: number): string {
   if (!Number.isFinite(m)) return '';
   return m >= 1000 ? `${(m / 1000).toFixed(1)} km` : `${Math.max(0, Math.round(m))} m`;
+}
+
+// ---------------------------------------------------------------- stadium bowls: in and out through a tunnel (pure)
+/** A gate tunnel of a stadium bowl: `a` = the inner end (at the field / cross-aisle), `b` = the mouth on the outside. */
+export interface BowlTunnel { a: XZ; b: XZ; open?: boolean }
+
+/** Is (x, z) inside the bowl? Judged against the tunnel whose direction from the centre (the origin) is closest. */
+export function insideBowl(tunnels: readonly BowlTunnel[], x: number, z: number): boolean {
+  const r = Math.hypot(x, z);
+  if (r < 1e-6) return true;
+  let best = -Infinity, rim = Infinity;
+  for (const t of tunnels) {
+    const rb = Math.hypot(t.b[0], t.b[1]);
+    const dot = (t.b[0] * x + t.b[1] * z) / (rb * r);
+    if (dot > best) { best = dot; rim = rb; }
+  }
+  return r < rim - 1;
+}
+
+/**
+ * Walking between the outside of a bowl and its inside is only possible through a gate tunnel, so a straight line
+ * to the target ends at a blank wall (fun review r1: the Rose Bowl quests). When the walker and the target are on
+ * different sides, this returns the tunnel end to walk to first (the open tunnel with the shortest way round);
+ * null when both are on the same side or there is no open tunnel.
+ */
+export function bowlVia(tunnels: readonly BowlTunnel[], target: { x: number; z: number }, x: number, z: number): { x: number; z: number; entering: boolean } | null {
+  if (tunnels.length === 0) return null;
+  const tin = insideBowl(tunnels, target.x, target.z), pin = insideBowl(tunnels, x, z);
+  if (tin === pin) return null;
+  let best: BowlTunnel | null = null, bd = Infinity;
+  for (const t of tunnels) {
+    if (t.open === false) continue;
+    const near = pin ? t.a : t.b, far = pin ? t.b : t.a;
+    const d = Math.hypot(near[0] - x, near[1] - z) + Math.hypot(far[0] - near[0], far[1] - near[1]) + Math.hypot(target.x - far[0], target.z - far[1]);
+    if (d < bd) { bd = d; best = t; }
+  }
+  if (!best) return null;
+  let p = pin ? best.a : best.b;
+  if (pin) {
+    // at the inner end or already in the tunnel: the next step is the mouth (the far end), not the spot one stands on
+    const ex = best.b[0] - best.a[0], ez = best.b[1] - best.a[1], l2 = ex * ex + ez * ez || 1;
+    const t = Math.max(0, Math.min(1, ((x - best.a[0]) * ex + (z - best.a[1]) * ez) / l2));
+    if (Math.hypot(best.a[0] + ex * t - x, best.a[1] + ez * t - z) < 4) p = best.b;
+  }
+  return { x: p[0], z: p[1], entering: !pin };
 }

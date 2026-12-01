@@ -114,7 +114,7 @@ export type QuestObjective =
     })
   | (ObjectiveBase & { kind: 'read-plaque'; landmarkId: string; place: QuestPlace; plaqueTitle: string; plaqueText?: string; factId?: string })
   | (ObjectiveBase & { kind: 'tag-player'; activity: 'bear-tag' })
-  | (ObjectiveBase & { kind: 'hide-seek-role'; activity: 'hide-seek'; buildingId: string })
+  | (ObjectiveBase & { kind: 'hide-seek-role'; activity: 'hide-seek'; buildingId: string; /** the round's building: the guide keeps pointing at it for every participant during the round */ place?: QuestPlace })
   | (ObjectiveBase & { kind: 'reach-seat-section'; sectionId: string; place: QuestPlace })
   | (ObjectiveBase & { kind: 'kick-field-goal'; kicks: KickSetup[]; needed: number; place?: QuestPlace })
   | (ObjectiveBase & { kind: 'time-trial'; checkpoints: TrialCheckpoint[]; zone: ZoneId; medals: MedalTimes; distance: number })
@@ -148,6 +148,8 @@ export interface ObjectiveProgress {
   hintsUnlocked: number;     // photo-identify
   checkpoint: number;        // time-trial: next checkpoint index
   trialStartedAt: number;    // time-trial: epoch ms when checkpoint 0 was crossed (0 = not yet)
+  /** time-trial: simulation clock (ms) at checkpoint 0, when the position events carry one. The result is measured on it, so a 2 fps and a 60 fps player get the same time for the same run (as in the Swing Time Trial activity). */
+  trialSimStart?: number;
   kicksTaken: number;        // kick-field-goal
   kicksGood: number;
   collected: string[];       // tunnel-stamps: stamp ids collected in this run
@@ -191,7 +193,7 @@ export type QuestEvent =
   | { t: 'entered-building'; buildingId: string }
   | { t: 'entered-room'; classroomId: string }
   | { t: 'entered-dorm-room'; dormId: string; room: string }
-  | { t: 'reached-point'; zone: ZoneId; pos: XZ; agl?: number }         // player position (agl = metres above ground)
+  | { t: 'reached-point'; zone: ZoneId; pos: XZ; agl?: number; sim?: number } // player position (agl = metres above ground; sim = simulation clock, ms: sum of the frame steps the player was moved by)
   | { t: 'reached-poi'; poiId: string }
   | { t: 'reached-section'; sectionId: string }
   | { t: 'checkpoint'; index: number }                                  // time-trial ring crossed

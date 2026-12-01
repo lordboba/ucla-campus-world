@@ -30,7 +30,7 @@ import { exteriorSceneId } from '../world/exteriorScene.ts';
 import { loadZone } from '../world/loader.ts';
 import { loadZoneTerrain } from '../world/zoneTerrain.ts';
 import { BUS_FLOOR_Y, BUS_SEATS, buildBus, type BusMesh } from './busMesh.ts';
-import { arrivalCameraYaw, chooseLanding, clearFacing, freeSpotTest, type Landing } from './landing.ts';
+import { arrivalCameraYaw, chooseLanding, clearFacing, freeSpotTest, scatterSpot, type Landing } from './landing.ts';
 import { compareRoutes, formatDistance, insideSoftBounds, reachableStops, stopDistance } from './network.ts';
 import { buildBusPath, samplePath, type BusPath } from './path.ts';
 import { BusPicker, type PickerChoice } from './picker.ts';
@@ -133,6 +133,8 @@ export class BusTravel {
 
   constructor(private game: Game, opts: BusTravelOptions = {}) {
     this.rideSeconds = opts.rideSeconds ?? RIDE_TIMES.zoneRide;
+    // pressing Play: everybody is at the zone spawn — step to a spot of one's own (deterministic per player)
+    game.bus.on('game:started', () => { const z = game.currentZone(); if (z) this.scatterFrom(z.spawn); });
     this.homeStop = opts.homeStop ?? /gateway plaza/i;
     this.instant = loadInstantSetting();
 
@@ -435,6 +437,9 @@ export class BusTravel {
   async ride(dest: ZoneId, opts: RideOptions = {}): Promise<boolean> {
     const game = this.game, player = game.player, s = game.state;
     if (this.riding || !s.started) return false;
+    // a timed run is on (Class Rush round, a started Hoop Dash): rides are refused, with the reason
+    const refused = game.travelGuard?.('bus');
+    if (refused) { if (this.picker.open) { this.picker.hide(); this.closePicker(); } game.bus.emit('ui:toast', { text: refused, ms: 3600 }); return false; }
     const origin = s.zone, originInterior = s.interior, originPos = { x: s.pos[0], z: s.pos[2] };
     const from = opts.from && game.currentZone()?.busStops.includes(opts.from) ? opts.from : null;
     const kind: RideKind = dest === origin && !originInterior ? 'local' : 'zone';
@@ -534,6 +539,7 @@ export class BusTravel {
       this.fade.style.transition = `opacity ${RIDE_TIMES.fadeIn}s ease`;
       restore();
       if (landing) { player.face(landing.yaw); player.camYaw = landing.camYaw; }
+      else this.scatterFrom(zone.spawn); // no stop to step off at: the zone spawn, each on a spot of their own
       if (stop && game.currentZone()) { this.serve(stop, game.currentZone()!, instant ? 0 : RIDE_TIMES.arrivalDwell); this.relabel(); }
       // report the landing as soon as the server takes the next change of space (a second after boarding);
       // until then it keeps us "on the bus", so nobody sees a half-done jump
@@ -548,7 +554,7 @@ export class BusTravel {
         landing: landing ? { x: pos[0], y: pos[1], z: pos[2], free: landing.free, groundY: player.groundY } : null,
       };
       game.bus.emit('ui:toast', {
-        text: stop ? `Arrived at ${stop.name}${dest === 'rosebowl' && kind === 'zone' ? ' — the stadium is straight ahead; walk in through a gate.' : dest === 'jrs' && kind === 'zone' ? ' — the way onto the field is the gate and ramp at the far end of either stand: follow a gold light pillar (FIELD ENTRANCE sign).' : '.'}${dest !== 'ucla' && kind === 'zone' ? ' Back to campus: press E at any shuttle sign (one at every gate), or Menu › Back to campus.' : ''}` : `Arrived at ${ZONE_LABEL[dest]}.`,
+        text: stop ? `Arrived at ${stop.name}${dest === 'rosebowl' && kind === 'zone' ? ' — the stadium is straight ahead; walk in through a gate.' : dest === 'jrs' && kind === 'zone' ? ' — the way onto the field is a ramp and gate at the far end of either stand: walk to a gold light pillar and up the ramp (FIELD ENTRANCE sign).' : '.'}${dest !== 'ucla' && kind === 'zone' ? ' Back to campus: press E at any shuttle sign (one at every gate), or Menu › Back to campus.' : ''}` : `Arrived at ${ZONE_LABEL[dest]}.`,
         ms: dest === 'jrs' && kind === 'zone' ? 9000 : dest !== 'ucla' && kind === 'zone' ? 6500 : 3000,
       });
       return true;
@@ -561,12 +567,30 @@ export class BusTravel {
     }
   }
 
+  /** What tells this player's spawn / arrival spot from everybody else's: the server id once known, else the name. */
+  private scatterKey(): string { const s = this.game.state; return s.playerId ?? s.name ?? ''; }
+  /** Move the player from a shared point (zone spawn) to their own spot on a ring around it, when they still stand on it. */
+  private scatterFrom(point: readonly [number, number]): void {
+    const game = this.game, p = game.player.position, zone = game.state.zone, ext = game.exterior(zone), scene = game.scenes.current;
+    if (!ext || scene !== ext || Math.hypot(p.x - point[0], p.z - point[1]) > 0.75) return;
+    const [x, z] = scatterSpot([p.x, p.z], this.scatterKey(), freeSpotTest(scene.collider, (qx, qz) => ext.groundAt(qx, qz, Infinity)));
+    if (x === p.x && z === p.z) return;
+    game.net.markTeleport();
+    game.player.teleport(x, z, scene.collider);
+  }
+
   /** Stand the player next to `stop` on free ground (current scene = the stop's exterior). */
   private landAt(stop: BusStop, zone: Zone): Landing & { camYaw: number } {
     const game = this.game, ext = game.exterior(zone.id), scene = game.scenes.current;
     const toRoad = buildBusPath(stop.pos, zone.roads, 10, 10).toRoad;
     const ground = (x: number, z: number): number => (ext ? ext.groundAt(x, z, Infinity) : 0);
-    const landing = chooseLanding(stop.pos, toRoad, freeSpotTest(scene?.collider, ground));
+    const free = freeSpotTest(scene?.collider, ground);
+    const landing = chooseLanding(stop.pos, toRoad, free);
+    // everybody steps off at the same candidate: spread the riders on a small ring around it (never roadwards)
+    if (landing.free) {
+      const [sx, sz] = scatterSpot([landing.x, landing.z], this.scatterKey(), (x, z) => free(x, z) && (x - landing.x) * toRoad[0] + (z - landing.z) * toRoad[1] <= 0.4);
+      landing.x = sx; landing.z = sz;
+    }
     game.player.teleport(landing.x, landing.z, scene?.collider);
     // not nose to a wall: away from the road if clear, else along the pavement
     const col = scene?.collider;

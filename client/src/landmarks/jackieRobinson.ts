@@ -40,7 +40,7 @@ const FIELD_Y = 0.04;
 // Field entrances: a 5 m gate in each low side wall just past the stand end, with a ramp running straight out of it
 // (the field is levelled on the highest ground under it, so the ground outside is usually lower; the ramp simply
 // runs down until the terrain takes over — the ground probe takes the higher of the two).
-const GATE_S = STAND_END + 4, GATE_HALF = 2.5, RAMP_LEN = 34, RAMP_SLOPE = 0.2;
+const GATE_S = STAND_END + 4, GATE_HALF = 2.5, RAMP_LEN = 22, RAMP_SLOPE = 0.2;
 
 /** Distance (m) from home plate to the outfield fence at `theta` radians from the centre-field axis (|theta| <= PI/4). */
 export function fenceDistance(theta: number): number {

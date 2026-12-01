@@ -222,8 +222,32 @@ export class QuestUi {
   }
 
   // ------------------------------------------------------------ state sync
+  /** Phase of the multiplayer round this player is in ('' = none / still in the lobby). */
+  private roundPhase = '';
+  private roundPhaseOf(s: QuestManagerState): string {
+    if (!s.lobby.lobby) return '';
+    const ph = s.lobby.lobby.activity === 'bear-tag' ? s.lobby.tag?.phase : s.lobby.hs?.phase;
+    return ph === undefined || ph === 'lobby' || ph === 'ended' ? '' : ph;
+  }
+  /** The tracker of a multiplayer round says who you are ("IT", "safe", seeker ...) and carries the round clock. */
+  private decorate(model: { items: TrackerItem[] } | null, s: QuestManagerState, now: number): void {
+    const item = model?.items.find((i) => i.slot === 'activity');
+    if (!item || !s.lobby.lobby || this.roundPhaseOf(s) === '') return;
+    const v = lobbyView(s.lobby, s.playerId, (id) => this.manager.playerName(id), now, this.lobbyActivity);
+    const me = v.rows.find((r) => r.isMe);
+    if (me && me.tag !== '') { const role = me.tag.toUpperCase(); item.title = `${role} · ${item.title}`; item.detail = item.detail === '' ? `You are ${me.tag === 'it' ? '"it"' : me.tag}` : item.detail; }
+    if (item.timerText === '' && v.timerText !== '') { item.timerText = v.timerText; item.timerLabel = v.timerLabel; }
+  }
+
   private sync(panel = true): void {
     const s = this.manager.getState();
+    // a round begins (countdown / hiding): the lobby or board that was open gets out of the way - the game is behind it
+    const ph = this.roundPhaseOf(s);
+    if (ph !== this.roundPhase) {
+      const began = this.roundPhase === '' && ph !== '';
+      this.roundPhase = ph;
+      if (began && (this.view === 'lobby' || this.view === 'board')) { this.close(); this.toast('Round on! Role and clock are in the tracker.', { ms: 2600 }); }
+    }
     this.syncHudButtons(s);
     this.renderTracker(s);
     this.renderResult(s);
@@ -248,6 +272,7 @@ export class QuestUi {
     const s = this.manager.getState();
     const now = this.manager.now();
     const model = trackerModel(s, now);
+    this.decorate(model, s, now);
     if (model && this.opts.guide && (this.opts.guide.hidden() === true) !== this.guideWasHidden) { this.guideWasHidden = !this.guideWasHidden; this.renderTracker(s); }
     if (model) model.items.forEach((item, i) => { const r = this.trackRefs[i]; if (r) this.fillTrack(r, item); });
     this.layoutTracker();
@@ -346,6 +371,11 @@ export class QuestUi {
     panel.className = 'qs-panel';
     const extras: BoardExtras = { ...(this.opts.extras?.() ?? {}), canOpenStampBook: this.opts.onOpenStampBook !== undefined };
     const cards = buildBoard(s, extras, this.filter);
+    // a finished round is not "in progress": the lobby the player is still in shows its results / waits for the next one
+    const mine = s.lobby.lobby;
+    if (mine && (mine.phase === 'ended' || (mine.activity === 'bear-tag' ? s.lobby.tag?.phase : s.lobby.hs?.phase) === 'ended')) {
+      for (const c of cards) if (c.id === mine.activity && c.note === 'Round in progress') { c.note = 'Round over — standings inside'; c.actionLabel = 'Open lobby'; }
+    }
     const tab = (f: BoardFilter, label: string): HTMLElement => h('button', {
       class: 'qs-tab', type: 'button', 'aria-pressed': String(this.filter === f), 'data-fk': `tab-${f}`, text: label,
       onclick: () => { this.filter = f; this.renderPanel(); },
@@ -517,7 +547,7 @@ export class QuestUi {
 
     if (v.screen === 'browse') {
       body.append(h('div', { class: 'qs-section-title' }, h('span', { text: 'Open lobbies' })));
-      if (v.open.length === 0) body.append(h('div', { class: 'qs-empty', text: s.online ? 'No open lobbies right now. Create one and call people over in chat.' : 'Not connected to the game server. Solo quests still work.' }));
+      if (v.open.length === 0) body.append(h('div', { class: 'qs-empty', text: s.online ? (this.el.classList.contains('qs-touch') ? 'No open lobbies right now. Create one, then ping or use Meet at… (Activities › Social) to call people over.' : 'No open lobbies right now. Create one, then ping (X) or use Meet at… (V) to call people over.') : 'Not connected to the game server. Solo quests still work.' }));
       else {
         const list = h('ul', { class: 'qs-list' });
         for (const l of v.open) {
@@ -629,6 +659,7 @@ export class QuestUi {
   // ------------------------------------------------------------ tracker chip
   private renderTracker(s: QuestManagerState): void {
     const model = trackerModel(s, this.manager.now());
+    this.decorate(model, s, this.manager.now());
     if (model && !this.trackerTouched && !s.trackerMinimized) model.minimized = this.compactDefault;
     if (!model) {
       if (this.trackerKey !== '') { this.trackerKey = ''; this.trackRefs = []; this.trackerEl.replaceChildren(); this.trackerEl.classList.add('qs-hidden'); this.setTrackerBottom(null); }

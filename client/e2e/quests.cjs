@@ -121,7 +121,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     let fin = await a.evaluate(() => window.__game.quests.finish());
     check('first-day: finished through real rooms', fin.ok && fin.steps.length === 4, fin);
     await sleep(500);
-    check('first-day: results card + rewards, first cosmetics auto-equipped and sent to the server', await visible(a, '.qs-result') && fin.result.rewards.includes('title-punctual') && (await qs(a)).cosmetics.sent.length > 0 && !!(await qs(a)).cosmetics.me?.title && (await qs(a)).cosmetics.me.trail === 'trail-bell-schedule', (await qs(a)).cosmetics);
+    check('first-day: results card + rewards, first cosmetics auto-equipped and sent to the server', await visible(a, '.qs-result') && fin.result.rewards.includes('title-punctual') && (await qs(a)).cosmetics.sent.some((id) => /^title-/.test(id)) && (await qs(a)).cosmetics.me?.title == null /* own title is shown to others only (fun-fix r1) */ && (await qs(a)).cosmetics.me.trail === 'trail-bell-schedule', (await qs(a)).cosmetics);
     await shot(a, '04-results-rewards');
     await a.evaluate(() => { window.__game.quests.close(); document.querySelector('.qs-result button')?.click(); });
     await outside(a);
@@ -262,7 +262,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await a.evaluate(() => { document.querySelectorAll('.qs-result button').forEach((b) => { if (/free roam/i.test(b.textContent)) b.click(); }); window.__game.teleport(-94, 0); window.__game.look(0.5, 0.2, 4.5); });
     await a.keyboard.down('KeyW'); await sleep(2500); await a.keyboard.up('KeyW');
     st = await qs(a);
-    check('cosmetics: title + hat + trail on the avatar, line colour for traversal', st.cosmetics.me.title === 'Syllabus Survivor' && st.cosmetics.me.accessory === 'acc-cardboard-box' && st.cosmetics.me.trail === 'trail-bell-schedule' && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
+    check('cosmetics: hat + trail on the avatar, title sent for the others (not over one\'s own head), line colour for traversal', st.cosmetics.me.title == null && st.cosmetics.sent.includes('title-punctual') && st.cosmetics.me.accessory === 'acc-cardboard-box' && st.cosmetics.me.trail === 'trail-bell-schedule' && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
     await a.screenshot({ path: path.join(SHOTS, '14-cosmetics-on-avatar.png'), timeout: 180000 });
     await a.evaluate(() => document.querySelector('.qs-result button')?.click());
     await a.evaluate(() => window.__game.quests.unequip('title'));
@@ -417,8 +417,9 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     fin = await a.evaluate(() => window.__game.quests.finish('swing-trials', 5));
     check('persist: time trial finished before the reload (best time + medal)', fin.ok && !!fin.result.medal, fin);
     await a.evaluate(() => { document.querySelector('.qs-result button')?.click(); window.__game.quests.equip('title-punctual'); window.__game.quests.equip('line-gold-thread'); });
-    // a run in the middle of an objective: finals delivery with the first item in hand
-    await a.evaluate(() => window.__game.quests.start('finals-delivery', 7));
+    // a run in the middle of an objective: dorm move-in with the first boxes in hand (an UNTIMED run: since fun-fix r1 a
+    // run on a clock — finals delivery, first day, a started hoop dash — goes back to "available" on a reload)
+    await a.evaluate(() => window.__game.quests.start('dorm-move-in', 7));
     const step = await a.evaluate(() => window.__game.quests.completeObjective());
     await a.evaluate(() => { window.__game.leaveRoom(); window.__game.exitBuilding(); });
     await sleep(1200); // saves are written on change; give the stores a beat
@@ -426,7 +427,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     const pick = (st) => ({ rewards: [...st.rewards].sort(), equipped: st.equipped, records: st.records, solo: st.solo && { questId: st.solo.questId, seed: st.solo.seed, index: st.solo.index, progress: st.solo.progress, score: st.solo.score }, carry: st.carry });
     const before = pick(await qs(a));
     const stampsBefore = await a.evaluate(() => window.__game.facts.stampTotals().all.have);
-    check('persist: there is something to lose (rewards, records, a carried item, stamps)', step.ok && before.rewards.length >= 2 && before.records['first-day']?.completions === 1 && before.records['swing-trials']?.bestMs > 0 && !!before.records['swing-trials']?.bestMedal && before.solo?.questId === 'finals-delivery' && !!before.carry && stampsBefore > 0, { before, stampsBefore, step: step.did });
+    check('persist: there is something to lose (rewards, records, a carried item, stamps)', step.ok && before.rewards.length >= 2 && before.records['first-day']?.completions === 1 && before.records['swing-trials']?.bestMs > 0 && !!before.records['swing-trials']?.bestMedal && before.solo?.questId === 'dorm-move-in' && !!before.carry && stampsBefore > 0, { before, stampsBefore, step: step.did });
     await a.reload();
     await a.evaluate(() => window.__game.ready);
     await a.evaluate(() => window.__game.start('Perry', '#2774ae'));
@@ -435,12 +436,12 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     const st = await qs(a), after = pick(st);
     const stampsAfter = await a.evaluate(() => window.__game.facts.stampTotals().all.have);
     check('persist: rewards + equipped cosmetics survive the reload', canon(after.rewards) === canon(before.rewards) && canon(after.equipped) === canon(before.equipped), { before: before.rewards, after: after.rewards, eq: after.equipped });
-    check('persist: equipped cosmetics are back on the avatar and sent to the server', st.cosmetics.me?.title === 'Syllabus Survivor' && st.cosmetics.sent.includes('line-gold-thread') && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
+    check('persist: equipped cosmetics are back on the avatar and sent to the server', st.cosmetics.sent.includes('title-punctual') /* own title: shown to others only (fun-fix r1) */ && st.cosmetics.sent.includes('line-gold-thread') && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
     check('persist: best times / medals / completion counts survive the reload', canon(after.records) === canon(before.records), { before: before.records, after: after.records });
     check('persist: the running quest resumes where it was (objective, progress, carried item, tracker, waypoint)', canon(after.solo) === canon(before.solo) && canon(after.carry) === canon(before.carry) && st.props.carried && await visible(a, '.qs-tracker') && !!st.waypoint?.quest, { before: before.solo, after: after.solo, carried: st.props.carried, wp: st.waypoint });
     check('persist: Almanac stamps survive the reload (spawning may add one)', stampsBefore > 0 && stampsAfter >= stampsBefore, { stampsBefore, stampsAfter });
     fin = await a.evaluate(() => window.__game.quests.finish());
-    check('persist: the resumed quest can be finished', fin.ok && fin.result.questId === 'finals-delivery', fin);
+    check('persist: the resumed quest can be finished', fin.ok && fin.result.questId === 'dorm-move-in', fin);
     info.persist = { rewards: after.rewards, stamps: stampsAfter, records: Object.keys(after.records) };
     await a.context().close();
   }

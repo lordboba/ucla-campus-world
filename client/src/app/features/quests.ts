@@ -287,7 +287,8 @@ export async function register(ctx: AppContext): Promise<void> {
   const TRACKER_AVOID = '#hud-info, .hud-buttons > *, #touch-activities, .minimap, #guide-bar, .gp-rush, .int-chip, #prompt, .touch-stick, .touch-buttons, .touch-swing, #touch-bear, #touch-dash, .ucw-intro-chip, .ucw-tip, #trav-combo, .mg-hud';
   function trackerSurroundings(): TrackerSurroundings {
     const root = game.ui.root, obstacles: LayoutRect[] = [];
-    const hidden = !game.input.enabled || !!root.querySelector('.so-wheel.so-open') || !!document.querySelector('.so-wheel.so-open');
+    // (the quest UI's own panels - board, lobby, viewer - are modal layers over the tracker: it stays where it is under them)
+    const hidden = (!game.input.enabled && !ui?.isOpen) || !!document.querySelector('.so-wheel.so-open');
     if (hidden) return { hidden, left: 12, startTop: 0, obstacles };
     let hudBottom = 0, stickRight = 0;
     for (const el of root.querySelectorAll<HTMLElement>(TRACKER_AVOID)) {
@@ -630,15 +631,15 @@ export async function register(ctx: AppContext): Promise<void> {
     for (const l of plateLabels) {
       const avatar = l.sprite.parent;
       if (!avatar || avatar === game.player.avatar.group) continue;
-      const ud = avatar.userData as { tagK?: number; tagLift?: number };
-      const k = ud.tagK ?? 1;
+      const ud = avatar.userData as { tagK?: number; tagLift?: number; tagRaise?: number };
+      const k = ud.tagK ?? 1, up = ud.tagRaise ?? 0;
       if (l.title) {
         ud.tagLift = TITLE_LIFT;
         l.sprite.scale.set(TITLE_H * l.aspect * k, TITLE_H * k, 1);
-        l.sprite.position.y = TAG_Y + (TITLE_LIFT - TAG_H / 2 - TITLE_H / 2 - 0.02) * k;
+        l.sprite.position.y = TAG_Y + (TITLE_LIFT - TAG_H / 2 - TITLE_H / 2 - 0.02) * k + up;
       } else {
         l.sprite.scale.set(0.34 * l.aspect * k, 0.34 * k, 1);
-        l.sprite.position.y = TAG_Y + ((ud.tagLift ?? 0) + TAG_H / 2 + 0.2) * k;
+        l.sprite.position.y = TAG_Y + ((ud.tagLift ?? 0) + TAG_H / 2 + 0.2) * k + up;
       }
     }
   };
@@ -654,11 +655,13 @@ export async function register(ctx: AppContext): Promise<void> {
   let lastInterior: string | null = s.interior, lastRoom: string | null = s.room, lastDormRoom = '', lastSection = '';
   let slow = 0, mid = 0, lastView: string | null = null, itId: string | null = null;
 
+  let simMs = 0; // simulation clock for time trials (group B, fun-fix r1): the frame steps the player is moved by
   game.addSystem((dt) => {
+    simMs += Math.min(dt, 0.25) * 1000;
     const t = clock(), now = performance.now();
     const ext = s.started && !s.interior && exteriorActive()
       && (ctx.services.get('benchmark') as { running?: boolean } | undefined)?.running !== true; // the benchmark fly-through is not the player visiting places
-    manager.update(ext ? { zone: s.zone, x: s.pos[0], z: s.pos[2], agl: s.pos[1] - terrainAt(s.zone, s.pos[0], s.pos[2]) } : null);
+    manager.update(ext ? { zone: s.zone, x: s.pos[0], z: s.pos[2], agl: s.pos[1] - terrainAt(s.zone, s.pos[0], s.pos[2]), sim: simMs } : null);
 
     // ---- where the player is -> quest events (cheap comparisons; the manager ignores them in free roam)
     if (s.interior !== lastInterior) {
@@ -757,6 +760,41 @@ export async function register(ctx: AppContext): Promise<void> {
     if (e.code !== 'KeyJ' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || !s.started) return;
     if (view.openView === 'board') { e.preventDefault(); view.closeAll(); }
     else if (!view.isOpen && game.input.enabled) { e.preventDefault(); view.openBoard(); } // not over the menu / map / chat
+  });
+
+  // ---- friends: a lobby somebody in this zone opened is announced once (the lobby list is only sent on request, so it
+  // is asked for every 12 s while the player is free), and the social tools are named once when a player is first near
+  const seenLobbies = new Set<string>();
+  let lobbyPoll = 8, lobbyToastAt = -Infinity, nearHintDone = false;
+  try { nearHintDone = localStorage.getItem('ucw.hint.friends') === '1'; } catch { /* private mode */ }
+  manager.subscribe((st) => {
+    for (const l of st.lobby.lobbies) {
+      if (seenLobbies.has(l.id)) continue;
+      seenLobbies.add(l.id);
+      if (l.phase !== 'lobby' || l.hostId === s.playerId || st.lobby.lobby || l.playerIds.length >= l.maxPlayers) continue;
+      const host = game.remotes.states().find((p) => p.id === l.hostId);
+      if (!host || host.zone !== s.zone || performance.now() - lobbyToastAt < 15000) continue;
+      lobbyToastAt = performance.now();
+      toast(`${host.name} opened a ${getQuestDef(l.activity)?.title ?? 'game'} lobby — ${game.ui.touch ? 'Activities › Quests' : 'J'} to join`, 6000);
+    }
+  });
+  game.addSystem((dt) => {
+    if (!s.started) return;
+    lobbyPoll += dt;
+    if (lobbyPoll >= 12) {
+      lobbyPoll = 0;
+      const st = manager.getState();
+      if (st.online && !st.lobby.lobby && !view.isOpen && game.remotes.count > 0) manager.refreshLobbies();
+      if (!nearHintDone && !s.interior && game.input.enabled) {
+        let near = false;
+        game.remotes.forEach((_id, _st, avatar, visible) => { if (visible && Math.hypot(avatar.position.x - s.pos[0], avatar.position.z - s.pos[2]) < 15) near = true; });
+        if (near) {
+          nearHintDone = true;
+          try { localStorage.setItem('ucw.hint.friends', '1'); } catch { /* private mode */ }
+          toast(game.ui.touch ? 'Someone is nearby: Activities › Emote or Social (quick chat, ping, Meet up)' : 'Someone is nearby: T emote · V quick chat · X ping · Menu › People to meet up', 7000);
+        }
+      }
+    }
   });
 
   ready = true;
