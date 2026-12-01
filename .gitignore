@@ -26,6 +26,11 @@ data/procgen/issues/*.png
 data/procgen/pilot/before/
 data/procgen/pilot/*/*/
 data/procgen/pilot/*/task_*.md
+# Street View reference frames for the hand-built landmarks (Google imagery: local only, never committed)
+data/arch/**/*.jpg
+data/arch/**/*.jpeg
+data/arch/**/*.png
+data/arch/**/*.webp
 # NAIP reference imagery (public domain, but large) and previews
 data/procgen/ortho/
 data/procgen/terrain_preview.png
