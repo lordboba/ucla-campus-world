@@ -308,7 +308,7 @@ export function register(ctx: AppContext): void {
   // ------------------------------------------------------------------ pings
   const groundHere = (x: number, z: number): number => {
     const scene = game.scenes.current;
-    return scene instanceof ExteriorScene ? ctx.world().groundAt(x, z, Infinity) : game.player.groundY;
+    return scene instanceof ExteriorScene ? ctx.world().groundAt(x, z, 'top') : game.player.groundY;
   };
   const dir = new THREE.Vector3();
   /** World ping where the camera looks (first ground hit within 90 m; else 20 m ahead of the player). */

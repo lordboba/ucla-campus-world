@@ -11,6 +11,29 @@ import type { Campus } from '../data/campus.ts';
 import type { Gameplay } from '../game/index.ts';
 import type { InteriorSystem } from '../interior/index.ts';
 
+/**
+ * Which surface a ZoneWorld.groundAt query answers where layers overlap (a stair flight cut across a doorstep, a
+ * landmark's plinth or ramp above it, the Rose Bowl rows over a tunnel). Each past mistake here put things metres
+ * off the ground (1a4580f crowd 0.5-2 m above the rows; 3604553 exits 3.4 m up on Boelter's flight).
+ *  - number   feet height of whoever asks: surfaces within step-up reach of it (the player, anything walking on).
+ *  - 'floor'  the lower layer: a marker, sign or prop placed without a height (reachable from the ground).
+ *  - 'top'    whatever is highest: teleports, cameras, "what is on top here".
+ *  - 'street' where somebody walking in from street level stands (probe 2.5 m above the terrain): crowds, NPCs.
+ * Where somebody leaving or approaching a DOOR stands is none of these: world/doorSill.ts doorApproach().
+ */
+export type GroundProbe = number | 'floor' | 'top' | 'street';
+
+/** Street-level probe: how far above the bare terrain 'street' looks for a surface. */
+export const STREET_PROBE = 2.5;
+
+/** The feet height a GroundProbe stands for (undefined = the lower layer). Only ZoneWorld implementations call this. */
+export function probeFromY(probe: GroundProbe, terrainAt: (x: number, z: number) => number, x: number, z: number): number | undefined {
+  if (typeof probe === 'number') return probe;
+  if (probe === 'top') return Infinity;
+  if (probe === 'street') return terrainAt(x, z) + STREET_PROBE;
+  return undefined;
+}
+
 /** A solid prism in zone coordinates with absolute heights (terrain seat included). */
 export interface WorldSolid { ring: [number, number][]; holes?: [number, number][][]; bottom: number; top: number; }
 
@@ -30,8 +53,11 @@ export interface ZoneWorld {
    * groundAt even when lower than the heightfield. Unset = no cuts.
    */
   cutAt?(x: number, z: number): number | undefined;
-  /** Walkable height at (x,z): terrain (or the stair flight cut into it), or a landmark/POI surface (steps, stands, bridges) within step-up reach of fromY. */
-  groundAt(x: number, z: number, fromY?: number): number;
+  /**
+   * Walkable height at (x,z): terrain (or the stair flight cut into it), or a landmark/POI surface (steps, stands,
+   * bridges, decks). `probe` says WHICH layer where several overlap (see GroundProbe); it is required on purpose.
+   */
+  groundAt(x: number, z: number, probe: GroundProbe): number;
   /** Seat height of a building's ground floor (terrain under its footprint; 0 when flat). */
   buildingBaseY(building: Building): number;
   /** Extra walkable-surface providers (landmarks, POI stairs/bridges); return undefined when not over the surface. */

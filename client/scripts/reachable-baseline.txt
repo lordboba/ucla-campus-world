@@ -1,0 +1,8 @@
+# Modules outside the game (not reachable from src/main.ts) when scripts/check-reachable.ts landed (2026-12-01).
+# Delete a line when its module is wired in or deleted. Never add a line: put a reachable-exception in the module instead.
+src/audio/analysis.ts          # audio harness + tests only
+src/audio/verify.ts            # audio harness + e2e/review.cjs only
+src/facts/fixture.ts           # test / harness fixture
+src/interior/signature/index.ts  # barrel the game does not use (imports system.ts / scene.ts / registry.ts directly)
+src/menu/credits.ts            # tests keep public/credits.html in step with it
+src/sky/index.ts               # barrel the game does not use (app/features/sky.ts imports the modules directly)

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPlinth, computeBuildingGround, seatBuilding } from '../../src/terrain/index.ts';
+import { buildPlinth, computeBuildingGround, seatBuilding } from '../../src/terrain/seat.ts';
 import { expectValidMesh, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
 
 type Ring = Array<[number, number]>;

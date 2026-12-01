@@ -81,7 +81,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const placed = prev?.placed ?? placeClubs(places, blocked);
       for (const p of placed) if (p.booth) crowd.removeSlotsNear(p.booth.x, p.booth.z, 8);
       crowd.extras.push(clubExtras(placed));
-      const groundAt = (x: number, z: number): number => world.groundAt(x, z, world.terrainAt(x, z) + 2.5);
+      const groundAt = (x: number, z: number): number => world.groundAt(x, z, 'street');
       const view = new LifeView(crowd.budget.cap + 8, time, quality === 'phone' ? 0 : 1);
       const clubs = new ClubsView(places, placed, groundAt);
       prev?.view.dispose(); prev?.clubs.dispose();
@@ -209,7 +209,7 @@ export async function register(ctx: AppContext): Promise<void> {
     if (!Number.isFinite(px) || !Number.isFinite(pz)) return;
     if (censusAcc >= 0.5) { censusAcc = 0; b.crowd.census(clock, px, pz); }
     time.value = (time.value + Math.min(dt, 0.1)) % 3600;
-    b.crowd.pose(clock.t, Math.min(dt, 0.1), px, pz, game.player.speed, (x, z) => b.world.groundAt(x, z, b.world.terrainAt(x, z) + 2.5));
+    b.crowd.pose(clock.t, Math.min(dt, 0.1), px, pz, game.player.speed, (x, z) => b.world.groundAt(x, z, 'street'));
     const night = clock.hour < 6.5 || clock.hour > 18.5 ? 1 : 0;
     b.view.sync(b.crowd.live, 0.3 * (1 - 0.7 * night));
     b.clubs.update(clock.t, clock.hour, px, pz);
@@ -268,7 +268,7 @@ export async function register(ctx: AppContext): Promise<void> {
     stats,
     /** Live NPCs: position, drawn y vs ground, inside a footprint?, facing vs movement. */
     sample: () => (built ? built.crowd.live.map((n) => ({ key: n.key, role: n.role, activity: n.activity, area: n.area, x: +n.x.toFixed(2), z: +n.z.toFixed(2), y: +n.y.toFixed(2),
-      ground: +built!.world.groundAt(n.x, n.z, built!.world.terrainAt(n.x, n.z) + 2.5).toFixed(2), inside: built!.crowd.insideBuilding(n.x, n.z), yaw: +n.yaw.toFixed(2), fade: +n.fade.toFixed(2), dist: +n.dist.toFixed(1) })) : []),
+      ground: +built!.world.groundAt(n.x, n.z, 'street').toFixed(2), inside: built!.crowd.insideBuilding(n.x, n.z), yaw: +n.yaw.toFixed(2), fade: +n.fade.toFixed(2), dist: +n.dist.toFixed(1) })) : []),
     /** TEST ONLY: pin the LA hour / weekday (0 Sun) / term phase of the crowd (null = real time). The sky is not affected. */
     setClockForTest: (hour: number | null, weekday = 3, phase: TermPhase | null = null) => {
       clockTest = hour === null || !Number.isFinite(hour) ? null : { hour: ((hour % 24) + 24) % 24, weekday, phase, atMs: game.net.serverNow() };

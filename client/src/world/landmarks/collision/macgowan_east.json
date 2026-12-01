@@ -1,0 +1,1 @@
+{"buildingId":"way/422876727","source":"tools/blender/procgen/collision.py --footprint","blocks":[{"ring":[[440,-573.8],[440,-566.6],[435.3,-566.6],[435.3,-562.8],[433.6,-562.8],[433.7,-555.4],[424.4,-555.4],[424.3,-573.8]],"base":-60.0,"top":5.6,"kind":"lidar-part","name":"macgowan_east"}]}

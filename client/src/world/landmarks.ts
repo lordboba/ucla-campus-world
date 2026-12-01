@@ -63,6 +63,9 @@ export interface LandmarkManifest {
   entrances?: LandmarkEntrance[];
   /** Statues standing on the model's grounds (world/landmarkStatues.ts). */
   statue?: LandmarkStatue[];
+  /** The manifest's `blocks` ARE the building's collision (generated lidar models: tools/blender/procgen/collision.py
+   *  writes the massing parts the model is built from): the OSM footprint prism is left out while the model is shown. */
+  ownCollision?: boolean;
 }
 
 /** [x, z] in zone coordinates. */
@@ -72,7 +75,7 @@ export interface LandmarkFrame { centre: XZ; u: XZ; v: XZ; ground: number; field
 /** A straight wall a -> b, `thickness` centred on the line, solid from `base` to `top`; `kind` is the exporter's label ('tunnel', 'fence', ...). */
 export interface WallRun { a: XZ; b: XZ; thickness: number; base: number; top: number; kind: string }
 /** A solid of any outline from `base` to `top`. */
-export interface LandmarkBlock { ring: XZ[]; base: number; top: number; kind: string; name?: string }
+export interface LandmarkBlock { ring: XZ[]; /** Courtyards open to the sky through it. */ holes?: XZ[][]; base: number; top: number; kind: string; name?: string }
 /** A sloping walkable quad: y[i] = height at ring[i] (triangles 0-1-2 and 0-2-3); `under` = clear height beneath it. */
 export interface LandmarkDeck { ring: XZ[]; y: number[]; under?: number }
 /** Centre line a -> b of a corridor `width` wide; `open` false = deliberately closed. */
@@ -180,7 +183,7 @@ export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]
 }
 
 /** A solid of any outline (a wall along its real line): ring of [x, z], solid from `bottom` (default: far below the ground) to `top`, both above the base. */
-export interface LandmarkWall { ring: [number, number][]; top: number; bottom?: number; /** The manifest's label (WallRun.kind / LandmarkBlock.kind) and name, for reports. */ kind?: string; name?: string }
+export interface LandmarkWall { ring: [number, number][]; holes?: [number, number][][]; top: number; bottom?: number; /** The manifest's label (WallRun.kind / LandmarkBlock.kind) and name, for reports. */ kind?: string; name?: string }
 
 export interface Landmark {
   /** Manifest slug and display name. */
@@ -233,6 +236,8 @@ export interface Landmark {
    * every graphics setting — without it there would be nothing to stand on. Manifests with STRUCTURAL_RAMPS or more ramps.
    */
   structural: boolean;
+  /** See LandmarkManifest.ownCollision: `walls` (its blocks) stand in for the footprint prism while the model is shown. */
+  ownCollision?: boolean;
 }
 
 /** See Landmark.structural (Powell and Kerckhoff have 2 ramps: their front steps; Drake Stadium 76; the Rose Bowl 13,278). */
@@ -270,7 +275,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
   // oriented collision: wall runs as rectangles along their lines, blocks as they are
   const walls: LandmarkWall[] = [
     ...(m.walls ?? []).map((w): LandmarkWall => ({ ring: wallRunRing(w), top: w.top, bottom: w.base, kind: w.kind })),
-    ...(m.blocks ?? []).map((b): LandmarkWall => ({ ring: b.ring, top: b.top, bottom: b.base, kind: b.kind, name: b.name })),
+    ...(m.blocks ?? []).map((b): LandmarkWall => ({ ring: b.ring, holes: b.holes, top: b.top, bottom: b.base, kind: b.kind, name: b.name })),
   ];
   // the second layer: few quads (the Rose Bowl has 112), each behind its bounding box
   const decks = (m.decks ?? []).filter((d) => d.ring.length >= 3 && d.y.length === d.ring.length).map((d) => {
@@ -321,6 +326,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     radius: m.radius,
     structural: !!m.buildingId && ramps.length >= STRUCTURAL_RAMPS,
     groundBounds: [Math.min(minX, dx0 - DECK_MARGIN), Math.max(maxX, dx1 + DECK_MARGIN), Math.min(minZ, dz0 - DECK_MARGIN), Math.max(maxZ, dz1 + DECK_MARGIN)],
+    ownCollision: !!m.ownCollision && walls.length > 0,
     groundAt(x, z, fromY) {
       const low = rampAt(x, z);
       if (fromY === undefined || !decks.length) return low;
@@ -333,8 +339,23 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
 // Every exported building drops a manifest next to this file; nothing to register by hand.
 // (Except the manifests of other zones' big models, LAZY below: megabytes of ramps that the start zone never needs.)
 const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json', '!./landmarks/rose_bowl.json'], { eager: true, import: 'default' });
+// Roof-true collision of the hand-built models, kept apart from their manifests (which their exporters rewrite):
+// landmarks/collision/<slug>.json { buildingId, blocks } from tools/blender/procgen/collision.py --footprint. The blocks
+// are the OSM outline (courtyards and passages kept) up to the model's drawn roof, so nobody stands on air above it or
+// sinks into it; they stand in for the footprint prism (LandmarkManifest.ownCollision).
+const roofCollision = import.meta.glob<{ buildingId: string; blocks: LandmarkBlock[] }>('./landmarks/collision/*.json', { eager: true, import: 'default' });
+const roofBySlug = new Map(Object.entries(roofCollision).map(([k, v]) => [k.replace(/^.*\//, '').replace(/\.json$/, ''), v]));
+function withRoofCollision(m: LandmarkManifest): LandmarkManifest {
+  const c = roofBySlug.get(m.slug);
+  if (!c || c.buildingId !== m.buildingId || !c.blocks.length) return m;
+  return { ...m, blocks: [...(m.blocks ?? []), ...c.blocks], ownCollision: true };
+}
 
-export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => landmarkFromManifest(manifests[k]));
+// A hand-built model wins over a generated one (landmarks/gen) of the same building: one model per building id.
+const handBuilt = new Set(Object.keys(manifests).filter((k) => !k.includes('/gen/')).map((k) => manifests[k].buildingId).filter(Boolean));
+const manifestKeys = Object.keys(manifests).sort().filter((k) => !(k.includes('/gen/') && handBuilt.has(manifests[k].buildingId)));
+
+export const LANDMARKS: Landmark[] = manifestKeys.map((k) => landmarkFromManifest(withRoofCollision(manifests[k])));
 
 /** Manifests fetched when their zone is first loaded (loadZoneLandmarks), per zone. */
 const lazyManifests = import.meta.glob<LandmarkManifest>('./landmarks/rose_bowl.json', { import: 'default' });

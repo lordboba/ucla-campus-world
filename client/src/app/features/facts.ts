@@ -221,7 +221,7 @@ export async function register(ctx: AppContext): Promise<void> {
   let liveZone: ZoneId | null = null;
   let groundKey = '';
   const exteriorActive = (): boolean => { const ext = game.exterior(); return !!ext && game.scenes.current === ext; };
-  const groundFn = (zone: ZoneId) => (x: number, z: number): number => ctx.world(zone).groundAt(x, z);
+  const groundFn = (zone: ZoneId) => (x: number, z: number): number => ctx.world(zone).groundAt(x, z, 'floor');
   const worldKey = (zone: ZoneId): string => { const w = ctx.worlds.get(zone); return w ? `${w.heightfield ? 'h' : 'f'}${w.surfaces.length}` : '-'; };
   const syncZone = (): void => {
     const zone = game.state.zone, ext = game.exterior(zone);

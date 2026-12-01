@@ -13,8 +13,6 @@ __pycache__/
 # run_campus.py; reference photos are third-party (Mapillary CC BY-SA, Google Street View) and
 # never committed or shipped
 client/node_modules
-client/public/models/gen/
-client/src/world/landmarks/gen/
 data/procgen/mapillary/
 data/procgen/photos/
 data/procgen/streetview/
@@ -43,3 +41,11 @@ data/procgen/fix/
 data/procgen/maps/
 # generator test builds
 data/procgen/gentest/
+# agent scratch that was committed by `git add -A` and removed by hand later (19f9c65 bak_0..bak_26 in the
+# root, 6214172 client/scripts/_impacts.ts + _trace.ts, 3fefff5 a critic's preview spec): never tracked
+bak_*
+*.bak
+*.orig
+*.rej
+client/scripts/_*
+tools/blender/buildings/_critic_*

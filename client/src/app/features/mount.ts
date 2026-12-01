@@ -313,7 +313,7 @@ export function register(ctx: AppContext): void {
     if (garden) list.push({ id: 'sculpture-garden', name: 'Sculpture Garden', x: garden[0], z: garden[1] + 30 });
     // keep pads out of solids
     const sc = game.exterior(zone);
-    for (const st of list) { const p = { x: st.x, z: st.z }; sc?.collider.resolveCircle(p, 1.3, ctx.world(zone).groundAt(p.x, p.z, Infinity)); st.x = p.x; st.z = p.z; }
+    for (const st of list) { const p = { x: st.x, z: st.z }; sc?.collider.resolveCircle(p, 1.3, ctx.world(zone).groundAt(p.x, p.z, 'top')); st.x = p.x; st.z = p.z; }
     stops = list;
     // (rebuilt on every return to the exterior: the old pads' geometry / material must be freed, not just unparented —
     // each enter + leave of a building left up to 5 circle geometries on the GPU; the paw texture is shared and stays)
@@ -321,7 +321,7 @@ export function register(ctx: AppContext): void {
     pads.clear();
     for (const st of stops) {
       const m = makeStopPad();
-      m.position.set(st.x, ctx.world(zone).groundAt(st.x, st.z, Infinity) + 0.06, st.z);
+      m.position.set(st.x, ctx.world(zone).groundAt(st.x, st.z, 'top') + 0.06, st.z);
       pads.add(m);
     }
     stopPrompts = false; game.interactions.removeByOwner(STOP_OWNER);

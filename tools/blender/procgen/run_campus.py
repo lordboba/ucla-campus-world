@@ -179,6 +179,11 @@ def export_one(s):
     m.update(url='models/gen/%s.glb' % s['slug'], farUrl='models/gen/%s_far.glb' % s['slug'], center=s['center'],
              radius=s['radius'], generated=True)
     m['stats'] = dict(near_tris=near['triangles'], near_mb=near.get('glb_mb'), far_tris=far['triangles'], far_mb=far.get('glb_mb'))
+    # the model's collision: its massing parts (collision.py), in place of the OSM footprint prism
+    sys.path.insert(0, HERE)
+    import collision
+    m['blocks'] = collision.blocks_for(json.load(open(os.path.join(DATA, 'params', s['slug'] + '.json'))))
+    m['ownCollision'] = True
     os.remove(os.path.join(MANIFESTS, s['slug'] + '.json'))
     with open(os.path.join(MANIFESTS, 'gen', s['slug'] + '.json'), 'w') as f:
         json.dump(m, f, indent=2)
@@ -188,9 +193,28 @@ def export_one(s):
                            warnings=len([w for w in near.get('warnings', []) if w.startswith('WARNING')]))
 
 
+# Generated models that would take a custom model's place: a code-built landmark (client/src/landmarks/supersede.ts
+# GLB_RULES steps aside for ANY model matching its building id or slug) - Pauley Pavilion, and Murphy Hall, whose slug
+# matches the sculpture garden's /murphy/ rule and would hide it.
+KEEP_CUSTOM = {'edwin_w_pauley_pavilion', 'murphy_hall'}
+
+
+def hand_built_ids():
+    """Building ids of the hand-built models (top-level manifests): a generated model never replaces one."""
+    ids = set()
+    for f in os.listdir(MANIFESTS):
+        if f.endswith('.json'):
+            ids.add(json.load(open(os.path.join(MANIFESTS, f))).get('buildingId'))
+    return ids
+
+
 def cmd_export(sel, jobs, only=None):
+    hand = hand_built_ids()
+    skipped = [s['slug'] for s in sel if s.get('id') in hand or s['slug'] in KEEP_CUSTOM]
+    if skipped:
+        print('export: %d buildings keep their custom model (hand-built or code-built), not exported' % len(skipped))
     todo = [s for s in sel if os.path.exists(os.path.join(DATA, 'params', s['slug'] + '.json'))
-            and (not only or s['slug'] in only)]
+            and (not only or s['slug'] in only) and s['slug'] not in skipped]
     by = {s['slug']: s for s in sel}
     t0 = time.time()
     with cf.ThreadPoolExecutor(jobs) as ex:

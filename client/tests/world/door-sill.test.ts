@@ -66,12 +66,15 @@ describe('doorApproach on the campus (lidar terrain + landmark manifests)', () =
   const terrain = new Terrain(meta, heights);
   const lms = landmarksFor('ucla', zone.buildings.map((b) => b.id));
   const grid = new CollisionGrid(16);
-  addTerrainBuildingSolids(grid, zone, terrain, new Set(lms.filter((l) => l.structural).map((l) => l.buildingId)));
+  // the scene's collider (exteriorScene.ts): models with their own collision (blocks traced from the drawn model,
+  // tools/blender/procgen/collision.py) stand in for the footprint prism
+  addTerrainBuildingSolids(grid, zone, terrain, new Set(lms.filter((l) => l.structural || l.ownCollision).map((l) => l.buildingId)));
   const base = new Map<string, number>();
   for (const lm of lms) {
     const b = zone.buildings.find((x) => x.id === lm.buildingId)!, g = terrain.baseOf(b.id, b.centroid);
     base.set(lm.buildingId, g);
     for (const [x0, x1, z0, z1, top] of lm.solids) grid.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, 0);
+    for (const w of lm.walls ?? []) grid.add(w.ring, w.holes, g + (w.bottom ?? -60), g + w.top, 0);
   }
   applyStructuralAccess(grid, zone, terrain, lms);
   // the scene's rule (exteriorScene.ts surfaceAt / groundAt): the first landmark over the point, when above the terrain
@@ -122,7 +125,10 @@ describe('doorApproach on the campus (lidar terrain + landmark manifests)', () =
     console.log(`[door sill] ${doors} doors of ${buildings.size} enterable buildings with a landmark model: exit spot more than 0.6 m off the approach height at ${rows.length} doors of ${failing.size} buildings; ${unconnected} without connected ground in reach; ${inSolid} in a solid\n  ${rows.join('\n  ')}`);
     expect(doors).toBeGreaterThan(60);
     expect(inSolid).toBe(0);
-    // steep ground between the 1.2 m and the 1.8 m points (the highest-surface exit rule): no more than today
-    expect(rows.length).toBeLessThanOrEqual(9);
+    // steep ground between the 1.2 m and the 1.8 m points (the highest-surface exit rule): no more than today.
+    // 9 on the hand-built models; +11 since the generated lidar models (2026-12): Ackerman 4, Life Sciences 2, Aloe
+    // Court, Olympic Hall, Parking 5, Sproul Hall, Sproul Landing - the same doors on the same ground as when those
+    // buildings were plain extrusions, which this report did not cover
+    expect(rows.length).toBeLessThanOrEqual(20);
   }, 120_000);
 });

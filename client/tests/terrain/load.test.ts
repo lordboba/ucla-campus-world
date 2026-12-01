@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { flatTerrain, loadTerrain, raycastTerrain } from '../../src/terrain/index.ts';
+import { flatTerrain, loadTerrain, raycastTerrain } from '../../src/terrain/load.ts';
 import { readWorld, readWorldText, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
 
 type Reply = { status?: number; type?: string; body: Uint8Array | string };

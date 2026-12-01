@@ -221,7 +221,7 @@ export async function register(ctx: AppContext): Promise<void> {
     const ext = game.scenes.switchTo(`exterior:${game.state.zone}`);
     const sp = node.surfacePos ?? node.pos;
     let y = 0;
-    try { y = ctx.world().groundAt(sp[0], sp[1]); } catch { /* flat */ }
+    try { y = ctx.world().groundAt(sp[0], sp[1], 'floor'); } catch { /* flat */ }
     game.player.groundY = y;
     game.player.teleport(sp[0], sp[1], ext.collider, y);
     game.bus.emit('ui:toast', { text: `Back on the surface${node.label ? ` — ${node.label.replace(/^↑\s*/, '')}` : ''}`, ms: 2200 });
@@ -266,7 +266,7 @@ export async function register(ctx: AppContext): Promise<void> {
   // outdoors: sign posts (+ a hatch lid for stairs / hatches) at grade, 3 draw calls in total
   let markers: THREE.Group | null = null;
   let markerYs: number[] = [];
-  const groundAt = (x: number, z: number): number => { try { return ctx.world('ucla').groundAt(x, z); } catch { return 0; } };
+  const groundAt = (x: number, z: number): number => { try { return ctx.world('ucla').groundAt(x, z, 'floor'); } catch { return 0; } };
   const buildMarkers = (): THREE.Group => {
     const g = new THREE.Group();
     g.name = 'tunnel-entrances';
