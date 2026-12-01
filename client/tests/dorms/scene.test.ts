@@ -31,7 +31,7 @@ describe('DormInteriorScene', () => {
     expect(log.floors).toEqual([0]);
     expect(items.size).toBe(0);                       // nothing registered before enter()
     scene.enter('exterior:ucla');
-    expect([...items.values()].map((i) => i.kind).sort()).toEqual(['dorm:elevator', 'dorm:exit', 'dorm:plaque', 'dorm:stairs', 'dorm:stairs']);
+    expect([...items.values()].map((i) => i.kind).sort()).toEqual(['dorm:elevator', 'dorm:exit', 'dorm:plaque', 'dorm:stairs', 'dorm:stairs', ...(classic.floors[0].rooms.some((r) => r.kind === 'dining') ? ['dorm:venue'] : [])].sort());
     expect([...items.values()].every((i) => i.owner === scene.id)).toBe(true);
     scene.exit('exterior:ucla');
     expect(items.size).toBe(0);

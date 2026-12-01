@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Dorm } from '../../../shared/types.ts';
 import {
   DORM_MAX_WIDTH, DORM_MIN_WIDTH, FIXTURE_DORMS, FURNITURE, countDesks, countKind, footprintHintFromRing, furnitureRect,
-  generateDormBuilding, listEnterableRooms, reachableRooms, roomKey, sleepsOf, validateLayout,
+  generateDormBuilding, isSolid, listEnterableRooms, venueSpots, reachableRooms, roomKey, sleepsOf, validateLayout,
 } from '../../src/dorms/index.ts';
 import type { DormLayout } from '../../src/dorms/index.ts';
 import { checkStyleRules } from './rules.ts';
@@ -43,7 +43,7 @@ describe('dorm generator — fixture of 5 housing types', () => {
     expect(sigs.size).toBeGreaterThan(1);
   });
 
-  it('dining hall exists iff dorm.dining is non-empty, is large, named after the venue and furnished', () => {
+  it('dining foyer exists iff dorm.dining is non-empty, is named after the venue and leaves the venue doors clear', () => {
     for (const dorm of FIXTURE_DORMS) {
       const layout = layouts.get(dorm.id)!;
       const halls = layout.floors.flatMap((f) => f.rooms.filter((r) => r.kind === 'dining'));
@@ -52,10 +52,16 @@ describe('dorm generator — fixture of 5 housing types', () => {
       const h = halls[0];
       expect(h.floor).toBe(0);
       expect(h.label).toBe(dorm.dining[0]);
-      expect((h.rect.x1 - h.rect.x0) * (h.rect.z1 - h.rect.z0)).toBeGreaterThan(150);
-      expect(countKind([h], 'serving-counter')).toBeGreaterThanOrEqual(2);
-      expect(countKind([h], 'dining-set')).toBeGreaterThanOrEqual(8);
-      expect(countKind([h], 'tray-return')).toBe(1);
+      // the restaurant itself is a separate scene (client/src/dining): the foyer is a small room with benches
+      expect(h.rect.x1 - h.rect.x0).toBeGreaterThanOrEqual(7);
+      expect(countKind([h], 'bench')).toBeGreaterThanOrEqual(2);
+      const spots = venueSpots(layout);
+      expect(spots.length).toBeGreaterThanOrEqual(1);
+      for (const sp of spots) for (const f of h.furniture) {
+        if (!isSolid(f.kind)) continue;
+        const r = furnitureRect(f);
+        expect(sp.sx > r.x0 - 0.4 && sp.sx < r.x1 + 0.4 && sp.sz > r.z0 - 0.4 && sp.sz < r.z1 + 0.4).toBe(false);
+      }
     }
   });
 

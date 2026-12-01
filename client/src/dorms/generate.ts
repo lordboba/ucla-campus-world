@@ -408,7 +408,8 @@ class Gen {
     const corridors: XZ[][] = [];
     const ring = (r: DormRect): XZ[] => [[r.x0, r.z0], [r.x1, r.z0], [r.x1, r.z1], [r.x0, r.z1]];
     if (dining) {
-      const dw = clamp(W * 0.42, 16, 28);
+      // a foyer with the venue doors; the restaurant interiors are separate scenes (client/src/dining)
+      const dw = clamp(W * 0.14, 7, 9);
       xEnd = r3(W - STAIR_W - dw);
     }
     const corridor = fb.room('corridor', { x0: 0, z0: rd, x1: xEnd, z1: rd + cw }, 'Hall', 'corridor');

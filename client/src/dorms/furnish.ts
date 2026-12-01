@@ -366,25 +366,17 @@ function furnishRoom(p: Placer, room: DormRoom, doors: DormDoor[], main: DormDoo
       break;
     }
     case 'dining': {
-      // serving line along the north wall, seating to the south
-      const nServe = Math.max(2, Math.min(5, Math.floor((W - 3) / 3.4)));
-      for (let i = 0; i < nServe; i++) p.wall('N', 'serving-counter', { at: r.x0 + 1.5 + ((W - 3) * (i + 0.5)) / nServe, off: 0.9, reach: 0.6 });
-      p.spot('salad-bar', cx, r.z0 + 4.4, 0);
-      p.wall('E', 'drink-station', { from: 'start' });
-      p.wall('E', 'drink-station', { from: 'start' });
-      const entry = main ? doorSide(room, main) : 'W';
-      p.wall(entry, 'tray-return', { from: 'end' });
-      if (main) p.wall(entry, 'cashier', { at: (entry === 'W' || entry === 'E' ? main.z : main.x) - 1.9, off: 0.6, reach: 1.0 });
-      const set = FURNITURE['dining-set'];
-      const z0 = r.z0 + 5.7, z1 = r.z1 - 0.3;
-      const nx = Math.max(1, Math.floor((W - 1.4) / (set.w + 0.95))), nz = Math.max(1, Math.floor((z1 - z0 + 0.6) / (set.d + 0.9)));
-      for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
-        p.spot('dining-set', r.x0 + 0.7 + ((W - 1.4) * (i + 0.5)) / nx, z0 + ((z1 - z0) * (j + 0.5)) / nz, 0, { variant: (i + j) % 4 });
+      // foyer in front of the restaurant doors (north / south wall centres stay clear for the venue doors):
+      // benches and plants along the side walls, an hours / menu board, a hand-sanitiser stand by the doors
+      const doorClear = (z: number): DormRect => ({ x0: cx - 1.6, x1: cx + 1.6, z0: z - 1.8, z1: z + 1.8 });
+      p.addKeepout(doorClear(r.z0)); p.addKeepout(doorClear(r.z1));
+      for (const side of ['W', 'E'] as Side[]) {
+        p.wall(side, 'bench', { from: 'start' }); p.wall(side, 'bench', { from: 'end' });
+        p.wall(side, 'plant', { from: 'start' }); p.wall(side, 'plant', { from: 'end' });
       }
-      p.wall('S', 'plant', { from: 'start' });
-      p.wall('S', 'plant', { from: 'end' });
-      p.wall('S', 'notice-board', { from: 'center' });
-      p.wall('E', 'poster', { from: 'end' });
+      p.wall('N', 'notice-board', { at: cx - 2.4, reach: 1.5 }) ?? p.wall('N', 'notice-board', { from: 'start' });
+      p.wall('S', 'notice-board', { at: cx + 2.4, reach: 1.5 });
+      p.spot('rug', cx, cz, 0, { w: Math.min(2.6, W - 3), d: Math.min(3.2, D - 4) });
       break;
     }
     case 'stairs': {

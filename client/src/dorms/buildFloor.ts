@@ -13,6 +13,7 @@ import type { ColliderBox, WallSeg } from './geom.ts';
 import { Geo } from './geo.ts';
 import { TINTS, disposeFurniturePrototypes, furniturePrototype } from './protos.ts';
 import { floorInteractables } from './interact.ts';
+import { venueSpots } from './venues.ts';
 import type { DormInteractable } from './interact.ts';
 
 export interface DormFloorBuild {
@@ -227,6 +228,8 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
     }
   }
 
+  // restaurant doors of the ground-floor foyer (venues live in client/src/dining)
+  const venueDoors = floorIndex === 0 ? venueSpots(layout).map((v) => ({ v, index: plateLabels.push(v.venue.name) - 1 })) : [];
   const atlas = makeAtlas(plateLabels);
   const WH = atlas.white;
 
@@ -256,6 +259,24 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
         else decal.quad(a0, y0, off, a1, y0, off, a1, y0 + ph, off, a0, y0 + ph, off, 0, 0, 1, 0xffffff, 1, 1, 1, 1, 1, uv);
       } else if (face < 0) decal.quad(off, y0, a0, off, y0, a1, off, y0 + ph, a1, off, y0 + ph, a0, -1, 0, 0, 0xffffff, 1, 1, 1, 1, 1, uv);
       else decal.quad(off, y0, a1, off, y0, a0, off, y0 + ph, a0, off, y0 + ph, a1, 1, 0, 0, 0xffffff, 1, 1, 1, 1, 1, uv);
+    }
+  }
+
+  for (const { v, index } of venueDoors) {
+    // glazed double door set into the foyer wall, a header sign with the venue name
+    const face = v.wall === 'N' ? 1 : -1, c = v.z, hw = 1.25, top = 2.4;
+    const z0 = c + face * t, z1 = c + face * (t + 0.06);
+    shell.box(v.x - hw - 0.08, 0, Math.min(z0, z1), v.x - hw, top, Math.max(z0, z1), FRAME_COL);
+    shell.box(v.x + hw, 0, Math.min(z0, z1), v.x + hw + 0.08, top, Math.max(z0, z1), FRAME_COL);
+    shell.box(v.x - hw - 0.08, top, Math.min(z0, z1), v.x + hw + 0.08, top + 0.08, Math.max(z0, z1), FRAME_COL);
+    shell.box(v.x - hw, 0.02, Math.min(z0, z1) + 0.01, v.x + hw, top, Math.max(z0, z1) - 0.01, 0x7f9fb3);   // glass leaves
+    shell.box(v.x - 0.03, 0, Math.min(z0, z1), v.x + 0.03, top, Math.max(z0, z1), FRAME_COL);
+    for (const sx of [-1, 1]) shell.box(v.x + sx * 0.25 - 0.02, 0.95, Math.min(z1, z1 + face * 0.05), v.x + sx * 0.25 + 0.02, 1.25, Math.max(z1, z1 + face * 0.05), 0xc9ced3);
+    if (atlas.texture) {
+      const off = c + face * (t + 0.075), pw = 2.2, ph = 0.42, y0 = top + 0.14;
+      const uv = atlas.uv(index);
+      if (face < 0) decal.quad(v.x + pw / 2, y0, off, v.x - pw / 2, y0, off, v.x - pw / 2, y0 + ph, off, v.x + pw / 2, y0 + ph, off, 0, 0, -1, 0xffffff, 1, 1, 1, 1, 1, uv);
+      else decal.quad(v.x - pw / 2, y0, off, v.x + pw / 2, y0, off, v.x + pw / 2, y0 + ph, off, v.x - pw / 2, y0 + ph, off, 0, 0, 1, 0xffffff, 1, 1, 1, 1, 1, uv);
     }
   }
 

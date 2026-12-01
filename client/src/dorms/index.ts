@@ -81,6 +81,8 @@ export type { DormFloorBuild, BuildFloorOptions } from './buildFloor.ts';
 export { DormInteriorScene, plaqueText } from './scene.ts';
 export type { DormSceneDeps, DormInteractionSink, DormFloorChoice } from './scene.ts';
 export { FIXTURE_DORMS } from './fixtures.ts';
+export { setDormVenueHook, dormVenueHook, venueSpots } from './venues.ts';
+export type { DormVenueHook, DormVenueRef, VenueSpot } from './venues.ts';
 
 /**
  * Width/depth of the smallest rectangle (over all edge directions) enclosing a building footprint.

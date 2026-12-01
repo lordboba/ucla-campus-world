@@ -13,6 +13,7 @@ import { buildFloorCollider } from './collide.ts';
 import { floorLabel, listEnterableRooms } from './interact.ts';
 import type { DormInteractData, DormInteractable, DormRoomTarget } from './interact.ts';
 import { pointInRect } from './geom.ts';
+import { dormVenueHook } from './venues.ts';
 
 /** The slice of InteractionSystem the scene uses. */
 export interface DormInteractionSink {
@@ -167,6 +168,12 @@ export class DormInteriorScene implements GameScene {
         break;
       }
       case 'stairs': this.setFloor(data.toFloor, data.connectorId); break;
+      case 'venue': {
+        const h = dormVenueHook();
+        if (h) h.enter(data.dormId, data.venueId);
+        else this.deps.emit?.('ui:toast', { text: `${data.name} — the dining interior is not loaded.`, ms: 3000 });
+        break;
+      }
       case 'elevator': {
         const n = this.layout.floors.length;
         const epoch = this.epoch;
