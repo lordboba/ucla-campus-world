@@ -354,6 +354,14 @@ class Garage:
         for c in self.cores:
             if c['bump']:
                 self.core_edges.update(c['bump'])
+            else:
+                mx = sum(p[0] for p in c['poly']) / len(c['poly']); my = sum(p[1] for p in c['poly']) / len(c['poly'])
+                grown = [(mx + (p[0] - mx) * 1.06 + math.copysign(0.2, p[0] - mx), my + (p[1] - my) * 1.06 + math.copysign(0.2, p[1] - my))
+                         for p in c['poly']]
+                for i in range(n):
+                    a, q = fp[i], fp[(i + 1) % n]
+                    if pip((a[0] + q[0]) / 2, (a[1] + q[1]) / 2, grown):
+                        self.core_edges.add(i)
         self.excl += [c['poly'] for c in self.cores]
         self.report['cores'] = len(self.cores)
 
@@ -991,7 +999,7 @@ class Garage:
         # rail collider along the outer side
         pa, pc = fr.P(u_top - sgn * (steps * RUN + ((steps - 1) // PER) * LAND) + sgn * 1.5, 0, w1 + 0.05), fr.P(u_top, 0, w1 + 0.12)
         if abs(fr.d.x) > 0.999 or abs(fr.d.y) > 0.999:
-            self.b.solid(min(pa.x, pc.x), max(pa.x, pc.x), min(pa.y, pc.y), max(pa.y, pc.y), g + 1.0)
+            self.b.solid(min(pa.x, pc.x) - 0.06, max(pa.x, pc.x) + 0.06, min(pa.y, pc.y) - 0.06, max(pa.y, pc.y) + 0.06, g + 1.0)
         # gap in the parapet colliders at the stair head: remove solids overlapping the landing
         hx = fr.P(u_top + sgn * 0.6, 0, -0.3)
         keep = []
