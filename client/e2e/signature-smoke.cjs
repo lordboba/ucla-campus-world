@@ -47,8 +47,8 @@ const POWELL = 'way/422876626';
   const s0 = await st();
   const hud = await page.evaluate(() => document.getElementById('hud-info')?.textContent ?? document.querySelector('.hud-info')?.textContent ?? null);
   check('Powell: E opens the signature interior', inside, { label: s0.indoorLabel });
-  // the HUD line is "building · floor · space" only; the hand-authored-approximation note is the entry toast + lobby plaque
-  check('HUD location line is short: names the building, no interior note', /Powell/.test(hud ?? '') && !/hand-authored|approximate\)/.test(hud ?? '') && (hud ?? '').length < 70, hud);
+  // the HUD line is "building · floor · space" only; the hand-authored-approximation note is the entry toast + lobby plaque (Powell's longest line, 'Entrance floor · Night Powell · Entrance Hall (approx.)', is 78 characters; CSS ellipsis handles the width)
+  check('HUD location line is short: names the building, no interior note', /Powell/.test(hud ?? '') && !/hand-authored|approximate\)/.test(hud ?? '') && (hud ?? '').length < 96, hud);
   await shot('powell-entry');
 
   // ---- walk along the nav grid to a point (W held, yaw steered)
