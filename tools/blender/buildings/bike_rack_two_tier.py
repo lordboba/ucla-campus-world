@@ -36,8 +36,8 @@ for i in range(8):
     x = -hx + P / 2 + i * P
     if i % 2 == 0:
         bk.box(B, x - 0.05, x + 0.05, -0.95, 0.95, 0.0, 0.07, 'bk_galv_dark')
-        bk.bar(B, (x, 0.60, 0.07), (x, 0.70, 0.45), 0.012, G, seg=4)              # wheel hoop
+        bk.box(B, x - 0.05, x + 0.05, 0.62, 0.72, 0.07, 0.16, G)                       # wheel chock
     else:
         bk.box(B, x - 0.05, x + 0.05, -1.0, 1.0, 1.11, 1.18, 'bk_galv_dark', bottom=True)
-        bk.bar(B, (x, 0.85, 1.18), (x, 0.95, 1.50), 0.012, G, seg=4)
+        bk.box(B, x - 0.05, x + 0.05, 0.78, 0.88, 1.18, 1.27, G)                       # wheel chock
         bk.bar(B, (x, -0.75, 0.0), (x, -0.95, 1.11), 0.015, 'bk_black', seg=4)     # gas strut

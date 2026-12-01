@@ -155,7 +155,7 @@ def wheel(acc, cy, lod=1):
             dy, dz = (WHEEL_R - 2 * tr) * math.cos(a), (WHEEL_R - 2 * tr) * math.sin(a)
             bar(acc, (0, cy - dy, z - dz), (0, cy + dy, z + dz), 0.004, 'bk_chrome', seg=3)
     else:
-        torus(acc, (0, cy, z), WHEEL_R - tr, tr, 'bk_rubber', n=12, m=3)
+        torus(acc, (0, cy, z), WHEEL_R - tr, tr, 'bk_rubber', n=14, m=3)
         disc_x(acc, (0, cy, z), WHEEL_R - 2 * tr, 'bk_spokes', seg=8)
         return
     bar(acc, (-0.05, cy, z), (0.05, cy, z), 0.022, 'bk_chrome', seg=6, caps=True)
