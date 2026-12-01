@@ -52,8 +52,8 @@ balls = [
     E((1.42, -0.12, 1.24), (0.34, 0.21, 0.16), rot=(0, 0.05, 0)),  # upper jaw / muzzle
     E((1.34, -0.11, 1.03), (0.25, 0.17, 0.09), rot=(0, 0.55, 0)),  # lower jaw dropped: wide-open roar
     E((1.62, -0.15, 1.25), (0.12, 0.11, 0.1)),   # nose
-    E((0.98, 0.13, 1.56), (0.1, 0.11, 0.09)),    # small ears sunk in the fur
-    E((0.98, -0.25, 1.56), (0.1, 0.11, 0.09)),
+    E((1.0, 0.13, 1.47), (0.1, 0.11, 0.09)),    # small ears sunk in the fur
+    E((1.0, -0.25, 1.47), (0.1, 0.11, 0.09)),
     E((-0.15, 0, 0.62), (0.80, 0.48, 0.32)),     # heavy belly
     E((-1.05, 0, 0.98), (0.14, 0.11, 0.11)),     # tail stub
 ]
@@ -69,11 +69,11 @@ for (x, y, _) in PAWS:  # broad paws
 # polished details (nose, fangs, claws), in a lighter rubbed bronze
 detail = [E((1.68, -0.15, 1.27), (0.08, 0.08, 0.07))]
 for dy in (-0.07, 0.07):
-    detail.append(E((1.60, -0.13 + dy, 1.12), (0.035, 0.03, 0.075)))    # upper fangs
-    detail.append(E((1.50, -0.12 + dy, 1.02), (0.03, 0.03, 0.065)))     # lower fangs
+    detail.append(E((1.47, -0.13 + dy, 1.16), (0.035, 0.03, 0.075)))    # upper fangs
+    detail.append(E((1.38, -0.12 + dy, 1.05), (0.03, 0.03, 0.065)))     # lower fangs
 for (x, y, s_) in PAWS:
     for dy in (-0.12, -0.04, 0.04, 0.12):
-        detail.append(E((x + 0.28 * s_, y + dy * s_, 0.06), (0.09 * s_, 0.035, 0.04), rot=(0, 0.4, 0)))
+        detail.append(E((x + 0.25 * s_, y + dy * s_, 0.07), (0.09 * s_, 0.035, 0.04), rot=(0, 0.4, 0)))
 
 n = sk.organic(b.B, balls, 'bronze', res=0.03, ratio=0.3, xform=sk.place(CX, CY, PLINTH - 0.04, HEADING, SCALE), min_z=None)
 n += sk.organic(b.B, detail, 'bronze_light', res=0.015, threshold=0.35, ratio=0.4, xform=sk.place(CX, CY, PLINTH - 0.04, HEADING, SCALE))
