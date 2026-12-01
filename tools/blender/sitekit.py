@@ -287,7 +287,7 @@ def _lawn(seed=41, size=512):
 def _water(seed=51, size=256):
     def make():
         n = textures.vnoise(size, size, 16, 16, 4, seed)
-        col = np.array((0.42, 0.40, 0.33))[None, None, :] * (0.85 + 0.3 * n)[..., None]
+        col = np.array((0.55, 0.48, 0.38))[None, None, :] * (0.85 + 0.3 * n)[..., None]
         return {'color': col, 'normal': textures.normal_from_height(n, 4.0)}
     return make
 
@@ -326,18 +326,21 @@ def _brickset(tones, course=0.1, blen=0.2, nbx=10, tile=2.0, seed=81, mortar=0.0
         U, V = textures.uv_grid(W, H, tile, tile)
         if stack:
             U = U + 0.0
-        c, h = textures.brick_field(U, V, course, blen, nbx, mortar=mortar, seed=seed, tones=tones)
+        c, h = textures.brick_field(U, V, course, blen, nbx, mortar=mortar, seed=seed, tones=np.array(tones))
         col = textures.finish_color(c, h, W, H, seed + 1, mortar=np.array((0.66, 0.62, 0.56)))
         return {'color': col, 'normal': textures.normal_from_height(textures.relief(h, W, H, seed + 2), 5.0)}
     return make
 
 
-def _waterfall(seed=91, size=256):
-    """Falling water curtain: white vertical streaks over dark water (for a well's wall)."""
+def _waterfall(seed=91, size=256, light=False):
+    """Falling water curtain: white vertical streaks over dark water (for a well's wall); light=True
+    is a mostly white curtain."""
     def make():
         s = textures.vnoise(size, size, 48, 3, 3, seed)
         n = textures.vnoise(size, size, 16, 16, 2, seed + 1)
-        w = np.clip((s - 0.35) * 2.2, 0, 1) * (0.7 + 0.3 * n)
+        w = np.clip((s - (0.1 if light else 0.35)) * 2.2, 0, 1) * (0.7 + 0.3 * n)
+        if light:
+            w = 0.55 + 0.45 * w
         col = np.array((0.12, 0.16, 0.17))[None, None, :] * (1 - w[..., None]) + np.array((0.85, 0.88, 0.88))[None, None, :] * w[..., None]
         return {'color': col, 'normal': textures.normal_from_height(s, 3.0)}
     return make
@@ -401,7 +404,7 @@ def define_site_materials():
 # ---------------------------------------------------------------------------------------------- site on slopes
 
 
-def stair_at(b, z0, **kw):
+def stair_at(b, z0, riser=None, **kw):
     """b.stair(**kw) raised by z0: the kit's stair always starts at z = 0, so this builds it on a
     scratch Building and copies the geometry, ramps and solids over with the offset."""
     from ucla_arch import building as bmod
@@ -409,7 +412,13 @@ def stair_at(b, z0, **kw):
     bmod._CURRENT.remove(s)
     s.stair(**kw)
     for f, m, ao in zip(s.G.F, s.G.M, s.G.AO):
-        b.G.face([(s.G.V[i][0], s.G.V[i][1], s.G.V[i][2] + z0) for i in f], m, ao)
+        pts = [(s.G.V[i][0], s.G.V[i][1], s.G.V[i][2] + z0) for i in f]
+        if riser is not None:
+            from mathutils import Vector
+            n = geom.newell([Vector(p) for p in pts])
+            if n.length > 0 and abs(n.normalized().z) < 0.1:
+                m = riser   # vertical faces (risers, step ends) in their own, darker material
+        b.G.face(pts, m, ao)
     for r in s.ramps:
         r = dict(r); r['h0'] = round(r['h0'] + z0, 3); r['h1'] = round(r['h1'] + z0, 3)
         b.ramps.append(r)

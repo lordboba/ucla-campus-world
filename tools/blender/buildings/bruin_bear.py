@@ -12,7 +12,9 @@ import sitekit as sk
 
 sk.define_site_materials()
 materials.define('plinth', texture=sk._noise_tex((0.80, 0.77, 0.70), 0.05, 30, 14), tile=(2.0, 2.0), rough=0.8)
-sk.smooth('bronze')
+sk.smooth('bronze', 'bronze_light')
+materials.define('bronze', texture=sk._noise_tex((0.23, 0.18, 0.14), 0.22, 36, 3, streak=0.35), tile=(1.0, 1.0), metal=0.6, rough=0.55)
+materials.define('bronze_light', color=(0.61, 0.48, 0.31), metal=0.85, rough=0.3)
 
 CX, CY = -94.2, 0.3          # OSM node of the statue (the game's spawn point), Blender XY
 HEADING = 110.0              # walks east-south-east into Bruin Plaza (estimated from photos)
@@ -41,29 +43,40 @@ def leg(top, knee, foot, r0, r1):
 
 # bear authored facing +X, origin under the middle of its paws, z up, metres (overall ~2.9 m long)
 balls = [
-    E((-0.72, 0, 0.98), (0.60, 0.50, 0.50)),     # rump
-    E((-0.15, 0, 0.98), (0.75, 0.53, 0.52)),     # barrel
-    E((0.42, 0, 1.03), (0.55, 0.50, 0.55)),      # chest / shoulders
-    E((0.22, 0, 1.30), (0.62, 0.38, 0.30)),      # shoulder hump
-    E((0.72, 0, 1.22), (0.44, 0.42, 0.46), rot=(0, -0.45, 0)),  # thick neck ruff, rising: head held up
-    E((1.0, 0, 1.42), (0.42, 0.40, 0.37)),       # massive head
-    E((1.32, 0, 1.47), (0.27, 0.20, 0.13), rot=(0, -0.2, 0)),   # upper jaw / muzzle, raised
-    E((1.26, 0, 1.25), (0.23, 0.16, 0.09), rot=(0, 0.3, 0)),    # lower jaw, dropped: open roar
-    E((1.50, 0, 1.53), (0.12, 0.11, 0.1)),       # nose
-    E((0.94, 0.22, 1.64), (0.09, 0.11, 0.12)),   # ears
-    E((0.94, -0.22, 1.64), (0.09, 0.11, 0.12)),
-    E((-0.15, 0, 0.68), (0.62, 0.42, 0.25)),     # belly
-    E((-1.08, 0, 1.05), (0.14, 0.11, 0.11)),     # tail stub
+    E((-0.72, 0, 0.92), (0.55, 0.50, 0.46)),     # rump, lower than the hump
+    E((-0.15, 0, 0.96), (0.75, 0.53, 0.52)),     # barrel
+    E((0.42, 0, 1.03), (0.60, 0.55, 0.62)),      # deep chest / shoulders
+    E((0.25, 0, 1.40), (0.72, 0.46, 0.36)),      # shoulder hump: the highest point of the back
+    E((0.80, -0.02, 1.15), (0.44, 0.42, 0.44), rot=(0, 0.1, 0)),  # thick neck ruff, head pushed forward
+    E((1.08, -0.06, 1.28), (0.44, 0.40, 0.38)),  # massive head, turned to the bear's right
+    E((1.42, -0.12, 1.24), (0.34, 0.21, 0.16), rot=(0, 0.05, 0)),  # upper jaw / muzzle
+    E((1.34, -0.11, 1.03), (0.25, 0.17, 0.09), rot=(0, 0.55, 0)),  # lower jaw dropped: wide-open roar
+    E((1.62, -0.15, 1.25), (0.12, 0.11, 0.1)),   # nose
+    E((0.98, 0.13, 1.56), (0.1, 0.11, 0.09)),    # small ears sunk in the fur
+    E((0.98, -0.25, 1.56), (0.1, 0.11, 0.09)),
+    E((-0.15, 0, 0.62), (0.80, 0.48, 0.32)),     # heavy belly
+    E((-1.05, 0, 0.98), (0.14, 0.11, 0.11)),     # tail stub
 ]
 # lateral walk: left fore forward, right fore back; right hind forward, left hind back
-balls += leg((0.52, 0.27, 0.95), (0.70, 0.29, 0.48), (0.78, 0.30, 0.12), 0.30, 0.19)
-balls += leg((0.45, -0.27, 0.95), (0.30, -0.29, 0.48), (0.22, -0.30, 0.12), 0.30, 0.19)
-balls += leg((-0.72, -0.28, 0.95), (-0.48, -0.30, 0.52), (-0.50, -0.31, 0.12), 0.33, 0.19)
-balls += leg((-0.85, 0.28, 0.95), (-1.0, 0.30, 0.50), (-1.05, 0.31, 0.12), 0.33, 0.19)
-for (x, y) in ((0.86, 0.30), (0.27, -0.30), (-0.45, -0.31), (-1.0, 0.31)):  # broad paws
-    balls.append(E((x, y, 0.07), (0.25, 0.17, 0.1)))
+balls += leg((0.52, 0.27, 0.95), (0.70, 0.29, 0.48), (0.78, 0.30, 0.12), 0.36, 0.24)
+balls += leg((0.45, -0.27, 0.95), (0.30, -0.29, 0.48), (0.22, -0.30, 0.12), 0.36, 0.24)
+balls += leg((-0.72, -0.28, 0.92), (-0.48, -0.30, 0.52), (-0.50, -0.31, 0.12), 0.38, 0.23)
+balls += leg((-0.85, 0.28, 0.92), (-1.0, 0.30, 0.50), (-1.05, 0.31, 0.12), 0.38, 0.23)
+PAWS = ((0.90, 0.30, 1.0), (0.34, -0.30, 1.0), (-0.40, -0.31, 0.7), (-0.95, 0.31, 0.7))
+for (x, y, _) in PAWS:  # broad paws
+    balls.append(E((x, y, 0.07), (0.30, 0.21, 0.1)))
+
+# polished details (nose, fangs, claws), in a lighter rubbed bronze
+detail = [E((1.68, -0.15, 1.27), (0.08, 0.08, 0.07))]
+for dy in (-0.07, 0.07):
+    detail.append(E((1.60, -0.13 + dy, 1.12), (0.035, 0.03, 0.075)))    # upper fangs
+    detail.append(E((1.50, -0.12 + dy, 1.02), (0.03, 0.03, 0.065)))     # lower fangs
+for (x, y, s_) in PAWS:
+    for dy in (-0.12, -0.04, 0.04, 0.12):
+        detail.append(E((x + 0.28 * s_, y + dy * s_, 0.06), (0.09 * s_, 0.035, 0.04), rot=(0, 0.4, 0)))
 
 n = sk.organic(b.B, balls, 'bronze', res=0.03, ratio=0.3, xform=sk.place(CX, CY, PLINTH - 0.04, HEADING, SCALE), min_z=None)
+n += sk.organic(b.B, detail, 'bronze_light', res=0.015, threshold=0.35, ratio=0.4, xform=sk.place(CX, CY, PLINTH - 0.04, HEADING, SCALE))
 print('bear triangles', n)
 
 # --- plinth (clipped corners, projecting top course) --------------------------------------------------------------------------------------
