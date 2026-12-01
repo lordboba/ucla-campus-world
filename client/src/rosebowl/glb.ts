@@ -52,6 +52,13 @@ export class GlbStadiumModel extends StadiumModel {
 }
 
 const GLB_ROWS = 77;
+/**
+ * Plain OSM outlines (kind 'yes', 10 m extrusions) that stand where the MODEL has its Terry Donahue Pavilion: with
+ * the model seated they are not part of the scene's zone — neither drawn nor colliding (their prisms would close the
+ * pavilion's arcade and the concourse beside its cores, which the model opens). Only the scene built on the model
+ * leaves them out; the procedural bowl keeps them.
+ */
+export const MODEL_REPLACED_OUTLINES: ReadonlySet<string> = new Set(['way/558309929', 'way/558309673', 'way/558309932']);
 /** How far the model's bowl is sunk: nodes inside this t go to just under the field (see pad.ts sinkBowl). */
 export const SINK_T = 0.62;
 /** The sunk ground lies this far under the model's field (so it never shows through the turf). */
@@ -74,7 +81,7 @@ export function apronOf(lm: Pick<Landmark, 'apron'>, centre: readonly [number, n
 
 export interface SeatedStadiumModel {
   model: GlbStadiumModel;
-  /** The zone to build the scene from: the stadium building kept (the scene loads the model for it), without entrances. */
+  /** The zone to build the scene from: the stadium building kept (the scene loads the model for it), without entrances; without MODEL_REPLACED_OUTLINES. */
   zone: Zone;
   /** The levelled and sunk heightfield, and the same as the scene's Terrain (the stadium seated on the pad). */
   usgs: TerrainData; terrain: Terrain;
@@ -100,7 +107,7 @@ export function seatStadiumModel(usgs: TerrainData | null | undefined, prepared:
     // the plan of a gate tunnel: within half its width (and its walls) of its centre line, from the cross-aisle's edge out
     (x, z) => tunnels.some((t) => segmentDistance(t.a, t.b, x, z) < t.width / 2 + 0.5 && (x - t.a[0]) * (t.b[0] - t.a[0]) + (z - t.a[1]) * (t.b[1] - t.a[1]) > 0));
   model.corridorLevel = (lm.frame?.crossAisle ?? lm.frame?.ground ?? 0) - fieldRel;
-  const zone: Zone = { ...prepared.zone, buildings: [...prepared.zone.buildings, { ...stadium, entrances: [] }] };
+  const zone: Zone = { ...prepared.zone, buildings: [...prepared.zone.buildings.filter((b) => !MODEL_REPLACED_OUTLINES.has(b.id)), { ...stadium, entrances: [] }] };
   const pad = flattenStadiumPad(usgs, model, apronOf(lm, [frame.cx, frame.cz]));
   const sunk = sinkBowl(pad.terrain, model, pad.baseY + fieldRel - SINK_UNDER, SINK_T);
   const terrain = terrainFromUsgs(sunk, zone, pad.affects);

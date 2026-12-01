@@ -9,7 +9,7 @@ import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import { PLAYER_RADIUS } from '../src/player/playerConst.ts';
 import { canClimb } from '../src/player/climbRule.ts';
 import { LEGACY_WALL_TOPS, legacyWallBoxes, withRoseBowlCollision } from '../src/rosebowl/collision.ts';
-import { APRON_SKIRT, SINK_UNDER, apronOf, seatStadiumModel, type SeatedStadiumModel } from '../src/rosebowl/glb.ts';
+import { APRON_SKIRT, MODEL_REPLACED_OUTLINES, SINK_UNDER, apronOf, seatStadiumModel, type SeatedStadiumModel } from '../src/rosebowl/glb.ts';
 import { StadiumModel, prepareStadiumZone } from '../src/rosebowl/model.ts';
 import { flattenStadiumPad } from '../src/rosebowl/pad.ts';
 import { flatTerrain, terrainFromFile, type TerrainData } from '../src/terrain/load.ts';
@@ -155,6 +155,18 @@ describe('the model on the terrain (seatStadiumModel)', () => {
     expect(poke).toBeLessThan(0.05);
     expect(ground(f.cx, f.cz)).toBeCloseTo(seated.fieldY, 2);
     expect(seated.zone.buildings.some((b) => b.id === prepared.stadium.id && b.entrances.length === 0)).toBe(true);
+    // the plain OSM outlines under the model's pavilion are not in the scene's zone (neither drawn nor a collision prism);
+    // every one of them is a real building of the zone that overlaps the pavilion's blocks, and nothing else goes
+    expect(MODEL_REPLACED_OUTLINES.size).toBe(3);
+    for (const id of MODEL_REPLACED_OUTLINES) {
+      const b = zone.buildings.find((x) => x.id === id)!;
+      expect(b, id).toBeDefined(); expect(b.name, id).toBeFalsy();
+      expect(seated.zone.buildings.some((x) => x.id === id), id).toBe(false);
+      const near = BLOCKS.some((k) => k.ring.some((p) => pointInRing(b.footprint, p[0], p[1])) || b.footprint.some((p) => pointInRing(k.ring, p[0], p[1]))
+        || Math.min(...k.ring.map((p) => Math.min(...b.footprint.map((q) => dist(p, q as P2))))) < 12);
+      expect(near, `${id} is at the pavilion`).toBe(true);
+    }
+    expect(seated.zone.buildings.length).toBe(prepared.zone.buildings.length + 1 - MODEL_REPLACED_OUTLINES.size);
   });
   it('Terrain.setBase seats a building by hand', () => {
     const t = Terrain.flat();

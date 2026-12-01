@@ -1,7 +1,8 @@
 // The Rose Bowl MODEL walked in the built game (default http://127.0.0.1:8787 serving the built client):
 //   arrive by bus from UCLA, stand on the plaza; all 8 stops on the visible ground and clear of solids; the ground
 //   level with the model along its whole perimeter (fence, apron ring, plaza); on foot from the shuttle stop through
-//   the south gate and tunnel, down an aisle to the field; a diagonal tunnel end to end; no way out of it sideways;
+//   the south gate and tunnel, down an aisle to the field; a diagonal tunnel end to end; no way out of it sideways where
+//   it is walled, out into the concourse beyond its inner wall; from the west stop into the concourse and up to that wall;
 //   the rows carried over a tunnel walked across and the corridor beneath walked under them; west tunnel 21 from the
 //   pavilion's arcade to the cross-aisle; the players' tunnel; the entry tower in the fence line; a diagonal fence run.
 // Every position comes from the model's manifest (src/world/landmarks/rose_bowl.json: frame, tunnels, gates, walls, apron).
@@ -175,19 +176,34 @@ const V_SOUTH = Math.min(...apronLocal.map((p) => p[1]));
   const d3 = await walkToward(tout[0], tout[1], 60000);
   info.diagonal = { toMiddle: d1, toCrossAisle: d2, backOut: d3, y: await rel() };
   check('diagonal tunnel walked in and back out', d1 < 3.1 && d2 < 3.1 && d3 < 3.1 && Math.abs(info.diagonal.y) < 0.1, info.diagonal);
-  // sideways out of it: from the middle, push at both sides for a few seconds
-  const half = M.tunnels[T].width / 2, [tdx, tdz] = tunnelDir(T);
-  const side = [];
-  for (const sgn of [1, -1]) {
-    // (a teleport lands on top: the rows over the tunnel; walk in from outside instead)
-    await tp(tout[0], tout[1]); await walkToward(tmid[0], tmid[1], 40000, 1.5);
-    const to = along(T, LT * 0.62, sgn * 12);
-    await walkToward(to[0], to[1], 9000, 1);
-    const p = await pos(), d = (p[0] - M.tunnels[T].a[0]) * tdx + (p[1] - M.tunnels[T].a[1]) * tdz;
-    side.push({ off: +Math.abs(-(p[0] - tmid[0]) * tdz + (p[1] - tmid[1]) * tdx).toFixed(2), along: +d.toFixed(1), y: +(p[2] - st.groundY).toFixed(2) });
-  }
-  info.sideways = { halfWidth: +half.toFixed(2), length: +LT.toFixed(1), side };
-  check('no way out of the tunnel sideways', side.every((r) => (r.along > LT - 0.3 || r.along < 0.3 || r.off < half + 1.5) && Math.abs(r.y) < 0.3), info.sideways);
+  // sideways out of it. The tunnel is walled from the cross-aisle as far as the concourse's inner wall (about a third
+  // of its length: the well between its cheek walls, then the roofed part); beyond that wall it runs on across the
+  // open concourse under the upper rows. So: no way out sideways in the walled part, and out at grade beyond it.
+  const half = M.tunnels[T].width / 2, [tdx, tdz] = tunnelDir(T), ta = M.tunnels[T].a;
+  const local = (p) => [(p[0] - ta[0]) * tdx + (p[1] - ta[1]) * tdz, -(p[0] - ta[0]) * tdz + (p[1] - ta[1]) * tdx]; // [along, aside]
+  /** How far from the cross-aisle the tunnel's own side walls reach (m along it): the manifest's 'tunnel' runs beside its centre line. */
+  const walledTo = Math.max(...M.walls.filter((w) => w.kind === 'tunnel').map((w) => [local(w.a), local(w.b)])
+    .filter(([p, q]) => Math.abs(p[1]) < 4 && Math.abs(q[1]) < 4 && p[0] > -2 && p[0] < LT + 2).map(([p, q]) => Math.max(p[0], q[0])));
+  const push = async (d, aside) => {
+    const rows = [];
+    for (const sgn of [1, -1]) {
+      // (a teleport lands on top: the rows over the tunnel; walk in from outside instead)
+      await tp(tout[0], tout[1]);
+      const from = along(T, d), to = along(T, d, sgn * aside);
+      await walkToward(from[0], from[1], 40000, 1.5);
+      await walkToward(to[0], to[1], 9000, 1);
+      const p = await pos(), l = local(p);
+      rows.push({ off: +Math.abs(l[1]).toFixed(2), along: +l[0].toFixed(1), y: +(p[2] - st.groundY).toFixed(2), hud: await hud() });
+    }
+    return rows;
+  };
+  const walled = await push(walledTo * 0.6, 12), open = await push(LT * 0.62, 8);
+  info.sideways = { halfWidth: +half.toFixed(2), length: +LT.toFixed(1), walledTo: +walledTo.toFixed(1), walled, open };
+  check('no way out of the tunnel sideways where it is walled (cross-aisle to the concourse\'s inner wall)',
+    walledTo > LT * 0.2 && walledTo < LT * 0.5 && walled.every((r) => (r.along > walledTo - 0.3 || r.along < 0.3 || r.off < half + 1.5) && Math.abs(r.y) < 0.3), info.sideways);
+  check('beyond the inner wall the tunnel is open to the concourse: out sideways at grade, under the upper rows',
+    open.every((r) => r.along > walledTo && r.along < LT && r.off > half + 4 && Math.abs(r.y) < 0.1 && /Concourse/.test(r.hud || '')), info.sideways);
+  await lookAt(...along(T, walledTo + 1), 0.1, 4); await shot('3d-concourse-beside-tunnel-4');
 
   // ---------------- the rows carried over that tunnel: stand on them, walk across the slot along a row
   await tp(tmid[0], tmid[1]);
@@ -224,12 +240,25 @@ const V_SOUTH = Math.min(...apronLocal.map((p) => p[1]));
   // ---------------- the pavilion: from the west stop under its arcade, into west tunnel 21, to the cross-aisle
   const west = stops.find((s) => s.id === 'return/rosebowl-west');
   await tp(west.pos[0], west.pos[1]);
-  const wl = toLocal(west.pos[0], west.pos[1]), into = toWorld(wl[0] + 60, wl[1]);
-  await walkToward(into[0], into[1], 12000, 1);
+  // straight at the bowl: under the block on its piers (it was the pavilion's back wall) into the concourse under the upper rows
+  const wl = toLocal(west.pos[0], west.pos[1]), into = toWorld(-95, wl[1]);
+  const wIn0 = await walkToward(into[0], into[1], 30000, 1.5);
   const pw = await pos(), pwl = toLocal(pw[0], pw[1]);
-  info.pavilion = { westStopU: +wl[0].toFixed(1), stoppedAtU: +pwl[0].toFixed(2), y: await rel() };
-  check('from the west stop: under the pavilion\'s arcade (it was a wall), as far as the foot of the stand', pwl[0] > wl[0] + 5 && pwl[0] < -95 && Math.abs(info.pavilion.y) < 0.2, info.pavilion);
+  info.pavilion = { westStopU: +wl[0].toFixed(1), left: +wIn0.toFixed(2), reachedU: +pwl[0].toFixed(2), y: await rel(), hud: await hud() };
+  check('from the west stop: under the pavilion\'s arcade (it was a wall) into the concourse, at grade', wIn0 < 2.5 && pwl[0] > -100 && Math.abs(info.pavilion.y) < 0.1 && /Concourse/.test(info.pavilion.hud || ''), info.pavilion);
   await lookAt(...toWorld(pwl[0], pwl[1] - 30), 0.15, 5); await shot('5c-under-the-arcade');
+  // on at the stand between two tunnels: the concourse's inner wall (under row 41) ends the walk, still at grade
+  const V_WALL = 29, innerWalls = M.walls.filter((w) => w.kind === 'concourse' && w.base <= 0.01);
+  /** Distance (m) from (x, z) to the nearest full-height run of the concourse's inner wall (its centre line). */
+  const toInnerWall = (x, z) => Math.min(...innerWalls.map((w) => { const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], k = Math.min(1, Math.max(0, ((x - w.a[0]) * dx + (z - w.a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - w.a[0] - dx * k, z - w.a[1] - dz * k); }));
+  const lineUp = toWorld(-92, V_WALL), atStand = toWorld(-60, V_WALL);
+  await walkToward(lineUp[0], lineUp[1], 30000, 1.5);
+  await walkToward(atStand[0], atStand[1], 14000, 1);
+  const pi = await pos(), pil = toLocal(pi[0], pi[1]);
+  info.innerWall = { startU: -92, stoppedAtU: +pil[0].toFixed(2), v: +pil[1].toFixed(2), fromWallLine: +toInnerWall(pi[0], pi[1]).toFixed(2), y: await rel(), hud: await hud() };
+  // (the player's circle against the wall's collision: 0.35 + half its thickness from the wall's line)
+  check('the concourse ends at its inner wall under the stand (no way on between two tunnels)', pil[0] > -90 && info.innerWall.fromWallLine > 0.3 && info.innerWall.fromWallLine < 1.2 && Math.abs(info.innerWall.y) < 0.1 && /Concourse/.test(info.innerWall.hud || ''), info.innerWall);
+  await lookAt(atStand[0], atStand[1], 0.1, 5); await shot('5e-concourse-inner-wall');
   const W = 21, LW = tunnelLength(W), wOut = along(W, LW + 1.5), wMid = along(W, LW * 0.55), wIn = along(W, -1.4), wOutL = toLocal(wOut[0], wOut[1]);
   // back to the stop, then along the arcade (between the two rows of piers) from north of the entry tower to tunnel 21's mouth
   // (the free-camera stills come after the walk: the player does not walk on after one until it is teleported)

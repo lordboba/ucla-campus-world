@@ -221,9 +221,11 @@ const BOELTER = 'relation/6287582';
   // walk into the bowl through a tunnel with the keyboard (from the arrival plaza towards the field centre)
   const st = await a.evaluate(() => window.__game.roseBowl.stadium.model.f);
   info.stadiumFrame = st;
-  const walkToward = async (tx, tz, ms, near = 6) => {
+  const walkToward = async (tx, tz, ms, near = 6, sprint = true) => {
     const t0 = Date.now();
-    await a.keyboard.down('KeyW'); await a.keyboard.down('ShiftLeft');
+    // face the target before the first step (W is camera-relative)
+    await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; g.look(Math.atan2(-(x - p.x), -(z - p.z)), 0.3, 8); }, [tx, tz]);
+    await a.keyboard.down('KeyW'); if (sprint) await a.keyboard.down('ShiftLeft');
     while (Date.now() - t0 < ms) {
       const d = await a.evaluate(([x, z]) => { const g = window.__game, p = g.game.player.position; const dx = x - p.x, dz = z - p.z; g.look(Math.atan2(-dx, -dz), 0.3, 8); return Math.hypot(dx, dz); }, [tx, tz]);
       if (d < near) break;
@@ -231,29 +233,65 @@ const BOELTER = 'relation/6287582';
     }
     await a.keyboard.up('KeyW'); await a.keyboard.up('ShiftLeft'); await sleep(300);
   };
-  const south = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model; return m.toWorld(m.f.A + 12, 0); });
-  await a.evaluate(([x, z]) => window.__game.teleport(x, z), south);
-  await walkToward(st.cx, st.cz, 60000);
-  info.inBowl = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
-  check('A walked through the tunnel onto the field', /On the field/.test(info.inBowl.near || ''), info.inBowl);
-  await a.evaluate(() => window.__game.look(0.4, 0.2, 10));
-  await shot(a, '23-rosebowl-field');
-  await a.evaluate(() => window.__game.look(0.4, 0.75, 70));
-  await shot(a, '24-rosebowl-bowl-high');
-  // up a stairway into the stands, on foot
-  // Segment 12 is a stairway. Walk to its foot first and then straight up it: since the world has real heights
-  // the player follows the ground and can no longer hop 1.3 m up the SIDE of a stair flight (climb rule in
-  // player/controller.ts), so the route is the one a person would take.
-  const [front, top, seat] = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = (12 / 192) * Math.PI * 2; const at = (t) => m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); return [at(-0.45), at(0.03), at(0.55)]; });
-  await walkToward(front[0], front[1], 60000, 2.5); // a spot on the field well in front of the 2.6 m wide flight, on its axis
-  await walkToward(top[0], top[1], 60000);          // to the foot of the flight, lined up with it
-  await walkToward(seat[0], seat[1], 60000);
-  info.inStands = await state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
-  // the bowl stands on a levelled terrain pad: heights are relative to its base (0 in a flat world)
+  // The stadium MODEL (world/landmarks: rose_bowl.glb): an open concourse under its upper rows with the Court of
+  // Champions wall across it at the south end (a straight line from the plaza at the field no longer funnels into a
+  // tunnel), and a field wall all round (no stair from the field up into the rows; the aisles start at row 1).
+  // So the route is the one a visitor takes, on foot all the way: the south gate tunnel along its own centre line
+  // (the manifest's `tunnels`), out onto the cross-aisle, a few metres along it, UP the rows — from row 41 on they
+  // are the model's second layer, carried over the concourse — and then down the rows onto the field (9 m aside of
+  // the tunnel: the players' tunnel is cut through the front rows on its line).
+  // Without the model (procedural bowl, field at the ground): straight in, then up a stairway from the field.
+  const route = await a.evaluate(() => {
+    const s = window.__game.roseBowl.stadium, m = s.model, t = s.landmark?.tunnels?.[0];
+    if (!t) return { start: m.toWorld(m.f.A + 12, 0), via: [] };
+    const l = Math.hypot(t.b[0] - t.a[0], t.b[1] - t.a[1]), dx = (t.b[0] - t.a[0]) / l, dz = (t.b[1] - t.a[1]) / l;
+    const at = (d, off = 0) => [t.a[0] + dx * d - dz * off, t.a[1] + dz * d + dx * off];
+    return { start: at(l + 10), via: [at(l - 3), at(l / 2), at(-1.4), at(-1.4, 9)], up: at(26, 9), groundY: s.groundY };
+  });
+  // the bowl stands on a levelled terrain pad: heights are relative to its field (0 in a flat world)
   info.stadiumBaseY = await a.evaluate(() => window.__game.roseBowl.stadium.baseY || 0);
-  check('A climbed the stairs into the stands', info.inStands.groundY - info.stadiumBaseY > 2 && /Row|Rim/.test(info.inStands.near || ''), info.inStands);
-  await a.evaluate(([cx, cz]) => { const g = window.__game, p = g.game.player.position; g.look(Math.atan2(-(cx - p.x), -(cz - p.z)), 0.3, 6); }, [st.cx, st.cz]);
-  await shot(a, '25-rosebowl-stands-view');
+  const where = () => state(a).then((s) => ({ pos: s.position, near: s.nearBuilding, groundY: s.groundY }));
+  const lookAtCentre = () => a.evaluate(([cx, cz]) => { const g = window.__game, p = g.game.player.position; g.look(Math.atan2(-(cx - p.x), -(cz - p.z)), 0.3, 6); }, [st.cx, st.cz]);
+  const ontoField = async (extra) => {
+    await walkToward(st.cx, st.cz, 60000);
+    info.inBowl = await where();
+    check('A walked through the tunnel onto the field', extra.ok && /On the field/.test(info.inBowl.near || ''), { ...info.inBowl, ...extra });
+    await a.evaluate(() => window.__game.look(0.4, 0.2, 10));
+    await shot(a, '23-rosebowl-field');
+    await a.evaluate(() => window.__game.look(0.4, 0.75, 70));
+    await shot(a, '24-rosebowl-bowl-high');
+  };
+  await a.evaluate(([x, z]) => window.__game.teleport(x, z), route.start);
+  if (route.via.length) {
+    // (walking, not sprinting: at 2 fps a sprinting frame is longer than the corridor is wide)
+    const legs = [];
+    for (const p of route.via) { await walkToward(p[0], p[1], 45000, 2, false); legs.push(await state(a).then((s) => ({ near: s.nearBuilding, y: +(s.position.y - route.groundY).toFixed(2) }))); }
+    info.tunnelWalk = legs;
+    // up the rows from the cross-aisle, on foot
+    await walkToward(route.up[0], route.up[1], 45000, 2.5, false);
+    info.inStands = await where();
+    // well above the cross-aisle (which is at the stadium's ground, 8.4 m over the field): on the rows over the concourse
+    check('A climbed the stairs into the stands', info.inStands.groundY - route.groundY > 4 && info.inStands.groundY - info.stadiumBaseY > 2 && /Row|Rim/.test(info.inStands.near || ''), { ...info.inStands, aboveStadiumGround: +(info.inStands.groundY - route.groundY).toFixed(2) });
+    await lookAtCentre();
+    await shot(a, '25-rosebowl-stands-view');
+    // in the middle of the tunnel the walker was at grade under the rows it carries, and the HUD said so; it came out
+    // at the cross-aisle (at 2 fps a frame can carry it a row or two past the 2 m wide aisle before the walk stops)
+    await ontoField({ ok: /Gate tunnel/.test(legs[1].near || '') && Math.abs(legs[1].y) < 0.1 && Math.abs(legs[2].y) < 1.5 && /Row/.test(legs[2].near || ''), tunnelWalk: legs });
+  } else {
+    await ontoField({ ok: true });
+    // up a stairway into the stands, on foot
+    // Segment 12 is a stairway. Walk to its foot first and then straight up it: since the world has real heights
+    // the player follows the ground and can no longer hop 1.3 m up the SIDE of a stair flight (climb rule in
+    // player/controller.ts), so the route is the one a person would take.
+    const [front, top, seat] = await a.evaluate(() => { const m = window.__game.roseBowl.stadium.model, phi = (12 / 192) * Math.PI * 2; const at = (t) => m.toWorld(m.a(t) * Math.cos(phi), m.b(t) * Math.sin(phi)); return [at(-0.45), at(0.03), at(0.55)]; });
+    await walkToward(front[0], front[1], 60000, 2.5); // a spot on the field well in front of the 2.6 m wide flight, on its axis
+    await walkToward(top[0], top[1], 60000);          // to the foot of the flight, lined up with it
+    await walkToward(seat[0], seat[1], 60000);
+    info.inStands = await where();
+    check('A climbed the stairs into the stands', info.inStands.groundY - info.stadiumBaseY > 2 && /Row|Rim/.test(info.inStands.near || ''), info.inStands);
+    await lookAtCentre();
+    await shot(a, '25-rosebowl-stands-view');
+  }
   // return bus
   const rstop = await a.evaluate(() => window.__game.game.zoneData('rosebowl').busStops.find((s) => s.id.startsWith('synthetic/')));
   await a.evaluate(([x, z]) => window.__game.teleport(x, z), rstop.pos);
