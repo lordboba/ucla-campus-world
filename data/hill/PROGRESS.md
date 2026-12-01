@@ -17,3 +17,8 @@ client/src/dorms/, client/src/dining/ (new), tools dorm pipeline, world/dorms.js
 ## Notes
 - Interiors plug in via InteriorSystem.providers (see client/src/interior/dormProvider.ts).
 - Hill buildings in ucla.json: Covel Commons way/422876876, De Neve Commons way/422876538, Rieber Hall way/422876628 ...
+
+## Coordination (from coordinating session, 05:19/05:26)
+- Send final merge notes to the integration session session_01DKpsxdSvczpWcweAeBAPja AND the coordinating session session_01DKpsxenDWJrj6qFTaynaF8 (not the gameplay session).
+- Review policy: ONE independent walkthrough review (dorms + dining together, real game), <=25% of build cost; no second round unless a blocker or 2+ majors. Optimisations judged by before/after + gates. Max 3 build/look/fix loops per venue. Report one line per review: cost, findings by severity, fixed.
+- An early dining-only code review was stopped (<half done) to follow this policy.
