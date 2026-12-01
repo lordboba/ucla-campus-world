@@ -165,11 +165,11 @@ def blocks(b, blks, z0, others=(), parapet_t=0.3, min_h=0.15):
 
 def _setup_chs_materials():
     from ucla_arch import materials
-    materials.define('chs_brick', texture=mk._brick_tex([(0.60, 0.31, 0.24), (0.66, 0.38, 0.29), (0.72, 0.47, 0.36),
-                                                         (0.56, 0.28, 0.22), (0.76, 0.56, 0.43), (0.64, 0.35, 0.27)],
+    materials.define('chs_brick', texture=mk._brick_tex([(0.70, 0.36, 0.25), (0.74, 0.42, 0.30), (0.78, 0.50, 0.36),
+                                                         (0.64, 0.32, 0.23), (0.80, 0.56, 0.41), (0.69, 0.39, 0.28)],
                                                         seed=31, mortar_col=(0.70, 0.64, 0.56)),
                      tile=(2.032, 1.2192), rough=0.88, nstrength=1.2)
-    materials.define('chs_concrete', texture=mk._panel_tex((0.84, 0.80, 0.70), 0.04, 3.0, 1.5, joint=0.006,
+    materials.define('chs_concrete', texture=mk._panel_tex((0.82, 0.74, 0.58), 0.04, 3.0, 1.5, joint=0.006,
                                                             joint_dark=0.8, seed=33), tile=(3.0, 1.5), rough=0.85, nstrength=0.5)
     materials.define('chs_louver', texture=mk._louvre_tex((0.80, 0.81, 0.82), pitch=0.15, seed=34), tile=(1.0, 1.2),
                      rough=0.35, metal=0.6, nstrength=1.0)
@@ -180,9 +180,10 @@ def _setup_chs_materials():
 def setup():
     mk.setup()
     _setup_chs_materials()
+    _setup_factor()
 
 
-def chs_skin(floor_z, bay=6.8, ground_top=4.6, sill=0.85, head=2.85, louver_proj=0.5, pier_w=0.9, pier_proj=0.65,
+def chs_skin(floor_z, bay=6.4, ground_top=4.6, sill=0.95, head=2.95, louver_proj=0.95, hood_h=1.15, pier_w=0.7, pier_proj=1.0,
              beam=0.8, brick='chs_brick', frame='chs_concrete', louver='chs_louver', glass='glass_dark',
              ground='chs_travertine', ground_win=True, piers=True, louvers=True, beam_on=True):
     """Becket CHS wall: travertine ground floor (to ground_top), brick spandrels with a glazed band per
@@ -192,7 +193,9 @@ def chs_skin(floor_z, bay=6.8, ground_top=4.6, sill=0.85, head=2.85, louver_proj
         if u1 - u0 < 0.05 or v1 - v0 < 0.05:
             return
         gt = min(v1, ground_top)
-        if v0 < gt - 0.05:
+        if v0 < gt - 0.05 and ground == 'storefront':
+            mk.storefront('glass_curtain', head=gt - v0 - 1.0, wall=frame, mull=2.0)(acc, fr, u0, u1, v0, gt)
+        elif v0 < gt - 0.05:
             if ground_win and u1 - u0 > 5.0:
                 mk.punched(ground, [(0.9, gt - 0.7)], bay=bay / 2, win_w=bay / 2 - 1.4, glass='glass_dark', recess=0.3)(
                     acc, fr, u0, u1, v0, gt)
@@ -211,7 +214,15 @@ def chs_skin(floor_z, bay=6.8, ground_top=4.6, sill=0.85, head=2.85, louver_proj
                 shape(acc, fr, rect_pts(u0, u1, z, a), w0=0.0, mat=brick)
             shape(acc, fr, rect_pts(u0, u1, a, c), w0=0.0, mat=glass, ao=0.8)
             if louvers and u1 - u0 > 1.5:
-                fbox(acc, fr, u0 + 0.05, u1 - 0.05, a - 0.1, c + 0.15, louver_proj, 0.0, louver)
+                # sunshade hood: a grille box over the upper part of the window, its face tilted out
+                hb, ht = c - hood_h, c + 0.1
+                fbox(acc, fr, u0 + 0.05, u1 - 0.05, ht - 0.08, ht, louver_proj, 0.0, frame)
+                pa, pb = fr.P(u0 + 0.05, hb, louver_proj - 0.35), fr.P(u1 - 0.05, hb, louver_proj - 0.35)
+                pc, pd = fr.P(u1 - 0.05, ht - 0.08, louver_proj), fr.P(u0 + 0.05, ht - 0.08, louver_proj)
+                nn = fr.n
+                acc.oface([tuple(pa), tuple(pb), tuple(pc), tuple(pd)], louver, (nn.x, nn.y, -0.3))
+                qa, qb = fr.P(u0 + 0.05, hb, 0.0), fr.P(u1 - 0.05, hb, 0.0)
+                acc.oface([tuple(qa), tuple(qb), tuple(pb), tuple(pa)], louver, (0, 0, -1), mk.AO_SOFFIT)
             z = c
         if top > z + 0.01:
             shape(acc, fr, rect_pts(u0, u1, z, top), w0=0.0, mat=brick)
@@ -224,3 +235,39 @@ def chs_skin(floor_z, bay=6.8, ground_top=4.6, sill=0.85, head=2.85, louver_proj
                 a_, c_ = max(u0, uu - pier_w / 2), min(u1, uu + pier_w / 2)
                 fbox(acc, fr, a_, c_, v0, top, pier_proj, 0.0, frame)
     return skin
+
+
+def factor_skin(floor_z, ground_top=5.0, slope_h=1.25, proj=0.75, glass='glass_dark', band='glass_dark',
+                edge='alum_dark', base='factor_brick'):
+    """Factor Building (1981) glazed faces: per storey a vertical dark-glass band above an inclined
+    glass spandrel that leans out (sawtooth section), with a dark metal edge at each floor line; a
+    recessed dark-glass ground floor."""
+    def skin(acc, fr, u0, u1, v0, v1):
+        if u1 - u0 < 0.05 or v1 - v0 < 0.05:
+            return
+        gt = min(v1, ground_top)
+        if v0 < gt - 0.05:
+            mk.storefront('glass_dark', head=gt - v0 - 0.6, wall=base, mull=2.4)(acc, fr, u0, u1, v0, gt)
+        lo = max(v0, gt)
+        if v1 > lo + 0.05:
+            shape(acc, fr, rect_pts(u0, u1, lo, v1), w0=0.0, mat=glass)
+        for f in floor_z:
+            if f < lo - 0.01 or f + slope_h > v1 - 0.2:
+                continue
+            a0, a1 = fr.P(u0, f, 0.0), fr.P(u1, f, 0.0)
+            b0, b1 = fr.P(u0, f + slope_h, proj), fr.P(u1, f + slope_h, proj)
+            nn = fr.n
+            acc.oface([tuple(a0), tuple(a1), tuple(b1), tuple(b0)], band, (nn.x * 0.85, nn.y * 0.85, -0.5))
+            for uu, sg in ((u0, -1), (u1, 1)):
+                acc.oface([tuple(fr.P(uu, f, 0.0)), tuple(fr.P(uu, f + slope_h, proj)), tuple(fr.P(uu, f + slope_h, 0.0))],
+                          edge, (fr.d.x * sg, fr.d.y * sg, 0.0))
+            fbox(acc, fr, u0, u1, f + slope_h, f + slope_h + 0.12, proj + 0.02, 0.0, edge)
+    return skin
+
+
+def _setup_factor():
+    from ucla_arch import materials
+    materials.define('factor_brick', texture=mk._brick_tex([(0.34, 0.17, 0.15), (0.40, 0.20, 0.17), (0.30, 0.16, 0.15),
+                                                           (0.44, 0.24, 0.20), (0.37, 0.20, 0.19)], seed=41,
+                                                          mortar_col=(0.50, 0.46, 0.42)),
+                     tile=(2.032, 1.2192), rough=0.88, nstrength=1.2)
