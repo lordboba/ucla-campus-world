@@ -28,6 +28,12 @@ export interface GroundImage {
   file: string; x0: number; z0: number; w: number; h: number; source?: string;
   /** Lawn cells (white) over the same rectangle, for grass instances (grass.ts). */
   lawn?: { file: string; cell: number; px: [number, number] };
+  /**
+   * Surface classes (ground_texture.py surface_classes): `sdf` RGB = signed distance to the edge of
+   * asphalt / paving / lawn (0.5 = edge, +-sdfClip m, positive inside), planting where none is
+   * inside; `colours` = 2x2 atlas of each class's smooth colour field (asphalt, paving / lawn, planting).
+   */
+  classes?: { names: string[]; sdf: string; sdfClip: number; colours: string };
 }
 
 export class Terrain {

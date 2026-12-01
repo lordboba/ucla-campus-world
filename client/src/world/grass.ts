@@ -5,14 +5,15 @@
 // shell asks: is there lawn here, and does a grass strand reach this shell? Strand heights come from
 // the greenery library's lawn strand texture (the alpha of the shell material in
 // models/greenery/lawn_tile.glb, tools/blender/greenery/lawn_tile.py); where there is lawn comes from
-// world/<zone>.lawn.webp, a soft (blurred 1 m) coverage map from the aerial photo, so the lawn edge
-// is a smooth curve along the real lawn and the blades shorten towards it. The colour is the ground
+// the ground's surface classes (ground.ts groundClasses: an exact distance-to-lawn-edge field from
+// the aerial photo), so the lawn edge is crisp along the real lawn and the blades shorten towards
+// it. The colour is the lawn class's colour field
 // image's, pixel by pixel, times the strand texture's detail, and the light is the ground's own (the
 // golden-hour sun + sky on level ground, slope light, and the sun's shadow map), so the lawn matches
 // the ground around it exactly. The carpet fades out with distance into the ground image.
 
 import * as THREE from 'three';
-import { terrainShade } from './ground.ts';
+import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
 import { gltfLoader } from './landmarks.ts';
 import { groundTint, shadowRatio } from './sky.ts';
 import type { Terrain } from './terrain.ts';
@@ -66,16 +67,12 @@ export class Grass {
 
   static async load(terrain: Terrain): Promise<Grass | null> {
     const g = terrain.ground;
-    if (!g?.lawn || terrain.flat) return null;
+    const classes = groundClasses(terrain);
+    if (!g || !classes || terrain.flat) return null;
     const manifest = await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json();
     const spec = manifest.species?.lawn_tile as { file: string; lods: { lod: string; node: string }[] } | undefined;
     if (!spec) return null;
-    const texLoader = new THREE.TextureLoader();
-    const [gltf, ground, lawn] = await Promise.all([
-      gltfLoader().loadAsync(`models/greenery/${spec.file}`),
-      texLoader.loadAsync(g.file),
-      texLoader.loadAsync(`world/${g.lawn.file}`),
-    ]);
+    const gltf = await gltfLoader().loadAsync(`models/greenery/${spec.file}`);
     // the strand texture: the alpha-tested shell material of the library's lawn tile
     let strand: THREE.Texture | null = null, perMetre = 1;
     gltf.scene.traverse((o) => {
@@ -92,9 +89,6 @@ export class Grass {
     if (!strand) return null;
     const st = strand as THREE.Texture;
     st.wrapS = st.wrapT = THREE.RepeatWrapping; st.anisotropy = 8; st.needsUpdate = true;
-    for (const t of [ground, lawn]) { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.needsUpdate = true; }
-    ground.colorSpace = THREE.SRGBColorSpace; ground.anisotropy = 8;
-    lawn.colorSpace = THREE.NoColorSpace;
     const mean = strandMean(st);
 
     const ratio = shadowRatio();
@@ -102,8 +96,7 @@ export class Grass {
       uCenter: { value: new THREE.Vector2() },
       uRadius: { value: RADIUS },
       uHeight: { value: HEIGHT },
-      uGround: { value: ground },
-      uLawn: { value: lawn },
+      ...classUniforms(classes),
       uRect: { value: new THREE.Vector4(g.x0, g.z0, 1 / g.w, 1 / g.h) },
       uStrand: { value: st },
       uStrandScale: { value: perMetre },
@@ -124,16 +117,19 @@ export class Grass {
           vXZ = position.xz; vLayer = aLayer; vShade = aShade;`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          uniform sampler2D uGround; uniform sampler2D uLawn; uniform sampler2D uStrand;
+          ${CLASS_GLSL}
+          uniform sampler2D uStrand;
           uniform vec4 uRect; uniform float uStrandScale; uniform vec3 uStrandMean;
           uniform vec2 uCenter; uniform float uRadius; uniform vec3 uTint; uniform vec3 uShadowRatio;
           varying vec2 vXZ; varying float vLayer; varying vec3 vShade;`)
         .replace('#include <map_fragment>', `
           vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
-          // lawn coverage: soft map -> smooth edge; blades shorten towards the edge and with distance
-          float cov = smoothstep( 0.3, 0.7, texture2D( uLawn, guv ).r );
+          // lawn: exact edge from the surface classes' distance field; blades shorten over the last
+          // 0.8 m before the edge and fade out with distance
+          float dl = classDist( guv ).b;
+          float cov = classMask( vec3( dl ) ).x;
           float fade = 1.0 - smoothstep( uRadius * 0.7, uRadius * 0.97, distance( vXZ, uCenter ) );
-          float tall = cov * fade * ( 0.55 + 0.45 * smoothstep( 0.55, 0.95, texture2D( uLawn, guv ).r ) );
+          float tall = cov * fade * ( 0.4 + 0.6 * smoothstep( 0.0, 0.8, dl ) );
           // two rotated, scaled samples of the strand texture break up its repeat
           vec2 p1 = vXZ * uStrandScale;
           vec2 p2 = mat2( 0.8, -0.6, 0.6, 0.8 ) * vXZ * ( uStrandScale * 0.71 ) + vec2( 0.37, 0.61 );
@@ -141,7 +137,7 @@ export class Grass {
           float strand = max( s1.a, s2.a );
           if ( strand * tall < vLayer - 0.001 ) discard;
           vec3 detail = ( s1.a >= s2.a ? s1.rgb : s2.rgb ) / uStrandMean;
-          diffuseColor.rgb = texture2D( uGround, guv ).rgb * clamp( detail, 0.0, 2.0 ) * mix( 0.72, 1.12, vLayer );`)
+          diffuseColor.rgb = classCol( guv, 2.0 ) * clamp( detail, 0.0, 2.0 ) * mix( 0.72, 1.12, vLayer );`)
         .replace('#include <opaque_fragment>', `{
           float sunVis = 1.0;
           #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0

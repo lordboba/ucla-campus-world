@@ -174,25 +174,79 @@ function groundImageTexture(terrain: Terrain): ReturnType<typeof areaTexture> | 
   return { tex: tex as unknown as THREE.CanvasTexture, x0: g.x0, z0: g.z0, w: g.w, h: g.h };
 }
 
+/** Surface-class textures (crisp edges + per-class colour fields), loaded once per terrain. */
+export interface GroundClasses { sdf: THREE.Texture; colours: THREE.Texture; clip: number; rect: THREE.Vector4 }
+const classCache = new WeakMap<Terrain, GroundClasses | null>();
+export function groundClasses(terrain: Terrain): GroundClasses | null {
+  if (classCache.has(terrain)) return classCache.get(terrain)!;
+  const g = terrain.ground, c = g?.classes;
+  let out: GroundClasses | null = null;
+  if (g && c) {
+    const dir = g.file.slice(0, g.file.lastIndexOf('/') + 1);
+    const loader = new THREE.TextureLoader();
+    const sdf = loader.load(dir + c.sdf), colours = loader.load(dir + c.colours);
+    for (const t of [sdf, colours]) { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; }
+    sdf.colorSpace = THREE.NoColorSpace; colours.colorSpace = THREE.SRGBColorSpace;
+    out = { sdf, colours, clip: c.sdfClip, rect: new THREE.Vector4(g.x0, g.z0, 1 / g.w, 1 / g.h) };
+  }
+  classCache.set(terrain, out);
+  return out;
+}
+
+/**
+ * GLSL shared by the terrain and the grass: `classDist(uv)` = signed distance (m, + inside) to the
+ * edge of asphalt / paving / lawn; `classCol(uv, k)` = class k's smooth colour (0 asphalt, 1 paving,
+ * 2 lawn, 3 planting); `classMask(d)` = antialiased inside-ness. Edges are exact at any zoom because
+ * the distance field is interpolated, not the colours.
+ */
+export const CLASS_GLSL = /* glsl */ `
+  uniform sampler2D uClsSdf; uniform sampler2D uClsCol; uniform float uClsClip;
+  vec3 classDist( vec2 uv ) { return ( texture2D( uClsSdf, uv ).rgb - 0.5 ) * ( 2.0 * uClsClip ); }
+  vec3 classCol( vec2 uv, float k ) {
+    vec2 q = vec2( mod( k, 2.0 ), floor( k / 2.0 ) ) * 0.5;
+    return texture2D( uClsCol, q + clamp( uv, 0.003, 0.997 ) * 0.5 ).rgb;
+  }
+  vec3 classMask( vec3 d ) { vec3 w = max( fwidth( d ), vec3( 0.02 ) ); return smoothstep( -w, w, d ); }
+`;
+export function classUniforms(c: GroundClasses): Record<string, THREE.IUniform> {
+  return { uClsSdf: { value: c.sdf }, uClsCol: { value: c.colours }, uClsClip: { value: c.clip } };
+}
+
 /** Unlit terrain: GROUND_COLOR x noise, land-use colours from the area texture, x slope light (vertex colour). */
-function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false): THREE.MeshBasicMaterial {
+function terrainMaterial(area: ReturnType<typeof areaTexture>, photo = false, classes: GroundClasses | null = null): THREE.MeshBasicMaterial {
   const tint = groundTint();
   const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(GROUND_COLOR).multiply(tint), map: groundTexture(), vertexColors: true });
   mat.onBeforeCompile = (sh) => {
     sh.uniforms.areaMap = { value: area.tex };
     sh.uniforms.areaTint = { value: tint };
     sh.uniforms.areaRect = { value: new THREE.Vector4(area.x0, area.z0, 1 / area.w, 1 / area.h) };
+    if (classes) Object.assign(sh.uniforms, classUniforms(classes));
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\nuniform vec4 areaRect;\nvarying vec2 vAreaUv;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvAreaUv = (position.xz - areaRect.xy) * areaRect.zw;');
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nvarying vec2 vAreaUv;')
-      .replace('#include <map_fragment>', photo
-        // ground image everywhere; the noise tile only adds fine grain on top (its mean is ~0.87)
-        ? '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = areaTint * ac.rgb * mix(vec3(1.0), sampledDiffuseColor.rgb / 0.87, 0.5); }'
-        : '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }');
+      .replace('#include <common>', '#include <common>\nuniform sampler2D areaMap;\nuniform vec3 areaTint;\nvarying vec2 vAreaUv;\n' + (classes ? CLASS_GLSL : ''))
+      .replace('#include <map_fragment>', classes
+        // crisp surfaces: class by signed distance, each with its own smooth colour, a darker kerb line
+        // along the edges of hard surfaces; the noise tile adds fine grain (its mean is ~0.87)
+        ? `#include <map_fragment>
+          {
+            vec3 d = classDist( vAreaUv ), m = classMask( d );
+            vec3 col = classCol( vAreaUv, 3.0 );
+            col = mix( col, classCol( vAreaUv, 2.0 ), m.b );
+            col = mix( col, classCol( vAreaUv, 1.0 ), m.g );
+            col = mix( col, classCol( vAreaUv, 0.0 ), m.r );
+            float hard = max( m.r, m.g );
+            float edge = min( abs( d.r ), abs( d.g ) );
+            col *= 1.0 - 0.22 * hard * ( 1.0 - smoothstep( 0.04, 0.16, edge ) );
+            diffuseColor.rgb = areaTint * col * mix( vec3( 1.0 ), sampledDiffuseColor.rgb / 0.87, 0.6 );
+          }`
+        : photo
+          // ground image everywhere; the noise tile only adds fine grain on top (its mean is ~0.87)
+          ? '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = areaTint * ac.rgb * mix(vec3(1.0), sampledDiffuseColor.rgb / 0.87, 0.5); }'
+          : '#include <map_fragment>\n{ vec4 ac = texture2D(areaMap, vAreaUv); diffuseColor.rgb = mix(diffuseColor.rgb, areaTint * ac.rgb, ac.a); }');
   };
-  mat.customProgramCacheKey = () => (photo ? 'terrain-photo' : 'terrain-area');
+  mat.customProgramCacheKey = () => (classes ? 'terrain-classes' : photo ? 'terrain-photo' : 'terrain-area');
   return mat;
 }
 
@@ -301,7 +355,7 @@ function buildTerrainGround(zone: Zone, terrain: Terrain): THREE.Group {
   const group = new THREE.Group();
   group.name = 'ground';
   const photo = groundImageTexture(terrain);
-  const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo);
+  const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo, photo ? groundClasses(terrain) : null);
   for (const m of terrainMeshes(terrain, mat)) group.add(m);
   // the ground image already shows the real roads, paths and plazas (OSM's are centre lines with
   // guessed widths), so the OSM layers are drawn only without it

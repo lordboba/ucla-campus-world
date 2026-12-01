@@ -16,5 +16,18 @@
    1956,
    2304
   ]
+ },
+ "classes": {
+  "names": [
+   "asphalt",
+   "paving",
+   "lawn",
+   "planting"
+  ],
+  "sdf": "ucla.groundsdf.webp",
+  "sdfClip": 3.0,
+  "colours": "ucla.groundcol.webp",
+  "atlas": "2x2: asphalt paving / lawn planting, each covering the whole rectangle",
+  "made": "tools/blender/procgen/ground_classes.py"
  }
 }
