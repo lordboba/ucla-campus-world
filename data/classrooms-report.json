@@ -1,12 +1,12 @@
 {
-  "generatedAt": "2026-11-30T18:03:24.857Z",
+  "generatedAt": "2026-11-30T20:34:06.884Z",
   "sources": {
     "generalAssignmentRows": 190,
     "buildingListCodes": 99,
     "gridEntries": 1131,
-    "gridKept": 1102,
+    "gridKept": 1097,
     "gridSkipped": 6,
-    "gridMergedDuplicates": 23,
+    "gridMergedDuplicates": 28,
     "skippedGrid": [
       "BOELTER 0",
       "ONLINE 0AS",
@@ -21,8 +21,8 @@
     "dtsNotInGridOrGa": 0
   },
   "totals": {
-    "classrooms": 1102,
-    "buildings": 92,
+    "classrooms": 1097,
+    "buildings": 90,
     "generalAssignment": 190,
     "withCapacity": 190,
     "withFeatures": 190,
@@ -38,12 +38,14 @@
   "networkRequests": 0,
   "match": {
     "indexPresent": true,
-    "indexBuildings": 268,
-    "matchedRooms": 1057,
-    "unmatchedRooms": 45,
+    "indexBuildings": 269,
+    "matchedRooms": 1090,
+    "unmatchedRooms": 7,
     "matchedCodes": {
-      "ANDERSON": "way/184488681 Mullin Management Commons",
+      "700 WWP": "way/422876589 Rosenfeld Hall",
+      "ANDERSON": "way/30724960 Parking 5",
       "AU": "way/422876518 Ackerman Union",
+      "BIO SCI": "way/422876610 Orthopaedic Hospital Research Center",
       "BOELTER": "relation/6287582 Boelter Hall",
       "BOTANY": "way/422876524 La Kretz Botany Building",
       "BOYER": "way/422876525 Boyer Hall",
@@ -51,7 +53,6 @@
       "BROAD": "relation/12967372 Broad Art Center",
       "BUNCHE": "relation/12967374 Bunche Hall",
       "CAMPBEL": "way/422876531 Campbell Hall",
-      "CNSI": "relation/13007994 California Nanosystems Institute",
       "CNYN PT": "relation/6287583 Canyon Point",
       "COLLINS": "way/422876536 Collins Executive Education Center",
       "CORNELL": "way/184488678 Cornell Hall",
@@ -70,6 +71,7 @@
       "FOWLER": "relation/6287586 Fowler Museum",
       "FRANZ": "way/422876566 Franz Hall",
       "GEFFENHL": "relation/12978307 Geffen Hall",
+      "GEOLOGY": "relation/6287595 Geology / Molecular Sciences / Slichter Hall",
       "GOLD": "way/184446757 Gold Hall",
       "GONDA": "way/422876569 Gonda (Goldschmeid) Center",
       "GSEIS": "way/422876567 GSEIS",
@@ -94,6 +96,7 @@
       "MDCC": "way/44669492 Marion Davies Children's Health Center",
       "MELNITZ": "way/422876598 Melnitz Hall",
       "MNOUKIAN": "way/422876595 Vatche and Tamar Manoukian Medical Building",
+      "MOL SCI": "relation/6287595 Geology / Molecular Sciences / Slichter Hall",
       "MOORE": "way/422876599 Moore Hall",
       "MP 200": "way/422876623 Peter Morton Medical Building",
       "MP 300": "way/422876596 Wendy and Leonard Goldberg Medical Building",
@@ -101,7 +104,6 @@
       "MURPHY": "way/422876600 Murphy Hall",
       "NEUROSC": "way/422876601 Neuroscience Research Building",
       "NWAUD": "way/422876603 Northwest Campus Auditorium",
-      "OHRC": "way/422876610 Orthopaedic Hospital Research Center",
       "OLYMPIC": "way/964842615 Olympic Hall",
       "OSTIN": "way/1026506158 Ostin Music Center B",
       "PAB": "way/422876625 Physics & Astronomy Building",
@@ -118,6 +120,7 @@
       "ROYCE": "way/422876632 Royce Hall",
       "SAC": "way/422876645 Student Activities Center (SAC)",
       "SEMEL": "way/44669501 Semel Institute for Neuroscience and Human Behavior",
+      "SLICHTR": "relation/6287595 Geology / Molecular Sciences / Slichter Hall",
       "SMB": "way/422876611 Schoenberg Music Building",
       "SPROUL": "way/422876661 Sproul Hall",
       "STRTHMR": "way/422876644 Strathmore Building",
@@ -128,15 +131,14 @@
       "YRL": "way/422876535 Charles E. Young Research Library"
     },
     "unmatchedCodes": [
-      "700 WWP",
-      "BIO SCI",
       "CARNESL",
       "CLARK",
-      "GEOLOGY",
-      "KORN",
-      "MOL SCI",
-      "SLICHTR"
-    ]
+      "CNSI"
+    ],
+    "notEnterable": [
+      "CNSI -> relation/13007994 California Nanosystems Institute"
+    ],
+    "buildingCodesWritten": 86
   },
   "warnings": []
 }

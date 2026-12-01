@@ -3,12 +3,12 @@ import type { Area, Building, BusStop, Polyline, XZ, Zone, ZoneId } from '../../
 import type { BBox, OsmData, OsmRelation } from './osm-fetch.ts';
 import {
   PATH_KINDS, ROAD_KINDS, buildingColour, centroid, cleanRing, clipLineToRect, clipRingToRect, dedupeLine,
-  deriveHeight, ensureCCW, ensureCW, highwayWidth, inRect, lineLength, nearestOnRing, pointInRing, project, r1,
-  roundPt, signedArea, simplifyLine, simplifyRing,
+  deriveHeight, distToRings, ensureCCW, ensureCW, entranceFrame, highwayWidth, inRect, lineLength, nearestOnRing,
+  plausibleTagHeight, pointInRing, project, r1, roundPt, signedArea, simplifyLine, simplifyRing,
   type LatLon, type Rect, type Tags,
 } from './osm-geo.ts';
 
-export const SIMPLIFY_TOL = 0.3;
+const SIMPLIFY_TOL = 0.3;
 export const ATTRIBUTION = '© OpenStreetMap contributors (ODbL)';
 
 export interface ZoneConfig {
@@ -23,9 +23,31 @@ export interface ZoneConfig {
   fallbackStop?: { id: string; name: string; at: LatLon; radius: number; routes: string[] };
 }
 
-export interface IndexEntry { id: string; name: string; altNames: string[]; centroid: XZ; levels: number }
+/** `addr` ("700 Westwood Plaza") is matched exactly only; altNames also hold names of building:parts / departments inside the outline. */
+export interface IndexEntry { id: string; name: string; altNames: string[]; centroid: XZ; levels: number; addr?: string }
+
+// ---- entrance rules: keep in sync with client/src/world/entranceRules.ts and player/playerConst.ts ----
+/** Building kinds the game never collides with. */
+const NO_COLLIDE_KINDS = new Set(['roof', 'carport']);
+/** The "Enter" interaction point sits this far in front of the door along the wall normal. */
+export const ENTRANCE_STANDOFF = 1.2;
+/** Where the player is put when leaving a building. */
+export const EXIT_STANDOFF = 1.8;
+const PLAYER_HEIGHT = 1.8;
+/** Player radius 0.4 plus a little slack. */
+const CLEARANCE = 0.45;
+/** Named `office=*` nodes of these kinds name an otherwise unnamed outline (e.g. the Geology / Slichter block). */
+const DEPARTMENT_OFFICES = new Set(['research', 'university', 'educational_institution']);
 export interface BuildStats {
   buildings: number; namedBuildings: number; parts: number; synthesizedEntrances: number; osmEntrances: number;
+  /** OSM entrance nodes dropped because the spot in front of them is inside another solid. */
+  blockedOsmEntrances: number;
+  /** Buildings left without a door: no wall has a walkable spot in front of it (enclosed by other outlines). */
+  noEntrance: string[];
+  /** Tagged heights ignored as implausible (< 2 m). */
+  implausibleHeights: number;
+  /** Unnamed outlines named after the departments mapped inside them. */
+  namedFromPois: string[];
   roads: number; paths: number; areas: Record<string, number>; trees: number; busStops: number;
   incompleteRelations: string[]; spawnSource: string; syntheticStops: string[];
 }
@@ -62,8 +84,6 @@ export function assembleRings(ways: string[][]): { rings: string[][]; incomplete
   }
   return { rings, incomplete };
 }
-
-const AREA_TAG_KEYS = ['natural', 'leisure', 'landuse', 'amenity', 'golf', 'place', 'waterway'];
 
 export function areaKind(t: Tags): Area['kind'] | undefined {
   if (isBuilding(t) || isPart(t)) return undefined;
@@ -105,7 +125,7 @@ function routeLabel(t: Tags): string | undefined {
   return t.name?.trim() || undefined;
 }
 
-class Grid {
+export class Grid {
   private cells = new Map<string, XZ[]>();
   constructor(private size: number) {}
   add(p: XZ) {
@@ -122,6 +142,35 @@ class Grid {
       }
     return out;
   }
+  /**
+   * Distance from p to the nearest of the points query() returns for the same rectangle (Infinity when
+   * there is none). Visits the cells in rings around p and stops once no farther ring can hold a closer point.
+   */
+  nearestDist(p: XZ, minX: number, maxX: number, minZ: number, maxZ: number): number {
+    const s = this.size;
+    const i0 = Math.floor(minX / s), i1 = Math.floor(maxX / s), j0 = Math.floor(minZ / s), j1 = Math.floor(maxZ / s);
+    const ci = Math.floor(p[0] / s), cj = Math.floor(p[1] / s);
+    const rings = Math.max(ci - i0, i1 - ci, cj - j0, j1 - cj);
+    let best = Infinity;
+    // a point in ring k (cells at Chebyshev distance k from p's cell) is at least (k - 1) * size away
+    for (let k = 0; k <= rings && best > (k - 1) * s; k++) {
+      for (let i = Math.max(i0, ci - k); i <= Math.min(i1, ci + k); i++) {
+        const step = k === 0 || i === ci - k || i === ci + k ? 1 : 2 * k; // inner columns: only the two end cells
+        for (let j = cj - k; j <= cj + k; j += step) {
+          if (j < j0 || j > j1) continue;
+          const c = this.cells.get(`${i},${j}`);
+          if (c) for (const q of c) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d < best) best = d; }
+        }
+      }
+    }
+    return best;
+  }
+}
+
+function ringBBox(ring: XZ[]): Rect {
+  let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  for (const p of ring) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); }
+  return { minX, maxX, minZ, maxZ };
 }
 
 function samplePolylines(lines: Polyline[], step: number, grid: Grid) {
@@ -161,7 +210,8 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
   const bounds: Rect = { minX: r1(c0[0]), maxX: r1(c1[0]), minZ: r1(c0[1]), maxZ: r1(c1[1]) };
 
   const stats: BuildStats = {
-    buildings: 0, namedBuildings: 0, parts: 0, synthesizedEntrances: 0, osmEntrances: 0, roads: 0, paths: 0,
+    buildings: 0, namedBuildings: 0, parts: 0, synthesizedEntrances: 0, osmEntrances: 0, blockedOsmEntrances: 0,
+    noEntrance: [], implausibleHeights: 0, namedFromPois: [], roads: 0, paths: 0,
     areas: {}, trees: 0, busStops: 0, incompleteRelations: [], spawnSource: '', syntheticStops: [],
   };
 
@@ -259,6 +309,9 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
   const explicitHeight = new Set<string>();
   const tagsById = new Map<string, Tags>();
   const usedIds = new Set<string>();
+  const extraNames = new Map<string, Set<string>>(); // building id -> names of parts / departments inside it
+  const partNames: { name: string; at: XZ }[] = [];
+  const osmEntranceCandidates = new Map<string, XZ[]>();
 
   const addBuilding = (id: string, tags: Tags, kind: string, rawOuter: XZ[], rawHoles: XZ[][], nodeIds: string[] | undefined, part: boolean): Building | undefined => {
     const c = centroid(rawOuter);
@@ -278,6 +331,7 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
     };
     const name = tags.name ?? tags['name:en'] ?? tags.official_name;
     if (name && !part) b.name = name;
+    if (name && part) partNames.push({ name, at: centroid(footprint) });
     if (holes.length) b.holes = holes;
     if (part) b.minHeight = h.minHeight ?? 0;
     else if (h.minHeight != null) b.minHeight = h.minHeight;
@@ -290,10 +344,13 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
         if (!n?.tags || !n.tags.entrance || n.tags.entrance === 'no') continue;
         const e = roundPt(nearestOnRing(footprint, P(nid)!).point);
         const k = e.join(',');
-        if (!seen.has(k)) { seen.add(k); b.entrances.push(e); stats.osmEntrances++; }
+        if (!seen.has(k)) { seen.add(k); (osmEntranceCandidates.get(id) ?? osmEntranceCandidates.set(id, []).get(id)!).push(e); }
       }
     }
-    if (tags.height || tags['building:height'] || tags['building:levels']) explicitHeight.add(id);
+    const rawH = tags.height ?? tags['building:height'];
+    const okH = plausibleTagHeight(tags, kind) != null;
+    if (rawH && !okH && !part) stats.implausibleHeights++;
+    if (okH || tags['building:levels']) explicitHeight.add(id);
     tagsById.set(id, tags);
     usedIds.add(id);
     buildings.push(b);
@@ -363,34 +420,159 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
     }
   }
 
-  // synthesize one entrance where OSM has none: the footprint point nearest to a footpath (else a road)
-  const synth = (b: Building): XZ => {
-    let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-    for (const p of b.footprint) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); }
-    for (const [grid, radii] of [[pathGrid, [12, 35, 90]], [roadGrid, [40, 150]]] as [Grid, number[]][]) {
-      for (const R of radii) {
-        let best: XZ | undefined, bestD = R;
-        for (const s of grid.query(minX - R, maxX + R, minZ - R, maxZ + R)) {
-          if (pointInRing(s, b.footprint)) continue;
-          const near = nearestOnRing(b.footprint, s);
-          if (near.dist < bestD) { bestD = near.dist; best = near.point; }
+  // ------------------------------------------------------------ names from features inside an outline
+  const outlines = buildings.filter(b => b.kind !== 'part');
+  const inOutline = (b: Building, p: XZ) => pointInRing(p, b.footprint) && !(b.holes ?? []).some(h => pointInRing(p, h));
+  const smallestOutlineAt = (p: XZ): Building | undefined => {
+    let best: Building | undefined, bestA = Infinity;
+    for (const b of outlines) {
+      if (!inOutline(b, p)) continue;
+      const a = Math.abs(signedArea(b.footprint));
+      if (a < bestA) { bestA = a; best = b; }
+    }
+    return best;
+  };
+  const addExtra = (b: Building, name: string) => {
+    if (name === b.name) return;
+    (extraNames.get(b.id) ?? extraNames.set(b.id, new Set()).get(b.id)!).add(name);
+  };
+  // a named building:part ("Marion Anderson Hall" on top of "Parking 5") is an alias of its outline
+  for (const pn of partNames) { const b = smallestOutlineAt(pn.at); if (b) addExtra(b, pn.name); }
+  // department nodes: aliases, and the display name of an outline that has no name of its own
+  {
+    const existing = new Set(outlines.map(b => b.name).filter(Boolean));
+    const depts = new Map<string, string[]>();
+    for (const n of data.nodes.values()) {
+      const t = n.tags;
+      if (!t?.name || !t.office || !DEPARTMENT_OFFICES.has(t.office)) continue;
+      const p = P(n.id)!;
+      if (!inRect(p, bounds)) continue;
+      const b = smallestOutlineAt(p);
+      if (!b) continue;
+      if (b.name) { addExtra(b, t.name); continue; }
+      if (existing.has(t.name)) continue; // that building is mapped separately; the node merely sits on a shared outline
+      const list = depts.get(b.id) ?? depts.set(b.id, []).get(b.id)!;
+      if (!list.includes(t.name)) list.push(t.name);
+    }
+    for (const b of outlines) {
+      const list = depts.get(b.id);
+      if (!list) continue;
+      list.sort((x, y) => x.localeCompare(y, 'en'));
+      b.name = list.slice(0, 3).join(' / ') + (list.length > 3 ? ' …' : '');
+      for (const nm of list) addExtra(b, nm);
+      stats.namedFromPois.push(`${b.id} "${b.name}"`);
+    }
+  }
+
+  // ------------------------------------------------------------ entrances
+  // A door is only useful when the player can stand in front of it: the game puts the "Enter"
+  // interaction ENTRANCE_STANDOFF metres out along the wall normal and drops the player
+  // EXIT_STANDOFF metres out when leaving. Both spots must be clear of every solid (this and
+  // other outlines, building:parts at ground level), and two buildings must not share a spot.
+  const solids = buildings.filter(b => !NO_COLLIDE_KINDS.has(b.kind) && (b.minHeight ?? 0) < PLAYER_HEIGHT);
+  const SOLID_CELL = 32;
+  const solidCells = new Map<string, Building[]>();
+  const bboxOf = new Map<Building, Rect>();
+  for (const b of solids) {
+    const bb = ringBBox(b.footprint);
+    bboxOf.set(b, bb);
+    for (let i = Math.floor(bb.minX / SOLID_CELL); i <= Math.floor(bb.maxX / SOLID_CELL); i++)
+      for (let j = Math.floor(bb.minZ / SOLID_CELL); j <= Math.floor(bb.maxZ / SOLID_CELL); j++) {
+        const k = `${i},${j}`;
+        const c = solidCells.get(k);
+        if (c) c.push(b); else solidCells.set(k, [b]);
+      }
+  }
+  /** True when a circle of radius r at p touches no solid. */
+  const clear = (p: XZ, r: number): boolean => {
+    // a solid spanning several cells may be tested more than once; the answer is the same
+    for (let i = Math.floor((p[0] - r) / SOLID_CELL); i <= Math.floor((p[0] + r) / SOLID_CELL); i++)
+      for (let j = Math.floor((p[1] - r) / SOLID_CELL); j <= Math.floor((p[1] + r) / SOLID_CELL); j++)
+        for (const b of solidCells.get(`${i},${j}`) ?? []) {
+          const bb = bboxOf.get(b)!;
+          if (p[0] < bb.minX - r || p[0] > bb.maxX + r || p[1] < bb.minZ - r || p[1] > bb.maxZ + r) continue;
+          if (inOutline(b, p)) return false;
+          if (distToRings(p, b.holes ? [b.footprint, ...b.holes] : [b.footprint]) < r) return false;
         }
-        if (best) return roundPt(best);
+    return true;
+  };
+  // doorsteps already handed out, bucketed so the spacing check only looks at the ones nearby
+  const TAKEN_CELL = 4;
+  const taken = new Map<string, { id: string; p: XZ }[]>();
+  const take = (id: string, p: XZ) => {
+    const k = `${Math.floor(p[0] / TAKEN_CELL)},${Math.floor(p[1] / TAKEN_CELL)}`;
+    const c = taken.get(k);
+    if (c) c.push({ id, p }); else taken.set(k, [{ id, p }]);
+  };
+  /** True when no other building has a doorstep closer than `min` metres to p. */
+  const spacingOk = (id: string, p: XZ, min: number): boolean => {
+    for (let i = Math.floor((p[0] - min) / TAKEN_CELL); i <= Math.floor((p[0] + min) / TAKEN_CELL); i++)
+      for (let j = Math.floor((p[1] - min) / TAKEN_CELL); j <= Math.floor((p[1] + min) / TAKEN_CELL); j++) {
+        const c = taken.get(`${i},${j}`);
+        if (c) for (const t of c) if (t.id !== id && Math.hypot(t.p[0] - p[0], t.p[1] - p[1]) < min) return false;
+      }
+    return true;
+  };
+  /** 2 = comfortable (clear from the wall to the exit spot), 1 = usable, 0 = blocked. */
+  const doorQuality = (b: Building, e: XZ): { q: 0 | 1 | 2; spot: XZ } => {
+    const f = entranceFrame(b.footprint, b.holes, e);
+    const at = (d: number): XZ => [f.x + f.nx * d, f.z + f.nz * d];
+    const spot = at(ENTRANCE_STANDOFF);
+    if (!clear(spot, CLEARANCE) || !clear(at(EXIT_STANDOFF), CLEARANCE) || !spacingOk(b.id, spot, 0.8)) return { q: 0, spot };
+    const comfy = clear(at(0.6), CLEARANCE) && clear(at(2.6), CLEARANCE) && spacingOk(b.id, spot, 2.5);
+    return { q: comfy ? 2 : 1, spot };
+  };
+  for (const b of outlines) {
+    for (const e of osmEntranceCandidates.get(b.id) ?? []) {
+      const { q, spot } = doorQuality(b, e);
+      if (q === 0) { stats.blockedOsmEntrances++; continue; }
+      b.entrances.push(e); take(b.id, spot); stats.osmEntrances++;
+    }
+  }
+
+  // synthesize one entrance where OSM has none (or none that works): the usable wall point whose
+  // doorstep is nearest to a footpath (else a road)
+  const synth = (b: Building): XZ | undefined => {
+    const bb = bboxOf.get(b) ?? ringBBox(b.footprint);
+    const near = (grid: Grid, p: XZ, R: number) => grid.nearestDist(p, bb.minX - R, bb.maxX + R, bb.minZ - R, bb.maxZ + R);
+    const score = (p: XZ): number => {
+      let d = near(pathGrid, p, 90);
+      if (d <= 90) return d;
+      d = Math.min(d, near(roadGrid, p, 150));
+      return d <= 150 ? 1000 + d : 5000;
+    };
+    // candidate wall points: along every outer edge, away from the corners
+    const cands: XZ[] = [];
+    const seen = new Set<string>();
+    for (let i = 0, n = b.footprint.length; i < n; i++) {
+      const a = b.footprint[i], c = b.footprint[(i + 1) % n];
+      const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
+      if (len < 1) continue;
+      const margin = Math.min(0.9, len / 2);
+      const steps = Math.max(1, Math.round((len - 2 * margin) / 1.5));
+      for (let k = 0; k <= steps; k++) {
+        const t = (margin + ((len - 2 * margin) * k) / steps) / len;
+        const p = roundPt([a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t]);
+        const key = p.join(',');
+        if (seen.has(key) || nearestOnRing(b.footprint, p).dist > 0.2) continue;
+        seen.add(key); cands.push(p);
       }
     }
-    let bi = 0, bl = -1;
-    for (let i = 0; i < b.footprint.length; i++) {
-      const a = b.footprint[i], c = b.footprint[(i + 1) % b.footprint.length];
-      const l = Math.hypot(c[0] - a[0], c[1] - a[1]);
-      if (l > bl) { bl = l; bi = i; }
+    let best: XZ | undefined, bestS = Infinity, bestQ = 0, bestSpot: XZ | undefined;
+    for (const e of cands) {
+      const { q, spot } = doorQuality(b, e);
+      if (q === 0 || q < bestQ) continue;
+      const sc = score(spot);
+      if (q > bestQ || sc < bestS) { best = e; bestS = sc; bestQ = q; bestSpot = spot; }
     }
-    const a = b.footprint[bi], c = b.footprint[(bi + 1) % b.footprint.length];
-    return roundPt([(a[0] + c[0]) / 2, (a[1] + c[1]) / 2]);
+    if (best && bestSpot) take(b.id, bestSpot);
+    return best;
   };
-  for (const b of buildings) {
-    if (b.kind === 'part' || b.entrances.length) continue;
-    b.entrances.push(synth(b));
-    stats.synthesizedEntrances++;
+  for (const b of outlines) {
+    if (b.entrances.length) continue;
+    const e = synth(b);
+    if (e) { b.entrances.push(e); stats.synthesizedEntrances++; }
+    else stats.noEntrance.push(b.id);
   }
 
   // ------------------------------------------------------------ trees
@@ -546,7 +728,10 @@ export function buildZone(cfg: ZoneConfig, data: OsmData): { zone: Zone; index: 
     const alt = new Set<string>();
     for (const k of ['alt_name', 'short_name', 'old_name', 'ref', 'official_name', 'loc_name', 'name:en', 'alt_name:en'])
       for (const v of (t[k] ?? '').split(';').map(s => s.trim()).filter(Boolean)) if (v !== b.name) alt.add(v);
-    index.push({ id: b.id, name: b.name, altNames: [...alt], centroid: b.centroid, levels: b.levels });
+    for (const v of extraNames.get(b.id) ?? []) if (v !== b.name) alt.add(v);
+    const entry: IndexEntry = { id: b.id, name: b.name, altNames: [...alt], centroid: b.centroid, levels: b.levels };
+    if (t['addr:housenumber'] && t['addr:street']) entry.addr = `${t['addr:housenumber']} ${t['addr:street']}`;
+    index.push(entry);
   }
 
   stats.buildings = buildings.filter(b => b.kind !== 'part').length;
@@ -579,7 +764,7 @@ export function validateZone(z: Zone): string[] {
     if (!(b.height > 0)) errs.push(`${b.id}: height`);
     if (!(Number.isInteger(b.levels) && b.levels >= 1)) errs.push(`${b.id}: levels`);
     if (!ptOk(b.centroid)) errs.push(`${b.id}: centroid`);
-    if (b.kind !== 'part' && b.entrances.length < 1) errs.push(`${b.id}: no entrance`);
+    // a non-part building normally has >= 1 entrance; it has none only when no wall has a walkable doorstep
     for (const e of b.entrances) {
       if (!ptOk(e)) errs.push(`${b.id}: entrance unrounded`);
       else if (nearestOnRing(b.footprint, e).dist > 0.25) errs.push(`${b.id}: entrance off the footprint edge`);

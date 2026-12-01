@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { XZ } from '../../shared/types.ts';
 import {
-  bearingDeg, bearingToCompass, closestTOnSegment, distSqToSegment, lerpAngle, lonLatToXZ, pointInPolygon, pointInRing,
+  bearingDeg, bearingToCompass, cellKey, closestTOnSegment, distSqToSegment, lerpAngle, lonLatToXZ, pointInPolygon, pointInRing,
   ringCentroid, ringSignedArea, segmentIntersectT, wrapAngle, xzToLonLat, yawToBearingDeg, mulberry32, hashString,
 } from '../src/core/math.ts';
 
@@ -75,5 +75,19 @@ describe('determinism', () => {
     const a = mulberry32(42), b = mulberry32(42);
     for (let i = 0; i < 100; i++) { const v = a(); expect(v).toBe(b()); expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThan(1); }
     expect(hashString('way/1')).not.toBe(hashString('way/2'));
+  });
+});
+
+describe('cellKey', () => {
+  it('gives distinct small-integer keys to distinct cells, negative coordinates included', () => {
+    const seen = new Set<number>();
+    for (const c of [-16384, -16383, -1000, -1, 0, 1, 1000, 16383]) {
+      for (const d of [-16384, -16383, -1000, -1, 0, 1, 1000, 16383]) {
+        const k = cellKey(c, d);
+        expect(Number.isInteger(k) && k >= 0 && k < 2 ** 30, `${c},${d}`).toBe(true);
+        seen.add(k);
+      }
+    }
+    expect(seen.size).toBe(64);
   });
 });

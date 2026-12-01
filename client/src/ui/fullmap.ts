@@ -52,6 +52,11 @@ export class FullMap {
   /** What the last click picked, so a double-click teleports there even after the map re-centres. */
   private lastPick: { building: Building | null; x: number; z: number } | null = null;
   private timer = 0;
+  /** Offscreen copy of the static part of the picture (zone geometry + building names) for the view in viewKey. */
+  private layer: HTMLCanvasElement | null = null;
+  private layerValid = false;
+  private viewKey = '';
+  private viewZone: Zone | null = null;
 
   constructor(private host: UiHost) {
     this.g = this.canvas.getContext('2d')!;
@@ -112,7 +117,55 @@ export class FullMap {
     this.el.classList.toggle('hidden', !open);
     this.host.blockInput('map', open);
     if (open) { document.exitPointerLock?.(); this.refreshZone(); this.dirty = true; }
-    else this.search.blur();
+    else { this.search.blur(); this.dropLayer(); }
+  }
+
+  private dropLayer(): void {
+    if (this.layer) { this.layer.width = 0; this.layer.height = 0; } // releases the backing store
+    this.layer = null; this.layerValid = false; this.viewKey = ''; this.viewZone = null;
+  }
+
+  /** The static part of the picture: zone geometry and (zoomed in) building names. Expects the dpr transform on `g`. */
+  private drawStatic(g: CanvasRenderingContext2D, zone: Zone, w: number, hh: number): void {
+    const t = this.t;
+    g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, w, hh);
+    drawZone(g, zone, t, { detail: t.scale > 0.35 });
+    if (t.scale > 0.75) {
+      g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#2a1c0e';
+      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 3;
+      for (const b of zone.buildings) {
+        if (!b.name) continue;
+        const [x, y] = worldToMap(t, b.centroid[0], b.centroid[1]);
+        if (x < -50 || y < -10 || x > w + 50 || y > hh + 10) continue;
+        g.strokeText(b.name, x, y); g.fillText(b.name, x, y);
+      }
+    }
+  }
+
+  /**
+   * Paint the static part onto the map canvas. While the view is moving (pan / zoom / resize) it is drawn
+   * directly, as before. Once the same view is drawn a second time — the 4 Hz marker refresh — it is rendered
+   * into an offscreen canvas instead, and every later refresh of that view is a single blit rather than a
+   * re-draw of every area, road and building outline.
+   */
+  private paintStatic(zone: Zone, w: number, hh: number, dpr: number): void {
+    const g = this.g, t = this.t, pw = this.canvas.width, ph = this.canvas.height;
+    const key = `${t.scale}|${t.offX}|${t.offY}|${pw}|${ph}|${dpr}`;
+    const sameView = key === this.viewKey && zone === this.viewZone;
+    this.viewKey = key; this.viewZone = zone;
+    if (!sameView) { this.layerValid = false; g.setTransform(dpr, 0, 0, dpr, 0, 0); this.drawStatic(g, zone, w, hh); return; }
+    const layer = this.layer ??= document.createElement('canvas');
+    if (!this.layerValid) {
+      if (layer.width !== pw || layer.height !== ph) { layer.width = pw; layer.height = ph; }
+      const lg = layer.getContext('2d')!;
+      lg.setTransform(dpr, 0, 0, dpr, 0, 0);
+      this.drawStatic(lg, zone, w, hh);
+      this.layerValid = true;
+    }
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.drawImage(layer, 0, 0);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    g.lineCap = 'round'; g.lineJoin = 'round'; // what drawZone() leaves on the context it draws on (used by the markers)
   }
 
   private refreshZone(): void {
@@ -199,19 +252,7 @@ export class FullMap {
       this.canvas.width = Math.round(w * dpr); this.canvas.height = Math.round(hh * dpr);
     }
     const g = this.g, s = this.host.state, t = this.t;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, w, hh);
-    drawZone(g, this.zone, t, { detail: t.scale > 0.35 });
-    if (t.scale > 0.75) {
-      g.font = '600 11px system-ui, sans-serif'; g.textAlign = 'center'; g.fillStyle = '#2a1c0e';
-      g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 3;
-      for (const b of this.zone.buildings) {
-        if (!b.name) continue;
-        const [x, y] = worldToMap(t, b.centroid[0], b.centroid[1]);
-        if (x < -50 || y < -10 || x > w + 50 || y > hh + 10) continue;
-        g.strokeText(b.name, x, y); g.fillText(b.name, x, y);
-      }
-    }
+    this.paintStatic(this.zone, w, hh, dpr);
     const wp = s.waypoint && s.waypoint.zone === this.zone.id ? s.waypoint : null;
     if (wp) {
       const [x, y] = worldToMap(t, wp.x, wp.z);

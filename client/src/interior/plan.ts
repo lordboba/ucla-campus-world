@@ -24,10 +24,10 @@ export const CEILING_H = 3.3;
 /** Corridor length reserved at the west end for the stairs and the elevator. */
 export const CORE_LEN = 6;
 /** Distance between neighbouring doors on one side of the corridor. */
-export const DOOR_PITCH = 4.6;
+const DOOR_PITCH = 4.6;
 /** Storeys generated for a building without classrooms above this level are skipped (tall towers). */
 export const MAX_GENERIC_LEVELS = 8;
-export const MAX_EXITS = 3;
+const MAX_EXITS = 3;
 
 export type GenericKind = 'office' | 'lounge' | 'meeting' | 'study' | 'unit' | 'shop' | 'storage';
 
@@ -106,7 +106,7 @@ const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > 
 const round1 = (v: number): number => Math.round(v * 10) / 10;
 
 /** Natural order for room numbers: "A2" < "A18" < "121" < "1200" < "1200B". */
-export function compareRooms(a: Classroom, b: Classroom): number {
+function compareRooms(a: Classroom, b: Classroom): number {
   return a.room.localeCompare(b.room, 'en', { numeric: true, sensitivity: 'base' }) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 }
 
@@ -114,11 +114,11 @@ export function floorLabel(floor: number): string {
   if (floor >= 1) return `Floor ${floor}`;
   return `Lower level ${String.fromCharCode(65 - floor)}`; // 0 -> A, -1 -> B, -2 -> C
 }
-export function floorShort(floor: number): string {
+function floorShort(floor: number): string {
   return floor >= 1 ? String(floor) : String.fromCharCode(65 - floor);
 }
 
-export function footprintSize(footprint: readonly (readonly [number, number])[]): { long: number; short: number } {
+function footprintSize(footprint: readonly (readonly [number, number])[]): { long: number; short: number } {
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
   for (const p of footprint) {
     if (p[0] < minX) minX = p[0]; if (p[0] > maxX) maxX = p[0];
@@ -145,7 +145,7 @@ function genericKindFor(buildingKind: string, h: number): GenericKind {
   return pick[h % pick.length];
 }
 
-export function classroomSub(c: Pick<Classroom, 'capacity' | 'type' | 'photos'>): string {
+function classroomSub(c: Pick<Classroom, 'capacity' | 'type' | 'photos'>): string {
   const parts: string[] = [];
   if (c.capacity) parts.push(`${c.capacity} seats`);
   parts.push(c.type ?? 'Classroom');

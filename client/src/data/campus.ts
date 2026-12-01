@@ -7,14 +7,9 @@ import type { Building, Classroom, ClassroomFile, Zone } from '../../../shared/t
 
 /** Registrar codes without a named OSM building → name of the building that hosts their rooms in the game. */
 export const FALLBACK_HOSTS: Record<string, string> = {
-  'GEOLOGY': 'Young Hall',
-  'SLICHTR': 'Young Hall',
-  'MOL SCI': 'Young Hall',
-  'BIO SCI': 'Life Sciences Building',
-  'CARNESL': 'Sproul Hall',
-  '700 WWP': 'Semel Institute for Neuroscience and Human Behavior',
-  'KORN': 'Mullin Management Commons',
-  'CLARK': 'Powell Library',
+  'CARNESL': 'Sproul Hall',     // Carnesale Commons is not mapped (by name) in OpenStreetMap; Sproul Hall is next door
+  'CNSI': 'La Kretz Hall',      // the CNSI outline is an elevated block (OSM min_height 25 m) without a ground-level door
+  'CLARK': 'Powell Library',    // the William Andrews Clark Memorial Library is off campus (West Adams)
 };
 const LAST_RESORT_HOST = 'Ackerman Union';
 
@@ -108,10 +103,13 @@ export class Campus {
   }
 }
 
+// One shared collator: String.localeCompare with options sets up a new one on every comparison.
+const titleOrder = new Intl.Collator(undefined, { numeric: true });
+
 /** Every query word must occur; named buildings first, then by title (natural order). */
 export function searchDirectory(entries: DirectoryEntry[], query: string, kind: 'all' | 'building' | 'classroom' = 'all'): DirectoryEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const res = entries.filter((e) => (kind === 'all' || e.kind === kind) && words.every((w) => e.hay.includes(w)));
   const rank = (e: DirectoryEntry): number => (e.kind === 'building' ? (/#\d+$/.test(e.title) ? 2 : 0) : 1);
-  return res.sort((a, b) => rank(a) - rank(b) || a.title.localeCompare(b.title, undefined, { numeric: true }));
+  return res.sort((a, b) => rank(a) - rank(b) || titleOrder.compare(a.title, b.title));
 }

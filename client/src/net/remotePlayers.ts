@@ -1,6 +1,7 @@
 // Remote players: one Avatar + name tag per other player, positioned by snapshot
-// interpolation. A remote player is visible only when it is in the same zone and
-// the same interior as the local player.
+// interpolation. A remote player is visible only when it is in the same zone, the
+// same interior and the same room (PlayerState.room is the Classroom.id, or the
+// generic door key of a generated room) as the local player.
 
 import * as THREE from 'three';
 import type { PlayerState } from '../../../shared/types.ts';
@@ -31,9 +32,6 @@ export class RemotePlayers {
   private remotes = new Map<string, Remote>();
   private sample: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
 
-  /** Floor height under the local player (set by Game) so jumping does not hide people. */
-  groundY: () => number = () => this.state.pos[1];
-
   constructor(bus: GameBus, private state: LocalState) {
     this.group.name = 'remote-players';
     bus.on('net:welcome', ({ players }) => { this.clear(); this.apply(players); });
@@ -47,7 +45,7 @@ export class RemotePlayers {
   /** Number of remote players currently in the local player's zone + interior. */
   get visibleCount(): number { let n = 0; for (const r of this.remotes.values()) if (r.avatar.group.visible) n++; return n; }
   /** Latest known states of the other players (for the minimap). */
-  states(): PlayerState[] { return [...this.remotes.values()].map((r) => r.last); }
+  states(): PlayerState[] { return Array.from(this.remotes.values(), (r) => r.last); }
 
   private apply(players: PlayerState[]): void {
     const now = performance.now();
@@ -74,7 +72,7 @@ export class RemotePlayers {
       this.remotes.set(p.id, r);
     }
     // changing zone / interior is a discontinuity: never interpolate across it
-    if (r.last.zone !== p.zone || r.last.interior !== p.interior) r.buffer.clear();
+    if (r.last.zone !== p.zone || r.last.interior !== p.interior || r.last.room !== p.room) r.buffer.clear(); // rooms have their own coordinates
     r.last = p;
     r.buffer.push(now, p.p[0], p.p[1], p.p[2], p.yaw);
   }
@@ -90,9 +88,9 @@ export class RemotePlayers {
 
   update(dt: number): void {
     const t = performance.now() - INTERP_DELAY_MS;
-    const me = this.state;
+    const me = this.state, myY = me.pos[1];
     for (const r of this.remotes.values()) {
-      const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], this.groundY()));
+      const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], myY));
       r.avatar.group.visible = visible;
       if (!visible || !r.buffer.sample(t, this.sample)) continue;
       const s = this.sample;

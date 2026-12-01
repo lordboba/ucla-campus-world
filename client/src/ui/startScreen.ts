@@ -3,7 +3,7 @@
 import { h } from './dom.ts';
 import type { UiHost } from './host.ts';
 
-export const PLAYER_COLORS = ['#2774ae', '#ffd100', '#e4572e', '#3bb273', '#8e5fd0', '#ff8fab', '#00a5b5', '#f2f2f2'];
+const PLAYER_COLORS = ['#2774ae', '#ffd100', '#e4572e', '#3bb273', '#8e5fd0', '#ff8fab', '#00a5b5', '#f2f2f2'];
 const LS_NAME = 'ucw.name', LS_COLOR = 'ucw.color';
 
 function stored(key: string): string | null { try { return localStorage.getItem(key); } catch { return null; } }

@@ -13,6 +13,8 @@ export interface GameOptions {
   intermissionMs?: number;
   winPoints?: number;
   latePoints?: number;
+  /** Claims are rejected during the first `minClaimMs` of a round (nobody can legitimately be there yet). Default 0. */
+  minClaimMs?: number;
 }
 
 export type ClaimResult =
@@ -30,9 +32,12 @@ export class ClassRush {
   readonly intermissionMs: number;
   readonly winPoints: number;
   readonly latePoints: number;
+  readonly minClaimMs: number;
   private phase: Phase = 'idle';
   private round = 0;
   private target: string | null = null;
+  private targetBuilding: string | null = null;
+  private startedAt = 0;
   private endsAt = 0;
   private lastWinner: string | undefined;
   private scores = new Map<string, number>();
@@ -43,6 +48,7 @@ export class ClassRush {
     this.intermissionMs = opts.intermissionMs ?? 8_000;
     this.winPoints = opts.winPoints ?? 100;
     this.latePoints = opts.latePoints ?? 25;
+    this.minClaimMs = opts.minClaimMs ?? 0;
   }
 
   get currentPhase(): Phase { return this.phase; }
@@ -73,6 +79,7 @@ export class ClassRush {
     if (this.scores.size === 0) {
       this.phase = 'idle';
       this.target = null;
+      this.targetBuilding = null;
       this.endsAt = 0;
       this.claimed.clear();
     }
@@ -91,14 +98,18 @@ export class ClassRush {
 
   /**
    * A claim counts only when the player's last *reported* state puts them in the target classroom
-   * in zone 'ucla'. First valid claim wins the round; others may still arrive during the
-   * intermission for a one-off consolation score.
+   * in zone 'ucla' — and, when `state.interior` is given and the target's building is known, inside
+   * that building — and the round is at least `minClaimMs` old. First valid claim wins the round;
+   * others may still arrive during the intermission for a one-off consolation score.
+   * The server still trusts reported positions: this stops trivial spoofing, not a modified client.
    */
-  claim(playerId: string, classroomId: string, state: Pick<PlayerState, 'zone' | 'room'>): ClaimResult {
+  claim(playerId: string, classroomId: string, state: Pick<PlayerState, 'zone' | 'room'> & { interior?: string | null }): ClaimResult {
     if (!this.scores.has(playerId)) return { ok: false, reason: 'not in the game' };
     if (this.phase === 'idle' || this.target === null) return { ok: false, reason: 'no active round' };
     if (classroomId !== this.target) return { ok: false, reason: 'that is not the target classroom' };
     if (state.zone !== 'ucla' || state.room !== this.target) return { ok: false, reason: 'you are not in the target classroom' };
+    if (this.targetBuilding !== null && state.interior !== undefined && state.interior !== this.targetBuilding) return { ok: false, reason: 'you are not in the target building' };
+    if (this.phase === 'active' && this.opts.now() - this.startedAt < this.minClaimMs) return { ok: false, reason: 'too early' };
     if (this.claimed.has(playerId)) return { ok: false, reason: 'already claimed this round' };
     const now = this.opts.now();
     if (now >= this.endsAt) return { ok: false, reason: 'round is over' };
@@ -118,12 +129,15 @@ export class ClassRush {
     this.round += 1;
     this.phase = 'active';
     this.claimed.clear();
-    this.target = this.pickTarget();
-    this.endsAt = this.opts.now() + this.roundMs;
+    const t = this.pickTarget();
+    this.target = t.id;
+    this.targetBuilding = t.osmBuildingId ?? null;
+    this.startedAt = this.opts.now();
+    this.endsAt = this.startedAt + this.roundMs;
     return { event: 'round-start', game: this.snapshot() };
   }
 
-  private pickTarget(): string {
+  private pickTarget(): TargetRoom {
     let all = this.opts.classrooms();
     if (all.length === 0) all = BUILTIN_CLASSROOMS;
     const mapped = all.filter((c) => c.osmBuildingId);
@@ -134,6 +148,6 @@ export class ClassRush {
     }
     const r = this.opts.random();
     const i = Math.min(pool.length - 1, Math.max(0, Math.floor((Number.isFinite(r) ? r : 0) * pool.length)));
-    return pool[i]!.id;
+    return pool[i]!;
   }
 }

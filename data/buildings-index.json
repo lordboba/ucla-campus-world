@@ -9,7 +9,8 @@
    86.9,
    527.2
   ],
-  "levels": 6
+  "levels": 6,
+  "addr": "10833 Le Conte Avenue"
  },
  {
   "id": "relation/2389785",
@@ -19,7 +20,8 @@
    -214.9,
    502
   ],
-  "levels": 12
+  "levels": 12,
+  "addr": "757 Westwood Plaza"
  },
  {
   "id": "relation/6277700",
@@ -34,7 +36,9 @@
  {
   "id": "relation/6287582",
   "name": "Boelter Hall",
-  "altNames": [],
+  "altNames": [
+   "ScAi Lab"
+  ],
   "centroid": [
    92.5,
    234.8
@@ -122,6 +126,20 @@
   "levels": 4
  },
  {
+  "id": "relation/6287595",
+  "name": "Geology / Molecular Sciences / Slichter Hall",
+  "altNames": [
+   "Geology",
+   "Molecular Sciences",
+   "Slichter Hall"
+  ],
+  "centroid": [
+   259.8,
+   260.5
+  ],
+  "levels": 7
+ },
+ {
   "id": "relation/6311821",
   "name": "Atrium Apartments",
   "altNames": [],
@@ -129,7 +147,8 @@
    -588.5,
    520.6
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "10965 Strathmore Drive"
  },
  {
   "id": "relation/6311822",
@@ -139,7 +158,8 @@
    -536.5,
    364.5
   ],
-  "levels": 1
+  "levels": 1,
+  "addr": "10965 Strathmore Drive"
  },
  {
   "id": "relation/6311823",
@@ -149,7 +169,8 @@
    -565.1,
    438.1
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "10965 Strathmore Drive"
  },
  {
   "id": "relation/6311826",
@@ -159,7 +180,8 @@
    -614.8,
    253.8
   ],
-  "levels": 8
+  "levels": 8,
+  "addr": "500 Landfair Avenue"
  },
  {
   "id": "relation/6311844",
@@ -169,7 +191,8 @@
    -864.2,
    606
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "631 Kelton Avenue"
  },
  {
   "id": "relation/6311847",
@@ -179,7 +202,8 @@
    -844.9,
    709.7
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "690 Veteran Avenue"
  },
  {
   "id": "relation/6311849",
@@ -189,7 +213,8 @@
    -880.6,
    667.3
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "660 Veteran Avenue"
  },
  {
   "id": "relation/6311879",
@@ -199,7 +224,8 @@
    -638.5,
    588.2
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "691 Levering Avenue"
  },
  {
   "id": "relation/6311902",
@@ -209,7 +235,8 @@
    152.2,
    925.5
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "940 Tiverton Avenue"
  },
  {
   "id": "relation/6311903",
@@ -219,7 +246,8 @@
    163.3,
    866.5
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "900 Tiverton Avenue"
  },
  {
   "id": "relation/6317795",
@@ -229,7 +257,8 @@
    -296.4,
    978.3
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "10956 Weyburn Avenue"
  },
  {
   "id": "relation/6317796",
@@ -239,7 +268,8 @@
    21.7,
    1144
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "1100 Glendon Avenue"
  },
  {
   "id": "relation/6317800",
@@ -249,7 +279,8 @@
    34.3,
    1023.4
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "1001 Tiverton Avenue"
  },
  {
   "id": "relation/6317802",
@@ -259,7 +290,8 @@
    -63.2,
    1106.4
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "10875 Kinross Avenue"
  },
  {
   "id": "relation/6318832",
@@ -269,7 +301,8 @@
    -667.7,
    828.3
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "740 Weyburn Terrace"
  },
  {
   "id": "relation/6318833",
@@ -279,7 +312,8 @@
    -474.4,
    708.5
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "10982 Roebling Avenue"
  },
  {
   "id": "relation/6318834",
@@ -289,7 +323,8 @@
    -736.9,
    849.6
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "725 Weyburn Terrace"
  },
  {
   "id": "relation/6318836",
@@ -299,7 +334,8 @@
    -559,
    1071.9
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "945 Weyburn Terrace"
  },
  {
   "id": "relation/6318837",
@@ -309,7 +345,8 @@
    -514.7,
    452.1
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "10944 Strathmore Drive"
  },
  {
   "id": "relation/6318838",
@@ -319,7 +356,8 @@
    -756,
    776.2
   ],
-  "levels": 1
+  "levels": 1,
+  "addr": "11070 Strathmore Drive"
  },
  {
   "id": "relation/12967372",
@@ -444,7 +482,9 @@
  {
   "id": "way/30724960",
   "name": "Parking 5",
-  "altNames": [],
+  "altNames": [
+   "Marion Anderson Hall"
+  ],
   "centroid": [
    101.5,
    -349.8
@@ -469,7 +509,8 @@
    -689.1,
    907
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "785 Weyburn Terrace"
  },
  {
   "id": "way/44631685",
@@ -479,7 +520,8 @@
    -606,
    806.8
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "765 Weyburn Place"
  },
  {
   "id": "way/44631687",
@@ -489,7 +531,8 @@
    -479,
    982.8
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "925 Weyburn Place"
  },
  {
   "id": "way/44631689",
@@ -499,7 +542,8 @@
    -622.5,
    992
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "825 Weyburn Terrace"
  },
  {
   "id": "way/44669492",
@@ -521,7 +565,8 @@
    -74.2,
    528.2
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "710 Westwood Plaza"
  },
  {
   "id": "way/44669501",
@@ -533,7 +578,8 @@
    -51.9,
    576.6
   ],
-  "levels": 10
+  "levels": 10,
+  "addr": "740 Westwood Plaza"
  },
  {
   "id": "way/46364638",
@@ -543,7 +589,8 @@
    -483.6,
    1134.1
   ],
-  "levels": 1
+  "levels": 1,
+  "addr": "1000 Veteran Avenue"
  },
  {
   "id": "way/49832949",
@@ -553,7 +600,8 @@
    -355.5,
    1156.6
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "1010 Veteran Avenue"
  },
  {
   "id": "way/53334145",
@@ -563,7 +611,8 @@
    -411.1,
    1128.8
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "1040 Veteran Avenue"
  },
  {
   "id": "way/53334151",
@@ -573,7 +622,8 @@
    -413.1,
    1192.5
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "1060 Veteran Avenue"
  },
  {
   "id": "way/113902574",
@@ -593,7 +643,8 @@
    -34.2,
    514.8
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "670 Charles E. Young Drive South"
  },
  {
   "id": "way/184444681",
@@ -605,7 +656,8 @@
    -32,
    170.1
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "404 Westwood Plaza"
  },
  {
   "id": "way/184446757",
@@ -627,7 +679,8 @@
    183.4,
    469.6
   ],
-  "levels": 14
+  "levels": 14,
+  "addr": "700 Tiverton Avenue"
  },
  {
   "id": "way/184484859",
@@ -637,7 +690,8 @@
    82.9,
    929.5
   ],
-  "levels": 13
+  "levels": 13,
+  "addr": "947 Tiverton Avenue"
  },
  {
   "id": "way/184488678",
@@ -682,7 +736,9 @@
  {
   "id": "way/185081403",
   "name": "Entrepreneurs Hall",
-  "altNames": [],
+  "altNames": [
+   "Korn Convocation Hall"
+  ],
   "centroid": [
    60,
    -290
@@ -719,7 +775,8 @@
    -496.6,
    266.3
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "581 Gayley Avenue"
  },
  {
   "id": "way/188532291",
@@ -739,7 +796,8 @@
    -452.5,
    1049.3
   ],
-  "levels": 8
+  "levels": 8,
+  "addr": "11020 Weyburn Drive"
  },
  {
   "id": "way/199954904",
@@ -749,7 +807,8 @@
    -464.8,
    1066.1
   ],
-  "levels": 7
+  "levels": 7,
+  "addr": "11000 Weyburn Drive"
  },
  {
   "id": "way/227712531",
@@ -759,7 +818,8 @@
    -330,
    1101.1
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "1045 Gayley Avenue"
  },
  {
   "id": "way/227712539",
@@ -769,7 +829,8 @@
    -286.9,
    1161.7
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "1083 Gayley Avenue"
  },
  {
   "id": "way/229816626",
@@ -779,7 +840,8 @@
    -409.3,
    992.6
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "959 Gayley Avenue"
  },
  {
   "id": "way/229816682",
@@ -799,7 +861,8 @@
    -611.2,
    718.7
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "11026-11030 1/2 Strathmore Drive"
  },
  {
   "id": "way/229816689",
@@ -829,7 +892,8 @@
    -478.1,
    349.4
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "10918 Strathmore Drive"
  },
  {
   "id": "way/230058821",
@@ -839,7 +903,8 @@
    -442.8,
    373.2
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "613 Gayley Avenue"
  },
  {
   "id": "way/230058822",
@@ -849,7 +914,8 @@
    -497.8,
    405.8
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "10938 Strathmore Drive"
  },
  {
   "id": "way/230058823",
@@ -861,7 +927,8 @@
    -524,
    334.4
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "10919 Strathmore Drive"
  },
  {
   "id": "way/230058825",
@@ -871,7 +938,8 @@
    -464.3,
    321.9
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "601 Gayley Avenue"
  },
  {
   "id": "way/230058826",
@@ -881,7 +949,8 @@
    -430.3,
    394.6
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "629 Gayley Avenue"
  },
  {
   "id": "way/230058828",
@@ -891,7 +960,8 @@
    -485.5,
    371.1
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "10924 Strathmore Drive"
  },
  {
   "id": "way/230275688",
@@ -901,7 +971,8 @@
    -681.8,
    766.4
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "11050 Strathmore Drive"
  },
  {
   "id": "way/230372381",
@@ -963,7 +1034,8 @@
    33.7,
    470.9
   ],
-  "levels": 7
+  "levels": 7,
+  "addr": "650 Charles E. Young Drive South"
  },
  {
   "id": "way/230758455",
@@ -973,7 +1045,8 @@
    180.6,
    508.3
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "10833 Le Conte Ave"
  },
  {
   "id": "way/230800856",
@@ -993,7 +1066,8 @@
    -618,
    347.9
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "519 Landfair Avenue"
  },
  {
   "id": "way/231035231",
@@ -1003,7 +1077,8 @@
    -716.3,
    347.8
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "507 Glenrock Avenue"
  },
  {
   "id": "way/231035247",
@@ -1073,7 +1148,8 @@
    608.4,
    1210.3
   ],
-  "levels": 15
+  "levels": 15,
+  "addr": "10740 Wilshire Boulevard"
  },
  {
   "id": "way/390992976",
@@ -1205,7 +1281,8 @@
    5.4,
    243.1
   ],
-  "levels": 10
+  "levels": 10,
+  "addr": "420 Westwood Plaza"
  },
  {
   "id": "way/422876517",
@@ -1220,7 +1297,9 @@
  {
   "id": "way/422876518",
   "name": "Ackerman Union",
-  "altNames": [],
+  "altNames": [
+   "Ackerman Food Court"
+  ],
   "centroid": [
    -26.2,
    65.1
@@ -1245,7 +1324,8 @@
    -35.2,
    475.2
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "660 Charles E. Young Drive South"
  },
  {
   "id": "way/422876522",
@@ -1255,7 +1335,8 @@
    -76,
    -61.7
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "221 Westwood Plaza"
  },
  {
   "id": "way/422876523",
@@ -1307,7 +1388,8 @@
    247.6,
    -309.1
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "335 Portola Plaza"
  },
  {
   "id": "way/422876532",
@@ -1317,7 +1399,8 @@
    -302.2,
    391.4
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "741 Charles E. Young Drive South"
  },
  {
   "id": "way/422876533",
@@ -1327,7 +1410,8 @@
    -328,
    376.8
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "741 Charles E. Young Drive South"
  },
  {
   "id": "way/422876534",
@@ -1349,7 +1433,8 @@
    232.8,
    -437.1
   ],
-  "levels": 7
+  "levels": 7,
+  "addr": "280 Charles E. Young Drive North"
  },
  {
   "id": "way/422876536",
@@ -1433,7 +1518,8 @@
    -52.8,
    716.6
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "200 Stein Plaza"
  },
  {
   "id": "way/422876544",
@@ -1453,7 +1539,8 @@
    -57.5,
    635.2
   ],
-  "levels": 9
+  "levels": 9,
+  "addr": "300 Stein Plaza"
  },
  {
   "id": "way/422876549",
@@ -1483,7 +1570,8 @@
    -214.6,
    400.4
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "731 Charles E Young Drive South"
  },
  {
   "id": "way/422876563",
@@ -1620,7 +1708,8 @@
    194.9,
    83
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "460 Portola Plaza"
  },
  {
   "id": "way/422876577",
@@ -1652,7 +1741,8 @@
    13,
    662.8
   ],
-  "levels": 6
+  "levels": 6,
+  "addr": "100 Stein Plaza"
  },
  {
   "id": "way/422876580",
@@ -1742,7 +1832,8 @@
    -69.7,
    481.3
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "700 Westwood Plaza"
  },
  {
   "id": "way/422876590",
@@ -1752,7 +1843,8 @@
    137.2,
    418.4
   ],
-  "levels": 18
+  "levels": 18,
+  "addr": "621 Charles E. Young Drive South"
  },
  {
   "id": "way/422876593",
@@ -1772,7 +1864,8 @@
    100.8,
    160.4
   ],
-  "levels": 8
+  "levels": 8,
+  "addr": "520 Portola Plaza"
  },
  {
   "id": "way/422876595",
@@ -1782,7 +1875,8 @@
    -163.8,
    602.9
   ],
-  "levels": 9
+  "levels": 9,
+  "addr": "100 UCLA Medical Plaza"
  },
  {
   "id": "way/422876596",
@@ -1792,7 +1886,8 @@
    -195,
    734.4
   ],
-  "levels": 6
+  "levels": 6,
+  "addr": "300 UCLA Medical Plaza"
  },
  {
   "id": "way/422876597",
@@ -1874,7 +1969,8 @@
    249.2,
    402
   ],
-  "levels": 8
+  "levels": 8,
+  "addr": "615 Charles E. Young Drive South"
  },
  {
   "id": "way/422876611",
@@ -1954,7 +2050,7 @@
    -567.7,
    138.7
   ],
-  "levels": 1
+  "levels": 3
  },
  {
   "id": "way/422876620",
@@ -1964,7 +2060,7 @@
    179.1,
    658.6
   ],
-  "levels": 1
+  "levels": 3
  },
  {
   "id": "way/422876621",
@@ -1996,7 +2092,8 @@
    -235.9,
    638.3
   ],
-  "levels": 8
+  "levels": 8,
+  "addr": "200 UCLA Medical Plaza"
  },
  {
   "id": "way/422876624",
@@ -2009,7 +2106,8 @@
    -274.5,
    773.5
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "10945 Le Conte Avenue"
  },
  {
   "id": "way/422876625",
@@ -2039,7 +2137,8 @@
    444,
    -373.7
   ],
-  "levels": 7
+  "levels": 7,
+  "addr": "337 Charles E. Young Drive, East"
  },
  {
   "id": "way/422876628",
@@ -2049,7 +2148,8 @@
    -694.9,
    -93.7
   ],
-  "levels": 8
+  "levels": 8,
+  "addr": "310 De Neve Drive"
  },
  {
   "id": "way/422876629",
@@ -2059,7 +2159,8 @@
    -758,
    -173.4
   ],
-  "levels": 9
+  "levels": 9,
+  "addr": "270 De Neve Drive"
  },
  {
   "id": "way/422876630",
@@ -2069,7 +2170,8 @@
    -757.6,
    -117.5
   ],
-  "levels": 9
+  "levels": 9,
+  "addr": "280 De Neve Drive"
  },
  {
   "id": "way/422876631",
@@ -2201,7 +2303,8 @@
    -115,
    296.4
   ],
-  "levels": 6
+  "levels": 6,
+  "addr": "501-555 Westwood Plaza"
  },
  {
   "id": "way/422876645",
@@ -2211,7 +2314,8 @@
    -12.4,
    -61.4
   ],
-  "levels": 6
+  "levels": 6,
+  "addr": "220 Westwood Plaza"
  },
  {
   "id": "way/422876647",
@@ -2221,7 +2325,8 @@
    354.8,
    415
   ],
-  "levels": 8
+  "levels": 8,
+  "addr": "610 Charles E Young Drive East"
  },
  {
   "id": "way/422876648",
@@ -2243,7 +2348,8 @@
    -132.1,
    406
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "601 Westwood Plaza"
  },
  {
   "id": "way/422876653",
@@ -2368,7 +2474,8 @@
    -230.4,
    1150.4
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "10925 Kinross Avenue"
  },
  {
   "id": "way/425181692",
@@ -2393,7 +2500,8 @@
    -160.2,
    1064.9
   ],
-  "levels": 6
+  "levels": 6,
+  "addr": "1045-1099 Westwood Boulevard"
  },
  {
   "id": "way/425181694",
@@ -2403,7 +2511,8 @@
    -246.7,
    1124.7
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "1072 Gayley Avenue"
  },
  {
   "id": "way/425181696",
@@ -2413,7 +2522,8 @@
    -135.1,
    1212.7
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "1101 Westwood Boulevard"
  },
  {
   "id": "way/425181712",
@@ -2447,7 +2557,8 @@
    -374.5,
    874.1
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "922 Gayley Avenue"
  },
  {
   "id": "way/425181745",
@@ -2457,7 +2568,8 @@
    113.5,
    1124.7
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "1044 Tiverton Avenue"
  },
  {
   "id": "way/425181748",
@@ -2469,7 +2581,8 @@
    -103.7,
    1083.9
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "1072 Westwood Boulevard"
  },
  {
   "id": "way/425181776",
@@ -2479,7 +2592,8 @@
    -47.1,
    1004.9
   ],
-  "levels": 5
+  "levels": 5,
+  "addr": "1041 Glendon Avenue"
  },
  {
   "id": "way/425181778",
@@ -2489,7 +2603,8 @@
    104.9,
    1145.7
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "1052 Tiverton Avenue"
  },
  {
   "id": "way/425246956",
@@ -2509,7 +2624,8 @@
    -387.8,
    176.6
   ],
-  "levels": 4
+  "levels": 4,
+  "addr": "440 Charles E Young Drive West"
  },
  {
   "id": "way/590016591",
@@ -2561,7 +2677,8 @@
    51,
    -372
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "110 Westwood Plaza"
  },
  {
   "id": "way/964822668",
@@ -2671,7 +2788,8 @@
    226.1,
    468.8
   ],
-  "levels": 1
+  "levels": 1,
+  "addr": "707 Tiverton Drive"
  },
  {
   "id": "way/1083630084",
@@ -2693,7 +2811,8 @@
    -1018.2,
    1144.3
   ],
-  "levels": 2
+  "levels": 2,
+  "addr": "950 Sepulveda Boulevard"
  },
  {
   "id": "way/1092581781",
@@ -2703,7 +2822,8 @@
    -1029.6,
    1131.9
   ],
-  "levels": 3
+  "levels": 3,
+  "addr": "950 Sepulveda Boulevard"
  },
  {
   "id": "way/1100753653",
@@ -2723,7 +2843,8 @@
    -137.8,
    -179.9
   ],
-  "levels": 6
+  "levels": 6,
+  "addr": "221 Westwood Plaza"
  },
  {
   "id": "way/1423107802",

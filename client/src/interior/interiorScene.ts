@@ -90,12 +90,12 @@ export class InteriorScene implements GameScene {
 
   update(dt: number): void {
     this.pulse += dt;
-    const on = Math.sin(this.pulse * 5) > -0.3;
-    for (const h of this.built.highlights.values()) if (h.visible || h.userData.wp) { h.userData.wp = h.visible || h.userData.wp; h.scale.setScalar(on ? 1 : 0.97); h.updateMatrix(); }
+    const first = this.built.highlights.values().next().value as THREE.Mesh | undefined;
+    if (first) (first.material as THREE.MeshBasicMaterial).opacity = 0.6 + 0.3 * Math.sin(this.pulse * 5); // shared by all highlight frames
   }
 
   dispose(): void {
+    this.scene.remove(this.built.group);
     this.built.dispose();
-    this.scene.clear();
   }
 }

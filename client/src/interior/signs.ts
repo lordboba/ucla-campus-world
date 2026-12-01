@@ -41,7 +41,7 @@ function wrapText(g: CanvasRenderingContext2D, text: string, maxW: number): stri
 }
 
 /** Draw text lines onto a new canvas. Lines that would overflow the bottom are dropped. */
-export function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
+function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = o.width; c.height = o.height;
   const g = c.getContext('2d')!;
@@ -49,7 +49,7 @@ export function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
   g.fillRect(0, 0, c.width, c.height);
   if (o.border) { g.strokeStyle = o.border; g.lineWidth = 6; g.strokeRect(3, 3, c.width - 6, c.height - 6); }
   if (o.accent) { g.fillStyle = o.accent; g.fillRect(0, 0, c.width, Math.max(8, c.height * 0.035)); }
-  const pad = o.padding ?? Math.round(c.width * 0.06);
+  const pad = o.padding ?? Math.round(Math.min(c.width, c.height) * 0.08);
   const maxW = c.width - pad * 2;
   // layout pass
   const rows: { text: string; font: string; color: string; h: number; gap: number; align: 'left' | 'center' }[] = [];
@@ -68,7 +68,7 @@ export function drawSign(lines: SignLine[], o: SignOptions): HTMLCanvasElement {
   g.textBaseline = 'top';
   for (const r of rows) {
     y += r.gap;
-    if (y + r.h > c.height - pad * 0.4) break;
+    if (y + r.h > c.height - 2) break;
     g.font = r.font; g.fillStyle = r.color; g.textAlign = r.align;
     g.fillText(r.text, r.align === 'center' ? c.width / 2 : pad, y);
     y += r.h;
@@ -85,15 +85,33 @@ export function signTexture(lines: SignLine[], o: SignOptions): THREE.CanvasText
 
 /** A flat textured panel (unlit, so signs stay readable in any light). The caller owns the returned mesh and disposes it with disposeTree(). */
 export function signMesh(tex: THREE.Texture, w: number, h: number, doubleSided = false): THREE.Mesh {
-  const mat = new THREE.MeshBasicMaterial({ map: tex, side: doubleSided ? THREE.DoubleSide : THREE.FrontSide });
-  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat);
-  return m;
+  const mat = new THREE.MeshBasicMaterial({ map: tex });
+  return new THREE.Mesh(doubleSided ? twoFacedPlane(w, h) : new THREE.PlaneGeometry(w, h), mat);
+}
+
+/**
+ * Two back-to-back quads, each front-facing with its own un-mirrored UVs, so a hanging sign reads
+ * correctly from both directions (a single DoubleSide plane shows the text reversed from behind).
+ */
+export function twoFacedPlane(w: number, h: number): THREE.BufferGeometry {
+  const x = w / 2, y = h / 2;
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute([
+    -x, -y, 0, x, -y, 0, x, y, 0, -x, y, 0, // front (+z)
+    x, -y, 0, -x, -y, 0, -x, y, 0, x, y, 0, // back (-z): left/right swapped so u still runs left to right for the viewer
+  ], 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute([0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, -1, 0, 0, -1, 0, 0, -1, 0, 0, -1], 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 1, 0, 1, 1, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1], 2));
+  g.setIndex([0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7]);
+  return g;
 }
 
 /** Dispose every geometry, material and texture below `root`. */
 export function disposeTree(root: THREE.Object3D): void {
   root.traverse((o) => {
     const mesh = o as THREE.Mesh;
+    // InstancedMesh (classroom chairs / desks): tells the renderer to delete the per-instance matrix buffer
+    if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose();
     mesh.geometry?.dispose();
     const mats = Array.isArray(mesh.material) ? mesh.material : mesh.material ? [mesh.material] : [];
     for (const m of mats) {

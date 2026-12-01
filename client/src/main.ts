@@ -1,19 +1,54 @@
-// Entry point: create the Game and expose window.__game for automated tests.
+// Entry point: create the Game, wire the feature slices (Rose Bowl, bus travel, interiors +
+// classrooms, directory / guidance / Class Rush / menu) and expose window.__game for tests.
 
 import * as THREE from 'three';
 import type { ZoneId } from '../../shared/types.ts';
+import { registerBusTravel } from './bus/index.ts';
 import { Game } from './core/game.ts';
+import { Campus, isEnterable } from './data/campus.ts';
+import { registerGameplay, type Gameplay } from './game/index.ts';
+import { registerInteriors, type InteriorSystem } from './interior/index.ts';
+import { registerRoseBowl } from './rosebowl/index.ts';
+import { loadClassrooms } from './world/loader.ts';
 
 const canvas = document.getElementById('game') as HTMLCanvasElement;
+const query = new URLSearchParams(location.search);
+const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(k)) : undefined);
+
 const game = new Game(canvas);
+// every building gets a door; the rosebowl zone gets the modelled bowl instead of the OSM extrusion
+const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
+game.createExterior = (zone, o) => roseBowl.createExterior(zone, { isEnterable, ...o });
+const travel = registerBusTravel(game, { rideSeconds: num('ride') });
+
+let interiors: InteriorSystem | null = null;
+let gameplay: Gameplay | null = null;
+let campus: Campus | null = null;
+
+/** Resolves when the world, the classroom list and all gameplay systems are up. */
+const ready = game.ready.then(async () => {
+  // the campus index always describes zone 'ucla' (classrooms live there), whatever zone we start in
+  const ucla = game.zoneData('ucla');
+  if (!ucla) return;
+  campus = new Campus(ucla, await loadClassrooms());
+  interiors = registerInteriors(game, campus);
+  // ?round=<ms>&inter=<ms> shorten the OFFLINE Class Rush timers (tests)
+  gameplay = registerGameplay(game, campus, { interiors, rush: { roundMs: num('round'), intermissionMs: num('inter') } });
+});
 
 /** Test / debug handle. Everything here is safe to call from the console or Playwright. */
 const api = {
   /** The Game instance (bus, scenes, interactions, player, net, ui ...). */
-  game,
-  /** Resolves when the first zone is built and the loop is running. */
-  ready: game.ready,
-  getState: () => game.getState(),
+  game, roseBowl, travel,
+  get interiors() { return interiors; },
+  get gameplay() { return gameplay; },
+  get campus() { return campus; },
+  /** Resolves when the first zone is built, the loop is running and all systems are registered. */
+  ready,
+  getState: () => ({
+    ...game.getState(), floor: game.state.floor, indoorLabel: game.state.indoorLabel, groundY: game.player.groundY,
+    bus: travel.status(), indoor: interiors?.describe() ?? null, gameplay: gameplay?.describe() ?? null,
+  }),
   /** Skip the start screen. */
   start: (name = 'Tester', color = '#2774ae') => game.start(name, color),
   teleport: (x: number, z: number) => { game.teleport(x, z); return game.getState().position; },
@@ -51,8 +86,19 @@ const api = {
     r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
     return url;
   },
+  // ---- travel shortcuts (tests) ----
+  enterBuilding: (buildingId: string, entranceIndex = 0) => interiors?.enterBuilding(buildingId, entranceIndex),
+  setFloor: (floor: number) => interiors?.setFloor(floor),
+  /** Classroom.id: enters the host building, changes floor and walks into the room. */
+  enterRoom: (classroomId: string) => interiors?.enterRoom(classroomId),
+  leaveRoom: () => interiors?.leaveRoom(),
+  exitBuilding: () => interiors?.exitBuilding(),
+  /** Set a waypoint to a Building.id / Classroom.id. */
+  goTo: (id: string) => gameplay?.goTo(id) ?? false,
+  /** Ride the bus to the other zone (or `dest`); instant skips the ride sequence. */
+  rideBus: (dest?: ZoneId, instant = false) => travel.rideTo(dest, { instant }),
 };
 
 declare global { interface Window { __game: typeof api; } }
 window.__game = api;
-game.ready.catch(() => { /* reported on the start screen */ });
+ready.catch(() => { /* reported on the start screen */ });

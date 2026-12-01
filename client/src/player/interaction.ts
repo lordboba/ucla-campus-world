@@ -5,6 +5,7 @@
 // emits 'interact' with { target, handled:false } — whoever acts on it sets handled.
 
 import type { GameBus } from '../core/events.ts';
+import { cellKey } from '../core/math.ts';
 
 export interface Interactable {
   /** Unique id, e.g. "entrance:way/123:0" or "bus:node/456". */
@@ -27,12 +28,13 @@ const CELL = 8;
 export class InteractionSystem {
   focus: Interactable | null = null;
   enabled = true;
-  private cells = new Map<string, Interactable[]>();
+  private cells = new Map<number, Interactable[]>();
   private byId = new Map<string, Interactable>();
 
   constructor(private bus: GameBus) {}
 
-  private key(x: number, z: number): string { return `${Math.floor(x / CELL)},${Math.floor(z / CELL)}`; }
+  // numeric keys: nearest() runs every frame and must not build strings
+  private key(x: number, z: number): number { return cellKey(Math.floor(x / CELL), Math.floor(z / CELL)); }
 
   add(item: Interactable): void {
     if (this.byId.has(item.id)) this.remove(item.id);
@@ -66,9 +68,10 @@ export class InteractionSystem {
     const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
     for (let ix = cx - 1; ix <= cx + 1; ix++) {
       for (let iz = cz - 1; iz <= cz + 1; iz++) {
-        const list = this.cells.get(`${ix},${iz}`);
+        const list = this.cells.get(cellKey(ix, iz));
         if (!list) continue;
-        for (const it of list) {
+        for (let i = 0; i < list.length; i++) {
+          const it = list[i];
           const d = Math.hypot(it.x - x, it.z - z);
           if (d <= it.radius && d < bestD) { bestD = d; best = it; }
         }

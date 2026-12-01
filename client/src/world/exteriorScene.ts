@@ -10,6 +10,7 @@ import type { LocalState } from '../core/state.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
 import { addFoundation, buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
+import { ENTRANCE_REACH, ENTRANCE_STANDOFF, NO_COLLIDE } from './entranceRules.ts';
 import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
 import { disposeModel, landmarksFor, loadLandmarkModel, lodWantsNear, type Landmark } from './landmarks.ts';
@@ -40,7 +41,6 @@ export interface ExteriorOptions {
   terrain?: Terrain;
 }
 
-const NO_COLLIDE = new Set(['roof', 'carport']);
 export const exteriorSceneId = (zone: string): string => `exterior:${zone}`;
 
 export class ExteriorScene implements GameScene {
@@ -249,7 +249,7 @@ export class ExteriorScene implements GameScene {
       const data: EntranceData = { zone: this.zone.id, building: d.building, entranceIndex: d.entranceIndex, door: d.frame };
       this.interactions.add({
         id: `entrance:${d.building.id}:${d.entranceIndex}`, kind: 'entrance', owner: this.id,
-        x: d.frame.x + d.frame.nx * 1.2, z: d.frame.z + d.frame.nz * 1.2, radius: 3.2,
+        x: d.frame.x + d.frame.nx * ENTRANCE_STANDOFF, z: d.frame.z + d.frame.nz * ENTRANCE_STANDOFF, radius: ENTRANCE_REACH,
         prompt: `Enter ${d.building.name ?? d.building.code ?? 'building'}`, data,
       });
     }
@@ -303,6 +303,9 @@ export class ExteriorScene implements GameScene {
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (mesh.geometry) mesh.geometry.dispose();
+      // materials are per scene (sky, ground, trees, doors, beacon...); their maps are the shared
+      // textures.ts singletons and must stay alive for the other zone's scene
+      if (mesh.material) for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) m.dispose();
     });
   }
 }

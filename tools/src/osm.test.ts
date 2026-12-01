@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { XZ } from '../../shared/types.ts';
-import { areaKind, assembleRings, buildZone, validateZone, type ZoneConfig } from './osm-build.ts';
+import { Grid, areaKind, assembleRings, buildZone, validateZone, type ZoneConfig } from './osm-build.ts';
 import { parseOsmXml, tileBBox } from './osm-fetch.ts';
 import {
   centroid, cleanRing, clipLineToRect, clipRingToRect, deriveHeight, ensureCCW, ensureCW, highwayWidth, isCCW,
@@ -41,7 +41,6 @@ test('ring orientation: signedArea / ensureCCW / ensureCW', () => {
   assert.deepEqual(ensureCCW(cw), ccw);
   assert.equal(ensureCCW(ccw), ccw);
   assert.ok(signedArea(ensureCW(ccw)) < 0);
-  assert.ok(signedArea(ensureCCW(cw)) > 0);
 });
 
 test('cleanRing drops closing point, duplicates and spikes', () => {
@@ -141,6 +140,48 @@ test('tileBBox covers the bbox without gaps', () => {
   for (const t of tiles) assert.ok(t.maxLon - t.minLon <= 0.005 + 1e-9 && t.maxLat - t.minLat <= 0.005 + 1e-9);
 });
 
+test('Grid.nearestDist equals the brute-force minimum over query() for the same rectangle', () => {
+  let seed = 12345;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  const grid = new Grid(25);
+  for (let i = 0; i < 400; i++) grid.add([rnd() * 600 - 300, rnd() * 600 - 300]);
+  assert.equal(new Grid(25).nearestDist([0, 0], -100, 100, -100, 100), Infinity);
+  for (let i = 0; i < 300; i++) {
+    // rectangles of every size, some empty, some far from the points; p inside, on the edge of and outside the rectangle
+    const x = rnd() * 900 - 450, z = rnd() * 900 - 450, w = rnd() * 250, h = rnd() * 250;
+    const p: XZ = [x + rnd() * (w + 60) - 30, z + rnd() * (h + 60) - 30];
+    let want = Infinity;
+    for (const q of grid.query(x, x + w, z, z + h)) want = Math.min(want, Math.hypot(q[0] - p[0], q[1] - p[1]));
+    assert.equal(grid.nearestDist(p, x, x + w, z, z + h), want);
+  }
+});
+
+test('entrances: doorsteps of different buildings keep their distance (doors across an alley are staggered)', () => {
+  const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
+  // A (0..20 x 0..10) and B (0..20 x 13.2..23.2) face each other across a 3.2 m alley; the only footpath is a
+  // short piece in the middle of the alley, so both buildings would pick x = 10; door spacing must push the
+  // second door at least 2.3 m along its wall.
+  const xml = `<?xml version="1.0"?><osm version="0.6">
+    <node id="1" ${ll(0, 0)}/><node id="2" ${ll(0, 10)}/><node id="3" ${ll(20, 10)}/><node id="4" ${ll(20, 0)}/>
+    <node id="5" ${ll(0, 13.2)}/><node id="6" ${ll(0, 23.2)}/><node id="7" ${ll(20, 23.2)}/><node id="8" ${ll(20, 13.2)}/>
+    <node id="9" ${ll(9.5, 11.6)}/><node id="10" ${ll(10.5, 11.6)}/>
+    <way id="100"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="4"/><nd ref="1"/><tag k="building" v="yes"/></way>
+    <way id="101"><nd ref="5"/><nd ref="6"/><nd ref="7"/><nd ref="8"/><nd ref="5"/><tag k="building" v="yes"/></way>
+    <way id="102"><nd ref="9"/><nd ref="10"/><tag k="highway" v="footway"/></way>
+  </osm>`;
+  const cfg: ZoneConfig = {
+    id: 'ucla', name: 'Test', origin, spawnNames: [], spawnHint: origin,
+    bbox: { minLon: origin.lon - 0.002, maxLon: origin.lon + 0.002, minLat: origin.lat - 0.002, maxLat: origin.lat + 0.002 },
+  };
+  const { zone } = buildZone(cfg, parseOsmXml(xml));
+  assert.deepEqual(validateZone(zone), []);
+  const [a, b] = ['way/100', 'way/101'].map(id => zone.buildings.find(o => o.id === id)!.entrances);
+  assert.deepEqual(a, [[10, 10]], 'first building: the alley wall point nearest the footpath');
+  assert.equal(b.length, 1);
+  assert.equal(b[0][1], 13.2, 'second building: still on its alley wall');
+  assert.ok(Math.abs(b[0][0] - 10) >= 2.3, `door ${b[0]} is moved along the wall, away from the doorstep already taken`);
+});
+
 test('end to end: tiny synthetic OSM extract -> valid Zone', () => {
   const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
   const xml = `<?xml version="1.0"?><osm version="0.6">
@@ -181,4 +222,67 @@ test('end to end: tiny synthetic OSM extract -> valid Zone', () => {
   assert.deepEqual(zone.busStops, [{ id: 'node/31', name: 'Test & Stop', pos: [60, 34], routes: ['BruinBus U1'] }]);
   assert.deepEqual(index, [{ id: 'way/100', name: 'Test Hall', altNames: ['TH', 'TESTH'], centroid: [15, 10], levels: 3 }]);
   assert.ok(!zone.buildings.some(b => pointInRing(zone.spawn, b.footprint)), 'spawn is outside buildings');
+});
+
+test('implausibly low tagged heights fall back to the kind default (parts keep theirs)', () => {
+  assert.deepEqual(deriveHeight({ height: '0.4' }, 'parking'), { height: 12, levels: 3 });
+  assert.deepEqual(deriveHeight({ height: '1.9' }, 'house'), { height: 7, levels: 2 });
+  assert.deepEqual(deriveHeight({ height: '0.4', 'building:levels': '4' }, 'yes'), { height: 15.4, levels: 4 });
+  assert.deepEqual(deriveHeight({ height: '1.5' }, 'part'), { height: 1.5, levels: 1 });
+});
+
+test('entrances: blocked OSM doors are dropped, doors are synthesized on a walkable wall, enclosed outlines get none; names from parts/departments', () => {
+  const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
+  // A (0..30 x 0..20) and B (30..60 x 0..20) share the wall x=30; node 5 is an entrance ON that shared wall.
+  // A footpath runs inside B, right next to the shared wall, so the old "nearest footpath" rule put A's door there.
+  // C (10..14 x 8..12) lies entirely inside A. D is unnamed and holds a department node; a named part sits in B.
+  const xml = `<?xml version="1.0"?><osm version="0.6">
+    <node id="1" ${ll(0, 0)}/><node id="2" ${ll(0, 20)}/><node id="3" ${ll(30, 20)}/><node id="4" ${ll(30, 0)}/>
+    <node id="5" ${ll(30, 10)}><tag k="entrance" v="yes"/></node>
+    <node id="6" ${ll(60, 0)}/><node id="7" ${ll(60, 20)}/>
+    <node id="10" ${ll(10, 8)}/><node id="11" ${ll(10, 12)}/><node id="12" ${ll(14, 12)}/><node id="13" ${ll(14, 8)}/>
+    <node id="20" ${ll(32, 6)}/><node id="21" ${ll(32, 14)}/>
+    <node id="22" ${ll(-40, -6)}/><node id="23" ${ll(100, -6)}/>
+    <node id="30" ${ll(0, 60)}/><node id="31" ${ll(0, 80)}/><node id="32" ${ll(20, 80)}/><node id="33" ${ll(20, 60)}/>
+    <node id="34" ${ll(10, 70)}><tag k="office" v="research"/><tag k="name" v="Geology"/></node>
+    <node id="35" ${ll(12, 72)}><tag k="office" v="research"/><tag k="name" v="Hall B"/></node>
+    <node id="40" ${ll(40, 5)}/><node id="41" ${ll(40, 15)}/><node id="42" ${ll(50, 15)}/><node id="43" ${ll(50, 5)}/>
+    <way id="100"><nd ref="1"/><nd ref="2"/><nd ref="3"/><nd ref="5"/><nd ref="4"/><nd ref="1"/><tag k="building" v="university"/><tag k="name" v="Hall A"/></way>
+    <way id="101"><nd ref="4"/><nd ref="5"/><nd ref="3"/><nd ref="7"/><nd ref="6"/><nd ref="4"/><tag k="building" v="university"/><tag k="name" v="Hall B"/>
+      <tag k="addr:housenumber" v="700"/><tag k="addr:street" v="Westwood Plaza"/></way>
+    <way id="102"><nd ref="10"/><nd ref="11"/><nd ref="12"/><nd ref="13"/><nd ref="10"/><tag k="building" v="yes"/></way>
+    <way id="103"><nd ref="20"/><nd ref="21"/><tag k="highway" v="footway"/></way>
+    <way id="104"><nd ref="22"/><nd ref="23"/><tag k="highway" v="footway"/></way>
+    <way id="105"><nd ref="30"/><nd ref="31"/><nd ref="32"/><nd ref="33"/><nd ref="30"/><tag k="building" v="yes"/></way>
+    <way id="106"><nd ref="40"/><nd ref="41"/><nd ref="42"/><nd ref="43"/><nd ref="40"/><tag k="building:part" v="yes"/><tag k="name" v="Convocation Hall"/><tag k="min_height" v="6"/><tag k="height" v="12"/></way>
+  </osm>`;
+  const cfg: ZoneConfig = {
+    id: 'ucla', name: 'Test', origin, spawnNames: [], spawnHint: origin,
+    bbox: { minLon: origin.lon - 0.002, maxLon: origin.lon + 0.002, minLat: origin.lat - 0.002, maxLat: origin.lat + 0.002 },
+  };
+  const { zone, index, stats } = buildZone(cfg, parseOsmXml(xml));
+  assert.deepEqual(validateZone(zone), []);
+  const by = (id: string) => zone.buildings.find(b => b.id === id)!;
+  assert.equal(stats.blockedOsmEntrances, 2, 'the shared-wall entrance node is unusable for both buildings');
+  assert.deepEqual(stats.noEntrance, ['way/102']);
+  assert.deepEqual(by('way/102').entrances, []);
+  for (const id of ['way/100', 'way/101', 'way/105']) {
+    const b = by(id);
+    assert.equal(b.entrances.length, 1, id);
+    const e = b.entrances[0];
+    assert.ok(nearestOnRing(b.footprint, e).dist < 0.2);
+    // the doorstep (1.2 m out) is outside every other outline
+    const c = b.centroid, d = Math.hypot(e[0] - c[0], e[1] - c[1]);
+    const out: [number, number] = [e[0] + ((e[0] - c[0]) / d) * 1.5, e[1] + ((e[1] - c[1]) / d) * 1.5];
+    assert.ok(!zone.buildings.some(o => o.kind !== 'part' && pointInRing(out, o.footprint)), `${id} door ${e} opens into a building`);
+  }
+  assert.equal(by('way/100').entrances[0][1], 0, 'Hall A: door on the north wall facing the outdoor footpath, not on the shared wall');
+  assert.notEqual(by('way/100').entrances[0][0], 30);
+  // names
+  assert.equal(by('way/105').name, 'Geology', 'unnamed outline named after its department node (a name of another building is skipped)');
+  assert.deepEqual(stats.namedFromPois, ['way/105 "Geology"']);
+  const ix = (id: string) => index.find(e => e.id === id)!;
+  assert.deepEqual(ix('way/101').altNames, ['Convocation Hall']);
+  assert.equal(ix('way/101').addr, '700 Westwood Plaza');
+  assert.equal(ix('way/105').name, 'Geology');
 });

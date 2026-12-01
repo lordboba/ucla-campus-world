@@ -28,7 +28,7 @@ export const RAIL = 1.1;
 export const TUNNEL_CEIL = 3.6;
 export const TUNNEL_TOP = 4.3;
 /** A player whose feet are below this is "in" the tunnel layer, otherwise on the stands above it. */
-export const TUNNEL_LAYER_Y = 2.6;
+const TUNNEL_LAYER_Y = 2.6;
 /** First row that bridges over a tunnel (its height ≥ TUNNEL_TOP). */
 export const MOUTH_ROW = Math.ceil((TUNNEL_TOP - ROW0_H) / ROW_RISE);
 export const MOUTH_T = (MOUTH_ROW / ROWS) * SEAT_END;

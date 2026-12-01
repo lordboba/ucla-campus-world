@@ -80,9 +80,10 @@ export class Hud {
     if (this.acc < 0.16) return;
     this.acc = 0;
     const zone = this.host.currentZone();
-    const where = s.nearBuilding;
+    const where = s.interior ? s.indoorLabel : s.nearBuilding;
     this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [' · ', h('b', {}, where)] : []));
-    if (zone) {
+    if (s.interior) setText(this.coordEl, s.floor !== null ? 'Indoors · procedural interior' : 'On the bus');
+    else if (zone) {
       const ll = xzToLonLat(s.pos[0], s.pos[2], zone.origin);
       setText(this.coordEl, `x ${s.pos[0].toFixed(0)}  z ${s.pos[2].toFixed(0)}  ·  ${ll.lat.toFixed(5)}, ${ll.lon.toFixed(5)}`);
     }
@@ -90,7 +91,8 @@ export class Hud {
     const label = s.netStatus === 'online' ? `Online · ${others + 1} player${others ? 's' : ''}${s.pingMs >= 0 ? ` · ${s.pingMs} ms` : ''}`
       : s.netStatus === 'connecting' ? 'Connecting…' : 'Offline · single player';
     setText(this.netEl, label);
-    this.netEl.className = `net-${s.netStatus}`;
+    const netClass = `net-${s.netStatus}`;
+    if (this.netEl.className !== netClass) this.netEl.className = netClass;
     if (this.showFps) setText(this.fpsEl, `${s.fps.toFixed(0)} fps · ${frameMs.toFixed(1)} ms`);
     setText(this.headingEl, bearingToCompass(yawToBearingDeg(camYaw)));
     this.arrow.classList.toggle('hidden', !wp);

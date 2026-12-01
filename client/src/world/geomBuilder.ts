@@ -26,30 +26,37 @@ export class GeomBuilder {
     this.vertex(cx, cy, cz, nx, ny, nz, r, g, b);
   }
 
+  /** Two flat-shaded triangles (a, b, c) and (a, c, d). */
+  private quad(
+    ax: number, ay: number, az: number, bx: number, by: number, bz: number,
+    cx: number, cy: number, cz: number, dx: number, dy: number, dz: number, r: number, g: number, b: number,
+  ): void {
+    this.tri(ax, ay, az, bx, by, bz, cx, cy, cz, r, g, b);
+    this.tri(ax, ay, az, cx, cy, cz, dx, dy, dz, r, g, b);
+  }
+
   /**
    * Axis-aligned box of size (sx, sy, sz) centred at the local offset (ox, oy, oz),
    * then rotated about Y by rotY and translated to (px, py, pz).
    */
   box(px: number, py: number, pz: number, rotY: number, ox: number, oy: number, oz: number, sx: number, sy: number, sz: number, color: THREE.ColorRepresentation): void {
-    const c = this.c.set(color);
+    const c = this.c.set(color), r = c.r, g = c.g, b = c.b;
     const cos = Math.cos(rotY), sin = Math.sin(rotY);
-    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
-    const P = (lx: number, ly: number, lz: number): [number, number, number] => {
-      const x = ox + lx, y = oy + ly, z = oz + lz;
-      return [px + x * cos + z * sin, py + y, pz - x * sin + z * cos];
-    };
-    const quad = (a: [number, number, number], b: [number, number, number], cc: [number, number, number], d: [number, number, number]): void => {
-      this.tri(a[0], a[1], a[2], b[0], b[1], b[2], cc[0], cc[1], cc[2], c.r, c.g, c.b);
-      this.tri(a[0], a[1], a[2], cc[0], cc[1], cc[2], d[0], d[1], d[2], c.r, c.g, c.b);
-    };
-    const v000 = P(-hx, -hy, -hz), v100 = P(hx, -hy, -hz), v110 = P(hx, hy, -hz), v010 = P(-hx, hy, -hz);
-    const v001 = P(-hx, -hy, hz), v101 = P(hx, -hy, hz), v111 = P(hx, hy, hz), v011 = P(-hx, hy, hz);
-    quad(v001, v101, v111, v011); // +z
-    quad(v100, v000, v010, v110); // -z
-    quad(v101, v100, v110, v111); // +x
-    quad(v000, v001, v011, v010); // -x
-    quad(v011, v111, v110, v010); // +y
-    quad(v000, v100, v101, v001); // -y
+    // local corner coordinates before the rotation (0 = min side, 1 = max side); plain numbers, no
+    // per-box arrays or closures: interiors and props emit thousands of boxes per scene build
+    const x0 = ox - sx / 2, x1 = ox + sx / 2, z0 = oz - sz / 2, z1 = oz + sz / 2;
+    const y0 = py + (oy - sy / 2), y1 = py + (oy + sy / 2);
+    // rotated xz of the four footprint corners (named <x side><z side>)
+    const x00 = px + x0 * cos + z0 * sin, z00 = pz - x0 * sin + z0 * cos;
+    const x10 = px + x1 * cos + z0 * sin, z10 = pz - x1 * sin + z0 * cos;
+    const x01 = px + x0 * cos + z1 * sin, z01 = pz - x0 * sin + z1 * cos;
+    const x11 = px + x1 * cos + z1 * sin, z11 = pz - x1 * sin + z1 * cos;
+    this.quad(x01, y0, z01, x11, y0, z11, x11, y1, z11, x01, y1, z01, r, g, b); // +z
+    this.quad(x10, y0, z10, x00, y0, z00, x00, y1, z00, x10, y1, z10, r, g, b); // -z
+    this.quad(x11, y0, z11, x10, y0, z10, x10, y1, z10, x11, y1, z11, r, g, b); // +x
+    this.quad(x00, y0, z00, x01, y0, z01, x01, y1, z01, x00, y1, z00, r, g, b); // -x
+    this.quad(x01, y1, z01, x11, y1, z11, x10, y1, z10, x00, y1, z00, r, g, b); // +y
+    this.quad(x00, y0, z00, x10, y0, z10, x11, y0, z11, x01, y0, z01, r, g, b); // -y
   }
 
   build(withUv = false): THREE.BufferGeometry {

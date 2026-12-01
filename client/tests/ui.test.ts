@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Building } from '../../shared/types.ts';
-import { sharesSpace } from '../src/net/remotePlayers.ts';
 import { buildingViewpoint, filterBuildings } from '../src/ui/fullmap.ts';
 import { sanitizeName } from '../src/ui/startScreen.ts';
 import { EventBus } from '../src/core/events.ts';
@@ -10,16 +9,6 @@ import { busStopYaw } from '../src/world/props.ts';
 
 const b = (id: string, name?: string, code?: string): Building => ({
   id, name, code, kind: 'university', footprint: [[0, 0], [1, 0], [1, 1]], height: 10, levels: 3, centroid: [0, 0], entrances: [[0, 0]],
-});
-
-describe('visibility rule', () => {
-  it('requires same zone and same interior', () => {
-    expect(sharesSpace({ zone: 'ucla', interior: null }, { zone: 'ucla', interior: null })).toBe(true);
-    expect(sharesSpace({ zone: 'ucla', interior: null }, { zone: 'rosebowl', interior: null })).toBe(false);
-    expect(sharesSpace({ zone: 'ucla', interior: 'way/1' }, { zone: 'ucla', interior: null })).toBe(false);
-    expect(sharesSpace({ zone: 'ucla', interior: 'way/1' }, { zone: 'ucla', interior: 'way/1' })).toBe(true);
-    expect(sharesSpace({ zone: 'ucla', interior: 'way/1' }, { zone: 'ucla', interior: 'way/2' })).toBe(false);
-  });
 });
 
 describe('building search', () => {

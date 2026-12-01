@@ -8,14 +8,14 @@ Vite + TypeScript + three.js (bundled from npm, no CDN, all textures procedural)
     npm test         # vitest: pure logic (geometry, collision, interpolation, projection, interaction)
     npm run preview  # serve dist/ on 127.0.0.1:4173 (also proxies /ws)
 
-Headless checks (need the globally installed Playwright; not part of `npm test`):
+Headless walkthrough (needs the globally installed Playwright and the game server on :8787 serving `dist/`;
+not part of `npm test`):
 
-    NODE_PATH=/opt/node-tools/node_modules node e2e/smoke.cjs        # preview server on :4173
-    NODE_PATH=/opt/node-tools/node_modules node e2e/multiplayer.cjs  # game server on :8787
-    NODE_PATH=/opt/node-tools/node_modules node e2e/extras.cjs       # fixture fallback, touch, dev server
-    NODE_PATH=/opt/node-tools/node_modules node e2e/shots.cjs        # review screenshots → .shots/
+    npm run e2e      # two browsers: join, chat, interiors, classroom, Class Rush, bus, Rose Bowl → .shots/final/
+    npm run check:interiors
 
-URL options: `?aa=0` (no MSAA), `?res=<pixel ratio>` (fixed resolution, disables adaptive resolution).
+URL options: `?aa=0` (no MSAA), `?res=<pixel ratio>` (fixed resolution, disables adaptive resolution),
+`?ride=<seconds>` (bus ride length), `?round=<ms>&inter=<ms>` (offline Class Rush timers).
 
 ## Conventions
 

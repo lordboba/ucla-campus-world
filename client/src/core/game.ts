@@ -17,7 +17,7 @@ import { Input } from '../player/input.ts';
 import { InteractionSystem } from '../player/interaction.ts';
 import type { UiHost } from '../ui/host.ts';
 import { Ui } from '../ui/index.ts';
-import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData } from '../world/exteriorScene.ts';
+import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData, type ExteriorOptions } from '../world/exteriorScene.ts';
 import { loadClassrooms, loadZone } from '../world/loader.ts';
 import { loadTerrain } from '../world/terrain.ts';
 import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
@@ -55,6 +55,8 @@ export class Game implements UiHost {
   private systems: FrameSystem[] = [];
   private classroomCount = 0;
   private fixture = false;
+  /** Builds the exterior scene of a freshly loaded zone (main.ts swaps in the Rose Bowl aware factory). */
+  createExterior: (zone: Zone, opts?: ExteriorOptions) => ExteriorScene = (zone, opts = {}) => new ExteriorScene(zone, this.bus, this.state, this.interactions, opts);
 
   constructor(readonly canvas: HTMLCanvasElement) {
     const q = readQualityOptions();
@@ -138,7 +140,7 @@ export class Game implements UiHost {
       const [loaded, terrain] = await Promise.all([loadZone(id), loadTerrain(id)]);
       entry = loaded;
       this.zones.set(id, entry);
-      const ext = new ExteriorScene(entry.zone, this.bus, this.state, this.interactions, { terrain });
+      const ext = this.createExterior(entry.zone, { terrain });
       this.scenes.register(ext);
       loadSkyEnvironment(this.renderer).then((env) => ext.setEnvironment(env))
         .catch((err) => console.warn('[sky] sky.hdr failed to load; keeping the hemisphere light', err));
