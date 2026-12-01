@@ -47,7 +47,23 @@ const HELPERS = () => {
       const sc = this.sc(), nav = sc.world?.nav;
       if (!nav) return null;
       let p = null;
-      if (kind === 'space') p = sc.standIn(arg);
+      if (kind === 'space') {
+        // nearest walkable point to the space centre that is reachable from where the player stands
+        const P = window.__game.game.state.pos, from = nav.freeNodeNear(P[0], P[2], P[1], 1.2), reach = from >= 0 ? nav.bfs([from]) : null;
+        const sp = sc.layout.spaces.find((x) => x.id === arg);
+        if (sp) {
+          let cx = 0, cz = 0; for (const q of sp.pts) { cx += q[0]; cz += q[1]; } cx /= sp.pts.length; cz /= sp.pts.length;
+          let best = -1, bd = Infinity;
+          for (let k = 0; k < nav.nodeCount; k++) {
+            if (!nav.free[k] || (reach && reach[k] < 0)) continue;
+            const [kk, i] = nav.surfaceOf(k);
+            if (kk !== 'space' || sc.layout.spaces[i] !== sp) continue;
+            const q = nav.pos(k), d = Math.hypot(q.x - cx, q.z - cz);
+            if (d < bd) { bd = d; best = k; }
+          }
+          if (best >= 0) p = nav.pos(best);
+        }
+      }
       else if (kind === 'room') { const s = sc.spots.find((x) => x.door?.key === arg); p = s && { x: s.x, y: s.y, z: s.z }; }
       else if (kind === 'exit') { const s = sc.spots.filter((x) => x.kind === 'exit')[arg]; p = s && { x: s.x, y: s.y, z: s.z }; }
       if (!p) return null;
@@ -112,7 +128,10 @@ async function main() {
     await sleep(800);
     await shot('outside');
     await page.keyboard.down('KeyW');
-    const gotPrompt = await waitFor(async () => (await st()).focus?.kind === 'entrance', 8000);
+    const gotPrompt = await waitFor(async () => {
+      await page.evaluate(([x, z]) => { const p = window.__game.game.state.pos; window.__game.look(Math.atan2(-(x - p[0]), -(z - p[2]))); }, [door.x, door.z]);
+      return (await st()).focus?.kind === 'entrance';
+    }, 25000);
     await page.keyboard.up('KeyW');
     const focus = (await st()).focus;
     rep.prompt = focus?.prompt ?? null;

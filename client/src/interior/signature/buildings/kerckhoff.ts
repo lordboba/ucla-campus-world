@@ -543,7 +543,8 @@ export default defineSignature({
     });
     b.door('patio', 'coffee', [47.7, 62.1], { width: 1.9, height: 3.0, top: 'pointed', leaves: C.oak, frame: C.castStone });
     b.door('patio', 'corridor1', [56.5, 54.5], { width: 2.0, height: 3.2, top: 'pointed', leaves: C.oak, frame: C.castStone });
-    backdrop(b, 'patio', { walls: [[[80, 54.5], [80, 88]], [[80, 88], [44, 88]]], y0: -2, y1: 12.9, top: [47.7, 54.5, 80, 88], ground: [[65.2, 54.5, 80, 88], [47.7, 70, 65.2, 88]] });
+    // the north plane closes the black void east of the salon wing (open sky above the lawn extension)
+    backdrop(b, 'patio', { walls: [[[65.2, 54.5], [80, 54.5]], [[80, 54.5], [80, 88]], [[80, 88], [44, 88]]], y0: -2, y1: 12.9, top: [47.7, 54.5, 80, 88], ground: [[65.2, 54.5, 80, 88], [47.7, 70, 65.2, 88]] });
     pointedSurround(b, 'patio', [56.5, 54.5], { w: 2.0, h: 3.2, crockets: true });
     pointedSurround(b, 'patio', [47.7, 62.1], { w: 1.9, h: 3.0 });
     for (const x of [51.3, 61.5]) tudorWindow(b, 'patio', [x, 54.5], { w: 2.0, h: 2.6, sill: 1.0, cols: 3, rows: 2, medallions: 'none' });
