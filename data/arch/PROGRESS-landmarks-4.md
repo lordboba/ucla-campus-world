@@ -50,3 +50,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Brain Research Institute | brain_research_institute | way/179088301 | done (honest massing) | 9811 | 0.30 | no photo; lidar 39.2, towers 46 |
 | Ahmanson-Lovelace Brain Mapping Center | ahmanson_lovelace_brain_mapping_center | way/422876521 | done (honest massing) | 1424 | 0.06 | no photo; lidar 9.5/11.3/4.7 |
 | Engineering VI | engineering_vi | way/184444681 | done | 14326 | 0.39 | 1 photo (E end) + second-hand SV notes; lidar blocks 24.9/30.3/10.6; 2 rounds; supersedes procgen overrides/engineering_vi |
+| GSE&IS Building | gseis_building | way/422876567 | done (honest massing, no photo) | 2578 | 0.12 | footprint + LIDAR height, assumed brick skin |
