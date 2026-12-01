@@ -25,7 +25,7 @@ import { applyStructuralAccess, type StructuralDecision } from './structuralAcce
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
 import { grassMode } from './groundDetail.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
-import { clearanceLift, disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
+import { OUTLINES_DRAWN_BY, clearanceLift, disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment, type SkyLook } from './sky.ts';
@@ -207,6 +207,9 @@ export class ExteriorScene implements GameScene {
     const ownCollision = new Set(quality.landmarkModels ? this.landmarks.filter((l) => l.ownCollision).map((l) => l.buildingId) : []);
     addTerrainBuildingSolids(this.collider, zone, terrain, ownCollision.size ? new Set([...this.structural, ...ownCollision]) : this.structural, lifts);
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
+    // outlines that another building's hand-built model draws (landmarks.ts OUTLINES_DRAWN_BY): their extrusion is that model's stand-in
+    const drawnBy = Object.entries(OUTLINES_DRAWN_BY).filter(([id, slug]) => zone.buildings.some((b) => b.id === id) && this.landmarks.some((l) => l.slug === slug));
+    for (const [id] of drawnBy) this.modelled.add(id);
     const modelled = quality.landmarkModels ? this.modelled : this.structural;
     const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));
     const firstModelSolid = this.collider.polys.length;
@@ -248,7 +251,8 @@ export class ExteriorScene implements GameScene {
         center = [b.centroid[0], b.centroid[1]]; radius = 0;
         for (const p of b.footprint) radius = Math.max(radius, Math.hypot(p[0] - center[0], p[1] - center[1]));
       }
-      const meshes = standIns.group.children.filter((o) => o.name === `chunk:${lm.buildingId}:walls` || o.name === `chunk:${lm.buildingId}:roofs`);
+      const ids = [lm.buildingId, ...drawnBy.filter(([, slug]) => slug === lm.slug).map(([id]) => id)];
+      const meshes = standIns.group.children.filter((o) => ids.some((id) => o.name === `chunk:${id}:walls` || o.name === `chunk:${id}:roofs`));
       for (const o of meshes) { const g = (o as THREE.Mesh).geometry; g.computeBoundingSphere(); }
       this.streamed.push({ lm, center, radius, standIn: meshes, model: null, loading: false, failed: false, triangles: 0, textureBytes: 0 });
     }

@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { LANDMARKS, LANDMARK_DATA_ZONES, landmarksFor, loadZoneLandmarks, zoneLandmarksReady } from '../../src/world/landmarks.ts';
+import { LANDMARKS, LANDMARK_DATA_ZONES, OUTLINES_DRAWN_BY, landmarksFor, loadZoneLandmarks, zoneLandmarksReady } from '../../src/world/landmarks.ts';
 
 const path = (rel: string): string => fileURLToPath(new URL(rel, import.meta.url));
 const SRC = path('../../src/'), DATA = path('../../src/world/landmarks/');
@@ -33,8 +33,9 @@ describe('lazily loaded landmark data', () => {
     expect(LANDMARKS.slice(0, before.length).every((l, i) => l === before[i])).toBe(true);
     const handIds = new Set(hand.map((m) => m.data.buildingId).filter(Boolean));
     // a hand-built model wins over a generated one of the same building (Wallis Annenberg Stadium, way/1350369662)
-    const dup = gen.filter((m) => handIds.has(m.data.buildingId));
-    expect(dup.map((m) => m.data.buildingId)).toEqual(['way/1350369662']);
+    // ... and an outline drawn by another building's hand-built model gets no generated model either (OUTLINES_DRAWN_BY)
+    const dup = gen.filter((m) => handIds.has(m.data.buildingId) || (m.data.buildingId ?? '') in OUTLINES_DRAWN_BY);
+    expect(dup.map((m) => m.data.buildingId).sort()).toEqual(['way/1350369662', 'way/30724960']);
     expect(LANDMARKS.length).toBe(hand.length + gen.length - dup.length);
     expect(LANDMARKS.filter((l) => l.farUrl).length).toBe(gen.length - dup.length);
     const ids = LANDMARKS.map((l) => l.buildingId).filter(Boolean);
@@ -75,5 +76,15 @@ describe('lazily loaded landmark data', () => {
       }
     }
     expect(forgot).toEqual([]);
+  });
+});
+
+describe('outlines drawn by another building\'s hand-built model', () => {
+  it('get no generated model of their own (the Anderson complex outline under Marion Anderson Hall)', async () => {
+    await loadZoneLandmarks('ucla');
+    for (const [outline, slug] of Object.entries(OUTLINES_DRAWN_BY)) {
+      expect(LANDMARKS.some((l) => l.slug === slug), slug).toBe(true);
+      expect(LANDMARKS.filter((l) => l.buildingId === outline), outline).toEqual([]);
+    }
   });
 });

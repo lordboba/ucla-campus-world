@@ -351,6 +351,13 @@ const manifestKeys = Object.keys(manifests).sort();
  */
 export const LANDMARKS: Landmark[] = manifestKeys.map((k) => landmarkFromManifest(manifests[k]));
 const handBuilt = manifestKeys.map((k, i) => ({ manifest: manifests[k], landmark: LANDMARKS[i] }));
+/**
+ * OSM outlines that a hand-built model of ANOTHER building id draws: outline id -> that model's slug. The outline
+ * stays in the zone (it hosts the rooms and doors) but gets no generated model, and its plain extrusion is only the
+ * hand-built model's stand-in. way/30724960 is the Anderson complex outline (OSM "Parking 5", the zone's "Marion
+ * Anderson Hall"); the hall itself is modelled on its building part way/1067733260.
+ */
+export const OUTLINES_DRAWN_BY: Readonly<Record<string, string>> = { 'way/30724960': 'anderson_marion_anderson_hall' };
 // A hand-built model wins over a generated one (landmarks/gen) of the same building: one model per building id.
 const handBuiltIds = new Set(handBuilt.map((h) => h.manifest.buildingId).filter(Boolean));
 
@@ -387,7 +394,7 @@ export function loadZoneLandmarkData(zone: ZoneId): Promise<void> {
         if (!c || c.buildingId !== m.buildingId || !c.blocks.length) continue;
         Object.assign(landmark, landmarkFromManifest({ ...m, blocks: [...(m.blocks ?? []), ...c.blocks], ownCollision: true }));
       }
-      for (const m of gen ?? []) if (m.zone === zone && !handBuiltIds.has(m.buildingId)) LANDMARKS.push(landmarkFromManifest(m));
+      for (const m of gen ?? []) if (m.zone === zone && !handBuiltIds.has(m.buildingId) && !handBuilt.some((h) => h.manifest.slug === OUTLINES_DRAWN_BY[m.buildingId])) LANDMARKS.push(landmarkFromManifest(m));
     });
     dataLoads.set(zone, p);
   }
