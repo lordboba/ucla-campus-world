@@ -76,13 +76,16 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
       const g = window.__game, t0 = performance.now();
       while (performance.now() - t0 < 15000) { const st = g.social.state(); if ((who ? st.remotes[who]?.emote : st.emote) === id) break; await new Promise((r) => setTimeout(r, 40)); }
       await new Promise((r) => setTimeout(r, ms));
-      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));   // software WebGL runs ~1 fps with two pages: the pose must have been applied at least once
+      // software WebGL runs ~1 fps with two pages: freeze on a frame that has the pose applied (a fixed delay can
+      // land before the first posed frame, or after a 2.4 s wave has ended)
+      const posed = () => { const st = g.social.state(), q = who ? st.remotes[who]?.pose : st.pose; return !!q && Math.abs(q.armRZ) + Math.abs(q.armRX) > 0.5; };
+      for (let i = 0; i < 12 && !posed(); i++) await new Promise((r) => requestAnimationFrame(r));
       g.social.freeze(true);
     }, [id, who, ms]);
     const holdPose = (id, ms) => Promise.all([holdIn(a, id, null, ms), holdIn(b, id, aId, Math.max(200, ms - 250))]);
     const release = () => Promise.all([a, b].map((p) => p.evaluate(() => window.__game.social.freeze(false))));
     const emoteOnB = async (id) => waitFor(async () => (await ss(b)).remotes[aId]?.emote === id, 12000, 120);
-    let held = holdPose('wave', 900);
+    let held = holdPose('wave', 300);
     const two = await a.evaluate(() => [window.__game.social.emote('wave'), window.__game.social.emote('cheer')]);   // same task: inside the 350 ms interval
     check('A wave starts', two[0]);
     check('rate limit: a second emote at once is refused locally', !two[1]);
@@ -129,8 +132,14 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await sleep(2600);                                                   // one ping token back (burst 3: ping, meet-at, then this one)
     await a.evaluate(() => window.__game.social.quickChat('nice-swing')); // a fresh line: the meet-at bubble (about 4 s) may be gone by now
     await b.evaluate(() => window.__game.social.quickChat('go-bruins'));
-    check('quick-chats become bubbles over both avatars (on B\'s screen)', await waitFor(async () => { const s = await ss(b); return s.bubbles.some((x) => x.owner === aId && x.kind === 'quick') && s.bubbles.some((x) => x.owner === bId && x.kind === 'quick') && s.bubblesShown >= 2; }), await ss(b));
-    const dom = await b.evaluate(() => ({ n: document.querySelectorAll('.so-bubble').length, img: document.querySelectorAll('.so-bubbles img').length, html: document.querySelector('.so-bubbles').innerHTML.includes('<img') }));
+    // state and DOM are read in ONE page task: a bubble lives about 4 s and a frame takes about 1 s here
+    let dom = { n: 0, img: 0, html: false };
+    check('quick-chats become bubbles over both avatars (on B\'s screen)', await waitFor(async () => {
+      const r = await b.evaluate(() => ({ s: window.__game.social.state(), dom: { n: document.querySelectorAll('.so-bubble').length, img: document.querySelectorAll('.so-bubbles img').length, html: document.querySelector('.so-bubbles').innerHTML.includes('<img') } }));
+      const ok = r.s.bubbles.some((x) => x.owner === aId && x.kind === 'quick') && r.s.bubbles.some((x) => x.owner === bId && x.kind === 'quick') && r.s.bubblesShown >= 2;
+      if (ok) dom = r.dom;
+      return ok;
+    }), await ss(b));
     check('bubble text is escaped (no markup reaches the DOM)', dom.n >= 2 && dom.img === 0 && !dom.html, dom);
     check('there is no chat box and no free-text bubble', await b.evaluate(() => !document.getElementById('chat') && !document.getElementById('chat-input') && !document.getElementById('chat-log')) && (await ss(b)).bubbles.every((x) => x.kind !== 'chat'));
     await b.evaluate(([y]) => { const g = window.__game; g.look(y, 0.1, 5); g.game.player.camYaw = y - 1.1; }, [yawAB + Math.PI]);   // from the side: both avatars apart on screen
