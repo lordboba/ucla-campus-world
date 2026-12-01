@@ -28,3 +28,5 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Melnitz Hall | melnitz_hall | way/422876598 | massing | 5.2k | 0.14 | honest massing, no photo; facade estimated after Macgowan |
 | Melnitz East | melnitz_east | way/422876597 | massing | 1.7k | 0.09 | honest massing, no photo |
 | School of Law (+ Darling Law Library) | school_of_law | way/422876640 | done | 15150 | 0.46 | old building hip tile roofs + portico; striped-brick library with stepped corner tower; 3 rounds |
+| Vatche and Tamar Manoukian Medical Building (100 UCLA Medical Plaza) | ucla_medical_plaza_100 | way/422876595 | done (honest massing, no photos) | 9866 | 0.26 | lidar steps, rounded glass NE corner estimated |
+| Wendy and Leonard Goldberg Medical Building (300 UCLA Medical Plaza) | ucla_medical_plaza_300 | way/422876596 | done (honest massing, no photos) | 5640 | 0.16 | lidar steps; 21 m lobby volume at OSM entrance |
