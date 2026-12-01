@@ -1,0 +1,12 @@
+{
+  "slug": "inverted_fountain",
+  "name": "Inverted Fountain",
+  "zone": "ucla",
+  "buildingId": null,
+  "url": "models/inverted_fountain.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 292.02, "x1": 301.98, "z0": 97.17, "z1": 107.13, "axis": "x", "a0": 297.0, "a1": 297.0, "h0": 0.2, "h1": 0.2}
+  ],
+  "stats": {"triangles": 5384, "glb_mb": 0.37}
+}
