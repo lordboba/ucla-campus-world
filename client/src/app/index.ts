@@ -9,6 +9,7 @@ import type { InteriorSystem } from '../interior/index.ts';
 import type { AppContext, ZoneWorld } from './context.ts';
 import { register as registerFacts } from './features/facts.ts';
 import { register as ambient } from './features/ambient.ts';
+import { register as campusLife } from '../life/feature.ts';
 import { register as audio } from './features/audio.ts';
 import { register as benchmark } from './features/benchmark.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
@@ -65,6 +66,7 @@ const FEATURES: Feature[] = [
   { name: 'intro', register: intro },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
+  { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
   // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()
   { name: 'benchmark', register: benchmark },
