@@ -41,7 +41,7 @@ import { landmarksService, setSolidsEnabled } from './landmarks.ts';
 import { terrainService } from './terrain.ts';
 
 interface Manifest extends SiteManifestLike { slug: string; name: string; stats?: { triangles?: number; glb_mb?: number } }
-const manifests = import.meta.glob<Manifest>('../../world/landmarks/*.json', { eager: true, import: 'default' });
+const manifests = import.meta.glob<Manifest>(['../../world/landmarks/*.json', '!../../world/landmarks/rose_bowl.json'], { eager: true, import: 'default' });
 
 interface Water { mat: THREE.MeshStandardMaterial; kind: 'water' | 'foam' | 'waterfall'; dir: number; flow: { t: { value: number } } | null }
 interface Placed {

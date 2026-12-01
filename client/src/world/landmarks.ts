@@ -47,7 +47,18 @@ export interface Landmark {
   radius?: number;
   /** Floor height at (x, z) on the landmark's grounds, or null when not on them. */
   groundAt(x: number, z: number): number | null;
+  /**
+   * The model IS the place people walk in (a stadium: seating rows and aisles as ramps inside the footprint), not a
+   * dressed-up building: the footprint is no collision prism (the manifest's solids are), and the model is loaded on
+   * every graphics setting — without it there would be nothing to stand on. Manifests with STRUCTURAL_RAMPS or more ramps.
+   */
+  structural: boolean;
 }
+
+/** See Landmark.structural (Powell and Kerckhoff have 2 ramps: their front steps; Drake Stadium 76; the Rose Bowl 13,278). */
+export const STRUCTURAL_RAMPS = 8;
+/** Ramp lists longer than this are looked up through a uniform grid instead of one by one. */
+const INDEX_RAMPS = 24, INDEX_CELL = 4;
 
 export function rampHeight(r: Ramp, x: number, z: number): number | null {
   if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) return null;
@@ -57,6 +68,23 @@ export function rampHeight(r: Ramp, x: number, z: number): number | null {
 }
 
 export function landmarkFromManifest(m: LandmarkManifest): Landmark {
+  const ramps = m.ramps;
+  // many ramps (a stadium's rows): a uniform grid of the ramps touching each cell, built on first use
+  let grid: Map<number, Ramp[]> | null = null, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  const cellOf = (x: number, z: number): number => (Math.floor(x / INDEX_CELL) + 32768) * 65536 + (Math.floor(z / INDEX_CELL) + 32768);
+  const build = (): Map<number, Ramp[]> => {
+    const g = new Map<number, Ramp[]>();
+    for (const r of ramps) {
+      minX = Math.min(minX, r.x0); maxX = Math.max(maxX, r.x1); minZ = Math.min(minZ, r.z0); maxZ = Math.max(maxZ, r.z1);
+      for (let i = Math.floor(r.x0 / INDEX_CELL); i <= Math.floor(r.x1 / INDEX_CELL); i++) {
+        for (let j = Math.floor(r.z0 / INDEX_CELL); j <= Math.floor(r.z1 / INDEX_CELL); j++) {
+          const k = (i + 32768) * 65536 + (j + 32768), list = g.get(k);
+          if (list) list.push(r); else g.set(k, [r]);
+        }
+      }
+    }
+    return g;
+  };
   return {
     zone: m.zone,
     buildingId: m.buildingId,
@@ -65,10 +93,18 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     farUrl: m.farUrl,
     center: m.center,
     radius: m.radius,
+    structural: !!m.buildingId && ramps.length >= STRUCTURAL_RAMPS,
     groundAt(x, z) {
+      let list: Ramp[] | undefined = ramps;
+      if (ramps.length > INDEX_RAMPS) {
+        grid ??= build();
+        if (x < minX || x > maxX || z < minZ || z > maxZ) return null;
+        list = grid.get(cellOf(x, z));
+        if (!list) return null;
+      }
       let best: number | null = null;
-      for (const r of m.ramps) {
-        const h = rampHeight(r, x, z);
+      for (let i = 0; i < list.length; i++) {
+        const h = rampHeight(list[i], x, z);
         if (h !== null && (best === null || h > best)) best = h;
       }
       return best;
@@ -77,9 +113,31 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
 }
 
 // Every exported building drops a manifest next to this file; nothing to register by hand.
-const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json'], { eager: true, import: 'default' });
+// (Except the manifests of other zones' big models, LAZY below: megabytes of ramps that the start zone never needs.)
+const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json', '!./landmarks/rose_bowl.json'], { eager: true, import: 'default' });
 
 export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => landmarkFromManifest(manifests[k]));
+
+/** Manifests fetched when their zone is first loaded (loadZoneLandmarks), per zone. */
+const lazyManifests = import.meta.glob<LandmarkManifest>('./landmarks/rose_bowl.json', { import: 'default' });
+const LAZY: Partial<Record<ZoneId, Array<() => Promise<LandmarkManifest>>>> = {
+  rosebowl: Object.values(lazyManifests),
+};
+const lazyLoads = new Map<ZoneId, Promise<void>>();
+/**
+ * Make a zone's landmarks known before its exterior scene is built (Game.setZone / preloadZone await this): adds
+ * the zone's lazily loaded manifests to LANDMARKS. Never rejects — a manifest that fails to load is reported and
+ * its building stays an extruded block.
+ */
+export function loadZoneLandmarks(zone: ZoneId): Promise<void> {
+  let p = lazyLoads.get(zone);
+  if (!p) {
+    p = Promise.all((LAZY[zone] ?? []).map((load) => load().then((m) => { LANDMARKS.push(landmarkFromManifest(m)); })
+      .catch((err) => console.warn(`[landmarks] a manifest of zone ${zone} failed to load`, err)))).then(() => undefined);
+    lazyLoads.set(zone, p);
+  }
+  return p;
+}
 
 export function landmarkById(buildingId: string): Landmark | undefined {
   return LANDMARKS.find((l) => l.buildingId === buildingId);

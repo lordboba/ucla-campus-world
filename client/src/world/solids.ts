@@ -14,9 +14,10 @@ export function buildingSolidRange(b: Pick<Building, 'height' | 'minHeight'>, ba
 }
 
 /** Add every colliding building of the zone to a grid (ref = index into zone.buildings). */
-export function addTerrainBuildingSolids(grid: CollisionGrid, zone: Pick<Zone, 'buildings'>, terrain: Terrain): void {
+export function addTerrainBuildingSolids(grid: CollisionGrid, zone: Pick<Zone, 'buildings'>, terrain: Terrain, open?: ReadonlySet<string>): void {
   zone.buildings.forEach((b, i) => {
-    if (NO_COLLIDE.has(b.kind) || b.footprint.length < 3) return;
+    // `open`: buildings whose landmark model is walked IN (stadiums: Landmark.structural) — its solids stand instead
+    if (NO_COLLIDE.has(b.kind) || b.footprint.length < 3 || open?.has(b.id)) return;
     const r = buildingSolidRange(b, terrain.baseOf(b.id, b.centroid));
     grid.add(b.footprint, b.holes, r.bottom, r.top, i);
   });

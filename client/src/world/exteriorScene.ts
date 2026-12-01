@@ -89,6 +89,8 @@ export class ExteriorScene implements GameScene {
   private doorMesh: THREE.Group;
   /** Buildings a landmark model stands in for (world/landmarks.ts). */
   private modelled: Set<string>;
+  /** Buildings whose landmark model is shown on every setting (Landmark.structural). */
+  private structural: Set<string>;
   /** Buildings a feature module draws itself (ZoneWorld.replacedBuildings). */
   private replaced = new Set<string>();
   private treeGroup: THREE.Group | null = null;
@@ -135,10 +137,12 @@ export class ExteriorScene implements GameScene {
     const baseOf = (b: Building): number => terrain.baseOf(b.id, b.centroid);
 
     // solids stand on their building's ground; ground-floor ones reach well below it (hillsides)
-    addTerrainBuildingSolids(this.collider, zone, terrain);
     this.landmarks = landmarksFor(zone.id, zone.buildings.map((b) => b.id));
+    // (a stadium model is walked in: its footprint is no prism — the manifest's solids and ramps are the stadium)
+    this.structural = new Set(this.landmarks.filter((l) => l.structural).map((l) => l.buildingId));
+    addTerrainBuildingSolids(this.collider, zone, terrain, this.structural);
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
-    const modelled = quality.landmarkModels ? this.modelled : new Set<string>();
+    const modelled = quality.landmarkModels ? this.modelled : this.structural;
     for (const lm of this.landmarks) {
       const b = byId.get(lm.buildingId);
       const g = b ? baseOf(b) : terrain.baseOf(lm.buildingId, lm.center);
@@ -212,7 +216,7 @@ export class ExteriorScene implements GameScene {
   private startDeferredLoads(): void {
     this.deferredStarted = true;
     const q = this.quality;
-    if (q.landmarkModels) for (const lm of this.landmarks) this.loadLandmark(lm);
+    for (const lm of this.landmarks) if (q.landmarkModels || lm.structural) this.loadLandmark(lm);
     // lidar trees / lawn grass exist only for zones with the exterior layer's own terrain file (not for our converted USGS zones)
     if (this.terrain.flat || !this.terrain.meta?.file) return;
     if (!this.greenery && !this.greeneryLoading) {
@@ -258,8 +262,7 @@ export class ExteriorScene implements GameScene {
     if (q.landmarkModels !== prev.landmarkModels) {
       if (q.landmarkModels) { if (this.deferredStarted) for (const lm of this.landmarks) this.loadLandmark(lm); }
       else {
-        for (const g of this.landmarkModels.values()) { this.scene.remove(g); disposeModel(g); }
-        this.landmarkModels.clear();
+        for (const [lm, g] of [...this.landmarkModels]) { if (lm.structural) continue; this.scene.remove(g); disposeModel(g); this.landmarkModels.delete(lm); }
         for (const e of this.lods) { for (const g of [e.far, e.near]) if (g) { this.scene.remove(g); disposeModel(g); } }
         this.lods = [];
       }
@@ -285,7 +288,7 @@ export class ExteriorScene implements GameScene {
   /** Ids currently not drawn as generic extrusions (landmark models + replaced buildings). */
   hiddenBuildings(): Set<string> {
     const skip = new Set(this.replaced);
-    if (this.quality.landmarkModels) for (const id of this.modelled) skip.add(id);
+    for (const id of this.quality.landmarkModels ? this.modelled : this.structural) skip.add(id);
     return skip;
   }
 
@@ -389,7 +392,7 @@ export class ExteriorScene implements GameScene {
     }
     if (this.landmarkModels.has(lm)) return;
     loadLandmarkModel(lm, this.quality.anisotropy).then((group) => {
-      if (this.disposed || !this.quality.landmarkModels || this.landmarkModels.has(lm)) { disposeModel(group); return; }
+      if (this.disposed || !(this.quality.landmarkModels || lm.structural) || this.landmarkModels.has(lm)) { disposeModel(group); return; }
       this.landmarkModels.set(lm, group);
       this.scene.add(this.placeModel(lm, group));
     }).catch((err) => this.landmarkFailed(lm, err));
