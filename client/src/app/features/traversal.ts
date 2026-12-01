@@ -59,7 +59,6 @@ export interface TraversalService {
 export const traversalService = (ctx: AppContext): TraversalService | undefined => ctx.services.get('traversal') as TraversalService | undefined;
 
 const MOTION_KEY = 'ucw.reducedMotion';
-const HINT_KEY = 'ucw.swingHint';
 const DEFAULT_LINE = 0xf4f1e6, PULSE_LINE = 0xffd100;
 /** Tree-top anchors: this share of the lidar tree height (the crown, not the very tip), within sane limits. */
 const TREE_TOP = 0.86, TREE_MIN = 5.5, TREE_MAX = 30;
@@ -407,12 +406,7 @@ export function register(ctx: AppContext): void {
 
   game.bus.on('quality:changed', () => { /* tree density / landmark models may have changed: the signature check rebuilds */ });
 
-  // one-time hint, so the first minute already has the swing in it
-  game.bus.on('game:started', () => {
-    try { if (localStorage.getItem(HINT_KEY)) return; localStorage.setItem(HINT_KEY, '1'); } catch { /* show it anyway */ }
-    const touch = document.getElementById('touch-swing') && !document.querySelector('.touch.hidden');
-    setTimeout(() => game.bus.emit('ui:toast', { text: touch ? 'Hold SWING near buildings and trees to grapple — release to launch.' : 'Hold Q or the right mouse button near buildings and trees to swing — release to launch.', ms: 6000 }), 2500);
-  });
+  // (the first-minute teaching of the swing is the intro feature's: it listens to 'traversal:attach' / 'traversal:release')
 
   // ---- Menu › Settings: reduced motion
   const setReduced = (on: boolean): void => {
