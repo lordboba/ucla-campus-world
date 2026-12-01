@@ -26,6 +26,7 @@ import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { loadZone } from '../../world/loader.ts';
 import type { AppContext } from '../context.ts';
+import { SIGNATURE_NOTE } from '../../interior/signature/system.ts';
 
 const OWNER = 'facts';
 const LOBBY_OWNER = 'facts:lobby';
@@ -247,7 +248,8 @@ export async function register(ctx: AppContext): Promise<void> {
     const b = buildingOf(id) ?? (dorm?.primaryOsmBuildingId ? buildingOf(dorm.primaryOsmBuildingId) : undefined);
     if (dorm) return { model: dormPlaque(dorm), refs: [dorm.id, ...(b ? [b.id] : [])], note: 'Dorm interiors are procedural approximations, not real floor plans.' };
     if (!b) return null;
-    return { model: buildingPlaque(b, { classrooms: campus.roomsOf(b.id).length }), refs: [b.id], note: 'Interiors are procedural approximations, not real floor plans.' };
+    // signature buildings (Powell, Royce, Kerckhoff: interior/signature) are hand-authored, not procedural: their own wording
+    return { model: buildingPlaque(b, { classrooms: campus.roomsOf(b.id).length }), refs: [b.id], note: ctx.interiors.signature.registered(b.id) ? SIGNATURE_NOTE : 'Interiors are procedural approximations, not real floor plans.' };
   };
   /** Fact places reachable from a building's lobby: its own, its dorms', and its rooms' ("place/<room slug>"). */
   const lobbyPlaces = (refs: string[]): PlaqueInfo[] => {
