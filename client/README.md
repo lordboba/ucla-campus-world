@@ -11,7 +11,7 @@ Vite + TypeScript + three.js (bundled from npm, no CDN, all textures procedural)
 Headless walkthrough (needs the globally installed Playwright and the game server on :8787 serving `dist/`;
 not part of `npm test`):
 
-    npm run e2e      # two browsers: join, chat, interiors, classroom, Class Rush, bus, Rose Bowl → .shots/final/
+    npm run e2e      # two browsers: join, interiors, classroom, Class Rush, bus, Rose Bowl → .shots/final/
     npm run check:interiors
 
 URL options: `?aa=0` (no MSAA), `?res=<pixel ratio>` (fixed resolution, disables adaptive resolution),
@@ -33,7 +33,7 @@ URL options: `?aa=0` (no MSAA), `?res=<pixel ratio>` (fixed resolution, disables
 | `src/world/` | `exteriorScene.ts` (one per zone), `buildings.ts` (merged extrusions per 256 m chunk), `ground.ts` (ground/areas/roads/paths), `props.ts` (trees, bus shelters, doors), `sky.ts`, `labels.ts`, `collision.ts` (Collider + CollisionGrid), `loader.ts` |
 | `src/player/` | `controller.ts` (movement + orbit camera), `avatar.ts`, `input.ts`, `interaction.ts` |
 | `src/net/` | `client.ts` (protocol, reconnect, 12 Hz state), `remotePlayers.ts`, `interp.ts` (snapshot buffer) |
-| `src/ui/` | start screen, HUD, chat, minimap, full map, touch controls; `host.ts` is the only thing UI needs from the game |
+| `src/ui/` | start screen, HUD, minimap, full map, touch controls; `host.ts` is the only thing UI needs from the game |
 
 ## Extending (interiors, classrooms, bus travel, game modes)
 

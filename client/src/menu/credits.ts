@@ -1,8 +1,7 @@
-// Credits / data sources shown in the Esc menu ("Credits" tab). Wording follows the README's "Data sources and
-// licences" table. It must stay honest: say where each data set comes from and under which terms it is
+// Credits / data sources as data. The page players see is public/credits.html (linked from the start screen and the
+// Esc menu); tests/facts/integration.test.ts keeps that page and this list saying the same. Wording follows the
+// README's "Data sources and licences" table. It must stay honest: say where each data set comes from and under which terms it is
 // PUBLISHED; never assert a licence or a permission this project does not hold.
-
-import { h } from '../ui/dom.ts';
 
 export interface CreditEntry { what: string; source: string; terms: string; url?: string; }
 
@@ -48,17 +47,3 @@ export const CREDIT_NOTES: readonly string[] = [
   'All models, textures, sounds and game mechanics are original work made for this project.',
   'Not affiliated with or endorsed by UCLA, the University of California or the Rose Bowl Operating Company.',
 ];
-
-/** The Credits page of the menu. */
-export function renderCredits(): HTMLElement {
-  const list = h('div', { class: 'gp-credits', id: 'menu-credits' });
-  for (const c of CREDITS) {
-    const src = c.url ? h('a', { href: c.url, target: '_blank', rel: 'noopener noreferrer' }, c.source) : h('span', {}, c.source);
-    list.append(h('div', { class: 'gp-credit' }, h('b', {}, c.what), h('div', { class: 'gp-credit-src' }, src), h('small', {}, c.terms)));
-  }
-  return h('div', { class: 'gp-menu-page gp-about' },
-    h('h3', {}, 'Data sources and licences'), list,
-    h('h3', {}, 'What is real and what is not'),
-    h('ul', { class: 'gp-credit-notes' }, ...CREDIT_NOTES.map((n) => h('li', {}, n))),
-    h('p', {}, 'The code of this project is MIT licensed; that licence does not cover the data files or photos listed above.'));
-}

@@ -1,5 +1,7 @@
 // Integration-stage checks against the REAL published files: Almanac totals == shared/quests stamp book,
 // reachability rules (places / POIs inside buildings), room-slug plaques, sourced landmark text, credits wording.
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Building, FactFile, Zone } from '../../../shared/types.ts';
 import { questDataFromFiles, resolveLandmarks } from '../../../shared/quests/data.ts';
@@ -242,5 +244,10 @@ describe('nothing unsourced is presented as fact', () => {
       expect(c.terms).toMatch(/no permission to redistribute is documented/);
       expect(c.terms).not.toMatch(/licensed under|used with permission|fair use/i);
     }
+    // the page players see (public/credits.html, linked from the start screen and the Esc menu) says the same
+    const page = readFileSync(fileURLToPath(new URL('../../public/credits.html', import.meta.url)), 'utf8').replace(/\s+/g, ' ');
+    for (const needle of ['OpenStreetMap contributors', 'ODbL', '3DEP', 'Public domain', 'National Weather Service', 'Regents of the University of California',
+      'project owner must confirm', 'procedural approximations, not real floor plans', 'imaginative approximation', 'independently verified', 'legends']) expect(page, needle).toContain(needle);
+    expect(page).not.toMatch(/licensed under|used with permission|fair use/i);
   });
 });

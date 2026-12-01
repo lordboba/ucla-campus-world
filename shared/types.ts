@@ -464,7 +464,6 @@ export interface GameState {
 export type C2S =
   | { t: 'join'; name: string; color: string }
   | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null; cos?: string[]; /** riding the bear (shared/mount.ts) */ m?: number; /** this frame reports an explicit teleport (map teleport): rate limited by the server, not eligible for quest / time-trial credit */ tp?: 1 }
-  | { t: 'chat'; text: string }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
   | { t: 'ping'; ts: number }
   | C2SQuest                              // opt-in quests / multiplayer activities (shared/quests/protocol.ts)
@@ -476,7 +475,6 @@ export type S2C =
   | { t: 'left'; id: string }
   | { t: 'snap'; players: PlayerState[] }             // ~10 Hz, the players in the RECEIVER's zone (interest management)
   | { t: 'roster'; players: { id: string; zone: ZoneId }[] } // everybody's zone, sent when somebody changes zone / joins
-  | { t: 'chat'; id: string; name: string; text: string; ts: number }
   | { t: 'game'; game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }
   | { t: 'pong'; ts: number; serverTime: number }
   | { t: 'error'; message: string }

@@ -58,24 +58,26 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
       tracker: !document.querySelector('.qs-tracker') || document.querySelector('.qs-tracker').classList.contains('qs-hidden'),
       banner: document.getElementById('rush-banner').classList.contains('hidden'),
       layer: !document.querySelector('.qs-layer'), result: !document.querySelector('.qs-result'), toasts: document.querySelector('.qs-toasts').childElementCount,
-      button: !!document.getElementById('quests-toggle') && document.getElementById('quests-toggle').getBoundingClientRect().width > 0,
+      // the HUD has no feature buttons: the Quest Board entry exists, but only inside the (closed) Esc menu
+      button: !!document.getElementById('quests-toggle') && !!document.getElementById('quests-toggle').closest('#menu') && document.getElementById('quests-toggle').getBoundingClientRect().width === 0,
     }));
-    check('free roam: nothing quest-related on screen but the button', fr.tracker && fr.banner && fr.layer && fr.result && fr.toasts === 0 && fr.button, fr);
+    check('free roam: nothing quest-related on screen (the board entry is in the closed menu)', fr.tracker && fr.banner && fr.layer && fr.result && fr.toasts === 0 && fr.button, fr);
     const st0 = await qs(a);
     check('free roam: no quest, no waypoint, no props, rush opted out', clean(st0) && !st0.activity && !st0.rush.optedIn && !st0.busy, st0);
     info.quests = (await a.evaluate(() => window.__game.quests.list())).map((q) => `${q.id}${q.available ? '' : ` (unavailable: ${q.reason})`}`);
     check('every quest of the board is available with the real data', (await a.evaluate(() => window.__game.quests.list())).every((q) => q.available), info.quests);
     info.data = await a.evaluate(() => window.__game.quests.data());
 
-    // ---------------- the board: key J, HUD button, in-world board
+    // ---------------- the board: key J, menu entry, in-world board
     await a.keyboard.press('KeyJ'); await sleep(500);
     check('J opens the board', (await qs(a)).view === 'board' && await visible(a, '.qs-panel'));
     check('board blocks gameplay input', !(await a.evaluate(() => window.__game.game.input.enabled)));
     await shot(a, '01-quest-board');
     await a.keyboard.press('Escape'); await sleep(400);
     check('Esc closes the board (and does not open the menu)', (await qs(a)).view === null && !(await gs(a)).gameplay.menuOpen, (await gs(a)).gameplay.menuOpen);
+    await a.keyboard.press('Escape'); await sleep(400);
     await a.click('#quests-toggle'); await sleep(400);
-    check('HUD button opens the board', (await qs(a)).view === 'board');
+    check('the menu entry opens the board (and the menu closes)', (await qs(a)).view === 'board' && !(await gs(a)).gameplay.menuOpen);
     await a.evaluate(() => window.__game.quests.close());
     info.boards = await a.evaluate(() => window.__game.quests.boards());
     check('three in-world boards on campus, on the ground', info.boards.filter((b) => b.zone === 'ucla').length === 3 && (await qs(a)).props.boards.every((b) => b.inScene), info.boards);
@@ -445,8 +447,8 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await sleep(1200);
     await p.screenshot({ path: path.join(SHOTS, 'p-00-free-roam.png'), timeout: 180000 });
     check('phone: free roam shows no tracker / banner', await p.evaluate(() => document.querySelector('.qs-tracker').classList.contains('qs-hidden') && document.getElementById('rush-banner').classList.contains('hidden')));
-    await p.tap('#hud-more-toggle'); await sleep(300);
-    check('phone: the Quests button is in the "more" dropdown', await visible(p, '#quests-toggle'));
+    await p.tap('#menu-toggle'); await sleep(300);
+    check('phone: the Quest Board entry is in the menu', await visible(p, '#quests-toggle'));
     await p.tap('#quests-toggle'); await sleep(600);
     check('phone: board opens full screen', (await qs(p)).view === 'board');
     await shot(p, 'p-01-quest-board');

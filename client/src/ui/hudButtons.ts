@@ -1,55 +1,50 @@
-// Shared helper for the HUD button row (".hud-buttons": FPS / Map / Menu / Almanac / Quest Board ...).
+// Shared helper for the feature entry buttons (Almanac, Quest Board, Emote, Social, Chatter ...).
 //
-// The phone-portrait HUD has room for about three small buttons next to the minimap, so every button says
-// what happens to it on a narrow screen (<= 700 px wide, see styles.css):
-//   narrow: 'row'   stays in the row (use for the two or three things a phone player needs all the time)
-//   narrow: 'more'  moves into the "..." dropdown at the end of the row (default)
-// On wider screens there is no dropdown: everything is one row, in insertion order.
+// The HUD itself is minimal: location line, the Menu button, minimap, interaction prompt and toasts. It has NO
+// row of feature buttons. Buttons handed to addHudButton() are collected in ONE container that the Esc menu
+// shows on its Game page ("Activities", #menu-activities — see menu/menu.ts). The container exists before the
+// menu does, so features may register in any order; their hotkeys are untouched.
 //
 //   import { addHudButton } from '../ui/hudButtons.ts';
-//   addHudButton(ui.createHudButton(), { narrow: 'more' });      // e.g. the Quest Board button
+//   addHudButton(ui.createHudButton());                          // e.g. the Quest Board button
+//   addHudButton(toggle, { keepMenuOpen: true });                // an on/off switch: the menu stays open
 //
-// Text inside a button that should disappear on narrow screens (key hints such as " (B)") goes into
-// <span class="hud-wide">…</span>.
+// Clicking an entry closes the menu first (so the panel it opens is not underneath it) unless keepMenuOpen.
 
 import { h } from './dom.ts';
 
 export interface HudButtonOptions {
-  /** What happens on a narrow (phone portrait) screen. Default 'more'. */
+  /** Kept for callers of the old HUD row (phone layout hint). Ignored: every entry lives in the menu now. */
   narrow?: 'row' | 'more';
-  /** Container holding the HUD, or the ".hud-buttons" row itself (default: document). */
+  /** Kept for callers of the old HUD row. Ignored: there is one container per document. */
   root?: ParentNode;
+  /** The button is a switch, not a panel opener: leave the menu open when it is clicked. */
+  keepMenuOpen?: boolean;
 }
 
-function ensureMore(row: HTMLElement): HTMLElement {
-  let list = row.querySelector<HTMLElement>(':scope > .hud-more > .hud-more-list');
-  if (list) return list;
-  list = h('div', { class: 'hud-more-list', id: 'hud-more-list' });
-  const toggle = h('button', { type: 'button', class: 'hud-more-toggle', id: 'hud-more-toggle', title: 'More', 'aria-label': 'More buttons', 'aria-expanded': 'false' }, '⋯');
-  const more = h('div', { class: 'hud-more' }, toggle, list);
-  const setOpen = (open: boolean): void => { more.classList.toggle('open', open); toggle.setAttribute('aria-expanded', String(open)); };
-  toggle.addEventListener('click', (e) => { e.stopPropagation(); setOpen(!more.classList.contains('open')); });
-  // choosing an entry or tapping anywhere else closes the dropdown
-  list.addEventListener('click', () => setOpen(false));
-  row.ownerDocument.addEventListener('pointerdown', (e) => { if (!more.contains(e.target as Node)) setOpen(false); });
-  row.append(more);
-  return list;
+/** Attribute on a button that must not close the menu when clicked. */
+export const KEEP_MENU_OPEN_ATTR = 'data-keep-menu';
+
+let host: HTMLElement | null = null;
+
+/** The one container of feature entry buttons (created on first use; the menu adopts it into its Game page). */
+export function activityButtonHost(): HTMLElement {
+  host ??= h('div', { class: 'gp-menu-activities', id: 'menu-activities' });
+  return host;
 }
 
-/** The HUD button row inside `root` (or `root` itself when it is the row); null before the HUD exists. */
+/** The HUD's own button row (it holds the Menu button only); null before the HUD exists. */
 export function hudButtonRow(root: ParentNode = document): HTMLElement | null {
   if (root instanceof HTMLElement && root.classList.contains('hud-buttons')) return root;
   return root.querySelector<HTMLElement>('.hud-buttons');
 }
 
 /**
- * Put a button into the HUD row. Returns false (and does nothing) when there is no HUD row —
- * the caller may then append the button wherever it likes.
- * Plain `row.append(button)` (what older code does) keeps working and behaves like narrow: 'row'.
+ * Register a feature's entry button. It is shown in the Esc menu (Game page, "Activities"), not on the HUD.
+ * Always returns true (the old contract: false = "no HUD row, place it yourself").
  */
 export function addHudButton(button: HTMLElement, opts: HudButtonOptions = {}): boolean {
-  const row = hudButtonRow(opts.root);
-  if (!row) return false;
-  if ((opts.narrow ?? 'more') === 'more') ensureMore(row).append(button); else row.append(button);
+  if (opts.keepMenuOpen) button.setAttribute(KEEP_MENU_OPEN_ATTR, '');
+  activityButtonHost().append(button);
   return true;
 }

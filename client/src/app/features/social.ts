@@ -1,12 +1,13 @@
-// social feature — wires client/src/social (emotes, sitting, quick-chat + pings + chat bubbles, character look,
+// social feature — wires client/src/social (emotes, sitting, preset quick-chat + pings + their bubbles, character look,
 // photo mode, friends on the map) into the real game. Protocol: shared/social.ts (server: server/src/social).
 //
-//   EMOTES        hold T (mouse picks, release) or the HUD "Emote" button (tap / long-press); poses are blended on
+//   EMOTES        hold T (mouse picks, release) or the menu's "Emote" entry (Activities); poses are blended on
 //                 top of the real Avatar (local + remote) after Game's own avatar updates; movement cancels.
 //   SITTING       E on a bench / picnic table / seating set of the POI layer (exactly the props that are drawn) and
 //                 on classroom chairs (RoomScene.layout.seats); move / jump to stand. Seat occupancy is the server's.
-//   QUICK CHAT    hold V (wheel) or the Social panel; X = world ping where you look. Bubbles over avatars for chat
-//                 lines and quick-chats (ui/chat.ts is untouched), beacons in the world and dots on the minimap.
+//   QUICK CHAT    hold V (wheel) or the Social panel; X = world ping where you look. Preset phrases only (there is
+//                 no typed chat): bubbles over avatars, beacons in the world and dots on the minimap.
+//                 Emotes, quick chat and pings are behind ONE flag: SOCIAL_PRESETS_ENABLED (shared/social.ts).
 //   LOOK          ONE wardrobe with the quests feature: the look editor (colours, outfit, hats, glasses, bag) is
 //                 opened from the menu, the Social panel and the quests Wardrobe; quest-reward hats ("acc-*") stay
 //                 the quests accessory slot (drawn by its CosmeticsLayer, sent in PlayerState.cos) - picking one in
@@ -33,6 +34,7 @@ import {
   type Appearance, type EmoteId, type FriendMarker, type NamedPlace, type QuickChatId, type Seat, type WorldLookup,
 } from '../../social/index.ts';
 import { SocialPanel } from '../../social/socialPanel.ts';
+import { SOCIAL_PRESETS_ENABLED } from '../../../../shared/social.ts';
 import type { AppContext } from '../context.ts';
 import { landmarkList } from './interiorsPlus.ts';
 import { poisService } from './pois.ts';
@@ -74,10 +76,10 @@ export function register(ctx: AppContext): void {
     colorOf: (id) => s.players.get(id)?.color,
     notify: (text) => toast(text),
   });
-  game.bus.on('net:social', ({ msg }) => social.handleServer(msg));
-  game.bus.on('net:chat', ({ id, text }) => social.onChat(id, text));
-  // offline there is no echo from the server: show the own line anyway
-  game.bus.on('chat:send', ({ text }) => { if (!game.net.online) social.onChat('local', text); });
+  game.bus.on('net:social', ({ msg }) => {
+    if (!SOCIAL_PRESETS_ENABLED && (msg.t === 'social:emote' || msg.t === 'social:ping')) return;
+    social.handleServer(msg);
+  });
   const dressed = new Map<string, THREE.Object3D>();   // remote avatars wearing an outfit (released when they go)
   game.bus.on('net:left', ({ id }) => { social.onPlayerLeft(id); const g = dressed.get(id); if (g) { removeAppearance(g); dressed.delete(id); } });
   game.bus.on('net:welcome', () => { social.reset(); social.announce(); });
@@ -260,12 +262,14 @@ export function register(ctx: AppContext): void {
     return nearestLandmark(placeCache, s.zone, s.pos[0], s.pos[2])?.name ?? null;
   };
   const quickChat = (id: QuickChatId): boolean => {
+    if (!SOCIAL_PRESETS_ENABLED) return false;
     const arg = quickChatTakesArg(id) && !s.interior ? nearestPlace() ?? undefined : undefined;
     const ok = social.quickChat(id, arg);
     if (!ok) toast('Slow down a little', 1400);
     return ok;
   };
   const playEmote = (id: EmoteId): boolean => {
+    if (!SOCIAL_PRESETS_ENABLED) return false;
     if (seated) { toast('Stand up first', 1400); return false; }
     return social.playEmote(id);
   };
@@ -278,7 +282,7 @@ export function register(ctx: AppContext): void {
     title: 'Quick chat', radius: 92, items: QUICK_CHATS.map((q) => ({ id: q.id, label: q.label, glyph: q.glyph })),
     onPick: (id) => { quickChat(id as QuickChatId); },
   });
-  const wheelBlocked = (): boolean => !s.started || !!editor?.isOpen || !(game.input.enabled || photo?.active);
+  const wheelBlocked = (): boolean => !SOCIAL_PRESETS_ENABLED || !s.started || !!editor?.isOpen || !(game.input.enabled || photo?.active);
   bindWheelHoldKey(emoteWheel, { code: 'KeyT', isBlocked: () => wheelBlocked() || chatWheel.isOpen });
   bindWheelHoldKey(chatWheel, { code: 'KeyV', isBlocked: () => wheelBlocked() || emoteWheel.isOpen });
 
@@ -290,6 +294,7 @@ export function register(ctx: AppContext): void {
   const dir = new THREE.Vector3();
   /** World ping where the camera looks (first ground hit within 90 m; else 20 m ahead of the player). */
   const pingAhead = (): boolean => {
+    if (!SOCIAL_PRESETS_ENABLED) return false;
     game.camera.getWorldDirection(dir);
     const c = game.camera.position;
     let x = s.pos[0] - Math.sin(s.yaw) * 6, z = s.pos[2] - Math.cos(s.yaw) * 6;
@@ -303,6 +308,7 @@ export function register(ctx: AppContext): void {
     return pingAt(x, z);
   };
   const pingAt = (x: number, z: number): boolean => {
+    if (!SOCIAL_PRESETS_ENABLED) return false;
     const ok = social.pingAt([x, s.interior ? s.pos[1] : groundHere(x, z), z]);
     if (!ok) toast('Slow down a little', 1400);
     return ok;
@@ -432,11 +438,13 @@ export function register(ctx: AppContext): void {
     onToggleFavourite: (name) => { favourites.toggle(name); refreshMarkers(); panel.render(markers); },
     following: () => meet.targetId,
     onOpenChange: (open) => { if (open) { game.input.releaseLock(); refreshMarkers(); panel.render(markers); } },
+    presets: SOCIAL_PRESETS_ENABLED,
   });
   const emoteBtn = h('button', { type: 'button', id: 'social-emote', title: 'Emotes (hold T)' }, 'Emote', h('span', { class: 'hud-wide' }, ' (T)'));
   const socialBtn = h('button', { type: 'button', id: 'social-toggle', title: 'Quick chat, people, look, photo mode', onclick: () => { if (s.started) panel.toggle(); } }, 'Social');
-  for (const b of [emoteBtn, socialBtn]) if (!addHudButton(b, { narrow: 'more', root: game.ui.root })) game.ui.root.append(b);
-  bindWheelPress(emoteBtn, emoteWheel, { isBlocked: () => !s.started });
+  // entries of the Esc menu's Activities (ui/hudButtons.ts); the HUD itself has no feature buttons
+  for (const b of SOCIAL_PRESETS_ENABLED ? [emoteBtn, socialBtn] : [socialBtn]) addHudButton(b);
+  bindWheelPress(emoteBtn, emoteWheel, { isBlocked: () => !s.started || !SOCIAL_PRESETS_ENABLED });
   const showUi = (): void => { emoteBtn.style.display = ''; socialBtn.style.display = ''; };
   if (s.started) showUi(); else { emoteBtn.style.display = 'none'; socialBtn.style.display = 'none'; game.bus.once('game:started', showUi); }
 
@@ -570,7 +578,7 @@ export function register(ctx: AppContext): void {
     openLook: () => { openLook(); return !!editor?.isOpen; },
     closeLook: (save = false) => { editor?.close(save); return !editor; },
     openPanel: (open = true) => { panel.setOpen(open); return panel.isOpen; },
-    openWheel: (which: 'emote' | 'chat' = 'emote', sticky = true) => { (which === 'emote' ? emoteWheel : chatWheel).open(window.innerWidth / 2, window.innerHeight / 2, sticky); return true; },
+    openWheel: (which: 'emote' | 'chat' = 'emote', sticky = true) => { if (!SOCIAL_PRESETS_ENABLED) return false; (which === 'emote' ? emoteWheel : chatWheel).open(window.innerWidth / 2, window.innerHeight / 2, sticky); return true; },
     closeWheels: () => { emoteWheel.close(false); chatWheel.close(false); },
     photo: {
       enter: () => enterPhoto(),

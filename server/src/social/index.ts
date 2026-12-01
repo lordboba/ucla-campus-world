@@ -7,7 +7,7 @@
 //   - emote CANCELS, appearance and seats go to everybody (rare and tiny; they are state other clients keep, so
 //     nobody is left with a stale dance or a seat that looks taken);
 //   - a player who joins or changes zone gets `social:state` (everybody's look, seat and running looped emote).
-import { SocialRoom, isC2SSocialType, parseC2SSocial, type S2CSocial } from '../../../shared/social.ts';
+import { SOCIAL_PRESETS_ENABLED, SocialRoom, isC2SSocialType, parseC2SSocial, type S2CSocial } from '../../../shared/social.ts';
 import type { PlayerState, S2C } from '../../../shared/types.ts';
 
 export { isC2SSocialType };
@@ -28,6 +28,8 @@ export class SocialService {
   onRaw(playerId: string, raw: unknown): void {
     const player = this.host.getPlayer(playerId);
     if (!player) return;
+    const t = (raw as { t?: unknown }).t;
+    if (!SOCIAL_PRESETS_ENABLED && (t === 'social:emote' || t === 'social:ping')) return this.host.send(playerId, { t: 'social:denied', what: denied(t), reason: 'invalid' });
     const msg = parseC2SSocial(raw);
     if (!msg) return this.host.send(playerId, { t: 'social:denied', what: denied((raw as { t?: unknown }).t), reason: 'invalid' });
     const out = this.room.handle(playerId, player.name, player.zone, msg, this.host.now());

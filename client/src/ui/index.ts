@@ -2,7 +2,6 @@
 
 import './styles.css';
 import type { Input } from '../player/input.ts';
-import { Chat } from './chat.ts';
 import { FullMap } from './fullmap.ts';
 import type { UiHost } from './host.ts';
 import { Hud } from './hud.ts';
@@ -13,7 +12,6 @@ import { TouchControls, isTouchDevice } from './touchControls.ts';
 export class Ui {
   readonly start: StartScreen;
   readonly hud: Hud;
-  readonly chat: Chat;
   readonly minimap: Minimap;
   readonly fullmap: FullMap;
   readonly touch: TouchControls | null;
@@ -24,22 +22,20 @@ export class Ui {
     this.root = document.getElementById('ui')!;
     this.start = new StartScreen(host);
     this.hud = new Hud(host);
-    this.chat = new Chat(host);
     this.minimap = new Minimap(host);
     this.fullmap = new FullMap(host);
     this.touch = isTouchDevice() ? new TouchControls(input, canvas, () => host.interact()) : null;
-    this.root.append(this.hud.el, this.minimap.el, this.chat.el);
+    this.root.append(this.hud.el, this.minimap.el);
     if (this.touch) { this.root.append(this.touch.el); this.root.classList.add('touch-ui'); }
-    this.root.append(this.fullmap.el, this.start.el, this.hud.attributionEl);
+    this.root.append(this.fullmap.el, this.start.el);
 
     host.bus.on('game:started', () => {
-      this.start.hide(); this.hud.show(); this.chat.show(); this.minimap.show(); this.touch?.show();
+      this.start.hide(); this.hud.show(); this.minimap.show(); this.touch?.show();
     });
-    host.bus.on('zone:loaded', ({ zone }) => this.hud.setAttribution(zone.attribution || '© OpenStreetMap contributors'));
   }
 
-  update(dt: number, frameMs: number): void {
-    this.hud.update(dt, frameMs);
+  update(dt: number): void {
+    this.hud.update(dt);
     this.minimap.update(dt);
     this.fullmap.update(dt);
   }

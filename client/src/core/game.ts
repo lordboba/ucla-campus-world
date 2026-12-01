@@ -362,7 +362,7 @@ export class Game implements UiHost {
     this.remotes.update(dt);
     this.net.update(dt);
     for (let i = 0; i < this.systems.length; i++) this.systems[i](dt, now);
-    this.ui.update(dt, this.loop.frameMs);
+    this.ui.update(dt);
     // sky last, so the rain follows the camera where the systems above left it this frame: real time + weather
     // drive the exterior's rig (sun, sky light, fog, ground light); the grading exposure is the rig's
     const look = this.sky.update(dt, this.net.serverNow(), this.camera);

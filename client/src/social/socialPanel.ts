@@ -16,6 +16,8 @@ export interface SocialPanelOptions {
   onMeet: (id: string) => void;
   onToggleFavourite: (name: string) => void;
   following: () => string | null;
+  /** Offer the preset quick-chat phrases, the ping and the emote wheel (shared/social.ts SOCIAL_PRESETS_ENABLED). Default true. */
+  presets?: boolean;
   /** Called when the panel opens or closes. */
   onOpenChange?: (open: boolean) => void;
 }
@@ -40,11 +42,14 @@ export class SocialPanel {
     for (const q of QUICK_CHATS) quick.appendChild(btn(q.label, `quick-${q.id}`, () => opts.onQuickChat(q.id)));
     quick.appendChild(btn('Ping here', 'ping', () => opts.onPing()));
     const you = el('div', 'so-panel-row');
+    const presets = opts.presets ?? true;
+    if (presets) you.append(btn('Emotes', 'emotes', () => { this.setOpen(false); opts.onEmotes(); }));
     you.append(
-      btn('Emotes', 'emotes', () => { this.setOpen(false); opts.onEmotes(); }),
       btn('Character look', 'look', () => { this.setOpen(false); opts.onLook(); }),
       btn('Photo mode', 'photo', () => { this.setOpen(false); opts.onPhoto(); }));
-    root.append(head, el('h3', undefined, 'You'), you, el('h3', undefined, 'Quick chat'), quick, el('h3', undefined, 'People'));
+    root.append(head, el('h3', undefined, 'You'), you);
+    if (presets) root.append(el('h3', undefined, 'Quick chat'), quick);
+    root.append(el('h3', undefined, 'People'));
     this.friends = new FriendsPanel({ parent: root, onMeet: opts.onMeet, onToggleFavourite: opts.onToggleFavourite, following: opts.following });
     root.appendChild(el('div', 'so-panel-note', 'Meet up puts a waypoint on a player and follows them. Favourites are saved on this device.'));
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); this.setOpen(false); } });

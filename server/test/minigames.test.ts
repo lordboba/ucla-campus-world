@@ -100,6 +100,6 @@ test('mini: a run with a relocation inside it is not eligible; big ghost frames 
   const big = `${ghost}${'A'.repeat(6000)}`;                                 // > 4096 bytes: only mini frames may be this large
   a.send({ t: 'mini:submit', boardId, score: ms, ghost: big, course: wire });
   assert.equal(a.mini()[0]!.t, 'mini:submitted');                           // parsed and judged (the padded ghost is refused), not "message too large"
-  a.send({ t: 'chat', text: 'x'.repeat(6000) });
+  a.send({ t: 'join', name: 'x'.repeat(6000), color: '' });
   assert.equal(a.mini()[0]!.message, 'message too large');
 });

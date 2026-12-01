@@ -69,7 +69,7 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
     onRushChange: (fn) => rush.onChange(fn),
   });
   root.append(top, scoreboard.el, menu.el);
-  // the Menu button joins the HUD's button row (FPS / Map) when there is one
+  // the Menu button sits under the HUD's location line when there is one
   (root.querySelector('.hud-buttons') ?? root).append(menu.button);
 
   // ---- directory inside the full map ----
@@ -105,9 +105,9 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
   let layoutKey = '', layoutAcc = 1;
   offs.push(host.addSystem((dt) => {
     guideBar.update(dt); banner.update(dt); scoreboard.update(dt);
-    // Tell the stylesheet where the top stack goes and how much room it takes: it sits below the compass, or
+    // Tell the stylesheet where the top stack goes and how much room it takes: it sits at the top centre, or
     // below the interior system's top-centre chip (".int-chip", building / floor / buttons) while indoors;
-    // toasts move below it and the compass drops its own waypoint text while the guide bar is up.
+    // toasts move below it.
     layoutAcc += dt;
     if (layoutAcc < 0.25) return;
     layoutAcc = 0;
@@ -120,7 +120,6 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
     const key = `${guideBar.visible ? 1 : 0}${banner.visible ? 1 : 0}|${topPx}|${any ? top.offsetHeight : 0}`;
     if (key === layoutKey) return;
     layoutKey = key;
-    root.classList.toggle('gp-guiding', guideBar.visible);
     root.style.setProperty('--gp-h', `${any ? top.offsetHeight + 6 : 0}px`);
     if (topPx) root.style.setProperty('--gp-top', `${topPx}px`); else root.style.removeProperty('--gp-top');
   }));
@@ -139,7 +138,7 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
       for (const off of offs) off();
       rush.dispose(); guidance.dispose(); applier.dispose(); menu.dispose();
       top.remove(); scoreboard.el.remove(); directory?.el.remove();
-      root.classList.remove('gp-guiding'); root.style.removeProperty('--gp-h'); root.style.removeProperty('--gp-top');
+      root.style.removeProperty('--gp-h'); root.style.removeProperty('--gp-top');
     },
   };
 }

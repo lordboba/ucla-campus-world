@@ -52,15 +52,24 @@ test('messages before join are rejected, ping works any time, garbage yields err
   const { client, ctx } = setup();
   const a = client();
   a.send(st(1));
-  a.send({ t: 'chat', text: 'hi' });
   a.send({ t: 'claim', classroomId: 'A-1' });
-  assert.deepEqual(a.take(), Array(3).fill({ t: 'error', message: 'join first' }));
+  assert.deepEqual(a.take(), Array(2).fill({ t: 'error', message: 'join first' }));
   a.send({ t: 'ping', ts: 77 });
   assert.deepEqual(a.take(), [{ t: 'pong', ts: 77, serverTime: ctx.t }]);
   a.send('{{{');
   a.send('[1,2]');
   a.send({ t: 'state', zone: 'ucla', p: ['x'] });
   assert.deepEqual(a.take().map((m) => m.t), ['error', 'error', 'error']);
+});
+
+test('free-text chat is gone: a chat frame is an unknown message type and nothing is relayed', () => {
+  const { client } = setup();
+  const a = client(); a.send({ t: 'join', name: 'A', color: '#111111' });
+  const b = client(); b.send({ t: 'join', name: 'B', color: '#222222' });
+  a.take(); b.take();
+  a.send({ t: 'chat', text: 'hi' });
+  assert.deepEqual(a.take(), [{ t: 'error', message: 'unknown message type' }]);
+  assert.deepEqual(b.take(), []);
 });
 
 test('state updates: applied, teleports ignored unless zone/interior changes; snap carries the players of the receiver\'s zone', () => {
@@ -172,29 +181,6 @@ test('interest management: one snapshot per zone, global join / left / roster, h
   [a, b].forEach((x) => x.take());
   ctx.t += 100; b.send(st(7.5, { interior: 'way/1', room: 'A-2' })); hub.tick();
   assert.equal(snapOf(a).players.find((p) => p.id === b.id)!.room, 'A-2');
-});
-
-test('chat: sanitised, broadcast to everyone including sender, 5 per 5 s', () => {
-  const { client, ctx } = setup();
-  const a = client(); a.send({ t: 'join', name: 'A', color: '#111111' });
-  const b = client(); b.send({ t: 'join', name: 'B', color: '#222222' });
-  const idA = (a.take()[0] as Extract<S2C, { t: 'welcome' }>).id; b.take();
-  a.send({ t: 'chat', text: `  ${'z'.repeat(300)}  ` });
-  const [c] = b.take();
-  assert.ok(c && c.t === 'chat');
-  assert.deepEqual([c.id, c.name, c.text.length, c.ts], [idA, 'A', 200, ctx.t]);
-  assert.equal(a.take()[0]!.t, 'chat');
-  for (let i = 0; i < 4; i++) a.send({ t: 'chat', text: `m${i}` });
-  assert.equal(b.take().length, 4);
-  a.take();
-  a.send({ t: 'chat', text: 'too many' });
-  assert.equal(b.take().length, 0);
-  assert.equal(a.take()[0]!.t, 'error');
-  b.send({ t: 'chat', text: 'B is not limited by A' });
-  assert.equal(a.take()[0]!.t, 'chat');
-  ctx.t += 5_000;
-  a.send({ t: 'chat', text: 'ok again' });
-  assert.equal(b.take().filter((m) => m.t === 'chat').length, 2);
 });
 
 test('claim flow through the hub: win, late arrival, intermission, next round, leave', () => {

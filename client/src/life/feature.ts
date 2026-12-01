@@ -156,7 +156,7 @@ export async function register(ctx: AppContext): Promise<void> {
     }
   });
 
-  // ---- chatter toggle (HUD "more" menu) + emote reaction
+  // ---- chatter toggle (Esc menu, Activities: ui/hudButtons.ts) + emote reaction
   if (typeof document !== 'undefined') {
     const btn = h('button', { type: 'button', id: 'life-chatter-toggle', title: 'Overheard NPC chatter on / off' }, chatter.enabled ? 'Chatter: on' : 'Chatter: off');
     btn.addEventListener('click', () => {
@@ -164,7 +164,7 @@ export async function register(ctx: AppContext): Promise<void> {
       btn.textContent = chatter.enabled ? 'Chatter: on' : 'Chatter: off';
       if (!chatter.enabled) bubbles?.clear();
     });
-    const place = (): void => { try { addHudButton(btn, { narrow: 'more' }); } catch { /* no HUD row (tests) */ } };
+    const place = (): void => { try { addHudButton(btn, { keepMenuOpen: true }); } catch { /* no document (tests) */ } };
     if (s.started) place(); else game.bus.once('game:started', place);
   }
   let lastEmote: string | null = null;

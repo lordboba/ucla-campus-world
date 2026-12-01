@@ -123,6 +123,8 @@ export class ExteriorScene implements GameScene {
   grass: Grass | null = null;
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
+  /** collider.polys[from, to): the landmark models' own solids. They carry their building's ref (label sight lines), but are not its footprint prism. */
+  modelSolidPolys: readonly [number, number] = [0, 0];
   /** Ground each landmark model stands on. */
   private landmarkBase = new Map<Landmark, number>();
   private beacon: THREE.Mesh;
@@ -153,12 +155,17 @@ export class ExteriorScene implements GameScene {
     addTerrainBuildingSolids(this.collider, zone, terrain, this.structural);
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
     const modelled = quality.landmarkModels ? this.modelled : this.structural;
+    const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));
+    const firstModelSolid = this.collider.polys.length;
     for (const lm of this.landmarks) {
       const b = byId.get(lm.buildingId);
       const g = b ? baseOf(b) : terrain.baseOf(lm.buildingId, lm.center);
       this.landmarkBase.set(lm, g);
-      for (const [x0, x1, z0, z1, top] of lm.solids) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, -1);
+      // same ref as the building's footprint, so both count as "its own building" for label sight lines
+      const ref = indexOf.get(lm.buildingId) ?? -1;
+      for (const [x0, x1, z0, z1, top] of lm.solids) this.collider.add([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], undefined, g - 60, g + top, ref);
     }
+    this.modelSolidPolys = [firstModelSolid, this.collider.polys.length];
 
     this.sky = buildSky(this.scene, terrain, { shadows: quality.shadows, shadowMapSize: quality.shadowMapSize });
     this.ground = buildGround(zone, terrain, { groundTextureSize: quality.groundTextureSize, anisotropy: quality.anisotropy, terrainLod: quality.terrainLod });
@@ -195,12 +202,13 @@ export class ExteriorScene implements GameScene {
       let r = 0;
       for (const p of b.footprint) r = Math.max(r, Math.hypot(p[0] - b.centroid[0], p[1] - b.centroid[1]));
       this.named.push({ b, r });
-      labelItems.push({ id: b.id, text: b.name, x: b.centroid[0], y: baseOf(b) + b.height + 5, z: b.centroid[1], range: 180 + Math.min(r, 120), accent: b.code ? '#ffd100' : undefined });
+      labelItems.push({ id: b.id, text: b.name, x: b.centroid[0], y: baseOf(b) + b.height + 5, z: b.centroid[1], range: 180 + Math.min(r, 120), accent: b.code ? '#ffd100' : undefined, ref: indexOf.get(b.id) });
     }
     for (const s of zone.busStops) {
       labelItems.push({ id: s.id, text: /^bus stop/i.test(s.name) ? s.name : `Bus stop · ${s.name}`, x: s.pos[0], y: terrain.heightAt(s.pos[0], s.pos[1]) + 4.2, z: s.pos[1], range: 70, accent: '#2774ae', minSize: 0.4 });
     }
     this.labels.setItems(labelItems);
+    this.labels.setSight((item, cam) => this.inSight(cam, item.x, item.y, item.z, item.ref));
     this.scene.add(this.labels.group);
 
     // waypoint beacon: a translucent light pillar
@@ -568,6 +576,22 @@ export class ExteriorScene implements GameScene {
     this.interactions.removeByOwner(this.id);
     this.offWaypoint?.(); this.offWaypoint = null;
     this.state.nearBuilding = null;
+  }
+
+  /**
+   * Line of sight from `from` to a point: false when another building or a hill is in the way.
+   * `ownRef` is the collider ref of the building the point belongs to (it never blocks itself).
+   */
+  private inSight(from: THREE.Vector3, x: number, y: number, z: number, ownRef?: number): boolean {
+    if (this.collider.segmentCast(from.x, from.z, x, z, from.y, y, ownRef) < 1) return false;
+    if (this.terrain.flat) return true;
+    // hills: check the ground every ~15 m along the way (not right at either end)
+    const steps = Math.floor(Math.hypot(x - from.x, z - from.z) / 15);
+    for (let i = 1; i < steps; i++) {
+      const t = i / steps;
+      if (this.terrain.heightAt(from.x + (x - from.x) * t, from.z + (z - from.z) * t) > from.y + (y - from.y) * t) return false;
+    }
+    return true;
   }
 
   private showWaypoint(w: Waypoint | null): void {

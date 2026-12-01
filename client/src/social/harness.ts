@@ -154,7 +154,7 @@ function remoteShow(): void {
   const now = clock();
   serverHandle(alice, { t: 'social:emote', id: 'dance-shuffle', ts: now });
   serverHandle(bo, { t: 'social:emote', id: 'eight-clap', ts: now });
-  social.onChat(alice.id, 'Anyone heading to the game later?');
+  social.bubbles.add(alice.id, 'Anyone heading to the game later?', clock());
   window.setTimeout(() => serverHandle(bo, { t: 'social:ping', phrase: 'go-bruins' }), 500);
   window.setTimeout(() => serverHandle(alice, { t: 'social:ping', phrase: 'over-here', p: [alice.state.p[0], 0, alice.state.p[2]] }), 900);
 }
@@ -203,9 +203,9 @@ if (params.get('outfits')) {
 }
 if (params.get('bubbles')) {
   window.setTimeout(() => {
-    social.onChat(me.id, 'Hi! Is this the line for the Bruin Bear photo?');
-    social.onChat(alice.id, 'Yep — <b>meet</b> at Janss Steps after and we can all walk over together, it is not far at all');
-    social.onChat(alice.id, 'bring snacks');
+    social.bubbles.add(me.id, 'Hi! Is this the line for the Bruin Bear photo?', clock());
+    social.bubbles.add(alice.id, 'Yep — <b>meet</b> at Janss Steps after and we can all walk over together, it is not far at all', clock());
+    social.bubbles.add(alice.id, 'bring snacks', clock());
     serverHandle(bo, { t: 'social:ping', phrase: 'go-bruins' });
     serverHandle(bo, { t: 'social:ping', phrase: 'over-here', p: [bo.state.p[0], 0, bo.state.p[2]] });
     serverHandle(alice, { t: 'social:emote', id: 'wave', ts: clock() });
