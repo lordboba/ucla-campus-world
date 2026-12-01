@@ -77,3 +77,23 @@ describe('sprinkler heads', () => {
     for (const p of a) expect(blocked(p[0], p[1])).toBe(false);
   });
 });
+
+// Regression: after the Rose Bowl became a landmark model the Game Day crowd floated 0.5-2 m above the drawn rows.
+describe('game-day crowd height', () => {
+  it('sits on the stadium surface when the stand supplies heightAt, else on the y0 + rise ramp', async () => {
+    const { GameDayView } = await import('../../src/ambient/effectsView.ts');
+    const stand = { cx: 0, cz: 0, rx: 40, rz: 60, depth: 30, rise: 20, y0: 1, a0: 0.1, a1: 1.4 };
+    const ys = (day: Parameters<InstanceType<typeof GameDayView>['set']>[0]): number[] => {
+      const v = new GameDayView(200, { value: 0 }); v.set(day);
+      let pts: { geometry: { getAttribute(n: string): { count: number; getY(i: number): number } } } | undefined;
+      v.group.traverse((o) => { if ((o as { isPoints?: boolean }).isPoints) pts = o as never; });
+      const p = pts!.geometry.getAttribute('position');
+      return Array.from({ length: p.count }, (_, i) => p.getY(i));
+    };
+    const real = ys({ stands: [stand], heightAt: () => 7 });
+    expect(real.length).toBeGreaterThan(10);
+    expect(real.every((y) => Math.abs(y - 7.9) < 1e-6)).toBe(true);
+    const ramp = ys({ stands: [stand] });
+    expect(Math.max(...ramp) - Math.min(...ramp)).toBeGreaterThan(10);
+  });
+});

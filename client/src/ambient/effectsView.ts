@@ -227,7 +227,8 @@ export class GameDayView {
         const u = hash01(k * 5 + 1), row = Math.floor(hash01(k * 5 + 2) * rows), t = (row + 0.5) / rows, a = s.a0 + (s.a1 - s.a0) * u;
         const ex = Math.cos(a) * (s.rx + s.depth * t), ez = Math.sin(a) * (s.rz + s.depth * t), cy = Math.cos(s.yaw ?? 0), sy = Math.sin(s.yaw ?? 0);
         pos[k * 3] = s.cx + ex * cy - ez * sy; pos[k * 3 + 2] = s.cz + ex * sy + ez * cy;
-        pos[k * 3 + 1] = s.y0 + s.rise * t + 0.9;
+        const real = day.heightAt?.(pos[k * 3]!, pos[k * 3 + 2]!);
+        pos[k * 3 + 1] = (real !== undefined && Number.isFinite(real) ? real : s.y0 + s.rise * t) + 0.9;
         seed[k * 4] = a / 6.2832; seed[k * 4 + 1] = hash01(k * 5 + 3); seed[k * 4 + 2] = hash01(k * 5 + 4);
       }
     }
