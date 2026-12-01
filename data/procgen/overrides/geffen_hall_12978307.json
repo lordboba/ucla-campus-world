@@ -1,0 +1,21 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 4.0,
+  "window": "ribbon",
+  "win_frac": 0.62,
+  "sill": false,
+  "parapet_mat": "stucco",
+  "tower_mat": "stucco"
+ },
+ "walls": {
+  "S": {"window": "ribbon", "win_frac": 0.75}
+ },
+ "parts": {
+  "p0_0": {"roof": "flat"},
+  "p0_1": {"roof": "flat"},
+  "tower0": {"roof": "flat"}
+ },
+ "notes": "Geffen Hall is a modern (2017) building, not Romanesque. sv_S: a white-framed glass block with stacked balconies and full-height glazing, next to a plain flat-roofed red-brick block and a white frame with a thin flat roof edge. sv_N: a cream stucco block with a louvred mechanical screen on the roof. sv_E: the building is hidden by trees (the tower in the distance is another building). The lidar 'hip' on p0 rises only 0.3 m (spurious), so p0 and the pyramid on the mechanical tower0 are set flat. Modelled as pale stucco with ribbon glazing, more glazing on S. The red-brick block cannot be given brick separately: materials are per facing, not per part. Balconies, the white frame and the louvred screen cannot be expressed. W wall: no photo."
+}

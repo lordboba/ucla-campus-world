@@ -2,11 +2,12 @@
  "style": "modern_concrete",
  "style_args": {
   "mat": "concrete",
-  "floor_h": 3.6,
-  "window": "none",
-  "spandrel": "concrete"
+  "floor_h": 3.4,
+  "window": "ribbon",
+  "win_frac": 0.6,
+  "bay": 5.0,
+  "parapet_mat": "concrete"
  },
- "floors": 2,
- "notes": "sv_NE shows a pale grey concrete parking structure: open concrete deck edges and columns above a dark wall at ground level, no glazing. Chose modern_concrete, blank walls, 2 levels. sv_SW shows only trees and chain-link fence, so no wall was chosen from it and the other walls keep the generator default.",
- "_source": "swarm (haiku)"
+ "notes": "sv_NE: an open concrete parking deck: a deep plain concrete edge beam / parapet over a dark open gap, slim concrete columns, ramp behind. Modelled as modern_concrete with ribbon openings (dark bands between concrete deck edges) at a 5 m column bay so the narrow piers read as columns; storeys from the lidar eaves (p0 one level, p1 two). The openings are glazed in the kit, not truly open, and the ramp is not expressible. sv_SW shows only dense conifers and a chain-link fence: no building information, nothing changed from it. Fix pass after eval r0 (scores 22 / 30).",
+ "_source": "swarm (haiku), fix pass"
 }

@@ -17,19 +17,41 @@
  "walls": {
   "S": {
    "ground": "glazed",
-   "spandrel": "stucco",
-   "window": "none"
+   "window": "none",
+   "floor_course": "stucco"
+  },
+  "N": {
+   "mat": "brick",
+   "window": "tall",
+   "win_w": 1.8,
+   "bay": 4.5,
+   "sill": true,
+   "parapet_mat": "stone",
+   "base": {
+    "mat": "brick",
+    "h": 1.2
+   }
+  },
+  "SE": {
+   "ground": "glazed",
+   "window": "none",
+   "floor_course": "stucco"
+  },
+  "SW": {
+   "ground": "glazed",
+   "window": "none",
+   "floor_course": "stucco"
   }
  },
  "kit": [
   {
-   "type": "arcade",
+   "type": "canopy",
    "wall": "S",
    "u0": 0.3,
    "u1": 0.85,
-   "height": 4.5,
-   "depth": 3.0,
-   "bays": 8
+   "height": 4.8,
+   "depth": 3.5,
+   "spacing": 7
   },
   {
    "type": "entrance_tower",
@@ -41,6 +63,6 @@
    "cap": true
   }
  ],
- "notes": "sv_S (Street View facing S): cream stucco walls, glass gable atrium at the left end, open colonnade of round columns at ground level under a deck with planters on top, brick planter wall at the base. Chose stucco, a brick base, a glazed ground floor, a glass entrance box at the left and a colonnade across the middle. Two storeys on the S side: the photo shows one main storey above the colonnade. Other walls have no photo; left at default except the floor count (2).",
- "_source": "swarm (haiku)"
+ "notes": "sv_S: cream stucco front with a glass gable atrium at the left, a deep flat cream fascia carried on round columns over a recessed glazed ground floor, a planted terrace and plain cream parapet above (no upper windows), brick planter wall at the base. The earlier arcade of arches was wrong (real has plain columns and a flat beam): replaced by a canopy on columns; upper S wall made blank. sv_N: the long N wall facing the field is red brick with a row of tall round-arched windows under a tile roof; set N to brick with tall windows and sills (arched heads and a tile eave cannot be expressed per wall in the modern facade). Other walls have no photo. SE/SW-facing segments of the front take the same blank upper wall as S.",
+ "_source": "fix (opus)"
 }

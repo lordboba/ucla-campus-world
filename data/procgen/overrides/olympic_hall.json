@@ -2,17 +2,18 @@
  "style": "modern_concrete",
  "style_args": {
   "mat": "concrete",
-  "floor_h": 3.6,
+  "parapet_mat": "concrete",
+  "floor_h": 3.3,
   "window": "punched",
-  "win_w": 2.4,
-  "win_frac": 0.6,
-  "sill": true,
+  "win_w": 2.6,
+  "win_frac": 0.45,
+  "bay": 4.2,
+  "sill": false,
+  "tower_mat": "spandrel",
   "base": {
    "mat": "stucco",
-   "h": 4.0
+   "h": 6.0
   }
  },
- "floors": 7,
- "notes": "sv_E and sv_N: dark grey panelled upper storeys (about 6-7 floors) with wide horizontal punched windows in rows, a white/cream stucco base band about 4 m high with a long glazed strip and louvres at ground level. Colour not expressible beyond concrete vs stucco; the rust/corten box on the left of sv_N is not modelled. sv_S shows only trees, road and sky, so S walls are left at the generator default.",
- "_source": "swarm (haiku)"
+ "notes": "sv_E and sv_N: taupe-grey panelled upper storeys (6 rows of wide horizontal windows, no sills) over a cream base about two storeys (~6 m) high with a long glazed strip and louvres. sv_N also shows a dark bronze/corten metal-clad volume with a glazed corner at the top of the block. Fix pass: storey height 3.3 m instead of a global floors=7 (which forced 4.3 m storeys on the 30 m part), shorter wider windows without sills, cream base raised to 6 m, the small tower parts clad in the dark metal spandrel material as the nearest to the bronze metal cladding (timber is not usable: it is only defined when kit pieces exist, and the build crashes). Not expressible: the taupe-grey colour (concrete is the nearest, lighter and warmer), the curved plan of the E facade, the louvre band, the glazed corner of the metal volume. sv_S shows only trees, road and sky, so S walls are left at the generator default."
 }

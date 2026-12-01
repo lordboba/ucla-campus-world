@@ -1,16 +1,17 @@
 {
  "style": "modern_stucco",
  "style_args": {
-  "mat": "stucco",
+  "mat": "stone",
+  "floor_h": 3.3,
   "window": "ribbon",
-  "floor_h": 4.2
+  "win_frac": 0.3,
+  "bay": 4.5,
+  "base": {
+   "mat": "stone",
+   "h": 6.4
+  },
+  "parapet_mat": "stone"
  },
- "walls": {
-  "W": {
-   "mat": "stucco",
-   "window": "ribbon"
-  }
- },
- "notes": "sv_W: smooth tan stucco wall with one long ribbon of windows high up; no brick. sv_W_2: brick stripes with cream bands, tan stucco above, a glazed window at the left end. Round 2 drops the solid brick base (it read as a heavy band) and keeps stucco + ribbon on the W walls, which both photos face. The other walls (S, E, N) have no photo and stay at the stucco default.",
- "_source": "swarm (haiku)"
+ "notes": "sv_W: a long plain tan panel wall with ONE narrow ribbon of windows high up (about 3/4 of the wall height) and nothing below it. sv_W_2: a low block whose lower part is red brick with two thin cream bands, tan panels above, and a glazed corner window. Fix round: the old form gave a full grid of tall windows on every storey. Now warm tan 'stone' walls; the ribbon windows are kept only above 6.4 m by a same-material 'base' (the base drops windows that start inside it), so each wall shows one narrow high band over a blank lower wall, like sv_W. The brick lower wall of sv_W_2 was not added because sv_W, on the other W-facing wall, has no brick and walls are keyed only by facing. The other walls (S, E, N) have no photo and follow the same setting. Not expressible: a per-edge material when two walls face the same way; a single high window band directly (done with the base trick).",
+ "_source": "swarm (haiku) + fix round"
 }

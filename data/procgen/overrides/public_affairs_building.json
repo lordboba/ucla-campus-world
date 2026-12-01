@@ -1,12 +1,15 @@
 {
- "style": "modern_stucco",
+ "style": "modern_concrete",
  "style_args": {
-  "mat": "stucco",
+  "mat": "stone",
   "floor_h": 3.8,
   "window": "ribbon",
-  "win_frac": 0.6,
+  "win_frac": 0.62,
+  "bay": 2.4,
+  "spandrel": "stone",
+  "parapet_mat": "stone",
   "sill": false
  },
- "notes": "Mapillary photo 142692417820431: low-to-mid-rise buff/tan concrete-stucco frame, long horizontal ribbon glazing on upper floors, deep cantilevered flat canopy over a glazed entrance at ground level, brick-toned paving in front. Chose stucco-pale mat with ribbon windows and 3.8 m storeys. sv_S photo shows only sky and trees, so no wall-specific entries were made; canopy not added because the photo's wall facing is unknown.",
- "_source": "swarm (haiku)"
+ "notes": "Mapillary 142692417820431 and 478862880106183: a mid-rise warm tan precast/concrete frame, each floor a projecting tan slab, with the glazing set back behind closely spaced vertical tan fins (a sunscreen grid), and a curved cantilevered flat canopy over a glazed entrance at ground level. Fix round: switched to warm tan 'stone' walls (cream stucco was too pale/white) with a stone spandrel band at every floor and tall ribbon glazing (win_frac 0.62) at a 2.4 m bay, so the narrow piers between the panes stand in for the fins, to read as floor slabs over dark window bands. sv_S shows only sky and tree tops, so no wall-specific entries; the canopy is not placed because the photo's wall facing is uncertain. Not expressible: the vertical fin sunscreen and recessed (set-back) glazing, and the curved entrance canopy.",
+ "_source": "swarm (haiku) + fix round"
 }

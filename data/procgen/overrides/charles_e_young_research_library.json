@@ -10,6 +10,24 @@
   "bay": 1.4,
   "parapet_mat": "concrete"
  },
- "notes": "Posed photo 821197222110652 (front elevation facing the camera; the wall's compass facing is not in the file name, so no wall was forced). Pale concrete facade with a dense vertical mullion grid of tall narrow windows, dark glazing set back, and a thin horizontal spandrel line at each floor. Large flat cantilevered canopy on slim columns at the base over a stepped plaza: NOT placed, because the photographed wall's facing is unknown and a canopy on the S wall did not appear in the photo's view. Only one photo, so other walls keep the generator default. Storey height 3.9 m fits the lidar eave heights (about 27 m for roughly 7 storeys).",
- "_source": "swarm (haiku)"
+ "walls": {
+  "S": {
+   "ground": "glazed"
+  }
+ },
+ "kit": [
+  {
+   "type": "canopy",
+   "edge": 1,
+   "u0": 31.0,
+   "u1": 46.5,
+   "depth": 8.0,
+   "height": 4.8,
+   "curved": false,
+   "spacing": 5.0,
+   "note": "flat cantilevered entrance canopy on slim columns"
+  }
+ ],
+ "notes": "Posed Mapillary photo 821197222110652 looks N (heading 3) at the S entrance front. Pale concrete facade with a dense vertical fin grid of tall narrow windows, dark glazing set back, a concrete line at each floor. Ground floor recessed and dark (glass with brown panels) behind a large flat canopy on slim white columns (about 25 m wide, 8 m deep, 5 m high) carrying the library name; brick-edged steps up to the entrance terrace about 10 m in front of the canopy. Fix pass (eval r0, score 35): S wall ground floor glazed, flat canopy on the long S edge. The steps are NOT placed: the kit stair always climbs straight to the wall, while the real flight is detached from the wall with a terrace landing in between. Other walls keep the concrete fin grid (no photo).",
+ "_source": "swarm (haiku), fix pass"
 }

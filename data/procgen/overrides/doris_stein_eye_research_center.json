@@ -1,31 +1,18 @@
 {
- "style": "modern_stucco",
+ "style": "modern_brick",
  "style_args": {
-  "mat": "stone",
-  "floor_h": 4.4,
+  "mat": "brick",
   "window": "punched",
-  "win_w": 2.6,
-  "win_frac": 0.6,
-  "sill": true,
+  "win_w": 1.8,
+  "win_frac": 0.55,
+  "sill": false,
+  "floor_course": "stone",
   "parapet_mat": "stone"
  },
- "floors": 3,
- "walls": {
-  "N": {
-   "window": "punched",
-   "bay": 4.5
-  }
- },
+ "floors": 4,
  "kit": [
-  {
-   "type": "stair",
-   "wall": "N",
-   "u": 0.5,
-   "width": 10,
-   "rise": 1.2,
-   "run": 4
-  }
+  {"type": "canopy", "wall": "N", "u0": 0.02, "u1": 0.98, "depth": 3.0, "height": 18.4, "z0": 0, "w0": 0, "curved": false, "spacing": 6.5},
+  {"type": "stair", "wall": "N", "u": 0.5, "width": 12, "rise": 1.2, "run": 4}
  ],
- "notes": "sv_N (Street View of the north front): three storeys of tan stone-coloured panels with large punched windows, a deep flat colonnade roof on tall stone columns across the whole north front (not expressible: the canopy kit renders a sloped dark soffit, so omitted), a wide central stair. Dark glazed base removed because the photo shows the ground floor in the same tan panels. Current model had 5-6 storeys of red brick with small windows, so floors set to 3. No photo of W or S walls: left at default. sv_E shows only sky, trees and a roof edge; left at default.",
- "_source": "swarm (haiku)"
+ "notes": "sv_N (N front, heading 204): red-brown panel walls with rows of punched windows, about 4 storeys, behind a giant-order colonnade of cream square columns carrying a deep cream entablature across the whole N front; wide central stair to a raised entrance. Previous form had tan stone walls and no colonnade. Colonnade modelled with a flat canopy on columns up to the eave (the arcade kit builds a solid arched screen: tried and rejected); the canopy's columns are thin round posts and its soffit timber, where the real ones are fat square cream columns under a cream entablature. sv_E sheet shows a distant curved cream building and the game camera against another wall, not this building: ignored. W, S, E walls have no photo and follow the building-wide style."
 }

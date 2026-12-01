@@ -17,10 +17,20 @@
   "N": {
    "mat": "glass",
    "window": "none",
-   "spandrel": "spandrel",
-   "parapet_mat": "spandrel"
+   "spandrel": null,
+   "parapet_mat": "brick",
+   "bands": null,
+   "sill": false
+  },
+  "NE": {
+   "bands": null,
+   "window": "none"
+  },
+  "NW": {
+   "bands": null,
+   "window": "none"
   }
  },
- "notes": "sv_N shows a tall glass curtain wall in the centre with brick piers/returns at both edges and dark spandrel lines; N wall set to glass. Storey count ~16 from the 64 m eave at ~3.8 m per floor. sv_E is trees and sky only and 759014194987251 (street view of a brick block with a brick tower behind a mesh-clad building) is not clearly this building, so E/S/W stay at the modern_brick default with brick and stone bands.",
- "_source": "swarm (haiku)"
+ "notes": "sv_N: a tall glass curtain wall between two plain dark-brick piers, a coarse mullion grid and no heavy floor bands. N wall is glass with no spandrel bands, stone bands or sills (round 3 dropped the thick spandrel/stone bands, leaving thin floor lines); NE/NW returns plain. The brick piers in the photo are wider than the lidar footprint gives, and the glass texture is a finer grid than the real mullions; neither is settable in the form. No entrance bay at the base (no kit piece fits a glazed entry flush in a curtain wall). sv_E shows only trees and sky (the flat tan plane in the game view is not this building: our render of that pose shows only this brick tower), so E/S/W stay at modern_brick with stone bands. Storeys 16 from the 64 m eave.",
+ "_source": "fix (opus)"
 }
