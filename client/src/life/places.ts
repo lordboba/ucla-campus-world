@@ -125,6 +125,8 @@ export function buildPlaces(d: PlaceData, walk: WalkGraph): Places {
       case 'bench': if (!inside(x, z)) add({ kind: 'bench', name: n, area: areaAt(x, z), x, z }, 12); break;
       case 'picnic_table': case 'outdoor_seating': if (!inside(x, z)) add({ kind: 'table', name: n, area: areaAt(x, z), x, z }, 15); break;
       case 'cafe': case 'fast_food': case 'food_court': case 'restaurant': {
+        // one queue per food spot: POIs within 15 m of a previous one (food courts list many) are merged
+        if (anchors.some((b) => b.kind === 'cafe' && Math.abs(b.x - x) < 15 && Math.abs(b.z - z) < 15)) break;
         const a = add({ kind: 'cafe', name: n, area: areaAt(x, z), x, z }, 25);
         if (a && inside(x, z)) { a.x = g.x[a.node]; a.z = g.z[a.node]; }   // queue outside on the path
         break;
