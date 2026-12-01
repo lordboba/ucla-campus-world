@@ -57,6 +57,51 @@
    "url": "https://commons.wikimedia.org/wiki/Category:Royce_Hall",
    "title": "Wikimedia Commons category Royce Hall",
    "usedFor": "photo references listed per space (thumbnails cached in data/raw/interiors/royce/img/)"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-150",
+   "title": "UCLA DTS Classroom Search - Royce 150",
+   "usedFor": "capacity 37, fixed furniture"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-152",
+   "title": "UCLA DTS Classroom Search - Royce 152",
+   "usedFor": "capacity 30, fixed furniture"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-154",
+   "title": "UCLA DTS Classroom Search - Royce 154",
+   "usedFor": "capacity 50, fixed furniture"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-156",
+   "title": "UCLA DTS Classroom Search - Royce 156",
+   "usedFor": "capacity 52, fixed furniture"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-160",
+   "title": "UCLA DTS Classroom Search - Royce 160",
+   "usedFor": "capacity 43, fixed furniture"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-162",
+   "title": "UCLA DTS Classroom Search - Royce 162",
+   "usedFor": "capacity 45, fixed furniture"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-164",
+   "title": "UCLA DTS Classroom Search - Royce 164",
+   "usedFor": "capacity 50, fixed furniture"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-166",
+   "title": "UCLA DTS Classroom Search - Royce 166",
+   "usedFor": "capacity 20, movable furniture"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Roycehallorgan.jpg",
+   "title": "File:Roycehallorgan.jpg (Wikimedia Commons)",
+   "usedFor": "organ console appearance, licence/author metadata"
   }
  ],
  "facts": [
@@ -171,6 +216,46 @@
   {
    "claim": "Royce 362 capacity 133, fixed seating, projection.",
    "sourceUrl": "https://dts.ucla.edu/classroom/royce-362"
+  },
+  {
+   "claim": "Royce 148 (DTS general-assignment classroom) capacity 24, furniture: Movable, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-148"
+  },
+  {
+   "claim": "Royce 150 (DTS general-assignment classroom) capacity 37, furniture: Fixed, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-150"
+  },
+  {
+   "claim": "Royce 152 (DTS general-assignment classroom) capacity 30, furniture: Fixed, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-152"
+  },
+  {
+   "claim": "Royce 154 (DTS general-assignment classroom) capacity 50, furniture: Fixed, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-154"
+  },
+  {
+   "claim": "Royce 156 (DTS general-assignment classroom) capacity 52, furniture: Fixed, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-156"
+  },
+  {
+   "claim": "Royce 160 (DTS general-assignment classroom) capacity 43, furniture: Fixed, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-160"
+  },
+  {
+   "claim": "Royce 162 (DTS general-assignment classroom) capacity 45, furniture: Fixed, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-162"
+  },
+  {
+   "claim": "Royce 164 (DTS general-assignment classroom) capacity 50, furniture: Fixed, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-164"
+  },
+  {
+   "claim": "Royce 166 (DTS general-assignment classroom) capacity 20, furniture: Movable, video projection installed.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-166"
+  },
+  {
+   "claim": "The Royce Hall E. M. Skinner organ is played from a console described on Commons as the Turner console (photo dated 2008-06).",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Roycehallorgan.jpg"
   }
  ],
  "floors": [
@@ -380,7 +465,7 @@
       "#1c1c1c",
       "#b8893a"
      ],
-     "notableFeatures": "Inscription band + visible organ pipes directly above the proscenium - the signature 'stage wall' image.",
+     "notableFeatures": "Inscription band + visible organ pipes directly above the proscenium - the signature 'stage wall' image. Organ console (photo verified): wood, 5 manuals, angled drawknob jambs, pedalboard - model as a movable box on stage.",
      "photoRefs": [
       {
        "commonsFile": "File:UCLA-Royce-hall-interior.ceiling.1.jpg",
@@ -416,13 +501,19 @@
        "licence": "Public domain",
        "author": "TheVOC",
        "whatItShows": "Turner console of the E. M. Skinner organ (not downloaded/viewed - rate-limited; description from file metadata only)."
+      },
+      {
+       "commonsFile": "File:Roycehallorgan.jpg",
+       "licence": "Public domain",
+       "author": "TheVOC (Wikimedia Commons user)",
+       "whatItShows": "The organ console (Commons description: the Turner console for the Royce Hall E. M. Skinner organ), photographed 2008-06: free-standing medium-brown wooden console, five stacked manuals with an LED display strip above, angled stop jambs either side filled with rows of white round drawknobs, small brass lamp lighting the music desk, bench in front and a full wooden pedalboard below. Console only - its stage position is not shown."
       }
      ],
      "confidence": "medium"
     },
     {
      "name": "Floor-1 classrooms (registrar rooms 148, 150, 152, 154, 156, 160, 162, 164, 166, 190)",
-     "purpose": "General-assignment classrooms in the wings; 148 (24, movable), 150 (37), 152 seminar (30), 154 (50), 156 (52), 160 (43), 162 (45), 164 (50), 166 seminar (20, movable), 190 lecture hall (122, fixed, stepped)",
+     "purpose": "General-assignment classrooms in the wings; 148 (24, movable), 150 (37, fixed), 152 (30, fixed), 154 (50, fixed), 156 (52, fixed), 160 (43, fixed), 162 (45, fixed), 164 (50, fixed), 166 (20, movable), 190 lecture hall (122, fixed, stepped) - capacities and furniture type verified on each DTS page (fetched 2026-12-01).",
      "connectsTo": [
       "wing corridors",
       "south loggia",
@@ -736,8 +827,8 @@
   "Split of seats between orchestra and balcony; aisle layout beyond what photos show.",
   "Floor/content of floor-2 and floor-3 department rooms (236, 246B, 268B, 276B, 280A, 306, 332, 332C, 334C, 342): no DTS pages, no photos.",
   "Which departments occupy Royce today (not verified on a fetched page).",
-  "Organ console photo (Roycehallorgan.jpg) could not be downloaded (Wikimedia 429 rate limiting) - described from metadata only.",
   "Seat count discrepancy: 1,800 (CAP, Wikipedia) vs 1,836 (UCLA Magazine 2023).",
-  "web.archive.org, roycehall.org, latimes.com and capital.ucla.edu sources cited by Wikipedia were not fetched (hosts not on the allowed list)."
+  "web.archive.org, roycehall.org, latimes.com and capital.ucla.edu sources cited by Wikipedia were not fetched (hosts not on the allowed list).",
+  "Manual count of the organ console (5) is read from one photo, not a published spec; console placement on stage unknown."
  ]
 }

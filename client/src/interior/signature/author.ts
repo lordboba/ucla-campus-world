@@ -457,7 +457,10 @@ export class Author {
     for (const [p, sgn] of [[a, -1], [b, 1]] as const) this.solidSeg(space, p, [p[0] + ux * sgn * 1.2, p[1] + uz * sgn * 1.2], o.depth ?? 1, s.y - 0.1, s.y + 6, 'proscenium');
   }
 
-  /** Organ pipe facade against a wall; `facing` = direction the pipes face (into the room). */
+  /**
+   * Organ pipe facade against a wall; `facing` = direction the pipes face (into the room). `at` is the centre of
+   * the organ's FRONT on the floor: the case extends 1.1 m behind it, so put `at` >= 1.1 m in front of the wall face.
+   */
   organ(space: string, at: Vec2, facing: Dir, o: { width?: number; height?: number; color?: string } = {}): void {
     const s = this.get(space), f = dirVec(facing), width = o.width ?? 8;
     this.part(space, { type: 'organ', at, facing: f, y: s.y, width, height: o.height ?? 8, color: o.color });

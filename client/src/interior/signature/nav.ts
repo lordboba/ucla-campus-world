@@ -15,7 +15,7 @@
 import { PLAYER_RADIUS } from '../../player/playerConst.ts';
 import { CollisionGrid } from '../../world/collision.ts';
 import { SIG_MAX_CLIMB } from './author.ts';
-import { boundsOf, inPoly, inPolyTol, inwardNormal, type Bounds, type Vec2 } from './geom.ts';
+import { boundsOf, inPoly, inPolyTol, inwardNormal, segDist, type Bounds, type Vec2 } from './geom.ts';
 import type { SignatureLayout, SpaceRec, StairRec } from './types.ts';
 
 export interface Surface {
@@ -161,6 +161,23 @@ export function edgeSolidPieces(s: SpaceRec, edge: number, len: number, height: 
   return out;
 }
 
+/**
+ * True when a low wall piece p0→p1 (top at `top`) is the sill under the end of a stair / ramp:
+ * a doorway from a lower space onto a flight that reaches the door's height. The flight covers it.
+ */
+function sillUnderFlight(L: SignatureLayout, p0: Vec2, p1: Vec2, top: number): boolean {
+  for (const st of L.stairs) {
+    for (const u of [0, st.length]) {
+      const h = u === 0 ? st.baseY : st.topY;
+      if (h < top - 0.06 || h > top + SIG_MAX_CLIMB) continue;
+      const ex = st.start[0] + st.dir[0] * u, ez = st.start[1] + st.dir[1] * u;
+      const d = segDist(ex, ez, p0[0], p0[1], p1[0], p1[1]).d;
+      if (d < 0.6 && Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) <= st.width + 0.6) return true;
+    }
+  }
+  return false;
+}
+
 export function buildCollider(L: SignatureLayout): SignatureCollider {
   const col = new SignatureCollider();
   for (const s of L.spaces) {
@@ -174,6 +191,7 @@ export function buildCollider(L: SignatureLayout): SignatureCollider {
       const t = kind === 'rail' ? 0.25 : s.wallT;
       for (const pc of edgeSolidPieces(s, i, len, kind === 'rail' ? 1.05 : s.height)) {
         const p0: Vec2 = [a[0] + ux * pc.s0, a[1] + uz * pc.s0], p1: Vec2 = [a[0] + ux * pc.s1, a[1] + uz * pc.s1];
+        if (pc.y0 <= 0 && sillUnderFlight(L, p0, p1, s.y + pc.y1)) continue; // a flight lands on this sill (door to a higher floor)
         col.addSolid([p0, p1, [p1[0] + nx * t, p1[1] + nz * t], [p0[0] + nx * t, p0[1] + nz * t]], s.y + pc.y0, s.y + pc.y1, `${kind}:${s.id}`);
       }
     }

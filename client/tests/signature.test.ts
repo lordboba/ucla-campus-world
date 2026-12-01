@@ -66,7 +66,8 @@ describe('demo signature interior', () => {
     const rot = L.spaces.find((s) => s.id === 'rotunda')!;
     expect(rot.ceiling.kind).toBe('dome');
     expect(rot.pts).toHaveLength(8);
-    expect(L.stairs).toHaveLength(1);
+    expect(L.stairs.map((st) => st.kind).sort()).toEqual(['ramp', 'stair']);
+    expect(L.spaces.find((s) => s.id === 'chapel')!.pts).toHaveLength(16);
     expect(L.spaces.find((s) => s.id === 'lecture')!.tiers).toBeTruthy();
     expect(L.parts.some((p) => p.spec.type === 'seating')).toBe(true);
     expect(L.parts.some((p) => p.spec.type === 'columns')).toBe(true);
@@ -96,7 +97,7 @@ describe('demo signature interior', () => {
   });
 
   it('derives ground heights: stairs, tiers, a gallery over a hall', () => {
-    const st = L.stairs[0];
+    const st = L.stairs.find((x) => x.kind === 'stair')!;
     expect(stairHeightAt(st, 0.01)).toBeCloseTo(st.baseY + (st.topY - st.baseY) / st.steps);
     expect(stairHeightAt(st, st.length - 0.01)).toBeCloseTo(st.topY);
     for (let i = 1; i < st.steps; i++) expect(stairHeightAt(st, (i + 0.5) * (st.length / st.steps)) - stairHeightAt(st, (i - 0.5) * (st.length / st.steps))).toBeLessThanOrEqual(SIG_MAX_CLIMB);
@@ -119,7 +120,7 @@ describe('demo signature interior', () => {
     expect(free(0, 0, 0)).toBe(true);                // rotunda centre
     expect(free(-10, 0, 0)).toBe(true);              // doorway into the classroom wing
     expect(free(-10, 3, 0)).toBe(false);             // the rotunda wall beside it
-    const st = L.stairs[0], u = st.length * 0.6, h = stairHeightAt(st, u);
+    const st = L.stairs.find((x) => x.kind === 'stair')!, u = st.length * 0.6, h = stairHeightAt(st, u);
     expect(free(st.start[0] + st.dir[0] * u, st.start[1] + st.dir[1] * u, h)).toBe(true);   // on the flight
     expect(free(st.start[0] + st.dir[0] * u, st.start[1] + st.dir[1] * u, 0)).toBe(false);  // inside the flight from below
     expect(free(st.start[0] + 1.25, st.start[1] + st.dir[1] * u, h)).toBe(false);           // through the balustrade
@@ -182,6 +183,18 @@ describe('signature validator', () => {
     expect(r.errors.some((e) => e.includes('spawn point'))).toBe(true);
     r = validateSignature(mini((b) => b.space('attic', { name: 'Attic', shape: rect(0, 0, 4, 4), floor: 3, y: 8, height: 3 })));
     expect(r.errors.some((e) => e.startsWith('floors are not contiguous'))).toBe(true);
+  });
+
+  it('walks up a ramp through a doorway into a raised room (the sill under the flight does not block)', () => {
+    const L = mini((b) => {
+      b.space('dais', { name: 'Dais', shape: rect(16, 2, 22, 6), floor: 1, y: 0.5, height: 3.5 });
+      b.ramp({ from: 'side', to: 'dais', start: [10.6, 4], dir: 'e', width: 1.5, run: 5.4 });
+      b.door('side', 'dais', [16, 4], { width: 1.6 });
+    });
+    const r = validateSignature(L);
+    expect(r.errors).toEqual([]);
+    const solids = buildWorld(L).collider;
+    expect(solids.resolveCircle({ x: 15.6, z: 4 }, PLAYER_RADIUS, 0.47)).toBe(false);
   });
 
   it('reports author mistakes (doors off the walls, steep stairs)', () => {

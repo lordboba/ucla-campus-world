@@ -65,7 +65,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     n++;
   }
   index.errors = errors;
-  fs.writeFileSync(path.join(OUT, 'index.json'), JSON.stringify(index, null, 2));
+  fs.writeFileSync(path.join(OUT, ONLY ? `index-${ONLY}.json` : 'index.json'), JSON.stringify(index, null, 2));
   if (report.validation) console.log(`validation: ${report.validation.errors.length} errors, ${report.validation.warnings.length} warnings`);
   if (errors.length) console.log('console errors:\n  ' + errors.slice(0, 20).join('\n  '));
   console.log(`saved ${n} spaces to ${OUT}`);

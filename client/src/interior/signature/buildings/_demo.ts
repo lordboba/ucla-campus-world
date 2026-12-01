@@ -6,7 +6,7 @@
 
 import type { Classroom } from '../../../../../shared/types.ts';
 import { defineSignature } from '../author.ts';
-import { grid, octagon, rect } from '../geom.ts';
+import { grid, lshape, ngon, octagon, rect } from '../geom.ts';
 import { DEMO_BUILDING_ID } from '../registry.ts';
 
 const fixture = (room: string, capacity: number, type = 'Classroom'): Classroom => ({
@@ -59,6 +59,35 @@ export default defineSignature({
     b.proscenium('lecture', [11.2, 6], [11.2, -6], { height: 5, curtain: '#7a1f2a' });
     b.windows('lecture', [18, -8], 3, { width: 1.4, height: 3.2, sill: 3.2, top: 'round', glass: 'leaded', shaft: true });
     b.chandelier('lecture', [18, 0], { style: 'ring', radius: 1.2, drop: 1.8, intensity: 50 });
+
+    // L-shaped café lounge off the vestibule: arcade, counter, café tables, sofa, display case
+    b.space('lounge', {
+      name: 'Café Lounge', shape: lshape(5, 10, 17, 22, 'se', 5, 4), floor: 1, y: 0, height: 4.4,
+      floorMat: { kind: 'wood', color: '#9a6a3e' }, wallMat: { kind: 'plaster', color: '#e9dcc3' }, wainscot: { height: 1, kind: 'wood', color: '#5e3b22' },
+      ceiling: { kind: 'painted', pattern: 'stencil', color: '#d9c7a2', color2: '#b98d55', accent: '#7a2f2a' },
+    });
+    b.door('vestibule', 'lounge', [5, 13], { width: 2, height: 2.9, top: 'round', leaves: true });
+    b.arcade('lounge', [6, 15], [16, 15], 2, { spring: 2.9, top: 'round', columnRadius: 0.25, order: 'tuscan', color: '#d6c8ad' });
+    b.counter('lounge', [7, 10.9], [11.5, 10.9], { color: '#5b3a24', top: '#d8d2c4' });
+    b.cafeTables('lounge', [[13.5, 12.6], [15.6, 12.6]]);
+    b.sofa('lounge', [10.9, 20.4], { rot: Math.PI / 2, color: '#556b3a' });
+    b.displayCase('lounge', [15.6, 16.8], { w: 1.4, d: 0.7 });
+    b.plant('lounge', [16.3, 10.8]);
+    b.sconces('lounge', [17, 14], 2, { light: true });
+    b.windows('lounge', [14.5, 10], 2, { width: 1.2, height: 2, sill: 1.3, glass: 'clear' });
+    b.chandelier('lounge', [11, 13], { style: 'pendant', radius: 0.4, drop: 1.2, intensity: 22 });
+
+    // sixteen-sided chapel half a metre up a walkable ramp: dome, organ, pilasters
+    b.space('chapel', {
+      name: 'Organ Chapel', shape: ngon(8.5, 27, 16, 10), floor: 1, y: 0.5, height: 5,
+      floorMat: { kind: 'stone', color: '#bfb39c' }, wallMat: { kind: 'stone', color: '#d4c7ad' },
+      ceiling: { kind: 'dome', rise: 3.5, ribs: 16, pattern: 'stars', color: '#24345c', accent: '#e0c16a' },
+      facts: [{ title: 'Demo chapel', text: 'A 16-sided room under a starry dome, reached by a 1:12 ramp.', source: 'https://example.org/signature-demo' }],
+    });
+    b.ramp({ from: 'lounge', to: 'chapel', start: [8.5, 16], dir: 's', width: 1.5, run: 6, rails: 'both', balustrade: 'metal' });
+    b.door('lounge', 'chapel', [8.5, 22], { width: 1.6, height: 2.6 });
+    b.organ('chapel', [8.5, 30.5], 'n', { width: 3.4, height: 4.2 });
+    b.chandelier('chapel', [8.5, 27], { style: 'globe', radius: 0.4, drop: 2.2, intensity: 20 });
 
     // classroom wing (west)
     b.classroomWing({ from: 'rotunda', floor: 1, start: [-10, 0], dir: 'w', name: 'West classroom corridor' });

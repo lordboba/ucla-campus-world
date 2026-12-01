@@ -1,0 +1,824 @@
+{
+  "building": "Kerckhoff Hall",
+  "osmId": "way/422876581",
+  "registrarCode": null,
+  "registrarClassrooms": 0,
+  "researchedOn": "2026-12-01",
+  "researchNotes": [
+    "No interior photographs of UCLA's Kerckhoff Hall exist on Wikimedia Commons (checked Category:Kerckhoff Hall and file searches 'Kerckhoff Hall UCLA', 'Kerckhoff Hall UCLA interior', 'Kerckhoff coffee house', 'Grand Salon UCLA', 'Kerckhoff Hall stained glass'); the Commons category holds only exterior views. Interior evidence therefore comes from UCLA Newsroom article photos, which are UCLA/photographer copyright and were used for study only. They are cached in data/raw/interiors/kerckhoff/newsroom/ and must never be shipped in client/.",
+    "English Wikipedia 'Kerckhoff Hall' is a redirect to 'Associated Students of the University of California, Los Angeles', which says almost nothing about the building. 'Allison & Allison' lists Kerckhoff Hall (1930) as a project the firm supervised.",
+    "asucla.ucla.edu redirects to www.asucla.ucla.edu, which the network proxy blocked (HTTP 000), so the ASUCLA venue and room pages could not be read: no capacities, room dimensions or floor directory. maps.ucla.edu was also blocked.",
+    "Coordinates are the game's world frame from client/public/world/ucla.json: x = east, z = south, in metres. Bruin Walk runs east-west at about z = 3, north of the building."
+  ],
+  "footprint": {
+    "source": "client/public/world/ucla.json (OSM way/422876581)",
+    "bboxM": {
+      "minX": 16.8,
+      "maxX": 68.3,
+      "minZ": 33.6,
+      "maxZ": 90.6
+    },
+    "approxSizeM": {
+      "eastWest": 51.5,
+      "northSouth": 57.0
+    },
+    "heightM": 25.9,
+    "levelsOSM": 4,
+    "centroid": [
+      39.6,
+      62.5
+    ],
+    "osmEntrances": [
+      [
+        34.7,
+        36.4
+      ],
+      [
+        65.1,
+        52.1
+      ]
+    ],
+    "shapeNote": "Roughly a square block with a notch on the east side: the east edge steps in to x = 47.7 between z = 54.5 and z = 70, leaving an open bay of about 17.5 m x 15.5 m. The north facade (z ~ 36-38) faces the lawn, Meyerhoff Park and Bruin Walk. The west facade (x ~ 17-19) is a straight line facing Ackerman Union (centroid x = -26). A small projection at x 32.8-37.4 on the north edge lines up with the OSM entrance at (34.7, 36.4), probably the triple-arch tower porch (estimate). The OSM height of 25.9 m is the main roof; the spired tower is taller (not measured)."
+  },
+  "sources": [
+    {
+      "url": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+      "title": "UCLA Magazine: campus building secrets (Kerckhoff Hall section)",
+      "usedFor": "Year opened 1931; pointed arches, stained glass and spires; 3rd-floor former Women's Smoking Room, now the Louise Kerckhoff Study Lounge, whose bay window has stained-glass seals of Elmira, Bryn Mawr, Vassar, Mount Holyoke and Wellesley; current uses (ASUCLA clubs, student government offices, coffeehouse, study lounges, art gallery, meeting rooms, Charles E. Young Grand Salon); patio and coffeehouse as film sets"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/benefactors-entrepreneurs-philanthropists",
+      "title": "UCLA Magazine: benefactors, entrepreneurs, philanthropists",
+      "usedFor": "Dedicated 20 Jan 1931; Louise Kerckhoff's gift of $815,000 ($715,000 for the structure, $100,000 for furnishings)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+      "title": "UCLA moments: moving to Westwood",
+      "usedFor": "Tudor Gothic spires chosen to stand out among the Romanesque buildings; Allison was chief architect"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/index.php?title=Allison_%26_Allison&action=raw",
+      "title": "Wikipedia: Allison & Allison (wikitext)",
+      "usedFor": "Lists 'Kerckhoff Hall, UCLA (1930), supervising'"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "title": "UCLA Magazine: building name origins",
+      "usedFor": "Naming after William G. Kerckhoff; more than $800,000 given by Louise Kerckhoff; UCLA's original student union"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ackerman-student-union-50th-birthday",
+      "title": "UCLA Magazine: Ackerman Union at 50",
+      "usedFor": "Kerckhoff described as 'the gothic building' dedicated in 1931 when UCLA had 6,100 undergraduates; replaced as the main union by Ackerman in 1961; a cafeteria operated in Kerckhoff before then"
+    },
+    {
+      "url": "https://en.wikipedia.org/w/index.php?title=Associated_Students_of_the_University_of_California,_Los_Angeles&action=raw",
+      "title": "Wikipedia: ASUCLA (wikitext; 'Kerckhoff Hall' redirects here)",
+      "usedFor": "Kerckhoff is home to ASUCLA and the Daily Bruin (infobox caption); Ackerman Union opened next to it on 3 April 1961"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/ucla-nears-completion-of-comprehensive-249736",
+      "title": "UCLA nears completion of comprehensive seismic program",
+      "usedFor": "Four spires atop Kerckhoff rotated six inches in the 1994 Northridge earthquake and were removed, repaired and replaced by crane; exterior thumbnail of the tower oriel"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/charles-e-young-former-ucla-chancellor-has-died",
+      "title": "Charles E. Young, former UCLA chancellor, has died",
+      "usedFor": "Grand Salon in Kerckhoff Hall is named for Charles E. Young"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/shakespeare-reading-and-performing-group-hobart",
+      "title": "UCLA Magazine: Shakespeare reading and performing group",
+      "usedFor": "Grand Salon used for staged readings with a standing-room audience"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/club-life",
+      "title": "UCLA Magazine: club life",
+      "usedFor": "Kerckhoff Hall Grand Salon used as a swing-dance venue"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/ucla-alumnus-cindy-montanez-remembered-for-championing-environmental-justice",
+      "title": "Cindy Montanez remembered (Dia de los Muertos event at Kerckhoff Grand Salon)",
+      "usedFor": "Interior photos: 'Ballet Folklorico Flores Migrantes dancing inside Kerckhoff Hall Grand Salon' (stage with leaded window, gold drapes, oak wainscot); ofrenda photo (oak panelling, Gothic lanterns, parquet) from the same event; outdoor-stage photo (pointed stone arch doorway and leaded windows, probably the patio)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/guide-california-2025-special-election-proposition-50-redistricting",
+      "title": "Guide: California 2025 special election",
+      "usedFor": "Grand Salon used as an in-person polling place; 'Kerckhoff Coffee House Patio' named as an event venue"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/dept/faculty/nov-18-22-ucla-international-education-week",
+      "title": "Nov. 18-22: UCLA International Education Week",
+      "usedFor": "Event held across 'Kerckhoff Grand Salon and Patio', which suggests they are next to each other (inference)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/ucla-cuisine-past-and-present",
+      "title": "UCLA Magazine: Tastes of UCLA",
+      "usedFor": "Kerckhoff Coffee House opened in 1976; archival black-and-white interior photo of the coffee house"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/in-memoriam:-donald-findley-led-transformation-of-asucla-facilities-at-ucla",
+      "title": "In memoriam: Donald Findley",
+      "usedFor": "Coffee house created from an old ticket office; first served crepes and ice cream as well as coffee"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/rock-and-roll-music-history",
+      "title": "UCLA Magazine: rock and roll history",
+      "usedFor": "Bands played weekly shows at Kerckhoff Coffee House"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/bruin-student-campus-tour-guides",
+      "title": "UCLA Magazine: Bruin tour guides",
+      "usedFor": "Coffee house described as busy (a 'caffeinated buzz'); tours pass Kerckhoff on Bruin Walk"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/ucla-creates-black-bruin-resource-center",
+      "title": "UCLA creates Black Bruin Resource Center",
+      "usedFor": "BBRC in Kerckhoff: 1,500 sq ft; meeting and program space, computers, printing station, couches, monitors; meant to feel 'like a living room'"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/black-bruin-resource-center-makes-campus-history",
+      "title": "Black Bruin Resource Center makes campus history",
+      "usedFor": "BBRC 1,500 sq ft in Kerckhoff; opening planned on the Kerckhoff patio, moved indoors because of rain; group photo inside the BBRC"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/black-bruin-resource-center-mural",
+      "title": "UCLA Magazine: BBRC mural",
+      "usedFor": "BBRC opened 27 Sept (2021) in Kerckhoff Hall; 18 x 7 ft mural of Black Bruins past and present is the room's visual focus"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/transfer-bruins-helping-transfer-bruins",
+      "title": "Transfer Bruins helping transfer Bruins",
+      "usedFor": "Transfer Student Center in Kerckhoff opens onto a hallway through a service window with a blue 'I (heart) Transfers' sign"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/ucla-staffer-wins-national-award-for-work-helping-transfer-students",
+      "title": "UCLA staffer wins national award (transfer students)",
+      "usedFor": "Transfer Student Center fit-out: barn doors, West Elm furniture, whiteboard walls"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/6-million-gift-kwame-j-granderson-support-undergraduate-writing-center",
+      "title": "$6 million gift supports Undergraduate Writing Center",
+      "usedFor": "Writing Center holds appointments in the Transfer Student Center in Kerckhoff Hall"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/releases/ucla-packs-in-events-to-welcome-more-than-9-000-new-bruins-to-campus",
+      "title": "UCLA packs in events to welcome new Bruins (2017)",
+      "usedFor": "Transfer Student Center party held in Kerckhoff Hall Room 128"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/campus-hosts-post-election-events-to-support-students",
+      "title": "Campus hosts post-election events (2016)",
+      "usedFor": "USA Office of the Transfer Student Representative used Kerckhoff 313; Fraternity and Sorority Life used Kerckhoff 109"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/queer-magazine-outwrite-bright-future-lgbtq",
+      "title": "OutWrite Newsmagazine story",
+      "usedFor": "OutWrite has an office in 'the student media wing of Kerckhoff Hall'"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/daily-bruin",
+      "title": "UCLA Magazine: the Daily Bruin",
+      "usedFor": "Daily Bruin newsroom in Kerckhoff Hall (historic and continuing); 'Kerckhoff Plaza' class-schedule boxes"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/first-generation-bruins",
+      "title": "UCLA Magazine: first-generation Bruins",
+      "usedFor": "Third-floor staff offices in Kerckhoff have windows overlooking campus"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/world-war-ii-students-military",
+      "title": "UCLA Magazine: WWII",
+      "usedFor": "Wartime 'Kerckhoff Mess' dining"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/bruin-walk",
+      "title": "UCLA Magazine: Bruin Walk",
+      "usedFor": "Meyerhoff Park, the free-speech area, sits next to Bruin Walk on the Kerckhoff Hall lawn"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/ucla-tops-list-as-most-instagrammable-college-campus",
+      "title": "UCLA tops 'most Instagrammable' list",
+      "usedFor": "Kerckhoff's gothic-style architecture named as a photo spot"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Category:Kerckhoff_Hall",
+      "title": "Wikimedia Commons: Category Kerckhoff Hall (API categorymembers + imageinfo)",
+      "usedFor": "Exterior photos only: massing, tower, windows, materials and colours"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Kerckhoff Hall opened in 1931. The magazine describes it as resembling a castle, with pointed arches, stained-glass windows and spires, in the Gothic style.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall"
+    },
+    {
+      "claim": "Dedicated on 20 January 1931. Louise Kerckhoff gave $815,000: $715,000 for the structure and $100,000 for furnishings.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/benefactors-entrepreneurs-philanthropists"
+    },
+    {
+      "claim": "Tudor Gothic spires were chosen to stand out among the campus's Romanesque buildings; Allison was chief architect.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood"
+    },
+    {
+      "claim": "Allison & Allison are listed for Kerckhoff Hall, UCLA (1930), as supervising architects.",
+      "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Allison_%26_Allison&action=raw"
+    },
+    {
+      "claim": "Kerckhoff Hall was UCLA's original student union.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins"
+    },
+    {
+      "claim": "When it was dedicated, UCLA had 6,100 undergraduates. By the 1950s the building was inadequate, and Ackerman Union replaced it as the main union in 1961.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ackerman-student-union-50th-birthday"
+    },
+    {
+      "claim": "The building houses ASUCLA clubs and student government offices, a busy coffeehouse, study lounges, an art gallery, meeting rooms and the Charles E. Young Grand Salon, a venue for receptions and events.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall"
+    },
+    {
+      "claim": "The third-floor former 'Women's Smoking Room' is now the co-ed Louise Kerckhoff Study Lounge. Its bay window keeps stained-glass seals of Elmira, Bryn Mawr, Vassar, Mount Holyoke and Wellesley colleges.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall"
+    },
+    {
+      "claim": "The Grand Salon is named for Chancellor Charles E. Young.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/charles-e-young-former-ucla-chancellor-has-died"
+    },
+    {
+      "claim": "The Charles E. Young Grand Salon of Kerckhoff Hall held a standing-room-only staged Shakespeare reading.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/shakespeare-reading-and-performing-group-hobart"
+    },
+    {
+      "claim": "Kerckhoff Hall Grand Salon is a swing-dance venue for the Hepcats Bruin Dance Club.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/club-life"
+    },
+    {
+      "claim": "The Grand Salon was used as an in-person voting location in 2025, and the 'Kerckhoff Coffee House Patio' hosted an outdoor event.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/guide-california-2025-special-election-proposition-50-redistricting"
+    },
+    {
+      "claim": "Kerckhoff Coffee House opened in 1976.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-cuisine-past-and-present"
+    },
+    {
+      "claim": "Under ASUCLA director Donald Findley (1970-81), an old ticket office was turned into the Kerckhoff Coffee House, which first served crepes and ice cream as well as coffee.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/in-memoriam:-donald-findley-led-transformation-of-asucla-facilities-at-ucla"
+    },
+    {
+      "claim": "Bands played weekly shows at Kerckhoff Coffee House (and the Cooperage).",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/rock-and-roll-music-history"
+    },
+    {
+      "claim": "Kerckhoff's patio and coffeehouse appear in films: Legally Blonde (the patio stands in for Harvard), Scream 2 (the coffeehouse) and Oppenheimer (a run across the patio in the rain).",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall"
+    },
+    {
+      "claim": "In the 1994 Northridge earthquake, four spires atop Kerckhoff Hall rotated six inches and were removed, repaired and replaced by crane.",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-nears-completion-of-comprehensive-249736"
+    },
+    {
+      "claim": "The Black Bruin Resource Center opened in Kerckhoff Hall on 27 September (2021). It is a 1,500 sq ft space whose visual focus is an 18 x 7 ft mural.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/black-bruin-resource-center-mural"
+    },
+    {
+      "claim": "The BBRC was planned to hold meeting and program space, computers, a printing station, couches, seating and monitors, and to feel like a living room.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-creates-black-bruin-resource-center"
+    },
+    {
+      "claim": "The BBRC grand opening was planned on the Kerckhoff patio but moved to the Ackerman Grand Ballroom because of rain.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/black-bruin-resource-center-makes-campus-history"
+    },
+    {
+      "claim": "The Transfer Student Center in Kerckhoff faces a hallway with a service window and a blue 'I (heart) Transfers' sign.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/transfer-bruins-helping-transfer-bruins"
+    },
+    {
+      "claim": "The Transfer Student Center fit-out has barn doors, West Elm furniture and whiteboard walls.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-staffer-wins-national-award-for-work-helping-transfer-students"
+    },
+    {
+      "claim": "A Transfer Student Center event was held in Kerckhoff Hall Room 128 (2017).",
+      "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-packs-in-events-to-welcome-more-than-9-000-new-bruins-to-campus"
+    },
+    {
+      "claim": "Rooms Kerckhoff 313 (USA Transfer Student Representative's office used as a safe space) and Kerckhoff 109 (Fraternity and Sorority Life space) were in use in 2016.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/campus-hosts-post-election-events-to-support-students"
+    },
+    {
+      "claim": "Kerckhoff has a 'student media wing' that holds the OutWrite Newsmagazine office.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/queer-magazine-outwrite-bright-future-lgbtq"
+    },
+    {
+      "claim": "The Daily Bruin newsroom has been in Kerckhoff Hall.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/daily-bruin"
+    },
+    {
+      "claim": "Kerckhoff Hall is home to ASUCLA and the Daily Bruin.",
+      "sourceUrl": "https://en.wikipedia.org/w/index.php?title=Associated_Students_of_the_University_of_California,_Los_Angeles&action=raw"
+    },
+    {
+      "claim": "Meyerhoff Park, UCLA's free-speech area, is next to Bruin Walk on the Kerckhoff Hall lawn.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/bruin-walk"
+    },
+    {
+      "claim": "During WWII, servicemen ate in 'Kerckhoff Mess'.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/world-war-ii-students-military"
+    }
+  ],
+  "floors": [
+    {
+      "level": 1,
+      "label": "Main floor (lawn / Bruin Walk level; room numbers 1xx). Which floor each room is on is not published unless noted.",
+      "spaces": [
+        {
+          "name": "Tower entrance porch and entry hall",
+          "purpose": "Main ceremonial entrance from the north lawn, under the spired tower",
+          "connectsTo": [
+            "North lawn / Meyerhoff Park",
+            "Main corridor",
+            "Main stair"
+          ],
+          "approxSizeM": {
+            "w": 10,
+            "d": 4,
+            "h": 5
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Open porch behind three pointed (Tudor/Gothic) arches set side by side at the base of the square tower, leading into a vestibule",
+          "ceiling": "Unknown inside. Outside, the arch soffits are stone (from photos).",
+          "floor": "Paved terrace outside (pale concrete/stone in photos). Inside unknown.",
+          "walls": "Cream cast-stone tower faces with carved panels, an oriel bay above with carved shields, and checkerboard (diaper) panels of stone and brick on the tower flanks",
+          "columnsArches": "Three equal pointed arches about 2.5-3 m wide each (estimate from photo), stone piers with attached shafts",
+          "windows": "Above the porch: a projecting multi-light oriel on carved corbels, then tall mullioned lights",
+          "lighting": "Warm floodlighting on the tower at night (night photo)",
+          "furniture": "Black metal railings and a stair or ramp beside the arches (photo)",
+          "colours": [
+            "#d9c9a8",
+            "#c8b48e",
+            "#9a5a44",
+            "#3a2a22"
+          ],
+          "notableFeatures": "The signature exterior: a square stone tower with four pinnacle spires (the four that rotated in 1994) above a triple-arch porch. In the game world it lines up with the OSM entrance at (34.7, 36.4) on the north facade (estimate).",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Kerckhoff Hall (cropped).JPG",
+              "licence": "CC BY-SA 3.0",
+              "author": "Polk540",
+              "whatItShows": "North (lawn) facade with the tower at right: triple pointed-arch porch, oriel, four spires, tall two-tier ground-floor windows, rooftop louvred mechanical penthouse"
+            },
+            {
+              "commonsFile": "File:Kerkhoff Hall, night, UCLA.jpg",
+              "licence": "CC BY-SA 2.0",
+              "author": "sebi ryffel (Flickr)",
+              "whatItShows": "The same facade at night: floodlit tower, warm-lit tall windows on the ground floor"
+            },
+            {
+              "url": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/20125/52e85911f6091d782f0016cf_249736_Kerchokff_Hall/249736_Kerchokff_Hall_thmb.jpg",
+              "licence": "UCLA copyright - study only",
+              "author": "UCLA Newsroom",
+              "whatItShows": "Close-up of the tower oriel with carved shields, diaper panels and the porch arch tops"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Charles E. Young Grand Salon",
+          "purpose": "The building's main hall: receptions, lectures, concerts, dances, screenings, staged readings, polling place",
+          "connectsTo": [
+            "Main corridor / foyer",
+            "Kerckhoff Patio (events use 'Grand Salon and Patio' together; adjacency inferred)"
+          ],
+          "approxSizeM": {
+            "w": 14,
+            "d": 28,
+            "h": 8
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Long rectangular hall. A temporary black stage platform (about 0.6 m high) is set against one wall in front of a tall leaded window. Floor level within the building is not confirmed. The size is an estimate: the windows are about 5-6 m tall, so the room is probably double-height. Size was not published.",
+          "ceiling": "Not visible in any available photo; unknown. Do not invent a hammerbeam roof. A flat ceiling with dark timber beams, at about 7-8 m, is a safe placeholder (estimate).",
+          "floor": "Herringbone oak parquet, mid-to-dark brown (seen in the ofrenda photo from the same event; that photo is not captioned with the room)",
+          "walls": "Lower part: dark-stained oak raised-panel wainscot about 2 m high with moulded rail. Above: smooth warm-cream plaster or cast stone ruled to look like ashlar. One photo from the same event shows a wall panelled in oak almost full height, with Gothic lanterns mounted on it. Heavy gold/ochre velvet drapes hang at the big window.",
+          "columnsArches": "None visible in the photos. Tall windows have stone mullions and transoms in a flat-headed Tudor grid.",
+          "windows": "Very tall stone-mullioned window: 4 lights wide by at least 4 tiers high, each light about 0.9 m x 1.3 m (estimate). Glazing is leaded diamond quarries in grey-green clear glass, with a small round painted medallion (roundel) in the centre of many panes. Gold drapes on rods frame the window bay.",
+          "lighting": "Wall-mounted Gothic pierced-metal lanterns (tall hexagonal or rectangular cages, silver/pewter, with frosted panels) on the oak-panelled wall; daylight through the leaded windows; modern stage speakers and lights for events. Ceiling fixtures were not seen.",
+          "furniture": "Movable: banquet chairs, round tables, portable stage risers, lectern. Set up per event; there is no fixed seating (inferred from the event types).",
+          "colours": [
+            "#4a3422",
+            "#5a3e28",
+            "#d8c49a",
+            "#e3d3ae",
+            "#b8862e",
+            "#6f7d72",
+            "#6b4a2e",
+            "#1c1c1c"
+          ],
+          "notableFeatures": "Leaded diamond-pane windows with painted roundels; dark oak wainscot; Gothic lantern sconces; gold drapes; herringbone parquet. Gameplay: an event hall that can be dressed as a lecture, a dance or a polling place.",
+          "photoRefs": [
+            {
+              "url": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/202411/675a42dc2cfac24672c4b3d2_stage+2/stage+2_27983937-7b28-4a6e-a87c-bc7f718e8cc5-prv.jpg",
+              "licence": "UCLA / Paul Connor, UCLA Chicano Studies Research Center - study only",
+              "author": "Paul Connor",
+              "whatItShows": "Captioned 'dancing inside Kerckhoff Hall Grand Salon': tall leaded diamond-pane window with roundels, gold drapes, cream wall, oak-panelled door at left, black stage"
+            },
+            {
+              "url": "https://newsroom.ucla.edu/stories/ucla-alumnus-cindy-montanez-remembered-for-championing-environmental-justice",
+              "licence": "UCLA / Paul Connor - study only",
+              "author": "Paul Connor",
+              "whatItShows": "Second stage photo from the same event: about 2 m dark oak raised-panel wainscot below a cream upper wall; gold drapes; stone wall at right. Cached as data/raw/interiors/kerckhoff/newsroom/salon_ballet_2.jpg"
+            },
+            {
+              "url": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/202411/675a3efd2cfac24672c4992e_Montanez+altar/Montanez+altar_5de855d9-31f9-4e82-b041-30a8821ad10e-prv.jpg",
+              "licence": "UCLA / Paul Connor - study only",
+              "author": "Paul Connor",
+              "whatItShows": "Same event, room not stated in the caption (probably the Grand Salon or its foyer): full-height dark oak raised panelling, two Gothic pierced-metal wall lanterns, a recessed doorway, herringbone parquet"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Kerckhoff Coffee House",
+          "purpose": "ASUCLA coffee house (since 1976) in a former ticket office; historic live-music venue; filming location (Scream 2)",
+          "connectsTo": [
+            "Kerckhoff Coffee House Patio",
+            "Main corridor"
+          ],
+          "approxSizeM": {
+            "w": 12,
+            "d": 18,
+            "h": 3.6
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular room. Square plastered piers divide it into bays, with the service counter along the back wall. Size is estimated from the archival photo.",
+          "ceiling": "In the 1970s photo: heavy dark-stained timber beams in a grid on carved corbel brackets, a deeper beam with dentil-like blocks over the counter, and a white textured (popcorn) plaster ceiling between the beams. The current ceiling was not verified.",
+          "floor": "Dark floor with area rugs (archival photo); current floor unknown",
+          "walls": "White or cream plaster; square white piers about 0.8 m on a side (estimate)",
+          "columnsArches": "Square white plastered piers carrying the beam grid; spacing about 4-5 m (estimate)",
+          "windows": "Tall multi-pane windows with a hanging plant on one side wall (archival photo)",
+          "lighting": "Ceiling fans with schoolhouse-globe lights, brass swan-neck wall sconces with tulip glass on the piers, two milk-glass globe lamps on turned posts at the counter, recessed downlights",
+          "furniture": "Round café tables, dark bentwood/captain's chairs, a brass tube rail fencing the queue, a timber service counter with espresso and urn equipment, plant shelves above the counter, menu boards in rounded frames",
+          "colours": [
+            "#3b2a1e",
+            "#e8e4dc",
+            "#f2efe8",
+            "#b08d57",
+            "#5a4636"
+          ],
+          "notableFeatures": "Dark timber beams with corbels, globe lamps on posts at the counter, ceiling fans, brass queue rail. One of the most familiar student hangouts on campus.",
+          "photoRefs": [
+            {
+              "url": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/20210/6001dea72cfac21124230161_Kerckhoff+Coffee+House/Kerckhoff+Coffee+House_mid.jpg",
+              "licence": "UCLA/ASUCLA archival - study only",
+              "author": "UCLA (uncredited)",
+              "whatItShows": "Black-and-white photo from about the late 1970s of the coffee house interior: beam grid on corbels, popcorn ceiling, square piers, fans, sconces, globe lamps, counter, café seating"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Black Bruin Resource Center",
+          "purpose": "Campus home for Black students: lounge, meetings, programmes, computers, printing",
+          "connectsTo": [
+            "Corridor (exact floor and position not published)"
+          ],
+          "approxSizeM": {
+            "w": 10,
+            "d": 14,
+            "h": 3.2
+          },
+          "sizeBasis": "published",
+          "shape": "About 139 m2 (published 1,500 sq ft); the 10 x 14 m split is an estimate. Fitted out as a 'living room'.",
+          "ceiling": "Dark navy painted ceiling with long linear LED fixtures (from the photo)",
+          "floor": "Unknown (not visible)",
+          "walls": "White walls. One long wall carries the 18 x 7 ft (about 5.5 x 2.1 m) mural; in-game, show an abstract original placeholder with a plaque naming the real mural.",
+          "columnsArches": "None seen",
+          "windows": "Not visible",
+          "lighting": "Linear LED strips",
+          "furniture": "Curved modular sofa in mustard-yellow backs with green, charcoal and patterned seats; white work tables; computers and printing station (published)",
+          "colours": [
+            "#2b3446",
+            "#f4f4f2",
+            "#e8b72a",
+            "#6f9a3a",
+            "#4a4a4a"
+          ],
+          "notableFeatures": "Large mural wall (a placeholder only; do not reproduce the artwork) and bright modern lounge furniture: a strong contrast with the Gothic rooms",
+          "photoRefs": [
+            {
+              "url": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/20218/6154ca162cfac27233ed5f6e_Black+Bruin+Resource+Center+group/Black+Bruin+Resource+Center+group_mid.jpg",
+              "licence": "UCLA - study only",
+              "author": "UCLA Newsroom",
+              "whatItShows": "Group photo inside the BBRC: navy ceiling with LED strips, mural wall, yellow/green curved sofa, white table"
+            }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Transfer Student Center",
+          "purpose": "Transfer-student support centre; also hosts Undergraduate Writing Center appointments",
+          "connectsTo": [
+            "Corridor via a service window"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Office suite behind a corridor service window. Room 128 was used for its event in 2017, so it is probably on the 1xx floor (inference).",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Whiteboard walls (published)",
+          "columnsArches": "None known",
+          "windows": "Interior service window onto the hallway (published)",
+          "lighting": "Unknown",
+          "furniture": "Sliding barn doors, West Elm furniture (published)",
+          "colours": [
+            "#2f6db5",
+            "#f4f4f2"
+          ],
+          "notableFeatures": "Blue 'I (heart) Transfers' sign above the service window in the hallway",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Kerckhoff 109 (meeting room)",
+          "purpose": "Room used by the Office of Fraternity and Sorority Life in 2016; otherwise a meeting room",
+          "connectsTo": [
+            "Main corridor"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Unknown",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Unknown",
+          "columnsArches": "Unknown",
+          "windows": "Unknown",
+          "lighting": "Unknown",
+          "furniture": "Unknown",
+          "colours": [],
+          "notableFeatures": "Real room number usable for signage",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Daily Bruin newsroom / student media wing",
+          "purpose": "Offices of the Daily Bruin and other ASUCLA Student Media publications (e.g. OutWrite Newsmagazine)",
+          "connectsTo": [
+            "Corridor"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "A 'wing' of offices. The floor is not verified; it is placed here as a guess.",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Unknown",
+          "columnsArches": "Unknown",
+          "windows": "Unknown",
+          "lighting": "Unknown",
+          "furniture": "Newsroom desks and computers; OutWrite's office has a short filing cabinet of back issues (published)",
+          "colours": [],
+          "notableFeatures": "Daily Bruin newsroom, a long-standing Kerckhoff institution",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Kerckhoff Art Gallery",
+          "purpose": "Student art gallery (the source says only 'an art gallery')",
+          "connectsTo": [
+            "Corridor"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Unknown; the floor is not verified",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Unknown",
+          "columnsArches": "Unknown",
+          "windows": "Unknown",
+          "lighting": "Unknown",
+          "furniture": "Unknown",
+          "colours": [],
+          "notableFeatures": "In the game, hang only original abstract procedural canvases",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Second floor (room numbers presumably 2xx; no sourced content)",
+      "spaces": [
+        {
+          "name": "Meeting rooms and ASUCLA club offices (generic)",
+          "purpose": "Meeting rooms and student organisation offices, as described in the source's general list",
+          "connectsTo": [
+            "Main stair",
+            "Level 1",
+            "Level 3"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Double-loaded corridor around the block (assumption)",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Unknown",
+          "columnsArches": "Unknown",
+          "windows": "From outside: paired and triple casement windows in stone surrounds with drip moulds, and gabled dormer-like bays breaking the eaves (photos)",
+          "lighting": "Unknown",
+          "furniture": "Unknown",
+          "colours": [],
+          "notableFeatures": "None sourced",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Third floor (room numbers 3xx)",
+      "spaces": [
+        {
+          "name": "Louise Kerckhoff Study Lounge (former Women's Smoking Room)",
+          "purpose": "Co-ed study lounge",
+          "connectsTo": [
+            "Third-floor corridor"
+          ],
+          "approxSizeM": {
+            "w": 8,
+            "d": 12,
+            "h": 3.8
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Rectangular lounge with a projecting bay window. All dimensions are estimates; none are published.",
+          "ceiling": "Unknown; not photographed",
+          "floor": "Unknown",
+          "walls": "Unknown; probably panelled like the 1931 lounges (guess, not sourced)",
+          "columnsArches": "Unknown",
+          "windows": "Bay window with stained-glass seals of five women's colleges: Elmira, Bryn Mawr, Vassar, Mount Holyoke and Wellesley (published). In-game, use original generic heraldic roundels with a plaque naming the five colleges; do not reproduce the real seals.",
+          "lighting": "Unknown",
+          "furniture": "Study tables and lounge seating (inferred from its use)",
+          "colours": [],
+          "notableFeatures": "Five stained-glass college seals in the bay window; history as the 'Women's Smoking Room'",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "Undergraduate Students Association (USAC) offices",
+          "purpose": "Student government offices; Kerckhoff 313 was the Transfer Student Representative's office (2016)",
+          "connectsTo": [
+            "Third-floor corridor"
+          ],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Office suite. Room 313 is sourced; that the whole USAC suite is on this floor is an inference.",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Unknown",
+          "columnsArches": "Unknown",
+          "windows": "Third-floor offices look out over campus (published for a third-floor staff office)",
+          "lighting": "Unknown",
+          "furniture": "Unknown",
+          "colours": [],
+          "notableFeatures": "Real room number 313 for signage",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "label": "Fourth level / tower upper rooms (OSM gives 4 levels; no sourced content)",
+      "spaces": [
+        {
+          "name": "Tower upper rooms",
+          "purpose": "Unknown",
+          "connectsTo": [
+            "Main stair"
+          ],
+          "approxSizeM": {
+            "w": 9,
+            "d": 9,
+            "h": 3.5
+          },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Square tower rooms behind the oriel and mullioned windows",
+          "ceiling": "Unknown",
+          "floor": "Unknown",
+          "walls": "Unknown",
+          "columnsArches": "Unknown",
+          "windows": "Tall narrow mullioned windows on each tower face (photo)",
+          "lighting": "Unknown",
+          "furniture": "Unknown",
+          "colours": [],
+          "notableFeatures": "Below the four spires; not publicly documented",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 0,
+      "label": "Outdoor spaces wrapping the building",
+      "spaces": [
+        {
+          "name": "Kerckhoff Patio / Kerckhoff Coffee House Patio",
+          "purpose": "Outdoor seating and event terrace; film location (Legally Blonde, Oppenheimer)",
+          "connectsTo": [
+            "Kerckhoff Coffee House",
+            "Grand Salon (inferred)",
+            "Ackerman Union / Bruin Plaza side (inferred)"
+          ],
+          "approxSizeM": {
+            "w": 18,
+            "d": 25,
+            "h": null
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Paved terrace against the brick and stone walls. Its exact side is unverified; the most likely spots are the west side facing Ackerman (x 0-17) or the east notch in the footprint (x 47.7-65, z 54.5-70).",
+          "ceiling": "Open sky",
+          "floor": "Pale concrete or stone paving with scored joints (outdoor-stage photo)",
+          "walls": "Red-brown brick in a running/Flemish-like bond with cream cast-stone quoins, mullioned window surrounds and a carved pointed-arch doorway with crockets and foliage in the hood moulding",
+          "columnsArches": "Pointed stone arch doorway with a deep moulded reveal and a dark timber door",
+          "windows": "Stone-mullioned rectangular windows with small square leaded panes; one leaded diamond-pane window",
+          "lighting": "Warm wall lanterns (photo)",
+          "furniture": "Movable café tables and chairs; temporary stage for events",
+          "colours": [
+            "#9a5a44",
+            "#b0705a",
+            "#d9c9a8",
+            "#c9c3b5",
+            "#3a2a22"
+          ],
+          "notableFeatures": "Carved pointed-arch stone doorway set in brick: the Hollywood-'Harvard' look",
+          "photoRefs": [
+            {
+              "url": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/202411/675a43532cfac24671c353d6_outdoor+stage/outdoor+stage_b8e15a66-7e74-4958-a530-612cb1c9d63d-prv.jpg",
+              "licence": "UCLA / Paul Connor - study only",
+              "author": "Paul Connor",
+              "whatItShows": "Outdoor portion of the Kerckhoff Grand Salon event, probably the patio: pointed carved stone arch doorway, brick wall, mullioned windows, paving"
+            }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "North lawn and Meyerhoff Park",
+          "purpose": "Lawn between Bruin Walk and the north facade; Meyerhoff Park free-speech area",
+          "connectsTo": [
+            "Bruin Walk (z ~ 3)",
+            "Tower entrance porch"
+          ],
+          "approxSizeM": {
+            "w": 50,
+            "d": 30,
+            "h": null
+          },
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Sloping lawn with a concrete footpath along the facade, a low hedge against the building and a stone planter/plinth; steps descend at the west end (photo)",
+          "ceiling": "Open sky",
+          "floor": "Grass; concrete paths",
+          "walls": "North facade: brick with stone-trimmed bays, two projecting window bays with tall two-tier mullioned windows, gabled dormers, the tower at the west end (estimate)",
+          "columnsArches": "Triple-arch porch at the base of the tower",
+          "windows": "Tall ground-floor windows, 3 to 4 lights wide and two tiers high, in projecting stone bays",
+          "lighting": "Facade floodlights",
+          "furniture": "Benches and a stone plinth (photo)",
+          "colours": [
+            "#5f8f3a",
+            "#9a5a44",
+            "#d9c9a8"
+          ],
+          "notableFeatures": "The classic Kerckhoff postcard view",
+          "photoRefs": [
+            {
+              "commonsFile": "File:Kerckhoff Hall behind tree.JPG",
+              "licence": "CC BY-SA 3.0",
+              "author": "Polk540",
+              "whatItShows": "North facade from the lawn path: projecting window bays, tower porch, steps at the west"
+            }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    }
+  ],
+  "circulation": "Sourced: the building faces Bruin Walk across its lawn and Meyerhoff Park; event-goers use the Grand Salon and the patio together; the Transfer Student Center opens onto a hallway through a service window. Estimated, to be confirmed: (1) North entrance: from Bruin Walk (z ~ 3) cross the lawn to the triple-arch porch under the spired tower (OSM entrance (34.7, 36.4)). Enter a stone vestibule, then the main ground-floor corridor, which runs east-west behind the north facade. The Grand Salon and the Coffee House open off it, and the main stair goes up from near the tower. (2) Patio entrance: from the patio (most likely the west side toward Ackerman), go straight into the Coffee House and, by inference, toward the Grand Salon. (3) East entrance: OSM entrance (65.1, 52.1) on the east side, near the east notch of the footprint, into the east wing of offices. Upper floors: offices and lounges ring a double-loaded corridor. The Louise Kerckhoff Study Lounge and USAC offices (room 313) are on floor 3. The tower top is not public. The site falls to the west (steps go down at the west end in the photos), so a partial lower level on the west is possible but unverified.",
+  "signatureMoments": [
+    "The four-spired Tudor Gothic stone tower with its triple pointed-arch porch, seen across the lawn from Bruin Walk",
+    "Red-brown brick walls with cream cast-stone trim, carved pointed-arch doorways and tall mullioned leaded windows: the castle/Hollywood-'Harvard' look",
+    "Charles E. Young Grand Salon: tall leaded diamond-pane windows with painted roundels, gold drapes, dark oak panelling, Gothic wall lanterns and herringbone parquet",
+    "Kerckhoff Coffee House: busy since 1976, with dark timber ceiling beams, globe lamps and café tables, spilling onto the patio",
+    "Kerckhoff Patio, the film-famous outdoor terrace (Legally Blonde, Oppenheimer)",
+    "Louise Kerckhoff Study Lounge bay window with five stained-glass women's-college seals (use original placeholders and a plaque)",
+    "Student life: the Daily Bruin / student media wing, USAC offices, the Black Bruin Resource Center's mural wall (abstract placeholder) and the 'I (heart) Transfers' window"
+  ],
+  "unknowns": [
+    "No published floor plans, room dimensions or capacities. The ASUCLA site (www.asucla.ucla.edu) and maps.ucla.edu were blocked by the network proxy, so the Grand Salon capacity and size are estimates.",
+    "Which floor the Grand Salon is on and its ceiling type: no photo of its ceiling was found. Its window and wall treatment come from event photos.",
+    "Exact location of the Coffee House and the side of the building the patio is on. The present-day coffee-house interior was not verified; the only interior photo is archival (about the late 1970s).",
+    "Whether the 'State Rooms' exist, and their names and location: not mentioned in any source reached.",
+    "Art Gallery: only 'an art gallery' is confirmed. No name, location or photo.",
+    "Floor and layout of the Daily Bruin newsroom, the student media wing and the BBRC.",
+    "Whether there is a lower or basement level on the falling west side. OSM says 4 levels; room numbers 1xx and 3xx are confirmed, and '400' searches found nothing.",
+    "Interior stair design, main corridor finishes and any interior carved stone or wood beyond the oak panelling and lanterns seen in photos.",
+    "Where the leaded roundel windows' glass came from and what is on the roundels. In the game, show them as generic medallions.",
+    "Wikimedia Commons has no interior photographs of the building, and Wikidata lookups were rate-limited (HTTP 429) during this run.",
+    "The UCLA Magazine hero photo of Chancellor Frenk (frenk_grand_salon.jpg in the raw cache) shows an outdoor colonnade with carved capitals. It is not confirmed to be Kerckhoff and was not used.",
+    "Commons 'Southern Campus' yearbook PDFs (e.g. 1931, 1932) probably contain photos of the original 1931 interiors, but their pages were not examined (rate limits). This is a good lead for a future pass."
+  ]
+}
