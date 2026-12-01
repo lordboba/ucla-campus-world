@@ -284,6 +284,60 @@
     }
    ]
   },
+  "lawn_tile": {
+   "file": "lawn_tile.glb",
+   "form": "turf-tile",
+   "common": "Campus lawn tile (Kikuyu / Bermuda)",
+   "sizeMB": 1.13,
+   "tileSizeM": [
+    1.0,
+    1.0
+   ],
+   "origin": "tile centre, base at y=0; x east, z south",
+   "bladeHeightM": 0.075,
+   "tiling": "seamless edge to edge and under 90 deg rotations",
+   "lods": [
+    {
+     "lod": "near",
+     "node": "lawn_tile_near",
+     "tris": 1991,
+     "meanLinearAlbedo": [
+      0.1491,
+      0.2172,
+      0.0812
+     ],
+     "content": "opaque base + 12 alpha-test shells + 655 geometric blades (3 tris each)"
+    },
+    {
+     "lod": "mid",
+     "node": "lawn_tile_mid",
+     "tris": 14,
+     "meanLinearAlbedo": [
+      0.1203,
+      0.1745,
+      0.0662
+     ],
+     "content": "opaque base + 6 shells"
+    },
+    {
+     "lod": "far",
+     "node": "lawn_tile_far",
+     "tris": 2,
+     "meanLinearAlbedo": [
+      0.1426,
+      0.2074,
+      0.0786
+     ],
+     "content": "opaque base quad"
+    }
+   ],
+   "lodDistances": [
+    25,
+    70
+   ],
+   "materials": "one material per shell layer (alphaMode MASK, alphaCutoff = layer height fraction, single-sided, shared strand texture); base opaque; blades opaque double-sided with COLOR_0",
+   "tint": "multiply each cell by groundColour / meanLinearAlbedo[lod] (linear)"
+  },
   "lawn_warm_season": {
    "file": "lawn_warm_season.glb",
    "form": "turf",

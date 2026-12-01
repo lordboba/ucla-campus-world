@@ -267,13 +267,16 @@ def main():
 
     # lawn mask (1 m cells, same rectangle) for the grass-blade instances: low green ground we can
     # see, specks removed and small holes (sprinkler heads, shadows of signs) closed
-    lawn_m = ground & veg & (h < 0.5) & (ndvi > 0.12) & ~paths & ~roads
-    lawn_m = ndimage.binary_closing(ndimage.binary_opening(lawn_m, iterations=2), iterations=2)
+    # visible low green ground, plus ground under canopy the lidar says is plants (lawns run under
+    # the trees; leaving those out punched a hole round every tree), minus mapped paths under trees
+    lawn_m = (ground & veg & (h < 0.6) & (ndvi > 0.08)) | (canopy & under_veg & ~paths & ~roads)
+    lawn_m &= ~bldg
+    lawn_m = ndimage.binary_opening(ndimage.binary_closing(lawn_m, iterations=3), iterations=1)
     l1 = lawn_m[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2).mean(axis=(1, 3)) > 0.5
-    # RGB = the ground image's colour of the cell (the blades take it, so they blend in), A = lawn
-    col1 = out[:H // 2 * 2, :W // 2 * 2].reshape(H // 2, 2, W // 2, 2, 3).mean(axis=(1, 3))
-    rgba = np.concatenate([np.clip(col1, 0, 255) * l1[..., None], (l1 * 255)[..., None]], -1).astype(np.uint8)
-    Image.fromarray(rgba, 'RGBA').save(os.path.join(WORLD, 'ucla.lawn.webp'), lossless=True, method=6)
+    # soft coverage (grey 0..255, ~1 m blur): the game thresholds it smoothly, so lawn edges follow
+    # curves instead of 1 m steps, and grass height tapers towards the edge
+    soft = ndimage.gaussian_filter(l1.astype(np.float32), 1.0)
+    Image.fromarray(np.clip(soft * 255, 0, 255).astype(np.uint8), 'L').save(os.path.join(WORLD, 'ucla.lawn.webp'), lossless=True, method=6)
     gj = json.load(open(os.path.join(WORLD, 'ucla.ground.json')))
     gj['lawn'] = dict(file='ucla.lawn.webp', cell=2 * res, px=[W // 2, H // 2])
     json.dump(gj, open(os.path.join(WORLD, 'ucla.ground.json'), 'w'), indent=1)
