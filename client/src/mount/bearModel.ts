@@ -46,7 +46,7 @@ function getShared(): Shared {
     gold: new THREE.MeshStandardMaterial({ color: '#ffd100', roughness: 0.55, metalness: 0.2, side: THREE.DoubleSide }),
     bodies: {
       bronze: new THREE.MeshStandardMaterial({ color: '#8a5a32', roughness: 0.48, metalness: 0.45 }),
-      gold: new THREE.MeshStandardMaterial({ color: '#d9a93a', roughness: 0.32, metalness: 0.75 }),
+      gold: new THREE.MeshStandardMaterial({ color: '#ffc629', roughness: 0.3, metalness: 0.5, emissive: '#5a3c00', emissiveIntensity: 0.35 }),
     },
   };
   return shared;

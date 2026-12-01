@@ -104,12 +104,14 @@ export function register(ctx: AppContext): void {
     const onLine = !!tr && tr.active && tr.attached;
     const groundedFoot = tr && tr.active ? tr.grounded && !tr.attached : player.position.y - player.groundY < 0.2;
     const act = minigamesService(ctx)?.active() ?? null;
-    const sit = socialService(ctx)?.system.sit.phase;
+    const soc = socialService(ctx)?.system;
+    const sit = soc?.sit.phase;
+    const emoting = !!soc?.emote.active;
     return {
       outdoors: out,
       grounded: machine.active ? bs.grounded : groundedFoot,
       bus: player.forcedAnim === 'bus' || s.anim === 'bus' && !machine.active,
-      posed: !!sit && sit !== 'standing',
+      posed: (!!sit && sit !== 'standing') || emoting,
       minigame: !!act && !BEAR_OK_ACTIVITIES.has(act),
       grapple: (game.input.grappleHeld && game.input.enabled) || (!machine.active && onLine),
     };
@@ -128,25 +130,12 @@ export function register(ctx: AppContext): void {
           hopFrom.copy(player.position);
           break;
         case 'mounted': break;
-        case 'dismount-start': {
-          // hop off to the left of the bear (or the right when the left is blocked)
-          const yaw = bs.yaw, lx = -Math.cos(yaw), lz = Math.sin(yaw);
-          let best: [number, number, number] | null = null;
-          for (const side of [1, -1]) {
-            const p = { x: bs.x + lx * 1.15 * side, z: bs.z + lz * 1.15 * side };
-            const sc = exterior();
-            sc?.collider.resolveCircle(p, 0.4, bs.y);
-            const gy = world.probe(p.x, p.z, bs.y + 0.5);
-            if (Math.abs(gy - bs.y) < 0.8) { best = [p.x, gy, p.z]; break; }
-          }
-          hopOff = best ?? [bs.x, bs.groundY, bs.z];
-          break;
-        }
+        case 'dismount-start': hopSide = 0; hopOff = computeHopOff(); break;
         case 'dismounted': {
           stats.dismounts++;
           if (e.instant) stats.autoDismounts[e.reason] = (stats.autoDismounts[e.reason] ?? 0) + 1;
           finishDismount(e.instant);
-          if (e.instant && e.reason !== 'grapple' && e.reason !== 'indoors') toast(BLOCK_TEXT[e.reason as keyof typeof BLOCK_TEXT] ?? 'The bear trots off');
+          if (e.instant && e.reason !== 'grapple' && e.reason !== 'indoors' && e.reason !== 'teleport' && e.reason !== 'posed') toast(BLOCK_TEXT[e.reason as keyof typeof BLOCK_TEXT] ?? 'The bear trots off');
           break;
         }
         case 'queued': toast('The bear is on its way — it meets you where you land', 2200); break;
@@ -155,8 +144,25 @@ export function register(ctx: AppContext): void {
       }
     }
   };
+  /**
+   * Hop-off point beside the bear's CURRENT pose (the bear brakes during the dismount, so this is recomputed every
+   * frame and at the end: no snap back): left of the bear, or the right when the left is blocked; the side is kept.
+   */
+  let hopSide = 0;
+  const computeHopOff = (): [number, number, number] => {
+    const yaw = bs.yaw, lx = -Math.cos(yaw), lz = Math.sin(yaw);
+    const sides = hopSide ? [hopSide] : [1, -1];
+    for (const side of sides) {
+      const p = { x: bs.x + lx * 1.15 * side, z: bs.z + lz * 1.15 * side };
+      exterior()?.collider.resolveCircle(p, 0.4, bs.y);
+      const gy = world.probe(p.x, p.z, bs.y + 0.5);
+      if (hopSide || Math.abs(gy - bs.y) < 0.8) { hopSide = side; return [p.x, Math.abs(gy - bs.y) < 0.8 ? gy : bs.groundY, p.z]; }
+    }
+    return [bs.x, bs.groundY, bs.z];
+  };
   const finishDismount = (instant: boolean): void => {
     s.m = undefined;
+    if (!instant && started) hopOff = computeHopOff();
     if (!instant && hopOff && exterior()) {
       player.position.set(hopOff[0], hopOff[1], hopOff[2]);
       player.groundY = hopOff[1];
@@ -205,6 +211,7 @@ export function register(ctx: AppContext): void {
   const mover: PlayerMover = {
     ready: () => (machine.active ? !!exterior() : inner?.ready() ?? false),
     teleport(x, y, z, yaw) {
+      if (machine.phase === 'dismounting') onMachine(machine.drop('teleport')); // keep the teleport, skip the hop
       if (machine.active) placeMount(bs, x, y, z, yaw);
       inner?.teleport(x, y, z, yaw);
     },
@@ -235,6 +242,7 @@ export function register(ctx: AppContext): void {
       inp.jump = free && intent.jump && !jumpWas; jumpWas = intent.jump;
       inp.dash = free && dashQueued; dashQueued = false;
       if (free) applyTestInput();
+      else { bs.dashT = 0; bs.speed = Math.max(0, bs.speed - 45 * dt); } // getting off: the bear pulls up hard
       stepMount(bs, inp, dt, world, onMount);
       p.set(bs.x, bs.y, bs.z); ctl.yaw = bs.yaw; ctl.groundY = bs.groundY;
       const hs = bs.groundSpeed;
@@ -370,7 +378,7 @@ export function register(ctx: AppContext): void {
       const seatX = v3.x, seatY = v3.y - RIDER_HIP, seatZ = v3.z;
       const u = ease(b);
       let fromX = hopFrom.x, fromY = hopFrom.y, fromZ = hopFrom.z;
-      if (machine.phase === 'dismounting' && hopOff) { fromX = hopOff[0]; fromY = hopOff[1]; fromZ = hopOff[2]; }
+      if (machine.phase === 'dismounting') { hopOff = computeHopOff(); fromX = hopOff[0]; fromY = hopOff[1]; fromZ = hopOff[2]; }
       const arc = Math.sin(Math.PI * u) * 0.55 * (u < 1 ? 1 : 0);
       av.position.set(fromX + (seatX - fromX) * u, fromY + (seatY - fromY) * u + arc, fromZ + (seatZ - fromZ) * u);
       av.rotation.y = bs.yaw;
@@ -466,7 +474,7 @@ export function register(ctx: AppContext): void {
     css.textContent = '.mount-touch{position:absolute;right:164px;bottom:60px;display:flex;flex-direction:column-reverse;gap:10px}'
       + '.mount-touch button{width:60px;height:60px;border-radius:50%;border:2px solid rgba(255,209,0,0.7);background:rgba(15,28,44,0.55);color:#ffd100;font-weight:800;font-size:12px;touch-action:none}'
       + '.mount-touch button.on{background:rgba(255,209,0,0.85);color:#0f1c2c}.mount-touch button.cd{opacity:0.45}'
-      + '@media (max-height:460px){.mount-touch{right:auto;left:160px;bottom:40px}}';
+      + '@media (max-height:460px){.mount-touch{right:262px;bottom:30px}}';
     document.head.appendChild(css);
     touchBox = document.createElement('div'); touchBox.className = 'mount-touch';
     bearBtn = document.createElement('button'); bearBtn.type = 'button'; bearBtn.id = 'touch-bear'; bearBtn.textContent = 'Bear'; bearBtn.setAttribute('aria-label', 'Ride the bear / get off');

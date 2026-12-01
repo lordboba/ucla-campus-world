@@ -94,7 +94,19 @@ const ROUTE = [[-71, 3], [30, 3], [34, -8], [33, -66], [35, -122], [44, -132], [
       const dashed = await waitFor(async () => { const s = await M(p); return s.dashing && s.speed > 21; }, 4000);
       check('F dashes (speed > 21 m/s) and starts the cooldown', dashed && (await M(p)).dashCd > 0, await M(p));
       await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft');
+      // get off at a gallop: the hop lands beside where the bear pulls up, never snaps back (review finding)
+      await waitFor(async () => (await M(p)).speed > 15, 6000);
+      const at = await M(p);
+      await p.keyboard.up('KeyW'); await key(p, 'KeyC');
+      await waitFor(async () => (await M(p)).phase === 'off', 5000);
+      const end = await M(p), me = (await p.evaluate(() => window.__game.getState().position));
+      const ahead = (me.x - at.x) * -Math.sin(at.yaw) + (me.z - at.z) * -Math.cos(at.yaw);
+      check('getting off at speed: player beside the stopped bear, no snap back', Math.hypot(me.x - end.x, me.z - end.z) < 1.8 && ahead > -0.5, { at: [at.x, at.z], bear: [end.x, end.z], me });
+      await key(p, 'KeyC'); await waitFor(async () => (await M(p)).phase === 'riding', 6000);
+      await p.keyboard.down('KeyW'); await p.keyboard.down('ShiftLeft');
+      await waitFor(async () => (await M(p)).speed > 12, 6000);
       // hard brake: pull back
+      await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft');
       await key(p, 'KeyS', 500);
       const st = await S(p);
       check('gallop speed is clearly faster than the on-foot sprint (10.5 m/s)', gal.speed > 15, { gallop: gal.speed });
