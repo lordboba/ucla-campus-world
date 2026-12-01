@@ -1,0 +1,26 @@
+{
+ "sources": [
+  {"url": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering", "title": "UCLA Samueli School of Engineering (Wikipedia)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:Eng._IV.JPG", "title": "Eng. IV.JPG (Commons)"},
+  {"url": "https://commons.wikimedia.org/wiki/File:Samueli_UCLA.jpg", "title": "Samueli UCLA.jpg (Commons)"},
+  {"url": "data/procgen/overrides/engineering_iv.json", "title": "other contributor's Street View notes (second-hand, N/E faces)"},
+  {"url": "data/procgen/massing/engineering_iv.json", "title": "lidar massing summary"}
+ ],
+ "facts": [
+  {"claim": "The school is housed in Boelter Hall, Engineering IV and Engineering V (plus Engineering VI)", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Samueli_School_of_Engineering"},
+  {"claim": "The brick podium on the west front carries the name 'Henry Samueli School of Engineering and Applied Science'", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Samueli_UCLA.jpg"}
+ ],
+ "architect": "not verified",
+ "year": "not verified (late 1980s / early 1990s style)",
+ "floors": "podium + 5 terraced storeys on the west; ~8 storeys on the service faces",
+ "height": "main roof 31.2 m, towers 34.3-37 m (lidar); OSM 38.1 m",
+ "materials": ["red brick with pale banding (towers, podium)", "white precast/stucco spandrels and planters", "dark ribbon glazing", "beige concrete with salmon floor bands (service faces)"],
+ "colours": ["red brick", "white", "dark glass", "beige/salmon"],
+ "defining_features": ["west front stepping back floor by floor in white terraces with continuous planter boxes", "red brick podium wall with the school name", "tall plain brick towers (NW wing, south stair)", "white NW-wing south face with ribbon windows"],
+ "photoRefs": [
+  {"file": "data/raw/arch/engineering_iv/e4a.jpg", "licence": "Public domain", "author": "Srivas4101", "whatItShows": "west front head-on from the road by Parking 9"},
+  {"file": "data/raw/arch/engineering_v/samueli.jpg", "licence": "CC BY-SA 3.0", "author": "Minnaert", "whatItShows": "west front from the north-west: podium with lettering, terraces with planters, NW brick tower, white south face of the NW wing (filed under engineering_v by mistake of download dir; it shows Engineering IV)"}
+ ],
+ "placement": {"blender_xy": [5.4, -243.1], "game_xz": [5.4, 243.1]},
+ "confidence": "fair (west front good; N/E second-hand; S unseen)"
+}

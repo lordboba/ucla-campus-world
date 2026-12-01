@@ -55,3 +55,4 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done r3 | 5197 | 0.24 | re-export: open plinth at loggias/entries, deep entries |
 | Cornell Hall | anderson_cornell_hall | way/184488678 | done r3 | 5110 | 0.24 | re-export: open plinth at loggias/entries, deep entries |
 | Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done r2 | 5000 | 0.20 | re-export: open plinth at loggias/entries, deep entries |
+| Engineering IV | engineering_iv | way/422260003 | done | 8482 | 0.35 | 2 photos (W front); terraced planter front + brick towers; N/E second-hand; 2 rounds; supersedes procgen overrides/engineering_iv |
