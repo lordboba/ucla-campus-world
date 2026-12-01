@@ -104,9 +104,10 @@ export class Avatar {
 
     this.legL.root.rotation.x = sw * legAmp + sit * 1.45;
     this.legR.root.rotation.x = -sw * legAmp + sit * 1.45;
-    // knees bend while the leg swings back/through
-    this.legL.joint.rotation.x = -Math.max(0, -cw) * (0.9 + 0.7 * run) * b - sit * 1.5;
-    this.legR.joint.rotation.x = -Math.max(0, cw) * (0.9 + 0.7 * run) * b - sit * 1.5;
+    // knees bend while the leg swings forward (in the air) and stay straight while it pushes
+    // back (planted); leg L's angle is sin(phase), so it swings forward while cos(phase) > 0
+    this.legL.joint.rotation.x = -Math.max(0, cw) * (0.9 + 0.7 * run) * b - sit * 1.5;
+    this.legR.joint.rotation.x = -Math.max(0, -cw) * (0.9 + 0.7 * run) * b - sit * 1.5;
     this.armL.root.rotation.x = -sw * armAmp + sit * 0.5;
     this.armR.root.rotation.x = sw * armAmp + sit * 0.5;
     const elbow = (0.15 + 1.1 * run) * b + 0.08 + sit * 0.6;
