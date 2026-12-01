@@ -62,3 +62,13 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Engineering V | engineering_v | way/422876660 | done | 5061 | 0.21 | 1 photo (S entry: louvre screen between brick piers); brick wings estimated; lidar 22.8/19.0 + SW deck; 2 rounds; no procgen override (params/engineering_v only) |
 | Moore Hall | moore_hall | way/422876599 | done | 14048 | 0.58 | Romanesque kit (no mullions, corbel table as texture for budget); placement verified vs Wikidata |
 | Boelter Hall | boelter_hall | relation/6287582 | done | 8537 | 0.36 | 3 photos (E court front x2, entrance); ring of wings round open courtyard (lidar); E court level +12 m; W balcony frame second-hand; 2 rounds; supersedes procgen overrides/boelter_hall |
+| Gold Hall | anderson_gold_hall | way/184446757 | done (critic round) | 2869 | 0.18 | stepped massing, striped plinth, sparse windows, circular arc, paired columns, 9 m pyramid |
+| Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done (critic round) | 2908 | 0.19 | stepped massing, striped plinth, sparse windows, circular arc, paired columns, 9 m pyramid |
+| Cornell Hall | anderson_cornell_hall | way/184488678 | done (critic round) | 2935 | 0.18 | sparse windows, striped plinth, circular arc, paired columns, 9 m pyramid; east tab dropped |
+| Collins Executive Education Center | anderson_collins_executive_education_center | way/422876536 | done (critic round) | 1916 | 0.12 | 3-storey drum + rectangular block behind + glazed slot |
+| Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done (critic round) | 1864 | 0.12 | sparse windows, striped plinth |
+| Rosenfeld Library | anderson_rosenfeld_library | way/854806689 | done (critic round) | 1464 | 0.10 | sparse windows, striped plinth |
+| Korn Convocation Hall (part) | anderson_korn_convocation_hall | way/1152240365 | done (critic round) | 559 | 0.06 | sparse windows |
+| Gold-Entrepreneurs bridge (part) | anderson_gold_entrepreneurs_bridge | way/1152741100 | done (critic round) | 198 | 0.05 | stone coping |
+| Cornell-Entrepreneurs bridge (part) | anderson_cornell_entrepreneurs_bridge | way/1152240367 | done (critic round) | 198 | 0.05 | stone coping |
+| Marion Anderson Hall (part) | anderson_marion_anderson_hall | way/1067733260 | done (critic round) | 5130 | 0.19 | re-export (dense windows kept: 2018 building) |

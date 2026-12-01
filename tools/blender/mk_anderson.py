@@ -3,13 +3,15 @@
 built from these helpers so the halls read as one complex.
 
 What the complex is made of (Commons photos, see data/arch/anderson_*/refs/notes.json):
-  * rose-red brick walls striped with buff cast-stone bands: a deep band at every floor line and a
-    thin one at window-head level; a buff stone plinth striped with thin brick courses;
-  * small square punched windows (multi-pane, light frames) in a regular grid, set in the brick
-    between the bands; taller paired windows on the outer fronts;
-  * a top storey of continuous clerestory windows under a thin projecting grey-green metal roof
-    whose low-pitched skirt runs up to a flat roof well (lidar: 2 m strips rising ~20 -> ~22 m);
-  * small brick pyramids (hipped brick roofs ~6 m square) on the courtyard corners of the tall halls;
+  * mostly blank rose-red brick walls striped with wide buff cast-stone bands: a deep band at every
+    floor line and a thin one at window-head level; a 4 m plinth of alternating buff stone and brick
+    stripes (~0.45 m stone at 0.7 m pitch);
+  * few windows: isolated small square windows or groups of two at wide spacing on about half the
+    storeys of the outer fronts; on the courtyard arcs one row of small squares under the clerestory;
+  * stepped massing on Gold and Entrepreneurs (podium, middle block, set-back top storey);
+  * a top storey of continuous clerestory windows under a thin, near-flat grey-green metal
+    cantilever (skirt 3 m deep rising 1 m to the roof well);
+  * brick pyramids (~9 m square, 4.5 m tall) right behind the courtyard crest of the tall halls;
   * on the round central courtyard: concave curved walls standing on a ground-storey loggia of round
     brick columns (stone bases and capitals) under a stone lintel carrying the hall's name;
   * enclosed brick bridges over the walkways (Gold-Entrepreneurs over the south stairs,
