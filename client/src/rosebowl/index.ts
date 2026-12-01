@@ -2,10 +2,16 @@
 // modelled bowl (rosebowl/build.ts), adds its walls to the exterior scene's CollisionGrid and
 // gives the scene a height field (GameScene.groundAt) so the stands are walkable.
 //
-// Terrain: the bowl is modelled on a level base (field at local y 0). flattenStadiumPad() levels the
+// Terrain: the PROCEDURAL bowl is modelled on a level base (field at local y 0). flattenStadiumPad() levels the
 // zone's real heightfield under the stadium (plus an apron) to one pad height and blends back into the
 // real ground over ~30 m, so no terrain pokes through the field or the stands; the model, its collision
 // walls and its height field are then lifted by that pad height (InstalledStadium.baseY).
+//
+// The stadium MODEL (world/landmarks: rose_bowl.glb; the normal case) is seated by glb.ts seatStadiumModel: the pad
+// is level under everything the model draws at its ground (apron ring out to the fence, south plaza — geometry.ts),
+// the bowl is sunk to just under the field. Its collision is the manifest's boxes as corrected by collision.ts
+// (walls along their real lines, the fence, the pavilion). The procedural bowl is the fallback when the manifest or
+// the terrain could not be loaded.
 //
 // Entry point:  registerRoseBowl(game)  — call once after `new Game(canvas)` (before the
 // rosebowl zone is first loaded). It needs no changes in core/world files: it listens for
@@ -18,13 +24,15 @@ import { ExteriorScene, exteriorSceneId, type ExteriorOptions } from '../world/e
 import { buildStadium, type StadiumMeshes } from './build.ts';
 import { StadiumModel, prepareStadiumZone, type PreparedZone } from './model.ts';
 import { terrainFromUsgs } from '../world/zoneTerrain.ts';
-import { flattenStadiumPad, sinkBowl } from './pad.ts';
+import { flattenStadiumPad } from './pad.ts';
+import { seatStadiumModel } from './glb.ts';
 import { landmarkById, type Landmark } from '../world/landmarks.ts';
 import * as THREE from 'three';
 
 export * from './model.ts';
 export { buildStadium } from './build.ts';
 export * from './pad.ts';
+export * from './glb.ts';
 
 export interface InstalledStadium {
   model: StadiumModel;
@@ -43,43 +51,6 @@ export interface InstalledStadium {
   /** Set when the stadium is the exterior layer's model (world/landmarks: rose_bowl.glb), not the procedural bowl. */
   landmark?: Landmark;
 }
-
-/**
- * The bowl frame over the stadium MODEL: same ellipse family (t = 0 the inner ring / row 1, t = 1 the outer facade;
- * 192 segments, 24 sections of 8), heights from the model's walkable ramps. describe() takes y relative to the field.
- */
-export class GlbStadiumModel extends StadiumModel {
-  private top: number | null = null;
-  /** rel(x, z): walkable height of the model relative to the field, or null off its ramps. */
-  constructor(f: StadiumModel['f'], private rel: (x: number, z: number) => number | null) { super(f); }
-
-  /** Height of the top row above the field: read once along a few radial lines. */
-  private topHeight(): number {
-    if (this.top !== null) return this.top;
-    let top = 1;
-    for (const seg of [2, 50, 98, 146]) {
-      const phi = StadiumModel.centrePhi(seg);
-      for (let t = 0; t < 1; t += 0.004) { const p = this.point(t, phi), h = this.rel(p[0], p[1]); if (h !== null && h > top) top = h; }
-    }
-    return this.top = top;
-  }
-
-  override describe(x: number, z: number, y = 0): string | null {
-    const { t, phi } = this.param(x, z);
-    if (t >= 1) return null;
-    const h = this.rel(x, z);
-    if (t < 0 || (h !== null && h < 0.3 && y < 1)) return 'On the field';
-    // under the stands (a gate corridor at grade) or between ramps
-    if (h === null || y < h - 2.5) return 'Concourse';
-    // the real bowl has 77 rows from the field wall to the rim: an even rise is close enough for a seat number
-    const row = Math.min(GLB_ROWS, Math.max(1, 1 + Math.floor((h / this.topHeight()) * GLB_ROWS)));
-    return `Section ${Math.floor(StadiumModel.segmentOf(phi) / 8) + 1} · Row ${row}`;
-  }
-}
-
-const GLB_ROWS = 77;
-/** How far the model's bowl is sunk: nodes inside this t go to just under the field (see pad.ts sinkBowl). */
-const SINK_T = 0.62;
 
 /**
  * Add the bowl to an exterior scene that was built from `prepared.zone` (stadium stripped).
@@ -119,31 +90,19 @@ export function registerRoseBowl(game: Game, opts: { exterior?: ExteriorOptions;
       // ramps), the ground is levelled round it and sunk inside the bowl. The procedural bowl below is only what
       // stands when that manifest could not be loaded.
       const lm = prepared ? landmarkById(prepared.stadium.id) : undefined;
-      if (prepared && lm) {
-        const stadium = prepared.stadium, frame = prepared.frame;
-        // the model's own heights: y = 0 at the stadium's ground, the field below it
-        const fieldRel = lm.groundAt(frame.cx, frame.cz) ?? -8.4;
-        const rel = (x: number, z: number): number | null => { const h = lm.groundAt(x, z); return h === null ? null : h - fieldRel; };
-        const model = new GlbStadiumModel(frame, rel);
-        const sceneZone: Zone = { ...prepared.zone, buildings: [...prepared.zone.buildings, { ...stadium, entrances: [] }] };
-        let groundY: number | null = null;
-        if (o.usgs && !o.usgs.flat) {
-          const pad = flattenStadiumPad(o.usgs, model);
-          const sunk = sinkBowl(pad.terrain, model, pad.baseY + fieldRel - 0.25, SINK_T);
-          o.terrain = terrainFromUsgs(sunk, sceneZone, pad.affects); o.usgs = sunk;
-          groundY = pad.baseY;
-          // the model stands on the pad, not on whatever is measured under its (now sunk) footprint
-          (o.terrain as unknown as { bases: Record<string, number> }).bases[stadium.id] = Math.round(pad.baseY * 100) / 100;
-        }
+      const seated = prepared && lm ? seatStadiumModel(o.usgs, prepared, lm) : null;
+      if (prepared && lm && !seated) console.warn('[rosebowl] no terrain to sink the bowl into: using the procedural stadium instead of the model');
+      if (prepared && lm && seated) {
+        const stadium = prepared.stadium, { model, fieldRel, groundY: g } = seated;
+        o.terrain = seated.terrain; o.usgs = seated.usgs;
         const enterable = o.isEnterable;
         o.isEnterable = (b) => b.id !== stadium.id && (enterable ? enterable(b) : !!(b.name || b.code)); // walked into, not "entered"
-        const scene = new ExteriorScene(sceneZone, game.bus, game.state, game.interactions, o);
-        const g = groundY ?? scene.buildingBaseY(stadium);
+        const scene = new ExteriorScene(seated.zone, game.bus, game.state, game.interactions, o);
         // the whole playing field is walkable at field level, whatever the ramps and the ground grid cover of it
         scene.baseSurface = (x, z) => (model.param(x, z).t < 0 ? g + fieldRel : undefined);
         const empty = new THREE.Group();
         handle.stadium = {
-          model, scene, name: stadium.name ?? 'Rose Bowl Stadium', wallCount: lm.solids.length, baseY: g + fieldRel, groundY: g, landmark: lm,
+          model, scene, name: stadium.name ?? 'Rose Bowl Stadium', wallCount: lm.solids.length - (lm.replacedSolids?.size ?? 0) + (lm.walls?.length ?? 0), baseY: g + fieldRel, groundY: g, landmark: lm,
           meshes: { group: empty, triangles: 0, setLabelVisible: () => {}, dispose: () => {} } as unknown as StadiumMeshes,
           surfaceAt: (x, z) => { const h = lm.groundAt(x, z); return h !== null ? g + h : model.param(x, z).t < 0 ? g + fieldRel : undefined; },
         };
