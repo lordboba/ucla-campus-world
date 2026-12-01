@@ -49,12 +49,16 @@ const BOELTER = 'relation/6287582';
   await sleep(1200);
   const remotePos = (p) => p.evaluate(() => { const g = window.__game.game.remotes.group.children[0]; return g ? { x: g.position.x, y: g.position.y, z: g.position.z, visible: g.visible } : null; });
   const b0 = (await state(b)).position;
-  await b.bringToFront(); await b.keyboard.down('KeyW'); await sleep(2500); await b.keyboard.up('KeyW'); await sleep(1200);
+  await b.bringToFront(); await b.keyboard.down('KeyW'); await sleep(2500); await b.keyboard.up('KeyW');
+  // Poll instead of a fixed sleep: on a slow page (~1 fps) the remote avatar lags well over a second.
+  const near = async (viewer, mover) => { const r = await remotePos(viewer), m = (await state(mover)).position; return !!r && Math.hypot(r.x - m.x, r.z - m.z) < 1.5; };
+  await waitFor(() => near(a, b), 15000);
   const b1 = (await state(b)).position, r1 = await remotePos(a);
   check('B walked with W', Math.hypot(b1.x - b0.x, b1.z - b0.z) > 1, [b0, b1]);
   check('A sees B move', !!r1 && Math.hypot(r1.x - b1.x, r1.z - b1.z) < 1.5, [r1, b1]);
   const a0 = (await state(a)).position;
-  await a.bringToFront(); await a.keyboard.down('KeyD'); await sleep(1500); await a.keyboard.up('KeyD'); await sleep(1200);
+  await a.bringToFront(); await a.keyboard.down('KeyD'); await sleep(1500); await a.keyboard.up('KeyD');
+  await waitFor(() => near(b, a), 15000);
   const a1 = (await state(a)).position, ra = await remotePos(b);
   check('B sees A move', Math.hypot(a1.x - a0.x, a1.z - a0.z) > 1 && !!ra && Math.hypot(ra.x - a1.x, ra.z - a1.z) < 1.5, [a0, a1, ra]);
   await b.bringToFront(); await b.keyboard.press('Enter'); await sleep(200); await b.keyboard.type('hi alice'); await b.keyboard.press('Enter');
