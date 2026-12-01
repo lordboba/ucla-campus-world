@@ -407,12 +407,30 @@ export interface PassageFile {
   onStructure: string[];       // OSM bridge ways lying on an underpass deck (layer > 0): not to be rebuilt at street level by the POI layer
 }
 
+// ---------------- street furniture (world/street-furniture.json) ----------------
+// Traffic control from OSM, built by tools/src/traffic.ts: signalised intersections (clusters of highway=traffic_signals
+// nodes with the road approaches meeting there), crossings (highway=crossing nodes with their road's direction), stop
+// and give-way signs. Bearings are unit vectors in zone x/z. Tags are kept verbatim; the client (client/src/traffic)
+// places poles / heads / stripes / signs and runs the deterministic signal cycle.
+export interface SignalApproach { dir: XZ; roadWidth: number; roadId: string; name?: string; inbound: boolean } // dir: from the centre outwards along the road; inbound: vehicles can drive towards the centre
+export interface SignalIntersection { id: string; zone: ZoneId; center: XZ; nodes: string[]; approaches: SignalApproach[] }
+export interface StreetCrossing { id: string; zone: ZoneId; pos: XZ; roadDir: XZ; roadWidth: number; roadId: string; tags: Record<string, string>; intersectionId?: string }
+export interface StreetSign { id: string; zone: ZoneId; kind: 'stop' | 'give_way'; pos: XZ; faces: XZ[]; roadWidth: number; tags: Record<string, string> } // faces: directions the sign face looks (towards the drivers it addresses)
+export interface StreetFurnitureFile {
+  generatedAt: string;
+  attribution: string;
+  coverage: Record<string, Record<string, number>>; // per zone: counts of the OSM tags
+  intersections: SignalIntersection[];
+  crossings: StreetCrossing[];
+  signs: StreetSign[];
+}
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json, world/jrs.json (Zone),
 // world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
 // world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,
 // world/terrain-ucla.json, world/terrain-rosebowl.json, world/terrain-jrs.json (TerrainFile) + the .bin height grids they name,
 // world/stairs.json (StairFile, tools/src/stairs.ts), world/courtyards.json (CourtyardFile, tools/src/courtyards.ts),
-// world/passages.json (PassageFile, tools/src/passages.ts),
+// world/passages.json (PassageFile, tools/src/passages.ts), world/street-furniture.json (StreetFurnitureFile, tools/src/traffic.ts),
 // world/jrs-site.json (home plate + field orientation of Jackie Robinson Stadium, written by tools/src/jrs-site.ts)
 
 import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';

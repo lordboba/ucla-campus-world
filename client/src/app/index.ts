@@ -24,6 +24,7 @@ import { register as pois } from './features/pois.ts';
 import { register as stairs } from './features/stairs.ts';
 import { register as courtyards } from './features/courtyards.ts';
 import { register as passages } from './features/passages.ts';
+import { register as traffic } from './features/traffic.ts';
 import { register as softBounds } from './features/softBounds.ts';
 import { register as stadiumReturn } from './features/stadiumReturn.ts';
 import { register as quests } from './features/quests.ts';
@@ -46,7 +47,8 @@ const FEATURES: Feature[] = [
   { name: 'stairs', register: stairs },           // OSM stairways through one stair abstraction (railings from OSM tags); before pois, which then skips its own stair corridors
   { name: 'passages', register: passages },       // portal frames + lights of the passages the loader cut open (world/passages.json)
   { name: 'courtyards', register: courtyards },   // courtyard ground treatment, plants, passages (the loader already cut / opened them)
-  { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
+  { name: 'pois', register: pois },
+  { name: 'traffic', register: traffic },         // traffic signals / pedestrian signals / crosswalk paint / stop signs (world/street-furniture.json)               // street furniture, stairs / bridges / walls, name signs, Places directory
   { name: 'softBounds', register: softBounds },
   { name: 'stadiumReturn', register: stadiumReturn }, // Rose Bowl / Jackie Robinson Stadium: return beacons, "Back to campus" in the menu and on the map
   // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)

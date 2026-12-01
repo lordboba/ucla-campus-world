@@ -18,7 +18,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   await page.evaluate(() => window.__game.start('Shots', '#2774ae'));
   await page.evaluate((q) => window.__game.setQuality && window.__game.setQuality(q), quality);
   await sleep(3000);
-  await page.evaluate(() => window.__game.setSkyForTest({ time: 'noon', weather: 'clear' }));
+  await page.evaluate((t) => window.__game.setSkyForTest({ time: t, weather: 'clear' }), process.env.SKY || 'noon');
   console.log('stats', JSON.stringify(await page.evaluate(() => window.__game.stairStats && window.__game.stairStats())));
   for (const v of views) {
     const info = await page.evaluate((v) => {

@@ -16,8 +16,9 @@
     "stairs": "tsx src/stairs.ts",
     "courtyards": "tsx src/courtyards.ts",
     "passages": "tsx src/passages.ts",
+    "traffic": "tsx src/traffic.ts",
     "jrs-site": "tsx src/jrs-site.ts",
-    "build:all": "npm run osm && npm run jrs-site && npm run classrooms && npm run pois && npm run tunnels && npm run terrain && npm run dorms && npm run facts && npm run stairs && npm run courtyards && npm run passages",
+    "build:all": "npm run osm && npm run jrs-site && npm run classrooms && npm run pois && npm run tunnels && npm run terrain && npm run dorms && npm run facts && npm run stairs && npm run courtyards && npm run passages && npm run traffic",
     "test": "tsx --test src/*.test.ts"
   },
   "dependencies": {
