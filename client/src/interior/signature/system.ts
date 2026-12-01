@@ -82,7 +82,11 @@ export class SignatureSupport {
       p.avatarHideDist = SIG_AVATAR_HIDE;
     }
     if (host.state.indoorNote !== SIGNATURE_HUD_NOTE) host.state.indoorNote = SIGNATURE_HUD_NOTE;
-    p.groundY = cur.groundAt(p.position.x, p.position.z);
+    const g = cur.groundAt(p.position.x, p.position.z);
+    p.groundY = g;
+    // a step up (riser, seating tier, stage edge): stand on it in the same frame instead of one frame later, so the
+    // feet are never drawn (or sent to the server) inside the floor at low frame rates
+    if (p.position.y < g) { p.position.y = g; p.avatar.group.position.y = g; host.state.pos[1] = g; }
   }
 
   private stopWalking(): void {
