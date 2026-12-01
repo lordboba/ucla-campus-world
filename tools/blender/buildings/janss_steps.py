@@ -77,7 +77,8 @@ for kind, x0, x1, z0, z1, nsteps in SEGS:
         geom.box(G, x0, x1, Y0, Y1, zb, z0, 'brick', top=False)   # body under the first riser
         print('flight %.1f..%.1f: %d steps, riser %.3f, tread %.3f' % (x0, x1, n, (z1 - z0) / n, (x1 - x0) / n))
     else:
-        G.oface([(x0, Y0, z0 + 0.02), (x1, Y0, z1 + 0.02), (x1, Y1, z1 + 0.02), (x0, Y1, z0 + 0.02)], 'paving', (0, 0, 1))
+        G.oface([(x0, Y0, z0 + 0.02), (x1, Y0, z1 + 0.02), (x1, Y1, z1 + 0.02), (x0, Y1, z0 + 0.02)],
+                'bricktread' if x0 >= 104.0 else 'paving', (0, 0, 1))
         sloped_block(x0, x1, Y0, Y1, z0, z1, zb, 'brick')
         b.ramp(x0, x1, Y0, Y1, 'x', x0, z0, x1, z1)
     # cast-stone cheek walls, following the nosing line, coped
@@ -114,6 +115,16 @@ sk.lathe(G, FX, YC, [(0.11, ZT + 0.35), (0.05, ZT + 19.0), (0.0, ZT + 19.05)], '
 sk.lathe(G, FX, YC, [(0.0, ZT + 19.05), (0.09, ZT + 19.12), (0.0, ZT + 19.22)], 'bronze_light', seg=8)
 geom.box(G, FX - 0.02, FX + 0.02, YC, YC + 1.9, ZT + 17.6, ZT + 18.95, 'steel_red')   # flag (simplified)
 b.solid(FX - 0.55, FX + 0.55, YC - 0.55, YC + 0.55, ZT + 3.0)
+
+# --- low cast-stone wall along the foot of the hill, either side of the first flight (Wilson Plaza edge)
+for ya, yb in ((100.0, Y0 - WALL), (Y1 + WALL, 164.0)):
+    n = int((yb - ya) / 3)
+    for k in range(n):
+        a, c = ya + (yb - ya) * k / n, ya + (yb - ya) * (k + 1) / n
+        z = min(sk.terrain_h(42.4, a), sk.terrain_h(42.4, c))
+        geom.box(G, 42.0, 42.6, a, c, z - 0.4, z + 0.55, 'caststone')
+        geom.box(G, 41.95, 42.65, a, c, z + 0.55, z + 0.63, 'caststone', bottom=True)
+    b.solid(42.0, 42.6, ya, yb, 4.25 + 0.63)
 
 # --- lamps along both lawns ----------------------------------------------------------------------
 for x in (46.0, 58.0, 70.0, 82.0, 94.0, 104.0):
