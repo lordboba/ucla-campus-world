@@ -18,7 +18,7 @@ type ZoneFile = { busStops?: { pos: [number, number] }[]; buildings?: (Importanc
  * (exactly what the client offers a door + interior for) and the relocation rules refuse an interior entry into a
  * building that has none; without it (the other world files are missing) entries are not checked.
  */
-export function anchorsOfZone(zone: ZoneFile, importance?: ImportanceCtx | null): ZoneAnchors {
+export function anchorsOfZone(zone: ZoneFile, importance?: ImportanceCtx | null, courtDoors: CourtDoor[] = []): ZoneAnchors {
   const buildings = new Map<string, { entrances: XZ[]; bbox: [number, number, number, number]; enterable?: boolean }>();
   for (const b of zone.buildings ?? []) {
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
@@ -26,7 +26,30 @@ export function anchorsOfZone(zone: ZoneFile, importance?: ImportanceCtx | null)
     if (!Number.isFinite(x0)) continue;
     buildings.set(b.id, { entrances: (b.entrances ?? []).map((e) => [e[0], e[1]] as const), bbox: [x0, x1, z0, z1], ...(importance ? { enterable: buildingImportance(b, importance).enterable } : {}) });
   }
+  // Court doors (courtyards.json): the client appends them to Building.entrances at load (client/src/courtyards/
+  // apply.ts), so a player may enter or leave a building at one - some are far from every mapped entrance.
+  for (const d of courtDoors) {
+    const b = buildings.get(d.buildingId);
+    if (b && !b.entrances.some((e) => Math.hypot(e[0] - d.pos[0], e[1] - d.pos[1]) < 0.5)) b.entrances.push([d.pos[0], d.pos[1]] as const);
+  }
   return { stops: (zone.busStops ?? []).map((s) => [s.pos[0], s.pos[1]] as const), buildings };
+}
+
+export interface CourtDoor { buildingId: string; pos: [number, number] }
+
+/** The court doors of `zone` in `<dir>/courtyards.json`; none when the file is missing or malformed. */
+export function loadCourtDoors(dir: string, zone: ZoneId): CourtDoor[] {
+  try {
+    const file = JSON.parse(readFileSync(path.join(dir, 'courtyards.json'), 'utf8'));
+    const out: CourtDoor[] = [];
+    for (const c of Array.isArray(file?.courtyards) ? file.courtyards : []) {
+      if (c?.zone !== zone || !Array.isArray(c.doors)) continue;
+      for (const d of c.doors) {
+        if (typeof d?.buildingId === 'string' && Array.isArray(d.pos) && Number.isFinite(d.pos[0]) && Number.isFinite(d.pos[1])) out.push({ buildingId: d.buildingId, pos: [d.pos[0], d.pos[1]] });
+      }
+    }
+    return out;
+  } catch { return []; }
 }
 
 /** A zone's stops plus its return points (shared/returnPoints.ts: the client adds the same ones to Zone.busStops). */
@@ -71,7 +94,7 @@ export function loadWorldAnchors(dirs: readonly string[], log: (m: string) => vo
       try {
         const file = JSON.parse(readFileSync(path.join(dir, `${zone}.json`), 'utf8'));
         if (!importance.has(dir)) importance.set(dir, loadImportance(dir));
-        const a = anchorsOfZone(file, importance.get(dir));
+        const a = anchorsOfZone(file, importance.get(dir), loadCourtDoors(dir, zone));
         cache.set(zone, a);
         const enterable = importance.get(dir) ? `${[...a.buildings.values()].filter((b) => b.enterable).length} enterable` : 'enterable rule not loaded: interior entries are not checked';
         log(`relocation: ${zone} from ${dir} (${a.stops.length} bus stops, ${a.buildings.size} buildings, ${enterable})`);
