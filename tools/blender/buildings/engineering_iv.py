@@ -104,7 +104,7 @@ def service(acc, fr, u0, u1, v0, v1):
     mk.stack([(6.0, 'concrete'), (7.0, 'mech_tan'),
               (99, mk.punched('precast_warm', wins, bay=6.5, win_w=2.4, margin=2.0, glass='glass_dark', recess=0.2,
                               mull=1.2))])(acc, fr, u0, u1, v0, v1)
-    eng.bands(acc, fr, u0, u1, [z + 0.4 for z in fz[1:6] if v0 < z < v1], h=0.7, proj=0.03, mat='precast_pink')
+    eng.bands(acc, fr, u0, u1, [z + 0.4 for z in fz[1:6] if v0 < z < v1], h=0.7, proj=0.03, mat='eng_salmon')
 
 
 def pick_main(i, fr):
@@ -119,7 +119,11 @@ def pick_main(i, fr):
     return service
 
 
-mk.volume(b, MAIN, Z0, ROOF, skin=service, overrides=pick_main, parapet=0.0)
+mk.volume(b, MAIN, Z0, ROOF, skin=service, overrides=pick_main, cap=(0.35, 0.08, WH))
+
+F6 = Frame((40.5, -209.7), (-41.3, -209.9))
+for uu in (12.0, 20.0, 28.0):
+    fbox(B, F6, uu, uu + 4.0, Z0, 4.2, 0.02, -0.01, 'mech')
 
 # brick towers (pale banding) – the north-west wing, a south stair tower, a north stair overrun
 mk.volume(b, NW_TOWER, Z0, 34.4, skin=BR, cap=(0.3, 0.15, 'eng_castst'))

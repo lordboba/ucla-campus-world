@@ -73,6 +73,8 @@ ENG_MATERIALS = {
                       tile=(3.0, 1.0), rough=0.8, nstrength=0.4),
     'eng_louver': dict(texture=mk._louvre_tex((0.74, 0.74, 0.72), pitch=0.12, seed=36), tile=(1.0, 1.2), rough=0.5,
                        metal=0.4, nstrength=0.8),
+    'eng_salmon': dict(texture=mk._panel_tex((0.84, 0.56, 0.46), 0.03, 3.0, 0.7, joint=0.006, seed=38), tile=(3.0, 0.7),
+                       rough=0.85, nstrength=0.4),
     'eng_mauve': dict(texture=mk._panel_tex((0.56, 0.53, 0.54), 0.02, 1.5, 0.75, joint=0.01, joint_dark=0.6, seed=37),
                       tile=(1.5, 0.75), rough=0.45, metal=0.25, nstrength=0.6),
 }

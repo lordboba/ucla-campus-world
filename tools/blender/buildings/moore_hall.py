@@ -23,6 +23,8 @@ from ucla_arch import *
 from ucla_arch import geom
 from ucla_arch.geom import Frame, fbox
 import modernkit as mk
+import os
+VAR = os.environ.get('MOORE_VAR', '')
 
 b = Building('moore_hall', osm='way/422876599')
 mk.setup()
@@ -30,17 +32,18 @@ Z0 = mk.ground_drop(b)
 
 BAND, ORN0, ORN1, UP0 = 4.3, 4.45, 5.15, 5.35
 FRIEZE, CORN, EAVE, PITCH = 15.5, 15.95, 16.1, 0.40
-WIN2 = Win(1.6, 6.1, 8.7, kind='rect', sill=True)
-WIN3 = Win(1.7, 9.9, 13.5, hood=True, sill=True, d=0.3)
-WIN1 = Win(1.6, 1.0, 3.5, kind='rect', sill=True)
+MUL = 'nomull' not in VAR
+WIN2 = Win(1.6, 6.1, 8.7, kind='rect', sill=True, mullions=MUL)
+WIN3 = Win(1.7, 9.9, 13.5, hood='nohood' not in VAR, sill=True, d=0.3, mullions=MUL)
+WIN1 = Win(1.6, 1.0, 3.5, kind='rect', sill=True, mullions=MUL)
 
 
 def elev(door=None, upper_extra=(), up_per_bay=(WIN2, WIN3), base_per_bay=(WIN1,), cornice=True):
-    regs = [Wall(Z0, BAND, 'banded', per_bay=list(base_per_bay), extra=[door] if door else []),
+    regs = [Wall(Z0, BAND, 'brick' if 'nobanded' in VAR else 'banded', per_bay=list(base_per_bay), extra=[door] if door else []),
             Course(BAND, ORN0, proj=0.1), Ornament(ORN0, ORN1), Course(ORN1, UP0, proj=0.1),
             Wall(UP0, FRIEZE, 'brick', per_bay=list(up_per_bay), extra=list(upper_extra))]
     if cornice:
-        regs.append(Cornice(FRIEZE, CORN))
+        regs.append(Cornice(FRIEZE, CORN, corbels='nocorb' not in VAR, bay=1.1 if 'bay' in VAR else 0.55))
     return regs
 
 
@@ -79,7 +82,7 @@ SWING = mk.rect(97.3, 120.5, -95.0, -77.2)
 EPROJ = mk.rect(138.5, 140.05, -71.4, -56.0)
 NPAV = mk.rect(94.7, 97.7, -45.1, -38.1)
 SPAV = mk.rect(94.45, 97.3, -89.5, -82.8)
-b.roof(EAVE, PITCH, kind='hip', poly=[SPINE, NWING, SWING], over=0.45, adjoining=[EPROJ, NPAV, SPAV])
+b.roof(EAVE, PITCH, kind='hip', poly=[SPINE, NWING, SWING], over=0.45, adjoining=[EPROJ])
 b.roof(EAVE, PITCH, kind='hip', poly=[EPROJ], over=0.45, adjoining=[SPINE])
 for pv in (NPAV, SPAV):
     b.roof(11.95, PITCH, kind='hip', poly=[pv], over=0.35, adjoining=[NWING, SWING])
