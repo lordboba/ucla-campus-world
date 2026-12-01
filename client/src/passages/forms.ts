@@ -12,6 +12,7 @@ export function formsOf<B extends Pick<Building, 'id' | 'footprint' | 'holes' | 
   return pieces.map((p) => {
     const q = { ...b, footprint: p.ring, holes: p.holes } as B;
     if (p.minHeight !== undefined) q.minHeight = p.minHeight; else delete (q as { minHeight?: number }).minHeight;
+    if (p.height !== undefined) (q as { height?: number }).height = p.height;
     return q;
   });
 }

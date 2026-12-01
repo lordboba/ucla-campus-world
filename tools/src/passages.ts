@@ -9,6 +9,7 @@ import { ATTRIBUTION } from './osm-build.ts';
 import { ZONES } from './osm.ts';
 import { buildPassages, validatePassages, type PassageBuild, type UnderpassOverride } from './passages-lib.ts';
 import { loadCachedOsm } from './pois-lib.ts';
+import { loadLidar } from './lidar.ts';
 import { RAW_DIR, ROOT, WORLD_DIR, readZone } from './pois.ts';
 
 export const PASSAGES_FILE = join(WORLD_DIR, 'passages.json');
@@ -34,7 +35,7 @@ function main() {
     const data = loadCachedOsm(cfg, RAW_DIR);
     if (!data) { console.warn(`[passages] ${cfg.id}: raw OSM not cached, skipped`); continue; }
     const zone = readZone(cfg.id);
-    const pb = buildPassages(cfg.id, data, zone, cfg.id === 'ucla' ? overrides : [], modelled);
+    const pb = buildPassages(cfg.id, data, zone, cfg.id === 'ucla' ? overrides : [], modelled, loadLidar(cfg.id));
     for (const p of validatePassages(pb, zone)) { console.error('   ' + p); problems++; }
     all.passages.push(...pb.passages); all.forms.push(...pb.forms); all.extraBuildings.push(...pb.extraBuildings); all.restoredWays.push(...pb.restoredWays); all.onStructure.push(...pb.onStructure);
     const n = (k: string) => pb.passages.filter((p) => p.kind === k).length;
