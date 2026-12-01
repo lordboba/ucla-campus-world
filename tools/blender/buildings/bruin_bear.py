@@ -75,7 +75,7 @@ for (x, y, s_) in PAWS:
     for dy in (-0.12, -0.04, 0.04, 0.12):
         detail.append(E((x + 0.25 * s_, y + dy * s_, 0.07), (0.09 * s_, 0.035, 0.04), rot=(0, 0.4, 0)))
 
-n = sk.organic(b.B, balls, 'bronze', res=0.03, ratio=0.3, xform=sk.place(CX, CY, PLINTH - 0.04, HEADING, SCALE), min_z=None)
+n = sk.organic(b.B, balls, 'bronze', res=0.03, ratio=0.15, xform=sk.place(CX, CY, PLINTH - 0.04, HEADING, SCALE), min_z=None)
 n += sk.organic(b.B, detail, 'bronze_light', res=0.015, threshold=0.35, ratio=0.4, xform=sk.place(CX, CY, PLINTH - 0.04, HEADING, SCALE))
 print('bear triangles', n)
 
