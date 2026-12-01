@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import type { ZoneId } from '../../shared/types.ts';
 import { registerBusTravel } from './bus/index.ts';
 import { Game } from './core/game.ts';
+import { Profiler } from './debug/profiler.ts';
 import { Campus, isEnterable } from './data/campus.ts';
 import { registerGameplay, type Gameplay } from './game/index.ts';
 import { registerInteriors, type InteriorSystem } from './interior/index.ts';
@@ -20,6 +21,9 @@ const game = new Game(canvas);
 const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
 game.createExterior = (zone, o) => roseBowl.createExterior(zone, { isEnterable, ...o });
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
+// microprofiler: ` (Backquote) toggles it, ?prof opens it on load
+const profiler = new Profiler(game);
+if (query.has('prof')) void game.ready.then(() => profiler.setOpen(true));
 
 let interiors: InteriorSystem | null = null;
 let gameplay: Gameplay | null = null;
@@ -39,7 +43,7 @@ const ready = game.ready.then(async () => {
 /** Test / debug handle. Everything here is safe to call from the console or Playwright. */
 const api = {
   /** The Game instance (bus, scenes, interactions, player, net, ui ...). */
-  game, roseBowl, travel,
+  game, roseBowl, travel, profiler,
   get interiors() { return interiors; },
   get gameplay() { return gameplay; },
   get campus() { return campus; },

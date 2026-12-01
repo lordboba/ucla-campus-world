@@ -47,6 +47,7 @@ Without a reachable server the game still works single-player, including an offl
 | R | Join / leave Class Rush |
 | Tab (hold) | Scoreboard |
 | Esc | Menu (controls help, settings: mouse sensitivity, draw distance, graphics quality); always frees the mouse |
+| ` (Backquote) | Microprofiler: what each group of the scene (grass, trees, terrain, landmarks, shadow pass ...) costs to draw, split into CPU and GPU. 1-9 open a group, 0 back, Shift+` pause; `?prof` opens it on load |
 
 Touch devices get an on-screen stick, look-by-drag and Run / Jump / Map / Use buttons.
 

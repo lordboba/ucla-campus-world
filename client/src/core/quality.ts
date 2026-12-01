@@ -23,6 +23,8 @@ export function nextPixelRatio(ratio: number, fps: number, min: number, max: num
 
 export class AdaptiveResolution {
   ratio: number;
+  /** Hold the current ratio (the microprofiler draws every frame twice while open). */
+  paused = false;
   private timer = 0;
   private streak = 0;
   private readonly max: number;
@@ -35,7 +37,7 @@ export class AdaptiveResolution {
   }
 
   update(dt: number, fps: number): void {
-    if (this.opts.fixedRatio !== null || fps <= 0) return;
+    if (this.paused || this.opts.fixedRatio !== null || fps <= 0) return;
     this.timer += dt;
     if (this.timer < 1.5) return;
     this.timer = 0;

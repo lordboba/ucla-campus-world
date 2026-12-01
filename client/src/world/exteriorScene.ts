@@ -133,6 +133,7 @@ export class ExteriorScene implements GameScene {
       Greenery.load(zone.id, terrain, undefined, 'shrubs').then((g) => {
         if (!g || this.disposed) { g?.dispose(); return; }
         this.shrubs = g;
+        g.group.name = 'shrubs';
         this.scene.add(g.group);
       }).catch((err) => console.warn('[greenery] shrubs failed to load', err));
       // outdoor stairs: real steps, walkable as ramps (the ground is cut away under them)
