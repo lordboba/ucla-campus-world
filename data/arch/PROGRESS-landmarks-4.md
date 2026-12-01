@@ -41,3 +41,5 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Marion Anderson Hall (part) | anderson_marion_anderson_hall | way/1067733260 | done r2 | 5162 | 0.19 | Anderson complex |
 | Peter Morton Medical Building (200 UCLA Medical Plaza) | ucla_medical_plaza_200 | way/422876623 | done (honest massing, no photos) | 13919 | 0.42 | serrated east bays from footprint, lidar penthouses |
 | Gonda (Goldschmied) Neuroscience and Genetics Research Center | gonda_neuroscience_and_genetics_research_center | way/422876569 | done (honest massing, no photos) | 9428 | 0.40 | 45.5/35.3 lidar split; brick + diaper band estimated |
+| MacDonald Medical Research Laboratory | macdonald_medical_research_laboratory | way/422876593 | done (honest massing, no photos) | 9324 | 0.38 | lidar ring/inner/core roofs; VSBA diaper brick estimated |
+| Biomedical Sciences Research Building (OSM: Orthopaedic Hospital Research Center, 615 CEY Dr S) | biomedical_sciences_research_building | way/422876610 | done (honest massing, no photos; identification fair) | 12218 | 0.42 | curtain wall on curved SE front estimated |
