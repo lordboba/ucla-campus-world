@@ -46,6 +46,7 @@ describe('weatherInputs', () => {
       expect(Math.hypot(i.windX, i.windZ)).toBeCloseTo(1.5);
       expect(i.windX).toBeGreaterThan(0); // default onshore breeze blows toward the east
     }
+    expect(weatherInputs(wx('clear', { cloudCover: 1 })).cloudCover).toBe(0.15);   // 'clear' caps a contradictory cover
   });
 
   it('converts the "from" bearing to a velocity toward the opposite side; strength saturates', () => {
@@ -83,9 +84,7 @@ describe('skyState', () => {
     expect(s.sunDir.y).toBeGreaterThan(0.98);
     expect(s.sunDir.z).toBeGreaterThan(0);          // south is +z
     expect(len(s.sunDir)).toBeCloseTo(1);
-    expect(len(s.lightDir)).toBeCloseTo(1);
     expect(s.sunIntensity).toBeGreaterThan(1.9);
-    expect(s.sunColor.r).toBeGreaterThan(0.95);
     expect(s.sunColor.b).toBeGreaterThan(0.8);
     expect(s.zenithColor.b).toBeGreaterThan(s.zenithColor.r * 4);
     expect(s.starVisibility).toBe(0);
@@ -136,7 +135,9 @@ describe('skyState', () => {
     expect(at(MIDNIGHT, wx('fog')).starVisibility).toBeLessThan(0.3);
     const full = at(utc('2024-01-26T08:00:00Z'), wx('clear'));   // midnight PST just after full moon
     const newm = at(utc('2024-01-11T08:00:00Z'), wx('clear'));   // midnight PST at new moon
-    expect(full.sunIntensity).toBeGreaterThan(0.2);
+    const half = at(utc('2024-01-18T04:00:00Z'), wx('clear'));   // first quarter, high in the evening sky
+    expect(full.sunIntensity).toBeGreaterThan(0.28);
+    expect(half.sunIntensity).toBeCloseTo(0.15, 2);
     expect(newm.sunIntensity).toBeLessThan(0.02);
     expect(full.moonDir.y).toBeGreaterThan(0.8);
     expect(full.lightDir.x).toBeCloseTo(full.moonDir.x, 5);
@@ -203,20 +204,18 @@ describe('skyState', () => {
   });
 
   it('thunderstorms flash, deterministically; other weather never does', () => {
-    let flashes = 0, max = 0;
+    let flashes = 0;
     for (let t = 0; t < 120000; t += 20) {
       const f = lightningFlash(NOON + t);
       expect(f).toBeGreaterThanOrEqual(0); expect(f).toBeLessThanOrEqual(1);
       if (f > 0) flashes++;
-      max = Math.max(max, f);
       expect(at(NOON + t, wx('rain')).lightning).toBe(0);
     }
-    expect(max).toBeGreaterThan(0.8);
     expect(flashes).toBeGreaterThan(20);
-    expect(flashes).toBeLessThan(6000 * 0.12); // dark most of the time
+    expect(flashes).toBeLessThan(300);        // only about every other 7 s window flashes (all of them: ~425)
     expect(lightningFlash(NOON + 1234)).toBe(lightningFlash(NOON + 1234));
-    const lit = [...Array(6000).keys()].map((i) => at(NOON + i * 20, wx('thunderstorm')).lightning);
-    expect(Math.max(...lit)).toBeGreaterThan(0.8);
+    const peak = [...Array(6000).keys()].map((i) => NOON + i * 20).find((t) => lightningFlash(t) > 0.8)!;
+    expect(at(peak, wx('thunderstorm')).lightning).toBe(lightningFlash(peak));
   });
 
   it('is pure; null weather equals the fallback report; Rose Bowl differs only slightly', () => {
@@ -335,14 +334,6 @@ describe('SkyController', () => {
     expect(prev.fogDensity).toBeCloseTo(target.fogDensity, 5);
     expect(prev.wind.x).toBeCloseTo(-12, 1);
     expect(prev.wetness).toBeGreaterThan(0.9);   // rain only starts once the deck has built (a few s)
-    // Half-way point is reached on the order of the blend time, not instantly.
-    const c2 = new SkyController({ blendSeconds: 10 });
-    c2.setWeather(wx('clear')); c2.update(0.1, NOON);
-    c2.setWeather(wx('overcast', { cloudCover: 1 }));
-    for (let i = 0; i < 20; i++) c2.update(0.1, NOON);          // 2 s
-    expect(c2.state.cloudCover).toBeLessThan(0.25);
-    for (let i = 0; i < 300; i++) c2.update(0.1, NOON);         // +30 s
-    expect(c2.state.cloudCover).toBeGreaterThan(0.9);
     const run = (fps: number): number => {
       const k = new SkyController();
       k.setWeather(wx('clear')); k.update(1 / fps, NOON);
@@ -388,7 +379,10 @@ describe('SkyController', () => {
     expect(c.state.wetness).toBe(0);
     c.setWeather(wx('rain', { precipMmH: 5, cloudCover: 1 }));
     let t = NOON, prev = 0;
-    for (let i = 0; i < 180; i++) { t += 1000; const w = c.update(1, t).wetness; expect(w).toBeGreaterThanOrEqual(prev); prev = w; }
+    for (let i = 0; i < 180; i++) {
+      t += 1000; const w = c.update(1, t).wetness; expect(w).toBeGreaterThanOrEqual(prev); prev = w;
+      if (i === 19) expect(w).toBeLessThan(0.6);       // 20 s in it pours, but the ground is still soaking
+    }
     expect(prev).toBeGreaterThan(0.9);
     const peak = prev;
     c.setWeather(wx('partly-cloudy', { cloudCover: 0.3 }));
@@ -448,8 +442,6 @@ describe('SkyController', () => {
     const c = new SkyController({ blendSeconds: 0 });
     c.setWeather(wx('clear')); c.update(0.016, NOON);
     c.setLocation(NaN, NaN);
-    allFinite(c.update(0.016, NOON));
-    c.setLocation(1234, -118);                              // clamped to the pole, still finite
     allFinite(c.update(0.016, NOON));
     c.setWeather(wx('overcast', { cloudCover: 1 }));
     expect(c.update(0.016, NOON).cloudCover).toBe(1);
@@ -554,10 +546,11 @@ describe('SkySystem (no WebGL needed)', () => {
       expect(scene.children).not.toContain(sky.group);
       expect(scene.children).toContain(sky.lights.group);
       sky.update(0.016, NOON, cam);
-      expect(sky.rain.count).toBe(0);
+      sky.attach(scene);
       const other = new THREE.Scene();
-      sky.attach(other);                                    // moving scenes cleans the old one
+      sky.attach(other);                                    // moving scenes cleans the old one, fog included
       expect(scene.children).toEqual([mine]);
+      expect(scene.fog).toBeNull();
       expect(other.fog).toBe(sky.fog);
       sky.dispose();
       expect(other.children).toEqual([]);

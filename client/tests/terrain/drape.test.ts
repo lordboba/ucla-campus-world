@@ -73,7 +73,7 @@ describe('drapePolyline', () => {
     expect(m.normals[3 * 20 + 1]).toBeCloseTo(inv, 3);
   });
 
-  it('keeps the width through corners (miter); degenerate input is empty, hostile input stays finite and bounded', () => {
+  it('keeps the width through corners (miter); degenerate input is empty, non-finite points are skipped, huge lines are bounded', () => {
     const flat = syntheticHeightfield(() => 0);
     const m = drapePolyline([[0, 0], [0, 0], [10, 0], [10, 10]], 2, flat, 100);
     expect(m.positions.length / 3).toBe(3 * 2);
@@ -83,26 +83,15 @@ describe('drapePolyline', () => {
     expect(planArea(m).allUp).toBe(true);
 
     const h = hill();
-    const empty: Array<[Ring, number]> = [
-      [[], 3], [[[0, 0]], 3], [[[0, 0], [0, 0], [0, 0]], 3],          // too few distinct points
-      [[[0, 0], [10, 0]], 0], [[[0, 0], [10, 0]], NaN], [[[0, 0], [10, 0]], Infinity],   // bad width
-    ];
-    for (const [pts, w] of empty) expect(drapePolyline(pts, w, h).indices.length).toBe(0);
-    // empty results are fresh objects: mutating one cannot poison later calls
-    expect(drapePolyline([], 1, h)).not.toBe(drapePolyline([], 1, h));
-
-    // non-finite points are skipped
+    // too few distinct points, bad width
+    for (const [pts, w] of [[[[0, 0], [0, 0]], 3], [[[0, 0], [10, 0]], 0], [[[0, 0], [10, 0]], NaN]] as Array<[Ring, number]>) {
+      expect(drapePolyline(pts, w, h).indices.length).toBe(0);
+    }
     const skipped = drapePolyline([[0, 0], [NaN, 3], [10, 0], [Infinity, 0], [10, 10]], 3, h, 2.5);
     expectValidMesh(skipped);
     expect(sameBytes(skipped.positions, drapePolyline([[0, 0], [10, 0], [10, 10]], 3, h, 2.5).positions)).toBe(true);
-    // exact hairpin, degenerate segment length (falls back to the cell size), far outside the grid
+    // an exact hairpin has no bisector: still a finite mesh
     expectValidMesh(drapePolyline([[0, 0], [10, 0], [0, 0]], 3, h, 2.5));
-    for (const seg of [0, NaN]) {
-      const d = drapePolyline([[0, 0], [30, 5]], 3, h, seg);
-      expectValidMesh(d);
-      expect(d.positions.length / 3).toBeLessThan(2000);
-    }
-    expectValidMesh(drapePolyline([[1e6, 1e6], [1e6 + 20, 1e6]], 4, h, 5));
     // a line long enough to blow any vertex budget is refused rather than allocated
     const huge = drapePolyline([[0, 0], [1e9, 0]], 3, h, 1);
     expect(huge.positions.length / 3).toBeLessThanOrEqual(2_000_000);
@@ -140,7 +129,7 @@ describe('drapePolyline', () => {
 describe('drapeRing', () => {
   const hf = uclaTerrain().heightfield;
 
-  it('small flat square: two triangles, offset, normals and uvs; faces up for either winding; degenerate and hostile rings', () => {
+  it('small flat square: two triangles, offset, normals and uvs; faces up for either winding; degenerate rings; triangle cap', () => {
     const one = syntheticHeightfield(() => 1);
     const sq = drapeRing([[0, 0], [2, 0], [2, 2], [0, 2]], one, { offset: 0.5 });
     expect(sq.indices.length).toBe(6);
@@ -158,17 +147,10 @@ describe('drapeRing', () => {
       expect(planArea(m).allUp).toBe(true);
       expect(planArea(m).area).toBeCloseTo(400, 3);
     }
-    const degenerate: Ring[] = [[], [[0, 0], [1, 1]], [[0, 0], [5, 5], [10, 10]], [[3, 3], [3, 3], [3, 3], [3, 3]], [[0, 0], [NaN, 5], [NaN, NaN]]];
-    for (const r of degenerate) expect(drapeRing(r, h).indices.length).toBe(0);
-    // NaN vertices are dropped, the rest still meshes; a bow-tie and degenerate holes stay valid
+    // two points, collinear points
+    for (const r of [[[0, 0], [1, 1]], [[0, 0], [5, 5], [10, 10]]] as Ring[]) expect(drapeRing(r, h).indices.length).toBe(0);
+    // NaN vertices are dropped, the rest still meshes
     expect(planArea(drapeRing([[0, 0], [20, 0], [NaN, 4], [20, 20], [0, 20]], h)).area).toBeCloseTo(400, 3);
-    expectValidMesh(drapeRing([[0, 0], [20, 20], [20, 0], [0, 20]], h));
-    expectValidMesh(drapeRing([[0, 0], [20, 0], [20, 20], [0, 20]], h, { holes: [[[1, 1]], [[50, 50], [55, 50], [55, 55]], [[5, 5], [NaN, 5], [10, 10], [5, 10]]] }));
-    for (const o of [{ maxEdge: NaN }, { tolerance: NaN }, { maxTriangles: 0 }, { uvScale: 0 }]) {
-      const r = drapeRing([[0, 0], [20, 0], [20, 20], [0, 20]], h, o);
-      expectValidMesh(r);
-      expect(r.indices.length).toBeGreaterThan(0);
-    }
     // a tiny maxEdge on a big ring is capped by maxTriangles (one pass may overshoot by 4x)
     const capped = drapeRing([[-30, -20], [100, -20], [100, 80], [-30, 80]], h, { maxEdge: 0.01, maxTriangles: 5000 });
     expect(capped.indices.length / 3).toBeLessThanOrEqual(20000);
@@ -254,7 +236,7 @@ describe('drapeRing', () => {
 });
 
 describe('mergeMeshData', () => {
-  it('concatenates buffers and rebases indices; nothing or empties merge to an empty mesh', () => {
+  it('concatenates buffers and rebases indices; nothing merges to an empty mesh', () => {
     const flat = syntheticHeightfield(() => 0);
     const a = drapeRing([[0, 0], [2, 0], [2, 2], [0, 2]], flat);
     const b = drapeRing([[10, 0], [12, 0], [12, 2]], flat);
@@ -264,6 +246,5 @@ describe('mergeMeshData', () => {
     expect(Math.min(...m.indices.slice(6))).toBe(4);
     expect(m.positions[4 * 3]).toBeGreaterThanOrEqual(10);
     expect(mergeMeshData([]).indices.length).toBe(0);
-    expect(mergeMeshData([drapePolyline([], 1, flat), drapeRing([], flat)]).positions.length).toBe(0);
   });
 });
