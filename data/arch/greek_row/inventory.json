@@ -37,7 +37,7 @@
     "ele": "144.5"
    },
    "game": {
-    "levels": 2,
+    "levels": 1,
     "height": 6.8,
     "roofShape": null,
     "centroid": [
@@ -118,9 +118,9 @@
     "spec": "tools/blender/buildings/alpha_tau_omega.py",
     "glb": "client/public/models/alpha_tau_omega.glb",
     "manifest": "client/src/world/landmarks/alpha_tau_omega.json",
-    "triangles": 2204,
-    "glb_mb": 0.13,
-    "solids": 0,
+    "triangles": 2196,
+    "glb_mb": 0.129,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -144,7 +144,7 @@
     "ele": "129.2"
    },
    "game": {
-    "levels": 3,
+    "levels": 2,
     "height": 10.2,
     "roofShape": null,
     "centroid": [
@@ -170,9 +170,9 @@
     "spec": "tools/blender/buildings/theta_delta_chi.py",
     "glb": "client/public/models/theta_delta_chi.glb",
     "manifest": "client/src/world/landmarks/theta_delta_chi.json",
-    "triangles": 2304,
+    "triangles": 2296,
     "glb_mb": 0.129,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -222,9 +222,9 @@
     "spec": "tools/blender/buildings/phi_delta_theta.py",
     "glb": "client/public/models/phi_delta_theta.glb",
     "manifest": "client/src/world/landmarks/phi_delta_theta.json",
-    "triangles": 1968,
+    "triangles": 1960,
     "glb_mb": 0.123,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -278,9 +278,9 @@
     "spec": "tools/blender/buildings/beta_theta_pi.py",
     "glb": "client/public/models/beta_theta_pi.glb",
     "manifest": "client/src/world/landmarks/beta_theta_pi.json",
-    "triangles": 2496,
+    "triangles": 2488,
     "glb_mb": 0.138,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -432,9 +432,9 @@
     "spec": "tools/blender/buildings/alpha_gamma_omega.py",
     "glb": "client/public/models/alpha_gamma_omega.glb",
     "manifest": "client/src/world/landmarks/alpha_gamma_omega.json",
-    "triangles": 1710,
+    "triangles": 1702,
     "glb_mb": 0.131,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -486,9 +486,9 @@
     "spec": "tools/blender/buildings/triangle.py",
     "glb": "client/public/models/triangle.glb",
     "manifest": "client/src/world/landmarks/triangle.json",
-    "triangles": 1812,
+    "triangles": 1804,
     "glb_mb": 0.124,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -541,9 +541,9 @@
     "spec": "tools/blender/buildings/lambda_chi_alpha.py",
     "glb": "client/public/models/lambda_chi_alpha.glb",
     "manifest": "client/src/world/landmarks/lambda_chi_alpha.json",
-    "triangles": 1632,
+    "triangles": 1624,
     "glb_mb": 0.095,
-    "solids": 2,
+    "solids": 4,
     "ramps": 3
    }
   },
@@ -593,9 +593,9 @@
     "spec": "tools/blender/buildings/zeta_beta_tau.py",
     "glb": "client/public/models/zeta_beta_tau.glb",
     "manifest": "client/src/world/landmarks/zeta_beta_tau.json",
-    "triangles": 4753,
-    "glb_mb": 0.167,
-    "solids": 0,
+    "triangles": 4745,
+    "glb_mb": 0.168,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -619,7 +619,7 @@
     "ele": "125.2"
    },
    "game": {
-    "levels": 4,
+    "levels": 3,
     "height": 14.3,
     "roofShape": null,
     "centroid": [
@@ -645,9 +645,9 @@
     "spec": "tools/blender/buildings/phi_kappa_psi.py",
     "glb": "client/public/models/phi_kappa_psi.glb",
     "manifest": "client/src/world/landmarks/phi_kappa_psi.json",
-    "triangles": 2525,
-    "glb_mb": 0.109,
-    "solids": 0,
+    "triangles": 2517,
+    "glb_mb": 0.108,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -700,9 +700,9 @@
     "spec": "tools/blender/buildings/theta_xi.py",
     "glb": "client/public/models/theta_xi.glb",
     "manifest": "client/src/world/landmarks/theta_xi.json",
-    "triangles": 1872,
+    "triangles": 1864,
     "glb_mb": 0.129,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -756,9 +756,9 @@
     "spec": "tools/blender/buildings/phi_kappa_sigma.py",
     "glb": "client/public/models/phi_kappa_sigma.glb",
     "manifest": "client/src/world/landmarks/phi_kappa_sigma.json",
-    "triangles": 1904,
+    "triangles": 1896,
     "glb_mb": 0.145,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -858,9 +858,9 @@
     "spec": "tools/blender/buildings/delta_sigma_phi.py",
     "glb": "client/public/models/delta_sigma_phi.glb",
     "manifest": "client/src/world/landmarks/delta_sigma_phi.json",
-    "triangles": 1646,
-    "glb_mb": 0.127,
-    "solids": 0,
+    "triangles": 1638,
+    "glb_mb": 0.126,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -909,9 +909,9 @@
     "spec": "tools/blender/buildings/delta_tau_delta.py",
     "glb": "client/public/models/delta_tau_delta.glb",
     "manifest": "client/src/world/landmarks/delta_tau_delta.json",
-    "triangles": 4048,
-    "glb_mb": 0.167,
-    "solids": 0,
+    "triangles": 4040,
+    "glb_mb": 0.168,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -960,9 +960,9 @@
     "spec": "tools/blender/buildings/sigma_alpha_epsilon.py",
     "glb": "client/public/models/sigma_alpha_epsilon.glb",
     "manifest": "client/src/world/landmarks/sigma_alpha_epsilon.json",
-    "triangles": 4096,
-    "glb_mb": 0.167,
-    "solids": 0,
+    "triangles": 4088,
+    "glb_mb": 0.169,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1012,9 +1012,9 @@
     "spec": "tools/blender/buildings/theta_chi.py",
     "glb": "client/public/models/theta_chi.glb",
     "manifest": "client/src/world/landmarks/theta_chi.json",
-    "triangles": 4104,
+    "triangles": 4096,
     "glb_mb": 0.171,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1119,9 +1119,9 @@
     "spec": "tools/blender/buildings/pi_kappa_phi.py",
     "glb": "client/public/models/pi_kappa_phi.glb",
     "manifest": "client/src/world/landmarks/pi_kappa_phi.json",
-    "triangles": 4319,
-    "glb_mb": 0.154,
-    "solids": 0,
+    "triangles": 4311,
+    "glb_mb": 0.153,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1222,9 +1222,9 @@
     "spec": "tools/blender/buildings/alpha_gamma_delta.py",
     "glb": "client/public/models/alpha_gamma_delta.glb",
     "manifest": "client/src/world/landmarks/alpha_gamma_delta.json",
-    "triangles": 2288,
-    "glb_mb": 0.132,
-    "solids": 0,
+    "triangles": 2280,
+    "glb_mb": 0.129,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1273,9 +1273,9 @@
     "spec": "tools/blender/buildings/alpha_chi_omega.py",
     "glb": "client/public/models/alpha_chi_omega.glb",
     "manifest": "client/src/world/landmarks/alpha_chi_omega.json",
-    "triangles": 1752,
-    "glb_mb": 0.125,
-    "solids": 0,
+    "triangles": 1744,
+    "glb_mb": 0.124,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1325,9 +1325,9 @@
     "spec": "tools/blender/buildings/delta_gamma.py",
     "glb": "client/public/models/delta_gamma.glb",
     "manifest": "client/src/world/landmarks/delta_gamma.json",
-    "triangles": 2172,
-    "glb_mb": 0.126,
-    "solids": 0,
+    "triangles": 2164,
+    "glb_mb": 0.124,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1380,9 +1380,9 @@
     "spec": "tools/blender/buildings/pi_beta_phi.py",
     "glb": "client/public/models/pi_beta_phi.glb",
     "manifest": "client/src/world/landmarks/pi_beta_phi.json",
-    "triangles": 1916,
+    "triangles": 1908,
     "glb_mb": 0.123,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1431,9 +1431,9 @@
     "spec": "tools/blender/buildings/chi_omega.py",
     "glb": "client/public/models/chi_omega.glb",
     "manifest": "client/src/world/landmarks/chi_omega.json",
-    "triangles": 1806,
-    "glb_mb": 0.128,
-    "solids": 0,
+    "triangles": 1798,
+    "glb_mb": 0.126,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1456,7 +1456,7 @@
     "ele": "140.9"
    },
    "game": {
-    "levels": 3,
+    "levels": 2,
     "height": 10.9,
     "roofShape": null,
     "centroid": [
@@ -1482,9 +1482,9 @@
     "spec": "tools/blender/buildings/alpha_phi.py",
     "glb": "client/public/models/alpha_phi.glb",
     "manifest": "client/src/world/landmarks/alpha_phi.json",
-    "triangles": 2280,
-    "glb_mb": 0.126,
-    "solids": 0,
+    "triangles": 2272,
+    "glb_mb": 0.124,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1507,7 +1507,7 @@
     "ele": "134.5"
    },
    "game": {
-    "levels": 2,
+    "levels": 1,
     "height": 6.5,
     "roofShape": null,
     "centroid": [
@@ -1533,9 +1533,9 @@
     "spec": "tools/blender/buildings/kappa_alpha_theta.py",
     "glb": "client/public/models/kappa_alpha_theta.glb",
     "manifest": "client/src/world/landmarks/kappa_alpha_theta.json",
-    "triangles": 1730,
+    "triangles": 1722,
     "glb_mb": 0.123,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1584,9 +1584,9 @@
     "spec": "tools/blender/buildings/kappa_kappa_gamma.py",
     "glb": "client/public/models/kappa_kappa_gamma.glb",
     "manifest": "client/src/world/landmarks/kappa_kappa_gamma.json",
-    "triangles": 1908,
+    "triangles": 1900,
     "glb_mb": 0.135,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1636,9 +1636,9 @@
     "spec": "tools/blender/buildings/kappa_delta.py",
     "glb": "client/public/models/kappa_delta.glb",
     "manifest": "client/src/world/landmarks/kappa_delta.json",
-    "triangles": 1752,
-    "glb_mb": 0.124,
-    "solids": 0,
+    "triangles": 1744,
+    "glb_mb": 0.123,
+    "solids": 2,
     "ramps": 2
    }
   },
@@ -1687,9 +1687,9 @@
     "spec": "tools/blender/buildings/alpha_delta_pi.py",
     "glb": "client/public/models/alpha_delta_pi.glb",
     "manifest": "client/src/world/landmarks/alpha_delta_pi.json",
-    "triangles": 2112,
+    "triangles": 2104,
     "glb_mb": 0.13,
-    "solids": 0,
+    "solids": 2,
     "ramps": 2
    }
   }
