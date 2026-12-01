@@ -1,5 +1,5 @@
-// ?grass=flat: the ground-cover carpets (grass.ts) painted flat into the terrain's own pass, instead
-// of drawn as ~19 stacked shells round the player. Same textures and colours as the carpets seen
+// Ground cover (the default): the carpets (grass.ts) painted flat into the terrain's own pass, instead
+// of drawn as ~19 stacked shells round the player (those are now ?grass=shells: ~1.8x the frame time). Same textures and colours as the carpets seen
 // from straight above: the lawn's own colour x its strands' albedo, darker where the strands are
 // short; in planting areas each 1 m cell's surface (mulch, soil, leaf litter, ivy, ice plant) with
 // the carpets' wobbled boundaries. Both ease into the ground's smooth class colours with distance,

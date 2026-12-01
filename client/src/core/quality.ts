@@ -1,6 +1,6 @@
 // Render quality: URL options and adaptive resolution.
 //   ?aa=0      disable MSAA          ?res=<n>  fixed pixel ratio (disables adaptation)
-//   ?shadows=0 disable sun shadows   ?grass=flat ground cover painted flat (no grass shells)
+//   ?shadows=0 disable sun shadows   ?grass=shells the 3D grass shells instead of flat ground cover
 // Adaptive resolution lowers the pixel ratio when the frame rate stays low
 // (weak GPUs / software rendering) and raises it again when there is headroom.
 
@@ -14,9 +14,9 @@ export function readQualityOptions(search: string = location.search): QualityOpt
   return { antialias: q.get('aa') !== '0', fixedRatio: Number.isFinite(res) && res > 0 ? Math.min(res, 3) : null, shadows: q.get('shadows') !== '0' };
 }
 
-/** ?grass=flat: ground cover painted into the terrain (world/groundDetail.ts) instead of grass.ts's shells. */
+/** Ground cover painted flat into the terrain (world/groundDetail.ts), unless ?grass=shells asks for grass.ts's shells (~1.8x the frame time). */
 export function flatGrass(search: string = typeof location === 'undefined' ? '' : location.search): boolean {
-  return new URLSearchParams(search).get('grass') === 'flat';
+  return new URLSearchParams(search).get('grass') !== 'shells';
 }
 
 /** Pure step function (unit tested): next pixel ratio for a measured fps. */

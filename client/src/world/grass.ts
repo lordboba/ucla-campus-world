@@ -1,5 +1,7 @@
 // Ground cover as continuous carpets grown on the terrain itself (no tiles, no grid): lawn on the
 // lawn class, and in planting areas mulch / soil / leaf litter / ivy / ice plant.
+// Only with ?grass=shells: by default the same surfaces are painted flat into the terrain
+// (groundDetail.ts), at about half the frame time.
 //
 // A patch of the terrain around the player (on the terrain's own nodes and triangles) is drawn as
 // thin shells per surface, each lifted a little further along the normal. Each pixel of each shell
