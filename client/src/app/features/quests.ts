@@ -41,6 +41,8 @@ import {
   attachCarriedItem, connectQuestEvents, createCarriedItem, createCheckpointRing, createObjectiveBeacon, createQuestBoardProp,
   QUEST_BOARD_INTERACT, QUEST_SAVE_KEY, QuestManager, QuestUi, sampleTrajectory,
 } from '../../quests/index.ts';
+import type { LayoutRect } from '../../quests/ui/trackerLayout.ts';
+import type { TrackerSurroundings } from '../../quests/ui/questUi.ts';
 import type { BoardActivityCard, CheckpointRing, ObjectiveBeacon, QuestManagerState, QuestProp, QuestWaypoint } from '../../quests/index.ts';
 import { CosmeticsLayer, lineColorOf } from '../../quests/world/cosmetics.ts';
 import { createCartProp, createKickStage, footTrialPlan, QUEST_CART_INTERACT, swingTrialPlan } from '../../quests/world/extras.ts';
@@ -51,6 +53,7 @@ import type { RoseBowlExtras } from './landmarks.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { loadZone } from '../../world/loader.ts';
 import { makeTextSprite } from '../../world/textSprite.ts';
+import { TAG_H, TAG_Y } from '../../net/remotePlayers.ts';
 import type { AppContext } from '../context.ts';
 import { dormsService } from './dorms.ts';
 import { factsService } from './facts.ts';
@@ -59,6 +62,11 @@ import { TUNNELS_INTERIOR, tunnelsService } from './tunnels.ts';
 
 const OWNER = 'quests';            // in-world boards
 const OBJ_OWNER = 'quests:obj';    // interactables of the current objective (plaque, cart, kicking tee)
+/** Quest labels on other players: the title is a smaller line under the name (name tag: net/remotePlayers.ts). */
+const TITLE_ACCENT = '#ffd100';    // quests/world/cosmetics.ts makes titles with this accent, role badges in red
+const TITLE_H = 0.26, TITLE_LIFT = 0.3;
+interface PlateLabel { sprite: THREE.Object3D; aspect: number; title: boolean }
+const plateLabels = new Set<PlateLabel>();
 const KNOWN_ZONES: readonly ZoneId[] = ['ucla', 'rosebowl', 'jrs'];
 const SECTION_SEGMENTS = 8;        // rosebowl/model.ts describe(): "Section N" = 8 segments
 const GOAL_POSTS = { width: 5.64, crossbarHeight: 3.05, uprightHeight: 9.2 } as const; // rosebowl/build.ts gooseneck posts
@@ -272,10 +280,34 @@ export async function register(ctx: AppContext): Promise<void> {
     try { (ctx.services.get('traversal') as { setLineColor?(c: string | null): void } | undefined)?.setLineColor?.(lineColorOf(ids)); } catch { /* optional hook */ }
   }
 
+  // The tracker never covers the HUD it shares the screen with (quests/ui/trackerLayout.ts picks the spot): the
+  // location line + Menu / Activities, minimap, guide bar / rush banner, the indoor header, the interaction prompt,
+  // the intro chip and - on touch - the joystick and every button. It is taken away while a panel / the map / a
+  // radial wheel is open (they are full-screen or centred; the tracker used to draw over the map).
+  const TRACKER_AVOID = '#hud-info, .hud-buttons > *, #touch-activities, .minimap, #guide-bar, .gp-rush, .int-chip, #prompt, .touch-stick, .touch-buttons, .touch-swing, #touch-bear, #touch-dash, .ucw-intro-chip, .ucw-tip, #trav-combo, .mg-hud';
+  function trackerSurroundings(): TrackerSurroundings {
+    const root = game.ui.root, obstacles: LayoutRect[] = [];
+    const hidden = !game.input.enabled || !!root.querySelector('.so-wheel.so-open') || !!document.querySelector('.so-wheel.so-open');
+    if (hidden) return { hidden, left: 12, startTop: 0, obstacles };
+    let hudBottom = 0, stickRight = 0;
+    for (const el of root.querySelectorAll<HTMLElement>(TRACKER_AVOID)) {
+      const r = el.getBoundingClientRect();
+      if (r.width <= 0 || r.height <= 0) continue;
+      obstacles.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom });
+      if (el.id === 'hud-info' || el.id === 'touch-activities' || el.parentElement?.classList.contains('hud-buttons')) hudBottom = Math.max(hudBottom, r.bottom);
+      if (el.classList.contains('touch-stick')) stickRight = r.right;
+    }
+    // desktop keeps its place under the HUD's left column; touch layouts start right under Menu / Activities
+    return { hidden, left: 12, startTop: Math.max(hudBottom + 6, game.ui.touch ? 0 : 148), columns: stickRight > 0 ? [Math.round(stickRight + 12)] : [], obstacles };
+  }
+
   ui = new QuestUi({
     root: game.ui.root, manager,
     bindKeys: false, // J is bound below so the board respects the game's input blocking / start screen
     onOpenChange: (open) => { game.blockInput('quests', open); if (open) game.input.releaseLock(); },
+    trackerLayout: trackerSurroundings,
+    // the guide's "x" hides the quest's guidance: the tracker brings it back ("Show guide")
+    guide: { hidden: () => guideDismissed && !s.waypoint && !!questTarget(), show: () => { guideDismissed = false; applyQuestWaypoint(); } },
     extras: () => { const t = factsService(ctx)?.totals().all; return t ? { stamps: { collected: t.have, total: t.total } } : {}; },
     onOpenStampBook: () => factsService(ctx)?.openAlmanac(),
     // one wardrobe: the social feature's look editor (colours, outfit, hats) is reached from here too
@@ -305,9 +337,11 @@ export async function register(ctx: AppContext): Promise<void> {
     const pos: XZ = [r1(seat.pos[0]), r1(seat.pos[1])];
     return { wp: { ...questWp.wp, x: pos[0], z: pos[1] }, place: { ...place, pos } };
   }
+  /** The player dismissed the quest's guidance; `clearingOwn`: the quest itself is taking its waypoint down. */
+  let guideDismissed = false, clearingOwn = false;
   function applyQuestWaypoint(): void {
     const target = questTarget();
-    if (!target) { if (s.waypoint?.quest) applyWaypoint(game, null); return; }
+    if (!target) { if (s.waypoint?.quest) { clearingOwn = true; try { applyWaypoint(game, null); } finally { clearingOwn = false; } } guideDismissed = false; return; }
     const { wp, place } = target;
     let w: Waypoint = { ...wp, quest: true };
     const obj = objectiveOf(manager.getState());
@@ -349,6 +383,11 @@ export async function register(ctx: AppContext): Promise<void> {
     const prev = lastWp;
     lastWp = waypoint;
     if (waypoint === null && questWp && prev && !prev.quest) queueMicrotask(() => { if (!s.waypoint) applyQuestWaypoint(); });
+    // the player closed the QUEST's guide (the "x" on the guide bar / Clear waypoint): say where it went
+    else if (waypoint === null && prev?.quest && !clearingOwn && questTarget()) {
+      guideDismissed = true;
+      toast(`Guide hidden — bring it back from the quest tracker (${game.ui.touch ? 'tap it, then ' : ''}Show guide)`, 3600);
+    } else if (waypoint?.quest) guideDismissed = false;
   });
 
   const objectiveOf = (st: QuestManagerState): QuestObjective | null => (st.solo ? currentObjective(st.solo) : st.activity ? currentObjective(st.activity) : null);
@@ -555,7 +594,12 @@ export async function register(ctx: AppContext): Promise<void> {
     const ids: string[] = [];
     for (const m of STAMP_MILESTONES) if ((totals.all?.have ?? 0) >= m.count) ids.push(m.rewardId);
     for (const [cat, id] of Object.entries(STAMP_CATEGORY_REWARD) as [StampCategory, string][]) { const t = totals[cat]; if (t && t.total > 0 && t.have >= t.total) ids.push(id); }
-    for (const id of ids) if (manager.grantReward(id) && !quiet) toast(`New cosmetic: ${getReward(id)?.name ?? id} — Quests (J) › Wardrobe`, 4200);
+    for (const id of ids) {
+      if (!manager.grantReward(id) || quiet) continue;
+      const r = getReward(id), where = game.ui.touch ? 'Activities › Quests › Wardrobe' : 'Quests (J) › Wardrobe';
+      // a title is what OTHER players read under your name: say so once, when it is earned
+      toast(r?.slot === 'title' ? `New title: ${r.name} — others see it under your name · ${where}` : `New cosmetic: ${r?.name ?? id} — ${where}`, r?.slot === 'title' ? 5200 : 4200);
+    }
   };
   const hookFacts = (): void => {
     const f = factsService(ctx);
@@ -575,9 +619,36 @@ export async function register(ctx: AppContext): Promise<void> {
     makeLabel: (text, accent) => {
       const t = makeTextSprite(text, { fontPx: 26, accent, depthTest: true });
       t.sprite.scale.set(0.34 * t.aspect, 0.34, 1);
-      return { object: t.sprite, dispose: () => t.dispose() };
+      // titles (gold) are a second, smaller line UNDER the player's name; role badges ("IT") stay above it
+      const label: PlateLabel = { sprite: t.sprite, aspect: t.aspect, title: accent === TITLE_ACCENT };
+      plateLabels.add(label);
+      return { object: t.sprite, dispose: () => { plateLabels.delete(label); t.dispose(); } };
     },
   });
+  /** Lay the quest labels out against the name tag of the remote avatar they hang on (net/remotePlayers.ts: tagK = its screen-size cap). */
+  const layoutPlates = (): void => {
+    for (const l of plateLabels) {
+      const avatar = l.sprite.parent;
+      if (!avatar || avatar === game.player.avatar.group) continue;
+      const ud = avatar.userData as { tagK?: number; tagLift?: number };
+      const k = ud.tagK ?? 1;
+      if (l.title) {
+        ud.tagLift = TITLE_LIFT;
+        l.sprite.scale.set(TITLE_H * l.aspect * k, TITLE_H * k, 1);
+        l.sprite.position.y = TAG_Y + (TITLE_LIFT - TAG_H / 2 - TITLE_H / 2 - 0.02) * k;
+      } else {
+        l.sprite.scale.set(0.34 * l.aspect * k, 0.34 * k, 1);
+        l.sprite.position.y = TAG_Y + ((ud.tagLift ?? 0) + TAG_H / 2 + 0.2) * k;
+      }
+    }
+  };
+  /** The own avatar never wears its title (two testers read it as another player / a rename): others see it. */
+  let ownCosKey = '', ownCos: string[] = [];
+  const ownCosmetics = (): string[] => {
+    const cos = s.cos ?? [], key = cos.join('|');
+    if (key !== ownCosKey) { ownCosKey = key; ownCos = cos.filter((id) => getReward(id)?.slot !== 'title'); }
+    return ownCos;
+  };
   const claimAt = new Map<string, number>();
   const mayClaim = (id: string, now: number, every: number): boolean => { if (now - (claimAt.get(id) ?? -Infinity) < every) return false; claimAt.set(id, now); return true; };
   let lastInterior: string | null = s.interior, lastRoom: string | null = s.room, lastDormRoom = '', lastSection = '';
@@ -658,11 +729,12 @@ export async function register(ctx: AppContext): Promise<void> {
         });
       }
     }
-    cosmetics.apply('me', game.player.avatar.group, s.cos, true, dt, itId !== null && itId === me ? 'IT' : null, 2.3);
+    cosmetics.apply('me', game.player.avatar.group, ownCosmetics(), true, dt, itId !== null && itId === me ? 'IT' : null, 2.3);
     // indoors the camera is pulled in behind the head: our own title would fill the screen
     if (cosmetics.has('me')) { const a = game.player.avatar.group.position, c = game.camera.position; cosmetics.setLabelsVisible('me', Math.hypot(c.x - a.x, c.y - a.y - 2.3, c.z - a.z) > 2.4); }
     game.remotes.forEach((id, st, avatar, visible) => { if (st.cos || itId === id || cosmetics.has(id)) cosmetics.apply(id, avatar, st.cos, visible, dt, itId === id ? 'IT' : null); });
     cosmetics.sweep();
+    layoutPlates();
 
     // ---- slow: late services / zones / terrain, exterior rebuilds
     slow += dt;

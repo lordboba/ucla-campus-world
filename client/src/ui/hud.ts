@@ -11,6 +11,8 @@ export class Hud {
   private promptEl = h('div', { class: 'prompt hidden', id: 'prompt' });
   private toasts = h('div', { class: 'toasts' });
   private acc = 1;
+  private toastQueue: Array<{ text: string; ms: number }> = [];
+  private toastNow: string | null = null;
 
   constructor(private host: UiHost) {
     // .hud-buttons is where the gameplay slice puts the Menu button
@@ -28,11 +30,24 @@ export class Hud {
 
   show(): void { this.el.classList.remove('hidden'); }
 
+  /**
+   * ONE toast at a time: the rest wait their turn (entering a building used to stack a disclaimer toast, a tip and a
+   * fact card over the chip). A waiting line shortens every toast; the same text is never queued twice.
+   */
   toast(text: string, ms = 3200): void {
-    const el = h('div', { class: 'toast' }, text);
-    this.toasts.append(el);
-    while (this.toasts.childElementCount > 4) this.toasts.firstElementChild!.remove();
-    setTimeout(() => el.remove(), ms);
+    if (this.toastNow === text || this.toastQueue.some((t) => t.text === text)) return;
+    this.toastQueue.push({ text, ms });
+    while (this.toastQueue.length > 5) this.toastQueue.shift();
+    if (this.toastNow === null) this.nextToast();
+  }
+
+  private nextToast(): void {
+    const t = this.toastQueue.shift();
+    if (!t) { this.toastNow = null; return; }
+    this.toastNow = t.text;
+    const el = h('div', { class: 'toast' }, t.text);
+    this.toasts.replaceChildren(el);
+    setTimeout(() => { el.remove(); this.nextToast(); }, this.toastQueue.length ? Math.min(t.ms, 2000) : t.ms);
   }
 
   update(dt: number): void {

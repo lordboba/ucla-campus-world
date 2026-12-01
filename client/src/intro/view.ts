@@ -139,6 +139,8 @@ const ICONS: Record<IntroSuggestion['icon'], string> = {
 export interface CardCallbacks { onChoose(id: string): void; onExplore(): void; }
 
 export class WhatNextCard {
+  /** Input is ignored for this long after the card appears. */
+  static readonly GRACE_MS = 1000;
   readonly root: HTMLDivElement;
   private readonly onKey: (e: KeyboardEvent) => void;
   private open = false;
@@ -150,11 +152,14 @@ export class WhatNextCard {
       const t = e.target as HTMLElement | null;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
       const n = e.code === 'Digit1' ? 0 : e.code === 'Digit2' ? 1 : e.code === 'Digit3' ? 2 : -1;
-      if (n >= 0 && n < this.ids.length) { e.preventDefault(); this.cb.onChoose(this.ids[n]); }
+      if (n >= 0 && n < this.ids.length) { e.preventDefault(); if (this.armed()) this.cb.onChoose(this.ids[n]); }
       else if (e.code === 'Escape') { e.preventDefault(); this.cb.onExplore(); }
     };
   }
   private ids: string[] = [];
+  /** The card ignores taps / number keys until this time (performance.now()): it appears under a thumb that was heading for a game button. */
+  private armAt = 0;
+  private armed(): boolean { return performance.now() >= this.armAt; }
 
   show(suggestions: readonly IntroSuggestion[], device: InputDevice): void {
     const list = el('div', { class: 'ucw-next-list' });
@@ -163,18 +168,23 @@ export class WhatNextCard {
       const icon = el('span', { class: 'ucw-next-icon' }); icon.append(svg('', '0 0 24 24', ICONS[s.icon] ?? ICONS.star));
       const b = el('button', { type: 'button', class: 'ucw-next-opt', 'data-id': s.id }, icon,
         el('span', { class: 'body' }, el('strong', {}, s.title), el('span', { class: 'blurb' }, s.blurb)), el('kbd', { class: 'ucw-key', 'aria-hidden': 'true' }, String(i + 1)));
-      b.addEventListener('click', () => this.cb.onChoose(s.id));
+      b.addEventListener('click', () => { if (this.armed()) this.cb.onChoose(s.id); });
       list.append(b);
     });
     const explore = el('button', { type: 'button', class: 'ucw-next-explore' }, 'Just explore', el('kbd', { class: 'ucw-key', 'aria-hidden': 'true' }, 'Esc'));
-    explore.addEventListener('click', () => this.cb.onExplore());
+    explore.addEventListener('click', () => { if (this.armed()) this.cb.onExplore(); });
     const h = el('h2', { id: 'ucw-next-title' }); h.append('What ', el('b', {}, 'next'), '?');
     this.root.replaceChildren(h, el('p', { class: 'ucw-next-sub', id: 'ucw-next-sub' }, 'You have got the moves. Three ideas, or ignore them all: the whole campus is open.'),
       list, el('div', { class: 'ucw-next-foot' }, el('small', {}, device === 'touch'
         ? 'Quests, the Almanac and more: tap Activities (under Menu). You can replay this intro from the menu.'
         : 'Quests (J), the Almanac (B) and more: Menu › Activities. You can replay this intro from the menu.'), explore));
     this.root.classList.toggle('touch', device === 'touch');
-    if (!this.open) { this.parent.append(this.root); window.addEventListener('keydown', this.onKey); }
+    if (!this.open) {
+      this.parent.append(this.root); window.addEventListener('keydown', this.onKey);
+      this.armAt = performance.now() + WhatNextCard.GRACE_MS;
+      this.root.classList.add('arming');
+      setTimeout(() => this.root.classList.remove('arming'), WhatNextCard.GRACE_MS);
+    }
     this.open = true;
     // move focus into the card only when nothing else has it (never steal it from a text field)
     const act = document.activeElement;

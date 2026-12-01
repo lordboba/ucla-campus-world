@@ -27,6 +27,7 @@
 //   addPortal()        a door at the east end of a corridor that leads elsewhere (utility tunnels, residence floors)
 //   exteriorGround     ground height outdoors (terrain) for the spot the player is put on when leaving
 
+import { keyHint } from '../ui/touchControls.ts';
 import './interior.css';
 import type * as THREE from 'three';
 import type { Building, Classroom } from '../../../shared/types.ts';
@@ -783,7 +784,7 @@ export class InteriorSystem {
       b.textContent = alt.title;
       line.append(b, ` · ${alt.floorLabel()}`);
       sub.textContent = alt.chipSub();
-      if (alt.floors().length > 1 && alt.openFloorPicker) btn('Floors (F)', () => this.openFloorPicker());
+      if (alt.floors().length > 1 && alt.openFloorPicker) btn(keyHint('Floors', 'F'), () => this.openFloorPicker());
       btn('Exit building', () => this.exitBuilding());
       this.chip.replaceChildren(line, sub, actions);
       this.chip.classList.remove('hidden');
@@ -793,14 +794,14 @@ export class InteriorSystem {
     if (room) {
       b.textContent = room.scene.info.title;
       sub.textContent = room.scene.info.subtitle;
-      btn(room.scene.info.photos.length ? 'Photo & info (P)' : 'Room info (P)', () => this.openPhoto(0));
+      btn(keyHint(room.scene.info.photos.length ? 'Photo & info' : 'Room info', 'P'), () => this.openPhoto(0));
       btn('Leave room', () => this.leaveRoom());
     } else {
       b.textContent = scene.plan.title;
       line.append(b, ` · ${scene.floorPlan.label}`);
       sub.textContent = !scene.plan.procedural ? [sigSpace?.hud ? sigSpace.name : '', 'hand-authored interior'].filter(Boolean).join(' · ')
         : scene.floorPlan.classroomCount ? `${scene.floorPlan.classroomCount} classroom${scene.floorPlan.classroomCount === 1 ? '' : 's'} on this floor · procedural interior` : 'procedural interior';
-      if (scene.plan.floors.length > 1) btn('Floors (F)', () => this.openFloorPicker());
+      if (scene.plan.floors.length > 1) btn(keyHint('Floors', 'F'), () => this.openFloorPicker());
       btn('Exit building', () => this.exitBuilding());
     }
     if (room) line.append(b);

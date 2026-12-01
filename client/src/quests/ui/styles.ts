@@ -135,7 +135,7 @@ export const QUEST_CSS = `
 
 /* ---------- tracker chip ---------- */
 .qs-tracker { position: absolute; left: var(--qs-tracker-left, 12px); top: var(--qs-tracker-top, 148px); width: min(318px, calc(100vw - 24px)); pointer-events: auto;
-  display: flex; flex-direction: column; gap: 6px; z-index: 4; }
+  display: flex; flex-direction: column; gap: 6px; z-index: 3; }
 .qs-track { --qs-accent: var(--qs-gold); background: var(--qs-panel); border-radius: 12px; border-left: 3px solid var(--qs-accent); padding: 8px 10px 9px 11px; backdrop-filter: blur(3px); }
 .qs-track-top { display: flex; align-items: center; gap: 7px; min-height: 24px; }
 .qs-track-top .qs-ico { color: var(--qs-accent); display: flex; flex: none; }
@@ -158,6 +158,17 @@ export const QUEST_CSS = `
 .qs-track.qs-min .qs-track-obj, .qs-track.qs-min .qs-track-detail, .qs-track.qs-min .qs-bar, .qs-track.qs-min .qs-track-actions, .qs-track.qs-min .qs-thumb { display: none; }
 .qs-tracker.qs-all-min { width: auto; max-width: min(318px, calc(100vw - 24px)); align-items: flex-start; }
 .qs-tracker.qs-all-min .qs-track { max-width: 100%; }
+/* placed by trackerLayout.ts: capped to the free gap when the screen is full (the card scrolls), gone while a panel is up */
+.qs-tracker { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.qs-tracker.qs-away { display: none !important; }
+.qs-tracker .qs-track { flex: none; }
+/* touch: 44 px targets - the whole pill expands; the round buttons get a larger hit area than their glyph */
+.qs-touch .qs-track.qs-min { min-height: 44px; display: flex; align-items: center; }
+.qs-touch .qs-track.qs-min .qs-track-top { flex: 1; min-width: 0; }
+.qs-touch .qs-track-x { position: relative; width: 32px; height: 32px; }
+.qs-touch .qs-track-x::after { content: ''; position: absolute; inset: -6px; }
+.qs-touch .qs-btn.qs-small { min-height: 44px; padding: 4px 14px; }
+.qs-touch .qs-hud-btn kbd { display: none; }
 
 /* ---------- photo viewer ---------- */
 .qs-photo { position: relative; background: #0b1420; border-radius: 12px; overflow: hidden; border: 1px solid var(--qs-line); aspect-ratio: 3 / 2; display: flex; align-items: center; justify-content: center; }

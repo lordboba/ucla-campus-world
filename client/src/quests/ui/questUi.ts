@@ -14,6 +14,7 @@ import { h, icon, keepFocus, QUEST_ACCENT, setText, trapFocus } from './dom.ts';
 import type { IconName } from './dom.ts';
 import { KickOverlay } from './kickOverlay.ts';
 import { ensureQuestStyles } from './styles.ts';
+import { placeTracker, type LayoutRect } from './trackerLayout.ts';
 
 export interface QuestUiOptions {
   /** Overlay container (game.ui.root). The UI adds ONE absolutely positioned child and never touches siblings. */
@@ -43,6 +44,24 @@ export interface QuestUiOptions {
    * integrator presents it itself (the Rose Bowl Field Goal minigame); otherwise the built-in overlay opens.
    */
   onOpenKick?: () => boolean;
+  /**
+   * What the tracker (pill / card) must keep clear of right now, measured by the integrator about four times a second
+   * while a quest runs: see ./trackerLayout.ts. Omitted = the fixed CSS position (--qs-tracker-top / -left).
+   */
+  trackerLayout?: () => TrackerSurroundings | null;
+  /**
+   * The quest's guidance (guide bar / waypoint) can be dismissed by the player: while `hidden()` is true the tracker
+   * offers "Show guide", which calls `show()`.
+   */
+  guide?: { hidden(): boolean; show(): void };
+}
+
+export interface TrackerSurroundings {
+  /** Hide the tracker altogether (a full-screen map, a menu, a radial wheel is up). */
+  hidden: boolean;
+  left: number; startTop: number;
+  columns?: readonly number[];
+  obstacles: readonly LayoutRect[];
 }
 
 /** One card of the "Activities" section (plain data + callbacks; this module knows nothing about minigames). */
@@ -133,7 +152,7 @@ export class QuestUi {
     this.manager = opts.manager;
     ensureQuestStyles(opts.root.ownerDocument);
     const touch = opts.touch ?? (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches);
-    this.compactDefault = typeof matchMedia === 'function' && matchMedia('(max-width: 700px)').matches;
+    this.compactDefault = typeof matchMedia === 'function' && matchMedia('(max-width: 700px), (max-height: 460px)').matches; // phones, upright and landscape
     this.trackerEl = h('div', { class: 'qs-tracker qs-hidden', role: 'region', 'aria-label': 'Active quests' });
     this.toastsEl = h('div', { class: 'qs-toasts' });
     this.resultEl = h('div', { class: 'qs-result-layer' });
@@ -229,7 +248,9 @@ export class QuestUi {
     const s = this.manager.getState();
     const now = this.manager.now();
     const model = trackerModel(s, now);
+    if (model && this.opts.guide && (this.opts.guide.hidden() === true) !== this.guideWasHidden) { this.guideWasHidden = !this.guideWasHidden; this.renderTracker(s); }
     if (model) model.items.forEach((item, i) => { const r = this.trackRefs[i]; if (r) this.fillTrack(r, item); });
+    this.layoutTracker();
     if (this.view === 'lobby') {
       if (this.lobbyTimerEl) setText(this.lobbyTimerEl, lobbyView(s.lobby, s.playerId, (id) => this.manager.playerName(id), now, this.lobbyActivity).timerText);
       if (!s.lobby.lobby && performance.now() - this.lastLobbyPoll > LOBBY_POLL_MS) { this.lastLobbyPoll = performance.now(); this.manager.refreshLobbies(); }
@@ -610,11 +631,12 @@ export class QuestUi {
     const model = trackerModel(s, this.manager.now());
     if (model && !this.trackerTouched && !s.trackerMinimized) model.minimized = this.compactDefault;
     if (!model) {
-      if (this.trackerKey !== '') { this.trackerKey = ''; this.trackRefs = []; this.trackerEl.replaceChildren(); this.trackerEl.classList.add('qs-hidden'); }
+      if (this.trackerKey !== '') { this.trackerKey = ''; this.trackRefs = []; this.trackerEl.replaceChildren(); this.trackerEl.classList.add('qs-hidden'); this.setTrackerBottom(null); }
       return;
     }
     const ladder = this.manager.photo();
-    const key = JSON.stringify([model.minimized, model.items.map((i) => [i.slot, i.questId, i.title, i.stepText, i.actions]), ladder?.photo ?? '', s.solo?.index ?? -1]);
+    const guideHidden = this.opts.guide?.hidden() === true;
+    const key = JSON.stringify([model.minimized, model.items.map((i) => [i.slot, i.questId, i.title, i.stepText, i.actions]), ladder?.photo ?? '', s.solo?.index ?? -1, guideHidden]);
     if (key !== this.trackerKey) {
       this.trackerKey = key;
       this.trackRefs = [];
@@ -625,6 +647,34 @@ export class QuestUi {
       if (active !== null) this.trackerEl.querySelector<HTMLElement>(`[data-fk="${active}"]`)?.focus({ preventScroll: true });
     }
     model.items.forEach((item, i) => { const r = this.trackRefs[i]; if (r) this.fillTrack(r, item); });
+    this.layoutTracker();
+  }
+
+  /** Put the tracker in the first spot that covers nothing (trackerLayout.ts), or take it away while a panel is up. */
+  private layoutKey = '';
+  private guideWasHidden = false;
+  private trackerBottom: number | null = null;
+  private setTrackerBottom(v: number | null): void {
+    if (v === this.trackerBottom) return;
+    this.trackerBottom = v;
+    if (v === null) this.opts.root.style.removeProperty('--qs-tracker-bottom'); else this.opts.root.style.setProperty('--qs-tracker-bottom', `${Math.round(v)}px`);
+  }
+  private layoutTracker(): void {
+    const env = this.trackerKey === '' ? null : this.opts.trackerLayout?.() ?? null;
+    if (!env) return;
+    const el = this.trackerEl;
+    el.classList.toggle('qs-away', env.hidden);
+    if (env.hidden) { this.setTrackerBottom(null); return; }
+    const w = el.offsetWidth, h = el.scrollHeight;
+    if (w === 0) return;
+    const p = placeTracker({ vw: window.innerWidth, vh: window.innerHeight, width: w, height: h, left: env.left, startTop: env.startTop, columns: env.columns, obstacles: env.obstacles });
+    // the pill's lower edge, for layers that stack under it on phones (--qs-tracker-bottom: the fact card banner)
+    this.setTrackerBottom(el.classList.contains('qs-all-min') && p.left === env.left ? p.top + Math.min(h, p.maxHeight ?? h) : null);
+    const key = `${p.left}|${p.top}|${p.maxHeight ?? ''}`;
+    if (key === this.layoutKey) return;
+    this.layoutKey = key;
+    el.style.left = `${p.left}px`; el.style.top = `${p.top}px`;
+    el.style.maxHeight = p.maxHeight === null ? '' : `${p.maxHeight}px`;
   }
 
   private track(item: TrackerItem, minimized: boolean, photo: string | null): HTMLElement {
@@ -656,6 +706,9 @@ export class QuestUi {
     const add = (a: TrackerAction, label: string, cls: string, run: () => void): void => {
       actions.append(h('button', { class: `qs-btn qs-small ${cls}`, type: 'button', text: label, 'data-fk': `t-${item.slot}-${a}`, onclick: run }));
     };
+    if (item.slot === 'solo' && this.opts.guide?.hidden() === true) {
+      actions.append(h('button', { class: 'qs-btn qs-small', type: 'button', text: 'Show guide', 'data-fk': `t-${item.slot}-guide`, onclick: () => { this.opts.guide?.show(); this.renderTracker(this.manager.getState()); } }));
+    }
     for (const a of item.actions) {
       if (a === 'kick') add(a, 'Take the kick', 'qs-primary', () => { this.openKick(); });
       else if (a === 'photo' && photo === null) add(a, 'Photo + hints', '', () => { this.openPhoto(); });

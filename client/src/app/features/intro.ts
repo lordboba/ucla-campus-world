@@ -18,6 +18,7 @@
 //   - automated browsers (navigator.webdriver) do not get the automatic intro / tips unless the page is opened
 //     with ?intro=1, so the other end-to-end suites keep their clean HUD; ?intro=0 switches both off for anybody.
 // Test helpers: window.__game.intro (bottom of this file). Service: ctx.services 'intro'.
+import * as THREE from 'three';
 import {
   DEFAULT_SUGGESTIONS, IntroExperience, showTip, spawnShot, TIP_TEXT,
   type IntroEvent, type IntroSuggestion, type SpawnLandmark, type TipId,
@@ -34,6 +35,8 @@ import { TUNNELS_INTERIOR } from './tunnels.ts';
 /** What other features get from ctx.services.get('intro'). */
 export interface IntroService {
   readonly active: boolean;
+  /** True while the step chips (look, walk, sprint, jump, swing, map) are running: other features hold their own prompts back. */
+  readonly teaching: boolean;
   replay(): void;
   skip(): void;
 }
@@ -62,7 +65,11 @@ export function register(ctx: AppContext): void {
     ? { ...x, title: 'Race to Royce Hall', blurb: 'An on-foot time trial through the rings against a ghost. Beat it if you can.' } : { ...x }));
 
   let beacon: ObjectiveBeacon | null = null;
-  let cardUp = false, cardHeld = false, mapOpen = false;
+  let beaconPos: { x: number; y: number; z: number } | null = null;
+  let cardUp = false, cardHeld = false;
+  /** Panels / menus that are open right now (Game.blockInput reasons, without the intro's own card): the intro hides and waits. */
+  const panels = new Set<string>();
+  let paused = false;
   let lastShot: { yaw: number; pitch: number; inView: string[] } | null = null;
   let lastSuggestion: string | null = null;
 
@@ -74,11 +81,13 @@ export function register(ctx: AppContext): void {
     hooks: {
       sfx: (id) => audio(id === 'ui-confirm' ? 'ui.confirm' : id === 'ui-open' ? 'ui.open' : 'ui.close'),
       beacon: (pos) => {
-        if (!pos) { beacon?.dispose(); beacon = null; return; }
+        beaconPos = pos ? { x: pos.x, y: pos.y, z: pos.z } : null;
+        if (!pos) { beacon?.dispose(); beacon = null; syncMark(); return; }
         const ext = game.exterior('ucla');
         if (!ext) return;
-        beacon ??= createObjectiveBeacon({ radius: 1.6, height: 26, quality: ctx.quality });
-        beacon.object.position.set(pos.x, pos.y - 26, pos.z);
+        // a tall, wide light beam that starts AT the anchor (its bright end) and rises over the roofs into the sky
+        beacon ??= createObjectiveBeacon({ radius: 5, height: 80, quality: ctx.quality });
+        beacon.object.position.set(pos.x, pos.y, pos.z);
         ext.scene.add(beacon.object);
       },
       // the HUD has no Map button: the minimap (a click opens the map) and the touch Map button pulse
@@ -88,15 +97,52 @@ export function register(ctx: AppContext): void {
       onDone: () => { cardUp = false; syncCard(); beacon?.dispose(); beacon = null; },
     },
   });
+  // On-screen marker of the swing anchor: a ring + "Swing here" on the anchor while it is in view, an arrow on the
+  // screen edge pointing to it while it is not (the beam alone was missed by the playtesters).
+  const mark = document.createElement('div');
+  mark.className = 'ucw-anchor-mark'; mark.hidden = true; mark.setAttribute('aria-hidden', 'true');
+  const markArrow = document.createElement('i'), markText = document.createElement('span');
+  markText.textContent = 'Swing here';
+  mark.append(markArrow, markText);
+  game.ui.root.append(mark);
+  const markV = new THREE.Vector3();
+  function syncMark(): void {
+    const pos = beaconPos;
+    if (!pos || paused || !intro.active || s.interior) { mark.hidden = true; return; }
+    const w = window.innerWidth, h = window.innerHeight;
+    markV.set(pos.x, pos.y, pos.z).project(game.camera);
+    const behind = markV.z > 1;
+    let x = (markV.x * 0.5 + 0.5) * w, y = (-markV.y * 0.5 + 0.5) * h;
+    if (behind) { x = w - x; y = h / 2; } // behind the camera: point to the side to turn to, level
+    const mx = 44, top = 64, bottom = h - (game.ui.touch ? 150 : 110);
+    const off = behind || x < mx || x > w - mx || y < top || y > bottom;
+    if (off) {
+      // slide the point along the ray from the screen centre until it meets the safe box
+      let dx = x - w / 2, dy = y - h / 2;
+      if (Math.hypot(dx, dy) < 1) { dx = 0; dy = 1; } // straight behind: point down (turn around)
+      const k = Math.min(dx !== 0 ? (w / 2 - mx) / Math.abs(dx) : Infinity, dy !== 0 ? (dy > 0 ? bottom - h / 2 : h / 2 - top) / Math.abs(dy) : Infinity);
+      x = w / 2 + dx * k; y = h / 2 + dy * k;
+      markArrow.style.transform = `rotate(${Math.atan2(dy, dx) + Math.PI / 2}rad)`;
+    }
+    mark.classList.toggle('off', off);
+    mark.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    mark.hidden = false;
+  }
+
   const style = document.createElement('style');
-  style.textContent = '.ucw-map-pulse { animation: ucw-map-pulse 1.1s ease-in-out infinite; } @keyframes ucw-map-pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 209, 0, .55); } } @media (prefers-reduced-motion: reduce) { .ucw-map-pulse { animation: none; outline: 3px solid #ffd100; } } .ucw-next.ucw-wait { display: none !important; } @media (max-width: 700px) { #ui .ucw-intro { bottom: 306px; } }'; // phones: the chip sits above the real touch cluster (Swing button)
+  style.textContent = '#ui.ucw-paused .ucw-intro, #ui.ucw-paused .ucw-next, #ui.ucw-paused .ucw-anchor-mark { display: none !important; } '
+    + '.ucw-anchor-mark { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 2; pointer-events: none !important; } .ucw-anchor-mark[hidden] { display: none; } '
+    + '.ucw-anchor-mark i { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 4px solid #ffd100; box-shadow: 0 0 0 2px rgba(15,28,44,.75), 0 0 16px rgba(255,209,0,.8); animation: ucw-anchor 1s ease-in-out infinite; } '
+    + '.ucw-anchor-mark span { position: absolute; left: 0; top: 28px; transform: translateX(-50%); white-space: nowrap; background: rgba(15,28,44,.88); color: #ffd100; font-weight: 800; font-size: 13px; padding: 3px 9px; border-radius: 999px; border: 1px solid rgba(255,209,0,.6); } '
+    + '.ucw-anchor-mark.off i { border: 0; border-radius: 0; box-shadow: none; left: -20px; top: -20px; width: 40px; height: 40px; background: #ffd100; clip-path: polygon(50% 0, 100% 100%, 50% 72%, 0 100%); filter: drop-shadow(0 0 3px #0f1c2c); animation: none; } '
+    + '.ucw-anchor-mark.off span { top: 24px; } '
+    + '@keyframes ucw-anchor { 50% { transform: scale(1.25); } } @media (prefers-reduced-motion: reduce) { .ucw-anchor-mark i { animation: none; } } '
+    + '.ucw-map-pulse { animation: ucw-map-pulse 1.1s ease-in-out infinite; } @keyframes ucw-map-pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 209, 0, .55); } } @media (prefers-reduced-motion: reduce) { .ucw-map-pulse { animation: none; outline: 3px solid #ffd100; } } @media (max-width: 700px) { #ui .ucw-intro { bottom: 306px; } }'; // phones: the chip sits above the real touch cluster (Swing button)
   document.head.append(style);
 
   /** The card is a dialog: hold the game input while it is up (and free the mouse), but never over the open map. */
   function syncCard(): void {
-    const card = game.ui.root.querySelector<HTMLElement>('.ucw-next');
-    card?.classList.toggle('ucw-wait', cardUp && mapOpen);
-    const hold = cardUp && !mapOpen;
+    const hold = cardUp && !paused; // #ui.ucw-paused hides the card (and the step chip) while another panel is open
     if (hold !== cardHeld) { cardHeld = hold; game.blockInput(BLOCK, hold); if (hold) game.input.releaseLock(); }
   }
 
@@ -106,7 +152,7 @@ export function register(ctx: AppContext): void {
       const mg = minigames();
       if (mg?.start) { void mg.start('swing-trial', {}); return; }
       const r = questsService(ctx)?.manager.start('swing-trials');
-      if (!r?.ok) game.bus.emit('ui:toast', { text: 'Time trials are on the quest board (J).', ms: 3200 });
+      if (!r?.ok) game.bus.emit('ui:toast', { text: game.ui.touch ? 'Time trials are on the quest board (Activities › Quests).' : 'Time trials are on the quest board (J).', ms: 3200 });
     } else if (id === 'bear-plaque') {
       const bear = landmarkList(ctx).find((l) => l.id === 'bruin-bear');
       const pos = bearPlaque ?? (bear ? bear.pos : null);
@@ -114,7 +160,7 @@ export function register(ctx: AppContext): void {
     } else if (id === 'rose-bowl-bus') {
       const stop = (() => { try { return travel?.listStops()[0] ?? null; } catch { return null; } })();
       if (stop) game.setWaypoint({ x: stop.pos[0], z: stop.pos[1], zone: stop.zone, label: `Bus stop ${stop.name}: ride to the Rose Bowl` });
-      else game.bus.emit('ui:toast', { text: 'Find a bus stop on the map (M) to ride to the Rose Bowl.', ms: 3600 });
+      else game.bus.emit('ui:toast', { text: game.ui.touch ? 'Find a bus stop on the map to ride to the Rose Bowl.' : 'Find a bus stop on the map (M) to ride to the Rose Bowl.', ms: 3600 });
     }
   }
   // the real fact marker of the Bruin Bear (world/facts.json place/bruin-bear)
@@ -148,7 +194,16 @@ export function register(ctx: AppContext): void {
   game.bus.on('traversal:attach', () => feed({ type: 'grappleAttached' }));
   game.bus.on('traversal:release', () => feed({ type: 'swingReleased' }));
   // the map reports itself through Game.blockInput('map', open) whichever way it was opened (M, the HUD / touch button, the menu)
-  game.bus.on('ui:panel', ({ reason, open }) => { if (reason !== 'map') return; mapOpen = open; if (open) feed({ type: 'mapOpened' }); syncCard(); });
+  // Any panel (menu, map, Almanac, quest board, scoreboard ...) pauses the intro: the chip / card are hidden and the
+  // step timers stop until it closes - the intro no longer draws over a menu or runs out behind it.
+  game.bus.on('ui:panel', ({ reason, open }) => {
+    if (reason === BLOCK) return;
+    if (open) panels.add(reason); else panels.delete(reason);
+    paused = panels.size > 0;
+    game.ui.root.classList.toggle('ucw-paused', paused);
+    if (reason === 'map' && open) feed({ type: 'mapOpened' });
+    syncCard(); syncMark();
+  });
   // the player went off to do something (a door, the bus, a plaque, a quest board): bow out quietly
   game.bus.on('interact', () => feed({ type: 'interacted' }));
   intro.director.onSignal((sig) => {
@@ -169,7 +224,7 @@ export function register(ctx: AppContext): void {
   let pYaw = game.player.camYaw, pPitch = game.player.camPitch, px = s.pos[0], pz = s.pos[2], air = false;
   let slow = 0, lastInterior: string | null = s.interior;
   game.addSystem((dt) => {
-    if (intro.active) {
+    if (intro.active && !paused) {
       const p = game.player;
       let dyaw = Math.abs(p.camYaw - pYaw);
       if (dyaw > Math.PI) dyaw = Math.PI * 2 - dyaw;
@@ -182,7 +237,8 @@ export function register(ctx: AppContext): void {
       if (!hasTraversal()) { const up = p.position.y - p.groundY > 0.35; if (up && !air) intro.feed({ type: 'jumped' }); air = up; }
       beacon?.update(performance.now() / 1000);
       intro.update(dt);
-    }
+      syncMark();
+    } else if (!mark.hidden) syncMark();
     pYaw = game.player.camYaw; pPitch = game.player.camPitch; px = s.pos[0]; pz = s.pos[2];
     // ---- tips (cheap, ~2 Hz)
     slow += dt;
@@ -190,10 +246,12 @@ export function register(ctx: AppContext): void {
     slow = 0;
     if (!tipsAuto || !s.started) return;
     if (s.interior !== lastInterior) { lastInterior = s.interior; indoorsPending = !!s.interior && s.interior !== TUNNELS_INTERIOR && !s.interior.startsWith('bus:'); }
-    if (indoorsPending && s.interior) { if (offer('indoors')) indoorsPending = false; } else if (!s.interior) indoorsPending = false;
-    if (focusTip) { if (offer(focusTip)) focusTip = null; }
+    // one transient message at a time: a tip waits for the toast that is up (the fact cards wait for both)
+    const quiet = !game.ui.root.querySelector('.toast');
+    if (indoorsPending && s.interior) { if (quiet && offer('indoors')) indoorsPending = false; } else if (!s.interior) indoorsPending = false;
+    if (focusTip) { if (quiet && offer(focusTip)) focusTip = null; }
     const w = ctx.weather.get('ucla');
-    if (s.zone === 'ucla' && !s.interior && w && w.source !== 'fallback' && (w.precipMmH > 0 || /rain|drizzle|shower|thunder/i.test(`${w.condition} ${w.description}`))) offer('rain');
+    if (s.zone === 'ucla' && !s.interior && w && w.source !== 'fallback' && (w.precipMmH > 0 || /rain|drizzle|shower|thunder/i.test(`${w.condition} ${w.description}`)) && quiet) offer('rain');
   });
 
   // ------------------------------------------------------------------ tips
@@ -245,14 +303,14 @@ export function register(ctx: AppContext): void {
     graphics.parentElement.insertBefore(label, graphics);
   }
 
-  ctx.services.set('intro', { get active() { return intro.active; }, replay: () => intro.replay(), skip: () => intro.skip() } satisfies IntroService);
+  ctx.services.set('intro', { get active() { return intro.active; }, get teaching() { return intro.director.phase === 'step' || intro.director.phase === 'celebrate'; }, replay: () => intro.replay(), skip: () => intro.skip() } satisfies IntroService);
 
   // ------------------------------------------------------------------ test helpers (window.__game.intro)
   const visible = (sel: string): boolean => { const el = game.ui.root.querySelector<HTMLElement>(sel); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; };
   const state = (): Record<string, unknown> => ({
     active: intro.active, auto, phase: intro.director.phase, step: intro.director.step, index: intro.director.index, progress: intro.director.progress,
     outcomes: { ...intro.director.outcomes }, doneReason: intro.director.doneReason, seen: intro.seen, device: intro.device.device,
-    traversal: hasTraversal(), chipVisible: visible('.ucw-intro-chip'), chipTitle: game.ui.root.querySelector('.ucw-intro-title')?.textContent ?? null,
+    paused, panels: [...panels], anchorMark: mark.hidden ? null : { off: mark.classList.contains('off'), transform: mark.style.transform }, traversal: hasTraversal(), chipVisible: visible('.ucw-intro-chip'), chipTitle: game.ui.root.querySelector('.ucw-intro-title')?.textContent ?? null,
     chipHint: game.ui.root.querySelector('.ucw-intro-hint')?.textContent ?? null, glyphs: [...game.ui.root.querySelectorAll('.ucw-intro-glyphs > *')].map((e) => e.textContent || e.getAttribute('class') || ''),
     cardVisible: visible('.ucw-next'), cardHeld, suggestions: suggestions.map((x) => ({ id: x.id, title: x.title })), lastSuggestion,
     beacon: beacon ? { x: beacon.object.position.x, y: beacon.object.position.y + 26, z: beacon.object.position.z } : null,

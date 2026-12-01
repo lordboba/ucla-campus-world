@@ -1,10 +1,11 @@
 import * as THREE from 'three';
+import type { Building } from '../../shared/types.ts';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { EventBus, type GameEvents } from '../src/core/events.ts';
 import { createState } from '../src/core/state.ts';
 import { makeFixtureZone } from '../src/dev/fixtures.ts';
 import { InteractionSystem } from '../src/player/interaction.ts';
-import { ExteriorScene } from '../src/world/exteriorScene.ts';
+import { ExteriorScene, footprintDistance, namedBuildingAt } from '../src/world/exteriorScene.ts';
 import { LabelManager } from '../src/world/labels.ts';
 
 // textures.ts / textSprite.ts draw on canvases: a no-op 2D context is enough to build the scene in node
@@ -55,5 +56,34 @@ describe('LabelManager line of sight', () => {
     labels.update(0.5, 0, 0, cam);
     expect(sprite().visible).toBe(false);
     labels.dispose();
+  });
+});
+
+describe('HUD location line: the building the player is really at (playtest r1: "Parking 2" in front of a sorority house)', () => {
+  const box = (id: string, name: string | undefined, x0: number, z0: number, x1: number, z1: number) => {
+    const footprint: [number, number][] = [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+    const centroid: [number, number] = [(x0 + x1) / 2, (z0 + z1) / 2];
+    return { b: { id, name, kind: 'yes', footprint, height: 10, levels: 2, centroid, entrances: [] } as unknown as Building, r: Math.hypot(x1 - x0, z1 - z0) / 2 };
+  };
+  // a 160 m long parking structure and, 30 m across the street from its end, an unnamed house
+  const list = [box('p2', 'Parking 2', 0, 0, 160, 40), box('house', undefined, 150, 70, 165, 85), box('royce', 'Royce Hall', 300, 0, 340, 60)];
+
+  it('measures to the walls, not to the bounding circle', () => {
+    expect(footprintDistance(80, 20, list[0].b.footprint)).toBe(0);
+    expect(footprintDistance(80, 52, list[0].b.footprint)).toBeCloseTo(12, 6);
+    expect(footprintDistance(170, 50, list[0].b.footprint)).toBeCloseTo(Math.hypot(10, 10), 6);
+  });
+
+  it('names a building only within reach of its walls and not past a nearer unnamed one', () => {
+    expect(namedBuildingAt(80, 45, list)?.name).toBe('Parking 2');            // 5 m from its wall
+    expect(namedBuildingAt(158, 66, list)).toBeNull();                         // in front of the house: 26 m from the structure (inside its bounding circle)
+    expect(namedBuildingAt(158, 62, list)).toBeNull();                         // 22 m from the structure, 8 m from the house: the house is where you are
+    expect(namedBuildingAt(60, 60, list)?.name).toBe('Parking 2');             // 20 m out on open ground: still the nearest thing
+    expect(namedBuildingAt(158, 48, list)?.name).toBe('Parking 2');           // 8 m from the structure, 22 m from the house
+    const shed = [...list, box('shed', undefined, 318, 68, 322, 72)];
+    expect(namedBuildingAt(320, 78, shed)).toBeNull();                         // 6 m from an unnamed shed, 18 m from Royce
+    expect(namedBuildingAt(320, 66, shed)?.name).toBe('Royce Hall');           // between them: the hall is as near as the shed
+    expect(namedBuildingAt(320, 65, list)?.name).toBe('Royce Hall');
+    expect(namedBuildingAt(500, 500, list)).toBeNull();
   });
 });

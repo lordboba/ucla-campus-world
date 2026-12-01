@@ -22,6 +22,7 @@ import { InteractionSystem } from '../player/interaction.ts';
 import type { UiHost } from '../ui/host.ts';
 import { Ui } from '../ui/index.ts';
 import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData, type ExteriorOptions } from '../world/exteriorScene.ts';
+import { setLabelKeepOut } from '../world/labels.ts';
 import { loadClassrooms, loadZone } from '../world/loader.ts';
 import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
 import { LIGHTING, loadSkyEnvironment } from '../world/sky.ts';
@@ -102,6 +103,25 @@ export class Game implements UiHost {
     this.net = new NetClient(this.bus, this.state);
     this.remotes = new RemotePlayers(this.bus, this.state);
     this.ui = new Ui(this, this.input, canvas);
+    // world labels (building names) fade out behind the location line and the minimap instead of reading through them
+    let boxes: Array<[number, number, number, number]> = [], boxesAt = -1e9;
+    setLabelKeepOut(() => {
+      const now = performance.now();
+      if (now - boxesAt < 400) return boxes;
+      boxesAt = now; boxes = [];
+      const w = window.innerWidth, h = window.innerHeight;
+      for (const el of this.ui.root.querySelectorAll<HTMLElement>('#hud-info, .minimap')) {
+        const r = el.getBoundingClientRect();
+        if (r.width <= 0 || r.height <= 0) continue;
+        // a label is about 120 x 28 px around its anchor
+        boxes.push([((r.left - 70) / w) * 2 - 1, 1 - ((r.bottom + 18) / h) * 2, ((r.right + 70) / w) * 2 - 1, 1 - ((r.top - 18) / h) * 2]);
+      }
+      return boxes;
+    });
+    // indoor minimap: exits, stairs, lifts and room doors of the interior the player is in (their interactables)
+    this.ui.minimap.indoorMarks = () => this.interactions.filter((k) => k.startsWith('int:') || k === 'room:exit').map((it) => ({
+      x: it.x, z: it.z, kind: it.kind === 'int:exit' || it.kind === 'room:exit' ? 'exit' as const : it.kind === 'int:stairs' ? 'stairs' as const : it.kind === 'int:elevator' ? 'lift' as const : 'door' as const,
+    }));
     this.loop = new MainLoop((dt, now) => this.tick(dt, now));
 
     this.scenes.carry(this.player.avatar.group);
@@ -359,7 +379,7 @@ export class Game implements UiHost {
       this.player.updateCamera(dt, scene.collider);
     }
     scene.update(dt, this.camera, s.pos[0], s.pos[2]);
-    this.remotes.update(dt);
+    this.remotes.update(dt, { camera: this.camera, width: window.innerWidth, height: window.innerHeight });
     this.net.update(dt);
     for (let i = 0; i < this.systems.length; i++) this.systems[i](dt, now);
     this.ui.update(dt);

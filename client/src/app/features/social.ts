@@ -24,6 +24,7 @@ import { Avatar } from '../../player/avatar.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { h } from '../../ui/dom.ts';
+import { keyHint } from '../../ui/touchControls.ts';
 import { ENTRY_FLOOR, FLOOR_H } from '../../interior/plan.ts';
 import { PROP_STRIDE } from '../../pois/plan.ts';
 import {
@@ -466,7 +467,7 @@ export function register(ctx: AppContext): void {
     const section = h('div', { class: 'gp-menu-section', id: 'menu-social' }, h('h3', {}, 'You & friends'),
       h('div', { class: 'gp-menu-row' },
         mbtn('menu-look', 'Character look', openLook),
-        mbtn('menu-photo', 'Photo mode (P)', () => { enterPhoto(); }),
+        mbtn('menu-photo', keyHint('Photo mode', 'P'), () => { enterPhoto(); }),
         mbtn('menu-people', SOCIAL_PRESETS_ENABLED ? 'People & quick chat' : 'People', () => panel.setOpen(true))));
     page.insertBefore(section, page.querySelector('#menu-status'));
   }

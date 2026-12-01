@@ -220,7 +220,60 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
   await sleep(1000); await shot(p, '4b-phone-menu');
   const fit = await p.evaluate(() => { const r = document.querySelector('#menu .gp-menu-card').getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom, w: innerWidth, h: innerHeight }; });
   check('phone: menu card fits the screen', fit.l >= 0 && fit.r <= fit.w + 1 && fit.b <= fit.h + 1, fit);
+  await p.tap('#menu-close'); await sleep(400);
+
+  // ---------- 4c phone, playtest r1 regressions (touch targets, quest tracker placement, indoor header, panels)
+  const boxes = (pg, sels) => pg.evaluate((list) => { const o = {}; for (const s of list) { const el = [...document.querySelectorAll(s)].find((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }); if (el) { const r = el.getBoundingClientRect(); o[s] = [r.left, r.top, r.right, r.bottom]; } } return o; }, sels);
+  const H = (r) => (r ? r[3] - r[1] : 0), W = (r) => (r ? r[2] - r[0] : 0);
+  const KEEP_CLEAR = ['#hud-info', '#menu-toggle', '#touch-activities', '.minimap', '#guide-bar', '.int-chip', '#prompt', '#touch-stick', '.touch-buttons', '#touch-swing', '#touch-bear'];
+  const trackerHits = (bx) => KEEP_CLEAR.filter((k) => hit(bx['.qs-tracker'], bx[k]));
+  const tt = await boxes(p, ['#menu-toggle', '#touch-activities']);
+  check('phone: Menu and Activities are at least 44 px tall and 44 px wide', ['#menu-toggle', '#touch-activities'].every((k) => H(tt[k]) >= 44 && W(tt[k]) >= 44), tt);
+  const hints = await p.evaluate(() => { const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0; }; document.getElementById('menu-toggle').click(); const t = [...document.querySelectorAll('#menu button')].filter(vis).map((b) => [...b.childNodes].filter((n) => n.nodeType === 3 || vis(n)).map((n) => n.textContent).join('')); document.getElementById('menu-close').click(); return t; });
+  check('phone: no keyboard hints on menu buttons', hints.length > 6 && !hints.some((t) => /\((M|Tab|B|J|T|P|F|C|Esc)\)/.test(t)), hints);
+  await p.evaluate(() => window.__game.quests.start('first-day', 11));
+  check('phone: quest tracker pill shown', await waitFor(async () => await visible(p, '.qs-tracker .qs-track'), 30000));
+  await sleep(1500);
+  let tb = await boxes(p, ['.qs-tracker', ...KEEP_CLEAR]);
+  check('phone: the tracker pill covers no HUD widget and is a 44 px target', trackerHits(tb).length === 0 && H(tb['.qs-tracker']) >= 44, { hits: trackerHits(tb), tracker: tb['.qs-tracker'] });
+  await p.tap('.qs-tracker .qs-track'); await sleep(1500);
+  tb = await boxes(p, ['.qs-tracker', ...KEEP_CLEAR]);
+  check('phone: the expanded tracker card covers no HUD widget', H(tb['.qs-tracker']) > 80 && trackerHits(tb).length === 0, { hits: trackerHits(tb), tracker: tb['.qs-tracker'] });
+  await shot(p, '4c-phone-tracker-card');
+  await p.tap('#touch-map'); await sleep(1500);
+  const overMap = await p.evaluate(() => ({ map: !document.getElementById('fullmap').classList.contains('hidden'), tracker: (() => { const r = document.querySelector('.qs-tracker').getBoundingClientRect(); return r.width > 0 && r.height > 0; })(), legend: document.querySelector('.fullmap-tip').textContent, close: document.getElementById('map-close').textContent, closeH: document.getElementById('map-close').getBoundingClientRect().height }));
+  check('phone: the tracker is not drawn over the open map; touch legend; 44 px Close without a key hint', overMap.map && !overMap.tracker && /^Tap: waypoint/.test(overMap.legend) && overMap.close === 'Close' && overMap.closeH >= 44, overMap);
+  await p.tap('#map-close'); await sleep(600);
+  const boelter = await p.evaluate(() => window.__game.app.game.zoneData('ucla').buildings.find((x) => /^Boelter Hall/.test(x.name || ''))?.id);
+  await p.evaluate((id) => window.__game.enterBuilding(id, 0), boelter);
+  check('phone: indoors', await waitFor(async () => !!(await gs(p)).interior, 60000));
+  await sleep(3000);
+  tb = await boxes(p, ['.qs-tracker', ...KEEP_CLEAR]);
+  const chipBtns = await p.evaluate(() => [...document.querySelectorAll('.int-chip button')].filter((b) => b.getBoundingClientRect().width > 0).map((b) => ({ text: b.textContent, h: b.getBoundingClientRect().height, top: document.elementFromPoint(b.getBoundingClientRect().left + b.getBoundingClientRect().width / 2, b.getBoundingClientRect().top + b.getBoundingClientRect().height / 2) === b })));
+  check('phone indoors: the tracker covers neither the header buttons nor any HUD widget', trackerHits(tb).length === 0, { hits: trackerHits(tb), tracker: tb['.qs-tracker'], chip: tb['.int-chip'] });
+  check('phone indoors: Floors / Exit building are 44 px, on top and carry no key hint', chipBtns.length >= 1 && chipBtns.every((b) => b.h >= 44 && b.top && !/\(/.test(b.text)), chipBtns);
+  const lobbyCam = await p.evaluate(() => { const g = window.__game.app.game, c = g.camera, a = g.player.position; const d = Math.hypot(c.position.x - a.x, c.position.z - a.z); const half = Math.tan(c.fov * Math.PI / 360) * c.aspect * d; return { boom: d, avatar: g.player.avatar.group.visible, widthShare: half > 0 ? 0.45 / half : 9 }; });
+  check('phone indoors: the avatar does not fill the screen (hidden while the camera is squeezed against it)', !lobbyCam.avatar || lobbyCam.widthShare < 0.8, lobbyCam);
+  await shot(p, '4d-phone-indoors');
+  await p.evaluate(() => window.__game.exitBuilding()); await sleep(1500);
+  await p.evaluate(() => { const m = window.__game.quests; (m.abandon || m.drop || (() => {}))(); });
   await p.context().close(); save();
+
+  // ---------- 4e phone landscape: the expanded tracker card and the joystick (the r1 blocker)
+  const ls = await openPage('PhoneLandscape', { viewport: { width: 844, height: 390 }, deviceScaleFactor: 1, hasTouch: true, isMobile: true }, BASE + '/?q=phone&aa=0&res=0.5');
+  await ls.evaluate(() => window.__game.ready);
+  await ls.evaluate(() => window.__game.start('Lan', '#2a9d8f'));
+  await waitFor(async () => (await ls.evaluate(() => document.getElementById('hud-info').textContent.length > 2)), 60000);
+  await sleep(1500);
+  await ls.evaluate(() => window.__game.quests.start('first-day', 11));
+  check('landscape: quest tracker shown', await waitFor(async () => await visible(ls, '.qs-tracker .qs-track'), 30000));
+  await sleep(1200);
+  await ls.tap('.qs-tracker .qs-track'); await sleep(1500);
+  const lb = await boxes(ls, ['.qs-tracker', ...KEEP_CLEAR]);
+  check('landscape: the expanded tracker card covers neither the joystick nor any other HUD widget', H(lb['.qs-tracker']) > 80 && trackerHits(lb).length === 0 && lb['.qs-tracker'][3] <= 390, { hits: trackerHits(lb), tracker: lb['.qs-tracker'], stick: lb['#touch-stick'] });
+  check('landscape: the prompt (when shown) is clear of the joystick, Swing and the buttons', !lb['#prompt'] || ['#touch-stick', '#touch-swing', '.touch-buttons', '#touch-bear'].every((k) => !hit(lb['#prompt'], lb[k])), lb['#prompt']);
+  await shot(ls, '4e-landscape-tracker-card');
+  await ls.context().close(); save();
 
   // ---------- 5 credits page
   const c = await openPage('Credits', desk, BASE + '/credits.html');

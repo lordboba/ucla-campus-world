@@ -53,6 +53,15 @@ export interface CameraFx {
 }
 const MAX_TRAIL = 2.2;
 
+/**
+ * Boom length (m) below which the own avatar (about 0.9 m across the shoulders) covers more than three quarters of
+ * the view's WIDTH - at 16:9 that is under 0.6 m, on a phone held upright (9:19.5) over 2 m.
+ */
+export function avatarFillDist(fovDeg: number, aspect: number): number {
+  const half = Math.tan((fovDeg * Math.PI) / 360) * aspect;
+  return half > 1e-3 ? 0.6 / half : 0;
+}
+
 export class PlayerController {
   readonly avatar: Avatar;
   readonly position = new THREE.Vector3();
@@ -300,7 +309,9 @@ export class PlayerController {
     const floor = this.groundProbe ? Math.max(this.groundProbe(cx, cz, this.position.y) + 0.35, Math.min(this.groundY, this.position.y) - 40) : this.groundY + 0.25;
     this.camera.position.set(cx, Math.max(floor, t.y + sp * d), cz);
     this.camera.lookAt(t);
-    this.avatar.group.visible = d > this.avatarHideDist; // do not look through our own head when squeezed against a wall
+    // do not look through our own head when squeezed against a wall; on upright phones the horizontal field of view
+    // is so narrow that the avatar fills the frame long before that, so the limit grows with a narrow aspect
+    this.avatar.group.visible = d > Math.max(this.avatarHideDist, avatarFillDist(this.camera.fov, this.camera.aspect));
   }
 
   /** Back to the plain orbit camera (the built-in walker is moving the player). */

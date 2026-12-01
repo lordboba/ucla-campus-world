@@ -334,4 +334,12 @@ describe('directory', () => {
     expect(searchDirectory(dir, 'royce 190').map((e) => e.kind)).toEqual(['classroom']);
     expect(searchDirectory(dir, '', 'building').length).toBe(2);
   });
+
+  it('opens with places you can enter, not with the alphabet of exterior-only houses (playtest r1)', () => {
+    const e = (title: string, sub: string, badge?: string, kind: 'building' | 'classroom' | 'place' = 'building') => ({ kind, id: title, title, sub, hay: title.toLowerCase(), buildingId: title, ...(badge ? { badge } : {}) });
+    const dir = [e('Acacia', 'exterior only', 'Exterior'), e('Alpha Phi', 'exterior only', 'Exterior'), e('Building #12', '2 floors'), e('Royce Hall', 'ROYCE · 9 classrooms'),
+      e('Kerckhoff Hall', ''), e('Hedrick Hall', 'residence hall', 'Dorm'), e('Royce Hall 190', 'ROYCE · Lecture', undefined, 'classroom'), e('Bruin Bear', 'statue', 'Landmark', 'place')];
+    expect(searchDirectory(dir, '').map((x) => x.title)).toEqual(['Hedrick Hall', 'Royce Hall', 'Kerckhoff Hall', 'Royce Hall 190', 'Acacia', 'Alpha Phi', 'Building #12', 'Bruin Bear']);
+    expect(searchDirectory(dir, '', 'building').map((x) => x.title).slice(0, 3)).toEqual(['Hedrick Hall', 'Royce Hall', 'Kerckhoff Hall']);
+  });
 });

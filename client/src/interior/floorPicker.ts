@@ -1,3 +1,4 @@
+import { keyHint } from '../ui/touchControls.ts';
 // Floor selector (elevator panel): a DOM overlay listing every storey of the plan.
 
 /** What the picker lists (generic interiors and alternative interiors such as dorms both map onto this). */
@@ -25,7 +26,7 @@ export class FloorPicker {
     const panel = document.createElement('div');
     panel.className = 'int-panel';
     const close = document.createElement('button');
-    close.className = 'int-close'; close.textContent = 'Close (Esc)';
+    close.className = 'int-close'; close.textContent = keyHint('Close', 'Esc');
     close.addEventListener('click', () => this.close());
     const h = document.createElement('h2'); h.textContent = `${plan.title} — elevator`;
     const sub = document.createElement('div'); sub.className = 'int-sub';

@@ -62,7 +62,9 @@
 /* "What next?" card */
 .ucw-next { position: absolute; left: 50%; bottom: 96px; transform: translateX(-50%); z-index: 31; width: min(680px, calc(100vw - 24px)); color: #f3f6fa;
   background: linear-gradient(180deg, rgba(22, 40, 62, 0.96), rgba(13, 25, 40, 0.96)); border: 1px solid rgba(255, 209, 0, 0.5); border-radius: 20px;
-  padding: 16px 16px 14px; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45); animation: ucw-intro-in 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.15); outline: none; }
+  padding: 16px 16px 14px; box-shadow: 0 16px 44px rgba(0, 0, 0, 0.45); animation: ucw-next-in 0.3s ease-out; outline: none; }
+/* its own entrance: ucw-intro-in animates `transform`, which the card needs for its centring (it slid in from half a screen to the right) */
+@keyframes ucw-next-in { from { opacity: 0; translate: 0 10px; } to { opacity: 1; translate: 0 0; } }
 .ucw-next h2 { margin: 0; font-size: 20px; font-weight: 800; }
 .ucw-next h2 b { color: #ffd100; }
 .ucw-next-sub { margin: 3px 0 12px; font-size: 13px; opacity: 0.8; }
@@ -118,6 +120,23 @@
   .ucw-next-opt { min-height: 0; padding: 9px 10px; gap: 4px; }
   .ucw-next-opt span.blurb { font-size: 12px; line-height: 1.3; }
   .ucw-next-foot { margin-top: 8px; }
+}
+
+/* just appeared: taps are ignored for a second (view.ts GRACE_MS) and the buttons show it */
+.ucw-next.arming .ucw-next-opt, .ucw-next.arming .ucw-next-explore { pointer-events: none; opacity: 0.6; }
+/* touch: the card keeps clear of the control cluster (joystick left, SWING / Jump / Use right) */
+@media (max-width: 700px) {
+  .ucw-next.touch { top: max(8px, env(safe-area-inset-top)); transform: translateX(-50%); max-height: calc(100vh - 310px); }
+  .ucw-next.touch .ucw-next-foot { flex-direction: column-reverse; }
+}
+@media (max-height: 480px) and (min-width: 701px) {
+  .ucw-next.touch { left: 182px; right: 268px; width: auto; transform: translateY(-50%); }
+  .ucw-next.touch .ucw-next-list { grid-template-columns: 1fr; gap: 6px; }
+  .ucw-next.touch .ucw-next-opt { flex-direction: row; align-items: center; gap: 10px; padding: 7px 10px; }
+  .ucw-next.touch .ucw-next-opt .body { display: flex; flex-direction: column; gap: 2px; }
+  .ucw-next.touch .ucw-next-opt span.blurb { display: none; }
+  .ucw-next.touch .ucw-next-foot small { display: none; }
+  .ucw-next.touch .ucw-next-foot { justify-content: center; }
 }
 
 /* reduced motion: no slide-ins, no confetti, no nudging */

@@ -10,7 +10,7 @@
 
 /* ---------- top stack: guide bar + rush banner (top centre) ---------- */
 .gp-top { position: absolute; left: 50%; top: var(--gp-top, 12px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: min(92vw, 640px); pointer-events: none !important; z-index: -1; }
-#ui .toasts { top: calc(var(--gp-top, 12px) + 4px + var(--gp-h)); }
+#ui .toasts { top: calc(var(--gp-top, 12px) + 4px + var(--gp-h)); z-index: 4; } /* over the quest tracker (3), under the map / menu */
 
 .gp-guide { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid rgba(255,209,0,0.55); border-radius: 999px; padding: 4px 6px 4px 8px; font-size: 13px; max-width: 100%; }
 .gp-guide svg { width: 24px; height: 24px; flex: none; }
@@ -59,9 +59,9 @@
 .gp-dir-chip.sel { background: var(--gold, #ffd100); color: #10202f; border-color: rgba(255,255,255,0.5); font-weight: 700; }
 .gp-dir-tab.sel { background: var(--blue); border-color: rgba(255,255,255,0.5); font-weight: 700; }
 .gp-dir-list { flex: 1; min-height: 60px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
-.gp-dir-item { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 8px; text-align: left; background: none; border: none; color: var(--txt); padding: 5px 6px; border-radius: 6px; font-size: 13px; align-items: baseline; flex: none; }
+.gp-dir-item { display: grid; grid-template-columns: 66px minmax(0, 1fr); column-gap: 8px; text-align: left; background: none; border: none; color: var(--txt); padding: 5px 6px; border-radius: 6px; font-size: 13px; align-items: baseline; flex: none; }
 .gp-dir-item:hover, .gp-dir-item.sel { background: rgba(39,116,174,0.7); }
-.gp-dir-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: center; border-radius: 4px; padding: 1px 0; background: rgba(255,255,255,0.14); grid-row: span 2; align-self: center; }
+.gp-dir-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: center; border-radius: 4px; padding: 1px 3px; background: rgba(255,255,255,0.14); grid-row: span 2; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-dir-item.classroom .gp-dir-badge { background: var(--gold); color: #1b1b1b; }
 .gp-dir-item.place { grid-template-columns: 66px minmax(0, 1fr); }
 .gp-dir-item.place .gp-dir-badge { background: rgba(255,209,0,0.22); }
@@ -134,3 +134,57 @@
   .gp-menu-card { max-height: 98vh; padding: 10px 14px; }
   .gp-menu-card h2 { font-size: 17px; margin-bottom: 4px; }
 }
+
+/* ---------- touch devices: 44 px targets, no keyboard hints, nothing under a thumb ---------- */
+/* Menu + Activities share ONE row under the location line (two 44 px buttons stacked would push the quest tracker
+   onto the joystick in landscape). The ::before is the line break after the location pill. */
+#ui.touch-ui .hud-left { flex-flow: row wrap; gap: 6px; align-items: center; }
+#ui.touch-ui .hud-left::before { content: ''; flex-basis: 100%; height: 0; order: 1; margin-top: -6px; }
+#ui.touch-ui .hud-info { order: 0; max-width: 100%; }
+#ui.touch-ui .hud-buttons, #ui.touch-ui .gp-touch-activities { order: 2; }
+#ui.touch-ui .hud-buttons button, #ui.touch-ui .gp-touch-activities { min-height: 44px; min-width: 60px; padding: 0 14px; font-size: 13px; border-radius: 10px; }
+#ui.touch-ui .hud-wide, #ui.touch-ui .qs-hud-btn kbd { display: none; }
+/* the guide's "x": a 30 px disc with a 44 px hit area, set apart from the distance */
+#ui.touch-ui .gp-guide-clear { position: relative; width: 30px; height: 30px; margin-left: 10px; font-size: 18px; }
+#ui.touch-ui .gp-guide-clear::after { content: ''; position: absolute; inset: -7px; }
+#ui.touch-ui .gp-guide { padding: 6px 8px 6px 10px; }
+#ui.touch-ui .int-chip button { min-height: 44px; padding: 0 14px; font-size: 13px; }
+#ui.touch-ui .int-chip .int-chip-actions { gap: 8px; margin-top: 6px; }
+#ui.touch-ui .fullmap-side h2 button, #ui.touch-ui .fullmap-actions button { min-height: 44px; padding: 0 14px; font-size: 13px; }
+#ui.touch-ui .fullmap-go { min-height: 40px; padding: 0 12px; }
+#ui.touch-ui .gp-dir-tab { min-height: 44px; }
+#ui.touch-ui .gp-dir-chip { min-height: 36px; padding: 3px 12px; font-size: 12px; position: relative; }
+#ui.touch-ui .gp-dir-chip::after { content: ''; position: absolute; inset: -4px 0; }
+#ui.touch-ui .gp-dir-item { min-height: 44px; }
+#ui.touch-ui .fx-seg button { min-height: 44px; padding: 0 14px; font-size: 13px; }
+#ui.touch-ui .fx-foot button, #ui.touch-ui .fx-tab { min-height: 44px; }
+#ui.touch-ui .gp-menu-credits { padding: 14px 10px; margin-top: 0; }
+#ui.touch-ui .gp-menu-x { width: 44px; height: 44px; }
+#ui.touch-ui .gp-menu-tab { min-height: 44px; }
+#ui.touch-ui .int-close { min-height: 44px; padding: 0 14px; }
+/* phone landscape: the prompt goes to the bottom, between the joystick and the buttons (it sat mid-screen, on the
+   avatar and under the quest tracker) */
+@media (max-height: 460px) {
+  #ui.touch-ui .prompt { bottom: 10px; left: 160px; right: 340px; transform: none; width: fit-content; max-width: none; margin: 0 auto; white-space: normal; text-align: center; }
+}
+/* a radial wheel (emotes / quick chat) is centred on the screen: the prompt is not drawn through its hub */
+#ui:has(.so-wheel.so-open) .prompt, body:has(.so-wheel.so-open) #ui .prompt { visibility: hidden; }
+/* phones: the guide text keeps the room number and floor (two lines instead of an ellipsis after the building name) */
+@media (max-width: 700px) {
+  .gp-top { max-width: calc(100vw - 16px); }
+  .gp-guide { border-radius: 18px; }
+  .gp-guide-text { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; overflow-wrap: anywhere; }
+}
+/* phone landscape: the list keeps most of the side column (44 px buttons everywhere else would leave it one row) */
+@media (max-height: 460px) {
+  .fullmap { padding: 2vh 2vw; }
+  .fullmap-side { padding: 8px 10px; }
+  .fullmap-side h2 { margin-bottom: 4px; }
+  .gp-dir-tabs { margin-top: 4px; }
+  .gp-dir-count, .fullmap-count { display: none; }
+  .gp-dir-list { margin-top: 4px; }
+  .fullmap-actions { margin-top: 4px; }
+  #ui.touch-ui .fullmap-actions button { flex: 1; padding: 0 6px; }
+}
+/* one transient message at a time: a toast that arrives while a tip is up takes its place for a moment */
+#ui:has(.toasts .toast) .ucw-tip { visibility: hidden; }

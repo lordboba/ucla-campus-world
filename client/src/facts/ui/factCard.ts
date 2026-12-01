@@ -58,6 +58,10 @@ export class FactCardView {
   private expandNext = false;
   /** A collapsed phone card was tapped open: it stays until tapped again or dismissed. */
   private pinned = false;
+  private suppressed = false;
+  /** The card on screen was asked for with showNow (never held back); ends when the queue moves on. */
+  private asked = false;
+  private askedRev = -1;
   private readonly onTap = (e: Event): void => {
     const t = e.target as HTMLElement | null;
     if (!this.card || t?.closest('a, button')) return;
@@ -83,13 +87,25 @@ export class FactCardView {
   /** Queue cards for newly discovered facts. */
   push(items: readonly CardItem[]): void { this.queue.push(items); this.sync(); }
   /** Show one card immediately (the player used a plaque). */
-  showNow(item: CardItem): void { this.expandNext = true; this.queue.showNow(item); this.sync(); this.expandNext = false; }
+  showNow(item: CardItem): void { this.expandNext = true; this.asked = true; this.askedRev = this.queue.revision + 1; this.layer.classList.remove('fx-wait'); this.queue.showNow(item); this.sync(); this.expandNext = false; }
   dismiss(): void { this.queue.dismiss(); this.sync(); }
   get visible(): boolean { return this.queue.current !== null; }
 
+  /**
+   * Hold the cards back (hidden, their timers paused) while the player is sprinting / swinging or another transient
+   * message is up; a card the player asked for (showNow: E on a plaque) is shown regardless.
+   */
+  setSuppressed(on: boolean): void {
+    if (on === this.suppressed) return;
+    this.suppressed = on;
+    this.layer.classList.toggle('fx-wait', on && !this.asked);
+  }
+  get waiting(): boolean { return this.suppressed && !this.asked && this.queue.current !== null; }
+
   /** Call every frame with the frame time in seconds. Cheap when nothing is showing. */
   update(dt: number): void {
-    if (!this.queue.current) return;
+    if (!this.queue.current) { if (this.asked) { this.asked = false; this.layer.classList.toggle('fx-wait', this.suppressed); } return; }
+    if (this.suppressed && !this.asked) return;
     this.queue.tick(dt * 1000);
     if (this.shown !== this.queue.revision) { this.sync(); return; }
     const scale = Math.round((1 - this.queue.progress) * 200) / 200;
@@ -109,6 +125,7 @@ export class FactCardView {
       return;
     }
     this.shown = this.queue.revision;
+    if (this.asked && this.queue.revision !== this.askedRev) { this.asked = false; this.layer.classList.toggle('fx-wait', this.suppressed); }
     this.lastScale = -1;
     if (this.pinned) { this.pinned = false; this.queue.held = false; }
     if (this.card) {

@@ -10,6 +10,9 @@ import { clampToCircle } from './mapProjection.ts';
 
 const VIEW_RADIUS_M = 140;   // metres from the player to the rim
 const MAX_BITMAP = 3072;
+const INDOOR_RADIUS_M = 26;  // indoors the disc shows this far around the player
+
+export interface IndoorMark { x: number; z: number; kind: 'exit' | 'stairs' | 'lift' | 'door' }
 
 export class Minimap {
   readonly el: HTMLElement;
@@ -26,6 +29,14 @@ export class Minimap {
    */
   indoorPainter: ((g: CanvasRenderingContext2D, px: number, dpr: number) => boolean) | null = null;
   /**
+   * Points of interest of the interior the player is in (exits, stairs, lifts, room doors), in its own coordinates.
+   * Set by Game from the interaction system; the default indoor picture shows them around the player with the floor
+   * name - the way out is always on the disc (clamped to the rim when it is far).
+   */
+  indoorMarks: (() => IndoorMark[]) | null = null;
+  private marks: IndoorMark[] = [];
+  private marksAcc = 1;
+  /**
    * Extra outdoor layers drawn over the map and the player dots, under the own arrow (the social feature: player
    * names, ping dots). `project` maps zone (x, z) to canvas pixels; `radius` is the usable radius in pixels.
    */
@@ -39,6 +50,41 @@ export class Minimap {
   }
 
   show(): void { this.el.classList.remove('hidden'); }
+
+  /** Indoors: no floor plan is drawn (interiors are generated per floor) - a compass of what matters: exits, stairs, lifts, the guide target. */
+  private drawIndoors(g: CanvasRenderingContext2D, px: number, dpr: number): void {
+    const s = this.host.state, half = px / 2, R = INDOOR_RADIUS_M, k = (half - 14 * dpr) / R;
+    this.marksAcc += 0.08;
+    if (this.marksAcc >= 0.5) { this.marksAcc = 0; this.marks = this.indoorMarks?.() ?? []; }
+    g.fillStyle = '#e9ecdf'; g.fillRect(0, 0, px, px);
+    g.strokeStyle = 'rgba(15,28,44,0.14)'; g.lineWidth = dpr;
+    for (const r of [R / 2, R]) { g.beginPath(); g.arc(half, half, r * k, 0, Math.PI * 2); g.stroke(); }
+    const x = s.pos[0], z = s.pos[2];
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    const dot = (wx: number, wz: number, color: string, letter: string, clamp: boolean, r = 6): void => {
+      let dx = (wx - x) * k, dy = (wz - z) * k;
+      const lim = half - 12 * dpr, d = Math.hypot(dx, dy);
+      if (d > lim) { if (!clamp) return; dx = (dx / d) * lim; dy = (dy / d) * lim; }
+      g.beginPath(); g.arc(half + dx, half + dy, r * dpr, 0, Math.PI * 2);
+      g.fillStyle = color; g.fill(); g.strokeStyle = '#0f1c2c'; g.lineWidth = 1.5 * dpr; g.stroke();
+      if (letter) { g.fillStyle = '#0f1c2c'; g.font = `800 ${Math.round(r * 1.25 * dpr)}px sans-serif`; g.fillText(letter, half + dx, half + dy + 0.5 * dpr); }
+    };
+    for (const m of this.marks) if (m.kind === 'door') dot(m.x, m.z, '#ffffff', '', false, 2.5);
+    for (const m of this.marks) if (m.kind === 'stairs') dot(m.x, m.z, '#8bb8e8', 'S', false);
+    for (const m of this.marks) if (m.kind === 'lift') dot(m.x, m.z, '#8bb8e8', 'L', false);
+    for (const m of this.marks) if (m.kind === 'exit') dot(m.x, m.z, '#8fe38f', 'E', true, 7.5);
+    const guide = s.guide;
+    if (guide && !guide.arrived) dot(guide.x, guide.z, '#ffd100', '', true, 5);
+    drawArrow(g, half, half, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 8 * dpr, '#d62828');
+    // floor name (second part of "Building · Floor 2 · Room 2400") and the legend
+    const parts = (s.indoorLabel ?? '').split(' · '), floor = parts[1] ?? parts[0] ?? 'Indoors';
+    g.fillStyle = 'rgba(15,28,44,0.82)'; g.fillRect(0, px - 34 * dpr, px, 34 * dpr);
+    g.fillStyle = '#f3f6fa'; g.font = `700 ${11 * dpr}px sans-serif`;
+    g.fillText(floor.length > 18 ? `${floor.slice(0, 17)}…` : floor, half, px - 23 * dpr);
+    g.fillStyle = '#8fe38f'; g.font = `600 ${9 * dpr}px sans-serif`;
+    g.fillText(this.marks.some((m) => m.kind === 'exit') ? 'E = way out' : this.marks.length ? 'this room' : 'indoors', half, px - 11 * dpr);
+    g.textBaseline = 'alphabetic';
+  }
 
   private prepare(zone: Zone): void {
     const pad = 60;
@@ -69,8 +115,7 @@ export class Minimap {
     g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, px, px);
     if (s.interior) {
       if (this.indoorPainter?.(g, px, dpr)) return;
-      g.fillStyle = '#0f1c2c'; g.font = `${12 * dpr}px sans-serif`; g.textAlign = 'center';
-      g.fillText('Indoors', half, half + 4 * dpr);
+      this.drawIndoors(g, px, dpr);
       return;
     }
     const x = s.pos[0], z = s.pos[2];
