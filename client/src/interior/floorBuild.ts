@@ -23,7 +23,7 @@ export class RoomCollider extends CollisionGrid {
   }
 }
 
-export interface FloorSpot { kind: 'door' | 'exit' | 'stairs-up' | 'stairs-down' | 'elevator'; x: number; z: number; radius: number; prompt: string; door?: DoorSlot; exit?: ExitDoor; }
+export interface FloorSpot { kind: 'door' | 'exit' | 'stairs-up' | 'stairs-down' | 'elevator' | 'plaque'; x: number; z: number; radius: number; prompt: string; door?: DoorSlot; exit?: ExitDoor; /** Signature interiors: floor height of the spot, and a plaque's text. */ y?: number; fact?: { title: string; text: string; source?: string }; }
 
 export interface BuiltFloor {
   group: THREE.Group;
