@@ -65,7 +65,9 @@ def _engine(sc, engine):
         sc.render.engine = 'CYCLES'
         sc.cycles.samples = 64
         try:
-            sc.cycles.use_denoising = True
+            # distro builds of Blender can lack OpenImageDenoise; rendering then fails if denoising is on
+            # set ARCH_DENOISE=0 to render without it
+            sc.cycles.use_denoising = os.environ.get('ARCH_DENOISE', '1') != '0'
         except Exception:
             pass
         return
