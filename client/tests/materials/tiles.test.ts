@@ -13,7 +13,7 @@ function points(n: number, seed: number): [number, number][] {
 }
 
 describe('noise', () => {
-  it('hashU32 matches an independent BigInt implementation of the GLSL uint hash', () => {
+  it('hashU32 matches an independent BigInt implementation of the GLSL uint hash; hash01 is a uniform 24-bit fraction', () => {
     const M = 0xffffffffn;
     const ref = (a: number, b: number, c: number, d: number): number => {
       const u = (x: number): bigint => BigInt.asUintN(32, BigInt(x));
@@ -26,12 +26,12 @@ describe('noise', () => {
     for (const [a, b, c, d] of [[0, 0, 0, 0], [1, 2, 3, 4], [-1, 5, 65535, 9], [1234, -77, 40000, 11], [7, 7, 7, 7]]) {
       expect(hashU32(a, b, c, d)).toBe(ref(a, b, c, d));
     }
-  });
-
-  it('hash01 is in [0,1), uses 24 bits and is roughly uniform', () => {
+    // fractional / NaN inputs behave like their int32 truncation (as uint(int(x)) does)
+    expect(hashU32(3.9, -2.9, 0, 0)).toBe(hashU32(3, -2, 0, 0));
+    expect(hashU32(NaN, 0, 0, 0)).toBe(hashU32(0, 0, 0, 0));
     let sum = 0;
     for (let i = 0; i < 4000; i++) {
-      const h = hash01(i, i * 7 + 1, 3);
+      const h = hash01(i - 2000, i * 7 + 1, 3);
       expect(h).toBeGreaterThanOrEqual(0);
       expect(h).toBeLessThan(1);
       expect(Number.isInteger(h * 16777216)).toBe(true);
@@ -61,12 +61,6 @@ describe('noise', () => {
 });
 
 describe('tiles', () => {
-  it('defines 16 tiles whose ids match their index', () => {
-    expect(TILES.length).toBe(TILE_COUNT);
-    TILES.forEach((t, i) => { expect(t.id).toBe(i); expect(t.sizeM[0]).toBeGreaterThan(0); expect(t.sizeM[1]).toBeGreaterThan(0); });
-    expect(new Set(TILES.map((t) => t.name)).size).toBe(TILE_COUNT);
-  });
-
   it('every tile is exactly periodic in u and v (height, albedo, roughness)', () => {
     const a = createTileSample(), b = createTileSample();
     for (let t = 0; t < TILE_COUNT; t++) {
@@ -79,6 +73,8 @@ describe('tiles', () => {
           expect(Math.abs(a.rough - b.rough), `tile ${t} rough`).toBeLessThan(1e-6);
         }
       }
+      // period 1 also holds far from the origin (within float error of the wrap)
+      expect(tileHeight(t, 0.3 - 5, 0.7 + 9)).toBeCloseTo(tileHeight(t, 0.3, 0.7), 6);
     }
   });
 
@@ -117,10 +113,11 @@ describe('tiles', () => {
     }
   });
 
-  it('outputs stay in range and are deterministic', () => {
+  it('outputs stay in range (also far away / negative inputs) and are deterministic; ids match the table index', () => {
     const a = createTileSample(), b = createTileSample();
     for (let t = 0; t < TILE_COUNT; t++) {
-      for (const [u, v] of points(300, 300 + t)) {
+      expect(TILES[t].id).toBe(t);
+      for (const [u, v] of [...points(300, 300 + t), [-7.3, 1234.56], [1e5 + 0.1, -1e5 - 0.9]]) {
         sampleTile(t, u, v, a); sampleTile(t, u, v, b);
         expect(a).toEqual(b);
         for (const x of [a.h, a.r, a.g, a.b, a.rough]) { expect(x).toBeGreaterThanOrEqual(0); expect(x).toBeLessThanOrEqual(1); }
@@ -128,7 +125,7 @@ describe('tiles', () => {
     }
   });
 
-  it('brick: mortar joints are recessed, courses are in running bond', () => {
+  it('brick: mortar joints are recessed, courses are in running bond, variants differ in colour', () => {
     // centre of the first brick of course 0, and the bed joint below it
     const uMid = 0.5 / BRICK_COLS, vMid = 0.5 / BRICK_ROWS;
     for (const variant of [0, 1, 2]) {
@@ -147,9 +144,7 @@ describe('tiles', () => {
     for (const [u, v] of pts) if (brickIsMortar(u, v)) mortar++;
     expect(mortar / pts.length).toBeGreaterThan(0.17);
     expect(mortar / pts.length).toBeLessThan(0.31);
-  });
-
-  it('the three brick variants differ in colour: red is redder, buff is lighter', () => {
+    // the three variants differ in colour: red is redder, buff is lighter, all are warm
     const mean = (t: number): [number, number, number] => {
       const s = createTileSample(); let r = 0, g = 0, b = 0;
       const pts = points(3000, 950);
@@ -163,14 +158,12 @@ describe('tiles', () => {
     for (const c of [red, blend, buff]) expect(c[0]).toBeGreaterThan(c[2]); // all warm
   });
 
-  it('roof tile: covers stand above the pans and each row laps over the next', () => {
+  it('relief runs the right way: roof covers stand above the pans and lap downhill; bark furrows run up the trunk', () => {
     const cover = roofTileHeight(0.5 / 8, 0.125), pan = roofTileHeight(0.999 / 8, 0.125);
     expect(cover).toBeGreaterThan(pan + 0.3);
     // lower end of a tile (fy ~ 0) is higher than its upper end (fy ~ 1)
     expect(roofTileHeight(0.5 / 8, 0.01)).toBeGreaterThan(roofTileHeight(0.5 / 8, 0.24));
-  });
-
-  it('bark furrows run up the trunk: height varies more across u than along v', () => {
+    // bark furrows run up the trunk: height varies more across u than along v
     let du = 0, dv = 0;
     for (const [u, v] of points(1500, 990)) {
       du += Math.abs(barkHeight(u + 0.01, v) - barkHeight(u, v));

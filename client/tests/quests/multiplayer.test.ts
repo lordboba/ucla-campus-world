@@ -72,12 +72,12 @@ describe('lobby reducer against scripted S2CQuest sequences', () => {
     v = lobbyView(s, 'me', nameOf, localAt);
     expect(v.screen).toBe('playing');
     expect(v.timerLabel).toBe('Time left');
-    expect(v.timerText).toBe('3:00');
+    expect(v.timerText).toBe('2:30');
     expect(v.rows.filter((r) => r.tag === 'it')).toHaveLength(1);
     expect(v.headline).toMatch(round.playing.itId === 'me' ? /You are "it"/ : /is "it"/);
     // 10 s later the clock shows 2:50 and whoever is "it" has 10 s on the meter
     v = lobbyView(s, 'me', nameOf, localAt + 10_000);
-    expect(v.timerText).toBe('2:50');
+    expect(v.timerText).toBe('2:20');
     expect(v.rows.find((r) => r.tag === 'it')!.detail).toBe('10 s as "it"');
 
     // a stale state (older serverTime) is dropped; one for another lobby as well

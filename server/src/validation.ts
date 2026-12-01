@@ -15,6 +15,7 @@ export const LIMITS = {
   chatWindowMs: 5_000,
   floodBurst: 120,      // total messages per connection ...
   floodWindowMs: 1_000, // ... per second (excess is dropped silently)
+  cosMax: 5,            // equipped cosmetic ids per player (one per slot)
   maxPlayers: 100,      // full-roster snapshots are O(n^2): ~13 kB per frame per client at 100 players
 } as const;
 
@@ -28,6 +29,7 @@ export const PALETTE = [
 
 const CONTROL = /[\p{C}\p{Zl}\p{Zp}]/gu;
 const HEX = /^#[0-9a-f]{6}$/i;
+const COS_ID = /^[a-z0-9-]{1,40}$/;
 
 function clip(s: string, n: number): string {
   if (s.length <= n) return s;
@@ -87,7 +89,14 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
   }
   if (!finite(m.yaw) || Math.abs(m.yaw) > 1e6) return 'state: bad yaw';
   if (!ANIMS.includes(m.anim as PlayerState['anim'])) return 'state: bad anim';
+  // equipped cosmetics (display only): a short list of reward-id shaped strings; anything else is a bad frame
+  let cos: string[] | undefined;
+  if (m.cos !== undefined && m.cos !== null) {
+    if (!Array.isArray(m.cos) || m.cos.length > LIMITS.cosMax || !m.cos.every((c) => typeof c === 'string' && COS_ID.test(c))) return 'state: bad cos';
+    if (m.cos.length > 0) cos = m.cos as string[];
+  }
   return {
+    ...(cos ? { cos } : {}),
     t: 'state',
     zone: m.zone as ZoneId,
     interior,

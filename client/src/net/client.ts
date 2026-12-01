@@ -115,10 +115,19 @@ export class NetClient {
         break;
       }
       case 'snap':
-        // the snapshot is authoritative for who is present
-        s.players.clear();
+        // Interest management: a snapshot lists the players in OUR zone only. Who exists at all comes from
+        // welcome / joined / left, and other players' zones from 'roster' - so nobody is dropped here.
         for (const p of msg.players) s.players.set(p.id, p);
         this.bus.emit('net:snap', { players: msg.players });
+        break;
+      case 'roster':
+        // everybody's zone (sent when somebody changes zone): keeps the scoreboard's "where" right across zones
+        if (Array.isArray(msg.players)) {
+          for (const r of msg.players) {
+            const p = s.players.get(r.id);
+            if (p && p.zone !== r.zone) s.players.set(r.id, { ...p, zone: r.zone, interior: null, room: null });
+          }
+        }
         break;
       case 'chat': this.bus.emit('net:chat', { id: msg.id, name: msg.name, text: msg.text, ts: msg.ts }); break;
       case 'game': s.game = msg.game; this.bus.emit('net:game', { game: msg.game, event: msg.event }); break;
@@ -128,6 +137,8 @@ export class NetClient {
         break;
       case 'error': this.bus.emit('net:error', { message: msg.message }); break;
       case 'weather': if (Array.isArray(msg.weather)) this.bus.emit('net:weather', { weather: msg.weather }); break;
+      // every other frame belongs to the opt-in quests protocol (rush:state, lobby:*, tag:*, hs:*, quest:*)
+      default: this.bus.emit('quest:server', { msg }); break;
     }
   }
 
@@ -150,6 +161,7 @@ export class NetClient {
     const payload = JSON.stringify({
       t: 'state', zone: s.zone, interior: s.interior, room: s.room,
       p: [r(s.pos[0]), r(s.pos[1]), r(s.pos[2])], yaw: r(s.yaw), anim: s.anim,
+      ...(s.cos && s.cos.length ? { cos: s.cos } : {}), // equipped quest cosmetics (title, trail ...), display only
     } satisfies C2S);
     const now = performance.now();
     if (payload === this.lastSent && now - this.lastSentAt < IDLE_RESEND_MS) return;

@@ -48,7 +48,7 @@ const laptop = makeDrsConfig(1000 / 60, 0.6, 1.5);
 const phone = makeDrsConfig(1000 / 30, 0.5, 1.25);
 
 describe('drsStep (pure)', () => {
-  it('does not mutate its input and skips warm-up windows', () => {
+  it('does not mutate its input, skips warm-up windows and ignores invalid window values', () => {
     const s0 = initialDrsState(laptop);
     const frozen = JSON.stringify(s0);
     const s1 = drsStep(s0, 60, laptop);
@@ -56,11 +56,8 @@ describe('drsStep (pure)', () => {
     expect(s1).not.toBe(s0);
     expect(s1.ratio).toBe(1.5); // warm-up: no reaction yet
     expect(s1.skip).toBe(s0.skip - 1);
-  });
-
-  it('ignores invalid window values', () => {
-    const s0 = initialDrsState(laptop);
-    for (const bad of [0, -5, NaN, Infinity]) expect(drsStep(s0, bad, laptop).ratio).toBe(s0.ratio);
+    const hot = { ...s0, skip: 0 };
+    for (const bad of [0, -5, NaN, Infinity]) expect(drsStep(hot, bad, laptop).ratio).toBe(1.5);
   });
 
   it('drops promptly on a heavy overload, needs confirmation for a mild one', () => {
@@ -98,36 +95,62 @@ describe('drsStep (pure)', () => {
     expect(predicted).toBeLessThanOrEqual(laptop.targetLoad + 1e-6);
   });
 
-  it('clamps the starting ratio into the configured range', () => {
+  it('sanitises a degenerate config and clamps the starting ratio into range', () => {
+    for (const [b, lo, hi] of [[0, 0.5, 1], [NaN, NaN, NaN], [-5, -1, -2], [16.6, 2, 1], [Infinity, 0, Infinity]] as const) {
+      const cfg = makeDrsConfig(b, lo, hi);
+      expect(cfg.budgetMs > 0 && Number.isFinite(cfg.budgetMs)).toBe(true);
+      expect(cfg.minRatio).toBeGreaterThanOrEqual(0.1);
+      expect(cfg.maxRatio).toBeGreaterThanOrEqual(cfg.minRatio);
+      expect(Number.isFinite(cfg.maxRatio)).toBe(true);
+    }
+    const o = makeDrsConfig(16.6, 0.5, 1, { quantum: 0, windowMs: NaN, budgetMs: -1, kp: NaN });
+    expect(o.quantum).toBeGreaterThan(0);
+    expect(o.windowMs).toBeGreaterThan(0);
+    expect(o.budgetMs).toBeGreaterThan(0);
+    expect(Number.isFinite(o.kp)).toBe(true);
     expect(initialDrsState(laptop, 9).ratio).toBe(1.5);
     expect(initialDrsState(laptop, 0.1).ratio).toBe(0.6);
-    expect(makeDrsConfig(16, 2, 1).minRatio).toBeLessThanOrEqual(makeDrsConfig(16, 2, 1).maxRatio);
+  });
+
+  it('never produces a NaN / out-of-range ratio whatever is fed in', () => {
+    const r = rng(7);
+    const cfgs = [laptop, makeDrsConfig(0, NaN, -3), makeDrsConfig(1e-9, 0.5, 2), makeDrsConfig(1e9, 0.5, 2), makeDrsConfig(33, 1, 1)];
+    const weird = [0, -1, NaN, Infinity, -Infinity, 1e-12, 1e12, Number.MAX_VALUE, Number.MIN_VALUE];
+    for (const cfg of cfgs) {
+      const drs = new DynamicResolution(cfg);
+      let s = initialDrsState(cfg);
+      for (let i = 0; i < 4000; i++) {
+        const v = r() < 0.2 ? weird[Math.floor(r() * weird.length)] : Math.exp((r() - 0.5) * 12);
+        const ratio = drs.update(v);
+        s = drsStep(s, v, cfg);
+        if (!(ratio >= cfg.minRatio - 1e-9 && ratio <= cfg.maxRatio + 1e-9 && s.ratio >= cfg.minRatio - 1e-9 && s.ratio <= cfg.maxRatio + 1e-9 && !Number.isNaN(s.integral))) {
+          throw new Error(`out of range after ${v}: ${ratio} / ${s.ratio} / ${s.integral}`);
+        }
+      }
+    }
   });
 });
 
 describe('DynamicResolution on synthetic traces', () => {
-  it('stays at max under light load (vsync-locked 60 Hz), with zero changes', () => {
-    const tr = simulate(laptop, 120_000, () => 6, VSYNC);
-    expect(tr.changes).toEqual([]);
-    expect(tr.drs.ratio).toBe(1.5);
-    expect(tr.suggestions).toBe(0);
-  });
-
-  it('ignores isolated spikes and long hitches', () => {
-    const rand = rng(7);
-    const tr = simulate(laptop, 120_000, (_r, t) => {
-      const k = Math.floor(t / VSYNC);
-      if (k % 120 === 60) return 120;       // a 120 ms spike every 2 s
-      if (k % 1500 === 700) return 900;     // a GC / tab hitch
-      return 5 + rand() * 4;
-    }, VSYNC);
-    expect(tr.changes).toEqual([]);
-  });
-
-  it('never reacts to noise around the target on an uncapped display', () => {
-    const rand = rng(3);
-    const tr = simulate(laptop, 120_000, () => 13.2 + rand() * 3.4); // load 0.80 .. 1.0
-    expect(tr.changes).toEqual([]);
+  it('holds still (zero changes, no suggestion) when frames are on budget, despite spikes, hitches and noise', () => {
+    const spikes = rng(7), noise = rng(3);
+    const cases: [string, DrsConfig, (r: number, t: number) => number, number][] = [
+      ['light load, vsync 60 Hz', laptop, () => 6, VSYNC],
+      ['isolated spikes and long hitches', laptop, (_r, t) => {
+        const k = Math.floor(t / VSYNC);
+        if (k % 120 === 60) return 120;       // a 120 ms spike every 2 s
+        if (k % 1500 === 700) return 900;     // a GC / tab hitch
+        return 5 + spikes() * 4;
+      }, VSYNC],
+      ['noise around the target, uncapped', laptop, () => 13.2 + noise() * 3.4, 0], // load 0.80 .. 1.0
+      ['phone: 25 ms frames show as 33.3 ms on a 30 fps budget', phone, () => 25, VSYNC],
+    ];
+    for (const [name, cfg, cost, vsync] of cases) {
+      const tr = simulate(cfg, 120_000, cost, vsync);
+      expect(tr.changes, name).toEqual([]);
+      expect(tr.drs.ratio, name).toBe(cfg.maxRatio);
+      expect(tr.suggestions, name).toBe(0);
+    }
   });
 
   it('converges down under sustained fill-bound overload and then holds still', () => {
@@ -135,7 +158,6 @@ describe('DynamicResolution on synthetic traces', () => {
     const tr = simulate(laptop, 180_000, cost, VSYNC);
     const final = tr.drs.ratio;
     expect(final).toBeLessThan(1.5);
-    expect(final).toBeGreaterThanOrEqual(0.6);
     expect(cost(final)).toBeLessThanOrEqual(VSYNC); // frames are on time again
     expect(final).toBeGreaterThanOrEqual(0.9);      // and it did not give up far more than needed (ideal ~1.02)
     // initial descent is monotonic and quick
@@ -163,6 +185,23 @@ describe('DynamicResolution on synthetic traces', () => {
     for (const c of late) expect(Math.abs(c.ratio - tr.drs.ratio)).toBeLessThanOrEqual(0.05 + 1e-9);
   });
 
+  it('settles where frames fit without suggesting a downgrade (60 Hz, phone 30 fps budget, 48 Hz display)', () => {
+    const cases: [string, DrsConfig, (r: number) => number, number, number, number, number][] = [
+      // name, config, cost, refresh, duration, minimum acceptable ratio, frame time that must fit
+      ['minimum resolution is enough', laptop, (r) => 6 + 20 * r * r, VSYNC, 120_000, 0.6, VSYNC], // 13.2 ms at 0.6
+      ['phone: 45 ms at max must come down until two vsyncs fit', phone, (r) => 10 + 22.4 * r * r, VSYNC, 120_000, 0.5, 2 * VSYNC],
+      ['48 Hz display, fill-bound', laptop, (r) => 5 + 14 * r * r, 1000 / 48, 600_000, 0.9, 1000 / 48], // fits up to r ~ 1.06
+    ];
+    for (const [name, cfg, cost, refresh, dur, minRatio, fit] of cases) {
+      const tr = simulate(cfg, dur, cost, refresh);
+      expect(cost(tr.drs.ratio), name).toBeLessThanOrEqual(fit);
+      expect(tr.drs.ratio, name).toBeGreaterThanOrEqual(minRatio);
+      expect(tr.suggestions, name).toBe(0);
+      // bounded probing in the second half of the run
+      expect(tr.changes.filter((c) => c.t > dur / 2).length, name).toBeLessThanOrEqual(8);
+    }
+  });
+
   it('does not oscillate at a performance cliff (exponential back-off of probes)', () => {
     const cost = (r: number): number => (r <= 1.0 + 1e-9 ? 9 : 30); // anything above 1.0 misses vsync
     const tr = simulate(laptop, 600_000, cost, VSYNC); // ten minutes
@@ -181,61 +220,62 @@ describe('DynamicResolution on synthetic traces', () => {
   });
 
   it('falls to the minimum under CPU-bound overload and suggests a downgrade exactly once', () => {
-    const tr = simulate(laptop, 60_000, () => 40, VSYNC);
-    expect(tr.drs.ratio).toBeCloseTo(0.6, 6);
-    expect(tr.suggestions).toBe(1);
-    expect(tr.drs.state.suggestDowngrade).toBe(true);
-    // strictly monotonic way down, no probing while overloaded
-    for (let i = 1; i < tr.changes.length; i++) expect(tr.changes[i].ratio).toBeLessThan(tr.changes[i - 1].ratio);
-    // took at least failWindows evaluation windows at minimum before suggesting
-    expect(tr.changes[tr.changes.length - 1].t).toBeLessThan(10_000);
+    const cases: [string, DrsConfig, number][] = [
+      ['40 ms frames', laptop, 40],
+      ['30 fps on a 60 fps budget is not relaxed away as a slow display', laptop, 30],
+      ['fixed range (min == max) never moves but still suggests', makeDrsConfig(1000 / 60, 1, 1), 45],
+    ];
+    for (const [name, cfg, ms] of cases) {
+      const tr = simulate(cfg, 60_000, () => ms, VSYNC);
+      expect(tr.drs.ratio, name).toBeCloseTo(cfg.minRatio, 6);
+      expect(tr.suggestions, name).toBe(1);
+      expect(tr.drs.state.suggestDowngrade, name).toBe(true);
+      expect(tr.drs.state.budgetScale, name).toBe(1);
+      // strictly monotonic and quick way down, no probing while overloaded
+      for (let i = 1; i < tr.changes.length; i++) expect(tr.changes[i].ratio).toBeLessThan(tr.changes[i - 1].ratio);
+      if (tr.changes.length) expect(tr.changes[tr.changes.length - 1].t, name).toBeLessThan(10_000);
+    }
   });
 
-  it('does not suggest a downgrade when minimum resolution is enough', () => {
-    const cost = (r: number): number => 6 + 20 * r * r; // 13.2 ms at 0.6
-    const tr = simulate(laptop, 120_000, cost, VSYNC);
-    expect(tr.suggestions).toBe(0);
-    expect(cost(tr.drs.ratio)).toBeLessThanOrEqual(VSYNC);
+  it('recovers to the maximum after the overload ends (monotonically on a vsync display, quickly when uncapped)', () => {
+    const cases: [number, (r: number) => number][] = [[VSYNC, (r) => 2 + 3 * r * r], [0, (r) => 1 + 2 * r * r]];
+    for (const [vsync, light] of cases) {
+      let heavy = true;
+      const cost = (r: number): number => (heavy ? 8 + 14 * r * r : light(r));
+      const tr = simulate(laptop, 30_000, cost, vsync);
+      expect(tr.drs.ratio).toBeLessThan(1.0);
+      heavy = false;
+      const n = tr.changes.length;
+      const t0 = tr.changes[n - 1].t;
+      simulate(laptop, vsync ? 240_000 : 90_000, cost, vsync, tr.drs, tr);
+      expect(tr.drs.ratio).toBe(1.5);
+      const rec = tr.changes.slice(n);
+      if (vsync) for (let i = 1; i < rec.length; i++) expect(rec[i].ratio).toBeGreaterThan(rec[i - 1].ratio);
+      else expect(tr.changes[tr.changes.length - 1].t - t0).toBeLessThan(90_000);
+    }
   });
 
-  it('recovers to the maximum after the overload ends, monotonically', () => {
-    let heavy = true;
-    const cost = (r: number): number => (heavy ? 8 + 14 * r * r : 2 + 3 * r * r);
-    const tr = simulate(laptop, 30_000, cost, VSYNC);
-    const low = tr.drs.ratio;
-    expect(low).toBeLessThan(1.0);
-    heavy = false;
-    const n = tr.changes.length;
-    simulate(laptop, 240_000, cost, VSYNC, tr.drs, tr);
+  it('a slower display with a light scene is not pinned low; the relaxation is dropped once frames meet the real budget', () => {
+    const cost = (r: number): number => 3 + 4 * r * r; // 12 ms at max: fits one 20 ms refresh (50 Hz)
+    const tr = simulate(laptop, 240_000, cost, 20);
     expect(tr.drs.ratio).toBe(1.5);
-    const rec = tr.changes.slice(n);
-    for (let i = 1; i < rec.length; i++) expect(rec[i].ratio).toBeGreaterThan(rec[i - 1].ratio);
+    expect(tr.drs.state.budgetScale).toBeGreaterThan(1.1);
+    expect(tr.drs.state.suggestDowngrade).toBe(false);
+    expect(tr.ratios.slice(-2000).every((r) => r === 1.5)).toBe(true);
+    simulate(laptop, 10_000, cost, VSYNC, tr.drs, tr);
+    expect(tr.drs.state.budgetScale).toBe(1);
   });
 
-  it('recovers quickly when headroom is measurable (uncapped display)', () => {
-    let heavy = true;
-    const cost = (r: number): number => (heavy ? 8 + 14 * r * r : 1 + 2 * r * r);
-    const tr = simulate(laptop, 30_000, cost);
-    heavy = false;
-    const t0 = tr.changes[tr.changes.length - 1].t;
-    simulate(laptop, 90_000, cost, 0, tr.drs, tr);
-    expect(tr.drs.ratio).toBe(1.5);
-    expect(tr.changes[tr.changes.length - 1].t - t0).toBeLessThan(90_000);
+  it('is deterministic: the same trace gives the same ratio sequence', () => {
+    const traces = [0, 1].map(() => {
+      const r = rng(42);
+      return simulate(laptop, 120_000, (ratio, t) => (6 + 9 * ratio * ratio) * (0.9 + 0.3 * r()) + (t > 60_000 ? 6 : 0), VSYNC).ratios;
+    });
+    expect(traces[0]).toEqual(traces[1]);
+    expect(new Set(traces[0]).size).toBeGreaterThan(1); // the trace did exercise the controller
   });
 
-  it('phone budget: 30 fps target on a 60 Hz display', () => {
-    // 25 ms frames show up as 33.3 ms: on budget, stay at max
-    const a = simulate(phone, 60_000, () => 25, VSYNC);
-    expect(a.changes).toEqual([]);
-    expect(a.drs.ratio).toBe(1.25);
-    // 45 ms at max -> 50 ms observed: must come down until two vsyncs fit
-    const cost = (r: number): number => 10 + 22.4 * r * r;
-    const b = simulate(phone, 120_000, cost, VSYNC);
-    expect(cost(b.drs.ratio)).toBeLessThanOrEqual(2 * VSYNC);
-    expect(b.drs.ratio).toBeGreaterThanOrEqual(0.5);
-  });
-
-  it('respects enabled=false, ignores frames above ignoreAboveMs, reset re-arms the suggestion', () => {
+  it('respects enabled=false, ignores isolated frames above ignoreAboveMs but not uniformly slow ones, reset re-arms the suggestion', () => {
     const calls: number[] = [];
     let sugg = 0;
     const drs = new DynamicResolution(laptop, { onRatio: (r) => calls.push(r), onSuggestDowngrade: () => sugg++ });
@@ -252,14 +292,12 @@ describe('DynamicResolution on synthetic traces', () => {
     expect(drs.ratio).toBeCloseTo(0.6, 6);
     for (let i = 0; i < 2000; i++) drs.update(50);
     expect(sugg).toBe(2);
-  });
-
-  it('reacts when every frame is extremely slow (slide-show frame rates are not mistaken for hitches)', () => {
-    let sugg = 0;
-    const drs = new DynamicResolution(laptop, { onSuggestDowngrade: () => sugg++ });
-    for (let i = 0; i < 200; i++) drs.update(480);
-    expect(drs.ratio).toBeCloseTo(0.6, 6);
-    expect(sugg).toBe(1);
+    // slide-show frame rates (every frame slow) are not mistaken for hitches
+    let slowSugg = 0;
+    const slow = new DynamicResolution(laptop, { onSuggestDowngrade: () => slowSugg++ });
+    for (let i = 0; i < 200; i++) slow.update(480);
+    expect(slow.ratio).toBeCloseTo(0.6, 6);
+    expect(slowSugg).toBe(1);
   });
 
   it('configure() applies new bounds immediately and reports the clamped ratio', () => {

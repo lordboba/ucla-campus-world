@@ -22,8 +22,8 @@ describe('rope pendulum', () => {
   const world = simpleWorld([[0, 80, 0]]);
   const hold = createInput(); hold.grapple = true;
 
-  for (const hz of [30, 60, 120]) {
-    it(`energy never increases without pumping (dt 1/${hz})`, () => {
+  it('energy never increases without pumping and the rope length holds at every step (dt 1/30, 1/60, 1/120)', () => {
+    for (const hz of [30, 60, 120]) {
       const s = hanging(world, 20, 1.05);
       const e0 = energy(s);
       let maxE = e0, minE = e0;
@@ -36,6 +36,7 @@ describe('rope pendulum', () => {
         expect(e).toBeLessThanOrEqual(before + 1e-6);
         if (e > maxE) maxE = e; if (e < minE) minE = e;
         expect(s.attached).toBe(true);
+        expect(Math.hypot(s.x - s.ax, s.y + T.HAND - s.ay, s.z - s.az)).toBeLessThanOrEqual(s.ropeLen + 1e-6);
       }
       expect(maxE).toBeLessThanOrEqual(e0 + 1e-6);
       // ...and only the small air drag is lost: after 5 s (about one full swing) it still has > 85 % of its swing energy
@@ -44,47 +45,27 @@ describe('rope pendulum', () => {
       expect(lossAt5).toBeGreaterThanOrEqual(0);
       expect(minE).toBeGreaterThan(e0 - span);
       expect(s.ropeLen).toBeCloseTo(20, 6);
-    });
-  }
-
-  it('rope length is respected at every step', () => {
-    const s = hanging(world, 25, 1.3);
-    for (let i = 0; i < 1200; i++) {
-      stepTraversalInto(s, s, hold, world, 1 / 60);
-      const d = Math.hypot(s.x - s.ax, s.y + T.HAND - s.ay, s.z - s.az);
-      expect(d).toBeLessThanOrEqual(s.ropeLen + 1e-6);
     }
   });
 
-  it('small-amplitude period matches 2*pi*sqrt(L/g)', () => {
-    for (const L of [10, 20, 30]) {
-      const s = hanging(world, L, 0.12);
+  it('small-amplitude period matches 2*pi*sqrt(L/g) and does not depend on dt', () => {
+    const period = (L: number, angle: number, hz: number): number => {
+      const s = hanging(world, L, angle);
       const crossings: number[] = [];
       let prevX = s.x;
-      for (let i = 0; i < 60 * 40 && crossings.length < 5; i++) {
-        stepTraversalInto(s, s, hold, world, 1 / 60);
-        if (prevX > 0 && s.x <= 0) crossings.push(s.time - (1 / 60) * (s.x / (s.x - prevX)));
+      for (let i = 0; i < hz * 40 && crossings.length < 5; i++) {
+        stepTraversalInto(s, s, hold, world, 1 / hz);
+        if (prevX > 0 && s.x <= 0) crossings.push(s.time - (1 / hz) * (s.x / (s.x - prevX)));
         prevX = s.x;
       }
       expect(crossings.length).toBe(5);
-      const period = (crossings[4] - crossings[0]) / 4;
-      const expected = 2 * Math.PI * Math.sqrt(L / G);
-      expect(Math.abs(period - expected) / expected).toBeLessThan(0.03);
-    }
-  });
-
-  it('period is the same at dt 1/30 and 1/120', () => {
-    const measure = (hz: number): number => {
-      const s = hanging(world, 20, 0.5);
-      let prevX = s.x, first = -1;
-      for (let i = 0; i < hz * 30; i++) {
-        stepTraversalInto(s, s, hold, world, 1 / hz);
-        if (prevX > 0 && s.x <= 0) { const t = s.time - (1 / hz) * (s.x / (s.x - prevX)); if (first < 0) first = t; else return t - first; }
-        prevX = s.x;
-      }
-      return NaN;
+      return (crossings[4] - crossings[0]) / 4;
     };
-    const a = measure(30), b = measure(120);
+    for (const L of [10, 20, 30]) {
+      const expected = 2 * Math.PI * Math.sqrt(L / G);
+      expect(Math.abs(period(L, 0.12, 60) - expected) / expected).toBeLessThan(0.03);
+    }
+    const a = period(20, 0.5, 30), b = period(20, 0.5, 120);
     expect(Math.abs(a - b) / b).toBeLessThan(0.02);
   });
 
@@ -182,12 +163,16 @@ describe('grapple behaviour', () => {
     expect(speed(s)).toBeGreaterThan(v * 0.95);
   });
 
-  it('with nothing in range the button does nothing and walking continues', () => {
-    const world = simpleWorld([[0, 30, -200]]);
+  const slab = { ring: [[-30, -12], [30, -12], [30, -8], [-30, -8]] as [number, number][], bottom: -10, top: 60 };
+  it.each([
+    ['nothing is in range', simpleWorld([[0, 30, -200]])],
+    ['the only line is blocked by a solid', simpleWorld([[0, 30, -20]], [slab])],
+  ])('when %s the button does nothing and walking continues', (_label, world) => {
     const s = createState(0, 0, 0);
     const inp = createInput(); inp.moveY = 1; inp.grapple = true;
     for (let i = 0; i < 60; i++) stepTraversalInto(s, s, inp, world, 1 / 60);
     expect(s.attached).toBe(false);
+    expect(s.attachSeq).toBe(0);
     expect(s.grounded).toBe(true);
     expect(s.z).toBeLessThan(-4);
   });
@@ -237,8 +222,7 @@ describe('grapple behaviour', () => {
   });
 
   it('auto-detaches when the line cuts through a solid for too long', () => {
-    // a tall slab between the player and the anchor appears "behind" the anchor point of view: start attached
-    const slab = { ring: [[-30, -12], [30, -12], [30, -8], [-30, -8]] as [number, number][], bottom: -10, top: 60 };
+    // a tall slab between the player and the anchor: start attached
     const world = simpleWorld([[0, 30, -20]], [slab]);
     const s = createState(0, 0, 0);
     s.grounded = false; s.y = 5; s.launched = true;
@@ -249,15 +233,6 @@ describe('grapple behaviour', () => {
     expect(s.attached).toBe(false);
     expect(t).toBeGreaterThan(T.BLOCK_TIME - 0.05);
     expect(t).toBeLessThan(T.BLOCK_TIME + 0.2);
-  });
-
-  it('the aim-assist never picks an anchor whose line is blocked', () => {
-    const slab = { ring: [[-30, -12], [30, -12], [30, -8], [-30, -8]] as [number, number][], bottom: -10, top: 60 };
-    const world = simpleWorld([[0, 30, -20]], [slab]);
-    const s = createState(0, 0, 0);
-    const inp = createInput(); inp.grapple = true;
-    stepTraversalInto(s, s, inp, world, 1 / 60);
-    expect(s.attached).toBe(false);
   });
 
   it('detaches when the line is stretched past its maximum length on the ground', () => {

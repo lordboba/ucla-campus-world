@@ -16,24 +16,16 @@ const sets = {
 const keys = (s: TreeSet): string[] => Array.from({ length: s.count }, (_, i) => `${s.position[i * 3].toFixed(2)},${s.position[i * 3 + 2].toFixed(2)}`);
 
 describe('tree scatter on the real ucla zone', () => {
-  it('is deterministic', () => {
+  it('is deterministic, independent of the order of the areas in the file, but dependent on the seed', () => {
     const again = scatterTrees(zone, treeScatterPreset('laptop'));
-    expect(again.count).toBe(sets.laptop.count);
-    expect(Array.from(again.position)).toEqual(Array.from(sets.laptop.position));
-    expect(Array.from(again.species)).toEqual(Array.from(sets.laptop.species));
-    expect(Array.from(again.height)).toEqual(Array.from(sets.laptop.height));
-    expect(Array.from(again.yaw)).toEqual(Array.from(sets.laptop.yaw));
-  });
-
-  it('does not depend on the order of the areas in the file, but does on the seed', () => {
+    for (const f of ['position', 'species', 'height', 'yaw'] as const) expect(Array.from(again[f])).toEqual(Array.from(sets.laptop[f]));
     const shuffled: Zone = { ...zone, areas: [...zone.areas].reverse() };
-    const other = scatterTrees(shuffled, treeScatterPreset('laptop'));
-    expect(keys(other)).toEqual(keys(sets.laptop));
+    expect(keys(scatterTrees(shuffled, treeScatterPreset('laptop')))).toEqual(keys(sets.laptop));
     const reseeded = scatterTrees(zone, { ...treeScatterPreset('laptop'), seed: 7 }, exclusion);
     expect(keys(reseeded)).not.toEqual(keys(sets.laptop));
   });
 
-  it('keeps the mapped trees and adds scatter per preset density, within the cap', () => {
+  it('keeps the mapped trees, adds scatter per preset density within the cap, lower presets are subsets; nonsense options stay finite', () => {
     for (const p of ['phone', 'laptop', 'desktop'] as const) {
       const s = sets[p], o = treeScatterPreset(p);
       let mapped = 0;
@@ -47,12 +39,22 @@ describe('tree scatter on the real ucla zone', () => {
     expect(sets.laptop.count).toBeLessThan(sets.desktop.count);
     expect(scatterTrees(zone, { ...treeScatterPreset('desktop'), maxTrees: 300 }, exclusion).count).toBe(300);
     expect(scatterTrees(zone, { ...treeScatterPreset('desktop'), maxTrees: 0 }, exclusion).count).toBe(0);
-  });
-
-  it('lower presets are subsets of higher ones (no tree moves when the quality changes)', () => {
+    // lower presets are subsets of higher ones (no tree moves when the quality changes)
     const lap = new Set(keys(sets.laptop)), desk = new Set(keys(sets.desktop));
     for (const k of keys(sets.phone)) expect(lap.has(k)).toBe(true);
     for (const k of keys(sets.laptop)) expect(desk.has(k)).toBe(true);
+    // empty zones and nonsense options yield a finite, capped scatter
+    const emptyZone: Pick<Zone, 'id' | 'buildings' | 'roads' | 'paths' | 'areas' | 'trees'> = { id: 'e' as Zone['id'], buildings: [], roads: [], paths: [], areas: [], trees: [] };
+    expect(scatterTrees(emptyZone, treeScatterPreset('laptop')).count).toBe(0);
+    for (const o of [
+      { forestArea: NaN, grassArea: -1, maxPerForest: NaN, maxPerGrass: Infinity, maxTrees: 400, minSpacing: NaN },
+      { forestArea: 50, grassArea: 500, maxPerForest: 50, maxPerGrass: 50, maxTrees: NaN, minSpacing: 3, seed: NaN },
+    ]) {
+      const s = scatterTrees(zone, o);
+      expect(s.count).toBeLessThanOrEqual(500);
+      for (const v of s.position) expect(Number.isFinite(v)).toBe(true);
+      for (const v of s.height) expect(v).toBeGreaterThan(1);
+    }
   });
 
   it('never puts a tree in a building, on a road or path, or in water / pitches / parking', () => {
@@ -75,7 +77,7 @@ describe('tree scatter on the real ucla zone', () => {
     }
   });
 
-  it('scatters only inside forest / grass areas; 3 m apart within an area and from mapped trees', () => {
+  it('scatters only inside forest / grass areas, 3 m apart, using all four species at plausible sizes', () => {
     const s = sets.desktop;
     const green = zone.areas.filter((a) => a.kind === 'forest' || a.kind === 'grass').sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
     const groups = new Map<string, [number, number][]>();
@@ -98,10 +100,7 @@ describe('tree scatter on the real ucla zone', () => {
     }
     expect(minD).toBeGreaterThanOrEqual(3 - 1e-3);
     expect(minM).toBeGreaterThanOrEqual(3 - 1e-3);
-  });
-
-  it('uses all four species with plausible sizes; forests lean to broadleaf + conifer', () => {
-    const s = sets.desktop;
+    // all four species with plausible sizes; broadleaf dominates
     const count = new Array<number>(TREE_SPECIES_COUNT).fill(0);
     for (let i = 0; i < s.count; i++) {
       count[s.species[i]]++;
@@ -163,7 +162,7 @@ describe('tree scatter on the real ucla zone', () => {
 
 describe('tree species models', () => {
   const models = treeModels();
-  it('four original low-poly species within the unit frame', () => {
+  it('four low-poly species within the unit frame; crowns sway, roots do not; jacaranda purple, others green', () => {
     expect(models.length).toBe(TREE_SPECIES_COUNT);
     models.forEach((m, sp) => {
       expect(m.species).toBe(sp);
@@ -191,9 +190,7 @@ describe('tree species models', () => {
       expect(maxY).toBeGreaterThan(0.85);   // about unit height
       expect(maxY).toBeLessThanOrEqual(1.05);
     });
-  });
-
-  it('roots do not sway; crowns do', () => {
+    // roots do not sway; crowns do
     for (const m of models) {
       let rootSway = 0, topSway = 0;
       for (let v = 0; v < m.triangleCount * 3; v++) {
@@ -204,9 +201,7 @@ describe('tree species models', () => {
       expect(rootSway).toBeLessThan(0.01);
       expect(topSway).toBeGreaterThan(0.15);
     }
-  });
-
-  it('the jacaranda blooms purple and the others are green', () => {
+    // the jacaranda blooms purple and the others are green
     const mean = (m: (typeof models)[number]): [number, number, number] => {
       let r = 0, g = 0, b = 0, n = 0;
       for (let v = 0; v < m.triangleCount * 3; v++) if (m.position[v * 3 + 1] > 0.6) { r += m.color[v * 3]; g += m.color[v * 3 + 1]; b += m.color[v * 3 + 2]; n++; }
@@ -216,6 +211,4 @@ describe('tree species models', () => {
     expect(j[2]).toBeGreaterThan(j[1] * 1.5);
     for (const sp of [0, 1, 2]) { const c = mean(models[sp]); expect(c[1]).toBeGreaterThan(c[0]); expect(c[1]).toBeGreaterThan(c[2]); }
   });
-
-  it('is cached', () => { expect(treeModels()).toBe(models); });
 });

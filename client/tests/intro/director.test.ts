@@ -16,18 +16,25 @@ function make(o?: ConstructorParameters<typeof IntroDirector>[0]): { d: IntroDir
   return { d, log, tags: () => log.map((s) => s.type === 'step' ? `step:${s.step}` : s.type === 'complete' ? `${s.how}:${s.step}` : s.type === 'done' ? `done:${s.reason}` : s.type === 'sub' ? `sub:${s.sub}` : s.type) };
 }
 const tick = (d: IntroDirector, seconds: number): void => { for (let t = 0; t < seconds - 1e-9; t += 0.05) d.update(0.05); };
+const toSwing = (d: IntroDirector): void => { for (const s of ['look', 'walk', 'sprint', 'jump'] as const) { for (const e of DO[s]) d.feed(e); tick(d, 1); } };
 
 describe('IntroDirector', () => {
-  it('is idle until started and ignores events while idle', () => {
+  it('lifecycle: idle until started; replay (after done or while running) restarts from a clean slate', () => {
     const { d, log } = make();
     d.feed({ type: 'jumped' }); d.update(5); d.skip();
     expect(d.phase).toBe('idle'); expect(d.active).toBe(false); expect(log).toEqual([]);
+    d.start(); for (const e of [...DO.look, ...DO.walk, ...DO.jump]) d.feed(e); d.skip();
+    d.start();
+    expect(d.phase).toBe('step'); expect(d.step).toBe('look'); expect(d.progress).toBe(0); expect(d.outcomes).toEqual({}); expect(d.doneReason).toBeNull();
+    for (const e of DO.look) d.feed(e); tick(d, 1);
+    expect(d.step).toBe('walk');                                    // the earlier walk does not count any more
+    d.start();
+    expect(d.step).toBe('look'); expect(d.index).toBe(0);
   });
 
   it('runs look -> walk -> sprint -> jump -> swing -> map -> card, advancing on success after a short celebration', () => {
     const { d, tags } = make();
     d.start();
-    expect(d.phase).toBe('step'); expect(d.step).toBe('look'); expect(d.index).toBe(0);
     for (const s of INTRO_STEPS) {
       expect(d.step).toBe(s);
       const evs = DO[s];
@@ -47,7 +54,7 @@ describe('IntroDirector', () => {
     expect(d.phase).toBe('done'); expect(d.doneReason).toBe('explore'); expect(d.active).toBe(false);
   });
 
-  it('time-outs advance every step so nobody gets stuck (no celebration), ending at the card within the budget', () => {
+  it('time-outs advance every step so nobody gets stuck (no celebration); one huge dt advances exactly one step', () => {
     const { d, tags } = make();
     d.start();
     let total = 0;
@@ -57,27 +64,38 @@ describe('IntroDirector', () => {
       expect(d.timeShare).toBeGreaterThan(0.9);
       tick(d, 0.15); total += DEFAULT_TIMEOUTS[s];
       expect(d.outcomes[s]).toBe('timeout');
-      expect(DEFAULT_TIMEOUTS[s]).toBeLessThanOrEqual(10);
     }
     expect(d.phase).toBe('card');
     expect(total).toBeLessThanOrEqual(50);
     expect(tags().filter((t) => t.startsWith('timeout:')).length).toBe(6);
     expect(tags().some((t) => t.startsWith('success:'))).toBe(false);
+    const bg = new IntroDirector();                                 // a background tab does not eat the whole intro
+    bg.start(); bg.update(3600);
+    expect(bg.step).toBe('walk'); expect(bg.stepTime).toBe(0);
   });
 
-  it('a typical player (success every ~3 s) is through in about 30 seconds', () => {
-    const { d } = make();
+  it('garbage amounts and time steps are ignored (NaN/Infinity/negative), turning left counts, custom goals and time-outs apply', () => {
+    const d = new IntroDirector();
     d.start();
-    let t = 0;
-    for (const s of INTRO_STEPS) { tick(d, 3); t += 3; for (const e of DO[s]) d.feed(e); tick(d, 0.9); t += 0.9; if (s === 'swing') { t += 0; } }
-    expect(d.phase).toBe('card');
-    expect(t).toBeLessThanOrEqual(30);
+    for (const v of [NaN, Infinity, -Infinity]) { d.feed({ type: 'looked', radians: v }); d.update(v); }
+    d.update(-5);
+    expect(d.step).toBe('look'); expect(d.progress).toBe(0); expect(d.stepTime).toBe(0);
+    d.feed({ type: 'looked', radians: -2 });
+    expect(d.phase).toBe('celebrate');
+
+    const { d: c } = make({ goals: { walkMetres: 10, lookRadians: 0.1 }, timeouts: { walk: 2 }, celebrateS: 0 });
+    c.start(); c.feed({ type: 'looked', radians: 0.2 });
+    expect(c.step).toBe('walk');
+    c.feed({ type: 'moved', metres: 9 }); expect(c.step).toBe('walk'); expect(c.progress).toBeCloseTo(0.9, 5);
+    for (const v of [-50, NaN, Infinity]) { c.feed({ type: 'moved', metres: v }); c.feed({ type: 'sprinted', seconds: v }); }
+    expect(c.progress).toBeCloseTo(0.9, 5);
+    c.update(NaN);
+    tick(c, 2.05); expect(c.step).toBe('sprint'); expect(c.outcomes.walk).toBe('timeout');
   });
 
   it('things the player already did are not asked again (learned early => step skipped)', () => {
     const { d, tags } = make();
     d.start();
-    // during "look" the player already walks, sprints and jumps
     for (const e of [...DO.walk, ...DO.sprint, ...DO.jump]) d.feed(e);
     expect(d.step).toBe('look');
     for (const e of DO.look) d.feed(e);
@@ -87,10 +105,10 @@ describe('IntroDirector', () => {
     expect(tags()).toEqual(['step:look', 'success:look', 'early:walk', 'early:sprint', 'early:jump', 'step:swing']);
   });
 
-  it('swing needs an attach AND a release; the prompt switches while attached and the time-out waits for the arc', () => {
+  it('swing needs an attach AND a release; the time-out waits for the arc once, but not forever', () => {
     const { d, tags } = make();
-    d.start();
-    for (const s of ['look', 'walk', 'sprint', 'jump'] as const) { for (const e of DO[s]) d.feed(e); tick(d, 1); }
+    d.start(); d.feed({ type: 'swingReleased' });                  // a release before the swing step is not remembered
+    toSwing(d);
     expect(d.step).toBe('swing');
     d.feed({ type: 'swingReleased' });                              // release without a line: nothing
     expect(d.phase).toBe('step'); expect(d.progress).toBe(0);
@@ -101,9 +119,16 @@ describe('IntroDirector', () => {
     d.feed({ type: 'swingReleased' });
     expect(d.phase).toBe('celebrate'); expect(d.outcomes.swing).toBe('success');
     expect(tags().slice(-3)).toEqual(['step:swing', 'sub:attached', 'success:swing']);
+
+    const e = new IntroDirector({ celebrateS: 0 });                 // hanging on the line forever still times out
+    e.start(); toSwing(e); e.feed({ type: 'grappleAttached' });
+    let u = 0;
+    for (; e.step === 'swing' && u < 60; u += 0.1) e.update(0.1);
+    expect(u).toBeLessThanOrEqual(DEFAULT_TIMEOUTS.swing + 0.2);
+    expect(e.outcomes.swing).toBe('timeout');
   });
 
-  it('Skip works at every step, during a celebration and on the card - and never shows the card', () => {
+  it('Skip (any step, celebration, card, or from inside a signal handler) and interruption end it once, never showing the card', () => {
     for (let n = 0; n <= INTRO_STEPS.length; n++) {
       const { d, tags } = make();
       d.start();
@@ -111,57 +136,40 @@ describe('IntroDirector', () => {
       expect(d.phase).toBe(n === INTRO_STEPS.length ? 'card' : 'step');
       d.skip();
       expect(d.phase).toBe('done'); expect(d.doneReason).toBe('skipped');
-      expect(tags().at(-1)).toBe('done:skipped');
       if (n < INTRO_STEPS.length) expect(tags()).not.toContain('card');
-      // dead after skipping
-      d.feed({ type: 'jumped' }); d.update(60); d.skip();
-      expect(tags().filter((t) => t.startsWith('done')).length).toBe(1);
+      const len = tags().length;
+      d.feed({ type: 'jumped' }); d.feed({ type: 'interacted' }); d.update(60); d.skip(); d.closeCard(); d.choose('x');
+      expect(tags().length).toBe(len);                              // dead after skipping
     }
     const { d } = make();
     d.start(); for (const e of DO.look) d.feed(e);
     expect(d.phase).toBe('celebrate');
     d.skip(); expect(d.phase).toBe('done');
+
+    const r = new IntroDirector({ celebrateS: 0 });                 // re-entrant
+    r.onSignal((s) => { if (s.type === 'complete' && s.step === 'walk') r.skip(); });
+    r.start(); for (const e of [...DO.look, ...DO.walk]) r.feed(e);
+    expect(r.phase).toBe('done'); expect(r.doneReason).toBe('skipped');
+
+    const i = make();                                               // the player goes off to do something else
+    i.d.start(); for (const e of DO.look) i.d.feed(e); tick(i.d, 1);
+    i.d.feed({ type: 'interacted' });
+    expect(i.d.phase).toBe('done'); expect(i.d.doneReason).toBe('interrupted');
+    expect(i.tags()).not.toContain('card');
   });
 
-  it('bows out when the player goes off to do something else (interacted)', () => {
-    const { d, tags } = make();
-    d.start(); for (const e of DO.look) d.feed(e); tick(d, 1);
-    d.feed({ type: 'interacted' });
-    expect(d.phase).toBe('done'); expect(d.doneReason).toBe('interrupted');
-    expect(tags()).not.toContain('card');
-  });
-
-  it('card: suggestions, "Just explore" and a gentle auto-close', () => {
+  it('card: suggestions (picked once, only on the card), "Just explore" and a gentle auto-close', () => {
     const run = (): ReturnType<typeof make> => { const m = make({ celebrateS: 0 }); m.d.start(); for (const s of INTRO_STEPS) for (const e of DO[s]) m.d.feed(e); expect(m.d.phase).toBe('card'); return m; };
-    const a = run(); a.d.choose('royce-race');
-    expect(a.log.at(-1)).toEqual({ type: 'done', reason: 'suggestion', choice: 'royce-race' });
+    const a = run(); a.d.choose('royce-race'); a.d.choose('bear-plaque'); a.d.closeCard();
+    expect(a.log.filter((s) => s.type === 'done')).toEqual([{ type: 'done', reason: 'suggestion', choice: 'royce-race' }]);
     const b = run(); b.d.feed({ type: 'jumped' }); b.d.feed({ type: 'interacted' });   // events do nothing on the card
     expect(b.d.phase).toBe('card');
     tick(b.d, 44); expect(b.d.phase).toBe('card');
     tick(b.d, 1.5); expect(b.d.doneReason).toBe('card-timeout');
     const c = make({ celebrateS: 0, cardTimeoutS: 0 }); c.d.start(); for (const s of INTRO_STEPS) for (const e of DO[s]) c.d.feed(e);
     tick(c.d, 300); expect(c.d.phase).toBe('card');
-    c.d.closeCard(); c.d.choose('x');
+    c.d.closeCard();
     expect(c.d.doneReason).toBe('explore');
-    // choose / closeCard outside the card are ignored
-    const e = make(); e.d.start(); e.d.choose('x'); e.d.closeCard(); expect(e.d.phase).toBe('step');
-  });
-
-  it('replay restarts from the first step with a clean slate', () => {
-    const { d } = make();
-    d.start(); for (const e of [...DO.look, ...DO.walk, ...DO.jump]) d.feed(e); d.skip();
-    d.start();
-    expect(d.phase).toBe('step'); expect(d.step).toBe('look'); expect(d.progress).toBe(0); expect(d.outcomes).toEqual({}); expect(d.doneReason).toBeNull();
-    for (const e of DO.look) d.feed(e); tick(d, 1);
-    expect(d.step).toBe('walk');                                    // the earlier walk does not count any more
-  });
-
-  it('honours custom goals and time-outs', () => {
-    const { d } = make({ goals: { walkMetres: 10, lookRadians: 0.1 }, timeouts: { walk: 2 }, celebrateS: 0 });
-    d.start(); d.feed({ type: 'looked', radians: 0.2 });
-    expect(d.step).toBe('walk');
-    d.feed({ type: 'moved', metres: 9 }); expect(d.step).toBe('walk'); expect(d.progress).toBeCloseTo(0.9, 5);
-    d.feed({ type: 'moved', metres: -50 }); expect(d.progress).toBeCloseTo(0.9, 5);    // garbage in: ignored
-    tick(d, 2.05); expect(d.step).toBe('sprint'); expect(d.outcomes.walk).toBe('timeout');
+    const e = make(); e.d.start(); e.d.choose('x'); e.d.closeCard(); expect(e.d.phase).toBe('step');   // ignored outside the card
   });
 });

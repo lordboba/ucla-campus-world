@@ -91,7 +91,13 @@ export interface QuestManagerOptions {
   now?: () => number;
   data?: QuestData;
   playerId?: string;
-  genOptions?: QuestGenOptions;
+  /** Static generator options, or a function evaluated at every start (options that depend on live services). */
+  genOptions?: QuestGenOptions | (() => QuestGenOptions);
+  /**
+   * Last word on a freshly generated solo plan before it starts (e.g. the integrator moves the time-trial rings
+   * to the ground while the traversal feature is absent). Must return a usable plan; a throw / junk keeps the original.
+   */
+  transformPlan?: (plan: QuestPlan) => QuestPlan;
 }
 
 // ---------------------------------------------------------------- observable state
@@ -181,7 +187,8 @@ export class QuestManager {
   private readonly store: KeyValueStore | null;
   private readonly storageKey: string | undefined;
   private readonly clock: () => number;
-  private readonly genOptions: QuestGenOptions;
+  private readonly genOptions: () => QuestGenOptions;
+  private readonly transformPlan: ((plan: QuestPlan) => QuestPlan) | undefined;
   private data: QuestData | null = null;
   private landmarkAlias = new Map<string, string[]>();
 
@@ -226,7 +233,9 @@ export class QuestManager {
     const rawClock = opts.now ?? Date.now;
     let lastGood = Date.now();
     this.clock = (): number => { const t = rawClock(); if (Number.isFinite(t)) lastGood = t; return lastGood; };
-    this.genOptions = opts.genOptions ?? {};
+    const go = opts.genOptions;
+    this.genOptions = typeof go === 'function' ? () => { try { return go() ?? {}; } catch (err) { console.error('[quests] genOptions threw', err); return {}; } } : () => go ?? {};
+    this.transformPlan = opts.transformPlan;
     this.playerId = opts.playerId ?? null;
     const { save, status } = loadSave(this.store, this.storageKey);
     this.saveStatus = status;
@@ -763,9 +772,19 @@ export class QuestManager {
 
   // ------------------------------------------------------------ internals
   private generate(id: QuestId, seed: number): GenResult {
+    const g = this.generateRaw(id, seed);
+    if (!g.quest || !this.transformPlan) return g;
+    try {
+      const plan = this.transformPlan(g.quest);
+      if (plan && plan.questId === g.quest.questId && Array.isArray(plan.objectives) && plan.objectives.length > 0 && plan.objectives.every(usableObjective)) return { quest: plan };
+    } catch (err) { console.error('[quests] transformPlan threw', err); }
+    return g;
+  }
+
+  private generateRaw(id: QuestId, seed: number): GenResult {
     const d = this.data;
     if (!d) return { quest: null, reason: 'The campus is still loading.' };
-    const o = this.genOptions;
+    const o = this.genOptions();
     switch (id) {
       case 'first-day': return generateFirstDay(d, seed, o.firstDay);
       case 'photo-hunt': return generatePhotoHunt(d, seed, o.photoHunt);

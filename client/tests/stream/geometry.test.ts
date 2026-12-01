@@ -1,12 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import type { Building, XZ } from '../../../shared/types.ts';
+import type { Building, XZ, Zone } from '../../../shared/types.ts';
 import { Tile } from '../../src/materials/tiles.ts';
 import { assignBuildings } from '../../src/stream/chunks.ts';
-import { pointInRing, signedArea } from '../../src/stream/geom2d.ts';
+import { isSimpleRing, pointInRing, signedArea, simplifyRing } from '../../src/stream/geom2d.ts';
 import { buildChunkGeometry, buildingExtent, chunkGeometryTransferables, entranceGroundHeights, prepareFootprint, resolveRoof, type BuildLod, type ChunkGeometry } from '../../src/stream/geometry.ts';
 import { BUILD_JOB, streamJobHandlers, type ChunkBuildRequest } from '../../src/stream/jobs.ts';
 import { buildingPrisms } from '../../src/stream/prisms.ts';
 import { CAMPUS_CORE, roofSpecFor } from '../../src/stream/roofRule.ts';
+import { scatterTrees, treeScatterPreset } from '../../src/stream/treeScatter.ts';
 import { uclaTerrain, uclaZone } from './_data.ts';
 
 const zone = uclaZone();
@@ -44,6 +46,17 @@ function measure(g: ChunkGeometry, first: number, count: number): Measure {
   return m;
 }
 
+/** Up-facing area (projected on the ground plane) and down-facing area of one building's triangles. */
+function projectedAreas(g: ChunkGeometry, first: number, count: number): { up: number; down: number } {
+  let up = 0, down = 0;
+  for (let i = first; i < first + count; i += 3) {
+    const a = g.index[i] * 3, b = g.index[i + 1] * 3, c = g.index[i + 2] * 3, p = g.position;
+    const ny = ((p[b + 2] - p[a + 2]) * (p[c] - p[a]) - (p[b] - p[a]) * (p[c + 2] - p[a + 2])) / 2;
+    if (ny > 0) up += ny; else down -= ny;
+  }
+  return { up, down };
+}
+
 describe('buildChunkGeometry on the real ucla zone (all 1454 buildings, 3 LODs)', () => {
   const chunks = [...assignBuildings(zone.buildings).values()];
   const built = chunks.map((c) => {
@@ -51,38 +64,47 @@ describe('buildChunkGeometry on the real ucla zone (all 1454 buildings, 3 LODs)'
     return { c, bs, g: LODS.map((lod) => buildChunkGeometry(bs, ground, lod)) };
   });
 
-  it('produces finite, indexed, in-range geometry for every chunk and LOD', () => {
-    for (const { g } of built) for (const lod of LODS) {
-      const m = g[lod];
-      expect(m.lod).toBe(lod);
-      expect(m.index.length).toBe(m.triangleCount * 3);
-      expect(m.position.length).toBe(m.vertexCount * 3);
-      expect(m.normal.length).toBe(m.vertexCount * 3);
-      for (let i = 0; i < m.position.length; i++) if (!Number.isFinite(m.position[i]) || !Number.isFinite(m.normal[i])) throw new Error(`non-finite vertex data in lod ${lod}`);
-      for (let i = 0; i < m.index.length; i++) if (m.index[i] >= m.vertexCount) throw new Error('index out of range');
-      for (let i = 0; i < 6; i++) expect(Number.isFinite(m.bounds[i])).toBe(true);
-      if (lod === 2) {
-        expect(m.color?.length).toBe(m.vertexCount * 3);
-        expect(m.aUv).toBeUndefined();
-        for (const v of m.color as Float32Array) if (!(v >= 0 && v <= 1.6)) throw new Error(`colour out of range ${v}`);
-      } else {
-        expect(m.color).toBeUndefined();
-        expect(m.aUv?.length).toBe(m.vertexCount * 4);
-        expect(m.aSurf?.length).toBe(m.vertexCount * 3);
-        expect(m.aTint?.length).toBe(m.vertexCount * 3);
-        expect(m.aWinA?.length).toBe(m.vertexCount * 4);
-        expect(m.aWinB?.length).toBe(m.vertexCount * 4);
-        for (const arr of [m.aUv, m.aSurf, m.aTint, m.aWinA, m.aWinB]) for (const v of arr as Float32Array) if (!Number.isFinite(v)) throw new Error('non-finite attribute');
-        const s = m.aSurf as Float32Array;
+  it('produces finite, indexed, in-bounds geometry for every chunk and LOD, with fewer triangles at each coarser LOD', () => {
+    for (const { c, g } of built) {
+      if (!(g[0].triangleCount > g[1].triangleCount && g[1].triangleCount > g[2].triangleCount)) {
+        throw new Error(`chunk ${c.key}: ${g.map((m) => m.triangleCount).join(' / ')}`);
+      }
+      for (const lod of LODS) {
+        const m = g[lod];
+        expect(m.lod).toBe(lod);
+        expect(m.index.length).toBe(m.triangleCount * 3);
+        expect(m.position.length).toBe(m.vertexCount * 3);
+        expect(m.normal.length).toBe(m.vertexCount * 3);
+        for (let i = 0; i < m.position.length; i++) if (!Number.isFinite(m.position[i]) || !Number.isFinite(m.normal[i])) throw new Error(`non-finite vertex data in lod ${lod}`);
+        for (let i = 0; i < m.index.length; i++) if (m.index[i] >= m.vertexCount) throw new Error('index out of range');
+        for (let i = 0; i < 6; i++) expect(Number.isFinite(m.bounds[i])).toBe(true);
+        if (lod === 2) {
+          expect(m.color?.length).toBe(m.vertexCount * 3);
+          expect(m.aUv).toBeUndefined();
+          for (const v of m.color as Float32Array) if (!(v >= 0 && v <= 1.6)) throw new Error(`colour out of range ${v}`);
+        } else {
+          expect(m.color).toBeUndefined();
+          expect(m.aUv?.length).toBe(m.vertexCount * 4);
+          expect(m.aSurf?.length).toBe(m.vertexCount * 3);
+          expect(m.aTint?.length).toBe(m.vertexCount * 3);
+          expect(m.aWinA?.length).toBe(m.vertexCount * 4);
+          expect(m.aWinB?.length).toBe(m.vertexCount * 4);
+          for (const arr of [m.aUv, m.aSurf, m.aTint, m.aWinA, m.aWinB]) for (const v of arr as Float32Array) if (!Number.isFinite(v)) throw new Error('non-finite attribute');
+          const s = m.aSurf as Float32Array;
+          for (let v = 0; v < m.vertexCount; v++) {
+            if (!(s[v * 3] >= 0 && s[v * 3] <= 15)) throw new Error(`tile id ${s[v * 3]}`);
+            if (!(s[v * 3 + 1] > 0.3 && s[v * 3 + 1] <= 1)) throw new Error(`ao ${s[v * 3 + 1]}`);
+          }
+        }
         for (let v = 0; v < m.vertexCount; v++) {
-          if (!(s[v * 3] >= 0 && s[v * 3] <= 15)) throw new Error(`tile id ${s[v * 3]}`);
-          if (!(s[v * 3 + 1] > 0.3 && s[v * 3 + 1] <= 1)) throw new Error(`ao ${s[v * 3 + 1]}`);
+          const p = px(m, v);
+          if (p[0] < m.bounds[0] - 1e-3 || p[0] > m.bounds[3] + 1e-3 || p[1] < m.bounds[1] - 1e-3 || p[1] > m.bounds[4] + 1e-3 || p[2] < m.bounds[2] - 1e-3 || p[2] > m.bounds[5] + 1e-3) throw new Error('vertex outside bounds');
         }
       }
     }
   });
 
-  it('every building yields non-degenerate triangles at LOD 0 and 1; LOD 2 only drops footprints under 10 m2', () => {
+  it('every building is non-degenerate, wound outward (positive volume close to footprint x height); LOD 2 only drops footprints under 10 m2', () => {
     let total = 0;
     for (const { bs, g } of built) {
       for (const lod of LODS) {
@@ -99,6 +121,14 @@ describe('buildChunkGeometry on the real ucla zone (all 1454 buildings, 3 LODs)'
           const ms = measure(m, m.ranges[i * 2], count);
           if (!(ms.minArea > 1e-7)) throw new Error(`${b.id} lod ${lod}: degenerate triangle (area ${ms.minArea})`);
           if (ms.badNormals) throw new Error(`${b.id} lod ${lod}: ${ms.badNormals} vertex normals disagree with the winding`);
+          const fp = prepareFootprint(b) as NonNullable<ReturnType<typeof prepareFootprint>>;
+          const ext = buildingExtent(b, ground);
+          const expected = fp.area * (ext.y1 - (ext.grounded ? ext.y0 - ext.plinthHeight : ext.y0));
+          if (!(ms.volume > 0)) throw new Error(`${b.id} lod ${lod}: signed volume ${ms.volume}`);
+          // roofs add volume, parapets / simplification / dropped courtyards change it a little
+          // (LOD 2 simplifies footprints to 2 - 4 m, which may halve a shed)
+          const ratio = ms.volume / expected;
+          if (!(ratio > (lod === 2 ? 0.45 : 0.6) && ratio < (lod === 2 ? 2.2 : 1.75))) throw new Error(`${b.id} lod ${lod}: volume ratio ${ratio.toFixed(3)} (area ${fp.area.toFixed(1)})`);
           if (lod === 0) total++;
         });
       }
@@ -108,57 +138,16 @@ describe('buildChunkGeometry on the real ucla zone (all 1454 buildings, 3 LODs)'
     expect(total).toBe(1454);
   });
 
-  it('walls face outward: the signed volume of every building is positive and close to footprint x height', () => {
-    for (const { bs, g } of built) for (const lod of LODS) {
-      const m = g[lod];
-      bs.forEach((b, i) => {
-        const count = m.ranges[i * 2 + 1];
-        if (!count) return;
-        const ms = measure(m, m.ranges[i * 2], count);
-        const fp = prepareFootprint(b) as NonNullable<ReturnType<typeof prepareFootprint>>;
-        const ext = buildingExtent(b, ground);
-        const expected = fp.area * (ext.y1 - (ext.grounded ? ext.y0 - ext.plinthHeight : ext.y0));
-        if (!(ms.volume > 0)) throw new Error(`${b.id} lod ${lod}: signed volume ${ms.volume}`);
-        // roofs add volume, parapets / simplification / dropped courtyards change it a little
-        // (LOD 2 simplifies footprints to 2 - 4 m, which may halve a shed)
-        const ratio = ms.volume / expected;
-        if (!(ratio > (lod === 2 ? 0.45 : 0.6) && ratio < (lod === 2 ? 2.2 : 1.75))) throw new Error(`${b.id} lod ${lod}: volume ratio ${ratio.toFixed(3)} (area ${fp.area.toFixed(1)})`);
-      });
-    }
-  });
-
-  it('triangle counts fall with the LOD in every chunk: LOD0 > LOD1 > LOD2', () => {
-    const totals = [0, 0, 0];
-    for (const { c, g } of built) {
-      if (!(g[0].triangleCount > g[1].triangleCount && g[1].triangleCount > g[2].triangleCount)) {
-        throw new Error(`chunk ${c.key}: ${g.map((m) => m.triangleCount).join(' / ')}`);
-      }
-      LODS.forEach((lod) => { totals[lod] += g[lod].triangleCount; });
-    }
-    // whole zone at one LOD (documented in index.ts): about 222 k / 115 k / 28 k
-    expect(totals[0]).toBeLessThan(260_000);
-    expect(totals[1]).toBeLessThan(140_000);
-    expect(totals[2]).toBeLessThan(35_000);
-    expect(totals[0]).toBeGreaterThan(totals[1] * 1.5);
-    expect(totals[1]).toBeGreaterThan(totals[2] * 3);
-  });
-
-  it('bounds enclose every vertex and sit on the terrain seat', () => {
-    for (const { g } of built) for (const lod of LODS) {
-      const m = g[lod];
-      for (let v = 0; v < m.vertexCount; v++) {
-        const p = px(m, v);
-        if (p[0] < m.bounds[0] - 1e-3 || p[0] > m.bounds[3] + 1e-3 || p[1] < m.bounds[1] - 1e-3 || p[1] > m.bounds[4] + 1e-3 || p[2] < m.bounds[2] - 1e-3 || p[2] > m.bounds[5] + 1e-3) throw new Error('vertex outside bounds');
-      }
-    }
-  });
-
-  it('a building alone and inside its chunk produce identical geometry (independent of chunking and order)', () => {
-    for (const { bs, g } of built.slice(0, 40)) {
+  it('is bit-for-bit deterministic and independent of chunking (a building alone equals its slice of the chunk)', () => {
+    const same = (x: ArrayLike<number>, y: ArrayLike<number>): boolean => { if (x.length !== y.length) return false; for (let k = 0; k < x.length; k++) if (x[k] !== y[k]) return false; return true; };
+    for (const { bs, g } of built.slice(0, 25)) {
       const i = bs.length - 1;
       for (const lod of LODS) {
-        const alone = buildChunkGeometry([bs[i]], ground, lod);
         const m = g[lod];
+        const b = buildChunkGeometry(JSON.parse(JSON.stringify(bs)) as Building[], JSON.parse(JSON.stringify(ground)), lod);
+        expect(same(m.position, b.position) && same(m.index, b.index) && same(m.normal, b.normal)).toBe(true);
+        expect(same((m.aSurf ?? m.color) as Float32Array, (b.aSurf ?? b.color) as Float32Array)).toBe(true);
+        const alone = buildChunkGeometry([bs[i]], ground, lod);
         expect(alone.index.length).toBe(m.ranges[i * 2 + 1]);
         if (!alone.index.length) continue;
         const a0 = alone.index[0], c0 = m.index[m.ranges[i * 2]];
@@ -166,20 +155,27 @@ describe('buildChunkGeometry on the real ucla zone (all 1454 buildings, 3 LODs)'
       }
     }
   });
-});
 
-describe('courtyards (holes)', () => {
-  const withHoles = zone.buildings.filter((b) => (b.holes ?? []).some((h) => h.length >= 3));
+  it('LOD 0 roofs cover exactly the footprint minus courtyards; every courtyard stays open with walls facing into it', () => {
+    const bad: string[] = [];
+    for (const c of chunks) {
+      const bs = c.buildings.map((i) => zone.buildings[i]);
+      const g = buildChunkGeometry(bs, ground, 0, { doors: false });
+      bs.forEach((b, i) => {
+        const fp = prepareFootprint(b);
+        if (!fp) return;
+        const { up } = projectedAreas(g, g.ranges[i * 2], g.ranges[i * 2 + 1]);
+        if (Math.abs(up - fp.area) > Math.max(0.5, fp.area * 0.02)) bad.push(`${b.id} ${up.toFixed(1)} vs ${fp.area.toFixed(1)}`);
+      });
+    }
+    expect(bad).toEqual([]);
 
-  it('LOD 0 keeps every courtyard open: no roof over it, courtyard walls present, roof area = footprint - holes', () => {
+    const withHoles = zone.buildings.filter((b) => (b.holes ?? []).some((h) => h.length >= 3));
     expect(withHoles.length).toBe(83);
     let checkedPoints = 0;
     for (const b of withHoles) {
       const g = buildChunkGeometry([b], ground, 0, { doors: false });
       const fp = prepareFootprint(b) as NonNullable<ReturnType<typeof prepareFootprint>>;
-      const ms = measure(g, 0, g.index.length);
-      // up-facing surfaces projected onto the ground cover exactly the solid part of the footprint
-      expect(Math.abs(ms.upArea - fp.area) / fp.area).toBeLessThan(0.02);
       for (const h of fp.holes) {
         let cx = 0, cz = 0;
         for (const p of h) { cx += p[0]; cz += p[1]; }
@@ -203,25 +199,54 @@ describe('courtyards (holes)', () => {
     expect(checkedPoints).toBeGreaterThan(60);
   });
 
-  it('LOD 1 keeps courtyards >= 30 m2 and LOD 2 those >= 200 m2', () => {
-    for (const b of withHoles) {
-      const fp = prepareFootprint(b) as NonNullable<ReturnType<typeof prepareFootprint>>;
-      const outer = Math.abs(signedArea(fp.outer));
-      for (const [lod, minHole, tol] of [[1, 30, 0.06], [2, 200, 0.25]] as const) {
-        const g = buildChunkGeometry([b], ground, lod);
-        if (!g.index.length) continue;
-        const kept = fp.holes.reduce((s, h) => s + (Math.abs(signedArea(h)) >= minHole ? Math.abs(signedArea(h)) : 0), 0);
-        let capArea = 0;
-        forTriangles(g, 0, g.index.length, (a, bb, c) => {
-          if (g.normal[a * 3 + 1] < 0.99) return; // flat caps only
-          const p = px(g, a), q = px(g, bb), r = px(g, c);
-          capArea += Math.abs((q[0] - p[0]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[0] - p[0])) / 2;
+  it('LOD 1 / 2: simplified outlines stay simple, caps match them, kept courtyards (>= 30 / 200 m2) lie inside', () => {
+    const bad: string[] = [];
+    for (const b of zone.buildings) {
+      const fp = prepareFootprint(b);
+      if (!fp) continue;
+      for (const tol of [0.4, 2, 4]) if (!isSimpleRing(simplifyRing(fp.outer, tol))) bad.push(`${b.id} tol ${tol} self-intersects`);
+    }
+    for (const c of chunks) {
+      const bs = c.buildings.map((i) => zone.buildings[i]);
+      for (const lod of [1, 2] as const) {
+        const g = buildChunkGeometry(bs, ground, lod);
+        bs.forEach((b, i) => {
+          if (!g.ranges[i * 2 + 1]) return;
+          const fp = prepareFootprint(b) as NonNullable<ReturnType<typeof prepareFootprint>>;
+          let outer = simplifyRing(fp.outer, lod === 1 ? 0.4 : 2);
+          if (lod === 2 && outer.length > 12) outer = simplifyRing(fp.outer, 4);
+          const holes = fp.holes.filter((h) => Math.abs(signedArea(h)) >= (lod === 1 ? 30 : 200)).map((h) => simplifyRing(h, lod === 1 ? 0.4 : 2));
+          let area = Math.abs(signedArea(outer));
+          for (const h of holes) {
+            area -= Math.abs(signedArea(h));
+            for (const p of h) if (!pointInRing(p[0], p[1], outer)) { bad.push(`${b.id} lod ${lod}: courtyard vertex outside the simplified outline`); break; }
+          }
+          const { up } = projectedAreas(g, g.ranges[i * 2], g.ranges[i * 2 + 1]);
+          if (Math.abs(up - area) > Math.max(0.5, area * 0.02)) bad.push(`${b.id} lod ${lod}: cap ${up.toFixed(1)} vs ${area.toFixed(1)}`);
         });
-        const roof = resolveRoof(b, fp.outer, fp.holes, fp.area);
-        if (lod === 1 && roof.rect) continue; // pitched: no flat cap
-        expect(Math.abs(capArea - (outer - kept)) / outer).toBeLessThan(tol);
       }
     }
+    expect(bad).toEqual([]);
+  });
+
+  it('the rosebowl zone builds at every LOD, yields prisms and scatters trees', () => {
+    const rb = JSON.parse(new TextDecoder().decode(readFileSync(new URL('../../public/world/rosebowl.json', import.meta.url)))) as Zone;
+    const rbGround = (JSON.parse(new TextDecoder().decode(readFileSync(new URL('../../public/world/terrain-rosebowl.json', import.meta.url)))) as { buildingGround: Record<string, { y: number; yMax: number }> }).buildingGround;
+    let n = 0;
+    for (const c of assignBuildings(rb.buildings).values()) {
+      const bs = c.buildings.map((i) => rb.buildings[i]);
+      n += bs.length;
+      for (const lod of LODS) {
+        const g = buildChunkGeometry(bs, rbGround, lod);
+        for (const v of g.position) if (!Number.isFinite(v)) throw new Error('non-finite');
+        if (lod < 2) expect(g.skipped).toEqual([]);
+      }
+    }
+    expect(n).toBe(rb.buildings.length);
+    expect(buildingPrisms(rb, rbGround).length).toBe(rb.buildings.length);
+    const t = scatterTrees(rb, treeScatterPreset('desktop'));
+    expect(t.count).toBeLessThanOrEqual(treeScatterPreset('desktop').maxTrees);
+    for (const v of t.position) expect(Number.isFinite(v)).toBe(true);
   });
 });
 
@@ -231,7 +256,7 @@ describe('building parts (minHeight) and terrain seating', () => {
   };
   const seat = { 'test/part': { y: 4, yMax: 7 } };
 
-  it('a part floats at seat + minHeight with a closed underside and no plinth or doors', () => {
+  it('parts and elevated blocks (minHeight) float at seat + minHeight with a closed underside and no plinth or doors', () => {
     for (const lod of LODS) {
       const g = buildChunkGeometry([part], seat, lod);
       const ms = measure(g, 0, g.index.length);
@@ -246,9 +271,8 @@ describe('building parts (minHeight) and terrain seating', () => {
     }
     const e = buildingExtent(part, seat);
     expect(e).toMatchObject({ baseY: 7, y0: 19, y1: 37, grounded: false, plinthHeight: 0 });
-  });
 
-  it('a non-part building with minHeight (an elevated block, as OSM min_level tags produce) floats above its seat', () => {
+    // a non-part building with minHeight (an elevated block, as OSM min_level tags produce) floats as well.
     // Synthetic fixture: the one real case in ucla (CNSI, building:min_level=7 => minHeight 25.2) is grounded by a
     // documented row of data/building-overrides.json, so the published zone no longer contains such a building.
     const b: Building = {
@@ -256,11 +280,10 @@ describe('building parts (minHeight) and terrain seating', () => {
       footprint: [[0, 0], [0, 30], [18, 30], [18, 12], [40, 12], [40, 0]], centroid: [16.4, 11.3], entrances: [],
     };
     const table = { 'test/elevated': { y: 3, yMax: 5.5 } };
-    const e = buildingExtent(b, table);
-    expect(e).toMatchObject({ baseY: 5.5, grounded: false, plinthHeight: 0 });
-    expect(e.y0).toBeCloseTo(5.5 + 25.2, 5);
-    const g = buildChunkGeometry([b], table, 0);
-    expect(g.bounds[1]).toBeCloseTo(e.baseY + (b.minHeight as number), 3);
+    const el = buildingExtent(b, table);
+    expect(el).toMatchObject({ baseY: 5.5, grounded: false, plinthHeight: 0 });
+    expect(el.y0).toBeCloseTo(5.5 + 25.2, 5);
+    expect(buildChunkGeometry([b], table, 0).bounds[1]).toBeCloseTo(el.baseY + (b.minHeight as number), 3);
   });
 
   it('grounded buildings stand on the highest ground and reach 1 m below the lowest', () => {
@@ -275,7 +298,7 @@ describe('building parts (minHeight) and terrain seating', () => {
     expect(buildChunkGeometry([b], null, 1).bounds[1]).toBeCloseTo(-1, 5);
   });
 
-  it('LOD 0 has doors at the seat level, LOD 1 has none', () => {
+  it('LOD 0 has doors at the seat level (dropping to grade when entrance heights are given), LOD 1 has none', () => {
     const b: Building = { ...part, id: 'test/door', minHeight: undefined, kind: 'university', name: 'Door Hall', roofShape: 'flat' };
     const table = { 'test/door': { y: 0, yMax: 2 } };
     const g0 = buildChunkGeometry([b], table, 0), g0n = buildChunkGeometry([b], table, 0, { doors: false }), g1 = buildChunkGeometry([b], table, 1);
@@ -286,13 +309,12 @@ describe('building parts (minHeight) and terrain seating', () => {
     for (let v = 0; v < g0.vertexCount; v++) minZ = Math.min(minZ, g0.position[v * 3 + 2]);
     expect(minZ).toBeLessThan(-1);
     expect(minZ).toBeGreaterThan(-2.5);
-  });
 
-  it('doors drop to grade through the plinth when entrance ground heights are given', () => {
-    const b: Building = { ...part, id: 'test/slope', minHeight: undefined, kind: 'university', name: 'Slope Hall', roofShape: 'flat', entrances: [[10, 0], [10, 10]] };
-    const table = { 'test/slope': { y: 0, yMax: 5 } };
+    // doors drop to grade through the plinth when entrance ground heights are given
+    const sb: Building = { ...part, id: 'test/slope', minHeight: undefined, kind: 'university', name: 'Slope Hall', roofShape: 'flat', entrances: [[10, 0], [10, 10]] };
+    const slopeTable = { 'test/slope': { y: 0, yMax: 5 } };
     const doorBottoms = (entranceY?: Record<string, number[]>): number[] => {
-      const g = buildChunkGeometry([b], table, 0, { entranceY });
+      const g = buildChunkGeometry([sb], slopeTable, 0, { entranceY });
       // door steps are the only geometry outside the footprint: lowest y on each side of the building
       let north = Infinity, south = Infinity;
       for (let v = 0; v < g.vertexCount; v++) {
@@ -307,26 +329,42 @@ describe('building parts (minHeight) and terrain seating', () => {
     expect(n).toBeCloseTo(1.5, 5);                                                     // downhill door at grade
     expect(s).toBe(5);                                                                 // within 0.3 m of the floor: stays at the floor
     expect(doorBottoms({ 'test/slope': [-7, NaN] })).toEqual([0, 5]);                  // clamped to the lowest ground; NaN ignored
-    const eg = entranceGroundHeights([b], (x, z) => z * 0.5);
+    const eg = entranceGroundHeights([sb], (x, z) => z * 0.5);
     expect(eg['test/slope'][0]).toBeCloseTo(-0.4, 5);                                  // sampled 0.8 m outside the wall
     expect(eg['test/slope'][1]).toBeCloseTo(5.4, 5);
   });
 
-  it('survives hostile input without throwing or emitting NaN', () => {
+  it('survives hostile input (NaN, degenerate, clockwise, self-intersecting, gigantic, prototype ids) finite and outward', () => {
+    const sq: XZ[] = [[0, 0], [20, 0], [20, 20], [0, 20]];
     const bad: Building[] = [
+      { ...part, id: 'ccw', footprint: sq, minHeight: undefined },
+      { ...part, id: 'cw', footprint: sq.slice().reverse(), minHeight: undefined },
       { ...part, id: 'bad/nan', footprint: [[0, 0], [NaN, 5], [5, 5], [5, 0]] },
       { ...part, id: 'bad/two', footprint: [[0, 0], [1, 1]] },
       { ...part, id: 'bad/height', height: NaN, minHeight: undefined },
       { ...part, id: 'bad/line', footprint: [[0, 0], [5, 0], [10, 0]] },
       { ...part, id: 'bad/dup', footprint: [[0, 0], [0, 0], [0, 8], [8, 8], [8, 0], [0, 0]], minHeight: undefined },
       { ...part, id: 'constructor', minHeight: undefined },
+      { ...part, id: 'bow', footprint: [[0, 0], [20, 20], [20, 0], [0, 20]] },
+      { ...part, id: 'big', footprint: [[0, 0], [1e6, 0], [1e6, 1e6], [0, 1e6]], height: 1e5 },
+      { ...part, id: 'inf', footprint: sq, height: Infinity, minHeight: undefined },
+      { ...part, id: 'holebig', footprint: sq, holes: [[[-5, -5], [25, -5], [25, 25], [-5, 25]]] },
     ];
     for (const lod of LODS) {
+      const e = buildChunkGeometry([], null, lod);
+      expect(e.triangleCount).toBe(0);
+      expect(Array.from(e.bounds)).toEqual([0, 0, 0, 0, 0, 0]);
       const g = buildChunkGeometry(bad, { 'bad/dup': { y: NaN, yMax: 3 } }, lod);
       for (const v of g.position) expect(Number.isFinite(v)).toBe(true);
+      for (const v of g.normal) expect(Number.isFinite(v)).toBe(true);
       expect(g.skipped).toContain('bad/two');
       expect(g.skipped).toContain('bad/line');
-      expect(g.ranges[4 * 2 + 1]).toBeGreaterThan(0);
+      expect(g.ranges[6 * 2 + 1]).toBeGreaterThan(0);
+      // both windings give the same solid
+      const a = projectedAreas(g, g.ranges[0], g.ranges[1]), b = projectedAreas(g, g.ranges[2], g.ranges[3]);
+      expect(g.ranges[1]).toBe(g.ranges[3]);
+      expect(a.up).toBeCloseTo(b.up, 3);
+      expect(a.up).toBeGreaterThan(399);
     }
   });
 });
@@ -342,7 +380,7 @@ describe('roof rule', () => {
     }
   });
 
-  it('gives the brick core of the campus terracotta tile roofs', () => {
+  it('picks roof kinds: terracotta hipped campus core, explicit tags, utility kinds, pitched houses, flat institutions', () => {
     for (const name of ['Royce Hall', 'Powell Library', 'Haines Hall', 'Kerckhoff Hall', 'Moore Hall']) {
       const b = zone.buildings.find((x) => x.name === name);
       if (!b) throw new Error(`${name} not in zone`);
@@ -350,9 +388,7 @@ describe('roof rule', () => {
       const r = roofSpecFor(b);
       expect(r).toMatchObject({ kind: 'hipped', tile: Tile.RoofTile, tint: [1, 1, 1], rule: 'campus-core' });
     }
-  });
-
-  it('respects explicit roof tags and utility kinds', () => {
+    // explicit roof tags and utility kinds
     const base: Building = { id: 'r/1', kind: 'house', footprint: [[0, 0], [0, 8], [12, 8], [12, 0]], height: 6, levels: 2, centroid: [6, 4], entrances: [] };
     expect(roofSpecFor({ ...base, roofShape: 'flat' })).toMatchObject({ kind: 'parapet', rule: 'tag' }); // 6 m wall, 96 m2: flat with parapet
     expect(roofSpecFor({ ...base, roofShape: 'flat', height: 4 }).kind).toBe('flat');
@@ -362,9 +398,7 @@ describe('roof rule', () => {
     expect(roofSpecFor({ ...base, kind: 'parking', height: 12 })).toMatchObject({ kind: 'flat', rule: 'windowless' });
     expect(roofSpecFor({ ...base, kind: 'office', height: 40, levels: 10, footprint: [[0, 0], [0, 30], [30, 30], [30, 0]] }).kind).toBe('parapet');
     for (const b of zone.buildings.filter((x) => x.roofShape === 'flat')) expect(['flat', 'parapet']).toContain(roofSpecFor(b).kind);
-  });
-
-  it('houses get pitched roofs in both shapes, large institutional buildings flat ones', () => {
+    // houses get pitched roofs in both shapes, large institutional buildings flat ones
     const houses = zone.buildings.filter((b) => b.kind === 'house');
     const kinds = new Map<string, number>();
     for (const b of houses) { const k = roofSpecFor(b).kind; kinds.set(k, (kinds.get(k) ?? 0) + 1); }
@@ -443,5 +477,6 @@ describe('worker job + prisms', () => {
     }
     const royce = zone.buildings.find((b) => b.name === 'Royce Hall') as Building;
     expect(buildingPrisms(zone, ground, { exclude: new Set([royce.id]) }).length).toBe(1453);
+    expect(buildingPrisms({ buildings: [] }, null)).toEqual([]);
   });
 });

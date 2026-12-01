@@ -125,7 +125,8 @@ export class Guidance {
   private frame(now: number): void {
     const { host } = this, s = host.state;
     let w = s.waypoint;
-    if (w && !w.rush && waypointReached(w, { zone: s.zone, interior: s.interior, room: s.room, x: s.pos[0], z: s.pos[2] })) {
+    // rush / quest waypoints are cleared by their owners when the objective is done, not by proximity
+    if (w && !w.rush && !w.quest && waypointReached(w, { zone: s.zone, interior: s.interior, room: s.room, x: s.pos[0], z: s.pos[2] })) {
       host.bus.emit('ui:toast', { text: `Arrived: ${w.label}`, ms: 2200 });
       applyWaypoint(host, null);
       w = null;

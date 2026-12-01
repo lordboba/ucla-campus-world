@@ -1,26 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
-import type { Building, Zone } from '../../../shared/types.ts';
+import type { Building, XZ, Zone } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import { FOX_OSM_ID, FOX_TOWER_HEIGHT, buildFoxTheater, findFoxBuilding, openEntranceCourt, placeFoxTower } from '../../src/landmarks/foxTheater.ts';
 import { BRUIN_FIN_TOP, BRUIN_OSM_ID, buildBruinTheater, findBruinBuilding, locateBruinCorner } from '../../src/landmarks/bruinTheater.ts';
-import { BROXTON_WEYBURN, type TheaterModel } from '../../src/landmarks/_rooms_theater.ts';
+import { BROXTON_WEYBURN, fitCircle, type TheaterModel } from '../../src/landmarks/_rooms_theater.ts';
 import { CHASE_PHASES, chaseLevel, distToRing, hasGlyph, pointInRing, ringArea, ringBBox } from '../../src/landmarks/_rooms_util.ts';
 
 const QUALITIES: QualityPreset[] = ['phone', 'laptop', 'desktop'];
-// Real zone data when present (empty object when the file has not been generated).
+// The published zone data (tracked in the repo): the theaters must be found and fit in the real footprints.
 const zoneFiles = import.meta.glob('../../public/world/ucla.json', { query: '?raw', import: 'default', eager: true }) as Record<string, string>;
-const zoneRaw = Object.values(zoneFiles)[0];
-// Footprints as published in world/ucla.json when this module was written (used when the file is absent).
-const FIXTURE: Building[] = [
-  { id: FOX_OSM_ID, kind: 'retail', height: 45.1, levels: 11, centroid: [-324.8, 910], entrances: [[-292.2, 924.7]],
-    footprint: [[-290.7, 921.8], [-290.7, 924.6], [-296.4, 924.9], [-301.4, 922.3], [-306.5, 925.6], [-309.9, 925.6], [-310, 932.4], [-305.7, 938.4], [-325.8, 952.5], [-340.6, 931.7], [-339.7, 930.9], [-332.8, 930.9], [-330.4, 934.3], [-328.5, 932.9], [-330.3, 930.4], [-324.1, 930.2], [-322.9, 932.1], [-324.7, 933.5], [-323.1, 935.7], [-315.4, 930.1], [-317.2, 928.8], [-340.7, 929.1], [-340.7, 924.4], [-342.5, 924.6], [-344.9, 922], [-345.4, 885], [-348.6, 885], [-348.8, 872.1], [-345.3, 872], [-345.3, 875.6], [-316.3, 875.3], [-315.9, 912.8], [-311, 912.7], [-311, 909.2], [-312.8, 909.2], [-312.9, 906.1], [-310.7, 906.1], [-310.8, 899.5], [-293.9, 899.3], [-293.7, 907.7], [-297.9, 907.8], [-301.4, 910.1], [-299.7, 913.1], [-299.6, 919.4], [-295.4, 921.8]] },
-  { id: BRUIN_OSM_ID, kind: 'yes', height: 9.9, levels: 2, centroid: [-255, 890], entrances: [[-260, 917.9]],
-    footprint: [[-238.6, 907.9], [-245.8, 907.7], [-245.9, 917], [-258.7, 916.5], [-261, 918.8], [-262.9, 919.6], [-265.3, 919.8], [-267, 919.5], [-270.2, 917.5], [-271.5, 915.3], [-271.8, 913.5], [-271.3, 910.4], [-268.6, 907], [-269.3, 865.2], [-239.4, 864.6], [-238.8, 891.1], [-238.3, 891.3]] },
-];
-const buildings: Building[] = zoneRaw ? (JSON.parse(zoneRaw) as Zone).buildings : FIXTURE;
-const foxB = findFoxBuilding(buildings) ?? FIXTURE[0]!;
-const bruinB = findBruinBuilding(buildings) ?? FIXTURE[1]!;
+const zoneBuildings: Building[] = (JSON.parse(Object.values(zoneFiles)[0]!) as Zone).buildings;
+const foxB = findFoxBuilding(zoneBuildings)!;
+const bruinB = findBruinBuilding(zoneBuildings)!;
+
+const mk = (id: string, footprint: XZ[], height = 10): Building => {
+  let cx = 0, cz = 0;
+  for (const p of footprint) { cx += p[0]; cz += p[1]; }
+  const n = footprint.length || 1;
+  return { id, kind: 'yes', footprint, height, levels: 2, centroid: [cx / n, cz / n], entrances: [] };
+};
 
 const bbox = (o: THREE.Object3D): THREE.Box3 => new THREE.Box3().setFromObject(o);
 function positions(m: TheaterModel): number[] {
@@ -33,20 +32,49 @@ function glowMaterials(m: TheaterModel): THREE.MeshLambertMaterial[] {
   m.group.traverse((o) => { const mat = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (mat && mat.emissive && mat.emissive.getHex() !== 0) out.add(mat); });
   return [...out];
 }
+/** Every emissive intensity and opacity (meshes and sprites) in the high-detail group. */
+function intensities(m: TheaterModel): number[] {
+  const out: number[] = [];
+  m.group.traverse((o) => {
+    const mat = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | THREE.SpriteMaterial | undefined;
+    if (!mat) return;
+    if ((mat as THREE.MeshLambertMaterial).emissive) out.push((mat as THREE.MeshLambertMaterial).emissiveIntensity);
+    out.push(mat.opacity);
+  });
+  return out;
+}
+function allFinite(m: TheaterModel): boolean {
+  let ok = true;
+  for (const g of [m.group, m.lowGroup]) g.traverse((o) => {
+    const geo = (o as THREE.Mesh).geometry as THREE.BufferGeometry | undefined;
+    if (!geo || (o as THREE.Sprite).isSprite) return;
+    for (const v of geo.getAttribute('position').array as Float32Array) if (!Number.isFinite(v)) ok = false;
+  });
+  for (const s of m.solids) { for (const p of s.ring) if (!Number.isFinite(p[0]) || !Number.isFinite(p[1])) ok = false; if (!(s.top > s.bottom)) ok = false; }
+  for (const p of m.grapplePoints) for (const v of p) if (!Number.isFinite(v)) ok = false;
+  for (const v of m.plaque.pos) if (!Number.isFinite(v)) ok = false;
+  if (!Number.isFinite(m.plaque.facing)) ok = false;
+  return ok;
+}
 
-function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => TheaterModel, b: Building, margin: number, height: number): void {
+type Build = (q: QualityPreset, b: Building[]) => TheaterModel;
+const buildFox: Build = (q, b) => buildFoxTheater({ quality: q, buildings: b, pois: [] });
+const buildBruin: Build = (q, b) => buildBruinTheater({ quality: q, buildings: b, pois: [] });
+const THEATERS: [string, Build, Building, number, number][] = [
+  ['Fox Theater', buildFox, foxB, 7.5, FOX_TOWER_HEIGHT],
+  ['Bruin Theater', buildBruin, bruinB, 5, BRUIN_FIN_TOP],
+];
+
+for (const [name, build, b, margin, height] of THEATERS) {
   describe(`${name}: LandmarkModel contract`, () => {
     const m = build('laptop', [b]);
     const fp = ringBBox(b.footprint);
 
-    it('replaces the generic building and has ids / LOD', () => {
+    it('replaces the generic building; both LODs stay within the footprint + margin and reach the documented height; grapple points on the model', () => {
       expect(m.replaces).toEqual([b.id]);
       expect(m.id).toMatch(/^[a-z-]+$/);
       expect(m.lodDistance).toBeGreaterThan(100);
       expect(m.lowGroup.children.length).toBe(1);
-    });
-
-    it('bounding boxes stay within the footprint + margin and reach the documented height', () => {
       for (const g of [m.group, m.lowGroup]) {
         const box = bbox(g);
         expect(box.min.x).toBeGreaterThanOrEqual(fp.minX - margin); expect(box.max.x).toBeLessThanOrEqual(fp.maxX + margin);
@@ -57,6 +85,10 @@ function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => 
       expect(bbox(m.group).max.y).toBeGreaterThan(height - 0.3);
       expect(bbox(m.lowGroup).max.y).toBeGreaterThan(height - 2);
       expect(m.height).toBe(height);
+      expect(m.grapplePoints.length).toBeGreaterThanOrEqual(4);
+      expect(m.grapplePoints[0]![1]).toBeCloseTo(height, 5);       // the first is the top
+      const box = bbox(m.group).expandByScalar(0.5);
+      for (const p of m.grapplePoints) expect(box.containsPoint(new THREE.Vector3(...p))).toBe(true);
     });
 
     it('solids approximate the mass: footprint prism first, everything finite and inside the margin', () => {
@@ -77,13 +109,17 @@ function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => 
       expect(Math.max(...m.solids.map((s) => s.top))).toBeCloseTo(height, 0);
       // overhead marquee: walkable underneath
       expect(m.solids.some((s) => s.bottom >= 3.5 && s.bottom < 5 && s.top < 6)).toBe(true);
-    });
-
-    it('grapple points: the first is the top, all on the model', () => {
-      expect(m.grapplePoints.length).toBeGreaterThanOrEqual(4);
-      expect(m.grapplePoints[0]![1]).toBeCloseTo(height, 5);
-      const box = bbox(m.group).expandByScalar(0.5);
-      for (const p of m.grapplePoints) expect(box.containsPoint(new THREE.Vector3(...p))).toBe(true);
+      // solids cover the visible mass: sampled vertices of the body mesh lie in or near a solid
+      const pos = (m.group.children[0] as THREE.Mesh).geometry.getAttribute('position');
+      let outside = 0, total = 0;
+      for (let i = 0; i < pos.count; i += 3) {
+        const x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+        total++;
+        // within 1 m of the prism outline counts (trim, canopies, cornices)
+        const hit = m.solids.some((s) => y >= s.bottom - 0.6 && y <= s.top + 0.6 && (pointInRing(x, z, s.ring) || distToRing(x, z, s.ring) < 1.0));
+        if (!hit) outside++;
+      }
+      expect(outside / total).toBeLessThan(0.03);
     });
 
     it('plaque stands outside the building, close to it, on the corner side', () => {
@@ -96,7 +132,7 @@ function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => 
       expect(Number.isFinite(m.plaque.facing)).toBe(true);
     });
 
-    it('emissiveLevel drives the night glow (clamped), update() animates the bulb chase deterministically', () => {
+    it('emissiveLevel drives the night glow (clamped, NaN ignored, monotonic, small by day); update() animates the bulb chase as a function of time only', () => {
       const mats = glowMaterials(m);
       expect(mats.length).toBeGreaterThanOrEqual(5);
       m.emissiveLevel = 0; m.update(0.016, 2.5);
@@ -111,9 +147,27 @@ function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => 
       m.update(0.3, 2.5);
       expect(mats.map((x) => x.emissiveIntensity)).toEqual(night);
       m.emissiveLevel = -3; expect(m.emissiveLevel).toBe(0);
+      m.emissiveLevel = 0.5; m.emissiveLevel = NaN;
+      expect(m.emissiveLevel).toBe(0.5);                 // NaN is ignored, the last good level stays
+      for (const t of [NaN, Infinity, -1e12]) { m.update(NaN, t); for (const x of intensities(m)) expect(Number.isFinite(x)).toBe(true); }
+      // monotonic in emissiveLevel, independent of dt / history, and small by day
+      const a = build('laptop', []), c = build('laptop', []);
+      let prev: number[] | null = null;
+      for (let l = 0; l <= 1.0001; l += 0.125) {
+        a.emissiveLevel = l; a.update(0.016, 4.2);
+        const cur = intensities(a);
+        if (prev) cur.forEach((v, i) => expect(v).toBeGreaterThanOrEqual(prev![i]! - 1e-12));
+        prev = cur;
+      }
+      a.emissiveLevel = 0.7; a.update(5, 100); a.update(0, 7.77);
+      c.update(0.016, 7.77); c.emissiveLevel = 0.7;
+      expect(intensities(a)).toEqual(intensities(c));
+      a.emissiveLevel = 0; a.update(0, 1);
+      for (const v of intensities(a)) expect(v).toBeLessThanOrEqual(1);
+      a.dispose(); c.dispose();
     });
 
-    it('per-preset budgets, far LOD is tiny, builds are deterministic and disposable', () => {
+    it('per-preset budgets, far LOD is tiny, builds are deterministic', () => {
       const tris: number[] = [];
       for (const q of QUALITIES) {
         const a1 = build(q, [b]), a2 = build(q, [b]);
@@ -124,7 +178,7 @@ function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => 
         expect(a1.stats.low.triangles).toBeLessThan(450);
         tris.push(a1.stats.high.triangles);
         for (const v of positions(a1)) if (!Number.isFinite(v)) throw new Error('non-finite vertex');
-        a1.dispose(); a1.dispose(); a2.dispose();
+        a1.dispose(); a2.dispose();
       }
       expect(tris[0]!).toBeLessThan(4500);
       expect(tris[1]!).toBeLessThan(9000);
@@ -132,25 +186,119 @@ function commonChecks(name: string, build: (q: QualityPreset, b: Building[]) => 
       expect(tris[0]!).toBeLessThan(tris[1]!); expect(tris[1]!).toBeLessThan(tris[2]!);
     });
 
-    it('still builds without any footprint (accepts position input), replacing nothing', () => {
-      const f = build('phone', []);
-      expect(f.replaces).toEqual([]);
-      expect(bbox(f.group).max.y).toBeGreaterThan(height - 0.3);
-      f.dispose();
+    it('builds a fallback without any footprint and any single given building; dispose is idempotent, frees geometry and detaches both groups', () => {
+      const d = build('phone', []);
+      expect(d.replaces).toEqual([]);
+      expect(bbox(d.group).max.y).toBeGreaterThan(height - 0.3);
+      const parent = new THREE.Group(); parent.add(d.group, d.lowGroup);
+      let disposed = 0;
+      d.group.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (g && !(o as THREE.Sprite).isSprite) g.addEventListener('dispose', () => { disposed++; }); });
+      d.dispose(); d.dispose();
+      expect(parent.children.length).toBe(0);
+      expect(disposed).toBeGreaterThanOrEqual(4);
+      d.update(0.016, 3); d.emissiveLevel = 1;
+      // uses any single building it is given (integrator override); `d` above was the fallback without one
+      const custom = build('phone', [mk('custom', [[100, 100], [100, 140], [140, 140], [140, 100]])]);
+      expect(custom.replaces).toEqual(['custom']);
+      custom.dispose();
     });
   });
 }
 
-commonChecks('Fox Theater', (q, b) => buildFoxTheater({ quality: q, buildings: b, pois: [] }), foxB, 7.5, FOX_TOWER_HEIGHT);
-commonChecks('Bruin Theater', (q, b) => buildBruinTheater({ quality: q, buildings: b, pois: [] }), bruinB, 5, BRUIN_FIN_TOP);
-
-describe('Fox tower', () => {
-  it('finds the footprint in the zone data', () => {
-    expect(foxB.id).toBe(FOX_OSM_ID);
-    expect(bruinB.id).toBe(BRUIN_OSM_ID);
-    expect(findFoxBuilding(buildings.filter((x) => x.id !== FOX_OSM_ID && x.id !== BRUIN_OSM_ID).slice(0, 0))).toBeUndefined();
+describe('theaters: degenerate footprints', () => {
+  // one representative per guard in sanitizeRing / usableBuilding / the builders
+  const cases: [string, Building][] = [
+    ['empty ring', mk('a', [])],
+    ['collinear (zero area)', mk('a', [[0, 0], [10, 0], [20, 0], [30, 0]])],
+    ['non-finite vertex', mk('a', [[0, 0], [NaN, 3], [10, 10], [0, 10]])],
+    ['tiny triangle', mk('a', [[0, 0], [2, 0], [0, 2]])],
+    ['clockwise square', mk('a', [[-300, 900], [-270, 900], [-270, 930], [-300, 930]])],
+    ['duplicate closing vertex', mk('a', [[-300, 900], [-300, 930], [-270, 930], [-270, 900], [-300, 900]])],
+    ['huge block, zero height', mk('a', [[-600, 600], [-600, 1200], [0, 1200], [0, 600]], 0)],
+    ['NaN height', mk('a', [[-300, 900], [-300, 930], [-270, 930], [-270, 900]], NaN)],
+  ];
+  it.each(THEATERS.map(([name, build, , , height]) => [name, build, height] as const))('%s: every degenerate input builds a finite, full-height model with a reachable plaque', (_name, build, height) => {
+    for (const [label, b] of cases) {
+      const m = build('phone', [b]);
+      expect(allFinite(m), label).toBe(true);
+      const box = bbox(m.group);
+      expect(box.max.y, label).toBeGreaterThan(height - 0.4); expect(box.max.y, label).toBeLessThan(height + 0.4);
+      expect(box.min.y, label).toBeGreaterThanOrEqual(-0.01);
+      expect(m.solids.length, label).toBeGreaterThanOrEqual(4);
+      for (const s of m.solids) expect(s.ring.length, label).toBeGreaterThanOrEqual(3);
+      expect(m.grapplePoints[0]![1], label).toBeCloseTo(height, 5);
+      // the plaque must be reachable: not inside any solid a walking player collides with
+      for (const s of m.solids) if (s.bottom < 1.8) expect(pointInRing(m.plaque.pos[0], m.plaque.pos[2], s.ring), label).toBe(false);
+      m.dispose();
+    }
   });
 
+  it('placement helpers tolerate degenerate rings; fitCircle fits a circle and rejects a line', () => {
+    for (const ring of [[], [[1, 1]], [[0, 0], [1, 0]], [[0, 0], [1, 0], [2, 0]]] as XZ[][]) {
+      const p = placeFoxTower(ring, [5, 5]);
+      expect(Number.isFinite(p.center[0]) && Number.isFinite(p.center[1]) && Number.isFinite(p.yaw)).toBe(true);
+      const c = locateBruinCorner(ring, [5, 5]);
+      expect(Number.isFinite(c.center[0]) && Number.isFinite(c.center[1]) && c.radius > 0).toBe(true);
+      expect(Math.hypot(c.dir[0], c.dir[1])).toBeCloseTo(1);
+    }
+    expect(fitCircle([[0, 0], [1, 0], [2, 0], [3, 0]])).toBeNull();
+    const f = fitCircle([[5, 0], [0, 5], [-5, 0], [0, -5], [3, 4]])!;
+    expect(f.cx).toBeCloseTo(0); expect(f.cz).toBeCloseTo(0); expect(f.r).toBeCloseTo(5);
+  });
+
+  it('explicit overrides with bad numbers fall back instead of producing NaN geometry', () => {
+    const fox = buildFoxTheater({ quality: 'phone', buildings: [], pois: [] }, { towerCenter: [NaN, 3], yaw: NaN, cornerHint: [Infinity, 0] });
+    expect(allFinite(fox)).toBe(true); fox.dispose();
+    const c0: XZ = [-262, 915];        // near the fallback block the builder synthesises
+    // non-finite centre, non-positive radius, zero direction, absurd radius (clamped)
+    for (const drum of [{ center: [NaN, 0] as XZ, radius: 6, dir: [1, 0] as XZ }, { center: c0, radius: 0, dir: [1, 0] as XZ }, { center: c0, radius: 6, dir: [0, 0] as XZ }, { center: c0, radius: 1e6, dir: [3, 4] as XZ }]) {
+      const m = buildBruinTheater({ quality: 'phone', buildings: [], pois: [] }, { drum, cornerHint: [NaN, NaN] });
+      expect(allFinite(m)).toBe(true);
+      const box = bbox(m.group);
+      expect(box.max.x - box.min.x).toBeLessThan(120);
+      m.dispose();
+    }
+  });
+});
+
+describe('theaters: building lookup', () => {
+  it('finds both footprints in the zone data', () => {
+    expect(foxB.id).toBe(FOX_OSM_ID);
+    expect(bruinB.id).toBe(BRUIN_OSM_ID);
+  });
+
+  it('does not grab an unrelated building when the OSM ids change; falls back to the name', () => {
+    const other = mk('way/1', [[-275, 940], [-275, 960], [-255, 960], [-255, 940]]);     // right on the intersection, neither theater
+    const far = mk('way/2', [[400, 400], [400, 420], [420, 420], [420, 400]]);
+    for (const input of [[other], [far], []]) {
+      expect(findFoxBuilding(input)).toBeUndefined();
+      expect(findBruinBuilding(input)).toBeUndefined();
+    }
+    const named = mk('way/3', [[0, 0], [0, 9], [9, 9], [9, 0]]); named.name = 'Regency Village Theatre';
+    expect(findFoxBuilding([far, named])).toBe(named);
+    const named2 = mk('way/4', [[0, 0], [0, 9], [9, 9], [9, 0]]); named2.name = 'Regency Bruin Theatre';
+    expect(findBruinBuilding([far, named, named2])).toBe(named2);
+    expect(findFoxBuilding([named2])).toBeUndefined();
+  });
+
+  it('finds the same two footprints in the real zone data by position alone (ids stripped)', () => {
+    const anon = zoneBuildings.map((x) => ({ ...x, id: 'x' + x.id, name: undefined }));
+    expect(findFoxBuilding(anon)?.id).toBe('x' + FOX_OSM_ID);
+    expect(findBruinBuilding(anon)?.id).toBe('x' + BRUIN_OSM_ID);
+  });
+
+  it('the two theaters replace different buildings and do not overlap each other', () => {
+    const fox = buildFox('laptop', [foxB]), bruin = buildBruin('laptop', [bruinB]);
+    expect(fox.replaces).not.toEqual(bruin.replaces);
+    expect(bbox(fox.group).intersectsBox(bbox(bruin.group))).toBe(false);
+    // plaques do not stand inside the other theater
+    for (const s of bruin.solids) if (s.bottom < 1.8) expect(pointInRing(fox.plaque.pos[0], fox.plaque.pos[2], s.ring)).toBe(false);
+    for (const s of fox.solids) if (s.bottom < 1.8) expect(pointInRing(bruin.plaque.pos[0], bruin.plaque.pos[2], s.ring)).toBe(false);
+    fox.dispose(); bruin.dispose();
+  });
+});
+
+describe('Fox tower', () => {
   it('is about 52 m (170 ft) tall', () => {
     expect(FOX_TOWER_HEIGHT).toBeCloseTo(170 * 0.3048, 1);
     const m = buildFoxTheater({ quality: 'desktop', buildings: [foxB], pois: [] });
@@ -214,13 +362,21 @@ describe('Bruin corner + shared helpers', () => {
     expect(pointInRing(sq.center[0], sq.center[1], [[0, 0], [0, 30], [20, 30], [20, 0]])).toBe(true);
   });
 
-  it('has original glyphs for both signs and a pure, bounded chase function', () => {
+  it('has glyphs for both signs; the marquee chase is pure, bounded (bad clocks included), continuous and led by one group', () => {
     for (const ch of 'FOXBRUIN') expect(hasGlyph(ch)).toBe(true);
-    for (let t = 0; t < 10; t += 0.137) {
+    for (const t of [NaN, Infinity, -5, 1e12]) for (let p = 0; p < CHASE_PHASES; p++) {
+      const v = chaseLevel(p, t);
+      expect(v).toBeGreaterThanOrEqual(0.25 - 1e-9); expect(v).toBeLessThanOrEqual(1 + 1e-9);
+    }
+    for (let t = 0; t < 10; t += 0.05) {
       const v = [0, 1, 2].map((p) => chaseLevel(p, t));
       for (const x of v) { expect(x).toBeGreaterThanOrEqual(0.25 - 1e-9); expect(x).toBeLessThanOrEqual(1 + 1e-9); }
+      expect(v.filter((x) => x > 0.9).length).toBeLessThanOrEqual(2);
+      expect(Math.max(...v)).toBeGreaterThan(0.6);
       expect(chaseLevel(1, t)).toBe(chaseLevel(1, t));
       expect(chaseLevel(0, t)).toBeCloseTo(chaseLevel(1, t + 1 / 2.2), 9);              // the same wave, one bulb later
     }
+    // continuous: no visible popping between 30 fps frames
+    for (let k = 0; k < 400; k++) expect(Math.abs(chaseLevel(1, k / 30) - chaseLevel(1, (k + 1) / 30))).toBeLessThan(0.2);
   });
 });

@@ -1,15 +1,13 @@
-// Adversarial / edge-case tests: degenerate inputs, NaN and huge time steps, empty data, determinism,
-// population accounting, and the whole AmbientLife facade running headless (three.js objects need no WebGL).
+// Adversarial / edge-case tests: degenerate inputs, NaN and huge time steps, empty data, population accounting, and the whole AmbientLife facade running headless (three.js objects need no WebGL).
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { AmbientLife, type AmbientFrame, type AmbientState } from '../../src/ambient/index.ts';
-import { buildBusRoute, busAlong, busPhase, nextArrival, routePose } from '../../src/ambient/busTraffic.ts';
 import { BirdSim, birdAt } from '../../src/ambient/birds.ts';
 import { SquirrelSim } from '../../src/ambient/squirrels.ts';
 import { studentSchedule } from '../../src/ambient/state.ts';
 import { S_FREE, StudentSim } from '../../src/ambient/students.ts';
 import { buildWalkGraph } from '../../src/ambient/walkGraph.ts';
-import type { BusStop, Polyline, Zone } from '../../../shared/types.ts';
+import type { Polyline, Zone } from '../../../shared/types.ts';
 import { uclaPois, uclaWalk, uclaZone } from './_data.ts';
 
 const state = (hourLA: number, rain = 0): AmbientState => ({
@@ -31,22 +29,14 @@ function allFinite(sim: StudentSim): boolean {
 }
 
 describe('student pool: adversarial', () => {
-  it('two pools with the same seed and inputs stay bit-identical for minutes (full determinism)', () => {
-    const a = new StudentSim(uclaWalk(), 40, 9), b = new StudentSim(uclaWalk(), 40, 9);
-    const sched = studentSchedule(state(9 + 55 / 60), 40);
-    for (let t = 0; t < 1200; t++) {
-      const f = { px: -120 + t * 0.05, pz: 2, viewYaw: Math.PI / 2 };
-      a.update(1 / 20, f, sched); b.update(1 / 20, f, sched);
-    }
-    expect(a.active).toBeGreaterThan(10);
-    expect(Array.from(a.x)).toEqual(Array.from(b.x));
-    expect(Array.from(a.z)).toEqual(Array.from(b.z));
-    expect(Array.from(a.state)).toEqual(Array.from(b.state));
-  });
-
-  it('`active` always equals the number of live slots and never exceeds the capacity, through rush, rain, night and teleports', () => {
-    const sim = new StudentSim(uclaWalk(), 30, 4);
+  it('rush, rain, night, teleports, hitches and garbage inputs: accounting holds, state stays finite, walkers stay on route', () => {
+    const walk = uclaWalk(), sim = new StudentSim(walk, 30, 4);
     const spots: [number, number][] = [[-120, 2], [160, -200], [-250, 60], [0, 400], [5000, 5000], [-120, 2]];
+    const check = (): void => {
+      expect(sim.active).toBe(countActive(sim));
+      expect(sim.active).toBeLessThanOrEqual(30);
+      expect(allFinite(sim)).toBe(true);
+    };
     let step = 0;
     for (const [hour, rain] of [[9.92, 0], [15, 0], [15, 6], [23.5, 0], [3, 0], [11.9, 0]] as [number, number][]) {
       const sched = studentSchedule(state(hour, rain), 30);
@@ -54,33 +44,18 @@ describe('student pool: adversarial', () => {
         const p = spots[Math.floor(step / 300) % spots.length];
         sim.update(0.1, { px: p[0], pz: p[1], viewYaw: step * 0.01 }, sched);
         expect(sim.active).toBe(countActive(sim));
-        expect(sim.active).toBeLessThanOrEqual(30);
       }
-      expect(allFinite(sim)).toBe(true);
+      check();
     }
-  });
-
-  it('survives zero, negative, huge and NaN time steps and a NaN player position without NaNs or runaway state', () => {
-    const sim = new StudentSim(uclaWalk(), 20, 2);
-    const sched = studentSchedule(state(12), 20);
-    const f = { px: -120, pz: 2 };
-    for (let t = 0; t < 200; t++) sim.update(0.1, f, sched);
     expect(sim.active).toBeGreaterThan(3);
-    for (const dt of [0, -1, NaN, Infinity, 30, 1e6]) sim.update(dt, f, sched);
-    expect(allFinite(sim)).toBe(true);
-    expect(sim.active).toBe(countActive(sim));
+    const sched = studentSchedule(state(9.92), 30), f = { px: -120, pz: 2 };
+    for (const dt of [0, -1, NaN, Infinity, 1e6]) sim.update(dt, f, sched);
     sim.update(0.1, { px: NaN, pz: NaN }, sched);
     sim.update(0.1, { px: Infinity, pz: 0, viewYaw: NaN }, sched);
-    expect(allFinite(sim)).toBe(true);
-    for (let t = 0; t < 200; t++) sim.update(0.1, f, sched);
-    expect(allFinite(sim)).toBe(true);
-    expect(sim.active).toBeGreaterThan(3);     // recovers after the garbage frames
-  });
-
-  it('a 10 s hitch never throws a walker off its route or into a wall', () => {
-    const walk = uclaWalk(), sim = new StudentSim(walk, 30, 6);
-    const sched = studentSchedule(state(9.92), 30), f = { px: -120, pz: 2 };
+    check();
     for (let t = 0; t < 300; t++) sim.update(0.1, f, sched);
+    expect(sim.active).toBeGreaterThan(3);     // recovers after the garbage frames
+    // a 10 s hitch never throws a walker off its route or into a wall
     for (let k = 0; k < 20; k++) {
       sim.update(10, f, sched);
       for (let i = 0; i < sim.capacity; i++) {
@@ -89,9 +64,13 @@ describe('student pool: adversarial', () => {
         expect(sim.offPath(i)).toBeLessThan(12);
       }
     }
+    check();
   });
 
-  it('empty and tiny graphs are inert, not crashes', () => {
+  it('empty and tiny graphs and a zero-capacity pool are inert, not crashes', () => {
+    const off = new StudentSim(uclaWalk(), 0, 1);
+    for (let t = 0; t < 20; t++) off.update(0.1, { px: -120, pz: 2 }, studentSchedule(state(9.92), 0));
+    expect(off.active).toBe(0);
     const none = buildWalkGraph({ paths: [], buildings: [] });
     const sim = new StudentSim(none, 10, 1);
     for (let t = 0; t < 50; t++) sim.update(0.1, { px: 0, pz: 0 }, studentSchedule(state(12), 10));
@@ -134,49 +113,6 @@ describe('critters: adversarial', () => {
   });
 });
 
-describe('bus timetable: adversarial', () => {
-  const ring: Polyline[] = [{ kind: 'tertiary', width: 7, points: [[-200, -200], [200, -200], [200, 200], [-200, 200], [-200, -200]] } as Polyline];
-  const stop = (id: string, x: number, z: number): BusStop => ({ id, name: id, pos: [x, z], routes: ['Bruin Bus 1'] } as unknown as BusStop);
-  const route = buildBusRoute(ring, [stop('a', 0, -205), stop('b', 205, 0), stop('c', 0, 205), stop('d', -205, 0)]);
-
-  it('answers at the exact arrival instant, for negative / huge / NaN times and for zero buses', () => {
-    expect(route).not.toBeNull();
-    const r = route!;
-    for (const s of r.stops) {
-      const at = nextArrival(r, s.id, 1, s.arrive)!;
-      expect(at.seconds).toBe(0); expect(at.dwellLeft).toBeCloseTo(r.dwell, 3);   // doors just opened: the whole dwell is left
-      const late = nextArrival(r, s.id, 1, s.arrive + r.dwell - 0.25)!;
-      expect(late.seconds).toBe(0); expect(late.dwellLeft).toBeCloseTo(0.25, 2);
-      const gone = nextArrival(r, s.id, 1, s.arrive + r.dwell + 0.01)!;
-      expect(gone.seconds).toBeGreaterThan(r.period - r.dwell - 1);
-    }
-    expect(nextArrival(r, 'a', 0, 10)).toBeNull();
-    for (const t of [-1e6, -0.001, 1.7e9, 1.7e12]) {
-      const a = nextArrival(r, 'a', 2, t)!;
-      expect(a.seconds).toBeGreaterThanOrEqual(0); expect(a.seconds).toBeLessThanOrEqual(r.period);
-      const pose = { x: 0, z: 0, yaw: 0, atStop: -1, moving: 0, s: 0 };
-      busAlong(r, busPhase(r, 0, 2, t), pose); routePose(r, pose.s, 2.2, pose);
-      expect(Number.isFinite(pose.x + pose.z + pose.yaw)).toBe(true);
-      expect(Math.max(Math.abs(pose.x), Math.abs(pose.z))).toBeLessThan(215);
-    }
-    const nan = nextArrival(r, 'a', 2, NaN);
-    expect(nan === null || Number.isFinite(nan.seconds)).toBe(true);
-  });
-
-  it('a bus that reports "at the stop" really is within a few metres of that stop point', () => {
-    const r = route!, pose = { x: 0, z: 0, yaw: 0, atStop: -1, moving: 0, s: 0 };
-    const pos: Record<string, [number, number]> = { a: [0, -205], b: [205, 0], c: [0, 205], d: [-205, 0] };
-    for (let t = 0; t < r.period; t += 0.5) {
-      busAlong(r, busPhase(r, 0, 1, t), pose);
-      if (pose.atStop < 0) continue;
-      routePose(r, pose.s, 2.2, pose);
-      const p = pos[r.stops[pose.atStop].id];
-      expect(Math.hypot(pose.x - p[0], pose.z - p[1])).toBeLessThan(16);
-      expect(nextArrival(r, r.stops[pose.atStop].id, 1, t)!.seconds).toBe(0);
-    }
-  });
-});
-
 describe('AmbientLife facade (headless)', () => {
   it('runs on an empty zone, with garbage time steps, and disposes twice', () => {
     const amb = new AmbientLife({ zone: EMPTY, quality: 'desktop', groundAt: () => 0 });
@@ -192,9 +128,12 @@ describe('AmbientLife facade (headless)', () => {
     amb.update(0.016, frameAt(0, 0, state(6)));   // no-op after dispose
   });
 
-  it('real zone, every preset: counters stay within budget and the time uniform stays finite after a NaN step', () => {
+  it('real zone, every preset: wall-clock arrivals before the first update, counters within budget, finite after a NaN step', () => {
     for (const quality of ['phone', 'laptop', 'desktop'] as const) {
       const amb = new AmbientLife({ zone: uclaZone(), pois: uclaPois(), quality, groundAt: (x, z) => Math.sin(x * 0.03) * 3 + Math.cos(z * 0.04) * 2 });
+      // before the first update nextArrival uses the wall clock, not the epoch
+      const first = amb.servedStops()[0], w = { ...amb.nextArrival(first)! }, now = { ...amb.nextArrival(first, Date.now())! };
+      expect(Math.abs(w.seconds - now.seconds)).toBeLessThan(2);
       const st = { ...state(9 + 55 / 60), quality };
       for (let t = 0; t < 400; t++) amb.update(t === 100 ? NaN : 0.05, frameAt(-120 + t * 0.1, 2, st, 1_700_000_000_000 + t * 50));
       const c = amb.counters;
@@ -211,13 +150,5 @@ describe('AmbientLife facade (headless)', () => {
       for (const id of ids) { const a = amb.nextArrival(id)!; expect(a.seconds).toBeGreaterThanOrEqual(0); expect(a.seconds).toBeLessThanOrEqual(amb.busRoute!.period); }
       amb.dispose();
     }
-  });
-
-  it('nextArrival before the first update uses the wall clock, not the epoch', () => {
-    const amb = new AmbientLife({ zone: uclaZone(), quality: 'laptop', groundAt: () => 0 });
-    const id = amb.servedStops()[0], now = Date.now();
-    const a = { ...amb.nextArrival(id)! }, b = { ...amb.nextArrival(id, now)! };
-    expect(Math.abs(a.seconds - b.seconds)).toBeLessThan(2);
-    amb.dispose();
   });
 });

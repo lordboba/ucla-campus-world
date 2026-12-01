@@ -181,7 +181,7 @@ export function generateFinalsDelivery(data: QuestData, seed: number, opts: Deli
     const pool = sources.slice();
     const usedRooms = new Set<string>();
     const objectives: QuestObjective[] = [];
-    let total = 90 * SEC; // getting to the first counter from wherever the player is
+    let total = 150 * SEC; // getting to the first counter from wherever the player is (typically a few hundred metres)
     let prev: XZ | null = null;
     for (let i = 0; i < count; i++) {
       // route variety without marathon legs: the next counter is one of the 8 nearest to the last drop-off
@@ -194,7 +194,7 @@ export function generateFinalsDelivery(data: QuestData, seed: number, opts: Deli
       if (candidates.length === 0) return fail('finals-delivery: no classroom outside the pickup building');
       const comfy = candidates.filter((c) => {
         const d = distXZ(pickup.place.pos, entranceOf(idx.buildings.get(c.osmBuildingId!)!));
-        return d >= 100 && d <= 450;
+        return d >= 100 && d <= 380;
       });
       const room = pick(rng, comfy.length > 0 ? comfy : candidates);
       usedRooms.add(room.id);
@@ -305,7 +305,7 @@ export function generateDormMoveIn(data: QuestData, seed: number, opts: MoveInOp
     const numPick = randInt(rng, 1, intOpt(opts.maxRoomIndex, 4, 1, 99));
     const target = listed.length > 0 ? pick(rng, listed) : { room: dormRoomNumber(floorPick, numPick), floor: floorPick };
     const stops = ucla.busStops.filter((s) => inBounds(ucla, s.pos)).map((s) => ({ s, d: distXZ(s.pos, door) }))
-      .filter((x) => x.d >= 30 && x.d <= 450).sort((a, c) => a.d - c.d || (a.s.id < c.s.id ? -1 : 1)).slice(0, 3);
+      .filter((x) => x.d >= 30 && x.d <= 260).sort((a, c) => a.d - c.d || (a.s.id < c.s.id ? -1 : 1)).slice(0, 3);
     let pickup: QuestTarget;
     if (stops.length > 0) {
       const st = pick(rng, stops).s;
@@ -317,7 +317,7 @@ export function generateDormMoveIn(data: QuestData, seed: number, opts: MoveInOp
       pickup = { kind: 'point', id: `loading-zone:${dorm.id}`, place: { zone: 'ucla', pos: roundXZ(curb), radius: 10, label: `the loading zone outside ${dorm.shortName ?? dorm.name}` } };
     }
     const name = dorm.shortName ?? dorm.name;
-    const boxes = intOpt(opts.boxes, 4, 1, 8);
+    const boxes = intOpt(opts.boxes, 3, 1, 8); // 3 round trips on foot, 2 with the cart: 5-8 minutes at a walk
     const obj: QuestObjective = {
       kind: 'carry', id: 'boxes', label: `Move ${boxes} boxes into ${name} room ${target.room} (${floorName(target.floor)})`,
       item: { id: 'moving-box', label: 'a moving box', plural: 'moving boxes' }, items: boxes, cartAvailable: true, cartCapacity: 2,
@@ -527,7 +527,7 @@ export function generateTunnelSurvey(data: QuestData, seed: number, opts: Tunnel
     });
     if (stamps.length < 2) return fail(`tunnel-survey: need at least 2 tunnel stamps, found ${stamps.length}`);
     const rng = mulberry32(seed);
-    const needed = intOpt(opts.needed, 5, 1, stamps.length);
+    const needed = intOpt(opts.needed, 4, 1, stamps.length); // 4 of 6 markers: about ten minutes underground
     const sheet = shuffled(rng, stamps).slice(0, Math.min(stamps.length, needed + intOpt(opts.extra, 2, 0, 64)));
     const places: Record<string, QuestPlace> = {};
     for (const s of sheet) {
@@ -568,7 +568,8 @@ export function generateBearTag(data: QuestData, seed: number): GenActivity<TagC
     const def = getQuestDef('bear-tag');
     const config: TagConfig = {
       zone: 'ucla', bearPoiId: bear.poiId ?? null, bearPos: roundXZ(bear.pos), plinthRadius: 3.5, safeMs: 5 * SEC, safeCooldownMs: 20 * SEC,
-      tagRadius: 2.5, durationMs: 180 * SEC, countdownMs: 5 * SEC, itFreezeMs: 3 * SEC, minPlayers: def.minPlayers, maxPlayers: def.maxPlayers, seed,
+      // reach: avatars run at 10.5 m/s and positions arrive at 12 Hz, so 2.5 m missed honest tags; rounds of 2.5 minutes
+      tagRadius: 3.2, durationMs: 150 * SEC, countdownMs: 5 * SEC, itFreezeMs: 3 * SEC, minPlayers: def.minPlayers, maxPlayers: def.maxPlayers, seed,
     };
     const place: QuestPlace = { zone: 'ucla', pos: config.bearPos, radius: 20, label: 'the Bruin Bear' };
     const gather: QuestObjective = bear.poiId !== undefined
@@ -604,7 +605,8 @@ export function generateHideSeek(data: QuestData, seed: number, opts: { minRooms
     const def = getQuestDef('hide-seek');
     const config: HideSeekConfig = {
       buildingId: bid, buildingName: rooms[0]!.buildingName, classroomIds: rooms.map((r) => r.id),
-      hideMs: Math.min(90, 40 + 8 * floors) * SEC, seekMs: Math.min(300, 75 + 6 * rooms.length) * SEC,
+      // hiding: a run to the far end plus an elevator ride per floor; seeking: ~8 s per room to check, 1.5-4 minutes
+      hideMs: Math.min(75, 35 + 8 * floors) * SEC, seekMs: Math.min(240, 90 + 8 * rooms.length) * SEC,
       minPlayers: def.minPlayers, maxPlayers: def.maxPlayers, seed,
     };
     const meet: QuestObjective = { kind: 'enter-building', id: 'meet', label: `Head into ${config.buildingName}`, buildingId: bid, place: buildingPlace(b, config.buildingName), optional: true };

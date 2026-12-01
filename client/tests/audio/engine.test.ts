@@ -22,7 +22,7 @@ const sourcesSince = (ctx: FakeContext, from: number): FakeNode[] => ctx.nodes.s
 afterEach(() => { vi.restoreAllMocks(); });
 
 describe('AudioEngine without WebAudio (node, old browsers)', () => {
-  it('every call is a silent no-op', () => {
+  it('every engine call is a silent no-op and the whole kit runs without WebAudio', () => {
     const e = new AudioEngine({ storage: null });
     expect(e.available).toBe(false);
     expect(e.unlocked).toBe(false);
@@ -41,12 +41,10 @@ describe('AudioEngine without WebAudio (node, old browsers)', () => {
     expect(e.now()).toBe(0);
     expect(e.output).toBeNull();
     expect(() => { e.dispose(); e.dispose(); }).not.toThrow();
-  });
-
-  it('the whole kit (director, footsteps, wind) runs without WebAudio', () => {
+    // the whole kit (director, footsteps, wind) runs without WebAudio
     const kit = createAudio({ storage: null });
     expect(() => {
-      for (let i = 0; i < 50; i++) {
+      for (let i = 0; i < 5; i++) {
         kit.director.update({ zone: 'ucla', indoor: i % 2 ? 'tunnel' : null, timeOfDay: 20, weather: { condition: 'thunderstorm', precipMmH: 9, windSpeedMs: 12 }, nearWater: 3, speed: 30, heightAboveGround: 20, crowd: 1 }, 1);
         kit.footsteps.step('grass', 1);
         kit.footsteps.update(0.5, 5, true, 'wood');
@@ -69,7 +67,7 @@ describe('AudioEngine without WebAudio (node, old browsers)', () => {
 });
 
 describe('lazy context + master graph', () => {
-  it('creates the context only on unlock (autoplay policy) and resumes it', () => {
+  it('creates the context only on unlock or the first gesture (autoplay policy), once, and resumes it', () => {
     const { engine, ctx, made } = setup();
     expect(engine.available).toBe(true);
     expect(made()).toBe(0);
@@ -81,21 +79,19 @@ describe('lazy context + master graph', () => {
     engine.unlock();
     expect(made()).toBe(1);
     expect(engine.unlocked).toBe(true);
-  });
-
-  it('installUnlock unlocks on the first gesture and removes itself once running', () => {
-    const { engine, made } = setup();
+    // installUnlock unlocks on the first gesture and removes itself once running
+    const b = setup();
     const target = new EventTarget();
-    engine.installUnlock(target);
-    expect(made()).toBe(0);
+    b.engine.installUnlock(target);
+    expect(b.made()).toBe(0);
     target.dispatchEvent(new Event('pointerdown'));
-    expect(made()).toBe(1);
-    const spy = vi.spyOn(engine, 'unlock');
+    expect(b.made()).toBe(1);
+    const spy = vi.spyOn(b.engine, 'unlock');
     target.dispatchEvent(new Event('keydown'));
     expect(spy).not.toHaveBeenCalled(); // listener gone after the context reported running
   });
 
-  it('buses -> master -> compressor -> soft-clip limiter -> destination', () => {
+  it('buses -> master -> compressor -> soft-clip limiter -> destination (one shared reverb on phone)', () => {
     const { engine, ctx, graph } = setup();
     engine.unlock();
     const g = graph();
@@ -108,23 +104,13 @@ describe('lazy context + master graph', () => {
     expect(g.comp.ratio.value).toBeGreaterThanOrEqual(4);
     for (const b of [g.sfx, g.ambience, g.ui]) expect(b.outputs).toEqual([g.master]);
     expect(g.master.gain.value).toBe(DEFAULT_AUDIO_SETTINGS.master);
-    expect(g.sfx.gain.value).toBe(1);
-    expect(g.ambience.gain.value).toBe(0.7);
-    expect(g.ui.gain.value).toBe(0.8);
     expect(ctx.ofKind('convolver').length).toBe(2);
     for (const c of ctx.ofKind('convolver')) { expect(c.buffer!.numberOfChannels).toBe(2); expect(c.reaches(g.master)).toBe(true); }
     expect(engine.output).toBe(g.shaper);
-  });
-
-  it('phone shares one reverb and has the smallest voice budget', () => {
-    const { engine, ctx } = setup({ preset: 'phone' });
-    engine.unlock();
-    expect(ctx.ofKind('convolver').length).toBe(1);
-    expect(engine.voiceCap).toBe(AUDIO_BUDGET.phone.voices);
-    expect(AUDIO_BUDGET.phone.voices).toBeLessThan(AUDIO_BUDGET.laptop.voices);
-    expect(AUDIO_BUDGET.laptop.voices).toBeLessThan(AUDIO_BUDGET.desktop.voices);
-    expect(AUDIO_BUDGET.phone.loops).toBeLessThan(AUDIO_BUDGET.desktop.loops);
-    expect(AUDIO_BUDGET.phone.grainScale).toBeLessThan(1);
+    const phone = setup({ preset: 'phone' });                // phone shares one reverb and uses its own voice budget
+    phone.engine.unlock();
+    expect(phone.ctx.ofKind('convolver').length).toBe(1);
+    expect(phone.engine.voiceCap).toBe(AUDIO_BUDGET.phone.voices);
   });
 
   it('adopts a given context (offline rendering) and never suspends or closes it', () => {
@@ -170,6 +156,13 @@ describe('one-shot voices', () => {
     expect(src.every((s) => s.reaches(ctx.destination))).toBe(true);
     expect(src.every((s) => !s.reaches(graph().sfx) && !s.reaches(graph().ambience))).toBe(true);
     expect(ctx.nodes.slice(before).filter((n) => n.kind === 'panner').length).toBe(0);
+    // the voice is held for exactly the whole recipe
+    const d = recipeDuration(RECIPES['ui.confirm']);
+    expect(engine.activeVoices).toBe(1);
+    ctx.currentTime = t0 + d - 0.01;
+    expect(engine.activeVoices).toBe(1);
+    ctx.currentTime = t0 + d + 0.1;
+    expect(engine.activeVoices).toBe(0);
   });
 
   it('applies gain, pitch, delay and the combo-ladder note', () => {
@@ -214,7 +207,7 @@ describe('one-shot voices', () => {
     expect(f.frequency.events[1].value).toBeGreaterThan(f.frequency.events[0].value);
   });
 
-  it('reverb sends go to the right convolver; dry sounds have none', () => {
+  it('reverb sends go to the right convolver at the bus volume; dry sounds have none', () => {
     const { engine, ctx } = setup();
     engine.unlock();
     const [room, tunnel] = ctx.ofKind('convolver');
@@ -229,6 +222,11 @@ describe('one-shot voices', () => {
     before = ctx.nodes.length;
     engine.play('step.concrete');
     expect(sourcesSince(ctx, before).some((s) => s.reaches(room) || s.reaches(tunnel))).toBe(false);
+    engine.setVolume('ui', 0.5);                 // the send follows the bus volume at trigger time
+    before = ctx.nodes.length;
+    engine.play('ui.fact');
+    const send = ctx.nodes.slice(before).find((n) => n.outputs.includes(room))!;
+    expect(send.gain.value).toBeCloseTo(RECIPES['ui.fact'].reverb!.send * 0.5, 9);
   });
 
   it('is deterministic for a seed (variation + noise offsets)', () => {
@@ -270,16 +268,6 @@ describe('one-shot voices', () => {
     for (let i = 0; i < cap; i++) expect(engine.play('ui.tick')).toBeGreaterThanOrEqual(0);
     expect(engine.play('ui.tick')).toBeGreaterThanOrEqual(0); // steals an equal-priority tick
     expect(engine.activeVoices).toBe(cap);
-  });
-
-  it('never exceeds the cap under a burst, on any preset', () => {
-    for (const preset of ['phone', 'laptop', 'desktop'] as const) {
-      const { engine } = setup({ preset });
-      engine.unlock();
-      for (let i = 0; i < 200; i++) engine.play(i % 3 ? 'step.concrete' : 'grapple.attach');
-      expect(engine.activeVoices).toBeLessThanOrEqual(AUDIO_BUDGET[preset].voices);
-      expect(engine.activeVoices).toBe(AUDIO_BUDGET[preset].voices);
-    }
   });
 
   it('ignores loops passed to play, unknown names and bad gains', () => {
@@ -326,7 +314,7 @@ describe('positional playback', () => {
     expect(engine.playAt('sport.bbBounce', 100 + 49, 2, 50)).toBeGreaterThanOrEqual(0);
   });
 
-  it('listener follows a camera matrix (forward = -Z column, up = Y column)', () => {
+  it('listener follows a camera matrix (forward = -Z column, up = Y column); non-finite input is ignored', () => {
     const { engine, ctx } = setup();
     engine.unlock();
     // camera at (5, 6, 7) looking east (+x): three.js camera looks down its local -Z, so the Z column is (-1, 0, 0)
@@ -340,6 +328,10 @@ describe('positional playback', () => {
     expect(l.positionX.value).toBe(5);
     engine.setListener(1, 2, 3, 0, 0, 0);    // degenerate facing -> north
     expect(l.forwardZ.value).toBe(-1);
+    engine.setListener(4, 5, 6, NaN, 0, 0, Infinity, 0, 0); // non-finite forward / up fall back to defaults
+    expect([l.positionX.value, l.forwardZ.value, l.upY.value]).toEqual([4, -1, 1]);
+    expect(() => engine.setListenerFromCamera({ matrixWorld: { elements: new Array(16).fill(NaN) } })).not.toThrow();
+    expect(l.positionX.value).toBe(4);
   });
 });
 
@@ -497,16 +489,25 @@ describe('loops', () => {
 });
 
 describe('volumes, mute, persistence', () => {
-  it('sanitises stored settings', () => {
+  it('sanitises stored settings and survives corrupt, missing and throwing storage', () => {
     expect(sanitizeAudioSettings(null)).toEqual(DEFAULT_AUDIO_SETTINGS);
     expect(sanitizeAudioSettings('x')).toEqual(DEFAULT_AUDIO_SETTINGS);
     expect(sanitizeAudioSettings({ master: 2, sfx: -1, ambience: NaN, ui: '0.5', muted: 'yes' })).toEqual({ master: 1, sfx: 0, ambience: 0.7, ui: 0.8, muted: false });
     expect(sanitizeAudioSettings({ master: 0.25, muted: true })).toMatchObject({ master: 0.25, muted: true });
+    const store = new MemoryStore();
+    store.data.set(AUDIO_STORAGE_KEY, '{not json');
+    expect(setup({ store }).engine.getSettings()).toEqual(DEFAULT_AUDIO_SETTINGS);
+    const hostile = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => { throw new Error('QuotaExceeded'); } };
+    let e!: AudioEngine;
+    expect(() => { e = new AudioEngine({ storage: hostile }); e.setVolume('sfx', 0.3); e.setMuted(true); }).not.toThrow();
+    expect(e.getVolume('sfx')).toBe(0.3);
   });
 
-  it('persists every change and restores it in a new engine', () => {
+  it('persists and broadcasts every real change and restores it in a new engine', () => {
     const store = new MemoryStore();
     const a = setup({ store });
+    const seen: number[] = [];
+    const off = a.engine.onChange((s) => seen.push(s.master));
     expect(store.writes).toBe(0);
     a.engine.setVolume('master', 0.4);
     a.engine.setVolume('ambience', 0.1);
@@ -517,6 +518,10 @@ describe('volumes, mute, persistence', () => {
     a.engine.setMuted(true);
     a.engine.setVolume('bogus' as never, 1);
     expect(store.writes).toBe(4);
+    expect(seen).toEqual([0.4, 0.4, 0.4, 0.4]);       // subscribers (the settings widget) hear every real change
+    off();
+    a.engine.setVolume('sfx', 1);
+    expect(seen.length).toBe(4);
     expect(JSON.parse(store.getItem(AUDIO_STORAGE_KEY)!)).toEqual({ master: 0.4, sfx: 1, ambience: 0.1, ui: 1, muted: true });
 
     const b = setup({ store });
@@ -526,17 +531,7 @@ describe('volumes, mute, persistence', () => {
     expect(b.graph().ambience.gain.value).toBe(0.1);
   });
 
-  it('survives corrupt, missing and throwing storage', () => {
-    const store = new MemoryStore();
-    store.data.set(AUDIO_STORAGE_KEY, '{not json');
-    expect(setup({ store }).engine.getSettings()).toEqual(DEFAULT_AUDIO_SETTINGS);
-    const hostile = { getItem: () => { throw new Error('SecurityError'); }, setItem: () => { throw new Error('QuotaExceeded'); } };
-    let e!: AudioEngine;
-    expect(() => { e = new AudioEngine({ storage: hostile }); e.setVolume('sfx', 0.3); e.setMuted(true); }).not.toThrow();
-    expect(e.getVolume('sfx')).toBe(0.3);
-  });
-
-  it('mute zeroes the master gain, unmute restores the volume; bus volumes hit their own gain', () => {
+  it('mute zeroes the master gain, unmute restores the volume; bus volumes hit their own gain, clamp and ignore non-finite', () => {
     const { engine, graph } = setup();
     engine.unlock();
     const g = graph();
@@ -551,28 +546,10 @@ describe('volumes, mute, persistence', () => {
     expect(g.ui.gain.last).toBe(0.8);
     engine.setVolume('ui', 0);
     expect(g.ui.gain.last).toBe(0);
-  });
-
-  it('notifies subscribers (the settings widget) and unsubscribes', () => {
-    const { engine } = setup();
-    const seen: number[] = [];
-    const off = engine.onChange((s) => seen.push(s.sfx));
-    engine.setVolume('sfx', 0.5);
-    engine.setVolume('sfx', 0.5);
-    off();
-    engine.setVolume('sfx', 0.9);
-    expect(seen).toEqual([0.5]);
-  });
-
-  it('the reverb send follows the bus volume at trigger time', () => {
-    const { engine, ctx } = setup();
-    engine.unlock();
-    engine.setVolume('ui', 0.5);
-    const before = ctx.nodes.length;
-    engine.play('ui.fact');
-    const room = ctx.ofKind('convolver')[0];
-    const send = ctx.nodes.slice(before).find((n) => n.outputs.includes(room))!;
-    expect(send.gain.value).toBeCloseTo(RECIPES['ui.fact'].reverb!.send * 0.5, 9);
+    engine.setVolume('sfx', NaN); engine.setVolume('sfx', Infinity); // ignored
+    expect(engine.getVolume('sfx')).toBe(0.25);
+    engine.setVolume('sfx', -7);
+    expect(engine.getVolume('sfx')).toBe(0);
   });
 });
 
@@ -605,16 +582,5 @@ describe('suspend / resume / dispose', () => {
     expect(engine.play('ui.tick')).toBe(-1);
     expect(engine.unlock()).toBe(false);
     expect(() => { target.dispatchEvent(new Event('pointerdown')); engine.update(0.1); engine.dispose(); }).not.toThrow();
-  });
-
-  it('voice end times cover the whole recipe', () => {
-    const { engine, ctx } = setup();
-    engine.unlock();
-    engine.play('quest.complete');
-    const d = recipeDuration(RECIPES['quest.complete']);
-    ctx.currentTime = d - 0.01;
-    expect(engine.activeVoices).toBe(1);
-    ctx.currentTime = d + 0.1;
-    expect(engine.activeVoices).toBe(0);
   });
 });

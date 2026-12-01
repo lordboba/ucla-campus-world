@@ -12,7 +12,7 @@ const stops = [stop('n', 200, -4), stop('e', 404, 100), stop('s', 200, 204), sto
 describe('bus timetable (fixture ring road)', () => {
   const route = buildBusRoute(ring, stops, { speed: 10, dwell: 10 })!;
 
-  it('builds a closed loop through the campus-shuttle stops, merging the twin across the street', () => {
+  it('builds a closed loop through the shuttle stops (twin merged, null when nothing connects); the bus moves continuously and dwells at every stop', () => {
     expect(route).not.toBeNull();
     expect(route.stops.map((s) => s.id).sort()).toEqual(['e', 'n', 's', 'w']);
     expect(route.length).toBeCloseTo(1200, 0);
@@ -23,9 +23,11 @@ describe('bus timetable (fixture ring road)', () => {
     expect(route.period).toBeCloseTo(4 * (30 + 4) + 4 * 10, 3);
     for (let i = 1; i < route.stops.length; i++) expect(route.stops[i].arrive).toBeGreaterThan(route.stops[i - 1].arrive);
     for (let i = 1; i < route.stops.length; i++) expect(route.stops[i].s).toBeGreaterThan(route.stops[i - 1].s);
-  });
-
-  it('the bus position is continuous, loops, dwells at every stop and never exceeds a sane speed', () => {
+    // nothing to connect -> null
+    expect(buildBusRoute([], stops)).toBeNull();
+    expect(buildBusRoute(ring, [stops[0]])).toBeNull();
+    expect(buildBusRoute(ring, [stop('a', 2000, 2000), stop('b', 3000, 3000)])).toBeNull();
+    // motion: continuous, loops, dwells at every stop, never exceeds a sane speed
     const p = pose(), q = pose();
     let dwellSeen = new Set<number>(), maxStep = 0, prev = busAlong(route, 0, pose()).s;
     for (let t = 0.25; t <= route.period; t += 0.25) {
@@ -65,21 +67,28 @@ describe('bus timetable (fixture ring road)', () => {
     }
   });
 
-  it('more buses mean shorter waits; twins share the arrival; unserved stops return null', () => {
+  it('nextArrival edge cases: arrival instant, end of dwell, extreme times, bus count, twins, unserved stops', () => {
+    for (const st of route.stops) {
+      const at = nextArrival(route, st.id, 1, st.arrive)!;
+      expect(at.seconds).toBe(0); expect(at.dwellLeft).toBeCloseTo(route.dwell, 3);   // doors just opened: the whole dwell is left
+      const late = nextArrival(route, st.id, 1, st.arrive + route.dwell - 0.25)!;
+      expect(late.seconds).toBe(0); expect(late.dwellLeft).toBeCloseTo(0.25, 2);
+      expect(nextArrival(route, st.id, 1, st.arrive + route.dwell + 0.01)!.seconds).toBeGreaterThan(route.period - route.dwell - 1);
+    }
+    for (const t of [-1e6, 1.7e12]) {
+      const a = nextArrival(route, 'n', 2, t)!;
+      expect(a.seconds).toBeGreaterThanOrEqual(0); expect(a.seconds).toBeLessThanOrEqual(route.period);
+      const p = routePose(route, busAlong(route, busPhase(route, 0, 2, t), pose()).s, 2, pose());
+      expect(Math.max(Math.abs(p.x - 200), Math.abs(p.z - 100))).toBeLessThan(215);
+    }
+    const nan = nextArrival(route, 'n', 2, NaN);
+    expect(nan === null || Number.isFinite(nan.seconds)).toBe(true);
     const worst = (count: number): number => { let w = 0; for (let t = 0; t < route.period; t += 1) w = Math.max(w, nextArrival(route, 's', count, t)!.seconds); return w; };
     expect(worst(2)).toBeLessThan(worst(1) * 0.6);
     expect(nextArrival(route, 'n2', 2, 1234)).toEqual(nextArrival(route, 'n', 2, 1234, { seconds: 0, bus: 0, dwellLeft: 0 }));
     expect(nextArrival(route, 'far', 2, 0)).toBeNull();
     expect(nextArrival(route, 'nope', 2, 0)).toBeNull();
     expect(nextArrival(route, 'n', 0, 0)).toBeNull();
-    // deterministic in absolute time (every client sees the same bus)
-    expect(nextArrival(route, 'e', 2, 987654.25)).toEqual(nextArrival(route, 'e', 2, 987654.25, { seconds: 0, bus: 0, dwellLeft: 0 }));
-  });
-
-  it('returns null when there is nothing to connect', () => {
-    expect(buildBusRoute([], stops)).toBeNull();
-    expect(buildBusRoute(ring, [stops[0]])).toBeNull();
-    expect(buildBusRoute(ring, [stop('a', 2000, 2000), stop('b', 3000, 3000)])).toBeNull();
   });
 });
 

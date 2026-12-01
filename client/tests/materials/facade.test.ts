@@ -3,13 +3,14 @@ import type { Building, XZ, Zone } from '../../../shared/types.ts';
 import {
   createCampusVertexBuffers, facadeAttributes, facadeStyleFor, fillSurfaceAttributes, footprintWallSegments, hashId, ringArea,
 } from '../../src/materials/facade.ts';
-import { WindowStyle, windowColumns } from '../../src/materials/interiorMath.ts';
-import { Tile } from '../../src/materials/tiles.ts';
+import { WindowStyle, windowCell, windowColumns } from '../../src/materials/interiorMath.ts';
+import { TILE_COUNT, Tile } from '../../src/materials/tiles.ts';
 
 const SQUARE: XZ[] = [[0, 0], [10, 0], [10, 6], [0, 6]];
 function building(over: Partial<Building> = {}): Building {
   return { id: 'way/1', kind: 'university', footprint: SQUARE, height: 12, levels: 3, centroid: [5, 3], entrances: [], ...over };
 }
+const allFinite = (a: ArrayLike<number>): boolean => { for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false; return true; };
 function pointInRing(x: number, z: number, ring: readonly XZ[]): boolean {
   let inside = false;
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
@@ -35,7 +36,7 @@ describe('footprintWallSegments', () => {
     expect(Math.sign(ringArea(SQUARE))).toBe(-Math.sign(ringArea([...SQUARE].reverse())));
   });
 
-  it('courtyard (hole) walls face into the courtyard; baseY and minHeight shift the wall', () => {
+  it('courtyard (hole) walls face into the courtyard; baseY and minHeight shift the wall; bad heights are sanitised', () => {
     const hole: XZ[] = [[3, 2], [7, 2], [7, 4], [3, 4]];
     for (const h of [hole, [...hole].reverse()]) {
       const segs = footprintWallSegments(building({ holes: [h], minHeight: 3 }), 100);
@@ -46,18 +47,30 @@ describe('footprintWallSegments', () => {
         expect(s.y0).toBe(103); expect(s.y1).toBe(112);
       }
     }
+    // non-finite or inverted heights / baseY still give a finite, upright wall
+    for (const h of [{ height: NaN }, { height: -5 }, { height: 3, minHeight: 9 }, { height: 10, minHeight: NaN }]) {
+      for (const s of footprintWallSegments({ footprint: SQUARE, ...h }, 100)) {
+        expect(Number.isFinite(s.y0) && Number.isFinite(s.y1), JSON.stringify(h)).toBe(true);
+        expect(s.y1 - s.y0).toBeGreaterThanOrEqual(0.5); expect(s.y0).toBeGreaterThanOrEqual(100);
+      }
+    }
+    expect(Number.isFinite(footprintWallSegments({ footprint: SQUARE, height: 10 }, NaN)[0].y0)).toBe(true);
   });
 
-  it('skips degenerate edges', () => {
-    const segs = footprintWallSegments(building({ footprint: [[0, 0], [10, 0], [10, 0.01], [10, 6], [0, 6]] }));
-    expect(segs.length).toBe(4);
+  it('skips degenerate edges; empty / tiny / collinear / non-finite footprints give no garbage walls', () => {
+    expect(footprintWallSegments(building({ footprint: [[0, 0], [10, 0], [10, 0.01], [10, 6], [0, 6]] })).length).toBe(4);
+    expect(footprintWallSegments({ footprint: [...SQUARE, SQUARE[0]], height: 10 }).length).toBe(4);   // closed ring
+    for (const fp of [[], [[0, 0], [5, 0]], [[1, 1], [1, 1], [1, 1], [1, 1]]] as XZ[][]) expect(footprintWallSegments({ footprint: fp, height: 10 })).toEqual([]);
+    for (const s of footprintWallSegments({ footprint: [[0, 0], [NaN, 0], [10, 10], [0, 10]], height: 10 })) {
+      for (const v of Object.values(s)) expect(Number.isFinite(v)).toBe(true);
+    }
   });
 });
 
 describe('facadeAttributes', () => {
   const b = building();
   for (const [label, ring] of [['positive winding', SQUARE], ['negative winding', [...SQUARE].reverse()]] as const) {
-    it(`builds a consistent prism wall (${label})`, () => {
+    it(`builds a consistent prism wall with a continuous perimeter coordinate (${label})`, () => {
       const segs = footprintWallSegments({ ...b, footprint: ring as XZ[] });
       const f = facadeAttributes(b, segs);
       expect(f.count).toBe(16);
@@ -94,15 +107,8 @@ describe('facadeAttributes', () => {
           const nx = e1[1] * e2[2] - e1[2] * e2[1], nz = e1[0] * e2[1] - e1[1] * e2[0];
           expect(nx * s.nx + nz * s.nz).toBeGreaterThan(0);
         }
-      }
-    });
-
-    it(`keeps the perimeter coordinate continuous round corners (${label})`, () => {
-      const segs = footprintWallSegments({ ...b, footprint: ring as XZ[] });
-      const f = facadeAttributes(b, segs);
-      for (let i = 0; i + 1 < segs.length; i++) {
-        // b of segment i and a of segment i+1 are the same corner
-        expect(f.aUv[(i * 4 + 1) * 4]).toBeCloseTo(f.aUv[((i + 1) * 4) * 4], 5);
+        // the perimeter coordinate is continuous round corners: b of segment i is a of segment i+1
+        if (i + 1 < segs.length) expect(f.aUv[(i * 4 + 1) * 4]).toBeCloseTo(f.aUv[((i + 1) * 4) * 4], 5);
       }
     });
   }
@@ -127,9 +133,33 @@ describe('facadeAttributes', () => {
     expect(f.normal[1]).toBe(0);
   });
 
-  it('is deterministic', () => {
-    const segs = footprintWallSegments(b);
-    expect(facadeAttributes(b, segs)).toEqual(facadeAttributes(b, segs));
+  it('sanitises what the shader could not digest: bad style overrides, zero-length / zero-height / inverted segments', () => {
+    const f = facadeAttributes(b, footprintWallSegments(b), {
+      bay: 0, floorH: NaN, winW: 7, winH: 2, sill: 0.8, seed: 99999.5, tint: [NaN, -1, 2] as [number, number, number],
+      wallTile: 99 as never, trimTile: 3.5 as never, windowStyle: 17 as never,
+    });
+    for (const a of [f.aUv, f.aSurf, f.aTint, f.aWinA, f.aWinB]) expect(allFinite(a)).toBe(true);
+    for (let v = 0; v < f.count; v++) {
+      expect(f.aWinA[v * 4]).toBeGreaterThanOrEqual(0.5);           // bay
+      expect(f.aWinA[v * 4 + 1]).toBeGreaterThanOrEqual(1.5);       // floor height
+      const seed = f.aWinA[v * 4 + 3];
+      expect(Number.isInteger(seed)).toBe(true); expect(seed).toBeGreaterThanOrEqual(0); expect(seed).toBeLessThan(65536);
+      expect(f.aWinB[v * 4]).toBeLessThanOrEqual(1);
+      expect(f.aWinB[v * 4 + 1] + f.aWinB[v * 4 + 2]).toBeLessThanOrEqual(1 + 1e-6);   // window stays inside its cell
+      expect(f.aWinB[v * 4 + 3]).toBe(WindowStyle.None);
+      expect(f.aSurf[v * 3]).toBe(Tile.White); expect(f.aSurf[v * 3 + 2]).toBe(-1);
+      expect(Array.from(f.aTint.slice(v * 3, v * 3 + 3))).toEqual([1, 0, 2]);
+    }
+    expect(facadeAttributes(b, []).count).toBe(0);
+    const z = facadeAttributes(b, [
+      { ax: 1, az: 1, bx: 1, bz: 1, y0: 0, y1: 10, nx: 1, nz: 0 },
+      { ax: 0, az: 0, bx: 10, bz: 0, y0: 5, y1: 5, nx: 0, nz: -1 },
+      { ax: 0, az: 0, bx: 10, bz: 0, y0: 5, y1: 2, nx: 0, nz: -1 },
+    ]);
+    for (const a of [z.position, z.normal, z.aUv, z.aSurf, z.aTint, z.aWinA, z.aWinB]) expect(allFinite(a)).toBe(true);
+    expect(windowCell(0, 1, { bay: z.aWinA[0], floorH: z.aWinA[1], wallH: z.aWinA[2], segLen: z.aUv[3] }).inGrid).toBe(false);
+    expect(z.aWinA[4 * 4 + 2]).toBe(0);
+    expect(z.aWinA[8 * 4 + 2]).toBe(0);            // inverted wall: height clamped to 0, never negative
   });
 });
 
@@ -151,7 +181,7 @@ describe('facadeStyleFor', () => {
     expect(facadeStyleFor(building({ height: 2 })).windowStyle).toBe(WindowStyle.None); // too low for a window row
   });
 
-  it('is deterministic per id, varies between ids, and keeps parameters sane', () => {
+  it('is deterministic per id, varies between ids, and keeps parameters sane for any input', () => {
     const seen = new Set<number>();
     for (let i = 0; i < 200; i++) {
       const b = building({ id: `way/${i}`, color: '#c98f66', height: 8 + (i % 30), levels: 1 + (i % 9) });
@@ -164,6 +194,14 @@ describe('facadeStyleFor', () => {
       seen.add(s.seed);
     }
     expect(seen.size).toBeGreaterThan(100);
+    // missing / zero / negative levels and heights never give NaN; unknown kinds and garbage colours fall back
+    for (const o of [{ levels: 0 }, { levels: NaN }, { height: -3 }, { height: 400, levels: 1 }]) {
+      const s = facadeStyleFor(building(o));
+      for (const v of [s.bay, s.floorH, s.winW, s.winH, s.sill, s.seed, ...s.tint]) expect(Number.isFinite(v), JSON.stringify(o)).toBe(true);
+      expect(s.floorH).toBeGreaterThanOrEqual(2.9); expect(s.floorH).toBeLessThanOrEqual(5.2);
+    }
+    const odd = facadeStyleFor(building({ id: '', kind: 'zeppelin-hangar', color: 'not-a-colour', name: '' }));
+    expect(odd.wallTile).toBeGreaterThanOrEqual(0); expect(odd.wallTile).toBeLessThan(TILE_COUNT);
   });
 });
 

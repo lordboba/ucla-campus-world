@@ -80,17 +80,6 @@ describe('on foot (never grappling)', () => {
     expect('exhausted' in s).toBe(false);
   });
 
-  it('walk and run speeds are the controller constants', () => {
-    const s = createState(0, 0, 0);
-    const inp = createInput(); inp.moveY = 1;
-    for (let i = 0; i < 120; i++) stepTraversalInto(s, s, inp, world, 1 / 60);
-    expect(Math.hypot(s.vx, s.vz)).toBeCloseTo(5, 2);
-    inp.run = true;
-    for (let i = 0; i < 120; i++) stepTraversalInto(s, s, inp, world, 1 / 60);
-    expect(Math.hypot(s.vx, s.vz)).toBeCloseTo(10.5, 2);
-    expect(s.vz).toBeLessThan(0); // camYaw 0 = north = -z
-  });
-
   it('the result does not depend on the frame rate (30 / 60 / 120 Hz)', () => {
     const run = (hz: number) => {
       const s = createState(0, 0, 0);

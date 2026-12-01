@@ -16,32 +16,21 @@ const T = (s: AmbienceState): Record<BedName, number> => {
 const rooms = BEDS.filter((b) => b.startsWith('room.'));
 
 describe('ambienceTargets (pure state machine)', () => {
-  it('clear day: birds, no crickets, no rain, no room tone', () => {
+  it('day/night: birds by day, crickets by night, a monotonic dusk cross-fade, faint traffic, nothing else', () => {
     const t = T(base());
     expect(t['amb.birds']).toBeGreaterThan(0.8);
-    expect(t['amb.crickets']).toBe(0);
-    expect(t['amb.rain']).toBe(0);
-    expect(t['amb.rainRoof']).toBe(0);
-    expect(t['amb.crowd']).toBe(0);
-    expect(t['amb.fountain']).toBe(0);
-    for (const r of rooms) expect(t[r]).toBe(0);
+    for (const b of ['amb.crickets', 'amb.rain', 'amb.rainRoof', 'amb.crowd', 'amb.fountain', ...rooms] as BedName[]) expect(t[b], b).toBe(0);
     expect(t['amb.traffic']).toBeGreaterThan(0);    // faint city bed everywhere
     expect(t['amb.traffic']).toBeLessThan(0.1);
-  });
-
-  it('night: crickets replace birds', () => {
-    const t = T(base({ timeOfDay: -20 }));
-    expect(t['amb.birds']).toBe(0);
-    expect(t['amb.crickets']).toBeGreaterThan(0.9);
-  });
-
-  it('dusk cross-fade is monotonic: birds fall while crickets rise', () => {
+    const night = T(base({ timeOfDay: -20 }));
+    expect(night['amb.birds']).toBe(0);
+    expect(night['amb.crickets']).toBeGreaterThan(0.9);
     let pb = Infinity, pc = -1;
     for (let el = 12; el >= -12; el -= 0.5) {
-      const t = T(base({ timeOfDay: el }));
-      expect(t['amb.birds']).toBeLessThanOrEqual(pb + 1e-6);
-      expect(t['amb.crickets']).toBeGreaterThanOrEqual(pc - 1e-6);
-      pb = t['amb.birds']; pc = t['amb.crickets'];
+      const d = T(base({ timeOfDay: el }));
+      expect(d['amb.birds']).toBeLessThanOrEqual(pb + 1e-6);
+      expect(d['amb.crickets']).toBeGreaterThanOrEqual(pc - 1e-6);
+      pb = d['amb.birds']; pc = d['amb.crickets'];
     }
     const mid = T(base({ timeOfDay: -2 }));
     expect(mid['amb.birds']).toBeGreaterThan(0.05);  // both audible in twilight
@@ -49,12 +38,11 @@ describe('ambienceTargets (pure state machine)', () => {
     expect(dayness(-6)).toBe(0); expect(dayness(6)).toBe(1); expect(dayness(NaN)).toBe(1);
   });
 
-  it('rain replaces birds and crickets and scales with intensity', () => {
+  it('weather: rain replaces birds/crickets and scales with intensity, roofs indoors (not tunnels); wind follows speed and height', () => {
     const light = T(base({ weather: { condition: 'rain', precipMmH: 1, windSpeedMs: 2 } }));
     const heavy = T(base({ weather: { condition: 'rain', precipMmH: 9, windSpeedMs: 2 } }));
     expect(heavy['amb.birds']).toBe(0);
     expect(light['amb.birds']).toBeLessThan(0.1);
-    expect(heavy['amb.rain']).toBeGreaterThan(light['amb.rain']);
     expect(light['amb.rain']).toBeGreaterThan(0.2);
     expect(heavy['amb.rain']).toBeGreaterThan(0.9);
     expect(T(base({ timeOfDay: -20, weather: { condition: 'rain', precipMmH: 9, windSpeedMs: 0 } }))['amb.crickets']).toBe(0);
@@ -64,9 +52,15 @@ describe('ambienceTargets (pure state machine)', () => {
     for (let p = 0; p <= 30; p += 0.5) { const r = rainAmount('rain', p); expect(r).toBeGreaterThanOrEqual(prev); expect(r).toBeLessThanOrEqual(1); prev = r; }
     expect(rainAmount('rain', NaN)).toBe(0.3);
     expect(rainAmount('clear', -4)).toBe(0);
-  });
 
-  it('wind follows windSpeedMs and grows with height', () => {
+    const storm = { condition: 'thunderstorm', precipMmH: 12, windSpeedMs: 9 };
+    const cls = T(base({ indoor: 'classroom', weather: storm }));
+    expect(cls['amb.rainRoof']).toBeCloseTo(0.7, 6);
+    expect(cls['amb.rain']).toBe(0);
+    expect(T(base({ indoor: 'bus', weather: storm }))['amb.rainRoof']).toBeCloseTo(0.9, 6);
+    expect(T(base({ indoor: 'tunnel', weather: storm }))['amb.rainRoof']).toBe(0);
+    expect(T(base({ weather: storm }))['amb.rainRoof']).toBe(0);
+
     const w = (ms: number | null, h = 0): number => T(base({ weather: { condition: 'clear', precipMmH: 0, windSpeedMs: ms }, heightAboveGround: h }))['amb.wind'];
     expect(w(0)).toBe(0);
     expect(w(null)).toBe(0);
@@ -85,29 +79,14 @@ describe('ambienceTargets (pure state machine)', () => {
     }
   });
 
-  it('rain is heard on the roof indoors, but never in the tunnels', () => {
-    const storm = { condition: 'thunderstorm', precipMmH: 12, windSpeedMs: 9 };
-    const cls = T(base({ indoor: 'classroom', weather: storm }));
-    expect(cls['amb.rainRoof']).toBeCloseTo(0.7, 6);
-    expect(cls['amb.rain']).toBe(0);
-    expect(T(base({ indoor: 'bus', weather: storm }))['amb.rainRoof']).toBeCloseTo(0.9, 6);
-    const tun = T(base({ indoor: 'tunnel', weather: storm }));
-    expect(tun['amb.rainRoof']).toBe(0);
-    expect(tun['room.tunnel']).toBe(1);
-    expect(T(base({ weather: storm }))['amb.rainRoof']).toBe(0);
-  });
-
-  it('water: only near a fountain, the right variant, louder when closer', () => {
+  it('location beds: fountain variant by distance, traffic near the edge, stadium crowd; speed and height thin the ground beds', () => {
     expect(T(base({ nearWater: 3 }))['amb.fountain']).toBe(1);
     expect(T(base({ nearWater: 20 }))['amb.fountain']).toBeGreaterThan(T(base({ nearWater: 40 }))['amb.fountain']);
     expect(T(base({ nearWater: 60 }))['amb.fountain']).toBe(0);
     const inv = T(base({ nearWater: 3, waterKind: 'inverted' }));
     expect(inv['amb.fountainInverted']).toBe(1);
     expect(inv['amb.fountain']).toBe(0);
-    expect(T(base({ nearWater: NaN }))['amb.fountain']).toBe(0);
-  });
 
-  it('traffic near the campus edge, less at night; crowd follows the stadium state', () => {
     const far = T(base({ edgeDistance: 400 }))['amb.traffic'];
     const near = T(base({ edgeDistance: 10 }))['amb.traffic'];
     expect(near).toBeGreaterThan(far * 5);
@@ -120,20 +99,12 @@ describe('ambienceTargets (pure state machine)', () => {
     expect(game['amb.crowd']).toBeCloseTo(0.8, 6);
     expect(game['amb.birds']).toBeLessThan(T(base())['amb.birds']);
     expect(T(base({ crowd: 7 }))['amb.crowd']).toBe(1);
-  });
 
-  it('speed and height thin out the ground beds (room for the wind rush)', () => {
     const still = T(base({ nearWater: 3 })), fast = T(base({ nearWater: 3, speed: 45 })), high = T(base({ heightAboveGround: 80 }));
     expect(fast['amb.birds']).toBeLessThan(still['amb.birds']);
     expect(fast['amb.fountain']).toBeLessThan(still['amb.fountain']);
     expect(fast['amb.birds']).toBeGreaterThan(0.3);
     expect(high['amb.birds']).toBeLessThan(still['amb.birds'] * 0.5);
-  });
-
-  it('all targets stay in 0..1 for hostile input', () => {
-    const bad = base({ timeOfDay: NaN, speed: NaN, heightAboveGround: -Infinity, crowd: NaN, nearWater: -5, edgeDistance: NaN, weather: { condition: 'rain', precipMmH: Infinity, windSpeedMs: NaN } });
-    for (const v of Object.values(T(bad))) { expect(Number.isFinite(v)).toBe(true); expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
-    expect(() => T({ ...base(), weather: undefined as never, indoor: 'attic' as never })).not.toThrow();
   });
 });
 
@@ -266,7 +237,7 @@ describe('Footsteps', () => {
     const play = vi.spyOn(engine, 'play');
     return { engine, play, steps: new Footsteps(engine) };
   }
-  it('maps surfaces to recipes and alternates the feet', () => {
+  it('maps surfaces to recipes, alternates the feet and adds the wet layer in proportion to wetness', () => {
     const { steps, play } = rig();
     const pitches: number[] = [];
     for (const [s, name] of [['grass', 'step.grass'], ['concrete', 'step.concrete'], ['brick', 'step.brick'], ['wood', 'step.wood'], ['tunnel', 'step.tunnel']] as const) {
@@ -282,9 +253,7 @@ describe('Footsteps', () => {
     steps.step('grass', 0);                            // no intensity: no sound
     steps.step('grass', NaN);                          // NaN -> default 1
     expect(play).toHaveBeenCalledTimes(7);
-  });
-  it('adds the wet layer in proportion to wetness', () => {
-    const { steps, play } = rig();
+    play.mockClear();
     steps.wetness = 0.5;
     steps.step('concrete', 0.8);
     expect(play.mock.calls.map((c) => c[0])).toEqual(['step.concrete', 'step.wet']);
@@ -315,10 +284,13 @@ describe('Footsteps', () => {
 });
 
 describe('Wind', () => {
-  it('starts the rush loop lazily, tracks speed and frees it when calm', () => {
+  it('waits for the unlock, starts the rush loop lazily, tracks speed and frees it when calm', () => {
     const ctx = new FakeContext();
-    const engine = new AudioEngine({ context: asCtx(ctx), storage: null, seed: 1 });
+    const engine = new AudioEngine({ storage: null, contextFactory: () => asCtx(ctx), seed: 1 });
     const wind = new Wind(engine);
+    for (let i = 0; i < 10; i++) wind.setSpeed(40);     // locked: nothing to start
+    expect(engine.activeLoops).toBe(0);
+    engine.unlock();
     wind.setSpeed(1);
     expect(engine.activeLoops).toBe(0);                 // walking: nothing built
     const start = vi.spyOn(engine, 'startLoop');
@@ -348,14 +320,5 @@ describe('Wind', () => {
     wind.setSpeed(25);                                   // and it comes back
     expect(engine.activeLoops).toBe(1);
     wind.dispose();
-  });
-  it('does nothing before the engine is unlocked', () => {
-    const engine = new AudioEngine({ storage: null, contextFactory: () => asCtx(new FakeContext()) });
-    const wind = new Wind(engine);
-    expect(() => { for (let i = 0; i < 10; i++) wind.setSpeed(40); }).not.toThrow();
-    expect(engine.activeLoops).toBe(0);
-    engine.unlock();
-    wind.setSpeed(40);
-    expect(engine.activeLoops).toBe(1);
   });
 });

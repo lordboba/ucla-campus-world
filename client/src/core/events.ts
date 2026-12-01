@@ -7,6 +7,7 @@ import type { Interactable } from '../player/interaction.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import type { QualitySettings } from '../perf/settings.ts';
 import type { SkySystem } from '../sky/skySystem.ts';
+import type { QuestBusEvents } from '../quests/events.ts';
 
 export type NetStatus = 'offline' | 'connecting' | 'online';
 
@@ -21,6 +22,8 @@ export interface Waypoint {
   room?: string;
   /** Set by the Class Rush mode for its automatic waypoint. */
   rush?: boolean;
+  /** Set by the quests feature for the active objective: stays until the quest moves on (no "Arrived" auto-clear). */
+  quest?: boolean;
   /** Set for targets outside every zone: the name of the directory action that takes the player there. */
   offCampus?: string;
 }
@@ -31,7 +34,8 @@ export interface Guide { text: string; x: number; z: number; y: number; arrived:
 /** Payload of the 'interact' event. A listener that acts on it must set handled = true. */
 export interface InteractEvent { target: Interactable; handled: boolean; }
 
-export interface GameEvents {
+/** QuestBusEvents (quests/events.ts): quest:event / quest:server / quest:board / stamp:collected / plaque:read ... */
+export interface GameEvents extends QuestBusEvents {
   /** Player pressed "Play" on the start screen (or __game.start was called). */
   'game:started': { name: string; color: string };
   /** A zone's data finished loading (real file or dev fixture). */

@@ -27,16 +27,24 @@ const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 const swallow = (p: Promise<unknown>): Promise<unknown> => p.catch((e) => e);
 
 describe('JobQueue', () => {
-  it('orders by priority, FIFO among equals', () => {
+  it('orders by priority, FIFO among equals (also under many random inserts)', () => {
     const q = new JobQueue<{ id: number; priority: number; seq: number }>();
     const add = (id: number, priority: number): void => q.push({ id, priority, seq: id });
     add(1, 0); add(2, 5); add(3, 0); add(4, 5); add(5, -1); add(6, 10);
-    expect(q.length).toBe(6);
     expect(q.peek()!.id).toBe(6);
     const order: number[] = [];
     while (q.length) order.push(q.pop()!.id);
     expect(order).toEqual([6, 2, 4, 1, 3, 5]);
     expect(q.pop()).toBeUndefined();
+    let seed = 12345;
+    const rand = (): number => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+    for (let i = 0; i < 500; i++) q.push({ id: i, priority: Math.floor(rand() * 10), seq: i });
+    let prev = q.pop()!;
+    while (q.length) {
+      const cur = q.pop()!;
+      expect(cur.priority < prev.priority || (cur.priority === prev.priority && cur.seq > prev.seq)).toBe(true);
+      prev = cur;
+    }
   });
 
   it('removes and reprioritises', () => {
@@ -49,19 +57,6 @@ describe('JobQueue', () => {
     expect(q.reprioritize(1, -3)).toBe(true);
     expect(q.drain().map((e) => e.id)).toEqual([5, 2, 4, 1]);
     expect(q.length).toBe(0);
-  });
-
-  it('stays sorted under many random inserts', () => {
-    const q = new JobQueue<{ id: number; priority: number; seq: number }>();
-    let seed = 12345;
-    const rand = (): number => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-    for (let i = 0; i < 500; i++) q.push({ id: i, priority: Math.floor(rand() * 10), seq: i });
-    let prev = q.pop()!;
-    while (q.length) {
-      const cur = q.pop()!;
-      expect(cur.priority < prev.priority || (cur.priority === prev.priority && cur.seq > prev.seq)).toBe(true);
-      prev = cur;
-    }
   });
 });
 
@@ -115,7 +110,6 @@ describe('WorkerPool with injected transport', () => {
     const err = await swallow(b.promise);
     expect(err).toBeInstanceOf(JobCancelledError);
     expect(isCancelled(err)).toBe(true);
-    expect(isCancelled(new Error('x'))).toBe(false);
     endpoints[0].answer(1);
     expect(endpoints[0].last.payload).toBe('c');
     endpoints[0].answer(3);
@@ -141,19 +135,6 @@ describe('WorkerPool with injected transport', () => {
     expect(pool.stats).toMatchObject({ completed: 1, cancelled: 1, running: 0 });
   });
 
-  it('setPriority reorders queued jobs only', async () => {
-    const { pool, endpoints } = fakePool(1);
-    const a = pool.run('t', 'a');
-    const b = pool.run('t', 'b');
-    const c = pool.run('t', 'c');
-    c.setPriority(5);
-    a.setPriority(-100); // already running: no effect
-    endpoints[0].answer(0);
-    expect(endpoints[0].last.payload).toBe('c');
-    endpoints[0].answer(0); endpoints[0].answer(0);
-    await Promise.all([a.promise, b.promise, c.promise]);
-  });
-
   it('respawns a crashed worker and retries its job once', async () => {
     const { pool, endpoints } = fakePool(1);
     const warm = pool.run<string>('t', 'warm'); // a worker that has answered proves the script loads
@@ -172,27 +153,22 @@ describe('WorkerPool with injected transport', () => {
     expect(await b.promise).toBe('B');
   });
 
-  it('switches to the main-thread fallback when workers keep dying', async () => {
+  it('moves jobs to the main-thread fallback when workers keep dying or the script never loads', async () => {
     const handlers: JobHandlers = { t: (p: string) => p.toUpperCase() };
-    const { pool, endpoints } = fakePool(2, { handlers, maxRespawns: 1 });
-    const a = pool.run<string>('t', 'a');
-    const b = pool.run<string>('t', 'b');
-    endpoints[0].crash();
-    endpoints[1].crash();
-    expect(pool.stats.mode).toBe('main-thread');
-    expect(await Promise.all([a.promise, b.promise])).toEqual(['A', 'B']);
-    for (const e of endpoints) expect(e.terminated).toBe(true);
-  });
-
-  it('a worker script that never loads does not cost jobs: they end up on the main thread', async () => {
-    const handlers: JobHandlers = { t: (p: string) => p.toUpperCase() };
-    const { pool, endpoints } = fakePool(1, { handlers }); // default maxRespawns 3
-    const a = pool.run<string>('t', 'a');
-    const b = pool.run<string>('t', 'b');
-    for (let i = 0; i < 4; i++) endpoints[endpoints.length - 1].crash(); // every spawn dies before answering
-    expect(pool.stats.mode).toBe('main-thread');
-    expect(await Promise.all([a.promise, b.promise])).toEqual(['A', 'B']);
-    expect(pool.stats.failed).toBe(0);
+    const cases: [string, number, number | undefined, (endpoints: FakeEndpoint[]) => void][] = [
+      ['two workers die, maxRespawns 1', 2, 1, (es) => { es[0].crash(); es[1].crash(); }],
+      ['every spawn dies before answering (default maxRespawns 3)', 1, undefined, (es) => { for (let i = 0; i < 4; i++) es[es.length - 1].crash(); }],
+    ];
+    for (const [name, size, maxRespawns, crash] of cases) {
+      const { pool, endpoints } = fakePool(size, { handlers, maxRespawns });
+      const a = pool.run<string>('t', 'a');
+      const b = pool.run<string>('t', 'b');
+      crash(endpoints);
+      expect(pool.stats.mode, name).toBe('main-thread');
+      expect(await Promise.all([a.promise, b.promise]), name).toEqual(['A', 'B']);
+      expect(pool.stats.failed, name).toBe(0);
+      for (const e of endpoints) expect(e.terminated, name).toBe(true);
+    }
   });
 
   it('without fallback handlers a never-loading worker rejects with the worker error (not "no handler")', async () => {
@@ -214,14 +190,16 @@ describe('WorkerPool with injected transport', () => {
     expect(await b.promise).toBe('B');
   });
 
-  it('treats a non-finite priority as 0 and keeps the queue order sane', async () => {
+  it('setPriority reorders queued jobs only; a non-finite priority counts as 0', async () => {
     const { pool, endpoints } = fakePool(1);
     const order: string[] = [];
-    pool.run('t', 'first');
-    const jobs = [pool.run('t', 'nan', { priority: NaN }), pool.run('t', 'hi', { priority: 5 }), pool.run('t', 'zero'), pool.run('t', 'inf', { priority: Infinity })];
+    const first = pool.run('t', 'first');
+    const jobs = [pool.run('t', 'nan', { priority: NaN }), pool.run('t', 'hi', { priority: 5 }), pool.run('t', 'zero'), pool.run('t', 'inf', { priority: Infinity }), pool.run('t', 'late')];
     jobs[2].setPriority(NaN);
-    for (let i = 0; i < 5; i++) { order.push(String(endpoints[0].last.payload)); endpoints[0].answer(1); }
-    expect(order).toEqual(['first', 'hi', 'nan', 'zero', 'inf']);
+    jobs[4].setPriority(9);
+    first.setPriority(-100); // already running: no effect
+    for (let i = 0; i < 6; i++) { order.push(String(endpoints[0].last.payload)); endpoints[0].answer(1); }
+    expect(order).toEqual(['first', 'late', 'hi', 'nan', 'zero', 'inf']);
   });
 
   it('cancelAll and dispose reject everything and terminate workers', async () => {
@@ -298,14 +276,11 @@ describe('WorkerPool main-thread fallback', () => {
     expect(isCancelled(await swallow(cancelled.promise))).toBe(true);
     expect((await mesh.promise).positions.length).toBe(6);
     expect(pool.stats).toMatchObject({ completed: 3, failed: 2, cancelled: 1, queued: 0, running: 0 });
-  });
-
-  it('cancelling a running async job discards its result', async () => {
-    const pool = new WorkerPool({ handlers });
-    const slow = pool.run<number>('slow', 1);
-    await tick(); // now running
-    slow.cancel();
-    expect(isCancelled(await swallow(slow.promise))).toBe(true);
+    // cancelling a running async job discards its result
+    const running = pool.run<number>('slow', 1);
+    await tick();
+    running.cancel();
+    expect(isCancelled(await swallow(running.promise))).toBe(true);
     expect(await pool.run<number>('square', 3).promise).toBe(9);
   });
 });
@@ -360,9 +335,6 @@ describe('worker side', () => {
   });
 
   it('defaultPoolSize leaves cores for the main thread', () => {
-    expect(defaultPoolSize(2)).toBe(1);
-    expect(defaultPoolSize(4)).toBe(2);
-    expect(defaultPoolSize(16)).toBe(4);
-    expect(defaultPoolSize(1)).toBe(1);
+    for (const [cores, want] of [[1, 1], [2, 1], [4, 2], [16, 4]]) expect(defaultPoolSize(cores)).toBe(want);
   });
 });

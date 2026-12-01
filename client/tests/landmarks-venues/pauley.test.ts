@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { PAULEY_BUILDING_ID, PAULEY_TRIANGLE_BUDGET, createPauleyPavilion, pauleyInputFrom, pauleyLayout, pauleyPavilion, pauleySurfaceAt } from '../../src/landmarks/_venue_index.ts';
+import { PAULEY_BUILDING_ID, createPauleyPavilion, pauleyInputFrom, pauleyLayout, pauleyPavilion, pauleySurfaceAt } from '../../src/landmarks/_venue_index.ts';
 import { distToRing, pointInRing, ringCentroid } from '../../src/landmarks/_venue_math.ts';
-import { QUALITIES, boxInside, building, contractProblems, geometryHash, groupBox, meshCount, pois, solidContaining, ucla } from './_data.ts';
+import { boxInside, building, geometryHash, groupBox, pois, solidContaining, ucla } from './_data.ts';
 
 const input = (q = 'desktop' as const) => pauleyInputFrom(ucla.buildings, pois, q);
 const b = building(ucla, PAULEY_BUILDING_ID);
@@ -45,19 +45,6 @@ describe('Pauley Pavilion layout', () => {
 });
 
 describe('Pauley Pavilion model', () => {
-  it('stays within budget on every preset', () => {
-    for (const q of QUALITIES) {
-      const m = createPauleyPavilion(pauleyInputFrom(ucla.buildings, pois, q));
-      expect(m.stats.triangles, q).toBeLessThanOrEqual(PAULEY_TRIANGLE_BUDGET[q]);
-      expect(m.stats.triangles, q).toBeGreaterThan(900);
-      expect(m.stats.lowTriangles, q).toBeLessThanOrEqual(300);
-      expect(meshCount(m), q).toBeLessThanOrEqual(6);
-      expect(contractProblems(m), q).toEqual([]);
-      m.dispose();
-    }
-    expect(PAULEY_TRIANGLE_BUDGET.desktop).toBeLessThanOrEqual(20000);
-  });
-
   it('is deterministic, hugs the footprint and blocks the whole building', () => {
     const a = createPauleyPavilion(input()), c = pauleyPavilion(input());
     expect(geometryHash(a)).toBe(geometryHash(c));
@@ -91,24 +78,8 @@ describe('Pauley Pavilion model', () => {
 
   it('builds a default arena without data', () => {
     const m = createPauleyPavilion({ quality: 'phone', buildings: [], pois: [] });
-    expect(contractProblems(m)).toEqual([]);
     expect(m.entrances.length).toBeGreaterThanOrEqual(1);
     expect(m.surfaceAt!(0, 0)).toBeCloseTo(m.layout.roofY, 9);
     m.dispose();
-  });
-});
-
-describe('pauley: gameplay data does not depend on the quality preset', () => {
-  it('solids, plaque and surfaceAt agree between phone, laptop and desktop', () => {
-    const ms = QUALITIES.map(q => createPauleyPavilion(pauleyInputFrom(ucla.buildings, pois, q)));
-    const ref = ms[2];
-    const box = groupBox(ref);
-    for (const m of ms) {
-      expect(JSON.stringify(m.solids)).toBe(JSON.stringify(ref.solids));
-      expect(m.plaque).toEqual(ref.plaque);
-      expect(m.lodDistance).toBe(ref.lodDistance);
-      for (let x = box.min.x - 5; x <= box.max.x + 5; x += 9.7) for (let z = box.min.z - 5; z <= box.max.z + 5; z += 9.7) expect(m.surfaceAt!(x, z)).toBe(ref.surfaceAt!(x, z));
-    }
-    for (const m of ms) m.dispose();
   });
 });

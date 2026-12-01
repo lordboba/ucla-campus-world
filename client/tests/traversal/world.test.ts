@@ -72,13 +72,10 @@ describe('buildAnchorIndex on a small zone', () => {
 describe('real ucla.json', () => {
   const { zone, world, terrain } = loadRealWorld();
 
-  it('loads the real zone and terrain', () => {
+  it('loads zone + terrain and derives thousands of usable anchors; none buried in a solid, all finite and inside the zone', () => {
     expect(zone.buildings.length).toBeGreaterThan(1000);
     expect(terrain).not.toBeNull();
     expect(world.prisms.length).toBe(zone.buildings.length);
-  });
-
-  it('derives thousands of usable anchors; none buried in a solid, all finite and inside the zone', () => {
     expect(world.anchors.length).toBeGreaterThan(5000);
     const b = zone.bounds;
     let buried = 0;

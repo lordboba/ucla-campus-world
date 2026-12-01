@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ballparkFromSite, contactFromQuality, DEFAULT_BALLPARK, DERBY, DerbyGame, derbyPoints, FIELD_GOAL, FIELD_GOAL_MAX_SCORE, FieldGoalGame, fgIdealAim, fgKickFlight, FREE_THROW,
+  ballparkFromSite, contactFromQuality, DEFAULT_BALLPARK, DERBY, DERBY_MAX_SCORE, DerbyGame, derbyPoints, FIELD_GOAL, FIELD_GOAL_MAX_SCORE, FieldGoalGame, fgIdealAim, fgKickFlight, FREE_THROW, FREE_THROW_MAX_SCORE,
   FreeThrowGame, heatLevel, HOOP, idealShotInput, judgeWithDoink, makeFgKicks, makePitch, mulberry32, pitchPosition, pitchRead, previewFraction, resolveSwing, shotPreview,
   simulateBattedBall, simulateShot, wallDistance, windForKick, type BallparkSite, type FgEvent, type FreeThrowEvent,
 } from '../../../shared/minigames.ts';
@@ -34,15 +34,22 @@ describe('free throw: ball physics', () => {
     }
     expect(rimIn).toBeGreaterThan(0); expect(bank).toBeGreaterThan(0); expect(rimOut).toBeGreaterThan(0);
   });
-  it('never gains energy, never tunnels through the board or the floor', () => {
+  it('fuzz: finite, never gains energy, terminates, never tunnels through the board or the floor', () => {
     const rng = mulberry32(5);
-    for (let i = 0; i < 300; i++) {
-      const spot = { x: (rng() - 0.5) * 9, z: 1.5 + rng() * 5, vx: (rng() - 0.5) * 4 };
-      const s = simulateShot(spot, rng(), rng() * 2 - 1);
+    let made = 0;
+    for (let i = 0; i < 800; i++) {
+      // odd i: hostile spots (under the hoop, far out) and out-of-range power / aim; even i: playable shots
+      const wild = i % 2 === 1;
+      const spot = wild ? { x: (rng() - 0.5) * 12, z: rng() * 8 + 0.05, vx: (rng() - 0.5) * 6 } : { x: (rng() - 0.5) * 9, z: 1.5 + rng() * 5, vx: (rng() - 0.5) * 4 };
+      const s = wild ? simulateShot(spot, rng() * 1.4 - 0.2, rng() * 3 - 1.5) : simulateShot(spot, rng(), rng() * 2 - 1);
       expect(s.energyRatio).toBeLessThanOrEqual(1 + 1e-6);
+      expect(s.duration).toBeLessThanOrEqual(4.6);
+      if (s.made) { made++; expect(s.events.some((e) => e.kind === 'made')).toBe(true); }
+      expect(s.swish && (s.rimHits > 0 || s.boardHits > 0)).toBe(false);
+      for (let k = 0; k < s.path.length; k++) if (!Number.isFinite(s.path[k]!)) throw new Error('NaN in path');
       for (let k = 0; k < s.path.length; k += 3) {
-        expect(s.path[k + 1]!).toBeGreaterThan(HOOP.ballRadius - 0.06);
-        if (k >= 3) {
+        expect(s.path[k + 1]!).toBeGreaterThanOrEqual(HOOP.ballRadius - 1e-3);
+        if (k >= 3 && !wild) {
           // no sample-to-sample crossing of the board plane inside the board rectangle (either direction)
           const z0 = s.path[k - 1]!, z1 = s.path[k + 2]!, mid = HOOP.boardZ - 0.02;
           if ((z0 - mid) * (z1 - mid) < 0) {
@@ -54,10 +61,7 @@ describe('free throw: ball physics', () => {
       }
       expect(Number.isFinite(s.resolveT) && s.resolveT > 0 && s.resolveT <= s.duration).toBe(true);
     }
-  });
-  it('is deterministic and tolerates junk input', () => {
-    expect(simulateShot(LINE, 0.52, 0.1).path).toEqual(simulateShot(LINE, 0.52, 0.1).path);
-    expect(simulateShot(LINE, NaN, Infinity).made).toBe(true);        // junk = neutral (power 0.5, aim 0)
+    expect(made).toBeGreaterThan(5);
   });
   it('preview follows the launch arc and shrinks with the streak', () => {
     const out = new Float32Array(30);
@@ -92,6 +96,7 @@ describe('free throw: the 60-second game', () => {
     expect(made[2]).toMatchObject({ heat: 1, heatChanged: true, points: 6 });
     expect(made[5]).toMatchObject({ heat: 2, heatChanged: true, points: 9 });
     expect(g.score).toBe(made.reduce((s, e) => s + e.points, 0));
+    expect(g.score).toBeLessThanOrEqual(FREE_THROW_MAX_SCORE);   // the server bound holds for flawless play
     const r = g.result();
     expect(r).toMatchObject({ activityId: 'free-throw', completed: true, medal: 'gold', scoreKind: 'points' });
     expect(r.stats[1]!.value).toBe('100%');
@@ -117,6 +122,15 @@ describe('home-run derby', () => {
     expect(simulateBattedBall(contactFromQuality(1)).distanceFt).toBeGreaterThan(455);
     expect(simulateBattedBall(contactFromQuality(1)).distanceFt).toBeLessThan(540);
     expect(simulateBattedBall(contactFromQuality(0.5)).kind).toBe('in-play');
+    // the best physically possible ball (any launch angle / pitch speed) stays under the server score bound
+    let bestFt = 0;
+    for (let launch = 10; launch <= 62; launch += 2) for (const pitchSpeed of [20, 38.5, 45]) {
+      const c = contactFromQuality(1, 0, 0, pitchSpeed, 0); c.launchDeg = launch;
+      const b = simulateBattedBall(c);
+      bestFt = Math.max(bestFt, b.distanceFt);
+      expect(derbyPoints(b, 99) * DERBY.pitches).toBeLessThanOrEqual(DERBY_MAX_SCORE);
+    }
+    expect(bestFt).toBeLessThan(600);
   });
   it('drag: shorter than a vacuum flight; home run only over the wall; foul outside the lines', () => {
     const c = contactFromQuality(1);

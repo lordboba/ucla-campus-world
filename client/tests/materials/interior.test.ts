@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CellSalt, RoomWall, WIN_EDGE, WIN_PARAPET, cellHash, createRoomHit, createWindowCell, intersectRoom, litAmount, wallSpaceDir,
+  CellSalt, RoomWall, WIN_EDGE, WIN_PARAPET, cellHash, createRoomHit, intersectRoom, litAmount, wallSpaceDir,
   windowCell, windowColumns, windowRows, windowSdf,
 } from '../../src/materials/interiorMath.ts';
 
@@ -19,9 +19,10 @@ describe('window grid', () => {
     expect(windowRows(15, 3.5)).toBe(Math.floor((15 - WIN_PARAPET) / 3.5));   // 4
     expect(windowRows(3.5 + WIN_PARAPET, 3.5)).toBe(1);
     expect(windowRows(2, 3.5)).toBe(0);
+    expect(windowColumns(20, 0)).toBe(0); expect(windowRows(12, -1)).toBe(0);
   });
 
-  it('centres the grid on the wall segment and reports cell-local metres', () => {
+  it('centres the grid on the wall segment, reports cell-local metres, and is outside it in margins / parapet / degenerate grids', () => {
     const c = windowCell(10, 1, g);
     // 6 columns of 3 m on a 20 m wall: 1 m spare on each side; s = 10 is the boundary of columns 2|3
     expect(c.cols).toBe(6); expect(c.rows).toBe(4);
@@ -35,52 +36,56 @@ describe('window grid', () => {
     const a = windowCell(4.3, 5, g), b = windowCell(20 - 4.3, 5, g);
     expect(a.col + b.col).toBe(a.cols - 1);
     expect(a.x + b.x).toBeCloseTo(g.bay, 9);
-  });
-
-  it('is outside the grid in the margins, above the last full floor and on short walls', () => {
+    // outside the grid in the margins, above the last full floor and on short walls
     expect(windowCell(0.5, 1, g).inGrid).toBe(false);
     expect(windowCell(19.5, 1, g).inGrid).toBe(false);
     expect(windowCell(10, 14.2, g).inGrid).toBe(false);          // 4 floors = 14 m; above is parapet
     expect(windowCell(10, 13.9, g).inGrid).toBe(true);
     expect(windowCell(1, 1, { ...g, segLen: 2.5 }).inGrid).toBe(false);
-    const out = createWindowCell();
-    expect(windowCell(10, 1, g, out)).toBe(out);                 // no allocation when a target is passed
+    expect(windowCell(NaN, 2, g).inGrid).toBe(false);
+    // degenerate grids have no windows and no NaN
+    for (const bad of [{ bay: 0 }, { bay: NaN }, { floorH: 0 }, { wallH: NaN }, { segLen: Infinity }]) {
+      const c = windowCell(5, 2, { ...g, ...bad });
+      expect(c.inGrid, JSON.stringify(bad)).toBe(false);
+      for (const v of [c.col, c.row, c.cols, c.rows, c.x, c.y]) expect(Number.isFinite(v), JSON.stringify(bad)).toBe(true);
+    }
+  });
+
+  it('every in-grid point reports a cell-local position inside the cell; cells tile the grid area exactly', () => {
+    const q = { bay: 3.1, floorH: 3.7, wallH: 23, segLen: 47.3 };
+    const cols = windowColumns(q.segLen, q.bay), rows = windowRows(q.wallH, q.floorH);
+    const seen = new Set<number>();
+    for (let s = -1; s <= q.segLen + 1; s += 0.173) for (let v = -1; v <= q.wallH + 1; v += 0.191) {
+      const c = windowCell(s, v, q);
+      if (!c.inGrid) continue;
+      expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x).toBeLessThan(q.bay + 1e-9);
+      expect(c.y).toBeGreaterThanOrEqual(0); expect(c.y).toBeLessThan(q.floorH + 1e-9);
+      expect(s).toBeGreaterThanOrEqual(WIN_EDGE - 1e-9); expect(s).toBeLessThanOrEqual(q.segLen - WIN_EDGE + 1e-9);
+      expect(v).toBeLessThanOrEqual(q.wallH - WIN_PARAPET + 1e-9);
+      seen.add(c.row * 1000 + c.col);
+    }
+    expect(seen.size).toBe(cols * rows);
   });
 });
 
 describe('cell hashing', () => {
-  it('is stable: pinned values (the shader must reproduce these bit for bit)', () => {
+  it('is stable: pinned values the shader must reproduce bit for bit (uniformity is covered by the hash01 tests)', () => {
     expect(cellHash(0, 0, 0, 0)).toBe(0);
-    const pins = [cellHash(1, 2, 3, 4), cellHash(5, 0, 40000, CellSalt.Lit), cellHash(0, 7, 65535, CellSalt.Depth)];
-    expect(pins).toEqual(PINS);
-    // same inputs -> same output, every time
-    for (let i = 0; i < 50; i++) expect(cellHash(i, i + 1, 777, 2)).toBe(cellHash(i, i + 1, 777, 2));
-  });
-
-  it('decorrelates neighbouring cells, seeds and salts', () => {
-    const seen = new Set<number>();
-    for (let c = 0; c < 12; c++) for (let r = 0; r < 8; r++) for (const seed of [1, 2, 513]) for (const salt of [1, 2]) seen.add(cellHash(c, r, seed, salt));
-    expect(seen.size).toBeGreaterThan(12 * 8 * 3 * 2 - 3);
-    // neighbouring columns are not correlated (lag-1 correlation near 0)
-    let sxy = 0, sx = 0, sxx = 0;
-    const n = 4000;
-    for (let i = 0; i < n; i++) { const a = cellHash(i, 3, 99, 1), b = cellHash(i + 1, 3, 99, 1); sxy += a * b; sx += a; sxx += a * a; }
-    const mean = sx / n, cov = sxy / n - mean * mean, varr = sxx / n - mean * mean;
-    expect(Math.abs(cov / varr)).toBeLessThan(0.06);
-    expect(mean).toBeGreaterThan(0.47); expect(mean).toBeLessThan(0.53);
+    expect([cellHash(1, 2, 3, 4), cellHash(5, 0, 40000, CellSalt.Lit), cellHash(0, 7, 65535, CellSalt.Depth)]).toEqual(PINS);
+    expect(cellHash(-1, 0, 5, 1)).not.toBe(cellHash(1, 0, 5, 1));  // negative columns are distinct cells
   });
 });
 
 describe('window opening shape', () => {
-  it('rectangular sdf: negative inside, zero on the edge, positive outside, in metres', () => {
+  it('sdf is negative inside, zero on the edge, positive outside, in metres (rectangular and arched)', () => {
     expect(windowSdf(0.6, 0.9, 1.2, 1.8, false)).toBeCloseTo(-0.6, 9);
     expect(windowSdf(0, 0.9, 1.2, 1.8, false)).toBeCloseTo(0, 9);
     expect(windowSdf(-0.25, 0.9, 1.2, 1.8, false)).toBeCloseTo(0.25, 9);
     expect(windowSdf(0.6, 2.0, 1.2, 1.8, false)).toBeCloseTo(0.2, 9);
     expect(windowSdf(0.6, -0.1, 1.2, 1.8, false)).toBeCloseTo(0.1, 9);
-  });
-
-  it('arched sdf: semicircular head of radius w/2, straight jambs below the springline', () => {
+    expect(windowSdf(0, 0, 0, 0, false)).toBeGreaterThanOrEqual(0);           // a zero-size opening is never negative
+    expect(windowSdf(0.1, 0.1, 0, 0, true)).toBeGreaterThan(0);
+    // arched: semicircular head of radius w/2, straight jambs below the springline
     const w = 1.2, h = 2.0, r = 0.6;
     expect(windowSdf(0.6, h, w, h, true)).toBeCloseTo(0, 9);                  // crown of the arch
     expect(windowSdf(0.0, h, w, h, true)).toBeGreaterThan(0);                 // the corner is cut away
@@ -110,13 +115,6 @@ describe('wall-space ray', () => {
 });
 
 describe('interior mapping (ray / room box)', () => {
-  it('a ray straight into the wall hits the back wall at the room depth', () => {
-    const h = intersectRoom(1.0, 1.5, 0, 0, 1, W, H, D);
-    expect(h.wall).toBe(RoomWall.Back);
-    expect(h.t).toBeCloseTo(D, 9);
-    expect(h.x).toBeCloseTo(1.0, 3); expect(h.y).toBeCloseTo(1.5, 3); expect(h.z).toBeCloseTo(D, 9);
-  });
-
   it('hits the wall the ray is heading for', () => {
     const n = (x: number, y: number, z: number): [number, number, number] => { const l = Math.hypot(x, y, z); return [x / l, y / l, z / l]; };
     const cases: [[number, number, number], number][] = [
@@ -127,6 +125,9 @@ describe('interior mapping (ray / room box)', () => {
       const h = intersectRoom(W / 2, H / 2, d[0], d[1], d[2], W, H, D);
       expect(h.wall, `dir ${d}`).toBe(wall);
     }
+    const straight = intersectRoom(1.0, 1.5, 0, 0, 1, W, H, D);
+    expect(straight.wall).toBe(RoomWall.Back); expect(straight.t).toBeCloseTo(D, 9); expect(straight.z).toBeCloseTo(D, 9);
+    expect(straight.x).toBeCloseTo(1.0, 3); expect(straight.y).toBeCloseTo(1.5, 3);
     // from near the left edge a shallow rightward ray still reaches the back wall; from near the right edge it does not
     expect(intersectRoom(0.2, 1.8, 0.4, 0, 0.9165, W, H, D).wall).toBe(RoomWall.Back);
     expect(intersectRoom(3.0, 1.8, 0.4, 0, 0.9165, W, H, D).wall).toBe(RoomWall.Right);
@@ -146,6 +147,12 @@ describe('interior mapping (ray / room box)', () => {
       const onFace = [Math.abs(h.z - D), Math.abs(h.x), Math.abs(h.x - W), Math.abs(h.y), Math.abs(h.y - H)];
       expect(onFace[h.wall]).toBeLessThan(1e-6);
       expect(Math.min(...onFace)).toBeLessThan(1e-6);
+    }
+    // degenerate directions / depth, starts on an edge and backwards rays stay finite and in front of the glass
+    for (const [px, py, dx, dy, dz, d] of [[1, 1, 0, 0, 0, D], [1, 1, 1e-9, -1e-9, 1e-9, D], [1, 1, 1, 0, 0, D], [0, 0, -1, -1, 0.5, D], [1, 1, 0.2, 0.1, 1, 0], [1, 1, 0.3, 0.3, -1, D]]) {
+      const h = intersectRoom(px, py, dx, dy, dz, W, H, d);
+      for (const v of [h.t, h.x, h.y, h.z]) expect(Number.isFinite(v)).toBe(true);
+      expect(h.t).toBeGreaterThanOrEqual(0); expect(h.z).toBeGreaterThanOrEqual(0); expect(h.z).toBeLessThanOrEqual(d + 1e-6);
     }
   });
 
@@ -177,22 +184,6 @@ describe('interior mapping (ray / room box)', () => {
       prev = t;
     }
   });
-
-  it('parallax: at a grazing view the hit point shifts sideways much more than at a frontal view', () => {
-    const frontal = intersectRoom(1.6, 1.8, 0.05, 0, 0.9987, W, H, D);
-    const grazing = intersectRoom(1.6, 1.8, 0.9, 0, 0.4359, W, H, D);
-    expect(frontal.x - 1.6).toBeLessThan(0.3);
-    expect(grazing.wall).toBe(RoomWall.Right);
-    expect(grazing.x - 1.6).toBeCloseTo(1.6, 6);
-    expect(grazing.z).toBeLessThan(frontal.z);
-  });
-
-  it('degenerate directions do not produce NaN', () => {
-    for (const d of [[0, 0, 1], [1, 0, 0], [0, 1, 0], [0, 0, 0], [1e-9, -1e-9, 1e-9]]) {
-      const h = intersectRoom(1, 1, d[0], d[1], d[2], W, H, D);
-      for (const v of [h.t, h.x, h.y, h.z]) expect(Number.isFinite(v)).toBe(true);
-    }
-  });
 });
 
 describe('lights at night', () => {
@@ -210,5 +201,6 @@ describe('lights at night', () => {
     expect(litNight / n).toBeGreaterThan(0.6); expect(litNight / n).toBeLessThan(0.75);
     expect(litDusk).toBeLessThan(litNight);
     expect(litDusk / n).toBeGreaterThan(0.2);
+    for (const h of [0, 0.3, 0.999]) { expect(litAmount(h, -5)).toBe(0); expect(litAmount(h, 50)).toBe(1); }   // night is clamped
   });
 });

@@ -28,6 +28,10 @@ const server = await startServer({
   ],
   maxPlayers: envInt('MAX_PLAYERS'),
   maxConnectionsPerIp: envInt('MAX_CONN_PER_IP'),
+  // TRUST_PROXY=<n>: n reverse proxies in front (their X-Forwarded-For / -Host are used for the per-IP cap and the
+  // origin check). ALLOWED_ORIGINS=https://a.example,https://b.example (or *) widens the WebSocket origin check.
+  trustProxy: envInt('TRUST_PROXY'),
+  allowedOrigins: (process.env.ALLOWED_ORIGINS ?? '').split(',').map((s) => s.trim()).filter(Boolean),
   weather: { enabled: !weatherOff, refreshMs: envInt('WEATHER_REFRESH_MIN') ? envInt('WEATHER_REFRESH_MIN')! * 60_000 : undefined },
   log,
 });

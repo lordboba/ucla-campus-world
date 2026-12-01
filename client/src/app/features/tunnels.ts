@@ -122,7 +122,11 @@ export async function register(ctx: AppContext): Promise<void> {
       file, quality: ctx.quality, interactions: game.interactions, buildings: campus.zone.buildings, uiRoot: game.ui.root, collectedStamps: collected,
       hooks: {
         onExit: (ev) => { leaveThrough(ev.node); },
-        onStamp: (ev) => { stampViaFacts = ev.firstTime && stampIfPossible(ctx, 'tunnel', ev.stamp.id); },
+        onStamp: (ev) => {
+          stampViaFacts = ev.firstTime && stampIfPossible(ctx, 'tunnel', ev.stamp.id);
+          // every use of a pedestal (new or not) counts for a running Steam Tunnel Survey (quests feature)
+          game.bus.emit('stamp:collected', { category: 'tunnel', id: ev.stamp.id });
+        },
         // the survey map is a modal overlay: no walking behind it, and Esc closes it instead of opening the menu
         onMapToggle: (open) => { game.blockInput('tunnel-map', open); if (open) game.input.releaseLock(); },
         // the facts feature toasts a NEW stamp itself; do not say it twice

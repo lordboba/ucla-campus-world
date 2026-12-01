@@ -86,6 +86,11 @@ export class RemotePlayers {
 
   clear(): void { for (const id of [...this.remotes.keys()]) this.remove(id); }
 
+  /** Visit every remote avatar (the quests feature hangs cosmetics - title, hat, trail - on them). No allocation. */
+  forEach(cb: (id: string, state: PlayerState, avatar: THREE.Group, visible: boolean) => void): void {
+    for (const r of this.remotes.values()) cb(r.id, r.last, r.avatar.group, r.avatar.group.visible);
+  }
+
   update(dt: number): void {
     const t = performance.now() - INTERP_DELAY_MS;
     const me = this.state, myY = me.pos[1];

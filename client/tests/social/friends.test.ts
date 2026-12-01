@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PlayerState } from '../../../shared/types.ts';
 import {
-  FAVOURITES_MAX, FAVOURITES_STORAGE_KEY, Favourites, MEET_INTERVAL_MS, MEET_LOST_MS, MeetUp, compassWord, describeWhereabouts, formatDistance,
+  FAVOURITES_MAX, FAVOURITES_STORAGE_KEY, Favourites, MEET_INTERVAL_MS, MEET_LOST_MS, MeetUp, describeWhereabouts,
   friendMarkers, labelledMarkers, normalizeName, type Viewer, type WorldLookup,
 } from '../../src/social/friends.ts';
 import type { StorageLike } from '../../src/social/appearance.ts';
@@ -22,31 +22,30 @@ class MemStorage implements StorageLike {
 }
 
 describe('whereabouts text', () => {
-  it('describes direction and distance outdoors', () => {
-    expect(describeWhereabouts(player('a', 'Alice', 85, -85), me)).toBe('Alice is 120 m north-east');
-    expect(describeWhereabouts(player('a', 'Alice', 3, 3), me)).toBe('Alice is right here');
-    expect(describeWhereabouts(player('a', 'Alice', 0, 1500), me)).toBe('Alice is 1.5 km south');
-    expect(compassWord(0, -1)).toBe('north'); expect(compassWord(1, 0)).toBe('east'); expect(compassWord(0, 1)).toBe('south'); expect(compassWord(-1, 0)).toBe('west');
-    expect(compassWord(-1, -1)).toBe('north-west');
-    expect(formatDistance(4)).toBe('right here'); expect(formatDistance(123)).toBe('125 m');
-  });
-  it('describes buildings, floors, rooms, other zones and the bus', () => {
+  it('describes direction and distance outdoors, buildings, floors, rooms, other zones and the bus', () => {
     const inside = player('a', 'Alice', 5, 5, { interior: 'way/boelter', p: [5, 8, 5] });
-    expect(describeWhereabouts(inside, me, world)).toBe('Alice is inside Boelter Hall, floor 3');
-    expect(describeWhereabouts({ ...inside, room: 'room-3400' }, me, world)).toBe('Alice is inside Boelter Hall, floor 3, Room 3400');
-    expect(describeWhereabouts(inside, me)).toBe('Alice is inside a building');
-    expect(describeWhereabouts(player('b', 'Bob', 0, 0, { zone: 'rosebowl' }), me)).toBe('Bob is at the Rose Bowl');
-    expect(describeWhereabouts(player('b', 'Bob', 0, 0, { zone: 'rosebowl', interior: 'way/x' }), me)).toBe('Bob is inside a building (the Rose Bowl)');
-    expect(describeWhereabouts(player('b', 'Bob', 0, 0, { interior: 'bus:ucla-rosebowl' }), me)).toBe('Bob is on the bus');
-    expect(describeWhereabouts(player('c', '<b>x</b>\n', 50, 0), me)).toBe('bx/b is 50 m east');
-    expect(describeWhereabouts(player('c', '', 50, 0), me)).toBe('Player is 50 m east');
+    const cases: [PlayerState, WorldLookup | undefined, string][] = [
+      [player('a', 'Alice', 85, -85), undefined, 'Alice is 120 m north-east'],
+      [player('a', 'Alice', 3, 3), undefined, 'Alice is right here'],
+      [player('a', 'Alice', 0, 1500), undefined, 'Alice is 1.5 km south'],
+      [player('a', 'Alice', -90, -90), undefined, 'Alice is 125 m north-west'],
+      [inside, world, 'Alice is inside Boelter Hall, floor 3'],
+      [{ ...inside, room: 'room-3400' }, world, 'Alice is inside Boelter Hall, floor 3, Room 3400'],
+      [inside, undefined, 'Alice is inside a building'],
+      [player('b', 'Bob', 0, 0, { zone: 'rosebowl' }), undefined, 'Bob is at the Rose Bowl'],
+      [player('b', 'Bob', 0, 0, { zone: 'rosebowl', interior: 'way/x' }), undefined, 'Bob is inside a building (the Rose Bowl)'],
+      [player('b', 'Bob', 0, 0, { interior: 'bus:ucla-rosebowl' }), undefined, 'Bob is on the bus'],
+      [player('c', '<b>x</b>\n', 50, 0), undefined, 'bx/b is 50 m east'],
+      [player('c', '', 50, 0), undefined, 'Player is 50 m east'],
+    ];
+    for (const [p, w, text] of cases) expect(describeWhereabouts(p, me, w)).toBe(text);
   });
 });
 
 describe('friend markers', () => {
-  const players = [player('me', 'Me', 0, 0), player('a', 'Alice', 100, 0), player('b', 'Bob', 10, 0), player('c', 'Cy', 0, 0, { zone: 'rosebowl' }),
-    player('d', 'Dee', 1, 1, { interior: 'way/boelter', p: [1, 8, 1] })];
-  it('skips the viewer, sorts favourites then distance, and puts indoor players at the entrance', () => {
+  it('skips the viewer, sorts favourites then distance, puts indoor players at the entrance and labels only nearby players and favourites', () => {
+    const players = [player('me', 'Me', 0, 0), player('a', 'Alice', 100, 0), player('b', 'Bob', 10, 0), player('c', 'Cy', 0, 0, { zone: 'rosebowl' }),
+      player('d', 'Dee', 1, 1, { interior: 'way/boelter', p: [1, 8, 1] })];
     const m = friendMarkers(players, me, (n) => n === 'Alice', world);
     expect(m.map((x) => x.id)).toEqual(['a', 'b', 'd', 'c']);
     expect(m.map((x) => x.rank)).toEqual([0, 1, 2, 3]);
@@ -56,9 +55,6 @@ describe('friend markers', () => {
     expect(dee.indoors).toBe(true); expect(dee.detail).toBe('Dee is inside Boelter Hall, floor 3');
     const cy = m.find((x) => x.id === 'c')!;
     expect(cy.sameZone).toBe(false); expect(cy.distance).toBe(Infinity);
-  });
-  it('labels only nearby players and favourites, up to a maximum, never other zones', () => {
-    const m = friendMarkers(players, me, (n) => n === 'Alice', world);
     expect(labelledMarkers(m, 50, 5).map((x) => x.id)).toEqual(['a', 'b']);
     expect(labelledMarkers(m, 1000, 5).map((x) => x.id)).toEqual(['a', 'b', 'd']);
     expect(labelledMarkers(m, 1000, 1).map((x) => x.id)).toEqual(['a']);
@@ -66,7 +62,7 @@ describe('friend markers', () => {
 });
 
 describe('meet-up waypoint', () => {
-  it('follows the target at 1 Hz and only when they moved', () => {
+  it('follows the target at 1 Hz, only when they moved, ignores a backwards clock and arrives when close', () => {
     const meet = new MeetUp();
     const alice = player('a', 'Alice', 100, 0);
     const players = new Map([['a', alice]]);
@@ -76,6 +72,7 @@ describe('meet-up waypoint', () => {
     expect(u).toEqual({ status: 'following', waypoint: { x: 100, z: 0, zone: 'ucla', label: 'Alice' }, text: 'Alice is 100 m east' });
     alice.p = [120, 0, 0];
     expect(meet.update(500, players, me)).toEqual({ status: 'following' });                    // too soon
+    expect(meet.update(-99_999, players, me).waypoint).toBeUndefined();                        // backwards clock: no burst of updates
     u = meet.update(MEET_INTERVAL_MS, players, me);
     expect(u.waypoint).toMatchObject({ x: 120, z: 0 });
     expect(u.text).toBeUndefined();                                                            // no toast for a plain move
@@ -85,6 +82,9 @@ describe('meet-up waypoint', () => {
     let emitted = 0;
     for (let t = 4000; t < 14_000; t += 16) { alice.p = [alice.p[0] + 0.05, 0, 0]; if (meet.update(t, players, me).waypoint) emitted++; }
     expect(emitted).toBeGreaterThanOrEqual(9); expect(emitted).toBeLessThanOrEqual(10);        // ~1 Hz, not per frame
+    const near = player('n', 'Ned', 3, 0);
+    meet.start(near, 0);
+    expect(meet.update(0, new Map([['n', near]]), me).status).toBe('arrived');
   });
   it('points at the building entrance with the floor when the target goes indoors, and announces it', () => {
     const meet = new MeetUp();
@@ -104,7 +104,7 @@ describe('meet-up waypoint', () => {
     expect(meet.update(3000, lookup, inside, world)).toEqual({ status: 'arrived', waypoint: null, text: 'You met up with Alice' });
     expect(meet.active).toBe(false);
   });
-  it('handles another zone, different storeys, disconnects and stop()', () => {
+  it('handles another zone, different storeys, disconnects, a target that never existed and stop()', () => {
     const meet = new MeetUp();
     const bob = player('b', 'Bob', 1, 1, { zone: 'rosebowl' });
     const players = new Map([['b', bob]]);
@@ -119,12 +119,10 @@ describe('meet-up waypoint', () => {
     expect(meet.stop()).toEqual({ status: 'idle' });
     meet.start(bob, 0);
     expect(meet.stop()).toEqual({ status: 'idle', waypoint: null });
-  });
-  it('arrives when close in the same space', () => {
-    const meet = new MeetUp();
-    const a = player('a', 'Alice', 3, 0);
-    meet.start(a, 0);
-    expect(meet.update(0, new Map([['a', a]]), me).status).toBe('arrived');
+    meet.start({ id: 'ghost', name: '' }, 10_000);
+    expect(meet.targetName).toBe('Player');
+    expect(meet.update(5_000, new Map(), me).status).toBe('following');                       // clock went backwards: keep waiting
+    expect(meet.update(10_000 + MEET_LOST_MS, new Map(), me)).toMatchObject({ status: 'lost', waypoint: null });
   });
 });
 
@@ -147,7 +145,9 @@ describe('favourites', () => {
     for (let i = 0; i < FAVOURITES_MAX + 10; i++) f.add(`p${i}`);
     expect(f.size).toBe(FAVOURITES_MAX);
     const s = new MemStorage();
-    for (const raw of ['{', '{"v":2,"names":["x"]}', '{"v":1,"names":"x"}', '{"v":1,"names":[1,null,"Ok","ok"]}']) { s.setItem(FAVOURITES_STORAGE_KEY, raw); expect(new Favourites(s).size).toBe(raw.includes('Ok') ? 1 : 0); }
+    for (const raw of ['{', '{"v":2,"names":["x"]}', '{"v":1,"names":"x"}']) { s.setItem(FAVOURITES_STORAGE_KEY, raw); expect(new Favourites(s).size, raw).toBe(0); }
+    s.setItem(FAVOURITES_STORAGE_KEY, '{"v":1,"names":[1,null,"  ","<b>",{"x":1},"Al"]}');
+    expect(new Favourites(s).list()).toEqual(['Al', 'b']);
     const throwing: StorageLike = { getItem() { throw new Error('x'); }, setItem() { throw new Error('y'); } };
     const t = new Favourites(throwing);
     expect(t.add('Zed')).toBe(true); expect(t.has('zed')).toBe(true);

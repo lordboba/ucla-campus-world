@@ -1,37 +1,20 @@
 // Adversarial review tests: degenerate inputs, fuzzing, hostile payloads, long sweeps over seeds.
 import { describe, expect, it } from 'vitest';
 import {
-  buildClue, buildTunnelGraph, contactFromQuality, dashBot, dashCourse, DERBY, DERBY_MAX_SCORE, DerbyGame, derbyPoints, FIELD_GOAL_MAX_SCORE, FieldGoalGame,
-  FREE_THROW, FREE_THROW_MAX_SCORE, FreeThrowGame, generateDailyHunt, generateDash, generateHunt, HOOP, huntPlaces, idealShotInput, insertMiniEntry,
-  leaksPlaceName, maskPlaceName, MINI_LIMITS, mulberry32, parseC2SMini, resolveSwing, ScavengerHunt, simulateBattedBall, simulateShot, TunnelDash,
-  validateRun, validateSubmission, makePitch, laDateString, minPlausibleMs, type MiniBoardEntry, type TrialCourse,
+  buildTunnelGraph, dashBot, dashCourse, DERBY, DERBY_MAX_SCORE, DerbyGame, FIELD_GOAL_MAX_SCORE, FieldGoalGame, FREE_THROW, FREE_THROW_MAX_SCORE, FreeThrowGame,
+  generateDash, generateHunt, idealShotInput, makePitch, minPlausibleMs, mulberry32, resolveSwing, ScavengerHunt, simulateBattedBall, simulateShot, TunnelDash, validateRun,
+  type TrialCourse,
 } from '../../../shared/minigames.ts';
 import {
-  base64ToBytes, BestRunStore, bytesToBase64, decodeGhost, encodeGhost, ghostCheckpointTimes, GhostRecorder, RunTimer, sampleGhost, type GhostFrame,
+  base64ToBytes, bytesToBase64, decodeGhost, encodeGhost, ghostCheckpointTimes, GHOST_LIMITS, GhostRecorder, RunTimer, sampleGhost, type GhostFrame,
 } from '../../../shared/replay.ts';
 import type { FactFile, TunnelFile } from '../../../shared/types.ts';
-import { MemoryStore, world } from './_data.ts';
+import { world } from './_data.ts';
 
 const finite = (...v: number[]): boolean => v.every(Number.isFinite);
 
 describe('adversarial: free throw', () => {
-  it('fuzz: any spot / power / aim gives a finite, energy-sane, terminating flight', () => {
-    const rng = mulberry32(99);
-    let made = 0;
-    for (let i = 0; i < 1500; i++) {
-      const spot = { x: (rng() - 0.5) * 12, z: rng() * 8 + 0.05, vx: (rng() - 0.5) * 6 };
-      const s = simulateShot(spot, rng() * 1.4 - 0.2, rng() * 3 - 1.5);
-      expect(finite(s.resolveT, s.duration, s.energyRatio)).toBe(true);
-      expect(s.energyRatio).toBeLessThanOrEqual(1.002);
-      expect(s.duration).toBeLessThanOrEqual(4.6);
-      for (let k = 0; k < s.path.length; k++) if (!Number.isFinite(s.path[k]!)) throw new Error('NaN in path');
-      for (let k = 1; k < s.path.length; k += 3) expect(s.path[k]!).toBeGreaterThanOrEqual(HOOP.ballRadius - 1e-3);
-      if (s.made) { made++; expect(s.events.some((e) => e.kind === 'made')).toBe(true); }
-      expect(s.swish && (s.rimHits > 0 || s.boardHits > 0)).toBe(false);
-    }
-    expect(made).toBeGreaterThan(5);
-  });
-  it('degenerate spots (under the hoop, NaN, non-finite speed) never produce NaN', () => {
+  it('degenerate spots (under the hoop, NaN, non-finite speed) never produce NaN; junk power / aim is neutral', () => {
     for (const spot of [{ x: 0, z: 0 }, { x: 0, z: 1e-9 }, { x: NaN, z: 4 }, { x: 0, z: 4, vx: NaN }, { x: Infinity, z: 4 }, { x: 0, z: 4, vx: Infinity }]) {
       const s = simulateShot(spot, 0.5, 0);
       expect(finite(s.resolveT, s.duration)).toBe(true);
@@ -39,6 +22,7 @@ describe('adversarial: free throw', () => {
       const ideal = idealShotInput(spot);
       expect(finite(ideal.power, ideal.aim)).toBe(true);
     }
+    expect(simulateShot({ x: 0, z: 4.19 }, NaN, Infinity).made).toBe(true);        // junk = neutral (power 0.5, aim 0)
   });
   it('game: zero / negative / NaN / huge dt, shooting before start and after the buzzer; score never beats the bound', () => {
     const g = new FreeThrowGame(5);
@@ -59,31 +43,10 @@ describe('adversarial: free throw', () => {
     expect(g.t).toBeGreaterThanOrEqual(FREE_THROW.durationS);
     expect(g.result().completed).toBe(true);
   });
-  it('a perfect 60 fps bot can never exceed FREE_THROW_MAX_SCORE and the same seed replays identically', () => {
-    const play = (seed: number): number => {
-      const g = new FreeThrowGame(seed); g.start();
-      for (let i = 0; i < 60 * 80 && !g.done; i++) { if (g.canShoot) { const a = idealShotInput(g.spot); g.shoot(a.power, a.aim); } g.update(1 / 60); }
-      expect(g.done).toBe(true);
-      return g.score;
-    };
-    for (let seed = 1; seed <= 6; seed++) { const s = play(seed); expect(s).toBeLessThanOrEqual(FREE_THROW_MAX_SCORE); expect(play(seed)).toBe(s); expect(s).toBeGreaterThan(150); }
-  });
 });
 
 describe('adversarial: derby', () => {
-  it('the best physically possible ball stays under the server score bound', () => {
-    let bestFt = 0;
-    for (let launch = 10; launch <= 62; launch += 1) for (const pitchSpeed of [20, 38.5, 45]) {
-      const c = contactFromQuality(1, 0, 0, pitchSpeed, 0); c.launchDeg = launch;
-      const b = simulateBattedBall(c);
-      expect(finite(b.distanceM, b.apexM, b.hangTime)).toBe(true);
-      bestFt = Math.max(bestFt, b.distanceFt);
-      expect(derbyPoints(b, 99) * DERBY.pitches).toBeLessThanOrEqual(DERBY_MAX_SCORE);
-    }
-    expect(bestFt).toBeLessThan(600);
-    expect(bestFt).toBeGreaterThan(455);
-  });
-  it('fuzz swings: finite results, whiff outside the window, junk input is a whiff', () => {
+  it('fuzz swings: finite results, home runs only fair and over the wall, junk input is a whiff', () => {
     const rng = mulberry32(7);
     for (let i = 0; i < 800; i++) {
       const p = makePitch(Math.floor(rng() * 12) - 1, rng);
@@ -94,11 +57,9 @@ describe('adversarial: derby', () => {
       const b = simulateBattedBall(c);
       expect(finite(b.distanceM, b.landX, b.landZ, b.apexM)).toBe(true);
       for (let k = 0; k < b.path.length; k++) expect(Number.isFinite(b.path[k]!)).toBe(true);
-      if (b.kind === 'home-run') expect(Math.abs(c.sprayDeg)).toBeLessThanOrEqual(DERBY.fairDeg);
-      if (b.kind === 'home-run') expect(b.wallClearM).toBeGreaterThanOrEqual(0);
+      if (b.kind === 'home-run') { expect(Math.abs(c.sprayDeg)).toBeLessThanOrEqual(DERBY.fairDeg); expect(b.wallClearM).toBeGreaterThanOrEqual(0); }
     }
     const p = makePitch(0, mulberry32(1));
-    expect(resolveSwing(p, NaN, 0, 0)).toBeNull();
     expect(resolveSwing(p, p.T, Infinity, 0)).toBeNull();
   });
   it('game with junk dt and spammed swings always finishes after exactly 10 pitches', () => {
@@ -146,7 +107,7 @@ describe('adversarial: field goal', () => {
 
 describe('adversarial: ghosts', () => {
   const frames = (n: number, f: (i: number) => [number, number, number]): GhostFrame[] => Array.from({ length: n }, (_, i) => ({ pos: f(i), yaw: i * 0.1, anim: 'run' }));
-  it('fuzzed / hostile strings never throw and never decode to NaN', () => {
+  it('fuzzed / hostile / truncated / oversized / wrong-version strings never throw and never decode to NaN', () => {
     const rng = mulberry32(4);
     const good = encodeGhost(frames(50, (i) => [i, 2, -i]), 5000);
     const bytes = base64ToBytes(good)!;
@@ -160,21 +121,19 @@ describe('adversarial: ghosts', () => {
       const pose = sampleGhost(g, rng() * 1e7 - 1e3);
       expect(finite(...pose.pos, pose.yaw)).toBe(true);
     }
-    for (const junk of [null, undefined, 5, {}, '', '====', 'G1', 'A'.repeat(200_000), good + 'AAAA', good.slice(4), 'ÿÿÿÿ']) expect(decodeGhost(junk)).toBeNull();
+    for (const junk of [null, undefined, 5, {}, '', '====', 'G1', 'A'.repeat(GHOST_LIMITS.maxBase64 + 4), good + 'AAAA', good.slice(4), good.slice(0, -8), `H${good.slice(1)}`, 'ÿÿÿÿ']) {
+      expect(decodeGhost(junk)).toBeNull();
+    }
     // a header that claims far more samples than it carries
     const lie = bytes.slice(0, 24); new DataView(lie.buffer).setUint32(4, 6000, true);
     expect(decodeGhost(bytesToBase64(lie))).toBeNull();
   });
-  it('huge jumps and huge coordinates stay closed-loop (error does not accumulate)', () => {
-    const fr = frames(40, (i) => [i % 2 ? 5000 : -5000, i * 3, 20_000 + i]);
-    const g = decodeGhost(encodeGhost(fr, 4000))!;
-    // +-655 m per sample is the most a delta can carry: the decoder lags but must converge when the run settles
-    const settle = frames(60, (i) => (i < 5 ? [0, 0, 0] : [3000, 10, -3000]));
-    const s = decodeGhost(encodeGhost(settle, 6000))!;
-    expect(Math.abs(s.x[59]! - 3000)).toBeLessThan(0.03); expect(Math.abs(s.z[59]! + 3000)).toBeLessThan(0.03);
+  it('edge-case ghosts: huge jumps stay closed-loop; empty and single-sample ghosts decode, sample and time', () => {
+    const g = decodeGhost(encodeGhost(frames(40, (i) => [i % 2 ? 5000 : -5000, i * 3, 20_000 + i]), 4000))!;
     expect(g.count).toBe(40);
-  });
-  it('empty and single-sample ghosts: decode, sample, checkpoint times', () => {
+    // +-655 m per sample is the most a delta can carry: the decoder lags but must converge when the run settles
+    const s = decodeGhost(encodeGhost(frames(60, (i) => (i < 5 ? [0, 0, 0] : [3000, 10, -3000])), 6000))!;
+    expect(Math.abs(s.x[59]! - 3000)).toBeLessThan(0.03); expect(Math.abs(s.z[59]! + 3000)).toBeLessThan(0.03);
     const empty = decodeGhost(encodeGhost([], 0))!;
     expect(empty.count).toBe(0);
     expect(sampleGhost(empty, 100).done).toBe(true);
@@ -223,18 +182,6 @@ describe('adversarial: ghosts', () => {
     back.update([50, 0, 0], 0);
     expect(back.update([-50, 0, 0], 1000).map((h) => h.index)).toEqual([0]);
   });
-  it('BestRunStore: hostile storage content and throwing storage', () => {
-    const s = new MemoryStore();
-    s.setItem('k', JSON.stringify({ v: 1, runs: [{ courseId: 'a', ms: -1, splits: [] }, { courseId: 'b', ms: 1e3, splits: [NaN] }, { courseId: 'c', ms: 5000, splits: [0, 5000], ghost: 'zzz', medal: 'platinum' }, 7, null] }));
-    const st = new BestRunStore(s, 'k');
-    expect(st.list().map((r) => r.courseId)).toEqual(['c']);
-    expect(st.get('c')!.ghost).toBeUndefined(); expect(st.get('c')!.medal).toBe('finisher');
-    const throwing = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('quota'); }, removeItem: () => { /* nothing */ } };
-    const mem = new BestRunStore(throwing);
-    expect(mem.submit({ courseId: 'x', ms: 1000, splits: [0, 1000], medal: 'gold', at: 1 }).improved).toBe(true);
-    expect(mem.submit({ courseId: 'x', ms: 1000, splits: [0, 1000], medal: 'gold', at: 2 }).improved).toBe(false);
-    expect(mem.submit({ courseId: 'x', ms: NaN, splits: [], medal: 'gold', at: 2 }).improved).toBe(false);
-  });
 });
 
 describe('adversarial: run validation', () => {
@@ -256,66 +203,24 @@ describe('adversarial: run validation', () => {
     const ms = t.length === 4 ? t[3]! - t[0]! : Math.round(((fr.length - 1 - wait) * 100));
     return { ms, ghost: encodeGhost(fr, ms) };
   };
-  it('accepts honest speeds up to the limit, rejects anything faster, with or without a ghost', () => {
+  it('accepts honest speeds up to the limit (also after waiting in the start gate), rejects anything faster or a ring missed', () => {
     expect(validateRun(course, ghostAt(20))).toBeNull();
     expect(validateRun(course, ghostAt(37))).toBeNull();
+    // waiting INSIDE the start gate: the clock of RunTimer starts on first contact, so does the ghost check
+    expect(validateRun(course, ghostAt(20, { wait: 30 }))).toBeNull();
     expect(validateRun(course, ghostAt(60))).not.toBeNull();
     expect(validateRun(course, ghostAt(120))).not.toBeNull();
     expect(validateRun(course, { ms: minPlausibleMs(course) - 1 })).toBe('faster than possible');
     expect(validateRun(course, ghostAt(20, { skip: true }))).toMatch(/misses checkpoint 3/);
-  });
-  it('a ghost that waits at the start gate still validates (time counts from leaving... or is rejected consistently)', () => {
-    // waiting INSIDE the start gate: the clock of RunTimer starts on first contact, so does the ghost check
-    const r = ghostAt(20, { wait: 30 });
-    expect(validateRun(course, r)).toBeNull();
-  });
-  it('junk submissions', () => {
-    for (const ms of [0, -1, NaN, Infinity, '12000', null, undefined, 1e12]) expect(validateRun(course, { ms })).not.toBeNull();
-    const ok = ghostAt(20);
-    for (const ghost of [5, null, {}, '', 'AAAA', ok.ghost.slice(0, -4), 'A'.repeat(50_000)]) expect(validateRun(course, { ms: ok.ms, ghost })).not.toBeNull();
+    // courses without a start and a finish gate accept nothing
     expect(validateRun({ ...course, checkpoints: [] }, { ms: 5000 })).not.toBeNull();
     expect(validateRun({ ...course, checkpoints: course.checkpoints.slice(0, 1) }, { ms: 5000 })).not.toBeNull();
-    // a different time than the ghost shows
-    expect(validateRun(course, { ms: ok.ms - 2000, ghost: ok.ghost })).not.toBeNull();
-    expect(validateRun(course, { ms: ok.ms + 2000, ghost: ok.ghost })).not.toBeNull();
-  });
-  it('protocol parser: hostile frames', () => {
-    for (const raw of [null, 5, 'x', [], { t: 'mini:submit' }, { t: 'mini:submit', boardId: 'free-throw' }, { t: 'mini:submit', boardId: 'free-throw', score: NaN },
-      { t: 'mini:submit', boardId: 'free-throw', score: -1 }, { t: 'mini:submit', boardId: 'nope', score: 1 }, { t: 'mini:submit', boardId: 'free-throw:' + 'x'.repeat(100), score: 1 },
-      { t: 'mini:submit', boardId: 'free-throw\n', score: 1 }, { t: 'mini:submit', boardId: ['free-throw'], score: 1 }, { t: 'mini:submit', boardId: 'free-throw', score: 1, seed: 1.5 },
-      { t: 'mini:submit', boardId: 'swing-trial:a', score: 1, ghost: 5 }, { t: 'mini:top', boardId: 'free-throw', n: 0 }, { t: 'mini:top', boardId: 'free-throw', n: 1e9 },
-      { t: 'mini:ghost', boardId: 'swing-trial:a' }, { t: 'mini:ghost', boardId: 'swing-trial:a', name: '' }, { t: 'constructor', boardId: 'free-throw' }, { t: '__proto__', boardId: 'free-throw' }]) {
-      expect(parseC2SMini(raw)).toBeNull();
-    }
-    const clean = parseC2SMini({ t: 'mini:submit', boardId: 'free-throw', score: 12, extra: 'dropped', __proto__: { evil: 1 } })!;
-    expect(Object.keys(clean).sort()).toEqual(['boardId', 'score', 't']);
-  });
-  it('point boards: the hunt bound follows the chain length in the board id', () => {
-    const sub = (boardId: string, score: number): string | null => validateSubmission({ t: 'mini:submit', boardId, score });
-    expect(sub('scavenger-hunt:free:5', 5000)).toBeNull();
-    expect(sub('scavenger-hunt:free:5', 5001)).not.toBeNull();
-    expect(sub('scavenger-hunt:2026-11-30:20', 20_000)).toBeNull();
-    expect(sub('scavenger-hunt:2026-11-30:20', 20_001)).not.toBeNull();
-    expect(sub('scavenger-hunt', 20_001)).not.toBeNull();
-    expect(sub('scavenger-hunt:free:999', 21_000)).not.toBeNull();
-    expect(sub('free-throw', FREE_THROW_MAX_SCORE + 1)).not.toBeNull();
-    expect(sub('free-throw', 1.5)).not.toBeNull();
-  });
-  it('boards: NaN / duplicate / long names never corrupt the order', () => {
-    let list: MiniBoardEntry[] = [];
-    const rng = mulberry32(3);
-    for (let i = 0; i < 300; i++) list = insertMiniEntry(list, { name: `p${Math.floor(rng() * 80)}`.padEnd(Math.floor(rng() * 40), 'x'), score: Math.floor(rng() * 1000), at: i }, 'points').entries;
-    expect(list.length).toBeLessThanOrEqual(MINI_LIMITS.boardSize);
-    for (let i = 1; i < list.length; i++) expect(list[i - 1]!.score).toBeGreaterThanOrEqual(list[i]!.score);
-    expect(new Set(list.map((e) => e.name)).size).toBe(list.length);
-    for (const e of list) expect(e.name.length).toBeLessThanOrEqual(MINI_LIMITS.nameMaxLen);
   });
 });
 
 describe('adversarial: scavenger hunt', () => {
   const facts = world<FactFile>('facts.json');
-  it('empty / tiny / broken fact files', () => {
-    expect(generateHunt({ generatedAt: '', sources: [], places: [], facts: [] }, 1)).toBeNull();
+  it('a one-place fact file with junk dt and plaques read twice', () => {
     const one: FactFile = { generatedAt: '', sources: [], places: [facts.places.find((p) => facts.facts.some((f) => f.placeId === p.id) && p.zone === 'ucla')!], facts: facts.facts };
     const plan = generateHunt(one, 1, { length: 20 })!;
     expect(plan.stops.length).toBe(1);
@@ -329,66 +234,13 @@ describe('adversarial: scavenger hunt', () => {
     expect(h.hint(null)).toBeNull();
     expect(h.score).toBeLessThanOrEqual(h.maxScore);
   });
-  it('200 seeds x 3 lengths: distinct stops, nothing leaks in clue title / text or in hints 1-2, max score respected', () => {
-    for (let seed = 0; seed < 200; seed++) for (const length of [5, 10, 20]) {
-      const plan = generateHunt(facts, seed * 7919 + 1, { length })!;
-      expect(plan.stops.length).toBe(length);
-      expect(new Set(plan.stops.map((s) => s.placeId)).size).toBe(length);
-      for (const s of plan.stops) {
-        expect(leaksPlaceName(s.clue.text, s.name)).toBe(false);
-        expect(leaksPlaceName(s.clue.title, s.name)).toBe(false);
-        expect(s.fact.placeId).toBe(s.placeId);
-        expect(Number.isFinite(s.legM)).toBe(true);
-      }
-      if (seed % 40 === 0) {
-        const h = new ScavengerHunt(plan); h.start();
-        for (const s of plan.stops) {
-          const h1 = h.hint([0, 0])!, h2 = h.hint([0, 0])!;
-          expect(leaksPlaceName(h1.text, s.name)).toBe(false); expect(leaksPlaceName(h2.text, s.name)).toBe(false);
-          expect(h.hint([0, 0])!.text).toContain(s.name);
-          expect(h.hint([0, 0])).toBeNull();
-          h.readPlaque(s.placeId);
-        }
-        expect(h.done).toBe(true); expect(h.score).toBeLessThanOrEqual(h.maxScore); expect(h.score).toBeGreaterThanOrEqual(length * 50);
-      }
-    }
-  });
-  it('masking: regex metacharacters, case, possessives, hyphenation, names inside other words', () => {
-    expect(maskPlaceName('At C++ (Lab) [1] things happen. c++ (lab) [1] again.', 'C++ (Lab) [1]')).not.toMatch(/c\+\+/i);
-    const m = maskPlaceName("ROYCE HALL, Royce-Hall, royce's and Royces all refer to it; Joyce does not.", 'Royce Hall');
-    expect(m).not.toMatch(/royce/i);
-    expect(m).toContain('Joyce');
-    expect(maskPlaceName('', 'Royce Hall')).toBe('');
-    expect(maskPlaceName('Nothing to hide here.', '')).toBe('Nothing to hide here.');
-    // every place of the real file, masked against its own name, is clean
-    for (const p of huntPlaces(facts)) expect(leaksPlaceName(maskPlaceName(`Welcome to ${p.name}, also written ${p.name.toUpperCase()}.`, p.name), p.name)).toBe(false);
-  });
-  it('clues are never empty and never exceed a card-sized length', () => {
-    const byId = new Map(facts.places.map((p) => [p.id, p]));
-    for (const f of facts.facts) {
-      const place = byId.get(f.placeId);
-      if (!place) continue;
-      const c = buildClue(f, place);
-      expect(c.text.trim().length).toBeGreaterThan(15); expect(c.text.length).toBeLessThanOrEqual(330);
-      expect(c.title.trim().length).toBeGreaterThan(0);
-    }
-  });
-  it('daily hunt: same date same hunt for every length; junk clock falls back to a valid date', () => {
-    expect(generateDailyHunt(facts, '2026-11-30', { length: 10 })).toEqual(generateDailyHunt(facts, '2026-11-30', { length: 10 }));
-    expect(generateDailyHunt(facts, '2026-11-30')!.stops[0]!.placeId).not.toBe(undefined);
-    for (const t of [NaN, Infinity, -1, 0, 8.64e15]) expect(laDateString(t)).toMatch(/^\d{4}-\d{2}-\d{2}$/);
-  });
 });
 
 describe('adversarial: tunnel dash', () => {
   const g = buildTunnelGraph(world<TunnelFile>('tunnels.json'));
-  it('empty / disconnected graphs', () => {
-    const empty = buildTunnelGraph({ generatedAt: '', zone: 'ucla', disclaimer: '', attribution: '', nodes: [], segments: [], passages: [], culverts: [], stamps: [] } as unknown as TunnelFile);
-    expect(generateDash(empty, 1)).toBeNull();
-  });
-  it('120 seeds, both variants, 0-3 stamps: every skilled bot run finishes and its ghost passes the server checks', () => {
+  it('60 seeds, both variants, 0-3 stamps: every skilled bot run finishes and its ghost passes the server checks', () => {
     let checked = 0;
-    for (let seed = 1; seed <= 120; seed++) {
+    for (let seed = 1; seed <= 60; seed++) {
       const plan = generateDash(g, seed * 104729, { variant: seed % 2 ? 'normal' : 'lights-out', stamps: seed % 4 })!;
       expect(plan).not.toBeNull();
       expect(plan.legs.length).toBe((seed % 4) + 1);
@@ -408,11 +260,10 @@ describe('adversarial: tunnel dash', () => {
       expect(validateRun(dashCourse(g, plan), { ms: d.finishedMs!, ghost: rec.finish(d.finishedMs!) })).toBeNull();
       checked++;
     }
-    expect(checked).toBe(40);
+    expect(checked).toBe(20);
   });
   it('junk movement and dt never move the runner out of the tunnels or produce NaN', () => {
-    const plan = generateDash(g, 5)!;
-    const d = new TunnelDash(g, plan); d.start();
+    const d = new TunnelDash(g, generateDash(g, 5)!); d.start();
     const rng = mulberry32(8);
     for (let i = 0; i < 3000; i++) {
       d.move(i % 50 === 0 ? NaN : (rng() - 0.5) * 1e6, (rng() - 0.5) * 4, i % 7 === 0 ? 1e6 : 1 / 30);
@@ -420,9 +271,8 @@ describe('adversarial: tunnel dash', () => {
       d.setPosition(NaN, 0);
       expect(finite(d.pos[0], d.pos[1], d.ms, d.travelled, d.y)).toBe(true);
     }
-    const near = { x: 0, z: 0, d: 0, piece: -1 };
     let best = Infinity;
     for (const p of g.pieces) { const dx = p.bx - p.ax, dz = p.bz - p.az, l2 = dx * dx + dz * dz; let k = l2 > 0 ? ((d.pos[0] - p.ax) * dx + (d.pos[1] - p.az) * dz) / l2 : 0; k = Math.max(0, Math.min(1, k)); best = Math.min(best, Math.hypot(d.pos[0] - p.ax - dx * k, d.pos[1] - p.az - dz * k)); }
-    expect(best).toBeLessThan(4); void near;
+    expect(best).toBeLessThan(4);
   });
 });

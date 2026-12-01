@@ -66,7 +66,13 @@ export function questDataFromFiles(files: {
 }
 
 // ---------------- geometry ----------------
-export const WALK_SPEED = 1.4; // m/s, an unhurried real-world walking pace
+/**
+ * m/s the quest clocks are budgeted for: the AVATAR's walking speed (client/src/player/controller.ts walks at 5 and
+ * runs at 10.5 m/s). A real-world 1.4 m/s here gave 40-minute delivery clocks that could not be missed; with the
+ * avatar's pace and the default generosity (2.2x the straight line, which also pays for corners, stairs and
+ * finding the room) a timed leg is comfortable at a walk and tight only if you dawdle.
+ */
+export const WALK_SPEED = 5;
 
 export function distXZ(a: XZ, b: XZ): number { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
 export function inBounds(zone: ZoneSummary, pos: XZ): boolean {

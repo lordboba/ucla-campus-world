@@ -38,6 +38,9 @@ const ready = game.ready.then(async () => {
   gameplay = registerGameplay(game, campus, { interiors, rush: { roundMs: num('round'), intermissionMs: num('inter') } });
   // feature modules (terrain, sky, landmarks, traversal, dorms, tunnels, facts, quests ...): see app/index.ts
   app = createContext(game, campus, interiors, gameplay);
+  // base slices other features look up lazily (quests: real bus rides, Rose Bowl seat sections)
+  app.services.set('travel', travel);
+  app.services.set('rosebowl', roseBowl);
   await registerFeatures(app);
   Object.assign(api, app.testApi);
 });

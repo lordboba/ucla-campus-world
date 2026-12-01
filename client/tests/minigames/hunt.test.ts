@@ -24,9 +24,8 @@ function leaks(text: string, name: string): string | null {
 }
 
 describe('clue building over the REAL facts.json', () => {
-  it('has the expected data', () => { expect(facts.facts.length).toBeGreaterThan(200); expect(facts.places.length).toBeGreaterThan(100); });
-
-  it('never leaks the place name (or any identifying word of it) in any clue of any fact', () => {
+  it('never leaks the place name (or any identifying word of it) in any clue of any fact; clues are card-sized', () => {
+    expect(facts.facts.length).toBeGreaterThan(200);
     let fallbacks = 0;
     for (const f of facts.facts) {
       const p = placeOf.get(f.placeId)!;
@@ -35,7 +34,8 @@ describe('clue building over the REAL facts.json', () => {
       expect(leaks(shown, p.name), `fact ${f.id} @ ${p.name}: "${shown}"`).toBeNull();
       expect(leaksPlaceName(shown, p.name)).toBe(false);
       if (c.fallback) fallbacks++;
-      expect(c.text.length).toBeGreaterThan(20);
+      expect(c.text.length).toBeGreaterThan(20); expect(c.text.length).toBeLessThanOrEqual(330);
+      expect(c.title.trim().length).toBeGreaterThan(0);
     }
     expect(fallbacks).toBeLessThan(facts.facts.length * 0.1);       // almost every fact yields a real riddle
   });
@@ -53,10 +53,6 @@ describe('clue building over the REAL facts.json', () => {
     }
   });
 
-  it('is deterministic', () => {
-    for (const f of facts.facts.slice(0, 60)) expect(buildClue(f, placeOf.get(f.placeId)!)).toEqual(buildClue(f, placeOf.get(f.placeId)!));
-  });
-
   it('masking details', () => {
     expect(maskPlaceName('Royce Hall opened in 1929. Josiah Royce never saw it.', 'Royce Hall')).toBe(`This place opened in 1929. Josiah ${CLUE_MASK} never saw it.`);
     expect(maskPlaceName("The Bruin Bear's nose is rubbed for luck; the bear weighs two tons.", 'Bruin Bear')).toBe(`This place's nose is rubbed for luck; the ${CLUE_MASK} weighs two tons.`);
@@ -69,6 +65,13 @@ describe('clue building over the REAL facts.json', () => {
     const fake: Fact = { id: 'x', placeId: 'p', title: 'Royce Royce', text: 'Royce Hall. Royce.', sourceUrl: 'https://example.org', category: 'history', verifiedAt: '2026-01-01' };
     const place: FactPlace = { id: 'p', name: 'Royce Hall', zone: 'ucla', pos: [600, -800] };
     expect(buildClue(fake, place)).toMatchObject({ fallback: true, title: 'Mystery spot', text: 'Look for a place with a story from the past in the north-east of campus.' });
+    // regex metacharacters, case, possessives, hyphenation, names inside other words, empty input
+    expect(maskPlaceName('At C++ (Lab) [1] things happen. c++ (lab) [1] again.', 'C++ (Lab) [1]')).not.toMatch(/c\+\+/i);
+    const m = maskPlaceName("ROYCE HALL, Royce-Hall, royce's and Royces all refer to it; Joyce does not.", 'Royce Hall');
+    expect(m).not.toMatch(/royce/i); expect(m).toContain('Joyce');
+    expect(maskPlaceName('', 'Royce Hall')).toBe('');
+    expect(maskPlaceName('Nothing to hide here.', '')).toBe('Nothing to hide here.');
+    for (const p of huntPlaces(facts)) expect(leaksPlaceName(maskPlaceName(`Welcome to ${p.name}, also written ${p.name.toUpperCase()}.`, p.name), p.name)).toBe(false);
   });
 
   it('area and compass words', () => {
@@ -96,6 +99,15 @@ describe('hunt generation', () => {
         expect(leaks(`${s.clue.title} ${s.clue.text}`, s.name)).toBeNull();
       }
       expect(generateHunt(facts, seed, { length })).toEqual(h);
+      if (seed > 2) continue;
+      // hints 1-2 never leak the name, hint 3 names it, there is no 4th; the score stays within its bounds
+      const play = new ScavengerHunt(h); play.start();
+      for (const s of h.stops) {
+        expect(leaksPlaceName(play.hint([0, 0])!.text, s.name)).toBe(false); expect(leaksPlaceName(play.hint([0, 0])!.text, s.name)).toBe(false);
+        expect(play.hint([0, 0])!.text).toContain(s.name); expect(play.hint([0, 0])).toBeNull();
+        play.readPlaque(s.placeId);
+      }
+      expect(play.done).toBe(true); expect(play.score).toBeLessThanOrEqual(play.maxScore); expect(play.score).toBeGreaterThanOrEqual(length * 50);
     }
     expect(generateHunt(facts, 1, { length: 5 })!.stops.map((s) => s.placeId)).not.toEqual(generateHunt(facts, 2, { length: 5 })!.stops.map((s) => s.placeId));
     expect(huntPlaces(facts).length).toBeGreaterThan(100);
@@ -112,6 +124,8 @@ describe('hunt generation', () => {
     const a = generateDailyHunt(facts, '2026-11-30')!, b = generateDailyHunt(facts, '2026-11-30')!, c = generateDailyHunt(facts, '2026-12-01')!;
     expect(a).toEqual(b); expect(a.daily).toBe('2026-11-30');
     expect(a.stops.map((s) => s.placeId)).not.toEqual(c.stops.map((s) => s.placeId));
+    expect(generateDailyHunt(facts, '2026-11-30', { length: 10 })).toEqual(generateDailyHunt(facts, '2026-11-30', { length: 10 }));
+    for (const t of [NaN, Infinity, -1, 0, 8.64e15]) expect(laDateString(t)).toMatch(/^\d{4}-\d{2}-\d{2}$/);   // junk clock -> still a valid date
   });
 });
 

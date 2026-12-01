@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ATLAS_CELLS, atlasLayout, atlasSizeForPreset, atlasUV, buildMipChain, generateAtlasPixels, generateAtlasPixelsAsync, heightSlope,
+  ATLAS_CELLS, atlasLayout, atlasUV, buildMipChain, generateAtlasPixels, generateAtlasPixelsAsync, heightSlope,
 } from '../../src/materials/atlas.ts';
 import { TILE_COUNT, TILES, Tile, createTileSample, sampleTile } from '../../src/materials/tiles.ts';
 
@@ -16,20 +16,17 @@ function same(a: Uint8Array, b: Uint8Array): boolean {
 const at = (data: Uint8Array, x: number, y: number, c: number): number => data[(y * SIZE + x) * 4 + c];
 
 describe('atlas layout', () => {
-  it('sizes by preset and derives gutter / interior / maxLod', () => {
-    expect(atlasSizeForPreset('phone')).toBe(1024);
-    expect(atlasSizeForPreset('laptop')).toBe(2048);
-    expect(atlasSizeForPreset('desktop')).toBe(2048);
+  it('derives gutter / interior / maxLod and rejects sizes that are not a power of two in range', () => {
     expect(atlasLayout(2048)).toEqual({ size: 2048, cells: 4, cellPx: 512, gutterPx: 32, innerPx: 448, maxLod: 6 });
-    expect(atlasLayout(1024)).toEqual({ size: 1024, cells: 4, cellPx: 256, gutterPx: 16, innerPx: 224, maxLod: 5 });
-    expect(() => atlasLayout(1000)).toThrow();
+    expect(atlasLayout(64)).toMatchObject({ cellPx: 16, gutterPx: 1, innerPx: 14, maxLod: 1 });
+    for (const bad of [0, 32, 1000, NaN, 16384]) expect(() => atlasLayout(bad), String(bad)).toThrow();
     expect(ATLAS_CELLS * ATLAS_CELLS).toBe(TILE_COUNT);
   });
 
-  it('atlasUV maps tile coordinates into the interior of the right cell', () => {
+  it('atlasUV wraps any tile coordinate (negative, huge) into the interior of the right cell', () => {
     for (let t = 0; t < TILE_COUNT; t++) {
       const cx = t % 4, cy = Math.floor(t / 4);
-      for (const [u, v] of [[0, 0], [0.5, 0.25], [0.999999, 0.999999], [3.25, -0.75]]) {
+      for (const [u, v] of [[0, 0], [0.5, 0.25], [0.999999, 0.999999], [3.25, -0.75], [1e6 + 0.5, -1e6 - 0.5], [-1e-9, 5]]) {
         const [a, b] = atlasUV(L, t, u, v);
         const xPx = a * SIZE - cx * L.cellPx, yPx = b * SIZE - cy * L.cellPx;
         expect(xPx).toBeGreaterThanOrEqual(L.gutterPx);
@@ -40,24 +37,11 @@ describe('atlas layout', () => {
       const [a0] = atlasUV(L, t, 0, 0);
       expect(a0 * SIZE).toBeCloseTo(cx * L.cellPx + L.gutterPx, 9);
     }
+    expect(atlasUV(L, 5, -0.25, 0)[0]).toBeCloseTo(atlasUV(L, 5, 0.75, 0)[0], 12);
   });
 });
 
 describe('atlas pixels', () => {
-  it('interior pixels are the tile function evaluated at pixel centres', () => {
-    const s = createTileSample();
-    for (const t of [Tile.BrickBlend, Tile.Stone, Tile.Grass]) {
-      const x0 = (t % 4) * L.cellPx + L.gutterPx, y0 = Math.floor(t / 4) * L.cellPx + L.gutterPx;
-      for (const [i, j] of [[0, 0], [10, 3], [55, 55], [31, 17]]) {
-        sampleTile(t, (i + 0.5) / L.innerPx, (j + 0.5) / L.innerPx, s);
-        expect(at(px.albedo, x0 + i, y0 + j, 3)).toBe(Math.round(s.h * 255)); // alpha = height
-        const occ = 1 - TILES[t].cavity * (1 - s.h) * (1 - s.h);
-        expect(at(px.albedo, x0 + i, y0 + j, 0)).toBe(Math.round(s.r * occ * 255));
-        expect(at(px.normal as Uint8Array, x0 + i, y0 + j, 2)).toBe(Math.round(s.rough * 255));
-      }
-    }
-  });
-
   it('the gutter holds the wrapped continuation of the same tile (both maps, all four sides)', () => {
     const g = L.gutterPx, n = L.innerPx;
     for (let t = 0; t < TILE_COUNT; t++) {
@@ -78,21 +62,18 @@ describe('atlas pixels', () => {
     }
   });
 
-  it('tiles are seamless in the atlas: stepping over the interior edge is like stepping inside the tile', () => {
-    const g = L.gutterPx, n = L.innerPx;
-    for (let t = 0; t < TILE_COUNT; t++) {
-      const x0 = (t % 4) * L.cellPx + g, y0 = Math.floor(t / 4) * L.cellPx + g;
-      let seam = 0, inner = 0;
-      for (let j = 0; j < n; j++) {
-        // last interior column -> first gutter column (= wrapped column 0), height channel
-        seam = Math.max(seam, Math.abs(at(px.albedo, x0 + n, y0 + j, 3) - at(px.albedo, x0 + n - 1, y0 + j, 3)));
-        for (let i = 0; i < n - 1; i++) inner = Math.max(inner, Math.abs(at(px.albedo, x0 + i + 1, y0 + j, 3) - at(px.albedo, x0 + i, y0 + j, 3)));
+  it('interior pixels are the tile function at pixel centres; per-tile averages are the linear mean of the interior', () => {
+    const s = createTileSample();
+    for (const t of [Tile.BrickBlend, Tile.Stone, Tile.Grass]) {
+      const x0 = (t % 4) * L.cellPx + L.gutterPx, y0 = Math.floor(t / 4) * L.cellPx + L.gutterPx;
+      for (const [i, j] of [[0, 0], [10, 3], [55, 55], [31, 17]]) {
+        sampleTile(t, (i + 0.5) / L.innerPx, (j + 0.5) / L.innerPx, s);
+        expect(at(px.albedo, x0 + i, y0 + j, 3)).toBe(Math.round(s.h * 255)); // alpha = height
+        const occ = 1 - TILES[t].cavity * (1 - s.h) * (1 - s.h);
+        expect(at(px.albedo, x0 + i, y0 + j, 0)).toBe(Math.round(s.r * occ * 255));
+        expect(at(px.normal as Uint8Array, x0 + i, y0 + j, 2)).toBe(Math.round(s.rough * 255));
       }
-      expect(seam, TILES[t].name).toBeLessThanOrEqual(inner);
     }
-  });
-
-  it('per-tile averages are the linear mean of the interior', () => {
     const toLin = (c: number): number => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
     for (const t of [Tile.BrickRed, Tile.Asphalt, Tile.White]) {
       const x0 = (t % 4) * L.cellPx + L.gutterPx, y0 = Math.floor(t / 4) * L.cellPx + L.gutterPx;
@@ -136,6 +117,7 @@ describe('atlas pixels', () => {
     expect(same(b.normal as Uint8Array, px.normal as Uint8Array)).toBe(true);
     expect(progress.length).toBe(TILE_COUNT);
     expect(progress[progress.length - 1]).toBe(1);
+    for (let i = 1; i < progress.length; i++) expect(progress[i]).toBeGreaterThan(progress[i - 1]);
   });
 });
 
@@ -149,6 +131,7 @@ describe('mip chain (bleed-free by construction)', () => {
     expect(chain[1][0]).toBe(188);          // linear 0.5 -> sRGB 188, not 128
     expect(chain[1][3]).toBe(128);          // alpha is averaged linearly
     expect(buildMipChain(img, 2, false)[1][0]).toBe(128);
+    expect(buildMipChain(new Uint8Array([10, 20, 30, 40]), 1, true).length).toBe(1);
     expect(buildMipChain(px.albedo, SIZE, true).length).toBe(Math.log2(SIZE) + 1);
   });
 

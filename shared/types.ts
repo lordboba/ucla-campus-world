@@ -329,6 +329,8 @@ export interface PlayerState {
   anim: 'idle' | 'walk' | 'run' | 'bus' | TraversalAnim;
   /** Grapple anchor in zone coordinates while a line is attached (traversal), else null/absent. */
   g?: [number, number, number] | null;
+  /** Equipped cosmetic reward ids (shared/quests/catalog.ts COSMETIC_REWARDS; at most 5: title, trail, accessory, line colour, stamp page). Display only. */
+  cos?: string[];
 }
 export interface GameState {
   round: number;
@@ -339,7 +341,7 @@ export interface GameState {
 }
 export type C2S =
   | { t: 'join'; name: string; color: string }
-  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null }
+  | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null; cos?: string[] }
   | { t: 'chat'; text: string }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
   | { t: 'ping'; ts: number }
@@ -348,7 +350,8 @@ export type S2C =
   | { t: 'welcome'; id: string; players: PlayerState[]; game: GameState; serverTime: number }
   | { t: 'joined'; player: PlayerState }
   | { t: 'left'; id: string }
-  | { t: 'snap'; players: PlayerState[] }             // ~10 Hz, all players
+  | { t: 'snap'; players: PlayerState[] }             // ~10 Hz, the players in the RECEIVER's zone (interest management)
+  | { t: 'roster'; players: { id: string; zone: ZoneId }[] } // everybody's zone, sent when somebody changes zone / joins
   | { t: 'chat'; id: string; name: string; text: string; ts: number }
   | { t: 'game'; game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }
   | { t: 'pong'; ts: number; serverTime: number }

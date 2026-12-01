@@ -52,6 +52,12 @@ export interface ConnectOptions {
   mapScene?: (id: string, previous: string | null) => QuestEvent[] | null;
   /** Interactable kinds whose use should NOT be reported as { t: 'interacted' } (default: entrance, busStop). */
   ignoreKinds?: readonly string[];
+  /**
+   * Feed the legacy 'net:game' frame to the manager's own Class Rush tracker (default true). The integrated game
+   * passes false: its base RushMode (game/rushMode.ts) stays the one Class Rush implementation (banner, waypoint,
+   * claim, offline rounds) and the manager only holds the opt-in (board card + rush:opt).
+   */
+  legacyRush?: boolean;
 }
 
 const DEFAULT_IGNORED = ['entrance', 'busStop'];
@@ -108,7 +114,7 @@ export function connectQuestEvents(bus: BusLike, manager: QuestManager, opts: Co
   });
   on<{ player: PlayerState }>('net:joined', (p) => { if (p.player && str(p.player.id)) manager.upsertPlayer(p.player.id, p.player.name); });
   on<{ players: PlayerState[] }>('net:snap', (p) => { if (Array.isArray(p.players)) manager.setPlayers(p.players); });
-  on<{ game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }>('net:game', (p) => { if (p.game) manager.handleLegacyGame(p.game, p.event); });
+  if (opts.legacyRush !== false) on<{ game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }>('net:game', (p) => { if (p.game) manager.handleLegacyGame(p.game, p.event); });
 
   // ---- new events (QuestBusEvents)
   on<QuestBusEvents['quest:event']>('quest:event', (p) => { if (p.event && str(p.event.t)) manager.feed(p.event); });

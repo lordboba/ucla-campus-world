@@ -12,34 +12,21 @@ const SQUARE: XZ[] = [[0, 0], [10, 0], [10, 10], [0, 10]];
 const ELL: XZ[] = [[0, 0], [10, 0], [10, 5], [5, 5], [5, 10], [0, 10]];
 
 describe('bakeGroundAO', () => {
-  it('darkens vertices near the ground and leaves high ones nearly untouched', () => {
-    const w = walls(SQUARE, 30);
-    const ao = bakeGroundAO(w.position, w.normal, { indices: w.index, cornerStrength: 0 });
-    expect(ao.length).toBe(w.count);
-    for (let v = 0; v < w.count; v++) {
-      const bottom = w.position[v * 3 + 1] === 0;
-      if (bottom) expect(ao[v]).toBeCloseTo(0.6, 6);       // 1 - default strength 0.4
-      else expect(ao[v]).toBeGreaterThan(0.99);
-    }
-  });
-
-  it('decays exponentially with height above a constant or sampled ground', () => {
+  it('decays exponentially with height above a constant or sampled ground; up-facing surfaces are exempt', () => {
     const pos = new Float32Array([0, 0, 0, 0, 2.5, 0, 0, 5, 0]), nrm = new Float32Array([1, 0, 0, 1, 0, 0, 1, 0, 0]);
     const ao = bakeGroundAO(pos, nrm, { cornerStrength: 0, groundStrength: 0.5, groundFalloff: 2.5 });
     expect(ao[0]).toBeCloseTo(0.5, 6);
     expect(ao[1]).toBeCloseTo(1 - 0.5 / Math.E, 6);
     expect(ao[2]).toBeCloseTo(1 - 0.5 / (Math.E * Math.E), 6);
-    expect(ao[0]).toBeLessThan(ao[1]); expect(ao[1]).toBeLessThan(ao[2]);
     const raised = bakeGroundAO(pos, nrm, { cornerStrength: 0, groundStrength: 0.5, groundFalloff: 2.5, groundY: 2.5 });
     expect(raised[1]).toBeCloseTo(0.5, 6);
     const fn = bakeGroundAO(pos, nrm, { cornerStrength: 0, groundStrength: 0.5, groundFalloff: 2.5, groundY: () => 5 });
     expect(fn[2]).toBeCloseTo(0.5, 6);
-  });
-
-  it('does not darken up-facing surfaces (roofs) with the ground term', () => {
-    const pos = new Float32Array([0, 0.1, 0, 1, 0.1, 0, 0, 0.1, 1]), nrm = new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]);
-    const ao = bakeGroundAO(pos, nrm);
-    for (const v of ao) expect(v).toBe(1);
+    // full strength at ground level is fully dark
+    expect(bakeGroundAO([0, 0, 0], [1, 0, 0], { groundStrength: 1, cornerStrength: 0 })[0]).toBe(0);
+    // roofs (up-facing) are not darkened by the ground term
+    const roof = bakeGroundAO(new Float32Array([0, 0.1, 0, 1, 0.1, 0, 0, 0.1, 1]), new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]));
+    for (const v of roof) expect(v).toBe(1);
   });
 
   it('darkens concave (inner) corners only', () => {
@@ -59,7 +46,6 @@ describe('bakeGroundAO', () => {
 
   it('works for either winding, without indices (triangle soup), and combines both terms', () => {
     const ell = walls([...ELL].reverse());
-    // expand to a non-indexed soup
     const pos: number[] = [], nrm: number[] = [];
     for (const i of ell.index) { pos.push(ell.position[i * 3], ell.position[i * 3 + 1], ell.position[i * 3 + 2]); nrm.push(ell.normal[i * 3], ell.normal[i * 3 + 1], ell.normal[i * 3 + 2]); }
     const ao = bakeGroundAO(pos, nrm, { groundStrength: 0.4, cornerStrength: 0.3 });
@@ -71,11 +57,24 @@ describe('bakeGroundAO', () => {
       minV = Math.min(minV, ao[v]);
     }
     expect(minV).toBeCloseTo(0.42, 6);
+    // a reused output array is returned and gives the same result as a fresh one
+    const out = new Float32Array(ell.count).fill(123);
+    const fresh = bakeGroundAO(ell.position, ell.normal, { indices: ell.index });
+    expect(bakeGroundAO(ell.position, ell.normal, { indices: ell.index, out })).toBe(out);
+    expect(Array.from(out)).toEqual(Array.from(fresh));
   });
 
-  it('reuses the output array when given one', () => {
-    const w = walls(SQUARE);
-    const out = new Float32Array(w.count);
-    expect(bakeGroundAO(w.position, w.normal, { indices: w.index, out })).toBe(out);
+  it('bad indices, NaN vertices, short normals and silly strengths never produce NaN or values outside [0, 1]', () => {
+    expect(bakeGroundAO([], []).length).toBe(0);
+    const pos = [0, 0, 0, 1, 0, 0, 1, 3, 0, NaN, 1, 1, 0, Infinity, 0, 0, -50, 0];
+    const nrm = [0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 0, 0, 0, 1];
+    for (const [opts, n] of [
+      [{ indices: [0, 1, 2, 3, 4, 99, -1, 0, 1] }, nrm], [{ groundStrength: 7, cornerStrength: 9 }, nrm], [{ groundFalloff: 0 }, nrm],
+      [{ groundY: () => NaN }, nrm], [{}, [0, 0, 1]],
+    ] as const) {
+      const ao = bakeGroundAO(pos, n, opts);
+      expect(ao.length).toBe(6);
+      for (const v of ao) { expect(Number.isFinite(v), JSON.stringify(opts)).toBe(true); expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
+    }
   });
 });

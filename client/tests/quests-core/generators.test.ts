@@ -217,7 +217,7 @@ describe('Dorm Move-In', () => {
       if (o.kind !== 'carry' || o.dropoff.kind !== 'dorm-room' || o.pickup.kind !== 'point') throw new Error('shape');
       used.add(o.dropoff.dormId);
       expect(o.cartAvailable).toBe(true);
-      expect(o.items).toBe(4);
+      expect(o.items).toBe(3);
       expect(o.dropoff.room).toMatch(/^\d{3,4}$/);
       expect(distXZ(o.pickup.place.pos, o.dropoff.place.pos)).toBeLessThanOrEqual(450);
     });
@@ -305,9 +305,9 @@ describe('Steam Tunnel Survey', () => {
     sweep((d, s) => generateTunnelSurvey(d, s), 150, (p) => {
       const o = p.objectives[0]!;
       if (o.kind !== 'tunnel-stamps') throw new Error('shape');
-      expect(o.needed).toBe(5);
-      expect(o.stampIds).toHaveLength(7);
-      expect(new Set(o.stampIds).size).toBe(7);
+      expect(o.needed).toBe(4);
+      expect(o.stampIds).toHaveLength(6);
+      expect(new Set(o.stampIds).size).toBe(6);
       expect(Object.keys(o.places).sort()).toEqual(o.stampIds.slice().sort());
       expect(o.stampIds).toContain(o.starredStampId);
     });

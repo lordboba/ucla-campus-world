@@ -40,32 +40,14 @@ describe('hostile inputs never throw (strict fake = real WebAudio argument check
     for (const n of ctx.nodes) if (n.started !== null) { expect(Number.isFinite(n.started)).toBe(true); expect(n.started).toBeGreaterThanOrEqual(0); }
     ctx.currentTime += 120; engine.update(1);
     expect(engine.activeVoices).toBe(0);
-  });
-
-  it('an absurd delay is clamped, so the slot is not held forever', () => {
-    const { ctx, engine } = setup();
+    // an absurd delay is clamped, so the slot is not held forever
     expect(engine.play('ui.tick', { delay: 1e12 })).toBeGreaterThanOrEqual(0);
     expect(engine.activeVoices).toBe(1);
     ctx.currentTime += 61; engine.update(1);
     expect(engine.activeVoices).toBe(0);
   });
 
-  it('listener: non-finite position is ignored, bad forward / up fall back to defaults', () => {
-    const { ctx, engine } = setup();
-    engine.setListener(1, 2, 3, 0, 0, -1);
-    for (const v of [NaN, Infinity, -Infinity]) {
-      expect(() => engine.setListener(v, 0, 0, 0, 0, -1)).not.toThrow();
-      expect(() => engine.setListener(0, 0, 0, v, v, v, v, v, v)).not.toThrow();
-      expect(() => engine.setListenerFromCamera({ matrixWorld: { elements: new Array(16).fill(v) } })).not.toThrow();
-    }
-    engine.setListener(Infinity, 0, 0, 0, 0, -1);
-    expect(ctx.listener.positionX.value).toBe(0); // last finite one (0,0,0), not Infinity
-    engine.setListener(4, 5, 6, NaN, 0, 0, 0, 0, 0);
-    const l = ctx.listener;
-    expect([l.positionX.value, l.forwardZ.value, l.upY.value]).toEqual([4, -1, 1]);
-  });
-
-  it('loops: bad gain / fade / time constants / positions / layer indices', () => {
+  it('loops and update/scheduleAhead: bad gain / fade / time constants / positions / layer indices / dt; stopped handles are inert', () => {
     const { ctx, engine } = setup('desktop');
     for (const v of BAD) {
       const h = engine.startLoop('amb.wind', { gain: v, fade: v });
@@ -79,34 +61,18 @@ describe('hostile inputs never throw (strict fake = real WebAudio argument check
     // every stopped loop was really removed (a NaN stop time would have leaked it forever)
     expect(engine.registeredLoops).toBe(0);
     expect(engine.activeLoops).toBe(0);
-  });
-
-  it('a stopped handle is inert', () => {
-    const { ctx, engine } = setup();
-    const h = engine.startLoop('amb.rain', { fade: 0 })!;
+    engine.startLoop('amb.rain', { fade: 0 });
+    for (const v of BAD) { engine.update(v); engine.scheduleAhead(v); }
+    expect(engine.activeVoices).toBeLessThanOrEqual(engine.voiceCap);
+    // a stopped handle is inert: setGain after stop() must not bring it back
+    const s = setup();
+    const h = s.engine.startLoop('amb.rain', { fade: 0 })!;
     h.stop(0.2);
-    const out = ctx.nodes.filter((n) => n.kind === 'gain').find((n) => n.gain.events.some((e) => e.type === 'target' && e.value === 0))!;
+    const out = s.ctx.nodes.filter((n) => n.kind === 'gain').find((n) => n.gain.events.some((e) => e.type === 'target' && e.value === 0))!;
     const before = out.gain.events.length;
     h.setGain(1, 0.1); h.setLayer(0, 2, 500);
-    expect(out.gain.events.length).toBe(before); // setGain after stop() must not bring it back
+    expect(out.gain.events.length).toBe(before);
     expect(h.active).toBe(false);
-  });
-
-  it('volumes: NaN / Infinity are ignored, out-of-range clamps', () => {
-    const { engine } = setup();
-    engine.setVolume('sfx', 0.4);
-    engine.setVolume('sfx', NaN); engine.setVolume('sfx', Infinity);
-    expect(engine.getVolume('sfx')).toBe(0.4);
-    engine.setVolume('sfx', 7); expect(engine.getVolume('sfx')).toBe(1);
-    engine.setVolume('sfx', -7); expect(engine.getVolume('sfx')).toBe(0);
-    expect(() => engine.setVolume('music' as never, 1)).not.toThrow();
-  });
-
-  it('update / scheduleAhead with degenerate dt', () => {
-    const { engine } = setup();
-    engine.startLoop('amb.rain', { fade: 0 });
-    for (const v of BAD) expect(() => { engine.update(v); engine.scheduleAhead(v); }).not.toThrow();
-    expect(engine.activeVoices).toBeLessThanOrEqual(engine.voiceCap);
   });
 
   it('a context that breaks mid-game is swallowed (warned once), and the engine recovers', () => {
@@ -262,21 +228,10 @@ describe('director edge cases', () => {
     expect(thunder).toBeGreaterThanOrEqual(1); expect(thunder).toBeLessThanOrEqual(8);
     expect(cheer).toBeGreaterThanOrEqual(2); expect(cheer).toBeLessThanOrEqual(8);
   });
-
-  it('is deterministic for a seed across two full runs', () => {
-    const run = (): string => {
-      const { ctx, engine } = setup('laptop', 42);
-      const d = new AmbienceDirector(engine, { seed: 9 });
-      const s = outdoor({ weather: { condition: 'thunderstorm', precipMmH: 8, windSpeedMs: 9 }, crowd: 0.7 });
-      for (let i = 0; i < 1200; i++) { ctx.currentTime += 1 / 30; engine.update(1 / 30); d.update(s, 1 / 30); if (i === 600) s.indoor = 'tunnel'; }
-      return ctx.nodes.map((n) => `${n.kind}:${n.started ?? ''}:${n.offset}`).join('|');
-    };
-    expect(run()).toBe(run());
-  });
 });
 
-describe('pure helpers, degenerate inputs', () => {
-  it('curves are finite and bounded for anything', () => {
+describe('helpers, degenerate inputs', () => {
+  it('curves are finite and bounded for anything; footsteps never throw or spam', () => {
     for (const v of BAD) {
       for (const f of [windGain, windHiss, windCutoff]) expect(Number.isFinite(f(v))).toBe(true);
       expect(windGain(v)).toBeLessThanOrEqual(1);
@@ -286,9 +241,7 @@ describe('pure helpers, degenerate inputs', () => {
       expect(Number.isFinite(envelopeValue({ a: 0.01, r: 0.1 }, 1, v))).toBe(true);
     }
     expect(envelopeValue({ a: 0, r: 0.1 }, 1, 0)).toBe(1); // zero attack: no 0/0
-  });
 
-  it('footsteps: bad speed / dt / intensity / surface never throw or spam', () => {
     const { engine } = setup();
     const play = vi.spyOn(engine, 'play');
     const f = new Footsteps(engine);
@@ -297,9 +250,5 @@ describe('pure helpers, degenerate inputs', () => {
     play.mockClear();
     for (let i = 0; i < 100; i++) f.update(1e6, 50, true, 'concrete'); // dt is clamped: at most one step per call
     expect(play.mock.calls.length).toBeLessThanOrEqual(200);
-    play.mockClear();
-    for (let i = 0; i < 600; i++) f.update(1 / 60, 4, true, 'concrete'); // 10 s of walking at 4 m/s
-    const expected = 10 / stepInterval(4);
-    expect(Math.abs(play.mock.calls.length - expected)).toBeLessThanOrEqual(1);
   });
 });

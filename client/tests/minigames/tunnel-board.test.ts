@@ -120,15 +120,13 @@ describe('time-trial validation (course from the real quest generator)', () => {
     return { ms: Math.round(t - start), ghost: rec.finish(t - start) };
   }
 
-  it('the course mirrors the objective', () => {
+  it('the course mirrors the objective; an honest run validates with its ghost; a better pilot is faster', () => {
     expect(course.checkpoints).toHaveLength(obj.checkpoints.length);
     expect(course.lengthM).toBeCloseTo(obj.distance, -1);
     expect(course.medals).toEqual(obj.medals);
     expect(courseFromTrialObjective(obj, () => 100).checkpoints[0]!.pos[1]).toBe(course.checkpoints[0]!.pos[1] + 100);
     expect(courseFromTrialObjective(obj, () => 0).id).toBe(course.id);
     expect(minPlausibleMs(course)).toBeLessThan((course.lengthM / TRIAL_LIMITS.maxSpeed) * 1000);
-  });
-  it('accepts an honest run with its ghost; a better pilot is faster', () => {
     const good = fly(1), poor = fly(0.2);
     expect(validateRun(course, good)).toBeNull();
     expect(validateRun(course, poor)).toBeNull();
@@ -145,9 +143,8 @@ describe('time-trial validation (course from the real quest generator)', () => {
       return encodeGhost(out, run.ms);
     };
     expect(validateRun(course, { ms: minPlausibleMs(course) - 1 })).toBe('faster than possible');
-    expect(validateRun(course, { ms: 0 })).toBe('bad time');
-    expect(validateRun(course, { ms: NaN })).toBe('bad time');
-    expect(validateRun(course, { ms: '12000' })).toBe('bad time');
+    for (const ms of [0, NaN, '12000']) expect(validateRun(course, { ms })).toBe('bad time');
+    for (const ms of [-1, Infinity, null, undefined, 1e12]) expect(validateRun(course, { ms })).not.toBeNull();
     expect(validateRun(course, { ms: TRIAL_LIMITS.maxMs + 1 })).toBe('run too long');
     expect(validateRun(course, { ms: run.ms, ghost: 'AAAA' })).toBe('ghost does not decode');
     expect(validateRun(course, { ms: run.ms, ghost: 7 })).toBe('ghost too large');
@@ -156,6 +153,8 @@ describe('time-trial validation (course from the real quest generator)', () => {
     expect(validateRun(course, { ms: Math.round(run.ms / 3), ghost: frames((f, i) => (i % 3 ? null : f)) })).toMatch(/faster than possible|ghost moves faster/);
     // claims a faster time than the ghost shows
     expect(validateRun(course, { ms: run.ms - 3000, ghost: run.ghost })).toMatch(/ghost (time|length) does not match/);
+    expect(validateRun(course, { ms: run.ms + 3000, ghost: run.ghost })).not.toBeNull();
+    expect(validateRun(course, { ms: run.ms, ghost: run.ghost.slice(0, -4) })).not.toBeNull();
     // dodges one ring (flies 60 m above it)
     const c3 = course.checkpoints[3]!.pos;
     expect(validateRun(course, { ms: run.ms, ghost: frames((f) => (Math.hypot(f.pos[0] - c3[0], f.pos[2] - c3[2]) < 30 ? { ...f, pos: [f.pos[0], f.pos[1] + 60, f.pos[2]] } : f)) })).toMatch(/misses checkpoint 4|teleports|faster/);
@@ -173,21 +172,28 @@ describe('leaderboard protocol', () => {
     expect(parseC2SMini({ t: 'mini:ghost', boardId: 'tunnel-dash:dash-normal-c', name: 'Ada' })).toEqual({ t: 'mini:ghost', boardId: 'tunnel-dash:dash-normal-c', name: 'Ada' });
     for (const bad of [null, 5, {}, { t: 'mini:submit', boardId: 'chess', score: 1 }, { t: 'mini:submit', boardId: 'free-throw', score: -1 }, { t: 'mini:submit', boardId: 'free-throw', score: NaN },
       { t: 'mini:submit', boardId: 'free-throw', score: 1, seed: 1.5 }, { t: 'mini:submit', boardId: 'free-throw', score: 1, ghost: 5 }, { t: 'mini:top', boardId: 'free-throw', n: 500 },
-      { t: 'mini:top', boardId: 'free throw!' }, { t: 'mini:ghost', boardId: 'free-throw', name: '' }, { t: 'mini:submit', boardId: `free-throw:${'x'.repeat(90)}`, score: 1 }, { t: 'quest:done' }]) expect(parseC2SMini(bad)).toBeNull();
+      { t: 'mini:top', boardId: 'free throw!' }, { t: 'mini:ghost', boardId: 'free-throw', name: '' }, { t: 'mini:submit', boardId: `free-throw:${'x'.repeat(90)}`, score: 1 }, { t: 'quest:done' },
+      'x', [], { t: 'mini:submit' }, { t: 'mini:submit', boardId: 'free-throw' }, { t: 'mini:submit', boardId: 'free-throw\n', score: 1 }, { t: 'mini:submit', boardId: ['free-throw'], score: 1 },
+      { t: 'mini:top', boardId: 'free-throw', n: 0 }, { t: 'mini:ghost', boardId: 'swing-trial:a' }, { t: 'constructor', boardId: 'free-throw' }, { t: '__proto__', boardId: 'free-throw' }]) expect(parseC2SMini(bad)).toBeNull();
+    const clean = parseC2SMini({ t: 'mini:submit', boardId: 'free-throw', score: 12, extra: 'dropped', __proto__: { evil: 1 } })!;
+    expect(Object.keys(clean).sort()).toEqual(['boardId', 'score', 't']);
     expect(boardActivity('scavenger-hunt:2026-11-30:5')).toBe('scavenger-hunt'); expect(boardActivity('nope')).toBeNull();
   });
   it('validates point scores against what the rules allow', () => {
-    const sub = (boardId: string, score: number, ghost?: string) => validateSubmission({ t: 'mini:submit', boardId, score, ...(ghost ? { ghost } : {}) });
-    expect(sub('free-throw', 120)).toBeNull();
-    expect(sub('free-throw', FREE_THROW_MAX_SCORE + 1)).toBe('score higher than the rules allow');
-    expect(sub('free-throw', 12.5)).toBe('score must be a whole number');
-    expect(sub('field-goal', 2040)).toBeNull(); expect(sub('field-goal', 2041)).toBe('score higher than the rules allow');
-    expect(sub('home-run-derby', 99_999)).toBe('score higher than the rules allow');
-    expect(sub('scavenger-hunt:free:5', 5000)).toBeNull();
-    expect(sub('free-throw', 10, 'AAAA')).toBe('this board takes no ghost');
-    expect(sub('swing-trial:x', 500)).toBe('implausible time');
-    expect(sub('swing-trial:x', 20_000, 'AAAA')).toBe('ghost does not decode');
-    expect(sub('swing-trial:x', 20_000)).toBeNull();
+    const HIGH = 'score higher than the rules allow';
+    const cases: [string, number, string | undefined, string | null][] = [
+      ['free-throw', 120, undefined, null], ['free-throw', FREE_THROW_MAX_SCORE + 1, undefined, HIGH], ['free-throw', 12.5, undefined, 'score must be a whole number'],
+      ['field-goal', 2040, undefined, null], ['field-goal', 2041, undefined, HIGH], ['home-run-derby', 99_999, undefined, HIGH],
+      // the hunt bound follows the chain length in the board id
+      ['scavenger-hunt:free:5', 5000, undefined, null], ['scavenger-hunt:free:5', 5001, undefined, HIGH], ['scavenger-hunt:2026-11-30:20', 20_000, undefined, null],
+      ['scavenger-hunt:2026-11-30:20', 20_001, undefined, HIGH], ['scavenger-hunt', 20_001, undefined, HIGH], ['scavenger-hunt:free:999', 21_000, undefined, HIGH],
+      ['free-throw', 10, 'AAAA', 'this board takes no ghost'], ['swing-trial:x', 500, undefined, 'implausible time'],
+      ['swing-trial:x', 20_000, 'AAAA', 'ghost does not decode'], ['swing-trial:x', 20_000, undefined, null],
+    ];
+    for (const [boardId, score, ghost, want] of cases) {
+      const got = validateSubmission({ t: 'mini:submit', boardId, score, ...(ghost ? { ghost } : {}) });
+      expect(got, `${boardId} ${score}`).toBe(want);
+    }
   });
   it('boards: best first, one row per name, capped, ghosts only near the top', () => {
     let pts: MiniBoardEntry[] = [];
@@ -203,5 +209,13 @@ describe('leaderboard protocol', () => {
     const snip = boardSnippet(time, 'p30', 5);
     expect(snip).toHaveLength(6); expect(snip[5]).toMatchObject({ rank: 40, me: true });
     expect(boardSnippet(time, 'p69', 5)[0]).toMatchObject({ rank: 1, me: true });
+    // fuzzed duplicate / over-long names never corrupt the order or the caps
+    let list: MiniBoardEntry[] = [];
+    const rng = mulberry32(3);
+    for (let i = 0; i < 300; i++) list = insertMiniEntry(list, { name: `p${Math.floor(rng() * 80)}`.padEnd(Math.floor(rng() * 40), 'x'), score: Math.floor(rng() * 1000), at: i }, 'points').entries;
+    expect(list.length).toBeLessThanOrEqual(MINI_LIMITS.boardSize);
+    for (let i = 1; i < list.length; i++) expect(list[i - 1]!.score).toBeGreaterThanOrEqual(list[i]!.score);
+    expect(new Set(list.map((e) => e.name)).size).toBe(list.length);
+    for (const e of list) expect(e.name.length).toBeLessThanOrEqual(MINI_LIMITS.nameMaxLen);
   });
 });

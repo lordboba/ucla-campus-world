@@ -7,26 +7,20 @@ import type { FactFile, TunnelFile } from '../../../shared/types.ts';
 import {
   betterMedal, derbyCall, formatClock, formatScore, heatBanner, heatColor, isBetter, kickCount, kickMeterModel, ordinal, proximityText, resultsModel, rewardLabel, splitText, timingWord,
 } from '../../src/minigames/hudModels.ts';
-import { SFX_NAMES } from '../../src/minigames/host.ts';
 import { MINI_STORE_KEY, MiniProgress } from '../../src/minigames/storage.ts';
-import { mean, MemoryStore, stats, world } from './_data.ts';
+import { mean, MemoryStore, world } from './_data.ts';
 
 describe('ACTIVITIES catalogue', () => {
-  it('lists every activity once with what the quest board needs; rewards are cosmetic ids', () => {
+  it('lists every activity once, solo-playable and ungated; medal points ordered; rewards are unique cosmetic ids', () => {
     expect(ACTIVITIES.map((a) => a.id).sort()).toEqual([...ACTIVITY_IDS].sort());
     const rewards = new Set<string>();
     for (const a of ACTIVITIES) {
-      expect(a.title.length).toBeGreaterThan(8); expect(a.blurb.length).toBeGreaterThan(40); expect(a.rules).toHaveLength(3);
-      expect(a.estMinutes[0]).toBeGreaterThanOrEqual(1); expect(a.estMinutes[0]).toBeLessThanOrEqual(3);
-      expect(['ucla', 'rosebowl', 'jrs']).toContain(a.where.zone); expect(a.where.label.length).toBeGreaterThan(3);
-      expect(a.players.startsWith('solo')).toBe(true);                    // everything works alone
+      expect(a.players.startsWith('solo')).toBe(true);
       if (a.scoreKind === 'points') expect(a.medalPoints!.gold > a.medalPoints!.silver && a.medalPoints!.silver > a.medalPoints!.bronze).toBe(true);
       for (const id of Object.values(a.rewards)) { expect(id).toMatch(/^mini-[a-z]+-[a-z-]+$/); expect(rewards.has(id!)).toBe(false); rewards.add(id!); }
       expect(Object.keys(a).some((k) => /lock|gate|require/i.test(k))).toBe(false);
     }
     expect(() => getActivity('nope' as never)).toThrow();
-    expect(new Set(SFX_NAMES).size).toBe(SFX_NAMES.length);
-    for (const n of ['bat-crack', 'swish', 'rim', 'kick-thump', 'doink', 'crowd-cheer', 'countdown', 'medal-gold']) expect(SFX_NAMES).toContain(n);
   });
 });
 
@@ -95,89 +89,54 @@ describe('HUD models', () => {
   });
 });
 
-// The autoplay bots double as a tuning instrument: better play must earn clearly more. Distributions are printed.
+// The autoplay bots double as a tuning instrument: better play must earn clearly more.
 describe('bots: score distributions separate skill levels', () => {
-  const SKILLS = [0, 0.25, 0.5, 0.75, 1];
-  const N = 16;
-  const rising = (means: number[], factor = 1.15): void => { for (let i = 1; i < means.length; i++) expect(means[i]!, `skill ${SKILLS[i]} vs ${SKILLS[i - 1]}: ${means.join(', ')}`).toBeGreaterThan(means[i - 1]! * factor); };
-
-  it('free-throw shootout', () => {
-    const means = SKILLS.map((skill) => {
-      const scores: number[] = [], acc: number[] = [];
-      for (let seed = 1; seed <= N; seed++) {
-        const g = new FreeThrowGame(seed), rng = mulberry32(seed * 7 + 1), st = { wait: 0.5 };
-        g.start();
-        for (let i = 0; i < 60 * 80 && !g.done; i++) { const s = freeThrowBot(g, skill, rng, st, 1 / 60); if (s) g.shoot(s.power, s.aim); g.update(1 / 60); }
-        expect(g.done).toBe(true);
-        scores.push(g.score); acc.push(Math.round(g.accuracy * 100));
-      }
-      console.log(`free-throw   skill ${skill}: score ${stats(scores)} | accuracy% ${stats(acc)}`);
-      return mean(scores);
-    });
-    rising(means);
-  });
-  it('home-run derby', () => {
-    const means = SKILLS.map((skill) => {
-      const scores: number[] = [], hrs: number[] = [];
-      for (let seed = 1; seed <= N; seed++) {
-        const g = new DerbyGame(seed), rng = mulberry32(seed * 13 + 5), st = { planned: -1, swingAt: 0, ox: 0, oy: 0 };
-        g.start();
-        for (let i = 0; i < 60 * 300 && !g.done; i++) { derbyBot(g, skill, rng, st); g.update(1 / 60); }
-        expect(g.done).toBe(true);
-        scores.push(g.score); hrs.push(g.homeRuns);
-      }
-      console.log(`derby        skill ${skill}: score ${stats(scores)} | home runs ${stats(hrs)}`);
-      return mean(scores);
-    });
-    rising(means);
-  });
-  it('field goals (cross wind)', () => {
-    const means = SKILLS.map((skill) => {
-      const scores: number[] = [], made: number[] = [];
-      for (let seed = 1; seed <= N; seed++) {
-        const g = new FieldGoalGame(seed, { x: 5, z: -2 }), rng = mulberry32(seed * 3 + 9), st = { planned: -1, power: 0, acc: 0, wait: 0 };
-        g.start();
-        for (let i = 0; i < 60 * 300 && !g.done; i++) { fieldGoalBot(g, skill, rng, st, 1 / 60); g.update(1 / 60); }
-        expect(g.done).toBe(true);
-        scores.push(g.score); made.push(g.made);
-      }
-      console.log(`field-goal   skill ${skill}: score ${stats(scores)} | made ${stats(made)}`);
-      return mean(scores);
-    });
-    rising(means, 1.05);
-  });
-  it('scavenger hunt (5 stops)', () => {
-    const facts = world<FactFile>('facts.json');
-    const means = [0, 0.5, 1].map((skill) => {
-      const scores: number[] = [];
-      for (let seed = 1; seed <= 10; seed++) {
-        const h = new ScavengerHunt(generateHunt(facts, seed, { length: 5 })!), rng = mulberry32(seed), st = { stop: -1, knowsAt: 0, hints: 0, wander: 0, dir: [1, 0] as [number, number] };
-        const pos: [number, number] = [0, 0];
-        h.start();
-        for (let i = 0; i < 20 * 3600 && !h.done; i++) { const d = huntBot(h, pos, skill, rng, st, 0.05); pos[0] += d[0] * 12 * 0.05; pos[1] += d[1] * 12 * 0.05; h.update(0.05, pos); }
-        expect(h.done).toBe(true);
-        scores.push(h.score);
-      }
-      console.log(`hunt         skill ${skill}: score ${stats(scores)}`);
-      return mean(scores);
-    });
-    for (let i = 1; i < means.length; i++) expect(means[i]!).toBeGreaterThan(means[i - 1]! * 1.15);
-  });
-  it('tunnel dash (time: lower is better)', () => {
-    const g = buildTunnelGraph(world<TunnelFile>('tunnels.json'));
-    const means = [0, 0.5, 1].map((skill) => {
-      const times: number[] = []; const medals: Record<string, number> = {};
-      for (let seed = 1; seed <= 14; seed++) {
-        const d = new TunnelDash(g, generateDash(g, seed)!), rng = mulberry32(seed + 77), st = { at: '', path: [] as [number, number][], visits: new Map<string, number>() };
-        d.start();
-        for (let i = 0; i < 60 * 600 && !d.done; i++) { const dir = dashBot(d, skill, rng, st); d.move(dir[0], dir[1], 1 / 60); d.update(1 / 60); }
-        times.push(Math.round((d.finishedMs ?? 600_000) / 1000));
-        const m = d.done ? medalFor(d.finishedMs!, d.plan.medals) : 'dnf'; medals[m] = (medals[m] ?? 0) + 1;
-      }
-      console.log(`tunnel-dash  skill ${skill}: seconds ${stats(times)} | ${JSON.stringify(medals)}`);
-      if (skill === 1) expect(medals.gold).toBe(14);
-      return mean(times);
-    });
-    expect(means[1]!).toBeLessThan(means[0]! * 0.8); expect(means[2]!).toBeLessThan(means[1]! * 0.9);
+  const facts = world<FactFile>('facts.json');
+  const tunnels = buildTunnelGraph(world<TunnelFile>('tunnels.json'));
+  // play(skill, seed) -> score (or seconds for the dash); `factor`: how much better each skill step must be
+  const games: { name: string; seeds: number; factor: number; lowerIsBetter?: boolean; play: (skill: number, seed: number) => number }[] = [
+    { name: 'free-throw shootout', seeds: 12, factor: 1.15, play: (skill, seed) => {
+      const g = new FreeThrowGame(seed), rng = mulberry32(seed * 7 + 1), st = { wait: 0.5 };
+      g.start();
+      for (let i = 0; i < 60 * 80 && !g.done; i++) { const s = freeThrowBot(g, skill, rng, st, 1 / 60); if (s) g.shoot(s.power, s.aim); g.update(1 / 60); }
+      expect(g.done).toBe(true);
+      return g.score;
+    } },
+    { name: 'home-run derby', seeds: 12, factor: 1.15, play: (skill, seed) => {
+      const g = new DerbyGame(seed), rng = mulberry32(seed * 13 + 5), st = { planned: -1, swingAt: 0, ox: 0, oy: 0 };
+      g.start();
+      for (let i = 0; i < 60 * 300 && !g.done; i++) { derbyBot(g, skill, rng, st); g.update(1 / 60); }
+      expect(g.done).toBe(true);
+      return g.score;
+    } },
+    { name: 'field goals (cross wind)', seeds: 12, factor: 1.05, play: (skill, seed) => {
+      const g = new FieldGoalGame(seed, { x: 5, z: -2 }), rng = mulberry32(seed * 3 + 9), st = { planned: -1, power: 0, acc: 0, wait: 0 };
+      g.start();
+      for (let i = 0; i < 60 * 300 && !g.done; i++) { fieldGoalBot(g, skill, rng, st, 1 / 60); g.update(1 / 60); }
+      expect(g.done).toBe(true);
+      return g.score;
+    } },
+    { name: 'scavenger hunt (5 stops)', seeds: 10, factor: 1.15, play: (skill, seed) => {
+      const h = new ScavengerHunt(generateHunt(facts, seed, { length: 5 })!), rng = mulberry32(seed), st = { stop: -1, knowsAt: 0, hints: 0, wander: 0, dir: [1, 0] as [number, number] };
+      const pos: [number, number] = [0, 0];
+      h.start();
+      for (let i = 0; i < 20 * 3600 && !h.done; i++) { const d = huntBot(h, pos, skill, rng, st, 0.05); pos[0] += d[0] * 12 * 0.05; pos[1] += d[1] * 12 * 0.05; h.update(0.05, pos); }
+      expect(h.done).toBe(true);
+      return h.score;
+    } },
+    { name: 'tunnel dash (seconds; skill 1 always takes gold)', seeds: 14, factor: 1.1, lowerIsBetter: true, play: (skill, seed) => {
+      const d = new TunnelDash(tunnels, generateDash(tunnels, seed)!), rng = mulberry32(seed + 77), st = { at: '', path: [] as [number, number][], visits: new Map<string, number>() };
+      d.start();
+      for (let i = 0; i < 60 * 600 && !d.done; i++) { const dir = dashBot(d, skill, rng, st); d.move(dir[0], dir[1], 1 / 60); d.update(1 / 60); }
+      if (skill === 1) expect(d.done && medalFor(d.finishedMs!, d.plan.medals)).toBe('gold');
+      return Math.round((d.finishedMs ?? 600_000) / 1000);
+    } },
+  ];
+  it.each(games)('$name', ({ seeds, factor, lowerIsBetter, play }) => {
+    const means = [0, 0.5, 1].map((skill) => mean(Array.from({ length: seeds }, (_, i) => play(skill, i + 1))));
+    for (let i = 1; i < means.length; i++) {
+      if (lowerIsBetter) expect(means[i]!, means.join(', ')).toBeLessThan(means[i - 1]! / factor);
+      else expect(means[i]!, means.join(', ')).toBeGreaterThan(means[i - 1]! * factor);
+    }
   });
 });

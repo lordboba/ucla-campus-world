@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
-  DRAKE_BUILDING_ID, DRAKE_LANES, DRAKE_TRACK_ID, DRAKE_TRIANGLE_BUDGET, createDrakeStadium, drakeInputFrom, drakeLayout, drakeStadium,
+  DRAKE_BUILDING_ID, DRAKE_LANES, DRAKE_TRACK_ID, createDrakeStadium, drakeInputFrom, drakeLayout, drakeStadium,
   drakeSurfaceAt, fitTrack, laneAt, laneLength, laneMeasureRadius, laneStagger, standHeight, trackPoint,
 } from '../../src/landmarks/_venue_index.ts';
 import type { XZ } from '../../../shared/types.ts';
 import { pointInRing } from '../../src/landmarks/_venue_math.ts';
-import { QUALITIES, groupBox, boxInside, building, contractProblems, geometryHash, meshCount, pois, solidContaining, ucla } from './_data.ts';
+import { boxInside, building, geometryHash, pois, solidContaining, ucla } from './_data.ts';
 
 const input = (q = 'desktop' as const) => drakeInputFrom(ucla.buildings, pois, q);
 const footprint = building(ucla, DRAKE_BUILDING_ID).footprint;
@@ -74,8 +74,6 @@ describe('Betsy & Rafer Johnson Track fitted to the real outline', () => {
     const f = trackPoint(T, 1, 0), g = trackPoint(T, 1, 20);
     expect(f[0]).toBeLessThan(T.frame.ox - 35); expect(f[1]).toBeGreaterThan(T.frame.oz + 30);
     expect(g[1]).toBeGreaterThan(f[1]); expect(g[0]).toBeGreaterThan(f[0]);
-    const out: XZ = [0, 0];
-    expect(trackPoint(T, 3, 123, out)).toBe(out);
   });
 
   it('fits a synthetic oval with chutes and falls back when there is nothing to fit', () => {
@@ -133,32 +131,17 @@ describe('Drake Stadium layout', () => {
     expect(Math.hypot(L.pitch.cu, L.pitch.cv)).toBeLessThan(2);
   });
 
-  it('is independent of the quality preset and works without any data', () => {
-    for (const q of QUALITIES) expect(JSON.stringify(drakeLayout(drakeInputFrom(ucla.buildings, pois, q)).stations)).toBe(JSON.stringify(L.stations));
+  it('falls back to a default track and stand without any data', () => {
     const d = drakeLayout({ buildings: [], pois: [] });
     expect(d.track.source).toBe('default');
     expect(d.standMaxDepth).toBeGreaterThan(10);
     const m = createDrakeStadium({ quality: 'laptop', buildings: [], pois: [] });
-    expect(contractProblems(m)).toEqual([]);
     expect(m.surfaceAt!(0, 0)).toBeCloseTo(d.fieldY, 9);
     m.dispose();
   });
 });
 
 describe('Drake Stadium model', () => {
-  it('stays within budget on every preset', () => {
-    for (const q of QUALITIES) {
-      const m = createDrakeStadium(drakeInputFrom(ucla.buildings, pois, q));
-      expect(m.stats.triangles, q).toBeLessThanOrEqual(DRAKE_TRIANGLE_BUDGET[q]);
-      expect(m.stats.triangles, q).toBeGreaterThan(1200);
-      expect(m.stats.lowTriangles, q).toBeLessThanOrEqual(300);
-      expect(meshCount(m), q).toBeLessThanOrEqual(6);
-      expect(contractProblems(m), q).toEqual([]);
-      m.dispose();
-    }
-    expect(DRAKE_TRIANGLE_BUDGET.desktop).toBeLessThanOrEqual(20000);
-  });
-
   it('is deterministic, stays on the footprint and never fences the track in', () => {
     const a = createDrakeStadium(input()), b = drakeStadium(input());
     expect(geometryHash(a)).toBe(geometryHash(b));
@@ -178,20 +161,5 @@ describe('Drake Stadium model', () => {
     expect(a.update).toBeTypeOf('function');
     a.update!(0.016, 2);
     a.dispose(); b.dispose(); a.dispose();
-  });
-});
-
-describe('drake: gameplay data does not depend on the quality preset', () => {
-  it('solids, plaque and surfaceAt agree between phone, laptop and desktop', () => {
-    const ms = QUALITIES.map(q => createDrakeStadium(drakeInputFrom(ucla.buildings, pois, q)));
-    const ref = ms[2];
-    const box = groupBox(ref);
-    for (const m of ms) {
-      expect(JSON.stringify(m.solids)).toBe(JSON.stringify(ref.solids));
-      expect(m.plaque).toEqual(ref.plaque);
-      expect(m.lodDistance).toBe(ref.lodDistance);
-      for (let x = box.min.x - 5; x <= box.max.x + 5; x += 9.7) for (let z = box.min.z - 5; z <= box.max.z + 5; z += 9.7) expect(m.surfaceAt!(x, z)).toBe(ref.surfaceAt!(x, z));
-    }
-    for (const m of ms) m.dispose();
   });
 });

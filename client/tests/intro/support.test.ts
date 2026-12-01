@@ -1,40 +1,21 @@
 import { describe, expect, it } from 'vitest';
-import { INTRO_STEPS, InputDeviceTracker, promptFor, type Glyph, type InputDevice } from '../../src/intro/glyphs.ts';
+import { INTRO_STEPS, InputDeviceTracker, promptFor, type Glyph, type InputDevice, type IntroStepId } from '../../src/intro/glyphs.ts';
 import { horizontalFov, spawnShot, yawTowards } from '../../src/intro/spawnShot.ts';
 import { INTRO_KEY, IntroStore, MemoryStore, readJson, type KeyValueStore } from '../../src/intro/storage.ts';
 import { TIP_TEXT, Tips, TIPS_KEY } from '../../src/intro/tips.ts';
 
 describe('glyph mapping', () => {
-  const kinds = (g: Glyph[]): string[] => g.map((x) => x.kind);
-  const labels = (g: Glyph[]): string[] => g.flatMap((x) => (x.kind === 'key' || x.kind === 'tap' ? [x.label] : x.kind === 'mouse' ? ['mouse-' + x.part] : []));
-  it('every step has a complete prompt for both devices, using only that device\'s controls', () => {
+  const labels = (g: Glyph[]): string[] => g.flatMap((x) => (x.kind === 'key' || x.kind === 'tap' ? [x.label] : x.kind === 'mouse' ? ['mouse-' + x.part] : x.kind === 'sep' ? [] : [x.kind]));
+  it('every step has a short, complete prompt for both devices using only that device\'s controls; swing changes while attached', () => {
     for (const step of INTRO_STEPS) for (const device of ['keyboard', 'touch'] as InputDevice[]) {
       const p = promptFor(step, device);
       expect(p.title.length).toBeGreaterThan(2); expect(p.hint.length).toBeGreaterThan(2); expect(p.aria.length).toBeGreaterThan(10);
       expect(p.glyphs.length).toBeGreaterThan(0);
       const allowed = device === 'keyboard' ? ['key', 'mouse', 'sep'] : ['stick', 'drag', 'tap', 'sep'];
-      for (const k of kinds(p.glyphs)) expect(allowed).toContain(k);
+      for (const g of p.glyphs) expect(allowed).toContain(g.kind);
       expect(p.title.length).toBeLessThanOrEqual(18);              // fits the chip at 390 px
       expect(p.hint.length).toBeLessThanOrEqual(38);
     }
-  });
-  it('keyboard + mouse glyphs match the real bindings', () => {
-    expect(labels(promptFor('look', 'keyboard').glyphs)).toEqual(['mouse-move']);
-    expect(labels(promptFor('walk', 'keyboard').glyphs)).toEqual(['W', 'A', 'S', 'D']);
-    expect(labels(promptFor('sprint', 'keyboard').glyphs)).toEqual(['Shift', 'W']);
-    expect(labels(promptFor('jump', 'keyboard').glyphs)).toEqual(['Space']);
-    expect(labels(promptFor('swing', 'keyboard').glyphs)).toEqual(['Q', 'mouse-right']);
-    expect(labels(promptFor('map', 'keyboard').glyphs)).toEqual(['M']);
-  });
-  it('touch glyphs name the on-screen buttons', () => {
-    expect(kinds(promptFor('look', 'touch').glyphs)).toEqual(['drag']);
-    expect(kinds(promptFor('walk', 'touch').glyphs)).toEqual(['stick']);
-    expect(labels(promptFor('sprint', 'touch').glyphs)).toEqual(['Run']);
-    expect(labels(promptFor('jump', 'touch').glyphs)).toEqual(['Jump']);
-    expect(labels(promptFor('swing', 'touch').glyphs)).toEqual(['Swing']);
-    expect(labels(promptFor('map', 'touch').glyphs)).toEqual(['Map']);
-  });
-  it('the swing prompt changes while the line is attached', () => {
     for (const device of ['keyboard', 'touch'] as InputDevice[]) {
       const a = promptFor('swing', device), b = promptFor('swing', device, 'attached');
       expect(b.title).not.toBe(a.title);
@@ -42,12 +23,26 @@ describe('glyph mapping', () => {
       expect(labels(b.glyphs)).toEqual(labels(a.glyphs));
     }
   });
+  it('glyphs match the real keyboard/mouse bindings and the on-screen touch buttons', () => {
+    const table: [IntroStepId, string[], string[]][] = [
+      ['look', ['mouse-move'], ['drag']],
+      ['walk', ['W', 'A', 'S', 'D'], ['stick']],
+      ['sprint', ['Shift', 'W'], ['Run', 'stick']],
+      ['jump', ['Space'], ['Jump']],
+      ['swing', ['Q', 'mouse-right'], ['Swing']],
+      ['map', ['M'], ['Map']],
+    ];
+    for (const [step, keyboard, touch] of table) {
+      expect(labels(promptFor(step, 'keyboard').glyphs)).toEqual(keyboard);
+      expect(labels(promptFor(step, 'touch').glyphs)).toEqual(touch);
+    }
+  });
 });
 
 describe('last-used input device', () => {
-  it('follows the device in use and ignores the ghost mouse events after a touch', () => {
+  it('follows the device in use, ignores the ghost mouse events after a touch, and unsubscribes cleanly', () => {
     const t = new InputDeviceTracker('keyboard'), seen: string[] = [];
-    t.onChange((d) => seen.push(d));
+    const off = t.onChange((d) => seen.push(d));
     expect(t.note('mouse', 0)).toBe('keyboard');
     expect(t.note('touch', 1000)).toBe('touch');
     expect(t.note('mouse', 1300)).toBe('touch');                 // synthesized compatibility click
@@ -56,12 +51,8 @@ describe('last-used input device', () => {
     expect(t.note('pen', 8000)).toBe('touch');
     expect(t.note('key', 8001)).toBe('keyboard');                // a key press is never a ghost
     expect(seen).toEqual(['touch', 'keyboard', 'touch', 'keyboard']);
-  });
-  it('unsubscribes cleanly and can start as touch', () => {
-    const t = new InputDeviceTracker('touch'), seen: string[] = [];
-    const off = t.onChange((d) => seen.push(d));
-    off(); t.note('key', 1);
-    expect(t.device).toBe('keyboard'); expect(seen).toEqual([]);
+    off(); t.note('touch', 9000);
+    expect(t.device).toBe('touch'); expect(seen.length).toBe(4);
   });
 });
 
@@ -80,9 +71,7 @@ describe('intro persistence', () => {
   });
   it('survives corrupt or unavailable storage', () => {
     const kv = new MemoryStore();
-    kv.setItem(INTRO_KEY, '{not json'); expect(new IntroStore(kv).seen).toBe(false);
-    kv.setItem(INTRO_KEY, '"a string"'); expect(new IntroStore(kv).seen).toBe(false);
-    kv.setItem(INTRO_KEY, '{"seen":"yes"}'); expect(new IntroStore(kv).seen).toBe(false);
+    for (const raw of ['{not json', '"a string"', '{"seen":"yes"}']) { kv.setItem(INTRO_KEY, raw); expect(new IntroStore(kv).seen).toBe(false); }
     const broken: KeyValueStore = { getItem: () => { throw new Error('denied'); }, setItem: () => { throw new Error('quota'); }, removeItem: () => { throw new Error('denied'); } };
     const s = new IntroStore(broken);
     expect(s.seen).toBe(false);
@@ -92,19 +81,19 @@ describe('intro persistence', () => {
 });
 
 describe('tips', () => {
-  it('never more than one tip per 45 seconds; a held-back tip is not used up', () => {
+  it('never more than one tip per 45 seconds (even if the clock goes backwards); a held-back tip is not used up', () => {
     const t = new Tips(new MemoryStore());
-    expect(t.minGapS).toBe(45);
     expect(t.offer('quest-board', { nowS: 100 })).toEqual({ id: 'quest-board', text: TIP_TEXT['quest-board'] });
-    expect(t.offer('fact-plaque', { nowS: 110 })).toBeNull();
+    expect(t.offer('fact-plaque', { nowS: 50 })).toBeNull();
     expect(t.offer('fact-plaque', { nowS: 144.9 })).toBeNull();
     expect(t.cooldown(144.9)).toBeCloseTo(0.1, 5);
     expect(t.hasSeen('fact-plaque')).toBe(false);
     expect(t.offer('fact-plaque', { nowS: 145 })?.id).toBe('fact-plaque');
     expect(t.offer('indoors', { nowS: 150 })).toBeNull();
+    expect(new Tips(new MemoryStore(), 10).minGapS).toBe(10);
     // brute force: whatever is offered, shown tips are always >= 45 s apart
     const u = new Tips(new MemoryStore()), shown: number[] = [];
-    for (let s = 0; s < 600; s += 1) if (u.offer(`custom-${s}`, { nowS: s }, 'text')) shown.push(s);
+    for (let s = 0; s < 600; s += 0.25) for (const id of ['quest-board', 'indoors', `custom-${Math.floor(s)}`]) if (u.offer(id, { nowS: s }, 'text')) shown.push(s);
     expect(shown.length).toBe(14);
     for (let i = 1; i < shown.length; i++) expect(shown[i] - shown[i - 1]).toBeGreaterThanOrEqual(45);
   });
@@ -120,24 +109,35 @@ describe('tips', () => {
     expect(new Tips(kv).offer('rain', { nowS: 0 })?.id).toBe('rain');
     expect(JSON.parse(kv.getItem(TIPS_KEY) as string).seen.rain).toBe(true);
   });
-  it('stays quiet during a quest and while the intro is busy, without burning the tip', () => {
-    const t = new Tips(new MemoryStore());
+  it('stays quiet during a quest, while the intro is busy and when disabled (persisted), without burning the tip', () => {
+    const kv = new MemoryStore(), t = new Tips(kv);
     expect(t.offer('quest-board', { nowS: 0, inQuest: true })).toBeNull();
     expect(t.offer('quest-board', { nowS: 1, busy: true })).toBeNull();
+    t.setEnabled(false);
+    expect(t.offer('quest-board', { nowS: 2 })).toBeNull();
+    expect(new Tips(kv).enabled).toBe(false);
     expect(t.hasSeen('quest-board')).toBe(false);
     expect(t.cooldown(2)).toBe(0);
+    t.setEnabled(true);
     expect(t.offer('quest-board', { nowS: 2 })?.id).toBe('quest-board');
   });
-  it('can be disabled in settings (persisted) and supports custom tips', () => {
-    const kv = new MemoryStore(), t = new Tips(kv);
-    t.setEnabled(false);
-    expect(t.offer('rain', { nowS: 0 })).toBeNull();
-    expect(new Tips(kv).enabled).toBe(false);
-    expect(t.hasSeen('rain')).toBe(false);
-    t.setEnabled(true);
-    expect(t.offer('unknown-id', { nowS: 0 })).toBeNull();          // no text => nothing to show, nothing burnt
-    expect(t.offer('first-bus', { nowS: 0 }, 'Buses run on a real loop.')).toEqual({ id: 'first-bus', text: 'Buses run on a real loop.' });
-    expect(new Tips(kv, 10).minGapS).toBe(10);
+  it('custom tips need text; garbage clocks and prototype-named ids show nothing and do not break the limiter', () => {
+    const t = new Tips(new MemoryStore());
+    expect(t.offer('rain', { nowS: NaN })).toBeNull();
+    expect(t.offer('__proto__', { nowS: 1 }, 'x')).toBeNull();
+    expect(t.offer('unknown-id', { nowS: 1 })).toBeNull();          // no text => nothing to show, nothing burnt
+    expect(t.offer('first-bus', { nowS: 1 }, 'Buses run on a real loop.')).toEqual({ id: 'first-bus', text: 'Buses run on a real loop.' });
+    expect(t.offer('constructor', { nowS: 1000 }, 'custom')).not.toBeNull();   // an odd but legal custom id works once
+    expect(t.offer('constructor', { nowS: 2000 }, 'custom')).toBeNull();
+  });
+  it('corrupt persisted records fall back to defaults', () => {
+    for (const raw of ['null', '[]', '"x"', '{"enabled":"nope","seen":7}', '{"seen":null}', '{', '{"seen":{"rain":true}}']) {
+      const store = new MemoryStore(); store.setItem(TIPS_KEY, raw);
+      const tips = new Tips(store);
+      expect(tips.enabled).toBe(true);
+      const got = tips.offer('rain', { nowS: 10 });
+      if (raw.includes('"rain":true')) expect(got).toBeNull(); else expect(got).not.toBeNull();
+    }
   });
 });
 
@@ -155,15 +155,17 @@ describe('spawn framing', () => {
     expect(Math.abs(yawTowards(0, 0, 0, 10))).toBeCloseTo(Math.PI, 6);
     expect((horizontalFov(60, 16 / 9) * 180) / Math.PI).toBeCloseTo(91.5, 0);
   });
-  it('landscape: the Bruin Bear and a second landmark are both in frame, camera looking between them', () => {
+  it('landscape frames the Bruin Bear plus a second landmark; portrait is too narrow, so the bear alone is framed off-centre', () => {
     const shot = spawnShot(SPAWN, [BEAR, PAULEY, ROYCE], { aspect: 16 / 9 });
     expect(shot.inView[0]).toBe('Bruin Bear');
-    expect(shot.inView.length).toBeGreaterThanOrEqual(2);
     expect(shot.inView).toContain('Pauley Pavilion');               // Royce is behind the bear's back from the spawn point
     const [fx, fz] = fwd(shot.yaw);
     expect(fx * (BEAR.x - SPAWN[0]) + fz * (BEAR.z - SPAWN[1])).toBeGreaterThan(0);     // the bear is in front
     expect(fx * (PAULEY.x - SPAWN[0]) + fz * (PAULEY.z - SPAWN[1])).toBeGreaterThan(0);
     expect(shot.pitch).toBeGreaterThan(0.04); expect(shot.pitch).toBeLessThanOrEqual(0.3);
+    const portrait = spawnShot(SPAWN, [BEAR, PAULEY, ROYCE], { aspect: 390 / 844 });
+    expect(portrait.inView).toEqual(['Bruin Bear']);
+    expect(Math.abs(portrait.yaw - yawTowards(SPAWN[0], SPAWN[1], BEAR.x, BEAR.z))).toBeGreaterThan(0.02);
   });
   it('prefers the heavier companion when both fit, and never loses the primary', () => {
     const a = { name: 'A', x: 0, z: -20, weight: 3 }, left = { name: 'L', x: -30, z: -60, weight: 1 }, right = { name: 'R', x: 30, z: -60, weight: 2 };
@@ -172,16 +174,22 @@ describe('spawn framing', () => {
     expect(shot.yaw).toBeLessThan(0);                                // leaning east, towards R
     for (const aspect of [0.46, 0.75, 1, 1.78, 2.4]) expect(spawnShot(SPAWN, [BEAR, PAULEY, ROYCE], { aspect }).inView[0]).toBe('Bruin Bear');
   });
-  it('portrait phones: too narrow for two landmarks, so the bear is framed off-centre', () => {
-    const shot = spawnShot(SPAWN, [BEAR, PAULEY, ROYCE], { aspect: 390 / 844 });
-    expect(shot.inView).toEqual(['Bruin Bear']);
-    const straight = yawTowards(SPAWN[0], SPAWN[1], BEAR.x, BEAR.z);
-    expect(Math.abs(shot.yaw - straight)).toBeGreaterThan(0.02);
-  });
-  it('degenerate input', () => {
+  it('degenerate input: no landmarks, one landmark, landmarks on the spawn, NaN aspect, zero camDist, huge coordinates', () => {
     expect(spawnShot([0, 0], [])).toEqual({ yaw: 0, pitch: 0.2, inView: [] });
     const only = spawnShot([0, 0], [{ name: 'X', x: 10, z: 0 }]);
     expect(only.inView).toEqual(['X']);
     expect(only.yaw).toBeCloseTo(-Math.PI / 2, 1);
+    const cases = [
+      spawnShot([0, 0], [{ name: 'a', x: 0, z: 0 }]),
+      spawnShot([0, 0], [{ name: 'a', x: 0, z: 0 }, { name: 'b', x: 0, z: 0, height: 1e9 }]),
+      spawnShot([5, 5], [{ name: 'a', x: 5, z: -5 }, { name: 'b', x: -500, z: 5 }], { aspect: 4, camDist: 0 }),
+      spawnShot([1e6, -1e6], [{ name: 'a', x: 1e6 + 3, z: -1e6 }, { name: 'b', x: 0, z: 0 }]),
+      spawnShot([0, 0], [{ name: 'a', x: 0, z: -10 }], { aspect: NaN }),
+    ];
+    for (const s of cases) {
+      expect(Number.isFinite(s.yaw)).toBe(true); expect(Math.abs(s.yaw)).toBeLessThanOrEqual(Math.PI + 1e-9);
+      expect(s.pitch).toBeGreaterThanOrEqual(0.05); expect(s.pitch).toBeLessThanOrEqual(0.31);
+      expect(s.inView).toContain('a');
+    }
   });
 });

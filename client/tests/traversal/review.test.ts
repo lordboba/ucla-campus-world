@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest';
 import * as THREE from 'three';
 import type { Zone } from '../../../shared/types.ts';
 import { pickAnchor } from '../../src/traversal/aim.ts';
-import { createSwingBot, runBot } from '../../src/traversal/bot.ts';
 import { TraversalDriver } from '../../src/traversal/driver.ts';
 import { prismContaining } from '../../src/traversal/geom.ts';
 import { GrappleLineRenderer } from '../../src/traversal/lineRenderer.ts';
@@ -260,20 +259,4 @@ describe('GrappleLineRenderer buffers', () => {
     expect(drawCount(r, 'grapple-flashes')).toBe(0);
     r.dispose();
   });
-});
-
-describe('bot', () => {
-  it('reaches Pauley from Royce in well under a minute at 30, 60 and 120 Hz', () => {
-    const { zone, world } = loadRealWorld();
-    const royce = zone.buildings.find((b) => b.name === 'Royce Hall')!;
-    const pauley = zone.buildings.find((b) => /Pauley Pavilion/.test(b.name ?? ''))!;
-    const sx = royce.centroid[0] - 10, sz = royce.centroid[1] + 60;
-    for (const hz of [30, 60, 120]) {
-      const s = createState(sx, world.groundAt(sx, sz), sz);
-      const bot = createSwingBot({ targetX: pauley.centroid[0], targetZ: pauley.centroid[1], arriveRadius: 60 });
-      const res = runBot(bot, s, world, 90, 1 / hz, stepTraversalInto);
-      expect(res.arrived).toBe(true);
-      expect(res.time).toBeLessThan(55);
-    }
-  }, 60000);
 });

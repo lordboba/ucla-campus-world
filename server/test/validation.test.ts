@@ -87,3 +87,15 @@ test('RateLimiter: 5 per 5 s sliding window', () => {
   assert.equal(rl.allow(6004), true);   // the remaining four expire by 6004 ...
   assert.equal(rl.allow(20_000), true);
 });
+
+test('state: equipped cosmetics are an optional short list of reward-id shaped strings', () => {
+  const base = { t: 'state', zone: 'ucla', interior: null, room: null, p: [0, 0, 0], yaw: 0, anim: 'idle' };
+  const ok = parseC2S(JSON.stringify({ ...base, cos: ['title-punctual', 'trail-honey-paws'] }));
+  assert.ok(ok.ok && ok.msg.t === 'state');
+  assert.deepEqual(ok.msg.cos, ['title-punctual', 'trail-honey-paws']);
+  const none = parseC2S(JSON.stringify({ ...base, cos: [] }));
+  assert.ok(none.ok && none.msg.t === 'state' && none.msg.cos === undefined);
+  for (const bad of [['<b>'], 'title', [1], ['a', 'b', 'c', 'd', 'e', 'f'], ['x'.repeat(41)]]) {
+    assert.equal(parseC2S(JSON.stringify({ ...base, cos: bad })).ok, false, JSON.stringify(bad));
+  }
+});

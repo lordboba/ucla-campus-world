@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import { ChunkManager } from '../../src/stream/chunkManager.ts';
 import { assignBuildings, distanceToChunk } from '../../src/stream/chunks.ts';
+import type { Zone } from '../../../shared/types.ts';
+import { FadePool } from '../../src/stream/fade.ts';
 import { MainThreadGeometrySource, type GeometrySource } from '../../src/stream/geometrySource.ts';
 import { selectLod } from '../../src/stream/lod.ts';
 import { uclaTerrain, uclaZone } from './_data.ts';
@@ -32,12 +34,23 @@ function settle(m: ChunkManager, cam: THREE.Camera, max = 6000): number {
 }
 
 describe('ChunkManager (main-thread source, budgeted builds)', () => {
-  it('streams in exactly the chunks in range, at the LOD their distance asks for, within the budget', () => {
+  it('streams in exactly the chunks in range, nearest first, at the LOD their distance asks for, within the budget; no rebuilds on jitter', () => {
     const { m } = manager();
     const cam = makeCamera(120, 0, -130);
-    const frames = settle(m, cam);
+    const inRange = [...assignBuildings(zone.buildings).values()].map((c) => ({ key: c.key, d: distanceToChunk(c, 120, -130) })).filter((c) => c.d < 900).sort((a, b) => a.d - b.d);
+    const nearest = inRange[0].key, far = inRange[inRange.length - 1].key;
+    let nearestAt = -1, farAt = -1, frames = 0;
+    do {
+      m.update(cam, 1 / 60);
+      if (nearestAt < 0 && m.shownLod(nearest) >= 0) nearestAt = frames;
+      if (farAt < 0 && m.shownLod(far) >= 0) farAt = frames;
+      frames++;
+    } while (!m.settled && frames < 6000);
     expect(m.settled).toBe(true);
     expect(frames).toBeGreaterThan(5);     // the budget spreads the work over many frames
+    expect(nearestAt).toBeGreaterThanOrEqual(0);
+    expect(nearestAt).toBeLessThan(4);
+    expect(farAt).toBeGreaterThan(nearestAt + 5);
     const s = m.stats();
     const expected = [0, 0, 0];
     for (const c of assignBuildings(zone.buildings).values()) {
@@ -61,42 +74,17 @@ describe('ChunkManager (main-thread source, budgeted builds)', () => {
     }
     expect(s.triangles[0] + s.triangles[1] + s.triangles[2]).toBeGreaterThan(20_000);
     expect(s.triangles[0] + s.triangles[1] + s.triangles[2]).toBeLessThan(80_000);
-    m.dispose();
-    expect(m.group.children.length).toBe(0);
-    m.update(cam, 1 / 60); // no-op after dispose
-  });
-
-  it('loads the chunk under the camera before distant ones', () => {
-    const { m } = manager();
-    const cam = makeCamera(120, 0, -130);
-    let nearestAt = -1, farAt = -1;
-    const chunks = [...assignBuildings(zone.buildings).values()].map((c) => ({ key: c.key, d: distanceToChunk(c, 120, -130) })).filter((c) => c.d < 900).sort((a, b) => a.d - b.d);
-    const nearest = chunks[0].key, far = chunks[chunks.length - 1].key;
-    for (let f = 0; f < 5000 && (f === 0 || !m.settled); f++) {
-      m.update(cam, 1 / 60);
-      if (nearestAt < 0 && m.shownLod(nearest) >= 0) nearestAt = f;
-      if (farAt < 0 && m.shownLod(far) >= 0) farAt = f;
-    }
-    expect(nearestAt).toBeGreaterThanOrEqual(0);
-    expect(nearestAt).toBeLessThan(4);
-    expect(farAt).toBeGreaterThan(nearestAt + 5);
-    m.dispose();
-  });
-
-  it('does not rebuild anything while the camera jitters on a LOD boundary', () => {
-    const { m } = manager();
-    const cam = makeCamera(120, 0, -130);
-    settle(m, cam);
-    const builds = m.stats().builds;
+    // a 3 m wobble may refine a few chunks that sat just outside a threshold, but nothing flips back and forth
     for (let f = 0; f < 300; f++) {
       cam.position.set(120 + Math.sin(f * 1.3) * 3, 0, -130 + Math.cos(f * 0.7) * 3);
       cam.updateMatrixWorld();
       m.update(cam, 1 / 60);
     }
     settle(m, cam);
-    // a 3 m wobble may refine a few chunks that sat just outside a threshold, but nothing flips back and forth
-    expect(m.stats().builds - builds).toBeLessThan(8);
+    expect(m.stats().builds - s.builds).toBeLessThan(8);
     m.dispose();
+    expect(m.group.children.length).toBe(0);
+    m.update(cam, 1 / 60); // no-op after dispose
   });
 
   it('unloads what falls out of range, keeps LOD 2 geometry for reuse, and honours `exclude`', () => {
@@ -121,7 +109,7 @@ describe('ChunkManager (main-thread source, budgeted builds)', () => {
     m.dispose();
   });
 
-  it('cross-fades with per-mesh fade materials and returns to the shared material afterwards', () => {
+  it('cross-fades with per-mesh fade materials (robust to bad dt) and returns to the shared material afterwards', () => {
     const { m, material } = manager({ fadeMs: 200 });
     const cam = makeCamera(120, 0, -130);
     m.update(cam, 1 / 60);
@@ -130,6 +118,8 @@ describe('ChunkManager (main-thread source, budgeted builds)', () => {
     const fading = meshes(m).find((x) => (x.material as THREE.Material).name.endsWith(':fade'));
     expect(fading).toBeDefined();
     expect(((fading as THREE.Mesh).material as THREE.Material).defines?.STREAM_FADE).toBe('');
+    for (const dt of [NaN, -1, -Infinity]) m.update(cam, dt);   // bad frame steps neither finish nor break a fade
+    expect(m.stats().fading).toBeGreaterThan(0);
     settle(m, cam);
     expect(m.settled).toBe(true);
     expect(m.stats().fading).toBe(0);
@@ -206,5 +196,87 @@ describe('ChunkManager (asynchronous source, as with workers)', () => {
     m.dispose();
     await tick(); await tick();
     expect(m.group.children.length).toBe(0);
+  });
+});
+
+describe('ChunkManager edge cases', () => {
+  it('an empty zone, a NaN camera and garbage LOD distances do nothing and never throw', () => {
+    const empty = new ChunkManager({ zone: { buildings: [] } as Pick<Zone, 'buildings'>, materials: { building: new THREE.MeshLambertMaterial() }, lodDistances: D, source: new MainThreadGeometrySource() });
+    empty.update(makeCamera(0, 0, 0), 1 / 60);
+    expect(empty.settled).toBe(true);
+    expect(empty.stats().chunks).toBe(0);
+    empty.dispose(); empty.dispose();
+
+    const { m } = manager();
+    const cam = makeCamera(120, 0, -130);
+    settle(m, cam);
+    const before = m.stats().meshes;
+    expect(before).toBeGreaterThan(0);
+    const shownBefore = m.stats().shown.join();
+    const broken = makeCamera(NaN, NaN, NaN);            // a broken camera keeps what is shown (and must not load the whole zone)
+    for (let i = 0; i < 30; i++) m.update(broken, 1 / 60);
+    expect(m.stats().meshes).toBe(before);
+    expect(m.stats().shown.join()).toBe(shownBefore);
+    expect(m.settled).toBe(true);
+    m.setLodDistances([NaN, NaN, NaN]);                  // nothing in range
+    settle(m, cam);
+    expect(m.stats().meshes).toBe(0);
+    m.setLodDistances([900, 350, 120]);                  // unsorted
+    settle(m, cam);
+    expect(m.settled).toBe(true);
+    m.setLodDistances(D);
+    settle(m, cam);
+    expect(m.stats().meshes).toBe(before);
+    m.dispose();
+  });
+
+  it('a teleporting camera (new place every frame) never leaks meshes or geometry', () => {
+    const { m } = manager({ fadeMs: 200, budgetMs: 4 });
+    const cam = makeCamera(0, 0, 0);
+    let disposed = 0, created = 0;
+    const seen = new Set<THREE.BufferGeometry>();
+    for (let f = 0; f < 600; f++) {
+      cam.position.set(((f * 7919) % 1700) - 1100, (f % 5) * 40, ((f * 104729) % 2100) - 880); cam.updateMatrixWorld();
+      m.update(cam, 1 / 30);
+      for (const c of meshes(m)) if (!seen.has(c.geometry)) { seen.add(c.geometry); created++; c.geometry.addEventListener('dispose', () => { disposed++; }); }
+      expect(m.group.children.length).toBe(m.stats().meshes);
+    }
+    settle(m, cam);
+    expect(m.group.children.length).toBe(m.stats().meshes);
+    m.dispose();
+    expect(disposed).toBe(created);
+    expect(m.group.children.length).toBe(0);
+  });
+
+  it('a source whose build throws is counted, shows nothing and does not retry every frame', () => {
+    let calls = 0;
+    const { m } = manager({ source: { buildSync: () => { calls++; throw new Error('boom'); }, build: () => { throw new Error('unused'); }, mode: () => 'main-thread', dispose: () => undefined } });
+    const cam = makeCamera(120, 0, -130);
+    settle(m, cam);
+    const n = calls;
+    expect(n).toBeGreaterThan(0);
+    expect(m.stats().buildErrors).toBe(n);
+    for (let i = 0; i < 50; i++) m.update(cam, 1 / 60);
+    expect(calls).toBe(n);
+    expect(m.group.children.length).toBe(0);
+    m.dispose();
+  });
+
+  it('FadePool keeps a bounded number of idle materials and ignores double / foreign releases', () => {
+    const pool = new FadePool(new THREE.MeshLambertMaterial(), 3);
+    const ms = Array.from({ length: 10 }, () => pool.acquire());
+    expect(pool.size).toBe(10);
+    let disposed = 0;
+    for (const m of ms) m.material.addEventListener('dispose', () => { disposed++; });
+    for (const m of ms) pool.release(m);
+    pool.release(ms[0]); pool.release(ms[9]);
+    expect(pool.size).toBe(3);
+    expect(disposed).toBe(7);
+    const again = pool.acquire();
+    expect(ms.slice(0, 3)).toContain(again);
+    expect(again.fade.x).toBe(0); expect(again.fade.y).toBe(2);
+    pool.dispose();
+    expect(disposed).toBe(10);
+    expect(pool.size).toBe(0);
   });
 });

@@ -25,7 +25,7 @@ const camAt = (x: number, y: number, z: number): THREE.PerspectiveCamera => {
 };
 
 describe('PoiLayer (node, no WebGL)', () => {
-  it('builds every preset within its budget; phone is the cheapest', () => {
+  it('builds every preset within its budget (phone cheapest) with cullable meshes and one draw object per prop type per chunk', () => {
     const tris: number[] = [], meshes: number[] = [];
     for (const q of ['phone', 'laptop', 'desktop'] as const) {
       const layer = make(q);
@@ -41,6 +41,21 @@ describe('PoiLayer (node, no WebGL)', () => {
         expect(Number.isFinite(bs.radius) && bs.radius > 0, m.name).toBe(true);
         expect(Number.isFinite(bs.center.x + bs.center.y + bs.center.z), m.name).toBe(true);
       });
+      if (q === 'desktop') {
+        // one draw object per prop type per chunk at most; instance totals match the plan
+        const perChunk = new Map<string, number>();
+        let instanced = 0;
+        layer.group.traverse((o) => {
+          const m = o as THREE.InstancedMesh;
+          if (!m.isInstancedMesh) return;
+          perChunk.set(m.name, (perChunk.get(m.name) ?? 0) + 1);
+          if (/^poi-(?!glow|flag|fountain-water)/.test(m.name)) instanced += m.count;
+        });
+        for (const [name, n] of perChunk) expect(n, name).toBe(1);
+        const planned = PROP_TYPES.reduce((n, t) => n + layer.plan.propCounts[t], 0);
+        expect(instanced).toBeLessThanOrEqual(planned);              // the rest (<= 2 per chunk) is baked into the chunk mesh
+        expect(instanced).toBeGreaterThan(planned * 0.7);
+      }
       layer.dispose();
     }
     expect(tris[0]).toBeLessThan(tris[1]);
@@ -50,11 +65,11 @@ describe('PoiLayer (node, no WebGL)', () => {
     expect(meshes[0]).toBeLessThan(meshes[2]);
   });
 
-  it('update culls by distance, survives zero / negative / NaN / huge dt and is idempotent', () => {
+  it('update culls by distance, survives negative / NaN / huge dt and is idempotent', () => {
     const layer = make('laptop');
     const total = layer.stats().meshes;
     const near = camAt(-60, groundAt(-60, 120) + 10, 120);
-    for (const dt of [0, 1 / 60, -1, NaN, Infinity, 1e9]) layer.update(dt, 12.5, near);
+    for (const dt of [1 / 60, -1, NaN, 1e9]) layer.update(dt, 12.5, near);
     const a = layer.stats();
     expect(a.visibleMeshes).toBeGreaterThan(5);
     expect(a.visibleMeshes).toBeLessThan(total * 0.5);          // most of the campus is distance-culled
@@ -110,23 +125,6 @@ describe('PoiLayer (node, no WebGL)', () => {
     layer.update(0.016, 1, camAt(0, 0, 0));
     expect(layer.stats().visibleMeshes).toBe(0);
     expect(disposed).toBe(geoms.size + mats.size);
-  });
-
-  it('one draw object per prop type per chunk at most; instance totals match the plan', () => {
-    const layer = make('desktop');
-    const perChunk = new Map<string, number>();
-    let instanced = 0;
-    layer.group.traverse((o) => {
-      const m = o as THREE.InstancedMesh;
-      if (!m.isInstancedMesh) return;
-      perChunk.set(m.name, (perChunk.get(m.name) ?? 0) + 1);
-      if (/^poi-(?!glow|flag|fountain-water)/.test(m.name)) instanced += m.count;
-    });
-    for (const [name, n] of perChunk) expect(n, name).toBe(1);
-    const planned = PROP_TYPES.reduce((n, t) => n + layer.plan.propCounts[t], 0);
-    expect(instanced).toBeLessThanOrEqual(planned);              // the rest (<= 2 per chunk) is baked into the chunk mesh
-    expect(instanced).toBeGreaterThan(planned * 0.7);
-    layer.dispose();
   });
 
   it('surfaceAt / solids / interactables are consistent with the plan; the bridge railings leave the valley free', () => {

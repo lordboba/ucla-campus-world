@@ -1,7 +1,9 @@
 // Player roster + protocol handling, independent of sockets. The transport hands in raw text
 // frames and a `send` callback per connection; clock/random are injected.
-import type { PlayerState, S2C } from '../../shared/types.ts';
-import { ClassRush, type GameOptions, type GameUpdate } from './game.ts';
+import { isC2SQuestType } from '../../shared/quests/protocol.ts';
+import type { PlayerState, S2C, ZoneId } from '../../shared/types.ts';
+import { ClassRush, type GameOptions } from './game.ts';
+import { QuestServer, fixtureActivityConfigs, type ActivityConfigs, type LobbyOptions } from './quests/index.ts';
 import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S } from './validation.ts';
 
 export interface Transport {
@@ -26,10 +28,18 @@ export interface HubOptions extends GameOptions {
   spaceChangeMinMs?: number;
   /** A snapshot is sent every tick while anything changes, and at least this often when nothing does. Default 1000. */
   idleSnapMs?: number;
+  /**
+   * Opt-in quests (server/src/quests): per-round configs for Bear Tag / Hide and Seek (server.ts builds them
+   * from the published world data; the default is a tiny fixture so the hub works without files) and lobby tuning.
+   */
+  quests?: LobbyOptions & { configs?: ActivityConfigs };
 }
 
 export class Hub {
+  /** Class Rush rounds. Only players who opted in (C2S rush:opt, see quests/rush.ts) are registered with it. */
   readonly game: ClassRush;
+  /** Opt-in quests: Class Rush opt-in policy, Tag / Hide-and-Seek lobbies, solo leaderboards. */
+  readonly quests: QuestServer;
   private readonly now: () => number;
   private readonly maxPlayers: number;
   private readonly conns = new Set<Conn>();
@@ -37,8 +47,11 @@ export class Hub {
   private seq = 0;
   private readonly spaceChangeMinMs: number;
   private readonly idleSnapMs: number;
-  private dirty = true;
-  private lastSnapAt = -Infinity;
+  /** Zones in which some player state changed since that zone's last snapshot. */
+  private readonly dirtyZones = new Set<ZoneId>();
+  private readonly lastSnapAt = new Map<ZoneId, number>();
+  /** Somebody changed zone (or joined) since the last tick: the light global 'roster' goes out with the next snapshot. */
+  private zonesDirty = false;
   private readonly joinHooks = new Set<(send: (msg: S2C) => void, player: PlayerState) => void>();
 
   constructor(opts: HubOptions) {
@@ -47,6 +60,18 @@ export class Hub {
     this.spaceChangeMinMs = opts.spaceChangeMinMs ?? 0;
     this.idleSnapMs = opts.idleSnapMs ?? 1000;
     this.game = new ClassRush(opts);
+    const { configs, ...lobbyOpts } = opts.quests ?? {};
+    this.quests = new QuestServer({
+      host: {
+        send: (id, msg) => { const c = this.players.get(id); if (c) this.sendTo(c, msg); },
+        broadcast: (msg, filter) => this.broadcastWhere(msg, filter),
+        getPlayer: (id) => this.players.get(id)?.player ?? null,
+        now: this.now, random: opts.random,
+      },
+      configs: configs ?? fixtureActivityConfigs(),
+      rush: this.game,
+      ...lobbyOpts,
+    });
   }
 
   get playerCount(): number { return this.players.size; }
@@ -76,10 +101,10 @@ export class Hub {
     if (!p) return;
     conn.player = null;
     this.players.delete(p.id);
-    this.dirty = true;
-    this.game.removePlayer(p.id);
+    this.dirtyZones.add(p.zone);
+    // lobbies, Class Rush opt-in (opted-in players get the updated rush:state) and rate limiters
+    this.quests.onLeave(p.id);
     this.broadcast({ t: 'left', id: p.id });
-    if (this.players.size > 0) this.broadcast({ t: 'game', game: this.game.snapshot() });
   }
 
   /** Handle one inbound text frame. Never throws. */
@@ -93,22 +118,64 @@ export class Hub {
   }
 
   /**
-   * Call at 10 Hz: advances the game and broadcasts a snapshot when any player state changed since
+   * Call at 10 Hz: advances the opt-in activities and sends snapshots when any player state changed since
    * the last one (or as a keep-alive every idleSnapMs). No-op with zero players.
+   *
+   * INTEREST MANAGEMENT: a snapshot only lists the players in the RECEIVER's zone (always including the
+   * receiver), so a player at the Rose Bowl costs the campus crowd nothing at 10 Hz. Who exists at all stays
+   * global: 'welcome' / 'joined' / 'left' go to everybody, and a light 'roster' ({ id, zone } per player) is
+   * broadcast whenever somebody changes zone, so names, scores and "where is X" keep working across zones.
+   * Hide and Seek: the seeker's copy blanks unfound hiders (QuestServer.redactSnap).
    */
   tick(): void {
     if (this.players.size === 0) return;
-    for (const u of this.game.tick()) this.broadcastGame(u);
     const now = this.now();
-    if (!this.dirty && now - this.lastSnapAt < this.idleSnapMs) return;
-    this.dirty = false;
-    this.lastSnapAt = now;
-    this.broadcast({ t: 'snap', players: this.roster() });
+    this.quests.tick(now);
+    if (this.zonesDirty) {
+      this.zonesDirty = false;
+      this.broadcast({ t: 'roster', players: this.roster().map((p) => ({ id: p.id, zone: p.zone })) });
+    }
+    const byZone = new Map<ZoneId, PlayerState[]>();
+    for (const c of this.players.values()) {
+      const p = c.player!;
+      const list = byZone.get(p.zone);
+      if (list) list.push(p); else byZone.set(p.zone, [p]);
+    }
+    // a zone gets a snapshot when something in it changed, and as a keep-alive every idleSnapMs otherwise
+    for (const zone of [...byZone.keys()]) {
+      if (this.dirtyZones.has(zone) || now - (this.lastSnapAt.get(zone) ?? -Infinity) >= this.idleSnapMs) this.lastSnapAt.set(zone, now);
+      else byZone.delete(zone);
+    }
+    this.dirtyZones.clear();
+    if (byZone.size === 0) return;
+    const shared = new Map<ZoneId, string>(); // one serialisation per zone, reused for every receiver in it
+    for (const [id, c] of this.players) {
+      const zone = c.player!.zone, list = byZone.get(zone);
+      if (!list) continue;
+      const view = this.quests.redactSnap(id, list);
+      let data: string;
+      if (view === list) {
+        data = shared.get(zone) ?? JSON.stringify({ t: 'snap', players: list } satisfies S2C);
+        shared.set(zone, data);
+      } else data = JSON.stringify({ t: 'snap', players: view as PlayerState[] } satisfies S2C);
+      try { c.transport.send(data); } catch { /* socket gone */ }
+    }
   }
 
   private handle(conn: Conn, raw: string): void {
     const now = this.now();
     if (!conn.flood.allow(now)) return;
+    // Quest frames (rush:opt, lobby:*, tag:claim, hs:found, quest:done, quest:board) are validated and handled
+    // by the QuestServer; parseC2S only knows the base protocol. Same size limit as there.
+    if (typeof raw === 'string' && raw.length <= LIMITS.maxMessageBytes && raw.includes(':')) {
+      let peek: unknown = null;
+      try { peek = JSON.parse(raw); } catch { /* parseC2S reports it */ }
+      if (peek !== null && typeof peek === 'object' && isC2SQuestType((peek as { t?: unknown }).t)) {
+        if (Buffer.byteLength(raw, 'utf8') > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+        if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
+        return this.quests.onRaw(conn.player.id, peek);
+      }
+    }
     const parsed = parseC2S(raw);
     if (!parsed.ok) return this.sendTo(conn, { t: 'error', message: parsed.error });
     const msg = parsed.msg;
@@ -136,14 +203,14 @@ export class Hub {
       };
       conn.player = player;
       this.players.set(player.id, conn);
-      this.dirty = true;
-      const started = this.game.addPlayer(player.id);
-      this.sendTo(conn, { t: 'welcome', id: player.id, players: this.roster(), game: this.game.snapshot(), serverTime: now });
+      this.dirtyZones.add(player.zone);
+      this.zonesDirty = true;
+      // Class Rush is opt-in: nobody is in the game on join, so welcome.game is the empty GameState
+      // (round 0, no target). The client opts in with { t: 'rush:opt', in: true } and gets rush:state.
+      this.sendTo(conn, { t: 'welcome', id: player.id, players: this.roster(), game: this.quests.gameFor(player.id), serverTime: now });
       // per-player greetings of attached services (weather report ...), right after the welcome
       for (const cb of this.joinHooks) { try { cb((m) => this.sendTo(conn, m), player); } catch (err) { console.error('[hub] join hook error', err); } }
       this.broadcast({ t: 'joined', player }, conn);
-      // Everyone else learns about the new score entry (and the round, if this join started one).
-      this.broadcast({ t: 'game', game: this.game.snapshot(), ...(started?.event ? { event: started.event } : {}) }, conn);
       return;
     }
 
@@ -158,17 +225,22 @@ export class Hub {
           if (now - conn.lastSpaceChangeAt < this.spaceChangeMinMs) return; // ignored; the client keeps sending and it applies shortly
           conn.lastSpaceChangeAt = now;
         }
-        if (!this.dirty && !(player.zone === msg.zone && player.interior === msg.interior && player.room === msg.room && player.anim === msg.anim
-          && player.yaw === msg.yaw && player.p[0] === msg.p[0] && player.p[1] === msg.p[1] && player.p[2] === msg.p[2])) this.dirty = true;
+        if (!(player.zone === msg.zone && player.interior === msg.interior && player.room === msg.room && player.anim === msg.anim
+          && player.yaw === msg.yaw && player.p[0] === msg.p[0] && player.p[1] === msg.p[1] && player.p[2] === msg.p[2])) this.dirtyZones.add(msg.zone);
+        if (player.zone !== msg.zone) { this.zonesDirty = true; this.dirtyZones.add(player.zone); }
         player.zone = msg.zone;
         player.interior = msg.interior;
         player.room = msg.room;
         player.p = msg.p;
         player.yaw = msg.yaw;
         player.anim = msg.anim;
+        // equipped cosmetics ride along (display only; ids are shape-checked in validation.ts)
+        if (msg.cos) { if (player.cos?.join() !== msg.cos.join()) this.dirtyZones.add(msg.zone); player.cos = msg.cos; }
+        else if (player.cos) { delete player.cos; this.dirtyZones.add(msg.zone); }
         if (!conn.hasState) conn.lastSpaceChangeAt = now; // the first report counts as a change of space
         conn.hasState = true;
         conn.lastStateAt = now;
+        this.quests.onPlayerState(player.id, player); // tag / hide-and-seek positions and rooms
         return;
       }
       case 'chat': {
@@ -176,9 +248,10 @@ export class Hub {
         return this.broadcast({ t: 'chat', id: player.id, name: player.name, text: msg.text, ts: now });
       }
       case 'claim': {
-        const res = this.game.claim(player.id, msg.classroomId, player);
-        if (!res.ok) return this.sendTo(conn, { t: 'error', message: `claim rejected: ${res.reason}` });
-        return this.broadcastGame(res.update);
+        // opted-in players only; a valid claim is announced to every opted-in player as rush:state
+        const res = this.quests.onRushClaim(player.id, msg.classroomId);
+        if (!res.ok) this.sendTo(conn, { t: 'error', message: `claim rejected: ${res.reason}` });
+        return;
       }
     }
   }
@@ -195,8 +268,13 @@ export class Hub {
   /** Send a server-originated message to every joined player (services such as weather). */
   broadcastAll(msg: S2C): void { this.broadcast(msg); }
 
-  private broadcastGame(u: GameUpdate): void {
-    this.broadcast(u.event ? { t: 'game', game: u.game, event: u.event } : { t: 'game', game: u.game });
+  /** Sends to the joined players for which `filter(playerId)` holds (all of them without a filter). */
+  private broadcastWhere(msg: S2C, filter?: (playerId: string) => boolean): void {
+    const data = JSON.stringify(msg);
+    for (const [id, c] of this.players) {
+      if (filter && !filter(id)) continue;
+      try { c.transport.send(data); } catch { /* socket gone */ }
+    }
   }
 
   private sendTo(conn: Conn, msg: S2C): void {

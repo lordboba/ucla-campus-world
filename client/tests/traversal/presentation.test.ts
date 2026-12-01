@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { createPoseHint, poseHint, speedFx, suggestCamDist, suggestFov, suggestLookAhead, traversalAnim } from '../../src/traversal/camera.ts';
 import { TraversalDriver } from '../../src/traversal/driver.ts';
-import { ribbonPoint, RIBBON_THROW_TIME } from '../../src/traversal/ribbon.ts';
-import { attachTo, stepTraversalInto } from '../../src/traversal/step.ts';
+import { ribbonPoint } from '../../src/traversal/ribbon.ts';
+import { attachTo } from '../../src/traversal/step.ts';
 import { TRAVERSAL as T, createInput, createState } from '../../src/traversal/types.ts';
 import { simpleWorld } from './helpers.ts';
 
 describe('camera suggestions', () => {
-  it('fov and boom grow monotonically with speed and stay bounded', () => {
+  it('fov and boom grow monotonically with speed and stay bounded; look-ahead leads the motion, capped at 5 m, zero when walking', () => {
     let pf = 0, pd = 0;
     for (let v = 0; v <= 60; v += 2) {
       const f = suggestFov(60, v), d = suggestCamDist(7, v, false);
@@ -20,9 +20,7 @@ describe('camera suggestions', () => {
     expect(suggestCamDist(7, 0, false)).toBe(7);
     expect(suggestCamDist(7, 0, true)).toBeGreaterThan(7);
     expect(speedFx(5)).toBe(0); expect(speedFx(40)).toBe(1);
-  });
-
-  it('look-ahead leads the motion, capped at 5 m, and is zero when walking', () => {
+    // look-ahead leads the motion, capped at 5 m, and is zero when walking
     const s = createState();
     const out: [number, number, number] = [9, 9, 9];
     s.vx = 3; expect(suggestLookAhead(s, out)).toEqual([0, 0, 0]);
@@ -102,7 +100,6 @@ describe('TraversalDriver (fixed step)', () => {
     expect([d.state.x, d.state.y, d.state.z, d.state.vx, d.state.vy, d.state.vz]).toEqual([50, 0, 50, 0, 0, 0]);
     expect(d.state.attachSeq).toBe(1);
     expect(d.render.x).toBe(50);
-    void stepTraversalInto;
   });
 });
 
@@ -119,6 +116,5 @@ describe('line ribbon shape', () => {
     expect(out[1]).toBeLessThan(10 - 0.5);                  // slack: sags
     ribbonPoint(out, 1, 0, 0, 0, 10, 20, 0, 0, 0.5, 0, 0);
     expect(out[0]).toBeLessThan(10);                        // mid-throw: tip has not arrived
-    expect(RIBBON_THROW_TIME).toBeGreaterThan(0.05);
   });
 });

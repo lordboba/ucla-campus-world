@@ -1,43 +1,32 @@
 import { describe, expect, it, vi } from 'vitest';
 import { PassHealth, composerSamples, planPostChain, type PostPassId } from '../../src/perf/postPlan.ts';
-import { applyOverrides, presetSettings } from '../../src/perf/settings.ts';
+import { applyOverrides, presetSettings, type QualityPreset } from '../../src/perf/settings.ts';
 
 describe('planPostChain', () => {
-  it('assembles the chain per preset', () => {
-    expect(planPostChain(presetSettings('phone'))).toEqual([]);
-    expect(planPostChain(presetSettings('laptop'))).toEqual(['render', 'bloom', 'output', 'fxaa']);
-    expect(planPostChain(presetSettings('desktop'))).toEqual(['render', 'ao', 'bloom', 'output', 'smaa']);
-  });
-
-  it('honours individual toggles and keeps the order (AO + bloom before tone mapping, AA after)', () => {
-    const d = presetSettings('desktop');
-    expect(planPostChain(applyOverrides(d, '?post=0'))).toEqual([]);
-    expect(planPostChain(applyOverrides(d, '?ao=0'))).toEqual(['render', 'bloom', 'output', 'smaa']);
-    expect(planPostChain(applyOverrides(d, '?bloom=0&aa=fxaa'))).toEqual(['render', 'ao', 'output', 'fxaa']);
-    expect(planPostChain(applyOverrides(d, '?bloomk=0'))).toEqual(['render', 'ao', 'output', 'smaa']);
-    expect(planPostChain(applyOverrides(d, '?ao=0&bloom=0&aa=none'))).toEqual(['render', 'output']);
-    expect(planPostChain(applyOverrides(presetSettings('laptop'), '?ao=1'))).toEqual(['render', 'ao', 'bloom', 'output', 'fxaa']);
-    for (const q of ['', '?ao=0', '?bloom=0', '?aa=fxaa']) {
-      const chain = planPostChain(applyOverrides(d, q));
-      expect(chain[0]).toBe('render');
-      const out = chain.indexOf('output');
-      for (const hdr of ['ao', 'bloom'] as PostPassId[]) if (chain.includes(hdr)) expect(chain.indexOf(hdr)).toBeLessThan(out);
-      for (const ldr of ['fxaa', 'smaa'] as PostPassId[]) if (chain.includes(ldr)) expect(chain.indexOf(ldr)).toBeGreaterThan(out);
+  it('assembles the chain from preset, toggles and failed passes (AO + bloom before tone mapping, AA after)', () => {
+    const cases: [QualityPreset, string, PostPassId[], PostPassId[]][] = [
+      // preset, URL overrides, failed passes, expected chain
+      ['phone', '', [], []],
+      ['laptop', '', [], ['render', 'bloom', 'output', 'fxaa']],
+      ['desktop', '', [], ['render', 'ao', 'bloom', 'output', 'smaa']],
+      ['desktop', '?post=0', [], []],
+      ['desktop', '?ao=0', [], ['render', 'bloom', 'output', 'smaa']],
+      ['desktop', '?bloom=0&aa=fxaa', [], ['render', 'ao', 'output', 'fxaa']],
+      ['desktop', '?bloomk=0', [], ['render', 'ao', 'output', 'smaa']], // zero-strength bloom = no bloom pass
+      ['desktop', '?ao=0&bloom=0&aa=none', [], ['render', 'output']],
+      ['laptop', '?ao=1', [], ['render', 'ao', 'bloom', 'output', 'fxaa']],
+      ['desktop', '', ['ao', 'smaa'], ['render', 'bloom', 'output']],
+      ['desktop', '', ['output'], []], // a failed essential pass means no chain
+      ['desktop', '', ['render'], []],
+    ];
+    for (const [preset, q, failed, expected] of cases) {
+      const s = applyOverrides(presetSettings(preset), q);
+      expect(planPostChain(s, failed.length ? new Set(failed) : undefined), `${preset}${q} -${failed}`).toEqual(expected);
     }
   });
 
-  it('drops failed passes; a failed essential pass means no chain', () => {
-    const d = presetSettings('desktop');
-    expect(planPostChain(d, new Set<PostPassId>(['ao', 'smaa']))).toEqual(['render', 'bloom', 'output']);
-    expect(planPostChain(d, new Set<PostPassId>(['output']))).toEqual([]);
-    expect(planPostChain(d, new Set<PostPassId>(['render']))).toEqual([]);
-  });
-
   it('composerSamples clamps to the device limit', () => {
-    expect(composerSamples({ msaa: 4 }, 16)).toBe(4);
-    expect(composerSamples({ msaa: 4 }, 2)).toBe(2);
-    expect(composerSamples({ msaa: 0 }, 16)).toBe(0);
-    expect(composerSamples({ msaa: 4 }, 0)).toBe(0);
+    for (const [msaa, max, want] of [[4, 16, 4], [4, 2, 2], [0, 16, 0], [4, 0, 0]] as [0 | 2 | 4, number, number][]) expect(composerSamples({ msaa }, max)).toBe(want);
   });
 });
 
@@ -46,7 +35,6 @@ describe('PassHealth', () => {
     const log = vi.fn();
     const h = new PassHealth(log);
     expect(h.fail('bloom', new Error('compile'))).toBe('disable-pass');
-    expect(h.fail('bloom')).toBe('already-failed');
     expect(h.fail('bloom')).toBe('already-failed');
     expect(log).toHaveBeenCalledTimes(1);
     expect(String(log.mock.calls[0][0])).toContain('"bloom"');

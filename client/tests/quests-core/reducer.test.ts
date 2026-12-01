@@ -278,10 +278,10 @@ describe('Game Day details', () => {
 });
 
 describe('Dorm Move-In details', () => {
-  it.skipIf(!W.dorms)('4 trips on foot, 2 with the cart', () => {
+  it.skipIf(!W.dorms)('3 trips on foot, 2 with the cart', () => {
     const plan = must(generateDormMoveIn(data, 505));
     const onFoot = playThrough(startQuest(plan, T0).instance, T0);
-    expect(onFoot.steps).toBe(8);
+    expect(onFoot.steps).toBe(6);
     expect(onFoot.instance.mastery).toBe(false);
     let inst = startQuest(plan, T0).instance;
     const r = step(inst, { t: 'interacted', targetId: 'cart' }, T0 + 1);
@@ -291,7 +291,8 @@ describe('Dorm Move-In details', () => {
     const carted = playThrough(inst, T0 + 2);
     expect(carted.steps).toBe(4);
     expect(carted.instance.mastery).toBe(true);
-    expect(carted.effects.filter((e) => e.t === 'carry' && e.item !== null).every((e) => e.t === 'carry' && e.count === 2)).toBe(true);
+    // 3 boxes with a 2-box cart: a full load, then the last one
+    expect(carted.effects.filter((e) => e.t === 'carry' && e.item !== null).map((e) => (e.t === 'carry' ? e.count : 0))).toEqual([2, 1]);
     // room number matching is forgiving about case / spaces, strict about the dorm
     const o = plan.objectives[0]!;
     if (o.kind !== 'carry' || o.dropoff.kind !== 'dorm-room') throw new Error('shape');
