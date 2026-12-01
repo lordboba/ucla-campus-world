@@ -29,5 +29,18 @@
   "colours": "ucla.groundcol.webp",
   "atlas": "2x2: asphalt paving / lawn planting, each covering the whole rectangle",
   "made": "tools/blender/procgen/ground_classes.py"
+ },
+ "planting": {
+  "file": "ucla.planting.webp",
+  "cell": 1.0,
+  "values": "surface index x 40",
+  "surfaces": [
+   "none",
+   "mulch",
+   "soil",
+   "litter",
+   "ivy",
+   "iceplant"
+  ]
  }
 }

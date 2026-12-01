@@ -34,6 +34,8 @@ export interface GroundImage {
    * inside; `colours` = 2x2 atlas of each class's smooth colour field (asphalt, paving / lawn, planting).
    */
   classes?: { names: string[]; sdf: string; sdfClip: number; colours: string };
+  /** Planting surfaces per 1 m cell (value = index x 40 into `surfaces`), ground_classes.py. */
+  planting?: { file: string; cell: number; surfaces: string[] };
 }
 
 export class Terrain {

@@ -1,68 +1,93 @@
-// Lawn grass as one continuous carpet grown on the terrain itself (no tiles, no grid).
+// Ground cover as continuous carpets grown on the terrain itself (no tiles, no grid): lawn on the
+// lawn class, and in planting areas mulch / soil / leaf litter / ivy / ice plant.
 //
-// A patch of the terrain around the player (on the terrain's own nodes and triangles) is drawn N
-// times as thin shells, each lifted a little further along the surface normal. Every pixel of every
-// shell asks: is there lawn here, and does a grass strand reach this shell? Strand heights come from
-// the greenery library's lawn strand texture (the alpha of the shell material in
-// models/greenery/lawn_tile.glb, tools/blender/greenery/lawn_tile.py); where there is lawn comes from
-// the ground's surface classes (ground.ts groundClasses: an exact distance-to-lawn-edge field from
-// the aerial photo), so the lawn edge is crisp along the real lawn and the blades shorten towards
-// it. The colour is the lawn class's colour field
-// image's, pixel by pixel, times the strand texture's detail, and the light is the ground's own (the
-// golden-hour sun + sky on level ground, slope light, and the sun's shadow map), so the lawn matches
-// the ground around it exactly. The carpet fades out with distance into the ground image.
+// A patch of the terrain around the player (on the terrain's own nodes and triangles) is drawn as
+// thin shells per surface, each lifted a little further along the normal. Each pixel of each shell
+// asks: is this surface here, and does a strand / chip / leaf reach this shell? Heights and colours
+// come from the greenery library's surface textures (models/greenery/manifest.json "surfaces",
+// tools/blender/greenery/surfaces.py). Where each surface is: the lawn class's exact edge (ground.ts
+// groundClasses, a distance field) and, inside the planting class, world/<zone>.planting.webp (1 m
+// cells, tools/blender/procgen/ground_classes.py), with the boundaries between planting surfaces
+// wobbled by noise so they are organic rather than square. Light is the ground's own (the
+// golden-hour sun + sky on level ground, slope light, the sun's shadow map), so carpets and ground
+// match exactly. Carpets fade out with distance into the ground's class colours.
 
 import * as THREE from 'three';
 import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
-import { gltfLoader } from './landmarks.ts';
-import { groundTint, shadowRatio } from './sky.ts';
+import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
 import type { Terrain } from './terrain.ts';
 
 /** Carpet radius (m) round the player; it fades out over the last quarter. */
 const RADIUS = 90;
-/** Shell count and height (m): the library's lawn is ~7.5 cm blades in 12 shells. */
-const SHELLS = 14;
-const HEIGHT = 0.08;
+/** Nature surfaces stop sooner (they are low and dark; the ground's planting colour carries them). */
+const NATURE_RADIUS = 60;
+
+interface SurfaceSpec {
+  name: string; albedo: string; height: string; repeatM: number; carpetHeightM: number; shells: number;
+  meanLinearAlbedo: [number, number, number];
+}
+/** Planting surface index in ucla.planting.webp (value / 40). */
+const PLANTING_INDEX: Record<string, number> = { mulch: 1, soil: 2, litter: 3, ivy: 4, iceplant: 5 };
+
+/** A terrain patch (the terrain's own nodes and diagonals) that follows the player. */
+interface Patch { geom: THREE.BufferGeometry; pos: Float32Array; shade: Float32Array; n: number; ci: number; cj: number; centers: THREE.Vector2[] }
+function makePatch(terrain: Terrain, radius: number): Patch {
+  const n = Math.ceil((2 * radius) / terrain.cell) + 2, W = n + 1;
+  const pos = new Float32Array(W * W * 3), shade = new Float32Array(W * W * 3);
+  const idx: number[] = [];
+  for (let j = 0; j < n; j++) {
+    for (let i = 0; i < n; i++) {
+      const a = j * W + i, b = a + 1, d = a + W, e = d + 1;
+      idx.push(a, e, b, a, d, e); // the terrain's own diagonal (terrain.ts), facing up
+    }
+  }
+  const geom = new THREE.BufferGeometry();
+  geom.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geom.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(W * W * 3), 3));
+  geom.setAttribute('aShade', new THREE.BufferAttribute(shade, 3));
+  geom.setIndex(idx);
+  return { geom, pos, shade, n, ci: NaN, cj: NaN, centers: [] };
+}
+
+interface Surface { mesh: THREE.InstancedMesh; kind: number; patch: Patch }
 
 export class Grass {
   readonly group = new THREE.Group();
-  private mesh: THREE.InstancedMesh;
-  private pos: Float32Array;
-  private shade: Float32Array;
-  private n: number;
-  private ci = NaN; private cj = NaN;
-  private uniforms: { uCenter: { value: THREE.Vector2 } };
+  private geoms: THREE.BufferGeometry[] = [];
+  private lawnPatch: Patch;
+  private naturePatch: Patch;
+  private surfaces: Surface[] = [];
+  /** Planting surface per 1 m cell (CPU copy), to switch off surfaces with nothing near the player. */
+  private plantCells: Uint8Array | null = null;
+  private pw = 0; private ph = 0; private px0 = 0; private pz0 = 0;
 
-  private constructor(private terrain: Terrain, material: THREE.Material, uniforms: Grass['uniforms']) {
+  private constructor(private terrain: Terrain) {
     this.group.name = 'grass';
-    this.uniforms = uniforms;
-    const c = terrain.cell;
-    this.n = Math.ceil((2 * RADIUS) / c) + 2;
-    const W = this.n + 1;
-    this.pos = new Float32Array(W * W * 3);
-    this.shade = new Float32Array(W * W * 3);
-    const idx: number[] = [];
-    for (let j = 0; j < this.n; j++) {
-      for (let i = 0; i < this.n; i++) {
-        const a = j * W + i, b = a + 1, d = a + W, e = d + 1;
-        idx.push(a, e, b, a, d, e); // the terrain's own diagonal (terrain.ts), facing up
-      }
-    }
+    this.lawnPatch = makePatch(terrain, RADIUS);
+    this.naturePatch = makePatch(terrain, NATURE_RADIUS);
+  }
+
+  private addSurface(material: THREE.Material, shells: number, base: boolean, kind: number, name: string): THREE.Vector2 {
+    const patch = kind === 0 ? this.lawnPatch : this.naturePatch;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(W * W * 3), 3));
-    g.setAttribute('aShade', new THREE.BufferAttribute(this.shade, 3));
-    const layers = new Float32Array(SHELLS);
-    for (let k = 0; k < SHELLS; k++) layers[k] = (k + 1) / SHELLS;
+    for (const k of ['position', 'normal', 'aShade']) g.setAttribute(k, patch.geom.getAttribute(k));
+    g.setIndex(patch.geom.getIndex());
+    const count = shells + (base ? 1 : 0);
+    const layers = new Float32Array(count);
+    for (let k = 0; k < count; k++) layers[k] = (base ? k : k + 1) / shells;
     g.setAttribute('aLayer', new THREE.InstancedBufferAttribute(layers, 1));
-    g.setIndex(idx);
-    this.mesh = new THREE.InstancedMesh(g, material, SHELLS);
+    const mesh = new THREE.InstancedMesh(g, material, count);
     const id = new THREE.Matrix4();
-    for (let k = 0; k < SHELLS; k++) this.mesh.setMatrixAt(k, id);
-    this.mesh.frustumCulled = false;
-    this.mesh.receiveShadow = true; this.mesh.castShadow = false;
-    this.mesh.name = 'grass-carpet';
-    this.group.add(this.mesh);
+    for (let k = 0; k < count; k++) mesh.setMatrixAt(k, id);
+    mesh.frustumCulled = false;
+    mesh.receiveShadow = true; mesh.castShadow = false;
+    mesh.name = `carpet:${name}`;
+    this.geoms.push(g);
+    const center = new THREE.Vector2();
+    patch.centers.push(center);
+    this.surfaces.push({ mesh, kind, patch });
+    this.group.add(mesh);
+    return center;
   }
 
   static async load(terrain: Terrain): Promise<Grass | null> {
@@ -70,133 +95,209 @@ export class Grass {
     const classes = groundClasses(terrain);
     if (!g || !classes || terrain.flat) return null;
     const manifest = await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json();
-    const spec = manifest.species?.lawn_tile as { file: string; lods: { lod: string; node: string }[] } | undefined;
-    if (!spec) return null;
-    const gltf = await gltfLoader().loadAsync(`models/greenery/${spec.file}`);
-    // the strand texture: the alpha-tested shell material of the library's lawn tile
-    let strand: THREE.Texture | null = null, perMetre = 1;
-    gltf.scene.traverse((o) => {
-      const m = o as THREE.Mesh;
-      const mat = m.isMesh ? (m.material as THREE.MeshStandardMaterial) : null;
-      if (strand || !mat?.map || !(mat.alphaTest > 0)) return;
-      strand = mat.map;
-      // its repeat per metre, from the tile's UVs over its 1 m extent
-      const uv = m.geometry.getAttribute('uv'), p = m.geometry.getAttribute('position');
-      let u0 = Infinity, u1 = -Infinity, x0 = Infinity, x1 = -Infinity;
-      for (let i = 0; i < uv.count; i++) { u0 = Math.min(u0, uv.getX(i)); u1 = Math.max(u1, uv.getX(i)); x0 = Math.min(x0, p.getX(i)); x1 = Math.max(x1, p.getX(i)); }
-      if (x1 > x0) perMetre = (u1 - u0) / (x1 - x0);
-    });
-    if (!strand) return null;
-    const st = strand as THREE.Texture;
-    st.wrapS = st.wrapT = THREE.RepeatWrapping; st.anisotropy = 8; st.needsUpdate = true;
-    const mean = strandMean(st);
-
+    const surfaces = manifest.surfaces as Record<string, SurfaceSpec> | undefined;
+    if (!surfaces?.lawn) return null;
+    const loader = new THREE.TextureLoader();
+    const tex = async (url: string, srgb: boolean): Promise<THREE.Texture> => {
+      const t = await loader.loadAsync(url);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      t.needsUpdate = true;
+      return t;
+    };
+    let planting: THREE.Texture | null = null;
+    if (g.planting) {
+      planting = await loader.loadAsync(`world/${g.planting.file}`);
+      planting.flipY = false; planting.colorSpace = THREE.NoColorSpace;
+      planting.magFilter = planting.minFilter = THREE.NearestFilter; planting.generateMipmaps = false;
+      planting.needsUpdate = true;
+    }
+    const grass = new Grass(terrain);
+    if (planting && g.planting) {
+      const img = planting.image as HTMLImageElement;
+      const cv = document.createElement('canvas');
+      cv.width = img.width; cv.height = img.height;
+      const ctx = cv.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(img, 0, 0);
+      const px = ctx.getImageData(0, 0, img.width, img.height).data;
+      grass.plantCells = new Uint8Array(img.width * img.height);
+      for (let k = 0; k < grass.plantCells.length; k++) grass.plantCells[k] = Math.round(px[k * 4] / 40);
+      grass.pw = img.width; grass.ph = img.height; grass.px0 = g.x0; grass.pz0 = g.z0;
+    }
     const ratio = shadowRatio();
-    const uniforms = {
-      uCenter: { value: new THREE.Vector2() },
-      uRadius: { value: RADIUS },
-      uHeight: { value: HEIGHT },
-      ...classUniforms(classes),
+    const shared = {
       uRect: { value: new THREE.Vector4(g.x0, g.z0, 1 / g.w, 1 / g.h) },
-      uStrand: { value: st },
-      uStrandScale: { value: perMetre },
-      uStrandMean: { value: mean },
+      uRectSize: { value: new THREE.Vector2(g.w, g.h) },
       uTint: { value: groundTint() },
       uShadowRatio: { value: new THREE.Vector3(ratio[0], ratio[1], ratio[2]) },
+      uPlant: { value: planting },
+      ...classUniforms(classes),
     };
-    const mat = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
-    mat.onBeforeCompile = (sh) => {
-      Object.assign(sh.uniforms, uniforms);
-      sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>
-          attribute float aLayer; attribute vec3 aShade;
-          uniform float uHeight;
-          varying vec2 vXZ; varying float vLayer; varying vec3 vShade;`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          transformed += normalize( normal ) * aLayer * uHeight;
-          vXZ = position.xz; vLayer = aLayer; vShade = aShade;`);
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>
-          ${CLASS_GLSL}
-          uniform sampler2D uStrand;
-          uniform vec4 uRect; uniform float uStrandScale; uniform vec3 uStrandMean;
-          uniform vec2 uCenter; uniform float uRadius; uniform vec3 uTint; uniform vec3 uShadowRatio;
-          varying vec2 vXZ; varying float vLayer; varying vec3 vShade;`)
-        .replace('#include <map_fragment>', `
-          vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
-          // lawn: exact edge from the surface classes' distance field; blades shorten over the last
-          // 0.8 m before the edge and fade out with distance
-          float dl = classDist( guv ).b;
-          float cov = classMask( vec3( dl ) ).x;
-          float fade = 1.0 - smoothstep( uRadius * 0.7, uRadius * 0.97, distance( vXZ, uCenter ) );
-          float tall = cov * fade * ( 0.4 + 0.6 * smoothstep( 0.0, 0.8, dl ) );
-          // two rotated, scaled samples of the strand texture break up its repeat
-          vec2 p1 = vXZ * uStrandScale;
-          vec2 p2 = mat2( 0.8, -0.6, 0.6, 0.8 ) * vXZ * ( uStrandScale * 0.71 ) + vec2( 0.37, 0.61 );
-          vec4 s1 = texture2D( uStrand, p1 ), s2 = texture2D( uStrand, p2 );
-          float strand = max( s1.a, s2.a );
-          if ( strand * tall < vLayer - 0.001 ) discard;
-          vec3 detail = ( s1.a >= s2.a ? s1.rgb : s2.rgb ) / uStrandMean;
-          diffuseColor.rgb = classCol( guv, 2.0 ) * clamp( detail, 0.0, 2.0 ) * mix( 0.72, 1.12, vLayer );`)
-        .replace('#include <opaque_fragment>', `{
-          float sunVis = 1.0;
-          #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
-            DirectionalLightShadow dls = directionalLightShadows[ 0 ];
-            sunVis = getShadow( directionalShadowMap[ 0 ], dls.shadowMapSize, dls.shadowIntensity, dls.shadowBias, dls.shadowRadius, vDirectionalShadowCoord[ 0 ] );
-          #endif
-          // the unlit ground's light (ground.ts): display colour x tint x slope light, shadows like the catcher
-          outgoingLight = diffuseColor.rgb * uTint * vShade * mix( uShadowRatio, vec3( 1.0 ), sunVis );
-        }
-        #include <opaque_fragment>`);
+    // lawn: its own carpet
+    const lawn = surfaces.lawn;
+    const [lalb, lhgt] = await Promise.all([tex(lawn.albedo, true), tex(lawn.height, false)]);
+    const lu = {
+      ...shared,
+      uCenter: { value: new THREE.Vector2() }, uRadius: { value: RADIUS },
+      uHeight: { value: Math.max(lawn.carpetHeightM, 0.075) },
+      uAlb: { value: lalb }, uHgt: { value: lhgt }, uRepeat: { value: 1 / lawn.repeatM },
+      uMean: { value: new THREE.Vector3(...lawn.meanLinearAlbedo) },
     };
-    mat.customProgramCacheKey = () => 'grass-carpet';
-    return new Grass(terrain, mat, uniforms);
+    lu.uCenter.value = grass.addSurface(carpetMaterial(lu, 'lawn', LAWN_GLSL), lawn.shells, false, 0, 'lawn');
+
+    // every planting surface in ONE carpet: each pixel samples only the surface it is on, so the
+    // shells are drawn once for all of them (a carpet per surface cost a full pass per shell each)
+    if (planting) {
+      const names = Object.keys(PLANTING_INDEX).filter((n) => surfaces[n]);
+      const maxH = Math.max(...names.map((n) => surfaces[n].carpetHeightM));
+      const nu: Record<string, THREE.IUniform> = {
+        ...shared,
+        uCenter: { value: new THREE.Vector2() }, uRadius: { value: NATURE_RADIUS },
+        uHeight: { value: maxH }, uDisplay: { value: 1 / GROUND_ALBEDO_SCALE },
+      };
+      for (const n of names) {
+        const s = surfaces[n], k = PLANTING_INDEX[n];
+        const [a, h] = await Promise.all([tex(s.albedo, true), tex(s.height, false)]);
+        nu[`uAlb${k}`] = { value: a }; nu[`uHgt${k}`] = { value: h };
+        nu[`uRep${k}`] = { value: 1 / s.repeatM }; nu[`uFrac${k}`] = { value: s.carpetHeightM / maxH };
+      }
+      nu.uCenter.value = grass.addSurface(carpetMaterial(nu, 'planting', natureGlsl(names.map((n) => PLANTING_INDEX[n]))), NATURE_SHELLS, true, 1, 'planting');
+    }
+    return grass;
   }
 
-  /** Move the carpet patch with the player (snapped to the terrain grid). */
+  /** Move the carpet patches with the player (snapped to the terrain grid). */
   update(px: number, pz: number): void {
-    const t = this.terrain, c = t.cell, n = this.n, W = n + 1;
+    if (this.movePatch(this.naturePatch, px, pz)) this.cullNature(px, pz);
+    this.movePatch(this.lawnPatch, px, pz);
+  }
+
+  private movePatch(p: Patch, px: number, pz: number): boolean {
+    const t = this.terrain, c = t.cell, n = p.n, W = n + 1;
     const i0 = Math.round((px - t.x0) / c) - (n >> 1), j0 = Math.round((pz - t.z0) / c) - (n >> 1);
-    if (i0 === this.ci && j0 === this.cj) return;
-    this.ci = i0; this.cj = j0;
+    if (i0 === p.ci && j0 === p.cj) return false;
+    p.ci = i0; p.cj = j0;
     const sh = [1, 1, 1];
     for (let j = 0; j <= n; j++) {
       for (let i = 0; i <= n; i++) {
         const k = (j * W + i) * 3;
         const x = t.x0 + (i0 + i) * c, z = t.z0 + (j0 + j) * c;
-        this.pos[k] = x; this.pos[k + 1] = t.node(i0 + i, j0 + j); this.pos[k + 2] = z;
+        p.pos[k] = x; p.pos[k + 1] = t.node(i0 + i, j0 + j); p.pos[k + 2] = z;
         terrainShade(t, x, z, sh);
-        this.shade[k] = sh[0]; this.shade[k + 1] = sh[1]; this.shade[k + 2] = sh[2];
+        p.shade[k] = sh[0]; p.shade[k + 1] = sh[1]; p.shade[k + 2] = sh[2];
       }
     }
-    const g = this.mesh.geometry;
-    g.attributes.position.needsUpdate = true;
-    g.attributes.aShade.needsUpdate = true;
-    g.computeVertexNormals();
-    this.uniforms.uCenter.value.set(t.x0 + (i0 + n / 2) * c, t.z0 + (j0 + n / 2) * c);
+    p.geom.attributes.position.needsUpdate = true;
+    p.geom.attributes.aShade.needsUpdate = true;
+    p.geom.computeVertexNormals();
+    for (const ctr of p.centers) ctr.set(t.x0 + (i0 + n / 2) * c, t.z0 + (j0 + n / 2) * c);
+    return true;
+  }
+
+  /** Switch off nature surfaces that have no cells within reach (every shell is a full pass). */
+  private cullNature(px: number, pz: number): void {
+    const cells = this.plantCells;
+    if (!cells) return;
+    const seen = new Set<number>();
+    const r = NATURE_RADIUS, step = 2;
+    const i0 = Math.floor(px - this.px0), j0 = Math.floor(pz - this.pz0);
+    for (let dj = -r; dj <= r; dj += step) {
+      for (let di = -r; di <= r; di += step) {
+        if (di * di + dj * dj > r * r) continue;
+        const i = i0 + di, j = j0 + dj;
+        if (i < 0 || j < 0 || i >= this.pw || j >= this.ph) continue;
+        seen.add(cells[j * this.pw + i]);
+      }
+    }
+    const any = [...seen].some((v) => v > 0);
+    for (const s of this.surfaces) if (s.kind > 0) s.mesh.visible = any;
   }
 
   dispose(): void {
-    this.mesh.geometry.dispose();
-    (this.mesh.material as THREE.Material).dispose();
+    this.lawnPatch.geom.dispose(); this.naturePatch.geom.dispose();
+    for (const g of this.geoms) g.dispose();
+    this.group.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh) (m.material as THREE.Material).dispose(); });
   }
 }
 
-/** Mean linear colour of a texture where its alpha (strand) is present. */
-function strandMean(tex: THREE.Texture): THREE.Vector3 {
-  const img = tex.image as CanvasImageSource & { width: number; height: number };
-  const w = Math.min(256, img.width), h = Math.min(256, img.height);
-  const cv = document.createElement('canvas');
-  cv.width = w; cv.height = h;
-  const ctx = cv.getContext('2d', { willReadFrequently: true })!;
-  ctx.drawImage(img, 0, 0, w, h);
-  const d = ctx.getImageData(0, 0, w, h).data;
-  const c = new THREE.Color(), s = new THREE.Vector3();
-  let n = 0;
-  for (let k = 0; k < d.length; k += 4) {
-    if (d[k + 3] < 25) continue;
-    c.setRGB(d[k] / 255, d[k + 1] / 255, d[k + 2] / 255, THREE.SRGBColorSpace);
-    s.x += c.r; s.y += c.g; s.z += c.b; n++;
-  }
-  return n ? s.divideScalar(n).max(new THREE.Vector3(0.01, 0.01, 0.01)) : new THREE.Vector3(1, 1, 1);
+/** Nature carpet shells (the tallest surface, ivy at ~15 cm, gets all of them; mulch only the lowest). */
+const NATURE_SHELLS = 6;
+
+/** Lawn: where the lawn class is; strand height + colour from the lawn surface, tinted by the lawn colour field. */
+const LAWN_GLSL = /* glsl */ `
+  uniform sampler2D uAlb; uniform sampler2D uHgt; uniform float uRepeat; uniform vec3 uMean;
+  void surface( vec2 guv, vec3 d, vec3 m, out float inside, out float h, out vec3 col ) {
+    inside = m.b;
+    float taper = 0.4 + 0.6 * smoothstep( 0.0, 0.8, d.b );          // blades shorten at the edge
+    vec2 p1 = vXZ * uRepeat, p2 = ROT * vXZ * ( uRepeat * 0.71 ) + vec2( 0.37, 0.61 );
+    float h1 = texture2D( uHgt, p1 ).r, h2 = texture2D( uHgt, p2 ).r;
+    bool f = h1 >= h2;
+    h = ( f ? h1 : h2 ) * taper;
+    col = classCol( guv, 2.0 ) * clamp( texture2D( uAlb, f ? p1 : p2 ).rgb / uMean, 0.0, 2.0 );
+  }`;
+
+/** Planting: which surface from the 1 m planting map (boundaries wobbled ~0.6 m), then only that surface's textures. */
+function natureGlsl(kinds: number[]): string {
+  const decl = kinds.map((k) => `uniform sampler2D uAlb${k}; uniform sampler2D uHgt${k}; uniform float uRep${k}; uniform float uFrac${k};`).join('\n');
+  const pick = kinds.map((k, i) => `${i ? 'else ' : ''}if ( abs( k - ${k}.0 ) < 0.5 ) { SURF( uAlb${k}, uHgt${k}, uRep${k} ); h *= uFrac${k}; }`).join('\n    ');
+  return /* glsl */ `
+  ${decl}
+  uniform float uDisplay;
+  #define SURF( A, H, R ) { vec2 q1 = vXZ * R, q2 = ROT * vXZ * ( R * 0.71 ) + vec2( 0.37, 0.61 ); float a1 = texture2D( H, q1 ).r, a2 = texture2D( H, q2 ).r; bool f = a1 >= a2; h = f ? a1 : a2; col = texture2D( A, f ? q1 : q2 ).rgb * uDisplay; }
+  void surface( vec2 guv, vec3 d, vec3 m, out float inside, out float h, out vec3 col ) {
+    float planting = 1.0 - max( m.r, max( m.g, m.b ) );
+    vec2 wob = ( vec2( texture2D( uHgt${kinds[0]}, vXZ * 0.11 ).r, texture2D( uHgt${kinds[0]}, vXZ.yx * 0.13 + 0.5 ).r ) - 0.5 ) * 1.2;
+    float k = floor( texture2D( uPlant, guv + wob / uRectSize ).r * 255.0 / 40.0 + 0.5 );
+    inside = planting * step( 0.5, k );
+    h = 0.0; col = vec3( 0.0 );
+    ${pick}
+    else inside = 0.0;
+  }`;
+}
+
+function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, body: string): THREE.Material {
+  const mat = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
+  mat.onBeforeCompile = (sh) => {
+    Object.assign(sh.uniforms, uniforms);
+    sh.vertexShader = sh.vertexShader
+      .replace('#include <common>', `#include <common>
+        attribute float aLayer; attribute vec3 aShade;
+        uniform float uHeight;
+        varying vec2 vXZ; varying float vLayer; varying vec3 vShade;`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        transformed += normalize( normal ) * max( aLayer * uHeight, 0.004 );
+        vXZ = position.xz; vLayer = aLayer; vShade = aShade;`);
+    sh.fragmentShader = sh.fragmentShader
+      .replace('#include <common>', `#include <common>
+        ${CLASS_GLSL}
+        uniform sampler2D uPlant; uniform vec4 uRect; uniform vec2 uRectSize;
+        uniform vec2 uCenter; uniform float uRadius; uniform vec3 uTint; uniform vec3 uShadowRatio;
+        varying vec2 vXZ; varying float vLayer; varying vec3 vShade;
+        const mat2 ROT = mat2( 0.8, -0.6, 0.6, 0.8 );   // second, rotated sample breaks up the repeat
+        float hash12( vec2 p ) { vec3 p3 = fract( vec3( p.xyx ) * 0.1031 ); p3 += dot( p3, p3.yzx + 33.33 ); return fract( ( p3.x + p3.y ) * p3.z ); }
+        ${body}`)
+      .replace('#include <map_fragment>', `
+        vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
+        vec3 d = classDist( guv ), m = classMask( d );
+        float inside, h; vec3 col;
+        surface( guv, d, m, inside, h, col );
+        float fade = 1.0 - smoothstep( uRadius * 0.7, uRadius * 0.97, distance( vXZ, uCenter ) );
+        if ( vLayer <= 0.0 ) {
+          // base layer (planting): opaque wherever the surface is, dithered out with distance
+          if ( inside < 0.5 || fade < hash12( floor( vXZ * 8.0 ) ) ) discard;
+        } else if ( h * inside * fade < vLayer - 0.001 ) discard;
+        diffuseColor.rgb = col * mix( 0.72, 1.12, vLayer );`)
+      .replace('#include <opaque_fragment>', `{
+        float sunVis = 1.0;
+        #if defined( USE_SHADOWMAP ) && NUM_DIR_LIGHT_SHADOWS > 0
+          DirectionalLightShadow dls = directionalLightShadows[ 0 ];
+          sunVis = getShadow( directionalShadowMap[ 0 ], dls.shadowMapSize, dls.shadowIntensity, dls.shadowBias, dls.shadowRadius, vDirectionalShadowCoord[ 0 ] );
+        #endif
+        // the unlit ground's light (ground.ts): display colour x tint x slope light, shadows like the catcher
+        outgoingLight = diffuseColor.rgb * uTint * vShade * mix( uShadowRatio, vec3( 1.0 ), sunVis );
+      }
+      #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => `carpet-${name}`;
+  return mat;
 }

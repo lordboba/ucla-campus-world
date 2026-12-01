@@ -58,8 +58,9 @@ export class Greenery {
     this.count = file.trees.length;
   }
 
-  static async load(zone: string, terrain: Terrain, collider?: CollisionGrid): Promise<Greenery | null> {
-    const res = await fetch(`world/${zone}.trees.json`, { cache: 'no-cache' });
+  /** `kind`: world/<zone>.<kind>.json, e.g. 'trees' (lidar trees) or 'shrubs' (bed shrubs). */
+  static async load(zone: string, terrain: Terrain, collider?: CollisionGrid, kind = 'trees'): Promise<Greenery | null> {
+    const res = await fetch(`world/${zone}.${kind}.json`, { cache: 'no-cache' });
     if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
     const file = (await res.json()) as TreeFile;
     const manifest = (await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json()) as Manifest;

@@ -136,6 +136,84 @@ def main():
                          atlas='2x2: asphalt paving / lawn planting, each covering the whole rectangle',
                          made='tools/blender/procgen/ground_classes.py')
     json.dump(gj, open(os.path.join(WORLD, 'ucla.ground.json'), 'w'), indent=1)
+    planting_surfaces(coarse, meta, res, zone)
+
+
+SURFACES = ['none', 'mulch', 'soil', 'litter', 'ivy', 'iceplant']     # index = value / 40 in ucla.planting.webp
+SHRUBS = ['pittosporum_tobira', 'rosemary', 'lantana']
+
+
+def planting_surfaces(lab, meta, res, zone):
+    """What the planting class is made of (greenery surfaces), per 1 m cell, and where shrubs stand.
+
+    Under tree canopy: leaf litter. Low green groundcover: ivy (ice plant on sunny slopes over 20
+    degrees). Shrub beds (green, 0.6-2.5 m): mulch with shrubs standing on it. Bare: soil/DG where
+    lighter than the planting's typical tone, mulch where darker."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location('ground_texture', os.path.join(HERE, 'ground_texture.py'))
+    gt = importlib.util.module_from_spec(spec); spec.loader.exec_module(gt)
+    nb = np.load(os.path.join(ORTHO, 'naip_2024.npy')).astype(np.float32)
+    S, T = gt.heights(meta, res)
+    h = S - T
+    ndvi = (nb[..., 3] - nb[..., 0]) / (nb[..., 3] + nb[..., 0] + 1e-3)
+    gz, gx = np.gradient(T, res)
+    slope = np.degrees(np.arctan(np.hypot(gx, gz)))
+    lum = nb[..., :3].mean(-1)
+    plant = lab == 3
+    canopy = h > 2.0
+    veg = ndvi > 0.10
+    low = veg & (h < 0.6) & ~canopy
+    shrub = veg & (h >= 0.6) & (h < 2.5) & ~canopy
+    bare = ~veg & ~canopy
+    light = lum > np.median(lum[plant & bare]) if (plant & bare).any() else np.zeros_like(plant)
+    # under canopy the photo sees leaves; the lidar's ground returns still say plants (bright at
+    # 1064 nm) or bare earth (darker): split at the two-class threshold of those intensities
+    I = np.load(os.path.join(ORTHO, 'ground_intensity.npy'))
+    ok = np.isfinite(I); w_ = ndimage.gaussian_filter(ok.astype(np.float32), 1.5)
+    Iu = ndimage.gaussian_filter(np.where(ok, I, 0).astype(np.float32), 1.5) / np.maximum(w_, 1e-3)
+    samp = Iu[plant & canopy & (w_ > 0.05)]
+    hist, edges = np.histogram(samp, 256)
+    cdf = np.cumsum(hist); mids = (edges[:-1] + edges[1:]) / 2; cm = np.cumsum(hist * mids)
+    wb = cdf / cdf[-1]; mb = cm / np.maximum(cdf, 1); mf = (cm[-1] - cm) / np.maximum(cdf[-1] - cdf, 1)
+    thr = mids[np.argmax(wb * (1 - wb) * (mb - mf) ** 2)]
+    under_plants = (Iu > thr) & (w_ > 0.05)
+    s = np.zeros(lab.shape, np.uint8)
+    s[plant & canopy] = 3
+    s[plant & canopy & under_plants] = 4
+    s[plant & low] = 4
+    s[plant & low & (slope > 20)] = 5
+    s[plant & shrub] = 1
+    s[plant & bare & light] = 2
+    s[plant & bare & ~light] = 1
+    s[plant & (s == 0)] = 3
+    # 1 m cells by majority, then a 3x3 majority to drop speckle
+    H, W = s.shape
+    h1, w1 = H // 2, W // 2
+    votes = np.stack([(s[:h1 * 2, :w1 * 2] == k).reshape(h1, 2, w1, 2).sum(axis=(1, 3)) for k in range(6)])
+    s1 = votes.argmax(0).astype(np.uint8)
+    votes = np.stack([ndimage.uniform_filter((s1 == k).astype(np.float32), 3) for k in range(6)])
+    keep_none = s1 == 0
+    s1 = np.where(keep_none, 0, votes[1:].argmax(0) + 1).astype(np.uint8)
+    Image.fromarray(s1 * 40, 'L').save(os.path.join(WORLD, 'ucla.planting.webp'), lossless=True, method=6)
+    print('planting surfaces: ' + ', '.join('%s %.1f%%' % (SURFACES[k], 100 * (s1 == k).mean()) for k in range(1, 6)))
+
+    # shrubs: tops of the shrub-height green blobs in planting beds, at least ~1.2 m apart
+    hs = ndimage.gaussian_filter(np.where(plant & shrub, h, 0), 1.0)
+    peaks = (hs == ndimage.maximum_filter(hs, size=int(1.2 / res) * 2 + 1)) & (hs > 0.45)
+    pz, px = np.nonzero(peaks)
+    rnd = np.random.default_rng(7)
+    out = []
+    for z, x in zip(pz, px):
+        gx_ = meta['x0'] + (x + 0.5) * res; gz_ = meta['z0'] + (z + 0.5) * res
+        hh = float(h[z, x]); m = int(rnd.choice(3, p=[0.5, 0.25, 0.25]))
+        out.append([round(gx_, 1), round(gz_, 1), round(max(0.5, hh), 2), round(max(0.5, hh * 0.8), 2), 0, m])
+    json.dump(dict(source='lidar shrub-height green blobs in planting beds (procgen/ground_classes.py)',
+                   fields=['x', 'z', 'height', 'crownRadius', 'species', 'model'], models=SHRUBS, species=['bed shrub'], trees=out),
+              open(os.path.join(WORLD, 'ucla.shrubs.json'), 'w'), separators=(',', ':'))
+    gj = json.load(open(os.path.join(WORLD, 'ucla.ground.json')))
+    gj['planting'] = dict(file='ucla.planting.webp', cell=2 * res, values='surface index x 40', surfaces=SURFACES)
+    json.dump(gj, open(os.path.join(WORLD, 'ucla.ground.json'), 'w'), indent=1)
+    print('shrubs: %d' % len(out))
 
 
 def nconv_fill(img, known, scales=(1, 2, 4, 8, 16, 32, 64)):

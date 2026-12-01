@@ -64,6 +64,7 @@ export class ExteriorScene implements GameScene {
   private named: { b: Building; r: number }[] = [];
   readonly terrain: Terrain;
   greenery: Greenery | null = null;
+  private shrubs: Greenery | null = null;
   private grass: Grass | null = null;
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
@@ -122,6 +123,12 @@ export class ExteriorScene implements GameScene {
         this.grass = g;
         this.scene.add(g.group);
       }).catch((err) => console.warn('[greenery] lawn grass failed to load', err));
+      // bed shrubs (no collision: knee-high, the player brushes through them)
+      Greenery.load(zone.id, terrain, undefined, 'shrubs').then((g) => {
+        if (!g || this.disposed) { g?.dispose(); return; }
+        this.shrubs = g;
+        this.scene.add(g.group);
+      }).catch((err) => console.warn('[greenery] shrubs failed to load', err));
     }
     this.scene.add(buildBusStops(zone.busStops, zone.roads, terrain));
     this.doors = collectDoors(zone, isEnterable);
@@ -278,6 +285,7 @@ export class ExteriorScene implements GameScene {
     if (this.beacon.visible) (this.beacon.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.15 * Math.sin(performance.now() / 300);
     this.lastPos = [px, pz];
     this.greenery?.update(dt, px, pz);
+    this.shrubs?.update(dt, px, pz);
     this.grass?.update(px, pz);
     this.lodTimer += dt;
     if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }
