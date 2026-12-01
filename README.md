@@ -65,6 +65,7 @@ choice is saved. First start picks a preset from the device. URL overrides: `?q=
 | F | Floor selector (inside a building) |
 | P | Photo and info viewer (inside a classroom) |
 | R | Join / leave Class Rush |
+| J | Quest board (all quests are optional; also the "Quests" HUD button and the notice boards in the world) |
 | Tab (hold) | Scoreboard |
 | Enter | Chat |
 | F3 | FPS counter |
@@ -76,9 +77,36 @@ Touch devices get an on-screen stick, look-by-drag and Run / Jump / Map / Use bu
 call the bus and board when it arrives). After a short ride you arrive at the Rose Bowl; the stop next to
 the stadium takes you back to the stop you boarded at.
 
-**Class Rush.** Opt in with R or from the menu. The server picks a classroom; a banner shows building, room
-and countdown, and a waypoint (3D beacon, compass, distance, then "go to floor N, room X" indoors) leads
-there. Entering the room claims it automatically: first player 100 points, later arrivals 25.
+**Class Rush.** Opt in with R, from the menu or from its card on the quest board (one switch, three places).
+The server picks a classroom for the players who opted in; a banner shows building, room and countdown, and a
+waypoint (3D beacon, compass, distance, then "go to floor N, room X" indoors) leads there. Entering the room
+claims it automatically: first player 100 points, later arrivals 25. Players who have not opted in receive
+nothing about the rounds.
+
+**Quests (all opt-in).** Free roam is the default: until you open the quest board (J, the "Quests" button, or a
+wooden notice board at Bruin Plaza, De Neve Plaza, the Court of Sciences or the Rose Bowl shuttle stop) nothing
+quest-related is on screen. Every quest can be dropped at any moment with no penalty (and picked back up with
+Undo for 8 s), nothing in the world is locked behind progress, and rewards are cosmetic only: titles over your
+head, hats, trails, grapple-line colours and stamp-book pages, worn from the Wardrobe and visible to other players.
+
+| Quest | What you do |
+| --- | --- |
+| First Day Schedule | Four real classrooms in four buildings; each passing period is timed from the real walking distance |
+| Photo Hunt | One unlabeled photo of a real classroom: find the room and walk in (hints unlock if you want them) |
+| Finals Week Delivery | Carry supplies from cafes / libraries to exam rooms under one clock |
+| Game Day at the Rose Bowl | Bus to Pasadena, find your seat section, then a field-goal contest in the wind (3D ball + meter overlay) |
+| Campus Explorer Stamps | Passive: the Bruin Almanac's stamp book fills as you wander; milestones give cosmetics |
+| Dorm Move-In | Boxes from the curb to a numbered room in a real residence hall; a cart by the door carries two |
+| Swing Time Trials | Checkpoint rings between two landmarks against medal times (run on foot when traversal is unavailable) |
+| Landmark Tour | Read the plaque at Royce, Powell, Janss Steps, the Bear, the Inverted Fountain, Pauley, Boelter 3420, the Fox Theater; optional bus legs |
+| Steam Tunnel Survey | Stamp markers in the utility tunnels (the tunnel layout is an imaginative approximation, not the real one) |
+| Bruin Bear Tag (2-16 players) | Lobby from the board; tag starts at the Bruin Bear, the plinth is safe for 5 s; least time as "it" wins |
+| Hide and Seek in Classrooms (2-12) | Hiders pick a classroom in one building; the seeker finds them by walking into the room |
+
+Solo quests run on the client (shared reducer in `shared/quests/`) and only report a finished run to a cosmetic
+leaderboard; Tag, Hide and Seek and Class Rush are server-authoritative (`server/src/quests/`).
+`npm --prefix client run e2e:quests` plays every solo quest start to finish and both multiplayer activities
+with two browsers against a running server.
 
 ## Data sources and licences
 
@@ -199,11 +227,24 @@ are drawn.
 * The server keeps everything in memory, has no accounts and **trusts client-reported positions**. A Class Rush
   claim needs the last reported state to be in the target room and its building, at least 3 s into the round,
   and zone/interior changes (which are exempt from the 60 m/s speed check) are limited to one per second; a
-  modified client can still claim without walking. There is no Origin check.
-* Snapshots carry the full roster of all zones to every player (10 Hz while anything moves, 1 Hz keep-alive
-  otherwise), so bandwidth grows with the square of the player count; the default cap is 100 players
-  (`MAX_PLAYERS`). Sockets that do not join within 10 s are closed and one address may hold 16 connections
-  (`MAX_CONN_PER_IP`; raise it behind a reverse proxy or a NAT, where all players share one address).
+  modified client can still claim without walking. The same holds for the quests: a tag needs the server's
+  own last positions of both players to be within reach, a "found" needs seeker and hider in the same
+  classroom of the round's building, and a solo result must be a known quest with a plausible time, but all of
+  these are checks on what clients report, not proof. Solo-quest leaderboards are therefore cosmetic.
+* Hide and Seek secrecy is enforced by the server: the seeker's snapshots and round state blank the interior,
+  room and position of every unfound hider, except a hider in the very classroom the seeker is standing in.
+* Snapshots are per zone: a player receives the positions of the players in their own zone only (10 Hz while
+  anything in that zone moves, 1 Hz keep-alive otherwise); join / leave and a light `roster` of everybody's
+  zone stay global so names and scores work everywhere. Within one zone it is still the full list, so
+  bandwidth grows with the square of the players per zone; the default cap is 100 players (`MAX_PLAYERS`).
+* WebSocket upgrades are checked against the `Origin` header: same origin (the `Host` the page was served
+  from), localhost dev servers and requests without an Origin (native clients) are accepted, other web sites
+  are refused with 403. `ALLOWED_ORIGINS=https://a.example,https://b.example` adds origins (`*` turns the check
+  off). This stops other sites from opening sockets with a visitor's browser; it is not authentication.
+* Sockets that do not join within 10 s are closed and one address may hold 16 connections (`MAX_CONN_PER_IP`).
+  Behind a reverse proxy every player shares the proxy's address: either raise `MAX_CONN_PER_IP`, or set
+  `TRUST_PROXY=<number of proxies in front>` so the cap (and the origin check, via `X-Forwarded-Host`) uses the
+  client address from `X-Forwarded-For` (the N-th entry from the right, which the client cannot forge).
 * `PlayerState.room` carries the Classroom.id in classrooms and the generated door key (for example
   `relation/6287582#2:3`) in generic rooms, so that every room is its own space for other players.
 
@@ -219,4 +260,4 @@ docker build -t ucla-campus-world .
 docker run -p 8787:8787 ucla-campus-world
 ```
 
-Any host that runs a container and supports WebSockets will work. Behind a reverse proxy, raise `MAX_CONN_PER_IP`, since all players share the proxy's address. `.github/workflows/ci.yml` runs the tests and the build on every push to `main` and on pull requests.
+Any host that runs a container and supports WebSockets will work. Behind a reverse proxy set `TRUST_PROXY=1` (one proxy; the per-address cap of 16 sockets then counts the real client address from `X-Forwarded-For`) or raise `MAX_CONN_PER_IP`; if the page is served from another origin than the socket, list it in `ALLOWED_ORIGINS`. `.github/workflows/ci.yml` runs the tests and the build on every push to `main` and on pull requests.

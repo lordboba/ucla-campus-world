@@ -200,6 +200,8 @@ describe('one-shot voices', () => {
     expect(bufs.length).toBe(2 + 2 + 2);
     expect(new Set(bufs.map((b) => b.buffer)).size).toBe(3); // white, pink, brown: shared, not regenerated
     expect(bufs.every((b) => b.loop && b.buffer!.length === 3 * 8000)).toBe(true);
+    expect(bufs.every((b) => b.stopped !== null), 'looping noise sources of a one-shot must be stopped').toBe(true);
+    expect(new Set(bufs.map((b) => b.offset)).size).toBeGreaterThan(1); // random start offsets: layers are not correlated
     const f = bufs[0].outputs[0] as FakeNode;
     expect(f.kind).toBe('filter');
     expect(f.type).toBe('bandpass');
@@ -260,6 +262,19 @@ describe('one-shot voices', () => {
     e2.engine.unlock();
     for (let i = 0; i < cap; i++) e2.engine.play('quest.complete');
     expect(e2.engine.play('step.grass')).toBe(-1);
+    // the victim is the LOWEST priority voice, wherever it sits in the pool; grains do not even steal grains
+    const e3 = setup({ preset: 'phone' });
+    e3.engine.unlock();
+    for (let i = 0; i < cap - 1; i++) e3.engine.play('quest.complete');
+    const from = e3.ctx.nodes.length;
+    e3.engine.play('world.cheer');
+    const cheer = sourcesSince(e3.ctx, from);
+    expect(e3.engine.play('ui.confirm')).toBeGreaterThanOrEqual(0);
+    expect(cheer.every((n) => n.stopped !== null && n.stopped <= 0.05)).toBe(true);
+    const e4 = setup({ preset: 'phone' });
+    e4.engine.unlock();
+    for (let i = 0; i < cap; i++) expect(e4.engine.play('grain.birdA')).toBeGreaterThanOrEqual(0);
+    expect(e4.engine.play('grain.birdA')).toBe(-1);
     // time passes: everything ended, slots are reusable and nodes disconnected from the bus
     ctx.currentTime = 60;
     engine.update(0.016);

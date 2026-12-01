@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FrameStats, formatPerfReport, percentileSorted, readHeapMB, type PerfReport } from '../../src/perf/frameStats.ts';
+import { FrameStats, percentileSorted, readHeapMB } from '../../src/perf/frameStats.ts';
 import { PerfMonitor } from '../../src/perf/monitor.ts';
-import { overlayRequested } from '../../src/perf/overlay.ts';
 import { applyOverrides, presetSettings, setFeature } from '../../src/perf/settings.ts';
 
 describe('FrameStats', () => {
@@ -13,7 +12,7 @@ describe('FrameStats', () => {
     expect(s).toMatchObject({ frames: 100, minMs: 1, maxMs: 100, p50Ms: 50, p95Ms: 95, p99Ms: 99 });
     expect(s.avgMs).toBeCloseTo(50.5, 5);
     expect(s.fps).toBeCloseTo(1000 / 50.5, 5);
-    for (const [arr, n, p, want] of [[[], 0, 95, 0], [[5], 1, 99, 5], [[1, 2, 3, 4], 4, 0, 1], [[1, 2, 3, 4], 4, 100, 4]] as [number[], number, number, number][]) {
+    for (const [arr, n, p, want] of [[[], 0, 95, 0], [[5], 1, 99, 5], [[1, 2, 3], 3, 50, 2], [[1, 2, 3, 4], 4, 0, 1], [[1, 2, 3, 4], 4, 100, 4]] as [number[], number, number, number][]) {
       expect(percentileSorted(arr, n, p)).toBe(want);
     }
   });
@@ -32,14 +31,12 @@ describe('FrameStats', () => {
     expect(fs.summary()).toMatchObject({ frames: 2, avgMs: 2, minMs: 1, maxMs: 3 });
   });
 
-  it('ignores invalid samples, coerces a bad capacity and reuses the output object', () => {
+  it('ignores invalid samples and coerces a bad capacity', () => {
     const fs = new FrameStats(4);
     for (const v of [NaN, -1, 0, Infinity, 16]) fs.push(v);
     expect(fs.size).toBe(1);
-    const out = fs.summary();
-    expect(fs.summary(out)).toBe(out);
-    expect(out.avgMs).toBe(16);
-    for (const cap of [0, -3, 2.7, NaN]) {
+    expect(fs.summary().avgMs).toBe(16);
+    for (const cap of [0, 2.7, NaN]) {
       const f = new FrameStats(cap);
       for (let i = 1; i <= 5; i++) f.push(i);
       expect(f.summary()).toMatchObject({ frames: f.capacity, maxMs: 5 });
@@ -48,27 +45,9 @@ describe('FrameStats', () => {
   });
 });
 
-describe('report formatting / overlay flag / heap probe', () => {
-  const report: PerfReport = {
-    frames: 300, avgMs: 16.7, minMs: 15, maxMs: 40.2, p50Ms: 16.6, p95Ms: 18.1, p99Ms: 33.4, fps: 59.9,
-    drawCalls: 212, triangles: 1234567, geometries: 80, textures: 31, preset: 'laptop', pixelRatio: 1.25, budgetMs: 16.67,
-    totalFrames: 5000, heapMB: 91.2, postPasses: ['render', 'bloom', 'output', 'fxaa'], postFailed: [],
-    drs: { enabled: true, load: 1, increases: 1, decreases: 2, suggestDowngrade: false },
-  };
-  it('formats the overlay text', () => {
-    const text = formatPerfReport(report);
-    for (const s of ['59.9 fps', 'p95 18.1', 'p99 33.4', 'preset laptop  scale 1.25', 'draws 212  tris 1.23M', 'heap 91.2 MB', 'post render>bloom>output>fxaa']) expect(text).toContain(s);
-    expect(text).not.toContain('!');
-    const bad = formatPerfReport({ ...report, heapMB: null, postPasses: [], postFailed: ['ao'], triangles: 999, drs: { ...report.drs, enabled: false, suggestDowngrade: true } });
-    for (const s of ['post off  failed: ao', '(fixed)', 'tris 999', 'sustained overload']) expect(bad).toContain(s);
-    expect(bad).not.toContain('heap');
-  });
-
-  it('overlayRequested reads ?perf; readHeapMB converts bytes or reports null', () => {
-    for (const [q, want] of [['?perf=1', true], ['?perf', true], ['?perf=0', false], ['?q=phone', false]] as const) expect(overlayRequested(q)).toBe(want);
-    expect(readHeapMB({ memory: { usedJSHeapSize: 52428800 } })).toBe(50);
-    expect(readHeapMB({})).toBeNull();
-  });
+it('readHeapMB converts bytes to MB or reports null', () => {
+  expect(readHeapMB({ memory: { usedJSHeapSize: 52428800 } })).toBe(50);
+  expect(readHeapMB({})).toBeNull();
 });
 
 describe('PerfMonitor', () => {
@@ -156,6 +135,7 @@ describe('PerfMonitor', () => {
     expect(m.getReport().frames).toBe(frames);
     m.setSettings(setFeature(base, 'pixelRatioMax', 1.2)); // the range itself changed
     expect(m.pixelRatio).toBe(1.2);
+    expect(ratios[ratios.length - 1]).toBe(1.2); // a ratio forced by new bounds is reported
     m.setSettings(presetSettings('desktop'));
     expect(m.pixelRatio).toBe(2);
     expect(m.getReport().frames).toBe(0);

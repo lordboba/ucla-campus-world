@@ -39,8 +39,7 @@ describe('chunk assignment on the real ucla zone', () => {
   const zone = uclaZone();
   const chunks = assignBuildings(zone.buildings);
 
-  it('assigns each of the 1454 buildings to exactly one chunk (its centroid\'s), with a content box covering its footprint', () => {
-    expect(zone.buildings.length).toBe(1454);
+  it('assigns each building to exactly one chunk (its centroid\'s), with a content box covering its footprint', () => {
     const seen = new Map<number, string>();
     const bad: string[] = [];
     for (const c of chunks.values()) {
@@ -58,7 +57,7 @@ describe('chunk assignment on the real ucla zone', () => {
       expect(c.maxX).toBeLessThan((c.cx + 4) * CHUNK_SIZE);
     }
     expect(bad).toEqual([]);
-    expect(seen.size).toBe(1454);
+    expect(seen.size).toBe(zone.buildings.length);
   });
 
   it('is deterministic and independent of the building order', () => {

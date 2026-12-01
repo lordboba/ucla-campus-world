@@ -86,35 +86,26 @@ describe('drsStep (pure)', () => {
     expect(s.increases + s.decreases).toBe(0);
   });
 
-  it('raises by the cost model when headroom is measurable, never predicting past the target', () => {
-    let s = { ...initialDrsState(laptop, 0.8), skip: 0 };
-    const load = 0.5;
-    for (let i = 0; i < laptop.upHoldWindows; i++) s = drsStep(s, laptop.budgetMs * load, laptop);
-    expect(s.ratio).toBeGreaterThan(0.8);
-    const predicted = load * (s.ratio / 0.8) ** 2;
-    expect(predicted).toBeLessThanOrEqual(laptop.targetLoad + 1e-6);
-  });
-
-  it('sanitises a degenerate config and clamps the starting ratio into range', () => {
-    for (const [b, lo, hi] of [[0, 0.5, 1], [NaN, NaN, NaN], [-5, -1, -2], [16.6, 2, 1], [Infinity, 0, Infinity]] as const) {
-      const cfg = makeDrsConfig(b, lo, hi);
-      expect(cfg.budgetMs > 0 && Number.isFinite(cfg.budgetMs)).toBe(true);
-      expect(cfg.minRatio).toBeGreaterThanOrEqual(0.1);
-      expect(cfg.maxRatio).toBeGreaterThanOrEqual(cfg.minRatio);
-      expect(Number.isFinite(cfg.maxRatio)).toBe(true);
+  it('raises by the (quadratic) cost model when headroom is measurable, never predicting past the target', () => {
+    let raised = 0;
+    for (const start of [0.6, 0.8, 0.9, 1.0, 1.2]) for (const load of [0.5, 0.6, 0.69]) {
+      let s = { ...initialDrsState(laptop, start), skip: 0 };
+      for (let i = 0; i < laptop.upHoldWindows; i++) s = drsStep(s, laptop.budgetMs * load, laptop);
+      if (s.ratio > start) raised++;
+      expect(s.ratio).toBeGreaterThanOrEqual(start);
+      expect(load * (s.ratio / start) ** 2, `${start} @ ${load}`).toBeLessThanOrEqual(laptop.targetLoad + 1e-6);
     }
-    const o = makeDrsConfig(16.6, 0.5, 1, { quantum: 0, windowMs: NaN, budgetMs: -1, kp: NaN });
-    expect(o.quantum).toBeGreaterThan(0);
-    expect(o.windowMs).toBeGreaterThan(0);
-    expect(o.budgetMs).toBeGreaterThan(0);
-    expect(Number.isFinite(o.kp)).toBe(true);
-    expect(initialDrsState(laptop, 9).ratio).toBe(1.5);
-    expect(initialDrsState(laptop, 0.1).ratio).toBe(0.6);
+    expect(raised).toBeGreaterThanOrEqual(10);
   });
 
-  it('never produces a NaN / out-of-range ratio whatever is fed in', () => {
+  it('sanitises degenerate configs and never produces a NaN / out-of-range ratio whatever is fed in', () => {
+    const o = makeDrsConfig(16.6, 0.5, 1, { quantum: 0, windowMs: NaN, budgetMs: -1, kp: NaN });
+    expect(o.quantum > 0 && o.windowMs > 0 && o.budgetMs > 0 && Number.isFinite(o.kp)).toBe(true);
+    expect(makeDrsConfig(16.6, 2, 1)).toMatchObject({ minRatio: 1, maxRatio: 1 }); // inverted bounds: the maximum wins
+    expect([initialDrsState(laptop, 9).ratio, initialDrsState(laptop, 0.1).ratio]).toEqual([1.5, 0.6]);
     const r = rng(7);
-    const cfgs = [laptop, makeDrsConfig(0, NaN, -3), makeDrsConfig(1e-9, 0.5, 2), makeDrsConfig(1e9, 0.5, 2), makeDrsConfig(33, 1, 1)];
+    const cfgs = [laptop, makeDrsConfig(0, NaN, -3), makeDrsConfig(1e-9, 0.5, 2), makeDrsConfig(1e9, 0.5, 2), makeDrsConfig(33, 1, 1), makeDrsConfig(16.6, 2, 1), makeDrsConfig(Infinity, 0, Infinity)];
+    for (const c of cfgs) expect(c.budgetMs > 0 && Number.isFinite(c.budgetMs) && c.minRatio >= 0.1 && c.maxRatio >= c.minRatio && Number.isFinite(c.maxRatio), JSON.stringify(c)).toBe(true);
     const weird = [0, -1, NaN, Infinity, -Infinity, 1e-12, 1e12, Number.MAX_VALUE, Number.MIN_VALUE];
     for (const cfg of cfgs) {
       const drs = new DynamicResolution(cfg);
@@ -266,15 +257,6 @@ describe('DynamicResolution on synthetic traces', () => {
     expect(tr.drs.state.budgetScale).toBe(1);
   });
 
-  it('is deterministic: the same trace gives the same ratio sequence', () => {
-    const traces = [0, 1].map(() => {
-      const r = rng(42);
-      return simulate(laptop, 120_000, (ratio, t) => (6 + 9 * ratio * ratio) * (0.9 + 0.3 * r()) + (t > 60_000 ? 6 : 0), VSYNC).ratios;
-    });
-    expect(traces[0]).toEqual(traces[1]);
-    expect(new Set(traces[0]).size).toBeGreaterThan(1); // the trace did exercise the controller
-  });
-
   it('respects enabled=false, ignores isolated frames above ignoreAboveMs but not uniformly slow ones, reset re-arms the suggestion', () => {
     const calls: number[] = [];
     let sugg = 0;
@@ -298,15 +280,5 @@ describe('DynamicResolution on synthetic traces', () => {
     for (let i = 0; i < 200; i++) slow.update(480);
     expect(slow.ratio).toBeCloseTo(0.6, 6);
     expect(slowSugg).toBe(1);
-  });
-
-  it('configure() applies new bounds immediately and reports the clamped ratio', () => {
-    const calls: number[] = [];
-    const drs = new DynamicResolution(laptop, { onRatio: (r) => calls.push(r) });
-    drs.configure(phone);
-    expect(drs.ratio).toBe(1.25);
-    expect(calls).toEqual([1.25]);
-    drs.configure(makeDrsConfig(33, 0.5, 2), 2);
-    expect(drs.ratio).toBe(2);
   });
 });

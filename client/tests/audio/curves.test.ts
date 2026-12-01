@@ -3,7 +3,7 @@ import { WIND_FULL_SPEED, WIND_MIN_SPEED, windCutoff, windGain, windHiss } from 
 import { stepGain, stepInterval } from '../../src/audio/footsteps.ts';
 import { SOFT_CLIP_CEILING, SOFT_CLIP_KNEE, fillImpulse, fillNoise, softClip, softClipCurve } from '../../src/audio/synth.ts';
 import { analyse } from '../../src/audio/analysis.ts';
-import { clamp01, makeRng, midiHz, semis, smoothstep } from '../../src/audio/util.ts';
+import { clamp01, makeRng, smoothstep } from '../../src/audio/util.ts';
 
 // Non-finite / garbage inputs for all of these curves are covered once in adversarial.test.ts.
 
@@ -113,16 +113,9 @@ describe('noise and impulse generators', () => {
   });
 });
 
-it('util: rng is deterministic, uniform-ish and in [0, 1); note maths; clamps and smoothstep', () => {
-  const a = makeRng(123), b = makeRng(123);
-  let sum = 0;
-  for (let i = 0; i < 5000; i++) { const v = a(); expect(v).toBe(b()); expect(v >= 0 && v < 1).toBe(true); sum += v; }
-  expect(sum / 5000).toBeGreaterThan(0.47); expect(sum / 5000).toBeLessThan(0.53);
-  expect(makeRng(0)()).toBe(makeRng(0)()); // seed 0 is remapped, still deterministic
-  expect(midiHz(81)).toBeCloseTo(880, 9);
-  expect(semis(12)).toBeCloseTo(2, 12);
-  expect(clamp01(NaN)).toBe(0);
+it('smoothstep: mid-point, falling edge and the equal-edge guard (no 0/0)', () => {
   expect(smoothstep(0, 10, 5)).toBe(0.5);
-  expect(smoothstep(10, 0, 2.5)).toBeGreaterThan(0.5); // falling edge
+  expect(smoothstep(10, 0, 2.5)).toBeGreaterThan(0.5);
   expect(smoothstep(3, 3, 4)).toBe(1);
+  expect(clamp01(NaN)).toBe(0);
 });

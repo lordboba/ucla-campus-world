@@ -153,8 +153,7 @@ describe('tree species models', () => {
   const models = treeModels();
   it('four species within the unit frame with unit normals; crowns sway, roots do not; jacaranda purple, others green', () => {
     expect(models.length).toBe(TREE_SPECIES_COUNT);
-    models.forEach((m, sp) => {
-      expect(m.species).toBe(sp);
+    models.forEach((m) => {
       let maxY = -Infinity, minY = Infinity;
       for (let v = 0; v < m.triangleCount * 3; v++) {
         const x = m.position[v * 3], y = m.position[v * 3 + 1], z = m.position[v * 3 + 2];

@@ -59,19 +59,22 @@ const def = (
   abandonable: true, gatesContent: false,
 });
 
-/** The quest board. Free roam is the default; every entry here is opt-in and can be ignored forever. */
+/**
+ * The quest board. Free roam is the default; every entry here is opt-in and can be ignored forever.
+ * estimatedMinutes: a steady walk on the real campus data with the integrated clocks (measured over 300 seeds).
+ */
 export const QUEST_DEFS: readonly QuestDef[] = [
-  def('first-day', 'First Day Schedule', 'Four classes, four buildings, and passing periods that looked fine on paper. Find each real classroom before the bell.', 'solo', 'quest', 12, ['ucla'], [1, 1], 'title-punctual', ['trail-bell-schedule', 'Arrive on time to all four classes.']),
-  def('photo-hunt', 'Photo Hunt', 'One unlabeled photo of a real classroom. Find the room and walk in. Hints unlock if you want them.', 'solo', 'quest', 8, ['ucla'], [1, 1], 'title-sharp-eye', ['acc-viewfinder', 'Find the room before any hint unlocks.']),
+  def('first-day', 'First Day Schedule', 'Four classes, four buildings, and passing periods that looked fine on paper. Find each real classroom before the bell.', 'solo', 'quest', 8, ['ucla'], [1, 1], 'title-punctual', ['trail-bell-schedule', 'Arrive on time to all four classes.']),
+  def('photo-hunt', 'Photo Hunt', 'One unlabeled photo of a real classroom. Find the room and walk in. Hints unlock if you want them.', 'solo', 'quest', 6, ['ucla'], [1, 1], 'title-sharp-eye', ['acc-viewfinder', 'Find the room before any hint unlocks.']),
   def('bear-tag', 'Bruin Bear Tag', 'Tag that starts at the Bruin Bear. The plinth is safe for five seconds, then you are on your own.', 'multiplayer', 'activity', 4, ['ucla'], [2, 16], 'trail-honey-paws', ['title-untaggable', 'Spend the least time as "it".']),
-  def('finals-delivery', 'Finals Week Delivery', 'Run blue books and coffee from libraries and cafes to exam rooms across campus before time is called.', 'solo', 'quest', 10, ['ucla'], [1, 1], 'acc-scantron-crown', ['line-espresso', 'Finish with at least a quarter of the clock left.']),
-  def('game-day', 'Game Day at the Rose Bowl', 'Ride the bus to Pasadena, find your seat section, then try a few field goals in the wind.', 'solo', 'quest', 10, ['ucla', 'rosebowl'], [1, 1], 'acc-foam-paw', ['trail-confetti-eight-clap', 'Make every kick.']),
+  def('finals-delivery', 'Finals Week Delivery', 'Run blue books and coffee from libraries and cafes to exam rooms across campus before time is called.', 'solo', 'quest', 9, ['ucla'], [1, 1], 'acc-scantron-crown', ['line-espresso', 'Finish with at least a quarter of the clock left.']),
+  def('game-day', 'Game Day at the Rose Bowl', 'Ride the bus to Pasadena, find your seat section, then try a few field goals in the wind.', 'solo', 'quest', 8, ['ucla', 'rosebowl'], [1, 1], 'acc-foam-paw', ['trail-confetti-eight-clap', 'Make every kick.']),
   def('explorer-stamps', 'Campus Explorer Stamps', 'A stamp book that fills itself as you wander: buildings, classrooms, dorms, facts, landmarks, food, libraries, venues, sculptures and tunnels. No timer, ever.', 'solo', 'collection', 0, ['ucla', 'rosebowl'], [1, 1], 'page-explorer-cover'),
   def('hide-seek', 'Hide and Seek in Classrooms', 'Hiders pick any classroom in one building; the seeker checks them room by room.', 'multiplayer', 'activity', 6, ['ucla'], [2, 12], 'title-good-hider', ['acc-desk-fort', 'Win the round.']),
-  def('dorm-move-in', 'Dorm Move-In', 'Carry boxes from the curb to a room on the Hill. There is a cart if you can find it.', 'solo', 'quest', 8, ['ucla'], [1, 1], 'acc-cardboard-box', ['title-floor-legend', 'Use the cart.']),
+  def('dorm-move-in', 'Dorm Move-In', 'Carry boxes from the curb to a room on the Hill. There is a cart if you can find it.', 'solo', 'quest', 6, ['ucla'], [1, 1], 'acc-cardboard-box', ['title-floor-legend', 'Use the cart.']),
   def('swing-trials', 'Swing Time Trials', 'Rooftop checkpoint rings between two landmarks. Bronze is a stroll; gold takes a clean line.', 'solo', 'quest', 3, ['ucla'], [1, 1], 'line-gold-thread', ['trail-slipstream', 'Earn a gold medal.']),
-  def('landmark-tour', 'Landmark Tour', 'Royce, Powell, Janss Steps, the Bear, the Inverted Fountain and more. Read each plaque at your own pace.', 'solo', 'quest', 20, ['ucla', 'rosebowl'], [1, 1], 'title-tour-guide', ['page-landmarks', 'Include the optional bus legs.']),
-  def('tunnel-survey', 'Steam Tunnel Survey', 'Go below and stamp your survey sheet at tunnel markers (the tunnel layout is imagined, the fun is real).', 'solo', 'quest', 12, ['ucla'], [1, 1], 'line-steam-pipe', ['acc-hard-hat-lamp', 'Stamp every marker on the sheet.']),
+  def('landmark-tour', 'Landmark Tour', 'Royce, Powell, Janss Steps, the Bear, the Inverted Fountain and more. Read each plaque at your own pace.', 'solo', 'quest', 15, ['ucla', 'rosebowl'], [1, 1], 'title-tour-guide', ['page-landmarks', 'Include the optional bus legs.']),
+  def('tunnel-survey', 'Steam Tunnel Survey', 'Go below and stamp your survey sheet at tunnel markers (the tunnel layout is imagined, the fun is real).', 'solo', 'quest', 10, ['ucla'], [1, 1], 'line-steam-pipe', ['acc-hard-hat-lamp', 'Stamp every marker on the sheet.']),
   def('class-rush', 'Class Rush', 'Everybody who opted in races to the same classroom. Opt out whenever you like.', 'multiplayer', 'activity', 3, ['ucla'], [1, 64], 'title-rush-regular'),
 ];
 

@@ -155,6 +155,8 @@ describe('AmbienceDirector', () => {
     expect(director.playing('room.tunnel')).toBe(true);
     expect(director.playing('room.classroom')).toBe(false);
     expect(director.playing('amb.birds')).toBe(false);
+    director.update(base(), 0.001);                           // a door is evaluated on that very frame, not at the next interval
+    expect(director.playing('amb.birds')).toBe(true);
   });
 
   it('is allocation-free in steady state: no nodes, no redundant automation', () => {

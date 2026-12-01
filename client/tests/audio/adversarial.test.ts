@@ -5,7 +5,7 @@ import { AUDIO_BUDGET, AudioEngine } from '../../src/audio/engine.ts';
 import { AmbienceDirector, BEDS, ambienceTargets, type AmbienceState } from '../../src/audio/director.ts';
 import { Footsteps, stepInterval } from '../../src/audio/footsteps.ts';
 import { Wind, windCutoff, windGain, windHiss } from '../../src/audio/wind.ts';
-import { ONE_SHOT_NAMES, LOOP_NAMES, comboSemitones, envelopeValue, landingFor, type OneShotName } from '../../src/audio/recipes.ts';
+import { ONE_SHOT_NAMES, LOOP_NAMES, comboSemitones, landingFor, type OneShotName } from '../../src/audio/recipes.ts';
 import { createAudio } from '../../src/audio/index.ts';
 import { FakeContext, asCtx } from './fakeAudio.ts';
 
@@ -238,9 +238,7 @@ describe('helpers, degenerate inputs', () => {
       const iv = stepInterval(v); expect(iv === Infinity || (iv >= 0.22 && iv <= 0.75)).toBe(true);
       expect(Number.isInteger(comboSemitones(v))).toBe(true);
       const l = landingFor(v, { name: 'move.landSoft', gain: 0 }); expect(l.gain).toBeGreaterThan(0); expect(l.gain).toBeLessThanOrEqual(1.2);
-      expect(Number.isFinite(envelopeValue({ a: 0.01, r: 0.1 }, 1, v))).toBe(true);
     }
-    expect(envelopeValue({ a: 0, r: 0.1 }, 1, 0)).toBe(1); // zero attack: no 0/0
 
     const { engine } = setup();
     const play = vi.spyOn(engine, 'play');
@@ -248,7 +246,8 @@ describe('helpers, degenerate inputs', () => {
     for (const v of BAD) { f.update(v, 5, true, 'grass'); f.update(0.016, v, true, 'grass'); f.step('lava' as never, v); f.wetness = v; f.step('wood', 1); }
     expect(play.mock.calls.length).toBeLessThan(60);
     play.mockClear();
-    for (let i = 0; i < 100; i++) f.update(1e6, 50, true, 'concrete'); // dt is clamped: at most one step per call
-    expect(play.mock.calls.length).toBeLessThanOrEqual(200);
+    for (let i = 0; i < 100; i++) f.update(1e6, 1.4, true, 'concrete'); // dt is clamped to 0.25 s: a hitch is not a burst of steps
+    expect(play.mock.calls.length).toBeGreaterThan(30);
+    expect(play.mock.calls.length).toBeLessThanOrEqual(50);
   });
 });

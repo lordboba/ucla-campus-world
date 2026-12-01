@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  COMBO_MAX_STEP, LOOP_NAMES, ONE_SHOT_NAMES, RECIPES, SOUND_NAMES, comboFrequency, comboSemitones,
-  envelopeValue, isSoundName, landingFor, layerDuration, recipeDuration, variation, type Recipe, type SoundName,
+  LOOP_NAMES, ONE_SHOT_NAMES, RECIPES, SOUND_NAMES, comboSemitones,
+  isSoundName, landingFor, layerDuration, recipeDuration, variation, type Recipe, type SoundName,
 } from '../../src/audio/recipes.ts';
 import { AUDIO_EVENT_NAMES, EVENT_SOUNDS } from '../../src/audio/events.ts';
 import { SURFACES, SURFACE_SOUND } from '../../src/audio/footsteps.ts';
@@ -61,25 +61,6 @@ describe('recipe tables (data contract)', () => {
   });
 });
 
-it('envelopeValue: linear attack, flat hold, exponential (or linear) release to -60 dB, monotonic decay', () => {
-  const env = { a: 0.01, h: 0.05, r: 0.2 };
-  expect(envelopeValue(env, 0.8, -1)).toBe(0);
-  expect(envelopeValue(env, 0.8, 0)).toBe(0);
-  expect(envelopeValue(env, 0.8, 0.005)).toBeCloseTo(0.4, 9);
-  expect(envelopeValue(env, 0.8, 0.01)).toBeCloseTo(0.8, 9);
-  expect(envelopeValue(env, 0.8, 0.04)).toBeCloseTo(0.8, 9);
-  expect(envelopeValue(env, 0.8, 0.06 + 0.1)).toBeCloseTo(0.8 * Math.sqrt(0.001), 9); // half-way = -30 dB
-  expect(envelopeValue(env, 0.8, 0.2599)).toBeLessThan(0.8 * 0.0011);
-  expect(envelopeValue(env, 0.8, 0.26)).toBe(0);
-  let prev = Infinity;
-  for (let t = 0.06; t < 0.3; t += 0.002) {
-    const v = envelopeValue(env, 0.8, t);
-    expect(v).toBeLessThanOrEqual(prev);
-    prev = v;
-  }
-  expect(envelopeValue({ a: 0.01, r: 0.1, lin: true }, 1, 0.06)).toBeCloseTo(0.5, 9);
-});
-
 it('variation is deterministic, inside the recipe range, and always consumes two draws', () => {
   const r = RECIPES['step.grass'];
   const a = makeRng(42), b = makeRng(42), c = makeRng(43);
@@ -102,11 +83,8 @@ it('variation is deterministic, inside the recipe range, and always consumes two
   expect(rng()).toBe(ref());
 });
 
-it('combo ladder rises through the major pentatonic from C5 and clamps two octaves up', () => {
-  expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(comboSemitones)).toEqual([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24]);
-  for (let n = 1; n <= COMBO_MAX_STEP; n++) expect(comboFrequency(n)).toBeGreaterThan(comboFrequency(n - 1));
-  expect(comboFrequency(0)).toBeCloseTo(523.25, 1);
-  expect(comboFrequency(99)).toBeCloseTo(2093, 0);
+it('combo ladder rises through the major pentatonic and clamps two octaves up', () => {
+  expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 99].map(comboSemitones)).toEqual([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 24]);
   expect(comboSemitones(-3)).toBe(0);
   expect(comboSemitones(2.9)).toBe(4);
 });

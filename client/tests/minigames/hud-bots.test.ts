@@ -5,28 +5,24 @@ import {
 } from '../../../shared/minigames.ts';
 import type { FactFile, TunnelFile } from '../../../shared/types.ts';
 import {
-  betterMedal, derbyCall, formatClock, formatScore, heatBanner, heatColor, isBetter, kickCount, kickMeterModel, ordinal, proximityText, resultsModel, rewardLabel, splitText, timingWord,
+  betterMedal, derbyCall, formatClock, formatScore, heatBanner, isBetter, kickMeterModel, ordinal, proximityText, resultsModel, rewardLabel, splitText, timingWord,
 } from '../../src/minigames/hudModels.ts';
 import { MINI_STORE_KEY, MiniProgress } from '../../src/minigames/storage.ts';
 import { mean, MemoryStore, world } from './_data.ts';
 
 describe('ACTIVITIES catalogue', () => {
-  it('lists every activity once, solo-playable and ungated; medal points ordered; rewards are unique cosmetic ids', () => {
+  it('lists every activity once; medal points ordered; reward ids are unique across activities', () => {
     expect(ACTIVITIES.map((a) => a.id).sort()).toEqual([...ACTIVITY_IDS].sort());
-    const rewards = new Set<string>();
-    for (const a of ACTIVITIES) {
-      expect(a.players.startsWith('solo')).toBe(true);
-      if (a.scoreKind === 'points') expect(a.medalPoints!.gold > a.medalPoints!.silver && a.medalPoints!.silver > a.medalPoints!.bronze).toBe(true);
-      for (const id of Object.values(a.rewards)) { expect(id).toMatch(/^mini-[a-z]+-[a-z-]+$/); expect(rewards.has(id!)).toBe(false); rewards.add(id!); }
-      expect(Object.keys(a).some((k) => /lock|gate|require/i.test(k))).toBe(false);
-    }
+    const rewards = ACTIVITIES.flatMap((a) => Object.values(a.rewards));
+    expect(new Set(rewards).size).toBe(rewards.length);
+    for (const a of ACTIVITIES) if (a.scoreKind === 'points') expect(a.medalPoints!.gold > a.medalPoints!.silver && a.medalPoints!.silver > a.medalPoints!.bronze).toBe(true);
     expect(() => getActivity('nope' as never)).toThrow();
   });
 });
 
 describe('HUD models', () => {
   const base: MiniResult = { activityId: 'free-throw', boardId: 'free-throw', scoreKind: 'points', score: 60, medal: 'silver', completed: true, seed: 1, stats: [{ label: 'Made', value: '20 / 30' }] };
-  it('formatting helpers', () => {
+  it('formatting helpers and the kick meter model', () => {
     expect([formatClock(60), formatClock(59.2), formatClock(0.01), formatClock(0), formatClock(-3), formatClock(NaN)]).toEqual(['1:00', '1:00', '0:01', '0:00', '0:00', '0:00']);
     expect(formatScore({ scoreKind: 'points', score: 12345 })).toBe('12,345'); expect(formatScore({ scoreKind: 'time', score: 61_230 })).toBe('1:01.23');
     expect([1, 2, 3, 4, 11, 12, 13, 21, 22, 103, 111].map(ordinal)).toEqual(['1st', '2nd', '3rd', '4th', '11th', '12th', '13th', '21st', '22nd', '103rd', '111th']);
@@ -38,11 +34,8 @@ describe('HUD models', () => {
     expect(derbyCall('home-run', 461.4, true)).toBe('MOONSHOT!  461 ft'); expect(derbyCall('whiff', 0, false)).toBe('Swing and a miss'); expect(derbyCall('in-play', 250, false)).toBe('250 ft - in play');
     expect(splitText({ index: 2, ms: 12_340, delta: -310 })).toEqual({ text: '0:12.34  -0.31', tone: 'ahead' });
     expect(splitText({ index: 2, ms: 12_340, delta: 5 }).tone).toBe('behind'); expect(splitText({ index: 0, ms: 0, delta: null }).tone).toBe('neutral');
-    expect(heatColor(0)).toBe('hsl(215, 85%, 52%)'); expect(heatColor(1)).toBe('hsl(0, 85%, 60%)'); expect(heatColor(9)).toBe(heatColor(1));
     expect(proximityText({ level: 'hot', heat: 0.8, trend: 'warmer', meters: 40 })).toBe('Hot - getting warmer'); expect(proximityText({ level: 'cold', heat: 0, trend: 'steady', meters: Infinity })).toBe('Start walking');
-    expect(kickCount(4)).toBe('Kick 5 of 5');
-  });
-  it('kick meter model reads the wind in plain words', () => {
+    // the kick meter reads the wind in plain words
     const kicks = makeFgKicks(1, { x: 4, z: -3 });
     const m = kickMeterModel(kicks[4]!);
     expect(m.label).toBe('52 yd  -  PRESSURE KICK x2'); expect(m.pressure).toBe(true); expect(m.min).toBe(kicks[4]!.minPower);

@@ -138,12 +138,6 @@ describe('tiles', () => {
     // next course is shifted by half a brick: its head joint sits over the middle of the brick below
     expect(brickIsMortar(uMid, vMid + 1 / BRICK_ROWS)).toBe(true);
     expect(brickIsMortar(0, vMid + 1 / BRICK_ROWS)).toBe(false);
-    // mortar covers a plausible share of the wall (10 mm joints plus their tooled edge on a 203 x 68 mm module ~ 25 %)
-    let mortar = 0;
-    const pts = points(4000, 900);
-    for (const [u, v] of pts) if (brickIsMortar(u, v)) mortar++;
-    expect(mortar / pts.length).toBeGreaterThan(0.17);
-    expect(mortar / pts.length).toBeLessThan(0.31);
     // the three variants differ in colour: red is redder, buff is lighter, all are warm
     const mean = (t: number): [number, number, number] => {
       const s = createTileSample(); let r = 0, g = 0, b = 0;

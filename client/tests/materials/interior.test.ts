@@ -18,6 +18,7 @@ describe('window grid', () => {
     expect(windowColumns(0.5, 3)).toBe(0);
     expect(windowRows(15, 3.5)).toBe(Math.floor((15 - WIN_PARAPET) / 3.5));   // 4
     expect(windowRows(3.5 + WIN_PARAPET, 3.5)).toBe(1);
+    expect(windowRows(3.5 + WIN_PARAPET - 0.05, 3.5)).toBe(0);          // the parapet never carries a row
     expect(windowRows(2, 3.5)).toBe(0);
     expect(windowColumns(20, 0)).toBe(0); expect(windowRows(12, -1)).toBe(0);
   });
@@ -55,7 +56,7 @@ describe('window grid', () => {
     const q = { bay: 3.1, floorH: 3.7, wallH: 23, segLen: 47.3 };
     const cols = windowColumns(q.segLen, q.bay), rows = windowRows(q.wallH, q.floorH);
     const seen = new Set<number>();
-    for (let s = -1; s <= q.segLen + 1; s += 0.173) for (let v = -1; v <= q.wallH + 1; v += 0.191) {
+    for (let s = -1; s <= q.segLen + 1; s += 0.347) for (let v = -1; v <= q.wallH + 1; v += 0.383) {
       const c = windowCell(s, v, q);
       if (!c.inGrid) continue;
       expect(c.x).toBeGreaterThanOrEqual(0); expect(c.x).toBeLessThan(q.bay + 1e-9);

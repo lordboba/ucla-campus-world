@@ -13,6 +13,7 @@ import { register as dorms } from './features/dorms.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
 import { register as perf } from './features/perf.ts';
+import { register as quests } from './features/quests.ts';
 import { register as sky } from './features/sky.ts';
 import { register as terrain } from './features/terrain.ts';
 
@@ -30,6 +31,8 @@ const FEATURES: Feature[] = [
   { name: 'dorms', register: dorms },                 // dorm interiors for every building of dorms.json
   { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
   { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
+  // gameplay: opt-in quests (keep AFTER facts / dorms / tunnels / landmark rooms; other services are looked up lazily)
+  { name: 'quests', register: quests },
 ];
 
 export function createContext(game: Game, campus: Campus, interiors: InteriorSystem, gameplay: Gameplay): AppContext {

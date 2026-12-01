@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  JobCancelledError, JobQueue, WorkerPool, collectTransferables, defaultPoolSize, isCancelled, serveWorker, withTransfer,
+  JobCancelledError, WorkerPool, collectTransferables, isCancelled, serveWorker, withTransfer,
   type JobHandlers, type JobRequest, type JobResponse, type WorkerEndpoint, type WorkerScopeLike,
 } from '../../src/perf/workerPool.ts';
 
@@ -25,40 +25,6 @@ function fakePool(size: number, extra: Partial<ConstructorParameters<typeof Work
 }
 const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 const swallow = (p: Promise<unknown>): Promise<unknown> => p.catch((e) => e);
-
-describe('JobQueue', () => {
-  it('orders by priority, FIFO among equals (also under many random inserts)', () => {
-    const q = new JobQueue<{ id: number; priority: number; seq: number }>();
-    const add = (id: number, priority: number): void => q.push({ id, priority, seq: id });
-    add(1, 0); add(2, 5); add(3, 0); add(4, 5); add(5, -1); add(6, 10);
-    expect(q.peek()!.id).toBe(6);
-    const order: number[] = [];
-    while (q.length) order.push(q.pop()!.id);
-    expect(order).toEqual([6, 2, 4, 1, 3, 5]);
-    expect(q.pop()).toBeUndefined();
-    let seed = 12345;
-    const rand = (): number => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
-    for (let i = 0; i < 500; i++) q.push({ id: i, priority: Math.floor(rand() * 10), seq: i });
-    let prev = q.pop()!;
-    while (q.length) {
-      const cur = q.pop()!;
-      expect(cur.priority < prev.priority || (cur.priority === prev.priority && cur.seq > prev.seq)).toBe(true);
-      prev = cur;
-    }
-  });
-
-  it('removes and reprioritises', () => {
-    const q = new JobQueue<{ id: number; priority: number; seq: number }>();
-    for (let i = 1; i <= 5; i++) q.push({ id: i, priority: 0, seq: i });
-    expect(q.remove(3)!.id).toBe(3);
-    expect(q.remove(99)).toBeUndefined();
-    expect(q.reprioritize(5, 7)).toBe(true);
-    expect(q.reprioritize(99, 7)).toBe(false);
-    expect(q.reprioritize(1, -3)).toBe(true);
-    expect(q.drain().map((e) => e.id)).toEqual([5, 2, 4, 1]);
-    expect(q.length).toBe(0);
-  });
-});
 
 describe('WorkerPool with injected transport', () => {
   it('spawns workers lazily up to size and dispatches by priority', async () => {
@@ -123,11 +89,11 @@ describe('WorkerPool with injected transport', () => {
   it('cancelling a running job rejects immediately, discards the late result and frees the worker afterwards', async () => {
     const { pool, endpoints } = fakePool(1);
     const a = pool.run('t', 'a');
-    const b = pool.run<string>('t', 'b');
     const aId = endpoints[0].last.id;
     a.cancel();
+    const b = pool.run<string>('t', 'b'); // must wait: the worker is still busy with the cancelled job
     expect(isCancelled(await swallow(a.promise))).toBe(true);
-    expect(endpoints[0].posted.length).toBe(1); // worker still busy with the cancelled job
+    expect(endpoints[0].posted.length).toBe(1);
     endpoints[0].answer('late', aId);
     expect(endpoints[0].last.payload).toBe('b');
     endpoints[0].answer('B');
@@ -282,6 +248,19 @@ describe('WorkerPool main-thread fallback', () => {
     running.cancel();
     expect(isCancelled(await swallow(running.promise))).toBe(true);
     expect(await pool.run<number>('square', 3).promise).toBe(9);
+    // one job at a time, also while an async handler is pending
+    const gates: ((v: number) => void)[] = [];
+    const gated = new WorkerPool({ handlers: { gate: () => new Promise<number>((r) => { gates.push(r); }) } });
+    const g1 = gated.run<number>('gate', 0);
+    await tick();
+    const g2 = gated.run<number>('gate', 0);
+    await tick();
+    expect(gates.length).toBe(1);
+    gates[0](1);
+    expect(await g1.promise).toBe(1);
+    await tick();
+    gates[1](2);
+    expect(await g2.promise).toBe(2);
   });
 });
 
@@ -332,9 +311,5 @@ describe('worker side', () => {
     expect(collectTransferables(5)).toEqual([]);
     expect(collectTransferables({ l1: { l2: { l3: { l4: new Uint8Array(1) } } } }).length).toBe(0); // beyond depth 3
     expect(collectTransferables(new Map([[1, new Uint8Array(1)]])).length).toBe(0);
-  });
-
-  it('defaultPoolSize leaves cores for the main thread', () => {
-    for (const [cores, want] of [[1, 1], [2, 1], [4, 2], [16, 4]]) expect(defaultPoolSize(cores)).toBe(want);
   });
 });

@@ -61,6 +61,10 @@ describe('BudgetScheduler', () => {
     }
     expect(ranAt).toEqual([4, 5]); // 7 ms needs 4 pumps of 2 ms; the small job follows
     expect(s.length).toBe(0);
+    // an oversized job behind a job that already ran banks nothing from that pump (1.5 + 3 ms take 3 pumps, not 2)
+    s.add({ priority: 0, cost: 1.5, run: () => undefined });
+    s.add({ priority: 1, cost: 3, run: () => undefined });
+    expect([0, 1, 2].map(() => s.pump(2).ran)).toEqual([1, 0, 1]);
   });
 
   it('tolerates bad input: NaN / negative costs and budgets, and a throwing job is dropped', () => {
@@ -70,7 +74,7 @@ describe('BudgetScheduler', () => {
     s.add({ priority: 0, cost: -5, run: () => { n++; } });
     expect(s.pump(NaN).ran).toBe(0);
     expect(s.pump(-1).ran).toBe(0);
-    s.pump(1);
+    expect(s.pump(1).spent).toBeCloseTo(0.02, 9); // a bad cost counts as a small finite one
     expect(n).toBe(2);
     s.add({ priority: 0, cost: 1, run: () => { throw new Error('x'); } });
     s.add({ priority: 1, cost: 1, run: () => { n++; } });

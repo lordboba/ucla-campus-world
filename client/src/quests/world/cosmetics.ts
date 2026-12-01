@@ -52,6 +52,7 @@ export class CosmeticsLayer {
   constructor(private readonly opts: CosmeticsLayerOptions) { this.titleY = opts.titleY ?? 2.62; }
 
   get count(): number { return this.entries.size; }
+  has(key: string): boolean { return this.entries.has(key); }
   /** What is shown for an avatar (tests): { title, accessory, trail, badge }. */
   describe(key: string): { title: string | null; accessory: string | null; trail: string | null; badge: string | null } | null {
     const e = this.entries.get(key);

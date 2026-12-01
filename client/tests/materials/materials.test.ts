@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { generateAtlasPixels } from '../../src/materials/atlas.ts';
+import { createAtlasPixels, generateAtlasPixels } from '../../src/materials/atlas.ts';
 import { CampusMaterials, setCampusAttributes } from '../../src/materials/campusMaterials.ts';
 import { MaterialEnvironment } from '../../src/materials/environment.ts';
 import { createCampusVertexBuffers } from '../../src/materials/facade.ts';
@@ -100,6 +100,31 @@ describe('CampusMaterials (phone preset: 1024 atlas)', () => {
     mats.dispose();
     expect(disposed).toBe(3);
     expect(() => mats.dispose()).not.toThrow();
+  });
+});
+
+describe('CampusMaterials (PBR presets, blank 2048 atlas)', () => {
+  it('laptop / desktop use MeshStandardMaterial with the normal atlas, interiors, triplanar and every hook of the stock standard shader', () => {
+    const pixels = createAtlasPixels(2048, true);
+    const lap = new CampusMaterials({ preset: 'laptop', pixels }), desk = new CampusMaterials({ preset: 'desktop', pixels });
+    expect(lap.building).toBeInstanceOf(THREE.MeshStandardMaterial);
+    expect(lap.normalRough?.colorSpace).toBe(THREE.NoColorSpace);
+    expect(lap.normalRough?.mipmaps?.length).toBe(12);
+    expect(lap.albedo.anisotropy).toBeLessThan(desk.albedo.anisotropy);
+    expect(Object.keys(lap.building.defines ?? {})).toEqual(expect.arrayContaining(['CAMPUS_FACADE', 'CAMPUS_INTERIOR', 'CAMPUS_NORMAL']));
+    expect(lap.surface.defines).not.toHaveProperty('CAMPUS_TRIPLANAR');
+    expect(desk.surface.defines).toHaveProperty('CAMPUS_TRIPLANAR');
+    expect(desk.building.defines).not.toHaveProperty('CAMPUS_TRIPLANAR');
+    expect(lap.surface.customProgramCacheKey()).not.toBe(desk.surface.customProgramCacheKey());
+    // a three.js upgrade that renames a chunk would silently turn the injection into a no-op
+    const s = compile(lap.building, THREE.ShaderLib.standard);
+    for (const inc of ['map_fragment', 'normal_fragment_maps', 'roughnessmap_fragment']) expect(s.fragmentShader, inc).not.toContain(`#include <${inc}>`);
+    for (const code of ['CampusSample campusSample(', 'float roughnessFactor = clamp(cRough, 0.04, 1.0);', 'totalEmissiveRadiance += cEmit;']) expect(s.fragmentShader).toContain(code);
+    expect(s.fragmentShader.indexOf('vec3 cWorldN = normalize(')).toBeLessThan(s.fragmentShader.indexOf('float roughnessFactor = clamp(cRough'));
+    expect(s.vertexShader).toContain('vWPos = (campusModel');
+    expect(s.uniforms.uAtlasN.value).toBe(lap.normalRough);
+    expect(s.uniforms.uAtlasMaxLod.value).toBe(6);
+    lap.dispose(); desk.dispose();
   });
 });
 

@@ -31,6 +31,11 @@ export class Guidance {
    * "BOELTER-3420", off-campus rooms ...). Return null to fall through.
    */
   readonly extraTargets = new Map<string, (from: { x: number; z: number }) => Waypoint | null>();
+  /**
+   * Guidance for indoor spaces the interior system does not know (feature modules: the utility tunnels). Asked
+   * in order while state.interior is set and the interior system has nothing to say; return null to pass.
+   */
+  readonly extraGuides: Array<(w: Waypoint) => Guide | null> = [];
 
   constructor(private host: GameplayHost, private campus: GameplayCampus | null, private indoor: IndoorGuideProvider | null) {
     const gold = new THREE.MeshBasicMaterial({ color: '#ffd100', fog: false });
@@ -114,7 +119,10 @@ export class Guidance {
     const sceneId = host.scenes.current?.id ?? '';
     if (s.interior) {
       if (sceneId.startsWith('exterior:')) return null; // mid-transition
-      return this.indoor?.guide(w) ?? null;
+      const g = this.indoor?.guide(w) ?? null;
+      if (g) return g;
+      for (const fn of this.extraGuides) { const e = fn(w); if (e) return e; }
+      return null;
     }
     if (!sceneId.startsWith('exterior:')) return null; // bus ride etc.
     // a place outside every zone (Clark Library): there is nowhere to walk to — say how to get there

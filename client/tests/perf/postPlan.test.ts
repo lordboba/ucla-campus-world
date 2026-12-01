@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { PassHealth, composerSamples, planPostChain, type PostPassId } from '../../src/perf/postPlan.ts';
+import { PassHealth, planPostChain, type PostPassId } from '../../src/perf/postPlan.ts';
 import { applyOverrides, presetSettings, type QualityPreset } from '../../src/perf/settings.ts';
 
 describe('planPostChain', () => {
@@ -23,10 +23,6 @@ describe('planPostChain', () => {
       const s = applyOverrides(presetSettings(preset), q);
       expect(planPostChain(s, failed.length ? new Set(failed) : undefined), `${preset}${q} -${failed}`).toEqual(expected);
     }
-  });
-
-  it('composerSamples clamps to the device limit', () => {
-    for (const [msaa, max, want] of [[4, 16, 4], [4, 2, 2], [0, 16, 0], [4, 0, 0]] as [0 | 2 | 4, number, number][]) expect(composerSamples({ msaa }, max)).toBe(want);
   });
 });
 

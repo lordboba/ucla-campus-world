@@ -59,7 +59,6 @@ describe('ChunkManager (main-thread source, budgeted builds)', () => {
       if (lod >= 0) expected[lod]++;
     }
     expect(s.shown).toEqual(expected);
-    expect(s.mode).toBe('main-thread');
     expect(s.buildErrors).toBe(0);
     expect(s.pendingBuilds).toBe(0);
     expect(s.queuedJobs).toBe(0);

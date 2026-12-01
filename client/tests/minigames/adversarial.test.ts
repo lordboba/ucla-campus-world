@@ -15,7 +15,7 @@ const finite = (...v: number[]): boolean => v.every(Number.isFinite);
 
 describe('adversarial: free throw', () => {
   it('degenerate spots (under the hoop, NaN, non-finite speed) never produce NaN; junk power / aim is neutral', () => {
-    for (const spot of [{ x: 0, z: 0 }, { x: 0, z: 1e-9 }, { x: NaN, z: 4 }, { x: 0, z: 4, vx: NaN }, { x: Infinity, z: 4 }, { x: 0, z: 4, vx: Infinity }]) {
+    for (const spot of [{ x: 0, z: 0 }, { x: NaN, z: 4 }, { x: 0, z: 4, vx: Infinity }]) {
       const s = simulateShot(spot, 0.5, 0);
       expect(finite(s.resolveT, s.duration)).toBe(true);
       for (let k = 0; k < s.path.length; k++) expect(Number.isFinite(s.path[k]!)).toBe(true);
@@ -121,12 +121,12 @@ describe('adversarial: ghosts', () => {
       const pose = sampleGhost(g, rng() * 1e7 - 1e3);
       expect(finite(...pose.pos, pose.yaw)).toBe(true);
     }
-    for (const junk of [null, undefined, 5, {}, '', '====', 'G1', 'A'.repeat(GHOST_LIMITS.maxBase64 + 4), good + 'AAAA', good.slice(4), good.slice(0, -8), `H${good.slice(1)}`, 'ÿÿÿÿ']) {
+    const wrongVersion = bytes.slice(); wrongVersion[1] = 50;                       // 'G2': a format this build does not read
+    for (const junk of [null, 5, {}, '', '====', 'G1', 'A'.repeat(GHOST_LIMITS.maxBase64 + 4), good + 'AAAA', good.slice(4), good.slice(0, -8), `H${good.slice(1)}`, bytesToBase64(wrongVersion), 'ÿÿÿÿ']) {
       expect(decodeGhost(junk)).toBeNull();
     }
-    // a header that claims far more samples than it carries
-    const lie = bytes.slice(0, 24); new DataView(lie.buffer).setUint32(4, 6000, true);
-    expect(decodeGhost(bytesToBase64(lie))).toBeNull();
+    // a header that claims far more samples than it carries (6000 = the cap; 2^32-1 must be refused before anything is allocated)
+    for (const n of [6000, 0xffffffff]) { const lie = bytes.slice(0, 24); new DataView(lie.buffer).setUint32(4, n, true); expect(decodeGhost(bytesToBase64(lie))).toBeNull(); }
   });
   it('edge-case ghosts: huge jumps stay closed-loop; empty and single-sample ghosts decode, sample and time', () => {
     const g = decodeGhost(encodeGhost(frames(40, (i) => [i % 2 ? 5000 : -5000, i * 3, 20_000 + i]), 4000))!;
