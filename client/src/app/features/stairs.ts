@@ -6,12 +6,16 @@
 //     (open ends and unrailed sides stay walkable).
 //   - Skipped: stairs inside building outlines, indoor / underground ways, stairs a landmark model already covers
 //     (Janss Steps ...): see stairs/plan.ts.
-//   - Replaces the POI layer's generic stair corridors (app/features/pois.ts excludes kind 'stairs' while this
-//     service exists), so every flight is drawn and walked exactly once.
+//   - RECONCILED with the exterior layer's own outdoor stairs (world/<zone>.stairs.json, world/stairs.ts, the other
+//     contributor's flights: their geometry is drawn and walked). For every OSM way they build, this adds ONLY the
+//     OSM-resolved railings + rail colliders (+ tactile strips) on their flights (stairs/adapter.ts); complete
+//     flights are built here only for ways they do not build, and pois.ts skips both sets.
 import type { StairFile, ZoneId } from '../../../../shared/types.ts';
 import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
 import { buildStairMeshes } from '../../stairs/build.ts';
+import { coveredWayIds, railSpecs, type ExtStair } from '../../stairs/adapter.ts';
 import { planStairs, type LandmarkCover, type StairDecision } from '../../stairs/plan.ts';
+import type { StairSpec } from '../../stairs/spec.ts';
 import { resolveStair } from '../../stairs/spec.ts';
 import { railSolids, StairIndex } from '../../stairs/surface.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
@@ -19,6 +23,10 @@ import { terrainService } from './terrain.ts';
 
 export interface StairsService {
   decisions(zone?: ZoneId): StairDecision[];
+  /** OSM way ids this feature builds COMPLETE flights for (the exterior layer has no flight there). */
+  builtWayIds(zone?: ZoneId): string[];
+  /** Rails-only specs on the exterior layer's own flights (stairs/adapter.ts). */
+  rails(zone?: ZoneId): { spec: StairSpec; wayId: string; stairId: string }[];
   index(zone?: ZoneId): StairIndex | undefined;
 }
 export const stairsService = (ctx: AppContext): StairsService | undefined => ctx.services.get('stairs') as StairsService | undefined;
@@ -30,26 +38,30 @@ export async function register(ctx: AppContext): Promise<void> {
   const res = await fetch('./world/stairs.json');
   if (!res.ok) throw new Error(`world/stairs.json: HTTP ${res.status}`);
   const file = (await res.json()) as StairFile;
-  const zones = new Map<ZoneId, { decisions: StairDecision[]; index: StairIndex; mesh: ReturnType<typeof buildStairMeshes> | null }>();
+  const zones = new Map<ZoneId, { decisions: StairDecision[]; rails: { spec: StairSpec; wayId: string; stairId: string }[]; index: StairIndex; mesh: ReturnType<typeof buildStairMeshes> | null }>();
 
   const draw = (world: ZoneWorld, quality: QualityPreset): void => {
     const z = zones.get(world.zone.id), scene = game.exterior(world.zone.id);
     if (!z || !scene) return;
     if (z.mesh) { z.mesh.group.removeFromParent(); z.mesh.dispose(); }
-    const specs = z.decisions.flatMap((d) => (d.spec ? [d.spec] : []));
+    const specs = [...z.decisions.flatMap((d) => (d.spec ? [d.spec] : [])), ...z.rails.map((r) => r.spec)];
     z.mesh = buildStairMeshes(specs, { ground: (x, zz) => world.terrainAt(x, zz), phone: quality === 'phone' });
     scene.scene.add(z.mesh.group);
   };
 
   ctx.onZone((world) => {
     if (zones.has(world.zone.id)) return;
-    const decisions = planStairs(file, world.zone.id, (x, z) => world.terrainAt(x, z), manifests);
+    // the exterior layer's own flights (world/<zone>.stairs.json) are what is drawn and walked: rails only there
+    const ext = (game.exterior(world.zone.id)?.terrain.stairs?.stairs ?? []) as unknown as ExtStair[];
+    const covered = coveredWayIds(ext);
+    const decisions = planStairs({ stairs: file.stairs.filter((w) => !covered.has(w.id)) }, world.zone.id, (x, z) => world.terrainAt(x, z), manifests);
+    const rails = railSpecs(ext, file.stairs.filter((w) => w.zone === world.zone.id));
     const index = new StairIndex();
-    for (const d of decisions) if (d.spec) {
-      index.add(d.spec);
-      for (const s of railSolids(d.spec)) world.solids.push({ ring: s.ring, bottom: s.bottom, top: s.top });
+    for (const d of decisions) if (d.spec) index.add(d.spec);
+    for (const spec of [...decisions.flatMap((d) => (d.spec ? [d.spec] : [])), ...rails.map((r) => r.spec)]) {
+      for (const s of railSolids(spec)) world.solids.push({ ring: s.ring, bottom: s.bottom, top: s.top });
     }
-    zones.set(world.zone.id, { decisions, index, mesh: null });
+    zones.set(world.zone.id, { decisions, rails, index, mesh: null });
     world.surfaces.push((x, z, fromY) => index.surfaceAt(x, z, fromY));
     try { draw(world, ctx.quality); } catch (err) { console.error('[stairs] geometry failed', err); }
     terrainService(ctx)?.sync(world.zone.id);
@@ -62,6 +74,8 @@ export async function register(ctx: AppContext): Promise<void> {
   ctx.services.set('stairs', {
     decisions: (zone = game.state.zone) => zones.get(zone)?.decisions ?? [],
     index: (zone = game.state.zone) => zones.get(zone)?.index,
+    builtWayIds: (zone = game.state.zone) => (zones.get(zone)?.decisions ?? []).filter((d) => d.spec).map((d) => d.way.id),
+    rails: (zone = game.state.zone) => zones.get(zone)?.rails ?? [],
   } satisfies StairsService);
 
   Object.assign(ctx.testApi, {
@@ -71,7 +85,7 @@ export async function register(ctx: AppContext): Promise<void> {
       if (!z) return null;
       const reasons: Record<string, number> = {};
       for (const d of z.decisions) if (d.skip) { const k = d.skip.replace(/ (way|relation)\/\d+.*$/, '').replace(/ [\d.]+ m.*$/, ''); reasons[k] = (reasons[k] ?? 0) + 1; }
-      return { total: z.decisions.length, built: z.index.specs.length, skipped: reasons, meshes: z.mesh?.meshes ?? 0, triangles: z.mesh?.triangles ?? 0 };
+      return { ways: z.decisions.length, built: z.index.specs.length, skipped: reasons, railedFlightsOnExteriorStairs: z.rails.length, withRails: z.rails.filter((r) => r.spec.railing.left || r.spec.railing.right || r.spec.railing.centre).length, meshes: z.mesh?.meshes ?? 0, triangles: z.mesh?.triangles ?? 0 };
     },
     /** One built flight: its resolved spec (for screenshots / walk tests). */
     stairSpec: (id: string, zone?: ZoneId) => zones.get(zone ?? game.state.zone)?.decisions.find((d) => d.way.id === id) ?? null,

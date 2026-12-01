@@ -8,6 +8,27 @@ import type { StadiumModel } from './model.ts';
 export const PAD_T = 1.14;
 export const PAD_BLEND_T = 1.62;
 
+/**
+ * Sink the ground inside the bowl of the stadium MODEL (world/landmarks: rose_bowl.glb — field 8.4 m below the
+ * stadium's ground, seating rising from it to the rim): every node inside `tIn` (model t: 0 = inner ring / row 1,
+ * 1 = outer facade) goes to `y`, just under the field. The slope between the last sunk node and the pad-level ones
+ * lies under the upper rows, which are above pad level there. Returns a NEW TerrainData.
+ */
+export function sinkBowl(terrain: TerrainData, model: StadiumModel, y: number, tIn: number): TerrainData {
+  const hf = terrain.heightfield;
+  if (terrain.flat) return terrain;
+  const data = new Uint16Array(hf.data);
+  const { minY, scale } = hf.meta, cs = hf.cellSize;
+  const R = Math.max(model.a(tIn), model.b(tIn)) + cs;
+  const c0 = Math.max(0, Math.floor((model.f.cx - R - hf.minX) / cs)), c1 = Math.min(hf.cols - 1, Math.ceil((model.f.cx + R - hf.minX) / cs));
+  const r0 = Math.max(0, Math.floor((model.f.cz - R - hf.minZ) / cs)), r1 = Math.min(hf.rows - 1, Math.ceil((model.f.cz + R - hf.minZ) / cs));
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    if (model.param(hf.minX + c * cs, hf.minZ + r * cs).t < tIn) data[r * hf.cols + c] = Math.min(65535, Math.max(0, Math.round((y - minY) / scale)));
+  }
+  const heightfield = new Heightfield(hf.meta, data);
+  return { ...terrain, heightfield, groundAt: makeGroundAt(heightfield) };
+}
+
 export interface StadiumPad { terrain: TerrainData; baseY: number; /** True where the heightfield was edited. */ affects(x: number, z: number): boolean; }
 
 /**

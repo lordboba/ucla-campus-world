@@ -22,6 +22,8 @@ export { isC2SMiniType };
 
 /** Largest mini:* frame the hub accepts (a 40 k character ghost + a 40 ring course + envelope). */
 export const MINI_MAX_FRAME_BYTES = 48_000;
+/** How a frame that may exceed the ordinary limit must begin (the client serialises `t` first). Only submissions carry a ghost. */
+export const MINI_SUBMIT_PREFIX = '{"t":"mini:submit"';
 
 export interface MiniBoardsOptions {
   now(): number;

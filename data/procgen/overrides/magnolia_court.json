@@ -2,13 +2,14 @@
  "style": "modern_stucco",
  "style_args": {
   "mat": "stucco",
-  "floor_h": 3.8,
+  "floor_h": 3.1,
   "window": "punched",
   "win_w": 1.2,
   "win_frac": 0.6,
-  "sill": true
+  "sill": true,
+  "parapet_mat": "stucco",
+  "tower_mat": "stucco"
  },
- "floors": 3,
- "notes": "sv_SE photo: cream/off-white smooth stucco, punched double-hung windows, terracotta tile roof eave, small wrought-iron balcony, wall lamp. Two storeys visible on the lower block, taller block at right. No brick, no bands. Only one posed photo (SE view) so other walls left at default style args.",
- "_source": "swarm (haiku)"
+ "notes": "sv_SE photo: cream/off-white smooth stucco, punched double-hung windows, terracotta tile roof eave, small wrought-iron balcony, wall lamp. Two storeys visible on the lower tile-roofed block, a taller flat-topped stucco block with a plain parapet at right. No brick, no bands. Fix pass (eval r0, score 30): dropped the global floors=3, which squeezed three storeys into the 4-8 m low wings; storeys now follow each part eave at 3.1 m (5-8 m low wings 2 storeys as in the photo, main blocks 4). Tower parts set to stucco (they rendered as red/white banded brick, which the photo does not show). The iron balcony is not expressible. Only one posed photo (SE view) so other walls left at default style args.",
+ "_source": "swarm (haiku), fix pass"
 }

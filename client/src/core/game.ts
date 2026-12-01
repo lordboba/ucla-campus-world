@@ -26,6 +26,7 @@ import { loadClassrooms, loadZone } from '../world/loader.ts';
 import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
 import { LIGHTING, loadSkyEnvironment } from '../world/sky.ts';
 import { worldQuality } from '../world/worldQuality.ts';
+import { loadZoneLandmarks } from '../world/landmarks.ts';
 import { loadZoneTerrain, type TerrainSource } from '../world/zoneTerrain.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import { overlayRequested } from '../perf/overlay.ts';
@@ -172,6 +173,7 @@ export class Game implements UiHost {
     const loaded = await loadZone(id);
     if (cancelled()) return false;
     const zt = await loadZoneTerrain(loaded.zone, loaded.fixture);
+    await loadZoneLandmarks(id);
     if (this.zones.has(id)) return true;
     if (cancelled()) return false;
     const entry = { ...loaded, terrain: zt.source };
@@ -189,6 +191,7 @@ export class Game implements UiHost {
       const loaded = await loadZone(id);
       // ONE terrain per zone (world/zoneTerrain.ts; flat fallback when the zone has none); the exterior is built ON it
       const zt = await loadZoneTerrain(loaded.zone, loaded.fixture);
+      await loadZoneLandmarks(id); // the zone's lazily loaded landmark manifests (the Rose Bowl's), before the scene is built
       if (this.zones.has(id)) entry = this.zones.get(id)!; // loaded concurrently by another caller
       else {
         entry = { ...loaded, terrain: zt.source };

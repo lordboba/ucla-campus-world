@@ -621,8 +621,10 @@ export async function register(ctx: AppContext): Promise<void> {
       addSpot({ id: 'home-plate', activity: 'home-run-derby', zone: 'jrs', where: 'exterior', x: h[0] - (dx / l) * 2.5, z: h[1] - (dz / l) * 2.5, label: 'Home-Run Derby' });
     }
     if (game.zoneData('rosebowl')) {
-      const g = goalGeometry();
-      if (g) addSpot({ id: 'rose-bowl-tee', activity: 'field-goal', zone: 'rosebowl', where: 'exterior', x: g.base[0] - g.dir[0] * 18, z: g.base[2] - g.dir[1] * 18, y: g.base[1], label: 'Field Goal Challenge' });
+      // the goal posts are read from ctx.services 'rosebowl' every time (the stadium model may be replaced): the tee post follows
+      const g = goalGeometry(), tee = spots.find((x) => x.id === 'rose-bowl-tee');
+      if (g && tee) { tee.x = g.base[0] - g.dir[0] * 18; tee.z = g.base[2] - g.dir[1] * 18; tee.y = g.base[1]; }
+      else if (g) addSpot({ id: 'rose-bowl-tee', activity: 'field-goal', zone: 'rosebowl', where: 'exterior', x: g.base[0] - g.dir[0] * 18, z: g.base[2] - g.dir[1] * 18, y: g.base[1], label: 'Field Goal Challenge' });
     }
     const tun = tunnelsService(ctx);
     if (tun && !spots.some((x) => x.id === 'dash-start')) {

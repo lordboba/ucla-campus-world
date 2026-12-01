@@ -34,6 +34,8 @@ export class PerfSystem {
   readonly overlay: PerfOverlay;
   private current: QualitySettings;
   private lastFrameAt = -1;
+  /** performance.now() right after the very first frame was submitted (ms since navigation start); null before it. */
+  firstFrameAt: number | null = null;
   private ready = false;
   private dpr: number;
   private readonly now: () => number;
@@ -95,9 +97,20 @@ export class PerfSystem {
     const t = this.now();
     this.monitor.beginFrame();
     this.post.render(dt);
+    if (this.firstFrameAt === null) this.firstFrameAt = this.stampFirstFrame();
     if (this.lastFrameAt >= 0) this.monitor.endFrame(t - this.lastFrameAt);
     this.lastFrameAt = t;
     this.overlay.update(t);
+  }
+
+  /** One-time: wait for the GPU to finish the first frame (a 1-pixel read-back), so the time is when the frame
+   *  really existed and not when its commands were queued. */
+  private stampFirstFrame(): number {
+    try {
+      const gl = this.renderer.getContext();
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); // whatever target is bound: only the wait matters
+    } catch { /* timing only */ }
+    return this.now();
   }
 
   getReport(): PerfReport { return this.monitor.getReport(); }

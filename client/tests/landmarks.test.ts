@@ -8,7 +8,7 @@ describe('landmark manifests', () => {
     expect(LANDMARKS.length).toBeGreaterThan(0);
     for (const l of LANDMARKS) {
       expect(l.url).toMatch(/^models\/.+\.glb$/);
-      expect(l.solids.every(([x0, x1, z0, z1, top]) => x0 < x1 && z0 < z1 && top > 0)).toBe(true);
+      expect(l.solids.every(([x0, x1, z0, z1, top]) => x0 < x1 && z0 < z1 && Number.isFinite(top))).toBe(true); // tops can be below 0: the Rose Bowl field is sunk
     }
   });
   it('is only used where its building exists', () => {

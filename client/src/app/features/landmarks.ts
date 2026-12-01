@@ -107,7 +107,7 @@ export interface RoseBowlExtras {
 }
 const SECTION_SEGMENTS = 8;
 
-const ROYCE_ID = 'way/422876632', POWELL_ID = 'way/422876626';
+const ROYCE_ID = 'way/422876632', POWELL_ID = 'way/422876626', KERCKHOFF_ID = 'way/422876581';
 const SCULPTURE_GARDEN_POI = /murphy sculpture garden/i;
 const JRS_NOTE = 'Procedural ballpark on the mapped field (regulation diamond); the stands are an approximation.';
 const ROYCE_NOTE = 'Procedural model. Its two towers differ slightly as an artistic nod to Sant\'Ambrogio in Milan, the documented model for Royce Hall.';
@@ -137,8 +137,11 @@ export async function register(ctx: AppContext): Promise<void> {
   const failures: { id: string; error: string }[] = [];
   let rpMaterials: RPMaterials | null = null;
   /** The exterior layer's own model for one of our landmarks, while the settings show landmark models and its file loads. */
-  const activeGlb = (id: string, zone: ZoneId): Landmark | undefined =>
-    game.perf.settings.landmarkModels ? glbFor(id, zone, GLB_UNAVAILABLE.size ? LANDMARKS.filter((l) => !GLB_UNAVAILABLE.has(l.url)) : LANDMARKS) : undefined;
+  // (a stadium model — Landmark.structural — is shown on every setting)
+  const activeGlb = (id: string, zone: ZoneId): Landmark | undefined => {
+    const lm = glbFor(id, zone, GLB_UNAVAILABLE.size ? LANDMARKS.filter((l) => !GLB_UNAVAILABLE.has(l.url)) : LANDMARKS);
+    return lm && (game.perf.settings.landmarkModels || lm.structural) ? lm : undefined;
+  };
   /** Our solids per zone:landmark as first built (collision is preset independent), switched with what is drawn. */
   const solidSets = new Map<string, { solids: WorldSolid[]; heights: [number, number][] }>();
 
@@ -391,6 +394,12 @@ export async function register(ctx: AppContext): Promise<void> {
         const e = powell.entrances[0] ?? powell.centroid;
         upsert({ id: 'powell-library', name: 'Powell Library', zone: 'ucla', pos: [e[0], e[1]], buildingId: powell.id }, { id: 'powell-library', name: 'Powell Library', zone: 'ucla', buildingId: powell.id, model: 'exterior-layer' });
       }
+      // Kerckhoff Hall: the exterior layer's model on the OSM building (entrances, interior and facts stay the building's)
+      const kerckhoff = ucla.buildings.find((b) => b.id === KERCKHOFF_ID);
+      if (kerckhoff && LANDMARKS.some((l) => l.buildingId === KERCKHOFF_ID)) {
+        const e = kerckhoff.entrances[0] ?? kerckhoff.centroid;
+        upsert({ id: 'kerckhoff-hall', name: 'Kerckhoff Hall', zone: 'ucla', pos: [e[0], e[1]], buildingId: kerckhoff.id }, { id: 'kerckhoff-hall', name: 'Kerckhoff Hall', zone: 'ucla', buildingId: kerckhoff.id, model: 'exterior-layer' });
+      }
       fromModel('ucla', 'janss-steps', 'Janss Steps', { poiId: OUTDOOR_LANDMARK_POI_IDS[0] });
       fromModel('ucla', 'bruin-bear', 'The Bruin Bear', { poiId: OUTDOOR_LANDMARK_POI_IDS[3] });
       fromModel('ucla', 'inverted-fountain', 'Inverted Fountain', { poiId: OUTDOOR_LANDMARK_POI_IDS[1] });
@@ -407,7 +416,7 @@ export async function register(ctx: AppContext): Promise<void> {
     const rb = zoneOf('rosebowl'), st = (ctx.services.get('rosebowl') as RoseBowlHandle | undefined)?.stadium;
     if (st) {
       const f = st.model.f, gate = st.model.point(1.12, 0); // just outside the south tunnel
-      upsert({ id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', pos: [gate[0], gate[1]], buildingId: 'relation/1640891' }, { id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', buildingId: 'relation/1640891', model: 'base' });
+      upsert({ id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', pos: [gate[0], gate[1]], buildingId: 'relation/1640891' }, { id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', buildingId: 'relation/1640891', model: st.landmark ? 'exterior-layer' : 'base' });
       void f;
     } else if (!list.some((l) => l.id === 'rose-bowl')) {
       const p = rb?.spawn ?? [9, 152];
@@ -428,15 +437,29 @@ export async function register(ctx: AppContext): Promise<void> {
   registry();
 
   // ------------------------------------------------------------------ Rose Bowl extras for quests / minigames
-  const stadiumOf = (): { model: StadiumModel; baseY: number } | null => {
+  const stadiumOf = (): { model: StadiumModel; baseY: number; glb: boolean; surfaceAt(x: number, z: number): number | undefined } | null => {
     const st = (ctx.services.get('rosebowl') as RoseBowlHandle | undefined)?.stadium;
-    return st ? { model: st.model, baseY: st.baseY } : null;
+    return st ? { model: st.model, baseY: st.baseY, glb: !!st.landmark, surfaceAt: st.surfaceAt } : null;
   };
   const extras: RoseBowlExtras = {
     sections() {
       const st = stadiumOf();
       if (!st) return [];
       const row = 14, t = rowT(row) + (SEAT_END / ROWS) * 0.5, out: RoseBowlSection[] = [];
+      if (st.glb) {
+        // the stadium model: a seat ON one of its walkable rows, a few metres above the field, near the middle of
+        // the section (the nearest spot to t = 0.3 that has a row under it)
+        for (let n = 0; n < SEGMENTS / SECTION_SEGMENTS; n++) {
+          for (let k = 0; k < 40; k++) {
+            const tt = 0.3 + (k % 2 ? -1 : 1) * Math.ceil(k / 2) * 0.02, seg = n * SECTION_SEGMENTS + 2 + (k > 20 ? 1 : 0);
+            const p = st.model.point(tt, StadiumModel.centrePhi(seg)), y = st.surfaceAt(p[0], p[1]);
+            if (tt <= 0.02 || tt >= 0.95 || y === undefined || y < st.baseY + 1.5) continue;
+            out.push({ id: String(n + 1), label: `Section ${n + 1}`, pos: [p[0], p[1]], y, radius: 8 });
+            break;
+          }
+        }
+        return out;
+      }
       for (let n = 0; n < SEGMENTS / SECTION_SEGMENTS; n++) {
         const p = st.model.point(t, StadiumModel.centrePhi(n * SECTION_SEGMENTS + 2)); // segment 2 of 8: plain seats (aisles at 4, tunnels at 0)
         out.push({ id: String(n + 1), label: `Section ${n + 1}`, pos: [p[0], p[1]], y: st.baseY + rowHeight(row), radius: 8 });
@@ -458,7 +481,8 @@ export async function register(ctx: AppContext): Promise<void> {
       const st = stadiumOf();
       if (!st) return null;
       const { t, phi } = st.model.param(x, z);
-      if (t < 0 || t >= SEAT_END) return null;
+      if (st.glb) { const y = st.surfaceAt(x, z); if (t < 0 || t >= 1 || y === undefined || y < st.baseY + 0.3) return null; }
+      else if (t < 0 || t >= SEAT_END) return null;
       return String(Math.floor(StadiumModel.segmentOf(phi) / SECTION_SEGMENTS) + 1);
     },
   };

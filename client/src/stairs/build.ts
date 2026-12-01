@@ -150,13 +150,15 @@ export function addStair(b: GeomBuilder, spec: StairSpec, o: BuildOptions): void
   const hw = spec.width / 2, phone = !!o.phone;
   const cols = TREAD[spec.surface];
   let l0 = -hw, l1 = hw;
-  if (spec.ramp) {
+  if (spec.ramp && !spec.railsOnly) {
     if (spec.ramp.side === 'right') { addRamp(b, spec, hw - spec.ramp.width, hw); l1 = hw - spec.ramp.width; }
     else { addRamp(b, spec, -hw, -hw + spec.ramp.width); l0 = -hw + spec.ramp.width; }
   }
-  addSteps(b, spec, l0, l1, cols);
   const timber = spec.surface === 'wood' || spec.surface === 'earth';
-  if (spec.rise > 0.12 && (!phone || spec.rise > 0.6)) { addCheek(b, spec, -hw, -1, o.ground, timber); addCheek(b, spec, hw, 1, o.ground, timber); }
+  if (!spec.railsOnly) {
+    addSteps(b, spec, l0, l1, cols);
+    if (spec.rise > 0.12 && (!phone || spec.rise > 0.6)) { addCheek(b, spec, -hw, -1, o.ground, timber); addCheek(b, spec, hw, 1, o.ground, timber); }
+  }
   for (const off of railOffsets(spec)) addRail(b, spec, off, phone);
   if (spec.tactile) addTactile(b, spec, l0, l1, o.ground);
 }

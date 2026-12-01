@@ -2,7 +2,8 @@
 // progress; the client persists the collected set (localStorage) and decides when a stamp is earned.
 // Key format and categories match client/src/facts/types.ts: `${category}:${id}`.
 import type { Poi } from '../types.ts';
-import { indexQuestData, resolveLandmarks } from './data.ts';
+import { buildingImportance } from '../importance.ts';
+import { importanceOfQuestData, indexQuestData, resolveLandmarks } from './data.ts';
 import type { QuestData } from './data.ts';
 import type { QuestEffect, QuestEvent } from './types.ts';
 
@@ -69,9 +70,12 @@ export function buildStampBook(data: QuestData): StampBook {
   const link = (m: Map<string, string[]>, id: string, k: string): void => { const l = m.get(id); if (l) { if (!l.includes(k)) l.push(k); } else m.set(id, [k]); };
 
   // every published zone that is loaded (ucla, rosebowl, jrs): same rule as client/src/facts/catalog.ts
+  const importance = importanceOfQuestData(data);
   for (const zone of [data.zones.ucla, data.zones.rosebowl, data.zones.jrs]) {
     for (const b of zone?.buildings ?? []) {
-      if (!b.name || b.kind === 'part') continue;
+      // "Buildings entered": only buildings the game lets you enter (THE ENTERABLE RULE, shared/importance.ts), so
+      // 100 % stays reachable; named ones only (an unnamed housing block is covered by its dorm stamp)
+      if (!b.name || b.kind === 'part' || !buildingImportance(b, importance).enterable) continue;
       const k = add('building', b.id);
       if (k) link(byBuilding, b.id, k);
     }

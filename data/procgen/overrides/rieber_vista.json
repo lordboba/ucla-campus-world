@@ -2,11 +2,12 @@
  "style": "modern_stucco",
  "style_args": {
   "mat": "stucco",
-  "floor_h": 3.8,
+  "floor_h": 3.4,
   "window": "punched",
-  "win_w": 1.6,
-  "win_frac": 0.6,
-  "sill": true
+  "win_w": 2.7,
+  "bay": 3.4,
+  "win_frac": 0.5,
+  "sill": false
  },
  "floors": 8,
  "walls": {
@@ -26,6 +27,6 @@
    "w0": 0
   }
  ],
- "notes": "sv_N (Street View, N wall): pale cream stucco, punched windows in regular grid, glazed ground floor under a flat metal canopy on columns, brick piers at base; Mapillary 1029 and 999 show the same cream stucco with punched windows and a shaded terrace at the base. Floors 8 from the lidar eave heights (27-32 m). No photos of E, S or W walls: left at defaults.",
- "_source": "swarm (haiku)"
+ "notes": "sv_N and Mapillary 999366 show cream panel walls in a tight bay grid (about 3.4 m) with a WIDE window filling most of each bay (paired sashes under a thin horizontal sunshade), not small punched windows; so windows widened to 2.7 m on a 3.4 m bay, no stone sills. sv_N: glazed ground floor behind a glass-and-steel canopy on the N side (canopy kept; the kit canopy cannot be made of glass). The projecting vertical piers between bays and the horizontal louvres cannot be expressed. Floors 8 (lidar eave 27-32 m). No photos of E, S or W walls.",
+ "_source": "fix (opus)"
 }

@@ -197,16 +197,29 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await a.evaluate(() => { const t = window.__game.game.interactions.get('quest:kick-tee'); window.__game.teleport(t.x, t.z); window.__game.game.bus.emit('interact', { target: t, handled: false }); });
     await sleep(600);
     st = await qs(a);
-    check('game-day: tee interactable opens the overlay and stages the 3D ball', st.view === 'kick' && !!st.props.kickStage && st.props.kickStage.kick === 0, st.props.kickStage);
-    await shot(a, '10-field-goal-overlay');
-    await a.evaluate(() => { const k = window.__game.quests.solveKick(); window.__game.quests.kick(k.power, k.angle, k.aimX); });
-    await sleep(250);
-    check('game-day: the ball flies along the trajectory', (await a.evaluate(() => window.__game.quests.state().props.kickStage.flying)), (await qs(a)).props.kickStage);
-    await a.screenshot({ path: path.join(SHOTS, '10b-field-goal-flight.png'), timeout: 180000 });
-    await sleep(3500);
-    check('game-day: tee moves for the next kick', (await qs(a)).props.kickStage.kick === 1, (await qs(a)).props.kickStage);
+    // ONE kick implementation: the tee opens the Rose Bowl Field Goal minigame in quest mode (app/features/minigames.ts);
+    // every attempt there is a kick of the quest. (Without the minigames feature the quest's own overlay opens.)
+    const mgKick = await a.evaluate(() => (window.__game.minigames ? window.__game.minigames.state() : null));
+    let firstGood = true;
+    if (mgKick) {
+      check('game-day: the tee opens the Field Goal minigame in quest mode (one kick implementation)', mgKick.active === 'field-goal' && mgKick.quest === true && st.view !== 'kick', { active: mgKick.active, quest: mgKick.quest, view: st.view });
+      await shot(a, '10-field-goal-overlay');
+      await a.evaluate(() => window.__game.minigames.autoplay(1));
+      const kicked = await waitFor(async () => ((await qs(a)).solo?.progress.kicksTaken ?? 9) >= 1, 150000, 500);
+      await a.screenshot({ path: path.join(SHOTS, '10b-field-goal-flight.png'), timeout: 180000 });
+      st = await qs(a);
+      check('game-day: a kick in the minigame is a kick of the quest', kicked && !!st.solo && st.solo.objective.kind === 'kick-field-goal', st.solo && st.solo.progress);
+      firstGood = !!st.solo && st.solo.progress.kicksGood === st.solo.progress.kicksTaken;
+      await a.evaluate(() => window.__game.minigames.abandon());
+      await sleep(500);
+      st = await qs(a);
+      check('game-day: leaving the minigame keeps the quest and its kicks', !!st.solo && st.solo.objective.kind === 'kick-field-goal' && st.solo.progress.kicksTaken >= 1 && (await a.evaluate(() => window.__game.minigames.state().active)) === null, st.solo && st.solo.progress);
+    } else {
+      check('game-day: tee interactable opens the overlay and stages the 3D ball', st.view === 'kick' && !!st.props.kickStage && st.props.kickStage.kick === 0, st.props.kickStage);
+      await shot(a, '10-field-goal-overlay');
+    }
     fin = await a.evaluate(() => window.__game.quests.finish());
-    check('game-day: finished, all kicks good (mastery trail)', fin.ok && fin.result.mastery, fin);
+    check('game-day: finished (mastery trail when every kick was good)', fin.ok && (fin.result.mastery || !firstGood), fin);
     await sleep(600);
     await shot(a, '11-game-day-result');
     await a.evaluate(() => { window.__game.quests.close(); document.querySelector('.qs-result button')?.click(); });

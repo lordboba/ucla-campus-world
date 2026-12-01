@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import type { StairWay } from '../../../shared/types.ts';
 import { addStair, buildStairMeshes } from '../../src/stairs/build.ts';
+import { coveredWayIds, railSpecForFlight, railSpecs } from '../../src/stairs/adapter.ts';
 import { coveredFraction, landmarkCoverBoxes, planStairs, skipReason } from '../../src/stairs/plan.ts';
 import {
   DEFAULT_WIDTH, IDEAL_RISER, LANDING_DEPTH, MAX_RISERS_PER_FLIGHT, MIN_TREAD, layoutFlights, nosingAtS, resolveStair, stairHeightAtS,
@@ -263,5 +264,31 @@ describe('geometry', () => {
     addStair(a, spec({ handrail: 'yes' }, 4, 20), { ground });
     addStair(b, spec({ handrail: 'yes' }, 4, 20), { ground, phone: true });
     expect(b.triangles).toBeLessThan(a.triangles);
+  });
+});
+
+describe('adapter onto the exterior layer flights (rails only)', () => {
+  const flight = { line: [[0, 0], [10, 0]] as [number, number][], bottomY: 1, topY: 3, steps: 12, width: 3 };
+  const w = (tags: Record<string, string>, line: [number, number][] = [[0, 0], [10, 0]]) => ({ id: 'way/7', zone: 'ucla' as const, line, length: 10, tags, connects: [1, 1] as [number, number] });
+  it('makes a rails-only spec on THEIR geometry, sides from the OSM tags', () => {
+    const s = railSpecForFlight(flight, w({ 'handrail:left': 'yes' }), 0)!;
+    expect(s.railsOnly).toBe(true);
+    expect([s.y0, s.y1, s.steps, s.width]).toEqual([1 + 0.04, 3 + 0.04, 12, 3].map((v, i) => (i < 2 ? expect.closeTo(v, 2) : v)));
+    expect([s.railing.left, s.railing.right]).toEqual([true, false]);
+    expect(s.defaulted).not.toContain('width');
+  });
+  it('swaps left / right when the OSM way runs opposite to the flight', () => {
+    const s = railSpecForFlight(flight, w({ 'handrail:left': 'yes' }, [[10, 0], [0, 0]]), 0)!;
+    expect([s.railing.left, s.railing.right]).toEqual([false, true]);
+  });
+  it('rails-only specs draw no treads; skipped / plug flights get nothing; covered ids exclude skipped stairs', () => {
+    const a = new GeomBuilder(), b = new GeomBuilder();
+    addStair(a, railSpecForFlight(flight, w({ handrail: 'no' }), 0)!, { ground: () => 0 });
+    expect(a.triangles).toBe(0);
+    addStair(b, railSpecForFlight(flight, w({ handrail: 'yes' }), 0)!, { ground: () => 0 });
+    expect(b.triangles).toBeGreaterThan(0);
+    expect(railSpecForFlight({ ...flight, skip: true }, w({}), 0)).toBeNull();
+    expect([...coveredWayIds([{ id: 'st1', osm: ['way/7'], flights: [flight] }, { id: 'st2', osm: ['way/8'], flights: [{ ...flight, skip: true }] }])]).toEqual(['way/7']);
+    expect(railSpecs([{ id: 'st1', osm: ['way/7'], flights: [flight, flight] }], [w({ handrail: 'yes' })])).toHaveLength(2);
   });
 });

@@ -2,20 +2,12 @@
  "style": "modern_stucco",
  "style_args": {
   "mat": "stucco",
-  "floor_h": 4.9,
   "window": "ribbon",
-  "win_frac": 0.5,
-  "bay": 6.0
+  "win_frac": 0.42,
+  "bay": 7.0,
+  "sill": false
  },
- "floors": 3,
- "walls": {
-  "N": {
-   "mat": "stucco",
-   "window": "ribbon",
-   "win_frac": 0.5,
-   "bay": 6.0
-  }
- },
- "notes": "sv_N.jpg (N wall): pale cream stucco panels with vertical panel joints, a smooth curved facade with two continuous horizontal ribbon-glazing bands (dark glass, thin mullions) and a slim roof lip. Modelled as 3 storeys (eave ~14.9 m) with ribbon windows; round 2 widened the bays and glazing share to match the wider bands. No photos of the E, S, or W walls, so they keep generator defaults. The 1800449794146613.jpg garden photo is ambiguous and was not used for any wall. The real curve of the N facade cannot be expressed by the kit (flat wall only).",
- "_source": "swarm (haiku)"
+ "floors": 2,
+ "notes": "sv_N.jpg (N wall): pale smooth panels with vertical joints, a curved facade with exactly TWO continuous ribbon-glazing bands (a blank base below, a deep blank band between, a tall blank parapet band on top). The earlier form gave three rows of windows; now 2 storeys with ribbon windows at about 42% of each 7 m storey and wide 7 m bays so the bands read nearly continuous. No photos of the E, S or W walls (same treatment). The curve of the N facade cannot be expressed (lidar footprint is straight edges, no curved wall).",
+ "_source": "fix (opus)"
 }

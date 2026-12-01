@@ -4,6 +4,7 @@
 // Run: npx vite-node scripts/stairs-audit.ts [zone] [--json out.json]
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import type { StairFile, ZoneId } from '../../shared/types.ts';
+import { coveredWayIds, railSpecs, type ExtStair } from '../src/stairs/adapter.ts';
 import { planStairs, type LandmarkCover } from '../src/stairs/plan.ts';
 import { Terrain, type TerrainMeta } from '../src/world/terrain.ts';
 
@@ -35,7 +36,16 @@ export function auditZone(zone: ZoneId) {
   const file = JSON.parse(readFileSync(new URL('stairs.json', WORLD), 'utf8')) as StairFile;
   const terrain = loadLidar(zone);
   const ground = terrain ? (x: number, z: number) => terrain.heightAt(x, z) : () => 0;
-  const decisions = planStairs(file, zone, ground, loadManifests());
+  // the exterior layer's flights (world/<zone>.stairs.json) win where they exist: rails only on them
+  let ext: ExtStair[] = [];
+  try { ext = (JSON.parse(readFileSync(new URL(`${zone}.stairs.json`, WORLD), 'utf8')) as { stairs: ExtStair[] }).stairs; } catch { /* zone without */ }
+  const covered = coveredWayIds(ext);
+  const rails = railSpecs(ext, file.stairs.filter((w) => w.zone === zone));
+  const railRows = rails.map(({ spec, wayId, stairId }) => ({
+    id: spec.id, way: wayId, stair: stairId, railing: [spec.railing.left && 'left', spec.railing.centre && 'centre', spec.railing.right && 'right'].filter(Boolean).join('+') || 'none',
+    railSource: spec.railing.source, defaulted: spec.defaulted.filter((d) => d !== 'rail-style'), tactile: spec.tactile,
+  }));
+  const decisions = planStairs({ stairs: file.stairs.filter((w) => !covered.has(w.id)) }, zone, ground, loadManifests());
   const rows = decisions.map(({ way, spec, skip }) => spec ? {
     id: way.id, name: way.name ?? '', built: true,
     from: [+spec.run[0][0].toFixed(1), +spec.y0.toFixed(2), +spec.run[0][1].toFixed(1)],
@@ -46,7 +56,7 @@ export function auditZone(zone: ZoneId) {
     railSource: spec.railing.source, style: spec.railing.style, ramp: spec.ramp ? `${spec.ramp.kind}@${spec.ramp.side}` : '', surface: spec.surface,
     tactile: spec.tactile, orientedBy: spec.orientedBy, defaulted: spec.defaulted.filter((d) => d !== 'rail-style'), osm: way.tags,
   } : { id: way.id, name: way.name ?? '', built: false, skip, osm: way.tags });
-  return { zone, total: rows.length, built: rows.filter((r) => r.built).length, rows };
+  return { zone, total: file.stairs.filter((w) => w.zone === zone).length, coveredByExteriorStairs: covered.size, built: rows.filter((r) => r.built).length, rows, rails: railRows };
 }
 
 if (!process.env.VITEST) {
@@ -54,7 +64,10 @@ if (!process.env.VITEST) {
   const out = process.argv.includes('--json') ? process.argv[process.argv.indexOf('--json') + 1] : null;
   const a = auditZone(zone);
   const count = (f: (r: (typeof a.rows)[number]) => string) => a.rows.reduce<Record<string, number>>((m, r) => { const k = f(r); m[k] = (m[k] ?? 0) + 1; return m; }, {});
-  console.log(`[stairs-audit] ${zone}: ${a.built}/${a.total} built`);
+  console.log(`[stairs-audit] ${zone}: ${a.total} OSM steps ways; ${a.coveredByExteriorStairs} built by the exterior layer (rails added on ${a.rails.length} of their flights); of the other ${a.rows.length}: ${a.built} built here`);
+  const rc: Record<string, number> = {};
+  for (const r of a.rails) { const k = `${r.railing} [${r.railSource}]`; rc[k] = (rc[k] ?? 0) + 1; }
+  console.log('  rails on exterior-layer flights:', rc);
   console.log('  skipped:', count((r) => (r.built ? 'built' : (r as { skip?: string }).skip!.replace(/ (way|relation)\/\d+.*$/, '').replace(/ [\d.]+ m over.*$/, ''))));
   console.log('  railing (built):', count((r) => (r.built ? `${(r as { railing: string }).railing} [${(r as { railSource: string }).railSource}]` : '-')));
   console.log('  flights>1:', a.rows.filter((r) => r.built && (r as { flights: number }).flights > 1).length, ' ramps:', a.rows.filter((r) => r.built && (r as { ramp: string }).ramp).length, ' tactile:', a.rows.filter((r) => r.built && (r as { tactile: boolean }).tactile).length);

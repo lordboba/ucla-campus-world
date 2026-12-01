@@ -1,6 +1,7 @@
 // Classroom placement (pure, no I/O; unit-tested in placement.test.ts):
 //   building floors from registrar room evidence, door slots, registrar codes on buildings, and the
 //   coverage check behind the contract documented next to Classroom in shared/types.ts.
+import { hasUsableDoor } from '../../shared/importance.ts';
 import type { Building, Classroom, ClassroomFile } from '../../shared/types.ts';
 
 const STOREY = 3.6; // drawing height of one storey (LEVEL_HEIGHT in osm-geo.ts)
@@ -21,11 +22,13 @@ export function orderBuilding(b: Building): Building {
 }
 
 /**
- * The game can only host rooms in a ground-level outline with a door - same rule as isEnterable in
- * client/src/data/campus.ts (keep in sync; tools/src/osm-build.ts only gives such outlines a door).
+ * The game can only host rooms in a ground-level outline with a door (tools/src/osm-build.ts only gives such outlines
+ * a door). This is the structural half of THE ENTERABLE RULE (shared/importance.ts hasUsableDoor); the other half —
+ * the building must be important — holds for every classroom host by clause (a) of that rule, so for a host
+ * "has a usable door" and "is enterable in the game" are the same thing.
  */
 export function isEnterable(b: Pick<Building, 'kind' | 'entrances' | 'footprint' | 'minHeight'>): boolean {
-  return b.kind !== 'part' && b.entrances.length > 0 && b.footprint.length >= 3 && (b.minHeight ?? 0) <= 1;
+  return hasUsableDoor(b);
 }
 
 /** Valid Classroom.floor range of a building: [1 - basementLevels, levels]. */

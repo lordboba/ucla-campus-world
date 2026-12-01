@@ -5,6 +5,11 @@
 // enterable building has no entrance that can win the "Enter" focus from a
 // walkable point (scripts/entrance-reach.ts; that is how a classroom becomes
 // unreachable on foot).
+// THE ENTERABLE RULE (shared/importance.ts) is installed from the published files first, so "enterable" here is
+// exactly what the game offers a door for: every IMPORTANT building (classrooms, housing, signature interior /
+// landmark, tunnel door / minigame / indoor fact, public campus building) must have a usable, reachable door and a
+// valid interior; every classroom, dorm building, landmark room and tunnel basement door must be in one; and no
+// other building may get a door (also checked for the Rose Bowl and Jackie Robinson Stadium zones).
 //
 //   npx vite-node scripts/check-interiors.ts        (from client/)
 
@@ -14,11 +19,13 @@ import { fileURLToPath } from 'node:url';
 import type { ClassroomFile, CourtyardFile, DormFile, TunnelFile, Zone } from '../../shared/types.ts';
 import { applyCourtyards } from '../src/courtyards/apply.ts';
 import { classroomLayout, genericLayout } from '../src/classroom/layout.ts';
+import { LANDMARK_ROOM_BUILDINGS, buildingImportance, clauseOf, summarizeImportance } from '../../shared/importance.ts';
 import { Campus, isEnterable } from '../src/data/campus.ts';
 import { generateDormBuilding, listEnterableRooms, reachableRooms, roomKey, validateLayout } from '../src/dorms/index.ts';
 import { footprintHintFromRing } from '../src/dorms/index.ts';
 import { findDoor, generateInterior, validatePlan, type SpecialRoom } from '../src/interior/plan.ts';
 import { entranceReach } from './entrance-reach.ts';
+import { installImportanceFromWorld, readWorldFiles } from './importance-node.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const world = resolve(here, '../public/world');
@@ -28,6 +35,8 @@ applyCourtyards(zone, JSON.parse(readFileSync(resolve(world, 'courtyards.json'),
 const file = JSON.parse(readFileSync(resolve(world, 'classrooms.json'), 'utf8')) as ClassroomFile;
 const dormFile = JSON.parse(readFileSync(resolve(world, 'dorms.json'), 'utf8')) as DormFile;
 const tunnelFile = JSON.parse(readFileSync(resolve(world, 'tunnels.json'), 'utf8')) as TunnelFile;
+const worldFiles = readWorldFiles(world);
+const importance = installImportanceFromWorld(world, worldFiles);
 const campus = new Campus(zone, file);
 /** Landmark rooms added by app/features (kept in sync with app/features/boelter3420.ts BOELTER_3420). */
 const SPECIALS: Record<string, SpecialRoom[]> = { 'relation/6287582': [{ key: 'BOELTER-3420', floor: 3, label: '3420', sub: 'Birthplace of the Internet' }] };
@@ -157,6 +166,7 @@ for (const n of tunnelFile.nodes) {
   if (n.accessKind === 'basement-door') {
     const b = n.buildingId ? campus.buildingById.get(n.buildingId) : undefined;
     if (b && isEnterable(b)) { basementDoors++; continue; }
+    problems.push(`tunnel access ${n.id}: basement door into ${n.buildingId ?? '?'} which is not enterable`);
   }
   const p = n.surfacePos ?? n.pos;
   if (!(p[0] >= zone.bounds.minX && p[0] <= zone.bounds.maxX && p[1] >= zone.bounds.minZ && p[1] <= zone.bounds.maxZ)) problems.push(`tunnel access ${n.id}: surface point outside the zone`);
@@ -168,6 +178,23 @@ const reach = entranceReach(zone, isEnterable);
 console.log(`entrances: ${reach.checked - reach.unreachable.length} of ${reach.checked} enterable buildings have a door that wins the Enter prompt from a walkable point; ${reach.exitInside.length} exit spots inside a solid`);
 for (const id of reach.unreachable) problems.push(`${id}: no entrance can be focused from a walkable point${campus.roomsOf(id).length ? ` (hosts ${campus.roomsOf(id).length} classrooms)` : ''}`);
 for (const id of reach.exitInside) problems.push(`entrance ${id}: the exit spot is inside a solid`);
+// ---- the enterable rule: counts per zone, and its promises ----
+for (const z of Object.values(worldFiles.zones)) {
+  if (!z) continue;
+  const s = summarizeImportance(z.buildings, importance);
+  const kinds = Object.entries(s.byReason).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} ${n}`).join(', ');
+  console.log(`enterable rule, zone ${z.id}: ${s.enterable} of ${s.buildings} buildings are enterable (${s.withDoor} have a door in the data); by clause a classrooms ${s.byClause.a}, b housing ${s.byClause.b}, c signature/landmark ${s.byClause.c}, d quest/tunnel ${s.byClause.d}, e public ${s.byClause.e} [${kinds}]; exterior only ${s.exteriorOnly} (${s.namedExteriorOnly.length} named)`);
+  for (const id of s.importantNoDoor) {
+    const b = z.buildings.find((x) => x.id === id)!;
+    // a classroom host / dorm / landmark must be enterable; a public-kind outline without a door is only reported
+    const imp = buildingImportance(b, importance);
+    if (imp.reasons.some((r) => clauseOf(r) !== 'e')) problems.push(`${z.id} ${id} (${b.name ?? b.kind}): important (${imp.reasons.join(', ')}) but has no usable door`);
+    else console.log(`note: ${z.id} ${id} (${b.name ?? b.kind}) is a public building without a usable door (${b.kind === 'part' ? 'building:part' : 'no entrance'})`);
+  }
+  for (const b of z.buildings) if (isEnterable(b) && !buildingImportance(b, importance).reasons.length) problems.push(`${z.id} ${b.id}: enterable without a reason`);
+}
+for (const id of Object.keys(LANDMARK_ROOM_BUILDINGS)) { const b = campus.buildingById.get(id); if (!b || !isEnterable(b)) problems.push(`landmark room building ${id} is not enterable`); }
+for (const c of file.classrooms) { const h = campus.hostBuilding(c.id); if (h && !isEnterable(h)) problems.push(`classroom ${c.id}: host ${h.id} is not enterable`); }
 const notEnterable = zone.buildings.filter((b) => b.code && !isEnterable(b)).map((b) => b.id);
 if (notEnterable.length) console.log(`note: buildings with a registrar code that are not enterable (their rooms are placed in the enclosing outline by the data pipeline): ${notEnterable.join(', ')}`);
 if (classroomDoors !== file.classrooms.length) problems.push(`classroom doors (${classroomDoors}) != classrooms (${file.classrooms.length})`);
@@ -176,4 +203,4 @@ if (problems.length) {
   for (const p of problems.slice(0, 50)) console.error('  ' + p);
   process.exit(1);
 }
-console.log('OK — every enterable building has an interior, every classroom has exactly one door on its floor in its own building (0 stand-ins), every dorm building generates with every room reachable.');
+console.log('OK — only important buildings are enterable and each of them has a reachable door and an interior, every classroom has exactly one door on its floor in its own building (0 stand-ins), every dorm building generates with every room reachable.');

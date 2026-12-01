@@ -87,6 +87,8 @@ export interface StairSpec {
   /** The run was reversed relative to the OSM way (left / right tags were swapped accordingly). */
   reversed: boolean;
   orientedBy: 'terrain' | 'incline' | 'drawn';
+  /** Rails (+ tactile strips) only: the flight itself is drawn and walked by the exterior layer (stairs/adapter.ts). */
+  railsOnly?: boolean;
   /** Fields NOT taken from OSM (documented defaults): 'width', 'steps', 'railing', 'railing.centre', 'rail-style', 'ramp-side', 'surface'. */
   defaulted: string[];
 }

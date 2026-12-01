@@ -20,6 +20,7 @@ import { DEFAULT_EXCLUDE, PlaceDirectory, PoiLayer, type PlaceCategory, type Pla
 import type { DirectoryEntry } from '../../data/campus.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 import { landmarksService } from './landmarks.ts';
+import { stairsService } from './stairs.ts';
 import { skyService } from './sky.ts';
 import { terrainService } from './terrain.ts';
 
@@ -59,8 +60,17 @@ export async function register(ctx: AppContext): Promise<void> {
   const layers = new Map<ZoneId, PoiLayer>();
   /** Zones whose solids were handed to the ZoneWorld (append-only, first build). */
   const solidsDone = new Set<ZoneId>();
-  // stairs: drawn and walked by the stairs feature (app/features/stairs.ts) when it registered
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...(ctx.services.has('stairs') ? ['stairs'] : [])]);
+  /**
+   * Generic stairs the exterior layer builds itself (world/<zone>.stairs.json -> world/stairs.ts: real steps, the
+   * ground cut away under them, walked through ZoneWorld.cutAt). Both come from the same OSM ways, so the layer's
+   * own stairs for those ways would stand in the same place a second time.
+   */
+  const builtStairs = (zone: ZoneId): string[] => {
+    const file = game.exterior(zone)?.terrain.stairs;
+    return file ? file.stairs.filter((st) => st.flights.some((f) => !f.skip)).flatMap((st) => st.osm ?? []) : [];
+  };
+  // + the OSM stair ways the stairs feature (app/features/stairs.ts) builds where the exterior layer has no flight
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? [])]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);

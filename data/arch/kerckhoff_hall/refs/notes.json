@@ -1,0 +1,129 @@
+{
+  "slug": "kerckhoff_hall",
+  "name": "Kerckhoff Hall, UCLA",
+  "osm": "way/422876581",
+  "sources": [
+    {
+      "url": "https://www.wikidata.org/wiki/Q105414656",
+      "title": "Wikidata: UCLA Kerckhoff Hall"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Associated_Students_UCLA",
+      "title": "Wikipedia: Associated Students UCLA (Kerckhoff Hall redirects here)"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Category:Kerckhoff_Hall",
+      "title": "Wikimedia Commons: Category Kerckhoff Hall"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerckhoff_Hall.JPG",
+      "title": "Commons: Kerckhoff Hall.JPG"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerckhoff_Hall_behind_tree.JPG",
+      "title": "Commons: Kerckhoff Hall behind tree.JPG"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Kerkhoff_Hall,_night,_UCLA.jpg",
+      "title": "Commons: Kerkhoff Hall, night, UCLA.jpg"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Legally_Blonde_filming_location_at_Kerckhoff_Hall_at_UCLA.jpg",
+      "title": "Commons: Legally Blonde filming location at Kerckhoff Hall"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:UCLA_campus_and_Westwood.jpg",
+      "title": "Commons: UCLA campus and Westwood (historic aerial, facing SE)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Architectural style Collegiate Gothic",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105414656"
+    },
+    {
+      "claim": "Architects listed: Allison & Allison, George W. Kelham, Welton Becket and Associates (later work)",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105414656"
+    },
+    {
+      "claim": "Inception 1930, opened 1931; dedicated January 20, 1931 as one of the first buildings on the Westwood campus, operated by ASUCLA",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Associated_Students_UCLA"
+    },
+    {
+      "claim": "Floor area 81,670 sq ft; address 308 Westwood Plaza",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q105414656"
+    },
+    {
+      "claim": "Original UCLA student union; houses a coffeehouse and student organisations including the Daily Bruin",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Kerckhoff_Hall.JPG"
+    },
+    {
+      "claim": "Ackerman Union opened next to Kerckhoff Hall on April 3, 1961, replacing it as the main union",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Associated_Students_UCLA"
+    }
+  ],
+  "dimensions": {
+    "footprint": "OSM way/422876581, 51.5 x 57.0 m bbox; OSM height 25.9 m, 4 levels",
+    "rangeWallTop_m": 13.8,
+    "towerParapet_m": 21.0,
+    "turretSpireTips_m": 28.0,
+    "westWingParapet_m": 8.4,
+    "method": "Ratios measured on the Commons photos (range coping : tower parapet : turret tip ~ 1 : 1.31 : 1.7 in the night photo), scaled so 4 storeys fit the range and the spire tips match the OSM height. Tower depth (11 m) is assumed; it is hidden inside the plan.",
+    "towerWidth_m": 9.0,
+    "rangeRoofPitch": 0.3,
+    "review_2026_12": "Independent re-check against the lawn photos: tower width ~2.0-2.2x a north bay window (bay = 4.1 m from the OSM bump) in kh_night and kh_tree, so ~9 m turret to turret, not the 12.2 m OSM front; tower parapet ~1.55-1.65x the range coping (kh_tree, kh_night); the block west of the tower tops out at ~0.35-0.4x the tower parapet with two storeys of windows (kh_tree, kh_lawn), so ~8 m; no main roof shows above the range copings from the lawn, only dormer roofs, the louvred plant screen and a pale penthouse beside the tower, so the range roofs are modelled low-pitched (0.3). OSM height 25.9 m is identical to Ackerman Union's and is not trusted."
+  },
+  "materials": {
+    "walls": "dark red brick in common bond (kit 'brick')",
+    "trim": "buff cast stone: plinth, buttresses, window surrounds, mullions, label moulds, copings, tower turrets, oriel, porch (kit 'stone')",
+    "roof": "pitched roofs mostly hidden behind the copings from the ground; modelled as grey slate - colour NOT verified from a source (only a greyscale historic aerial was available)",
+    "plant screen": "beige louvred rooftop box behind the north range (modern), visible in all three ground photos"
+  },
+  "definingFeatures": [
+    "square entrance tower at the west end of the north (lawn) front, with octagonal stone corner turrets carrying spirelets above a crenellated parapet, plus mid-face pinnacles",
+    "triple pointed-arch porch at the tower foot with a canted stone oriel above it",
+    "north range: stone buttresses rising to small pinnacles above the coping, gabled wall dormers with stone copings and finials, stone-mullioned Tudor windows",
+    "two two-storey canted stone bay windows with pointed lights on the north range",
+    "lower flat-topped brick west wing with stone trim",
+    "a second octagonal spired turret behind the range, visible from the lawn",
+    "east courtyard (Kerckhoff patio) between the north-east block and the south range"
+  ],
+  "photoRefs": [
+    {
+      "file": "data/raw/arch/kerckhoff_hall/kh_polk.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Polk540 (Wikimedia Commons)",
+      "whatItShows": "north front from the NE across the lawn: tower with turrets/spires, porch arches, oriel, range buttresses, dormers, bay windows, west wing on the right"
+    },
+    {
+      "file": "data/raw/arch/kerckhoff_hall/kh_tree.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Polk540 (Wikimedia Commons)",
+      "whatItShows": "same front closer: bay windows with pointed lights, mullioned windows, porch and oriel detail"
+    },
+    {
+      "file": "data/raw/arch/kerckhoff_hall/kh_night.jpg",
+      "licence": "CC BY-SA 2.0",
+      "author": "sebi ryffel (Flickr via Commons)",
+      "whatItShows": "north front at night: coping line with buttress pinnacles and dormer gables; tower parapet height vs range"
+    },
+    {
+      "file": "data/raw/arch/kerckhoff_hall/kh_lawn.jpg",
+      "licence": "CC BY 2.0",
+      "author": "Logan Ward (Wikimedia Commons)",
+      "whatItShows": "the lawn front from Bruin Walk: whole north elevation, tower, rear spire, plant screen"
+    },
+    {
+      "file": "data/raw/arch/kerckhoff_hall/ucla_aerial.jpg",
+      "licence": "CC BY 4.0",
+      "author": "Rick Meyer, Los Angeles Times (via Commons)",
+      "whatItShows": "historic greyscale aerial facing SE: pitched roofs and tower in context"
+    }
+  ],
+  "missingReferences": [
+    "no photo of the south (Ackerman-facing) or west elevations, nor of the patio side: modelled from the footprint in the same vocabulary",
+    "roof colour unverified",
+    "no published height figures; heights estimated from photos",
+    "Wikimedia API and upload host rate-limited (HTTP 429) during the 2026-12 review; 'Kerckhoff Hall, UCLA (2007).jpg' could not be fetched"
+  ]
+}

@@ -1,19 +1,14 @@
 {
- "style": "modern_stucco",
+ "style": "glass_curtain",
  "style_args": {
-  "mat": "glass",
+  "mat": "spandrel",
   "floor_h": 3.6,
-  "window": "tall",
-  "win_w": 1.5,
-  "win_frac": 0.8
+  "window": "ribbon",
+  "win_frac": 0.86,
+  "bay": 3.0,
+  "spandrel": null,
+  "parapet_mat": "spandrel",
+  "base": {"mat": "concrete", "h": 6.0}
  },
- "walls": {
-  "N": {
-   "mat": "glass",
-   "floors": 12,
-   "window": "tall"
-  }
- },
- "notes": "sv_N (N wall): dark-bronze glass curtain wall with a fine mullion grid, thin floor lines, on exposed concrete pilotis at ground level, about 12 storeys. Round 2 replaces the heavy glass_curtain spandrel bands with tall glazing bays. Other walls have no photo, left at default. Luskin sign photo (294486682129208) and the brick path and steps photos are not this building and were ignored.",
- "_source": "swarm (haiku)"
+ "notes": "sv_N (N wall of the tower): pale grey-blue reflective glass curtain wall with a fine mullion grid and thin metal floor lines, about 10 glazed storeys standing on a tall concrete pilotis undercroft (soffit well above head height). Modelled as grey-metal framing with ribbon glazing filling most of each storey (gives a visible mullion/floor grid instead of a dark texture) over a 6 m concrete base. The open pilotis undercroft (piers with recessed space under the glass box) cannot be expressed; the base is a solid concrete band instead. Storey height set with floor_h (not floors) so the low wings keep ~3 storeys. Other walls and the low wings have no photo; they share the style. The three Mapillary photos (Luskin sign, brick path, steps) are not this building and were ignored."
 }

@@ -41,7 +41,7 @@ import { landmarksService, setSolidsEnabled } from './landmarks.ts';
 import { terrainService } from './terrain.ts';
 
 interface Manifest extends SiteManifestLike { slug: string; name: string; stats?: { triangles?: number; glb_mb?: number } }
-const manifests = import.meta.glob<Manifest>('../../world/landmarks/*.json', { eager: true, import: 'default' });
+const manifests = import.meta.glob<Manifest>(['../../world/landmarks/*.json', '!../../world/landmarks/rose_bowl.json'], { eager: true, import: 'default' });
 
 interface Water { mat: THREE.MeshStandardMaterial; kind: 'water' | 'foam' | 'waterfall'; dir: number; flow: { t: { value: number } } | null }
 interface Placed {
@@ -74,7 +74,7 @@ export const siteLandmarksService = (ctx: AppContext): SiteLandmarksService | un
 
 const PLAQUE_OWNER = 'siteLandmarks:plaques';
 const GARDEN = 'Franklin D. Murphy Sculpture Garden';
-const MAX_HOLES = 4, MAX_RECTS = 8;
+const MAX_HOLES = 4, MAX_RECTS = 12;
 
 /** Yaw (0 = north / -z, positive towards west) that faces from a to b. */
 const yawTo = (a: readonly [number, number], b: readonly [number, number]): number => Math.atan2(-(b[0] - a[0]), -(b[1] - a[1]));
@@ -124,7 +124,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   };
   const syncHoles = (zone: ZoneId): void => {
     const list = placed.get(zone) ?? [];
-    if (!list.some((p) => p.site.holes?.length || p.site.cutRamps)) return;
+    if (!list.some((p) => p.site.holes?.length || p.site.cutRamps || p.site.cutRects?.length)) return;
     const u = patchGround(zone);
     if (!u) return;
     let n = 0;

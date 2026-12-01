@@ -88,7 +88,7 @@ export function register(ctx: AppContext): void {
     },
   });
   const style = document.createElement('style');
-  style.textContent = '.ucw-map-pulse { animation: ucw-map-pulse 1.1s ease-in-out infinite; } @keyframes ucw-map-pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 209, 0, .55); } } @media (prefers-reduced-motion: reduce) { .ucw-map-pulse { animation: none; outline: 3px solid #ffd100; } } .ucw-next.ucw-wait { display: none !important; }';
+  style.textContent = '.ucw-map-pulse { animation: ucw-map-pulse 1.1s ease-in-out infinite; } @keyframes ucw-map-pulse { 50% { box-shadow: 0 0 0 6px rgba(255, 209, 0, .55); } } @media (prefers-reduced-motion: reduce) { .ucw-map-pulse { animation: none; outline: 3px solid #ffd100; } } .ucw-next.ucw-wait { display: none !important; } @media (max-width: 700px) { #ui .ucw-intro { bottom: 306px; } }'; // phones: the chip sits above the real touch cluster (Swing button)
   document.head.append(style);
 
   /** The card is a dialog: hold the game input while it is up (and free the mouse), but never over the open map. */
@@ -146,7 +146,8 @@ export function register(ctx: AppContext): void {
   game.bus.on('player:jump', () => feed({ type: 'jumped' }));
   game.bus.on('traversal:attach', () => feed({ type: 'grappleAttached' }));
   game.bus.on('traversal:release', () => feed({ type: 'swingReleased' }));
-  game.bus.on('ui:map', ({ open }) => { mapOpen = open; if (open) feed({ type: 'mapOpened' }); syncCard(); });
+  // the map reports itself through Game.blockInput('map', open) whichever way it was opened (M, the HUD / touch button, the menu)
+  game.bus.on('ui:panel', ({ reason, open }) => { if (reason !== 'map') return; mapOpen = open; if (open) feed({ type: 'mapOpened' }); syncCard(); });
   // the player went off to do something (a door, the bus, a plaque, a quest board): bow out quietly
   game.bus.on('interact', () => feed({ type: 'interacted' }));
   intro.director.onSignal((sig) => {
@@ -220,7 +221,7 @@ export function register(ctx: AppContext): void {
   // ------------------------------------------------------------------ start / replay
   const begin = (): void => {
     // the features finish registering right after this one: frame the shot once the landmark registry is settled
-    setTimeout(() => { frameSpawn(); if (auto && s.zone === 'ucla' && !s.interior) intro.maybeStart(); }, 0);
+    setTimeout(() => { frameSpawn(); pYaw = game.player.camYaw; pPitch = game.player.camPitch; /* the framing is not the player looking around */ if (auto && s.zone === 'ucla' && !s.interior) intro.maybeStart(); }, 0);
   };
   if (s.started) begin(); else game.bus.once('game:started', begin);
 

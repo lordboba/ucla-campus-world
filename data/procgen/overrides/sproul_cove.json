@@ -1,13 +1,15 @@
 {
  "style": "modern_stucco",
  "style_args": {
-  "mat": "stucco",
+  "mat": "concrete",
   "floor_h": 3.3,
   "window": "ribbon",
   "win_frac": 0.42,
-  "sill": true
+  "sill": true,
+  "parapet_mat": "concrete",
+  "tower_mat": "concrete"
  },
  "floors": 8,
- "notes": "Photo 1677886457455184 (heading 141, the posed one): left block is pale cream stucco in square panels with horizontal strip windows (curtained), about 8 storeys. Right block in the same photo is tan with small punched windows, but it is not clearly part of this building so it is left at the generator default. Wall facings are not identified (one posed photo only), so every wall uses the global style. Photo 1523915759573246 shows only paths, trees and a distant tower; not used for form choices.",
+ "notes": "Fix pass: walls switched to the greyer 'concrete' panel tone (real panels read pale grey, not cream), and the tall tower part, which rendered as striped brick 'tower' material, set to the same concrete: no striped brick in the photo. The game sheet's black-void windows are the distant-LOD fill, not this form. Photo 1677886457455184 (heading 141, the posed one): left block is pale cream stucco in square panels with horizontal strip windows (curtained), about 8 storeys. Right block in the same photo is tan with small punched windows, but it is not clearly part of this building so it is left at the generator default. Wall facings are not identified (one posed photo only), so every wall uses the global style. Photo 1523915759573246 shows only paths, trees and a distant tower; not used for form choices.",
  "_source": "swarm (haiku)"
 }
