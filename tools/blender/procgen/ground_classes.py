@@ -293,7 +293,20 @@ def main():
         polys = [Polygon(ring_px(a['ring'])).buffer(0) for a in zone['areas'] if a['kind'] == kind and len(a['ring']) >= 3]
         if polys:
             new[burn(unary_union(polys), (H, W), 1)] = AREA_CLASS[kind]
-    bpolys = [Polygon(ring_px(b['footprint'])).buffer(0) for b in zone['buildings'] if len(b['footprint']) >= 3]
+    # courts, pools and the track (world/ucla.sites.json, procgen/site_features.py) are hard ground
+    # under their painted layer (client sites.ts); grass fields stay lawn
+    sf = os.path.join(WORLD, 'ucla.sites.json')
+    if os.path.exists(sf):
+        def hard_poly(f):   # a track is its 10 m band of lanes; the infield stays as mapped
+            g = Polygon(ring_px(f['ring'])).buffer(0)
+            return g.difference(g.buffer(-10.0 / res)) if f['kind'] == 'track' else g
+        hard = [hard_poly(f) for f in json.load(open(sf))['features']
+                if f.get('ring') and len(f['ring']) >= 3 and (f['kind'] in ('pool', 'track') or (
+                    f['kind'] == 'pitch' and (f.get('sport') in ('tennis', 'basketball', 'volleyball')
+                                              or f.get('surface') in ('asphalt', 'concrete', 'paved', 'sand'))))]
+        if hard:
+            new[burn(unary_union(hard), (H, W), 1)] = 1
+        bpolys = [Polygon(ring_px(b['footprint'])).buffer(0) for b in zone['buildings'] if len(b['footprint']) >= 3]
     bmask = burn(unary_union(bpolys), (H, W), 1)
     band = (ndimage.distance_transform_edt(~bmask) * res < 1.4) & ~bmask & (new == 2)
     new[band] = 3

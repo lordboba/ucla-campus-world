@@ -1,13 +1,13 @@
 {
- "style": "modern_stucco",
+ "style": "glass_curtain",
  "style_args": {
-  "mat": "stucco",
-  "floor_h": 3.9,
-  "window": "punched",
-  "win_w": 1.6,
-  "win_frac": 0.6,
-  "sill": true
+  "mat": "glass",
+  "floor_h": 4.2,
+  "window": "none",
+  "spandrel": "stucco",
+  "parapet_mat": "stucco",
+  "tower_mat": "stucco"
  },
- "notes": "sv_S shows the south side under construction: pale stucco tower on the right with punched windows (modern_stucco, punched, 1.6 m wide), brick block behind it on the left (not forced onto the model). sv_S_2 is mostly sky with a glazed tower edge at the bottom right, so no reliable detail for other walls; they keep the style_args default. Floor count left to the lidar eave heights.",
- "_source": "swarm (haiku)"
+ "notes": "sv_S shows the building under construction (steel frame, crane) with two tall white solid stair/core towers rising above the frame; sv_S_2 is mostly sky but its lower right shows a glass tower with light horizontal floor bands / glass fins next to a brick block. Modelled the finished state: glass curtain walls with light floor bands, and the two lidar 'tower' parts (the cores) in pale stucco; they had rendered as red striped brick, which neither photo shows. The previous form (cream stucco, punched windows) came from reading the white cores as the whole facade. The brick block behind in sv_S is a neighbouring building, not forced onto this one. Fix pass after eval r0 (scores 38 / 30).",
+ "_source": "swarm (haiku), fix pass"
 }

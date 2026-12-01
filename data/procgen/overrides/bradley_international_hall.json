@@ -1,47 +1,20 @@
 {
  "style": "modern_stucco",
  "style_args": {
-  "mat": "stucco",
+  "mat": "brick",
   "floor_h": 4.0,
   "window": "punched",
   "win_w": 1.0,
-  "win_frac": 0.6
+  "win_frac": 0.6,
+  "parapet_mat": "brick",
+  "tower_mat": "brick"
  },
  "walls": {
   "N": {
-   "window": "punched",
-   "win_w": 0.5,
-   "win_frac": 0.35,
+   "window": "none",
    "ground": "glazed"
   }
  },
- "kit": [
-  {
-   "type": "entrance_tower",
-   "wall": "N",
-   "u": 0.3,
-   "width": 6,
-   "depth": 1.0,
-   "height": 6
-  },
-  {
-   "type": "canopy",
-   "wall": "N",
-   "u0": 0.6,
-   "u1": 0.95,
-   "depth": 4,
-   "height": 4,
-   "z0": 0
-  },
-  {
-   "type": "stair",
-   "wall": "N",
-   "u": 0.3,
-   "width": 8,
-   "rise": 0.3,
-   "run": 3
-  }
- ],
- "notes": "Photo sv_N (N wall, curved salmon/terracotta stucco entrance block with tall glazed bays and dark double doors, 'INTERNATIONAL HALL' lettering) and sv_N_2 (N wall, stepped taller volume with a few small square windows, covered loading dock lower right). Colour is salmon, not the cream the generator uses; the form has no colour field. N wall is blank above a glazed ground floor because the photos show few upper windows. Entrance tower and canopy positions are estimates from the photos; no photo covers E, S or W walls, so they stay at default.",
- "_source": "swarm (haiku)"
+ "parts": {"p5": {"roof": "flat"}},
+ "notes": "p5 set to a flat roof: in sv_N its red tile hip roof sits where the photo shows the flat-topped stucco drum. sv_N (N wall, heading 175): smooth salmon/terracotta stucco, a curved drum at the entrance with tall glazed bays at ground level and 'INTERNATIONAL HALL' lettering, otherwise blank wall. sv_N_2 (N wall, heading 182): the same salmon stucco, plain and nearly windowless, a taller stair-tower volume at the left with a stack of small square windows, loading dock recess at ground level. The form has no salmon colour: 'brick' (terracotta) is used as the nearest hue for walls, parapet and the tower parts (the default striped 'tower' material is not in the photos); real wall is smooth, not coursed. N walls blank above a glazed ground floor. Dropped the earlier entrance_tower/canopy/stair kit: the photos show no projecting glass box or pergola. The curved drum is not expressible (footprint is lidar). E, S, W have no photo."
 }

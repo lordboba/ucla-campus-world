@@ -20,6 +20,7 @@ import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
 import { Terrain } from './terrain.ts';
 import { Greenery } from './greenery.ts';
 import { Grass } from './grass.ts';
+import { loadSites } from './sites.ts';
 import { Stairs } from './stairs.ts';
 import { GeomBuilder } from './geomBuilder.ts';
 import { ringSignedArea } from '../core/math.ts';
@@ -137,6 +138,11 @@ export class ExteriorScene implements GameScene {
         this.stairs = s;
         this.scene.add(s.group);
       }).catch((err) => console.warn('[stairs] failed to load', err));
+      // courts, fields, the track, pools, car-park stalls and zebra crossings painted on the ground
+      loadSites(zone.id, terrain).then((m) => {
+        if (!m || this.disposed) { m?.geometry.dispose(); return; }
+        this.scene.add(m);
+      }).catch((err) => console.warn('[sites] failed to load', err));
     }
     this.scene.add(buildBusStops(zone.busStops, zone.roads, terrain));
     this.doors = collectDoors(zone, isEnterable);
