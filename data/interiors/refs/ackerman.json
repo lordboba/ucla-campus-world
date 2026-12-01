@@ -1,0 +1,257 @@
+{
+  "building": "Ackerman Union",
+  "key": "ackerman",
+  "osmId": "way/422876518",
+  "worldBuilding": {
+    "id": "way/422876518",
+    "code": "AU",
+    "source": "client/public/world/ucla.json",
+    "footprintBBoxM": { "w": 77.7, "d": 117.0 },
+    "footprintAreaM2": 6362,
+    "heightM": 25.9,
+    "levels": 4,
+    "entranceCount": 8,
+    "note": "bbox/area computed from the 37-point footprint in ucla.json (metres). Height/levels are whatever the world data holds, not a published figure."
+  },
+  "sources": [
+    { "url": "https://en.wikipedia.org/wiki/Associated_Students_of_the_University_of_California,_Los_Angeles", "title": "Wikipedia: Associated Students of the University of California, Los Angeles", "usedFor": "Opening date (3 April 1961), $5.5M cost, built next to Kerckhoff Hall because Kerckhoff had become too small" },
+    { "url": "https://en.wikipedia.org/wiki/History_of_the_University_of_California,_Los_Angeles", "title": "Wikipedia: History of UCLA", "usedFor": "Paid for with a Regents loan repaid from fees the students voted on themselves" },
+    { "url": "https://en.wikipedia.org/wiki/Rebecca_L._Binder", "title": "Wikipedia: Rebecca L. Binder", "usedFor": "1997 Ackerman Student Union Building project by R. L. Binder FAIA Architects and its 1997-98 awards; links to the Commons photos" },
+    { "url": "https://www.wikidata.org/wiki/Q105725129", "title": "Wikidata: UCLA Ackerman Union", "usedFor": "OSM way 422876518, architects (Caudill Rowlett Scott; Ricki Binder & Assocs.), named after William Ackerman, address, inception 1961" },
+    { "url": "https://newsroom.ucla.edu/releases/bruin-guide-california-general-election-comprehensive-2026", "title": "UCLA Newsroom: Bruin guide to the 2026 California general election", "usedFor": "Grand Ballroom and Bruin Reception Room are both on the 2nd floor; address 308 Westwood Plaza" },
+    { "url": "https://newsroom.ucla.edu/stories/uclas-new-esports-lounge-fosters-career-building-teamwork", "title": "UCLA Newsroom: UCLA's new esports lounge", "usedFor": "Bruins Esports & Gaming Lounge on the A-Level: 30 PCs plus PS5/Xbox/Switch consoles" },
+    { "url": "https://newsroom.ucla.edu/stories/big-ten-blood-donation-drive-competition", "title": "UCLA Newsroom: Big Ten blood donation drive", "usedFor": "Blood & Platelet Center donor center on the A-Level" },
+    { "url": "https://newsroom.ucla.edu/stories/inauguration-julio-frenk-preview-sites-events", "title": "UCLA Newsroom: Inauguration preview (sites)", "usedFor": "UCLA Store is in Ackerman Union; what it sells" },
+    { "url": "https://newsroom.ucla.edu/stories/black-bruin-resource-center-makes-campus-history", "title": "UCLA Newsroom: Black Bruin Resource Center", "usedFor": "Grand Ballroom described as 'football field-size' and set up with tables for an event" },
+    { "url": "https://newsroom.ucla.edu/stories/restoration-of-the-black-experience-250069", "title": "UCLA Newsroom: Restoration of 'The Black Experience' almost complete (2014)", "usedFor": "10 ft x 27 ft 1970 mural on the 1st floor next to Panda Express, hidden behind a false wall from 1992 renovations" },
+    { "url": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour", "title": "UCLA Newsroom: 17 places you won't see on the official UCLA campus tour", "usedFor": "Confirms the mural is back on view next to Panda Express (reopened 2014)" },
+    { "url": "https://newsroom.ucla.edu/stories/judy-baca-mural-unveiled", "title": "UCLA Newsroom: New mural captures campus history and UCLA's future (2022)", "usedFor": "'La Memoria de la Tierra: UCLA': a nearly 80 ft mural of three 26 ft glass panels on the north side of Ackerman, part of the Wescom Student Terrace courtyard" },
+    { "url": "https://newsroom.ucla.edu/releases/asucla-to-unveil-mural-by-judy-baca-on-april-1", "title": "UCLA Newsroom: ASUCLA to unveil mural by Judith Baca", "usedFor": "Mural is on the north-facing exterior wall near Bruin Walk; Wescom Student Terrace" },
+    { "url": "https://newsroom.ucla.edu/stories/ucla-to-restore-student-films-involving-iconic-founders-of-the-doors", "title": "UCLA Newsroom: UCLA to restore student films (The Doors)", "usedFor": "The Coop coffee shop was once on the A-level (where Morrison and Manzarek are believed to have met)" },
+    { "url": "https://newsroom.ucla.edu/releases/ucla-packs-in-events-to-welcome-more-than-9-000-new-bruins-to-campus", "title": "UCLA Newsroom: Welcome events for new Bruins", "usedFor": "Dance party held in the Grand Ballroom; Wolfgang Puck Express in Ackerman Union; ASUCLA Job Fair on Bruin Plaza" },
+    { "url": "https://newsroom.ucla.edu/releases/2026-ucla-commencement-ceremonies-speakers", "title": "UCLA Newsroom: 2026 commencement ceremonies", "usedFor": "Grand Ballroom is big enough to hold a department commencement ceremony" },
+    { "url": "https://commons.wikimedia.org/wiki/File:AU_EL_IN_PIC_2.jpg", "title": "Commons: AU EL IN PIC 2.jpg", "usedFor": "Interior photo: double-height lounge with folded ochre ceiling panels" },
+    { "url": "https://commons.wikimedia.org/wiki/File:AU_PPT_PE_IN_PIC_3.jpg", "title": "Commons: AU PPT PE IN PIC 3.jpg", "usedFor": "Interior photo: entrance atrium with a vaulted skylight" },
+    { "url": "https://commons.wikimedia.org/wiki/File:AU_EL_W_PIC_r2.jpg", "title": "Commons: AU EL W PIC r2.jpg", "usedFor": "Exterior: striped block wall, glulam arches and stairs (materials that continue inside)" },
+    { "url": "https://commons.wikimedia.org/wiki/File:Ackerman_Student_Union,_UCLA.png", "title": "Commons: Ackerman Student Union, UCLA.png", "usedFor": "Architect's section drawing showing the arc of roof arches and a lantern" },
+    { "url": "https://commons.wikimedia.org/wiki/File:Ackerman_Union,_UCLA_Store.jpg", "title": "Commons: Ackerman Union, UCLA Store.jpg", "usedFor": "UCLA Store entrance front (exterior)" },
+    { "url": "https://commons.wikimedia.org/wiki/File:UCLA_Store.JPG", "title": "Commons: UCLA Store.JPG", "usedFor": "UCLA Store entrance with plaza and stairs (exterior)" }
+  ],
+  "facts": [
+    { "claim": "Ackerman Union opened on April 3, 1961, next to Kerckhoff Hall. It was a new $5.5 million student union built because Kerckhoff Hall had become too small for the student population.", "sourceUrl": "https://en.wikipedia.org/wiki/Associated_Students_of_the_University_of_California,_Los_Angeles" },
+    { "claim": "Ackerman Union was paid for with a Regents loan, repaid from fees the students voted to charge themselves.", "sourceUrl": "https://en.wikipedia.org/wiki/History_of_the_University_of_California,_Los_Angeles" },
+    { "claim": "It is named after William Ackerman (UCLA's first tennis coach and ASUCLA director). Architects listed: Caudill Rowlett Scott and Ricki Binder & Assocs. OSM way 422876518.", "sourceUrl": "https://www.wikidata.org/wiki/Q105725129" },
+    { "claim": "R. L. Binder FAIA Architects lists the 'Ackerman Student Union Building, UCLA' as a 1997 project. It won an American Concrete Institute (SoCal) award in 1997, the LA Business Journal Best Design in LA County award in 1998 and an NCMA/AIA National Honor Award in 1998.", "sourceUrl": "https://en.wikipedia.org/wiki/Rebecca_L._Binder" },
+    { "claim": "Address: 308 Westwood Plaza. The Bruin Reception Room and the Ackerman Grand Ballroom are both on the 2nd floor.", "sourceUrl": "https://newsroom.ucla.edu/releases/bruin-guide-california-general-election-comprehensive-2026" },
+    { "claim": "A UCLA news story called the Grand Ballroom 'football field–size'. For an event it was lined with tables for dozens of campus organisations, with speakers in each corner.", "sourceUrl": "https://newsroom.ucla.edu/stories/black-bruin-resource-center-makes-campus-history" },
+    { "claim": "The Grand Ballroom hosts commencement ceremonies (for example, Luskin School undergraduate 2026).", "sourceUrl": "https://newsroom.ucla.edu/releases/2026-ucla-commencement-ceremonies-speakers" },
+    { "claim": "The Bruins Esports & Gaming Lounge (Alienware) is on the A-Level of Ackerman Union. It has 30 high-performance PCs and PlayStation 5, Xbox Series X and Nintendo Switch consoles.", "sourceUrl": "https://newsroom.ucla.edu/stories/uclas-new-esports-lounge-fosters-career-building-teamwork" },
+    { "claim": "The UCLA Blood & Platelet Center has an Ackerman Student Union Donor Center at 308 Westwood Plaza, A-Level.", "sourceUrl": "https://newsroom.ucla.edu/stories/big-ten-blood-donation-drive-competition" },
+    { "claim": "The UCLA Store is in Ackerman Union. It sells Bruin gear, accessories, gifts, books and electronics.", "sourceUrl": "https://newsroom.ucla.edu/stories/inauguration-julio-frenk-preview-sites-events" },
+    { "claim": "'The Black Experience' is a 10 ft x 27 ft mural painted by seven African American art students in 1970. It is on a wall next to Panda Express on the first floor of Ackerman Union. A false wall built during the 1992 renovations hid it for two decades, and it was restored in 2013-14.", "sourceUrl": "https://newsroom.ucla.edu/stories/restoration-of-the-black-experience-250069" },
+    { "claim": "Judith Baca's 'La Memoria de la Tierra: UCLA' (unveiled April 1, 2022) is a nearly 80 ft mural made of three 26 ft glass panels. It is on the north side of Ackerman Union as part of the Wescom Student Terrace courtyard.", "sourceUrl": "https://newsroom.ucla.edu/stories/judy-baca-mural-unveiled" },
+    { "claim": "The Baca mural is on Ackerman's north-facing exterior wall, near Bruin Walk.", "sourceUrl": "https://newsroom.ucla.edu/releases/asucla-to-unveil-mural-by-judy-baca-on-april-1" },
+    { "claim": "The Coop, a coffee shop once on the A-level of Ackerman, is believed to be where Jim Morrison first met Ray Manzarek.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-to-restore-student-films-involving-iconic-founders-of-the-doors" },
+    { "claim": "Wolfgang Puck Express is located in Ackerman Union (as of that welcome-week release).", "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-packs-in-events-to-welcome-more-than-9-000-new-bruins-to-campus" }
+  ],
+  "floors": [
+    {
+      "level": -1,
+      "label": "A-Level (lower level)",
+      "spaces": [
+        {
+          "name": "Bruins Esports & Gaming Lounge",
+          "purpose": "Public gaming lounge run by UCLA Recreation, ASUCLA and Alienware",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "30 gaming PC stations plus console stations: PS5, Xbox Series X, Switch (published)",
+          "colours": [],
+          "notableFeatures": "First Alienware collegiate lounge on the West Coast (published)",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Ackerman Student Union Donor Center (UCLA Blood & Platelet Center)",
+          "purpose": "Blood and platelet donation",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "unknown",
+          "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown",
+          "furniture": "unknown (donor chairs would be implied, not sourced)",
+          "colours": [],
+          "notableFeatures": "Only its location (A-Level) is sourced",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "1st floor",
+      "spaces": [
+        {
+          "name": "Food court area near Panda Express with 'The Black Experience' mural",
+          "purpose": "Dining. Panda Express is sourced on this floor; the other vendors and the layout are not sourced.",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown", "floor": "unknown",
+          "walls": "One wall holds the 10 ft x 27 ft (about 3.0 x 8.2 m) painted mural 'The Black Experience' (1970), painted on plaster",
+          "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Restored 1970 mural whose figures' faces are those of the student painters. It was hidden 1992-2014 behind a false wall.",
+          "photoRefs": [],
+          "confidence": "medium"
+        },
+        {
+          "name": "UCLA Store (Ackerman)",
+          "purpose": "Main campus store: Bruin apparel, gifts, books, electronics",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown (the interior has not been photographed in any source found)",
+          "ceiling": "unknown", "floor": "unknown", "walls": "unknown",
+          "columnsArches": "Exterior entrance only: square piers of buff split-face block with terracotta-red bands, carrying a bay with a projecting canopy",
+          "windows": "Exterior entrance: a tall framed glass bay above glass double doors",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": ["#CBBFA6", "#B5553F", "#2D68C4", "#F2C200"],
+          "notableFeatures": "Blue-and-gold 'UCLA store' sign over the plaza-level glass doors. The floor level is assumed from the plaza-level entrance in the photos, not from a published directory.",
+          "photoRefs": [
+            { "file": "File:Ackerman Union, UCLA Store.jpg", "licence": "CC BY 3.0", "author": "CarlosOverstreet", "whatItShows": "EXTERIOR (2006). A symmetrical entrance bay: two piers of buff concrete block with red horizontal bands frame a tall glass curtain-wall panel. Below it is a cream sign with blue 'UCLA' lettering and 'store', over two pairs of glass doors. Plant boxes sit either side, and red/grey brick plaza paving is in front. Above is a grey metal-clad lantern with angled glazing. A white waffle-grid facade belongs to a building behind." },
+            { "file": "File:UCLA Store.JPG", "licence": "CC BY-SA 3.0", "author": "Josh Lee", "whatItShows": "EXTERIOR (2011). Ivy-covered striped block facade with deep window reveals and teal glazing. A blue-and-gold 'UCLA store' sign projects over a recessed entrance between banded piers. Curved glulam timber outriggers on steel tie rods hang over the walkway, and a broad flight of steps rises at the far end. Bicycles are parked at the base." }
+          ],
+          "confidence": "low"
+        },
+        {
+          "name": "Entrance atrium (unnamed in source)",
+          "purpose": "Double-height entry hall from the plaza. The photo's caption says only 'Ackerman Student Union, UCLA', and which entrance this is has not been sourced.",
+          "connectsTo": ["exterior plaza"],
+          "approxSizeM": { "w": 10, "d": 8, "h": 11 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Tall rectangular hall, at least two storeys. One side wall is almost all glass in two tiers, and the end wall has the doors.",
+          "ceiling": "Shallow barrel-vaulted skylight of translucent panels in a grid, glowing pink-cream and split into bays by dark beams",
+          "floor": "Not visible (cropped)",
+          "walls": "Warm buff concrete/block with horizontal reveals and banding. An upper wall panel is lit amber by the sun.",
+          "columnsArches": "The arched head of the upper window repeats the vault. Through the glass, a curved glulam arch beam and a concrete pier are visible outside.",
+          "windows": "Ground-level glass storefront with two pairs of aluminium-framed doors, plus a transom. A large upper window with an arched top. A full-height two-tier glazed side wall with slim mullions.",
+          "lighting": "Daylight through the vaulted skylight and glazing, plus small wall-mounted spotlights",
+          "furniture": "None visible",
+          "colours": ["#C49A78", "#D9B8B0", "#E8A23A", "#8C4A3A", "#A8A8A8"],
+          "notableFeatures": "Illuminated EXIT signs above the doors. The glass looks out to trees and a plaza. Late-afternoon sun throws long orange light across the walls.",
+          "photoRefs": [
+            { "file": "File:AU PPT PE IN PIC 3.jpg", "licence": "CC BY-SA 4.0", "author": "Rel2153", "whatItShows": "Interior of a tall entry atrium looking toward glass doors. It shows a vaulted translucent skylight, an arched upper window framing an exterior glulam arch, a two-tier glazed side wall, and warm-toned block walls in sunset light. This is a professional architectural photo, probably from the 1990s Binder project; its current state is unverified." }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "2nd floor",
+      "spaces": [
+        {
+          "name": "Ackerman Grand Ballroom",
+          "purpose": "Large multipurpose hall: commencements, fairs and receptions, dances, symposia, a polling place",
+          "connectsTo": ["Bruin Reception Room (same floor; adjacency not sourced)"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown. A news story called it 'football field–size', which is a figure of speech, not a measurement.",
+          "ceiling": "unknown", "floor": "unknown", "walls": "unknown",
+          "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown",
+          "furniture": "Movable: tables along the edges for fairs, speakers in each corner (one event); polling setup",
+          "colours": [],
+          "notableFeatures": "The signature large event room of the building, but no interior photo or published dimensions were found",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Bruin Reception Room",
+          "purpose": "Event/reception room, used as a polling place",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown", "ceiling": "unknown", "floor": "unknown", "walls": "unknown",
+          "columnsArches": "unknown", "windows": "unknown", "lighting": "unknown", "furniture": "unknown",
+          "colours": [],
+          "notableFeatures": "Only its name and floor are sourced",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": null,
+      "label": "Floor unknown",
+      "spaces": [
+        {
+          "name": "Double-height lounge with folded ochre ceiling (unnamed in source)",
+          "purpose": "Student lounge / reading area. The caption says only 'Ackerman Student Union, UCLA'. No source gives its name or floor.",
+          "connectsTo": [],
+          "approxSizeM": { "w": 14, "d": 12, "h": 9 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Tall, roughly square room about two-and-a-half storeys high. A light shaft rises through the centre of the ceiling into a lantern-like clerestory.",
+          "ceiling": "The most distinctive element: large faceted panels of ochre/golden wood (or wood-veneer) plates with dark reveals, folded into a deep sculptural canopy. It drops in stepped, inverted pyramids and chevrons around a central light well, and grey metal panels with clerestory windows rise above it. Daylight casts chevron-shaped bright patches on the walls.",
+          "floor": "Wall-to-wall patterned carpet, mauve-grey with a fine dot pattern",
+          "walls": "On the left, full-height glass. At the back, buff split-face/precast concrete panels with thin terracotta-red horizontal bands. On the right, a smooth white plaster wall with linear air grilles and a white-framed glazed double door. Far right, dark wood panelling.",
+          "columnsArches": "No free-standing columns visible. The structure is hidden by the folded ceiling.",
+          "windows": "Floor-to-ceiling aluminium-framed window wall (about 6 tall panes across 3-4 tiers) facing trees. Clerestory windows ring the raised lantern above the ceiling folds.",
+          "lighting": "Mostly daylight from the window wall and clerestory. Small downlights are set in the ceiling panels.",
+          "furniture": "Brown leather lounge sofas and armchairs with tufted buttons and wooden legs, arranged in loose groups. Small round wood café tables with wood-and-upholstered chairs along the window and at the back.",
+          "colours": ["#D9A033", "#B8862E", "#B8AFA3", "#B5654A", "#EDEAE6", "#8E8580", "#6B4A35", "#7A7F86"],
+          "notableFeatures": "The folded golden ceiling and the sunlit light well are the most recognisable interior image of the building. An EXIT sign is above the white double door.",
+          "photoRefs": [
+            { "file": "File:AU EL IN PIC 2.jpg", "licence": "CC BY-SA 4.0", "author": "Rel2153", "whatItShows": "Double-height lounge with a folded ochre panel ceiling around a skylit lantern. It also shows a tall window wall onto trees, banded concrete and white plaster walls, and brown leather sofas with students reading on patterned carpet. This is a professional architectural photo, probably from the 1990s Binder project; whether the room still looks like this is unverified." }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    }
+  ],
+  "exterior": {
+    "note": "Not interior, but it sets the material palette that the photographed interiors repeat",
+    "materials": "Buff split-face concrete block in large panels, with regular terracotta-red horizontal bands. Deep-set vertical windows. Large curved glue-laminated timber arch beams cantilever over the walkways on steel tie rods and are capped with metal. Broad concrete stairs have steel handrails.",
+    "colours": ["#CBBFA6", "#B5553F", "#C98A4E", "#7A7F86"],
+    "photoRefs": [
+      { "file": "File:AU EL W PIC r2.jpg", "licence": "CC BY-SA 4.0", "author": "Rel2153", "whatItShows": "Long banded block facade with a row of curved glulam arches on tie rods along the roofline, a wide stair with people sitting on it, and eucalyptus trees" },
+      { "file": "File:Ackerman Student Union, UCLA.png", "licence": "CC BY-SA 4.0", "author": "Rel2153", "whatItShows": "Black-and-white architect's section/elevation: a large circular construction arc sets the curve of the roof arches; a faceted lantern sits on the roof" }
+    ],
+    "wescomStudentTerrace": "Courtyard on the north side, with Judith Baca's three-panel glass mural (about 24 m long: 3 x 26 ft) on the north-facing wall near Bruin Walk"
+  },
+  "circulation": "Very little is sourced. Named levels are an A-Level (lower) and 1st and 2nd floors (the world data says 4 levels). The UCLA Store and the photographed atrium open at plaza grade through glass double doors, and broad exterior stairs rise beside the store entrance (photos). The north side opens onto the Wescom Student Terrace courtyard facing Bruin Walk. The building was built next to Kerckhoff Hall; any internal connection between them is not sourced. Interior stair and elevator positions are unknown.",
+  "signatureMoments": [
+    "The golden folded-panel ceiling over a skylit double-height lounge with leather sofas (photo)",
+    "Buff block walls with thin terracotta-red bands, inside and out",
+    "Curved glulam timber arches on tie rods over the entrances and walkways",
+    "The blue-and-gold 'UCLA store' sign over plaza-level glass doors",
+    "'The Black Experience' mural (10 ft x 27 ft) next to Panda Express on the 1st floor",
+    "Judith Baca's three-panel glass mural 'La Memoria de la Tierra: UCLA' on the north terrace facing Bruin Walk",
+    "The 2nd-floor Grand Ballroom, a huge open hall used for fairs, dances and commencements",
+    "The A-Level esports lounge with rows of gaming PCs"
+  ],
+  "unknowns": [
+    "No interior photo found of the Grand Ballroom, the UCLA Store sales floor, the food court or the A-Level. Commons has only 2 interior images, both unnamed spaces with no floor given.",
+    "Which room and floor the two Binder interior photos show. They are probably 1990s architectural photography, so the current furnishing may differ.",
+    "Grand Ballroom dimensions and capacity (only described as 'football field–size' in a news story)",
+    "Which floor the UCLA Store is on, and its layout. The 1st floor is assumed only from the plaza-level entrance in the photos.",
+    "Full list of current food court vendors; only Panda Express (1st floor) and Wolfgang Puck Express (floor unknown, may be outdated) are sourced",
+    "Floors above level 2 (the world data says 4 levels)",
+    "How the 1961 original (Caudill Rowlett Scott per Wikidata) and the 1990s Binder work divide between them; the 'renovations in 1992' and Binder's '1997' project may be the same campaign",
+    "Location and layout of stairs, elevators and interior connections to Kerckhoff Hall",
+    "Whether Ackerman sits directly on the plaza called Bruin Plaza is not confirmed by a fetched source (only that the ASUCLA Job Fair is held on Bruin Plaza)",
+    "asucla.ucla.edu redirects to www.asucla.ucla.edu, which this network blocks, so the ASUCLA building directory and event-room capacity pages could not be read",
+    "magazine.ucla.edu (the 'Ackerman turns 50' feature cited by Wikipedia) is blocked",
+    "There are no general-assignment classrooms in Ackerman: no AU entries in classrooms.json, so there are no DTS room photos",
+    "Wikimedia rate limits (HTTP 429) stopped any wider Commons search; only 'Category:UCLA Store', 'Category:Ackerman Union' (1 unrelated people photo) and one keyword search were checked"
+  ]
+}

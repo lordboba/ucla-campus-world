@@ -14,15 +14,19 @@ export function buildingSolidRange(b: Pick<Building, 'height' | 'minHeight'>, ba
   return { bottom: lift > 0 ? base + lift : base - 60, top: base + Math.max(b.height, 3) };
 }
 
-/** Add every colliding building of the zone to a grid (ref = index into zone.buildings). */
-export function addTerrainBuildingSolids(grid: CollisionGrid, zone: Pick<Zone, 'buildings'>, terrain: Terrain, open?: ReadonlySet<string>): void {
+/**
+ * Add every colliding building of the zone to a grid (ref = index into zone.buildings).
+ * `lifts`: building id → height above its base where its collider starts (a landmark model's walk-under
+ * clearance: bridge parts that OSM maps without a min_height), see world/landmarks.ts clearanceLift.
+ */
+export function addTerrainBuildingSolids(grid: CollisionGrid, zone: Pick<Zone, 'buildings'>, terrain: Terrain, open?: ReadonlySet<string>, lifts?: ReadonlyMap<string, number>): void {
   zone.buildings.forEach((b, i) => {
     // `open`: buildings whose landmark model is walked IN (stadiums: Landmark.structural) — its solids stand instead
     if (NO_COLLIDE.has(b.kind) || b.footprint.length < 3 || open?.has(b.id)) return;
     // passages cut through the mass (passages/forms.ts): one prism per remaining piece, raised over the opening
     for (const f of formsOf(b)) {
-      const r = buildingSolidRange(f, terrain.baseOf(b.id, b.centroid));
-      grid.add(f.footprint, f.holes, r.bottom, r.top, i);
+      const base = terrain.baseOf(b.id, b.centroid), r = buildingSolidRange(f, base), lift = lifts?.get(b.id);
+      grid.add(f.footprint, f.holes, lift !== undefined ? Math.max(r.bottom, base + lift) : r.bottom, r.top, i);
     }
   });
 }

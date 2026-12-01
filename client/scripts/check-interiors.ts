@@ -29,6 +29,12 @@ import { entranceReach } from './entrance-reach.ts';
 import type { DiningFile } from '../../shared/dining.ts';
 import { generateDiningLayout, validateDiningLayout } from '../src/dining/index.ts';
 import { installImportanceFromWorld, readWorldFiles } from './importance-node.ts';
+import { compileSignature, type SignatureDef } from '../src/interior/signature/author.ts';
+import { DEMO_KEY, moduleKeys, moduleLoader, SIGNATURE_MANIFEST } from '../src/interior/signature/registry.ts';
+import { validateSignature } from '../src/interior/signature/validate.ts';
+import { toInteriorPlan } from '../src/interior/signature/compat.ts';
+import { EXTRA_ENTRANCES, applyExtraEntrances } from '../../shared/extraEntrances.ts';
+import { segDist } from '../src/interior/signature/geom.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const world = resolve(here, '../public/world');
@@ -36,6 +42,9 @@ const zone = JSON.parse(readFileSync(resolve(world, 'ucla.json'), 'utf8')) as Zo
 // the zone as the game builds it: courts cut / court doors appended (world/loader.ts -> courtyards/apply.ts)
 applyCourtyards(zone, JSON.parse(readFileSync(resolve(world, 'courtyards.json'), 'utf8')) as CourtyardFile);
 applyPassages(zone, JSON.parse(readFileSync(resolve(world, 'passages.json'), 'utf8')) as PassageFile);
+// real doors missing from the map data (shared/extraEntrances.ts: Royce Hall's quad porch): the game appends them before
+// the exterior builds its doors, so every door check below sees them too
+const extraDoors = applyExtraEntrances(zone, 'ucla');
 const file = JSON.parse(readFileSync(resolve(world, 'classrooms.json'), 'utf8')) as ClassroomFile;
 const dormFile = JSON.parse(readFileSync(resolve(world, 'dorms.json'), 'utf8')) as DormFile;
 const tunnelFile = JSON.parse(readFileSync(resolve(world, 'tunnels.json'), 'utf8')) as TunnelFile;
@@ -226,6 +235,62 @@ for (const c of file.classrooms) { const h = campus.hostBuilding(c.id); if (h &&
 const notEnterable = zone.buildings.filter((b) => b.code && !isEnterable(b)).map((b) => b.id);
 if (notEnterable.length) console.log(`note: buildings with a registrar code that are not enterable (their rooms are placed in the enclosing outline by the data pipeline): ${notEnterable.join(', ')}`);
 if (classroomDoors !== file.classrooms.length) problems.push(`classroom doors (${classroomDoors}) != classrooms (${file.classrooms.length})`);
+
+// ---- signature interiors (interior/signature/): every building file compiles and validates ----
+console.log(`extra entrances (shared/extraEntrances.ts): ${extraDoors} appended to zone ucla`);
+const files = moduleKeys();
+for (const k of files) if (!k.startsWith('_') && !SIGNATURE_MANIFEST.some((e) => e.key === k)) problems.push(`signature: buildings/${k}.ts has no SIGNATURE_MANIFEST entry`);
+const planned = SIGNATURE_MANIFEST.filter((e) => !files.includes(e.key)).map((e) => e.key);
+for (const key of [...SIGNATURE_MANIFEST.map((e) => e.key).filter((k) => files.includes(k)), ...(files.includes(DEMO_KEY) ? [DEMO_KEY] : [])]) {
+  const entry = SIGNATURE_MANIFEST.find((e) => e.key === key);
+  const t0 = performance.now();
+  try {
+    const def = (await moduleLoader(key)!()).default as SignatureDef;
+    if (def.key !== key) problems.push(`signature ${key}: defineSignature key is "${def.key}"`);
+    let rooms = def.fixtureClassrooms ?? [];
+    if (entry) {
+      if (def.buildingId !== entry.buildingId) problems.push(`signature ${key}: buildingId ${def.buildingId} != manifest ${entry.buildingId}`);
+      const b = zone.buildings.find((x) => x.id === entry.buildingId);
+      if (!b) { problems.push(`signature ${key}: building ${entry.buildingId} is not in zone ucla`); continue; }
+      if (!isEnterable(b)) problems.push(`signature ${key}: building ${entry.buildingId} is not enterable`);
+      rooms = campus.roomsOf(b.id);
+    }
+    const L = compileSignature(def, { classrooms: rooms });
+    const r = validateSignature(L, { classrooms: rooms });
+    for (const e of r.errors) problems.push(`signature ${key}: ${e}`);
+    if (entry) {
+      // the game's view of it (compat.ts): every registrar classroom of the building has exactly ONE door, and every
+      // door of the building outside (mapped + extra entrances) leads to an authored exit
+      const b = zone.buildings.find((x) => x.id === entry.buildingId)!;
+      const plan = toInteriorPlan(L, b);
+      const doors = plan.floors.flatMap((f) => f.doors);
+      for (const c of rooms) {
+        const n = doors.filter((d) => d.classroomId === c.id).length;
+        if (n !== 1) problems.push(`signature ${key}: classroom ${c.id} has ${n} doors (must be exactly 1)`);
+        else if (findDoor(plan, c.id)?.key !== c.id) problems.push(`signature ${key}: classroom ${c.id} is not found by findDoor`);
+      }
+      for (const d of doors) if (!rooms.some((c) => c.id === d.classroomId)) problems.push(`signature ${key}: door ${d.key} is not a classroom of the building`);
+      b.entrances.forEach((_, i) => { if (!plan.exits[plan.entranceMap?.[i] ?? -1]) problems.push(`signature ${key}: outside entrance ${i} has no interior exit`); });
+      const extra = EXTRA_ENTRANCES.ucla?.[entry.buildingId] ?? [];
+      if ((entry.extraEntrances?.length ?? 0) !== extra.length) problems.push(`signature ${key}: manifest extraEntrances differ from shared/extraEntrances.ts`);
+      for (const [x, z] of extra) {
+        const i = b.entrances.findIndex((p) => Math.hypot(p[0] - x, p[1] - z) < 0.5);
+        if (i < 0) { problems.push(`signature ${key}: extra entrance (${x}, ${z}) was not appended to the building`); continue; }
+        let dOut = Infinity;
+        for (let a = 0, n = b.footprint.length; a < n; a++) { const p = b.footprint[a], q = b.footprint[(a + 1) % n]; dOut = Math.min(dOut, segDist(x, z, p[0], p[1], q[0], q[1]).d); }
+        if (dOut > 0.6) problems.push(`signature ${key}: extra entrance (${x}, ${z}) is ${dOut.toFixed(1)} m off the footprint outline`);
+        if (!L.entrances.some((e) => e.entrances.includes(i))) problems.push(`signature ${key}: extra entrance ${i} (${x}, ${z}) is not mapped to an authored entrance (Author.entrance entrances: [${i}])`);
+        console.log(`signature ${key.padEnd(10)} extra entrance ${i} at (${x}, ${z}) -> exit ${plan.entranceMap?.[i]}`);
+      }
+    }
+    const st = r.stats;
+    console.log(`signature ${key.padEnd(10)} ${st.spaces} spaces, floors ${st.floors.join('/')}, ${st.stairs} stairs, ${st.openings} openings, ${st.parts} parts, ${st.lights} lights, ${st.classroomDoors}/${rooms.length} classroom doors, ${st.reachableNodes}/${st.freeNodes} walkable cells reachable, ${r.warnings.length} warnings (${Math.round(performance.now() - t0)} ms)`);
+    for (const w of r.warnings.slice(0, 8)) console.log(`  warning: ${w}`);
+  } catch (err) {
+    problems.push(`signature ${key}: threw ${(err as Error).message}`);
+  }
+}
+if (planned.length) console.log(`signature interiors planned (no buildings/<key>.ts yet, generic interior used): ${planned.join(', ')}`);
 if (problems.length) {
   console.error(`\nFAILED — ${problems.length} problem(s):`);
   for (const p of problems.slice(0, 50)) console.error('  ' + p);

@@ -33,6 +33,27 @@ export interface LandmarkManifest {
   /** Blender-free footprint centre (game x, z) and radius, for the distance test. */
   center?: [number, number];
   radius?: number;
+  /** Parts of the footprint open to the sky (courtyards), rings of [x, z]. Informational: the zone's own
+   *  Building.holes already open the collider there; exporters repeat them so a spec can add more. */
+  holes?: [number, number][][];
+  /** Walk-under boxes (bridges): inside one the footprint collider starts `under` metres above the base. */
+  clearances?: Clearance[];
+}
+
+/** See LandmarkManifest.clearances (game x / z, `under` above the manifest base). */
+export interface Clearance { x0: number; x1: number; z0: number; z1: number; under: number }
+
+/**
+ * Height above its base at which a building's footprint collider starts, from its landmark's clearances: the
+ * lowest soffit of the boxes that contain the whole footprint (a bridge part), or undefined when none does.
+ */
+export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]>, clearances: ReadonlyArray<Clearance> | undefined, margin = 1.5): number | undefined {
+  let lift: number | undefined;
+  for (const c of clearances ?? []) {
+    if (!(c.under > 0) || !Number.isFinite(c.under)) continue;
+    if (footprint.every(([x, z]) => x >= c.x0 - margin && x <= c.x1 + margin && z >= c.z0 - margin && z <= c.z1 + margin)) lift = Math.min(lift ?? Infinity, c.under);
+  }
+  return lift;
 }
 
 export interface Landmark {
@@ -44,6 +65,8 @@ export interface Landmark {
   solids: Solid[];
   /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
   ramps: readonly Ramp[];
+  /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
+  clearances?: ReadonlyArray<Clearance>;
   /** Light model shown at a distance; when set, `url` is loaded only near the player. */
   farUrl?: string;
   center?: [number, number];
@@ -94,6 +117,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     url: m.url,
     solids: m.solids,
     ramps,
+    clearances: m.clearances,
     farUrl: m.farUrl,
     center: m.center,
     radius: m.radius,
@@ -165,6 +189,128 @@ export function lodWantsNear(lm: Pick<Landmark, 'center' | 'radius'>, x: number,
   return isNear ? d < NEAR_OUT : d < NEAR_IN;
 }
 
+// ---------------------------------------------------------------- distance streaming of building landmark models
+// The exterior scene keeps a building landmark's GLB only while the player is near it (exteriorScene.ts
+// updateLandmarkStreaming); beyond that the building is its plain extrusion. Collision and walk surfaces never depend
+// on it. The decisions are pure and live here: tests/world/landmark-streaming.test.ts.
+
+/** Distances (m, from the building's bounding circle) at which a landmark model is fetched / freed. */
+export interface StreamRadii {
+  /** Fetch inside this, free beyond `unload`; unchanged in between (hysteresis). */
+  load: number; unload: number;
+  /** The same for Landmark.structural models (walked IN: they must be there well before the player arrives). */
+  structuralLoad: number; structuralUnload: number;
+}
+/** How much further out than `load` a model is freed again. */
+export const STREAM_HYSTERESIS = 120;
+/** How much earlier a structural model (parking deck, stadium) is fetched than an ordinary one. */
+export const STRUCTURAL_EXTRA = 150;
+/** GLB downloads / decodes running at once (each decodes Draco geometry and up to 4096 px atlases). */
+export const MAX_LANDMARK_LOADS = 2;
+
+/**
+ * Radii from the preset's draw distance: half of it, never under 250 m (the phone preset's fog starts there) nor
+ * over 700 m (phone 500 -> 250, laptop 1000 -> 500, desktop 2000 -> 700).
+ */
+export function streamRadii(drawDistance: number): StreamRadii {
+  const load = Math.min(700, Math.max(250, drawDistance * 0.5));
+  return { load, unload: load + STREAM_HYSTERESIS, structuralLoad: load + STRUCTURAL_EXTRA, structuralUnload: load + STRUCTURAL_EXTRA + STREAM_HYSTERESIS };
+}
+
+/** Distance from (x, z) to a bounding circle's edge (negative inside). */
+export function edgeDistance(center: readonly [number, number], radius: number, x: number, z: number): number {
+  return Math.hypot(x - center[0], z - center[1]) - radius;
+}
+
+/** Should the model be present? `held` = it is loaded or being loaded now (the hysteresis memory). */
+export function streamWants(dist: number, structural: boolean, held: boolean, r: StreamRadii): boolean {
+  return dist < (structural ? (held ? r.structuralUnload : r.structuralLoad) : (held ? r.unload : r.load));
+}
+
+export interface StreamItem<K> { key: K; dist: number; structural: boolean; state: 'unloaded' | 'loading' | 'loaded' }
+/**
+ * What to do this tick: `unload` every loaded model that is no longer wanted; `load` the wanted unloaded ones,
+ * nearest first, but only as many as keep the number of running loads within `maxLoads`.
+ */
+export function planStreaming<K>(items: ReadonlyArray<StreamItem<K>>, r: StreamRadii, maxLoads = MAX_LANDMARK_LOADS): { load: K[]; unload: K[] } {
+  const unload: K[] = [], want: StreamItem<K>[] = [];
+  let running = 0;
+  for (const it of items) {
+    if (it.state === 'loading') running++;
+    else if (it.state === 'loaded') { if (!streamWants(it.dist, it.structural, true, r)) unload.push(it.key); }
+    else if (streamWants(it.dist, it.structural, false, r)) want.push(it);
+  }
+  want.sort((a, b) => a.dist - b.dist);
+  return { load: want.slice(0, Math.max(0, maxLoads - running)).map((it) => it.key), unload };
+}
+
+// ---------------------------------------------------------------- texture size cap
+/** Size a w x h image is drawn down to so that its longer side is at most `cap` (aspect kept); null = as it is. */
+export function cappedSize(w: number, h: number, cap: number): [number, number] | null {
+  const m = Math.max(w, h);
+  if (!(cap > 0) || !Number.isFinite(cap) || m <= cap) return null;
+  const k = cap / m;
+  return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+}
+
+const TEXTURE_SLOTS = ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'] as const;
+/** Every texture of a model, once each. */
+export function modelTextures(root: THREE.Object3D): Set<THREE.Texture> {
+  const out = new Set<THREE.Texture>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      const std = m as THREE.MeshStandardMaterial;
+      for (const k of TEXTURE_SLOTS) { const t = std[k]; if (t) out.add(t); }
+    }
+  });
+  return out;
+}
+
+/** GPU bytes of a model's textures (RGBA8 with a full mip chain), an estimate for reports and tests. */
+export function modelTextureBytes(root: THREE.Object3D): number {
+  let bytes = 0;
+  for (const t of modelTextures(root)) {
+    const img = t.image as { width?: number; height?: number } | undefined;
+    if (img?.width && img.height) bytes += img.width * img.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
+  }
+  return Math.round(bytes);
+}
+
+/**
+ * Draw every image of the model that is larger than `cap` down to it BEFORE the texture is first uploaded (the
+ * atlases are authored at up to 4096 px: 85 MB each on the GPU with mips; a phone gets 1024 px = 5 MB).
+ * The files are not touched. Returns the number of images made smaller.
+ */
+async function capTextures(root: THREE.Object3D, cap: number): Promise<number> {
+  if (!Number.isFinite(cap) || cap <= 0) return 0;
+  const done = new Map<unknown, unknown>();
+  let n = 0;
+  for (const t of modelTextures(root)) {
+    const img = t.image as (ImageBitmap | HTMLImageElement | HTMLCanvasElement) | undefined;
+    const size = img && cappedSize(img.width, img.height, cap);
+    if (!img || !size) continue;
+    let small = done.get(img);
+    if (!small) {
+      try {
+        small = await createImageBitmap(img, { resizeWidth: size[0], resizeHeight: size[1], resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      } catch {
+        const canvas = document.createElement('canvas');
+        canvas.width = size[0]; canvas.height = size[1];
+        canvas.getContext('2d')!.drawImage(img, 0, 0, size[0], size[1]);
+        small = canvas;
+      }
+      done.set(img, small);
+      n++;
+    }
+    t.image = small;
+    t.needsUpdate = true;
+  }
+  for (const img of done.keys()) (img as { close?: () => void }).close?.();
+  return n;
+}
+
 /** Free a loaded model's GPU resources (geometry, materials, textures). */
 export function disposeModel(root: THREE.Object3D): void {
   root.traverse((o) => {
@@ -173,7 +319,13 @@ export function disposeModel(root: THREE.Object3D): void {
     mesh.geometry?.dispose();
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       const std = m as THREE.MeshStandardMaterial;
-      for (const t of [std.map, std.normalMap, std.aoMap, std.roughnessMap, std.metalnessMap]) t?.dispose();
+      for (const k of TEXTURE_SLOTS) {
+        const t = std[k];
+        if (!t) continue;
+        t.dispose();
+        // the decoded image too (an ImageBitmap holds its pixels until closed or collected)
+        (t.image as { close?: () => void } | null)?.close?.();
+      }
       m.dispose();
     }
   });
@@ -190,6 +342,50 @@ export function gltfLoader(): GLTFLoader {
   return loader;
 }
 
+/** Total size of the GLB files kept in memory as downloaded (compressed; every landmark of the campus is 27 MB). */
+export const MODEL_CACHE_BYTES = 32 * 1024 * 1024;
+/**
+ * Least-recently-used byte cache, pure (tests/world/landmark-streaming.test.ts): the streamed models are freed from
+ * the GPU when the player leaves and parsed again from these bytes when they come back — walking back and forth
+ * does not download a file twice.
+ */
+export class ByteCache<V extends { byteLength: number }> {
+  private map = new Map<string, V>();
+  bytes = 0;
+  constructor(readonly limit: number) {}
+  get(key: string): V | undefined {
+    const v = this.map.get(key);
+    if (v) { this.map.delete(key); this.map.set(key, v); } // newest last
+    return v;
+  }
+  set(key: string, v: V): void {
+    const old = this.map.get(key);
+    if (old) { this.bytes -= old.byteLength; this.map.delete(key); }
+    if (v.byteLength > this.limit) return;
+    this.map.set(key, v); this.bytes += v.byteLength;
+    for (const [k, o] of this.map) {
+      if (this.bytes <= this.limit) break;
+      this.map.delete(k); this.bytes -= o.byteLength;
+    }
+  }
+  get size(): number { return this.map.size; }
+}
+const modelBytes = new ByteCache<ArrayBuffer>(MODEL_CACHE_BYTES);
+const modelFetches = new Map<string, Promise<ArrayBuffer>>();
+/** The file of a model: from memory, from a download already running, or fetched now. */
+function fetchModel(url: string): Promise<ArrayBuffer> {
+  const hit = modelBytes.get(url);
+  if (hit) return Promise.resolve(hit);
+  let p = modelFetches.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); })
+      .then((buf) => { modelBytes.set(url, buf); return buf; })
+      .finally(() => { modelFetches.delete(url); });
+    modelFetches.set(url, p);
+  }
+  return p;
+}
+
 /**
  * Campus-wide corrections to the generated models' kit materials (by name), checked against the
  * real-photo benchmark: UCLA's flat roofs are light gravel / white membrane (the kit's warm tar read
@@ -200,9 +396,14 @@ function retune(m: THREE.MeshStandardMaterial): void {
   else if (m.name === 'ucla_glass') { m.color.setScalar(3.2); m.roughness = 0.3; }
 }
 
-/** Load a landmark model, ready to add to the scene (static, shadow casting and receiving). */
-export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url): Promise<THREE.Group> {
-  const gltf = await gltfLoader().loadAsync(url);
+/**
+ * Load a landmark model, ready to add to the scene (static, shadow casting and receiving).
+ * `maxTextureSize`: longest side (px) its textures are uploaded at (WorldQuality.landmarkTextureSize); larger
+ * images are drawn down at load time.
+ */
+export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url, maxTextureSize = Infinity): Promise<THREE.Group> {
+  const gltf = await gltfLoader().parseAsync(await fetchModel(url), THREE.LoaderUtils.extractUrlBase(url));
+  await capTextures(gltf.scene, maxTextureSize);
   const group = new THREE.Group();
   group.name = `landmark:${lm.buildingId}`;
   group.add(gltf.scene);

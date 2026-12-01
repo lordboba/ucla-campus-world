@@ -28,13 +28,32 @@ export function register(ctx: AppContext): void {
   const pushed = new Map<ZoneId, Set<WorldSolid>>();
   /** Number of ZoneWorld.surfaces the door markers of each zone were last seated on. */
   const doorSurfaces = new Map<ZoneId, number>();
+  /** Ids put into ZoneWorld.replacedBuildings on behalf of the exterior scene's landmark models (not by a feature). */
+  const sceneOwned = new Map<ZoneId, Set<string>>();
 
   const sync = (zone: ZoneId = game.state.zone): void => {
     const world = ctx.worlds.get(zone), scene = game.exterior(zone);
     if (!world || !scene) return;
     // buildings a landmark model of the exterior layer already stands in for are "replaced" for everybody
-    for (const id of scene.hiddenBuildings()) world.replacedBuildings.add(id);
-    scene.setReplacedBuildings(world.replacedBuildings);
+    // (rooftop anchors of POIs etc.). The scene itself must not be told so: it draws their plain extrusion in the
+    // model's place while the model is not loaded (distance streaming), which "replaced by a feature" would forbid.
+    let own = sceneOwned.get(zone);
+    if (!own) sceneOwned.set(zone, own = new Set());
+    const modelled = scene.modelBuildings();
+    for (const id of modelled) if (!world.replacedBuildings.has(id)) { world.replacedBuildings.add(id); own.add(id); }
+    // (after "Landmark models" was switched off, an id of ours stays replaced only where a procedural model of the
+    // landmarks feature is drawn in its place now; every other building gets its extrusion back)
+    let drawn: Set<string> | null = null;
+    const procedural = (id: string): boolean => {
+      if (!drawn) {
+        const svc = ctx.services.get('landmarkModels') as { models?(z: ZoneId): ReadonlyArray<{ model: { replaces: string[] } }> } | undefined;
+        drawn = new Set((svc?.models?.(zone) ?? []).flatMap((m) => m.model.replaces));
+      }
+      return drawn.has(id);
+    };
+    const featureReplaced: string[] = [];
+    for (const id of world.replacedBuildings) if (!own.has(id) || (!modelled.has(id) && procedural(id))) featureReplaced.push(id);
+    scene.setReplacedBuildings(featureReplaced);
     let done = pushed.get(zone);
     if (!done) pushed.set(zone, done = new Set());
     for (const s of world.solids) {
@@ -92,6 +111,13 @@ export function register(ctx: AppContext): void {
         surfaces: w.surfaces.length, solids: w.solids.length, replacedBuildings: [...w.replacedBuildings],
       };
     },
+    /**
+     * Building landmark models of the exterior scene (distance streamed): [{ buildingId, url, structural,
+     * state: 'loaded' | 'loading' | 'unloaded' | 'failed' | 'off', dist, extrusion, triangles, textureBytes }].
+     */
+    buildingLandmarkInfo: (zone?: ZoneId) => game.exterior(zone ?? game.state.zone)?.landmarkStreamInfo() ?? [],
+    /** Model swaps of the exterior scene since it was built: { loads, unloads, discarded }. */
+    landmarkStreamStats: (zone?: ZoneId) => ({ ...(game.exterior(zone ?? game.state.zone)?.streamStats ?? { loads: 0, unloads: 0, discarded: 0 }) }),
     /** Ground a building stands on (its floor, door sills and model origin). */
     buildingSeat: (buildingId: string, zone?: ZoneId) => {
       const w = ctx.world(zone), b = w.zone.buildings.find((x) => x.id === buildingId);

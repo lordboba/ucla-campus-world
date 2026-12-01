@@ -25,6 +25,8 @@ export interface WorldQuality {
   envLighting: boolean;
   /** Detailed landmark models (GLB). */
   landmarkModels: boolean;
+  /** Longest side (px) a landmark model's textures are uploaded at (drawn down at load time; Infinity = as authored, up to 4096). */
+  landmarkTextureSize: number;
   /** Fog end / start (m) on a clear day. */
   drawDistance: number;
   fogStart: number;
@@ -55,6 +57,7 @@ export function worldQuality(s: QualitySettings): WorldQuality {
     anisotropy: s.preset === 'phone' ? 1 : s.preset === 'laptop' ? 4 : 8,
     envLighting: s.envLighting,
     landmarkModels: s.landmarkModels,
+    landmarkTextureSize: s.preset === 'phone' ? 1024 : s.preset === 'laptop' ? 2048 : Infinity,
     drawDistance: s.drawDistance,
     fogStart: Math.min(s.fogStart, s.drawDistance),
     rainParticles: s.rainParticles,
@@ -64,5 +67,5 @@ export function worldQuality(s: QualitySettings): WorldQuality {
 /** The authored look (every knob at main's defaults); used when no settings are given (tests, harnesses). */
 export const FULL_WORLD_QUALITY: WorldQuality = {
   shadows: true, shadowMapSize: 2048, grassDensity: 1, treeDensity: 1, treeLodScale: AUTHORED_TREE_LOD_SCALE, treeMinLod: 0,
-  groundTextureSize: 4096, terrainLod: null, anisotropy: 8, envLighting: true, landmarkModels: true, drawDistance: 1700, fogStart: 350, rainParticles: 5000,
+  groundTextureSize: 4096, terrainLod: null, anisotropy: 8, envLighting: true, landmarkModels: true, landmarkTextureSize: Infinity, drawDistance: 1700, fogStart: 350, rainParticles: 5000,
 };
