@@ -1,0 +1,743 @@
+{
+ "building": "Royce Hall",
+ "osmId": "way/422876632",
+ "code": "ROYCE",
+ "sources": [
+  {
+   "url": "https://en.wikipedia.org/wiki/Royce_Hall",
+   "title": "Royce Hall - Wikipedia",
+   "usedFor": "architects, date, style, 1,800 seats, 1994 damage and $70.5M renovation, acoustic galleries, brick/terra-cotta walls, 6,600-pipe Skinner organ, floors open to public, stage inscription"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations",
+   "title": "Royce Revived (UCLA Magazine, Summer 1998, by Michael Webb)",
+   "usedFor": "interior description: lobby beams, Santa Maria Maggiore ceiling model, loggia murals, reception room on south loggia terrace, west lobby/Ahmanson terrace, acoustic banners, hardwood floor, seat fabric, colours blue and gold"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+   "title": "The Secret Lives of Campus Buildings (UCLA Magazine 2023)",
+   "usedFor": "1,836 seats, seven stories, Sant'Ambrogio inspiration"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/magazine/ucla-campus-building-inscriptions",
+   "title": "Hail to the Hills: Written in Stone (UCLA Magazine 2017)",
+   "usedFor": "porch ceiling murals (12 professions; Instruction of the World), entrance inscriptions, stage inscription origin"
+  },
+  {
+   "url": "https://cap.ucla.edu/royce-hall/",
+   "title": "Royce Hall | CAP UCLA",
+   "usedFor": "1,800-seat theater built 1929, address 10745 Dickson Ct, rear (340 Royce Dr) lower entrance and stairs up to the front, accessibility features"
+  },
+  {
+   "url": "https://cap.ucla.edu/plan-your-visit/",
+   "title": "Plan Your Visit | CAP UCLA",
+   "usedFor": "house rules (no late seating), footer address B100 Royce Hall (CAP offices in basement)"
+  },
+  {
+   "url": "https://newsroom.ucla.edu/dept/faculty/christoff-bull-performs-pipe-organ-for-ghostbusters-soundtrack",
+   "title": "Christoph Bull performs pipe organ for Ghostbusters soundtrack (UCLA Newsroom 2016)",
+   "usedFor": "6,600-pipe Skinner organ at Royce Hall; university organist"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-190",
+   "title": "Royce 190 | UCLA DTS",
+   "usedFor": "capacity 122, fixed furniture, AV"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-362",
+   "title": "Royce 362 | UCLA DTS",
+   "usedFor": "capacity 133, fixed furniture, AV"
+  },
+  {
+   "url": "https://dts.ucla.edu/classroom/royce-148",
+   "title": "Royce 148 etc. | UCLA DTS (via repo client/public/world/classrooms.json)",
+   "usedFor": "capacities/furniture of floor-1 general-assignment rooms 148-166 (taken from the repo's classrooms.json, which cites the DTS pages; individual pages other than 190 and 362 were not re-fetched in this run)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/Category:Royce_Hall",
+   "title": "Wikimedia Commons category Royce Hall",
+   "usedFor": "photo references listed per space (thumbnails cached in data/raw/interiors/royce/img/)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Designed by Allison & Allison (James Edward Allison and David Clark Allison) and completed in 1929; one of the four original Westwood-campus buildings; Lombard Romanesque brick and tile.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "Named after philosopher Josiah Royce.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "The twin towers make an abstract reference to those of Sant'Ambrogio in Milan.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "The auditorium has 1,800 seats (CAP UCLA, Wikipedia); UCLA Magazine 2023 gives 1,836 seats.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall"
+  },
+  {
+   "claim": "CAP UCLA describes Royce Hall as an acoustically stunning 1,800-seat theater built in 1929, address 10745 Dickson Ct.",
+   "sourceUrl": "https://cap.ucla.edu/royce-hall/"
+  },
+  {
+   "claim": "Severely damaged in the 1994 Northridge earthquake; $70.5 million seismic renovation designed by Barton Phelps & Associates and Anshen + Allen, completed 1998 (UCLA Magazine 1998 gives $68.3 million).",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "Renovation added foot-thick concrete shear panels in the auditorium side walls; new operable acoustic galleries in former rooftop areaways plus new ceiling coves added 40,000 cubic feet of volume; skylights in the galleries light the coffered ceiling.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "Post-renovation auditorium walls are clad in brick and terra cotta matching the exterior; projecting blocks with Lombard Romanesque-inspired patterns diffuse sound.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "Three thicknesses of terra-cotta block on the side walls and pillow-like modelling of the proscenium arch scatter sound; carpet replaced with a resonant hardwood floor; seat fabric chosen for acoustic transparency.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "For speech, gold cloth banners lower around three sides of the ceiling cove and hinged fabric screens fold out in the gallery (RT 1.25 s); withdrawn for music (RT 2 s). A demountable orchestra enclosure exists.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "'The wood and exposed brick provide a foil to the blue and gold of the coffered ceiling'; glass-roofed acoustic gallery admits natural light.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "The Renaissance-style coffered ceiling was modelled on that of Santa Maria Maggiore in Rome.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "Concrete beams inside are whitewashed except in the lobby, where they are painted to resemble ornamented wood.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "There are few lobby spaces; new doors (1998) link the west lobby to the Ahmanson terrace.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "Mural paintings in the vaults of the loggias show seals of ancient European universities and portraits of great thinkers (restored 1998).",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "A humanities reception room opens onto a terrace within the south loggia looking across to Powell; language-department libraries were consolidated into one room.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "The projection booth was pushed back 5 feet; clerestory openings replace windows blocked off in 1984.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations"
+  },
+  {
+   "claim": "Lower porch ceiling paintings represent the '12 professions'; the second-floor portico ceiling depicts 'Instruction of the World' with 12 figures (ancient, medieval, modern) incl. Socrates, Petrarch, Einstein.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-campus-building-inscriptions"
+  },
+  {
+   "claim": "Main-entrance inscriptions: Plato 'They should learn beforehand the knowledge which they will require for their art.' and Josiah Royce 'The world is a progressively realized community of interpretation.'",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-campus-building-inscriptions"
+  },
+  {
+   "claim": "Above the stage: 'Education is learning to use the tools which the race has found indispensable.' (Ernest Carroll Moore, transferred from the Vermont Avenue campus).",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-campus-building-inscriptions"
+  },
+  {
+   "claim": "The hall contains a 6,600-pipe E. M. Skinner pipe organ, renovated and expanded in 1999 by Robert Turner.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "UCLA's university organist plays the 6,600-pipe Skinner organ at Royce Hall.",
+   "sourceUrl": "https://newsroom.ucla.edu/dept/faculty/christoff-bull-performs-pipe-organ-for-ghostbusters-soundtrack"
+  },
+  {
+   "claim": "Royce Hall is seven stories (excluding basement and sub-basement); only the basement and first three floors are open to the public; technical levels above the third floor hold theatre equipment.",
+   "sourceUrl": "https://en.wikipedia.org/wiki/Royce_Hall"
+  },
+  {
+   "claim": "Royce Hall is seven stories high; inspired by Sant'Ambrogio; started as UCLA's main classroom facility.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall"
+  },
+  {
+   "claim": "Rideshare drop-off is at the flagpole at 10745 Dickson Court; 340 Royce Drive leads to the back of Royce Hall and the lower lot, from which visitors head south and up the stairs to the front.",
+   "sourceUrl": "https://cap.ucla.edu/royce-hall/"
+  },
+  {
+   "claim": "CAP UCLA's office address is B100 Royce Hall.",
+   "sourceUrl": "https://cap.ucla.edu/plan-your-visit/"
+  },
+  {
+   "claim": "Royce 190 seats 122 with fixed furniture; Royce 362 seats 133 with fixed furniture.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-190"
+  },
+  {
+   "claim": "Royce 362 capacity 133, fixed seating, projection.",
+   "sourceUrl": "https://dts.ucla.edu/classroom/royce-362"
+  }
+ ],
+ "floors": [
+  {
+   "level": -1,
+   "label": "Basement (at grade on the north/back side)",
+   "spaces": [
+    {
+     "name": "CAP UCLA offices (B100) and back-of-house",
+     "purpose": "Arts presenter offices; probably also stage support/dressing rooms (unverified)",
+     "connectsTo": [
+      "rear lower entrance (Royce Drive / lower lot)",
+      "floor 1 via stairs and turrets"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown; corridor-and-office strip under the wings (guess)",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "none known",
+     "windows": "north side at grade (site slopes down to the north)",
+     "lighting": "unknown",
+     "furniture": "offices",
+     "colours": [],
+     "notableFeatures": "Only fact: CAP address B100 Royce Hall. Wikipedia says the basement is open to the public.",
+     "photoRefs": [],
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "level": 1,
+   "label": "Floor 1 (Dickson Court / quad level)",
+   "spaces": [
+    {
+     "name": "South loggia / main entrance porch (lower porch)",
+     "purpose": "Arcaded entrance porch across the south front between and beside the twin towers; main public approach from Dickson Court and the quad",
+     "connectsTo": [
+      "Dickson Court (outside)",
+      "auditorium lobby",
+      "floor-1 classroom corridors in the wings"
+     ],
+     "approxSizeM": {
+      "w": 32,
+      "d": 5,
+      "h": 8
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "long straight vaulted gallery, one bay deep, open to the south through arches",
+     "ceiling": "Painted barrel vault divided into bays by transverse arches; ochre/terracotta ground with geometric (hexagonal/octagonal) framed medallion panels and scroll borders. Lower-porch paintings represent the '12 professions' (represent as abstract original panels + plaque).",
+     "floor": "Herringbone red-brick paving with large circular stone medallion inlays (pale cream/grey compass-like discs) set along the centreline at bay centres",
+     "walls": "Cream cast-stone/terra-cotta courses banded with red brick stripes; arched doorways to the interior with carved archivolts; heavy timber panelled doors",
+     "columnsArches": "Round arches on clustered/paired cylindrical columns of banded cream stone with carved foliate (Corinthianesque Romanesque) capitals; one bay ~4-5 m (estimate)",
+     "windows": "open arcade to the south; small arched openings in tower bases",
+     "lighting": "Wrought-iron lanterns (hexagonal glazed cages) hanging on long chains from the centre of each vault bay",
+     "furniture": "Built-in stone bench with brick base along the inner wall (seen in the side arcade)",
+     "colours": [
+      "#efe4cc",
+      "#e0cfae",
+      "#b4553f",
+      "#c98a5e",
+      "#7b6a5a",
+      "#5a3b28"
+     ],
+     "notableFeatures": "Entrance inscriptions: Plato - 'They should learn beforehand the knowledge which they will require for their art.'; Royce - 'The world is a progressively realized community of interpretation.' Vista through successive arches to daylight at the far end.",
+     "photoRefs": [
+      {
+       "commonsFile": "File:Royce Hall, vaulted arches, exterior, UCLA.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:Royce_Hall,_vaulted_arches,_exterior,_UCLA.jpg",
+       "licence": "CC BY-SA 2.0",
+       "author": "Alfred Essa",
+       "whatItShows": "Main loggia looking along its length: painted barrel vaults with transverse arches, hanging iron lanterns, clustered columns, herringbone brick floor with circular stone medallions."
+      },
+      {
+       "commonsFile": "File:2019 UCLA Royce Hall arcade.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Royce_Hall_arcade.jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "Beyond My Ken",
+       "whatItShows": "Ground-level arcade/loggia: paired cream columns with carved capitals, brick-banded stone piers, built-in stone bench, herringbone brick paving, painted vault, timber door."
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Auditorium lobby (south) and west lobby",
+     "purpose": "Foyer between the entrance porch and the house; ticketing/ushers; 'few lobby spaces' by design",
+     "connectsTo": [
+      "south loggia",
+      "auditorium orchestra level (side and rear doors)",
+      "stairs to balcony",
+      "west lobby -> Ahmanson terrace (doors added 1998)"
+     ],
+     "approxSizeM": {
+      "w": 30,
+      "d": 8,
+      "h": 6
+     },
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "shallow transverse hall behind the front; separate west lobby on the west flank (exact shapes unknown)",
+     "ceiling": "Concrete beams painted to resemble ornamented wood (beamed ceiling, painted decoration)",
+     "floor": "unknown (no photo found); stone or tile likely",
+     "walls": "unknown; likely plaster with stone trim",
+     "columnsArches": "unknown",
+     "windows": "doors/arches to the loggia",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [
+      "#6b4a2e",
+      "#a07a4c",
+      "#e8dcc0"
+     ],
+     "notableFeatures": "The only verified lobby detail is the painted faux-wood beamed ceiling. No interior lobby photograph with a usable licence was found.",
+     "photoRefs": [],
+     "confidence": "low"
+    },
+    {
+     "name": "Royce Hall auditorium - orchestra level (house)",
+     "purpose": "Concert hall/theatre, 1,800 seats total (1,836 per UCLA Magazine 2023), shared between orchestra and balcony",
+     "connectsTo": [
+      "lobby",
+      "balcony via stairs",
+      "stage"
+     ],
+     "approxSizeM": {
+      "w": 30,
+      "d": 36,
+      "h": 17
+     },
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "Rectangular 'shoebox' house, audience facing the stage at the north end; gently raked orchestra floor; balcony wraps the rear and both side walls in a U with a curved front",
+     "ceiling": "Flat deep-coffered ceiling (modelled on Santa Maria Maggiore, Rome) spanning the whole house; roughly 7 coffers across x 11-12 along (count estimated from photos). Each coffer: square, several stepped moulded frames (egg-and-dart, bead, dentils alternating red and cream), recessed back panel pale blue with a radiating sunburst of white petal shapes, gilded carved rosette at centre. Ribs between coffers cream with painted blue/terracotta/gold arabesque-palmette bands; gilded rosette bosses at every rib crossing. Recessed downlights in some coffers. A perimeter cove (acoustic cove added 1998) rings the ceiling with clerestory gallery openings just below it on the side walls.",
+     "floor": "Hardwood strip floor, honey/oak tone (replaced carpet in 1998)",
+     "walls": "Lower walls exposed red brick (running bond) with steel/brass-railed aisle stairs; upper walls pale terra-cotta block in three projecting thicknesses forming a rusticated, abstract Romanesque relief; tall shallow pilaster-panels; row of rectangular clerestory openings (acoustic gallery) high on the side walls; speaker cans along the balcony soffit line",
+     "columnsArches": "No columns in the house. Proscenium arch with 'pillow-like' modelled surround flanked by tall pilasters/columns; carved inscription band above it",
+     "windows": "Clerestory openings into the glass-roofed acoustic galleries (daylight on the ceiling); no low windows",
+     "lighting": "Coffer downlights, cove lighting washing the ceiling, LED step/aisle lights in balcony front. Historic large bowl-shaped bronze chandeliers (1984/1995 photos) are not visible in 1998 photos - treat as removed (unverified).",
+     "furniture": "Upholstered theatre seats, tan/ochre fabric with warm wood shells, in curved rows with 2 main aisles (central block + side blocks); folding-armrest transfer seats at aisles (CAP)",
+     "colours": [
+      "#4f78a8",
+      "#b8893a",
+      "#efe4cc",
+      "#b4553f",
+      "#d8c3a0",
+      "#b9814b",
+      "#a88a63",
+      "#2f3e5c"
+     ],
+     "notableFeatures": "Coffered blue-and-gold ceiling; brick + terra-cotta relief walls; U-balcony with curved front; gold acoustic banners that drop around the cove for speech.",
+     "photoRefs": [
+      {
+       "commonsFile": "File:UCLA, Royce Hall, Auditorium, 1998.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA,_Royce_Hall,_Auditorium,_1998.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Tom Bonner",
+       "whatItShows": "House after the 1998 seismic renovation, seen from house-left balcony: U-shaped balcony with curved front, raked stalls, coffered ceiling, clerestory gallery openings, brick + terra-cotta side walls, hardwood floor."
+      },
+      {
+       "commonsFile": "File:UCLA, Royce Hall Timeline.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA,_Royce_Hall_Timeline.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Barton Phelps & Associates",
+       "whatItShows": "Six photos of the auditorium in 1929, 1984 and 1998, looking to the rear (balcony) and to the stage (proscenium, inscription band, organ openings)."
+      },
+      {
+       "commonsFile": "File:Royce Hall, interior, ceiling, UCLA.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:Royce_Hall,_interior,_ceiling,_UCLA.jpg",
+       "licence": "CC BY-SA 2.0",
+       "author": "Sherry Main",
+       "whatItShows": "Raking view of the painted coffered ceiling: blue sunburst coffer backs, gilt rosettes, cream ribs with polychrome arabesques."
+      },
+      {
+       "commonsFile": "File:Royce Hall coffered panels (from below).jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:Royce_Hall_coffered_panels_(from_below).jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "Alboychenko08",
+       "whatItShows": "Close-up of coffers from below: moulding sequence, colours, rosette bosses at rib crossings."
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Stage, proscenium and organ gallery",
+     "purpose": "Performance stage in a full stage house; E. M. Skinner organ (6,600 pipes, Turner 1999 rebuild) speaking through openings above the proscenium",
+     "connectsTo": [
+      "house",
+      "backstage / basement (unverified)"
+     ],
+     "approxSizeM": {
+      "w": 16,
+      "d": 12,
+      "h": 10
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular proscenium opening (~16 m wide x 10 m high, estimate) in the north end wall; stage house behind; the north footprint projection (x 156-177, ~20 m wide) is consistent with the rear stage wall",
+     "ceiling": "Fly tower (not visible to audience)",
+     "floor": "Dark stage floor; in 1998 photos a lighter wood stage apron/thrust extension in front",
+     "walls": "End wall cream/ivory stone with tall flanking pilasters; above the proscenium a wide carved band with the inscription 'EDUCATION IS LEARNING TO USE THE TOOLS WHICH THE RACE HAS FOUND INDISPENSABLE' in Roman capitals; above that a row of 5-6 rectangular openings separated by square piers revealing silver/zinc organ pipes (organ chambers)",
+     "columnsArches": "Square piers between organ openings; pilasters flanking proscenium",
+     "windows": "none",
+     "lighting": "Stage lighting; organ openings dimly lit",
+     "furniture": "Orchestra chairs, Steinway concert grand ('Sapphire', 2012), demountable orchestra shell; organ console (Turner) movable on stage",
+     "colours": [
+      "#efe4cc",
+      "#d9c8a6",
+      "#c0c4c8",
+      "#1c1c1c",
+      "#b8893a"
+     ],
+     "notableFeatures": "Inscription band + visible organ pipes directly above the proscenium - the signature 'stage wall' image.",
+     "photoRefs": [
+      {
+       "commonsFile": "File:UCLA-Royce-hall-interior.ceiling.1.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA-Royce-hall-interior.ceiling.1.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Introvert",
+       "whatItShows": "Ceiling coffers meeting the stage wall; organ pipes visible through rectangular openings in the organ gallery above the carved inscription band."
+      },
+      {
+       "commonsFile": "File:UCLA-Royce-hall-interior.ceiling.2.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA-Royce-hall-interior.ceiling.2.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Introvert",
+       "whatItShows": "Same zone from another angle: coffers with downlights, organ gallery openings with pipes, inscription '...THE TOOLS WHICH THE RACE HAS FOUND INDISPENSABLE'."
+      },
+      {
+       "commonsFile": "File:UCLA, Royce Hall, Auditorium Renovations, 1995.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA,_Royce_Hall,_Auditorium_Renovations,_1995.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Jonathan Farrer",
+       "whatItShows": "House gutted during the 1994-98 seismic work: coffered ceiling, curved balcony front, stage opening, inscription band and organ arches above the proscenium, bowl chandeliers still hanging."
+      },
+      {
+       "commonsFile": "File:UCLA, Royce Hall Timeline.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA,_Royce_Hall_Timeline.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Barton Phelps & Associates",
+       "whatItShows": "Six photos of the auditorium in 1929, 1984 and 1998, looking to the rear (balcony) and to the stage (proscenium, inscription band, organ openings)."
+      },
+      {
+       "commonsFile": "File:Roycehallorgan.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:Roycehallorgan.jpg",
+       "licence": "Public domain",
+       "author": "TheVOC",
+       "whatItShows": "Turner console of the E. M. Skinner organ (not downloaded/viewed - rate-limited; description from file metadata only)."
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Floor-1 classrooms (registrar rooms 148, 150, 152, 154, 156, 160, 162, 164, 166, 190)",
+     "purpose": "General-assignment classrooms in the wings; 148 (24, movable), 150 (37), 152 seminar (30), 154 (50), 156 (52), 160 (43), 162 (45), 164 (50), 166 seminar (20, movable), 190 lecture hall (122, fixed, stepped)",
+     "connectsTo": [
+      "wing corridors",
+      "south loggia",
+      "turret stairs"
+     ],
+     "approxSizeM": {
+      "w": 9,
+      "d": 7,
+      "h": 4
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Rectangular rooms off double-loaded wing corridors (corridor layout is an estimate); 190 is a larger stepped lecture room (~14 x 12 m estimate)",
+     "ceiling": "Flat; acoustic-tile/drop ceilings with fluorescent panels in DTS photos (190, 154)",
+     "floor": "Tile/wood in 154; carpet/tiered in 190",
+     "walls": "Painted plaster, cream/white; green/black chalkboards with central projection screen; wood lectern",
+     "columnsArches": "none",
+     "windows": "Tall windows with blinds on outer walls (154)",
+     "lighting": "Recessed fluorescent panels",
+     "furniture": "Fixed tablet-arm seating in tiers (190); tablet chairs / tables in smaller rooms",
+     "colours": [
+      "#ece6d8",
+      "#2f3a33",
+      "#7a4f2a",
+      "#3b3f46"
+     ],
+     "notableFeatures": "Ordinary modern classrooms - the contrast with the ornate public spaces is real.",
+     "photoRefs": [
+      {
+       "url": "https://dts.ucla.edu/classroom/royce-190",
+       "licence": "UCLA DTS photo (copy in repo client/public/photos/ROYCE-190-1.webp, already used by the game)",
+       "author": "UCLA DTS",
+       "whatItShows": "Royce 190: tiered fixed seats, drop ceiling, chalkboards, screen, lectern"
+      },
+      {
+       "url": "https://dts.ucla.edu/classroom/royce-154",
+       "licence": "UCLA DTS photo (repo copy client/public/photos/ROYCE-154-1.webp)",
+       "author": "UCLA DTS",
+       "whatItShows": "Royce 154: flat room, blackboards, screen, tall window with blinds"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Round stair turrets (corner turrets)",
+     "purpose": "Vertical circulation / exits between floors",
+     "connectsTo": [
+      "all public floors (sign reads floors '1 through 3')"
+     ],
+     "approxSizeM": {
+      "w": 5,
+      "d": 5,
+      "h": 20
+     },
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "Cylinder ~4-5 m diameter (semicircular bumps in the footprint at both ends of the front wings and elsewhere)",
+     "ceiling": "open stairwell",
+     "floor": "steel stair treads",
+     "walls": "Textured (sand-finish) cream plaster",
+     "columnsArches": "none",
+     "windows": "Tall narrow rectangular windows",
+     "lighting": "daylight + utility fixtures",
+     "furniture": "Steel spiral stair with tubular rails",
+     "colours": [
+      "#d8ceb4",
+      "#4a4f54",
+      "#2b2b2b"
+     ],
+     "notableFeatures": "Spiral stair - good compact vertical connector for the game.",
+     "photoRefs": [
+      {
+       "commonsFile": "File:Royce hall turret inside.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:Royce_hall_turret_inside.jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "Alboychenko08",
+       "whatItShows": "Interior of a round stair turret: steel spiral stair with tube rails, textured plaster walls, tall narrow windows, EXIT sign."
+      }
+     ],
+     "confidence": "medium"
+    }
+   ]
+  },
+  {
+   "level": 2,
+   "label": "Floor 2",
+   "spaces": [
+    {
+     "name": "Balcony (auditorium upper level)",
+     "purpose": "Upper seating wrapping rear and sides of the house",
+     "connectsTo": [
+      "floor-2 foyers / stairs",
+      "orchestra via stairs"
+     ],
+     "approxSizeM": {
+      "w": 30,
+      "d": 12,
+      "h": 10
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "U-shaped: deep rear section plus narrower side galleries; continuous curved front edge sweeping round into the sides",
+     "ceiling": "Shares the coffered ceiling",
+     "floor": "Stepped hardwood risers",
+     "walls": "Brick lower walls with doors/EXIT signs; terra-cotta panels above",
+     "columnsArches": "none (cantilever)",
+     "windows": "Clerestory gallery openings above",
+     "lighting": "LED step lights set in the curved balcony front top; brass/steel tubular guard rails",
+     "furniture": "Same upholstered seats",
+     "colours": [
+      "#b9814b",
+      "#a88a63",
+      "#b4553f",
+      "#d8c3a0",
+      "#c9b27a"
+     ],
+     "notableFeatures": "Curved balcony front with gold-toned fascia and lit edge.",
+     "photoRefs": [
+      {
+       "commonsFile": "File:UCLA, Royce Hall, Auditorium, 1998.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA,_Royce_Hall,_Auditorium,_1998.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Tom Bonner",
+       "whatItShows": "House after the 1998 seismic renovation, seen from house-left balcony: U-shaped balcony with curved front, raked stalls, coffered ceiling, clerestory gallery openings, brick + terra-cotta side walls, hardwood floor."
+      },
+      {
+       "commonsFile": "File:UCLA, Royce Hall Timeline.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:UCLA,_Royce_Hall_Timeline.jpg",
+       "licence": "CC BY-SA 3.0",
+       "author": "Barton Phelps & Associates",
+       "whatItShows": "Six photos of the auditorium in 1929, 1984 and 1998, looking to the rear (balcony) and to the stage (proscenium, inscription band, organ openings)."
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Second-floor portico (upper porch) and terrace",
+     "purpose": "Upper open porch on the south front; humanities reception room opens onto a terrace within the south loggia looking to Powell",
+     "connectsTo": [
+      "humanities reception room",
+      "floor-2 corridors"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Arcaded upper porch (exact extent unknown)",
+     "ceiling": "Painted ceiling depicting 'Instruction of the World' - 12 figures (4 ancient, 4 medieval, 4 modern) incl. Socrates, Petrarch, Einstein; represent with abstract original medallions + plaque",
+     "floor": "unknown (likely brick/tile like the lower loggia)",
+     "walls": "brick and cast stone",
+     "columnsArches": "Round arches on columns (as exterior)",
+     "windows": "open",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [
+      "#efe4cc",
+      "#b4553f",
+      "#c98a5e"
+     ],
+     "notableFeatures": "'Front porch of the campus' view across the quad to Powell.",
+     "photoRefs": [],
+     "confidence": "low"
+    },
+    {
+     "name": "Floor-2 registrar rooms (236, 246B, 268B, 276B, 280A) and department offices",
+     "purpose": "Non-general-assignment rooms (department-controlled seminar rooms; no DTS data) and offices",
+     "connectsTo": [
+      "wing corridors",
+      "turret stairs"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown; assume rooms off wing corridors",
+     "ceiling": "Whitewashed concrete beams (per UCLA Magazine: beams whitewashed everywhere except lobby)",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "none",
+     "windows": "exterior windows",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "Consolidated humanities/language library room (1998) - floor not verified.",
+     "photoRefs": [],
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "level": 3,
+   "label": "Floor 3",
+   "spaces": [
+    {
+     "name": "Royce 362 (large lecture room under the roof)",
+     "purpose": "133-seat general-assignment lecture room, fixed seating",
+     "connectsTo": [
+      "floor-3 corridor"
+     ],
+     "approxSizeM": {
+      "w": 12,
+      "d": 16,
+      "h": 9
+     },
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Long rectangle with a pitched ceiling",
+     "ceiling": "Exposed dark-stained timber roof structure: pitched rafters/boarded ceiling with heavy diagonal brace trusses springing from the side walls",
+     "floor": "stepped/raked (fixed seats)",
+     "walls": "White plaster; dark timber wall posts between tall windows; wood chair rail; chalkboards and central screen in a framed recess at the front",
+     "columnsArches": "Timber posts/trusses",
+     "windows": "Tall narrow windows on both long walls",
+     "lighting": "White globe pendant lamps on long rods/chains",
+     "furniture": "Rows of dark fixed seats; lectern",
+     "colours": [
+      "#5a3a22",
+      "#f1ede4",
+      "#2c2c2c",
+      "#7a5230"
+     ],
+     "notableFeatures": "The one classroom with real character - timber roof like a medieval hall.",
+     "photoRefs": [
+      {
+       "url": "https://dts.ucla.edu/classroom/royce-362",
+       "licence": "UCLA DTS photo (repo copy client/public/photos/ROYCE-362-1.webp)",
+       "author": "UCLA DTS",
+       "whatItShows": "Royce 362: exposed timber roof, globe pendants, tall windows, chalkboards"
+      }
+     ],
+     "confidence": "medium"
+    },
+    {
+     "name": "Floor-3 registrar rooms (306, 332, 332C, 334C, 342) and offices",
+     "purpose": "Department-controlled rooms/offices",
+     "connectsTo": [
+      "floor-3 corridor",
+      "turret stairs"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-footprint",
+     "shape": "unknown",
+     "ceiling": "unknown",
+     "floor": "unknown",
+     "walls": "unknown",
+     "columnsArches": "none",
+     "windows": "exterior",
+     "lighting": "unknown",
+     "furniture": "unknown",
+     "colours": [],
+     "notableFeatures": "none known",
+     "photoRefs": [],
+     "confidence": "low"
+    }
+   ]
+  },
+  {
+   "level": 4,
+   "label": "Technical levels, attics and towers (not public)",
+   "spaces": [
+    {
+     "name": "Auditorium attic, acoustic galleries and towers",
+     "purpose": "Theatre equipment, mechanical, storage; tower tops with open arcaded cupolas",
+     "connectsTo": [
+      "service stairs"
+     ],
+     "approxSizeM": null,
+     "sizeBasis": "estimated-from-photo",
+     "shape": "Attic over the coffers framed in steel/timber trusses; towers 7 floors",
+     "ceiling": "roof trusses",
+     "floor": "catwalks",
+     "walls": "brick/concrete",
+     "columnsArches": "Tower cupola: ring of arches on brick-banded concrete piers",
+     "windows": "open arches at tower tops",
+     "lighting": "none",
+     "furniture": "none",
+     "colours": [
+      "#6e4a3a",
+      "#a99f8f"
+     ],
+     "notableFeatures": "Backs of the coffer panels visible from the attic. Keep out of the playable interior (or a locked door).",
+     "photoRefs": [
+      {
+       "commonsFile": "File:Royce Hall, coffered ceiling panels from above.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:Royce_Hall,_coffered_ceiling_panels_from_above.jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "(not stated in metadata)",
+       "whatItShows": "Attic above the auditorium: the backs of the coffer panels (dark sunburst plates) hung from steel/wood framing - not a public space."
+      },
+      {
+       "commonsFile": "File:Royce Hall cupola inside.jpg",
+       "url": "https://commons.wikimedia.org/wiki/File:Royce_Hall_cupola_inside.jpg",
+       "licence": "CC BY-SA 4.0",
+       "author": "Angetaywd",
+       "whatItShows": "Top of a tower: open arcaded cupola with brick-banded concrete piers and views over campus (staff-only)."
+      }
+     ],
+     "confidence": "medium"
+    }
+   ]
+  }
+ ],
+ "footprintNotes": "From client/public/world/ucla.json (x = east, z = south, metres; Powell is at z~-67 so north is -z). Royce footprint spans x 121.1..212.8 (~92 m) and z -164.1..-257 (~93 m). South (front) facade line z~-164/-166 from x 129.8 to 205.5 (~76 m); the central part x 151.5..183.8 (~32 m) projects 1.8 m - the twin-tower entrance block. Semicircular bumps (r~2-3 m) at (127,-176), (209,-176), (125,-232), (152,-239), (180,-239), (206,-255) are consistent with the round stair turrets. A ~20 m wide projection at x 156.4..176.7, z -238..-245.7 on the north side is consistent with the stage-house rear. Suggested (estimated) zoning: lobby z -166..-180 behind the towers; house x ~140..190, z ~-180..-222; stage z ~-222..-245; west wing x 121..140 and east wing x 195..213 hold classrooms/offices on floors 1-3. Building height in data: 35.6 m, 10 levels (towers). These zones are estimates, not a published plan.",
+ "circulation": "Main approach (verified): from Dickson Court / the quad facing Powell, up the front steps into the arcaded south loggia between the twin towers; arched doors lead to the auditorium lobby, from which side doors enter the orchestra level and stairs lead to the balcony (stair locations unverified). The west lobby has 1998 doors to the Ahmanson terrace (west side). Rear approach (verified by CAP): 340 Royce Drive / lower lot reaches the back (north) of the building at a lower grade; visitors walk south and up stairs to the front - the basement (B100, CAP offices) is at grade on that side. Classrooms (estimated): wing corridors on floors 1-3 reached from the loggia arches and from round turret spiral stairs (signage reads floors 1 through 3); elevators exist but locations are unknown. Floors above 3 and the towers are staff-only.",
+ "signatureMoments": [
+  "Walking the south loggia: painted barrel vaults, hanging iron lanterns, banded cream-and-brick columns, herringbone brick floor with stone medallions",
+  "Entrance inscriptions (Plato; Josiah Royce) over the main doors",
+  "Entering the house and looking up at the blue-and-gold coffered ceiling with gilded rosettes",
+  "The stage wall: proscenium, the carved band 'EDUCATION IS LEARNING TO USE THE TOOLS WHICH THE RACE HAS FOUND INDISPENSABLE', and organ pipes glimpsed through the openings above it",
+  "The U-shaped balcony with its curved, lit front edge seen across the raked hardwood-floored orchestra",
+  "Red brick lower walls with pale terra-cotta relief blocks and high clerestory openings",
+  "Royce 362's exposed timber roof as the surprising classroom",
+  "Painted porch ceilings (12 professions / Instruction of the World) - shown only as abstract original panels with a plaque naming the real works"
+ ],
+ "unknowns": [
+  "No floor plans were found on reachable hosts; room positions, corridor layout and stair/elevator locations are estimated.",
+  "No usable photo of the lobby / foyer or of the second-floor portico interior; only the painted faux-wood lobby beams are documented.",
+  "Exact auditorium dimensions, ceiling height, coffer count and stage dimensions are not published in sources fetched; all sizes are estimates.",
+  "Whether the historic bowl chandeliers were reinstated after 1998 (1998 photos show none).",
+  "Split of seats between orchestra and balcony; aisle layout beyond what photos show.",
+  "Floor/content of floor-2 and floor-3 department rooms (236, 246B, 268B, 276B, 280A, 306, 332, 332C, 334C, 342): no DTS pages, no photos.",
+  "Which departments occupy Royce today (not verified on a fetched page).",
+  "Organ console photo (Roycehallorgan.jpg) could not be downloaded (Wikimedia 429 rate limiting) - described from metadata only.",
+  "Seat count discrepancy: 1,800 (CAP, Wikipedia) vs 1,836 (UCLA Magazine 2023).",
+  "web.archive.org, roycehall.org, latimes.com and capital.ucla.edu sources cited by Wikipedia were not fetched (hosts not on the allowed list)."
+ ]
+}
