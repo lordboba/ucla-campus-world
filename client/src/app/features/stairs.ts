@@ -12,6 +12,7 @@ import type { StairFile, ZoneId } from '../../../../shared/types.ts';
 import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
 import { buildStairMeshes } from '../../stairs/build.ts';
 import { planStairs, type LandmarkCover, type StairDecision } from '../../stairs/plan.ts';
+import { resolveStair } from '../../stairs/spec.ts';
 import { railSolids, StairIndex } from '../../stairs/surface.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 import { terrainService } from './terrain.ts';
@@ -74,5 +75,19 @@ export async function register(ctx: AppContext): Promise<void> {
     },
     /** One built flight: its resolved spec (for screenshots / walk tests). */
     stairSpec: (id: string, zone?: ZoneId) => zones.get(zone ?? game.state.zone)?.decisions.find((d) => d.way.id === id) ?? null,
+    /**
+     * TEST ONLY (screenshots of cases campus OSM never tags): redraw one flight as if OSM had `tags` on top of its real
+     * ones (e.g. { 'handrail:left': 'yes' } or { width: '6' }). Geometry only: surfaces / solids keep the real spec.
+     * Pass null to restore. Returns the preview spec.
+     */
+    previewStairTags: (id: string, tags: Record<string, string> | null) => {
+      const world = ctx.world(), z = zones.get(world.zone.id), d = z?.decisions.find((x) => x.way.id === id);
+      if (!z || !d) return null;
+      const orig = (d as StairDecision & { orig?: StairDecision['spec'] }).orig ?? d.spec;
+      (d as StairDecision & { orig?: StairDecision['spec'] }).orig = orig;
+      d.spec = tags ? resolveStair({ ...d.way, tags: { ...d.way.tags, ...tags } }, (x, zz) => world.terrainAt(x, zz)).spec : orig;
+      draw(world, ctx.quality);
+      return d.spec;
+    },
   });
 }

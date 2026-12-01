@@ -32,7 +32,7 @@ export const INCLINE_FROM_TERRAIN = 0.3;
 /** Rise / run above which a mapped line is not a real flight (a terrain step at a wall / building edge). */
 export const MAX_SLOPE = 1.0;
 /** Treads sit this far above the sampled ground at their ends (no z-fighting with the terrain mesh). */
-export const STAIR_LIFT = 0.02;
+export const STAIR_LIFT = 0.04;
 /** Risers are re-spread when fitting to the terrain so none exceeds max(nominal riser, MAX_RISER). */
 export const MAX_RISER = 0.2;
 

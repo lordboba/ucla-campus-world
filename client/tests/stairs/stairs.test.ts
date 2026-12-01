@@ -125,7 +125,7 @@ describe('fitting to the terrain', () => {
     // an S-shaped bank: steep in the middle, so the ground is above the straight line in the upper half
     const bulge = (x: number) => 3 * (1 - Math.cos((Math.PI * Math.max(0, Math.min(10, x))) / 10)) / 2 + (x > 5 ? 0.6 * Math.sin((Math.PI * (x - 5)) / 5) : 0);
     const s = resolveStair(way({}), (x) => bulge(x)).spec!;
-    for (const q of s.treads) expect(q.y).toBeGreaterThanOrEqual(bulge((q.s0 + q.s1) / 2) + 0.019);
+    for (const q of s.treads) expect(q.y).toBeGreaterThanOrEqual(bulge((q.s0 + q.s1) / 2) + 0.039);
     for (let i = 1; i < s.treads.length; i++) {
       expect(s.treads[i].y).toBeGreaterThanOrEqual(s.treads[i - 1].y);
       expect(s.treads[i].y - s.treads[i - 1].y).toBeLessThanOrEqual(Math.max(s.riser, 0.2) + 1e-9);
