@@ -1,0 +1,156 @@
+{
+  "id": "epicuria-covel",
+  "name": "Epicuria at Covel",
+  "aka": [
+    "Covel Commons Residential Restaurant (former)",
+    "Covel"
+  ],
+  "building": "Covel Commons, lower level",
+  "complex": "Sunset Village",
+  "address": "200 De Neve Drive, Los Angeles, CA 90095",
+  "onHill": true,
+  "dormIds": [
+    "sunset-village-canyon-point",
+    "sunset-village-delta-terrace",
+    "sunset-village-courtside"
+  ],
+  "style": "ayce",
+  "concept": "Mediterranean marketplace (Cyprus, France, Greece, Israel, Italy, Lebanon, Spain, Turkey...) with fresh local meats and seasonal vegetables; menus change seasonally.",
+  "stations": [
+    {
+      "name": "Capri",
+      "kinds": "Italian-style pastas/entrees"
+    },
+    {
+      "name": "Psistaris",
+      "kinds": "Greek grill: skewers, grilled meats, pitas"
+    },
+    {
+      "name": "Alimenti",
+      "kinds": "hearty Mediterranean mains and sides"
+    },
+    {
+      "name": "Mezze",
+      "kinds": "cold/hot small plates, dips, salads"
+    },
+    {
+      "name": "Capri Pizza",
+      "kinds": "pizza"
+    },
+    {
+      "name": "Dolce",
+      "kinds": "desserts"
+    }
+  ],
+  "stationsByMeal": {
+    "lunch": [
+      "Capri",
+      "Psistaris",
+      "Alimenti",
+      "Dolce",
+      "Mezze",
+      "Capri Pizza"
+    ],
+    "dinner": [
+      "Capri",
+      "Psistaris",
+      "Alimenti",
+      "Dolce",
+      "Mezze",
+      "Capri Pizza"
+    ]
+  },
+  "stationsNote": "Station kinds are inferred from the station names and the concept text (estimate); names are verbatim from the page. No breakfast service.",
+  "seating": {
+    "description": "Cozy seating, modern lighting, ample charging stations; decor inspired by classic Mediterranean colours and textiles; used for late-night study.",
+    "capacity": null,
+    "patio": null,
+    "source": "https://dining.ucla.edu/epicuria-at-covel/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": null,
+      "lunch": {
+        "open": "11:00",
+        "close": "15:00",
+        "text": "11:00 a.m. - 3:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": {
+          "open": "17:00",
+          "close": "21:00",
+          "text": "5:00 p.m. - 9:00 p.m."
+        },
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "All-you-care-to-eat buffet; pay by Meal Plan swipe, BruinCard EasyPay or Meal Ticket only (no cash/credit at the restaurants). Resident shows/taps BruinCard at the entrance (host/cashier stand) and one meal is deducted (Regular plans: one entry per meal period; Premier: deduct from the quarterly bank, can swipe guests). Dinner is restricted to meal-plan students; breakfast/lunch can be bought by students/staff/guests. Residents must stay with their guests. Lunch and dinner only (no breakfast).",
+  "appearance": {
+    "interior": "Official photo 8R9A8513: long bright room with white curved soffit and white exposed beams/skylight slots, a full-wall navy antique map mural of the Mediterranean (Euxine/Black Sea labelled), sage-green dome pendant lamps, pale natural-wood chairs at white square tables, white speckled terrazzo floor, tall windows/doors on one long side; servery on the left with wood-faced counters, sneeze guards and menu TVs, dark wood columns.",
+    "exterior": "Lower level of Covel Commons in Sunset Village (exterior not photographed in fetched sources).",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located on the lower level of Covel Commons",
+      "source": "https://dining.ucla.edu/epicuria-at-covel/",
+      "estimate": false
+    },
+    {
+      "claim": "Mediterranean concept, seasonal menus",
+      "source": "https://dining.ucla.edu/epicuria-at-covel/",
+      "estimate": false
+    },
+    {
+      "claim": "Cozy seating, modern lighting, charging stations, Mediterranean colours/textiles",
+      "source": "https://dining.ucla.edu/epicuria-at-covel/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours L 11-3, D 5-9; no breakfast",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Formerly the Covel Commons Residential Restaurant",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Station names parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/epicuria-at-covel/",
+      "estimate": false
+    },
+    {
+      "claim": "Station kinds inferred from names",
+      "source": "https://dining.ucla.edu/epicuria-at-covel/",
+      "estimate": true
+    }
+  ],
+  "notFound": [
+    "capacity",
+    "patio",
+    "weekend brunch times",
+    "Saturday hours",
+    "exterior photo (Commons UCLA Covel 2015-08-04.jpg hit HTTP 429)"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

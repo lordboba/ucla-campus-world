@@ -1,0 +1,208 @@
+{
+  "id": "the-study",
+  "name": "The Study at Hedrick",
+  "aka": [
+    "The Study"
+  ],
+  "building": "Hedrick Hall (adjacent to the ground floor)",
+  "complex": "Hedrick Court",
+  "address": null,
+  "onHill": true,
+  "dormIds": [
+    "hedrick-hall",
+    "hedrick-summit",
+    "hitch-suites"
+  ],
+  "style": "quick-service",
+  "concept": "European-style artisanal bakery cafe with Northern European influence combined with a study space: crepes, waffles, tartines, skillets, craft-your-own sandwiches/pizzas, pastries, kombucha on tap, pressed juices.",
+  "stations": [
+    {
+      "name": "Daily Specials",
+      "kinds": "specials"
+    },
+    {
+      "name": "Craft-Your-Own Breakfast Skillet",
+      "kinds": "breakfast skillets"
+    },
+    {
+      "name": "Tartines",
+      "kinds": "open-faced toasts"
+    },
+    {
+      "name": "Crêpes",
+      "kinds": "sweet/savory crepes"
+    },
+    {
+      "name": "Waffles",
+      "kinds": "waffles"
+    },
+    {
+      "name": "Bagel & Croissant Bar",
+      "kinds": "bagels, croissants"
+    },
+    {
+      "name": "Coffee & Tea",
+      "kinds": "coffee/tea"
+    },
+    {
+      "name": "Espresso / Nitro",
+      "kinds": "espresso, nitro coffee"
+    },
+    {
+      "name": "Cakes & Tarts",
+      "kinds": "cakes/tarts"
+    },
+    {
+      "name": "Pastries & Verrines",
+      "kinds": "pastries, layered desserts"
+    },
+    {
+      "name": "Handcraft Beverages",
+      "kinds": "crafted drinks"
+    },
+    {
+      "name": "Kombucha on Tap",
+      "kinds": "kombucha"
+    },
+    {
+      "name": "Build and Go Breakfast Yogurt",
+      "kinds": "yogurt cups"
+    },
+    {
+      "name": "Build and Go Frozen Yogurt",
+      "kinds": "frozen yogurt"
+    },
+    {
+      "name": "Craft-Your-Own",
+      "kinds": "build-your-own sandwiches/pizzas"
+    },
+    {
+      "name": "Fries",
+      "kinds": "fries"
+    },
+    {
+      "name": "Plates",
+      "kinds": "plated entrees"
+    },
+    {
+      "name": "Soup Salad Combo",
+      "kinds": "soup + salad"
+    },
+    {
+      "name": "Market Entrées",
+      "kinds": "grab-and-go entrees"
+    },
+    {
+      "name": "Market Sandwiches",
+      "kinds": "grab-and-go sandwiches"
+    },
+    {
+      "name": "Market Salads",
+      "kinds": "grab-and-go salads"
+    },
+    {
+      "name": "Market Beverages",
+      "kinds": "bottled drinks"
+    },
+    {
+      "name": "Sides",
+      "kinds": "sides"
+    }
+  ],
+  "stationsNote": "Menu categories (single all-day menu), names title-cased.",
+  "seating": {
+    "description": "Private study carrels, quiet reading rooms, discussion rooms with tech and writable walls, comfy lounge seating, fireplace, ample natural light, Wi-Fi and outlets; Wikipedia: connected to a 24-hour study lounge.",
+    "capacity": null,
+    "patio": null,
+    "source": "https://dining.ucla.edu/the-study-at-hedrick/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": {
+        "open": "07:00",
+        "close": "10:00",
+        "text": "7:00 a.m. - 10:00 a.m."
+      },
+      "lunch": {
+        "open": "11:00",
+        "close": "15:00",
+        "text": "11:00 a.m. - 3:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": {
+        "open": "21:00",
+        "close": "24:00",
+        "text": "9:00 p.m. - 12:00 a.m."
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": null,
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "Quick-service counter: order at the counter (or ahead in the Transact Mobile Ordering app with a QR code pickup within 1 h), pay with a meal swipe from the plan, BruinCard EasyPay, or credit card; eat in or take out. To-Go Lunch pickup point (1 lunch swipe, Mon-Fri 7-11 am).",
+  "appearance": {
+    "interior": "Official HedrickHall_JEPHOTO_199: dark charcoal walls with white \"THE STUDY at Hedrick\" circle-letter logo, a freestanding double-sided gas fireplace clad in pale wood-look plank tile, grey upholstered egg/pod lounge chairs around it, red/orange Persian-style rug, dark wood-look plank floor, ceiling of dark timber joists/diagonal beams with warm-lit cork/wood infill, recessed downlights. Commons photo (front study area, 2017): large round glass-topped table on a driftwood root base, brass branching globe chandelier, floor-to-ceiling glazing onto trees, dark slate floor tiles, mid-century lounge chairs and sofas.",
+    "exterior": "Ground floor podium of Hedrick Hall with full-height glazing onto landscaped trees (from interior photo).",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located in Hedrick Hall",
+      "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+      "estimate": false
+    },
+    {
+      "claim": "Northern-European bakery cafe + study space, carrels, reading rooms, fireplace, lounge seating",
+      "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours B 7-10, L 11-3, D 5-9, Extended 9 pm-12 am",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Adjacent to ground floor of Hedrick Hall, connected to a 24-hour study lounge",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "To-Go Lunch pickup point",
+      "source": "https://dining.ucla.edu/to-go-lunches/",
+      "estimate": false
+    },
+    {
+      "claim": "Category names parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+      "estimate": false
+    },
+    {
+      "claim": "Interior description from official and Commons photos",
+      "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "street address (page has no address block)",
+    "capacity",
+    "weekend hours",
+    "\"Hedrick food hall\" - no such venue exists on dining.ucla.edu"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

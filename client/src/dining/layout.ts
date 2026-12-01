@@ -81,7 +81,6 @@ const ISLAND_KINDS = new Set<DiningStationKind>(['salad', 'dessert', 'soft-serve
 const SELF_SERVE = new Set<DiningStationKind>(['salad', 'dessert', 'soft-serve', 'cereal', 'grab-go', 'beverage', 'coffee', 'smoothie', 'bakery']);
 
 const clamp = (v: number, lo: number, hi: number): number => Math.min(hi, Math.max(lo, v));
-const ROT_FACE: Record<DiningSide, number> = { N: 0, S: Math.PI, W: Math.PI / 2, E: -Math.PI / 2 };
 
 /** Footprint of an item (rotations are multiples of π/2). */
 export function itemRect(it: { x: number; z: number; rot: number; w: number; d: number }): DRect {
@@ -265,7 +264,7 @@ export function generateDiningLayout(venue: DiningVenue, opts: DiningGenOptions 
       b.add(eq, cx, 0.1 + ed / 2, 0, { w: ew, stationId: st.id });
       if (eq === 'pizza-oven' && cw > 2.6) b.add('cook-line', cx + ew / 2 + (cw - ew) / 4, 0.1 + 0.85 / 2, 0, { w: Math.max(0.5, (cw - ew) / 2 - 0.1), stationId: st.id });
       b.add('station-counter', cx, counterZ, 0, { w: cw, stationId: st.id });
-      b.add('menu-board', cx, 0.1, Math.PI, { w: Math.min(2.6, cw - 0.4), stationId: st.id, label: st.name });
+      b.add('menu-board', cx, 0.1, Math.PI, { w: Math.min(2.6, cw - 0.4), stationId: st.id, label: st.name, y: 2.75 });
       stations.push(stationSpot(st, { x: cx, z: counterZ + 0.45 + 0.55, yaw: 0 }, { x: cx, z: (0.1 + ed + counterZ - 0.45) / 2, yaw: Math.PI }));
       const pts: XZ[] = [[cx, counterZ + 1.0]];
       for (let k = 1; k <= 4; k++) pts.push([r3(cx + k * 0.7 * (i % 2 ? -1 : 1)), r3(counterZ + 1.45)]);
