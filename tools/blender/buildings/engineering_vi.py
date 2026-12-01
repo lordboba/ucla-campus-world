@@ -153,5 +153,6 @@ mk.penthouse(b, mk.rect(-40.0, -26.0, -150.0, -141.0), ROOF_N - 1.2, 2.6)
 # site: paving along the east walk and at the corner entrance
 mk.plaza(b, mk.rect(-4.6, 1.2, -201.0, -150.0))
 
+mk.passages(b)
 print(b.summary())
 print('tris', mk.tri_count(B), mk.tri_count(G))

@@ -40,3 +40,6 @@ fr = Frame((-29.1, -739.7), (-28.9, -693.4))
 g = mk.ground_at(b, -28.0, -697.5)
 fbox(b.B, fr, 39.0, 45.0, max(z0, g - 0.2), g + 3.6, 0.25, 0.0, 'glass_curtain')
 mk.canopy(b.B, fr, 38.5, 45.5, g + 3.6, 2.5, t=0.4, mat='travertine')
+
+# open the OSM building passages / arcades the game cuts through this footprint (modernkit.passage)
+mk.passages(b)

@@ -83,4 +83,5 @@ mk.plaza(b, [(240.0, -384.3), (251.0, -384.3), (251.0, -377.0), (240.0, -377.0)]
 fr_s = Frame((241.3, -425.9), (250.3, -425.8))
 mk.canopy(b.B, fr_s, 0.5, 8.5, 4.6, 3.0, mat='alum_white', posts=[1.0, 8.0])
 
+mk.passages(b)
 print(b.summary())

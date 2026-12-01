@@ -261,5 +261,6 @@ for (a, c) in ((86.0, 94.5), (102.0, 110.5)):
     b.solid(a - 4.0, a - 0.3, -282.5, -279.2, 0.9)
     b.solid(c + 0.3, c + 4.0, -282.5, -279.2, 0.9)
 
+mk.passages(b)
 print(b.summary())
 print('tris', mk.tri_count(B), mk.tri_count(G))

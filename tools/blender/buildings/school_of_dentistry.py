@@ -28,4 +28,5 @@ BL[-1].skin = 'mech'
 OTHERS = [C.Occ(132.9, 147.5, -556.0, -497.4, 30.0, 'chs_east_x'), C.Occ(147.3, 165.0, -497.2, -463.4, 25.8, 'chs_ne_c'),
           C.Occ(167.9, 191.8, -525.0, -518.6, 14.0, 'clinical_research_n')]
 C.blocks(b, BL, z0, OTHERS)
+mk.passages(b)
 print(b.summary())
