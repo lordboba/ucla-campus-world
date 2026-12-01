@@ -166,7 +166,9 @@ export class InteriorSystem {
   /** Alternative interiors, asked in order (first claim wins). Signature buildings are never offered to them. */
   readonly providers: InteriorProvider[] = [];
   /** Ground height outdoors at (x, z); the app sets it to the terrain (flat world: 0). */
-  exteriorGround: (x: number, z: number) => number = () => 0;
+  exteriorGround: (x: number, z: number, fromY?: number) => number = () => 0;
+  /** Height the player stood at when walking in at `entranceIndex` (null: not entered on foot at that door). */
+  private entryY: number | null = null;
   private alt: AltInterior | null = null;
   private specials = new Map<string, SpecialRoomSpec[]>();
   private specialByKey = new Map<string, { buildingId: string; spec: SpecialRoomSpec }>();
@@ -415,6 +417,10 @@ export class InteriorSystem {
     try {
       this.returnScene = returnScene; this.returnPos = returnPos;
       this.building = b; this.entranceIndex = entranceIndex;
+      // remembered so leaving by the same door puts the player back on the level they came from, not on whatever
+      // is highest there (a landmark model's ramp or plinth above the door)
+      const door = b.entrances[entranceIndex], pos = host.state.pos;
+      this.entryY = cur?.startsWith('exterior:') && door && Math.hypot(pos[0] - door[0], pos[2] - door[1]) < 8 ? pos[1] : null;
       host.state.interior = b.id; host.state.room = null;
       if (alt) {
         this.alt = alt;
@@ -560,7 +566,7 @@ export class InteriorSystem {
         } else {
           const spot = exitSpot(b, idx, ext.collider, ext.groundAt ? (x, z) => ext.groundAt!(x, z, Infinity) : undefined);
           // flat world: 0; with terrain the controller's ground probe settles the player on the ground anyway
-          const y = this.exteriorGround(spot.x, spot.z);
+          const y = this.exteriorGround(spot.x, spot.z, idx === this.entranceIndex && this.entryY !== null ? this.entryY + 1.2 : undefined);
           host.player.groundY = y;
           host.player.teleport(spot.x, spot.z, ext.collider, y);
           host.player.face(Math.atan2(-spot.nx, -spot.nz));

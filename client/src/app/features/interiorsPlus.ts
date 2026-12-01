@@ -87,7 +87,7 @@ export function register(ctx: AppContext): void {
   infoCard(ctx);
 
   // leaving a building: stand on the terrain (flat world: 0). The world may not have this zone yet -> 0.
-  interiors.exteriorGround = (x, z) => { try { return ctx.world().groundAt(x, z); } catch { return 0; } };
+  interiors.exteriorGround = (x, z, fromY) => { try { return ctx.world().groundAt(x, z, fromY); } catch { return 0; } };
 
   // ---------------------------------------------------------------- off-campus sites
   const sites = [...campus.offCampus.values()];

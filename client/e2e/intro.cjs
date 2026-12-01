@@ -96,7 +96,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     // about 3 fps, so one sweep delivers a fraction of the turn a player makes in a moment: drag until it is done.
     const drag = async () => {
       await p.mouse.move(400, 360); await p.mouse.down();
-      for (let x = 400; x <= 1000; x += 60) { await p.mouse.move(x, 360); await sleep(30); }
+      for (let x = 400; x <= 1000; x += 200) { await p.mouse.move(x, 360); await sleep(120); }   // the page gets about one mouse event per rendered frame: few, long moves
       await p.mouse.up(); await sleep(200);
     };
     let looked = false;
