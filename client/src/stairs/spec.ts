@@ -33,6 +33,8 @@ export const INCLINE_FROM_TERRAIN = 0.3;
 export const MAX_SLOPE = 1.0;
 /** Treads sit this far above the sampled ground at their ends (no z-fighting with the terrain mesh). */
 export const STAIR_LIFT = 0.02;
+/** Risers are re-spread when fitting to the terrain so none exceeds max(nominal riser, MAX_RISER). */
+export const MAX_RISER = 0.2;
 
 export type StairSurface = 'concrete' | 'stone' | 'brick' | 'wood' | 'earth' | 'asphalt';
 export type RailStyle = 'pipe' | 'timber';
@@ -50,6 +52,7 @@ export interface RailingSpec {
 /** One flight of risers, then (except after the last flight) a landing. Arc lengths along `run`. */
 export interface Flight { s0: number; s1: number; risers: number; yBottom: number; yTop: number }
 export interface Landing { s0: number; s1: number; y: number }
+export interface Tread { s0: number; s1: number; y: number; landing: boolean }
 
 export interface StairSpec {
   id: string;
@@ -69,6 +72,14 @@ export interface StairSpec {
   tread: number;
   flights: Flight[];
   landings: Landing[];
+  /**
+   * THE walk surface: every tread and landing in order along the run, [s0, s1) at height y (the last one ends at the
+   * top). Nominally y0 + k * riser; raised where the terrain across the flight's width is higher (the lidar ground
+   * bulges over real flights), with the climb re-spread so no riser exceeds max(riser, MAX_RISER).
+   */
+  treads: Tread[];
+  /** Highest riser after fitting to the terrain. */
+  maxRiser: number;
   railing: RailingSpec;
   ramp: { kind: RampKind; side: 'left' | 'right'; width: number } | null;
   surface: StairSurface;
@@ -189,6 +200,17 @@ export function resolveStair(way: Pick<StairWay, 'id' | 'name' | 'line' | 'tags'
   let width = num(t.width) ?? num(t.est_width);
   if (width === undefined || width < 0.6 || width > 40) { width = DEFAULT_WIDTH; defaulted.push('width'); }
 
+  const treads = fitTreads(run, cum, flights, landings, tread, riser, width, y1t, ground);
+  let maxRiser = treads[0].y - y0;
+  for (let i = 1; i < treads.length; i++) maxRiser = Math.max(maxRiser, treads[i].y - treads[i - 1].y);
+  flights.forEach((f, i) => {
+    const first = treads.find((q) => q.s0 >= f.s0 - 1e-6 && !q.landing)!;
+    f.yBottom = (treads[treads.indexOf(first) - 1]?.y ?? y0);
+    const l = landings[i];
+    f.yTop = l ? treads.find((q) => q.landing && Math.abs(q.s0 - l.s0) < 1e-6)!.y : treads[treads.length - 1].y;
+    if (l) l.y = f.yTop;
+  });
+
   // ---- surface
   let surface = surfaceOf(t.surface);
   if (!surface) { surface = 'concrete'; defaulted.push('surface'); }
@@ -225,40 +247,75 @@ export function resolveStair(way: Pick<StairWay, 'id' | 'name' | 'line' | 'tags'
 
   return {
     spec: {
-      id: way.id, name: way.name, run, cum, length, width, y0, y1: y0 + rise, rise, steps, riser, tread, flights, landings,
+      id: way.id, name: way.name, run, cum, length, width, y0, y1: treads[treads.length - 1].y, rise, steps, riser, tread, flights, landings, treads, maxRiser,
       railing: { left, right, centre, style, source }, ramp, surface, tactile, reversed, orientedBy, defaulted,
     },
   };
 }
 
-/** Walkable height at arc length s along the run (treads, landings), lateral offset ignored. */
-export function stairHeightAtS(spec: StairSpec, s: number): number {
-  if (s <= 0) return spec.riser > 0 ? spec.y0 + spec.riser : spec.y0;
-  for (const f of spec.flights) {
-    if (s < f.s1 || f === spec.flights[spec.flights.length - 1]) {
-      if (s < f.s0) break;
-      // tread i (0-based) of this flight covers [s0 + i * tread, s0 + (i + 1) * tread) at height yBottom + (i + 1) * riser
-      const i = Math.min(f.risers - 1, Math.floor((s - f.s0) / spec.tread + 1e-9));
-      return f.yBottom + (i + 1) * spec.riser;
+/**
+ * Treads + landings of a laid-out flight fitted to the terrain: each piece at max(nominal height, highest ground
+ * across the full width over the piece + STAIR_LIFT), the last at least the top ground; then lower pieces are raised
+ * so no riser exceeds the cap (the climb is spread downwards, steps are never sunk), then made non-decreasing.
+ */
+export function fitTreads(run: readonly XZ[], cum: readonly number[], flights: readonly Flight[], landings: readonly Landing[], tread: number, riser: number,
+  width: number, yTop: number, ground: GroundFn): Tread[] {
+  const out: Tread[] = [];
+  flights.forEach((f, fi) => {
+    const last = fi === flights.length - 1;
+    const n = last ? f.risers : f.risers - 1;
+    for (let i = 0; i < n; i++) out.push({ s0: f.s0 + i * tread, s1: f.s0 + (i + 1) * tread, y: f.yBottom + (i + 1) * riser, landing: false });
+    const l = landings[fi];
+    if (l) out.push({ s0: l.s0, s1: l.s1, y: l.y, landing: true });
+  });
+  const hw = width / 2 * 0.95, p = { x: 0, z: 0, tx: 1, tz: 0 };
+  const groundOver = (s0: number, s1: number): number => {
+    let g = -Infinity;
+    // the far end is left out (the next riser stands there)
+    for (const s of [s0 + 0.03, (s0 + s1) / 2, Math.max(s0 + 0.03, s1 - 0.15)]) {
+      pointAt(run, cum, s, p);
+      for (const o of [-hw, 0, hw]) g = Math.max(g, ground(p.x - p.tz * o, p.z + p.tx * o));
     }
-  }
-  for (const l of spec.landings) if (s >= l.s0 && s < l.s1) return l.y;
-  return spec.y1;
+    return g + STAIR_LIFT;
+  };
+  for (const q of out) q.y = Math.max(q.y, groundOver(q.s0, q.s1));
+  out[out.length - 1].y = Math.max(out[out.length - 1].y, yTop);
+  const cap = Math.max(riser, MAX_RISER);
+  for (let i = out.length - 2; i >= 0; i--) if (out[i].y < out[i + 1].y - cap) out[i].y = out[i + 1].y - cap;
+  for (let i = 1; i < out.length; i++) if (out[i].y < out[i - 1].y) out[i].y = out[i - 1].y;
+  return out;
 }
 
-/** Height of the nosing line (rail base) at s: linear along each flight, level on landings. */
-export function nosingAtS(spec: StairSpec, s: number): number {
-  for (const l of spec.landings) if (s >= l.s0 && s <= l.s1) return l.y;
-  for (const f of spec.flights) {
-    if (s >= f.s0 - 1e-6 && s <= f.s1 + 1e-6) {
-      const span = f.s1 - f.s0;
-      return span > 1e-6 ? f.yBottom + spec.riser + ((s - f.s0) / span) * (f.yTop - f.yBottom - spec.riser) : f.yTop;
-    }
-  }
-  return s <= 0 ? spec.y0 : spec.y1;
+/** Walkable height at arc length s along the run (the tread / landing over s; the first tread before it, the top after). */
+export function stairHeightAtS(spec: Pick<StairSpec, 'treads'>, s: number): number {
+  const t = spec.treads;
+  let lo = 0, hi = t.length - 1;
+  if (s <= t[0].s0) return t[0].y;
+  while (lo < hi) { const m = (lo + hi + 1) >> 1; if (t[m].s0 <= s) lo = m; else hi = m - 1; }
+  return t[lo].y;
 }
 
-/** Ramp surface (smooth, bottom -> top) at s. */
-export function rampHeightAtS(spec: StairSpec, s: number): number {
-  return spec.y0 + (spec.rise * Math.max(0, Math.min(spec.length, s))) / spec.length;
+/** Height of the nosing line (rail base) at s: through the front edge of every tread, level along landings. */
+export function nosingAtS(spec: Pick<StairSpec, 'treads'>, s: number): number {
+  const t = spec.treads;
+  if (s <= t[0].s0) return t[0].y;
+  for (let i = 0; i < t.length; i++) {
+    const q = t[i];
+    if (s < q.s0) continue;
+    if (q.landing && s <= q.s1) return q.y;
+    const next = t[i + 1];
+    if (!next) return q.y;
+    if (s <= next.s0) {
+      // from this tread's nosing (s0, y) to the next one's (next.s0, next.y); a landing is reached at its own front
+      const a = q.landing ? q.s1 : q.s0;
+      return s <= a ? q.y : q.y + ((s - a) / (next.s0 - a || 1)) * (next.y - q.y);
+    }
+  }
+  return t[t.length - 1].y;
+}
+
+/** Ramp surface at s: a smooth line through the middle of the risers (follows the fitted treads), never below y0. */
+export function rampHeightAtS(spec: Pick<StairSpec, 'treads' | 'riser' | 'y0' | 'length'>, s: number): number {
+  const c = Math.max(0, Math.min(spec.length, s));
+  return Math.max(spec.y0, nosingAtS(spec, c) - spec.riser / 2);
 }

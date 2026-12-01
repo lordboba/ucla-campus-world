@@ -22,6 +22,10 @@ const TREAD: Record<StairSurface, [number, number, number]> = {
 };
 const CHEEK = 0xa9a398, STEEL = 0x55595e, TIMBER = 0x6b4a30, TACTILE = 0xd8b02a, RAMP = 0x9c978d;
 
+/** Colours are authored in sRGB (GeomBuilder.color takes them as linear, which washes them out). */
+const tmpC = new THREE.Color();
+function paint(b: GeomBuilder, hex: number): void { tmpC.setHex(hex); b.rgb(tmpC.r, tmpC.g, tmpC.b); }
+
 const P = { x: 0, z: 0, tx: 1, tz: 0 }, Q = { x: 0, z: 0, tx: 1, tz: 0 };
 
 /** Corner of the flight at arc length s and lateral offset `off` (+ = right), height y. */
@@ -32,28 +36,21 @@ function at(spec: StairSpec, s: number, off: number, y: number, o = P): number[]
 
 /** Treads, risers and landings between lateral offsets l0 < l1. */
 function addSteps(b: GeomBuilder, spec: StairSpec, l0: number, l1: number, cols: [number, number, number]): void {
-  const pieces: { s0: number; s1: number; y: number }[] = [];
-  spec.flights.forEach((f, fi) => {
-    const last = fi === spec.flights.length - 1;
-    const treads = last ? f.risers : f.risers - 1;
-    for (let i = 0; i < treads; i++) pieces.push({ s0: f.s0 + i * spec.tread, s1: f.s0 + (i + 1) * spec.tread, y: f.yBottom + (i + 1) * spec.riser });
-    const l = spec.landings[fi];
-    if (l) pieces.push({ s0: l.s0, s1: l.s1, y: l.y });
-  });
+  const pieces = spec.treads;
   let prev = spec.y0 - 0.05;
   pieces.forEach((p, i) => {
     // a tread is a quad per run segment it spans (bends of the OSM line)
     const cuts = [p.s0];
     for (const c of spec.cum) if (c > p.s0 + 1e-3 && c < p.s1 - 1e-3) cuts.push(c);
     cuts.push(p.s1);
-    b.color(i % 2 ? cols[1] : cols[0]);
+    paint(b, i % 2 ? cols[1] : cols[0]);
     for (let k = 1; k < cuts.length; k++) {
       const a0 = at(spec, cuts[k - 1] + 1e-4, l0, p.y), a1 = at(spec, cuts[k - 1] + 1e-4, l1, p.y);
       const c1 = at(spec, cuts[k] - 1e-4, l1, p.y), c0 = at(spec, cuts[k] - 1e-4, l0, p.y);
       b.quadN(a0, a1, c1, c0, 0, 1, 0);
     }
     if (p.y - prev > 0.003) {
-      b.color(cols[2]);
+      paint(b, cols[2]);
       const a0 = at(spec, p.s0 + 1e-4, l0, prev), a1 = at(spec, p.s0 + 1e-4, l1, prev);
       b.quadN(a0, a1, [a1[0], p.y, a1[2]], [a0[0], p.y, a0[2]], -P.tx, 0, -P.tz);
     }
@@ -64,7 +61,7 @@ function addSteps(b: GeomBuilder, spec: StairSpec, l0: number, l1: number, cols:
 /** Cheek wall / stringer along one side (lateral offset `off`, outward sign `side`), from below the ground to the nosing line + lip. */
 function addCheek(b: GeomBuilder, spec: StairSpec, off: number, side: number, ground: GroundFn, timber: boolean): void {
   const thick = timber ? 0.08 : 0.16, lip = timber ? 0.04 : 0.1;
-  b.color(timber ? TIMBER : CHEEK);
+  paint(b, timber ? TIMBER : CHEEK);
   const n = Math.max(1, Math.ceil(spec.length / 1.0));
   for (let i = 0; i < n; i++) {
     const s0 = (spec.length * i) / n, s1 = (spec.length * (i + 1)) / n;
@@ -76,7 +73,7 @@ function addCheek(b: GeomBuilder, spec: StairSpec, off: number, side: number, gr
     // outer face, top, inner face (above the treads only: the inside below is hidden by the treads)
     b.quadN([o0[0], g0, o0[2]], [o1[0], g1, o1[2]], [o1[0], t1, o1[2]], [o0[0], t0, o0[2]], nx, 0, nz);
     b.quadN([o0[0], t0, o0[2]], [o1[0], t1, o1[2]], [i1[0], t1, i1[2]], [i0[0], t0, i0[2]], 0, 1, 0);
-    const y0 = nosingAtS(spec, s0) - spec.riser - 0.02, y1 = nosingAtS(spec, s1) - spec.riser - 0.02;
+    const y0 = nosingAtS(spec, s0) - spec.maxRiser - 0.02, y1 = nosingAtS(spec, s1) - spec.maxRiser - 0.02;
     b.quadN([i0[0], y0, i0[2]], [i1[0], y1, i1[2]], [i1[0], t1, i1[2]], [i0[0], t0, i0[2]], -nx, 0, -nz);
     if (i === 0) b.quadN([o0[0], g0, o0[2]], [i0[0], g0, i0[2]], [i0[0], t0, i0[2]], [o0[0], t0, o0[2]], -P.tx, 0, -P.tz);
     if (i === n - 1) b.quadN([o1[0], g1, o1[2]], [i1[0], g1, i1[2]], [i1[0], t1, i1[2]], [o1[0], t1, o1[2]], Q.tx, 0, Q.tz);
@@ -99,7 +96,7 @@ function addRail(b: GeomBuilder, spec: StairSpec, off: number, phone: boolean): 
   }
   posts.push(sB);
   const postW = timber ? 0.1 : 0.05;
-  b.color(timber ? TIMBER : STEEL);
+  paint(b, timber ? TIMBER : STEEL);
   for (const s of posts) {
     const y = nosingAtS(spec, s), p = at(spec, s, off, y);
     b.box(p[0], y + RAIL_HEIGHT / 2, p[2], postW, RAIL_HEIGHT, postW, 0, true);
@@ -121,7 +118,7 @@ function addRail(b: GeomBuilder, spec: StairSpec, off: number, phone: boolean): 
 }
 
 function addRamp(b: GeomBuilder, spec: StairSpec, l0: number, l1: number): void {
-  b.color(RAMP);
+  paint(b, RAMP);
   const n = Math.max(1, Math.ceil(spec.length / 1.0));
   for (let i = 0; i < n; i++) {
     const s0 = (spec.length * i) / n, s1 = (spec.length * (i + 1)) / n;
@@ -135,7 +132,7 @@ function addRamp(b: GeomBuilder, spec: StairSpec, l0: number, l1: number): void 
 }
 
 function addTactile(b: GeomBuilder, spec: StairSpec, l0: number, l1: number, ground: GroundFn): void {
-  b.color(TACTILE);
+  paint(b, TACTILE);
   const strip = (s0: number, s1: number, y: number): void => b.quadN(at(spec, s0, l0, y), at(spec, s0, l1, y), at(spec, s1, l1, y, Q), at(spec, s1, l0, y, Q), 0, 1, 0);
   // bottom: on the ground just before the first riser; top: on the top tread / upper ground
   const pb = at(spec, -0.3, 0, 0);

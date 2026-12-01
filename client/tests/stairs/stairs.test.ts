@@ -120,6 +120,24 @@ describe('landings', () => {
   });
 });
 
+describe('fitting to the terrain', () => {
+  it('raises treads where the ground bulges above the straight pitch, keeping risers climbable and monotone', () => {
+    // an S-shaped bank: steep in the middle, so the ground is above the straight line in the upper half
+    const bulge = (x: number) => 3 * (1 - Math.cos((Math.PI * Math.max(0, Math.min(10, x))) / 10)) / 2 + (x > 5 ? 0.6 * Math.sin((Math.PI * (x - 5)) / 5) : 0);
+    const s = resolveStair(way({}), (x) => bulge(x)).spec!;
+    for (const q of s.treads) expect(q.y).toBeGreaterThanOrEqual(bulge((q.s0 + q.s1) / 2) + 0.019);
+    for (let i = 1; i < s.treads.length; i++) {
+      expect(s.treads[i].y).toBeGreaterThanOrEqual(s.treads[i - 1].y);
+      expect(s.treads[i].y - s.treads[i - 1].y).toBeLessThanOrEqual(Math.max(s.riser, 0.2) + 1e-9);
+    }
+    expect(s.treads[s.treads.length - 1].s1).toBeCloseTo(s.length, 6);
+  });
+  it('on an even slope the treads keep the nominal even risers', () => {
+    const s = spec({}, 2, 10);
+    s.treads.forEach((q, i) => expect(q.y).toBeCloseTo(s.y0 + (i + 1) * s.riser, 6));
+  });
+});
+
 describe('walkable height function', () => {
   it('climbs monotonically from the first riser to the top in even risers, level on landings', () => {
     const s = spec({}, 6, 20);
@@ -130,7 +148,8 @@ describe('walkable height function', () => {
       if (prev > -Infinity) maxStep = Math.max(maxStep, y - prev);
       prev = y;
     }
-    expect(maxStep).toBeCloseTo(s.riser, 5);
+    expect(maxStep).toBeLessThanOrEqual(Math.max(s.riser, 0.2) + 1e-6);
+    expect(s.maxRiser).toBeLessThanOrEqual(Math.max(s.riser, 0.2) + 1e-6);
     expect(stairSurfaceAt(s, s.length - 0.01, 0)).toBeCloseTo(s.y1, 6);
     const l = s.landings[0];
     expect(stairSurfaceAt(s, (l.s0 + l.s1) / 2, 0)).toBeCloseTo(l.y, 6);
@@ -156,7 +175,8 @@ describe('walkable height function', () => {
   it('a wheelchair-width side ramp is walked as a smooth slope', () => {
     const s = spec({ 'ramp:wheelchair': 'yes', width: '4' }, 2);
     const y = stairSurfaceAt(s, 5, s.width / 2 - 0.2)!;
-    expect(y).toBeCloseTo(s.y0 + s.rise * 0.5, 2);
+    expect(y).toBeGreaterThan(s.y0 + s.rise * 0.4);
+    expect(y).toBeLessThan(s.y0 + s.rise * 0.6);
   });
 });
 
