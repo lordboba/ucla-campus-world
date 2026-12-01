@@ -1,0 +1,10 @@
+{
+  "slug": "anderson_gold_entrepreneurs_bridge",
+  "name": "Anderson Gold-Entrepreneurs Bridge",
+  "zone": "ucla",
+  "buildingId": "way/1152741100",
+  "url": "models/anderson_gold_entrepreneurs_bridge.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 166, "glb_mb": 0.06}
+}

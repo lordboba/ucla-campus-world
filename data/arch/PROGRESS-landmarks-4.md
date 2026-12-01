@@ -33,3 +33,9 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Doris Stein Eye Research Center | doris_stein_eye_research_center | way/422876543 | done (honest massing, facade guessed) | 4586 | 0.13 | no photo; lidar roof 19.25 |
 | Semel Institute | semel_institute_for_neuroscience_and_human_behavior | way/44669501 | done (honest massing, facade generic) | 5533 | 0.45 | no photo; lidar slab 45.7, wings 40.9, penthouse 50.4, podium 2.7 |
 | CHS block final | center_for_health_sciences 16739 / school_of_dentistry 2690 / clinical_research 2268 / school_of_public_health 9370 / factor_health_sciences_building 1910 / marion_davies_childrens_health_center 1572 | | done (CHS 3 rounds, others 2) | | 0.43/0.14/0.12/0.18/0.08/0.10 | assetcheck PASS all |
+| Rosenfeld Library | anderson_rosenfeld_library | way/854806689 | done r2 | 3880 | 0.16 | Anderson complex |
+| Collins Executive Education Center | anderson_collins_executive_education_center | way/422876536 | done r2 | 3246 | 0.16 | Anderson complex |
+| Korn Convocation Hall (part) | anderson_korn_convocation_hall | way/1152240365 | done r1 | 951 | 0.07 | Anderson complex |
+| Gold-Entrepreneurs bridge (part) | anderson_gold_entrepreneurs_bridge | way/1152741100 | done r2 | 166 | 0.05 | Anderson complex |
+| Cornell-Entrepreneurs bridge (part) | anderson_cornell_entrepreneurs_bridge | way/1152240367 | done r2 | 166 | 0.05 | Anderson complex |
+| Marion Anderson Hall (part) | anderson_marion_anderson_hall | way/1067733260 | done r2 | 5162 | 0.19 | Anderson complex |
