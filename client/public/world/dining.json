@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T05:31:28.619Z",
+ "generatedAt": "2026-12-01T06:38:20.706Z",
  "sources": [
   "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
   "https://dining.ucla.edu/",
@@ -660,7 +660,7 @@
     "floor": "#cdc4b3",
     "wall": "#f1ead9",
     "accent": "#1f3b6b",
-    "ceiling": "acoustic",
+    "ceiling": "wood",
     "windows": "band",
     "chair": "#d2b48a",
     "height": 3.8,

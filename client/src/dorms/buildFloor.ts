@@ -237,6 +237,21 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
   const halls = floor.rooms.filter((r) => isHall(r.kind));
   const galleries = floor.rooms.filter((r) => r.kind === 'gallery');
 
+  // open-air walkway: ground, a few tree canopies and neighbouring blocks below / beyond the railing (no void)
+  const scenery = new Geo();
+  if (galleries.length) {
+    const gy = -floor.y - 0.05, x0 = -40, x1 = layout.width + 40, z0 = -40, z1 = layout.depth + 40;
+    scenery.quad(x0, gy, z1, x1, gy, z1, x1, gy, z0, x0, gy, z0, 0, 1, 0, 0x6f8f4e, 0);
+    const rnd = (i: number): number => (hashInts(layout.seed, i, 77) % 1000) / 1000;
+    for (let i = 0; i < 14; i++) {
+      const out = rnd(i) < 0.5 ? -1 : 1, tx = rnd(i + 20) * layout.width, tz = out < 0 ? -6 - rnd(i + 40) * 16 : layout.depth + 6 + rnd(i + 40) * 16;
+      const h = 5 + rnd(i + 60) * 6, r = 1.6 + rnd(i + 80) * 1.6;
+      scenery.box(tx - 0.2, gy, tz - 0.2, tx + 0.2, gy + h * 0.6, tz + 0.2, 0x5a4330);
+      scenery.box(tx - r, gy + h * 0.5, tz - r, tx + r, gy + h, tz + r, i % 2 ? 0x3f6b3a : 0x4f7d44);
+    }
+    for (const zz of [-30, layout.depth + 22]) scenery.box(layout.width * 0.1, gy, zz, layout.width * 0.9, gy + 9, zz + 8, 0xcfc3b0);
+  }
+
   // ---- floors + ceilings (AO: vertices on the room outline are darkened); no ceiling over the open-air walkway
   for (const room of floor.rooms) {
     const r = room.rect;
@@ -599,6 +614,12 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
   let triangles = (shell.idx.length + ceil.idx.length + decal.idx.length) / 3;
   if (glass.vertexCount) { group.add(windows); drawCalls++; triangles += glass.idx.length / 3; }
   const owned: THREE.BufferGeometry[] = [shellGeo, ceilGeo, decalGeo, glassGeo];
+  if (scenery.vertexCount) {
+    // outside the floor plate on purpose (suite walkways): its own mesh so the plate geometry stays inside the plate
+    const g = scenery.build(); owned.push(g);
+    const m = new THREE.Mesh(g, lit); m.name = 'scenery'; m.matrixAutoUpdate = false;
+    group.add(m); drawCalls++; triangles += scenery.idx.length / 3;
+  }
 
   for (const { kind, list } of instanced) {
     const proto = furniturePrototype(kind);

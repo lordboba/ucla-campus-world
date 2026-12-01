@@ -111,7 +111,7 @@ export class DiningScene implements GameScene {
   /** Re-evaluate the meal period (tests call it after pinning the clock). */
   refreshStatus(now = this.now()): void {
     const s = venueStatus(this.venue.hours, now);
-    const changed = s.open !== this.status.open || s.period !== this.status.period;
+    const changed = s.open !== this.status.open || s.period !== this.status.period || s.label !== this.status.label;
     this.status = s;
     this.build.setOpen(s.open);
     this.build.setDaylight(this.daylight(now));
@@ -136,7 +136,7 @@ export class DiningScene implements GameScene {
   interactables(): DiningInteractable[] {
     const l = this.layout, o = this.owner, out: DiningInteractable[] = [];
     const exitPrompt = this.deps.exitLabel ?? 'Exit';
-    out.push({ id: `${o}:exit`, kind: 'room:exit', x: l.entry.x, z: l.entry.z - 0.5, radius: 1.3, prompt: exitPrompt, owner: o, data: { type: 'exit' } });
+    out.push({ id: `${o}:exit`, kind: 'dining:exit', x: l.entry.x, z: l.entry.z - 0.5, radius: 1.3, prompt: exitPrompt, owner: o, data: { type: 'exit' } });
     if (l.sideDoor) out.push({ id: `${o}:side`, kind: 'door', x: l.sideDoor.x, z: l.sideDoor.z, radius: 1.1, prompt: `${this.venue.buildingName}: classrooms & meeting rooms`, owner: o, data: { type: 'side' } });
     const ayce = this.venue.style === 'ayce';
     out.push({ id: `${o}:podium`, kind: 'dining:podium', x: l.podium.x, z: l.podium.z, radius: 1.2, prompt: ayce ? 'Tap BruinCard (meal swipe)' : 'Order at the counter', owner: o, data: { type: 'podium' } });

@@ -37,6 +37,7 @@ export interface DiningService {
 }
 export const diningService = (ctx: AppContext): DiningService | undefined => ctx.services.get('dining') as DiningService | undefined;
 
+const PERIOD_SHORT: Record<string, string> = { breakfast: 'Breakfast', brunch: 'Brunch', lunch: 'Lunch', dinner: 'Dinner', 'late-night': 'Late night', 'all-day': 'Open' };
 let mod: DiningModule | null = null;
 let loading: Promise<DiningModule> | null = null;
 const loadDining = (): Promise<DiningModule> => (loading ??= import('../../dining/index.ts').then((m) => (mod = m)));
@@ -135,7 +136,7 @@ export async function register(ctx: AppContext): Promise<void> {
           emit: (t, p) => game.bus.emit(t, p),
           now: skyNow,
           daylight: () => skyDaylight() ?? m.clockDaylight(skyNow()),
-          exitLabel: venue.entry === 'dorm' ? `Back to ${venue.buildingName} lobby` : `Exit ${venue.buildingName}`,
+          exitLabel: venue.entry === 'dorm' ? `Back to ${this.hostName()} lobby` : `Exit ${venue.buildingName}`,
           onExit: () => this.leaveVenue(),
           onStatus: () => interiors.refresh(),
           onSideDoor: () => { interiors.enterBuilding(this.building, interiors.currentEntrance, { generic: true }); },
@@ -153,13 +154,16 @@ export async function register(ctx: AppContext): Promise<void> {
       const s = this.scene.real?.spawn ?? { x: this.venue.size.w / 2, z: this.venue.size.d - 0.9, yaw: 0 };
       return { x: s.x, z: s.z, y: 0, yaw: s.yaw };
     }
+    /** Name of the dorm the player returns to (Bruin Plate hangs off Sproul Hall, not "Carnesale Commons"). */
+    hostName(): string { const d = dormsSvc()?.list().find((x) => x.id === this.venue.hostDormId) as { shortName?: string; name?: string } | undefined; return d?.shortName ?? d?.name ?? this.venue.buildingName; }
     floor(): number { return 1; }
     floors(): number[] { return [1]; }
-    floorLabel(): string { return this.scene.real?.statusNow.label ?? (this.venue.style === 'ayce' ? 'Residential restaurant' : 'Quick service'); }
+    /** Short (HUD panel / chip): "Lunch" / "Closed"; the full status is on the hours sign and the podium. */
+    floorLabel(): string { const s = this.scene.real?.statusNow; return !s ? '' : s.open && s.period ? PERIOD_SHORT[s.period] : 'Closed'; }
     setFloor(): boolean { return false; }
     roomKey(): string { return `#dining:${this.venue.id}`; }
     where(): string { return ''; }
-    chipSub(): string { return [this.venue.style === 'ayce' ? 'All-you-care-to-eat' : 'Quick service', this.scene.real?.statusNow.label ?? ''].filter(Boolean).join(' · '); }
+    chipSub(): string { return [this.venue.style === 'ayce' ? 'All-you-care-to-eat' : 'Quick service', this.floorLabel()].filter(Boolean).join(' · '); }
     describe(): Record<string, unknown> {
       const r = this.scene.real;
       return {
