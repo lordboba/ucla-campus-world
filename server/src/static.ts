@@ -160,7 +160,10 @@ export function serveStatic(root: string, req: IncomingMessage, res: ServerRespo
   res.writeHead(200, headers);
   if (req.method === 'HEAD') return void res.end();
   if (cached) return void res.end(cached);
-  const stream = createReadStream(file);
+  // Never send more than the size we announced: if the file is replaced by a longer one while it is
+  // being read, an unbounded stream writes past content-length and corrupts the keep-alive connection.
+  if (st.size === 0) return void res.end();
+  const stream = createReadStream(file, { start: 0, end: st.size - 1 });
   stream.on('error', () => res.destroy());
   if (!gzip) return void stream.pipe(res);
   // First request for this version of the file: stream it as before and keep the compressed bytes.
