@@ -63,12 +63,12 @@ for i, fr, L in mk.edge_frames(inner):
     if east:   # leave the middle bay for the entrance
         mid = L / 2
         cs = [c for c in cs if abs(c - mid) > 3.4]
-    mk.punched('marble_rose', WIN, win_w=0.85, centers=cs, glass='glass_dark', recess=0.18)(B, fr, 0.0, L, z0, SOFFIT)
+    mk.punched('marble_rose', WIN, win_w=0.85, centers=cs, glass='glass_curtain', recess=0.18)(B, fr, 0.0, L, z0, SOFFIT)
     b._note_frame(fr)
     if east:
         mid = L / 2
         # travertine-framed glazed entrance: frame, lintel with the name band left blank, glass
-        fbox(B, fr, mid - 3.2, mid + 3.2, 0.0, 5.0, 0.35, 0.0, 'travertine')
+        fbox(B, fr, mid - 3.2, mid + 3.2, 0.0, 5.0, 0.35, 0.0, 'marble')
         shape(B, fr, rect_pts(mid - 2.7, mid + 2.7, 0.0, 3.6), w0=0.36, mat='glass_curtain')
         fbox(B, fr, mid - 2.7, mid + 2.7, 2.6, 2.75, 0.45, 0.36, 'alum')
         for uu in (mid - 0.9, mid + 0.9):
@@ -76,7 +76,7 @@ for i, fr, L in mk.edge_frames(inner):
 b.flat_roof(inner, SOFFIT - 0.01)   # hidden ceiling plane; keeps the roof checks happy
 
 # ---------------------------------------------------------------- roof slab, fascia, coffered soffit
-prism(B, MAIN, ROOF - 1.4, ROOF, 'travertine', top=False)
+prism(B, MAIN, ROOF - 1.4, ROOF, 'marble', top=False)
 b.flat_roof(MAIN, ROOF)
 P = geom.ccw(MAIN)
 for i in range(len(P)):
@@ -89,13 +89,13 @@ for i, fr, Lo in mk.edge_frames(MAIN):
     us = [1.0 + k * (Lo - 2.0) / nb for k in range(nb + 1)]
     for k, uu in enumerate(us):
         # piers: square travertine shafts from the ground to the soffit
-        fbox(B, fr, uu - 0.65, uu + 0.65, z0, ROOF - 1.4, -0.25, -1.75, 'travertine')
+        fbox(B, fr, uu - 0.65, uu + 0.65, z0, ROOF - 1.4, -0.25, -1.75, 'marble')
         # coffer beams at each pier and mid-bay
         for ub in ([uu] + ([(uu + us[k + 1]) / 2] if k < nb else [])):
             if 0.8 < ub < Lo - 0.8:
-                fbox(B, fr, ub - 0.2, ub + 0.2, ROOF - 2.1, ROOF - 1.4, -0.3, -INSET, 'travertine')
+                fbox(B, fr, ub - 0.2, ub + 0.2, ROOF - 2.1, ROOF - 1.4, -0.3, -INSET, 'marble')
     # edge beam inside the fascia
-    fbox(B, fr, 0.3, Lo - 0.3, ROOF - 2.1, ROOF - 1.4, -0.3, -0.75, 'travertine')
+    fbox(B, fr, 0.3, Lo - 0.3, ROOF - 2.1, ROOF - 1.4, -0.3, -0.75, 'marble')
 
 # low rooftop units (lidar 16.8-18.1 m)
 for (x0, x1, y0, y1) in ((12.4, 16.4, -671.0, -664.5), (11.4, 16.9, -674.5, -671.0), (12.9, 20.4, -639.0, -634.5),
