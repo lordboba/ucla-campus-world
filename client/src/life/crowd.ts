@@ -27,7 +27,7 @@ export type Activity = typeof ACTIVITIES[number];
 
 /** Props drawn by the view (index = prop id). */
 export const PROPS = ['none', 'box', 'laundry', 'case', 'portfolio', 'skateboard', 'scooter', 'coffee', 'cart', 'flyers', 'takeout',
-  'camera', 'book', 'ball', 'clipboard'] as const;
+  'camera', 'book', 'ball', 'clipboard', 'table', 'rcplane'] as const;
 export type Prop = typeof PROPS[number];
 const P = Object.fromEntries(PROPS.map((p, i) => [p, i])) as Record<Prop, number>;
 
@@ -470,7 +470,7 @@ export class LifeCrowd {
       case 'stop': return { role: hill ? 'resident' : 'student', activity: 'waitBus', prop: r < 0.2 ? P.coffee : 0, sit: 0 };
       case 'plaza': return isLateNight(hour) ? { role: 'resident', activity: 'studyGroup', prop: P.book, sit: 1 } : { role: hill ? 'resident' : 'student', activity: 'hangout', prop: r < 0.2 ? P.coffee : 0, sit: 0 };
       case 'court': return { role: 'athlete', activity: 'play', prop: k === 0 ? P.ball : 0, sit: 0 };
-      case 'tabling': return { role: 'tabler', activity: 'tabling', prop: P.flyers, sit: 0 };
+      case 'tabling': return { role: 'tabler', activity: 'tabling', prop: k === 0 ? P.table : P.flyers, sit: 0 };
       case 'music': return { role: 'musician', activity: 'instrument', prop: P.case, sit: 0 };
       case 'dance': return { role: 'dancer', activity: 'dance', prop: 0, sit: 0 };
       case 'film': return { role: 'film', activity: 'film', prop: k === 0 ? P.camera : k === 1 ? P.clipboard : 0, sit: 0 };
