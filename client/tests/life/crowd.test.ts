@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LIFE_BUDGETS, LifeCrowd, sampleAt, pathFromPoints, tourS, ACTIVITIES, ROLES, type CrowdClock, type Npc } from '../../src/life/crowd.ts';
 import { laTime, termPhase } from '../../src/life/schedule.ts';
+import { DRAKE_TRACK } from '../../src/world/tracks.ts';
 import { laMs, uclaPlaces, uclaWalk } from './_data.ts';
 
 const clockAt = (ms: number, rain = 0): CrowdClock => { const t = laTime(ms); return { t: ms / 1000, hour: t.hour, weekday: t.weekday, phase: termPhase(t.year, t.month, t.day), rain }; };
@@ -169,6 +170,18 @@ describe('review fixes', () => {
   it('joggers stay on the track oval (outside footprints) and walkers to class talk about their building', () => {
     const c = fresh(); run(c, laMs(2026, 12, 2, 17.5), -400, -107, 3);
     for (const n of c.live.filter((q) => q.activity === 'jog')) expect(Math.hypot(n.x + 400, n.z + 107)).toBeLessThan(90);
+    // ... on the outer lanes of the MODELLED track (world/tracks.ts DRAKE_TRACK), wherever they are on the lap
+    let jog = 0;
+    for (let k = 0; k < 8; k++) {
+      const j = fresh(); run(j, laMs(2026, 12, 2, 17 + k * 0.4), -400, -107, 3);
+      for (const n of j.live.filter((q) => q.activity === 'jog')) {
+        jog++;
+        const r = Math.hypot(n.x - DRAKE_TRACK.cx, n.z - Math.min(DRAKE_TRACK.zSouth, Math.max(DRAKE_TRACK.zNorth, n.z)));
+        expect(r, `${n.x.toFixed(1)}, ${n.z.toFixed(1)}`).toBeGreaterThan(DRAKE_TRACK.outer - 4 * DRAKE_TRACK.lane);
+        expect(r).toBeLessThan(DRAKE_TRACK.outer - 0.3);
+      }
+    }
+    expect(jog).toBeGreaterThan(0);
     const d = fresh(); run(d, laMs(2026, 12, 2, 9.92), 93, 235, 6);
     const eng = d.live.filter((n) => (n.activity === 'toClass' || n.activity === 'fromClass') && n.area === 'engineering').length;
     expect(eng).toBeGreaterThan(0);

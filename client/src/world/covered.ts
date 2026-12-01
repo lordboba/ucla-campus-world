@@ -85,14 +85,12 @@ export function ringRects(ring: ReadonlyArray<XZ>, max = FLOOR_RECTS): CoveredRe
   for (let k = 0; k + 1 < zs.length; k++) {
     const z0 = zs[k], z1 = zs[k + 1];
     let x0 = Infinity, x1 = -Infinity;
-    // the polygon's extent in x over the slab: every edge crossing it, clipped to it
+    // the polygon's extent in x over the slab: every edge that runs through it (not one that only touches its
+    // top or bottom line), clipped to it
     for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
       const a = ring[j], b = ring[i];
-      if (Math.max(a[1], b[1]) < z0 || Math.min(a[1], b[1]) > z1) continue;
-      for (const z of [Math.max(z0, Math.min(a[1], b[1])), Math.min(z1, Math.max(a[1], b[1]))]) {
-        const x = a[1] === b[1] ? NaN : a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
-        for (const v of Number.isNaN(x) ? [a[0], b[0]] : [x]) { x0 = Math.min(x0, v); x1 = Math.max(x1, v); }
-      }
+      if (Math.max(a[1], b[1]) <= z0 || Math.min(a[1], b[1]) >= z1) continue;
+      for (const z of [z0, z1]) { const x = a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0]); x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
     }
     if (x1 > x0 && z1 > z0) rects.push([x0, x1, z0, z1]);
   }
