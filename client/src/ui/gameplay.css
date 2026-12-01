@@ -98,6 +98,10 @@
 /* touch only: the one Activities button under the Menu button (game/index.ts) */
 .gp-touch-activities { pointer-events: auto; background: var(--panel); color: var(--gold); border: 1px solid rgba(255,209,0,0.55); border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 700; }
 .gp-touch-activities.hidden { display: none; }
+/* indoors the interior chip (top centre) names building / floor / space in full: the location line stays ONE line
+   (ellipsis) and ends before the chip instead of wrapping under it */
+#ui:has(.int-chip:not(.hidden)) .hud-info { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; box-sizing: border-box; }
+@media (min-width: 701px) { #ui:has(.int-chip:not(.hidden)) .hud-left { max-width: calc(50vw - min(22vw, 260px) - 20px); } }
 /* quest toasts ("… dropped. Undo") stay behind an open menu instead of drawing over it */
 #ui:has(#menu:not(.hidden)) .qs-toasts { z-index: 4; }
 .gp-menu-status { font-size: 12px; opacity: 0.75; }

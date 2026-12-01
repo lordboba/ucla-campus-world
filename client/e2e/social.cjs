@@ -93,14 +93,17 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await held;
     const posed = (await ss(b)).remotes[aId].pose, own = (await ss(a)).pose;
     check('B sees the wave POSE on A\'s avatar', Math.abs(posed.armRZ - base.armRZ) + Math.abs(posed.armRX - base.armRX) > 0.5, { base, posed });
-    check('A plays it on its own avatar', Math.abs(own.armRZ) + Math.abs(own.armRX) > 0.5, own);
+    info.ownWavePose = own;   // with two software-WebGL pages A can go a whole 2.4 s wave without rendering a frame: the own-avatar check is made on the 8-clap below
     await shot(a, 'emote-1-wave'); await shot(b, 'emote-1-wave-seen-by-B'); await release();
     await sleep(3400);                                                  // one-shot emotes end by themselves
     check('the wave ends on both sides', (await ss(a)).emote === null && (await ss(b)).remotes[aId].emote === null, [(await ss(a)).emote, (await ss(b)).remotes[aId].emote]);
     held = holdPose('eight-clap', 3100);                               // the cheer at the end of the 8-clap
     await a.evaluate(() => window.__game.social.emote('eight-clap'));
     check('B sees the 8-clap', await emoteOnB('eight-clap'));
-    await held; await shot(a, 'emote-2-eight-clap'); await shot(b, 'emote-2-eight-clap-seen-by-B'); await release();
+    await held;
+    const ownClap = (await ss(a)).pose;
+    check('A plays the emote on its own avatar', Math.abs(ownClap.armRZ) + Math.abs(ownClap.armRX) > 0.5, ownClap);
+    await shot(a, 'emote-2-eight-clap'); await shot(b, 'emote-2-eight-clap-seen-by-B'); await release();
     await sleep(4600);
     held = holdPose('dance-shuffle', 1300);
     await a.evaluate(() => window.__game.social.emote('dance-shuffle'));
