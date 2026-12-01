@@ -921,7 +921,7 @@ class House:
         for s in (-1, 1):
             geom.beam(self.B, fr.P(L / 2 + s * L * 0.3, eave + 0.2, 0.025), fr.P(L / 2 + s * 0.1, eave + (apex - eave) * 0.6, 0.025), 0.16, 0.05, m)
 
-    def letter_board(self, i, u, v, size=0.5, text=None, board=(0.14, 0.12, 0.10), color='white', pad=0.18, proud=0.06):
+    def letter_board(self, i, u, v, size=0.5, text=None, board=(0.14, 0.12, 0.10), color='white', pad=0.18, proud=0.06, out=0.0):
         """Creates: the chapter's Greek letters as plain raised block capitals on a board fixed to
         edge i, centred at (u, v). Only for chapters identified from OSM / a published address."""
         text = text or self.letters
@@ -930,8 +930,9 @@ class House:
         fr = self.edge(i)
         W = text_width(text, size)
         bm = paint(board, name='hk_board_' + _hex(board)) if board else None
+        proud += out
         if bm:
-            fbox(self.B, fr, u - W / 2 - pad, u + W / 2 + pad, v - size / 2 - pad, v + size / 2 + pad, proud, 0.0, bm)
+            fbox(self.B, fr, u - W / 2 - pad, u + W / 2 + pad, v - size / 2 - pad, v + size / 2 + pad, proud, out, bm)
         lm = {'white': 'hk_letter_white', 'gold': 'hk_letter_gold', 'blue': 'hk_letter_blue'}.get(color, color)
         x = u - W / 2
         sw = size * 0.13
@@ -1249,7 +1250,7 @@ class House:
                 continue
             self._build_wall(e['i'])
         tris = lambda acc: sum(len(f) - 2 for f in acc.F)
-        self.b.warn('(info) housekit %s: base %.2f, floor0 %.2f, storeys %d, eave %.2f, ridge %.2f (OSM height %.1f); building %d tris, grounds %d tris'
+        self.b.warn(('(info) housekit %s: front edge #' + str(self.front) + ', base %.2f, floor0 %.2f, storeys %d, eave %.2f, ridge %.2f (OSM height %.1f); building %d tris, grounds %d tris')
               % (self.b.slug, self.base, self.floor0, self.storeys, self.eave, self.ridge_top(), self.b.osm.get('height', 0),
                  tris(self.B), tris(self.G)))
         if self.extra_notes:
