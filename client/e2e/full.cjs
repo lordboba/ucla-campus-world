@@ -23,6 +23,10 @@ const BOELTER = 'relation/6287582';
     const ctx = await browser.newContext(ctxOpts);
     const page = await ctx.newPage();
     watch(page, name);
+    // Headless Chromium + pointer lock = a synthetic mouse-move storm: a BLANK page drops from 60 to ~3 rAF/s and
+    // the renderer grows by GBs until the OOM killer takes the page ("Target crashed" in the bus section, long
+    // after the menu's close button re-locked the mouse). Not a game bug - no lock in automated runs.
+    await page.addInitScript(() => { HTMLCanvasElement.prototype.requestPointerLock = function () { return Promise.resolve(); }; });
     await page.goto(BASE + '/' + q);
     await page.evaluate(() => window.__game.ready);
     await page.evaluate(([n, c]) => window.__game.start(n, c), [name, color]);

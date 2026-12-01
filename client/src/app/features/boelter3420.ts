@@ -24,7 +24,9 @@ export const BOELTER_3420 = {
   factIds: ['boelter-3420-first-internet-message', 'boelter-3420-kleinrock-heritage-site'],
 } as const;
 
-const RECONSTRUCTION_NOTE = 'The lab is an original reconstruction made for this game (period furniture, an Interface Message Processor cabinet, a teletype) — not a survey of the real room. The facts above are verified against their sources.';
+const ROOM_NOTE = 'The lab is an original reconstruction made for this game (period furniture, an Interface Message Processor cabinet, a teletype) — not a survey of the real room.';
+// on the info cards, which list the verified facts above the note
+const RECONSTRUCTION_NOTE = `${ROOM_NOTE} The facts above are verified against their sources.`;
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game, campus, interiors, gameplay } = ctx;
@@ -42,7 +44,7 @@ export async function register(ctx: AppContext): Promise<void> {
   interiors.addSpecialRoom(building.id, {
     key: BOELTER_3420.key, floor: BOELTER_3420.floor, label: BOELTER_3420.room, sub: 'Birthplace of the Internet',
     title: 'Boelter Hall 3420 — Birthplace of the Internet', subtitle: 'Floor 3 · landmark room · the 1969 ARPANET lab',
-    notes: [RECONSTRUCTION_NOTE],
+    notes: [ROOM_NOTE], // room info (P): no fact list there
     create: (info) => {
       const first = facts.find((f) => f.id === BOELTER_3420.factIds[0]);
       active = new Boelter3420Scene(info, game.interactions, { quality: ctx.quality, plaqueText: first?.text, stampCollected: stamped });
