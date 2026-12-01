@@ -55,6 +55,12 @@ export const FACTS_CSS = `
   .fx-card-place { margin-top: 5px; }
   .fx-hud-btn b { display: none; }
 }
+/* Short, wide touch screens have a joystick on the left and action buttons on the right.
+   Keep the card between them and let longer facts scroll to their source link. */
+@media (min-width: 701px) and (max-height: 460px) and (orientation: landscape) {
+  .touch-ui .fx-card-layer { left: 158px; right: auto; top: auto; bottom: 8px; width: min(350px, calc(100vw - 494px)); }
+  .touch-ui .fx-card { max-height: min(184px, 45vh); overflow-y: auto; }
+}
 
 /* ---------- HUD button ---------- */
 .fx-hud-btn { background: var(--fx-panel); color: var(--fx-txt); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 8px; padding: 4px 9px; font-size: 12px; cursor: pointer; font-family: inherit; }

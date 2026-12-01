@@ -234,6 +234,7 @@ export class AmbientLife {
 
   /** Game-day crowd + pennants in stadium stands (null clears). Call from the stadium quest hooks. */
   setGameDay(day: GameDay | null): void { this.gameDay.set(day); }
+  setCrowdClap(x: number, z: number, strength: number): void { this.gameDay.setClap(x, z, strength); }
 
   dispose(): void {
     if (this.disposed) return;

@@ -43,6 +43,8 @@ export interface GameEvents extends QuestBusEvents {
   'zone:loaded': { zone: Zone; fixture: boolean };
   /** The active scene changed (exterior <-> interior, or zone switch). */
   'scene:changed': { id: string; previous: string | null };
+  /** A local teleport completed, including a map jump within the current scene. */
+  'player:teleport': Record<string, never>;
   /** The interactable in reach changed (null = nothing in reach). */
   'interact:focus': { target: Interactable | null };
   /** Player pressed E (or tapped the prompt) while an interactable was focused. */
@@ -61,6 +63,8 @@ export interface GameEvents extends QuestBusEvents {
   'net:error': { message: string };
   /** A social frame from the server (emote / ping / appearance / sit / state / denied); app/features/social.ts consumes it. */
   'net:social': { msg: S2CSocial };
+  /** The local avatar started the UCLA Eight Clap. startMs uses the synchronized server clock. */
+  'social:eight-clap': { startMs: number };
   /** A minigame leaderboard frame from the server (mini:submitted / mini:top / mini:ghost); app/features/minigames.ts consumes it. */
   'net:mini': { msg: S2CMini };
   /** Server weather report (all zones), on join and whenever it changes. Also stored in AppContext.weather. */
