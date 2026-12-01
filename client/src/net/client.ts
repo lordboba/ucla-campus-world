@@ -154,6 +154,9 @@ export class NetClient {
   /** "I am in the target classroom" (Class Rush). */
   claim(classroomId: string): boolean { return this.send({ t: 'claim', classroomId }); }
 
+  /** Send our state right now, bypassing the send rate and the duplicate filter (bus rides: see bus/travel.ts). */
+  flush(): void { this.sendAcc = 1; this.lastSent = ''; this.update(0); }
+
   /** Call every frame; sends our state at SEND_HZ (and at 1 Hz while nothing changes). */
   update(dt: number): void {
     if (!this.online) return;
