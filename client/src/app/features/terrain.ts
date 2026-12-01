@@ -8,7 +8,10 @@
 // bridges — are walked on), and keeps the scene in step with what features put into the ZoneWorld:
 // replacedBuildings (their generic extrusion is hidden) and solids (added to the scene's collision grid).
 import type { ZoneId } from '../../../../shared/types.ts';
+import { exitSpot } from '../../interior/doorKeys.ts';
 import { canClimb } from '../../player/controller.ts';
+import { PLAYER_RADIUS } from '../../player/playerConst.ts';
+import { doorApproach } from '../../world/doorSill.ts';
 import { raycastSampler, type SamplerHit } from '../../world/zoneTerrain.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 
@@ -116,6 +119,8 @@ export function register(ctx: AppContext): void {
      * state: 'loaded' | 'loading' | 'unloaded' | 'failed' | 'off', dist, extrusion, triangles, textureBytes }].
      */
     buildingLandmarkInfo: (zone?: ZoneId) => game.exterior(zone ?? game.state.zone)?.landmarkStreamInfo() ?? [],
+    /** Walk-in landmarks: [{ buildingId, open (false = footprint prism restored), walkable, cells, trapped, rampCellsWalked, seals }] (world/structuralAccess.ts). */
+    structuralAccess: (zone?: ZoneId) => game.exterior(zone ?? game.state.zone)?.structuralAccess ?? [],
     /** Model swaps of the exterior scene since it was built: { loads, unloads, discarded }. */
     landmarkStreamStats: (zone?: ZoneId) => ({ ...(game.exterior(zone ?? game.state.zone)?.streamStats ?? { loads: 0, unloads: 0, discarded: 0 }) }),
     /** Ground a building stands on (its floor, door sills and model origin). */
@@ -131,6 +136,27 @@ export function register(ctx: AppContext): void {
       const sx = d.frame.x + d.frame.nx * 1.2, sz = d.frame.z + d.frame.nz * 1.2;
       return { buildingId: d.building.id, entranceIndex: d.entranceIndex, x: d.frame.x, z: d.frame.z, y: d.y, standX: sx, standZ: sz, standY: ctx.world().groundAt(sx, sz, Infinity), enterable: d.enterable };
     }),
+    /**
+     * Where somebody walking up to each door stands (world/doorSill.ts doorApproach) against where leaving by that
+     * door puts the player (interior/doorKeys.ts exitSpot, highest surface there): one row per door of the enterable
+     * buildings (default: only those a landmark model draws) — { buildingId, name, entranceIndex, approach: { x, z,
+     * y, connected, dist }, exit: { x, z, top, inSolid }, differs (|top - approach.y| > 0.6 m) }.
+     */
+    doorApproachReport: (modelledOnly = true) => {
+      const w = ctx.world(), scene = game.exterior(w.zone.id);
+      if (!scene) return [];
+      const probe = (x: number, z: number, fromY?: number): number => w.groundAt(x, z, fromY);
+      const modelled = scene.modelBuildings();
+      return scene.doors.filter((d) => d.enterable && (!modelledOnly || modelled.has(d.building.id))).map((d) => {
+        const approach = doorApproach(d.building, d.entranceIndex, probe, scene.collider);
+        const e = exitSpot(d.building, d.entranceIndex, scene.collider, (x, z) => w.groundAt(x, z, Infinity)), top = w.groundAt(e.x, e.z, Infinity);
+        return {
+          buildingId: d.building.id, name: d.building.name ?? null, entranceIndex: d.entranceIndex, approach,
+          exit: { x: e.x, z: e.z, top, inSolid: scene.collider.resolveCircle({ x: e.x, z: e.z }, PLAYER_RADIUS, top) },
+          differs: Math.abs(top - approach.y) > 0.6,
+        };
+      });
+    },
     /** Can a player on the ground walk in a straight line from a to b? (climb rule only, no building collision) */
     canWalk: (ax: number, az: number, bx: number, bz: number) => {
       const w = ctx.world(), probe = (x: number, z: number, y?: number): number => w.groundAt(x, z, y);

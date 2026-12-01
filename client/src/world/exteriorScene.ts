@@ -21,6 +21,7 @@ import { addFoundation, buildBuildingMeshes, type BuildingMeshes } from './build
 import { CollisionGrid } from './collision.ts';
 import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from './entranceRules.ts';
 import { addTerrainBuildingSolids } from './solids.ts';
+import { applyStructuralAccess, type StructuralDecision } from './structuralAccess.ts';
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
 import { clearanceLift, disposeModel, edgeDistance, landmarksFor, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
@@ -157,6 +158,8 @@ export class ExteriorScene implements GameScene {
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
   /** collider.polys[from, to): the landmark models' own solids. They carry their building's ref (label sight lines), but are not its footprint prism. */
   modelSolidPolys: readonly [number, number] = [0, 0];
+  /** Per walk-in landmark (Landmark.structural): can it be walked, and the pockets closed in it (world/structuralAccess.ts). */
+  readonly structuralAccess: StructuralDecision[];
   /** Ground each landmark model stands on. */
   private landmarkBase = new Map<Landmark, number>();
   private beacon: THREE.Mesh;
@@ -208,6 +211,8 @@ export class ExteriorScene implements GameScene {
       for (const w of lm.walls ?? []) this.collider.add(w.ring, undefined, g + (w.bottom ?? -60), g + w.top, ref);
     }
     this.modelSolidPolys = [firstModelSolid, this.collider.polys.length];
+    // walk-in models nobody can walk into get their footprint prism back; pockets nobody could leave are closed
+    this.structuralAccess = applyStructuralAccess(this.collider, zone, terrain, this.landmarks);
 
     this.sky = buildSky(this.scene, terrain, { shadows: quality.shadows, shadowMapSize: quality.shadowMapSize });
     this.ground = buildGround(zone, terrain, { groundTextureSize: quality.groundTextureSize, anisotropy: quality.anisotropy, terrainLod: quality.terrainLod });

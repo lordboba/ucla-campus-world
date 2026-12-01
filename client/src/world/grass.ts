@@ -13,6 +13,7 @@
 // match exactly. Carpets fade out with distance into the ground's class colours.
 
 import * as THREE from 'three';
+import { COVERED_GLSL, coveredUniforms } from './covered.ts';
 import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
 import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
 import type { Terrain } from './terrain.ts';
@@ -99,6 +100,7 @@ export class Grass {
     const g = terrain.ground;
     const classes = groundClasses(terrain);
     if (!g || !classes || terrain.flat) return null;
+    const zone = terrain.meta?.zone ?? '';
     const manifest = await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json();
     const surfaces = manifest.surfaces as Record<string, SurfaceSpec> | undefined;
     if (!surfaces?.lawn) return null;
@@ -149,7 +151,7 @@ export class Grass {
       uAlb: { value: lalb }, uHgt: { value: lhgt }, uRepeat: { value: 1 / lawn.repeatM },
       uMean: { value: new THREE.Vector3(...lawn.meanLinearAlbedo) },
     };
-    lu.uCenter.value = grass.addSurface(carpetMaterial(lu, 'lawn', LAWN_GLSL), lawn.shells, false, 0, 'lawn');
+    lu.uCenter.value = grass.addSurface(carpetMaterial(lu, 'lawn', LAWN_GLSL, zone), lawn.shells, false, 0, 'lawn');
 
     // every planting surface in ONE carpet: each pixel samples only the surface it is on, so the
     // shells are drawn once for all of them (a carpet per surface cost a full pass per shell each)
@@ -167,7 +169,7 @@ export class Grass {
         nu[`uAlb${k}`] = { value: a }; nu[`uHgt${k}`] = { value: h };
         nu[`uRep${k}`] = { value: 1 / s.repeatM }; nu[`uMean${k}`] = { value: new THREE.Vector3(...s.meanLinearAlbedo) }; nu[`uFrac${k}`] = { value: s.carpetHeightM / maxH };
       }
-      nu.uCenter.value = grass.addSurface(carpetMaterial(nu, 'planting', natureGlsl(names.map((n) => PLANTING_INDEX[n]))), NATURE_SHELLS, true, 1, 'planting');
+      nu.uCenter.value = grass.addSurface(carpetMaterial(nu, 'planting', natureGlsl(names.map((n) => PLANTING_INDEX[n])), zone), NATURE_SHELLS, true, 1, 'planting');
     }
     return grass;
   }
@@ -292,10 +294,10 @@ function natureGlsl(kinds: number[]): string {
   }`;
 }
 
-function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, body: string): THREE.Material {
+function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, body: string, zone: string): THREE.Material {
   const mat = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
+    Object.assign(sh.uniforms, uniforms, coveredUniforms(zone));
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float aLayer; attribute vec3 aShade;
@@ -307,6 +309,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         ${CLASS_GLSL}
+        ${COVERED_GLSL}
         uniform sampler2D uPlant; uniform vec4 uRect; uniform vec2 uRectSize;
         uniform vec2 uCenter; uniform float uRadius; uniform vec3 uTint; uniform vec3 uShadowRatio;
         varying vec2 vXZ; varying float vLayer; varying vec3 vShade;
@@ -315,7 +318,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
         ${body}`)
       .replace('#include <map_fragment>', `
         vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
-        if ( onStairs( guv ) ) discard;
+        if ( onStairs( guv ) || coveredGround( vXZ ) ) discard;   // (nothing grows on a street under a lid: world/covered.ts)
         vec3 d = classDist( guv ), m = classMask( d );
         float inside, h; vec3 col;
         surface( guv, d, m, inside, h, col );

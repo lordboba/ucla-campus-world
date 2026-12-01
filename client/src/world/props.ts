@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Building, BusStop, Polyline, XZ, Zone } from '../../../shared/types.ts';
 import { closestTOnSegment, hashString, mulberry32, pointInRing, ringSignedArea } from '../core/math.ts';
 import type { CollisionGrid } from './collision.ts';
+import { coveredGroundAt } from './covered.ts';
 import type { Terrain } from './terrain.ts';
 import { entranceFrame, type EntranceFrame } from './entrances.ts';
 import { GeomBuilder } from './geomBuilder.ts';
@@ -12,7 +13,7 @@ import { busSignTexture } from './textures.ts';
 // ---------------------------------------------------------------- trees
 /** Mapped trees plus deterministic scatter inside forest (dense) and grass (sparse) areas. */
 export function collectTreePositions(zone: Zone, solids: CollisionGrid, maxTrees = 2500): XZ[] {
-  const out: XZ[] = zone.trees.filter((t) => solids.polyAt(t[0], t[1]) < 0);
+  const out: XZ[] = zone.trees.filter((t) => solids.polyAt(t[0], t[1]) < 0 && !coveredGroundAt(zone.id, t[0], t[1]));
   const rnd = mulberry32(hashString(zone.id) ^ 0x51ed);
   for (const a of zone.areas) {
     if (a.kind !== 'forest' && a.kind !== 'grass') continue;
@@ -24,7 +25,7 @@ export function collectTreePositions(zone: Zone, solids: CollisionGrid, maxTrees
     for (const p of a.ring) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); }
     for (let tries = want * 6; tries > 0 && want > 0 && out.length < maxTrees; tries--) {
       const x = minX + rnd() * (maxX - minX), z = minZ + rnd() * (maxZ - minZ);
-      if (!pointInRing(x, z, a.ring) || solids.polyAt(x, z) >= 0) continue;
+      if (!pointInRing(x, z, a.ring) || solids.polyAt(x, z) >= 0 || coveredGroundAt(zone.id, x, z)) continue;
       out.push([x, z]); want--;
     }
   }
