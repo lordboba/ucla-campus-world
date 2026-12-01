@@ -1,0 +1,16 @@
+{
+ "chapter": "Triangle",
+ "letters": "Triangle (no Greek letters; triangle emblem)",
+ "osm": "way/231035202",
+ "address": "519 Landfair Avenue",
+ "facts": [
+  {
+   "text": "OSM way/231035202: addr 519 Landfair Avenue, start_date=1949, website trianglebruins.com",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

@@ -1,0 +1,16 @@
+{
+ "chapter": "Gamma Phi Beta",
+ "letters": "ΓΦΒ",
+ "osm": "relation/6277700",
+ "address": "616 [Hilgard Avenue] (OSM housenumber only)",
+ "facts": [
+  {
+   "text": "OSM relation/6277700: addr:housenumber=616, start_date=1929",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

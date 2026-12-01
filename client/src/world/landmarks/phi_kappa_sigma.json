@@ -1,0 +1,13 @@
+{
+  "slug": "phi_kappa_sigma",
+  "name": "Phi Kappa Sigma Fraternity",
+  "zone": "ucla",
+  "buildingId": "way/230058822",
+  "url": "models/phi_kappa_sigma.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": -501.7, "x1": -499.35, "z0": 418.26, "z1": 420.57, "axis": "z", "a0": 418.9, "a1": 419.93, "h0": 0.0, "h1": 0.0},
+    {"x0": -505.16, "x1": -500.3, "z0": 419.29, "z1": 424.35, "axis": "z", "a0": 419.93, "a1": 423.7, "h0": 0.0, "h1": -2.619}
+  ],
+  "stats": {"triangles": 1904, "glb_mb": 0.3}
+}

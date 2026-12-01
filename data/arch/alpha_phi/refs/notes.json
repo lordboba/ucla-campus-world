@@ -1,0 +1,20 @@
+{
+ "chapter": "Alpha Phi",
+ "letters": "ΑΦ",
+ "osm": "way/422245580",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/422245580: start_date=1929",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1960 Alpha Phi page has a garbled address fragment ('come home at 71...'), unreadable.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 326: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=326"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

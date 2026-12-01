@@ -1,0 +1,16 @@
+{
+ "chapter": "Delta Gamma",
+ "letters": "ΔΓ",
+ "osm": "way/422245481",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/422245481: start_date=1929",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

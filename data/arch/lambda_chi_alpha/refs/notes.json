@@ -1,0 +1,35 @@
+{
+ "chapter": "Lambda Chi Alpha",
+ "letters": "ΛΧΑ",
+ "osm": "way/230058820",
+ "address": "10918 Strathmore Drive",
+ "facts": [
+  {
+   "text": "OSM way/230058820: addr 10918 Strathmore Drive, start_date=1950",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "1950 yearbook: 'With the completion of this modern chapter house, a dream becomes a reality for Lambda Chi. The new house features separate studying, sleeping, and dressing quarters.'",
+   "source": "Southern Campus 1950 (UCLA yearbook), PDF page 355: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=355"
+  },
+  {
+   "text": "1938: Lambda Chi shared a duplex with Theta Chi ('Theta Chi who live in the upper half of the duplex').",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 376: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=376"
+  }
+ ],
+ "photos": [
+  {
+   "file": "data/raw/arch/lambda_chi_alpha/southern_campus_1950_p355_rendering.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1950univ).pdf?page=355",
+   "licence": "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)",
+   "author": "Associated Students of UCLA (Southern Campus yearbook)",
+   "date": "1949/1950",
+   "shows": "Architectural RENDERING (watercolour-style drawing), not a photo, of the new 1950 house seen from a front corner. International-Style modern box, 2 storeys, flat roof with thin coping; long horizontal ribbon of identical square/vertical windows on the upper floor (some with angled awning sashes open) under the roof edge; a deep projecting horizontal balcony/sunshade band across the facade between floors and another at ground level; ground floor recessed with large glazing; a separate lower wing at left; entry at right with the letters ΛΧΑ on the wall near the door; planter boxes and paved forecourt, people on the lawn.",
+   "match": "Printed on the Lambda Chi Alpha page with caption about the new chapter house; date matches OSM start_date 1950.",
+   "confidence": "high"
+  }
+ ],
+ "description": "1950 modernist chapter house: flat-roofed 2-storey box with ribbon windows, cantilevered horizontal balcony/sunshade bands, recessed glazed ground floor, letters ΛΧΑ mounted on the wall by the entrance (from the 1950 rendering; built result may differ).",
+ "grade": "A",
+ "grade_basis": "1950 architect's rendering of the then-new house (a design drawing, not a photo)"
+}

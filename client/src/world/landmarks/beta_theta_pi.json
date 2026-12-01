@@ -1,0 +1,13 @@
+{
+  "slug": "beta_theta_pi",
+  "name": "Beta Theta Pi",
+  "zone": "ucla",
+  "buildingId": "way/185084339",
+  "url": "models/beta_theta_pi.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": -489.78, "x1": -488.07, "z0": 264.3, "z1": 266.56, "axis": "x", "a0": -489.5, "a1": -488.35, "h0": 1.09, "h1": 1.09},
+    {"x0": -488.63, "x1": -487.15, "z0": 264.04, "z1": 266.22, "axis": "x", "a0": -488.35, "a1": -487.42, "h0": 1.09, "h1": 0.641}
+  ],
+  "stats": {"triangles": 2496, "glb_mb": 0.34}
+}

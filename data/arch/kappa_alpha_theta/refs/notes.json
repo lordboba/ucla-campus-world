@@ -1,0 +1,24 @@
+{
+ "chapter": "Kappa Alpha Theta",
+ "letters": "ΚΑΘ",
+ "osm": "way/422245573",
+ "address": "736 Hilgard Avenue",
+ "facts": [
+  {
+   "text": "OSM way/422245573: start_date=1930",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Architect of record: (Francis) Pierpont Davis - 'the Kappa Alpha Theta House on UCLA's historic sorority row' (UCLA Magazine, 'Walking Westwood').",
+   "source": "https://newsroom.ucla.edu/magazine/walking-westwood-national-register-historic-places"
+  },
+  {
+   "text": "'736 Hilgard was ablaze with Christmas spirit as the Thetas held an Xmas Open House' (1956); '736 Hilgard Avenue was the home of...' (1960).",
+   "source": "Southern Campus 1956 (UCLA yearbook), PDF page 389: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1956univ).pdf?page=389"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

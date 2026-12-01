@@ -10,6 +10,13 @@
   "sorority": 11
  },
  "unidentified": [],
+ "grades": {
+  "A": 3,
+  "B": 9,
+  "C": 20
+ },
+ "placement": "Each GLB is authored in world coordinates (Blender X = game x, Blender Y = -game z, Z = up) with z = 0 at the game's terrain base for its buildingId (client/public/world/ucla.terrain.json bases); the game places it at that base, so no offset is needed.",
+ "not_included": "1950/1960 yearbooks also give addresses for chapters with no OSM-tagged building in the zone (Phi Mu 646 Hilgard, Alpha Omicron Pi 894 Hilgard, Phi Sigma Sigma 972 Hilgard, Kappa Sigma \"upper Strathmore\", Sigma Alpha Mu on Gayley, Zeta Psi on Hilgard). No building in the game data carries those addresses, and the addresses are 60+ years old, so no building was assigned to them (see data/arch/greek_row/research_summary.md).",
  "houses": [
   {
    "slug": "sigma_chi",
@@ -44,8 +51,27 @@
     ],
     "area_m2": 674
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 2,
+    "notes": "data/arch/sigma_chi/refs/notes.json",
+    "shows": [
+     "B/W street view of the new (1959) Sigma Chi house from below, across a street with 1950s cars. Mid-century modern, flat roofs with thin projecting eaves/fascia; long horizontal composition of 2 storeys stepped along a hillside. Upper storey: continuous ribbon of windows under a thin flat roof, with a projecting solid (stucco/panel) balcony band in front; lower storey recessed behind a light solid parapet band with full-height glazing. Building sits on a tall sloping landscaped bank / retaining wall above the street; a straight concrete exterior stair with solid side walls climbs diagonally from the sidewalk to the entry level. At far left a taller light rectangular block (stair tower?) with a narrow vertical window strip. Thin trees (eucalyptus/birch-like) in front. No Greek letters legible."
+    ]
+   },
+   "grade": "A",
+   "model": {
+    "spec": "tools/blender/buildings/sigma_chi.py",
+    "glb": "client/public/models/sigma_chi.glb",
+    "manifest": "client/src/world/landmarks/sigma_chi.json",
+    "triangles": 1536,
+    "glb_mb": 0.103,
+    "solids": 1,
+    "ramps": 2
+   }
   },
   {
    "slug": "alpha_tau_omega",
@@ -53,8 +79,8 @@
    "letters": "ΑΤΩ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "CONFLICT: Wikidata Q123456224 gives 613 Gayley Avenue, but OSM gives 613 Gayley to Phi Kappa Psi (way/230058821)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/231967283",
    "in_game_zone": true,
    "identification": "OSM name tag",
@@ -80,8 +106,23 @@
     ],
     "area_m2": 480
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/alpha_tau_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/alpha_tau_omega.py",
+    "glb": "client/public/models/alpha_tau_omega.glb",
+    "manifest": "client/src/world/landmarks/alpha_tau_omega.json",
+    "triangles": 2204,
+    "glb_mb": 0.13,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "theta_delta_chi",
@@ -89,8 +130,8 @@
    "letters": "ΘΔΧ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "547 Gayley Avenue (1950 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/231967244",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=fraternity",
@@ -117,8 +158,23 @@
     ],
     "area_m2": 486
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/theta_delta_chi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/theta_delta_chi.py",
+    "glb": "client/public/models/theta_delta_chi.glb",
+    "manifest": "client/src/world/landmarks/theta_delta_chi.json",
+    "triangles": 2304,
+    "glb_mb": 0.129,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "phi_delta_theta",
@@ -154,8 +210,23 @@
     ],
     "area_m2": 434
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/phi_delta_theta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/phi_delta_theta.py",
+    "glb": "client/public/models/phi_delta_theta.glb",
+    "manifest": "client/src/world/landmarks/phi_delta_theta.json",
+    "triangles": 1968,
+    "glb_mb": 0.123,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "beta_theta_pi",
@@ -191,8 +262,27 @@
     ],
     "area_m2": 454
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/beta_theta_pi/refs/notes.json",
+    "shows": [
+     "Close B/W view looking up at an upper-floor balcony . Smooth white/light stucco wall; balcony railing of thin wrought iron with large S-scroll/curlicue ornament; above, a further storey with deep openings shaded by dark (wood) shutters or awnings and a row of projecting timber brackets/corbels under a second balcony or eave; tall narrow window with a light frame at left. Strongly Spanish/Mediterranean Revival in character. Only a fragment of the facade; roof not visible."
+    ]
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/beta_theta_pi.py",
+    "glb": "client/public/models/beta_theta_pi.glb",
+    "manifest": "client/src/world/landmarks/beta_theta_pi.json",
+    "triangles": 2496,
+    "glb_mb": 0.138,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "sigma_phi_epsilon",
@@ -228,8 +318,23 @@
     ],
     "area_m2": 469
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/sigma_phi_epsilon/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/sigma_phi_epsilon.py",
+    "glb": "client/public/models/sigma_phi_epsilon.glb",
+    "manifest": "client/src/world/landmarks/sigma_phi_epsilon.json",
+    "triangles": 1422,
+    "glb_mb": 0.113,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "sigma_nu",
@@ -264,8 +369,23 @@
     ],
     "area_m2": 576
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 4,
+    "notes": "data/arch/sigma_nu/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/sigma_nu.py",
+    "glb": "client/public/models/sigma_nu.glb",
+    "manifest": "client/src/world/landmarks/sigma_nu.json",
+    "triangles": 3630,
+    "glb_mb": 0.166,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "alpha_gamma_omega",
@@ -300,8 +420,23 @@
     ],
     "area_m2": 362
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_gamma_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/alpha_gamma_omega.py",
+    "glb": "client/public/models/alpha_gamma_omega.glb",
+    "manifest": "client/src/world/landmarks/alpha_gamma_omega.json",
+    "triangles": 1710,
+    "glb_mb": 0.131,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "triangle",
@@ -339,8 +474,23 @@
     ],
     "area_m2": 348
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/triangle/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/triangle.py",
+    "glb": "client/public/models/triangle.glb",
+    "manifest": "client/src/world/landmarks/triangle.json",
+    "triangles": 1812,
+    "glb_mb": 0.124,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "lambda_chi_alpha",
@@ -375,8 +525,27 @@
     ],
     "area_m2": 419
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/lambda_chi_alpha/refs/notes.json",
+    "shows": [
+     "Architectural RENDERING (watercolour-style drawing), not a photo, of the new 1950 house seen from a front corner. International-Style modern box, 2 storeys, flat roof with thin coping; long horizontal ribbon of identical square/vertical windows on the upper floor (some with angled awning sashes open) under the roof edge; a deep projecting horizontal balcony/sunshade band across the facade between floors and another at ground level; ground floor recessed with large glazing; a separate lower wing at left; entry at right with the letters ΛΧΑ on the wall near the door; planter boxes and paved forecourt, people on the lawn."
+    ]
+   },
+   "grade": "A",
+   "model": {
+    "spec": "tools/blender/buildings/lambda_chi_alpha.py",
+    "glb": "client/public/models/lambda_chi_alpha.glb",
+    "manifest": "client/src/world/landmarks/lambda_chi_alpha.json",
+    "triangles": 1632,
+    "glb_mb": 0.095,
+    "solids": 2,
+    "ramps": 3
+   }
   },
   {
    "slug": "zeta_beta_tau",
@@ -412,8 +581,23 @@
     ],
     "area_m2": 346
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 5,
+    "notes": "data/arch/zeta_beta_tau/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/zeta_beta_tau.py",
+    "glb": "client/public/models/zeta_beta_tau.glb",
+    "manifest": "client/src/world/landmarks/zeta_beta_tau.json",
+    "triangles": 4753,
+    "glb_mb": 0.167,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "phi_kappa_psi",
@@ -449,8 +633,23 @@
     ],
     "area_m2": 524
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/phi_kappa_psi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/phi_kappa_psi.py",
+    "glb": "client/public/models/phi_kappa_psi.glb",
+    "manifest": "client/src/world/landmarks/phi_kappa_psi.json",
+    "triangles": 2525,
+    "glb_mb": 0.109,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "theta_xi",
@@ -485,8 +684,27 @@
     ],
     "area_m2": 576
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/theta_xi/refs/notes.json",
+    "shows": [
+     "Patio scene (ping-pong) against a rear/courtyard wall: smooth light stucco, two pairs of tall glazed French doors in dark-stained wood frames set in deep reveals, a small multi-pane casement window with wood trim at left, concrete/flagstone patio paving. No roof visible."
+    ]
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/theta_xi.py",
+    "glb": "client/public/models/theta_xi.glb",
+    "manifest": "client/src/world/landmarks/theta_xi.json",
+    "triangles": 1872,
+    "glb_mb": 0.129,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "phi_kappa_sigma",
@@ -522,8 +740,27 @@
     ],
     "area_m2": 366
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/phi_kappa_sigma/refs/notes.json",
+    "shows": [
+     "Front entrance: . Smooth white-painted stucco wall; recessed entrance with a panelled wooden door (horizontal raised panels); a climbing vine/creeper covering the wall above and around the door; low entry landing of concrete edged with a brick soldier course; large potted shrubs either side. Spanish/Monterey-revival domestic character; roof not visible."
+    ]
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/phi_kappa_sigma.py",
+    "glb": "client/public/models/phi_kappa_sigma.glb",
+    "manifest": "client/src/world/landmarks/phi_kappa_sigma.json",
+    "triangles": 1904,
+    "glb_mb": 0.145,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "sigma_pi",
@@ -531,8 +768,8 @@
    "letters": "ΣΠ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "612 Landfair Avenue (1960 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/230372388",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=fraternity",
@@ -558,8 +795,23 @@
     ],
     "area_m2": 580
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/sigma_pi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/sigma_pi.py",
+    "glb": "client/public/models/sigma_pi.glb",
+    "manifest": "client/src/world/landmarks/sigma_pi.json",
+    "triangles": 4132,
+    "glb_mb": 0.181,
+    "solids": 4,
+    "ramps": 2
+   }
   },
   {
    "slug": "delta_sigma_phi",
@@ -567,8 +819,8 @@
    "letters": "ΔΣΦ",
    "type": "fraternity",
    "row": "fraternity row (Gayley Ave / Strathmore Dr / Landfair Ave, west of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "620 Landfair Avenue (1960 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/230372386",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=fraternity",
@@ -594,8 +846,23 @@
     ],
     "area_m2": 454
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/delta_sigma_phi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/delta_sigma_phi.py",
+    "glb": "client/public/models/delta_sigma_phi.glb",
+    "manifest": "client/src/world/landmarks/delta_sigma_phi.json",
+    "triangles": 1646,
+    "glb_mb": 0.127,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "delta_tau_delta",
@@ -630,8 +897,23 @@
     ],
     "area_m2": 399
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/delta_tau_delta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/delta_tau_delta.py",
+    "glb": "client/public/models/delta_tau_delta.glb",
+    "manifest": "client/src/world/landmarks/delta_tau_delta.json",
+    "triangles": 4048,
+    "glb_mb": 0.167,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "sigma_alpha_epsilon",
@@ -666,8 +948,23 @@
     ],
     "area_m2": 408
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/sigma_alpha_epsilon/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/sigma_alpha_epsilon.py",
+    "glb": "client/public/models/sigma_alpha_epsilon.glb",
+    "manifest": "client/src/world/landmarks/sigma_alpha_epsilon.json",
+    "triangles": 4096,
+    "glb_mb": 0.167,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "theta_chi",
@@ -703,8 +1000,23 @@
     ],
     "area_m2": 278
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/theta_chi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/theta_chi.py",
+    "glb": "client/public/models/theta_chi.glb",
+    "manifest": "client/src/world/landmarks/theta_chi.json",
+    "triangles": 4104,
+    "glb_mb": 0.171,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "alpha_epsilon_pi",
@@ -739,8 +1051,27 @@
     ],
     "area_m2": 380
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 3,
+    "notes": "data/arch/alpha_epsilon_pi/refs/notes.json",
+    "shows": [
+     "The Phi Sigma Delta house at 645 Landfair (1950): white-painted (stucco/clapboard-smooth) house on a corner lot behind lawn, clipped hedges and columnar cypress, curving drive. Left: 2-storey block with low-pitched hipped roof, plain chimney stack at far left, letters ΦΣΔ mounted between the ground- and first-floor windows, multi-pane casement/sash windows, flight of steps up to the entrance beside a small palm; right: 1-storey wing with low hipped roof, a curved multi-pane bay window and a shuttered window. A second photo on the page shows a white wall with big ΦΣΔ letters above shuttered windows and an entrance."
+    ]
+   },
+   "grade": "A",
+   "model": {
+    "spec": "tools/blender/buildings/alpha_epsilon_pi.py",
+    "glb": "client/public/models/alpha_epsilon_pi.glb",
+    "manifest": "client/src/world/landmarks/alpha_epsilon_pi.json",
+    "triangles": 3329,
+    "glb_mb": 0.321,
+    "solids": 9,
+    "ramps": 1
+   }
   },
   {
    "slug": "pi_kappa_phi",
@@ -776,8 +1107,23 @@
     ],
     "area_m2": 1195
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/pi_kappa_phi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/pi_kappa_phi.py",
+    "glb": "client/public/models/pi_kappa_phi.glb",
+    "manifest": "client/src/world/landmarks/pi_kappa_phi.json",
+    "triangles": 4319,
+    "glb_mb": 0.154,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "gamma_phi_beta",
@@ -813,8 +1159,23 @@
     ],
     "area_m2": 677
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/gamma_phi_beta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/gamma_phi_beta.py",
+    "glb": "client/public/models/gamma_phi_beta.glb",
+    "manifest": "client/src/world/landmarks/gamma_phi_beta.json",
+    "triangles": 1910,
+    "glb_mb": 0.129,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "alpha_gamma_delta",
@@ -849,8 +1210,23 @@
     ],
     "area_m2": 553
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_gamma_delta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/alpha_gamma_delta.py",
+    "glb": "client/public/models/alpha_gamma_delta.glb",
+    "manifest": "client/src/world/landmarks/alpha_gamma_delta.json",
+    "triangles": 2288,
+    "glb_mb": 0.132,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "alpha_chi_omega",
@@ -885,8 +1261,23 @@
     ],
     "area_m2": 567
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_chi_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/alpha_chi_omega.py",
+    "glb": "client/public/models/alpha_chi_omega.glb",
+    "manifest": "client/src/world/landmarks/alpha_chi_omega.json",
+    "triangles": 1752,
+    "glb_mb": 0.125,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "delta_gamma",
@@ -922,8 +1313,23 @@
     ],
     "area_m2": 514
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 1,
+    "notes": "data/arch/delta_gamma/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/delta_gamma.py",
+    "glb": "client/public/models/delta_gamma.glb",
+    "manifest": "client/src/world/landmarks/delta_gamma.json",
+    "triangles": 2172,
+    "glb_mb": 0.126,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "pi_beta_phi",
@@ -931,8 +1337,8 @@
    "letters": "ΠΒΦ",
    "type": "sorority",
    "row": "sorority row (Hilgard Ave, east of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "700 Hilgard Avenue (1960 yearbook)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/422245342",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=sorority",
@@ -958,8 +1364,27 @@
     ],
     "area_m2": 600
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 1,
+    "photo_licences": [
+     "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)"
+    ],
+    "facts": 2,
+    "notes": "data/arch/pi_beta_phi/refs/notes.json",
+    "shows": [
+     "Thick smooth light stucco wall with a deep plain door reveal (no visible moulding), dark door opening, low step; plain massive Spanish-style wall. Very little of the facade visible."
+    ]
+   },
+   "grade": "B",
+   "model": {
+    "spec": "tools/blender/buildings/pi_beta_phi.py",
+    "glb": "client/public/models/pi_beta_phi.glb",
+    "manifest": "client/src/world/landmarks/pi_beta_phi.json",
+    "triangles": 1916,
+    "glb_mb": 0.123,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "chi_omega",
@@ -967,8 +1392,8 @@
    "letters": "ΧΩ",
    "type": "sorority",
    "row": "sorority row (Hilgard Ave, east of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "708 Hilgard Avenue (1960 yearbook, OCR-read; medium)",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/422245544",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=sorority",
@@ -994,8 +1419,23 @@
     ],
     "area_m2": 578
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/chi_omega/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/chi_omega.py",
+    "glb": "client/public/models/chi_omega.glb",
+    "manifest": "client/src/world/landmarks/chi_omega.json",
+    "triangles": 1806,
+    "glb_mb": 0.128,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "alpha_phi",
@@ -1030,8 +1470,23 @@
     ],
     "area_m2": 609
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/alpha_phi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/alpha_phi.py",
+    "glb": "client/public/models/alpha_phi.glb",
+    "manifest": "client/src/world/landmarks/alpha_phi.json",
+    "triangles": 2280,
+    "glb_mb": 0.126,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "kappa_alpha_theta",
@@ -1039,8 +1494,8 @@
    "letters": "ΚΑΘ",
    "type": "sorority",
    "row": "sorority row (Hilgard Ave, east of campus)",
-   "address": null,
-   "address_source": null,
+   "address": "736 Hilgard Avenue",
+   "address_source": "published (see refs/notes.json)",
    "buildingId": "way/422245573",
    "in_game_zone": true,
    "identification": "OSM name tag + building:use=sorority",
@@ -1066,8 +1521,23 @@
     ],
     "area_m2": 729
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/kappa_alpha_theta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/kappa_alpha_theta.py",
+    "glb": "client/public/models/kappa_alpha_theta.glb",
+    "manifest": "client/src/world/landmarks/kappa_alpha_theta.json",
+    "triangles": 1730,
+    "glb_mb": 0.123,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "kappa_kappa_gamma",
@@ -1102,8 +1572,23 @@
     ],
     "area_m2": 683
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/kappa_kappa_gamma/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/kappa_kappa_gamma.py",
+    "glb": "client/public/models/kappa_kappa_gamma.glb",
+    "manifest": "client/src/world/landmarks/kappa_kappa_gamma.json",
+    "triangles": 1908,
+    "glb_mb": 0.135,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "kappa_delta",
@@ -1139,8 +1624,23 @@
     ],
     "area_m2": 700
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 2,
+    "notes": "data/arch/kappa_delta/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/kappa_delta.py",
+    "glb": "client/public/models/kappa_delta.glb",
+    "manifest": "client/src/world/landmarks/kappa_delta.json",
+    "triangles": 1752,
+    "glb_mb": 0.124,
+    "solids": 0,
+    "ramps": 2
+   }
   },
   {
    "slug": "alpha_delta_pi",
@@ -1175,8 +1675,23 @@
     ],
     "area_m2": 651
    },
-   "references": null,
-   "grade": null
+   "references": {
+    "photos": 0,
+    "photo_licences": [],
+    "facts": 3,
+    "notes": "data/arch/alpha_delta_pi/refs/notes.json",
+    "shows": []
+   },
+   "grade": "C",
+   "model": {
+    "spec": "tools/blender/buildings/alpha_delta_pi.py",
+    "glb": "client/public/models/alpha_delta_pi.glb",
+    "manifest": "client/src/world/landmarks/alpha_delta_pi.json",
+    "triangles": 2112,
+    "glb_mb": 0.13,
+    "solids": 0,
+    "ramps": 2
+   }
   }
  ]
 }

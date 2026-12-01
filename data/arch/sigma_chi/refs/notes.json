@@ -1,0 +1,31 @@
+{
+ "chapter": "Sigma Chi",
+ "letters": "ΣΧ",
+ "osm": "way/231967303",
+ "address": "459 [Gayley Avenue?] (OSM housenumber only; street not tagged)",
+ "facts": [
+  {
+   "text": "OSM way/231967303: addr:housenumber=459, start_date=1959, height 6.8 m",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "'Fall saw the opening of new Sigma Chi house. Featuring the latest in modern design...' (1959-60 school year)",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 409: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=409"
+  }
+ ],
+ "photos": [
+  {
+   "file": "data/raw/arch/sigma_chi/southern_campus_1960_p409_house.jpg",
+   "commons": "https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=409",
+   "licence": "Public domain (as tagged on the Commons file page; no copyright notice, digitized by Internet Archive)",
+   "author": "Associated Students of UCLA (Southern Campus yearbook)",
+   "date": "1959/1960",
+   "shows": "B/W street view of the new (1959) Sigma Chi house from below, across a street with 1950s cars. Mid-century modern, flat roofs with thin projecting eaves/fascia; long horizontal composition of 2 storeys stepped along a hillside. Upper storey: continuous ribbon of windows under a thin flat roof, with a projecting solid (stucco/panel) balcony band in front; lower storey recessed behind a light solid parapet band with full-height glazing. Building sits on a tall sloping landscaped bank / retaining wall above the street; a straight concrete exterior stair with solid side walls climbs diagonally from the sidewalk to the entry level. At far left a taller light rectangular block (stair tower?) with a narrow vertical window strip. Thin trees (eucalyptus/birch-like) in front. No Greek letters legible.",
+   "match": "Yearbook caption on the Sigma Chi chapter page names it the new Sigma Chi house; OSM start_date 1959 for way/231967303 agrees.",
+   "confidence": "high"
+  }
+ ],
+ "description": "Late-1950s mid-century modern chapter house (opened fall 1959): two long flat-roofed storeys stepped on a hillside above the street, ribbon windows, cantilevered solid balcony band, smooth light stucco/panel walls, raised on a planted bank with a diagonal concrete entry stair.",
+ "grade": "A",
+ "grade_basis": "1960 yearbook photo of the whole street front (house opened 1959)"
+}
