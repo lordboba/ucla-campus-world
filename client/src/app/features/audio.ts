@@ -11,8 +11,9 @@
 //     wood indoors, concrete echo in the tunnels, wet overlay from the sky's wetness). GAME-FEEL ADAPTER: when
 //     the traversal stage emits bus events 'player:step' { surface?, intensity? }, 'player:jump',
 //     'player:land' { speed }, 'player:roll', 'traversal:fire' | 'traversal:attach' | 'traversal:release'
-//     { boost? } | 'traversal:combo' { count }, the first event of a kind switches the derived version of that
-//     kind off, so nothing plays twice. Nothing else has to change here.
+//     { boost? } | 'traversal:combo' { count } (core/events.ts; app/features/traversal.ts emits them OUTDOORS),
+//     the first event of a kind switches the derived version of that kind off outdoors, so nothing plays twice;
+//     indoors (interiors, tunnels) the derived version keeps running.
 //   * UI: panel open / close (bus 'ui:panel' from Game.blockInput), button ticks, waypoint confirm, net error;
 //     fact discovered / stamp collected (facts service), quest start / objective / complete / medal, field-goal
 //     kicks, countdown beeps of the multiplayer activities, Class Rush round start (quests service); bus doors.
@@ -28,7 +29,7 @@ import {
   type AmbienceState, type AudioKit, type AudioSettingsWidget, type IndoorKind, type LoopHandle, type OneShotName, type PlayOpts,
   type SoundName, type Surface,
 } from '../../audio/index.ts';
-import { GroundSurfaceIndex } from '../../audio/groundSurface.ts';
+import { GroundSurfaceIndex, indoorKindOf } from '../../audio/groundSurface.ts';
 import type { AppContext } from '../context.ts';
 import { ambientService, stadiumEventActive } from './ambient.ts';
 import { factsService } from './facts.ts';
@@ -54,16 +55,6 @@ export interface AudioService {
   levels(ms?: number): Promise<AudioLevels>;
 }
 export const audioService = (ctx: AppContext): AudioService | undefined => ctx.services.get('audio') as AudioService | undefined;
-
-/** Ambience room of the active scene (null = outdoors). Scene ids: core/sceneManager + interior / dorms / tunnels / bus. */
-export function indoorKindOf(sceneId: string | null, outdoor: boolean, dormRoomKind?: string | null): IndoorKind | null {
-  if (!sceneId || outdoor) return null;
-  if (sceneId === 'ride:bus') return 'bus';
-  if (sceneId.startsWith('tunnels:')) return 'tunnel';
-  if (sceneId.startsWith('dorm:')) return dormRoomKind === 'dining' ? 'dining' : 'dorm';
-  if (sceneId.startsWith('room:')) return sceneId === 'room:BOELTER-3420' ? 'lab3420' : 'classroom';
-  return 'corridor';
-}
 
 const STADIUM_ZONES: readonly ZoneId[] = ['rosebowl', 'jrs'];
 const CLEAR = { condition: 'clear', precipMmH: 0, windSpeedMs: 0 as number | null };
@@ -216,7 +207,7 @@ export function register(ctx: AppContext): void {
   });
 
   const everySlow = (): void => {
-    const scene = game.scenes.current, outdoor = !!scene?.outdoor, x = s.pos[0], z = s.pos[2];
+    const scene = game.scenes.current, outdoor = !!scene?.outdoor && scene.id !== 'ride:bus', x = s.pos[0], z = s.pos[2];
     const dormRoom = scene?.id.startsWith('dorm:') ? (scene as unknown as { roomAt?(x: number, z: number): { kind?: string } | null }).roomAt?.(x, z)?.kind : null;
     indoor = indoorKindOf(scene?.id ?? null, outdoor, dormRoom);
     const sky = skyService(ctx);
@@ -234,8 +225,8 @@ export function register(ctx: AppContext): void {
       const b = game.zoneData(s.zone)?.bounds;
       if (b) amb.edgeDistance = Math.max(0, Math.min(x - b.minX, b.maxX - x, z - b.minZ, b.maxZ - z));
       surface = surfaceIndex(s.zone)?.at(x, z) ?? 'concrete';
-      // on a landmark / POI surface above the bare terrain (steps, stands, bridges): hard ground
-      if (surface === 'grass' && player.groundY - ctx.world(s.zone).terrainAt(x, z) > 0.4) surface = 'concrete';
+      // on a landmark / POI surface above the bare terrain (steps, stands, bridges): hard ground — brick on campus
+      if (surface !== 'brick' && player.groundY - ctx.world(s.zone).terrainAt(x, z) > 0.25) surface = s.zone === 'ucla' ? 'brick' : 'concrete';
     } else surface = indoor === 'tunnel' ? 'tunnel' : 'wood';
     kit.wind.scale = indoor === 'bus' ? 0 : indoor ? 0.3 : 1;
     kit.footsteps.wetness = outdoor ? sky?.wetness.value ?? 0 : 0;
@@ -278,20 +269,20 @@ export function register(ctx: AppContext): void {
       speed += (dist / dt - speed) * Math.min(1, dt * 10);
       const height = py - player.groundY, grounded = height < 0.12;
       if (grounded) {
-        if (!wasGrounded && airTime > 0.18 && !feel.land) {
+        if (!wasGrounded && airTime > 0.18 && !(feel.land && !indoor)) {
           landingFor(-vy, landing);
           landOpts.gain = landing.gain;
           play(landing.name as OneShotName, landOpts);
         }
         airTime = 0;
       } else {
-        if (wasGrounded && dy / dt > 1.5 && !feel.jump) play('move.jump');
+        if (wasGrounded && dy / dt > 0.5 && !(feel.jump && !indoor)) play('move.jump');
         airTime += dt;
         vy = dy / dt;
       }
       wasGrounded = grounded;
       amb.heightAboveGround = indoor ? 0 : Math.max(0, height);
-      if (!feel.step && indoor !== 'bus') kit.footsteps.update(dt, player.speed, grounded, surface);
+      if (!(feel.step && !indoor) && indoor !== 'bus') kit.footsteps.update(dt, player.speed, grounded, surface);
     }
     amb.speed = speed;
     kit.wind.setSpeed(speed);
@@ -314,7 +305,7 @@ export function register(ctx: AppContext): void {
   loose.on('traversal:fire', () => { play('grapple.fire'); });
   loose.on('traversal:attach', () => { play('grapple.attach'); });
   loose.on('traversal:release', (p) => { play(p?.boost ? 'grapple.boost' : 'grapple.release'); });
-  loose.on('traversal:combo', (p) => { play('grapple.combo', { note: Math.max(0, num(p?.count, 1) - 1) }); });
+  loose.on('traversal:combo', (p) => { const n = num(p?.count, 0); if (n >= 2) play('grapple.combo', { note: n - 1 }); }); // count 0 = the chain ended
 
   // ---- UI ----------------------------------------------------------------------------------------------
   game.bus.on('ui:panel', ({ reason, open }) => { if (!QUIET_PANELS.has(reason)) play(reason === 'chat' ? 'ui.tick' : open ? 'ui.open' : 'ui.close'); });

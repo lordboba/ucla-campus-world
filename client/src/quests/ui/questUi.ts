@@ -399,7 +399,7 @@ export class QuestUi {
     panel.replaceChildren(
       this.header('Wardrobe', { back: true }),
       h('div', { class: 'qs-sub', text: `${w.owned} of ${w.total} cosmetics earned. Titles, trails, line colours, accessories and stamp pages only: nothing here changes what you can do.` }),
-      this.opts.onOpenLook ? h('div', { class: 'qs-sub' }, h('button', { class: 'qs-btn qs-small', type: 'button', 'data-fk': 'look', onclick: () => { this.close(); this.opts.onOpenLook?.(); } }, 'Character look: colours, outfit, hats…')) : null,
+      ...(this.opts.onOpenLook ? [h('div', { class: 'qs-sub' }, h('button', { class: 'qs-btn qs-small', type: 'button', 'data-fk': 'look', onclick: () => { this.close(); this.opts.onOpenLook?.(); } }, 'Character look: colours, outfit, hats…'))] : []),
       body,
     );
   }

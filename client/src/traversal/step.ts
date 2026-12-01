@@ -1,9 +1,10 @@
 // stepTraversal(): the pure, deterministic traversal simulation (on-foot, grapple swing, wall-run, climb, roll).
 // No three.js / DOM, no randomness, no hidden state: the same (state, input, world, dt) always gives the same result.
 // Module-level scratch buffers are only used inside a call.
-import { lineClear, pickAnchor } from './aim.ts';
+import { canClimb } from '../player/climbRule.ts';
+import { intentDir, lineClear, pickAnchor } from './aim.ts';
 import { insidePrismXZ, nearest, nearestEdge, prismContaining, segmentBlocked, supportAt } from './geom.ts';
-import { TRAVERSAL as T, copyState, createState } from './types.ts';
+import { TRAVERSAL as T, copyState, createInput, createState } from './types.ts';
 import type { TraversalInput, TraversalState, TraversalWorld } from './types.ts';
 
 const scratch: number[] = [];
@@ -16,7 +17,14 @@ let stepWallContact = false;
 let payingOut = false;
 
 /** Counters for tests / the dev harness (not part of the simulation state). */
-export const traversalDebug = { reverts: 0, nanResets: 0, unsticks: 0 };
+export const traversalDebug = {
+  reverts: 0, nanResets: 0, unsticks: 0,
+  /** MEASUREMENT ONLY: anchor choice (no arc prediction, no zip) and wall response (no deflection) as before the game-feel pass, for before / after sweeps. */
+  legacyAim: false,
+};
+
+/** Result of the last pickSwingAnchor(): the chosen anchor, its arc score and whether its predicted swing runs into something. */
+export const lastPick = { id: -1, arc: 0, blocked: false };
 
 const damp = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
 function wrapAngle(a: number): number {
@@ -46,7 +54,7 @@ export function attachTo(s: TraversalState, world: TraversalWorld, id: number): 
   if (!a || !(isFinite(a.x) && isFinite(a.y) && isFinite(a.z))) return; // unknown / broken anchor: ignore
   const dx = s.x - a.x, dy = s.y + T.HAND - a.y, dz = s.z - a.z;
   const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
-  s.attached = true; s.anchorId = id;
+  s.attached = true; s.anchorId = id; s.zip = false;
   s.ax = a.x; s.ay = a.y; s.az = a.z;
   s.ropeLen = Math.min(T.MAX_LEN, Math.max(T.MIN_LEN, d));
   s.taut = false; s.attachAge = 0; s.blockedT = 0; s.stallT = 0;
@@ -60,7 +68,7 @@ export function attachTo(s: TraversalState, world: TraversalWorld, id: number): 
 }
 
 function release(s: TraversalState, hop: boolean): void {
-  s.attached = false; s.anchorId = -1; s.taut = false; s.blockedT = 0; s.stallT = 0;
+  s.attached = false; s.anchorId = -1; s.zip = false; s.taut = false; s.blockedT = 0; s.stallT = 0;
   s.grappleCooldown = T.GRAPPLE_COOLDOWN;
   s.releaseSeq++;
   s.lastBoost = 1;
@@ -162,7 +170,8 @@ function collide(s: TraversalState, world: TraversalWorld, prevY: number): void 
     }
     if (!changed) break;
   }
-  const g = world.groundAt(s.x, s.z);
+  // surfaces (stairs, decks, landmark roofs) answer only within reach of where the feet were / are
+  const g = world.groundAt(s.x, s.z, prevY > s.y ? prevY : s.y);
   if (s.y <= g) { s.y = g; landed = true; }
   if (hitWall) stepWallContact = true;
 }
@@ -198,7 +207,7 @@ function unstick(s: TraversalState, world: TraversalWorld): void {
   if (d < 2 && d > 1e-6) {
     const k = (d + T.RADIUS + 0.01) / d;
     const cx = s.x + (nearest.x - s.x) * k, cz = s.z + (nearest.z - s.z) * k;
-    const g = world.groundAt(cx, cz), cy = s.y > g ? s.y : g;
+    const g = world.groundAt(cx, cz, s.y), cy = s.y > g ? s.y : g;
     if (cx > b.minX + 0.5 && cx < b.maxX - 0.5 && cz > b.minZ + 0.5 && cz < b.maxZ - 0.5 && prismContaining(world, cx, cy, cz, T.HEIGHT, 1e-3) < 0) {
       s.x = cx; s.y = cy; s.z = cz;
       return;
@@ -217,7 +226,7 @@ function unstick(s: TraversalState, world: TraversalWorld): void {
 
 function land(s: TraversalState, impact: number): void {
   s.grounded = true; s.wall = 0; s.airT = 0; s.vy = 0; s.climbed = 0;
-  s.landSeq++;
+  s.landSeq++; s.landImpact = impact > 0 ? impact : 0;
   const hs = Math.hypot(s.vx, s.vz);
   if (s.launched && (impact > T.ROLL_IMPACT || hs > T.RUN_SPEED + 1.5)) {
     // soft landing roll: no damage, keep most of the horizontal speed
@@ -227,8 +236,11 @@ function land(s: TraversalState, impact: number): void {
   s.launched = false;
 }
 
+let probeWorld: TraversalWorld;
+const groundProbe = (x: number, z: number, fromY?: number): number => probeWorld.groundAt(x, z, fromY);
+
 function leaveGround(s: TraversalState): void {
-  s.grounded = false; s.airT = 0;
+  s.grounded = false; s.airT = 0; s.coyoteT = 0;
   s.launched = Math.hypot(s.vx, s.vz) > T.RUN_SPEED + 1;
 }
 
@@ -250,15 +262,33 @@ function groundStep(s: TraversalState, world: TraversalWorld, h: number): void {
     const f = Math.exp(-T.ROLL_FRICTION * h);
     s.vx = s.vx * f + wishX * 4 * h; s.vz = s.vz * f + wishZ * 4 * h;
   } else {
-    const k = damp(T.GROUND_RATE, h);
+    // short ramp-up, crisp stop; out of a sprint the stop / turn carries a little momentum
+    const hs = Math.hypot(s.vx, s.vz), fast = hs > T.WALK_SPEED + 0.5;
+    const rate = wishMag < 0.05 ? (fast ? T.GROUND_STOP_RUN : T.GROUND_STOP) : fast ? T.GROUND_ACCEL_RUN : T.GROUND_ACCEL;
+    const k = damp(rate, h);
     s.vx += (wantX - s.vx) * k; s.vz += (wantZ - s.vz) * k;
+    // constant part: the last bit of the approach does not tail off (reaches top speed / stands still for real)
+    const dvx = wantX - s.vx, dvz = wantZ - s.vz, dl = Math.hypot(dvx, dvz), lin = T.GROUND_LINEAR * h;
+    if (dl <= lin) { s.vx = wantX; s.vz = wantZ; } else { s.vx += (dvx / dl) * lin; s.vz += (dvz / dl) * lin; }
   }
   s.vy = 0;
   s.x += s.vx * h; s.z += s.vz * h;
   limitMove(s, px, py, pz);
+  // steep ground (retaining walls, cut banks, the face of a stand): the walker's climb rule — slide along the
+  // foot of it on whichever axis is still walkable instead of walking up or sticking
+  probeWorld = world;
+  if (!canClimb(groundProbe, px, pz, s.x, s.z, py)) {
+    const nx = s.x, nz = s.z;
+    s.z = pz;
+    if (Math.abs(nx - px) < 1e-6 || !canClimb(groundProbe, px, pz, s.x, s.z, py)) {
+      s.x = px; s.z = nz;
+      if (Math.abs(nz - pz) < 1e-6 || !canClimb(groundProbe, px, pz, s.x, s.z, py)) { s.z = pz; s.vz = 0; }
+      s.vx = 0;
+    } else s.vz = 0;
+  }
   collide(s, world, py);
   const sup = supportAt(world, s.x, s.z, s.y + T.STEP_UP);
-  if (sup < s.y - T.DROP_SNAP) leaveGround(s);
+  if (sup < s.y - T.DROP_SNAP) { leaveGround(s); s.coyoteT = T.COYOTE_TIME; }
   else s.y = sup;
   guard(s, world, px, py, pz);
   if (s.attached) {
@@ -395,7 +425,70 @@ function airStep(s: TraversalState, world: TraversalWorld, h: number): void {
       land(s, -pvy);
     } else if (s.vy < 0) s.vy = 0;
   } else if (hitWall) {
+    const lost = -(pvx * hitNx + pvz * hitNz);
+    if (lost > T.IMPACT_SPEED && s.impactCool <= 0) { s.impactSeq++; s.impactSpeed = lost; s.impactCool = 0.25; }
     startWallMove(s, pvx, pvy, pvz);
+    if (s.wall === 0 && lost > 0 && !traversalDebug.legacyAim) {
+      // smooth deflection: a glancing hit slides along the wall and keeps most of its speed instead of losing
+      // the whole normal part (a head-on hit still stops: that is a wall)
+      const hs0 = Math.hypot(pvx, pvz);
+      if (lost < 0.8 * hs0) {
+        const tx = -hitNz, tz = hitNx, along = pvx * tx + pvz * tz;
+        const keep = Math.sqrt(along * along + T.DEFLECT_KEEP * lost * lost) * (along < 0 ? -1 : 1);
+        s.vx = tx * keep; s.vz = tz * keep;
+      }
+    }
+  }
+  const rv = traversalDebug.reverts;
+  guard(s, world, px, py, pz);
+  if (traversalDebug.reverts !== rv && s.impactCool <= 0) {
+    const lost = Math.sqrt(pvx * pvx + pvy * pvy + pvz * pvz);
+    if (lost > T.IMPACT_SPEED) { s.impactSeq++; s.impactSpeed = lost; s.impactCool = 0.25; }
+  }
+}
+
+function startZip(s: TraversalState): void {
+  s.zip = true;
+  const ux = s.x - s.ax, uz = s.z - s.az, ul = Math.hypot(ux, uz);
+  const k = ul > 0.5 ? T.ZIP_OUT / ul : 0;
+  s.zipX = s.ax + ux * k; s.zipZ = s.az + uz * k;
+  // the line yanks: whatever speed there is now points at the target (no drifting on into the facade first)
+  const dx = s.zipX - s.x, dy = s.ay + T.ZIP_OVER - s.y, dz = s.zipZ - s.z, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  if (d > 1e-3) {
+    const sp = Math.max(Math.sqrt(s.vx * s.vx + s.vy * s.vy + s.vz * s.vz) * 0.9, T.ZIP_SPEED_MIN * 0.6) / d;
+    s.vx = dx * sp; s.vy = dy * sp; s.vz = dz * sp;
+  }
+}
+
+/** ZIP: reeled straight to a point just above the anchor, then let go with the speed (see TRAVERSAL.ZIP_*). */
+function zipStep(s: TraversalState, world: TraversalWorld, h: number): void {
+  const px = s.x, py = s.y, pz = s.z;
+  s.airT += h;
+  let dx = s.zipX - s.x, dy = s.ay + T.ZIP_OVER - s.y, dz = s.zipZ - s.z;
+  const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  const sp = Math.sqrt(s.vx * s.vx + s.vy * s.vy + s.vz * s.vz);
+  if (d < T.ZIP_ARRIVE || (s.attachAge > 0.3 && s.vx * dx + s.vy * dy + s.vz * dz < 0)) {
+    // there (or past it): the line lets go and the player sails over the edge
+    if (s.vy < 3) s.vy = 3;
+    release(s, false);
+    return;
+  }
+  dx /= d; dy /= d; dz /= d;
+  let want = sp + T.ZIP_ACCEL * h;
+  want = want < T.ZIP_SPEED_MIN ? Math.min(T.ZIP_SPEED_MIN, sp + 3 * T.ZIP_ACCEL * h) : want > T.ZIP_SPEED_MAX ? Math.max(T.ZIP_SPEED_MAX, sp) : want;
+  const k = damp(T.ZIP_STEER, h);
+  s.vx += (dx * want - s.vx) * k; s.vy += (dy * want - s.vy) * k; s.vz += (dz * want - s.vz) * k;
+  s.x += s.vx * h; s.y += s.vy * h; s.z += s.vz * h;
+  limitMove(s, px, py, pz);
+  const rx = s.x - s.ax, ry = s.y + T.HAND - s.ay, rz = s.z - s.az, rl = Math.sqrt(rx * rx + ry * ry + rz * rz);
+  s.ropeLen = rl < T.MIN_LEN ? T.MIN_LEN : rl; s.taut = true;
+  const pvx = s.vx, pvy = s.vy, pvz = s.vz;
+  collide(s, world, py);
+  if (landed) { if (s.vy < 0) s.vy = 0; }                     // skimming the ground on the way: keep going
+  else if (hitWall) {
+    const lost = -(pvx * hitNx + pvz * hitNz);
+    if (lost > T.IMPACT_SPEED && s.impactCool <= 0) { s.impactSeq++; s.impactSpeed = lost; s.impactCool = 0.25; }
+    startWallMove(s, pvx, pvy, pvz);                             // something in the way after all: the haul-up takes over
   }
   guard(s, world, px, py, pz);
 }
@@ -500,6 +593,9 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
   s.time += dt;
   if (s.grappleCooldown > 0) s.grappleCooldown -= dt;
   if (s.wallCooldown > 0) s.wallCooldown -= dt;
+  if (s.impactCool > 0) s.impactCool -= dt;
+  if (s.coyoteT > 0) s.coyoteT -= dt;
+  if (s.jumpBufT > 0) s.jumpBufT -= dt;
   if (s.attached) s.attachAge += dt;
 
   // ---- wish velocity (camera relative, as the plain controller) ----
@@ -516,29 +612,42 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
   wantX = wishX * topSpeed; wantZ = wishZ * topSpeed;
 
   // ---- grapple button ----
-  if (grapplePressed) s.armed = true;
+  if (grapplePressed) { s.armed = true; s.armT = 0; }
   else if (!grappleHeld) s.armed = false;
-  if (s.attached && !grappleHeld) release(s, false);
+  else if (s.armed) s.armT += dt;
+  // (a zip runs to its end once started — a tap is enough; jump cancels it)
+  if (s.attached && !grappleHeld && !s.zip) release(s, false);
   else if (s.armed && !s.attached && s.grappleCooldown <= 0) {
-    const id = pickAnchor(s, input, world);
-    if (id >= 0) { attachTo(s, world, id); s.armed = false; }
+    const id = traversalDebug.legacyAim ? pickAnchor(s, input, world) : pickSwingAnchor(s, input, world);
+    if (id >= 0) {
+      attachTo(s, world, id); s.armed = false;
+      // no clear arc on this anchor (its swing ends in the facade): zip to the roof edge instead
+      if (!traversalDebug.legacyAim && lastPick.blocked) startZip(s);
+    }
     else s.grappleCooldown = T.RETRY_INTERVAL; // nothing in reach yet: look again shortly while the button is held
   }
 
   // ---- jump button ----
-  if (jumpPressed) {
+  // (a press up to JUMP_BUFFER before touching down is performed on landing; up to COYOTE_TIME after walking
+  // off a ledge it still counts; letting go early shortens the jump)
+  if (jumpPressed || (s.jumpBufT > 0 && s.grounded)) {
     if (s.wall === 1) {
       const tx = -s.wnz, tz = s.wnx;
       s.vx = tx * s.wallSpeed + s.wnx * T.WALL_JUMP_OUT; s.vz = tz * s.wallSpeed + s.wnz * T.WALL_JUMP_OUT;
-      s.vy = T.WALL_JUMP_UP; s.wall = 0; s.wallCooldown = 0.25; s.launched = true;
+      s.vy = T.WALL_JUMP_UP; s.wall = 0; s.wallCooldown = 0.25; s.launched = true; s.jumpSeq++; s.jumpKind = 1;
     } else if (s.wall === 2) {
       s.vx = s.wnx * T.WALL_JUMP_OUT; s.vz = s.wnz * T.WALL_JUMP_OUT;
-      s.vy = T.WALL_JUMP_UP; s.wall = 0; s.wallCooldown = T.WALL_COOLDOWN; s.launched = true;
-    } else if (s.grounded) {
-      s.vy = T.JUMP_SPEED; leaveGround(s); s.rollT = 0; s.climbed = 0;
+      s.vy = T.WALL_JUMP_UP; s.wall = 0; s.wallCooldown = T.WALL_COOLDOWN; s.launched = true; s.jumpSeq++; s.jumpKind = 1;
+    } else if (s.grounded || (s.coyoteT > 0 && !s.attached)) {
+      s.vy = T.JUMP_SPEED; leaveGround(s); s.rollT = 0; s.climbed = 0; s.jumpSeq++; s.jumpKind = 0;
+      s.jumpBufT = 0; s.jumpCut = true;
     } else if (s.attached) {
       release(s, true);
-    }
+    } else if (jumpPressed) s.jumpBufT = T.JUMP_BUFFER;
+  }
+  if (s.jumpCut) {
+    if (s.grounded || s.attached || s.wall !== 0 || s.vy <= T.JUMP_CUT_MIN) s.jumpCut = false;
+    else if (!jumpHeld) { s.vy *= T.JUMP_CUT; s.jumpCut = false; }
   }
 
   // ---- rope length target (automatic shortening + manual reel + stuck assist) ----
@@ -561,6 +670,7 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
     if (s.grounded) groundStep(s, world, h);
     else if (s.wall === 1) wallRunStep(s, world, h);
     else if (s.wall === 2) climbStep(s, world, h);
+    else if (s.attached && s.zip) zipStep(s, world, h);
     else airStep(s, world, h);
     // zone edge: soft push back (the hard stop is part of collide())
     const b = world.bounds, M = T.BOUNDS_MARGIN;
@@ -600,4 +710,70 @@ function step(s: TraversalState, input: TraversalInput, world: TraversalWorld, d
     s.attached = false; s.anchorId = -1; s.taut = false; s.wall = 0;
     traversalDebug.nanResets++;
   }
+}
+
+// ------------------------------------------------------------------ anchor choice: predicted swing arc
+
+const arcSim = createState(), arcIn = createInput();
+const arcDir = new Float64Array(2);
+let arcS: TraversalState, arcI: TraversalInput, arcW: TraversalWorld;
+const ARC_DT = 1 / 20, ARC_STEPS = 30;
+const arcIds = new Int32Array(16), arcScores = new Float64Array(16), arcBlocked: boolean[] = new Array<boolean>(16).fill(false);
+let arcN = 0;
+
+/**
+ * Score of the swing an anchor would give (added to the aim-assist score by pickAnchor): the swing is simulated
+ * with the real step function for up to 1.5 s, holding the current input. A clear arc that carries the player
+ * along the intended heading and ends in a rising release scores up to about +3.5; an arc that runs into a
+ * wall (the facade under a roof-edge anchor, typically), drags over the ground, lets the line snap or swings
+ * back scores down to about -3.5. Pure: works on a scratch copy of the state.
+ */
+function arcScore(id: number): number {
+  const sim = copyState(arcSim, arcS), inp = arcIn, world = arcW;
+  inp.moveX = arcI.moveX; inp.moveY = arcI.moveY; inp.camYaw = arcI.camYaw; inp.camPitch = arcI.camPitch; inp.run = arcI.run;
+  inp.jump = false; inp.grapple = true; inp.reel = 0;
+  sim.prevGrapple = true; sim.prevJump = false; sim.armed = false; sim.jumpBufT = 0; sim.coyoteT = 0;
+  const r0 = traversalDebug.reverts, n0 = traversalDebug.nanResets, u0 = traversalDebug.unsticks;
+  attachTo(sim, world, id);
+  intentDir(arcS, arcI, arcDir);
+  const hx = arcDir[0], hz = arcDir[1], x0 = sim.x, z0 = sim.z, impact0 = sim.impactSeq;
+  let score = 0, done = false, blocked = false;
+  for (let i = 0; i < ARC_STEPS; i++) {
+    step(sim, inp, world, ARC_DT);
+    if (sim.impactSeq !== impact0 || sim.wall !== 0 || traversalDebug.reverts !== r0) { score -= 2.4 - 0.8 * (i / ARC_STEPS); done = true; blocked = true; break; } // into a wall: this anchor is a zip, not a swing
+    if (!sim.attached) { score -= 1.5; done = true; break; }              // the line was cut by a solid / overstretched
+    if (sim.grounded && i > 4) { score -= 1.2; done = true; break; }       // dragged over the ground
+    const fwd = sim.vx * hx + sim.vz * hz;
+    if (sim.vy > 0 && fwd > 3 && (sim.x - sim.ax) * hx + (sim.z - sim.az) * hz > 0) {
+      const sp = Math.sqrt(sim.vx * sim.vx + sim.vy * sim.vy + sim.vz * sim.vz);
+      if (sim.vy > 0.43 * sp) {
+        // rising in front of the anchor at a launch angle: this is where the player lets go
+        score += 0.6 + Math.min(0.8, Math.max(0, (sp - 12) * 0.04));
+        const t = 0.6, mid = T.HEIGHT * 0.5;
+        if (segmentBlocked(world, sim.x, sim.y + mid, sim.z, sim.x + sim.vx * t, sim.y + mid + sim.vy * t - 0.5 * T.GRAVITY * t * t, sim.z + sim.vz * t)) score -= 1.2;
+        done = true; break;
+      }
+    }
+    if (i > 8 && fwd < -2) { score -= 1.5; done = true; break; }           // swings back the way we came
+  }
+  if (!done) score -= 0.8; // still dangling after 1.5 s
+  const progress = (sim.x - x0) * hx + (sim.z - z0) * hz;
+  score += progress < -16 ? -1 : progress > 36 ? 2.2 : progress * 0.06;
+  traversalDebug.reverts = r0; traversalDebug.nanResets = n0; traversalDebug.unsticks = u0;
+  if (arcN < arcIds.length) { arcIds[arcN] = id; arcScores[arcN] = score; arcBlocked[arcN] = blocked; arcN++; }
+  return score;
+}
+
+/**
+ * The anchor the swing button takes: the aim-assist candidates (aim.ts pickAnchor) re-ranked by the arc each
+ * would give (arcScore above). Use this for a reticle preview as well; -1 when nothing suitable is in reach.
+ */
+export function pickSwingAnchor(s: TraversalState, input: TraversalInput, world: TraversalWorld): number {
+  const ps = arcS, pi = arcI, pw = arcW; // (re-entrant: the predictor steps the simulation)
+  arcS = s; arcI = input; arcW = world; arcN = 0;
+  const id = pickAnchor(s, input, world, arcScore);
+  arcS = ps; arcI = pi; arcW = pw;
+  lastPick.id = id; lastPick.arc = 0; lastPick.blocked = false;
+  for (let i = 0; i < arcN; i++) if (arcIds[i] === id) { lastPick.arc = arcScores[i]; lastPick.blocked = arcBlocked[i]; }
+  return id;
 }

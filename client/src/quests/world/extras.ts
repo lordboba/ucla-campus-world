@@ -207,6 +207,44 @@ export function createAccessory(rewardId: string, color?: string): QuestProp {
   return { object: g, update: () => { /* static */ }, dispose: () => disposeObject(g) };
 }
 
+// ---------------------------------------------------------------- time trial with the traversal feature (pure)
+/**
+ * Straight-line course speeds (m/s) the swing medals are budgeted against, from bot measurements on the
+ * integrated campus (simulated seconds; client/scripts/traversal-sweep.ts and window.__game.traversal.flyTrial):
+ * free cross-campus swinging averages 12 - 13 m/s of straight-line progress; a runner who never swings manages
+ * about 9 m/s where a straight run exists at all (the on-foot bot finishes 17 of 42 routes); the (clumsy) course
+ * bot, which stops under every hoop, flies whole courses at 4 - 7 m/s and finishes 7 of 10. Gold therefore needs
+ * chained swings at ~85 - 90 % of the free-swing pace, silver is about a flawless sprint, bronze a relaxed run —
+ * a course can always be finished without swinging, because the hoops reach down to the ground.
+ */
+export const SWING_MEDAL_SPEEDS = { gold: 11, silver: 8.5, bronze: 5 } as const;
+/** Height of a hoop's centre above the ground and its radius (m): swung through in the air, reachable from the ground. */
+export const SWING_RING = { y: 8, radius: 8 } as const;
+
+/**
+ * The Swing Time Trials WITH the traversal feature: the generator's rings sit 6 m above the tallest roof under
+ * them (up to 45 m up, on roofs one has to climb first), which reads as a climbing course rather than a swing
+ * course. Here every ring becomes a hoop over OPEN ground next to its landmark (same relocation as the foot
+ * course), centred SWING_RING.y up, so the line between two rings is a street or a lawn to swing along; medal
+ * times come from the course length and SWING_MEDAL_SPEEDS. Pure: returns a new plan.
+ */
+export function swingTrialPlan(plan: QuestPlan, zone: Parameters<typeof footTrialPlan>[1]): QuestPlan {
+  const foot = footTrialPlan(plan, zone);
+  const objectives = foot.objectives.map((o, i): QuestObjective => {
+    const src = plan.objectives[i];
+    if (o.kind !== 'time-trial' || !src || src.kind !== 'time-trial' || o.checkpoints.length === 0) return o;
+    const cps: TrialCheckpoint[] = o.checkpoints.map((c) => ({ ...c, y: SWING_RING.y, radius: SWING_RING.radius }));
+    let length = 0;
+    for (let k = 1; k < cps.length; k++) length += Math.hypot(cps[k]!.pos[0] - cps[k - 1]!.pos[0], cps[k]!.pos[1] - cps[k - 1]!.pos[1]);
+    const S = SWING_MEDAL_SPEEDS;
+    return {
+      ...o, checkpoints: cps, distance: Math.round(length), label: src.label,
+      medals: { goldMs: Math.round((length / S.gold + 2) * 1000), silverMs: Math.round((length / S.silver + 3) * 1000), bronzeMs: Math.round((length / S.bronze + 5) * 1000) },
+    };
+  });
+  return { ...plan, summary: plan.summary.replace(/The clock starts at the first ring\.?/, 'Swing through the hoops: the clock starts at the first one.'), objectives };
+}
+
 // ---------------------------------------------------------------- time trial on foot (pure)
 /** Avatar speeds the foot medals are budgeted against (player/controller.ts: walk 5, run 10.5 m/s). */
 export const FOOT_MEDAL_SPEEDS = { gold: 8.2, silver: 6, bronze: 3.8 } as const;

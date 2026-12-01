@@ -12,6 +12,12 @@ export interface SwingBotOptions {
   arriveRadius?: number;
   /** false = travel on foot only (never presses the swing button). */
   swing?: boolean;
+  /**
+   * false = the first-generation bot (holds a line until it rises steeply or 6 s pass, never looks where the
+   * swing is taking it). Default true: lets go when the flight path ahead is blocked, when the arc has passed
+   * its low point and rises, and after 2.2 s at the latest — closer to what a player who can see the wall does.
+   */
+  lookAhead?: boolean;
 }
 
 export interface SwingBot {
@@ -29,6 +35,7 @@ export interface SwingBot {
 export function createSwingBot(opts: SwingBotOptions): SwingBot {
   const arriveRadius = opts.arriveRadius ?? 12;
   const useSwing = opts.swing !== false;
+  const lookAhead = opts.lookAhead !== false;
   const own = createInput();
   let tx = opts.targetX, tz = opts.targetZ;
   let holding = false, nextFire = 0, lastAttachSeq = -1;
@@ -90,7 +97,7 @@ export function createSwingBot(opts: SwingBotOptions): SwingBot {
       groundT = s.grounded ? groundT + dt : 0;
       // blocked on foot (or hanging on a wall): jump, which also starts a climb
       slowT = speed < 2 && !s.attached ? slowT + dt : 0;
-      if (slowT > 0.35 && s.wall === 0) { jumpUntil = t + 0.1; slowT = 0; }
+      if (slowT > 0.35 && s.wall === 0) { jumpUntil = t + 0.3; slowT = 0; } // held: a full-height jump (variable jump height)
       if (t < jumpUntil) out.jump = true;
 
       if (!useSwing) return out;
@@ -100,14 +107,21 @@ export function createSwingBot(opts: SwingBotOptions): SwingBot {
         let hold = true;
         const ahead = (s.x - s.ax) * fx + (s.z - s.az) * fz;
         const fwd = s.vx * fx + s.vz * fz;
+        const el = (): number => (speed > 1 ? Math.asin(Math.max(-1, Math.min(1, s.vy / speed))) : 0);
         if (!s.grounded && s.wall === 0) {
-          const el = speed > 1 ? Math.asin(Math.max(-1, Math.min(1, s.vy / speed))) : 0;
-          if (s.vy > 0 && ahead > 0 && el > 0.5 && fwd > 3) hold = false;      // rising in front of the anchor: launch
+          if (s.vy > 0 && ahead > 0 && el() > 0.5 && fwd > 3) hold = false;      // rising in front of the anchor: launch
           if (s.attachAge > 0.4 && fwd < -2) hold = false;                       // swinging back / whipped around the anchor: let go
           if (s.attachAge > 1.0 && speed < 2.5 && s.stallT <= 0) hold = false;   // dangling
           if (ahead > 0 && Math.hypot(s.x - s.ax, s.z - s.az) > dist) hold = false; // would overshoot the target
         } else if (s.grounded && s.attachAge > 0.5) hold = false;               // touched down: start over
         if (s.attachAge > 6) hold = false;
+        if (lookAhead && hold && !s.grounded && s.wall === 0 && s.attachAge > 0.25 && !s.zip) {
+          const mid = 0.9, t1 = 0.4;
+          // a wall where the swing is heading: let go now and keep the speed (the next line goes somewhere better)
+          if (speed > 8 && segmentBlocked(world, s.x, s.y + mid, s.z, s.x + s.vx * t1, s.y + mid + s.vy * t1, s.z + s.vz * t1)) hold = false;
+          if (s.vy > 0 && ahead > 0 && fwd > 3 && el() > 0.38 && s.attachAge > 0.5) hold = false; // past the low point and rising
+          if (s.attachAge > 2.2) hold = false;
+        }
         if (!hold) { nextFire = t + 0.3; }
         holding = hold;
       } else if (t >= nextFire && s.wall === 0 && dist > 30) {

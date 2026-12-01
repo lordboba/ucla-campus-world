@@ -34,8 +34,12 @@ const dir = new Float64Array(2);
  * Scoring (higher is better): heading agreement, elevation near the preferred angle (the camera pitch shifts it),
  * distance near 26 m, anchor kind (landmark > roof corner > roof edge > tree) and, when a precise aim ray is
  * given, closeness to that ray. Candidates are then tested for a clear line of sight in score order.
+ *
+ * `arc` (optional; step.ts pickSwingAnchor passes its swing predictor) scores the ARC an anchor would give:
+ * the best few candidates are each simulated and the result (a clear arc along the travel direction is
+ * rewarded, an arc into the facade / the ground / back the way we came is punished) is added to the score.
  */
-export function pickAnchor(s: TraversalState, input: TraversalInput, world: TraversalWorld): number {
+export function pickAnchor(s: TraversalState, input: TraversalInput, world: TraversalWorld, arc?: (anchorId: number) => number): number {
   intentDir(s, input, dir);
   const hx = dir[0], hz = dir[1];
   // lead the query a little so fast players grab anchors ahead of them
@@ -73,21 +77,30 @@ export function pickAnchor(s: TraversalState, input: TraversalInput, world: Trav
   // Walk the candidates in score order; among those with a clear line prefer anchors the swing can actually
   // pass under. Stops as soon as no remaining candidate can beat the best one found.
   const sy = s.y + T.HAND;
-  let best = -1, bestScore = -Infinity;
+  let best = -1, bestScore = -Infinity, arcTries = 0;
   for (let tries = 0; tries < MAX_TRIES; tries++) {
-    let k = -1, top = bestScore;
+    // (with an arc score a lower-rated candidate can still win by up to ARC_SPAN)
+    let k = -1, top = arc ? bestScore - ARC_SPAN : bestScore;
     for (let i = 0; i < count; i++) if (scores[i] > top) { top = scores[i]; k = i; }
     if (k < 0) break;
     const id = cand[k], a = anchors[id];
     scores[k] = -Infinity;
     if (!lineClear(world, s.x, sy, s.z, a.x, a.y, a.z)) continue;
-    const sc = top - (swingBlocked(world, s.x, sy, s.z, a.x, a.y, a.z) ? BLOCKED_PENALTY : 0);
+    let sc = top - (swingBlocked(world, s.x, sy, s.z, a.x, a.y, a.z) ? BLOCKED_PENALTY : 0);
+    if (arc) {
+      if (arcTries >= MAX_ARC_TRIES) break; // the rest scored lower before the arc test and is not worth simulating
+      arcTries++;
+      sc += arc(id);
+    }
     if (sc > bestScore) { bestScore = sc; best = id; }
   }
   return best;
 }
 
 const MAX_TRIES = 32;
+/** Candidates simulated per pick, and the largest swing between the best and the worst arc score. */
+const MAX_ARC_TRIES = 7;
+const ARC_SPAN = 6;
 const BLOCKED_PENALTY = 1.0;
 
 /**

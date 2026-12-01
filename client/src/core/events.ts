@@ -65,6 +65,25 @@ export interface GameEvents extends QuestBusEvents {
   'net:social': { msg: S2CSocial };
   /** Server weather report (all zones), on join and whenever it changes. Also stored in AppContext.weather. */
   'net:weather': { weather: Weather[] };
+  // ---- game feel (emitted by app/features/traversal.ts outdoors; audio / fx hook these) ----
+  /** A footfall on the ground (walk / run cadence). surface: what is underfoot when known; intensity 0..1.5 (run > walk). */
+  'player:step': { surface?: 'grass' | 'concrete' | 'brick' | 'wood' | 'tunnel'; intensity: number };
+  /** The player left the ground with a jump (kind 'wall' = kicked off a wall-run / climb). */
+  'player:jump': { kind: 'ground' | 'wall' };
+  /** Touched down. speed = vertical impact speed (m/s), roll = a landing roll started, x/y/z = feet position. */
+  'player:land': { speed: number; roll: boolean; x: number; y: number; z: number };
+  /** A landing roll started (always preceded by 'player:land' with roll = true). */
+  'player:roll': Record<string, never>;
+  /** The swing button was pressed with a candidate anchor (the line is thrown). */
+  'traversal:fire': Record<string, never>;
+  /** The line attached to an anchor (zone coordinates); combo = swings chained so far without touching ground. */
+  'traversal:attach': { x: number; y: number; z: number; combo: number };
+  /** The line was released. boost = a well-timed release (factor > 1 in `factor`); speed = speed after release (m/s). */
+  'traversal:release': { boost: boolean; factor: number; speed: number };
+  /** Chained-swing combo changed: count >= 2 while chaining, 0 when the chain ended (touched ground); best = longest so far. */
+  'traversal:combo': { count: number; best: number };
+  /** Wind rush level changed noticeably (throttled, ~5 Hz at most): speed in m/s, fx 0..1 intensity for streaks / wind audio. */
+  'traversal:wind': { speed: number; fx: number };
   /** Graphics settings changed (Game.applyQuality); the exterior layer, fog range and rain budget already follow them. */
   'quality:changed': { settings: QualitySettings; previous: QualitySettings };
 }

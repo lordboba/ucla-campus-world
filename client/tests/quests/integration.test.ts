@@ -7,7 +7,7 @@ import type { GameState } from '../../../shared/types.ts';
 import { makeFixtureQuestData } from '../../src/quests/fixture.ts';
 import { hudModel, trackerModel } from '../../src/quests/models.ts';
 import { CosmeticsLayer, lineColorOf, rewardsBySlot } from '../../src/quests/world/cosmetics.ts';
-import { FOOT_MEDAL_SPEEDS, footTrialPlan } from '../../src/quests/world/extras.ts';
+import { FOOT_MEDAL_SPEEDS, SWING_MEDAL_SPEEDS, SWING_RING, footTrialPlan, swingTrialPlan } from '../../src/quests/world/extras.ts';
 import { makeRig } from './helpers.ts';
 
 const data = makeFixtureQuestData();
@@ -136,5 +136,27 @@ describe('time trial on foot (no traversal feature)', () => {
       expect(o.label).toMatch(/on foot/);
     }
     expect(checked).toBeGreaterThan(0);
+  });
+});
+
+describe('time trial with the traversal feature', () => {
+  it('hoops over open ground at swing height (reachable from the ground); gold needs swinging, bronze is a run', () => {
+    const zone = data.zones.ucla!;
+    const g = generateSwingTrial(data, 3);
+    if (!g.quest) throw new Error('no trial');
+    const before = JSON.stringify(g.quest);
+    const plan = swingTrialPlan(g.quest, zone), foot = footTrialPlan(g.quest, zone);
+    expect(JSON.stringify(g.quest)).toBe(before); // pure
+    const o = plan.objectives[0]!, f = foot.objectives[0]!;
+    if (o.kind !== 'time-trial' || f.kind !== 'time-trial') throw new Error('not a time trial');
+    expect(o.checkpoints.map((c) => c.pos)).toEqual(f.checkpoints.map((c) => c.pos)); // the same open-ground spots as the foot course
+    expect(o.checkpoints.every((c) => c.y === SWING_RING.y && c.radius === SWING_RING.radius && c.y <= c.radius)).toBe(true);
+    expect(o.label).not.toMatch(/on foot/);
+    const speed = (ms: number): number => o.distance / (ms / 1000);
+    expect(speed(o.medals.goldMs)).toBeGreaterThan(8.4);                      // beyond a sprint (10.5 m/s with detours)
+    expect(speed(o.medals.goldMs)).toBeLessThan(SWING_MEDAL_SPEEDS.gold);     // ... but under the measured free-swing pace
+    expect(o.medals.goldMs).toBeLessThan(o.medals.silverMs);
+    expect(o.medals.silverMs).toBeLessThan(o.medals.bronzeMs);
+    expect(o.medals.goldMs).toBeGreaterThan(f.medals.goldMs * 0.5);
   });
 });

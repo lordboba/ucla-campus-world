@@ -46,6 +46,8 @@ export interface LocalState {
   indoorNote?: string | null;
   /** Name of the named building the player is next to, if any. (ExteriorScene) */
   nearBuilding: string | null;
+  /** Grapple anchor (zone coordinates) while a line is attached outdoors, else null / unset. (traversal feature) */
+  g?: [number, number, number] | null;
   /** Equipped cosmetic reward ids, sent with our state so others see our title / trail. (quests feature) */
   cos?: string[];
 }

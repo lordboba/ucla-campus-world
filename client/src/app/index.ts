@@ -8,6 +8,8 @@ import type { Gameplay } from '../game/index.ts';
 import type { InteriorSystem } from '../interior/index.ts';
 import type { AppContext, ZoneWorld } from './context.ts';
 import { register as registerFacts } from './features/facts.ts';
+import { register as ambient } from './features/ambient.ts';
+import { register as audio } from './features/audio.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
@@ -18,7 +20,9 @@ import { register as pois } from './features/pois.ts';
 import { register as softBounds } from './features/softBounds.ts';
 import { register as quests } from './features/quests.ts';
 import { register as sky } from './features/sky.ts';
+import { register as social } from './features/social.ts';
 import { register as terrain } from './features/terrain.ts';
+import { register as traversal } from './features/traversal.ts';
 
 type Feature = { name: string; register: (ctx: AppContext) => void | Promise<void> };
 
@@ -31,7 +35,9 @@ const FEATURES: Feature[] = [
   // world content on top of the lit exterior (keep after terrain + sky and before facts / quests / traversal):
   { name: 'landmarks', register: landmarks },     // landmark models, registry (services 'landmarks'), map stars, Rose Bowl extras
   { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
-  { name: 'softBounds', register: softBounds },   // gentle push back at Zone.softBounds (UCLA: south of the Fox theater)
+  { name: 'softBounds', register: softBounds },
+  // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)
+  { name: 'traversal', register: traversal },   // grapple-and-swing outdoors, game feel + its bus events, services 'traversal'   // gentle push back at Zone.softBounds (UCLA: south of the Fox theater)
   { name: 'facts', register: registerFacts },       // gameplay: fun facts, Bruin Almanac, Campus Explorer stamps
   // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
   { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers
@@ -40,6 +46,11 @@ const FEATURES: Feature[] = [
   { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
   // gameplay: opt-in quests (keep AFTER facts / dorms / tunnels / landmark rooms; other services are looked up lazily)
   { name: 'quests', register: quests },
+  // social: emotes, sitting, quick chat / pings / bubbles, character look, photo mode, friends (after pois + quests: seats, one wardrobe)
+  { name: 'social', register: social },
+  // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
+  { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
+  { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
 ];
 
 export function createContext(game: Game, campus: Campus, interiors: InteriorSystem, gameplay: Gameplay): AppContext {

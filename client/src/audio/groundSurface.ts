@@ -3,6 +3,7 @@
 // Built once per zone (segments and rings bucketed on a coarse grid); at() allocates nothing.
 
 import type { Area, Polyline, XZ } from '../../../shared/types.ts';
+import type { IndoorKind } from './director.ts';
 import type { Surface } from './footsteps.ts';
 
 export interface SurfaceZone { paths: readonly Polyline[]; roads: readonly Polyline[]; areas: readonly Area[] }
@@ -90,4 +91,14 @@ export class GroundSurfaceIndex {
     }
     return this.fallback;
   }
+}
+
+/** Ambience room of the active scene (null = outdoors). Scene ids: core/sceneManager + interior / dorms / tunnels / bus. */
+export function indoorKindOf(sceneId: string | null, outdoor: boolean, dormRoomKind?: string | null): IndoorKind | null {
+  if (sceneId === 'ride:bus') return 'bus'; // the ride scene is an "outdoor" scene (sky, rain) seen from inside the bus
+  if (!sceneId || outdoor) return null;
+  if (sceneId.startsWith('tunnels:')) return 'tunnel';
+  if (sceneId.startsWith('dorm:')) return dormRoomKind === 'dining' ? 'dining' : 'dorm';
+  if (sceneId.startsWith('room:')) return sceneId === 'room:BOELTER-3420' ? 'lab3420' : 'classroom';
+  return 'corridor';
 }

@@ -69,9 +69,9 @@
 // Dev harness: client/harness/traversal.html (vite dev server), window.__trav.
 export { TRAVERSAL, createInput, createState, copyState } from './types.ts';
 export type { Anchor, AnchorKind, Prism, TraversalBounds, TraversalInput, TraversalState, TraversalWorld, WallMode } from './types.ts';
-export { stepTraversal, stepTraversalInto, attachTo, traversalDebug } from './step.ts';
-export { buildAnchorIndex, TraversalWorldIndex } from './world.ts';
-export type { AnchorIndexOptions } from './world.ts';
+export { stepTraversal, stepTraversalInto, attachTo, lastPick, pickSwingAnchor, traversalDebug } from './step.ts';
+export { buildAnchorIndex, buildAnchorIndexFromSolids, TraversalWorldIndex } from './world.ts';
+export type { AnchorIndexOptions, SolidIndexOptions, SolidInput } from './world.ts';
 export { pickAnchor, lineClear, swingBlocked, intentDir } from './aim.ts';
 export { supportAt, segmentBlocked, prismContaining, insidePrismXZ } from './geom.ts';
 export { TraversalDriver } from './driver.ts';

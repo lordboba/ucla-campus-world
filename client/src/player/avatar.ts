@@ -9,6 +9,25 @@ import { blobShadowTexture } from '../world/textures.ts';
 
 export type AvatarAnim = PlayerState['anim'];
 
+/**
+ * Traversal pose hints for the airborne anims ('fall' | 'swing' | 'wallrun' | 'climb' | 'roll'); traversal/camera.ts
+ * PoseHint is assignable. Without hints (remote players) each anim uses a default pose.
+ */
+export interface AvatarPose {
+  /** Forward lean of the whole body (rad). */ lean: number;
+  /** Sideways bank (rad, + = right side down). */ bank: number;
+  /** Forward somersault angle (rad) during a landing roll. */ spin: number;
+  /** 0..1: how far the leading arm reaches up the line. */ armRaise: number;
+  /** 0..1: legs tucked … extended. */ legExtend: number;
+}
+const TRAV_DEFAULT: Record<string, AvatarPose> = {
+  swing: { lean: 0.25, bank: 0, spin: 0, armRaise: 1, legExtend: 0.6 },
+  fall: { lean: 0.1, bank: 0, spin: 0, armRaise: 0.35, legExtend: 0.7 },
+  wallrun: { lean: 0.25, bank: 0.45, spin: 0, armRaise: 0, legExtend: 0.5 },
+  climb: { lean: -0.1, bank: 0, spin: 0, armRaise: 0.5, legExtend: 0.5 },
+  roll: { lean: 0, bank: 0, spin: 0, armRaise: 0, legExtend: 0 },
+};
+
 // Shared geometries/materials (created once for all avatars).
 let shared: {
   box: THREE.BoxGeometry; head: THREE.SphereGeometry; skin: THREE.MeshStandardMaterial; pants: THREE.MeshStandardMaterial;
@@ -64,6 +83,13 @@ export class Avatar {
   private runBlend = 0;   // 0 walk … 1 run
   private sitBlend = 0;
   private time = 0;
+  // traversal poses: blend weight, the pose being blended to, landing squash and the roll phase of hint-less avatars
+  private airBlend = 0;
+  private trav: AvatarPose = { lean: 0, bank: 0, spin: 0, armRaise: 0, legExtend: 0.5 };
+  private travAnim: AvatarAnim = 'fall';
+  private wasAir = false;
+  private squash = 0;
+  private rollPhase = 0;
 
   constructor(color: string) {
     const s = getShared();
@@ -93,12 +119,12 @@ export class Avatar {
    * Advance the animation. `speed` is the horizontal speed in m/s (drives stride
    * frequency); `heightAboveGround` keeps the blob shadow on the floor while jumping.
    */
-  update(dt: number, anim: AvatarAnim, speed: number, heightAboveGround = 0): void {
+  update(dt: number, anim: AvatarAnim, speed: number, heightAboveGround = 0, pose: AvatarPose | null = null): void {
     if (Avatar.frozen) return;
     this.time += dt;
-    const moving = anim === 'walk' || anim === 'run';
+    const moving = anim === 'walk' || anim === 'run' || anim === 'wallrun'; // a wall-run keeps the legs cycling
     this.blend += ((moving ? 1 : 0) - this.blend) * damp(10, dt);
-    this.runBlend += ((anim === 'run' ? 1 : 0) - this.runBlend) * damp(8, dt);
+    this.runBlend += ((anim === 'run' || anim === 'wallrun' ? 1 : 0) - this.runBlend) * damp(8, dt);
     this.sitBlend += ((anim === 'bus' ? 1 : 0) - this.sitBlend) * damp(8, dt);
     this.phase += dt * (3.2 + Math.min(speed, 12) * 1.15) * (moving ? 1 : 0.2);
     const b = this.blend, run = this.runBlend, sit = this.sitBlend;
@@ -121,9 +147,66 @@ export class Avatar {
     this.body.position.y = bob + breathe - sit * 0.42;
     this.body.rotation.x = -(0.04 + 0.14 * run) * b; // lean forward (-z is forward)
     this.head.rotation.x = (0.04 + 0.1 * run) * b;
+    this.body.rotation.z = 0; this.body.position.z = 0;
+    this.applyTraversalPose(dt, anim, pose);
     this.shadow.position.y = 0.03 - heightAboveGround;
     const sh = 1 / (1 + heightAboveGround * 0.6);
     this.shadow.scale.set(sh, 1, sh);
+  }
+
+  /** Landing squash (0..1 from the impact speed); the local player calls it on touch-down, remote avatars infer it. */
+  land(strength: number): void { this.squash = Math.max(this.squash, Math.min(1, Math.max(0.2, strength))); }
+
+  /**
+   * Airborne poses on top of the walk rig — original, procedural: hanging from the line with one arm up and the
+   * legs trailing, a loose fall, a banked wall-run, hand-over-hand climb, a tucked forward roll; plus the landing
+   * squash. Blended in and out so nothing snaps.
+   */
+  private applyTraversalPose(dt: number, anim: AvatarAnim, pose: AvatarPose | null): void {
+    const air = anim === 'fall' || anim === 'swing' || anim === 'wallrun' || anim === 'climb' || anim === 'roll';
+    if (air) {
+      const d = TRAV_DEFAULT[anim], t = this.trav, k = this.travAnim === anim ? damp(16, dt) : 1;
+      this.travAnim = anim;
+      const src = pose ?? d;
+      t.lean += (src.lean - t.lean) * k; t.bank += (src.bank - t.bank) * k;
+      t.armRaise += (src.armRaise - t.armRaise) * k; t.legExtend += (src.legExtend - t.legExtend) * k;
+      if (anim === 'roll') { this.rollPhase = Math.min(Math.PI * 2, this.rollPhase + dt * Math.PI * 4); t.spin = pose ? pose.spin : this.rollPhase; }
+      else { this.rollPhase = 0; t.spin = 0; }
+      if (anim === 'climb' && !pose) t.armRaise = 0.5 + 0.5 * Math.sin(this.time * 14);
+    } else if (this.wasAir && this.travAnim !== 'roll') this.squash = Math.max(this.squash, 0.45); // touched down
+    this.wasAir = air;
+    this.airBlend += ((air ? 1 : 0) - this.airBlend) * damp(air ? 16 : 9, dt);
+    this.squash *= Math.exp(-9 * dt);
+    const sq = this.squash < 0.005 ? 0 : this.squash;
+    this.body.scale.set(1 + 0.1 * sq, 1 - 0.2 * sq, 1 + 0.1 * sq);
+    const a = this.airBlend;
+    if (a < 0.003) return;
+    const t = this.trav, kind = this.travAnim, mix = (cur: number, to: number): number => cur + (to - cur) * a;
+    if (kind !== 'wallrun') {
+      // limbs: arms reach up the line / flail a little, legs tuck (rising) or trail (falling)
+      const alt = kind === 'climb' ? 1 - t.armRaise : kind === 'swing' ? 0.45 * t.armRaise : t.armRaise;
+      const sway = kind === 'fall' ? Math.sin(this.time * 7) * 0.18 : 0;
+      this.armR.root.rotation.x = mix(this.armR.root.rotation.x, 2.9 * t.armRaise + sway);
+      this.armL.root.rotation.x = mix(this.armL.root.rotation.x, 2.9 * alt - sway);
+      const elbow = kind === 'roll' ? 1.6 : 0.25;
+      this.armR.joint.rotation.x = mix(this.armR.joint.rotation.x, elbow); this.armL.joint.rotation.x = mix(this.armL.joint.rotation.x, elbow);
+      this.armR.root.rotation.z = mix(0.06, kind === 'fall' ? 0.55 : 0.12); this.armL.root.rotation.z = mix(-0.06, kind === 'fall' ? -0.55 : -0.12);
+      const tuck = 1 - t.legExtend, stagger = kind === 'climb' ? (t.armRaise - 0.5) * 0.9 : 0.18;
+      this.legL.root.rotation.x = mix(this.legL.root.rotation.x, 1.15 * tuck - 0.25 * t.legExtend + stagger);
+      this.legR.root.rotation.x = mix(this.legR.root.rotation.x, 1.15 * tuck - 0.25 * t.legExtend - stagger);
+      this.legL.joint.rotation.x = mix(this.legL.joint.rotation.x, -1.7 * tuck - 0.15);
+      this.legR.joint.rotation.x = mix(this.legR.joint.rotation.x, -1.7 * tuck - 0.35);
+    }
+    // body: lean with the line, bank on walls, somersault around the hips while rolling
+    const spin = t.spin * a, C = 0.9;
+    this.body.rotation.x = mix(this.body.rotation.x, -t.lean) - spin;
+    this.body.rotation.z = -t.bank * a;
+    if (kind === 'roll') {
+      const crouch = 0.5 * a * Math.sin(Math.min(Math.PI, t.spin * 0.5));
+      // keep the hips in place (a little lower) while the body turns over them
+      this.body.position.y += C - crouch - C * Math.cos(spin);
+      this.body.position.z = C * Math.sin(spin);
+    }
   }
 
   dispose(): void { this.shirt.dispose(); this.group.removeFromParent(); }

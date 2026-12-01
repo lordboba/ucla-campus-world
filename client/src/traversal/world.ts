@@ -6,7 +6,7 @@ import type { Anchor, AnchorKind, Prism, TraversalBounds, TraversalWorld } from 
 
 export interface AnchorIndexOptions {
   /** Terrain height at a zone position (Heightfield.heightAt). Default: flat at 0. */
-  groundAt?: (x: number, z: number) => number;
+  groundAt?: (x: number, z: number, fromY?: number) => number;
   /** Per-building seating from world/terrain-<zone>.json (TerrainFile.buildingGround[id]). Default: groundAt(centroid). */
   buildingGround?: (id: string) => BuildingGround | undefined;
   /** Base height (game y) of a building; default: BuildingGround.y (lowest terrain under the footprint). Match the renderer. */
@@ -54,10 +54,10 @@ export class TraversalWorldIndex implements TraversalWorld {
   private stamp: number[] = [];
   private gen = 0;
 
-  constructor(readonly bounds: TraversalBounds, private ground: (x: number, z: number) => number) {}
+  constructor(readonly bounds: TraversalBounds, private ground: (x: number, z: number, fromY?: number) => number) {}
 
-  groundAt(x: number, z: number): number {
-    const y = this.ground(x, z);
+  groundAt(x: number, z: number, fromY?: number): number {
+    const y = this.ground(x, z, fromY);
     return y === y ? y : 0; // NaN guard
   }
 
@@ -217,14 +217,7 @@ export function buildAnchorIndex(zone: Zone, opts: AnchorIndexOptions = {}): Tra
     if (pi >= 0) buildingCount.push(pi);
   }
 
-  const pending: Array<[number, number, number, AnchorKind, number]> = [];
-  for (const pi of buildingCount) roofAnchors(world, pi, minHeight, spacing, pending);
-  for (const [x, y, z, kind, pi] of pending) {
-    // an anchor buried in a taller neighbour is unreachable
-    if (world.insideSolid(x, y, z, pi) || world.insideSolid(x, y - 1, z, pi)) continue;
-    if (x < bounds.minX || x > bounds.maxX || z < bounds.minZ || z > bounds.maxZ) continue;
-    world.addAnchor(x, y, z, kind, pi);
-  }
+  addRoofAnchors(world, buildingCount, minHeight, spacing);
 
   const treeH = opts.treeHeight ?? 7.5;
   for (const t of opts.trees ?? zone.trees) {
@@ -235,5 +228,58 @@ export function buildAnchorIndex(zone: Zone, opts: AnchorIndexOptions = {}): Tra
   if (opts.landmarkPoints) for (const p of opts.landmarkPoints) {
     if (p[0] === p[0] && p[1] === p[1] && p[2] === p[2]) world.addAnchor(p[0], p[1], p[2], 'landmark');
   }
+  return world;
+}
+
+/** Roof-corner / roof-edge anchors for the given prisms (anchors buried in a taller neighbour or outside the zone are dropped). */
+function addRoofAnchors(world: TraversalWorldIndex, prismIds: readonly number[], minHeight: number, spacing: number): void {
+  const bounds = world.bounds;
+  const pending: Array<[number, number, number, AnchorKind, number]> = [];
+  for (const pi of prismIds) roofAnchors(world, pi, minHeight, spacing, pending);
+  for (const [x, y, z, kind, pi] of pending) {
+    // an anchor buried in a taller neighbour is unreachable
+    if (world.insideSolid(x, y, z, pi) || world.insideSolid(x, y - 1, z, pi)) continue;
+    if (x < bounds.minX || x > bounds.maxX || z < bounds.minZ || z > bounds.maxZ) continue;
+    world.addAnchor(x, y, z, kind, pi);
+  }
+
+}
+
+/** One solid for buildAnchorIndexFromSolids(): absolute heights, as a scene's collision grid holds it. */
+export interface SolidInput {
+  ring: XZ[]; holes?: XZ[][]; bottom: number; top: number;
+  /** Caller reference kept on the prism (index into Zone.buildings, or negative). */
+  ref?: number;
+  /** false = collide only, no roof anchors (tree trunks, kerbs). Default true. */
+  anchors?: boolean;
+}
+
+export interface SolidIndexOptions {
+  groundAt?: (x: number, z: number, fromY?: number) => number;
+  /** Extra grapple points in absolute game coordinates (landmark points, tree tops); kind per list. */
+  landmarkPoints?: ReadonlyArray<readonly [number, number, number]>;
+  treeTops?: ReadonlyArray<readonly [number, number, number]>;
+  minAnchorHeight?: number;
+  edgeSpacing?: number;
+}
+
+/**
+ * The integrator's variant of buildAnchorIndex(): the TraversalWorld is derived from the EXACT solids the scene
+ * collides with (its collision grid: seated buildings, landmark solids, POI walls, tree trunks), so the swing
+ * simulation, the on-foot collision and the camera can never disagree about where a wall is.
+ */
+export function buildAnchorIndexFromSolids(bounds: TraversalBounds, solids: ReadonlyArray<SolidInput>, opts: SolidIndexOptions = {}): TraversalWorldIndex {
+  const world = new TraversalWorldIndex(bounds, opts.groundAt ?? (() => 0));
+  const roofs: number[] = [];
+  for (const s of solids) {
+    const pi = world.addPrism(s.ring, s.holes, s.bottom, s.top, s.ref ?? -1);
+    if (pi >= 0 && s.anchors !== false) roofs.push(pi);
+  }
+  addRoofAnchors(world, roofs, opts.minAnchorHeight ?? 4.5, opts.edgeSpacing ?? 12);
+  if (opts.treeTops) for (const p of opts.treeTops) {
+    if (world.insideSolid(p[0], p[1], p[2]) || p[0] < bounds.minX || p[0] > bounds.maxX || p[2] < bounds.minZ || p[2] > bounds.maxZ) continue;
+    world.addAnchor(p[0], p[1], p[2], 'tree');
+  }
+  if (opts.landmarkPoints) for (const p of opts.landmarkPoints) world.addAnchor(p[0], p[1], p[2], 'landmark');
   return world;
 }

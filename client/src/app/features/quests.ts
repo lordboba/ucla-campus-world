@@ -42,7 +42,7 @@ import {
 } from '../../quests/index.ts';
 import type { CheckpointRing, ObjectiveBeacon, QuestManagerState, QuestProp, QuestWaypoint } from '../../quests/index.ts';
 import { CosmeticsLayer, lineColorOf } from '../../quests/world/cosmetics.ts';
-import { createCartProp, createKickStage, footTrialPlan, QUEST_CART_INTERACT } from '../../quests/world/extras.ts';
+import { createCartProp, createKickStage, footTrialPlan, QUEST_CART_INTERACT, swingTrialPlan } from '../../quests/world/extras.ts';
 import type { KickStage } from '../../quests/world/extras.ts';
 import { FIELD_LEN, prepareStadiumZone, ROWS, rowHeight, rowT, SEAT_END, SEGMENTS, StadiumModel } from '../../rosebowl/index.ts';
 import type { RoseBowlHandle } from '../../rosebowl/index.ts';
@@ -224,7 +224,8 @@ export async function register(ctx: AppContext): Promise<void> {
     },
     // without the traversal feature the Swing Time Trial is run on foot: rings on open ground, medals for running
     transformPlan: (plan: QuestPlan) => {
-      if (plan.questId === 'swing-trials' && !ctx.services.has('traversal')) return footTrialPlan(plan, zones.get('ucla')!);
+      // ... with it: hoops over open ground at swing height, medal times from measured swing speeds (swingTrialPlan)
+      if (plan.questId === 'swing-trials') return ctx.services.has('traversal') ? swingTrialPlan(plan, zones.get('ucla')!) : footTrialPlan(plan, zones.get('ucla')!);
       if (plan.questId === 'tunnel-survey') return nearestFirst(plan, s.zone === 'ucla' ? [s.pos[0], s.pos[2]] : zones.get('ucla')!.spawn);
       return plan;
     },

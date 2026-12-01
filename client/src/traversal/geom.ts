@@ -99,7 +99,7 @@ const supScratch: number[] = [];
  * Prisms whose top is above maxY are walls / ceilings from the caller's point of view and are ignored.
  */
 export function supportAt(world: TraversalWorld, x: number, z: number, maxY: number): number {
-  let best = world.groundAt(x, z);
+  let best = world.groundAt(x, z, maxY);
   const n = world.queryPrisms(x, z, x, z, supScratch);
   const prisms = world.prisms;
   for (let i = 0; i < n; i++) {

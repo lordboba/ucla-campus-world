@@ -1,68 +1,39 @@
 import { describe, expect, it } from 'vitest';
 import { stepTraversal, stepTraversalInto } from '../../src/traversal/step.ts';
 import { TRAVERSAL as T, createInput, createState } from '../../src/traversal/types.ts';
-import type { TraversalInput } from '../../src/traversal/types.ts';
 import { traversalAnim } from '../../src/traversal/camera.ts';
 import { simpleWorld } from './helpers.ts';
-
-/** The movement maths of client/src/player/controller.ts (flat ground, no collider), for comparison. */
-function referenceController() {
-  const WALK = 5, RUN = 10.5, JUMP = 6.2, GRAV = 18;
-  const damp = (rate: number, dt: number): number => 1 - Math.exp(-rate * dt);
-  const st = { x: 0, y: 0, z: 0, velX: 0, velY: 0, velZ: 0, onGround: true, prevJump: false };
-  return {
-    st,
-    update(dt: number, input: TraversalInput): void {
-      let mx = input.moveX, my = input.moveY;
-      const mag = Math.hypot(mx, my);
-      if (mag > 1) { mx /= mag; my /= mag; }
-      const sin = Math.sin(input.camYaw), cos = Math.cos(input.camYaw);
-      const running = input.run && mag > 0.05;
-      const top = running ? RUN : WALK;
-      const wantX = (-sin * my + cos * mx) * top, wantZ = (-cos * my - sin * mx) * top;
-      const k = damp(st.onGround ? 14 : 3, dt);
-      st.velX += (wantX - st.velX) * k; st.velZ += (wantZ - st.velZ) * k;
-      const pressed = input.jump && !st.prevJump; st.prevJump = input.jump;
-      if (pressed && st.onGround) { st.velY = JUMP; st.onGround = false; }
-      if (!st.onGround) {
-        st.velY -= GRAV * dt; st.y += st.velY * dt;
-        if (st.y <= 0) { st.y = 0; st.velY = 0; st.onGround = true; }
-      }
-      st.x += st.velX * dt; st.z += st.velZ * dt;
-    },
-  };
-}
 
 describe('on foot (never grappling)', () => {
   // anchors and a far building exist, but the swing button is never touched
   const world = simpleWorld([[0, 20, -15], [10, 25, 10]], [{ ring: [[200, 200], [220, 200], [220, 220], [200, 220]], bottom: -5, top: 30 }]);
 
-  it('matches the plain controller: walk, run, turn, jump', () => {
-    const ref = referenceController();
+  it('keeps the plain walker\'s numbers: walk 5, run 10.5 m/s, a held jump of ~1.07 m; never swings, rolls or wall-moves', () => {
     const s = createState(0, 0, 0);
     const inp = createInput();
     const dt = 1 / 60;
-    let maxErr = 0, maxJump = 0, refMaxJump = 0;
+    let maxJump = 0, walkTop = 0, runTop = 0;
     for (let i = 0; i < 60 * 40; i++) {
       const t = i * dt;
       inp.moveY = t < 30 ? 1 : 0; inp.moveX = t > 6 && t < 9 ? 1 : t > 20 && t < 22 ? -1 : 0;
       inp.run = t > 3 && t < 26;
       inp.camYaw = t < 12 ? 0 : 1.2;
-      inp.jump = (t > 2 && t < 2.1) || (t > 5 && t < 5.1) || (t > 15 && t < 15.05) || (t > 32 && t < 32.1);
-      ref.update(dt, inp);
+      inp.jump = (t > 2 && t < 2.6) || (t > 5 && t < 5.6) || (t > 15 && t < 15.6) || (t > 32 && t < 32.6); // held: full height
       stepTraversalInto(s, s, inp, world, dt);
-      maxErr = Math.max(maxErr, Math.hypot(s.x - ref.st.x, s.z - ref.st.z));
-      maxJump = Math.max(maxJump, s.y); refMaxJump = Math.max(refMaxJump, ref.st.y);
-      expect(Math.abs(s.y - ref.st.y)).toBeLessThan(0.12);
+      const hs = Math.hypot(s.vx, s.vz);
+      if (t < 3) walkTop = Math.max(walkTop, hs); else if (t < 26) runTop = Math.max(runTop, hs);
+      maxJump = Math.max(maxJump, s.y);
       expect(s.attached).toBe(false);
       expect(s.wall).toBe(0);
       expect(s.rollT).toBe(0);
       expect(['idle', 'walk', 'run', 'fall']).toContain(traversalAnim(s));
     }
-    expect(maxErr).toBeLessThan(0.25);       // over ~290 m of travel
-    expect(Math.abs(maxJump - refMaxJump)).toBeLessThan(0.08);
+    expect(walkTop).toBeCloseTo(T.WALK_SPEED, 3);
+    expect(runTop).toBeCloseTo(T.RUN_SPEED, 3);
+    expect(maxJump).toBeGreaterThan(1.0);     // v² / 2g = 6.2² / 36 = 1.068 m, as player/controller.ts
+    expect(maxJump).toBeLessThan(1.1);
     expect(s.grounded).toBe(true);
-    expect(Math.hypot(s.vx, s.vz)).toBeLessThan(0.01);
+    expect(Math.hypot(s.vx, s.vz)).toBe(0);    // the stop is crisp: it really ends
   });
 
   it('sprint speed is sustained indefinitely (no stamina)', () => {

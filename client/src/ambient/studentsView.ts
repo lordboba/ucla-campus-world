@@ -115,9 +115,12 @@ vec3 ambFigureColor(vec3 base) {
 }
 `;
 
-/** Lambert material (scene lights + fog apply) with the figure rig patched into the vertex stage. */
-export function makeFigureMaterial(time: { value: number }): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+/**
+ * Standard material (rough, non-metallic: scene lights, the HDR sky light and fog apply) with the figure rig patched into
+ * the vertex stage. Not Lambert: the lit exterior lights shaded faces through scene.environment, which Lambert ignores.
+ */
+export function makeFigureMaterial(time: { value: number }): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uAmbTime = time;
     sh.vertexShader = sh.vertexShader
@@ -164,7 +167,7 @@ export class StudentsView {
   drawn = 0;
   private readonly base: THREE.BufferGeometry;
   private readonly inst: ReturnType<typeof instanced>;
-  private readonly mat: THREE.MeshLambertMaterial;
+  private readonly mat: THREE.MeshStandardMaterial;
   private readonly shadowGeo: THREE.InstancedBufferGeometry;
   private readonly shadowMat: THREE.ShaderMaterial;
   private readonly mesh: THREE.Mesh; private readonly shadows: THREE.Mesh;

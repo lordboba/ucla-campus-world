@@ -15,12 +15,14 @@ export const LIMITS = {
   chatWindowMs: 5_000,
   floodBurst: 120,      // total messages per connection ...
   floodWindowMs: 1_000, // ... per second (excess is dropped silently)
+  grappleMax: 80,       // metres between a player and the grapple anchor they report (client rope: 54 m + lag)
   cosMax: 5,            // equipped cosmetic ids per player (one per slot)
   maxPlayers: 100,      // full-roster snapshots are O(n^2): ~13 kB per frame per client at 100 players
 } as const;
 
 export const ZONES: readonly ZoneId[] = ['ucla', 'rosebowl', 'jrs'];
-export const ANIMS: readonly PlayerState['anim'][] = ['idle', 'walk', 'run', 'bus'];
+// 'fall' | 'swing' | 'wallrun' | 'climb' | 'roll' are the traversal (grapple-and-swing) anims, outdoors only on the client
+export const ANIMS: readonly PlayerState['anim'][] = ['idle', 'walk', 'run', 'bus', 'fall', 'swing', 'wallrun', 'climb', 'roll'];
 
 export const PALETTE = [
   '#2774ae', '#ffd100', '#e4572e', '#17bebb', '#76b041', '#a23b72',
@@ -95,8 +97,18 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
     if (!Array.isArray(m.cos) || m.cos.length > LIMITS.cosMax || !m.cos.every((c) => typeof c === 'string' && COS_ID.test(c))) return 'state: bad cos';
     if (m.cos.length > 0) cos = m.cos as string[];
   }
+  // grapple anchor (display only: others draw the line): 3 finite numbers near the player, outdoors; else a bad frame
+  let g: [number, number, number] | undefined;
+  if (m.g !== undefined && m.g !== null) {
+    const a = m.g;
+    if (!Array.isArray(a) || a.length !== 3 || !a.every(finite)) return 'state: g must be 3 finite numbers';
+    const [gx, gy, gz] = a as [number, number, number];
+    if (Math.hypot(gx - x, gy - y, gz - z) > LIMITS.grappleMax) return 'state: grapple anchor out of range';
+    if (interior === null) g = [gx, gy, gz]; // a line indoors is dropped, not an error
+  }
   return {
     ...(cos ? { cos } : {}),
+    ...(g ? { g } : {}),
     t: 'state',
     zone: m.zone as ZoneId,
     interior,

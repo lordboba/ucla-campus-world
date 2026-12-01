@@ -8,7 +8,7 @@ import type { SceneBounds } from '../core/sceneManager.ts';
 import { clamp, damp, lerpAngle, wrapAngle } from '../core/math.ts';
 import type { LocalState } from '../core/state.ts';
 import type { Collider } from '../world/collision.ts';
-import { Avatar } from './avatar.ts';
+import { Avatar, type AvatarPose } from './avatar.ts';
 import type { Input } from './input.ts';
 
 import { PLAYER_RADIUS } from './playerConst.ts';
@@ -16,34 +16,42 @@ export { PLAYER_RADIUS };
 const WALK_SPEED = 5, RUN_SPEED = 10.5, JUMP_SPEED = 6.2, GRAVITY = 18;
 const EYE = 1.55;
 const MAX_STEP = 0.3; // collision sub-step (m) so fast movement cannot tunnel through thin walls
-/**
- * Terrain following (only while a groundProbe is set, i.e. outdoors):
- * a move is refused when the ground rises by more than MAX_CLIMB over the last CLIMB_RUN metres of it
- * (steeper than ~61 degrees: retaining walls, cut banks, the face of a stand; two 0.43 m stair risers are
- * still fine, so a stair flight can be joined from its side near the bottom). Anything gentler is simply
- * followed, going DOWN is always allowed (the player drops off ledges and falls), and a refused move is
- * retried along x and z separately so the player slides along the foot of a wall instead of sticking to it.
- */
-export const MAX_CLIMB = 0.9;
-export const CLIMB_RUN = 0.5;
+// Terrain following (only while a groundProbe is set, i.e. outdoors): the climb rule lives in ./climbRule.ts
+// (shared with the traversal simulation). A refused move is retried along x and z separately so the player
+// slides along the foot of a wall instead of sticking to it.
+import { canClimb, type GroundProbe } from './climbRule.ts';
+export { canClimb, CLIMB_RUN, MAX_CLIMB } from './climbRule.ts';
+export type { GroundProbe } from './climbRule.ts';
 /** Walking off an edge higher than this starts a fall instead of snapping the feet down. */
 const DROP_SNAP = 0.6;
 
-/** Walkable height under (x, z) for somebody whose feet are at fromY. */
-export type GroundProbe = (x: number, z: number, fromY?: number) => number;
-
-/** Pure climb rule (unit tested): may somebody at feet height `y` move from (ax, az) to (bx, bz)? */
-export function canClimb(probe: GroundProbe, ax: number, az: number, bx: number, bz: number, y: number): boolean {
-  const dx = bx - ax, dz = bz - az, len = Math.hypot(dx, dz);
-  if (len < 1e-6) return true;
-  const gb = probe(bx, bz, y);
-  if (gb <= y) return true;                              // level or downhill from where the feet are (also: airborne above it)
-  // airborne (jumping) and nearly clearing the edge: let the jump finish on top
-  if (y - probe(ax, az, y) > 0.25 && gb - y <= 0.3) return true;
-  // slope over a fixed run behind the target point, so the rule does not depend on speed or frame rate
-  const k = CLIMB_RUN / len;
-  return gb - probe(bx - dx * k, bz - dz * k, y) <= MAX_CLIMB;
+/** What the player wants this frame, as handed to a PlayerMover (already neutral while !canMove / input blocked). */
+export interface MoveIntent { moveX: number; moveY: number; run: boolean; jump: boolean; grapple: boolean; camYaw: number; camPitch: number; }
+/** What a PlayerMover reports back for the avatar and the shared state. */
+export interface MoverResult { anim: LocalState['anim']; speed: number; height: number; pose: AvatarPose | null; }
+/**
+ * Outdoor movement hook (app/features/traversal.ts: the grapple-and-swing simulation). While one is set, a
+ * groundProbe exists (exterior scenes) and ready() is true, it replaces the MOVEMENT half of update(): it moves
+ * `position` / `yaw` / `groundY` itself. Camera angles, zoom, the avatar, the shared state and the orbit camera
+ * stay with the controller; teleport() tells it where the player was put. Indoors the built-in walker runs.
+ */
+export interface PlayerMover {
+  ready(): boolean;
+  teleport(x: number, y: number, z: number, yaw: number): void;
+  update(dt: number, ctl: PlayerController, intent: MoveIntent, out: MoverResult): void;
 }
+/** Camera feel written by the mover every frame (all neutral = the plain orbit camera). */
+export interface CameraFx {
+  /** Degrees added to the base field of view (speed kick). */
+  fovAdd: number;
+  /** Boom length multiplier (pull back at speed). */
+  distScale: number;
+  /** Look-at offset in metres (look-ahead along the motion). */
+  lookX: number; lookY: number; lookZ: number;
+  /** Follow lag time constant in seconds (0 = rigid). The target never trails by more than MAX_TRAIL metres. */
+  lag: number;
+}
+const MAX_TRAIL = 2.2;
 
 export class PlayerController {
   readonly avatar: Avatar;
@@ -71,6 +79,17 @@ export class PlayerController {
   sensitivity = 1;
   /** When set, the avatar plays this animation regardless of movement (bus ride, emotes). */
   forcedAnim: LocalState['anim'] | null = null;
+  /** Outdoor movement hook (see PlayerMover); null = the built-in walker everywhere. */
+  mover: PlayerMover | null = null;
+  /** Camera feel (FOV kick, look-ahead, follow lag); the mover writes it, anything else leaves it neutral. */
+  readonly camFx: CameraFx = { fovAdd: 0, distScale: 1, lookX: 0, lookY: 0, lookZ: 0, lag: 0 };
+  /** True while the mover (not the built-in walker) moved the player this frame. */
+  moverActive = false;
+  private baseFov = 60;
+  private follow = new THREE.Vector3();
+  private followValid = false;
+  private intent: MoveIntent = { moveX: 0, moveY: 0, run: false, jump: false, grapple: false, camYaw: 0, camPitch: 0 };
+  private moved: MoverResult = { anim: 'idle', speed: 0, height: 0, pose: null };
   private velX = 0; private velZ = 0; private velY = 0;
   private onGround = true;
   private curDist = 7;
@@ -80,6 +99,7 @@ export class PlayerController {
 
   constructor(private camera: THREE.PerspectiveCamera, private input: Input, private state: LocalState) {
     this.avatar = new Avatar(state.color);
+    this.baseFov = camera.fov;
   }
 
   /** Move instantly; the collider (if given) pushes the player out of solids. */
@@ -104,6 +124,8 @@ export class PlayerController {
     this.position.set(this.p2.x, y, this.p2.z);
     this.velX = this.velZ = this.velY = 0; this.onGround = true;
     this.curDist = this.camDist;
+    this.followValid = false; // the camera snaps with the player
+    if (probe) this.mover?.teleport(this.position.x, y, this.position.z, this.yaw);
     this.syncState('idle');
   }
 
@@ -128,11 +150,32 @@ export class PlayerController {
     const running = input.run && mag > 0.05 && this.canMove;
     const top = running ? RUN_SPEED : WALK_SPEED;
     const wantX = (-sin * my + cos * mx) * top, wantZ = (-cos * my - sin * mx) * top;
+    // ---- outdoors with a mover (traversal): it owns position / yaw / groundY; the rest stays here ----
+    const probe = this.groundProbe;
+    const mover = probe && this.mover && this.mover.ready() ? this.mover : null;
+    this.moverActive = !!mover;
+    if (mover) {
+      const it = this.intent, pressed = input.consume('jump');
+      it.moveX = mx; it.moveY = my; it.run = running; it.camYaw = this.camYaw; it.camPitch = this.camPitch;
+      it.jump = this.canMove && (input.jumpHeld || pressed);
+      it.grapple = this.canMove && input.grappleHeld;
+      const out = this.moved;
+      mover.update(dt, this, it, out);
+      this.speed = out.speed;
+      this.velX = this.velZ = this.velY = 0; this.onGround = true; // a clean hand-over to the walker indoors
+      const anim = this.forcedAnim ?? out.anim;
+      this.avatar.group.position.copy(this.position);
+      this.avatar.group.rotation.y = this.yaw;
+      this.avatar.update(dt, anim, this.speed, out.height, this.forcedAnim ? null : out.pose);
+      this.syncState(anim);
+      this.updateCamera(dt, collider);
+      return;
+    }
+    this.resetCamFx();
     const k = damp(this.onGround ? 14 : 3, dt);
     this.velX += (wantX - this.velX) * k; this.velZ += (wantZ - this.velZ) * k;
 
     // ---- jump / gravity ----
-    const probe = this.groundProbe;
     if (probe) {
       this.groundY = probe(this.position.x, this.position.z, this.position.y);
       // walked off a ledge: fall instead of snapping down
@@ -210,10 +253,21 @@ export class PlayerController {
 
   /** Orbit camera only (used while the start screen is up / when movement is not wanted). */
   updateCamera(dt: number, collider: Collider | null): void {
+    const fx = this.camFx;
     const t = this.target.set(this.position.x, this.position.y + EYE, this.position.z);
+    if (fx.lag > 0 && this.followValid && dt > 0) {
+      // slight follow lag: the camera eases after the player, but never trails far (and never through a teleport)
+      const f = this.follow.lerp(t, damp(1 / fx.lag, dt));
+      const dx = t.x - f.x, dy = t.y - f.y, dz = t.z - f.z, d2 = dx * dx + dy * dy + dz * dz;
+      if (d2 > MAX_TRAIL * MAX_TRAIL) { const k = 1 - MAX_TRAIL / Math.sqrt(d2); f.x += dx * k; f.y += dy * k; f.z += dz * k; }
+      t.copy(f);
+    } else { this.follow.copy(t); this.followValid = true; }
+    t.x += fx.lookX; t.y += fx.lookY; t.z += fx.lookZ;
+    const fov = this.baseFov + fx.fovAdd;
+    if (Math.abs(this.camera.fov - fov) > 0.01) { this.camera.fov = fov; this.camera.updateProjectionMatrix(); }
     const cp = Math.cos(this.camPitch), sp = Math.sin(this.camPitch);
     const ox = Math.sin(this.camYaw) * cp, oz = Math.cos(this.camYaw) * cp;
-    let want = this.camDist;
+    let want = this.camDist * fx.distScale;
     if (collider) {
       const hit = collider.segmentCast(t.x, t.z, t.x + ox * want, t.z + oz * want, t.y, t.y + sp * want);
       if (hit < 1) want = Math.max(0.6, want * hit - 0.35);
@@ -236,6 +290,12 @@ export class PlayerController {
     this.camera.position.set(cx, Math.max(floor, t.y + sp * d), cz);
     this.camera.lookAt(t);
     this.avatar.group.visible = d > 1.0; // do not look through our own head when squeezed against a wall
+  }
+
+  /** Back to the plain orbit camera (the built-in walker is moving the player). */
+  private resetCamFx(): void {
+    const fx = this.camFx;
+    fx.fovAdd = 0; fx.distScale = 1; fx.lookX = fx.lookY = fx.lookZ = 0; fx.lag = 0;
   }
 
   private syncState(anim: LocalState['anim']): void {

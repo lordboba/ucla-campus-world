@@ -164,6 +164,7 @@ export class NetClient {
     const payload = JSON.stringify({
       t: 'state', zone: s.zone, interior: s.interior, room: s.room,
       p: [r(s.pos[0]), r(s.pos[1]), r(s.pos[2])], yaw: r(s.yaw), anim: s.anim,
+      ...(s.g && !s.interior ? { g: [r(s.g[0]), r(s.g[1]), r(s.g[2])] as [number, number, number] } : {}), // grapple anchor: others draw our line
       ...(s.cos && s.cos.length ? { cos: s.cos } : {}), // equipped quest cosmetics (title, trail ...), display only
     } satisfies C2S);
     const now = performance.now();

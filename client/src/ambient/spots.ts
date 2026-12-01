@@ -12,6 +12,8 @@ export interface StandSection {
   /** Height of the front row (world y). */
   y0: number;
   a0: number; a1: number;
+  /** Rotation of the ellipse about its centre (radians; its local +x axis points along (cos yaw, sin yaw) in x/z). Default 0. */
+  yaw?: number;
 }
 export interface GameDay {
   stands: StandSection[];

@@ -48,14 +48,14 @@ export class BusView {
   readonly poses: BusPose[] = [];
   private readonly body: THREE.InstancedMesh; private readonly beams: THREE.InstancedMesh;
   private readonly geo: THREE.BufferGeometry; private readonly beamGeo: THREE.BufferGeometry;
-  private readonly mat: THREE.MeshLambertMaterial; private readonly beamMat: THREE.MeshBasicMaterial;
+  private readonly mat: THREE.MeshStandardMaterial; private readonly beamMat: THREE.MeshBasicMaterial;
   private readonly night = { value: 0 };
   private readonly yaw: Float32Array;
   private first = true;
 
   constructor(readonly count: number) {
     this.geo = buildBusGeometry(); this.beamGeo = buildBeamGeometry();
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
     this.mat.onBeforeCompile = (sh) => {
       sh.uniforms.uAmbNight = this.night;
       sh.vertexShader = sh.vertexShader

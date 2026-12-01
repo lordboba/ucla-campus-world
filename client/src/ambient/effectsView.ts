@@ -225,7 +225,8 @@ export class GameDayView {
       const rows = Math.max(1, Math.round(s.depth / 0.9));
       for (let i = 0; i < m; i++, k++) {
         const u = hash01(k * 5 + 1), row = Math.floor(hash01(k * 5 + 2) * rows), t = (row + 0.5) / rows, a = s.a0 + (s.a1 - s.a0) * u;
-        pos[k * 3] = s.cx + Math.cos(a) * (s.rx + s.depth * t); pos[k * 3 + 2] = s.cz + Math.sin(a) * (s.rz + s.depth * t);
+        const ex = Math.cos(a) * (s.rx + s.depth * t), ez = Math.sin(a) * (s.rz + s.depth * t), cy = Math.cos(s.yaw ?? 0), sy = Math.sin(s.yaw ?? 0);
+        pos[k * 3] = s.cx + ex * cy - ez * sy; pos[k * 3 + 2] = s.cz + ex * sy + ez * cy;
         pos[k * 3 + 1] = s.y0 + s.rise * t + 0.9;
         seed[k * 4] = a / 6.2832; seed[k * 4 + 1] = hash01(k * 5 + 3); seed[k * 4 + 2] = hash01(k * 5 + 4);
       }
@@ -240,8 +241,9 @@ export class GameDayView {
     for (const s of day.stands) {
       const arc = Math.abs(s.a1 - s.a0) * (s.rx + s.rz + 2 * s.depth) * 0.5, count = Math.max(2, Math.round(arc / (day.pennantSpacing ?? 9)));
       for (let i = 0; i < count; i++, flags++) {
-        const a = s.a0 + (s.a1 - s.a0) * ((i + 0.5) / count), x = s.cx + Math.cos(a) * (s.rx + s.depth + 0.6), z = s.cz + Math.sin(a) * (s.rz + s.depth + 0.6);
-        const y = s.y0 + s.rise, top = y + 5, tx = -Math.sin(a), tz = Math.cos(a), c = flags % 2 ? cb : ca, ph = flags * 1.3;
+        const a = s.a0 + (s.a1 - s.a0) * ((i + 0.5) / count), cy = Math.cos(s.yaw ?? 0), sy = Math.sin(s.yaw ?? 0);
+        const ex = Math.cos(a) * (s.rx + s.depth + 0.6), ez = Math.sin(a) * (s.rz + s.depth + 0.6), x = s.cx + ex * cy - ez * sy, z = s.cz + ex * sy + ez * cy;
+        const y = s.y0 + s.rise, top = y + 5, tx = -Math.sin(a) * cy - Math.cos(a) * sy, tz = -Math.sin(a) * sy + Math.cos(a) * cy, c = flags % 2 ? cb : ca, ph = flags * 1.3;
         const quad = (ax: number, ay: number, az: number, bx: number, by: number, bz: number, cx: number, cy: number, cz: number, col: THREE.Color, w0: number, w1: number, w2: number): void => {
           P.push(ax, ay, az, bx, by, bz, cx, cy, cz); for (let q = 0; q < 3; q++) C.push(col.r, col.g, col.b); W.push(w0, ph, w1, ph, w2, ph);
         };

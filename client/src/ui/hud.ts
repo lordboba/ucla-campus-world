@@ -37,7 +37,7 @@ export class Hud {
     addHudButton(h('button', { type: 'button', id: 'fps-toggle', title: 'Toggle FPS (F3)', onclick: () => this.toggleFps() }, 'FPS'), { narrow: 'more', root: buttons });
     addHudButton(h('button', { type: 'button', id: 'map-toggle', title: 'Map (M)', onclick: () => host.bus.emit('ui:map', { open: true }) }, 'Map'), { narrow: 'row', root: buttons });
     const compass = h('div', { class: 'compass', id: 'compass' }, this.headingEl, this.arrow as unknown as HTMLElement, this.wpEl);
-    const help = h('div', { class: 'help' }, 'WASD move · Shift run · Space jump · E interact · Enter chat · M map · F3 FPS');
+    const help = h('div', { class: 'help' }, 'WASD move · Shift run · Space jump · hold Q / right mouse: swing (outdoors) · E interact · Enter chat · M map · F3 FPS');
     this.setAttribution('© OpenStreetMap contributors');
     this.el = h('div', { class: 'hud hidden' }, h('div', { class: 'hud-left' }, info, buttons), compass, this.toasts, this.promptEl, help);
     this.promptEl.addEventListener('click', () => host.interact());

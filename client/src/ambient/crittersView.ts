@@ -31,10 +31,10 @@ export function buildSquirrelGeometry(): THREE.BufferGeometry {
 
 export class SquirrelsView {
   readonly mesh: THREE.InstancedMesh;
-  private readonly geo: THREE.BufferGeometry; private readonly mat: THREE.MeshLambertMaterial;
+  private readonly geo: THREE.BufferGeometry; private readonly mat: THREE.MeshStandardMaterial;
   constructor(capacity: number, scale = 1.5) {
     this.geo = buildSquirrelGeometry(); this.geo.scale(scale, scale, scale);
-    this.mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
     this.mesh = new THREE.InstancedMesh(this.geo, this.mat, Math.max(1, capacity));
     this.mesh.frustumCulled = false; this.mesh.name = 'ambient-squirrels'; this.mesh.count = capacity;
     for (let i = 0; i < capacity; i++) this.mesh.setMatrixAt(i, ZERO);

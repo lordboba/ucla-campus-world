@@ -16,6 +16,8 @@ export class Input {
   private lookX = 0; private lookY = 0; private zoom = 0;
   private touchX = 0; private touchY = 0; private touchRun = false;
   private dragging = false;
+  /** Right mouse button / touch buttons held (swing, jump): see grappleHeld / jumpHeld. */
+  private rmb = false; private touchSwing = false; private touchJump = false;
   private listeners: Array<() => void> = [];
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -32,14 +34,15 @@ export class Input {
       if (e.code.startsWith('Arrow')) e.preventDefault();
     });
     on(window, 'keyup', (e: KeyboardEvent) => { this.keys.delete(e.code); });
-    on(window, 'blur', () => { this.keys.clear(); this.dragging = false; });
+    on(window, 'blur', () => { this.keys.clear(); this.dragging = false; this.rmb = false; });
     on(document, 'pointerlockchange', () => { this.locked = document.pointerLockElement === this.canvas; });
     on(canvas, 'mousedown', (e: MouseEvent) => {
       if (!this.enabled) return;
       this.dragging = true;
+      if (e.button === 2) this.rmb = true; // hold right mouse = swing (traversal)
       if (e.button === 0 && !this.locked) this.requestLock();
     });
-    on(window, 'mouseup', () => { this.dragging = false; });
+    on(window, 'mouseup', (e: MouseEvent) => { this.dragging = false; if (e.button === 2) this.rmb = false; });
     on(window, 'mousemove', (e: MouseEvent) => {
       if (!this.enabled || this.lookFrozen || !(this.locked || this.dragging)) return;
       this.lookX += e.movementX; this.lookY += e.movementY;
@@ -59,13 +62,17 @@ export class Input {
 
   setEnabled(v: boolean): void {
     this.enabled = v;
-    if (!v) { this.keys.clear(); this.pressed.clear(); this.lookX = this.lookY = this.zoom = 0; this.dragging = false; }
+    if (!v) { this.keys.clear(); this.pressed.clear(); this.lookX = this.lookY = this.zoom = 0; this.dragging = false; this.rmb = this.touchSwing = this.touchJump = false; }
   }
 
   // ---- touch controls feed these ----
   setMove(x: number, y: number, run = false): void { this.touchX = x; this.touchY = y; this.touchRun = run; }
   addLook(dx: number, dy: number): void { if (this.enabled && !this.lookFrozen) { this.lookX += dx; this.lookY += dy; } }
   press(a: Action): void { if (this.enabled) this.pressed.add(a); }
+  /** Held state of a touch button ('swing': press = fire, hold = stay attached, release = launch; 'jump': hold for a higher jump). */
+  setHeld(button: 'swing' | 'jump', held: boolean): void {
+    if (button === 'swing') this.touchSwing = held && this.enabled; else this.touchJump = held && this.enabled;
+  }
 
   // ---- read by the controller ----
   /** Strafe axis: -1 (left) … 1 (right). */
@@ -79,7 +86,9 @@ export class Input {
     return Math.max(-1, Math.min(1, k + this.touchY));
   }
   get run(): boolean { return this.down('ShiftLeft') || this.down('ShiftRight') || this.touchRun; }
-  get jumpHeld(): boolean { return this.down('Space'); }
+  get jumpHeld(): boolean { return this.down('Space') || (this.enabled && this.touchJump); }
+  /** Swing button held: Q, right mouse button or the touch SWING button. */
+  get grappleHeld(): boolean { return this.enabled && (this.keys.has('KeyQ') || this.rmb || this.touchSwing); }
 
   private down(code: string): boolean { return this.enabled && this.keys.has(code); }
 

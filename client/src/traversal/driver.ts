@@ -14,6 +14,10 @@ export class TraversalDriver {
   private prev: TraversalState;
   private acc = 0;
   private latched = createInput();
+  /** Called before every simulation tick with the state and the input about to be used (bots, scripted traces: per tick, so frame-rate independent). */
+  inputHook: ((state: TraversalState, input: TraversalInput) => void) | null = null;
+  /** The input record of the last tick (after the hook). */
+  get lastInput(): TraversalInput { return this.latched; }
   private jumpLatch = false;
   private grappleTap = false;
 
@@ -26,9 +30,20 @@ export class TraversalDriver {
     const anchorless = createState(x, y, z, yaw);
     anchorless.time = this.state.time;
     anchorless.attachSeq = this.state.attachSeq; anchorless.releaseSeq = this.state.releaseSeq; anchorless.landSeq = this.state.landSeq;
+    anchorless.jumpSeq = this.state.jumpSeq; anchorless.impactSeq = this.state.impactSeq;
     copyState(this.state, anchorless); copyState(this.prev, anchorless);
     this.acc = 0; this.syncRender(1);
   }
+
+  /** Shift the player without resetting the motion (an outside system nudged the position: soft zone edge, a push). */
+  shift(dx: number, dy: number, dz: number): void {
+    const s = this.state, p = this.prev;
+    s.x += dx; s.y += dy; s.z += dz; p.x += dx; p.y += dy; p.z += dz;
+    this.render.x += dx; this.render.y += dy; this.render.z += dz;
+  }
+
+  /** Teleport keeps the event counters; this also keeps them when the whole state is replaced (tests / tools). */
+  setYaw(yaw: number): void { this.state.yaw = yaw; this.prev.yaw = yaw; this.render.yaw = yaw; }
 
   /** Advance by a frame; returns the number of simulation ticks that ran. */
   update(frameDt: number, input: TraversalInput): number {
@@ -46,6 +61,7 @@ export class TraversalDriver {
       l.jump = input.jump || (n === 0 && this.jumpLatch);
       l.grapple = input.grapple || (n === 0 && this.grappleTap);
       copyState(this.prev, this.state);
+      if (this.inputHook) this.inputHook(this.state, l);
       stepTraversalInto(this.state, this.state, l, this.world, this.fixedDt);
       this.jumpLatch = false; this.grappleTap = false;
       n++;

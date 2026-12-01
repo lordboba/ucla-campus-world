@@ -255,6 +255,9 @@ export class Hub {
         // equipped cosmetics ride along (display only; ids are shape-checked in validation.ts)
         if (msg.cos) { if (player.cos?.join() !== msg.cos.join()) this.dirtyZones.add(msg.zone); player.cos = msg.cos; }
         else if (player.cos) { delete player.cos; this.dirtyZones.add(msg.zone); }
+        // grapple anchor (traversal): rides along in the snapshots while a line is attached
+        if (msg.g) { const o = player.g; if (!o || o[0] !== msg.g[0] || o[1] !== msg.g[1] || o[2] !== msg.g[2]) this.dirtyZones.add(msg.zone); player.g = msg.g; }
+        else if (player.g) { delete player.g; this.dirtyZones.add(msg.zone); }
         if (!conn.hasState) conn.lastSpaceChangeAt = now; // the first report counts as a change of space
         conn.hasState = true;
         conn.lastStateAt = now;
