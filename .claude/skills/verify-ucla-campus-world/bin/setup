@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# One-time: install the repo's three packages if missing, and Playwright + Chromium for the drive harness.
+set -euo pipefail
+source "$(dirname "$0")/_env.sh"
+for p in server client tools; do [ -d "$REPO/$p/node_modules" ] || npm --prefix "$REPO/$p" install; done
+if [ ! -f "$TOOLS/node_modules/playwright/package.json" ]; then
+  mkdir -p "$TOOLS"; [ -f "$TOOLS/package.json" ] || echo '{"private":true}' > "$TOOLS/package.json"
+  npm --prefix "$TOOLS" install --no-audit --no-fund playwright@1
+fi
+"$TOOLS/node_modules/.bin/playwright" install chromium
+echo "setup ok: playwright $(node -p "require('$TOOLS/node_modules/playwright/package.json').version")"

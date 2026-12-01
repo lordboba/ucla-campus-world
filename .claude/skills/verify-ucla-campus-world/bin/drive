@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Run one journey against a launched run:  bin/drive <run-id> <journey>   (journeys/<journey>.cjs)
+# Evidence: client/.shots/verify/<run-id>/<journey>/ (screenshots, transcript.log, result.json). Exit 0 = all checks ok.
+set -euo pipefail
+source "$(dirname "$0")/_env.sh"
+need_run "${1:-}"; [ -n "${2:-}" ] || { echo "usage: $0 <run-id> <journey>; journeys: $(ls "$SKILL_DIR/journeys" | sed 's/\.cjs//' | tr '\n' ' ')" >&2; exit 64; }
+J="$SKILL_DIR/journeys/$2.cjs"; [ -f "$J" ] || { echo "no journey $J" >&2; exit 64; }
+OUT="$EVIDENCE_ROOT/$1/$2"; mkdir -p "$OUT"
+BASE="$(cat "$(run_dir "$1")/base")" OUT="$OUT" HEADED="${HEADED:-0}" NODE_PATH="$TOOLS/node_modules" node "$J"
