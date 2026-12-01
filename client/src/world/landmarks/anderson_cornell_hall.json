@@ -1,0 +1,10 @@
+{
+  "slug": "anderson_cornell_hall",
+  "name": "Cornell Hall",
+  "zone": "ucla",
+  "buildingId": "way/184488678",
+  "url": "models/anderson_cornell_hall.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 5112, "glb_mb": 0.67}
+}

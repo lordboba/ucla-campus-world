@@ -19,3 +19,7 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Factor Health Sciences Bldg | factor_health_sciences_building | way/184480980 | done r1 | 1910 | 0.08 | |
 | Marion Davies Childrens Health Ctr | marion_davies_childrens_health_center | way/44669492 | done r1 | 1572 | 0.10 | no photos; OSM 68 m wrong, lidar 10.4 m |
 | Wasserman Building | wasserman_building | way/422876545 | done (massing honest, facade estimated) | 6168 | 0.30 | no photo available; lidar zones 23.5/26.9/28.1/14.7; Meier white panels + glass assumed |
+| Gold Hall | anderson_gold_hall | way/184446757 | done r1 | 5250 | 0.24 | Anderson complex, shared mk_anderson.py |
+| Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done r1 | 4793 | 0.24 | Anderson complex, shared mk_anderson.py |
+| Cornell Hall | anderson_cornell_hall | way/184488678 | done r1 | 5112 | 0.24 | Anderson complex, shared mk_anderson.py |
+| Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done r1 | 5042 | 0.20 | Anderson complex, shared mk_anderson.py |
