@@ -27,6 +27,8 @@ import type { Building, XZ } from '../../../shared/types.ts';
 import type { LandmarkInput, LandmarkSolid } from './types.ts';
 import { GeoBatch, addGlyph, circleRing, countStats, disposeTree, distToRing, pointInRing, pushOutside, ringArea, yawToward } from './_rooms_util.ts';
 import { BROXTON_WEYBURN, GlowSet, addFacade, buildBulbs, fallbackFootprint, finiteXZ, pickBuilding, samplePolyline, usableBuilding, type TheaterModel } from './_rooms_theater.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export const FOX_OSM_ID = 'way/425181752';
 /** 170 ft. */
@@ -258,7 +260,7 @@ export function buildFoxTheater(input: LandmarkInput, opts: FoxTheaterOptions = 
 
   // ---------------- meshes
   const group = new THREE.Group(); group.name = 'fox-theater';
-  const bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const bodyMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true });
   group.add(new THREE.Mesh(body.build(), bodyMat));
   group.add(new THREE.Mesh(win.build(), glow.material('#2a3440', '#ffc978', 0, 0.95)));
   group.add(new THREE.Mesh(sign.build(), glow.material('#fff4d6', '#ffe2a0', 0.3, 1.5)));

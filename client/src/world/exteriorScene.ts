@@ -163,7 +163,9 @@ export class ExteriorScene implements GameScene {
     // level round the footprint) can be metres above or below the ground at that particular door: there the
     // marker goes to GRADE, where the player actually walks up to it (on the foundation wall / at the bank).
     this.doors = collectDoors(zone, isEnterable, (b, f) => {
-      const base = baseOf(b), grade = terrain.heightAt(f.x + f.nx * 0.6, f.z + f.nz * 0.6);
+      // grade is sampled exactly where the player stands to use the door (the entrance interactable's point,
+      // ENTRANCE_STANDOFF out from the wall), so marker and player can never be more than the tolerance apart
+      const base = baseOf(b), grade = terrain.heightAt(f.x + f.nx * ENTRANCE_STANDOFF, f.z + f.nz * ENTRANCE_STANDOFF);
       return Math.abs(grade - base) > DOOR_GRADE_TOLERANCE ? grade : base;
     });
     // landmark models have their own doors; their entrances stay interactable
@@ -307,16 +309,37 @@ export class ExteriorScene implements GameScene {
     return group;
   }
 
+  /**
+   * Re-seat the door markers on the WALKABLE ground at their stand point (terrain plus the surfaces features added
+   * since the scene was built: landmark stairs / landings, POI stairs and bridge decks within a step of the terrain).
+   * The constructor could only know the bare terrain. Returns how many markers moved (their meshes are rebuilt then).
+   */
+  regroundDoors(): number {
+    let moved = 0;
+    for (const d of this.doors) {
+      const sx = d.frame.x + d.frame.nx * ENTRANCE_STANDOFF, sz = d.frame.z + d.frame.nz * ENTRANCE_STANDOFF;
+      const t = this.terrain.heightAt(sx, sz), g = this.groundAt(sx, sz, t + 0.6); // what somebody walking up to the door stands on
+      if (!Number.isFinite(g) || Math.abs(g - d.y) <= DOOR_GRADE_TOLERANCE) continue;
+      d.y = g; moved++;
+    }
+    if (moved) this.rebuildDoorMeshes(this.hiddenBuildings());
+    return moved;
+  }
+
+  private rebuildDoorMeshes(skip: ReadonlySet<string>): void {
+    this.scene.remove(this.doorMesh);
+    for (const m of this.doorMesh.children as THREE.Mesh[]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
+    this.doorMesh = this.buildDoorMeshes(skip);
+    this.scene.add(this.doorMesh);
+  }
+
   private rebuildBuildings(): void {
     const skip = this.hiddenBuildings();
     this.scene.remove(this.buildingMeshes.group);
     this.buildingMeshes.dispose();
     this.buildingMeshes = buildBuildingMeshes(this.zone, skip, this.terrain);
     this.scene.add(this.buildingMeshes.group);
-    this.scene.remove(this.doorMesh);
-    for (const m of this.doorMesh.children as THREE.Mesh[]) { m.geometry.dispose(); (m.material as THREE.Material).dispose(); }
-    this.doorMesh = this.buildDoorMeshes(skip);
-    this.scene.add(this.doorMesh);
+    this.rebuildDoorMeshes(skip);
     this.stats.chunks = this.buildingMeshes.chunkCount; this.stats.triangles = this.buildingMeshes.triangles;
   }
 

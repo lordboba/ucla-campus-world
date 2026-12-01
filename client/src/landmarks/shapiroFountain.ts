@@ -11,6 +11,8 @@ import { Disposables, makeBrickTexture, makeMottleTexture, OutdoorMesh, PAL, tex
 import { arcStripGeometry, createSpray, createWaterMaterial, type SprayEmitter } from './_outdoor_water.ts';
 import { byQuality, circleRing, finiteGround, pointInRing, rectRing, yawOf } from './_outdoor_util.ts';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export interface ShapiroFountainModel extends LandmarkModel {
   geom: ShapiroGeom;
@@ -254,7 +256,7 @@ export function createShapiroFountain(input: LandmarkInput): ShapiroFountainMode
   }
   low.box(px, 0, pz, 0.7, finialY, 0.7, PAL.concrete);
   low.box(px, finialY, pz, 0.18, jetH, 0.18, 0xdff1f7);
-  const lowMesh = new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshLambertMaterial({ vertexColors: true })));
+  const lowMesh = new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true })));
   lowMesh.position.copy(root.position);
   const lowGroup = new THREE.Group();
   lowGroup.name = 'landmark:shapiro-fountain:low';

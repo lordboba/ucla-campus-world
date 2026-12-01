@@ -1,6 +1,8 @@
 // Shared materials of the POI layer. One vertex-colour Lambert material draws every prop and structure; the
 // per-vertex `glow` attribute adds emissive light scaled by the night level (lamp heads, screens, floodlights).
 import * as THREE from 'three';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export interface WindUniforms {
   /** Unit horizontal direction the wind blows TOWARDS, as (x, z). */
@@ -13,8 +15,8 @@ export interface WindUniforms {
 
 export interface PoiUniforms { night: { value: number }; time: { value: number }; wind: WindUniforms }
 
-export function createPropMaterial(u: PoiUniforms, flatDecal = false): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
+export function createPropMaterial(u: PoiUniforms, flatDecal = false): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true });
   if (flatDecal) { m.polygonOffset = true; m.polygonOffsetFactor = -2; m.polygonOffsetUnits = -4; }
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uNight = u.night;
@@ -31,8 +33,8 @@ export function createPropMaterial(u: PoiUniforms, flatDecal = false): THREE.Mes
 }
 
 /** Water: `glow` is a wave weight (jets bob, sheets shimmer); the surface colour ripples over time. */
-export function createWaterMaterial(u: PoiUniforms): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.86 });
+export function createWaterMaterial(u: PoiUniforms): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, transparent: true, opacity: 0.86 });
   m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -2;
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uTime = u.time;
@@ -57,8 +59,8 @@ export function createWaterMaterial(u: PoiUniforms): THREE.MeshLambertMaterial {
  * Flag cloth (instanced, instance matrix = translation to the top of the pole). The cloth is laid out along local
  * +x; the shader swings it to the wind direction, ripples it with travelling waves and lets it droop when calm.
  */
-export function createFlagMaterial(u: PoiUniforms): THREE.MeshLambertMaterial {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+export function createFlagMaterial(u: PoiUniforms): THREE.MeshStandardMaterial {
+  const m = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, side: THREE.DoubleSide });
   m.onBeforeCompile = (shader) => {
     shader.uniforms.uWindDir = u.wind.dir;
     shader.uniforms.uWindStrength = u.wind.strength;

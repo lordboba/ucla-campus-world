@@ -331,7 +331,7 @@ describe('directory', () => {
   it('lists every enterable building and every classroom, searchable by name, code and room', () => {
     const campus = new Campus(zone(), { generatedAt: '', sources: [], classrooms: rooms() });
     const dir = campus.directory();
-    expect(directoryCounts(dir)).toEqual({ buildings: 3, namedBuildings: 2, classrooms: 2 });
+    expect(directoryCounts(dir)).toEqual({ buildings: 3, namedBuildings: 2, classrooms: 2, places: 0 });
     expect(searchDirectory(dir, 'boelter').map((e) => e.id)).toEqual(['way/1', 'BOELTER-3400']);
     expect(searchDirectory(dir, '3400', 'classroom').map((e) => e.id)).toEqual(['BOELTER-3400']);
     expect(searchDirectory(dir, 'royce 190').map((e) => e.kind)).toEqual(['classroom']);

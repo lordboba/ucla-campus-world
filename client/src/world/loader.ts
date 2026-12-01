@@ -22,6 +22,23 @@ function validZone(z: Zone | null): z is Zone {
   return !!z && Array.isArray(z.buildings) && Array.isArray(z.roads) && Array.isArray(z.paths) && !!z.bounds && Array.isArray(z.spawn);
 }
 
+/**
+ * Display names of host outlines whose real name is carried by a named building:part standing on them (the data
+ * pipeline keeps the OSM name of the outline). In memory only — the published files are not touched.
+ * way/30724960: OSM "Parking 5" (the parking structure outline), registrar code ANDERSON = Marion Anderson Hall.
+ */
+const HOST_DISPLAY_NAMES: Record<string, string> = { 'way/30724960': 'Marion Anderson Hall' };
+
+/** The host gets the name; a non-enterable part of the same name loses its label (it is not a separate destination). */
+export function applyDisplayNames(zone: Pick<Zone, 'buildings'>): void {
+  for (const b of zone.buildings) {
+    const name = HOST_DISPLAY_NAMES[b.id];
+    if (!name) continue;
+    b.name = name;
+    for (const part of zone.buildings) if (part !== b && part.kind === 'part' && part.name === name && !(part.entrances?.length)) delete part.name;
+  }
+}
+
 const zoneCache = new Map<ZoneId, Promise<LoadedZone>>();
 
 export function loadZone(id: ZoneId): Promise<LoadedZone> {
@@ -32,6 +49,7 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
       if (validZone(zone)) {
         zone.areas ??= []; zone.trees ??= []; zone.busStops ??= [];
         for (const b of zone.buildings) b.entrances ??= [];
+        applyDisplayNames(zone);
         return { zone, fixture: false };
       }
       console.warn(`[world] world/${id}.json not available — using generated fixture`);

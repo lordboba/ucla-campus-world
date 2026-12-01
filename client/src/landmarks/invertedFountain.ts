@@ -9,6 +9,8 @@ import { INVERTED_FALLBACK_RING, INVERTED_POI_ID, invertedFountainGeom, usableFo
 import { Disposables, makeBrickTexture, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
 import { createSpray, createWaterMaterial } from './_outdoor_water.ts';
 import { byQuality, circleRing, finiteGround, makeRng } from './_outdoor_util.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export interface InvertedFountainModel extends LandmarkModel {
   geom: InvertedGeom;
@@ -174,7 +176,7 @@ export function createInvertedFountain(input: LandmarkInput): InvertedFountainMo
   lg3.rotateX(-Math.PI / 2);
   low.add(lg3, new THREE.Matrix4().makeTranslation(0, rimHeight * 0.8, 0), 0x16363d, false);
   lg3.dispose();
-  const lowMesh = new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshLambertMaterial({ vertexColors: true })));
+  const lowMesh = new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true })));
   lowMesh.position.copy(root.position);
   const lowGroup = new THREE.Group();
   lowGroup.name = 'landmark:inverted-fountain:low';

@@ -27,18 +27,18 @@ function positions(m: TheaterModel): number[] {
   m.group.traverse((o) => { const g = (o as THREE.Mesh).geometry; if (g && !(o as THREE.InstancedMesh).isInstancedMesh) out.push(...(g.getAttribute('position').array as Float32Array)); });
   return out;
 }
-function glowMaterials(m: TheaterModel): THREE.MeshLambertMaterial[] {
-  const out = new Set<THREE.MeshLambertMaterial>();
-  m.group.traverse((o) => { const mat = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if (mat && mat.emissive && mat.emissive.getHex() !== 0) out.add(mat); });
+function glowMaterials(m: TheaterModel): THREE.MeshStandardMaterial[] {
+  const out = new Set<THREE.MeshStandardMaterial>();
+  m.group.traverse((o) => { const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined; if (mat && mat.emissive && mat.emissive.getHex() !== 0) out.add(mat); });
   return [...out];
 }
 /** Every emissive intensity and opacity (meshes and sprites) in the high-detail group. */
 function intensities(m: TheaterModel): number[] {
   const out: number[] = [];
   m.group.traverse((o) => {
-    const mat = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | THREE.SpriteMaterial | undefined;
+    const mat = (o as THREE.Mesh).material as THREE.MeshStandardMaterial | THREE.SpriteMaterial | undefined;
     if (!mat) return;
-    if ((mat as THREE.MeshLambertMaterial).emissive) out.push((mat as THREE.MeshLambertMaterial).emissiveIntensity);
+    if ((mat as THREE.MeshStandardMaterial).emissive) out.push((mat as THREE.MeshStandardMaterial).emissiveIntensity);
     out.push(mat.opacity);
   });
   return out;

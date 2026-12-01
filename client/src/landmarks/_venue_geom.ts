@@ -5,6 +5,8 @@ import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
 import type { LandmarkModel, LandmarkSolid } from './types.ts';
 import { Frame } from './_venue_math.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export type V3 = [number, number, number];
 export interface UVRect { u0: number; v0: number; u1: number; v1: number; }
@@ -430,7 +432,7 @@ export function assembleVenue(p: VenueParts): VenueModel {
   let triangles = 0, drawCalls = 0;
   const b = p.builders;
 
-  const solidMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const solidMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, side: THREE.DoubleSide });
   disposables.push(solidMat);
   const add = (gb: GeomBuilder, mat: THREE.Material, name: string, order = 0): THREE.Mesh | null => {
     if (gb.triangles === 0) return null;
@@ -444,30 +446,30 @@ export function assembleVenue(p: VenueParts): VenueModel {
   };
   add(b.solid, solidMat, 'solid');
   if (b.decal.triangles > 0) {
-    const decalMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
+    const decalMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 });
     disposables.push(decalMat);
     add(b.decal, decalMat, 'decal', 1);
   }
   if (b.line.triangles > 0) {
-    const lineMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
+    const lineMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 });
     disposables.push(lineMat);
     add(b.line, lineMat, 'line', 2);
   }
   if (b.mark.triangles > 0) {
-    const markMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
+    const markMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -12 });
     disposables.push(markMat);
     add(b.mark, markMat, 'mark', 3);
   }
   if (b.sign.triangles > 0) {
     const tex = b.atlas.texture();
     if (tex) {
-      const signMat = new THREE.MeshLambertMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
+      const signMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.22, vertexColors: true, alphaTest: 0.45, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -16 });
       disposables.push(signMat, tex);
       add(b.sign, signMat, 'sign', 4);
     }
   }
   if (b.glass.triangles > 0) {
-    const glassMat = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
+    const glassMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, transparent: true, opacity: 0.5, side: THREE.DoubleSide, depthWrite: false });
     glassMat.forceSinglePass = true;   // one draw call instead of three.js' back-then-front pair for double-sided transparency
     disposables.push(glassMat);
     add(b.glass, glassMat, 'glass', 5);
@@ -481,7 +483,7 @@ export function assembleVenue(p: VenueParts): VenueModel {
   }
   for (const o of p.extra ?? []) { group.add(o); drawCalls++; }
 
-  const lowMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  const lowMat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true, side: THREE.DoubleSide });
   const lowGeo = p.low.build();
   disposables.push(lowMat, lowGeo);
   const lowMesh = new THREE.Mesh(lowGeo, lowMat);

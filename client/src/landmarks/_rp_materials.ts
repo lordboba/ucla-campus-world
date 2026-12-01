@@ -3,6 +3,8 @@
 // needs a DOM or a WebGL context (unit tests run in plain node).
 import * as THREE from 'three';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export type RPMatKey = 'brick' | 'band' | 'stone' | 'tile' | 'glass' | 'shadow' | 'corbel';
 export const RP_MAT_KEYS: RPMatKey[] = ['brick', 'band', 'stone', 'tile', 'glass', 'shadow', 'corbel'];
@@ -147,9 +149,7 @@ export function createRPMaterials(quality: QualityPreset): RPMaterials {
     corbel: makeTexture(64, shadeCorbel, 1, aniso),
   };
   const lit = (map: THREE.Texture | null, color: number, roughness: number, metalness = 0): THREE.Material =>
-    quality === 'phone'
-      ? new THREE.MeshLambertMaterial({ map, color })
-      : new THREE.MeshStandardMaterial({ map, color, roughness, metalness });
+    new THREE.MeshStandardMaterial({ map, color, roughness, metalness });
   const byKey: Record<RPMatKey, THREE.Material> = {
     brick: lit(tex.brick, 0xffffff, 0.92),
     band: lit(tex.band, 0xffffff, 0.9),
@@ -162,7 +162,7 @@ export function createRPMaterials(quality: QualityPreset): RPMaterials {
   };
   byKey.tile.side = THREE.DoubleSide;   // eave overhangs are seen from below
   for (const k of RP_MAT_KEYS) byKey[k].name = `rp-${k}`;
-  const low = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const low = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true });
   low.name = 'rp-low';
   return {
     byKey, low,

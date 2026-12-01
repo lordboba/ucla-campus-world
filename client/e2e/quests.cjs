@@ -7,7 +7,7 @@
 //     classrooms (secrecy in the seeker's snapshot, found by walking in), per-zone interest management
 //   - phone viewport: board, tracker, photo viewer, kick overlay, results, wardrobe
 // Screenshots go to client/.shots/quests/. The sky is pinned to noon with the TEST-ONLY hook so the shots are legible.
-//   BASE=http://127.0.0.1:5415 NODE_PATH=/opt/node-tools/node_modules node e2e/quests.cjs [solo|multi|phone ...]
+//   BASE=http://127.0.0.1:5415 NODE_PATH=/opt/node-tools/node_modules node e2e/quests.cjs [solo|multi|persist|phone ...]
 const { chromium } = require('playwright');
 const path = require('path');
 const fs = require('fs');
@@ -314,7 +314,9 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     const rp = (await gs(runPage)).position;
     await itPage.evaluate(([x, z]) => { window.__game.teleport(x + 1.4, z + 0.6); window.__game.look(0.4, 0.2, 6); }, [rp.x, rp.z]);
     check('tag: touching the runner tags them (claim validated by the server)', await waitFor(async () => (await qs(a)).lobby.tag?.itId !== it0 && (await qs(b)).lobby.tag?.itId !== it0, 12000), { it0, a: (await qs(a)).lobby.tag, feed: (await qs(itPage)).lobby.feed });
-    await shot(itPage, '23-tag-round');
+    // the tagger runs for it (two players left standing side by side just tag each other back every 3 s)
+    await itPage.evaluate(([x, z]) => window.__game.teleport(x + 70, z + 40), [rp.x, rp.z]);
+    await shot(runPage, '23-tag-round');
     info.tagEndsInS = Math.round(((await qs(a)).lobby.tag.endsAt - Date.now()) / 1000);
     console.log(`... waiting for the tag round to run out (~${info.tagEndsInS} s)`);
     check('tag: the round ends on time with a result for both', await waitFor(async () => !!(await qs(a)).lobby.result && !!(await qs(b)).lobby.result, 220000, 1000), (await qs(a)).lobby);
@@ -381,6 +383,46 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await b.evaluate(() => window.__game.rideBus('ucla', true));
     check('zones: back on campus B is visible again', await waitFor(async () => (await gs(a)).counts.remoteVisible === 1, 10000));
     await a.context().close(); await b.context().close();
+  }
+
+  // =====================================================================================================
+  // PERSISTENCE (no accounts: localStorage): stamps, cosmetics / rewards, best times and the running quest
+  // survive a real page reload.
+  if (want('persist')) {
+    const a = await open('Perry', '#2774ae');
+    await waitFor(async () => (await gs(a)).net.status === 'online', 10000);
+    let fin = await a.evaluate(() => window.__game.quests.finish('first-day', 11));
+    check('persist: first-day finished before the reload', fin.ok, fin);
+    await a.evaluate(() => { document.querySelector('.qs-result button')?.click(); window.__game.leaveRoom(); window.__game.exitBuilding(); });
+    fin = await a.evaluate(() => window.__game.quests.finish('swing-trials', 5));
+    check('persist: time trial finished before the reload (best time + medal)', fin.ok && !!fin.result.medal, fin);
+    await a.evaluate(() => { document.querySelector('.qs-result button')?.click(); window.__game.quests.equip('title-punctual'); window.__game.quests.equip('line-gold-thread'); });
+    // a run in the middle of an objective: finals delivery with the first item in hand
+    await a.evaluate(() => window.__game.quests.start('finals-delivery', 7));
+    const step = await a.evaluate(() => window.__game.quests.completeObjective());
+    await a.evaluate(() => { window.__game.leaveRoom(); window.__game.exitBuilding(); });
+    await sleep(1200); // saves are written on change; give the stores a beat
+    const canon = (v) => JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => (a < b ? -1 : 1))) : x)); // key order is not part of a save
+    const pick = (st) => ({ rewards: [...st.rewards].sort(), equipped: st.equipped, records: st.records, solo: st.solo && { questId: st.solo.questId, seed: st.solo.seed, index: st.solo.index, progress: st.solo.progress, score: st.solo.score }, carry: st.carry });
+    const before = pick(await qs(a));
+    const stampsBefore = await a.evaluate(() => window.__game.facts.stampTotals().all.have);
+    check('persist: there is something to lose (rewards, records, a carried item, stamps)', step.ok && before.rewards.length >= 2 && before.records['first-day']?.completions === 1 && before.records['swing-trials']?.bestMs > 0 && !!before.records['swing-trials']?.bestMedal && before.solo?.questId === 'finals-delivery' && !!before.carry && stampsBefore > 0, { before, stampsBefore, step: step.did });
+    await a.reload();
+    await a.evaluate(() => window.__game.ready);
+    await a.evaluate(() => window.__game.start('Perry', '#2774ae'));
+    await waitFor(async () => (await qs(a)).ready, 10000);
+    await sleep(1500);
+    const st = await qs(a), after = pick(st);
+    const stampsAfter = await a.evaluate(() => window.__game.facts.stampTotals().all.have);
+    check('persist: rewards + equipped cosmetics survive the reload', canon(after.rewards) === canon(before.rewards) && canon(after.equipped) === canon(before.equipped), { before: before.rewards, after: after.rewards, eq: after.equipped });
+    check('persist: equipped cosmetics are back on the avatar and sent to the server', st.cosmetics.me?.title === 'Syllabus Survivor' && st.cosmetics.sent.includes('line-gold-thread') && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
+    check('persist: best times / medals / completion counts survive the reload', canon(after.records) === canon(before.records), { before: before.records, after: after.records });
+    check('persist: the running quest resumes where it was (objective, progress, carried item, tracker, waypoint)', canon(after.solo) === canon(before.solo) && canon(after.carry) === canon(before.carry) && st.props.carried && await visible(a, '.qs-tracker') && !!st.waypoint?.quest, { before: before.solo, after: after.solo, carried: st.props.carried, wp: st.waypoint });
+    check('persist: Almanac stamps survive the reload (spawning may add one)', stampsBefore > 0 && stampsAfter >= stampsBefore, { stampsBefore, stampsAfter });
+    fin = await a.evaluate(() => window.__game.quests.finish());
+    check('persist: the resumed quest can be finished', fin.ok && fin.result.questId === 'finals-delivery', fin);
+    info.persist = { rewards: after.rewards, stamps: stampsAfter, records: Object.keys(after.records) };
+    await a.context().close();
   }
 
   // =====================================================================================================

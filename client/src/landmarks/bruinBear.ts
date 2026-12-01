@@ -6,6 +6,8 @@ import type { LandmarkFactory, LandmarkInput, LandmarkModel } from './types.ts';
 import { addBear, addBearLow, BEAR_AUTHORED_X, BEAR_DIMENSIONS } from './_outdoor_bearShape.ts';
 import { Disposables, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
 import { finiteGround, pointInRing, rectRing, yawOf } from './_outdoor_util.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export const BRUIN_BEAR_POI_ID = 'node/566579946';
 export const BRUIN_BEAR_FALLBACK_POS: [number, number] = [-93.4, 6.5];
@@ -82,7 +84,7 @@ export function createBruinBear(input: LandmarkInput, opts: BruinBearOptions = {
   const low = new OutdoorMesh();
   low.box(0, -skirt, 0, plinthL, plinthH + skirt, plinthW, PAL.stone);
   addBearLow(low, local);
-  const lowMesh = new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshLambertMaterial({ vertexColors: true })));
+  const lowMesh = new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true })));
   lowMesh.position.copy(root.position);
   lowMesh.rotation.copy(root.rotation);
   const lowGroup = new THREE.Group();

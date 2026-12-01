@@ -8,6 +8,8 @@ import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } fro
 import { buildJanssProfile, JANSS_STEP_COUNT, type JanssProfile, type JanssProfileOptions } from './_outdoor_janssProfile.ts';
 import { Disposables, makeBrickTexture, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
 import { byQuality, clamp, yawOf } from './_outdoor_util.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export const JANSS_POI_ID = 'way/179397901';
 /** Real-geometry fallback (zone 'ucla') used when the POI is not supplied. */
@@ -26,7 +28,14 @@ export interface JanssStepsModel extends LandmarkModel {
   triangles: number;
 }
 
-export interface JanssStepsOptions extends JanssProfileOptions {}
+export interface JanssStepsOptions extends JanssProfileOptions {
+  /**
+   * Draw the narrow grass shoulders beside the side walls (default true). They follow carveGround(), so they only
+   * fit a terrain mesh that was carved with it: pass false when the stair stands on a terrain that cannot be
+   * edited (the lit exterior's lidar ground) — otherwise the strips float over / cut into the real slope.
+   */
+  shoulders?: boolean;
+}
 
 /** A stair line the profile can be built from: finite vertices, at least 5 m between its ends. */
 function usableLine(line: XZ[] | undefined): line is XZ[] {
@@ -171,7 +180,7 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
   // A narrow grass shoulder beside each wall: it follows the carved ground just above it and its outer
   // edge tucks under the terrain so there is no visible seam. (The integrator's ground mesh should apply
   // model.carveGround; the shoulder hides the coarse terrain grid right next to the brickwork.)
-  {
+  if (opts.shoulders !== false) {
     const shoulder = Math.min(opts.blend ?? 9, 4.5);
     const flank = (x: number, z: number, lift: number): number => profile.carveGround(x, z, groundAt(x, z)) + lift;
     const nS = Math.max(4, Math.round(length / byQuality(q, 6, 3.5, 2.5)));
@@ -219,7 +228,7 @@ export function createJanssSteps(input: LandmarkInput, opts: JanssStepsOptions =
   }
   const lowGroup = new THREE.Group();
   lowGroup.name = 'landmark:janss-steps:low';
-  lowGroup.add(new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshLambertMaterial({ vertexColors: true }))));
+  lowGroup.add(new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true }))));
 
   const plaquePos = profile.toZone(-1.6, half + wt / 2);
   return {

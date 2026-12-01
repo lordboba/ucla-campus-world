@@ -12,7 +12,10 @@ import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
+import { register as landmarks } from './features/landmarks.ts';
 import { register as perf } from './features/perf.ts';
+import { register as pois } from './features/pois.ts';
+import { register as softBounds } from './features/softBounds.ts';
 import { register as quests } from './features/quests.ts';
 import { register as sky } from './features/sky.ts';
 import { register as terrain } from './features/terrain.ts';
@@ -25,6 +28,10 @@ const FEATURES: Feature[] = [
   { name: 'perf', register: perf },
   { name: 'terrain', register: terrain },
   { name: 'sky', register: sky },
+  // world content on top of the lit exterior (keep after terrain + sky and before facts / quests / traversal):
+  { name: 'landmarks', register: landmarks },     // landmark models, registry (services 'landmarks'), map stars, Rose Bowl extras
+  { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
+  { name: 'softBounds', register: softBounds },   // gentle push back at Zone.softBounds (UCLA: south of the Fox theater)
   { name: 'facts', register: registerFacts },       // gameplay: fun facts, Bruin Almanac, Campus Explorer stamps
   // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
   { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers

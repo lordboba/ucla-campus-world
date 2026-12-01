@@ -26,6 +26,8 @@ export function register(ctx: AppContext): void {
   const { game } = ctx;
   /** Solids already handed to each zone's collision grid. */
   const pushed = new Map<ZoneId, Set<WorldSolid>>();
+  /** Number of ZoneWorld.surfaces the door markers of each zone were last seated on. */
+  const doorSurfaces = new Map<ZoneId, number>();
 
   const sync = (zone: ZoneId = game.state.zone): void => {
     const world = ctx.worlds.get(zone), scene = game.exterior(zone);
@@ -39,6 +41,11 @@ export function register(ctx: AppContext): void {
       if (done.has(s)) continue;
       done.add(s);
       scene.collider.add(s.ring, s.holes, s.bottom, s.top, -2000 - done.size);
+    }
+    // door markers stand where the player stands: re-seat them when features added walkable surfaces (stairs, landings)
+    if (scene.groundProvider && doorSurfaces.get(zone) !== world.surfaces.length) {
+      doorSurfaces.set(zone, world.surfaces.length);
+      scene.regroundDoors();
     }
   };
 

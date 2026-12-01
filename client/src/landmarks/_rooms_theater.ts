@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import type { Building, XZ } from '../../../shared/types.ts';
 import type { LandmarkModel } from './types.ts';
 import { CHASE_PHASES, GeoBatch, canvasTexture, chaseLevel, distToRing, pointInRing, ringArea, sanitizeRing, type ModelStats } from './_rooms_util.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 /** LandmarkModel + night glow control. `emissiveLevel` 0 = day, 1 = full night (sky module supplies darkness). */
 export interface TheaterModel extends LandmarkModel {
@@ -48,7 +50,7 @@ export function usableBuilding(b: Building | undefined): Building | undefined {
   return { ...b, footprint: ring, holes: holes && holes.length ? holes : undefined };
 }
 
-interface GlowEntry { mat: THREE.MeshLambertMaterial; day: number; night: number; phase: number; }
+interface GlowEntry { mat: THREE.MeshStandardMaterial; day: number; night: number; phase: number; }
 
 /** Emissive materials whose intensity follows `level` (0 day .. 1 night) and, for bulbs, the marquee chase. */
 export class GlowSet {
@@ -67,8 +69,8 @@ export class GlowSet {
   }
 
   /** `phase` >= 0 makes the material take part in the bulb chase. */
-  material(color: THREE.ColorRepresentation, emissive: THREE.ColorRepresentation, day: number, night: number, phase = -1): THREE.MeshLambertMaterial {
-    const mat = new THREE.MeshLambertMaterial({ color, emissive, emissiveIntensity: day });
+  material(color: THREE.ColorRepresentation, emissive: THREE.ColorRepresentation, day: number, night: number, phase = -1): THREE.MeshStandardMaterial {
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, color, emissive, emissiveIntensity: day });
     this.entries.push({ mat, day, night, phase });
     return mat;
   }

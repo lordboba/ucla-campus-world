@@ -12,6 +12,8 @@ import type { QualityPreset } from '../../../shared/protocol-ext.ts';
 import type { LandmarkFactory, LandmarkModel, LandmarkSolid } from './types.ts';
 import { Frame, FT, clamp, finiteRing, pointInRing } from './_venue_math.ts';
 import { assembleVenue, boxSolid, GeomBuilder, lightTower, makeBuilders, mixHex, wallSolid, type FlagSpec, type V3, type VenueStats } from './_venue_geom.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export const JACKIE_ROBINSON_ID = 'jackie-robinson-stadium';
 
@@ -244,7 +246,7 @@ export function createJackieRobinsonStadium(site: BaseballSite): JackieRobinsonM
     const fg = new GeomBuilder(true); fg.frame = frame;
     fg.quad(p(rMin, fy, fMax - span), p(rMin + span, fy, fMax - span), p(rMin + span, fy, fMax), p(rMin, fy, fMax), 0xffffff);
     const geo = fg.build();
-    const mat = new THREE.MeshLambertMaterial({ map: tex, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, side: THREE.DoubleSide });
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, map: tex, alphaTest: 0.5, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8, side: THREE.DoubleSide });
     const mesh = new THREE.Mesh(geo, mat);
     mesh.name = `${JACKIE_ROBINSON_ID}-field`; mesh.matrixAutoUpdate = false;
     extra.push(mesh); extraDisposables.push(geo, mat, tex);

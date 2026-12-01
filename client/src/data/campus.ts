@@ -24,7 +24,9 @@ export function buildingDisplayName(b: Building): string {
 
 export interface DirectoryEntry {
   /** List tab the entry belongs to ('building' also holds dorms / off-campus places, 'classroom' also landmark rooms). */
-  kind: 'building' | 'classroom';
+  kind: 'building' | 'classroom' | 'place';
+  /** 'place' entries only (POIs / landmarks, app/features/pois.ts): the category chip the entry is listed under. */
+  category?: string;
   /** Badge text when not the default 'Bldg' / 'Room' (e.g. 'Dorm', 'Landmark', 'Off campus'). */
   badge?: string;
   /** When set, picking the entry runs this instead of setting a waypoint (off-campus visits, info cards). */
@@ -126,9 +128,10 @@ export class Campus {
 const titleOrder = new Intl.Collator(undefined, { numeric: true });
 
 /** Every query word must occur; named buildings first, then by title (natural order). */
-export function searchDirectory(entries: DirectoryEntry[], query: string, kind: 'all' | 'building' | 'classroom' = 'all'): DirectoryEntry[] {
+export function searchDirectory(entries: DirectoryEntry[], query: string, kind: 'all' | 'building' | 'classroom' | 'place' = 'all'): DirectoryEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const res = entries.filter((e) => (kind === 'all' || e.kind === kind) && words.every((w) => e.hay.includes(w)));
-  const rank = (e: DirectoryEntry): number => (e.kind === 'building' ? (/#\d+$/.test(e.title) ? 2 : 0) : 1);
+  // named buildings, classrooms, unnamed buildings, then places (POIs / landmarks: they have their own tab)
+  const rank = (e: DirectoryEntry): number => (e.kind === 'place' ? 3 : e.kind === 'building' ? (/#\d+$/.test(e.title) ? 2 : 0) : 1);
   return res.sort((a, b) => rank(a) - rank(b) || titleOrder.compare(a.title, b.title));
 }

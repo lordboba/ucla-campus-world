@@ -7,19 +7,20 @@
 import { searchDirectory, type DirectoryEntry } from '../data/campus.ts';
 import { h } from './dom.ts';
 
-export type DirectoryFilter = 'all' | 'building' | 'classroom';
+export type DirectoryFilter = 'all' | 'building' | 'classroom' | 'place';
 /** Rows rendered at once; the list says so and asks to refine the search. */
 const DIRECTORY_PAGE = 120;
 
-export interface DirectoryCounts { buildings: number; namedBuildings: number; classrooms: number; }
+export interface DirectoryCounts { buildings: number; namedBuildings: number; classrooms: number; places: number; }
 
 export function directoryCounts(entries: readonly DirectoryEntry[]): DirectoryCounts {
-  let buildings = 0, named = 0, classrooms = 0;
+  let buildings = 0, named = 0, classrooms = 0, places = 0;
   for (const e of entries) {
-    if (e.kind === 'classroom') classrooms++;
+    if (e.kind === 'place') places++;
+    else if (e.kind === 'classroom') classrooms++;
     else { buildings++; if (!/#\d+$/.test(e.title)) named++; }
   }
-  return { buildings, namedBuildings: named, classrooms };
+  return { buildings, namedBuildings: named, classrooms, places };
 }
 
 export class DirectoryPanel {
@@ -28,6 +29,9 @@ export class DirectoryPanel {
   private list = h('div', { class: 'gp-dir-list', id: 'dir-list' });
   private count = h('div', { class: 'gp-dir-count', id: 'dir-count' });
   private tabs = new Map<DirectoryFilter, HTMLButtonElement>();
+  /** Category chips of the Places tab (dining, libraries, sports, gardens & plazas, landmarks ...); '' = every place. */
+  private chipRow = h('div', { class: 'gp-dir-chips', id: 'dir-chips' });
+  private category = '';
   private filter: DirectoryFilter = 'all';
   private results: DirectoryEntry[] = [];
   private limit = DIRECTORY_PAGE;
@@ -39,12 +43,16 @@ export class DirectoryPanel {
   constructor(private entries: () => DirectoryEntry[], private onPick: (e: DirectoryEntry) => void, private onEscape: () => void = () => {}) {
     this.counts = directoryCounts(entries());
     const tabRow = h('div', { class: 'gp-dir-tabs' });
-    const labels: Array<[DirectoryFilter, string]> = [['all', 'All'], ['building', `Buildings ${this.counts.buildings}`], ['classroom', `Classrooms ${this.counts.classrooms}`]];
+    const labels: Array<[DirectoryFilter, string]> = [['all', 'All'], ['building', `Buildings ${this.counts.buildings}`], ['classroom', `Classrooms ${this.counts.classrooms}`], ['place', `Places ${this.counts.places}`]];
     for (const [f, label] of labels) {
       const b = h('button', { type: 'button', class: 'gp-dir-tab', 'data-filter': f, onclick: () => this.setFilter(f) }, label);
       this.tabs.set(f, b); tabRow.append(b);
     }
-    this.el = h('div', { class: 'gp-dir', id: 'directory' }, this.search, tabRow, this.list, this.count);
+    this.el = h('div', { class: 'gp-dir', id: 'directory' }, this.search, tabRow, this.chipRow, this.list, this.count);
+    this.chipRow.addEventListener('click', (e) => {
+      const chip = (e.target as HTMLElement).closest<HTMLElement>('[data-category]');
+      if (chip) this.setCategory(chip.dataset.category ?? '');
+    });
     this.search.addEventListener('input', () => { this.limit = DIRECTORY_PAGE; this.render(); });
     this.search.addEventListener('keydown', (e) => {
       e.stopPropagation();
@@ -63,7 +71,27 @@ export class DirectoryPanel {
   setFilter(f: DirectoryFilter): void {
     this.filter = f; this.limit = DIRECTORY_PAGE;
     for (const [k, b] of this.tabs) b.classList.toggle('sel', k === f);
+    this.renderChips();
     this.render();
+  }
+
+  /** Places tab: show one category only ('' = all places). */
+  setCategory(category: string): void {
+    this.category = category; this.limit = DIRECTORY_PAGE;
+    this.renderChips();
+    this.render();
+  }
+
+  private renderChips(): void {
+    const tab = this.tabs.get('place');
+    if (tab) tab.style.display = this.counts.places ? '' : 'none'; // no dead tab before a feature adds places
+    if (this.filter !== 'place') { this.chipRow.replaceChildren(); this.chipRow.style.display = 'none'; return; }
+    const n = new Map<string, number>();
+    for (const e of this.entries()) if (e.kind === 'place' && e.category) n.set(e.category, (n.get(e.category) ?? 0) + 1);
+    if (this.category && !n.has(this.category)) this.category = '';
+    const chip = (c: string, label: string): HTMLElement => h('button', { type: 'button', class: `gp-dir-chip${c === this.category ? ' sel' : ''}`, 'data-category': c }, label);
+    this.chipRow.replaceChildren(chip('', 'All'), ...[...n].map(([c, k]) => chip(c, `${c} ${k}`)));
+    this.chipRow.style.display = '';
   }
 
   /** Entries were added to the directory after construction (feature modules): recount and redraw. */
@@ -71,6 +99,8 @@ export class DirectoryPanel {
     this.counts = directoryCounts(this.entries());
     this.tabs.get('building')!.textContent = `Buildings ${this.counts.buildings}`;
     this.tabs.get('classroom')!.textContent = `Classrooms ${this.counts.classrooms}`;
+    this.tabs.get('place')!.textContent = `Places ${this.counts.places}`;
+    this.renderChips();
     this.render();
   }
 
@@ -89,10 +119,11 @@ export class DirectoryPanel {
 
   render(): void {
     this.results = searchDirectory(this.sortedEntries(), this.search.value, this.filter);
+    if (this.filter === 'place' && this.category) this.results = this.results.filter((e) => e.category === this.category);
     const shown = this.results.slice(0, this.limit);
     const rows: HTMLElement[] = shown.map((e) => h('button', {
       type: 'button', class: `gp-dir-item ${e.kind}${`${e.kind}:${e.id}` === this.selected ? ' sel' : ''}`, 'data-id': e.id, 'data-kind': e.kind,
-    }, h('span', { class: 'gp-dir-badge' }, e.badge ?? (e.kind === 'classroom' ? 'Room' : 'Bldg')), h('span', { class: 'gp-dir-title' }, e.title), e.sub ? h('small', {}, e.sub) : null));
+    }, h('span', { class: 'gp-dir-badge' }, e.badge ?? (e.kind === 'classroom' ? 'Room' : e.kind === 'place' ? 'Place' : 'Bldg')), h('span', { class: 'gp-dir-title' }, e.title), e.sub ? h('small', {}, e.sub) : null));
     if (this.results.length > shown.length) {
       rows.push(h('button', { type: 'button', class: 'gp-dir-more', 'data-id': 'more', 'data-more': '1' }, `Show more (${this.results.length - shown.length} hidden) — or type to narrow the list`));
     }
@@ -100,7 +131,7 @@ export class DirectoryPanel {
     this.list.replaceChildren(...rows);
     this.list.scrollTop = 0;
     const c = this.counts;
-    this.count.textContent = `${this.results.length} match${this.results.length === 1 ? '' : 'es'} · ${c.buildings} buildings (${c.namedBuildings} named) and ${c.classrooms} classrooms in the directory`;
+    this.count.textContent = `${this.results.length} match${this.results.length === 1 ? '' : 'es'} · ${c.buildings} buildings (${c.namedBuildings} named)${c.places ? `, ${c.classrooms} classrooms and ${c.places} places` : ` and ${c.classrooms} classrooms`} in the directory`;
   }
 
   /**

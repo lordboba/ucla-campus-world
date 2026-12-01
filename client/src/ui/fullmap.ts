@@ -8,7 +8,7 @@ import { yawToBearingDeg } from '../core/math.ts';
 import { isTyping } from '../player/input.ts';
 import { h } from './dom.ts';
 import type { UiHost } from './host.ts';
-import { drawArrow, drawZone } from './mapDraw.ts';
+import { drawArrow, drawStar, drawZone } from './mapDraw.ts';
 import { fitTransform, mapToWorld, worldToMap, zoomAt, type MapTransform } from './mapProjection.ts';
 
 /**
@@ -37,8 +37,13 @@ export function filterBuildings(buildings: Building[], query: string): Building[
     .sort((a, b) => (a.name ?? a.code ?? '').localeCompare(b.name ?? b.code ?? ''));
 }
 
+/** An extra map marker (landmarks: app/features/landmarks.ts). Drawn as a gold star; its name shows when zoomed in. */
+export interface MapMarker { id: string; zone: string; x: number; z: number; label: string; }
+
 export class FullMap {
   readonly el: HTMLElement;
+  /** Landmark markers of all zones (only the current zone's are drawn). Features push here; a click on one sets a waypoint to it. */
+  readonly markers: MapMarker[] = [];
   private canvas = h('canvas', { id: 'fullmap-canvas' });
   private g: CanvasRenderingContext2D;
   private search = h('input', { type: 'text', id: 'map-search', placeholder: 'Search buildings…', autocomplete: 'off' });
@@ -231,8 +236,27 @@ export class FullMap {
     this.setOpen(false);
   }
 
+  /** Marker under a map point (within ~12 px), nearest first. */
+  private markerAt(x: number, z: number): MapMarker | null {
+    if (!this.zone) return null;
+    let best: MapMarker | null = null, bestD = 12 / this.t.scale;
+    for (const m of this.markers) {
+      if (m.zone !== this.zone.id) continue;
+      const d = Math.hypot(m.x - x, m.z - z);
+      if (d < bestD) { bestD = d; best = m; }
+    }
+    return best;
+  }
+
   private clickWorld(x: number, z: number): void {
     if (!this.zone) return;
+    const marker = this.markerAt(x, z);
+    if (marker) {
+      this.lastPick = { building: null, x: marker.x, z: marker.z };
+      this.host.setWaypoint({ x: marker.x, z: marker.z, label: marker.label, zone: this.zone.id });
+      this.dirty = true;
+      return;
+    }
     // nearest named building whose centroid is close to the click, else a free point
     const best = this.buildingAt(x, z);
     this.lastPick = { building: best, x, z };
@@ -253,6 +277,18 @@ export class FullMap {
     }
     const g = this.g, s = this.host.state, t = this.t;
     this.paintStatic(this.zone, w, hh, dpr);
+    // landmark stars (names from a moderate zoom on)
+    for (const m of this.markers) {
+      if (m.zone !== this.zone.id) continue;
+      const [x, y] = worldToMap(t, m.x, m.z);
+      if (x < -20 || y < -20 || x > w + 20 || y > hh + 20) continue;
+      drawStar(g, x, y, t.scale > 0.5 ? 8 : 6);
+      if (t.scale > 0.45) {
+        g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center';
+        g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 3; g.fillStyle = '#5a3d00';
+        g.strokeText(m.label, x, y + 20); g.fillText(m.label, x, y + 20);
+      }
+    }
     const wp = s.waypoint && s.waypoint.zone === this.zone.id ? s.waypoint : null;
     if (wp) {
       const [x, y] = worldToMap(t, wp.x, wp.z);

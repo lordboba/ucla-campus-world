@@ -56,12 +56,17 @@
 .gp-dir { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .gp-dir-tabs { display: flex; gap: 4px; margin-top: 8px; }
 .gp-dir-tab { flex: 1; background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2); color: var(--txt); border-radius: 8px; padding: 5px 4px; font-size: 12px; white-space: nowrap; }
+.gp-dir-chips { display: flex; flex-wrap: wrap; gap: 4px; margin: 4px 0 2px; }
+.gp-dir-chip { background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.2); color: var(--txt); border-radius: 999px; padding: 3px 8px; font-size: 11px; white-space: nowrap; }
+.gp-dir-chip.sel { background: var(--gold, #ffd100); color: #10202f; border-color: rgba(255,255,255,0.5); font-weight: 700; }
 .gp-dir-tab.sel { background: var(--blue); border-color: rgba(255,255,255,0.5); font-weight: 700; }
 .gp-dir-list { flex: 1; min-height: 60px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
 .gp-dir-item { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 8px; text-align: left; background: none; border: none; color: var(--txt); padding: 5px 6px; border-radius: 6px; font-size: 13px; align-items: baseline; flex: none; }
 .gp-dir-item:hover, .gp-dir-item.sel { background: rgba(39,116,174,0.7); }
 .gp-dir-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: center; border-radius: 4px; padding: 1px 0; background: rgba(255,255,255,0.14); grid-row: span 2; align-self: center; }
 .gp-dir-item.classroom .gp-dir-badge { background: var(--gold); color: #1b1b1b; }
+.gp-dir-item.place { grid-template-columns: 66px minmax(0, 1fr); }
+.gp-dir-item.place .gp-dir-badge { background: rgba(255,209,0,0.22); }
 .gp-dir-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-dir-item small { grid-column: 2; opacity: 0.65; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-dir-more { flex: none; background: rgba(255,255,255,0.08); border: 1px dashed rgba(255,255,255,0.3); color: var(--txt); border-radius: 6px; padding: 7px; font-size: 12px; margin-top: 4px; }

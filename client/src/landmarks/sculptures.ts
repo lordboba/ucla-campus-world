@@ -9,6 +9,8 @@ import type { LandmarkFactory, LandmarkInput, LandmarkModel, LandmarkSolid } fro
 import { Disposables, makeMottleTexture, OutdoorMesh, PAL, texturedMaterial } from './_outdoor_mesh.ts';
 import { arrangeSculptures, isSculpturePoi, sculptureFor, type SculptureMaterial, type SculptureSpec } from './_outdoor_sculptureParams.ts';
 import { byQuality, finiteGround, makeRng, rectRing, yawOf } from './_outdoor_util.ts';
+// Lit materials are MeshStandardMaterial (rough, non-metallic), not Lambert: the lit exterior's rig lights shaded faces
+// through the HDR sky (scene.environment), which Lambert ignores — Lambert surfaces in shadow render pure black there.
 
 export { arrangeSculptures, isSculpturePoi, sculptureFor, sculpturePlaqueText, sculptureMaterial, SCULPTURE_FORMS } from './_outdoor_sculptureParams.ts';
 export type { SculptureForm, SculptureMaterial, SculptureSpec } from './_outdoor_sculptureParams.ts';
@@ -236,7 +238,7 @@ export function createSculptureGarden(input: LandmarkInput, opts: SculptureGarde
   }
   const lowGroup = new THREE.Group();
   lowGroup.name = 'landmark:sculptures:low';
-  lowGroup.add(new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshLambertMaterial({ vertexColors: true }))));
+  lowGroup.add(new THREE.Mesh(res.add(low.build()), res.add(new THREE.MeshStandardMaterial({ roughness: 0.9, metalness: 0, vertexColors: true }))));
 
   return {
     id: 'sculptures',
