@@ -59,7 +59,16 @@ export async function register(ctx: AppContext): Promise<void> {
   const layers = new Map<ZoneId, PoiLayer>();
   /** Zones whose solids were handed to the ZoneWorld (append-only, first build). */
   const solidsDone = new Set<ZoneId>();
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? [])]);
+  /**
+   * Generic stairs the exterior layer builds itself (world/<zone>.stairs.json -> world/stairs.ts: real steps, the
+   * ground cut away under them, walked through ZoneWorld.cutAt). Both come from the same OSM ways, so the layer's
+   * own stairs for those ways would stand in the same place a second time.
+   */
+  const builtStairs = (zone: ZoneId): string[] => {
+    const file = game.exterior(zone)?.terrain.stairs;
+    return file ? file.stairs.filter((st) => st.flights.some((f) => !f.skip)).flatMap((st) => st.osm ?? []) : [];
+  };
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone)]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);

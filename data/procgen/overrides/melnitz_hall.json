@@ -4,25 +4,9 @@
   "mat": "stucco",
   "floor_h": 4.5,
   "window": "none",
-  "parapet_mat": "stucco",
-  "bands": {
-   "mat": "brick",
-   "h": 0.15,
-   "every": "floor"
-  }
+  "parapet_mat": "brick"
  },
  "floors": 2,
- "walls": {
-  "S": {
-   "mat": "stucco",
-   "window": "none",
-   "bands": {
-    "mat": "brick",
-    "h": 0.15,
-    "every": "floor"
-   }
-  }
- },
- "notes": "Only sv_S.jpg was given (looking at the S wall). It shows a tan/cream stucco facade with large blank panels, no punched windows, concrete pilasters between panels, thin brick-red trim lines at the top edges and a brick-faced section on the left. A roll-up door is on the right. Stucco with no windows on S, brick-red trim bands, 2 storeys. Other walls had no photo and keep the generator default except the building-wide stucco style and 2 floors, which are inferred from the S wall and the lidar eave heights.",
- "_source": "swarm (haiku)"
+ "notes": "Only sv_S.jpg was given (looking NE at the S side, service yard). It shows tall blank cream/tan stucco panels between pale concrete pilasters, a brick-red/brown cap along the top edge, no windows, a buff-brick block at the right with a roll-up door, and a curved cream wall on the left. Fix round: dropped the brick 'bands' at every floor (they drew a red stripe across the middle of the wall that the photo does not have) and moved the brick colour to the parapet cap instead. Other walls had no photo and keep the building-wide blank stucco. Not expressible: the curved wall, the vertical pilasters, the roll-up door, and a brick finish on only one part of the S side.",
+ "_source": "swarm (haiku) + fix round"
 }

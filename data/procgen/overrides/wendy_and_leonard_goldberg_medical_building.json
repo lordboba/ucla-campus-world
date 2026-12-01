@@ -1,15 +1,26 @@
 {
  "style": "modern_stucco",
  "style_args": {
-  "mat": "stucco",
-  "floor_h": 3.6,
+  "mat": "stone",
+  "floor_h": 3.4,
   "window": "punched",
-  "win_w": 1.4,
-  "win_frac": 0.6,
-  "sill": true,
-  "tower_mat": "stucco"
+  "win_w": 1.5,
+  "win_frac": 0.62,
+  "bay": 2.7,
+  "sill": false,
+  "parapet_mat": "stone",
+  "tower_mat": "stone"
  },
- "floors": 4,
- "notes": "Mapillary (227612805398309) and sv_N/sv_S show a pale stone-coloured stucco/concrete-panel facade, 4 storeys of punched windows with sills, dark glazed ground-floor entries, and a clock tower with pilasters at the top on the N side (sv_N). Towers are stucco (not brick). Walls with no photo (W, E) left at default.",
- "_source": "swarm (haiku)"
+ "walls": {
+  "N": {
+   "ground": "glazed"
+  }
+ },
+ "parts": {
+  "tower1": {
+   "roof": "flat"
+  }
+ },
+ "notes": "Mapillary 227612805398309 (looking S at the N wall, in shade) and sv_N show a pinkish-beige cast-stone panel facade (the blue cast in the Mapillary frame is shade/windshield tint), tall narrow punched windows set close together with grey panels under them, a dark recessed glazed ground floor with the building name, and a square clock tower with open corner bays and a FLAT parapet top (not a pyramid). sv_S: mostly pine trees, a low stone-panel wing at lower right with punched windows. Fix pass (eval r0, scores 25/38/45): wall material stone instead of cream stucco; dropped the global floors=4 so the 9.8 m wing gets 3 storeys and the 13.9 m block 4 (3.4 m storeys); N ground floor glazed; tower parts stone and tower1 roof flat. Clock face, open tower corners, the curved concrete entry canopy and the brick block beside it (sv_N left) are not expressible / likely a separate structure. E and W walls have no photo and follow the shared style.",
+ "_source": "swarm (haiku), fix pass"
 }

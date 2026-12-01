@@ -2,21 +2,12 @@
  "style": "modern_concrete",
  "style_args": {
   "mat": "concrete",
-  "floor_h": 3.6,
+  "floor_h": 3.1,
   "window": "ribbon",
-  "win_frac": 0.6,
-  "parapet_mat": "concrete",
-  "floor_course": "concrete"
- },
- "walls": {
-  "E": {
-   "window": "ribbon",
-   "win_frac": 0.7
-  },
-  "W": {
-   "window": "ribbon",
-   "win_frac": 0.7
-  }
+  "win_frac": 0.55,
+  "bay": 5.5,
+  "sill": false,
+  "parapet_mat": "concrete"
  },
  "kit": [
   {
@@ -30,6 +21,6 @@
    "height": 1.1
   }
  ],
- "notes": "Photos sv_E and sv_W show a concrete parking structure: curved concrete deck edges with stainless cable railings and parked cars on the upper decks, open-sided. Concrete finish, ribbon openings. Brick corner visible at top right of sv_E (likely a neighbouring brick part) so no brick material applied. sv_E_2 is trees and a distant brick building only; no wall info taken from it. N, S, NE, NW walls have no photo and stay at the default.",
- "_source": "swarm (haiku)"
+ "notes": "sv_W and sv_E show an open concrete parking structure: thick concrete deck edges (about 3 m level spacing) with long open slots between them, cable railings, cars inside. Modelled as concrete with long low ribbon openings on a 3.1 m storey and wide 5.5 m bays (8 m left short walls blank) so the openings read as long slots, not office windows. The open slots still render as glazed windows (the generator has no open/void opening or cable railing on a wall). sv_E_2 is trees and a neighbouring brick building, so nothing was taken from it. Walls not seen in photos keep the same treatment.",
+ "_source": "fix (opus)"
 }

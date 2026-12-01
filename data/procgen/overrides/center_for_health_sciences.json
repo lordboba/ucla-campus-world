@@ -9,7 +9,9 @@
   "base": {
    "mat": "brick",
    "h": 4.0
-  }
+  },
+  "parapet_mat": "stucco",
+  "tower_mat": "stucco"
  },
  "walls": {
   "N": {
@@ -17,14 +19,9 @@
    "base": {
     "mat": "brick",
     "h": 4.0
-   },
-   "bands": {
-    "mat": "glass",
-    "h": 0.25,
-    "every": "floor"
    }
   }
  },
- "notes": "Photo sv_N (N wall): pale tan stucco/concrete with a brick base about 4 m high and a cream band above it, a perforated metal screen on the left part, few visible windows on the stucco. Set stucco with brick base; N wall has no punched windows. Other walls had no photos and stay at default except the shared stucco style.",
- "_source": "swarm (haiku)"
+ "notes": "Photo sv_N (N wall): pale tan stucco/concrete with a brick base about 4 m high and a cream band above it, a large perforated tan metal screen over the left block, a plain cream vertical shaft with slim fins and a flat parapet, only a few small dark louver slots, no windows. Set stucco with brick base; N wall blank. Fix pass (eval r0, score 32): removed the regular 'glass' floor bands on the N wall (they drew dark stripes the photo does not have; the few real louvers are irregular) and made the tower parts stucco (they rendered as red brick caps on the roofline that the photo does not show). The perforated metal screen and the fins are not expressible. Other walls had no photos and stay at default except the shared stucco style.",
+ "_source": "swarm (haiku), fix pass"
 }

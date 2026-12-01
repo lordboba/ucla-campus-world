@@ -55,6 +55,8 @@ export function register(ctx: AppContext): void {
     world.heightfield = scene.terrain.flat ? null : scene.terrain;
     world.terrainAt = (x, z) => scene.terrainAt(x, z);
     world.buildingBaseY = (b) => scene.buildingBaseY(b);
+    // outdoor stair flights of the exterior layer replace the terrain under them (lower or higher)
+    world.cutAt = (x, z) => scene.cutAt(x, z);
     // surfaces the scene owns itself: landmark stairs / landings of the exterior layer, the Rose Bowl stands
     const own = (x: number, z: number, fromY?: number): number | undefined => scene.surfaceAt(x, z, fromY);
     world.surfaces.push(own);

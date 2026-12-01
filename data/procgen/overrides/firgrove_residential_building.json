@@ -6,7 +6,7 @@
   "win_w": 1.2,
   "win_frac": 0.6,
   "sill": true,
-  "parapet_mat": "stucco"
+  "parapet_mat": "spandrel"
  },
  "floors": 4,
  "kit": [
@@ -21,6 +21,6 @@
    "w0": 0
   }
  ],
- "notes": "sv_E.jpg (E wall): cream/tan stucco block, four storeys of punched windows with sills, teal-green metal roof-edge trim, small tile-roofed entrance canopy at ground on the left of the wall. The white tall wing at the left and the tower at the right are not in this wall's face so left at default. The canopy position along the wall is a guess from the photo. Roofs and footprint left to the lidar.",
+ "notes": "sv_E.jpg (E wall): cream/tan stucco block, four storeys of punched windows with sills, teal-green metal roof-edge trim, small tile-roofed entrance canopy at ground on the left of the wall. The white tall wing at the left and the tower at the right are not in this wall's face so left at default. The canopy position along the wall is a guess from the photo. Roofs and footprint left to the lidar. Fix pass (eval r0, score 20): eave trim set to the dark 'spandrel' metal to stand in for the teal-green fascia. Tried lowering the steep p2 hip to 0.34: no visible change, reverted. The broken roof planes floating above the E and S sides (the 'olive plane' in the game view) come from the hip-roof solver on the fragmented lidar parts, not from the form; roofs left to the lidar (low hips, photo does not contradict).",
  "_source": "swarm (haiku)"
 }

@@ -284,6 +284,197 @@
     }
    ]
   },
+  "lantana": {
+   "file": "lantana.glb",
+   "form": "shrub",
+   "common": "Lantana",
+   "botanical": "Lantana camara / montevidensis",
+   "season": "summer",
+   "sizeMB": 1.17,
+   "lodDistances": [
+    15,
+    45
+   ],
+   "knobs": {
+    "height": 0.5,
+    "spread": 1.3,
+    "stems": [
+     8,
+     13
+    ],
+    "leaf_kind": "small_ellipse",
+    "leaf_len": 0.17,
+    "n_leaves": 14,
+    "card": 0.22,
+    "per_node": 3,
+    "density": 0.9,
+    "flat": 0.6,
+    "flowers": [
+     "#e8b030",
+     0.14
+    ],
+    "leaf": [
+     "#4a6a30",
+     "#56763a",
+     "#3e5e28"
+    ],
+    "stem": "#5a4a38",
+    "gloss": 0.0,
+    "season": "summer"
+   },
+   "variants": [
+    {
+     "seed": 1,
+     "lods": [
+      {
+       "node": "lantana_s1_lod0",
+       "tris": 2830
+      },
+      {
+       "node": "lantana_s1_lod1",
+       "tris": 516
+      },
+      {
+       "node": "lantana_s1_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.781,
+       -0.218,
+       -0.835
+      ],
+      "max": [
+       0.841,
+       0.659,
+       0.832
+      ]
+     },
+     "height": 0.66,
+     "crownRadius": 0.83,
+     "collisionRadius": 0.49
+    },
+    {
+     "seed": 2,
+     "lods": [
+      {
+       "node": "lantana_s2_lod0",
+       "tris": 2866
+      },
+      {
+       "node": "lantana_s2_lod1",
+       "tris": 492
+      },
+      {
+       "node": "lantana_s2_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.857,
+       -0.196,
+       -0.832
+      ],
+      "max": [
+       0.791,
+       0.687,
+       0.824
+      ]
+     },
+     "height": 0.69,
+     "crownRadius": 0.83,
+     "collisionRadius": 0.49
+    },
+    {
+     "seed": 3,
+     "lods": [
+      {
+       "node": "lantana_s3_lod0",
+       "tris": 2774
+      },
+      {
+       "node": "lantana_s3_lod1",
+       "tris": 492
+      },
+      {
+       "node": "lantana_s3_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.842,
+       -0.185,
+       -0.849
+      ],
+      "max": [
+       0.804,
+       0.699,
+       0.769
+      ]
+     },
+     "height": 0.7,
+     "crownRadius": 0.82,
+     "collisionRadius": 0.49
+    }
+   ]
+  },
+  "lawn_tile": {
+   "file": "lawn_tile.glb",
+   "form": "turf-tile",
+   "common": "Campus lawn tile (Kikuyu / Bermuda)",
+   "sizeMB": 1.13,
+   "tileSizeM": [
+    1.0,
+    1.0
+   ],
+   "origin": "tile centre, base at y=0; x east, z south",
+   "bladeHeightM": 0.075,
+   "tiling": "seamless edge to edge and under 90 deg rotations",
+   "lods": [
+    {
+     "lod": "near",
+     "node": "lawn_tile_near",
+     "tris": 1991,
+     "meanLinearAlbedo": [
+      0.1491,
+      0.2172,
+      0.0812
+     ],
+     "content": "opaque base + 12 alpha-test shells + 655 geometric blades (3 tris each)"
+    },
+    {
+     "lod": "mid",
+     "node": "lawn_tile_mid",
+     "tris": 14,
+     "meanLinearAlbedo": [
+      0.1203,
+      0.1745,
+      0.0662
+     ],
+     "content": "opaque base + 6 shells"
+    },
+    {
+     "lod": "far",
+     "node": "lawn_tile_far",
+     "tris": 2,
+     "meanLinearAlbedo": [
+      0.1426,
+      0.2074,
+      0.0786
+     ],
+     "content": "opaque base quad"
+    }
+   ],
+   "lodDistances": [
+    25,
+    70
+   ],
+   "materials": "one material per shell layer (alphaMode MASK, alphaCutoff = layer height fraction, single-sided, shared strand texture); base opaque; blades opaque double-sided with COLOR_0",
+   "tint": "multiply each cell by groundColour / meanLinearAlbedo[lod] (linear)"
+  },
   "lawn_warm_season": {
    "file": "lawn_warm_season.glb",
    "form": "turf",
@@ -481,6 +672,579 @@
      "collisionRadius": 1.62
     }
    ]
+  },
+  "pittosporum_tobira": {
+   "file": "pittosporum_tobira.glb",
+   "form": "shrub",
+   "common": "Mock orange (unclipped)",
+   "botanical": "Pittosporum tobira",
+   "season": "summer",
+   "sizeMB": 0.9,
+   "lodDistances": [
+    15,
+    45
+   ],
+   "knobs": {
+    "height": 0.85,
+    "spread": 1.25,
+    "stems": [
+     7,
+     11
+    ],
+    "leaf_kind": "ellipse",
+    "leaf_len": 0.2,
+    "n_leaves": 18,
+    "card": 0.24,
+    "per_node": 3,
+    "density": 1.0,
+    "flat": 0.85,
+    "flowers": null,
+    "leaf": [
+     "#3f6a2c",
+     "#4c7634",
+     "#365e26"
+    ],
+    "stem": "#5a4a3a",
+    "gloss": 0.05,
+    "season": "summer"
+   },
+   "variants": [
+    {
+     "seed": 1,
+     "lods": [
+      {
+       "node": "pittosporum_tobira_s1_lod0",
+       "tris": 3530
+      },
+      {
+       "node": "pittosporum_tobira_s1_lod1",
+       "tris": 678
+      },
+      {
+       "node": "pittosporum_tobira_s1_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.793,
+       -0.185,
+       -0.79
+      ],
+      "max": [
+       0.83,
+       1.069,
+       0.835
+      ]
+     },
+     "height": 1.07,
+     "crownRadius": 0.81,
+     "collisionRadius": 0.47
+    },
+    {
+     "seed": 2,
+     "lods": [
+      {
+       "node": "pittosporum_tobira_s2_lod0",
+       "tris": 3318
+      },
+      {
+       "node": "pittosporum_tobira_s2_lod1",
+       "tris": 636
+      },
+      {
+       "node": "pittosporum_tobira_s2_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.821,
+       -0.193,
+       -0.848
+      ],
+      "max": [
+       0.804,
+       1.037,
+       0.835
+      ]
+     },
+     "height": 1.04,
+     "crownRadius": 0.84,
+     "collisionRadius": 0.47
+    },
+    {
+     "seed": 3,
+     "lods": [
+      {
+       "node": "pittosporum_tobira_s3_lod0",
+       "tris": 3502
+      },
+      {
+       "node": "pittosporum_tobira_s3_lod1",
+       "tris": 672
+      },
+      {
+       "node": "pittosporum_tobira_s3_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.849,
+       -0.206,
+       -0.838
+      ],
+      "max": [
+       0.839,
+       1.058,
+       0.804
+      ]
+     },
+     "height": 1.06,
+     "crownRadius": 0.84,
+     "collisionRadius": 0.47
+    }
+   ]
+  },
+  "rosemary": {
+   "file": "rosemary.glb",
+   "form": "shrub",
+   "common": "Rosemary",
+   "botanical": "Salvia rosmarinus",
+   "season": "summer",
+   "sizeMB": 1.05,
+   "lodDistances": [
+    15,
+    45
+   ],
+   "knobs": {
+    "height": 0.6,
+    "spread": 1.1,
+    "stems": [
+     10,
+     16
+    ],
+    "leaf_kind": "needle_leaf",
+    "leaf_len": 0.18,
+    "n_leaves": 40,
+    "card": 0.22,
+    "per_node": 4,
+    "density": 1.0,
+    "flat": 0.7,
+    "flowers": [
+     "#8a8ad0",
+     0.08
+    ],
+    "leaf": [
+     "#58684a",
+     "#64744f",
+     "#4c5c40"
+    ],
+    "stem": "#6a5a48",
+    "gloss": 0.0,
+    "season": "summer"
+   },
+   "variants": [
+    {
+     "seed": 1,
+     "lods": [
+      {
+       "node": "rosemary_s1_lod0",
+       "tris": 2940
+      },
+      {
+       "node": "rosemary_s1_lod1",
+       "tris": 536
+      },
+      {
+       "node": "rosemary_s1_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.65,
+       -0.223,
+       -0.739
+      ],
+      "max": [
+       0.771,
+       0.786,
+       0.763
+      ]
+     },
+     "height": 0.79,
+     "crownRadius": 0.75,
+     "collisionRadius": 0.41
+    },
+    {
+     "seed": 2,
+     "lods": [
+      {
+       "node": "rosemary_s2_lod0",
+       "tris": 2890
+      },
+      {
+       "node": "rosemary_s2_lod1",
+       "tris": 504
+      },
+      {
+       "node": "rosemary_s2_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.732,
+       -0.166,
+       -0.72
+      ],
+      "max": [
+       0.688,
+       0.809,
+       0.712
+      ]
+     },
+     "height": 0.81,
+     "crownRadius": 0.72,
+     "collisionRadius": 0.41
+    },
+    {
+     "seed": 3,
+     "lods": [
+      {
+       "node": "rosemary_s3_lod0",
+       "tris": 2948
+      },
+      {
+       "node": "rosemary_s3_lod1",
+       "tris": 528
+      },
+      {
+       "node": "rosemary_s3_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -0.74,
+       -0.179,
+       -0.714
+      ],
+      "max": [
+       0.697,
+       0.789,
+       0.706
+      ]
+     },
+     "height": 0.79,
+     "crownRadius": 0.72,
+     "collisionRadius": 0.41
+    }
+   ]
+  }
+ },
+ "surfaces": {
+  "lawn": {
+   "name": "Campus lawn (Kikuyu / Bermuda)",
+   "description": "strand map of lawn_tile.glb: one tapering strand per texel cluster, ~9k strands/m2",
+   "repeatM": 1.0,
+   "pxPerM": 1024,
+   "albedo": "textures/greenery/lawn_albedo.webp",
+   "height": "textures/greenery/lawn_height.webp",
+   "normal": "textures/greenery/lawn_normal.webp",
+   "carpetHeightM": 0.075,
+   "shells": 12,
+   "meanLinearAlbedo": [
+    0.1619,
+    0.2352,
+    0.0894
+   ],
+   "heightSemantics": "shell k of N (k = 1..N) shows where height >= k/N; base layer = albedo",
+   "scatter": {
+    "file": "models/greenery/lawn_scatter.glb",
+    "sizeMB": 0.017,
+    "nodes": [
+     {
+      "node": "lawn_scatter_a",
+      "tris": 303,
+      "content": "clump of ~101 blades",
+      "footprintM": 0.262,
+      "heightM": 0.098,
+      "meanLinearAlbedo": [
+       0.2389,
+       0.3558,
+       0.1269
+      ]
+     },
+     {
+      "node": "lawn_scatter_b",
+      "tris": 297,
+      "content": "clump of ~99 blades",
+      "footprintM": 0.283,
+      "heightM": 0.109,
+      "meanLinearAlbedo": [
+       0.2367,
+       0.3561,
+       0.1257
+      ]
+     }
+    ],
+    "suggestedPerM2": 6,
+    "nearRangeM": 12,
+    "note": "random position + yaw, scale 0.8-1.2; origin at the base centre"
+   }
+  },
+  "mulch": {
+   "name": "Mulch / shredded bark beds",
+   "description": "stacked bark chips over a dark gap layer; gaps are height 0",
+   "repeatM": 2.0,
+   "pxPerM": 512,
+   "albedo": "textures/greenery/mulch_albedo.webp",
+   "height": "textures/greenery/mulch_height.webp",
+   "normal": "textures/greenery/mulch_normal.webp",
+   "carpetHeightM": 0.03,
+   "shells": 4,
+   "meanLinearAlbedo": [
+    0.1039,
+    0.0767,
+    0.0541
+   ],
+   "heightSemantics": "shell k of N (k = 1..N) shows where height >= k/N; base layer = albedo",
+   "scatter": {
+    "file": "models/greenery/mulch_scatter.glb",
+    "sizeMB": 0.009,
+    "nodes": [
+     {
+      "node": "mulch_scatter_a",
+      "tris": 160,
+      "content": "16 bark-chip slabs",
+      "footprintM": 0.339,
+      "heightM": 0.035,
+      "meanLinearAlbedo": [
+       0.135,
+       0.0973,
+       0.0678
+      ]
+     },
+     {
+      "node": "mulch_scatter_b",
+      "tris": 160,
+      "content": "16 bark-chip slabs",
+      "footprintM": 0.291,
+      "heightM": 0.03,
+      "meanLinearAlbedo": [
+       0.1575,
+       0.1231,
+       0.0891
+      ]
+     }
+    ],
+    "suggestedPerM2": 4,
+    "nearRangeM": 12,
+    "note": "random position + yaw, scale 0.8-1.2; origin at the base centre"
+   }
+  },
+  "soil": {
+   "name": "Bare soil / decomposed granite",
+   "description": "compacted soil with gravel; only the grains rise above the base",
+   "repeatM": 2.0,
+   "pxPerM": 512,
+   "albedo": "textures/greenery/soil_albedo.webp",
+   "height": "textures/greenery/soil_height.webp",
+   "normal": "textures/greenery/soil_normal.webp",
+   "carpetHeightM": 0.015,
+   "shells": 3,
+   "meanLinearAlbedo": [
+    0.296,
+    0.2361,
+    0.1634
+   ],
+   "heightSemantics": "shell k of N (k = 1..N) shows where height >= k/N; base layer = albedo",
+   "scatter": {
+    "file": "models/greenery/soil_scatter.glb",
+    "sizeMB": 0.004,
+    "nodes": [
+     {
+      "node": "soil_scatter_a",
+      "tris": 112,
+      "content": "14 half-buried pebbles (3 larger stones)",
+      "footprintM": 0.255,
+      "heightM": 0.025,
+      "meanLinearAlbedo": [
+       0.2362,
+       0.2005,
+       0.1523
+      ]
+     },
+     {
+      "node": "soil_scatter_b",
+      "tris": 112,
+      "content": "14 half-buried pebbles (3 larger stones)",
+      "footprintM": 0.231,
+      "heightM": 0.016,
+      "meanLinearAlbedo": [
+       0.2498,
+       0.2106,
+       0.1583
+      ]
+     }
+    ],
+    "suggestedPerM2": 3,
+    "nearRangeM": 12,
+    "note": "random position + yaw, scale 0.8-1.2; origin at the base centre"
+   }
+  },
+  "litter": {
+   "name": "Leaf litter under trees",
+   "description": "eucalyptus sickle leaves, sycamore leaves, bark strips and twigs over humus, stacked",
+   "repeatM": 2.0,
+   "pxPerM": 512,
+   "albedo": "textures/greenery/litter_albedo.webp",
+   "height": "textures/greenery/litter_height.webp",
+   "normal": "textures/greenery/litter_normal.webp",
+   "carpetHeightM": 0.04,
+   "shells": 6,
+   "meanLinearAlbedo": [
+    0.2072,
+    0.1577,
+    0.093
+   ],
+   "heightSemantics": "shell k of N (k = 1..N) shows where height >= k/N; base layer = albedo",
+   "scatter": {
+    "file": "models/greenery/litter_scatter.glb",
+    "sizeMB": 0.025,
+    "nodes": [
+     {
+      "node": "litter_scatter_a",
+      "tris": 70,
+      "content": "10 curled alpha-cut leaf cards + a twig",
+      "footprintM": 0.441,
+      "heightM": 0.061,
+      "meanLinearAlbedo": [
+       0.1925,
+       0.1409,
+       0.0795
+      ]
+     },
+     {
+      "node": "litter_scatter_b",
+      "tris": 70,
+      "content": "10 curled alpha-cut leaf cards + a twig",
+      "footprintM": 0.392,
+      "heightM": 0.069,
+      "meanLinearAlbedo": [
+       0.186,
+       0.1361,
+       0.0769
+      ]
+     }
+    ],
+    "suggestedPerM2": 5,
+    "nearRangeM": 12,
+    "note": "random position + yaw, scale 0.8-1.2; origin at the base centre"
+   }
+  },
+  "ivy": {
+   "name": "Ivy groundcover (Hedera)",
+   "description": "overlapping glossy leaves at 2-15 cm, painted low to high; gaps show dark humus",
+   "repeatM": 2.0,
+   "pxPerM": 512,
+   "albedo": "textures/greenery/ivy_albedo.webp",
+   "height": "textures/greenery/ivy_height.webp",
+   "normal": "textures/greenery/ivy_normal.webp",
+   "carpetHeightM": 0.15,
+   "shells": 12,
+   "meanLinearAlbedo": [
+    0.0455,
+    0.0769,
+    0.0316
+   ],
+   "heightSemantics": "shell k of N (k = 1..N) shows where height >= k/N; base layer = albedo",
+   "scatter": {
+    "file": "models/greenery/ivy_scatter.glb",
+    "sizeMB": 0.027,
+    "nodes": [
+     {
+      "node": "ivy_scatter_a",
+      "tris": 38,
+      "content": "ivy runner with 14 leaf cards at 3-14 cm",
+      "footprintM": 0.312,
+      "heightM": 0.168,
+      "meanLinearAlbedo": [
+       0.0659,
+       0.1089,
+       0.0434
+      ]
+     },
+     {
+      "node": "ivy_scatter_b",
+      "tris": 38,
+      "content": "ivy runner with 14 leaf cards at 3-14 cm",
+      "footprintM": 0.42,
+      "heightM": 0.175,
+      "meanLinearAlbedo": [
+       0.0689,
+       0.1141,
+       0.0455
+      ]
+     }
+    ],
+    "suggestedPerM2": 6,
+    "nearRangeM": 12,
+    "note": "random position + yaw, scale 0.8-1.2; origin at the base centre"
+   }
+  },
+  "iceplant": {
+   "name": "Ice plant groundcover (Carpobrotus)",
+   "description": "fleshy 3-angled leaves rising to the tips, green with reddish tips",
+   "repeatM": 2.0,
+   "pxPerM": 512,
+   "albedo": "textures/greenery/iceplant_albedo.webp",
+   "height": "textures/greenery/iceplant_height.webp",
+   "normal": "textures/greenery/iceplant_normal.webp",
+   "carpetHeightM": 0.12,
+   "shells": 8,
+   "meanLinearAlbedo": [
+    0.1423,
+    0.1854,
+    0.0679
+   ],
+   "heightSemantics": "shell k of N (k = 1..N) shows where height >= k/N; base layer = albedo",
+   "scatter": {
+    "file": "models/greenery/iceplant_scatter.glb",
+    "sizeMB": 0.006,
+    "nodes": [
+     {
+      "node": "iceplant_scatter_a",
+      "tris": 180,
+      "content": "2 rosettes, 12 fleshy fingers",
+      "footprintM": 0.195,
+      "heightM": 0.052,
+      "meanLinearAlbedo": [
+       0.1441,
+       0.1688,
+       0.0617
+      ]
+     },
+     {
+      "node": "iceplant_scatter_b",
+      "tris": 195,
+      "content": "2 rosettes, 13 fleshy fingers",
+      "footprintM": 0.179,
+      "heightM": 0.055,
+      "meanLinearAlbedo": [
+       0.1502,
+       0.168,
+       0.0631
+      ]
+     }
+    ],
+    "suggestedPerM2": 3,
+    "nearRangeM": 12,
+    "note": "random position + yaw, scale 0.8-1.2; origin at the base centre"
+   }
   }
  }
 }

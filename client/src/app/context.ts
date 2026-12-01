@@ -24,7 +24,13 @@ export interface ZoneWorld {
   heightfield: TerrainSampler | null;
   /** Bare terrain height at (x,z) (0 when flat). */
   terrainAt(x: number, z: number): number;
-  /** Walkable height at (x,z): terrain, or a landmark/POI surface (steps, stands, bridges) within step-up reach of fromY. */
+  /**
+   * Where the drawn terrain is cut away and replaced by built steps (the exterior layer's outdoor stairs,
+   * world/stairs.ts): the flight's height there, undefined elsewhere. It REPLACES terrainAt as the base of
+   * groundAt even when lower than the heightfield. Unset = no cuts.
+   */
+  cutAt?(x: number, z: number): number | undefined;
+  /** Walkable height at (x,z): terrain (or the stair flight cut into it), or a landmark/POI surface (steps, stands, bridges) within step-up reach of fromY. */
   groundAt(x: number, z: number, fromY?: number): number;
   /** Seat height of a building's ground floor (terrain under its footprint; 0 when flat). */
   buildingBaseY(building: Building): number;

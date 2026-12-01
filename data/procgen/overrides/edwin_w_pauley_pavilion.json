@@ -17,15 +17,15 @@
    }
   },
   "N": {
-   "mat": "stucco",
-   "window": "ribbon",
-   "floor_h": 4.5,
-   "base": {
-    "mat": "concrete",
-    "h": 2.0
-   }
+   "mat": "glass",
+   "window": "none",
+   "spandrel": null,
+   "base": null,
+   "ground": "glazed",
+   "floor_h": 4.2,
+   "bands": {"mat": "metal", "h": 1.1, "every": 40, "offset": -36.0},
+   "parapet_mat": "spandrel"
   }
  },
- "notes": "Photos 356061917114536 (Mapillary) and 515362286484340 show the sloped glass facade with the EDWIN W PAULEY PAVILION sign and the NW entrance on the W side: glass_curtain with a concrete plinth and glazed ground floor. sv_N (Street View, 2012 construction fence) shows a pale concrete/stucco wall with ribbon bands on the N side, so N uses stucco with ribbon windows. Walls S and E have no photo and keep the defaults. Storey count not set: the lidar eaves already give the height.",
- "_source": "swarm (haiku)"
+ "notes": "Mapillary 356061917114536 (camera looking SE along the N facade, current): the N face is the 2012 glass curtain wall, a glazed storefront ground floor, then a dark sign band (EDWIN W. PAULEY PAVILION) at ~4-5 m, then glass up to the roof edge. So N is now glass with a glazed ground floor and a single dark metal band at ~4 m (one band via a large 'every'). sv_N is old Street View from the 2012 renovation (steel trusses, construction fence) and no longer matches the building, so it was not followed (the earlier form used it to make N stucco with ribbon windows). The sloped/inclined glass upper wall, the lettering and the canopy cannot be expressed. W keeps glass on a concrete plinth (515362286484340 NW entrance); S and E have no photo (defaults)."
 }
