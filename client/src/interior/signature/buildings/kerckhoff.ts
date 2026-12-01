@@ -68,8 +68,8 @@ const approx = (what: string): Fact => ({
 // ------------------------------------------------------------------ levels and palette
 const F1 = 0, F2 = 4.5, F3 = 9, F4 = 13.5;
 const C = {
-  oak: '#4a3826', oakMid: '#5a4430', oakDark: '#2e2218', castStone: '#d9c9a8', stoneShadow: '#c8b48e', ashlar: '#e3d3ae',
-  cream: '#ece4d2', brick: '#9a5a44', mortar: '#d2c6b0', gold: '#b8862e', goldDark: '#8a6220', pewter: '#9a9892', iron: '#2b2724',
+  oak: '#4c3a28', oakMid: '#5e4a34', oakDark: '#33271b', castStone: '#d9c9a8', stoneShadow: '#c8b48e', ashlar: '#e3d3ae',
+  cream: '#ece4d2', brick: '#8e5440', mortar: '#d2c6b0', gold: '#b8862e', goldDark: '#8a6220', pewter: '#9a9892', iron: '#2b2724',
   beam: '#3b2a1e', popcorn: '#ece8de', pier: '#f2efe8', brass: '#b08d57', navy: '#2b3446', mustard: '#e8b72a', moss: '#6f9a3a',
   ucla: '#2774ae', gold2: '#f2c94c',
 };
@@ -158,12 +158,6 @@ const GLASS_ATLAS: Painter = (g, n, r) => {
     if (k >= 1 && k <= 3) roundelCell(g, x0, y0, s, k - 1);
     if (k >= 4) sealCell(g, x0, y0, s, k - 4);
   }
-};
-/** Sky dome around the building (seen from the patio and through the porch arches): sky, horizon haze, lawn. */
-const SKY: Painter = (g, n) => {
-  const gr = g.createLinearGradient(0, 0, 0, n);
-  gr.addColorStop(0, '#5f8fc8'); gr.addColorStop(0.42, '#a9c6e3'); gr.addColorStop(0.5, '#e4e8e2'); gr.addColorStop(0.505, '#7d9a5a'); gr.addColorStop(1, '#4d6b36');
-  g.fillStyle = gr; g.fillRect(0, 0, n, n);
 };
 /** Gold velvet pleats (vertical shading bands). */
 const VELVET: Painter = (g, n) => {
@@ -333,13 +327,42 @@ function umbrella(b: Author, space: string, at: Vec2, color: string): void {
   });
 }
 
-/** Sky / lawn sphere round the building, seen from the patio and through the porch arches. */
-function skyDome(b: Author, space: string, c: Vec2, r: number): void {
+/**
+ * Outdoor backdrop seen from the open-air patio and through the porch arches: vertical planes painted
+ * with lawn, distant trees and sky (horizon at eye height), plus an optional sky ceiling and lawn floor.
+ * Kept local (not a sky sphere) so it never shows through the seams of the closed rooms.
+ */
+function backdrop(b: Author, space: string, o: { walls: [Vec2, Vec2][]; y0: number; y1: number; top?: [number, number, number, number]; ground?: [number, number, number, number][] }): void {
   custom(b, space, (k) => {
-    const T = k.THREE, mat = paint(k, 'sky', SKY, { unlit: true, back: true });
-    k.batch.add(mat, new T.SphereGeometry(r, 32, 16), { m: new T.Matrix4().makeTranslation(c[0], 1.2, c[1]), color: '#ffffff', ao: null });
+    const T = k.THREE, mat = paint(k, 'backdrop', BACKDROP(o.y0, o.y1), { unlit: true, n: 512 });
+    const quad = (P: number[], U: number[]): void => {
+      const g = new T.BufferGeometry();
+      g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.computeVertexNormals();
+      k.batch.add(mat, g, { color: '#ffffff', ao: null });
+    };
+    for (const [a, c] of o.walls) {
+      quad([a[0], o.y0, a[1], c[0], o.y0, c[1], c[0], o.y1, c[1], a[0], o.y0, a[1], c[0], o.y1, c[1], a[0], o.y1, a[1]], [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]);
+    }
+    if (o.top) { const [x0, z0, x1, z1] = o.top, y = o.y1; quad([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1], [0.5, 0.995, 0.5, 0.995, 0.5, 0.995, 0.5, 0.995, 0.5, 0.995, 0.5, 0.995]); }
+    for (const [x0, z0, x1, z1] of o.ground ?? []) { const y = -0.04; quad([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1], [0.3, 0.01, 0.3, 0.01, 0.3, 0.01, 0.3, 0.01, 0.3, 0.01, 0.3, 0.01]); }
   });
 }
+/** Backdrop texture for a plane from y0 to y1: lawn below eye height, a band of distant trees, sky above. */
+const BACKDROP = (y0: number, y1: number): Painter => (g, n, r) => {
+  const hz = n * (1 - (1.5 - y0) / (y1 - y0)); // canvas row of the horizon (canvas y runs top-down)
+  const sky = g.createLinearGradient(0, 0, 0, hz);
+  sky.addColorStop(0, '#6a98cf'); sky.addColorStop(0.8, '#b3cde6'); sky.addColorStop(1, '#e2e8e4');
+  g.fillStyle = sky; g.fillRect(0, 0, n, hz);
+  const lawn = g.createLinearGradient(0, hz, 0, n);
+  lawn.addColorStop(0, '#8fae6a'); lawn.addColorStop(1, '#5a7a3c');
+  g.fillStyle = lawn; g.fillRect(0, hz, n, n - hz);
+  for (let i = 0; i < 70; i++) { // distant tree canopies (original blobs)
+    const x = r() * n, rr = n * (0.015 + r() * 0.03);
+    g.fillStyle = ['#3f5f34', '#4b6e3a', '#365430'][(r() * 3) | 0];
+    g.beginPath(); g.arc(x, hz - rr * 0.6, rr, 0, 7); g.fill();
+  }
+  g.fillStyle = 'rgba(200,190,170,0.9)'; g.fillRect(0, hz + n * 0.004, n, n * 0.006); // a paved path
+};
 
 // ------------------------------------------------------------------ the building
 export default defineSignature({
@@ -389,7 +412,7 @@ export default defineSignature({
       b.rail('porch', [x - 1.3, 37.85], [x + 1.3, 37.85], { style: 'metal', color: C.iron, height: 1.0 });
     }
     hangingLantern(b, 'porch', [35.3, 39.6], { drop: 1.5, intensity: 14 });
-    skyDome(b, 'porch', [45, 60], 70);
+    backdrop(b, 'porch', { walls: [[[24, 33.4], [47, 33.4]]], y0: -4, y1: 12 });
 
     // Tower foyer: full-height dark oak raised panelling, Gothic wall lanterns and herringbone parquet
     // (the ofrenda photo of the Grand Salon event: probably the salon's foyer).
@@ -578,6 +601,7 @@ export default defineSignature({
     });
     b.door('coffee', 'patio', [47.7, 62.1], { width: 1.9, height: 3.0, top: 'pointed', leaves: C.oak, frame: C.castStone });
     b.door('corridor1', 'patio', [56.5, 54.5], { width: 2.0, height: 3.2, top: 'pointed', leaves: C.oak, frame: C.castStone });
+    backdrop(b, 'patio', { walls: [[[80, 50], [80, 88]], [[80, 88], [44, 88]]], y0: -2, y1: 12.9, top: [47.7, 54.5, 80, 88], ground: [[65.2, 54.5, 80, 88], [47.7, 70, 65.2, 88]] });
     pointedSurround(b, 'patio', [56.5, 54.5], { w: 2.0, h: 3.2, crockets: true });
     pointedSurround(b, 'patio', [47.7, 62.1], { w: 1.9, h: 3.0 });
     for (const x of [51.3, 61.5]) tudorWindow(b, 'patio', [x, 54.5], { w: 2.0, h: 2.6, sill: 1.0, cols: 3, rows: 2, medallions: 'none' });
