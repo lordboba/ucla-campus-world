@@ -309,10 +309,35 @@ export interface TerrainFile {
   buildingGround: Record<string, BuildingGround>; // one entry per Building.id in world/<zone>.json
 }
 
+// ---------------- exterior stairs (world/stairs.json) ----------------
+// Every OSM highway=steps way of each zone, written by tools/src/stairs.ts from the cached raw OSM. `tags` holds
+// ONLY what OSM records (whitelisted stair keys, values verbatim) — nothing is defaulted here. The client turns each
+// way into a StairSpec (client/src/stairs/spec.ts), where documented defaults are applied and marked as defaulted.
+export interface StairWay {
+  id: string;                  // "way/123"
+  zone: ZoneId;
+  line: XZ[];                  // as drawn in OSM (first node first; incline=up means first -> last climbs), clipped to Zone.bounds, 0.1 m
+  length: number;              // metres along `line`
+  name?: string;
+  tags: Record<string, string>; // OSM tags of the way kept verbatim: handrail, handrail:left|right|center|centre, step_count, width,
+                               // incline, ramp, ramp:*, surface, tactile_paving, conveying, covered, level, layer, indoor, tunnel,
+                               // bridge, lit, wheelchair, material, step:* (may be {})
+  buildingId?: string;         // Building.id (never a part) whose footprint holds most of the line: an in-building / porch stair
+  connects: [number, number];  // how many other highway ways (paths, roads, other steps) share the first / last node
+  chain?: string;              // id of the first way of a run of steps ways joined end to end (flights + mapped landings), when > 1 way
+}
+export interface StairFile {
+  generatedAt: string;
+  attribution: string;
+  coverage: Record<string, Record<string, number>>; // per zone: how many steps ways carry each tag key (+ "total")
+  stairs: StairWay[];          // sorted by id
+}
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json, world/jrs.json (Zone),
 // world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
 // world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,
 // world/terrain-ucla.json, world/terrain-rosebowl.json, world/terrain-jrs.json (TerrainFile) + the .bin height grids they name,
+// world/stairs.json (StairFile, tools/src/stairs.ts), world/courtyards.json (CourtyardFile, tools/src/courtyards.ts),
 // world/jrs-site.json (home plate + field orientation of Jackie Robinson Stadium, written by tools/src/jrs-site.ts)
 
 import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';
