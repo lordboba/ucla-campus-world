@@ -1,0 +1,96 @@
+{
+ "label": true,
+ "q": "phone",
+ "note": "software WebGL (SwiftShader), headless Chromium, 640x400",
+ "venues": {
+  "de-neve": {
+   "enter": {
+    "syncMs": 121,
+    "toFramesMs": 420
+   },
+   "info": {
+    "calls": 6,
+    "triangles": 33350,
+    "geometries": 399,
+    "textures": 66
+   },
+   "frame": {
+    "mean": 19.2,
+    "p95": 26
+   },
+   "heapInside": 47.1
+  },
+  "feast-rieber": {
+   "enter": {
+    "syncMs": 49,
+    "toFramesMs": 291
+   },
+   "info": {
+    "calls": 6,
+    "triangles": 16132,
+    "geometries": 410,
+    "textures": 70
+   },
+   "frame": {
+    "mean": 16.6,
+    "p95": 18.9
+   },
+   "heapInside": 47.3
+  },
+  "the-study": {
+   "enter": {
+    "syncMs": 40,
+    "toFramesMs": 314
+   },
+   "info": {
+    "calls": 6,
+    "triangles": 9516,
+    "geometries": 448,
+    "textures": 75
+   },
+   "frame": {
+    "mean": 16.7,
+    "p95": 18.9
+   },
+   "heapInside": 47.6
+  }
+ },
+ "errors": [],
+ "chunkLoadMs": 352,
+ "baseline": {
+  "heap": 46.8,
+  "info": {
+   "calls": 216,
+   "triangles": 178158,
+   "geometries": 393,
+   "textures": 64
+  }
+ },
+ "cycles": {
+  "n": 30,
+  "venue": "feast-rieber (via Rieber Hall foyer)",
+  "before": {
+   "heap": 48.5,
+   "info": {
+    "calls": 101,
+    "triangles": 88911,
+    "geometries": 442,
+    "textures": 72
+   }
+  },
+  "after": {
+   "heap": 49.1,
+   "info": {
+    "calls": 120,
+    "triangles": 99360,
+    "geometries": 442,
+    "textures": 72
+   }
+  },
+  "delta": {
+   "heapMB": 0.6,
+   "geometries": 0,
+   "textures": 0
+  }
+ }
+}
