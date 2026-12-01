@@ -5,12 +5,13 @@ import type { Building, BusStop, Classroom, GameState, Zone } from '../../shared
 import { EventBus, type GameEvents, type Waypoint } from '../src/core/events.ts';
 import { createState } from '../src/core/state.ts';
 import { Campus, searchDirectory } from '../src/data/campus.ts';
+import { installImportance } from '../src/data/importance.ts';
 import { Guidance } from '../src/game/guidance.ts';
 import type { GameplayHost } from '../src/game/host.ts';
 import { LOCAL_PLAYER_ID, LocalRush, formatCountdown, nextPhase, scoreRows } from '../src/game/rush.ts';
 import { RushMode } from '../src/game/rushMode.ts';
 import { buildingWaypoint, classroomWaypoint, formatDistance, nearestBusStop, nearestEntrance, outdoorGuide, waypointReached } from '../src/game/waypoints.ts';
-import { DEFAULT_SETTINGS, SETTINGS_KEY, SettingsStore, qualityMaxRatio, sanitizeSettings, viewRange } from '../src/menu/settings.ts';
+import { DEFAULT_SETTINGS, SETTINGS_KEY, SettingsStore, sanitizeSettings } from '../src/menu/settings.ts';
 import { directoryCounts } from '../src/ui/directoryPanel.ts';
 
 const bld = (id: string, name: string | undefined, x: number, z: number, entrances: [number, number][] = [[x - 10, z], [x + 10, z]]): Building => ({
@@ -26,6 +27,9 @@ const zone = (): Zone => ({
   roads: [], paths: [], areas: [], trees: [], busStops: stops, attribution: '',
 });
 const rooms = (): Classroom[] => [room('BOELTER', 'Boelter Hall', '3400', 3, 'way/1', { capacity: 174, type: 'Classroom' }), room('ROYCE', 'Royce Hall', '190', 1, 'way/2')];
+
+// THE ENTERABLE RULE: Boelter and Royce host classrooms (clause a); the unnamed way/3 is exterior only
+installImportance({ classrooms: rooms() });
 
 describe('waypoints', () => {
   const b = bld('way/1', 'Boelter Hall', 200, 200);
@@ -305,13 +309,6 @@ describe('settings', () => {
     expect(sanitizeSettings({ sensitivity: 99, drawDistance: -5, quality: 'ultra' })).toEqual({ sensitivity: 3, drawDistance: 300, quality: 'high' });
     expect(sanitizeSettings({ sensitivity: '2', quality: 'low' })).toEqual({ sensitivity: 1, drawDistance: 1700, quality: 'low' });
   });
-  it('maps quality to a pixel-ratio cap and draw distance to fog / far plane', () => {
-    expect(qualityMaxRatio('low', 2)).toBe(0.6); expect(qualityMaxRatio('medium', 2)).toBe(1); expect(qualityMaxRatio('high', 3)).toBe(2); expect(qualityMaxRatio('high', 1)).toBe(1);
-    expect(viewRange(1700)).toEqual({ fogNear: 350, fogFar: 1700, cameraFar: 2100, skyScale: 1 });
-    const v = viewRange(300);
-    expect(v.fogFar).toBe(300); expect(v.cameraFar).toBe(700); expect(v.skyScale * 1000).toBeLessThan(v.cameraFar);
-    expect(viewRange(1)).toEqual(viewRange(300));
-  });
   it('persists, notifies with the changed keys only, and survives corrupt storage', () => {
     const mem = new Map<string, string>([[SETTINGS_KEY, '{not json']]);
     const storage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); } };
@@ -331,10 +328,10 @@ describe('directory', () => {
   it('lists every enterable building and every classroom, searchable by name, code and room', () => {
     const campus = new Campus(zone(), { generatedAt: '', sources: [], classrooms: rooms() });
     const dir = campus.directory();
-    expect(directoryCounts(dir)).toEqual({ buildings: 3, namedBuildings: 2, classrooms: 2 });
+    expect(directoryCounts(dir)).toEqual({ buildings: 2, namedBuildings: 2, classrooms: 2, places: 0 }); // the unnamed exterior-only way/3 is not listed
     expect(searchDirectory(dir, 'boelter').map((e) => e.id)).toEqual(['way/1', 'BOELTER-3400']);
     expect(searchDirectory(dir, '3400', 'classroom').map((e) => e.id)).toEqual(['BOELTER-3400']);
     expect(searchDirectory(dir, 'royce 190').map((e) => e.kind)).toEqual(['classroom']);
-    expect(searchDirectory(dir, '', 'building').length).toBe(3);
+    expect(searchDirectory(dir, '', 'building').length).toBe(2);
   });
 });

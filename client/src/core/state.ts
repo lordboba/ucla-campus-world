@@ -37,18 +37,27 @@ export interface LocalState {
   guide: Guide | null;
   /** Storey the player is on while indoors (interior/plan.ts numbering), else null. (Travel) */
   floor: number | null;
-  /** Always 1: sprinting is unlimited. Kept only until modules that still read it are updated. */
-  stamina: number;
   /** Short label of where the player is indoors, e.g. "Boelter Hall · Floor 3 · Room 3400". (Travel) */
   indoorLabel: string | null;
+  /**
+   * Second HUD line while state.interior is set and is not a building floor (optional; e.g. the tunnels set
+   * "Underground · imagined layout"). Unset / null: "Indoors · procedural interior" with a floor, else "On the bus".
+   */
+  indoorNote?: string | null;
   /** Name of the named building the player is next to, if any. (ExteriorScene) */
   nearBuilding: string | null;
+  /** Grapple anchor (zone coordinates) while a line is attached outdoors, else null / unset. (traversal feature) */
+  g?: [number, number, number] | null;
+  /** Equipped cosmetic reward ids, sent with our state so others see our title / trail. (quests feature) */
+  cos?: string[];
+  /** Riding the mini Bruin Bear: 1 + variant (shared/mount.ts), unset on foot. (mount feature) */
+  m?: number;
 }
 
 export function createState(): LocalState {
   return {
     started: false, name: 'Bruin', color: '#2774ae', zone: 'ucla', interior: null, room: null,
     pos: [0, 0, 0], yaw: 0, anim: 'idle', fps: 0, playerId: null, netStatus: 'offline', pingMs: -1,
-    players: new Map(), game: null, waypoint: null, nearBuilding: null, guide: null, floor: null, stamina: 1, indoorLabel: null,
+    players: new Map(), game: null, waypoint: null, nearBuilding: null, guide: null, floor: null, indoorLabel: null,
   };
 }

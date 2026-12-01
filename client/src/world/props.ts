@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Building, BusStop, Polyline, XZ, Zone } from '../../../shared/types.ts';
 import { closestTOnSegment, hashString, mulberry32, pointInRing, ringSignedArea } from '../core/math.ts';
 import type { CollisionGrid } from './collision.ts';
+import { coveredGroundAt } from './covered.ts';
 import type { Terrain } from './terrain.ts';
 import { entranceFrame, type EntranceFrame } from './entrances.ts';
 import { GeomBuilder } from './geomBuilder.ts';
@@ -12,7 +13,7 @@ import { busSignTexture } from './textures.ts';
 // ---------------------------------------------------------------- trees
 /** Mapped trees plus deterministic scatter inside forest (dense) and grass (sparse) areas. */
 export function collectTreePositions(zone: Zone, solids: CollisionGrid, maxTrees = 2500): XZ[] {
-  const out: XZ[] = zone.trees.filter((t) => solids.polyAt(t[0], t[1]) < 0);
+  const out: XZ[] = zone.trees.filter((t) => solids.polyAt(t[0], t[1]) < 0 && !coveredGroundAt(zone.id, t[0], t[1]));
   const rnd = mulberry32(hashString(zone.id) ^ 0x51ed);
   for (const a of zone.areas) {
     if (a.kind !== 'forest' && a.kind !== 'grass') continue;
@@ -24,7 +25,7 @@ export function collectTreePositions(zone: Zone, solids: CollisionGrid, maxTrees
     for (const p of a.ring) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minZ = Math.min(minZ, p[1]); maxZ = Math.max(maxZ, p[1]); }
     for (let tries = want * 6; tries > 0 && want > 0 && out.length < maxTrees; tries--) {
       const x = minX + rnd() * (maxX - minX), z = minZ + rnd() * (maxZ - minZ);
-      if (!pointInRing(x, z, a.ring) || solids.polyAt(x, z) >= 0) continue;
+      if (!pointInRing(x, z, a.ring) || solids.polyAt(x, z) >= 0 || coveredGroundAt(zone.id, x, z)) continue;
       out.push([x, z]); want--;
     }
   }
@@ -152,22 +153,25 @@ export function buildBusStops(stops: BusStop[], roads: Polyline[], terrain?: Ter
 }
 
 // ---------------------------------------------------------------- doors
-export interface DoorInfo { building: Building; buildingIndex: number; entranceIndex: number; frame: EntranceFrame; enterable: boolean; /** large door with awning (named buildings) */ prominent: boolean; }
+export interface DoorInfo { building: Building; buildingIndex: number; entranceIndex: number; frame: EntranceFrame; enterable: boolean; /** door sill height (0 in a flat world): the building's floor, or the ground outside where that is well above / below it */ y: number; /** large door with awning (named buildings) */ prominent: boolean; }
 
-export function collectDoors(zone: Zone, isEnterable: (b: Building) => boolean): DoorInfo[] {
+export function collectDoors(zone: Zone, isEnterable: (b: Building) => boolean, sillOf: (b: Building, frame: EntranceFrame) => number = () => 0): DoorInfo[] {
   const doors: DoorInfo[] = [];
   zone.buildings.forEach((building, buildingIndex) => {
     if (building.footprint.length < 3 || (building.minHeight ?? 0) > 1) return;
+    // THE ENTERABLE RULE (shared/importance.ts): a building that is not enterable has NO door — no marker, no prompt
     const enterable = isEnterable(building);
+    if (!enterable) return;
     building.entrances.forEach((e, entranceIndex) => {
-      doors.push({ building, buildingIndex, entranceIndex, frame: entranceFrame(building, e), enterable, prominent: enterable && !!(building.name || building.code) });
+      const frame = entranceFrame(building, e);
+      doors.push({ building, buildingIndex, entranceIndex, frame, enterable, y: sillOf(building, frame), prominent: enterable && !!(building.name || building.code) });
     });
   });
   return doors;
 }
 
 /** Door markers: a dark frame + door leaf on every entrance; enterable buildings get a gold awning. */
-export function buildDoors(doors: DoorInfo[], groundOf: (d: DoorInfo) => number = () => 0): THREE.Mesh {
+export function buildDoors(doors: DoorInfo[], groundOf: (d: DoorInfo) => number = (d) => d.y): THREE.Mesh {
   const gb = new GeomBuilder();
   for (const d of doors) {
     const { x, z, nx, nz } = d.frame;

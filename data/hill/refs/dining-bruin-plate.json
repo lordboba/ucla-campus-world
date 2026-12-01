@@ -1,0 +1,228 @@
+{
+  "id": "bruin-plate",
+  "name": "Bruin Plate",
+  "aka": [
+    "BPlate"
+  ],
+  "building": "Carnesale Commons (formerly Sproul Presidio)",
+  "complex": "Sproul / Carnesale Commons (Northwest Campus in-fill)",
+  "address": "350 Charles E. Young Drive West, Los Angeles, CA 90095",
+  "onHill": true,
+  "dormIds": [
+    "sproul-hall",
+    "sproul-cove",
+    "sproul-landing"
+  ],
+  "style": "ayce",
+  "concept": "Health-focused, farm-to-table, sustainable residential restaurant: seasonal produce, whole grains, flatbreads, bowls, lean grilled proteins; healthy desserts.",
+  "stations": [
+    {
+      "name": "Soups",
+      "kinds": "soups"
+    },
+    {
+      "name": "Freshly Bowled",
+      "kinds": "grain/noodle bowls"
+    },
+    {
+      "name": "Harvest",
+      "kinds": "composed hot entrees and hashes"
+    },
+    {
+      "name": "Farmstand",
+      "kinds": "grains, beans and roasted vegetable sides"
+    },
+    {
+      "name": "Stone Fired",
+      "kinds": "flatbreads/pizza (waffles at breakfast)"
+    },
+    {
+      "name": "Simply Grilled",
+      "kinds": "grilled proteins, stackers, baked potatoes (pancakes at breakfast)"
+    },
+    {
+      "name": "Fruit",
+      "kinds": "cut fruit"
+    },
+    {
+      "name": "Sweet Bites",
+      "kinds": "breads, quickbreads, nut butters, healthy desserts"
+    },
+    {
+      "name": "Yogurt Bar",
+      "kinds": "yogurts and toppings"
+    },
+    {
+      "name": "Beverage Special",
+      "kinds": "infused waters/spritzers"
+    },
+    {
+      "name": "Greens 'N More",
+      "kinds": "salad bar greens and roasted vegetables (bagels at breakfast)"
+    },
+    {
+      "name": "Frozen Yogurt",
+      "kinds": "frozen yogurt bar"
+    },
+    {
+      "name": "Cereal / Oatmeal",
+      "kinds": "oatmeal, polenta, cereal"
+    }
+  ],
+  "stationsByMeal": {
+    "breakfast": [
+      "Freshly Bowled",
+      "Harvest",
+      "Stone Fired",
+      "Simply Grilled",
+      "Fruit",
+      "Sweet Bites",
+      "Yogurt Bar",
+      "Beverage Special",
+      "Greens 'N More",
+      "Cereal / Oatmeal"
+    ],
+    "lunch": [
+      "Soups",
+      "Freshly Bowled",
+      "Harvest",
+      "Farmstand",
+      "Stone Fired",
+      "Simply Grilled",
+      "Fruit",
+      "Sweet Bites",
+      "Yogurt Bar",
+      "Beverage Special",
+      "Greens 'N More",
+      "Frozen Yogurt"
+    ],
+    "dinner": [
+      "Soups",
+      "Freshly Bowled",
+      "Harvest",
+      "Farmstand",
+      "Stone Fired",
+      "Simply Grilled",
+      "Fruit",
+      "Sweet Bites",
+      "Yogurt Bar",
+      "Beverage Special",
+      "Greens 'N More",
+      "Frozen Yogurt"
+    ]
+  },
+  "seating": {
+    "description": "Large floor-to-ceiling windows with views of campus and lots of natural light.",
+    "capacity": 750,
+    "capacitySource": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "capacityNote": "Wikipedia says the Northwest Campus In-fill Project added \"a 750-seat dining hall\"; that this is Bruin Plate is inferred.",
+    "capacityEstimate": true,
+    "patio": null,
+    "source": "https://dining.ucla.edu/bruin-plate/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": {
+        "open": "07:00",
+        "close": "09:00",
+        "text": "7:00 a.m. - 9:00 a.m."
+      },
+      "lunch": {
+        "open": "11:00",
+        "close": "14:00",
+        "text": "11:00 a.m. - 2:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": {
+          "open": "17:00",
+          "close": "21:00",
+          "text": "5:00 p.m. - 9:00 p.m."
+        },
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "All-you-care-to-eat buffet; pay by Meal Plan swipe, BruinCard EasyPay or Meal Ticket only (no cash/credit at the restaurants). Resident shows/taps BruinCard at the entrance (host/cashier stand) and one meal is deducted (Regular plans: one entry per meal period; Premier: deduct from the quarterly bank, can swipe guests). Dinner is restricted to meal-plan students; breakfast/lunch can be bought by students/staff/guests. Residents must stay with their guests. Also a To-Go Lunch pickup point (one lunch swipe, Mon-Fri 7-11 am).",
+  "appearance": {
+    "interior": "Per official text: floor-to-ceiling windows, bright natural light, views toward campus. No interior photo fetched.",
+    "exterior": "Commons photo \"UCLA Carnesale Commons.jpg\": a 1-2 storey podium with a red-brick base and a projecting glass box (full-height curtain wall with mullions under a flat cantilevered roof) at a curving hillside road corner, backed by the 9-10 storey cream/beige panelled Sproul Cove/Landing towers with horizontal sunshade louvres; pines and street trees around; stairs up beside the glass volume. The glazed upper volume is likely the dining room.",
+    "estimate": true
+  },
+  "claims": [
+    {
+      "claim": "Located in Carnesale Commons",
+      "source": "https://dining.ucla.edu/bruin-plate/",
+      "estimate": false
+    },
+    {
+      "claim": "Healthy, seasonal, sustainable concept",
+      "source": "https://dining.ucla.edu/bruin-plate/",
+      "estimate": false
+    },
+    {
+      "claim": "Floor-to-ceiling windows with campus views",
+      "source": "https://dining.ucla.edu/bruin-plate/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours B 7-9, L 11-2, D 5-9, no extended dinner",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Carnesale Commons was opened as Sproul Presidio, renamed Oct 2013",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "750-seat dining hall added by the in-fill project",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "The 750-seat hall is Bruin Plate",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": true
+    },
+    {
+      "claim": "To-Go Lunch available here Mon-Fri 7-11 am for 1 lunch swipe",
+      "source": "https://dining.ucla.edu/to-go-lunches/",
+      "estimate": false
+    },
+    {
+      "claim": "Station names parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/bruin-plate/",
+      "estimate": false
+    },
+    {
+      "claim": "Glazed volume in Carnesale Commons photo houses the dining room",
+      "source": "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
+      "estimate": true
+    }
+  ],
+  "notFound": [
+    "official seating capacity",
+    "patio",
+    "weekend brunch times",
+    "Saturday hours",
+    "official interior photo (only food photos on page)"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

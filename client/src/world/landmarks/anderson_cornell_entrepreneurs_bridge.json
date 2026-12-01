@@ -1,0 +1,13 @@
+{
+  "slug": "anderson_cornell_entrepreneurs_bridge",
+  "name": "Anderson Cornell-Entrepreneurs Bridge",
+  "zone": "ucla",
+  "buildingId": "way/1152240367",
+  "url": "models/anderson_cornell_entrepreneurs_bridge.glb",
+  "solids": [],
+  "ramps": [],
+  "clearances": [
+    {"x0": 48.7, "x1": 66.0, "z0": -316.0, "z1": -306.9, "under": 3.44}
+  ],
+  "stats": {"triangles": 198, "glb_mb": 0.06}
+}

@@ -1,0 +1,23 @@
+{
+  "sources": [
+    {"url": "https://en.wikipedia.org/wiki/UCLA_School_of_Education_and_Information_Studies", "title": "UCLA School of Education and Information Studies (Wikipedia), section Location"},
+    {"url": "https://www.wikidata.org/wiki/Q105771068", "title": "Wikidata: UCLA School of Education and Information Studies Building"},
+    {"url": "https://www.openstreetmap.org/way/422876567", "title": "OSM way 422876567 GSEIS"},
+    {"url": "data/procgen/massing/gseis.json", "title": "LIDAR massing summary"}
+  ],
+  "facts": [
+    {"claim": "The GSEIS Building houses the information studies faculty and computer and research labs; built 1991; in north campus directly adjacent to the Charles E. Young Research Library", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_School_of_Education_and_Information_Studies"},
+    {"claim": "Wikidata inception 1991, architect Stanton & Stockwell (doubtful: the same Wikipedia paragraph gives Stanton & Stockwell for the 1957 Mathematical Sciences Building)", "sourceUrl": "https://www.wikidata.org/wiki/Q105771068"},
+    {"claim": "OSM height 12.5 m, 3 levels; LIDAR roof 12.7-12.9 m, edges to 14.7 m", "sourceUrl": "data/procgen/massing/gseis.json"}
+  ],
+  "architect": "unknown (Wikidata's Stanton & Stockwell not trusted)",
+  "year": 1991,
+  "floors": 3,
+  "height": "12.8 m roof, ~13.8 m parapet",
+  "materials": ["ASSUMED: red brick with cast-stone bands (no photo found)"],
+  "colours": ["ASSUMED"],
+  "defining_features": ["three-storey flat-roofed block 23.5 x 37.4 m", "entrance on the west face near the north end (OSM entrance node)"],
+  "photoRefs": [],
+  "placement": {"blender_xy": [170.2, 450.5], "game_xz": [170.2, -450.5]},
+  "confidence": "poor"
+}

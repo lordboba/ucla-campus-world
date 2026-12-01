@@ -1,0 +1,10 @@
+{
+  "slug": "clinical_research",
+  "name": "Clinical Research",
+  "zone": "ucla",
+  "buildingId": "way/964822668",
+  "url": "models/clinical_research.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 2640, "glb_mb": 0.34}
+}

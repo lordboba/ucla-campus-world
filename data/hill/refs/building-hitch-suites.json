@@ -1,0 +1,73 @@
+{
+  "id": "hitch-suites",
+  "name": "Hitch Suites (A, B, C, D)",
+  "hallType": "suite",
+  "complex": "Hedrick Court",
+  "roomTypes": [
+    "suite-double",
+    "suite-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Hedrick Hall front desk",
+    "deskLocation": "ground floor of Hedrick Hall",
+    "note": "Hedrick Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "Hitch commons building",
+  "lounges": [
+    "suite living rooms",
+    "Hitch commons (study/social, kitchen, upper multipurpose room)"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "hitch-saxon",
+    "page": "https://reslife.ucla.edu/on-campus/hitch-suites",
+    "estimate": false
+  },
+  "yearOpened": 1984,
+  "renovated": null,
+  "floors": 3,
+  "floorsInDormsJson": {
+    "value": 3,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "four lettered buildings A-D, each suite entered from outside; basketball courts on site; wooded northwest corner of the Hill",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Hitch and Saxon suites were erected so the Hill could house athletes in the 1984 Olympic Village; Hitch is four three-storey buildings; renovated 2014 with a new two-storey commons with kitchen and laundry.",
+      "source": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "estimate": false,
+      "note": "yearOpened 1984 inferred from \"erected for 1984 Olympics\""
+    },
+    {
+      "claim": "Four low-rise buildings lettered A-D; front desk and mailroom services and recreation rooms in the ground floor of Hedrick Hall; reopened 2014-15 after renovation; mainly 1st and 2nd years plus 1st-year transfers.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "New basketball facilities at Hitch: two regulation courts and two smaller asphalt courts.",
+      "source": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "suite plan drawings",
+    "number of suites"
+  ]
+}

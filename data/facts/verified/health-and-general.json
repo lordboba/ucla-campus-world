@@ -1,0 +1,470 @@
+[
+  {
+    "id": "reagan-medical-center-pei-design",
+    "placeName": "Ronald Reagan UCLA Medical Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06632,
+      "lon": -118.44669,
+      "osmName": "Ronald Reagan UCLA Medical Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A hospital by the Peis",
+    "text": "The hospital was designed by C.C. \"Didi\" Pei of Pei Partnership Architects in collaboration with his father, Pritzker Prize winner I.M. Pei. It was constructed to withstand a magnitude 8.0 earthquake.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center",
+    "sourceQuote": "The new building was constructed to withstand an 8.0 magnitude earthquake, one of the first buildings in California built to the most recent seismic standards. It was designed by C.C. \"Didi\" Pei of Pei Partnership Architects in collaboration with his father, Pritzker Prize-winning architect I.M. Pei.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "It was designed by C.C. \"Didi\" Pei of Pei Partnership Architects in collaboration with his father, Pritzker Prize -winning architect I.M. Pei",
+      "checkedUrl": "https://en.wikipedia.org/wiki/Ronald_Reagan_UCLA_Medical_Center",
+      "trimmed": false,
+      "note": "Both sentences (8.0 magnitude; Pei design) present on the Wikipedia page; researcher quote stitches two non-adjacent sentences."
+    }
+  },
+  {
+    "id": "reagan-medical-center-moving-day",
+    "placeName": "Ronald Reagan UCLA Medical Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06632,
+      "lon": -118.44669,
+      "osmName": "Ronald Reagan UCLA Medical Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Moving day: 340 patients, 7 hours",
+    "text": "On June 29, 2008, more than 340 patients, including premature infants and ICU patients in comas, were moved by ambulance and gurney from the old hospital into the new one in a seven-hour transfer. By afternoon the emergency room was open.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/in-memoriam-gerald-levey-ronald-reagan-ucla-medical-center",
+    "sourceQuote": "When construction was finally complete, the logistically complex work of moving patients into the new facility remained. On June 29, 2008, Levey arrived on campus before 4 a.m. to rally thousands of staff and volunteers taking part in the effort. Dressed in sneakers and a Bruins baseball cap, he oversaw the seven-hour transfer by ambulance and gurney of more than 340 patients, including premature infants and critically ill adults in comas from the intensive care unit. By the afternoon, doctors had opened the emergency room for business and begun performing organ transplants and delivering the hospital’s first babies.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "he oversaw the seven-hour transfer by ambulance and gurney of more than 340 patients, including premature infants and critically ill adults in comas from the intensive care unit",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/in-memoriam-gerald-levey-ronald-reagan-ucla-medical-center",
+      "trimmed": false,
+      "note": "Fully supported; Wikipedia article independently gives June 29, 2008 as the opening date."
+    }
+  },
+  {
+    "id": "reagan-medical-center-herb-garden",
+    "placeName": "Medicinal herb garden, Ronald Reagan UCLA Medical Center",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": null,
+      "lon": null,
+      "osmName": "Ronald Reagan UCLA Medical Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A garden of healing plants",
+    "text": "On the south side of the medical center grows a medicinal herb garden. It isn't used for patients: visitors learn about the natural healing properties of marigold, bamboo, cilantro, oregano, agave and other plants by reading the signs.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+    "sourceQuote": "On the south side of the Ronald Reagan UCLA Medical Center, a medicinal herb garden grows. It’s not being used for patients, but for the edification of schoolchildren and adults who can learn about the natural healing properties of marigold, bamboo, cilantro, oregano, agave and other plants just by browsing and reading signs",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "On the south side of the Ronald Reagan UCLA Medical Center, a medicinal herb garden grows. It's not being used for patients",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+      "trimmed": false,
+      "note": "Fully supported."
+    }
+  },
+  {
+    "id": "ucla-medical-center-first-aids-report",
+    "placeName": "UCLA Medical Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06605,
+      "lon": -118.44326,
+      "osmName": "Center for Health Sciences",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The first AIDS diagnosis",
+    "text": "The first AIDS diagnosis in the world was made at UCLA Medical Center. In 1981, physician Michael Gottlieb learned of a man admitted with unexplained fevers and a rare pneumonia; that June he published the first report of an unnamed disease attacking the immune systems of a cluster of five young men.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-research-discoveries-innovations-that-power-progress",
+    "sourceQuote": "The first AIDS diagnosis in the world was made at UCLA Medical Center. In 1981, UCLA physician and immunologist Michael Gottlieb was teaching an immunology exercise when he learned of a man admitted to the emergency department with unexplained fevers and a rare pneumonia. That June, Gottlieb published the first report of an unnamed disease attacking the immune systems of a cluster of five young men.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The first AIDS diagnosis in the world was made at UCLA Medical Center.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-research-discoveries-innovations-that-power-progress",
+      "trimmed": false,
+      "note": "Superlative is stated verbatim by UCLA Newsroom; no conflicting statement found on the page."
+    }
+  },
+  {
+    "id": "center-for-health-sciences-12-miles-corridors",
+    "placeName": "Center for the Health Sciences",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06605,
+      "lon": -118.44326,
+      "osmName": "Center for Health Sciences",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Twelve miles of corridors",
+    "text": "Architect Welton Becket planned the Center for the Health Sciences as one large complex incorporating 12 miles of corridors. As wings were added over the years, it eventually encompassed 2 million square feet.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/welton-becket-associates-westwood-architect",
+    "sourceQuote": "Becket’s plan called for one large complex to include the Neuropsychiatric Institute, School of Dentistry, School of Public Health, Marion Davies Children’s Clinic, Jules Stein Eye Institute and Reed Neurological Research Center. The complex would incorporate 12 miles of corridors. Over the years, Becket’s firm continued adding wings and new buildings according to the master plan. The facility eventually encompassed 2 million square feet, at a total cost of approximately $100 million.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The complex would incorporate 12 miles of corridors.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/welton-becket-associates-westwood-architect",
+      "trimmed": false,
+      "note": "Supported; quote sentences all present (researcher omitted an intervening budget sentence)."
+    }
+  },
+  {
+    "id": "semel-parapsychology-lab",
+    "placeName": "Semel Institute for Neuroscience and Human Behavior",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06588,
+      "lon": -118.44464,
+      "osmName": "Semel Institute for Neuroscience and Human Behavior",
+      "registrarCode": "SEMEL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The fifth-floor ghost lab",
+    "text": "While teaching psychology at UCLA between 1966 and 1978, Thelma Moss ran a largely unsanctioned and unfunded parapsychology laboratory on the fifth floor of the Neuropsychiatric Institute, now the Semel Institute. The lab closed in 1978.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/paranormal-activity-ucla-parapsychology-lab-poltergeist",
+    "sourceQuote": "Between 1966 and 1978, Thelma Moss M.A. ’64, Ph.D. ’66, a former actress, scriptwriter and champion of psychedelics, taught psychology at UCLA. During that time, she also ran a largely unsanctioned and unfunded laboratory on the fifth floor of the UCLA Neuropsychiatric Institute (now the Semel Institute for Neuroscience and Human Behavior). The lab closed in 1978.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "she also ran a largely unsanctioned and unfunded laboratory on the fifth floor of the UCLA Neuropsychiatric Institute (now the Semel Institute for Neuroscience and Human Behavior)",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/paranormal-activity-ucla-parapsychology-lab-poltergeist",
+      "trimmed": false,
+      "note": "Supported; 'The lab closed in 1978.' appears later on the page, not adjacent as the researcher quote implies. Page calls it 'the parapsychology laboratory'."
+    }
+  },
+  {
+    "id": "semel-named-for-terry-and-jane-semel",
+    "placeName": "Semel Institute for Neuroscience and Human Behavior",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06588,
+      "lon": -118.44464,
+      "osmName": "Semel Institute for Neuroscience and Human Behavior",
+      "registrarCode": "SEMEL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "From NPI to Semel",
+    "text": "The Semel Institute was UCLA's Neuropsychiatric Institute until Terry Semel, who served as Yahoo! chairman and CEO for six years, and his wife, Jane, donated $25 million. It now bears their name.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Terry Semel has been a powerhouse in the business world, working for Yahoo! Inc. as chairman and CEO for six years and for Warner Bros. for 24 years. The couple donated $25 million to UCLA’s Neuropsychiatric Institute, which now bears their name.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The couple donated $25 million to UCLA's Neuropsychiatric Institute, which now bears their name.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": true,
+      "note": "Text reworded: page says Semel worked as Yahoo! chairman and CEO for six years, it does not say 'former'."
+    }
+  },
+  {
+    "id": "stein-eye-mary-blair-mural",
+    "placeName": "Jules Stein Eye Institute",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06473,
+      "lon": -118.44387,
+      "osmName": "Jules Stein Eye Institute",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A Disney Legend's tile mural",
+    "text": "The institute opened in 1966, and Walt Disney envisioned a mural in a reception area to delight and calm children. Disney artist Mary Blair designed a 220-square-foot mural of 12-inch-square ceramic tiles showing children in regional dress.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/disney-legend-mary-blair-jules-stein-eye-institute",
+    "sourceQuote": "The Jules Stein Eye Institute at UCLA opened in 1966. For it Disney envisioned a wall mural in a reception area to delight and calm children. What Blair designed was a one-of-a-kind, 220-square-foot mural consisting of 12-inch-square ceramic tiles depicting children in regional dress, cute animals, whimsical patterns, shapes and colors — all in her signature style.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "What Blair designed was a one-of-a-kind, 220-square-foot mural consisting of 12-inch-square ceramic tiles depicting children in regional dress",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/disney-legend-mary-blair-jules-stein-eye-institute",
+      "trimmed": false,
+      "note": "Supported; page headline calls Blair a Disney Legend."
+    }
+  },
+  {
+    "id": "stein-eye-adam-room",
+    "placeName": "Adam Room, Jules Stein Eye Institute",
+    "placeKind": "room",
+    "placeHint": {
+      "lat": 34.06473,
+      "lon": -118.44387,
+      "osmName": "Jules Stein Eye Institute",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A 1780s English room in Westwood",
+    "text": "Next to the Stein Eye Institute's auditorium is the Adam Room, originally a withdrawing room in Upton House in 1780s England. Dr. Jules Stein bought it at a London antiques fair in 1960, and it was donated to UCLA in 1989.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/adam-room-jules-stein-eye-institute",
+    "sourceQuote": "Adjacent to the UCLA Stein Eye Institute’s auditorium, the Adam Room is a late-18th-century room named after Robert Adam, an influential British architect and interior designer in Georgian England. The elegant space was originally a withdrawing room in the Upton House in 1780s England. In 1960, after the manor had fallen apart, the room ended up at an antiques fair in London, where it was purchased by Dr. Jules Stein, an ophthalmologist who installed the room in his New York City apartment. After the Steins died in the early 1980s, Doris’ son Gerald Oppenheimer donated the Adam Room at auction to UCLA in 1989.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The elegant space was originally a withdrawing room in the Upton House in 1780s England.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/adam-room-jules-stein-eye-institute",
+      "trimmed": false,
+      "note": "Supported: 1960 London antiques fair purchase by Dr. Jules Stein and 1989 donation to UCLA both on page."
+    }
+  },
+  {
+    "id": "geffen-hall-traffic-circle",
+    "placeName": "Geffen Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06442,
+      "lon": -118.44209,
+      "osmName": "Geffen Hall",
+      "registrarCode": "GEFFENHL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Built on a traffic circle",
+    "text": "Geffen Hall, home of the David Geffen School of Medicine on Le Conte Avenue, stands on a site that just a few years before it was built was a small traffic circle.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+    "sourceQuote": "We begin our tour on Le Conte Avenue, outside Geffen Hall, the new home of the David Geffen School of Medicine at UCLA. Looking at this gleaming new glass-and-brick building, it’s hard to imagine what this site was just a few years ago: a small traffic circle.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "it's hard to imagine what this site was just a few years ago: a small traffic circle",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "trimmed": false,
+      "note": "Fully supported."
+    }
+  },
+  {
+    "id": "mattel-childrens-hospital-name",
+    "placeName": "UCLA Mattel Children's Hospital",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06632,
+      "lon": -118.44669,
+      "osmName": "Ronald Reagan UCLA Medical Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A hospital within a hospital",
+    "text": "UCLA Mattel Children's Hospital sits on the third and fifth floors of Ronald Reagan UCLA Medical Center. Its name honors donations from Mattel: after the 1994 Northridge earthquake, Mattel executives gave $25 million toward the children's hospital.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Mattel_Children%27s_Hospital",
+    "sourceQuote": "The UCLA Mattel Children's Hospital is located on the third and fifth floors of the newly constructed Ronald Reagan UCLA Medical Center. In 1994, the medical center was damaged by the 1994 Northridge earthquakes and administration started planning for a rebuild. Executives from Mattel donated $25 million to help fund the development of the children's hospital, and UCLA stated that the donation covered 75% of the construction of their pediatric facilities. The name of \"UCLA Mattel Children's Hospital\" was given to the hospital to honor the donations from Mattel, Inc.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The UCLA Mattel Children's Hospital is located on the third and fifth floors of the newly constructed Ronald Reagan UCLA Medical Center.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/UCLA_Mattel_Children%27s_Hospital",
+      "trimmed": false,
+      "note": "Supported by the Wikipedia page (floors, 1994 quake, $25 million, naming). Page's cited LA Times article for the gift is dated 1998; the text's 'after' is consistent."
+    }
+  },
+  {
+    "id": "factor-building-max-factor",
+    "placeName": "Factor Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06676,
+      "lon": -118.44203,
+      "osmName": "Factor Health Sciences Building",
+      "registrarCode": "FACTOR",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The Max Factor connection",
+    "text": "The Factor Building is named for Louis Factor, once vice president of the cosmetics firm Max Factor Co. His wife, Doris, donated a substantial sum to UCLA after his death in 1975, making the building's completion possible.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Louis Factor, once vice president of the international cosmetics firm Max Factor Co., began his career as a teenager, working in his family’s Hollywood plant. He became a force in the industry and found success in the business world. Doris Factor, his childhood sweetheart, donated a substantial sum to UCLA after her husband’s death in 1975, making the completion of the Factor Building possible.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Doris Factor, his childhood sweetheart, donated a substantial sum to UCLA after her husband's death in 1975, making the completion of the Factor Building possible.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Fully supported."
+    }
+  },
+  {
+    "id": "gonda-center-holocaust-survivors",
+    "placeName": "Gonda (Goldschmied) Neuroscience and Genetics Research Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06722,
+      "lon": -118.44479,
+      "osmName": "Gonda (Goldschmeid) Center",
+      "registrarCode": "GONDA",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Founded by survivors",
+    "text": "Leslie Gonda escaped a forced-labor camp in Hungary and his wife, Susan, survived Auschwitz. As Holocaust survivors, the two founded the Leslie and Susan Gonda (Goldschmied) Foundation to create facilities and endowments for vascular, diabetes, genetic and neuroscientific research.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Leslie Gonda escaped from the Komárom forced-labor camp in Hungary. His wife, Susan, survived Auschwitz. As Holocaust survivors, the two founded the Leslie and Susan Gonda (Goldschmied) Foundation, purposed with creating facilities and endowments for vascular, diabetes, genetic and neuroscientific research at major medical institutions and universities around the world.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Leslie Gonda escaped from the Komárom forced-labor camp in Hungary. His wife, Susan, survived Auschwitz.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Fully supported; entry appears under the Gonda (Goldschmied) Center heading."
+    }
+  },
+  {
+    "id": "covel-commons-mitchel-covel",
+    "placeName": "Covel Commons",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07302,
+      "lon": -118.44995,
+      "osmName": "Covel Commons (Sunset Village)",
+      "registrarCode": "COVEL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Named for a Bruin doctor",
+    "text": "Covel Commons honors Dr. Mitchel D. Covel, who enrolled at UCLA as an undergraduate in 1934, earned his medical degree at UC San Francisco, and joined the clinical faculty of the UCLA School of Medicine in 1960.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Dr. Mitchel D. Covel enrolled as an undergraduate at UCLA in 1934 and eventually earned his medical degree at UC San Francisco. After World War II, he returned to Southern California and joined the clinical faculty of the UCLA School of Medicine in 1960. He and his wife, Susan, supported UCLA as philanthropists and volunteers.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Dr. Mitchel D. Covel enrolled as an undergraduate at UCLA in 1934 and eventually earned his medical degree at UC San Francisco.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Fully supported; entry appears under the Covel Commons heading of the building-name-origins article."
+    }
+  },
+  {
+    "id": "founders-rock-tongva-acknowledgment-plaque",
+    "placeName": "Founders Rock",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0721009,
+      "lon": -118.437959,
+      "osmName": "Founders' Rock",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Tongva land, on a plaque",
+    "text": "UCLA sits on the ancestral territory of the Tongva people. A plaque at Founders Rock bears the words of the Tongva land acknowledgment the campus officially adopted in 2019.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-and-tongva-community-host-traveling-lummi-totem-pole",
+    "sourceQuote": "UCLA sits on the ancestral territory of the Tongva people. There is a new plaque at Founders Rock that bears the words of the Tongva land acknowledgment the campus officially adopted in 2019.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "There is a new plaque at Founders Rock that bears the words of the Tongva land acknowledgment the campus officially adopted in 2019.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-and-tongva-community-host-traveling-lummi-totem-pole",
+      "trimmed": true,
+      "note": "Title trimmed: page does not say the plaque is bronze. The two quoted sentences are both on the page but not adjacent."
+    }
+  },
+  {
+    "id": "southern-branch-vermont-avenue",
+    "placeName": "UCLA campus (origins on Vermont Avenue)",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": null,
+      "lon": null,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Before Westwood: the Southern Branch",
+    "text": "UCLA was created by state law on May 23, 1919, as the University of California Southern Branch. First classes were held Sept. 15, 1919, on the former Los Angeles State Normal School campus at 855 North Vermont Avenue, with 1,213 women and 207 men enrolled.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/fact-sheet-for-ucla-centennial",
+    "sourceQuote": "UCLA was created by state law on May 23, 1919, as the University of California Southern Branch. First classes were held Sept. 15, 1919, on the former campus of the Los Angeles State Normal School, a teacher training school at 855 North Vermont Avenue. Enrollment at the Southern Branch in 1919 was 1,213 women and 207 men.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "First classes were held Sept. 15, 1919, on the former campus of the Los Angeles State Normal School, a teacher training school at 855 North Vermont Avenue.",
+      "checkedUrl": "https://newsroom.ucla.edu/releases/fact-sheet-for-ucla-centennial",
+      "trimmed": false,
+      "note": "Fully supported, including the 1,213 women / 207 men enrollment."
+    }
+  },
+  {
+    "id": "bruins-name-1926",
+    "placeName": "UCLA campus (the Bruin name)",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": null,
+      "lon": null,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Grizzlies no more",
+    "text": "UCLA's teams were the Grizzlies until the school looked to join the Pacific Coast Conference in 1926, where the University of Montana already claimed the grizzly. The Oct. 22, 1926, Daily Bruin proclaimed: \"'Bruin' Now Official Athletic Totem.\"",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-mascots-history-rags-bruins",
+    "sourceQuote": "While students and faculty welcomed the “Grizzlies” with open arms, the mascot fell flat when UCLA looked to join the Pacific Coast Conference, now the Pac-12, in 1926. The University of Montana, an established member of the conference, already held a claim to the grizzly as mascot and was not willing to share it with its southern neighbors. Overnight, the Daily Grizzly became the Daily Bruin, generously splashing the name of the new mascot across the issue’s pages and adding ferocious-looking illustrations. The October 22, 1926, issue proclaimed, “Death Knell of Grizzly Is Sounded; ‘Bruin’ Now Official Athletic Totem” and proudly announced, “Hail Bruin.”",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The October 22, 1926, issue proclaimed, \"Death Knell of Grizzly Is Sounded; 'Bruin' Now Official Athletic Totem\"",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-mascots-history-rags-bruins",
+      "trimmed": false,
+      "note": "Supported; headline quoted in the text is the second half of the full headline on the page."
+    }
+  },
+  {
+    "id": "alma-mater-hail-to-the-hills",
+    "placeName": "UCLA campus (alma mater)",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": null,
+      "lon": null,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Hail to the Hills of Westwood",
+    "text": "UCLA's alma mater, \"Hail to the Hills of Westwood,\" was written by Jeane Margaret Emerson, a 1929 graduate, and adopted by the school in 1960. Before that, the school song was \"Hail Blue and Gold,\" written by a UCLA student in 1925.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Hail_to_the_Hills_of_Westwood",
+    "sourceQuote": "\"Hail to the Hills of Westwood\" is the school song or alma mater of the University of California, Los Angeles. It was written by Jeane Margaret Emerson, a 1929 graduate of UCLA, and adopted by the school in 1960. \"Hail Blue and Gold\", written by a UCLA student in 1925, preceded \"Hail to the Hills of Westwood\", and was the school song until 1960.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "It was written by Jeane Margaret Emerson, a 1929 graduate of UCLA, and adopted by the school in 1960.",
+      "checkedUrl": "https://en.wikipedia.org/wiki/Hail_to_the_Hills_of_Westwood",
+      "trimmed": false,
+      "note": "Fully supported by the Wikipedia page."
+    }
+  }
+]

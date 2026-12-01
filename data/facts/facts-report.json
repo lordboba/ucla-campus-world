@@ -1,0 +1,2508 @@
+{
+ "generatedAt": "2026-11-30T21:26:46.032Z",
+ "verifiedCandidates": 256,
+ "published": 255,
+ "places": 146,
+ "byCategory": {
+  "architecture": 47,
+  "culture": 43,
+  "history": 81,
+  "housing": 33,
+  "legend": 2,
+  "olympics": 11,
+  "science": 15,
+  "sports": 23
+ },
+ "legendFacts": [
+  "founders-rock-unpaid-bill-legend",
+  "inverted-fountain-freshman-initiation-legend"
+ ],
+ "byVerifiedFile": {
+  "athletics-rosebowl.json": {
+   "candidates": 24,
+   "published": 24,
+   "dropped": 0
+  },
+  "dorms-a.json": {
+   "candidates": 60,
+   "published": 60,
+   "dropped": 0
+  },
+  "dorms-b.json": {
+   "candidates": 36,
+   "published": 35,
+   "dropped": 1
+  },
+  "gaps.json": {
+   "candidates": 17,
+   "published": 17,
+   "dropped": 0
+  },
+  "health-and-general.json": {
+   "candidates": 18,
+   "published": 18,
+   "dropped": 0
+  },
+  "north-campus-arts.json": {
+   "candidates": 31,
+   "published": 31,
+   "dropped": 0
+  },
+  "royce-powell-quad.json": {
+   "candidates": 20,
+   "published": 20,
+   "dropped": 0
+  },
+  "scope-additions.json": {
+   "candidates": 11,
+   "published": 11,
+   "dropped": 0
+  },
+  "south-campus-science.json": {
+   "candidates": 20,
+   "published": 20,
+   "dropped": 0
+  },
+  "student-life-core.json": {
+   "candidates": 19,
+   "published": 19,
+   "dropped": 0
+  }
+ },
+ "namedFeatureSource": {
+  "ucla": "osm-cache",
+  "rosebowl": "osm-cache",
+  "jrs": "osm-cache"
+ },
+ "placeOverrides": [
+  {
+   "match": "/^UCLA campus \\(/i",
+   "zone": "ucla",
+   "slug": "ucla-campus",
+   "anchor": "spawn",
+   "why": "campus-wide fact (origins, the Bruin name, the alma mater) with no single location; shown at the zone spawn in Bruin Plaza"
+  },
+  {
+   "match": "/^The Hill \\(UCLA residence halls\\)$/i",
+   "zone": "ucla",
+   "slug": "the-hill",
+   "osmName": "Sproul Plaza",
+   "why": "\"the Hill\" is the whole northwest residential area and is not a named OSM feature; the marker stands on the OSM street \"Sproul Plaza\", which runs through the middle of it between Sproul Cove, Sproul Landing and Rieber Hall"
+  },
+  {
+   "match": "/^Flagpole at Dickson Court$/i",
+   "zone": "ucla",
+   "slug": "dickson-court-flagpole",
+   "latLon": {
+    "lat": 34.0721977,
+    "lon": -118.440895
+   },
+   "why": "the flagpole is not a named OSM feature; the point is on the Royce-Powell axis at the west end of Dickson Court (between OSM \"Dickson Plaza\" and \"Dickson Court North/South\")"
+  },
+  {
+   "match": "/^Meyerhoff Park$/i",
+   "zone": "ucla",
+   "slug": "meyerhoff-park",
+   "latLon": {
+    "lat": 34.07075,
+    "lon": -118.44355
+   },
+   "why": "Meyerhoff Park (the free-speech lawn) is not named in OSM; the point is the lawn directly north of Kerckhoff Hall on Bruin Walk"
+  },
+  {
+   "match": "/^Anderson School courtyard/i",
+   "zone": "ucla",
+   "osmName": "Mullin Management Commons",
+   "why": "the La Force pillar stands in the Anderson complex courtyard; attached to the Anderson complex building the other Anderson fact uses"
+  },
+  {
+   "match": "/^Dickson Court$/i",
+   "zone": "ucla",
+   "slug": "dickson-court",
+   "osmName": "Dickson Court North",
+   "why": "OSM maps Dickson Court as two lawns (\"Dickson Court North\" / \"Dickson Court South\"); the marker uses the north lawn"
+  }
+ ],
+ "dropped": [
+  {
+   "id": "landfair-opened-fall-2014",
+   "file": "dorms-b.json",
+   "placeName": "Landfair",
+   "reason": "duplicate of glenrock-north-village-fall-2014 (same claim told at another place; this place keeps 1 other fact(s))"
+  }
+ ],
+ "warnings": [
+  "boelter-3420-first-internet-message: room BOELTER-3420 is not in classrooms.json (not a registrar classroom): placed at Boelter Hall without classroomId",
+  "boelter-3420-kleinrock-heritage-site: room BOELTER-3420 is not in classrooms.json (not a registrar classroom): placed at Boelter Hall without classroomId",
+  "sunset-canyon-rec-1984-olympic-training / wooden-center-1984-olympics: same claim at two places, both kept (each is the only fact of its place)"
+ ],
+ "gaps": {
+  "dormsWithoutFact": [],
+  "classroomBuildingsWithoutFact": [],
+  "landmarksWithoutFact": [],
+  "total": {
+   "published": 255,
+   "target": 80,
+   "short": 0
+  }
+ },
+ "resolutions": [
+  {
+   "placeId": "place/boelter-3420",
+   "name": "Boelter Hall 3420",
+   "zone": "ucla",
+   "pos": [
+    133.6,
+    233.8
+   ],
+   "methods": [
+    "room BOELTER-3420 (not in classrooms.json) -> building of registrar code BOELTER"
+   ],
+   "placeNames": [
+    "Boelter Hall, Room 3420",
+    "Kleinrock Internet Heritage Site (Boelter 3420)"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/bruin-bear",
+   "name": "Bruin Bear",
+   "zone": "ucla",
+   "pos": [
+    -93.4,
+    6.5
+   ],
+   "methods": [
+    "OSM node/566579946 \"Bruin Bear\" (tourism=artwork)"
+   ],
+   "placeNames": [
+    "Bruin Bear"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/bruin-walk",
+   "name": "Bruin Walk",
+   "zone": "ucla",
+   "pos": [
+    70.7,
+    3.4
+   ],
+   "methods": [
+    "OSM way/44630177 \"Bruin Walk\" (highway=steps)"
+   ],
+   "placeNames": [
+    "Bruin Walk"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/dickson-court",
+   "name": "Dickson Court",
+   "zone": "ucla",
+   "pos": [
+    349.6,
+    -183.8
+   ],
+   "methods": [
+    "table -> OSM way/521902202 \"Dickson Court North\" (leisure=park): OSM maps Dickson Court as two lawns (\"Dickson Court North\" / \"Dickson Court South\"); the marker uses the north lawn"
+   ],
+   "placeNames": [
+    "Dickson Court"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/dickson-court-flagpole",
+   "name": "Flagpole at Dickson Court",
+   "zone": "ucla",
+   "pos": [
+    286.3,
+    -132.4
+   ],
+   "methods": [
+    "table (coordinate): the flagpole is not a named OSM feature; the point is on the Royce-Powell axis at the west end of Dickson Court (between OSM \"Dickson Plaza\" and \"Dickson Court North/South\")"
+   ],
+   "placeNames": [
+    "Flagpole at Dickson Court"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/founders-rock",
+   "name": "Founders' Rock",
+   "zone": "ucla",
+   "pos": [
+    557,
+    -121.7
+   ],
+   "methods": [
+    "OSM node/567256140 \"Founders' Rock\" (historic=stone)"
+   ],
+   "placeNames": [
+    "Founders Rock",
+    "Founders' Rock"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "place/intramural-field",
+   "name": "Intramural Field",
+   "zone": "ucla",
+   "pos": [
+    -235.8,
+    -139.3
+   ],
+   "methods": [
+    "OSM way/44631311 \"Intramural Field\" (landuse=recreation_ground)"
+   ],
+   "placeNames": [
+    "Intramural Field"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/inverted-fountain",
+   "name": "Inverted Fountain",
+   "zone": "ucla",
+   "pos": [
+    297,
+    102.2
+   ],
+   "methods": [
+    "OSM way/521857915 \"Inverted Fountain\" (amenity=fountain)"
+   ],
+   "placeNames": [
+    "Inverted Fountain"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/jackie-robinson-field",
+   "name": "Jackie Robinson Field",
+   "zone": "rosebowl",
+   "pos": [
+    218.4,
+    580.3
+   ],
+   "methods": [
+    "OSM way/55880289 \"Jackie Robinson Field\" (leisure=pitch)"
+   ],
+   "placeNames": [
+    "Jackie Robinson Field (Brookside Park)"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/jackie-robinson-memorial",
+   "name": "Jackie Robinson Memorial",
+   "zone": "ucla",
+   "pos": [
+    -111.3,
+    -8.3
+   ],
+   "methods": [
+    "OSM node/8855584600 \"Jackie Robinson Memorial\" (historic=memorial)"
+   ],
+   "placeNames": [
+    "Jackie Robinson Athletics and Recreation Complex"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/janss-steps",
+   "name": "Janss Steps",
+   "zone": "ucla",
+   "pos": [
+    82.3,
+    -132.2
+   ],
+   "methods": [
+    "OSM way/1528954543 \"Janss Steps\" (highway=steps)"
+   ],
+   "placeNames": [
+    "Janss Steps"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "place/kerckhoff-coffee-house",
+   "name": "Kerckhoff Coffee House",
+   "zone": "ucla",
+   "pos": [
+    57.4,
+    47.7
+   ],
+   "methods": [
+    "OSM node/566762873 \"Kerckhoff Coffee House\" (amenity=cafe)"
+   ],
+   "placeNames": [
+    "Kerckhoff Coffee House"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/los-angeles-tennis-center",
+   "name": "Los Angeles Tennis Center",
+   "zone": "ucla",
+   "pos": [
+    -441.4,
+    40.9
+   ],
+   "methods": [
+    "OSM way/44631340 \"Los Angeles Tennis Center\" (leisure=sports_centre)"
+   ],
+   "placeNames": [
+    "Los Angeles Tennis Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/meyerhoff-park",
+   "name": "Meyerhoff Park",
+   "zone": "ucla",
+   "pos": [
+    41.5,
+    27.6
+   ],
+   "methods": [
+    "table (coordinate): Meyerhoff Park (the free-speech lawn) is not named in OSM; the point is the lawn directly north of Kerckhoff Hall on Bruin Walk"
+   ],
+   "placeNames": [
+    "Meyerhoff Park"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/mildred-e-mathias-botanical-garden",
+   "name": "Mildred E. Mathias Botanical Garden",
+   "zone": "ucla",
+   "pos": [
+    257.3,
+    597.7
+   ],
+   "methods": [
+    "OSM way/44664275 \"Mildred E. Mathias Botanical Garden\" (leisure=garden)"
+   ],
+   "placeNames": [
+    "Mildred E. Mathias Botanical Garden"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/murphy-sculpture-garden",
+   "name": "Murphy Sculpture Garden",
+   "zone": "ucla",
+   "pos": [
+    374.9,
+    -455.2
+   ],
+   "methods": [
+    "OSM way/443668571 \"Murphy Sculpture Garden\" (leisure=park)"
+   ],
+   "placeNames": [
+    "Franklin D. Murphy Sculpture Garden",
+    "Grande Nero Cretto (Murphy Sculpture Garden, in front of Melnitz)"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "place/off-campus-canfield-apartments",
+   "name": "Canfield Apartments (off campus)",
+   "zone": "ucla",
+   "pos": [
+    -68.4,
+    164.4
+   ],
+   "methods": [
+    "dormId canfield-apartments lies outside the zone -> off-campus marker at bus stop \"Westwood Plaza & Strathmore (UCLA Gateway Plaza)\""
+   ],
+   "placeNames": [
+    "Canfield Apartments"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/off-campus-keystone-mentone",
+   "name": "Keystone-Mentone Apartments (off campus)",
+   "zone": "ucla",
+   "pos": [
+    -70.7,
+    169.1
+   ],
+   "methods": [
+    "dormId keystone-mentone lies outside the zone -> off-campus marker at bus stop \"Westwood Plaza & Strathmore (UCLA Gateway Plaza)\""
+   ],
+   "placeNames": [
+    "Keystone/Mentone"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/off-campus-rose-avenue",
+   "name": "Rose Avenue Apartments (off campus)",
+   "zone": "ucla",
+   "pos": [
+    -75.7,
+    170.2
+   ],
+   "methods": [
+    "dormId rose-avenue lies outside the zone -> off-campus marker at bus stop \"Westwood Plaza & Strathmore (UCLA Gateway Plaza)\""
+   ],
+   "placeNames": [
+    "Rose Avenue"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/off-campus-the-boulevard",
+   "name": "The Boulevard Apartments (off campus)",
+   "zone": "ucla",
+   "pos": [
+    -79.8,
+    167
+   ],
+   "methods": [
+    "dormId the-boulevard lies outside the zone -> off-campus marker at bus stop \"Westwood Plaza & Strathmore (UCLA Gateway Plaza)\""
+   ],
+   "placeNames": [
+    "The Boulevard"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/off-campus-university-village",
+   "name": "University Village (off campus)",
+   "zone": "ucla",
+   "pos": [
+    -79.8,
+    161.8
+   ],
+   "methods": [
+    "dormId university-village lies outside the zone -> off-campus marker at bus stop \"Westwood Plaza & Strathmore (UCLA Gateway Plaza)\""
+   ],
+   "placeNames": [
+    "University Village"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/off-campus-venice-barry",
+   "name": "Venice-Barry Apartments (off campus)",
+   "zone": "ucla",
+   "pos": [
+    -75.7,
+    158.6
+   ],
+   "methods": [
+    "dormId venice-barry lies outside the zone -> off-campus marker at bus stop \"Westwood Plaza & Strathmore (UCLA Gateway Plaza)\""
+   ],
+   "placeNames": [
+    "Venice Barry"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/off-campus-venice-berryman-apartments",
+   "name": "Venice & Berryman Apartments (off campus)",
+   "zone": "ucla",
+   "pos": [
+    -70.7,
+    159.7
+   ],
+   "methods": [
+    "dormId venice-berryman-apartments lies outside the zone -> off-campus marker at bus stop \"Westwood Plaza & Strathmore (UCLA Gateway Plaza)\""
+   ],
+   "placeNames": [
+    "Venice & Berryman Apartments"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/shapiro-fountain",
+   "name": "Shapiro Fountain",
+   "zone": "ucla",
+   "pos": [
+    132,
+    -132.4
+   ],
+   "methods": [
+    "OSM way/44653986 \"Shapiro Fountain\" (amenity=fountain)"
+   ],
+   "placeNames": [
+    "Shapiro Fountain"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "place/spieker-aquatics-center",
+   "name": "Spieker Aquatics Center",
+   "zone": "ucla",
+   "pos": [
+    -617.7,
+    -422.9
+   ],
+   "methods": [
+    "OSM way/44664336 \"Spieker Aquatics Center\" (leisure=sports_centre)"
+   ],
+   "placeNames": [
+    "Spieker Aquatics Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/the-hill",
+   "name": "The Hill (residence halls)",
+   "zone": "ucla",
+   "pos": [
+    -616.9,
+    -77.2
+   ],
+   "methods": [
+    "table -> OSM way/76134378 \"Sproul Plaza\" (highway=living_street): \"the Hill\" is the whole northwest residential area and is not a named OSM feature; the marker stands on the OSM street \"Sproul Plaza\", which runs through the middle of it between Sproul Cove, Sproul Landing and Rieber Hall"
+   ],
+   "placeNames": [
+    "The Hill (UCLA residence halls)"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/ucla-athletic-hall-of-fame",
+   "name": "UCLA Athletic Hall of Fame",
+   "zone": "ucla",
+   "pos": [
+    -117.5,
+    38.8
+   ],
+   "methods": [
+    "OSM node/12113185850 \"UCLA Athletic Hall of Fame\" (tourism=museum)"
+   ],
+   "placeNames": [
+    "UCLA Athletics Hall of Fame"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/ucla-campus",
+   "name": "UCLA campus",
+   "zone": "ucla",
+   "pos": [
+    -94.2,
+    -0.3
+   ],
+   "methods": [
+    "table: campus-wide fact (origins, the Bruin name, the alma mater) with no single location; shown at the zone spawn in Bruin Plaza"
+   ],
+   "placeNames": [
+    "UCLA campus (alma mater)",
+    "UCLA campus (origins on Vermont Avenue)",
+    "UCLA campus (the Bruin name)"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "place/ucla-lab-school",
+   "name": "UCLA Lab School",
+   "zone": "ucla",
+   "pos": [
+    41.7,
+    -528
+   ],
+   "methods": [
+    "OSM way/810618013 \"UCLA Lab School\" (amenity=school)"
+   ],
+   "placeNames": [
+    "UCLA Lab School"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "place/wilson-plaza",
+   "name": "Wilson Plaza",
+   "zone": "ucla",
+   "pos": [
+    -42.6,
+    -121.5
+   ],
+   "methods": [
+    "OSM way/293613409 \"Wilson Plaza\" (leisure=park)"
+   ],
+   "placeNames": [
+    "Wilson Plaza"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/12967372",
+   "name": "Broad Art Center",
+   "zone": "ucla",
+   "pos": [
+    321.8,
+    -577.7
+   ],
+   "methods": [
+    "registrarCode BROAD"
+   ],
+   "placeNames": [
+    "Broad Art Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/12967374",
+   "name": "Bunche Hall",
+   "zone": "ucla",
+   "pos": [
+    387.5,
+    -373.8
+   ],
+   "methods": [
+    "registrarCode BUNCHE"
+   ],
+   "placeNames": [
+    "Bunche Hall",
+    "Bunche Hall (6th-floor history student lounge)"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "relation/12978307",
+   "name": "Geffen Hall",
+   "zone": "ucla",
+   "pos": [
+    150.5,
+    745.6
+   ],
+   "methods": [
+    "registrarCode GEFFENHL"
+   ],
+   "placeNames": [
+    "Geffen Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/13007994",
+   "name": "California Nanosystems Institute",
+   "zone": "ucla",
+   "pos": [
+    137.1,
+    319.2
+   ],
+   "methods": [
+    "registrarCode CNSI"
+   ],
+   "placeNames": [
+    "California NanoSystems Institute (CNSI)"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/1640891",
+   "name": "Rose Bowl Stadium",
+   "zone": "rosebowl",
+   "pos": [
+    19.1,
+    134.2
+   ],
+   "methods": [
+    "building name \"Rose Bowl Stadium\""
+   ],
+   "placeNames": [
+    "Rose Bowl",
+    "Rose Bowl Stadium",
+    "Rose Bowl Stadium (1922 Locker Room Museum)"
+   ],
+   "facts": 7
+  },
+  {
+   "placeId": "relation/2389785",
+   "name": "Ronald Reagan UCLA Medical Center",
+   "zone": "ucla",
+   "pos": [
+    -165.2,
+    518.6
+   ],
+   "methods": [
+    "building name \"Ronald Reagan UCLA Medical Center\""
+   ],
+   "placeNames": [
+    "Medicinal herb garden, Ronald Reagan UCLA Medical Center",
+    "Ronald Reagan UCLA Medical Center",
+    "UCLA Mattel Children's Hospital"
+   ],
+   "facts": 4
+  },
+  {
+   "placeId": "relation/331542",
+   "name": "Center for Health Sciences",
+   "zone": "ucla",
+   "pos": [
+    150.4,
+    575.7
+   ],
+   "methods": [
+    "building name \"Center for Health Sciences\""
+   ],
+   "placeNames": [
+    "Center for the Health Sciences",
+    "UCLA Medical Center"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "relation/6287582",
+   "name": "Boelter Hall",
+   "zone": "ucla",
+   "pos": [
+    135.6,
+    200.2
+   ],
+   "methods": [
+    "registrarCode BOELTER"
+   ],
+   "placeNames": [
+    "Boelter Hall"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "relation/6287583",
+   "name": "Canyon Point",
+   "zone": "ucla",
+   "pos": [
+    -595.3,
+    -257.9
+   ],
+   "methods": [
+    "dormId sunset-village-canyon-point -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Canyon Point"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "relation/6287584",
+   "name": "Courtside",
+   "zone": "ucla",
+   "pos": [
+    -567.1,
+    -281.4
+   ],
+   "methods": [
+    "dormId sunset-village-courtside -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Courtside"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "relation/6287585",
+   "name": "Faculty Center",
+   "zone": "ucla",
+   "pos": [
+    413.4,
+    66.7
+   ],
+   "methods": [
+    "registrarCode FAC CTR"
+   ],
+   "placeNames": [
+    "UCLA University Club (Faculty Center)"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/6287586",
+   "name": "Fowler Museum",
+   "zone": "ucla",
+   "pos": [
+    55.4,
+    -204.6
+   ],
+   "methods": [
+    "registrarCode FOWLER"
+   ],
+   "placeNames": [
+    "Fowler Museum"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/6287587",
+   "name": "Hershey Hall",
+   "zone": "ucla",
+   "pos": [
+    391.3,
+    470.4
+   ],
+   "methods": [
+    "registrarCode HERSHEY"
+   ],
+   "placeNames": [
+    "Hershey Hall"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "relation/6287589",
+   "name": "MacGowan Hall",
+   "zone": "ucla",
+   "pos": [
+    328.5,
+    -513.4
+   ],
+   "methods": [
+    "registrarCode MACGOWN"
+   ],
+   "placeNames": [
+    "Macgowan Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/6287590",
+   "name": "Perloff Hall",
+   "zone": "ucla",
+   "pos": [
+    311.6,
+    -277.3
+   ],
+   "methods": [
+    "registrarCode PERLOFF"
+   ],
+   "placeNames": [
+    "Perloff Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/6287595",
+   "name": "Geology Building / Slichter Hall / Molecular Sciences Building",
+   "zone": "ucla",
+   "pos": [
+    229.3,
+    291.4
+   ],
+   "methods": [
+    "registrarCode GEOLOGY"
+   ],
+   "placeNames": [
+    "Geology Building",
+    "Slichter Hall",
+    "UCLA Meteorite Gallery (Geology Building, Room 3697)"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "relation/6311881",
+   "name": "Glenrock West",
+   "zone": "ucla",
+   "pos": [
+    -677,
+    495.2
+   ],
+   "methods": [
+    "dormId glenrock-west -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Glenrock West"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/6318832",
+   "name": "Aloe Court",
+   "zone": "ucla",
+   "pos": [
+    -673.8,
+    792.8
+   ],
+   "methods": [
+    "dormId weyburn-terrace-aloe -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Aloe"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/6318834",
+   "name": "Cypress Court",
+   "zone": "ucla",
+   "pos": [
+    -719.9,
+    882.6
+   ],
+   "methods": [
+    "dormId weyburn-terrace-cypress -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Cypress"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "relation/6318836",
+   "name": "Palm Court",
+   "zone": "ucla",
+   "pos": [
+    -533.2,
+    1061.1
+   ],
+   "methods": [
+    "dormId weyburn-terrace-palm -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Palm"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/1026506158",
+   "name": "Ostin Music Center B",
+   "zone": "ucla",
+   "pos": [
+    312.5,
+    73.3
+   ],
+   "methods": [
+    "registrarCode OSTIN"
+   ],
+   "placeNames": [
+    "Evelyn and Mo Ostin Music Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/1067733260",
+   "name": "Marion Anderson Hall",
+   "zone": "ucla",
+   "pos": [
+    88,
+    -314.5
+   ],
+   "methods": [
+    "osmName \"Marion Anderson Hall\" (registrar code ANDERSON maps to Parking 5)"
+   ],
+   "placeNames": [
+    "Marion Anderson Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/1100753653",
+   "name": "Gayley Heights",
+   "zone": "ucla",
+   "pos": [
+    -487.8,
+    790.2
+   ],
+   "methods": [
+    "dormId gayley-heights -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Gayley Heights"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/1423107802",
+   "name": "Young Hall",
+   "zone": "ucla",
+   "pos": [
+    321.1,
+    264.4
+   ],
+   "methods": [
+    "registrarCode WGYOUNG"
+   ],
+   "placeNames": [
+    "Young Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/184480980",
+   "name": "Factor Health Sciences Building",
+   "zone": "ucla",
+   "pos": [
+    186.5,
+    492
+   ],
+   "methods": [
+    "registrarCode FACTOR"
+   ],
+   "placeNames": [
+    "Factor Building"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/184488678",
+   "name": "Cornell Hall",
+   "zone": "ucla",
+   "pos": [
+    46.7,
+    -312.4
+   ],
+   "methods": [
+    "registrarCode CORNELL"
+   ],
+   "placeNames": [
+    "Cornell Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/184488681",
+   "name": "Mullin Management Commons",
+   "zone": "ucla",
+   "pos": [
+    30.7,
+    -317.3
+   ],
+   "methods": [
+    "building name \"Mullin Management Commons\"",
+    "table -> building \"Mullin Management Commons\": the La Force pillar stands in the Anderson complex courtyard; attached to the Anderson complex building the other Anderson fact uses"
+   ],
+   "placeNames": [
+    "Anderson School courtyard (La Force pillar)",
+    "UCLA Anderson School of Management complex"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/184711064",
+   "name": "Gayley Court",
+   "zone": "ucla",
+   "pos": [
+    -384.7,
+    679.1
+   ],
+   "methods": [
+    "dormId gayley-court -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Gayley Court"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/185084331",
+   "name": "Westwood Chateau",
+   "zone": "ucla",
+   "pos": [
+    -698.5,
+    205.1
+   ],
+   "methods": [
+    "dormId westwood-chateau -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Westwood Chateau"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/185084345",
+   "name": "Westwood Palm",
+   "zone": "ucla",
+   "pos": [
+    -742.4,
+    80.5
+   ],
+   "methods": [
+    "dormId westwood-palm -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Westwood Palm"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/199954904",
+   "name": "The Paseo",
+   "zone": "ucla",
+   "pos": [
+    -505.8,
+    1027.4
+   ],
+   "methods": [
+    "dormId weyburn-terrace-paseo -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Paseo"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/229816689",
+   "name": "Levering Terrace",
+   "zone": "ucla",
+   "pos": [
+    -478.8,
+    827.3
+   ],
+   "methods": [
+    "dormId levering-terrace -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Levering Terrace"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/230372380",
+   "name": "Landfair",
+   "zone": "ucla",
+   "pos": [
+    -442.6,
+    511.1
+   ],
+   "methods": [
+    "dormId landfair -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Landfair"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/230758451",
+   "name": "School of Public Health",
+   "zone": "ucla",
+   "pos": [
+    61.4,
+    448.3
+   ],
+   "methods": [
+    "registrarCode PUB HLT"
+   ],
+   "placeNames": [
+    "School of Public Health"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/231967251",
+   "name": "Landfair Vista",
+   "zone": "ucla",
+   "pos": [
+    -613.5,
+    295.7
+   ],
+   "methods": [
+    "dormId landfair-vista -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Landfair Vista"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/232920641",
+   "name": "Jackie Robinson Stadium",
+   "zone": "jrs",
+   "pos": [
+    -29.3,
+    65.9
+   ],
+   "methods": [
+    "building name \"Jackie Robinson Stadium\""
+   ],
+   "placeNames": [
+    "Jackie Robinson Stadium"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/407528998",
+   "name": "Luskin Conference Center",
+   "zone": "ucla",
+   "pos": [
+    -141.3,
+    187.3
+   ],
+   "methods": [
+    "building name \"Luskin Conference Center\""
+   ],
+   "placeNames": [
+    "UCLA Meyer and Renee Luskin Conference Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422242539",
+   "name": "Hilgard Apartments (824 Hilgard)",
+   "zone": "ucla",
+   "pos": [
+    379.9,
+    575
+   ],
+   "methods": [
+    "dormId hilgard-824 -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Hilgard - 824"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422245702",
+   "name": "Hilgard Apartments (720 Hilgard)",
+   "zone": "ucla",
+   "pos": [
+    459.5,
+    399.4
+   ],
+   "methods": [
+    "dormId hilgard-720 -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Hilgard - 720"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422260003",
+   "name": "Engineering IV",
+   "zone": "ucla",
+   "pos": [
+    -43.3,
+    214.3
+   ],
+   "methods": [
+    "registrarCode ENGR IV"
+   ],
+   "placeNames": [
+    "Engineering IV"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876517",
+   "name": "De Neve Acacia",
+   "zone": "ucla",
+   "pos": [
+    -527.5,
+    70.5
+   ],
+   "methods": [
+    "dormId de-neve-acacia -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "De Neve Acacia"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876518",
+   "name": "Ackerman Union",
+   "zone": "ucla",
+   "pos": [
+    10.9,
+    69.8
+   ],
+   "methods": [
+    "registrarCode AU"
+   ],
+   "placeNames": [
+    "Ackerman Union"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876522",
+   "name": "Ashe Student Health Center",
+   "zone": "ucla",
+   "pos": [
+    -68.8,
+    -87.2
+   ],
+   "methods": [
+    "building name \"Ashe Student Health Center\""
+   ],
+   "placeNames": [
+    "Arthur Ashe Student Health & Wellness Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876523",
+   "name": "De Neve Birch",
+   "zone": "ucla",
+   "pos": [
+    -610,
+    63.9
+   ],
+   "methods": [
+    "dormId de-neve-birch -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "De Neve Birch"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876524",
+   "name": "La Kretz Botany Building",
+   "zone": "ucla",
+   "pos": [
+    243.9,
+    452.2
+   ],
+   "methods": [
+    "registrarCode BOTANY"
+   ],
+   "placeNames": [
+    "La Kretz Botany Building"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876525",
+   "name": "Boyer Hall",
+   "zone": "ucla",
+   "pos": [
+    215.8,
+    324.9
+   ],
+   "methods": [
+    "registrarCode BOYER"
+   ],
+   "placeNames": [
+    "Boyer Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876531",
+   "name": "Campbell Hall",
+   "zone": "ucla",
+   "pos": [
+    267.2,
+    -302.5
+   ],
+   "methods": [
+    "registrarCode CAMPBEL"
+   ],
+   "placeNames": [
+    "Campbell Hall"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876534",
+   "name": "De Neve Cedar",
+   "zone": "ucla",
+   "pos": [
+    -555.1,
+    12.2
+   ],
+   "methods": [
+    "dormId de-neve-cedar -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "De Neve Cedar"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876535",
+   "name": "Charles E. Young Research Library",
+   "zone": "ucla",
+   "pos": [
+    251.8,
+    -395.9
+   ],
+   "methods": [
+    "registrarCode YRL"
+   ],
+   "placeNames": [
+    "Charles E. Young Research Library (Level A, Library Special Collections)"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876536",
+   "name": "Collins Executive Education Center",
+   "zone": "ucla",
+   "pos": [
+    -24.3,
+    -284.7
+   ],
+   "methods": [
+    "registrarCode COLLINS"
+   ],
+   "placeNames": [
+    "Collins Center for Executive Education"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876537",
+   "name": "Covel Commons (Sunset Village)",
+   "zone": "ucla",
+   "pos": [
+    -532.1,
+    -197.4
+   ],
+   "methods": [
+    "registrarCode COVEL"
+   ],
+   "placeNames": [
+    "Covel Commons"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876540",
+   "name": "Delta Terrace",
+   "zone": "ucla",
+   "pos": [
+    -669.8,
+    -208.1
+   ],
+   "methods": [
+    "dormId sunset-village-delta-terrace -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Delta Terrace"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/422876541",
+   "name": "Dodd Hall",
+   "zone": "ucla",
+   "pos": [
+    420.6,
+    -159.9
+   ],
+   "methods": [
+    "registrarCode DODD"
+   ],
+   "placeNames": [
+    "Dodd Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876542",
+   "name": "De Neve Dogwood",
+   "zone": "ucla",
+   "pos": [
+    -576.3,
+    -22.8
+   ],
+   "methods": [
+    "dormId de-neve-dogwood -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "De Neve Dogwood"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876544",
+   "name": "Dykstra Hall",
+   "zone": "ucla",
+   "pos": [
+    -509,
+    105
+   ],
+   "methods": [
+    "dormId dykstra-hall -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Dykstra Hall"
+   ],
+   "facts": 4
+  },
+  {
+   "placeId": "way/422876552",
+   "name": "De Neve Evergreen",
+   "zone": "ucla",
+   "pos": [
+    -642.5,
+    10.2
+   ],
+   "methods": [
+    "dormId de-neve-evergreen -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "De Neve Evergreen"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876557",
+   "name": "UCLA South Campus Cogen Project",
+   "zone": "ucla",
+   "pos": [
+    -263.3,
+    424.5
+   ],
+   "methods": [
+    "building name \"UCLA South Campus Cogen Project\""
+   ],
+   "placeNames": [
+    "Cogeneration Plant"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876563",
+   "name": "De Neve Fir",
+   "zone": "ucla",
+   "pos": [
+    -632,
+    78.2
+   ],
+   "methods": [
+    "dormId de-neve-fir -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "De Neve Fir"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876565",
+   "name": "Pritzker Hall",
+   "zone": "ucla",
+   "pos": [
+    316.4,
+    155.1
+   ],
+   "methods": [
+    "registrarCode PRITZKER"
+   ],
+   "placeNames": [
+    "Pritzker Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876566",
+   "name": "Franz Hall",
+   "zone": "ucla",
+   "pos": [
+    228.8,
+    153
+   ],
+   "methods": [
+    "registrarCode FRANZ"
+   ],
+   "placeNames": [
+    "Franz Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876568",
+   "name": "Gardenia Way",
+   "zone": "ucla",
+   "pos": [
+    -767.7,
+    17.5
+   ],
+   "methods": [
+    "dormId de-neve-gardenia -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Gardenia Way"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876569",
+   "name": "Gonda (Goldschmeid) Center",
+   "zone": "ucla",
+   "pos": [
+    -51,
+    387.3
+   ],
+   "methods": [
+    "registrarCode GONDA"
+   ],
+   "placeNames": [
+    "Gonda (Goldschmied) Neuroscience and Genetics Research Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876570",
+   "name": "Haines Hall",
+   "zone": "ucla",
+   "pos": [
+    272.6,
+    -252.7
+   ],
+   "methods": [
+    "registrarCode HAINES"
+   ],
+   "placeNames": [
+    "Haines Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876571",
+   "name": "Hedrick Hall",
+   "zone": "ucla",
+   "pos": [
+    -785.5,
+    -266.6
+   ],
+   "methods": [
+    "dormId hedrick-hall -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Hedrick Hall"
+   ],
+   "facts": 4
+  },
+  {
+   "placeId": "way/422876572",
+   "name": "Hedrick Summit",
+   "zone": "ucla",
+   "pos": [
+    -808.2,
+    -312.5
+   ],
+   "methods": [
+    "dormId hedrick-summit -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Hedrick Summit"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876574",
+   "name": "Holly Ridge",
+   "zone": "ucla",
+   "pos": [
+    -687.5,
+    -1
+   ],
+   "methods": [
+    "dormId de-neve-holly -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Holly Ridge"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876575",
+   "name": "Kaplan Hall",
+   "zone": "ucla",
+   "pos": [
+    235.6,
+    -53.2
+   ],
+   "methods": [
+    "registrarCode KAPLAN"
+   ],
+   "placeNames": [
+    "Kaplan Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876577",
+   "name": "JD Morgan Center",
+   "zone": "ucla",
+   "pos": [
+    -97.4,
+    35.1
+   ],
+   "methods": [
+    "building name \"JD Morgan Center\""
+   ],
+   "placeNames": [
+    "J.D. Morgan Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876578",
+   "name": "John Wooden Center",
+   "zone": "ucla",
+   "pos": [
+    -95.7,
+    -113.8
+   ],
+   "methods": [
+    "registrarCode WOODEN"
+   ],
+   "placeNames": [
+    "John Wooden Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876579",
+   "name": "Jules Stein Eye Institute",
+   "zone": "ucla",
+   "pos": [
+    -5.7,
+    653.1
+   ],
+   "methods": [
+    "building name \"Jules Stein Eye Institute\""
+   ],
+   "placeNames": [
+    "Adam Room, Jules Stein Eye Institute",
+    "Jules Stein Eye Institute"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876580",
+   "name": "Kaufman Hall",
+   "zone": "ucla",
+   "pos": [
+    -9.5,
+    -168.8
+   ],
+   "methods": [
+    "registrarCode KAUFMAN"
+   ],
+   "placeNames": [
+    "Glorya Kaufman Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876581",
+   "name": "Kerckhoff Hall",
+   "zone": "ucla",
+   "pos": [
+    34.7,
+    34.4
+   ],
+   "methods": [
+    "building name \"Kerckhoff Hall\""
+   ],
+   "placeNames": [
+    "Kerckhoff Hall"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876583",
+   "name": "Knudsen Hall",
+   "zone": "ucla",
+   "pos": [
+    253.3,
+    37
+   ],
+   "methods": [
+    "registrarCode KNUDSEN"
+   ],
+   "placeNames": [
+    "Knudsen Hall"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876588",
+   "name": "La Kretz Hall",
+   "zone": "ucla",
+   "pos": [
+    137.8,
+    392.6
+   ],
+   "methods": [
+    "registrarCode LAKRETZ"
+   ],
+   "placeNames": [
+    "La Kretz Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876590",
+   "name": "Life Sciences Building",
+   "zone": "ucla",
+   "pos": [
+    162.4,
+    405.4
+   ],
+   "methods": [
+    "registrarCode LS"
+   ],
+   "placeNames": [
+    "Life Sciences Building"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876594",
+   "name": "Math Sciences",
+   "zone": "ucla",
+   "pos": [
+    113.6,
+    145.7
+   ],
+   "methods": [
+    "registrarCode MS"
+   ],
+   "placeNames": [
+    "Mathematical Sciences Building"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876598",
+   "name": "Melnitz Hall",
+   "zone": "ucla",
+   "pos": [
+    330.5,
+    -621.1
+   ],
+   "methods": [
+    "registrarCode MELNITZ"
+   ],
+   "placeNames": [
+    "James Bridges Theater (Melnitz Hall)",
+    "Melnitz Hall"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876599",
+   "name": "Moore Hall",
+   "zone": "ucla",
+   "pos": [
+    142.1,
+    63.5
+   ],
+   "methods": [
+    "registrarCode MOORE"
+   ],
+   "placeNames": [
+    "Moore Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876600",
+   "name": "Murphy Hall",
+   "zone": "ucla",
+   "pos": [
+    438.1,
+    -20.3
+   ],
+   "methods": [
+    "registrarCode MURPHY"
+   ],
+   "placeNames": [
+    "Murphy Hall"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876610",
+   "name": "Orthopaedic Hospital Research Center",
+   "zone": "ucla",
+   "pos": [
+    245.8,
+    382.3
+   ],
+   "methods": [
+    "registrarCode BIO SCI"
+   ],
+   "placeNames": [
+    "Biomedical Sciences Research Building"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876611",
+   "name": "Schoenberg Music Building",
+   "zone": "ucla",
+   "pos": [
+    335.4,
+    -5.8
+   ],
+   "methods": [
+    "building name \"Schoenberg Music Building\"",
+    "registrarCode SMB"
+   ],
+   "placeNames": [
+    "Duke Ellington Memorial (west of Schoenberg Music Building)",
+    "Schoenberg Music Building"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876622",
+   "name": "Edwin W. Pauley Pavilion",
+   "zone": "ucla",
+   "pos": [
+    -189.4,
+    119.9
+   ],
+   "methods": [
+    "building name \"Edwin W. Pauley Pavilion\""
+   ],
+   "placeNames": [
+    "Pauley Pavilion"
+   ],
+   "facts": 7
+  },
+  {
+   "placeId": "way/422876625",
+   "name": "Physics & Astronomy Building",
+   "zone": "ucla",
+   "pos": [
+    220,
+    56.6
+   ],
+   "methods": [
+    "registrarCode PAB"
+   ],
+   "placeNames": [
+    "Physics and Astronomy Building"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876626",
+   "name": "Powell Library",
+   "zone": "ucla",
+   "pos": [
+    168.2,
+    -102.7
+   ],
+   "methods": [
+    "registrarCode POWELL"
+   ],
+   "placeNames": [
+    "Powell Library"
+   ],
+   "facts": 4
+  },
+  {
+   "placeId": "way/422876627",
+   "name": "Public Affairs Building",
+   "zone": "ucla",
+   "pos": [
+    429.3,
+    -360.1
+   ],
+   "methods": [
+    "registrarCode PUB AFF"
+   ],
+   "placeNames": [
+    "Public Affairs Building"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876628",
+   "name": "Rieber Hall",
+   "zone": "ucla",
+   "pos": [
+    -726.9,
+    -86.3
+   ],
+   "methods": [
+    "dormId rieber-hall -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Rieber Hall"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/422876629",
+   "name": "Rieber Terrace",
+   "zone": "ucla",
+   "pos": [
+    -745.4,
+    -170.7
+   ],
+   "methods": [
+    "dormId rieber-terrace -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Rieber Terrace"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876630",
+   "name": "Rieber Vista",
+   "zone": "ucla",
+   "pos": [
+    -734.3,
+    -136.4
+   ],
+   "methods": [
+    "dormId rieber-vista -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Rieber Vista"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876631",
+   "name": "Rolfe Hall",
+   "zone": "ucla",
+   "pos": [
+    208.8,
+    -298.5
+   ],
+   "methods": [
+    "registrarCode ROLFE"
+   ],
+   "placeNames": [
+    "Rolfe Hall"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/422876632",
+   "name": "Royce Hall",
+   "zone": "ucla",
+   "pos": [
+    187,
+    -239.8
+   ],
+   "methods": [
+    "building name \"Royce Hall\"",
+    "registrarCode ROYCE"
+   ],
+   "placeNames": [
+    "Royce Hall"
+   ],
+   "facts": 10
+  },
+  {
+   "placeId": "way/422876637",
+   "name": "Hitch Suites",
+   "zone": "ucla",
+   "pos": [
+    -928.8,
+    -262.5
+   ],
+   "methods": [
+    "dormId hitch-suites -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Hitch Suites"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/422876638",
+   "name": "Saxon Suites",
+   "zone": "ucla",
+   "pos": [
+    -801.2,
+    -56.2
+   ],
+   "methods": [
+    "dormId saxon-suites -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Saxon Suites"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/422876640",
+   "name": "School of Law",
+   "zone": "ucla",
+   "pos": [
+    451.7,
+    -276
+   ],
+   "methods": [
+    "registrarCode LAW"
+   ],
+   "placeNames": [
+    "School of Law"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876642",
+   "name": "Sproul Cove",
+   "zone": "ucla",
+   "pos": [
+    -622.7,
+    -81.1
+   ],
+   "methods": [
+    "dormId sproul-cove -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Sproul Cove"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/422876643",
+   "name": "Sproul Landing",
+   "zone": "ucla",
+   "pos": [
+    -523.1,
+    -63.9
+   ],
+   "methods": [
+    "dormId sproul-landing -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Sproul Landing"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/422876645",
+   "name": "Student Activities Center (SAC)",
+   "zone": "ucla",
+   "pos": [
+    -40.1,
+    -27.6
+   ],
+   "methods": [
+    "registrarCode SAC"
+   ],
+   "placeNames": [
+    "Student Activities Center"
+   ],
+   "facts": 4
+  },
+  {
+   "placeId": "way/422876647",
+   "name": "Terasaki Life Sciences Building",
+   "zone": "ucla",
+   "pos": [
+    408.6,
+    415.8
+   ],
+   "methods": [
+    "registrarCode TERASKI"
+   ],
+   "placeNames": [
+    "Terasaki Life Sciences Building"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/422876661",
+   "name": "Sproul Hall",
+   "zone": "ucla",
+   "pos": [
+    -519.7,
+    -98.9
+   ],
+   "methods": [
+    "dormId sproul-hall -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Sproul Hall"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/422876664",
+   "name": "Sunset Canyon Recreation Center",
+   "zone": "ucla",
+   "pos": [
+    -688.2,
+    -414.8
+   ],
+   "methods": [
+    "building name \"Sunset Canyon Recreation Center\""
+   ],
+   "placeNames": [
+    "Sunset Canyon Recreation Center"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/424705769",
+   "name": "Gayley Towers",
+   "zone": "ucla",
+   "pos": [
+    -514.8,
+    235.2
+   ],
+   "methods": [
+    "dormId gayley-towers -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Gayley Towers"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/424705777",
+   "name": "Glenrock",
+   "zone": "ucla",
+   "pos": [
+    -632.1,
+    463.3
+   ],
+   "methods": [
+    "dormId glenrock -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Glenrock"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/425181743",
+   "name": "Bruin Theater",
+   "zone": "ucla",
+   "pos": [
+    -251.6,
+    918.8
+   ],
+   "methods": [
+    "building name \"Bruin Theater\""
+   ],
+   "placeNames": [
+    "Bruin Theater"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/425181752",
+   "name": "Fox Westwood Village Theater",
+   "zone": "ucla",
+   "pos": [
+    -291.8,
+    901.8
+   ],
+   "methods": [
+    "building name \"Fox Westwood Village Theater\""
+   ],
+   "placeNames": [
+    "Fox Westwood Village Theater"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/44631351",
+   "name": "Easton Softball Stadium",
+   "zone": "ucla",
+   "pos": [
+    -864.4,
+    -534.2
+   ],
+   "methods": [
+    "building name \"Easton Softball Stadium\""
+   ],
+   "placeNames": [
+    "Easton Stadium"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/44631681",
+   "name": "Jacaranda Court",
+   "zone": "ucla",
+   "pos": [
+    -690.3,
+    868.1
+   ],
+   "methods": [
+    "dormId weyburn-terrace-jacaranda -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Jacaranda"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/44631685",
+   "name": "Magnolia Court",
+   "zone": "ucla",
+   "pos": [
+    -564.8,
+    817
+   ],
+   "methods": [
+    "dormId weyburn-terrace-magnolia -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Magnolia"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/44631687",
+   "name": "Sycamore Court",
+   "zone": "ucla",
+   "pos": [
+    -532.8,
+    999.3
+   ],
+   "methods": [
+    "dormId weyburn-terrace-sycamore -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Sycamore"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/44631689",
+   "name": "Olive Court",
+   "zone": "ucla",
+   "pos": [
+    -620.5,
+    948
+   ],
+   "methods": [
+    "dormId weyburn-terrace-olive -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Weyburn Terrace - Olive"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/44669501",
+   "name": "Semel Institute for Neuroscience and Human Behavior",
+   "zone": "ucla",
+   "pos": [
+    -28,
+    584.9
+   ],
+   "methods": [
+    "registrarCode SEMEL"
+   ],
+   "placeNames": [
+    "Semel Institute for Neuroscience and Human Behavior"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/665447306",
+   "name": "Drake Stadium",
+   "zone": "ucla",
+   "pos": [
+    -356.7,
+    -23.1
+   ],
+   "methods": [
+    "building name \"Drake Stadium\""
+   ],
+   "placeNames": [
+    "Drake Stadium"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/854806689",
+   "name": "Rosenfeld Library",
+   "zone": "ucla",
+   "pos": [
+    69.2,
+    -356.9
+   ],
+   "methods": [
+    "registrarCode ROSNFLD"
+   ],
+   "placeNames": [
+    "Rosenfeld Management Library"
+   ],
+   "facts": 1
+  },
+  {
+   "placeId": "way/964842613",
+   "name": "Centennial Hall",
+   "zone": "ucla",
+   "pos": [
+    -893.5,
+    -208
+   ],
+   "methods": [
+    "dormId centennial-hall -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Centennial Hall"
+   ],
+   "facts": 3
+  },
+  {
+   "placeId": "way/964842615",
+   "name": "Olympic Hall",
+   "zone": "ucla",
+   "pos": [
+    -859.8,
+    -193.8
+   ],
+   "methods": [
+    "dormId olympic-hall -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Olympic Hall"
+   ],
+   "facts": 6
+  },
+  {
+   "placeId": "way/965850072",
+   "name": "Tipuana",
+   "zone": "ucla",
+   "pos": [
+    -605.9,
+    858.1
+   ],
+   "methods": [
+    "dormId tipuana -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Tipuana Apartments",
+    "Tipuana Apartments (Southwest Campus Apartments)"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/965850073",
+   "name": "Palo Verde",
+   "zone": "ucla",
+   "pos": [
+    -639.6,
+    884
+   ],
+   "methods": [
+    "dormId palo-verde -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Palo Verde Apartments"
+   ],
+   "facts": 2
+  },
+  {
+   "placeId": "way/965850074",
+   "name": "Laurel",
+   "zone": "ucla",
+   "pos": [
+    -597.6,
+    962.8
+   ],
+   "methods": [
+    "dormId laurel-apartments -> dorms.json primaryOsmBuildingId"
+   ],
+   "placeNames": [
+    "Laurel Apartments"
+   ],
+   "facts": 2
+  }
+ ]
+}

@@ -113,10 +113,19 @@ export class NetClient {
         break;
       }
       case 'snap':
-        // the snapshot is authoritative for who is present
-        s.players.clear();
+        // Interest management: a snapshot lists the players in OUR zone only. Who exists at all comes from
+        // welcome / joined / left, and other players' zones from 'roster' - so nobody is dropped here.
         for (const p of msg.players) s.players.set(p.id, p);
         this.bus.emit('net:snap', { players: msg.players });
+        break;
+      case 'roster':
+        // everybody's zone (sent when somebody changes zone): keeps the scoreboard's "where" right across zones
+        if (Array.isArray(msg.players)) {
+          for (const r of msg.players) {
+            const p = s.players.get(r.id);
+            if (p && p.zone !== r.zone) s.players.set(r.id, { ...p, zone: r.zone, interior: null, room: null });
+          }
+        }
         break;
       case 'game': s.game = msg.game; this.bus.emit('net:game', { game: msg.game, event: msg.event }); break;
       case 'pong':
@@ -124,6 +133,14 @@ export class NetClient {
         this.clockOffset += (msg.serverTime + s.pingMs / 2 - Date.now() - this.clockOffset) * 0.3;
         break;
       case 'error': this.bus.emit('net:error', { message: msg.message }); break;
+      case 'weather': if (Array.isArray(msg.weather)) this.bus.emit('net:weather', { weather: msg.weather }); break;
+      // every other frame belongs to the opt-in quests protocol (rush:state, lobby:*, tag:*, hs:*, quest:*)
+      // social:* frames (shared/social.ts) go to the social feature
+      case 'social:emote': case 'social:ping': case 'social:appearance': case 'social:sit': case 'social:state': case 'social:denied':
+        this.bus.emit('net:social', { msg }); break;
+      // mini:* frames (shared/minigames.ts: leaderboards + ghosts) go to the minigames feature
+      case 'mini:submitted': case 'mini:top': case 'mini:ghost': this.bus.emit('net:mini', { msg }); break;
+      default: this.bus.emit('quest:server', { msg }); break;
     }
   }
 
@@ -136,6 +153,17 @@ export class NetClient {
   /** "I am in the target classroom" (Class Rush). */
   claim(classroomId: string): boolean { return this.send({ t: 'claim', classroomId }); }
 
+  /**
+   * The player was just moved by an explicit teleport (the map's teleport, test helpers): our state reports carry
+   * tp: 1 for a moment, so the server accepts the jump (rate limited; a quest / time-trial run across it earns no
+   * leaderboard entry — server/src/relocation.ts). Without it a jump is ignored until it could have been walked.
+   */
+  markTeleport(ms = 2500): void { this.tpUntil = performance.now() + ms; this.lastSent = ''; }
+  private tpUntil = 0;
+
+  /** Send our state right now, bypassing the send rate and the duplicate filter (bus rides: see bus/travel.ts). */
+  flush(): void { this.sendAcc = 1; this.lastSent = ''; this.update(0); }
+
   /** Call every frame; sends our state at SEND_HZ (and at 1 Hz while nothing changes). */
   update(dt: number): void {
     if (!this.online) return;
@@ -146,6 +174,10 @@ export class NetClient {
     const payload = JSON.stringify({
       t: 'state', zone: s.zone, interior: s.interior, room: s.room,
       p: [r(s.pos[0]), r(s.pos[1]), r(s.pos[2])], yaw: r(s.yaw), anim: s.anim,
+      ...(s.g && !s.interior ? { g: [r(s.g[0]), r(s.g[1]), r(s.g[2])] as [number, number, number] } : {}), // grapple anchor: others draw our line
+      ...(s.cos && s.cos.length ? { cos: s.cos } : {}), // equipped quest cosmetics (title, trail ...), display only
+      ...(s.m && !s.interior ? { m: s.m } : {}), // riding the mini Bruin Bear (mount feature), display only
+      ...(performance.now() < this.tpUntil ? { tp: 1 as const } : {}),
     } satisfies C2S);
     const now = performance.now();
     if (payload === this.lastSent && now - this.lastSentAt < IDLE_RESEND_MS) return;

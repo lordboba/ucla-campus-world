@@ -8,7 +8,7 @@ import { yawToBearingDeg } from '../core/math.ts';
 import { isTyping } from '../player/input.ts';
 import { h } from './dom.ts';
 import type { UiHost } from './host.ts';
-import { drawArrow, drawZone } from './mapDraw.ts';
+import { drawArrow, drawStar, drawZone } from './mapDraw.ts';
 import { fitTransform, mapToWorld, worldToMap, zoomAt, type MapTransform } from './mapProjection.ts';
 
 /**
@@ -37,13 +37,22 @@ export function filterBuildings(buildings: Building[], query: string): Building[
     .sort((a, b) => (a.name ?? a.code ?? '').localeCompare(b.name ?? b.code ?? ''));
 }
 
+/** An extra map marker (landmarks: app/features/landmarks.ts). Drawn as a gold star; its name shows when zoomed in. */
+export interface MapMarker { id: string; zone: string; x: number; z: number; label: string; }
+
 export class FullMap {
   readonly el: HTMLElement;
+  /** Landmark markers of all zones (only the current zone's are drawn). Features push here; a click on one sets a waypoint to it. */
+  readonly markers: MapMarker[] = [];
+  /** Extra layers over the map, under the own arrow (the social feature: player names, meet-up target, pings). Canvas units are CSS pixels. */
+  readonly layers: Array<(g: CanvasRenderingContext2D, project: (x: number, z: number) => [number, number], zoneId: string, scale: number) => void> = [];
   private canvas = h('canvas', { id: 'fullmap-canvas' });
   private g: CanvasRenderingContext2D;
   private search = h('input', { type: 'text', id: 'map-search', placeholder: 'Search buildings…', autocomplete: 'off' });
   private list = h('div', { class: 'fullmap-list', id: 'map-list' });
   private count = h('div', { class: 'fullmap-count' });
+  /** Feature overlays (see MapOverlay). */
+  readonly overlays = new Set<MapOverlay>();
   private t: MapTransform = { scale: 1, offX: 0, offY: 0 };
   private zone: Zone | null = null;
   private isOpen = false;
@@ -78,7 +87,9 @@ export class FullMap {
     this.search.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.setOpen(false); });
     window.addEventListener('keydown', (e) => {
       if (!host.state.started || isTyping(e.target)) return;
-      if (e.code === 'KeyM') this.setOpen(!this.isOpen);
+      // M closes the map; it opens it only from play — not on top of the Almanac, the quest board, the menu ...
+      // (like every other panel hotkey: while one panel is open the others' keys are ignored)
+      if (e.code === 'KeyM') { if (this.isOpen) this.setOpen(false); else if (host.input?.enabled !== false) this.setOpen(true); }
       else if (e.code === 'Escape' && this.isOpen) this.setOpen(false);
     });
     window.addEventListener('resize', () => { this.dirty = true; });
@@ -98,6 +109,7 @@ export class FullMap {
       const r = c.getBoundingClientRect();
       const [x, z] = mapToWorld(this.t, e.clientX - r.left, e.clientY - r.top);
       if (e.shiftKey) { this.lastPick = { building: this.buildingAt(x, z), x, z }; this.teleportToPick(); return; }
+      for (const o of this.overlays) if (o.pick?.(x, z, 12 / this.t.scale)) return;
       this.clickWorld(x, z);
     });
     c.addEventListener('dblclick', (e) => { e.preventDefault(); this.teleportToPick(); });
@@ -231,8 +243,27 @@ export class FullMap {
     this.setOpen(false);
   }
 
+  /** Marker under a map point (within ~12 px), nearest first. */
+  private markerAt(x: number, z: number): MapMarker | null {
+    if (!this.zone) return null;
+    let best: MapMarker | null = null, bestD = 12 / this.t.scale;
+    for (const m of this.markers) {
+      if (m.zone !== this.zone.id) continue;
+      const d = Math.hypot(m.x - x, m.z - z);
+      if (d < bestD) { bestD = d; best = m; }
+    }
+    return best;
+  }
+
   private clickWorld(x: number, z: number): void {
     if (!this.zone) return;
+    const marker = this.markerAt(x, z);
+    if (marker) {
+      this.lastPick = { building: null, x: marker.x, z: marker.z };
+      this.host.setWaypoint({ x: marker.x, z: marker.z, label: marker.label, zone: this.zone.id });
+      this.dirty = true;
+      return;
+    }
     // nearest named building whose centroid is close to the click, else a free point
     const best = this.buildingAt(x, z);
     this.lastPick = { building: best, x, z };
@@ -253,20 +284,43 @@ export class FullMap {
     }
     const g = this.g, s = this.host.state, t = this.t;
     this.paintStatic(this.zone, w, hh, dpr);
+    // landmark stars (names from a moderate zoom on)
+    for (const m of this.markers) {
+      if (m.zone !== this.zone.id) continue;
+      const [x, y] = worldToMap(t, m.x, m.z);
+      if (x < -20 || y < -20 || x > w + 20 || y > hh + 20) continue;
+      drawStar(g, x, y, t.scale > 0.5 ? 8 : 6);
+      if (t.scale > 0.45) {
+        g.font = '700 11px system-ui, sans-serif'; g.textAlign = 'center';
+        g.strokeStyle = 'rgba(255,255,255,0.9)'; g.lineWidth = 3; g.fillStyle = '#5a3d00';
+        g.strokeText(m.label, x, y + 20); g.fillText(m.label, x, y + 20);
+      }
+    }
     const wp = s.waypoint && s.waypoint.zone === this.zone.id ? s.waypoint : null;
     if (wp) {
       const [x, y] = worldToMap(t, wp.x, wp.z);
       g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fillStyle = '#ffd100'; g.fill(); g.strokeStyle = '#0f1c2c'; g.lineWidth = 2.5; g.stroke();
       g.beginPath(); g.arc(x, y, 2.5, 0, Math.PI * 2); g.fillStyle = '#0f1c2c'; g.fill();
     }
+    for (const o of this.overlays) o.draw(g, (x, z) => worldToMap(t, x, z), t.scale);
     for (const p of this.host.remoteStates()) {
       if (p.zone !== this.zone.id) continue;
       const [x, y] = worldToMap(t, p.p[0], p.p[2]);
       g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fillStyle = p.color; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke();
     }
+    for (const o of this.layers) o(g, (wx, wz) => worldToMap(t, wx, wz), this.zone.id, t.scale);
     if (s.zone === this.zone.id) {
       const [x, y] = worldToMap(t, s.pos[0], s.pos[2]);
       drawArrow(g, x, y, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 10, '#d62828');
     }
   }
+}
+
+/**
+ * Extra markers drawn over the map by a feature (bus stops ...). draw() runs on every map refresh;
+ * pick() gets each plain click first (world x/z and a hit radius in metres) and returns true when it used it.
+ */
+export interface MapOverlay {
+  draw(g: CanvasRenderingContext2D, toMap: (x: number, z: number) => [number, number], scale: number): void;
+  pick?(x: number, z: number, hitRadius: number): boolean;
 }

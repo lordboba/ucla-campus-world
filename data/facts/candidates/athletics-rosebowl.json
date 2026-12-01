@@ -1,0 +1,482 @@
+[
+  {
+    "id": "pauley-dedicated-1965",
+    "placeName": "Pauley Pavilion",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07045,
+      "lon": -118.44679,
+      "osmName": "Edwin W. Pauley Pavilion",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A Regent Matched the Alumni",
+    "text": "Pauley Pavilion, designed by architect Welton Becket, was dedicated in June 1965. It is named for UC Regent Edwin W. Pauley, who matched the alumni contributions toward the arena.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion",
+    "sourceQuote": "The building, designed by architect Welton Becket, was dedicated in June 1965, named for University of California Regent Edwin W. Pauley, who had matched the alumni contributions.",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "pauley-first-game-freshmen-win",
+    "placeName": "Pauley Pavilion",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07045,
+      "lon": -118.44679,
+      "osmName": "Edwin W. Pauley Pavilion",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The Freshmen Beat the Champs",
+    "text": "The first game ever played in Pauley Pavilion, on November 27, 1965, pitted UCLA's freshmen against the varsity, the two-time defending champions. Led by Lew Alcindor's 31 points and 21 rebounds, the freshmen won 75–60.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion",
+    "sourceQuote": "The first game ever played in Pauley Pavilion was on November 27, 1965. It featured the freshmen team, led by Lew Alcindor, against the UCLA varsity squad, the two-time defending champions and pre-season No. 1 team. The freshmen, led by Alcindor's 31 points and 21 rebounds, defeated the varsity team 75–60, a surprise considering the varsity squad had been chosen to finish number one in the nation in the preseason.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "pauley-nell-and-john-wooden-court",
+    "placeName": "Pauley Pavilion",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07045,
+      "lon": -118.44679,
+      "osmName": "Edwin W. Pauley Pavilion",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Nell Comes First",
+    "text": "In 2003 UCLA dedicated Pauley Pavilion's basketball court to John and Nell Wooden. The coach asked that the proposed \"John & Nell Wooden Court\" be changed to \"Nell & John Wooden Court,\" insisting his wife's name should come first.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/John_Wooden",
+    "sourceQuote": "In 2003, UCLA dedicated the basketball court in Pauley Pavilion in honor of John and Nell Wooden. Named the \"Nell & John Wooden Court\", Wooden asked for the change from the original proposal of the \"John & Nell Wooden Court\", insisting that his wife's name should come first.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "pauley-1984-olympic-gymnastics",
+    "placeName": "Pauley Pavilion",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07045,
+      "lon": -118.44679,
+      "osmName": "Edwin W. Pauley Pavilion",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A Perfect 10 at Pauley",
+    "text": "In 1984, more than 160,000 spectators came to Pauley Pavilion to watch Olympic gymnastics. Then-UCLA student Mitch Gaylord became the first American gymnast to score a perfect 10 in the Olympics, on the rings.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/24-highlights-of-ucla-glory-at-the-olympics",
+    "sourceQuote": "In 1984, more than 160,000 spectators came to Pauley Pavilion to watch gymnastics. Then-UCLA student Mitch Gaylord was the first American gymnast to score a perfect 10 in the Olympics (on the rings).",
+    "category": "olympics",
+    "legend": false
+  },
+  {
+    "id": "pauley-only-national-banners",
+    "placeName": "Pauley Pavilion",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07045,
+      "lon": -118.44679,
+      "osmName": "Edwin W. Pauley Pavilion",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Only National Banners Go Up",
+    "text": "Look up inside Pauley Pavilion: the only championship banners displayed are for national or NCAA championships. Unlike at most schools, no conference championship banners hang in the building.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Pauley_Pavilion",
+    "sourceQuote": "The only championship banners that are currently displayed within the building are for national or NCAA Championships. Unlike most schools, there are neither conference championship banners nor other tournament championship banners displayed in the building, despite the fact UCLA teams have won many tournaments and basketball championships in the Pac-12 Conference and its predecessor conferences.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "drake-stadium-ducky-drake",
+    "placeName": "Drake Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07215,
+      "lon": -118.4485,
+      "osmName": "Drake Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Sixty Years of Ducky",
+    "text": "Drake Stadium, built in 1969, is named for UCLA track legend Elvin C. \"Ducky\" Drake, who was a student-athlete, track coach and athletic trainer for over 60 years.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)",
+    "sourceQuote": "The home of the UCLA Bruins men's and women's track and field teams, it was built in 1969 and is named for UCLA track legend Elvin C. \"Ducky\" Drake, a student-athlete, track coach, and athletic trainer for over 60 years.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "drake-stadium-shot-put-world-record",
+    "placeName": "Drake Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07215,
+      "lon": -118.4485,
+      "osmName": "Drake Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A 31-Year World Record",
+    "text": "On May 20, 1990, Randy Barnes set the shot put world record of 23.12 m in Drake Stadium. The record lasted over 31 years until Ryan Crouser beat it in Eugene, Oregon.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)",
+    "sourceQuote": "On May 20, 1990, Randy Barnes set the world record of 23.12 m (75 ft 10 in) in the Shot Put in Drake Stadium. The record lasted over 31 years until it was beaten by Ryan Crouser in Eugene, Oregon.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "intramural-field-1984-olympic-village-flags",
+    "placeName": "Intramural Field",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07233,
+      "lon": -118.4467,
+      "osmName": "Intramural Field",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Flags of the 1984 Village",
+    "text": "In 1984 UCLA was transformed into an international Olympic Village. That summer the campus took on a festive look, with the flags of nations lining up along the intramural field.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-and-olympics-from-paris-through-past",
+    "sourceQuote": "In 1984, Los Angeles hosted the Summer Olympic Games and UCLA was transformed into an international Olympic Village (watch a CNN video about the village). Westwood became an athletic mecca. The newly built Los Angeles Tennis Center was home to sold-out tennis matches, and the John Wooden and Sunset Canyon Recreation centers held gymnastic competitions. That summer, the campus took on a festive look, with the flags of nations lining up along the intramural field.",
+    "category": "olympics",
+    "legend": false
+  },
+  {
+    "id": "los-angeles-tennis-center-1984-olympics",
+    "placeName": "Los Angeles Tennis Center",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07017,
+      "lon": -118.44847,
+      "osmName": "Los Angeles Tennis Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Opened Just in Time for 1984",
+    "text": "The Los Angeles Tennis Center opened May 20, 1984, and hosted the demonstration tennis event of the 1984 Summer Olympics.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Los_Angeles_Tennis_Center",
+    "sourceQuote": "The center opened May 20, 1984, and hosted the demonstration tennis event of the 1984 Summer Olympics.",
+    "category": "olympics",
+    "legend": false
+  },
+  {
+    "id": "spieker-aquatics-center-named",
+    "placeName": "Spieker Aquatics Center",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07484,
+      "lon": -118.45075,
+      "osmName": "Spieker Aquatics Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Named for a Bruin Swimmer",
+    "text": "The $14-million Spieker Aquatics Center was built in 2009 and is named for Tod and Catherine Spieker. Tod competed in swimming as a UCLA student-athlete from 1968 to 1971.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Spieker_Aquatics_Center",
+    "sourceQuote": "The $14-million center was built in 2009 and is named for Tod and Catherine Spieker. Tod was a student-athlete at UCLA, competing from 1968 to 1971 in swimming.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "easton-stadium-named-james-easton",
+    "placeName": "Easton Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07633,
+      "lon": -118.45338,
+      "osmName": "Easton Softball Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Softball at Sunset and Bellagio",
+    "text": "Easton Stadium, home of UCLA softball, is named for James Easton, class of 1959, who provided significant funding for the stadium.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Easton_Stadium",
+    "sourceQuote": "It is named for James Easton, class of 1959, who has provided significant funding for the stadium.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "morgan-center-hall-of-fame-charter",
+    "placeName": "J.D. Morgan Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07076,
+      "lon": -118.44553,
+      "osmName": "JD Morgan Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "25 Charter Hall of Famers",
+    "text": "UCLA established its athletics Hall of Fame with 25 charter members in conjunction with the opening of the J.D. Morgan Athletics Center in November 1983.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Bruins",
+    "sourceQuote": "In conjunction with the opening of the J.D. Morgan Athletics Center in November 1983, UCLA established an athletics Hall of Fame with 25 charter members representing a cross-section of the school's athletic history.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "ucla-ncaa-team-championships-count",
+    "placeName": "UCLA Athletics Hall of Fame",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0706487,
+      "lon": -118.4452743,
+      "osmName": "UCLA Athletic Hall of Fame",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "127 and Counting",
+    "text": "As of May 3, 2026, UCLA has won 127 NCAA team championships, second to Stanford's 139. The totals do not include any football championships at the FBS level.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Bruins",
+    "sourceQuote": "As of May 3, 2026, UCLA has won 127 NCAA team championships, second to Stanford's 139. The totals do not include any football championships at the FBS level.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "jackie-robinson-complex-42",
+    "placeName": "Jackie Robinson Athletics and Recreation Complex",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0710754,
+      "lon": -118.445207,
+      "osmName": "Jackie Robinson Memorial",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "42 in the Ground",
+    "text": "When UCLA named its Jackie Robinson Athletics and Recreation Complex, it planned an in-ground number 42 at each entry point to UCLA's training centers, competition sites, fields and stadiums as a reminder of Robinson's courage in the face of adversity.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-announces-jackie-robinson-athletics-and-recreation-complex",
+    "sourceQuote": "Chief among campus’ recognition of the complex will be an in-ground number 42 at each entry point to UCLA’s training centers, competition sites, fields and stadiums as a reminder of Robinson’s tremendous courage in the face of adversity.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "arthur-ashe-center-namesake",
+    "placeName": "Arthur Ashe Student Health & Wellness Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07151,
+      "lon": -118.44478,
+      "osmName": "Ashe Student Health Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Activist and Champion",
+    "text": "Arthur Ashe '66 became a Bruin after accepting a tennis scholarship in 1963. He went on to become the first African-American man to win Wimbledon and the U.S. Open, and the first African American to be named No. 1 in the world.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "He became a Bruin after accepting a tennis scholarship in 1963 and went on to become the first African-American man to win Wimbledon and the U.S. Open, and the first African American to be named No. 1 in the world.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "sunset-canyon-rec-1984-olympic-training",
+    "placeName": "Sunset Canyon Recreation Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07469,
+      "lon": -118.45179,
+      "osmName": "Sunset Canyon Recreation Center",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Where Olympians Trained",
+    "text": "For the 1984 Los Angeles Olympic Games, athletes trained in both of UCLA's gyms, the then-new John Wooden Center, Sunset Canyon Recreation Center and Drake Stadium.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/24-highlights-of-ucla-glory-at-the-olympics",
+    "sourceQuote": "For the 1984 Los Angeles Olympic Games, athletes trained in both of UCLA’s gyms, the new John Wooden Center, Sunset Canyon Recreation Center and Drake Stadium.",
+    "category": "olympics",
+    "legend": false
+  },
+  {
+    "id": "the-hill-la28-olympic-village",
+    "placeName": "The Hill (UCLA residence halls)",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07196,
+      "lon": -118.45083,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Olympic Village 2028",
+    "text": "UCLA has been selected as the site of the Olympic Village for the 2028 Summer Olympics and Paralympics in Los Angeles. Athletes and support personnel will be housed in student residence halls on the Hill.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/24-highlights-of-ucla-glory-at-the-olympics",
+    "sourceQuote": "UCLA has been selected as the site for the Olympic Village for the 2028 Summer Olympics and Paralympics in Los Angeles; athletes and support personnel will be housed in student residence halls on the Hill.",
+    "category": "olympics",
+    "legend": false
+  },
+  {
+    "id": "rose-bowl-opened-1922-landmark",
+    "placeName": "Rose Bowl Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.16131,
+      "lon": -118.16767,
+      "osmName": "Rose Bowl Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "A Landmark Since 1922",
+    "text": "The Rose Bowl opened in October 1922. The stadium is recognized as a National Historic Landmark and a California Historic Civil Engineering landmark.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)",
+    "sourceQuote": "Opened in October 1922, the stadium is recognized as a National Historic Landmark and a California Historic Civil Engineering landmark.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "rose-bowl-ucla-home-since-1982",
+    "placeName": "Rose Bowl Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.16131,
+      "lon": -118.16767,
+      "osmName": "Rose Bowl Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "Why the Bruins Play in Pasadena",
+    "text": "Why do the Bruins play in Pasadena? At the start of the 1982 NFL season, with the Oakland Raiders scheduled to move into the Coliseum, UCLA decided to relocate its home games to the Rose Bowl.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)",
+    "sourceQuote": "At the start of the 1982 NFL season, with the Oakland Raiders scheduled to move into the Coliseum, UCLA decided to relocate its home games to the Rose Bowl Stadium.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "rose-bowl-five-super-bowls-and-soccer-finals",
+    "placeName": "Rose Bowl Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.16131,
+      "lon": -118.16767,
+      "osmName": "Rose Bowl Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "Super Bowls and World Cup Finals",
+    "text": "Five Super Bowl games have been played in the Rose Bowl. It also hosted the 1994 FIFA World Cup Final, the 1999 FIFA Women's World Cup Final and the gold medal match of the 1984 Summer Olympics.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)",
+    "sourceQuote": "Five Super Bowl games, third most of any venue, have been played in the stadium. The Rose Bowl is a noted soccer venue, having hosted the 1994 FIFA World Cup Final, 1999 FIFA Women's World Cup Final, and the gold medal match of 1984 Summer Olympics, as well as numerous CONCACAF, Copa America, and United States Soccer Federation matches.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "rose-bowl-2028-olympic-soccer",
+    "placeName": "Rose Bowl Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.16131,
+      "lon": -118.16767,
+      "osmName": "Rose Bowl Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "Gold Medal Matches in 2028",
+    "text": "The Rose Bowl will host both the men's and women's soccer gold medal matches at the 2028 Summer Olympics.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)",
+    "sourceQuote": "The Rose Bowl will host both the men's and women's soccer gold medal matches at the 2028 Summer Olympics.",
+    "category": "olympics",
+    "legend": false
+  },
+  {
+    "id": "rose-bowl-origin-of-bowl-game",
+    "placeName": "Rose Bowl Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.16131,
+      "lon": -118.16767,
+      "osmName": "Rose Bowl Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "The Original \"Bowl Game\"",
+    "text": "The Rose Bowl's name gave rise to the term \"bowl game\" for postseason football games, whether or not they are played in a bowl-shaped or \"Bowl\"-named stadium.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)",
+    "sourceQuote": "The stadium's name has given rise to the term \"bowl game\" for postseason football games, regardless of whether they are played in a bowl-shaped or \"Bowl\"-named stadium.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "rose-bowl-1922-locker-room-museum",
+    "placeName": "Rose Bowl Stadium (1922 Locker Room Museum)",
+    "placeKind": "room",
+    "placeHint": {
+      "lat": 34.16131,
+      "lon": -118.16767,
+      "osmName": "Rose Bowl Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "A Museum in the Old Locker Room",
+    "text": "The Rose Bowl's old 1922 locker room was restored in 2017 and converted into a little museum, with sections on the stadium's construction, the Rose Bowl games, UCLA football and the Super Bowls played there.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)",
+    "sourceQuote": "The old 1922 Rose Bowl locker room was restored in 2017 and converted into a little museum. Sections are dedicated to the construction of the Rose Bowl, the Rose Bowl games, UCLA football, and the NFL Super Bowl games played at the Rose Bowl.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "brookside-jackie-robinson-memorial-field",
+    "placeName": "Jackie Robinson Field (Brookside Park)",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.1561,
+      "lon": -118.16519,
+      "osmName": "Jackie Robinson Field",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "Jackie Robinson Next Door",
+    "text": "Not to be confused with UCLA's Jackie Robinson Stadium: the Jackie Robinson Memorial Field was dedicated in 1988 at Brookside Park in Pasadena, adjacent to the Rose Bowl.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Jackie_Robinson_Stadium",
+    "sourceQuote": "The stadium should not be confused with the Jackie Robinson Memorial Field, dedicated in 1988 at Brookside Park in Pasadena, California, adjacent to the Rose Bowl.",
+    "category": "history",
+    "legend": false
+  }
+]

@@ -1,0 +1,762 @@
+[
+ {
+  "id": "glenrock-leed-rooftop-patios",
+  "placeName": "Glenrock",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.066906,
+   "lon": -118.450674,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "glenrock",
+   "zone": "ucla"
+  },
+  "title": "LEED certified, with rooftop patios",
+  "text": "Glenrock, at 558 Glenrock Avenue, is a 6 story LEED certified university apartment complex. UCLA Housing lists balconies on some units, a spacious courtyard, barbecues, rooftop patios and a fitness center among its amenities.",
+  "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+  "sourceQuote": "Glenrock is located at 558 Glenrock Avenue, within walking distance to campus. It is a 6 story LEED certified complex with central heating and ceiling fans. . Amenities include balconies on some units, a spacious courtyard, barbecues, rooftop patios, and a fitness center.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "glenrock-north-village-fall-2014",
+  "placeName": "Glenrock",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.066906,
+   "lon": -118.450674,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "glenrock",
+   "zone": "ucla"
+  },
+  "title": "A fall 2014 arrival in the North Village",
+  "text": "Glenrock was on UCLA Newsroom’s June 2015 list of 14 recent and ongoing construction projects: the Landfair and Glenrock Apartments, described as off-campus student housing in the North Village, opened in fall 2014.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/14-recent-construction-projects-at-ucla",
+  "sourceQuote": "14 recent and ongoing construction projects at UCLA | UCLA [...] June 12, 2015 [...] 13. Landfair and Glenrock Apartments [...] Off-campus student housing in the North Village opened fall 2014.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "glenrock-west-corner-rooftop",
+  "placeName": "Glenrock West",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.066672,
+   "lon": -118.451221,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "glenrock-west",
+   "zone": "ucla"
+  },
+  "title": "The corner building with a rooftop patio",
+  "text": "Glenrock West stands at 555 Glenrock Avenue, on the corner of Levering Avenue and Glenrock Avenue. The 6 story building’s community spaces include a rooftop patio, study lounges, a fitness room and a central courtyard.",
+  "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+  "sourceQuote": "Glenrock West is located at 555 Glenrock Avenue, at the corner of Levering Avenue and Glenrock Avenue. It is a 6 story building with central heating and air conditioning. Community spaces include a rooftop patio, study lounges, fitness room, and a central courtyard.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "landfair-leed-central-courtyard",
+  "placeName": "Landfair",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.066392,
+   "lon": -118.449112,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "landfair",
+   "zone": "ucla"
+  },
+  "title": "LEED certified on Landfair Avenue",
+  "text": "Landfair, at 625 Landfair Avenue between Strathmore Drive and Roebling Avenue, is a 6 story LEED certified complex cooled by ceiling fans. Its community spaces include barbecues and a central courtyard.",
+  "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+  "sourceQuote": "Landfair is located at 625 Landfair Avenue, between Strathmore Drive and Roebling Avenue. It is a 6 story LEED certified complex with central heating and ceiling fans. Community spaces include barbecues and a central courtyard.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "landfair-opened-fall-2014",
+  "placeName": "Landfair",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.066392,
+   "lon": -118.449112,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "landfair",
+   "zone": "ucla"
+  },
+  "title": "Opened in fall 2014",
+  "text": "Landfair opened in fall 2014 together with the Glenrock apartments. UCLA Newsroom listed the pair in 2015 among 14 recent and ongoing campus construction projects, calling them off-campus student housing in the North Village.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/14-recent-construction-projects-at-ucla",
+  "sourceQuote": "14 recent and ongoing construction projects at UCLA | UCLA [...] June 12, 2015 [...] 13. Landfair and Glenrock Apartments [...] Off-campus student housing in the North Village opened fall 2014.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "landfair-vista-fireplaces",
+  "placeName": "Landfair Vista",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.068457,
+   "lon": -118.450386,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "landfair-vista",
+   "zone": "ucla"
+  },
+  "title": "Some apartments here have fireplaces",
+  "text": "Landfair Vista, at 510 Landfair Avenue, is a 4 story university apartment complex with central heating and air conditioning. Its amenities include fireplaces in some units and a central courtyard.",
+  "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+  "sourceQuote": "Landfair Vista is located at 510 Landfair Avenue. It is a 4 story complex with central heating and air conditioning. Amenities include fireplaces in some units and a central courtyard.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "laurel-mailroom-weyburn-hilgard",
+  "placeName": "Laurel Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.062352,
+   "lon": -118.449858,
+   "osmName": "Southwest Campus Apartments",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "laurel-apartments",
+   "zone": "ucla"
+  },
+  "title": "The mailroom is downstairs",
+  "text": "The mailroom that handles packages and letters for Weyburn Terrace and Hilgard residents is on the ground level of the “Laurel Building” at 920 Weyburn Place. Residents get an email when a package arrives and must show a Bruin ID or valid photo ID to pick it up.",
+  "sourceUrl": "https://housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-weyburn-terrace-hilgard",
+  "sourceQuote": "The Housing UAN Mail Center handles packages and letter mail delivered via USPS, UPS, DHL, FedEx, Amazon, etc., for Weyburn Terrace and Hilgard residents. Upon package/mail arrival, UAN Mail Center will notify you via email, and you must present a Bruin ID or valid photo ID during pickup. The Mailroom is conveniently located on the ground level of the “ Laurel Building” at 920 Weyburn Place Los Angeles CA 90024.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "laurel-four-two-guarantee-2022",
+  "placeName": "Laurel Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.062352,
+   "lon": -118.449858,
+   "osmName": "Southwest Campus Apartments",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "laurel-apartments",
+   "zone": "ucla"
+  },
+  "title": "Part of the “4:2 guarantee”",
+  "text": "Laurel opened for fall 2022 with Palo Verde and Tipuana, together offering 2,300 beds for undergraduates. UCLA said the new apartments let it fulfill its “4:2 guarantee”: four years of UCLA housing for any first-year student who wants it, or two years for any transfer student.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/new-apartments-for-students-fall-2022",
+  "sourceQuote": "With 2,300 beds for undergraduates at the Laurel, Palo Verde and Tipuana apartment buildings, along with more than 1,100 at the neighboring Gayley Heights complex, UCLA Housing is more than doubling its apartment inventory. And more importantly campus is now fulfilling its “4:2 guarantee” — four years of UCLA housing to any first-year student who wants it, or two years for any transfer student.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "palo-verde-graduate-expansion-2022",
+  "placeName": "Palo Verde Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.062739,
+   "lon": -118.450577,
+   "osmName": "Southwest Campus Apartments",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "palo-verde",
+   "zone": "ucla"
+  },
+  "title": "Announced as graduate housing",
+  "text": "When UCLA announced its expanded housing guarantee on March 17, 2022, the new Palo Verde apartments were described as the start of an expansion of graduate housing, opening that fall and adding more than 300 beds.",
+  "sourceUrl": "https://newsroom.ucla.edu/releases/expanded-housing-guarantee-ucla-undergraduates",
+  "sourceQuote": "March 17, 2022 [...] Angelis also said an expansion of graduate housing is in the works, beginning with opening this fall of UCLA’s new Palo Verde apartments, which will add more than 300 beds.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "palo-verde-industrial-design",
+  "placeName": "Palo Verde Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.062739,
+   "lon": -118.450577,
+   "osmName": "Southwest Campus Apartments",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "palo-verde",
+   "zone": "ucla"
+  },
+  "title": "Exposed pipes on purpose",
+  "text": "Palo Verde and its Southwest Campus neighbors were built in a modern industrial design: interiors mix concrete and plastered walls, with exposed piping and ductwork accenting high ceilings. Apartments are suite style, with large communal spaces.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/new-apartments-for-students-fall-2022",
+  "sourceQuote": "Apartments in the Laurel, Palo Verde and Tipuana buildings are suite style, offering large communal spaces each furnished with a large dining table, a sofa and ottoman set along with other basic furnishings. Constructed in a modern industrial design, the buildings’ interiors feature a mixture of concrete and plastered walls, and exposed piping and ductwork to accent high ceilings.",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "tipuana-teaching-kitchen-livestream",
+  "placeName": "Tipuana Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.063033,
+   "lon": -118.450111,
+   "osmName": "Southwest Campus Apartments",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "tipuana",
+   "zone": "ucla"
+  },
+  "title": "A teaching kitchen with cameras",
+  "text": "The galleria on Tipuana’s first floor was planned with a large teaching kitchen for weekly cooking classes. Built-in cameras allow the programming to be live-streamed to Southwest Campus Apartments residents who want to follow along from their own unit’s kitchen.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/new-apartments-for-students-fall-2022",
+  "sourceQuote": "The galleria on the first floor of Tipuana will also offer a large teaching kitchen to support weekly programming for in-person and remote cooking classes. Cameras built into the space will allow for all programming to be live-streamed to students in the Southwest Campus Apartments who wish to follow along from their own unit’s kitchen.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "tipuana-labc-chairmans-award",
+  "placeName": "Tipuana Apartments (Southwest Campus Apartments)",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.063033,
+   "lon": -118.450111,
+   "osmName": "Southwest Campus Apartments",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "tipuana",
+   "zone": "ucla"
+  },
+  "title": "Honored for design and sustainability",
+  "text": "The Southwest Campus Apartments, opened in 2022, were among the UCLA projects highlighted when the Los Angeles Business Council gave Chancellor Gene Block its Chairman’s Award in 2023. The projects were recognized for excellence in design and sustainability and their contribution to student welfare.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-affordable-student-housing-chancellor-block-honored",
+  "sourceQuote": "November 17, 2023 [...] Chancellor Gene Block was also recognized this week with the Chairman’s Award from the Los Angeles Business Council for his leadership of UCLA student housing and renovation projects. [...] The Chairman’s Award highlighted two recent UCLA housing developments — the Olympic and Centennial residence halls, which opened on the Hill in 2021, and the Southwest Campus Apartments, opened in 2022 — as well as the renovation of the campus’s La Kretz Botany Building, designed by famed architect Paul Revere Williams in 1959. The projects were recognized for their excellence in design and sustainability and their contribution to the welfare of students and the overall university experience.",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "levering-terrace-ten-stories",
+  "placeName": "Levering Terrace",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.063346,
+   "lon": -118.449419,
+   "osmName": "UCLA Levering Terrace Apartments Student Housing",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "levering-terrace",
+   "zone": "ucla"
+  },
+  "title": "Ten stories, no parking",
+  "text": "Levering Terrace, at 885 Levering Avenue, is a 10 story university apartment complex with wall unit heat and ceiling fans. Each student gets a twin extra-long bed, desk and dresser, and there is no parking at the building.",
+  "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+  "sourceQuote": "Levering Terrace is located at 885 Levering Avenue. It is a 10 story complex with wall unit heat and ceiling fans. Furniture includes a twin extra-long bed, desk, and dresser for each student, as well as living room and dining room furnishings. There is no parking at this building.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "westwood-chateau-fireplaces-rooftop",
+  "placeName": "Westwood Chateau",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.069368,
+   "lon": -118.451578,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "westwood-chateau",
+   "zone": "ucla"
+  },
+  "title": "Fireplaces and a rooftop patio",
+  "text": "Westwood Chateau, at 456 Landfair Avenue, is a 4 story building one block from the west side of campus. Its amenities include fireplaces in some units, a fitness room and a rooftop patio.",
+  "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+  "sourceQuote": "Westwood Chateau is located at 456 Landfair Avenue, one block from the west side of campus. It is a 4 story building with central heating and air conditioning. Amenities include fireplaces in some units, a fitness room, and a rooftop patio.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "westwood-chateau-ucla-2028-olympic-paralympic-village",
+  "placeName": "Westwood Chateau",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.069368,
+   "lon": -118.451578,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "westwood-chateau",
+   "zone": "ucla"
+  },
+  "title": "UCLA: 2028 Olympic and Paralympic Village",
+  "text": "Olympic news for UCLA residents: the campus is preparing to serve as the 2028 Olympic and Paralympic Village, and members of the Bruin community can apply for the LA28 Volunteer Crew to be considered for Games-time volunteer opportunities on campus.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/2028-olympics-how-bruins-can-volunteer-to-welcome-them",
+  "sourceQuote": "Applications are open for the LA28 Volunteer Crew, which will support the 2028 Olympic and Paralympic Games. As UCLA prepares to serve as the Olympic and Paralympic Village, members of the Bruin community can apply to be considered for Games-time volunteer opportunities on campus.",
+  "category": "olympics",
+  "legend": false
+ },
+ {
+  "id": "westwood-palm-across-from-the-hill",
+  "placeName": "Westwood Palm",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.07008,
+   "lon": -118.451993,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "westwood-palm",
+   "zone": "ucla"
+  },
+  "title": "Across the street from on-campus housing",
+  "text": "Westwood Palm, at 475 Gayley Avenue, is a 4 story building directly across the street from UCLA’s on-campus housing community. Amenities include fireplaces in some units and a patio in the back of the building.",
+  "sourceUrl": "https://housing.ucla.edu/single-undergraduate-university-apartments",
+  "sourceQuote": "Westwood Palm is located at 475 Gayley Avenue, directly across the street from the on-campus housing community. It is 4 story building with central heating and air conditioning. Amenities include fireplaces in some units and a patio in the back of the building.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "westwood-palm-ucla-1984-olympic-village",
+  "placeName": "Westwood Palm",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.07008,
+   "lon": -118.451993,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "westwood-palm",
+   "zone": "ucla"
+  },
+  "title": "One of three Olympic Villages in 1984",
+  "text": "Olympic history for UCLA residents: UCLA hosted one of three Olympic Villages in 1984, with hundreds of Bruin volunteers assisting, and the campus is now preparing to serve as the 2028 Olympic and Paralympic Village.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/2028-olympics-how-bruins-can-volunteer-to-welcome-them",
+  "sourceQuote": "UCLA hosted one of three Olympic Villages in 1984 (pictured above), with hundreds of Bruin volunteers assisting. [...] Opportunities are open to students, faculty, staff, alumni and retirees as the campus prepares to serve as the 2028 Olympic and Paralympic Village",
+  "category": "olympics",
+  "legend": false
+ },
+ {
+  "id": "weyburn-aloe-named-after-trees",
+  "placeName": "Weyburn Terrace - Aloe",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.063507,
+   "lon": -118.451241,
+   "osmName": "Aloe Court",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-aloe",
+   "zone": "ucla"
+  },
+  "title": "Every court is named for a tree",
+  "text": "Aloe is one of the seven original Weyburn Terrace buildings, which Wikipedia notes are all named after trees: Aloe, Magnolia, Sycamore, Palm, Jacaranda, Cypress and Olive.",
+  "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+  "sourceQuote": "In 2002, the university began constructing Phase 1 of Weyburn Terrace, a seven building apartment community with 1,387 beds [...] The buildings in Weyburn Terrace are all named after trees: Aloe, Magnolia, Sycamore, Palm, Jacaranda, Cypress, and Olive.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "weyburn-cypress-phase-1-2002",
+  "placeName": "Weyburn Terrace - Cypress",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.063314,
+   "lon": -118.451991,
+   "osmName": "Cypress Court",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-cypress",
+   "zone": "ucla"
+  },
+  "title": "Built to recruit top grad students",
+  "text": "Cypress belongs to Phase 1 of Weyburn Terrace, a seven building apartment community with 1,387 beds that UCLA began constructing in 2002 in order to recruit top graduate students from around the world.",
+  "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+  "sourceQuote": "In 2002, the university began constructing Phase 1 of Weyburn Terrace, a seven building apartment community with 1,387 beds, in order to recruit top graduate students from around the world. [...] The buildings in Weyburn Terrace are all named after trees: Aloe, Magnolia, Sycamore, Palm, Jacaranda, Cypress, and Olive.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "weyburn-jacaranda-first-since-northridge",
+  "placeName": "Weyburn Terrace - Jacaranda",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.062795,
+   "lon": -118.451473,
+   "osmName": "Jacaranda Court",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-jacaranda",
+   "zone": "ucla"
+  },
+  "title": "Filling a gap left by the 1994 quake",
+  "text": "Before Weyburn Terrace, the complex Jacaranda belongs to, there had been no university-operated graduate housing on or near the main campus since the demolition of a graduate student-only dorm damaged by the 1994 Northridge earthquake.",
+  "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+  "sourceQuote": "Previously, there had been no university-operated graduate housing on or near the main campus since the demolition of a graduate student-only dorm damaged by the 1994 Northridge earthquake. [...] The buildings in Weyburn Terrace are all named after trees: Aloe, Magnolia, Sycamore, Palm, Jacaranda, Cypress, and Olive.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "weyburn-magnolia-tulane-law-students",
+  "placeName": "Weyburn Terrace - Magnolia",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.063701,
+   "lon": -118.450572,
+   "osmName": "Magnolia Court",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-magnolia",
+   "zone": "ucla"
+  },
+  "title": "A refuge after Hurricane Katrina",
+  "text": "Weyburn Terrace, the complex that includes Magnolia, served as housing for displaced Tulane University law students who visited at UCLA during the fall semester following Hurricane Katrina.",
+  "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+  "sourceQuote": "It also served as housing for displaced Tulane University law students who visited at UCLA during the Fall semester following Hurricane Katrina. [...] The buildings in Weyburn Terrace are all named after trees: Aloe, Magnolia, Sycamore, Palm, Jacaranda, Cypress, and Olive.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "weyburn-olive-csa-produce-2008",
+  "placeName": "Weyburn Terrace - Olive",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.062026,
+   "lon": -118.450751,
+   "osmName": "Olive Court",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-olive",
+   "zone": "ucla"
+  },
+  "title": "Farm boxes since 2008",
+  "text": "Olive’s complex has a locavore streak: in November 2008, farmers dropped off the first boxes of fresh produce to Weyburn Terrace students who had become members of a UCLA Community Supported Agriculture co-op, UCLA Magazine reported.",
+  "sourceUrl": "https://newsroom.ucla.edu/magazine/climate-action-plan",
+  "sourceQuote": "Not far from the Hill, students in the Weyburn Terrace apartments have found their own food solutions. In November 2008, farmers dropped off the first boxes of fresh produce to the proud new members of a UCLA Community Supported Agriculture co-op.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "weyburn-palm-first-residents-2004",
+  "placeName": "Weyburn Terrace - Palm",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.061303,
+   "lon": -118.450062,
+   "osmName": "Palm Court",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-palm",
+   "zone": "ucla"
+  },
+  "title": "First residents arrived in 2004",
+  "text": "Weyburn Terrace, the graduate community that includes Palm, welcomed its first residents in 2004. By 2015 UCLA described it as a residential community for 1,800 graduate students.",
+  "sourceUrl": "https://newsroom.ucla.edu/dept/faculty/graduate-housing-complex-earns-national-design-award",
+  "sourceQuote": "May 4, 2015 [...] UCLA’s Weyburn Terrace, a residential community for 1,800 graduate students, has been recognized by the Congress for the New Urbanism (CNA) with a 2015 CNA Charter Award [...] Weyburn Terrace welcomed its first residents in 2004.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "weyburn-paseo-named-for-path",
+  "placeName": "Weyburn Terrace - Paseo",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.061356,
+   "lon": -118.449041,
+   "osmName": "The Paseo",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-paseo",
+   "zone": "ucla"
+  },
+  "title": "Named for a footpath",
+  "text": "Weyburn Paseo is named for a major pedestrian path that runs through the heart of the complex. UCLA described the building in 2013 as sleek, nine-story and tile-roofed, with 500 studio apartments embracing a central building called the Weyburn Commons.",
+  "sourceUrl": "https://newsroom.ucla.edu/stories/new-housing-complex-helps-build-248825",
+  "sourceQuote": "October 9, 2013 [...] The sleek, nine-story, tile-roofed Weyburn Paseo, trimmed with red geranium blooms, now bustles with graduate students, who have been moving into the complex since April. [...] All 500 of its studio apartments — some boasting floor-to-ceiling windows, balconies and stunning views — embrace a central building, called the Weyburn Commons [...] Weyburn Paseo, named for a major pedestrian path that runs through the heart of the complex",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "weyburn-paseo-new-urbanism-award",
+  "placeName": "Weyburn Terrace - Paseo",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.061356,
+   "lon": -118.449041,
+   "osmName": "The Paseo",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-paseo",
+   "zone": "ucla"
+  },
+  "title": "A tower motif that nods to the Village",
+  "text": "Weyburn Terrace earned a 2015 Charter Award from the Congress for the New Urbanism after work completed in 2013 added a nine-story, tile-roofed building with 500 studio apartments. UCLA’s campus architect called the tower motif an homage and connection to the Village architecture.",
+  "sourceUrl": "https://newsroom.ucla.edu/dept/faculty/graduate-housing-complex-earns-national-design-award",
+  "sourceQuote": "UCLA’s Weyburn Terrace, a residential community for 1,800 graduate students, has been recognized by the Congress for the New Urbanism (CNA) with a 2015 CNA Charter Award as an outstanding example of architectural, landscape, urban and regional design. [...] Additional work on the property, which was completed 2013, resulted in the construction of a nine-story, tile-roofed building with 500 studio apartments; a commons building and a grand pedestrian promenade. [...] “This building sensitively integrates a dense housing complex with the adjacent community of Westwood Village,” said Jeffery Averill, UCLA’s campus architect. “The tower motif is an homage and connection to the Village architecture while also marking an important gateway passage to the southwest portion of UCLA’s campus.”",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "weyburn-sycamore-courtyard-study-rooms",
+  "placeName": "Weyburn Terrace - Sycamore",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.062109,
+   "lon": -118.449195,
+   "osmName": "Sycamore Court",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "weyburn-terrace-sycamore",
+   "zone": "ucla"
+  },
+  "title": "Laundry and study rooms by the courtyard",
+  "text": "UCLA Housing lists laundry and study rooms in each courtyard among the standard amenities of all Weyburn Terrace apartments, the complex Sycamore belongs to, along with basic cable, high-speed Internet access and paid utilities.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/single-graduate-students/furnished-weyburn-terrace-apartments",
+  "sourceQuote": "Standard Amenities in all Weyburn Terrace Apartments: [...] Basic cable [...] High-speed Internet access [...] Paid utilities [...] Laundry and study rooms in each courtyard",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "hilgard-720-furnished-studios",
+  "placeName": "Hilgard - 720",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.067232,
+   "lon": -118.438804,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "hilgard-720",
+   "zone": "ucla"
+  },
+  "title": "Eighty-three studios on the east edge",
+  "text": "The Hilgard apartments are two complexes on the east edge of campus on Hilgard Avenue. Each three-story building has a central courtyard, laundry room and subterranean parking, and all 83 units are furnished studio apartments with full kitchens.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/single-graduate-students/hilgard-apartments",
+  "sourceQuote": "The Hilgard apartments consist of two complexes located on the east edge of campus on Hilgard Avenue. Each three-story building has a central courtyard, laundry room and subterranean parking. All 83 units are furnished studio apartments with full kitchens.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "hilgard-824-385-square-feet",
+  "placeName": "Hilgard - 824",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.065762,
+   "lon": -118.439644,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "hilgard-824",
+   "zone": "ucla"
+  },
+  "title": "Pack light: 385 square feet",
+  "text": "UCLA Housing tells Hilgard residents to bring minimal furnishings because the units are small: the furnished studio apartments average 385 square feet.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/single-graduate-students/hilgard-apartments",
+  "sourceQuote": "Bring minimal furnishings as the units are small. Studio apartments average 385 square feet. [...] All 83 units are furnished studio apartments with full kitchens.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "keystone-mentone-244-units",
+  "placeName": "Keystone/Mentone",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.020335,
+   "lon": -118.405502,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "keystone-mentone",
+   "zone": "ucla"
+  },
+  "title": "Four buildings, 244 apartments",
+  "text": "UCLA Housing describes Keystone-Mentone as a modern, four-building, 244-unit complex of one- and two-bedroom unfurnished apartments. One-bedrooms run approximately 640-870 square feet and two-bedrooms approximately 880-940.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/living-in-university-apartments/keystone-mentone-apartments",
+  "sourceQuote": "This modern, four-building, 244-unit complex contains one- and two-bedroom unfurnished apartments. [...] West LA Unfurnished One-bedroom: approximately 640-870 square feet [...] West LA Unfurnished Two-bedroom: approximately 880-940 square feet",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "rose-avenue-93-units",
+  "placeName": "Rose Avenue",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.020553,
+   "lon": -118.425854,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "rose-avenue",
+   "zone": "ucla"
+  },
+  "title": "Ninety-three units across from the Village",
+  "text": "Rose Avenue has 93 unfurnished units, primarily two-bedroom, located across from the University Village complex. Its two-bedroom apartments are approximately 870 square feet.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/living-in-university-apartments/rose-avenue-apartments",
+  "sourceQuote": "Rose Avenue has 93 unfurnished units, primarily two-bedroom, located across from the University Village complex. Two-bedroom apartments are approximately 870 square feet.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "university-village-designed-for-families",
+  "placeName": "University Village",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.023837,
+   "lon": -118.428667,
+   "osmName": "University Village",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "university-village",
+   "zone": "ucla"
+  },
+  "title": "Designed with student families in mind",
+  "text": "UCLA offers more than 1,160 apartments designed especially for married students, students with same-sex domestic partners and single parents. University Village sits about five miles south of campus in the Palms/Mar Vista area, with an adult lap pool and a children’s swimming pool.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/students-with-families/university-apartments-for-student-families",
+  "sourceQuote": "University Village - Designed with Student Families in Mind [...] UCLA currently offers more than 1,160 apartments designed especially for married students, students with same-sex domestic partners and single parents. Located about five miles south of campus in the Palms/Mar Vista area, University Village is near bus lines, shopping, schools and parks. [...] Adult lap pool [...] Children's swimming pool",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "university-village-preschool-200-children",
+  "placeName": "University Village",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.023837,
+   "lon": -118.428667,
+   "osmName": "University Village",
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "university-village",
+   "zone": "ucla"
+  },
+  "title": "A preschool for nearly 200 children",
+  "text": "UCLA established a preschool child care facility at University Village. It serves nearly 200 children through two programs: UCLA Child Care, for ages two months to six years, and University Parents Nursery School, a cooperative for children two to five years old.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/students-with-families/child-care-at-university-village",
+  "sourceQuote": "As part of its commitment to child care, UCLA has established a preschool child care facility at University Village. It provides services for nearly 200 children through two programs – UCLA Child Care and University Parents Nursery School. [...] UCLA Child Care provides excellent programs for children ages two months to six years. [...] University Parents Nursery School is a cooperative that cares for children two to five years old.",
+  "category": "culture",
+  "legend": false
+ },
+ {
+  "id": "venice-barry-140-units-shuttle",
+  "placeName": "Venice Barry",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.006586,
+   "lon": -118.426285,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "venice-barry",
+   "zone": "ucla"
+  },
+  "title": "A pool, a sauna and a campus shuttle",
+  "text": "The Venice/Barry apartments are a 140-unit building of unfurnished studio, one-bedroom and two-bedroom apartments. Amenities listed by UCLA Housing include a swimming pool, a sauna and shuttle bus service to campus on weekdays during the academic year.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/living-in-university-apartments/venice-barry-apartments",
+  "sourceQuote": "The Venice/Barry apartments offer a spacious and comfortable living environment. The 140-unit building is comprised of unfurnished studio, one-bedroom and two-bedroom apartments. [...] Sauna [...] Swimming pool [...] Shuttle bus service to campus during the academic year (weekdays, 7:00 a.m. - 10:00 p.m.)",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "the-boulevard-bought-2020-ucla-health",
+  "placeName": "The Boulevard",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.042284,
+   "lon": -118.458388,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "the-boulevard",
+   "zone": "ucla"
+  },
+  "title": "Bought with UCLA Health in 2020",
+  "text": "UCLA Housing, in a joint venture with UCLA Health, purchased The Boulevard in 2020. The 5-building complex on Santa Monica Boulevard in West Los Angeles has ground floor retail in its larger buildings, and housing offers are prioritized to DGSOM house staff, then medical students.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/boulevard-apartments",
+  "sourceQuote": "UCLA Housing, in a joint venture with UCLA Health, purchased The Boulevard in 2020. The 5-building apartment complex is located on Santa Monica Boulevard in West Los Angeles. The complex features a contemporary modern style with ground floor retail in the larger buildings. Housing offers will be prioritized to DGSOM house staff then medical students, followed by all other graduate students.",
+  "category": "history",
+  "legend": false
+ },
+ {
+  "id": "the-boulevard-lofts-pool-deck",
+  "placeName": "The Boulevard",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.042284,
+   "lon": -118.458388,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "the-boulevard",
+   "zone": "ucla"
+  },
+  "title": "Lofts, tall ceilings and a pool deck",
+  "text": "The Boulevard’s listed features include a centrally located outdoor jacuzzi and pool deck, bi-level Studio Lofts and One-Bedroom Lofts, and 8’-20’ ceilings with dual-paned windows.",
+  "sourceUrl": "https://housing.ucla.edu/student-housing/graduate-students-and-students-with-families/boulevard-apartments",
+  "sourceQuote": "Centrally located outdoor jacuzzi and pool deck [...] Bi-level floor plans include Studio Lofts (approx 600-900 sq ft), and One-Bedroom Lofts (approx 800-1,200 sq ft) [...] 8'-20’ ceilings with dual-paned windows",
+  "category": "architecture",
+  "legend": false
+ },
+ {
+  "id": "canfield-62-units-hollywood-sign",
+  "placeName": "Canfield Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.03107,
+   "lon": -118.395143,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "canfield-apartments",
+   "zone": "ucla"
+  },
+  "title": "Rooftop views of the Hollywood sign",
+  "text": "UCLA announced on October 1, 2024 that it had acquired the newly built 62-unit Canfield Apartments at 3301 South Canfield Ave., adding 142 beds. Two rooftop sundecks feature barbecues and views of West Los Angeles, Century City and the Hollywood sign.",
+  "sourceUrl": "https://newsroom.ucla.edu/releases/new-ucla-graduate-housing-in-west-los-angeles",
+  "sourceQuote": "October 1, 2024 [...] In a strategic move to address the needs of graduate students, UCLA has acquired a newly built 62-unit apartment building in West Los Angeles, adding 142 beds to its inventory. The Canfield Apartments, at 3301 South Canfield Ave., are located in the Cheviot Hills neighborhood, surrounded by Westwood, Beverly Hills, Century City and Culver City. [...] The property’s community amenities include an indoor-outdoor fitness center, a coworking lounge, an Amazon locker, a conference room and two expansive rooftop sundecks featuring barbecues and views of West Los Angeles, Century City and the Hollywood sign.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "canfield-deed-restricted-affordable-units",
+  "placeName": "Canfield Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.03107,
+   "lon": -118.395143,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "canfield-apartments",
+   "zone": "ucla"
+  },
+  "title": "Five extra-affordable apartments",
+  "text": "As part of the development agreement, five of the Canfield apartments are designated as deed-restricted affordable housing units, which UCLA said allows even deeper rent cuts for roughly a dozen student residents.",
+  "sourceUrl": "https://newsroom.ucla.edu/releases/new-ucla-graduate-housing-in-west-los-angeles",
+  "sourceQuote": "As part of the development agreement, five of the apartments are designated as deed-restricted affordable housing units. This mechanism ensures that these units remain affordable for lower-income residents over the long term, with prices significantly below-market rates. [...] Rent for student housing at UCLA is already below that of privately owned housing in the area, and this affordable housing designation allows for even deeper rent cuts for roughly a dozen student residents.",
+  "category": "housing",
+  "legend": false
+ },
+ {
+  "id": "venice-berryman-six-bedroom-coliving",
+  "placeName": "Venice & Berryman Apartments",
+  "placeKind": "dorm",
+  "placeHint": {
+   "lat": 34.003212,
+   "lon": -118.435088,
+   "osmName": null,
+   "registrarCode": null,
+   "classroomId": null,
+   "dormId": "venice-berryman-apartments",
+   "zone": "ucla"
+  },
+  "title": "Six bedrooms is the norm here",
+  "text": "UCLA Housing acquired three properties in West LA that form the Venice & Berryman Apartments for single graduate students. The buildings mix 6, 5, and 3-bedroom units, each resident has their own room, and the most common unit type is a 6 bedroom/6 person.",
+  "sourceUrl": "https://housing.ucla.edu/venice-berryman-apartments",
+  "sourceQuote": "Venice & Berryman Apartments | Housing [...] UCLA Housing is pleased to announce the acquisition of three new properties in West LA. We are excited to offer these modern, well designed new options to single graduate students. [...] The buildings feature a mix of 6, 5, and 3-bedroom units, each resident will have their own room, and the majority will have their own bathroom or share with only one other resident. [...] The most common unit type is a 6 bedroom/6 person.",
+  "category": "housing",
+  "legend": false
+ }
+]

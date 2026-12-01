@@ -1,0 +1,1146 @@
+{
+ "about": "Snapshot of the building passages (origin/feature/world-details client/public/world/passages.json, generatedAt 2026-12-01T06:52:25.564Z) that cross buildings modelled on feature/blender-landmarks-4. Read by modernkit.passages() only when client/public/world/passages.json is absent.",
+ "passages": [
+  {
+   "id": "way/225327831",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/225327831"
+   ],
+   "highway": "service",
+   "buildingIds": [
+    "way/422876543"
+   ],
+   "line": [
+    [
+     -76.4,
+     730.8
+    ],
+    [
+     -29.3,
+     730.6
+    ]
+   ],
+   "width": 4.5,
+   "widthSource": "default",
+   "clearance": 4.6,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -76.4,
+      730.8
+     ],
+     "out": [
+      -1,
+      0.005
+     ],
+     "buildingId": "way/422876543"
+    },
+    {
+     "pos": [
+      -29.3,
+      730.6
+     ],
+     "out": [
+      1,
+      -0.005
+     ],
+     "buildingId": "way/422876543"
+    }
+   ],
+   "modelled": [
+    "way/422876543"
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/229938449",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/229938449"
+   ],
+   "name": "Tiverton Drive",
+   "highway": "service",
+   "buildingIds": [
+    "way/230758455"
+   ],
+   "line": [
+    [
+     204.8,
+     498
+    ],
+    [
+     204.7,
+     509
+    ],
+    [
+     204.5,
+     518.4
+    ]
+   ],
+   "width": 6.6,
+   "widthSource": "lanes",
+   "clearance": 4.5,
+   "clearanceSource": "osm",
+   "mouths": [
+    {
+     "pos": [
+      204.8,
+      498.3
+     ],
+     "out": [
+      0.008,
+      -1
+     ],
+     "buildingId": "way/230758455"
+    },
+    {
+     "pos": [
+      204.5,
+      518.4
+     ],
+     "out": [
+      -0.025,
+      1
+     ],
+     "buildingId": "way/230758455"
+    }
+   ],
+   "modelled": [
+    "way/230758455"
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/957223662",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/957223662"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/184444681"
+   ],
+   "line": [
+    [
+     -59.1,
+     197.6
+    ],
+    [
+     -54.5,
+     165.3
+    ],
+    [
+     -54,
+     163
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -59.1,
+      197.6
+     ],
+     "out": [
+      -0.141,
+      0.99
+     ],
+     "buildingId": "way/184444681"
+    },
+    {
+     "pos": [
+      -54,
+      163
+     ],
+     "out": [
+      0.191,
+      -0.982
+     ],
+     "buildingId": "way/184444681"
+    }
+   ],
+   "source": "OSM covered=colonnade inside the building outline"
+  },
+  {
+   "id": "way/957223665",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/957223665"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/184444681"
+   ],
+   "line": [
+    [
+     -52.3,
+     158.4
+    ],
+    [
+     -53.4,
+     136.7
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -52.3,
+      158.1
+     ],
+     "out": [
+      0.05,
+      0.9990000000000001
+     ],
+     "buildingId": "way/184444681"
+    },
+    {
+     "pos": [
+      -53.4,
+      136.9
+     ],
+     "out": [
+      -0.05,
+      -0.9990000000000001
+     ],
+     "buildingId": "way/184444681"
+    }
+   ],
+   "source": "OSM covered=colonnade inside the building outline"
+  },
+  {
+   "id": "way/957384085",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/957384085"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/230758455"
+   ],
+   "line": [
+    [
+     198.1,
+     518.4
+    ],
+    [
+     198.2,
+     498.1
+    ]
+   ],
+   "width": 2.6,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      198.1,
+      518.4
+     ],
+     "out": [
+      -0.001,
+      1
+     ],
+     "buildingId": "way/230758455"
+    },
+    {
+     "pos": [
+      198.2,
+      498.4
+     ],
+     "out": [
+      0.001,
+      -1
+     ],
+     "buildingId": "way/230758455"
+    }
+   ],
+   "modelled": [
+    "way/230758455"
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/957384086",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/957384086"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/230758455"
+   ],
+   "line": [
+    [
+     211,
+     518.3
+    ],
+    [
+     210.7,
+     498
+    ]
+   ],
+   "width": 2.6,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      211,
+      518.3
+     ],
+     "out": [
+      0.013000000000000001,
+      1
+     ],
+     "buildingId": "way/230758455"
+    },
+    {
+     "pos": [
+      210.7,
+      498.2
+     ],
+     "out": [
+      -0.013000000000000001,
+      -1
+     ],
+     "buildingId": "way/230758455"
+    }
+   ],
+   "modelled": [
+    "way/230758455"
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/958331349",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/958331349"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876601"
+   ],
+   "line": [
+    [
+     86.8,
+     377.4
+    ],
+    [
+     81.5,
+     381.6
+    ],
+    [
+     71.8,
+     389.5
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      86.8,
+      377.4
+     ],
+     "out": [
+      0.7829999999999999,
+      -0.623
+     ],
+     "buildingId": "way/422876601"
+    },
+    {
+     "pos": [
+      71.8,
+      389.5
+     ],
+     "out": [
+      -0.778,
+      0.628
+     ],
+     "buildingId": "way/422876601"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/964052509",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/964052509"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/184444681"
+   ],
+   "line": [
+    [
+     -43.6,
+     159.3
+    ],
+    [
+     -42.1,
+     159.2
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -43.4,
+      159.3
+     ],
+     "out": [
+      -0.9990000000000001,
+      0.052000000000000005
+     ],
+     "buildingId": "way/184444681"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1013203447",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1013203447"
+   ],
+   "highway": "steps",
+   "buildingIds": [
+    "way/422876569"
+   ],
+   "line": [
+    [
+     -58.2,
+     430
+    ],
+    [
+     -75.3,
+     430.4
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -58.4,
+      430
+     ],
+     "out": [
+      1,
+      -0.023
+     ],
+     "buildingId": "way/422876569"
+    },
+    {
+     "pos": [
+      -75.1,
+      430.3
+     ],
+     "out": [
+      -1,
+      0.023
+     ],
+     "buildingId": "way/422876569"
+    }
+   ],
+   "modelled": [
+    "way/422876569"
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1013203452",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1013203452"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876593"
+   ],
+   "line": [
+    [
+     -26,
+     404.7
+    ],
+    [
+     -24.7,
+     406.4
+    ],
+    [
+     -24,
+     428.7
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -25.9,
+      404.8
+     ],
+     "out": [
+      -0.594,
+      -0.805
+     ],
+     "buildingId": "way/422876593"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1013203453",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1013203453"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876593"
+   ],
+   "line": [
+    [
+     -25,
+     428.7
+    ],
+    [
+     -24,
+     428.7
+    ],
+    [
+     5.4,
+     428
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -25,
+      428.7
+     ],
+     "out": [
+      -1,
+      0.024
+     ],
+     "buildingId": "way/422876593"
+    },
+    {
+     "pos": [
+      5.1,
+      428
+     ],
+     "out": [
+      1,
+      -0.024
+     ],
+     "buildingId": "way/422876593"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1013203459",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1013203459"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876601"
+   ],
+   "line": [
+    [
+     31.1,
+     368.3
+    ],
+    [
+     31.2,
+     430.4
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      31.1,
+      368.3
+     ],
+     "out": [
+      -0.002,
+      -1
+     ],
+     "buildingId": "way/422876601"
+    },
+    {
+     "pos": [
+      31.2,
+      430.1
+     ],
+     "out": [
+      0.002,
+      1
+     ],
+     "buildingId": "way/422876601"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1013203466",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1013203466"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876610"
+   ],
+   "line": [
+    [
+     187.8,
+     394.1
+    ],
+    [
+     191.1,
+     394
+    ],
+    [
+     192.5,
+     394
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      188.1,
+      394.1
+     ],
+     "out": [
+      -1,
+      0.017
+     ],
+     "buildingId": "way/422876610"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1013203467",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1013203467"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876610"
+   ],
+   "line": [
+    [
+     191.2,
+     397.8
+    ],
+    [
+     191.1,
+     394
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1020359948",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1020359948"
+   ],
+   "highway": "steps",
+   "buildingIds": [
+    "way/422260003"
+   ],
+   "line": [
+    [
+     5.8,
+     277.8
+    ],
+    [
+     5.9,
+     281.9
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      5.9,
+      281.7
+     ],
+     "out": [
+      0.016,
+      1
+     ],
+     "buildingId": "way/422260003"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1020359950",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1020359950"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422260003"
+   ],
+   "line": [
+    [
+     3.4,
+     277.8
+    ],
+    [
+     5.8,
+     277.8
+    ],
+    [
+     5.8,
+     275.5
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      3.4,
+      277.8
+     ],
+     "out": [
+      -1,
+      0
+     ],
+     "buildingId": "way/422260003"
+    }
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1020638760",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/1020638760"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876601"
+   ],
+   "line": [
+    [
+     81.3,
+     369.4
+    ],
+    [
+     81.5,
+     381.6
+    ]
+   ],
+   "width": 2.6,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      81.3,
+      369.4
+     ],
+     "out": [
+      -0.019,
+      -1
+     ],
+     "buildingId": "way/422876601"
+    }
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/1025625370",
+   "zone": "ucla",
+   "kind": "arcade",
+   "osmIds": [
+    "way/1025625370"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876579"
+   ],
+   "line": [
+    [
+     28.8,
+     619.8
+    ],
+    [
+     28.9,
+     653.5
+    ],
+    [
+     31,
+     653.5
+    ]
+   ],
+   "width": 3,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      28.8,
+      620
+     ],
+     "out": [
+      -0.004,
+      -1
+     ],
+     "buildingId": "way/422876579"
+    },
+    {
+     "pos": [
+      30.8,
+      653.5
+     ],
+     "out": [
+      1,
+      0
+     ],
+     "buildingId": "way/422876579"
+    }
+   ],
+   "modelled": [
+    "way/422876579"
+   ],
+   "source": "OSM covered=yes inside the building outline"
+  },
+  {
+   "id": "way/1025625394",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/1025625394"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/964822668"
+   ],
+   "line": [
+    [
+     191.8,
+     521.7
+    ],
+    [
+     179.7,
+     521.8
+    ],
+    [
+     167.9,
+     521.9
+    ]
+   ],
+   "width": 2.6,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      191.8,
+      521.7
+     ],
+     "out": [
+      1,
+      -0.006999999999999999
+     ],
+     "buildingId": "way/964822668"
+    },
+    {
+     "pos": [
+      167.9,
+      521.9
+     ],
+     "out": [
+      -1,
+      0.006999999999999999
+     ],
+     "buildingId": "way/964822668"
+    }
+   ],
+   "modelled": [
+    "way/964822668"
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/1025625397",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/1025625397"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/964822668"
+   ],
+   "line": [
+    [
+     179.7,
+     518.6
+    ],
+    [
+     179.7,
+     521.8
+    ],
+    [
+     179.7,
+     524.9
+    ]
+   ],
+   "width": 2.6,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      179.7,
+      518.8
+     ],
+     "out": [
+      0,
+      -1
+     ],
+     "buildingId": "way/964822668"
+    }
+   ],
+   "modelled": [
+    "way/964822668"
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/1025625407",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/1025625407"
+   ],
+   "highway": "service",
+   "buildingIds": [
+    "way/179088301"
+   ],
+   "line": [
+    [
+     -14,
+     498.2
+    ],
+    [
+     -14.1,
+     513.4
+    ]
+   ],
+   "width": 4.5,
+   "widthSource": "default",
+   "clearance": 4.6,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -14,
+      498.4
+     ],
+     "out": [
+      0.008,
+      -1
+     ],
+     "buildingId": "way/179088301"
+    },
+    {
+     "pos": [
+      -14.1,
+      513.2
+     ],
+     "out": [
+      -0.008,
+      1
+     ],
+     "buildingId": "way/179088301"
+    }
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/1065595804",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/1065595804"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "relation/6287582"
+   ],
+   "line": [
+    [
+     90.3,
+     278.9
+    ],
+    [
+     90.3,
+     259.3
+    ]
+   ],
+   "width": 2.6,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      90.3,
+      278.6
+     ],
+     "out": [
+      0,
+      1
+     ],
+     "buildingId": "relation/6287582"
+    },
+    {
+     "pos": [
+      90.3,
+      259.6
+     ],
+     "out": [
+      0,
+      -1
+     ],
+     "buildingId": "relation/6287582"
+    }
+   ],
+   "source": "OSM tunnel=building_passage"
+  },
+  {
+   "id": "way/1558725627",
+   "zone": "ucla",
+   "kind": "passage",
+   "osmIds": [
+    "way/1558725627"
+   ],
+   "highway": "footway",
+   "buildingIds": [
+    "way/422876543"
+   ],
+   "line": [
+    [
+     -29,
+     716.7
+    ],
+    [
+     -76.5,
+     716.7
+    ]
+   ],
+   "width": 2.6,
+   "widthSource": "default",
+   "clearance": 3.2,
+   "clearanceSource": "default",
+   "mouths": [
+    {
+     "pos": [
+      -29,
+      716.7
+     ],
+     "out": [
+      1,
+      -0.001
+     ],
+     "buildingId": "way/422876543"
+    },
+    {
+     "pos": [
+      -76.5,
+      716.7
+     ],
+     "out": [
+      -1,
+      0.001
+     ],
+     "buildingId": "way/422876543"
+    }
+   ],
+   "modelled": [
+    "way/422876543"
+   ],
+   "source": "OSM covered=building_passage"
+  }
+ ]
+}

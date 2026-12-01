@@ -11,6 +11,18 @@ import * as THREE from 'three';
 import { GROUND_ALBEDO_SCALE } from './sky.ts';
 import type { Terrain } from './terrain.ts';
 
+/**
+ * Ground cover: 'flat' (default) painted into the terrain (this file); 'clumps' the same plus 3D lawn
+ * clumps round the player (lawnClumps.ts); 'shells' grass.ts's stacked shells (~1.8x the frame time).
+ * Only words are read: a number in ?grass= is the "Lawn grass" density (perf/settings.ts), and a
+ * density of 0 turns every kind of ground cover off (ExteriorScene).
+ */
+export type GrassMode = 'flat' | 'clumps' | 'shells';
+export function grassMode(search: string = typeof location === 'undefined' ? '' : location.search): GrassMode {
+  const g = new URLSearchParams(search).get('grass');
+  return g === 'shells' || g === 'clumps' ? g : 'flat';
+}
+
 /** Planting surface index in <zone>.planting.webp (value / 40); also its layer in the detail array (0 = lawn). */
 export const PLANTING_INDEX: Record<string, number> = { mulch: 1, soil: 2, litter: 3, ivy: 4, iceplant: 5 };
 const LAYERS = 6, PX = 1024;

@@ -1,0 +1,130 @@
+{
+  "slug": "drake_stadium",
+  "name": "Drake Stadium",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)",
+      "title": "Drake Stadium (UCLA) - Wikipedia"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG",
+      "title": "Drake Stadium 2008.JPG (view from the north)"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Uclastadium.jpg",
+      "title": "Uclastadium.jpg (view from the west grandstand, 2007)"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/665447306",
+      "title": "OSM way/665447306 Drake Stadium (via client/public/world/ucla.json)"
+    },
+    {
+      "url": "https://www.openstreetmap.org/relation/7672317",
+      "title": "OSM relation/7672317 Betsy & Rafer Johnson Track"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/232480963",
+      "title": "OSM way/232480963 Marshall Field"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "11,700-capacity stadium on the UCLA campus, built in 1969, home of UCLA men's and women's track and field.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)"
+    },
+    {
+      "claim": "Named for Elvin C. 'Ducky' Drake; home of UCLA soccer until 2017 (Wallis Annenberg Stadium).",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)"
+    },
+    {
+      "claim": "Scaled back in 1966 from a proposed 44,000-seat multi-purpose football stadium.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)"
+    },
+    {
+      "claim": "The track is named for Rafer Johnson and his wife (Betsy & Rafer Johnson Track); the field is named for Frank Marshall (Marshall Field).",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)"
+    },
+    {
+      "claim": "Shot put world records were set here (Randy Barnes 1990, Ryan Crouser 2023) - throwing circles and a discus/hammer cage are part of the venue.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Drake_Stadium_(UCLA)"
+    },
+    {
+      "claim": "The single large west grandstand is open concrete terracing with light bench rows and vertical aisles, a front walkway and low wall, and a top walkway backed by trees on the hillside.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG"
+    },
+    {
+      "claim": "Low aluminium bleachers in several sections line the east (back) straight, with the Intramural Field beyond a fence.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Uclastadium.jpg"
+    },
+    {
+      "claim": "The D-zones inside both curves and an apron beyond the north curve are red track surface (field events: shot circles, discus/hammer cage, pole vault).",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG"
+    },
+    {
+      "claim": "Tall light poles with rectangular lamp banks stand along the east side and at the south end; a small blue-framed scoreboard stands at the south end.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG"
+    },
+    {
+      "claim": "The front of the west stand is a row of solid board-formed concrete parapet blocks (~1.3 m) on a light walkway, with gaps where the aisles come down; no steel railing.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Uclastadium.jpg"
+    },
+    {
+      "claim": "The top row is closed by light concrete panels with dark piers at the aisle heads; behind the concourse runs a dark fence band, then trees on the hillside. No press box stands on the concourse in the 2008 view, which shows the full length of the stand top.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG"
+    },
+    {
+      "claim": "Bench planks read tan/khaki against light grey concrete; the aisle steps are plain concrete.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Drake_Stadium_2008.JPG"
+    },
+    {
+      "claim": "USGS lidar (client/public/world/ucla.terrain.bin) is 6-14 m above the track just outside both OSM end edges of the stand: the hillside wraps round the stand ends.",
+      "sourceUrl": "https://www.openstreetmap.org/way/665447306"
+    }
+  ],
+  "dimensions": {
+    "footprint_bbox_m": "153.3 x 222.2 (OSM way/665447306), OSM height 22 m",
+    "track": "9 lanes x 1.22 m; OSM curve arcs fit outer radius ~51.4 m, centres 71.4 m apart (broad-curve 400 m track, inner radius ~40.4 m); home (west) straight extended as a chute from y 8.9 to 199.4 (Blender XY)",
+    "pitch": "62.7 x 106.5 m (OSM Marshall Field)",
+    "grandstand": "34 rows (estimated from photo + capacity: ~165-173 m rows x 34 rows x 0.5 m/seat ~ 11,500), tread 0.85 m, riser 0.42 m, top concourse ~14.8 m above the track; USGS lidar in client/public/world/ucla.terrain.bin puts the ground just west of the footprint ~14.5 m above the track, i.e. the stand is built into the hillside",
+    "east_bleachers": "8 rows, ~2.8 m high, four sections (estimated from Uclastadium.jpg)",
+    "light_poles": "~27 m (estimated)",
+    "scoreboard": "~10 m wide (estimated from Drake_Stadium_2008.JPG)"
+  },
+  "materials_colours": {
+    "track": "brick-red polyurethane, lighter pinkish-red aprons, white lane lines",
+    "field": "natural grass with mowing stripes",
+    "grandstand": "light grey board-formed concrete terracing, light grey/tan bench planks, dark steel rails",
+    "bleachers": "bare aluminium",
+    "scoreboard": "dark face in a UCLA-blue frame",
+    "fences": "black steel / chain-link"
+  },
+  "definingFeatures": [
+    "nine-lane red track around a natural-grass soccer field, oriented north-south",
+    "one large open concrete grandstand on the west side, built into the hill, top walkway at hill level",
+    "low aluminium bleachers along the east straight",
+    "red D-zones with field-event areas, discus/hammer cage at the north end",
+    "tall light poles on the east side and ends, small scoreboard at the south end",
+    "segmented concrete parapet blocks along the stand front; panels and dark piers along the top row",
+    "stand ends banked into the hillside"
+  ],
+  "photoRefs": [
+    {
+      "file": "data/raw/arch/drake_stadium/drake2008.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Fuzzy901 (Wikimedia Commons)",
+      "whatItShows": "View from the north end: west grandstand (right), north D-zone with throwing cage, north apron with shot circles, east side light poles, scoreboard at the far south end"
+    },
+    {
+      "file": "data/raw/arch/drake_stadium/uclastadium.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Nikhil Kulkarni (user:Nikkul)",
+      "whatItShows": "View from the west grandstand looking east/south-east: bench rows, south curve and D-zone, east aluminium bleachers, light poles, Intramural Field and Royce Hall beyond"
+    }
+  ],
+  "notFound": [
+    "entry gates: no reference photo; modelled as brick gate piers at the OSM entrance (south-east) and at the north end",
+    "Federica Botter competing for UCLA.jpg (2024) could not be downloaded (Wikimedia rate limit)",
+    "press box: none visible in the 2008 photo; the earlier guessed two-level box was removed (Dec 2026 review). If one was added after 2008, no reachable photo shows it.",
+    "Further Commons/Wikipedia photos could not be fetched during the Dec 2026 review (HTTP 429 rate limit on all Wikimedia APIs)."
+  ]
+}

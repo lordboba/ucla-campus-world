@@ -1,0 +1,74 @@
+{
+  "id": "de-neve-holly",
+  "name": "De Neve Plaza - Holly",
+  "hallType": "deluxe-hall",
+  "complex": "De Neve Plaza",
+  "roomTypes": [
+    "deluxe-double",
+    "deluxe-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "De Neve front desk",
+    "deskLocation": "De Neve Commons (lobby)",
+    "note": "De Neve front desk (De Neve Commons)",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [
+    "Transfer Experience"
+  ],
+  "reslifeCommunity": {
+    "community": "de-neve-towers",
+    "page": "https://reslife.ucla.edu/on-campus/de-neve-towers",
+    "estimate": true
+  },
+  "yearOpened": 2012,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 10,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "345 De Neve Drive; part of De Neve Plaza (\"Holly Ridge\")",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Holly Ridge and Gardenia Way opened February 2012.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Transfer Experience LLC is in De Neve Holly; demand exceeds space.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "De Neve Towers ResLife page header photo is the Holly building.",
+      "source": "https://reslife.ucla.edu/on-campus/de-neve-towers",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floors",
+    "floor plan"
+  ]
+}

@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { grassMode, nextPixelRatio, readQualityOptions } from '../src/core/quality.ts';
 import { INTERP_DELAY_MS, SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
 import { sameStorey, sharesSpace } from '../src/net/remotePlayers.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
@@ -31,6 +30,17 @@ describe('SnapshotBuffer', () => {
     b.sample(50, out);
     expect(Math.abs(Math.abs(out.yaw) - Math.PI)).toBeLessThan(0.05);
   });
+  it('a burst of two snapshots 1 ms apart (stalled frame) does not turn the last step of a stop into a long overshoot', () => {
+    const b = new SnapshotBuffer(), out: Sample = { x: 0, y: 0, z: 0, yaw: 0, speed: 0 };
+    b.push(1000, 0, 0, 0, 0); b.push(1100, 0.5, 0, 0, 0);
+    b.push(1300, 1.0, 0, 0, 0); b.push(1301, 1.21, 0, 0, 0); // processed back to back
+    b.sample(5000, out);                                      // long after: held
+    expect(out.x).toBeGreaterThanOrEqual(1.21);
+    expect(out.x).toBeLessThan(1.21 + 0.6);                   // was 1.21 + 0.21 * 125 = 27.5 m
+    b.sample(1300.5, out);
+    expect(out.speed).toBeLessThan(10);
+  });
+
   it('extrapolates briefly then holds', () => {
     const b = new SnapshotBuffer();
     b.push(0, 0, 0, 0, 0); b.push(100, 1, 0, 0, 0);
@@ -103,26 +113,28 @@ describe('map projection', () => {
   });
 });
 
-describe('adaptive resolution', () => {
-  it('drops when slow, recovers only after a good streak, and stays within limits', () => {
-    expect(nextPixelRatio(1, 20, 0.5, 2, 0)).toBeCloseTo(0.85);
-    expect(nextPixelRatio(1, 5, 0.5, 2, 0)).toBeCloseTo(0.7);
-    expect(nextPixelRatio(0.55, 5, 0.5, 2, 0)).toBe(0.5);
-    expect(nextPixelRatio(1, 60, 0.5, 2, 1)).toBe(1);
-    expect(nextPixelRatio(1, 60, 0.5, 2, 3)).toBeCloseTo(1.15);
-    expect(nextPixelRatio(1.9, 60, 0.5, 2, 3)).toBe(2);
-    expect(nextPixelRatio(1, 45, 0.5, 2, 9)).toBe(1);
+import { presetSettings, resolveQuality } from '../src/perf/settings.ts';
+
+// core/quality.ts (AdaptiveResolution) was replaced by perf/ (QualitySettings + dynamic resolution, tested in
+// tests/perf); what must keep working is the legacy URL contract the e2e scripts rely on.
+describe('legacy quality URL options (?aa, ?res) through perf/settings', () => {
+  it('?aa=0 turns MSAA off and ?res=<n> pins the pixel ratio on every preset', () => {
+    for (const q of ['phone', 'laptop', 'desktop'] as const) {
+      const s = resolveQuality({ search: `?q=${q}&aa=0&res=0.5`, storage: null }).settings;
+      expect(s.preset).toBe(q);
+      expect(s.msaa).toBe(0);
+      expect([s.pixelRatioMin, s.pixelRatioMax, s.dynamicResolution]).toEqual([0.5, 0.5, false]);
+    }
+    const plain = resolveQuality({ search: '?q=desktop', storage: null }).settings;
+    expect(plain).toEqual(presetSettings('desktop'));
+    expect(resolveQuality({ search: '?q=laptop&res=abc', storage: null }).settings.dynamicResolution).toBe(true);
+    // ?shadows=0 (added with the sun shadows of the lit exterior) switches them off on every preset
+    for (const q of ['phone', 'laptop', 'desktop'] as const) expect(resolveQuality({ search: `?q=${q}&shadows=0`, storage: null }).settings.shadows).toBe(0);
   });
-  it('parses URL options', () => {
-    expect(readQualityOptions('')).toEqual({ antialias: true, fixedRatio: null, shadows: true });
-    expect(readQualityOptions('?aa=0&res=0.5')).toEqual({ antialias: false, fixedRatio: 0.5, shadows: true })
-    expect(readQualityOptions('?shadows=0').shadows).toBe(false);
-    expect(readQualityOptions('?res=abc').fixedRatio).toBeNull();
-    expect(grassMode('')).toBe('flat');
-    expect(grassMode('?grass=flat')).toBe('flat');
-    expect(grassMode('?prof&grass=shells')).toBe('shells');
-    expect(grassMode('?grass=clumps')).toBe('clumps');
-    expect(grassMode('?grass=nope')).toBe('flat');
+  it('a software renderer starts on the phone preset; ?q= wins over the heuristic', () => {
+    const caps = { rendererString: 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)))', maxTextureSize: 8192, isWebGL2: true };
+    expect(resolveQuality({ search: '', storage: null, nav: { hardwareConcurrency: 16 }, caps }).preset).toBe('phone');
+    expect(resolveQuality({ search: '?q=laptop', storage: null, nav: { hardwareConcurrency: 16 }, caps }).preset).toBe('laptop');
   });
 });
 

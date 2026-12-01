@@ -7,7 +7,7 @@ import { after, before, test } from 'node:test';
 import { WebSocket } from 'ws';
 import type { C2S, S2C } from '../../shared/types.ts';
 import { ClassroomStore } from '../src/classrooms.ts';
-import { startServer, type GameServer } from '../src/server.ts';
+import { clientAddress, originAllowed, startServer, type GameServer } from '../src/server.ts';
 import { resolveSafe } from '../src/static.ts';
 
 const tmp = mkdtempSync(path.join(tmpdir(), 'campus-server-'));
@@ -135,10 +135,8 @@ test('two real clients: join / state / snap / claim / leave', async () => {
   const wa = await a.next('welcome');
   assert.equal(wa.players.length, 1);
   assert.deepEqual([wa.players[0]!.name, wa.players[0]!.color], ['Alice', '#2774ae']);
-  assert.equal(wa.game.targetClassroomId, 'T-100');
-  assert.equal(wa.game.round, 1);
+  assert.deepEqual(wa.game, { round: 0, targetClassroomId: null, endsAt: 0, scores: {} }); // Class Rush is opt-in
   assert.ok(Math.abs(wa.serverTime - Date.now()) < 2000);
-  assert.ok(wa.game.endsAt > Date.now() + 170_000);
 
   const b = await new Client().open();
   b.send({ t: 'join', name: 'Bob', color: 'not-a-colour' });
@@ -183,31 +181,39 @@ test('two real clients: join / state / snap / claim / leave', async () => {
   const pong = await a.next('pong');
   assert.equal(pong.ts, 1234);
 
-  // claim: rejected until the server has seen Bob inside the target room
+  // Class Rush: opt in (both), then a claim is rejected until the server has seen Bob inside the target room
+  b.send({ t: 'claim', classroomId: 'T-100' });
+  assert.match((await b.next('error')).message, /opt in/);
+  a.send({ t: 'rush:opt', in: true });
+  const r0 = await a.next('rush:state', (m) => m.event === 'round-start');
+  assert.equal(r0.game!.targetClassroomId, 'T-100');
+  assert.ok(r0.game!.endsAt > Date.now() + 170_000);
+  b.send({ t: 'rush:opt', in: true });
+  await b.next('rush:state', (m) => m.players === 2);
   b.send({ t: 'claim', classroomId: 'T-100' });
   assert.match((await b.next('error')).message, /claim rejected/);
   b.send({ t: 'state', zone: 'ucla', interior: 'way/1', room: 'T-100', p: [5, 4, 5], yaw: 0, anim: 'idle' });
   b.send({ t: 'claim', classroomId: 'T-100' });
-  const won = await a.next('game', (m) => m.event === 'round-won');
-  assert.deepEqual(won.game.scores, { [wa.id]: 0, [wb.id]: 100 });
-  assert.equal(won.game.lastWinner, wb.id);
+  const won = await a.next('rush:state', (m) => m.event === 'round-won');
+  assert.deepEqual(won.game!.scores, { [wa.id]: 0, [wb.id]: 100 });
+  assert.equal(won.game!.lastWinner, wb.id);
   // Alice arrives during the intermission: +25
   a.send({ t: 'state', zone: 'ucla', interior: 'way/1', room: 'T-100', p: [6, 4, 5], yaw: 0, anim: 'idle' });
   a.send({ t: 'claim', classroomId: 'T-100' });
-  const late = await b.next('game', (m) => m.game.scores[wa.id] === 25);
+  const late = await b.next('rush:state', (m) => m.game!.scores[wa.id] === 25);
   assert.equal(late.event, undefined);
   // intermission (150 ms here) ends -> round 2
-  const start = await a.next('game', (m) => m.event === 'round-start');
-  assert.equal(start.game.round, 2);
-  assert.deepEqual(start.game.scores, { [wa.id]: 25, [wb.id]: 100 });
+  const start = await a.next('rush:state', (m) => m.event === 'round-start');
+  assert.equal(start.game!.round, 2);
+  assert.deepEqual(start.game!.scores, { [wa.id]: 25, [wb.id]: 100 });
 
   // leave
   const gone = b.closed();
   b.ws.close();
   await gone;
   assert.deepEqual(await a.next('left'), { t: 'left', id: wb.id });
-  const g = await a.next('game', (m) => !(wb.id in m.game.scores));
-  assert.deepEqual(g.game.scores, { [wa.id]: 25 });
+  const g = await a.next('rush:state', (m) => !(wb.id in m.game!.scores));
+  assert.deepEqual(g.game!.scores, { [wa.id]: 25 });
   a.ws.close();
   await a.closed();
   await new Promise((r) => setTimeout(r, 50));
@@ -224,6 +230,17 @@ test('oversized frames (> 4 KB) close the socket with 1009; server keeps running
   assert.equal(await closed, 1009);
   await new Promise((r) => setTimeout(r, 30));
   assert.deepEqual(JSON.parse((await get('/healthz')).body.toString()), { ok: true, players: 0 });
+  // the one exception: a minigame submission carries a ghost and may be larger; it is answered, not closed.
+  // Any other mini:* frame of that size is closed like everything else.
+  const m = await new Client().open();
+  m.send({ t: 'join', name: 'Ghost', color: '' });
+  await m.next('welcome');
+  m.send({ t: 'mini:submit', boardId: 'tunnel-dash:dash-normal-1', score: 60_000, ghost: 'A'.repeat(6000) });
+  const reply = await m.next('mini:submitted' as never) as unknown as { accepted: boolean };
+  assert.equal(reply.accepted, false);
+  const closedTop = m.closed();
+  m.ws.send(JSON.stringify({ t: 'mini:top', boardId: 'free-throw', pad: 'x'.repeat(6000) }));
+  assert.equal(await closedTop, 1009);
 });
 
 test('heartbeat drops sockets that stop answering pings', async () => {
@@ -302,4 +319,79 @@ test('per-address connection limit answers 429', async () => {
     await new Promise((res, rej) => { again.on('open', res); again.on('error', rej); });
     again.close(); b.close();
   } finally { await s2.close(); }
+});
+
+// ---- weather wiring (server.ts): S2CWeather on join and on change; the suite never touches the network ----
+test('weather: fallback report on join (live fetching is off by default), broadcast when a refresh changes it', async () => {
+  const c = await new Client().open();
+  c.send({ t: 'join', name: 'Wx', color: '#123456' });
+  await c.next('welcome');
+  const first = await c.next('weather');
+  assert.deepEqual(first.weather.map((w) => w.zone), ['ucla', 'rosebowl', 'jrs']);
+  assert.ok(first.weather.every((w) => w.source === 'fallback' && w.condition === 'clear'));
+  await srv.weather.refresh(true); // fetching disabled -> still fallback -> nothing new is broadcast
+  assert.ok(first.weather.every((w) => w.source === 'fallback'));
+  c.ws.close();
+
+  // a server with an injected (fake) api.weather.gov: the joined player is told when the first refresh lands
+  const fake = (async (url: string) => {
+    const json = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
+    if (/\/points\//.test(url)) return json({ properties: { observationStations: 'https://api.weather.gov/gridpoints/X/1,1/stations', forecastHourly: null } });
+    if (/\/stations$/.test(url)) return json({ features: [{ properties: { stationIdentifier: 'KTST' } }] });
+    if (/observations\/latest$/.test(url)) return json({ properties: { timestamp: new Date().toISOString(), textDescription: 'Light Rain', temperature: { unitCode: 'wmoUnit:degC', value: 12 }, cloudLayers: [{ amount: 'OVC' }], precipitationLastHour: { unitCode: 'wmoUnit:mm', value: 2 } } });
+    return { ok: false, status: 404, json: async () => ({}) };
+  }) as import('../src/weather/index.ts').FetchLike;
+  const s2 = await startServer({ port: 0, host: '127.0.0.1', classrooms: () => [{ id: 'T-100' }], weather: { fetchImpl: fake, zones: [{ zone: 'ucla', lat: 34.07, lon: -118.44 }] } });
+  try {
+    const ws = new WebSocket(`ws://127.0.0.1:${s2.port}/ws`);
+    const got: S2C[] = [];
+    ws.on('message', (d) => got.push(JSON.parse(d.toString())));
+    await new Promise((r) => ws.once('open', r));
+    ws.send(JSON.stringify({ t: 'join', name: 'Rainy', color: '#abcdef' }));
+    const until = async (pred: () => boolean) => { const t0 = Date.now(); while (!pred() && Date.now() - t0 < 3000) await new Promise((r) => setTimeout(r, 10)); assert.ok(pred()); };
+    await until(() => got.some((m) => m.t === 'weather'));
+    await s2.weather.refresh(true);
+    await until(() => got.filter((m) => m.t === 'weather').length >= 2);
+    const last = got.filter((m) => m.t === 'weather').pop() as Extract<S2C, { t: 'weather' }>;
+    assert.equal(last.weather[0]!.source, 'nws');
+    assert.equal(last.weather[0]!.station, 'KTST');
+    assert.ok(last.weather[0]!.precipMmH > 0);
+    ws.close();
+  } finally { await s2.close(); }
+});
+
+
+test('ws origin check: same-origin, localhost and header-less clients connect; foreign sites get 403 unless allow-listed', async () => {
+  const attempt = (port: number, headers: Record<string, string>) => new Promise<string>((res) => {
+    const w = new WebSocket(`ws://127.0.0.1:${port}/ws`, { headers });
+    w.on('open', () => { w.close(); res('open'); });
+    w.on('error', (e) => res(String(e)));
+  });
+  assert.equal(await attempt(srv.port, {}), 'open');
+  assert.equal(await attempt(srv.port, { origin: `http://127.0.0.1:${srv.port}` }), 'open');
+  assert.equal(await attempt(srv.port, { origin: 'http://localhost:5173' }), 'open');
+  assert.match(await attempt(srv.port, { origin: 'https://evil.example' }), /403/);
+  assert.match(await attempt(srv.port, { origin: 'null' }), /403/);
+  const s2 = await startServer({ port: 0, host: '127.0.0.1', classrooms: () => [{ id: 'T-100' }], allowedOrigins: ['https://play.example.org'], trustProxy: 1, maxConnectionsPerIp: 1 });
+  try {
+    assert.equal(await attempt(s2.port, { origin: 'https://play.example.org' }), 'open');
+    assert.match(await attempt(s2.port, { origin: 'https://evil.example' }), /403/);
+    // behind a trusted proxy: X-Forwarded-Host counts as "same origin", and the per-IP cap follows X-Forwarded-For
+    assert.equal(await attempt(s2.port, { origin: 'https://campus.example', 'x-forwarded-host': 'campus.example' }), 'open');
+    const hold = (ip: string) => new Promise<WebSocket | string>((res) => { const w = new WebSocket(`ws://127.0.0.1:${s2.port}/ws`, { headers: { 'x-forwarded-for': `6.6.6.6, ${ip}` } }); w.on('open', () => res(w)); w.on('error', (e) => res(String(e))); });
+    const one = await hold('10.0.0.1');
+    assert.ok(typeof one !== 'string');
+    assert.match(String(await hold('10.0.0.1')), /429/);       // same client address: capped at 1
+    const other = await hold('10.0.0.2');                      // another client behind the same proxy is fine
+    assert.ok(typeof other !== 'string');
+    (one as WebSocket).close(); (other as WebSocket).close();
+  } finally { await s2.close(); }
+  assert.equal(originAllowed('https://a.example', 'a.example'), true);
+  assert.equal(originAllowed('https://a.example', 'b.example'), false);
+  assert.equal(originAllowed('https://a.example', 'b.example', ['*']), true);
+  assert.equal(originAllowed('ftp://a.example', 'a.example'), false);
+  assert.equal(clientAddress({ headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket: { remoteAddress: '9.9.9.9' } }, 0), '9.9.9.9');
+  assert.equal(clientAddress({ headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket: { remoteAddress: '9.9.9.9' } }, 1), '2.2.2.2');
+  assert.equal(clientAddress({ headers: { 'x-forwarded-for': '1.1.1.1, 2.2.2.2' }, socket: { remoteAddress: '9.9.9.9' } }, 2), '1.1.1.1');
+  assert.equal(clientAddress({ headers: {}, socket: { remoteAddress: '9.9.9.9' } }, 1), '9.9.9.9');
 });

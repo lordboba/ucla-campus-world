@@ -4,7 +4,7 @@ import type { XZ } from '../../shared/types.ts';
 import { Grid, areaKind, assembleRings, buildZone, validateZone, type ZoneConfig } from './osm-build.ts';
 import { parseOsmXml, tileBBox } from './osm-fetch.ts';
 import {
-  centroid, cleanRing, clipLineToRect, clipRingToRect, deriveHeight, ensureCCW, ensureCW, highwayWidth, isCCW,
+  centroid, cleanRing, clipLineToRect, clipRingToRect, deriveHeight, ensureCCW, ensureCW, highwayWidth, isCCW, levelsFromHeight,
   nearestOnRing, parseLength, pointInRing, project, r1, signedArea, simplifyLine, simplifyRing, unproject,
 } from './osm-geo.ts';
 
@@ -85,21 +85,34 @@ test('parseLength understands metres and feet', () => {
 });
 
 test('height derivation: height tag > levels*3.6+1 > default by kind; levels >= 1', () => {
-  assert.deepEqual(deriveHeight({ height: '25', 'building:levels': '6' }, 'university'), { height: 25, levels: 6 });
-  assert.deepEqual(deriveHeight({ 'building:levels': '4' }, 'university'), { height: 15.4, levels: 4 });
-  assert.deepEqual(deriveHeight({ height: '30 ft' }, 'yes'), { height: 9.1, levels: 2 });
-  assert.deepEqual(deriveHeight({}, 'dormitory'), { height: 18, levels: 5 });
-  assert.deepEqual(deriveHeight({}, 'shed'), { height: 3, levels: 1 });
-  assert.deepEqual(deriveHeight({}, 'some_unknown_kind'), { height: 10, levels: 3 });
-  assert.deepEqual(deriveHeight({ 'building:levels': '0' }, 'roof'), { height: 4, levels: 1 });
-  assert.deepEqual(deriveHeight({ height: '2' }, 'yes'), { height: 2, levels: 1 });
-  assert.deepEqual(deriveHeight({ height: 'bogus', 'building:levels': '2.5' }, 'house'), { height: 10, levels: 3 });
+  assert.deepEqual(deriveHeight({ height: '25', 'building:levels': '6' }, 'university'), { height: 25, levels: 6, levelsSource: 'osm' });
+  assert.deepEqual(deriveHeight({ 'building:levels': '4' }, 'university'), { height: 15.4, levels: 4, levelsSource: 'osm' });
+  assert.deepEqual(deriveHeight({ height: '30 ft' }, 'yes'), { height: 9.1, levels: 2, levelsSource: 'height' });
+  assert.deepEqual(deriveHeight({}, 'dormitory'), { height: 18, levels: 5, levelsSource: 'default' });
+  assert.deepEqual(deriveHeight({}, 'shed'), { height: 3, levels: 1, levelsSource: 'default' });
+  assert.deepEqual(deriveHeight({}, 'some_unknown_kind'), { height: 10, levels: 3, levelsSource: 'default' });
+  assert.deepEqual(deriveHeight({ 'building:levels': '0' }, 'roof'), { height: 4, levels: 1, levelsSource: 'default' });
+  assert.deepEqual(deriveHeight({ height: '2' }, 'yes'), { height: 2, levels: 1, levelsSource: 'height' });
+  assert.deepEqual(deriveHeight({ height: 'bogus', 'building:levels': '2.5' }, 'house'), { height: 10, levels: 3, levelsSource: 'osm' });
+});
+
+test('levels from a bare height tag: 4.0 m per storey, never the 10 storeys the old 3.6 m rule gave Royce and Powell', () => {
+  assert.equal(levelsFromHeight(35.6), 9);  // Royce Hall towers: still wrong -> data/building-overrides.json says 3
+  assert.equal(levelsFromHeight(38.8), 9);  // Powell Library tower
+  assert.equal(levelsFromHeight(50), 12);   // Bunche Hall: registrar rooms go up to floor 11
+  assert.equal(levelsFromHeight(26.1), 6);  // Public Affairs: rooms up to floor 6
+  assert.equal(levelsFromHeight(15.1), 4);  // Canyon Point: a room on floor 4
+  assert.equal(levelsFromHeight(6), 1);
+  assert.equal(levelsFromHeight(0.4), 1);
+  assert.deepEqual(deriveHeight({ height: '35.6' }, 'university'), { height: 35.6, levels: 9, levelsSource: 'height' });
+  // a tagged storey count always wins over the height
+  assert.deepEqual(deriveHeight({ height: '51.4', 'building:levels': '14' }, 'university'), { height: 51.4, levels: 14, levelsSource: 'osm' });
 });
 
 test('height derivation: building:part min height', () => {
-  assert.deepEqual(deriveHeight({ height: '20', min_height: '12' }, 'part'), { height: 20, levels: 2, minHeight: 12 });
-  assert.deepEqual(deriveHeight({ 'building:levels': '2', 'building:min_level': '3' }, 'part'), { height: 19, levels: 2, minHeight: 10.8 });
-  assert.deepEqual(deriveHeight({ height: '5', min_height: '8' }, 'part'), { height: 11, levels: 1, minHeight: 8 });
+  assert.deepEqual(deriveHeight({ height: '20', min_height: '12' }, 'part'), { height: 20, levels: 2, minHeight: 12, levelsSource: 'height' });
+  assert.deepEqual(deriveHeight({ 'building:levels': '2', 'building:min_level': '3' }, 'part'), { height: 19, levels: 2, minHeight: 10.8, levelsSource: 'osm' });
+  assert.deepEqual(deriveHeight({ height: '5', min_height: '8' }, 'part'), { height: 11, levels: 1, minHeight: 8, levelsSource: 'height' });
 });
 
 test('highway widths', () => {
@@ -220,15 +233,103 @@ test('end to end: tiny synthetic OSM extract -> valid Zone', () => {
   assert.equal(zone.paths[0].points[1][0], zone.bounds.maxX);
   assert.deepEqual(zone.trees, [[40, 40]]);
   assert.deepEqual(zone.busStops, [{ id: 'node/31', name: 'Test & Stop', pos: [60, 34], routes: ['BruinBus U1'] }]);
-  assert.deepEqual(index, [{ id: 'way/100', name: 'Test Hall', altNames: ['TH', 'TESTH'], centroid: [15, 10], levels: 3 }]);
+  assert.deepEqual(index, [{ id: 'way/100', name: 'Test Hall', altNames: ['TH', 'TESTH'], centroid: [15, 10], levels: 3, height: 11.8, levelsSource: 'osm' }]);
+  assert.equal(hall.levelsSource, 'osm');
+  assert.equal(other.levelsSource, 'default');
   assert.ok(!zone.buildings.some(b => pointInRing(zone.spawn, b.footprint)), 'spawn is outside buildings');
 });
 
+test('index evidence beyond names: named building:parts, POI nodes, addresses; documented overrides', () => {
+  const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
+  const sq = (id: number, x: number, z: number, w: number, d: number) =>
+    `<node id="${id}" ${ll(x, z)}/><node id="${id + 1}" ${ll(x, z + d)}/><node id="${id + 2}" ${ll(x + w, z + d)}/><node id="${id + 3}" ${ll(x + w, z)}/>`;
+  const ring = (id: number) => `<nd ref="${id}"/><nd ref="${id + 1}"/><nd ref="${id + 2}"/><nd ref="${id + 3}"/><nd ref="${id}"/>`;
+  const xml = `<?xml version="1.0"?><osm version="0.6">
+    ${sq(10, 0, 0, 40, 40)}${sq(20, 5, 5, 20, 20)}${sq(30, 100, 0, 60, 60)}${sq(40, 200, 0, 30, 30)}${sq(50, 300, 0, 30, 30)}
+    <node id="60" ${ll(110, 10)}><tag k="office" v="research"/><tag k="name" v="Slichter Hall"/></node>
+    <node id="61" ${ll(150, 50)}><tag k="office" v="research"/><tag k="name" v="Geology"/></node>
+    <node id="62" ${ll(120, 30)}><tag k="amenity" v="cafe"/><tag k="name" v="Some Cafe"/></node>
+    <node id="63" ${ll(215, 15)}><tag k="department" v="music"/><tag k="name" v="School of Music"/></node>
+    <way id="1">${ring(10)}<tag k="building" v="yes"/><tag k="name" v="Parking 5"/></way>
+    <way id="2">${ring(20)}<tag k="building:part" v="university"/><tag k="name" v="Marion Anderson Hall"/></way>
+    <way id="3">${ring(30)}<tag k="building" v="yes"/><tag k="height" v="27.4"/></way>
+    <way id="4">${ring(40)}<tag k="building" v="university"/><tag k="name" v="Rosenfeld Hall"/><tag k="height" v="35.6"/>
+      <tag k="addr:housenumber" v="700"/><tag k="addr:street" v="Westwood Plaza"/></way>
+    <way id="5">${ring(50)}<tag k="building" v="university"/><tag k="name" v="Tagged Hall"/><tag k="building:levels" v="8"/></way>
+  </osm>`;
+  const cfg: ZoneConfig = {
+    id: 'ucla', name: 'Test', origin, spawnNames: [], spawnHint: origin,
+    bbox: { minLon: origin.lon - 0.005, maxLon: origin.lon + 0.005, minLat: origin.lat - 0.002, maxLat: origin.lat + 0.002 },
+  };
+  const { zone, index, stats } = buildZone(cfg, parseOsmXml(xml), {
+    buildingOverrides: {
+      'way/4': { levels: 3, why: 'towers, not storeys', source: 'test' },
+      'way/5': { levels: 9, basementLevels: 1, name: 'Renamed Hall', why: 'rooms on floor 9', source: 'test' },
+      'way/999': { levels: 2, why: 'unknown id', source: 'test' },
+    },
+  });
+  assert.deepEqual(validateZone(zone), []);
+  const b = (id: string) => zone.buildings.find(x => x.id === id)!;
+  // a named part keeps its identity (name, an index entry flagged as part) but, like every building:part, has no
+  // door: the index names the outline that contains it, which is where its rooms are placed
+  assert.equal(b('way/2').kind, 'part');
+  assert.equal(b('way/2').name, 'Marion Anderson Hall');
+  assert.equal(b('way/2').entrances.length, 0);
+  assert.equal(b('way/1').entrances.length, 1);
+  assert.equal(stats.namedParts, 1);
+  // an unnamed footprint takes the names of the research POI nodes inside it (sorted), not the cafe's
+  assert.equal(b('way/3').name, 'Geology / Slichter Hall');
+  assert.deepEqual(stats.poiNamedBuildings, ['way/3']);
+  assert.equal(b('way/3').levels, 7); assert.equal(b('way/3').levelsSource, 'height');
+  // overrides: levels (height tag kept), basement, rename; unknown ids are reported
+  assert.equal(b('way/4').levels, 3); assert.equal(b('way/4').levelsSource, 'override'); assert.equal(b('way/4').height, 35.6);
+  assert.equal(b('way/5').levels, 9); assert.equal(b('way/5').basementLevels, 1); assert.equal(b('way/5').name, 'Renamed Hall');
+  assert.deepEqual(stats.overridesApplied.sort(), ['way/4', 'way/5']);
+  assert.deepEqual(stats.overridesUnused, ['way/999']);
+  const ix = (id: string) => index.find(e => e.id === id)!;
+  assert.deepEqual(index.map(e => e.id), ['way/1', 'way/2', 'way/3', 'way/4', 'way/5']);
+  assert.equal(ix('way/2').part, true);
+  assert.equal(ix('way/2').partOf, 'way/1');
+  assert.deepEqual(ix('way/1').altNames, [], 'the part name is separate evidence, not an alias of the outline');
+  assert.deepEqual(ix('way/3').poiNames, ['Geology', 'Slichter Hall']);
+  assert.deepEqual(ix('way/4').poiNames, ['School of Music']);
+  assert.deepEqual(ix('way/4').addr, ['700 Westwood Plaza']);
+  assert.equal(ix('way/4').levels, 3);
+  assert.deepEqual(ix('way/5').altNames, ['Tagged Hall'], 'the OSM name stays matchable after a rename');
+  assert.equal(ix('way/5').basementLevels, 1);
+});
+
+test('override ignoreOsmHeight: a documented-wrong height tag is dropped (levels row, kind default, or building:levels)', () => {
+  const origin = { lat: 34.071, lon: -118.444 };
+  const ll = (x: number, z: number) => { const p = unproject([x, z], origin); return `lat="${p.lat}" lon="${p.lon}"`; };
+  const sq = (id: number, x: number) => [[0, 0], [0, 30], [30, 30], [30, 0]].map(([dx, dz], i) => `<node id="${id + i}" ${ll(x + dx, dz)}/>`).join('');
+  const ring = (id: number) => `<nd ref="${id}"/><nd ref="${id + 1}"/><nd ref="${id + 2}"/><nd ref="${id + 3}"/><nd ref="${id}"/>`;
+  const xml = `<?xml version="1.0"?><osm version="0.6">${sq(10, 0)}${sq(20, 50)}${sq(30, 100)}${sq(40, 150)}
+    <way id="1">${ring(10)}<tag k="building" v="university"/><tag k="name" v="Life Sciences"/><tag k="height" v="67.1"/></way>
+    <way id="2">${ring(20)}<tag k="building" v="yes"/><tag k="name" v="Clinic"/><tag k="height" v="68.3"/></way>
+    <way id="3">${ring(30)}<tag k="building" v="dormitory"/><tag k="name" v="Tagged"/><tag k="height" v="60"/><tag k="building:levels" v="4"/></way>
+    <way id="4">${ring(40)}<tag k="building" v="university"/><tag k="name" v="Kept"/><tag k="height" v="67.1"/></way>
+  </osm>`;
+  const cfg: ZoneConfig = {
+    id: 'ucla', name: 'Test', origin, spawnNames: [], spawnHint: origin,
+    bbox: { minLon: origin.lon - 0.005, maxLon: origin.lon + 0.005, minLat: origin.lat - 0.002, maxLat: origin.lat + 0.002 },
+  };
+  const ok = { why: 'height is not credible', source: 'test fixture' };
+  const { zone } = buildZone(cfg, parseOsmXml(xml), {
+    buildingOverrides: { 'way/1': { levels: 5, ignoreOsmHeight: true, ...ok }, 'way/2': { ignoreOsmHeight: true, ...ok }, 'way/3': { ignoreOsmHeight: true, ...ok } },
+  });
+  const b = (id: string) => zone.buildings.find(x => x.id === id)!;
+  assert.deepEqual([b('way/1').height, b('way/1').levels, b('way/1').levelsSource], [19, 5, 'override']);   // 5 * 3.6 + 1
+  assert.deepEqual([b('way/2').height, b('way/2').levels, b('way/2').levelsSource], [10, 3, 'default']);    // kind default
+  assert.deepEqual([b('way/3').height, b('way/3').levels, b('way/3').levelsSource], [15.4, 4, 'osm']);      // 4 * 3.6 + 1
+  assert.deepEqual([b('way/4').height, b('way/4').levels, b('way/4').levelsSource], [67.1, 17, 'height']);  // untouched without a row
+});
+
 test('implausibly low tagged heights fall back to the kind default (parts keep theirs)', () => {
-  assert.deepEqual(deriveHeight({ height: '0.4' }, 'parking'), { height: 12, levels: 3 });
-  assert.deepEqual(deriveHeight({ height: '1.9' }, 'house'), { height: 7, levels: 2 });
-  assert.deepEqual(deriveHeight({ height: '0.4', 'building:levels': '4' }, 'yes'), { height: 15.4, levels: 4 });
-  assert.deepEqual(deriveHeight({ height: '1.5' }, 'part'), { height: 1.5, levels: 1 });
+  assert.deepEqual(deriveHeight({ height: '0.4' }, 'parking'), { height: 12, levels: 3, levelsSource: 'default' });
+  assert.deepEqual(deriveHeight({ height: '1.9' }, 'house'), { height: 7, levels: 2, levelsSource: 'default' });
+  assert.deepEqual(deriveHeight({ height: '0.4', 'building:levels': '4' }, 'yes'), { height: 15.4, levels: 4, levelsSource: 'osm' });
+  assert.deepEqual(deriveHeight({ height: '1.5' }, 'part'), { height: 1.5, levels: 1, levelsSource: 'height' });
 });
 
 test('entrances: blocked OSM doors are dropped, doors are synthesized on a walkable wall, enclosed outlines get none; names from parts/departments', () => {
@@ -282,7 +383,11 @@ test('entrances: blocked OSM doors are dropped, doors are synthesized on a walka
   assert.equal(by('way/105').name, 'Geology', 'unnamed outline named after its department node (a name of another building is skipped)');
   assert.deepEqual(stats.namedFromPois, ['way/105 "Geology"']);
   const ix = (id: string) => index.find(e => e.id === id)!;
-  assert.deepEqual(ix('way/101').altNames, ['Convocation Hall']);
-  assert.equal(ix('way/101').addr, '700 Westwood Plaza');
+  // the named part inside Hall B is indexed as a part of that outline (rooms matched by its name go to Hall B)
+  assert.deepEqual(ix('way/101').altNames, []);
+  assert.deepEqual({ name: ix('way/106').name, part: ix('way/106').part, partOf: ix('way/106').partOf }, { name: 'Convocation Hall', part: true, partOf: 'way/101' });
+  assert.deepEqual(by('way/106').entrances, [], 'parts never get a door');
+  assert.deepEqual(ix('way/101').addr, ['700 Westwood Plaza']);
+  assert.deepEqual(ix('way/105').poiNames, ['Geology', 'Hall B']);
   assert.equal(ix('way/105').name, 'Geology');
 });

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>landmarks-outdoor harness — Janss Steps, fountains, Bruin Bear, sculptures</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc4e8; font: 13px/1.35 system-ui, sans-serif; color: #f4f1e8; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #panel { position: absolute; left: 12px; top: 12px; background: rgba(20, 28, 40, 0.78); border-radius: 8px; padding: 10px 12px; max-width: 420px; }
+    #panel select, #panel label { margin-right: 8px; }
+    #status { margin-top: 6px; opacity: 0.85; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <canvas id="view"></canvas>
+  <div id="panel">
+    <b>landmarks-outdoor</b>
+    <select id="sel-view">
+      <option value="steps">Janss Steps (real terrain)</option>
+      <option value="inverted">Inverted Fountain</option>
+      <option value="shapiro">Shapiro Fountain</option>
+      <option value="bear">Bruin Bear (turntable)</option>
+      <option value="sculptures">Sculpture grid</option>
+      <option value="garden">Sculpture garden (real positions)</option>
+    </select>
+    <select id="sel-quality"><option>phone</option><option selected>laptop</option><option>desktop</option></select>
+    <label><input type="checkbox" id="chk-low"> low LOD</label>
+    <label><input type="checkbox" id="chk-solids"> solids</label>
+    <div id="status">loading…</div>
+  </div>
+  <script type="module" src="/src/landmarks/harness-outdoor.ts"></script>
+</body>
+</html>

@@ -8,6 +8,7 @@
 
 import type * as THREE from 'three';
 import type { Collider } from '../world/collision.ts';
+import type { SkyLook } from '../world/sky.ts';
 import type { GameBus } from './events.ts';
 
 export interface SceneBounds { minX: number; maxX: number; minZ: number; maxZ: number; }
@@ -28,11 +29,17 @@ export interface GameScene {
   /** Per-frame update while active. playerX/Z = local player position. */
   update(dt: number, camera: THREE.PerspectiveCamera, playerX: number, playerZ: number): void;
   /**
-   * Optional height field: floor height under (x, z). The game keeps player.groundY in sync and
-   * refuses steps that would climb more than MAX_CLIMB at once (stadium stands, tiered lecture halls).
+   * Optional height field: floor height under (x, z); `fromY` = feet height of whoever asks (selects
+   * between stacked surfaces). For OUTDOOR scenes the game keeps player.groundY in sync through
+   * PlayerController.groundProbe and refuses steps steeper than MAX_CLIMB (player/controller.ts);
+   * interior scenes keep managing player.groundY themselves.
    */
-  groundAt?(x: number, z: number): number;
-  /** Tone mapping while this scene is shown (default: none). */
+  groundAt?(x: number, z: number, fromY?: number): number;
+  /** True for scenes under the open sky: Game drives their light rig from the real time / weather and lets it rain there. */
+  readonly outdoor?: boolean;
+  /** Outdoor scenes with a light rig of their own (exteriors, the bus ride): the rig look of this frame. */
+  applySky?(look: SkyLook & { groundScale: readonly [number, number, number] }): void;
+  /** Tone mapping while this scene is shown (default: the quality settings' choice, see perf/postfx.ts). */
   readonly toneMapping?: THREE.ToneMapping;
   dispose?(): void;
 }

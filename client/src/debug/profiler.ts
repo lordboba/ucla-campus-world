@@ -19,6 +19,9 @@
 // size, so each cost comes with a 95% range (the ± column) and reads ≈0 while it is inside it.
 // The "cpu" column is the same difference for the time renderer.render() itself took on the main
 // thread (three.js + WebGL calls); the rest of a group's cost is the GPU's.
+// Every render is a whole frame through the post chain (perf/postfx.ts), so its passes count too;
+// the last one goes through perf.render, so the frame statistics still see one frame per tick.
+// Dynamic resolution is held while the panel is open (a thrice-drawn frame would make it drop).
 //
 // Rows are the scene's top-level objects, keyed by name with ids stripped (the 133 terrain chunks
 // are one row), trees and shrubs by detail level, and a group of a few objects (the landmark
@@ -141,16 +144,20 @@ export function resolvePath(root: THREE.Object3D, path: readonly string[]): THRE
 /** The part of WebGLRenderer the measurement uses (a fake in the unit tests). */
 export interface RendererLike {
   render(scene: THREE.Object3D, camera: THREE.Camera): void;
-  info: { render: { calls: number; triangles: number } };
+  /** The frame's last render, the one left on screen (default: render). */
+  present?(scene: THREE.Object3D, camera: THREE.Camera): void;
+  /** reset: zero the counters (the perf monitor switches renderer.info.autoReset off). */
+  info: { render: { calls: number; triangles: number }; reset?(): void };
   shadowMap: { enabled: boolean; autoUpdate: boolean; needsUpdate: boolean };
 }
 export interface RenderTiming { total: number; cpu: number; calls: number; tris: number }
 /** What to leave out of the first render: some objects, the shadow map pass, or nothing. */
 export type Ablation = THREE.Object3D[] | 'shadow' | null;
 
-function timedRender(r: RendererLike, scene: THREE.Object3D, camera: THREE.Camera, sync: () => void, now: () => number): RenderTiming {
+function timedRender(r: RendererLike, scene: THREE.Object3D, camera: THREE.Camera, sync: () => void, now: () => number, last = false): RenderTiming {
+  r.info.reset?.();
   const t0 = now();
-  r.render(scene, camera);
+  if (last && r.present) r.present(scene, camera); else r.render(scene, camera);
   const t1 = now();
   sync();
   return { total: now() - t0, cpu: t1 - t0, calls: r.info.render.calls, tris: r.info.render.triangles };
@@ -175,7 +182,7 @@ export function profileFrame(r: RendererLike, scene: THREE.Object3D, camera: THR
     } else undo = hideRenderables(ablate);
     try { without = timedRender(r, scene, camera, sync, now); } finally { undo(); }
   } else sync();
-  return { full: timedRender(r, scene, camera, sync, now), without };
+  return { full: timedRender(r, scene, camera, sync, now, true), without };
 }
 
 class Series {
@@ -211,8 +218,18 @@ export class Profiler {
   private uiAt = 0;
   private px = new Uint8Array(4);
   private head: HTMLElement; private frame: HTMLElement; private table: HTMLElement; private cpu: HTMLElement;
+  private dt = 1 / 60;
+  private drsWasEnabled = true;
+  /** The renderer as profileFrame sees it: each render a whole frame through the post chain, the last through perf.render. */
+  private readonly view: RendererLike;
 
   constructor(private game: Game) {
+    const r = game.renderer;
+    this.view = {
+      render: () => game.perf.post.render(this.dt),
+      present: () => game.perf.render(this.dt),
+      info: r.info, shadowMap: r.shadowMap,
+    };
     this.head = h('div', { class: 'prof-head' });
     this.frame = h('div', { class: 'prof-frame' });
     this.table = h('div', { class: 'prof-rows' });
@@ -227,10 +244,11 @@ export class Profiler {
     if (v === this.open) return;
     this.open = v;
     this.el.classList.toggle('hidden', !v);
-    this.game.renderOverride = v ? (scene, camera) => this.render(scene, camera) : null;
+    this.game.renderOverride = v ? (scene, camera, dt) => this.render(scene, camera, dt) : null;
     this.game.profileCpu = v;
-    // a twice-drawn frame would make the adaptive resolution drop, changing what is measured
-    this.game.quality.paused = v;
+    // a thrice-drawn frame would make the dynamic resolution drop, changing what is measured: hold the ratio
+    const drs = this.game.perf.monitor.drs;
+    if (v) { this.drsWasEnabled = drs.enabled; drs.enabled = false; } else drs.enabled = this.drsWasEnabled;
     this.reset();
   }
 
@@ -257,10 +275,11 @@ export class Profiler {
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.px);
   };
 
-  /** Draws the frame in place of renderer.render while open (Game.renderOverride). */
-  private render(scene: THREE.Scene, camera: THREE.Camera): void {
+  /** Draws the frame in place of perf.render while open (Game.renderOverride). */
+  private render(scene: THREE.Scene, camera: THREE.Camera, dt: number): void {
     const r = this.game.renderer;
-    if (this.paused) { r.render(scene, camera); this.maybeDraw(); return; }
+    this.dt = dt;
+    if (this.paused) { this.game.perf.render(dt); this.maybeDraw(); return; }
     if (scene.uuid !== this.sceneId) { this.sceneId = scene.uuid; this.path = []; this.reset(); }
     const t = performance.now();
     if (t - this.rowsAt > 500) {
@@ -273,7 +292,7 @@ export class Profiler {
     const n = this.rows.length + (withShadow ? 1 : 0);
     const i = n ? this.next++ % n : -1;
     const ablate: Ablation = i < 0 ? null : i < this.rows.length ? this.rows[i].objects : 'shadow';
-    const { full, without } = profileFrame(r, scene, camera, ablate, this.sync);
+    const { full, without } = profileFrame(this.view, scene, camera, ablate, this.sync);
     this.full.push(full.total, full.cpu, full.calls, full.tris);
     if (without) {
       const key = i < this.rows.length ? this.rows[i].key : SHADOW_KEY;
@@ -332,6 +351,6 @@ export class Profiler {
     }
     this.table.replaceChildren(...lines);
     const c = this.game.cpuTimes;
-    this.cpu.textContent = `cpu tick: player ${fmtMs(c.player)} · scene ${fmtMs(c.scene)} · network ${fmtMs(c.network)} · systems ${fmtMs(c.systems)} · ui ${fmtMs(c.ui)} ms`;
+    this.cpu.textContent = `cpu tick: player ${fmtMs(c.player)} · scene ${fmtMs(c.scene)} · network ${fmtMs(c.network)} · systems ${fmtMs(c.systems)} · ui ${fmtMs(c.ui)} · sky ${fmtMs(c.sky)} ms`;
   }
 }

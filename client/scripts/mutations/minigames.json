@@ -1,0 +1,142 @@
+[
+ {
+  "name": "validateRun: time below the plausible minimum accepted",
+  "file": "shared/minigames.ts",
+  "find": "  if (ms < minPlausibleMs(course)) return 'faster than possible';",
+  "replace": "",
+  "tests": [
+   "tests/minigames/replay.test.ts",
+   "tests/minigames/tunnel-board.test.ts"
+  ]
+ },
+ {
+  "name": "validateRun: ghost speed not checked",
+  "file": "shared/minigames.ts",
+  "find": "    if (d > vmax + 1) return 'ghost moves faster than possible';",
+  "replace": "",
+  "tests": [
+   "tests/minigames/replay.test.ts",
+   "tests/minigames/tunnel-board.test.ts"
+  ]
+ },
+ {
+  "name": "validateRun: missed checkpoints accepted",
+  "file": "shared/minigames.ts",
+  "find": "  if (times.length < course.checkpoints.length) return `ghost misses checkpoint ${times.length + 1}`;",
+  "replace": "",
+  "tests": [
+   "tests/minigames/replay.test.ts",
+   "tests/minigames/tunnel-board.test.ts"
+  ]
+ },
+ {
+  "name": "leaderboard: score above the rules accepted",
+  "file": "shared/minigames.ts",
+  "find": "  if (msg.score > max) return 'score higher than the rules allow';",
+  "replace": "",
+  "tests": [
+   "tests/minigames/tunnel-board.test.ts"
+  ]
+ },
+ {
+  "name": "leaderboard: a worse score replaces a player's entry",
+  "file": "shared/minigames.ts",
+  "find": "  if (!prev || better(entry.score, prev.score)) {\n    improved = true;",
+  "replace": "  if (true) {\n    improved = true;",
+  "tests": [
+   "tests/minigames/tunnel-board.test.ts"
+  ]
+ },
+ {
+  "name": "ghost decode: sample-count cap not enforced",
+  "file": "shared/replay.ts",
+  "find": "if (hz < 1 || hz > 60 || n > GHOST_LIMITS.maxSamples) return null;",
+  "replace": "if (hz < 1 || hz > 60) return null;",
+  "tests": [
+   "tests/minigames/replay.test.ts"
+  ]
+ },
+ {
+  "name": "ghost decode: other format versions accepted",
+  "file": "shared/replay.ts",
+  "find": "|| buf[0] !== 71 || buf[1] !== 48 + GHOST_VERSION) return null;",
+  "replace": "|| buf[0] !== 71) return null;",
+  "tests": [
+   "tests/minigames/replay.test.ts"
+  ]
+ },
+ {
+  "name": "ghost decode: oversized string accepted",
+  "file": "shared/replay.ts",
+  "find": "if (typeof text !== 'string' || text.length > GHOST_LIMITS.maxBase64) return null;",
+  "replace": "if (typeof text !== 'string') return null;",
+  "tests": [
+   "tests/minigames/replay.test.ts"
+  ],
+  "expect": "survive",
+  "note": "not observable through the return value: every string longer than the cap is also rejected by the header / exact-length checks; the cap only avoids base64-decoding a huge hostile string"
+ },
+ {
+  "name": "best runs: a slower run overwrites the best",
+  "file": "shared/replay.ts",
+  "find": "if (!clean || (previous && previous.ms <= clean.ms)) return { improved: false, previous };",
+  "replace": "if (!clean) return { improved: false, previous };",
+  "tests": [
+   "tests/minigames/replay.test.ts"
+  ]
+ },
+ {
+  "name": "mini progress: other save versions read as current",
+  "file": "client/src/minigames/storage.ts",
+  "find": "if (p && p.v === MINI_STORE_VERSION) {",
+  "replace": "if (p) {",
+  "tests": [
+   "tests/minigames/hud-bots.test.ts"
+  ]
+ },
+ {
+  "name": "mini progress: rewards granted again on every medal",
+  "file": "client/src/minigames/storage.ts",
+  "find": "if (id && !this.claimed.has(id)) {",
+  "replace": "if (id) {",
+  "tests": [
+   "tests/minigames/hud-bots.test.ts"
+  ]
+ },
+ {
+  "name": "free throw: frame spike not clamped",
+  "file": "shared/minigames.ts",
+  "find": "    dt = Math.min(dt, 0.25);",
+  "replace": "",
+  "tests": [
+   "tests/minigames/sports.test.ts"
+  ]
+ },
+ {
+  "name": "free throw: a miss keeps the streak",
+  "file": "shared/minigames.ts",
+  "find": "          this.streak = 0;",
+  "replace": "",
+  "tests": [
+   "tests/minigames/sports.test.ts"
+  ]
+ },
+ {
+  "name": "derby: foul balls count as home runs",
+  "file": "shared/minigames.ts",
+  "find": "    kind: !fair ? 'foul' : homeRun ? 'home-run' : 'in-play',",
+  "replace": "    kind: passedWall && !hitWall && wallClear >= 0 ? 'home-run' : 'in-play',",
+  "tests": [
+   "tests/minigames/sports.test.ts"
+  ]
+ },
+ {
+  "name": "field goal: pressure kick not doubled",
+  "file": "shared/minigames.ts",
+  "find": "  return base * (kick.pressure ? 2 : 1);",
+  "replace": "  return base;",
+  "tests": [
+   "tests/minigames/sports.test.ts"
+  ]
+ }
+]

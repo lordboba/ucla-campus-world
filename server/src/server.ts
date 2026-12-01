@@ -1,15 +1,24 @@
 // HTTP + WebSocket transport around the Hub.
-import { createServer, type Server } from 'node:http';
+import { readFileSync } from 'node:fs';
+import { createServer, type IncomingMessage, type Server } from 'node:http';
+import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { WS_PATH } from '../../shared/types.ts';
+import { WS_PATH, type TunnelFile } from '../../shared/types.ts';
 import { ClassroomStore } from './classrooms.ts';
 import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
+import type { WorldAnchors } from './relocation.ts';
+import { loadWorldAnchors } from './worldAnchors.ts';
+import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
+import { activityConfigsFromQuestData, loadQuestData, type ActivityConfigs } from './quests/index.ts';
 import { serveStatic, urlPathOf } from './static.ts';
 import { LIMITS } from './validation.ts';
+import { WeatherService, attachWeather, type FetchLike, type WeatherZoneConfig } from './weather/index.ts';
 
 export interface ServerOptions {
+  /** World data for the relocation rules (tests); default: read from the published world files. */
+  world?: WorldAnchors;
   port?: number;
   host?: string;
   clientDist?: string;
@@ -26,6 +35,21 @@ export interface ServerOptions {
   maxConnections?: number;
   /** Sockets per remote address (default 16; raise it behind a reverse proxy or a campus NAT). */
   maxConnectionsPerIp?: number;
+  /**
+   * Number of reverse proxies in front of this server whose X-Forwarded-For / X-Forwarded-Host are trusted
+   * (default 0: the socket's address is the client). With N > 0 the per-IP cap counts the N-th address from
+   * the RIGHT of X-Forwarded-For (the one the outermost trusted proxy saw), which a client cannot forge.
+   */
+  trustProxy?: number;
+  /**
+   * WebSocket Origin allow-list. Default (undefined / empty): a browser page may connect when its Origin is
+   * the host it is talking to (same origin; also X-Forwarded-Host behind a trusted proxy) or a localhost dev
+   * server; requests without an Origin header (native clients, tests, curl) are always accepted.
+   * Entries are full origins ("https://play.example.org"); the single entry "*" disables the check.
+   */
+  allowedOrigins?: readonly string[];
+  /** Bear Tag / Hide and Seek configs. Default: built from the world files next to the classrooms file / in clientDist. */
+  questConfigs?: ActivityConfigs;
   /** A socket that has not sent a valid 'join' after this long is closed (default 10 s). */
   joinTimeoutMs?: number;
   /** See GameOptions.minClaimMs (default 3 s here). */
@@ -33,14 +57,59 @@ export interface ServerOptions {
   /** See HubOptions.spaceChangeMinMs (default 1 s here). */
   spaceChangeMinMs?: number;
   idleSnapMs?: number;
+  /**
+   * Live weather (api.weather.gov), shared by all players: an S2CWeather on join and on every change.
+   * Off unless `enabled` (the entry point enables it; tests leave it off or inject `fetchImpl`, so the
+   * test suite never touches the network). While disabled or failing, clients get clear-sky fallbacks.
+   */
+  weather?: { enabled?: boolean; zones?: readonly WeatherZoneConfig[]; refreshMs?: number; fetchImpl?: FetchLike };
   log?: (m: string) => void;
 }
+
+/** Weather anchors of the game's zones (WGS84, the `origin` of client/public/world/<zone>.json). */
+export const GAME_WEATHER_ZONES: readonly WeatherZoneConfig[] = [
+  { zone: 'ucla', lat: 34.071, lon: -118.444 },
+  { zone: 'rosebowl', lat: 34.1613, lon: -118.1676 },
+  { zone: 'jrs', lat: 34.0592, lon: -118.4593 }, // Jackie Robinson Stadium (origin of world/jrs.json)
+];
 
 export interface GameServer {
   readonly port: number;
   readonly hub: Hub;
   readonly http: Server;
+  /** Weather service (always present; only polls the API when ServerOptions.weather.enabled). */
+  readonly weather: WeatherService;
   close(): Promise<void>;
+}
+
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
+const hostOnly = (h: string): string => h.trim().toLowerCase();
+
+/**
+ * Origin policy for WebSocket upgrades (pure; see ServerOptions.allowedOrigins). Browsers always send Origin
+ * on a WebSocket handshake and scripts cannot change it, so this stops other web sites from opening sockets
+ * with a visitor's browser; it is not an authentication mechanism (a native client can send any header).
+ */
+export function originAllowed(origin: string | undefined, host: string | undefined, allowed: readonly string[] = [], forwardedHost?: string): boolean {
+  if (origin === undefined || origin === '') return true; // not a browser
+  if (allowed.includes('*')) return true;
+  let u: URL;
+  try { u = new URL(origin); } catch { return false; } // includes the opaque origin "null" (sandboxed frames, file:)
+  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
+  if (allowed.some((a) => a.replace(/\/+$/, '').toLowerCase() === u.origin.toLowerCase())) return true;
+  if (host !== undefined && hostOnly(host) === u.host.toLowerCase()) return true;
+  if (forwardedHost !== undefined && hostOnly(forwardedHost.split(',')[0]!) === u.host.toLowerCase()) return true;
+  return LOCAL_HOSTS.has(u.hostname.toLowerCase()); // vite dev / preview proxy on this machine
+}
+
+/** The address the per-IP cap counts: the socket's, or (behind `trustProxy` proxies) the N-th from the right of X-Forwarded-For. */
+export function clientAddress(req: Pick<IncomingMessage, 'headers'> & { socket: { remoteAddress?: string } }, trustProxy = 0): string {
+  const direct = req.socket.remoteAddress ?? 'unknown';
+  if (!(trustProxy > 0)) return direct;
+  const raw = req.headers['x-forwarded-for'];
+  const list = (Array.isArray(raw) ? raw.join(',') : raw ?? '').split(',').map((x) => x.trim()).filter(Boolean);
+  if (list.length === 0) return direct;
+  return list[Math.max(0, list.length - Math.floor(trustProxy))]!.slice(0, 64);
 }
 
 export async function startServer(opts: ServerOptions = {}): Promise<GameServer> {
@@ -59,10 +128,29 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     minClaimMs: opts.minClaimMs ?? 3_000,
     spaceChangeMinMs: opts.spaceChangeMinMs ?? 1_000,
     idleSnapMs: opts.idleSnapMs,
+    quests: { configs: opts.questConfigs ?? worldQuestConfigs(opts, log) },
+    minigames: { tunnels: worldTunnels(opts, log) },
+    // bus stops + building entrances for the relocation rules (same directories as the quest data)
+    world: opts.world ?? loadWorldAnchors([...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])], log),
   });
+  // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
+  const weather = new WeatherService({
+    zones: opts.weather?.zones ?? GAME_WEATHER_ZONES,
+    refreshMs: opts.weather?.refreshMs,
+    fetchImpl: opts.weather?.fetchImpl ?? (opts.weather?.enabled ? undefined : async () => { throw new Error('weather fetching is disabled'); }),
+    now: opts.now,
+    log: (m) => log(`weather: ${m}`),
+  });
+  const detachWeather = attachWeather({ broadcast: (m) => hub.broadcastAll(m), onJoin: (cb) => hub.onJoin((send) => cb(send)) }, weather);
+  if (opts.weather?.enabled) {
+    weather.onChange((w) => log(`weather: ${w.map((x) => `${x.zone}=${x.source === 'nws' ? `${x.condition}${x.tempC === null ? '' : ` ${x.tempC.toFixed(1)}C`} (${x.station ?? '?'})` : 'fallback'}`).join(', ')}`));
+    weather.start();
+  }
+
   const maxConnections = opts.maxConnections ?? (opts.maxPlayers ?? LIMITS.maxPlayers) * 2;
   const maxPerIp = opts.maxConnectionsPerIp ?? 16;
   const joinTimeoutMs = opts.joinTimeoutMs ?? 10_000;
+  const trustProxy = Math.max(0, Math.floor(opts.trustProxy ?? 0));
   const perIp = new Map<string, number>();
 
   const http = createServer((req, res) => {
@@ -89,7 +177,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     }
   });
 
-  const wss = new WebSocketServer({ noServer: true, maxPayload: LIMITS.maxMessageBytes, perMessageDeflate: false });
+  const wss = new WebSocketServer({ noServer: true, maxPayload: Math.max(LIMITS.maxMessageBytes, MINI_MAX_FRAME_BYTES), perMessageDeflate: false }); // base frames stay capped at LIMITS.maxMessageBytes in parseC2S; only mini:* (ghosts) may be larger
   const alive = new WeakMap<WebSocket, boolean>();
 
   http.on('upgrade', (req, socket, head) => {
@@ -102,7 +190,13 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
       socket.end('HTTP/1.1 503 Service Unavailable\r\nConnection: close\r\n\r\n');
       return;
     }
-    const ip = req.socket.remoteAddress ?? 'unknown';
+    const fwdHost = trustProxy > 0 ? req.headers['x-forwarded-host'] : undefined;
+    if (!originAllowed(req.headers.origin, req.headers.host, opts.allowedOrigins, Array.isArray(fwdHost) ? fwdHost[0] : fwdHost)) {
+      log(`ws: refused origin ${String(req.headers.origin).slice(0, 120)}`);
+      socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\n\r\n');
+      return;
+    }
+    const ip = clientAddress(req, trustProxy);
     if ((perIp.get(ip) ?? 0) >= maxPerIp) {
       socket.end('HTTP/1.1 429 Too Many Requests\r\nConnection: close\r\n\r\n');
       return;
@@ -139,6 +233,13 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
         if (ws.readyState === ws.OPEN) ws.send(JSON.stringify({ t: 'error', message: 'text frames only' }));
         return;
       }
+      // The transport limit (maxPayload) is sized for the ONE frame kind that may be large, a minigame submission
+      // with its ghost. Every other frame keeps the strict LIMITS.maxMessageBytes: closed with 1009, as before.
+      const size = Array.isArray(data) ? data.reduce((n, b) => n + b.length, 0) : (data as Buffer).byteLength;
+      if (size > LIMITS.maxMessageBytes) {
+        const head = (Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data as Buffer)).subarray(0, MINI_SUBMIT_PREFIX.length).toString('latin1');
+        if (head !== MINI_SUBMIT_PREFIX) { ws.close(1009, 'message too large'); return; }
+      }
       hub.message(conn, data.toString());
     });
     ws.on('close', () => hub.disconnect(conn));
@@ -166,10 +267,12 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     port: (http.address() as AddressInfo).port,
     hub,
     http,
+    weather,
     close: () =>
       new Promise<void>((resolve) => {
         clearInterval(snapTimer);
         clearInterval(heartbeatTimer);
+        weather.stop(); detachWeather();
         store?.close();
         for (const ws of wss.clients) ws.terminate();
         wss.close(() => {
@@ -178,4 +281,40 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
         });
       }),
   };
+}
+
+/**
+ * Bear Tag / Hide and Seek configs from the published world files (ucla.json + classrooms.json + pois.json):
+ * looked for next to the classrooms file and in clientDist/world. Loaded lazily and retried while missing, so a
+ * server started before the first client build still gets real configs once the files exist.
+ */
+/** world/tunnels.json for the Tunnel Maze Dash leaderboards (same directories as the quest data; lazy, retried while missing). */
+function worldTunnels(opts: ServerOptions, log: (m: string) => void): () => TunnelFile | null {
+  const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
+  let file: TunnelFile | null = null;
+  let lastTry = -Infinity;
+  return () => {
+    if (file || Date.now() - lastTry < 30_000) return file;
+    lastTry = Date.now();
+    for (const dir of dirs) {
+      try {
+        const f = JSON.parse(readFileSync(path.join(dir, 'tunnels.json'), 'utf8')) as TunnelFile;
+        if (f && Array.isArray(f.nodes) && Array.isArray(f.segments)) { file = f; log(`minigames: tunnels from ${dir}`); break; }
+      } catch { /* not there */ }
+    }
+    return file;
+  };
+}
+
+function worldQuestConfigs(opts: ServerOptions, log: (m: string) => void): ActivityConfigs {
+  const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
+  let data: ReturnType<typeof loadQuestData> = null;
+  let lastTry = -Infinity;
+  return activityConfigsFromQuestData(() => {
+    if (data || Date.now() - lastTry < 30_000) return data;
+    lastTry = Date.now();
+    for (const dir of dirs) { data = loadQuestData(dir); if (data) { log(`quests: world data from ${dir}`); break; } }
+    if (!data) log('quests: no world data found - Bear Tag / Hide and Seek lobbies are unavailable');
+    return data;
+  });
 }

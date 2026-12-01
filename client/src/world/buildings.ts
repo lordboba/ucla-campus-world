@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { Building, XZ, Zone } from '../../../shared/types.ts';
 import { hashString, pointInRing, ringCentroid, ringSignedArea } from '../core/math.ts';
 import { GeomBuilder } from './geomBuilder.ts';
+import { formsOf } from '../passages/forms.ts';
 import { Terrain } from './terrain.ts';
 import { FACADE_BAYS, FACADE_FLOORS, facadeTexture } from './textures.ts';
 
@@ -165,15 +166,21 @@ function addBuilding(chunk: Chunk, b: Building, terrain: Terrain): void {
   if (y0 > 0.2) addCap(chunk.roofs, outer, holes, g0 + y0, false, base.r * 0.5, base.g * 0.5, base.b * 0.5);
 }
 
-/** `skip`: ids of buildings drawn by something else (landmark models). */
-export function buildBuildingMeshes(zone: Pick<Zone, 'buildings'>, skip: ReadonlySet<string> = new Set(), terrain: Terrain = Terrain.flat()): BuildingMeshes {
+/**
+ * `skip`: ids of buildings drawn by something else (landmark models).
+ * `chunkOf`: which mesh pair ("chunk:<key>:walls" / ":roofs") a building goes into; default = its 256 m square.
+ * (The exterior scene passes the building id for the stand-ins of landmark models: one pair per building, so each
+ * can be shown / hidden on its own.)
+ */
+export function buildBuildingMeshes(zone: Pick<Zone, 'buildings'>, skip: ReadonlySet<string> = new Set(), terrain: Terrain = Terrain.flat(), chunkOf?: (b: Building) => string): BuildingMeshes {
   const chunks = new Map<string, Chunk>();
   for (const b of zone.buildings) {
     if (skip.has(b.id)) continue;
-    const key = `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`;
+    const key = chunkOf ? chunkOf(b) : `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`;
     let chunk = chunks.get(key);
     if (!chunk) { chunk = { walls: new GeomBuilder(), roofs: new GeomBuilder() }; chunks.set(key, chunk); }
-    try { addBuilding(chunk, b, terrain); } catch (err) { console.warn('[buildings] skipped', b.id, err); }
+    // passages cut through the mass (passages/forms.ts): the pieces beside and over the opening
+    for (const f of formsOf(b)) { try { addBuilding(chunk, f, terrain); } catch (err) { console.warn('[buildings] skipped', b.id, err); } }
   }
   const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: facadeTexture(), roughness: 0.92, metalness: 0 });
   const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });

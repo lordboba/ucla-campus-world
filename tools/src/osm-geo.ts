@@ -273,7 +273,21 @@ const DEFAULT_HEIGHT: Record<string, number> = {
 };
 export function defaultHeight(kind: string): number { return DEFAULT_HEIGHT[kind] ?? 10; }
 
-export interface HeightInfo { height: number; levels: number; minHeight?: number }
+/** Where Building.levels came from (see shared/types.ts Building.levelsSource). */
+export type LevelsSource = 'osm' | 'height' | 'default' | 'parts' | 'override' | 'rooms';
+export interface HeightInfo { height: number; levels: number; minHeight?: number; levelsSource?: LevelsSource }
+
+/**
+ * Storey height used to turn a bare `height` into a storey count. OSM `height` on imported footprints
+ * (LA County LARIAC) is the roof / tower top, and institutional floors are well above the 3.6 m used for
+ * drawing, so (height - 1) / 3.6 over-counts badly (Royce Hall 35.6 m -> "10 levels"). 4.0 m is still
+ * only an estimate: buildings with towers or on slopes need a row in data/building-overrides.json.
+ */
+export const HEIGHT_PER_LEVEL = 4.0;
+/** Storeys estimated from a height in metres (>= 1). */
+export function levelsFromHeight(height: number): number {
+  return Math.max(1, Math.round((height - 1) / HEIGHT_PER_LEVEL));
+}
 
 /**
  * Tagged heights below this are treated as missing for whole buildings: the LA County import
@@ -289,7 +303,8 @@ export function plausibleTagHeight(tags: Tags, kind: string): number | undefined
 
 /**
  * height: `height` tag (ignored when implausibly low, see MIN_PLAUSIBLE_HEIGHT), else building:levels*3.6+1, else default by kind.
- * levels: building:levels (>=1) else derived from the height.
+ * levels: building:levels (>=1, source 'osm'), else estimated from the (plausible) height tag at 4.0 m per storey
+ *         (source 'height'), else from the kind's default height at 3.6 m per storey (source 'default').
  * minHeight: min_height, else building:min_level*3.6 (only when > 0).
  */
 export function deriveHeight(tags: Tags, kind: string): HeightInfo {
@@ -303,16 +318,18 @@ export function deriveHeight(tags: Tags, kind: string): HeightInfo {
   }
   if (minHeight != null && !(minHeight > 0)) minHeight = undefined;
 
+  const hasH = tagH != null && tagH > 0;
   let height: number;
-  if (tagH != null && tagH > 0) height = tagH;
+  if (hasH) height = tagH!;
   else if (tagLv != null) height = tagLv * LEVEL_HEIGHT + 1 + (minHeight ?? 0);
   else height = defaultHeight(kind) + (minHeight ?? 0);
   if (minHeight != null && height <= minHeight) height = minHeight + 3;
 
-  const levels = tagLv != null
-    ? Math.max(1, Math.round(tagLv))
-    : Math.max(1, Math.round((height - (minHeight ?? 0) - 1) / LEVEL_HEIGHT));
-  const out: HeightInfo = { height: r1(height), levels };
+  // the kind defaults are synthetic heights tuned to 3.6 m storeys; only a real height tag uses the 4.0 m estimate
+  const levels = tagLv != null ? Math.max(1, Math.round(tagLv))
+    : hasH ? levelsFromHeight(height - (minHeight ?? 0))
+      : Math.max(1, Math.round((height - (minHeight ?? 0) - 1) / LEVEL_HEIGHT));
+  const out: HeightInfo = { height: r1(height), levels, levelsSource: tagLv != null ? 'osm' : hasH ? 'height' : 'default' };
   if (minHeight != null) out.minHeight = r1(minHeight);
   return out;
 }

@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ZoneId } from '../../../shared/types.ts';
+import { COURTYARD_BUILDINGS } from '../courtyards/apply.ts';
 
 /** Axis-aligned solid: [minX, maxX, minZ, maxZ, top]. */
 export type Solid = [number, number, number, number, number];
@@ -32,7 +33,138 @@ export interface LandmarkManifest {
   /** Blender-free footprint centre (game x, z) and radius, for the distance test. */
   center?: [number, number];
   radius?: number;
+  /** Parts of the footprint open to the sky (courtyards), rings of [x, z]. Informational: the zone's own
+   *  Building.holes already open the collider there; exporters repeat them so a spec can add more. */
+  holes?: [number, number][][];
+  /** Walk-under boxes (bridges): inside one the footprint collider starts `under` metres above the base. */
+  clearances?: Clearance[];
+  // --- optional fields of exporters that describe more than boxes and one walkable height per point (written by
+  // tools/blender/sitekit.py manifest_extras; first used by the Rose Bowl, documented in tools/blender/buildings/
+  // rose_bowl.py). All in game zone coordinates (x east, z south), heights in metres above the manifest base. A
+  // manifest without them works as before; a loader that reads `walls` should leave out the legacy `solids` they
+  // stand in for (which ones is the model's business: rosebowl/collision.ts).
+  /** The model's local frame and its named levels. */
+  frame?: LandmarkFrame;
+  /** Straight wall runs along their real lines (collision). */
+  walls?: WallRun[];
+  /** Solids of any outline, from `base` to `top` (collision; `base` > 0 = walk-under). */
+  blocks?: LandmarkBlock[];
+  /** A SECOND walkable layer lying over `ramps` (see Landmark.groundAt). */
+  decks?: LandmarkDeck[];
+  /** Centre lines of walk-through corridors. */
+  tunnels?: LandmarkTunnel[];
+  /** Open gaps of a perimeter fence. */
+  gates?: LandmarkGate[];
+  /** Polygon of the ground that must be level with the model's ground (the terrain is levelled under it). */
+  apron?: XZ[];
 }
+
+/** [x, z] in zone coordinates. */
+export type XZ = [number, number];
+/** See LandmarkManifest.frame: a point is centre + u * U + v * V; the levels are whatever the exporter names (ground, field, rim, ...). */
+export interface LandmarkFrame { centre: XZ; u: XZ; v: XZ; ground: number; field?: number; rim?: number; parapet?: number; crossAisle?: number; tunnelClear?: number; note?: string; zone?: string }
+/** A straight wall a -> b, `thickness` centred on the line, solid from `base` to `top`; `kind` is the exporter's label ('tunnel', 'fence', ...). */
+export interface WallRun { a: XZ; b: XZ; thickness: number; base: number; top: number; kind: string }
+/** A solid of any outline from `base` to `top`. */
+export interface LandmarkBlock { ring: XZ[]; base: number; top: number; kind: string; name?: string }
+/** A sloping walkable quad: y[i] = height at ring[i] (triangles 0-1-2 and 0-2-3); `under` = clear height beneath it. */
+export interface LandmarkDeck { ring: XZ[]; y: number[]; under?: number }
+/** Centre line a -> b of a corridor `width` wide; `open` false = deliberately closed. */
+export interface LandmarkTunnel { id: number | string; a: XZ; b: XZ; width: number; open: boolean; note?: string }
+export interface LandmarkGate { name: string; a: XZ; b: XZ }
+
+/** Local (u, v) <-> zone (x, z) of a manifest frame (the exporter's axis vectors are unit to 4 digits). */
+export function frameAxes(f: Pick<LandmarkFrame, 'centre' | 'u' | 'v'>): { toWorld(u: number, v: number): XZ; toLocal(x: number, z: number): XZ } {
+  const [cx, cz] = f.centre, [ux, uz] = f.u, [vx, vz] = f.v;
+  return {
+    toWorld: (u, v) => [cx + u * ux + v * vx, cz + u * uz + v * vz],
+    toLocal: (x, z) => [(x - cx) * ux + (z - cz) * uz, (x - cx) * vx + (z - cz) * vz],
+  };
+}
+
+/** Collision of a wall run is never thinner than this (m): a fence drawn 0.1 m thick must still stop a fast step. */
+export const MIN_WALL_COLLISION = 0.4;
+/** The wall run as a rectangle along its line, `over` metres longer at both ends so consecutive runs overlap at their bends. */
+export function wallRunRing(w: Pick<WallRun, 'a' | 'b' | 'thickness'>, over = 0.05): XZ[] {
+  const dx = w.b[0] - w.a[0], dz = w.b[1] - w.a[1], len = Math.hypot(dx, dz) || 1, tx = dx / len, tz = dz / len;
+  const h = Math.max(w.thickness, MIN_WALL_COLLISION) / 2, nx = -tz * h, nz = tx * h;
+  const ax = w.a[0] - tx * over, az = w.a[1] - tz * over, bx = w.b[0] + tx * over, bz = w.b[1] + tz * over;
+  return [[ax + nx, az + nz], [bx + nx, bz + nz], [bx - nx, bz - nz], [ax - nx, az - nz]];
+}
+
+export function pointInRing(ring: ReadonlyArray<readonly [number, number]>, x: number, z: number): boolean {
+  let inside = false;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const a = ring[i], b = ring[j];
+    if ((a[1] > z) !== (b[1] > z) && x < a[0] + ((z - a[1]) / (b[1] - a[1])) * (b[0] - a[0])) inside = !inside;
+  }
+  return inside;
+}
+/** Distance (m) from (x, z) to the segment a-b. */
+export function segmentDistance(a: readonly [number, number], b: readonly [number, number], x: number, z: number): number {
+  const dx = b[0] - a[0], dz = b[1] - a[1], l2 = dx * dx + dz * dz;
+  const t = l2 > 0 ? Math.min(1, Math.max(0, ((x - a[0]) * dx + (z - a[1]) * dz) / l2)) : 0;
+  return Math.hypot(x - a[0] - dx * t, z - a[1] - dz * t);
+}
+/** How far (m) a point lies OUTSIDE a polygon: 0 inside it. */
+export function ringOutside(ring: ReadonlyArray<readonly [number, number]>, x: number, z: number): number {
+  if (pointInRing(ring, x, z)) return 0;
+  let d = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) d = Math.min(d, segmentDistance(ring[j], ring[i], x, z));
+  return d;
+}
+
+/**
+ * Height of a deck at (x, z), or null when the point is not over it. With `margin` (m) the deck also answers that
+ * far beyond its edges, on its own plane carried on.
+ */
+export function deckHeight(d: LandmarkDeck, x: number, z: number, margin = 0): number | null {
+  const r = d.ring;
+  let plane: number | null = null;
+  for (let k = 1; k + 1 < r.length; k++) {
+    const [ax, az] = r[0], [bx, bz] = r[k], [cx, cz] = r[k + 1];
+    const det = (bz - cz) * (ax - cx) + (cx - bx) * (az - cz);
+    if (Math.abs(det) < 1e-9) continue;
+    const wa = ((bz - cz) * (x - cx) + (cx - bx) * (z - cz)) / det, wb = ((cz - az) * (x - cx) + (ax - cx) * (z - cz)) / det, wc = 1 - wa - wb;
+    const h = wa * d.y[0] + wb * d.y[k] + wc * d.y[k + 1];
+    if (wa >= -1e-6 && wb >= -1e-6 && wc >= -1e-6) return h;
+    plane ??= h;
+  }
+  if (!(margin > 0) || plane === null) return null;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) if (segmentDistance(r[j], r[i], x, z) <= margin) return plane;
+  return null;
+}
+/**
+ * A deck carries whoever's feet are at or above it, less this (m): a step up from the surface beside it (the Rose
+ * Bowl's decks meet the rows next to them within 0.5 m) — and far less than the clear height under any deck, so
+ * somebody walking (or jumping) in the corridor beneath is never lifted onto it.
+ */
+export const DECK_REACH = 0.6;
+/**
+ * A deck can carry a WALKER this far (m) beyond its edges where the ramp beneath would be a drop of more than
+ * DECK_REACH — a workaround for manifests whose decks stop short of the rows beside them. 0 = off: the Rose Bowl's
+ * decks now reach 1.6 m over the rows on both sides, and a margin would let a neighbour's extended plane answer.
+ */
+export const DECK_MARGIN = 0;
+
+/** See LandmarkManifest.clearances (game x / z, `under` above the manifest base). */
+export interface Clearance { x0: number; x1: number; z0: number; z1: number; under: number }
+
+/**
+ * Height above its base at which a building's footprint collider starts, from its landmark's clearances: the
+ * lowest soffit of the boxes that contain the whole footprint (a bridge part), or undefined when none does.
+ */
+export function clearanceLift(footprint: ReadonlyArray<readonly [number, number]>, clearances: ReadonlyArray<Clearance> | undefined, margin = 1.5): number | undefined {
+  let lift: number | undefined;
+  for (const c of clearances ?? []) {
+    if (!(c.under > 0) || !Number.isFinite(c.under)) continue;
+    if (footprint.every(([x, z]) => x >= c.x0 - margin && x <= c.x1 + margin && z >= c.z0 - margin && z <= c.z1 + margin)) lift = Math.min(lift ?? Infinity, c.under);
+  }
+  return lift;
+}
+
+/** A solid of any outline (a wall along its real line): ring of [x, z], solid from `bottom` (default: far below the ground) to `top`, both above the base. */
+export interface LandmarkWall { ring: [number, number][]; top: number; bottom?: number; /** The manifest's label (WallRun.kind / LandmarkBlock.kind) and name, for reports. */ kind?: string; name?: string }
 
 export interface Landmark {
   zone: ZoneId;
@@ -41,13 +173,49 @@ export interface Landmark {
   /** Model URL relative to the page (the GLB is authored in world coordinates). */
   url: string;
   solids: Solid[];
+  /** Solids the boxes cannot express: the manifest's `walls` (as rectangles along their lines) and `blocks`. */
+  walls?: LandmarkWall[];
+  /**
+   * Indices into `solids` of the legacy boxes that `walls` stand in for: listed as authored, but NOT in the scene's
+   * collider. Which boxes those are is the model's business (the Rose Bowl: rosebowl/collision.ts, set on load).
+   */
+  replacedSolids?: ReadonlySet<number>;
+  /** The manifest's optional fields as authored (see LandmarkManifest). */
+  frame?: LandmarkFrame;
+  decks?: readonly LandmarkDeck[];
+  tunnels?: readonly LandmarkTunnel[];
+  gates?: readonly LandmarkGate[];
+  apron?: readonly XZ[];
+  /** The manifest's walkable ramps (steps, landings, rows), as authored (groundAt() serves them). */
+  ramps: readonly Ramp[];
+  /** Walk-under boxes of the manifest (see LandmarkManifest.clearances). */
+  clearances?: ReadonlyArray<Clearance>;
   /** Light model shown at a distance; when set, `url` is loaded only near the player. */
   farUrl?: string;
   center?: [number, number];
   radius?: number;
-  /** Floor height at (x, z) on the landmark's grounds, or null when not on them. */
-  groundAt(x: number, z: number): number | null;
+  /**
+   * Floor height at (x, z) on the landmark's grounds (above its base), or null when not on them: the highest ramp
+   * there — or, where a deck (the manifest's second layer: rows carried over a tunnel) lies over it, the deck when
+   * `fromY` (feet height of whoever asks, above the base) is at or above it less DECK_REACH. So a player in the
+   * tunnel stays in the tunnel and one on the rows walks over it. WITHOUT a height the answer is the LOWER layer
+   * (the ramps: what every manifest without decks answers, and where a marker or a prop placed without a height
+   * belongs — on a floor that can be reached from the ground); a probe from above (Infinity: teleports, "what is
+   * on top here") gets the deck.
+   */
+  groundAt(x: number, z: number, fromY?: number): number | null;
+  /**
+   * The model IS the place people walk in (a stadium: seating rows and aisles as ramps inside the footprint), not a
+   * dressed-up building: the footprint is no collision prism (the manifest's solids are), and the model is loaded on
+   * every graphics setting — without it there would be nothing to stand on. Manifests with STRUCTURAL_RAMPS or more ramps.
+   */
+  structural: boolean;
 }
+
+/** See Landmark.structural (Powell and Kerckhoff have 2 ramps: their front steps; Drake Stadium 76; the Rose Bowl 13,278). */
+export const STRUCTURAL_RAMPS = 8;
+/** Ramp lists longer than this are looked up through a uniform grid instead of one by one. */
+const INDEX_RAMPS = 24, INDEX_CELL = 4;
 
 export function rampHeight(r: Ramp, x: number, z: number): number | null {
   if (x < r.x0 || x > r.x1 || z < r.z0 || z > r.z1) return null;
@@ -57,29 +225,114 @@ export function rampHeight(r: Ramp, x: number, z: number): number | null {
 }
 
 export function landmarkFromManifest(m: LandmarkManifest): Landmark {
+  const ramps = m.ramps;
+  // many ramps (a stadium's rows): a uniform grid of the ramps touching each cell, built on first use
+  let grid: Map<number, Ramp[]> | null = null, minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+  const cellOf = (x: number, z: number): number => (Math.floor(x / INDEX_CELL) + 32768) * 65536 + (Math.floor(z / INDEX_CELL) + 32768);
+  const build = (): Map<number, Ramp[]> => {
+    const g = new Map<number, Ramp[]>();
+    for (const r of ramps) {
+      minX = Math.min(minX, r.x0); maxX = Math.max(maxX, r.x1); minZ = Math.min(minZ, r.z0); maxZ = Math.max(maxZ, r.z1);
+      for (let i = Math.floor(r.x0 / INDEX_CELL); i <= Math.floor(r.x1 / INDEX_CELL); i++) {
+        for (let j = Math.floor(r.z0 / INDEX_CELL); j <= Math.floor(r.z1 / INDEX_CELL); j++) {
+          const k = (i + 32768) * 65536 + (j + 32768), list = g.get(k);
+          if (list) list.push(r); else g.set(k, [r]);
+        }
+      }
+    }
+    return g;
+  };
+  // oriented collision: wall runs as rectangles along their lines, blocks as they are
+  const walls: LandmarkWall[] = [
+    ...(m.walls ?? []).map((w): LandmarkWall => ({ ring: wallRunRing(w), top: w.top, bottom: w.base, kind: w.kind })),
+    ...(m.blocks ?? []).map((b): LandmarkWall => ({ ring: b.ring, top: b.top, bottom: b.base, kind: b.kind, name: b.name })),
+  ];
+  // the second layer: few quads (the Rose Bowl has 112), each behind its bounding box
+  const decks = (m.decks ?? []).filter((d) => d.ring.length >= 3 && d.y.length === d.ring.length).map((d) => {
+    const xs = d.ring.map((p) => p[0]), zs = d.ring.map((p) => p[1]);
+    return { d, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) };
+  });
+  const dx0 = Math.min(...decks.map((b) => b.x0)), dx1 = Math.max(...decks.map((b) => b.x1)), dz0 = Math.min(...decks.map((b) => b.z0)), dz1 = Math.max(...decks.map((b) => b.z1));
+  const deckAt = (x: number, z: number, fromY: number, low: number | null): number | null => {
+    const m = Number.isFinite(fromY) ? DECK_MARGIN : 0;
+    if (x < dx0 - m || x > dx1 + m || z < dz0 - m || z > dz1 + m) return null;
+    let best: number | null = null;
+    for (const b of decks) {
+      if (x < b.x0 - m || x > b.x1 + m || z < b.z0 - m || z > b.z1 + m) continue;
+      let h = deckHeight(b.d, x, z);
+      // beside the deck: only over a drop (never in place of the surface the deck meets there)
+      if (h === null && m > 0 && low !== null) { h = deckHeight(b.d, x, z, m); if (h !== null && h - low <= DECK_REACH) h = null; }
+      if (h !== null && h <= fromY + DECK_REACH && (best === null || h > best)) best = h;
+    }
+    return best;
+  };
+  const rampAt = (x: number, z: number): number | null => {
+    let list: Ramp[] | undefined = ramps;
+    if (ramps.length > INDEX_RAMPS) {
+      grid ??= build();
+      if (x < minX || x > maxX || z < minZ || z > maxZ) return null;
+      list = grid.get(cellOf(x, z));
+      if (!list) return null;
+    }
+    let best: number | null = null;
+    for (let i = 0; i < list.length; i++) {
+      const h = rampHeight(list[i], x, z);
+      if (h !== null && (best === null || h > best)) best = h;
+    }
+    return best;
+  };
   return {
     zone: m.zone,
     buildingId: m.buildingId,
     url: m.url,
     solids: m.solids,
+    walls: walls.length ? walls : undefined,
+    frame: m.frame, decks: m.decks, tunnels: m.tunnels, gates: m.gates, apron: m.apron,
+    ramps,
+    clearances: m.clearances,
     farUrl: m.farUrl,
     center: m.center,
     radius: m.radius,
-    groundAt(x, z) {
-      let best: number | null = null;
-      for (const r of m.ramps) {
-        const h = rampHeight(r, x, z);
-        if (h !== null && (best === null || h > best)) best = h;
-      }
-      return best;
+    structural: !!m.buildingId && ramps.length >= STRUCTURAL_RAMPS,
+    groundAt(x, z, fromY) {
+      const low = rampAt(x, z);
+      if (fromY === undefined || !decks.length) return low;
+      const deck = deckAt(x, z, fromY, low);
+      return deck !== null && (low === null || deck > low) ? deck : low;
     },
   };
 }
 
 // Every exported building drops a manifest next to this file; nothing to register by hand.
-const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json'], { eager: true, import: 'default' });
+// (Except the manifests of other zones' big models, LAZY below: megabytes of ramps that the start zone never needs.)
+const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json', '!./landmarks/rose_bowl.json'], { eager: true, import: 'default' });
 
 export const LANDMARKS: Landmark[] = Object.keys(manifests).sort().map((k) => landmarkFromManifest(manifests[k]));
+
+/** Manifests fetched when their zone is first loaded (loadZoneLandmarks), per zone. */
+const lazyManifests = import.meta.glob<LandmarkManifest>('./landmarks/rose_bowl.json', { import: 'default' });
+const LAZY: Partial<Record<ZoneId, Array<() => Promise<Landmark>>>> = {
+  // the Rose Bowl's legacy boxes that its manifest's oriented walls replace: rosebowl/collision.ts (loaded with the manifest)
+  rosebowl: Object.values(lazyManifests).map((load) => async () => {
+    const [m, fix] = await Promise.all([load(), import('../rosebowl/collision.ts')]);
+    return fix.withRoseBowlCollision(landmarkFromManifest(m));
+  }),
+};
+const lazyLoads = new Map<ZoneId, Promise<void>>();
+/**
+ * Make a zone's landmarks known before its exterior scene is built (Game.setZone / preloadZone await this): adds
+ * the zone's lazily loaded manifests to LANDMARKS. Never rejects — a manifest that fails to load is reported and
+ * its building stays an extruded block.
+ */
+export function loadZoneLandmarks(zone: ZoneId): Promise<void> {
+  let p = lazyLoads.get(zone);
+  if (!p) {
+    p = Promise.all((LAZY[zone] ?? []).map((load) => load().then((lm) => { LANDMARKS.push(lm); })
+      .catch((err) => console.warn(`[landmarks] a manifest of zone ${zone} failed to load`, err)))).then(() => undefined);
+    lazyLoads.set(zone, p);
+  }
+  return p;
+}
 
 export function landmarkById(buildingId: string): Landmark | undefined {
   return LANDMARKS.find((l) => l.buildingId === buildingId);
@@ -87,7 +340,9 @@ export function landmarkById(buildingId: string): Landmark | undefined {
 
 export function landmarksFor(zone: ZoneId, buildingIds: Iterable<string>): Landmark[] {
   const ids = new Set(buildingIds);
-  return LANDMARKS.filter((l) => l.zone === zone && ids.has(l.buildingId));
+  // Generated (procgen, farUrl) forms have no courtyard voids: their part polygons cover the courts OSM maps as holes
+  // (courtyard audit 2026-12). Buildings with an open court (courtyards/apply.ts) keep their holed extrusion instead.
+  return LANDMARKS.filter((l) => l.zone === zone && ids.has(l.buildingId) && !(l.farUrl && COURTYARD_BUILDINGS.has(l.buildingId)));
 }
 
 /** Distance LOD with hysteresis: full detail inside NEAR_IN metres of the building's edge, back to
@@ -101,6 +356,128 @@ export function lodWantsNear(lm: Pick<Landmark, 'center' | 'radius'>, x: number,
   return isNear ? d < NEAR_OUT : d < NEAR_IN;
 }
 
+// ---------------------------------------------------------------- distance streaming of building landmark models
+// The exterior scene keeps a building landmark's GLB only while the player is near it (exteriorScene.ts
+// updateLandmarkStreaming); beyond that the building is its plain extrusion. Collision and walk surfaces never depend
+// on it. The decisions are pure and live here: tests/world/landmark-streaming.test.ts.
+
+/** Distances (m, from the building's bounding circle) at which a landmark model is fetched / freed. */
+export interface StreamRadii {
+  /** Fetch inside this, free beyond `unload`; unchanged in between (hysteresis). */
+  load: number; unload: number;
+  /** The same for Landmark.structural models (walked IN: they must be there well before the player arrives). */
+  structuralLoad: number; structuralUnload: number;
+}
+/** How much further out than `load` a model is freed again. */
+export const STREAM_HYSTERESIS = 120;
+/** How much earlier a structural model (parking deck, stadium) is fetched than an ordinary one. */
+export const STRUCTURAL_EXTRA = 150;
+/** GLB downloads / decodes running at once (each decodes Draco geometry and up to 4096 px atlases). */
+export const MAX_LANDMARK_LOADS = 2;
+
+/**
+ * Radii from the preset's draw distance: half of it, never under 250 m (the phone preset's fog starts there) nor
+ * over 700 m (phone 500 -> 250, laptop 1000 -> 500, desktop 2000 -> 700).
+ */
+export function streamRadii(drawDistance: number): StreamRadii {
+  const load = Math.min(700, Math.max(250, drawDistance * 0.5));
+  return { load, unload: load + STREAM_HYSTERESIS, structuralLoad: load + STRUCTURAL_EXTRA, structuralUnload: load + STRUCTURAL_EXTRA + STREAM_HYSTERESIS };
+}
+
+/** Distance from (x, z) to a bounding circle's edge (negative inside). */
+export function edgeDistance(center: readonly [number, number], radius: number, x: number, z: number): number {
+  return Math.hypot(x - center[0], z - center[1]) - radius;
+}
+
+/** Should the model be present? `held` = it is loaded or being loaded now (the hysteresis memory). */
+export function streamWants(dist: number, structural: boolean, held: boolean, r: StreamRadii): boolean {
+  return dist < (structural ? (held ? r.structuralUnload : r.structuralLoad) : (held ? r.unload : r.load));
+}
+
+export interface StreamItem<K> { key: K; dist: number; structural: boolean; state: 'unloaded' | 'loading' | 'loaded' }
+/**
+ * What to do this tick: `unload` every loaded model that is no longer wanted; `load` the wanted unloaded ones,
+ * nearest first, but only as many as keep the number of running loads within `maxLoads`.
+ */
+export function planStreaming<K>(items: ReadonlyArray<StreamItem<K>>, r: StreamRadii, maxLoads = MAX_LANDMARK_LOADS): { load: K[]; unload: K[] } {
+  const unload: K[] = [], want: StreamItem<K>[] = [];
+  let running = 0;
+  for (const it of items) {
+    if (it.state === 'loading') running++;
+    else if (it.state === 'loaded') { if (!streamWants(it.dist, it.structural, true, r)) unload.push(it.key); }
+    else if (streamWants(it.dist, it.structural, false, r)) want.push(it);
+  }
+  want.sort((a, b) => a.dist - b.dist);
+  return { load: want.slice(0, Math.max(0, maxLoads - running)).map((it) => it.key), unload };
+}
+
+// ---------------------------------------------------------------- texture size cap
+/** Size a w x h image is drawn down to so that its longer side is at most `cap` (aspect kept); null = as it is. */
+export function cappedSize(w: number, h: number, cap: number): [number, number] | null {
+  const m = Math.max(w, h);
+  if (!(cap > 0) || !Number.isFinite(cap) || m <= cap) return null;
+  const k = cap / m;
+  return [Math.max(1, Math.round(w * k)), Math.max(1, Math.round(h * k))];
+}
+
+const TEXTURE_SLOTS = ['map', 'normalMap', 'aoMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'] as const;
+/** Every texture of a model, once each. */
+export function modelTextures(root: THREE.Object3D): Set<THREE.Texture> {
+  const out = new Set<THREE.Texture>();
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      const std = m as THREE.MeshStandardMaterial;
+      for (const k of TEXTURE_SLOTS) { const t = std[k]; if (t) out.add(t); }
+    }
+  });
+  return out;
+}
+
+/** GPU bytes of a model's textures (RGBA8 with a full mip chain), an estimate for reports and tests. */
+export function modelTextureBytes(root: THREE.Object3D): number {
+  let bytes = 0;
+  for (const t of modelTextures(root)) {
+    const img = t.image as { width?: number; height?: number } | undefined;
+    if (img?.width && img.height) bytes += img.width * img.height * 4 * (t.generateMipmaps ? 4 / 3 : 1);
+  }
+  return Math.round(bytes);
+}
+
+/**
+ * Draw every image of the model that is larger than `cap` down to it BEFORE the texture is first uploaded (the
+ * atlases are authored at up to 4096 px: 85 MB each on the GPU with mips; a phone gets 1024 px = 5 MB).
+ * The files are not touched. Returns the number of images made smaller.
+ */
+async function capTextures(root: THREE.Object3D, cap: number): Promise<number> {
+  if (!Number.isFinite(cap) || cap <= 0) return 0;
+  const done = new Map<unknown, unknown>();
+  let n = 0;
+  for (const t of modelTextures(root)) {
+    const img = t.image as (ImageBitmap | HTMLImageElement | HTMLCanvasElement) | undefined;
+    const size = img && cappedSize(img.width, img.height, cap);
+    if (!img || !size) continue;
+    let small = done.get(img);
+    if (!small) {
+      try {
+        small = await createImageBitmap(img, { resizeWidth: size[0], resizeHeight: size[1], resizeQuality: 'high', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+      } catch {
+        const canvas = document.createElement('canvas');
+        canvas.width = size[0]; canvas.height = size[1];
+        canvas.getContext('2d')!.drawImage(img, 0, 0, size[0], size[1]);
+        small = canvas;
+      }
+      done.set(img, small);
+      n++;
+    }
+    t.image = small;
+    t.needsUpdate = true;
+  }
+  for (const img of done.keys()) (img as { close?: () => void }).close?.();
+  return n;
+}
+
 /** Free a loaded model's GPU resources (geometry, materials, textures). */
 export function disposeModel(root: THREE.Object3D): void {
   root.traverse((o) => {
@@ -109,7 +486,14 @@ export function disposeModel(root: THREE.Object3D): void {
     mesh.geometry?.dispose();
     for (const m of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       const std = m as THREE.MeshStandardMaterial;
-      for (const t of [std.map, std.normalMap, std.aoMap, std.roughnessMap, std.metalnessMap]) t?.dispose();
+      for (const k of TEXTURE_SLOTS) {
+        const t = std[k];
+        if (!t) continue;
+        // GPU side only. The decoded ImageBitmap is NOT closed here: three.js uploads a disposed texture again if
+        // its mesh is ever drawn again (a kept scene after a zone change, a shared material), and a closed bitmap
+        // then fails the upload ("source data has been detached"). Unreferenced bitmaps are collected.
+        t.dispose();
+      }
       m.dispose();
     }
   });
@@ -126,6 +510,50 @@ export function gltfLoader(): GLTFLoader {
   return loader;
 }
 
+/** Total size of the GLB files kept in memory as downloaded (compressed; every landmark of the campus is 27 MB). */
+export const MODEL_CACHE_BYTES = 32 * 1024 * 1024;
+/**
+ * Least-recently-used byte cache, pure (tests/world/landmark-streaming.test.ts): the streamed models are freed from
+ * the GPU when the player leaves and parsed again from these bytes when they come back — walking back and forth
+ * does not download a file twice.
+ */
+export class ByteCache<V extends { byteLength: number }> {
+  private map = new Map<string, V>();
+  bytes = 0;
+  constructor(readonly limit: number) {}
+  get(key: string): V | undefined {
+    const v = this.map.get(key);
+    if (v) { this.map.delete(key); this.map.set(key, v); } // newest last
+    return v;
+  }
+  set(key: string, v: V): void {
+    const old = this.map.get(key);
+    if (old) { this.bytes -= old.byteLength; this.map.delete(key); }
+    if (v.byteLength > this.limit) return;
+    this.map.set(key, v); this.bytes += v.byteLength;
+    for (const [k, o] of this.map) {
+      if (this.bytes <= this.limit) break;
+      this.map.delete(k); this.bytes -= o.byteLength;
+    }
+  }
+  get size(): number { return this.map.size; }
+}
+const modelBytes = new ByteCache<ArrayBuffer>(MODEL_CACHE_BYTES);
+const modelFetches = new Map<string, Promise<ArrayBuffer>>();
+/** The file of a model: from memory, from a download already running, or fetched now. */
+function fetchModel(url: string): Promise<ArrayBuffer> {
+  const hit = modelBytes.get(url);
+  if (hit) return Promise.resolve(hit);
+  let p = modelFetches.get(url);
+  if (!p) {
+    p = fetch(url).then((r) => { if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`); return r.arrayBuffer(); })
+      .then((buf) => { modelBytes.set(url, buf); return buf; })
+      .finally(() => { modelFetches.delete(url); });
+    modelFetches.set(url, p);
+  }
+  return p;
+}
+
 /**
  * Campus-wide corrections to the generated models' kit materials (by name), checked against the
  * real-photo benchmark: UCLA's flat roofs are light gravel / white membrane (the kit's warm tar read
@@ -136,9 +564,14 @@ function retune(m: THREE.MeshStandardMaterial): void {
   else if (m.name === 'ucla_glass') { m.color.setScalar(3.2); m.roughness = 0.3; }
 }
 
-/** Load a landmark model, ready to add to the scene (static, shadow casting and receiving). */
-export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url): Promise<THREE.Group> {
-  const gltf = await gltfLoader().loadAsync(url);
+/**
+ * Load a landmark model, ready to add to the scene (static, shadow casting and receiving).
+ * `maxTextureSize`: longest side (px) its textures are uploaded at (WorldQuality.landmarkTextureSize); larger
+ * images are drawn down at load time.
+ */
+export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url, maxTextureSize = Infinity): Promise<THREE.Group> {
+  const gltf = await gltfLoader().parseAsync(await fetchModel(url), THREE.LoaderUtils.extractUrlBase(url));
+  await capTextures(gltf.scene, maxTextureSize);
   const group = new THREE.Group();
   group.name = `landmark:${lm.buildingId}`;
   group.add(gltf.scene);

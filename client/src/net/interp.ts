@@ -13,6 +13,8 @@ const MAX_SNAPSHOTS = 24;
 const TELEPORT_DIST = 30;
 /** When the newest snapshot is older than this, hold position instead of extrapolating. */
 const MAX_EXTRAPOLATE_MS = 250;
+/** Snapshots arrive at ~10 Hz: a shorter gap between two of them is an arrival burst, not a real time step. */
+const MIN_SPAN_MS = 50;
 
 export class SnapshotBuffer {
   private buf: Snapshot[] = [];
@@ -38,7 +40,9 @@ export class SnapshotBuffer {
     const last = b[n - 1];
     if (t >= last.t) {
       // short dead-reckoning from the last two snapshots, then hold
-      const prev = b[n - 2], span = Math.max(1, last.t - prev.t);
+      // (span floor: two snapshots that were processed in one burst — a stalled frame — are 1 ms apart on our
+      // clock; dividing by that turned the last 0.2 m of somebody's stop into a 25 m overshoot that then held)
+      const prev = b[n - 2], span = Math.max(MIN_SPAN_MS, last.t - prev.t);
       const moving = t - last.t < MAX_EXTRAPOLATE_MS;
       const ext = (Math.min(t - last.t, MAX_EXTRAPOLATE_MS) / span) * 0.5;
       out.x = last.x + (last.x - prev.x) * ext;
@@ -49,10 +53,10 @@ export class SnapshotBuffer {
     }
     let i = n - 2;
     while (i > 0 && b[i].t > t) i--;
-    const a = b[i], c = b[i + 1], span = Math.max(1, c.t - a.t), f = (t - a.t) / span;
+    const a = b[i], c = b[i + 1], span = Math.max(1, c.t - a.t), f = Math.min(1, (t - a.t) / span);
     out.x = a.x + (c.x - a.x) * f; out.y = a.y + (c.y - a.y) * f; out.z = a.z + (c.z - a.z) * f;
     out.yaw = lerpAngle(a.yaw, c.yaw, f);
-    out.speed = (Math.hypot(c.x - a.x, c.z - a.z) / span) * 1000;
+    out.speed = (Math.hypot(c.x - a.x, c.z - a.z) / Math.max(MIN_SPAN_MS, span)) * 1000;
     return true;
   }
 }

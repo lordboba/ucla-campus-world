@@ -15,6 +15,7 @@
 // match exactly. Carpets fade out with distance into the ground's class colours.
 
 import * as THREE from 'three';
+import { COVERED_GLSL, coveredUniforms } from './covered.ts';
 import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
 import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
 import { PLANTING_INDEX } from './groundDetail.ts';
@@ -50,7 +51,7 @@ function makePatch(terrain: Terrain, radius: number): Patch {
   return { geom, pos, shade, n, ci: NaN, cj: NaN, centers: [] };
 }
 
-interface Surface { mesh: THREE.InstancedMesh; kind: number; patch: Patch }
+interface Surface { mesh: THREE.InstancedMesh; kind: number; patch: Patch; shells: number; base: boolean; layers: THREE.InstancedBufferAttribute }
 
 export class Grass {
   readonly group = new THREE.Group();
@@ -76,7 +77,8 @@ export class Grass {
     const count = shells + (base ? 1 : 0);
     const layers = new Float32Array(count);
     for (let k = 0; k < count; k++) layers[k] = (base ? k : k + 1) / shells;
-    g.setAttribute('aLayer', new THREE.InstancedBufferAttribute(layers, 1));
+    const layerAttr = new THREE.InstancedBufferAttribute(layers, 1);
+    g.setAttribute('aLayer', layerAttr);
     const mesh = new THREE.InstancedMesh(g, material, count);
     const id = new THREE.Matrix4();
     for (let k = 0; k < count; k++) mesh.setMatrixAt(k, id);
@@ -90,7 +92,7 @@ export class Grass {
     this.geoms.push(g);
     const center = new THREE.Vector2();
     patch.centers.push(center);
-    this.surfaces.push({ mesh, kind, patch });
+    this.surfaces.push({ mesh, kind, patch, shells, base, layers: layerAttr });
     this.group.add(mesh);
     return center;
   }
@@ -99,6 +101,7 @@ export class Grass {
     const g = terrain.ground;
     const classes = groundClasses(terrain);
     if (!g || !classes || terrain.flat) return null;
+    const zone = terrain.meta?.zone ?? '';
     const manifest = await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json();
     const surfaces = manifest.surfaces as Record<string, SurfaceSpec> | undefined;
     if (!surfaces?.lawn) return null;
@@ -138,6 +141,7 @@ export class Grass {
       uPlant: { value: planting },
       ...classUniforms(classes),
     };
+    grass.tint = shared.uTint.value; grass.shadow = shared.uShadowRatio.value;
     // lawn: its own carpet
     const lawn = surfaces.lawn;
     const [lalb, lhgt] = await Promise.all([tex(lawn.albedo, true), tex(lawn.height, false)]);
@@ -148,7 +152,7 @@ export class Grass {
       uAlb: { value: lalb }, uHgt: { value: lhgt }, uRepeat: { value: 1 / lawn.repeatM },
       uMean: { value: new THREE.Vector3(...lawn.meanLinearAlbedo) },
     };
-    lu.uCenter.value = grass.addSurface(carpetMaterial(lu, 'lawn', LAWN_GLSL), lawn.shells, false, 0, 'lawn');
+    lu.uCenter.value = grass.addSurface(carpetMaterial(lu, 'lawn', LAWN_GLSL, zone), lawn.shells, false, 0, 'lawn');
 
     // every planting surface in ONE carpet: each pixel samples only the surface it is on, so the
     // shells are drawn once for all of them (a carpet per surface cost a full pass per shell each)
@@ -166,10 +170,41 @@ export class Grass {
         nu[`uAlb${k}`] = { value: a }; nu[`uHgt${k}`] = { value: h };
         nu[`uRep${k}`] = { value: 1 / s.repeatM }; nu[`uMean${k}`] = { value: new THREE.Vector3(...s.meanLinearAlbedo) }; nu[`uFrac${k}`] = { value: s.carpetHeightM / maxH };
       }
-      nu.uCenter.value = grass.addSurface(carpetMaterial(nu, 'planting', natureGlsl(names.map((n) => PLANTING_INDEX[n]))), NATURE_SHELLS, true, 1, 'planting');
+      nu.uCenter.value = grass.addSurface(carpetMaterial(nu, 'planting', natureGlsl(names.map((n) => PLANTING_INDEX[n])), zone), NATURE_SHELLS, true, 1, 'planting');
     }
     return grass;
   }
+
+  /**
+   * Graphics settings (worldQuality.grassDensity, 0..1): share of the authored shells drawn. Every shell is a
+   * full pass over the carpet, so fewer shells is what makes the lawn cheaper; the kept shells are re-spaced
+   * over the same carpet height (never fewer than 2). 1 = the authored carpet, untouched. (0 = the scene
+   * does not load / hides the carpets at all.)
+   */
+  setDensity(d: number): void {
+    if (d === this.density) return;
+    this.density = d;
+    for (const s of this.surfaces) {
+      const n = d >= 1 ? s.shells : Math.max(2, Math.min(s.shells, Math.round(s.shells * d)));
+      const a = s.layers.array as Float32Array, count = n + (s.base ? 1 : 0);
+      for (let k = 0; k < count; k++) a[k] = (s.base ? k : k + 1) / n;
+      s.layers.needsUpdate = true;
+      s.mesh.count = count;
+    }
+  }
+  private density = 1;
+
+  /**
+   * Time of day / weather (ExteriorScene.applySky, like ground.ts setGroundLight): the carpets are unlit and
+   * carry the ground's own light, so they are scaled with it. (1, 1, 1) + the reference shadow ratio = as authored.
+   */
+  setLight(scale: readonly [number, number, number], shadow: readonly [number, number, number]): void {
+    if (!this.tint || !this.shadow) return;
+    this.baseTint ??= this.tint.clone();
+    this.tint.setRGB(this.baseTint.r * scale[0], this.baseTint.g * scale[1], this.baseTint.b * scale[2]);
+    this.shadow.set(shadow[0], shadow[1], shadow[2]);
+  }
+  private tint: THREE.Color | null = null; private baseTint: THREE.Color | null = null; private shadow: THREE.Vector3 | null = null;
 
   /** Move the carpet patches with the player (snapped to the terrain grid). */
   update(px: number, pz: number): void {
@@ -260,10 +295,10 @@ function natureGlsl(kinds: number[]): string {
   }`;
 }
 
-function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, body: string): THREE.Material {
+function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, body: string, zone: string): THREE.Material {
   const mat = new THREE.MeshLambertMaterial({ polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 });
   mat.onBeforeCompile = (sh) => {
-    Object.assign(sh.uniforms, uniforms);
+    Object.assign(sh.uniforms, uniforms, coveredUniforms(zone));
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute float aLayer; attribute vec3 aShade;
@@ -275,6 +310,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', `#include <common>
         ${CLASS_GLSL}
+        ${COVERED_GLSL}
         uniform sampler2D uPlant; uniform vec4 uRect; uniform vec2 uRectSize;
         uniform vec2 uCenter; uniform float uRadius; uniform vec3 uTint; uniform vec3 uShadowRatio;
         varying vec2 vXZ; varying float vLayer; varying vec3 vShade;
@@ -283,7 +319,7 @@ function carpetMaterial(uniforms: Record<string, THREE.IUniform>, name: string, 
         ${body}`)
       .replace('#include <map_fragment>', `
         vec2 guv = ( vXZ - uRect.xy ) * uRect.zw;
-        if ( onStairs( guv ) ) discard;
+        if ( onStairs( guv ) || coveredGround( vXZ ) ) discard;   // (nothing grows on a street under a lid: world/covered.ts)
         vec3 d = classDist( guv ), m = classMask( d );
         float inside, h; vec3 col;
         surface( guv, d, m, inside, h, col );

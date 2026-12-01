@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>audio harness</title>
+  <style>
+    html, body { overflow: auto !important; height: auto !important; background: #0f1c2c !important; }
+    body { padding: 14px 16px 40px; font: 13px/1.4 system-ui, sans-serif; color: #f3f6fa; }
+    h1 { font-size: 18px; margin: 0 0 4px; } h1 b { color: #ffd100; }
+    h2 { font-size: 13px; margin: 0 0 8px; text-transform: uppercase; letter-spacing: 0.06em; color: #ffd100; }
+    #status { opacity: 0.85; font-variant-numeric: tabular-nums; margin-bottom: 10px; }
+    #scope { display: block; width: 100%; max-width: 1180px; height: 150px; background: #091320; border-radius: 10px; margin-bottom: 12px; }
+    .cols { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr); gap: 12px; max-width: 1180px; align-items: start; }
+    @media (max-width: 900px) { .cols { grid-template-columns: 1fr; } }
+    .card { background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+    .grp { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 8px; }
+    .grp > span { width: 62px; flex: none; opacity: 0.7; font-size: 12px; }
+    .ab { background: rgba(39,116,174,0.55); color: #f3f6fa; border: 1px solid rgba(255,255,255,0.18); border-radius: 8px; padding: 5px 9px; font-size: 12px; }
+    .ab:hover { background: rgba(39,116,174,0.95); }
+    .ab.on { background: #ffd100; color: #1b1b1b; border-color: #ffd100; font-weight: 600; }
+    .row { display: grid; grid-template-columns: 118px minmax(0, 1fr) 64px; gap: 8px; align-items: center; margin-bottom: 4px; }
+    .row input[type=range] { width: 100%; accent-color: #ffd100; }
+    .row output { text-align: right; font-variant-numeric: tabular-nums; }
+    .row select { background: rgba(255,255,255,0.1); color: #f3f6fa; border: 1px solid rgba(255,255,255,0.25); border-radius: 6px; padding: 4px 6px; font: inherit; }
+    .row select option { color: #111; }
+    .bed { display: grid; grid-template-columns: 150px minmax(0, 1fr) 40px; gap: 8px; align-items: center; font-size: 12px; height: 17px; }
+    .bed i { display: block; height: 8px; border-radius: 4px; background: #2774ae; width: 0; transition: width 0.2s; }
+    .bed.playing b { color: #ffd100; } .bed b { font-weight: 500; }
+    table { border-collapse: collapse; font-size: 12px; width: 100%; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; padding: 2px 8px; border-bottom: 1px solid rgba(255,255,255,0.08); white-space: nowrap; }
+    th:first-child, td:first-child, td:last-child, th:last-child { text-align: left; }
+    tr.bad td { color: #ffb3a1; } tr.good td:last-child { color: #8fe38f; }
+    #verify-summary { margin: 8px 0; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <h1><b>audio</b> harness — procedural soundboard</h1>
+  <div id="status">click anything to unlock audio</div>
+  <canvas id="scope" width="1180" height="150"></canvas>
+  <div id="app"></div>
+  <!-- URL params: ?preset=phone|laptop|desktop  &verify=1 (run the offline verification at once)
+       Playwright: await window.__audioVerify() -> rows;  window.__audio = { engine, director, footsteps, wind } -->
+  <script type="module" src="/src/audio/harness.ts"></script>
+</body>
+</html>

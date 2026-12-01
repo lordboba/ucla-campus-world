@@ -1,0 +1,43 @@
+{
+  "sources": [
+    {
+      "url": "https://www.openstreetmap.org/way/179088301",
+      "title": "OSM way 179088301 (website bri.ucla.edu)"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Footprint and name from OSM; no Wikipedia article exists (en.wikipedia Brain_Research_Institute missing)",
+      "sourceUrl": "https://www.openstreetmap.org/way/179088301"
+    }
+  ],
+  "architect": null,
+  "year": null,
+  "floors": "10 (estimated from lidar)",
+  "height": "roof 39.2 m, towers 46.0 m, plant 43.2 m (lidar); OSM 15 m is wrong",
+  "materials": [
+    "light precast (assumed)",
+    "dark glass ribbon windows (assumed)"
+  ],
+  "colours": [],
+  "defining_features": [
+    "L-shaped slab",
+    "two north stair/plant towers"
+  ],
+  "photoRefs": [],
+  "placement": {
+    "blender_xy": [
+      -34.2,
+      -514.8
+    ],
+    "game_xz": [
+      -34.2,
+      514.8
+    ]
+  },
+  "confidence": "poor",
+  "estimated": [
+    "facade (no photograph available)",
+    "date and architect unknown"
+  ]
+}

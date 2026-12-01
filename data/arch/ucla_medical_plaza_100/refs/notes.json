@@ -1,0 +1,59 @@
+{
+ "sources": [
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876595",
+   "title": "OSM way 422876595 tags (addr:housenumber 100, UCLA Medical Plaza)"
+  },
+  {
+   "url": "data/procgen/massing/vatche_and_tamar_manoukian_medical_building.json",
+   "title": "lidar massing summary (other contributor, read-only)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search (Commons text search)",
+   "title": "Commons search \"UCLA Medical Plaza\" etc: no photo of the building"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch (150 m radius)",
+   "title": "Commons geosearch: no photo of the building"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Vatche and Tamar Manoukian Medical Building is 100 UCLA Medical Plaza",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876595"
+  },
+  {
+   "claim": "OSM height 34.5 m",
+   "sourceUrl": "https://api.openstreetmap.org/api/0.6/way/422876595"
+  },
+  {
+   "claim": "lidar main roof 30.0 m, NE block 34.6 m, plant 38.5 m, low wings 6-14 m",
+   "sourceUrl": "data/procgen/massing/vatche_and_tamar_manoukian_medical_building.json"
+  }
+ ],
+ "architect": null,
+ "year": null,
+ "floors": null,
+ "height": 34.5,
+ "materials": [
+  "ESTIMATED: precast / metal panel spandrels, ribbon glazing"
+ ],
+ "colours": [
+  "ESTIMATED"
+ ],
+ "defining_features": [
+  "lidar roof steps (see spec docstring)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   -163.8,
+   -602.9
+  ],
+  "game_xz": [
+   -163.8,
+   602.9
+  ]
+ },
+ "confidence": "poor"
+}

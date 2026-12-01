@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>dorms harness</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #14161b; color: #e8e6e1; font: 13px system-ui, sans-serif; overflow: hidden; }
+  canvas { display: block; width: 100vw; height: 100vh; }
+  #bar { position: fixed; left: 8px; top: 8px; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; background: rgba(16,20,28,.82); padding: 6px 8px; border-radius: 8px; max-width: calc(100vw - 32px); }
+  #bar select, #bar button { font: inherit; background: #232833; color: inherit; border: 1px solid #3a4150; border-radius: 5px; padding: 3px 6px; }
+  #info { position: fixed; left: 8px; bottom: 8px; background: rgba(16,20,28,.82); padding: 6px 8px; border-radius: 8px; white-space: pre; }
+  #prompt { position: fixed; left: 50%; bottom: 60px; transform: translateX(-50%); background: rgba(16,20,28,.9); padding: 8px 14px; border-radius: 18px; display: none; }
+  #toast { position: fixed; left: 50%; top: 56px; transform: translateX(-50%); background: rgba(29,47,79,.95); padding: 8px 14px; border-radius: 8px; display: none; max-width: 70vw; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar">
+  <select id="dorm"></select>
+  <select id="floor"></select>
+  <select id="room"></select>
+  <select id="view"><option value="iso">iso</option><option value="top">top-down</option><option value="walk">walk (WASD, drag, E)</option></select>
+  <select id="quality"><option>laptop</option><option>phone</option><option>desktop</option></select>
+</div>
+<div id="info"></div>
+<div id="prompt"></div>
+<div id="toast"></div>
+<script type="module" src="/src/dorms/harness.ts"></script>
+</body>
+</html>

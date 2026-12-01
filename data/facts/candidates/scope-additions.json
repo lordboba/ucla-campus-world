@@ -1,0 +1,222 @@
+[
+  {
+    "id": "fox-village-1931-percy-parke-lewis",
+    "placeName": "Fox Westwood Village Theater",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0627,
+      "lon": -118.447,
+      "osmName": "Fox Westwood Village Theater",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Westwood's 1931 movie palace",
+    "text": "The Fox Westwood Village Theatre was designed in the Spanish Mission style by architect Percy Parke Lewis, built in 1930 and first opened on August 14, 1931. In 1988 it was designated Los Angeles Historic Cultural Monument #362.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Fox_Westwood_Village_Theater",
+    "sourceQuote": "Designed in the Spanish Mission style by architect Percy Parke Lewis, the theater was built in 1930 and first opened on August 14, 1931. [...] In 1988, the Fox Theatre was designated by the Los Angeles Cultural Heritage Commission as an Historic Cultural Monument (HCM #362).",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "fox-village-170-foot-tower",
+    "placeName": "Fox Westwood Village Theater",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0627,
+      "lon": -118.447,
+      "osmName": "Fox Westwood Village Theater",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A 170-foot beacon with winged lions",
+    "text": "The theater's 170-foot white Spanish Revival/Moderne tower looms over the corner of Broxton and Weyburn, topped by a blue and white metal Art Deco \"Fox\" sign. Carved winged lions sit halfway up the tower, and carved griffins perch on the corners of the building behind it.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Fox_Westwood_Village_Theater",
+    "sourceQuote": "The theater features a 170-foot white Spanish Revival/Moderne tower which looms over the Broxton and Weyburn Avenues intersection. Atop the tower is a blue and white metal Art Deco “Fox” sign, which was renovated in the late 1980s. [...] Carved winged lions sit halfway up the tower at the base of projecting columns. [...] Perched atop the corners of the building stand carved griffins.",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "fox-village-directors-buy-2024",
+    "placeName": "Fox Westwood Village Theater",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0627,
+      "lon": -118.447,
+      "osmName": "Fox Westwood Village Theater",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Bought by the directors",
+    "text": "In February 2024 an investor group led by Jason Reitman agreed to buy the theater. It included a collective of over 30 prominent directors, the Village Directors Circle, among them Steven Spielberg, Christopher Nolan and J. J. Abrams. Every Harry Potter film is listed among the movies that debuted here.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Fox_Westwood_Village_Theater",
+    "sourceQuote": "An investor group led by Jason Reitman agreed to buy the theater in February 2024. The group consisted of more than two dozen filmmakers,and a collective of over 30 prominent directors known as the Village Directors Circle including Steven Spielberg, Christopher Nolan, J. J. Abrams, Chris Columbus and Judd Apatow. [...] Films that debuted at the theater include: [...] every Harry Potter film",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "bruin-theater-s-charles-lee-1937",
+    "placeName": "Bruin Theater",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0629,
+      "lon": -118.4467,
+      "osmName": "Bruin Theater",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Named for Joe Bruin",
+    "text": "The Bruin was designed by movie theater architect S. Charles Lee, with a Streamline Moderne marquee, and opened in 1937. It is named after the UCLA mascot Joe Bruin and was designated Los Angeles Historic-Cultural Monument #361 in 1988.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Bruin_Theater",
+    "sourceQuote": "The structure was designed by movie theater architect, S. Charles Lee, with a Streamline Moderne marquee, and opened in 1937. It is named after the UCLA mascot Joe Bruin. [...] It was designated a Los Angeles Historic-Cultural Monument (HCM #361) in 1988.",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "bruin-theater-once-upon-a-time",
+    "placeName": "Bruin Theater",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0629,
+      "lon": -118.4467,
+      "osmName": "Bruin Theater",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Sharon Tate at the Bruin",
+    "text": "The Bruin features prominently in Quentin Tarantino's Once Upon a Time in Hollywood: Sharon Tate, played by Margot Robbie, is shown here watching The Wrecking Crew. The \"Praise You\" music video by Fatboy Slim was filmed in front of the theater.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Bruin_Theater",
+    "sourceQuote": "The music video for \"Praise You\" by Fatboy Slim was filmed in front of the theater. [...] It was prominently featured in Quentin Tarantino's film Once Upon a Time in Hollywood, in which actress Sharon Tate (portrayed by Margot Robbie) is shown watching the film The Wrecking Crew.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "jackie-robinson-stadium-sawtelle-field",
+    "placeName": "Jackie Robinson Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0566,
+      "lon": -118.4601,
+      "osmName": "Jackie Robinson Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "jrs"
+    },
+    "title": "Built on Sawtelle Field",
+    "text": "Jackie Robinson Stadium opened in 1981 and seats 1,820. It was built on the former Sawtelle Field, near the West Los Angeles VA Medical Center about one mile southwest of the main campus, replacing Joe E. Brown Field, which was demolished in the 1960s to make way for Pauley Pavilion.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Jackie_Robinson_Stadium",
+    "sourceQuote": "The stadium opened in 1981 and has a seating capacity of 1,820. [...] Jackie Robinson Stadium was built on the site formerly known as Sawtelle Field, near the West Los Angeles VA Medical Center, just west of the San Diego Freeway (Interstate 405) and about one mile (1.6 km) southwest of UCLA's main campus. It replaced Joe E. Brown Field, the Bruins’ previous baseball venue, which was demolished in the 1960s to make way for the construction of Pauley Pavilion.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "jackie-robinson-stadium-namesake-pardee",
+    "placeName": "Jackie Robinson Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0566,
+      "lon": -118.4601,
+      "osmName": "Jackie Robinson Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "jrs"
+    },
+    "title": "A classmate's gift",
+    "text": "The stadium honors Jackie Robinson, who attended UCLA from 1939 to 1941 and was the university's first athlete to earn varsity letters in four sports: baseball, basketball, football and track. His classmate Hoyt Pardee (UCLA '41) donated funds for the field and asked that it carry Jackie's name.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Jackie_Robinson_Stadium",
+    "sourceQuote": "Robinson attended UCLA from 1939 to 1941 and was the university's first athlete to earn varsity letters in four sports: baseball, basketball, football, and track. [...] Real estate entrepreneur Hoyt Pardee (UCLA '41), a classmate of Robinson's, donated funds for the new field and requested it be named in Jackie's honor.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "jackie-robinson-stadium-dodgers-dedication",
+    "placeName": "Jackie Robinson Stadium",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.0566,
+      "lon": -118.4601,
+      "osmName": "Jackie Robinson Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "jrs"
+    },
+    "title": "Opening day: Bruins vs. Dodgers",
+    "text": "The stadium was dedicated on February 7, 1981 with an exhibition game between the Bruins and the Los Angeles Dodgers; Rachel Robinson, Jackie's widow, threw the ceremonial first pitch. In June 2013 UCLA swept an NCAA Regional here on the way to a perfect 10–0 postseason and the program's first national title.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Jackie_Robinson_Stadium",
+    "sourceQuote": "February 7, 1981: Jackie Robinson Stadium was officially dedicated with an exhibition game between the UCLA Bruins and the Los Angeles Dodgers. Rachel Robinson, the widow of Jackie Robinson, threw out the ceremonial first pitch. [...] June 1–3, 2013: UCLA swept the NCAA Los Angeles Regional at Jackie Robinson Stadium, defeating San Diego State, Cal Poly, and San Diego. The sweep propelled the Bruins toward a perfect 10–0 postseason run, culminating in the program's first-ever NCAA national championship.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "ucla-six-mile-maintenance-tunnels",
+    "placeName": "Dickson Court",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.072205,
+      "lon": -118.440174,
+      "osmName": "Dickson Court Bridge",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Six miles of tunnels below",
+    "text": "UCLA has a six-mile system of underground maintenance tunnels, hidden from sight. According to UCLA Magazine, an unobtrusive door gives access to the space beneath the buried Arroyo Bridge and to the tunnels.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/arroyo-bridge-buried-in-the-past",
+    "sourceQuote": "An unobtrusive door gives access to the space beneath the bridge and to UCLA’s underground maintenance tunnels. The six-mile tunnel system, like the brickwork of the bridge, is hidden from sight.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "cogen-plant-jet-engines",
+    "placeName": "Cogeneration Plant",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.067378,
+      "lon": -118.446327,
+      "osmName": "UCLA South Campus Cogen Project",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A campus powered by jet engines",
+    "text": "UCLA's co-generation plant, built in 1994, starts with a pair of jet engines. UCLA Magazine reported in 2009 that it generated 70 percent of the campus's power and all of its steam for heating; part of the steam is sent across campus for heating, cooking and sterilization, the rest drives water chillers.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/climate-action-plan",
+    "sourceQuote": "Built in 1994, the co-gen plant is a multitasking monster, generating 70 percent of the campus’s power, all of its steam for heating and a hefty helping of the cold air needed for air conditioning. It all starts with a pair of jet engines. [...] Part of the steam is sent across campus for heating, cooking and sterilization; the rest powers high-capacity water chillers making cold water for air conditioning.",
+    "category": "science",
+    "legend": false
+  },
+  {
+    "id": "royce-model-santambrogio-unequal-towers",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The model's towers don't match",
+    "text": "Royce Hall is modelled after the Basilica of Sant'Ambrogio in Milan, whose two bell towers are not a matched pair: per Wikipedia, the right one, \"dei Monaci\", is from the 9th century, while the left and higher one dates from 1144, with its last two floors added in 1889.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Basilica_of_Sant%27Ambrogio",
+    "sourceQuote": "The basilica has two bell towers. The right one, called dei Monaci (\"of the Monks\"), is from the 9th century and has a severe appearance typical of defensive structures. The left and higher one dates from 1144, with the last two floors added in 1889. [...] Royce Hall and Powell Library, at UCLA (University of California, Los Angeles), are modelled after Sant'Ambrogio.",
+    "category": "architecture",
+    "legend": false
+  }
+]

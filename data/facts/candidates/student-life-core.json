@@ -1,0 +1,402 @@
+[
+  {
+    "id": "kerckhoff-gothic-on-purpose",
+    "placeName": "Kerckhoff Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.070435,
+      "lon": -118.443571,
+      "osmName": "Kerckhoff Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Gothic on purpose",
+    "text": "Kerckhoff Hall doesn't match its Romanesque neighbors, and that was intentional. Conceived as a student building, it was given a Gothic style so that student life would have its own distinct place on the new campus.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+    "sourceQuote": "Kerckhoff Hall is the exception — and intentionally so. Because it was conceived as a student building, the director, architects and possibly Mrs. Kerckhoff wanted it to have a different character. They chose a Gothic style. While the rest of the original quad speaks in a unified Romanesque voice, Kerckhoff stands apart, signaling that student life had its own distinct place and spirit on the emerging campus.",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "kerckhoff-patio-oppenheimer",
+    "placeName": "Kerckhoff Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.070435,
+      "lon": -118.443571,
+      "osmName": "Kerckhoff Hall",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Oppenheimer ran here",
+    "text": "Kerckhoff's patio is a movie regular. In the 2023 biopic Oppenheimer, the title character runs through the rain across Kerckhoff patio on his way to a lecture by Danish physicist Niels Bohr.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+    "sourceQuote": "In the biopic Oppenheimer (2023), the titular character runs through the rain across Kerckhoff patio to get to Danish physicist Niels Bohr’s lecture.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "kerckhoff-coffee-house-ticket-office",
+    "placeName": "Kerckhoff Coffee House",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.070569,
+      "lon": -118.443378,
+      "osmName": "Kerckhoff Coffee House",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "From ticket office to coffee house",
+    "text": "Kerckhoff Coffee House began life as an old ticket office. When ASUCLA converted it under executive director Donald Findley, the menu initially offered crepes and ice cream as well as coffee.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/in-memoriam:-donald-findley-led-transformation-of-asucla-facilities-at-ucla",
+    "sourceQuote": "Under his management, an old ticket office was transformed into the Kerckhoff Coffee House, which initially served crepes and ice cream as well as coffee.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "janss-steps-the-87",
+    "placeName": "Janss Steps",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.072196,
+      "lon": -118.443108,
+      "osmName": "Janss Steps",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "First they were just \"the 87\"",
+    "text": "This grand staircase was initially dubbed \"the 87.\" It was later named Janss Steps after the brothers who paid for its construction and for the ceremonial entrance gates facing their new shopping district, Westwood Village.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+    "sourceQuote": "Students reached the gyms and the parking lots beyond via a grand set of steps initially dubbed the 87, later named Janss Steps after the brothers who paid for their construction and for the ceremonial entrance gates facing the Janss’ new shopping district called Westwood Village.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "janss-steps-mlk-1965",
+    "placeName": "Janss Steps",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.072196,
+      "lon": -118.443108,
+      "osmName": "Janss Steps",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Dr. King spoke here",
+    "text": "On April 27, 1965, nearly 5,000 people turned up on campus to hear Dr. Martin Luther King Jr. speak at the base of Janss Steps.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-celebrates-50th-anniversary-of-mlks-historic-speech",
+    "sourceQuote": "On April 27, 1965, UCLA freshman Daniel Johnson stood near the old Men’s Gym, squeezed in among nearly 5,000 people who turned up on campus to hear Dr. Martin Luther King Jr. speak at the base of Janss Steps.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "janss-brothers-land-sale",
+    "placeName": "Janss Steps",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.072196,
+      "lon": -118.443108,
+      "osmName": "Janss Steps",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A campus at a steep discount",
+    "text": "The steps are named for real estate developers Edwin and Harold Janss, who sold the land for the Westwood campus for $1 million, less than one-third its value.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/University_of_California,_Los_Angeles",
+    "sourceQuote": "In the same year, the state broke ground in Westwood on land sold for $1 million, less than one-third its value, by real estate developers Edwin and Harold Janss, for whom the Janss Steps are named.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "bruin-bear-1984-gift",
+    "placeName": "Bruin Bear",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.070942,
+      "lon": -118.445013,
+      "osmName": "Bruin Bear",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A two-ton birthday present",
+    "text": "\"The Bruin\" was a gift from the UCLA Alumni Association on Sept. 30, 1984, marking the association's 50th anniversary. The bronze statue is 10 feet long, 6 feet tall and 3 feet across, and weighs more than 2 tons.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/happy-35th-to-the-bruin",
+    "sourceQuote": "On Sept. 30, 1984, the UCLA Alumni Association gave campus one of its most iconic landmarks, “The Bruin” statue on Bruin Plaza. The gift of the bronze statue, which is 10 feet long, 6 feet tall, 3 feet across and weighs more than 2 tons, commemorated the 50th anniversity of the alumni association.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "bruin-bear-hibernation",
+    "placeName": "Bruin Bear",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.070942,
+      "lon": -118.445013,
+      "osmName": "Bruin Bear",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Hibernation week",
+    "text": "The Bruin statue, by artist Billy Fitzgerald, goes into \"hibernation\" once a year: during the week before the football game against USC, a box protects it from would-be vandals.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/end-point-bronze-age",
+    "sourceQuote": "A gift from the UCLA Alumni Association, the campus icon cost $37,000 to cast, with another $10,000 for artist Billy Fitzgerald’s fee. The grizzly guards Bruin Plaza year after year, but once a year, the bronze beast itself needs to be guarded. During the week before the crosstown rivalry football game against USC, it’s hibernation time for The Bruin — when a box protects the statue from would-be vandals.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "bruin-walk-monorail",
+    "placeName": "Bruin Walk",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.070969,
+      "lon": -118.443233,
+      "osmName": "Bruin Walk",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The monorail that never was",
+    "text": "Bruin Walk got its name in 1962. The next year, a senior fine arts student devised a plan to build a monorail over the length of the pathway. The class project generated some discussion, but it never took off.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/bruin-walk",
+    "sourceQuote": "Stretching from Powell Library to the residence halls, the energetic corridor was christened Bruin Walk in 1962. The next year, a senior fine arts student devised a plan to build a monorail over the length of the pathway. The class project generated some discussion but it never took off, making the proposed elevated cars about the only thing Bruin Walk hasn’t seen.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "meyerhoff-park-free-speech",
+    "placeName": "Meyerhoff Park",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07075,
+      "lon": -118.44355,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The campus soapbox",
+    "text": "Meyerhoff Park, on the Kerckhoff Hall lawn right next to Bruin Walk, is UCLA's free speech area. Its wooden podium served as the campus soapbox for all sorts of causes.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/bruin-walk",
+    "sourceQuote": "The wooden podium in Meyerhoff Park — UCLA’s free speech area located right next to Bruin Walk on the Kerckhoff Hall lawn — was the campus soapbox for all sorts of causes.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "ackerman-union-namesake",
+    "placeName": "Ackerman Union",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.070411,
+      "lon": -118.444284,
+      "osmName": "Ackerman Union",
+      "registrarCode": "AU",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Named for a tennis coach",
+    "text": "Ackerman Union honors William Coit Ackerman '24, who coached the tennis team until 1950 and served as executive director of the Associated Students from 1933 to 1967. The building took his name in 1967, the year he retired.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "As a sophomore, he began coaching the tennis team and held the position until 1950, with his teams posting 10 Pacific Coast Conference titles, as well as an NCAA championship. He served as executive director of the Associated Students from 1933 to 1967. The student union building was named Ackerman Union in 1967, the year of his retirement.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "wilson-plaza-beat-sc-rally",
+    "placeName": "Wilson Plaza",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.072149,
+      "lon": -118.444522,
+      "osmName": "Wilson Plaza",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Home of the Beat 'SC Rally",
+    "text": "Wilson Plaza hosts UCLA's annual Beat 'SC Rally. Organized by the Student Alumni Association, the rally has been a fixture of campus life since 1940, though its traditional bonfire is now a thing of the past.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/bruin-fever-ucla-gears-up-for-showdown-with-usc",
+    "sourceQuote": "“We need you now this weekend more than ever,” the first-year head coach told the crowd gathered in Wilson Plaza Monday night for UCLA’s annual Beat ’SC Rally. […] Organized by the Student Alumni Association, the rally has been a fixture of campus life since 1940. While the festivities have evolved over the decades — the traditional bonfire is now a thing of the past — the rivalry has clearly lost none of its spark.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "wooden-center-1984-olympics",
+    "placeName": "John Wooden Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.071577,
+      "lon": -118.445402,
+      "osmName": "John Wooden Center",
+      "registrarCode": "WOODEN",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "New gym, Olympic guests",
+    "text": "The John Wooden Center was new when the 1984 Los Angeles Olympic Games came to town, and Olympic athletes trained in it, along with UCLA's two gyms, Sunset Canyon Recreation Center and Drake Stadium.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/24-highlights-of-ucla-glory-at-the-olympics",
+    "sourceQuote": "For the 1984 Los Angeles Olympic Games, athletes trained in both of UCLA’s gyms, the new John Wooden Center, Sunset Canyon Recreation Center and Drake Stadium.",
+    "category": "olympics",
+    "legend": false
+  },
+  {
+    "id": "victory-bell-rose-bowl",
+    "placeName": "Rose Bowl",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.1613,
+      "lon": -118.1676,
+      "osmName": "Rose Bowl Stadium",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "rosebowl"
+    },
+    "title": "The Victory Bell",
+    "text": "The Victory Bell, the UCLA-USC football trophy, is a 295-pound brass bell that originally rang atop a Southern Pacific locomotive. At UCLA home games at the Rose Bowl it sits on the field in front of the student section, and Rally Committee members ring it after each score.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Victory_Bell_(UCLA%E2%80%93USC)",
+    "sourceQuote": "The Victory Bell is a 295-pound (134 kg) brass bell that originally rang atop a Southern Pacific railroad locomotive. […] During UCLA home games at the Rose Bowl and whenever UCLA faces USC at the L.A. Coliseum, it resides on the field in front of the student section. It is rung by members of the Rally Committee after each score.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "joe-josie-live-bears",
+    "placeName": "Bruin Plaza",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.070978,
+      "lon": -118.444772,
+      "osmName": "Bruin Plaza",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Joe and Josie were real bears",
+    "text": "UCLA's mascots were once live animals. In 1950 UCLA purchased Little Joe Bruin, a Himalayan bear cub from India, and in 1961 alumni purchased Josephine Bruin to join him. Costumed mascots took over beginning in 1963.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-mascots-history-rags-bruins",
+    "sourceQuote": "In 1950, UCLA purchased Little Joe Bruin, a Himalayan bear cub from India; in 1961, alumni purchased Josephine Bruin to accompany Little Joe. Alas, bear-keeping turned out to be a bit more work than anyone had anticipated, and both Joe and Josie eventually headed to the San Diego Zoo and the circus, respectively. Beginning in 1963, students and alumni settled for a costumed replica, thus creating the Joe and Josie we now know and love.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "eight-clap-1948",
+    "placeName": "Pauley Pavilion",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07038,
+      "lon": -118.446776,
+      "osmName": "Edwin W. Pauley Pavilion",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Eight claps since 1948",
+    "text": "UCLA's signature cheer, originally called the \"eight-clap yell,\" was introduced by a UCLA student in 1948 to show off Bruin spirit. In the 1990s a band member began extending the \"L,\" a cadence often heard at UCLA sporting events today.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/official-illustrated-guide-eight-clap",
+    "sourceQuote": "IN THE 1990s, a UCLA band member began extending the “L” in the eight-clap. This caught on with many fans, and the new cadence is often heard at UCLA sporting events today. […] WHAT WAS ORIGINALLY called the “eight-clap yell” was introduced by a UCLA student in 1948 to show off Bruin spirit.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "spring-sing-royce-1945",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Champion Serenader of Sorority Row",
+    "text": "Spring Sing debuted in 1945 as a friendly competition in Royce Hall, suggested by William C. Ackerman, for the title of \"Champion Serenader of Sorority Row.\" The first winner was a barbershop quartet from Phi Kappa Psi.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/spring-sing-music-performance-history",
+    "sourceQuote": "It debuted so unassumingly back in 1945, when fraternities aimed to determine once and for all who had the best crooners on campus. To settle the issue, Director of Associated Students William C. Ackerman ’24 — touted for his “frank good fellowship” — suggested a friendly competition in Royce Hall for the title of “Champion Serenader of Sorority Row.” The first winner? A barbershop quartet from Phi Kappa Psi.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "dance-marathon-pauley",
+    "placeName": "Pauley Pavilion",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07038,
+      "lon": -118.446776,
+      "osmName": "Edwin W. Pauley Pavilion",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "26 hours on your feet",
+    "text": "Dance Marathon at UCLA is a 26-hour dance-a-thon in Pauley Pavilion that raises money and awareness for the fight against pediatric AIDS. The first event, held in 2002 with only 180 dancers, raised more than $27,000.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/11-cool-and-endearing-reasons-to-choose-ucla",
+    "sourceQuote": "Dance Marathon at UCLA is a 26-hour dance-a-thon that takes place annually in April in Pauley Pavilion, with the goal of raising money and awareness for the fight against pediatric AIDS. The first event, held in 2002 with only 180 dancers, raised more than $27,000.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "undie-run-shapiro-fountain",
+    "placeName": "Shapiro Fountain",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0722,
+      "lon": -118.442568,
+      "osmName": "Shapiro Fountain",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Finish line of the Undie Run",
+    "text": "On the Wednesday evening of Finals Week, students run through campus in their underwear or skimpy costumes for the quarterly Undie Run. A student committee rerouted the run to end at Shapiro Fountain, where it culminates with students dancing in the fountain.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/University_of_California,_Los_Angeles",
+    "sourceQuote": "The quarterly Undie Run takes place during the Wednesday evening of Finals Week, when students run through the campus in their underwear or in skimpy costumes. With the increasing safety hazards and Police and Administration involvement, a student committee changed the route to a run through campus to Shapiro Fountain, which culminates with students dancing in the fountain.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "moving-day-1929-royce",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Moving day: a 10-mile caravan",
+    "text": "On May 31, 1929, a 10-mile caravan set out from the old Vermont Avenue campus for Westwood. Police led a motorcade of more than 500 cars and trucks loaded with books, furniture and lab equipment, and the campus military band met the arrivals outside Royce Hall.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+    "sourceQuote": "Two months later, May 31, 1929, was a big day in the history of UCLA. Classes on Vermont Avenue were dismissed in the early afternoon. Students, professors and staff gathered on Heliotrope Drive. From there, a 10-mile caravan began to the new campus in Westwood. “Police led the motorcade of more than 500 cars and trucks loaded with books, furniture and laboratory equipment,“ says the history book “UCLA: The First Century,” by Marina Dundjerski. Moore and the campus military band met the arrivals outside Royce Hall.",
+    "category": "history",
+    "legend": false
+  }
+]

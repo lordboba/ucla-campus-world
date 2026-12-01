@@ -1,0 +1,13 @@
+{
+  "slug": "delta_gamma",
+  "name": "Delta Gamma",
+  "zone": "ucla",
+  "buildingId": "way/422245481",
+  "url": "models/delta_gamma.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 464.84, "x1": 466.09, "z0": 326.87, "z1": 328.7, "axis": "x", "a0": 466.06, "a1": 464.86, "h0": 0.76, "h1": 0.76},
+    {"x0": 463.88, "x1": 464.89, "z0": 326.85, "z1": 328.67, "axis": "x", "a0": 464.86, "a1": 463.9, "h0": 0.76, "h1": 0.219}
+  ],
+  "stats": {"triangles": 2172, "glb_mb": 0.31}
+}

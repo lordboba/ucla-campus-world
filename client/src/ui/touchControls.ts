@@ -1,5 +1,6 @@
 // Touch fallback: virtual joystick (left), drag anywhere on the canvas to look,
-// buttons for jump / run / interact (right). Only created on coarse-pointer devices.
+// buttons for jump / run / interact (right) and one large SWING button above them (traversal: press = fire,
+// hold = attached, release = launch). Only created on coarse-pointer devices.
 
 import type { Input } from '../player/input.ts';
 import { h } from './dom.ts';
@@ -51,13 +52,23 @@ export class TouchControls {
       this.input.setMove(this.mx, this.my, this.run);
     });
     const jumpBtn = h('button', { type: 'button', id: 'touch-jump' }, 'Jump');
-    jumpBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); this.input.press('jump'); });
+    // held state too: a longer press jumps higher (variable jump height), a tap is a short hop
+    const hold = (btn: HTMLElement, name: 'swing' | 'jump', onDown?: () => void): void => {
+      let id = -1;
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); id = e.pointerId; try { btn.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ } btn.classList.add('on'); this.input.setHeld(name, true); onDown?.(); });
+      const up = (e: PointerEvent): void => { if (e.pointerId !== id) return; id = -1; btn.classList.remove('on'); this.input.setHeld(name, false); };
+      btn.addEventListener('pointerup', up); btn.addEventListener('pointercancel', up); btn.addEventListener('lostpointercapture', up);
+    };
+    hold(jumpBtn, 'jump', () => this.input.press('jump'));
+    // ONE swing button: press = line to the best anchor, hold = stay on the line, release = launch
+    const swingBtn = h('button', { type: 'button', id: 'touch-swing', class: 'touch-swing', 'aria-label': 'Swing: hold to grapple, release to launch' }, 'Swing');
+    hold(swingBtn, 'swing');
     const useBtn = h('button', { type: 'button', id: 'touch-use' }, 'Use');
     useBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); onInteract(); });
     const mapBtn = h('button', { type: 'button', id: 'touch-map' }, 'Map');
     mapBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' })); });
 
-    this.el = h('div', { class: 'touch hidden' }, stick, h('div', { class: 'touch-buttons' }, runBtn, jumpBtn, mapBtn, useBtn));
+    this.el = h('div', { class: 'touch hidden' }, stick, swingBtn, h('div', { class: 'touch-buttons' }, runBtn, jumpBtn, mapBtn, useBtn));
   }
 
   show(): void { this.el.classList.remove('hidden'); }

@@ -1,0 +1,313 @@
+{
+  "building": "Bunche Hall",
+  "key": "bunche",
+  "osmId": "relation/12967374",
+  "footprintNote": "client/public/world/ucla.json Building.id relation/12967374 (code BUNCHE). One merged 15-vertex outline spanning x 273.4..385.6 (~112 m) by y -394.9..-331.9 (~63 m); centroid [343.7, -370]; mapped entrances at [385.5,-373.8], [345.7,-373.3], [335.2,-369.2]; OSM height 50 m, 14 levels (OSM tags, not verified against a UCLA source). The outline does not separate the tower from any lower wing, so tower dimensions are not known from it. Wikidata Q102254486 also carries OSM relation 12967374.",
+  "sources": [
+    {"url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Bunche_Hall&redirects=1", "title": "Wikipedia: 'Bunche Hall' (redirects to History of the University of California, Los Angeles#More building booms)", "usedFor": "built on filled arroyo land; listed among 1960s bond-financed buildings. There is no stand-alone Bunche Hall article."},
+    {"url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Maynard_Lyndon", "title": "Wikipedia: Maynard Lyndon", "usedFor": "architect (Maynard Lyndon) and 1964 design date; it cites an LA Times obituary 'Maynard Lyndon; Architect for UCLA's Bunche Hall' (Dec 12 1999), which was not fetched (latimes.com not reachable)"},
+    {"url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=University_of_California,_Los_Angeles", "title": "Wikipedia: University of California, Los Angeles", "usedFor": "bust of Ralph Bunche at the entrance overlooking the Franklin D. Murphy Sculpture Garden"},
+    {"url": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Ralph_Bunche", "title": "Wikipedia: Ralph Bunche", "usedFor": "the building is named for Bunche; a bust of him is at the entrance"},
+    {"url": "https://www.wikidata.org/wiki/Special:EntityData/Q102254486.json", "title": "Wikidata Q102254486 (Bunche Hall)", "usedFor": "inception 1964, architect Maynard Lyndon, address 315 Portola Plaza, occupants (Economics, Political Science, Geography, area-studies centers), OSM relation id"},
+    {"url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q28325067|Q102253933|Q102981049|Q104684772|Q101024347|Q7864016|Q107625279|Q107580159|Q106442286|Q107616917|Q108301680|Q213500&props=labels|descriptions|sitelinks&languages=en&format=json", "title": "Wikidata labels for architect/occupant items", "usedFor": "resolving the Wikidata occupant and architect item ids to names"},
+    {"url": "https://commons.wikimedia.org/w/api.php?action=query&list=categorymembers&cmtitle=Category:Bunche_Hall&cmlimit=200&format=json", "title": "Commons: Category:Bunche Hall", "usedFor": "the photo list: 7 files, all exterior or ground-level; none shows the inside of the building"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Bottom_of_Bunche_Hall,_UCLA.jpg", "title": "Commons: Bottom of Bunche Hall, UCLA (ideowl, CC BY 2.0)", "usedFor": "ground-level undercroft/passage: columns, soffit, brick paving, planters, stair"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Bunche_distant.JPG", "title": "Commons: Bunche distant (Alton, CC BY 3.0)", "usedFor": "tower massing and facade grid seen from a distance; used for proportions only"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Rally_(268775581).jpg", "title": "Commons: Rally (Russell Neches, CC BY 2.0)", "usedFor": "upper tower facade (dark grid of panels and recessed windows) and rooftop mechanical screen"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-1209b", "title": "UCLA DTS: Bunche 1209B", "usedFor": "capacity 221, fixed seating, multiple projection, BruinCast; room photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-2209a", "title": "UCLA DTS: Bunche 2209A", "usedFor": "capacity 221, fixed seating, multiple projection; room photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-1265", "title": "UCLA DTS: Bunche 1265", "usedFor": "16-seat seminar room, movable furniture; photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-a152", "title": "UCLA DTS: Bunche A152", "usedFor": "25-seat seminar room, single flat screen; photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-2160", "title": "UCLA DTS: Bunche 2160", "usedFor": "40-seat classroom with fixed seating; photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-2178", "title": "UCLA DTS: Bunche 2178", "usedFor": "38-seat classroom; photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-3178", "title": "UCLA DTS: Bunche 3178", "usedFor": "44-seat classroom; photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-3211", "title": "UCLA DTS: Bunche 3211", "usedFor": "45-seat classroom with an exposed brick wall; photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-3117", "title": "UCLA DTS: Bunche 3117", "usedFor": "27-seat classroom with an exposed brick wall; photo"},
+    {"url": "https://dts.ucla.edu/classroom/bunche-1221a", "title": "UCLA DTS: Bunche 1221A", "usedFor": "34-seat classroom; photo"},
+    {"url": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch", "title": "UCLA Registrar classroom list (via the project's client/public/world/classrooms.json; this host was not fetched in this session)", "usedFor": "room numbers that exist in BUNCHE, from level A up to 11372"}
+  ],
+  "facts": [
+    {"claim": "Bunche Hall was designed by architect Maynard Lyndon in 1964.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Maynard_Lyndon"},
+    {"claim": "Wikidata lists the inception as 1964, the architect as Maynard Lyndon, and the address as 315 Portola Plaza, Los Angeles, CA 90095.", "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q102254486.json"},
+    {"claim": "The building stands on land made by filling a deep arroyo with about 400,000 cubic yards of earth after the war. Schoenberg Hall, the Architecture building and the Murphy Sculpture Garden are on the same filled land.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Bunche_Hall&redirects=1"},
+    {"claim": "Bunche Hall is one of the buildings from the bond-financed construction boom of the 1960s.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=Bunche_Hall&redirects=1"},
+    {"claim": "The building is named for UCLA alumnus Ralph Bunche, winner of the 1950 Nobel Peace Prize. A bust of him at the entrance overlooks the Franklin D. Murphy Sculpture Garden.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&titles=University_of_California,_Los_Angeles"},
+    {"claim": "Wikidata lists these occupants: the Departments of Economics, Political Science and Geography, the Chicana/o and Central American Studies department (marked 'former'), and centers for Near East, Chinese, India and South Asia, African, Latin American and Korean studies.", "sourceUrl": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q28325067|Q102253933|Q102981049|Q104684772|Q101024347|Q7864016|Q107625279|Q107580159|Q106442286|Q107616917|Q108301680|Q213500&props=labels|descriptions|sitelinks&languages=en&format=json"},
+    {"claim": "Rooms 1209B and 2209A each seat 221 in fixed seating and have multiple projection and BruinCast video and audio recording.", "sourceUrl": "https://dts.ucla.edu/classroom/bunche-1209b"},
+    {"claim": "Bunche 2209A: capacity 221, fixed furniture, HDMI input, voice and media sound.", "sourceUrl": "https://dts.ucla.edu/classroom/bunche-2209a"},
+    {"claim": "General-assignment classrooms on floors 2-3 seat 26-45 (2160: 40, 2178: 38, 3178: 44, 3211: 45, 3117: 27). Seminar rooms 1265, 2121, 2150, 2173 and 2174 seat 16 with movable furniture, and A152 seats 25.", "sourceUrl": "https://dts.ucla.edu/classroom/bunche-3211"},
+    {"claim": "The registrar list (in the project's classrooms.json) has Bunche room numbers on an A level (A152, A162, A163) and on floors 1 to 11 (e.g. 11372), so the tower has at least 11 numbered floors above the A level.", "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch"}
+  ],
+  "floors": [
+    {
+      "level": 0,
+      "label": "Ground / plaza level (open undercroft) and A-level rooms",
+      "spaces": [
+        {
+          "name": "Ground-level covered passage under the building (undercroft)",
+          "purpose": "Open-air pedestrian passage through/under the building at grade (Commons description: 'Walking south from Bunche Hall'). It is unclear whether this is under the tower or under a lower wing.",
+          "connectsTo": ["plaza beyond (bright open space at far end)", "stair with black steel railing on the right side up to a raised brick-faced level", "planting beds on both sides"],
+          "approxSizeM": {"w": 14, "d": 30, "h": 4.5},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "A long rectangular covered walkway with three or more bays of free-standing columns. It is open at both ends and at the sides toward the planters.",
+          "ceiling": "Flat concrete soffit with shallow beams and rectangular recessed panels, small round recessed downlights and several rectangular grilles/vents. In the photo it glows a warm orange-tan (late sun on the concrete).",
+          "floor": "Red-brown clay brick pavers laid in running bond/basketweave patches, continuous out to the plaza.",
+          "walls": "No enclosing walls along most of the passage. At right rear is a dark red-brown brick wall/stair core. Low brick planter curbs with concrete caps edge the walk.",
+          "columnsArches": "Square free-standing columns about 1-1.2 m across, in two kinds: raw grey board-marked concrete (larger, closer to the camera) and smooth columns painted terracotta/orange. No arches.",
+          "windows": "Above the soffit the upper volume is a continuous curtain wall of mirror-like glass with dark spandrel panels in a regular aluminium grid. It reflects the trees.",
+          "lighting": "Daylight from the open ends, plus small recessed round downlights in the soffit.",
+          "furniture": "None visible. A small red/yellow sign or posting is on one column.",
+          "colours": ["#a5624a", "#c8703c", "#9b958a", "#b97a4a", "#4d4f45", "#7a2e22"],
+          "notableFeatures": "This is the strongest 'Bunche' moment at ground level in the reference photos: a dark glass box held above a brick-paved, open-air walkway on chunky concrete and terracotta columns, framing a bright view of campus and trees at the far end.",
+          "photoRefs": [{"file": "File:Bottom_of_Bunche_Hall,_UCLA.jpg", "licence": "CC BY 2.0", "author": "ideowl", "whatItShows": "Looking along the covered passage toward a sunlit plaza: brick pavers, square concrete and orange-painted columns, flat soffit with downlights, reflective glass curtain wall above, planters left, stair with black railing right (2008)."}],
+          "confidence": "medium"
+        },
+        {
+          "name": "Entrance with bust of Ralph Bunche",
+          "purpose": "Building entrance facing the Franklin D. Murphy Sculpture Garden, with a bust of Ralph Bunche",
+          "connectsTo": ["Franklin D. Murphy Sculpture Garden", "lobby/elevators (not documented)"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "unknown",
+          "lighting": "unknown",
+          "furniture": "Bust of Ralph Bunche (material, plinth and exact position not found)",
+          "colours": [],
+          "notableFeatures": "The bust is the only interior or entrance feature that a fetched text source names.",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "Seminar room A152",
+          "purpose": "General-assignment seminar room, 25 seats, movable furniture, single flat-screen display",
+          "connectsTo": ["A-level corridor (not documented)"],
+          "approxSizeM": {"w": 7, "d": 8, "h": 2.8},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Small rectangular room",
+          "ceiling": "White acoustic lay-in tile grid (partly out of frame)",
+          "floor": "Dark grey carpet or vinyl",
+          "walls": "Off-white painted walls with several large wall-mounted whiteboard panels (four or more around the room). A wall-mounted flat-panel TV sits between two whiteboards.",
+          "columnsArches": "none visible",
+          "windows": "none visible in photo",
+          "lighting": "Overhead fluorescent/LED panels (out of frame)",
+          "furniture": "Light oak-laminate rectangular tables pushed together into clusters, with teal/slate-blue plastic task chairs on casters",
+          "colours": ["#ece8dc", "#c9a173", "#4f7f95", "#3a3a3c", "#1c1c1c"],
+          "notableFeatures": "Renovated collaborative room; whiteboards on several walls",
+          "photoRefs": [{"file": "https://dts.ucla.edu/sites/default/files/Bunche-A152.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only, do not redistribute)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Two clusters of oak tables with teal chairs, wall TV between whiteboards"}],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 1,
+      "label": "Floor 1 (lecture hall 1209B, classroom 1221A, seminar 1265)",
+      "spaces": [
+        {
+          "name": "Lecture hall 1209B",
+          "purpose": "221-seat general-assignment lecture hall, fixed seating, multiple projection, BruinCast video/audio",
+          "connectsTo": ["floor 1 corridor (not documented)"],
+          "approxSizeM": {"w": 18, "d": 20, "h": 4},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Large rectangular hall; the photo shows only the front wall. Whether the floor is raked is not visible.",
+          "ceiling": "Flat white acoustic tile grid with small square recessed LED downlights in rows. A projector is ceiling-mounted toward the back-right. Ceiling height looks moderate (about 3.5-4 m, estimate).",
+          "floor": "Wood-look plank vinyl in mid grey-brown at the front teaching area",
+          "walls": "Smooth white painted walls with a dark brown/black rubber base. The front wall has two large black-bordered pull-down projection screens side by side. A recessed panel/door is at the far right corner and a small wall speaker is near the corner.",
+          "columnsArches": "none visible",
+          "windows": "none visible on the front wall",
+          "lighting": "Rows of recessed square downlights",
+          "furniture": "Grey steel standing lectern/AV podium with a monitor at front right, black task chair, a small grey waste bin. Front-row fixed seats with black upholstery are just visible at bottom right.",
+          "colours": ["#f2f0ea", "#1d1d1d", "#6f6457", "#9a9a98", "#202020"],
+          "notableFeatures": "Twin projection screens on a plain white wall. Recently renovated, clean minimalist look.",
+          "photoRefs": [{"file": "https://dts.ucla.edu/sites/default/files/Bunche-1209B.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Front of the hall: two big screens, steel podium, wood-look floor, tile ceiling with downlights"}],
+          "confidence": "medium"
+        },
+        {
+          "name": "Classroom 1221A",
+          "purpose": "34-seat general-assignment classroom, fixed seating",
+          "connectsTo": ["floor 1 corridor"],
+          "approxSizeM": {"w": 8, "d": 9, "h": 2.8},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular",
+          "ceiling": "White 2x4 lay-in acoustic tile with 2x4 fluorescent troffers and a ceiling projector",
+          "floor": "Light beige vinyl composition tile (VCT)",
+          "walls": "Cream/off-white painted block or plaster walls. The front wall has two wide black chalkboards with an aluminium chalk tray, and a pull-down white screen hangs in front.",
+          "columnsArches": "A small vertical pipe/pilaster at the left of the front wall",
+          "windows": "none visible",
+          "lighting": "Fluorescent troffers",
+          "furniture": "Blue/navy fixed-pedestal tablet-arm chairs with honey-coloured wood tablets, a light-wood podium, a dark wood/laminate instructor table, a small AV cart with a monitor",
+          "colours": ["#ece6d6", "#2d3236", "#2c3550", "#c4925a", "#d9d2c0", "#8a5a33"],
+          "notableFeatures": "This is the standard 1960s-to-1990s Bunche classroom kit: chalkboards, a pull-down screen, navy tablet-arm chairs and a beige VCT floor.",
+          "photoRefs": [{"file": "https://dts.ucla.edu/sites/default/files/Bunche-1221A.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Front wall with chalkboards and screen, podium, tablet-arm chairs"}],
+          "confidence": "medium"
+        },
+        {
+          "name": "Seminar room 1265",
+          "purpose": "16-seat seminar room, movable furniture",
+          "connectsTo": ["floor 1 corridor"],
+          "approxSizeM": {"w": 6, "d": 7, "h": 2.8},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Small rectangular room",
+          "ceiling": "White lay-in acoustic tile with recessed fluorescent/LED panels",
+          "floor": "Dark charcoal carpet",
+          "walls": "Off-white walls. The front wall has a large wall-mounted projection screen flanked by two whiteboards.",
+          "columnsArches": "A vertical pipe at the left of the front wall",
+          "windows": "none visible",
+          "lighting": "Recessed panels",
+          "furniture": "Two long medium-wood laminate tables with saturated yellow/mustard mesh-back chairs on casters, and a small AV rack at the left",
+          "colours": ["#ece8dc", "#e0a82e", "#9b7a55", "#3a3a3c"],
+          "notableFeatures": "Mustard-yellow chairs, the only strongly coloured furniture seen in the building's photos",
+          "photoRefs": [{"file": "https://dts.ucla.edu/sites/default/files/Bunche-1265.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Two tables with yellow chairs facing a screen between whiteboards"}],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Floor 2 (lecture hall 2209A, classrooms 2121-2181)",
+      "spaces": [
+        {
+          "name": "Lecture hall 2209A",
+          "purpose": "221-seat general-assignment lecture hall, fixed seating, multiple projection, BruinCast",
+          "connectsTo": ["floor 2 corridor (not documented)"],
+          "approxSizeM": {"w": 18, "d": 20, "h": 4},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Large rectangular hall that looks the same as 1209B. 1209B and 2209A may be one hall seen from two levels, or two stacked halls; this was not confirmed.",
+          "ceiling": "White acoustic tile grid with square recessed LED downlights and a ceiling-hung projector",
+          "floor": "Wood-look grey-brown plank vinyl at the front",
+          "walls": "White walls with a dark base. Two large black-bordered pull-down screens hang on the front wall, next to a recessed panel at the right corner and a wall speaker.",
+          "columnsArches": "none visible",
+          "windows": "none visible",
+          "lighting": "Recessed square downlights",
+          "furniture": "Steel standing podium with a monitor and a black chair, and a dark instructor table edge at bottom left",
+          "colours": ["#f2f0ea", "#1d1d1d", "#6f6457", "#9a9a98"],
+          "notableFeatures": "Twin screens, same renovated finish set as 1209B",
+          "photoRefs": [{"file": "https://dts.ucla.edu/sites/default/files/Bunche-2209A.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Front of the hall with two screens, podium, wood-look floor"}],
+          "confidence": "medium"
+        },
+        {
+          "name": "Typical older classroom (2160, 2178)",
+          "purpose": "38-40 seat general-assignment classrooms with fixed seating",
+          "connectsTo": ["floor 2 corridor"],
+          "approxSizeM": {"w": 9, "d": 9, "h": 2.8},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular",
+          "ceiling": "Low white 2x4 acoustic tile with large fluorescent troffers. A projector hangs from the ceiling and wall speakers sit in the upper corners.",
+          "floor": "Light beige/white VCT with grey fleck",
+          "walls": "Cream painted walls. Long continuous black chalkboards with aluminium trays run across the front wall, with a white pull-down screen centred over them. In 2178 a window with horizontal blinds is at the left.",
+          "columnsArches": "none",
+          "windows": "Some rooms have an exterior window with horizontal mini-blinds (2178)",
+          "lighting": "Fluorescent troffers",
+          "furniture": "Navy/blue fixed tablet-arm chairs with honey-wood tablets on steel pedestals, a dark laminate instructor table, a medium-brown wood lectern, a steel AV cart",
+          "colours": ["#ece6d6", "#2d3236", "#2c3550", "#c4925a", "#e3ded2", "#7a4a2a"],
+          "notableFeatures": "Wall-to-wall chalkboards and navy tablet chairs",
+          "photoRefs": [
+            {"file": "https://dts.ucla.edu/sites/default/files/Bunche-2160.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Two chalkboards, centred screen, wood lectern, rows of navy tablet chairs"},
+            {"file": "https://dts.ucla.edu/sites/default/files/Bunche-2178.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Chalkboards, screen, window with blinds at left, AV cart"}
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Floor 3 (classrooms 3117-3211)",
+      "spaces": [
+        {
+          "name": "Classroom with exposed brick wall (3211, 3117)",
+          "purpose": "27-45 seat general-assignment classrooms with fixed seating",
+          "connectsTo": ["floor 3 corridor"],
+          "approxSizeM": {"w": 9, "d": 10, "h": 2.8},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular",
+          "ceiling": "White lay-in acoustic tile with fluorescent troffers and a ceiling projector",
+          "floor": "Light VCT",
+          "walls": "Three cream painted walls. One side wall is exposed red-brown face brick laid in stretcher bond, divided by a white painted pilaster/pipe chase. The front has black chalkboards and a white pull-down screen.",
+          "columnsArches": "Brick pier/pilaster at the side wall",
+          "windows": "none visible",
+          "lighting": "Fluorescent troffers",
+          "furniture": "Grey (3211) or navy (3117) tablet-arm chairs with wood tablets, an oak lectern, a small demo table, a whiteboard panel on the brick wall (3211)",
+          "colours": ["#9a5a3e", "#ece6d6", "#2d3236", "#6e7072", "#c4925a"],
+          "notableFeatures": "Interior brick walls appear inside the classrooms. This suggests a brick masonry core or structure inside the lower block (inference from photos, not a published fact).",
+          "photoRefs": [
+            {"file": "https://dts.ucla.edu/sites/default/files/Bunche-3211.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Grey tablet chairs, chalkboard and screen, brick side wall with white pilaster"},
+            {"file": "https://dts.ucla.edu/sites/default/files/Bunche-3117.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Screen over chalkboards, oak lectern, brick side wall"}
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Classroom 3178",
+          "purpose": "44-seat general-assignment classroom, fixed seating, BruinCast audio",
+          "connectsTo": ["floor 3 corridor"],
+          "approxSizeM": {"w": 9, "d": 10, "h": 2.8},
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular",
+          "ceiling": "White acoustic tile with fluorescent troffers and a wall-mounted screen case near the ceiling",
+          "floor": "Light VCT",
+          "walls": "Cream walls with long black chalkboards. A natural-wood door in a white frame with a narrow glass vision panel is at the front left, next to a recycling bin.",
+          "columnsArches": "none",
+          "windows": "Narrow glazed panel at the left edge",
+          "lighting": "Fluorescent troffers",
+          "furniture": "Navy tablet-arm chairs with wood tablets, a dark folding instructor table",
+          "colours": ["#ece6d6", "#2d3236", "#2c3550", "#b07a45"],
+          "notableFeatures": "Wood classroom door",
+          "photoRefs": [{"file": "https://dts.ucla.edu/sites/default/files/Bunche-3178.jpeg", "licence": "UCLA DTS website photo, licence not stated (reference only)", "author": "UCLA Digital & Technology Solutions", "whatItShows": "Chalkboards, wood door, navy tablet chairs"}],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 4,
+      "label": "Floors 4-11 (tower: departmental offices and seminar rooms; registrar rooms on every floor up to 11372)",
+      "spaces": [
+        {
+          "name": "Tower office floor (generic)",
+          "purpose": "Departmental and research-center offices (Economics, Political Science, Geography and area-studies centers, per Wikidata). There is no layout source.",
+          "connectsTo": ["elevators/stairs (not documented)"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "unknown; the tower floor plate could not be separated from the merged footprint",
+          "ceiling": "unknown",
+          "floor": "unknown",
+          "walls": "unknown",
+          "columnsArches": "unknown",
+          "windows": "From outside, each floor has a continuous band of small, regular, deeply set dark windows in a dark grid of square panels. Seen from the street the tower is a dark brown/bronze grid (Commons photos).",
+          "lighting": "unknown",
+          "furniture": "unknown",
+          "colours": ["#3d3833", "#5a5148"],
+          "notableFeatures": "Small regular windows suggest a corridor flanked by cellular offices (inference only).",
+          "photoRefs": [
+            {"file": "File:Bunche_distant.JPG", "licence": "CC BY 3.0", "author": "Alton", "whatItShows": "Tower from a distance: a long, flat-topped dark grid block with a pale rooftop penthouse, rising over the trees"},
+            {"file": "File:Rally_(268775581).jpg", "licence": "CC BY 2.0", "author": "Russell Neches", "whatItShows": "Upper tower close up: dark square panels with recessed dark windows in each bay, pale end wall, beige ribbed rooftop screen with antennas"}
+          ],
+          "confidence": "low"
+        }
+      ]
+    }
+  ],
+  "circulation": "No published floor plan or directory was found. Known facts: there are rooms on an A level and on floors 1 through 11 (registrar list), an entrance with the Bunche bust faces the Murphy Sculpture Garden, and the OSM outline maps three entrances (east end [385.5,-373.8] and two near [345.7,-373.3] and [335.2,-369.2]). At grade there is an open covered brick-paved passage under the glazed upper volume on concrete and terracotta columns, with a stair (black steel railing) rising beside it. Room numbering on floors 1-3 (1209B/2209A, 1221x, 2121-2181, 3117-3211) suggests corridors of classrooms in the lower floors, and two 221-seat halls with the same '209' number on floors 1 and 2, possibly a single double-height hall. That is an inference, not confirmed. The positions of elevators and stairs are unknown.",
+  "signatureMoments": [
+    "Walking at grade through the open undercroft: a red-brick paved walkway under a dark reflective glass box, held up by square raw-concrete and terracotta-painted columns, with a sunlit view out the far end",
+    "The bust of Ralph Bunche at the entrance, looking toward the Murphy Sculpture Garden",
+    "The tower read from outside and from the upper floors: a dark bronze-brown grid of identical small recessed windows, with a pale ribbed rooftop penthouse",
+    "The 221-seat lecture halls (1209B / 2209A): plain white front wall, two big black-framed screens side by side, steel podium, wood-look floor",
+    "Old-school Bunche classrooms: wall-to-wall black chalkboards, a pull-down screen, navy tablet-arm chairs with honey-wood desks, beige VCT floor, fluorescent troffers",
+    "Exposed red-brown brick walls inside the upper-floor classrooms (3117, 3211)"
+  ],
+  "unknowns": [
+    "'Palm court' (lead from the task): no fetched source mentions a palm court, atrium or courtyard at Bunche Hall, and no photo of one was found. Not verified, so not modelled.",
+    "'Waffle facade' (lead): the Commons photos show a regular grid of square panels with recessed windows, which fits the description, but no fetched text source uses the term. Material (precast concrete versus metal panel) is not confirmed.",
+    "No stand-alone Wikipedia article: 'Bunche Hall' redirects to History of UCLA. Commons Category:Bunche Hall has 7 files and no interior photos.",
+    "File:Bunche_Hall_UCLA_Brutalist_Architecture.jpg (2026) shows a pale concrete block with a clock face and pierced screen panels that does not match the dark grid tower in the other photos. It may be miscategorised and was not used.",
+    "Lobby, elevator lobby, stairs, corridors, office floors and the bust: no photos or descriptions found.",
+    "Whether 1209B and 2209A are one raked hall entered from two levels or two separate halls. DTS gives no seating-layout image or dimensions.",
+    "Tower floor-plate dimensions and floor count: OSM says 14 levels / 50 m, the registrar list reaches floor 11, and no UCLA source gives either figure.",
+    "Original 1964 interior finishes and later renovation dates: none found. The cited LA Times obituary of Maynard Lyndon (Dec 1999) is on a host that cannot be reached.",
+    "DTS classroom photos are small (320x240) and their licence is not stated, so they are for reference only.",
+    "upload.wikimedia.org and the Commons API rate-limited heavily (HTTP 429), and thumb.wikimedia.org was unreachable. 2 of 7 Commons thumbnails (BuncheHall,UCLA.jpg and the 2005/2007 close-ups) were not downloaded or viewed.",
+    "The UCLA Newsroom search is rendered by JavaScript and returned no Bunche building articles. A guessed URL for a 'campus buildings secrets' Bunche Hall article returned 404."
+  ]
+}

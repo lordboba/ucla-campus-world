@@ -69,3 +69,15 @@ export function drawArrow(g: CanvasRenderingContext2D, x: number, y: number, bea
   g.fillStyle = fill; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.5; g.stroke();
   g.restore();
 }
+
+/** Five-pointed gold star (landmark marker) centred on (x, y) with outer radius `r`. */
+export function drawStar(g: CanvasRenderingContext2D, x: number, y: number, r: number): void {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5, rr = i % 2 ? r * 0.45 : r;
+    const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+    if (i) g.lineTo(px, py); else g.moveTo(px, py);
+  }
+  g.closePath();
+  g.fillStyle = '#ffd100'; g.fill(); g.strokeStyle = '#0f1c2c'; g.lineWidth = 1.5; g.stroke();
+}

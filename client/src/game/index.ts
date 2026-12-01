@@ -71,11 +71,21 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
   root.append(top, scoreboard.el, menu.el);
   // the Menu button sits under the HUD's location line when there is one
   (root.querySelector('.hud-buttons') ?? root).append(menu.button);
+  // Touch players have no hotkeys: ONE compact button under the Menu button opens the menu at its Activities
+  // section (Quests, Almanac, Emote, Social ...). It is not part of .hud-buttons, which holds the Menu button only.
+  let activitiesBtn: HTMLButtonElement | null = null;
+  if (root.classList.contains('touch-ui')) {
+    activitiesBtn = h('button', { type: 'button', id: 'touch-activities', class: 'gp-touch-activities hidden', title: 'Activities: quests, almanac, emotes, social', onclick: () => menu.openActivities() }, 'Activities');
+    (root.querySelector('.hud-left') ?? root).append(activitiesBtn);
+    offs.push(() => activitiesBtn?.remove());
+  }
 
   // ---- directory inside the full map ----
   let directory: DirectoryPanel | null = null;
   if (campus) {
     const pick = (e: DirectoryEntry): void => {
+      // entries with their own action (off-campus visits, info cards — added by feature modules) do not set a waypoint
+      if (e.action) { map?.setOpen(false); e.action(); return; }
       if (!guidance.goTo(e)) return;
       const b = campus.buildingById.get(e.buildingId);
       if (b && host.state.zone === 'ucla') map?.centerOn(b.centroid[0], b.centroid[1], 1.2);
@@ -121,7 +131,7 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
     root.style.setProperty('--gp-h', `${any ? top.offsetHeight + 6 : 0}px`);
     if (topPx) root.style.setProperty('--gp-top', `${topPx}px`); else root.style.removeProperty('--gp-top');
   }));
-  const showAll = (): void => { top.classList.remove('hidden'); menu.button.classList.remove('hidden'); };
+  const showAll = (): void => { top.classList.remove('hidden'); menu.button.classList.remove('hidden'); activitiesBtn?.classList.remove('hidden'); };
   if (host.state.started) showAll(); else { top.classList.add('hidden'); menu.button.classList.add('hidden'); offs.push(host.bus.on('game:started', showAll)); }
 
   return {

@@ -1,0 +1,248 @@
+{
+  "building": "Eli and Edythe Broad Art Center",
+  "key": "broad",
+  "osmId": "relation/12967372",
+  "worldBuilding": {
+    "id": "relation/12967372",
+    "code": "BROAD",
+    "source": "client/public/world/ucla.json",
+    "footprintBBoxM": { "w": 84.3, "d": 102.8 },
+    "footprintAreaM2": 4878,
+    "heightM": 40.3,
+    "levels": 11,
+    "entranceCount": 1,
+    "note": "bbox/area computed from the 53-point footprint (metres): x 235.6..319.9, y -593.3..-490.5. Height/levels are world-data values, NOT published figures; UCLA Newsroom calls it an 'eight-story building'. The single world entrance is at [319.8,-577.7] on the east (max-x) edge. The footprint is irregular (tower + lower wing); which polygon part is the low gallery wing vs the tower was not established from sources."
+  },
+  "sources": [
+    { "url": "https://www.wikidata.org/wiki/Special:EntityData/Q105771067.json", "title": "Wikidata: UCLA Broad Art Center (Q105771067)", "usedFor": "OSM relation 12967372, inception 1965, architects William Pereira & Associates and Richard Meier, address 240 Charles E. Young Drive North, occupant Dept. of Design Media Arts, named after Eli and Edythe Broad" },
+    { "url": "https://www.wikidata.org/w/api.php?action=wbgetentities&ids=Q106490031|Q159612|Q106445873|Q100999455|Q1139602|Q72941844|Q1199774&props=labels|descriptions&languages=en&format=json", "title": "Wikidata label lookup", "usedFor": "Resolving Q-ids for architects, occupant, namesakes" },
+    { "url": "https://newsroom.ucla.edu/magazine/dickson-art-center-paintings-collection", "title": "UCLA Magazine (2016): Jump Start (Dickson Art Center history)", "usedFor": "Dickson Art Center opened 1965; Wight Art Gallery named 1973; New Wight Gallery in the lower front building; 2006 renovation and renaming" },
+    { "url": "https://newsroom.ucla.edu/magazine/warner-graduate-art-studios", "title": "UCLA Magazine: Warner graduate art studios", "usedFor": "Richard Meier/Michael Palladino design; art department moved in 2006; 'north end of the main campus'" },
+    { "url": "https://newsroom.ucla.edu/releases/ucla-department-of-design-media-248406", "title": "UCLA Newsroom (Sept 2013): Design | Media Arts fall events", "usedFor": "Room numbers: New Wight Gallery Room 1100, EDA Room 1250, Game Lab Room 3252" },
+    { "url": "https://newsroom.ucla.edu/releases/ucla-department-of-design-media-249697", "title": "UCLA Newsroom (2014): Design | Media Arts winter events", "usedFor": "Confirms Room 1100/1250/3252; EDA used for lectures; Game Lab at Broad Art Center" },
+    { "url": "https://newsroom.ucla.edu/releases/ucla-department-of-design-media-244184", "title": "UCLA Newsroom (Mar 2013): Design | Media Arts spring events", "usedFor": "EDA (Room 1250) used for senior exhibition and lectures; New Wight (1100) for MFA exhibition" },
+    { "url": "https://newsroom.ucla.edu/releases/ucla-department-of-art-announces-248274", "title": "UCLA Newsroom (Sept 2013): Department of Art fall events", "usedFor": "New Wight Gallery located in the Broad Art Center; weekday hours; free admission" },
+    { "url": "https://newsroom.ucla.edu/stories/dancer-to-walk-down-side-of-broad-244922", "title": "UCLA Newsroom (2013): Dancer to walk down side of Broad Art Center", "usedFor": "Building described as eight-story" },
+    { "url": "https://newsroom.ucla.edu/releases/ucla-nears-completion-of-comprehensive-249736", "title": "UCLA Newsroom: seismic program near completion", "usedFor": "Dickson Art Center transformed into Broad Art Center using state seismic mitigation work plus donor funds, new facilities inside older structure" },
+    { "url": "https://newsroom.ucla.edu/magazine/meleko-mokgosi-broad-art-center", "title": "UCLA Magazine (2021): Conversation Piece: The Art of Meleko Mokgosi", "usedFor": "5 ft x 7 ft portrait 'Head of a Woman III' drawn directly on a wall inside the Broad Art Center in 2011; photo of the wall" },
+    { "url": "https://newsroom.ucla.edu/magazine/chancellor-albert-carnesale", "title": "UCLA Magazine: interview with Chancellor Albert Carnesale", "usedFor": "Arts complex by Richard Meier at the campus's northern gateway" },
+    { "url": "https://newsroom.ucla.edu/stories/2026-yummy-bowl-benefit-raises-thousands-campus-food-closet", "title": "UCLA Newsroom (2026): Yummy Bowl benefit", "usedFor": "Plaza outside Broad Art Center used for outdoor events (tables of ceramic bowls)" },
+    { "url": "https://newsroom.ucla.edu/releases/ucla-exhitions-explore-sonic-art-in-times-of-climate-disruption", "title": "UCLA Newsroom (2024): Atmosphere of Sound", "usedFor": "EDA in the Broad Art Center still used as an event venue (2025)" },
+    { "url": "https://en.wikipedia.org/w/api.php?action=parse&page=Elmer_Belt_Library_of_Vinciana&prop=wikitext&format=json", "title": "Wikipedia: Elmer Belt Library of Vinciana", "usedFor": "1966 wood-panelled Belt Library suite inside Dickson Art Center (removed); 2000 $23.2M Broad gift toward ~$52M project (citing LA Times 2006); goals: multimedia, studios, classrooms, galleries; Art Library moved out" },
+    { "url": "https://en.wikipedia.org/w/api.php?action=parse&page=UCLA_School_of_the_Arts_and_Architecture&prop=wikitext&format=json", "title": "Wikipedia: UCLA School of the Arts and Architecture", "usedFor": "Broad Art Center houses the Art and Design Media Arts departments; New Wight Gallery is a School unit" },
+    { "url": "https://en.wikipedia.org/w/api.php?action=parse&page=List_of_works_by_Richard_Meier&prop=wikitext&format=json", "title": "Wikipedia: List of works by Richard Meier", "usedFor": "UCLA Broad Art Center listed 2000-2003 (design/construction years per Meier catalogue)" },
+    { "url": "https://commons.wikimedia.org/w/api.php?action=query&titles=File:2019_UCLA_Broad_Art_Center_1.jpg|File:2019_UCLA_Broad_Art_Center_2.jpg|File:Broad_Art_Center,_by_Meier.jpg&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1024&format=json", "title": "Wikimedia Commons imageinfo for Category:Broad Art Center files", "usedFor": "Licences/authors; file description stating Serra sculpture 'T.E.U.C.L.A.' outside, replaces building damaged in 1994 Northridge earthquake (description says source: Broad Foundation)" },
+    { "url": "https://dts.ucla.edu/classroom/broad-2160e", "title": "UCLA DTS: Broad 2160E", "usedFor": "Capacity 406, fixed seating, projection, six XLR mic inputs, room photo" },
+    { "url": "https://dts.ucla.edu/classroom/broad-2100a", "title": "UCLA DTS: Broad 2100A", "usedFor": "Capacity 83, fixed furniture listed, projection, room photo" },
+    { "url": "https://www.library.ucla.edu/visit/locations/arts-library/", "title": "UCLA Library: Arts Library", "usedFor": "Confirms the Arts Library is NOT in the Broad Art Center (1400 Public Affairs Building)" }
+  ],
+  "facts": [
+    { "claim": "OSM relation 12967372 is the UCLA Broad Art Center; address 240 Charles E. Young Drive North.", "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q105771067.json" },
+    { "claim": "Wikidata lists architects William Pereira & Associates (original) and Richard Meier, inception 1965, and the Department of Design Media Arts as occupant.", "sourceUrl": "https://www.wikidata.org/wiki/Special:EntityData/Q105771067.json" },
+    { "claim": "In 1965 the Dickson Art Center opened to house the art department; it included a large gallery named the Wight Art Gallery in 1973.", "sourceUrl": "https://newsroom.ucla.edu/magazine/dickson-art-center-paintings-collection" },
+    { "claim": "The lower building in front of the Dickson tower housed the Wight Art Gallery and today houses the New Wight Gallery, which exhibits work by students and faculty.", "sourceUrl": "https://newsroom.ucla.edu/magazine/dickson-art-center-paintings-collection" },
+    { "claim": "In 2006 the Dickson Art Center was renovated and renamed the Eli and Edythe Broad Art Center.", "sourceUrl": "https://newsroom.ucla.edu/magazine/dickson-art-center-paintings-collection" },
+    { "claim": "The building was designed by Richard Meier with Michael Palladino; the art department moved in in 2006; it sits at the north end of the main campus.", "sourceUrl": "https://newsroom.ucla.edu/magazine/warner-graduate-art-studios" },
+    { "claim": "The transformation combined state-funded seismic mitigation with donor funds to create new facilities within the older structure.", "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-nears-completion-of-comprehensive-249736" },
+    { "claim": "The Broad gift of $23.2 million (2000) covered almost half of a ~$52 million project for multimedia facilities, studios, classrooms and student exhibition galleries (Wikipedia citing LA Times, 14 Sept 2006).", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=Elmer_Belt_Library_of_Vinciana&prop=wikitext&format=json" },
+    { "claim": "The old Dickson Art Center contained the Art Library and a wood-panelled, antique-furnished Elmer Belt Library suite (dedicated 1966); both were moved out in the conversion.", "sourceUrl": "https://en.wikipedia.org/w/api.php?action=parse&page=Elmer_Belt_Library_of_Vinciana&prop=wikitext&format=json" },
+    { "claim": "Room numbers: New Wight Gallery = Room 1100, EDA = Room 1250, UCLA Game Lab = Room 3252.", "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-department-of-design-media-248406" },
+    { "claim": "The building is described as eight stories.", "sourceUrl": "https://newsroom.ucla.edu/stories/dancer-to-walk-down-side-of-broad-244922" },
+    { "claim": "Room 2160E is an auditorium with capacity 406, fixed seating, single projection, BruinCast video.", "sourceUrl": "https://dts.ucla.edu/classroom/broad-2160e" },
+    { "claim": "Room 2100A is a classroom with capacity 83, listed as fixed furniture/fixed seating, single projection.", "sourceUrl": "https://dts.ucla.edu/classroom/broad-2100a" },
+    { "claim": "Richard Serra's sculpture 'T.E.U.C.L.A.' stands outside the building (Commons file description, attributed to the Broad Foundation).", "sourceUrl": "https://commons.wikimedia.org/w/api.php?action=query&titles=File:2019_UCLA_Broad_Art_Center_1.jpg|File:2019_UCLA_Broad_Art_Center_2.jpg|File:Broad_Art_Center,_by_Meier.jpg&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=1024&format=json" },
+    { "claim": "In 2011 MFA student Meleko Mokgosi drew a 5 ft x 7 ft portrait, 'Head of a Woman III', directly onto a wall inside the building.", "sourceUrl": "https://newsroom.ucla.edu/magazine/meleko-mokgosi-broad-art-center" },
+    { "claim": "Registrar lists rooms in BROAD on floors 1,2,3,4,6,7 (1131,1145,1250,1256,1275; 2100A,2100B,2101,2122,2135,2160E,2250; 3246,3261; 4220,4230,4240,4250,4258; 6220,6230,6250,6260; 7230,7240,7250,7260); only 2100A and 2160E are general-assignment.", "sourceUrl": "https://sa.ucla.edu/RO/Public/SOC/Search/ClassroomGridSearch" }
+  ],
+  "floors": [
+    {
+      "level": 1,
+      "label": "Ground floor / plaza level (low gallery wing + tower base)",
+      "spaces": [
+        {
+          "name": "Broad Art Center plaza (exterior forecourt with Serra sculpture)",
+          "purpose": "Outdoor arrival forecourt and event space between the low wing and the tower; site of Richard Serra's 'T.E.U.C.L.A.'",
+          "connectsTo": ["New Wight Gallery (Room 1100)", "tower lobby / ground-floor glazed entrances", "open stair up to the low wing's upper walkway", "broad steps down to the south"],
+          "approxSizeM": { "w": 45, "d": 35, "h": null },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Open paved court; wide flight of ~6-8 low steps along its front edge (photo img_2019_1); low wing with glazed canopy on the left/west, white tower behind/right.",
+          "ceiling": "Open sky; the low wing's walkway is covered by a sawtooth series of translucent glazed canopies on slender white steel posts.",
+          "floor": "Light buff/grey concrete paving with reddish brick-coloured banding; brick-paved approach below the steps.",
+          "walls": "Low wing: warm brown/terracotta panel cladding behind white columns and a white metal balcony railing; tower: white enamel panels, stacked horizontal balconies with reddish wood louvres, grey board-formed concrete stair/elevator shaft.",
+          "columnsArches": "Thin white round columns supporting the low wing's upper walkway and canopy; no arches.",
+          "windows": "Ground-floor storefront glazing at tower base and low wing; ribbon windows behind balconies on tower floors.",
+          "lighting": "Daylight; lamp posts not documented.",
+          "furniture": "Lawn strip with low concrete sign wall reading 'Eli & Edythe Broad Art Center'; trash bins; scooters seen in photos.",
+          "colours": ["#6E3B22", "#F2F2EE", "#8B4A2B", "#BFB8AC", "#A8A39A", "#5C7F3A"],
+          "notableFeatures": "Serra's 'T.E.U.C.L.A.': a huge rust-brown weathering-steel piece of tilted, curving plates, roughly 4-5 m tall (estimate from photo) — reads as a leaning truncated cone from one side and opened curved shells from another. Sawtooth glass canopies over the low wing.",
+          "photoRefs": [
+            { "file": "File:2019 UCLA Broad Art Center 1.jpg", "licence": "CC BY-SA 4.0", "author": "Beyond My Ken", "whatItShows": "Exterior from the south steps: low wing with glazed sawtooth canopy and open stair at left, white Meier tower with wood louvres behind, Serra sculpture at right." },
+            { "file": "File:2019 UCLA Broad Art Center 2.jpg", "licence": "CC BY-SA 4.0", "author": "Beyond My Ken", "whatItShows": "Plaza view: Serra rust-steel sculpture in front of the tower, canopy-covered low wing at left, lawn and named sign wall at right." },
+            { "file": "File:Broad Art Center, by Meier.jpg", "licence": "CC BY-SA 2.0", "author": "Bang-Ning Hsu", "whatItShows": "Upward view of the tower facade: wood louvre bands, white metal balcony rails, cantilevered white enamel panel bays and grey concrete shaft." }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "New Wight Gallery (Room 1100)",
+          "purpose": "Exhibition gallery for student and faculty work (MFA/senior shows, curated exhibitions); free admission, weekday hours.",
+          "connectsTo": ["Broad Art Center plaza"],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Unknown. Sources say it occupies the 'lower building in front' (the low wing) and was the 'large gallery space' of the 1965 Dickson Art Center.",
+          "ceiling": "Not documented.",
+          "floor": "Not documented.",
+          "walls": "Not documented.",
+          "columnsArches": "Not documented.",
+          "windows": "Not documented.",
+          "lighting": "Not documented.",
+          "furniture": "Not documented.",
+          "colours": [],
+          "notableFeatures": "Successor to the Wight Art Gallery (named 1973 for Frederick S. Wight).",
+          "photoRefs": [],
+          "confidence": "low"
+        },
+        {
+          "name": "EDA (Room 1250)",
+          "purpose": "Design | Media Arts events space used for lectures, senior exhibitions and sound-art programs (still in use 2025). The expansion of 'EDA' was not found in fetched sources.",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Not documented.",
+          "ceiling": "Not documented.",
+          "floor": "Not documented.",
+          "walls": "Not documented.",
+          "columnsArches": "Not documented.",
+          "windows": "Not documented.",
+          "lighting": "Not documented.",
+          "furniture": "Not documented (hosts lectures and exhibitions, so likely flexible).",
+          "colours": [],
+          "notableFeatures": "Also appears in the registrar room list (BROAD 1250, not general-assignment).",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": 2,
+      "label": "Second floor (registrar rooms 2100A-2250)",
+      "spaces": [
+        {
+          "name": "Broad 2160E (auditorium)",
+          "purpose": "General-assignment lecture auditorium, capacity 406.",
+          "connectsTo": [],
+          "approxSizeM": { "w": 20, "d": 25, "h": 6 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Rectangular raked hall; rows of fixed seats stepping down toward a flat front stage area; seating block with side aisles (photo shows ~25+ seats per row).",
+          "ceiling": "Flat, white/light, not well visible in the 320x240 photo.",
+          "floor": "Raked (stepped) seating floor; front stage floor at the bottom.",
+          "walls": "Side walls clad in light honey-coloured vertical wood panelling; front wall plain white.",
+          "columnsArches": "None visible.",
+          "windows": "None visible.",
+          "lighting": "Ceiling downlights; dim photo.",
+          "furniture": "Dark charcoal/near-black upholstered fixed theatre seats; lectern/media cabinet at front right; large white pull-down projection screen centred on the front wall with a black-framed speaker either side.",
+          "colours": ["#C9A27A", "#F0EFEA", "#2B2E2E", "#3A3A38"],
+          "notableFeatures": "Largest room in the building; six XLR mic inputs; BruinCast video.",
+          "photoRefs": [
+            { "file": "https://dts.ucla.edu/sites/default/files/Broad-2160E.jpeg", "licence": "UCLA DTS website photo, copyright UCLA — reference only", "author": "UCLA DTS", "whatItShows": "View from rear of raked auditorium toward screen; wood-panelled side walls, dark seats." }
+          ],
+          "confidence": "medium"
+        },
+        {
+          "name": "Broad 2100A (classroom)",
+          "purpose": "General-assignment classroom, capacity 83.",
+          "connectsTo": [],
+          "approxSizeM": { "w": 10, "d": 12, "h": 3 },
+          "sizeBasis": "estimated-from-photo",
+          "shape": "Flat-floored rectangular classroom.",
+          "ceiling": "White suspended acoustic-tile ceiling with recessed rectangular fluorescent troffers.",
+          "floor": "Pale beige/grey resilient flooring.",
+          "walls": "White/off-white painted.",
+          "columnsArches": "None visible.",
+          "windows": "None visible in photo.",
+          "lighting": "Fluorescent troffers.",
+          "furniture": "Photo shows loose blue tablet-arm chairs, light wood-topped tables on metal legs, black stacking chairs, a wooden upholstered armchair, a dark wood lectern at left front, wide white projection screen across front wall. DTS lists 'Furniture: Fixed / Fixed Seating', which conflicts with the photo (photo may be outdated).",
+          "colours": ["#F2F1EC", "#2E4E8C", "#C49A63", "#E2DDD2", "#4A2E20"],
+          "notableFeatures": "",
+          "photoRefs": [
+            { "file": "https://dts.ucla.edu/sites/default/files/Broad-2100A.jpeg", "licence": "UCLA DTS website photo, copyright UCLA — reference only", "author": "UCLA DTS", "whatItShows": "Classroom with screen, lectern, tables and blue tablet chairs." }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    },
+    {
+      "level": 3,
+      "label": "Third floor",
+      "spaces": [
+        {
+          "name": "UCLA Game Lab (Room 3252)",
+          "purpose": "Design | Media Arts game lab; hosts Game Lab lectures and events.",
+          "connectsTo": [],
+          "approxSizeM": null,
+          "sizeBasis": "estimated-from-footprint",
+          "shape": "Not documented.",
+          "ceiling": "Not documented.",
+          "floor": "Not documented.",
+          "walls": "Not documented.",
+          "columnsArches": "Not documented.",
+          "windows": "Not documented.",
+          "lighting": "Not documented.",
+          "furniture": "Not documented.",
+          "colours": [],
+          "notableFeatures": "Room number from 2013-2014 releases; current status not verified.",
+          "photoRefs": [],
+          "confidence": "low"
+        }
+      ]
+    },
+    {
+      "level": null,
+      "label": "Location within building not published",
+      "spaces": [
+        {
+          "name": "Wall with Meleko Mokgosi's 'Head of a Woman III' (2011)",
+          "purpose": "Permanent wall drawing in a circulation/public area (exact floor and room unknown; artist mentions conversations with passers-by).",
+          "connectsTo": [],
+          "approxSizeM": { "w": 2.1, "d": 0, "h": 1.5 },
+          "sizeBasis": "published",
+          "shape": "Graphite portrait 5 ft x 7 ft (~1.5 x 2.1 m; orientation as published) drawn directly on a flat wall.",
+          "ceiling": "Not visible.",
+          "floor": "Grey polished/sealed concrete.",
+          "walls": "Matte white painted drywall with a pale grey-blue painted base strip; a duplex power outlet beside the drawing.",
+          "columnsArches": "None visible.",
+          "windows": "None visible.",
+          "lighting": "Even, diffuse.",
+          "furniture": "None.",
+          "colours": ["#ECECEA", "#8E8C88", "#B9C7CC", "#3C3C3C"],
+          "notableFeatures": "Large monochrome face of an elderly woman with headwrap and earrings — strongly recognisable wall artwork.",
+          "photoRefs": [
+            { "file": "https://s3.amazonaws.com/cms.ipressroom.com/173/files/20212/6052afca2cfac276368756cf_UC80_BigPicture_HeadofaWomanII/UC80_BigPicture_HeadofaWomanII_bde3e529-ae86-44af-a6d5-2c43c3f8634d-prv.jpg", "licence": "UCLA Magazine photo by Matt Harbicht, copyright UCLA — reference only", "author": "Matt Harbicht / UCLA", "whatItShows": "Whole drawing on white wall, concrete floor and base strip visible." }
+          ],
+          "confidence": "medium"
+        }
+      ]
+    }
+  ],
+  "circulation": "Documented only from exterior photos: the public approach is a broad flight of shallow steps up to a paved plaza; the low (gallery) wing along the west side of the plaza has an exterior upper walkway behind white railings, reached by an open exterior stair at its south end and sheltered by sawtooth glass canopies; the tower's ground floor is glazed toward the plaza, with a grey concrete vertical shaft (stairs/elevators, inferred) on its east side. The world data puts the single entrance on the east edge at [319.8,-577.7]. Interior corridors, lobby, stair and elevator positions are NOT documented in any fetched source. Registrar rooms exist on floors 1-4, 6 and 7 (none listed on 5 or 8).",
+  "signatureMoments": [
+    "Richard Serra's giant rust-brown tilted steel sculpture 'T.E.U.C.L.A.' in the plaza",
+    "White Meier tower with bands of reddish wood louvres, white rails and cantilevered white enamel panel bays",
+    "Sawtooth translucent glass canopies over the low gallery wing's walkway, with an open exterior stair",
+    "Wide shallow steps rising from the south to the plaza and the named sign wall on the lawn",
+    "406-seat raked auditorium 2160E with honey-wood side walls and dark seats",
+    "New Wight Gallery (Room 1100) in the low front wing — the student/faculty exhibition space",
+    "Mokgosi's huge graphite portrait drawn straight onto a white wall over a concrete floor"
+  ],
+  "unknowns": [
+    "No interior photos of the lobby, New Wight Gallery, EDA, Game Lab, studios or corridors were found on Wikimedia Commons (Category:Broad Art Center has only 3 exterior files) or on reachable UCLA hosts.",
+    "Dimensions, ceiling heights and layout of New Wight Gallery (1100), EDA (1250) and Game Lab (3252) are unpublished in fetched sources; the expansion of 'EDA' was not found.",
+    "Exact floor/location of Mokgosi's wall drawing not stated.",
+    "Positions of lobby, stairs, elevators and studios; floor plans not found.",
+    "Official story count conflict: Newsroom says eight-story; world data says 11 levels / 40.3 m; registrar rooms go up to floor 7.",
+    "2100A furniture: DTS table says fixed seating but its photo shows movable tables and tablet chairs.",
+    "Official Serra sculpture dimensions/date not fetched; Wikipedia's Richard Serra article extract does not mention it; the claim rests on a Commons description attributed to the Broad Foundation.",
+    "www.arts.ucla.edu, art.ucla.edu, dma.ucla.edu, Meier Partners and LA Times sources were not on the reachable host list and were not tried; the LA Times $52M figure is second-hand via Wikipedia.",
+    "Commons and Wikipedia frequently returned HTTP 429 (rate-limited); some searches were retried with back-off.",
+    "Registrar classroom source URL (sa.ucla.edu) is cited via client/public/world/classrooms.json, not fetched directly in this session."
+  ]
+}

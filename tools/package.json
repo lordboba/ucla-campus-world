@@ -4,11 +4,24 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "typecheck": "tsc --noEmit",
     "osm": "NODE_USE_ENV_PROXY=1 tsx src/osm.ts",
-    "build:all": "npm run osm && npm run classrooms",
-    "test": "tsx --test src/*.test.ts",
     "classrooms": "NODE_USE_ENV_PROXY=1 tsx src/classrooms.ts",
-    "classrooms:match": "tsx src/classrooms.ts --match-only"
+    "classrooms:match": "tsx src/classrooms.ts --match-only",
+    "dorms": "NODE_USE_ENV_PROXY=1 tsx src/dorms.ts",
+    "dorms:offline": "tsx src/dorms.ts --offline",
+    "dining": "tsx src/dining.ts",
+    "pois": "tsx src/pois.ts",
+    "tunnels": "NODE_USE_ENV_PROXY=1 tsx src/tunnels.ts",
+    "terrain": "NODE_USE_ENV_PROXY=1 tsx src/terrain.ts",
+    "facts": "tsx src/facts.ts",
+    "stairs": "tsx src/stairs.ts",
+    "courtyards": "tsx src/courtyards.ts",
+    "passages": "tsx src/passages.ts",
+    "traffic": "tsx src/traffic.ts",
+    "jrs-site": "tsx src/jrs-site.ts",
+    "build:all": "npm run osm && npm run jrs-site && npm run classrooms && npm run pois && npm run tunnels && npm run terrain && npm run dorms && npm run facts && npm run stairs && npm run courtyards && npm run passages && npm run traffic",
+    "test": "tsx --test src/*.test.ts"
   },
   "dependencies": {
     "cheerio": "^1.2.0",

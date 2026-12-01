@@ -1,0 +1,20 @@
+{
+ "chapter": "Alpha Gamma Omega",
+ "letters": "ΑΓΩ",
+ "osm": "way/231035247",
+ "address": null,
+ "facts": [
+  {
+   "text": "OSM way/231035247: start_date=1952, no address tag",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Alpha chapter founded at UCLA 1927 (Christian fraternity); 1960 yearbook calls the house their 'monastery on the hill'.",
+   "source": "Southern Campus 1960 (UCLA yearbook), PDF page 376: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1960univ).pdf?page=376"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

@@ -1,0 +1,10 @@
+{
+  "slug": "geffen_hall_1",
+  "name": "Geffen Hall",
+  "zone": "ucla",
+  "buildingId": "relation/12978307#1",
+  "url": "models/geffen_hall_1.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 2866, "glb_mb": 0.34}
+}

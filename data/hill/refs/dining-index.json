@@ -1,0 +1,299 @@
+{
+  "generated": "2026-12-01",
+  "scope": "UCLA Housing & Hospitality dining venues on the Hill (plus Epicuria at Ackerman, which is off-Hill) as listed on dining.ucla.edu, academic year 2026-27",
+  "venues": [
+    {
+      "id": "de-neve",
+      "name": "De Neve Restaurant (site menu label \"De Neve Dining\")",
+      "file": "dining-de-neve.json",
+      "style": "ayce",
+      "building": "De Neve Commons, lower level",
+      "onHill": true,
+      "dormIds": [
+        "dykstra-hall",
+        "de-neve-acacia",
+        "de-neve-birch",
+        "de-neve-cedar",
+        "de-neve-dogwood",
+        "de-neve-evergreen",
+        "de-neve-fir",
+        "de-neve-gardenia",
+        "de-neve-holly"
+      ]
+    },
+    {
+      "id": "bruin-plate",
+      "name": "Bruin Plate",
+      "file": "dining-bruin-plate.json",
+      "style": "ayce",
+      "building": "Carnesale Commons (formerly Sproul Presidio)",
+      "onHill": true,
+      "dormIds": [
+        "sproul-hall",
+        "sproul-cove",
+        "sproul-landing"
+      ]
+    },
+    {
+      "id": "epicuria-covel",
+      "name": "Epicuria at Covel",
+      "file": "dining-epicuria-covel.json",
+      "style": "ayce",
+      "building": "Covel Commons, lower level",
+      "onHill": true,
+      "dormIds": [
+        "sunset-village-canyon-point",
+        "sunset-village-delta-terrace",
+        "sunset-village-courtside"
+      ]
+    },
+    {
+      "id": "feast-rieber",
+      "name": "FEAST at Rieber",
+      "file": "dining-feast-rieber.json",
+      "style": "ayce",
+      "building": "Rieber Hall (adjacent to the ground floor)",
+      "onHill": true,
+      "dormIds": [
+        "rieber-hall",
+        "rieber-terrace",
+        "rieber-vista",
+        "saxon-suites",
+        "olympic-hall",
+        "centennial-hall"
+      ]
+    },
+    {
+      "id": "bruin-cafe",
+      "name": "Bruin Café",
+      "file": "dining-bruin-cafe.json",
+      "style": "quick-service",
+      "building": "Sproul Hall (adjacent to the ground floor)",
+      "onHill": true,
+      "dormIds": [
+        "sproul-hall",
+        "sproul-cove",
+        "sproul-landing"
+      ]
+    },
+    {
+      "id": "rendezvous",
+      "name": "Rendezvous",
+      "file": "dining-rendezvous.json",
+      "style": "quick-service",
+      "building": "Rieber Terrace (adjacent to the ground floor)",
+      "onHill": true,
+      "dormIds": [
+        "rieber-terrace",
+        "rieber-vista",
+        "rieber-hall",
+        "saxon-suites"
+      ]
+    },
+    {
+      "id": "the-study",
+      "name": "The Study at Hedrick",
+      "file": "dining-the-study.json",
+      "style": "quick-service",
+      "building": "Hedrick Hall (adjacent to the ground floor)",
+      "onHill": true,
+      "dormIds": [
+        "hedrick-hall",
+        "hedrick-summit",
+        "hitch-suites"
+      ]
+    },
+    {
+      "id": "the-drey",
+      "name": "The Drey",
+      "file": "dining-the-drey.json",
+      "style": "quick-service",
+      "building": "Olympic Hall (first two floors / podium)",
+      "onHill": true,
+      "dormIds": [
+        "olympic-hall",
+        "centennial-hall"
+      ]
+    },
+    {
+      "id": "cafe-1919",
+      "name": "Café 1919",
+      "file": "dining-cafe-1919.json",
+      "style": "quick-service",
+      "building": "Delta Terrace (adjacent to the ground floor)",
+      "onHill": true,
+      "dormIds": [
+        "sunset-village-delta-terrace",
+        "sunset-village-canyon-point",
+        "sunset-village-courtside"
+      ]
+    },
+    {
+      "id": "bruin-bowl",
+      "name": "Bruin Bowl",
+      "file": "dining-bruin-bowl.json",
+      "style": "quick-service",
+      "building": null,
+      "onHill": null,
+      "dormIds": []
+    },
+    {
+      "id": "epicuria-ackerman",
+      "name": "Epicuria at Ackerman",
+      "file": "dining-epicuria-ackerman.json",
+      "style": "quick-service",
+      "building": "Ackerman Union, Level A (address says Level 1)",
+      "onHill": false,
+      "dormIds": []
+    }
+  ],
+  "otherServices": [
+    {
+      "name": "Food Trucks (meal-swipe)",
+      "where": "Sproul and Rieber truck stops on the Hill",
+      "hours": "slots 11-2, 5-8:30, 9 pm-12 am; usually only the late slot is filled (e.g. 9 pm-12 am Sun-Tue at Sproul)",
+      "swipe": "Resident meal plan, physical BruinCard required; temporary meal passes not accepted",
+      "source": "https://dining.ucla.edu/meal-swipe-exchange/"
+    },
+    {
+      "name": "To-Go Lunches",
+      "where": "Bruin Café, Bruin Plate, The Drey, The Study at Hedrick",
+      "hours": "Mon-Fri 7-11 am",
+      "swipe": "1 lunch swipe during breakfast hours: entree, two sides, canned drink, frozen water; passport punch card",
+      "source": "https://dining.ucla.edu/to-go-lunches/"
+    }
+  ],
+  "closedOrRenamed": [
+    {
+      "old": "Covel Commons Residential Restaurant",
+      "now": "Epicuria at Covel",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+    },
+    {
+      "old": "De Neve Late Night (nightly quick-service conversion of De Neve)",
+      "now": "\"Extended Dinner\" period at De Neve (10 pm-12 am weekdays); no separate venue page",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": true
+    },
+    {
+      "old": "Spice Kitchen (URL /spice-kitchen/)",
+      "now": "FEAST at Rieber; \"Spice Kitchen\" is now a station inside FEAST",
+      "source": "https://dining.ucla.edu/spice-kitchen/"
+    },
+    {
+      "old": "Sproul Presidio",
+      "now": "Carnesale Commons (renamed Oct 2013); houses Bruin Plate",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+    },
+    {
+      "old": "\"Hedrick food hall\"",
+      "now": "Not found; the only Hedrick venue is The Study at Hedrick",
+      "source": "https://dining.ucla.edu/dining-locations/"
+    },
+    {
+      "old": "(new)",
+      "now": "Bruin Bowl - new 2026 boutique location, location unpublished",
+      "source": "https://dining.ucla.edu/dining-locations/"
+    }
+  ],
+  "mealSwipeFlow": {
+    "plans": [
+      "19 Premier (19P)",
+      "19 Regular (19R)",
+      "14 Premier (14P)",
+      "14 Regular (14R)",
+      "11 Premier (11P)",
+      "11 Regular (11R)"
+    ],
+    "regular": "Fixed number of meals per week, no carry-over; only one entry per designated meal period. 19R covers B/L/D Mon-Fri + brunch and dinner Sat/Sun.",
+    "premier": "Preset number of meals per quarter; unused meals carry week to week; can be used for extra meals/snacks and for friends or family; expire end of quarter.",
+    "included": "Meal plans are included in the on-campus housing contract; chosen when accepting the housing offer; upgrades any time, downgrades by the first Sunday of the quarter, via Housing portal, no fee.",
+    "residentialRestaurants": "All buffet, all-you-care-to-eat, up to ~10 entree options per meal. Payment by Meal Plan, BruinCard EasyPay or Meal Ticket only - no cash or credit. Dinner restricted to meal-plan students; others may buy breakfast/lunch (EasyPay 19/22/24/30 USD for B/L-brunch/D/theme dinner; cash/visitor card 25/28/30/33).",
+    "entryMechanics": "BruinCard presented/swiped at the restaurant entrance (cashier/host stand) deducts one meal - physical BruinCard explicitly required at food trucks. The exact tap-vs-swipe hardware and the host-stand layout are not described on any fetched page (estimate).",
+    "quickService": "Boutique locations take Meal Plan, EasyPay, Visitor BruinCard or credit card (photo ID); counter service; Transact Mobile Ordering app (choose \"UCLA Housing & Hospitality Dining\", UCLA SSO login, QR pickup within 1 hour, non-transferable).",
+    "guests": "Residents must accompany guests at all times, including in restaurants.",
+    "balances": "https://myhousing.hhs.ucla.edu/shib/swipes (login, not fetched)",
+    "sources": [
+      "https://dining.ucla.edu/academic-year-meal-plans/",
+      "https://dining.ucla.edu/meal-prices/",
+      "https://dining.ucla.edu/dining-locations/",
+      "https://dining.ucla.edu/hours/",
+      "https://dining.ucla.edu/about-us/nutrition-education/services-programs/mobile-ordering/",
+      "https://dining.ucla.edu/meal-swipe-exchange/",
+      "https://dining.ucla.edu/to-go-lunches/",
+      "https://dining.ucla.edu/cafe-1919/"
+    ]
+  },
+  "menuSiteFindings": {
+    "menu.dining.ucla.edu": "Every path (/, /Menus/BruinPlate, /Hours) returns HTTP 301 to the same path on dining.ucla.edu; the legacy menu site is gone (the housing portal still links http://menu.dining.ucla.edu/hours/).",
+    "perVenuePage": "https://dining.ucla.edu/<slug>/  and  https://dining.ucla.edu/<slug>/?date=YYYY-MM-DD (date dropdown offers yesterday..today+5; earlier dates silently fall back to the earliest allowed day). Slugs: bruin-plate, de-neve-dining, epicuria-at-covel, spice-kitchen (FEAST), bruin-cafe, cafe-1919, rendezvous, the-study-at-hedrick, the-drey, bruin-bowl, epicuria-at-ackerman.",
+    "stationParse": "WORKS. Server-rendered HTML: each meal period has <select class=\"... category-anchors--dropdown mobile-categories-anchors\"> whose <option value=\"{meal}-{Station-Slug}\">Station Name</option> list the stations; meal prefix is breakfast/lunch/dinner for residential restaurants and \"allday\" for boutique menus. Station blocks are <div class=\"meal-station\" id=\"{meal}-{Station-Slug}\">. Today's hours: <span class=\"meal-name\">/<span class=\"meal-time\">.",
+    "allVenuesOnePage": "https://dining.ucla.edu/menus-at-a-glance/?date=YYYY-MM-DD (four residential restaurants, all meals).",
+    "hoursParse": "https://dining.ucla.edu/hours/ has 7 <div class=\"hours-day-panel\" data-day-index=\"0..6\"> tables (<td data-label=\"Location|Breakfast|Lunch|Dinner|Extended Dinner\">); index 0 = today. Caveat: on 2026-11-30 the panels for later weekdays still held last week's Thanksgiving data, i.e. panels behave like a per-weekday template; ?date= has no effect.",
+    "json": "No JSON API: /wp-json/ returns 401. Menu for weekends looked templated (B/L/D rows shown even for days the hours table marks closed), so menu presence does not imply open.",
+    "nutritionCalc": "/nutrition-calculator/?menu_id=<n> linked per meal (not fetched).",
+    "occupancy": "Pages load an \"activity meter\" plugin (admin-ajax action so_getnewquote, location_id) - live crowding, not fetched."
+  },
+  "hosts": {
+    "ok": [
+      "dining.ucla.edu",
+      "menu.dining.ucla.edu (redirects only)",
+      "portal.housing.ucla.edu",
+      "housing.ucla.edu",
+      "newsroom.ucla.edu",
+      "en.wikipedia.org (action=raw ok; API later 429)",
+      "upload.wikimedia.org (partial: some 429)",
+      "commons.wikimedia.org (search ok, then 429)"
+    ],
+    "refusedOrLimited": [
+      {
+        "host": "live-ucla-dining.pantheonsite.io",
+        "what": "proxy CONNECT 403 (image CDN used in page markup); same files fetched from dining.ucla.edu/wp-content/uploads instead"
+      },
+      {
+        "host": "commons.wikimedia.org",
+        "what": "HTTP 429 on imageinfo API and some searches after ~12 requests at 3 s spacing"
+      },
+      {
+        "host": "en.wikipedia.org",
+        "what": "HTTP 429 on imageinfo API"
+      },
+      {
+        "host": "upload.wikimedia.org",
+        "what": "HTTP 429 on 5 of 11 thumbnails; 400 for non-standard thumb width 1024 (use 960)"
+      },
+      {
+        "host": "dining.ucla.edu/wp-json/",
+        "what": "HTTP 401"
+      },
+      {
+        "host": "ucla.app.box.com (Restaurant Locations Map PDF)",
+        "what": "not attempted - not an allowed host"
+      }
+    ]
+  },
+  "photosStudied": {
+    "dir": "data/raw/dining/photos/ (gitignored, study only, do not ship)",
+    "files": [
+      "UCLA_Carnesale_Commons.jpg (Commons)",
+      "The_Study_at_Hedrick,_front_study_area,_UCLA_(August_2017).jpg (Commons)",
+      "UCLA_De_neve_2016-03-13.jpg (Commons, food on tables)",
+      "UCLA_Rendezvous_2015-09-28.jpg (Commons, takeout box)",
+      "dining_MG_6911.jpg (De Neve main hall)",
+      "dining_8R9A8513.jpg (Epicuria at Covel)",
+      "dining_3020.jpg (FEAST)",
+      "dining_HedrickHall_JEPHOTO_199-w1.jpg (The Study)",
+      "dining_Rendezvous_DSC_0202.jpg",
+      "dining_Cafe-1919_8R9A2274-2-1024x1024.jpg",
+      "dining_The-Drey_5DM47424_Ext.jpg",
+      "plus food-only hero images"
+    ]
+  },
+  "notFound": [
+    "typical Saturday hours and weekend brunch times for any venue (site showed Thanksgiving closure data)",
+    "seating capacities (only the Wikipedia 750-seat in-fill hall figure)",
+    "Bruin Bowl location",
+    "exterior photos of De Neve Commons, Covel Commons, Rieber Hall dining (Commons 429)",
+    "Hedrick food hall (does not exist)"
+  ]
+}

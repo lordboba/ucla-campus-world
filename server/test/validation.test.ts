@@ -36,6 +36,19 @@ test('parseC2S: strips unknown fields from state', () => {
   assert.deepEqual(Object.keys(r.msg).sort(), ['anim', 'interior', 'p', 'room', 't', 'yaw', 'zone']);
 });
 
+test('parseC2S: traversal anims and the grapple anchor (finite, near the player, outdoors only)', () => {
+  for (const anim of ['fall', 'swing', 'wallrun', 'climb', 'roll']) assert.ok(parseC2S(state({ anim })).ok, anim);
+  const ok = parseC2S(state({ anim: 'swing', g: [10, 30, -5] }));
+  assert.ok(ok.ok && ok.msg.t === 'state');
+  assert.deepEqual(ok.ok && ok.msg.t === 'state' ? ok.msg.g : null, [10, 30, -5]);
+  // null / absent = no line; indoors the anchor is dropped, not an error
+  const none = parseC2S(state({ g: null })), indoors = parseC2S(state({ interior: 'way/1', g: [1, 5, 3] }));
+  assert.ok(none.ok && none.msg.t === 'state' && none.msg.g === undefined);
+  assert.ok(indoors.ok && indoors.msg.t === 'state' && indoors.msg.g === undefined);
+  for (const g of [[1, 2], [1, 2, 'x'], 'abc', [1, 2, 3, 4], [1, 500, 3], [200, 2, 3], [1, null, 3], {}]) assert.equal(parseC2S(state({ g })).ok, false, JSON.stringify(g));
+  assert.equal(parseC2S('{"t":"state","zone":"ucla","interior":null,"room":null,"p":[1,2,3],"yaw":0,"anim":"swing","g":[1e999,0,0]}').ok, false);
+});
+
 test('parseC2S: rejects malformed input without throwing', () => {
   const bad = [
     '', 'not json', 'null', '[]', '42', '"str"', '{}', '{"t":"nope"}', '{"t":"join"}', '{"t":"join","name":5,"color":"#000000"}',
@@ -78,4 +91,16 @@ test('RateLimiter: 5 per 5 s sliding window', () => {
   assert.equal(rl.allow(6000), false);
   assert.equal(rl.allow(6004), true);   // the remaining four expire by 6004 ...
   assert.equal(rl.allow(20_000), true);
+});
+
+test('state: equipped cosmetics are an optional short list of reward-id shaped strings', () => {
+  const base = { t: 'state', zone: 'ucla', interior: null, room: null, p: [0, 0, 0], yaw: 0, anim: 'idle' };
+  const ok = parseC2S(JSON.stringify({ ...base, cos: ['title-punctual', 'trail-honey-paws'] }));
+  assert.ok(ok.ok && ok.msg.t === 'state');
+  assert.deepEqual(ok.msg.cos, ['title-punctual', 'trail-honey-paws']);
+  const none = parseC2S(JSON.stringify({ ...base, cos: [] }));
+  assert.ok(none.ok && none.msg.t === 'state' && none.msg.cos === undefined);
+  for (const bad of [['<b>'], 'title', [1], ['a', 'b', 'c', 'd', 'e', 'f'], ['x'.repeat(41)]]) {
+    assert.equal(parseC2S(JSON.stringify({ ...base, cos: bad })).ok, false, JSON.stringify(bad));
+  }
 });

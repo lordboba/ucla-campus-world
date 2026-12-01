@@ -1,0 +1,342 @@
+[
+  {
+    "id": "public-affairs-building-former-business-school",
+    "placeName": "Public Affairs Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07434,
+      "lon": -118.4392,
+      "osmName": "Public Affairs Building",
+      "registrarCode": "PUB AFF",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Before Anderson, business lived here",
+    "text": "Before the Anderson complex was built, UCLA's business school occupied this midcentury building. When the school was named for John E. Anderson in 1987, its leaders were already dreaming of a new home; the old one now houses the Luskin School of Public Affairs.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/history-anderson-school-architecture",
+    "sourceQuote": "In 1987, when the UCLA business school was named the John E. Anderson Graduate School of Management, honoring benefactor John E. Anderson ’40, the name reflected the school’s expansion beyond business to include management of nonprofits and other organizations. To embrace that expanded mission, Dean J. Clayburn La Force M.A. ’58, Ph.D. ’62, Chancellor Charles Young M.A. ’57, Ph.D. ’60 and others dreamt of a new complex for the school, which then occupied the midcentury building that is now home to the Luskin School of Public Affairs.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "public-affairs-building-arts-library-space",
+    "placeName": "Public Affairs Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07434,
+      "lon": -118.4392,
+      "osmName": "Public Affairs Building",
+      "registrarCode": "PUB AFF",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A library swap in Public Affairs",
+    "text": "When UCLA's Art Library had to leave Dickson Art Center, it was relocated to a space in the Public Affairs Building that had formerly housed the business school's library.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Elmer_Belt_Library_of_Vinciana",
+    "sourceQuote": "As a result, the Art Library was relocated to a space in the Meyer & Renee Luskin Public Affairs building that had formerly housed the business school's library.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "young-hall-william-gould-young",
+    "placeName": "Young Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06871,
+      "lon": -118.44131,
+      "osmName": "Young Hall",
+      "registrarCode": "WGYOUNG",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Named for a chemist turned planner",
+    "text": "Young Hall honors William Gould Young, who joined UCLA's chemistry department as an instructor in 1930 and rose to dean of physical sciences in 1948 and vice chancellor for planning in 1957. He published more than 130 research papers before turning fully to administration.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "William Gould Young joined the Department of Chemistry at UCLA as an instructor in 1930. He rose through the ranks and eventually became dean of physical sciences in 1948 and vice chancellor for planning in 1957. He was an authority in the field of physical organic chemistry, with more than 130 research papers published before fully committing himself as an administrator.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "pritzker-hall-paul-williams-1967",
+    "placeName": "Pritzker Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06964,
+      "lon": -118.44076,
+      "osmName": "Pritzker Hall",
+      "registrarCode": "PRITZKER",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A Paul Revere Williams original",
+    "text": "Pritzker Hall, home of UCLA's psychology department, opened in 1967 and was designed by Los Angeles architect Paul Revere Williams. Its renovation, led by CO Architects, earned LEED platinum certification and a Los Angeles Business Council award for architectural preservation.",
+    "sourceUrl": "https://newsroom.ucla.edu/dept/faculty/pritzker-hall-renovation-wins-labc-architectural-award",
+    "sourceQuote": "Pritzker Hall, the recently renovated home of UCLA’s psychology department, has been recognized by the Los Angeles Business Council for excellence in architectural preservation. The renovation was supported by a $30 million gift from the Anthony and Jeanne Pritzker Family Foundation. The gift included $10 million for the Anthony and Jeanne Pritzker Endowment for Excellence, which supports faculty and student research in psychology and will fund future infrastructure needs. CO Architects led the renovation work, which includes seismic safety improvements, an expanded lobby and new collaboration and research space. The renovation earned a LEED platinum certification for energy efficiency and sustainability. The original structure, which opened in 1967, was designed by famed Los Angeles architect Paul Revere Williams, who also designed UCLA’s La Kretz Botany Building.",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "life-sciences-building-albert-stewart-reliefs",
+    "placeName": "Life Sciences Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06713,
+      "lon": -118.44245,
+      "osmName": "Life Sciences Building",
+      "registrarCode": "LS",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Reliefs by Albert Stewart",
+    "text": "Wikipedia's list of sculptor Albert Stewart's architectural sculpture includes reliefs on UCLA's Life Science Building, dated 1953.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Albert_Stewart_(sculptor)",
+    "sourceQuote": "Reliefs, Life Science Building, UCLA, Los Angeles, California 1953",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "rolfe-hall-franklin-prescott-rolfe",
+    "placeName": "Rolfe Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07385,
+      "lon": -118.44222,
+      "osmName": "Rolfe Hall",
+      "registrarCode": "ROLFE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The English teacher behind Rolfe Hall",
+    "text": "Rolfe Hall is named for Franklin Prescott Rolfe, who taught English at UCLA for 29 years. He chaired the English Department and the Humanities Division and served as dean of the College of Letters and Science.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Franklin Prescott Rolfe held a number of administrative positions at UCLA. He chaired the English Department and the Humanities Division and served as dean of the College of Letters and Science. He also taught English at UCLA for 29 years.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "rolfe-hall-forgotten-speech-tapes",
+    "placeName": "Rolfe Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07385,
+      "lon": -118.44222,
+      "osmName": "Rolfe Hall",
+      "registrarCode": "ROLFE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A storage room full of the '60s",
+    "text": "Reel-to-reel tapes of campus speeches by figures such as Benjamin Spock, Alan Watts, Jonas Salk and Robert Oppenheimer languished in a storage room on the first floor of Rolfe Hall, where communication studies is housed, a 2014 UCLA release reported.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/ucla-unveils-digitized-speeches-from-turbulent-decade",
+    "sourceQuote": "Pearls of wisdom from such towering figures as pediatrician Benjamin Spock, Buddhism mainstreamer Alan Watts, Polio vaccine inventor Jonas Salk and atom bomb father Robert Oppenheimer were recorded onto reel-to-reel tapes when they were delivered. The tapes languished until last fall in a storage room on the first floor of Rolfe Hall, where communication studies is housed.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "engineering-iv-nanolab-teaching-cleanroom",
+    "placeName": "Engineering IV",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06879,
+      "lon": -118.44386,
+      "osmName": "Engineering IV",
+      "registrarCode": "ENGR IV",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A cleanroom you can take a class in",
+    "text": "Engineering IV holds the UCLA Samueli location of the UCLA NanoLab. According to a 2020 announcement, it hosts equipment for specialized processes such as advanced etching and is also used as a teaching laboratory for students in engineering and the sciences.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/nanolab-cleanroom-nanofabrication-facilities",
+    "sourceQuote": "The NanoLab location in CNSI will house a full suite of equipment to support most common nanofabrication processes. The location at UCLA Samueli, which is in the nearby Engineering IV building, will host equipment for specialized processes such as advanced etching and continue to be used as a teaching laboratory for UCLA students in engineering and the sciences.",
+    "category": "science",
+    "legend": false
+  },
+  {
+    "id": "public-health-fielding-naming-2012",
+    "placeName": "School of Public Health",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06673,
+      "lon": -118.44361,
+      "osmName": "School of Public Health",
+      "registrarCode": "PUB HLT",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A new name on the building in 2012",
+    "text": "On Feb. 16, 2012, UCLA's public health school received a gift valued at $50 million from the Fielding family. On March 22, 2012, it was officially named the UCLA Jonathan and Karin Fielding School of Public Health and the new sign on the building was unveiled.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/UCLA_Fielding_School_of_Public_Health",
+    "sourceQuote": "On February 16, 2012, the school received a gift valued at $50 million from the Fielding family, the largest single donation the school has received since its creation in 1962. On March 22, 2012 the school was officially named the UCLA Jonathan and Karin Fielding School of Public Health and the new sign on the building was unveiled.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "pab-classroom-modernization-pilot",
+    "placeName": "Physics and Astronomy Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07073,
+      "lon": -118.44163,
+      "osmName": "Physics & Astronomy Building",
+      "registrarCode": "PAB",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Test bed for the classroom of the future",
+    "text": "Two classrooms in the Physics and Astronomy Building, with four in Kaplan Hall, were upgraded over one summer in UCLA's $4.3 million General Assignment Classroom Modernization Pilot Project, UCLA Newsroom reported in December 2025. The new designs drew on input from instructors.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/classroom-pilot-project-modernizes-campus-learning-spaces",
+    "sourceQuote": "Over the summer, four classrooms in Kaplan Hall and two in the Physics and Astronomy Building received significant upgrades through the General Assignment Classroom Modernization Pilot Project, a $4.3 million investment done in collaboration between the UCLA Teaching and Learning Center (TLC), Digital & Technology Solutions (DTS), and Facilities Management (FM). The new classroom designs drew on input from UCLA instructors to deliver a cutting-edge learning environment.",
+    "category": "culture",
+    "legend": false
+  },
+  {
+    "id": "pab-connected-to-knudsen-hall",
+    "placeName": "Physics and Astronomy Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07073,
+      "lon": -118.44163,
+      "osmName": "Physics & Astronomy Building",
+      "registrarCode": "PAB",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Joined to Knudsen Hall at the hip",
+    "text": "The Physics and Astronomy Building is a newer addition that is connected to its neighbor, Knudsen Hall, on multiple levels, as UCLA Magazine has pointed out.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ansel-adams-photography",
+    "sourceQuote": "Another difference — invisible from this angle — is the addition of the new Physics and Astronomy Building, connected to Knudsen Hall on multiple levels.",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "bsrb-stem-cell-labs-one-floor-apart",
+    "placeName": "Biomedical Sciences Research Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06734,
+      "lon": -118.44142,
+      "osmName": null,
+      "registrarCode": "BIO SCI",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Stem cell science by staircase",
+    "text": "UCLA scientists Plath and Lowry, who produced iPS cells from an adult human skin cell, had labs one floor apart in the Biomedical Sciences Research Building. A 2011 UCLA Magazine story described their lab members running up and down the stairs to consult one another.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/stem-cell-research-medicine-breakthroughs",
+    "sourceQuote": "Building on the Japanese discovery, Plath and Lowry — through several attempts — made a huge breakthrough: By using the same four genes, they produced iPS cells from an adult human skin cell. It was a seminal leap in regenerative medicine. “If we can take a skin cell back into an embryonic state,” Plath explains, “we can override what was set up in development.” Plath and Lowry were the first in California to make the discovery, and it would not have been possible without first knowing how to successfully grow human ES cells in the lab. The team has now created about 50 iPS lines for future use. All Together Now In the Biomedical Sciences Research Building, Lowry’s lab is one floor above Plath’s, and the two scientists talk by phone several times a day, while the postdocs, students and technicians in their labs run up and down the stairs consulting one another.",
+    "category": "science",
+    "legend": false
+  },
+  {
+    "id": "cornell-hall-1995-namesake",
+    "placeName": "Cornell Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07397,
+      "lon": -118.44338,
+      "osmName": "Cornell Hall",
+      "registrarCode": "CORNELL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Cornell Hall has nothing to do with Ithaca",
+    "text": "Constructed in 1995 as part of UCLA's Anderson School of Management, Cornell Hall is named after Clark and Barbara June (B.J.) Cornell, who funded it. Clark Cornell founded the Forms Engineering Company.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Constructed in 1995, Cornell Hall is named after Clark and Barbara June (B.J.) Cornell, who funded this new addition to UCLA’s Anderson School of Management. Cornell is also the chairman and founder of the Forms Engineering Company, one of the West’s leading mail printing companies.",
+    "category": "history",
+    "legend": false
+  },
+  {
+    "id": "sac-mens-gym-basketball-bo-barn",
+    "placeName": "Student Activities Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07152,
+      "lon": -118.44415,
+      "osmName": "Student Activities Center (SAC)",
+      "registrarCode": "SAC",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The \"B. O. barn\"",
+    "text": "The Student Activities Center opened in 1932 as the Men's Gym, a 2,000-seat building that was home to UCLA men's basketball until Pauley Pavilion opened for the 1965–66 season. It was informally known as the \"B. O. barn.\"",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Men%27s_Gym_(UCLA)",
+    "sourceQuote": "The Men's Gym on the campus of UCLA, now known as the Student Activities Center, is a 2,000 seat multi-purpose building in Los Angeles. It opened in 1932. It was home to the UCLA Bruins men's basketball teams until Pauley Pavilion opened for the 1965–66 basketball season. It was informally known as the \"B. O. barn.\"",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "sac-mens-gym-fire-marshal-1955",
+    "placeName": "Student Activities Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07152,
+      "lon": -118.44415,
+      "osmName": "Student Activities Center (SAC)",
+      "registrarCode": "SAC",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Too many fans for the fire marshal",
+    "text": "In 1955, the Los Angeles city Fire Marshal declared the Men's Gym unsafe for a crowd of greater than 1,300. UCLA basketball games were then also played at the Pan-Pacific Auditorium, the Los Angeles Memorial Sports Arena and other venues around the city.",
+    "sourceUrl": "https://en.wikipedia.org/wiki/Men%27s_Gym_(UCLA)",
+    "sourceQuote": "In 1955, the Los Angeles city Fire Marshal declared the building unsafe for a crowd of greater than 1,300. UCLA basketball games then also were played at the Pan-Pacific Auditorium, the Los Angeles Memorial Sports Arena and other venues around Los Angeles.",
+    "category": "sports",
+    "legend": false
+  },
+  {
+    "id": "sac-north-door-athlete-bas-reliefs",
+    "placeName": "Student Activities Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07152,
+      "lon": -118.44415,
+      "osmName": "Student Activities Center (SAC)",
+      "registrarCode": "SAC",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Burly sportsmen guard the doors",
+    "text": "Look at the three north doors of the Student Activities Center, originally the Men's Gymnasium: they are bordered by bas-reliefs of burly sportsmen, including baseball and football players, rowers and swimmers.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-campus-building-inscriptions",
+    "sourceQuote": "On to the Student Activities Center, originally the Men’s Gymnasium. Bas-reliefs of burly sportsmen — baseball and football players, rowers, swimmers — border the three north doors.",
+    "category": "architecture",
+    "legend": false
+  },
+  {
+    "id": "sac-pool-early-1930s-original",
+    "placeName": "Student Activities Center",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07152,
+      "lon": -118.44415,
+      "osmName": "Student Activities Center (SAC)",
+      "registrarCode": "SAC",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Swim in one of UCLA's first two pools",
+    "text": "The eight-lane outdoor Student Activities Center Pool is one of the university's first two original pools, dating back to the early 1930s. The pools have been designated as historic landmarks, and original tiles and ladders are still intact.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-campus-swimming-pools",
+    "sourceQuote": "The North Pool and Student Activities Center Pool offer UCLA history lovers a place to float in the university’s first two original pools, which date back to the early 1930s. Centrally located along Bruin Walk, the outdoor pools have been designated as historic landmarks. Original tiles and ladders are still intact. “It’s a piece of history we get to see each day,” Dickerson says. The eight-lane, outdoor Student Activities Center (SAC) Pool is part of what was formerly known as the Men’s Gym.",
+    "category": "history",
+    "legend": false
+  }
+]

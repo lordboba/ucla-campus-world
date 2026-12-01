@@ -1,0 +1,522 @@
+[
+  {
+    "id": "boelter-3420-first-internet-message",
+    "placeName": "Boelter Hall, Room 3420",
+    "placeKind": "room",
+    "placeHint": {
+      "lat": 34.06874,
+      "lon": -118.44296,
+      "osmName": "Boelter Hall",
+      "registrarCode": "BOELTER",
+      "classroomId": "BOELTER-3420",
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The Internet's first word: \"LO\"",
+    "text": "On the evening of Oct. 29, 1969, Leonard Kleinrock's team in room 3420 tried to send \"LOGIN\" over the Arpanet to Stanford Research Institute. The system crashed, but not before the first two letters, \"LO,\" had been sent.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-internet-50-celebration",
+    "sourceQuote": "On the evening of Oct. 29, 1969, the researchers began to transmit the command “LOGIN” from their workstation in room 3420 of UCLA’s Boelter Hall to a terminal at Stanford Research Institute. The system crashed, but not before the first two letters, “LO,” had been sent.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "On the evening of Oct. 29, 1969, the researchers began to transmit the command “LOGIN” from their workstation in room 3420 of UCLA’s Boelter Hall to a terminal at Stanford Research Institute. The system crashed, but not before the first two letters, “LO,” had been sent.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-internet-50-celebration",
+      "trimmed": false,
+      "note": "Fully supported; same page says a team led by Kleinrock sent the first message over the Arpanet, 'the precursor to today's internet'. A second newsroom page (boelter-hall-leonard-kleinrock-floor-tiles) calls it 'the first Internet message ever: \"LO.\"'"
+    }
+  },
+  {
+    "id": "boelter-3420-kleinrock-heritage-site",
+    "placeName": "Kleinrock Internet Heritage Site (Boelter 3420)",
+    "placeKind": "room",
+    "placeHint": {
+      "lat": 34.06874,
+      "lon": -118.44296,
+      "osmName": "Boelter Hall",
+      "registrarCode": "BOELTER",
+      "classroomId": "BOELTER-3420",
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A 1969 time capsule behind a door",
+    "text": "The small room where the internet was born has been restored to its 1969 look as the Leonard Kleinrock Internet Heritage Site and Archive, with original equipment including a router the size of a large refrigerator.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/inauguration-julio-frenk-preview-sites-events",
+    "sourceQuote": "After many years, the small room was reborn as the Leonard Kleinrock Internet Heritage Site and Archive — restored to its 1969 glory with original equipment, including a router the size of a large refrigerator, and Kleinrock’s scientific notebooks and message logs.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "3420 Boelter Hall at UCLA was where, on the evening of Oct. 29, 1969, the internet was born.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/inauguration-julio-frenk-preview-sites-events",
+      "trimmed": false,
+      "note": "Fully supported; researcher's quote (restored to 1969 glory, router the size of a large refrigerator) also found verbatim. A 2013 magazine page calls the room the 'Kleinrock Internet History Center' (older name, not a contradiction)."
+    }
+  },
+  {
+    "id": "boelter-binary-floor-tiles",
+    "placeName": "Boelter Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06874,
+      "lon": -118.44296,
+      "osmName": "Boelter Hall",
+      "registrarCode": "BOELTER",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The floor says \"Lo and behold!\"",
+    "text": "Near the southeast second-floor entrance to the Student Creativity Center, an architect secretly laid two-tone floor tiles that spell \"Lo and behold!\" in binary code, a tribute to the first Internet message. A computer science student spotted it later.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/boelter-hall-leonard-kleinrock-floor-tiles",
+    "sourceQuote": "Erik Hagen, the associate architect in UCLA Facilities Management’s Design, Project Management and Operations who drew up the designs to refurbish the space, arranged the charcoal-gray and gray-beige (“greige”) tiles to spell out “Lo and behold!” in binary code. [...] But because the hidden message was added during construction, instead of during the design-review process, no one else knew about it. Before long, Hagen admits, even he forgot about it. That’s the way things might have stayed if an eagle-eyed computer science student hadn’t noticed that the 14 bars of eight tiles each could be interpreted in binary when the dark tiles are treated as zeros and the light tiles are treated as ones.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The Boelter Hall message is a coded note in the pattern of the floor tiles near the southeast second-floor entrance to the engineering building’s Student Creativity Center.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/boelter-hall-leonard-kleinrock-floor-tiles",
+      "trimmed": false,
+      "note": "Fully supported; page says the phrase is a tribute to Kleinrock, whose team sent the first Internet message 'LO', that no one else knew of the hidden message, and that a computer science student later noticed it."
+    }
+  },
+  {
+    "id": "boelter-hall-namesake",
+    "placeName": "Boelter Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06874,
+      "lon": -118.44296,
+      "osmName": "Boelter Hall",
+      "registrarCode": "BOELTER",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Named for engineering's first dean",
+    "text": "Boelter Hall honors Llewellyn M.K. Boelter, who came south from UC Berkeley to organize and lead UCLA's College of Engineering from 1944 until he retired in 1965. He was renowned for research in heat transfer and thermodynamics (the Dittus-Boelter equation).",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Llewellyn M.K. Boelter was a graduate of UC Berkeley, where he taught engineering for more than 20 years. He came south to organize and lead UCLA’s College of Engineering from 1944 until his retirement in 1965. He gained renown as a researcher in the fields of heat transfer and thermodynamics (Dittus-Boelter equation).",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "He came south to organize and lead UCLA’s College of Engineering from 1944 until his retirement in 1965.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Text fully supported by the source page. The title's 'first dean' is not worded that way on the source page ('organize and lead'), but en.wikipedia.org/wiki/Llewellyn_M._K._Boelter states he 'in 1944 became founding dean' of UCLA's college of engineering, so the title was kept."
+    }
+  },
+  {
+    "id": "inverted-fountain-yellowstone-design",
+    "placeName": "Inverted Fountain",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07008,
+      "lon": -118.44078,
+      "osmName": "Inverted Fountain",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A fountain that flows the wrong way",
+    "text": "Installed March 18, 1968, the Inverted Fountain sends water inward over a bed of rocks instead of up. Designer Howard Troller drew on a childhood memory of Yellowstone's bubbling mud pots and hot springs.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller",
+    "sourceQuote": "For inspiration, Troller turned to a childhood memory — Yellowstone’s bubbling mud pots and hot springs. On March 18, 1968, Troller’s vision became reality. Unlike traditional fountains, the water of the Inverted Fountain flows inward across a bed of multicolored rocks, handpicked by Troller in Claremont, Calif.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "UCLA’s Inverted Fountain was installed March 18, 1968",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller",
+      "trimmed": false,
+      "note": "Fully supported; page names Howard Troller as principal designer and gives the Yellowstone mud pots/hot springs inspiration and inward flow over a bed of rocks."
+    }
+  },
+  {
+    "id": "inverted-fountain-freshman-initiation-legend",
+    "placeName": "Inverted Fountain",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.07008,
+      "lon": -118.44078,
+      "osmName": "Inverted Fountain",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Touch it twice and add a quarter",
+    "text": "Campus lore says freshmen are \"initiated\" at orientation by touching the fountain's water, then warned that touching it again before graduation adds an extra quarter to their studies. UCLA Magazine admits it is \"a little skeptical\" of the tale.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller",
+    "sourceQuote": "Although we’re a little skeptical of the one in which, during orientation, freshmen are “initiated” by being told to wade in or touch the water, and then forewarned that doing so again before graduation will tack on an extra quarter to their academic career.",
+    "category": "legend",
+    "legend": true,
+    "verification": {
+      "evidenceQuote": "Although we’re a little skeptical of the one in which, during orientation, freshmen are “initiated” by being told to wade in or touch the water, and then forewarned that doing so again before graduation will tack on an extra quarter to their academic career.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller",
+      "trimmed": false,
+      "note": "Lore, worded as lore, legend=true; the page (UCLA Magazine) itself expresses the skepticism."
+    }
+  },
+  {
+    "id": "math-sciences-rooftop-planetarium",
+    "placeName": "Mathematical Sciences Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06955,
+      "lon": -118.44294,
+      "osmName": "Math Sciences",
+      "registrarCode": "MS",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A planetarium on the eighth floor",
+    "text": "The UCLA Planetarium is a 24-foot-diameter dome on the eighth floor of the Mathematical Sciences Building, built in 1957. It has 49 seats.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/11-cool-and-endearing-reasons-to-choose-ucla",
+    "sourceQuote": "Take one of 49 seats in the intimate UCLA Planetarium, which offers shows and star viewing every Wednesday night at 8 when UCLA is in session. The Planetarium, a 24-foot-diameter domed structure on the eighth floor of the Mathematical Sciences Building, was built in 1957.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The Planetarium, a 24-foot-diameter domed structure on the eighth floor of the Mathematical Sciences Building, was built in 1957.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/11-cool-and-endearing-reasons-to-choose-ucla",
+      "trimmed": false,
+      "note": "Fully supported, including 'one of 49 seats'."
+    }
+  },
+  {
+    "id": "math-sciences-joseph-young-mosaic",
+    "placeName": "Mathematical Sciences Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06955,
+      "lon": -118.44294,
+      "osmName": "Math Sciences",
+      "registrarCode": "MS",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A nearly 80,000-pound math lesson",
+    "text": "Artist Joseph Young's mosaic on the Mathematical Sciences Building depicts math as a universal language, from the early Egyptians and Babylonians to contemporary scientists. It weighs nearly 80,000 pounds and wraps around three sides of the building.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-mosaics",
+    "sourceQuote": "Six years later, artist Joseph Young created a third campus mosaic, on the Mathematical Sciences Building. This mosaic depicts math as a universal language by showcasing mathematical contributions of the early Egyptians, Babylonians, Romans, Chinese, explorers of the Middle Ages and Renaissance, and contemporary scientists. [...] His UCLA work weighs nearly 80,000 pounds and covers more than 1,000 square feet as it wraps around three sides of the building.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "His UCLA work weighs nearly 80,000 pounds and covers more than 1,000 square feet as it wraps around three sides of the building.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-mosaics",
+      "trimmed": true,
+      "note": "Text fully supported. Title adjusted from 'An 80,000-pound' to 'A nearly 80,000-pound' to match the page's 'nearly 80,000 pounds'."
+    }
+  },
+  {
+    "id": "knudsen-hall-equation-mosaic",
+    "placeName": "Knudsen Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07046,
+      "lon": -118.44134,
+      "osmName": "Knudsen Hall",
+      "registrarCode": "KNUDSEN",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A mosaic made of equations",
+    "text": "Richard Haines created a mosaic in 1963 for the new Physics Building, later named Knudsen Hall. It deliberately shows no people and tells no story: just interwoven equations, formulas and geometry.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-mosaics",
+    "sourceQuote": "Haines’ abstract style is even more evident in the mosaic he created in 1963 for the new Physics Building, later named Knudsen Hall. Purposely lacking any depictions of people or narrative flow, the Knudsen piece features a compilation of interwoven equations, formulas and geometry.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Purposely lacking any depictions of people or narrative flow, the Knudsen piece features a compilation of interwoven equations, formulas and geometry.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-mosaics",
+      "trimmed": false,
+      "note": "Fully supported (Haines, 1963, new Physics Building later named Knudsen Hall)."
+    }
+  },
+  {
+    "id": "knudsen-hall-elfin-rooftop-antenna",
+    "placeName": "Knudsen Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07046,
+      "lon": -118.44134,
+      "osmName": "Knudsen Hall",
+      "registrarCode": "KNUDSEN",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Calling space from the roof",
+    "text": "After UCLA's student-built ELFIN satellites launched, a flight-operations team member headed back to Westwood to listen for the first signal through an antenna on the roof of Knudsen Hall. A signal came around 4:30 p.m., confirming both probes survived the ride to orbit.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/UCLA-ELFIN-launch",
+    "sourceQuote": "After liftoff, she headed back to Westwood to listen for the first signal from the orbiting ELFIN through an antenna on the roof of UCLA’s Knudsen Hall. They received a signal around 4:30 p.m., confirming that both probes survived the bumpy ride to orbit.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "After liftoff, she headed back to Westwood to listen for the first signal from the orbiting ELFIN through an antenna on the roof of UCLA’s Knudsen Hall. They received a signal around 4:30 p.m., confirming that both probes survived the bumpy ride to orbit.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/UCLA-ELFIN-launch",
+      "trimmed": false,
+      "note": "Fully supported; 'she' is Louise Tamondong, 'part of ELFIN's flight operations team'; page headline calls the satellites student-built."
+    }
+  },
+  {
+    "id": "geology-meteorite-gallery-touchable-asteroid",
+    "placeName": "UCLA Meteorite Gallery (Geology Building, Room 3697)",
+    "placeKind": "room",
+    "placeHint": {
+      "lat": 34.06812,
+      "lon": -118.44097,
+      "osmName": "Geology Building / Slichter Hall / Molecular Sciences Building",
+      "registrarCode": "GEOLOGY",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Touch a 4.5-billion-year-old rock",
+    "text": "Room 3697 of the Geology Building holds the UCLA Meteorite Gallery. A centerpiece is a 357-pound iron chunk of the asteroid that hit Arizona some 50,000 years ago and left a mile-wide crater, and visitors are allowed to touch it.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/california-s-largest-meteorite-249779",
+    "sourceQuote": "A centerpiece of the museum is a 357-pound iron chunk of an asteroid that crashed into Arizona some 50,000 years ago, creating a mile-wide crater just east of Flagstaff. Visitors are allowed to touch the venerable object, which like most other meteorites and like the Earth itself is 4.5 billion years old",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The museum, located in UCLA’s Geology Building (Room 3697) is open weekdays from 9 a.m. to 4 p.m.",
+      "checkedUrl": "https://newsroom.ucla.edu/releases/california-s-largest-meteorite-249779",
+      "trimmed": false,
+      "note": "Fully supported; researcher's quote (357-pound iron chunk, Arizona ~50,000 years ago, mile-wide crater, visitors may touch, 4.5 billion years old) found verbatim. Page is a 2014 release; current opening status not re-verified."
+    }
+  },
+  {
+    "id": "geology-old-woman-meteorite-slice",
+    "placeName": "Geology Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06812,
+      "lon": -118.44097,
+      "osmName": "Geology Building / Slichter Hall / Molecular Sciences Building",
+      "registrarCode": "GEOLOGY",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A slice of the \"Old Woman\"",
+    "text": "A slice of the \"Old Woman,\" California's biggest meteorite, is on display in the Geology Building. Prospectors found the 38-inch iron meteorite in the Mojave Desert in 1975; it was so heavy the U.S. Marine Corps had to excavate it from a remote ravine.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/in-memoriam-john-wasson-cosmochemist-and-co-creator-the-ucla-meteorite-collection",
+    "sourceQuote": "When, in 1975, prospectors discovered a 38-inch iron meteorite in the Old Woman Wilderness in the Mojave Desert, so heavy it had to be excavated from a remote ravine by the U.S. Marines Corps, he corralled politicians from both sides of the aisle in the state legislature to ensure it remained on display in the Golden State rather than at the Smithsonian in Washington, D.C. Today a slice of California’s biggest meteorite, known as the “Old Woman,” is proudly on display in the UCLA Meteorite Collection in the Geology Building.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Today a slice of California’s biggest meteorite, known as the “Old Woman,” is proudly on display in the UCLA Meteorite Collection in the Geology Building.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/in-memoriam-john-wasson-cosmochemist-and-co-creator-the-ucla-meteorite-collection",
+      "trimmed": false,
+      "note": "Fully supported (1975, prospectors, 38-inch iron meteorite, Mojave Desert, excavated by the U.S. Marine Corps)."
+    }
+  },
+  {
+    "id": "slichter-hall-namesake-earth-oscillations",
+    "placeName": "Slichter Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06812,
+      "lon": -118.44097,
+      "osmName": "Geology Building / Slichter Hall / Molecular Sciences Building",
+      "registrarCode": "GEOLOGY",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "He heard the Earth ring",
+    "text": "Slichter Hall is named for Louis Byrne Slichter, founding director of UCLA's Institute of Geophysics from 1947 to 1962. He was the first to observe free oscillations of the Earth excited by a great earthquake, the 1960 Chile quake.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Louis Byrne Slichter served as professor of geophysics and as founding director of UCLA’s Institute of Geophysics from 1947 to 1962. During World War I and II, he worked on submarine-detection problems. As a geophysicist at UCLA, Slichter studied the minute changes in the earth’s gravity and later was the first to observe free oscillations of the earth excited by a great earthquake (Chile, 1960).",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Louis Byrne Slichter served as professor of geophysics and as founding director of UCLA’s Institute of Geophysics from 1947 to 1962.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Fully supported under the 'Slichter Hall' entry, including 'first to observe free oscillations of the earth excited by a great earthquake (Chile, 1960)'."
+    }
+  },
+  {
+    "id": "franz-hall-namesake-first-psychology-chair",
+    "placeName": "Franz Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06959,
+      "lon": -118.44147,
+      "osmName": "Franz Hall",
+      "registrarCode": "FRANZ",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Psychology's first chairman",
+    "text": "Franz Hall is named for Shepherd Ivory Franz, a UCLA professor from 1924 to 1933 and the first chairman of the Department of Psychology. Near the end of his career he and colleagues established graduate education at UCLA in 12 departments.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "At UCLA from 1924 to 1933, Shepherd Ivory Franz served as professor and as the first chairman of the UCLA Department of Psychology. Near the end of his UCLA career, he and some of his colleagues established graduate education at UCLA in 12 departments.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "At UCLA from 1924 to 1933, Shepherd Ivory Franz served as professor and as the first chairman of the UCLA Department of Psychology.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Fully supported under the 'Franz Hall' entry."
+    }
+  },
+  {
+    "id": "boyer-hall-nobel-laureate-namesake",
+    "placeName": "Boyer Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06809,
+      "lon": -118.44177,
+      "osmName": "Boyer Hall",
+      "registrarCode": "BOYER",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A Nobel that ended a retirement",
+    "text": "Boyer Hall is named for Paul D. Boyer, founding director of UCLA's Molecular Biology Institute. In 1997 he received a Nobel Prize in Chemistry and came out of retirement to resume his research.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Professor Paul D. Boyer has taught in UCLA’s Department of Chemistry and Biochemistry since 1963. He is also founding director of the UCLA Molecular Biology Institute. He achieved greatness even before coming to UCLA, however, by working on war research in 1943 at Stanford University and introducing kinetic, isotopic and chemical methods for investigating enzyme mechanisms at the University of Minnesota. In 1997, he received a Nobel Prize in Chemistry and came out of retirement to resume his research.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "In 1997, he received a Nobel Prize in Chemistry and came out of retirement to resume his research.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Fully supported under the 'Boyer Hall' entry (also founding director of the UCLA Molecular Biology Institute)."
+    }
+  },
+  {
+    "id": "cnsi-building-bridges",
+    "placeName": "California NanoSystems Institute (CNSI)",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06807,
+      "lon": -118.44293,
+      "osmName": "California Nanosystems Institute",
+      "registrarCode": "CNSI",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Bridges out of Harry Potter",
+    "text": "CNSI opened its 188,000-square-foot, seven-story building in December 2007. UCLA Magazine called it the most technologically complex structure ever built at UCLA, with a network of crisscrossing bridges \"straight out of a Harry Potter movie.\"",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/nanotechnology",
+    "sourceQuote": "In December 2007, CNSI opened the most technologically complex structure ever built at UCLA, an 188,000-square-foot, seven-story building where scientists in different fields can work and collaborate together. CNSI houses highly specialized state-of-the-art laboratory spaces, an auditorium, conference rooms, outdoor terraces and meeting spaces. The facility also features a soaring network of bridges straight out of a Harry Potter movie that crisscross and connect different parts of the building, symbolizing creation through intense collaboration.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "In December 2007, CNSI opened the most technologically complex structure ever built at UCLA, an 188,000-square-foot, seven-story building where scientists in different fields can work and collaborate together.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/nanotechnology",
+      "trimmed": false,
+      "note": "Fully supported; the superlative and Harry Potter comparison are attributed to UCLA Magazine in the text, as on the page."
+    }
+  },
+  {
+    "id": "la-kretz-hall-first-leed-building",
+    "placeName": "La Kretz Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06755,
+      "lon": -118.44262,
+      "osmName": "La Kretz Hall",
+      "registrarCode": "LAKRETZ",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "UCLA's first LEED-certified building",
+    "text": "La Kretz Hall, dedicated in 2005 and funded by alumnus Morton La Kretz, was the first building on campus to receive LEED certification from the U.S. Green Building Council. It houses the Institute of the Environment and Sustainability.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/in-memoriam-morton-la-kretz-alumnus-environmental-champion",
+    "sourceQuote": "Uniting his interests in the natural and built environments, he funded the construction of La Kretz Hall, dedicated in 2005, which houses UCLA’s Institute of the Environment and Sustainability (IoES). The groundbreaking building was the first on campus to receive LEED (Leadership in Energy and Environmental Design) certification by the U.S. Green Building Council.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The groundbreaking building was the first on campus to receive LEED (Leadership in Energy and Environmental Design) certification by the U.S. Green Building Council.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/in-memoriam-morton-la-kretz-alumnus-environmental-champion",
+      "trimmed": false,
+      "note": "Fully supported (funded by alumnus Morton La Kretz, dedicated 2005, houses IoES)."
+    }
+  },
+  {
+    "id": "botanical-garden-dawn-redwood",
+    "placeName": "Mildred E. Mathias Botanical Garden",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.065788,
+      "lon": -118.441157,
+      "osmName": "Mildred E. Mathias Botanical Garden",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A living fossil by the stream",
+    "text": "The garden is home to one of the tallest dawn redwoods in North America, growing next to a stream. The species was thought to be extinct in the wild until it was found growing in central China; UCLA's tree was started from the first seeds brought from China in 1948.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+    "sourceQuote": "The seven-acre Mildred Mathias Botanical Garden is home to one of the tallest Dawn Redwoods in North America. It’s located next to a stream populated by turtles and fish. The Metasequoia glyptostroboides was thought to be extinct in the wild until it was found growing in central China in 1944. Still on the critically endangered list, UCLA’s specimen was started from the first seeds brought from China in 1948.",
+    "category": "science",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The seven-acre Mildred Mathias Botanical Garden is home to one of the tallest Dawn Redwoods in North America. It’s located next to a stream populated by turtles and fish.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/17-places-you-won-t-see-on-the-official-ucla-campus-tour",
+      "trimmed": true,
+      "note": "Trimmed: removed the '1944' discovery year. The source page states it, but en.wikipedia.org/wiki/Metasequoia_glyptostroboides gives a different chronology (living samples collected 1943, linked to the fossil genus in 1946), so the year is not reliable. Remaining claims (thought extinct until found in central China; UCLA specimen started from the first seeds brought from China in 1948) are on the source page."
+    }
+  },
+  {
+    "id": "la-kretz-botany-building-lost-mural",
+    "placeName": "La Kretz Botany Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06676,
+      "lon": -118.4412,
+      "osmName": "La Kretz Botany Building",
+      "registrarCode": "BOTANY",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The mural that waited decades",
+    "text": "Architect Paul Revere Williams designed the Botany Building, completed in 1959. His original drawings, once thought destroyed by fire, held plans for a glass-mosaic lobby mural that was never made. It was finally created during the building's renovation.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/la-kretz-botany-building-mural-paul-revere-williams",
+    "sourceQuote": "Known for designing buildings that conformed to their landscapes rather than transforming the land to fit the building, Williams was the ideal choice to design UCLA’s Botany Building. Situated adjacent to the Mildred E. Mathias Botanical Garden, the Botany Building was completed in 1959. [...] With the structure set for renovation in 2017, the Getty Research Institute and the USC School of Architecture acquired Williams’ original hand-drafted drawings, previously thought to have been destroyed by fire. Hidden within them, under “Miscellaneous Details,” were plans for a plant-motif mural of glass mosaic in the lobby that was never created, probably due to budget constraints. [...] With that in mind, university leadership approved creation of the lost mural as part of the renovation.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "With that in mind, university leadership approved creation of the lost mural as part of the renovation.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/la-kretz-botany-building-mural-paul-revere-williams",
+      "trimmed": false,
+      "note": "Fully supported (Paul Revere Williams, completed 1959, drawings previously thought destroyed by fire, glass-mosaic lobby mural never created; 'Today, the 285-square-foot glass mosaic...' confirms it now exists)."
+    }
+  },
+  {
+    "id": "terasaki-life-sciences-ten-dollar-gift",
+    "placeName": "Terasaki Life Sciences Building",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.06718,
+      "lon": -118.44014,
+      "osmName": "Terasaki Life Sciences Building",
+      "registrarCode": "TERASKI",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "It started with a $10 gift",
+    "text": "Transplant-medicine pioneer and alumnus Paul Terasaki made his first gift to UCLA in 1972: $10. Over the next four decades he donated more than $58 million, including $50 million toward the Terasaki Life Sciences Building.",
+    "sourceUrl": "https://newsroom.ucla.edu/releases/paul-terasaki-86-transplant-medicine-pioneer-philanthropist-ucla-faculty-member-and-alumnus",
+    "sourceQuote": "Beginning with a $10 gift in 1972, Terasaki donated more than $58 million to UCLA over the past four decades plus, including $50 million toward the state-of-the-art Terasaki Life Sciences Building",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Beginning with a $10 gift in 1972, Terasaki donated more than $58 million to UCLA over the past four decades plus, including $50 million toward the state-of-the-art Terasaki Life Sciences Building",
+      "checkedUrl": "https://newsroom.ucla.edu/releases/paul-terasaki-86-transplant-medicine-pioneer-philanthropist-ucla-faculty-member-and-alumnus",
+      "trimmed": false,
+      "note": "Fully supported; page headline calls him a transplant medicine pioneer and alumnus."
+    }
+  }
+]

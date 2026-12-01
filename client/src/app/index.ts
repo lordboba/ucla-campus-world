@@ -1,0 +1,133 @@
+// Feature registry. Order matters only where stated: world features (terrain -> sky -> stream ->
+// landmarks -> pois) before traversal; everything else is independent.
+// Each entry is a file in ./features/ exporting `register(ctx)`. Add features HERE, not in main.ts.
+import type { ZoneId } from '../../../shared/types.ts';
+import type { Game } from '../core/game.ts';
+import type { Campus } from '../data/campus.ts';
+import type { Gameplay } from '../game/index.ts';
+import type { InteriorSystem } from '../interior/index.ts';
+import type { AppContext, ZoneWorld } from './context.ts';
+import { register as registerFacts } from './features/facts.ts';
+import { register as ambient } from './features/ambient.ts';
+import { register as campusLife } from '../life/feature.ts';
+import { register as audio } from './features/audio.ts';
+import { register as benchmark } from './features/benchmark.ts';
+import { register as bikes } from './features/bikes.ts';
+import { register as boelter3420 } from './features/boelter3420.ts';
+import { register as dorms } from './features/dorms.ts';
+import { register as dining } from './features/dining.ts';
+import { register as intro } from './features/intro.ts';
+import { register as interiorsPlus } from './features/interiorsPlus.ts';
+import { register as tunnels } from './features/tunnels.ts';
+import { register as landmarks } from './features/landmarks.ts';
+import { register as minigames } from './features/minigames.ts';
+import { register as siteLandmarks } from './features/siteLandmarks.ts';
+import { register as perf } from './features/perf.ts';
+import { register as pois } from './features/pois.ts';
+import { register as stairs } from './features/stairs.ts';
+import { register as courtyards } from './features/courtyards.ts';
+import { register as passages } from './features/passages.ts';
+import { register as traffic } from './features/traffic.ts';
+import { register as softBounds } from './features/softBounds.ts';
+import { register as stadiumReturn } from './features/stadiumReturn.ts';
+import { register as quests } from './features/quests.ts';
+import { register as sky } from './features/sky.ts';
+import { register as social } from './features/social.ts';
+import { register as terrain } from './features/terrain.ts';
+import { register as traversal } from './features/traversal.ts';
+import { register as mount } from './features/mount.ts';
+
+type Feature = { name: string; register: (ctx: AppContext) => void | Promise<void> };
+
+/** Features in registration order. Each agent adds its own line(s). */
+const FEATURES: Feature[] = [
+  // world foundation (keep first, in this order): quality preset -> terrain (fills ZoneWorld) -> sky/weather
+  { name: 'perf', register: perf },
+  { name: 'terrain', register: terrain },
+  { name: 'sky', register: sky },
+  // world content on top of the lit exterior (keep after terrain + sky and before facts / quests / traversal):
+  { name: 'landmarks', register: landmarks },     // landmark models, registry (services 'landmarks'), map stars, Rose Bowl extras
+  { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
+  { name: 'stairs', register: stairs },           // OSM stairways through one stair abstraction (railings from OSM tags); before pois, which then skips its own stair corridors
+  { name: 'passages', register: passages },       // portal frames + lights of the passages the loader cut open (world/passages.json)
+  { name: 'courtyards', register: courtyards },   // courtyard ground treatment, plants, passages (the loader already cut / opened them)
+  { name: 'bikes', register: bikes },             // bike racks, shelters, share docks, parked bicycles (world/bike.json; before pois: its procedural racks step aside)
+  { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
+  { name: 'traffic', register: traffic },         // traffic signals / pedestrian signals / crosswalk paint / stop signs (world/street-furniture.json)
+  { name: 'softBounds', register: softBounds },
+  { name: 'stadiumReturn', register: stadiumReturn }, // Rose Bowl / Jackie Robinson Stadium: return beacons, "Back to campus" in the menu and on the map
+  // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)
+  { name: 'traversal', register: traversal },   // grapple-and-swing outdoors, game feel + its bus events, services 'traversal'   // gentle push back at Zone.softBounds (UCLA: south of the Fox theater)
+  { name: 'mount', register: mount },           // ride the mini Bruin Bear (C): wraps the traversal mover, bear stops, remote bears (client/src/mount)
+  { name: 'facts', register: registerFacts },       // gameplay: fun facts, Bruin Almanac, Campus Explorer stamps
+  // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
+  { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers
+  { name: 'dorms', register: dorms },                 // dorm interiors for every building of dorms.json
+  { name: 'dining', register: dining },               // Hill dining venues (world/dining.json; lazy chunk client/src/dining)
+  { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
+  { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
+  // gameplay: opt-in quests (keep AFTER facts / dorms / tunnels / landmark rooms; other services are looked up lazily)
+  { name: 'quests', register: quests },
+  // social: emotes, sitting, quick chat / pings / bubbles, character look, photo mode, friends (after pois + quests: seats, one wardrobe)
+  { name: 'social', register: social },
+  // minigames: six opt-in activities on the quest board's "Activities" section + in-world posts (after quests / tunnels / facts / social)
+  { name: 'minigames', register: minigames },
+  // first minute: spawn framing, the skippable learn-by-doing intro, "What next?", one-time tips (after traversal / quests / minigames)
+  { name: 'intro', register: intro },
+  // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
+  { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
+  { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
+  { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
+  // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()
+  { name: 'benchmark', register: benchmark },
+];
+
+export function createContext(game: Game, campus: Campus, interiors: InteriorSystem, gameplay: Gameplay): AppContext {
+  const zoneCbs: Array<(w: ZoneWorld) => void> = [];
+  const ctx: AppContext = {
+    game, campus, interiors, gameplay,
+    quality: 'laptop',
+    weather: new Map(),
+    worlds: new Map(),
+    world(zone: ZoneId = game.state.zone): ZoneWorld {
+      let w = ctx.worlds.get(zone);
+      if (!w) {
+        const data = game.zoneData(zone);
+        if (!data) throw new Error(`zone ${zone} is not loaded`);
+        const world: ZoneWorld = {
+          zone: data, heightfield: null,
+          terrainAt: () => 0,
+          groundAt(x, z, fromY) {
+            let y = world.cutAt?.(x, z) ?? world.terrainAt(x, z);
+            for (const s of world.surfaces) { const sy = s(x, z, fromY); if (sy !== undefined && sy > y) y = sy; }
+            return y;
+          },
+          buildingBaseY: () => 0,
+          surfaces: [], solids: [], grapplePoints: [], replacedBuildings: new Set(),
+        };
+        w = world;
+        ctx.worlds.set(zone, w);
+      }
+      return w;
+    },
+    onZone(cb) {
+      zoneCbs.push(cb);
+      for (const w of ctx.worlds.values()) cb(w);
+    },
+    services: new Map(),
+    testApi: {},
+  };
+  const announce = (zone: ZoneId): void => { const w = ctx.world(zone); for (const cb of zoneCbs) cb(w); };
+  game.bus.on('zone:loaded', ({ zone }) => announce(zone.id));
+  // zones loaded before the context existed (the start zone): create their worlds now so onZone() sees them
+  for (const id of game.loadedZones()) ctx.world(id);
+  return ctx;
+}
+
+/** Register every feature in order; a failing feature is logged and skipped so the base game still runs. */
+export async function registerFeatures(ctx: AppContext): Promise<void> {
+  for (const f of FEATURES) {
+    try { await f.register(ctx); }
+    catch (err) { console.error(`[app] feature "${f.name}" failed to register`, err); }
+  }
+}

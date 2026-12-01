@@ -1,0 +1,270 @@
+{
+ "slug": "inverted_fountain",
+ "name": "Inverted Fountain (UCLA)",
+ "sources": [
+  {
+   "url": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller",
+   "title": "Hail to the Hills: Waterworks Down - UCLA Magazine, 1 July 2010"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q107552989",
+   "title": "Wikidata Q107552989 - UCLA Inverted Fountain (cites tclf.org/landscapes/inverted-fountain-ucla)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Inverted_Fountain,_UCLA.jpg",
+   "title": "Commons: Inverted Fountain, UCLA.jpg (b r e n t, 2004)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Inverted_fountain_-_Flickr_-_vidalia_11.jpg",
+   "title": "Commons: Inverted fountain - Flickr - vidalia 11.jpg (2006)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Fountain_-_UCLA_Campus_-_Los_Angeles,_CA_-_USA_(6914435423).jpg",
+   "title": "Commons: Fountain - UCLA Campus (Adam Jones, 2012)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:UCLA_inverted_fountain.jpg",
+   "title": "Commons: UCLA inverted fountain.jpg (Ancheta Wis, 2005)"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Paul_Crowder_UCLA_03-12-2025.png",
+   "title": "Commons: Paul Crowder UCLA 03-12-2025.png"
+  },
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:Nigel_Sinclair_UCLA_03-12-2025.png",
+   "title": "Commons: Nigel Sinclair UCLA 03-12-2025.png"
+  },
+  {
+   "url": "https://www.openstreetmap.org/way/521857915",
+   "title": "OSM way 521857915 (via client/public/world/ucla.json)"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Installed/dedicated 18 March 1968 (not 1969).",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller"
+  },
+  {
+   "claim": "Principal designer Howard Troller; Chancellor Franklin D. Murphy asked for something other than a fountain that 'squirts water into the air'.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller"
+  },
+  {
+   "claim": "Landscape architects listed: Howard Troller, Cornell, Bridgers and Troller (firm), and Jere M. Hazlett.",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q107552989"
+  },
+  {
+   "claim": "Wind in Franz Hall Court would have blown an upward spray onto passers-by, motivating the inward design; inspiration was Yellowstone mud pots and hot springs.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller"
+  },
+  {
+   "claim": "Water flows inward across a bed of multicoloured rocks hand-picked by Troller in Claremont, California.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller"
+  },
+  {
+   "claim": "The water meets at an OFF-CENTRE well, forming a miniature waterfall into a 12-ft-wide, 5-ft-deep centre; recirculates 10,000 gallons per minute.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller"
+  },
+  {
+   "claim": "Sited in Franz Hall Court, south end of campus.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller"
+  },
+  {
+   "claim": "Tradition: at orientation freshmen touch/wade into the water, warned that doing it again before graduation adds a quarter; graduating seniors wade in after their last final, often with water guns.",
+   "sourceUrl": "https://newsroom.ucla.edu/magazine/inverted-fountain-howard-troller"
+  },
+  {
+   "claim": "Materials: brick and stone; style modern architecture; coordinates 34.070056, -118.440778.",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q107552989"
+  }
+ ],
+ "dimensions": {
+  "basinOuterDiameter": {
+   "value": 15.2,
+   "unit": "m",
+   "status": "estimated",
+   "note": "OSM water polygon spans 15.2 x 15.1 m; photos consistent (well 3.7 m is ~1/4 of basin width)."
+  },
+  "wellDiameter": {
+   "value": 3.66,
+   "unit": "m",
+   "status": "verified",
+   "note": "12 ft (UCLA Magazine)"
+  },
+  "wellDepth": {
+   "value": 1.52,
+   "unit": "m",
+   "status": "verified",
+   "note": "5 ft (UCLA Magazine)"
+  },
+  "wellOffsetFromCentre": {
+   "value": 2.5,
+   "unit": "m",
+   "status": "estimated",
+   "note": "Off-centre is verified; in photos the well edge lies ~1.5-2.5 m from the rim, so centre offset ~3 m (range 2-3.5)."
+  },
+  "rimHeightAbovePaving": {
+   "value": 0.5,
+   "unit": "m",
+   "status": "estimated",
+   "note": "from people standing beside it (Crowder/Sinclair photos): roughly knee-to-mid-thigh, 0.45-0.6 m; sittable ledge"
+  },
+  "rimTopWidth": {
+   "value": 0.4,
+   "unit": "m",
+   "status": "estimated",
+   "note": "brick coping ~3 brick-widths visible; 0.35-0.45 m"
+  },
+  "innerWeirBand": {
+   "value": 0.5,
+   "unit": "m",
+   "status": "estimated",
+   "note": "smooth tan concrete lip/trough inside the brick wall (0.3-0.6 m) over which a thin sheet of water enters the bed"
+  },
+  "bedDropRimToWellEdge": {
+   "value": 0.35,
+   "unit": "m",
+   "status": "estimated",
+   "note": "bed is a shallow inward-sloping dish; water only a few cm deep"
+  },
+  "waterDepthOnBed": {
+   "value": 0.05,
+   "unit": "m",
+   "status": "estimated"
+  },
+  "cobbleSize": {
+   "value": [
+    0.1,
+    0.3
+   ],
+   "unit": "m",
+   "status": "estimated",
+   "note": "embedded rounded cobbles; a few loose pale boulders 0.3-0.45 m sit on top"
+  },
+  "flowRate": {
+   "value": 0.63,
+   "unit": "m3/s",
+   "status": "verified",
+   "note": "10,000 US gal/min"
+  }
+ },
+ "materials": {
+  "rimBrick": {
+   "hex": "#9A5A45",
+   "description": "red-brown/terracotta brick (NOT pink granite) - low circular wall with brick coping laid as a soldier/stretcher course; weathered, slightly darker at waterline"
+  },
+  "innerWeirConcrete": {
+   "hex": "#B7A88C",
+   "description": "smooth beige/tan concrete inner lip and shallow perimeter channel; wet sheen, algae-darkened to ~#6E6450 under water"
+  },
+  "riverCobbles": {
+   "hex": "#B8743E",
+   "description": "rounded river stones, mixed ochre/orange/rust (#C9823F, #A65A2E), tan (#C8B08A), grey-brown (#7A6A58) and a few white/grey quartz/granite (#D8D2C6); mortared in a continuous bed, look orange-gold through water in sun, muddy grey-brown when overcast"
+  },
+  "looseBoulders": {
+   "hex": "#CFC6B4",
+   "description": "a handful of pale grey/cream granite boulders resting on the bed"
+  },
+  "wellWall": {
+   "hex": "#3A3530",
+   "description": "dark interior of well, mostly hidden behind white ring-shaped curtain of falling water (#E8EEF0)"
+  },
+  "water": {
+   "hex": "#8C7A62",
+   "description": "very shallow clear water, takes colour of stones; white foam/riffles (#F0F2F2) near well lip"
+  },
+  "pavingApron": {
+   "hex": "#A0664F",
+   "description": "red-brown brick pavers around the rim (running bond / concentric), ~1 m+ wide"
+  },
+  "plazaPaving": {
+   "hex": "#9E9A94",
+   "description": "grey concrete/asphalt plaza beyond the brick apron"
+  },
+  "benches": {
+   "hex": "#9C7A55",
+   "description": "wooden slatted benches (teak-brown) on low concrete bases; beige concrete planter walls (#CFC3A8)"
+  }
+ },
+ "definingFeatures": [
+  "Circular basin with a low red-brick wall/ledge that people sit on",
+  "Water enters as a thin sheet at the perimeter (inner tan concrete lip) and flows INWARD over a shallow dish of embedded orange/tan river cobbles",
+  "Off-centre circular well, 3.66 m across and 1.5 m deep, with no raised rim: water pours over its whole circumference as a ring-shaped waterfall",
+  "No jets or sprays anywhere (design intent: no upward water)",
+  "Scattered loose pale boulders on the bed",
+  "Sound of a mountain stream; people wade in (tradition)"
+ ],
+ "site": {
+  "location": "Franz Hall Court, south campus (Court of Sciences side), between Franz/Pritzker Hall, Knudsen Hall and the Schoenberg Music Building",
+  "gameMap": {
+   "centre": [
+    297,
+    102
+   ],
+   "diameterM": 15.2,
+   "osm": "way/521857915"
+  },
+  "neighboursFromGameMap": {
+   "Pritzker Hall": "S, ~49 m",
+   "Franz Hall": "SW, ~83 m",
+   "Kinsey Teaching Pavilion": "W, ~42 m",
+   "Knudsen Hall": "NW, ~67 m",
+   "Ostin Music Center B": "NE/E, ~28 m",
+   "Ostin Music Center A": "N, ~59 m",
+   "Schoenberg Music Building": "NE, ~79 m"
+  },
+  "surroundings": "Brick apron then grey paved plaza; wooden benches and beige concrete planters; clipped hedges; tall pines and plane/sycamore trees nearby; Schoenberg's colonnade with mosaic frieze and tall tan block visible in 2025 photo; light-pole and banner in plaza",
+  "wellPosition": "Off-centre (verified). Compass side NOT determinable from available photos - no photo shows the well together with a clearly identifiable building."
+ },
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/inverted_fountain/if_brent_2004.jpg",
+   "licence": "CC BY 2.0",
+   "author": "b r e n t (Flickr)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Inverted_Fountain,_UCLA.jpg",
+   "whatItShows": "Low-angle view across the sunlit orange cobble bed to the well (ring waterfall, no rim) near the far side; brick rim/ledge, grey plaza, hedges, newspaper racks, people for scale beyond."
+  },
+  {
+   "file": "data/raw/arch/inverted_fountain/if_vidalia_2006.jpg",
+   "licence": "CC BY 2.0",
+   "author": "Karen (vidalia_11, Flickr)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Inverted_fountain_-_Flickr_-_vidalia_11.jpg",
+   "whatItShows": "Close-up of cobble texture and colours (ochre, rust, tan) under shallow water and the curtain of water falling into the well."
+  },
+  {
+   "file": "data/raw/arch/inverted_fountain/if_adamjones_2012.jpg",
+   "licence": "CC BY-SA 2.0",
+   "author": "Adam Jones",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Fountain_-_UCLA_Campus_-_Los_Angeles,_CA_-_USA_(6914435423).jpg",
+   "whatItShows": "Overcast whole-basin view: brick paver apron, smooth concrete inner lip with water sheet, cobble bed with loose pale boulders, off-centre well near far rim; steps and plaza beyond."
+  },
+  {
+   "file": "data/raw/arch/inverted_fountain/if_ancheta_2005.jpg",
+   "licence": "CC BY-SA 2.5",
+   "author": "Ancheta Wis",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_inverted_fountain.jpg",
+   "whatItShows": "Dusk, low-res: inner lip and perimeter channel, bed, well at right edge; wooden slatted benches and beige planter beyond rim."
+  },
+  {
+   "file": "data/raw/arch/inverted_fountain/if_crowder_2025.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Encyclopedia2001",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Paul_Crowder_UCLA_03-12-2025.png",
+   "whatItShows": "Portrait beside the fountain: curved brick ledge with brick coping and brick paving, inner concrete steps/channel; tan-and-brick multi-storey building, pines, sycamore, lamp post with UCLA banner behind."
+  },
+  {
+   "file": "data/raw/arch/inverted_fountain/if_sinclair_2025.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "Encyclopedia2001",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Nigel_Sinclair_UCLA_03-12-2025.png",
+   "whatItShows": "Portrait in front of the basin: brick wall height vs a standing person (~0.5 m), cobble bed, plaza; Schoenberg colonnade with mosaic frieze and tall tan block at right, pines and sycamore."
+  }
+ ],
+ "unverified": [
+  "Basin diameter (15.2 m from OSM only)",
+  "Rim height/width, bed slope, cobble sizes (photo estimates)",
+  "Compass direction of the off-centre well",
+  "Exact roles of Jere Hazlett vs Howard Troller (Wikidata lists both, citing TCLF; TCLF not reachable here). Year is 1968 per UCLA Magazine, not 1969",
+  "Rim is brick per photos and Wikidata; 'pink/red granite' rim not supported",
+  "Paving pattern beyond the brick apron (grey concrete/asphalt in photos)"
+ ]
+}

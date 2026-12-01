@@ -1,0 +1,10 @@
+{
+  "slug": "school_of_dentistry",
+  "name": "UCLA School of Dentistry",
+  "zone": "ucla",
+  "buildingId": "way/230758455",
+  "url": "models/school_of_dentistry.glb",
+  "solids": [],
+  "ramps": [],
+  "stats": {"triangles": 3384, "glb_mb": 0.42}
+}

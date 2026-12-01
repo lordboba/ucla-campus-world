@@ -3,6 +3,7 @@
 
 import { h } from './dom.ts';
 import type { UiHost } from './host.ts';
+import { isTouchDevice } from './touchControls.ts';
 
 export class Hud {
   readonly el: HTMLElement;
@@ -19,7 +20,7 @@ export class Hud {
 
     host.bus.on('interact:focus', ({ target }) => {
       this.promptEl.classList.toggle('hidden', !target);
-      if (target) this.promptEl.replaceChildren(h('kbd', {}, 'E'), target.prompt);
+      if (target) this.promptEl.replaceChildren(h('kbd', {}, isTouchDevice() ? 'Tap' : 'E'), target.prompt); // touch: the prompt itself (or Use) interacts
     });
     host.bus.on('ui:toast', ({ text, ms }) => this.toast(text, ms));
     host.bus.on('net:error', ({ message }) => this.toast(`Server: ${message}`));

@@ -1,0 +1,81 @@
+{
+  "id": "sproul-hall",
+  "name": "Sproul Hall",
+  "hallType": "classic-hall",
+  "complex": "Sproul Plaza",
+  "roomTypes": [
+    "classic-double",
+    "classic-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Sproul Hall front desk",
+    "deskLocation": "lobby of Sproul Hall",
+    "note": "in building (lobby) - serves Sproul Hall/Cove/Landing and (by contact grouping) Sunset Village",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center (Delta Terrace)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge"
+  ],
+  "diningInBuilding": [
+    "Bruin Café (adjacent to ground floor)"
+  ],
+  "livingLearningCommunities": [
+    "Chicanx/Latinx"
+  ],
+  "reslifeCommunity": {
+    "community": "sproul-hall",
+    "page": "https://reslife.ucla.edu/on-campus/sproul-hall",
+    "estimate": false
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 7,
+    "source": "osm"
+  },
+  "capacity": null,
+  "entrances": "350 De Neve Drive; Sproul Plaza complex with Sproul Cove, Sproul Landing, Carnesale Commons; Sproul turnaround exists (not used for move-out loading)",
+  "commons": null,
+  "appearance": "cream concrete slab with uniform grid of window bays, solar panels on roof (photo from Sproul Cove)",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Front desk and mailroom services are in the lobby of Sproul Hall; Bruin Café adjacent to its ground floor; Bruin Plate in Carnesale Commons.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Sproul Hall front desk is one of the four front desks; Housing photo \"A student gets help from the Sproul front desk\" shows a granite-topped desk.",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "LLC in Sproul Hall: Chicanx/Latinx.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "Photo from Sproul Cove top floor: Sproul Hall is a cream slab with gridded window bays and rooftop solar panels; Royce Hall visible to the east.",
+      "source": "https://commons.wikimedia.org/wiki/File:Sproul_Hall_and_Sproul_Landing,_from_Sproul_Cove,_UCLA_(2015).jpg",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "year opened",
+    "floor plan"
+  ]
+}

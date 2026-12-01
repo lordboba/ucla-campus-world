@@ -1,6 +1,13 @@
 // Floor selector (elevator panel): a DOM overlay listing every storey of the plan.
 
-import type { InteriorPlan } from './plan.ts';
+/** What the picker lists (generic interiors and alternative interiors such as dorms both map onto this). */
+export interface PickerPlan {
+  title: string;
+  entryFloor: number;
+  /** Ascending. `note` is the small line under the label ("3 classrooms", "24 resident rooms"). */
+  floors: Array<{ floor: number; label: string; note: string }>;
+  footnote?: string;
+}
 
 export class FloorPicker {
   readonly el: HTMLElement;
@@ -14,7 +21,7 @@ export class FloorPicker {
     parent.append(this.el);
   }
 
-  show(plan: InteriorPlan, current: number, target: number | null, pick: (floor: number) => void): void {
+  show(plan: PickerPlan, current: number, target: number | null, pick: (floor: number) => void): void {
     const panel = document.createElement('div');
     panel.className = 'int-panel';
     const close = document.createElement('button');
@@ -31,13 +38,13 @@ export class FloorPicker {
       if (f.floor === target) b.classList.add('target');
       const t = document.createElement('span'); t.textContent = f.label + (f.floor === plan.entryFloor ? ' · lobby' : '');
       const s = document.createElement('small');
-      s.textContent = `${f.classroomCount ? `${f.classroomCount} classroom${f.classroomCount === 1 ? '' : 's'}` : `${f.doors.length} rooms`}${f.floor === current ? ' · you are here' : ''}${f.floor === target ? ' · waypoint' : ''}`;
+      s.textContent = `${f.note}${f.floor === current ? ' · you are here' : ''}${f.floor === target ? ' · waypoint' : ''}`;
       b.append(t, s);
       b.addEventListener('click', () => { this.close(); pick(f.floor); });
       grid.append(b);
     }
     const note = document.createElement('div'); note.className = 'int-note';
-    note.textContent = 'Floors and room positions are a procedural approximation — real floor plans are not public.';
+    note.textContent = plan.footnote ?? 'Floors and room positions are a procedural approximation — real floor plans are not public.';
     panel.append(close, h, sub, grid, note);
     this.el.replaceChildren(panel);
     this.el.classList.remove('hidden');

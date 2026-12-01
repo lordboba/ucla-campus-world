@@ -43,3 +43,47 @@ test('gzip responses are cached per file version: same bytes on repeat, fresh by
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+test('conditional GET: unchanged files answer 304 with no body (ETag and Last-Modified); changed files are sent again', async () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'campus-static-'));
+  const file = path.join(root, 'model.glb');
+  const server = http.createServer((req, res) => serveStatic(root, req, res));
+  await new Promise<void>((r) => server.listen(0, '127.0.0.1', r));
+  const get = (headers: Record<string, string> = {}) => new Promise<{ status: number; headers: http.IncomingHttpHeaders; body: Buffer }>((resolve, reject) => {
+    http.request({ host: '127.0.0.1', port: (server.address() as AddressInfo).port, path: '/model.glb', headers }, (res) => {
+      const chunks: Buffer[] = [];
+      res.on('data', (c) => chunks.push(c));
+      res.on('end', () => resolve({ status: res.statusCode ?? 0, headers: res.headers, body: Buffer.concat(chunks) }));
+    }).on('error', reject).end();
+  });
+  try {
+    writeFileSync(file, Buffer.alloc(4096, 7));
+    const first = await get();
+    assert.equal(first.status, 200);
+    assert.equal(first.body.length, 4096);
+    assert.equal(first.headers['cache-control'], 'no-cache');
+    const etag = String(first.headers.etag), modified = String(first.headers['last-modified']);
+    assert.match(etag, /^W\/"[0-9a-f]+-[0-9a-f]+"$/);
+    const same: Record<string, string>[] = [{ 'if-none-match': etag }, { 'if-none-match': `"other", ${etag}` }, { 'if-none-match': '*' }, { 'if-modified-since': modified }];
+    for (const h of same) {
+      const again = await get(h);
+      assert.equal(again.status, 304, JSON.stringify(h));
+      assert.equal(again.body.length, 0);
+      assert.equal(again.headers.etag, etag);
+    }
+    // a different tag wins over a matching date; garbage validators are ignored
+    assert.equal((await get({ 'if-none-match': '"nope"', 'if-modified-since': modified })).status, 200);
+    assert.equal((await get({ 'if-modified-since': 'not a date' })).status, 200);
+    assert.equal((await get({ 'if-none-match': 'x'.repeat(5000) })).status, 200);
+    // the file changes: the old validators no longer match
+    writeFileSync(file, Buffer.alloc(4097, 9));
+    utimesSync(file, new Date(), new Date(Date.now() + 5000));
+    const changed = await get({ 'if-none-match': etag, 'if-modified-since': modified });
+    assert.equal(changed.status, 200);
+    assert.equal(changed.body.length, 4097);
+    assert.notEqual(changed.headers.etag, etag);
+  } finally {
+    await new Promise<void>((r) => server.close(() => r()));
+    rmSync(root, { recursive: true, force: true });
+  }
+});

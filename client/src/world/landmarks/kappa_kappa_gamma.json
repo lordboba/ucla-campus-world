@@ -1,0 +1,13 @@
+{
+  "slug": "kappa_kappa_gamma",
+  "name": "Kappa Kappa Gamma",
+  "zone": "ucla",
+  "buildingId": "way/422245517",
+  "url": "models/kappa_kappa_gamma.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 443.59, "x1": 445.75, "z0": 492.2, "z1": 494.19, "axis": "z", "a0": 492.69, "a1": 493.69, "h0": 0.0, "h1": 0.0},
+    {"x0": 442.88, "x1": 445.09, "z0": 493.2, "z1": 495.26, "axis": "z", "a0": 493.69, "a1": 494.76, "h0": 0.0, "h1": -0.676}
+  ],
+  "stats": {"triangles": 1908, "glb_mb": 0.29}
+}

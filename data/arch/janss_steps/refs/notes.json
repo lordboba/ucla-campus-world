@@ -1,0 +1,99 @@
+{
+  "slug": "janss_steps",
+  "name": "Janss Steps",
+  "altNames": ["Tongva Steps (renamed, per Wikipedia 'Janss Investment Company' article; not confirmed on ucla.edu)", "the 87 (original nickname)", "UCLA Janss Steps (Wikidata Q107791076)"],
+  "sources": [
+    {"url": "https://newsroom.ucla.edu/stories/i-survived-the-12-staircases-of-249720", "title": "UCLA Newsroom - I survived the 12 staircases (staff stair challenge) - '87 total: 33 in the first set, then two sets of 27'"},
+    {"url": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood", "title": "UCLA Newsroom - UCLA moments: moving to Westwood"},
+    {"url": "https://newsroom.ucla.edu/stories/ucla-celebrates-50th-anniversary-of-mlks-historic-speech", "title": "UCLA Newsroom - UCLA celebrates 50th anniversary of MLK's historic speech (2015)"},
+    {"url": "https://newsroom.ucla.edu/stories/archivist-finds-long-lost-recording-of-martin-luther-king-jr-s-speech-at-ucla", "title": "UCLA Newsroom - Archivist finds long-lost recording of MLK speech at UCLA"},
+    {"url": "https://newsroom.ucla.edu/stories/11-cool-and-endearing-reasons-to-choose-ucla", "title": "UCLA Newsroom - 11 cool and endearing reasons to choose UCLA"},
+    {"url": "https://www.wikidata.org/wiki/Q107791076", "title": "Wikidata - UCLA Janss Steps"},
+    {"url": "https://commons.wikimedia.org/wiki/Category:Janss_Steps", "title": "Wikimedia Commons - Category:Janss Steps"},
+    {"url": "https://en.wikipedia.org/wiki/Janss_Investment_Company", "title": "Wikipedia - Janss Investment Company"},
+    {"url": "https://en.wikipedia.org/wiki/University_of_California,_Los_Angeles", "title": "Wikipedia - University of California, Los Angeles"}
+  ],
+  "facts": [
+    {"claim": "87 steps in total: 33 in the first (lowest) set, then two sets of 27.", "sourceUrl": "https://newsroom.ucla.edu/stories/i-survived-the-12-staircases-of-249720"},
+    {"claim": "The steps were first called 'the 87' and later named Janss Steps after the Janss brothers (Edwin and Harold, Janss Investment Company), who paid for their construction and for the ceremonial entrance gates. The steps led down to the paired Men's and Women's gyms on Stone Canyon Road.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood"},
+    {"claim": "Named after Edwin Janss and Harold Janss; architects George W. Kelham and David Clark Allison; inception 1930 (Wikidata cites a UC Berkeley Atkinson archive page).", "sourceUrl": "https://www.wikidata.org/wiki/Q107791076"},
+    {"claim": "Coordinates of the steps are about 34.07215 N, 118.44312 W.", "sourceUrl": "https://www.wikidata.org/wiki/Q107791076"},
+    {"claim": "On 27 April 1965 Martin Luther King Jr. spoke to nearly 5,000 people at the base of Janss Steps, near the old Men's Gym.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-celebrates-50th-anniversary-of-mlks-historic-speech"},
+    {"claim": "The spot at the base of Janss Steps where King spoke is marked with a plaque.", "sourceUrl": "https://newsroom.ucla.edu/stories/archivist-finds-long-lost-recording-of-martin-luther-king-jr-s-speech-at-ucla"},
+    {"claim": "The steps are made of red brick ('our group hits the red bricks').", "sourceUrl": "https://newsroom.ucla.edu/stories/i-survived-the-12-staircases-of-249720"},
+    {"claim": "Wikipedia states the former 'Janss Steps' have been renamed the 'Tongva Steps'. A 2022 Commons photo is titled 'UCLA greenspace adjacent to Tongva Steps'. Wikidata cites a 2020 Daily Bruin article on calls to rename them.", "sourceUrl": "https://en.wikipedia.org/wiki/Janss_Investment_Company"},
+    {"claim": "Commons classifies the steps under Brick stairs and Garden and park stairs.", "sourceUrl": "https://commons.wikimedia.org/wiki/Category:Janss_Steps"}
+  ],
+  "dimensions": {
+    "units": "metres",
+    "totalSteps": {"value": 87, "status": "verified"},
+    "flights": [
+      {"index": 1, "from": "Wilson Plaza (west, bottom)", "risers": 33, "status": "verified count (newsroom); photo profile counts about 33-35", "osmRunX": [42.7, 57.2], "runLength": {"value": 14.5, "status": "estimated (OSM)"}, "rise": {"value": 4.7, "status": "estimated (lidar 4.3 to about 9.0)"}},
+      {"index": 2, "risers": 27, "status": "verified count (newsroom); photo 03 shows about 25-27", "osmRunX": [76.3, 88.3], "runLength": {"value": 12.0, "status": "estimated (OSM)"}, "rise": {"value": 3.4, "status": "estimated (lidar 10.26 to 13.64)"}},
+      {"index": 3, "to": "Dickson Plaza / Royce-Powell quad (east, top)", "risers": 27, "status": "verified count (newsroom)", "osmRunX": [92.4, 104.4], "runLength": {"value": 12.0, "status": "estimated (OSM)"}, "rise": {"value": 3.5, "status": "estimated (lidar 14.1 to 17.6)"}}
+    ],
+    "landings": [
+      {"between": [1, 2], "osmX": [57.2, 76.3], "length": {"value": 19.1, "status": "estimated (OSM)"}, "rise": {"value": 1.3, "status": "estimated (lidar 8.98 to 10.26)"}, "form": "This is a long, gently sloping paved walk (ramp of about 6-7%) with no steps. It is paved in large light concrete squares framed by red-brick bands, with small brick diamond/square insets at the band crossings, and is edged by low cast-stone curbs or walls about 0.4 m high. A short level landing sits at the head of flight 1 and the foot of flight 2. Verified visually in photos 03 and 01."},
+      {"between": [2, 3], "osmX": [88.3, 92.4], "length": {"value": 4.1, "status": "estimated (OSM); photos show a short landing"}, "form": "Short level landing with cast-stone piers on both sides; trash cans and benches stand at the piers (photos 03, 06)."}
+    ],
+    "topLanding": "Brick-paved terrace at the top, flanked by cast-stone benches, opening onto Dickson Plaza; the OSM plaza mouth at x 104.5 spans z -128.9 to -135.7 (about 6.8 m).",
+    "totalRise": {"value": 13.5, "status": "estimated (lidar 4.3 at x44 to 17.85 at x108); 87 x 0.14 = 12.2 m of stairs plus 1.3 m ramp"},
+    "totalLengthX": {"value": 61.7, "status": "estimated (OSM x 42.7 to 104.4)"},
+    "riser": {"value": 0.14, "status": "estimated (rise / risers; lidar gives 0.126-0.142)"},
+    "tread": {"value": 0.45, "status": "estimated (OSM run / treads: 14.5/32, 12/26); low, deep monumental steps"},
+    "clearWidth": {"value": 7.0, "range": [6.0, 8.5], "status": "estimated from people in photos 01, 03, 05 and the OSM Dickson Plaza mouth (6.8 m); NOT 20-30 m"},
+    "cheekWall": {"width": 0.6, "heightAboveNosing": 0.6, "status": "estimated", "note": "Solid parapet with a flat sloped coping; it steps up to square piers (about 0.9 x 0.9 m, about 1.0-1.2 m high) at the foot and head of every flight."},
+    "overallWidth": {"value": 8.4, "status": "estimated (clear width + 2 cheek walls)"}
+  },
+  "materials": {
+    "brickTreadsAndRisers": {"hex": "#9a4b38", "note": "Red to purple-brown variegated brick, laid as courses along each riser; brick also paves the treads. Mortar is grey-buff, about #b5a993."},
+    "brickDark": {"hex": "#6e3a2e"},
+    "castStoneCheekWallsPiersCoping": {"hex": "#d6c8a2", "note": "Buff/cream cast stone or concrete with a smooth finish."},
+    "landingConcreteSquares": {"hex": "#d8d0c2"},
+    "landingBrickBands": {"hex": "#a9573f"},
+    "balustradeTop": {"hex": "#d9cba8", "note": "Cast-stone balustrade with turned balusters at the top terrace edge (Powell and Royce side)."},
+    "lampPosts": {"hex": "#1f2121", "note": "Black metal posts with white or frosted globe lanterns, about #f2efe6."},
+    "lawn": {"hex": "#5f8a32"},
+    "hedgeShrub": {"hex": "#3f5e2a"}
+  },
+  "definingFeatures": [
+    "Three straight brick flights (33/27/27) on the east-west axis from Wilson Plaza up to Dickson Plaza, centred between Royce Hall (north) and Powell Library (south).",
+    "A long gently sloping paved walk (about 19 m, concrete squares in a red-brick grid) between flight 1 and flight 2, plus a short level landing (about 4 m) between flights 2 and 3.",
+    "Continuous buff cast-stone cheek walls on both sides with square piers at every landing; there is no central handrail in the 2004-2012 photos.",
+    "Pairs of black lamp posts with globe lanterns on the lawns about 1.5-3 m outside each cheek wall, repeated at each flight; many carry blue and gold UCLA vertical banners.",
+    "Broad grass slopes on both sides with scattered mature trees (Italian stone pines, eucalyptus, magnolia, ficus) and shrub and flower beds along the upper edges.",
+    "Cast-stone benches and trash cans at the upper landings; a cast-stone balustrade along the top terrace; at the top centre, a flagpole flying US and California flags on Dickson Plaza.",
+    "At the foot: a low cast-stone wall with inscribed names and a bronze plaque (south side) and a long white/buff low wall edging the lawn along Wilson Plaza; Wilson Plaza paving is concrete squares with red-brick bands and a circular brick medallion."
+  ],
+  "site": {
+    "top": "Dickson Plaza / Royce Quad: Royce Hall to the north, Powell Library to the south, a flagpole on the axis, and a balustraded terrace edge.",
+    "bottom": "Wilson Plaza (open lawn with an axial concrete-and-brick walk continuing west to gates and Drake Stadium/athletic fields). To the NW stands the old Men's Gym (now Student Activities Center) and to the SW the old Women's Gym (Kinross Rec/Pauley side). MLK spoke at the base in 1965 (plaque).",
+    "flanks": "Grass hillsides about 30-40 m wide each side; lamp posts in rows; trees as above; dense shrub planting in the 1950s photo, now mostly open lawn with shrub/flower borders at the top edges.",
+    "gameCoords": {"axisZ": -132.2, "xBottom": 42.7, "xTop": 104.4, "note": "x east, z south, from client/public/world/ucla.json; the OSM width tag 2.5 is a default and should be ignored."}
+  },
+  "photoRefs": [
+    {"file": "data/raw/arch/janss_steps/01_janss_steps_ucla_brent.jpg", "licence": "CC BY 2.0", "author": "b r e n t", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Janss_Steps,_UCLA.jpg", "whatItShows": "Frontal view from Wilson Plaza looking east (2004). Flight 1 (about 33 risers) with cheek walls and end piers, the landing, flights above, the flagpole at the top, rows of lamp posts on the lawns, and plaza paving with brick bands."},
+    {"file": "data/raw/arch/janss_steps/02_janss_steps_sunset.jpg", "licence": "CC BY-SA 2.0", "author": "asianjournalusa", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Janss_Steps_at_Sunset.jpg", "whatItShows": "Oblique view from the SW at the base: side profile of flight 1, cheek wall and piers, the low inscribed donor wall with plaque at the foot, the upper flights, the Royce Hall dome, and the balustrade at the top right."},
+    {"file": "data/raw/arch/janss_steps/03_janss_steps_huynh.jpg", "licence": "CC BY-SA 2.0", "author": "Kris Huynh", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Janss_Steps.jpg", "whatItShows": "Key reference, taken from the long middle sloped walk looking up. Shows the concrete-square and brick-grid paving, low curbs, flight 2 (about 27 risers) of brick, a short landing with piers and trash cans, flight 3, and the top balustrade."},
+    {"file": "data/raw/arch/janss_steps/04_janss_steps_hills.jpg", "licence": "CC BY-SA 3.0", "author": "Josh Lee", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Janss_Steps_Hills.jpg", "whatItShows": "The flanking lawn slope with a large tree and a flowering shrub border in the foreground."},
+    {"file": "data/raw/arch/janss_steps/05_janss_steps_royce_bg.jpg", "licence": "CC BY 2.0", "author": "b r e n t", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Janss_Steps,_Royce_Hall_in_background,_UCLA.jpg", "whatItShows": "Steps from the SW-W with Royce Hall to the north: flights 1 and 2, lamp rows, and lawn and trees north of the steps."},
+    {"file": "data/raw/arch/janss_steps/06_view_down_to_field.jpg", "licence": "CC BY 2.0", "author": "Neeta Lind", "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_looking_down_Janss_Steps_towards_soccer_field,_UCLA.jpg", "whatItShows": "From the top looking west: brick top steps, a landing with cast-stone benches and trash cans, paved landings with cheek walls, lamps, and Wilson Plaza and the field beyond."},
+    {"file": "data/raw/arch/janss_steps/07_greenspace_tongva_steps.jpg", "licence": "CC BY-SA 4.0", "author": "Andy Gnias", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_greenspace_adjacent_to_Tongva_Steps.jpg", "whatItShows": "2022: lawn beside the steps, a lamp post with UCLA banners, shrub beds, and pines (titled 'Tongva Steps')."},
+    {"file": "data/raw/arch/janss_steps/08_walking_down.jpg", "licence": "CC BY-SA 3.0", "author": "Josh Lee", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Walking_Down_the_Steps.jpg", "whatItShows": "From the top landing looking down: brick paving, cast-stone benches, trash cans, lamps with banners, cheek walls, and the axial walk across Wilson Plaza. Crowd width suggests about 7 m clear."},
+    {"file": "data/raw/arch/janss_steps/09_wilson_plaza_looking_east.jpg", "licence": "CC BY-SA 2.0", "author": "Ray Tsang", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA-Wilson_Plaza.jpg", "whatItShows": "Distant axial view from Wilson Plaza: the circular paving medallion, the low white wall at the foot of the lawns, the narrow stair relative to the hill, banners, flagpole, Royce Hall, and Powell trees."},
+    {"file": "data/raw/arch/janss_steps/10_powell_overlooking.jpg", "licence": "CC BY-SA 2.0", "author": "Andy Dietler", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Powell_Library_overlooking_Janss_Steps,_UCLA.jpg", "whatItShows": "Side elevation from the south lawn of the upper flight: sloped cheek wall, piers, the top balustrade, Italian stone pines, and the Powell Library dome."},
+    {"file": "data/raw/arch/janss_steps/11_wilson_plaza_from_steps.jpg", "licence": "CC0", "author": "Simon Cobb", "sourceUrl": "https://commons.wikimedia.org/wiki/File:View_of_Wilson_Plaza_from_Janss_Steps,_UCLA.jpg", "whatItShows": "2020 view west from the steps over Wilson Plaza: the axial walk, gate piers, the SAC/Men's Gym (left), Kinross side (right), and the stadium."},
+    {"file": "data/raw/arch/janss_steps/12_hill_mens_gym.jpg", "licence": "CC BY 2.0", "author": "b r e n t", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Hill_overlooking_men's_gym,_UCLA.jpg", "whatItShows": "North flank hill beside the steps: hedge and flower border at the top edge, lawn slope, and the Men's Gym (SAC) at the bottom."},
+    {"file": "data/raw/arch/janss_steps/13_know_your_city_1950s.jpg", "licence": "CC BY 4.0", "author": "Los Angeles Daily News / UCLA Library Special Collections (per Commons)", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Know_Your_City_No.94_View_of_stairs_and_Royce_Hall.jpg", "whatItShows": "Historic black-and-white view from the west: lower flight, sloped walk, upper flights, dense shrubs on the slopes, and Royce Hall."},
+    {"file": "data/raw/arch/janss_steps/14_powell_from_below.jpg", "licence": "CC BY-SA 2.5", "author": "Ancheta Wis", "sourceUrl": "https://commons.wikimedia.org/wiki/File:PowellLibraryViewedFromBelowJanssSteps.jpg", "whatItShows": "Dim, low-value view: south slope with a stone pine and the Powell dome; the steps are not visible."}
+  ],
+  "unverified": [
+    "'Unlucky 13th step' superstition: no source found on reachable hosts.",
+    "JFK speech at Janss Steps (1960): not found on reachable hosts.",
+    "Year: newsroom implies about 1929 (built with the first campus); Wikidata gives inception 1930.",
+    "Renaming to 'Tongva Steps': stated by Wikipedia only and not confirmed on ucla.edu or newsroom.",
+    "Exact width, riser and tread: estimated from photos, OSM and lidar.",
+    "Whether a central metal handrail has been added since 2012: none visible in the 2004-2012 photos; no post-2020 frontal photo checked.",
+    "Exact identity of the inscribed wall and plaque at the foot (donor wall vs MLK plaque)."
+  ]
+}

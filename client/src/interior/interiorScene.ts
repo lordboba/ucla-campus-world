@@ -13,7 +13,7 @@ import { findDoor, floorOf, type FloorPlan, type InteriorPlan } from './plan.ts'
 
 export const interiorSceneId = (buildingId: string): string => `interior:${buildingId}`;
 
-/** Interactable.data for the kinds produced here ('int:door' | 'int:exit' | 'int:stairs' | 'int:elevator'). */
+/** Interactable.data for the kinds produced here ('int:door' | 'int:exit' | 'int:stairs' | 'int:elevator' | 'int:portal'). */
 export interface InteriorSpotData { buildingId: string; floor: number; spot: FloorSpot; }
 
 export class InteriorScene implements GameScene {
@@ -60,9 +60,9 @@ export class InteriorScene implements GameScene {
 
   private registerSpots(): void {
     this.built.spots.forEach((spot, i) => {
-      const kind = spot.kind === 'door' ? 'int:door' : spot.kind === 'exit' ? 'int:exit' : spot.kind === 'elevator' ? 'int:elevator' : 'int:stairs';
+      const kind = spot.kind === 'door' ? 'int:door' : spot.kind === 'exit' ? 'int:exit' : spot.kind === 'elevator' ? 'int:elevator' : spot.kind === 'portal' ? 'int:portal' : 'int:stairs';
       const data: InteriorSpotData = { buildingId: this.plan.buildingId, floor: this.floorPlan.floor, spot };
-      this.interactions.add({ id: `${this.id}:${this.floorPlan.floor}:${spot.door?.key ?? `${spot.kind}${i}`}`, kind, owner: this.id, x: spot.x, z: spot.z, radius: spot.radius, prompt: spot.prompt, data });
+      this.interactions.add({ id: `${this.id}:${this.floorPlan.floor}:${spot.door?.key ?? spot.portal?.id ?? `${spot.kind}${i}`}`, kind, owner: this.id, x: spot.x, z: spot.z, radius: spot.radius, prompt: spot.prompt, data });
     });
   }
 

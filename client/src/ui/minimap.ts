@@ -20,6 +20,16 @@ export class Minimap {
   private zoneId: string | null = null;
   private acc = 1;
   private size = 184;
+  /**
+   * Optional painter for the minimap while the player is indoors (e.g. the tunnel schematic); return true when
+   * it drew something, false to fall back to the "Indoors" notice. (g, canvas size in px, device pixel ratio)
+   */
+  indoorPainter: ((g: CanvasRenderingContext2D, px: number, dpr: number) => boolean) | null = null;
+  /**
+   * Extra outdoor layers drawn over the map and the player dots, under the own arrow (the social feature: player
+   * names, ping dots). `project` maps zone (x, z) to canvas pixels; `radius` is the usable radius in pixels.
+   */
+  readonly overlays: Array<(g: CanvasRenderingContext2D, project: (x: number, z: number) => [number, number], dpr: number, radius: number) => void> = [];
 
   constructor(private host: UiHost) {
     this.el = h('div', { class: 'minimap-wrap hidden' },
@@ -58,6 +68,7 @@ export class Minimap {
     const half = px / 2, k = half / VIEW_RADIUS_M; // canvas px per metre
     g.fillStyle = '#dfe4d6'; g.fillRect(0, 0, px, px);
     if (s.interior) {
+      if (this.indoorPainter?.(g, px, dpr)) return;
       g.fillStyle = '#0f1c2c'; g.font = `${12 * dpr}px sans-serif`; g.textAlign = 'center';
       g.fillText('Indoors', half, half + 4 * dpr);
       return;
@@ -83,6 +94,7 @@ export class Minimap {
       g.beginPath(); g.arc(half + dx, half + dy, 3.5 * dpr, 0, Math.PI * 2);
       g.fillStyle = p.color; g.fill(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.2 * dpr; g.stroke();
     }
+    if (this.overlays.length) { const project = (wx: number, wz: number): [number, number] => [half + (wx - x) * k, half + (wz - z) * k]; for (const o of this.overlays) o(g, project, dpr, half); }
     drawArrow(g, half, half, (yawToBearingDeg(s.yaw) * Math.PI) / 180, 8 * dpr, '#d62828');
   }
 }

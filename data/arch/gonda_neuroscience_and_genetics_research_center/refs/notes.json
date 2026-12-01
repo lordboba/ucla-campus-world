@@ -1,0 +1,67 @@
+{
+ "sources": [
+  {
+   "url": "https://api.openstreetmap.org/api/0.6/way/422876569",
+   "title": "OSM way 422876569"
+  },
+  {
+   "url": "https://www.wikidata.org/wiki/Q105534933",
+   "title": "Wikidata Q105534933: Gonda (Goldschmied) Neuroscience and Genetics Research Center"
+  },
+  {
+   "url": "data/procgen/massing/gonda_goldschmeid_center.json",
+   "title": "lidar massing summary"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=search (Commons text search)",
+   "title": "Commons text search: no photo"
+  },
+  {
+   "url": "https://commons.wikimedia.org/w/api.php?action=query&list=geosearch (150 m radius)",
+   "title": "Commons geosearch: no photo"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "architect Lee, Burkhart, Liu, Inc.",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105534933"
+  },
+  {
+   "claim": "inception 1998",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105534933"
+  },
+  {
+   "claim": "7 floors above ground",
+   "sourceUrl": "https://www.wikidata.org/wiki/Q105534933"
+  },
+  {
+   "claim": "west two-thirds 45.5 m, east third 35.3 m",
+   "sourceUrl": "data/procgen/massing/gonda_goldschmeid_center.json"
+  }
+ ],
+ "architect": "Lee, Burkhart, Liu, Inc.",
+ "year": 1998,
+ "floors": 7,
+ "height": 41.4,
+ "materials": [
+  "ESTIMATED: campus red brick, precast string courses, punched windows"
+ ],
+ "colours": [
+  "ESTIMATED: UCLA red brick, cream precast"
+ ],
+ "defining_features": [
+  "lidar roof steps (see spec)"
+ ],
+ "photoRefs": [],
+ "placement": {
+  "blender_xy": [
+   -68.4,
+   -402.2
+  ],
+  "game_xz": [
+   -68.4,
+   402.2
+  ]
+ },
+ "confidence": "poor"
+}

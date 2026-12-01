@@ -1,0 +1,24 @@
+{
+  "sources": [
+    {"url": "https://commons.wikimedia.org/wiki/File:Schoenberg_Hall,_from_Sunken_Gardens,_UCLA_(2007).jpg", "title": "Schoenberg Hall, from Sunken Gardens, UCLA (2007) (Commons, public domain)"},
+    {"url": "https://www.openstreetmap.org/way/422876611", "title": "OSM way 422876611 (height 9.5, 2 levels)"},
+    {"url": "data/procgen/massing/schoenberg_music_building.json", "title": "LIDAR massing summary (read only)"}
+  ],
+  "facts": [
+    {"claim": "North entrance faces the Sunken Garden: five-bay portico of slender cream piers, glazing between, brick walls either side", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Schoenberg_Hall,_from_Sunken_Gardens,_UCLA_(2007).jpg"},
+    {"claim": "Main roof 8.7 m (parapet ~9.5), raised roof 10.9 m, low roofs 5.1 / 5.5 / 3.8 m, plant boxes 12.3-12.6 m", "sourceUrl": "data/procgen/massing/schoenberg_music_building.json"}
+  ],
+  "architect": "Welton Becket and Associates (from memory, not verified by a fetched source)",
+  "year": "1955 (unverified)",
+  "floors": 2,
+  "height": "8.7-9.5 m (LIDAR)",
+  "materials": ["red brick", "cream cast stone / precast piers and fascia", "glass in dark frames"],
+  "colours": ["red-brown brick", "cream"],
+  "defining_features": ["flat-roofed brick box with thin light coping", "north portico: 6 tall slender cream piers, flat fascia, glazing set back, brick-infilled west bay, fins in the east bay", "raised entry terrace with steps"],
+  "photoRefs": [
+    {"file": "data/raw/arch/schoenberg_music_building/sunken.jpg", "licence": "Public domain", "author": "Destitute (en.wikipedia)", "whatItShows": "north portico from the Sunken Garden"}
+  ],
+  "placement": {"blender_xy": [355.9, -30.2], "game_xz": [355.9, 30.2]},
+  "unverified": ["all faces except the north portico (plain brick assumed)", "the east-wall canopy (read from a 3.8 m lidar strip)", "entrance storefronts at OSM entrance nodes"],
+  "confidence": "fair (north front) / poor (rest)"
+}

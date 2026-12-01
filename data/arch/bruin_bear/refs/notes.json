@@ -1,0 +1,106 @@
+{
+  "slug": "bruin_bear",
+  "name": "The Bruin (Bruin Bear statue), Bruin Plaza, UCLA",
+  "sources": [
+    {"url": "https://newsroom.ucla.edu/stories/happy-35th-to-the-bruin", "title": "UCLA Newsroom - Happy 35th to the Bruin (2019)"},
+    {"url": "https://newsroom.ucla.edu/magazine/end-point-bronze-age", "title": "UCLA Magazine - End Point: Bronze Age (2020)"},
+    {"url": "https://newsroom.ucla.edu/magazine/bruin-bear-statue-interview", "title": "UCLA Magazine - Interview With the Bruin (July 1, 2006, humorous piece)"},
+    {"url": "https://en.wikipedia.org/wiki/History_of_the_University_of_California,_Los_Angeles", "title": "Wikipedia - History of the University of California, Los Angeles"},
+    {"url": "https://en.wikipedia.org/wiki/UCLA%E2%80%93USC_rivalry", "title": "Wikipedia - UCLA-USC rivalry"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Chancellor_Charles_E._Young_and_others_viewing_%22The_Bruin_Bear%22_sculpture_on_UCLA_campus,_1984.jpg", "title": "Commons - Chancellor Charles E. Young viewing The Bruin Bear sculpture, 1984 (UCLA Library / Mike Edwards, CC BY 4.0)"},
+    {"url": "https://newsroom.ucla.edu/stories/tackle-hunger-and-beat-usc", "title": "UCLA Newsroom - Tackle Hunger and beat USC (donation bins next to the Bruin statue in Bruin Plaza)"}
+  ],
+  "facts": [
+    {"claim": "Official name used by UCLA is 'The Bruin' statue; it stands on Bruin Plaza.", "sourceUrl": "https://newsroom.ucla.edu/stories/happy-35th-to-the-bruin"},
+    {"claim": "Gift of the UCLA Alumni Association presented Sept. 30, 1984, commemorating the association's 50th anniversary; nearly 1,000 alumni attended.", "sourceUrl": "https://newsroom.ucla.edu/stories/happy-35th-to-the-bruin"},
+    {"claim": "Sculptor/artist: Billy Fitzgerald.", "sourceUrl": "https://newsroom.ucla.edu/stories/happy-35th-to-the-bruin"},
+    {"claim": "Bronze; 10 feet long, 6 feet tall, 3 feet across, weighs more than 2 tons.", "sourceUrl": "https://newsroom.ucla.edu/stories/happy-35th-to-the-bruin"},
+    {"claim": "Cost $37,000 to cast plus $10,000 artist's fee.", "sourceUrl": "https://newsroom.ucla.edu/magazine/end-point-bronze-age"},
+    {"claim": "Before the USC rivalry game the statue is 'hibernating': protected inside a box.", "sourceUrl": "https://newsroom.ucla.edu/magazine/end-point-bronze-age"},
+    {"claim": "Covered with a tarp reading a 'Bruin Bear is hibernating' message, more recently a wooden box; students ('Bruin Bear Security Force') camp in Bruin Plaza to guard it.", "sourceUrl": "https://en.wikipedia.org/wiki/UCLA%E2%80%93USC_rivalry"},
+    {"claim": "Statue was once hit with red paint by rival fans; it is now put in a tent before big games (humorous first-person article, treat as anecdotal). Same article: 'right outside the John Wooden Center', on the former line of Westwood Boulevard, site of 1984 Olympic Village.", "sourceUrl": "https://newsroom.ucla.edu/magazine/bruin-bear-statue-interview"},
+    {"claim": "Alumni Association donated the Bruin Bear statue at Bruin Plaza in 1984 (50th anniversary).", "sourceUrl": "https://en.wikipedia.org/wiki/History_of_the_University_of_California,_Los_Angeles"}
+  ],
+  "dimensions": {
+    "bronzeLength_m": 3.05,
+    "bronzeHeight_m": 1.83,
+    "bronzeWidth_m": 0.91,
+    "bronzeMass_kg": 1815,
+    "bronzeNote": "VERIFIED from UCLA Newsroom: 10 ft long, 6 ft tall, 3 ft across, >2 tons (2 short tons = 1814 kg; treat as minimum). Height presumably to top of head/shoulder hump, excluding plinth.",
+    "plinth1984_height_m": 0.95,
+    "plinth1984_length_m": 3.6,
+    "plinth1984_width_m": 2.0,
+    "plinth1984Note": "ESTIMATED from 1984 unveiling photo (men ~1.8 m for scale): top surface roughly at a standing man's hip/waist; footprint somewhat larger than the bear with ~0.3 m margin. Not documented.",
+    "plinthCurrent_height_m": 0.35,
+    "plinthCurrentNote": "ESTIMATED from a recent (2019) UCLA newsroom photo (study only, not saved): current base appears as a low, wide pale-stone platform roughly at shin/knee height of passers-by, with a bevelled edge. Whether the 1984 tall block was lowered/replaced is UNVERIFIED; may also be perspective (wide-angle lens).",
+    "headHeightAboveGround_m": "approx 2.2-2.8 depending on plinth (estimate)"
+  },
+  "materials": {
+    "bronze": {"hex": "#3A2E24", "description": "Very dark brown/near-black bronze patina, satin; highly textured shaggy fur modelling. Highlights where touched (snout, nose, teeth/lower jaw, claws, ear rims) polished to a warmer golden bronze."},
+    "bronzePolished": {"hex": "#9C7A4E", "description": "Rubbed/polished areas: nose and muzzle top, lower lip/teeth, toes."},
+    "teethMouth": {"hex": "#7A5A3A", "description": "Inside of open mouth darker shadowed bronze; teeth/fangs show polished highlights."},
+    "plinthStone": {"hex": "#D8CDB8", "description": "Pale buff/cream dressed stone (limestone or cast stone, UNVERIFIED material), smooth faces."},
+    "brickPaving": {"hex": "#9A4A3A", "description": "Red brick paving of Bruin Plaza (herringbone/running bands) with light concrete bands."},
+    "concretePaving": {"hex": "#C9C2B6", "description": "Light grey/buff concrete paving areas and bands around the base."}
+  },
+  "definingFeatures": [
+    "Life-size+ grizzly walking on all fours, heavy shoulder hump, head lowered-forward and turned slightly to one side",
+    "Mouth wide open in a roar with prominent upper and lower fangs; wrinkled snarling muzzle",
+    "Deep, shaggy chiselled fur texture all over; long curved claws on all paws",
+    "Small rounded ears, deep-set eyes",
+    "Stands on a pale stone plinth with chamfered (clipped) corners and a slightly projecting top course (1984 form)",
+    "Very dark patina with polished highlights on nose/teeth/claws from people touching it",
+    "Seasonally boxed/tented ('hibernating') during USC rivalry week"
+  ],
+  "pose": {
+    "stance": "Quadrupedal walking stance on all four feet; all feet on the plinth.",
+    "legs": "From the 1984 photo (bear's left side): left foreleg nearly vertical, planted under the chest; from the 2019 frontal photo the bear's left forepaw appears slightly ahead of the right. Exact gait (which hind leg forward) UNVERIFIED - no rear/side photos available.",
+    "head": "Head held roughly level with/below shoulder hump, thrust forward and turned somewhat to the bear's right (toward the viewer in the frontal photo); snout slightly raised.",
+    "mouth": "Wide open, roaring, upper and lower fangs visible.",
+    "facing": "Estimated: body axis roughly WNW (rump) -> ESE (head), i.e. the bear faces east/south-east into Bruin Plaza toward Westwood Plaza and Ackerman Union, with the John Wooden Center behind/right of it. Inferred from background buildings in a recent photo (Wooden Center entrance steps behind, red-brick building to the left) and a sunset back-lit photo with the sun behind the bear. UNVERIFIED - confirm with an aerial/street-level image."
+  },
+  "site": {
+    "lat": 34.071003,
+    "lon": -118.445022,
+    "latLonNote": "Derived from the game's spawn point (-94.2, -0.3), which is the statue's OSM node, using map origin 34.071,-118.444. A Commons photo geotagged at the statue area (YAL activists) is at 34.071006,-118.444947 (~7 m east). Not independently verified against OSM/Wikidata (no Wikidata item found).",
+    "gameXZ": [-94.2, -0.3],
+    "relationToPlaza": "Just west of the west edge of the OSM 'Bruin Plaza' octagon (x -89..-53, z -16..20); ~23 m west of the octagon centre (-71, 2), at the point where Bruin Walk (from the west) meets the plaza.",
+    "surroundings": "Bruin Plaza paving: red brick with light concrete bands/large concrete panels; low clipped hedges/planters nearby; John Wooden Center (beige, columns, broad steps up with brick-walled hedge planter) to the NNW; Ashe Center / brick buildings north; JD Morgan Center (red brick) to the W/SW; Ackerman Union to the SE; Westwood Plaza running N-S east of the plaza. Street lamps and banner poles around. Temporary stanchions with rope sometimes placed around the plinth.",
+    "covering": "During USC rivalry week the statue is enclosed (historically tarp/tent, more recently a wooden box) and guarded by students."
+  },
+  "photoRefs": [
+    {
+      "file": "data/raw/arch/bruin_bear/bear_unveiling_1984_left_side_plinth.jpg",
+      "licence": "CC BY 4.0",
+      "author": "Mike Edwards (UCLA Library / Los Angeles Times photographic archive)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Chancellor_Charles_E._Young_and_others_viewing_%22The_Bruin_Bear%22_sculpture_on_UCLA_campus,_1984.jpg",
+      "whatItShows": "B&W, Oct 1984 shortly after unveiling. Bear seen from front-left three-quarter: head turned to its right, mouth open roaring, left foreleg planted, deep fur texture, long claws. Plinth clearly visible: large pale stone block with chamfered corners and a projecting top course, ~hip height of the men (Chancellor Young standing beside it). Brick paving around, Joe Bruin mascot and crowd, flat-roofed modern building with umbrellas behind. Best plinth reference (1984 form)."
+    },
+    {
+      "file": "data/raw/arch/bruin_bear/bruin_plaza_paving_ackerman.jpg",
+      "licence": "CC BY-SA 4.0",
+      "author": "YAL Editors",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:YAL_activists_at_the_University_of_California,_Los_Angeles.jpg",
+      "whatItShows": "Bruin Plaza in 2018 (geotag ~7 m from the statue node): red-brick paving with light concrete bands, a giant beach ball, pines, and Ackerman Union / UCLA Store entrance (buff brick with red brick bands, glass) behind. The bear itself is NOT visible (probably hidden behind the ball). Surroundings/paving reference only."
+    },
+    {
+      "file": "data/raw/arch/bruin_bear/wooden_center_steps_backdrop.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Germannn",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA%27s_John_Wooden_Center_at_Night.jpg",
+      "whatItShows": "John Wooden Center entrance at night: wide concrete steps with metal handrails, brick-walled hedge planter at left, beige facade with column and glass entrance. This is the building seen behind the bear in recent photos; backdrop reference. Bear not visible."
+    }
+  ],
+  "unverified": [
+    "Only one Commons photo of the bear itself exists (1984); requested 6-10 multi-angle Commons photos could not be found (Commons has no Bruin Bear category; full-text/geo searches returned nothing else). Wikimedia APIs were also heavily rate-limited (HTTP 429).",
+    "Thumbnails saved at 960 px (Wikimedia only serves standard sizes; 1024 returned HTTP 400).",
+    "Exact facing direction (estimated ESE, into Bruin Plaza) - inferred from photo backgrounds, not documented.",
+    "Exact leg placement / gait, especially hind legs and right side - no rear or right-side reference.",
+    "Plinth material (limestone vs cast stone/concrete), exact size, and whether the current low base differs from the 1984 tall chamfered block (possible re-siting/rebuild not documented).",
+    "Plinth inscription/plaque text - not found in sources.",
+    "Foundry and casting date (vs. Sept 30, 1984 dedication) - not found.",
+    "Whether the statue has ever been relocated within Bruin Plaza - no source found.",
+    "Lat/lon taken from the game's OSM-derived spawn point, not cross-checked with OSM/Wikidata directly (no Wikidata item found).",
+    "Weight given only as 'more than 2 tons' (short tons assumed)."
+  ]
+}

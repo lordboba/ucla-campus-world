@@ -12,7 +12,9 @@ import type { Classroom } from '../../../shared/types.ts';
 import type { GenericKind } from '../interior/plan.ts';
 import { hash32 } from '../interior/plan.ts';
 
-export type LayoutKind = 'auditorium' | 'desks' | 'seminar' | GenericKind;
+export type LayoutKind = 'auditorium' | 'desks' | 'seminar' | 'pods' | 'horseshoe' | 'landmark' | GenericKind;
+/** Number of finish palettes (floor / accent colours) RoomScene knows; RoomLayout.style indexes them. */
+export const ROOM_STYLES = 4;
 
 export interface Seat { x: number; y: number; z: number; /** rotation.y of the chair; 0 = facing the front wall (-z). */ rot: number; }
 export interface FurnitureBox { x: number; y: number; z: number; sx: number; sy: number; sz: number; color: string; }
@@ -39,6 +41,8 @@ export interface RoomLayout {
   boardWidth: number;
   /** Where the player appears after coming through the door (faces the front). */
   spawn: { x: number; z: number };
+  /** Finish palette index (0 .. ROOM_STYLES-1); 0 = the standard look. Rooms without published data vary it by id. */
+  style: number;
 }
 
 const r2 = (v: number): number => Math.round(v * 100) / 100;
@@ -82,7 +86,7 @@ function rowXs(n: number, pitch: number, aisle: number): { xs: number[]; blocks:
 function empty(kind: LayoutKind, width: number, depth: number, height: number): RoomLayout {
   return {
     kind, width: r2(width), depth: r2(depth), height, capacity: 0, capacityKnown: false, seats: [], desks: [], boxes: [], solids: [],
-    tiers: null, teaching: false, boardWidth: 0, spawn: { x: 0, z: r2(depth - 2.0) },
+    tiers: null, teaching: false, boardWidth: 0, spawn: { x: 0, z: r2(depth - 2.0) }, style: 0,
   };
 }
 
@@ -155,6 +159,69 @@ function seminar(cap: number, teaching = true): RoomLayout {
   return l;
 }
 
+/** Collaborative room: square tables of four ("pods") in a grid; a short last pod is filled front-first. */
+function pods(cap: number): RoomLayout {
+  const n = Math.ceil(cap / 4);
+  const cols = Math.max(2, Math.min(4, Math.round(Math.sqrt(n * 1.3))));
+  const rows = Math.ceil(n / cols);
+  const pitchX = 3.2, pitchZ = 3.1, front = 3.6, T = 1.1;
+  const l = empty('pods', Math.max(7.2, cols * pitchX + 1.6), front + rows * pitchZ + 2.2, 3.3);
+  let left = cap;
+  for (let i = 0; i < n && left > 0; i++) {
+    const c = i % cols, r = Math.floor(i / cols);
+    const x = r2((c - (cols - 1) / 2) * pitchX), z = r2(front + r * pitchZ + pitchZ / 2 - 0.4);
+    l.boxes.push({ x, y: 0.72, z, sx: T, sy: 0.06, sz: T, color: '#c9b48f' }, { x, y: 0.35, z, sx: 0.12, sy: 0.7, sz: 0.12, color: '#4a4f57' });
+    const around: Seat[] = [
+      { x, y: 0, z: r2(z + T / 2 + 0.32), rot: 0 }, { x, y: 0, z: r2(z - T / 2 - 0.32), rot: Math.PI },
+      { x: r2(x - T / 2 - 0.32), y: 0, z, rot: -Math.PI / 2 }, { x: r2(x + T / 2 + 0.32), y: 0, z, rot: Math.PI / 2 },
+    ];
+    const k = Math.min(4, left);
+    for (let j = 0; j < k; j++) l.seats.push(around[j]);
+    left -= k;
+    l.solids.push({ minX: r2(x - T / 2 - 0.55), maxX: r2(x + T / 2 + 0.55), minZ: r2(z - T / 2 - 0.55), maxZ: r2(z + T / 2 + 0.55), bottom: 0, top: 0.9 });
+  }
+  l.teaching = true; l.boardWidth = r2(Math.min(l.width - 2.6, 5));
+  lectern(l, -Math.min(2.2, l.width / 4), 1.5);
+  return l;
+}
+
+/** Discussion room: a U of tables open towards the board, seats on the outside. */
+function horseshoe(cap: number): RoomLayout {
+  const base = Math.max(3, Math.min(8, Math.round(cap / 4)));     // seats along the closed (back) end
+  const side = Math.ceil((cap - base) / 2);                         // seats along each arm
+  const pitch = 0.78, tD = 0.6, front = 3.4;
+  const armLen = Math.max(1.6, side * pitch), inner = base * pitch; // inner width of the U
+  const l = empty('horseshoe', Math.max(6.8, inner + 2 * (tD + 0.9) + 2.2), front + armLen + tD + 3.2, 3.2);
+  const ax = inner / 2 + tD / 2, backZ = front + armLen + tD / 2;
+  let left = cap;
+  for (let i = 0; i < side && left > 0; i++) {
+    const z = r2(front + (i + 0.5) * (armLen / side));
+    l.seats.push({ x: r2(-ax - tD / 2 - 0.34), y: 0, z, rot: -Math.PI / 2 }); left--;
+    if (left > 0) { l.seats.push({ x: r2(ax + tD / 2 + 0.34), y: 0, z, rot: Math.PI / 2 }); left--; }
+  }
+  for (let i = 0; i < base && left > 0; i++, left--) l.seats.push({ x: r2((i - (base - 1) / 2) * pitch), y: 0, z: r2(backZ + tD / 2 + 0.34), rot: 0 });
+  for (const sx of [-ax, ax]) l.boxes.push({ x: r2(sx), y: 0.72, z: r2(front + armLen / 2), sx: tD, sy: 0.07, sz: r2(armLen), color: '#8a623c' }, { x: r2(sx), y: 0.34, z: r2(front + armLen / 2), sx: 0.08, sy: 0.68, sz: r2(armLen * 0.9), color: '#5a4028' });
+  l.boxes.push({ x: 0, y: 0.72, z: r2(backZ), sx: r2(inner + 2 * tD), sy: 0.07, sz: tD, color: '#8a623c' }, { x: 0, y: 0.34, z: r2(backZ), sx: r2(inner), sy: 0.68, sz: 0.08, color: '#5a4028' });
+  for (const sx of [-ax, ax]) l.solids.push({ minX: r2(sx - tD / 2 - (sx < 0 ? 0.6 : 0.05)), maxX: r2(sx + tD / 2 + (sx > 0 ? 0.6 : 0.05)), minZ: front - 0.05, maxZ: r2(front + armLen), bottom: 0, top: 0.9 });
+  l.solids.push({ minX: r2(-ax - tD / 2 - 0.6), maxX: r2(ax + tD / 2 + 0.6), minZ: r2(front + armLen), maxZ: r2(backZ + tD / 2 + 0.6), bottom: 0, top: 0.9 });
+  l.teaching = true; l.boardWidth = r2(Math.min(l.width - 2.8, 4.2));
+  lectern(l, 0, 1.6);
+  return l;
+}
+
+/**
+ * Variant of a classroom WITHOUT a published capacity (370 rooms): the arrangement and the finish palette are
+ * picked from the room id, so neighbouring rooms differ but every client builds the same one. Labs keep rows.
+ */
+export function unknownRoomVariant(c: Pick<Classroom, 'id' | 'type'>, capacity: number): { kind: 'desks' | 'seminar' | 'pods' | 'horseshoe'; style: number } {
+  const h = hash32(`variant|${c.id}`), t = (c.type ?? '').toLowerCase();
+  const style = (h >>> 8) % ROOM_STYLES;
+  if (t.includes('lab') || t.includes('studio')) return { kind: capacity >= 24 ? 'pods' : 'desks', style };
+  if (capacity <= 20) return { kind: h % 2 ? 'seminar' : 'horseshoe', style };
+  const pickKind = (['desks', 'pods', 'horseshoe', 'desks', 'pods'] as const)[h % 5];
+  return { kind: pickKind === 'horseshoe' && capacity > 30 ? 'desks' : pickKind, style };
+}
+
 function finish(l: RoomLayout, known: boolean): RoomLayout {
   l.capacity = l.seats.length; l.capacityKnown = known;
   return l;
@@ -163,6 +230,13 @@ function finish(l: RoomLayout, known: boolean): RoomLayout {
 /** Layout of a real classroom. seats.length === capacity (published, or derived when unknown). */
 export function classroomLayout(c: Pick<Classroom, 'id' | 'capacity' | 'type'>): RoomLayout {
   const { capacity, known } = effectiveCapacity(c);
+  if (!known) {
+    // no published capacity: a deterministic variant instead of one identical stand-in room
+    const v = unknownRoomVariant(c, capacity);
+    const l = v.kind === 'pods' ? pods(capacity) : v.kind === 'horseshoe' ? horseshoe(capacity) : v.kind === 'seminar' ? seminar(capacity) : desks(capacity);
+    l.style = v.style;
+    return finish(l, false);
+  }
   const kind = layoutKindFor(capacity, c.type);
   return finish(kind === 'auditorium' ? auditorium(capacity) : kind === 'seminar' ? seminar(capacity) : desks(capacity), known);
 }

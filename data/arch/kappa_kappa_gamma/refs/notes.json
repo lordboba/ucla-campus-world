@@ -1,0 +1,20 @@
+{
+ "chapter": "Kappa Kappa Gamma",
+ "letters": "ΚΚΓ",
+ "osm": "way/422245517",
+ "address": "741 [Hilgard Avenue] (OSM housenumber only)",
+ "facts": [
+  {
+   "text": "OSM way/422245517: addr:housenumber=741, start_date=1933",
+   "source": "OSM tags cached in data/raw/arch/greek_row/osm_buildings.json"
+  },
+  {
+   "text": "Gamma Xi chapter installed 1925 (1938 yearbook).",
+   "source": "Southern Campus 1938 (UCLA yearbook), PDF page 412: https://commons.wikimedia.org/wiki/File:Southern_campus_(IA_southerncampus1938univ).pdf?page=412"
+  }
+ ],
+ "photos": [],
+ "description": null,
+ "grade": "C",
+ "grade_basis": "footprint + OSM height/start_date only; no photo or published description of the exterior found"
+}

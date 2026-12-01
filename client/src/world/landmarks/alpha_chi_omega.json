@@ -1,0 +1,13 @@
+{
+  "slug": "alpha_chi_omega",
+  "name": "Alpha Chi Omega",
+  "zone": "ucla",
+  "buildingId": "way/422245394",
+  "url": "models/alpha_chi_omega.glb",
+  "solids": [],
+  "ramps": [
+    {"x0": 462.86, "x1": 464.08, "z0": 273.98, "z1": 275.8, "axis": "x", "a0": 464.07, "a1": 462.87, "h0": 0.73, "h1": 0.73},
+    {"x0": 461.9, "x1": 462.88, "z0": 273.97, "z1": 275.78, "axis": "x", "a0": 462.87, "a1": 461.91, "h0": 0.73, "h1": 0.305}
+  ],
+  "stats": {"triangles": 1752, "glb_mb": 0.27}
+}

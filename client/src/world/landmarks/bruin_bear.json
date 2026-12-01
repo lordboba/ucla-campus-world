@@ -1,0 +1,12 @@
+{
+  "slug": "bruin_bear",
+  "name": "Bruin Bear",
+  "zone": "ucla",
+  "buildingId": null,
+  "url": "models/bruin_bear.glb",
+  "solids": [
+    [-95.95, -92.45, -1.45, 0.85, 2.75]
+  ],
+  "ramps": [],
+  "stats": {"triangles": 6060, "glb_mb": 0.19}
+}

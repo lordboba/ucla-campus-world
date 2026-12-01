@@ -30,6 +30,8 @@ button { font: inherit; cursor: pointer; }
   .toasts { top: 154px; }
 }
 #ui.touch-ui .prompt { bottom: 204px; font-size: 14px; padding: 7px 12px; }
+/* phones held upright: the SWING button sits at the right at this height — the prompt keeps to the left of it */
+@media (max-width: 600px) and (min-height: 461px) { #ui.touch-ui .prompt { left: 12px; transform: none; max-width: calc(100vw - 148px); white-space: normal; } }
 
 /* ---------- start screen ---------- */
 .start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(15,28,44,0.35), rgba(15,28,44,0.78)); }
@@ -79,3 +81,8 @@ button { font: inherit; cursor: pointer; }
 .touch-buttons { position: absolute; right: 18px; bottom: 60px; display: grid; grid-template-columns: 64px 64px; gap: 10px; }
 .touch-buttons button { height: 64px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.45); background: rgba(15,28,44,0.5); color: #fff; font-weight: 700; font-size: 13px; touch-action: none; }
 .touch-buttons button.on { background: var(--blue); }
+/* the one SWING button sits above the 2x2 button grid, in thumb reach, and is larger than the others */
+.touch-swing { position: absolute; right: 44px; bottom: 208px; width: 84px; height: 84px; border-radius: 50%; border: 2px solid rgba(255,209,0,0.8); background: rgba(15,28,44,0.55); color: #ffd100; font-weight: 800; font-size: 14px; touch-action: none; }
+.touch-swing.on { background: rgba(255,209,0,0.85); color: #0f1c2c; transform: scale(0.94); }
+/* phone landscape: no room above the grid (the minimap is there) — SWING goes to its left, at thumb height */
+@media (max-height: 460px) { .touch-swing { right: 172px; bottom: 88px; width: 76px; height: 76px; } }

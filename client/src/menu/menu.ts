@@ -1,5 +1,5 @@
 // Esc menu: Resume, Class Rush join/leave, map & directory, scoreboard, settings
-// (mouse sensitivity, draw distance, graphics quality), controls help and a link
+// (mouse sensitivity + the graphics quality panel of perf/), controls help and a link
 // to the credits page (public/credits.html).
 //
 // Pointer-lock UX: the browser itself releases the lock on Esc and does NOT
@@ -10,8 +10,10 @@
 
 import { isTyping } from '../player/input.ts';
 import { h } from '../ui/dom.ts';
+import { KEEP_MENU_OPEN_ATTR, activityButtonHost } from '../ui/hudButtons.ts';
 import type { GameplayHost } from '../game/host.ts';
-import { DRAW_RANGE, QUALITY_LABEL, SENSITIVITY_RANGE, type Quality, type SettingsStore } from './settings.ts';
+import { SENSITIVITY_RANGE, type SettingsStore } from './settings.ts';
+import { SOCIAL_PRESETS_ENABLED } from '../../../shared/social.ts';
 
 export type MenuTab = 'game' | 'settings' | 'controls';
 
@@ -27,21 +29,36 @@ export interface MenuActions {
   onRushChange(fn: () => void): () => void;
 }
 
+/** Rows of the Controls page: every gameplay key once. Features add their own row before the touch rows (TOUCH_ROW_ATTR). */
 const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['W A S D / arrows', 'Move'],
   ['Mouse', 'Look around (click the view to capture the mouse)'],
   ['Mouse wheel', 'Zoom the camera'],
   ['Shift', 'Sprint'],
-  ['Space', 'Jump'],
-  ['E', 'Interact: doors, elevators, stairs, bus stops'],
+  ['Space', 'Jump (hold for a higher jump) — on a line: let go with a hop'],
+  ['Q or right mouse (hold)', 'Swing, outdoors: hold to throw a line to the marked anchor and swing, release to launch; chain swings for a combo'],
+  ['E', 'Interact: doors, elevators, stairs, bus stops, plaques, quest boards'],
   ['M', 'Map and directory of all buildings and classrooms'],
+  ['J', 'Quest board: optional quests — start one, drop it whenever you like'],
+  ['B', 'Bruin Almanac: fun facts you found and the Campus Explorer stamp book'],
   ['Tab (hold)', 'Scoreboard'],
   ['R', 'Join / leave Class Rush'],
-  ['P', 'Photo viewer (inside a classroom with photos)'],
+  ...(SOCIAL_PRESETS_ENABLED ? [
+    ['T (hold)', 'Emote wheel: move the mouse, release to play'],
+    ['V (hold)', 'Quick chat wheel (preset phrases): move the mouse, release to say one'],
+    ['X', 'Ping the spot you look at'],
+  ] as const : []),
+  ['P', 'Photo mode (inside a classroom with photos: the photo viewer)'],
   ['F', 'Floor selector (inside a building)'],
   ['Esc', 'This menu — also frees the mouse'],
-  ['Touch', 'Left stick moves, drag the view to look, buttons: Run · Jump · Map · Use · Menu'],
 ];
+/** Touch screens have no keys: the on-screen buttons, and where everything else is. Always the last rows. */
+const TOUCH_CONTROLS: ReadonlyArray<readonly [string, string]> = [
+  ['Touch', 'Left stick moves, drag the view to look. Buttons: Run · Jump · Map · Use (interact — or tap the prompt) · SWING (hold to grapple, release to launch)'],
+  ['Touch: Activities', `Opens this menu at Activities: Quests, Almanac, ${SOCIAL_PRESETS_ENABLED ? 'Emotes, Social (quick chat, ping)' : 'Social'}, Photo mode — everything the keys above do`],
+];
+/** Marks the touch rows of #menu-controls (a feature inserts its own row before the first of them). */
+export const TOUCH_ROW_ATTR = 'data-touch';
 
 export class Menu {
   readonly el: HTMLElement;
@@ -54,6 +71,8 @@ export class Menu {
   private rushNote = h('p', { class: 'gp-menu-note' });
   private status = h('div', { class: 'gp-menu-status', id: 'menu-status' });
   private clearBtn: HTMLButtonElement;
+  private activities = h('div', { class: 'gp-menu-section hidden', id: 'menu-activities-section' });
+  private body = h('div', { class: 'gp-menu-body' });
   private wasLocked = false;
   private offs: Array<() => void> = [];
 
@@ -70,7 +89,16 @@ export class Menu {
         btn('menu-map', 'Map & directory (M)', () => { this.setOpen(false); actions.openMap(); }),
         btn('menu-scores', 'Scoreboard (Tab)', () => { this.setOpen(false); actions.openScoreboard(); }),
         this.clearBtn),
+      this.activities,
       this.status);
+    // Feature entries (Almanac, Quest Board, Emote, Social, Chatter ...: ui/hudButtons.ts). A click closes the menu
+    // first, so the panel a button opens is not underneath it; switches (keepMenuOpen) leave it open.
+    const entries = activityButtonHost();
+    this.activities.append(h('h3', {}, 'Activities'), entries);
+    entries.addEventListener('click', (e) => {
+      const b = (e.target as HTMLElement | null)?.closest?.('button');
+      if (b && !b.hasAttribute(KEEP_MENU_OPEN_ATTR)) this.setOpen(false);
+    }, true);
 
     // ---- settings page ----
     const s = settings.get();
@@ -81,31 +109,29 @@ export class Menu {
       input.addEventListener('input', () => { const v = parseFloat(input.value); out.textContent = fmt(v); onInput(v); });
       input.addEventListener('keydown', (e) => { if (e.key !== 'Escape') e.stopPropagation(); });
       this.offs.push(settings.onChange((next) => {
-        const v = id === 'set-sens' ? next.sensitivity : next.drawDistance;
+        const v = next.sensitivity;
         if (parseFloat(input.value) !== v) { input.value = String(v); out.textContent = fmt(v); }
       }));
       return h('div', { class: 'gp-set-ctl' }, input, out);
     };
-    const quality = h('select', { id: 'set-quality' });
-    for (const q of ['low', 'medium', 'high'] as Quality[]) quality.append(h('option', { value: q }, QUALITY_LABEL[q]));
-    quality.value = s.quality;
-    quality.addEventListener('change', () => settings.set({ quality: quality.value as Quality }));
-    this.offs.push(settings.onChange((next) => { quality.value = next.quality; }));
     const setRow = (label: string, forId: string, ctl: HTMLElement, hint: string): HTMLElement =>
       h('div', { class: 'gp-set-row' }, h('label', { for: forId }, label), ctl, h('small', {}, hint));
     const settingsPage = h('div', { class: 'gp-menu-page' },
       setRow('Mouse sensitivity', 'set-sens', slider('set-sens', SENSITIVITY_RANGE, s.sensitivity, (v) => `${v.toFixed(2)}×`, (v) => settings.set({ sensitivity: v })), 'Also scales touch look.'),
-      setRow('Draw distance', 'set-draw', slider('set-draw', DRAW_RANGE, s.drawDistance, (v) => `${v.toFixed(0)} m`, (v) => settings.set({ drawDistance: v })), 'How far the campus is drawn before it fades into haze. Lower is faster.'),
-      setRow('Graphics quality', 'set-quality', quality, 'Render resolution. The game also lowers it automatically when the frame rate drops.'),
-      h('div', { class: 'gp-menu-row' }, btn('set-reset', 'Reset to defaults', () => settings.reset())));
+      h('div', { class: 'gp-menu-row' }, btn('set-reset', 'Reset to defaults', () => settings.reset())),
+      // Graphics: the perf feature (app/features/perf.ts) mounts the quality panel here — presets + per-feature
+      // switches incl. draw distance. Graphics only: time of day and weather always follow the real world.
+      h('div', { class: 'gp-set-graphics', id: 'set-graphics' }));
 
     // ---- controls page ----
     const controls = h('div', { class: 'gp-menu-page' },
-      h('div', { class: 'gp-keys', id: 'menu-controls' }, ...CONTROLS.flatMap(([k, what]) => [h('kbd', {}, k), h('span', {}, what)])));
+      h('div', { class: 'gp-keys', id: 'menu-controls' },
+        ...CONTROLS.flatMap(([k, what]) => [h('kbd', {}, k), h('span', {}, what)]),
+        ...TOUCH_CONTROLS.flatMap(([k, what]) => [h('kbd', { [TOUCH_ROW_ATTR]: '' }, k), h('span', { [TOUCH_ROW_ATTR]: '' }, what)])));
 
     const tabs: Array<[MenuTab, string, HTMLElement]> = [['game', 'Game', game], ['settings', 'Settings', settingsPage], ['controls', 'Controls', controls]];
     const tabRow = h('div', { class: 'gp-menu-tabs', role: 'tablist' });
-    const body = h('div', { class: 'gp-menu-body' });
+    const body = this.body;
     for (const [id, label, page] of tabs) {
       const b = h('button', { type: 'button', class: 'gp-menu-tab', 'data-tab': id, role: 'tab', onclick: () => this.showTab(id) }, label);
       this.tabButtons.set(id, b); this.pages.set(id, page);
@@ -154,8 +180,17 @@ export class Menu {
     else if (relock && !matchMedia('(pointer: coarse)').matches) this.host.input.requestLock();
   }
 
+  /** Open on the Game page with the Activities section in view (the touch HUD's Activities button). */
+  openActivities(): void {
+    this.setOpen(true);
+    if (!this.isOpen) return;
+    this.showTab('game');
+    if (!this.activities.classList.contains('hidden')) this.body.scrollTop = Math.max(0, this.activities.offsetTop - this.body.offsetTop);
+  }
+
   showTab(tab: MenuTab): void {
     this.tab = tab;
+    this.body.scrollTop = 0; // every page starts at its top (the pages share one scroll box)
     for (const [id, page] of this.pages) page.classList.toggle('hidden', id !== tab);
     for (const [id, b] of this.tabButtons) { b.classList.toggle('sel', id === tab); b.setAttribute('aria-selected', String(id === tab)); }
   }
@@ -170,6 +205,7 @@ export class Menu {
       ? 'You are racing. The banner shows the target classroom; a waypoint guides you to its door.'
       : 'Optional race: everybody runs to the same classroom — first one in wins. You are free-roaming until you join.';
     this.clearBtn.classList.toggle('hidden', !s.waypoint || !!s.waypoint.rush);
+    this.activities.classList.toggle('hidden', activityButtonHost().childElementCount === 0);
     const others = Math.max(0, s.players.size - 1);
     this.status.textContent = s.netStatus === 'online' ? `Online · ${others + 1} player${others ? 's' : ''} on campus`
       : s.netStatus === 'connecting' ? 'Connecting to the campus server…' : 'Offline — single player (Class Rush runs as a solo time trial)';

@@ -4,11 +4,15 @@
 import * as THREE from 'three';
 import type { ZoneId } from '../../shared/types.ts';
 import { registerBusTravel } from './bus/index.ts';
+import { createContext, registerFeatures } from './app/index.ts';
+import type { AppContext } from './app/context.ts';
 import { Game } from './core/game.ts';
 import { Profiler } from './debug/profiler.ts';
 import { Campus, isEnterable } from './data/campus.ts';
+import { loadImportance, onImportanceChanged } from './data/importance.ts';
 import { registerGameplay, type Gameplay } from './game/index.ts';
 import { registerInteriors, type InteriorSystem } from './interior/index.ts';
+import { addSignatureEntrances } from './interior/signature/registry.ts';
 import { registerRoseBowl } from './rosebowl/index.ts';
 import { loadClassrooms } from './world/loader.ts';
 
@@ -17,9 +21,11 @@ const query = new URLSearchParams(location.search);
 const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(k)) : undefined);
 
 const game = new Game(canvas);
-// every building gets a door; the rosebowl zone gets the modelled bowl instead of the OSM extrusion
+// only IMPORTANT buildings get a door (data/campus.ts isEnterable = shared/importance.ts); the rosebowl zone gets the modelled bowl instead of the OSM extrusion
 const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
-game.createExterior = (zone, o) => roseBowl.createExterior(zone, { isEnterable, ...o });
+// opts: terrain + what the graphics settings allow, from Game. Real doors missing from the map data (shared/extraEntrances.ts:
+// Royce Hall's quad porch) are appended to the zone's buildings before the exterior builds its doors.
+game.createExterior = (zone, opts) => { addSignatureEntrances(zone); return roseBowl.createExterior(zone, opts); };
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
 // microprofiler: ` (Backquote) toggles it, ?prof opens it on load
 const profiler = new Profiler(game);
@@ -28,16 +34,32 @@ if (query.has('prof')) void game.ready.then(() => profiler.setOpen(true));
 let interiors: InteriorSystem | null = null;
 let gameplay: Gameplay | null = null;
 let campus: Campus | null = null;
+let app: AppContext | null = null;
 
 /** Resolves when the world, the classroom list and all gameplay systems are up. */
 const ready = game.ready.then(async () => {
   // the campus index always describes zone 'ucla' (classrooms live there), whatever zone we start in
   const ucla = game.zoneData('ucla');
   if (!ucla) return;
-  campus = new Campus(ucla, await loadClassrooms());
+  const classroomFile = await loadClassrooms();
+  // THE ENTERABLE RULE (shared/importance.ts): only important buildings get a door + interior. The exteriors built so
+  // far have no doors yet (the rule's data was not in); every install / extension re-filters their doors.
+  onImportanceChanged(() => { for (const id of game.loadedZones()) game.exterior(id)?.refreshDoors(); campus?.invalidateDirectory(); });
+  await loadImportance(ucla, classroomFile);
+  campus = new Campus(ucla, classroomFile);
   interiors = registerInteriors(game, campus);
+  // map teleport from indoors: step out of the building first (false = not in a building that can be left this way)
+  game.leaveInterior = () => interiors?.exitBuilding() ?? false;
   // ?round=<ms>&inter=<ms> shorten the OFFLINE Class Rush timers (tests)
   gameplay = registerGameplay(game, campus, { interiors, rush: { roundMs: num('round'), intermissionMs: num('inter') } });
+  travel.mountSettings(document.getElementById('set-graphics')); // "Instant bus travel" on the menu's Settings page
+  // feature modules (terrain, sky, landmarks, traversal, dorms, tunnels, facts, quests ...): see app/index.ts
+  app = createContext(game, campus, interiors, gameplay);
+  // base slices other features look up lazily (quests: real bus rides, Rose Bowl seat sections)
+  app.services.set('travel', travel);
+  app.services.set('rosebowl', roseBowl);
+  await registerFeatures(app);
+  Object.assign(api, app.testApi);
 });
 
 /** Test / debug handle. Everything here is safe to call from the console or Playwright. */
@@ -47,6 +69,8 @@ const api = {
   get interiors() { return interiors; },
   get gameplay() { return gameplay; },
   get campus() { return campus; },
+  /** Feature integration context (app/context.ts): worlds, services, weather. */
+  get app() { return app; },
   /** Resolves when the first zone is built, the loop is running and all systems are registered. */
   ready,
   getState: () => ({
@@ -56,7 +80,7 @@ const api = {
   /** Skip the start screen. */
   start: (name = 'Tester', color = '#2774ae') => game.start(name, color),
   teleport: (x: number, z: number) => { game.teleport(x, z); return game.getState().position; },
-  setZone: (id: ZoneId) => game.setZone(id).then(() => game.getState()),
+  setZone: (id: ZoneId) => { game.net.markTeleport(4000); return game.setZone(id).then(() => game.getState()); }, // a zone change without a bus ride: an explicit teleport for the server
   /** Aim avatar + camera: yaw 0 = north, PI/2 = west. Optional camera pitch (rad) and distance (m). */
   look: (yaw: number, pitch?: number, dist?: number) => {
     game.player.face(yaw);
@@ -81,12 +105,13 @@ const api = {
     r.setPixelRatio(1); r.setSize(px, px, false);
     const fog = scene.scene.fog; scene.scene.fog = null;   // the camera is 1.5 km up
     // far trees are 3 crossed cards, invisible from straight above: full detail for the capture
-    const trees = game.exterior()?.greenery, lodScale = trees?.lodScale ?? 1;
-    if (trees) { trees.lodScale = 1e3; trees.update(1, x, z); }
+    const trees = game.exterior()?.greenery, lodScale = trees?.lodScale ?? 1, minLod = trees?.minLod ?? 0;
+    if (trees) { trees.lodScale = 1e3; trees.minLod = 0; trees.update(1, x, z); }
+    r.setRenderTarget(null);
     r.render(scene.scene, cam);
-    if (trees) { trees.lodScale = lodScale; trees.update(1, game.state.pos[0], game.state.pos[2]); }
-    scene.scene.fog = fog;
     const url = r.domElement.toDataURL('image/png');
+    if (trees) { trees.lodScale = lodScale; trees.minLod = minLod; trees.update(1, game.state.pos[0], game.state.pos[2]); }
+    scene.scene.fog = fog;
     r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
     return url;
   },
@@ -125,16 +150,32 @@ const api = {
     return url;
   },
   // ---- travel shortcuts (tests) ----
-  enterBuilding: (buildingId: string, entranceIndex = 0) => interiors?.enterBuilding(buildingId, entranceIndex),
+  // an id that is not a campus building is looked up in the CURRENT zone (Rose Bowl / Jackie Robinson Stadium
+  // buildings are only known to the interiors once a door hands them over), so sweeps can enter them by id too
+  // (entering from anywhere is an explicit teleport for the server: net.markTeleport)
+  enterBuilding: (buildingId: string, entranceIndex = 0) => (game.net.markTeleport(),
+    interiors?.enterBuilding(game.zoneData(game.state.zone)?.buildings.find((b) => b.id === buildingId) ?? buildingId, entranceIndex)),
   setFloor: (floor: number) => interiors?.setFloor(floor),
   /** Classroom.id: enters the host building, changes floor and walks into the room. */
-  enterRoom: (classroomId: string) => interiors?.enterRoom(classroomId),
+  enterRoom: (classroomId: string) => (game.net.markTeleport(), interiors?.enterRoom(classroomId)),
   leaveRoom: () => interiors?.leaveRoom(),
   exitBuilding: () => interiors?.exitBuilding(),
   /** Set a waypoint to a Building.id / Classroom.id. */
   goTo: (id: string) => gameplay?.goTo(id) ?? false,
   /** Ride the bus to the other zone (or `dest`); instant skips the ride sequence. */
   rideBus: (dest?: ZoneId, instant = false) => travel.rideTo(dest, { instant }),
+  // ---- bus network (bus/travel.ts) ----
+  /** Stops of the current zone, nearest first: { id, name, routes, pos, zone, dist }. */
+  busStops: () => travel.listStops(),
+  /** Ride from the stop the player stands at to a stop (any zone that is loaded); instant: skip the animation (default: the setting). */
+  rideToStop: (stopId: string, instant?: boolean) => travel.rideToStop(stopId, instant === undefined ? {} : { instant }),
+  /** Timing of the last ride (ms): busWaitMs, totalMs (choice → standing there), visibleMs (+ fade-in), landing. */
+  busTiming: () => travel.lastTiming,
+  /** Open the destination picker at the stop the player stands at (false: not at a stop). */
+  openBusPicker: () => { const st = travel.stopAtPlayer(); if (!st) return false; travel.useStop(st); return true; },
+  /** Rows listed in the open picker: { kind: 'stop', id } | { kind: 'zone', zone }. */
+  busPickerRows: () => travel.picker.choices().map((c) => (c.kind === 'stop' ? { kind: c.kind, id: c.stop.id, name: c.stop.name, zone: c.zone } : c)),
+  setInstantBus: (on: boolean) => travel.setInstant(on),
 };
 
 declare global { interface Window { __game: typeof api; } }

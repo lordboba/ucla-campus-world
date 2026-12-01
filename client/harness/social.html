@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Social module harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc4e8; font: 12px/1.35 system-ui, sans-serif; color: #e8eef5; }
+    canvas#c { display: block; width: 100vw; height: 100vh; touch-action: none; }
+    #hud { position: fixed; left: 8px; top: 8px; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: calc(100vw - 16px); }
+    #hud .row { display: flex; gap: 6px; flex-wrap: wrap; }
+    #status { background: rgba(12, 20, 32, .7); padding: 5px 8px; border-radius: 6px; white-space: pre-wrap; max-width: 420px; }
+    #side { position: fixed; right: 8px; top: 8px; }
+    #touch { position: fixed; right: 14px; bottom: 14px; display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="hud" class="so-root">
+    <div class="row" id="buttons"></div>
+    <div id="quick"></div>
+    <div id="status"></div>
+  </div>
+  <div id="side"></div>
+  <div id="touch" class="so-root"></div>
+  <script type="module" src="/src/social/harness.ts"></script>
+</body>
+</html>

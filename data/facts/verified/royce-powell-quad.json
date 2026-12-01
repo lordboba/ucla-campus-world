@@ -1,0 +1,522 @@
+[
+  {
+    "id": "royce-hall-milan-basilica",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A Milanese basilica in Westwood",
+    "text": "Royce Hall stands seven stories high in the Italian Romanesque style. Its brickwork, towers and porticos are inspired by the Basilica of Sant'Ambrogio in Milan.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+    "sourceQuote": "The most recognized (and Instagrammed) building on campus. Seven stories high. Built in the Italian Romanesque style. The building’s brickwork, towers and porticos are inspired by the Basilica of Sant’Ambrogio in Milan.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Seven stories high. Built in the Italian Romanesque style. The building’s brickwork, towers and porticos are inspired by the Basilica of Sant’Ambrogio in Milan.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+      "trimmed": false,
+      "note": "Under ROYCE HALL heading; Wikipedia Royce Hall infobox also says facade inspired by Sant'Ambrogio."
+    }
+  },
+  {
+    "id": "royce-hall-northridge-earthquake",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Three seconds from losing the towers",
+    "text": "UCLA Magazine wrote that the January 17, 1994 Northridge earthquake \"came within three seconds of shaking down\" Royce's twin towers. In the repair, the towers were stabilized and 25.5 million pounds of concrete and 1.8 million pounds of steel were added, doubling the building's mass.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations",
+    "sourceQuote": "Then, on the morning of January 17, 1994, the Northridge earthquake came within three seconds of shaking down Royce’s regal twin towers. [...] First, the towers were stabilized, then the entire building was opened up to add 25.5 million pounds of concrete and 1.8 million pounds of steel, doubling its mass.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Then, on the morning of January 17, 1994, the Northridge earthquake came within three seconds of shaking down Royce’s regal twin towers. [...] First, the towers were stabilized, then the entire building was opened up to add 25.5 million pounds of concrete and 1.8 million pounds of steel, doubling its mass.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations",
+      "trimmed": false,
+      "note": "UCLA Magazine article; attribution wording in text is accurate. Wikipedia confirms severe 1994 damage and seismic renovation."
+    }
+  },
+  {
+    "id": "royce-hall-grand-deception",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Royce Hall's \"grand deception\"",
+    "text": "UCLA Magazine called Royce \"a grand deception\": its patterned brick and terra-cotta conceal a reinforced concrete frame, and the auditorium's Renaissance-style coffered ceiling was modeled on that of the Santa Maria Maggiore basilica in Rome.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations",
+    "sourceQuote": "Royce is also a grand deception, as brilliant and shameless as anything Hollywood could have dreamed up. Patterned brick and terra-cotta conceal a reinforced concrete structural frame, lending an air of distinction to a functional package of classrooms, offices and an auditorium. Within, concrete beams are merely whitewashed, except in the lobby, where they are painted to resemble ornamented wood. Step into the auditorium and you are jolted into another era: The Renaissance-style coffered ceiling was modeled on that of the Santa Maria Maggiore basilica in Rome",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Royce is also a grand deception [...] Patterned brick and terra-cotta conceal a reinforced concrete structural frame [...] The Renaissance-style coffered ceiling was modeled on that of the Santa Maria Maggiore basilica in Rome",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/royce-hall-revived-renovations",
+      "trimmed": false,
+      "note": "All claims verbatim on page."
+    }
+  },
+  {
+    "id": "royce-hall-lobby-university-seals",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Sixteen old universities overhead",
+    "text": "Look up in Royce Hall's front lobby: eight painted \"wooden\" beams (really disguised concrete) carry the seals of 16 European universities, two per beam, starting with the oldest, Bologna and Paris.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+    "sourceQuote": "If you walk into the front lobby of Royce Hall today and look up at the eight painted “wooden” (disguised concrete) beams, you’ll see the seals of 16 European universities, two on each beam, starting with the oldest: Bologna and Paris",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "If you walk into the front lobby of Royce Hall today and look up at the eight painted “wooden” (disguised concrete) beams, you’ll see the seals of 16 European universities, two on each beam, starting with the oldest: Bologna and Paris",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+      "trimmed": false,
+      "note": "Statement by Prof. emeritus Robert Gurval in Q&A."
+    }
+  },
+  {
+    "id": "royce-hall-skinner-organ",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "An organ shipped through Panama",
+    "text": "In 1930 a Skinner pipe organ, shipped from Boston to California through the Panama Canal, was installed in Royce Hall. A gift of the Seeley Mudd family, it cost $52,000 and had 5,122 pipes.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+    "sourceQuote": "In 1930, a Skinner pipe organ transported to California from Boston through the Panama Canal was installed in Royce Hall. The great organ, a gift of the Seeley Mudd family, cost $52,000 and featured 5,122 pipes.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "In 1930, a Skinner pipe organ transported to California from Boston through the Panama Canal was installed in Royce Hall. The great organ, a gift of the Seeley Mudd family, cost $52,000 and featured 5,122 pipes.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+      "trimmed": false,
+      "note": "Supported. Wikipedia gives 6,600 pipes for the organ after its 1999 expansion; the candidate's past-tense 5,122 refers to the 1930 instrument, so no conflict."
+    }
+  },
+  {
+    "id": "royce-hall-einstein-and-stars",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Einstein spoke here",
+    "text": "Albert Einstein addressed students at Royce Hall in 1932. Jimmy Dorsey's band was among the early acts on its stage; later artists include Leonard Bernstein, Ella Fitzgerald, Frank Sinatra and Mikhail Baryshnikov.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+    "sourceQuote": "In 1932, Albert Einstein addresses students. [...] Jimmy Dorsey’s band is among the early acts to perform in Royce; later artists include Mikhail Baryshnikov, Leonard Bernstein, Ella Fitzgerald, Frank Sinatra and the New York Philharmonic.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "2. In 1932, Albert Einstein addresses students. 3. Jimmy Dorsey’s band is among the early acts to perform in Royce; later artists include Mikhail Baryshnikov, Leonard Bernstein, Ella Fitzgerald, Frank Sinatra and the New York Philharmonic.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+      "trimmed": false,
+      "note": "Both items are in the numbered list under the ROYCE HALL heading. Wikipedia also lists Einstein as a Royce speaker (marked citation needed there)."
+    }
+  },
+  {
+    "id": "royce-hall-inscription-feud",
+    "placeName": "Royce Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072853,
+      "lon": -118.44221,
+      "osmName": "Royce Hall",
+      "registrarCode": "ROYCE",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The inscription Berkeley didn't approve",
+    "text": "The motto over Royce's stage, \"Education is learning to use the tools which the race has found indispensable,\" was written by UCLA's Ernest Carroll Moore and carried over from the Vermont Avenue campus. William Wallace Campbell, president of the University of California at Berkeley, called it unauthorized; Moore pushed back and it stayed.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+    "sourceQuote": "The president of the University of California home campus at Berkeley, William Wallace Campbell, still resented that UCLA trained elementary school teachers — a core mission due to the campus’s roots in the Los Angeles State Normal School. [...] As Royce Hall was nearing completion, architect Allison transferred an inscription to the proscenium arch that had adorned the administration building on Vermont Avenue. Written by UCLA’s Moore, it reads simply, “Education is learning to use the tools which the race has found indispensable.” Campbell railed that the message was unsuitable and unauthorized, since only Berkeley had the power to approve inscriptions on university buildings, even in Los Angeles. It was not the last time the two institutions would squabble over powers and protocol, but in this instance, Moore pushed back and the inscription became a beloved feature of the most recognizable building on the Westwood campus.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The president of the University of California home campus at Berkeley, William Wallace Campbell [...] architect Allison transferred an inscription to the proscenium arch that had adorned the administration building on Vermont Avenue. Written by UCLA’s Moore, it reads simply, “Education is learning to use the tools which the race has found indispensable.” Campbell railed that the message was unsuitable and unauthorized [...] Moore pushed back and the inscription became a beloved feature",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+      "trimmed": true,
+      "note": "Trimmed: Campbell's title reworded to match the page ('president of the University of California home campus at Berkeley') and Moore identified as Ernest Carroll Moore as the page does. Wikipedia confirms the inscription is above the stage."
+    }
+  },
+  {
+    "id": "powell-library-bradbury-typewriter",
+    "placeName": "Powell Library",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.071605,
+      "lon": -118.442175,
+      "osmName": "Powell Library",
+      "registrarCode": "POWELL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Fahrenheit 451 on a dime",
+    "text": "Ray Bradbury drafted \"The Fireman\", the novella that grew into Fahrenheit 451, in Powell's basement on rental typewriters at 10 cents per half-hour: $9.80 in all over nine days. In 2008 UCLA dedicated a plaque to him outside Room 60.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+    "sourceQuote": "Author Ray Bradbury works on an early draft of Fahrenheit 451 in Powell in the late 1940s and early 1950s, using typewriters available for rent. He winds up in the basement, spending 10 cents per half-hour for the typewriter — for a grand total of $9.80 over nine days — to bang out The Fireman, a novella, which will later be fleshed out into Fahrenheit 451. In 2008, UCLA dedicates a plaque to Bradbury outside Room 60, where the UCLA Center for Advancement of Teaching is now located.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "He winds up in the basement, spending 10 cents per half-hour for the typewriter — for a grand total of $9.80 over nine days — to bang out The Fireman, a novella, which will later be fleshed out into Fahrenheit 451. In 2008, UCLA dedicates a plaque to Bradbury outside Room 60",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+      "trimmed": false,
+      "note": "Supported; Wikipedia Powell Library independently confirms Bradbury drafted Fahrenheit 451 there on rental typewriters."
+    }
+  },
+  {
+    "id": "powell-library-bologna-dome",
+    "placeName": "Powell Library",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.071605,
+      "lon": -118.442175,
+      "osmName": "Powell Library",
+      "registrarCode": "POWELL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "A dome borrowed from Bologna",
+    "text": "The dome atop Powell Library is copied from the Church of St. Sepolcro in Bologna, according to UCLA's account of the campus's move to Westwood.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+    "sourceQuote": "The dome atop what’s now Powell Library is copied from the Church of St. Sepolcro in Bologna.",
+    "category": "architecture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The dome atop what’s now Powell Library is copied from the Church of St. Sepolcro in Bologna.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+      "trimmed": false,
+      "note": "Verbatim; text already attributes the claim to UCLA's account. No contradiction found on Wikipedia Powell Library page (silent on the model)."
+    }
+  },
+  {
+    "id": "powell-library-namesake",
+    "placeName": "Powell Library",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.071605,
+      "lon": -118.442175,
+      "osmName": "Powell Library",
+      "registrarCode": "POWELL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "It used to be Library Hall",
+    "text": "Powell Library was originally known as Library Hall. It was renamed in 1966 in honor of Lawrence Clark Powell, UCLA's chief librarian from 1944 to 1961.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+    "sourceQuote": "Originally known as Library Hall; renamed in 1966 in honor of Lawrence Clark Powell, UCLA’s chief librarian from 1944 to 1961.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Originally known as Library Hall; renamed in 1966 in honor of Lawrence Clark Powell, UCLA’s chief librarian from 1944 to 1961.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+      "trimmed": false,
+      "note": "Verbatim; Wikipedia confirms Powell was University Librarian 1944-1961."
+    }
+  },
+  {
+    "id": "powell-library-bay-psalm-heist",
+    "placeName": "Powell Library",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.071605,
+      "lon": -118.442175,
+      "osmName": "Powell Library",
+      "registrarCode": "POWELL",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The 1949 rare-book heist",
+    "text": "In 1949 a 28-year-old grad student hid in the library until closing, grabbed the Bay Psalm Book (a 1640 volume worth $100,000) from its display case and jumped out a window, only to be caught by UCLA police. He claimed it was a secret-society initiation; he was expelled.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+    "sourceQuote": "In 1949, 28-year-old grad student Charles Glenn tries to steal Bay Psalm Book, a 1640 tome worth $100,000, on display as part of a Washington’s Birthday exhibit. Glenn hides in the library until closing, grabs the book from the glass display case and jumps out a window — only to be nabbed by UCLA police and jailed. Glenn claims it was part of an initiation rite for a secret society. He is expelled.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "In 1949, 28-year-old grad student Charles Glenn tries to steal Bay Psalm Book, a 1640 tome worth $100,000 [...] Glenn hides in the library until closing, grabs the book from the glass display case and jumps out a window — only to be nabbed by UCLA police and jailed. Glenn claims it was part of an initiation rite for a secret society. He is expelled.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall",
+      "trimmed": false,
+      "note": "Under POWELL LIBRARY heading; all details supported."
+    }
+  },
+  {
+    "id": "haines-hall-first-westwood-class",
+    "placeName": "Haines Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072898,
+      "lon": -118.441239,
+      "osmName": "Haines Hall",
+      "registrarCode": "HAINES",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Westwood's first students",
+    "text": "On March 18, 1929, after a fire destroyed the chemistry lab on Vermont Avenue, 125 Chemistry 1A students became the first students at Westwood, bused over for afternoon classes in the new Chemistry Building. It was renamed in 1952 for political science professor Charles Grove Haines.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+    "sourceQuote": "A sneak peek at the new home occurred on March 18, 1929, six months before the official opening. After a fire of unexplained origins destroyed the aging chemistry lab at the Vermont campus, the 125 students enrolled in professor Hosmer W. Stone’s Chemistry 1A course became the first students at Westwood. [...] They attended class in the morning on Vermont Avenue, and in the afternoon took a bus to Westwood to receive instruction in the brand-new Chemistry Building. (Chemistry was renamed in 1952 for political science professor Charles Grove Haines.)",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "A sneak peek at the new home occurred on March 18, 1929 [...] After a fire of unexplained origins destroyed the aging chemistry lab at the Vermont campus, the 125 students enrolled in professor Hosmer W. Stone’s Chemistry 1A course became the first students at Westwood. They attended class in the morning on Vermont Avenue, and in the afternoon took a bus to Westwood to receive instruction in the brand-new Chemistry Building. (Chemistry was renamed in 1952 for political science professor Charles Grove Haines.)",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+      "trimmed": false,
+      "note": "All claims supported; same page says the Chemistry Building was later named Haines Hall."
+    }
+  },
+  {
+    "id": "kaplan-hall-three-names",
+    "placeName": "Kaplan Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.071481,
+      "lon": -118.441236,
+      "osmName": "Kaplan Hall",
+      "registrarCode": "KAPLAN",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "One building, several names",
+    "text": "Kaplan Hall is one of the first four buildings of UCLA's Westwood campus. It opened as the Physics-Biology Building, was later named Kinsey Hall, and is now Renée and David Kaplan Hall.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+    "sourceQuote": "The first four buildings formed a central quad at a high point on the land. Kelham served as executive architect for the Library and the Chemistry Building (later named Haines Hall). Allison acted as executive architect for Royce Hall, the main classroom and assembly building, and for the Physics-Biology Building (later named Kinsey Hall and now Renée and David Kaplan Hall).",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "The first four buildings formed a central quad at a high point on the land. [...] the Physics-Biology Building (later named Kinsey Hall and now Renée and David Kaplan Hall).",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/ucla-moments-moving-to-westwood",
+      "trimmed": true,
+      "note": "Trimmed: 'UCLA's first four buildings' narrowed to the Westwood campus (UCLA previously occupied the Vermont Avenue campus, per the same page)."
+    }
+  },
+  {
+    "id": "dodd-hall-namesake",
+    "placeName": "Dodd Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.072779,
+      "lon": -118.439283,
+      "osmName": "Dodd Hall",
+      "registrarCode": "DODD",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "Who was Dodd?",
+    "text": "Dodd Hall is named for Paul A. Dodd, who came to UCLA in 1928 as a labor economist and served as professor and dean of the College of Letters and Science during a 32-year tenure.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Paul A. Dodd came to UCLA in 1928 as a labor economist. He served as both professor and dean of the College of Letters and Science during his 32-year tenure and was founding director of the UCLA Institute of Industrial Relations (now the Institute for Research on Labor and Employment).",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Dodd Hall Paul A. Dodd came to UCLA in 1928 as a labor economist. He served as both professor and dean of the College of Letters and Science during his 32-year tenure",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Entry under the 'Dodd Hall' heading."
+    }
+  },
+  {
+    "id": "murphy-hall-namesake",
+    "placeName": "Murphy Hall",
+    "placeKind": "building",
+    "placeHint": {
+      "lat": 34.07161,
+      "lon": -118.438783,
+      "osmName": "Murphy Hall",
+      "registrarCode": "MURPHY",
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The chancellor behind Murphy Hall",
+    "text": "Murphy Hall's namesake, Franklin D. Murphy, was a physician who became UCLA's chancellor in 1960. During his eight-year tenure he helped pass bond issues that gave UCLA $95,000,000 in construction funds, and he started the collection that became the Fowler Museum.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+    "sourceQuote": "Franklin D. Murphy, a physician, became UCLA’s chancellor in 1960. During his eight-year tenure, the College of Applied Arts transitioned into the College of Fine Arts, and the schools of library science and architecture and urban planning were established. He was instrumental in the passage of the 1962, 1964 and 1966 bond issues that ultimately gave UCLA $95,000,000 in construction funds. He started the collection that eventually became the Fowler Museum.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Murphy Hall Franklin D. Murphy, a physician, became UCLA’s chancellor in 1960. During his eight-year tenure [...] He was instrumental in the passage of the 1962, 1964 and 1966 bond issues that ultimately gave UCLA $95,000,000 in construction funds. He started the collection that eventually became the Fowler Museum.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/ucla-building-name-origins",
+      "trimmed": false,
+      "note": "Entry under the 'Murphy Hall' heading; all claims supported."
+    }
+  },
+  {
+    "id": "founders-rock-75-ton-boulder",
+    "placeName": "Founders' Rock",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0721009,
+      "lon": -118.437959,
+      "osmName": "Founders' Rock",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The 75-ton Founders' Rock",
+    "text": "On Feb. 19, 1926, a 75-ton granite boulder hauled from Perris Valley in Riverside County was placed on the future campus. It was dedicated on Oct. 25, 1926, in front of a newly installed flagpole \"and nothing else\", and now rests on its side beside Murphy Hall.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+    "sourceQuote": "On Feb. 19, 1926, a 75-ton granite boulder hauled from Perris Valley in Riverside County was placed on the site that would become UCLA’s new home in Westwood. [...] It has been moved three times since then to its current location in the northeast corner beside Murphy Hall, where it now rests on its side. [...] On Oct. 25, 1926, California’s 25th governor, Friend Richardson, members of the UC Board of Regents, university officials and students officially dedicated the rock in a campus ceremony — in front of the newly installed flagpole and nothing else.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "On Feb. 19, 1926, a 75-ton granite boulder hauled from Perris Valley in Riverside County was placed on the site that would become UCLA’s new home in Westwood. [...] its current location in the northeast corner beside Murphy Hall, where it now rests on its side. On Oct. 25, 1926 [...] officially dedicated the rock in a campus ceremony — in front of the newly installed flagpole and nothing else.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+      "trimmed": true,
+      "note": "Text fully supported; title trimmed to drop the unsupported 'started it all' flourish."
+    }
+  },
+  {
+    "id": "founders-rock-unpaid-bill-legend",
+    "placeName": "Founders' Rock",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0721009,
+      "lon": -118.437959,
+      "osmName": "Founders' Rock",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The legend of the unpaid trucking bill",
+    "text": "A long-standing campus legend claims students impulsively ordered the massive boulder and then never paid the trucking bill. Not so, says UCLA classicist Robert Gurval: Regent Edward Dickson's friend James R. Martin covered the cost of the trip, said to have taken 10 days.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+    "sourceQuote": "A long-standing campus legend claimed that students impulsively ordered the massive granite boulder and then failed to pay the trucking bill. In reality, it was Dickson’s friend James R. Martin who covered the cost of transporting the rock — a journey said to have taken 10 days.",
+    "category": "legend",
+    "legend": true,
+    "verification": {
+      "evidenceQuote": "A long-standing campus legend claimed that students impulsively ordered the massive granite boulder and then failed to pay the trucking bill. In reality, it was Dickson’s friend James R. Martin who covered the cost of transporting the rock — a journey said to have taken 10 days.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+      "trimmed": false,
+      "note": "Passage is within Gurval's Q&A answer, which also names 'UC Regent Edward Dickson'. Correctly worded as a debunked legend, legend=true."
+    }
+  },
+  {
+    "id": "dickson-flagpole-oil-scare",
+    "placeName": "Flagpole at Dickson Court",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0721977,
+      "lon": -118.440895,
+      "osmName": null,
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The day UCLA \"struck oil\"",
+    "text": "Donor Jake Gimbel gave both UCLA's original wooden flagpole and the steel one still standing. When the wooden pole cracked and oil seeped out at its base, people thought there was oil under campus. It was only protective oil from a casing meant to keep the wood from rotting.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+    "sourceQuote": "Jake Gimbel was the donor who gifted both the original wooden flagpole and the steel pole that is still standing. When the wooden pole eventually cracked and oil began to seep out at its base, people got very excited. They thought, “Oh, there’s oil under our campus,” — which wasn’t an unreasonable guess, given that Los Angeles had active oil wells at the time. [...] He explained that when the wooden flagpole was installed, its base was set into a casing or basket filled with oil to prevent the wood from rotting in the soil. At some point, that casing cracked, and the oil that surfaced was simply the protective oil they had used, not evidence of any underground reserve.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "In this video, you describe a surprising incident involving UCLA’s original flagpole [...] Jake Gimbel was the donor who gifted both the original wooden flagpole and the steel pole that is still standing. When the wooden pole eventually cracked and oil began to seep out at its base [...] the oil that surfaced was simply the protective oil they had used, not evidence of any underground reserve.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/founders-rock-campus-history-robert-gurval-qa",
+      "trimmed": false,
+      "note": "Gurval's account; all claims supported."
+    }
+  },
+  {
+    "id": "shapiro-fountain-the-graduate",
+    "placeName": "Shapiro Fountain",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.0722,
+      "lon": -118.442568,
+      "osmName": "Shapiro Fountain",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "The fountain once called \"The Graduate\"",
+    "text": "Shapiro Fountain in Royce Quad, a gift of the Class of '89, was originally named \"The Graduate\". It was to be built with bricks from the same quarry used for the four original campus buildings: Powell, Royce, Kaplan and Haines.",
+    "sourceUrl": "https://newsroom.ucla.edu/magazine/memorable-class-gifts-timeline-graduating-classes",
+    "sourceQuote": "Originally named “The Graduate,” the picturesque Shapiro Fountain in Royce Quad is bestowed by the Class of ’89. Explicitly designed to contribute to the beauty of the campus while not taking away from the grandeur of Royce Hall and Powell Library, it will be built using bricks from the same quarry used to construct the four original campus buildings: Powell, Royce, Kaplan and Haines.",
+    "category": "culture",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "Originally named “The Graduate,” the picturesque Shapiro Fountain in Royce Quad is bestowed by the Class of ’89. [...] it will be built using bricks from the same quarry used to construct the four original campus buildings: Powell, Royce, Kaplan and Haines.",
+      "checkedUrl": "https://newsroom.ucla.edu/magazine/memorable-class-gifts-timeline-graduating-classes",
+      "trimmed": false,
+      "note": "1989 entry of class-gift timeline; candidate keeps the page's future tense ('was to be built')."
+    }
+  },
+  {
+    "id": "dickson-court-hidden-arroyo-bridge",
+    "placeName": "Dickson Court",
+    "placeKind": "spot",
+    "placeHint": {
+      "lat": 34.072205,
+      "lon": -118.440174,
+      "osmName": "Dickson Court Bridge",
+      "registrarCode": null,
+      "classroomId": null,
+      "dormId": null,
+      "zone": "ucla"
+    },
+    "title": "There's a bridge under your feet",
+    "text": "Hidden below ground here is the Arroyo Bridge, completed in 1927 and modeled after Roman aqueducts to carry construction materials across a deep ravine. It stretches 285 feet; its arches now lie beneath Dickson Plaza, but a vehicle weight-restriction sign still gives it away.",
+    "sourceUrl": "https://newsroom.ucla.edu/stories/chancellor-frenk-underground-tour-historic-arroyo-bridge",
+    "sourceQuote": "Although Royce Hall and Powell Library were two of the first buildings on campus, a bridge was needed to transport construction materials across a deep ravine to the building sites. Modeled after the Roman aqueducts by supervising architect George W. Kelham, who also designed Powell Library, Arroyo Bridge was completed in 1927. [...] Stretching 285 feet from what is now Charles E. Young Drive East to almost the flagpole at Portola Plaza, the bridge is still functional and is regularly inspected to ensure it meets safety and earthquake standards. While the arches remain hidden beneath what is now Dickson Plaza, a sign warning of vehicle weight restrictions “on this bridge” offers proof of the Arroyo Bridge’s presence.",
+    "category": "history",
+    "legend": false,
+    "verification": {
+      "evidenceQuote": "a bridge was needed to transport construction materials across a deep ravine to the building sites. Modeled after the Roman aqueducts by supervising architect George W. Kelham [...] Arroyo Bridge was completed in 1927. [...] Stretching 285 feet [...] While the arches remain hidden beneath what is now Dickson Plaza, a sign warning of vehicle weight restrictions “on this bridge” offers proof of the Arroyo Bridge’s presence.",
+      "checkedUrl": "https://newsroom.ucla.edu/stories/chancellor-frenk-underground-tour-historic-arroyo-bridge",
+      "trimmed": false,
+      "note": "All claims supported."
+    }
+  }
+]

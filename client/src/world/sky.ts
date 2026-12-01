@@ -76,11 +76,45 @@ export function loadSkyEnvironment(renderer: THREE.WebGLRenderer): Promise<SkyEn
   return envPromise;
 }
 
+/**
+ * The rig as driven by the real clock and weather (sky/look.ts computes it from the SkyState; at the
+ * golden-hour reference moment under a clear sky it equals LIGHTING exactly).
+ */
+export interface SkyLook {
+  /** Unit vector toward the light (sun by day, moon at night). */
+  sunDir: { x: number; y: number; z: number };
+  /** Linear colour and intensity of the directional light. */
+  sunColor: readonly [number, number, number];
+  sunIntensity: number;
+  /** Multiplier of the sky light (HDR environment, or the stand-in hemisphere light). */
+  skyIntensity: number;
+  /** Fraction of the ground's light left in shadow, per channel (shadow catcher colour). */
+  shadowRatio: readonly [number, number, number];
+  /** Fog colour in display values, and its range (m). */
+  fogColor: readonly [number, number, number];
+  fogNear: number;
+  fogFar: number;
+  /** Show the sky HDR as the background (clear day); otherwise the plain `backgroundColor` (display values). */
+  hdrBackground: boolean;
+  backgroundIntensity: number;
+  backgroundColor: readonly [number, number, number];
+}
+
+export interface SkyOptions {
+  /** Sun shadows (default on) and the shadow map size (default 2048). */
+  shadows?: boolean;
+  shadowMapSize?: number;
+}
+
 export interface Sky {
   group: THREE.Group;
   sun: THREE.DirectionalLight;
-  /** Switch from the stand-in hemisphere light to the sky HDR. */
-  setEnvironment(env: SkyEnvironment): void;
+  /** Switch from the stand-in hemisphere light to the sky HDR (null: back to the stand-in). */
+  setEnvironment(env: SkyEnvironment | null): void;
+  /** Drive the rig (sun, sky light, fog, background, shadow strength) from the real time / weather. */
+  apply(look: SkyLook): void;
+  /** Graphics settings: sun shadows on / off and the shadow map size. */
+  setShadows(on: boolean, mapSize: number): void;
   update(camera: THREE.Camera, focusX?: number, focusZ?: number): void;
 }
 
@@ -122,7 +156,7 @@ function terrainCatcher(terrain: Terrain, mat: THREE.Material): { mesh: THREE.Me
   };
 }
 
-export function buildSky(scene: THREE.Scene, terrain?: Terrain): Sky {
+export function buildSky(scene: THREE.Scene, terrain?: Terrain, opts: SkyOptions = {}): Sky {
   const group = new THREE.Group();
   group.name = 'sky';
   const lin = (c: readonly number[]) => new THREE.Color().setRGB(c[0], c[1], c[2], THREE.LinearSRGBColorSpace);
@@ -133,8 +167,8 @@ export function buildSky(scene: THREE.Scene, terrain?: Terrain): Sky {
 
   const sun = new THREE.DirectionalLight(lin(LIGHTING.sunColor), LIGHTING.sunIntensity);
   sun.position.copy(SKY.sunDir).multiplyScalar(150);
-  sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.castShadow = opts.shadows !== false;
+  sun.shadow.mapSize.set(opts.shadowMapSize ?? 2048, opts.shadowMapSize ?? 2048);
   const sc = sun.shadow.camera;
   sc.left = sc.bottom = -SHADOW_RANGE; sc.right = sc.top = SHADOW_RANGE;
   sc.near = 1; sc.far = 450;
@@ -167,14 +201,43 @@ export function buildSky(scene: THREE.Scene, terrain?: Terrain): Sky {
   scene.background = new THREE.Color().setRGB(0.55, 0.68, 0.86);
   scene.add(group);
 
+  catcher.visible = sun.castShadow;
   // snap the shadow frustum to whole texels so shadow edges do not crawl while walking
-  const texel = (SHADOW_RANGE * 2) / sun.shadow.mapSize.x;
+  let texel = (SHADOW_RANGE * 2) / sun.shadow.mapSize.x;
+  // live light direction (SKY.sunDir stays the reference rig: the terrain's slope shading is baked with it)
+  const dir = SKY.sunDir.clone();
+  const plainBackground = scene.background as THREE.Color;
+  let env: SkyEnvironment | null = null, skyIntensity = 1, hdrBackground = true;
+  const syncSky = (): void => {
+    scene.environment = env ? env.environment : null;
+    scene.environmentIntensity = skyIntensity;
+    hemi.intensity = env ? 0 : skyIntensity;
+    scene.background = env && hdrBackground ? env.background : plainBackground;
+  };
   return {
     group, sun,
-    setEnvironment(env) {
-      scene.background = env.background;
-      scene.environment = env.environment;
-      hemi.intensity = 0;
+    setEnvironment(e) { env = e; syncSky(); },
+    apply(look) {
+      dir.set(look.sunDir.x, look.sunDir.y, look.sunDir.z).normalize();
+      sun.color.setRGB(look.sunColor[0], look.sunColor[1], look.sunColor[2], THREE.LinearSRGBColorSpace);
+      sun.intensity = look.sunIntensity;
+      skyIntensity = look.skyIntensity; hdrBackground = look.hdrBackground;
+      plainBackground.setRGB(look.backgroundColor[0], look.backgroundColor[1], look.backgroundColor[2], THREE.SRGBColorSpace);
+      scene.backgroundIntensity = look.backgroundIntensity;
+      syncSky();
+      catcherMat.color.setRGB(look.shadowRatio[0], look.shadowRatio[1], look.shadowRatio[2], THREE.LinearSRGBColorSpace);
+      const fog = scene.fog as THREE.Fog;
+      fog.color.setRGB(look.fogColor[0], look.fogColor[1], look.fogColor[2], THREE.LinearSRGBColorSpace);
+      fog.near = look.fogNear; fog.far = look.fogFar;
+    },
+    setShadows(on, mapSize) {
+      if (sun.shadow.mapSize.x !== mapSize) {
+        sun.shadow.mapSize.set(mapSize, mapSize);
+        sun.shadow.map?.dispose(); sun.shadow.map = null;
+        texel = (SHADOW_RANGE * 2) / mapSize;
+      }
+      sun.castShadow = on;
+      catcher.visible = on;
     },
     update(camera, focusX = camera.position.x, focusZ = camera.position.z) {
       const cx = Math.round(focusX / texel) * texel, cz = Math.round(focusZ / texel) * texel;
@@ -182,7 +245,7 @@ export function buildSky(scene: THREE.Scene, terrain?: Terrain): Sky {
       // (in 10 m steps: each step shifts the shadow texels once, so keep them rare)
       const cy = terrain ? Math.round(terrain.heightAt(focusX, focusZ) / 10) * 10 : 0;
       sun.target.position.set(cx, cy, cz);
-      sun.position.set(cx + SKY.sunDir.x * 200, cy + SKY.sunDir.y * 200, cz + SKY.sunDir.z * 200);
+      sun.position.set(cx + dir.x * 200, cy + dir.y * 200, cz + dir.z * 200);
       if (draped) draped.place(focusX, focusZ);
       else { catcher.position.x = cx; catcher.position.z = cz; }
     },

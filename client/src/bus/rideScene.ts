@@ -6,7 +6,8 @@ import * as THREE from 'three';
 import type { GameScene } from '../core/sceneManager.ts';
 import { CollisionGrid } from '../world/collision.ts';
 import { GeomBuilder } from '../world/geomBuilder.ts';
-import { buildSky, type Sky } from '../world/sky.ts';
+import { TONE_MAPPING } from '../world/grading.ts';
+import { buildSky, type Sky, type SkyLook } from '../world/sky.ts';
 import { BUS_FLOOR_Y, buildBus, type BusMesh } from './busMesh.ts';
 
 export const RIDE_SCENE_ID = 'ride:bus';
@@ -35,7 +36,13 @@ export class BusRideScene implements GameScene {
   readonly scene = new THREE.Scene();
   readonly collider = new CollisionGrid(16);
   readonly bus: BusMesh;
+  /** Under the open sky: Game drives this scene's light rig (applySky) from the real time / weather. */
+  readonly outdoor = true;
+  readonly toneMapping = TONE_MAPPING;
+  /** The same rig the exteriors use (sun, sky light, fog, background), without shadows. */
   private sky: Sky;
+  private groundMat: THREE.MeshBasicMaterial;
+  private groundColor = new THREE.Color('#b7b08c');
   private strips: THREE.Group[] = [];
   private scroll = 0;
   private time = 0;
@@ -44,10 +51,11 @@ export class BusRideScene implements GameScene {
 
   constructor() {
     this.scene.name = this.id;
-    this.sky = buildSky(this.scene);
-    (this.scene.fog as THREE.Fog).near = 120; (this.scene.fog as THREE.Fog).far = 520;
 
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), new THREE.MeshBasicMaterial({ color: '#b7b08c', depthWrite: false }));
+    // lights, fog and sky colour: without a rig the lit bus and freeway are black on black
+    this.sky = buildSky(this.scene, undefined, { shadows: false });
+    this.groundMat = new THREE.MeshBasicMaterial({ color: this.groundColor.clone(), depthWrite: false });
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(4000, 4000), this.groundMat);
     ground.rotation.x = -Math.PI / 2; ground.renderOrder = -50;
     this.scene.add(ground);
 
@@ -115,19 +123,26 @@ export class BusRideScene implements GameScene {
     this.scroll = 0;
   }
 
+  /** Real time of day + weather (Game calls this every frame while the scene is shown). */
+  applySky(look: SkyLook & { groundScale: readonly [number, number, number] }): void {
+    this.sky.apply(look);
+    // the far ground is unlit: scale it like the exteriors' ground layers
+    this.groundMat.color.setRGB(this.groundColor.r * look.groundScale[0], this.groundColor.g * look.groundScale[1], this.groundColor.b * look.groundScale[2]);
+  }
+
   enter(): void { this.bus.setDoorsOpen(false); }
   exit(): void { /* nothing registered */ }
 
   groundAt(): number { return BUS_FLOOR_Y; }
 
   update(dt: number, camera: THREE.PerspectiveCamera): void {
-    this.sky.update(camera);
     this.time += dt;
     this.scroll = (this.scroll + SPEED * dt) % PERIOD;
     this.strips.forEach((s, i) => { s.position.z = (i - 1) * -PERIOD + this.scroll; });
     this.bus.roll(SPEED * dt);
     this.bus.update(dt);
     this.bus.group.position.y = Math.sin(this.time * 9) * 0.012;
+    this.sky.update(camera, 0, 0);
   }
 
   dispose(): void {

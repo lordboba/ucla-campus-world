@@ -1,0 +1,17 @@
+{
+  "slug": "macgowan_hall",
+  "name": "MacGowan Hall",
+  "zone": "ucla",
+  "buildingId": "relation/6287589",
+  "url": "models/macgowan_hall.glb",
+  "solids": [
+    [360.0, 396.0, -506.5, -501.0, 0.95]
+  ],
+  "ramps": [
+    {"x0": 372.0, "x1": 384.0, "z0": -501.0, "z1": -498.5, "axis": "z", "a0": -501.0, "a1": -498.5, "h0": 0.9, "h1": 0.0}
+  ],
+  "holes": [
+    [[389.1, -512.0], [389.1, -521.3], [379.7, -521.3], [379.8, -512.0]]
+  ],
+  "stats": {"triangles": 6368, "glb_mb": 0.71}
+}

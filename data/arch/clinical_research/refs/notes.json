@@ -1,0 +1,57 @@
+{
+ "sources": [
+  {
+   "url": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Dentistry.jpg",
+   "title": "File:UCLA_School_of_Dentistry.jpg"
+  }
+ ],
+ "facts": [
+  {
+   "claim": "Dentistry Clinics wing faces the Dentistry building across the Tiverton drive (photo)",
+   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_School_of_Dentistry.jpg"
+  }
+ ],
+ "osm": "way/964822668",
+ "architect": "unknown",
+ "year": "unknown",
+ "floors": "4 (lidar 14.0 m, 18.6 m upper part)",
+ "height": "14.0 / 18.6 m (lidar)",
+ "materials": [
+  "orange-red brick",
+  "cream piers",
+  "grille sunshade hoods"
+ ],
+ "colours": [
+  "orange brick",
+  "cream"
+ ],
+ "defining_features": [
+  "same CHS brick/pier/hood vocabulary; the photo on Tiverton signs it School of Dentistry Clinics"
+ ],
+ "photoRefs": [
+  {
+   "file": "data/raw/arch/school_of_dentistry/UCLA_School_of_Dentistry.jpg",
+   "licence": "CC BY-SA 4.0",
+   "author": "DocFreeman24",
+   "whatItShows": "Tiverton drive between Dentistry (right, 8 levels with drive-through) and the Dentistry Clinics wing (left, = Clinical Research footprint): slender cream piers, orange brick spandrels, tilted perforated-metal sunshade hoods over every window band"
+  },
+  {
+   "file": "data/raw/arch/school_of_dentistry/Outside_of_the_UCLA_School_of_Dentistry_-_Photo_credit_Christelle_Nahas.jpg",
+   "licence": "CC BY-SA 2.5",
+   "author": "Christelle Nahas",
+   "whatItShows": "Dentistry Clinics wing close-up: piers, brick, grille hoods, recessed glazed ground floor; dark granite-clad block at the corner entrance"
+  }
+ ],
+ "placement": {
+  "blender_xy": [
+   182.5,
+   -546.0
+  ],
+  "game_xz": [
+   182.5,
+   546.0
+  ]
+ },
+ "confidence": "fair",
+ "lidar": "data/procgen/massing (read only) used for every height"
+}

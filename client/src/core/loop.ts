@@ -1,5 +1,8 @@
 // requestAnimationFrame main loop with clamped delta time and a smoothed FPS counter.
 
+/** Largest simulation step (s). */
+export const MAX_DT = 0.5;
+
 export class MainLoop {
   fps = 0;
   /** Milliseconds spent in the last tick (update + render). */
@@ -30,7 +33,10 @@ export class MainLoop {
     if (this.acc >= 0.5) { this.fps = this.frames / this.acc; this.frames = 0; this.acc = 0; }
     // Clamp so a background tab or a hitch never produces a huge simulation step.
     const t0 = performance.now();
-    this.tick(Math.min(rawDt, 0.1), now);
+    // (0.5 s: down to 2 fps the simulation keeps real-time speed instead of going into slow motion on weak
+    // GPUs / software rendering; movement is collision sub-stepped and gravity is integrated in 50 ms slices,
+    // see player/controller.ts.)
+    this.tick(Math.min(rawDt, MAX_DT), now);
     this.frameMs = performance.now() - t0;
   };
 }

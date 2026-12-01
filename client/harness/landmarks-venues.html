@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Landmarks: sports venues (harness)</title>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; background: #9fc3e6; font: 13px/1.4 system-ui, sans-serif; }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    #ui { position: fixed; left: 10px; top: 10px; background: rgba(16, 28, 44, 0.82); color: #fff; padding: 8px 10px; border-radius: 8px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; max-width: calc(100vw - 20px); }
+    #ui select, #ui button { font: inherit; }
+    #stats { position: fixed; left: 10px; bottom: 10px; background: rgba(16, 28, 44, 0.82); color: #dfe8f2; padding: 6px 10px; border-radius: 8px; white-space: pre; font: 12px/1.35 ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="ui">
+    <label>Venue <select id="venue">
+      <option value="rosebowl">Rose Bowl</option>
+      <option value="pauley">Pauley Pavilion</option>
+      <option value="drake">Drake Stadium</option>
+      <option value="jackie">Jackie Robinson Stadium</option>
+    </select></label>
+    <label>Quality <select id="quality"><option>desktop</option><option>laptop</option><option>phone</option></select></label>
+    <label>View <select id="view"><option>aerial</option><option>field</option><option>street</option></select></label>
+    <label><input type="checkbox" id="low" /> low LOD</label>
+    <label><input type="checkbox" id="debug" /> solids / markers</label>
+  </div>
+  <div id="stats"></div>
+  <script type="module" src="/src/landmarks/harness-venues.ts"></script>
+</body>
+</html>

@@ -8,7 +8,8 @@
 // the terrain's planes. A zone without a terrain file is flat (Terrain.flat()).
 
 import type { XZ } from '../../../shared/types.ts';
-import { gradeTerrainForStairs, type StairsFile } from './stairs.ts';
+import { gradeTerrainForStairs, skipFlightsOnRamps, type StairsFile } from './stairs.ts';
+import { landmarkRampRects } from './stairSkips.ts';
 
 export interface TerrainMeta {
   zone: string;
@@ -59,6 +60,9 @@ export class Terrain {
   }
 
   static flat(): Terrain { return new Terrain(null, null); }
+
+  /** Seat a building at `y` whatever the ground under its footprint (the Rose Bowl model stands on its levelled pad, over a sunk bowl). */
+  setBase(id: string, y: number): void { this.bases[id] = Math.round(y * 100) / 100; }
 
   get x1(): number { return this.x0 + (this.nx - 1) * this.cell; }
   get z1(): number { return this.z0 + (this.nz - 1) * this.cell; }
@@ -208,6 +212,8 @@ export function loadTerrain(zone: string): Promise<Terrain> {
         const sr = await fetch(`world/${zone}.stairs.json`, { cache: 'no-cache' }).catch(() => null);
         if (sr?.ok && !(sr.headers.get('content-type') ?? '').includes('text/html')) {
           const file = (await sr.json()) as StairsFile;
+          // flights a landmark model builds itself (Janss Steps, porch steps) are left to it: not graded, not built
+          skipFlightsOnRamps(file, landmarkRampRects(zone));
           const snapped = gradeTerrainForStairs(file, h, meta, (x, z) => t.heightAt(x, z));
           t.stairs = file;
           if (snapped) console.info(`[terrain] ${zone}: ${snapped} stair flights had an end off the ground; snapped to it`);

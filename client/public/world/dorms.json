@@ -1,0 +1,4897 @@
+{
+ "generatedAt": "2026-11-30T21:26:32.649Z",
+ "sources": [
+  "https://portal.housing.ucla.edu/OCH-Buildings",
+  "https://portal.housing.ucla.edu/university-owned-housing",
+  "https://portal.housing.ucla.edu/campus-buildings",
+  "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+  "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+  "https://portal.housing.ucla.edu/new-students/plaza-residences",
+  "https://portal.housing.ucla.edu/new-students/suites",
+  "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+  "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+  "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+  "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+  "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+  "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+  "https://en.wikipedia.org/wiki/UCLA_student_housing",
+  "https://api.openstreetmap.org/api/0.6/map"
+ ],
+ "dorms": [
+  {
+   "id": "dykstra-hall",
+   "name": "Dykstra Hall",
+   "complex": "De Neve Plaza",
+   "housingType": "classic-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "classic-single",
+     "label": "Classic Residence Hall Single Occupancy Room",
+     "occupancy": 1,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-single-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "classic-double",
+     "label": "Classic Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "classic-triple",
+     "label": "Classic Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 10,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 37.9 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "No Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "yearOpened": 1959,
+   "address": "401 CEY Drive West, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/dykstra-hall-building-1.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-single-rate",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876544"
+   ],
+   "primaryOsmBuildingId": "way/422876544",
+   "location": {
+    "lat": 34.070031,
+    "lon": -118.45007
+   },
+   "osmMatch": {
+    "method": "OSM name \"Dykstra Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "hedrick-hall",
+   "name": "Hedrick Hall",
+   "complex": "Hedrick Court",
+   "housingType": "classic-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "classic-double",
+     "label": "Classic Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "classic-triple",
+     "label": "Classic Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 8,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32 m.",
+   "dining": [
+    "The Study at Hedrick"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "No Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "address": "250 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "https://portal.housing.ucla.edu/dining-services/the-study-at-hedrick"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876571"
+   ],
+   "primaryOsmBuildingId": "way/422876571",
+   "location": {
+    "lat": 34.073301,
+    "lon": -118.452358
+   },
+   "osmMatch": {
+    "method": "OSM name \"Hedrick Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "rieber-hall",
+   "name": "Rieber Hall",
+   "complex": "Rieber Court",
+   "housingType": "classic-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "classic-double",
+     "label": "Classic Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "classic-triple",
+     "label": "Classic Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 8,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 30.4 m.",
+   "dining": [
+    "FEAST at Rieber"
+   ],
+   "diningNearby": [
+    "Rendezvous (Rieber Terrace)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "No Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "address": "310 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/feast-at-rieber",
+    "https://portal.housing.ucla.edu/dining-locations/rendezvous"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876628"
+   ],
+   "primaryOsmBuildingId": "way/422876628",
+   "location": {
+    "lat": 34.071848,
+    "lon": -118.451536
+   },
+   "osmMatch": {
+    "method": "OSM name \"Rieber Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "sproul-hall",
+   "name": "Sproul Hall",
+   "complex": "Sproul Plaza",
+   "housingType": "classic-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "classic-double",
+     "label": "Classic Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "classic-triple",
+     "label": "Classic Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 7,
+   "floorsSource": "osm",
+   "floorsNote": "OSM building:levels=7 on way/422876661.",
+   "dining": [
+    "Bruin Café"
+   ],
+   "diningNearby": [
+    "Bruin Plate (Carnesale Commons)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "No Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "address": "350 De Neve Drive, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/sproul-hall-building-1.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/classic-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-double-rate",
+    "https://portal.housing.ucla.edu/2026-27-classic-residence-hall-triple-rate",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "https://portal.housing.ucla.edu/new-students"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876661",
+    "way/1083630084"
+   ],
+   "primaryOsmBuildingId": "way/422876661",
+   "location": {
+    "lat": 34.072091,
+    "lon": -118.449982
+   },
+   "osmMatch": {
+    "method": "OSM name \"Sproul Hall\": the main footprint (building=dormitory, way/422876661) plus the adjoining north wing mapped separately under the same name (way/1083630084, shares nodes with the main footprint)",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "sproul-cove",
+   "name": "Sproul Cove",
+   "complex": "Sproul Plaza",
+   "housingType": "deluxe-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "deluxe-double",
+     "label": "Deluxe Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "deluxe-triple",
+     "label": "Deluxe Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 8,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 29.3 m.",
+   "dining": [],
+   "diningNearby": [
+    "Bruin Plate (Carnesale Commons)",
+    "Bruin Café (Sproul Hall)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "yearOpened": 2013,
+   "address": "330 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876642"
+   ],
+   "primaryOsmBuildingId": "way/422876642",
+   "location": {
+    "lat": 34.071703,
+    "lon": -118.450898
+   },
+   "osmMatch": {
+    "method": "OSM name \"Sproul Cove\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "sproul-landing",
+   "name": "Sproul Landing",
+   "complex": "Sproul Plaza",
+   "housingType": "deluxe-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "deluxe-double",
+     "label": "Deluxe Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "deluxe-triple",
+     "label": "Deluxe Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32.9 m.",
+   "dining": [],
+   "diningNearby": [
+    "Bruin Plate (Carnesale Commons)",
+    "Bruin Café (Sproul Hall)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "yearOpened": 2013,
+   "address": "380 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876643"
+   ],
+   "primaryOsmBuildingId": "way/422876643",
+   "location": {
+    "lat": 34.071529,
+    "lon": -118.450157
+   },
+   "osmMatch": {
+    "method": "OSM name \"Sproul Landing\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-gardenia",
+   "name": "De Neve Plaza - Gardenia",
+   "shortName": "Gardenia Way",
+   "complex": "De Neve Plaza",
+   "housingType": "deluxe-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "deluxe-double",
+     "label": "Deluxe Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "deluxe-triple",
+     "label": "Deluxe Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 8,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 30.7 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "yearOpened": 2012,
+   "address": "470 Gayley Avenue, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876568"
+   ],
+   "primaryOsmBuildingId": "way/422876568",
+   "location": {
+    "lat": 34.07078,
+    "lon": -118.452382
+   },
+   "osmMatch": {
+    "method": "OSM name \"Gardenia Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-holly",
+   "name": "De Neve Plaza - Holly",
+   "shortName": "Holly Ridge",
+   "complex": "De Neve Plaza",
+   "housingType": "deluxe-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "deluxe-double",
+     "label": "Deluxe Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    },
+    {
+     "id": "deluxe-triple",
+     "label": "Deluxe Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing"
+    }
+   ],
+   "floors": 10,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 36.6 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "yearOpened": 2012,
+   "address": "345 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-double-rates",
+    "https://portal.housing.ucla.edu/2026-27-deluxe-residence-hall-triple-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876574"
+   ],
+   "primaryOsmBuildingId": "way/422876574",
+   "location": {
+    "lat": 34.070955,
+    "lon": -118.451807
+   },
+   "osmMatch": {
+    "method": "OSM name \"Holly Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "olympic-hall",
+   "name": "Olympic Hall",
+   "housingType": "deluxe-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "deluxe-double",
+     "label": "Deluxe Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    },
+    {
+     "id": "deluxe-triple",
+     "label": "Deluxe Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "wikipedia",
+   "dining": [
+    "The Drey"
+   ],
+   "diningNearby": [
+    "FEAST at Rieber (Rieber Hall)",
+    "Rendezvous (Rieber Terrace)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "yearOpened": 2021,
+   "address": "267 De Neve Drive, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/olympic-hall-building-1.webp",
+    "photos/dorms/olympic-hall-building-2.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "https://portal.housing.ucla.edu/dining-locations/feast-at-rieber",
+    "https://portal.housing.ucla.edu/dining-locations/rendezvous",
+    "https://portal.housing.ucla.edu/new-students"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/964842615"
+   ],
+   "primaryOsmBuildingId": "way/964842615",
+   "location": {
+    "lat": 34.072371,
+    "lon": -118.453574
+   },
+   "osmMatch": {
+    "method": "OSM name \"Olympic Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "centennial-hall",
+   "name": "Centennial Hall",
+   "housingType": "deluxe-hall",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "deluxe-double",
+     "label": "Deluxe Residence Hall Double Occupancy Room",
+     "occupancy": 2,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    },
+    {
+     "id": "deluxe-triple",
+     "label": "Deluxe Residence Hall Triple Occupancy Room",
+     "occupancy": 3,
+     "bath": "communal",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Separate men's and women's community bathrooms per floor/wing Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published (OSM has neither height nor levels for this building); assumed equal to its twin Olympic Hall, which Wikipedia gives as 9 stories.",
+   "dining": [],
+   "diningNearby": [
+    "The Drey (Olympic Hall)",
+    "FEAST at Rieber (Rieber Hall)",
+    "Rendezvous (Rieber Terrace)"
+   ],
+   "amenities": [
+    "Communal Bathroom",
+    "Air Conditioning",
+    "Study Lounges on Every Floor",
+    "Centralized Laundry Room"
+   ],
+   "yearOpened": 2021,
+   "address": "265 De Neve Drive, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/centennial-hall-building-1.webp",
+    "photos/dorms/centennial-hall-building-2.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/new-students/deluxe-residence-hall",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "https://portal.housing.ucla.edu/dining-locations/feast-at-rieber",
+    "https://portal.housing.ucla.edu/dining-locations/rendezvous",
+    "https://portal.housing.ucla.edu/new-students"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/964842613"
+   ],
+   "primaryOsmBuildingId": "way/964842613",
+   "location": {
+    "lat": 34.072925,
+    "lon": -118.453858
+   },
+   "osmMatch": {
+    "method": "OSM name \"Centennial Hall\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-acacia",
+   "name": "De Neve Plaza - Acacia",
+   "shortName": "De Neve Acacia",
+   "complex": "De Neve Plaza",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    }
+   ],
+   "floors": 7,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 26.6 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "341 CEY Drive West, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876517"
+   ],
+   "primaryOsmBuildingId": "way/422876517",
+   "location": {
+    "lat": 34.070426,
+    "lon": -118.449799
+   },
+   "osmMatch": {
+    "method": "OSM name \"Acacia Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-birch",
+   "name": "De Neve Plaza - Birch",
+   "shortName": "De Neve Birch",
+   "complex": "De Neve Plaza",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    }
+   ],
+   "floors": 7,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 26.6 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "361 CEY Drive West, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876523"
+   ],
+   "primaryOsmBuildingId": "way/422876523",
+   "location": {
+    "lat": 34.070425,
+    "lon": -118.450564
+   },
+   "osmMatch": {
+    "method": "OSM name \"Birch Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-cedar",
+   "name": "De Neve Plaza - Cedar",
+   "shortName": "De Neve Cedar",
+   "complex": "De Neve Plaza",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    }
+   ],
+   "floors": 5,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 18.9 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "301 CEY Drive West, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876534"
+   ],
+   "primaryOsmBuildingId": "way/422876534",
+   "location": {
+    "lat": 34.070948,
+    "lon": -118.449886
+   },
+   "osmMatch": {
+    "method": "OSM name \"Cedar Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-dogwood",
+   "name": "De Neve Plaza - Dogwood",
+   "shortName": "De Neve Dogwood",
+   "complex": "De Neve Plaza",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    }
+   ],
+   "floors": 5,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 18.9 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "321 CEY Drive West, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876542"
+   ],
+   "primaryOsmBuildingId": "way/422876542",
+   "location": {
+    "lat": 34.070948,
+    "lon": -118.450478
+   },
+   "osmMatch": {
+    "method": "OSM name \"Dogwood Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-evergreen",
+   "name": "De Neve Plaza - Evergreen",
+   "shortName": "De Neve Evergreen",
+   "complex": "De Neve Plaza",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    }
+   ],
+   "floors": 5,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 19 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "331 CEY Drive West, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876552"
+   ],
+   "primaryOsmBuildingId": "way/422876552",
+   "location": {
+    "lat": 34.070663,
+    "lon": -118.451242
+   },
+   "osmMatch": {
+    "method": "OSM name \"Evergreen Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "de-neve-fir",
+   "name": "De Neve Plaza - Fir",
+   "shortName": "De Neve Fir",
+   "complex": "De Neve Plaza",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    }
+   ],
+   "floors": 5,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 17.9 m.",
+   "dining": [],
+   "diningNearby": [
+    "De Neve Residential Restaurant (De Neve Commons)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "381 CEY Drive West, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/de-neve"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876563"
+   ],
+   "primaryOsmBuildingId": "way/422876563",
+   "location": {
+    "lat": 34.070198,
+    "lon": -118.45098
+   },
+   "osmMatch": {
+    "method": "OSM name \"Firgrove Residential Building\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "rieber-terrace",
+   "name": "Rieber Terrace",
+   "complex": "Rieber Court",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-shared-bath",
+     "label": "Plaza Double Room, Shared Bath",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-triple-shared-bath",
+     "label": "Plaza Triple Room, Shared Bath",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    },
+    {
+     "id": "plaza-single-pod",
+     "label": "Plaza Single Pod / Shared Bath",
+     "occupancy": 1,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-single-podshared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 5,
+     "notes": "Shared bathroom per five rooms"
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32.9 m.",
+   "dining": [
+    "Rendezvous"
+   ],
+   "diningNearby": [
+    "FEAST at Rieber (Rieber Hall)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "270 De Neve Drive, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/rieber-terrace-building-1.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-plaza-single-podshared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/rendezvous",
+    "https://portal.housing.ucla.edu/dining-locations/feast-at-rieber"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876629"
+   ],
+   "primaryOsmBuildingId": "way/422876629",
+   "location": {
+    "lat": 34.072569,
+    "lon": -118.45222
+   },
+   "osmMatch": {
+    "method": "OSM name \"Rieber Terrace\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "rieber-vista",
+   "name": "Rieber Vista",
+   "complex": "Rieber Court",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-shared-bath",
+     "label": "Plaza Double Room, Shared Bath",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-triple-shared-bath",
+     "label": "Plaza Triple Room, Shared Bath",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room Listed for this building on the 2026-27 rates index; the individual rate page does not name it."
+    },
+    {
+     "id": "plaza-single-pod",
+     "label": "Plaza Single Pod / Shared Bath",
+     "occupancy": 1,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-single-podshared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 5,
+     "notes": "Shared bathroom per five rooms"
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 32.4 m.",
+   "dining": [],
+   "diningNearby": [
+    "FEAST at Rieber (Rieber Hall)",
+    "Rendezvous (Rieber Terrace)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "280 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-plaza-single-podshared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/feast-at-rieber",
+    "https://portal.housing.ucla.edu/dining-locations/rendezvous"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876630"
+   ],
+   "primaryOsmBuildingId": "way/422876630",
+   "location": {
+    "lat": 34.072063,
+    "lon": -118.452216
+   },
+   "osmMatch": {
+    "method": "OSM name \"Rieber Vista\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "hedrick-summit",
+   "name": "Hedrick Summit",
+   "complex": "Hedrick Court",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-shared-bath",
+     "label": "Plaza Double Room, Shared Bath",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-triple-shared-bath",
+     "label": "Plaza Triple Room, Shared Bath",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-single-pod",
+     "label": "Plaza Single Pod / Shared Bath",
+     "occupancy": 1,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-single-podshared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 5,
+     "notes": "Shared bathroom per five rooms"
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "wikipedia",
+   "dining": [],
+   "diningNearby": [
+    "The Study at Hedrick (Hedrick Hall)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "capacity": 900,
+   "yearOpened": 2005,
+   "address": "240 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-plaza-single-podshared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876572"
+   ],
+   "primaryOsmBuildingId": "way/422876572",
+   "location": {
+    "lat": 34.073972,
+    "lon": -118.452685
+   },
+   "osmMatch": {
+    "method": "OSM name \"Hedrick Summit\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   },
+   "notes": "Approximate (\"approximately 900 people\", Wikipedia)."
+  },
+  {
+   "id": "sunset-village-canyon-point",
+   "name": "Sunset Village - Canyon Point (A)",
+   "shortName": "Canyon Point",
+   "complex": "Sunset Village",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-shared-bath",
+     "label": "Plaza Double Room, Shared Bath",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-triple-shared-bath",
+     "label": "Plaza Triple Room, Shared Bath",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 15.1 m.",
+   "dining": [],
+   "diningNearby": [
+    "Epicuria at Covel (Covel Commons)",
+    "Café 1919 (Delta Terrace)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "200 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "relation/6287583"
+   ],
+   "primaryOsmBuildingId": "relation/6287583",
+   "location": {
+    "lat": 34.073638,
+    "lon": -118.450786
+   },
+   "osmMatch": {
+    "method": "OSM name \"Canyon Point\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "sunset-village-delta-terrace",
+   "name": "Sunset Village - Delta Terrace (B)",
+   "shortName": "Delta Terrace",
+   "complex": "Sunset Village",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-shared-bath",
+     "label": "Plaza Double Room, Shared Bath",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    },
+    {
+     "id": "plaza-triple-shared-bath",
+     "label": "Plaza Triple Room, Shared Bath",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms"
+    }
+   ],
+   "floors": 3,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 10.4 m.",
+   "dining": [
+    "Café 1919"
+   ],
+   "diningNearby": [
+    "Epicuria at Covel (Covel Commons)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "200 De Neve Drive, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/sunset-village-delta-terrace-building-1.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "https://portal.housing.ucla.edu/new-students"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876540",
+    "way/422876539"
+   ],
+   "primaryOsmBuildingId": "way/422876540",
+   "location": {
+    "lat": 34.072883,
+    "lon": -118.451165
+   },
+   "osmMatch": {
+    "method": "OSM name \"Delta Terrace\" (all 2 building footprints carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "sunset-village-courtside",
+   "name": "Sunset Village - Courtside (C)",
+   "shortName": "Courtside",
+   "complex": "Sunset Village",
+   "housingType": "plaza",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "plaza-double-private-bath",
+     "label": "Plaza Double Room, Private Bath",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    },
+    {
+     "id": "plaza-triple-private-bath",
+     "label": "Plaza Triple Room, Private Bath",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "room",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+     "occupancyScope": "bedroom",
+     "notes": "Private bathroom each room"
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "osm",
+   "floorsNote": "OSM building:levels=4 on relation/6287584.",
+   "dining": [],
+   "diningNearby": [
+    "Epicuria at Covel (Covel Commons)",
+    "Café 1919 (Delta Terrace)"
+   ],
+   "amenities": [
+    "Private or shared bathroom",
+    "Air Conditioning",
+    "Study Lounges",
+    "Community Laundry Rooms"
+   ],
+   "address": "200 De Neve Drive, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/sunset-village-courtside-building-1.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/plaza-residences",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-plaza-double-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/news/2026-27-plaza-triple-room-private-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing",
+    "https://portal.housing.ucla.edu/new-students"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "relation/6287584"
+   ],
+   "primaryOsmBuildingId": "relation/6287584",
+   "location": {
+    "lat": 34.073663,
+    "lon": -118.449854
+   },
+   "osmMatch": {
+    "method": "OSM name \"Courtside\" (all 1 building footprint carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "hitch-suites",
+   "name": "Hitch Suites (A, B, C, D)",
+   "shortName": "Hitch Suites",
+   "complex": "Hedrick Court",
+   "housingType": "suite",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "suite-double",
+     "label": "Suite Double Room, Shared Bath",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "suite",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bedrooms": 2,
+     "livingRoom": true,
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms. Each suite has a common living room and two rooms that share a bathroom."
+    },
+    {
+     "id": "suite-triple",
+     "label": "Suite Triple Room, Shared Bath",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "suite",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bedrooms": 2,
+     "livingRoom": true,
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms. Each suite has a common living room and two rooms that share a bathroom."
+    }
+   ],
+   "floors": 3,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 11.4 m.",
+   "dining": [],
+   "diningNearby": [
+    "The Study at Hedrick (Hedrick Hall)"
+   ],
+   "amenities": [
+    "Shared Bathroom",
+    "No Air Conditioning",
+    "Living Rooms",
+    "Community Study Spaces",
+    "Community Laundry Rooms"
+   ],
+   "address": "245 De Neve Drive, Los Angeles 90024",
+   "photos": [
+    "photos/dorms/hitch-suites-building-1.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/suites",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876637",
+    "way/422876636",
+    "way/422876634",
+    "way/422876573"
+   ],
+   "primaryOsmBuildingId": "way/422876637",
+   "location": {
+    "lat": 34.073325,
+    "lon": -118.454134
+   },
+   "osmMatch": {
+    "method": "OSM name \"Hitch Residential Suites\" (all 4 building footprints carrying that name in zone 'ucla')",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "saxon-suites",
+   "name": "Saxon Suites (E, F, G, H, J)",
+   "shortName": "Saxon Suites",
+   "complex": "Rieber Court",
+   "housingType": "suite",
+   "population": "undergraduate",
+   "onHill": true,
+   "roomTypes": [
+    {
+     "id": "suite-double",
+     "label": "Suite Double Room, Shared Bath",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "suite",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bedrooms": 2,
+     "livingRoom": true,
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms. Each suite has a common living room and two rooms that share a bathroom."
+    },
+    {
+     "id": "suite-triple",
+     "label": "Suite Triple Room, Shared Bath",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "suite",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+     "occupancyScope": "bedroom",
+     "bedrooms": 2,
+     "livingRoom": true,
+     "bathSharedByRooms": 2,
+     "notes": "Shared bathroom between two rooms. Each suite has a common living room and two rooms that share a bathroom."
+    }
+   ],
+   "floors": 3,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 10.2 m.",
+   "dining": [],
+   "diningNearby": [
+    "FEAST at Rieber (Rieber Hall)",
+    "Rendezvous (Rieber Terrace)"
+   ],
+   "amenities": [
+    "Shared Bathroom",
+    "No Air Conditioning",
+    "Living Rooms",
+    "Community Study Spaces",
+    "Community Laundry Rooms"
+   ],
+   "address": "325 De Neve Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/OCH-Buildings",
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/new-students/suites",
+    "https://portal.housing.ucla.edu/campus-buildings",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-double-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-27-suite-and-plaza-triple-room-shared-bath-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/dining-locations/feast-at-rieber",
+    "https://portal.housing.ucla.edu/dining-locations/rendezvous"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422876638",
+    "way/422876635",
+    "way/422876633"
+   ],
+   "primaryOsmBuildingId": "way/422876638",
+   "location": {
+    "lat": 34.071775,
+    "lon": -118.453002
+   },
+   "osmMatch": {
+    "method": "OSM name \"Saxon Residential Suites\" (3 footprints cover the five lettered buildings E-J; \"Saxon Commons\", way/590016591, is a common building and is not claimed)",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "gayley-court",
+   "name": "Gayley Court",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 5,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"5 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Utilities Included",
+    "Parking",
+    "A large",
+    "Lush central courtyard",
+    "A study lounge"
+   ],
+   "address": "715 Gayley Avenue, Los Angeles 90024",
+   "description": "Gayley Court is located at 715 Gayley Avenue on the west side of campus, near the UCLA Ronald Reagan Medical Center. It is a 5 story apartment complex with central heating and air conditioning. Common space includes a large, lush central courtyard and a study lounge.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/184711064"
+   ],
+   "primaryOsmBuildingId": "way/184711064",
+   "location": {
+    "lat": 34.065042,
+    "lon": -118.448348
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM. Matched by parcel: the only publicly-owned assessor parcel (LA County AIN 4363-007-901, 9xx = government-owned) fronting Gayley Avenue in the 700 block (16 m from the street centreline), consistent with the published address 715 Gayley Avenue",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "gayley-heights",
+   "name": "Gayley Heights",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-1bd-3p",
+     "label": "1-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/3 unit - 1 bd/ 3 person (GH)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-5p",
+     "label": "2-bedroom apartment / 5 person",
+     "occupancy": 5,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/5 unit - 2 bd/5 person double or triple room (GH only)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-6p",
+     "label": "2-bedroom apartment / 6 person",
+     "occupancy": 6,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2 bd/6 person (GH)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-7p",
+     "label": "2-bedroom apartment / 7 person",
+     "occupancy": 7,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2 bd/7 person triple or quad(GH)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-3bd-8p",
+     "label": "3-bedroom apartment / 8 person",
+     "occupancy": 8,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-3-bedroom-6-8-9-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 3,
+     "notes": "Published as \"3/8 unit - 3 bd/8 person double or triple room (GH)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-4bd-8p",
+     "label": "4-bedroom apartment / 8 person",
+     "occupancy": 8,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 4,
+     "notes": "Published as \"4/8 unit - 4 bd/8 person (GH)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 17,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"17 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Exercise Room",
+    "Barbecues",
+    "Utilities Included",
+    "A courtyard with barbecues",
+    "A mailroom",
+    "An exercise room"
+   ],
+   "address": "10995 Le Conte Avenue, Los Angeles 90024",
+   "description": "Gayley Heights is located at 10995 Le Conte Avenue at the corner of Le Conte Avenue and Gayley Avenue. It is a 17 story apartment complex with central heating and air conditioning. Common space includes a courtyard with barbecues, a mailroom, and an exercise room. There is no parking at this building.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-3-bedroom-6-8-9-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/1100753653"
+   ],
+   "primaryOsmBuildingId": "way/1100753653",
+   "location": {
+    "lat": 34.063955,
+    "lon": -118.448843
+   },
+   "osmMatch": {
+    "method": "OSM name \"Gayley Heights\" (operator=UCLA) at the corner of Le Conte and Gayley",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "gayley-towers",
+   "name": "Gayley Towers",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apartment",
+     "label": "Furnished apartment (unit mix not published)",
+     "occupancy": 2,
+     "occupancyScope": "bedroom",
+     "bath": "shared",
+     "layout": "apartment",
+     "kitchen": true,
+     "livingRoom": true,
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+     "unverified": true,
+     "notes": "UCLA Housing publishes no bedroom/occupancy mix for this building in the 2026-27 rates; only \"fully furnished ... shared kitchen and living room\" is stated. Occupancy 2 per bedroom is a placeholder."
+    }
+   ],
+   "floors": 6,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"6 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "A spacious courtyard and balconies on some units"
+   ],
+   "address": "565 Gayley Avenue, Los Angeles 90024",
+   "description": "Gayley Towers is located at 565 Gayley Avenue, near the corner of Strathmore Place and Gayley Avenue. It is a 6 story building with wall unit heating and air conditioning. Amenities include a spacious courtyard and balconies on some units. .",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/424705769"
+   ],
+   "primaryOsmBuildingId": "way/424705769",
+   "location": {
+    "lat": 34.068714,
+    "lon": -118.449753
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM. Matched by parcel: publicly-owned assessor parcel (AIN 4363-005-904) on Gayley Avenue next to the Strathmore Place corner (16 m from Gayley Ave, 54 m from Strathmore Pl), consistent with \"565 Gayley Avenue, near the corner of Strathmore Place and Gayley Avenue\"",
+    "confidence": "medium"
+   },
+   "notes": "Gayley Towers is described on the undergraduate apartments page but appears in none of the 2026-27 rate tables or the amenities chart, so its unit mix is not published."
+  },
+  {
+   "id": "glenrock",
+   "name": "Glenrock",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-1bd-2p",
+     "label": "1-bedroom apartment / 2 person",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/2 unit - 1 bd/2 person (GR, LF, WC)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-3p",
+     "label": "2-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/3 unit - 2 bd/3 person the shared bedroom (GR, GW, WP)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 6,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"6 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Ceiling Fans",
+    "Heat: Central Heat",
+    "Community Laundry",
+    "Internet",
+    "Exercise Room",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Balconies on some units",
+    "A spacious courtyard",
+    "Rooftop patios",
+    "A fitness center"
+   ],
+   "address": "558 Glenrock Avenue, Los Angeles 90024",
+   "description": "Glenrock is located at 558 Glenrock Avenue, within walking distance to campus. It is a 6 story LEED certified complex with central heating and ceiling fans. . Amenities include balconies on some units, a spacious courtyard, barbecues, rooftop patios, and a fitness center.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/424705777"
+   ],
+   "primaryOsmBuildingId": "way/424705777",
+   "location": {
+    "lat": 34.066906,
+    "lon": -118.450674
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM. Matched by position: government-owned-series parcel building (AIN ...901) fronting Glenrock Avenue (11 m), directly east of the Glenrock West match across Glenrock Avenue; consistent with 558 Glenrock Avenue but not confirmed by an address tag",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "glenrock-west",
+   "name": "Glenrock West",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-1bd-3p",
+     "label": "1-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/3 unit - 1 bd/ 3 person (GW, LT, WC, WP)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-3p",
+     "label": "2-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/3 unit - 2 bd/3 person the shared bedroom (GR, GW, WP)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 6,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"6 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Exercise Room",
+    "Utilities Included",
+    "Parking",
+    "A rooftop patio",
+    "Study lounges",
+    "Fitness room",
+    "A central courtyard"
+   ],
+   "address": "555 Glenrock Avenue, Los Angeles 90024",
+   "description": "Glenrock West is located at 555 Glenrock Avenue, at the corner of Levering Avenue and Glenrock Avenue. It is a 6 story building with central heating and air conditioning. Community spaces include a rooftop patio, study lounges, fitness room, and a central courtyard.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/drafts/glenrock-west"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "relation/6311881"
+   ],
+   "primaryOsmBuildingId": "relation/6311881",
+   "location": {
+    "lat": 34.066672,
+    "lon": -118.451221
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM. Matched by parcel and position: publicly-owned assessor parcel (AIN 4363-010-900) at the corner of Levering Avenue (13 m) and Glenrock Avenue (11 m), as UCLA Housing describes 555 Glenrock Avenue",
+    "confidence": "medium"
+   },
+   "floorPlans": [
+    "photos/dorms/glenrock-west-floorplan-1.webp"
+   ]
+  },
+  {
+   "id": "landfair",
+   "name": "Landfair",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-1bd-2p",
+     "label": "1-bedroom apartment / 2 person",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/2 unit - 1 bd/2 person (GR, LF, WC)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 6,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"6 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Ceiling Fans",
+    "Heat: Central Heat",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "A central courtyard"
+   ],
+   "address": "625 Landfair Avenue, Los Angeles 90024",
+   "description": "Landfair is located at 625 Landfair Avenue, between Strathmore Drive and Roebling Avenue. It is a 6 story LEED certified complex with central heating and ceiling fans. Community spaces include barbecues and a central courtyard.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/230372380",
+    "way/230372389"
+   ],
+   "primaryOsmBuildingId": "way/230372380",
+   "location": {
+    "lat": 34.066392,
+    "lon": -118.449112
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM and no address tag. Matched by position: the two post-2014 footprints (LA County building ids 2014...) on Landfair Avenue between Strathmore Drive and Roebling Avenue, where UCLA Housing places 625 Landfair Avenue. Not confirmed by an address tag",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "landfair-vista",
+   "name": "Landfair Vista",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-5p-loft",
+     "label": "2-bedroom apartment with loft / 5 person",
+     "occupancy": 5,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/5 unit - 2 Bd/5 person/loft shared bedroom (2 units in LV only)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-5p",
+     "label": "2-bedroom apartment / 5 person",
+     "occupancy": 5,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/5 unit - 2 bd/5 person double or triple room (LV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-6p-loft",
+     "label": "2-bedroom apartment with loft / 6 person",
+     "occupancy": 6,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2 bd/6 person/loft (LV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-3bd-6p",
+     "label": "3-bedroom apartment / 6 person",
+     "occupancy": 6,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-3-bedroom-6-8-9-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 3,
+     "notes": "Published as \"3/6 unit - 3 bd/6 person (LV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-3bd-9p-loft",
+     "label": "3-bedroom apartment with loft / 9 person",
+     "occupancy": 9,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-3-bedroom-6-8-9-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 3,
+     "notes": "Published as \"3/9L unit - 3 bd/9 person/loft single bedroom (1 unit in LV only)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"4 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Utilities Included",
+    "Parking",
+    "Fireplaces in some units",
+    "A central courtyard"
+   ],
+   "address": "510 Landfair Avenue, Los Angeles 90024",
+   "description": "Landfair Vista is located at 510 Landfair Avenue. It is a 4 story complex with central heating and air conditioning. Amenities include fireplaces in some units and a central courtyard.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-3-bedroom-6-8-9-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/231967251"
+   ],
+   "primaryOsmBuildingId": "way/231967251",
+   "location": {
+    "lat": 34.068457,
+    "lon": -118.450386
+   },
+   "osmMatch": {
+    "method": "OSM address tags addr:housenumber=510, addr:street=Landfair Avenue (published address 510 Landfair Avenue)",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "laurel-apartments",
+   "name": "Laurel Apartments",
+   "shortName": "Laurel",
+   "complex": "Southwest Campus Apartments",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-4bd-4p",
+     "label": "4-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 4,
+     "notes": "Published as \"4/4 unit - 4 bd/4 person (LA, TN, PV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-4bd-8p",
+     "label": "4-bedroom apartment / 8 person",
+     "occupancy": 8,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 4,
+     "notes": "Published as \"4/8 unit - 4 bd/8 person (LA, TN, PV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 8,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"8 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "A spacious multi-purpose lounge"
+   ],
+   "address": "920 Weyburn Place, Los Angeles 90024",
+   "description": "Laurel Apartments is located at 920 Weyburn Place. It is an 8 story complex with central heating and air conditioning. Amenities include barbecues, and a spacious multi-purpose lounge. There is no parking at this building.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/965850074"
+   ],
+   "primaryOsmBuildingId": "way/965850074",
+   "location": {
+    "lat": 34.062352,
+    "lon": -118.449858
+   },
+   "osmMatch": {
+    "method": "One of three OSM buildings named \"Southwest Campus Apartments\" (operator UCLA). OSM does not say which is Laurel/Palo Verde/Tipuana; this is the southernmost one on Weyburn Place, opposite Sycamore Court (925 Weyburn Place), so it takes the highest number, 920 Weyburn Place = Laurel",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "palo-verde",
+   "name": "Palo Verde Apartments",
+   "shortName": "Palo Verde",
+   "complex": "Southwest Campus Apartments",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-4bd-4p",
+     "label": "4-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 4,
+     "notes": "Published as \"4/4 unit - 4 bd/4 person (LA, TN, PV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-4bd-8p",
+     "label": "4-bedroom apartment / 8 person",
+     "occupancy": 8,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 4,
+     "notes": "Published as \"4/8 unit - 4 bd/8 person (LA, TN, PV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"9 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "A spacious multi-purpose lounge"
+   ],
+   "address": "910 Weyburn Place, Los Angeles 90024",
+   "description": "Palo Verde is located at 910 Weyburn Place. It is an 9 story complex with central heating and air conditioning. Amenities include barbecues, and a spacious multi-purpose lounge. There is no parking at this building.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/965850073"
+   ],
+   "primaryOsmBuildingId": "way/965850073",
+   "location": {
+    "lat": 34.062739,
+    "lon": -118.450577
+   },
+   "osmMatch": {
+    "method": "One of three OSM buildings named \"Southwest Campus Apartments\". Assigned by street-number order (900 Tipuana, 910 Palo Verde, 920 Laurel, numbers rising southward on Weyburn Place); Palo Verde vs Tipuana is NOT confirmed by any tag and may be swapped",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "tipuana",
+   "name": "Tipuana Apartments",
+   "shortName": "Tipuana",
+   "complex": "Southwest Campus Apartments",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-4bd-4p",
+     "label": "4-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 4,
+     "notes": "Published as \"4/4 unit - 4 bd/4 person (LA, TN, PV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-4bd-8p",
+     "label": "4-bedroom apartment / 8 person",
+     "occupancy": 8,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 4,
+     "notes": "Published as \"4/8 unit - 4 bd/8 person (LA, TN, PV)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 9,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"9 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "A spacious multi-purpose lounge"
+   ],
+   "address": "900 Weyburn Place, Los Angeles 90024",
+   "description": "Tipuana Apartments is located at 900 Weyburn Place. It is a 9 story complex with central heating and air conditioning. Amenities include barbecues, and a spacious multi-purpose lounge. There is no parking at this building.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-4-bedroom-4-8-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/965850072"
+   ],
+   "primaryOsmBuildingId": "way/965850072",
+   "location": {
+    "lat": 34.063033,
+    "lon": -118.450111
+   },
+   "osmMatch": {
+    "method": "One of three OSM buildings named \"Southwest Campus Apartments\". Assigned by street-number order (900 Tipuana is the northernmost on Weyburn Place); Palo Verde vs Tipuana is NOT confirmed by any tag and may be swapped",
+    "confidence": "low"
+   }
+  },
+  {
+   "id": "levering-terrace",
+   "name": "Levering Terrace",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-1bd-3p",
+     "label": "1-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/3 unit - 1 bd/ 3 person (GW, LT, WC, WP)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-6p",
+     "label": "2-bedroom apartment / 6 person",
+     "occupancy": 6,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2 bd/6 person (LT)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 10,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"10 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Ceiling Fans",
+    "Heat: Wall Unit",
+    "Community Laundry",
+    "Internet",
+    "Utilities Included"
+   ],
+   "address": "885 Levering Avenue, Los Angeles 90024",
+   "description": "Levering Terrace is located at 885 Levering Avenue. It is a 10 story complex with wall unit heat and ceiling fans. Furniture includes a twin extra-long bed, desk, and dresser for each student, as well as living room and dining room furnishings. There is no parking at this building.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-5-6-7-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/construction/margan-apartments-project"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/229816689"
+   ],
+   "primaryOsmBuildingId": "way/229816689",
+   "location": {
+    "lat": 34.063346,
+    "lon": -118.449419
+   },
+   "osmMatch": {
+    "method": "OSM name \"UCLA Levering Terrace Apartments Student Housing\"; position between Faculty Levering (827) and Village Terrace on Levering Avenue agrees with 885 Levering Avenue",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "westwood-chateau",
+   "name": "Westwood Chateau",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-1bd-2p",
+     "label": "1-bedroom apartment / 2 person",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/2 unit - 1 bd/2 person (GR, LF, WC)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-1bd-3p",
+     "label": "1-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/3 unit - 1 bd/ 3 person (GW, LT, WC, WP)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"4 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Exercise Room",
+    "Utilities Included",
+    "Parking",
+    "Fireplaces in some units",
+    "A fitness room",
+    "A rooftop patio"
+   ],
+   "address": "456 Landfair Avenue, Los Angeles 90024",
+   "description": "Westwood Chateau is located at 456 Landfair Avenue, one block from the west side of campus. It is a 4 story building with central heating and air conditioning. Amenities include fireplaces in some units, a fitness room, and a rooftop patio.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/185084331"
+   ],
+   "primaryOsmBuildingId": "way/185084331",
+   "location": {
+    "lat": 34.069368,
+    "lon": -118.451578
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM. Matched by parcel: building on four publicly-owned assessor parcels (AIN 4363-005-900..903) fronting Landfair Avenue (12 m) north of 500/510 Landfair, consistent with 456 Landfair Avenue",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "westwood-palm",
+   "name": "Westwood Palm",
+   "housingType": "apartment",
+   "population": "undergraduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "apt-1bd-3p",
+     "label": "1-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "Published as \"1/3 unit - 1 bd/ 3 person (GW, LT, WC, WP)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-3p",
+     "label": "2-bedroom apartment / 3 person",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/3 unit - 2 bd/3 person the shared bedroom (GR, GW, WP)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "ucla-housing",
+   "floorsNote": "\"4 story\" on the undergraduate apartments page.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Utilities Included",
+    "Parking",
+    "Fireplaces in some units",
+    "A patio in the back of the building"
+   ],
+   "address": "475 Gayley Avenue, Los Angeles 90024",
+   "description": "Westwood Palm is located at 475 Gayley Avenue, directly across the street from the on-campus housing community. It is 4 story building with central heating and air conditioning. Amenities include fireplaces in some units and a patio in the back of the building.",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/single-undergraduate-university-apartments",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/185084345"
+   ],
+   "primaryOsmBuildingId": "way/185084345",
+   "location": {
+    "lat": 34.07008,
+    "lon": -118.451993
+   },
+   "osmMatch": {
+    "method": "OSM addr:housenumber=475 on a publicly-owned parcel (AIN 4363-005-905) fronting Gayley Avenue (published address 475 Gayley Avenue, \"directly across the street from the on-campus housing community\")",
+    "confidence": "high"
+   }
+  },
+  {
+   "id": "weyburn-terrace-aloe",
+   "name": "Weyburn Terrace - Aloe",
+   "shortName": "Aloe Court",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-2p",
+     "label": "Studio / 2 person unit",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "Published as \"Studio/2 person unit(WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "townhouse-2bd-4p",
+     "label": "2-bedroom townhouse / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 16.1 m.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Microwave",
+    "Internet Access",
+    "Campus Shuttle Bus"
+   ],
+   "address": "740 Weyburn Terrace, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "relation/6318832"
+   ],
+   "primaryOsmBuildingId": "relation/6318832",
+   "location": {
+    "lat": 34.063507,
+    "lon": -118.451241
+   },
+   "osmMatch": {
+    "method": "OSM name \"Aloe Court\" and addr:housenumber=740, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Unit mix is published for Weyburn Terrace as a whole, not per court. The 2026-27 undergraduate rates list Weyburn Terrace (WEY) units; Wikipedia reports the complex is being converted from graduate to undergraduate housing (Aloe, Magnolia and Sycamore first)."
+  },
+  {
+   "id": "weyburn-terrace-cypress",
+   "name": "Weyburn Terrace - Cypress",
+   "shortName": "Cypress Court",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-2p",
+     "label": "Studio / 2 person unit",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "Published as \"Studio/2 person unit(WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "townhouse-2bd-4p",
+     "label": "2-bedroom townhouse / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 14.8 m.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Microwave",
+    "Internet Access",
+    "Campus Shuttle Bus"
+   ],
+   "address": "725 Weyburn Terrace, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "relation/6318834"
+   ],
+   "primaryOsmBuildingId": "relation/6318834",
+   "location": {
+    "lat": 34.063314,
+    "lon": -118.451991
+   },
+   "osmMatch": {
+    "method": "OSM name \"Cypress Court\" and addr:housenumber=725, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Unit mix is published for Weyburn Terrace as a whole, not per court. The 2026-27 undergraduate rates list Weyburn Terrace (WEY) units; Wikipedia reports the complex is being converted from graduate to undergraduate housing (Aloe, Magnolia and Sycamore first)."
+  },
+  {
+   "id": "weyburn-terrace-jacaranda",
+   "name": "Weyburn Terrace - Jacaranda",
+   "shortName": "Jacaranda Court",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-2p",
+     "label": "Studio / 2 person unit",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "Published as \"Studio/2 person unit(WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "townhouse-2bd-4p",
+     "label": "2-bedroom townhouse / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 15.6 m.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Microwave",
+    "Internet Access",
+    "Campus Shuttle Bus"
+   ],
+   "address": "785 Weyburn Terrace, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/44631681"
+   ],
+   "primaryOsmBuildingId": "way/44631681",
+   "location": {
+    "lat": 34.062795,
+    "lon": -118.451473
+   },
+   "osmMatch": {
+    "method": "OSM name \"Jacaranda Court\" and addr:housenumber=785, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Unit mix is published for Weyburn Terrace as a whole, not per court. The 2026-27 undergraduate rates list Weyburn Terrace (WEY) units; Wikipedia reports the complex is being converted from graduate to undergraduate housing (Aloe, Magnolia and Sycamore first)."
+  },
+  {
+   "id": "weyburn-terrace-magnolia",
+   "name": "Weyburn Terrace - Magnolia",
+   "shortName": "Magnolia Court",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-2p",
+     "label": "Studio / 2 person unit",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "Published as \"Studio/2 person unit(WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "townhouse-2bd-4p",
+     "label": "2-bedroom townhouse / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 16.1 m.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Microwave",
+    "Internet Access",
+    "Campus Shuttle Bus"
+   ],
+   "address": "765 Weyburn Place, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/44631685"
+   ],
+   "primaryOsmBuildingId": "way/44631685",
+   "location": {
+    "lat": 34.063701,
+    "lon": -118.450572
+   },
+   "osmMatch": {
+    "method": "OSM name \"Magnolia Court\" and addr:housenumber=765, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Unit mix is published for Weyburn Terrace as a whole, not per court. The 2026-27 undergraduate rates list Weyburn Terrace (WEY) units; Wikipedia reports the complex is being converted from graduate to undergraduate housing (Aloe, Magnolia and Sycamore first)."
+  },
+  {
+   "id": "weyburn-terrace-olive",
+   "name": "Weyburn Terrace - Olive",
+   "shortName": "Olive Court",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-2p",
+     "label": "Studio / 2 person unit",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "Published as \"Studio/2 person unit(WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "townhouse-2bd-4p",
+     "label": "2-bedroom townhouse / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 14.2 m.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Microwave",
+    "Internet Access",
+    "Campus Shuttle Bus"
+   ],
+   "address": "825 Weyburn Terrace, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/44631689"
+   ],
+   "primaryOsmBuildingId": "way/44631689",
+   "location": {
+    "lat": 34.062026,
+    "lon": -118.450751
+   },
+   "osmMatch": {
+    "method": "OSM name \"Olive Court\" and addr:housenumber=825, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Unit mix is published for Weyburn Terrace as a whole, not per court. The 2026-27 undergraduate rates list Weyburn Terrace (WEY) units; Wikipedia reports the complex is being converted from graduate to undergraduate housing (Aloe, Magnolia and Sycamore first)."
+  },
+  {
+   "id": "weyburn-terrace-palm",
+   "name": "Weyburn Terrace - Palm",
+   "shortName": "Palm Court",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-2p",
+     "label": "Studio / 2 person unit",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "Published as \"Studio/2 person unit(WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "townhouse-2bd-4p",
+     "label": "2-bedroom townhouse / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 16.3 m.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Microwave",
+    "Internet Access",
+    "Campus Shuttle Bus"
+   ],
+   "address": "945 Weyburn Terrace, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "relation/6318836"
+   ],
+   "primaryOsmBuildingId": "relation/6318836",
+   "location": {
+    "lat": 34.061303,
+    "lon": -118.450062
+   },
+   "osmMatch": {
+    "method": "OSM name \"Palm Court\" and addr:housenumber=945, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Unit mix is published for Weyburn Terrace as a whole, not per court. The 2026-27 undergraduate rates list Weyburn Terrace (WEY) units; Wikipedia reports the complex is being converted from graduate to undergraduate housing (Aloe, Magnolia and Sycamore first)."
+  },
+  {
+   "id": "weyburn-terrace-paseo",
+   "name": "Weyburn Terrace - Paseo",
+   "shortName": "The Paseo",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio",
+     "label": "Studio - One Person (Paseo)",
+     "occupancy": 1,
+     "occupancyScope": "unit",
+     "bath": "private",
+     "layout": "apartment",
+     "kitchen": true,
+     "livingRoom": false,
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+     "notes": "Furnished studio apartment with full kitchen; from the single-graduate virtual tour list."
+    }
+   ],
+   "floors": 8,
+   "floorsSource": "ucla-housing",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Microwave",
+    "Community Laundry",
+    "Barbecues",
+    "Internet Access",
+    "Utilities Included",
+    "Campus Shuttle Bus",
+    "Parking"
+   ],
+   "address": "11000 Weyburn Drive, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/199954904"
+   ],
+   "primaryOsmBuildingId": "way/199954904",
+   "location": {
+    "lat": 34.061356,
+    "lon": -118.449041
+   },
+   "osmMatch": {
+    "method": "OSM name \"The Paseo\" and addr:housenumber=11000, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Studios only (UCLA Housing: \"Paseo, built in Phase II, consist of studio apartments only\")."
+  },
+  {
+   "id": "weyburn-terrace-sycamore",
+   "name": "Weyburn Terrace - Sycamore",
+   "shortName": "Sycamore Court",
+   "complex": "Weyburn Terrace",
+   "housingType": "apartment",
+   "population": "mixed",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-2p",
+     "label": "Studio / 2 person unit",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "Published as \"Studio/2 person unit(WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "apt-2bd-4p",
+     "label": "2-bedroom apartment / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 apt unit - 2 bd/4 person (GC,GR,GW,LA,LF,LV,PV,TN,WC,WP,WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    },
+    {
+     "id": "townhouse-2bd-4p",
+     "label": "2-bedroom townhouse / 4 person",
+     "occupancy": 4,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "Published as \"2/4 townhouse unit - 2 bd/4 person (WEY)\". Kitchen, living room and bathroom(s) are shared within the apartment."
+    }
+   ],
+   "floors": 4,
+   "floorsSource": "estimate",
+   "floorsNote": "Not published by UCLA Housing; estimated as round(OSM building height / 3.8 m); LA County heights include roof structures and hillside podiums, so this can be off by a floor or two. Height used: 13.9 m.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Air Conditioning: Central heat & air",
+    "Heat: Central heat & air",
+    "Community Laundry",
+    "Internet",
+    "Barbecues",
+    "Utilities Included",
+    "Parking",
+    "Microwave",
+    "Internet Access",
+    "Campus Shuttle Bus"
+   ],
+   "address": "925 Weyburn Place, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-1-bedroom-2-3-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-27-university-apartment-2-bedroom-3-4-occupants-rates",
+    "https://portal.housing.ucla.edu/2026-2027-academic-year-rates",
+    "https://portal.housing.ucla.edu/student-housing/transfer-students/undergraduate-university-apartment-amenities",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/virtual-housing-tours",
+    "https://portal.housing.ucla.edu/my-housing/maps-and-tours/single-graduate-student-housing-virtual-tours",
+    "https://en.wikipedia.org/wiki/UCLA_student_housing"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/44631687"
+   ],
+   "primaryOsmBuildingId": "way/44631687",
+   "location": {
+    "lat": 34.062109,
+    "lon": -118.449195
+   },
+   "osmMatch": {
+    "method": "OSM name \"Sycamore Court\" and addr:housenumber=925, equal to the street number UCLA Housing publishes",
+    "confidence": "high"
+   },
+   "notes": "Unit mix is published for Weyburn Terrace as a whole, not per court. The 2026-27 undergraduate rates list Weyburn Terrace (WEY) units; Wikipedia reports the complex is being converted from graduate to undergraduate housing (Aloe, Magnolia and Sycamore first)."
+  },
+  {
+   "id": "hilgard-720",
+   "name": "Hilgard - 720",
+   "shortName": "Hilgard Apartments (720 Hilgard)",
+   "complex": "Hilgard Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio",
+     "label": "Studio",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 82 apartments.",
+     "areaSqFt": 385
+    }
+   ],
+   "floors": 3,
+   "floorsSource": "ucla-housing",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Microwave",
+    "Community Laundry",
+    "Internet Access",
+    "Utilities Included",
+    "Parking"
+   ],
+   "address": "720 Hilgard Avenue, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/single-graduate-students/hilgard-apartments",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422245702"
+   ],
+   "primaryOsmBuildingId": "way/422245702",
+   "location": {
+    "lat": 34.067232,
+    "lon": -118.438804
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM. Matched by parcel: publicly-owned assessor parcel (AIN 4360-015-900) fronting the east side of Hilgard Avenue at the position the street numbering gives for 720 Hilgard (OSM has 888 and 930 Hilgard tagged further south)",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "hilgard-824",
+   "name": "Hilgard - 824",
+   "shortName": "Hilgard Apartments (824 Hilgard)",
+   "complex": "Hilgard Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio",
+     "label": "Studio",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 82 apartments.",
+     "areaSqFt": 385
+    }
+   ],
+   "floors": 3,
+   "floorsSource": "ucla-housing",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Microwave",
+    "Community Laundry",
+    "Internet Access",
+    "Utilities Included",
+    "Parking"
+   ],
+   "address": "824 Hilgard Avenue, Los Angeles 90024",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/single-graduate-students/hilgard-apartments",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities"
+   ],
+   "inZone": true,
+   "osmBuildingIds": [
+    "way/422242539"
+   ],
+   "primaryOsmBuildingId": "way/422242539",
+   "location": {
+    "lat": 34.065762,
+    "lon": -118.439644
+   },
+   "osmMatch": {
+    "method": "Unnamed in OSM. Matched by parcel: publicly-owned assessor parcel (AIN 4360-007-900) fronting the east side of Hilgard Avenue at the position the street numbering gives for 824 Hilgard (OSM has 888 and 930 Hilgard tagged further south)",
+    "confidence": "medium"
+   }
+  },
+  {
+   "id": "keystone-mentone",
+   "name": "Keystone/Mentone",
+   "shortName": "Keystone-Mentone Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "one-bedroom-one-bathroom",
+     "label": "One bedroom/One bathroom",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 110 apartments.",
+     "areaSqFtRange": [
+      640,
+      870
+     ]
+    },
+    {
+     "id": "two-bedroom-two-bathroom",
+     "label": "Two bedroom/Two bathroom",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "2 tenants per apartment; inventory: 133 apartments (266 bed spaces).",
+     "areaSqFtRange": [
+      880,
+      940
+     ]
+    }
+   ],
+   "floors": 1,
+   "floorsSource": "estimate",
+   "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Microwave",
+    "Balcony/Fireplace",
+    "Community Laundry",
+    "Play Area",
+    "Barbecues",
+    "Internet Access",
+    "Utilities Included: water & trash",
+    "Campus Shuttle Bus",
+    "Parking"
+   ],
+   "address": "3767-3777 Mentone Avenue and 3770-3780 Keystone Avenue, Los Angeles 90034",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/living-in-university-apartments/keystone-mentone-apartments",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities"
+   ],
+   "inZone": false,
+   "osmBuildingIds": [],
+   "location": {
+    "lat": 34.020335,
+    "lon": -118.405502
+   },
+   "locationApproximate": true,
+   "locationNote": "Approximate: the complex is not mapped by name/address in OSM; interpolated along Mentone Avenue between OSM-addressed 3755 and 3800 Mentone Avenue. (anchors way/372602659, way/1441539039)"
+  },
+  {
+   "id": "rose-avenue",
+   "name": "Rose Avenue",
+   "shortName": "Rose Avenue Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "one-bedroom-one-bathroom",
+     "label": "One bedroom/One bathroom",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 5 apartments.",
+     "areaSqFtRange": [
+      585,
+      615
+     ]
+    },
+    {
+     "id": "two-bedroom-two-bathroom",
+     "label": "Two bedroom/Two bathroom",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "2 tenants per apartment; inventory: 86 apartments (172 bed spaces).",
+     "areaSqFtRange": [
+      870,
+      915
+     ]
+    }
+   ],
+   "floors": 1,
+   "floorsSource": "estimate",
+   "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Balcony/Fireplace",
+    "Community Laundry",
+    "Play Area",
+    "Internet Access",
+    "Utilities Included: water & trash",
+    "Parking"
+   ],
+   "address": "11130 & 11140 Rose Avenue, Los Angeles 90034",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/living-in-university-apartments/rose-avenue-apartments",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities"
+   ],
+   "inZone": false,
+   "osmBuildingIds": [],
+   "location": {
+    "lat": 34.020553,
+    "lon": -118.425854
+   },
+   "locationApproximate": true,
+   "locationNote": "Approximate: not mapped by name/address in OSM. UCLA Housing says the complex is \"located across from the University Village complex\"; the point is the spot on Rose Avenue closest to the OSM University Village area."
+  },
+  {
+   "id": "university-village",
+   "name": "University Village",
+   "housingType": "apartment",
+   "population": "family",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "2-bedroom-1-bathroom",
+     "label": "2 bedroom/1 bathroom",
+     "occupancy": 2,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "2 tenants per apartment.",
+     "areaSqFtRange": [
+      790,
+      845
+     ]
+    },
+    {
+     "id": "2-bedroom-2-bathroom",
+     "label": "2 bedroom/2 bathroom",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "2 tenants per apartment.",
+     "areaSqFtRange": [
+      890,
+      935
+     ]
+    },
+    {
+     "id": "one-bedroom",
+     "label": "One-bedroom (family housing)",
+     "occupancy": 1,
+     "occupancyScope": "unit",
+     "bath": "private",
+     "layout": "apartment",
+     "bedrooms": 1,
+     "kitchen": true,
+     "livingRoom": true,
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/students-with-families/university-village-apartment",
+     "unverified": true,
+     "notes": "Unfurnished family apartment. Occupancy is not published (family housing); the occupancy value is a placeholder of one resident per bedroom.",
+     "areaSqFt": 595
+    },
+    {
+     "id": "three-bedroom-two-bath",
+     "label": "Three-bedroom/two bath (family housing)",
+     "occupancy": 3,
+     "occupancyScope": "unit",
+     "bath": "private",
+     "layout": "apartment",
+     "bedrooms": 3,
+     "kitchen": true,
+     "livingRoom": true,
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/students-with-families/university-village-apartment",
+     "unverified": true,
+     "notes": "Unfurnished family apartment. Occupancy is not published (family housing); the occupancy value is a placeholder of one resident per bedroom.",
+     "areaSqFt": 1035
+    }
+   ],
+   "floors": 1,
+   "floorsSource": "estimate",
+   "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Microwave",
+    "Community Laundry",
+    "Swimming Pool",
+    "Play Area",
+    "Barbecues",
+    "Internet Access",
+    "Utilities Included: water, gas & trash",
+    "Parking"
+   ],
+   "address": "3100-3360 Sawtelle Boulevard, Los Angeles 90066 and 3151-3281 Sepulveda Boulevard, Los Angeles 90034",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/students-with-families/university-village-apartment",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-university-apartments-for-graduate-family-students",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/students-with-families/university-apartments-for-student-families"
+   ],
+   "inZone": false,
+   "osmBuildingIds": [],
+   "location": {
+    "lat": 34.023837,
+    "lon": -118.428667
+   },
+   "locationNote": "Centre of the OSM residential area named \"University Village\" (operator=UCLA). (way/903962889)",
+   "notes": "Family housing; two-bedroom units are also offered to single graduate students (UCLA Housing)."
+  },
+  {
+   "id": "venice-barry",
+   "name": "Venice Barry",
+   "shortName": "Venice-Barry Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio-one-bath",
+     "label": "Studio/One bath",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 89 apartments.",
+     "areaSqFtRange": [
+      568,
+      668
+     ]
+    },
+    {
+     "id": "one-bedroom-one-bathroom",
+     "label": "One bedroom/One bathroom",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 27 apartments.",
+     "areaSqFtRange": [
+      676,
+      827
+     ]
+    },
+    {
+     "id": "two-bedroom-two-bathroom",
+     "label": "Two bedroom/Two bathroom",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "2 tenants per apartment; inventory: 20 apartments (40 bed spaces).",
+     "areaSqFtRange": [
+      913,
+      1085
+     ]
+    }
+   ],
+   "floors": 1,
+   "floorsSource": "estimate",
+   "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Balcony/Fireplace",
+    "Community Laundry",
+    "Swimming Pool",
+    "Exercise Room",
+    "Barbecues",
+    "Internet Access",
+    "Utilities Included: water & trash",
+    "Campus Shuttle Bus",
+    "Parking"
+   ],
+   "address": "11811 Venice Boulevard, Los Angeles 90066",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/living-in-university-apartments/venice-barry-apartments",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities"
+   ],
+   "inZone": false,
+   "osmBuildingIds": [],
+   "location": {
+    "lat": 34.006586,
+    "lon": -118.426285
+   },
+   "locationApproximate": true,
+   "locationNote": "Approximate: not mapped by name/address in OSM; extrapolated along Venice Boulevard from OSM-addressed 12108 and 11970 Venice Boulevard to the published number 11811. (anchors node/8756227836, way/193414040)"
+  },
+  {
+   "id": "the-boulevard",
+   "name": "The Boulevard",
+   "shortName": "The Boulevard Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio",
+     "label": "Studio",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 48 apartments.",
+     "areaSqFtRange": [
+      450,
+      650
+     ]
+    },
+    {
+     "id": "studio-loft",
+     "label": "Studio Loft",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 6 apartments.",
+     "areaSqFtRange": [
+      600,
+      900
+     ]
+    },
+    {
+     "id": "studio-loft-den",
+     "label": "Studio Loft + Den",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 0 apartments."
+    },
+    {
+     "id": "one-bedroom-one-bathroom",
+     "label": "One bedroom/One bathroom",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 83 apartments.",
+     "areaSqFtRange": [
+      550,
+      775
+     ]
+    },
+    {
+     "id": "one-bedroom-plus-loft-one-bathroom",
+     "label": "One bedroom plus loft/One bathroom",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 2 apartments."
+    },
+    {
+     "id": "one-bedroom-plus-loft-one-and-a-half-bath",
+     "label": "One bedroom plus loft/One and a half bath",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 1 apartment."
+    },
+    {
+     "id": "one-bedroom-plus-loft-two-bathroom",
+     "label": "One bedroom plus loft/ Two bathroom",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 1 apartment."
+    },
+    {
+     "id": "one-bedroom-plus-loft-two-and-a-half-bath",
+     "label": "One bedroom plus loft/Two and a half bath",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 1 apartment."
+    },
+    {
+     "id": "two-bedroom-two-bathroom",
+     "label": "Two bedroom/Two bathroom",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "2 tenants per apartment; inventory: 78 apartments (156 bed spaces).",
+     "areaSqFtRange": [
+      875,
+      1250
+     ]
+    },
+    {
+     "id": "three-bedroom-two-bathroom",
+     "label": "Three bedroom/Two bathroom",
+     "occupancy": 3,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 3,
+     "notes": "3 tenants per apartment; inventory: 8 apartments (24 bed spaces).",
+     "areaSqFtRange": [
+      1300,
+      1370
+     ]
+    }
+   ],
+   "floors": 1,
+   "floorsSource": "estimate",
+   "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Microwave",
+    "Community Laundry: In-Room",
+    "Swimming Pool",
+    "Exercise Room",
+    "Barbecues",
+    "Internet Access",
+    "Utilities Included",
+    "Parking"
+   ],
+   "address": "1500, 1515, 1519 Granville Avenue and 1515, 1522 Westgate Avenue, Los Angeles 90025",
+   "photos": [],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/university-owned-housing",
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/boulevard-apartments",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/my-housing/moving-in/mailing-addresses-for-university-apartments-for-graduate-family-students"
+   ],
+   "inZone": false,
+   "osmBuildingIds": [],
+   "location": {
+    "lat": 34.042284,
+    "lon": -118.458388
+   },
+   "locationNote": "OSM building tagged addr:housenumber=1515, addr:street=Granville Avenue (one of the five published addresses). (way/1028579307)"
+  },
+  {
+   "id": "canfield-apartments",
+   "name": "Canfield Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "studio",
+     "label": "Studio",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 7 apartments."
+    },
+    {
+     "id": "studio-den",
+     "label": "Studio + Den",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": false,
+     "notes": "1 tenant per apartment; inventory: 3 apartments."
+    },
+    {
+     "id": "one-bedroom-one-bathroom",
+     "label": "One bedroom/One bathroom",
+     "occupancy": 1,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 1,
+     "notes": "1 tenant per apartment; inventory: 2 apartments."
+    },
+    {
+     "id": "two-bedroom-two-bathroom",
+     "label": "Two bedroom/Two bathroom",
+     "occupancy": 2,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 2,
+     "notes": "2 tenants per apartment; inventory: 9 apartments (18 bed spaces)."
+    },
+    {
+     "id": "three-bedroom-three-bathroom",
+     "label": "Three bedroom/Three bathroom",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 3,
+     "notes": "3 tenants per apartment; inventory: 36 apartments (108 bed spaces)."
+    }
+   ],
+   "floors": 1,
+   "floorsSource": "estimate",
+   "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
+   "dining": [],
+   "amenities": [
+    "Refrigerator",
+    "Stove",
+    "Dishwasher",
+    "Microwave",
+    "Balcony/Fireplace",
+    "Community Laundry: In-unit",
+    "Exercise Room",
+    "Barbecues",
+    "Internet Access",
+    "Utilities Included: water, gas & trash"
+   ],
+   "address": "3301 S Canfield Ave, Los Angeles, CA 90034",
+   "photos": [
+    "photos/dorms/canfield-apartments-building-1.webp",
+    "photos/dorms/canfield-apartments-building-2.webp",
+    "photos/dorms/canfield-apartments-building-3.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/student-housing/graduate-students-and-students-with-families/university-apartments-eligibility-amenities",
+    "https://portal.housing.ucla.edu/canfield-apartments-0"
+   ],
+   "inZone": false,
+   "osmBuildingIds": [],
+   "location": {
+    "lat": 34.03107,
+    "lon": -118.395143
+   },
+   "locationNote": "OSM feature tagged addr:housenumber=3301,3305 on South Canfield Avenue. (way/956478412)"
+  },
+  {
+   "id": "venice-berryman-apartments",
+   "name": "Venice & Berryman Apartments",
+   "housingType": "apartment",
+   "population": "graduate",
+   "onHill": false,
+   "roomTypes": [
+    {
+     "id": "berryman-3-bedroom-3-bathroom",
+     "label": "Berryman 3 bedroom/3 bathroom",
+     "occupancy": 3,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 3,
+     "notes": "3 tenants per apartment; inventory: 2."
+    },
+    {
+     "id": "berryman-5-bedroom-4-bathroom-room-with-shared-bath",
+     "label": "Berryman 5 bedroom/4 bathroom (room with shared bath)",
+     "occupancy": 5,
+     "bath": "shared",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 5,
+     "notes": "5 tenants per apartment; inventory: 6."
+    },
+    {
+     "id": "berryman-5-bedroom-4-bathroom-room-with-private-bath",
+     "label": "Berryman 5 bedroom/4 bathroom (room with private bath)",
+     "occupancy": 5,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 5,
+     "notes": "5 tenants per apartment; inventory: 6."
+    },
+    {
+     "id": "berryman-6-bedroom-6-bathroom",
+     "label": "Berryman 6 bedroom/6 bathroom",
+     "occupancy": 6,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 6,
+     "notes": "6 tenants per apartment; inventory: 45."
+    },
+    {
+     "id": "venice-6-bedroom-6-bathroom",
+     "label": "Venice 6 bedroom/6 bathroom",
+     "occupancy": 6,
+     "bath": "private",
+     "layout": "apartment",
+     "floorPlans": [],
+     "photos": [],
+     "sourceUrl": "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+     "occupancyScope": "unit",
+     "kitchen": true,
+     "livingRoom": true,
+     "bedrooms": 6,
+     "notes": "6 tenants per apartment; inventory: 18."
+    }
+   ],
+   "floors": 1,
+   "floorsSource": "estimate",
+   "floorsNote": "Floor count is not published on any allowed source and the building is outside the zone; 1 is a placeholder, not an estimate of the real building.",
+   "dining": [],
+   "amenities": [],
+   "address": "12518 Venice Blvd, 4339 Berryman Ave and 4367 Berryman Ave (West Los Angeles)",
+   "photos": [
+    "photos/dorms/venice-berryman-apartments-building-1.webp",
+    "photos/dorms/venice-berryman-apartments-building-2.webp",
+    "photos/dorms/venice-berryman-apartments-building-3.webp"
+   ],
+   "sourceUrls": [
+    "https://portal.housing.ucla.edu/graduate-students/single-graduate-students",
+    "https://portal.housing.ucla.edu/2026-2027-single-graduate-housing-contract-rates",
+    "https://portal.housing.ucla.edu/new-single-graduate-housing",
+    "https://portal.housing.ucla.edu/venice-berryman-apartments"
+   ],
+   "inZone": false,
+   "osmBuildingIds": [],
+   "location": {
+    "lat": 34.003212,
+    "lon": -118.435088
+   },
+   "locationApproximate": true,
+   "locationNote": "Approximate: UCLA Housing publishes the three street addresses (12518 Venice Blvd, 4339 and 4367 Berryman Ave; no city/ZIP) on its \"New Single Graduate Housing\" page; 12518 Venice Blvd is not address-tagged in OSM, so the point is interpolated along Venice Boulevard between OSM-addressed 12511 and 12553; it marks the Venice building only (the two Berryman Avenue buildings lie outside the fetched OSM tile and were not located). (anchors node/8910824330, node/9575932006)"
+  }
+ ]
+}
