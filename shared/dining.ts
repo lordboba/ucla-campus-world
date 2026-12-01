@@ -69,8 +69,8 @@ export interface DiningVenue {
   buildingName: string;
   /** Dorm (world/dorms.json id) whose ground floor hosts the venue, when it is inside a residence hall. */
   hostDormId: string | null;
-  /** 'own' = the building's exterior door leads into the venue; 'dorm' = entered from the host dorm's ground floor. */
-  entry: 'own' | 'dorm';
+  /** 'own' = the building's exterior door leads into the venue; 'dorm' = entered from the host dorm's ground floor; 'none' = location not published (info only). */
+  entry: 'own' | 'dorm' | 'none';
   /** Interior floor plate (metres, estimate unless stated): width along the entry wall, depth into the hall. */
   size: { w: number; d: number };
   stations: DiningStation[];

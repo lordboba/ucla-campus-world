@@ -17,6 +17,7 @@
 import type { DiningSide, DiningStation, DiningStationKind, DiningVenue } from '../../../shared/dining.ts';
 import type { XZ } from '../../../shared/types.ts';
 import { hashString, mulberry32, r3 } from '../dorms/geom.ts';
+import { pruneUnreachableSeats } from './geom.ts';
 import type {
   DRect, DiningItem, DiningItemKind, DiningLayout, DiningQueuePath, DiningSeat, DiningStationSpot, DiningWallOpening, DiningZone,
 } from './types.ts';
@@ -402,6 +403,7 @@ export function generateDiningLayout(venue: DiningVenue, opts: DiningGenOptions 
     podium: { x: r3(podium.x), z: r3(podium.z), yaw: podium.yaw }, trays, dishReturn,
     wander: [], bounds,
   };
+  pruneUnreachableSeats(layout);
   layout.wander = wanderPoints(layout);
   return layout;
 }

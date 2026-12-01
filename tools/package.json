@@ -9,6 +9,7 @@
     "classrooms:match": "tsx src/classrooms.ts --match-only",
     "dorms": "NODE_USE_ENV_PROXY=1 tsx src/dorms.ts",
     "dorms:offline": "tsx src/dorms.ts --offline",
+    "dining": "tsx src/dining.ts",
     "pois": "tsx src/pois.ts",
     "tunnels": "NODE_USE_ENV_PROXY=1 tsx src/tunnels.ts",
     "terrain": "NODE_USE_ENV_PROXY=1 tsx src/terrain.ts",

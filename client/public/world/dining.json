@@ -1,0 +1,1774 @@
+{
+ "generatedAt": "2026-12-01T05:19:12.844Z",
+ "sources": [
+  "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
+  "https://dining.ucla.edu/",
+  "https://dining.ucla.edu/about-us/dining-management-team/",
+  "https://dining.ucla.edu/bruin-bowl/",
+  "https://dining.ucla.edu/bruin-cafe/",
+  "https://dining.ucla.edu/bruin-plate/",
+  "https://dining.ucla.edu/cafe-1919/",
+  "https://dining.ucla.edu/de-neve-dining/",
+  "https://dining.ucla.edu/dining-locations/",
+  "https://dining.ucla.edu/epicuria-at-covel/",
+  "https://dining.ucla.edu/hours/",
+  "https://dining.ucla.edu/rendezvous/",
+  "https://dining.ucla.edu/spice-kitchen/",
+  "https://dining.ucla.edu/the-drey/",
+  "https://dining.ucla.edu/the-study-at-hedrick/",
+  "https://dining.ucla.edu/to-go-lunches/",
+  "https://en.wikipedia.org/wiki/UCLA_student_housing",
+  "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls"
+ ],
+ "disclaimer": "Venue names, buildings, station names, concepts and weekday hours are from UCLA Dining; interiors are procedural approximations (sizes, seating and layout are estimates, not floor plans). No menus are copied.",
+ "swipeFlow": "Meal plans come as 19, 14 or 11 meals in Regular (per week, one entry per meal period, no carry-over) and Premier (a bank per quarter that carries over and can host guests) versions. All-you-care-to-eat restaurants take meal plan, EasyPay or a meal ticket at the entrance; quick-service counters also take cards, and orders can be placed ahead in the app and picked up with a QR code. Whether the BruinCard is tapped or swiped at the host stand is not published.",
+ "venues": [
+  {
+   "id": "de-neve",
+   "name": "De Neve Restaurant",
+   "shortName": "De Neve",
+   "style": "ayce",
+   "concept": "Residential restaurant celebrating cuisines of North, Central and South America (pizza, BBQ, tacos, burgers), plus a large salad bar and a \"flexitarian bar\"; daily \"Theme of the Day\".",
+   "buildingId": "way/422876538",
+   "buildingName": "De Neve Commons",
+   "hostDormId": null,
+   "entry": "own",
+   "size": {
+    "w": 40,
+    "d": 30
+   },
+   "stations": [
+    {
+     "id": "theme-of-the-day",
+     "name": "Theme of the Day",
+     "kind": "hot-line",
+     "dishes": [
+      "rotating themed entree"
+     ],
+     "named": true
+    },
+    {
+     "id": "the-front-burner",
+     "name": "The Front Burner",
+     "kind": "hot-line",
+     "dishes": [
+      "hot entrees",
+      "scrambles",
+      "rice plates"
+     ],
+     "named": true
+    },
+    {
+     "id": "the-kitchen",
+     "name": "The Kitchen",
+     "kind": "hot-line",
+     "dishes": [
+      "eggs",
+      "breakfast staples",
+      "tacos",
+      "comfort entrees"
+     ],
+     "named": true
+    },
+    {
+     "id": "the-pizzeria",
+     "name": "The Pizzeria",
+     "kind": "pizza",
+     "dishes": [
+      "pizza"
+     ],
+     "named": true
+    },
+    {
+     "id": "the-grill",
+     "name": "The Grill",
+     "kind": "grill",
+     "dishes": [
+      "burgers",
+      "chicken sandwiches",
+      "fries",
+      "breakfast sandwiches"
+     ],
+     "named": true
+    },
+    {
+     "id": "harvest-kitchen",
+     "name": "Harvest Kitchen",
+     "kind": "hot-line",
+     "dishes": [
+      "soups",
+      "braised meats",
+      "rice",
+      "oatmeal"
+     ],
+     "named": true
+    },
+    {
+     "id": "seasonal-sides",
+     "name": "Seasonal Sides",
+     "kind": "hot-line",
+     "dishes": [
+      "roasted",
+      "steamed vegetable sides",
+      "bagels at breakfast"
+     ],
+     "named": true
+    },
+    {
+     "id": "field-greens-bar",
+     "name": "Field Greens Bar",
+     "kind": "salad",
+     "dishes": [
+      "build-your-own salad bar"
+     ],
+     "named": true
+    },
+    {
+     "id": "market-salads-fruit",
+     "name": "Market Salads & Fruit",
+     "kind": "salad",
+     "dishes": [
+      "composed salads",
+      "fruit",
+      "ceviche-style cold dishes"
+     ],
+     "named": true
+    },
+    {
+     "id": "the-sweet-stop",
+     "name": "The Sweet Stop",
+     "kind": "dessert",
+     "dishes": [
+      "desserts",
+      "cookies",
+      "cobblers",
+      "pastries"
+     ],
+     "named": true
+    },
+    {
+     "id": "bakery",
+     "name": "Bakery",
+     "kind": "bakery",
+     "dishes": [
+      "sliced breads"
+     ],
+     "named": true
+    },
+    {
+     "id": "ice-cream-frozen-yogurt-bar",
+     "name": "Ice Cream & Frozen Yogurt Bar",
+     "kind": "soft-serve",
+     "dishes": [
+      "soft serve",
+      "frozen yogurt",
+      "toppings"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 520,
+    "booths": false,
+    "communal": true,
+    "highTops": true,
+    "lounge": false,
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "breakfast",
+      "open": "07:00",
+      "close": "10:00"
+     },
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "14:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     },
+     {
+      "period": "late-night",
+      "open": "22:00",
+      "close": "24:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "brunch",
+      "open": "10:00",
+      "close": "14:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     },
+     {
+      "period": "late-night",
+      "open": "22:00",
+      "close": "24:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "All-you-care-to-eat: one meal-plan entry per meal period, paid by meal plan, EasyPay or meal ticket at the host stand (no cash or card).",
+   "look": {
+    "floor": "#3f5a86",
+    "wall": "#efe7d8",
+    "accent": "#a5522f",
+    "ceiling": "wood",
+    "windows": "tall"
+   },
+   "claims": [
+    {
+     "claim": "Located in the lower level of De Neve Commons",
+     "source": "https://dining.ucla.edu/de-neve-dining/",
+     "estimate": false
+    },
+    {
+     "claim": "Cuisine of North, Central and South America; salad bar and flexitarian bar",
+     "source": "https://dining.ucla.edu/de-neve-dining/",
+     "estimate": false
+    },
+    {
+     "claim": "One of four AYCE residential restaurants",
+     "source": "https://dining.ucla.edu/dining-locations/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours B 7-10, L 11-2, D 5-9, Extended Dinner 10 pm-12 am",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Station names (per meal) parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/de-neve-dining/",
+     "estimate": false
+    },
+    {
+     "claim": "Wikipedia: residential restaurant converted nightly to quick-service \"De Neve Late Night\"",
+     "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+     "estimate": false
+    },
+    {
+     "claim": "Late Night is now the \"Extended Dinner\" period on dining.ucla.edu",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": true
+    },
+    {
+     "claim": "Interior description from official photo MG_6911",
+     "source": "https://dining.ucla.edu/de-neve-dining/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor size 40 x 30 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "seating capacity",
+    "weekend brunch times",
+    "Saturday hours",
+    "exterior photo of De Neve Commons (Commons file UCLA De Neve 2016-03-14.jpg hit HTTP 429)"
+   ]
+  },
+  {
+   "id": "bruin-plate",
+   "name": "Bruin Plate",
+   "shortName": "Bruin Plate",
+   "style": "ayce",
+   "concept": "Health-focused, farm-to-table, sustainable residential restaurant: seasonal produce, whole grains, flatbreads, bowls, lean grilled proteins; healthy desserts.",
+   "buildingId": "way/422876661",
+   "buildingName": "Carnesale Commons",
+   "hostDormId": "sproul-hall",
+   "entry": "dorm",
+   "size": {
+    "w": 42,
+    "d": 30
+   },
+   "stations": [
+    {
+     "id": "soups",
+     "name": "Soups",
+     "kind": "hot-line",
+     "dishes": [
+      "soups"
+     ],
+     "named": true
+    },
+    {
+     "id": "freshly-bowled",
+     "name": "Freshly Bowled",
+     "kind": "hot-line",
+     "dishes": [
+      "grain",
+      "noodle bowls"
+     ],
+     "named": true
+    },
+    {
+     "id": "harvest",
+     "name": "Harvest",
+     "kind": "hot-line",
+     "dishes": [
+      "composed hot entrees",
+      "hashes"
+     ],
+     "named": true
+    },
+    {
+     "id": "farmstand",
+     "name": "Farmstand",
+     "kind": "hot-line",
+     "dishes": [
+      "grains",
+      "beans",
+      "roasted vegetable sides"
+     ],
+     "named": true
+    },
+    {
+     "id": "stone-fired",
+     "name": "Stone Fired",
+     "kind": "pizza",
+     "dishes": [
+      "flatbreads",
+      "pizza"
+     ],
+     "named": true
+    },
+    {
+     "id": "simply-grilled",
+     "name": "Simply Grilled",
+     "kind": "grill",
+     "dishes": [
+      "grilled proteins",
+      "stackers",
+      "baked potatoes"
+     ],
+     "named": true
+    },
+    {
+     "id": "fruit",
+     "name": "Fruit",
+     "kind": "salad",
+     "dishes": [
+      "cut fruit"
+     ],
+     "named": true
+    },
+    {
+     "id": "sweet-bites",
+     "name": "Sweet Bites",
+     "kind": "dessert",
+     "dishes": [
+      "breads",
+      "quickbreads",
+      "nut butters",
+      "healthy desserts"
+     ],
+     "named": true
+    },
+    {
+     "id": "beverage-special",
+     "name": "Beverage Special",
+     "kind": "beverage",
+     "dishes": [
+      "infused waters",
+      "spritzers"
+     ],
+     "named": true
+    },
+    {
+     "id": "greens-n-more",
+     "name": "Greens 'N More",
+     "kind": "salad",
+     "dishes": [
+      "salad bar greens",
+      "roasted vegetables"
+     ],
+     "named": true
+    },
+    {
+     "id": "frozen-yogurt",
+     "name": "Frozen Yogurt",
+     "kind": "soft-serve",
+     "dishes": [
+      "frozen yogurt bar"
+     ],
+     "named": true
+    },
+    {
+     "id": "cereal-oatmeal",
+     "name": "Cereal / Oatmeal",
+     "kind": "cereal",
+     "dishes": [
+      "oatmeal",
+      "polenta",
+      "cereal"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 750,
+    "booths": true,
+    "communal": true,
+    "highTops": true,
+    "lounge": false,
+    "seatsSourced": true
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "breakfast",
+      "open": "07:00",
+      "close": "09:00"
+     },
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "14:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "brunch",
+      "open": "10:00",
+      "close": "14:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "All-you-care-to-eat: one meal-plan entry per meal period, paid by meal plan, EasyPay or meal ticket at the host stand (no cash or card).",
+   "look": {
+    "floor": "#b99c76",
+    "wall": "#f2ede2",
+    "accent": "#5f8a3a",
+    "ceiling": "open",
+    "windows": "tall"
+   },
+   "claims": [
+    {
+     "claim": "Located in Carnesale Commons",
+     "source": "https://dining.ucla.edu/bruin-plate/",
+     "estimate": false
+    },
+    {
+     "claim": "Healthy, seasonal, sustainable concept",
+     "source": "https://dining.ucla.edu/bruin-plate/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor-to-ceiling windows with campus views",
+     "source": "https://dining.ucla.edu/bruin-plate/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours B 7-9, L 11-2, D 5-9, no extended dinner",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Carnesale Commons was opened as Sproul Presidio, renamed Oct 2013",
+     "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+     "estimate": false
+    },
+    {
+     "claim": "750-seat dining hall added by the in-fill project",
+     "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+     "estimate": false
+    },
+    {
+     "claim": "The 750-seat hall is Bruin Plate",
+     "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+     "estimate": true
+    },
+    {
+     "claim": "To-Go Lunch available here Mon-Fri 7-11 am for 1 lunch swipe",
+     "source": "https://dining.ucla.edu/to-go-lunches/",
+     "estimate": false
+    },
+    {
+     "claim": "Station names parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/bruin-plate/",
+     "estimate": false
+    },
+    {
+     "claim": "Glazed volume in Carnesale Commons photo houses the dining room",
+     "source": "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
+     "estimate": true
+    },
+    {
+     "claim": "Floor size 42 x 30 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "official seating capacity",
+    "patio",
+    "weekend brunch times",
+    "Saturday hours",
+    "official interior photo (only food photos on page)",
+    "Published stations not modelled as counters: Yogurt Bar",
+    "Yogurt Bar is published but folded into the Frozen Yogurt island here."
+   ]
+  },
+  {
+   "id": "epicuria-covel",
+   "name": "Epicuria at Covel",
+   "shortName": "Epicuria",
+   "style": "ayce",
+   "concept": "Mediterranean marketplace (Cyprus, France, Greece, Israel, Italy, Lebanon, Spain, Turkey...) with fresh local meats and seasonal vegetables; menus change seasonally.",
+   "buildingId": "way/422876537",
+   "buildingName": "Covel Commons",
+   "hostDormId": null,
+   "entry": "own",
+   "size": {
+    "w": 34,
+    "d": 26
+   },
+   "stations": [
+    {
+     "id": "capri",
+     "name": "Capri",
+     "kind": "pasta",
+     "dishes": [
+      "Italian-style pastas",
+      "entrees"
+     ],
+     "named": true
+    },
+    {
+     "id": "psistaris",
+     "name": "Psistaris",
+     "kind": "grill",
+     "dishes": [
+      "Greek grill: skewers",
+      "grilled meats",
+      "pitas"
+     ],
+     "named": true
+    },
+    {
+     "id": "alimenti",
+     "name": "Alimenti",
+     "kind": "hot-line",
+     "dishes": [
+      "hearty Mediterranean mains",
+      "sides"
+     ],
+     "named": true
+    },
+    {
+     "id": "mezze",
+     "name": "Mezze",
+     "kind": "salad",
+     "dishes": [
+      "cold",
+      "hot small plates",
+      "dips",
+      "salads"
+     ],
+     "named": true
+    },
+    {
+     "id": "capri-pizza",
+     "name": "Capri Pizza",
+     "kind": "pizza",
+     "dishes": [
+      "pizza"
+     ],
+     "named": true
+    },
+    {
+     "id": "dolce",
+     "name": "Dolce",
+     "kind": "dessert",
+     "dishes": [
+      "desserts"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 380,
+    "booths": true,
+    "communal": false,
+    "highTops": false,
+    "lounge": true,
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "brunch",
+      "open": "10:00",
+      "close": "14:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "All-you-care-to-eat: one meal-plan entry per meal period, paid by meal plan, EasyPay or meal ticket at the host stand (no cash or card).",
+   "look": {
+    "floor": "#cdc4b3",
+    "wall": "#f1ead9",
+    "accent": "#1f3b6b",
+    "ceiling": "acoustic",
+    "windows": "band"
+   },
+   "claims": [
+    {
+     "claim": "Located on the lower level of Covel Commons",
+     "source": "https://dining.ucla.edu/epicuria-at-covel/",
+     "estimate": false
+    },
+    {
+     "claim": "Mediterranean concept, seasonal menus",
+     "source": "https://dining.ucla.edu/epicuria-at-covel/",
+     "estimate": false
+    },
+    {
+     "claim": "Cozy seating, modern lighting, charging stations, Mediterranean colours/textiles",
+     "source": "https://dining.ucla.edu/epicuria-at-covel/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours L 11-3, D 5-9; no breakfast",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Formerly the Covel Commons Residential Restaurant",
+     "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+     "estimate": false
+    },
+    {
+     "claim": "Station names parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/epicuria-at-covel/",
+     "estimate": false
+    },
+    {
+     "claim": "Station kinds inferred from names",
+     "source": "https://dining.ucla.edu/epicuria-at-covel/",
+     "estimate": true
+    },
+    {
+     "claim": "Floor size 34 x 26 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "capacity",
+    "patio",
+    "weekend brunch times",
+    "Saturday hours",
+    "exterior photo (Commons UCLA Covel 2015-08-04.jpg hit HTTP 429)"
+   ]
+  },
+  {
+   "id": "feast-rieber",
+   "name": "FEAST at Rieber",
+   "shortName": "FEAST",
+   "style": "ayce",
+   "concept": "Pan-Asian fusion residential restaurant (China, Hawaii, India, Japan, Korea, Philippines, Thailand, Vietnam): wok dishes, curries, bao, sashimi, Korean BBQ.",
+   "buildingId": "way/422876628",
+   "buildingName": "Rieber Hall",
+   "hostDormId": "rieber-hall",
+   "entry": "dorm",
+   "size": {
+    "w": 32,
+    "d": 24
+   },
+   "stations": [
+    {
+     "id": "bruin-wok",
+     "name": "Bruin Wok",
+     "kind": "wok",
+     "dishes": [
+      "wok stir-fries",
+      "noodles",
+      "rice"
+     ],
+     "named": true
+    },
+    {
+     "id": "byo-poke-bowl",
+     "name": "BYO Poke Bowl",
+     "kind": "salad",
+     "dishes": [
+      "build-your-own poke bowls"
+     ],
+     "named": true
+    },
+    {
+     "id": "spice-kitchen",
+     "name": "Spice Kitchen",
+     "kind": "hot-line",
+     "dishes": [
+      "curries",
+      "spiced dishes"
+     ],
+     "named": true
+    },
+    {
+     "id": "stone-oven",
+     "name": "Stone Oven",
+     "kind": "pizza",
+     "dishes": [
+      "oven-baked items",
+      "flatbreads"
+     ],
+     "named": true
+    },
+    {
+     "id": "iron-grill",
+     "name": "Iron Grill",
+     "kind": "grill",
+     "dishes": [
+      "grilled meats"
+     ],
+     "named": true
+    },
+    {
+     "id": "sweets-station",
+     "name": "Sweets Station",
+     "kind": "dessert",
+     "dishes": [
+      "desserts"
+     ],
+     "named": true
+    },
+    {
+     "id": "hot-food-bar",
+     "name": "Hot Food Bar",
+     "kind": "hot-line",
+     "dishes": [
+      "self-serve hot dishes"
+     ],
+     "named": true
+    },
+    {
+     "id": "feast-salad-bar",
+     "name": "Feast Salad Bar",
+     "kind": "salad",
+     "dishes": [
+      "salad bar"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 350,
+    "booths": true,
+    "communal": true,
+    "highTops": false,
+    "lounge": false,
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "14:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "brunch",
+      "open": "10:00",
+      "close": "14:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "All-you-care-to-eat: one meal-plan entry per meal period, paid by meal plan, EasyPay or meal ticket at the host stand (no cash or card).",
+   "look": {
+    "floor": "#6b4f3a",
+    "wall": "#ece4d6",
+    "accent": "#b03a2e",
+    "ceiling": "open",
+    "windows": "tall"
+   },
+   "claims": [
+    {
+     "claim": "Pan-Asian concept, one of few US dining halls dedicated entirely to Pan-Asian cuisine",
+     "source": "https://dining.ucla.edu/spice-kitchen/",
+     "estimate": false
+    },
+    {
+     "claim": "Address Rieber Hall, 310 De Neve Drive",
+     "source": "https://dining.ucla.edu/spice-kitchen/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours L 11-2, D 5-9; no breakfast",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Adjacent to the ground floor of Rieber Hall",
+     "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+     "estimate": false
+    },
+    {
+     "claim": "Nav label \"Feast at Rieber\" links to /spice-kitchen/",
+     "source": "https://dining.ucla.edu/",
+     "estimate": false
+    },
+    {
+     "claim": "Station names parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/spice-kitchen/",
+     "estimate": false
+    },
+    {
+     "claim": "Station kinds inferred from names",
+     "source": "https://dining.ucla.edu/spice-kitchen/",
+     "estimate": true
+    },
+    {
+     "claim": "Interior description from official photo 3020.jpg",
+     "source": "https://dining.ucla.edu/spice-kitchen/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor size 32 x 24 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "seating capacity",
+    "patio",
+    "weekend brunch times",
+    "Saturday hours",
+    "exterior photo",
+    "Published stations not modelled as counters: Toppings",
+    "Toppings (bowl toppings) is published; it shares the poke island here."
+   ]
+  },
+  {
+   "id": "bruin-cafe",
+   "name": "Bruin Café",
+   "shortName": "Bruin Café",
+   "style": "quick-service",
+   "concept": "Fast-casual cafe: made-to-order sandwiches, salads, wraps, soups, specialty coffee/tea, smoothies and acai bowls; weekly rotating global dinner specials.",
+   "buildingId": "way/422876661",
+   "buildingName": "Sproul Hall",
+   "hostDormId": "sproul-hall",
+   "entry": "dorm",
+   "size": {
+    "w": 16,
+    "d": 12
+   },
+   "stations": [
+    {
+     "id": "toasted-sandwiches",
+     "name": "Toasted Sandwiches",
+     "kind": "deli",
+     "dishes": [
+      "pressed",
+      "toasted sandwiches"
+     ],
+     "named": true
+    },
+    {
+     "id": "entree-salads",
+     "name": "Entree Salads",
+     "kind": "salad",
+     "dishes": [
+      "composed salads"
+     ],
+     "named": true
+    },
+    {
+     "id": "grab-go-sandwiches",
+     "name": "Grab & Go Sandwiches",
+     "kind": "grab-go",
+     "dishes": [
+      "pre-packed sandwiches"
+     ],
+     "named": true
+    },
+    {
+     "id": "acai-bowls-fresh-fruit-smoothies",
+     "name": "Acai Bowls & Fresh Fruit Smoothies",
+     "kind": "smoothie",
+     "dishes": [
+      "acai bowls",
+      "smoothies"
+     ],
+     "named": true
+    },
+    {
+     "id": "fair-trade-coffee-tea",
+     "name": "Fair Trade Coffee & Tea",
+     "kind": "coffee",
+     "dishes": [
+      "coffee",
+      "tea"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 60,
+    "booths": false,
+    "communal": false,
+    "highTops": true,
+    "lounge": false,
+    "patio": {
+     "side": "S",
+     "view": "Sproul plaza trees and the walk toward Drake Stadium (direction estimated)"
+    },
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "breakfast",
+      "open": "07:00",
+      "close": "10:00"
+     },
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "16:00",
+      "close": "21:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "16:00",
+      "close": "21:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "Quick-service: order at the counter (meal swipe, EasyPay or card), or order ahead in the app and pick up at the shelf.",
+   "look": {
+    "floor": "#8a7660",
+    "wall": "#efe6d6",
+    "accent": "#2774ae",
+    "ceiling": "acoustic",
+    "windows": "band"
+   },
+   "claims": [
+    {
+     "claim": "Located at Sproul Hall; indoor dining space and outdoor patio",
+     "source": "https://dining.ucla.edu/bruin-cafe/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours B 7-10, L 11-3, D 4-9",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Sunday dinner 4-9 pm (post-holiday Sunday panel)",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "To-Go Lunch pickup point",
+     "source": "https://dining.ucla.edu/to-go-lunches/",
+     "estimate": false
+    },
+    {
+     "claim": "Category names parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/bruin-cafe/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor size 16 x 12 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "capacity",
+    "Saturday hours",
+    "Sunday brunch",
+    "interior photo",
+    "Published stations not modelled as counters: Breakfast Specials, Daily Specials, Entree Soups, Grab & Go Salads, Pastries, Parfaits / Fruit Cups, Sides"
+   ]
+  },
+  {
+   "id": "rendezvous",
+   "name": "Rendezvous",
+   "shortName": "Rendezvous",
+   "style": "quick-service",
+   "concept": "Two-sided counter: Rendezvous East = Asian/American fusion (ramen, sushi bowls, curry, boba/milk tea); Rendezvous West = Latin (tacos, burritos, enchiladas, nachos).",
+   "buildingId": "way/422876629",
+   "buildingName": "Rieber Terrace",
+   "hostDormId": "rieber-terrace",
+   "entry": "dorm",
+   "size": {
+    "w": 18,
+    "d": 12
+   },
+   "stations": [
+    {
+     "id": "latin-build-your-own",
+     "name": "Latin Build Your Own",
+     "kind": "deli",
+     "dishes": [
+      "build-your-own tacos",
+      "burritos",
+      "bowls"
+     ],
+     "named": true
+    },
+    {
+     "id": "salsa-bar",
+     "name": "Salsa Bar",
+     "kind": "salad",
+     "dishes": [
+      "salsas"
+     ],
+     "named": true
+    },
+    {
+     "id": "asian-daily-special",
+     "name": "Asian Daily Special",
+     "kind": "wok",
+     "dishes": [
+      "Asian special"
+     ],
+     "named": true
+    },
+    {
+     "id": "boba-drinks",
+     "name": "Boba Drinks",
+     "kind": "coffee",
+     "dishes": [
+      "boba",
+      "milk tea"
+     ],
+     "named": true
+    },
+    {
+     "id": "drinks",
+     "name": "Drinks",
+     "kind": "grab-go",
+     "dishes": [
+      "drinks"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 50,
+    "booths": false,
+    "communal": false,
+    "highTops": true,
+    "lounge": false,
+    "patio": {
+     "side": "S",
+     "view": "tree-shaded terrace with benches (dossier); direction estimated"
+    },
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "Quick-service: order at the counter (meal swipe, EasyPay or card), or order ahead in the app and pick up at the shelf.",
+   "look": {
+    "floor": "#9a6b4c",
+    "wall": "#f0e3cf",
+    "accent": "#c0392b",
+    "ceiling": "acoustic",
+    "windows": "band"
+   },
+   "claims": [
+    {
+     "claim": "Located at Rieber Terrace",
+     "source": "https://dining.ucla.edu/rendezvous/",
+     "estimate": false
+    },
+    {
+     "claim": "East = Asian fusion, West = Latin",
+     "source": "https://dining.ucla.edu/rendezvous/",
+     "estimate": false
+    },
+    {
+     "claim": "Small indoor seating, outdoor patio, tree-shaded benches nearby",
+     "source": "https://dining.ucla.edu/rendezvous/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours L 11-3, D 5-9",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Sunday dinner 5-9 pm (post-holiday Sunday panel)",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Category names parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/rendezvous/",
+     "estimate": false
+    },
+    {
+     "claim": "Exterior description from official photo",
+     "source": "https://dining.ucla.edu/rendezvous/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor size 18 x 12 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "capacity",
+    "breakfast (none published)",
+    "Saturday hours",
+    "Published stations not modelled as counters: Latin Daily Special, Latin Toppings Bar, Base, Entrée, Asian Topping, Asian Sauce, Condiments",
+    "Rendezvous West (Latin) and East (Asian) are one two-sided counter here."
+   ]
+  },
+  {
+   "id": "the-study",
+   "name": "The Study at Hedrick",
+   "shortName": "The Study",
+   "style": "quick-service",
+   "concept": "European-style artisanal bakery cafe with Northern European influence combined with a study space: crepes, waffles, tartines, skillets, craft-your-own sandwiches/pizzas, pastries, kombucha on tap, pressed juices.",
+   "buildingId": "way/422876571",
+   "buildingName": "Hedrick Hall",
+   "hostDormId": "hedrick-hall",
+   "entry": "dorm",
+   "size": {
+    "w": 22,
+    "d": 16
+   },
+   "stations": [
+    {
+     "id": "tartines",
+     "name": "Tartines",
+     "kind": "deli",
+     "dishes": [
+      "open-faced toasts"
+     ],
+     "named": true
+    },
+    {
+     "id": "crepes",
+     "name": "Crêpes",
+     "kind": "breakfast",
+     "dishes": [
+      "sweet",
+      "savory crepes"
+     ],
+     "named": true
+    },
+    {
+     "id": "espresso-nitro",
+     "name": "Espresso / Nitro",
+     "kind": "coffee",
+     "dishes": [
+      "espresso",
+      "nitro coffee"
+     ],
+     "named": true
+    },
+    {
+     "id": "cakes-tarts",
+     "name": "Cakes & Tarts",
+     "kind": "bakery",
+     "dishes": [
+      "cakes",
+      "tarts"
+     ],
+     "named": true
+    },
+    {
+     "id": "kombucha-on-tap",
+     "name": "Kombucha on Tap",
+     "kind": "coffee",
+     "dishes": [
+      "kombucha"
+     ],
+     "named": true
+    },
+    {
+     "id": "market-sandwiches",
+     "name": "Market Sandwiches",
+     "kind": "grab-go",
+     "dishes": [
+      "grab-and-go sandwiches"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 110,
+    "booths": true,
+    "communal": true,
+    "highTops": true,
+    "lounge": true,
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "breakfast",
+      "open": "07:00",
+      "close": "10:00"
+     },
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     },
+     {
+      "period": "late-night",
+      "open": "21:00",
+      "close": "24:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     },
+     {
+      "period": "late-night",
+      "open": "21:00",
+      "close": "24:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "Quick-service: order at the counter (meal swipe, EasyPay or card), or order ahead in the app and pick up at the shelf.",
+   "look": {
+    "floor": "#7a6650",
+    "wall": "#4a4d52",
+    "accent": "#c9a227",
+    "ceiling": "wood",
+    "windows": "band"
+   },
+   "claims": [
+    {
+     "claim": "Located in Hedrick Hall",
+     "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+     "estimate": false
+    },
+    {
+     "claim": "Northern-European bakery cafe + study space, carrels, reading rooms, fireplace, lounge seating",
+     "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours B 7-10, L 11-3, D 5-9, Extended 9 pm-12 am",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Adjacent to ground floor of Hedrick Hall, connected to a 24-hour study lounge",
+     "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+     "estimate": false
+    },
+    {
+     "claim": "To-Go Lunch pickup point",
+     "source": "https://dining.ucla.edu/to-go-lunches/",
+     "estimate": false
+    },
+    {
+     "claim": "Category names parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+     "estimate": false
+    },
+    {
+     "claim": "Interior description from official and Commons photos",
+     "source": "https://dining.ucla.edu/the-study-at-hedrick/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor size 22 x 16 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "street address (page has no address block)",
+    "capacity",
+    "weekend hours",
+    "\"Hedrick food hall\" - no such venue exists on dining.ucla.edu",
+    "Published stations not modelled as counters: Daily Specials, Craft-Your-Own Breakfast Skillet, Waffles, Bagel & Croissant Bar, Coffee & Tea, Pastries & Verrines, Handcraft Beverages, Build and Go Breakfast Yogurt, Build and Go Frozen Yogurt, Craft-Your-Own, Fries, Plates, Soup Salad Combo, Market Entrées, Market Salads, Market Beverages, Sides"
+   ]
+  },
+  {
+   "id": "the-drey",
+   "name": "The Drey",
+   "shortName": "The Drey",
+   "style": "quick-service",
+   "concept": "Globally-inspired grab-and-go: bento boxes, noodle bowls, sushi, sandwiches, salads, hot entrees, coffee/tea and agua frescas. \"Drey\" = a squirrel's nest.",
+   "buildingId": "way/964842615",
+   "buildingName": "Olympic Hall",
+   "hostDormId": "olympic-hall",
+   "entry": "dorm",
+   "size": {
+    "w": 18,
+    "d": 13
+   },
+   "stations": [
+    {
+     "id": "sandwiches",
+     "name": "Sandwiches",
+     "kind": "deli",
+     "dishes": [
+      "sandwiches"
+     ],
+     "named": true
+    },
+    {
+     "id": "bento-boxes",
+     "name": "Bento Boxes",
+     "kind": "grab-go",
+     "dishes": [
+      "bento boxes"
+     ],
+     "named": true
+    },
+    {
+     "id": "noodle-bowls",
+     "name": "Noodle Bowls",
+     "kind": "wok",
+     "dishes": [
+      "noodle bowls"
+     ],
+     "named": true
+    },
+    {
+     "id": "sushi-at-drey",
+     "name": "Sushi at Drey",
+     "kind": "deli",
+     "dishes": [
+      "sushi"
+     ],
+     "named": true
+    },
+    {
+     "id": "beverages",
+     "name": "Beverages",
+     "kind": "coffee",
+     "dishes": [
+      "coffee",
+      "tea",
+      "agua frescas"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 60,
+    "booths": false,
+    "communal": true,
+    "highTops": true,
+    "lounge": true,
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "breakfast",
+      "open": "07:00",
+      "close": "11:00"
+     },
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "Quick-service: order at the counter (meal swipe, EasyPay or card), or order ahead in the app and pick up at the shelf.",
+   "look": {
+    "floor": "#a88b6a",
+    "wall": "#ede7dc",
+    "accent": "#3f6f5a",
+    "ceiling": "wood",
+    "windows": "tall"
+   },
+   "claims": [
+    {
+     "claim": "Located in Olympic Hall, 267 De Neve Drive",
+     "source": "https://dining.ucla.edu/the-drey/",
+     "estimate": false
+    },
+    {
+     "claim": "Grab-and-go global concept",
+     "source": "https://dining.ucla.edu/the-drey/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours B 7-11, L 11-3, no dinner",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Opened 2021 with Olympic/Centennial; name means squirrel nest; fireplace study floors",
+     "source": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+     "estimate": false
+    },
+    {
+     "claim": "Category names parsed from venue page HTML",
+     "source": "https://dining.ucla.edu/the-drey/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor size 18 x 13 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "capacity",
+    "weekend hours",
+    "dinner service (page text says lunch and dinner, but hours table shows none)",
+    "Published stations not modelled as counters: Breakfast at Drey, Lunch Bowls, Dinner Bowls, Hot Entrées, Salads, Cakes & Tarts, Market Entrées, Sides, Cereals"
+   ]
+  },
+  {
+   "id": "cafe-1919",
+   "name": "Café 1919",
+   "shortName": "Café 1919",
+   "style": "quick-service",
+   "concept": "Italian-inspired cafe: hot panini, individual pizzas (pizzette), salads, soft pretzels and artisanal gelato.",
+   "buildingId": "way/422876540",
+   "buildingName": "Delta Terrace",
+   "hostDormId": "sunset-village-delta-terrace",
+   "entry": "dorm",
+   "size": {
+    "w": 15,
+    "d": 11
+   },
+   "stations": [
+    {
+     "id": "insalate",
+     "name": "Insalate",
+     "kind": "salad",
+     "dishes": [
+      "salads"
+     ],
+     "named": true
+    },
+    {
+     "id": "panini",
+     "name": "Panini",
+     "kind": "deli",
+     "dishes": [
+      "pressed sandwiches"
+     ],
+     "named": true
+    },
+    {
+     "id": "pizzette",
+     "name": "Pizzette",
+     "kind": "pizza",
+     "dishes": [
+      "small pizzas"
+     ],
+     "named": true
+    },
+    {
+     "id": "dolci",
+     "name": "Dolci",
+     "kind": "bakery",
+     "dishes": [
+      "desserts"
+     ],
+     "named": true
+    },
+    {
+     "id": "gelato",
+     "name": "Gelato",
+     "kind": "dessert",
+     "dishes": [
+      "gelato"
+     ],
+     "named": true
+    }
+   ],
+   "seating": {
+    "seats": 70,
+    "booths": false,
+    "communal": false,
+    "highTops": true,
+    "lounge": false,
+    "patio": {
+     "side": "S",
+     "view": "Sunset Village courtyard with bistro tables (dossier photo)"
+    },
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "lunch",
+      "open": "11:00",
+      "close": "15:00"
+     },
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "Quick-service: order at the counter (meal swipe, EasyPay or card), or order ahead in the app and pick up at the shelf.",
+   "look": {
+    "floor": "#b98b62",
+    "wall": "#efe2c8",
+    "accent": "#6b4a30",
+    "ceiling": "wood",
+    "windows": "band"
+   },
+   "claims": [
+    {
+     "claim": "Located in Delta Terrace, Italian-inspired menu",
+     "source": "https://dining.ucla.edu/cafe-1919/",
+     "estimate": false
+    },
+    {
+     "claim": "Payment methods incl. credit card, no cash",
+     "source": "https://dining.ucla.edu/cafe-1919/",
+     "estimate": false
+    },
+    {
+     "claim": "Weekday hours L 11-3, D 5-9; no breakfast",
+     "source": "https://dining.ucla.edu/hours/",
+     "estimate": false
+    },
+    {
+     "claim": "Patio description from official photo",
+     "source": "https://dining.ucla.edu/cafe-1919/",
+     "estimate": false
+    },
+    {
+     "claim": "Floor size 15 x 11 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "capacity",
+    "weekend hours",
+    "interior photo",
+    "Published stations not modelled as counters: Daily Specials, Soft Baked Pretzel, Toppings, Sides"
+   ]
+  },
+  {
+   "id": "bruin-bowl",
+   "name": "Bruin Bowl",
+   "shortName": "Bruin Bowl",
+   "style": "quick-service",
+   "concept": "New (2026) build-your-own/composed bowl concept: base (grains, greens, flat rice noodles) + toppings + house sauces; menu rotates weekly across global cuisines; steampunk-inspired decor.",
+   "buildingId": null,
+   "buildingName": "location not published",
+   "hostDormId": null,
+   "entry": "none",
+   "size": {
+    "w": 14,
+    "d": 10
+   },
+   "stations": [],
+   "seating": {
+    "seats": 0,
+    "booths": false,
+    "communal": false,
+    "highTops": false,
+    "lounge": false,
+    "seatsSourced": false
+   },
+   "hours": {
+    "weekday": [
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "weekend": [
+     {
+      "period": "dinner",
+      "open": "17:00",
+      "close": "21:00"
+     }
+    ],
+    "sourced": true,
+    "note": "Weekday hours: dining.ucla.edu/hours (Mon-Tue 2026-11-30/12-01). Weekend hours are ESTIMATES (not published on the fetch date)."
+   },
+   "swipe": "Quick-service: order at the counter (meal swipe, EasyPay or card), or order ahead in the app and pick up at the shelf.",
+   "look": {
+    "floor": "#7a6650",
+    "wall": "#efe6d6",
+    "accent": "#8a5a33",
+    "ceiling": "acoustic",
+    "windows": "few"
+   },
+   "claims": [
+    {
+     "claim": "Bruin Bowl is a boutique/quick-service location",
+     "source": "https://dining.ucla.edu/dining-locations/",
+     "estimate": false
+    },
+    {
+     "claim": "Open Sunday-Thursday nights 5-9 pm",
+     "source": "https://dining.ucla.edu/dining-locations/",
+     "estimate": false
+    },
+    {
+     "claim": "Bowls, weekly rotating global menu, steampunk decor",
+     "source": "https://dining.ucla.edu/bruin-bowl/",
+     "estimate": false
+    },
+    {
+     "claim": "Managed by the De Neve management team (\"De Neve, Bruin Bowl & Geffen Academy\")",
+     "source": "https://dining.ucla.edu/about-us/dining-management-team/",
+     "estimate": false
+    },
+    {
+     "claim": "Likely located in/near De Neve Commons",
+     "source": "https://dining.ucla.edu/about-us/dining-management-team/",
+     "estimate": true
+    },
+    {
+     "claim": "Floor size 14 x 10 m, seating style, patio side and palette of the procedural interior",
+     "source": "tools/src/dining-curated.ts",
+     "estimate": true
+    }
+   ],
+   "notFound": [
+    "building/location (not published on dining.ucla.edu; nav has no address block)",
+    "stations",
+    "actual operating status this week"
+   ]
+  }
+ ]
+}

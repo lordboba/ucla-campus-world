@@ -145,3 +145,15 @@ export function validateDiningLayout(l: DiningLayout): string[] {
   if (!l.stations.length) errs.push('no stations');
   return errs;
 }
+
+/** Drop seats (and their chairs) that no walkable spot can reach; deterministic post-pass of the generator. */
+export function pruneUnreachableSeats(l: DiningLayout): number {
+  const g = new WalkGrid(l);
+  const mask = g.flood(l.spawn.x, l.spawn.z);
+  const bad = new Set(l.seats.filter((s) => !g.near(mask, s.x, s.z, 1.5)));
+  if (!bad.size) return 0;
+  l.seats = l.seats.filter((s) => !bad.has(s));
+  const at = new Set([...bad].map((s) => `${s.x},${s.z}`));
+  l.items = l.items.filter((i) => !((i.kind === 'chair' || i.kind === 'stool') && at.has(`${i.x},${i.z}`)));
+  return bad.size;
+}
