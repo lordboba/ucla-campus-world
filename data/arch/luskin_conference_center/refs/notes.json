@@ -1,0 +1,67 @@
+{
+  "building": "UCLA Meyer and Renee Luskin Conference Center",
+  "slug": "luskin_conference_center",
+  "osm": "way/407528998",
+  "sources": [
+    {"url": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens", "title": "UCLA Newsroom: UCLA Meyer and Renee Luskin Conference Center opens (Oct 2016)"},
+    {"url": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability", "title": "UCLA Newsroom: New UCLA Luskin conference center shines as a showplace for sustainability (Feb 2017)"},
+    {"url": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-sustainability", "title": "UCLA Magazine: Beauty and the Bellwether (Jan 2017)"},
+    {"url": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-symposium", "title": "UCLA Magazine: A Conference Center Could Be Coming Soon (Apr 2012)"},
+    {"url": "https://api.openstreetmap.org/api/0.6/way/407528998/full", "title": "OSM way 407528998 (building=yes, name only; no height/levels tags on the way itself, no building:part)"},
+    {"url": "https://api.openstreetmap.org/api/0.6/map?bbox=-118.4470,34.0685,-118.4450,34.0700", "title": "OSM map extract around the building (entrances, parking entrances, Plateia node, covered footways, driveways)"},
+    {"url": "https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=%22Luskin%20Conference%20Center%22", "title": "Wikipedia search: only mentions in the UCLA and University of California articles (254-room hotel); no article"}
+  ],
+  "refusals": [
+    "Wikimedia Commons: no photos of the building (text search and 150 m geosearch found only pre-2016 files).",
+    "Wikidata: no item found for the building.",
+    "Wikipedia: no article for the building, for Goody Clancy or for Hornberger + Worstell (empty extracts).",
+    "Official site luskinconferencecenter.ucla.edu not in the allowed host list (not tried)."
+  ],
+  "facts": [
+    {"claim": "Open since August 2016; ribbon-cutting / grand opening the week of October 7, 2016.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens"},
+    {"claim": "Seven-story, 295,000-square-foot building.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens"},
+    {"claim": "25,000 sq ft of conference space, 254 guest rooms, a restaurant and underground parking for 125 vehicles; events held in the 'grand ballroom'.", "sourceUrl": "https://newsroom.ucla.edu/stories/ucla-meyer-and-renee-luskin-conference-center-opens"},
+    {"claim": "The brick that dominates the exterior walls is locally manufactured and visually connects the centre to Royce Hall and Powell Library.", "sourceUrl": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability"},
+    {"claim": "Windows dominate the lobby and meeting rooms; lobby windows use insulated glass; ~92% recycled content in the structural steel frame.", "sourceUrl": "https://newsroom.ucla.edu/stories/a-showcase-for-sustainability"},
+    {"claim": "Plateia restaurant is in the centre (California wine on tap).", "sourceUrl": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-sustainability"},
+    {"claim": "Designed for LEED Gold or better; campus architect Jeffrey Averill. (LEED Platinum per the June 2017 update, reported by the sibling interior dossier.)", "sourceUrl": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-sustainability"},
+    {"claim": "2012 plan: seven-story centre on the Parking Structure 6 site at the north end of Westwood Plaza, near Ackerman Union and Pauley Pavilion; concept sketch credited to Hornberger + Worstell.", "sourceUrl": "https://newsroom.ucla.edu/magazine/meyer-renee-luskin-conference-center-symposium"},
+    {"claim": "OSM: main entrance node 8931755835 at Blender XY (-143.3, -187.3); underground parking entrances at (-129.4, -147.7), (-129.1, -226.1) and (-171.7, -233.8); Plateia restaurant node at (-142.0, -156.1); covered footways along x = -131 at the east ends of both arms.", "sourceUrl": "https://api.openstreetmap.org/api/0.6/map?bbox=-118.4470,34.0685,-118.4450,34.0700"}
+  ],
+  "unverified": [
+    "Architect of record (reportedly Goody Clancy; the only credit found is Hornberger + Worstell for the 2012 sketch).",
+    "Height: no published height. Model: ~27.2 m to the parapet from 7 storeys (5.4 m ground floor, ~5.0 m level 2, five 3.1 m hotel floors). OSM 10 m / 3 levels contradicts the published seven storeys.",
+    "Plan: the split into a 7-storey hotel U (north, west, south wings) round a 2-storey podium with a courtyard roof terrace is inferred from the footprint, the floor area (295,000 sq ft incl. garage) and the 2012 'courtyard' sketch; it is not documented.",
+    "Ballroom position, restaurant terrace, penthouses, arcade depth, window counts."
+  ],
+  "dimensions": {
+    "footprint_bbox_m": [74.1, 86.9],
+    "east_forecourt_recess_m": [22.0, 36.0],
+    "storeys": 7,
+    "model_parapet_m": 27.2,
+    "model_podium_parapet_m": 11.6,
+    "model_floor_levels_m": [0, 5.4, 10.45, 13.55, 16.65, 19.75, 22.85],
+    "hotel_wing_depth_m": 17.5,
+    "gate_wall_height_m": 2.6
+  },
+  "materials": {
+    "brick": "salmon red, approx sRGB #b5604f (modular, running bond)",
+    "cast_stone": "buff, approx sRGB #d9c7a6; ashlar courses ~0.6 m with three-course red brick bands on the forecourt walls and entry facade; floor bands, window surrounds and corner pilasters on the brick hotel floors",
+    "glazing": "large dark-framed (bronze/black) windows, reflective insulated glass",
+    "canopy": "flat thin dark-grey steel canopies over the entry and the ground-floor arcade",
+    "gate": "black steel gate with vertical bars between ashlar walls"
+  },
+  "definingFeatures": [
+    "Gated east forecourt off the Westwood Plaza drive: ashlar walls with red brick bands carrying the incised name (not modelled), concrete walk with red-brick borders, drought-tolerant planting",
+    "Two-storey cast-stone base with tall windows; flat steel canopy over the vestibule",
+    "Brick hotel floors above with cast-stone floor bands and window surrounds, stone corner pilasters",
+    "Ground-floor arcade under a flat metal canopy (UCLA Magazine photo)"
+  ],
+  "photoRefs": [
+    {"file": "data/raw/arch/luskin_conference_center/luskin_ready.jpg", "licence": "UCLA Newsroom photo, all rights reserved; study only", "author": "UCLA Newsroom (opening story)", "whatItShows": "East entry: gate, ashlar walls with brick bands and the incised name, concrete walk with brick borders, entry canopy, tall windows in an ashlar facade"},
+    {"file": "data/raw/arch/luskin_conference_center/ribbon.jpg", "licence": "UCLA Newsroom photo; study only", "author": "Reed Hutchinson/UCLA", "whatItShows": "Night view of the same gate and name wall"},
+    {"file": "data/raw/arch/luskin_conference_center/mag_ext.jpg", "licence": "UCLA Magazine photo; study only", "author": "Jamie Kripke (UCLA Magazine)", "whatItShows": "Brick hotel facade with cast-stone floor bands, window surrounds and corner pilaster; metal canopy over a ground arcade with stone piers"},
+    {"file": "data/raw/arch/luskin_conference_center/greenery.jpg", "licence": "UCLA Newsroom photo; study only", "author": "Jamie Kripke/UCLA", "whatItShows": "Same facade as mag_ext, wider crop"},
+    {"file": "data/raw/arch/luskin_conference_center/sketch2012.jpg", "licence": "UCLA Magazine image; study only", "author": "Hornberger + Worstell (2012 concept sketch)", "whatItShows": "Concept: long 4-5 storey block with a long flat canopy over a drop-off, lower block to the right (pre-design, not as built)"}
+  ]
+}
