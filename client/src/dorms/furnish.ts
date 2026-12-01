@@ -30,11 +30,15 @@ interface PlaceOpts {
   overlay?: boolean;
   /** Non-solid floor clutter: may not overlap solid furniture or door keep-outs (but blocks nothing). */
   clear?: boolean;
+  /** Placed on top of another item (not hung on the wall). */
+  onTop?: boolean;
 }
 
 export class Placer {
   readonly items: DormFurniture[] = [];
   private boxes: { r: DormRect; h: number }[] = [];
+  /** Wall-mounted decor already hung (footprint strip + height range): later pieces keep off it. */
+  private hung: { r: DormRect; y0: number; y1: number }[] = [];
   private keepouts: DormRect[];
   private inner: DormRect;
   /** Wall strips beside door openings (wall-mounted decor keeps off them). */
@@ -57,6 +61,7 @@ export class Placer {
   pop(): void {
     const it = this.items.pop();
     if (it && FURNITURE[it.kind].solid) this.boxes.pop();
+    else if (it && (it.y ?? 0) > 0 && this.hung.length && this.hung[this.hung.length - 1].y0 === it.y) this.hung.pop();
   }
   wallLength(side: Side): number { const r = this.room.rect; return side === 'N' || side === 'S' ? r.x1 - r.x0 : r.z1 - r.z0; }
 
@@ -71,6 +76,7 @@ export class Placer {
       // wall-mounted: never across a door opening, never over a window it would cover
       for (const b of this.bands) if (rectsOverlap(rect, b)) return b;
       for (const wb of this.windowBands) if (y < wb.y1 && y + h > wb.y0 && rectsOverlap(rect, wb.r)) return wb.r;
+      for (const it of this.hung) if (y < it.y1 + 0.04 && y + h > it.y0 - 0.04) { const g = grow(it.r); if (rectsOverlap(rect, g)) return g; }
       if (o.overlay) return null;
       for (const b of this.boxes) if (b.h >= 1.1) { const g = grow(b.r); if (rectsOverlap(rect, g)) return g; }
       return null;
@@ -91,6 +97,7 @@ export class Placer {
     if (y) item.y = y;
     this.items.push(item);
     if (spec.solid) this.boxes.push({ r: furnitureRect(item), h: (y ?? 0) + h });
+    else if ((y ?? 0) > 0 && !o.onTop) this.hung.push({ r: furnitureRect(item), y0: y ?? 0, y1: (y ?? 0) + h });
     return item;
   }
 
@@ -159,7 +166,7 @@ export class Placer {
     const hw = (q ? d : w) / 2, hd = (q ? w : d) / 2;
     const i = this.inner;
     if (x - hw < i.x0 || x + hw > i.x1 || z - hd < i.z0 || z + hd > i.z1) return null;
-    return this.commit(kind, x, z, base.rot, w, d, h, { ...o, y });
+    return this.commit(kind, x, z, base.rot, w, d, h, { ...o, y, onTop: true });
   }
 
   /** A chair pulled up to the front of a desk-like item. */
@@ -551,13 +558,6 @@ function furnishRoom(p: Placer, room: DormRoom, doors: DormDoor[], main: DormDoo
     case 'gallery': {
       const horiz = W >= D;
       const along = (d: DormDoor): number => (horiz ? d.x : d.z);
-      // a dry-erase board with doodles and blank coloured name tags beside every resident's front door
-      for (const d of doors) {
-        const b = ctx.roomById(d.a === room.id ? d.b : d.a);
-        if (!b || !b.unitId || b.kind === 'bath') continue;
-        const side = doorSide(room, d), t = along(d), off = d.width / 2 + 0.36;
-        p.wall(side, 'door-deco', { at: t + off, reach: 0.3 }) ?? p.wall(side, 'door-deco', { at: t - off, reach: 0.3 });
-      }
       const len = horiz ? W : D, a0 = horiz ? r.x0 : r.z0;
       const longSides: Side[] = horiz ? ['N', 'S'] : ['W', 'E'];
       // the walkway's open side is a railing: lights and boards only on the building wall
@@ -566,6 +566,13 @@ function furnishRoom(p: Placer, room: DormRoom, doors: DormDoor[], main: DormDoo
       for (const text of ctx.banners) {
         const b = p.wall(wallSides[0], 'banner', { at: a0 + len * 0.5, reach: len * 0.45 }) ?? p.walls(wallSides, 'banner', { from: 'center' });
         if (b) ctx.sign(b, text, 'llc');
+      }
+      // a dry-erase board with doodles and blank coloured name tags beside every resident's front door
+      for (const d of doors) {
+        const b = ctx.roomById(d.a === room.id ? d.b : d.a);
+        if (!b || !b.unitId || b.kind === 'bath') continue;
+        const side = doorSide(room, d), t = along(d), off = d.width / 2 + 0.36;
+        p.wall(side, 'door-deco', { at: t + off, reach: 0.3 }) ?? p.wall(side, 'door-deco', { at: t - off, reach: 0.3 });
       }
       if (room.kind === 'corridor') for (let t = 7, k = 0; t < len - 2; t += 13, k++) p.wall(wallSides[k % wallSides.length], 'notice-board', { at: a0 + t, reach: 3 });
       if (len >= 3) for (let t = 2.5, k = 0; t < len - 1; t += 5.5, k++) p.wall(wallSides[k % wallSides.length], 'sconce', { at: a0 + t, reach: 1.5 });

@@ -3,6 +3,7 @@ import type { Dorm } from '../../../shared/types.ts';
 import {
   DORM_MAX_WIDTH, DORM_MIN_WIDTH, FIXTURE_DORMS, FURNITURE, countDesks, countKind, footprintHintFromRing, furnitureRect,
   generateDormBuilding, isSolid, listEnterableRooms, venueSpots, reachableRooms, roomKey, roomWindows, sleepsOf, validateLayout, windowZone,
+  doorBands, doorsOfRoom,
 } from '../../src/dorms/index.ts';
 import type { DormLayout } from '../../src/dorms/index.ts';
 import { checkStyleRules } from './rules.ts';
@@ -205,6 +206,25 @@ describe('dorm generator — fixture of 5 housing types', () => {
       expect(sleeps).toBe(room.beds);
       if (room.kind === 'bedroom' || room.kind === 'ra') expect(room.beds).toBeGreaterThan(0);
     }
+  });
+
+  it('wall-mounted decor never hangs across a door opening and never overlaps other wall decor', () => {
+    let n = 0;
+    for (const layout of layouts.values()) for (const fl of layout.floors) for (const room of fl.rooms) {
+      const hung = room.furniture.filter((f) => FURNITURE[f.kind].y !== undefined);
+      const bands = doorBands(room, doorsOfRoom(fl, room.id));
+      hung.forEach((f, i) => {
+        n++;
+        const r = furnitureRect(f), y0 = f.y ?? 0, y1 = y0 + f.h;
+        for (const b of bands) expect(r.x0 < b.x1 - 1e-4 && b.x0 < r.x1 - 1e-4 && r.z0 < b.z1 - 1e-4 && b.z0 < r.z1 - 1e-4, `${layout.dormId} ${room.id} ${f.kind} over a door`).toBe(false);
+        for (const g of hung.slice(i + 1)) {
+          const q = furnitureRect(g), gy0 = g.y ?? 0, gy1 = gy0 + g.h;
+          const overlap = r.x0 < q.x1 - 1e-4 && q.x0 < r.x1 - 1e-4 && r.z0 < q.z1 - 1e-4 && q.z0 < r.z1 - 1e-4 && y0 < gy1 && gy0 < y1;
+          expect(overlap, `${layout.dormId} ${room.id} ${f.kind} / ${g.kind}`).toBe(false);
+        }
+      });
+    }
+    expect(n).toBeGreaterThan(500);
   });
 
   it('room numbers are floor*100+n, unique, and labels never contain personal names', () => {

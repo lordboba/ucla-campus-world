@@ -75,7 +75,7 @@ import type { FootprintHint } from './types.ts';
 export * from './types.ts';
 export { generateDormBuilding, HOUSING_LABEL, DORM_MIN_WIDTH, DORM_MAX_WIDTH } from './generate.ts';
 export { validateLayout, reachableRooms, buildRoomGraph, roomWalkable, roomKey, countDesks, countKind } from './validate.ts';
-export { computeWalls, floorColliderBoxes, furnitureRect, doorsOfRoom, doorInside } from './geom.ts';
+export { computeWalls, floorColliderBoxes, furnitureRect, doorsOfRoom, doorInside, doorBands } from './geom.ts';
 export type { ColliderBox, WallSeg } from './geom.ts';
 export { FURNITURE, isSolid, sleepsOf, desksOf } from './furnitureKinds.ts';
 export { floorInteractables, listEnterableRooms, floorLabel } from './interact.ts';
