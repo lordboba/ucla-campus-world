@@ -240,7 +240,7 @@ export class Game implements UiHost {
     this.remotes.update(dt);
     this.net.update(dt);
     for (let i = 0; i < this.systems.length; i++) this.systems[i](dt, now);
-    this.ui.update(dt, this.loop.frameMs);
+    this.ui.update(dt);
     this.applyToneMapping(scene);
     this.renderer.render(scene.scene, this.camera);
   }

@@ -16,7 +16,6 @@ export interface Conn {
   lastStateAt: number;
   /** When zone / interior last changed (those changes are exempt from the speed check, so they are rate limited). */
   lastSpaceChangeAt: number;
-  chat: RateLimiter;
   flood: RateLimiter;
 }
 
@@ -62,7 +61,6 @@ export class Hub {
       hasState: false,
       lastStateAt: 0,
       lastSpaceChangeAt: -Infinity,
-      chat: new RateLimiter(LIMITS.chatBurst, LIMITS.chatWindowMs),
       flood: new RateLimiter(LIMITS.floodBurst, LIMITS.floodWindowMs),
     };
     this.conns.add(conn);
@@ -167,10 +165,6 @@ export class Hub {
         conn.hasState = true;
         conn.lastStateAt = now;
         return;
-      }
-      case 'chat': {
-        if (!conn.chat.allow(now)) return this.sendTo(conn, { t: 'error', message: 'chat rate limit: max 5 messages per 5 s' });
-        return this.broadcast({ t: 'chat', id: player.id, name: player.name, text: msg.text, ts: now });
       }
       case 'claim': {
         const res = this.game.claim(player.id, msg.classroomId, player);

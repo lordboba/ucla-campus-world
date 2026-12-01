@@ -79,7 +79,6 @@ export interface GameState {
 export type C2S =
   | { t: 'join'; name: string; color: string }
   | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim'] }
-  | { t: 'chat'; text: string }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
   | { t: 'ping'; ts: number };
 export type S2C =
@@ -87,7 +86,6 @@ export type S2C =
   | { t: 'joined'; player: PlayerState }
   | { t: 'left'; id: string }
   | { t: 'snap'; players: PlayerState[] }             // ~10 Hz, all players
-  | { t: 'chat'; id: string; name: string; text: string; ts: number }
   | { t: 'game'; game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }
   | { t: 'pong'; ts: number; serverTime: number }
   | { t: 'error'; message: string };

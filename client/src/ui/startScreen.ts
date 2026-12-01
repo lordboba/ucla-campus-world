@@ -51,7 +51,7 @@ export class StartScreen {
         h('label', { for: 'player-name' }, 'Name'), this.nameInput,
         h('label', {}, 'Colour'), swatches,
         this.play, this.status,
-        h('div', { class: 'start-keys' }, 'WASD move · Mouse look (click to capture) · Shift run · Space jump · E interact · Enter chat · M map'),
+        h('a', { class: 'start-credits', href: 'credits.html', target: '_blank', rel: 'noopener' }, 'Credits'),
       ));
   }
 

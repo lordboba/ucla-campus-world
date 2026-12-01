@@ -31,9 +31,7 @@ export class NetClient {
   /** serverTime - Date.now(), smoothed. Use serverNow() to compare with GameState.endsAt. */
   private clockOffset = 0;
 
-  constructor(private bus: GameBus, private state: LocalState, private url: string = defaultWsUrl()) {
-    bus.on('chat:send', ({ text }) => this.send({ t: 'chat', text }));
-  }
+  constructor(private bus: GameBus, private state: LocalState, private url: string = defaultWsUrl()) {}
 
   get online(): boolean { return this.state.netStatus === 'online'; }
   serverNow(): number { return Date.now() + this.clockOffset; }
@@ -120,7 +118,6 @@ export class NetClient {
         for (const p of msg.players) s.players.set(p.id, p);
         this.bus.emit('net:snap', { players: msg.players });
         break;
-      case 'chat': this.bus.emit('net:chat', { id: msg.id, name: msg.name, text: msg.text, ts: msg.ts }); break;
       case 'game': s.game = msg.game; this.bus.emit('net:game', { game: msg.game, event: msg.event }); break;
       case 'pong':
         s.pingMs = Math.max(0, Date.now() - msg.ts);

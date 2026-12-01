@@ -20,7 +20,7 @@ export interface Waypoint {
   rush?: boolean;
 }
 
-/** What the HUD compass / beacons currently point at, in the coordinates of the active scene. */
+/** What the guide bar / beacons currently point at, in the coordinates of the active scene. */
 export interface Guide { text: string; x: number; z: number; y: number; arrived: boolean; }
 
 /** Payload of the 'interact' event. A listener that acts on it must set handled = true. */
@@ -40,14 +40,11 @@ export interface GameEvents {
   'waypoint:changed': { waypoint: Waypoint | null };
   'ui:toast': { text: string; ms?: number };
   'ui:map': { open: boolean };
-  /** UI asks the net layer to send a chat line. */
-  'chat:send': { text: string };
   'net:status': { status: NetStatus };
   'net:welcome': { id: string; players: PlayerState[]; game: NetGameState };
   'net:joined': { player: PlayerState };
   'net:left': { id: string; name?: string };
   'net:snap': { players: PlayerState[] };
-  'net:chat': { id: string; name: string; text: string; ts: number };
   'net:game': { game: NetGameState; event?: 'round-start' | 'round-won' | 'round-timeout' };
   'net:error': { message: string };
 }

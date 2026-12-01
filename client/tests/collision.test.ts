@@ -82,6 +82,10 @@ describe('CollisionGrid.segmentCast', () => {
     expect(grid.segmentCast(-10, 15, 10, 15, 1.5, 1.5)).toBeCloseTo(0.5);
     expect(grid.segmentCast(-10, 15, -2, 15, 1.5, 1.5)).toBe(1);
   });
+  it('skips solids with the ignored ref', () => {
+    expect(grid.segmentCast(-10, 15, 10, 15, 1.5, 1.5, 0)).toBe(1);
+    expect(grid.segmentCast(-10, 15, 10, 15, 1.5, 1.5, 7)).toBeCloseTo(0.5);
+  });
   it('lets the ray pass above the roof', () => {
     expect(grid.segmentCast(-10, 15, 10, 15, 20, 20)).toBe(1);
     expect(grid.segmentCast(-10, 15, 10, 15, 1.5, 30)).toBe(1); // crosses the wall line at y≈15.75
