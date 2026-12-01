@@ -358,7 +358,7 @@ def hall(b, poly, floors, z_eave, z_top=None, z0=None, loggia_edges=(), plain_ed
     # highest window floor below the clerestory
     top_j = arc_j if arc_j is not None else max(
         [j for j, f in enumerate(floors) if j > 0 and (cl is None or f + 1.0 + 1.1 < cl[0] - 0.2)] or [0])
-    open_e, k_arc = set(), 0
+    open_e, k_arc, ent_only = set(), 0, {}
     for i in range(n):
         p0, p1 = E[i]
         Ln = math.dist(p0, p1)
@@ -370,6 +370,10 @@ def hall(b, poly, floors, z_eave, z_top=None, z0=None, loggia_edges=(), plain_ed
         gk = _resolve(ground, i, p0, p1) or 'windows'
         if lg_e[i] or ent or gk == 'glass':
             open_e.add(i)
+        if ent and not lg_e[i] and gk != 'glass':
+            ent_only[i] = ent
+            if stripes and gk == 'windows':
+                gk = 'plain'
         if _resolve(plain_edges, i, p0, p1) or (Ln < 2.4 and not arc[i]):
             shape(acc, fr, rect_pts(0, Ln, z0, z_eave), w0=0.0, mat=BRICK)
             b._note_frame(fr)
@@ -392,14 +396,23 @@ def hall(b, poly, floors, z_eave, z_top=None, z0=None, loggia_edges=(), plain_ed
         if stripes:
             z = z0
             while z < floors[0] + 4.0 - 0.2:
-                ring_band(acc, P, 0.04, z, min(z + 0.45, floors[0] + 4.0), STONE, edges=closed)
+                zt_ = min(z + 0.45, floors[0] + 4.0)
+                ring_band(acc, P, 0.04, z, zt_, STONE, edges=closed)
+                for i, ent in ent_only.items():       # stripes either side of the entries
+                    fr = Frame(*E[i])
+                    cuts = sorted((max(0.0, e - 2.4), min(fr.L, e + 2.4)) for e in ent)
+                    a = 0.0
+                    for (c0, c1) in cuts + [(fr.L, fr.L)]:
+                        if c0 > a + 0.05:
+                            fbox(acc, fr, a, c0, z, zt_, 0.04, 0.0, STONE)
+                        a = max(a, c1)
                 z += 0.7
         else:
             bt = floors[0] + 0.9 if base_top is None else base_top
             if bt > z0 + 0.1:
                 ring_band(acc, P, 0.04, z0, bt, STONE, edges=closed)
         if floors[0] > z0 + 0.1:
-            ring_band(acc, P, 0.04, z0, floors[0], STONE, edges=[i for i in open_e])
+            ring_band(acc, P, 0.04, z0, floors[0], STONE, edges=[i for i in open_e if i not in ent_only or not stripes])
         if columns:
             _arc_columns(acc, P, arc, floors[0], floors[0] + 4.4)
     for f in floors[1:]:

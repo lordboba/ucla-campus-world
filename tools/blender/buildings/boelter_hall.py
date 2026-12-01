@@ -65,10 +65,10 @@ def sun(floors, top=None):
     """Boelter's sunshade front: per storey a dark window strip with a light louvred sunshade above it
     and a red-brick spandrel band; thin white columns every ~8 m."""
     def skin(acc, fr, u0, u1, v0, v1):
-        rows = [(z + 0.8, z + 2.5) for z in floors if z + 0.8 >= v0 + 0.1 and z + 2.5 <= v1 - 0.1]
+        rows = [(z + 0.7, z + 2.3) for z in floors if z + 0.7 >= v0 + 0.1 and z + 2.3 <= v1 - 0.1]
         mk.ribbon(BR, rows, glass='glass_dark', recess=0.15, mull=None, margin=0.3)(acc, fr, u0, u1, v0, v1)
         for (lo, hi) in rows:
-            fbox(acc, fr, u0, u1, hi + 0.02, hi + 0.42, 1.0, -0.05, LV)
+            fbox(acc, fr, u0, u1, hi + 0.02, hi + 0.72, 0.9, -0.05, LV)
             fbox(acc, fr, u0, u1, lo - 0.12, lo, 0.12, -0.05, WH)
         columns(acc, fr, u0, u1, v0, v1)
     return skin
