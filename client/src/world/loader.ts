@@ -2,7 +2,8 @@
 // world/classrooms.json. When a file is missing (404, or the dev server's HTML
 // fallback) a small generated fixture is used instead so the client still runs.
 
-import type { ClassroomFile, Zone, ZoneId } from '../../../shared/types.ts';
+import type { ClassroomFile, CourtyardFile, Zone, ZoneId } from '../../../shared/types.ts';
+import { applyCourtyards } from '../courtyards/apply.ts';
 
 export interface LoadedZone { zone: Zone; fixture: boolean; }
 
@@ -61,6 +62,9 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
         zone.areas ??= []; zone.trees ??= []; zone.busStops ??= [];
         for (const b of zone.buildings) b.entrances ??= [];
         applyDisplayNames(zone);
+        // courts OSM lacks are cut into their building, court doors appended (courtyards/apply.ts; in memory only)
+        const courts = await fetchJson<CourtyardFile>('world/courtyards.json');
+        if (courts && Array.isArray(courts.courtyards)) applyCourtyards(zone, courts);
         const sp = SPAWN_OVERRIDES[id];
         if (sp) zone.spawn = [sp.spawn[0], sp.spawn[1]];
         return { zone, fixture: false };

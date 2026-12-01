@@ -333,6 +333,44 @@ export interface StairFile {
   stairs: StairWay[];          // sorted by id
 }
 
+// ---------------- courtyards (world/courtyards.json) ----------------
+// Built by tools/src/courtyards.ts from the zone file (Building.holes), the cached raw OSM (features inside, building
+// passages, footways) and data/courtyard-overrides.json (open courts between outlines; courts OSM lacks). The client
+// (client/src/courtyards) applies `cut` rings and `doors` to the in-memory zone at load and draws the ground treatment.
+export type CourtyardGround = 'paving' | 'lawn';
+export interface CourtyardFeature {
+  osmId: string;               // "way/1" / "node/2" / "relation/3"
+  kind: 'lawn' | 'paving' | 'planter' | 'fountain' | 'water' | 'seating';
+  ring?: XZ[];                 // area features, clipped to nothing (may extend past the court)
+  pos?: XZ;                    // point features
+}
+export interface CourtyardPlant { pos: XZ; species: string; common: string; tree: boolean; note: string } // UCLA campus-plants DB pin (+-10-30 m)
+export interface Courtyard {
+  id: string;
+  zone: ZoneId;
+  name?: string;
+  kind: 'hole' | 'enclosed' | 'cut'; // hole = inner ring of an OSM building (Building.holes); enclosed = open ground between
+                               // separate outlines; cut = court inside a single outline without an inner ring (override)
+  buildingIds: string[];       // the building the hole / cut belongs to, or the outlines around an enclosed court
+  ring: XZ[];                  // counter-clockwise, zone-local metres
+  area: number;                // m2
+  ground: CourtyardGround;     // what covers most of it: lawn when OSM lawn features cover > 50 %, else paving
+  groundDefaulted: boolean;    // true when no OSM feature says what the ground is (paving assumed)
+  features: CourtyardFeature[];
+  plants: CourtyardPlant[];
+  passages: { osmId: string; outer: XZ; inner: XZ; buildingId: string }[]; // OSM building passages from outside into the court
+  openPaths: string[];         // OSM footways reaching the court at grade without crossing a building (open courts)
+  doors: { buildingId: string; pos: XZ }[]; // synthesized entrances appended to Building.entrances so the court can be
+                               // reached from (and left into) the building's interior; only for courts with no passage / open path
+  source: string;
+  approximate?: boolean;       // the ring is not traced from OSM geometry
+}
+export interface CourtyardFile {
+  generatedAt: string;
+  attribution: string;
+  courtyards: Courtyard[];     // sorted by id
+}
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json, world/jrs.json (Zone),
 // world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
 // world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,

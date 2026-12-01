@@ -21,6 +21,7 @@ import { register as siteLandmarks } from './features/siteLandmarks.ts';
 import { register as perf } from './features/perf.ts';
 import { register as pois } from './features/pois.ts';
 import { register as stairs } from './features/stairs.ts';
+import { register as courtyards } from './features/courtyards.ts';
 import { register as softBounds } from './features/softBounds.ts';
 import { register as quests } from './features/quests.ts';
 import { register as sky } from './features/sky.ts';
@@ -40,6 +41,7 @@ const FEATURES: Feature[] = [
   { name: 'landmarks', register: landmarks },     // landmark models, registry (services 'landmarks'), map stars, Rose Bowl extras
   { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
   { name: 'stairs', register: stairs },           // OSM stairways through one stair abstraction (railings from OSM tags); before pois, which then skips its own stair corridors
+  { name: 'courtyards', register: courtyards },   // courtyard ground treatment, plants, passages (the loader already cut / opened them)
   { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
   { name: 'softBounds', register: softBounds },
   // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)

@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ZoneId } from '../../../shared/types.ts';
+import { COURTYARD_BUILDINGS } from '../courtyards/apply.ts';
 
 /** Axis-aligned solid: [minX, maxX, minZ, maxZ, top]. */
 export type Solid = [number, number, number, number, number];
@@ -87,7 +88,9 @@ export function landmarkById(buildingId: string): Landmark | undefined {
 
 export function landmarksFor(zone: ZoneId, buildingIds: Iterable<string>): Landmark[] {
   const ids = new Set(buildingIds);
-  return LANDMARKS.filter((l) => l.zone === zone && ids.has(l.buildingId));
+  // Generated (procgen, farUrl) forms have no courtyard voids: their part polygons cover the courts OSM maps as holes
+  // (courtyard audit 2026-12). Buildings with an open court (courtyards/apply.ts) keep their holed extrusion instead.
+  return LANDMARKS.filter((l) => l.zone === zone && ids.has(l.buildingId) && !(l.farUrl && COURTYARD_BUILDINGS.has(l.buildingId)));
 }
 
 /** Distance LOD with hysteresis: full detail inside NEAR_IN metres of the building's edge, back to
