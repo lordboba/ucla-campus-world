@@ -1,0 +1,82 @@
+{
+  "id": "olympic-hall",
+  "name": "Olympic Hall",
+  "hallType": "deluxe-hall",
+  "complex": null,
+  "roomTypes": [
+    "deluxe-double",
+    "deluxe-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Rieber Hall front desk",
+    "deskLocation": "ground floor of Rieber Hall",
+    "note": "Rieber Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "Understory & Canopy 24h study (first two floors, fireplace)",
+    "Olympic Hall Study Lounge (colour WEPA)",
+    "Makerspace"
+  ],
+  "diningInBuilding": [
+    "The Drey (quick-service: sandwiches, salads, ramen to go)"
+  ],
+  "livingLearningCommunities": [
+    "Technology & Innovation"
+  ],
+  "reslifeCommunity": {
+    "community": "olympic-centennial",
+    "page": "https://reslife.ucla.edu/on-campus/centennial-hall",
+    "estimate": false
+  },
+  "yearOpened": 2021,
+  "renovated": null,
+  "floors": 9,
+  "floorsInDormsJson": {
+    "value": 9,
+    "source": "wikipedia"
+  },
+  "capacity": "621 rooms / 1,800 beds together with Centennial",
+  "entrances": "267 De Neve Drive; a bridge (the first on the Hill) connects Rieber Court with the entrance of Olympic Hall; built on former Lot 15 on the western slope between the Saxon and Hitch suites",
+  "commons": null,
+  "appearance": "design cues from trees: two-storey tree-bark columns in the study space; landscaping of stone pine, Aleppo pine, coral bells, wild strawberry, coyote bush, sages; LEED Gold target; west-facing top floors see the Pacific",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Olympic and Centennial: 621 rooms, 1,800 beds, multiple study spaces, 3D printer access, new dining, built on former Lot 15 on the western slope; triple-occupancy rooms; first two floors are study spaces with a fireplace; bridge connecting Rieber Court with the entrance of Olympic Hall; tree-bark columns.",
+      "source": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "estimate": false
+    },
+    {
+      "claim": "Olympic Hall has 9 stories, completed 2021, includes The Drey and a Makerspace; Rieber Hall acts as its front desk.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Technology & Innovation LLC is in Olympic Hall.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "Olympic Hall Understory & Canopy: 24-hour study space.",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floor plan"
+  ]
+}

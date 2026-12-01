@@ -1,0 +1,78 @@
+{
+  "id": "hedrick-summit",
+  "name": "Hedrick Summit",
+  "hallType": "plaza",
+  "complex": "Hedrick Court",
+  "roomTypes": [
+    "plaza-double-shared-bath",
+    "plaza-triple-shared-bath",
+    "plaza-single-pod"
+  ],
+  "frontDesk": {
+    "servedBy": "Hedrick Hall front desk",
+    "deskLocation": "ground floor of Hedrick Hall",
+    "note": "Hedrick Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "TV lounge",
+    "recreation room"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "hedrick-summit",
+    "page": "https://reslife.ucla.edu/on-campus/hedrick-summit",
+    "estimate": false
+  },
+  "yearOpened": 2005,
+  "renovated": null,
+  "floors": 9,
+  "floorsInDormsJson": {
+    "value": 9,
+    "source": "wikipedia"
+  },
+  "capacity": "~900",
+  "entrances": "main entrance 240 De Neve Drive: glazed double doors under a steel-and-glass canopy between red-brick piers, onto a plaza of concrete with red-brick bands and brick-capped seat walls",
+  "commons": null,
+  "appearance": "beige panels, aluminium ribbon windows with horizontal sun-shade louvers, red-brick piers; corridors cream with taupe carpet and wood doors",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Hedrick Summit was built in 2005; nine floors, ~900 people; TV lounge, recreation room, study lounges, controllable AC in every room; no dining of its own; houses 1st-3rd years and 1st-year transfers.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Entrance photo at 240 De Neve Drive.",
+      "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit.JPG",
+      "estimate": false
+    },
+    {
+      "claim": "Corridor photo.",
+      "source": "https://commons.wikimedia.org/wiki/File:Hedrick_Summit,_UCLA.JPG",
+      "estimate": false
+    },
+    {
+      "claim": "Single room photo.",
+      "source": "https://commons.wikimedia.org/wiki/File:UCLA_Hedrick_Summit_Single_Room.JPG",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floor plan"
+  ]
+}

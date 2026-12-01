@@ -1,0 +1,69 @@
+{
+  "id": "de-neve-evergreen",
+  "name": "De Neve Plaza - Evergreen",
+  "hallType": "plaza",
+  "complex": "De Neve Plaza",
+  "roomTypes": [
+    "plaza-double-private-bath",
+    "plaza-triple-private-bath"
+  ],
+  "frontDesk": {
+    "servedBy": "De Neve front desk",
+    "deskLocation": "De Neve Commons (lobby)",
+    "note": "De Neve front desk (De Neve Commons)",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "community laundry rooms",
+  "lounges": [
+    "building study lounges",
+    "social spaces"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "de-neve-west",
+    "page": "https://reslife.ucla.edu/on-campus/de-neve-west",
+    "estimate": true
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 5,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "331 CEY Drive West, Los Angeles 90024; De Neve Plaza: smaller buildings with courtyards and grassy nooks",
+  "commons": null,
+  "appearance": "cream/white stucco, brown clay-tile hip roofs, arched and punched windows with dark green trim (photos)",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "De Neve Plaza consists of Acacia View, Birch Heights, Cedar Bluff, Dogwood Glen, Evergreen Pass, Fir Grove, Gardenia Way, Holly Ridge and De Neve Commons.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "De Neve is broken into smaller buildings with courtyards and grassy nooks, building study lounges and community laundry rooms.",
+      "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "year opened",
+    "floors",
+    "floor plan",
+    "entrance positions"
+  ]
+}

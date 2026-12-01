@@ -1,0 +1,78 @@
+{
+  "id": "rieber-terrace",
+  "name": "Rieber Terrace",
+  "hallType": "plaza",
+  "complex": "Rieber Court",
+  "roomTypes": [
+    "plaza-double-shared-bath",
+    "plaza-triple-shared-bath",
+    "plaza-double-private-bath",
+    "plaza-triple-private-bath",
+    "plaza-single-pod"
+  ],
+  "frontDesk": {
+    "servedBy": "Rieber Hall front desk",
+    "deskLocation": "ground floor of Rieber Hall",
+    "note": "Rieber Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge"
+  ],
+  "diningInBuilding": [
+    "Rendezvous (adjacent to ground floor)"
+  ],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "rieber-terrace",
+    "page": "https://reslife.ucla.edu/on-campus/rieber-terrace",
+    "estimate": false
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 9,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "270 De Neve Drive; one of three buildings around Rieber Court; entrance under a steel canopy between red-brick piers off a plaza paved in concrete with red-brick bands, Mexican fan palms",
+  "commons": null,
+  "appearance": "glazed curtain-wall bays (lounge stack with round ceiling lights) flanking a full-height red-brick shaft; beige panel wings with horizontal metal sun-shade louvers",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Rendezvous is adjacent to the ground floor of Rieber Terrace.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Terrace is a high-rise plaza with study lounges on every floor and laundry on the ground floor; the plaza page hero photo is Rieber Terrace.",
+      "source": "https://portal.housing.ucla.edu/new-students/plaza-residences",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Terrace entrance photo: glass curtain-wall stacks either side of a red-brick tower, steel canopy, palms, brick-banded paving.",
+      "source": "https://commons.wikimedia.org/wiki/File:Rieber_Terrace,_UCLA.jpg",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "year opened",
+    "floors",
+    "floor plan"
+  ]
+}

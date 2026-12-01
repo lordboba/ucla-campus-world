@@ -1,0 +1,106 @@
+{
+  "id": "rieber-hall",
+  "name": "Rieber Hall",
+  "hallType": "classic-hall",
+  "complex": "Rieber Court",
+  "roomTypes": [
+    "classic-double",
+    "classic-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Rieber Hall front desk",
+    "deskLocation": "ground floor of Rieber Hall",
+    "note": "in building (ground floor) - serves Rieber Hall/Terrace/Vista, Saxon Suites, Olympic & Centennial",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center (Delta Terrace)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge",
+    "Eclipse Gaming & Dev Lounge (RH145)",
+    "lobby WEPA printer"
+  ],
+  "diningInBuilding": [
+    "FEAST at Rieber (adjacent to ground floor)"
+  ],
+  "livingLearningCommunities": [
+    "Afrikan Diaspora",
+    "Public Service & Civic Engagement",
+    "Sustainability"
+  ],
+  "reslifeCommunity": {
+    "community": "rieber-hall",
+    "page": "https://reslife.ucla.edu/on-campus/rieber-hall",
+    "estimate": false
+  },
+  "yearOpened": null,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 8,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "310 De Neve Drive; faces Rieber Court together with Rieber Terrace and Rieber Vista; Sproul Cove sits on the ridge below it",
+  "commons": null,
+  "appearance": "long cream/beige slab (~8-9 floors) with regular grid of punched windows and glazed ground floor; court landscaped with pines, palms and brick-banded paving (photo)",
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Rieber Court is surrounded by Rieber Terrace, Rieber Hall and Rieber Vista; front desk and mailroom services are on the ground floor of Rieber Hall; FEAST at Rieber adjacent to its ground floor.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Hall acts as the front desk for Olympic and Centennial Halls; Saxon Suites' front desk and mailroom services are in Rieber Court.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Eclipse Gaming & Dev Lounge in Rieber room RH145.",
+      "source": "https://reslife.ucla.edu/learning-centers",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Hall lobby B&W WEPA printer.",
+      "source": "https://reslife.ucla.edu/academics",
+      "estimate": false
+    },
+    {
+      "claim": "LLCs in Rieber Hall: Afrikan Diaspora; Public Service & Civic Engagement; Sustainability.",
+      "source": "https://reslife.ucla.edu/living-learning-communities",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Hall front desk is one of the four front desks.",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "The Rieber turnaround is not available for move-out loading (so a vehicle turnaround exists).",
+      "source": "https://housing.ucla.edu/moving-out/on-campus-housing",
+      "estimate": false
+    },
+    {
+      "claim": "Rieber Court photo: cream slab with window grid, pines and palms, brick-banded concrete paths.",
+      "source": "https://commons.wikimedia.org/wiki/File:Rieber_Court_UCLA.jpg",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "year opened",
+    "floors (estimate)",
+    "floor plan"
+  ]
+}
