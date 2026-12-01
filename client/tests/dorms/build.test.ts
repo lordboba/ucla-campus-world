@@ -6,6 +6,7 @@ import {
   furnitureRect, generateDormBuilding, isSolid,
 } from '../../src/dorms/index.ts';
 import type { DormLayout } from '../../src/dorms/index.ts';
+import { MERGE_CHUNK } from '../../src/dorms/buildFloor.ts';
 
 const R = 0.4; // PLAYER_RADIUS (player/controller.ts)
 const layouts: DormLayout[] = FIXTURE_DORMS.map((d) => generateDormBuilding(d));
@@ -114,7 +115,8 @@ describe('buildDormFloor', () => {
   it('builds every fixture floor in a few draw calls inside the floor plate, disposes cleanly; an invalid floor index throws', () => {
     for (const layout of layouts) layout.floors.forEach((fl, fi) => {
       const phone = buildDormFloor(layout, fi, 'phone');
-      expect(phone.drawCalls).toBeLessThanOrEqual(5);         // shell, ceiling, decals, windows, furniture
+      // shell, ceiling, decals, windows + the merged furniture split into x-bands of MERGE_CHUNK m (frustum culling)
+      expect(phone.drawCalls).toBeLessThanOrEqual(4 + Math.ceil(layout.width / MERGE_CHUNK) + 1);
       expect(phone.group.children.filter((o) => (o as THREE.Mesh).isMesh)).toHaveLength(phone.drawCalls);
       const laptop = buildDormFloor(layout, fi, 'laptop');
       expect(laptop.drawCalls, `${layout.dormId} F${fi}`).toBeLessThanOrEqual(16);

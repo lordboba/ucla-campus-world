@@ -171,6 +171,10 @@ const C_WIN_NIGHT = new THREE.Color(0x1c2436), C_WIN_DAY = new THREE.Color(1, 1,
 
 const lightCount: Record<QualityPreset, number> = { phone: 0, laptop: 3, desktop: 5 };
 const maxDetail: Record<QualityPreset, number> = { phone: 0, laptop: 1, desktop: 2 };
+/** Width (m) of the x-bands the merged furniture is split into for frustum culling (0 = one mesh). */
+export let MERGE_CHUNK = 14;
+/** Test / benchmark hook. */
+export function setMergeChunk(m: number): void { MERGE_CHUNK = m; }
 /** Furniture kinds with at least this many items on a floor get their own InstancedMesh. */
 const INSTANCE_MIN = 24;
 
@@ -568,7 +572,17 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
     if (list.length >= min) { instanced.push({ kind, list }); continue; }
     toMerge.push({ proto, list });
   }
-  const mergedGeo = mergeFurniture(toMerge);
+  const mergedGeos: THREE.BufferGeometry[] = [];
+  if (MERGE_CHUNK > 0) {
+    const bands = new Map<number, { proto: THREE.BufferGeometry; list: Item[] }[]>();
+    for (const g of toMerge) for (const it of g.list) {
+      const k = Math.floor(it.x / MERGE_CHUNK);
+      let b = bands.get(k); if (!b) bands.set(k, (b = []));
+      let e = b.find((x) => x.proto === g.proto); if (!e) b.push((e = { proto: g.proto, list: [] }));
+      e.list.push(it);
+    }
+    for (const k of [...bands.keys()].sort((a, b) => a - b)) { const g = mergeFurniture(bands.get(k)!); if (g) mergedGeos.push(g); }
+  } else { const g = mergeFurniture(toMerge); if (g) mergedGeos.push(g); }
 
   const shellGeo = shell.build(), ceilGeo = ceil.build(), decalGeo = decal.build(), glassGeo = glass.build();
   const shellMesh = new THREE.Mesh(shellGeo, lit);
@@ -600,11 +614,12 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
     mesh.matrixAutoUpdate = false;
     group.add(mesh); drawCalls++; triangles += (proto.getIndex()!.count / 3) * list.length;
   }
-  if (mergedGeo) {
-    owned.push(mergedGeo);
-    const mesh = new THREE.Mesh(mergedGeo, lit);
+  // merged furniture in x-bands of MERGE_CHUNK metres: the frustum culls bands that are off screen
+  for (const g of mergedGeos) {
+    owned.push(g);
+    const mesh = new THREE.Mesh(g, lit);
     mesh.name = 'furniture'; mesh.matrixAutoUpdate = false;
-    group.add(mesh); drawCalls++; triangles += mergedGeo.getIndex()!.count / 3;
+    group.add(mesh); drawCalls++; triangles += g.getIndex()!.count / 3;
   }
 
   // ---- lights: fixed count per preset so switching floors / the time of day never recompiles shaders
