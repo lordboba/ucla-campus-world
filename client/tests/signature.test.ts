@@ -6,7 +6,7 @@ import demo, { DEMO_CLASSROOMS } from '../src/interior/signature/buildings/_demo
 import { floorAnchors, toInteriorPlan } from '../src/interior/signature/compat.ts';
 import { boundsOf, inPoly, insetPoly, lshape, ngon, octagon, rect, signedArea, strip } from '../src/interior/signature/geom.ts';
 import { buildWorld, spaceHeightAt, stairHeightAt } from '../src/interior/signature/nav.ts';
-import { DEMO_BUILDING_ID, DEMO_KEY, moduleKeys, registryOptionsFromUrl, SIGNATURE_MANIFEST, SignatureRegistry } from '../src/interior/signature/registry.ts';
+import { addSignatureEntrances, DEMO_BUILDING_ID, DEMO_KEY, moduleKeys, registryOptionsFromUrl, SIGNATURE_MANIFEST, SignatureRegistry } from '../src/interior/signature/registry.ts';
 import { validateSignature } from '../src/interior/signature/validate.ts';
 import { PLAYER_RADIUS } from '../src/player/playerConst.ts';
 
@@ -197,6 +197,23 @@ describe('signature validator', () => {
     expect(solids.resolveCircle({ x: 15.6, z: 4 }, PLAYER_RADIUS, 0.47)).toBe(false);
   });
 
+  it('lets an arcade stand in a wide doorway as long as a bay is passable', () => {
+    // piers at z = 3.17 and 4.83 overlap both jambs of the 1.8 m door (z 3.1-4.9); about 1 m stays clear between them
+    const L = mini((b) => b.arcade('side', [10.4, 1.5], [10.4, 6.5], 3));
+    expect(validateSignature(L).errors.filter((e) => e.includes('blocks the doorway'))).toEqual([]);
+    const blocked = validateSignature(mini((b) => b.box('side', [10.8, 4], { w: 1, d: 1.2, h: 1 })));
+    expect(blocked.errors.some((e) => e.includes('box') && e.includes('blocks the doorway'))).toBe(true);
+  });
+
+  it('warns when a flight runs under a floor with less than standing headroom', () => {
+    const L = mini((b) => {
+      b.space('loft', { name: 'Loft', shape: rect(0, -8, 10, -2), floor: 2, y: 3.4, height: 3 });
+      b.stair({ from: 'hall', to: 'loft', start: [5, 4], dir: 'n', width: 1.6, steps: 20 });
+      b.space('shelf', { name: 'Shelf', shape: rect(4, 1, 6, 3), floor: 2, y: 2.6, height: 2 });
+    });
+    expect(validateSignature(L).warnings.some((w) => w.includes('shelf') && w.includes('headroom'))).toBe(true);
+  });
+
   it('reports author mistakes (doors off the walls, steep stairs)', () => {
     const r = validateSignature(mini((b) => { b.door('hall', 'side', [5, 4]); }));
     expect(r.errors.some((e) => e.includes('from the nearest edge of space "hall"'))).toBe(true);
@@ -213,6 +230,17 @@ describe('signature registry', () => {
     expect(SIGNATURE_MANIFEST.find((e) => e.key === 'kerckhoff')!.buildingId).toBe('way/422876581');
     expect(moduleKeys()).toContain(DEMO_KEY);
     for (const k of moduleKeys().filter((k) => !k.startsWith('_'))) expect(SIGNATURE_MANIFEST.some((e) => e.key === k)).toBe(true);
+  });
+
+  it('adds the real street doors missing from the map data (Royce porch), once, and not with ?sig=0', () => {
+    const zone = () => ({ buildings: [{ id: 'way/422876632', entrances: [[187, -237.8]] as [number, number][] }] });
+    const z = zone();
+    expect(addSignatureEntrances(z, {})).toBe(1);
+    expect(addSignatureEntrances(z, {})).toBe(0);
+    expect(z.buildings[0].entrances).toEqual([[187, -237.8], [167.6, -164.1]]);
+    const off = zone();
+    expect(addSignatureEntrances(off, { disabled: true })).toBe(0);
+    expect(off.buildings[0].entrances).toHaveLength(1);
   });
 
   it('registers the demo only under the test flag, and nothing with ?sig=0', async () => {

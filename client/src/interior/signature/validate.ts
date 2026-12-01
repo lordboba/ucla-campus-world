@@ -15,19 +15,34 @@ export interface ValidationReport {
   stats: { spaces: number; floors: number[]; stairs: number; openings: number; parts: number; solids: number; lights: number; classroomDoors: number; navNodes: number; freeNodes: number; reachableNodes: number };
 }
 
-/** Points of a box `w` wide (along u) and `d` deep each side of the line through `at` (normal n). */
+/** Width a player needs to pass a doorway (capsule 0.8 m). */
+const PASS_W = 0.8;
+
+/**
+ * Solids standing in a doorway: a box `w` wide (along u) and `d` deep each side of the line through `at` (normal n),
+ * sampled in lanes every 0.1 m. The doorway is blocked only when no run of clear lanes is at least
+ * min(PASS_W, w - 0.2) wide, so piers of an arcade() or columns inside a wide opening are fine as long as
+ * a bay stays passable. Returns the solids that block it (empty when passable).
+ */
 function doorwayHits(L: SignatureLayout, at: Vec2, u: Vec2, n: Vec2, w: number, d: number, y0: number, y1: number): string[] {
-  const hits = new Set<string>();
-  for (const s of L.solids) {
-    if (s.top <= y0 + 0.05 || s.bottom >= y1) continue;
+  const near = L.solids.filter((s) => {
+    if (s.top <= y0 + 0.05 || s.bottom >= y1) return false;
     const b = boundsOf(s.pts);
-    if (b.maxX < at[0] - w - d || b.minX > at[0] + w + d || b.maxZ < at[1] - w - d || b.minZ > at[1] + w + d) continue;
-    for (let a = -w / 2 + 0.1; a <= w / 2 - 0.1 + 1e-6 && !hits.has(s.tag); a += 0.2) for (let c = -d; c <= d + 1e-6; c += 0.2) {
+    return !(b.maxX < at[0] - w - d || b.minX > at[0] + w + d || b.maxZ < at[1] - w - d || b.minZ > at[1] + w + d);
+  });
+  if (!near.length) return [];
+  const hits = new Set<string>(), lanes: boolean[] = [];
+  for (let a = -w / 2 + 0.05; a <= w / 2 - 0.05 + 1e-6; a += 0.1) {
+    let clear = true;
+    for (const s of near) for (let c = -d; c <= d + 1e-6; c += 0.2) {
       const x = at[0] + u[0] * a + n[0] * c, z = at[1] + u[1] * a + n[1] * c;
-      if (inPoly(x, z, s.pts)) { hits.add(`${s.tag} (${s.space})`); break; }
+      if (inPoly(x, z, s.pts)) { clear = false; hits.add(`${s.tag} (${s.space})`); break; }
     }
+    lanes.push(clear);
   }
-  return [...hits];
+  let run = 0, best = 0;
+  for (const c of lanes) { run = c ? run + 1 : 0; best = Math.max(best, run); }
+  return best * 0.1 + 1e-6 >= Math.min(PASS_W, w - 0.2) ? [] : [...hits];
 }
 
 export function validateSignature(L: SignatureLayout, opts: { classrooms?: readonly Classroom[]; world?: SignatureWorld } = {}): ValidationReport {
@@ -126,6 +141,20 @@ export function validateSignature(L: SignatureLayout, opts: { classrooms?: reado
       if (nav.bfs([nt])[nb] < 0) errors.push(`${st.id}: cannot walk down from ${st.to} to ${st.from}`);
     }
     if (st.kind === 'stair' && Math.abs(st.topY - st.baseY) / st.steps > SIG_MAX_CLIMB) errors.push(`${st.id}: risers taller than a step`);
+  }
+
+  // ---- headroom over flights (nav does not know about ceilings) ----
+  for (const st of L.stairs) {
+    const low = new Map<string, number>();
+    for (let t = 0; t <= 1.0001; t += 0.1) {
+      const x = st.start[0] + st.dir[0] * st.length * t, z = st.start[1] + st.dir[1] * st.length * t, y = st.baseY + (st.topY - st.baseY) * t;
+      for (const s of L.spaces) {
+        if (s.id === st.from || s.id === st.to) continue;
+        const clear = s.y - y;
+        if (clear > 0.15 && clear < 2.1 && inPoly(x, z, s.pts)) low.set(s.id, Math.min(low.get(s.id) ?? Infinity, clear));
+      }
+    }
+    for (const [id, c] of low) warnings.push(`${st.id}: runs under the floor of ${id} with ${c.toFixed(2)} m headroom (players walk into a ceiling)`);
   }
 
   // ---- classrooms ----

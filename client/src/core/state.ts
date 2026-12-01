@@ -41,6 +41,8 @@ export interface LocalState {
   stamina: number;
   /** Short label of where the player is indoors, e.g. "Boelter Hall · Floor 3 · Room 3400". (Travel) */
   indoorLabel: string | null;
+  /** Kind of interior the player is in (HUD note): generated from the footprint, or a hand-authored signature interior. (InteriorSystem) */
+  indoorKind?: 'procedural' | 'signature' | null;
   /** Name of the named building the player is next to, if any. (ExteriorScene) */
   nearBuilding: string | null;
 }

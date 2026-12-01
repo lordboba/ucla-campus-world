@@ -33,7 +33,7 @@ import { FloorPicker } from './floorPicker.ts';
 import { InteriorScene, type InteriorSpotData } from './interiorScene.ts';
 import { CORRIDOR_W, exitForEntrance, findDoor, floorLabel, floorOf, generateInterior, type DoorSlot, type ExitDoor, type InteriorPlan } from './plan.ts';
 import { SignatureSupport, type SignatureHelpers } from './signature/system.ts';
-import type { SignatureScene } from './signature/scene.ts';
+import { approximateSpace, type SignatureScene } from './signature/scene.ts';
 
 /** What the system needs from the game (core/game.ts Game satisfies it structurally). */
 export interface InteriorHost {
@@ -468,10 +468,11 @@ export class InteriorSystem {
 
   private syncLabel(): void {
     const s = this.host.state, scene = this.scene;
-    if (!scene) { s.floor = null; s.indoorLabel = null; this.syncChip(); return; }
+    if (!scene) { s.floor = null; s.indoorLabel = null; s.indoorKind = null; this.syncChip(); return; }
     if (this.signature.isScene(scene) && !this.room) { scene.locatePlayer(s.pos[0], s.pos[1], s.pos[2]); this.sigKey = `${scene.space?.id ?? ''}|${scene.floor}`; }
     s.floor = scene.floor;
-    const where = this.room ? (this.room.door.kind === 'classroom' ? `Room ${this.room.door.label}` : this.room.door.label) : this.signature.isScene(scene) && scene.space?.hud ? scene.space.name : '';
+    s.indoorKind = scene.plan.procedural ? 'procedural' : 'signature';
+    const where = this.room ? (this.room.door.kind === 'classroom' ? `Room ${this.room.door.label}` : this.room.door.label) : this.signature.isScene(scene) && scene.space?.hud ? scene.space.name + (approximateSpace(scene.space) && !/approx/i.test(scene.space.name) ? ' (approx.)' : '') : '';
     s.indoorLabel = [scene.plan.title, scene.floorPlan.label, where].filter(Boolean).join(' · ');
     this.syncChip();
   }

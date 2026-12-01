@@ -22,9 +22,8 @@
 import type * as T from 'three';
 import { defineSignature, type Author } from '../author.ts';
 import { arcPoints, poly, rect, type Vec2 } from '../geom.ts';
-import type { Batch } from '../render/batch.ts';
-import type { MaterialKit } from '../render/materials.ts';
-import type { Fact, SpaceRec } from '../types.ts';
+import { approxFact, backdrop as sharedBackdrop, canvasMesh, custom as customPart, type Painter, type RenderKit } from '../kit.ts';
+import type { Fact } from '../types.ts';
 
 // ------------------------------------------------------------------ sources (dossier)
 const WIKI = 'https://en.wikipedia.org/wiki/Royce_Hall';
@@ -71,16 +70,11 @@ export const APPROXIMATE: Readonly<Record<string, string>> = {
   pass3: 'third-floor circulation estimated',
 };
 
-const approx = (what: string): Fact => ({
-  title: 'Approximate space',
-  text: `${what} No floor plan or interior photo of this part of Royce Hall was found, so its shape and finishes are an informed estimate.`,
-  source: WIKI,
-});
+const approx = (what: string): Fact => approxFact(what, WIKI, { title: 'Approximate space', tail: 'No floor plan or interior photo of this part of Royce Hall was found, so its shape and finishes are an informed estimate.' });
 
-// ------------------------------------------------------------------ custom-part helpers (browser only)
-type Kit = { THREE: typeof T; batch: Batch; kit: MaterialKit; space: SpaceRec };
-type Painter = (g: CanvasRenderingContext2D, n: number, r: () => number) => void;
-const custom = (b: Author, space: string, fn: (k: Kit) => T.Object3D | void): void => { b.customPart(space, (k) => fn(k as Kit)); };
+// ------------------------------------------------------------------ custom-part helpers (shared kit, browser only)
+type Kit = RenderKit;
+const custom = (b: Author, space: string, fn: (k: Kit) => T.Object3D | void): void => customPart(b, space, fn);
 
 /** Merge a box (centre, size, yaw) into the batch with a plain colour. */
 function box(k: Kit, x: number, y: number, z: number, sx: number, sy: number, sz: number, color: string, yaw = 0, mat?: string): void {
@@ -107,17 +101,6 @@ function quad(k: Kit, p: [number, number, number][], uMax = 1, vMax = 1): T.Buff
   g.setAttribute('uv', new k.THREE.Float32BufferAttribute([0, 0, uMax, 0, uMax, vMax, 0, 0, uMax, vMax, 0, vMax], 2));
   g.computeVertexNormals();
   return g;
-}
-
-/** Canvas texture of any aspect (inscriptions, backdrop). Owned by the returned mesh (disposeTree frees it). */
-function canvasMesh(k: Kit, w: number, h: number, px: number, py: number, draw: (g: CanvasRenderingContext2D, W: number, H: number) => void, lit = true): T.Mesh {
-  const c = document.createElement('canvas');
-  c.width = px; c.height = py;
-  draw(c.getContext('2d')!, px, py);
-  const tex = new k.THREE.CanvasTexture(c);
-  tex.colorSpace = k.THREE.SRGBColorSpace; tex.anisotropy = 4;
-  const mat = lit ? new k.THREE.MeshLambertMaterial({ map: tex }) : new k.THREE.MeshBasicMaterial({ map: tex, toneMapped: false, fog: false });
-  return new k.THREE.Mesh(new k.THREE.PlaneGeometry(w, h), mat);
 }
 
 /** Carved-stone inscription panel (Roman capitals, auto-fitted to one or two lines). */
@@ -241,26 +224,22 @@ function paintedVault(b: Author, space: string, x0: number, x1: number, z0: numb
   });
 }
 
-/** Outdoor backdrop seen through the open arcades: sky, the quad's lawn and trees (original, unlit). */
+/** Outdoor backdrop seen through the open arcades: sky, the quad's lawn and trees (original, unlit; shared kit backdrop). */
+function roycePainter(g: CanvasRenderingContext2D, W: number, H: number): void {
+  const sky = g.createLinearGradient(0, 0, 0, H * 0.62);
+  sky.addColorStop(0, '#9cc3e6'); sky.addColorStop(1, '#e8f0f2');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  // far brick block across the quad (Powell, abstracted) and tree masses
+  g.fillStyle = '#c08a6a'; g.fillRect(W * 0.38, H * 0.42, W * 0.24, H * 0.2);
+  g.fillStyle = '#b07a5c'; g.fillRect(W * 0.47, H * 0.3, W * 0.06, H * 0.14);
+  for (let i = 0; i < 70; i++) { const x = ((i * 137) % 1000) / 1000 * W, r = H * (0.05 + ((i * 53) % 7) / 60); g.fillStyle = i % 3 ? '#5f7f4a' : '#4c6b3c'; g.beginPath(); g.arc(x, H * 0.6 - r * 0.3, r, 0, 7); g.fill(); }
+  g.fillStyle = '#7fa35a'; g.fillRect(0, H * 0.6, W, H * 0.25);
+  g.fillStyle = '#c9b79a'; g.fillRect(0, H * 0.85, W, H * 0.15);
+}
+/** A plane spanning x0..x1 at z facing north; with another yaw, x0..x1 are z bounds and `z` is x. */
 function backdrop(b: Author, space: string, x0: number, x1: number, z: number, y0: number, y1: number, yaw = Math.PI): void {
-  custom(b, space, (k) => {
-    const m = canvasMesh(k, x1 - x0, y1 - y0, 1024, 256, (g, W, H) => {
-      const sky = g.createLinearGradient(0, 0, 0, H * 0.62);
-      sky.addColorStop(0, '#9cc3e6'); sky.addColorStop(1, '#e8f0f2');
-      g.fillStyle = sky; g.fillRect(0, 0, W, H);
-      // far brick block across the quad (Powell, abstracted) and tree masses
-      g.fillStyle = '#c08a6a'; g.fillRect(W * 0.38, H * 0.42, W * 0.24, H * 0.2);
-      g.fillStyle = '#b07a5c'; g.fillRect(W * 0.47, H * 0.3, W * 0.06, H * 0.14);
-      for (let i = 0; i < 70; i++) { const x = ((i * 137) % 1000) / 1000 * W, r = H * (0.05 + ((i * 53) % 7) / 60); g.fillStyle = i % 3 ? '#5f7f4a' : '#4c6b3c'; g.beginPath(); g.arc(x, H * 0.6 - r * 0.3, r, 0, 7); g.fill(); }
-      g.fillStyle = '#7fa35a'; g.fillRect(0, H * 0.6, W, H * 0.25);
-      g.fillStyle = '#c9b79a'; g.fillRect(0, H * 0.85, W, H * 0.15);
-    }, false);
-    // default: a plane spanning x0..x1 at z facing north; with another yaw, x0..x1 are z bounds and `z` is x
-    if (yaw === Math.PI) m.position.set((x0 + x1) / 2, (y0 + y1) / 2, z);
-    else m.position.set(z, (y0 + y1) / 2, (x0 + x1) / 2);
-    m.rotation.y = yaw;
-    return m;
-  });
+  const wall: [Vec2, Vec2] = yaw === Math.PI ? [[x0, z], [x1, z]] : [[z, x0], [z, x1]];
+  sharedBackdrop(b, space, { walls: [wall], y0, y1, painter: roycePainter, px: [1024, 256], fit: 'stretch', key: 'royce-quad' });
 }
 
 /** Horizontal brick courses banding a cream stone wall (the Lombard banding of photo 10). */
@@ -308,7 +287,7 @@ export default defineSignature({
       ceiling: { kind: 'barrel', axis: 'x', rise: PORCH_R, color: '#dcbba2', ribs: 4, accent: '#f0e6cf' },
       facts: [{ title: 'Over the main doors', text: 'Two inscriptions frame the entrance: Plato — "They should learn beforehand the knowledge which they will require for their art" — and Josiah Royce — "The world is a progressively realized community of interpretation."', source: STONE }],
     });
-    b.entrance('porch', [0, 41], 'n', { label: 'Exit to Dickson Court (the quad)', width: 3, height: 3.3, top: 'round' });
+    b.entrance('porch', [0, 41], 'n', { label: 'Exit to Dickson Court (the quad)', entrances: [1], width: 3, height: 3.3, top: 'round' }); // registry extraEntrances[0]
     for (const x of [-5.2, 5.2]) b.opening('porch', [x, 41], { width: 2.4, height: 2.8, sill: 0.62, top: 'round', frame: '#d9c8a6' });
     paintedVault(b, 'porch', -7.85, 7.85, 34.15, 40.85, PORCH_H, PORCH_R, 3.9, 'royce:vault:porch', vaultPainter('#d6ae92', '#f2e8d2', ['#7f97a8', '#b97c66', '#a8997a']));
     b.chandelier('porch', [0, 37.5], { style: 'lantern', radius: 0.3, drop: 0.9, intensity: 18, range: 9 });

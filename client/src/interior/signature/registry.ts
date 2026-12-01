@@ -14,12 +14,19 @@ export interface SignatureManifestEntry {
   /** Building.id in zone 'ucla'. */
   buildingId: string;
   name: string;
+  /**
+   * Real street doors missing from the map data (world x, z on the footprint outline), appended to
+   * Building.entrances before the exterior builds its doors (indices continue after the mapped ones).
+   * Map them to an interior entrance with Author.entrance(..., { entrances: [index] }).
+   */
+  extraEntrances?: readonly (readonly [number, number])[];
 }
 
 /** One line per signature building. Add yours here, then create buildings/<key>.ts. */
 export const SIGNATURE_MANIFEST: readonly SignatureManifestEntry[] = [
   { key: 'powell', buildingId: 'way/422876626', name: 'Powell Library' },
-  { key: 'royce', buildingId: 'way/422876632', name: 'Royce Hall' },
+  // OSM has only the rear (Royce Drive) door; the main entrance is the arcaded porch on the quad (south face).
+  { key: 'royce', buildingId: 'way/422876632', name: 'Royce Hall', extraEntrances: [[167.6, -164.1]] },
   { key: 'kerckhoff', buildingId: 'way/422876581', name: 'Kerckhoff Hall' },
 ];
 
@@ -34,6 +41,26 @@ const MODULES = import.meta.glob<{ default: SignatureDef }>('./buildings/*.ts');
 export function moduleLoader(key: string): Loader | undefined { return MODULES[`./buildings/${key}.ts`] as Loader | undefined; }
 /** Keys of every building file present (fixtures included). */
 export function moduleKeys(): string[] { return Object.keys(MODULES).map((p) => p.replace(/^\.\/buildings\//, '').replace(/\.ts$/, '')).sort(); }
+
+/**
+ * Append the manifest's extra entrances to the zone's buildings (idempotent; skipped with ?sig=0 and for
+ * buildings whose file is missing). Called on zone data before the exterior is created.
+ */
+export function addSignatureEntrances(zone: { buildings: { id: string; entrances: [number, number][] }[] }, opts: RegistryOptions = registryOptionsFromUrl()): number {
+  if (opts.disabled) return 0;
+  let added = 0;
+  for (const e of SIGNATURE_MANIFEST) {
+    if (!e.extraEntrances?.length || !moduleLoader(e.key)) continue;
+    const b = zone.buildings.find((x) => x.id === e.buildingId);
+    if (!b) continue;
+    for (const [x, z] of e.extraEntrances) {
+      if (b.entrances.some((p) => Math.hypot(p[0] - x, p[1] - z) < 0.5)) continue;
+      b.entrances.push([x, z]);
+      added++;
+    }
+  }
+  return added;
+}
 
 export interface RegistryOptions {
   /** Register the demo interior (test flag). */

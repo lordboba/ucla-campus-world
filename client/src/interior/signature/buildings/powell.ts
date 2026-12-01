@@ -23,9 +23,8 @@ import type * as THREE_NS from 'three';
 import type { Classroom } from '../../../../../shared/types.ts';
 import { defineSignature, type Author } from '../author.ts';
 import { octagon, rect, type Vec2 } from '../geom.ts';
-import type { Batch } from '../render/batch.ts';
-import type { MaterialKit } from '../render/materials.ts';
-import type { Fact, SpaceRec } from '../types.ts';
+import { approxFact, boxGeoM, custom as customPart, meshGeo, paint, pushQuad, wallFrame, type KitThree, type Painter, type RenderKit, type V3 } from '../kit.ts';
+import type { Fact } from '../types.ts';
 
 // ------------------------------------------------------------------ sources
 const WIKI = 'https://en.wikipedia.org/wiki/Powell_Library';
@@ -59,40 +58,24 @@ const C = {
   red: '#9c3b2a', blue: '#3d5a80', green: '#4f6b4a', wood: '#4a3020', woodMid: '#6b4a2e', plaster: '#eadcb8', cream: '#efe4cc',
 };
 
-const approx = (what: string): Fact => ({ title: 'Approximate layout', text: `${what} No floor plan of this part of Powell was found, so this room is a plausible reconstruction, not a survey.`, source: 'https://commons.wikimedia.org/wiki/Category:Powell_Library' });
+const approx = (what: string): Fact => approxFact(what, 'https://commons.wikimedia.org/wiki/Category:Powell_Library', { building: 'Powell' });
 
-// ------------------------------------------------------------------ custom-part plumbing (browser only)
-type Three = typeof THREE_NS;
-interface Kit { THREE: Three; batch: Batch; kit: MaterialKit; space: SpaceRec }
-type Painter = (g: CanvasRenderingContext2D, n: number, r: () => number) => void;
-const custom = (b: Author, space: string, fn: (k: Kit) => void): void => b.customPart(space, (k) => { fn(k as Kit); return undefined; });
+// ------------------------------------------------------------------ custom-part plumbing (shared kit, browser only)
+type Three = KitThree;
+type Kit = RenderKit;
+const custom = (b: Author, space: string, fn: (k: Kit) => void): void => customPart(b, space, fn);
 
 /** Lit, double-sided painted material (cached by key in the interior's MaterialKit). */
-const paintMat = (k: Kit, key: string, p: Painter, n = 256): string => k.kit.painted(`powell:${key}`, p, n, { side: k.THREE.DoubleSide });
+const paintMat = (k: Kit, key: string, p: Painter, n = 256): string => paint(k, `powell:${key}`, p, { n });
 
-/** Basis matrix of a wall face: x along the wall (u), y up, z = inward normal (n); origin at `o`, floor y0. */
-function wallM(T: Three, o: Vec2, u: Vec2, y0: number): THREE_NS.Matrix4 {
-  const n: Vec2 = [-u[1], u[0]]; // left of u = inside for counter-clockwise outlines
-  return new T.Matrix4().makeBasis(new T.Vector3(u[0], 0, u[1]), new T.Vector3(0, 1, 0), new T.Vector3(n[0], 0, n[1])).setPosition(o[0], y0, o[1]);
-}
+const wallM = (T: Three, o: Vec2, u: Vec2, y0: number): THREE_NS.Matrix4 => wallFrame(T, o, u, y0);
 /** Inner face of the Rotunda octagon whose outward normal has angle `phi` (0 = east, PI/2 = south); local x = 0 at the face centre. */
 function rotFace(T: Three, phi: number, inset = 0.31): THREE_NS.Matrix4 {
   const ap = ROT_W / 2 - inset, o: Vec2 = [ROT_C[0] + Math.cos(phi) * ap, ROT_C[1] + Math.sin(phi) * ap];
   return wallM(T, o, [-Math.sin(phi), Math.cos(phi)], Y2);
 }
-function geo(T: Three, P: number[], U: number[], Col?: number[]): THREE_NS.BufferGeometry {
-  const g = new T.BufferGeometry();
-  g.setAttribute('position', new T.Float32BufferAttribute(P, 3));
-  g.setAttribute('uv', new T.Float32BufferAttribute(U, 2));
-  if (Col) g.setAttribute('color', new T.Float32BufferAttribute(Col, 3));
-  g.computeVertexNormals();
-  return g;
-}
-type V3 = [number, number, number];
-/** Two triangles a b c / a c d with uvs. */
-function quad(P: number[], U: number[], a: V3, b: V3, c: V3, d: V3, ua: [number, number], ub: [number, number], uc: [number, number], ud: [number, number]): void {
-  P.push(...a, ...b, ...c, ...a, ...c, ...d); U.push(...ua, ...ub, ...uc, ...ua, ...uc, ...ud);
-}
+const geo = meshGeo;
+const quad = pushQuad;
 /** Round-headed arch outline (local x centred on 0, from y0 to the crown at y1). */
 function archShape(T: Three, w: number, y0: number, y1: number): THREE_NS.Shape {
   const r = w / 2, spring = y1 - r, s = new T.Shape();
@@ -330,16 +313,7 @@ function cantedCeiling(k: Kit, x0: number, x1: number): void {
     b.add(strap, boxGeo(T, x1 - x0, h, w), { m: new T.Matrix4().setPosition((x0 + x1) / 2, y, z), color: '#ffffff', uvScale: 0.8 });
   }
 }
-/** Minimal uv-in-metres box (render/batch boxGeo is not importable without pulling the renderer into this chunk). */
-function boxGeo(T: Three, sx: number, sy: number, sz: number): THREE_NS.BufferGeometry {
-  const g = new T.BoxGeometry(sx, sy, sz), uv = g.getAttribute('uv'), nrm = g.getAttribute('normal');
-  for (let i = 0; i < uv.count; i++) {
-    const ax = Math.abs(nrm.getX(i)), ay = Math.abs(nrm.getY(i));
-    const [w, h] = ax > 0.5 ? [sz, sy] : ay > 0.5 ? [sx, sz] : [sx, sy];
-    uv.setXY(i, uv.getX(i) * w, uv.getY(i) * h);
-  }
-  return g;
-}
+const boxGeo = boxGeoM;
 
 /**
  * The crossing's suspended octagonal ceiling (HABS A-6/A-9/A-20): sloping star-coffered pendentives, a drum

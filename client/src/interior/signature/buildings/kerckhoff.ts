@@ -22,10 +22,9 @@
 
 import type * as THREE_NS from 'three';
 import { defineSignature, type Author } from '../author.ts';
-import { inwardNormal, nearestEdge, poly, rect, type Vec2 } from '../geom.ts';
-import type { Batch } from '../render/batch.ts';
-import type { MaterialKit } from '../render/materials.ts';
-import type { Fact, SpaceRec } from '../types.ts';
+import { poly, rect, type Vec2 } from '../geom.ts';
+import { approxFact, backdrop, custom as customPart, offsetFrame, onWall, paint as paintMat, wallAt, wallFrame, type KitThree, type Painter, type RenderKit } from '../kit.ts';
+import type { Fact } from '../types.ts';
 
 // ------------------------------------------------------------------ sources
 const SECRETS = 'https://newsroom.ucla.edu/magazine/campus-buildings-secrets-royce-hall';
@@ -59,11 +58,7 @@ export const APPROXIMATE: readonly string[] = [
   'corridor2', 'meeting2', 'clubs2', 'corridor3', 'lounge', 'usac', 'tower3', 'tower4',
 ];
 
-const approx = (what: string): Fact => ({
-  title: 'Approximate layout',
-  text: `${what} No floor plan of Kerckhoff Hall was found, so this part is a plausible reconstruction, not a survey.`,
-  source: COMMONS,
-});
+const approx = (what: string): Fact => approxFact(what, COMMONS, { tail: 'No floor plan of Kerckhoff Hall was found, so this part is a plausible reconstruction, not a survey.' });
 
 // ------------------------------------------------------------------ levels and palette
 const F1 = 0, F2 = 4.5, F3 = 9, F4 = 13.5;
@@ -74,31 +69,15 @@ const C = {
   ucla: '#2774ae', gold2: '#f2c94c',
 };
 
-// ------------------------------------------------------------------ custom-part plumbing (browser only)
-type Three = typeof THREE_NS;
-interface Kit { THREE: Three; batch: Batch; kit: MaterialKit; space: SpaceRec }
-type Painter = (g: CanvasRenderingContext2D, n: number, r: () => number) => void;
-const custom = (b: Author, space: string, fn: (k: Kit) => void): void => b.customPart(space, (k) => { fn(k as Kit); return undefined; });
+// ------------------------------------------------------------------ custom-part plumbing (shared kit, browser only)
+type Three = KitThree;
+type Kit = RenderKit;
+const custom = (b: Author, space: string, fn: (k: Kit) => void): void => customPart(b, space, fn);
 const paint = (k: Kit, key: string, p: Painter, opts: { unlit?: boolean; back?: boolean; n?: number } = {}): string =>
-  k.kit.painted(`kerckhoff:${key}`, p, opts.n ?? 256, { side: opts.back ? k.THREE.BackSide : k.THREE.DoubleSide, unlit: opts.unlit });
-
-/** The wall of `space` nearest `at`: the point on the outline, the unit vector along it and the inward normal. */
-function wallAt(b: Author, space: string, at: Vec2): { o: Vec2; u: Vec2; n: Vec2; wallT: number; y: number } {
-  const s = b.get(space), e = nearestEdge(s.pts, at[0], at[1]);
-  const a = s.pts[e.index], c = s.pts[(e.index + 1) % s.pts.length], len = e.len || 1;
-  const u: Vec2 = [(c[0] - a[0]) / len, (c[1] - a[1]) / len];
-  return { o: [a[0] + u[0] * e.s, a[1] + u[1] * e.s], u, n: inwardNormal(a, c), wallT: s.wallT, y: s.y };
-}
+  paintMat(k, `kerckhoff:${key}`, p, { n: opts.n, unlit: opts.unlit, side: opts.back ? 'back' : 'double' });
 /** Wall frame: x along the wall, y up from the space floor, z = inward normal; origin on the outline. */
-function wallM(T: Three, w: { o: Vec2; u: Vec2; n: Vec2; y: number }): THREE_NS.Matrix4 {
-  return new T.Matrix4().makeBasis(new T.Vector3(w.u[0], 0, w.u[1]), new T.Vector3(0, 1, 0), new T.Vector3(w.n[0], 0, w.n[1])).setPosition(w.o[0], w.y, w.o[1]);
-}
-const at3 = (T: Three, M: THREE_NS.Matrix4, x: number, y: number, z: number): THREE_NS.Matrix4 => M.clone().multiply(new T.Matrix4().makeTranslation(x, y, z));
-/** Point `d` metres in front of the wall face of `space` nearest `at` (plaques, signs). */
-function onWall(b: Author, space: string, at: Vec2, d = 0.05): Vec2 {
-  const w = wallAt(b, space, at);
-  return [w.o[0] + w.n[0] * (w.wallT + d), w.o[1] + w.n[1] * (w.wallT + d)];
-}
+const wallM = (T: Three, w: { o: Vec2; u: Vec2; n: Vec2; y: number }): THREE_NS.Matrix4 => wallFrame(T, w.o, w.u, w.y, w.n);
+const at3 = offsetFrame;
 
 // ------------------------------------------------------------------ painters (original patterns)
 /** One light of a leaded window in an atlas cell (x0, y0, size n): small grey-green diamond quarries. */
@@ -326,43 +305,6 @@ function umbrella(b: Author, space: string, at: Vec2, color: string): void {
     k.batch.add(pm, new T.ConeGeometry(1.25, 0.45, 8, 1, true), { m: new T.Matrix4().makeTranslation(at[0], s.y + 2.35, at[1]), color });
   });
 }
-
-/**
- * Outdoor backdrop seen from the open-air patio and through the porch arches: vertical planes painted
- * with lawn, distant trees and sky (horizon at eye height), plus an optional sky ceiling and lawn floor.
- * Kept local (not a sky sphere) so it never shows through the seams of the closed rooms.
- */
-function backdrop(b: Author, space: string, o: { walls: [Vec2, Vec2][]; y0: number; y1: number; top?: [number, number, number, number]; ground?: [number, number, number, number][] }): void {
-  custom(b, space, (k) => {
-    const T = k.THREE, mat = paint(k, 'backdrop', BACKDROP(o.y0, o.y1), { unlit: true, n: 512 });
-    const quad = (P: number[], U: number[]): void => {
-      const g = new T.BufferGeometry();
-      g.setAttribute('position', new T.Float32BufferAttribute(P, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(U, 2)); g.computeVertexNormals();
-      k.batch.add(mat, g, { color: '#ffffff', ao: null });
-    };
-    for (const [a, c] of o.walls) {
-      quad([a[0], o.y0, a[1], c[0], o.y0, c[1], c[0], o.y1, c[1], a[0], o.y0, a[1], c[0], o.y1, c[1], a[0], o.y1, a[1]], [0, 0, 1, 0, 1, 1, 0, 0, 1, 1, 0, 1]);
-    }
-    if (o.top) { const [x0, z0, x1, z1] = o.top, y = o.y1; quad([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1], [0.5, 0.995, 0.5, 0.995, 0.5, 0.995, 0.5, 0.995, 0.5, 0.995, 0.5, 0.995]); }
-    for (const [x0, z0, x1, z1] of o.ground ?? []) { const y = -0.04; quad([x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z0, x1, y, z1, x0, y, z1], [0.3, 0.01, 0.3, 0.01, 0.3, 0.01, 0.3, 0.01, 0.3, 0.01, 0.3, 0.01]); }
-  });
-}
-/** Backdrop texture for a plane from y0 to y1: lawn below eye height, a band of distant trees, sky above. */
-const BACKDROP = (y0: number, y1: number): Painter => (g, n, r) => {
-  const hz = n * (1 - (1.5 - y0) / (y1 - y0)); // canvas row of the horizon (canvas y runs top-down)
-  const sky = g.createLinearGradient(0, 0, 0, hz);
-  sky.addColorStop(0, '#6a98cf'); sky.addColorStop(0.8, '#b3cde6'); sky.addColorStop(1, '#e2e8e4');
-  g.fillStyle = sky; g.fillRect(0, 0, n, hz);
-  const lawn = g.createLinearGradient(0, hz, 0, n);
-  lawn.addColorStop(0, '#8fae6a'); lawn.addColorStop(1, '#5a7a3c');
-  g.fillStyle = lawn; g.fillRect(0, hz, n, n - hz);
-  for (let i = 0; i < 70; i++) { // distant tree canopies (original blobs)
-    const x = r() * n, rr = n * (0.015 + r() * 0.03);
-    g.fillStyle = ['#3f5f34', '#4b6e3a', '#365430'][(r() * 3) | 0];
-    g.beginPath(); g.arc(x, hz - rr * 0.6, rr, 0, 7); g.fill();
-  }
-  g.fillStyle = 'rgba(200,190,170,0.9)'; g.fillRect(0, hz + n * 0.004, n, n * 0.006); // a paved path
-};
 
 // ------------------------------------------------------------------ the building
 export default defineSignature({

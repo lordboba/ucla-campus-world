@@ -91,9 +91,69 @@
  *              counter(space, a, b, opts?) · cafeTables(space, points, opts?) · sofa(space, at, opts?) · displayCase(space, at, opts?)
  *              rug(space, shape, opts?) · plant(space, at, size?)
  *  signage     plaque(space, at, facing, Fact, opts?) · sign(space, at, facing, text, opts?) · artwork(space, at, facing, { w, h, title, credit?, y?, palette? })
- *  escape      customPart(space, (kit) => THREE.Object3D)   (browser only; kit = { THREE, batch, kit, space })
+ *  escape      customPart(space, (kit) => THREE.Object3D)   (browser only; kit = render/kit.ts RenderKit { THREE, batch, kit, space },
+ *              where THREE is a curated subset of three.js: add a member to KIT_THREE when you need one — never hand
+ *              out `import * as THREE` as a value, it defeats tree-shaking (+150 kB in the main chunk))
+ *  kit.ts      shared helpers for custom parts — use these instead of re-implementing them per building:
+ *              custom(b, space, fn) typed wrapper · paint(k, key, painter, { n, unlit, side }) canvas material
+ *              wallFrame / offsetFrame / wallAt / onWall (wall-face matrices and points) · meshGeo / pushQuad / boxGeoM
+ *              (raw geometry, uv in metres) · canvasMesh (text panels) · backdrop (outdoor view through open arcades)
+ *              approxFact(what, source) — the "Approximate layout" fact: not toasted, the HUD shows "(approx.)"
+ *  street doors  a real entrance missing from the map data goes in SIGNATURE_MANIFEST extraEntrances (world x, z on
+ *              the footprint outline; appended to Building.entrances before the exterior is built, so it gets a door
+ *              and an Enter prompt); map it with entrance(..., { entrances: [index] }) (Royce's porch is index 1).
+ *  pitfalls    The validator also warns when a flight runs under another floor with less than 2.1 m headroom (the
+ *              nav grid does not know ceilings). A doorway counts as blocked only when no clear lane >= 0.8 m remains,
+ *              so arcade piers / columns may stand in a wide opening. Bars thinner than ~9 cm vanish with ?aa=0.
+ *              Campus.roomsOf() may include stand-in classrooms hosted by the building on floors it does not have
+ *              (POWELL hosts CLARK-B10 on floor -1): add the storey or a stand-in corridor, the validator insists.
  *  Solids (collision) are added automatically for columns, shelves, tables, seats, counters, sofas, cases,
  *  boxes, plants, organ, proscenium piers and rails; walls/rails/stairs/raised floors come from the layout.
+ *
+ * NEXT SIGNATURE INTERIORS — ranked leads, NOT verified facts
+ * --------------------------------------------------------------------------
+ * Ranked by (a) how recognisable and visited the real interior is, (b) whether a dossier with references exists
+ * in data/interiors/refs/<key>.json (raw downloads in data/raw/interiors/<key>/), (c) registrar classrooms that
+ * would get real doors. Each line is the defining feature to research first; dossier lines are what the dossier
+ * reports, lines marked (no dossier) are leads from general knowledge that still need references.
+ *  1. Pauley Pavilion (way/422876622; dossier pauley) — the arena bowl: centre-hung four-sided video board,
+ *     championship banners on the dark roof trusses, maple Nell and John Wooden Court. Big tiered bowl = seating() + tiers.
+ *  2. Ackerman Union (way/422876518; dossier ackerman) — golden folded-plate ceiling over the skylit double-height
+ *     lounge, buff block walls with terracotta bands, glulam arches; plus the Student Store / food court levels.
+ *  3. Boelter Hall incl. 3420 (relation/6287582; dossier boelter) — Kleinrock Internet History Center: the IMP
+ *     cabinet, SDS Sigma 7, IMP log page; the rest stays a long classroom corridor building (many registrar rooms).
+ *  4. Charles E. Young Research Library (way/422876535; dossier yrl) — Research Commons pods, raw board-formed
+ *     concrete columns on a ~6 m grid, the long entrance canopy.
+ *  5. Schoenberg Music Building (way/422876611; dossier schoenberg) — Schoenberg Hall (concert hall) and the atrium
+ *     opening into the Music Library; Duke Ellington statue at the entrance; brick practice-room walls.
+ *  6. Glorya Kaufman Hall (way/422876580; dossier kaufman) — the Dance Theater (room 200): hardwood former basketball
+ *     court ringed by black drapes under a lighting grid; triple-arched brick entrance loggia.
+ *  7. Haines Hall (way/422876570; dossier haines) — Haines 39 (419-seat raked lecture hall) and the carved '375'
+ *     portal; a Royce-era brick classroom building with many registrar rooms.
+ *  8. Fowler Museum (relation/6287586; dossier fowler) — the Davis Courtyard with its tiled fountain and two storeys
+ *     of brick arches; galleries off it (artworks only as abstract placeholders + plaques).
+ *  9. Luskin Conference Center (way/407528998; dossier luskin) — reception under the large Royce Hall ambrotype
+ *     (placeholder + plaque), blonde wood wall by the glass stair, the Plateia bar with lantern pendants.
+ * 10. Bunche Hall (relation/12967374; dossier bunche) — the open undercroft walkway under the dark glass box and the
+ *     Ralph Bunche bust; the tower's grid of small windows seen from the upper corridors.
+ * 11. John Wooden Center (way/422876578; dossier wooden) — Collins Court gym with bleachers, the climbing wall.
+ * 12. Macgowan / Melnitz Halls (relation/6287589; dossier macgowan-melnitz) — Freud Playhouse (~500 seats with a
+ *     balcony) and the Little Theater; James Bridges Theater in Melnitz (no dossier detail yet).
+ * 13. UCLA School of Law (way/422876640; dossier law) — recessed three-opening south porch; Darling Law Library
+ *     interior is unknown (research needed).
+ * 14. Anderson School (way/184446757; dossier anderson) — the courtyard arcade of paired brick columns with carved
+ *     hall names; Rosenfeld Library; mostly courtyard-facing corridors.
+ * 15. Broad Art Center (relation/12967372; dossier broad) — Meier tower lobby, studios, the sawtooth-glass gallery
+ *     wing walkway; Serra's sculpture outside (placeholder only).
+ * 16. Ronald Reagan UCLA Medical Center lobby (relation/2389785; dossier medcenter) — travertine grid walls and
+ *     honour wall in the main lobby; only the public lobby/atrium, not clinical floors.
+ * 17. De Neve Commons (way/422876538; no dossier) — the dining hall: lead only, find photos of the servery and
+ *     dining room before modelling.
+ * 18. Geffen Hall (relation/12978307; no dossier) — David Geffen School of Medicine learning studios and atrium:
+ *     lead only.
+ * 19. Moore Hall / Rolfe Hall (way/422876599, way/422876631; no dossier) — 1930s brick classroom halls with
+ *     many registrar rooms; lead only: a corridor-and-stair kit reused from Royce/Powell would cover them cheaply.
+ * 20. Covel Commons (way/422876537; no dossier) — Sunset Village dining and the Grand Horizon ballroom: lead only.
  */
 
 export { Author, compileSignature, defineSignature, SIG_FLOOR_H, SIG_MAX_CLIMB, type AuthorEnv, type SignatureDef, type SpaceHandle, type StairHandle, type WingOpts } from './author.ts';

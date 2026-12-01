@@ -5,6 +5,7 @@
 // plants, railings — all original procedural geometry.
 
 import * as THREE from 'three';
+import { KIT_THREE, type RenderKit } from './kit.ts';
 import { seatingSegments } from '../author.ts';
 import { boundsOf, dirVec, type Vec2 } from '../geom.ts';
 import { spaceHeightAt } from '../nav.ts';
@@ -385,7 +386,8 @@ export function buildPart(ctx: ShellCtx, s: SpaceRec, p: PartSpec): void {
     case 'rail': balustrade(ctx, new THREE.Vector3(p.a[0], p.y, p.a[1]), new THREE.Vector3(p.b[0], p.y, p.b[1]), p.height, p.style, p.color ?? '#d9cdb4'); return;
     case 'custom': {
       const fn = ctx.L.custom[p.id];
-      const obj = fn?.({ THREE, batch: ctx.batch, kit: ctx.kit, space: s }) as THREE.Object3D | undefined;
+      const rk: RenderKit = { THREE: KIT_THREE, batch: ctx.batch, kit: ctx.kit, space: s };
+      const obj = fn?.(rk) as THREE.Object3D | undefined;
       if (obj && (obj as THREE.Object3D).isObject3D) ctx.root.add(obj);
       return;
     }

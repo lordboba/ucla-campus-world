@@ -8,6 +8,7 @@ import { Game } from './core/game.ts';
 import { Campus, isEnterable } from './data/campus.ts';
 import { registerGameplay, type Gameplay } from './game/index.ts';
 import { registerInteriors, type InteriorSystem } from './interior/index.ts';
+import { addSignatureEntrances } from './interior/signature/registry.ts';
 import { registerRoseBowl } from './rosebowl/index.ts';
 import { loadClassrooms } from './world/loader.ts';
 
@@ -18,7 +19,7 @@ const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(
 const game = new Game(canvas);
 // every building gets a door; the rosebowl zone gets the modelled bowl instead of the OSM extrusion
 const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
-game.createExterior = (zone, o) => roseBowl.createExterior(zone, { isEnterable, ...o });
+game.createExterior = (zone, o) => { addSignatureEntrances(zone); return roseBowl.createExterior(zone, { isEnterable, ...o }); };
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
 
 let interiors: InteriorSystem | null = null;

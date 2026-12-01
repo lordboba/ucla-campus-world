@@ -82,7 +82,7 @@ export class Hud {
     const zone = this.host.currentZone();
     const where = s.interior ? s.indoorLabel : s.nearBuilding;
     this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [' · ', h('b', {}, where)] : []));
-    if (s.interior) setText(this.coordEl, s.floor !== null ? 'Indoors · procedural interior' : 'On the bus');
+    if (s.interior) setText(this.coordEl, s.floor !== null ? (s.indoorKind === 'signature' ? 'Indoors · hand-authored interior (approximate)' : 'Indoors · procedural interior') : 'On the bus');
     else if (zone) {
       const ll = xzToLonLat(s.pos[0], s.pos[2], zone.origin);
       setText(this.coordEl, `x ${s.pos[0].toFixed(0)}  z ${s.pos[2].toFixed(0)}  ·  ${ll.lat.toFixed(5)}, ${ll.lon.toFixed(5)}`);

@@ -41,6 +41,11 @@ export function signatureQuality(): SigQuality {
 /** A FloorSpot with the floor height it belongs to (interactables are 2D: only spots near the player's level are registered). */
 export type SigSpot = FloorSpot & { y: number };
 
+/** Title of the fact that marks a space built without a plan or photo of the real room. */
+export const APPROX_FACT = /^Approximate\b/;
+/** True when a space is an approximation (carries an "Approximate …" fact). */
+export const approximateSpace = (s: { facts: readonly { title: string }[] }): boolean => s.facts.some((f) => APPROX_FACT.test(f.title));
+
 export interface SpaceInfo { id: string; name: string; floor: number; y: number; center: Vec2; facts: number }
 
 export class SignatureScene implements GameScene {
@@ -142,7 +147,10 @@ export class SignatureScene implements GameScene {
       const fp = floorOf(this.plan, s.floor);
       if (fp) this.floorPlan = fp;
       this.collider.ceilY = s.ceiling.kind === 'none' ? Infinity : s.y + s.height + (s.ceiling.kind === 'dome' || s.ceiling.kind === 'barrel' || s.ceiling.kind === 'groin' || s.ceiling.kind === 'rib' ? 3 : 0);
+      // "Approximate layout/space" notes are not toasted (nearly every secondary room has one and they cover
+      // the view); the HUD label marks those spaces "(approx.)" instead (approximateSpace()).
       if (this.active) for (const f of s.facts) {
+        if (APPROX_FACT.test(f.title)) continue;
         const key = `${s.id}|${f.title}`;
         if (this.seenFacts.has(key)) continue;
         this.seenFacts.add(key);
