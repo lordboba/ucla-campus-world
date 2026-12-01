@@ -3,6 +3,9 @@
 import { describe, expect, it } from 'vitest';
 import { LANDMARKS, loadZoneLandmarks, rampHeight } from '../../src/world/landmarks.ts';
 
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
+
 describe('landmark ground bounds', () => {
   it('every ramp and deck of every landmark (Rose Bowl included) lies inside groundBounds; groundAt is null outside', async () => {
     await loadZoneLandmarks('rosebowl');

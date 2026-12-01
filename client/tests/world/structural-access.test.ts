@@ -6,10 +6,13 @@ import { describe, expect, it } from 'vitest';
 import type { Zone } from '../../../shared/types.ts';
 import { PLAYER_RADIUS } from '../../src/player/playerConst.ts';
 import { CollisionGrid } from '../../src/world/collision.ts';
-import { landmarksFor } from '../../src/world/landmarks.ts';
+import { loadZoneLandmarks, landmarksFor } from '../../src/world/landmarks.ts';
 import { addTerrainBuildingSolids } from '../../src/world/solids.ts';
 import { applyStructuralAccess, structuralAccess } from '../../src/world/structuralAccess.ts';
 import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const WORLD = new URL('../../public/world/', import.meta.url);
 const text = (name: string): string => new TextDecoder().decode(readFileSync(new URL(name, WORLD) as unknown as string));

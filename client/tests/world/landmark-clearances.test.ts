@@ -4,9 +4,12 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import type { Zone } from '../../../shared/types.ts';
 import { CollisionGrid } from '../../src/world/collision.ts';
-import { clearanceLift, LANDMARKS } from '../../src/world/landmarks.ts';
+import { loadZoneLandmarks, clearanceLift, LANDMARKS } from '../../src/world/landmarks.ts';
 import { addTerrainBuildingSolids } from '../../src/world/solids.ts';
 import { Terrain } from '../../src/world/terrain.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const zone = JSON.parse(readFileSync(fileURLToPath(new URL('../../public/world/ucla.json', import.meta.url)), 'utf8')) as Zone;
 

@@ -6,6 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { siteFor } from '../../src/landmarks/glbSites.ts';
+import { LANDMARK_DATA_ZONES } from '../../src/world/landmarks.ts';
 
 const dir = (rel: string): string => fileURLToPath(new URL(rel, import.meta.url));
 const MANIFESTS = dir('../../src/world/landmarks/');
@@ -15,11 +16,20 @@ const PUBLIC = dir('../../public/');
 const MAX_GLB_BYTES = 3 * 1024 * 1024;
 const MAX_TRIANGLES = 150_000;
 const MAX_MANIFEST_BYTES = 2 * 1024 * 1024;
+/**
+ * Models over MAX_TRIANGLES when the generated set (landmarks/gen) came under this test (2026-12): their own limit,
+ * which may only shrink. Not a way to admit a new model: re-export it lighter.
+ */
+const OVER_TRIANGLES: Readonly<Record<string, number>> = { 'gen/courtside': 159_172 };
+/** A far model may have more triangles than its full model only when both are this small (a kiosk: 859 vs 614). */
+const FAR_SMALL = 2_000;
 /** A flat single-colour WebP of any size is a few hundred bytes; a baked AO map is tens of kilobytes. */
 const MIN_AO_BYTES = 4096;
 
 interface Manifest {
   slug: string; name: string; zone: string; buildingId: string | null; url: string;
+  /** Generated models (landmarks/gen): the light model shown at a distance, and the flag that `blocks` are the collision. */
+  farUrl?: string; ownCollision?: boolean;
   solids: number[][]; ramps: Record<string, number | string>[];
   holes?: number[][][]; clearances?: Record<string, number>[];
   // optional fields of world/landmarks.ts LandmarkManifest (oriented collision, second walkable layer, level ground)
@@ -43,8 +53,18 @@ interface Gltf {
   bufferViews?: { byteLength: number }[];
 }
 
-const manifests: Manifest[] = readdirSync(MANIFESTS).filter((f) => f.endsWith('.json')).sort()
-  .map((f) => JSON.parse(readFileSync(MANIFESTS + f, 'utf8')) as Manifest);
+const readAll = <T>(sub: string): { file: string; data: T }[] => readdirSync(MANIFESTS + sub).filter((f) => f.endsWith('.json')).sort()
+  .map((f) => ({ file: MANIFESTS + sub + f, data: JSON.parse(readFileSync(MANIFESTS + sub + f, 'utf8')) as T }));
+/** Hand-built manifests (in the entry chunk, but for the Rose Bowl's) and generated ones (landmarks/gen: one lazily loaded chunk). */
+const hand = readAll<Manifest>(''), gen = readAll<Manifest>('gen/');
+const manifests: Manifest[] = hand.map((e) => e.data);
+const all = [...hand.map((e) => ({ ...e, m: e.data, sub: '' })), ...gen.map((e) => ({ ...e, m: e.data, sub: 'gen/' }))];
+/** Roof-true collision of hand-built models (landmarks/collision: one lazily loaded chunk). */
+const collisions = readAll<{ buildingId: string; blocks: NonNullable<Manifest['blocks']> }>('collision/');
+const checkBlock = (b: NonNullable<Manifest['blocks']>[number]): void => {
+  expect(isRing(b.ring) && Number.isFinite(b.base) && Number.isFinite(b.top) && b.base < b.top, JSON.stringify(b).slice(0, 300)).toBe(true);
+  expect(typeof b.kind === 'string' && (b.name === undefined || typeof b.name === 'string'), JSON.stringify(b).slice(0, 300)).toBe(true);
+};
 
 function readGlb(file: string): Gltf {
   const b = readFileSync(file);
@@ -68,16 +88,48 @@ function buildingsOf(zone: string): Set<string> {
 }
 
 describe('landmark assets', () => {
-  it('there are manifests to check', () => { expect(manifests.length).toBeGreaterThanOrEqual(9); });
+  it('there are manifests to check', () => { expect(manifests.length).toBeGreaterThanOrEqual(9); expect(gen.length).toBeGreaterThanOrEqual(100); expect(collisions.length).toBeGreaterThanOrEqual(80); });
 
-  for (const m of manifests) {
-    describe(m.slug, () => {
+  // world/landmarks.ts loads the two lazy chunks only for LANDMARK_DATA_ZONES: a file of another zone would never be seen
+  it('generated manifests and roof collision belong to zones whose landmark data is loaded', () => {
+    for (const { m } of all.filter((e) => e.sub)) expect(LANDMARK_DATA_ZONES, `gen/${m.slug}: zone ${m.zone}`).toContain(m.zone);
+    const bySlug = new Map(manifests.map((m) => [m.slug, m]));
+    for (const c of collisions) {
+      const slug = c.file.replace(/^.*\//, '').replace(/\.json$/, ''), m = bySlug.get(slug);
+      expect(m, `collision/${slug}.json has a hand-built manifest`).toBeTruthy();
+      expect(c.data.buildingId, `collision/${slug}.json buildingId`).toBe(m!.buildingId);
+      expect(LANDMARK_DATA_ZONES, `collision/${slug}: zone ${m!.zone}`).toContain(m!.zone);
+    }
+  });
+
+  it('roof collision files: blocks are finite and well-formed, files within the size budget', () => {
+    for (const c of collisions) {
+      expect(statSync(c.file).size, c.file).toBeLessThanOrEqual(MAX_MANIFEST_BYTES);
+      expect(Array.isArray(c.data.blocks) && c.data.blocks.length > 0, c.file).toBe(true);
+      for (const b of c.data.blocks) checkBlock(b);
+    }
+  });
+
+  it('a generated model brings its own collision, a light far model, and a building no other generated model has', () => {
+    const seen = new Map<string, string>();
+    for (const { m } of all.filter((e) => e.sub)) {
+      expect(m.ownCollision === true && (m.blocks?.length ?? 0) > 0, `${m.slug}: ownCollision + blocks`).toBe(true);
+      expect(m.farUrl, m.slug).toBe(`models/gen/${m.slug}_far.glb`);
+      expect(m.buildingId, m.slug).toBeTruthy();
+      expect(seen.get(m.buildingId!), `${m.slug}: ${m.buildingId} also modelled by`).toBeUndefined();
+      seen.set(m.buildingId!, m.slug);
+    }
+  });
+
+  for (const { m, file, sub } of all) {
+    describe(sub + m.slug, () => {
       const glbPath = PUBLIC + m.url;
 
       it('manifest is well-formed and within the size budget', () => {
-        expect(m.url).toBe(`models/${m.slug}.glb`);
+        expect(m.url).toBe(`models/${sub}${m.slug}.glb`);
+        expect(file.endsWith(`/${sub}${m.slug}.json`), file).toBe(true);
         expect(m.name.length).toBeGreaterThan(0);
-        expect(statSync(`${MANIFESTS}${m.slug}.json`).size).toBeLessThanOrEqual(MAX_MANIFEST_BYTES);
+        expect(statSync(file).size).toBeLessThanOrEqual(MAX_MANIFEST_BYTES);
       });
 
       it('solids and ramps are finite and not inverted', () => {
@@ -116,10 +168,7 @@ describe('landmark assets', () => {
           expect(w.thickness > 0 && w.base < w.top && Math.hypot(w.a[0] - w.b[0], w.a[1] - w.b[1]) > 0, JSON.stringify(w)).toBe(true);
           expect(typeof w.kind, JSON.stringify(w)).toBe('string');
         }
-        for (const b of m.blocks ?? []) {
-          expect(isRing(b.ring) && Number.isFinite(b.base) && Number.isFinite(b.top) && b.base < b.top, JSON.stringify(b)).toBe(true);
-          expect(typeof b.kind === 'string' && (b.name === undefined || typeof b.name === 'string'), JSON.stringify(b)).toBe(true);
-        }
+        for (const b of m.blocks ?? []) checkBlock(b);
         for (const d of m.decks ?? []) {
           expect(isRing(d.ring, 4) && d.ring.length === 4, JSON.stringify(d)).toBe(true);
           expect(Array.isArray(d.y) && d.y.length === 4 && d.y.every(Number.isFinite), JSON.stringify(d)).toBe(true);
@@ -148,7 +197,17 @@ describe('landmark assets', () => {
         let tris = 0;
         for (const mesh of g.meshes ?? []) for (const p of mesh.primitives) tris += (g.accessors![p.indices ?? p.attributes.POSITION].count) / 3;
         expect(tris).toBeGreaterThan(0);
-        expect(tris).toBeLessThanOrEqual(MAX_TRIANGLES);
+        expect(tris).toBeLessThanOrEqual(OVER_TRIANGLES[sub + m.slug] ?? MAX_TRIANGLES);
+        if (m.farUrl) { // the light model: Draco too, within the budgets, not more triangles than the full model + FAR_SLACK
+          const far = PUBLIC + m.farUrl;
+          expect(existsSync(far), m.farUrl).toBe(true);
+          expect(statSync(far).size, m.farUrl).toBeLessThanOrEqual(MAX_GLB_BYTES);
+          const f = readGlb(far);
+          expect(f.extensionsRequired ?? [], m.farUrl).toContain('KHR_draco_mesh_compression');
+          let ft = 0;
+          for (const mesh of f.meshes ?? []) for (const p of mesh.primitives) ft += (f.accessors![p.indices ?? p.attributes.POSITION].count) / 3;
+          expect(ft > 0 && ft <= Math.max(tris, FAR_SMALL), `${m.farUrl}: ${ft} triangles (near ${tris})`).toBe(true);
+        }
       });
 
       it('ambient-occlusion image, when the model has one, is embedded and not blank', () => {
