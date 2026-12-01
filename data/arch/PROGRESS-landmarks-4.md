@@ -17,3 +17,5 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Clinical Research (Dentistry Clinics) | clinical_research | way/964822668 | done r1 | 2268 | 0.12 | |
 | School of Public Health | school_of_public_health | way/230758451 | done r1 | 8558 | 0.16 | ribbon windows |
 | Factor Health Sciences Bldg | factor_health_sciences_building | way/184480980 | done r1 | 1910 | 0.08 | |
+| Marion Davies Childrens Health Ctr | marion_davies_childrens_health_center | way/44669492 | done r1 | 1572 | 0.10 | no photos; OSM 68 m wrong, lidar 10.4 m |
+| Wasserman Building | wasserman_building | way/422876545 | done (massing honest, facade estimated) | 6168 | 0.30 | no photo available; lidar zones 23.5/26.9/28.1/14.7; Meier white panels + glass assumed |
