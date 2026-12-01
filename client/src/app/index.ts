@@ -11,6 +11,7 @@ import { register as registerFacts } from './features/facts.ts';
 import { register as ambient } from './features/ambient.ts';
 import { register as audio } from './features/audio.ts';
 import { register as benchmark } from './features/benchmark.ts';
+import { register as bikes } from './features/bikes.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as dining } from './features/dining.ts';
@@ -42,6 +43,7 @@ const FEATURES: Feature[] = [
   // world content on top of the lit exterior (keep after terrain + sky and before facts / quests / traversal):
   { name: 'landmarks', register: landmarks },     // landmark models, registry (services 'landmarks'), map stars, Rose Bowl extras
   { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
+  { name: 'bikes', register: bikes },             // bike racks, shelters, share docks, parked bicycles (world/bike.json; before pois: its procedural racks step aside)
   { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
   { name: 'softBounds', register: softBounds },
   { name: 'stadiumReturn', register: stadiumReturn }, // Rose Bowl / Jackie Robinson Stadium: return beacons, "Back to campus" in the menu and on the map

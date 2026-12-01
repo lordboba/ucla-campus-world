@@ -19,6 +19,7 @@ import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
 import { DEFAULT_EXCLUDE, PlaceDirectory, PoiLayer, type PlaceCategory, type PlaceEntry, type PoiLayerStats } from '../../pois/index.ts';
 import type { DirectoryEntry } from '../../data/campus.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
+import type { BikeSceneryService } from './bikes.ts';
 import { landmarksService } from './landmarks.ts';
 import { skyService } from './sky.ts';
 import { terrainService } from './terrain.ts';
@@ -68,7 +69,9 @@ export async function register(ctx: AppContext): Promise<void> {
     const file = game.exterior(zone)?.terrain.stairs;
     return file ? file.stairs.filter((st) => st.flights.some((f) => !f.skip)).flatMap((st) => st.osm ?? []) : [];
   };
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone)]);
+  /** Bicycle parking / repair / rental features the bike scenery layer draws from its own models (app/features/bikes.ts). */
+  const bikeScenery = (zone: ZoneId): string[] => (ctx.services.get('bikeScenery') as BikeSceneryService | undefined)?.replacedPois(zone) ?? [];
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...bikeScenery(zone)]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);
