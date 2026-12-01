@@ -119,3 +119,6 @@ b.ramp(min(xs), max(xs), min(ys), -686.2, 'x', min(xs), PODZ, max(xs), PODZ)
 
 # ---------------------------------------------------------------- east entry plaza (red brick)
 b.paving(mk.rect(31.1, 37.0, -664.0, -642.0), z=0.03, mat='bricktread')
+
+# open the OSM building passages / arcades the game cuts through this footprint (modernkit.passage)
+mk.passages(b)

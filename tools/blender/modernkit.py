@@ -45,7 +45,7 @@ import numpy as np
 from mathutils import Vector, geometry
 
 from ucla_arch import geom, materials, site_data, textures
-from ucla_arch.geom import Frame, fbox, shape, rect_pts, prism, box
+from ucla_arch.geom import Frame, fbox, shape, rect_pts, prism, box, beam
 
 AO_REVEAL, AO_SOFFIT = geom.AO_REVEAL, geom.AO_SOFFIT
 REPO = site_data.REPO
@@ -696,3 +696,164 @@ def plaza(b, poly, z=0.03, mat='concrete'):
 
 def tri_count(acc):
     return sum(len(f) - 2 for f in acc.F)
+
+
+# ============================================================================================ passages
+
+
+def _clip_plane(poly, attrs, n, d, keep_le):
+    """Sutherland-Hodgman: keep the part of a convex polygon with n.p <= d (keep_le) or >= d."""
+    out, oat = [], []
+    m = len(poly)
+    for i in range(m):
+        a, b = poly[i], poly[(i + 1) % m]
+        aa, ab = attrs[i], attrs[(i + 1) % m]
+        da, db = n.dot(a) - d, n.dot(b) - d
+        ina = da <= 1e-7 if keep_le else da >= -1e-7
+        inb = db <= 1e-7 if keep_le else db >= -1e-7
+        if ina:
+            out.append(a); oat.append(aa)
+        if ina != inb:
+            t = da / (da - db)
+            out.append(a + (b - a) * t)
+            oat.append(tuple(x + (y - x) * t for x, y in zip(aa, ab)))
+    return out, oat
+
+
+def _subtract_box(acc, planes):
+    """Remove from every face of acc the part inside the convex region {n.p <= d for all planes}."""
+    V, F, M, AO, UV = acc.V, acc.F, acc.M, acc.AO, acc.UV
+    acc.V, acc.F, acc.M, acc.AO, acc.UV = [], [], [], [], {}
+    removed = 0
+    for fi, f in enumerate(F):
+        pts = [Vector(V[i]) for i in f]
+        uv = UV.get(fi)
+        attrs = [tuple(AO[fi][k:k + 1]) + (tuple(uv[k]) if uv is not None else ()) for k in range(len(f))]
+        # quick reject: all vertices outside one plane
+        if any(all(n.dot(p) - d >= -1e-6 for p in pts) for n, d in planes):
+            _emit(acc, pts, attrs, M[fi], uv is not None)
+            continue
+        cur, cat = pts, attrs
+        for n, d in planes:
+            o, oa = _clip_plane(cur, cat, n, d, False)
+            if len(o) >= 3:
+                _emit(acc, o, oa, M[fi], uv is not None)
+            cur, cat = _clip_plane(cur, cat, n, d, True)
+            if len(cur) < 3:
+                break
+        removed += 1
+    return removed
+
+
+def _emit(acc, pts, attrs, mat, has_uv):
+    n = geom.newell(pts)
+    if n.length < 1e-7:
+        return
+    base = len(acc.V)
+    acc.V.extend(tuple(p) for p in pts)
+    acc.F.append(tuple(range(base, base + len(pts))))
+    acc.M.append(mat)
+    acc.AO.append([a[0] for a in attrs])
+    if has_uv:
+        acc.UV[len(acc.F) - 1] = [a[1:3] for a in attrs]
+
+
+def _inside(poly, x, y):
+    c = False
+    n = len(poly)
+    for i in range(n):
+        (x1, y1), (x2, y2) = poly[i], poly[(i + 1) % n]
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            c = not c
+    return c
+
+
+def _passage_file():
+    for p in (os.path.join(REPO, 'client', 'public', 'world', 'passages.json'),
+              os.path.join(REPO, 'data', 'arch', 'passages_snapshot.json')):
+        if os.path.exists(p):
+            return json.load(open(p))['passages']
+    return []
+
+
+def passage(b, line, width, clearance, mat='concrete', trim='precast', open_sides=True, z_floor=None, ext=0.6):
+    """Opens a walk-through passage through the building's mass along `line` (GAME xz points, as in
+    client/public/world/passages.json): removes every face of b.B inside the corridor (width x
+    clearance above the ground) and lines it: side walls (where the side lies inside the footprint,
+    so an arcade along an edge stays open to the street, with piers every 4 m), a soffit, and a trim
+    frame at each mouth on the footprint edge. Removes manifest solids that overlap the corridor.
+    Call it at the END of a spec (after all geometry). Returns the number of faces cut."""
+    pts = [(x, -z) for x, z in line]
+    fp = osm_poly(b)
+    hw = width / 2.0
+    gz = [ground_at(b, x, y) for x, y in pts]
+    zf = min(gz) if z_floor is None else z_floor
+    zt = (max(gz) if z_floor is None else z_floor) + clearance
+    cut = 0
+    rects = []
+    for k in range(len(pts) - 1):
+        p0, p1 = Vector(pts[k]), Vector(pts[k + 1])
+        L = (p1 - p0).length
+        if L < 0.05:
+            continue
+        dvec = (p1 - p0).normalized()
+        nvec = Vector((dvec.y, -dvec.x))
+        e0 = ext if k == 0 else hw
+        e1 = ext if k == len(pts) - 2 else hw
+        s0, s1 = -e0, L + e1
+        D3 = Vector((dvec.x, dvec.y, 0)); N3 = Vector((nvec.x, nvec.y, 0)); Z3 = Vector((0, 0, 1))
+        O = Vector((p0.x, p0.y, 0))
+        planes = [(D3, D3.dot(O) + s1), (-D3, -(D3.dot(O) + s0)), (N3, N3.dot(O) + hw), (-N3, -(N3.dot(O) - hw)),
+                  (Z3, zt), (-Z3, -(zf - 0.4))]
+        cut += _subtract_box(b.B, planes)
+        # lining, in 1 m slices
+        fr = Frame(tuple(p0), tuple(p1))
+        n_sl = max(1, int(math.ceil((s1 - s0) / 1.0)))
+        for j in range(n_sl):
+            a = s0 + (s1 - s0) * j / n_sl; c = s0 + (s1 - s0) * (j + 1) / n_sl
+            mid = fr.P((a + c) / 2, 0, 0)
+            if not _inside(fp, mid.x, mid.y):
+                continue
+            for side in (-1, 1):
+                w = side * hw
+                q = fr.P((a + c) / 2, 0, w + side * 0.3)
+                if _inside(fp, q.x, q.y):
+                    quad = [fr.P(a, zf - 0.4, w), fr.P(c, zf - 0.4, w), fr.P(c, zt, w), fr.P(a, zt, w)]
+                    b.B.oface([tuple(v) for v in quad], mat, tuple(-N3 * side), geom.AO_REVEAL)
+                elif open_sides and j % 4 == 0:
+                    fbox(b.B, fr, a, min(c, a + 0.5), zf - 0.4, zt, w + side * 0.5, w, mat) if side > 0 else \
+                        fbox(b.B, fr, a, min(c, a + 0.5), zf - 0.4, zt, w, w - 0.5, mat)
+            quad = [fr.P(a, zt, -hw), fr.P(c, zt, -hw), fr.P(c, zt, hw), fr.P(a, zt, hw)]
+            b.B.oface([tuple(v) for v in quad], 'soffit', (0, 0, -1), geom.AO_SOFFIT)
+        # mouth trims where the line meets the footprint edge
+        for end, s_end, sgn in ((p0, s0 + ext * (k == 0), -1), (p1, s1 - ext * (k == len(pts) - 2), 1)):
+            inner = fr.P(s_end - sgn * 1.0, 0, 0); outer = fr.P(s_end + sgn * 1.0, 0, 0)
+            if _inside(fp, inner.x, inner.y) and not _inside(fp, outer.x, outer.y):
+                u = s_end
+                for w0, w1 in ((-hw - 0.3, -hw), (hw, hw + 0.3)):
+                    beam(b.B, fr.P(u, zf, (w0 + w1) / 2), fr.P(u, zt + 0.3, (w0 + w1) / 2), 0.3, 0.3, trim)
+                beam(b.B, fr.P(u, zt + 0.15, -hw - 0.3), fr.P(u, zt + 0.15, hw + 0.3), 0.3, 0.3, trim)
+        xs = [fr.P(s, 0, w).x for s in (s0, s1) for w in (-hw, hw)]
+        ys = [fr.P(s, 0, w).y for s in (s0, s1) for w in (-hw, hw)]
+        rects.append((min(xs), max(xs), -max(ys), -min(ys)))
+    keep = []
+    for s in b.solids:
+        if any(s[0] < r[1] and s[1] > r[0] and s[2] < r[3] and s[3] > r[2] for r in rects):
+            continue
+        keep.append(s)
+    b.solids[:] = keep
+    return cut
+
+
+def passages(b, skip=(), **kw):
+    """Opens every passage that client/public/world/passages.json (or the snapshot
+    data/arch/passages_snapshot.json) maps through this building: one line per spec,
+    `mk.passages(b)` at the end. skip: OSM way ids to leave closed. kw: passage() options."""
+    bid = b.osm.get('id') if b.osm else None
+    out = []
+    for p in _passage_file():
+        if bid in p.get('buildingIds', ()) and p['id'] not in skip:
+            n = passage(b, p['line'], p['width'], p['clearance'], **kw)
+            out.append((p['id'], n))
+    print('passages opened:', out)
+    return out

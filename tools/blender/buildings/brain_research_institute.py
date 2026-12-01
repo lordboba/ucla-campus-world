@@ -38,3 +38,6 @@ def skin_for(zi, fr, kind):
 ms.zoned(b, [(P, 39.2, 0.9), (mk.rect(-39.4, -33.6, -508.0, -498.6), 46.0, 0.0), (mk.rect(-17.9, -13.3, -508.0, -498.4), 46.0, 0.0),
              (mk.rect(-39.4, -34.4, -514.6, -508.0), 43.2, 0.0)], z0, skin_for,
          neighbours=[(REED, 14.6 - 9.87 + 8.37 + 0.8), SEMEL], parapet_mat='precast', coping='alum')
+
+# open the OSM building passages / arcades the game cuts through this footprint (modernkit.passage)
+mk.passages(b)

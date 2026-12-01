@@ -137,5 +137,6 @@ mk.penthouse(b, mk.rect(5.0, 30.0, -255.0, -240.0), ROOF, 2.2)
 # site: forecourt strip along the podium
 mk.plaza(b, mk.rect(-31.0, -27.5, -273.0, -220.0))
 
+mk.passages(b)
 print(b.summary())
 print('tris', mk.tri_count(B), mk.tri_count(G))

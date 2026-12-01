@@ -77,4 +77,5 @@ fr_n = Frame((3.2, -367.2), (-27.2, -368.3))
 mk.canopy(b.B, fr_n, 20.5, 30.0, 4.0, 2.8, mat='precast', posts=[21.0])
 mk.plaza(b, [(-28.0, -368.2), (-15.0, -367.8), (-15.0, -361.0), (-28.0, -361.4)])
 
+mk.passages(b)
 print(b.summary())
