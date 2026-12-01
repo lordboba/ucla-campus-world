@@ -151,7 +151,7 @@ export class PlayerController {
     const floor = Math.max(this.groundY, ground ? ground(cx, cz) : -Infinity) + 0.25;
     this.camera.position.set(cx, Math.max(floor, t.y + sp * d), cz);
     this.camera.lookAt(t);
-    this.avatar.group.visible = d > 1.0; // do not look through our own head when squeezed against a wall
+    this.avatar.group.visible = d > 1.5; // squeezed against a wall (small rooms, corridors): hide our own body rather than fill the view with it
   }
 
   private syncState(anim: LocalState['anim']): void {
