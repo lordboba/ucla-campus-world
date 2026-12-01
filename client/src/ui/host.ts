@@ -20,6 +20,8 @@ export interface UiHost {
   /** Block/unblock gameplay input for a named reason ('map', 'menu', ...). */
   blockInput(reason: string, blocked: boolean): void;
   start(name: string, color: string): void;
+  /** Gameplay input (false while a panel / menu / modal holds it): hotkeys that OPEN something check it. Optional for tests. */
+  readonly input?: { readonly enabled: boolean };
   /** Trigger the focused interactable (touch button / prompt click). */
   interact(): void;
 }

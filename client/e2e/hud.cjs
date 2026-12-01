@@ -108,6 +108,12 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
   await a.keyboard.press('KeyJ');
   check('J opens the quest board', await waitFor(async () => (await qs(a)).view === 'board' && await visible(a, '.qs-panel'), 30000), (await qs(a)).view);
   await sleep(1500); await shot(a, '6-quest-board');
+  const focused = await a.evaluate(() => document.activeElement?.tagName);
+  await a.keyboard.press('Enter'); await sleep(800);
+  check('board: no button is focused by default, Enter starts no quest', focused !== 'BUTTON' && !(await qs(a)).solo && (await qs(a)).view === 'board', { focused, solo: (await qs(a)).solo });
+  await a.keyboard.press('KeyJ'); await sleep(1200);
+  check('J closes the board again (and it stays closed)', (await qs(a)).view === null && await a.evaluate(() => window.__game.game.input.enabled), (await qs(a)).view);
+  await a.keyboard.press('KeyJ'); await waitFor(async () => (await qs(a)).view === 'board', 20000);
   await a.keyboard.press('Escape');
   check('Esc closes the board, menu stays closed', await waitFor(async () => (await qs(a)).view === null, 20000) && !(await gs(a)).gameplay.menuOpen);
   check('free roam: no tracker chip', !(await visible(a, '.qs-tracker')));

@@ -254,7 +254,11 @@ export class QuestUi {
       // J closes the board again (the focus trap keeps gameplay keys from leaving the panel, so handle it here)
       this.panel.addEventListener('keydown', (e: KeyboardEvent) => {
         const t = e.target as HTMLElement | null;
-        if ((e.key === 'j' || e.key === 'J') && this.view === 'board' && !e.ctrlKey && !e.metaKey && !e.altKey && t && t.tagName !== 'INPUT') { e.preventDefault(); this.close(); }
+        if ((e.key === 'j' || e.key === 'J') && this.view === 'board' && !e.ctrlKey && !e.metaKey && !e.altKey && t && t.tagName !== 'INPUT') {
+          // stop it here: close() removes the focus trap that would have, and a window-level J binding (the game's)
+          // would then see a closed board and open it again
+          e.preventDefault(); e.stopPropagation(); this.close();
+        }
       });
       this.releaseTrap = trapFocus(this.panel, () => { this.back(); });
     }
