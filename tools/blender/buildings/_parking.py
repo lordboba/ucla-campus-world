@@ -1104,7 +1104,7 @@ class Garage:
             box(B, x - 0.25 if x == x1 else x, x if x == x1 else x + 0.25, y0, y1, top - SLAB - depth, top, mat, bottom=True)
             if rail_ends:
                 box(B, x - 0.2 if x == x1 else x, x if x == x1 else x + 0.2, y0, y1, top, top + 1.05, mat)
-                self.b.solid(x - 0.2 if x == x1 else x, x if x == x1 else x + 0.2, y0, y1, top + 1.05)
+                # no solid: a collider here would stand in the street that runs under the portal
         # transverse girders and columns
         x = x0 + girder / 2
         n_cols = 0
