@@ -4,7 +4,10 @@
   "zone": "ucla",
   "buildingId": "relation/331542",
   "url": "models/center_for_health_sciences.glb",
-  "solids": [],
+  "solids": [
+    [30.9, 55.0, 515.0, 556.0, 5.3],
+    [89.5, 132.9, 512.9, 528.0, 4.2]
+  ],
   "ramps": [],
-  "stats": {"triangles": 16655, "glb_mb": 1.65}
+  "stats": {"triangles": 16739, "glb_mb": 1.65}
 }
