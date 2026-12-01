@@ -1,0 +1,45 @@
+{
+ "id": "way/422876654",
+ "name": "Upper Picnic Area Modular Units",
+ "osm_height": 4.5,
+ "osm_levels": 1,
+ "ground": {
+  "median": 163.65,
+  "p5": 162.98,
+  "p95": 164.28
+ },
+ "height": {
+  "p50": 4.14,
+  "p90": 4.29,
+  "p99": 6.51,
+  "max": 7.04
+ },
+ "roof_cover": 0.974,
+ "veg_share_in_footprint": 0.023,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 4.14,
+   "zmax": 4.9,
+   "area": 168.2,
+   "cx": -762.0,
+   "cy": 499.5,
+   "bbox": [
+    -771.2,
+    -753.2,
+    489.9,
+    509.4
+   ],
+   "slope_deg": 0.4,
+   "rms": 0.19,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -785.0,
+  "y0": 476.7,
+  "cell": 0.5,
+  "nx": 92,
+  "ny": 92
+ }
+}

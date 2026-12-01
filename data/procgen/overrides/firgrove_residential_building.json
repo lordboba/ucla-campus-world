@@ -1,0 +1,26 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "window": "punched",
+  "win_w": 1.2,
+  "win_frac": 0.6,
+  "sill": true,
+  "parapet_mat": "stucco"
+ },
+ "floors": 4,
+ "kit": [
+  {
+   "type": "canopy",
+   "wall": "E",
+   "u0": 0.05,
+   "u1": 0.3,
+   "depth": 2.5,
+   "height": 3.2,
+   "z0": 0,
+   "w0": 0
+  }
+ ],
+ "notes": "sv_E.jpg (E wall): cream/tan stucco block, four storeys of punched windows with sills, teal-green metal roof-edge trim, small tile-roofed entrance canopy at ground on the left of the wall. The white tall wing at the left and the tower at the right are not in this wall's face so left at default. The canopy position along the wall is a guess from the photo. Roofs and footprint left to the lidar.",
+ "_source": "swarm (haiku)"
+}

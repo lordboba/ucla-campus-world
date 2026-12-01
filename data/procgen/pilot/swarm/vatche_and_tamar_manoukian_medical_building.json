@@ -1,0 +1,9 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "window": "punched", "win_w": 1.6, "win_frac": 0.6,
+                 "sill": true, "bay": 3.4,
+                 "bands": {"mat": "stucco", "h": 0.15, "every": "floor"}},
+  "floors": 8,
+  "walls": {"E": {"window": "punched", "win_w": 1.6}, "W": {"window": "punched", "win_w": 1.6}},
+  "notes": "sv_E and sv_W: pale beige stucco tower, punched windows about 1.5 m wide on a ~3.4 m bay, thin horizontal reveal lines every floor, roughly 8 storeys. sv_W also shows a rounded (curved) corner, which the generator cannot express. sv_N and sv_S were unclear (white block and sky), so N and S are left at default. The 464647137962772 street photo shows the same pale punched-window facade, no entrance visible."
+}

@@ -1,0 +1,9 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.1, "window": "punched", "win_w": 1.7, "win_frac": 0.5, "sill": true},
+  "floors": 4,
+  "walls": {
+    "W": {"mat": "stucco", "window": "punched", "win_w": 1.7, "win_frac": 0.5, "sill": true}
+  },
+  "notes": "Only sv_W.jpg (Street View, W wall) was usable. It shows cream/tan stucco with a recessed vertical pilaster, punched windows with stone-coloured sills (two arched-top upper windows, one rectangular lower window), balconies on the right, and a green-grey coping at the roof edge. Floors set to 4 from the lidar eave height (16.6 m / ~4.1 m per storey). Windows widened to 1.7 m and made shorter to match the photo proportions. Other walls had no photo and are left at generator defaults. The arched window tops and the pilaster are not expressible in modern_stucco. The other photos (trees, road, sidewalk) show no building facade."
+}

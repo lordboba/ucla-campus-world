@@ -1,0 +1,6 @@
+{
+  "style": "modern_concrete",
+  "style_args": {"mat": "concrete", "floor_h": 4.2, "window": "ribbon", "win_frac": 0.62, "parapet_mat": "concrete"},
+  "walls": {"W": {"window": "ribbon", "win_frac": 0.75}},
+  "notes": "sv_W: exposed pale-beige concrete frame (columns + deep floor slabs) with recessed open balcony walkways, mesh rails, dark glazing and red brick infill panels behind; ground floor recessed behind columns; ~4.2 m storeys. Read as concrete with continuous dark ribbons. Style applied building-wide because style is building-level; only the W wall has a photo, other walls are not verified. The posed sv_W compare render is all black (camera appears to be inside the massing or under the ground; pose height -0.23 m), so the W wall was judged from the SW corner view only. The kit can't express the open balcony walkways, mesh railings, projecting fins or brick infill behind the frame."
+}

@@ -1,0 +1,15 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 3.6,
+  "window": "punched",
+  "win_w": 1.4,
+  "win_frac": 0.6,
+  "sill": true,
+  "tower_mat": "stucco"
+ },
+ "floors": 4,
+ "notes": "Mapillary (227612805398309) and sv_N/sv_S show a pale stone-coloured stucco/concrete-panel facade, 4 storeys of punched windows with sills, dark glazed ground-floor entries, and a clock tower with pilasters at the top on the N side (sv_N). Towers are stucco (not brick). Walls with no photo (W, E) left at default.",
+ "_source": "swarm (haiku)"
+}

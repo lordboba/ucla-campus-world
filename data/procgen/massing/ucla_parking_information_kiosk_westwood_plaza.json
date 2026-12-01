@@ -1,0 +1,28 @@
+{
+ "id": "way/792359253",
+ "name": "UCLA Parking Information Kiosk Westwood Plaza",
+ "osm_height": 10,
+ "osm_levels": 3,
+ "ground": {
+  "median": 113.22,
+  "p5": 112.98,
+  "p95": 113.54
+ },
+ "height": {
+  "p50": 3.43,
+  "p90": 3.69,
+  "p99": 3.73,
+  "max": 3.73
+ },
+ "roof_cover": 1.0,
+ "veg_share_in_footprint": 0.0,
+ "building_class_share": 0.0,
+ "parts": [],
+ "grid": {
+  "x0": -104.6,
+  "y0": -331.5,
+  "cell": 0.5,
+  "nx": 56,
+  "ny": 62
+ }
+}

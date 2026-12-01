@@ -119,7 +119,10 @@ export class Guidance {
     if (!sceneId.startsWith('exterior:')) return null; // bus ride etc.
     // a place outside every zone (Clark Library): there is nowhere to walk to — say how to get there
     if (w.offCampus) return { text: `${w.label} is off campus — open the map (M) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
-    return outdoorGuide(w, s.pos[0], s.pos[2], s.zone, host.currentZone()?.busStops ?? []);
+    const g = outdoorGuide(w, s.pos[0], s.pos[2], s.zone, host.currentZone()?.busStops ?? []);
+    // stand the marker on the ground there (the campus is hilly)
+    const cur = host.scenes.current as { groundAt?(x: number, z: number, fromY?: number): number } | null;
+    return cur?.groundAt ? { ...g, y: cur.groundAt(g.x, g.z, Infinity) } : g;
   }
 
   private frame(now: number): void {

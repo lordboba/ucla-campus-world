@@ -1,0 +1,771 @@
+[
+ {
+  "slug": "acosta_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "aloe_court",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "bel_air_west_gate",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "boyer_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 1,
+  "walls": 1
+ },
+ {
+  "slug": "bradley_international_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 3,
+  "walls": 1
+ },
+ {
+  "slug": "bunche_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "california_nanosystems_institute",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "campus_services_building_1_422876532",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "campus_services_building_1_422876533",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 1,
+  "walls": 1
+ },
+ {
+  "slug": "cedar_residential_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "centennial_hall",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "center_for_health_sciences",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "charles_e_young_research_library",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "court_of_sciences_student_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "courtside",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "dodd_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "doris_stein_eye_research_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 1,
+  "walls": 1
+ },
+ {
+  "slug": "dykstra_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "easton_softball_stadium",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "edwin_w_pauley_pavilion",
+  "status": "PASS",
+  "why": "",
+  "style": "glass_curtain",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "engineering_vi",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "factor_health_sciences_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "faculty_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "firgrove_residential_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 1,
+  "walls": 0
+ },
+ {
+  "slug": "fowler_museum",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "gayley_heights",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "geffen_hall_12978307",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "geffen_hall_12978307#1",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 3
+ },
+ {
+  "slug": "geffen_hall_12978307#2",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "gold_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "gonda_goldschmeid_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 1,
+  "walls": 2
+ },
+ {
+  "slug": "gseis",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "hedrick_summit",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "hershey_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "holly_residential_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "institute_for_pure_and_applied_mathematics",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "jd_morgan_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "john_wooden_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 2,
+  "walls": 1
+ },
+ {
+  "slug": "jules_stein_eye_institute",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 1,
+  "walls": 2
+ },
+ {
+  "slug": "kaufman_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "romanesque",
+  "kit": 0,
+  "walls": 3
+ },
+ {
+  "slug": "kerckhoff_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "collegiate_gothic",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "kinsey_teaching_pavilion",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 1,
+  "walls": 1
+ },
+ {
+  "slug": "knudsen_hall",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "la_kretz_botany_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "life_sciences_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "luskin_conference_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "luvalle_commons",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 3,
+  "walls": 1
+ },
+ {
+  "slug": "macdonald_medical_research_laboratory",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "macgowan_east",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "macgowan_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "magnolia_court",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "marion_davies_children_s_health_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "melnitz_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "mo_ostin_basketball_center",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "moore_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "romanesque",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "mullin_management_commons",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "murphy_hall",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "neuroscience_research_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "olympic_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "orthopaedic_hospital_research_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "ostin_music_center_a",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "ostin_music_center_b",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "parking_1",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "parking_5",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 2,
+  "walls": 2
+ },
+ {
+  "slug": "parking_8",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 1,
+  "walls": 2
+ },
+ {
+  "slug": "parking_9",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "parking_e",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "parking_rc",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "perloff_hall",
+  "status": "PASS",
+  "why": "",
+  "style": null,
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "peter_morton_medical_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "physics_astronomy_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "plant_growth_center",
+  "status": "PASS",
+  "why": "",
+  "style": "glass_curtain",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "pritzker_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "public_affairs_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "reed_neurological_research_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "rieber_terrace",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "rieber_vista",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 1,
+  "walls": 1
+ },
+ {
+  "slug": "rolfe_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "ronald_reagan_ucla_medical_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "rosenfeld_hall",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "saxon_commons",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "school_of_law",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "school_of_public_health",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 1,
+  "walls": 2
+ },
+ {
+  "slug": "semel_institute_for_neuroscience_and_human_behavior",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "southern_regional_library_facility",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "sproul_cove",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "sproul_hall_422876661",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "sproul_landing",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 2,
+  "walls": 3
+ },
+ {
+  "slug": "strathmore_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 1,
+  "walls": 2
+ },
+ {
+  "slug": "student_activities_center_sac",
+  "status": "PASS",
+  "why": "",
+  "style": "romanesque",
+  "kit": 2,
+  "walls": 4
+ },
+ {
+  "slug": "ucla_police_department",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "ucla_school_of_dentistry",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "ueberroth_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_concrete",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "university_cooperative_housing_association",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "vatche_and_tamar_manoukian_medical_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 2
+ },
+ {
+  "slug": "wallis_annenberg_stadium",
+  "status": "BLOCKED",
+  "why": "no form returned"
+ },
+ {
+  "slug": "wasserman_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "wasserman_football_center",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 1
+ },
+ {
+  "slug": "wendy_and_leonard_goldberg_medical_building",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_stucco",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "wooden_west",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 0,
+  "walls": 0
+ },
+ {
+  "slug": "young_hall",
+  "status": "PASS",
+  "why": "",
+  "style": "modern_brick",
+  "kit": 2,
+  "walls": 1
+ }
+]

@@ -1,0 +1,8 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.2, "window": "punched", "win_w": 1.8, "win_frac": 0.6, "sill": true},
+  "walls": {
+    "S": {"mat": "stucco", "window": "punched", "win_w": 2.2, "win_frac": 0.55, "sill": true, "spandrel": "stucco"}
+  },
+  "notes": "Photos sv_S and sv_S_2 (both looking at the south facade) show a pale cream/white stucco-finish block with deep punched windows and projecting sunshade fins on the upper floors (sv_S), plus a white tower with glazed bays and a tan stone block at left (sv_S_2). Only the S walls have photos, so S uses stucco punched windows with sills and spandrel bands. Walls N, E and W have no photos and keep the generator default. Brick bands from the earlier render were not in the photos and are not set."
+}

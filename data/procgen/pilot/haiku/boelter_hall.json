@@ -1,0 +1,15 @@
+{
+  "style": "modern_concrete",
+  "floors": 6,
+  "walls": {
+    "W": {
+      "mat": "concrete",
+      "floor_h": 4.2,
+      "window": "ribbon",
+      "win_frac": 0.7,
+      "ground": "glazed",
+      "bands": {"mat": "brick", "h": 1.2, "every": "floor"}
+    }
+  },
+  "notes": "Photo sv_W (Street View, facing W): grey-beige concrete frame with exposed square columns and deep ribbon glazing set back behind the columns, with red brick spandrel panels between floors. About 6 storeys above a recessed ground floor with a shop-front style entrance. Only the W wall has a photo, so S, E and N keep the generator defaults; no form changes to parts or kit."
+}

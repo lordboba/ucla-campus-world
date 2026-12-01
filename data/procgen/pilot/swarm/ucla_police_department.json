@@ -1,0 +1,9 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.0, "window": "punched", "win_w": 1.6, "win_frac": 0.7, "sill": true},
+  "floors": 2,
+  "walls": {
+    "S": {"window": "ribbon", "spandrel": "stone"}
+  },
+  "notes": "Only sv_S shows this building: brick base with a curved tan louvered upper block and a glazed ground floor facing the camera. Brick was used for the main wall; the louvered tan cladding is approximated with a stone spandrel band, since the kit has no louvre material. sv_N shows sky, trees and a grey tiled tower, not this building, so the N and other walls keep the generator defaults. Floors set to 2 from the brick massing in the photo."
+}

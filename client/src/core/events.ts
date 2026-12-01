@@ -6,7 +6,6 @@ import type { GameState as NetGameState, PlayerState, Zone, ZoneId } from '../..
 import type { Interactable } from '../player/interaction.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import type { QualitySettings } from '../perf/settings.ts';
-import type { SkySystem } from '../sky/skySystem.ts';
 
 export type NetStatus = 'offline' | 'connecting' | 'online';
 
@@ -57,10 +56,8 @@ export interface GameEvents {
   'net:error': { message: string };
   /** Server weather report (all zones), on join and whenever it changes. Also stored in AppContext.weather. */
   'net:weather': { weather: Weather[] };
-  /** Graphics settings changed (Game.applyQuality); everything built for the old preset has been rebuilt. */
+  /** Graphics settings changed (Game.applyQuality); the exterior layer, fog range and rain budget already follow them. */
   'quality:changed': { settings: QualitySettings; previous: QualitySettings };
-  /** Game.sky was replaced by a new SkySystem (preset / draw-distance change): re-bind shared uniforms. */
-  'sky:rebuilt': { sky: SkySystem };
 }
 
 type Handler<T> = (payload: T) => void;

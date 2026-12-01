@@ -1,0 +1,7 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 3.6, "window": "punched", "win_w": 1.7, "win_frac": 0.75, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.2, "every": 3.6}},
+  "floors": 3,
+  "notes": "sv_N photo: red brick with cream stone bands and cream stone surrounds/sills around large grid-pane windows, three storeys of windows, stepped parapet. Round 2: wider windows, bands only at floor lines. sv_W photo is mostly sky and trees, so walls without a confirmed photo keep the default."
+}

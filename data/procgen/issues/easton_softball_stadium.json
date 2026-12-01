@@ -1,0 +1,322 @@
+{
+ "score": {
+  "slug": "easton_softball_stadium",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:51",
+  "mae": 1.347,
+  "rmse": 2.625,
+  "within_1m": 0.593,
+  "missing_m2": 173.2,
+  "extra_m2": 38.8,
+  "issues": 17,
+  "issue_m2": 1885.9
+ },
+ "issues": [
+  {
+   "id": "easton_softball_stadium#3",
+   "area_m2": 438.8,
+   "err_mean": 4.02,
+   "lidar_h": 4.51,
+   "model_h": 8.53,
+   "cls": "height",
+   "center": [
+    -889.7,
+    553.9
+   ],
+   "bbox": [
+    -904.4,
+    -872.9,
+    538.0,
+    568.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#4",
+   "area_m2": 1127.8,
+   "err_mean": 0.51,
+   "lidar_h": 3.1,
+   "model_h": 3.62,
+   "cls": "height",
+   "center": [
+    -855.5,
+    560.3
+   ],
+   "bbox": [
+    -886.9,
+    -828.9,
+    538.0,
+    574.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#16",
+   "area_m2": 112.8,
+   "err_mean": -2.22,
+   "lidar_h": 2.22,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -873.7,
+    618.9
+   ],
+   "bbox": [
+    -894.9,
+    -851.4,
+    604.5,
+    625.0
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#12",
+   "area_m2": 15.2,
+   "err_mean": -13.86,
+   "lidar_h": 17.32,
+   "model_h": 3.46,
+   "cls": "height",
+   "center": [
+    -823.7,
+    558.1
+   ],
+   "bbox": [
+    -826.9,
+    -819.9,
+    555.5,
+    560.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#8",
+   "area_m2": 17.0,
+   "err_mean": 9.52,
+   "lidar_h": 0.0,
+   "model_h": 9.52,
+   "cls": "extra_mass",
+   "center": [
+    -898.9,
+    550.5
+   ],
+   "bbox": [
+    -901.9,
+    -895.9,
+    546.0,
+    555.0
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#17",
+   "area_m2": 55.2,
+   "err_mean": -2.54,
+   "lidar_h": 2.54,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -838.3,
+    616.9
+   ],
+   "bbox": [
+    -848.4,
+    -827.4,
+    611.5,
+    622.0
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#15",
+   "area_m2": 9.2,
+   "err_mean": -14.97,
+   "lidar_h": 15.72,
+   "model_h": 0.75,
+   "cls": "missing_mass",
+   "center": [
+    -821.7,
+    601.8
+   ],
+   "bbox": [
+    -823.4,
+    -819.9,
+    599.5,
+    604.0
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#13",
+   "area_m2": 6.5,
+   "err_mean": -17.71,
+   "lidar_h": 17.71,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -817.3,
+    588.7
+   ],
+   "bbox": [
+    -818.9,
+    -816.4,
+    586.5,
+    590.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#11",
+   "area_m2": 10.0,
+   "err_mean": 9.01,
+   "lidar_h": 0.0,
+   "model_h": 9.01,
+   "cls": "extra_mass",
+   "center": [
+    -903.1,
+    558.0
+   ],
+   "bbox": [
+    -904.9,
+    -901.4,
+    555.5,
+    560.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#1",
+   "area_m2": 15.5,
+   "err_mean": -5.32,
+   "lidar_h": 5.32,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -864.6,
+    536.6
+   ],
+   "bbox": [
+    -868.4,
+    -859.9,
+    533.5,
+    539.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#2",
+   "area_m2": 12.8,
+   "err_mean": 3.14,
+   "lidar_h": 1.16,
+   "model_h": 4.3,
+   "cls": "height",
+   "center": [
+    -877.5,
+    537.8
+   ],
+   "bbox": [
+    -880.9,
+    -874.9,
+    535.0,
+    541.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#10",
+   "area_m2": 13.8,
+   "err_mean": -2.65,
+   "lidar_h": 4.37,
+   "model_h": 1.72,
+   "cls": "height",
+   "center": [
+    -830.1,
+    552.6
+   ],
+   "bbox": [
+    -832.4,
+    -827.9,
+    550.0,
+    555.0
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#14",
+   "area_m2": 13.0,
+   "err_mean": -1.81,
+   "lidar_h": 1.81,
+   "model_h": 0.0,
+   "cls": "height",
+   "center": [
+    -900.1,
+    594.4
+   ],
+   "bbox": [
+    -902.4,
+    -897.9,
+    590.5,
+    598.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#5",
+   "area_m2": 9.8,
+   "err_mean": 1.68,
+   "lidar_h": 0.11,
+   "model_h": 1.8,
+   "cls": "height",
+   "center": [
+    -833.7,
+    540.3
+   ],
+   "bbox": [
+    -835.9,
+    -831.9,
+    539.0,
+    542.0
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#7",
+   "area_m2": 6.5,
+   "err_mean": 2.01,
+   "lidar_h": 4.72,
+   "model_h": 6.73,
+   "cls": "height",
+   "center": [
+    -870.0,
+    545.1
+   ],
+   "bbox": [
+    -871.9,
+    -867.9,
+    544.0,
+    546.5
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#9",
+   "area_m2": 7.5,
+   "err_mean": 1.66,
+   "lidar_h": 5.1,
+   "model_h": 6.76,
+   "cls": "height",
+   "center": [
+    -835.4,
+    548.7
+   ],
+   "bbox": [
+    -836.9,
+    -833.9,
+    546.0,
+    551.0
+   ]
+  },
+  {
+   "id": "easton_softball_stadium#6",
+   "area_m2": 14.5,
+   "err_mean": 0.81,
+   "lidar_h": 1.0,
+   "model_h": 1.81,
+   "cls": "height",
+   "center": [
+    -830.7,
+    545.2
+   ],
+   "bbox": [
+    -832.9,
+    -827.9,
+    541.5,
+    549.0
+   ]
+  }
+ ]
+}

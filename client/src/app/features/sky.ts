@@ -1,23 +1,25 @@
-// sky feature — real Los Angeles time + real weather. The SkySystem lives in Game (game.sky: it lights
-// every outdoor scene from the first frame and is updated/attached there); this file connects it to the
-// rest of the app: server weather -> ctx.weather + the sky, the HUD clock / weather line, a 'sky'
-// service (state, wind + wetness uniforms for materials / trees) and the TEST-ONLY override hook.
+// sky feature — real Los Angeles time + real weather. The SkyDriver lives in Game (game.sky: from the first
+// frame it drives the lit exterior's own rig — world/sky.ts sun, HDR sky light, fog, AgX grading — with the
+// real sun position and the server's weather, and lets it rain); this file connects it to the rest of the
+// app: server weather -> ctx.weather + the sky, the HUD clock / weather line, a 'sky' service (state, wind
+// + wetness uniforms for materials / trees) and the TEST-ONLY override hook.
 // Owner rule: there is NO player-facing control over time or weather — nothing here adds UI for it.
 import type { Weather, WeatherCondition } from '../../../../shared/protocol-ext.ts';
 import type { ZoneId } from '../../../../shared/types.ts';
 import { formatLaClock, formatWeatherHud } from '../../sky/hud.ts';
 import { fallbackWeather, type SkyState } from '../../sky/skyState.ts';
 import { ZONE_LATLON, sunEvents } from '../../sky/solar.ts';
-import type { SkySystem, WindUniforms } from '../../sky/skySystem.ts';
+import type { SkyDriver } from '../../sky/driver.ts';
+import type { WindUniforms } from '../../sky/skySystem.ts';
 import { h, setText } from '../../ui/dom.ts';
 import type { AppContext } from '../context.ts';
 
 export interface SkyService {
-  /** The live SkySystem (replaced on preset changes: read it each time, or listen to 'sky:rebuilt'). */
-  readonly system: SkySystem;
+  /** The live SkyDriver (one instance for the whole session). */
+  readonly system: SkyDriver;
   /** Smoothed lighting / weather state of this frame. */
   readonly state: SkyState;
-  /** Shareable uniforms (wind for foliage / flags, wetness for ground). Re-read after 'sky:rebuilt'. */
+  /** Shareable uniforms (wind for foliage / flags, wetness for ground). */
   readonly wind: WindUniforms;
   readonly wetness: { value: number };
   /** Weather the sky currently shows for the player's zone (null before the first report). */
@@ -126,7 +128,10 @@ export function register(ctx: AppContext): void {
         serverWeather: [...ctx.weather.values()],
         daylight: s.daylight, sunElevation: s.sunElevationDeg, cloudCover: s.cloudCover, rainIntensity: s.rainIntensity, wetness: s.wetness,
         fogDensity: s.fogDensity, exposure: s.exposure, windStrength: s.windStrength,
-        shadows: game.renderer.shadowMap.enabled ? game.sky.lights.cascades : 0, attached: !!game.sky.group.parent,
+        shadows: game.renderer.shadowMap.enabled ? 1 : 0, attached: game.sky.attached,
+        // the rig as driven right now (world/sky.ts SkyLook + ground light)
+        look: { sunIntensity: game.sky.look.sunIntensity, sunColor: [...game.sky.look.sunColor], skyIntensity: game.sky.look.skyIntensity, groundScale: [...game.sky.look.groundScale], fogNear: game.sky.look.fogNear, fogFar: game.sky.look.fogFar, hdrBackground: game.sky.look.hdrBackground, exposure: game.sky.look.exposure },
+        rainStreaks: game.sky.rain.count,
       };
     },
   });

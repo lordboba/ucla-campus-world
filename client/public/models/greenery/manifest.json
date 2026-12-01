@@ -1,0 +1,486 @@
+{
+ "version": 1,
+ "generator": "tools/blender/greenery/build.py",
+ "coords": "glTF Y-up metres (x east, y up, z south); origin = trunk base on the ground",
+ "lod": "lod0 hero (< lodDistances[0]), lod1 mid (< lodDistances[1]), lod2 3-plane impostor beyond",
+ "species": {
+  "california_sycamore": {
+   "file": "california_sycamore.glb",
+   "form": "sycamore",
+   "common": "California sycamore",
+   "botanical": "Platanus racemosa",
+   "season": "summer",
+   "sizeMB": 2.08,
+   "lodDistances": [
+    44,
+    151
+   ],
+   "knobs": {
+    "height": 17.0,
+    "spread": 20.0,
+    "trunk_d": 0.95,
+    "stems": [
+     1,
+     3
+    ],
+    "lean_range": [
+     20,
+     36
+    ],
+    "stem_len": 0.36,
+    "limbs": [
+     3,
+     5
+    ],
+    "zigzag": 0.5,
+    "crown_base": 0.26,
+    "offset": 0.4,
+    "clumps": 16,
+    "density": 1.05,
+    "leaf_size": 0.72,
+    "lump": 0.28,
+    "free": 0.1,
+    "n_leaves": 13,
+    "leaf_len": 0.2,
+    "season": "summer"
+   },
+   "variants": [
+    {
+     "seed": 1,
+     "lods": [
+      {
+       "node": "california_sycamore_s1_lod0",
+       "tris": 16692
+      },
+      {
+       "node": "california_sycamore_s1_lod1",
+       "tris": 3649
+      },
+      {
+       "node": "california_sycamore_s1_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -14.668,
+       -0.759,
+       -8.944
+      ],
+      "max": [
+       4.267,
+       17.594,
+       10.911
+      ]
+     },
+     "height": 17.59,
+     "crownRadius": 9.93,
+     "collisionRadius": 0.55
+    },
+    {
+     "seed": 2,
+     "lods": [
+      {
+       "node": "california_sycamore_s2_lod0",
+       "tris": 14176
+      },
+      {
+       "node": "california_sycamore_s2_lod1",
+       "tris": 2871
+      },
+      {
+       "node": "california_sycamore_s2_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -10.261,
+       -0.423,
+       -13.128
+      ],
+      "max": [
+       10.277,
+       17.626,
+       6.354
+      ]
+     },
+     "height": 17.63,
+     "crownRadius": 10.27,
+     "collisionRadius": 0.55
+    },
+    {
+     "seed": 3,
+     "lods": [
+      {
+       "node": "california_sycamore_s3_lod0",
+       "tris": 14008
+      },
+      {
+       "node": "california_sycamore_s3_lod1",
+       "tris": 2671
+      },
+      {
+       "node": "california_sycamore_s3_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -6.94,
+       -0.462,
+       -11.223
+      ],
+      "max": [
+       13.106,
+       16.963,
+       8.581
+      ]
+     },
+     "height": 16.96,
+     "crownRadius": 10.02,
+     "collisionRadius": 0.55
+    }
+   ]
+  },
+  "canary_island_pine": {
+   "file": "canary_island_pine.glb",
+   "form": "pine",
+   "common": "Canary Island pine",
+   "botanical": "Pinus canariensis",
+   "season": "summer",
+   "sizeMB": 2.56,
+   "lodDistances": [
+    53,
+    182
+   ],
+   "knobs": {
+    "height": 22.0,
+    "spread": 11.0,
+    "trunk_d": 0.7,
+    "clear": 0.18,
+    "whorl": 0.85,
+    "per_whorl": [
+     3,
+     4
+    ],
+    "reach": 1.0,
+    "elev": [
+     -18,
+     25
+    ],
+    "upturn": 0.9,
+    "droop": 0.45,
+    "gap": 0.3,
+    "top": "conic",
+    "epicormic": 0.6,
+    "tuft_size": 1.1,
+    "needle_len": 0.6,
+    "needle_droop": 1.4,
+    "branchlet": [
+     0.4,
+     1.2
+    ],
+    "density": 1.0,
+    "sinuous": 0.04,
+    "season": "summer"
+   },
+   "variants": [
+    {
+     "seed": 1,
+     "lods": [
+      {
+       "node": "canary_island_pine_s1_lod0",
+       "tris": 19818
+      },
+      {
+       "node": "canary_island_pine_s1_lod1",
+       "tris": 5134
+      },
+      {
+       "node": "canary_island_pine_s1_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -6.983,
+       -0.382,
+       -5.985
+      ],
+      "max": [
+       6.292,
+       24.445,
+       7.043
+      ]
+     },
+     "height": 24.45,
+     "crownRadius": 6.64,
+     "collisionRadius": 0.4
+    },
+    {
+     "seed": 2,
+     "lods": [
+      {
+       "node": "canary_island_pine_s2_lod0",
+       "tris": 24693
+      },
+      {
+       "node": "canary_island_pine_s2_lod1",
+       "tris": 6224
+      },
+      {
+       "node": "canary_island_pine_s2_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -7.226,
+       -0.433,
+       -6.571
+      ],
+      "max": [
+       7.81,
+       24.084,
+       7.067
+      ]
+     },
+     "height": 24.08,
+     "crownRadius": 7.52,
+     "collisionRadius": 0.4
+    },
+    {
+     "seed": 3,
+     "lods": [
+      {
+       "node": "canary_island_pine_s3_lod0",
+       "tris": 21532
+      },
+      {
+       "node": "canary_island_pine_s3_lod1",
+       "tris": 5443
+      },
+      {
+       "node": "canary_island_pine_s3_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -6.186,
+       -0.314,
+       -7.029
+      ],
+      "max": [
+       5.664,
+       24.201,
+       6.449
+      ]
+     },
+     "height": 24.2,
+     "crownRadius": 6.74,
+     "collisionRadius": 0.4
+    }
+   ]
+  },
+  "lawn_warm_season": {
+   "file": "lawn_warm_season.glb",
+   "form": "turf",
+   "common": "Campus lawn (Kikuyu / Bermuda / St. Augustine)",
+   "botanical": "Pennisetum clandestinum, Cynodon dactylon, Stenotaphrum secundatum",
+   "sizeMB": 0.3,
+   "nodes": {
+    "patch": {
+     "node": "lawn_warm_season_patch",
+     "tris": 549,
+     "size": [
+      1,
+      1
+     ],
+     "bladesPerM2": 260
+    },
+    "patchHero": {
+     "node": "lawn_warm_season_patch_hero",
+     "tris": 12390,
+     "bladesPerM2": 5500
+    },
+    "tufts": {
+     "node": "lawn_warm_season_tufts",
+     "tris": 68,
+     "size": [
+      1,
+      1
+     ]
+    }
+   },
+   "textures": {
+    "tileM": 2.0,
+    "albedo": "textures/greenery/lawn_warm_season_albedo.webp",
+    "normal": "textures/greenery/lawn_warm_season_normal.webp",
+    "worn": "textures/greenery/lawn_warm_season_worn.webp"
+   },
+   "lodDistances": [
+    35,
+    90
+   ],
+   "knobs": {
+    "height": 0.042,
+    "width": 0.0045,
+    "density": 260,
+    "hero_density": 5500,
+    "dryness": 0.06,
+    "clump": 0.3,
+    "wear": 0.1,
+    "stripes": 0.35,
+    "weeds": 0.08,
+    "lean": [
+     0.3,
+     0.95
+    ],
+    "stripe_w": 0.9
+   },
+   "shader": "far ground: albedo x (1 - wear) + worn x wear, mow stripes = world-space bands stripe_w wide brightening/darkening by +-8%, the same bands set the near blades' lean"
+  },
+  "moreton_bay_fig": {
+   "file": "moreton_bay_fig.glb",
+   "form": "fig",
+   "common": "Moreton Bay fig",
+   "botanical": "Ficus macrophylla",
+   "season": "summer",
+   "sizeMB": 4.49,
+   "lodDistances": [
+    70,
+    260
+   ],
+   "knobs": {
+    "height": 17.0,
+    "spread": 36.0,
+    "trunk_d": 2.4,
+    "split_h": 3.0,
+    "limbs": 9,
+    "limb_elev": [
+     2,
+     24
+    ],
+    "limb_reach": [
+     0.5,
+     0.72
+    ],
+    "buttress": 10,
+    "buttress_len": [
+     5.0,
+     11.0
+    ],
+    "buttress_h": 1.5,
+    "crown_base": 3.0,
+    "density": 1.0,
+    "leaf_size": 1.0,
+    "lump": 0.2,
+    "aerial_roots": 0.25,
+    "leaf_kind": "ellipse",
+    "leaf_len": 0.17,
+    "n_leaves": 19,
+    "season": "summer"
+   },
+   "variants": [
+    {
+     "seed": 1,
+     "lods": [
+      {
+       "node": "moreton_bay_fig_s1_lod0",
+       "tris": 65275
+      },
+      {
+       "node": "moreton_bay_fig_s1_lod1",
+       "tris": 13072
+      },
+      {
+       "node": "moreton_bay_fig_s1_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -19.172,
+       -0.79,
+       -19.142
+      ],
+      "max": [
+       17.499,
+       17.761,
+       19.255
+      ]
+     },
+     "height": 17.76,
+     "crownRadius": 19.2,
+     "collisionRadius": 1.62
+    },
+    {
+     "seed": 2,
+     "lods": [
+      {
+       "node": "moreton_bay_fig_s2_lod0",
+       "tris": 63528
+      },
+      {
+       "node": "moreton_bay_fig_s2_lod1",
+       "tris": 11486
+      },
+      {
+       "node": "moreton_bay_fig_s2_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -18.849,
+       -0.652,
+       -19.009
+      ],
+      "max": [
+       18.55,
+       17.251,
+       18.867
+      ]
+     },
+     "height": 17.25,
+     "crownRadius": 18.94,
+     "collisionRadius": 1.62
+    },
+    {
+     "seed": 3,
+     "lods": [
+      {
+       "node": "moreton_bay_fig_s3_lod0",
+       "tris": 64150
+      },
+      {
+       "node": "moreton_bay_fig_s3_lod1",
+       "tris": 12189
+      },
+      {
+       "node": "moreton_bay_fig_s3_lod2",
+       "tris": 12
+      }
+     ],
+     "bounds": {
+      "min": [
+       -19.092,
+       -1.618,
+       -17.474
+      ],
+      "max": [
+       18.583,
+       17.402,
+       18.876
+      ]
+     },
+     "height": 17.4,
+     "crownRadius": 18.84,
+     "collisionRadius": 1.62
+    }
+   ]
+  }
+ }
+}

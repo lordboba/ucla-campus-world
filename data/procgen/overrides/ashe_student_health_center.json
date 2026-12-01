@@ -1,0 +1,15 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "window": "punched",
+  "win_w": 2.4,
+  "win_frac": 0.5,
+  "sill": false,
+  "floor_course": "stone",
+  "parapet_mat": "stucco"
+ },
+ "floors": 3,
+ "notes": "sv_E (both poses are the E wall): pale beige stucco, 3 storeys (~4.7 m each), wide multi-pane punched windows ~2.4 m, a projecting ledge below the top storey (floor_course stone; the generator puts it at every floor). Not modelled: (1) thin pinkish-red stripes on the lower two storeys only: generator bands run full height and striped the plain top storey (round 1-2), so dropped; (2) the tall glazed stair strip at the right end of the main E front, rising above the roof: entrance_tower with wall E landed on a different (longest) E edge out of the photo view (round 3), so removed; tower0 is not that strip (tower_mat glass tried in round 2, reverted). Entry stair + ramp with railings and heavy ivy not modelled. tower0 and walls other than E are not visible in any photo: left at the default.",
+ "_source": "pilot (opus)"
+}

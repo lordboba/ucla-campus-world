@@ -1,0 +1,70 @@
+{
+ "score": {
+  "slug": "wasserman_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:27",
+  "mae": 1.903,
+  "rmse": 3.826,
+  "within_1m": 0.554,
+  "missing_m2": 64.8,
+  "extra_m2": 1.0,
+  "issues": 3,
+  "issue_m2": 641.6
+ },
+ "issues": [
+  {
+   "id": "wasserman_building#2",
+   "area_m2": 624.0,
+   "err_mean": -3.44,
+   "lidar_h": 26.93,
+   "model_h": 23.49,
+   "cls": "height",
+   "center": [
+    -62.6,
+    -631.1
+   ],
+   "bbox": [
+    -86.0,
+    -39.5,
+    -637.9,
+    -623.9
+   ]
+  },
+  {
+   "id": "wasserman_building#3",
+   "area_m2": 8.8,
+   "err_mean": -5.19,
+   "lidar_h": 5.87,
+   "model_h": 0.69,
+   "cls": "missing_mass",
+   "center": [
+    -29.2,
+    -624.9
+   ],
+   "bbox": [
+    -31.0,
+    -27.5,
+    -626.4,
+    -623.4
+   ]
+  },
+  {
+   "id": "wasserman_building#1",
+   "area_m2": 8.8,
+   "err_mean": -3.16,
+   "lidar_h": 3.16,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -13.5,
+    -639.8
+   ],
+   "bbox": [
+    -14.5,
+    -12.5,
+    -642.4,
+    -636.9
+   ]
+  }
+ ]
+}

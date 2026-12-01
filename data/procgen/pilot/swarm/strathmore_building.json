@@ -1,0 +1,14 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.4, "window": "punched", "win_w": 1.6, "win_frac": 0.6, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.3, "every": "floor"}},
+  "floors": 4,
+  "walls": {
+    "E": {"floors": 4, "ground": "glazed", "window": "punched", "win_w": 1.5},
+    "N": {"window": "tall", "win_w": 2.2}
+  },
+  "kit": [
+    {"type": "storefront", "wall": "E", "u0": 0.05, "u1": 0.85, "height": 4}
+  ],
+  "notes": "sv_E: red brick, cream stone bands at each floor line, four storeys of punched windows with stone sills, ground floor glazed with a brick-striped pillar arcade (storefront strip). sv_N: gable end in brick with tall paired multi-pane windows split by a pale central pilaster (window tall). S and W walls have no photo: left at defaults. Roof/parts left as lidar gives."
+}

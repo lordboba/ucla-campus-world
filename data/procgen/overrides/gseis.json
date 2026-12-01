@@ -1,0 +1,24 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "concrete",
+  "floor_h": 3.3,
+  "window": "ribbon",
+  "spandrel": "concrete",
+  "floor_course": "concrete"
+ },
+ "floors": 4,
+ "walls": {
+  "W": {
+   "window": "ribbon",
+   "ground": "glazed",
+   "floors": 4
+  },
+  "N": {
+   "window": "ribbon",
+   "floors": 4
+  }
+ },
+ "notes": "sv_W: pale concrete/stucco panels with continuous ribbon glazing on each of 4 storeys, glazed ground band, thin floor lines. sv_N: same pale concrete with ribbon windows on the upper storeys and exposed diagonal steel X-bracing on a projecting frame at the corner (no kit piece for bracing, so omitted). No photo for S or E walls: left at default. Storeys 4 from the 13.2 m eave (3.3 m each).",
+ "_source": "swarm (haiku)"
+}

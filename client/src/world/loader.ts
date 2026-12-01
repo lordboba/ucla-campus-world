@@ -3,7 +3,6 @@
 // fallback) a small generated fixture is used instead so the client still runs.
 
 import type { ClassroomFile, Zone, ZoneId } from '../../../shared/types.ts';
-import { flatTerrain, loadTerrain, type TerrainData } from '../terrain/load.ts';
 
 export interface LoadedZone { zone: Zone; fixture: boolean; }
 
@@ -40,22 +39,6 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
       return { zone: makeFixtureZone(id), fixture: true };
     })();
     zoneCache.set(id, p);
-  }
-  return p;
-}
-
-const terrainCache = new Map<ZoneId, Promise<TerrainData>>();
-
-/**
- * Real terrain of a zone (world/terrain-<zone>.json + .bin), cached. Never rejects: fixture zones and zones
- * without published terrain (e.g. a zone whose files are not generated yet) get a flat y = 0 heightfield.
- */
-export function loadZoneTerrain(zone: Zone, fixture = false): Promise<TerrainData> {
-  let p = terrainCache.get(zone.id);
-  if (!p) {
-    p = fixture ? Promise.resolve(flatTerrain(zone.id, zone.bounds, 'fixture zone'))
-      : loadTerrain(zone.id, '', { flatBounds: zone.bounds });
-    terrainCache.set(zone.id, p);
   }
   return p;
 }

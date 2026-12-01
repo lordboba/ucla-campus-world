@@ -1,0 +1,178 @@
+{
+ "score": {
+  "slug": "acacia_residential_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:41",
+  "mae": 2.598,
+  "rmse": 5.971,
+  "within_1m": 0.592,
+  "missing_m2": 29.5,
+  "extra_m2": 42.5,
+  "issues": 9,
+  "issue_m2": 155.9
+ },
+ "issues": [
+  {
+   "id": "acacia_residential_building#9",
+   "area_m2": 39.5,
+   "err_mean": 11.89,
+   "lidar_h": 11.39,
+   "model_h": 23.27,
+   "cls": "height",
+   "center": [
+    -533.5,
+    -42.7
+   ],
+   "bbox": [
+    -536.6,
+    -529.6,
+    -47.5,
+    -38.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#7",
+   "area_m2": 21.2,
+   "err_mean": 19.56,
+   "lidar_h": 3.05,
+   "model_h": 22.61,
+   "cls": "height",
+   "center": [
+    -542.3,
+    -49.1
+   ],
+   "bbox": [
+    -546.1,
+    -538.6,
+    -53.0,
+    -46.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#5",
+   "area_m2": 17.5,
+   "err_mean": 5.97,
+   "lidar_h": 6.86,
+   "model_h": 12.84,
+   "cls": "height",
+   "center": [
+    -528.5,
+    -70.6
+   ],
+   "bbox": [
+    -530.6,
+    -526.1,
+    -73.5,
+    -68.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#2",
+   "area_m2": 14.5,
+   "err_mean": 2.49,
+   "lidar_h": 22.42,
+   "model_h": 24.91,
+   "cls": "height",
+   "center": [
+    -534.3,
+    -84.5
+   ],
+   "bbox": [
+    -537.1,
+    -531.6,
+    -86.5,
+    -83.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#1",
+   "area_m2": 27.5,
+   "err_mean": 1.0,
+   "lidar_h": 5.14,
+   "model_h": 6.14,
+   "cls": "height",
+   "center": [
+    -542.6,
+    -93.3
+   ],
+   "bbox": [
+    -547.6,
+    -537.6,
+    -96.5,
+    -91.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#3",
+   "area_m2": 10.5,
+   "err_mean": 2.56,
+   "lidar_h": 22.52,
+   "model_h": 25.08,
+   "cls": "height",
+   "center": [
+    -540.9,
+    -77.0
+   ],
+   "bbox": [
+    -542.6,
+    -539.1,
+    -80.0,
+    -75.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#4",
+   "area_m2": 12.2,
+   "err_mean": 2.01,
+   "lidar_h": 22.97,
+   "model_h": 24.98,
+   "cls": "height",
+   "center": [
+    -541.9,
+    -72.2
+   ],
+   "bbox": [
+    -544.1,
+    -539.1,
+    -73.5,
+    -71.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#6",
+   "area_m2": 6.5,
+   "err_mean": 3.29,
+   "lidar_h": 22.78,
+   "model_h": 26.07,
+   "cls": "height",
+   "center": [
+    -542.7,
+    -57.3
+   ],
+   "bbox": [
+    -544.1,
+    -541.1,
+    -59.0,
+    -56.0
+   ]
+  },
+  {
+   "id": "acacia_residential_building#8",
+   "area_m2": 6.5,
+   "err_mean": 1.94,
+   "lidar_h": 23.3,
+   "model_h": 25.23,
+   "cls": "height",
+   "center": [
+    -520.2,
+    -45.7
+   ],
+   "bbox": [
+    -521.1,
+    -519.1,
+    -48.0,
+    -44.0
+   ]
+  }
+ ]
+}

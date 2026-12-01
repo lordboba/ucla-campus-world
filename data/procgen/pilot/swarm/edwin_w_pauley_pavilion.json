@@ -1,0 +1,9 @@
+{
+  "style": "glass_curtain",
+  "style_args": {"mat": "glass", "base": {"mat": "concrete", "h": 3.0}},
+  "walls": {
+    "W": {"mat": "glass", "ground": "glazed", "base": {"mat": "concrete", "h": 2.5}},
+    "N": {"mat": "stucco", "window": "ribbon", "floor_h": 4.5, "base": {"mat": "concrete", "h": 2.0}}
+  },
+  "notes": "Photos 356061917114536 (Mapillary) and 515362286484340 show the sloped glass facade with the EDWIN W PAULEY PAVILION sign and the NW entrance on the W side: glass_curtain with a concrete plinth and glazed ground floor. sv_N (Street View, 2012 construction fence) shows a pale concrete/stucco wall with ribbon bands on the N side, so N uses stucco with ribbon windows. Walls S and E have no photo and keep the defaults. Storey count not set: the lidar eaves already give the height."
+}

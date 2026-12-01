@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.0, "window": "punched", "win_w": 1.4,
+                 "win_frac": 0.55, "sill": true, "bay": 3.2},
+  "notes": "Photo 222033092686660 (Mapillary): pale tiled/stucco panel facade in a regular grid, punched windows in a tight bay, curved corner tower, darker glazed block at left. sv_E (Street View): same pale grid panels, square punched windows, flat roof with a parapet rail. Storey height ~4 m from the lidar eaves (about 11-12 storeys on the 44-50 m parts). No base or bands were seen, so none set. Walls without a photo keep the default."
+}

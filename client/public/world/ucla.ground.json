@@ -1,0 +1,20 @@
+{
+ "file": "ucla.ground.webp",
+ "x0": -1209.0,
+ "z0": -987.0,
+ "w": 1956.0,
+ "h": 2304.0,
+ "px": [
+  3477,
+  4096
+ ],
+ "source": "USGS NAIP 2024 (public domain), trees/cars/roofs removed with USGS 3DEP lidar, shadows relit (sun az 261 el 45 at capture)",
+ "lawn": {
+  "file": "ucla.lawn.webp",
+  "cell": 1.0,
+  "px": [
+   1956,
+   2304
+  ]
+ }
+}

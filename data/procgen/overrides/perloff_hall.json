@@ -1,0 +1,18 @@
+{
+ "walls": {
+  "W": {
+   "mat": "brick",
+   "window": "punched",
+   "win_w": 1.3,
+   "win_frac": 0.55,
+   "sill": true,
+   "bands": {
+    "mat": "stone",
+    "h": 0.2,
+    "every": "floor"
+   }
+  }
+ },
+ "notes": "Only the west-facing Street View (sv_W) shows a wall. Red brick with cream horizontal band lines at floor levels, tall white-framed punched windows with sills, two storeys visible at the lower level. No photo of other walls; they keep defaults. Style left to generator default since only one wall is photographed.",
+ "_source": "swarm (haiku)"
+}

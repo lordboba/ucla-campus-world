@@ -1,0 +1,30 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "window": "punched",
+  "win_w": 1.6
+ },
+ "floors": 1,
+ "walls": {
+  "W": {
+   "mat": "brick",
+   "window": "none"
+  }
+ },
+ "kit": [
+  {
+   "type": "canopy",
+   "wall": "W",
+   "u0": 0.0,
+   "u1": 0.7,
+   "depth": 3,
+   "height": 3.5,
+   "z0": 0,
+   "w0": 0,
+   "curved": false
+  }
+ ],
+ "notes": "Only sv_W.jpg shows the building (sv_S.jpg is trees and sky only, so the S wall keeps the default). W wall: running-bond red brick, flat roof with parapet, and a decorative breeze-block/screen panel at the right end of the face (no kit type for screens, so it is left as blank brick). Single storey high bay (floors 1). Flat carport canopy at about 3.5 m over the left part of the brick, approximated with the canopy kit (curved off to match the flat roof). The white stucco garage block at the far left may be a neighbouring building, so it is not modelled. N, E and S walls have no photo and keep defaults.",
+ "_source": "swarm (haiku)"
+}

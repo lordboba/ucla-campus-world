@@ -17,6 +17,7 @@ import type { Game } from '../core/game.ts';
 import { ExteriorScene, exteriorSceneId, type ExteriorOptions } from '../world/exteriorScene.ts';
 import { buildStadium, type StadiumMeshes } from './build.ts';
 import { StadiumModel, prepareStadiumZone, type PreparedZone } from './model.ts';
+import { terrainFromUsgs } from '../world/zoneTerrain.ts';
 import { flattenStadiumPad } from './pad.ts';
 
 export * from './model.ts';
@@ -65,10 +66,13 @@ export function registerRoseBowl(game: Game, opts: { exterior?: ExteriorOptions;
     createExterior(zone, extra) {
       const o: ExteriorOptions = { ...opts.exterior, ...extra };
       const prepared = zone.id === 'rosebowl' ? prepareStadiumZone(zone) : null;
-      const pad = prepared && o.terrain ? flattenStadiumPad(o.terrain, new StadiumModel(prepared.frame)) : null;
-      if (pad) { o.terrain = pad.terrain; o.reseat = pad.affects; }
+      // our USGS heightfield (zones without a lidar terrain file): level the pad on it, then hand the scene the
+      // converted terrain with the buildings on the pad re-seated (world/zoneTerrain.ts)
+      const pad = prepared && o.usgs && !o.usgs.flat ? flattenStadiumPad(o.usgs, new StadiumModel(prepared.frame)) : null;
+      if (pad && prepared) { o.terrain = terrainFromUsgs(pad.terrain, prepared.zone, pad.affects); o.usgs = pad.terrain; }
       const scene = new ExteriorScene(prepared?.zone ?? zone, game.bus, game.state, game.interactions, o);
-      if (prepared) handle.stadium = installStadium(scene, prepared, feetY, pad?.baseY ?? 0);
+      // without a pad (flat world, or a terrain that was not ours to level): the field sits on the ground at the centre
+      if (prepared) handle.stadium = installStadium(scene, prepared, feetY, pad?.baseY ?? scene.terrainAt(prepared.frame.cx, prepared.frame.cz));
       return scene;
     },
   };

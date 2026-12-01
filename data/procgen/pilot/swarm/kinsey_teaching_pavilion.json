@@ -1,0 +1,11 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "window": "none", "parapet_mat": "stone"},
+  "walls": {
+    "E": {"floors": 1, "floor_h": 5.7, "window": "none", "parapet_mat": "stone"}
+  },
+  "kit": [
+    {"type": "canopy", "wall": "E", "u0": 0.0, "u1": 1.0, "depth": 3.0, "height": 5.7, "z0": 0, "w0": 0, "spacing": 2.8, "curved": false}
+  ],
+  "notes": "Only photo is sv_E (Street View). It shows a colonnade of pale concrete columns carrying a flat roof slab with a cream band and mosaic panels, behind a blank red brick wall with dark glass doors at one end, about one storey tall. Applied to the E wall only: brick, no punched windows, stone parapet, one storey, and a colonnade canopy across the wall. Other walls (W, S, N) have no photo, so they keep the generator default. The tall white tower behind the building in the photo is not part of this model."
+}

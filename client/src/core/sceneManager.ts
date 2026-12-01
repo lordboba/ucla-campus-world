@@ -34,8 +34,10 @@ export interface GameScene {
    * interior scenes keep managing player.groundY themselves.
    */
   groundAt?(x: number, z: number, fromY?: number): number;
-  /** True for scenes under the open sky: Game attaches the SkySystem (dome, sun, weather, fog) to them. */
+  /** True for scenes under the open sky: Game drives their light rig from the real time / weather and lets it rain there. */
   readonly outdoor?: boolean;
+  /** Tone mapping while this scene is shown (default: the quality settings' choice, see perf/postfx.ts). */
+  readonly toneMapping?: THREE.ToneMapping;
   dispose?(): void;
 }
 

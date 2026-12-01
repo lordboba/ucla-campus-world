@@ -1,0 +1,15 @@
+{
+  "style": "modern_concrete",
+  "style_args": {"mat": "concrete", "window": "ribbon", "win_frac": 0.5, "parapet_mat": "concrete"},
+  "walls": {
+    "W": {"mat": "concrete", "window": "ribbon", "floors": 6, "win_frac": 0.5,
+          "base": {"mat": "brick", "h": 4.5}},
+    "N": {"mat": "stucco", "window": "punched", "win_w": 2.4, "win_frac": 0.35, "floors": 8,
+          "base": {"mat": "concrete", "h": 7.0},
+          "bands": {"mat": "brick", "h": 0.9, "every": "floor", "offset": 3.15}},
+    "E": {"mat": "stucco", "window": "punched", "win_w": 2.4, "win_frac": 0.35, "floors": 8,
+          "base": {"mat": "concrete", "h": 7.0},
+          "bands": {"mat": "brick", "h": 0.9, "every": "floor", "offset": 3.15}}
+  },
+  "notes": "W wall (Mapillary 205815104458937 + sv_W, Westwood Plaza side): light concrete with continuous ribbon windows between white spandrels, ~6 storeys, red-brick podium/ground storey. N and E walls (sv_N, sv_E, service/loading-dock side): beige concrete/stucco panels with a salmon-pink band each floor, sparse two-pane punched windows ~2.4 m wide, ~8 storeys, plain concrete ground (roll-up doors) with a horizontal louver band above it. S walls: no photo, left at the modern_concrete default. Not expressible: louver band, terraced/stepped planter ledges on W, setback top floor, red brick-clad stair tower on W (lidar tower kept)."
+}

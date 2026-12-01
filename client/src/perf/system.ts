@@ -77,6 +77,9 @@ export class PerfSystem {
     this.monitor.reset();
   }
 
+  /** Tone mapping the shown scene asks for (GameScene.toneMapping); null = the `toneMapping` setting decides. */
+  setSceneToneMapping(mode: THREE.ToneMapping | null): void { this.post.setSceneToneMapping(mode); }
+
   /** Canvas CSS size changed (call after renderer.setSize(w, h, false)). */
   setSize(width: number, height: number): void {
     this.post.setSize(width, height);

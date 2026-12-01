@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import type { Building, BusStop, Polyline, XZ, Zone } from '../../../shared/types.ts';
 import { closestTOnSegment, hashString, mulberry32, pointInRing, ringSignedArea } from '../core/math.ts';
 import type { CollisionGrid } from './collision.ts';
+import type { Terrain } from './terrain.ts';
 import { entranceFrame, type EntranceFrame } from './entrances.ts';
 import { GeomBuilder } from './geomBuilder.ts';
 import { busSignTexture } from './textures.ts';
@@ -53,16 +54,13 @@ function treeGeometry(): THREE.BufferGeometry {
   return gb.build();
 }
 
-export type GroundFn = (x: number, z: number) => number;
-const FLAT: GroundFn = () => 0;
-
 /** Trees as one InstancedMesh per chunk (frustum-culled per chunk), 90 triangles per tree. */
-export function buildTrees(positions: XZ[], chunkSize = 256, groundAt: GroundFn = FLAT): THREE.Group {
+export function buildTrees(positions: XZ[], chunkSize = 256, terrain?: Terrain): THREE.Group {
   const group = new THREE.Group();
   group.name = 'trees';
   if (!positions.length) return group;
   const geo = treeGeometry();
-  const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
   const buckets = new Map<string, XZ[]>();
   for (const t of positions) {
     const k = `${Math.floor(t[0] / chunkSize)},${Math.floor(t[1] / chunkSize)}`;
@@ -78,7 +76,7 @@ export function buildTrees(positions: XZ[], chunkSize = 256, groundAt: GroundFn 
     list.forEach((t, i) => {
       const h = 5 + rnd() * 5, w = h * (0.8 + rnd() * 0.5);
       q.setFromAxisAngle(up, rnd() * Math.PI * 2);
-      m.compose(p.set(t[0], groundAt(t[0], t[1]) - 0.15, t[1]), q, s.set(w, h, w)); // trunk sunk a little so it meets sloping ground
+      m.compose(p.set(t[0], terrain ? terrain.heightAt(t[0], t[1]) - 0.15 : 0, t[1]), q, s.set(w, h, w));
       mesh.setMatrixAt(i, m);
       // per-tree tint (kept near white so the trunk stays brown)
       mesh.setColorAt(i, c.setHSL(0.2 + rnd() * 0.15, 0.3, 0.72 + rnd() * 0.22));
@@ -87,7 +85,6 @@ export function buildTrees(positions: XZ[], chunkSize = 256, groundAt: GroundFn 
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.computeBoundingSphere(); mesh.computeBoundingBox();
     mesh.matrixAutoUpdate = false;
-    mesh.castShadow = true;
     group.add(mesh);
   }
   return group;
@@ -112,7 +109,7 @@ export function busStopYaw(pos: XZ, roads: Polyline[]): number {
   return best < 1e-6 || best === Infinity ? 0 : Math.atan2(dx, dz);
 }
 
-export function buildBusStops(stops: BusStop[], roads: Polyline[], groundAt: GroundFn = FLAT): THREE.Group {
+export function buildBusStops(stops: BusStop[], roads: Polyline[], terrain?: Terrain): THREE.Group {
   const group = new THREE.Group();
   group.name = 'bus-stops';
   if (!stops.length) return group;
@@ -120,21 +117,21 @@ export function buildBusStops(stops: BusStop[], roads: Polyline[], groundAt: Gro
   const signPos: number[] = [], signUv: number[] = [];
   for (const s of stops) {
     const [x, z] = s.pos;
+    const y = terrain ? terrain.heightAt(x, z) : 0;
     const yaw = busStopYaw(s.pos, roads);
-    const gy = groundAt(x, z);
     // shelter: back wall, two side posts, roof, bench (shelter sits 1.6 m behind the stop point)
-    gb.box(x, gy, z, yaw, 0, 1.25, -1.9, 3.6, 2.3, 0.08, '#9fc3d8');
-    gb.box(x, gy, z, yaw, -1.8, 1.25, -1.3, 0.1, 2.5, 0.1, '#3a4a58');
-    gb.box(x, gy, z, yaw, 1.8, 1.25, -1.3, 0.1, 2.5, 0.1, '#3a4a58');
-    gb.box(x, gy, z, yaw, 0, 2.56, -1.45, 4.0, 0.12, 1.5, '#2774ae');
-    gb.box(x, gy, z, yaw, 0, 0.45, -1.6, 2.6, 0.1, 0.45, '#8a6a4a');
-    gb.box(x, gy, z, yaw, -1.1, 0.22, -1.6, 0.08, 0.44, 0.4, '#3a4a58');
-    gb.box(x, gy, z, yaw, 1.1, 0.22, -1.6, 0.08, 0.44, 0.4, '#3a4a58');
+    gb.box(x, y, z, yaw, 0, 1.25, -1.9, 3.6, 2.3, 0.08, '#9fc3d8');
+    gb.box(x, y, z, yaw, -1.8, 1.25, -1.3, 0.1, 2.5, 0.1, '#3a4a58');
+    gb.box(x, y, z, yaw, 1.8, 1.25, -1.3, 0.1, 2.5, 0.1, '#3a4a58');
+    gb.box(x, y, z, yaw, 0, 2.56, -1.45, 4.0, 0.12, 1.5, '#2774ae');
+    gb.box(x, y, z, yaw, 0, 0.45, -1.6, 2.6, 0.1, 0.45, '#8a6a4a');
+    gb.box(x, y, z, yaw, -1.1, 0.22, -1.6, 0.08, 0.44, 0.4, '#3a4a58');
+    gb.box(x, y, z, yaw, 1.1, 0.22, -1.6, 0.08, 0.44, 0.4, '#3a4a58');
     // sign pole + plate
-    gb.box(x, gy, z, yaw, 2.4, 1.5, -0.4, 0.09, 3.0, 0.09, '#d0d4d8');
+    gb.box(x, y, z, yaw, 2.4, 1.5, -0.4, 0.09, 3.0, 0.09, '#d0d4d8');
     const cos = Math.cos(yaw), sin = Math.sin(yaw);
     const corner = (lx: number, ly: number, lz: number, u: number, v: number): void => {
-      signPos.push(x + lx * cos + lz * sin, gy + ly, z - lx * sin + lz * cos); signUv.push(u, v);
+      signPos.push(x + lx * cos + lz * sin, y + ly, z - lx * sin + lz * cos); signUv.push(u, v);
     };
     for (const face of [1, -1]) { // double sided, readable from both directions
       const zf = -0.4 + face * 0.06, a = 2.4 - 0.42 * face, b = 2.4 + 0.42 * face;
@@ -142,7 +139,7 @@ export function buildBusStops(stops: BusStop[], roads: Polyline[], groundAt: Gro
       corner(a, 2.3, zf, 0, 0); corner(b, 3.14, zf, 1, 1); corner(a, 3.14, zf, 0, 1);
     }
   }
-  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
   mesh.matrixAutoUpdate = false;
   const sg = new THREE.BufferGeometry();
   sg.setAttribute('position', new THREE.Float32BufferAttribute(signPos, 3));
@@ -155,41 +152,39 @@ export function buildBusStops(stops: BusStop[], roads: Polyline[], groundAt: Gro
 }
 
 // ---------------------------------------------------------------- doors
-export interface DoorInfo { building: Building; buildingIndex: number; entranceIndex: number; frame: EntranceFrame; enterable: boolean; /** door sill height: the terrain just outside the door (0 in a flat world) */ y: number; /** large door with awning (named buildings) */ prominent: boolean; }
+export interface DoorInfo { building: Building; buildingIndex: number; entranceIndex: number; frame: EntranceFrame; enterable: boolean; /** door sill height (0 in a flat world): the building's floor, or the ground outside where that is well above / below it */ y: number; /** large door with awning (named buildings) */ prominent: boolean; }
 
-export function collectDoors(zone: Zone, isEnterable: (b: Building) => boolean, groundAt: GroundFn = FLAT): DoorInfo[] {
+export function collectDoors(zone: Zone, isEnterable: (b: Building) => boolean, sillOf: (b: Building, frame: EntranceFrame) => number = () => 0): DoorInfo[] {
   const doors: DoorInfo[] = [];
   zone.buildings.forEach((building, buildingIndex) => {
     if (building.footprint.length < 3 || (building.minHeight ?? 0) > 1) return;
     const enterable = isEnterable(building);
     building.entrances.forEach((e, entranceIndex) => {
       const frame = entranceFrame(building, e);
-      // doors are at GRADE: on slopes the terrain at a downhill entrance is below the seated ground floor, so the
-      // door (and its interaction point) goes where the player can actually walk up to it
-      const y = groundAt(frame.x + frame.nx * 0.6, frame.z + frame.nz * 0.6);
-      doors.push({ building, buildingIndex, entranceIndex, frame, enterable, y, prominent: enterable && !!(building.name || building.code) });
+      doors.push({ building, buildingIndex, entranceIndex, frame, enterable, y: sillOf(building, frame), prominent: enterable && !!(building.name || building.code) });
     });
   });
   return doors;
 }
 
 /** Door markers: a dark frame + door leaf on every entrance; enterable buildings get a gold awning. */
-export function buildDoors(doors: DoorInfo[]): THREE.Mesh {
+export function buildDoors(doors: DoorInfo[], groundOf: (d: DoorInfo) => number = (d) => d.y): THREE.Mesh {
   const gb = new GeomBuilder();
   for (const d of doors) {
     const { x, z, nx, nz } = d.frame;
+    const y = groundOf(d);
     const yaw = Math.atan2(nx, nz); // local +z = outward normal
     const big = d.prominent;
     const w = big ? 2.4 : 1.2, h = big ? 2.7 : 2.15;
-    gb.box(x, d.y, z, yaw, 0, h / 2, 0.02, w + 0.3, h + 0.15, 0.16, '#2b2f36');
-    gb.box(x, d.y, z, yaw, 0, (h - 0.1) / 2, 0.08, w, h - 0.1, 0.12, big ? '#2774ae' : d.enterable ? '#3f6f94' : '#6d5440');
+    gb.box(x, y, z, yaw, 0, h / 2, 0.02, w + 0.3, h + 0.15, 0.16, '#2b2f36');
+    gb.box(x, y, z, yaw, 0, (h - 0.1) / 2, 0.08, w, h - 0.1, 0.12, big ? '#2774ae' : d.enterable ? '#3f6f94' : '#6d5440');
     if (big) {
-      gb.box(x, d.y, z, yaw, 0, (h - 0.1) / 2, 0.15, 0.06, h - 0.1, 0.02, '#16385a'); // double-door split
-      gb.box(x, d.y, z, yaw, 0, h + 0.3, 0.65, w + 1.0, 0.14, 1.3, '#ffd100');       // awning
-      gb.box(x, d.y, z, yaw, 0, 0.03, 0.9, w + 0.6, 0.06, 1.6, '#8c8f94');           // door mat / step
+      gb.box(x, y, z, yaw, 0, (h - 0.1) / 2, 0.15, 0.06, h - 0.1, 0.02, '#16385a'); // double-door split
+      gb.box(x, y, z, yaw, 0, h + 0.3, 0.65, w + 1.0, 0.14, 1.3, '#ffd100');       // awning
+      gb.box(x, y, z, yaw, 0, 0.03, 0.9, w + 0.6, 0.06, 1.6, '#8c8f94');           // door mat / step
     }
   }
-  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  const mesh = new THREE.Mesh(gb.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
   mesh.name = 'doors'; mesh.matrixAutoUpdate = false;
   return mesh;
 }

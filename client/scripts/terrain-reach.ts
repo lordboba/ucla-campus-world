@@ -1,6 +1,7 @@
 // Terrain walkability check over real zone data (no three.js): can a player WALK from the zone spawn to a
-// spot from which each enterable building's door can be used, on the real terrain, with the game's own
-// rules — collision prisms at their seated heights (world/seats.ts) and the controller's climb rule
+// spot from which each enterable building's door can be used, on the terrain the GAME uses (world/terrain.ts
+// Terrain: the lidar terrain file for UCLA, our USGS heightfield converted by world/zoneTerrain.ts for the
+// other zones), with the game's own rules — collision prisms on Terrain.baseOf (world/solids.ts) and the controller's climb rule
 // (player/controller.ts canClimb: ground rising more than MAX_CLIMB per CLIMB_RUN is refused, going down
 // is always allowed)? Used by tests/world/terrain-entrances.test.ts.
 //
@@ -13,17 +14,14 @@
 import type { Building, Zone } from '../../shared/types.ts';
 import { canClimb, type GroundProbe } from '../src/player/controller.ts';
 import { PLAYER_RADIUS } from '../src/player/playerConst.ts';
-import type { TerrainData } from '../src/terrain/load.ts';
-import { surfaceHeightAt } from '../src/terrain/load.ts';
+import type { Terrain } from '../src/world/terrain.ts';
 import { CollisionGrid } from '../src/world/collision.ts';
 import { entranceFrame } from '../src/world/entrances.ts';
 import { ENTRANCE_REACH, ENTRANCE_STANDOFF, EXIT_STANDOFF } from '../src/world/entranceRules.ts';
-import { addBuildingSolids, seatBuildings } from '../src/world/seats.ts';
+import { addTerrainBuildingSolids } from '../src/world/solids.ts';
 
 export interface TerrainReachOptions {
   isEnterable: (b: Building) => boolean;
-  /** Heightfield edits made after the buildingGround table was generated (Rose Bowl pad). */
-  reseat?: (x: number, z: number) => boolean;
   /** Extra collision solids with absolute heights (stadium walls ...). */
   solids?: Array<{ ring: [number, number][]; bottom: number; top: number }>;
   /** Walkable surface on top of the terrain (stadium stands ...); undefined = not over it. */
@@ -49,21 +47,23 @@ export interface TerrainReachReport {
   sillBelowFloor: { over1m: number; over3m: number; max: number };
 }
 
-export function terrainReach(zone: Zone, terrain: TerrainData, opts: TerrainReachOptions): TerrainReachReport {
-  const hf = terrain.heightfield, G = opts.step ?? 1;
-  const seats = seatBuildings(zone, terrain, opts.reseat);
+export function terrainReach(zone: Zone, terrain: Terrain, opts: TerrainReachOptions): TerrainReachReport {
+  const G = opts.step ?? 1;
   const grid = new CollisionGrid(16);
-  addBuildingSolids(grid, zone, seats);
+  addTerrainBuildingSolids(grid, zone, terrain);
   (opts.solids ?? []).forEach((s, i) => grid.add(s.ring, undefined, s.bottom, s.top, -1000 - i));
   const probe: GroundProbe = (x, z, fromY) => {
-    const t = surfaceHeightAt(hf, x, z), s = opts.surface?.(x, z, fromY);
+    const t = terrain.heightAt(x, z), s = opts.surface?.(x, z, fromY);
     return s !== undefined && s > t ? s : t;
   };
 
   const b = zone.bounds;
   // grid origin snapped to 0.25 m so the fine local grid (fineReach) shares nodes with it
-  const minX = Math.ceil(Math.max(b.minX - 40, hf.minX + 1) * 4) / 4, maxX = Math.min(b.maxX + 40, hf.maxX - 1);
-  const minZ = Math.ceil(Math.max(b.minZ - 40, hf.minZ + 1) * 4) / 4, maxZ = Math.min(b.maxZ + 40, hf.maxZ - 1);
+  // the scene's bounds: 40 m beyond the mapped rectangle, never off the terrain grid (world/exteriorScene.ts)
+  const tx0 = terrain.flat ? -Infinity : terrain.x0 + 1, tx1 = terrain.flat ? Infinity : terrain.x1 - 1;
+  const tz0 = terrain.flat ? -Infinity : terrain.z0 + 1, tz1 = terrain.flat ? Infinity : terrain.z1 - 1;
+  const minX = Math.ceil(Math.max(b.minX - 40, tx0) * 4) / 4, maxX = Math.min(b.maxX + 40, tx1);
+  const minZ = Math.ceil(Math.max(b.minZ - 40, tz0) * 4) / 4, maxZ = Math.min(b.maxZ + 40, tz1);
   const cols = Math.floor((maxX - minX) / G) + 1, rows = Math.floor((maxZ - minZ) / G) + 1;
   // per cell: 0 unknown, 1 free (not yet reached), 2 blocked, 3 reached
   const state = new Uint8Array(cols * rows);
@@ -181,7 +181,7 @@ export function terrainReach(zone: Zone, terrain: TerrainData, opts: TerrainReac
     bld.entrances.forEach((e, entranceIndex) => {
       const f = entranceFrame(bld, e);
       const ix = f.x + f.nx * ENTRANCE_STANDOFF, iz = f.z + f.nz * ENTRANCE_STANDOFF;
-      const sillY = probe(f.x + f.nx * 0.6, f.z + f.nz * 0.6, Infinity), floorY = seats.get(bld.id)?.baseY ?? 0;
+      const sillY = probe(f.x + f.nx * 0.6, f.z + f.nz * 0.6, Infinity), floorY = terrain.baseOf(bld.id, bld.centroid);
       const reachable = reachedNear(ix, iz, ENTRANCE_REACH - 0.05) || fineReach(ix, iz, ENTRANCE_REACH - 0.05);
       // exit: the spot interior/doorKeys.ts exitSpot picks (first free of the stand-offs), then it must be flooded ground
       let exitFree = false;

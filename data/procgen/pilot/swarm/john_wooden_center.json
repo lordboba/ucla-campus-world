@@ -1,0 +1,12 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 5.0, "window": "punched", "win_w": 2.2, "win_frac": 0.5, "bay": 6.0,
+                 "parapet_mat": "stucco", "base": {"mat": "brick", "h": 1.2}},
+  "floors": 2,
+  "walls": {"S": {"ground": "glazed", "spandrel": "stucco", "window": "none"}},
+  "kit": [
+    {"type": "arcade", "wall": "S", "u0": 0.3, "u1": 0.85, "height": 4.5, "depth": 3.0, "bays": 8},
+    {"type": "entrance_tower", "wall": "S", "u": 0.12, "width": 10, "depth": 5, "height": 13, "cap": true}
+  ],
+  "notes": "sv_S (Street View facing S): cream stucco walls, glass gable atrium at the left end, open colonnade of round columns at ground level under a deck with planters on top, brick planter wall at the base. Chose stucco, a brick base, a glazed ground floor, a glass entrance box at the left and a colonnade across the middle. Two storeys on the S side: the photo shows one main storey above the colonnade. Other walls have no photo; left at default except the floor count (2)."
+}

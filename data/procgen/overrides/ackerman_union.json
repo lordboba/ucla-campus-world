@@ -1,0 +1,90 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "tower_mat": "stucco",
+  "parapet_mat": "stucco"
+ },
+ "walls": {
+  "N": {
+   "window": "none",
+   "bands": {
+    "mat": "brick",
+    "h": 0.32,
+    "every": 1.3
+   }
+  },
+  "NW": {
+   "window": "none",
+   "bands": {
+    "mat": "brick",
+    "h": 0.32,
+    "every": 1.3
+   }
+  },
+  "NE": {
+   "window": "none",
+   "bands": {
+    "mat": "brick",
+    "h": 0.32,
+    "every": 1.3
+   }
+  },
+  "W": {
+   "window": "punched",
+   "win_w": 1.2,
+   "floor_h": 2.2,
+   "win_frac": 0.7
+  }
+ },
+ "parts": {
+  "p5": {
+   "roof": "flat"
+  }
+ },
+ "kit": [
+  {
+   "type": "entrance_tower",
+   "edge": 9,
+   "u": 0.36,
+   "width": 5.5,
+   "depth": 0.8,
+   "height": 17,
+   "cap": 0.5
+  },
+  {
+   "type": "canopy",
+   "edge": 9,
+   "u0": 0.66,
+   "u1": 0.97,
+   "depth": 8,
+   "height": 5,
+   "curved": true,
+   "spacing": 5,
+   "z0": 13,
+   "w0": -9
+  },
+  {
+   "type": "canopy",
+   "edge": 9,
+   "u0": 0.0,
+   "u1": 0.12,
+   "depth": 8,
+   "height": 5,
+   "curved": true,
+   "spacing": 4,
+   "z0": 13,
+   "w0": -9
+  },
+  {
+   "type": "stair",
+   "edge": 9,
+   "u": 0.74,
+   "width": 11,
+   "rise": 3.5,
+   "run": 7
+  }
+ ],
+ "notes": "N/NW/NE (plaza, Mapillary 221842052722214 + user_plaza_N): tan stone/stucco with red brick bands ~0.3 m every ~1.3 m, mostly blank walls, central glass bay over the UCLA Store doors (edge 9, under p9), curved timber canopies on the 13 m terraces either side, wide stairs west of the glass bay. W (sv_W): the 23 m upper block is pale with a dense grid of small deep openings -> small punched windows on a tight bay; the low W walls are blank in reality but the form cannot split one facing by part. p5 hip roof made flat: sv_W shows no tile roof there. E and S walls: no photo, left at style default. p8 hip roofs: not visible in any photo, left as lidar.",
+ "_source": "pilot (opus)"
+}

@@ -1,0 +1,142 @@
+{
+ "score": {
+  "slug": "hershey_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:58",
+  "mae": 1.266,
+  "rmse": 2.157,
+  "within_1m": 0.566,
+  "missing_m2": 55.0,
+  "extra_m2": 58.5,
+  "issues": 7,
+  "issue_m2": 456.7
+ },
+ "issues": [
+  {
+   "id": "hershey_hall#2",
+   "area_m2": 134.2,
+   "err_mean": 2.88,
+   "lidar_h": 6.87,
+   "model_h": 9.75,
+   "cls": "height",
+   "center": [
+    371.0,
+    -463.2
+   ],
+   "bbox": [
+    361.9,
+    379.9,
+    -471.1,
+    -456.1
+   ]
+  },
+  {
+   "id": "hershey_hall#3",
+   "area_m2": 164.8,
+   "err_mean": 2.21,
+   "lidar_h": 6.33,
+   "model_h": 8.55,
+   "cls": "height",
+   "center": [
+    395.7,
+    -441.1
+   ],
+   "bbox": [
+    387.4,
+    402.9,
+    -456.6,
+    -426.6
+   ]
+  },
+  {
+   "id": "hershey_hall#4",
+   "area_m2": 99.2,
+   "err_mean": 2.58,
+   "lidar_h": 7.27,
+   "model_h": 9.85,
+   "cls": "height",
+   "center": [
+    377.9,
+    -446.5
+   ],
+   "bbox": [
+    367.9,
+    389.9,
+    -455.1,
+    -440.1
+   ]
+  },
+  {
+   "id": "hershey_hall#6",
+   "area_m2": 13.0,
+   "err_mean": -4.32,
+   "lidar_h": 4.32,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    352.2,
+    -448.5
+   ],
+   "bbox": [
+    349.9,
+    354.4,
+    -452.1,
+    -444.6
+   ]
+  },
+  {
+   "id": "hershey_hall#1",
+   "area_m2": 25.0,
+   "err_mean": 1.73,
+   "lidar_h": 7.88,
+   "model_h": 9.61,
+   "cls": "height",
+   "center": [
+    373.4,
+    -482.5
+   ],
+   "bbox": [
+    368.9,
+    377.4,
+    -486.1,
+    -479.6
+   ]
+  },
+  {
+   "id": "hershey_hall#7",
+   "area_m2": 14.5,
+   "err_mean": -2.7,
+   "lidar_h": 2.7,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    365.6,
+    -423.5
+   ],
+   "bbox": [
+    363.4,
+    367.9,
+    -427.6,
+    -419.6
+   ]
+  },
+  {
+   "id": "hershey_hall#5",
+   "area_m2": 6.0,
+   "err_mean": -2.11,
+   "lidar_h": 2.38,
+   "model_h": 0.27,
+   "cls": "height",
+   "center": [
+    370.6,
+    -452.8
+   ],
+   "bbox": [
+    369.4,
+    371.4,
+    -454.6,
+    -451.1
+   ]
+  }
+ ]
+}

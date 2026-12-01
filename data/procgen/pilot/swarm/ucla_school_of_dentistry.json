@@ -1,0 +1,7 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "floor_h": 4.3, "window": "punched", "win_w": 2.4, "win_frac": 0.6, "sill": true, "spandrel": "concrete"},
+  "floors": 7,
+  "walls": {"N": {"window": "punched", "win_w": 2.4, "spandrel": "concrete"}},
+  "notes": "Only the N wall has a photo (sv_N.jpg, Street View looking at the N wall). It shows red brick with pale concrete columns, deep projecting concrete sun-fins at each floor line, wide punched windows in horizontal bands, and an open undercroft (clearance) at ground level. Chose modern_brick with 7 storeys to fit the 30.5 m eave (about 4.3 m per floor), with spandrels for the floor-line fins. The brick tower on the right of the photo is a separate part (tower0/tower1) and is left as lidar. Walls S, E and W have no photo and keep the generator default (style_args apply to all walls)."
+}

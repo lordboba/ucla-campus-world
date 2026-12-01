@@ -1,0 +1,12 @@
+{
+ "style": "modern_concrete",
+ "style_args": {
+  "mat": "concrete",
+  "floor_h": 3.6,
+  "window": "none",
+  "spandrel": "concrete"
+ },
+ "floors": 2,
+ "notes": "sv_NE shows a pale grey concrete parking structure: open concrete deck edges and columns above a dark wall at ground level, no glazing. Chose modern_concrete, blank walls, 2 levels. sv_SW shows only trees and chain-link fence, so no wall was chosen from it and the other walls keep the generator default.",
+ "_source": "swarm (haiku)"
+}

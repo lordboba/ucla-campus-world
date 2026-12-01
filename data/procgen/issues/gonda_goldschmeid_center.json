@@ -1,0 +1,178 @@
+{
+ "score": {
+  "slug": "gonda_goldschmeid_center",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:57",
+  "mae": 2.315,
+  "rmse": 6.624,
+  "within_1m": 0.653,
+  "missing_m2": 139.8,
+  "extra_m2": 15.0,
+  "issues": 9,
+  "issue_m2": 213.8
+ },
+ "issues": [
+  {
+   "id": "gonda_goldschmeid_center#3",
+   "area_m2": 58.2,
+   "err_mean": -8.57,
+   "lidar_h": 14.65,
+   "model_h": 6.08,
+   "cls": "height",
+   "center": [
+    -53.1,
+    -406.7
+   ],
+   "bbox": [
+    -55.3,
+    -50.3,
+    -418.4,
+    -395.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#1",
+   "area_m2": 35.2,
+   "err_mean": -7.14,
+   "lidar_h": 18.85,
+   "model_h": 11.71,
+   "cls": "height",
+   "center": [
+    -68.0,
+    -432.9
+   ],
+   "bbox": [
+    -74.8,
+    -61.8,
+    -435.4,
+    -428.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#2",
+   "area_m2": 24.2,
+   "err_mean": -8.22,
+   "lidar_h": 8.55,
+   "model_h": 0.33,
+   "cls": "missing_mass",
+   "center": [
+    -54.9,
+    -425.2
+   ],
+   "bbox": [
+    -56.3,
+    -53.3,
+    -430.9,
+    -419.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#8",
+   "area_m2": 46.2,
+   "err_mean": -0.87,
+   "lidar_h": 11.21,
+   "model_h": 10.35,
+   "cls": "height",
+   "center": [
+    -54.9,
+    -374.7
+   ],
+   "bbox": [
+    -61.8,
+    -49.3,
+    -379.9,
+    -371.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#6",
+   "area_m2": 15.0,
+   "err_mean": -2.22,
+   "lidar_h": 44.95,
+   "model_h": 42.73,
+   "cls": "height",
+   "center": [
+    -63.8,
+    -388.7
+   ],
+   "bbox": [
+    -65.8,
+    -62.3,
+    -391.4,
+    -385.4
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#9",
+   "area_m2": 11.2,
+   "err_mean": 2.21,
+   "lidar_h": 29.76,
+   "model_h": 31.97,
+   "cls": "height",
+   "center": [
+    -67.3,
+    -374.2
+   ],
+   "bbox": [
+    -70.8,
+    -64.8,
+    -375.9,
+    -373.4
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#7",
+   "area_m2": 7.8,
+   "err_mean": -1.89,
+   "lidar_h": 39.26,
+   "model_h": 37.36,
+   "cls": "height",
+   "center": [
+    -64.6,
+    -379.4
+   ],
+   "bbox": [
+    -66.3,
+    -62.8,
+    -380.4,
+    -377.9
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#5",
+   "area_m2": 7.0,
+   "err_mean": 1.95,
+   "lidar_h": 43.71,
+   "model_h": 45.65,
+   "cls": "height",
+   "center": [
+    -66.4,
+    -397.3
+   ],
+   "bbox": [
+    -68.8,
+    -64.3,
+    -398.9,
+    -396.4
+   ]
+  },
+  {
+   "id": "gonda_goldschmeid_center#4",
+   "area_m2": 9.0,
+   "err_mean": 0.61,
+   "lidar_h": 43.78,
+   "model_h": 44.38,
+   "cls": "height",
+   "center": [
+    -67.4,
+    -403.9
+   ],
+   "bbox": [
+    -69.8,
+    -65.3,
+    -405.4,
+    -402.9
+   ]
+  }
+ ]
+}

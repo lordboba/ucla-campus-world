@@ -5,7 +5,7 @@
 // ./index.ts. Features talk to each other only through this context and the game's event bus.
 import type { Building, Zone, ZoneId } from '../../../shared/types.ts';
 import type { QualityPreset, Weather } from '../../../shared/protocol-ext.ts';
-import type { Heightfield } from '../../../shared/terrain.ts';
+import type { TerrainSampler } from '../world/zoneTerrain.ts';
 import type { Game } from '../core/game.ts';
 import type { Campus } from '../data/campus.ts';
 import type { Gameplay } from '../game/index.ts';
@@ -17,8 +17,11 @@ export interface WorldSolid { ring: [number, number][]; holes?: [number, number]
 /** Per-zone world services. Filled in by the world features (terrain, stream, landmarks, pois). */
 export interface ZoneWorld {
   zone: Zone;
-  /** Real terrain; null => flat world at y = 0. */
-  heightfield: Heightfield | null;
+  /**
+   * The zone's terrain sampler (world/zoneTerrain.ts: ONE interface whatever the data — the lidar terrain of the
+   * lit exterior for UCLA, our USGS heightfield for the Rose Bowl / Jackie Robinson Stadium); null => flat world at y = 0.
+   */
+  heightfield: TerrainSampler | null;
   /** Bare terrain height at (x,z) (0 when flat). */
   terrainAt(x: number, z: number): number;
   /** Walkable height at (x,z): terrain, or a landmark/POI surface (steps, stands, bridges) within step-up reach of fromY. */

@@ -5,3 +5,27 @@ data/raw/
 .DS_Store
 client/.shots/
 .shots/
+tools/blender/.out/
+tools/blender/.cache/
+__pycache__/
+
+# procedural campus (tools/blender/procgen): generated models + manifests are rebuilt by
+# run_campus.py; reference photos are third-party (Mapillary CC BY-SA, Google Street View) and
+# never committed or shipped
+client/node_modules
+client/public/models/gen/
+client/src/world/landmarks/gen/
+data/procgen/mapillary/
+data/procgen/photos/
+data/procgen/streetview/
+data/procgen/campus_dsm.npz
+data/procgen/massing/*.npy
+data/procgen/massing/*.png
+data/procgen/issues/*.npy
+data/procgen/issues/*.png
+data/procgen/pilot/before/
+data/procgen/pilot/*/*/
+data/procgen/pilot/*/task_*.md
+# NAIP reference imagery (public domain, but large) and previews
+data/procgen/ortho/
+data/procgen/terrain_preview.png

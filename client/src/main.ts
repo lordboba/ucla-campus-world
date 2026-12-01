@@ -1,6 +1,7 @@
 // Entry point: create the Game, wire the feature slices (Rose Bowl, bus travel, interiors +
 // classrooms, directory / guidance / Class Rush / menu) and expose window.__game for tests.
 
+import * as THREE from 'three';
 import type { ZoneId } from '../../shared/types.ts';
 import { registerBusTravel } from './bus/index.ts';
 import { createContext, registerFeatures } from './app/index.ts';
@@ -19,7 +20,7 @@ const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(
 const game = new Game(canvas);
 // every building gets a door; the rosebowl zone gets the modelled bowl instead of the OSM extrusion
 const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
-game.createExterior = (zone, opts) => roseBowl.createExterior(zone, opts); // opts: terrain + graphics preset from Game
+game.createExterior = (zone, opts) => roseBowl.createExterior(zone, opts); // opts: terrain + what the graphics settings allow, from Game
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
 
 let interiors: InteriorSystem | null = null;
@@ -34,6 +35,8 @@ const ready = game.ready.then(async () => {
   if (!ucla) return;
   campus = new Campus(ucla, await loadClassrooms());
   interiors = registerInteriors(game, campus);
+  // map teleport from indoors: step out of the building first (false = not in a building that can be left this way)
+  game.leaveInterior = () => interiors?.exitBuilding() ?? false;
   // ?round=<ms>&inter=<ms> shorten the OFFLINE Class Rush timers (tests)
   gameplay = registerGameplay(game, campus, { interiors, rush: { roundMs: num('round'), intermissionMs: num('inter') } });
   // feature modules (terrain, sky, landmarks, traversal, dorms, tunnels, facts, quests ...): see app/index.ts
@@ -70,6 +73,31 @@ const api = {
   /** Trigger the focused interactable, like pressing E. */
   interact: () => game.interact(),
   setWaypoint: (x: number, z: number, label = 'Waypoint') => game.setWaypoint({ x, z, label, zone: game.state.zone }),
+  /**
+   * Straight-down orthographic render of the current scene, `size` metres square around (x, z),
+   * as a PNG data URL (for comparing with aerial photos). The live camera is not touched.
+   */
+  topDown: (x: number, z: number, size = 400, px = 1024): string => {
+    const scene = game.scenes.current;
+    if (!scene) return '';
+    const cam = new THREE.OrthographicCamera(-size / 2, size / 2, size / 2, -size / 2, 1, 4000);
+    cam.position.set(x, 1500, z); cam.up.set(0, 0, -1); cam.lookAt(x, 0, z);   // north up
+    const r = game.renderer, prev = new THREE.Vector2();
+    r.getSize(prev);
+    const ratio = r.getPixelRatio();
+    r.setPixelRatio(1); r.setSize(px, px, false);
+    const fog = scene.scene.fog; scene.scene.fog = null;   // the camera is 1.5 km up
+    // far trees are 3 crossed cards, invisible from straight above: full detail for the capture
+    const trees = game.exterior()?.greenery, lodScale = trees?.lodScale ?? 1, minLod = trees?.minLod ?? 0;
+    if (trees) { trees.lodScale = 1e3; trees.minLod = 0; trees.update(1, x, z); }
+    r.setRenderTarget(null);
+    r.render(scene.scene, cam);
+    const url = r.domElement.toDataURL('image/png');
+    if (trees) { trees.lodScale = lodScale; trees.minLod = minLod; trees.update(1, game.state.pos[0], game.state.pos[2]); }
+    scene.scene.fog = fog;
+    r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
+    return url;
+  },
   // ---- travel shortcuts (tests) ----
   // an id that is not a campus building is looked up in the CURRENT zone (Rose Bowl / Jackie Robinson Stadium
   // buildings are only known to the interiors once a door hands them over), so sweeps can enter them by id too

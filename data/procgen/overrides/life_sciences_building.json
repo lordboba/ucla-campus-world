@@ -1,0 +1,15 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "floor_h": 4.5
+ },
+ "floors": 5,
+ "walls": {
+  "S": {
+   "window": "none"
+  }
+ },
+ "notes": "sv_S.jpg (S wall, Street View): plain running-bond red brick face with no punched windows on the brick portion and a curved/sloped top edge; vertical white fin/louvre section at the right has no kit piece, so it is left at the style default. Storey count ~5 from eave heights 22-28 m. Brick is the only material seen; no other wall has a photo, so they keep the style default and this is a guess for them.",
+ "_source": "swarm (haiku)"
+}

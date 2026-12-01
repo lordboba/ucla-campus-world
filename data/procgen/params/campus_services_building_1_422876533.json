@@ -1,0 +1,78 @@
+{
+ "osm": "way/422876533",
+ "name": "Campus Services Building 1",
+ "slug": "campus_services_building_1_422876533",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 5.38,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 11.3,
+   "evidence": {
+    "area": 164.5,
+    "base": 4.88,
+    "pitched_frac": 0.14,
+    "parapet": null
+   },
+   "poly": [
+    [
+     -336.05,
+     -371.0
+    ],
+    [
+     -337.25,
+     -380.4
+    ],
+    [
+     -320.05,
+     -382.6
+    ],
+    [
+     -318.85,
+     -373.2
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   -318.8,
+   -373.2
+  ],
+  [
+   -336.1,
+   -371
+  ],
+  [
+   -337.2,
+   -380.4
+  ],
+  [
+   -320.1,
+   -382.6
+  ]
+ ],
+ "shift": [
+  2.0,
+  -0.5
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 16.6,
+  "lidar_height": {
+   "p50": 4.92,
+   "p90": 5.13,
+   "p99": 5.29,
+   "max": 5.68
+  },
+  "ground": {
+   "median": 109.65,
+   "p5": 109.4,
+   "p95": 109.85
+  }
+ }
+}

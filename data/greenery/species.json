@@ -1,0 +1,4341 @@
+{
+ "version": 1,
+ "generated": "2026-11-30",
+ "description": "Species-accurate greenery catalogue for UCLA main campus (zone 'ucla'). Each entry is a species (or species mix for turf/scrub) with the generator 'form' that models it (tools/blender/greenery/forms/<form>.py) and a species preset. Sizes are metres. abundance: dominant > common > occasional > rare-specimen/local, judged from ucla-db wording, UCLA Magazine, the Landscape Plan and LA street-tree counts (ucla-db record counts are NOT abundance). modelPriority: 1 = model first (visual dominance x frequency).",
+ "abundanceScale": [
+  "dominant",
+  "common",
+  "occasional",
+  "rare-specimen",
+  "local"
+ ],
+ "forms": {
+  "fig": "Ficus: massive low limbs, plank buttress roots, broad dome, large leathery leaf clusters",
+  "pine": "Pinus: single trunk, whorled tiers, needle-tuft cards; presets columnar (Canary) to umbrella (stone pine)",
+  "conifer": "Cedrus / Sequoia / Cupressus: excurrent cone or column, layered sprays",
+  "sycamore": "Platanus: leaning multi-stem, sinuous limbs, exfoliating patchwork bark, large palmate leaves, deciduous states",
+  "eucalyptus": "Eucalyptus/Corymbia: tall high-branched, peeling/smooth bark, pendulous sparse leaf clumps",
+  "broadleaf": "generic space-colonisation broadleaf with presets (oak, magnolia, jacaranda, coral tree, camphor, ...)",
+  "palm": "Arecaceae: trunk profile + frond crown (fan or feather), skirt/boot options",
+  "hedge": "clipped hedge modules instanced along polylines (straight / end / corner), leaf micro-geometry over rounded core",
+  "shrub": "unclipped mounded shrub (leaf clusters on short branch skeleton)",
+  "strappy": "strap-leaf clump (agapanthus, dietes, strelitzia), optional flower stalks",
+  "rosette": "succulent rosette (agave, aloe), real geometry leaves",
+  "grass_clump": "ornamental bunch grass, curved blade strips + seed heads",
+  "groundcover": "low mat patch (cards) for beds",
+  "wall_vine": "leaf shingle patches for building walls / fences",
+  "turf": "lawn: near-field instanced blade tufts + far-field ground shader; knobs height/density/dryness/wear/stripes"
+ },
+ "sources": {
+  "ucla-db": {
+   "title": "UCLA Mathias Botanical Garden - Campus Plants database (map view)",
+   "url": "https://www.botgard.ucla.edu/campus-plants-map-view",
+   "archived": "https://web.archive.org/web/20260305235120id_/https://www.botgard.ucla.edu/campus-plants-map-view/",
+   "notes": "1,559 records / ~580 taxa outside the garden itself, each with a hand-placed lat/lon pin (~10-30 m) and a free-text size/location note. Records are plantings or groups, capped at ~6 examples per taxon: record counts are NOT abundance. Copy: data/greenery/sources/campus_plants.csv"
+  },
+  "ucla-mag": {
+   "title": "UCLA Magazine - campus plants database walking tour",
+   "url": "https://newsroom.ucla.edu/magazine/campus-plants-database-walking-tour",
+   "notes": "Canary Island pine is 'the most numerous tree type on campus'; deodars on Royce planted 1930 (Class of 1929 gift)."
+  },
+  "ucla-news-figs": {
+   "title": "UCLA Newsroom - campus plants database (Dickson Court Moreton Bay figs, Ralph Cornell)",
+   "url": "https://newsroom.ucla.edu/stories/campus-plants-database-249894"
+  },
+  "ucla-lp": {
+   "title": "UCLA Landscape Plan (Capital Programs, Sept 2022)",
+   "url": "https://www.capitalprograms.ucla.edu/file/pdf/UCLA_Landscape_Plan_220902.pdf",
+   "notes": "Land cover: lawn 8% (35 ac), synthetic turf 4% (11 ac), planting 21%. Area observations: Sunset frontage 'primarily Eucalyptus with Ivy understory'; northern buffer of ageing eucalyptus; Bruin Walk pines/sycamores with boxwood; Janss Steps hedges; blue gum grove N of IM field."
+  },
+  "ioes-lawn-2020": {
+   "title": "UCLA IoES student research - lawn management final report (2020)",
+   "url": "https://www.ioes.ucla.edu/wp-content/uploads/2020/03/Final-Report.pdf",
+   "notes": "Lawns are Bermuda, St. Augustine and Kikuyu; mowed every 2-3 wk winter / weekly summer; busiest lawns reseeded 1-2x/yr."
+  },
+  "ioes-irrigation-2023": {
+   "title": "UCLA IoES irrigation team final report (2023)",
+   "url": "https://www.ioes.ucla.edu/wp-content/uploads/2023/06/Irrigation-Team-Final-Report.pdf",
+   "notes": "Moore Hall turf-conversion palette (salvia, buckwheat, Westringia, rosemary, California fescue, strawberry tree)."
+  },
+  "ucla-turf-removal": {
+   "title": "UCLA turf removal / water saving (Newsroom 2015, Facilities 2023)",
+   "url": "https://newsroom.ucla.edu/stories/ucla-doing-its-part-to-save-millions-of-gallons-of-water-per-year",
+   "also": "https://facilities.ucla.edu/news/grounds-team-beautifies-campus-landscape-saves-water",
+   "notes": "IM Field converted to artificial turf (8 ac, 2015); Murphy, Moore, Humanities-Powell lawns converted to drought-tolerant beds."
+  },
+  "daily-bruin-royce-lawn": {
+   "title": "Daily Bruin - Royce Quad lawn damaged by student use (2012)",
+   "url": "https://dailybruin.com/2012/10/16/royce-quad-lawn-damaged-by-student-use"
+  },
+  "tclf": {
+   "title": "The Cultural Landscape Foundation - UCLA; Franklin D. Murphy Sculpture Garden",
+   "url": "https://tclf.org/landscapes/franklin-d-murphy-sculpture-garden",
+   "notes": "Sculpture Garden: triple row of South African coral trees, jacarandas, Canary pines; Cornell design 1967."
+  },
+  "botgard": {
+   "title": "Mildred E. Mathias Botanical Garden (history / collections / Wikipedia)",
+   "url": "https://www.botgard.ucla.edu/history",
+   "also": "https://en.wikipedia.org/wiki/Mildred_E._Mathias_Botanical_Garden",
+   "notes": "7 acres, >3,000 species; eucalyptus and fig collections; dawn redwood (1948); Torrey pine; 60+ palms; cycads."
+  },
+  "la-street-trees": {
+   "title": "City of LA street tree inventory (StreetsLA Urban Forestry, TreeKeeper WFS)",
+   "url": "https://geola.daveytreekeeper.com/geoserver/Treekeeper/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=Treekeeper:streetsla_UFDSpeciesLabel&outputFormat=application/json&srsName=EPSG:4326&bbox=34.060,-118.456,34.079,-118.437,urn:ogc:def:crs:EPSG::4326&count=20000",
+   "notes": "City streets only (perimeter + Westwood/Bel Air), exact points + common name. 1,924 live trees in the zone bbox after dropping vacant/stump/placeholder sites. Copy: data/greenery/sources/la_street_trees.csv"
+  },
+  "osm": {
+   "title": "OpenStreetMap (Overpass, 2026-11-30)",
+   "url": "https://www.openstreetmap.org/",
+   "notes": "276 natural=tree nodes, none with species/genus; 85 tagged taxon:family=Arecaceae (palms, mostly Westwood + SW apartments). 3 barrier=hedge, 2 tree_row, Sage Hill natural=scrub (coastal sage). 3 pitches surface=artificial_turf."
+  },
+  "uclabruins-facilities": {
+   "title": "UCLA Athletics facilities (Drake Stadium, Spaulding Field renovation bid)",
+   "url": "https://uclabruins.com/facilities/drake-stadium/4"
+  },
+  "hort-general": {
+   "title": "General horticultural ranges (coastal Southern California)",
+   "notes": "Mature height/spread ranges not measured on campus come from general horticultural knowledge (SelecTree / Sunset Western Garden Book class ranges), cross-checked against ucla-db size notes where present. Treat as modelling targets, not survey data."
+  }
+ },
+ "species": [
+  {
+   "id": "moreton_bay_fig",
+   "common": "Moreton Bay fig",
+   "botanical": "Ficus macrophylla",
+   "family": "Moraceae",
+   "category": "tree",
+   "form": "fig",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    15,
+    25
+   ],
+   "matureSpreadM": [
+    20,
+    38
+   ],
+   "abundance": "rare-specimen",
+   "whereOnCampus": [
+    "Dickson Court N & S corners ('huge trees with buttress roots')",
+    "Anderson North Lawn NW corner",
+    "Math Sciences N side",
+    "Campbell Hall E",
+    "Capital Programs NW"
+   ],
+   "palette": {
+    "leaf": [
+     "#2c4423",
+     "#36532a",
+     "#41612f"
+    ],
+    "leafUnder": "#6b6a3c",
+    "bark": [
+     "#8c877c",
+     "#9b968a",
+     "#75705f"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-news-figs"
+   ],
+   "trunkDiameterM": [
+    1.5,
+    3.5
+   ],
+   "modelPriority": 2,
+   "modellingNotes": "Massive low limbs, wide dome wider than tall, flaring plank buttress roots radiating 5-10 m over the lawn, smooth grey elephant-skin bark, occasional aerial roots. Large 15-25 cm leathery leaves in dense clusters at branch tips. Landmark: Dickson Court corners (planted by Ralph Cornell). No canopy measurement found; spread range is horticultural.",
+   "match": {
+    "campusDb": [
+     "Ficus macrophylla"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "rusty_leaf_fig",
+   "common": "Rusty-leaf fig (Port Jackson fig)",
+   "botanical": "Ficus rubiginosa",
+   "family": "Moraceae",
+   "category": "tree",
+   "form": "fig",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    10,
+    18
+   ],
+   "matureSpreadM": [
+    12,
+    24
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "S side of Royce Hall near fountain ('broad trees, light smooth bark')",
+    "lines of trees flagpole E to Murphy (both sides of street)",
+    "Ashe / SAC",
+    "Public Affairs NW",
+    "Anderson S entrance"
+   ],
+   "palette": {
+    "leaf": [
+     "#33502a",
+     "#3d5c30",
+     "#4a6a37"
+    ],
+    "leafUnder": "#8a6a45",
+    "bark": [
+     "#a7a397",
+     "#b4b0a4"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.6,
+    1.4
+   ],
+   "modelPriority": 2,
+   "modellingNotes": "fig generator preset: smaller, rounder, lighter bark than Moreton Bay, mild buttresses, rusty leaf undersides visible when back-lit.",
+   "match": {
+    "campusDb": [
+     "Ficus rubiginosa"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "indian_laurel_fig",
+   "common": "Indian laurel fig",
+   "botanical": "Ficus microcarpa",
+   "family": "Moraceae",
+   "category": "tree",
+   "form": "fig",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    8,
+    15
+   ],
+   "matureSpreadM": [
+    10,
+    18
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Rieber Court centre",
+    "Young Hall W lawn",
+    "Perloff S entrance",
+    "Westholme/Hilgard entrance",
+    "Gayley Ave & Westwood Blvd street trees",
+    "also as tall clipped hedge (Sculpture Garden pool, Law SW)"
+   ],
+   "palette": {
+    "leaf": [
+     "#3a6229",
+     "#467033",
+     "#527c3b"
+    ],
+    "bark": [
+     "#9a978d",
+     "#8b887d"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees",
+    "ucla-lp"
+   ],
+   "trunkDiameterM": [
+    0.5,
+    1.2
+   ],
+   "modelPriority": 13,
+   "modellingNotes": "Dense, rounded, small (5-8 cm) glossy leaves -> fine leaf clusters; smooth grey bark. Also used by the hedge generator (tall 2-4 m clipped).",
+   "match": {
+    "campusDb": [
+     "Ficus microcarpa"
+    ],
+    "laStreet": [
+     "Indian laurel fig",
+     "weeping fig; Benjamin fig"
+    ]
+   },
+   "alsoForms": [
+    "hedge"
+   ]
+  },
+  {
+   "id": "canary_island_pine",
+   "common": "Canary Island pine",
+   "botanical": "Pinus canariensis",
+   "family": "Pinaceae",
+   "category": "tree",
+   "form": "pine",
+   "leafType": "needleleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    18,
+    30
+   ],
+   "matureSpreadM": [
+    6,
+    12
+   ],
+   "abundance": "dominant",
+   "whereOnCampus": [
+    "most numerous tree on campus (UCLA Magazine)",
+    "grove of ~15 on Gayley W of Parking 8",
+    "Royce-Anderson bridge",
+    "SE corner of Ackerman (1 m trunk)",
+    "N of Bunche facing Sculpture Garden",
+    "Sculpture Garden rows",
+    "NE corner Parking Structure 2",
+    "Hilgard hillside by Law (with eucalyptus)"
+   ],
+   "palette": {
+    "needle": [
+     "#5f7a4c",
+     "#6e8a58",
+     "#829b68"
+    ],
+    "bark": [
+     "#6b4532",
+     "#7d5640",
+     "#5a3a2a"
+    ],
+    "cone": "#8a6a45"
+   },
+   "sources": [
+    "ucla-mag",
+    "ucla-db",
+    "tclf",
+    "ucla-lp",
+    "la-street-trees"
+   ],
+   "trunkDiameterM": [
+    0.5,
+    1.0
+   ],
+   "modelPriority": 1,
+   "modellingNotes": "Tall, straight single trunk; tiered, fairly narrow columnar-to-pyramidal crown that becomes irregular/open with age; long 20-30 cm drooping needles in 3s in dense tufts at branch ends (needle-tuft cards); reddish-brown plated bark; epicormic sprouts on trunk are characteristic.",
+   "match": {
+    "campusDb": [
+     "Pinus canariensis"
+    ],
+    "laStreet": [
+     "Canary Island pine"
+    ]
+   }
+  },
+  {
+   "id": "italian_stone_pine",
+   "common": "Italian stone pine",
+   "botanical": "Pinus pinea",
+   "family": "Pinaceae",
+   "category": "tree",
+   "form": "pine",
+   "leafType": "needleleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    12,
+    22
+   ],
+   "matureSpreadM": [
+    12,
+    30
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "arc of 25 large trees above W seating of Drake Stadium",
+    "3 broad trees in Bruin Bear court NW of Ackerman",
+    "W side of De Neve Dr (Young Dr N to Sunset Canyon)",
+    "drive to University Residence from Sunset ('30 m umbrella crown')",
+    "Kinsey-Franz walk",
+    "Bruin Walk segment 1 (with eucalyptus)"
+   ],
+   "palette": {
+    "needle": [
+     "#3f5a32",
+     "#4a6639",
+     "#567242"
+    ],
+    "bark": [
+     "#8a5a3c",
+     "#a06a45",
+     "#6b4630"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-lp"
+   ],
+   "trunkDiameterM": [
+    0.6,
+    1.2
+   ],
+   "modelPriority": 5,
+   "modellingNotes": "Signature umbrella: tall clear (often leaning/forked) trunk, flat-topped dense dome; orange-brown deeply plated bark. Silhouette against low sun is the key read.",
+   "match": {
+    "campusDb": [
+     "Pinus pinea"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "aleppo_pine",
+   "common": "Aleppo pine",
+   "botanical": "Pinus halepensis",
+   "family": "Pinaceae",
+   "category": "tree",
+   "form": "pine",
+   "leafType": "needleleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    10,
+    18
+   ],
+   "matureSpreadM": [
+    8,
+    14
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "W side of Powell at top of steps",
+    "Franz",
+    "Moore",
+    "Westwood/Strathmore streets"
+   ],
+   "palette": {
+    "needle": [
+     "#5f714a",
+     "#6b7d53",
+     "#76875c"
+    ],
+    "bark": [
+     "#7a7065",
+     "#8a8075"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "modelPriority": 20,
+   "modellingNotes": "Irregular, open, often leaning; light grey-green short needles; grey bark.",
+   "match": {
+    "campusDb": [
+     "Pinus halepensis"
+    ],
+    "laStreet": [
+     "Aleppo pine",
+     "Afghan pine"
+    ]
+   }
+  },
+  {
+   "id": "monterey_pine",
+   "common": "Monterey pine",
+   "botanical": "Pinus radiata",
+   "family": "Pinaceae",
+   "category": "tree",
+   "form": "pine",
+   "leafType": "needleleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    15,
+    25
+   ],
+   "matureSpreadM": [
+    8,
+    14
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "N of mid Janss Steps",
+    "Hilgard"
+   ],
+   "palette": {
+    "needle": [
+     "#2f4a2b",
+     "#3a5532"
+    ],
+    "bark": [
+     "#5a4a3e"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 24,
+   "modellingNotes": "Dense dark-green irregular crown; preset of the pine generator.",
+   "match": {
+    "campusDb": [
+     "Pinus radiata"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "deodar_cedar",
+   "common": "Deodar cedar",
+   "botanical": "Cedrus deodara",
+   "family": "Pinaceae",
+   "category": "tree",
+   "form": "conifer",
+   "leafType": "needleleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    15,
+    25
+   ],
+   "matureSpreadM": [
+    8,
+    14
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Royce Hall E and N sides (planted 1930)",
+    "top of Janss Steps S side",
+    "Humanities SE",
+    "Moore NE",
+    "De Neve Fir"
+   ],
+   "palette": {
+    "needle": [
+     "#4f6750",
+     "#5a7358",
+     "#667f62"
+    ],
+    "bark": [
+     "#5e5048",
+     "#6e6056"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-mag"
+   ],
+   "trunkDiameterM": [
+    0.6,
+    1.2
+   ],
+   "modelPriority": 6,
+   "modellingNotes": "Broad pyramid with nodding leader and drooping branch tips; layered horizontal tiers that catch raking light in bands; soft blue-grey-green.",
+   "match": {
+    "campusDb": [
+     "Cedrus deodara"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "italian_cypress",
+   "common": "Italian cypress",
+   "botanical": "Cupressus sempervirens",
+   "family": "Cupressaceae",
+   "category": "tree",
+   "form": "conifer",
+   "leafType": "scale",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    10,
+    20
+   ],
+   "matureSpreadM": [
+    1.2,
+    3
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "double row on E side of Powell",
+    "rows of slender columnar trees on E side of Royce",
+    "W wall of Physics-Astronomy",
+    "Weyburn Terrace"
+   ],
+   "palette": {
+    "needle": [
+     "#2c4226",
+     "#34492b",
+     "#3d5331"
+    ],
+    "bark": [
+     "#5c4c40"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 7,
+   "modellingNotes": "Narrow column, dense scale foliage with vertical furrows/lumps; cheap to model but defines the quad silhouette. Use clustered blob geometry with deep crevices for raking-light relief rather than flat cards.",
+   "match": {
+    "campusDb": [
+     "Cupressus sempervirens"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "coast_redwood",
+   "common": "Coast redwood",
+   "botanical": "Sequoia sempervirens",
+   "family": "Cupressaceae",
+   "category": "tree",
+   "form": "conifer",
+   "leafType": "needleleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    20,
+    35
+   ],
+   "matureSpreadM": [
+    6,
+    10
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "line of large trees W side of Sculpture Garden / E side of Research Library",
+    "grove in court W of Law",
+    "grove SW of Sunset & Royce Dr",
+    "Sunset Canyon Rec Ctr E side",
+    "N of Collins by Stone Canyon creek"
+   ],
+   "palette": {
+    "needle": [
+     "#33502b",
+     "#3d5a31",
+     "#486538"
+    ],
+    "bark": [
+     "#7a4430",
+     "#8a5038",
+     "#6a3a28"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.8,
+    1.6
+   ],
+   "modelPriority": 14,
+   "modellingNotes": "Narrow cone, slightly drooping branches with upturned tips; deeply fibrous red bark with strong vertical relief (great raking-light material).",
+   "match": {
+    "campusDb": [
+     "Sequoia sempervirens"
+    ],
+    "laStreet": [
+     "coast redwood"
+    ]
+   }
+  },
+  {
+   "id": "california_sycamore",
+   "common": "California sycamore",
+   "botanical": "Platanus racemosa",
+   "family": "Platanaceae",
+   "category": "tree",
+   "form": "sycamore",
+   "leafType": "broadleaved",
+   "leafCycle": "deciduous",
+   "matureHeightM": [
+    15,
+    25
+   ],
+   "matureSpreadM": [
+    12,
+    22
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Dickson Court N & S ('large, often leaning trees, blotchy pale bark')",
+    "large trees N of Inverted Fountain",
+    "Dodd-Law",
+    "Broad Art Center grove",
+    "Bruin Walk segment 2"
+   ],
+   "palette": {
+    "leaf": [
+     "#5f7f3f",
+     "#6d8c47",
+     "#7c9a52"
+    ],
+    "leafAutumn": [
+     "#a68a45",
+     "#8f6a3a",
+     "#b49a5a"
+    ],
+    "bark": [
+     "#e6e0d0",
+     "#c9c2ad",
+     "#9fa08a",
+     "#7a7b68"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-lp"
+   ],
+   "trunkDiameterM": [
+    0.6,
+    1.4
+   ],
+   "seasonal": {
+    "leafOut": "Mar-Apr",
+    "autumn": "Nov-Dec",
+    "bare": "Dec-Feb",
+    "states": [
+     "summer",
+     "autumn",
+     "bare"
+    ]
+   },
+   "modelPriority": 3,
+   "modellingNotes": "Leaning, often multi-stemmed, sinuous limbs; patchwork white/cream/grey-olive exfoliating bark (needs per-vertex mottling + normal map); large palmate leaves in an open, irregular, clumpy crown with sky holes -> strong dappled shadows. Winter state is bare branches (needs full branch skeleton to look right).",
+   "match": {
+    "campusDb": [
+     "Platanus racemosa"
+    ],
+    "laStreet": [
+     "California sycamore"
+    ]
+   }
+  },
+  {
+   "id": "london_plane",
+   "common": "London plane ('Columbia')",
+   "botanical": "Platanus x hispanica",
+   "family": "Platanaceae",
+   "category": "tree",
+   "form": "sycamore",
+   "leafType": "broadleaved",
+   "leafCycle": "deciduous",
+   "matureHeightM": [
+    15,
+    25
+   ],
+   "matureSpreadM": [
+    10,
+    18
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Bruin Walk Ackerman to Physics-Astronomy",
+    "double row on Westwood Plaza W of Doris Stein",
+    "E and W edges of Court of Sciences Student Ctr",
+    "Fowler W side",
+    "Westholme Ave (35 street trees)"
+   ],
+   "palette": {
+    "leaf": [
+     "#557a38",
+     "#628641",
+     "#6f924a"
+    ],
+    "leafAutumn": [
+     "#a8904a",
+     "#8a6a3c"
+    ],
+    "bark": [
+     "#c8c49a",
+     "#9a9a70",
+     "#7c805c",
+     "#dcd8bc"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "trunkDiameterM": [
+    0.5,
+    1.0
+   ],
+   "seasonal": {
+    "leafOut": "Mar-Apr",
+    "autumn": "Nov-Dec",
+    "bare": "Jan-Feb",
+    "states": [
+     "summer",
+     "autumn",
+     "bare"
+    ]
+   },
+   "modelPriority": 3,
+   "modellingNotes": "Sycamore generator preset: straighter single trunk, more regular oval crown, olive/cream camouflage bark. Planted in rows/allees.",
+   "match": {
+    "campusDb": [
+     "Platanus x acerifolia"
+    ],
+    "laStreet": [
+     "London plane tree"
+    ]
+   }
+  },
+  {
+   "id": "blue_gum",
+   "common": "Tasmanian blue gum",
+   "botanical": "Eucalyptus globulus",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "eucalyptus",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    30,
+    45
+   ],
+   "matureSpreadM": [
+    12,
+    20
+   ],
+   "abundance": "dominant",
+   "whereOnCampus": [
+    "grove along N side of Young Dr North, N of IM Field (LP 'Blue Gum Eucalyptus Grove')",
+    "steps N of Sycamore Tennis Courts",
+    "Sunset Blvd frontage and northern/western buffer (ageing eucalyptus, ivy understory)"
+   ],
+   "palette": {
+    "leaf": [
+     "#5e7050",
+     "#6a7c5a",
+     "#778866"
+    ],
+    "bark": [
+     "#d8cfbc",
+     "#a99d86",
+     "#7a6e5c",
+     "#c9b89a"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-lp"
+   ],
+   "trunkDiameterM": [
+    0.8,
+    1.8
+   ],
+   "modelPriority": 4,
+   "modellingNotes": "Very tall, straight, high-branched; strips of shedding bark hanging from trunk/limbs over smooth cream-grey; pendulous sickle leaves in sparse hanging clumps -> crown with lots of sky, strong dappling. Edge-of-campus mass tree.",
+   "match": {
+    "campusDb": [
+     "Eucalyptus globulus"
+    ],
+    "laStreet": [
+     "eucalyptus species"
+    ]
+   }
+  },
+  {
+   "id": "sugar_gum",
+   "common": "Sugar gum",
+   "botanical": "Eucalyptus cladocalyx",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "eucalyptus",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    20,
+    30
+   ],
+   "matureSpreadM": [
+    10,
+    16
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "along E and W sides of Dickson Court N and S",
+    "lawn SW of Haines ('tall stout tree, yellowish bark')",
+    "W side of Faculty Center",
+    "Bunche S",
+    "Research Library SW"
+   ],
+   "palette": {
+    "leaf": [
+     "#3a5530",
+     "#456038",
+     "#516b40"
+    ],
+    "bark": [
+     "#d8c89a",
+     "#c0b07a",
+     "#9a9a86",
+     "#e2dccb"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.7,
+    1.3
+   ],
+   "modelPriority": 4,
+   "modellingNotes": "Eucalyptus preset: crown in distinct dense clumps at branch ends ('lollipop clusters'), mottled yellow/cream/grey smooth bark, glossy dark leaves.",
+   "match": {
+    "campusDb": [
+     "Eucalyptus cladocalyx"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "rose_gum",
+   "common": "Rose gum (flooded gum)",
+   "botanical": "Eucalyptus grandis",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "eucalyptus",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    30,
+    45
+   ],
+   "matureSpreadM": [
+    10,
+    15
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "E of Hershey ('tallest tree')",
+    "grove at NW corner of Sunset Canyon Rec Ctr",
+    "Perloff SE",
+    "Franz W ('dark stocking at base')",
+    "S end of Lot 10 (4 tall white trees)"
+   ],
+   "palette": {
+    "leaf": [
+     "#4a6438",
+     "#567040"
+    ],
+    "bark": [
+     "#ece6da",
+     "#d9d2c2",
+     "#bfb7a6",
+     "#4a4038"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "botgard"
+   ],
+   "trunkDiameterM": [
+    0.8,
+    1.5
+   ],
+   "modelPriority": 4,
+   "modellingNotes": "Eucalyptus preset: tallest, smooth white trunk with rough dark 'stocking' on the lower 2-4 m.",
+   "match": {
+    "campusDb": [
+     "Eucalyptus grandis"
+    ],
+    "laStreet": [
+     "desert gum; flooded gum"
+    ]
+   }
+  },
+  {
+   "id": "lemon_scented_gum",
+   "common": "Lemon-scented gum",
+   "botanical": "Corymbia citriodora",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "eucalyptus",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    20,
+    30
+   ],
+   "matureSpreadM": [
+    8,
+    12
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Royce NE corner",
+    "Rolfe Yard",
+    "Moore"
+   ],
+   "palette": {
+    "leaf": [
+     "#71875a",
+     "#7d9363"
+    ],
+    "bark": [
+     "#efe9e0",
+     "#ddd5ca",
+     "#c8c0d0"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 16,
+   "modellingNotes": "Eucalyptus preset: slender powdery white trunk, sparse weeping crown.",
+   "match": {
+    "campusDb": [
+     "Corymbia(Eucalyptus) citriodora",
+     "Corymbia citriodora"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "spotted_gum",
+   "common": "Spotted gum",
+   "botanical": "Corymbia maculata",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "eucalyptus",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    20,
+    30
+   ],
+   "matureSpreadM": [
+    10,
+    14
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Sculpture Garden S side",
+    "lawn E of Boelter (grove)",
+    "Schoenberg"
+   ],
+   "palette": {
+    "leaf": [
+     "#4c6338",
+     "#58703f"
+    ],
+    "bark": [
+     "#c9c3b4",
+     "#9a9486",
+     "#b6ae9a"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 16,
+   "modellingNotes": "Eucalyptus preset: spotted grey/cream bark.",
+   "match": {
+    "campusDb": [
+     "Corymbia(Eucalyptus) maculata",
+     "Corymbia maculata"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "river_red_gum",
+   "common": "River red gum",
+   "botanical": "Eucalyptus camaldulensis",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "eucalyptus",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    20,
+    30
+   ],
+   "matureSpreadM": [
+    15,
+    25
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "NW of Drake Stadium",
+    "edges"
+   ],
+   "palette": {
+    "leaf": [
+     "#62744f",
+     "#6e7f58"
+    ],
+    "bark": [
+     "#d6d0c4",
+     "#a9a296",
+     "#8a7d6c"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 16,
+   "modellingNotes": "Eucalyptus preset: spreading, gnarled, heavy low limbs, weeping foliage.",
+   "match": {
+    "campusDb": [
+     "Eucalyptus camaldulensis"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "red_flowering_gum",
+   "common": "Red-flowering gum",
+   "botanical": "Corymbia ficifolia",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "eucalyptus",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    8,
+    12
+   ],
+   "matureSpreadM": [
+    8,
+    12
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "bottom of Janss Steps S side",
+    "Sunset & Hilgard sign"
+   ],
+   "palette": {
+    "leaf": [
+     "#3e5a2f",
+     "#4a6636"
+    ],
+    "bark": [
+     "#6a5a4a"
+    ],
+    "flower": "#d23a2a"
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "seasonal": {
+    "flowering": "Jul-Sep"
+   },
+   "modelPriority": 22,
+   "modellingNotes": "Eucalyptus preset: small dense rounded crown, rough bark, scarlet summer flowers.",
+   "match": {
+    "campusDb": [
+     "Corymbia(Eucalyptus) ficifolia",
+     "Corymbia ficifolia"
+    ],
+    "laStreet": [
+     "red flowering gum"
+    ]
+   }
+  },
+  {
+   "id": "southern_magnolia",
+   "common": "Southern magnolia",
+   "botanical": "Magnolia grandiflora",
+   "family": "Magnoliaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    10,
+    20
+   ],
+   "matureSpreadM": [
+    6,
+    12
+   ],
+   "abundance": "dominant",
+   "whereOnCampus": [
+    "Hilgard Ave street trees (104 of 150)",
+    "Le Conte Ave",
+    "Broad Art Ctr E (8)",
+    "Kaufman N & W",
+    "Schoenberg SE",
+    "Geology / Young W entrances",
+    "Anderson S (espalier)"
+   ],
+   "palette": {
+    "leaf": [
+     "#263f1f",
+     "#2f4a25",
+     "#3a562c"
+    ],
+    "leafUnder": "#8a5a32",
+    "bark": [
+     "#7a756a",
+     "#8a857a"
+    ],
+    "flower": "#f1eee2"
+   },
+   "sources": [
+    "la-street-trees",
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.4,
+    0.9
+   ],
+   "seasonal": {
+    "flowering": "May-Aug"
+   },
+   "modelPriority": 8,
+   "modellingNotes": "Dense pyramidal-oval crown down to low height; very glossy large (15-20 cm) leaves -> strong specular on cards, rusty undersides; big white flowers as sparse summer decals. Most common street tree around campus.",
+   "match": {
+    "campusDb": [
+     "Magnolia grandiflora"
+    ],
+    "laStreet": [
+     "southern magnolia"
+    ]
+   }
+  },
+  {
+   "id": "jacaranda",
+   "common": "Jacaranda",
+   "botanical": "Jacaranda mimosifolia",
+   "family": "Bignoniaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "semi-deciduous",
+   "matureHeightM": [
+    8,
+    15
+   ],
+   "matureSpreadM": [
+    8,
+    15
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Sculpture Garden ('broad trees')",
+    "W side of Murphy Hall",
+    "lawn E of SAC",
+    "Geology-Franz courtyard",
+    "Le Conte Ave (43 street trees) and Westwood Blvd",
+    "Weyburn Terrace (alternating with palms)"
+   ],
+   "palette": {
+    "leaf": [
+     "#5f8a3c",
+     "#6c9644",
+     "#79a04e"
+    ],
+    "bark": [
+     "#6e6458",
+     "#5c544a"
+    ],
+    "flower": "#8f7ad0",
+    "flowerFallen": "#9c8ad6"
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees",
+    "tclf"
+   ],
+   "trunkDiameterM": [
+    0.3,
+    0.7
+   ],
+   "seasonal": {
+    "flowering": "May-Jun",
+    "leafDrop": "Feb-Mar (brief)",
+    "states": [
+     "summer",
+     "bloom",
+     "winter-sparse"
+    ]
+   },
+   "modelPriority": 9,
+   "modellingNotes": "Open umbrella/vase on a few sinuous limbs; very fine fern-like foliage (tiny-leaflet cards, high transparency -> soft dapple); bloom state = lavender-blue crown + purple carpet decal on the ground beneath.",
+   "match": {
+    "campusDb": [
+     "Jacaranda mimosifolia"
+    ],
+    "laStreet": [
+     "jacaranda"
+    ]
+   }
+  },
+  {
+   "id": "coral_tree",
+   "common": "Kaffirboom coral tree",
+   "botanical": "Erythrina caffra",
+   "family": "Fabaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "semi-deciduous",
+   "matureHeightM": [
+    10,
+    15
+   ],
+   "matureSpreadM": [
+    12,
+    20
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "several rows along Macgowan S side = coral-tree allee N of Sculpture Garden (TCLF: triple row)",
+    "Faculty Center E and SE on Hilgard",
+    "Schoenberg NW ('thick-trunked')",
+    "Anderson central court",
+    "Sunset Canyon Rec Ctr entrance circle"
+   ],
+   "palette": {
+    "leaf": [
+     "#4f7a35",
+     "#5c863c",
+     "#6a9245"
+    ],
+    "bark": [
+     "#9a9a92",
+     "#868680",
+     "#aaa9a0"
+    ],
+    "flower": "#d8432a"
+   },
+   "sources": [
+    "ucla-db",
+    "tclf"
+   ],
+   "trunkDiameterM": [
+    0.6,
+    1.4
+   ],
+   "seasonal": {
+    "flowering": "Jan-Mar (on bare branches)",
+    "states": [
+     "summer",
+     "bloom-bare"
+    ]
+   },
+   "modelPriority": 12,
+   "modellingNotes": "Very thick short grey trunk, heavy spreading near-horizontal limbs, broad flat-topped crown; large trifoliate leaves; winter bloom = scarlet-orange flower clusters on leafless tips. Official tree of Los Angeles.",
+   "match": {
+    "campusDb": [
+     "Erythrina caffra",
+     "Erythrina x sykesii",
+     "Erythrina lysistemon"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "southern_live_oak",
+   "common": "Southern live oak",
+   "botanical": "Quercus virginiana",
+   "family": "Fagaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    8,
+    15
+   ],
+   "matureSpreadM": [
+    10,
+    20
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "lines of trees on both sides of Portola Plaza, Haines to Knudsen",
+    "broad tree between Royce and Rolfe",
+    "W side of Humanities",
+    "W of Kaufman",
+    "Canyon Point court",
+    "NE of Luskin"
+   ],
+   "palette": {
+    "leaf": [
+     "#344d26",
+     "#3e582c",
+     "#486233"
+    ],
+    "bark": [
+     "#4f463e",
+     "#5d5349"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.5,
+    1.2
+   ],
+   "modelPriority": 10,
+   "modellingNotes": "Broadleaf preset: wide spreading dome on sinuous horizontal limbs, small dark leaves, dark furrowed bark.",
+   "match": {
+    "campusDb": [
+     "Quercus virginiana"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "coast_live_oak",
+   "common": "Coast live oak",
+   "botanical": "Quercus agrifolia",
+   "family": "Fagaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    8,
+    15
+   ],
+   "matureSpreadM": [
+    10,
+    20
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "8 trees in 2 rows between Ackerman & James West Alumni Ctr",
+    "line along W side of SAC",
+    "Rolfe Yard W (2)",
+    "large tree N of Collins near stream",
+    "Veteran Ave / perimeter streets (36 street trees)"
+   ],
+   "palette": {
+    "leaf": [
+     "#38502a",
+     "#425a30",
+     "#4d6537"
+    ],
+    "bark": [
+     "#55504a",
+     "#68625a"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees",
+    "ucla-lp"
+   ],
+   "trunkDiameterM": [
+    0.5,
+    1.2
+   ],
+   "modelPriority": 10,
+   "modellingNotes": "Broadleaf preset: gnarled twisting multi-leader trunk, dense irregular dome, holly-like leaves. Native signature species (LP).",
+   "match": {
+    "campusDb": [
+     "Quercus agrifolia"
+    ],
+    "laStreet": [
+     "coast live oak"
+    ]
+   }
+  },
+  {
+   "id": "camphor",
+   "common": "Camphor tree",
+   "botanical": "Cinnamomum camphora",
+   "family": "Lauraceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    12,
+    18
+   ],
+   "matureSpreadM": [
+    12,
+    20
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Veteran Ave W edge of campus (108 street trees)",
+    "long row along E side of Gayley (Hospital to Bradley)",
+    "Parking Structure 3",
+    "Law S courtyard (6 m domed)"
+   ],
+   "palette": {
+    "leaf": [
+     "#5a8538",
+     "#678f40",
+     "#74994a"
+    ],
+    "leafNew": "#9a6a48",
+    "bark": [
+     "#5e4c3e",
+     "#6e5a4a"
+    ]
+   },
+   "sources": [
+    "la-street-trees",
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.6,
+    1.2
+   ],
+   "modelPriority": 15,
+   "modellingNotes": "Broadleaf preset: broad dense rounded crown, bright yellow-green glossy leaves, reddish flush in spring, dark furrowed bark.",
+   "match": {
+    "campusDb": [
+     "Cinnamomum camphora"
+    ],
+    "laStreet": [
+     "camphor tree"
+    ]
+   }
+  },
+  {
+   "id": "chinese_elm",
+   "common": "Chinese elm",
+   "botanical": "Ulmus parvifolia",
+   "family": "Ulmaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "semi-evergreen",
+   "matureHeightM": [
+    10,
+    15
+   ],
+   "matureSpreadM": [
+    10,
+    15
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "S side of Janss Steps ('large deciduous tree')",
+    "Kerckhoff patio",
+    "perimeter streets (104 street trees)"
+   ],
+   "palette": {
+    "leaf": [
+     "#557a3a",
+     "#628542"
+    ],
+    "bark": [
+     "#8a7a66",
+     "#a8957a",
+     "#6e604e"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees",
+    "ucla-lp"
+   ],
+   "modelPriority": 17,
+   "modellingNotes": "Broadleaf preset: weeping fine twigs, small leaves, mottled exfoliating bark.",
+   "match": {
+    "campusDb": [
+     "Ulmus parvifolia"
+    ],
+    "laStreet": [
+     "Chinese elm"
+    ]
+   }
+  },
+  {
+   "id": "chinese_flame_tree",
+   "common": "Chinese flame tree",
+   "botanical": "Koelreuteria bipinnata",
+   "family": "Sapindaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "deciduous",
+   "matureHeightM": [
+    8,
+    12
+   ],
+   "matureSpreadM": [
+    8,
+    12
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Bruin Walk N side W of Powell",
+    "Westwood Blvd & perimeter streets (159 street trees)"
+   ],
+   "palette": {
+    "leaf": [
+     "#5c8040",
+     "#6a8a48"
+    ],
+    "bark": [
+     "#6a5e52"
+    ],
+    "flower": "#e8c63a",
+    "fruit": "#d98a6a"
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees",
+    "ucla-lp"
+   ],
+   "seasonal": {
+    "flowering": "Aug-Sep",
+    "fruit": "Sep-Nov (salmon-pink capsules)",
+    "bare": "Jan-Mar"
+   },
+   "modelPriority": 18,
+   "modellingNotes": "Broadleaf preset: rounded crown; autumn state covered in papery pink capsules.",
+   "match": {
+    "campusDb": [
+     "Koelreuteria bipinnata",
+     "Koelreuteria elegans"
+    ],
+    "laStreet": [
+     "Chinese flame tree",
+     "flamegold",
+     "goldenrain tree"
+    ]
+   }
+  },
+  {
+   "id": "brazilian_pepper",
+   "common": "Brazilian pepper tree",
+   "botanical": "Schinus terebinthifolius",
+   "family": "Anacardiaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    8,
+    12
+   ],
+   "matureSpreadM": [
+    10,
+    15
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "huge old tree on lawn N side of Murphy Hall",
+    "Kerckhoff SE"
+   ],
+   "palette": {
+    "leaf": [
+     "#3e5e2c",
+     "#4a6a34"
+    ],
+    "bark": [
+     "#6a5a4a"
+    ],
+    "fruit": "#c0302a"
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "modelPriority": 21,
+   "modellingNotes": "Broadleaf preset: sprawling multi-trunk, dense dark crown, red berries in winter.",
+   "match": {
+    "campusDb": [
+     "Schinus terebinthifolius"
+    ],
+    "laStreet": [
+     "Brazilian pepper tree"
+    ]
+   }
+  },
+  {
+   "id": "california_pepper",
+   "common": "California (Peruvian) pepper tree",
+   "botanical": "Schinus molle",
+   "family": "Anacardiaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    8,
+    12
+   ],
+   "matureSpreadM": [
+    8,
+    14
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Easton Stadium road",
+    "Weyburn",
+    "Lab School"
+   ],
+   "palette": {
+    "leaf": [
+     "#7a9050",
+     "#869a5a"
+    ],
+    "bark": [
+     "#6a5a48"
+    ],
+    "fruit": "#d06a7a"
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "modelPriority": 25,
+   "modellingNotes": "Broadleaf preset: weeping willow-like fine pendulous foliage, gnarled trunk.",
+   "match": {
+    "campusDb": [
+     "Schinus molle"
+    ],
+    "laStreet": [
+     "California pepper tree; Peruvian pepper tree"
+    ]
+   }
+  },
+  {
+   "id": "olive",
+   "common": "Olive",
+   "botanical": "Olea europaea",
+   "family": "Oleaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    6,
+    10
+   ],
+   "matureSpreadM": [
+    6,
+    10
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "row of 7 S of Bunche",
+    "Dodd W entrance (gnarled)",
+    "pairs at Haines and Boelter",
+    "Hilgard street"
+   ],
+   "palette": {
+    "leaf": [
+     "#76855c",
+     "#839168"
+    ],
+    "leafUnder": "#b4b8a0",
+    "bark": [
+     "#7a7368",
+     "#8c8478"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "modelPriority": 19,
+   "modellingNotes": "Broadleaf preset: gnarled twisted hollow trunk, silvery grey-green small leaves.",
+   "match": {
+    "campusDb": [
+     "Olea europaea"
+    ],
+    "laStreet": [
+     "olive"
+    ]
+   }
+  },
+  {
+   "id": "brisbane_box",
+   "common": "Brisbane box",
+   "botanical": "Lophostemon confertus",
+   "family": "Myrtaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    12,
+    18
+   ],
+   "matureSpreadM": [
+    6,
+    10
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Royce-Anderson bridge (tall)",
+    "Ackerman W",
+    "Humanities N",
+    "perimeter streets"
+   ],
+   "palette": {
+    "leaf": [
+     "#3e5a2e",
+     "#4a6636"
+    ],
+    "bark": [
+     "#9a5a3a",
+     "#b0a090"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "modelPriority": 23,
+   "modellingNotes": "Broadleaf preset: upright oval, leaves whorled at tips, smooth salmon upper bark.",
+   "match": {
+    "campusDb": [
+     "Lophostemon confertus"
+    ],
+    "laStreet": [
+     "Brisbane box"
+    ]
+   }
+  },
+  {
+   "id": "carrotwood",
+   "common": "Carrotwood",
+   "botanical": "Cupaniopsis anacardioides",
+   "family": "Sapindaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    8,
+    12
+   ],
+   "matureSpreadM": [
+    8,
+    10
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Ackerman SE",
+    "Murphy N",
+    "LuValle",
+    "perimeter streets"
+   ],
+   "palette": {
+    "leaf": [
+     "#3a5a2c",
+     "#466634"
+    ],
+    "bark": [
+     "#5a5048"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees",
+    "ucla-lp"
+   ],
+   "modelPriority": 26,
+   "modellingNotes": "Broadleaf preset: dense dark rounded crown.",
+   "match": {
+    "campusDb": [
+     "Cupaniopsis anacardioides"
+    ],
+    "laStreet": [
+     "carrotwood"
+    ]
+   }
+  },
+  {
+   "id": "tipu",
+   "common": "Tipu tree",
+   "botanical": "Tipuana tipu",
+   "family": "Fabaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "semi-deciduous",
+   "matureHeightM": [
+    12,
+    18
+   ],
+   "matureSpreadM": [
+    15,
+    20
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Kaufman SW ('tall, open')",
+    "Terasaki",
+    "Reagan",
+    "Rieber"
+   ],
+   "palette": {
+    "leaf": [
+     "#6a8a44",
+     "#76944c"
+    ],
+    "bark": [
+     "#5a5048"
+    ],
+    "flower": "#e8b83a"
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-lp",
+    "la-street-trees"
+   ],
+   "modelPriority": 27,
+   "modellingNotes": "Broadleaf preset: wide open umbrella, fine pinnate foliage.",
+   "match": {
+    "campusDb": [
+     "Tipuana tipu"
+    ],
+    "laStreet": [
+     "tipu"
+    ]
+   }
+  },
+  {
+   "id": "evergreen_pear",
+   "common": "Evergreen pear",
+   "botanical": "Pyrus kawakamii",
+   "family": "Rosaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    6,
+    9
+   ],
+   "matureSpreadM": [
+    6,
+    9
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Le Conte Ave and perimeter streets (62 street trees)",
+    "Powell S patio callery pear groves (P. calleryana)"
+   ],
+   "palette": {
+    "leaf": [
+     "#3f6330",
+     "#4b6e38"
+    ],
+    "bark": [
+     "#5a5048"
+    ],
+    "flower": "#f4f0ea"
+   },
+   "sources": [
+    "la-street-trees",
+    "ucla-db"
+   ],
+   "seasonal": {
+    "flowering": "Jan-Mar"
+   },
+   "modelPriority": 28,
+   "modellingNotes": "Broadleaf preset: small rounded/irregular, white late-winter bloom.",
+   "match": {
+    "campusDb": [
+     "Pyrus kawakamii",
+     "Pyrus calleryana"
+    ],
+    "laStreet": [
+     "evergreen pear",
+     "callery pear"
+    ]
+   }
+  },
+  {
+   "id": "crape_myrtle",
+   "common": "Crape myrtle",
+   "botanical": "Lagerstroemia indica",
+   "family": "Lythraceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "deciduous",
+   "matureHeightM": [
+    4,
+    8
+   ],
+   "matureSpreadM": [
+    3,
+    6
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "De Neve entrances",
+    "Sunset Blvd city trees",
+    "perimeter streets"
+   ],
+   "palette": {
+    "leaf": [
+     "#4f7a38",
+     "#5c8640"
+    ],
+    "bark": [
+     "#b09a88",
+     "#8a7466",
+     "#cdbba8"
+    ],
+    "flower": "#d8558a"
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "seasonal": {
+    "flowering": "Jul-Sep",
+    "bare": "Dec-Mar"
+   },
+   "modelPriority": 29,
+   "modellingNotes": "Broadleaf preset: multi-trunk vase, smooth mottled bark, summer flower panicles.",
+   "match": {
+    "campusDb": [
+     "Lagerstroemia"
+    ],
+    "laStreet": [
+     "crape myrtle"
+    ]
+   }
+  },
+  {
+   "id": "sweetgum",
+   "common": "Sweetgum",
+   "botanical": "Liquidambar styraciflua",
+   "family": "Altingiaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "deciduous",
+   "matureHeightM": [
+    15,
+    20
+   ],
+   "matureSpreadM": [
+    8,
+    12
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Royce-Anderson bridge",
+    "Strathmore Dr (14)",
+    "perimeter streets (44)"
+   ],
+   "palette": {
+    "leaf": [
+     "#4f7a36",
+     "#5a843e"
+    ],
+    "leafAutumn": [
+     "#a83a2a",
+     "#c06a2a",
+     "#7a2a3a"
+    ],
+    "bark": [
+     "#5a5048"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "seasonal": {
+    "autumn": "Nov-Dec",
+    "bare": "Jan-Feb"
+   },
+   "modelPriority": 30,
+   "modellingNotes": "Broadleaf preset: pyramidal, star leaves, red/purple autumn.",
+   "match": {
+    "campusDb": [
+     "Liquidambar"
+    ],
+    "laStreet": [
+     "sweetgum"
+    ]
+   }
+  },
+  {
+   "id": "river_she_oak",
+   "common": "River she-oak",
+   "botanical": "Casuarina cunninghamiana",
+   "family": "Casuarinaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "needle-like twigs",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    12,
+    20
+   ],
+   "matureSpreadM": [
+    6,
+    10
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Strathmore Dr (57 street trees)",
+    "perimeter streets"
+   ],
+   "palette": {
+    "leaf": [
+     "#56684a",
+     "#617352"
+    ],
+    "bark": [
+     "#5a4e44"
+    ]
+   },
+   "sources": [
+    "la-street-trees"
+   ],
+   "modelPriority": 31,
+   "modellingNotes": "Broadleaf generator with pine-like drooping twig cards.",
+   "match": {
+    "campusDb": [],
+    "laStreet": [
+     "river she-oak",
+     "horsetail tree; ironwood"
+    ]
+   }
+  },
+  {
+   "id": "silk_oak",
+   "common": "Silk oak",
+   "botanical": "Grevillea robusta",
+   "family": "Proteaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    15,
+    25
+   ],
+   "matureSpreadM": [
+    8,
+    12
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "perimeter streets (36)"
+   ],
+   "palette": {
+    "leaf": [
+     "#56703e",
+     "#627c46"
+    ],
+    "bark": [
+     "#4e4640"
+    ],
+    "flower": "#e89a2a"
+   },
+   "sources": [
+    "la-street-trees"
+   ],
+   "seasonal": {
+    "flowering": "Apr-May"
+   },
+   "modelPriority": 32,
+   "modellingNotes": "Broadleaf preset: upright pyramidal, ferny leaves, orange spring flowers.",
+   "match": {
+    "campusDb": [],
+    "laStreet": [
+     "silk oak"
+    ]
+   }
+  },
+  {
+   "id": "ginkgo",
+   "common": "Ginkgo",
+   "botanical": "Ginkgo biloba",
+   "family": "Ginkgoaceae",
+   "category": "tree",
+   "form": "broadleaf",
+   "leafType": "broadleaved",
+   "leafCycle": "deciduous",
+   "matureHeightM": [
+    10,
+    15
+   ],
+   "matureSpreadM": [
+    6,
+    10
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "N side of Royce",
+    "along wall W side of Powell",
+    "lawn S of Moore",
+    "Boelter",
+    "Hedrick"
+   ],
+   "palette": {
+    "leaf": [
+     "#6a8a3e",
+     "#76944a"
+    ],
+    "leafAutumn": [
+     "#e8c030",
+     "#d8b028"
+    ],
+    "bark": [
+     "#6a6056"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "seasonal": {
+    "autumn": "Nov-Dec (gold)",
+    "bare": "Dec-Feb"
+   },
+   "modelPriority": 33,
+   "modellingNotes": "Broadleaf preset: sparse upright, fan leaves, gold autumn.",
+   "match": {
+    "campusDb": [
+     "Ginkgo biloba"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "mexican_fan_palm",
+   "common": "Mexican fan palm",
+   "botanical": "Washingtonia robusta",
+   "family": "Arecaceae",
+   "category": "palm",
+   "form": "palm",
+   "leafType": "palmate fronds",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    15,
+    30
+   ],
+   "matureSpreadM": [
+    3,
+    4.5
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "SW corner of Rolfe Yard (2 tall)",
+    "grove W of Semel Institute",
+    "Hershey/Hilgard",
+    "CHS/Dentistry court",
+    "Stone Canyon creek near Collins",
+    "Weyburn Terrace & Westwood streets",
+    "default for OSM palms (taxon:family=Arecaceae)"
+   ],
+   "palette": {
+    "leaf": [
+     "#577a36",
+     "#638640",
+     "#6e8e48"
+    ],
+    "deadFrond": [
+     "#b39a6a",
+     "#9a8058"
+    ],
+    "bark": [
+     "#7a6a58",
+     "#8e7e6a"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees",
+    "osm"
+   ],
+   "trunkDiameterM": [
+    0.3,
+    0.45
+   ],
+   "modelPriority": 11,
+   "modellingNotes": "Very tall slender trunk (slight curve), compact fan crown; optional skirt of dead fronds (often trimmed on campus) and trimmed 'boot' frond bases near the top. Fronds = folded fan cards with petiole spines.",
+   "match": {
+    "campusDb": [
+     "Washingtonia robusta"
+    ],
+    "laStreet": [
+     "Mexican fan palm"
+    ]
+   }
+  },
+  {
+   "id": "california_fan_palm",
+   "common": "California fan palm",
+   "botanical": "Washingtonia filifera",
+   "family": "Arecaceae",
+   "category": "palm",
+   "form": "palm",
+   "leafType": "palmate fronds",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    10,
+    18
+   ],
+   "matureSpreadM": [
+    4,
+    6
+   ],
+   "abundance": "rare-specimen",
+   "whereOnCampus": [
+    "grove of 9 thick-trunked palms at fountain SE of Medical Plaza 300"
+   ],
+   "palette": {
+    "leaf": [
+     "#6f8256",
+     "#7a8c60"
+    ],
+    "deadFrond": [
+     "#b8a070"
+    ],
+    "bark": [
+     "#8a7a66"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "trunkDiameterM": [
+    0.6,
+    0.9
+   ],
+   "modelPriority": 34,
+   "modellingNotes": "Palm preset: thick columnar trunk, grey-green fans with threads.",
+   "match": {
+    "campusDb": [
+     "Washingtonia filifera"
+    ],
+    "laStreet": [
+     "California fan palm"
+    ]
+   }
+  },
+  {
+   "id": "queen_palm",
+   "common": "Queen palm",
+   "botanical": "Syagrus romanzoffiana",
+   "family": "Arecaceae",
+   "category": "palm",
+   "form": "palm",
+   "leafType": "pinnate fronds",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    10,
+    15
+   ],
+   "matureSpreadM": [
+    5,
+    7
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "grove in Math Sciences S courtyard",
+    "line along SW corner of SAC",
+    "Westwood / Hilgard streets"
+   ],
+   "palette": {
+    "leaf": [
+     "#4c7a33",
+     "#58863b"
+    ],
+    "bark": [
+     "#9a968c",
+     "#8a867c"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "la-street-trees"
+   ],
+   "trunkDiameterM": [
+    0.3,
+    0.45
+   ],
+   "modelPriority": 11,
+   "modellingNotes": "Palm preset: smooth grey ringed trunk, arching plume-like feather fronds with drooping leaflets.",
+   "match": {
+    "campusDb": [
+     "Syagrus romanzoffiana"
+    ],
+    "laStreet": [
+     "queen palm"
+    ]
+   }
+  },
+  {
+   "id": "canary_island_date_palm",
+   "common": "Canary Island date palm",
+   "botanical": "Phoenix canariensis",
+   "family": "Arecaceae",
+   "category": "palm",
+   "form": "palm",
+   "leafType": "pinnate fronds",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    10,
+    18
+   ],
+   "matureSpreadM": [
+    8,
+    12
+   ],
+   "abundance": "rare-specimen",
+   "whereOnCampus": [
+    "four large palms at Weyburn Terrace"
+   ],
+   "palette": {
+    "leaf": [
+     "#3f652c",
+     "#4a7034"
+    ],
+    "bark": [
+     "#8a7458",
+     "#a08a6a"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.9,
+    1.2
+   ],
+   "modelPriority": 35,
+   "modellingNotes": "Palm preset: massive trunk with diamond 'pineapple' leaf-base pattern (strong relief), huge dense feather crown.",
+   "match": {
+    "campusDb": [
+     "Phoenix canariensis"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "date_palm",
+   "common": "Date palm",
+   "botanical": "Phoenix dactylifera",
+   "family": "Arecaceae",
+   "category": "palm",
+   "form": "palm",
+   "leafType": "pinnate fronds",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    12,
+    22
+   ],
+   "matureSpreadM": [
+    6,
+    8
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Westwood Blvd (18 street trees)",
+    "Westwood Village"
+   ],
+   "palette": {
+    "leaf": [
+     "#768a5c",
+     "#829466"
+    ],
+    "bark": [
+     "#8a7458"
+    ]
+   },
+   "sources": [
+    "la-street-trees",
+    "ucla-db"
+   ],
+   "trunkDiameterM": [
+    0.4,
+    0.6
+   ],
+   "modelPriority": 36,
+   "modellingNotes": "Palm preset: slender rough trunk, stiff grey-green feather crown.",
+   "match": {
+    "campusDb": [
+     "Phoenix dactylifera"
+    ],
+    "laStreet": [
+     "date palm"
+    ]
+   }
+  },
+  {
+   "id": "mediterranean_fan_palm",
+   "common": "Mediterranean fan palm",
+   "botanical": "Chamaerops humilis",
+   "family": "Arecaceae",
+   "category": "palm",
+   "form": "palm",
+   "leafType": "palmate fronds",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    2,
+    5
+   ],
+   "matureSpreadM": [
+    3,
+    5
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Kerckhoff lawn",
+    "Bruin Walk"
+   ],
+   "palette": {
+    "leaf": [
+     "#5a7448",
+     "#667f52"
+    ],
+    "bark": [
+     "#6a5a48"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 37,
+   "modellingNotes": "Palm preset: clumping multi-stem, short.",
+   "match": {
+    "campusDb": [
+     "Chamaerops humilis"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "guadalupe_palm",
+   "common": "Guadalupe palm",
+   "botanical": "Brahea edulis",
+   "family": "Arecaceae",
+   "category": "palm",
+   "form": "palm",
+   "leafType": "palmate fronds",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    6,
+    10
+   ],
+   "matureSpreadM": [
+    3,
+    4
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "rows lining Rieber Court"
+   ],
+   "palette": {
+    "leaf": [
+     "#5f8a3a",
+     "#6a9442"
+    ],
+    "bark": [
+     "#8a8278"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 38,
+   "modellingNotes": "Palm preset: stout clean trunk, bright green fans.",
+   "match": {
+    "campusDb": [
+     "Brahea edulis"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "japanese_boxwood",
+   "common": "Japanese boxwood (low edging hedge)",
+   "botanical": "Buxus microphylla var. japonica",
+   "family": "Buxaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.3,
+    1.0
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "dominant",
+   "whereOnCampus": [
+    "'widely planted walkway edging' (e.g. 1/2 m at E side of Kaufman)",
+    "N side of Ackerman",
+    "Macgowan court",
+    "IPAM W wall",
+    "Bruin Walk segment 3 (under pines)",
+    "Wilson Plaza (with agapanthus)"
+   ],
+   "palette": {
+    "leaf": [
+     "#3d6a2a",
+     "#4a7632",
+     "#58823a"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-lp"
+   ],
+   "modelPriority": 13,
+   "modellingNotes": "Clipped box section along polylines; dense tiny leaves -> surface of leaf-card micro-geometry over a rounded-box core so clipped faces show real relief, not a flat texture.",
+   "match": {
+    "campusDb": [
+     "Buxus"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "pittosporum_tobira_hedge",
+   "common": "Mock orange (Pittosporum tobira) hedge",
+   "botanical": "Pittosporum tobira",
+   "family": "Pittosporaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.8,
+    1.5
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "'common 1 m hedge' e.g. N and W sides of Franz",
+    "variegated dwarf shrubs N side of Life Sciences"
+   ],
+   "palette": {
+    "leaf": [
+     "#3f6a2c",
+     "#4c7634",
+     "#a8b080"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 13,
+   "modellingNotes": "Looser clipped mound, whorled leaves; variegated variant uses the pale colour.",
+   "match": {
+    "campusDb": [
+     "Pittosporum tobira"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "indian_hawthorn_hedge",
+   "common": "Indian hawthorn hedge",
+   "botanical": "Rhaphiolepis indica",
+   "family": "Rosaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1.0,
+    2.0
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "'common 1-2 m hedge' e.g. W side of Boyer",
+    "Terasaki W / Biomedical Sciences S",
+    "Schoenberg E",
+    "De Neve Gardenia sidewalk on Gayley (dwarf)"
+   ],
+   "palette": {
+    "leaf": [
+     "#34552a",
+     "#3e5f30"
+    ],
+    "flower": "#f2d6de"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 13,
+   "match": {
+    "campusDb": [
+     "Rhaphiolepis"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "japanese_privet_hedge",
+   "common": "Japanese privet hedge",
+   "botanical": "Ligustrum japonicum",
+   "family": "Oleaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1.5,
+    3.0
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "2 m hedge Powell SE"
+   ],
+   "palette": {
+    "leaf": [
+     "#2f5226",
+     "#3a5c2c"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 39,
+   "match": {
+    "campusDb": [
+     "Ligustrum japonicum"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "photinia_hedge",
+   "common": "Photinia hedge",
+   "botanical": "Photinia x fraseri",
+   "family": "Rosaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1.5,
+    3.0
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "both sides of Powell S entrance"
+   ],
+   "palette": {
+    "leaf": [
+     "#3a5a2c",
+     "#a03a2a"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 39,
+   "modellingNotes": "Red new growth on top surface.",
+   "match": {
+    "campusDb": [
+     "Photinia"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "orange_jessamine_hedge",
+   "common": "Orange jessamine hedge",
+   "botanical": "Murraya paniculata",
+   "family": "Rutaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.8,
+    1.5
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "1 m hedge N of Royce"
+   ],
+   "palette": {
+    "leaf": [
+     "#2f5a26",
+     "#3a662e"
+    ],
+    "flower": "#f6f2e6"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 39,
+   "match": {
+    "campusDb": [
+     "Murraya"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "carolina_laurel_cherry_hedge",
+   "common": "Carolina laurel cherry hedge",
+   "botanical": "Prunus caroliniana",
+   "family": "Rosaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    2.0,
+    5.0
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "long hedge W of the IM soccer field",
+    "half-kilometre hedge between Lab School parking & Sunset"
+   ],
+   "palette": {
+    "leaf": [
+     "#2e5226",
+     "#385c2c"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 40,
+   "modellingNotes": "Tall screen hedge.",
+   "match": {
+    "campusDb": [
+     "Prunus caroliniana"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "ficus_hedge",
+   "common": "Indian laurel fig tall hedge",
+   "botanical": "Ficus microcarpa",
+   "family": "Moraceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    2.0,
+    4.0
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "W side of sculpture pool SW of Research Library",
+    "around SW corner of Law"
+   ],
+   "palette": {
+    "leaf": [
+     "#3a6229",
+     "#467033"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 40,
+   "modellingNotes": "Shares species with indian_laurel_fig; tall clipped wall.",
+   "match": {
+    "campusDb": [],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "bougainvillea_hedge",
+   "common": "Bougainvillea hedge",
+   "botanical": "Bougainvillea",
+   "family": "Nyctaginaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1.0,
+    1.5
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "S of Royce to Haines (1 m)",
+    "Dickson Court median",
+    "Rolfe SW (on wall)"
+   ],
+   "palette": {
+    "leaf": [
+     "#3e6a2c",
+     "#4a7634"
+    ],
+    "flower": "#c8287a"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 41,
+   "modellingNotes": "Magenta bract colour patches over clipped green.",
+   "match": {
+    "campusDb": [
+     "Bougainvillea"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "myrtle_hedge",
+   "common": "Myrtle hedge",
+   "botanical": "Myrtus communis",
+   "family": "Myrtaceae",
+   "category": "hedge",
+   "form": "hedge",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.8,
+    1.5
+   ],
+   "matureSpreadM": [
+    0.5,
+    2.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Rieber Court"
+   ],
+   "palette": {
+    "leaf": [
+     "#34552a",
+     "#3e5f30"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 41,
+   "match": {
+    "campusDb": [
+     "Myrtus"
+    ],
+    "laStreet": []
+   },
+   "clipped": true
+  },
+  {
+   "id": "pittosporum_tobira",
+   "common": "Mock orange (unclipped)",
+   "botanical": "Pittosporum tobira",
+   "family": "Pittosporaceae",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1,
+    3
+   ],
+   "matureSpreadM": [
+    1,
+    3
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "foundation planting across campus; small trees at Perloff SW and Law N"
+   ],
+   "palette": {
+    "leaf": [
+     "#3f6a2c",
+     "#4c7634"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 42,
+   "match": {
+    "campusDb": [
+     "Pittosporum tobira"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "lantana",
+   "common": "Lantana",
+   "botanical": "Lantana camara / montevidensis",
+   "family": "Verbenaceae",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.3,
+    2
+   ],
+   "matureSpreadM": [
+    1,
+    2.5
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "2 m at Kerckhoff N",
+    "beds"
+   ],
+   "palette": {
+    "leaf": [
+     "#4a6a30"
+    ],
+    "flower": "#f0a030"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 43,
+   "match": {
+    "campusDb": [
+     "Lantana"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "rosemary",
+   "common": "Rosemary",
+   "botanical": "Salvia rosmarinus",
+   "family": "Lamiaceae",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "needle-like",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.3,
+    1.2
+   ],
+   "matureSpreadM": [
+    0.8,
+    2
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "1 m hedge-like mass W of Powell",
+    "Moore Hall turf conversion (2023)"
+   ],
+   "palette": {
+    "leaf": [
+     "#58684a",
+     "#64744f"
+    ],
+    "flower": "#8a9ad0"
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 43,
+   "match": {
+    "campusDb": [
+     "Rosmarinus",
+     "Salvia rosmarinus"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "ceanothus",
+   "common": "California lilac",
+   "botanical": "Ceanothus spp.",
+   "family": "Rhamnaceae",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1,
+    3
+   ],
+   "matureSpreadM": [
+    1.5,
+    4
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "native plantings, Court of Sciences, Sunset Canyon native garden"
+   ],
+   "palette": {
+    "leaf": [
+     "#2f4a26"
+    ],
+    "flower": "#5a6ad0"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 44,
+   "match": {
+    "campusDb": [
+     "Ceanothus"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "toyon",
+   "common": "Toyon",
+   "botanical": "Heteromeles arbutifolia",
+   "family": "Rosaceae",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    2,
+    6
+   ],
+   "matureSpreadM": [
+    2,
+    5
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "6 m toyon at Stone Canyon creek",
+    "native plantings"
+   ],
+   "palette": {
+    "leaf": [
+     "#34502a"
+    ],
+    "flower": "#c8302a"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 44,
+   "match": {
+    "campusDb": [
+     "Heteromeles"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "westringia",
+   "common": "Coast rosemary",
+   "botanical": "Westringia fruticosa",
+   "family": "Lamiaceae",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1,
+    1.8
+   ],
+   "matureSpreadM": [
+    1,
+    2
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "drought-tolerant conversions (Moore 2023)"
+   ],
+   "palette": {
+    "leaf": [
+     "#7a8a6a"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 44,
+   "match": {
+    "campusDb": [
+     "Westringia"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "salvia_mix",
+   "common": "Sages (Cleveland, white, black, Mexican bush)",
+   "botanical": "Salvia spp.",
+   "family": "Lamiaceae",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.6,
+    1.5
+   ],
+   "matureSpreadM": [
+    0.8,
+    2
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "drought-tolerant beds and native gardens"
+   ],
+   "palette": {
+    "leaf": [
+     "#7a8870",
+     "#9aa48a"
+    ],
+    "flower": "#7a5ab0"
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 44,
+   "match": {
+    "campusDb": [
+     "Salvia"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "coastal_sage_scrub",
+   "common": "Coastal sage scrub mix",
+   "botanical": "Artemisia californica, Salvia mellifera, Baccharis pilularis, Eriogonum fasciculatum",
+   "family": "mixed",
+   "category": "shrub",
+   "form": "shrub",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.5,
+    2
+   ],
+   "matureSpreadM": [
+    1,
+    3
+   ],
+   "abundance": "local",
+   "whereOnCampus": [
+    "Sage Hill (OSM natural=scrub, shrubland=coastal sage)",
+    "Sunset Canyon native garden"
+   ],
+   "palette": {
+    "leaf": [
+     "#7a806a",
+     "#8a8e74",
+     "#6a7058"
+    ]
+   },
+   "sources": [
+    "osm",
+    "ucla-db"
+   ],
+   "modelPriority": 45,
+   "modellingNotes": "Grey-green, summer-dormant, open mounded shrubs with bare soil between.",
+   "match": {
+    "campusDb": [
+     "Artemisia californica",
+     "Baccharis",
+     "Eriogonum"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "agapanthus",
+   "common": "Lily of the Nile",
+   "botanical": "Agapanthus praecox ssp. orientalis",
+   "family": "Amaryllidaceae",
+   "category": "perennial",
+   "form": "strappy",
+   "leafType": "strap",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.5,
+    1.0
+   ],
+   "matureSpreadM": [
+    0.5,
+    0.8
+   ],
+   "abundance": "dominant",
+   "whereOnCampus": [
+    "'widely planted' e.g. E side of Moore",
+    "under figs at Wilson Plaza (with boxwood)",
+    "Kaufman S"
+   ],
+   "palette": {
+    "leaf": [
+     "#3e6a2c",
+     "#4a7634"
+    ],
+    "flower": "#5a7ad8"
+   },
+   "sources": [
+    "ucla-db",
+    "ucla-lp"
+   ],
+   "modelPriority": 14,
+   "modellingNotes": "Arching strap-leaf clumps; summer flower stalks with blue/white globes (Jun-Aug).",
+   "match": {
+    "campusDb": [
+     "Agapanthus"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "dietes",
+   "common": "Fortnight lily",
+   "botanical": "Dietes grandiflora / iridioides",
+   "family": "Iridaceae",
+   "category": "perennial",
+   "form": "strappy",
+   "leafType": "strap",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.6,
+    1.2
+   ],
+   "matureSpreadM": [
+    0.6,
+    1.0
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "Medical Plaza parking",
+    "beds across campus"
+   ],
+   "palette": {
+    "leaf": [
+     "#4a6a34"
+    ],
+    "flower": "#f2f0e8"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 46,
+   "match": {
+    "campusDb": [
+     "Dietes"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "bird_of_paradise",
+   "common": "Bird of paradise",
+   "botanical": "Strelitzia reginae",
+   "family": "Strelitziaceae",
+   "category": "perennial",
+   "form": "strappy",
+   "leafType": "strap",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1.0,
+    1.5
+   ],
+   "matureSpreadM": [
+    1.0,
+    1.5
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Kerckhoff",
+    "Wooden Ctr S entrance planters",
+    "W of Moore above Kerckhoff Terrace",
+    "Math Sciences breezeway"
+   ],
+   "palette": {
+    "leaf": [
+     "#4a6e3a",
+     "#56783f"
+    ],
+    "flower": "#f08a2a"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 46,
+   "modellingNotes": "Paddle leaves on long petioles + orange/blue flowers.",
+   "match": {
+    "campusDb": [
+     "Strelitzia reginae"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "giant_bird_of_paradise",
+   "common": "Giant bird of paradise",
+   "botanical": "Strelitzia nicolai",
+   "family": "Strelitziaceae",
+   "category": "perennial",
+   "form": "strappy",
+   "leafType": "strap",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    4,
+    7
+   ],
+   "matureSpreadM": [
+    2,
+    4
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "6 m at Moore W",
+    "Geology-Franz court",
+    "Perloff NW",
+    "W wall of Parking 9"
+   ],
+   "palette": {
+    "leaf": [
+     "#3f6a35",
+     "#4a7438"
+    ],
+    "flower": "#f2f0f0"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 46,
+   "modellingNotes": "Banana-like clumping trunks with large split paddle leaves (tattered by wind).",
+   "match": {
+    "campusDb": [
+     "Strelitzia nicolai"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "nz_flax",
+   "common": "New Zealand flax",
+   "botanical": "Phormium tenax",
+   "family": "Asphodelaceae",
+   "category": "perennial",
+   "form": "strappy",
+   "leafType": "strap",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    1,
+    2
+   ],
+   "matureSpreadM": [
+    1,
+    2
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "beds"
+   ],
+   "palette": {
+    "leaf": [
+     "#5a3a3a",
+     "#4a6a3a",
+     "#8a7a4a"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 47,
+   "match": {
+    "campusDb": [
+     "Phormium"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "clivia",
+   "common": "Clivia",
+   "botanical": "Clivia miniata",
+   "family": "Amaryllidaceae",
+   "category": "perennial",
+   "form": "strappy",
+   "leafType": "strap",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.4,
+    0.6
+   ],
+   "matureSpreadM": [
+    0.5,
+    0.8
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "shaded beds under trees"
+   ],
+   "palette": {
+    "leaf": [
+     "#2f5226"
+    ],
+    "flower": "#f07a2a"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 47,
+   "match": {
+    "campusDb": [
+     "Clivia"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "agave_attenuata",
+   "common": "Foxtail agave",
+   "botanical": "Agave attenuata",
+   "family": "Asparagaceae",
+   "category": "succulent",
+   "form": "rosette",
+   "leafType": "succulent",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.5,
+    1.5
+   ],
+   "matureSpreadM": [
+    1,
+    2
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "line of 2 m plants on S side of Powell",
+    "Schoenberg NW",
+    "SV Parking E",
+    "Hilgard-Wyton"
+   ],
+   "palette": {
+    "leaf": [
+     "#8aa08a",
+     "#9ab09a",
+     "#7a9478"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 48,
+   "modellingNotes": "Soft spineless rosettes on short trunks; real geometry leaves (cheap, strong relief).",
+   "match": {
+    "campusDb": [
+     "Agave attenuata"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "aloe_mix",
+   "common": "Aloes",
+   "botanical": "Aloe spp.",
+   "family": "Asphodelaceae",
+   "category": "succulent",
+   "form": "rosette",
+   "leafType": "succulent",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.3,
+    1.5
+   ],
+   "matureSpreadM": [
+    0.5,
+    1.5
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "drought-tolerant beds"
+   ],
+   "palette": {
+    "leaf": [
+     "#6a8a5a",
+     "#8a7a5a"
+    ],
+    "flower": "#e05a2a"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 49,
+   "match": {
+    "campusDb": [
+     "Aloe"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "senecio_blue_chalk",
+   "common": "Blue chalksticks",
+   "botanical": "Senecio mandraliscae",
+   "family": "Asteraceae",
+   "category": "groundcover",
+   "form": "rosette",
+   "leafType": "succulent",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.2,
+    0.4
+   ],
+   "matureSpreadM": [
+    0.5,
+    1
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "drought-tolerant beds"
+   ],
+   "palette": {
+    "leaf": [
+     "#8aa6b0",
+     "#9ab4bc"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 49,
+   "match": {
+    "campusDb": [
+     "Senecio",
+     "Curio"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "deergrass",
+   "common": "Deergrass",
+   "botanical": "Muhlenbergia rigens",
+   "family": "Poaceae",
+   "category": "ornamental-grass",
+   "form": "grass_clump",
+   "leafType": "grass blade",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.8,
+    1.2
+   ],
+   "matureSpreadM": [
+    0.8,
+    1.2
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Court of Sciences Student Ctr N & S",
+    "Ostin NW",
+    "Saxon SE",
+    "Molecular Sciences garden"
+   ],
+   "palette": {
+    "leaf": [
+     "#8a9a6a",
+     "#9aa478"
+    ],
+    "seedhead": "#c0b080"
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 50,
+   "match": {
+    "campusDb": [
+     "Muhlenbergia rigens"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "lomandra",
+   "common": "Mat rush",
+   "botanical": "Lomandra longifolia",
+   "family": "Asparagaceae",
+   "category": "ornamental-grass",
+   "form": "grass_clump",
+   "leafType": "grass blade",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.6,
+    1.0
+   ],
+   "matureSpreadM": [
+    0.6,
+    1.0
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "drought-tolerant beds"
+   ],
+   "palette": {
+    "leaf": [
+     "#4a6a34",
+     "#56763c"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 50,
+   "match": {
+    "campusDb": [
+     "Lomandra"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "mexican_feather_grass",
+   "common": "Mexican feather grass",
+   "botanical": "Nassella tenuissima",
+   "family": "Poaceae",
+   "category": "ornamental-grass",
+   "form": "grass_clump",
+   "leafType": "grass blade",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.4,
+    0.6
+   ],
+   "matureSpreadM": [
+    0.4,
+    0.6
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "beds (LP: conspicuous / invasive)"
+   ],
+   "palette": {
+    "leaf": [
+     "#a8a46a",
+     "#c0b880"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 50,
+   "match": {
+    "campusDb": [
+     "Nassella",
+     "Stipa"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "fountain_grass",
+   "common": "Fountain grass",
+   "botanical": "Pennisetum (Cenchrus) spp.",
+   "family": "Poaceae",
+   "category": "ornamental-grass",
+   "form": "grass_clump",
+   "leafType": "grass blade",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.6,
+    1.2
+   ],
+   "matureSpreadM": [
+    0.6,
+    1.2
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "beds"
+   ],
+   "palette": {
+    "leaf": [
+     "#7a8a5a",
+     "#8a5a4a"
+    ],
+    "seedhead": "#c8a88a"
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 50,
+   "match": {
+    "campusDb": [
+     "Pennisetum",
+     "Cenchrus"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "blue_fescue",
+   "common": "Blue fescue / California fescue",
+   "botanical": "Festuca glauca, F. californica, F. mairei",
+   "family": "Poaceae",
+   "category": "ornamental-grass",
+   "form": "grass_clump",
+   "leafType": "grass blade",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.2,
+    0.6
+   ],
+   "matureSpreadM": [
+    0.3,
+    0.6
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Delta Terrace",
+    "Wooden Ctr patio",
+    "Doris Stein slope",
+    "Schoenberg W"
+   ],
+   "palette": {
+    "leaf": [
+     "#8aa0a6",
+     "#7a9a7a"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 50,
+   "match": {
+    "campusDb": [
+     "Festuca glauca",
+     "Festuca californica",
+     "Festuca mairei"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "carex",
+   "common": "Berkeley sedge",
+   "botanical": "Carex divulsa",
+   "family": "Cyperaceae",
+   "category": "ornamental-grass",
+   "form": "grass_clump",
+   "leafType": "grass blade",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.3,
+    0.5
+   ],
+   "matureSpreadM": [
+    0.4,
+    0.6
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "shady beds, lawn substitute"
+   ],
+   "palette": {
+    "leaf": [
+     "#3e6a2e"
+    ]
+   },
+   "sources": [
+    "ucla-db",
+    "ioes-irrigation-2023"
+   ],
+   "modelPriority": 50,
+   "match": {
+    "campusDb": [
+     "Carex"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "star_jasmine",
+   "common": "Star jasmine",
+   "botanical": "Trachelospermum jasminoides",
+   "family": "Apocynaceae",
+   "category": "groundcover",
+   "form": "groundcover",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.2,
+    0.6
+   ],
+   "matureSpreadM": [
+    1,
+    4
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "'common low sprawling groundcover'",
+    "base wall of Janss Steps"
+   ],
+   "palette": {
+    "leaf": [
+     "#2f5226",
+     "#3a5c2c"
+    ],
+    "flower": "#f6f4ea"
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 51,
+   "match": {
+    "campusDb": [
+     "Trachelospermum"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "ivy_groundcover",
+   "common": "Algerian / English ivy (groundcover)",
+   "botanical": "Hedera canariensis / H. helix",
+   "family": "Araliaceae",
+   "category": "groundcover",
+   "form": "groundcover",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    0.2,
+    0.4
+   ],
+   "matureSpreadM": [
+    2,
+    20
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "understory of the Sunset Blvd eucalyptus frontage (LP)",
+    "Veteran fence",
+    "Murphy",
+    "Geology"
+   ],
+   "palette": {
+    "leaf": [
+     "#2a4a22",
+     "#34552a"
+    ]
+   },
+   "sources": [
+    "ucla-lp",
+    "ucla-db"
+   ],
+   "modelPriority": 15,
+   "modellingNotes": "Dense dark carpet under eucalyptus on the north edge; also climbs fences.",
+   "match": {
+    "campusDb": [
+     "Hedera"
+    ],
+    "laStreet": []
+   },
+   "alsoForms": [
+    "wall_vine"
+   ]
+  },
+  {
+   "id": "boston_ivy",
+   "common": "Boston ivy",
+   "botanical": "Parthenocissus tricuspidata",
+   "family": "Vitaceae",
+   "category": "vine",
+   "form": "wall_vine",
+   "leafType": "broadleaved",
+   "leafCycle": "deciduous",
+   "matureHeightM": [
+    3,
+    20
+   ],
+   "matureSpreadM": [
+    3,
+    30
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "W wall of Ackerman",
+    "N & E walls of Physics-Astronomy",
+    "E wall of Fowler amphitheater",
+    "E wall of Ashe",
+    "Sunset Canyon tennis fence"
+   ],
+   "palette": {
+    "leaf": [
+     "#3f6a2c",
+     "#4a7634"
+    ],
+    "leafAutumn": [
+     "#a8302a",
+     "#c04a2a",
+     "#7a2a2a"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "seasonal": {
+    "autumn": "Nov",
+    "bare": "Dec-Mar"
+   },
+   "modelPriority": 52,
+   "modellingNotes": "Shingled leaf cards projected onto building walls (instanced patches); bare state shows a tracery of stems. NOT recorded on Royce or Haines.",
+   "match": {
+    "campusDb": [
+     "Parthenocissus"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "creeping_fig",
+   "common": "Creeping fig",
+   "botanical": "Ficus pumila",
+   "family": "Moraceae",
+   "category": "vine",
+   "form": "wall_vine",
+   "leafType": "broadleaved",
+   "leafCycle": "evergreen",
+   "matureHeightM": [
+    2,
+    15
+   ],
+   "matureSpreadM": [
+    2,
+    20
+   ],
+   "abundance": "occasional",
+   "whereOnCampus": [
+    "Kinross S",
+    "S & W walls of Engineering IV",
+    "Humanities NW entrance",
+    "Ackerman SW",
+    "Parking 3 stair walls"
+   ],
+   "palette": {
+    "leaf": [
+     "#3a6229",
+     "#467033"
+    ]
+   },
+   "sources": [
+    "ucla-db"
+   ],
+   "modelPriority": 52,
+   "match": {
+    "campusDb": [
+     "Ficus pumila"
+    ],
+    "laStreet": []
+   }
+  },
+  {
+   "id": "lawn_warm_season",
+   "common": "Campus lawn (Kikuyu / Bermuda / St. Augustine)",
+   "botanical": "Pennisetum clandestinum, Cynodon dactylon, Stenotaphrum secundatum",
+   "family": "Poaceae",
+   "category": "turf",
+   "form": "turf",
+   "leafType": "grass blade",
+   "leafCycle": "warm-season",
+   "matureHeightM": [
+    0.03,
+    0.08
+   ],
+   "matureSpreadM": [
+    0,
+    0
+   ],
+   "abundance": "dominant",
+   "whereOnCampus": [
+    "Royce-Powell quad (Dickson Plaza)",
+    "Dickson Court N & S",
+    "Wilson Plaza",
+    "Janss Steps panels",
+    "Court of Sciences N panels",
+    "Anderson North Lawn",
+    "Hill dorm lawns",
+    "most OSM grass areas"
+   ],
+   "palette": {
+    "blade": [
+     "#4f7a2e",
+     "#5c8636",
+     "#6a9040"
+    ],
+    "bladeTip": "#9aa860",
+    "thatch": "#8a7a4a",
+    "worn": "#9a8a62",
+    "soil": "#6a5640",
+    "clover": "#4a7a3a"
+   },
+   "sources": [
+    "ioes-lawn-2020",
+    "ucla-lp",
+    "daily-bruin-royce-lawn"
+   ],
+   "modelPriority": 3,
+   "modellingNotes": "Mix of broad Kikuyu/St. Augustine blades and fine Bermuda. Irrigated: green year-round, slightly olive in winter (inferred fall overseeding), worn/thin patches at desire lines and lawn edges on heavily used panels (Royce quad roped off for reseeding). Mowed weekly in summer -> faint mow stripes allowed on big quad panels. White clover/plantain flecks on Wilson Plaza.",
+   "match": {
+    "campusDb": [],
+    "laStreet": []
+   },
+   "turfKnobs": {
+    "bladeHeightM": [
+     0.03,
+     0.08
+    ],
+    "densityBladesPerM2": [
+     2500,
+     6000
+    ],
+    "bladeWidthMm": [
+     1.5,
+     6
+    ],
+    "dryness": [
+     0.0,
+     0.25
+    ],
+    "clumpVariation": [
+     0.1,
+     0.4
+    ],
+    "wear": [
+     0,
+     0.6
+    ],
+    "mowStripes": [
+     0,
+     0.3
+    ],
+    "weedFlecks": [
+     0,
+     0.15
+    ]
+   }
+  },
+  {
+   "id": "sports_natural",
+   "common": "Sports turf, natural (Bermuda)",
+   "botanical": "Cynodon dactylon (likely hybrid Bermuda)",
+   "family": "Poaceae",
+   "category": "turf",
+   "form": "turf",
+   "leafType": "grass blade",
+   "leafCycle": "warm-season",
+   "matureHeightM": [
+    0.015,
+    0.03
+   ],
+   "matureSpreadM": [
+    0,
+    0
+   ],
+   "abundance": "local",
+   "whereOnCampus": [
+    "Drake Stadium / Marshall Field (natural grass)",
+    "Spaulding Field main field (natural, 2025 renovation)",
+    "Wallis Annenberg Stadium (grass, species unconfirmed)"
+   ],
+   "palette": {
+    "blade": [
+     "#3f7a2a",
+     "#4a8632"
+    ],
+    "stripeLight": "#5e9640",
+    "stripeDark": "#3a6e28",
+    "line": "#f2f2ea"
+   },
+   "sources": [
+    "uclabruins-facilities",
+    "ucla-lp"
+   ],
+   "modelPriority": 53,
+   "modellingNotes": "Short, very uniform, strong alternating mow stripes; line markings belong to the pitch decal layer. Species not documented: Bermuda assumed (standard for SoCal athletics).",
+   "match": {
+    "campusDb": [],
+    "laStreet": []
+   },
+   "turfKnobs": {
+    "bladeHeightM": [
+     0.015,
+     0.03
+    ],
+    "densityBladesPerM2": [
+     8000,
+     12000
+    ],
+    "mowStripes": [
+     0.5,
+     0.9
+    ],
+    "stripeWidthM": [
+     4,
+     6
+    ],
+    "dryness": [
+     0,
+     0.1
+    ]
+   }
+  },
+  {
+   "id": "synthetic_turf",
+   "common": "Synthetic turf",
+   "botanical": "polyethylene artificial turf",
+   "family": "Poaceae",
+   "category": "turf",
+   "form": "turf",
+   "leafType": "grass blade",
+   "leafCycle": "warm-season",
+   "matureHeightM": [
+    0.04,
+    0.06
+   ],
+   "matureSpreadM": [
+    0,
+    0
+   ],
+   "abundance": "common",
+   "whereOnCampus": [
+    "IM Field (8 ac, 2015)",
+    "Spaulding Field 2 small fields",
+    "OSM pitches with surface=artificial_turf",
+    "shaded spots on the Hill"
+   ],
+   "palette": {
+    "blade": [
+     "#3e7a3a",
+     "#468440"
+    ],
+    "infill": "#2a2622",
+    "line": "#f2f2ea"
+   },
+   "sources": [
+    "ucla-turf-removal",
+    "osm",
+    "ucla-lp"
+   ],
+   "modelPriority": 54,
+   "modellingNotes": "Perfectly uniform colour, slight sheen, no wear variation except goal mouths; at distance a flat shader is enough. 11 acres campus-wide (LP).",
+   "match": {
+    "campusDb": [],
+    "laStreet": []
+   },
+   "turfKnobs": {
+    "bladeHeightM": [
+     0.04,
+     0.06
+    ],
+    "uniformity": 0.95,
+    "sheen": [
+     0.2,
+     0.4
+    ]
+   }
+  },
+  {
+   "id": "unmown_dry_grass",
+   "common": "Unmown / dry grass (annual grasses, summer-golden)",
+   "botanical": "Bromus, Avena, Festuca spp. (inferred)",
+   "family": "Poaceae",
+   "category": "turf",
+   "form": "turf",
+   "leafType": "grass blade",
+   "leafCycle": "warm-season",
+   "matureHeightM": [
+    0.2,
+    0.7
+   ],
+   "matureSpreadM": [
+    0,
+    0
+   ],
+   "abundance": "local",
+   "whereOnCampus": [
+    "Sage Hill slopes between scrub",
+    "edges of the Sunset Canyon area and campus perimeter slopes",
+    "LP proposes 'lazy lawn' no-mow meadows (none built yet)"
+   ],
+   "palette": {
+    "blade": [
+     "#a8984e",
+     "#bba45a",
+     "#8a8a4a"
+    ],
+    "bladeGreen": "#6a8a3a",
+    "seedhead": "#d8c488",
+    "soil": "#7a6448"
+   },
+   "sources": [
+    "osm",
+    "ucla-lp"
+   ],
+   "modelPriority": 55,
+   "modellingNotes": "INFERRED: no campus meadow is documented. Used only where OSM says scrub/unmanaged slope. Tall sparse blades with seed heads, golden Jun-Nov, green Jan-Apr; driven by a season knob.",
+   "match": {
+    "campusDb": [],
+    "laStreet": []
+   },
+   "turfKnobs": {
+    "bladeHeightM": [
+     0.2,
+     0.7
+    ],
+    "densityBladesPerM2": [
+     300,
+     1500
+    ],
+    "dryness": [
+     0.3,
+     1.0
+    ],
+    "seedHeads": [
+     0.2,
+     0.8
+    ],
+    "clumpVariation": [
+     0.4,
+     0.9
+    ]
+   }
+  }
+ ]
+}

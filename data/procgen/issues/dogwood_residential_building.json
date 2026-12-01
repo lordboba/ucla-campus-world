@@ -1,0 +1,88 @@
+{
+ "score": {
+  "slug": "dogwood_residential_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:50",
+  "mae": 1.826,
+  "rmse": 3.97,
+  "within_1m": 0.613,
+  "missing_m2": 35.5,
+  "extra_m2": 12.0,
+  "issues": 4,
+  "issue_m2": 103.1
+ },
+ "issues": [
+  {
+   "id": "dogwood_residential_building#3",
+   "area_m2": 33.5,
+   "err_mean": 7.85,
+   "lidar_h": 4.35,
+   "model_h": 12.2,
+   "cls": "height",
+   "center": [
+    -618.0,
+    -11.7
+   ],
+   "bbox": [
+    -624.1,
+    -612.1,
+    -14.1,
+    -10.1
+   ]
+  },
+  {
+   "id": "dogwood_residential_building#1",
+   "area_m2": 9.2,
+   "err_mean": 15.77,
+   "lidar_h": 1.28,
+   "model_h": 17.05,
+   "cls": "height",
+   "center": [
+    -614.0,
+    -29.5
+   ],
+   "bbox": [
+    -616.6,
+    -611.1,
+    -30.6,
+    -28.6
+   ]
+  },
+  {
+   "id": "dogwood_residential_building#4",
+   "area_m2": 23.2,
+   "err_mean": 5.31,
+   "lidar_h": 5.03,
+   "model_h": 10.34,
+   "cls": "height",
+   "center": [
+    -572.2,
+    19.9
+   ],
+   "bbox": [
+    -575.6,
+    -570.1,
+    16.4,
+    23.4
+   ]
+  },
+  {
+   "id": "dogwood_residential_building#2",
+   "area_m2": 37.2,
+   "err_mean": 1.76,
+   "lidar_h": 17.26,
+   "model_h": 19.02,
+   "cls": "height",
+   "center": [
+    -607.4,
+    -11.8
+   ],
+   "bbox": [
+    -613.1,
+    -599.1,
+    -17.6,
+    -5.1
+   ]
+  }
+ ]
+}

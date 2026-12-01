@@ -1,0 +1,30 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "window": "punched",
+  "win_w": 1.4,
+  "win_frac": 0.6,
+  "sill": true
+ },
+ "floors": 10,
+ "walls": {
+  "N": {
+   "mat": "stucco",
+   "window": "punched",
+   "win_w": 1.4,
+   "win_frac": 0.6,
+   "sill": true,
+   "spandrel": "concrete",
+   "base": {
+    "mat": "concrete",
+    "h": 4.5
+   },
+   "bay": 3.0,
+   "parapet_mat": "concrete"
+  }
+ },
+ "kit": [],
+ "notes": "Photo sv_N.jpg (N wall only): about 10 storeys of pale precast/stucco grid with deep recessed punched windows and projecting fins, over a 4.5 m concrete podium with columns and red-brown panels, with glazed entrances only. Only the N wall has a photo. floors=10 comes from the N photo and applies building-wide; the other walls keep generator defaults. Round 2 dropped the full-width storefront kit and the glazed ground, since the photo shows glazing only at the entrances. Red podium panels and deep fins are not expressible.",
+ "_source": "swarm (haiku)"
+}

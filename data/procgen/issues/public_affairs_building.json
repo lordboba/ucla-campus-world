@@ -1,0 +1,214 @@
+{
+ "score": {
+  "slug": "public_affairs_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:15",
+  "mae": 1.876,
+  "rmse": 5.724,
+  "within_1m": 0.853,
+  "missing_m2": 168.5,
+  "extra_m2": 7.2,
+  "issues": 11,
+  "issue_m2": 324.6
+ },
+ "issues": [
+  {
+   "id": "public_affairs_building#7",
+   "area_m2": 83.5,
+   "err_mean": 7.72,
+   "lidar_h": 17.05,
+   "model_h": 24.77,
+   "cls": "height",
+   "center": [
+    446.5,
+    412.3
+   ],
+   "bbox": [
+    442.1,
+    450.6,
+    407.4,
+    417.4
+   ]
+  },
+  {
+   "id": "public_affairs_building#4",
+   "area_m2": 13.0,
+   "err_mean": -32.61,
+   "lidar_h": 35.97,
+   "model_h": 3.35,
+   "cls": "height",
+   "center": [
+    429.1,
+    374.0
+   ],
+   "bbox": [
+    427.6,
+    432.1,
+    371.4,
+    375.9
+   ]
+  },
+  {
+   "id": "public_affairs_building#11",
+   "area_m2": 11.0,
+   "err_mean": -34.42,
+   "lidar_h": 37.29,
+   "model_h": 2.87,
+   "cls": "height",
+   "center": [
+    451.7,
+    444.7
+   ],
+   "bbox": [
+    450.1,
+    453.6,
+    442.4,
+    446.9
+   ]
+  },
+  {
+   "id": "public_affairs_building#1",
+   "area_m2": 13.8,
+   "err_mean": -23.54,
+   "lidar_h": 29.66,
+   "model_h": 6.12,
+   "cls": "height",
+   "center": [
+    421.9,
+    329.0
+   ],
+   "bbox": [
+    420.1,
+    424.1,
+    326.9,
+    331.4
+   ]
+  },
+  {
+   "id": "public_affairs_building#8",
+   "area_m2": 6.5,
+   "err_mean": -41.02,
+   "lidar_h": 42.96,
+   "model_h": 1.94,
+   "cls": "height",
+   "center": [
+    428.7,
+    410.9
+   ],
+   "bbox": [
+    427.6,
+    430.1,
+    409.4,
+    412.4
+   ]
+  },
+  {
+   "id": "public_affairs_building#6",
+   "area_m2": 62.8,
+   "err_mean": -2.99,
+   "lidar_h": 27.76,
+   "model_h": 24.77,
+   "cls": "height",
+   "center": [
+    446.4,
+    399.2
+   ],
+   "bbox": [
+    443.6,
+    449.1,
+    393.4,
+    404.9
+   ]
+  },
+  {
+   "id": "public_affairs_building#5",
+   "area_m2": 54.2,
+   "err_mean": 3.09,
+   "lidar_h": 21.68,
+   "model_h": 24.77,
+   "cls": "height",
+   "center": [
+    446.5,
+    382.4
+   ],
+   "bbox": [
+    442.6,
+    450.6,
+    378.4,
+    387.4
+   ]
+  },
+  {
+   "id": "public_affairs_building#2",
+   "area_m2": 30.8,
+   "err_mean": -5.19,
+   "lidar_h": 5.19,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    475.0,
+    348.8
+   ],
+   "bbox": [
+    473.6,
+    476.1,
+    341.9,
+    354.4
+   ]
+  },
+  {
+   "id": "public_affairs_building#3",
+   "area_m2": 19.5,
+   "err_mean": -6.06,
+   "lidar_h": 15.63,
+   "model_h": 9.57,
+   "cls": "height",
+   "center": [
+    470.5,
+    356.3
+   ],
+   "bbox": [
+    466.6,
+    474.1,
+    353.4,
+    358.9
+   ]
+  },
+  {
+   "id": "public_affairs_building#9",
+   "area_m2": 22.0,
+   "err_mean": 3.82,
+   "lidar_h": 20.95,
+   "model_h": 24.77,
+   "cls": "height",
+   "center": [
+    446.2,
+    426.9
+   ],
+   "bbox": [
+    442.1,
+    450.6,
+    424.4,
+    428.9
+   ]
+  },
+  {
+   "id": "public_affairs_building#10",
+   "area_m2": 7.5,
+   "err_mean": -1.63,
+   "lidar_h": 26.4,
+   "model_h": 24.77,
+   "cls": "height",
+   "center": [
+    445.2,
+    432.8
+   ],
+   "bbox": [
+    444.1,
+    446.6,
+    431.4,
+    433.9
+   ]
+  }
+ ]
+}

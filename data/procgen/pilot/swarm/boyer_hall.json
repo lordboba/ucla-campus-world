@@ -1,0 +1,11 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.9, "window": "tall", "win_w": 1.6,
+                 "win_frac": 0.8, "floor_course": "stone", "parapet_mat": "stone"},
+  "floors": 9,
+  "walls": {"S": {"window": "ribbon", "ground": "glazed", "bay": 4.6}},
+  "kit": [
+    {"type": "canopy", "wall": "S", "u0": 0.5, "u1": 0.95, "depth": 3.5, "height": 4.2, "z0": 0, "w0": -1}
+  ],
+  "notes": "Photo sv_S (Street View, faces S): cream stucco/concrete piers with vertical fins stepping at the top; recessed bays between piers are dark bronze glazing (tall strips); glass ground-floor entrance under a flat canopy on the right side. Storey count ~9 from eave heights 28-36 m. The other two photos (1005835463282524, 1243076962790053) show brick buildings and a walkway I could not tie to Boyer, so only the S wall was set. Canopy placed at the S entrance; its position is approximate."
+}

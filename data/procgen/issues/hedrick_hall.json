@@ -1,0 +1,178 @@
+{
+ "score": {
+  "slug": "hedrick_hall",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:58",
+  "mae": 1.778,
+  "rmse": 5.742,
+  "within_1m": 0.828,
+  "missing_m2": 79.0,
+  "extra_m2": 48.2,
+  "issues": 9,
+  "issue_m2": 194.1
+ },
+ "issues": [
+  {
+   "id": "hedrick_hall#1",
+   "area_m2": 68.2,
+   "err_mean": 22.36,
+   "lidar_h": 1.55,
+   "model_h": 23.91,
+   "cls": "height",
+   "center": [
+    -794.4,
+    223.9
+   ],
+   "bbox": [
+    -798.9,
+    -791.9,
+    211.4,
+    231.4
+   ]
+  },
+  {
+   "id": "hedrick_hall#9",
+   "area_m2": 71.2,
+   "err_mean": 20.79,
+   "lidar_h": 5.45,
+   "model_h": 26.24,
+   "cls": "height",
+   "center": [
+    -752.5,
+    299.1
+   ],
+   "bbox": [
+    -759.4,
+    -747.9,
+    293.9,
+    304.4
+   ]
+  },
+  {
+   "id": "hedrick_hall#2",
+   "area_m2": 6.2,
+   "err_mean": 14.17,
+   "lidar_h": 5.21,
+   "model_h": 19.38,
+   "cls": "height",
+   "center": [
+    -740.9,
+    217.5
+   ],
+   "bbox": [
+    -741.4,
+    -740.4,
+    214.9,
+    219.9
+   ]
+  },
+  {
+   "id": "hedrick_hall#4",
+   "area_m2": 7.2,
+   "err_mean": 10.51,
+   "lidar_h": 6.2,
+   "model_h": 16.7,
+   "cls": "height",
+   "center": [
+    -740.7,
+    234.2
+   ],
+   "bbox": [
+    -741.4,
+    -739.9,
+    231.9,
+    236.4
+   ]
+  },
+  {
+   "id": "hedrick_hall#7",
+   "area_m2": 9.5,
+   "err_mean": 6.75,
+   "lidar_h": 4.58,
+   "model_h": 11.33,
+   "cls": "height",
+   "center": [
+    -759.2,
+    271.3
+   ],
+   "bbox": [
+    -760.4,
+    -757.4,
+    269.4,
+    273.4
+   ]
+  },
+  {
+   "id": "hedrick_hall#3",
+   "area_m2": 11.8,
+   "err_mean": -2.07,
+   "lidar_h": 7.29,
+   "model_h": 5.22,
+   "cls": "height",
+   "center": [
+    -786.0,
+    222.4
+   ],
+   "bbox": [
+    -787.9,
+    -784.4,
+    220.4,
+    224.9
+   ]
+  },
+  {
+   "id": "hedrick_hall#5",
+   "area_m2": 7.5,
+   "err_mean": -2.56,
+   "lidar_h": 28.97,
+   "model_h": 26.41,
+   "cls": "height",
+   "center": [
+    -771.1,
+    241.7
+   ],
+   "bbox": [
+    -771.9,
+    -769.9,
+    238.9,
+    243.9
+   ]
+  },
+  {
+   "id": "hedrick_hall#8",
+   "area_m2": 6.5,
+   "err_mean": -2.15,
+   "lidar_h": 28.56,
+   "model_h": 26.41,
+   "cls": "height",
+   "center": [
+    -758.6,
+    286.3
+   ],
+   "bbox": [
+    -759.9,
+    -756.9,
+    285.4,
+    287.4
+   ]
+  },
+  {
+   "id": "hedrick_hall#6",
+   "area_m2": 6.0,
+   "err_mean": -2.19,
+   "lidar_h": 28.6,
+   "model_h": 26.41,
+   "cls": "height",
+   "center": [
+    -761.4,
+    252.2
+   ],
+   "bbox": [
+    -762.4,
+    -760.4,
+    250.4,
+    253.9
+   ]
+  }
+ ]
+}

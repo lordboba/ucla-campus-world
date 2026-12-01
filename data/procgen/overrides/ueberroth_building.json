@@ -1,0 +1,21 @@
+{
+ "style": "modern_concrete",
+ "style_args": {
+  "mat": "concrete",
+  "floor_h": 4.2,
+  "window": "ribbon",
+  "win_frac": 0.4,
+  "parapet_mat": "concrete"
+ },
+ "floors": 3,
+ "walls": {
+  "N": {
+   "window": "ribbon"
+  },
+  "E": {
+   "window": "ribbon"
+  }
+ },
+ "notes": "sv_N and sv_E show pale grey/beige corrugated or ribbed concrete-look panels with continuous dark ribbon glazing at each floor, three storeys above a pale ground floor with a recessed glazed entrance (sv_N). Replaces the red brick punched-window default. Round 3: shorter ribbon bands (win_frac 0.4) to match the horizontal glazing. sv_S shows only sky and distant buildings and sv_W shows only an adjacent stone-panel building and tree, so S and W are left at the style default (no photo of their own). Floor count 3 matches eave 13.6 m at 4.2 m storeys.",
+ "_source": "swarm (haiku)"
+}

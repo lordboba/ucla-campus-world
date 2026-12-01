@@ -1,0 +1,134 @@
+{
+ "osm": "way/422876521",
+ "name": "Ahmanson-Lovelace Brain Mapping Center",
+ "slug": "ahmanson_lovelace_brain_mapping_center",
+ "style": null,
+ "parts": [
+  {
+   "name": "p0",
+   "kind": "block",
+   "eave": 9.91,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 12.46,
+   "evidence": {
+    "area": 514.2,
+    "base": 9.38,
+    "pitched_frac": 0.37,
+    "parapet": null
+   },
+   "poly": [
+    [
+     -47.36,
+     -460.51
+    ],
+    [
+     -47.22,
+     -492.3
+    ],
+    [
+     -47.26,
+     -480.81
+    ],
+    [
+     -21.62,
+     -480.69
+    ],
+    [
+     -21.6,
+     -484.59
+    ],
+    [
+     -21.7,
+     -460.39
+    ]
+   ]
+  },
+  {
+   "name": "p1",
+   "kind": "block",
+   "eave": 5.16,
+   "roof": "flat",
+   "pitch": null,
+   "ridge": 38.25,
+   "evidence": {
+    "area": 240.2,
+    "base": 4.62,
+    "pitched_frac": 0.37,
+    "parapet": null
+   },
+   "poly": [
+    [
+     -47.18,
+     -492.34
+    ],
+    [
+     -30.78,
+     -492.26
+    ],
+    [
+     -30.82,
+     -484.72
+    ],
+    [
+     -21.6,
+     -484.68
+    ],
+    [
+     -21.62,
+     -480.69
+    ],
+    [
+     -47.23,
+     -480.81
+    ]
+   ]
+  }
+ ],
+ "frame": "osm",
+ "footprint": [
+  [
+   -47.4,
+   -460.5
+  ],
+  [
+   -47.2,
+   -492.3
+  ],
+  [
+   -30.7,
+   -492.3
+  ],
+  [
+   -30.8,
+   -484.7
+  ],
+  [
+   -21.6,
+   -484.7
+  ],
+  [
+   -21.7,
+   -460.4
+  ]
+ ],
+ "shift": [
+  0.5,
+  -0.5
+ ],
+ "source": {
+  "lidar": "USGS 3DEP CA_LosAngeles_B23 (2023)",
+  "osm_height": 13.7,
+  "lidar_height": {
+   "p50": 9.45,
+   "p90": 10.97,
+   "p99": 12.85,
+   "max": 32.74
+  },
+  "ground": {
+   "median": 112.5,
+   "p5": 111.03,
+   "p95": 114.3
+  }
+ }
+}

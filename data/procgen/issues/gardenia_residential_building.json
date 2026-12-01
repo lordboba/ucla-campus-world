@@ -1,0 +1,160 @@
+{
+ "score": {
+  "slug": "gardenia_residential_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:55",
+  "mae": 2.512,
+  "rmse": 6.231,
+  "within_1m": 0.739,
+  "missing_m2": 129.0,
+  "extra_m2": 25.8,
+  "issues": 8,
+  "issue_m2": 123.5
+ },
+ "issues": [
+  {
+   "id": "gardenia_residential_building#1",
+   "area_m2": 49.2,
+   "err_mean": -18.58,
+   "lidar_h": 18.58,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -734.4,
+    -41.8
+   ],
+   "bbox": [
+    -744.6,
+    -726.6,
+    -45.2,
+    -38.8
+   ]
+  },
+  {
+   "id": "gardenia_residential_building#2",
+   "area_m2": 16.0,
+   "err_mean": 18.56,
+   "lidar_h": 0.06,
+   "model_h": 18.62,
+   "cls": "extra_mass",
+   "center": [
+    -776.9,
+    -31.0
+   ],
+   "bbox": [
+    -781.6,
+    -772.6,
+    -32.2,
+    -29.2
+   ]
+  },
+  {
+   "id": "gardenia_residential_building#5",
+   "area_m2": 7.5,
+   "err_mean": -15.85,
+   "lidar_h": 17.12,
+   "model_h": 1.27,
+   "cls": "height",
+   "center": [
+    -821.0,
+    -15.8
+   ],
+   "bbox": [
+    -822.6,
+    -819.6,
+    -17.2,
+    -13.8
+   ]
+  },
+  {
+   "id": "gardenia_residential_building#3",
+   "area_m2": 6.0,
+   "err_mean": 15.8,
+   "lidar_h": 2.87,
+   "model_h": 18.67,
+   "cls": "height",
+   "center": [
+    -783.0,
+    -23.7
+   ],
+   "bbox": [
+    -784.6,
+    -781.6,
+    -24.8,
+    -22.8
+   ]
+  },
+  {
+   "id": "gardenia_residential_building#6",
+   "area_m2": 11.8,
+   "err_mean": -3.94,
+   "lidar_h": 13.52,
+   "model_h": 9.58,
+   "cls": "height",
+   "center": [
+    -780.3,
+    -9.1
+   ],
+   "bbox": [
+    -782.6,
+    -777.1,
+    -10.8,
+    -6.8
+   ]
+  },
+  {
+   "id": "gardenia_residential_building#8",
+   "area_m2": 12.0,
+   "err_mean": -3.41,
+   "lidar_h": 4.88,
+   "model_h": 1.47,
+   "cls": "height",
+   "center": [
+    -786.0,
+    -8.1
+   ],
+   "bbox": [
+    -788.6,
+    -783.6,
+    -9.8,
+    -6.8
+   ]
+  },
+  {
+   "id": "gardenia_residential_building#7",
+   "area_m2": 9.5,
+   "err_mean": -3.64,
+   "lidar_h": 5.15,
+   "model_h": 1.51,
+   "cls": "height",
+   "center": [
+    -810.3,
+    -8.3
+   ],
+   "bbox": [
+    -812.6,
+    -808.1,
+    -9.8,
+    -7.2
+   ]
+  },
+  {
+   "id": "gardenia_residential_building#4",
+   "area_m2": 11.5,
+   "err_mean": 1.65,
+   "lidar_h": 20.93,
+   "model_h": 22.58,
+   "cls": "height",
+   "center": [
+    -778.3,
+    -20.1
+   ],
+   "bbox": [
+    -780.6,
+    -776.1,
+    -21.8,
+    -18.2
+   ]
+  }
+ ]
+}

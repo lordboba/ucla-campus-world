@@ -1,0 +1,14 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 3.0,
+  "window": "ribbon",
+  "win_frac": 0.5,
+  "spandrel": "concrete",
+  "parapet_mat": "concrete"
+ },
+ "floors": 9,
+ "notes": "Hedrick Summit, one photo only (sv_N, N-facing wall, ~23 m). Pale cream stucco/concrete panels with thin horizontal projecting spandrel bands at each floor line; glazing reads as wide horizontal ribbons in pairs, about 9 storeys. Only the N wall has a photo; all other walls left at the stucco default with the floor count applied building-wide. No kit pieces: no entrance, canopy or stair visible in the photo.",
+ "_source": "swarm (haiku)"
+}

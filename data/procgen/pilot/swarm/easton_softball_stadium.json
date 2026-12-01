@@ -1,0 +1,7 @@
+{
+  "style": "modern_concrete",
+  "style_args": {"mat": "concrete", "floor_h": 4.0, "window": "ribbon",
+                 "base": {"mat": "stone", "h": 1.2}},
+  "walls": {"SE": {"mat": "glass", "window": "none", "parapet_mat": "stone"}},
+  "notes": "sv_SE shows a curved mesh/glass enclosure with a tan-green cap band and light poles; sv_SW shows a low building with a green metal roof edge and a tan band, partly hedged. No clear brick or tile roof is visible in either photo, so the brick/tile default is replaced with concrete and a stone base. Only the SE wall has a photo; all other walls left at the generator default."
+}

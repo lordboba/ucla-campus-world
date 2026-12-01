@@ -1,0 +1,6 @@
+{
+  "style": "glass_curtain",
+  "style_args": {"mat": "glass", "floors": 1, "window": "tall", "base": {"mat": "stone", "h": 0.9}, "bay": 3.0},
+  "floors": 1,
+  "notes": "Plant Growth Center is a glass greenhouse: steel-framed glass walls with mullion grids (sv_NW, sv_NE) and pitched glass gable roofs with truss lines (sv_NE, sv_SE). A short dark stone or concrete base sits at the bottom of the glass (sv_NW, sv_NE). Glass curtain style with a stone base. SW and SE walls have no clear facade photo; sv_SE only shows the glazed roofline, so they take the same global style. Lidar hip roof kept; the real roof is glass gables, which the form cannot express."
+}

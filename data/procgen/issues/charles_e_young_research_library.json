@@ -1,0 +1,178 @@
+{
+ "score": {
+  "slug": "charles_e_young_research_library",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:57:48",
+  "mae": 1.237,
+  "rmse": 4.199,
+  "within_1m": 0.878,
+  "missing_m2": 189.8,
+  "extra_m2": 0.5,
+  "issues": 9,
+  "issue_m2": 277.9
+ },
+ "issues": [
+  {
+   "id": "charles_e_young_research_library#1",
+   "area_m2": 164.5,
+   "err_mean": 11.67,
+   "lidar_h": 6.0,
+   "model_h": 17.68,
+   "cls": "height",
+   "center": [
+    256.0,
+    402.2
+   ],
+   "bbox": [
+    248.8,
+    264.2,
+    395.1,
+    410.6
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#4",
+   "area_m2": 22.5,
+   "err_mean": -13.98,
+   "lidar_h": 13.98,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    270.5,
+    439.2
+   ],
+   "bbox": [
+    269.2,
+    271.8,
+    433.1,
+    445.6
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#2",
+   "area_m2": 20.8,
+   "err_mean": -14.22,
+   "lidar_h": 14.22,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    270.5,
+    425.3
+   ],
+   "bbox": [
+    269.2,
+    271.8,
+    420.6,
+    430.6
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#6",
+   "area_m2": 24.0,
+   "err_mean": -3.01,
+   "lidar_h": 26.48,
+   "model_h": 23.47,
+   "cls": "height",
+   "center": [
+    228.1,
+    444.3
+   ],
+   "bbox": [
+    224.2,
+    231.2,
+    442.6,
+    446.1
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#8",
+   "area_m2": 9.2,
+   "err_mean": -7.57,
+   "lidar_h": 7.57,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    271.2,
+    457.5
+   ],
+   "bbox": [
+    270.2,
+    271.8,
+    454.1,
+    461.1
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#7",
+   "area_m2": 6.2,
+   "err_mean": -10.76,
+   "lidar_h": 10.76,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    270.8,
+    449.9
+   ],
+   "bbox": [
+    269.2,
+    271.8,
+    447.6,
+    451.6
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#5",
+   "area_m2": 16.5,
+   "err_mean": -2.3,
+   "lidar_h": 7.03,
+   "model_h": 4.72,
+   "cls": "height",
+   "center": [
+    194.3,
+    442.8
+   ],
+   "bbox": [
+    192.2,
+    195.2,
+    436.6,
+    447.6
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#9",
+   "area_m2": 8.0,
+   "err_mean": -2.05,
+   "lidar_h": 5.86,
+   "model_h": 3.8,
+   "cls": "height",
+   "center": [
+    237.2,
+    468.0
+   ],
+   "bbox": [
+    235.2,
+    239.8,
+    466.6,
+    469.6
+   ]
+  },
+  {
+   "id": "charles_e_young_research_library#3",
+   "area_m2": 6.2,
+   "err_mean": -1.34,
+   "lidar_h": 7.09,
+   "model_h": 5.75,
+   "cls": "height",
+   "center": [
+    194.8,
+    432.4
+   ],
+   "bbox": [
+    194.2,
+    195.2,
+    429.1,
+    435.1
+   ]
+  }
+ ]
+}

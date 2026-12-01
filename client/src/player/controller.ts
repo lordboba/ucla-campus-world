@@ -62,6 +62,8 @@ export class PlayerController {
    * stays above it.
    */
   groundProbe: GroundProbe | null = null;
+  /** Bare ground height anywhere in the scene (terrain), so the camera boom stays out of hillsides. */
+  cameraGround: ((x: number, z: number) => number) | null = null;
   /** Set false to freeze movement (cut-scenes, bus ride) while keeping the camera. */
   canMove = true;
   speed = 0;
@@ -198,6 +200,14 @@ export class PlayerController {
     this.updateCamera(dt, collider);
   }
 
+  /** Undo this frame's horizontal move (the caller refused it, e.g. a step that is too tall). */
+  blockMove(x: number, z: number): void {
+    this.position.x = x; this.position.z = z;
+    this.avatar.group.position.copy(this.position);
+    this.speed = 0;
+    this.state.pos[0] = x; this.state.pos[2] = z;
+  }
+
   /** Orbit camera only (used while the start screen is up / when movement is not wanted). */
   updateCamera(dt: number, collider: Collider | null): void {
     const t = this.target.set(this.position.x, this.position.y + EYE, this.position.z);
@@ -207,6 +217,15 @@ export class PlayerController {
     if (collider) {
       const hit = collider.segmentCast(t.x, t.z, t.x + ox * want, t.z + oz * want, t.y, t.y + sp * want);
       if (hit < 1) want = Math.max(0.6, want * hit - 0.35);
+    }
+    const ground = this.cameraGround;
+    if (ground) {
+      // hillsides: shorten the boom where it would pass under the ground
+      const n = Math.min(24, Math.ceil(want / 1.5));
+      for (let k = 1; k <= n; k++) {
+        const f = (k / n) * want;
+        if (t.y + sp * f < ground(t.x + ox * f, t.z + oz * f) - 0.5) { want = Math.max(0.6, ((k - 1) / n) * want); break; }
+      }
     }
     // snap in immediately, ease back out
     this.curDist = want < this.curDist ? want : this.curDist + (want - this.curDist) * damp(4, dt);

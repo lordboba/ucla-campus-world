@@ -1,0 +1,11 @@
+{
+  "style": "modern_brick",
+  "style_args": {"mat": "brick", "window": "punched", "win_w": 2.8, "win_frac": 0.82, "sill": true,
+                 "bands": {"mat": "stone", "h": 0.25, "every": "floor"}},
+  "floors": 5,
+  "walls": {"W": {"window": "punched", "win_w": 3.0, "win_frac": 0.85, "ground": "glazed"}},
+  "kit": [
+    {"type": "storefront", "wall": "W", "u0": 0.35, "u1": 0.6, "height": 4.5}
+  ],
+  "notes": "Photos 295892225359734 (heading 71, looking ENE at the WSW-facing face) and 173044298024583 (heading 88, looking E at the W face) show a 5-storey red brick building with cream stone floor bands and sill lines, and wide grouped windows with dark glass and mullions in each bay. Set floors 5 and style modern_brick (red brick), bands stone at every floor, wide punched windows on W, and a glazed ground strip with a storefront for the glass entrance box seen in 173044298024583. Glazed balconies on the NE tower in photo 295892225359734 are not expressible and are left out. Walls other than W had no clear photo and keep the defaults."
+}

@@ -1,0 +1,160 @@
+{
+ "score": {
+  "slug": "sproul_landing",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:21",
+  "mae": 3.345,
+  "rmse": 7.558,
+  "within_1m": 0.575,
+  "missing_m2": 264.0,
+  "extra_m2": 1.2,
+  "issues": 8,
+  "issue_m2": 326.1
+ },
+ "issues": [
+  {
+   "id": "sproul_landing#3",
+   "area_m2": 16.5,
+   "err_mean": -18.73,
+   "lidar_h": 18.73,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -532.7,
+    55.7
+   ],
+   "bbox": [
+    -535.6,
+    -530.1,
+    53.8,
+    57.2
+   ]
+  },
+  {
+   "id": "sproul_landing#6",
+   "area_m2": 17.5,
+   "err_mean": 17.45,
+   "lidar_h": 2.42,
+   "model_h": 19.88,
+   "cls": "height",
+   "center": [
+    -599.0,
+    59.9
+   ],
+   "bbox": [
+    -605.1,
+    -592.6,
+    58.8,
+    61.2
+   ]
+  },
+  {
+   "id": "sproul_landing#4",
+   "area_m2": 23.0,
+   "err_mean": -8.71,
+   "lidar_h": 8.71,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -552.6,
+    55.9
+   ],
+   "bbox": [
+    -558.6,
+    -546.6,
+    54.8,
+    57.2
+   ]
+  },
+  {
+   "id": "sproul_landing#2",
+   "area_m2": 9.0,
+   "err_mean": -15.42,
+   "lidar_h": 15.42,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -608.7,
+    50.6
+   ],
+   "bbox": [
+    -610.1,
+    -607.6,
+    48.2,
+    52.8
+   ]
+  },
+  {
+   "id": "sproul_landing#7",
+   "area_m2": 17.0,
+   "err_mean": -4.56,
+   "lidar_h": 4.56,
+   "model_h": 0.0,
+   "cls": "missing_mass",
+   "center": [
+    -569.1,
+    70.1
+   ],
+   "bbox": [
+    -571.1,
+    -565.6,
+    65.8,
+    73.8
+   ]
+  },
+  {
+   "id": "sproul_landing#8",
+   "area_m2": 131.8,
+   "err_mean": 0.54,
+   "lidar_h": 4.26,
+   "model_h": 4.81,
+   "cls": "height",
+   "center": [
+    -542.7,
+    70.7
+   ],
+   "bbox": [
+    -565.1,
+    -522.1,
+    66.2,
+    73.8
+   ]
+  },
+  {
+   "id": "sproul_landing#5",
+   "area_m2": 80.8,
+   "err_mean": 0.62,
+   "lidar_h": 7.94,
+   "model_h": 8.56,
+   "cls": "height",
+   "center": [
+    -578.7,
+    62.2
+   ],
+   "bbox": [
+    -592.1,
+    -566.6,
+    58.2,
+    65.2
+   ]
+  },
+  {
+   "id": "sproul_landing#1",
+   "area_m2": 30.5,
+   "err_mean": -0.77,
+   "lidar_h": 3.69,
+   "model_h": 2.92,
+   "cls": "height",
+   "center": [
+    -564.0,
+    50.7
+   ],
+   "bbox": [
+    -570.6,
+    -560.1,
+    47.2,
+    56.2
+   ]
+  }
+ ]
+}

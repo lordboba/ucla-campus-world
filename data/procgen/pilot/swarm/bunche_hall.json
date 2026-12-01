@@ -1,0 +1,6 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "glass", "floor_h": 3.6, "window": "tall", "win_w": 1.5, "win_frac": 0.8},
+  "walls": {"N": {"mat": "glass", "floors": 12, "window": "tall"}},
+  "notes": "sv_N (N wall): dark-bronze glass curtain wall with a fine mullion grid, thin floor lines, on exposed concrete pilotis at ground level, about 12 storeys. Round 2 replaces the heavy glass_curtain spandrel bands with tall glazing bays. Other walls have no photo, left at default. Luskin sign photo (294486682129208) and the brick path and steps photos are not this building and were ignored."
+}

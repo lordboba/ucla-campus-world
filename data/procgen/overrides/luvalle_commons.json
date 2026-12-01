@@ -1,0 +1,48 @@
+{
+ "style": "modern_stucco",
+ "style_args": {
+  "mat": "stucco",
+  "floor_h": 4.0,
+  "window": "punched",
+  "win_w": 1.6,
+  "sill": true
+ },
+ "floors": 1,
+ "walls": {
+  "W": {
+   "window": "ribbon",
+   "ground": "glazed",
+   "bay": 4.5
+  }
+ },
+ "kit": [
+  {
+   "type": "storefront",
+   "wall": "W",
+   "u0": 0.1,
+   "u1": 0.85,
+   "height": 3.6
+  },
+  {
+   "type": "entrance_tower",
+   "wall": "W",
+   "u": 0.45,
+   "width": 1.8,
+   "depth": 1.0,
+   "height": 7.2,
+   "cap": false
+  },
+  {
+   "type": "canopy",
+   "wall": "W",
+   "u0": 0.05,
+   "u1": 0.4,
+   "depth": 3.0,
+   "height": 3.4,
+   "z0": 0,
+   "w0": 0
+  }
+ ],
+ "notes": "LuValle Commons: sv_W photo shows a single-storey tan stucco building with gabled/hip red-free roofs, a glazed caf\u00e9 front with mullions, and a tall stucco tower on the W face (entrance_tower used for it, as the nearest kit piece) plus a green-roofed canopy over the entrance. sv_S shows only trees, sky, and a partial tan building edge with a green metal roof, so the S walls are left at default and the green roof colour is not modelled. Walls other than W have no photo and stay at default.",
+ "_source": "swarm (haiku)"
+}

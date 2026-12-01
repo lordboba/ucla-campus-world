@@ -1,0 +1,15 @@
+{
+ "style": "modern_brick",
+ "style_args": {
+  "mat": "brick",
+  "window": "punched",
+  "win_w": 2.4,
+  "win_frac": 0.7,
+  "bay": 4.5,
+  "sill": true,
+  "spandrel": "stone"
+ },
+ "floors": 7,
+ "notes": "sv_E (east, curved brick facade): red brick, rows of punched grey-framed windows, each above a tan/stone spandrel panel, about 7 window rows above the ground. sv_S (south): same brick and window/spandrel rhythm; the ground floor has recessed entry openings, not a stone podium, so no kit piece is placed. No photo for N or W walls: left at default (N and W inferred from lidar massing only). Style modern_brick with stone spandrels because the stone panels are the main visual feature. Floor count 7 is from counting window rows in sv_E.",
+ "_source": "swarm (haiku)"
+}

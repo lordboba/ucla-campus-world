@@ -1,0 +1,14 @@
+{
+  "style": "modern_concrete",
+  "style_args": {
+    "mat": "concrete",
+    "floor_h": 3.6,
+    "window": "punched",
+    "win_w": 2.4,
+    "win_frac": 0.6,
+    "sill": true,
+    "base": {"mat": "stucco", "h": 4.0}
+  },
+  "floors": 7,
+  "notes": "sv_E and sv_N: dark grey panelled upper storeys (about 6-7 floors) with wide horizontal punched windows in rows, a white/cream stucco base band about 4 m high with a long glazed strip and louvres at ground level. Colour not expressible beyond concrete vs stucco; the rust/corten box on the left of sv_N is not modelled. sv_S shows only trees, road and sky, so S walls are left at the generator default."
+}

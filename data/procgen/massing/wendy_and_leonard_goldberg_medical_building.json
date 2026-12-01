@@ -1,0 +1,93 @@
+{
+ "id": "way/422876596",
+ "name": "Wendy and Leonard Goldberg Medical Building",
+ "osm_height": 21.5,
+ "osm_levels": 6,
+ "ground": {
+  "median": 106.08,
+  "p5": 102.76,
+  "p95": 107.11
+ },
+ "height": {
+  "p50": 13.53,
+  "p90": 18.26,
+  "p99": 21.31,
+  "max": 21.97
+ },
+ "roof_cover": 0.986,
+ "veg_share_in_footprint": 0.006,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 13.55,
+   "zmax": 14.33,
+   "area": 1204.8,
+   "cx": -189.3,
+   "cy": -727.1,
+   "bbox": [
+    -218.9,
+    -162.4,
+    -742.5,
+    -711.0
+   ],
+   "slope_deg": 0.3,
+   "rms": 0.37,
+   "downhill_deg": null
+  },
+  {
+   "z": 9.39,
+   "zmax": 9.5,
+   "area": 633.2,
+   "cx": -208.6,
+   "cy": -753.8,
+   "bbox": [
+    -224.9,
+    -188.9,
+    -764.5,
+    -730.5
+   ],
+   "slope_deg": 0.2,
+   "rms": 0.21,
+   "downhill_deg": null
+  },
+  {
+   "z": 18.26,
+   "zmax": 18.62,
+   "area": 294.8,
+   "cx": -190.2,
+   "cy": -724.3,
+   "bbox": [
+    -198.4,
+    -181.9,
+    -733.0,
+    -713.5
+   ],
+   "slope_deg": 0.4,
+   "rms": 0.55,
+   "downhill_deg": null
+  },
+  {
+   "z": 21.11,
+   "zmax": 21.81,
+   "area": 58.5,
+   "cx": -190.2,
+   "cy": -713.6,
+   "bbox": [
+    -194.9,
+    -185.4,
+    -716.5,
+    -711.0
+   ],
+   "slope_deg": 0.7,
+   "rms": 0.47,
+   "downhill_deg": null
+  }
+ ],
+ "grid": {
+  "x0": -238.2,
+  "y0": -777.7,
+  "cell": 0.5,
+  "nx": 178,
+  "ny": 161
+ }
+}

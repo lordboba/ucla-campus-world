@@ -1,0 +1,7 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 4.4, "window": "punched", "win_w": 1.8,
+                 "win_frac": 0.5, "sill": true, "bay": 6.5, "tower_mat": "stucco"},
+  "floors": 7,
+  "notes": "sv_E (Street View, E-facing wall): white stucco with sparse punched window pairs, thin sills and a stepped roofline of setbacks. Round 2: wider, sparser windows at 6.5 m bays to match the photo; tower parts changed from the generator's brick to stucco because the photos show no brick. Not modelled: the vertical grey fins and glass columns on sv_E, since the kit has no vertical fin. Mapillary 506369743880659 shows the Peter Morton sign and curved glass towers on the far building; no facing is clear for them, so those walls stay at the default. sv_S shows a beige concrete parking structure with open-deck railings, which does not match this building, so no S wall is changed."
+}

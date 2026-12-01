@@ -1,0 +1,93 @@
+{
+ "id": "way/422876543",
+ "name": "Doris Stein Eye Research Center",
+ "osm_height": 15.4,
+ "osm_levels": 4,
+ "ground": {
+  "median": 105.16,
+  "p5": 104.7,
+  "p95": 110.27
+ },
+ "height": {
+  "p50": 19.25,
+  "p90": 20.09,
+  "p99": 21.84,
+  "max": 25.98
+ },
+ "roof_cover": 0.972,
+ "veg_share_in_footprint": 0.02,
+ "building_class_share": 0.0,
+ "parts": [
+  {
+   "z": 19.25,
+   "zmax": 20.46,
+   "area": 1894.2,
+   "cx": -52.9,
+   "cy": -717.2,
+   "bbox": [
+    -75.5,
+    -30.0,
+    -738.5,
+    -694.5
+   ],
+   "slope_deg": 0.3,
+   "rms": 0.84,
+   "downhill_deg": null
+  },
+  {
+   "z": 21.83,
+   "zmax": 21.86,
+   "area": 38.5,
+   "cx": -54.0,
+   "cy": -703.4,
+   "bbox": [
+    -57.0,
+    -51.0,
+    -706.5,
+    -700.5
+   ],
+   "slope_deg": 0.9,
+   "rms": 0.13,
+   "downhill_deg": null
+  },
+  {
+   "z": 20.75,
+   "zmax": 21.4,
+   "area": 30.8,
+   "cx": -49.4,
+   "cy": -716.8,
+   "bbox": [
+    -52.0,
+    -47.0,
+    -720.0,
+    -714.0
+   ],
+   "slope_deg": 8.4,
+   "rms": 0.36,
+   "downhill_deg": 86
+  },
+  {
+   "z": 20.54,
+   "zmax": 20.78,
+   "area": 12.2,
+   "cx": -53.0,
+   "cy": -717.2,
+   "bbox": [
+    -54.0,
+    -52.0,
+    -719.0,
+    -715.0
+   ],
+   "slope_deg": 21.7,
+   "rms": 0.08,
+   "downhill_deg": 269
+  }
+ ],
+ "grid": {
+  "x0": -88.7,
+  "y0": -751.7,
+  "cell": 0.5,
+  "nx": 144,
+  "ny": 141
+ }
+}

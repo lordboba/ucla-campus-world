@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Building } from '../../shared/types.ts';
-import { filterBuildings } from '../src/ui/fullmap.ts';
+import { buildingViewpoint, filterBuildings } from '../src/ui/fullmap.ts';
 import { sanitizeName } from '../src/ui/startScreen.ts';
 import { EventBus } from '../src/core/events.ts';
 import { InteractionSystem, type Interactable } from '../src/player/interaction.ts';
@@ -72,5 +72,20 @@ describe('busStopYaw', () => {
     expect(busStopYaw([0, 0], [street, lane])).toBeCloseTo(0);      // lane is nearer but penalised
     expect(Math.abs(busStopYaw([0, 0], [lane]))).toBeCloseTo(Math.PI);
     expect(busStopYaw([0, 0], [])).toBe(0);
+  });
+});
+
+describe('map teleport viewpoint', () => {
+  const base = { kind: 'yes', levels: 3, height: 10, holes: [] } as unknown as Building;
+  it('stands 10 m out from the main entrance, facing it', () => {
+    const b = { ...base, id: 'p', centroid: [168.3, -66.9], entrances: [[168.2, -100.7]], footprint: [] } as unknown as Building;
+    const v = (buildingViewpoint)(b);
+    expect(v.face).toEqual({ x: 168.2, z: -100.7 });
+    expect(Math.hypot(v.x - 168.2, v.z + 100.7)).toBeCloseTo(10);
+    expect(v.z).toBeLessThan(-100.7); // north of the north door
+  });
+  it('falls back to the south side when there is no entrance', () => {
+    const b = { ...base, id: 'q', centroid: [0, 0], entrances: [], footprint: [[-5, -5], [5, -5], [5, 5], [-5, 5]] } as unknown as Building;
+    expect(buildingViewpoint(b)).toEqual({ x: 0, z: 15, face: { x: 0, z: 0 } });
   });
 });

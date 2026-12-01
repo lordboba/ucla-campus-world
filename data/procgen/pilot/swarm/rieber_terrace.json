@@ -1,0 +1,11 @@
+{
+  "style": "modern_stucco",
+  "style_args": {"mat": "stucco", "floor_h": 3.4, "window": "punched", "win_w": 1.6, "win_frac": 0.7, "sill": true},
+  "floors": 8,
+  "walls": {
+    "S": {"spandrel": "stucco", "ground": "glazed", "window": "punched", "win_w": 1.8},
+    "N": {"window": "punched", "win_w": 1.6}
+  },
+  "kit": [],
+  "notes": "Photos: sv_S (Street View, wall facing S) shows a pale stucco 8-9 storey block with deep projecting spandrel/fin slabs at each floor line, punched windows in pairs, and a glazed ground storey with palms and a tree in front. sv_N shows a tall pale stucco wall with punched windows and a flat roof edge. Mapillary 27050852431278305 shows a long pale stucco block with punched windows over a low cream wall capped with red brick; it does not show a clear facing. Eave heights (27-32 m) suggest about 8 storeys at ~3.4 m. Walls with no photo (E, W) left at default. No kit: no distinct canopy or tower seen."
+}

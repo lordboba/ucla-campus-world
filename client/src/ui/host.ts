@@ -15,6 +15,8 @@ export interface UiHost {
   /** Other players' latest states. */
   remoteStates(): PlayerState[];
   setWaypoint(w: Waypoint | null): void;
+  /** Move the local player to (x, z) in the current zone (outdoors), optionally facing (faceX, faceZ). */
+  teleportTo(x: number, z: number, face?: { x: number; z: number }): void;
   /** Block/unblock gameplay input for a named reason ('chat', 'map', ...). */
   blockInput(reason: string, blocked: boolean): void;
   start(name: string, color: string): void;

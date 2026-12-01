@@ -34,7 +34,7 @@ export function makeTextSprite(text: string, opts: TextSpriteOptions = {}): Text
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
-  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: opts.depthTest ?? false, depthWrite: false, fog: false });
+  const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: opts.depthTest ?? false, depthWrite: false, fog: false, toneMapped: false });
   const sprite = new THREE.Sprite(mat);
   sprite.renderOrder = 1000;
   return { sprite, aspect: w / h, dispose() { tex.dispose(); mat.dispose(); } };

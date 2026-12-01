@@ -14,7 +14,7 @@ export interface GameplayHost {
   readonly canvas: HTMLCanvasElement;
   readonly renderer: THREE.WebGLRenderer;
   readonly camera: THREE.PerspectiveCamera;
-  readonly scenes: { readonly current: { readonly id: string; readonly scene: THREE.Scene } | null };
+  readonly scenes: { readonly current: { readonly id: string; readonly scene: THREE.Scene; groundAt?(x: number, z: number): number } | null };
   readonly player: { sensitivity: number };
   readonly input: { readonly enabled: boolean; readonly locked: boolean; requestLock(): void; releaseLock(): void };
   readonly net: { readonly online: boolean; serverNow(): number; claim(classroomId: string): boolean };

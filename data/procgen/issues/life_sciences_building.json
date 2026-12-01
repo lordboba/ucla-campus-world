@@ -1,0 +1,394 @@
+{
+ "score": {
+  "slug": "life_sciences_building",
+  "label": "campus-v2",
+  "time": "2026-11-30T14:58:04",
+  "mae": 2.782,
+  "rmse": 5.309,
+  "within_1m": 0.311,
+  "missing_m2": 155.2,
+  "extra_m2": 32.2,
+  "issues": 21,
+  "issue_m2": 1740.4
+ },
+ "issues": [
+  {
+   "id": "life_sciences_building#1",
+   "area_m2": 436.0,
+   "err_mean": 3.98,
+   "lidar_h": 22.75,
+   "model_h": 26.73,
+   "cls": "height",
+   "center": [
+    163.7,
+    -439.0
+   ],
+   "bbox": [
+    151.2,
+    171.2,
+    -461.4,
+    -419.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#10",
+   "area_m2": 623.2,
+   "err_mean": 2.63,
+   "lidar_h": 22.79,
+   "model_h": 25.41,
+   "cls": "height",
+   "center": [
+    161.0,
+    -414.2
+   ],
+   "bbox": [
+    118.2,
+    203.2,
+    -423.4,
+    -408.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#7",
+   "area_m2": 36.2,
+   "err_mean": -12.16,
+   "lidar_h": 23.05,
+   "model_h": 10.9,
+   "cls": "height",
+   "center": [
+    187.5,
+    -423.5
+   ],
+   "bbox": [
+    177.8,
+    198.2,
+    -425.4,
+    -422.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#16",
+   "area_m2": 173.8,
+   "err_mean": 2.31,
+   "lidar_h": 22.69,
+   "model_h": 25.0,
+   "cls": "height",
+   "center": [
+    114.9,
+    -398.6
+   ],
+   "bbox": [
+    106.2,
+    121.8,
+    -411.4,
+    -390.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#12",
+   "area_m2": 125.0,
+   "err_mean": 3.01,
+   "lidar_h": 22.69,
+   "model_h": 25.7,
+   "cls": "height",
+   "center": [
+    84.0,
+    -411.4
+   ],
+   "bbox": [
+    78.8,
+    90.2,
+    -420.4,
+    -404.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#5",
+   "area_m2": 70.8,
+   "err_mean": 2.53,
+   "lidar_h": 22.67,
+   "model_h": 25.2,
+   "cls": "height",
+   "center": [
+    84.8,
+    -424.3
+   ],
+   "bbox": [
+    78.8,
+    89.8,
+    -427.4,
+    -419.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#18",
+   "area_m2": 47.2,
+   "err_mean": -2.12,
+   "lidar_h": 9.41,
+   "model_h": 7.29,
+   "cls": "height",
+   "center": [
+    139.2,
+    -406.5
+   ],
+   "bbox": [
+    128.8,
+    149.8,
+    -407.9,
+    -405.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#4",
+   "area_m2": 11.5,
+   "err_mean": 7.68,
+   "lidar_h": 15.24,
+   "model_h": 22.92,
+   "cls": "height",
+   "center": [
+    103.2,
+    -426.8
+   ],
+   "bbox": [
+    100.8,
+    106.2,
+    -428.4,
+    -425.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#17",
+   "area_m2": 15.5,
+   "err_mean": 5.43,
+   "lidar_h": 7.07,
+   "model_h": 12.5,
+   "cls": "height",
+   "center": [
+    205.0,
+    -406.5
+   ],
+   "bbox": [
+    201.8,
+    208.2,
+    -408.4,
+    -404.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#15",
+   "area_m2": 27.8,
+   "err_mean": 2.35,
+   "lidar_h": 22.52,
+   "model_h": 24.87,
+   "cls": "height",
+   "center": [
+    102.4,
+    -413.6
+   ],
+   "bbox": [
+    97.2,
+    110.8,
+    -416.9,
+    -411.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#20",
+   "area_m2": 16.5,
+   "err_mean": -3.73,
+   "lidar_h": 22.31,
+   "model_h": 18.58,
+   "cls": "height",
+   "center": [
+    89.5,
+    -402.5
+   ],
+   "bbox": [
+    82.8,
+    93.2,
+    -405.9,
+    -401.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#11",
+   "area_m2": 25.0,
+   "err_mean": 2.3,
+   "lidar_h": 22.83,
+   "model_h": 25.13,
+   "cls": "height",
+   "center": [
+    93.8,
+    -415.9
+   ],
+   "bbox": [
+    89.2,
+    95.8,
+    -420.9,
+    -412.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#9",
+   "area_m2": 24.5,
+   "err_mean": 2.25,
+   "lidar_h": 23.6,
+   "model_h": 25.85,
+   "cls": "height",
+   "center": [
+    113.1,
+    -421.3
+   ],
+   "bbox": [
+    110.2,
+    117.2,
+    -424.9,
+    -416.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#21",
+   "area_m2": 7.2,
+   "err_mean": -7.23,
+   "lidar_h": 8.79,
+   "model_h": 1.56,
+   "cls": "height",
+   "center": [
+    124.8,
+    -391.5
+   ],
+   "bbox": [
+    123.2,
+    125.8,
+    -393.4,
+    -389.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#19",
+   "area_m2": 31.2,
+   "err_mean": -1.55,
+   "lidar_h": 9.86,
+   "model_h": 8.32,
+   "cls": "height",
+   "center": [
+    163.1,
+    -406.1
+   ],
+   "bbox": [
+    155.8,
+    170.2,
+    -407.4,
+    -404.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#14",
+   "area_m2": 17.5,
+   "err_mean": -2.61,
+   "lidar_h": 25.5,
+   "model_h": 22.89,
+   "cls": "height",
+   "center": [
+    76.8,
+    -410.6
+   ],
+   "bbox": [
+    76.2,
+    77.2,
+    -417.9,
+    -403.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#3",
+   "area_m2": 7.5,
+   "err_mean": 4.17,
+   "lidar_h": 18.71,
+   "model_h": 22.88,
+   "cls": "height",
+   "center": [
+    84.4,
+    -429.4
+   ],
+   "bbox": [
+    81.2,
+    87.8,
+    -429.9,
+    -428.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#2",
+   "area_m2": 9.8,
+   "err_mean": -2.55,
+   "lidar_h": 25.34,
+   "model_h": 22.79,
+   "cls": "height",
+   "center": [
+    76.8,
+    -426.2
+   ],
+   "bbox": [
+    76.2,
+    77.8,
+    -429.9,
+    -422.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#8",
+   "area_m2": 12.2,
+   "err_mean": 1.92,
+   "lidar_h": 22.63,
+   "model_h": 24.55,
+   "cls": "height",
+   "center": [
+    104.2,
+    -423.5
+   ],
+   "bbox": [
+    99.8,
+    108.2,
+    -424.9,
+    -422.9
+   ]
+  },
+  {
+   "id": "life_sciences_building#13",
+   "area_m2": 7.0,
+   "err_mean": 2.37,
+   "lidar_h": 22.59,
+   "model_h": 24.95,
+   "cls": "height",
+   "center": [
+    90.2,
+    -418.5
+   ],
+   "bbox": [
+    87.2,
+    92.2,
+    -419.9,
+    -417.4
+   ]
+  },
+  {
+   "id": "life_sciences_building#6",
+   "area_m2": 15.0,
+   "err_mean": 0.36,
+   "lidar_h": 7.73,
+   "model_h": 8.09,
+   "cls": "height",
+   "center": [
+    138.9,
+    -425.7
+   ],
+   "bbox": [
+    135.2,
+    142.2,
+    -426.9,
+    -424.4
+   ]
+  }
+ ]
+}
