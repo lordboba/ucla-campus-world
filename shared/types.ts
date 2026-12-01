@@ -310,10 +310,127 @@ export interface TerrainFile {
   buildingGround: Record<string, BuildingGround>; // one entry per Building.id in world/<zone>.json
 }
 
+// ---------------- exterior stairs (world/stairs.json) ----------------
+// Every OSM highway=steps way of each zone, written by tools/src/stairs.ts from the cached raw OSM. `tags` holds
+// ONLY what OSM records (whitelisted stair keys, values verbatim) — nothing is defaulted here. The client turns each
+// way into a StairSpec (client/src/stairs/spec.ts), where documented defaults are applied and marked as defaulted.
+export interface StairWay {
+  id: string;                  // "way/123"
+  zone: ZoneId;
+  line: XZ[];                  // as drawn in OSM (first node first; incline=up means first -> last climbs), clipped to Zone.bounds, 0.1 m
+  length: number;              // metres along `line`
+  name?: string;
+  tags: Record<string, string>; // OSM tags of the way kept verbatim: handrail, handrail:left|right|center|centre, step_count, width,
+                               // incline, ramp, ramp:*, surface, tactile_paving, conveying, covered, level, layer, indoor, tunnel,
+                               // bridge, lit, wheelchair, material, step:* (may be {})
+  buildingId?: string;         // Building.id (never a part) whose footprint holds most of the line: an in-building / porch stair
+  connects: [number, number];  // how many other highway ways (paths, roads, other steps) share the first / last node
+  chain?: string;              // id of the first way of a run of steps ways joined end to end (flights + mapped landings), when > 1 way
+}
+export interface StairFile {
+  generatedAt: string;
+  attribution: string;
+  coverage: Record<string, Record<string, number>>; // per zone: how many steps ways carry each tag key (+ "total")
+  stairs: StairWay[];          // sorted by id
+}
+
+// ---------------- courtyards (world/courtyards.json) ----------------
+// Built by tools/src/courtyards.ts from the zone file (Building.holes), the cached raw OSM (features inside, building
+// passages, footways) and data/courtyard-overrides.json (open courts between outlines; courts OSM lacks). The client
+// (client/src/courtyards) applies `cut` rings and `doors` to the in-memory zone at load and draws the ground treatment.
+export type CourtyardGround = 'paving' | 'lawn';
+export interface CourtyardFeature {
+  osmId: string;               // "way/1" / "node/2" / "relation/3"
+  kind: 'lawn' | 'paving' | 'planter' | 'fountain' | 'water' | 'seating';
+  ring?: XZ[];                 // area features, clipped to nothing (may extend past the court)
+  pos?: XZ;                    // point features
+}
+export interface CourtyardPlant { pos: XZ; species: string; common: string; tree: boolean; note: string } // UCLA campus-plants DB pin (+-10-30 m)
+export interface Courtyard {
+  id: string;
+  zone: ZoneId;
+  name?: string;
+  kind: 'hole' | 'enclosed' | 'cut'; // hole = inner ring of an OSM building (Building.holes); enclosed = open ground between
+                               // separate outlines; cut = court inside a single outline without an inner ring (override)
+  buildingIds: string[];       // the building the hole / cut belongs to, or the outlines around an enclosed court
+  ring: XZ[];                  // counter-clockwise, zone-local metres
+  area: number;                // m2
+  ground: CourtyardGround;     // what covers most of it: lawn when OSM lawn features cover > 50 %, else paving
+  groundDefaulted: boolean;    // true when no OSM feature says what the ground is (paving assumed)
+  groundApproximate?: string;  // set when an override asks for the ground to be drawn anyway (an approximation): the reason
+  features: CourtyardFeature[];
+  plants: CourtyardPlant[];
+  passages: { osmId: string; outer: XZ; inner: XZ; buildingId: string }[]; // OSM building passages from outside into the court
+  openPaths: string[];         // OSM footways reaching the court at grade without crossing a building (open courts)
+  doors: { buildingId: string; pos: XZ }[]; // synthesized entrances appended to Building.entrances so the court can be
+                               // reached from (and left into) the building's interior; only for courts with no passage / open path
+  source: string;
+  approximate?: boolean;       // the ring is not traced from OSM geometry
+}
+export interface CourtyardFile {
+  generatedAt: string;
+  attribution: string;
+  courtyards: Courtyard[];     // sorted by id
+}
+
+// ---------------- passages (world/passages.json) ----------------
+// Walk-through openings: OSM building passages (tunnel|covered=building_passage), covered walks inside building
+// outlines (covered=arcade|colonnade|yes), and street-level underpasses under structures (override, e.g. Strathmore
+// Place under Parking Structure 8). Built by tools/src/passages.ts; the client (client/src/passages) replaces each
+// affected building's mass by `forms` (rendering AND collision) and draws portals + lights.
+export interface PassagePiece { ring: XZ[]; holes?: XZ[][]; minHeight?: number } // minHeight > 0: the mass above an opening
+export interface PassageForm { buildingId: string; pieces: PassagePiece[] } // replaces Building footprint/holes/minHeight
+export interface PassageMouth { pos: XZ; out: XZ; buildingId: string } // where the way crosses the outline; out = unit vector out of the building
+export interface Passage {
+  id: string;                  // first OSM way id, or "override/<slug>"
+  zone: ZoneId;
+  kind: 'passage' | 'arcade' | 'underpass';
+  osmIds: string[];
+  name?: string;
+  highway: string;             // highway=* of the way
+  buildingIds: string[];       // buildings cut (or the structure over an underpass)
+  line: XZ[];                  // centre line of the opening
+  width: number; widthSource: 'osm' | 'lanes' | 'default' | 'override';
+  clearance: number; clearanceSource: 'osm' | 'default' | 'override'; // metres above the building's base
+  mouths: PassageMouth[];
+  modelled?: string[];         // buildings drawn by a landmark model: only their collision is opened
+  approximate?: boolean;
+  source: string;
+}
+export interface PassageFile {
+  generatedAt: string;
+  attribution: string;
+  passages: Passage[];
+  forms: PassageForm[];
+  extraBuildings: Building[];  // synthetic structure parts (underpass decks), kind 'part', id "synthetic/<slug>"
+  restoredWays: { target: 'roads' | 'paths'; line: Polyline }[]; // street-level ways the zone pipeline dropped (tunnel/layer<0)
+  onStructure: string[];       // OSM bridge ways lying on an underpass deck (layer > 0): not to be rebuilt at street level by the POI layer
+}
+
+// ---------------- street furniture (world/street-furniture.json) ----------------
+// Traffic control from OSM, built by tools/src/traffic.ts: signalised intersections (clusters of highway=traffic_signals
+// nodes with the road approaches meeting there), crossings (highway=crossing nodes with their road's direction), stop
+// and give-way signs. Bearings are unit vectors in zone x/z. Tags are kept verbatim; the client (client/src/traffic)
+// places poles / heads / stripes / signs and runs the deterministic signal cycle.
+export interface SignalApproach { dir: XZ; roadWidth: number; roadId: string; name?: string; inbound: boolean } // dir: from the centre outwards along the road; inbound: vehicles can drive towards the centre
+export interface SignalIntersection { id: string; zone: ZoneId; center: XZ; nodes: string[]; approaches: SignalApproach[] }
+export interface StreetCrossing { id: string; zone: ZoneId; pos: XZ; roadDir: XZ; roadWidth: number; roadId: string; tags: Record<string, string>; intersectionId?: string }
+export interface StreetSign { id: string; zone: ZoneId; kind: 'stop' | 'give_way'; pos: XZ; faces: XZ[]; roadWidth: number; tags: Record<string, string> } // faces: directions the sign face looks (towards the drivers it addresses)
+export interface StreetFurnitureFile {
+  generatedAt: string;
+  attribution: string;
+  coverage: Record<string, Record<string, number>>; // per zone: counts of the OSM tags
+  intersections: SignalIntersection[];
+  crossings: StreetCrossing[];
+  signs: StreetSign[];
+}
+
 // Published data files (served by the client): world/ucla.json, world/rosebowl.json, world/jrs.json (Zone),
 // world/classrooms.json (ClassroomFile), world/dorms.json (DormFile), world/facts.json (FactFile),
 // world/pois.json (PoiFile), world/tunnels.json (TunnelFile), photos/*.webp,
 // world/terrain-ucla.json, world/terrain-rosebowl.json, world/terrain-jrs.json (TerrainFile) + the .bin height grids they name,
+// world/stairs.json (StairFile, tools/src/stairs.ts), world/courtyards.json (CourtyardFile, tools/src/courtyards.ts),
+// world/passages.json (PassageFile, tools/src/passages.ts), world/street-furniture.json (StreetFurnitureFile, tools/src/traffic.ts),
 // world/jrs-site.json (home plate + field orientation of Jackie Robinson Stadium, written by tools/src/jrs-site.ts)
 
 import type { S2CWeather, TraversalAnim } from './protocol-ext.ts';

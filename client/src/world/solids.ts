@@ -7,6 +7,7 @@ import type { Building, Zone } from '../../../shared/types.ts';
 import type { CollisionGrid } from './collision.ts';
 import { NO_COLLIDE } from './entranceRules.ts';
 import type { Terrain } from './terrain.ts';
+import { formsOf } from '../passages/forms.ts';
 
 export function buildingSolidRange(b: Pick<Building, 'height' | 'minHeight'>, base: number): { bottom: number; top: number } {
   const lift = b.minHeight ?? 0;
@@ -18,7 +19,10 @@ export function addTerrainBuildingSolids(grid: CollisionGrid, zone: Pick<Zone, '
   zone.buildings.forEach((b, i) => {
     // `open`: buildings whose landmark model is walked IN (stadiums: Landmark.structural) — its solids stand instead
     if (NO_COLLIDE.has(b.kind) || b.footprint.length < 3 || open?.has(b.id)) return;
-    const r = buildingSolidRange(b, terrain.baseOf(b.id, b.centroid));
-    grid.add(b.footprint, b.holes, r.bottom, r.top, i);
+    // passages cut through the mass (passages/forms.ts): one prism per remaining piece, raised over the opening
+    for (const f of formsOf(b)) {
+      const r = buildingSolidRange(f, terrain.baseOf(b.id, b.centroid));
+      grid.add(f.footprint, f.holes, r.bottom, r.top, i);
+    }
   });
 }

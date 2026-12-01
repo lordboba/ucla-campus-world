@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import type { Building, XZ, Zone } from '../../../shared/types.ts';
 import { hashString, pointInRing, ringCentroid, ringSignedArea } from '../core/math.ts';
 import { GeomBuilder } from './geomBuilder.ts';
+import { formsOf } from '../passages/forms.ts';
 import { Terrain } from './terrain.ts';
 import { FACADE_BAYS, FACADE_FLOORS, facadeTexture } from './textures.ts';
 
@@ -173,7 +174,8 @@ export function buildBuildingMeshes(zone: Pick<Zone, 'buildings'>, skip: Readonl
     const key = `${Math.floor(b.centroid[0] / CHUNK_SIZE)},${Math.floor(b.centroid[1] / CHUNK_SIZE)}`;
     let chunk = chunks.get(key);
     if (!chunk) { chunk = { walls: new GeomBuilder(), roofs: new GeomBuilder() }; chunks.set(key, chunk); }
-    try { addBuilding(chunk, b, terrain); } catch (err) { console.warn('[buildings] skipped', b.id, err); }
+    // passages cut through the mass (passages/forms.ts): the pieces beside and over the opening
+    for (const f of formsOf(b)) { try { addBuilding(chunk, f, terrain); } catch (err) { console.warn('[buildings] skipped', b.id, err); } }
   }
   const wallMat = new THREE.MeshStandardMaterial({ vertexColors: true, map: facadeTexture(), roughness: 0.92, metalness: 0 });
   const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 });
