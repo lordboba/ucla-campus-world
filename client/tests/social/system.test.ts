@@ -169,7 +169,9 @@ describe('SocialSystem end to end (clients + server reducer)', () => {
     const pinged: string[] = [];
     b.sys.onPing = (m) => pinged.push(m.text);
     a.pos = [10, 2, 20];
-    expect(a.sys.quickChat('meet-at', 'Bruin Bear')).toBe(true);
+    // the place travels as a reference; each client shows the name from its own data
+    for (const c of [a, b]) c.sys.pings.resolvePlace = (ref) => (ref === 'l:bruin-bear' ? 'Bruin Bear' : null);
+    expect(a.sys.quickChat('meet-at', 'l:bruin-bear')).toBe(true);
     expect(b.sys.bubbles.all().map((x) => [x.owner, x.text, x.kind])).toEqual([['a', 'Meet at Bruin Bear', 'quick']]);
     expect(a.sys.bubbles.count).toBe(1);                           // own bubble via the server echo
     expect(b.sys.pings.markers.map((m) => m.p)).toEqual([[10, 2, 20]]);

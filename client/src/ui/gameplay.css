@@ -94,6 +94,12 @@
 .gp-menu-activities { display: flex; flex-wrap: wrap; gap: 8px; }
 .gp-menu-activities button { flex: 1 1 150px; background: rgba(255,255,255,0.08); color: var(--txt); border: 1px solid rgba(255,255,255,0.18); border-radius: 10px; padding: 9px 12px; font-size: 14px; text-align: center; position: relative; }
 .gp-menu-activities button:hover { background: rgba(39,116,174,0.9); }
+.gp-menu-activities button.qs-hud-btn { justify-content: center; }
+/* touch only: the one Activities button under the Menu button (game/index.ts) */
+.gp-touch-activities { pointer-events: auto; background: var(--panel); color: var(--gold); border: 1px solid rgba(255,209,0,0.55); border-radius: 8px; padding: 4px 9px; font-size: 12px; font-weight: 700; }
+.gp-touch-activities.hidden { display: none; }
+/* quest toasts ("… dropped. Undo") stay behind an open menu instead of drawing over it */
+#ui:has(#menu:not(.hidden)) .qs-toasts { z-index: 4; }
 .gp-menu-status { font-size: 12px; opacity: 0.75; }
 .gp-menu-credits { align-self: flex-end; margin-top: 10px; font-size: 12px; color: var(--txt); opacity: 0.7; }
 .gp-menu-credits:hover { opacity: 1; }

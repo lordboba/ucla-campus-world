@@ -40,8 +40,8 @@ describe('bubble lifetimes, fading and layout', () => {
     expect(bubbleTimeAlpha(b, 5000 - BUBBLE_LIMITS.fadeOutMs / 2)).toBeCloseTo(0.5, 6);
     expect(bubbleTimeAlpha(b, 5000)).toBe(0);
     expect(bubbleDistanceAlpha(5)).toBe(1);
-    expect(bubbleDistanceAlpha((BUBBLE_LIMITS.nearM + BUBBLE_LIMITS.farM) / 2)).toBeCloseTo(0.5, 6);
-    expect(bubbleDistanceAlpha(BUBBLE_LIMITS.farM)).toBe(0);
+    expect(bubbleDistanceAlpha((BUBBLE_LIMITS.nearM + BUBBLE_LIMITS.farM) / 2, 'emote')).toBeCloseTo(0.5, 6);
+    expect(bubbleDistanceAlpha(BUBBLE_LIMITS.farM, 'emote')).toBe(0);
     expect(bubbleDistanceAlpha(BUBBLE_LIMITS.farM, 'quick')).toBeGreaterThan(0);
     expect(bubbleDistanceAlpha(NaN)).toBe(0);
   });
@@ -69,7 +69,7 @@ describe('bubble lifetimes, fading and layout', () => {
   });
   it('hides speakers that are off screen, unknown, too far or at a NaN distance, scales distant ones down and caps to the nearest', () => {
     const m = new BubbleModel();
-    for (const o of ['near', 'far', 'off', 'gone', 'mid', 'nan']) m.add(o, 'hi', 0);
+    for (const o of ['near', 'far', 'off', 'gone', 'mid', 'nan']) m.add(o, 'hi', 0, 'emote');
     const anchors: Record<string, BubbleAnchor> = { near: at(10, 10, 3), far: at(20, 20, 100), off: at(0, 0, 3, false), mid: at(30, 30, 24), nan: at(0, 0, NaN) };
     const placed = m.layout(500, (o) => anchors[o] ?? null);
     expect(placed.map((p) => p.bubble.owner).sort()).toEqual(['mid', 'near']);
@@ -108,7 +108,7 @@ describe('quick chat and pings', () => {
     expect(a).toEqual({ t: 'social:ping', phrase: 'over-here', p: [1, 2, 3] });
     expect(parseC2SSocial(a)).toEqual(a);
     expect(m.compose('gg', 1, [1, 2, 3])).toEqual({ t: 'social:ping', phrase: 'gg' });          // no marker for GG
-    expect(m.compose('meet-at', 2, [0, 0, 0], ' Powell <Library> ')).toEqual({ t: 'social:ping', phrase: 'meet-at', arg: 'Powell Library', p: [0, 0, 0] });
+    expect(m.compose('meet-at', 2, [0, 0, 0], 'b:way/12')).toEqual({ t: 'social:ping', phrase: 'meet-at', arg: 'b:way/12', p: [0, 0, 0] });   // a place reference
     expect(m.compose('gg', 3)).toBeNull();
     expect(m.cooldownMs(3)).toBeGreaterThan(0);
     expect(m.composeMarker(3 + SOCIAL_LIMITS.pingRefillMs, [5, 0, 5])).toEqual({ t: 'social:ping', p: [5, 0, 5] });

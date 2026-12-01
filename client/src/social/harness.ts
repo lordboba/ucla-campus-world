@@ -56,7 +56,7 @@ const seatAt = (id: string, right: number): Seat => {
   return { id, pos: [BENCH.x + right * c - fwd * s, 0, BENCH.z - right * s - fwd * c], facing: BENCH.yaw, kind: 'bench', height: 0.46, label: 'bench' };
 };
 const SEATS: Seat[] = [seatAt('bench:l', -0.42), seatAt('bench:r', 0.42)];
-const PLACES: NamedPlace[] = [{ name: 'Harness Hall', zone: 'ucla', x: 0, z: -26, landmark: true }, { name: 'The Bench', zone: 'ucla', x: BENCH.x, z: BENCH.z }];
+const PLACES: NamedPlace[] = [{ name: 'Harness Hall', zone: 'ucla', x: 0, z: -26, landmark: true, ref: 'l:harness-hall' }, { name: 'The Bench', zone: 'ucla', x: BENCH.x, z: BENCH.z, ref: 'p:bench' }];
 
 // ---- players ----------------------------------------------------------------------------------------------------
 interface Actor { id: string; name: string; avatar: Avatar; state: PlayerState; look: Appearance }
@@ -114,7 +114,7 @@ bindWheelPress(emoteBtn, wheel);
 const quick = document.getElementById('quick')!; quick.className = 'so-quick';
 for (const q of QUICK_CHATS) button(q.label, () => sendQuick(q.id), quick);
 function sendQuick(id: QuickChatId): void {
-  const arg = quickChatTakesArg(id) ? nearestLandmark(PLACES, 'ucla', me.state.p[0], me.state.p[2])?.name : undefined;
+  const arg = quickChatTakesArg(id) ? nearestLandmark(PLACES, 'ucla', me.state.p[0], me.state.p[2])?.ref : undefined;
   if (!social.quickChat(id, arg)) toast(`Wait ${(social.pings.cooldownMs(clock()) / 1000).toFixed(1)} s`);
 }
 

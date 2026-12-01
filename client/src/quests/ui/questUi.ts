@@ -152,7 +152,7 @@ export class QuestUi {
     const btn = h('button', {
       class: 'qs-hud-btn', type: 'button', title: 'Quest board (J)', 'aria-label': 'Quest board', 'aria-haspopup': 'dialog',
       onclick: () => { this.toggleBoard(); },
-    }, dot, 'Quests', h('kbd', { text: 'J' }));
+    }, dot, 'Quests', h('kbd', { text: '(J)' }));
     this.hudButtons.push({ btn, dot });
     this.syncHudButtons(this.manager.getState());
     return btn;

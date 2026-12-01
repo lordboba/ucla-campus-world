@@ -87,7 +87,7 @@ export class Game implements UiHost {
     this.perf = new PerfSystem(this.renderer, {
       settings: q.settings,
       overlay: overlayRequested(location.search),
-      overlayKey: null, // F3 already toggles the HUD's fps line; the detailed overlay is ?perf=1 / __game.perfOverlay()
+      overlayKey: null, // no key: the detailed overlay is ?perf=1 / __game.perfOverlay()
       onPixelRatio: () => this.resize(),
       onSuggestDowngrade: (_cur, lower) => { if (lower) this.bus.emit('ui:toast', { text: `Performance is low — try graphics "${PRESET_LABELS[lower]}" in Menu › Settings`, ms: 6000 }); },
     });

@@ -170,11 +170,13 @@ export class WhatNextCard {
     explore.addEventListener('click', () => this.cb.onExplore());
     const h = el('h2', { id: 'ucw-next-title' }); h.append('What ', el('b', {}, 'next'), '?');
     this.root.replaceChildren(h, el('p', { class: 'ucw-next-sub', id: 'ucw-next-sub' }, 'You have got the moves. Three ideas, or ignore them all: the whole campus is open.'),
-      list, el('div', { class: 'ucw-next-foot' }, el('small', {}, 'You can replay this intro from the menu.'), explore));
+      list, el('div', { class: 'ucw-next-foot' }, el('small', {}, device === 'touch'
+        ? 'Quests, the Almanac and more: tap Activities (under Menu). You can replay this intro from the menu.'
+        : 'Quests (J), the Almanac (B) and more: Menu › Activities. You can replay this intro from the menu.'), explore));
     this.root.classList.toggle('touch', device === 'touch');
     if (!this.open) { this.parent.append(this.root); window.addEventListener('keydown', this.onKey); }
     this.open = true;
-    // move focus into the card only when nothing else has it (never steal it from the chat box)
+    // move focus into the card only when nothing else has it (never steal it from a text field)
     const act = document.activeElement;
     if (!act || act === document.body || act.tagName === 'CANVAS') this.root.focus({ preventScroll: true });
   }

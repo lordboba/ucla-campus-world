@@ -287,7 +287,7 @@ export function register(ctx: AppContext): void {
     if (want === stopPrompts) return;
     stopPrompts = want;
     game.interactions.removeByOwner(STOP_OWNER);
-    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: 'Ride the mini Bruin Bear (C)', owner: STOP_OWNER, data: st });
+    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: game.ui.touch ? 'Ride the mini Bruin Bear' : 'Ride the mini Bruin Bear (C)', owner: STOP_OWNER, data: st });
   };
   const buildStops = (zone: ZoneId): void => {
     if (zone !== 'ucla') return;
@@ -507,8 +507,9 @@ export function register(ctx: AppContext): void {
     const keys = document.getElementById('menu-controls');
     if (keys && !keys.querySelector('[data-mount]')) {
       const k = document.createElement('kbd'); k.textContent = 'C'; k.dataset.mount = '1';
-      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; again to get off) — Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E).';
-      keys.append(k, w);
+      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; again to get off) — Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E). Touch: the Bear and Dash buttons.';
+      const touchRows = keys.querySelector('[data-touch]');   // the touch rows stay last (menu/menu.ts TOUCH_ROW_ATTR)
+      keys.insertBefore(k, touchRows); keys.insertBefore(w, touchRows);
     }
   };
   addHelp();

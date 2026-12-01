@@ -76,6 +76,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
       const g = window.__game, t0 = performance.now();
       while (performance.now() - t0 < 15000) { const st = g.social.state(); if ((who ? st.remotes[who]?.emote : st.emote) === id) break; await new Promise((r) => setTimeout(r, 40)); }
       await new Promise((r) => setTimeout(r, ms));
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));   // software WebGL runs ~1 fps with two pages: the pose must have been applied at least once
       g.social.freeze(true);
     }, [id, who, ms]);
     const holdPose = (id, ms) => Promise.all([holdIn(a, id, null, ms), holdIn(b, id, aId, Math.max(200, ms - 250))]);
@@ -125,6 +126,8 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await a.evaluate(() => window.__game.social.quickChat('meet-at'));
     check('B sees the quick-chat bubble with the nearest place', await waitFor(async () => (await ss(b)).bubbles.some((x) => x.owner === aId && x.kind === 'quick' && /^Meet at \S/.test(x.text))), (await ss(b)).bubbles);
     info.meetAt = (await ss(b)).bubbles.find((x) => x.kind === 'quick')?.text;
+    await sleep(2600);                                                   // one ping token back (burst 3: ping, meet-at, then this one)
+    await a.evaluate(() => window.__game.social.quickChat('nice-swing')); // a fresh line: the meet-at bubble (about 4 s) may be gone by now
     await b.evaluate(() => window.__game.social.quickChat('go-bruins'));
     check('quick-chats become bubbles over both avatars (on B\'s screen)', await waitFor(async () => { const s = await ss(b); return s.bubbles.some((x) => x.owner === aId && x.kind === 'quick') && s.bubbles.some((x) => x.owner === bId && x.kind === 'quick') && s.bubblesShown >= 2; }), await ss(b));
     const dom = await b.evaluate(() => ({ n: document.querySelectorAll('.so-bubble').length, img: document.querySelectorAll('.so-bubbles img').length, html: document.querySelector('.so-bubbles').innerHTML.includes('<img') }));

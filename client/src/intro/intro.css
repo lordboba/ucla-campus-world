@@ -105,8 +105,7 @@
   .ucw-next-list { grid-template-columns: 1fr; gap: 8px; }
   .ucw-next-opt { min-height: 0; flex-direction: row; align-items: center; gap: 11px; padding: 10px 11px; }
   .ucw-next-opt .body { display: flex; flex-direction: column; gap: 3px; }
-  .ucw-next-foot small { display: none; }
-  .ucw-next-foot { justify-content: stretch; }
+  .ucw-next-foot { flex-direction: column; align-items: stretch; gap: 8px; }
   .ucw-next-explore { width: 100%; justify-content: center; min-height: 44px; }
   .ucw-tip { top: 200px; }
 }

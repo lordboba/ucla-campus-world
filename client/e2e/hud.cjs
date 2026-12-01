@@ -134,6 +134,8 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
   await a.click('.gp-menu-tab[data-tab="controls"]'); await sleep(800);
   info.controls = await a.evaluate(() => [...document.querySelectorAll('#menu-controls kbd')].map((k) => `${k.textContent}: ${k.nextElementSibling.textContent.slice(0, 50)}`));
   check('menu Controls: has the bear line, no Enter/chat, no F3', info.controls.some((l) => /^C: Ride the mini Bruin Bear/.test(l)) && !info.controls.some((l) => /^Enter|^F3|Chat$/.test(l)), info.controls);
+  const keys = await a.evaluate(() => [...document.querySelectorAll('#menu-controls kbd')].map((k) => k.textContent));
+  check('menu Controls: every gameplay key once (B J M P E C T V X, swing), touch rows last', new Set(keys).size === keys.length && ['B', 'J', 'M', 'P', 'E', 'C', 'T (hold)', 'V (hold)', 'X', 'Q or right mouse (hold)'].every((k) => keys.includes(k)) && keys.slice(-2).every((k) => /^Touch/.test(k)), keys);
   await shot(a, '3b-menu-controls');
   await a.evaluate(() => document.querySelector('.gp-menu-body')?.scrollTo(0, 99999)); await sleep(500); await shot(a, '3b2-menu-controls-scrolled');
   await a.click('.gp-menu-tab[data-tab="settings"]'); await sleep(800); await shot(a, '3c-menu-settings');
@@ -194,6 +196,18 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
   });
   const hit = (r1, r2) => r1 && r2 && r1[0] < r2[2] && r2[0] < r1[2] && r1[1] < r2[3] && r2[1] < r1[3];
   check('phone: Menu is the only HUD button; location line and Menu do not overlap the minimap', ph.hudButtons.join() === 'menu-toggle' && !hit(ph.info, ph.minimap) && !hit(ph.menu, ph.minimap), ph);
+  // touch players have no hotkeys: ONE compact Activities button (under Menu) opens the menu at Activities
+  const act = await p.evaluate(() => {
+    const R = (sel) => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return r.width ? [Math.round(r.left), Math.round(r.top), Math.round(r.right), Math.round(r.bottom)] : null; };
+    return { extra: [...document.querySelectorAll('.hud-left button')].map((x) => x.id), act: R('#touch-activities'), menu: R('#menu-toggle'), info: R('#hud-info'), minimap: R('.minimap'), stick: R('#touch-stick'), swing: R('#touch-swing'), jump: R('#touch-jump'), run: R('#touch-run'), prompt: R('#prompt') };
+  });
+  check('phone: one Activities button, clear of the Menu button, location line, minimap, stick, Swing, Jump, Run', act.extra.join() === 'menu-toggle,touch-activities' && !!act.act && ['menu', 'info', 'minimap', 'stick', 'swing', 'jump', 'run'].every((k) => !hit(act.act, act[k])), act);
+  check('phone: the interaction prompt (when shown) does not reach under the Swing button', !hit(act.prompt, act.swing), act);
+  await p.tap('#touch-activities');
+  const atAct = await p.evaluate(() => { const b = document.querySelector('.gp-menu-body').getBoundingClientRect(), a = document.getElementById('menu-activities-section').getBoundingClientRect(); return { open: !document.getElementById('menu').classList.contains('hidden'), top: Math.round(a.top - b.top), bottom: Math.round(a.bottom - b.bottom) }; });
+  check('phone: Activities opens the menu with the Activities section in view', atAct.open && atAct.top >= -2 && atAct.bottom <= 2, atAct);
+  await sleep(600); await shot(p, '4a2-phone-activities');
+  await p.tap('#menu-close'); await sleep(400);
   info.phone = ph;
   await p.tap('#menu-toggle');
   check('phone: Menu opens by tap', await waitFor(async () => await visible(p, '#menu .gp-menu-card'), 20000));

@@ -14,7 +14,12 @@ describe('parseC2SSocial', () => {
     const cases: [unknown, unknown][] = [
       [{ t: 'social:emote', id: null, ts: 5 }, { t: 'social:emote', id: null, ts: 5 }],
       [{ t: 'social:ping', p: [1.234567, 2, -3.999] }, { t: 'social:ping', p: [1.23, 2, -4] }],
-      [{ t: 'social:ping', phrase: 'meet-at', arg: '  Royce <b>Hall</b>\n ' }, { t: 'social:ping', phrase: 'meet-at', arg: 'Royce bHall/b' }],
+      [{ t: 'social:ping', phrase: 'meet-at', arg: 'b:relation/6287582' }, { t: 'social:ping', phrase: 'meet-at', arg: 'b:relation/6287582' }],   // a place reference
+      // anything that is not a place reference is dropped and the phrase kept: no text from a sender reaches other players
+      [{ t: 'social:ping', phrase: 'meet-at', arg: 'the bleachers lol' }, { t: 'social:ping', phrase: 'meet-at' }],
+      [{ t: 'social:ping', phrase: 'race-you', arg: 'b:' + 'y'.repeat(100) }, { t: 'social:ping', phrase: 'race-you' }],
+      [{ t: 'social:ping', phrase: 'meet-at', arg: { toString: () => 'l:x' } }, { t: 'social:ping', phrase: 'meet-at' }],
+      [{ t: 'social:ping', phrase: 'gg', arg: 'l:bruin-bear' }, { t: 'social:ping', phrase: 'gg' }],
       [{ t: 'social:ping', phrase: 'gg', space: 'way/1' }, { t: 'social:ping', phrase: 'gg' }],             // space is only kept with a position
       [{ t: 'social:ping', phrase: 'over-here', p: [1, 2, 3], space: 'way/42', junk: {} }, { t: 'social:ping', phrase: 'over-here', p: [1, 2, 3], space: 'way/42' }],
       [{ t: 'social:sit', seat: null }, { t: 'social:sit', seat: null }],
@@ -26,8 +31,6 @@ describe('parseC2SSocial', () => {
       expect(parsed, JSON.stringify(input)).toEqual(out);
       expect(parseC2SSocial(JSON.parse(JSON.stringify(parsed)))).toEqual(parsed);
     }
-    const long = parseC2SSocial({ t: 'social:ping', phrase: 'race-you', arg: 'y'.repeat(100) });
-    expect(long && long.t === 'social:ping' && [...(long.arg ?? '')].length).toBe(SOCIAL_LIMITS.argMaxLen);
     expect([isC2SSocialType('social:emote'), isC2SSocialType('chat'), isC2SSocialType(4)]).toEqual([true, false, false]);
   });
 
@@ -38,8 +41,7 @@ describe('parseC2SSocial', () => {
       { t: 'social:ping' }, { t: 'social:ping', phrase: 'hello' }, { t: 'social:ping', phrase: 'constructor' }, { t: 'social:ping', p: [0, 0] },
       { t: 'social:ping', p: [SOCIAL_LIMITS.coordMax + 1, 0, 0] }, { t: 'social:ping', p: [0, SOCIAL_LIMITS.heightMax + 1, 0] }, { t: 'social:ping', p: [0, Infinity, 0] },
       { t: 'social:ping', p: ['1', 0, 0] }, { t: 'social:ping', p: { 0: 1, 1: 2, 2: 3, length: 3 } },
-      { t: 'social:ping', phrase: 'gg', arg: 'x' }, { t: 'social:ping', arg: 'x', p: [0, 0, 0] }, { t: 'social:ping', phrase: 'meet-at', arg: 'x'.repeat(SOCIAL_LIMITS.argMaxLen * 4 + 1) },
-      { t: 'social:ping', phrase: 'meet-at', arg: { toString: () => 'x' } },
+      { t: 'social:ping', arg: 'l:bruin-bear' },
       { t: 'social:ping', p: [0, 0, 0], space: 'a b' }, { t: 'social:ping', p: [0, 0, 0], space: 7 }, { t: 'social:ping', p: [0, 0, 0], space: 'x'.repeat(81) },
       { t: 'social:sit' }, { t: 'social:sit', seat: '' }, { t: 'social:sit', seat: 5 }, { t: 'social:sit', seat: 'a b' }, { t: 'social:sit', seat: '<x>' },
       { t: 'social:sit', seat: 'x'.repeat(SOCIAL_LIMITS.seatIdMaxLen + 1) },

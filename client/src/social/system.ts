@@ -153,7 +153,7 @@ export class SocialSystem {
   stand(): void { if (this.sit.stand()) this.host.send({ t: 'social:sit', seat: null }); }
 
   // ------------------------------------------------------------ quick-chat bubbles / pings
-  /** Send a quick-chat. Returns false when rate limited. The own bubble appears with the server echo (at once offline). */
+  /** Send a quick-chat (`arg`: a place reference for race-you / meet-at). Returns false when rate limited. The own bubble appears with the server echo (at once offline). */
   quickChat(id: QuickChatId, arg?: string): boolean {
     const now = this.host.serverNow(), p = this.host.position();
     const msg = this.pings.compose(id, now, [p[0], p[1], p[2]], arg, this.host.interior());
@@ -173,7 +173,7 @@ export class SocialSystem {
   }
   private receivePing(msg: Extract<S2CSocial, { t: 'social:ping' }>): void {
     const now = this.host.serverNow();
-    if (msg.phrase) this.bubbles.add(msg.from, formatQuickChat(msg.phrase, msg.arg), now, 'quick');
+    if (msg.phrase) this.bubbles.add(msg.from, formatQuickChat(msg.phrase, this.pings.placeNameOf(msg)), now, 'quick');
     const m = this.pings.receive(msg, now, this.host.zone(), this.host.colorOf?.(msg.from) ?? '#ffd100', this.host.interior());
     if (m) this.onPing?.(m);
   }
