@@ -3,6 +3,7 @@
 // beyond the line, so a player who walks past it is gently carried back (a push that grows with the overshoot,
 // plus one toast), and there are no doors / interiors beyond it (their prompts are removed; Game.teleportTo
 // already clamps map teleports to the same line).
+import { onImportanceChanged } from '../../data/importance.ts';
 import type { Zone } from '../../../../shared/types.ts';
 import type { AppContext } from '../context.ts';
 
@@ -47,6 +48,7 @@ export function register(ctx: AppContext): void {
     return removed;
   };
   game.bus.on('scene:changed', () => { pruneDoors(); });
+  onImportanceChanged(() => { pruneDoors(); }); // the enterable rule changed: the exterior re-registered its door prompts
   pruneDoors();
 
   game.addSystem((dt) => {
