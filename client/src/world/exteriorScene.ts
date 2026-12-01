@@ -11,7 +11,7 @@ import type { InteractionSystem } from '../player/interaction.ts';
 import { addFoundation, buildBuildingMeshes, type BuildingMeshes } from './buildings.ts';
 import { CollisionGrid } from './collision.ts';
 import { ENTRANCE_REACH, ENTRANCE_STANDOFF, NO_COLLIDE } from './entranceRules.ts';
-import { flatGrass } from '../core/quality.ts';
+import { grassMode } from '../core/quality.ts';
 import { buildGround } from './ground.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
 import { disposeModel, landmarksFor, loadLandmarkModel, lodWantsNear, type Landmark } from './landmarks.ts';
@@ -21,6 +21,7 @@ import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
 import { Terrain } from './terrain.ts';
 import { Greenery } from './greenery.ts';
 import { Grass } from './grass.ts';
+import { LawnClumps } from './lawnClumps.ts';
 import { loadSites } from './sites.ts';
 import { Stairs } from './stairs.ts';
 import { GeomBuilder } from './geomBuilder.ts';
@@ -70,6 +71,7 @@ export class ExteriorScene implements GameScene {
   private shrubs: Greenery | null = null;
   stairs: Stairs | null = null;
   grass: Grass | null = null;
+  clumps: LawnClumps | null = null;
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
   /** Ground each landmark model stands on. */
@@ -107,8 +109,8 @@ export class ExteriorScene implements GameScene {
     }
 
     this.sky = buildSky(this.scene, terrain);
-    const flat = flatGrass();
-    this.scene.add(buildGround(zone, terrain, { flatGrass: flat }));
+    const grassKind = grassMode();
+    this.scene.add(buildGround(zone, terrain, { flatGrass: grassKind !== 'shells' }));
     this.buildingMeshes = buildBuildingMeshes(zone, modelled, terrain);
     this.scene.add(this.buildingMeshes.group);
     for (const lm of this.landmarks) this.loadLandmark(lm);
@@ -126,11 +128,17 @@ export class ExteriorScene implements GameScene {
         this.scene.add(g.group);
         this.stats.trees = g.count;
       }).catch((err) => console.warn('[greenery] trees failed to load; keeping the placeholder trees', err));
-      if (!flat) Grass.load(terrain).then((g) => {
+      if (grassKind === 'shells') Grass.load(terrain).then((g) => {
         if (!g || this.disposed) { g?.dispose(); return; }
         this.grass = g;
         this.scene.add(g.group);
       }).catch((err) => console.warn('[greenery] lawn grass failed to load', err));
+      // 3D lawn clumps round the player, over the flat lawn
+      if (grassKind === 'clumps') LawnClumps.load(terrain).then((c) => {
+        if (!c || this.disposed) { c?.dispose(); return; }
+        this.clumps = c;
+        this.scene.add(c.group);
+      }).catch((err) => console.warn('[greenery] lawn clumps failed to load', err));
       // bed shrubs (no collision: knee-high, the player brushes through them)
       Greenery.load(zone.id, terrain, undefined, 'shrubs').then((g) => {
         if (!g || this.disposed) { g?.dispose(); return; }
@@ -326,6 +334,7 @@ export class ExteriorScene implements GameScene {
     this.greenery?.update(dt, px, pz);
     this.shrubs?.update(dt, px, pz);
     this.grass?.update(px, pz);
+    this.clumps?.update(dt, px, pz);
     this.lodTimer += dt;
     if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }
     this.locTimer += dt;

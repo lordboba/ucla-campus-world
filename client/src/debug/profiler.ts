@@ -40,7 +40,7 @@ const SHADOW_KEY = '\u0000shadow';
 
 const LABELS: Record<string, string> = {
   ground: 'Terrain + ground', terrain: 'Terrain chunks', 'terrain apron': 'Terrain apron (beyond the map)',
-  grass: 'Grass + ground cover', 'carpet lawn': 'Lawn carpet', 'carpet planting': 'Mulch / soil / ivy carpet',
+  grass: 'Grass + ground cover', 'carpet lawn': 'Lawn carpet', 'carpet planting': 'Mulch / soil / ivy carpet', 'lawn-clumps': 'Lawn clumps (3D)',
   greenery: 'Trees', shrubs: 'Shrubs', trees: 'Trees (placeholder)',
   buildings: 'Buildings (OSM blocks)', 'chunk walls': 'Walls', 'chunk roofs': 'Roofs',
   landmark: 'Landmark models', 'landmark-foundations': 'Landmark foundations',
