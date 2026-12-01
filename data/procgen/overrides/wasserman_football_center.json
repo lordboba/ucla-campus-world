@@ -2,19 +2,12 @@
  "style": "modern_stucco",
  "style_args": {
   "mat": "stucco",
-  "floor_h": 4.2,
-  "window": "punched",
-  "win_w": 1.6,
-  "win_frac": 0.6,
-  "sill": true
+  "floor_h": 4.5,
+  "window": "tall",
+  "win_w": 1.5,
+  "bay": 7.0,
+  "sill": false,
+  "parapet_mat": "stucco"
  },
- "walls": {
-  "S": {
-   "mat": "stucco",
-   "window": "punched",
-   "win_w": 1.6
-  }
- },
- "notes": "sv_S photo (facing S): white/pale stucco block with a punched glazed window and a louvred panel near the roof; the current model is red brick, so the form switches to modern_stucco. Only the S wall has a photo of the building; E, N and W walls (sv_N, sv_W show stadium lights, fences and other walls) are left at the style_args default. Storey count not clear from the photo, left at default.",
- "_source": "swarm (haiku)"
+ "notes": "sv_S is the only photo that shows this building: the top of a crisp white panel/stucco block with a sharp plain parapet, a single tall blue-green window next to a louvred panel, and large blank white wall between. Modelled as white stucco with sparse tall windows on a wide 7 m bay, no sills. The louvred panels cannot be expressed. sv_W and sv_N show Spaulding Field, light towers and a construction site (scissor lift, earth piles): the Street View imagery predates the building or looks past it, so they were not used to change this building. The two Mapillary photos (road underpass) do not show the facade. Height kept from lidar (the photo only shows the roof edge)."
 }

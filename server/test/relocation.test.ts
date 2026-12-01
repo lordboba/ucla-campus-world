@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import type { S2C } from '../../shared/types.ts';
 import { Hub } from '../src/hub.ts';
-import { RELOCATION } from '../src/relocation.ts';
+import { RELOCATION, atBuilding, setEnterableBuildingRule } from '../src/relocation.ts';
 import { anchorsOfZone, loadWorldAnchors, worldAnchorsFrom } from '../src/worldAnchors.ts';
 
 const RIDE = RELOCATION.rideInterior;
@@ -127,9 +127,18 @@ test('published world: real stops and entrances are found (ucla, rosebowl, jrs)'
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'public', 'world');
   const w = loadWorldAnchors([dir]);
   assert.ok(w.stops('ucla')!.length > 50);
-  assert.deepEqual(w.stops('jrs'), [[62.7, 106.1]]);
-  assert.ok(w.stops('rosebowl')!.some((s) => s[0] === 0 && s[1] === 171.3));
   const powell = w.building('ucla', 'way/422876626')!;
+  const powellDoor = powell.entrances[0]!;
+  // the zone file's own shuttle stop plus the return points outside the gates (shared/returnPoints.ts)
+  assert.deepEqual(w.stops('jrs'), [[62.7, 106.1], [-10, 82]]);
+  assert.ok(w.stops('rosebowl')!.some((s) => s[0] === 0 && s[1] === 171.3));
+  assert.ok(w.stops('rosebowl')!.some((s) => s[0] === -122.2 && s[1] === -2.9));
+  // the hook for the "important buildings only" rule: a building that cannot be entered grants no door move
+  setEnterableBuildingRule((_zone, id) => id !== 'way/422876626');
+  assert.equal(atBuilding(w, 'ucla', 'way/422876626', powellDoor[0], powellDoor[1], 45), false);
+  setEnterableBuildingRule(() => true);
+  assert.equal(atBuilding(w, 'ucla', 'way/422876626', powellDoor[0], powellDoor[1], 45), true);
+
   assert.ok(powell.entrances.length > 0 && powell.bbox[0] < powell.bbox[1]);
   assert.equal(w.building('ucla', 'tunnels'), null);
 });

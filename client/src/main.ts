@@ -8,6 +8,7 @@ import { createContext, registerFeatures } from './app/index.ts';
 import type { AppContext } from './app/context.ts';
 import { Game } from './core/game.ts';
 import { Campus, isEnterable } from './data/campus.ts';
+import { loadImportance, onImportanceChanged } from './data/importance.ts';
 import { registerGameplay, type Gameplay } from './game/index.ts';
 import { registerInteriors, type InteriorSystem } from './interior/index.ts';
 import { registerRoseBowl } from './rosebowl/index.ts';
@@ -18,7 +19,7 @@ const query = new URLSearchParams(location.search);
 const num = (k: string): number | undefined => (query.get(k) ? Number(query.get(k)) : undefined);
 
 const game = new Game(canvas);
-// every building gets a door; the rosebowl zone gets the modelled bowl instead of the OSM extrusion
+// only IMPORTANT buildings get a door (data/campus.ts isEnterable = shared/importance.ts); the rosebowl zone gets the modelled bowl instead of the OSM extrusion
 const roseBowl = registerRoseBowl(game, { autoReplace: false, exterior: { isEnterable } });
 game.createExterior = (zone, opts) => roseBowl.createExterior(zone, opts); // opts: terrain + what the graphics settings allow, from Game
 const travel = registerBusTravel(game, { rideSeconds: num('ride') });
@@ -33,7 +34,12 @@ const ready = game.ready.then(async () => {
   // the campus index always describes zone 'ucla' (classrooms live there), whatever zone we start in
   const ucla = game.zoneData('ucla');
   if (!ucla) return;
-  campus = new Campus(ucla, await loadClassrooms());
+  const classroomFile = await loadClassrooms();
+  // THE ENTERABLE RULE (shared/importance.ts): only important buildings get a door + interior. The exteriors built so
+  // far have no doors yet (the rule's data was not in); every install / extension re-filters their doors.
+  onImportanceChanged(() => { for (const id of game.loadedZones()) game.exterior(id)?.refreshDoors(); campus?.invalidateDirectory(); });
+  await loadImportance(ucla, classroomFile);
+  campus = new Campus(ucla, classroomFile);
   interiors = registerInteriors(game, campus);
   // map teleport from indoors: step out of the building first (false = not in a building that can be left this way)
   game.leaveInterior = () => interiors?.exitBuilding() ?? false;
@@ -99,6 +105,40 @@ const api = {
     const url = r.domElement.toDataURL('image/png');
     if (trees) { trees.lodScale = lodScale; trees.minLod = minLod; trees.update(1, game.state.pos[0], game.state.pos[2]); }
     scene.scene.fog = fog;
+    r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
+    return url;
+  },
+  /**
+   * Render the scene from a photo's camera (for side-by-side checks against real photos): position
+   * (x, z) in the game frame, `height` m above the ground there, heading in degrees clockwise from
+   * north, pitch in degrees up, horizontal field of view in degrees. Labels and the player's avatar
+   * are hidden for the shot. Returns a PNG data URL; the live camera is not touched.
+   */
+  view: (x: number, z: number, height: number, headingDeg: number, pitchDeg: number, hfovDeg: number, w = 1024, h = 768): string => {
+    const scene = game.scenes.current;
+    if (!scene) return '';
+    const y = (scene.groundAt?.(x, z) ?? 0) + height;
+    const vfov = 2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(hfovDeg) / 2) * (h / w));
+    const cam = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(vfov), w / h, 0.3, game.camera.far);
+    const hd = THREE.MathUtils.degToRad(headingDeg), pt = THREE.MathUtils.degToRad(pitchDeg);
+    cam.position.set(x, y, z);
+    cam.lookAt(x + Math.sin(hd) * Math.cos(pt), y + Math.sin(pt), z - Math.cos(hd) * Math.cos(pt));
+    const r = game.renderer, prev = new THREE.Vector2();
+    r.getSize(prev);
+    const ratio = r.getPixelRatio();
+    r.setPixelRatio(1); r.setSize(w, h, false);
+    const labels = scene.scene.getObjectByName('labels'), avatar = game.player.avatar.group;
+    const lv = labels?.visible, av = avatar.visible;
+    if (labels) labels.visible = false;
+    avatar.visible = false;
+    // trees' detail and the grass carpets follow the player: centre them on this camera for the shot
+    const ext = game.exterior(), [px, , pz] = game.state.pos;
+    ext?.greenery?.update(1, x, z); ext?.grass?.update(x, z);
+    r.render(scene.scene, cam);
+    const url = r.domElement.toDataURL('image/png');
+    ext?.greenery?.update(1, px, pz); ext?.grass?.update(px, pz);
+    if (labels) labels.visible = lv!;
+    avatar.visible = av;
     r.setPixelRatio(ratio); r.setSize(prev.x, prev.y, false);
     return url;
   },

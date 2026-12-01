@@ -7,14 +7,12 @@
   "win_w": 1.2,
   "win_frac": 0.7
  },
- "floors": 4,
  "walls": {
   "N": {
-   "mat": "stone",
-   "window": "none",
-   "floors": 4
+   "mat": "stucco",
+   "parapet_mat": "stucco",
+   "window": "none"
   }
  },
- "notes": "Parking structure. sv_N and sv_N_2 (both looking at the N wall, ~11-14 m) show a tan perforated lattice screen (square grid panels) over the deck, with a corrugated tan soffit and exposed steel above. Round 2: the N wall is a solid stone-coloured blank wall (window none) because the screen has no glass openings; the lattice pattern and corrugated soffit are not expressible in the form. Mapillary photo 311967903612296 shows a different brick/glass building, so it was not used for this wall. No photos of E, S or W walls: left at default except floors. Floors set to 4 from the ~11-14 m eave heights.",
- "_source": "swarm (haiku)"
+ "notes": "Parking structure. sv_N and sv_N_2 (both looking at the N wall) show a pale tan / cream perforated concrete lattice screen (square grid openings, cream piers) and a fine-ribbed corrugated tan metal screen on exposed steel framing. Round 3 of the fix pass: N wall changed from 'stone' (read olive-brown and blotchy in the game) to pale 'stucco', no windows, since the screen has no glass. Removed the global floors=4: it forced 4 storeys onto the 27-33 m lidar parts too (8 m storeys); floor_h 3.2 is used instead. Not expressible: the lattice screen with see-through openings, the corrugated metal cladding, the exposed steel frame and the ribbed white canopy beam on the roof. Mapillary 311967903612296 shows a different building (a red-brick arched entrance and a glass office block), and the game wall in that sheet is a neighbouring banded-brick building, so nothing was changed for it. No photos of the E, S or W walls: left at default."
 }

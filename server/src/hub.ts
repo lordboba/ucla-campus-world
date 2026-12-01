@@ -286,7 +286,10 @@ export class Hub {
           // ... and relocates the player only as a bus ride, through a door, within reach, or as an explicit teleport
           if (this.world) {
             const v = judgeSpaceChange(player, msg, conn.reloc, this.world, now, !!msg.tp, () => conn.teleports.allow(now));
-            if (!v.ok) return; // ignored; a legitimate client's next reports are judged again
+            if (!v.ok) { // ignored; a legitimate client's next reports are judged again
+              if (process.env.RELOCATION_DEBUG) console.log(`[relocation] ${player.name}: ${v.reason} (${player.zone}/${player.interior ?? 'outdoors'} ${player.p[0]},${player.p[2]} -> ${msg.zone}/${msg.interior ?? 'outdoors'} ${msg.p[0]},${msg.p[2]})`);
+              return;
+            }
             applyVerdict(conn.reloc, msg, v);
             if (v.teleport) conn.lastTeleportAt = now;
           }

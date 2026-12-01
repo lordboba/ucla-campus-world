@@ -1,48 +1,37 @@
 {
  "style": "modern_stucco",
  "style_args": {
-  "mat": "stucco",
+  "mat": "stone",
+  "parapet_mat": "stone",
   "floor_h": 4.0,
   "window": "punched",
-  "win_w": 1.6,
-  "sill": true
+  "win_w": 1.4,
+  "sill": false
  },
- "floors": 1,
- "walls": {
-  "W": {
-   "window": "ribbon",
-   "ground": "glazed",
-   "bay": 4.5
-  }
+ "parts": {
+  "p1": {"roof": "gable"},
+  "p2": {"roof": "gable"},
+  "p3": {"roof": "gable"}
  },
  "kit": [
   {
    "type": "storefront",
    "wall": "W",
    "u0": 0.1,
-   "u1": 0.85,
-   "height": 3.6
-  },
-  {
-   "type": "entrance_tower",
-   "wall": "W",
-   "u": 0.45,
-   "width": 1.8,
-   "depth": 1.0,
-   "height": 7.2,
-   "cap": false
+   "u1": 0.8,
+   "height": 2.8
   },
   {
    "type": "canopy",
    "wall": "W",
-   "u0": 0.05,
-   "u1": 0.4,
+   "u0": 0.0,
+   "u1": 0.25,
    "depth": 3.0,
-   "height": 3.4,
+   "height": 2.8,
    "z0": 0,
-   "w0": 0
+   "w0": 0,
+   "curved": false
   }
  ],
- "notes": "LuValle Commons: sv_W photo shows a single-storey tan stucco building with gabled/hip red-free roofs, a glazed caf\u00e9 front with mullions, and a tall stucco tower on the W face (entrance_tower used for it, as the nearest kit piece) plus a green-roofed canopy over the entrance. sv_S shows only trees, sky, and a partial tan building edge with a green metal roof, so the S walls are left at default and the green roof colour is not modelled. Walls other than W have no photo and stay at default.",
- "_source": "swarm (haiku)"
+ "notes": "LuValle Commons. sv_W: a single-storey ochre/mustard-walled pavilion with steep gable ends facing the terrace, a glazed cafe front with green mullions across the lower part of the gable wall, a tall solid concrete chimney-pylon in front of it, and a green-roofed trellis canopy at the left. sv_S: the same ochre walls with green-grey standing-seam metal gable roofs. Fix pass: wall material 'stone' (the darker tan texture, nearer the ochre than the pale cream stucco); hip roofs on p1-p3 changed to gable as both photos show gable ends; the old 'ground: glazed' + ribbon on W (with floors=1 it turned the whole W wall into black glass) removed, leaving a 2.8 m storefront strip on the lower wall; the glass entrance_tower removed, because the real pylon is solid concrete and a glass box misrepresents it; canopy lowered and made flat. Not expressible: roof colour (pitched roofs are always red tile; real is green-grey metal), ochre wall colour, the solid concrete pylon, green mullions. Only W and S have photos; other walls default."
 }

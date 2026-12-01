@@ -5,16 +5,10 @@
   "floor_h": 3.2,
   "window": "punched",
   "win_w": 1.2,
-  "win_frac": 0.6,
-  "sill": false
+  "win_frac": 0.5,
+  "bay": 3.2,
+  "sill": true
  },
- "walls": {
-  "SE": {
-   "floors": 3,
-   "window": "punched",
-   "win_w": 1.2
-  }
- },
- "notes": "Only photo: sv_SE.jpg (Street View facing SE). It shows a cream/beige stucco residential block, about 3 storeys, with punched rectangular windows, small railed balconies and a terracotta tile roof edge. Chose modern_stucco with punched windows and 3 storeys on the SE wall only. No photos of the other walls, so they keep the generator defaults. Tile roofs are not expressible in the form.",
- "_source": "swarm (haiku)"
+ "notes": "Only photo: sv_SE.jpg (Street View facing SE). It shows a cream/beige stucco residential block with small punched rectangular windows (often in pairs, with light trim and sills), small railed balconies and a terracotta tile roof edge; about 3 storeys are visible over the planting, the rest hidden by palms. Fix round: removed the old SE 'floors: 3' entry, which stretched 3 storeys over the 16 m lidar wall and gave tall dark slot windows; now ~3.2 m storeys everywhere (5 on the 16 m walls, as the lidar height says), smaller windows at a tighter 3.2 m bay with sills. No photos of the other walls. Tile roofs come from the lidar hip parts; the flat lidar parts (p4, p12, p14, p15, p17 at ~17 m) stay flat because the photo does not show which wall/roof they are.",
+ "_source": "swarm (haiku) + fix round"
 }

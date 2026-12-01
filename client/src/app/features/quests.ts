@@ -26,6 +26,7 @@ import {
   currentObjective, generateSwingTrial, getQuestDef, getReward, QUEST_DEFS, questDataFromFiles, resolveLandmarks, roofHeightAt, solveKick,
   STAMP_CATEGORY_REWARD, STAMP_MILESTONES,
 } from '../../../../shared/quests.ts';
+import { importanceCtx } from '../../data/importance.ts';
 import type {
   ActivityId, CosmeticSlot, LandmarkRef, QuestData, QuestEvent, QuestId, QuestInstance, QuestObjective, QuestPlace,
   QuestPlan, QuestTarget, S2CQuest, SeatSection, StampCategory,
@@ -186,7 +187,9 @@ export async function register(ctx: AppContext): Promise<void> {
       if (l.classroomId !== undefined) ref.classroomId = l.classroomId;
       landmarks.push(ref);
     }
-    return questDataFromFiles({ ...base, ...(stadium ? { seatSections: stadium.sections, goalPosts: GOAL_POSTS } : {}), landmarks });
+    const qd = questDataFromFiles({ ...base, ...(stadium ? { seatSections: stadium.sections, goalPosts: GOAL_POSTS } : {}), landmarks });
+    qd.importance = importanceCtx(); // THE ENTERABLE RULE as installed (data/importance.ts): same doors, same building stamps
+    return qd;
   };
   let data = buildData();
 
@@ -564,7 +567,8 @@ export async function register(ctx: AppContext): Promise<void> {
 
   game.addSystem((dt) => {
     const t = clock(), now = performance.now();
-    const ext = s.started && !s.interior && exteriorActive();
+    const ext = s.started && !s.interior && exteriorActive()
+      && (ctx.services.get('benchmark') as { running?: boolean } | undefined)?.running !== true; // the benchmark fly-through is not the player visiting places
     manager.update(ext ? { zone: s.zone, x: s.pos[0], z: s.pos[2], agl: s.pos[1] - terrainAt(s.zone, s.pos[0], s.pos[2]) } : null);
 
     // ---- where the player is -> quest events (cheap comparisons; the manager ignores them in free roam)

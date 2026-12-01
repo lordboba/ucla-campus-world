@@ -4,6 +4,8 @@
   "mat": "concrete",
   "floor_h": 4.0,
   "window": "ribbon",
+  "win_frac": 0.4,
+  "tower_mat": "concrete",
   "base": {
    "mat": "stone",
    "h": 1.2
@@ -16,6 +18,14 @@
    "parapet_mat": "stone"
   }
  },
- "notes": "sv_SE shows a curved mesh/glass enclosure with a tan-green cap band and light poles; sv_SW shows a low building with a green metal roof edge and a tan band, partly hedged. No clear brick or tile roof is visible in either photo, so the brick/tile default is replaced with concrete and a stone base. Only the SE wall has a photo; all other walls left at the generator default.",
- "_source": "swarm (haiku)"
+ "parts": {
+  "p1": {
+   "pitch": 0.2
+  },
+  "p3": {
+   "pitch": 0.2
+  },
+  "p0": null
+ },
+ "notes": "sv_SE: the stadium edge is a see-through chain-link/glass mesh enclosure on a low tan concrete wall, with a tan-green cap band and floodlight poles; SE wall kept as glass with a stone cap (closest see-through surface). sv_SW: a low building whose walls are hidden behind an ivy hedge, a tan fascia band with a row of dark windows, and a dark low-pitched (green metal) roof with deep eaves. Fix pass: hip roofs on p1/p3 flattened to a low pitch (0.2 rad), short ribbon windows, tower part in concrete instead of the generator's brick-tower default. The cream two-storey red-tile block in the game sv_SW frame is not this building's wall facing the camera. Not expressible: the roof colour (hip roofs are always red tile; real is dark green metal), the chain-link fence mesh, the ivy hedge and the floodlight poles. Only SE and SW have photos; other walls left at default. p0 (2.1 m eave, ~5000 m2, spanning the whole site) is the playing field and concourse drawn as one solid flat block; dropped so the field is open (coordinator finding; a softball field is open ground and the photos show only a low wall and see-through fence at the perimeter, not a solid deck). The low perimeter wall + chain-link fence around the field is not expressible."
 }
