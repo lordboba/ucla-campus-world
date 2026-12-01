@@ -11,14 +11,12 @@
 // item is the model's RoomInteractable ('plaque' | 'imp' | 'teletype' | 'stamp'). The feature file
 // (app/features/boelter3420.ts) listens on the bus and shows the cards / awards the stamp.
 
-import * as THREE from 'three';
+import type * as THREE from 'three';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
-import type { SceneBounds } from '../core/sceneManager.ts';
-import { RoomCollider } from '../interior/floorBuild.ts';
 import { buildBoelter3420, ROOM_3420, type Boelter3420Room, type RoomInteractable } from '../landmarks/boelter3420.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
-import type { RoomLayout } from './layout.ts';
-import { roomSceneId, type PhotoPanel, type RoomInfo, type WalkInRoom } from './roomScene.ts';
+import type { RoomInfo } from './roomScene.ts';
+import { LandmarkRoomScene } from './landmarkRoomScene.ts';
 
 export const LANDMARK_ROOM_KIND = 'landmark-room';
 export interface LandmarkRoomData { roomKey: string; item: RoomInteractable; }
@@ -30,43 +28,14 @@ export interface LandmarkRoomOptions {
   stampCollected?: boolean;
 }
 
-export class Boelter3420Scene implements WalkInRoom {
-  readonly id: string;
-  readonly scene = new THREE.Scene();
-  readonly collider = new RoomCollider();
-  readonly bounds: SceneBounds;
-  readonly panels: PhotoPanel[] = [];
-  readonly loadedPhotos = 0;
-  readonly spawn: { x: number; z: number; yaw: number };
-  readonly layout: RoomLayout;
-  readonly room: Boelter3420Room;
+export class Boelter3420Scene extends LandmarkRoomScene<Boelter3420Room> {
   private time = 0;
-  private disposed = false;
 
-  constructor(readonly info: RoomInfo, private interactions: InteractionSystem, opts: LandmarkRoomOptions) {
-    this.id = roomSceneId(info.key);
-    this.scene.name = this.id;
-    this.scene.background = new THREE.Color('#15120e');
-    const D = ROOM_3420.depth, W = ROOM_3420.width, H = ROOM_3420.height;
+  constructor(info: RoomInfo, interactions: InteractionSystem, opts: LandmarkRoomOptions) {
     const room = buildBoelter3420({ quality: opts.quality, plaqueText: opts.plaqueText });
-    room.group.position.set(0, 0, D);
-    room.group.updateMatrixWorld(true);
+    super(info, interactions, room, ROOM_3420, 'Leave room 3420');
     room.setStampCollected(!!opts.stampCollected);
-    this.room = room;
-    this.scene.add(room.group);
-    // walls + furniture; the model leaves the 1 m door gap open, so close it (leaving is the 'room:exit' interactable)
-    for (const c of room.colliders) this.collider.add(c.ring.map(([x, z]) => [x, z + D] as [number, number]), undefined, c.bottom - 0.05, c.top, this.collider.polys.length);
-    this.collider.addRect(-ROOM_3420.doorWidth / 2 - 0.1, ROOM_3420.doorWidth / 2 + 0.1, D, D + 0.3, -1, H + 1);
-    this.collider.ceilY = H;
-    this.bounds = { minX: -W / 2, maxX: W / 2, minZ: 0, maxZ: D };
-    this.spawn = { x: 0, z: D - 1.1, yaw: 0 };
-    this.layout = {
-      kind: 'landmark', width: W, depth: D, height: H, capacity: 0, capacityKnown: false, seats: [], desks: [], boxes: [], solids: [],
-      tiers: null, teaching: false, boardWidth: 0, spawn: { x: 0, z: D - 1.1 }, style: 0,
-    };
   }
-
-  groundAt(): number { return 0; }
 
   /** Interactables in scene coordinates (tests walk to them). */
   spots(): Array<{ id: string; kind: RoomInteractable['kind']; x: number; z: number; radius: number; prompt: string }> {
@@ -77,9 +46,8 @@ export class Boelter3420Scene implements WalkInRoom {
     }));
   }
 
-  enter(): void {
-    const D = ROOM_3420.depth;
-    this.interactions.add({ id: `${this.id}:exit`, kind: 'room:exit', owner: this.id, x: 0, z: D - 0.5, radius: 1.0, prompt: 'Leave room 3420', data: { key: this.info.key } });
+  override enter(): void {
+    super.enter();
     const items = this.room.interactables, spots = this.spots();
     items.forEach((item, i) => {
       const s = spots[i];
@@ -89,21 +57,12 @@ export class Boelter3420Scene implements WalkInRoom {
     });
   }
 
-  exit(): void { this.interactions.removeByOwner(this.id); }
-
-  update(dt: number, camera: THREE.PerspectiveCamera): void {
+  override update(dt: number, camera: THREE.PerspectiveCamera): void {
     if (this.disposed) return;
     this.time += Number.isFinite(dt) && dt > 0 ? Math.min(dt, 0.25) : 0;
     this.room.update(dt, this.time);
-    this.room.ceiling.visible = camera.position.y < ROOM_3420.height - 0.02;
+    super.update(dt, camera);
   }
 
   setStampCollected(done: boolean): void { this.room.setStampCollected(done); }
-
-  dispose(): void {
-    if (this.disposed) return;
-    this.disposed = true;
-    this.interactions.removeByOwner(this.id);
-    this.room.dispose();
-  }
 }

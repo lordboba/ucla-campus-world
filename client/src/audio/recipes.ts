@@ -383,6 +383,13 @@ const ONE_SHOTS = {
   },
 
   // ---- world one-shots
+  'world.handclap': {
+    bus: 'sfx', refDistance: 3, maxDistance: 32, vary: { pitch: 1.2, gain: 0.12 },
+    layers: [
+      { src: 'white', g: 0.62, env: E(0.002, 0.045), filter: { type: 'bandpass', f: 1600, q: 0.8 } },
+      { src: 'pink', at: 0.009, g: 0.43, env: E(0.001, 0.09), filter: { type: 'bandpass', f: 1050, q: 0.9 } },
+    ],
+  },
   'world.thunder': {
     bus: 'ambience', priority: 2, vary: { pitch: 3, gain: 0.25 }, reverb: { space: 'tunnel', send: 0.4 },
     layers: [

@@ -83,10 +83,11 @@ export class BubbleModel {
   all(): readonly Bubble[] { return this.list; }
 
   /** Add a line said by `owner`. Returns null when nothing is left after sanitising. */
-  add(owner: string, text: string, nowMs: number, kind: BubbleKind = 'quick'): Bubble | null {
+  add(owner: string, text: string, nowMs: number, kind: BubbleKind = 'quick', lifeMs?: number): Bubble | null {
     const clean = sanitizeSocialText(text, SOCIAL_LIMITS.bubbleMaxLen);
     if (!clean) return null;
-    const b: Bubble = { id: this.nextId++, owner, kind, text: clean, lines: wrapBubbleText(clean), bornMs: nowMs, dieMs: nowMs + bubbleLifetimeMs(clean) };
+    if (kind === 'emote') this.list = this.list.filter(b => b.owner !== owner || b.kind !== 'emote');
+    const b: Bubble = { id: this.nextId++, owner, kind, text: clean, lines: wrapBubbleText(clean), bornMs: nowMs, dieMs: nowMs + (lifeMs ?? bubbleLifetimeMs(clean)) };
     this.list.push(b);
     // per-owner cap: the oldest of that speaker fades out now
     let n = 0;

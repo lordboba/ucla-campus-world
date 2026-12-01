@@ -14,12 +14,13 @@
 import type { Building, Fact } from '../../../../shared/types.ts';
 import { Boelter3420Scene, LANDMARK_ROOM_KIND, type LandmarkRoomData } from '../../classroom/landmarkRoom.ts';
 import { nearestEntrance } from '../../game/waypoints.ts';
+import { ARPANET_DOOR, BOELTER_HALL_ID } from '../../interior/boelterRooms.ts';
 import { BOELTER_3420_FACT } from '../../landmarks/boelter3420.ts';
 import type { AppContext } from '../context.ts';
 import { asCardFacts, discoverQuietly, infoCard, landmarkList, stampIfPossible, verifiedFacts } from './interiorsPlus.ts';
 
 export const BOELTER_3420 = {
-  key: 'BOELTER-3420', buildingId: 'relation/6287582', floor: 3, room: '3420', placeId: 'place/boelter-3420', landmarkId: 'boelter-3420',
+  key: ARPANET_DOOR.key, buildingId: BOELTER_HALL_ID, floor: ARPANET_DOOR.floor, room: ARPANET_DOOR.label, placeId: 'place/boelter-3420', landmarkId: 'boelter-3420',
   title: 'Boelter 3420 — Birthplace of the Internet',
   factIds: ['boelter-3420-first-internet-message', 'boelter-3420-kleinrock-heritage-site'],
 } as const;
@@ -42,7 +43,7 @@ export async function register(ctx: AppContext): Promise<void> {
   let active: Boelter3420Scene | null = null;
 
   interiors.addSpecialRoom(building.id, {
-    key: BOELTER_3420.key, floor: BOELTER_3420.floor, label: BOELTER_3420.room, sub: 'Birthplace of the Internet',
+    ...ARPANET_DOOR,
     title: 'Boelter Hall 3420 — Birthplace of the Internet', subtitle: 'Floor 3 · landmark room · the 1969 ARPANET lab',
     notes: [ROOM_NOTE], // room info (P): no fact list there
     create: (info) => {

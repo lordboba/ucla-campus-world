@@ -101,11 +101,27 @@ choice is saved. First start picks a preset from the device. URL overrides: `?q=
 | P | Photo and info viewer (inside a classroom) |
 | R | Join / leave Class Rush |
 | J | Quest board (all quests are optional; also "Quest Board" in the Esc menu and the notice boards in the world) |
+| 8 | Perform the UCLA Eight Clap. On touchscreens, tap **8-Clap**. |
+| T (hold) | Open the emote wheel. The Eight Clap is also available here. |
 | Tab (hold) | Scoreboard |
 | Esc | Menu (controls help, settings: mouse sensitivity, draw distance, graphics quality); always frees the mouse |
 | ` (Backquote) | Microprofiler: what each group of the scene (grass, trees, terrain, landmarks, shadow pass ...) costs to draw, split into CPU and GPU. 1-9 open a group, 0 back, Shift+` pause; `?prof` opens it on load |
 
-Touch devices get an on-screen stick, look-by-drag and Run / Jump / Map / Use buttons.
+Touch devices get an on-screen stick, look-by-drag and Run / Jump / Map / Use / 8-Clap buttons.
+
+**Lead an Eight Clap.** Look for fans in blue and gold by the Bruin Bear, on Bruin Walk in Bruin Plaza,
+at the John Wooden statue, outside Pauley Pavilion and Drake Stadium, and behind home plate at Jackie
+Robinson Stadium. Press **8** nearby and they'll perform the cheer with you. On campus, socializing
+students can wave and answer “Go Bruins!” At the Rose Bowl, try sections 6 or 18 or either midfield
+sideline to put the count and letter calls on the stadium video board.
+
+**Visit the SCI Lab.** Press **M** and search for **SCI**, **RoMeLa**, or **3815**. Follow the waypoint to
+Boelter Hall, go inside, and press **F** to select floor 3. Use **E** at the door to suite 3815.
+Look for the red Sawyer arm and the potted peppers at the SCI bench.
+Press **8** at the small robot on the wood display island to do the Eight Clap together. **E** also works there.
+Inside the room, **P** opens a panel with links to the lab photographs and research paper.
+The suite is a playable interpretation of the architect's photographs. The bench illustrates SCI's ObstaDiff
+experiment. Its in-game position is estimated. See the [visual reference notes](data/interiors/refs/sci-romela.md).
 
 **Bus and Rose Bowl.** Stand at any campus bus stop; a bus pulls up periodically. Press E to board (or to
 call the bus and board when it arrives). After a short ride you arrive at the Rose Bowl; the stop next to

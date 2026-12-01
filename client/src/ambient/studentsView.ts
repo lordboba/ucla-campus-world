@@ -51,7 +51,7 @@ export function buildFigureGeometry(detail: 0 | 1 = 1): THREE.BufferGeometry {
   for (const s of [-1, 1]) {
     const part = s < 0 ? P_ARM_L : P_ARM_R;
     add(a, box(0.11, 0.3, 0.12), T(s * 0.27, 1.27, 0), 0xffffff, M_SHIRT, part);
-    add(a, box(0.09, 0.28, 0.1), T(s * 0.27, 0.99, 0), 0xffffff, M_SKIN, part);
+    add(a, box(0.09, 0.28, 0.1), T(s * 0.27, 0.99, 0), 0xffffff, M_SKIN, part, 1);
   }
   // backpack (on the back = +z), hidden per instance
   add(a, box(0.3, 0.38, 0.15), T(0, 1.2, 0.195), 0x3a3f4a, M_PACK, P_BODY);
@@ -75,6 +75,10 @@ attribute vec2 aLook;   // scale, flags (1 backpack + 2 umbrella)
 attribute vec3 aShirt; attribute vec3 aPants; attribute vec3 aSkin;
 attribute float aMat; attribute vec2 aRig;
 uniform float uAmbTime;
+#ifdef CHEER_FANS
+uniform vec3 uLeftArm;
+uniform vec3 uRightArm;
+#endif
 vec2 ambRot(vec2 v, float a) { float c = cos(a), s = sin(a); return vec2(v.x * c - v.y * s, v.x * s + v.y * c); }
 void ambFigure(inout vec3 p, inout vec3 n) {
   float phase = aAnim.x, walk = aAnim.y, sit = aAnim.z;
@@ -90,6 +94,19 @@ void ambFigure(inout vec3 p, inout vec3 n) {
     if (aRig.y > 0.5) { vec2 q = ambRot(vec2(p.y - 0.46, p.z), knee); p.y = q.x + 0.46; p.z = q.y; n.yz = ambRot(n.yz, knee); }
     vec2 q2 = ambRot(vec2(p.y - 0.86, p.z), swing); p.y = q2.x + 0.86; p.z = q2.y; n.yz = ambRot(n.yz, swing);
   } else if (part > 2.5) {
+    #ifdef CHEER_FANS
+    bool left = part < 3.5;
+    vec3 angles = left ? uLeftArm : uRightArm;
+    vec3 shoulder = vec3(left ? -0.27 : 0.27, 1.42, 0.0);
+    if (aRig.y > 0.5) {
+      p.yz = ambRot(p.yz - vec2(1.13, 0.0), angles.z) + vec2(1.13, 0.0);
+      n.yz = ambRot(n.yz, angles.z);
+    }
+    p -= shoulder;
+    p.xy = ambRot(p.xy, angles.y); n.xy = ambRot(n.xy, angles.y);
+    p.yz = ambRot(p.yz, angles.x); n.yz = ambRot(n.yz, angles.x);
+    p += shoulder;
+    #else
     float sgn = part < 3.5 ? 1.0 : -1.0;
     float right = part > 3.5 ? 1.0 : 0.0;
     float swing = -sin(phase) * 0.5 * walk * sgn + sit * 0.4;
@@ -98,6 +115,7 @@ void ambFigure(inout vec3 p, inout vec3 n) {
     vec2 q = ambRot(vec2(p.y - 1.4, p.z), swing); p.y = q.x + 1.4; p.z = q.y; n.yz = ambRot(n.yz, swing);
     float lift = wv * right * (2.55 + sin(uAmbTime * 11.0) * 0.35);
     vec2 r = ambRot(vec2(p.x - 0.27, p.y - 1.4), lift); p.x = r.x + 0.27; p.y = r.y + 1.4; n.xy = ambRot(n.xy, lift);
+    #endif
   }
   p.y += abs(cos(phase)) * 0.035 * walk - sit * 0.4;
   p *= aLook.x;
@@ -119,10 +137,15 @@ vec3 ambFigureColor(vec3 base) {
  * Standard material (rough, non-metallic: scene lights, the HDR sky light and fog apply) with the figure rig patched into
  * the vertex stage. Not Lambert: the lit exterior lights shaded faces through scene.environment, which Lambert ignores.
  */
-export function makeFigureMaterial(time: { value: number }): THREE.MeshStandardMaterial {
+export function makeFigureMaterial(time: { value: number }, cheerArms?: { left: THREE.Vector3; right: THREE.Vector3 }): THREE.MeshStandardMaterial {
   const m = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+  if (cheerArms) m.defines.CHEER_FANS = 1;
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uAmbTime = time;
+    if (cheerArms) {
+      sh.uniforms.uLeftArm = { value: cheerArms.left };
+      sh.uniforms.uRightArm = { value: cheerArms.right };
+    }
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', '#include <common>\n' + FIGURE_PARS)
       .replace('#include <color_vertex>', '#include <color_vertex>\n vColor = ambFigureColor(color);')
@@ -149,7 +172,7 @@ function palette(list: readonly number[]): Float32Array {
 }
 const SHIRTS = palette(SHIRT_COLORS), PANTS = palette(PANTS_COLORS), SKINS = palette(SKIN_TONES);
 
-function instanced(base: THREE.BufferGeometry, capacity: number): { geo: THREE.InstancedBufferGeometry; pos: THREE.InstancedBufferAttribute;
+export function instancedFigures(base: THREE.BufferGeometry, capacity: number): { geo: THREE.InstancedBufferGeometry; pos: THREE.InstancedBufferAttribute;
   anim: THREE.InstancedBufferAttribute; look: THREE.InstancedBufferAttribute; shirt: THREE.InstancedBufferAttribute; pants: THREE.InstancedBufferAttribute; skin: THREE.InstancedBufferAttribute } {
   const geo = new THREE.InstancedBufferGeometry();
   for (const k of Object.keys(base.attributes)) geo.setAttribute(k, base.attributes[k]);
@@ -166,7 +189,7 @@ export class StudentsView {
   /** Instances drawn last frame. */
   drawn = 0;
   private readonly base: THREE.BufferGeometry;
-  private readonly inst: ReturnType<typeof instanced>;
+  private readonly inst: ReturnType<typeof instancedFigures>;
   private readonly mat: THREE.MeshStandardMaterial;
   private readonly shadowGeo: THREE.InstancedBufferGeometry;
   private readonly shadowMat: THREE.ShaderMaterial;
@@ -174,7 +197,7 @@ export class StudentsView {
 
   constructor(capacity: number, time: { value: number }, detail: 0 | 1 = 1) {
     this.base = buildFigureGeometry(detail);
-    this.inst = instanced(this.base, Math.max(1, capacity));
+    this.inst = instancedFigures(this.base, Math.max(1, capacity));
     this.mat = makeFigureMaterial(time);
     this.mesh = new THREE.Mesh(this.inst.geo, this.mat);
     this.mesh.frustumCulled = false; this.mesh.name = 'ambient-students';
@@ -235,7 +258,7 @@ export interface RoomCrowd { object: THREE.Object3D; count: number; dispose(): v
  */
 export function buildRoomCrowd(seats: readonly SeatDescriptor[], count: number, time: { value: number }, seed = 1): RoomCrowd {
   const n = Math.max(0, Math.min(count, seats.length));
-  const base = buildFigureGeometry(1), I = instanced(base, Math.max(1, n)), mat = makeFigureMaterial(time);
+  const base = buildFigureGeometry(1), I = instancedFigures(base, Math.max(1, n)), mat = makeFigureMaterial(time);
   // deterministic choice: order the seats by a hash and take the first n
   const order = seats.map((_, i) => i).sort((a, b) => hash01(seed * 7919 + a) - hash01(seed * 7919 + b)).slice(0, n);
   order.forEach((si, k) => {

@@ -34,6 +34,7 @@ import {
   type Appearance, type EmoteId, type FriendMarker, type NamedPlace, type QuickChatId, type Seat, type WorldLookup,
 } from '../../social/index.ts';
 import { SocialPanel } from '../../social/socialPanel.ts';
+import { audioService } from './audio.ts';
 import { SOCIAL_PRESETS_ENABLED, placeRef } from '../../../../shared/social.ts';
 import type { AppContext } from '../context.ts';
 import { landmarkList } from './interiorsPlus.ts';
@@ -47,6 +48,7 @@ export interface SocialService {
   /** Open the character look editor (also used by the quests Wardrobe). */
   openLook(): void;
   openPanel(): void;
+  eightClap(): boolean;
   /** The local player's look (reward hats included). */
   look(): Appearance;
   /** Seats of the space the player is in right now. */
@@ -75,6 +77,8 @@ export function register(ctx: AppContext): void {
     zone: () => s.zone, interior: spaceId, position: () => s.pos,
     colorOf: (id) => s.players.get(id)?.color,
     notify: (text) => toast(text),
+    playClaps: (p, delays) => audioService(ctx)?.kit().engine.playBeatsAt('world.handclap', p.x, p.y + 1.3, p.z, delays) ?? null,
+    onEightClap: (startMs) => game.bus.emit('social:eight-clap', { startMs }),
   });
   game.bus.on('net:social', ({ msg }) => {
     if (!SOCIAL_PRESETS_ENABLED && (msg.t === 'social:emote' || msg.t === 'social:ping')) return;
@@ -242,7 +246,10 @@ export function register(ctx: AppContext): void {
     const p = standUpPosition(seat), scene = game.scenes.current;
     game.player.teleport(p[0], p[2], scene?.collider, p[1]);
   };
+  const cancelTravelingClap = (): void => { if (social.emote.id === 'eight-clap') social.cancelEmote(); };
+  game.bus.on('player:teleport', cancelTravelingClap);
   game.bus.on('scene:changed', () => {
+    cancelTravelingClap();
     if (seated) { seatAbandoned = true; social.stand(); }
     refreshSeats();
   });
@@ -460,6 +467,16 @@ export function register(ctx: AppContext): void {
 
   // Esc menu: a "You & friends" section on the Game page
   const menu = ctx.gameplay.menu;
+  const directEightClap = (): boolean => {
+    if (!s.started || !game.input.enabled || panel.isOpen || emoteWheel.isOpen || chatWheel.isOpen) return false;
+    return playEmote('eight-clap');
+  };
+  if (SOCIAL_PRESETS_ENABLED && game.ui.touch) {
+    const button = h('button', { type: 'button', id: 'touch-eight-clap', class: 'touch-eight-clap',
+      'aria-label': 'Perform the UCLA Eight Clap', 'aria-keyshortcuts': '8', onclick: directEightClap }, '8-Clap');
+    button.addEventListener('keydown', e => { if (e.code === 'Space') e.stopPropagation(); });  // native button activation, without jumping
+    game.ui.touch.el.append(button);
+  }
   const page = menu.el.querySelector<HTMLElement>('.gp-menu-page');
   if (page) {
     const mbtn = (id: string, label: string, fn: () => void): HTMLButtonElement => h('button', { type: 'button', id, class: 'gp-btn', onclick: () => { menu.setOpen(false); fn(); } }, label);
@@ -473,7 +490,9 @@ export function register(ctx: AppContext): void {
 
   window.addEventListener('keydown', (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target) || !s.started) return;
-    if (e.code === 'KeyP') {
+    if (e.code === 'Digit8') {
+      if (!e.defaultPrevented && !e.shiftKey && !e.isComposing && (e.target as HTMLElement | null)?.tagName !== 'SELECT' && directEightClap()) e.preventDefault();
+    } else if (e.code === 'KeyP') {
       if (photo.active) { photo.exit(); e.preventDefault(); }
       else if (!s.room && game.input.enabled) { enterPhoto(); e.preventDefault(); }   // in a classroom P is the photo viewer
     } else if (e.code === 'KeyX' && game.input.enabled) pingAhead();
@@ -542,7 +561,8 @@ export function register(ctx: AppContext): void {
   refreshSeats();
 
   // ------------------------------------------------------------------ service
-  const service: SocialService = { system: social, photo, favourites, openLook, openPanel: () => panel.setOpen(true), look: () => ({ ...look }), seats: () => seats };
+  const service: SocialService = { system: social, photo, favourites, openLook, openPanel: () => panel.setOpen(true),
+    eightClap: directEightClap, look: () => ({ ...look }), seats: () => seats };
   ctx.services.set('social', service);
 
   // ------------------------------------------------------------------ test helpers (window.__game.social)

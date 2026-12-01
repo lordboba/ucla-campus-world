@@ -62,8 +62,16 @@ export class PhotoViewer {
       if (c.sourceUrl) side.append(el('h3', '', 'SOURCE'), el('div', '', c.sourceUrl));
     }
     for (const n of info.notes) side.append(el('div', 'int-note', n));
-    side.append(el('div', 'int-note', 'Room data and photos © UC Regents (registrar.ucla.edu, dts.ucla.edu). The 3D room is a procedural approximation scaled to the capacity.'));
-    const panel = el('div', 'int-panel', close, el('h2', '', info.title), el('div', 'int-sub', info.subtitle), el('div', 'int-photo', stage, side));
+    if (info.sources?.length) side.append(el('h3', '', 'PHOTOGRAPHS & REFERENCES'));
+    for (const source of info.sources ?? []) {
+      if (!source.url.startsWith('https://')) continue;
+      const link = el('a', 'int-card-src', source.title);
+      link.href = source.url; link.target = '_blank'; link.rel = 'noopener noreferrer';
+      side.append(el('div', '', link));
+    }
+    if (layout.kind !== 'landmark') side.append(el('div', 'int-note', 'Room data and photos © UC Regents (registrar.ucla.edu, dts.ucla.edu). The 3D room is a procedural approximation scaled to the capacity.'));
+    const showPhotoStage = info.photos.length > 0 || !info.sources?.length;
+    const panel = el('div', 'int-panel', close, el('h2', '', info.title), el('div', 'int-sub', info.subtitle), el('div', 'int-photo', showPhotoStage && stage, side));
     this.el.replaceChildren(panel);
     this.el.classList.remove('hidden');
     if (!this.open) { this.open = true; this.onToggle(true); }

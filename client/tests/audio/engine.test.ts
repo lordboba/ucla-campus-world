@@ -24,6 +24,25 @@ const sourcesSince = (ctx: FakeContext, from: number): FakeNode[] => ctx.nodes.s
 
 afterEach(() => { vi.restoreAllMocks(); });
 
+it('schedules clap contacts on the audio clock in one cancellable positional voice', () => {
+  const { engine, ctx } = setup();
+  engine.unlock();
+  const before = ctx.nodes.length;
+  const stop = engine.playBeatsAt('world.handclap', 0, 1.3, 0, [0.25, 0.53, 0.81])!;
+  const layers = sourcesSince(ctx, before);
+  expect(engine.activeVoices).toBe(1);
+  expect(layers).toHaveLength(6);
+  expect(layers[0].started).toBeCloseTo(0.25 + SCHEDULE_LEAD);
+  expect(layers[2].started! - layers[0].started!).toBeCloseTo(0.28);
+  expect(layers[4].started! - layers[0].started!).toBeCloseTo(0.56);
+  stop();
+  expect(layers.every(l => l.stopped === ctx.currentTime)).toBe(true);
+  expect(engine.activeVoices).toBe(0);
+  engine.play('ui.tick');
+  stop();
+  expect(engine.activeVoices).toBe(1);
+});
+
 describe('AudioEngine without WebAudio (node, old browsers)', () => {
   it('every engine call is a silent no-op and the whole kit runs without WebAudio', () => {
     const e = new AudioEngine({ storage: null });

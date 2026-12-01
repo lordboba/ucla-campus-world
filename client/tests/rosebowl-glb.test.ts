@@ -3,7 +3,7 @@
 // rosebowl/collision.ts) walked with the game's CollisionGrid and climb rule, the levelled / sunk ground
 // (rosebowl/glb.ts seatStadiumModel) under the model's apron and plaza, and the arrival points on it.
 // Every position comes from the manifest (frame, tunnels, gates, walls, decks, apron): no constants of the model here.
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { TerrainFile, Zone } from '../../shared/types.ts';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import { PLAYER_RADIUS } from '../src/player/playerConst.ts';
@@ -11,6 +11,8 @@ import { canClimb } from '../src/player/climbRule.ts';
 import { LEGACY_WALL_TOPS, legacyWallBoxes, withRoseBowlCollision } from '../src/rosebowl/collision.ts';
 import { APRON_SKIRT, MODEL_REPLACED_OUTLINES, SINK_UNDER, apronOf, seatStadiumModel, type SeatedStadiumModel } from '../src/rosebowl/glb.ts';
 import { StadiumModel, prepareStadiumZone } from '../src/rosebowl/model.ts';
+import { roseBowlCheerSpot, stadiumCheer, StadiumCheerBoard } from '../src/rosebowl/eightClap.ts';
+import { EIGHT_CLAP_BEATS } from '../src/social/eightClap.ts';
 import { flattenStadiumPad } from '../src/rosebowl/pad.ts';
 import { flatTerrain, terrainFromFile, type TerrainData } from '../src/terrain/load.ts';
 import { CollisionGrid } from '../src/world/collision.ts';
@@ -478,6 +480,48 @@ describe('collision walk (CollisionGrid + climb rule, no browser)', () => {
     // and back out onto the pitch
     const out = trace(fixed, at(len - 0.6), c);
     expect(dist(out.end, c)).toBeLessThan(0.5);
+  });
+});
+
+describe('Eight Clap at the stadium', () => {
+  it('offers the cheer at real seat rows and sidelines, clear of the field goal tee and bus', () => {
+    const m = seated.model;
+    for (const n of [6, 18]) {
+      const [x, z] = m.point(0.3, StadiumModel.centrePhi((n - 1) * 8 + 2));
+      const surfaceY = ground(x, z, Infinity);
+      expect(m.describe(x, z, surfaceY - seated.fieldY)).toMatch(new RegExp(`^Section ${n} · Row`));
+      expect(roseBowlCheerSpot(x, z, m)?.label).toBe(`Section ${n}`);
+    }
+    expect(roseBowlCheerSpot(...m.toWorld(0, 26), m)?.label).toBe('East sideline');
+    expect(roseBowlCheerSpot(...m.toWorld(0, -26), m)?.label).toBe('West sideline');
+    expect(roseBowlCheerSpot(...m.toWorld(33, 0), m)).toBeNull();
+    expect(roseBowlCheerSpot(...SHUTTLE, m)).toBeNull();
+  });
+  it('counts claps, holds each letter over answering claps, and clears the board on cancellation', () => {
+    const g = { fillText: vi.fn(), fillRect: vi.fn() };
+    vi.stubGlobal('document', { createElement: () => ({ getContext: () => g }) });
+    try {
+      const m = seated.model;
+      const east = roseBowlCheerSpot(...m.toWorld(0, 26), m)!;
+      const west = roseBowlCheerSpot(...m.toWorld(0, -26), m)!;
+      const earliest = stadiumCheer(m, { nearbyEightClapTime: p => p === east ? 0.5 : p === west ? 1 : null });
+      expect(earliest?.spot).toBe(west);
+      const board = new StadiumCheerBoard({ model: m, baseY: seated.fieldY, groundY: seated.groundY, landmark: lm });
+      expect(board.screen.position.y).toBeCloseTo(seated.groundY + 22.75);
+      const atBeat = (i: number) => board.update({ spot: west, elapsed: EIGHT_CLAP_BEATS[i].ms / 1000 });
+      expect(atBeat(0)).toBe(true);
+      expect(atBeat(0)).toBe(false);
+      expect(g.fillText.mock.calls.at(-1)?.[0]).toBe('1');
+      atBeat(7); expect(g.fillText.mock.calls.at(-1)?.[0]).toBe('8');
+      atBeat(10); expect(g.fillText.mock.calls.at(-1)?.[0]).toBe('U');
+      expect(atBeat(EIGHT_CLAP_BEATS.length - 3)).toBe(true);
+      expect(g.fillText.mock.calls.at(-1)?.[0]).toBe('FIGHT!');
+      expect(atBeat(EIGHT_CLAP_BEATS.length - 2)).toBe(false);
+      expect(board.screen.visible).toBe(true);
+      board.update(null);
+      expect(board.screen.visible).toBe(false);
+      board.dispose();
+    } finally { vi.unstubAllGlobals(); }
   });
 });
 

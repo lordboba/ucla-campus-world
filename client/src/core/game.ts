@@ -106,7 +106,7 @@ export class Game implements UiHost {
     this.scenes = new SceneManager(this.bus);
     this.input = new Input(canvas);
     this.interactions = new InteractionSystem(this.bus);
-    this.player = new PlayerController(this.camera, this.input, this.state);
+    this.player = new PlayerController(this.camera, this.input, this.state, () => this.bus.emit('player:teleport', {}));
     this.net = new NetClient(this.bus, this.state);
     this.remotes = new RemotePlayers(this.bus, this.state);
     this.ui = new Ui(this, this.input, canvas);

@@ -263,7 +263,7 @@ export class Profiler {
     if (!this.open) return;
     if (e.code === 'Digit0' || e.code === 'Backspace') { e.preventDefault(); this.back(); return; }
     const d = /^Digit([1-9])$/.exec(e.code);
-    if (d) { const row = this.shown[Number(d[1]) - 1]; if (row?.drill) { e.preventDefault(); this.enter(row.key); } }
+    if (d) { e.preventDefault(); const row = this.shown[Number(d[1]) - 1]; if (row?.drill) this.enter(row.key); }
   }
 
   private enter(key: string): void { this.path.push(key); this.reset(); }

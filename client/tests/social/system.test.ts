@@ -12,6 +12,8 @@ import { wheelItemOffset, wheelPick, clampWheelCentre } from '../../src/social/w
 type Client = {
   sys: SocialSystem; local: THREE.Group | null; remotes: Map<string, THREE.Group>; sent: C2SSocial[]; got: S2CSocial[]; toasts: string[];
   pos: [number, number, number]; interior: string | null;
+  clapTracks: { delays: readonly number[]; stopped: boolean }[];
+  clapStarts: number[];
 };
 const idle = { anim: 'idle', speed: 0, wantsToMove: false };
 const rigFinite = (g: THREE.Object3D): boolean => {
@@ -27,7 +29,7 @@ function world() {
   const clients = new Map<string, Client>();
   const deliver = (c: Client, m: S2CSocial) => { c.got.push(m); c.sys.handleServer(m); };
   const add = (id: string) => {
-    const c: Client = { sys: null as unknown as SocialSystem, local: createTestAvatarGroup(), remotes: new Map(), sent: [], got: [], toasts: [], pos: [0, 0, 0], interior: null };
+    const c: Client = { sys: null as unknown as SocialSystem, local: createTestAvatarGroup(), remotes: new Map(), sent: [], got: [], toasts: [], pos: [0, 0, 0], interior: null, clapTracks: [], clapStarts: [] };
     const host: SocialHost = {
       send: (m) => {
         c.sent.push(m);
@@ -39,6 +41,12 @@ function world() {
       },
       serverNow: () => now, localId: () => id, localAvatar: () => c.local, remoteAvatar: (rid) => c.remotes.get(rid) ?? null,
       zone: () => 'ucla', interior: () => c.interior, position: () => c.pos, notify: (t) => c.toasts.push(t), colorOf: () => '#ff0000',
+      playClaps: (_, delays) => {
+        const track = { delays, stopped: false };
+        c.clapTracks.push(track);
+        return () => { track.stopped = true; };
+      },
+      onEightClap: (startMs) => c.clapStarts.push(startMs),
     };
     c.sys = new SocialSystem(host);
     for (const [oid, o] of clients) { o.remotes.set(id, createTestAvatarGroup()); c.remotes.set(oid, createTestAvatarGroup()); }
@@ -83,6 +91,37 @@ describe('SocialSystem end to end (clients + server reducer)', () => {
     w.step(600);
     expect(a.sys.emote.active).toBe(false);
     expect(b.sys.remoteEmote('a')).toBeNull();
+  });
+  it('schedules the whole Eight Clap and joins a visible player mid-cheer at the current beat', () => {
+    const w = world(), a = w.add('a'), b = w.add('b');
+    b.remotes.get('a')!.visible = false;
+    expect(a.sys.playEmote('eight-clap')).toBe(true);
+    expect(a.sys.playEmote('eight-clap')).toBe(false);
+    expect(a.clapStarts).toEqual([w.now()]);
+    expect(b.clapStarts).toEqual([]);
+    w.step(EIGHT_CLAP.first * 1000);
+    w.step(10);
+    expect(a.clapTracks).toHaveLength(1);
+    expect(a.clapTracks[0].delays).toHaveLength(20);
+    expect(a.clapTracks[0].delays[0]).toBe(0);
+    expect(b.clapTracks).toHaveLength(0);
+    b.remotes.get('a')!.visible = true;
+    // The listener enters at the U call and joins in time for its three claps.
+    w.step(Math.round((EIGHT_CLAP.cheerFrom - EIGHT_CLAP.first) * 1000) - 10);
+    for (const c of [a, b]) expect(c.sys.bubbles.all().at(-1)).toMatchObject({ owner: 'a', text: 'U' });
+    expect(b.clapTracks[0].delays).toHaveLength(12);
+    expect(b.clapTracks[0].delays[0]).toBeCloseTo(0.56);
+    for (let i = 0; i < 28; i++) w.step(280);
+    expect(a.clapTracks).toHaveLength(1);
+    expect(b.clapTracks).toHaveLength(1);
+    expect(b.sys.bubbles.all().at(-1)?.text).toBe('Fight!');
+    a.sys.playEmote('eight-clap');
+    w.step(20);
+    expect(a.clapTracks[1].delays).toHaveLength(20);
+    w.step(240, true);
+    w.step(1500);
+    expect(a.clapTracks[1].stopped).toBe(true);
+    expect(b.clapTracks[1].stopped).toBe(true);
   });
   it('playEmote refuses what the server would drop; taking a seat during the ground-sit loop cancels it for everyone', () => {
     const w = world(), a = w.add('a');
@@ -163,6 +202,30 @@ describe('SocialSystem end to end (clients + server reducer)', () => {
     w.step(1500);
     expect(remoteA.legL.root.rotation.x).toBeLessThan(0.05);
     expect(remoteA.body.position.z).toBeCloseTo(0, 6);
+  });
+  it('shows the earliest cheer in reach to each visitor, including a spectator entering mid-cheer', () => {
+    const w = world(), a = w.add('a'), b = w.add('b'), spectator = w.add('spectator');
+    const elapsed = (client: Client) => client.sys.nearbyEightClapTime({ x: 0, z: 0, radius: 1.7 });
+    spectator.remotes.get('a')!.visible = spectator.remotes.get('b')!.visible = false;
+    a.sys.playEmote('eight-clap');
+    w.step(500);
+    b.sys.playEmote('eight-clap');
+    w.step(200);
+    expect(elapsed(spectator)).toBeNull();
+    spectator.remotes.get('a')!.visible = spectator.remotes.get('b')!.visible = true;
+    expect([a, b, spectator].map(elapsed)).toEqual([0.7, 0.7, 0.7]);
+    // A fan group in the plaza below the performers hears neither a local nor a visible remote cheer.
+    const streetBelow = { x: 0, y: -5, z: 0, radius: 9 };
+    expect([a, b, spectator].map(c => c.sys.nearbyEightClapTime(streetBelow))).toEqual([null, null, null]);
+
+    a.pos[0] = 2;
+    b.remotes.get('a')!.position.x = 2;
+    spectator.remotes.get('a')!.position.x = 2;
+    expect([a, b, spectator].map(elapsed)).toEqual([0.2, 0.2, 0.2]);
+    spectator.remotes.get('b')!.visible = false;
+    expect(elapsed(spectator)).toBeNull();
+    b.sys.cancelEmote();
+    expect([a, b].map(elapsed)).toEqual([null, null]);
   });
   it('quick-chats become bubbles for everyone and world markers in the same space', () => {
     const w = world(), a = w.add('a'), b = w.add('b');

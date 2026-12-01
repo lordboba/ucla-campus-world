@@ -169,6 +169,19 @@ export async function register(ctx: AppContext): Promise<void> {
   }
   let lastEmote: string | null = null;
   let enabledForTest = true;
+  function cheerPartner(): Npc | undefined {
+    if (!enabledForTest || !built || s.zone !== ZONE || game.scenes.current !== game.exterior(ZONE)) return;
+    const [x, y, z] = s.pos;
+    return built.crowd.live.find(n => n.fade > 0.6 && n.area !== 'library' && n.area !== 'medicine'
+      && (n.activity === 'hangout' || n.activity === 'tabling' || n.activity === 'play' || n.activity === 'stroll')
+      && Math.abs(n.y - y) < 2.5 && (n.x - x) ** 2 + (n.z - z) ** 2 < 6 ** 2);
+  }
+  game.bus.on('social:eight-clap', () => {
+    const n = cheerPartner();
+    if (!n) return;
+    n.wave = 2; n.glance = 1;
+    if (chatter.enabled) bubbles?.say(n.key, 'Go Bruins!', nowS());
+  });
 
   // ---- per frame
   let censusAcc = 1, clockAcc = 1, focusAcc = 0, retry = 0;
@@ -202,7 +215,7 @@ export async function register(ctx: AppContext): Promise<void> {
 
     // wave back to the local player's emote (any emote that starts)
     const em = socialService(ctx)?.system.emote.id ?? null;
-    if (em && em !== lastEmote) b.crowd.waveBack(px, pz);
+    if (em && em !== 'eight-clap' && em !== lastEmote) b.crowd.waveBack(px, pz);
     lastEmote = em;
 
     // chatter
@@ -249,7 +262,7 @@ export async function register(ctx: AppContext): Promise<void> {
       drawCalls: built.view.drawCalls, hour: Math.round(clock.hour * 100) / 100, weekday: clock.weekday, phase: clock.phase, clockOverride: !!clockTest,
       chatter: chatter.enabled, bubbles: bubbles?.count ?? 0, activities: acts, roles, streams: c.streams.length, slots: c.slots.length, anchors: built.places.anchors.length };
   };
-  ctx.services.set('campusLife', { stats, crowd: () => built?.crowd ?? null });
+  ctx.services.set('campusLife', { stats, crowd: () => built?.crowd ?? null, hasCheerPartner: () => !!cheerPartner() });
   ctx.testApi.life = {
     stats,
     /** Live NPCs: position, drawn y vs ground, inside a footprint?, facing vs movement. */
