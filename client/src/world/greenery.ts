@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { mulberry32 } from '../core/math.ts';
 import type { CollisionGrid } from './collision.ts';
-import { coveredGroundAt } from './covered.ts';
+import { coveredGroundAt, modelFloorAt } from './covered.ts';
 import { gltfLoader } from './landmarks.ts';
 import type { Terrain } from './terrain.ts';
 
@@ -74,6 +74,8 @@ export class Greenery {
     const file = (await res.json()) as TreeFile;
     // (plants the lidar saw on a lid do not stand on the street below it: world/covered.ts)
     file.trees = file.trees.filter((t) => !coveredGroundAt(zone, t[0], t[1]));
+    // (bed shrubs the lidar classes put where a landmark model now has its own floor; the trees stay)
+    if (opts.kind === 'shrubs') file.trees = file.trees.filter((t) => !modelFloorAt(zone, t[0], t[1]));
     const density = opts.density ?? 1;
     if (density < 1) file.trees = file.trees.filter((_t, i) => (Math.imul(i + 1, 0x9e3779b1) >>> 0) / 4294967296 < density);
     const manifest = (await (await fetch('models/greenery/manifest.json', { cache: 'no-cache' })).json()) as Manifest;

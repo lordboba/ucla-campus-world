@@ -12,7 +12,7 @@
 
 import * as THREE from 'three';
 import type { XZ } from '../../../shared/types.ts';
-import { COVERED_GLSL, coveredUniforms } from './covered.ts';
+import { COVERED_GLSL, MODEL_FLOOR_GLSL, coveredUniforms, modelFloorUniforms } from './covered.ts';
 import { terrainShade } from './ground.ts';
 import { groundTint } from './sky.ts';
 import type { Terrain } from './terrain.ts';
@@ -228,7 +228,7 @@ const SITES_GLSL = /* glsl */ `
 /** The pattern colour is the display colour; the ground's tint and slope light turn it into radiance. */
 function sitesMaterial(zone: string): THREE.ShaderMaterial {
   return new THREE.ShaderMaterial({
-    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTint: { value: groundTint() } }, coveredUniforms(zone)]),
+    uniforms: THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTint: { value: groundTint() } }, coveredUniforms(zone), modelFloorUniforms(zone)]),
     vertexShader: /* glsl */ `
       attribute vec2 aLoc; attribute vec4 aInfo;
       varying vec2 vLoc; varying vec4 vInfo; varying vec3 vShade; varying vec2 vXZ;
@@ -246,12 +246,13 @@ function sitesMaterial(zone: string): THREE.ShaderMaterial {
       varying vec3 vShade; varying vec2 vXZ;
       #include <common>
       ${COVERED_GLSL}
+      ${MODEL_FLOOR_GLSL}
       #include <fog_pars_fragment>
       #include <logdepthbuf_pars_fragment>
       ${SITES_GLSL}
       void main() {
         #include <logdepthbuf_fragment>
-        if ( coveredGround( vXZ ) ) discard;                              // paint that belongs on a lid above this ground (world/covered.ts)
+        if ( coveredGround( vXZ ) || modelFloor( vXZ ) ) discard;         // paint that belongs on a lid above this ground, or that a landmark model's own floor replaces (world/covered.ts)
         float kind = floor( vInfo.x + 0.5 );
         if ( kind == 8.0 && fract( vLoc.x / 1.2 ) > 0.5 ) discard;      // zebra gaps show the road
         vec3 c = site();
