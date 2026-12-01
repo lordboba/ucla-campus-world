@@ -34,6 +34,7 @@ import { classroomLayout, genericLayout, type RoomLayout } from '../classroom/la
 import { PhotoViewer } from '../classroom/photoViewer.ts';
 import { RoomScene, type RoomInfo, type WalkInRoom } from '../classroom/roomScene.ts';
 import type { GameBus, Guide, InteractEvent, Waypoint } from '../core/events.ts';
+import { doorApproach } from '../world/doorSill.ts';
 import type { GameScene, SceneManager } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
@@ -45,7 +46,7 @@ import { portalSpot, type FloorBuildInfo, type PortalDoor } from './floorBuild.t
 import { FloorPicker } from './floorPicker.ts';
 import { InteriorScene, type InteriorSpotData } from './interiorScene.ts';
 import { CORRIDOR_W, exitForEntrance, findDoor, floorLabel, floorOf, generateInterior, type DoorSlot, type ExitDoor, type InteriorPlan, type SpecialRoom } from './plan.ts';
-import { SIGNATURE_HUD_NOTE, SignatureSupport, type SignatureHelpers } from './signature/system.ts';
+import { SignatureSupport, type SignatureHelpers } from './signature/system.ts';
 import { approximateSpace, type SignatureScene } from './signature/scene.ts';
 
 /** What the system needs from the game (core/game.ts Game satisfies it structurally). */
@@ -166,7 +167,9 @@ export class InteriorSystem {
   /** Alternative interiors, asked in order (first claim wins). Signature buildings are never offered to them. */
   readonly providers: InteriorProvider[] = [];
   /** Ground height outdoors at (x, z); the app sets it to the terrain (flat world: 0). */
-  exteriorGround: (x: number, z: number) => number = () => 0;
+  exteriorGround: (x: number, z: number, fromY?: number) => number = () => 0;
+  /** Door approach spots (world/doorSill.ts, ~50 ms each): computed on first exit through a door, then reused. */
+  private approaches = new Map<string, { x: number; z: number; y: number } | null>();
   private alt: AltInterior | null = null;
   private specials = new Map<string, SpecialRoomSpec[]>();
   private specialByKey = new Map<string, { buildingId: string; spec: SpecialRoomSpec }>();
@@ -559,10 +562,22 @@ export class InteriorSystem {
           host.player.teleport(returnPos.x, returnPos.z, ext.collider, y);
         } else {
           const spot = exitSpot(b, idx, ext.collider, ext.groundAt ? (x, z) => ext.groundAt!(x, z, Infinity) : undefined);
+          // Where somebody walking up to this door stands: the highest surface at the stand-off point can be a stair
+          // flight or a model's plinth passing over the doorstep (Boelter Hall door 0 put the player 3.4 m up).
+          const key = `${ext.id}|${b.id}|${idx}`;
+          let ap = this.approaches.get(key);
+          if (ap === undefined) {
+            ap = null;
+            if (ext.groundAt && b.entrances[idx]) {
+              try { const a = doorApproach(b, idx, (x, z, fromY) => ext.groundAt!(x, z, fromY), ext.collider ?? null); if (a.connected && a.dist < 8) ap = { x: a.x, z: a.z, y: a.y }; } catch { /* keep the stand-off spot */ }
+            }
+            this.approaches.set(key, ap);
+          }
+          const px = ap?.x ?? spot.x, pz = ap?.z ?? spot.z;
           // flat world: 0; with terrain the controller's ground probe settles the player on the ground anyway
-          const y = this.exteriorGround(spot.x, spot.z);
+          const y = ap ? ap.y : this.exteriorGround(px, pz);
           host.player.groundY = y;
-          host.player.teleport(spot.x, spot.z, ext.collider, y);
+          host.player.teleport(px, pz, ext.collider, y);
           host.player.face(Math.atan2(-spot.nx, -spot.nz));
         }
       }
@@ -746,7 +761,9 @@ export class InteriorSystem {
     const where = this.room ? (this.room.door.kind !== 'generic' ? `Room ${this.room.door.label}` : this.room.door.label)
       : this.signature.isScene(scene) && scene.space?.hud ? scene.space.name + (approximateSpace(scene.space) && !/approx/i.test(scene.space.name) ? ' (approx.)' : '') : '';
     // the HUD's location line is the only place that can say what kind of interior this is
-    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, where, !this.room && this.signature.isScene(scene) ? SIGNATURE_HUD_NOTE : ''].filter(Boolean).join(' · ');
+    // the HUD line stays short (building · floor · space): that a signature interior is a hand-authored approximation is
+    // said by the entry toast (signature/system.ts onEnter) and the lobby plaque note (SIGNATURE_NOTE, app/features/facts.ts)
+    s.indoorLabel = [scene.plan.title, scene.floorPlan.label, where].filter(Boolean).join(' · ');
     this.syncChip();
   }
 

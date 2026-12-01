@@ -124,7 +124,7 @@ export class IntroExperience {
         const ph = this.director.phase;
         if (ph !== 'step' && ph !== 'celebrate') return;                 // the card has its own keys (1-3, Esc)
         const t = e.target as HTMLElement | null;
-        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;   // typing in chat
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;   // typing in a text field
         e.preventDefault(); this.skip();
       };
       window.addEventListener('keydown', onSkipKey);

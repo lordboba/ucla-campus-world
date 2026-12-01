@@ -327,7 +327,12 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     check('tag: "IT" badge on the tagger for both players', await waitFor(async () => (await qs(itPage)).cosmetics.me?.badge === 'IT' && (await qs(runPage)).cosmetics.remotes[it0]?.badge === 'IT', 6000), [(await qs(itPage)).cosmetics.me, (await qs(runPage)).cosmetics.remotes]);
     await sleep(3400); // "count to three" freeze
     const rp = (await gs(runPage)).position;
-    await itPage.evaluate(([x, z]) => { window.__game.teleport(x + 1.4, z + 0.6); window.__game.look(0.4, 0.2, 6); }, [rp.x, rp.z]);
+    // The tagger runs for it the moment the tag lands - decided INSIDE its page: two players left side by side tag
+    // each other back after 3 s, and at software-WebGL speed the round trip through this script takes longer than that.
+    await itPage.evaluate(([x, z, it]) => {
+      const g = window.__game; g.teleport(x + 1.4, z + 0.6); g.look(0.4, 0.2, 6);
+      const t = setInterval(() => { const tag = g.quests.state().lobby.tag; if (!tag || tag.itId !== it) { clearInterval(t); if (tag) g.teleport(x + 70, z + 40); } }, 50);
+    }, [rp.x, rp.z, it0]);
     check('tag: touching the runner tags them (claim validated by the server)', await waitFor(async () => (await qs(a)).lobby.tag?.itId !== it0 && (await qs(b)).lobby.tag?.itId !== it0, 12000), { it0, a: (await qs(a)).lobby.tag, feed: (await qs(itPage)).lobby.feed });
     // the tagger runs for it (two players left standing side by side just tag each other back every 3 s)
     await itPage.evaluate(([x, z]) => window.__game.teleport(x + 70, z + 40), [rp.x, rp.z]);

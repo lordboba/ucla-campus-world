@@ -1,6 +1,6 @@
 // Quick-chat phrases and world ping markers (pure model): phrase formatting, nearest landmark, client-side rate
 // limiting and marker lifetimes. pingMarkers.ts renders the beacons.
-import { SOCIAL_LIMITS, TokenBucket, quickChatTakesArg, sanitizeSocialText, type C2SSocial, type QuickChatId, type S2CSocial, type Vec3Tuple } from '../../../shared/social.ts';
+import { SOCIAL_LIMITS, TokenBucket, isPlaceRef, quickChatTakesArg, sanitizeSocialText, type C2SSocial, type QuickChatId, type S2CSocial, type Vec3Tuple } from '../../../shared/social.ts';
 import type { ZoneId } from '../../../shared/types.ts';
 
 export interface QuickChatDef { id: QuickChatId; label: string; glyph: string; /** Places a world marker at the sender. */ marker: boolean }
@@ -14,9 +14,12 @@ export const QUICK_CHATS: readonly QuickChatDef[] = [
   { id: 'go-bruins', label: 'Go Bruins!', glyph: 'Go B', marker: false },
 ];
 
-/** The line shown in bubbles / chat for a quick-chat. `arg` is a place name for race-you / meet-at. */
-export function formatQuickChat(id: QuickChatId, arg?: string): string {
-  const place = quickChatTakesArg(id) ? sanitizeSocialText(arg ?? '', SOCIAL_LIMITS.argMaxLen) : '';
+/**
+ * The line shown in bubbles for a quick-chat. `placeName` is the place of race-you / meet-at as THIS client resolved
+ * it from the frame's place reference (PingModel.resolvePlace) — never text taken from the wire.
+ */
+export function formatQuickChat(id: QuickChatId, placeName?: string | null): string {
+  const place = quickChatTakesArg(id) ? sanitizeSocialText(placeName ?? '', SOCIAL_LIMITS.argMaxLen) : '';
   switch (id) {
     case 'over-here': return 'Over here!';
     case 'follow-me': return 'Follow me';
@@ -28,7 +31,7 @@ export function formatQuickChat(id: QuickChatId, arg?: string): string {
   }
 }
 
-export interface NamedPlace { name: string; zone: ZoneId; x: number; z: number; landmark?: boolean }
+export interface NamedPlace { name: string; zone: ZoneId; x: number; z: number; landmark?: boolean; /** Place reference sent on the wire (shared/social.ts placeRef). */ ref?: string }
 /**
  * Nearest named place for "Meet at <nearest landmark>": landmarks within `landmarkBias` times the distance of the
  * nearest ordinary place win (a famous spot 80 m away beats an anonymous cafe 60 m away).
@@ -68,20 +71,26 @@ export class PingModel {
   private bucket = new TokenBucket(SOCIAL_LIMITS.pingBurst, SOCIAL_LIMITS.pingRefillMs);
   private nextId = 1;
   static readonly MAX_MARKERS = 8;
+  /**
+   * Name of the place a reference ('l:…' / 'b:…' / 'p:…') points at in `zone`, from this client's own world data;
+   * null when unknown (the phrase is then shown without a place). Set by the integrator.
+   */
+  resolvePlace: (ref: string, zone: ZoneId) => string | null = () => null;
+  /** The place name of a ping frame as this client knows it (null: no reference / unknown place). */
+  placeNameOf(msg: { arg?: string; zone: ZoneId }): string | null { return isPlaceRef(msg.arg) ? this.resolvePlace(msg.arg, msg.zone) : null; }
 
   /** ms until the next ping may be sent (0 = now). */
   cooldownMs(nowMs: number): number { return this.bucket.waitMs(nowMs); }
 
   /**
    * Build the frame for a quick-chat (null when rate limited). `pos` is the sender's position for marker phrases,
-   * `interior` the interior that position is in (null / omitted outdoors).
+   * `interior` the interior that position is in (null / omitted outdoors), `arg` a place reference (placeRef).
    */
   compose(id: QuickChatId, nowMs: number, pos?: Vec3Tuple, arg?: string, interior?: string | null): Extract<C2SSocial, { t: 'social:ping' }> | null {
     if (!this.bucket.take(nowMs)) return null;
     const def = QUICK_CHATS.find((q) => q.id === id);
     const out: Extract<C2SSocial, { t: 'social:ping' }> = { t: 'social:ping', phrase: id };
-    const a = quickChatTakesArg(id) ? sanitizeSocialText(arg ?? '', SOCIAL_LIMITS.argMaxLen) : '';
-    if (a) out.arg = a;
+    if (quickChatTakesArg(id) && isPlaceRef(arg)) out.arg = arg;   // a place reference, never text
     if (def?.marker && pos && pos.every(Number.isFinite)) {
       out.p = [pos[0], pos[1], pos[2]];
       const sp = pingSpaceId(interior); if (sp) out.space = sp;
@@ -109,7 +118,7 @@ export class PingModel {
     // one marker per sender: a new ping replaces the old one
     for (let i = this.markers.length - 1; i >= 0; i--) if (this.markers[i].from === msg.from) this.markers.splice(i, 1);
     const m: PingMarker = { id: this.nextId++, from: msg.from, name: sanitizeSocialText(msg.name, 24), zone: msg.zone, space, p: [msg.p[0], msg.p[1], msg.p[2]],
-      text: msg.phrase ? formatQuickChat(msg.phrase, msg.arg) : 'Ping', bornMs: nowMs, dieMs: nowMs + SOCIAL_LIMITS.pingLifetimeMs, color };
+      text: msg.phrase ? formatQuickChat(msg.phrase, this.placeNameOf(msg)) : 'Ping', bornMs: nowMs, dieMs: nowMs + SOCIAL_LIMITS.pingLifetimeMs, color };
     this.markers.push(m);
     while (this.markers.length > PingModel.MAX_MARKERS) this.markers.shift();
     return m;

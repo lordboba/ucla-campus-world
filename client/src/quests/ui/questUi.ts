@@ -152,7 +152,7 @@ export class QuestUi {
     const btn = h('button', {
       class: 'qs-hud-btn', type: 'button', title: 'Quest board (J)', 'aria-label': 'Quest board', 'aria-haspopup': 'dialog',
       onclick: () => { this.toggleBoard(); },
-    }, dot, 'Quests', h('kbd', { text: 'J' }));
+    }, dot, 'Quests', h('kbd', { text: '(J)' }));
     this.hudButtons.push({ btn, dot });
     this.syncHudButtons(this.manager.getState());
     return btn;
@@ -254,7 +254,11 @@ export class QuestUi {
       // J closes the board again (the focus trap keeps gameplay keys from leaving the panel, so handle it here)
       this.panel.addEventListener('keydown', (e: KeyboardEvent) => {
         const t = e.target as HTMLElement | null;
-        if ((e.key === 'j' || e.key === 'J') && this.view === 'board' && !e.ctrlKey && !e.metaKey && !e.altKey && t && t.tagName !== 'INPUT') { e.preventDefault(); this.close(); }
+        if ((e.key === 'j' || e.key === 'J') && this.view === 'board' && !e.ctrlKey && !e.metaKey && !e.altKey && t && t.tagName !== 'INPUT') {
+          // stop it here: close() removes the focus trap that would have, and a window-level J binding (the game's)
+          // would then see a closed board and open it again
+          e.preventDefault(); e.stopPropagation(); this.close();
+        }
       });
       this.releaseTrap = trapFocus(this.panel, () => { this.back(); });
     }
@@ -406,7 +410,7 @@ export class QuestUi {
       const primary = c.action === 'start' || c.action === 'rush-on' || c.action === 'open-lobby';
       foot.append(h('button', {
         class: `qs-btn${primary ? ' qs-primary' : ''}`, type: 'button', text: c.actionLabel, disabled: c.disabled, 'data-fk': `card-${c.id}`,
-        'data-autofocus': first ? '' : undefined, 'aria-label': `${c.actionLabel}: ${c.title}`,
+        'aria-label': `${c.actionLabel}: ${c.title}`,   // never focused by default: Enter on a freshly opened board must not start a quest
         onclick: () => { this.act(c.action, c.id); },
       }));
     }

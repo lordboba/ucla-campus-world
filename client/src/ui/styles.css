@@ -30,6 +30,8 @@ button { font: inherit; cursor: pointer; }
   .toasts { top: 154px; }
 }
 #ui.touch-ui .prompt { bottom: 204px; font-size: 14px; padding: 7px 12px; }
+/* phones held upright: the SWING button sits at the right at this height — the prompt keeps to the left of it */
+@media (max-width: 600px) and (min-height: 461px) { #ui.touch-ui .prompt { left: 12px; transform: none; max-width: calc(100vw - 148px); white-space: normal; } }
 
 /* ---------- start screen ---------- */
 .start { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at center, rgba(15,28,44,0.35), rgba(15,28,44,0.78)); }

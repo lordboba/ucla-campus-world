@@ -270,11 +270,14 @@ const SPEED = { trial: 26, hunt: 40, dash: 11 };
     check('multi: a teleport cancels the timed run', await waitFor(async () => (await ms(a)).active === null, 15000), await ms(a));
     check('multi: after the cancel free roam is restored', (await restored(a)).ok, (await restored(a)).st);
     // ---- point board
+    // a point board keeps each player's BEST: "Alice" may already be on it from the solo part of this run
+    const ftBefore = await b.evaluate(() => window.__game.minigames.leaderboard('free-throw')).catch(() => []);
+    const aliceBest = Array.isArray(ftBefore) ? Math.max(0, ...ftBefore.filter((e) => e.name === 'Alice').map((e) => e.score)) : 0;
     await a.evaluate(() => window.__game.minigames.start('free-throw', { skipIntro: true }));
     const rf = await playOut(a, 'ft', null, 0.8);
     await sleep(1500);
     const ftTop = await b.evaluate(() => window.__game.minigames.leaderboard('free-throw')).catch((e) => String(e));
-    check('multi: point boards (free throws): B sees A\'s score', rf.ok && Array.isArray(ftTop) && ftTop.some((e) => e.name === 'Alice' && e.score === rf.res.result.score), ftTop);
+    check('multi: point boards (free throws): B sees A\'s score', rf.ok && Array.isArray(ftTop) && ftTop.some((e) => e.name === 'Alice' && e.score === Math.max(aliceBest, rf.res.result.score)), { ok: rf.ok, aliceBest, scored: rf.res?.result?.score ?? null, state: rf.st?.state ?? null, board: ftTop });
     await a.context().close(); await b.context().close();
   }
 

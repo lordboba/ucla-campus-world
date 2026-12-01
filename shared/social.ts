@@ -43,7 +43,7 @@ export const SOCIAL_LIMITS = {
   pingRefillMs: 2_500,
   /** How long a world ping marker lives on the receiving clients. */
   pingLifetimeMs: 6_000,
-  /** Free-text argument of 'race-you' / 'meet-at' (a place name). */
+  /** Longest place REFERENCE of 'race-you' / 'meet-at' (see isPlaceRef) — and the cap on the name a client shows for it. */
   argMaxLen: 40,
   /** Horizontal coordinates accepted for a ping (generous: largest zone is +-900 m). */
   coordMax: 2_000,
@@ -161,7 +161,11 @@ export type Vec3Tuple = [number, number, number];
 export type C2SSocial =
   /** Start an emote (`ts` = sender's estimate of the server clock at the first frame) or cancel with id null. */
   | { t: 'social:emote'; id: EmoteId | null; ts: number }
-  /** Quick-chat phrase and/or world ping marker. At least one of `phrase`, `p`. `arg` only for race-you / meet-at. */
+  /**
+   * Quick-chat phrase and/or world ping marker. At least one of `phrase`, `p`. `arg` only for race-you / meet-at:
+   * a place REFERENCE (isPlaceRef), never text — every client looks the name up in its own world data, so nothing a
+   * sender types can reach another player's screen. An arg that is not a reference is dropped (the phrase is kept).
+   */
   /** `space` = the sender's interior id when `p` is in interior coordinates (omit outdoors). */
   | { t: 'social:ping'; phrase?: QuickChatId; arg?: string; p?: Vec3Tuple; space?: string }
   /** Encoded appearance (encodeAppearance). */
@@ -187,9 +191,15 @@ export function isC2SSocialType(t: unknown): boolean { return typeof t === 'stri
 const fin = (v: unknown, min: number, max: number): v is number => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 export function isEmoteId(v: unknown): v is EmoteId { return typeof v === 'string' && (EMOTE_IDS as readonly string[]).includes(v); }
 export function isQuickChatId(v: unknown): v is QuickChatId { return typeof v === 'string' && (QUICK_CHAT_IDS as readonly string[]).includes(v); }
-/** Phrases that take a free-text place name. */
+/** Phrases that name a place (sent as a place reference, see isPlaceRef). */
 export function quickChatTakesArg(id: QuickChatId): boolean { return id === 'race-you' || id === 'meet-at'; }
 const SEAT_ID = /^[A-Za-z0-9_:\/.\-#]+$/;
+const PLACE_REF = /^[lbp]:[A-Za-z0-9_:\/.\-#]+$/;
+export type PlaceRefKind = 'l' | 'b' | 'p';
+/** Wire form of a place: 'l:<landmark id>', 'b:<building id>' or 'p:<POI id>' (null when the id cannot be sent). */
+export function placeRef(kind: PlaceRefKind, id: string): string | null { const r = `${kind}:${id}`; return isPlaceRef(r) ? r : null; }
+/** True for a well-formed place reference. It says nothing about whether the place exists: receivers resolve it. */
+export function isPlaceRef(v: unknown): v is string { return typeof v === 'string' && v.length <= SOCIAL_LIMITS.argMaxLen && PLACE_REF.test(v); }
 
 /**
  * Strict decoder for client -> server social frames. Returns a clean copy (unknown fields dropped, text
@@ -207,11 +217,8 @@ export function parseC2SSocial(raw: unknown): C2SSocial | null {
     case 'social:ping': {
       const out: C2SSocial = { t: 'social:ping' };
       if (m.phrase !== undefined) { if (!isQuickChatId(m.phrase)) return null; out.phrase = m.phrase; }
-      if (m.arg !== undefined) {
-        if (typeof m.arg !== 'string' || m.arg.length > SOCIAL_LIMITS.argMaxLen * 4 || !out.phrase || !quickChatTakesArg(out.phrase)) return null;
-        const arg = sanitizeSocialText(m.arg, SOCIAL_LIMITS.argMaxLen);
-        if (arg) out.arg = arg;
-      }
+      // a place reference only; anything else (free text from a modified client) is dropped, the phrase stays
+      if (out.phrase && quickChatTakesArg(out.phrase) && isPlaceRef(m.arg)) out.arg = m.arg;
       if (m.p !== undefined && m.p !== null) {
         const p = m.p;
         if (!Array.isArray(p) || p.length !== 3 || !fin(p[0], -SOCIAL_LIMITS.coordMax, SOCIAL_LIMITS.coordMax)

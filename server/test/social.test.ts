@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { DEFAULT_APPEARANCE, encodeAppearance } from '../../shared/social.ts';
+import { DEFAULT_APPEARANCE, SOCIAL_PRESETS_ENABLED, encodeAppearance } from '../../shared/social.ts';
 import type { S2C } from '../../shared/types.ts';
 import { Hub } from '../src/hub.ts';
 
@@ -20,7 +20,10 @@ function setup() {
   return { ctx, hub, client };
 }
 
-test('social: emotes and pings are relayed to the sender zone, validated and rate limited', () => {
+// With SOCIAL_PRESETS_ENABLED off the server refuses emotes and pings by design: the two relay tests do not apply.
+const presets = { skip: !SOCIAL_PRESETS_ENABLED };
+
+test('social: emotes and pings are relayed to the sender zone, validated and rate limited', presets, () => {
   const { ctx, client } = setup();
   const a = client('Ann'), b = client('Bob'), far = client('Cy', 'rosebowl');
   a.social(); b.social(); far.social();
@@ -35,12 +38,23 @@ test('social: emotes and pings are relayed to the sender zone, validated and rat
   assert.equal(far.social().length, 1);
   b.social();
 
-  a.send({ t: 'social:ping', phrase: 'meet-at', arg: '<b>Royce</b> Hall', p: [1, 2, 3], space: 'way/1' });
+  a.send({ t: 'social:ping', phrase: 'meet-at', arg: 'b:way/7', p: [1, 2, 3], space: 'way/1' });   // a place reference
   const [ping] = b.social();
-  assert.deepEqual(ping, { t: 'social:ping', from: a.id, name: 'Ann', zone: 'ucla', ts: ctx.t, phrase: 'meet-at', arg: 'bRoyce/b Hall', p: [1, 2, 3], space: 'way/1' });
+  assert.deepEqual(ping, { t: 'social:ping', from: a.id, name: 'Ann', zone: 'ucla', ts: ctx.t, phrase: 'meet-at', arg: 'b:way/7', p: [1, 2, 3], space: 'way/1' });
   assert.deepEqual(far.social(), []);
   for (let i = 0; i < 3; i++) a.send({ t: 'social:ping', phrase: 'gg' });
   assert.deepEqual(a.social().at(-1), { t: 'social:denied', what: 'ping', reason: 'rate' });   // burst of 3 used up
+});
+
+test('social: a ping never relays text — an arg that is not a place reference is dropped, the phrase is kept', presets, () => {
+  const { ctx, client } = setup();
+  const a = client('Ann'), b = client('Bob');
+  a.social(); b.social();
+  for (const arg of ['Royce Hall', 'call me 555-0100', 'b:way/7 <free text>', 'x'.repeat(41), 7, { toString: () => 'l:x' }]) {
+    ctx.t += 10_000;
+    a.send({ t: 'social:ping', phrase: 'meet-at', arg });
+    assert.deepEqual(b.social(), [{ t: 'social:ping', from: a.id, name: 'Ann', zone: 'ucla', ts: ctx.t, phrase: 'meet-at' }], String(arg));
+  }
 });
 
 test('social: seats are first come first served, freed on disconnect; late joiners get the state', () => {

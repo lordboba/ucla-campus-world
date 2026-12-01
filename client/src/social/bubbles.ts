@@ -2,7 +2,7 @@
 // sanitising, wrapping and truncation. bubbleRenderer.ts draws the result as DOM elements projected over avatars.
 import { SOCIAL_LIMITS, sanitizeSocialText } from '../../../shared/social.ts';
 
-export type BubbleKind = 'chat' | 'quick' | 'emote';
+export type BubbleKind = 'quick' | 'emote';
 export interface Bubble {
   id: number; owner: string; kind: BubbleKind;
   text: string; lines: string[];
@@ -55,7 +55,7 @@ export function bubbleTimeAlpha(b: Pick<Bubble, 'bornMs' | 'dieMs'>, nowMs: numb
   const a = Math.min(1, (nowMs - b.bornMs) / BUBBLE_LIMITS.fadeInMs), z = Math.min(1, (b.dieMs - nowMs) / BUBBLE_LIMITS.fadeOutMs);
   return Math.min(a, z);
 }
-export function bubbleDistanceAlpha(dist: number, kind: BubbleKind = 'chat'): number {
+export function bubbleDistanceAlpha(dist: number, kind: BubbleKind = 'quick'): number {
   const far = kind === 'quick' ? BUBBLE_LIMITS.quickFarM : BUBBLE_LIMITS.farM;
   if (dist <= BUBBLE_LIMITS.nearM) return 1;
   if (!(dist < far)) return 0;         // also NaN
@@ -83,7 +83,7 @@ export class BubbleModel {
   all(): readonly Bubble[] { return this.list; }
 
   /** Add a line said by `owner`. Returns null when nothing is left after sanitising. */
-  add(owner: string, text: string, nowMs: number, kind: BubbleKind = 'chat'): Bubble | null {
+  add(owner: string, text: string, nowMs: number, kind: BubbleKind = 'quick'): Bubble | null {
     const clean = sanitizeSocialText(text, SOCIAL_LIMITS.bubbleMaxLen);
     if (!clean) return null;
     const b: Bubble = { id: this.nextId++, owner, kind, text: clean, lines: wrapBubbleText(clean), bornMs: nowMs, dieMs: nowMs + bubbleLifetimeMs(clean) };

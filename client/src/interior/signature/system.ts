@@ -19,10 +19,10 @@ import type { SignatureLayout } from './types.ts';
 import { validateSignature, type ValidationReport } from './validate.ts';
 
 /**
- * Said in the HUD while inside a signature interior. The HUD has one location line (ui/hud.ts: LocalState.indoorLabel),
- * so InteriorSystem appends it there: "Powell Library · Second floor · Main Reading Room · hand-authored interior (approximate)".
+ * What a signature interior is, in one sentence: the entry toast (onEnter) and the lobby plaque note
+ * (app/features/facts.ts) say it. Not on the HUD location line, which stays "building · floor · space".
  */
-export const SIGNATURE_HUD_NOTE = 'hand-authored interior (approximate)';
+export const SIGNATURE_NOTE = 'Hand-authored interior based on published descriptions and photos of the real building: an approximation, not a real floor plan. Room numbers and capacities are real.';
 /** Own avatar hidden when the camera boom is squeezed shorter than this (m); the controller's default is 1.0. */
 export const SIG_AVATAR_HIDE = 1.5;
 
@@ -170,7 +170,7 @@ export class SignatureSupport {
     if (c?.layout.summary) this.host.bus.emit('ui:toast', { text: c.layout.summary, ms: 4500 });
     if (!this.noteShown) {
       this.noteShown = true;
-      this.host.bus.emit('ui:toast', { text: 'Hand-authored interior based on published descriptions and photos of the real building. Room numbers and capacities are real.', ms: 6000 });
+      this.host.bus.emit('ui:toast', { text: SIGNATURE_NOTE, ms: 6000 });
     }
   }
 

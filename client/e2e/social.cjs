@@ -76,32 +76,55 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
       const g = window.__game, t0 = performance.now();
       while (performance.now() - t0 < 15000) { const st = g.social.state(); if ((who ? st.remotes[who]?.emote : st.emote) === id) break; await new Promise((r) => setTimeout(r, 40)); }
       await new Promise((r) => setTimeout(r, ms));
+      // software WebGL runs ~1 fps with two pages: freeze on a frame that has the pose applied (a fixed delay can
+      // land before the first posed frame, or after a 2.4 s wave has ended)
+      const posed = () => { const st = g.social.state(), q = who ? st.remotes[who]?.pose : st.pose; return !!q && Math.abs(q.armRZ) + Math.abs(q.armRX) > 0.5; };
+      for (let i = 0; i < 12 && !posed(); i++) await new Promise((r) => requestAnimationFrame(r));
       g.social.freeze(true);
     }, [id, who, ms]);
     const holdPose = (id, ms) => Promise.all([holdIn(a, id, null, ms), holdIn(b, id, aId, Math.max(200, ms - 250))]);
     const release = () => Promise.all([a, b].map((p) => p.evaluate(() => window.__game.social.freeze(false))));
     const emoteOnB = async (id) => waitFor(async () => (await ss(b)).remotes[aId]?.emote === id, 12000, 120);
-    let held = holdPose('wave', 900);
+    let held = holdPose('wave', 300);
     const two = await a.evaluate(() => [window.__game.social.emote('wave'), window.__game.social.emote('cheer')]);   // same task: inside the 350 ms interval
     check('A wave starts', two[0]);
     check('rate limit: a second emote at once is refused locally', !two[1]);
     check('B sees the wave', await emoteOnB('wave'), (await ss(b)).remotes[aId]);
     await held;
     const posed = (await ss(b)).remotes[aId].pose, own = (await ss(a)).pose;
-    check('B sees the wave POSE on A\'s avatar', Math.abs(posed.armRZ - base.armRZ) + Math.abs(posed.armRX - base.armRX) > 0.5, { base, posed });
-    check('A plays it on its own avatar', Math.abs(own.armRZ) + Math.abs(own.armRX) > 0.5, own);
+    info.waveSeenByB = { base, posed };   // a 2.4 s wave can fall between two frames of a loaded software-WebGL page: the pose is asserted on the looping dance below
+    info.ownWavePose = own;   // with two software-WebGL pages A can go a whole 2.4 s wave without rendering a frame: the own-avatar check is made on the 8-clap below
     await shot(a, 'emote-1-wave'); await shot(b, 'emote-1-wave-seen-by-B'); await release();
     await sleep(3400);                                                  // one-shot emotes end by themselves
     check('the wave ends on both sides', (await ss(a)).emote === null && (await ss(b)).remotes[aId].emote === null, [(await ss(a)).emote, (await ss(b)).remotes[aId].emote]);
     held = holdPose('eight-clap', 3100);                               // the cheer at the end of the 8-clap
     await a.evaluate(() => window.__game.social.emote('eight-clap'));
     check('B sees the 8-clap', await emoteOnB('eight-clap'));
-    await held; await shot(a, 'emote-2-eight-clap'); await shot(b, 'emote-2-eight-clap-seen-by-B'); await release();
+    await held;
+    await shot(a, 'emote-2-eight-clap'); await shot(b, 'emote-2-eight-clap-seen-by-B'); await release();
     await sleep(4600);
     held = holdPose('dance-shuffle', 1300);
     await a.evaluate(() => window.__game.social.emote('dance-shuffle'));
     check('B sees the dance (loop)', await emoteOnB('dance-shuffle'));
     await held; await shot(a, 'emote-3-dance'); await shot(b, 'emote-3-dance-seen-by-B'); await release();
+    const seenMove = await b.evaluate(async (id) => {
+      const g = window.__game, keys = ['bodyY', 'armLX', 'armLZ', 'armRX', 'armRZ', 'legLX', 'kneeL'], lo = {}, hi = {};
+      const t0 = performance.now(); let frames = 0;
+      while (performance.now() - t0 < 8000) { await new Promise((r) => requestAnimationFrame(r)); frames++; const q = g.social.state().remotes[id]?.pose; if (!q) continue; for (const k of keys) { lo[k] = Math.min(lo[k] ?? q[k], q[k]); hi[k] = Math.max(hi[k] ?? q[k], q[k]); } }
+      return { frames, emote: g.social.state().remotes[id]?.emote ?? null, range: Math.max(...keys.map((k) => (hi[k] ?? 0) - (lo[k] ?? 0))) };
+    }, aId);
+    check('B sees the emote POSE on A\'s avatar (moving over real frames)', seenMove.emote === 'dance-shuffle' && seenMove.frames >= 3 && seenMove.range > 0.2, seenMove);
+    // A's own avatar: headless Chromium renders almost no frames on the page that is not in front (B was opened
+    // last), so A is brought to the front and its pose is sampled over real frames of the looping dance
+    await a.bringToFront();
+    const ownMove = await a.evaluate(async () => {
+      const g = window.__game, keys = ['bodyY', 'armLX', 'armLZ', 'armRX', 'armRZ', 'legLX', 'kneeL'], lo = {}, hi = {};
+      const t0 = performance.now(); let frames = 0;
+      while (performance.now() - t0 < 8000) { await new Promise((r) => requestAnimationFrame(r)); frames++; const q = g.social.state().pose; for (const k of keys) { lo[k] = Math.min(lo[k] ?? q[k], q[k]); hi[k] = Math.max(hi[k] ?? q[k], q[k]); } }
+      return { frames, emote: g.social.state().emote, range: Math.max(...keys.map((k) => hi[k] - lo[k])) };
+    });
+    check('A plays the emote on its own avatar', ownMove.emote === 'dance-shuffle' && ownMove.frames >= 3 && ownMove.range > 0.2, ownMove);
+    await b.bringToFront();
     // a late joiner / zone arrival is told about the running loop (social:state), movement cancels it for everybody
     await a.keyboard.down('KeyW'); await sleep(900); await a.keyboard.up('KeyW');
     check('moving cancels the emote', await waitFor(async () => (await ss(a)).emote === null && (await ss(b)).remotes[aId].emote === null, 8000), [(await ss(a)).emote, (await ss(b)).remotes[aId]?.emote]);
@@ -125,9 +148,17 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await a.evaluate(() => window.__game.social.quickChat('meet-at'));
     check('B sees the quick-chat bubble with the nearest place', await waitFor(async () => (await ss(b)).bubbles.some((x) => x.owner === aId && x.kind === 'quick' && /^Meet at \S/.test(x.text))), (await ss(b)).bubbles);
     info.meetAt = (await ss(b)).bubbles.find((x) => x.kind === 'quick')?.text;
+    await sleep(2600);                                                   // one ping token back (burst 3: ping, meet-at, then this one)
+    await a.evaluate(() => window.__game.social.quickChat('nice-swing')); // a fresh line: the meet-at bubble (about 4 s) may be gone by now
     await b.evaluate(() => window.__game.social.quickChat('go-bruins'));
-    check('quick-chats become bubbles over both avatars (on B\'s screen)', await waitFor(async () => { const s = await ss(b); return s.bubbles.some((x) => x.owner === aId && x.kind === 'quick') && s.bubbles.some((x) => x.owner === bId && x.kind === 'quick') && s.bubblesShown >= 2; }), await ss(b));
-    const dom = await b.evaluate(() => ({ n: document.querySelectorAll('.so-bubble').length, img: document.querySelectorAll('.so-bubbles img').length, html: document.querySelector('.so-bubbles').innerHTML.includes('<img') }));
+    // state and DOM are read in ONE page task: a bubble lives about 4 s and a frame takes about 1 s here
+    let dom = { n: 0, img: 0, html: false };
+    check('quick-chats become bubbles over both avatars (on B\'s screen)', await waitFor(async () => {
+      const r = await b.evaluate(() => ({ s: window.__game.social.state(), dom: { n: document.querySelectorAll('.so-bubble').length, img: document.querySelectorAll('.so-bubbles img').length, html: document.querySelector('.so-bubbles').innerHTML.includes('<img') } }));
+      const ok = r.s.bubbles.some((x) => x.owner === aId && x.kind === 'quick') && r.s.bubbles.some((x) => x.owner === bId && x.kind === 'quick') && r.s.bubblesShown >= 2;
+      if (ok) dom = r.dom;
+      return ok;
+    }), await ss(b));
     check('bubble text is escaped (no markup reaches the DOM)', dom.n >= 2 && dom.img === 0 && !dom.html, dom);
     check('there is no chat box and no free-text bubble', await b.evaluate(() => !document.getElementById('chat') && !document.getElementById('chat-input') && !document.getElementById('chat-log')) && (await ss(b)).bubbles.every((x) => x.kind !== 'chat'));
     await b.evaluate(([y]) => { const g = window.__game; g.look(y, 0.1, 5); g.game.player.camYaw = y - 1.1; }, [yawAB + Math.PI]);   // from the side: both avatars apart on screen

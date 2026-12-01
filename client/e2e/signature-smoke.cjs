@@ -47,7 +47,8 @@ const POWELL = 'way/422876626';
   const s0 = await st();
   const hud = await page.evaluate(() => document.getElementById('hud-info')?.textContent ?? document.querySelector('.hud-info')?.textContent ?? null);
   check('Powell: E opens the signature interior', inside, { label: s0.indoorLabel });
-  check('HUD location line says hand-authored interior (approximate)', /hand-authored interior \(approximate\)/.test(hud ?? ''), hud);
+  // the HUD line is "building · floor · space" only; the hand-authored-approximation note is the entry toast + lobby plaque
+  check('HUD location line is short: names the building, no interior note', /Powell/.test(hud ?? '') && !/hand-authored|approximate\)/.test(hud ?? '') && (hud ?? '').length < 70, hud);
   await shot('powell-entry');
 
   // ---- walk along the nav grid to a point (W held, yaw steered)

@@ -28,13 +28,13 @@ import { ENTRY_FLOOR, FLOOR_H } from '../../interior/plan.ts';
 import { PROP_STRIDE } from '../../pois/plan.ts';
 import {
   APPEARANCE_STORAGE_KEY, AppearanceEditor, BubbleRenderer, EMOTES, EMOTE_IDS, Favourites, MeetUp, PhotoMode, PingMarkers, QUICK_CHATS, RadialWheel,
-  SEAT_REACH, SocialSystem, bindWheelHoldKey, bindWheelPress, encodeAppearance, findRig, friendMarkers, isEmoteId, isRewardPiece, labelledMarkers,
+  SEAT_REACH, SocialSystem, bindWheelHoldKey, encodeAppearance, findRig, friendMarkers, isEmoteId, isRewardPiece, labelledMarkers,
   loadAppearance, nearestLandmark, outfitMeshCount, pingPhase, quickChatTakesArg, randomAppearance, removeAppearance, safeLocalStorage, sanitizeAppearance,
   saveAppearance, seatedTransform, seatsFromPois, selectSeat, standUpPosition,
   type Appearance, type EmoteId, type FriendMarker, type NamedPlace, type QuickChatId, type Seat, type WorldLookup,
 } from '../../social/index.ts';
 import { SocialPanel } from '../../social/socialPanel.ts';
-import { SOCIAL_PRESETS_ENABLED } from '../../../../shared/social.ts';
+import { SOCIAL_PRESETS_ENABLED, placeRef } from '../../../../shared/social.ts';
 import type { AppContext } from '../context.ts';
 import { landmarkList } from './interiorsPlus.ts';
 import { poisService } from './pois.ts';
@@ -248,22 +248,32 @@ export function register(ctx: AppContext): void {
   });
 
   // ------------------------------------------------------------------ wheels (emotes, quick chat)
+  // Places of 'Meet at …' / 'Race you to …' travel as REFERENCES (shared/social.ts placeRef), never as text: the
+  // sender names the nearest place by id, every receiver looks the name up in its own data (resolvePlace below).
   const places = (): NamedPlace[] => {
     const out: NamedPlace[] = [];
-    for (const l of landmarkList(ctx)) if (!l.indoor) out.push({ name: l.name, zone: l.zone, x: l.pos[0], z: l.pos[1], landmark: true });
-    for (const p of poisService(ctx)?.directory.entries ?? []) out.push({ name: p.name, zone: p.zone, x: p.target.pos[0], z: p.target.pos[1] });
+    const add = (ref: string | null, name: string, zone: ZoneId, x: number, z: number, landmark?: boolean): void => { if (ref && name) out.push(landmark ? { name, zone, x, z, ref, landmark } : { name, zone, x, z, ref }); };
+    for (const l of landmarkList(ctx)) if (!l.indoor) add(placeRef('l', l.id), l.name, l.zone, l.pos[0], l.pos[1], true);
+    for (const p of poisService(ctx)?.directory.entries ?? []) add(placeRef('p', p.id), p.name, p.zone, p.target.pos[0], p.target.pos[1]);
     const zone = game.currentZone();
-    if (zone) for (const b of zone.buildings) if (b.name) out.push({ name: b.name, zone: zone.id, x: b.centroid[0], z: b.centroid[1] });
+    if (zone) for (const b of zone.buildings) if (b.name) add(placeRef('b', b.id), b.name, zone.id, b.centroid[0], b.centroid[1]);
     return out;
   };
   let placeCache: NamedPlace[] | null = null, placeCacheZone = '';
-  const nearestPlace = (): string | null => {
+  const nearest = (): NamedPlace | null => {
     if (!placeCache || placeCacheZone !== s.zone) { placeCache = places(); placeCacheZone = s.zone; }
-    return nearestLandmark(placeCache, s.zone, s.pos[0], s.pos[2])?.name ?? null;
+    return nearestLandmark(placeCache, s.zone, s.pos[0], s.pos[2]);
+  };
+  const nearestPlace = (): string | null => nearest()?.name ?? null;
+  social.pings.resolvePlace = (ref, zone) => {
+    const id = ref.slice(2);
+    if (ref[0] === 'l') return landmarkList(ctx).find((l) => l.id === id && l.zone === zone && !l.indoor)?.name ?? null;
+    if (ref[0] === 'p') { const e = poisService(ctx)?.directory.get(id); return e && e.zone === zone ? e.name : null; }
+    return game.zoneData(zone)?.buildings.find((b) => b.id === id)?.name ?? null;
   };
   const quickChat = (id: QuickChatId): boolean => {
     if (!SOCIAL_PRESETS_ENABLED) return false;
-    const arg = quickChatTakesArg(id) && !s.interior ? nearestPlace() ?? undefined : undefined;
+    const arg = quickChatTakesArg(id) && !s.interior ? nearest()?.ref : undefined;
     const ok = social.quickChat(id, arg);
     if (!ok) toast('Slow down a little', 1400);
     return ok;
@@ -440,11 +450,11 @@ export function register(ctx: AppContext): void {
     onOpenChange: (open) => { if (open) { game.input.releaseLock(); refreshMarkers(); panel.render(markers); } },
     presets: SOCIAL_PRESETS_ENABLED,
   });
-  const emoteBtn = h('button', { type: 'button', id: 'social-emote', title: 'Emotes (hold T)' }, 'Emote', h('span', { class: 'hud-wide' }, ' (T)'));
-  const socialBtn = h('button', { type: 'button', id: 'social-toggle', title: 'Quick chat, people, look, photo mode', onclick: () => { if (s.started) panel.toggle(); } }, 'Social');
+  // a menu entry: the menu closes on the click (ui/hudButtons.ts), then the wheel opens in tap mode at the screen centre
+  const emoteBtn = h('button', { type: 'button', id: 'social-emote', title: 'Emotes (hold T)', onclick: () => { if (s.started && SOCIAL_PRESETS_ENABLED) emoteWheel.open(window.innerWidth / 2, window.innerHeight / 2, true); } }, 'Emote', h('span', { class: 'hud-wide' }, ' (T)'));
+  const socialBtn = h('button', { type: 'button', id: 'social-toggle', title: SOCIAL_PRESETS_ENABLED ? 'Quick chat, people, look, photo mode' : 'People, look, photo mode', onclick: () => { if (s.started) panel.toggle(); } }, 'Social');
   // entries of the Esc menu's Activities (ui/hudButtons.ts); the HUD itself has no feature buttons
   for (const b of SOCIAL_PRESETS_ENABLED ? [emoteBtn, socialBtn] : [socialBtn]) addHudButton(b);
-  bindWheelPress(emoteBtn, emoteWheel, { isBlocked: () => !s.started || !SOCIAL_PRESETS_ENABLED });
   const showUi = (): void => { emoteBtn.style.display = ''; socialBtn.style.display = ''; };
   if (s.started) showUi(); else { emoteBtn.style.display = 'none'; socialBtn.style.display = 'none'; game.bus.once('game:started', showUi); }
 
@@ -457,7 +467,7 @@ export function register(ctx: AppContext): void {
       h('div', { class: 'gp-menu-row' },
         mbtn('menu-look', 'Character look', openLook),
         mbtn('menu-photo', 'Photo mode (P)', () => { enterPhoto(); }),
-        mbtn('menu-people', 'People & quick chat', () => panel.setOpen(true))));
+        mbtn('menu-people', SOCIAL_PRESETS_ENABLED ? 'People & quick chat' : 'People', () => panel.setOpen(true))));
     page.insertBefore(section, page.querySelector('#menu-status'));
   }
 

@@ -304,6 +304,9 @@ export function register(ctx: AppContext): void {
   const lines = new GrappleLineRenderer({ quality: ctx.quality, color: DEFAULT_LINE });
   const fx = new TraversalFx();
   const hud = new TraversalHud(game.ui.root);
+  const topStack = [...game.ui.root.querySelectorAll<HTMLElement>('#gp-top, .hud-left')];
+  const topBoxes: [number, number, number, number][] = [];
+  let topAcc = 1;
   let lineColor: number | null = null;
   const hex = (c: string | null | undefined): number | null => { if (!c) return null; const n = parseInt(c.replace('#', ''), 16); return Number.isFinite(n) ? n : null; };
   const quests = (): QuestsService | undefined => ctx.services.get('quests') as QuestsService | undefined;
@@ -391,10 +394,22 @@ export function register(ctx: AppContext): void {
       if (a) {
         v3.set(a.x, a.y, a.z).project(game.camera);
         const w = game.canvas.clientWidth, h = game.canvas.clientHeight;
-        // anchors are often above the frame: the reticle then sits at the screen edge in their direction
-        const on = v3.z > -1 && v3.z < 1;
+        // The reticle marks an anchor the player can SEE and would grab. An anchor above / beside the frame gets no
+        // ring: parked at the screen edge it was on screen all the time (the minimal HUD has no such fixture).
+        const on = v3.z > -1 && v3.z < 1 && Math.abs(v3.x) <= 0.94 && Math.abs(v3.y) <= 0.9;
         const sx = v3.x < -0.94 ? -0.94 : v3.x > 0.94 ? 0.94 : v3.x, sy = v3.y < -0.9 ? -0.9 : v3.y > 0.9 ? 0.9 : v3.y;
-        hud.setReticle(on, (sx * 0.5 + 0.5) * w, (-sy * 0.5 + 0.5) * h, candidateZip); // dashed = a zip to the ledge, solid = a swing
+        const rx = (sx * 0.5 + 0.5) * w;
+        let ry = (-sy * 0.5 + 0.5) * h;
+        // The guide bar / rush banner (#gp-top, top centre) and the location line (.hud-left) are exactly where an
+        // anchor overhead puts the reticle: it slides to just below them instead of sitting on their text.
+        topAcc += dt;
+        if (topAcc >= 0.25) {
+          topAcc = 0; topBoxes.length = 0;
+          for (const el of topStack) { const r = el.getBoundingClientRect(); if (r.height > 1) topBoxes.push([r.left - 16, r.right + 16, r.top - 16, r.bottom + 16]); }
+          topBoxes.sort((a, b) => a[3] - b[3]);
+        }
+        for (const b of topBoxes) if (rx > b[0] && rx < b[1] && ry > b[2] && ry < b[3]) ry = b[3];
+        hud.setReticle(on, rx, ry, candidateZip); // dashed = a zip to the ledge, solid = a swing
       } else hud.setReticle(false);
     } else { hud.setReticle(false); candidate = -1; }
 

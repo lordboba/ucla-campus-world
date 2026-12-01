@@ -13,6 +13,7 @@ import { h } from '../ui/dom.ts';
 import { KEEP_MENU_OPEN_ATTR, activityButtonHost } from '../ui/hudButtons.ts';
 import type { GameplayHost } from '../game/host.ts';
 import { SENSITIVITY_RANGE, type SettingsStore } from './settings.ts';
+import { SOCIAL_PRESETS_ENABLED } from '../../../shared/social.ts';
 
 export type MenuTab = 'game' | 'settings' | 'controls';
 
@@ -28,6 +29,7 @@ export interface MenuActions {
   onRushChange(fn: () => void): () => void;
 }
 
+/** Rows of the Controls page: every gameplay key once. Features add their own row before the touch rows (TOUCH_ROW_ATTR). */
 const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['W A S D / arrows', 'Move'],
   ['Mouse', 'Look around (click the view to capture the mouse)'],
@@ -35,18 +37,28 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['Shift', 'Sprint'],
   ['Space', 'Jump (hold for a higher jump) — on a line: let go with a hop'],
   ['Q or right mouse (hold)', 'Swing, outdoors: hold to throw a line to the marked anchor and swing, release to launch; chain swings for a combo'],
-  ['E', 'Interact: doors, elevators, stairs, bus stops'],
+  ['E', 'Interact: doors, elevators, stairs, bus stops, plaques, quest boards'],
   ['M', 'Map and directory of all buildings and classrooms'],
+  ['J', 'Quest board: optional quests — start one, drop it whenever you like'],
   ['B', 'Bruin Almanac: fun facts you found and the Campus Explorer stamp book'],
   ['Tab (hold)', 'Scoreboard'],
   ['R', 'Join / leave Class Rush'],
-  ['T (hold)', 'Emote wheel: move the mouse, release to play'],
-  ['V (hold)', 'Quick chat wheel · X pings the spot you look at'],
+  ...(SOCIAL_PRESETS_ENABLED ? [
+    ['T (hold)', 'Emote wheel: move the mouse, release to play'],
+    ['V (hold)', 'Quick chat wheel (preset phrases): move the mouse, release to say one'],
+    ['X', 'Ping the spot you look at'],
+  ] as const : []),
   ['P', 'Photo mode (inside a classroom with photos: the photo viewer)'],
   ['F', 'Floor selector (inside a building)'],
   ['Esc', 'This menu — also frees the mouse'],
-  ['Touch', 'Left stick moves, drag the view to look, buttons: Run · Jump · Map · Use · Menu — and SWING (hold to grapple, release to launch)'],
 ];
+/** Touch screens have no keys: the on-screen buttons, and where everything else is. Always the last rows. */
+const TOUCH_CONTROLS: ReadonlyArray<readonly [string, string]> = [
+  ['Touch', 'Left stick moves, drag the view to look. Buttons: Run · Jump · Map · Use (interact — or tap the prompt) · SWING (hold to grapple, release to launch)'],
+  ['Touch: Activities', `Opens this menu at Activities: Quests, Almanac, ${SOCIAL_PRESETS_ENABLED ? 'Emotes, Social (quick chat, ping)' : 'Social'}, Photo mode — everything the keys above do`],
+];
+/** Marks the touch rows of #menu-controls (a feature inserts its own row before the first of them). */
+export const TOUCH_ROW_ATTR = 'data-touch';
 
 export class Menu {
   readonly el: HTMLElement;
@@ -60,6 +72,7 @@ export class Menu {
   private status = h('div', { class: 'gp-menu-status', id: 'menu-status' });
   private clearBtn: HTMLButtonElement;
   private activities = h('div', { class: 'gp-menu-section hidden', id: 'menu-activities-section' });
+  private body = h('div', { class: 'gp-menu-body' });
   private wasLocked = false;
   private offs: Array<() => void> = [];
 
@@ -112,11 +125,13 @@ export class Menu {
 
     // ---- controls page ----
     const controls = h('div', { class: 'gp-menu-page' },
-      h('div', { class: 'gp-keys', id: 'menu-controls' }, ...CONTROLS.flatMap(([k, what]) => [h('kbd', {}, k), h('span', {}, what)])));
+      h('div', { class: 'gp-keys', id: 'menu-controls' },
+        ...CONTROLS.flatMap(([k, what]) => [h('kbd', {}, k), h('span', {}, what)]),
+        ...TOUCH_CONTROLS.flatMap(([k, what]) => [h('kbd', { [TOUCH_ROW_ATTR]: '' }, k), h('span', { [TOUCH_ROW_ATTR]: '' }, what)])));
 
     const tabs: Array<[MenuTab, string, HTMLElement]> = [['game', 'Game', game], ['settings', 'Settings', settingsPage], ['controls', 'Controls', controls]];
     const tabRow = h('div', { class: 'gp-menu-tabs', role: 'tablist' });
-    const body = h('div', { class: 'gp-menu-body' });
+    const body = this.body;
     for (const [id, label, page] of tabs) {
       const b = h('button', { type: 'button', class: 'gp-menu-tab', 'data-tab': id, role: 'tab', onclick: () => this.showTab(id) }, label);
       this.tabButtons.set(id, b); this.pages.set(id, page);
@@ -165,8 +180,17 @@ export class Menu {
     else if (relock && !matchMedia('(pointer: coarse)').matches) this.host.input.requestLock();
   }
 
+  /** Open on the Game page with the Activities section in view (the touch HUD's Activities button). */
+  openActivities(): void {
+    this.setOpen(true);
+    if (!this.isOpen) return;
+    this.showTab('game');
+    if (!this.activities.classList.contains('hidden')) this.body.scrollTop = Math.max(0, this.activities.offsetTop - this.body.offsetTop);
+  }
+
   showTab(tab: MenuTab): void {
     this.tab = tab;
+    this.body.scrollTop = 0; // every page starts at its top (the pages share one scroll box)
     for (const [id, page] of this.pages) page.classList.toggle('hidden', id !== tab);
     for (const [id, b] of this.tabButtons) { b.classList.toggle('sel', id === tab); b.setAttribute('aria-selected', String(id === tab)); }
   }

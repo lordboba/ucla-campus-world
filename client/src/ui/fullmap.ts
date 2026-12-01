@@ -87,7 +87,9 @@ export class FullMap {
     this.search.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') this.setOpen(false); });
     window.addEventListener('keydown', (e) => {
       if (!host.state.started || isTyping(e.target)) return;
-      if (e.code === 'KeyM') this.setOpen(!this.isOpen);
+      // M closes the map; it opens it only from play — not on top of the Almanac, the quest board, the menu ...
+      // (like every other panel hotkey: while one panel is open the others' keys are ignored)
+      if (e.code === 'KeyM') { if (this.isOpen) this.setOpen(false); else if (host.input?.enabled !== false) this.setOpen(true); }
       else if (e.code === 'Escape' && this.isOpen) this.setOpen(false);
     });
     window.addEventListener('resize', () => { this.dirty = true; });

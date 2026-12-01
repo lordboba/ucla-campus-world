@@ -92,12 +92,16 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     // step clock is restarted here; the profile is still a fresh one and every step below is done by real input)
     await p.evaluate(() => window.__game.intro.start());
     await sleep(200);
-    // ---- look: a real mouse drag across the view
-    await p.mouse.move(400, 360); await p.mouse.down();
-    for (let x = 400; x <= 1000; x += 60) { await p.mouse.move(x, 360); await sleep(30); }
-    await p.mouse.up();
-    check('look: completed by dragging the mouse', await stepIs(p, 'walk'), await is(p));
-    await shot(p, 'intro-02-walk');
+    // ---- look: real mouse drags across the view. The camera turns per RENDERED frame and software WebGL manages
+    // about 3 fps, so one sweep delivers a fraction of the turn a player makes in a moment: drag until it is done.
+    const drag = async () => {
+      await p.mouse.move(400, 360); await p.mouse.down();
+      for (let x = 400; x <= 1000; x += 200) { await p.mouse.move(x, 360); await sleep(120); }   // the page gets about one mouse event per rendered frame: few, long moves
+      await p.mouse.up(); await sleep(200);
+    };
+    let looked = false;
+    for (let i = 0; i < 8 && !looked; i++) { await drag(); looked = (await is(p)).step !== 'look'; }   // no restart: the step clock keeps running
+    check('look: completed by dragging the mouse', looked && await stepIs(p, 'walk'), await is(p));
     check('walk: W A S D key glyphs', (await is(p)).glyphs.join('') === 'WASD', (await is(p)).glyphs);
     await p.keyboard.down('KeyW'); await waitFor(async () => (await is(p)).step !== 'walk' || (await is(p)).phase !== 'step', 12000); await p.keyboard.up('KeyW');
     check('walk: completed by walking with W', await stepIs(p, 'sprint'), await is(p));
