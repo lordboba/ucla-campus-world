@@ -1,638 +1,786 @@
 {
- "slug": "sculpture_garden",
- "name": "Franklin D. Murphy Sculpture Garden",
- "sources": [
-  {
-   "url": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
-   "title": "Franklin D. Murphy Sculpture Garden - Wikipedia (incl. full list of works)"
+  "slug": "sculpture_garden",
+  "name": "Franklin D. Murphy Sculpture Garden",
+  "sources": [
+    {
+      "url": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
+      "title": "Franklin D. Murphy Sculpture Garden - Wikipedia (incl. full list of works)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
+      "title": "The Secret Garden - UCLA Magazine, Mary Daily, 5 Jan 2023"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q2855129",
+      "title": "Wikidata Q2855129 Franklin D. Murphy Sculpture Garden"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q19759496",
+      "title": "Wikidata Q19759496 Two Piece Reclining Figure No. 3 (Henry Moore, LH 478) - has P625 coordinates"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q5358704",
+      "title": "Wikidata Q5358704 Elegy III (Barbara Hepworth)"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/Category:UCLA_Franklin_D._Murphy_Sculpture_Garden",
+      "title": "Wikimedia Commons category (13 files)"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/Cubi",
+      "title": "Cubi - Wikipedia (Cubi XX dated 20 Feb 1964)"
+    },
+    {
+      "url": "client/public/world/ucla.json (OSM way/443668571)",
+      "title": "Game world data derived from OpenStreetMap"
+    }
+  ],
+  "facts": [
+    {
+      "claim": "Garden spans more than five acres (~2 ha) on UCLA's north campus.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
+    },
+    {
+      "claim": "Formally opened in 1967; holds more than 70 modern and contemporary sculptures; run by the Hammer Museum.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden"
+    },
+    {
+      "claim": "Created by Chancellor Franklin D. Murphy with campus (landscape) architect Ralph D. Cornell on what had been a gravel parking lot.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
+    },
+    {
+      "claim": "Site lies between the (then) Research Library [now Charles E. Young Research Library], Dickson Art Center [now Broad Art Center], the Social Sciences Building [now Bunche Hall], Macgowan Hall and the Graduate School of Business Administration building [now the Public Affairs Building].",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
+    },
+    {
+      "claim": "Layout: a formal plaza paved in brick, a walkway formed by a triple row of South African coral trees (Erythrina caffra), and an informal sloping lawn ('gentle mounds') cut with curving, textured pathways.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
+    },
+    {
+      "claim": "Jacaranda trees (periwinkle/lavender bloom in spring) with agapanthus planted below.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
+    },
+    {
+      "claim": "First acquisition was Lipchitz's Song of the Vowels; Lipchitz, Calder, Hepworth and Moore works came from the David Bright estate in 1965.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
+    },
+    {
+      "claim": "A giant bronze ram's head (Zajac) is used by students as a seat; a horse sculpture (Butterfield) drops its head as if to drink.",
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
+    },
+    {
+      "claim": "Wikipedia point for the garden: 34.0750833 N, 118.4400667 W.",
+      "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden"
+    },
+    {
+      "claim": "Entrance: red-brick wall with bronze letters 'FRANKLIN D. MURPHY SCULPTURE GARDEN' and a bronze bust of Murphy (Elden Tefft, 1960) on a small shelf.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_1.jpg"
+    },
+    {
+      "claim": "OSM: the named lawn spans game x 288..438, z -488..-395 (~150 x 93 m); 'Coral Tree Walk' (way/1171486864) runs along its south edge at z~-493, x 325..439; a small water feature (way/184708008) at x 400..423, z -488..-482.",
+      "sourceUrl": "client/public/world/ucla.json (OSM way/443668571)"
+    }
+  ],
+  "dimensions": {
+    "area_acres": 5.0,
+    "area_m2_approx": 20200,
+    "osmLawn_game_bbox": {
+      "x": [
+        288,
+        438
+      ],
+      "z": [
+        -488,
+        -395
+      ]
+    },
+    "osmLawn_extent_m": [
+      150,
+      93
+    ],
+    "pathWidth_m": 2.5,
+    "coralTreeWalk_width_m_est": 6,
+    "coralTreeWalk_game": [
+      [
+        325,
+        -493
+      ],
+      [
+        439,
+        -494
+      ]
+    ],
+    "waterFeature_game_bbox": {
+      "x": [
+        400,
+        423
+      ],
+      "z": [
+        -488,
+        -482
+      ]
+    },
+    "lawnMoundRelief_m_est": [
+      0.5,
+      1.5
+    ],
+    "lowWall_height_m_est": [
+      0.45,
+      0.9
+    ],
+    "entranceSignWall_height_m_est": 2.2,
+    "typicalPlinth_m_est": {
+      "lowSlab": 0.15,
+      "block": [
+        0.5,
+        0.9
+      ],
+      "tallPedestal": [
+        1.1,
+        1.4
+      ]
+    },
+    "jacaranda_height_m_est": [
+      7,
+      10
+    ],
+    "coralTree_height_m_est": [
+      8,
+      12
+    ],
+    "pine_height_m_est": [
+      15,
+      22
+    ]
   },
-  {
-   "url": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
-   "title": "The Secret Garden - UCLA Magazine, Mary Daily, 5 Jan 2023"
+  "materials": {
+    "lawn": "#5E8A3A",
+    "lawnShade": "#3F6A2A",
+    "concretePath": "#CFC7B8",
+    "plazaPaverLight": "#D8CFC2",
+    "brickWall": "#A5553E",
+    "brickPaving": "#94543F",
+    "concretePlinth": "#B9B2A4",
+    "stonePedestal": "#A9A196",
+    "bronzePatinaDark": "#2F2A24",
+    "bronzePatinaGreen": "#4A5244",
+    "bronzeDriftwoodGrey": "#7E7A6E",
+    "stainlessSteel": "#C4C8CB",
+    "weatheringSteel": "#6E3F22",
+    "paintedSteelBlack": "#1E1E1E",
+    "jacarandaBloom": "#8F7FC8",
+    "jacarandaLeaf": "#6E9A3C",
+    "coralTreeBark": "#9C978F",
+    "pineBark": "#7A4632",
+    "pineNeedles": "#2F4A2A",
+    "hedge": "#3D5A2B",
+    "agapanthusLeaf": "#4F7A35",
+    "woodBench": "#A8643A",
+    "broadArtCenterStucco": "#D7B48E",
+    "bunchHallConcrete": "#B5B1A8"
   },
-  {
-   "url": "https://www.wikidata.org/wiki/Q2855129",
-   "title": "Wikidata Q2855129 Franklin D. Murphy Sculpture Garden"
+  "definingFeatures": [
+    "Gently mounded, sloping open lawn cut by curving ~2.5 m concrete paths (exposed-aggregate/textured).",
+    "Sculptures scattered on the lawns, mostly dark bronze, each on its own plinth: flat round or square slab, low concrete block or tall square concrete pedestal.",
+    "Jacarandas (lavender bloom), tall Canary/Italian stone-type pines, eucalyptus/sycamore and smooth grey-trunked coral trees.",
+    "Coral Tree Walk: triple row of South African coral trees along the south edge (toward Macgowan Hall).",
+    "Formal paved plaza with brick banding, wooden slatted benches, low brick-faced walls and wide steps (toward Bunche Hall / north edge).",
+    "Red-brick entrance wall with bronze lettering and Murphy bust.",
+    "Low clipped hedges (pittosporum/privet-like) and agapanthus beds lining the lawn edges and building bases.",
+    "Backdrop of 1960s campus buildings: Broad Art Center (beige brick with vertical metal sunscreen fins), Macgowan Hall, 11-storey Bunche Hall tower, Public Affairs Building."
+  ],
+  "site": {
+    "boundingBuildings": {
+      "north": "Bunche Hall (11-storey tower, game x 273..386, z -395..-332)",
+      "west": "Charles E. Young Research Library (x 194..268, z -467..-398)",
+      "southwest": "Broad Art Center (ex-Dickson Art Center; x 236..320, z -593..-490)",
+      "south": "Macgowan Hall (x 330..426, z -574..-506) beyond the Coral Tree Walk",
+      "east": "Public Affairs Building (ex-Graduate School of Business; x 420..472, z -446..-314)"
+    },
+    "layout": "An informal, gently sloping lawn of ~150 x 93 m sits in the middle. Curving footpaths meet at a hub near (346,-438)/(354,-453). One path runs diagonally from the NW corner (298,-398) east to (401,-418). Another runs SW from (373,-439) to the Broad Art Center/Coral Tree Walk junction (325,-493). A third runs from (298,-452) to (354,-453). A N-S path runs along the west edge at x~298, and a path along the east side runs from (401,-418) to (420,-467) to (442,-475). Paved plaza areas with steps lie along the north edge by Bunche Hall (paths and steps at z -357..-401). The straight Coral Tree Walk lines the south edge, and the main entrance sign wall stands at a paved corner. Sculptures stand on the lawns, mostly 5-20 m apart, with several bronzes on plazas at path edges.",
+    "osmPathsInside": [
+      "way/1152296281",
+      "way/538589050",
+      "way/538589051",
+      "way/538589052",
+      "way/538589053",
+      "way/191331618",
+      "way/1171486863",
+      "way/1289729363",
+      "way/1067733275",
+      "way/1067733276",
+      "way/975898693",
+      "way/203307742",
+      "way/44653983",
+      "way/1171486864 (Coral Tree Walk)"
+    ],
+    "osmTreesInside_game": [
+      [
+        387.8,
+        -427.4
+      ],
+      [
+        304.5,
+        -429.4
+      ],
+      [
+        377.1,
+        -479.1
+      ],
+      [
+        414.7,
+        -409.5
+      ]
+    ],
+    "treeNote": "OSM has only ~4 tree nodes inside the lawn. The photos show dozens of jacarandas and pines, so scatter about 40-60 trees: jacarandas on the lawn, a pine clump at the centre and west, and the coral-tree triple row along z~-493.",
+    "gardenCentre_wikipedia_game": [
+      362.7,
+      -451.4
+    ]
   },
-  {
-   "url": "https://www.wikidata.org/wiki/Q19759496",
-   "title": "Wikidata Q19759496 Two Piece Reclining Figure No. 3 (Henry Moore, LH 478) - has P625 coordinates"
-  },
-  {
-   "url": "https://www.wikidata.org/wiki/Q5358704",
-   "title": "Wikidata Q5358704 Elegy III (Barbara Hepworth)"
-  },
-  {
-   "url": "https://commons.wikimedia.org/wiki/Category:UCLA_Franklin_D._Murphy_Sculpture_Garden",
-   "title": "Wikimedia Commons category (13 files)"
-  },
-  {
-   "url": "https://en.wikipedia.org/wiki/Cubi",
-   "title": "Cubi - Wikipedia (Cubi XX dated 20 Feb 1964)"
-  },
-  {
-   "url": "client/public/world/ucla.json (OSM way/443668571)",
-   "title": "Game world data derived from OpenStreetMap"
+  "works": [
+    {
+      "title": "Two Piece Reclining Figure No. 3",
+      "artist": "Henry Moore",
+      "year": "1961",
+      "material": "bronze",
+      "approxHeight_m": 1.15,
+      "approxFootprint_m": [
+        2.4,
+        1.2
+      ],
+      "silhouetteClass": "reclining figure (two separate organic pieces)",
+      "plinth": "yes - low wide rectangular concrete/stone block ~0.5 m high, ~3.5 x 1.8 m",
+      "location": {
+        "lat": 34.0752,
+        "lon": -118.4407,
+        "description": "Open lawn on the west/south-west side, in front of Broad Art Center. Wikidata P625 has only 4 decimals (about ±10 m)."
+      },
+      "game": [
+        304.3,
+        -464.3
+      ],
+      "sourceUrl": "https://www.wikidata.org/wiki/Q19759496",
+      "verified": true
+    },
+    {
+      "title": "Le chant des voyelles (The Song of the Vowels)",
+      "artist": "Jacques Lipchitz",
+      "year": "1931-32",
+      "material": "bronze (dark patina)",
+      "approxHeight_m": 3.6,
+      "approxFootprint_m": [
+        1.4,
+        1.4
+      ],
+      "silhouetteClass": "column/vertical: cylindrical drum surmounted by an interlocked harp/hands mass",
+      "plinth": "no separate plinth - the bronze drum base sits directly on the paving",
+      "location": {
+        "description": "Stands on a paved plaza or walk at the lawn edge, among brick-banded concrete paving and low planting beds (photo). The exact spot was not confirmed; it is probably on the north plaza side."
+      },
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_3.jpg",
+      "verified": true
+    },
+    {
+      "title": "Standing Woman (Heroic Woman)",
+      "artist": "Gaston Lachaise",
+      "year": "1932",
+      "material": "bronze",
+      "approxHeight_m": 2.2,
+      "approxFootprint_m": [
+        1.0,
+        0.7
+      ],
+      "silhouetteClass": "standing figure (hands on hips, monumental)",
+      "plinth": "integral bronze base on a flat stone/concrete slab about 0.1 m high, set in brick paving",
+      "location": {
+        "description": "On a brick-paved plaza in front of slatted wooden benches, under magnolia/ficus shade (photo). The plaza edge is probably near the north or west buildings."
+      },
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Standing_woman2.jpg",
+      "verified": true
+    },
+    {
+      "title": "Elegy III (Hollow Form with Color)",
+      "artist": "Barbara Hepworth",
+      "year": "1966",
+      "material": "bronze with painted interior",
+      "approxHeight_m": 1.4,
+      "approxFootprint_m": [
+        1.0,
+        0.8
+      ],
+      "silhouetteClass": "pierced/hollow abstract form",
+      "plinth": "yes - stone/concrete block (assumed)",
+      "location": {
+        "description": "In the garden (Wikidata P276). Exact position unknown."
+      },
+      "sourceUrl": "https://www.wikidata.org/wiki/Q5358704",
+      "verified": true
+    },
+    {
+      "title": "Oval Form (Trezion)",
+      "artist": "Barbara Hepworth",
+      "year": "1961-63",
+      "material": "bronze",
+      "approxHeight_m": 1.0,
+      "approxFootprint_m": [
+        0.6,
+        0.35
+      ],
+      "silhouetteClass": "upright pierced oval (ring-like vertical)",
+      "plinth": "yes - square stone block pedestal about 0.6 x 0.6 x 0.7 m",
+      "location": {
+        "description": "On the lawn beside a planting bed, looking across the lawn with jacarandas and curving paths. Identified from a photo, so the identification is probable."
+      },
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Sculpture_Garden.jpg",
+      "verified": false
+    },
+    {
+      "title": "Cubi XX",
+      "artist": "David Smith",
+      "year": "1964",
+      "material": "stainless steel (burnished)",
+      "approxHeight_m": 3.2,
+      "approxFootprint_m": [
+        2.0,
+        0.8
+      ],
+      "silhouetteClass": "cube/geometric: stacked and cantilevered stainless boxes and cylinders",
+      "plinth": "integral low stainless/steel base on a slab",
+      "location": {
+        "description": "In the garden (Wikipedia list; UCLA Magazine photo collage). Exact position unknown."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Cubi",
+      "verified": true
+    },
+    {
+      "title": "Button Flower",
+      "artist": "Alexander Calder",
+      "year": "1959",
+      "material": "painted steel (black/colored sheet and rod)",
+      "approxHeight_m": 2.5,
+      "approxFootprint_m": [
+        2.0,
+        2.0
+      ],
+      "silhouetteClass": "standing mobile/stabile: thin rods with flat discs",
+      "plinth": "low slab (assumed)",
+      "location": {
+        "description": "In the garden (Wikipedia list; UCLA Magazine). Position unknown. A black flat-plate standing piece is visible at the right edge of photo 4."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
+      "verified": true,
+      "verifiedNote": "Title, artist and year verified against the Wikipedia list. Size, material details and position are estimates."
+    },
+    {
+      "title": "Pensive",
+      "artist": "Deborah Butterfield",
+      "year": "c. 1997",
+      "material": "bronze cast from driftwood (grey-brown patina)",
+      "approxHeight_m": 1.9,
+      "approxFootprint_m": [
+        2.6,
+        0.8
+      ],
+      "silhouetteClass": "standing animal (horse, head lowered) of branch-like members",
+      "plinth": "flat round concrete disc about 0.1 m high, about 3.5 m diameter, flush in the lawn",
+      "location": {
+        "description": "On the lawn near the hedge line on the south-west side, with Broad Art Center or Macgowan visible behind (photos 5, 4 and 2020 overview)."
+      },
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_5.jpg",
+      "verified": true
+    },
+    {
+      "title": "L'homme qui marche (The Walking Man)",
+      "artist": "Auguste Rodin",
+      "year": "1878/1899-1900, enlarged 1905-07",
+      "material": "bronze",
+      "approxHeight_m": 2.1,
+      "approxFootprint_m": [
+        1.4,
+        0.7
+      ],
+      "silhouetteClass": "standing figure (striding, headless, armless)",
+      "plinth": "yes - stone pedestal (assumed about 0.8 m)",
+      "location": {
+        "description": "Position unknown. Wikipedia lists it as 'currently under renovation', so it may be off view."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
+      "verified": true,
+      "verifiedNote": "Title, artist and year verified against the Wikipedia list. Size, material details and position are estimates."
+    },
+    {
+      "title": "Bas-Relief I-IV (The Back Series / Nu de dos)",
+      "artist": "Henri Matisse",
+      "year": "1909-1930",
+      "material": "bronze reliefs",
+      "approxHeight_m": 1.9,
+      "approxFootprint_m": [
+        6.1,
+        0.2
+      ],
+      "silhouetteClass": "four wall-mounted reliefs in a row",
+      "plinth": "mounted on a freestanding wall (assumed brick or concrete, about 2.4 m high)",
+      "location": {
+        "description": "In the garden (Wikipedia; UCLA Magazine collage). The wall's position is unknown."
+      },
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
+      "verified": true
+    },
+    {
+      "title": "Mère Ubu",
+      "artist": "Joan Miró",
+      "year": "1975",
+      "material": "bronze",
+      "approxHeight_m": 2.0,
+      "approxFootprint_m": [
+        1.0,
+        0.8
+      ],
+      "silhouetteClass": "standing abstract figure (bulbous, totem-like)",
+      "plinth": "low block (assumed)",
+      "location": {
+        "description": "Position unknown."
+      },
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
+      "verified": true
+    },
+    {
+      "title": "Ram Head with Broken Horn, VI",
+      "artist": "Jack Zajac",
+      "year": "1963",
+      "material": "bronze",
+      "approxHeight_m": 1.3,
+      "approxFootprint_m": [
+        2.0,
+        1.2
+      ],
+      "silhouetteClass": "abstract animal head with large curling horn (sittable)",
+      "plinth": "none or low slab (students sit in it)",
+      "location": {
+        "description": "Position unknown."
+      },
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
+      "verified": true
+    },
+    {
+      "title": "T.E.U.C.L.A.",
+      "artist": "Richard Serra",
+      "year": "2006",
+      "material": "weathering steel (Cor-ten)",
+      "approxHeight_m": 3.5,
+      "approxFootprint_m": [
+        8,
+        4
+      ],
+      "silhouetteClass": "large curved/torqued steel plate(s) (verify form)",
+      "plinth": "no - set directly on ground",
+      "location": {
+        "description": "Assumed near the Broad Art Center (2006 Richard Meier renovation) on the garden's south-west side. Not verified."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
+      "verified": false
+    },
+    {
+      "title": "Dance Columns I and II",
+      "artist": "Robert Graham",
+      "year": "1978",
+      "material": "bronze",
+      "approxHeight_m": 2.7,
+      "approxFootprint_m": [
+        0.5,
+        0.5
+      ],
+      "silhouetteClass": "column/vertical (pair of slender columns with figurative relief)",
+      "plinth": "square base (assumed)",
+      "location": {
+        "description": "Position unknown."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
+      "verified": false
+    },
+    {
+      "title": "Encounter VIII",
+      "artist": "Lynn Chadwick",
+      "year": "1957",
+      "material": "bronze",
+      "approxHeight_m": 1.8,
+      "approxFootprint_m": [
+        1.2,
+        0.7
+      ],
+      "silhouetteClass": "paired angular standing figures",
+      "plinth": "yes (assumed)",
+      "location": {
+        "description": "Position unknown."
+      },
+      "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
+      "verified": true
+    },
+    {
+      "title": "Garden Elements",
+      "artist": "Isamu Noguchi",
+      "year": "1962",
+      "material": "stone (assumed granite/basalt)",
+      "approxHeight_m": 0.5,
+      "approxFootprint_m": [
+        3.0,
+        2.0
+      ],
+      "silhouetteClass": "low ground-level stone group",
+      "plinth": "no",
+      "location": {
+        "description": "Position unknown. A flat pale square slab with dark domes on the lawn in photo 4 could be this work; not confirmed."
+      },
+      "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
+      "verified": false
+    }
+  ],
+  "photoRefs": [
+    {
+      "file": "data/raw/arch/sculpture_garden/2019_UCLA_Murphy_Sculpture_Garden.jpg",
+      "licence": "CC BY-SA 4.0 / GFDL",
+      "author": "Beyond My Ken",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Murphy_Sculpture_Garden.jpg",
+      "whatItShows": "Wide view (geotag 34.074837,-118.440445) of a sunny sloping lawn with a curving pale concrete path, mature jacarandas and pines, and people sitting on the grass. On the left is an abstract dark bronze on a tall square concrete pedestal (about 1.3 m). On the right is a standing bronze on a low block. The backdrop is a 1960s beige/peach brick building with vertical metal sunscreen fins and a trimmed hedge line about 1 m high."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/Murphy_Sculpture_Garden.jpg",
+      "licence": "Public domain",
+      "author": "Simon Cobb",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Murphy_Sculpture_Garden.jpg",
+      "whatItShows": "2020 view toward Broad Art Center/Macgowan. In front is an open lawn with long tree shadows and a big pine. Moore's Two Piece Reclining Figure No.3 sits on a low wide concrete plinth. Butterfield's horse and a dark abstract vertical piece stand on the left by the hedge. Behind is the brick building with metal fins and white towers."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_4.jpg",
+      "licence": "Public domain",
+      "author": "Oleg Alexandrov",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_4.jpg",
+      "whatItShows": "The best layout reference. Curving, branching concrete paths about 2.5 m wide divide mounded lawns. Jacarandas are in bloom and tall pines stand at the centre. Moore stands on a raised plinth in the background. Butterfield's horse is at the far left. In front is a crouched bronze figure on a low round disc. On the right are a flat pale square slab with dark domes and a black Calder-like flat-plate piece."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_2.jpg",
+      "licence": "Public domain",
+      "author": "Oleg Alexandrov",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_2.jpg",
+      "whatItShows": "Formal plaza of light square concrete pavers with brick banding, slim dark lamp posts and a low brick-faced wall beside wide concrete steps with a black metal railing. The plaza opens onto the lawn with paths, jacarandas and pines. The Bunche Hall tower stands behind. Several bronzes are on low blocks, and there is a wooden bench at the left."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_3.jpg",
+      "licence": "Public domain",
+      "author": "Oleg Alexandrov",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_3.jpg",
+      "whatItShows": "Lipchitz's Song of the Vowels: a dark bronze about 3.5 m tall with a cylindrical drum base and a lumpy harp/hands top, set in paving with brick bands. Behind are curving paths, lawn, a dark upright oval bronze and a standing figure on a block."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_1.jpg",
+      "licence": "Public domain",
+      "author": "Oleg Alexandrov",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_1.jpg",
+      "whatItShows": "Entrance sign: a red/brown brick wall (about 2.2 m+) with bronze capital letters and Tefft's bronze bust of Murphy on a dark shelf. Paving with a brick border, shrub beds and a pale abstract on a pedestal on the lawn behind."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_5.jpg",
+      "licence": "Public domain",
+      "author": "Oleg Alexandrov",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_5.jpg",
+      "whatItShows": "Butterfield's Pensive: a grey-brown bronze 'driftwood' horse with its head lowered, on a flat round concrete disc set in the lawn. Behind are a dense hedge, trees and a brick building."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/Standing_woman2.jpg",
+      "licence": "CC BY 2.5",
+      "author": "Geographer (en.wikipedia)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Standing_woman2.jpg",
+      "whatItShows": "Lachaise's Standing Woman: a glossy dark bronze, hands on hips, about 2.2 m tall, on an integral base set on a low slab in brick paving. Wooden slatted benches and a black railing are behind it."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/UCLA_Sculpture_Garden.jpg",
+      "licence": "CC BY 2.5 / GFDL (CC BY-SA 3.0 migrate)",
+      "author": "Infernalfox",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Sculpture_Garden.jpg",
+      "whatItShows": "Hepworth's upright pierced oval bronze on a square stone block in the lawn. Jacarandas are in full lavender bloom over a mounded lawn with curving paths and agapanthus in the foreground."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/Murphy_Sculpture_Garden,_UCLA.jpg",
+      "licence": "CC BY-SA 2.0",
+      "author": "sebi ryffel",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Murphy_Sculpture_Garden,_UCLA.jpg",
+      "whatItShows": "A standing female nude with arms raised to her head (probably Gerhard Marcks's Maja) on a low rectangular concrete block between two path strips. Also visible: a compact rounded bronze on a raised concrete block, a dark abstract on a tall concrete pedestal at the left, pines with red-brown bark, a waste bin and a lamp post."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/Sunny_Sky_at_Murphy_Sculpture_Garden.jpg",
+      "licence": "CC BY-SA 3.0",
+      "author": "Josh Lee",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunny_Sky_at_Murphy_Sculpture_Garden.jpg",
+      "whatItShows": "Under the jacaranda canopy: a twisting dark bronze (unidentified, possibly Arp) on a low round stone drum. A low concrete wall or bench edge is in the foreground and a brick building with dark glazing is behind."
+    },
+    {
+      "file": "data/raw/arch/sculpture_garden/500px_photo_(59701008).jpeg",
+      "licence": "CC BY 3.0",
+      "author": "500px user (unknown)",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:500px_photo_(59701008).jpeg",
+      "whatItShows": "A dark bronze box-shaped fountain sculpture pouring water into a turquoise pool, edged by low brick walls with a concrete cap and a black railing, with smooth grey-trunked coral(?) trees and wide steps. This is probably the small water feature at the south-east (OSM water x 400..423, z -488..-482) near the Coral Tree Walk. The work is not identified."
+    }
+  ],
+  "unverified": [
+    "Exact positions of all works except Moore (Wikidata coordinates). Positions marked 'description' come from photo context only.",
+    "All heights and footprints are estimates from photos or general knowledge, not from Hammer Museum data. hammer.ucla.edu was unreachable (connection refused).",
+    "Serra's T.E.U.C.L.A.: form (torqued/curved plates), size and location near Broad Art Center are unverified.",
+    "Robert Graham's Dance Columns: size and form are unverified.",
+    "Noguchi's Garden Elements material and form are unverified, as is the match to the slab-with-domes seen in photo 4.",
+    "The Hepworth photo is identified as Oval Form (Trezion) from its shape. Elegy III's appearance is not confirmed by photo.",
+    "The standing nude in 'Murphy_Sculpture_Garden,_UCLA.jpg' is probably Gerhard Marcks's Maja.",
+    "Whether the fountain in the 500px photo is inside the garden, and who made it, is unknown.",
+    "The brick plaza is placed toward Bunche Hall (north) from the photo with the tower behind. The Coral Tree Walk at the south comes from OSM.",
+    "Dropped from the candidate list because they are not on the Wikipedia list of works: Mark di Suvero 'Gandydancer's Dream', Rodin 'Adam', Miró 'Mother and Child' (the garden has Miró's 'Mère Ubu'). Zúñiga has 'Desnudo Reclinado' (1970) and 'Madre con niño en la cadera' (1979).",
+    "Wikimedia API endpoints were rate-limited (HTTP 429). Data came from HTML pages, Special:EntityData and Special:Search instead. One Commons file (Sculpting_sunlight) could not be downloaded; its geotag points to the campus centre and is unreliable."
+  ],
+  "modelPlacement": {
+    "description": "Original abstract stand-ins in tools/blender/buildings/sculpture_garden.py, with the real title and artist for an in-game plaque. Game coordinates (x east, z south). Plus 16 unnamed generic stand-ins for the garden's other works.",
+    "works": [
+      {
+        "title": "Two Piece Reclining Figure No. 3",
+        "artist": "Henry Moore",
+        "game": [
+          304.4,
+          -464.0
+        ],
+        "standIn": "reclining two-part mass",
+        "positionVerified": true,
+        "note": "Wikidata coordinates (4 decimals, about ±10 m)"
+      },
+      {
+        "title": "Song of the Vowels",
+        "artist": "Jacques Lipchitz",
+        "game": [
+          372.0,
+          -406.5
+        ],
+        "standIn": "column on drum with lobed crown",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Standing Woman",
+        "artist": "Gaston Lachaise",
+        "game": [
+          348.0,
+          -402.5
+        ],
+        "standIn": "standing figure",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Elegy III",
+        "artist": "Barbara Hepworth",
+        "game": [
+          318.0,
+          -425.0
+        ],
+        "standIn": "open hollow shell, pale interior",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Oval Form (Trezion)",
+        "artist": "Barbara Hepworth",
+        "game": [
+          362.0,
+          -441.0
+        ],
+        "standIn": "pierced oval on pedestal",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Cubi XX",
+        "artist": "David Smith",
+        "game": [
+          396.0,
+          -442.0
+        ],
+        "standIn": "stacked polished steel boxes and cylinder",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Button Flower",
+        "artist": "Alexander Calder",
+        "game": [
+          409.0,
+          -432.0
+        ],
+        "standIn": "painted steel stem with discs",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Pensive",
+        "artist": "Deborah Butterfield",
+        "game": [
+          316.0,
+          -456.0
+        ],
+        "standIn": "branch-bar quadruped on disc",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "The Walking Man",
+        "artist": "Auguste Rodin",
+        "game": [
+          338.0,
+          -449.0
+        ],
+        "standIn": "headless armless striding figure",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Mère Ubu",
+        "artist": "Joan Miró",
+        "game": [
+          366.0,
+          -470.0
+        ],
+        "standIn": "lumpy upright figure on pedestal",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "T.E.U.C.L.A.",
+        "artist": "Richard Serra",
+        "game": [
+          322.0,
+          -487.0
+        ],
+        "standIn": "two curved weathering-steel plates",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Dance Columns I and II",
+        "artist": "Robert Graham",
+        "game": [
+          392.0,
+          -462.0
+        ],
+        "standIn": "pair of slender columns",
+        "positionVerified": false,
+        "note": "placed by the modeller from photo descriptions; not verified"
+      },
+      {
+        "title": "Bas-Relief I-IV (The Backs)",
+        "artist": "Henri Matisse",
+        "game": [
+          308.0,
+          -404.0
+        ],
+        "standIn": "four tall bronze relief panels on a concrete wall",
+        "positionVerified": false,
+        "note": "placed by the modeller; not verified"
+      }
+    ]
   }
- ],
- "facts": [
-  {
-   "claim": "Garden spans more than five acres (~2 ha) on UCLA's north campus.",
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
-  },
-  {
-   "claim": "Formally opened in 1967; holds more than 70 modern and contemporary sculptures; run by the Hammer Museum.",
-   "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden"
-  },
-  {
-   "claim": "Created by Chancellor Franklin D. Murphy with campus (landscape) architect Ralph D. Cornell on what had been a gravel parking lot.",
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
-  },
-  {
-   "claim": "Site lies between the (then) Research Library [now Charles E. Young Research Library], Dickson Art Center [now Broad Art Center], the Social Sciences Building [now Bunche Hall], Macgowan Hall and the Graduate School of Business Administration building [now the Public Affairs Building].",
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
-  },
-  {
-   "claim": "Layout: a formal plaza paved in brick, a walkway formed by a triple row of South African coral trees (Erythrina caffra), and an informal sloping lawn ('gentle mounds') cut with curving, textured pathways.",
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
-  },
-  {
-   "claim": "Jacaranda trees (periwinkle/lavender bloom in spring) with agapanthus planted below.",
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
-  },
-  {
-   "claim": "First acquisition was Lipchitz's Song of the Vowels; Lipchitz, Calder, Hepworth and Moore works came from the David Bright estate in 1965.",
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
-  },
-  {
-   "claim": "A giant bronze ram's head (Zajac) is used by students as a seat; a horse sculpture (Butterfield) drops its head as if to drink.",
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history"
-  },
-  {
-   "claim": "Wikipedia point for the garden: 34.0750833 N, 118.4400667 W.",
-   "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden"
-  },
-  {
-   "claim": "Entrance: red-brick wall with bronze letters 'FRANKLIN D. MURPHY SCULPTURE GARDEN' and a bronze bust of Murphy (Elden Tefft, 1960) on a small shelf.",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_1.jpg"
-  },
-  {
-   "claim": "OSM: the named lawn spans game x 288..438, z -488..-395 (~150 x 93 m); 'Coral Tree Walk' (way/1171486864) runs along its south edge at z~-493, x 325..439; a small water feature (way/184708008) at x 400..423, z -488..-482.",
-   "sourceUrl": "client/public/world/ucla.json (OSM way/443668571)"
-  }
- ],
- "dimensions": {
-  "area_acres": 5.0,
-  "area_m2_approx": 20200,
-  "osmLawn_game_bbox": {
-   "x": [
-    288,
-    438
-   ],
-   "z": [
-    -488,
-    -395
-   ]
-  },
-  "osmLawn_extent_m": [
-   150,
-   93
-  ],
-  "pathWidth_m": 2.5,
-  "coralTreeWalk_width_m_est": 6,
-  "coralTreeWalk_game": [
-   [
-    325,
-    -493
-   ],
-   [
-    439,
-    -494
-   ]
-  ],
-  "waterFeature_game_bbox": {
-   "x": [
-    400,
-    423
-   ],
-   "z": [
-    -488,
-    -482
-   ]
-  },
-  "lawnMoundRelief_m_est": [
-   0.5,
-   1.5
-  ],
-  "lowWall_height_m_est": [
-   0.45,
-   0.9
-  ],
-  "entranceSignWall_height_m_est": 2.2,
-  "typicalPlinth_m_est": {
-   "lowSlab": 0.15,
-   "block": [
-    0.5,
-    0.9
-   ],
-   "tallPedestal": [
-    1.1,
-    1.4
-   ]
-  },
-  "jacaranda_height_m_est": [
-   7,
-   10
-  ],
-  "coralTree_height_m_est": [
-   8,
-   12
-  ],
-  "pine_height_m_est": [
-   15,
-   22
-  ]
- },
- "materials": {
-  "lawn": "#5E8A3A",
-  "lawnShade": "#3F6A2A",
-  "concretePath": "#CFC7B8",
-  "plazaPaverLight": "#D8CFC2",
-  "brickWall": "#A5553E",
-  "brickPaving": "#94543F",
-  "concretePlinth": "#B9B2A4",
-  "stonePedestal": "#A9A196",
-  "bronzePatinaDark": "#2F2A24",
-  "bronzePatinaGreen": "#4A5244",
-  "bronzeDriftwoodGrey": "#7E7A6E",
-  "stainlessSteel": "#C4C8CB",
-  "weatheringSteel": "#6E3F22",
-  "paintedSteelBlack": "#1E1E1E",
-  "jacarandaBloom": "#8F7FC8",
-  "jacarandaLeaf": "#6E9A3C",
-  "coralTreeBark": "#9C978F",
-  "pineBark": "#7A4632",
-  "pineNeedles": "#2F4A2A",
-  "hedge": "#3D5A2B",
-  "agapanthusLeaf": "#4F7A35",
-  "woodBench": "#A8643A",
-  "broadArtCenterStucco": "#D7B48E",
-  "bunchHallConcrete": "#B5B1A8"
- },
- "definingFeatures": [
-  "Gently mounded, sloping open lawn cut by curving ~2.5 m concrete paths (exposed-aggregate/textured).",
-  "Sculptures scattered on the lawns, mostly dark bronze, each on its own plinth: flat round or square slab, low concrete block or tall square concrete pedestal.",
-  "Jacarandas (lavender bloom), tall Canary/Italian stone-type pines, eucalyptus/sycamore and smooth grey-trunked coral trees.",
-  "Coral Tree Walk: triple row of South African coral trees along the south edge (toward Macgowan Hall).",
-  "Formal paved plaza with brick banding, wooden slatted benches, low brick-faced walls and wide steps (toward Bunche Hall / north edge).",
-  "Red-brick entrance wall with bronze lettering and Murphy bust.",
-  "Low clipped hedges (pittosporum/privet-like) and agapanthus beds lining the lawn edges and building bases.",
-  "Backdrop of 1960s campus buildings: Broad Art Center (beige brick with vertical metal sunscreen fins), Macgowan Hall, 11-storey Bunche Hall tower, Public Affairs Building."
- ],
- "site": {
-  "boundingBuildings": {
-   "north": "Bunche Hall (11-storey tower, game x 273..386, z -395..-332)",
-   "west": "Charles E. Young Research Library (x 194..268, z -467..-398)",
-   "southwest": "Broad Art Center (ex-Dickson Art Center; x 236..320, z -593..-490)",
-   "south": "Macgowan Hall (x 330..426, z -574..-506) beyond the Coral Tree Walk",
-   "east": "Public Affairs Building (ex-Graduate School of Business; x 420..472, z -446..-314)"
-  },
-  "layout": "An informal, gently sloping lawn of ~150 x 93 m sits in the middle. Curving footpaths meet at a hub near (346,-438)/(354,-453). One path runs diagonally from the NW corner (298,-398) east to (401,-418). Another runs SW from (373,-439) to the Broad Art Center/Coral Tree Walk junction (325,-493). A third runs from (298,-452) to (354,-453). A N-S path runs along the west edge at x~298, and a path along the east side runs from (401,-418) to (420,-467) to (442,-475). Paved plaza areas with steps lie along the north edge by Bunche Hall (paths and steps at z -357..-401). The straight Coral Tree Walk lines the south edge, and the main entrance sign wall stands at a paved corner. Sculptures stand on the lawns, mostly 5-20 m apart, with several bronzes on plazas at path edges.",
-  "osmPathsInside": [
-   "way/1152296281",
-   "way/538589050",
-   "way/538589051",
-   "way/538589052",
-   "way/538589053",
-   "way/191331618",
-   "way/1171486863",
-   "way/1289729363",
-   "way/1067733275",
-   "way/1067733276",
-   "way/975898693",
-   "way/203307742",
-   "way/44653983",
-   "way/1171486864 (Coral Tree Walk)"
-  ],
-  "osmTreesInside_game": [
-   [
-    387.8,
-    -427.4
-   ],
-   [
-    304.5,
-    -429.4
-   ],
-   [
-    377.1,
-    -479.1
-   ],
-   [
-    414.7,
-    -409.5
-   ]
-  ],
-  "treeNote": "OSM has only ~4 tree nodes inside the lawn. The photos show dozens of jacarandas and pines, so scatter about 40-60 trees: jacarandas on the lawn, a pine clump at the centre and west, and the coral-tree triple row along z~-493.",
-  "gardenCentre_wikipedia_game": [
-   362.7,
-   -451.4
-  ]
- },
- "works": [
-  {
-   "title": "Two Piece Reclining Figure No. 3",
-   "artist": "Henry Moore",
-   "year": "1961",
-   "material": "bronze",
-   "approxHeight_m": 1.15,
-   "approxFootprint_m": [
-    2.4,
-    1.2
-   ],
-   "silhouetteClass": "reclining figure (two separate organic pieces)",
-   "plinth": "yes - low wide rectangular concrete/stone block ~0.5 m high, ~3.5 x 1.8 m",
-   "location": {
-    "lat": 34.0752,
-    "lon": -118.4407,
-    "description": "Open lawn on the west/south-west side, in front of Broad Art Center. Wikidata P625 has only 4 decimals (about ±10 m)."
-   },
-   "game": [
-    304.3,
-    -464.3
-   ],
-   "sourceUrl": "https://www.wikidata.org/wiki/Q19759496",
-   "verified": true
-  },
-  {
-   "title": "Le chant des voyelles (The Song of the Vowels)",
-   "artist": "Jacques Lipchitz",
-   "year": "1931-32",
-   "material": "bronze (dark patina)",
-   "approxHeight_m": 3.6,
-   "approxFootprint_m": [
-    1.4,
-    1.4
-   ],
-   "silhouetteClass": "column/vertical: cylindrical drum surmounted by an interlocked harp/hands mass",
-   "plinth": "no separate plinth - the bronze drum base sits directly on the paving",
-   "location": {
-    "description": "Stands on a paved plaza or walk at the lawn edge, among brick-banded concrete paving and low planting beds (photo). The exact spot was not confirmed; it is probably on the north plaza side."
-   },
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_3.jpg",
-   "verified": true
-  },
-  {
-   "title": "Standing Woman (Heroic Woman)",
-   "artist": "Gaston Lachaise",
-   "year": "1932",
-   "material": "bronze",
-   "approxHeight_m": 2.2,
-   "approxFootprint_m": [
-    1.0,
-    0.7
-   ],
-   "silhouetteClass": "standing figure (hands on hips, monumental)",
-   "plinth": "integral bronze base on a flat stone/concrete slab about 0.1 m high, set in brick paving",
-   "location": {
-    "description": "On a brick-paved plaza in front of slatted wooden benches, under magnolia/ficus shade (photo). The plaza edge is probably near the north or west buildings."
-   },
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Standing_woman2.jpg",
-   "verified": true
-  },
-  {
-   "title": "Elegy III (Hollow Form with Color)",
-   "artist": "Barbara Hepworth",
-   "year": "1966",
-   "material": "bronze with painted interior",
-   "approxHeight_m": 1.4,
-   "approxFootprint_m": [
-    1.0,
-    0.8
-   ],
-   "silhouetteClass": "pierced/hollow abstract form",
-   "plinth": "yes - stone/concrete block (assumed)",
-   "location": {
-    "description": "In the garden (Wikidata P276). Exact position unknown."
-   },
-   "sourceUrl": "https://www.wikidata.org/wiki/Q5358704",
-   "verified": true
-  },
-  {
-   "title": "Oval Form (Trezion)",
-   "artist": "Barbara Hepworth",
-   "year": "1961-63",
-   "material": "bronze",
-   "approxHeight_m": 1.0,
-   "approxFootprint_m": [
-    0.6,
-    0.35
-   ],
-   "silhouetteClass": "upright pierced oval (ring-like vertical)",
-   "plinth": "yes - square stone block pedestal about 0.6 x 0.6 x 0.7 m",
-   "location": {
-    "description": "On the lawn beside a planting bed, looking across the lawn with jacarandas and curving paths. Identified from a photo, so the identification is probable."
-   },
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Sculpture_Garden.jpg",
-   "verified": false
-  },
-  {
-   "title": "Cubi XX",
-   "artist": "David Smith",
-   "year": "1964",
-   "material": "stainless steel (burnished)",
-   "approxHeight_m": 3.2,
-   "approxFootprint_m": [
-    2.0,
-    0.8
-   ],
-   "silhouetteClass": "cube/geometric: stacked and cantilevered stainless boxes and cylinders",
-   "plinth": "integral low stainless/steel base on a slab",
-   "location": {
-    "description": "In the garden (Wikipedia list; UCLA Magazine photo collage). Exact position unknown."
-   },
-   "sourceUrl": "https://en.wikipedia.org/wiki/Cubi",
-   "verified": true
-  },
-  {
-   "title": "Button Flower",
-   "artist": "Alexander Calder",
-   "year": "1959",
-   "material": "painted steel (black/colored sheet and rod)",
-   "approxHeight_m": 2.5,
-   "approxFootprint_m": [
-    2.0,
-    2.0
-   ],
-   "silhouetteClass": "standing mobile/stabile: thin rods with flat discs",
-   "plinth": "low slab (assumed)",
-   "location": {
-    "description": "In the garden (Wikipedia list; UCLA Magazine). Position unknown. A black flat-plate standing piece is visible at the right edge of photo 4."
-   },
-   "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
-   "verified": true,
-   "verifiedNote": "Title, artist and year verified against the Wikipedia list. Size, material details and position are estimates."
-  },
-  {
-   "title": "Pensive",
-   "artist": "Deborah Butterfield",
-   "year": "c. 1997",
-   "material": "bronze cast from driftwood (grey-brown patina)",
-   "approxHeight_m": 1.9,
-   "approxFootprint_m": [
-    2.6,
-    0.8
-   ],
-   "silhouetteClass": "standing animal (horse, head lowered) of branch-like members",
-   "plinth": "flat round concrete disc about 0.1 m high, about 3.5 m diameter, flush in the lawn",
-   "location": {
-    "description": "On the lawn near the hedge line on the south-west side, with Broad Art Center or Macgowan visible behind (photos 5, 4 and 2020 overview)."
-   },
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_5.jpg",
-   "verified": true
-  },
-  {
-   "title": "L'homme qui marche (The Walking Man)",
-   "artist": "Auguste Rodin",
-   "year": "1878/1899-1900, enlarged 1905-07",
-   "material": "bronze",
-   "approxHeight_m": 2.1,
-   "approxFootprint_m": [
-    1.4,
-    0.7
-   ],
-   "silhouetteClass": "standing figure (striding, headless, armless)",
-   "plinth": "yes - stone pedestal (assumed about 0.8 m)",
-   "location": {
-    "description": "Position unknown. Wikipedia lists it as 'currently under renovation', so it may be off view."
-   },
-   "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
-   "verified": true,
-   "verifiedNote": "Title, artist and year verified against the Wikipedia list. Size, material details and position are estimates."
-  },
-  {
-   "title": "Bas-Relief I-IV (The Back Series / Nu de dos)",
-   "artist": "Henri Matisse",
-   "year": "1909-1930",
-   "material": "bronze reliefs",
-   "approxHeight_m": 1.9,
-   "approxFootprint_m": [
-    6.1,
-    0.2
-   ],
-   "silhouetteClass": "four wall-mounted reliefs in a row",
-   "plinth": "mounted on a freestanding wall (assumed brick or concrete, about 2.4 m high)",
-   "location": {
-    "description": "In the garden (Wikipedia; UCLA Magazine collage). The wall's position is unknown."
-   },
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
-   "verified": true
-  },
-  {
-   "title": "Mère Ubu",
-   "artist": "Joan Miró",
-   "year": "1975",
-   "material": "bronze",
-   "approxHeight_m": 2.0,
-   "approxFootprint_m": [
-    1.0,
-    0.8
-   ],
-   "silhouetteClass": "standing abstract figure (bulbous, totem-like)",
-   "plinth": "low block (assumed)",
-   "location": {
-    "description": "Position unknown."
-   },
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
-   "verified": true
-  },
-  {
-   "title": "Ram Head with Broken Horn, VI",
-   "artist": "Jack Zajac",
-   "year": "1963",
-   "material": "bronze",
-   "approxHeight_m": 1.3,
-   "approxFootprint_m": [
-    2.0,
-    1.2
-   ],
-   "silhouetteClass": "abstract animal head with large curling horn (sittable)",
-   "plinth": "none or low slab (students sit in it)",
-   "location": {
-    "description": "Position unknown."
-   },
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
-   "verified": true
-  },
-  {
-   "title": "T.E.U.C.L.A.",
-   "artist": "Richard Serra",
-   "year": "2006",
-   "material": "weathering steel (Cor-ten)",
-   "approxHeight_m": 3.5,
-   "approxFootprint_m": [
-    8,
-    4
-   ],
-   "silhouetteClass": "large curved/torqued steel plate(s) (verify form)",
-   "plinth": "no - set directly on ground",
-   "location": {
-    "description": "Assumed near the Broad Art Center (2006 Richard Meier renovation) on the garden's south-west side. Not verified."
-   },
-   "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
-   "verified": false
-  },
-  {
-   "title": "Dance Columns I and II",
-   "artist": "Robert Graham",
-   "year": "1978",
-   "material": "bronze",
-   "approxHeight_m": 2.7,
-   "approxFootprint_m": [
-    0.5,
-    0.5
-   ],
-   "silhouetteClass": "column/vertical (pair of slender columns with figurative relief)",
-   "plinth": "square base (assumed)",
-   "location": {
-    "description": "Position unknown."
-   },
-   "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
-   "verified": false
-  },
-  {
-   "title": "Encounter VIII",
-   "artist": "Lynn Chadwick",
-   "year": "1957",
-   "material": "bronze",
-   "approxHeight_m": 1.8,
-   "approxFootprint_m": [
-    1.2,
-    0.7
-   ],
-   "silhouetteClass": "paired angular standing figures",
-   "plinth": "yes (assumed)",
-   "location": {
-    "description": "Position unknown."
-   },
-   "sourceUrl": "https://newsroom.ucla.edu/magazine/franklin-d-murphy-sculpture-garden-history",
-   "verified": true
-  },
-  {
-   "title": "Garden Elements",
-   "artist": "Isamu Noguchi",
-   "year": "1962",
-   "material": "stone (assumed granite/basalt)",
-   "approxHeight_m": 0.5,
-   "approxFootprint_m": [
-    3.0,
-    2.0
-   ],
-   "silhouetteClass": "low ground-level stone group",
-   "plinth": "no",
-   "location": {
-    "description": "Position unknown. A flat pale square slab with dark domes on the lawn in photo 4 could be this work; not confirmed."
-   },
-   "sourceUrl": "https://en.wikipedia.org/wiki/Franklin_D._Murphy_Sculpture_Garden",
-   "verified": false
-  }
- ],
- "photoRefs": [
-  {
-   "file": "data/raw/arch/sculpture_garden/2019_UCLA_Murphy_Sculpture_Garden.jpg",
-   "licence": "CC BY-SA 4.0 / GFDL",
-   "author": "Beyond My Ken",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:2019_UCLA_Murphy_Sculpture_Garden.jpg",
-   "whatItShows": "Wide view (geotag 34.074837,-118.440445) of a sunny sloping lawn with a curving pale concrete path, mature jacarandas and pines, and people sitting on the grass. On the left is an abstract dark bronze on a tall square concrete pedestal (about 1.3 m). On the right is a standing bronze on a low block. The backdrop is a 1960s beige/peach brick building with vertical metal sunscreen fins and a trimmed hedge line about 1 m high."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/Murphy_Sculpture_Garden.jpg",
-   "licence": "Public domain",
-   "author": "Simon Cobb",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Murphy_Sculpture_Garden.jpg",
-   "whatItShows": "2020 view toward Broad Art Center/Macgowan. In front is an open lawn with long tree shadows and a big pine. Moore's Two Piece Reclining Figure No.3 sits on a low wide concrete plinth. Butterfield's horse and a dark abstract vertical piece stand on the left by the hedge. Behind is the brick building with metal fins and white towers."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_4.jpg",
-   "licence": "Public domain",
-   "author": "Oleg Alexandrov",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_4.jpg",
-   "whatItShows": "The best layout reference. Curving, branching concrete paths about 2.5 m wide divide mounded lawns. Jacarandas are in bloom and tall pines stand at the centre. Moore stands on a raised plinth in the background. Butterfield's horse is at the far left. In front is a crouched bronze figure on a low round disc. On the right are a flat pale square slab with dark domes and a black Calder-like flat-plate piece."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_2.jpg",
-   "licence": "Public domain",
-   "author": "Oleg Alexandrov",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_2.jpg",
-   "whatItShows": "Formal plaza of light square concrete pavers with brick banding, slim dark lamp posts and a low brick-faced wall beside wide concrete steps with a black metal railing. The plaza opens onto the lawn with paths, jacarandas and pines. The Bunche Hall tower stands behind. Several bronzes are on low blocks, and there is a wooden bench at the left."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_3.jpg",
-   "licence": "Public domain",
-   "author": "Oleg Alexandrov",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_3.jpg",
-   "whatItShows": "Lipchitz's Song of the Vowels: a dark bronze about 3.5 m tall with a cylindrical drum base and a lumpy harp/hands top, set in paving with brick bands. Behind are curving paths, lawn, a dark upright oval bronze and a standing figure on a block."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_1.jpg",
-   "licence": "Public domain",
-   "author": "Oleg Alexandrov",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_1.jpg",
-   "whatItShows": "Entrance sign: a red/brown brick wall (about 2.2 m+) with bronze capital letters and Tefft's bronze bust of Murphy on a dark shelf. Paving with a brick border, shrub beds and a pale abstract on a pedestal on the lawn behind."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_5.jpg",
-   "licence": "Public domain",
-   "author": "Oleg Alexandrov",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Franklin_D._Murphy_Sculpture_Garden_picture_5.jpg",
-   "whatItShows": "Butterfield's Pensive: a grey-brown bronze 'driftwood' horse with its head lowered, on a flat round concrete disc set in the lawn. Behind are a dense hedge, trees and a brick building."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/Standing_woman2.jpg",
-   "licence": "CC BY 2.5",
-   "author": "Geographer (en.wikipedia)",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Standing_woman2.jpg",
-   "whatItShows": "Lachaise's Standing Woman: a glossy dark bronze, hands on hips, about 2.2 m tall, on an integral base set on a low slab in brick paving. Wooden slatted benches and a black railing are behind it."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/UCLA_Sculpture_Garden.jpg",
-   "licence": "CC BY 2.5 / GFDL (CC BY-SA 3.0 migrate)",
-   "author": "Infernalfox",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_Sculpture_Garden.jpg",
-   "whatItShows": "Hepworth's upright pierced oval bronze on a square stone block in the lawn. Jacarandas are in full lavender bloom over a mounded lawn with curving paths and agapanthus in the foreground."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/Murphy_Sculpture_Garden,_UCLA.jpg",
-   "licence": "CC BY-SA 2.0",
-   "author": "sebi ryffel",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Murphy_Sculpture_Garden,_UCLA.jpg",
-   "whatItShows": "A standing female nude with arms raised to her head (probably Gerhard Marcks's Maja) on a low rectangular concrete block between two path strips. Also visible: a compact rounded bronze on a raised concrete block, a dark abstract on a tall concrete pedestal at the left, pines with red-brown bark, a waste bin and a lamp post."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/Sunny_Sky_at_Murphy_Sculpture_Garden.jpg",
-   "licence": "CC BY-SA 3.0",
-   "author": "Josh Lee",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:Sunny_Sky_at_Murphy_Sculpture_Garden.jpg",
-   "whatItShows": "Under the jacaranda canopy: a twisting dark bronze (unidentified, possibly Arp) on a low round stone drum. A low concrete wall or bench edge is in the foreground and a brick building with dark glazing is behind."
-  },
-  {
-   "file": "data/raw/arch/sculpture_garden/500px_photo_(59701008).jpeg",
-   "licence": "CC BY 3.0",
-   "author": "500px user (unknown)",
-   "sourceUrl": "https://commons.wikimedia.org/wiki/File:500px_photo_(59701008).jpeg",
-   "whatItShows": "A dark bronze box-shaped fountain sculpture pouring water into a turquoise pool, edged by low brick walls with a concrete cap and a black railing, with smooth grey-trunked coral(?) trees and wide steps. This is probably the small water feature at the south-east (OSM water x 400..423, z -488..-482) near the Coral Tree Walk. The work is not identified."
-  }
- ],
- "unverified": [
-  "Exact positions of all works except Moore (Wikidata coordinates). Positions marked 'description' come from photo context only.",
-  "All heights and footprints are estimates from photos or general knowledge, not from Hammer Museum data. hammer.ucla.edu was unreachable (connection refused).",
-  "Serra's T.E.U.C.L.A.: form (torqued/curved plates), size and location near Broad Art Center are unverified.",
-  "Robert Graham's Dance Columns: size and form are unverified.",
-  "Noguchi's Garden Elements material and form are unverified, as is the match to the slab-with-domes seen in photo 4.",
-  "The Hepworth photo is identified as Oval Form (Trezion) from its shape. Elegy III's appearance is not confirmed by photo.",
-  "The standing nude in 'Murphy_Sculpture_Garden,_UCLA.jpg' is probably Gerhard Marcks's Maja.",
-  "Whether the fountain in the 500px photo is inside the garden, and who made it, is unknown.",
-  "The brick plaza is placed toward Bunche Hall (north) from the photo with the tower behind. The Coral Tree Walk at the south comes from OSM.",
-  "Dropped from the candidate list because they are not on the Wikipedia list of works: Mark di Suvero 'Gandydancer's Dream', Rodin 'Adam', Miró 'Mother and Child' (the garden has Miró's 'Mère Ubu'). Zúñiga has 'Desnudo Reclinado' (1970) and 'Madre con niño en la cadera' (1979).",
-  "Wikimedia API endpoints were rate-limited (HTTP 429). Data came from HTML pages, Special:EntityData and Special:Search instead. One Commons file (Sculpting_sunlight) could not be downloaded; its geotag points to the campus centre and is unreliable."
- ]
 }

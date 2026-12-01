@@ -21,9 +21,12 @@ from ucla_arch import geom
 import sitekit as sk
 
 sk.define_site_materials()
-sk.smooth('lamp', 'bronze', 'bronze_green', 'bronze_light', 'steel_bright', 'marble', 'stone_round')
+sk.smooth('lamp', 'bronze', 'plinth_round', 'bronze_green', 'bronze_light', 'steel_bright', 'marble', 'stone_round')
+materials.define('bronze', texture=sk._noise_tex((0.20, 0.17, 0.14), 0.2, 20, 3, streak=0.25), tile=(1.5, 1.5), metal=0.55, rough=0.5)
+materials.define('bronze_green', texture=sk._noise_tex((0.26, 0.29, 0.24), 0.2, 20, 5, streak=0.3), tile=(1.5, 1.5), metal=0.4, rough=0.55)
+materials.define('steel_bright', color=(0.80, 0.80, 0.79), metal=1.0, rough=0.15)
 materials.define('stone_round', texture='stone', tile=(2.0, 2.0), rough=0.82)
-materials.define('plinth', texture=sk._noise_tex((0.72, 0.69, 0.63), 0.07, 30, 12), tile=(2.0, 2.0), rough=0.85)
+materials.define('plinth', texture=sk._noise_tex((0.66, 0.63, 0.58), 0.07, 30, 12), tile=(2.0, 2.0), rough=0.85)
 materials.define('path', texture=sk._noise_tex((0.70, 0.68, 0.63), 0.04, 40, 13), tile=(3.0, 3.0), rough=0.9)
 
 b = Building('sculpture_garden', name='Franklin D. Murphy Sculpture Garden')
@@ -114,7 +117,7 @@ def E(co, size, r=1.0, rot=None, neg=False):
 
 def reclining(x, y, heading):
     """Low, two-part reclining mass (Moore class): two smooth lumps with a gap."""
-    z = plinth(x, y, 3.2, 1.7, 0.45, math.radians(90 - heading))
+    z = plinth(x, y, 3.2, 1.7, 0.35, math.radians(90 - heading))
     blobs([E((-0.7, 0, 0.35), (0.75, 0.5, 0.38)), E((-1.05, 0.05, 0.75), (0.35, 0.3, 0.45), rot=(0, -0.4, 0)),
            E((-0.45, 0, 0.45), (0.3, 0.25, 0.3), neg=True),
            E((0.75, 0, 0.3), (0.6, 0.45, 0.33)), E((1.0, -0.05, 0.6), (0.3, 0.3, 0.38), rot=(0, 0.5, 0))],
@@ -130,30 +133,44 @@ def column_on_drum(x, y):
           'bronze', x, y, z, 0.0, res=0.04)
 
 
+def walking_torso(x, y, heading):
+    """Headless, armless striding figure: a torso mass on two long legs in a wide stride (Rodin class)."""
+    z = plinth(x, y, 1.3, 0.8, 0.35, math.radians(90 - heading))
+    chain = []
+    for (p, q) in (((0.05, 0.12, 1.05), (0.5, 0.13, 0.08)), ((0.0, -0.12, 1.05), (-0.48, -0.13, 0.08))):
+        for k in range(9):
+            t = k / 8
+            chain.append(dict(co=tuple(p[i] + (q[i] - p[i]) * t for i in range(3)), r=0.3 - 0.08 * t))
+    blobs([E((0, 0, 1.45), (0.32, 0.38, 0.47), rot=(0, 0.12, 0)), E((0.02, 0, 1.05), (0.26, 0.32, 0.27)),
+           E((0.6, 0.13, 0.06), (0.26, 0.12, 0.08)), E((-0.58, -0.13, 0.06), (0.26, 0.12, 0.08))] + chain,
+          'bronze', x, y, z, heading, res=0.03, threshold=0.6)
+
+
 def standing_figure(x, y, heading, h=2.2, mat='bronze', stride=0.0):
     """Abstracted standing figure: stacked smooth masses on a slab (Lachaise / Rodin class)."""
     z = plinth(x, y, 1.0, 1.0, 0.35)
     s = h / 2.2
     legs = [E((0.0, 0.14, 0.55), (0.22, 0.22, 0.7)), E((stride * 0.6, -0.14, 0.55), (0.22, 0.22, 0.7), rot=(0, -stride * 0.6, 0)),
             E((0.03, 0.15, 0.08), (0.2, 0.1, 0.08)), E((stride * 1.6, -0.15, 0.08), (0.2, 0.1, 0.08))]
-    blobs([E((0, 0, 1.2), (0.28, 0.36, 0.38)), E((0, 0, 1.6), (0.27, 0.4, 0.33)), E((0, 0, 1.92), (0.12, 0.12, 0.15)),
-           dict(co=(0.02, 0, 2.08), r=0.2), E((0, 0.36, 1.45), (0.14, 0.14, 0.45), rot=(0.12, 0, 0)),
-           E((0, -0.36, 1.45), (0.14, 0.14, 0.45), rot=(-0.12, 0, 0))] + legs,
+    blobs([E((0, 0, 1.15), (0.33, 0.48, 0.38)), E((0, 0, 1.6), (0.28, 0.42, 0.33)), E((0, 0, 1.92), (0.12, 0.12, 0.15)),
+           dict(co=(0.02, 0, 2.08), r=0.2), E((0, 0.42, 1.75), (0.14, 0.24, 0.2), rot=(0.6, 0, 0)),
+           E((0, -0.42, 1.75), (0.14, 0.24, 0.2), rot=(-0.6, 0, 0))] + legs,
           mat, x, y, z, heading, res=0.03, threshold=0.4)
 
 
 def hollow_form(x, y, h=1.4):
-    """Hollow, open bronze form with a lighter inside (Hepworth class)."""
+    """Open bronze shell cut away on one side so its pale painted interior shows (Hepworth class)."""
     z = plinth(x, y, 1.3, 1.3, 0.6)
-    sk.lathe(B, x, y, [(0.25, z), (0.5, z + 0.3), (0.62, z + 0.8), (0.55, z + h)], 'bronze', seg=24)
-    sk.lathe(B, x, y, [(0.5, z + h), (0.56, z + 0.8), (0.45, z + 0.35), (0.15, z + 0.12)], 'steel_white', seg=24)
-    sk.annulus(B, x, y, 0.5, 0.55, z + h, 'bronze', seg=24)
+    prof = [(0.2, z), (0.45, z + 0.2), (0.6, z + 0.6), (0.58, z + 1.0), (0.42, z + h)]
+    sk.lathe(B, x, y, prof, 'bronze', seg=24, a0=0.9, a1=0.9 + 1.55 * math.pi)
+    sk.lathe(B, x, y, [(r - 0.06, zz) for r, zz in prof][::-1], 'steel_white', seg=24, a0=0.9, a1=0.9 + 1.55 * math.pi)
+    sk.disc(B, x, y, 0.2, z + 0.02, 'steel_white', seg=12)
 
 
 def pierced_oval(x, y):
     """Smooth oval with a hole through it, on a stone block (Hepworth class)."""
-    z = plinth(x, y, 0.9, 0.9, 0.7)
-    blobs([E((0, 0, 0.5), (0.65, 0.4, 0.5)), E((0, 0, 0.5), (0.25, 0.8, 0.25), neg=True)], 'bronze', x, y, z, 30.0, res=0.03)
+    z = plinth(x, y, 0.6, 0.6, 1.2)
+    blobs([E((0, 0, 0.5), (0.65, 0.4, 0.5)), E((0, 0, 0.5), (0.25, 0.8, 0.25), neg=True)], 'bronze', x, y, z - 0.22, 30.0, res=0.03)
 
 
 def stacked_steel(x, y, heading):
@@ -184,8 +201,8 @@ def plate_flower(x, y):
 
 def branch_horse(x, y, heading):
     """Quadruped silhouette assembled from crooked branch-like bronze bars (Butterfield class)."""
-    z = T(x, y) + 0.05
-    sk.disc(B, x, y, 1.4, z, 'bronze', seg=24)
+    z = T(x, y) + 0.1
+    sk.lathe(B, x, y, [(1.75, z - 0.3), (1.75, z)], 'plinth', seg=28, close_top=True)
     f = sk.place(x, y, z, heading)
     rng = random.Random(3)
     bars = [((-0.9, 0, 1.0), (0.8, 0, 1.15)), ((-0.9, 0.1, 1.05), (0.7, -0.1, 0.95)), ((0.8, 0, 1.15), (1.15, 0, 1.75)),
@@ -212,11 +229,12 @@ def relief_wall(x0, y0, x1, y1):
 
 
 def abstract_figure(x, y):
-    """Lumpy upright bronze figure with a round head and stub arms (Miro class)."""
-    z = plinth(x, y, 1.1, 1.1, 0.25)
-    blobs([E((0, 0, 0.6), (0.45, 0.4, 0.6)), E((0.05, 0, 1.3), (0.35, 0.32, 0.35)), dict(co=(0.0, 0.0, 1.85), r=0.4),
-           E((0, 0.45, 1.25), (0.12, 0.25, 0.1)), E((0, -0.42, 1.4), (0.12, 0.22, 0.1), rot=(0.5, 0, 0)),
-           dict(co=(0.3, 0.12, 1.9), r=0.09, neg=True)], 'bronze', x, y, z, 200.0, res=0.04)
+    """Lumpy upright bronze figure with a round head and stub arms, on a tall pedestal (Miro class)."""
+    z = plinth(x, y, 0.6, 0.6, 1.2)
+    sk.lathe(B, x, y, [(0.22, z), (0.42, z + 0.25), (0.45, z + 0.6), (0.3, z + 0.9), (0.38, z + 1.15), (0.33, z + 1.4),
+                       (0.18, z + 1.55), (0.33, z + 1.7), (0.36, z + 1.9), (0.22, z + 2.08), (0.0, z + 2.12)], 'bronze', seg=18)
+    sk.tube(B, [(x, y - 0.2, z + 1.2), (x + 0.05, y - 0.55, z + 1.32), (x + 0.1, y - 0.62, z + 1.55)], 0.08, 'bronze', seg=8)
+    sk.tube(B, [(x, y + 0.2, z + 1.25), (x - 0.05, y + 0.6, z + 1.2)], 0.08, 'bronze', seg=8)
 
 
 def curved_plates(x, y, heading):
@@ -249,14 +267,14 @@ WORKS = [
     ('Cubi XX', 'David Smith', (396.0, 442.0), lambda x, y: stacked_steel(x, y, 200)),
     ('Button Flower', 'Alexander Calder', (409.0, 432.0), plate_flower),
     ('Pensive', 'Deborah Butterfield', (316.0, 456.0), lambda x, y: branch_horse(x, y, 100)),
-    ('The Walking Man', 'Auguste Rodin', (338.0, 449.0), lambda x, y: standing_figure(x, y, 120, 2.1, 'bronze', stride=0.35)),
+    ('The Walking Man', 'Auguste Rodin', (338.0, 449.0), lambda x, y: walking_torso(x, y, 120)),
     ('Mère Ubu', 'Joan Miró', (366.0, 470.0), abstract_figure),
-    ('T.E.U.C.L.A.', 'Richard Serra', (348.0, 482.0), lambda x, y: curved_plates(x, y, 90)),
+    ('T.E.U.C.L.A.', 'Richard Serra', (322.0, 487.0), lambda x, y: curved_plates(x, y, 90)),
     ('Dance Columns I and II', 'Robert Graham', (392.0, 462.0), twin_columns),
 ]
 for title, artist, (x, y), fn in WORKS:
     fn(x, y)
-relief_wall(302.0, 404.0, 314.0, 404.0)   # 'Bas-Relief I-IV' (The Backs), Henri Matisse
+relief_wall(314.0, 404.0, 302.0, 404.0)   # 'Bas-Relief I-IV' (The Backs), Henri Matisse
 
 
 # --- site pieces ------------------------------------------------------------------------------------
@@ -316,7 +334,7 @@ def post_lamp(x, y):
     b.solid(x - 0.15, x + 0.15, y - 0.15, y + 0.15, z + 3.4)
 
 
-# north brick plaza along Bunche Hall, edged by low seat walls with gaps for the paths
+# brick-banded concrete plaza along Bunche Hall (the garden's south edge), edged by low seat walls with gaps for the paths
 PLAZA = [(326.0, 396.5), (400.0, 396.5), (400.0, 409.0), (326.0, 409.0)]
 for yy in (396.5, 399.0, 401.5, 404.0, 406.5):
     pass
@@ -324,7 +342,7 @@ for k in range(int((400 - 326) / 1.5)):
     xa, xb = 326 + 1.5 * k, 327.5 + 1.5 * k
     for j in range(8):
         ya, yb = 396.5 + j * 12.5 / 8, 396.5 + (j + 1) * 12.5 / 8
-        G.oface([(x, y, T(x, y) + 0.08) for x, y in ((xa, ya), (xb, ya), (xb, yb), (xa, yb))], 'bricktread', (0, 0, 1))
+        G.oface([(x, y, T(x, y) + 0.08) for x, y in ((xa, ya), (xb, ya), (xb, yb), (xa, yb))], 'paving', (0, 0, 1))
 seat_wall(326.0, 352.0, 409.3)
 seat_wall(356.5, 380.0, 409.3)
 seat_wall(384.0, 400.0, 409.3)
@@ -356,3 +374,55 @@ b.solid(290.0, 296.5, 397.1, 397.9, z0 + 2.4)
 for (x, y) in ((299.5, 410), (299.5, 430), (299.5, 450), (322, 414.5), (346, 423.5), (372, 423.0), (397, 419.5),
                (330, 436), (356, 449), (376, 442), (420, 430), (421, 458), (346, 468)):
     post_lamp(x, y)
+
+for (x, y) in ((338.0, 401.0), (362.0, 401.0), (390.0, 401.0)):   # slim lamps on the plaza
+    post_lamp(x, y)
+
+# Serra pad, Coral Tree Walk paving and the small pool by it (OSM water way/184708008)
+ribbon([(305.0, 487.0), (339.0, 487.0)], 7.0, 'paving')
+ribbon([(325.0, 493.0), (439.0, 493.5)], 6.0, 'path', dz=0.07)
+PX0, PX1, PY0, PY1 = 400.5, 422.5, 482.2, 487.8
+zp = min(T(PX0, PY0), T(PX1, PY1), T(PX0, PY1), T(PX1, PY0))
+for (a0, a1, c0, c1) in ((PX0, PX1, PY0, PY0 + 0.35), (PX0, PX1, PY1 - 0.35, PY1), (PX0, PX0 + 0.35, PY0, PY1), (PX1 - 0.35, PX1, PY0, PY1)):
+    geom.box(G, a0, a1, c0, c1, zp - 0.4, zp + 0.42, 'brick')
+    geom.box(G, a0 - 0.03, a1 + 0.03, c0 - 0.03, c1 + 0.03, zp + 0.42, zp + 0.5, 'plinth', bottom=True)
+geom.box(G, PX0 + 0.35, PX1 - 0.35, PY0 + 0.35, PY1 - 0.35, zp - 0.4, zp + 0.25, 'concrete')
+G.oface([(PX0 + 0.35, PY0 + 0.35, zp + 0.3), (PX1 - 0.35, PY0 + 0.35, zp + 0.3), (PX1 - 0.35, PY1 - 0.35, zp + 0.3), (PX0 + 0.35, PY1 - 0.35, zp + 0.3)], 'water', (0, 0, 1))
+b.solid(PX0, PX1, PY0, PY1, zp + 0.5)
+
+
+# --- more works along the paths: unnamed generic stand-ins (the garden holds 70+ pieces) -----------
+def crouched_lump(x, y):
+    z = T(x, y) + 0.08
+    sk.lathe(B, x, y, [(0.9, z - 0.3), (0.9, z)], 'plinth', seg=20, close_top=True)
+    blobs([E((0, 0, 0.45), (0.6, 0.45, 0.45)), E((0.35, 0, 0.8), (0.3, 0.3, 0.3))], 'bronze', x, y, z, 45.0, res=0.04)
+    b.solid(x - 0.9, x + 0.9, y - 0.9, y + 0.9, z + 1.1)
+
+
+def small_upright(x, y):
+    z = plinth(x, y, 0.5, 0.5, 1.0)
+    blobs([E((0, 0, 0.45), (0.18, 0.2, 0.5)), E((0, 0, 1.0), (0.14, 0.14, 0.16))], 'bronze', x, y, z - 0.2, 0.0, res=0.03)
+
+
+def slab_domes(x, y):
+    z = T(x, y)
+    geom.prism(B, rect_pts(x - 1.5, x + 1.5, y - 1.0, y + 1.0), z - 0.3, z + 0.18, 'granite_grey')
+    for dx, dy, r in ((-0.8, -0.3, 0.35), (0.3, 0.4, 0.28), (0.9, -0.4, 0.22)):
+        sk.lathe(B, x + dx, y + dy, [(r, z + 0.18), (r * 0.85, z + 0.18 + r * 0.5), (r * 0.45, z + 0.18 + r * 0.85), (0.0, z + 0.18 + r)], 'steel_black', seg=14)
+    b.solid(x - 1.5, x + 1.5, y - 1.0, y + 1.0, z + 0.6)
+
+
+def black_plate(x, y):
+    z = T(x, y)
+    for k, (dx, a) in enumerate(((0.0, 0.3), (0.5, 1.4))):
+        c, s_ = math.cos(a), math.sin(a)
+        geom.prism(B, [(x + dx + u * c - v * s_, y + u * s_ + v * c) for u, v in ((-0.6, -0.03), (0.6, -0.03), (0.6, 0.03), (-0.6, 0.03))],
+                   z - 0.1, z + 1.6 + 0.4 * k, 'steel_black')
+    b.solid(x - 0.8, x + 1.2, y - 0.8, y + 0.8, z + 2.0)
+
+
+EXTRA = [crouched_lump, small_upright, slab_domes, black_plate]
+for k, (x, y) in enumerate(((343.0, 431.0), (356.0, 441.0), (349.0, 461.0), (360.0, 452.0), (330.0, 441.0), (306.0, 433.0),
+                            (306.0, 448.0), (318.0, 470.0), (310.0, 416.0), (336.0, 419.0), (368.0, 418.0), (382.0, 430.0),
+                            (386.0, 462.0), (404.0, 452.0), (378.0, 474.0), (412.0, 468.0))):
+    EXTRA[k % 4](x, y)
