@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T05:25:38.788Z",
+ "generatedAt": "2026-12-01T05:31:28.619Z",
  "sources": [
   "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
   "https://dining.ucla.edu/",
@@ -225,7 +225,10 @@
     "accent": "#a5522f",
     "ceiling": "wood",
     "windows": "tall",
-    "chair": "#b8895a"
+    "chair": "#b8895a",
+    "height": 6.2,
+    "column": "#8a4a2e",
+    "aisle": "#d8d0c2"
    },
    "claims": [
     {
@@ -467,7 +470,10 @@
     "accent": "#5f8a3a",
     "ceiling": "open",
     "windows": "tall",
-    "chair": "#c9a77a"
+    "chair": "#c9a77a",
+    "height": 5,
+    "column": "#e8e4da",
+    "pendant": "#f4f1e6"
    },
    "claims": [
     {
@@ -656,7 +662,11 @@
     "accent": "#1f3b6b",
     "ceiling": "acoustic",
     "windows": "band",
-    "chair": "#d2b48a"
+    "chair": "#d2b48a",
+    "height": 3.8,
+    "pendant": "#9db58a",
+    "mural": "map",
+    "aisle": "#e2dccf"
    },
    "claims": [
     {
@@ -843,7 +853,10 @@
     "accent": "#b03a2e",
     "ceiling": "open",
     "windows": "tall",
-    "chair": "#5b3b28"
+    "chair": "#5b3b28",
+    "height": 4.4,
+    "pendant": "#fbf8ef",
+    "column": "#3b2a20"
    },
    "claims": [
     {
@@ -1354,7 +1367,9 @@
     "accent": "#c9a227",
     "ceiling": "wood",
     "windows": "band",
-    "chair": "#6b5a48"
+    "chair": "#6b5a48",
+    "fireplace": true,
+    "height": 3.6
    },
    "claims": [
     {
@@ -1507,7 +1522,8 @@
     "accent": "#3f6f5a",
     "ceiling": "wood",
     "windows": "tall",
-    "chair": "#c9a77a"
+    "chair": "#c9a77a",
+    "fireplace": true
    },
    "claims": [
     {
@@ -1656,7 +1672,9 @@
     "accent": "#6b4a30",
     "ceiling": "wood",
     "windows": "band",
-    "chair": "#2b2b2b"
+    "chair": "#2b2b2b",
+    "pendant": "#ffe7a8",
+    "umbrella": "#6b4a30"
    },
    "claims": [
     {

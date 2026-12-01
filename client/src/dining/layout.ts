@@ -66,6 +66,7 @@ export const DINING_ITEMS: Record<DiningItemKind, ItemSpec> = {
   'trash-station': { w: 1.4, d: 0.55, h: 1.2, solid: true },
   'hand-sink': { w: 0.6, d: 0.45, h: 1.0, solid: true },
   'plant': { w: 0.55, d: 0.55, h: 1.5, solid: true },
+  'fireplace': { w: 1.9, d: 0.6, h: 2.3, solid: true },
   'menu-board': { w: 2.2, d: 0.05, h: 0.7, solid: false, y: 2.3 },
   'hours-sign': { w: 0.8, d: 0.04, h: 1.0, solid: false, y: 0.9 },
   'art-panel': { w: 1.6, d: 0.04, h: 1.1, solid: false, y: 1.3 },
@@ -203,7 +204,7 @@ export function generateDiningLayout(venue: DiningVenue, opts: DiningGenOptions 
   const size = opts.size ?? venue.size;
   const W = r3(clamp(Number(size?.w) || (qs ? 14 : 30), qs ? 10 : 18, qs ? 30 : 52));
   const D = r3(clamp(Number(size?.d) || (qs ? 11 : 24), qs ? 8 : 16, qs ? 24 : 40));
-  const ceiling = qs ? 3.2 : 3.8;
+  const ceiling = clamp(Number(venue.look.height) || (qs ? 3.2 : 3.8), 2.9, 8);
   const hall: DRect = { x0: 0.08, z0: 0.08, x1: W - 0.08, z1: D - 0.08 };
   const b = new Builder(rand, hall);
   const openings: DiningWallOpening[] = [];
@@ -426,7 +427,7 @@ function fillSeating(b: Builder, venue: DiningVenue, W: number, D: number, area:
   if (!qs && W > 22 && D > 18) {
     for (let x = 8; x < W - 4; x += 8) for (let z = area.z0 + 3; z < area.z1 - 1; z += 7) {
       if (Math.abs(x - ex) < 1.6) continue;
-      b.tryAdd('column', x, z, 0, { h: 3.8 }, 0.05);
+      b.tryAdd('column', x, z, 0, { h: venue.look.height ?? 3.8 }, 0.05);
     }
   }
   // side walls: booths (or high-top counters) in a strip along W and E walls
@@ -489,6 +490,17 @@ function fillSeating(b: Builder, venue: DiningVenue, W: number, D: number, area:
       if (b.tryAdd('armchair', lx - 1.6, lz + 0.9, -Math.PI / 2, {}, 0.05)) b.seat(lx - 1.6, lz + 0.9, -Math.PI / 2, 'lounge', id, null);
       if (b.tryAdd('armchair', lx + 1.6, lz + 0.9, Math.PI / 2, {}, 0.05)) b.seat(lx + 1.6, lz + 0.9, Math.PI / 2, 'lounge', id, null);
       b.shadow({ x0: lx - 2.2, x1: lx + 2.2, z0: lz - 0.8, z1: lz + 1.6 });
+    }
+  }
+  // a fireplace with armchairs on the wall opposite the patio / cooler side (The Study, The Drey: dossier photos)
+  if (venue.look.fireplace) {
+    const side: DiningSide = venue.seating.patio?.side === 'E' ? 'W' : 'E';
+    const fz = (area.z0 + area.z1) / 2, fx = side === 'E' ? W - 0.1 - 0.3 : 0.1 + 0.3;
+    const fp = b.tryAdd('fireplace', fx, fz, side === 'E' ? Math.PI / 2 : -Math.PI / 2, {}, 0.1, { x0: 0, z0: area.z0, x1: W, z1: area.z1 });
+    if (fp) {
+      const id = b.tableId(), ax = side === 'E' ? fx - 1.9 : fx + 1.9;
+      for (const dz of [-0.9, 0.9]) if (b.tryAdd('armchair', ax, fz + dz, side === 'E' ? Math.PI / 2 : -Math.PI / 2, {}, 0.05)) b.seat(ax, fz + dz, side === 'E' ? Math.PI / 2 : -Math.PI / 2, 'lounge', id, null);
+      b.shadow({ x0: Math.min(fx, ax) - 0.8, x1: Math.max(fx, ax) + 0.8, z0: fz - 1.6, z1: fz + 1.6 });
     }
   }
   // middle: communal long tables closest to the servery, then a mix of four-tops and rounds

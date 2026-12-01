@@ -20,7 +20,7 @@ export type DiningItemKind =
   | 'booth' | 'table-long' | 'table-4' | 'table-round' | 'high-top' | 'chair' | 'stool' | 'bench-seat' | 'lounge-sofa'
   | 'armchair' | 'coffee-table' | 'patio-table' | 'umbrella'
   // fabric
-  | 'planter' | 'partition' | 'column' | 'railing' | 'trash-station' | 'hand-sink' | 'plant'
+  | 'planter' | 'partition' | 'column' | 'fireplace' | 'railing' | 'trash-station' | 'hand-sink' | 'plant'
   // wall-mounted (not solid)
   | 'menu-board' | 'hours-sign' | 'art-panel' | 'pendant';
 

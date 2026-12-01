@@ -79,7 +79,9 @@ export interface DiningVenue {
   /** How you get in / pay (one or two sentences). */
   swipe: string;
   /** What it looks like (palette hints for the procedural interior). */
-  look: { floor: string; wall: string; accent: string; ceiling: 'acoustic' | 'open' | 'wood'; windows: 'band' | 'tall' | 'few'; /** chair / stool finish */ chair?: string };
+  look: { floor: string; wall: string; accent: string; ceiling: 'acoustic' | 'open' | 'wood'; windows: 'band' | 'tall' | 'few'; /** chair / stool finish */ chair?: string;
+    /** ceiling height (m), column finish, pendant / lantern colour, a large wall mural, a fireplace (dossier appearance) */
+    height?: number; column?: string; pendant?: string; mural?: 'map' | 'abstract'; fireplace?: boolean; aisle?: string; umbrella?: string };
   claims: DiningClaim[];
   /** Things looked for and not found. */
   notFound: string[];

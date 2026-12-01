@@ -125,6 +125,30 @@ function artPainter(seed: number): Painter {
   };
 }
 
+function muralPainter(seed: number, accent: string): Painter {
+  // an imaginary sea with coastlines and islands (original; inspired by the dossier's "map mural" description only)
+  return (g, c) => {
+    let s = seed >>> 0;
+    const rnd = (): number => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+    g.fillStyle = accent; g.fillRect(c.x, c.y, c.w, c.h);
+    g.fillStyle = '#efe6cf';
+    const blob = (cx: number, cy: number, r: number): void => {
+      g.beginPath();
+      for (let a = 0; a <= 24; a++) { const t = (a / 24) * Math.PI * 2, rr = r * (0.7 + rnd() * 0.5); const x = cx + Math.cos(t) * rr * 1.6, y = cy + Math.sin(t) * rr; if (a) g.lineTo(x, y); else g.moveTo(x, y); }
+      g.closePath(); g.fill();
+    };
+    // northern coast along the top, a long peninsula, islands
+    g.beginPath(); g.moveTo(c.x, c.y); for (let x = 0; x <= c.w; x += 16) g.lineTo(c.x + x, c.y + 40 + Math.sin(x / 70 + seed) * 22 + rnd() * 10); g.lineTo(c.x + c.w, c.y); g.fill();
+    blob(c.x + c.w * 0.35, c.y + c.h * 0.45, 34); blob(c.x + c.w * 0.62, c.y + c.h * 0.6, 22); blob(c.x + c.w * 0.8, c.y + c.h * 0.35, 26);
+    for (let i = 0; i < 9; i++) blob(c.x + rnd() * c.w, c.y + c.h * (0.3 + rnd() * 0.6), 5 + rnd() * 9);
+    g.beginPath(); g.moveTo(c.x, c.y + c.h); for (let x = 0; x <= c.w; x += 16) g.lineTo(c.x + x, c.y + c.h - 30 - Math.sin(x / 90) * 18 - rnd() * 8); g.lineTo(c.x + c.w, c.y + c.h); g.fill();
+    g.strokeStyle = 'rgba(239,230,207,0.35)'; g.lineWidth = 2;
+    for (let x = 60; x < c.w; x += 120) { g.beginPath(); g.moveTo(c.x + x, c.y); g.lineTo(c.x + x, c.y + c.h); g.stroke(); }
+    for (let y = 50; y < c.h; y += 80) { g.beginPath(); g.moveTo(c.x, c.y + y); g.lineTo(c.x + c.w, c.y + y); g.stroke(); }
+    g.lineWidth = 10; g.strokeStyle = '#2b2b2b'; g.strokeRect(c.x + 5, c.y + 5, c.w - 10, c.h - 10);
+  };
+}
+
 // ------------------------------------------------------------------------------------------- builder
 
 const POINTS: Record<QualityPreset, number> = { phone: 0, laptop: 3, desktop: 6 };
@@ -143,6 +167,7 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   const floorCol = hex(venue.look.floor, 0x9a8a74), wallCol = hex(venue.look.wall, 0xefe6d6), accent = hex(venue.look.accent, 0x2774ae);
   const accentCss = `#${accent.toString(16).padStart(6, '0')}`;
   const chairCol = hex(venue.look.chair ?? '', accent);
+  const pendantCol = hex(venue.look.pendant ?? '', accent);
   const cell = quality === 'phone' ? 4 : 1.5;
 
   // ---- floors -------------------------------------------------------------------------------------
@@ -159,6 +184,7 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   const sv = layout.servery;
   floorRect({ x0: 0, z0: 0, x1: W, z1: sv.z1 }, 0xc9bfae, true);
   floorRect({ x0: 0, z0: sv.z1, x1: W, z1: D }, floorCol, false);
+  if (venue.look.aisle) shell.box(layout.entry.x - 1.15, 0, sv.z1, layout.entry.x + 1.15, 0.006, D - 0.1, hex(venue.look.aisle, 0xd8d0c2));   // terrazzo walkway
   shell.box(layout.entry.x - 1.4, 0, D - 2.0, layout.entry.x + 1.4, 0.012, D - 0.05, 0x3a3532);           // entry mat
   // outside: ground plane all around (seen through the glass), patio deck
   const gx0 = Math.min(-30, layout.bounds.x0 - 20), gx1 = Math.max(W + 30, layout.bounds.x1 + 20), gz0 = -30, gz1 = D + 30;
@@ -265,6 +291,8 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   const soffit = atlas.alloc(1024, 128);
   painters.push({ i: soffit, p: signPainter(venue.name, accentCss, '#ffffff', venue.concept.length < 60 ? venue.concept : undefined) });
   if (layout.sideDoor) { sideSign = atlas.alloc(512, 96); painters.push({ i: sideSign, p: signPainter(`${venue.buildingName}: rooms upstairs`, '#2b2f36', '#ffffff') }); }
+  let mural = -1;
+  if (venue.look.mural) { mural = atlas.alloc(1024, 320); painters.push({ i: mural, p: muralPainter(layout.seed, accentCss) }); }
   const exitSign = atlas.alloc(128, 48);
   painters.push({ i: exitSign, p: signPainter('EXIT', '#1a6b32', '#ffffff') });
   let hoursCell = -1;
@@ -318,6 +346,12 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   // soffit sign faces south over the servery edge
   wallDecal(W / 2, H - 0.66, sv.z1 + 0.025, Math.min(W - 2, 12), 0.6, Math.PI, uvOf(soffit));
   wallDecal(layout.entry.x, 2.62, D - 0.12, 0.9, 0.34, 0, uvOf(exitSign));
+  if (mural >= 0) {
+    // the long side wall away from the beverage wall, above the booths: an original stylised coastline map
+    const onE = layout.items.some((i) => i.kind === 'beverage-wall' && i.x < W / 2);
+    const len = Math.min(D - sv.z1 - 3, 9), zc = (sv.z1 + D) / 2;
+    wallDecal(onE ? W - t : t, 1.35, zc, len, len * 0.3125, onE ? Math.PI / 2 : -Math.PI / 2, uvOf(mural));
+  }
   if (layout.sideDoor && sideSign >= 0) {
     const sd = layout.sideDoor;
     wallDecal(sd.wall === 'W' ? t : W - t, 2.3, sd.z, 1.6, 0.3, sd.wall === 'W' ? -Math.PI / 2 : Math.PI / 2, uvOf(sideSign));
@@ -352,9 +386,9 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
     // pendants over the seating, linear lights over the servery
     for (let x = 1.5; x < W - 1; x += 3) lamp(x, sv.z1 / 2, 2.2, 0.15);
     for (let x = 2.5; x < W - 1.5; x += 3.2) for (let z = sv.z1 + 2; z < D - 1.5; z += 3.2) {
-      const drop = venue.look.ceiling === 'open' ? 1.0 : 0.6;
+      const drop = venue.look.ceiling === 'open' ? Math.max(1.0, H - 3.4) : 0.6;
       ceil.box(x - 0.01, H - drop, z - 0.01, x + 0.01, H, z + 0.01, 0x1b1c20);
-      ceil.box(x - 0.22, H - drop - 0.25, z - 0.22, x + 0.22, H - drop, z + 0.22, accent);
+      ceil.box(x - 0.22, H - drop - 0.25, z - 0.22, x + 0.22, H - drop, z + 0.22, pendantCol);
       const y = H - drop - 0.252;
       decal.quad(x - 0.18, y, z - 0.18, x + 0.18, y, z - 0.18, x + 0.18, y, z + 0.18, x - 0.18, y, z + 0.18, 0, -1, 0, 0xffffff, 0, 1, 1, 1, 1, lampUv);
     }
@@ -372,11 +406,13 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
     switch (it.kind) {
       case 'chair': case 'stool': { col.set(chairCol).multiplyScalar(0.9 + (it.variant % 5) * 0.04); return col.getHex(); }
       case 'booth': case 'lounge-sofa': case 'armchair': return UPHOLSTERY[(layout.seed + (it.kind === 'booth' ? 0 : 2)) % UPHOLSTERY.length];
-      case 'umbrella': return UMBRELLA[(layout.seed + Math.floor(it.variant / 7)) % UMBRELLA.length];
+      case 'umbrella': return venue.look.umbrella ? hex(venue.look.umbrella, 0x6b4a30) : UMBRELLA[(layout.seed + Math.floor(it.variant / 7)) % UMBRELLA.length];
       case 'pizza-oven': return 0x9c4b34;
       case 'tray-stack': case 'dish-return': return 0x8b6b4a;
       case 'table-4': return 0xcfb48a;
-      case 'pendant': return accent;
+      case 'pendant': return hex(venue.look.pendant ?? '', accent);
+      case 'column': return hex(venue.look.column ?? '', 0xf3f1ea);
+      case 'fireplace': return 0x8a6440;
       default: return accent;
     }
   };

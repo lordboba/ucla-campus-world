@@ -237,7 +237,13 @@ const DEFS: Partial<Record<DiningItemKind, Def>> = {
   },
   'planter': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h - 0.1, d / 2, C.concrete); b(-w / 2 + 0.05, h - 0.12, -d / 2 + 0.05, w / 2 - 0.05, h - 0.08, d / 2 - 0.05, C.soil); for (let x = -w / 2 + 0.2; x < w / 2 - 0.1; x += 0.35) b(x - 0.15, h - 0.08, -0.17, x + 0.15, h + 0.3, 0.17, C.greenDark); },
   'partition': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.woodDark); b(-w / 2, h - 0.05, -d / 2 - 0.02, w / 2, h, d / 2 + 0.02, C.woodLight); },
-  'column': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.white); b(-w / 2 - 0.02, 0, -d / 2 - 0.02, w / 2 + 0.02, 0.12, d / 2 + 0.02, C.dark); },
+  'fireplace': (b, w, d, h) => {
+    b(-w / 2, 0, -d / 2 + 0.1, w / 2, h, d / 2, C.tint, 1);                         // wood-tile surround (tinted)
+    b(-0.55, 0.25, -d / 2 + 0.08, 0.55, 0.95, -d / 2 + 0.12, C.black);              // firebox
+    for (let x = -0.4; x < 0.45; x += 0.2) b(x, 0.27, -d / 2 + 0.06, x + 0.12, 0.42, -d / 2 + 0.1, C.orange);
+    b(-w / 2 - 0.05, 1.15, -d / 2, w / 2 + 0.05, 1.22, d / 2, C.woodDark);           // mantel
+  },
+  'column': (b, w, d, h) => { b(-w / 2, 0, -d / 2, w / 2, h, d / 2, C.tint, 1); b(-w / 2 - 0.02, 0, -d / 2 - 0.02, w / 2 + 0.02, 0.12, d / 2 + 0.02, C.dark); },
   'railing': (b, w, d, h) => {
     const n = Math.max(2, Math.round(w / 1.5) + 1);
     for (let i = 0; i < n; i++) { const x = -w / 2 + 0.03 + ((w - 0.06) * i) / (n - 1); b(x - 0.03, 0, -0.03, x + 0.03, h, 0.03, C.dark); }
