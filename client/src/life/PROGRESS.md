@@ -4,5 +4,6 @@ Branch feature/campus-life (from feature/dorms-facts-quests 4ad6fa8). New code o
 - [x] areas, schedule, places, crowd, view, chatter, bubbles, clubs, clubsView, feature (wired in app/index.ts)
 - [x] line banks + RESEARCH.md
 - [x] tests/life (41), perf (README table), playwright sweep (.shots/life), ONE review (fixed), slice notes sent to integration
+- [x] FINAL reports sent (integration + coordinator) at 959dd35
 FINAL MESSAGE TO: session_01DKpsxdSvczpWcweAeBAPja (integration) + session_01DKpsxenDWJrj6qFTaynaF8 (coordinator)
 Existing files touched: client/src/app/index.ts (+2 lines: import + FEATURES entry after ambient)
