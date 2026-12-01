@@ -2,7 +2,7 @@
 // lights, door plates / signs from one canvas atlas, self-lit clutter such as string lights and sconces), window
 // panes (own material: dark at night) and furniture — one InstancedMesh per frequent furniture kind
 // ('laptop' / 'desktop'), or ONE merged mesh on 'phone'. Lived-in clutter is filtered by preset
-// (FurnitureSpec.detail) and goes into the merged path (instanced on 'desktop' when frequent).
+// (FurnitureSpec.detail) and always goes into the merged mesh (typed-array bake, no extra draw calls).
 // Lighting is mostly baked into vertex colours; a hemisphere light, one directional light and a few warm point
 // lights add depth. DormFloorBuild.setDaylight(k) follows the time of day by changing light intensities /
 // colours, the window material and three light-zone uniforms (rooms / corridors / open-air walkway) of the shared
@@ -175,6 +175,46 @@ const maxDetail: Record<QualityPreset, number> = { phone: 0, laptop: 1, desktop:
 const INSTANCE_MIN = 24;
 
 type Item = { x: number; y: number; z: number; rot: number; w: number; d: number; h: number; tint: number };
+
+const tintTmp = new THREE.Color();
+/**
+ * Bake prototype instances into ONE static geometry (preallocated typed arrays: scale (w, h, d), yaw, translate —
+ * the same transform as the instanced path's Matrix4.compose). Colour alpha = 0 (room light zone).
+ */
+function mergeFurniture(groups: { proto: THREE.BufferGeometry; list: Item[] }[]): THREE.BufferGeometry | null {
+  let nv = 0, ni = 0;
+  for (const g of groups) { nv += g.proto.getAttribute('position').count * g.list.length; ni += g.proto.getIndex()!.count * g.list.length; }
+  if (!nv) return null;
+  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 4);
+  const idx = nv > 65535 ? new Uint32Array(ni) : new Uint16Array(ni);
+  let v = 0, k = 0;
+  for (const { proto, list } of groups) {
+    const P = proto.getAttribute('position').array as ArrayLike<number>, N = proto.getAttribute('normal').array as ArrayLike<number>;
+    const C = proto.getAttribute('color').array as ArrayLike<number>, I = proto.getIndex()!.array as ArrayLike<number>;
+    const n = P.length / 3;
+    for (const it of list) {
+      const c = Math.cos(it.rot), s = Math.sin(it.rot);
+      tintTmp.set(it.tint);
+      const tr = tintTmp.r, tg = tintTmp.g, tb = tintTmp.b, base = v;
+      for (let i = 0; i < n; i++, v++) {
+        const x = P[i * 3] * it.w, y = P[i * 3 + 1] * it.h, z = P[i * 3 + 2] * it.d;
+        pos[v * 3] = it.x + x * c + z * s; pos[v * 3 + 1] = it.y + y; pos[v * 3 + 2] = it.z - x * s + z * c;
+        const nx = N[i * 3], nz = N[i * 3 + 2];
+        nor[v * 3] = nx * c + nz * s; nor[v * 3 + 1] = N[i * 3 + 1]; nor[v * 3 + 2] = -nx * s + nz * c;
+        const a = C[i * 4 + 3];
+        col[v * 4] = C[i * 4] * (1 - a + a * tr); col[v * 4 + 1] = C[i * 4 + 1] * (1 - a + a * tg); col[v * 4 + 2] = C[i * 4 + 2] * (1 - a + a * tb); col[v * 4 + 3] = 0;
+      }
+      for (let i = 0; i < I.length; i++) idx[k++] = base + I[i];
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+  g.setIndex(new THREE.BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
+  return g;
+}
 
 export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: QualityPreset, opts: BuildFloorOptions = {}): DormFloorBuild {
   const floor = layout.floors[floorIndex];
@@ -494,35 +534,41 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
     list.push({ x: f.x, y: f.y ?? 0, z: f.z, rot: f.rot, w: f.w, d: f.d, h: f.h, tint: TINTS[(f.variant + hashString(f.kind)) % TINTS.length] });
   }
   const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), scl = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), col = new THREE.Color();
-  const v = new THREE.Vector3(), nrm = new THREE.Vector3();
-  const merged = new Geo();
+  // Bake one prototype instance into a merged geometry: scale (w, h, d), yaw, translate — plain typed-array math
+  // (same transform as Matrix4.compose(position, quaternion(y, rot), scale) in the instanced path).
   const append = (target: Geo, proto: THREE.BufferGeometry, it: Item): void => {
-    const P = proto.getAttribute('position'), N = proto.getAttribute('normal'), Cc = proto.getAttribute('color'), I = proto.getIndex()!;
-    q.setFromAxisAngle(up, it.rot); m4.compose(pos.set(it.x, it.y, it.z), q, scl.set(it.w, it.h, it.d));
+    const P = proto.getAttribute('position').array as ArrayLike<number>, N = proto.getAttribute('normal').array as ArrayLike<number>;
+    const Cc = proto.getAttribute('color').array as ArrayLike<number>, I = proto.getIndex()!.array as ArrayLike<number>;
+    const c = Math.cos(it.rot), s = Math.sin(it.rot);
     col.set(it.tint);
-    const base = target.vertexCount;
-    for (let i = 0; i < P.count; i++) {
-      v.fromBufferAttribute(P, i).applyMatrix4(m4);
-      nrm.fromBufferAttribute(N, i).applyQuaternion(q);
-      const a = Cc.getW(i);
-      target.pos.push(v.x, v.y, v.z); target.nor.push(nrm.x, nrm.y, nrm.z);
-      target.col.push(Cc.getX(i) * (1 - a + a * col.r), Cc.getY(i) * (1 - a + a * col.g), Cc.getZ(i) * (1 - a + a * col.b), target.withUv ? 1 : 0);
+    const tr = col.r, tg = col.g, tb = col.b, alpha = target.withUv ? 1 : 0;
+    const base = target.vertexCount, n = P.length / 3;
+    const pos = target.pos, nor = target.nor, cl = target.col;
+    for (let i = 0; i < n; i++) {
+      const x = P[i * 3] * it.w, y = P[i * 3 + 1] * it.h, z = P[i * 3 + 2] * it.d;
+      pos.push(it.x + x * c + z * s, it.y + y, it.z - x * s + z * c);
+      const nx = N[i * 3], nz = N[i * 3 + 2];
+      nor.push(nx * c + nz * s, N[i * 3 + 1], -nx * s + nz * c);
+      const a = Cc[i * 4 + 3];
+      cl.push(Cc[i * 4] * (1 - a + a * tr), Cc[i * 4 + 1] * (1 - a + a * tg), Cc[i * 4 + 2] * (1 - a + a * tb), alpha);
       if (target.withUv) target.uv.push(WH[0], WH[1]);
     }
-    for (let i = 0; i < I.count; i++) target.idx.push(base + I.getX(i));
+    for (let i = 0; i < I.length; i++) target.idx.push(base + I[i]);
   };
   // Kinds with many instances are instanced; everything else (and, on 'phone', everything) is baked into ONE static
-  // mesh so a floor stays at roughly a dozen draw calls. Clutter is merged on 'laptop' (no extra draw calls).
+  // mesh so a floor stays at roughly a dozen draw calls. Clutter is always merged (no extra draw calls).
   const instanced: { kind: DormFurnitureKind; list: Item[] }[] = [];
+  const toMerge: { proto: THREE.BufferGeometry; list: Item[] }[] = [];
   for (const [kind, list] of byKind) {
     const spec = FURNITURE[kind];
     const proto = furniturePrototype(kind);
     if (spec.glow) { for (const it of list) append(decal, proto, it); continue; }
     const clutter = (spec.detail ?? 0) > 0;
-    const min = quality === 'phone' || (clutter && quality !== 'desktop') ? Infinity : INSTANCE_MIN;
+    const min = quality === 'phone' || clutter ? Infinity : INSTANCE_MIN;
     if (list.length >= min) { instanced.push({ kind, list }); continue; }
-    for (const it of list) append(merged, proto, it);
+    toMerge.push({ proto, list });
   }
+  const mergedGeo = mergeFurniture(toMerge);
 
   const shellGeo = shell.build(), ceilGeo = ceil.build(), decalGeo = decal.build(), glassGeo = glass.build();
   const shellMesh = new THREE.Mesh(shellGeo, lit);
@@ -554,12 +600,11 @@ export function buildDormFloor(layout: DormLayout, floorIndex: number, quality: 
     mesh.matrixAutoUpdate = false;
     group.add(mesh); drawCalls++; triangles += (proto.getIndex()!.count / 3) * list.length;
   }
-  if (merged.vertexCount) {
-    const g = merged.build();
-    owned.push(g);
-    const mesh = new THREE.Mesh(g, lit);
+  if (mergedGeo) {
+    owned.push(mergedGeo);
+    const mesh = new THREE.Mesh(mergedGeo, lit);
     mesh.name = 'furniture'; mesh.matrixAutoUpdate = false;
-    group.add(mesh); drawCalls++; triangles += merged.idx.length / 3;
+    group.add(mesh); drawCalls++; triangles += mergedGeo.getIndex()!.count / 3;
   }
 
   // ---- lights: fixed count per preset so switching floors / the time of day never recompiles shaders

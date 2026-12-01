@@ -147,12 +147,12 @@ describe('buildDormFloor', () => {
     disposeDormAssets();
   });
 
-  it('clutter follows the quality preset: phone minimal, laptop more, desktop full (never more draw calls than laptop + clutter kinds)', () => {
+  it('clutter follows the quality preset: phone minimal, laptop more, desktop full — merged, so no extra draw calls', () => {
     const layout = layouts[0];
     const phone = buildDormFloor(layout, 1, 'phone'), laptop = buildDormFloor(layout, 1, 'laptop'), desktop = buildDormFloor(layout, 1, 'desktop');
     expect(laptop.triangles).toBeGreaterThan(phone.triangles);
     expect(desktop.triangles).toBeGreaterThan(laptop.triangles);
-    expect(desktop.drawCalls).toBeLessThanOrEqual(laptop.drawCalls + 10);
+    expect(desktop.drawCalls).toBe(laptop.drawCalls);
     // colliders do not depend on the preset (clutter is never solid)
     expect(phone.colliders).toEqual(desktop.colliders);
     phone.dispose(); laptop.dispose(); desktop.dispose();
