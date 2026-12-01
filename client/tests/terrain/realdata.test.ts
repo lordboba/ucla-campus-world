@@ -1,6 +1,6 @@
 // Sanity checks against the real published data: does the relief the game will show match the campus?
 import { describe, expect, it } from 'vitest';
-import { drapePolyline } from '../../src/terrain/index.ts';
+import { drapePolyline } from '../../src/terrain/drape.ts';
 import { poi, uclaTerrain, uclaZone } from './helpers.ts';
 
 describe('real UCLA terrain', () => {

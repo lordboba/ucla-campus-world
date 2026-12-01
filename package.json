@@ -11,6 +11,6 @@
     "build": "npm --prefix client run build",
     "start": "npm --prefix server run start",
     "typecheck": "npm --prefix server run typecheck && npm --prefix tools run typecheck",
-    "test": "npm --prefix server test && npm --prefix tools test && npm --prefix client test && npm --prefix client run check:interiors"
+    "test": "npm --prefix server test && npm --prefix tools test && npm --prefix client test && npm --prefix client run check:interiors && npm --prefix client run check:reachable"
   }
 }
