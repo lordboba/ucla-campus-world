@@ -41,6 +41,8 @@ import { SceneManager, type GameScene } from './sceneManager.ts';
 import { createState, type LocalState } from './state.ts';
 
 export type FrameSystem = (dt: number, now: number) => void;
+/** Sections of a frame's CPU work, timed while Game.profileCpu is set (debug/profiler.ts). */
+export type CpuSection = 'player' | 'scene' | 'network' | 'systems' | 'ui' | 'sky';
 
 export class Game implements UiHost {
   readonly bus: GameBus = new EventBus<GameEvents>();
@@ -73,6 +75,12 @@ export class Game implements UiHost {
   private fixture = false;
   private storage: StorageLike | null = null;
   private envLoading = false;
+  /** Debug (debug/profiler.ts): when set, draws the frame instead of perf.render. */
+  renderOverride: ((scene: THREE.Scene, camera: THREE.PerspectiveCamera, dt: number) => void) | null = null;
+  /** Debug: when set, each frame's CPU sections are timed into cpuTimes (ms). */
+  profileCpu = false;
+  readonly cpuTimes: Record<CpuSection, number> = { player: 0, scene: 0, network: 0, systems: 0, ui: 0, sky: 0 };
+  private lapAt = 0;
   /** Builds the exterior scene of a freshly loaded zone (main.ts swaps in the Rose Bowl aware factory). */
   createExterior: (zone: Zone, opts: ExteriorOptions) => ExteriorScene = (zone, opts) => new ExteriorScene(zone, this.bus, this.state, this.interactions, opts);
 
@@ -346,7 +354,8 @@ export class Game implements UiHost {
   private tick(dt: number, now: number): void {
     const scene = this.scenes.current;
     if (!scene) return;
-    const s = this.state;
+    const s = this.state, prof = this.profileCpu;
+    if (prof) this.lapAt = performance.now();
     s.fps = this.loop.fps;
     if (s.started) {
       this.player.update(dt, scene.collider, scene.bounds);
@@ -358,11 +367,16 @@ export class Game implements UiHost {
       this.player.avatar.update(dt, 'idle', 0);
       this.player.updateCamera(dt, scene.collider);
     }
+    if (prof) this.lap('player');
     scene.update(dt, this.camera, s.pos[0], s.pos[2]);
+    if (prof) this.lap('scene');
     this.remotes.update(dt);
     this.net.update(dt);
+    if (prof) this.lap('network');
     for (let i = 0; i < this.systems.length; i++) this.systems[i](dt, now);
+    if (prof) this.lap('systems');
     this.ui.update(dt);
+    if (prof) this.lap('ui');
     // sky last, so the rain follows the camera where the systems above left it this frame: real time + weather
     // drive the exterior's rig (sun, sky light, fog, ground light); the grading exposure is the rig's
     const look = this.sky.update(dt, this.net.serverNow(), this.camera);
@@ -379,7 +393,15 @@ export class Game implements UiHost {
       scene.applySky(look);
     }
     this.renderer.toneMappingExposure = scene.outdoor ? exposure : 1;
-    this.perf.render(dt);
+    if (prof) this.lap('sky');
+    if (this.renderOverride) this.renderOverride(scene.scene, this.camera, dt);
+    else this.perf.render(dt);
+  }
+
+  private lap(section: CpuSection): void {
+    const t = performance.now();
+    this.cpuTimes[section] = t - this.lapAt;
+    this.lapAt = t;
   }
 
   /** Snapshot for automated tests and debugging (window.__game.getState()). */

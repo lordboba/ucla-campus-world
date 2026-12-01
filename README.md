@@ -103,6 +103,7 @@ choice is saved. First start picks a preset from the device. URL overrides: `?q=
 | J | Quest board (all quests are optional; also "Quest Board" in the Esc menu and the notice boards in the world) |
 | Tab (hold) | Scoreboard |
 | Esc | Menu (controls help, settings: mouse sensitivity, draw distance, graphics quality); always frees the mouse |
+| ` (Backquote) | Microprofiler: what each group of the scene (grass, trees, terrain, landmarks, shadow pass ...) costs to draw, split into CPU and GPU. 1-9 open a group, 0 back, Shift+` pause; `?prof` opens it on load |
 
 Touch devices get an on-screen stick, look-by-drag and Run / Jump / Map / Use buttons.
 

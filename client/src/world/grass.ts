@@ -1,5 +1,7 @@
 // Ground cover as continuous carpets grown on the terrain itself (no tiles, no grid): lawn on the
 // lawn class, and in planting areas mulch / soil / leaf litter / ivy / ice plant.
+// Only with ?grass=shells: by default the same surfaces are painted flat into the terrain
+// (groundDetail.ts), at about half the frame time.
 //
 // A patch of the terrain around the player (on the terrain's own nodes and triangles) is drawn as
 // thin shells per surface, each lifted a little further along the normal. Each pixel of each shell
@@ -16,6 +18,7 @@ import * as THREE from 'three';
 import { COVERED_GLSL, coveredUniforms } from './covered.ts';
 import { CLASS_GLSL, classUniforms, groundClasses, terrainShade } from './ground.ts';
 import { GROUND_ALBEDO_SCALE, groundTint, shadowRatio } from './sky.ts';
+import { PLANTING_INDEX } from './groundDetail.ts';
 import type { Terrain } from './terrain.ts';
 
 /** Carpet radius (m) round the player; it fades out over the last quarter. */
@@ -27,8 +30,6 @@ interface SurfaceSpec {
   name: string; albedo: string; height: string; repeatM: number; carpetHeightM: number; shells: number;
   meanLinearAlbedo: [number, number, number];
 }
-/** Planting surface index in ucla.planting.webp (value / 40). */
-const PLANTING_INDEX: Record<string, number> = { mulch: 1, soil: 2, litter: 3, ivy: 4, iceplant: 5 };
 
 /** A terrain patch (the terrain's own nodes and diagonals) that follows the player. */
 interface Patch { geom: THREE.BufferGeometry; pos: Float32Array; shade: Float32Array; n: number; ci: number; cj: number; centers: THREE.Vector2[] }
