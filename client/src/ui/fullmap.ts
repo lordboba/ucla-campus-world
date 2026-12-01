@@ -181,7 +181,7 @@ export class FullMap {
   }
 
   private refreshZone(): void {
-    const zone = this.host.currentZone();
+    const zone = this.host.mapZone?.() ?? this.host.currentZone();
     if (!zone) return;
     if (zone !== this.zone) { this.zone = zone; this.search.value = ''; this.renderList(); requestAnimationFrame(() => this.fit()); }
   }

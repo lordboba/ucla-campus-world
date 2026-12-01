@@ -55,10 +55,11 @@ const GLB_ROWS = 77;
 /**
  * Plain OSM outlines (kind 'yes', 10 m extrusions) that stand where the MODEL has its Terry Donahue Pavilion: with
  * the model seated they are not part of the scene's zone — neither drawn nor colliding (their prisms would close the
- * pavilion's arcade and the concourse beside its cores, which the model opens). Only the scene built on the model
- * leaves them out; the procedural bowl keeps them.
+ * pavilion's arcade and the concourse beside its cores, which the model opens), and three more that abut / overlap
+ * the pavilion (per the model's author). Only the scene built on the model leaves them out (ExteriorScene.hiddenOutlines
+ * tells the maps); the procedural bowl keeps them.
  */
-export const MODEL_REPLACED_OUTLINES: ReadonlySet<string> = new Set(['way/558309929', 'way/558309673', 'way/558309932']);
+export const MODEL_REPLACED_OUTLINES: ReadonlySet<string> = new Set(['way/558309929', 'way/558309673', 'way/558309932', 'way/558309226', 'way/558309686', 'way/558309124']);
 /** How far the model's bowl is sunk: nodes inside this t go to just under the field (see pad.ts sinkBowl). */
 export const SINK_T = 0.62;
 /** The sunk ground lies this far under the model's field (so it never shows through the turf). */

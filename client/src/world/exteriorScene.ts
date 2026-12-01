@@ -168,6 +168,11 @@ export class ExteriorScene implements GameScene {
   modelSolidPolys: readonly [number, number] = [0, 0];
   /** Per walk-in landmark (Landmark.structural): can it be walked, and the pockets closed in it (world/structuralAccess.ts). */
   readonly structuralAccess: StructuralDecision[];
+  /**
+   * Buildings of the GAME's zone that this scene does not have (their ids): outlines a model replaces and the scene
+   * was built without (the Rose Bowl's pavilion outlines, rosebowl/glb.ts). The maps leave them out too (Game.mapZone).
+   */
+  hiddenOutlines: ReadonlySet<string> = new Set();
   /** Ground each landmark model stands on. */
   private landmarkBase = new Map<Landmark, number>();
   private beacon: THREE.Mesh;

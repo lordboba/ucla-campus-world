@@ -21,6 +21,7 @@ import { Input } from '../player/input.ts';
 import { InteractionSystem } from '../player/interaction.ts';
 import type { UiHost } from '../ui/host.ts';
 import { Ui } from '../ui/index.ts';
+import { zoneWithout } from '../ui/mapDraw.ts';
 import { ExteriorScene, exteriorSceneId, type BusStopData, type EntranceData, type ExteriorOptions } from '../world/exteriorScene.ts';
 import { loadClassrooms, loadZone } from '../world/loader.ts';
 import { TONE_MAPPING_EXPOSURE } from '../world/grading.ts';
@@ -297,6 +298,7 @@ export class Game implements UiHost {
 
   // ------------------------------------------------------------ UiHost
   currentZone(): Zone | null { return this.zones.get(this.state.zone)?.zone ?? null; }
+  mapZone(): Zone | null { const z = this.currentZone(); return z && zoneWithout(z, this.exterior()?.hiddenOutlines); }
   cameraYaw(): number { return this.player.camYaw; }
   remoteStates(): PlayerState[] { return this.remotes.states(); }
 
