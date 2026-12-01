@@ -3,49 +3,32 @@
  "style_args": {
   "mat": "brick",
   "floor_h": 4.1,
-  "window": "punched",
-  "win_w": 2.0,
-  "win_frac": 0.7,
-  "sill": true,
-  "bands": {
-   "mat": "stone",
-   "h": 0.22,
-   "every": "floor"
-  }
+  "window": "tall",
+  "win_w": 1.4,
+  "bay": 5.5,
+  "sill": false,
+  "floor_course": null,
+  "parapet_mat": "brick"
  },
  "floors": 11,
  "walls": {
   "S": {
-   "mat": "glass",
-   "window": "none",
+   "mat": "concrete",
+   "window": "ribbon",
+   "win_frac": 0.88,
+   "bay": 4.2,
    "ground": "glazed",
-   "base": {
-    "mat": "concrete",
-    "h": 3.0
-   },
-   "bands": null,
-   "sill": false
+   "floor_course": null,
+   "parapet_mat": "concrete"
   },
+  "SW": {"mat": "concrete", "window": "ribbon", "win_frac": 0.88, "bay": 4.2, "ground": "glazed", "floor_course": null, "parapet_mat": "concrete"},
+  "SE": {"mat": "concrete", "window": "ribbon", "win_frac": 0.88, "bay": 4.2, "ground": "glazed", "floor_course": null, "parapet_mat": "concrete"},
   "W": {
    "mat": "brick",
-   "window": "punched",
-   "win_w": 2.0,
-   "win_frac": 0.7,
-   "sill": true
+   "window": "tall",
+   "win_w": 1.4,
+   "bay": 6.0
   }
  },
- "kit": [
-  {
-   "type": "canopy",
-   "wall": "S",
-   "u0": 0.2,
-   "u1": 0.7,
-   "depth": 5,
-   "height": 4.5,
-   "z0": 3.0,
-   "w0": 0
-  }
- ],
- "notes": "sv_S (Street View, pale grey glass grid curtain-wall tower, concrete piers and a glazed ground floor under a soffit canopy) -> S wall as glass with a concrete base and glazed ground. The render reads darker than the photo, which the form cannot express (glass colour is fixed). sv_W (brick tower, wide punched windows, stone bands roughly every floor) -> W wall brick with wider punched windows and sills. Storey count 11 from lidar eave heights (~45 m / 4.1 m). N wall: sv_N shows only a street sign and tree, so default. E wall: no photo, so default.",
- "_source": "swarm (haiku)"
+ "notes": "sv_S: S face is a light-grey mullioned curtain wall (grey metal frames, tall glazed panels with small-pane grids) in stepped vertical strips, over a glazed lobby between heavy concrete piers; the brick flank shows at the right. Modelled as light-grey (concrete-coloured) framing with near-full-height ribbon glazing (bay 4.2 inside the global 5.5 m bay); the stepped S face's SW/SE-facing jogs get the same treatment so the whole sawtooth front reads as curtain wall, not brick strips and a glazed ground floor; the floating timber canopy from the earlier form was removed (the real entrance is a concrete-pier base, not a canopy). sv_W: plain dark red brick slab with sparse tall narrow windows and no stone bands, so the cream floor courses/bands were removed and windows thinned to tall 1.4 m on a 6 m bay. The stepped/sawtooth plan and the leaning tapered top cannot be expressed (footprint and roof fixed by lidar), nor the concrete piers at the S base. The Mapillary photo pose lands inside an enclosure (camera placement issue, not this facade); sv_N shows only a sign and a pine. N and E walls: no photo, plain brick like W. Per-wall `bay` only sizes windows; the window spacing comes from the global style_args.bay, so S and W cannot have different spacing."
 }

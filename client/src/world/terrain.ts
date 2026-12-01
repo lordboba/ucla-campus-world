@@ -8,6 +8,7 @@
 // the terrain's planes. A zone without a terrain file is flat (Terrain.flat()).
 
 import type { XZ } from '../../../shared/types.ts';
+import { gradeTerrainForStairs, type StairsFile } from './stairs.ts';
 
 export interface TerrainMeta {
   zone: string;
@@ -28,12 +29,22 @@ export interface GroundImage {
   file: string; x0: number; z0: number; w: number; h: number; source?: string;
   /** Lawn cells (white) over the same rectangle, for grass instances (grass.ts). */
   lawn?: { file: string; cell: number; px: [number, number] };
+  /**
+   * Surface classes (ground_texture.py surface_classes): `sdf` RGB = signed distance to the edge of
+   * asphalt / paving / lawn (0.5 = edge, +-sdfClip m, positive inside), planting where none is
+   * inside; `colours` = 2x2 atlas of each class's smooth colour field (asphalt, paving / lawn, planting).
+   */
+  classes?: { names: string[]; sdf: string; sdfClip: number; colours: string };
+  /** Planting surfaces per 1 m cell (value = index x 40 into `surfaces`), ground_classes.py. */
+  planting?: { file: string; cell: number; surfaces: string[] };
 }
 
 export class Terrain {
   readonly flat: boolean;
   /** Ground colour image laid over the terrain (replaces the OSM land-use, road and path layers). */
   ground: GroundImage | null = null;
+  /** Outdoor stairs (world/<zone>.stairs.json) the ground was graded to; Stairs builds these exact flights. */
+  stairs: StairsFile | null = null;
   readonly cell: number;
   readonly x0: number; readonly z0: number;
   readonly nx: number; readonly nz: number;
@@ -193,6 +204,14 @@ export function loadTerrain(zone: string): Promise<Terrain> {
         const h = new Float32Array(raw.length);
         for (let k = 0; k < raw.length; k++) h[k] = raw[k] * meta.scale;
         const t = new Terrain(meta, h);
+        // the ground fitted to the outdoor stairs (stairs.ts), before anything is placed on it
+        const sr = await fetch(`world/${zone}.stairs.json`, { cache: 'no-cache' }).catch(() => null);
+        if (sr?.ok && !(sr.headers.get('content-type') ?? '').includes('text/html')) {
+          const file = (await sr.json()) as StairsFile;
+          const snapped = gradeTerrainForStairs(file, h, meta, (x, z) => t.heightAt(x, z));
+          t.stairs = file;
+          if (snapped) console.info(`[terrain] ${zone}: ${snapped} stair flights had an end off the ground; snapped to it`);
+        }
         // ground colours from the aerial photo (tools/blender/procgen/ground_texture.py), optional
         const gr = await fetch(`world/${zone}.ground.json`, { cache: 'no-cache' }).catch(() => null);
         if (gr?.ok && !(gr.headers.get('content-type') ?? '').includes('text/html')) {

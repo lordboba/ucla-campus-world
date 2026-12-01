@@ -2,15 +2,14 @@
  "style": "modern_stucco",
  "style_args": {
   "mat": "stucco",
-  "floor_h": 4.4,
+  "floor_h": 4.2,
   "window": "punched",
   "win_w": 1.8,
   "win_frac": 0.5,
   "sill": true,
   "bay": 6.5,
-  "tower_mat": "stucco"
+  "tower_mat": "glass"
  },
- "floors": 7,
- "notes": "sv_E (Street View, E-facing wall): white stucco with sparse punched window pairs, thin sills and a stepped roofline of setbacks. Round 2: wider, sparser windows at 6.5 m bays to match the photo; tower parts changed from the generator's brick to stucco because the photos show no brick. Not modelled: the vertical grey fins and glass columns on sv_E, since the kit has no vertical fin. Mapillary 506369743880659 shows the Peter Morton sign and curved glass towers on the far building; no facing is clear for them, so those walls stay at the default. sv_S shows a beige concrete parking structure with open-deck railings, which does not match this building, so no S wall is changed.",
+ "notes": "sv_E (E-facing wall): white stucco/stone panels with sparse punched window pairs, thin grey stone vertical bands, a tall vertical glass strip and a stepped roofline of setbacks; 6.5 m bays and wide sparse windows match it. Mapillary 506369743880659: the Peter Morton sign sits at the foot of dark blue glass bay towers with a grid of mullions; fix pass: the small tower parts (tower0-2) are now glass instead of stucco, the nearest the form gets to those glazed towers. Also replaced the global floors=7 by floor_h 4.2 so the 27/32/35 m parts get 6/7/8 storeys instead of 7 forced on every part. Not expressible: the curved (cylindrical) plan of the glass towers, the vertical grey stone fins/bands, panel joints. sv_S shows an open-deck concrete parking structure about 15 m tall, lower than every lidar part of this building (27-35 m), so it is a different structure in front; S walls are not changed for it.",
  "_source": "swarm (haiku)"
 }

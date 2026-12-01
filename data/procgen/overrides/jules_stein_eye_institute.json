@@ -3,25 +3,12 @@
  "style_args": {
   "mat": "brick",
   "floor_h": 4.0,
-  "window": "punched",
-  "win_w": 1.8,
-  "sill": true,
-  "bands": {
-   "mat": "stone",
-   "h": 0.2,
-   "every": 4.0
-  }
- },
- "walls": {
-  "E": {
-   "window": "punched",
-   "win_w": 3.0,
-   "win_frac": 0.5
-  },
-  "W": {
-   "window": "punched",
-   "win_w": 1.8
-  }
+  "window": "ribbon",
+  "win_frac": 0.5,
+  "bay": 4.5,
+  "sill": false,
+  "floor_course": null,
+  "parapet_mat": "stone"
  },
  "kit": [
   {
@@ -29,12 +16,23 @@
    "wall": "W",
    "u0": 0.0,
    "u1": 1.0,
-   "depth": 3.0,
+   "depth": 3.5,
    "height": 16.4,
    "z0": 0,
-   "spacing": 4.5
+   "spacing": 7.0,
+   "curved": false
+  },
+  {
+   "type": "canopy",
+   "wall": "E",
+   "u0": 0.0,
+   "u1": 1.0,
+   "depth": 3.5,
+   "height": 16.4,
+   "z0": 0,
+   "spacing": 7.0,
+   "curved": false
   }
  ],
- "notes": "Photos show a red/tan brick block with a deep cantilevered roof carried on square stone-coloured columns (sv_W, sv_W_2 corner); modelled as a canopy on the W wall at roof height. sv_E shows the brick wall with continuous ribbon windows with mullions and thin stone bands, so E uses ribbon windows. The glass curtain-wall block and white stone tower at the left of sv_W are neighbouring buildings, not modelled. No photo covers the N, S or SE walls: left at defaults. Storey count left at the generator default; the photos do not show clearly enough to count storeys against the lidar eaves.",
- "_source": "swarm (haiku)"
+ "notes": "sv_E: rust, mottled brick with wide ribbon windows (many mullions) between brick panels, all wrapped by a deep flat cream eave carried on tall white square columns standing in front of the wall. sv_W / sv_W_2: the same white colonnade and deep cream eave on the W side. Fix pass: ribbon windows on every wall (the old form had punched grids and cream stone bands that the photos do not show; bands and floor courses removed), stone parapet, the column-carried eave added on the E wall as well as the W, flat (not curved-timber) canopy, columns every 7 m as counted in sv_W. The glass curtain-wall block and white stone tower at the left of sv_W are neighbours, not modelled. No photo of the N, S or SE walls. Not expressible: canopy columns are thin round concrete posts and the canopy soffit is timber brown, while the real columns are thick square white piers and the soffit is coffered white concrete; the plan curve of the E facade; mottled brick."
 }

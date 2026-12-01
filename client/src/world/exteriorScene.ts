@@ -20,6 +20,8 @@ import { buildSky, type Sky, type SkyEnvironment } from './sky.ts';
 import { Terrain } from './terrain.ts';
 import { Greenery } from './greenery.ts';
 import { Grass } from './grass.ts';
+import { loadSites } from './sites.ts';
+import { Stairs } from './stairs.ts';
 import { GeomBuilder } from './geomBuilder.ts';
 import { ringSignedArea } from '../core/math.ts';
 
@@ -64,7 +66,9 @@ export class ExteriorScene implements GameScene {
   private named: { b: Building; r: number }[] = [];
   readonly terrain: Terrain;
   greenery: Greenery | null = null;
-  private grass: Grass | null = null;
+  private shrubs: Greenery | null = null;
+  stairs: Stairs | null = null;
+  grass: Grass | null = null;
   /** terrain.heightAt, bound (for the camera boom). */
   readonly terrainHeight = (x: number, z: number): number => this.terrain.heightAt(x, z);
   /** Ground each landmark model stands on. */
@@ -122,6 +126,23 @@ export class ExteriorScene implements GameScene {
         this.grass = g;
         this.scene.add(g.group);
       }).catch((err) => console.warn('[greenery] lawn grass failed to load', err));
+      // bed shrubs (no collision: knee-high, the player brushes through them)
+      Greenery.load(zone.id, terrain, undefined, 'shrubs').then((g) => {
+        if (!g || this.disposed) { g?.dispose(); return; }
+        this.shrubs = g;
+        this.scene.add(g.group);
+      }).catch((err) => console.warn('[greenery] shrubs failed to load', err));
+      // outdoor stairs: real steps, walkable as ramps (the ground is cut away under them)
+      Stairs.load(zone.id, terrain).then((s) => {
+        if (!s || this.disposed) return;
+        this.stairs = s;
+        this.scene.add(s.group);
+      }).catch((err) => console.warn('[stairs] failed to load', err));
+      // courts, fields, the track, pools, car-park stalls and zebra crossings painted on the ground
+      loadSites(zone.id, terrain).then((m) => {
+        if (!m || this.disposed) { m?.geometry.dispose(); return; }
+        this.scene.add(m);
+      }).catch((err) => console.warn('[sites] failed to load', err));
     }
     this.scene.add(buildBusStops(zone.busStops, zone.roads, terrain));
     this.doors = collectDoors(zone, isEnterable);
@@ -240,6 +261,8 @@ export class ExteriorScene implements GameScene {
       const y = lm.groundAt(x, z);
       if (y !== null) return y + (this.landmarkBase.get(lm) ?? 0);
     }
+    const st = this.stairs?.groundAt(x, z);
+    if (st !== undefined && st !== null) return st;
     return this.terrain.heightAt(x, z);
   }
 
@@ -278,6 +301,7 @@ export class ExteriorScene implements GameScene {
     if (this.beacon.visible) (this.beacon.material as THREE.MeshBasicMaterial).opacity = 0.35 + 0.15 * Math.sin(performance.now() / 300);
     this.lastPos = [px, pz];
     this.greenery?.update(dt, px, pz);
+    this.shrubs?.update(dt, px, pz);
     this.grass?.update(px, pz);
     this.lodTimer += dt;
     if (this.lodTimer > 0.5 && this.lods.length) { this.lodTimer = 0; this.updateLods(px, pz); }

@@ -18,8 +18,8 @@ export const ZONES: ZoneConfig[] = [
     name: 'UCLA',
     bbox: { minLon: -118.456, minLat: 34.06, maxLon: -118.437, maxLat: 34.079 },
     origin: { lat: 34.071, lon: -118.444 },
-    spawnNames: [/^(the )?bruin bear$/i, /^the bruin$/i, /^bruin plaza$/i],
-    spawnHint: { lat: 34.07098, lon: -118.44502 },
+    spawnNames: [],
+    spawnHint: { lat: 34.072067, lon: -118.442178 }, // Royce quad, in front of Powell Library's north entrance
   },
   {
     id: 'rosebowl',
