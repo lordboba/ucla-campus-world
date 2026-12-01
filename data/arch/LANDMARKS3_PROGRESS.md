@@ -12,7 +12,7 @@ bike prop kit + client/public/world/bike.json.
 
 ## Status
 - [x] luskin_conference_center DONE: critique fixed in c116f30 (33,185 tris, 1.49 MB, check ok)
-- [x] parking: 7 structures exported (P1,2,3,8,9,DD,RC; 46b91bb); critique of P8 running
+- [x] parking: 7 structures exported; P8 critique fixed (a297a23); all re-exported with the new precast colour
 - [x] bike kit + bike.json done (5a1fc5b)
-- [ ] critiques: Luskin + ONE parking structure only (owner policy 05:26: one round, 5 diffs, fixed; max 3 build rounds per asset; run tools/blender/check_assets.py after every export)
-- [ ] npm test / build, report to coordinator session_01DKpsxenDWJrj6qFTaynaF8 AND integration session session_01DKpsxdSvczpWcweAeBAPja (branch integration)
+- [x] critiques done: Luskin, Parking 8
+- [x] npm test + build green; batch reports sent to coordinator + integration sessions
