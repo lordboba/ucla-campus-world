@@ -184,7 +184,7 @@ export class LifeCrowd {
       if (a.kind === 'cafe' || a.kind === 'stop' || a.kind === 'plaza') add('stroll', a, within(a, 70, 300, (b) => b.kind === 'cafe' || b.kind === 'lawn' || b.kind === 'stop' || b.kind === 'walk' || b.kind === 'plaza'), 34);
       if (a.kind === 'dorm') {
         add('hill', a, within(a, 40, 330, (b) => b.kind === 'dining' || b.kind === 'dorm' || b.kind === 'plaza' || b.kind === 'court' || b.kind === 'stop'), 18);
-        if (hash01(a.id * 131) < 0.5) add('ra', a, within(a, 30, 200, (b) => b.kind === 'dorm'), 240);
+        if (hash01(a.id * 131) < 0.5) add('ra', a, within(a, 30, 200, (b) => b.kind === 'dorm'), 120);
       }
     }
     // skaters / scooters along Bruin Walk (the polyline itself)
@@ -245,11 +245,11 @@ export class LifeCrowd {
           break;
         }
         case 'walk': if (hash01(a.id * 71) < 0.5) add('tabling', a, sideOf(a, g, 3.2, 2, inside), 1800); break;
-        case 'door':
-          if (a.area === 'music') add('music', a, ring(a, 3, 3.2, 'in'), 900);
-          else if (/kaufman/i.test(a.name)) add('dance', a, ring(a, 5, 4.5, 'in').map((s) => ({ ...s, x: s.x, z: s.z })), 1500);
-          else if (/melnitz/i.test(a.name) && !/east/i.test(a.name)) add('film', a, ring(a, 4, 3.5, 'in'), 1500);
-          else if (/broad/i.test(a.name)) add('portfolio', a, ring(a, 3, 3, 'in'), 900);
+        case 'stage':
+          if (a.act === 'music') add('music', a, ring(a, 3, 1.4, 'in'), 900);
+          else if (a.act === 'dance') add('dance', a, ring(a, 5, 2.6, 'in'), 1200);
+          else if (a.act === 'film') add('film', a, ring(a, 4, 2.2, 'in'), 1200);
+          else if (a.act === 'portfolio') add('portfolio', a, ring(a, 3, 1.4, 'in'), 900);
           break;
         case 'dorm': if (hash01(a.id * 17) < 0.6) add('dormDoor', a, ring(a, 3, 3.4, 'in'), 900); break;
         case 'track': add('jog', a, Array.from({ length: 8 }, (_, k) => ({ x: a.x, z: a.z, yaw: k })), 1200); break;
@@ -350,7 +350,11 @@ export class LifeCrowd {
         path = this.skatePaths[r3 < 0.5 ? 0 : 1];
         from = to = s.anchor;
       } else {
-        const other = s.others[Math.floor(r3 * s.others.length)];
+        let other = s.others[Math.floor(r3 * s.others.length)];
+        if (s.kind === 'hill') {   // at meal times most Hill trips are to / from a dining hall
+          const meal = mealRush(hour).amount;
+          if (meal > 0 && h01(this.seed, s.id, c, 12) < 0.75 * meal) { const dn = s.others.filter((o) => o.kind === 'dining'); if (dn.length) other = dn[Math.floor(r3 * dn.length)]; }
+        }
         const out = s.kind === 'fromClass' || s.kind === 'medical' || s.kind === 'cart' || s.kind === 'ra' || (s.kind === 'hill' && h01(this.seed, s.id, c, 4) < 0.5);
         from = out ? s.anchor : other; to = out ? other : s.anchor;
         if (s.kind === 'stroll') { from = s.anchor; to = other; }
@@ -378,7 +382,9 @@ export class LifeCrowd {
       const key = (s.id * 131071 + c) | 0;
       const n = this.alloc(key, d);
       const act = this.tripActivity(s, to, late, c);
-      this.dress(n, act.role, act.activity, s.kind === 'skate' ? this.places.areaAt(p.x, p.z) : to.area, act.prop, key);
+      // they talk about the building their class is in (to class or out of it), else about where they are going
+      const area = s.kind === 'skate' ? this.places.areaAt(p.x, p.z) : s.kind === 'toClass' || s.kind === 'fromClass' || s.kind === 'medical' ? s.anchor.area : to.area;
+      this.dress(n, act.role, act.activity, area, act.prop, key);
       n.src = { kind: 'trip', path, t0: tc, speed, lane: (h01(this.seed, s.id, c, 7) - 0.5) * 1.6, backwards: false };
       this.cand.push(n);
     }
@@ -515,7 +521,7 @@ export class LifeCrowd {
     const period = 1500, c = Math.floor(clock.t / period), t0 = c * period;
     const total = tp.path.len / 1.0 + tp.dwell.reduce((a, d) => a + d.wait, 0);
     if (clock.t > t0 + total) return;
-    const followers = 6 + Math.floor(h01(this.seed, 999, c, 1) * 5);
+    const followers = Math.min(6 + Math.floor(h01(this.seed, 999, c, 1) * 5), Math.max(3, Math.floor(this.budget.cap / 4)));
     for (let k = 0; k <= followers; k++) {
       const lag = k === 0 ? 0 : 2.2 + (k % 3) * 0.9 + Math.floor(k / 3) * 0.6;
       const s = tourS(tp.dwell, clock.t - t0, 1.0) - lag;

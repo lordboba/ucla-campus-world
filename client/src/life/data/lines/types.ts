@@ -1,6 +1,7 @@
 // Chatter line bank schema. Lines are ORIGINAL, short (<= 90 characters), overheard-snippet style.
-// No real people's names, no slurs, nothing mean-spirited about any group, no politics, and nothing that
-// asserts facts about real UCLA courses or professors (generic topic words are fine: "eigenvalues", "Kant").
+// No living / real UCLA people's names (long-dead canonical figures as topics and eponyms - Kant, Bach, Dijkstra - are
+// fine), no slurs, nothing mean-spirited about any group, no politics, no claims about specific real facilities
+// (hours, prices, rules, what is on which floor), and nothing that asserts facts about real UCLA courses or professors.
 
 /** Academic / place areas derived from building data (see ../../areas.ts). */
 export type AcademicArea =

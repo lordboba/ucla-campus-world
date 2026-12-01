@@ -136,7 +136,7 @@ export function termPhase(y: number, m: number, d: number): TermPhase {
   const w = quarterWeek(y, m, d);
   if (w === null) return 'break';
   if (w === 0) return 'move-in';
-  if (w >= 10) return 'finals';
+  if (w >= 11) return 'finals';   // finals week only (week 10 is the last week of instruction)
   if (w >= 4 && w <= 7) return 'midterms';
   return 'normal';
 }

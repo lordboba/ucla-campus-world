@@ -11,7 +11,8 @@ export type AnchorKind =
   | 'door'      // building entrance (doorstep, outside the footprint)
   | 'dorm'      // residence hall entrance (the Hill)
   | 'dining'    // dining hall / residential cafe entrance
-  | 'cafe' | 'bench' | 'table' | 'lawn' | 'stop' | 'court' | 'track' | 'plaza' | 'walk';
+  | 'cafe' | 'bench' | 'table' | 'lawn' | 'stop' | 'court' | 'track' | 'plaza' | 'walk'
+  | 'stage';    // an activity spot beside a named building (dancers, film crew, musicians, portfolios)
 
 export interface Anchor {
   id: number;
@@ -30,6 +31,8 @@ export interface Anchor {
   stopId?: string;
   /** Facing (three.js yaw) for seated / queueing people, when meaningful. */
   yaw?: number;
+  /** Activity of a 'stage' anchor. */
+  act?: 'dance' | 'film' | 'music' | 'portfolio';
 }
 
 export interface PlaceData {
@@ -61,9 +64,9 @@ const GRID = 64;
 export function buildPlaces(d: PlaceData, walk: WalkGraph): Places {
   const anchors: Anchor[] = [];
   const g = walk.graph, inside = (x: number, z: number): boolean => walk.buildings.inside(x, z);
-  const add = (a: Omit<Anchor, 'id' | 'node'> & { node?: number }, snap = 25): Anchor | null => {
+  const add = (a: Omit<Anchor, 'id' | 'node'> & { node?: number }, snap = 25, needNode = true): Anchor | null => {
     const node = a.node ?? g.nearest(a.x, a.z, snap, walk.minComp);
-    if (node < 0) return null;
+    if (node < 0 && needNode) return null;
     const out: Anchor = { ...a, id: anchors.length, node };
     anchors.push(out);
     return out;
@@ -166,7 +169,8 @@ export function buildPlaces(d: PlaceData, walk: WalkGraph): Places {
   const bruinWalk: XZ[] = bw ? bw.points.map((p) => [p[0], p[1]] as XZ) : [];
   for (let i = 1; i < bruinWalk.length; i += 3) add({ kind: 'walk', name: 'Bruin Walk', area: areaAt(bruinWalk[i][0], bruinWalk[i][1]), x: bruinWalk[i][0], z: bruinWalk[i][1] }, 10);
   const track = d.pois.find((p) => p.kind === 'track' && p.name?.includes('Track'));
-  if (track) add({ kind: 'track', name: track.name ?? 'track', area: 'athletics', x: track.pos[0], z: track.pos[1] }, 80);
+  // the track and the IM field are not on the path network: they need no walk node (people are there, not going there)
+  if (track) add({ kind: 'track', name: track.name ?? 'track', area: 'athletics', x: track.pos[0], z: track.pos[1] }, 80, false);
 
   const spots: Record<string, XZ> = {};
   const pick = (key: string, ...names: string[]): void => { for (const n of names) if (named[n]) { spots[key] = named[n]; return; } };
@@ -179,6 +183,28 @@ export function buildPlaces(d: PlaceData, walk: WalkGraph): Places {
     if (b.code === 'KAUFMAN') spots.kaufman = b.centroid;
     if (b.code === 'MELNITZ') spots.melnitz = b.centroid;
   }
+
+  // ---- stages beside named buildings (clear ground found by a spiral search out from the footprint)
+  const clearAt = (x: number, z: number, r: number): boolean => {
+    for (let k = 0; k < 8; k++) if (inside(x + Math.cos(k * 0.785) * r, z + Math.sin(k * 0.785) * r)) return false;
+    return !inside(x, z);
+  };
+  const outsideNear = (x: number, z: number, clearance: number): XZ | null => {
+    for (let r = 4; r <= 90; r += 3) for (let k = 0; k < 16; k++) {
+      const px = x + Math.cos((k / 16) * Math.PI * 2) * r, pz = z + Math.sin((k / 16) * Math.PI * 2) * r;
+      if (clearAt(px, pz, clearance)) return [px, pz];
+    }
+    return null;
+  };
+  const stage = (code: string, act: NonNullable<Anchor['act']>, clearance: number): void => {
+    const b = d.zone.buildings.find((q) => q.code === code);
+    if (!b) return;
+    const p = outsideNear(b.centroid[0], b.centroid[1], clearance);
+    if (p) add({ kind: 'stage', name: b.name ?? code, area: areaOfBuilding(b), x: p[0], z: p[1], act }, 60, false);
+  };
+  stage('KAUFMAN', 'dance', 5.5); stage('MELNITZ', 'film', 4.5); stage('SMB', 'music', 4); stage('OSTIN', 'music', 4); stage('BROAD', 'portfolio', 4);
+  const im = named['Intramural Field'];
+  if (im && !inside(im[0], im[1])) add({ kind: 'court', name: 'Intramural Field', area: 'athletics', x: im[0], z: im[1], sport: 'soccer' }, 80, false);
 
   // ---- grid
   const byKind = new Map<AnchorKind, Anchor[]>();

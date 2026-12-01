@@ -52,7 +52,8 @@ describe('time / weather buckets', () => {
     expect(situations(ctx)).toEqual([]);
   });
   it('hurried NPCs only hurry; areas speak their own lines', () => {
-    expect(bucketFor({ activity: 'late', area: 'humanities', role: 'student' }, [], 0.1)).toBe('hurry');
+    expect(bucketFor({ activity: 'late', area: 'humanities', role: 'student' }, [], 0.9)).toBe('hurry');
+    expect(bucketFor({ activity: 'toClass', area: 'engineering', role: 'student' }, [], 0.5)).toBe('engineering');
     expect(bucketFor({ activity: 'skate', area: 'general', role: 'skater' }, [], 0.1)).toBe('skate');
     expect(bucketFor({ activity: 'tour', area: 'general', role: 'guide' }, [], 0.1)).toBe('tour');
     expect(bucketFor({ activity: 'study', area: 'music', role: 'student' }, ['rain'], 0.1)).toBe('music');

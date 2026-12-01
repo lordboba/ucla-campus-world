@@ -40,7 +40,8 @@ describe('quarter weeks (2026-27 registrar calendar)', () => {
     expect(termPhase(2026, 9, 25)).toBe('move-in');
     expect(quarterWeek(2026, 9, 28)).toBe(1);
     expect(termPhase(2026, 10, 27)).toBe('midterms');     // week 5
-    expect(termPhase(2026, 12, 2)).toBe('finals');        // week 10
+    expect(termPhase(2026, 12, 2)).toBe('normal');        // week 10: last week of instruction
+    expect(termPhase(2026, 12, 8)).toBe('finals');        // week 11
     expect(quarterWeek(2026, 12, 9)).toBe(11);
     expect(termPhase(2026, 12, 25)).toBe('break');
     expect(termPhase(2027, 1, 5)).toBe('normal');

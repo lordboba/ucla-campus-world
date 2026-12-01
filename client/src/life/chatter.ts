@@ -41,10 +41,11 @@ export function situations(c: ChatterContext): SituationBucket[] {
 export function bucketFor(n: Pick<Npc, 'activity' | 'area' | 'role'>, sit: readonly SituationBucket[], rand: number): Bucket {
   if (n.activity === 'skate') return 'skate';
   if (n.activity === 'tour') return n.role === 'guide' ? 'tour' : 'general';
-  if (HURRIED.has(n.activity)) return 'hurry';
+  if (n.activity === 'late' || n.activity === 'cart') return 'hurry';
+  if (HURRIED.has(n.activity) && rand < 0.3) return 'hurry';   // most walkers on their way to class still talk shop
   if (n.activity === 'toDining' && rand < 0.5) return 'dining';
   if (n.activity === 'play' || n.activity === 'jog') return 'athletics';
-  if (sit.length && rand > 0.72) return sit[Math.floor(((rand - 0.72) / 0.28) * sit.length) % sit.length];
+  if (sit.length && rand > 0.8) return sit[Math.floor(((rand - 0.8) / 0.2) * sit.length) % sit.length];
   return LINES[n.area]?.length ? n.area : 'general';
 }
 

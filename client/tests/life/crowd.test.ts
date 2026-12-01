@@ -149,3 +149,33 @@ describe('CPU cost (node, informational)', () => {
     expect(rows.length).toBe(4);
   });
 });
+
+describe('review fixes', () => {
+  it('joggers run the Drake track loop in the evening, players use the IM field, dancers appear by Kaufman', () => {
+    const pl = uclaPlaces();
+    expect(pl.byKind.get('track')?.length).toBe(1);
+    expect(pl.anchors.some((a) => a.kind === 'stage' && a.act === 'dance')).toBe(true);
+    expect(pl.anchors.some((a) => a.kind === 'stage' && a.act === 'film')).toBe(true);
+    expect(pl.anchors.some((a) => a.kind === 'court' && a.name === 'Intramural Field')).toBe(true);
+    let jog = 0, play = 0, dance = 0;
+    for (let k = 0; k < 6; k++) {   // several 20-minute windows (slots share one coin per window)
+      const a = fresh(); run(a, laMs(2026, 12, 2, 17 + k * 0.4), -400, -107, 3); jog += a.live.filter((n) => n.activity === 'jog').length;
+      const b = fresh(); run(b, laMs(2026, 12, 5, 11 + k * 0.4), -266, -120, 3); play += b.live.filter((n) => n.activity === 'play').length;
+      const kf = pl.anchors.find((q) => q.act === 'dance')!;
+      const c = fresh(); run(c, laMs(2026, 12, 2, 10 + k * 0.4), kf.x, kf.z, 3); dance += c.live.filter((n) => n.activity === 'dance').length;
+    }
+    expect(jog).toBeGreaterThan(0); expect(play).toBeGreaterThan(0); expect(dance).toBeGreaterThan(0);
+  });
+  it('joggers stay on the track oval (outside footprints) and walkers to class talk about their building', () => {
+    const c = fresh(); run(c, laMs(2026, 12, 2, 17.5), -400, -107, 3);
+    for (const n of c.live.filter((q) => q.activity === 'jog')) expect(Math.hypot(n.x + 400, n.z + 107)).toBeLessThan(90);
+    const d = fresh(); run(d, laMs(2026, 12, 2, 9.92), 93, 235, 6);
+    const eng = d.live.filter((n) => (n.activity === 'toClass' || n.activity === 'fromClass') && n.area === 'engineering').length;
+    expect(eng).toBeGreaterThan(0);
+  });
+  it('meal times send most Hill trips to dining halls', () => {
+    let dining = 0, total = 0;
+    for (let k = 0; k < 4; k++) { const a = fresh(); run(a, laMs(2026, 12, 2, 18 + k / 20), -560, 40, 6); dining += a.live.filter((n) => n.activity === 'toDining').length; total += a.live.filter((n) => n.src.kind === 'trip' && n.role === 'resident').length; }
+    expect(dining / Math.max(1, total)).toBeGreaterThan(0.3);
+  });
+});

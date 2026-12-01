@@ -22,7 +22,7 @@ import { h } from '../ui/dom.ts';
 import { LifeBubbles } from './bubbles.ts';
 import { Chatter, type ChatterContext } from './chatter.ts';
 import { CLUBS } from './clubs.ts';
-import { ClubsView, clubExtras, placeClubs, type ClubPlace } from './clubsView.ts';
+import { ClubsView, boothOpen, clubExtras, placeClubs, type ClubPlace } from './clubsView.ts';
 import { HURRIED, LIFE_BUDGETS, LifeCrowd, type CrowdClock, type Npc } from './crowd.ts';
 import { buildPlaces, type PlaceData, type Places } from './places.ts';
 import { laTime, termPhase, type TermPhase } from './schedule.ts';
@@ -112,10 +112,10 @@ export async function register(ctx: AppContext): Promise<void> {
   // ---- interactions: talk to the nearest calm NPC, club booths, hidden extras
   let focusKey = -1, focusKind = '';
   const setFocus = (kind: string, key: number, x: number, z: number, prompt: string, data?: unknown): void => {
-    if (focusKind === kind && focusKey === key) { const it = { id: 'life:focus', kind: 'life', x, z, radius: 2.4, prompt, owner: OWNER, data: { kind, key, data } }; game.interactions.add(it); return; }
+    if (focusKind === kind && focusKey === key) { const it = { id: 'life:focus', kind: 'life', x, z, radius: kind === 'npc' ? 3.4 : 2.4, prompt, owner: OWNER, data: { kind, key, data } }; game.interactions.add(it); return; }
     focusKind = kind; focusKey = key;
     game.interactions.removeByOwner(OWNER);
-    if (kind) game.interactions.add({ id: 'life:focus', kind: 'life', x, z, radius: 2.4, prompt, owner: OWNER, data: { kind, key, data } });
+    if (kind) game.interactions.add({ id: 'life:focus', kind: 'life', x, z, radius: kind === 'npc' ? 3.4 : 2.4, prompt, owner: OWNER, data: { kind, key, data } });
   };
   const saveStickers = (): void => store.set(LS_STICKERS, JSON.stringify(stickers));
   const giveSticker = (club: string, extra: boolean): void => {
@@ -219,6 +219,12 @@ export async function register(ctx: AppContext): Promise<void> {
       b.placed.forEach((p, i) => {
         if (done || !p.extra) return;
         if (Math.hypot(p.extra[0] - px, p.extra[1] - pz) < 2.2) { setFocus('extra', i, p.extra[0], p.extra[1], 'Look closer'); done = true; }
+      });
+      // club booths: E works from anywhere around the table (the members stand behind it)
+      if (!done) b.placed.forEach((p) => {
+        if (done || !p.booth || !boothOpen(clock.hour, clock.weekday) || Math.hypot(p.booth.x - px, p.booth.z - pz) > 3.2) return;
+        const m = b.crowd.live.find((q) => (q as Npc & { club?: string; member?: boolean }).club === p.club.id && !(q as Npc & { member?: boolean }).member);
+        if (m) { setFocus('npc', m.key, p.booth.x, p.booth.z, `Chat — ${p.club.name}`); done = true; }
       });
       if (!done) {
         let best: Npc | null = null;

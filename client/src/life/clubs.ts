@@ -33,7 +33,7 @@ export interface ClubDef {
   /** One member somewhere fitting, in character. */
   member: { spot: string; prop: Prop; lines: readonly string[]; dx?: number; dz?: number };
   /** The hidden extra for players who look closely. */
-  extra: { spot: string; dx: number; dz: number; kind: 'note' | 'glider' | 'vest'; text: string };
+  extra: { spot: string; dx: number; dz: number; kind: 'note' | 'glider' | 'vest'; text: string };   // 'vest' = a flyer under a stone
 }
 
 export const CLUBS: readonly ClubDef[] = [
@@ -45,8 +45,8 @@ export const CLUBS: readonly ClubDef[] = [
       "Fun fact: our chapter here is Beta of California. Sticker?",
     ],
     member: { spot: 'engr4', prop: 'clipboard', dx: 4, dz: 3, lines: [
-      "Recursion question? Walk me through your base case first.",
-      "Draw the pointers on paper. Seriously, it helps.",
+      "Hi! I'm with UPE, the computing honor society. Come find our table on Bruin Walk!",
+      "What are you building this quarter? I love hearing about side projects.",
       "Off-by-one again? Check the loop bound - happens to everyone.",
     ] },
     extra: { spot: 'boelter', dx: 5, dz: 4, kind: 'note', text: 'A sticky note: "01010101 01010000 01000101". Decodes to... three familiar letters.' },
@@ -55,10 +55,10 @@ export const CLUBS: readonly ClubDef[] = [
     id: 'dbf', name: 'Design Build Fly at UCLA', booth: 1, color: 0x2f5d8a,
     lines: [
       "We design, build and fly an RC plane for the AIAA Design/Build/Fly contest!",
-      "Foam, carbon spars and a lot of epoxy. Want a sticker?",
-      "Every year the missions change, so every year it's a new plane.",
+      "The rules change every year, so the design starts over every year. Sticker?",
+      "Teams fly the missions and write a design report too. Want a sticker?",
     ],
-    member: { spot: 'courtOfSciences', prop: 'rcplane', dx: -6, dz: 5, lines: [
+    member: { spot: 'engr4', prop: 'rcplane', dx: -6, dz: -4, lines: [
       "Careful - fresh epoxy on this wing!",
       "Test flight later if the wind behaves. Keep an eye on the sky.",
       "Center of gravity looks good. Mostly. Probably.",
@@ -72,20 +72,22 @@ export const CLUBS: readonly ClubDef[] = [
       "Swing by our table - stickers while they last!",
       "We'd love to meet you. Grab a flyer!",
     ],
-    member: { spot: 'bruinPlaza', prop: 'flyers', dx: 6, dz: -5, lines: [
+    member: { spot: 'powell', prop: 'flyers', dx: -14, dz: 12, lines: [
       "Flyer? VEST at UCLA - come find our table on Bruin Walk!",
       "Nice day for tabling, right?",
     ] },
-    extra: { spot: 'bear', dx: -5, dz: 6, kind: 'vest', text: 'A neatly folded vest on the ground, with a note: "VEST was here."' },
+    extra: { spot: 'bear', dx: -5, dz: 6, kind: 'vest', text: 'A flyer tucked under a stone: "VEST at UCLA - come say hi at our table on Bruin Walk!"' },
   },
 ];
 
 /** What the owner should confirm / supply (reported in the hand-off). */
 export const CLUB_CONFIRM = [
   'VEST at UCLA: what the name stands for and what the club does (nothing verifiable on the reachable hosts); booth lines are generic.',
-  'UPE at UCLA: whether the chapter offers tutoring / office hours (the member offering help is written as friendly, not as an official service).',
+  'UPE at UCLA: whether the chapter offers tutoring / office hours (the member near Engineering IV is written as a friendly peer, not an official service).',
   'UPE: "Beta of California" comes from the Wikipedia chapter list (cites upe.seas.ucla.edu/about, not reachable here).',
-  'Design Build Fly at UCLA: team name, colours, build space; the RC flights over the Intramural Field and down Janss Steps are playful fiction.',
+  'Design Build Fly at UCLA: team name, colours, build space, what the plane looks like; the RC flights over the Intramural Field and down Janss Steps are playful fiction.',
+  'VEST: the hidden extra is a flyer by the Bruin Bear (an earlier folded-vest pun on the name was removed because the meaning of VEST is unknown).',
+  'Booth hours (weekdays 10-3) and Bruin Walk as the tabling spot are assumptions, not verified.',
   'All clubs: booth placement on Bruin Walk and plain-colour table skirts are invented (no logos used); sign text is the plain club name only.',
 ];
 

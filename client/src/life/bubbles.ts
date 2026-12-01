@@ -16,6 +16,7 @@ const CSS = `
 .life-bubble.cap{transform:translate(-50%,0);background:rgba(10,16,24,.78);color:#fff;border-radius:8px}
 .life-bubble.cap::after{display:none}
 .life-bubble.fade{opacity:0}
+.life-bubble.notail::after{display:none}
 `;
 
 export class LifeBubbles {
@@ -64,8 +65,10 @@ export class LifeBubbles {
       const onScreen = this.v.z > -1 && this.v.z < 1 && Math.abs(this.v.x) < 0.95 && this.v.y > -0.9 && this.v.y < 0.95;
       let x: number, y: number;
       if (onScreen) {
-        x = (this.v.x * 0.5 + 0.5) * w; y = (-this.v.y * 0.5 + 0.5) * h;
-        x = Math.min(w - 140, Math.max(140, x)); y = Math.min(bottom, Math.max(top, hudBottom + (l.el.offsetHeight || 40) + 10, y));
+        const ax = (this.v.x * 0.5 + 0.5) * w, ay = (-this.v.y * 0.5 + 0.5) * h;
+        x = Math.min(w - 140, Math.max(140, ax)); y = Math.min(bottom, Math.max(top, hudBottom + (l.el.offsetHeight || 40) + 10, ay));
+        // pushed away from the speaker's head (safe band): no tail, so it never points at someone else
+        l.el.classList.toggle('notail', Math.abs(y - ay) > 24 || Math.abs(x - ax) > 24);
         l.el.style.opacity = String(Math.max(0.55, Math.min(1, 1.4 - dist / 20)));
       } else { x = w / 2; y = capY - 30; capY -= 34; l.el.style.opacity = '1'; }
       if (onScreen === l.caption) { l.caption = !onScreen; l.el.classList.toggle('cap', l.caption); }

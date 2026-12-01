@@ -33,8 +33,9 @@ export function placeClubs(places: Places, blocked: (x: number, z: number) => bo
   }));
 }
 
-/** Clubs staff their booth 9 am - 6 pm every day (so the eggs stay findable); members roam 10 am - 5 pm. */
-export function boothOpen(hour: number): boolean { return hour >= 9 && hour < 18; }
+/** Clubs staff their booth 10 am - 3 pm on weekdays (stickers then); the table and sign stay up 8 am - 6 pm every day so it can be found. Members roam 10 am - 5 pm. */
+export function boothOpen(hour: number, weekday = 3): boolean { return weekday > 0 && weekday < 6 && hour >= 10 && hour < 15; }
+export function boothUp(hour: number): boolean { return hour >= 8 && hour < 18; }
 export function memberOut(hour: number): boolean { return hour >= 10 && hour < 17; }
 
 /** Crowd provider: two members per open booth + one member per club at its spot. Keys 0x60000000+. */
@@ -42,18 +43,18 @@ export function clubExtras(placed: readonly ClubPlace[]): (c: LifeCrowd, clock: 
   return (c, clock, px, pz) => {
     placed.forEach((p, ci) => {
       const people: Array<{ x: number; z: number; yaw: number; prop: number; k: number }> = [];
-      if (p.booth && boothOpen(clock.hour)) {
+      if (p.booth && boothOpen(clock.hour, clock.weekday)) {
         const b = p.booth, rx = Math.cos(b.yaw), rz = -Math.sin(b.yaw);   // table's local +x in world
         const bx = Math.sin(b.yaw) * 0.9, bz = Math.cos(b.yaw) * 0.9;      // behind the table (local +z)
         people.push({ x: b.x - rx * 0.5 + bx, z: b.z - rz * 0.5 + bz, yaw: b.yaw, prop: PROPS.indexOf('flyers'), k: 0 });
-        people.push({ x: b.x + rx * 0.6 + bx, z: b.z + rz * 0.6 + bz, yaw: b.yaw, prop: 0, k: 1 });
+        if (c.budget.cap > 24) people.push({ x: b.x + rx * 0.6 + bx, z: b.z + rz * 0.6 + bz, yaw: b.yaw, prop: 0, k: 1 });
       }
       if (p.member && memberOut(clock.hour)) people.push({ x: p.member[0], z: p.member[1], yaw: yawOf(px - p.member[0], pz - p.member[1]), prop: PROPS.indexOf(p.club.member.prop), k: 2 });
       for (const q of people) {
         const d = Math.hypot(q.x - px, q.z - pz);
         if (d > c.budget.radius) continue;
         const key = (0x60000000 + ci * 16 + q.k) | 0;
-        const n = c.alloc(key, d * 0.8);  // club members win close ties for the cap: they are what players look for
+        const n = c.alloc(key, d);
         c.dress(n, 'tabler', 'tabling', 'general', q.prop, key);
         n.src = { kind: 'slot', x: q.x, z: q.z, yaw: q.yaw, sit: 0, t0: -1e12, t1: 1e12, motion: 0, cx: q.x, cz: q.z, r: 0, w: 0 };
         (n as typeof n & { club?: string; member?: boolean }).club = p.club.id;
@@ -132,10 +133,10 @@ export class ClubsView {
         for (const [, geo, m] of rcPlaneParts(0, 0.08, 0)) { const ms = new THREE.Mesh(keep(geo), white); ms.applyMatrix4(m); ms.scale.multiplyScalar(0.5); g.add(ms); }
         g.rotation.y = 0.7;
       } else {
-        const vest = new THREE.Mesh(boxG(0.4, 0.06, 0.32), green); vest.position.y = 0.04;
-        const fold = new THREE.Mesh(boxG(0.36, 0.03, 0.12), green); fold.position.set(0, 0.085, 0.08);
-        const tag = new THREE.Mesh(boxG(0.1, 0.005, 0.07), yellow); tag.position.set(0.1, 0.105, -0.06);
-        g.add(vest, fold, tag);
+        const flyer = new THREE.Mesh(boxG(0.22, 0.006, 0.3), white); flyer.position.y = 0.01; flyer.rotation.y = 0.4;
+        const stripe = new THREE.Mesh(boxG(0.2, 0.004, 0.05), green); stripe.position.set(0, 0.016, -0.1); stripe.rotation.y = 0.4;
+        const stone = new THREE.Mesh(keep(new THREE.DodecahedronGeometry(0.09)), dark); stone.position.set(0.04, 0.06, 0.05);
+        g.add(flyer, stripe, stone);
       }
       g.position.set(p.extra[0], 0, p.extra[1]);
       this.group.add(g); this.extras.push({ g, x: p.extra[0], z: p.extra[1] });
@@ -146,8 +147,9 @@ export class ClubsView {
     this.plane.scale.setScalar(1.3); this.plane.visible = false;
     this.group.add(this.plane);
     const im = places.spots.imField, janss = places.spots.janss;
-    this.lap = im ? { c: im, r: 38 } : null;
-    this.glide = janss ? { a: [janss[0], janss[1] - 28], b: [janss[0], janss[1] + 40] } : null;   // down the steps (north -> south)
+    this.lap = im ? { c: im, r: 34 } : null;
+    // down Janss Steps: the flight runs east (top, x ~ +104) to west (bottom, x ~ +43) around the steps' centre
+    this.glide = janss ? { a: [janss[0] + 34, janss[1]], b: [janss[0] - 44, janss[1]] } : null;
     this.reground();
   }
 
@@ -160,22 +162,24 @@ export class ClubsView {
   /** Visibility near the player + the RC flight. Returns how many club objects are drawn. */
   update(tSec: number, hour: number, px: number, pz: number): number {
     let n = 0;
-    for (const b of this.booths) { b.g.visible = boothOpen(hour) && Math.hypot(b.x - px, b.z - pz) < 110; if (b.g.visible) n++; }
+    for (const b of this.booths) { b.g.visible = boothUp(hour) && Math.hypot(b.x - px, b.z - pz) < 110; if (b.g.visible) n++; }
     for (const e of this.extras) { e.g.visible = Math.hypot(e.x - px, e.z - pz) < 60; if (e.g.visible) n++; }
     const f = rcFlight(tSec, hour);
     this.plane.visible = false;
     if (f.kind === 'lap' && this.lap) {
-      const a = f.u * Math.PI * 2 * 3, c = this.lap.c;   // three laps
+      const a = f.u * Math.PI * 2 * 7, c = this.lap.c;   // seven laps in three minutes (~9 m/s)
       const x = c[0] + Math.cos(a) * this.lap.r, z = c[1] + Math.sin(a) * this.lap.r * 0.7;
-      const y = this.groundAt(c[0], c[1]) + 22 + Math.sin(a * 2) * 3;
+      const y = this.groundAt(c[0], c[1]) + 14 + Math.sin(a * 2) * 2;
       this.plane.position.set(x, y, z);
-      this.plane.rotation.set(0, Math.atan2(Math.sin(a), -Math.cos(a) * 0.7) + Math.PI, 0.45);
+      // nose (-z of the model) along the velocity d/da (cos a, 0.7 sin a) = (-sin a, 0.7 cos a); bank into the turn
+      this.plane.rotation.set(0, yawOf(-Math.sin(a), 0.7 * Math.cos(a)), 0, 'YXZ');
+      this.plane.rotateZ(0.45);
       this.plane.visible = Math.hypot(x - px, z - pz) < 260;
     } else if (f.kind === 'glide' && this.glide) {
       const { a, b } = this.glide, u = Math.min(1, f.u * 3);   // a one-minute glide, then it has landed (and is gone)
       if (u < 1) {
         const x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
-        const y = this.groundAt(x, z) + 6 * (1 - u) + 0.6;
+        const y = this.groundAt(x, z) + 4 * (1 - u) + 0.8;
         this.plane.position.set(x, y, z);
         this.plane.rotation.set(-0.12, yawOf(b[0] - a[0], b[1] - a[1]), 0);
         this.plane.visible = Math.hypot(x - px, z - pz) < 200;
