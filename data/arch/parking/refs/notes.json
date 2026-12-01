@@ -2,28 +2,99 @@
   "slug": "parking",
   "name": "UCLA parking structures",
   "sources": [
-    {"url": "https://www.openstreetmap.org/way/422876617", "title": "OSM way/422876617 Parking 8 (raw tiles data/raw/osm/t*.osm, parsed by data/arch/parking/tools/build_inventory.py)"},
-    {"url": "https://www.openstreetmap.org/way/24783494", "title": "OSM way/24783494 Strathmore Place westbound, tunnel=yes layer=-1"},
-    {"url": "https://www.openstreetmap.org/way/495918958", "title": "OSM way/495918958 Strathmore Place eastbound, tunnel=yes layer=-1"},
-    {"url": "https://www.openstreetmap.org/way/810515187", "title": "OSM way/810515187 Strathmore Place sidewalk, tunnel=yes layer=-1"},
-    {"url": "https://www.openstreetmap.org/node/566556395", "title": "OSM node/566556395 Parking 7, parking=underground"},
-    {"url": "https://www.openstreetmap.org/node/1890835141", "title": "OSM node/1890835141 Parking 4, parking=underground"},
-    {"url": "https://commons.wikimedia.org/wiki/File:UCLA_parking_structure_under_field.jpg", "title": "UCLA parking structure under field.jpg (2010, public domain; sign '7 PARKING'; saved as refs/ps7_under_im_field_commons.jpg)"},
-    {"url": "https://newsroom.ucla.edu/stories/portion-of-parking-structure-4-re-opens-to-permit-holders", "title": "UCLA Newsroom 2014-08-11: Portion of Parking Structure 4 reopens to permit holders"},
-    {"url": "https://newsroom.ucla.edu/dept/faculty/where-you-can-park-while-parking-structure-18-is-closed", "title": "UCLA Newsroom: Where you can park while Parking Structure 18 is closed"},
-    {"url": "https://newsroom.ucla.edu/stories/ucla-pedestrian-improvements-campus-access", "title": "UCLA Newsroom: pedestrian improvements (crosswalk to Parking Structure 2 from Bruin Walk)"},
-    {"url": "https://www.wikidata.org/wiki/Q123456335", "title": "Wikidata Q123456335 (the item OSM 'Parking 5' way/30724960 points to): Anderson School of Management building, 110 Westwood Plaza"},
-    {"url": "https://en.wikipedia.org/wiki/FlyAway_(bus)", "title": "FlyAway (bus): Westwood route terminated at Parking Structure 32"},
-    {"url": "data/procgen/massing/parking_*.json", "title": "LiDAR massing (USGS 3DEP CA_LosAngeles_B23 2023) per building: roof plateau heights above the ground median"},
-    {"url": "https://transportation.ucla.edu/", "title": "UCLA Transportation: NOT reachable from this environment (curl status 000); nothing from it is used"}
+    {
+      "url": "https://www.openstreetmap.org/way/422876617",
+      "title": "OSM way/422876617 Parking 8 (raw tiles data/raw/osm/t*.osm, parsed by data/arch/parking/tools/build_inventory.py)"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/24783494",
+      "title": "OSM way/24783494 Strathmore Place westbound, tunnel=yes layer=-1"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/495918958",
+      "title": "OSM way/495918958 Strathmore Place eastbound, tunnel=yes layer=-1"
+    },
+    {
+      "url": "https://www.openstreetmap.org/way/810515187",
+      "title": "OSM way/810515187 Strathmore Place sidewalk, tunnel=yes layer=-1"
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/566556395",
+      "title": "OSM node/566556395 Parking 7, parking=underground"
+    },
+    {
+      "url": "https://www.openstreetmap.org/node/1890835141",
+      "title": "OSM node/1890835141 Parking 4, parking=underground"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:UCLA_parking_structure_under_field.jpg",
+      "title": "UCLA parking structure under field.jpg (2010, public domain; sign '7 PARKING'; saved as refs/ps7_under_im_field_commons.jpg)"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/portion-of-parking-structure-4-re-opens-to-permit-holders",
+      "title": "UCLA Newsroom 2014-08-11: Portion of Parking Structure 4 reopens to permit holders"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/dept/faculty/where-you-can-park-while-parking-structure-18-is-closed",
+      "title": "UCLA Newsroom: Where you can park while Parking Structure 18 is closed"
+    },
+    {
+      "url": "https://newsroom.ucla.edu/stories/ucla-pedestrian-improvements-campus-access",
+      "title": "UCLA Newsroom: pedestrian improvements (crosswalk to Parking Structure 2 from Bruin Walk)"
+    },
+    {
+      "url": "https://www.wikidata.org/wiki/Q123456335",
+      "title": "Wikidata Q123456335 (the item OSM 'Parking 5' way/30724960 points to): Anderson School of Management building, 110 Westwood Plaza"
+    },
+    {
+      "url": "https://en.wikipedia.org/wiki/FlyAway_(bus)",
+      "title": "FlyAway (bus): Westwood route terminated at Parking Structure 32"
+    },
+    {
+      "url": "data/procgen/massing/parking_*.json",
+      "title": "LiDAR massing (USGS 3DEP CA_LosAngeles_B23 2023) per building: roof plateau heights above the ground median"
+    },
+    {
+      "url": "https://transportation.ucla.edu/",
+      "title": "UCLA Transportation: NOT reachable from this environment (curl status 000); nothing from it is used"
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Spaulding_Field.jpg",
+      "title": "Spaulding_Field.jpg (2020-02-02), east portal of the Strathmore Place tunnel looking west; saved as data/raw/arch/parking_8/spaulding_field_2020.jpg"
+    }
   ],
   "facts": [
-    {"claim": "Parking Structure 4 lies beneath Wilson Plaza (about 500 spaces on its eastern end were reopened after the 2014 flood); structures 4 and 7 together had about 3,200 spaces affected.", "sourceUrl": "https://newsroom.ucla.edu/stories/portion-of-parking-structure-4-re-opens-to-permit-holders"},
-    {"claim": "A parking structure lies under the Intramural Field; its entrance carries the sign '7 PARKING' (Parking Structure 7). OSM node 566556395 'Parking 7' (underground) sits inside the Intramural Field area way/44631311. The Intramural Field is NOT over Parking 4.", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_parking_structure_under_field.jpg"},
-    {"claim": "Parking Structure 18 is on Le Conte Avenue between the Doris Stein Eye Research Center and Geffen Hall; OSM way/422876529 (unnamed, parking=multi-storey) is at that spot, so it is probably PS 18 (inference, not tagged).", "sourceUrl": "https://newsroom.ucla.edu/dept/faculty/where-you-can-park-while-parking-structure-18-is-closed"},
-    {"claim": "OSM 'Parking 5' (way/30724960) has wikidata Q123456335, which is the Anderson School of Management building at 110 Westwood Plaza: the outline is the Anderson complex, with Parking 5 below it (entrance nodes on Westwood Plaza).", "sourceUrl": "https://www.wikidata.org/wiki/Q123456335"},
-    {"claim": "Strathmore Place runs through a tunnel (both one-way carriageways and the north sidewalk tagged tunnel=yes, layer=-1) from x -331.2 to -200.6 (game frame), z 238..257, directly north of Parking 8's OSM outline (z 261..344). Driveways leave the tunnel southward into Parking 8 at x -299.6 and -226.7. No maxheight is mapped.", "sourceUrl": "https://www.openstreetmap.org/way/495918958"},
-    {"claim": "LiDAR roof heights above base ground: P8 7.1 / 9.0 / 10.0 m (west / middle / east), P2 13.0 / 14.6 / 13.0 m (split level), P9 9.4 / 11.1 m, P1 15.5 m, P3 7.9-15.0 m (hillside), DD 3.0-6.0 m, RC 4.4 (7 m NW end), E 0.6 m. OSM heights of P8 (21.8), P2 (27.1), P9 (33.5) are light poles or a neighbouring building (CNSI), not decks.", "sourceUrl": "data/procgen/massing/parking_*.json"},
-    {"claim": "Roof light poles mapped as highway=street_lamp nodes inside the footprints: P9 6, DD 5, RC 3, P8 3, way/422876529 4.", "sourceUrl": "https://www.openstreetmap.org/way/422876618"}
+    {
+      "claim": "Parking Structure 4 lies beneath Wilson Plaza (about 500 spaces on its eastern end were reopened after the 2014 flood); structures 4 and 7 together had about 3,200 spaces affected.",
+      "sourceUrl": "https://newsroom.ucla.edu/stories/portion-of-parking-structure-4-re-opens-to-permit-holders"
+    },
+    {
+      "claim": "A parking structure lies under the Intramural Field; its entrance carries the sign '7 PARKING' (Parking Structure 7). OSM node 566556395 'Parking 7' (underground) sits inside the Intramural Field area way/44631311. The Intramural Field is NOT over Parking 4.",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_parking_structure_under_field.jpg"
+    },
+    {
+      "claim": "Parking Structure 18 is on Le Conte Avenue between the Doris Stein Eye Research Center and Geffen Hall; OSM way/422876529 (unnamed, parking=multi-storey) is at that spot, so it is probably PS 18 (inference, not tagged).",
+      "sourceUrl": "https://newsroom.ucla.edu/dept/faculty/where-you-can-park-while-parking-structure-18-is-closed"
+    },
+    {
+      "claim": "OSM 'Parking 5' (way/30724960) has wikidata Q123456335, which is the Anderson School of Management building at 110 Westwood Plaza: the outline is the Anderson complex, with Parking 5 below it (entrance nodes on Westwood Plaza).",
+      "sourceUrl": "https://www.wikidata.org/wiki/Q123456335"
+    },
+    {
+      "claim": "Strathmore Place runs through a tunnel (both one-way carriageways and the north sidewalk tagged tunnel=yes, layer=-1) from x -331.2 to -200.6 (game frame), z 238..257, directly north of Parking 8's OSM outline (z 261..344). Driveways leave the tunnel southward into Parking 8 at x -299.6 and -226.7. No maxheight is mapped in OSM; the posted clearance (14'-0\") is from the Commons photo.",
+      "sourceUrl": "https://www.openstreetmap.org/way/495918958"
+    },
+    {
+      "claim": "LiDAR roof heights above base ground: P8 7.1 / 9.0 / 10.0 m (west / middle / east), P2 13.0 / 14.6 / 13.0 m (split level), P9 9.4 / 11.1 m, P1 15.5 m, P3 7.9-15.0 m (hillside), DD 3.0-6.0 m, RC 4.4 (7 m NW end), E 0.6 m. OSM heights of P8 (21.8), P2 (27.1), P9 (33.5) are light poles or a neighbouring building (CNSI), not decks.",
+      "sourceUrl": "data/procgen/massing/parking_*.json"
+    },
+    {
+      "claim": "Roof light poles mapped as highway=street_lamp nodes inside the footprints: P9 6, DD 5, RC 3, P8 3, way/422876529 4.",
+      "sourceUrl": "https://www.openstreetmap.org/way/422876618"
+    },
+    {
+      "claim": "Strathmore Place runs in an enclosed tunnel under the south end of Spaulding Field: board-formed concrete portal headwall over a dark mouth with a yellow 14'-0\" (4.27 m) clearance sign, a walkway on the lid behind a black picket railing, a red-brick wall beyond, the field's net fence and light mast to the north. The model's soffit is 4.28 m above Parking 8's base (lid top +5.2 = game y -1.98).",
+      "sourceUrl": "https://commons.wikimedia.org/wiki/File:Spaulding_Field.jpg"
+    }
   ]
 }

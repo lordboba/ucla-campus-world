@@ -21,3 +21,5 @@ Owner session: parking generator (tools/blender/buildings/_parking.py + parking_
 - Export command: scratchpad exp.sh -> barch build ... --export --ao-size 2048 --ao-samples 48; node tools/blender/draco_glb.cjs; python3 tools/blender/check_assets.py <slugs>
 - Known game issue: footprint colliders use ucla.json heights (P8 21.8, P2 27.1, P9 33.5, P1 21.3, P3 14.6, DD 10, RC 8)
   which are above the real LiDAR roofs, so the roof walk records only work once those heights are lowered to the roof heights.
+- Critique round (data/arch/parking/critique_parking_8.md) applied to parking_8: enclosed tunnel (Garage.tunnel), turf lid,
+  NE core, covered ramp slot, roof markings, warmer pcon (generator default; other GLBs not re-exported). check_assets ok.

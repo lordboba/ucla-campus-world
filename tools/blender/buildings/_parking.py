@@ -59,7 +59,7 @@ def define_materials():
     d = materials.define
     d('deck', texture=sk._noise_tex((0.50, 0.49, 0.46), 0.10, 48, 21), tile=(4.0, 4.0), rough=0.92)
     d('deck_top', texture=sk._noise_tex((0.44, 0.43, 0.41), 0.12, 60, 24), tile=(5.0, 5.0), rough=0.94)
-    d('pcon', texture=sk._noise_tex((0.76, 0.74, 0.69), 0.06, 30, 22), tile=(3.0, 3.0), rough=0.88)
+    d('pcon', texture=sk._noise_tex((0.66, 0.62, 0.55), 0.06, 30, 22), tile=(3.0, 3.0), rough=0.88)
     d('pcon_dark', texture=sk._noise_tex((0.58, 0.57, 0.54), 0.07, 30, 25), tile=(3.0, 3.0), rough=0.9)
     d('stripe', color=(0.90, 0.90, 0.86), rough=0.6)
     d('stripe_y', color=(0.86, 0.66, 0.12), rough=0.6)
@@ -67,6 +67,11 @@ def define_materials():
     d('turf', texture=sk._noise_tex((0.20, 0.38, 0.12), 0.12, 40, 26), tile=(3.0, 3.0), rough=0.95)
     d('solar', color=(0.05, 0.08, 0.17), metal=0.3, rough=0.25)
     d('pk_glass', color=(0.33, 0.42, 0.46), metal=0.4, rough=0.08)
+    d('soffit_dark', texture=sk._noise_tex((0.33, 0.32, 0.30), 0.08, 30, 27), tile=(3.0, 3.0), rough=0.92)
+    d('boardform', texture=sk._noise_tex((0.70, 0.64, 0.54), 0.07, 24, 28, streak=0.5), tile=(2.0, 0.6), rough=0.9)
+    d('field_turf', texture=sk._noise_tex((0.16, 0.36, 0.14), 0.10, 40, 29), tile=(3.0, 3.0), rough=0.9)
+    d('net', color=(0.05, 0.05, 0.05), rough=0.8)
+    sk.translucent('net', 0.25)
 
 
 # ---------------------------------------------------------------------------------------------- 2D helpers
@@ -178,7 +183,7 @@ def _seg_rect(a, b, half):
 class Garage:
     def __init__(self, slug, osm, roof, zones=(), poly=None, f2f=3.3, facing='concrete', name=None,
                  entries=(), lamps=None, cores='auto', corridors=(), links=(), access='auto', ramps=True,
-                 field=None, solar=(), review_terrain=True):
+                 field=None, solar=(), review_terrain=True, cover_ramp=False, no_stalls=()):
         define_materials()
         self.b = b = Building(slug, osm=osm, name=name)
         self.B, self.G = b.B, b.G
@@ -197,6 +202,8 @@ class Garage:
         self.field = field
         self.solar = list(solar)
         self.review_terrain = review_terrain
+        self.cover_ramp = cover_ramp
+        self.no_stalls = [list(r) for r in no_stalls]
         tm = json.load(open(os.path.join(site_data.REPO, 'client', 'public', 'world', 'ucla.terrain.json')))
         cx = sum(p[0] for p in self.fp) / len(self.fp); cy = sum(p[1] for p in self.fp) / len(self.fp)
         self.base = tm['bases'].get(b.osm['id']) if b.osm and b.osm.get('id') else None
@@ -348,7 +355,8 @@ class Garage:
                         if all(self.inside(*p) for p in poly):
                             cores.append(dict(poly=poly, bump=None))
         elif self.cores_spec:
-            cores = [dict(poly=geom.ccw(list(c)), bump=None) for c in self.cores_spec]
+            cores = [dict(c, poly=geom.ccw(list(c['poly'])), bump=None) if isinstance(c, dict) else dict(poly=geom.ccw(list(c)), bump=None)
+                     for c in self.cores_spec]
         self.cores = [c for c in cores if not any(self.in_corridor(*p) for p in c['poly'])]
         self.core_edges = set()
         for c in self.cores:
@@ -413,7 +421,7 @@ class Garage:
         if bb and bb['zone'] == zi:
             if k < n:
                 holes += [self._bay_poly('A'), self._bay_poly('B')]
-            else:
+            elif not self.cover_ramp:
                 holes.append(self._bay_poly('A' if (n - 1) % 2 == 0 else 'B'))
         return holes
 
@@ -690,7 +698,8 @@ class Garage:
             poly = c['poly']
             mx = sum(p[0] for p in poly) / 4; my = sum(p[1] for p in poly) / 4
             roof = max(self.roof_at(*p) for p in [(mx, my)] + [((p[0] + mx) / 2, (p[1] + my) / 2) for p in poly])
-            top = roof + 3.4
+            top = c.get('top', roof + 3.4)
+            wmat = c.get('mat', 'brick' if brick else 'pcon')
             prism(B, poly, 0.0, top, wmat)
             prism(B, [((p[0] - mx) * 1.04 + mx, (p[1] - my) * 1.04 + my) for p in poly], top, top + 0.25, 'pcon_dark', bottom=True)
             half = [((p[0] - mx) * 0.45 + mx + (poly[0][0] - mx) * 0.2, (p[1] - my) * 0.45 + my + (poly[0][1] - my) * 0.2) for p in poly]
@@ -699,7 +708,7 @@ class Garage:
                 a, q = poly[k], poly[(k + 1) % 4]
                 fr = Frame(a, q)
                 out = fr.P(fr.L / 2, 0, 1.2)
-                if self.inside(out.x, out.y) or fr.L < 3.0:
+                if (self.inside(out.x, out.y) and not c.get('glass_all')) or fr.L < 3.0:
                     continue
                 gw = min(2.4, fr.L * 0.45)
                 u0 = fr.L / 2 - gw / 2
@@ -733,7 +742,8 @@ class Garage:
             u = self.u0 + 0.8
             while u < self.u1 - 0.5:
                 a, c = self.wld(u, va), self.wld(u, vb)
-                if self._roof_ok(*a, 0.5) and self._roof_ok(*c, 0.5) and self.zone_of(*a) == self.zone_of(*c):
+                skip = any(r[0] <= a[0] <= r[1] and r[2] <= a[1] <= r[3] for r in self.no_stalls)
+                if not skip and self._roof_ok(*a, 0.5) and self._roof_ok(*c, 0.5) and self.zone_of(*a) == self.zone_of(*c):
                     z = self.roof_at(*a) + 0.012
                     q = [self.wld(u - 0.06, va), self.wld(u + 0.06, va), self.wld(u + 0.06, vb), self.wld(u - 0.06, vb)]
                     B.oface([(x, y, z) for x, y in q], 'stripe', (0, 0, 1))
@@ -1095,6 +1105,20 @@ class Garage:
             self.b.ramp(x0 + i0 * cell, x0 + i1 * cell, y0 + j0 * cell, y0 + j1 * cell, 'x', x0 + i0 * cell, h, x0 + i1 * cell, h)
         self.report['roof_records'] = len(rects)
 
+    # ---------------------------------------------------------------- roof decals
+    def decal(self, x0, x1, y0, y1, mat='stripe'):
+        """Creates: a flat paint quad on the roof (no collider)."""
+        z = self.roof_at((x0 + x1) / 2, (y0 + y1) / 2) + 0.014
+        self.B.oface([(x0, y0, z), (x1, y0, z), (x1, y1, z), (x0, y1, z)], mat, (0, 0, 1))
+
+    def crosswalk(self, x, y, width=3.0, length=6.5, bar=0.45, gap=0.45):
+        """Creates: zebra bars running north-south, centred on (x, y), for walking across an east-west aisle."""
+        n = int((width + gap) / (bar + gap))
+        x0 = x - (n * bar + (n - 1) * gap) / 2
+        for k in range(n):
+            xa = x0 + k * (bar + gap)
+            self.decal(xa, xa + bar, y - length / 2, y + length / 2)
+
     # ---------------------------------------------------------------- bridges over corridors
     def bridge(self, rect, top, col_rows, x_span=None, girder=9.5, depth=0.9, rail_ends=True, mat='pcon'):
         """Creates: a deck over a bridged street. rect = Blender-XY (x0, x1, y0, y1), deck top at `top`
@@ -1130,6 +1154,75 @@ class Garage:
         self.report.setdefault('bridges', []).append(dict(rect=rect, top=top, soffit=round(soffit, 2), columns=n_cols))
         self._dump()
         return soffit
+
+    # ---------------------------------------------------------------- enclosed street tunnel under a lid
+    def tunnel(self, x0, x1, ys, yn, top, soffit, openings=(), lid=None, wall_n=(-234.6, -234.0), plate_y=None):
+        """Creates: an enclosed tunnel for a street running along X from x0 to x1 between a south wall
+        at ys and a north retaining wall (wall_n = its Y range): a lid slab from ys to yn with its top at
+        `top` and a dark soffit at `soffit` (strip lights), board-formed portal headwalls at both ends
+        with a yellow clearance diamond over the lane at plate_y, a south wall closed except the
+        driveway `openings` [(x, half_width)] (columns at their sides). Solids only for the side walls
+        (never in the street). lid(self) may dress the lid top. Returns the clearance soffit."""
+        B = self.B
+        zb = -1.0
+        # lid slab (top dressed by `lid`, else paved)
+        B.oface([(x0, ys, soffit), (x1, ys, soffit), (x1, yn, soffit), (x0, yn, soffit)], 'soffit_dark', (0, 0, -1), geom.AO_SOFFIT)
+        if lid is None:
+            B.oface([(x0, ys, top), (x1, ys, top), (x1, yn, top), (x0, yn, top)], 'paving', (0, 0, 1))
+        else:
+            lid(self)
+        # portal headwalls
+        for x, s in ((x0, -1), (x1, 1)):
+            xa, xb = (x - 0.4, x) if s < 0 else (x, x + 0.4)
+            box(B, xa, xb, ys, yn, soffit, top + 0.12, 'boardform', bottom=True)
+            if plate_y is not None:
+                xf = xa - 0.01 if s < 0 else xb + 0.01
+                zc, r = soffit + 0.42, 0.42
+                B.oface([(xf, plate_y - r, zc), (xf, plate_y, zc - r), (xf, plate_y + r, zc), (xf, plate_y, zc + r)], 'stripe_y', (s, 0, 0))
+                B.oface([(xf + s * 0.005, plate_y - 0.18, zc - 0.03), (xf + s * 0.005, plate_y + 0.18, zc - 0.03),
+                         (xf + s * 0.005, plate_y + 0.18, zc + 0.03), (xf + s * 0.005, plate_y - 0.18, zc + 0.03)], 'steel_black', (s, 0, 0))
+        # north retaining wall
+        wa, wb = wall_n
+        box(B, x0, x1, wa, wb, zb, top, 'boardform', bottom=False, top=False)
+        self.b.solid(x0, x1, wa, wb, top)
+        # south wall with driveway openings
+        cuts = sorted((x - h, x + h) for x, h in openings)
+        xa = x0
+        for ca, cb in cuts + [(x1, x1)]:
+            if ca - xa > 0.3:
+                box(B, xa, ca, ys, ys + 0.4, zb, soffit, 'pcon_dark', top=False)
+                self.b.solid(xa, ca, ys, ys + 0.4, soffit)
+            if cb > ca:
+                for xc in (ca, cb):
+                    prism(B, self._sq(xc, ys + 0.6, 0.35), zb, soffit, 'pcon', top=False)
+            xa = cb
+        # strip lights
+        for yl in (-241.0, -251.0):
+            x = x0 + 4.75
+            while x < x1 - 2:
+                B.oface([(x - 0.6, yl - 0.08, soffit - 0.03), (x + 0.6, yl - 0.08, soffit - 0.03),
+                         (x + 0.6, yl + 0.08, soffit - 0.03), (x - 0.6, yl + 0.08, soffit - 0.03)], 'lamp', (0, 0, -1))
+                x += 9.5
+        self.report.setdefault('tunnels', []).append(dict(x=[x0, x1], y=[ys, yn], top=top, soffit=round(soffit, 2)))
+        self._dump()
+        return soffit
+
+    def picket_rail(self, a, c, z, h=1.07, step=0.3):
+        """Creates: a black steel picket railing from a to c (Blender XY) on z: posts, rails, pickets (no solid)."""
+        G = self.B
+        fr = Frame(a, c)
+        geom.fbox(G, fr, 0, fr.L, z + h - 0.05, z + h, -0.03, 0.03, 'steel_black')
+        geom.fbox(G, fr, 0, fr.L, z + 0.08, z + 0.12, -0.02, 0.02, 'steel_black')
+        u = 0.0
+        while u <= fr.L:
+            if abs((u / 1.8) - round(u / 1.8)) < 0.09:
+                geom.fbox(G, fr, u - 0.03, u + 0.03, z, z + h, -0.03, 0.03, 'steel_black')
+            else:
+                p, q = fr.P(u, z + 0.08, 0), fr.P(u, z + h - 0.05, 0)
+                for want in (fr.n, -fr.n):
+                    G.oface([tuple(p - fr.d * 0.009), tuple(p + fr.d * 0.009), tuple(q + fr.d * 0.009), tuple(q - fr.d * 0.009)],
+                            'steel_black', tuple(want))
+            u += step
 
     # ---------------------------------------------------------------- review ground
     def _review_ground(self):

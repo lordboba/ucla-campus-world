@@ -1037,7 +1037,7 @@
    "rooftop_use": "parking",
    "underground": false,
    "modelled": "parking_8",
-   "model_note": "generic parametric + specific: split-level LiDAR roof 7.1/9.0/10.0 m, 2 stair towers at the north bump-outs, Strathmore Place underpass deck (bridged street corridor)",
+   "model_note": "generic parametric + specific: split-level LiDAR roof 7.1/9.0/10.0 m, decks clipped at x -122.6 (Strathmore Building), 3 stair/elevator cores (2 north bump-outs in brick = guess, NE core 15.3 m from LiDAR), covered ramp bay, OSM stop bars and crosswalks on the roof, enclosed Strathmore Place tunnel under Spaulding Field (portals with 14'-0\" plate, turf lid, picket rails, brick wall, masts, net)",
    "base_ground": {
     "game_y": -7.18,
     "blender_z_offset": -7.18
@@ -1045,10 +1045,10 @@
    "model": {
     "glb": "client/public/models/parking_8.glb",
     "manifest": "client/src/world/landmarks/parking_8.json",
-    "glb_mb": 0.49,
-    "triangles": 13442,
-    "solids": 62,
-    "ramps": 53,
+    "glb_mb": 0.68,
+    "triangles": 14292,
+    "solids": 70,
+    "ramps": 50,
     "decks": {
      "default": {
       "roof": 7.1,
@@ -1076,7 +1076,7 @@
       }
      ]
     },
-    "cores": 2,
+    "cores": 3,
     "vehicle_ramp_bay": {
      "length": 54.6,
      "slope": 0.065
@@ -1092,19 +1092,7 @@
      "foot_ground": -1.41,
      "roof": 7.1
     },
-    "bridges": [
-     {
-      "rect": [
-       -331.2,
-       -200.6,
-       -262.0,
-       -234.0
-      ],
-      "top": 5.2,
-      "soffit": 3.98,
-      "columns": 27
-     }
-    ],
+    "bridges": null,
     "generic_parametric": true
    }
   },
