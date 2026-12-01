@@ -51,3 +51,7 @@ node tools/blender/draco_glb.cjs -> verify AO + Draco -> commit + push -> line b
 | Ahmanson-Lovelace Brain Mapping Center | ahmanson_lovelace_brain_mapping_center | way/422876521 | done (honest massing) | 1424 | 0.06 | no photo; lidar 9.5/11.3/4.7 |
 | Engineering VI | engineering_vi | way/184444681 | done | 14326 | 0.39 | 1 photo (E end) + second-hand SV notes; lidar blocks 24.9/30.3/10.6; 2 rounds; supersedes procgen overrides/engineering_vi |
 | GSE&IS Building | gseis_building | way/422876567 | done (honest massing, no photo) | 2578 | 0.12 | footprint + LIDAR height, assumed brick skin |
+| Gold Hall | anderson_gold_hall | way/184446757 | done r3 | 5654 | 0.25 | re-export: open plinth at loggias/entries, deep entries |
+| Entrepreneurs Hall | anderson_entrepreneurs_hall | way/185081403 | done r3 | 5197 | 0.24 | re-export: open plinth at loggias/entries, deep entries |
+| Cornell Hall | anderson_cornell_hall | way/184488678 | done r3 | 5110 | 0.24 | re-export: open plinth at loggias/entries, deep entries |
+| Mullin Management Commons | anderson_mullin_management_commons | way/184488681 | done r2 | 5000 | 0.20 | re-export: open plinth at loggias/entries, deep entries |
