@@ -1,0 +1,83 @@
+{
+  "id": "bruin-bowl",
+  "name": "Bruin Bowl",
+  "aka": [],
+  "building": null,
+  "complex": null,
+  "address": null,
+  "onHill": null,
+  "dormIds": [],
+  "style": "quick-service",
+  "concept": "New (2026) build-your-own/composed bowl concept: base (grains, greens, flat rice noodles) + toppings + house sauces; menu rotates weekly across global cuisines; steampunk-inspired decor.",
+  "stations": [],
+  "stationsNote": "No menu/stations published on fetch dates (\"No hours available today\").",
+  "seating": {
+    "description": "Steampunk-inspired decor (official text).",
+    "capacity": null,
+    "patio": null,
+    "source": "https://dining.ucla.edu/bruin-bowl/"
+  },
+  "hours": {
+    "weekday": {
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5pm - 9pm, Sunday-Thursday nights only"
+      },
+      "source": "https://dining.ucla.edu/dining-locations/",
+      "estimate": false,
+      "note": "Listed on Dining Locations as \"Open Sunday - Thursday Nights Only (5pm - 9pm)\", but the hours table showed it Closed all 7 days on the fetch date."
+    },
+    "weekend": {
+      "sunday": {
+        "dinner": {
+          "open": "17:00",
+          "close": "21:00"
+        }
+      },
+      "saturday": null,
+      "source": "https://dining.ucla.edu/dining-locations/",
+      "estimate": false
+    },
+    "note": "Possibly not yet open / paused; verify."
+  },
+  "swipeFlow": "Quick-service counter: order at the counter (or ahead in the Transact Mobile Ordering app with a QR code pickup within 1 h), pay with a meal swipe from the plan, BruinCard EasyPay, or credit card; eat in or take out. (assumed same as other boutique locations; listed among boutique restaurants accepting EasyPay/credit).",
+  "appearance": {
+    "interior": "Only a food hero image exists (bowls on wood). Steampunk decor per text.",
+    "exterior": null,
+    "estimate": true
+  },
+  "claims": [
+    {
+      "claim": "Bruin Bowl is a boutique/quick-service location",
+      "source": "https://dining.ucla.edu/dining-locations/",
+      "estimate": false
+    },
+    {
+      "claim": "Open Sunday-Thursday nights 5-9 pm",
+      "source": "https://dining.ucla.edu/dining-locations/",
+      "estimate": false
+    },
+    {
+      "claim": "Bowls, weekly rotating global menu, steampunk decor",
+      "source": "https://dining.ucla.edu/bruin-bowl/",
+      "estimate": false
+    },
+    {
+      "claim": "Managed by the De Neve management team (\"De Neve, Bruin Bowl & Geffen Academy\")",
+      "source": "https://dining.ucla.edu/about-us/dining-management-team/",
+      "estimate": false
+    },
+    {
+      "claim": "Likely located in/near De Neve Commons",
+      "source": "https://dining.ucla.edu/about-us/dining-management-team/",
+      "estimate": true
+    }
+  ],
+  "notFound": [
+    "building/location (not published on dining.ucla.edu; nav has no address block)",
+    "stations",
+    "actual operating status this week"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

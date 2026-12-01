@@ -1,0 +1,161 @@
+{
+  "id": "rendezvous",
+  "name": "Rendezvous",
+  "aka": [
+    "Rendezvous East (Asian side)",
+    "Rendezvous West (Latin side)"
+  ],
+  "building": "Rieber Terrace (adjacent to the ground floor)",
+  "complex": "Rieber Court",
+  "address": "Rieber Terrace, 270 De Neve Drive, Los Angeles, CA 90095",
+  "onHill": true,
+  "dormIds": [
+    "rieber-terrace",
+    "rieber-vista",
+    "rieber-hall",
+    "saxon-suites"
+  ],
+  "style": "quick-service",
+  "concept": "Two-sided counter: Rendezvous East = Asian/American fusion (ramen, sushi bowls, curry, boba/milk tea); Rendezvous West = Latin (tacos, burritos, enchiladas, nachos).",
+  "stations": [
+    {
+      "name": "Latin Daily Special",
+      "kinds": "Latin special"
+    },
+    {
+      "name": "Latin Build Your Own",
+      "kinds": "build-your-own tacos/burritos/bowls"
+    },
+    {
+      "name": "Latin Toppings Bar",
+      "kinds": "toppings"
+    },
+    {
+      "name": "Salsa Bar",
+      "kinds": "salsas"
+    },
+    {
+      "name": "Asian Daily Special",
+      "kinds": "Asian special"
+    },
+    {
+      "name": "Base",
+      "kinds": "rice/noodle bases"
+    },
+    {
+      "name": "Entrée",
+      "kinds": "Asian proteins"
+    },
+    {
+      "name": "Asian Topping",
+      "kinds": "toppings"
+    },
+    {
+      "name": "Asian Sauce",
+      "kinds": "sauces"
+    },
+    {
+      "name": "Boba Drinks",
+      "kinds": "boba and milk tea"
+    },
+    {
+      "name": "Drinks",
+      "kinds": "drinks"
+    },
+    {
+      "name": "Condiments",
+      "kinds": "condiments"
+    }
+  ],
+  "stationsNote": "Menu categories (single all-day menu), names title-cased.",
+  "seating": {
+    "description": "Small indoor seating area plus an outdoor patio; area has large tree-shaded spaces and benches.",
+    "capacity": null,
+    "patio": true,
+    "source": "https://dining.ucla.edu/rendezvous/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": null,
+      "lunch": {
+        "open": "11:00",
+        "close": "15:00",
+        "text": "11:00 a.m. - 3:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": {
+          "open": "17:00",
+          "close": "21:00",
+          "text": "5:00 p.m. - 9:00 p.m."
+        },
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "Quick-service counter: order at the counter (or ahead in the Transact Mobile Ordering app with a QR code pickup within 1 h), pay with a meal swipe from the plan, BruinCard EasyPay, or credit card; eat in or take out.",
+  "appearance": {
+    "interior": "Commons photo (UCLA Rendezvous 2015-09-28) shows take-out clamshells on speckled grey quartz counters with acrylic napkin holders.",
+    "exterior": "Official photo Rendezvous_DSC_0202: entry under a white steel trellis/pergola canopy with perforated metal panel, hanging sign with art-deco black lettering \"RENDEZVOUS\" (arrow motif) on perforated metal, red brick pier at the entrance, palm fronds; Rieber Terrace/Rieber Vista cream tower with grid windows and a blue-glass curtain-wall volume behind.",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located at Rieber Terrace",
+      "source": "https://dining.ucla.edu/rendezvous/",
+      "estimate": false
+    },
+    {
+      "claim": "East = Asian fusion, West = Latin",
+      "source": "https://dining.ucla.edu/rendezvous/",
+      "estimate": false
+    },
+    {
+      "claim": "Small indoor seating, outdoor patio, tree-shaded benches nearby",
+      "source": "https://dining.ucla.edu/rendezvous/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours L 11-3, D 5-9",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Sunday dinner 5-9 pm (post-holiday Sunday panel)",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Category names parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/rendezvous/",
+      "estimate": false
+    },
+    {
+      "claim": "Exterior description from official photo",
+      "source": "https://dining.ucla.edu/rendezvous/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "capacity",
+    "breakfast (none published)",
+    "Saturday hours"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

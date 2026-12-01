@@ -1,0 +1,79 @@
+{
+  "id": "saxon-suites",
+  "name": "Saxon Suites (E, F, G, H, J)",
+  "hallType": "suite",
+  "complex": "Rieber Court",
+  "roomTypes": [
+    "suite-double",
+    "suite-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "Rieber Hall front desk",
+    "deskLocation": "ground floor of Rieber Hall",
+    "note": "Rieber Hall front desk",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "Saxon commons building",
+  "lounges": [
+    "suite living rooms",
+    "Saxon commons (study/social/office)",
+    "outdoor cinema, BBQ, LED fire pit"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "hitch-saxon",
+    "page": "https://reslife.ucla.edu/on-campus/hitch-suites",
+    "estimate": false
+  },
+  "yearOpened": 1984,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 3,
+    "source": "estimate"
+  },
+  "capacity": "~400",
+  "entrances": "main entrance from De Neve Drive via the former Lot 13; lettered buildings (Housing: E, F, G, H, J; Wikipedia: seven buildings E-K)",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Saxon Residential Suites houses 400 students; renovated 2015 (first major renovation in 30+ years); new commons building, outdoor cinema projected onto it, barbecue pit, LED fire pit; suites have no common hallways, restrooms or lounges.",
+      "source": "https://newsroom.ucla.edu/stories/uclas-on-campus-student-housing-is-a-picture-of-health",
+      "estimate": false
+    },
+    {
+      "claim": "Former Lot 13 becomes the main entrance to Saxon from De Neve Drive; outdoor BBQ area on the east side.",
+      "source": "https://newsroom.ucla.edu/stories/students-mass-migration-to-the-hill-begins-in-lead-up-to-fall-quarter",
+      "estimate": false
+    },
+    {
+      "claim": "Saxon: seven low-rise buildings lettered E-K; front desk, mailroom, recreation rooms and nearest dining in Rieber Court.",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Saxon commons cantilevers 30 ft over a former canyon.",
+      "source": "https://newsroom.ucla.edu/magazine/changing-landscape-campus-future",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "floors",
+    "suite plan drawings",
+    "reconciliation of 5 (Housing) vs 7 (Wikipedia) lettered buildings"
+  ]
+}

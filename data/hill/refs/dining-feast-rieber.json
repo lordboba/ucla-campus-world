@@ -1,0 +1,174 @@
+{
+  "id": "feast-rieber",
+  "name": "FEAST at Rieber",
+  "aka": [
+    "Feast at Rieber",
+    "Spice Kitchen (URL slug; now a station name)"
+  ],
+  "building": "Rieber Hall (adjacent to the ground floor)",
+  "complex": "Rieber Court",
+  "address": "Rieber Hall, 310 De Neve Drive, Los Angeles, CA 90095",
+  "onHill": true,
+  "dormIds": [
+    "rieber-hall",
+    "rieber-terrace",
+    "rieber-vista",
+    "saxon-suites",
+    "olympic-hall",
+    "centennial-hall"
+  ],
+  "style": "ayce",
+  "concept": "Pan-Asian fusion residential restaurant (China, Hawaii, India, Japan, Korea, Philippines, Thailand, Vietnam): wok dishes, curries, bao, sashimi, Korean BBQ.",
+  "stations": [
+    {
+      "name": "Bruin Wok",
+      "kinds": "wok stir-fries, noodles, rice"
+    },
+    {
+      "name": "BYO Poke Bowl",
+      "kinds": "build-your-own poke bowls"
+    },
+    {
+      "name": "Spice Kitchen",
+      "kinds": "curries and spiced dishes"
+    },
+    {
+      "name": "Stone Oven",
+      "kinds": "oven-baked items/flatbreads"
+    },
+    {
+      "name": "Iron Grill",
+      "kinds": "grilled meats (e.g. Korean BBQ-style)"
+    },
+    {
+      "name": "Sweets Station",
+      "kinds": "desserts"
+    },
+    {
+      "name": "Toppings",
+      "kinds": "bowl toppings"
+    },
+    {
+      "name": "Hot Food Bar",
+      "kinds": "self-serve hot dishes"
+    },
+    {
+      "name": "Feast Salad Bar",
+      "kinds": "salad bar"
+    }
+  ],
+  "stationsByMeal": {
+    "lunch": [
+      "Bruin Wok",
+      "BYO Poke Bowl",
+      "Spice Kitchen",
+      "Stone Oven",
+      "Iron Grill",
+      "Sweets Station",
+      "Toppings"
+    ],
+    "dinner": [
+      "Bruin Wok",
+      "Spice Kitchen",
+      "Stone Oven",
+      "Iron Grill",
+      "Sweets Station",
+      "Hot Food Bar",
+      "Feast Salad Bar"
+    ]
+  },
+  "stationsNote": "Kinds are inferred from names + concept (estimate). No breakfast service.",
+  "seating": {
+    "description": null,
+    "capacity": null,
+    "patio": null,
+    "source": "https://dining.ucla.edu/spice-kitchen/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": null,
+      "lunch": {
+        "open": "11:00",
+        "close": "14:00",
+        "text": "11:00 a.m. - 2:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": null,
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "All-you-care-to-eat buffet; pay by Meal Plan swipe, BruinCard EasyPay or Meal Ticket only (no cash/credit at the restaurants). Resident shows/taps BruinCard at the entrance (host/cashier stand) and one meal is deducted (Regular plans: one entry per meal period; Premier: deduct from the quarterly bank, can swipe guests). Dinner is restricted to meal-plan students; breakfast/lunch can be bought by students/staff/guests. Residents must stay with their guests. Lunch and dinner only.",
+  "appearance": {
+    "interior": "Official photo 3020.jpg (Feast page): dining room along a full-height frameless glass wall looking out onto palms/trees at treetop level (room is raised above grade), dark espresso-stained wood chairs and tables in rows, warm wood wall panels with inset cream patterned (leaf) screen panels, a banquette along the back wall, white columns, white ribbed paper lantern pendants (Nelson bubble style), potted orchids. Another official photo shows red Chinese lanterns hung for Lunar New Year and staff in black chef wear with orange piping/FEAST logo (brand colours black + orange).",
+    "exterior": "Adjacent to the ground floor of Rieber Hall in Rieber Court (exterior not photographed; Commons Rieber Terrace photo hit 429).",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Pan-Asian concept, one of few US dining halls dedicated entirely to Pan-Asian cuisine",
+      "source": "https://dining.ucla.edu/spice-kitchen/",
+      "estimate": false
+    },
+    {
+      "claim": "Address Rieber Hall, 310 De Neve Drive",
+      "source": "https://dining.ucla.edu/spice-kitchen/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours L 11-2, D 5-9; no breakfast",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Adjacent to the ground floor of Rieber Hall",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Nav label \"Feast at Rieber\" links to /spice-kitchen/",
+      "source": "https://dining.ucla.edu/",
+      "estimate": false
+    },
+    {
+      "claim": "Station names parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/spice-kitchen/",
+      "estimate": false
+    },
+    {
+      "claim": "Station kinds inferred from names",
+      "source": "https://dining.ucla.edu/spice-kitchen/",
+      "estimate": true
+    },
+    {
+      "claim": "Interior description from official photo 3020.jpg",
+      "source": "https://dining.ucla.edu/spice-kitchen/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "seating capacity",
+    "patio",
+    "weekend brunch times",
+    "Saturday hours",
+    "exterior photo"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

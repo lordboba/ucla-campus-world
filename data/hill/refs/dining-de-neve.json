@@ -1,0 +1,218 @@
+{
+  "id": "de-neve",
+  "name": "De Neve Restaurant (site menu label \"De Neve Dining\")",
+  "aka": [
+    "De Neve Residential Restaurant",
+    "De Neve Dining",
+    "De Neve Late Night (old name for the late period)"
+  ],
+  "building": "De Neve Commons, lower level",
+  "complex": "De Neve Plaza",
+  "address": "351 Charles E Young Drive West, Los Angeles, CA 90024",
+  "onHill": true,
+  "dormIds": [
+    "dykstra-hall",
+    "de-neve-acacia",
+    "de-neve-birch",
+    "de-neve-cedar",
+    "de-neve-dogwood",
+    "de-neve-evergreen",
+    "de-neve-fir",
+    "de-neve-gardenia",
+    "de-neve-holly"
+  ],
+  "style": "ayce",
+  "concept": "Residential restaurant celebrating cuisines of North, Central and South America (pizza, BBQ, tacos, burgers), plus a large salad bar and a \"flexitarian bar\"; daily \"Theme of the Day\".",
+  "stations": [
+    {
+      "name": "Theme of the Day",
+      "kinds": "rotating themed entree"
+    },
+    {
+      "name": "The Front Burner",
+      "kinds": "hot entrees, scrambles, rice plates"
+    },
+    {
+      "name": "The Kitchen",
+      "kinds": "eggs/breakfast staples, tacos, comfort entrees"
+    },
+    {
+      "name": "The Pizzeria",
+      "kinds": "pizza (waffles at breakfast)"
+    },
+    {
+      "name": "The Grill",
+      "kinds": "burgers, chicken sandwiches, fries; breakfast sandwiches"
+    },
+    {
+      "name": "Harvest Kitchen",
+      "kinds": "soups, braised meats, rice, oatmeal"
+    },
+    {
+      "name": "Seasonal Sides",
+      "kinds": "roasted/steamed vegetable sides; bagels at breakfast"
+    },
+    {
+      "name": "Field Greens Bar",
+      "kinds": "build-your-own salad bar"
+    },
+    {
+      "name": "Market Salads & Fruit",
+      "kinds": "composed salads, fruit, ceviche-style cold dishes"
+    },
+    {
+      "name": "The Sweet Stop",
+      "kinds": "desserts, cookies, cobblers, pastries"
+    },
+    {
+      "name": "Bakery",
+      "kinds": "sliced breads (breakfast)"
+    }
+  ],
+  "stationsByMeal": {
+    "breakfast": [
+      "The Front Burner",
+      "The Kitchen",
+      "The Pizzeria",
+      "The Grill",
+      "Harvest Kitchen",
+      "Seasonal Sides",
+      "Market Salads & Fruit",
+      "The Sweet Stop",
+      "Bakery"
+    ],
+    "lunch": [
+      "Theme of the Day",
+      "The Front Burner",
+      "The Kitchen",
+      "The Pizzeria",
+      "The Grill",
+      "Harvest Kitchen",
+      "Seasonal Sides",
+      "Field Greens Bar",
+      "Market Salads & Fruit",
+      "The Sweet Stop"
+    ],
+    "dinner": [
+      "Theme of the Day",
+      "The Front Burner",
+      "The Kitchen",
+      "The Pizzeria",
+      "The Grill",
+      "Harvest Kitchen",
+      "Seasonal Sides",
+      "Field Greens Bar",
+      "Market Salads & Fruit",
+      "The Sweet Stop"
+    ]
+  },
+  "stationsNote": "Also listed as sub-bars: Yogurt Bar, Ice Cream & Frozen Yogurt Bar.",
+  "seating": {
+    "description": "\"Ample seating\"; main dining room photographed as a double-height hall with tall glazed curtain walls, warm wood/rust-clad columns, light-wood slat ceiling lattice, wooden chairs at granite-look tables on blue patterned carpet islands set into polished terrazzo walkways.",
+    "capacity": null,
+    "patio": null,
+    "source": "https://dining.ucla.edu/de-neve-dining/"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": {
+        "open": "07:00",
+        "close": "10:00",
+        "text": "7:00 a.m. - 10:00 a.m."
+      },
+      "lunch": {
+        "open": "11:00",
+        "close": "14:00",
+        "text": "11:00 a.m. - 2:00 p.m."
+      },
+      "dinner": {
+        "open": "17:00",
+        "close": "21:00",
+        "text": "5:00 p.m. - 9:00 p.m."
+      },
+      "lateNight": {
+        "open": "22:00",
+        "close": "24:00",
+        "text": "10:00 p.m. - 12:00 a.m."
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": {
+          "open": "17:00",
+          "close": "21:00",
+          "text": "5:00 p.m. - 9:00 p.m."
+        },
+        "lateNight": {
+          "open": "22:00",
+          "close": "24:00",
+          "text": "10:00 p.m. - 12:00 a.m."
+        }
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "All-you-care-to-eat buffet; pay by Meal Plan swipe, BruinCard EasyPay or Meal Ticket only (no cash/credit at the restaurants). Resident shows/taps BruinCard at the entrance (host/cashier stand) and one meal is deducted (Regular plans: one entry per meal period; Premier: deduct from the quarterly bank, can swipe guests). Dinner is restricted to meal-plan students; breakfast/lunch can be bought by students/staff/guests. Residents must stay with their guests.",
+  "appearance": {
+    "interior": "Double-height dining hall with floor-to-ceiling glazing on two sides (trees visible outside), deep rust/bronze-clad square columns, hanging light-wood slat lattice under a white coffered ceiling, servery counters with beige stone tile and a gold/navy accent tile band (UCLA colours), glass display cases, wall-mounted menu TVs. Seating: honey-coloured wooden ladder-back chairs, speckled granite-look tables, navy patterned carpet zones; circulation on cream terrazzo. Photo: dining.ucla.edu MG_6911.jpg (\"De Neve Dining Main Dining Hall\").",
+    "exterior": "Lower level of De Neve Commons, the commons building at the centre of De Neve Plaza (connected to Dykstra Hall and contiguous with Acacia/Birch). Exterior not photographed in sources fetched.",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located in the lower level of De Neve Commons",
+      "source": "https://dining.ucla.edu/de-neve-dining/",
+      "estimate": false
+    },
+    {
+      "claim": "Cuisine of North, Central and South America; salad bar and flexitarian bar",
+      "source": "https://dining.ucla.edu/de-neve-dining/",
+      "estimate": false
+    },
+    {
+      "claim": "One of four AYCE residential restaurants",
+      "source": "https://dining.ucla.edu/dining-locations/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours B 7-10, L 11-2, D 5-9, Extended Dinner 10 pm-12 am",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Station names (per meal) parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/de-neve-dining/",
+      "estimate": false
+    },
+    {
+      "claim": "Wikipedia: residential restaurant converted nightly to quick-service \"De Neve Late Night\"",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "Late Night is now the \"Extended Dinner\" period on dining.ucla.edu",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": true
+    },
+    {
+      "claim": "Interior description from official photo MG_6911",
+      "source": "https://dining.ucla.edu/de-neve-dining/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "seating capacity",
+    "weekend brunch times",
+    "Saturday hours",
+    "exterior photo of De Neve Commons (Commons file UCLA De Neve 2016-03-14.jpg hit HTTP 429)"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

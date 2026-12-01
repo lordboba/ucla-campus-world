@@ -1,0 +1,67 @@
+{
+  "id": "de-neve-gardenia",
+  "name": "De Neve Plaza - Gardenia",
+  "hallType": "deluxe-hall",
+  "complex": "De Neve Plaza",
+  "roomTypes": [
+    "deluxe-double",
+    "deluxe-triple"
+  ],
+  "frontDesk": {
+    "servedBy": "De Neve front desk",
+    "deskLocation": "De Neve Commons (lobby)",
+    "note": "De Neve front desk (De Neve Commons)",
+    "estimate": false,
+    "source": "https://en.wikipedia.org/wiki/UCLA_student_housing"
+  },
+  "mailroom": "Housing Mail Center, Delta Terrace (all on-campus residents)",
+  "laundry": "ground floor",
+  "lounges": [
+    "study lounge on every floor",
+    "social lounge"
+  ],
+  "diningInBuilding": [],
+  "livingLearningCommunities": [],
+  "reslifeCommunity": {
+    "community": "de-neve-towers",
+    "page": "https://reslife.ucla.edu/on-campus/de-neve-towers",
+    "estimate": true
+  },
+  "yearOpened": 2012,
+  "renovated": null,
+  "floors": null,
+  "floorsInDormsJson": {
+    "value": 8,
+    "source": "estimate"
+  },
+  "capacity": null,
+  "entrances": "470 Gayley Avenue; part of De Neve Plaza (\"Gardenia Way\")",
+  "commons": null,
+  "appearance": null,
+  "claims": [
+    {
+      "claim": "There are four front desks: De Neve, Sproul Hall, Rieber Hall, Hedrick Hall (linen pickup/exchange \"at any of the four front desks\").",
+      "source": "https://housing.ucla.edu/dormhealth-linen-plan-faqs-2",
+      "estimate": false
+    },
+    {
+      "claim": "Housing contact lines are grouped: Dykstra Hall/De Neve Plaza; Hedrick Hall/Hedrick Summit/Hitch Suites; Rieber Hall/Rieber Terrace/Rieber Vista/Saxon Suites/Olympic & Centennial Hall; Sproul Hall/Sproul Cove/Sproul Landing/Sunset Village. Mapping these groups to the four desks is an inference.",
+      "source": "https://housing.ucla.edu/ucla-housing-contacts",
+      "estimate": true
+    },
+    {
+      "claim": "Holly Ridge and Gardenia Way, part of De Neve Plaza, opened February 2012 (Northwest Campus In-fill Project).",
+      "source": "https://en.wikipedia.org/wiki/UCLA_student_housing",
+      "estimate": false
+    },
+    {
+      "claim": "ResLife groups Holly and Gardenia as \"De Neve Towers\" (deluxe) - Gardenia membership inferred.",
+      "source": "https://reslife.ucla.edu/on-campus/de-neve-towers",
+      "estimate": true
+    }
+  ],
+  "notFound": [
+    "floors",
+    "floor plan"
+  ]
+}

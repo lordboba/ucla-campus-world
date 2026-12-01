@@ -12,7 +12,7 @@ import type { XZ } from '../../../shared/types.ts';
 export interface DormRect { x0: number; z0: number; x1: number; z1: number; }
 
 export type DormRoomKind =
-  | 'corridor' | 'stairs' | 'elevator'
+  | 'corridor' | 'gallery' | 'stairs' | 'elevator'
   | 'lobby' | 'mail' | 'lounge' | 'laundry' | 'dining' | 'kitchen-back' | 'study' | 'storage'
   | 'communal-bath' | 'ra'
   | 'bedroom' | 'entry' | 'bath' | 'living' | 'kitchen';
@@ -24,7 +24,10 @@ export type DormFurnitureKind =
   | 'serving-counter' | 'salad-bar' | 'drink-station' | 'tray-return' | 'dining-set' | 'cashier'
   | 'study-set' | 'whiteboard' | 'toilet-stall' | 'shower-stall' | 'sink-counter' | 'toilet' | 'bench'
   | 'kitchen-counter' | 'stove' | 'kitchen-sink' | 'fridge-tall' | 'dinette'
-  | 'stair-flight' | 'elevator-door' | 'shelf' | 'boxes' | 'plaque' | 'notice-board' | 'vending';
+  | 'stair-flight' | 'elevator-door' | 'shelf' | 'boxes' | 'plaque' | 'notice-board' | 'vending'
+  | 'dresser' | 'vestibule' | 'banner' | 'sign-board' | 'thermostat'
+  // lived-in clutter (never solid; shown per quality preset, see FurnitureSpec.detail)
+  | 'laptop' | 'books' | 'desk-lamp' | 'mug' | 'plant-small' | 'shoes' | 'laundry-basket' | 'string-lights' | 'door-deco' | 'sconce';
 
 export interface DormFurniture {
   kind: DormFurnitureKind;
@@ -102,6 +105,15 @@ export interface DormConnector {
   x: number; z: number; yaw: number;
 }
 
+/** Text on a wall-mounted sign / banner (drawn from the door-plate atlas). Never a person's name. */
+export interface DormSign {
+  text: string;
+  style: 'desk' | 'llc' | 'info';
+  roomId: string;
+  /** Centre of the sign board, its yaw (front faces −z rotated like furniture), size and underside height. */
+  x: number; z: number; rot: number; w: number; h: number; y: number;
+}
+
 export interface DormFloor {
   index: number;
   /** 1-based level used in room numbers. */
@@ -116,6 +128,8 @@ export interface DormFloor {
   /** Corridor outlines (closed rings). */
   corridors: XZ[][];
   connectors: DormConnector[];
+  /** Wall signs with text: "Front desk: …" in lobbies without a desk, Living Learning Community banners. */
+  signs?: DormSign[];
 }
 
 export interface DormPlaque {
@@ -151,6 +165,10 @@ export interface DormLayout {
   /** Door id of the exit (ground floor). */
   exitDoorId: string;
   plaque: DormPlaque;
+  /** Staffed front desk serving this building (reslife.ts); `here` = the desk is in this building's lobby. */
+  frontDesk?: { name: string; here: boolean } | null;
+  /** Living Learning Communities housed here, each with a themed corridor on one floor (reslife.ts). */
+  llcFloors?: { name: string; floor: number }[];
 }
 
 export interface FootprintHint { width: number; depth: number; }

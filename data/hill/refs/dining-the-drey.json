@@ -1,0 +1,150 @@
+{
+  "id": "the-drey",
+  "name": "The Drey",
+  "aka": [],
+  "building": "Olympic Hall (first two floors / podium)",
+  "complex": "Olympic & Centennial (Rieber Court front desk)",
+  "address": "Olympic Hall, 267 De Neve Drive, Los Angeles, CA 90095",
+  "onHill": true,
+  "dormIds": [
+    "olympic-hall",
+    "centennial-hall"
+  ],
+  "style": "quick-service",
+  "concept": "Globally-inspired grab-and-go: bento boxes, noodle bowls, sushi, sandwiches, salads, hot entrees, coffee/tea and agua frescas. \"Drey\" = a squirrel's nest.",
+  "stations": [
+    {
+      "name": "Breakfast at Drey",
+      "kinds": "breakfast items"
+    },
+    {
+      "name": "Sandwiches",
+      "kinds": "sandwiches"
+    },
+    {
+      "name": "Bento Boxes",
+      "kinds": "bento boxes"
+    },
+    {
+      "name": "Noodle Bowls",
+      "kinds": "noodle bowls"
+    },
+    {
+      "name": "Lunch Bowls",
+      "kinds": "rice/grain bowls"
+    },
+    {
+      "name": "Dinner Bowls",
+      "kinds": "rice/grain bowls"
+    },
+    {
+      "name": "Hot Entrées",
+      "kinds": "hot entrees"
+    },
+    {
+      "name": "Sushi at Drey",
+      "kinds": "sushi"
+    },
+    {
+      "name": "Salads",
+      "kinds": "salads"
+    },
+    {
+      "name": "Cakes & Tarts",
+      "kinds": "desserts"
+    },
+    {
+      "name": "Market Entrées",
+      "kinds": "grab-and-go entrees"
+    },
+    {
+      "name": "Sides",
+      "kinds": "sides"
+    },
+    {
+      "name": "Beverages",
+      "kinds": "coffee, tea, agua frescas"
+    },
+    {
+      "name": "Cereals",
+      "kinds": "cereal"
+    }
+  ],
+  "stationsNote": "Menu categories, title-cased.",
+  "seating": {
+    "description": "Newsroom: first two floors of Olympic Hall hold themed study spaces with a fireplace and access to The Drey; seating not described on dining site.",
+    "capacity": null,
+    "patio": null,
+    "source": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls"
+  },
+  "hours": {
+    "weekday": {
+      "breakfast": {
+        "open": "07:00",
+        "close": "11:00",
+        "text": "7:00 a.m. - 11:00 a.m."
+      },
+      "lunch": {
+        "open": "11:00",
+        "close": "15:00",
+        "text": "11:00 a.m. - 3:00 p.m."
+      },
+      "dinner": null,
+      "lateNight": null,
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Mon-Tue 2026-11-30/12-01 panels; site labels the late period \"Extended Dinner\"."
+    },
+    "weekend": {
+      "saturday": null,
+      "sunday": {
+        "brunch": null,
+        "dinner": null,
+        "lateNight": null
+      },
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false,
+      "note": "Sunday dinner/late values are from the Sunday panel, which on the fetch date reflected the first meal back after Thanksgiving (Sun 2026-11-29); Saturday and weekend brunch times were not published (holiday closure data). 19 Regular plan text says weekends = brunch + dinner."
+    },
+    "note": "Weekday hours = Mon 2026-11-30 and Tue 2026-12-01 panels of https://dining.ucla.edu/hours/ (identical). The site's 7 day-panels are keyed by weekday and on the fetch date still held Thanksgiving-week data for Wed-Sat (Wed reduced, Thu-Sat closed) and Sunday=first meal back (dinner only), so they do NOT show a typical Saturday/Sunday. Weekend brunch times were not published anywhere reachable."
+  },
+  "swipeFlow": "Quick-service counter: order at the counter (or ahead in the Transact Mobile Ordering app with a QR code pickup within 1 h), pay with a meal swipe from the plan, BruinCard EasyPay, or credit card; eat in or take out. To-Go Lunch pickup point (1 lunch swipe, Mon-Fri 7-11 am). Breakfast + lunch only.",
+  "appearance": {
+    "interior": "Official photo: taupe/greige painted walls, a black projecting blade sign with \"the drey\" in gold letters and a leaf/nest roundel logo, linear LED ceiling light. Little else shown.",
+    "exterior": "Inside Olympic Hall (2021, western slope of the Hill).",
+    "estimate": false
+  },
+  "claims": [
+    {
+      "claim": "Located in Olympic Hall, 267 De Neve Drive",
+      "source": "https://dining.ucla.edu/the-drey/",
+      "estimate": false
+    },
+    {
+      "claim": "Grab-and-go global concept",
+      "source": "https://dining.ucla.edu/the-drey/",
+      "estimate": false
+    },
+    {
+      "claim": "Weekday hours B 7-11, L 11-3, no dinner",
+      "source": "https://dining.ucla.edu/hours/",
+      "estimate": false
+    },
+    {
+      "claim": "Opened 2021 with Olympic/Centennial; name means squirrel nest; fireplace study floors",
+      "source": "https://newsroom.ucla.edu/stories/olympic-and-centennial-residence-halls",
+      "estimate": false
+    },
+    {
+      "claim": "Category names parsed from venue page HTML",
+      "source": "https://dining.ucla.edu/the-drey/",
+      "estimate": false
+    }
+  ],
+  "notFound": [
+    "capacity",
+    "weekend hours",
+    "dinner service (page text says lunch and dinner, but hours table shows none)"
+  ],
+  "sourcesFetched": "2026-11-30/2026-12-01 (America/Los_Angeles / UTC)"
+}

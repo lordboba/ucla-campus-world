@@ -15,7 +15,7 @@
 
 import type { Building, Dorm, DormFile } from '../../../../shared/types.ts';
 import { buildingDisplayName, type DirectoryEntry } from '../../data/campus.ts';
-import { HOUSING_LABEL, type DormLayout, type DormPlaque } from '../../dorms/index.ts';
+import { HOUSING_LABEL, setDormDaylight, type DormLayout, type DormPlaque } from '../../dorms/index.ts';
 import { DormAlt, DormInteriors, type DormLink } from '../../interior/dormProvider.ts';
 import type { InfoCardModel } from '../../interior/infoCard.ts';
 import type { AppContext } from '../context.ts';
@@ -108,6 +108,14 @@ export async function register(ctx: AppContext): Promise<void> {
     onEnter: (dorm) => { stampIfPossible(ctx, 'dorm', dorm.id); },
   });
   interiors.providers.push(provider);
+  // dorm lighting follows the real time of day (sky feature: 0 night .. 1 day), sampled once a second
+  let dayAt = -1;
+  game.addSystem((_dt, now) => {
+    if (now - dayAt < 1000) return;
+    dayAt = now;
+    const k = (ctx.services.get('sky') as { state?: { daylight?: number } } | undefined)?.state?.daylight;
+    if (typeof k === 'number') setDormDaylight(k);
+  });
 
   const current = (): DormAlt | null => (interiors.currentAlt instanceof DormAlt ? interiors.currentAlt : null);
   const enter = (dormId: string): boolean => {

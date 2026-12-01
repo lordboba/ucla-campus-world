@@ -24,6 +24,8 @@ import { generateDormBuilding, listEnterableRooms, reachableRooms, roomKey, vali
 import { footprintHintFromRing } from '../src/dorms/index.ts';
 import { findDoor, generateInterior, validatePlan, type SpecialRoom } from '../src/interior/plan.ts';
 import { entranceReach } from './entrance-reach.ts';
+import type { DiningFile } from '../../shared/dining.ts';
+import { generateDiningLayout, validateDiningLayout } from '../src/dining/index.ts';
 import { installImportanceFromWorld, readWorldFiles } from './importance-node.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -155,6 +157,30 @@ for (const dorm of dormFile.dorms) {
   }
 }
 console.log(`dorms: ${dormFile.dorms.length} total, ${dormFile.dorms.filter((d) => d.inZone).length} in the zone with ${dormBuildings} enterable buildings (${dormWithClassrooms} also host classrooms: classroom wing), ${dormFile.dorms.filter((d) => !d.inZone).length} off the map (directory info only); ${dormFloors} floors, ${dormRooms} rooms (${dormUnits} resident units), all reachable`);
+
+// ---- dining venues: every venue reachable with a door, valid + deterministic interior ----
+const diningFile = JSON.parse(readFileSync(resolve(world, 'dining.json'), 'utf8')) as DiningFile;
+let venuesOk = 0, venueSeats = 0, venueStations = 0;
+for (const v of diningFile.venues) {
+  if (v.entry === 'none') continue;
+  const b = v.buildingId ? campus.buildingById.get(v.buildingId) : undefined;
+  if (!b || !isEnterable(b)) { problems.push(`dining ${v.id}: building ${v.buildingId} missing or not enterable`); continue; }
+  if (v.entry === 'dorm') {
+    // entered through the venue doors of the host dorm's ground-floor foyer: the foyer must exist and be reachable
+    const dorm = dormFile.dorms.find((d) => d.id === v.hostDormId);
+    if (!dorm || !dorm.osmBuildingIds.includes(b.id)) { problems.push(`dining ${v.id}: host dorm ${v.hostDormId} does not own ${b.id}`); continue; }
+    const host = campus.buildingById.get(dorm.primaryOsmBuildingId ?? dorm.osmBuildingIds[0])!;
+    const layout = generateDormBuilding(dorm, { footprintHint: footprintHintFromRing(host.footprint) });
+    const foyer = layout.floors[0].rooms.find((r) => r.kind === 'dining');
+    if (!foyer) { problems.push(`dining ${v.id}: ${dorm.id} has no dining foyer (venue door)`); continue; }
+    if (!reachableRooms(layout).has(roomKey(0, foyer.id))) problems.push(`dining ${v.id}: foyer in ${dorm.id} is not reachable`);
+  }
+  const l = generateDiningLayout(v);
+  for (const e of validateDiningLayout(l)) problems.push(`dining ${v.id}: ${e}`);
+  if (JSON.stringify(generateDiningLayout(v)) !== JSON.stringify(l)) problems.push(`dining ${v.id}: layout is not deterministic`);
+  venuesOk++; venueSeats += l.seats.length; venueStations += l.stations.length;
+}
+console.log(`dining: ${diningFile.venues.length} venues, ${venuesOk} with an interior reachable through a door (${venueStations} stations, ${venueSeats} seats), ${diningFile.venues.filter((v) => v.entry === 'none').length} info-only (location not published)`);
 
 // ---- tunnels: every way in / out resolves ----
 let basementDoors = 0, surfaceAccess = 0;
