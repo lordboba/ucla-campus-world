@@ -149,7 +149,7 @@ def podium_regs(e):
         arc = Win(3.0, 0.02, 4.7, kind='rect', d=3.2, rmat='ashlar')   # deep arcade with glazing at the back
         return stack(arc, Win(2.4, 6.1, 9.9, kind='rect', d=0.35))
     if near(p0, (-132.3, -225.9)):                     # SE garage portal (OSM parking_entrance at -129.1, -226.1)
-        return stack(None, None, [Win(3.9, 0.02, 3.5, kind='rect', fill='dark', d=2.5, u=2.4, mullions=False)])
+        return stack(None, None, [Win(3.4, 0.02, 3.5, kind='rect', fill='dark', d=2.5, u=2.4, mullions=False)])
     if near(p0, (-131.2, -161.6)):                     # Plateia (restaurant node at -142.0, -156.1)
         return stack(Win(2.8, 0.5, 4.8, kind='rect', d=0.35), Win(2.4, 6.1, 9.9, kind='rect', d=0.35))
     return stack(Win(2.6, 0.6, 4.8, kind='rect', d=0.35), Win(2.4, 6.1, 9.9, kind='rect', d=0.35))
@@ -181,7 +181,7 @@ def canopy(x0, x1, y0, y1, z, t=0.32):
     geom.box(B, x0, x1, y0, y1, z, z + t, 'canopy', bottom=True)
 
 
-canopy(-143.3, -140.0, -191.0, -183.8, 4.15)
+canopy(-143.3, -139.6, -191.2, -183.6, 4.2, 0.38)
 for (x0, x1, y0, y1) in ((-125.6, -123.2, -169.5, -161.6), (-125.2, -122.8, -213.0, -205.4)):
     canopy(x0, x1, y0, y1, 5.0, 0.28)
 
@@ -197,11 +197,14 @@ for (x0, x1, y0, y1, h) in ((-196.5, -186.0, -192.0, -172.0, 3.4), (-172.0, -158
 # courtyard terrace on the podium roof (generic: pavers, planters with low planting)
 # ----------------------------------------------------------------------------------------------
 CY = (-181.6, -147.8, -212.6, -162.0)
-b.paving([(CY[0], CY[2]), (CY[1], CY[2]), (CY[1], CY[3]), (CY[0], CY[3])], z=POD + 0.03, mat='paver_buff')
+b.paving([(CY[0], CY[2]), (CY[1], CY[2]), (CY[1], CY[3]), (CY[0], CY[3])], z=POD + 0.03, mat='paving')
 for (x0, x1, y0, y1) in ((-178.0, -170.0, -205.0, -199.0), (-162.0, -154.0, -205.0, -199.0), (-178.0, -170.0, -176.0, -170.0),
                          (-162.0, -154.0, -176.0, -170.0), (-168.5, -163.5, -191.5, -183.5)):
     geom.box(B, x0, x1, y0, y1, POD, POD + 0.6, 'caststone')
-    geom.box(B, x0 + 0.25, x1 - 0.25, y0 + 0.25, y1 - 0.25, POD + 0.6, POD + 0.9, 'foliage')
+    geom.box(B, x0 + 0.25, x1 - 0.25, y0 + 0.25, y1 - 0.25, POD + 0.5, POD + 0.62, 'lawn', bottom=False)
+    for k in range(2):
+        cx = x0 + (x1 - x0) * (0.3 + 0.4 * k); cy = (y0 + y1) / 2
+        sk.lathe(B, cx, cy, [(0.0, POD + 0.6), (1.1, POD + 0.65), (0.9, POD + 1.5), (0.0, POD + 1.75)], 'foliage', seg=8)
 
 # ----------------------------------------------------------------------------------------------
 # east forecourt (the recess in the footprint): concrete walk with red-brick borders from the drive
@@ -224,21 +227,27 @@ for s in (-1, 1):
     geom.box(G, XG - 0.3, XG + 0.3, ya, yb, -0.3, 2.45, 'ashlar')
     geom.box(G, XG - 0.38, XG + 0.38, ya - 0.05, yb + 0.05, 2.45, 2.62, 'caststone', bottom=True)
     b.solid(XG - 0.3, XG + 0.3, ya, yb, 2.62)
-    # gate leaves standing open against the inside of the walls, vertical bars on a frame
+    # stone gate posts and the black steel gate leaves, swung open into the forecourt (vertical bars on a frame)
     yh = YE + s * GW
-    geom.box(G, XG - 0.35, XG - 0.25, yh - 0.04 if s < 0 else yh, yh + 0.04 if s < 0 else yh + 0.0 + 0.04, 0.0, 2.6, 'steel_black')
-    ylo, yhi = sorted((yh, yh + s * 2.2))
-    for z in (0.12, 2.5):
-        geom.box(G, XG - 0.36, XG - 0.3, ylo, yhi, z, z + 0.06, 'steel_black')
-    for k in range(1, 11):
-        yy = ylo + (yhi - ylo) * k / 11
-        geom.box(G, XG - 0.35, XG - 0.31, yy - 0.015, yy + 0.015, 0.18, 2.5, 'steel_black')
+    ya_, yb_ = sorted((yh, yh + s * 0.7))
+    geom.box(G, XG - 0.4, XG + 0.4, ya_, yb_, -0.3, 2.9, 'caststone')
+    geom.box(G, XG - 0.46, XG + 0.46, ya_ - 0.05, yb_ + 0.05, 2.9, 3.05, 'caststone', bottom=True)
+    b.solid(XG - 0.4, XG + 0.4, ya_, yb_, 3.05)
+    yl = yh - s * 0.05
+    for z in (0.12, 2.55):
+        geom.box(G, XG - 2.3, XG - 0.4, yl - 0.03, yl + 0.03, z, z + 0.07, 'steel_black')
+    for k in range(0, 9):
+        xx = XG - 0.45 - 1.85 * k / 8
+        geom.box(G, xx - 0.025, xx + 0.025, yl - 0.025, yl + 0.025, 0.12, 2.62, 'steel_black')
     # planting beds in front of and behind the walls
     for (xa, xb) in ((XG + 0.8, XF1 - 0.6), (XF0 + 1.0, XG - 1.0)):
-        yA, yB = sorted((YE + s * 3.2, YE + s * 15.5))
-        geom.box(G, xa, xb, yA, yB, -0.1, 0.35, 'caststone', top=False)
-        geom.box(G, xa + 0.15, xb - 0.15, yA + 0.15, yB - 0.15, 0.35, 0.55, 'foliage')
-        b.solid(xa, xb, yA, yB, 0.55)
+        yA, yB = sorted((YE + s * 3.4, YE + s * 15.5))
+        geom.box(G, xa, xb, yA, yB, -0.1, 0.3, 'caststone', top=False)
+        geom.box(G, xa + 0.15, xb - 0.15, yA + 0.15, yB - 0.15, 0.28, 0.4, 'lawn')
+        b.solid(xa, xb, yA, yB, 0.4)
+        for k in range(3):   # low shrub mounds
+            cx = xa + (xb - xa) * (0.25 + 0.25 * k); cy = (yA + yB) / 2 + (k - 1) * 2.5
+            sk.lathe(G, cx, cy, [(0.0, 0.4), (0.9, 0.45), (0.75, 0.95), (0.0, 1.1)], 'foliage', seg=8)
 
 # ----------------------------------------------------------------------------------------------
 # glass: the kit's 'glass' is small-paned (muntins in the texture); use plain reflective glazing
