@@ -14,34 +14,51 @@ data/arch/rose_bowl/refs/notes.json for sources and measurements.
 The kit is a Romanesque facade vocabulary, so nearly everything here is hand-built with
 ucla_arch.geom primitives.
 
-Build / export (distro Blender 4.0: no OpenImageDenoise, vertex-colour shading instead of a baked AO map):
+Build / export (distro Blender 4.0: no OpenImageDenoise). The asset uses vertex-colour shading, NOT a baked AO map:
+the bake itself runs (2048 px, 16 samples: seconds), but the kit's smart-project lightmap cuts the stepped bowl into
+tens of thousands of islands of 1-3 texels, so the atlas is mostly background and the model samples it as near black.
   ARCH_DENOISE=0 ./arch build buildings/rose_bowl.py --engine cycles --export --no-ao
   node draco_glb.cjs ../../client/public/models/rose_bowl.glb
+  python3 ../../data/arch/rose_bowl/check_manifest.py        (from the repository root; geometric checks of the manifest)
 
 MANIFEST (client/src/world/landmarks/rose_bowl.json). All coordinates are GAME zone coordinates
 (x east, z south = -Blender Y), heights in metres above the stadium's ground (y 0; the field is at -8.4).
-`solids` (axis-aligned boxes) and `ramps` (one walkable height per point) are the kit's two fields and are
-kept as they were for loaders that know nothing else: tunnel-wall / parapet / fence boxes are bounding
-boxes of diagonal runs (fat), only the 42 near-axis fence runs are boxed, the pavilion has none, and the
-tunnel corridors are slots at grade from the cross-aisle to the rim. Everything below is OPTIONAL and
-describes the same model exactly; a loader that reads it should drop the legacy boxes of the same kind
-(tops 3.4 = tunnel walls, 17.3 = parapet, 2.4 = fence):
-  frame    {note, zone, centre:[x,z], u:[x,z], v:[x,z], ground, field, rim, parapet}: the bowl's local frame
-           (u across the field ~east, v along it ~north, 7.3 deg west of north) and its levels.
+`solids` (axis-aligned boxes) and `ramps` (one walkable height per point) are the kit's two fields and stay valid
+for loaders that know nothing else: tunnel-wall / parapet / fence boxes are bounding boxes of diagonal runs (fat),
+only the 42 near-axis fence runs are boxed, the pavilion has none.
+`ramps` is the LOWER walkable layer: the field, rows 1-39, the cross-aisle, the 28 tunnel corridors and the
+ground-level CONCOURSE under the upper rows (at grade from the inner wall under row 41 out to the rim; beyond the
+rim the level ground carries on). A 1 m raster of tiles, 0.25 m beside the open wells and the players' tunnel cut
+(where the floor ends on the centre line of the cheek wall); no tile bridges a drop. The rows carried over the
+corridors and the concourse (34-77) are `decks`. Everything below is OPTIONAL and describes the same model exactly;
+a loader that reads it should drop the legacy boxes of the same kind (tops 3.4 = tunnel walls, 17.3 = parapet,
+2.4 = fence):
+  frame    {note, zone, centre:[x,z], u:[x,z], v:[x,z], ground, field, rim, parapet, crossAisle, tunnelClear,
+           concourse, concourseClear, headRoom}: the bowl's local frame (u across the field ~east, v along it
+           ~north, 7.3 deg west of north) and its levels; concourseClear = lowest soffit over the concourse,
+           headRoom = clear height over the top row under the pavilion's levels.
   walls    [{a:[x,z], b:[x,z], thickness, base, top, kind}]: a straight wall run a->b, `thickness` centred on
-           the line, solid from `base` to `top`. kind 'tunnel' (cheek walls of the portal well and the side
-           walls of the roofed tunnel), 'headwall' (parapet over the tunnel mouth, at the back of the well),
-           'parapet' (rim; continuous, also across the tunnels, base = fascia foot so the corridors pass
-           beneath it), 'fence' (all 98 perimeter runs + 2 returns onto the pavilion's entry tower),
-           'fieldtunnel' (cheeks of the players' tunnel cut).
+           the line, solid from `base` to `top`. kind 'tunnel' (cheek walls of the portal well, the side walls of
+           the roofed tunnel, and at the south end the tunnels' walls on to the court wall), 'headwall' (parapet
+           over the tunnel mouth, at the back of the well), 'parapet' (rim; continuous, base = fascia foot so the
+           concourse passes beneath it), 'fence' (all 98 perimeter runs + 2 returns onto the pavilion's entry
+           tower), 'fieldtunnel' (cheeks and lintel of the players' tunnel cut), 'concourse' (the concourse's
+           inner wall under row 41; over each tunnel a lintel from the tunnel's clear height), 'court' (the Court
+           of Champions wall across the south concourse under row 65, a lintel over the tunnels).
   blocks   [{ring:[[x,z],...], base, top, kind:'pavilion', name}]: solids of any outline (the Terry Donahue
-           Pavilion: piers, cores, entry tower from the ground; the block above the arcade from `base`).
-  decks    [{ring:[[x,z] x4], y:[h x4], under}]: a SECOND walkable layer lying over the tunnel corridors of
-           `ramps` (the rows above each tunnel, 34..77), as sloping quads: y[i] = height at ring[i] (the two
-           triangles 0-1-2 and 0-2-3 are coplanar to the centimetre; consecutive quads share an edge). Stand on
-           it when at / above it; `under` = clear height of the corridor beneath.
+           Pavilion: piers, cores, entry tower from the ground; the block behind the rim over the arcade, in three
+           pieces; the levels over the west stand from `base` 18.75 = 2.4 m over the top row).
+  decks    [{ring:[[x,z] x4], y:[h x4], under}]: the SECOND walkable layer, as sloping quads: y[i] = height at
+           ring[i] (two triangles 0-1-2 and 0-2-3). Stand on it when at / above it less a step; `under` = clear
+           height beneath. 28 quads carry rows 34-38 over the roofed tunnels (each reaches 1.6 m over the rows on
+           both sides of its slot), and a ring of 3 x 112 quads carries rows 38-77 over the concourse (each slot's
+           own quads, as built; they start 3 rows inside the inner wall). Decks OVERLAP the row ramps beside them
+           and each other, at the same height to a few cm: where both answer take the higher. So every ramp tile
+           at grade that is not under a deck is on a floor one can reach, or under a wall (check_manifest.py 7).
   tunnels  [{id, a:[x,z], b:[x,z], width, open, note}]: centre line of each of the 28 gate tunnels from the
-           cross-aisle (a) to the rim (b); `open` false = deliberately closed (none here).
+           cross-aisle (a) to the rim (b); width = clear width between the wall faces at its narrowest (the well's
+           cross-aisle end); it is walled only as far as the inner wall, then opens into the concourse.
+           `open` false = deliberately closed (none here).
   gates    [{name, a:[x,z], b:[x,z]}]: the open gaps of the perimeter fence (south = Gate A, east, north).
            There is no west gate: the pavilion's entry tower stands in the fence line there.
   apron    [[x,z],...]: polygon of the ground that must be level with the model's ground (y 0): everything
@@ -90,7 +107,7 @@ materials.define('board', texture=_noise_tex((0.70, 0.68, 0.63), 0.08, 12, 13), 
 materials.define('turf', texture=_noise_tex((0.20, 0.40, 0.11), 0.10, 48, 7), tile=(3.0, 3.0), rough=0.95)
 materials.define('turf2', texture=_noise_tex((0.15, 0.32, 0.08), 0.10, 48, 8), tile=(3.0, 3.0), rough=0.95)
 materials.define('line', color=(0.93, 0.93, 0.9), rough=0.8)
-materials.define('seat_red', texture=_noise_tex((0.24, 0.05, 0.08), 0.08, 40, 9), tile=(2.0, 0.5), rough=0.6)
+materials.define('seat_red', texture=_noise_tex((0.33, 0.07, 0.10), 0.08, 40, 9), tile=(2.0, 0.5), rough=0.6)
 materials.define('bench', texture=_bench_tex, tile=(2.0, 0.6), metal=0.3, rough=0.45)
 materials.define('pad', color=(0.07, 0.20, 0.13), rough=0.7)
 materials.define('sign_green', color=(0.06, 0.30, 0.17), rough=0.45)
@@ -234,7 +251,7 @@ FASCIA0 = Z_RIM - 2.4       # fascia bottom
 
 # --- angular slots: 28 bays, each [tunnel/aisle, seats, aisle, seats] ---------------------------------
 NBAY = 28
-SLOT_W = [3.0, None, 1.2, None]
+SLOT_W = [3.5, None, 1.2, None]     # tunnel slot 3.5 m at mid depth: 2.4 m clear between the cheek walls at its narrowest (was 3.0 / 2.15)
 
 
 def _arc_table(s, n=8000):
@@ -365,12 +382,12 @@ for (t0, t1, kind, bay) in SLOTS:
             quad(B, P3(sm, t0, zh), P3(sm, t1, zh), P3(sm, t1, z), P3(sm, t0, z), 'concrete', want_in, 0.85)
             quad(B, P3(sm, t0, z), P3(sm, t1, z), P3(s1, t1, z), P3(s1, t0, z), 'concrete', UP)
             continue
-        quad(B, P3(s0, t0, zp), P3(s0, t1, zp), P3(s0, t1, z), P3(s0, t0, z), 'pad' if k == 0 else 'concrete', want_in, 0.85)
+        quad(B, P3(s0, t0, zp), P3(s0, t1, zp), P3(s0, t1, z), P3(s0, t0, z), 'pad' if k == 0 else 'concrete', want_in, 0.95)
         quad(B, P3(s0, t0, z), P3(s0, t1, z), P3(s1, t1, z), P3(s1, t0, z), 'concrete', UP)
         if (kind == 'S' or over) and k != PR:
             sa, sb = s0 + 0.42 * (s1 - s0), s1 - 0.06 * (s1 - s0)
             zs = z + 0.44
-            quad(B, P3(sa, t0, z), P3(sa, t1, z), P3(sa, t1, zs), P3(sa, t0, zs), smat, want_in, 0.75)
+            quad(B, P3(sa, t0, z), P3(sa, t1, z), P3(sa, t1, zs), P3(sa, t0, zs), smat, want_in, 0.92)
             quad(B, P3(sa, t0, zs), P3(sa, t1, zs), P3(sb, t1, zs + 0.06), P3(sb, t0, zs + 0.06), smat, UP)
             if smat == 'seat_red':     # chair backs
                 quad(B, P3(sb, t0, zs + 0.06), P3(sb, t1, zs + 0.06), P3(sb, t1, zs + 0.42), P3(sb, t0, zs + 0.42), smat, want_in, 0.9)
@@ -417,14 +434,22 @@ for (t0, t1, kind, bay) in SLOTS:
     sm_, sd_ = S[PT_ROWS], S[PT_DEEP]
     zf, zc = FIELD_Z + 0.012, FIELD_Z + PT_H
     quad(B, P3(-0.004, t0, zf), P3(-0.004, t1, zf), P3(sd_, t1, zf), P3(sd_, t0, zf), 'concrete', UP)
-    quad(B, P3(sm_, t0, zc), P3(sm_, t1, zc), P3(sd_, t1, zc), P3(sd_, t0, zc), 'board', DN, 0.5)
+    quad(B, P3(sm_, t0, zc), P3(sm_, t1, zc), P3(sd_, t1, zc), P3(sd_, t0, zc), 'stucco', DN, 0.75)
     quad(B, P3(sd_, t0, FIELD_Z), P3(sd_, t1, FIELD_Z), P3(sd_, t1, zc), P3(sd_, t0, zc), 'dark', inward(S[0], S[1], (t0 + t1) / 2), 0.6)
     for th, oth in ((t0, t1), (t1, t0)):
         a_, c_ = cpt(sm_, th), cpt(sm_, oth)
         into = (c_[0] - a_[0], c_[1] - a_[1], 0)
         for k in range(PT_ROWS):
-            quad(B, P3(S[k], th, FIELD_Z), P3(S[k + 1], th, FIELD_Z), P3(S[k + 1], th, zr(k)), P3(S[k], th, zr(k)), 'pad', into, 0.8)
-        quad(B, P3(sm_, th, FIELD_Z), P3(sd_, th, FIELD_Z), P3(sd_, th, zc), P3(sm_, th, zc), 'board', into, 0.6)
+            quad(B, P3(S[k], th, FIELD_Z), P3(S[k + 1], th, FIELD_Z), P3(S[k + 1], th, zr(k)), P3(S[k], th, zr(k)), 'stucco', into, 1.0)
+        quad(B, P3(sm_, th, FIELD_Z), P3(sd_, th, FIELD_Z), P3(sd_, th, zc), P3(sm_, th, zc), 'stucco', into, 0.85)
+    # a white frame so the mouth reads from midfield: the cut's cheeks and the tunnel are white stucco (above), a
+    # white lintel parapet stands over the mouth, and white jambs flank the cut on the green field wall
+    fr_p = Frame(cpt(sm_, t0), cpt(sm_, t1))
+    geom.shape(B, fr_p, geom.rect_pts(-0.45, fr_p.L + 0.45, zc, zr(PT_ROWS) + 1.0), w0=0.14, w1=-0.14, mat='stucco', outer_sides=True, back=True)
+    dth_ = 0.55 / 62.0
+    win_ = inward(S[0], S[1], (t0 + t1) / 2)
+    for ta_, tb_ in ((t0 - dth_, t0), (t1, t1 + dth_)):
+        quad(B, P3(-0.003, ta_, FIELD_Z), P3(-0.003, tb_, FIELD_Z), P3(-0.003, tb_, zr(0) + 0.02), P3(-0.003, ta_, zr(0) + 0.02), 'stucco', win_, 1.0)
 
 # cross-aisle front rail
 for (t0, t1, kind, bay) in SLOTS:
@@ -511,7 +536,8 @@ for (t0, t1, kind, bay) in SLOTS:
         fr = Frame(p, q) if Vector((q[0] - p[0], q[1] - p[1], 0)).cross(Vector((0, 0, 1))).dot(Vector(out)) < 0 else Frame(q, p)
         geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.75, 16), w0=0.12, w1=0.0, mat='neon_red', outer_sides=True)
         geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.62, 16), w0=0.14, w1=0.12, mat='sign_green', outer_sides=False)
-    if kind == 'A' and bay % 2 == 0:  # flagpoles along the parapet
+    _fu, _fv = cuv(1.0, (t0 + t1) / 2)
+    if kind == 'A' and bay % 2 == 0 and not (_fu < -90.0 and -75.0 < _fv < 73.0):  # flagpoles along the parapet (none under the pavilion)
         x, y = cpt(1.0 + 0.2 / 62, (t0 + t1) / 2)
         prism(B, ngon(x, y, 0.05, 6), PARA, PARA + 6.5, 'alu', top=True)
         d = Vector(inward(1.0, 0.5, (t0 + t1) / 2)).normalized()
@@ -650,10 +676,17 @@ blob(12.5, F_ + 5.8, 0.38, 0.22, 0.0, RW + 0.28, RW + 0.2, 'leaf', n=8)
 # 21). The entry tower (premium entrance, OSM bump) stands in the fence line: there is no public west gate, the
 # fence returns onto the tower and its doors are on the outside.
 PV0, PV1 = -65.0, 63.2          # local v extent (between the cores)
-PU_BACK, PU_FRONT = -116.0, -110.5
+PU_BACK, PU_FRONT = -118.0, -110.5
+# The block behind the rim must stand BEHIND it: the rim's fascia reaches u = -113.1 on the west axis, so between
+# v = -30 and 30 the block's east face steps back to PU_MID (it used to run straight at -110.5 and poked 1.6 m
+# through the fascia under the top rows there: the dark box over tunnel 21, and no way along the top rows).
+PU_MID, PV_MID = -113.4, 30.0
 ARC_H = 5.0                     # clear height of the arcade under the block
 CORE_W = 7.0
-LEVELS = [(15.0, -99.0), (19.2, -100.2), (23.4, -101.2), (27.6, -102.2)]   # (floor z, glass front u)
+# The levels that hang out over the west stand start ABOVE the rim: the top rows stay seating under them, in an
+# open loggia with HEAD_ROOM clear over the highest point of the top row (16.35 at the parapet).
+LEVELS = [(19.2, -100.2), (23.4, -101.2), (27.6, -102.2)]   # (floor z, glass front u)
+Z_UNDER = LEVELS[0][0] - 0.45   # underside of the lowest level's slab = top of the block behind the rim
 ROOF = 31.8
 TOWER = (-133.6, PU_BACK, -11.8, 10.8, 22.0)      # u0, u1, v0, v1, top
 BLOCKS = []                     # oriented solids for the manifest: (name, [Blender xy ring], base, top)
@@ -682,20 +715,25 @@ for (t0, t1, kind, bay) in SLOTS:
 PIER = 1.2
 PIERS = []
 for v in np.arange(PV0 + 6.6, PV1 - 3.0, 8.6):
-    for u in (PU_BACK + 0.7, PU_FRONT - 0.7):
-        if u < PU_BACK + 1 and TOWER[2] - 1 < v < TOWER[3] + 1:
+    for back in (True, False):
+        if back and TOWER[2] - 1 < v < TOWER[3] + 1:
             continue                                  # carried by the entry tower's wall
         for dv in (0.0, 1.5, -1.5, 3.0, -3.0, 4.3, -4.3):
-            if min(_seg_dist((u, v + dv), a_, c_) for a_, c_ in TUN_LINES) >= 3.6:
-                PIERS.append((u, float(v + dv)))
+            vv = float(v + dv)
+            u = PU_BACK + 0.7 if back else (PU_MID if abs(vv) < PV_MID else PU_FRONT) - 0.7
+            if not back and abs(abs(vv) - PV_MID) < PIER / 2 + 0.1:
+                continue                              # not astride the step in the block's east face
+            if min(_seg_dist((u, vv), a_, c_) for a_, c_ in TUN_LINES) >= 3.6:
+                PIERS.append((u, vv))
                 break
 for (u, v) in PIERS:
     lprism(B, u - PIER / 2, u + PIER / 2, v - PIER / 2, v + PIER / 2, 0.0, ARC_H, 'stucco', top=False)
     lblock('pier', u - PIER / 2, u + PIER / 2, v - PIER / 2, v + PIER / 2, 0.0, ARC_H)
-lprism(B, PU_BACK, PU_FRONT, PV0, PV1, ARC_H, LEVELS[0][0], 'stucco', bottom=True)     # block behind the rim, over the arcade
-lprism(B, PU_BACK - 0.08, PU_FRONT + 0.08, PV0, PV1, ARC_H, ARC_H + 0.7, 'concrete', top=False, bottom=True)   # arcade beam
-lblock('block over the arcade', PU_BACK, PU_FRONT, PV0 - 0.4, PV1 + 0.4, ARC_H, ROOF + 0.4)
-lblock('levels over the stand', PU_FRONT, LEVELS[0][1] - 0.9, PV0 - 0.4, PV1 + 0.4, LEVELS[0][0] - 0.45, ROOF + 0.4)
+for (uf_, v0_, v1_) in ((PU_FRONT, PV0, -PV_MID), (PU_MID, -PV_MID, PV_MID), (PU_FRONT, PV_MID, PV1)):
+    lprism(B, PU_BACK, uf_, v0_, v1_, ARC_H, Z_UNDER, 'stucco', top=False, bottom=True)   # block behind the rim, over the arcade
+    lprism(B, PU_BACK - 0.08, uf_ + 0.08, v0_, v1_, ARC_H, ARC_H + 0.7, 'concrete', top=False, bottom=True)   # arcade beam
+    lblock('block over the arcade', PU_BACK, uf_, v0_ - (0.4 if v0_ == PV0 else 0.0), v1_ + (0.4 if v1_ == PV1 else 0.0), ARC_H, Z_UNDER)
+lblock('levels over the stand', PU_BACK, LEVELS[0][1], PV0 - 0.4, PV1 + 0.4, Z_UNDER, ROOF + 0.4)
 for i, (zf, uf) in enumerate(LEVELS):
     zt = LEVELS[i + 1][0] if i + 1 < len(LEVELS) else ROOF
     lprism(B, PU_BACK, uf - 0.9, PV0 - 0.4, PV1 + 0.4, zf - 0.45, zf, 'stucco', bottom=True)   # slab + balcony
@@ -835,9 +873,22 @@ for (uu, vv) in ((-24, VS - 6), (-17, VS - 9), (17, VS - 9), (24, VS - 6)):
 
 
 # --- walkability: one height field over the bowl, tiled into axis-aligned ramps -------------------------
-# The game refuses climbs over 0.55 m, so the height field itself walls the tunnel corridors off from the
-# stands and the field off from the front row except up the aisles. Corridors run at grade from the
-# outer column line through the tunnels onto the cross-aisle.
+# `ramps` is the LOWER layer: field, rows 1-39, cross-aisle, the tunnel corridors, and the ground-level concourse
+# under the upper rows (everything from the inner wall under row 41 out to the rim is at grade). The rows carried
+# over the corridors and over the concourse are the manifest's `decks`.
+# Ramps are axis-aligned tiles of a 1 m raster and cannot follow a diagonal wall, so where a floor at grade meets
+# rows there are two rules (data/arch/rose_bowl/check_manifest.py, check 7, walks every row over this):
+#   * beside an OPEN well (rows 24-33, cheek walls) and the players' tunnel cut, the raster is refined to 0.25 m and
+#     the floor ends on the wall's centre line: no tile sticks out of either face of the 0.3 m wall;
+#   * where rows are carried OVER the floor (roofed tunnel, concourse), the floor tiles are the generous side (the
+#     corridor is clear from wall to wall) and the deck above overlaps the rows beside it by DECK_FLANK (the ring of
+#     upper decks starts DECK_LAP rows inside the inner wall), so every tile at grade outside a wall lies under a deck.
+SP1 = S[PR + 1 + PC]                        # head wall over each tunnel mouth = front of the rows carried over it
+DECK_FLANK = 1.6                            # m a tunnel's deck reaches over the rows on either side of its slot
+DECK_LAP = 3                                # rows the ring of upper decks reaches inside the inner wall (row IW)
+FLOOR_PAD = 0.75                            # m the roofed corridor's floor tiles may reach beyond the slot
+S_WELL = SP1 + 0.35 / TOT                   # the exact (wall centre line) rule holds up to here
+S_RING = S[IW] - 1.4 / TOT                  # the concourse floor starts here (1.4 rows inside the inner wall)
 T_SLOTS = [(t0, t1) for (t0, t1, kind, bay) in SLOTS if kind == 'T']
 A_SLOTS = [(t0, t1) for (t0, t1, kind, bay) in SLOTS if kind in ('A', 'T')]
 
@@ -854,6 +905,22 @@ def _in_slots(th, slots, pad):
 def _params_v(s):
     sc = np.clip(s, 0.0, 1.0)
     return (AI + (AO - AI) * s, BI + (BO - BI) * s, NI + (NO - NI) * sc ** 0.6, 1.2 - 3.8 * s, 0.3 - 1.2 * s)
+
+
+def _perim(s):
+    """Perimeter of contour s (m)."""
+    a, bb, n, uc, vc = params(s)
+    c, sn = np.cos(_TH), np.sin(_TH)
+    u = uc + a * np.sign(c) * np.abs(c) ** (2 / n); v = vc + bb * np.sign(sn) * np.abs(sn) ** (2 / n)
+    return float(np.hypot(np.diff(u), np.diff(v)).sum())
+
+
+_SG = np.linspace(-0.1, 1.1, 61)
+_MPR = np.array([_perim(x) for x in _SG]) / (2 * math.pi)      # metres per radian of the arc-length angle psi
+
+
+def mpr(s):
+    return float(np.interp(s, _SG, _MPR))
 
 
 PT_SLOT = [(t0, t1) for (t0, t1, kind, bay) in SLOTS if kind == 'T' and bay == PT_BAY]
@@ -897,15 +964,24 @@ def height_field(xs, ys):
     front = (s >= 0) & (s < S[1])
     h = np.where(front & aisle, FIELD_Z + (Z0 - FIELD_Z) * (s / S[1]), h)
     h = np.where(s < 0, FIELD_Z, h)
-    tun = _in_slots(th, T_SLOTS, 0.0015) & (s >= S[PR]) & (s < 1.0 + 0.6 / 62)
-    h = np.where(tun, 0.0, h)
-    h = np.where((s >= 1.0) & ~tun, np.nan, h)
-    # players' tunnel: the cut through the front rows is at field level
-    h = np.where(_in_slots(th, PT_SLOT, 0.0015) & (s >= 0) & (s < S[PT_ROWS]), FIELD_Z, h)
-    return h
+    m = np.interp(s, _SG, _MPR)
+    well = _in_slots(th, T_SLOTS, 0.15 / m) & (s >= S[PR]) & (s < S_WELL)          # up to the cheek walls' centre lines
+    roofed = _in_slots(th, T_SLOTS, -FLOOR_PAD / m) & (s >= S_WELL) & (s < S_RING)  # under the deck: wall to wall and a bit
+    ring = (s >= S_RING) & (s < 1.0 + 0.6 / 62)                                     # the concourse under the upper rows
+    h = np.where(well | roofed | ring, 0.0, h)
+    h = np.where(s >= 1.0 + 0.6 / 62, np.nan, h)
+    # players' tunnel: the cut through the front rows is at field level (rails on the slot's edges)
+    h = np.where(_in_slots(th, PT_SLOT, 0.0) & (s >= 0) & (s < S[PT_ROWS]), FIELD_Z, h)
+    # where the raster is refined: round the open wells and the players' tunnel cut
+    near = (_in_slots(th, T_SLOTS, -1.3 / m) & (s >= S[PR]) & (s < SP1 + 2.0 / TOT)) | \
+           (_in_slots(th, PT_SLOT, -1.3 / m) & (s > -1.5 / TOT) & (s < S[PT_ROWS] + 1.5 / TOT))
+    return h, near, well
 
 
-def tile_ramps(xs, ys, h, tol=0.3):
+TILE_ERR = 0.16
+
+
+def tile_ramps(xs, ys, h, tol=0.3, fine=None):
     """Quadtree over the raster: a cell becomes one ramp when a single-axis linear ramp fits it. Each ramp runs
     edge to edge of its tile (not sample centre to sample centre, flat beyond): neighbouring tiles then meet
     at their shared edge instead of leaving a riser of slope x 1 m plus both fitting errors between them."""
@@ -950,7 +1026,23 @@ def tile_ramps(xs, ys, h, tol=0.3):
         # a ramp is flat outside a0..a1: an edge that keeps its end sample's height starts its slope at that sample
         a0 = a[0] - dh if h0 != ic or i0 == i1 and j0 == j1 else a[0]
         a1 = a[1] + dh if h1 != ic + sl or i0 == i1 and j0 == j1 else a[1]
-        out.append((xs[i0] - dh, xs[i1] + dh, ys[j0] - dh, ys[j1] + dh, axis, a0, round(float(h0), 2), a1, round(float(h1), 2)))
+        put((xs[i0] - dh, xs[i1] + dh, ys[j0] - dh, ys[j1] + dh, axis, a0, round(float(h0), 2), a1, round(float(h1), 2)), i0, i1, j0, j1)
+
+    def put(t, i0, i1, j0, j1):
+        """Keep tile t if it lies within TILE_ERR of the surface at every fine sample of its rows; else split it
+        (a single cell: its own 0.25 m tiles). Seams between row tiles then stay well under a step."""
+        if fine is not None:
+            blk = fine[j0:j1 + 1, i0:i1 + 1]
+            a = (xs[i0:i1 + 1][:, None] + _o[None, :] * STEP)[None, :, None, :] if t[4] == 'x' else (ys[j0:j1 + 1][:, None] + _o[None, :] * STEP)[:, None, :, None]
+            tt = np.ones_like(a) if t[7] == t[5] else np.clip((a - t[5]) / (t[7] - t[5]), 0, 1)
+            with np.errstate(invalid='ignore'):
+                rows = np.isfinite(blk) & ~((np.abs(blk) < 0.01) | (np.abs(blk - FIELD_Z) < 0.01))
+                err = np.abs(blk - (t[6] + (t[8] - t[6]) * tt))[rows]
+            if err.size and float(err.max()) > TILE_ERR and not (abs(t[6]) < 0.01 and abs(t[8]) < 0.01) and not (abs(t[6] - FIELD_Z) < 0.01 and abs(t[8] - FIELD_Z) < 0.01):
+                if max(i1 - i0, j1 - j0) > 0:
+                    return split(i0, i1, j0, j1)
+                return out.extend(fine_ramps(i0, j0))
+        out.append(t)
 
     def fit(i0, i1, j0, j1):
         c = h[j0:j1 + 1, i0:i1 + 1]
@@ -964,8 +1056,52 @@ def tile_ramps(xs, ys, h, tol=0.3):
             if nan.sum() > c.size / 2:
                 return
             c = np.where(nan, np.nanmean(c), c)
+        # never one ramp across a drop: a tile holding both a level floor (corridor, concourse, field) and rows
+        # well above / below it is split down to cells (a 2-cell tile would otherwise fit a 5 m slide exactly)
+        fl = (np.abs(c) < 0.01) | (np.abs(c - FIELD_Z) < 0.01)
+        if size > 0 and fl.any() and not fl.all() and float(c.max() - c.min()) > 0.45:
+            return split(i0, i1, j0, j1)
         gx = np.mean(c[:, -1] - c[:, 0]) if i1 > i0 else 0.0
         gy = np.mean(c[-1, :] - c[0, :]) if j1 > j0 else 0.0
+        if size == 0 and fine is not None:        # one cell: a 1 m ramp fitted to its own 4 x 4 fine samples
+            cm, d = float(c.mean()), fine[j0, i0]
+            x0_, y0_ = xs[i0] - dh, ys[j0] - dh
+            if abs(cm) < 0.01 or abs(cm - FIELD_Z) < 0.01:
+                # a floor cell that also holds part of the next row (one riser up or down, e.g. the back edge of the
+                # cross-aisle): a gentle ramp over the cell instead of a level tile, so the row after it is one step
+                # away, not two. Not round the wells (refined there), never across a real drop.
+                fin = np.isfinite(d)
+                dev = np.abs(d[fin] - cm)
+                if fin.all() and 0.01 < float(dev.max()) <= 0.46 and not NEAR4[j0, i0].any():
+                    best = None
+                    for axis, ax_ in (('x', 0), ('y', 1)):
+                        m_, c_ = np.polyfit(np.arange(d.shape[1 - ax_]), d.mean(axis=ax_), 1)
+                        if best is None or abs(m_) > abs(best[1]):
+                            best = (axis, float(m_), float(c_))
+                    axis, m_, c_ = best
+                    pr = c_ + m_ * np.arange(len(d))
+                    if float(np.abs(d - (pr[None, :] if axis == 'x' else pr[:, None])).max()) <= 0.22:
+                        e0 = x0_ if axis == 'x' else y0_
+                        return out.append((x0_, x0_ + 2 * dh, y0_, y0_ + 2 * dh, axis, e0, round(c_ - 0.5 * m_, 2), e0 + 2 * dh, round(c_ + (len(d) - 0.5) * m_, 2)))
+                return out.append((x0_, x0_ + 2 * dh, y0_, y0_ + 2 * dh, 'x', x0_, round(cm, 2), x0_ + 2 * dh, round(cm, 2)))
+            with np.errstate(invalid='ignore'):
+                good = np.isfinite(d) & ~((np.abs(d) < 0.01) | (np.abs(d - FIELD_Z) < 0.01)) & (np.abs(d - cm) < 0.6)
+            best = None
+            if good.sum() >= 4:
+                dm = np.where(good, d, np.nan)
+                for axis, ax_ in (('x', 0), ('y', 1)):
+                    cnt = good.sum(axis=ax_)
+                    idx = np.nonzero(cnt)[0]
+                    if len(idx) >= 2:
+                        prof = np.nansum(dm, axis=ax_)[idx] / cnt[idx]
+                        m_, c_ = np.polyfit(idx, prof, 1)
+                        if best is None or abs(m_) > abs(best[1]):
+                            best = (axis, float(m_), float(c_))
+            if best is None:
+                best = ('x', 0.0, cm)
+            axis, m_, c_ = best
+            e0 = x0_ if axis == 'x' else y0_
+            return put((x0_, x0_ + 2 * dh, y0_, y0_ + 2 * dh, axis, e0, round(c_ - 0.5 * m_, 2), e0 + 2 * dh, round(c_ + (len(d) - 0.5) * m_, 2)), i0, i1, j0, j1)
         if size == 0:                             # one cell: a 1 m ramp along its steeper direction
             cm = float(c.mean())
             rx, ry = ends(i0, i1, j0, j1, 'x', cm, 0.0), ends(i0, i1, j0, j1, 'y', cm, 0.0)
@@ -1008,10 +1144,66 @@ fp = [cpt(1.0, -math.pi + 2 * math.pi * i / 64) for i in range(64)]
 STEP = 1.0
 xs = np.arange(min(p[0] for p in fp) - 2, max(p[0] for p in fp) + 2, STEP)
 ys = np.arange(min(p[1] for p in fp) - 2, max(p[1] for p in fp) + 2, STEP)
-HF = height_field(xs, ys)
-for r in tile_ramps(xs, ys, HF, tol=0.12):
+HF, _, _ = height_field(xs, ys)
+# refined cells: 4 x 4 samples per 1 m cell; a cell near a well whose samples mix floor and rows is tiled at 0.25 m
+SUB = 4
+_o = (np.arange(SUB) + 0.5) / SUB - 0.5
+HF4, NEAR4, WELL4 = height_field((xs[:, None] + _o[None, :] * STEP).ravel(), (ys[:, None] + _o[None, :] * STEP).ravel())
+HF4 = HF4.reshape(len(ys), SUB, len(xs), SUB).transpose(0, 2, 1, 3)
+NEAR4 = NEAR4.reshape(len(ys), SUB, len(xs), SUB).transpose(0, 2, 1, 3)
+WELL4 = WELL4.reshape(len(ys), SUB, len(xs), SUB).transpose(0, 2, 1, 3)
+
+
+def _floor4(c):
+    return (np.abs(c) < 0.01) | (np.abs(c - FIELD_Z) < 0.01)
+
+
+_fl = _floor4(HF4)
+with np.errstate(invalid='ignore'):
+    REFINE = NEAR4.any(axis=(2, 3)) & np.isfinite(HF4).all(axis=(2, 3)) & _fl.any(axis=(2, 3)) & ~_fl.all(axis=(2, 3)) & \
+        (HF4.max(axis=(2, 3)) - HF4.min(axis=(2, 3)) > np.where((WELL4 & (HF4 > 0.01).any(axis=(2, 3))[..., None, None]).any(axis=(2, 3)), 0.1, 0.45))
+HF[REFINE] = np.nan                              # the 1 m tiling leaves these cells out
+
+
+def fine_ramps(i, j):
+    """Tiles of one refined cell (k-d split of its 4 x 4 samples): level floor rectangles and row pieces."""
+    c, q = HF4[j, i], STEP / SUB
+    x00, y00 = xs[i] - STEP / 2, ys[j] - STEP / 2
+    out = []
+
+    def put(i0, i1, j0, j1, axis, h0, h1):
+        a = (x00 + (i0 + 0.5) * q, x00 + (i1 + 0.5) * q) if axis == 'x' else (y00 + (j0 + 0.5) * q, y00 + (j1 + 0.5) * q)
+        out.append((x00 + i0 * q, x00 + (i1 + 1) * q, y00 + j0 * q, y00 + (j1 + 1) * q, axis, a[0], round(float(h0), 2), a[1], round(float(h1), 2)))
+
+    def fit(i0, i1, j0, j1):
+        d = c[j0:j1 + 1, i0:i1 + 1]
+        fl = _floor4(d)
+        if fl.all() and np.ptp(d) < 0.01:
+            return put(i0, i1, j0, j1, 'x', d[0, 0], d[0, 0])
+        if not fl.any():
+            px, py = d.mean(axis=0), d.mean(axis=1)
+            for axis, prof, pred in (('x', px, np.broadcast_to(px[None, :], d.shape)), ('y', py, np.broadcast_to(py[:, None], d.shape))):
+                lin = np.linspace(prof[0], prof[-1], len(prof))
+                pr = np.broadcast_to(lin[None, :] if axis == 'x' else lin[:, None], d.shape)
+                if np.abs(d - pr).max() <= 0.08:
+                    return put(i0, i1, j0, j1, axis, prof[0], prof[-1])
+        if i1 - i0 >= j1 - j0:
+            im = (i0 + i1) // 2
+            fit(i0, im, j0, j1); fit(im + 1, i1, j0, j1)
+        else:
+            jm = (j0 + j1) // 2
+            fit(i0, i1, j0, jm); fit(i0, i1, jm + 1, j1)
+    fit(0, SUB - 1, 0, SUB - 1)
+    return out
+
+
+for r in tile_ramps(xs, ys, HF, tol=0.12, fine=HF4):
     b.ramp(*r)
-print('rose_bowl: %d ramps' % len(b.ramps))
+_nc = len(b.ramps)
+for j, i in zip(*np.nonzero(REFINE)):
+    for r in fine_ramps(i, j):
+        b.ramp(*r)
+print('rose_bowl: %d ramps (%d of 1 m tiling, %d in %d refined cells)' % (len(b.ramps), _nc, len(b.ramps) - _nc, int(REFINE.sum())))
 
 # colliders: parapet ring along the rim (gaps at the tunnel corridors), tunnel corridor walls up to the
 # tunnel roof, the columns
@@ -1055,8 +1247,14 @@ def _off(p, q, toward, d):
 
 
 TUNNELS, DECKS = [], []
-DECK_ROWS = [PR + 1 + PC, IW, 52, 64, NR]
+DECK_RING = [IW - DECK_LAP, 52, 64, NR]      # the ring of upper rows over the concourse, as three stretches per slot
 SP = 1.0 + 0.225 / 62.0                      # centre line of the rim parapet (inner face on s = 1, fascia outside)
+
+
+def deck(ring, ha, hb, under):
+    DECKS.append(dict(ring=[G2(p) for p in ring], y=[round(ha, 2), round(ha, 2), round(hb, 2), round(hb, 2)], under=round(under, 2)))
+
+
 for (t0, t1, kind, bay) in SLOTS:
     if kind == 'T':
         tm = (t0 + t1) / 2
@@ -1067,16 +1265,34 @@ for (t0, t1, kind, bay) in SLOTS:
             wall('tunnel', cpt(sp1, th), cpt(S[IW], th), 0.3, 0.0, TUN_H)   # side walls of the roofed tunnel
         wall('headwall', cpt(sp1, t0), cpt(sp1, t1), 0.2, TUN_H, zr(PR + 1 + PC) + HEAD_H)
         a_, c_ = cpt(S[PR + 1], tm), cpt(1.0, tm)
-        clear = math.dist(cpt(S[PR + 1], t0), cpt(S[PR + 1], t1)) - 0.6
+        # clear width between the faces of the cheek walls at the corridor's narrowest (its cross-aisle end)
+        ea, eb = cpt(S[PR + 1], t0), cpt(S[PR + 1], t1)
+        ax_ = (c_[0] - a_[0], c_[1] - a_[1]); al_ = math.hypot(*ax_)
+        clear = abs((eb[0] - ea[0]) * -ax_[1] + (eb[1] - ea[1]) * ax_[0]) / al_ - 0.6
         u_, v_ = cuv(1.0, tm)
         under = u_ < PU_FRONT + 8 and PV0 - CORE_W < v_ < PV1 + CORE_W
-        TUNNELS.append(dict(id=bay, a=G2(a_), b=G2(c_), width=round(clear, 2), open=True,
+        TUNNELS.append(dict(id=bay, a=G2(a_), b=G2(c_), width=round(clear - 0.005, 2), open=True,
                             note='runs out under the Terry Donahue Pavilion (arcade %.1f m clear)' % ARC_H if under else ''))
-        for ka, kb in zip(DECK_ROWS, DECK_ROWS[1:]):                    # the rows over the tunnel: one sloping quad per stretch
-            sa, sb = S[ka], S[kb]
-            ring = [cpt(sa, t0), cpt(sa, t1), cpt(sb, t1), cpt(sb, t0)]
-            ha, hb = round(zr(ka) - R / 2, 2), round(zr(kb) - R / 2, 2)
-            DECKS.append(dict(ring=[G2(p) for p in ring], y=[ha, ha, hb, hb], under=round(TUN_H if kb <= IW else zr(ka) - SLAB, 2)))
+        # the rows over the roofed tunnel, from the head wall to where the ring of upper decks takes over: one sloping
+        # quad reaching DECK_FLANK over the rows on both sides of the slot
+        # (one row past the ring's first row: the two chords at a shared row would leave a sliver of a gap between them)
+        sa, sb = sp1, S[DECK_RING[0] + 1]
+        fa, fb = DECK_FLANK / mpr(sa), DECK_FLANK / mpr(sb)
+        deck([cpt(sa, t0 - fa), cpt(sa, t1 + fa), cpt(sb, t1 + fb), cpt(sb, t0 - fb)], zr(PR + 1 + PC) - R / 2, zr(DECK_RING[0] + 1) - R / 2, TUN_H)
+    # the upper rows over the concourse (and, in a tunnel's slot, over the corridor): the slot's own quads, as built
+    for ka, kb in zip(DECK_RING, DECK_RING[1:]):
+        sa, sb = S[ka], S[kb]
+        deck([cpt(sa, t0), cpt(sa, t1), cpt(sb, t1), cpt(sb, t0)], zr(ka) - R / 2, zr(kb) - R / 2,
+             (TUN_H if kind == 'T' else ZI) if ka < IW else zr(ka) - SLAB)
+    # the concourse's inner wall under row IW + 1 (a lintel over each tunnel)
+    wall('concourse', cpt(SI, t0), cpt(SI, t1), 0.3, TUN_H if kind == 'T' else 0.0, ZI)
+    # south end: the Court of Champions wall across the concourse, the tunnels walled through to it
+    u_, v_ = cuv(SCW, (t0 + t1) / 2)
+    if not (v_ > 0 or abs(u_) > 31):
+        wall('court', cpt(SCW, t0), cpt(SCW, t1), 0.3, 3.4 if kind == 'T' else 0.0, ZW)
+        if kind == 'T':
+            for th in (t0, t1):
+                wall('tunnel', cpt(S[IW], th), cpt(SCW, th), 0.3, 0.0, 3.4)
     n_ = 2 if kind == 'T' else max(2, int((t1 - t0) / 0.03) + 1)
     ths = np.linspace(t0, t1, n_ + 1 if kind == 'T' else n_)
     for ta, tb in zip(ths, ths[1:]):                                     # rim parapet: continuous, the corridors pass beneath
@@ -1123,7 +1339,8 @@ EXTRAS = dict(
     frame=dict(note='game zone coordinates: x east, z south (Blender X, -Y); heights above the stadium ground (y 0). '
                     'Local frame: p = centre + u*U + v*V, u across the field (~east), v along it (~north, 7.3 deg west of north)',
                zone='rosebowl', centre=G2((CX, CY)), u=[EU[0], -EU[1]], v=[EV[0], -EV[1]], ground=0.0, field=FIELD_Z,
-               rim=round(Z_RIM, 2), parapet=round(PARA, 2), crossAisle=0.0, tunnelClear=TUN_H),
+               rim=round(Z_RIM, 2), parapet=round(PARA, 2), crossAisle=0.0, tunnelClear=TUN_H, concourse=0.0,
+               concourseClear=round(ZI, 2), headRoom=round(Z_UNDER - (zr(NR) - R / 2), 2)),
     walls=WALLS,
     blocks=[dict(ring=[G2(p) for p in ring], base=round(z0, 2), top=round(z1, 2), kind='pavilion', name=nm) for (nm, ring, z0, z1) in BLOCKS],
     decks=DECKS,
@@ -1214,6 +1431,8 @@ def _patch_bake_ao():
         sc.render.engine = 'CYCLES'
         sc.cycles.device = 'CPU'
         sc.cycles.samples = samples
+        if os.environ.get('ARCH_DENOISE', '1') == '0':
+            sc.cycles.use_denoising = False       # distro Blender has no OpenImageDenoise: the bake would write nothing
         if sc.world is None:
             sc.world = bpy.data.worlds.new('World')
         sc.world.light_settings.distance = distance
@@ -1221,6 +1440,9 @@ def _patch_bake_ao():
         px = np.empty(size * size * 4, dtype=np.float32)
         img.pixels.foreach_get(px)
         a = px.reshape(size, size, 4)[..., 0]
+        print('ao raw: min %.3f mean %.3f max %.3f std %.3f, %.1f %% of texels below 0.9' % (a.min(), a.mean(), a.max(), a.std(), 100.0 * float((a < 0.9).mean())))
+        if float(a.std()) < 0.01:
+            raise SystemExit('ao bake is blank (std %.4f): nothing was baked' % float(a.std()))
         blur = sum(np.roll(np.roll(a, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9.0
         a = np.clip(0.18 + 0.82 * blur, 0, 1)
         px4 = np.repeat(a[..., None], 4, axis=2); px4[..., 3] = 1.0
