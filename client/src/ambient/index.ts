@@ -72,6 +72,8 @@ export type { Arrival } from './busTraffic.ts';
 
 export interface AmbientOptions {
   zone: Pick<Zone, 'paths' | 'roads' | 'buildings' | 'areas' | 'trees' | 'busStops'> & { softBounds?: Zone['softBounds']; bounds?: Zone['bounds'] };
+  /** Buildings whose door is a walking destination (default: every named / coded building). */
+  hasDoor?: (b: Zone['buildings'][number]) => boolean;
   pois?: readonly Poi[];
   quality: QualityPreset;
   groundAt: (x: number, z: number) => number;
@@ -137,7 +139,7 @@ export class AmbientLife {
     const seed = o.seed ?? 2024;
     this.budget = { ...BUDGETS[o.quality], ...o.budget };
     this.groundAt = o.groundAt;
-    this.walk = buildWalkGraph(o.zone, o.pois ?? []);
+    this.walk = buildWalkGraph(o.zone, o.pois ?? [], { hasDoor: o.hasDoor });
     const blocked = (x: number, z: number): boolean => this.walk.buildings.inside(x, z);
     const trees = o.trees ?? o.zone.trees;
     this.students = new StudentSim(this.walk, this.budget.students, seed);

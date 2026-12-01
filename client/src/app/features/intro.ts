@@ -173,7 +173,7 @@ export function register(ctx: AppContext): void {
       let dyaw = Math.abs(p.camYaw - pYaw);
       if (dyaw > Math.PI) dyaw = Math.PI * 2 - dyaw;
       const look = dyaw + Math.abs(p.camPitch - pPitch);
-      if (look > 1e-4 && look < 1.5) intro.feed({ type: 'looked', radians: look });
+      if (look > 1e-4 && look < 3) intro.feed({ type: 'looked', radians: look });
       const moved = Math.hypot(s.pos[0] - px, s.pos[2] - pz);
       if (moved > 1e-3 && moved < 6 && (s.anim === 'walk' || s.anim === 'run')) intro.feed({ type: 'moved', metres: moved });
       if (s.anim === 'run' && moved > 1e-3) intro.feed({ type: 'sprinted', seconds: dt });

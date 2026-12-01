@@ -15,6 +15,7 @@
 // setVisibleForTest(on), reactTo() }. setClockForTest only moves the POPULATION schedule; the sky stays real.
 // Not wired (optional in the brief): seated NPCs in classrooms / dining halls — the interiors expose no seat
 // descriptors through ctx; AmbientLife.populateRoom() is ready for whoever adds them.
+import { isEnterable } from '../../data/campus.ts';
 import type { XZ, ZoneId } from '../../../../shared/types.ts';
 import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
 import { AmbientLife, ambientStateAt, type AmbientFrame, type AmbientState, type AmbientWeather, type GameDay } from '../../ambient/index.ts';
@@ -117,6 +118,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const vents = id === 'ucla' ? tunnelsService(ctx)?.listNodes().filter((n) => n.accessKind === 'hatch').map((n): XZ => [n.x, n.z]) : undefined;
       const life = new AmbientLife({
         zone: world.zone, pois: poisService(ctx)?.file.pois.filter((p) => p.zone === id), quality, groundAt,
+        hasDoor: isEnterable, // walkers only head for buildings that have a door (the enterable rule)
         steamVents: vents, ...(trees?.length ? { trees } : {}),
       });
       entries.get(id)?.life.dispose();
