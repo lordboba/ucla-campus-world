@@ -84,9 +84,9 @@ materials.define('rr_trav', texture=_trav_tex((0.87, 0.83, 0.75), 0.05, 31, (0.4
 materials.define('rr_grey', texture=_trav_tex((0.45, 0.44, 0.43), 0.06, 37, (0.33, 0.32, 0.32)), tile=(1.4, 4.2),
                  rough=0.6, nstrength=0.7)
 materials.define('rr_gridglass', texture=_grid_glass_tex(), tile=(0.75, 0.62), rough=0.1, metal=0.3)
-materials.define('rr_win', color=(0.10, 0.15, 0.16), rough=0.06, metal=0.35)
+materials.define('rr_win', texture=mk._glass_tex((0.36, 0.46, 0.47), (0.14, 0.20, 0.21), seed=17), tile=(2.2, 4.2), rough=0.06, metal=0.35)
 materials.define('rr_frame', color=(0.30, 0.31, 0.32), rough=0.45, metal=0.4)
-materials.define('rr_pent', texture=mk._panel_tex((0.27, 0.28, 0.29), 0.03, 1.5, 0.75, joint=0.01, joint_dark=0.7, seed=41),
+materials.define('rr_pent2', texture=mk._panel_tex((0.27, 0.28, 0.29), 0.03, 1.5, 0.75, joint=0.01, joint_dark=0.7, seed=41),
                  tile=(1.5, 0.75), rough=0.45, metal=0.35, nstrength=0.5)
 
 # ============================================================================================ footprint
@@ -362,8 +362,8 @@ b.flat_roof(court, 0.02)   # the kit's coverage check: the court is open to the 
 def penthouse(x0, x1, y0, y1, z0, z1, inset=2.2):
     base = mk.rect(x0, x1, y0, y1)
     topp = mk.rect(x0 + inset, x1 - inset, y0 + inset, y1 - inset)
-    prism(B, base, z0, z0 + 1.2, 'rr_pent', top=False)
-    frustum(B, [(x, y) for x, y in base], z0 + 1.2, topp, z1, 'rr_pent')
+    prism(B, base, z0, z0 + 1.2, 'rr_pent2', top=False)
+    frustum(B, [(x, y) for x, y in base], z0 + 1.2, topp, z1, 'rr_pent2')
     b.flat_roof(topp, z1, mat='flatroof')
 
 
@@ -412,7 +412,7 @@ stair_column(fr_g_e, 5.0, 39.4 + 0.7, w=2.6, depth=1.2)
 for k, (za, zb) in enumerate(((17.0, 26.0), (22.0, 31.0), (27.0, 36.0))):
     xa = -171.5 + 0.0 * k
     p0 = Vector((xa, YL + 0.3, za)); p1 = Vector((xa - 1.0, YN - 0.3, zb))
-    geom.beam(B, p0, p1, 0.5, 0.5, 'steel_white')
+    geom.beam(B, p0, p1, 0.75, 0.75, 'steel_white')
 
 # ============================================================================================ canopies
 fr_se_e = Frame(SE_, (E0(YL), YL))                            # Emergency tower east face (main entrance)

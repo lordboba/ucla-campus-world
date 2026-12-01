@@ -1,0 +1,13 @@
+{
+  "slug": "ronald_reagan_medical_center",
+  "name": "Ronald Reagan UCLA Medical Center",
+  "zone": "ucla",
+  "buildingId": "relation/2389785",
+  "url": "models/ronald_reagan_medical_center.glb",
+  "solids": [
+    [-160.0, -150.0, 538.0, 546.0, 1.0],
+    [-160.0, -150.0, 498.0, 506.0, 1.0]
+  ],
+  "ramps": [],
+  "stats": {"triangles": 16378, "glb_mb": 1.88}
+}
