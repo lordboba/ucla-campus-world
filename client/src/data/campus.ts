@@ -5,7 +5,9 @@
 // cannot be resolved is left out of `hostOf` and reported by scripts/check-interiors.ts (`approximate` stays
 // as an always-empty set for the modules that still read it).
 
+import { hasUsableDoor } from '../../../shared/importance.ts';
 import type { Building, Classroom, ClassroomFile, OffCampusSite, Zone } from '../../../shared/types.ts';
+import { importanceOf } from './importance.ts';
 
 const KIND_LABEL: Record<string, string> = {
   house: 'House', apartments: 'Apartment building', residential: 'Residence', university: 'University building', retail: 'Shop',
@@ -14,9 +16,16 @@ const KIND_LABEL: Record<string, string> = {
   college: 'College building', grandstand: 'Grandstand', industrial: 'Industrial building', auditorium: 'Auditorium', warehouse: 'Warehouse', tent: 'Tent', yes: 'Building',
 };
 
-export function isEnterable(b: Building): boolean {
-  return b.kind !== 'part' && b.entrances.length > 0 && b.footprint.length >= 3 && (b.minHeight ?? 0) <= 1;
-}
+/**
+ * THE rule for doors and interiors (shared/importance.ts, installed by data/importance.ts): the building is
+ * IMPORTANT (classrooms, housing, a signature interior / landmark, a quest or tunnel door, a public campus
+ * building) and has a usable door. Everything else is exterior only: solid, no door, no interior.
+ */
+export function isEnterable(b: Building): boolean { return importanceOf(b).enterable; }
+/** The structural part alone: a ground-level outline (not a building:part) with a door in the data. */
+export { hasUsableDoor };
+/** A named building the player cannot enter: listed in the directory as "exterior only". */
+export function isExteriorOnly(b: Building): boolean { return b.kind !== 'part' && b.footprint.length >= 3 && !isEnterable(b); }
 
 export function buildingDisplayName(b: Building): string {
   return b.name ?? `${KIND_LABEL[b.kind] ?? 'Building'} ${b.id.replace(/^(way|relation)\//, '#')}`;
@@ -70,7 +79,7 @@ export class Campus {
     for (const c of file.classrooms) {
       this.classroomById.set(c.id, c);
       let host = c.osmBuildingId ? this.buildingById.get(c.osmBuildingId) : undefined;
-      if (host && !isEnterable(host)) host = undefined;
+      if (host && !hasUsableDoor(host)) host = undefined; // (a host is important by clause (a) of the rule: door = enterable)
       if (!host && c.offCampusId) { const site = sites.get(c.offCampusId); if (site && this.offCampus.has(site.building.id)) host = site.building; }
       if (!host) { this.unhosted.push(c.id); continue; }
       this.hostOf.set(c.id, host.id);
@@ -96,12 +105,21 @@ export class Campus {
     this.dir = null;
   }
 
-  /** All enterable buildings and all classrooms, for the map directory. */
+  /** Forget the cached directory (the enterable rule changed). */
+  invalidateDirectory(): void { this.dir = null; }
+
+  /**
+   * All enterable buildings and all classrooms, for the map directory — plus the NAMED buildings that are
+   * exterior only (badge "Exterior": picking one sets a plain waypoint to the building, no indoor guidance).
+   */
   directory(): DirectoryEntry[] {
     if (this.dir) return this.dir;
     const out: DirectoryEntry[] = [];
     for (const b of this.zone.buildings) {
-      if (!isEnterable(b)) continue;
+      if (!isEnterable(b)) {
+        if (b.name && isExteriorOnly(b)) out.push({ kind: 'building', badge: 'Exterior', id: b.id, title: b.name, sub: 'exterior only', hay: `${b.name} ${b.kind} ${b.id} exterior only`.toLowerCase(), buildingId: b.id });
+        continue;
+      }
       const rooms = this.roomsOf(b.id).length, codes = this.codesByBuilding.get(b.id) ?? [];
       const title = buildingDisplayName(b);
       const sub = [codes.join(' / '), rooms ? `${rooms} classroom${rooms === 1 ? '' : 's'}` : '', b.name ? '' : `${b.levels} floor${b.levels === 1 ? '' : 's'}`].filter(Boolean).join(' · ');

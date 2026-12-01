@@ -7,10 +7,12 @@ import type { Building, Classroom, ClassroomFile, DormFile, Zone } from '../../s
 import { dormRoomNumber } from '../../shared/quests/generators.ts';
 import { classroomLayout, ROOM_STYLES, unknownRoomVariant } from '../src/classroom/layout.ts';
 import { Campus, isEnterable, searchDirectory } from '../src/data/campus.ts';
+import { installImportanceFromWorld } from '../scripts/importance-node.ts';
 import { footprintHintFromRing, generateDormBuilding } from '../src/dorms/index.ts';
 import { portalSpot } from '../src/interior/floorBuild.ts';
 import { CORE_LEN, SPECIAL_DOOR_X, findDoor, floorOf, generateInterior, validatePlan, type SpecialRoom } from '../src/interior/plan.ts';
 
+installImportanceFromWorld(); // THE ENTERABLE RULE from the published files, as in the game
 const load = <T>(name: string): T => JSON.parse(readFileSync(fileURLToPath(new URL(`../public/world/${name}`, import.meta.url)), 'utf8')) as T;
 
 const building = (over: Partial<Building> = {}): Building => ({

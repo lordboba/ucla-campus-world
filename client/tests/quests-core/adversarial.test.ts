@@ -648,12 +648,18 @@ describe('rules checked on synthetic worlds (the real files never exercise them)
     expect(r.reason).toMatch(/finals-delivery/);
   });
 
-  it('only named, whole buildings get a building stamp (no anonymous sheds, no building parts)', async () => {
+  it('only named, whole, ENTERABLE buildings get a building stamp (no anonymous sheds, no building parts, no exterior-only buildings)', async () => {
     const { buildStampBook, stampKey } = await import('../../../shared/quests.ts');
-    const book = buildStampBook({ zones: { ucla: { id: 'ucla', bounds, buildings: [bld('a', 0, 'A'), bld('anon', 40), bld('part', 80, 'Tower', 'part')], busStops: [] } }, classrooms: [] });
+    const { buildingImportance } = await import('../../../shared/importance.ts');
+    const { importanceOfQuestData } = await import('../../../shared/quests/data.ts');
+    // 'a' hosts a classroom (clause a of shared/importance.ts); 'x' is named but nothing makes it important
+    const room = { id: 'A-1', buildingCode: 'A', buildingName: 'A', room: '1', floor: 1, features: [], photos: [], generalAssignment: true, osmBuildingId: 'a' };
+    const book = buildStampBook({ zones: { ucla: { id: 'ucla', bounds, buildings: [bld('a', 0, 'A'), bld('x', 120, 'X'), bld('anon', 40), bld('part', 80, 'Tower', 'part')], busStops: [] } }, classrooms: [room] });
     expect(book.keys.building).toEqual([stampKey('building', 'a')]);
     const real = buildStampBook(data);
-    const named = new Set([...world.ucla.buildings, ...(world.rosebowl?.buildings ?? [])].filter((b) => b.name && (b.kind as string) !== 'part').map((b) => stampKey('building', b.id)));
+    const ctx = importanceOfQuestData(data);
+    const named = new Set([...world.ucla.buildings, ...(world.rosebowl?.buildings ?? [])].filter((b) => b.name && (b.kind as string) !== 'part' && buildingImportance(b, ctx).enterable).map((b) => stampKey('building', b.id)));
     expect(new Set(real.keys.building)).toEqual(named);
+    expect(named.size).toBeGreaterThan(100);
   });
 });

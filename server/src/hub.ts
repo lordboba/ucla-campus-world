@@ -5,7 +5,7 @@ import type { PlayerState, S2C, ZoneId } from '../../shared/types.ts';
 import { ClassRush, type GameOptions } from './game.ts';
 import { QuestServer, fixtureActivityConfigs, type ActivityConfigs, type LobbyOptions } from './quests/index.ts';
 import { SocialService, isC2SSocialType } from './social/index.ts';
-import { MiniBoards, MINI_MAX_FRAME_BYTES, isC2SMiniType, type MiniBoardsOptions } from './minigames/index.ts';
+import { MiniBoards, MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX, isC2SMiniType, type MiniBoardsOptions } from './minigames/index.ts';
 import { RELOCATION, applyVerdict, judgeSpaceChange, type RelocationMemory, type WorldAnchors } from './relocation.ts';
 import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S } from './validation.ts';
 
@@ -207,7 +207,7 @@ export class Hub {
     // by the QuestServer; parseC2S only knows the base protocol. Same size limit as there.
     // Minigame leaderboard frames (mini:submit / mini:top / mini:ghost): a submission carries a ghost, so these
     // alone may be larger than LIMITS.maxMessageBytes (bounded by MINI_MAX_FRAME_BYTES; still flood limited above).
-    if (typeof raw === 'string' && raw.length <= MINI_MAX_FRAME_BYTES && raw.startsWith('{"t":"mini:')) {
+    if (typeof raw === 'string' && raw.length <= MINI_MAX_FRAME_BYTES && raw.startsWith('{"t":"mini:') && (raw.length <= LIMITS.maxMessageBytes || raw.startsWith(MINI_SUBMIT_PREFIX))) {
       let peek: unknown = null;
       try { peek = JSON.parse(raw); } catch { /* falls through to parseC2S, which reports it */ }
       if (peek !== null && typeof peek === 'object' && isC2SMiniType((peek as { t?: unknown }).t)) {
@@ -286,7 +286,10 @@ export class Hub {
           // ... and relocates the player only as a bus ride, through a door, within reach, or as an explicit teleport
           if (this.world) {
             const v = judgeSpaceChange(player, msg, conn.reloc, this.world, now, !!msg.tp, () => conn.teleports.allow(now));
-            if (!v.ok) return; // ignored; a legitimate client's next reports are judged again
+            if (!v.ok) { // ignored; a legitimate client's next reports are judged again
+              if (process.env.RELOCATION_DEBUG) console.log(`[relocation] ${player.name}: ${v.reason} (${player.zone}/${player.interior ?? 'outdoors'} ${player.p[0]},${player.p[2]} -> ${msg.zone}/${msg.interior ?? 'outdoors'} ${msg.p[0]},${msg.p[2]})`);
+              return;
+            }
             applyVerdict(conn.reloc, msg, v);
             if (v.teleport) conn.lastTeleportAt = now;
           }

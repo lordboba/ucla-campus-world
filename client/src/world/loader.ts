@@ -2,6 +2,7 @@
 // world/classrooms.json. When a file is missing (404, or the dev server's HTML
 // fallback) a small generated fixture is used instead so the client still runs.
 
+import { RETURN_STOPS } from '../../../shared/returnPoints.ts';
 import type { ClassroomFile, Zone, ZoneId } from '../../../shared/types.ts';
 
 export interface LoadedZone { zone: Zone; fixture: boolean; }
@@ -61,6 +62,8 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
         zone.areas ??= []; zone.trees ??= []; zone.busStops ??= [];
         for (const b of zone.buildings) b.entrances ??= [];
         applyDisplayNames(zone);
+        // the stadium zones' extra return stops (shared/returnPoints.ts; the server counts them as stops too)
+        for (const s of RETURN_STOPS[id] ?? []) if (!zone.busStops.some((b) => b.id === s.id)) zone.busStops.push({ ...s, pos: [s.pos[0], s.pos[1]], routes: [...s.routes] });
         const sp = SPAWN_OVERRIDES[id];
         if (sp) zone.spawn = [sp.spawn[0], sp.spawn[1]];
         return { zone, fixture: false };

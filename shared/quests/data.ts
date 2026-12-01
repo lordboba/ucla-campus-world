@@ -5,6 +5,7 @@ import type {
   TunnelStamp, XZ, Zone, ZoneId,
 } from '../types.ts';
 import type { QuestPlace } from './types.ts';
+import { importanceContext, type ImportanceCtx } from '../importance.ts';
 
 /** The slice of a Building the quests need (a full `Building` is assignable to this). */
 export interface BuildingSummary {
@@ -36,7 +37,13 @@ export interface QuestData {
   factPlaces?: FactPlace[];
   pois?: Poi[];
   tunnelStamps?: TunnelStamp[];
-  tunnelNodes?: Pick<TunnelNode, 'id' | 'pos' | 'y'>[];
+  tunnelNodes?: (Pick<TunnelNode, 'id' | 'pos' | 'y'> & Partial<Pick<TunnelNode, 'kind' | 'accessKind' | 'buildingId'>>)[];
+  /**
+   * THE ENTERABLE RULE's context (shared/importance.ts). Optional: when absent it is derived from the data above
+   * (`importanceOfQuestData`). The client passes its installed context so the stamp book, the doors and the Almanac
+   * agree even when a registry was extended at run time.
+   */
+  importance?: ImportanceCtx;
   /** Rose Bowl seat sections from the landmark model (see `ringSections` for a stand-in). */
   seatSections?: SeatSection[];
   /** Goal-post geometry of the Rose Bowl model; regulation dimensions are used when absent. */
@@ -63,6 +70,18 @@ export function questDataFromFiles(files: {
   if (files.goalPosts) data.goalPosts = files.goalPosts;
   if (files.landmarks) data.landmarks = files.landmarks;
   return data;
+}
+
+const IMPORTANCE = new WeakMap<QuestData, ImportanceCtx>();
+/** The enterable rule over this data: `data.importance` when given, else derived from the loaded files (cached). */
+export function importanceOfQuestData(data: QuestData): ImportanceCtx {
+  if (data.importance) return data.importance;
+  let ctx = IMPORTANCE.get(data);
+  if (!ctx) {
+    ctx = importanceContext({ zones: data.zones, classrooms: data.classrooms, dorms: data.dorms, tunnelNodes: data.tunnelNodes, factPlaces: data.factPlaces, pois: data.pois });
+    IMPORTANCE.set(data, ctx);
+  }
+  return ctx;
 }
 
 // ---------------- geometry ----------------

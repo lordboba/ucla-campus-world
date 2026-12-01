@@ -10,7 +10,7 @@ import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
 import type { WorldAnchors } from './relocation.ts';
 import { loadWorldAnchors } from './worldAnchors.ts';
-import { MINI_MAX_FRAME_BYTES } from './minigames/index.ts';
+import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
 import { activityConfigsFromQuestData, loadQuestData, type ActivityConfigs } from './quests/index.ts';
 import { serveStatic, urlPathOf } from './static.ts';
 import { LIMITS } from './validation.ts';
@@ -232,6 +232,13 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
       if (isBinary) {
         if (ws.readyState === ws.OPEN) ws.send(JSON.stringify({ t: 'error', message: 'text frames only' }));
         return;
+      }
+      // The transport limit (maxPayload) is sized for the ONE frame kind that may be large, a minigame submission
+      // with its ghost. Every other frame keeps the strict LIMITS.maxMessageBytes: closed with 1009, as before.
+      const size = Array.isArray(data) ? data.reduce((n, b) => n + b.length, 0) : (data as Buffer).byteLength;
+      if (size > LIMITS.maxMessageBytes) {
+        const head = (Array.isArray(data) ? Buffer.concat(data) : Buffer.from(data as Buffer)).subarray(0, MINI_SUBMIT_PREFIX.length).toString('latin1');
+        if (head !== MINI_SUBMIT_PREFIX) { ws.close(1009, 'message too large'); return; }
       }
       hub.message(conn, data.toString());
     });

@@ -63,7 +63,8 @@ export interface Classroom {
   sourceUrl?: string;
   generalAssignment: boolean;
   osmBuildingId?: string; // Building.id in zone 'ucla' (on-campus rooms); always an ENTERABLE building: kind != 'part',
-                         // >= 1 entrance, minHeight <= 1 (client isEnterable) - the server only uses rooms that have one
+                         // >= 1 entrance, minHeight <= 1 (and hosting a classroom makes it important: clause (a) of
+                         // shared/importance.ts, the rule behind the client's isEnterable) - the server only uses rooms that have one
   offCampusId?: string;  // OffCampusSite.id in ClassroomFile.offCampus (rooms outside the zone, e.g. Clark Library)
   door?: ClassroomDoor;  // where the room's door is; present on every placed room
 }

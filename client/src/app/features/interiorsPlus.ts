@@ -12,6 +12,7 @@
 import type { Fact, FactFile, OffCampusSite, XZ, ZoneId } from '../../../../shared/types.ts';
 import type { Waypoint } from '../../core/events.ts';
 import { isEnterable } from '../../data/campus.ts';
+import { importanceOf } from '../../data/importance.ts';
 import { InfoCard, type InfoCardFact } from '../../interior/infoCard.ts';
 import type { AppContext } from '../context.ts';
 
@@ -157,6 +158,59 @@ export function register(ctx: AppContext): void {
     /** Stand in a dorm room; pass `buildingId` for a room of a wing (default: the dorm's primary building). */
     enterDormRoom: (dormId: string, label: string, buildingId?: string): boolean => (ctx.services.get('dorms') as DormsApi | undefined)?.enterRoom(dormId, label, undefined, buildingId) ?? false,
     tunnelNodes: (): unknown[] => (ctx.services.get('tunnels') as TunnelsApi | undefined)?.listNodes() ?? [],
+    /**
+     * THE ENTERABLE RULE (shared/importance.ts) as the running game applies it: every building that has a door and
+     * an interior, with why — [{ id, zone, name, kind, reasons: ['classroom', 'dorm', 'landmark', 'public:library', ...],
+     * doors (entrances), prompts (their "Enter" interactables registered right now; only the current zone has any) }]
+     * for every loaded zone, plus the off-campus sites (zone 'offcampus').
+     */
+    importantBuildings: (): unknown[] => {
+      const out: unknown[] = [];
+      for (const zid of game.loadedZones()) {
+        for (const b of game.zoneData(zid)?.buildings ?? []) {
+          const imp = importanceOf(b);
+          if (!imp.enterable) continue;
+          out.push({ id: b.id, zone: zid, name: b.name ?? null, kind: b.kind, reasons: imp.reasons, doors: b.entrances.length,
+            prompts: b.entrances.filter((_, i) => !!game.interactions.get(`entrance:${b.id}:${i}`)).length });
+        }
+      }
+      for (const st of sites) out.push({ id: st.building.id, zone: 'offcampus', name: st.name, kind: st.building.kind, reasons: importanceOf(st.building).reasons, doors: st.building.entrances.length, prompts: 0 });
+      return out;
+    },
+    /**
+     * The rest: solid buildings without a door or interior. { count, byZone, named: [{ id, zone, name, kind }],
+     * doorPrompts: entrance interactables that exist for one of them right now (must be 0),
+     * unregisteredLandmarkBuildings: buildings of the landmark registry that the rule does not know (must be empty) }.
+     */
+    exteriorOnlyBuildings: (): unknown => {
+      const named: unknown[] = [], byZone: Record<string, number> = {};
+      let count = 0, doorPrompts = 0;
+      const enterable = new Set<string>();
+      for (const zid of game.loadedZones()) {
+        for (const b of game.zoneData(zid)?.buildings ?? []) {
+          if (isEnterable(b)) { enterable.add(b.id); continue; }
+          if (b.kind === 'part') continue;
+          count++; byZone[zid] = (byZone[zid] ?? 0) + 1;
+          if (b.name) named.push({ id: b.id, zone: zid, name: b.name, kind: b.kind });
+          for (let i = 0; i < b.entrances.length; i++) if (game.interactions.get(`entrance:${b.id}:${i}`)) doorPrompts++;
+        }
+      }
+      const unregisteredLandmarkBuildings = landmarkList(ctx).filter((l) => l.buildingId && game.loadedZones().includes(l.zone) && !enterable.has(l.buildingId) && !campus.offCampus.has(l.buildingId)).map((l) => `${l.id}:${l.buildingId}`);
+      return { count, byZone, named, doorPrompts, unregisteredLandmarkBuildings };
+    },
+    /** Door markers of the current exterior: { doors, meshes, triangles, entrancePrompts, interactables }. */
+    doorStats: (): Record<string, number> => {
+      const ext = game.exterior();
+      let meshes = 0, triangles = 0;
+      ext?.scene.getObjectByName('doors')?.traverse((o) => {
+        const g = (o as { geometry?: { index: { count: number } | null; attributes: { position?: { count: number } } } }).geometry;
+        if (!g) return;
+        meshes++; triangles += (g.index ? g.index.count : g.attributes.position?.count ?? 0) / 3;
+      });
+      let entrancePrompts = 0;
+      for (const it of game.interactions.all()) if (it.kind === 'entrance') entrancePrompts++;
+      return { doors: ext?.doors.length ?? 0, meshes, triangles, entrancePrompts, interactables: game.interactions.count };
+    },
     /** GPU resource counters (leak checks): renderer.info.memory + programs + registered scenes / interactables. */
     memory: (): Record<string, number> => {
       const info = game.renderer.info;

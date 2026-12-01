@@ -47,7 +47,7 @@ export interface EntranceData {
 export interface BusStopData { zone: Zone['id']; stop: BusStop; }
 
 export interface ExteriorOptions {
-  /** Which buildings get a highlighted door and an "Enter" prompt. Default: named or registrar-coded buildings. */
+  /** Which buildings get a door (marker + "Enter" prompt); the others have none. Default: named or registrar-coded buildings. The game passes THE rule (data/campus.ts isEnterable). */
   isEnterable?: (b: Building) => boolean;
   /** Ground heights (world/zoneTerrain.ts: the zone's lidar terrain file, or our USGS heightfield converted); default flat. */
   terrain?: Terrain;
@@ -87,8 +87,13 @@ export class ExteriorScene implements GameScene {
   private quality: WorldQuality;
   private ground: THREE.Group;
   private doorMesh: THREE.Group;
+  private collectDoors: () => DoorInfo[];
+  /** Between enter() and exit(): the interactables are registered. */
+  private live = false;
   /** Buildings a landmark model stands in for (world/landmarks.ts). */
   private modelled: Set<string>;
+  /** Buildings whose landmark model is shown on every setting (Landmark.structural). */
+  private structural: Set<string>;
   /** Buildings a feature module draws itself (ZoneWorld.replacedBuildings). */
   private replaced = new Set<string>();
   private treeGroup: THREE.Group | null = null;
@@ -135,10 +140,12 @@ export class ExteriorScene implements GameScene {
     const baseOf = (b: Building): number => terrain.baseOf(b.id, b.centroid);
 
     // solids stand on their building's ground; ground-floor ones reach well below it (hillsides)
-    addTerrainBuildingSolids(this.collider, zone, terrain);
     this.landmarks = landmarksFor(zone.id, zone.buildings.map((b) => b.id));
+    // (a stadium model is walked in: its footprint is no prism — the manifest's solids and ramps are the stadium)
+    this.structural = new Set(this.landmarks.filter((l) => l.structural).map((l) => l.buildingId));
+    addTerrainBuildingSolids(this.collider, zone, terrain, this.structural);
     this.modelled = new Set(this.landmarks.map((l) => l.buildingId));
-    const modelled = quality.landmarkModels ? this.modelled : new Set<string>();
+    const modelled = quality.landmarkModels ? this.modelled : this.structural;
     for (const lm of this.landmarks) {
       const b = byId.get(lm.buildingId);
       const g = b ? baseOf(b) : terrain.baseOf(lm.buildingId, lm.center);
@@ -162,12 +169,14 @@ export class ExteriorScene implements GameScene {
     // Door markers stand on their building's floor (its base) — except on slopes, where the base (the ground
     // level round the footprint) can be metres above or below the ground at that particular door: there the
     // marker goes to GRADE, where the player actually walks up to it (on the foundation wall / at the bank).
-    this.doors = collectDoors(zone, isEnterable, (b, f) => {
+    // Only ENTERABLE buildings have a door at all (the rule: shared/importance.ts through opts.isEnterable).
+    this.collectDoors = () => collectDoors(zone, isEnterable, (b, f) => {
       // grade is sampled exactly where the player stands to use the door (the entrance interactable's point,
       // ENTRANCE_STANDOFF out from the wall), so marker and player can never be more than the tolerance apart
       const base = baseOf(b), grade = terrain.heightAt(f.x + f.nx * ENTRANCE_STANDOFF, f.z + f.nz * ENTRANCE_STANDOFF);
       return Math.abs(grade - base) > DOOR_GRADE_TOLERANCE ? grade : base;
     });
+    this.doors = this.collectDoors();
     // landmark models have their own doors; their entrances stay interactable
     this.doorMesh = this.buildDoorMeshes(modelled);
     this.scene.add(this.doorMesh);
@@ -212,7 +221,7 @@ export class ExteriorScene implements GameScene {
   private startDeferredLoads(): void {
     this.deferredStarted = true;
     const q = this.quality;
-    if (q.landmarkModels) for (const lm of this.landmarks) this.loadLandmark(lm);
+    for (const lm of this.landmarks) if (q.landmarkModels || lm.structural) this.loadLandmark(lm);
     // lidar trees / lawn grass exist only for zones with the exterior layer's own terrain file (not for our converted USGS zones)
     if (this.terrain.flat || !this.terrain.meta?.file) return;
     if (!this.greenery && !this.greeneryLoading) {
@@ -258,8 +267,7 @@ export class ExteriorScene implements GameScene {
     if (q.landmarkModels !== prev.landmarkModels) {
       if (q.landmarkModels) { if (this.deferredStarted) for (const lm of this.landmarks) this.loadLandmark(lm); }
       else {
-        for (const g of this.landmarkModels.values()) { this.scene.remove(g); disposeModel(g); }
-        this.landmarkModels.clear();
+        for (const [lm, g] of [...this.landmarkModels]) { if (lm.structural) continue; this.scene.remove(g); disposeModel(g); this.landmarkModels.delete(lm); }
         for (const e of this.lods) { for (const g of [e.far, e.near]) if (g) { this.scene.remove(g); disposeModel(g); } }
         this.lods = [];
       }
@@ -285,11 +293,11 @@ export class ExteriorScene implements GameScene {
   /** Ids currently not drawn as generic extrusions (landmark models + replaced buildings). */
   hiddenBuildings(): Set<string> {
     const skip = new Set(this.replaced);
-    if (this.quality.landmarkModels) for (const id of this.modelled) skip.add(id);
+    for (const id of this.quality.landmarkModels ? this.modelled : this.structural) skip.add(id);
     return skip;
   }
 
-  /** Door markers, one mesh per 256 m chunk (frustum culled; the zone has ~1500 doors = 50k triangles). */
+  /** Door markers, one mesh per 256 m chunk (frustum culled; only enterable buildings have one: ~250 doors in zone ucla). */
   private buildDoorMeshes(skip: ReadonlySet<string>): THREE.Group {
     const group = new THREE.Group();
     group.name = 'doors';
@@ -330,6 +338,24 @@ export class ExteriorScene implements GameScene {
     }
     if (moved) this.rebuildDoorMeshes(this.hiddenBuildings());
     return moved;
+  }
+
+  /**
+   * The enterable rule's data changed (data/importance.ts: installed after the first zone is built, or a registry
+   * was extended): collect the doors again — marker meshes, `doors`, stats and, when this scene is live, the
+   * "Enter" interactables. Returns the number of doors.
+   */
+  refreshDoors(): number {
+    const next = this.collectDoors();
+    this.doors.length = 0;
+    this.doors.push(...next);
+    this.stats.doors = this.doors.length;
+    if (!this.regroundDoors()) this.rebuildDoorMeshes(this.hiddenBuildings());
+    if (this.live) {
+      for (const it of [...this.interactions.all()]) if (it.owner === this.id && it.kind === 'entrance') this.interactions.remove(it.id);
+      this.addEntrances();
+    }
+    return this.doors.length;
   }
 
   private rebuildDoorMeshes(skip: ReadonlySet<string>): void {
@@ -389,7 +415,7 @@ export class ExteriorScene implements GameScene {
     }
     if (this.landmarkModels.has(lm)) return;
     loadLandmarkModel(lm, this.quality.anisotropy).then((group) => {
-      if (this.disposed || !this.quality.landmarkModels || this.landmarkModels.has(lm)) { disposeModel(group); return; }
+      if (this.disposed || !(this.quality.landmarkModels || lm.structural) || this.landmarkModels.has(lm)) { disposeModel(group); return; }
       this.landmarkModels.set(lm, group);
       this.scene.add(this.placeModel(lm, group));
     }).catch((err) => this.landmarkFailed(lm, err));
@@ -453,6 +479,18 @@ export class ExteriorScene implements GameScene {
   }
 
   enter(): void {
+    this.live = true;
+    this.addEntrances();
+    for (const stop of this.zone.busStops) {
+      const data: BusStopData = { zone: this.zone.id, stop };
+      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop — ${stop.name}`, data });
+    }
+    this.offWaypoint = this.bus.on('waypoint:changed', ({ waypoint }) => this.showWaypoint(waypoint));
+    this.showWaypoint(this.state.waypoint);
+  }
+
+  /** One "Enter" interactable per door (only enterable buildings have doors). */
+  private addEntrances(): void {
     for (const d of this.doors) {
       if (!d.enterable) continue;
       const data: EntranceData = { zone: this.zone.id, building: d.building, entranceIndex: d.entranceIndex, door: d.frame };
@@ -462,15 +500,10 @@ export class ExteriorScene implements GameScene {
         prompt: `Enter ${d.building.name ?? d.building.code ?? 'building'}`, data,
       });
     }
-    for (const stop of this.zone.busStops) {
-      const data: BusStopData = { zone: this.zone.id, stop };
-      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop — ${stop.name}`, data });
-    }
-    this.offWaypoint = this.bus.on('waypoint:changed', ({ waypoint }) => this.showWaypoint(waypoint));
-    this.showWaypoint(this.state.waypoint);
   }
 
   exit(): void {
+    this.live = false;
     this.interactions.removeByOwner(this.id);
     this.offWaypoint?.(); this.offWaypoint = null;
     this.state.nearBuilding = null;

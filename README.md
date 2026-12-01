@@ -1,15 +1,41 @@
 # UCLA Campus World
 
-A browser multiplayer 3D game that maps the whole UCLA campus: every building from OpenStreetMap can be
-entered, every classroom published by the UCLA Registrar is a walk-in room, and the Rose Bowl in Pasadena
+A browser multiplayer 3D game that maps the whole UCLA campus: every building from OpenStreetMap stands
+there, the important ones can be entered, every classroom published by the UCLA Registrar is a walk-in room, and the Rose Bowl in Pasadena
 is one bus ride away (board at any campus bus stop).
 
-* **1,454** building outlines in the UCLA zone (1,437 enterable: each has a door that can be walked up to), 642 roads, 2,291 paths, 63 bus stops
+* **1,454** building outlines in the UCLA zone, **157 of them enterable** (242 doors that can be walked up to); the
+  other 1,297 — houses, apartments, shops, sheds, parking structures — are solid, exterior-only buildings without a
+  door prompt (see "Which buildings can be entered" below); 642 roads, 2,291 paths, 63 bus stops
 * **1,096** classrooms in 90 registrar building codes, every one placed in a building with a floor and a door
   (1,095 on campus, 1 at the off-campus Clark Library); 190 with a real photo and equipment list, 726 with a
   published capacity
 * a second zone, **Rose Bowl**, with the stadium modelled as a walkable bowl (tiers, field, tunnels, scoreboard)
 * multiplayer over WebSocket: avatars, chat, and the optional **Class Rush** race to a random classroom
+
+### Which buildings can be entered
+
+Places that are not important do not get a door to a generic space. One pure function decides —
+`buildingImportance(building, ctx)` in `shared/importance.ts` — and the doors, the "Enter" prompts, the interiors,
+the map directory, the stamp books, the data checks and the server all use it. A building is enterable when it has a
+usable door in the data and at least one reason:
+
+| | Reason | Zone UCLA |
+|---|---|---|
+| a | hosts a registrar classroom | 87 |
+| b | is a housing building of `dorms.json` | 55 |
+| c | has a signature interior (Powell, Royce, Kerckhoff), is a landmark model (also Pauley, Drake, the two Westwood theaters) or holds a landmark room (Boelter 3420) | 8 |
+| d | a tunnel basement door comes up inside it (55), it is a minigame venue (Pauley) or holds an indoor fact exhibit (3) | 56 |
+| e | is a named building on the UCLA campus of a public kind: library 10, student union / commons 9, museum / gallery 4, theatre / auditorium 3, gym / arena 4, dining 21, store 5, conference centre / guest house 4, medical centre 13 | 54 |
+
+(a building can have several reasons; 157 buildings in total, plus the Clark Library site.) The public kinds of (e)
+come from the building's OSM kind, the POIs mapped inside it (`pois.json` `buildingId`) and its name — the table is
+`PUBLIC_KINDS` in `shared/importance.ts`; "on campus" = inside the campus outline (OSM relation 7493269) or
+registrar-coded. In the Rose Bowl and Jackie Robinson Stadium zones only the stadium is enterable. Named
+exterior-only buildings (125 on the UCLA map: Westwood shops and hotels, fraternity and sorority houses, private
+apartments, parking structures, plant buildings, open-air stadiums) stay in the map directory with an "Exterior"
+badge: picking one sets a plain waypoint to it. `window.__game.sweep.importantBuildings()` /
+`exteriorOnlyBuildings()` list both sets with their reasons.
 
 > **Interiors are procedural approximations, not real floor plans.** Real floor plans are not public. Lobbies,
 > corridors, stairs and the position of every door are generated deterministically from the building id, the
@@ -213,12 +239,13 @@ are drawn.
   the registrar room list; rooms on A/B/C levels give the building `basementLevels`. Interiors always add the
   floors their classrooms need; buildings without classrooms get at most 8 storeys. 13 tagged heights below 2 m
   (LA County import artefacts such as "Parking E" 0.4 m) are replaced by the default for the building kind.
-* 17 outlines are drawn but cannot be entered: 14 `building:part` volumes (3 of them named) and 3 outlines
+* 17 outlines have no usable door at all: 14 `building:part` volumes (3 of them named) and 3 outlines
   that lie completely inside another building (a grandstand, a tent and one tower) so no wall has a walkable
   doorstep; these 3 have an empty `entrances` list.
 * Only 160 doors are real OSM entrance nodes (20 more were dropped because they open into a neighbouring
   outline); the other 1,365 are placed by the pipeline on the wall whose doorstep is walkable and nearest to a
-  footpath.
+  footpath. The game only shows the 242 doors of the 157 enterable buildings (`shared/importance.ts`); the
+  entrances of the others stay in the data unused.
 * The Rose Bowl zone has no real bus stop next to the stadium in OSM; the game adds a clearly labelled
   synthetic shuttle stop. The UCLA to Rose Bowl bus is a game device, not a real route. The stadium is a
   parametric model fitted to the OSM outline, not a survey.

@@ -5,6 +5,7 @@ import type { Building, BusStop, Classroom, GameState, Zone } from '../../shared
 import { EventBus, type GameEvents, type Waypoint } from '../src/core/events.ts';
 import { createState } from '../src/core/state.ts';
 import { Campus, searchDirectory } from '../src/data/campus.ts';
+import { installImportance } from '../src/data/importance.ts';
 import { Guidance } from '../src/game/guidance.ts';
 import type { GameplayHost } from '../src/game/host.ts';
 import { LOCAL_PLAYER_ID, LocalRush, formatCountdown, nextPhase, scoreRows } from '../src/game/rush.ts';
@@ -26,6 +27,9 @@ const zone = (): Zone => ({
   roads: [], paths: [], areas: [], trees: [], busStops: stops, attribution: '',
 });
 const rooms = (): Classroom[] => [room('BOELTER', 'Boelter Hall', '3400', 3, 'way/1', { capacity: 174, type: 'Classroom' }), room('ROYCE', 'Royce Hall', '190', 1, 'way/2')];
+
+// THE ENTERABLE RULE: Boelter and Royce host classrooms (clause a); the unnamed way/3 is exterior only
+installImportance({ classrooms: rooms() });
 
 describe('waypoints', () => {
   const b = bld('way/1', 'Boelter Hall', 200, 200);
@@ -324,10 +328,10 @@ describe('directory', () => {
   it('lists every enterable building and every classroom, searchable by name, code and room', () => {
     const campus = new Campus(zone(), { generatedAt: '', sources: [], classrooms: rooms() });
     const dir = campus.directory();
-    expect(directoryCounts(dir)).toEqual({ buildings: 3, namedBuildings: 2, classrooms: 2, places: 0 });
+    expect(directoryCounts(dir)).toEqual({ buildings: 2, namedBuildings: 2, classrooms: 2, places: 0 }); // the unnamed exterior-only way/3 is not listed
     expect(searchDirectory(dir, 'boelter').map((e) => e.id)).toEqual(['way/1', 'BOELTER-3400']);
     expect(searchDirectory(dir, '3400', 'classroom').map((e) => e.id)).toEqual(['BOELTER-3400']);
     expect(searchDirectory(dir, 'royce 190').map((e) => e.kind)).toEqual(['classroom']);
-    expect(searchDirectory(dir, '', 'building').length).toBe(3);
+    expect(searchDirectory(dir, '', 'building').length).toBe(2);
   });
 });

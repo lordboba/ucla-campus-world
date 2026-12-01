@@ -119,3 +119,45 @@ export function indoorStamps(defs: Iterable<StampDef>, zones: ReadonlyArray<Reac
   }
   return out;
 }
+
+export interface StreetSideStamp { def: StampDef; /** where it is awarded from outside (zone coordinates) */ pos: XZ; buildingId: string; }
+
+/**
+ * Proximity stamps whose published position lies inside the solid of a building the player can NOT enter (the
+ * enterable rule: an exterior-only shop, restaurant, stadium outline ...) get a second award point on the street:
+ * 2 m outside that building's nearest door (the nearest wall when it has none). The caller awards the stamp when
+ * the player comes within STREET_SIDE_RADIUS of it. Defs deeper than `minDepth` only: the others are within the
+ * ordinary proximity radius of the pavement anyway.
+ */
+export function streetSideStamps(defs: Iterable<StampDef>, zones: ReadonlyArray<ReachZone>, enterable: (b: ReachBuilding) => boolean, minDepth = 2): StreetSideStamp[] {
+  const out: StreetSideStamp[] = [];
+  for (const def of defs) {
+    if (!def.pos || !def.zone) continue;
+    const [x, z] = def.pos;
+    const hit = containingBuilding(zones.find((zn) => zn.id === def.zone), x, z);
+    if (!hit || hit.depth < minDepth || enterable(hit.building)) continue;
+    const b = hit.building;
+    let pos: XZ;
+    if (b.entrances?.length) {
+      let door = b.entrances[0], best = Infinity;
+      for (const e of b.entrances) { const d = Math.hypot(e[0] - x, e[1] - z); if (d < best) { best = d; door = e; } }
+      pos = outsideDoor(b, door);
+    } else {
+      // nearest point of the outline, pushed 2 m further out along the way from the published position
+      let px = x, pz = z, best = Infinity;
+      for (let i = 0; i < b.footprint.length; i++) {
+        const a = b.footprint[i], c = b.footprint[(i + 1) % b.footprint.length];
+        const dx = c[0] - a[0], dz = c[1] - a[1];
+        const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+        const qx = a[0] + t * dx, qz = a[1] + t * dz, d = Math.hypot(qx - x, qz - z);
+        if (d < best) { best = d; px = qx; pz = qz; }
+      }
+      const len = best || 1;
+      pos = [Math.round((px + ((px - x) / len) * 2) * 10) / 10, Math.round((pz + ((pz - z) / len) * 2) * 10) / 10];
+    }
+    out.push({ def, pos, buildingId: b.id });
+  }
+  return out;
+}
+/** Reach (m) of a street-side award point. */
+export const STREET_SIDE_RADIUS = 6;

@@ -10,6 +10,7 @@ import type { AppContext, ZoneWorld } from './context.ts';
 import { register as registerFacts } from './features/facts.ts';
 import { register as ambient } from './features/ambient.ts';
 import { register as audio } from './features/audio.ts';
+import { register as benchmark } from './features/benchmark.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as intro } from './features/intro.ts';
@@ -21,6 +22,7 @@ import { register as siteLandmarks } from './features/siteLandmarks.ts';
 import { register as perf } from './features/perf.ts';
 import { register as pois } from './features/pois.ts';
 import { register as softBounds } from './features/softBounds.ts';
+import { register as stadiumReturn } from './features/stadiumReturn.ts';
 import { register as quests } from './features/quests.ts';
 import { register as sky } from './features/sky.ts';
 import { register as social } from './features/social.ts';
@@ -41,6 +43,7 @@ const FEATURES: Feature[] = [
   { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
   { name: 'pois', register: pois },               // street furniture, stairs / bridges / walls, name signs, Places directory
   { name: 'softBounds', register: softBounds },
+  { name: 'stadiumReturn', register: stadiumReturn }, // Rose Bowl / Jackie Robinson Stadium: return beacons, "Back to campus" in the menu and on the map
   // movement on the finished world (keep AFTER the world features above; quests look the service up when they register)
   { name: 'traversal', register: traversal },   // grapple-and-swing outdoors, game feel + its bus events, services 'traversal'   // gentle push back at Zone.softBounds (UCLA: south of the Fox theater)
   { name: 'mount', register: mount },           // ride the mini Bruin Bear (C): wraps the traversal mover, bear stops, remote bears (client/src/mount)
@@ -61,6 +64,8 @@ const FEATURES: Feature[] = [
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
+  // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()
+  { name: 'benchmark', register: benchmark },
 ];
 
 export function createContext(game: Game, campus: Campus, interiors: InteriorSystem, gameplay: Gameplay): AppContext {

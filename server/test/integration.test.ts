@@ -237,6 +237,17 @@ test('oversized frames (> 4 KB) close the socket with 1009; server keeps running
   assert.equal(await closed, 1009);
   await new Promise((r) => setTimeout(r, 30));
   assert.deepEqual(JSON.parse((await get('/healthz')).body.toString()), { ok: true, players: 0 });
+  // the one exception: a minigame submission carries a ghost and may be larger; it is answered, not closed.
+  // Any other mini:* frame of that size is closed like everything else.
+  const m = await new Client().open();
+  m.send({ t: 'join', name: 'Ghost', color: '' });
+  await m.next('welcome');
+  m.send({ t: 'mini:submit', boardId: 'tunnel-dash:dash-normal-1', score: 60_000, ghost: 'A'.repeat(6000) });
+  const reply = await m.next('mini:submitted' as never) as unknown as { accepted: boolean };
+  assert.equal(reply.accepted, false);
+  const closedTop = m.closed();
+  m.ws.send(JSON.stringify({ t: 'mini:top', boardId: 'free-throw', pad: 'x'.repeat(6000) }));
+  assert.equal(await closedTop, 1009);
 });
 
 test('heartbeat drops sockets that stop answering pings', async () => {
