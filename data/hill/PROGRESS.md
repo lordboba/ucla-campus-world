@@ -4,10 +4,11 @@ Branch: feature/hill-life (from feature/dorms-facts-quests 4ad6fa8). No PR. Diff
 client/src/dorms/, client/src/dining/ (new), tools dorm pipeline, world/dorms.json + dining.json, tests.
 
 ## Status
-- [ ] Part 1 research dossier (data/hill/refs/*.json) — subagents: dining, housing/reslife
-- [ ] Baseline perf (client/e2e/hill-perf.cjs -> data/hill/perf-*.json)
-- [ ] Dorm realism
-- [ ] Dining module + provider (unshifted InteriorProvider; dorm 'dining' room -> venue foyer portal)
+- [x] Part 1 research dossier (data/hill/refs/*.json) — dining (11 venues), housing (hall-types, 24 buildings, reslife)
+- [x] Baseline perf (client/e2e/hill-perf.cjs, scripts/dorm-gen-bench.ts -> data/hill/perf-baseline.*)
+- [ ] Dorm realism (subagent in progress: client/src/dorms + tests/dorms)
+- [x] Dining module + provider + dorm foyer hook + tests + check:interiors gate (tools/src/dining*.ts -> world/dining.json)
+- [ ] Dining realism pass per venue (ceiling heights, palettes), exterior venue signs
 - [ ] Optimisation
 - [ ] Tests / check:interiors extension
 - [ ] Playwright walkthrough + screenshots + review
