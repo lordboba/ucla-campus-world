@@ -35,6 +35,7 @@ import { buildBruinTheater, buildFoxTheater, findBruinBuilding, findFoxBuilding,
 import { createRPMaterials, createRoyceHall, type RPMaterials } from '../../landmarks/royce.ts';
 import { glbFor } from '../../landmarks/supersede.ts';
 import { LANDMARKS, type Landmark } from '../../world/landmarks.ts';
+import { statueStandIn } from '../../world/venues.ts';
 import { FIELD_LEN, ROWS, SEAT_END, SEGMENTS, StadiumModel, rowHeight, rowT, type RoseBowlHandle } from '../../rosebowl/index.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 import { landmarkList, type LandmarkEntry } from './interiorsPlus.ts';
@@ -202,8 +203,10 @@ export async function register(ctx: AppContext): Promise<void> {
         // the sculpture garden's own model covers only the garden: our placeholders inside it give way, the other
         // campus artworks stay ours
         const g = activeGlb('sculptures', zone), site = g ? siteFor(g) : undefined;
-        if (!site?.covers) return { model: sculpturesFactory(input), baseY: 0 };
-        const inside = zonePois.filter((p) => isSculpturePoi(p) && siteCoversPiece(site, p.pos[0], p.pos[1], p.name)).map((p) => p.id);
+        // (a statue POI on the grounds of a building model that brings the statue itself — John Wooden at Pauley Pavilion — gets no stand-in: world/venues.ts)
+        const shown = LANDMARKS.filter((l) => game.perf.settings.landmarkModels || l.structural);
+        const inside = zonePois.filter((p) => isSculpturePoi(p) && ((!!site?.covers && siteCoversPiece(site, p.pos[0], p.pos[1], p.name)) || !!statueStandIn(world.zone, p.pos[0], p.pos[1], shown))).map((p) => p.id);
+        if (!inside.length) return { model: sculpturesFactory(input), baseY: 0 };
         return { model: createSculptureGarden(input, { exclude: [...SCULPTURE_DEFAULT_EXCLUDE, ...inside] }), baseY: 0, partial: true };
       });
 
