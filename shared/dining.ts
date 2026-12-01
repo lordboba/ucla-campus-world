@@ -79,7 +79,7 @@ export interface DiningVenue {
   /** How you get in / pay (one or two sentences). */
   swipe: string;
   /** What it looks like (palette hints for the procedural interior). */
-  look: { floor: string; wall: string; accent: string; ceiling: 'acoustic' | 'open' | 'wood'; windows: 'band' | 'tall' | 'few' };
+  look: { floor: string; wall: string; accent: string; ceiling: 'acoustic' | 'open' | 'wood'; windows: 'band' | 'tall' | 'few'; /** chair / stool finish */ chair?: string };
   claims: DiningClaim[];
   /** Things looked for and not found. */
   notFound: string[];

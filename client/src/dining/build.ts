@@ -142,6 +142,7 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   const shell = new Geo(), ceil = new Geo(), decal = new Geo(true), glass = new Geo(), shut = new Geo();
   const floorCol = hex(venue.look.floor, 0x9a8a74), wallCol = hex(venue.look.wall, 0xefe6d6), accent = hex(venue.look.accent, 0x2774ae);
   const accentCss = `#${accent.toString(16).padStart(6, '0')}`;
+  const chairCol = hex(venue.look.chair ?? '', accent);
   const cell = quality === 'phone' ? 4 : 1.5;
 
   // ---- floors -------------------------------------------------------------------------------------
@@ -356,7 +357,8 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   }
   const tintOf = (it: DiningItem): number => {
     switch (it.kind) {
-      case 'booth': case 'chair': case 'stool': case 'lounge-sofa': case 'armchair': return UPHOLSTERY[(it.variant + (it.kind === 'chair' ? 0 : 3)) % 3 + (layout.seed % 5)];
+      case 'chair': case 'stool': { col.set(chairCol).multiplyScalar(0.9 + (it.variant % 5) * 0.04); return col.getHex(); }
+      case 'booth': case 'lounge-sofa': case 'armchair': return UPHOLSTERY[(layout.seed + (it.kind === 'booth' ? 0 : 2)) % UPHOLSTERY.length];
       case 'umbrella': return UMBRELLA[(layout.seed + Math.floor(it.variant / 7)) % UMBRELLA.length];
       case 'pizza-oven': return 0x9c4b34;
       case 'tray-stack': case 'dish-return': return 0x8b6b4a;

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-12-01T05:19:12.844Z",
+ "generatedAt": "2026-12-01T05:25:38.788Z",
  "sources": [
   "https://commons.wikimedia.org/wiki/File:UCLA_Carnesale_Commons.jpg",
   "https://dining.ucla.edu/",
@@ -224,7 +224,8 @@
     "wall": "#efe7d8",
     "accent": "#a5522f",
     "ceiling": "wood",
-    "windows": "tall"
+    "windows": "tall",
+    "chair": "#b8895a"
    },
    "claims": [
     {
@@ -465,7 +466,8 @@
     "wall": "#f2ede2",
     "accent": "#5f8a3a",
     "ceiling": "open",
-    "windows": "tall"
+    "windows": "tall",
+    "chair": "#c9a77a"
    },
    "claims": [
     {
@@ -653,7 +655,8 @@
     "wall": "#f1ead9",
     "accent": "#1f3b6b",
     "ceiling": "acoustic",
-    "windows": "band"
+    "windows": "band",
+    "chair": "#d2b48a"
    },
    "claims": [
     {
@@ -839,7 +842,8 @@
     "wall": "#ece4d6",
     "accent": "#b03a2e",
     "ceiling": "open",
-    "windows": "tall"
+    "windows": "tall",
+    "chair": "#5b3b28"
    },
    "claims": [
     {
@@ -1013,7 +1017,8 @@
     "wall": "#efe6d6",
     "accent": "#2774ae",
     "ceiling": "acoustic",
-    "windows": "band"
+    "windows": "band",
+    "chair": "#2f4858"
    },
    "claims": [
     {
@@ -1165,7 +1170,8 @@
     "wall": "#f0e3cf",
     "accent": "#c0392b",
     "ceiling": "acoustic",
-    "windows": "band"
+    "windows": "band",
+    "chair": "#8a3b2e"
    },
    "claims": [
     {
@@ -1347,7 +1353,8 @@
     "wall": "#4a4d52",
     "accent": "#c9a227",
     "ceiling": "wood",
-    "windows": "band"
+    "windows": "band",
+    "chair": "#6b5a48"
    },
    "claims": [
     {
@@ -1499,7 +1506,8 @@
     "wall": "#ede7dc",
     "accent": "#3f6f5a",
     "ceiling": "wood",
-    "windows": "tall"
+    "windows": "tall",
+    "chair": "#c9a77a"
    },
    "claims": [
     {
@@ -1647,7 +1655,8 @@
     "wall": "#efe2c8",
     "accent": "#6b4a30",
     "ceiling": "wood",
-    "windows": "band"
+    "windows": "band",
+    "chair": "#2b2b2b"
    },
    "claims": [
     {
@@ -1730,7 +1739,8 @@
     "wall": "#efe6d6",
     "accent": "#8a5a33",
     "ceiling": "acoustic",
-    "windows": "few"
+    "windows": "few",
+    "chair": "#6b5a48"
    },
    "claims": [
     {

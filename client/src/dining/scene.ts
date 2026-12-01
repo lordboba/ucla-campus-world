@@ -34,6 +34,8 @@ export interface DiningSceneDeps {
   exitLabel?: string;
   /** Play an emote on the local avatar (cosmetic reward for a finished plate). */
   emote?(id: 'thumbs-up' | 'cheer'): void;
+  /** The meal period changed (opened / closed): refresh HUD labels. */
+  onStatus?(scene: DiningScene): void;
 }
 
 class StableCollider implements Collider {
@@ -112,7 +114,7 @@ export class DiningScene implements GameScene {
     this.build.setOpen(s.open);
     this.build.setDaylight(this.daylight(now));
     this.scene.background = (this.scene.background as THREE.Color).setRGB(0.62, 0.75, 0.85).multiplyScalar(0.2 + 0.8 * this.daylight(now));
-    if (changed) { this.build.setStatusText(this.statusLines(now)); this.register(); }
+    if (changed) { this.build.setStatusText(this.statusLines(now)); this.register(); this.deps.onStatus?.(this); }
   }
   groundAt(): number { return 0; }
 

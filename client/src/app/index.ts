@@ -12,6 +12,7 @@ import { register as ambient } from './features/ambient.ts';
 import { register as audio } from './features/audio.ts';
 import { register as boelter3420 } from './features/boelter3420.ts';
 import { register as dorms } from './features/dorms.ts';
+import { register as dining } from './features/dining.ts';
 import { register as intro } from './features/intro.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
@@ -46,6 +47,7 @@ const FEATURES: Feature[] = [
   // interiors (keep this order: interiorsPlus provides the info card / off-campus sites, dorms before tunnels)
   { name: 'interiorsPlus', register: interiorsPlus }, // off-campus Clark Library, info card, sweep helpers
   { name: 'dorms', register: dorms },                 // dorm interiors for every building of dorms.json
+  { name: 'dining', register: dining },               // Hill dining venues (world/dining.json; lazy chunk client/src/dining)
   { name: 'tunnels', register: tunnels },             // underground level (imagined layout) + its entrances
   { name: 'boelter3420', register: boelter3420 },     // landmark room on Boelter Hall floor 3
   // gameplay: opt-in quests (keep AFTER facts / dorms / tunnels / landmark rooms; other services are looked up lazily)

@@ -33,7 +33,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     size: { w: 40, d: 30 },
     seating: { seats: 520, booths: false, communal: true, highTops: true, lounge: false },
     // dossier appearance: double-height glazed hall, rust-clad columns, light-wood slat lattice, blue carpet islands
-    look: { floor: '#3f5a86', wall: '#efe7d8', accent: '#a5522f', ceiling: 'wood', windows: 'tall' },
+    look: { floor: '#3f5a86', wall: '#efe7d8', accent: '#a5522f', ceiling: 'wood', windows: 'tall' , chair: '#b8895a' },
     stations: {
       'Theme of the Day': 'hot-line', 'The Front Burner': 'hot-line', 'The Kitchen': 'hot-line', 'The Pizzeria': 'pizza', 'The Grill': 'grill',
       'Harvest Kitchen': 'hot-line', 'Seasonal Sides': 'hot-line', 'Field Greens Bar': 'salad', 'Market Salads & Fruit': 'salad', 'The Sweet Stop': 'dessert', 'Bakery': 'bakery',
@@ -48,7 +48,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     size: { w: 42, d: 30 },
     seating: { seats: 750, seatsSource: 'https://en.wikipedia.org/wiki/UCLA_student_housing', booths: true, communal: true, highTops: true, lounge: false },
     // dossier: "large floor-to-ceiling windows with views of campus"; glass box on a brick podium
-    look: { floor: '#b99c76', wall: '#f2ede2', accent: '#5f8a3a', ceiling: 'open', windows: 'tall' },
+    look: { floor: '#b99c76', wall: '#f2ede2', accent: '#5f8a3a', ceiling: 'open', windows: 'tall' , chair: '#c9a77a' },
     stations: {
       'Soups': 'hot-line', 'Freshly Bowled': 'hot-line', 'Harvest': 'hot-line', 'Farmstand': 'hot-line', 'Stone Fired': 'pizza', 'Simply Grilled': 'grill',
       'Fruit': 'salad', "Greens 'N More": 'salad', 'Sweet Bites': 'dessert', 'Frozen Yogurt': 'soft-serve', 'Cereal / Oatmeal': 'cereal', 'Beverage Special': 'beverage',
@@ -61,7 +61,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     size: { w: 34, d: 26 },
     // dossier: cozy seating, modern lighting, Mediterranean colours; navy map mural, sage pendants, light-wood chairs, terrazzo
     seating: { seats: 380, booths: true, communal: false, highTops: false, lounge: true },
-    look: { floor: '#cdc4b3', wall: '#f1ead9', accent: '#1f3b6b', ceiling: 'acoustic', windows: 'band' },
+    look: { floor: '#cdc4b3', wall: '#f1ead9', accent: '#1f3b6b', ceiling: 'acoustic', windows: 'band' , chair: '#d2b48a' },
     stations: { 'Capri': 'pasta', 'Psistaris': 'grill', 'Alimenti': 'hot-line', 'Mezze': 'salad', 'Capri Pizza': 'pizza', 'Dolce': 'dessert' },
   },
   {
@@ -70,7 +70,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     size: { w: 32, d: 24 },
     // dossier: frameless glass wall at treetop height, dark wood furniture, white paper lanterns
     seating: { seats: 350, booths: true, communal: true, highTops: false, lounge: false, patio: undefined },
-    look: { floor: '#6b4f3a', wall: '#ece4d6', accent: '#b03a2e', ceiling: 'open', windows: 'tall' },
+    look: { floor: '#6b4f3a', wall: '#ece4d6', accent: '#b03a2e', ceiling: 'open', windows: 'tall' , chair: '#5b3b28' },
     stations: {
       'Bruin Wok': 'wok', 'Spice Kitchen': 'hot-line', 'Stone Oven': 'pizza', 'Iron Grill': 'grill', 'Hot Food Bar': 'hot-line',
       'BYO Poke Bowl': 'salad', 'Feast Salad Bar': 'salad', 'Sweets Station': 'dessert',
@@ -82,7 +82,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     buildingId: 'way/422876661', buildingName: 'Sproul Hall', hostDormId: 'sproul-hall', entry: 'dorm',
     size: { w: 16, d: 12 },
     seating: { seats: 60, booths: false, communal: false, highTops: true, lounge: false, patio: { side: 'S', view: 'Sproul plaza trees and the walk toward Drake Stadium (direction estimated)' } },
-    look: { floor: '#8a7660', wall: '#efe6d6', accent: '#2774ae', ceiling: 'acoustic', windows: 'band' },
+    look: { floor: '#8a7660', wall: '#efe6d6', accent: '#2774ae', ceiling: 'acoustic', windows: 'band' , chair: '#2f4858' },
     stations: { 'Toasted Sandwiches': 'deli', 'Entree Salads': 'salad', 'Acai Bowls & Fresh Fruit Smoothies': 'smoothie', 'Fair Trade Coffee & Tea': 'coffee', 'Grab & Go Sandwiches': 'grab-go' },
   },
   {
@@ -90,7 +90,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     buildingId: 'way/422876629', buildingName: 'Rieber Terrace', hostDormId: 'rieber-terrace', entry: 'dorm',
     size: { w: 18, d: 12 },
     seating: { seats: 50, booths: false, communal: false, highTops: true, lounge: false, patio: { side: 'S', view: 'tree-shaded terrace with benches (dossier); direction estimated' } },
-    look: { floor: '#9a6b4c', wall: '#f0e3cf', accent: '#c0392b', ceiling: 'acoustic', windows: 'band' },
+    look: { floor: '#9a6b4c', wall: '#f0e3cf', accent: '#c0392b', ceiling: 'acoustic', windows: 'band' , chair: '#8a3b2e' },
     stations: { 'Latin Build Your Own': 'deli', 'Asian Daily Special': 'wok', 'Salsa Bar': 'salad', 'Boba Drinks': 'coffee', 'Drinks': 'grab-go' },
     notes: ['Rendezvous West (Latin) and East (Asian) are one two-sided counter here.'],
   },
@@ -100,7 +100,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     size: { w: 22, d: 16 },
     // dossier: charcoal walls, wood-tile fireplace, pod lounge chairs, timber-beam ceiling, study carrels
     seating: { seats: 110, booths: true, communal: true, highTops: true, lounge: true },
-    look: { floor: '#7a6650', wall: '#4a4d52', accent: '#c9a227', ceiling: 'wood', windows: 'band' },
+    look: { floor: '#7a6650', wall: '#4a4d52', accent: '#c9a227', ceiling: 'wood', windows: 'band' , chair: '#6b5a48' },
     stations: { 'Crêpes': 'breakfast', 'Tartines': 'deli', 'Espresso / Nitro': 'coffee', 'Cakes & Tarts': 'bakery', 'Kombucha on Tap': 'coffee', 'Market Sandwiches': 'grab-go' },
   },
   {
@@ -108,7 +108,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     buildingId: 'way/964842615', buildingName: 'Olympic Hall', hostDormId: 'olympic-hall', entry: 'dorm',
     size: { w: 18, d: 13 },
     seating: { seats: 60, booths: false, communal: true, highTops: true, lounge: true },
-    look: { floor: '#a88b6a', wall: '#ede7dc', accent: '#3f6f5a', ceiling: 'wood', windows: 'tall' },
+    look: { floor: '#a88b6a', wall: '#ede7dc', accent: '#3f6f5a', ceiling: 'wood', windows: 'tall' , chair: '#c9a77a' },
     stations: { 'Sushi at Drey': 'deli', 'Noodle Bowls': 'wok', 'Sandwiches': 'deli', 'Beverages': 'coffee', 'Bento Boxes': 'grab-go' },
   },
   {
@@ -117,7 +117,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     size: { w: 15, d: 11 },
     // dossier: stucco courtyard, brown umbrellas, string lights, wrought-iron bistro tables
     seating: { seats: 70, booths: false, communal: false, highTops: true, lounge: false, patio: { side: 'S', view: 'Sunset Village courtyard with bistro tables (dossier photo)' } },
-    look: { floor: '#b98b62', wall: '#efe2c8', accent: '#6b4a30', ceiling: 'wood', windows: 'band' },
+    look: { floor: '#b98b62', wall: '#efe2c8', accent: '#6b4a30', ceiling: 'wood', windows: 'band' , chair: '#2b2b2b' },
     stations: { 'Pizzette': 'pizza', 'Panini': 'deli', 'Insalate': 'salad', 'Gelato': 'dessert', 'Dolci': 'bakery' },
   },
   {
@@ -126,7 +126,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     buildingId: null, buildingName: 'location not published', hostDormId: null, entry: 'none',
     size: { w: 14, d: 10 },
     seating: { seats: 0, booths: false, communal: false, highTops: false, lounge: false },
-    look: { floor: '#7a6650', wall: '#efe6d6', accent: '#8a5a33', ceiling: 'acoustic', windows: 'few' },
+    look: { floor: '#7a6650', wall: '#efe6d6', accent: '#8a5a33', ceiling: 'acoustic', windows: 'few' , chair: '#6b5a48' },
     stations: {},
   },
 ];
