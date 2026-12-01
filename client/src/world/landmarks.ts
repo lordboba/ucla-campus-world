@@ -322,9 +322,10 @@ export function disposeModel(root: THREE.Object3D): void {
       for (const k of TEXTURE_SLOTS) {
         const t = std[k];
         if (!t) continue;
+        // GPU side only. The decoded ImageBitmap is NOT closed here: three.js uploads a disposed texture again if
+        // its mesh is ever drawn again (a kept scene after a zone change, a shared material), and a closed bitmap
+        // then fails the upload ("source data has been detached"). Unreferenced bitmaps are collected.
         t.dispose();
-        // the decoded image too (an ImageBitmap holds its pixels until closed or collected)
-        (t.image as { close?: () => void } | null)?.close?.();
       }
       m.dispose();
     }
