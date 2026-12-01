@@ -132,7 +132,7 @@ describe('buildDormFloor', () => {
       // all geometry is finite and inside the floor plate (plus wall thickness)
       for (const o of laptop.group.children) {
         const m = o as THREE.Mesh;
-        if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh) continue;
+        if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh || m.name === 'scenery') continue;   // scenery: ground beyond a suite walkway
         m.geometry.computeBoundingBox();
         const bb = m.geometry.boundingBox!;
         expect(Number.isFinite(bb.min.x + bb.max.x + bb.min.y + bb.max.y + bb.min.z + bb.max.z)).toBe(true);

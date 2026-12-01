@@ -196,7 +196,11 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   const winStep = venue.look.windows === 'few' ? 5.0 : 2.6;
   const mounts = layout.items.filter((i) => i.y !== undefined && (i.kind === 'art-panel' || i.kind === 'hours-sign') || ['beverage-wall', 'grab-cooler', 'dish-return', 'hand-sink', 'cereal-bar'].includes(i.kind));
   /** Wall coordinate ranges blocked for windows on a side (tall wall-hugging things). */
+  // the mural (when the venue has one) takes a stretch of one side wall: no windows there
+  const muralOnE = layout.items.some((i) => i.kind === 'beverage-wall' && i.x < W / 2);
+  const muralLen = Math.min(D - layout.servery.z1 - 3, 9), muralZ = (layout.servery.z1 + D) / 2;
   const blocked = (side: 'N' | 'S' | 'E' | 'W', a: number, b: number): boolean => {
+    if (venue.look.mural && side === (muralOnE ? 'E' : 'W') && b > muralZ - muralLen / 2 - 0.3 && a < muralZ + muralLen / 2 + 0.3) return true;
     for (const it of mounts) {
       const near = side === 'S' ? it.z > D - 1.0 : side === 'N' ? it.z < 1.0 : side === 'W' ? it.x < 1.0 : it.x > W - 1.0;
       if (!near) continue;
@@ -348,9 +352,7 @@ export function buildDiningInterior(layout: DiningLayout, venue: DiningVenue, qu
   wallDecal(layout.entry.x, 2.62, D - 0.12, 0.9, 0.34, 0, uvOf(exitSign));
   if (mural >= 0) {
     // the long side wall away from the beverage wall, above the booths: an original stylised coastline map
-    const onE = layout.items.some((i) => i.kind === 'beverage-wall' && i.x < W / 2);
-    const len = Math.min(D - sv.z1 - 3, 9), zc = (sv.z1 + D) / 2;
-    wallDecal(onE ? W - t : t, 1.35, zc, len, len * 0.3125, onE ? Math.PI / 2 : -Math.PI / 2, uvOf(mural));
+    wallDecal(muralOnE ? W - t : t, 1.3, muralZ, muralLen, muralLen * 0.3125, muralOnE ? Math.PI / 2 : -Math.PI / 2, uvOf(mural));
   }
   if (layout.sideDoor && sideSign >= 0) {
     const sd = layout.sideDoor;

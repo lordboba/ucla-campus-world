@@ -78,6 +78,12 @@ async function startServer() {
           if (L.patio) { await ev(({ L }) => { const p = L.patio; window.__game.dining.goto((p.x0 + p.x1) / 2, (p.z0 + p.z1) / 2, 0); window.__game.look(Math.PI, 0.2, 4); }, { L }); await shot(`${v.id}-patio`); }
           r.npc = await ev(() => { const h = window.__game.dining.npcHooks(); return h && { seats: h.seats.length, queues: h.queues.length, staff: h.staff.length, wander: h.wander.length }; });
         }
+        // leave through the real exit doors with E (dorm-hosted venues must land in the host dorm's lobby)
+        if (L) {
+          await ev(({ L }) => window.__game.dining.goto(L.entry.x, L.entry.z - 0.6, Math.PI), { L });
+          await frames(4);
+          r.exitWithE = await ev(async (entry) => { const g = window.__game; g.interact(); for (let i = 0; i < 6; i++) await new Promise((r) => requestAnimationFrame(r)); const d = g.dorms.state(); return { inDining: !!g.dining.state(), dorm: d ? d.dormId : null, entry }; }, v.entry);
+        }
         result.venues[v.id] = r;
         log(v.id, JSON.stringify(r));
         await ev(() => window.__game.exitBuilding());

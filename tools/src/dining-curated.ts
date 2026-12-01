@@ -61,7 +61,7 @@ export const CURATED_VENUES: CuratedVenue[] = [
     size: { w: 34, d: 26 },
     // dossier: cozy seating, modern lighting, Mediterranean colours; navy map mural, sage pendants, light-wood chairs, terrazzo
     seating: { seats: 380, booths: true, communal: false, highTops: false, lounge: true },
-    look: { floor: '#cdc4b3', wall: '#f1ead9', accent: '#1f3b6b', ceiling: 'acoustic', windows: 'band' , chair: '#d2b48a' , height: 3.8, pendant: '#9db58a', mural: 'map', aisle: '#e2dccf' },
+    look: { floor: '#cdc4b3', wall: '#f1ead9', accent: '#1f3b6b', ceiling: 'wood', windows: 'band' , chair: '#d2b48a' , height: 3.8, pendant: '#9db58a', mural: 'map', aisle: '#e2dccf' },
     stations: { 'Capri': 'pasta', 'Psistaris': 'grill', 'Alimenti': 'hot-line', 'Mezze': 'salad', 'Capri Pizza': 'pizza', 'Dolce': 'dessert' },
   },
   {
