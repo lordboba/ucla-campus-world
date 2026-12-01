@@ -15,4 +15,4 @@ bike prop kit + client/public/world/bike.json.
 - [~] _parking.py generator + specs (agent running; log data/arch/parking/PROGRESS.md)
 - [x] bike kit + bike.json done (5a1fc5b)
 - [ ] critiques (Luskin, 2 parking structures)
-- [ ] npm test / build, report to coordinator
+- [ ] npm test / build, report to coordinator session_01DKpsxenDWJrj6qFTaynaF8 AND integration session session_01DKpsxdSvczpWcweAeBAPja (branch integration)
