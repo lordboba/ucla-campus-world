@@ -40,9 +40,33 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   const svc = await ev(() => ({ services: [...window.__game.app.services.keys()], api: ['sweep', 'dorms', 'tunnels', 'boelter3420', 'visitOffCampus'].filter((k) => k in window.__game) }));
   check('services registered', ['dorms', 'tunnels', 'offCampus', 'landmarks', 'infoCard'].every((k) => svc.services.includes(k)), svc);
   check('test api merged', svc.api.length === 5, svc.api);
-  const sweep = await ev(() => { const s = window.__game.sweep; const d = s.dorms(); return { buildings: s.buildings().length, classrooms: s.classrooms().length, dorms: d.length, dormRooms: d.reduce((n, x) => n + x.rooms.length + x.wings.reduce((m, w) => m + w.rooms.length, 0), 0), wings: d.reduce((n, x) => n + x.wings.length, 0), dormBuildings: d.reduce((n, x) => n + x.buildingIds.length, 0), tunnelNodes: s.tunnelNodes().length, has3420: s.classrooms().includes('BOELTER-3420') }; });
+  // Derived from the published world data and from the enterable rule as the running game applies it. (Hard-coded
+  // counts went stale every time the rule or the data changed: the rule itself is what this check is about.)
+  const sweep = await ev(async () => {
+    const s = window.__game.sweep, d = s.dorms();
+    const json = async (n) => (await fetch(`world/${n}.json`)).json();
+    const [clsFile, dormFile, tunFile] = await Promise.all([json('classrooms'), json('dorms'), json('tunnels')]);
+    const ids = s.buildings(), rule = s.importantBuildings().filter((b) => b.zone === 'ucla' || b.zone === 'offcampus');
+    const ruleIds = new Set(rule.map((b) => b.id));
+    const rooms = s.classrooms(), known = new Set(clsFile.classrooms.map((c) => c.id));
+    return {
+      buildings: ids.length, enterableByRule: rule.length,
+      buildingsAreTheRule: ids.length === rule.length && new Set(ids).size === ids.length && ids.every((id) => ruleIds.has(id)),
+      classrooms: rooms.length, dataClassrooms: clsFile.classrooms.length, roomsUnique: new Set(rooms).size === rooms.length,
+      roomsFromData: rooms.filter((id) => known.has(id)).length, roomsBeyondData: rooms.filter((id) => !known.has(id)),
+      dorms: d.length, dataDorms: dormFile.dorms.length, dormsAllKnown: d.every((x) => dormFile.dorms.some((y) => y.id === x.dormId)),
+      everyDormHasRooms: d.every((x) => x.rooms.length + x.wings.reduce((m, w) => m + w.rooms.length, 0) > 0),
+      dormRooms: d.reduce((n, x) => n + x.rooms.length + x.wings.reduce((m, w) => m + w.rooms.length, 0), 0),
+      wings: d.reduce((n, x) => n + x.wings.length, 0), dormBuildings: d.reduce((n, x) => n + x.buildingIds.length, 0),
+      tunnelNodes: s.tunnelNodes().length, dataTunnelNodes: tunFile.nodes.length, has3420: rooms.includes('BOELTER-3420'),
+    };
+  });
   info.sweep = sweep;
-  check('sweep lists', sweep.buildings === 1438 && sweep.classrooms === 1097 && sweep.dorms === 47 && sweep.dormBuildings === 55 && sweep.wings === 8 && sweep.dormRooms === 19060 && sweep.tunnelNodes === 164 && sweep.has3420, sweep);
+  check('sweep lists: enterable buildings are exactly the ones the rule names; rooms / dorms / tunnel nodes match the published data',
+    sweep.buildings > 0 && sweep.buildingsAreTheRule
+    && sweep.roomsUnique && sweep.roomsFromData + sweep.roomsBeyondData.length === sweep.classrooms && sweep.roomsFromData > sweep.dataClassrooms * 0.9 && sweep.has3420
+    && sweep.dorms > 0 && sweep.dorms <= sweep.dataDorms && sweep.dormsAllKnown && sweep.everyDormHasRooms && sweep.dormRooms > sweep.dorms * 20
+    && sweep.dormBuildings >= sweep.dorms && sweep.tunnelNodes === sweep.dataTunnelNodes, sweep);
 
   // ---------------------------------------------------------------- directory
   const dir = await ev(() => {
@@ -392,7 +416,9 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
     await p2.goto(`${BASE}/?q=phone&aa=0&res=0.5`);
     await p2.evaluate(() => window.__game.ready);
     await p2.evaluate(() => window.__game.start('Bob', '#3bb273'));
-    const waitFor = async (fn, ms = 20000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(250); } return false; };
+    // two pages share the software renderer here (about 1 fps each): connecting, and a space change reaching the
+    // other client, take much longer than on a real machine
+    const waitFor = async (fn, ms = 90000) => { const t = Date.now(); while (Date.now() - t < ms) { if (await fn()) return true; await sleep(500); } return false; };
     const vis = (p) => p.evaluate(() => window.__game.getState().counts.remoteVisible);
     check('two players online', await waitFor(async () => (await state()).net.status === 'online' && (await p2.evaluate(() => window.__game.getState().net.status)) === 'online'));
     // same dorm, same floor -> visible; other floor -> hidden
@@ -415,7 +441,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
     check('server relays interior "tunnels"', !!srv && srv.interior === 'tunnels' && srv.room === null && srv.y < -3, srv);
     await shot('tunnel-two-players', 1500);
     await p2.evaluate(() => window.__game.tunnels.exitVia('tn081'));
-    check('tunnels vs surface -> hidden', await waitFor(async () => (await vis(page)) === 0), await vis(page));
+    check('tunnels vs surface -> hidden', await waitFor(async () => (await vis(page)) === 0), { visible: await vis(page), other: await p2.evaluate(() => { const g = window.__game, me = g.game.state.playerId; const o = [...g.game.state.players.values()].find((x) => x.id !== me); return { self: { interior: g.game.state.interior, y: Math.round(g.game.state.pos[1]) }, other: o && { interior: o.interior, y: Math.round(o.p[1]) } }; }) });
     // 3420 is its own room
     await ev(() => { window.__game.tunnels.exitVia('tn081'); window.__game.enterRoom('BOELTER-3420'); });
     await p2.evaluate(() => window.__game.enterRoom('BOELTER-3420'));

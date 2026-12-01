@@ -100,12 +100,9 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
       await p.mouse.up(); await sleep(200);
     };
     let looked = false;
-    for (let i = 0; i < 6 && !looked; i++) { await p.evaluate(() => window.__game.intro.start()); await drag(); looked = (await is(p)).step !== 'look'; }
+    for (let i = 0; i < 8 && !looked; i++) { await drag(); looked = (await is(p)).step !== 'look'; }   // no restart: the step clock keeps running
     check('look: completed by dragging the mouse', looked && await stepIs(p, 'walk'), await is(p));
-    await shot(p, 'intro-02-walk');
     check('walk: W A S D key glyphs', (await is(p)).glyphs.join('') === 'WASD', (await is(p)).glyphs);
-    await p.evaluate(() => window.__game.intro.start());                 // fresh step clock (see above): ~3 fps here
-    await stepIs(p, 'walk');
     await p.keyboard.down('KeyW'); await waitFor(async () => (await is(p)).step !== 'walk' || (await is(p)).phase !== 'step', 12000); await p.keyboard.up('KeyW');
     check('walk: completed by walking with W', await stepIs(p, 'sprint'), await is(p));
     await shot(p, 'intro-03-sprint');

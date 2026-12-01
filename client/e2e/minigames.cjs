@@ -274,7 +274,7 @@ const SPEED = { trial: 26, hunt: 40, dash: 11 };
     const rf = await playOut(a, 'ft', null, 0.8);
     await sleep(1500);
     const ftTop = await b.evaluate(() => window.__game.minigames.leaderboard('free-throw')).catch((e) => String(e));
-    check('multi: point boards (free throws): B sees A\'s score', rf.ok && Array.isArray(ftTop) && ftTop.some((e) => e.name === 'Alice' && e.score === rf.res.result.score), ftTop);
+    check('multi: point boards (free throws): B sees A\'s score', rf.ok && Array.isArray(ftTop) && ftTop.some((e) => e.name === 'Alice' && e.score === rf.res.result.score), { ok: rf.ok, scored: rf.res?.result?.score ?? null, state: rf.st?.state ?? null, board: ftTop });
     await a.context().close(); await b.context().close();
   }
 

@@ -113,6 +113,10 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     const p0 = (await tstate(p));
     await p.keyboard.down('ShiftLeft'); await p.keyboard.down('KeyW'); await sleep(2500);
     const run = await tstate(p);
+    // footfalls come from the stride clock on SIMULATED time: software WebGL runs a few fps with a clamped delta,
+    // so 2.5 s of wall clock is a fraction of a second of game time. Keep sprinting until the stride has run
+    // (a player at 60 fps is past this in a moment); the thresholds below are unchanged.
+    for (let i = 0; i < 20 && (await T(p, () => window.__feel['player:step'] || 0)) < 3; i++) await sleep(500);
     await p.keyboard.down('Space'); await sleep(700); await p.keyboard.up('Space');
     await p.keyboard.up('KeyW'); await p.keyboard.up('ShiftLeft'); await sleep(1500);
     const p1 = await tstate(p), feel1 = await T(p, () => window.__feel);
