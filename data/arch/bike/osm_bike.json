@@ -1,0 +1,1846 @@
+{
+ "source": "OpenStreetMap (ODbL), tiles data/raw/osm/t1..t9.osm (api.openstreetmap.org map calls)",
+ "origin": {
+  "lat": 34.071,
+  "lon": -118.444
+ },
+ "features": [
+  {
+   "id": "node/2467158055",
+   "lat": 34.07092,
+   "lon": -118.4458724,
+   "pos": [
+    -172.66,
+    8.84
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "80",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2467158057",
+   "lat": 34.0719925,
+   "lon": -118.4461336,
+   "pos": [
+    -196.74,
+    -109.71
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/2467158058",
+   "lat": 34.0710322,
+   "lon": -118.4441314,
+   "pos": [
+    -12.12,
+    -3.56
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "86",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2467158059",
+   "lat": 34.0704368,
+   "lon": -118.4446976,
+   "pos": [
+    -64.33,
+    62.26
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "26",
+    "covered": "yes"
+   }
+  },
+  {
+   "id": "node/2467158061",
+   "lat": 34.0725879,
+   "lon": -118.4433673,
+   "pos": [
+    58.34,
+    -175.53
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2467158062",
+   "lat": 34.0725441,
+   "lon": -118.4417009,
+   "pos": [
+    212.0,
+    -170.68
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "14",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2467158063",
+   "lat": 34.0712356,
+   "lon": -118.4426332,
+   "pos": [
+    126.03,
+    -26.04
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "no",
+    "fee": "no"
+   }
+  },
+  {
+   "id": "node/2467158064",
+   "lat": 34.0706072,
+   "lon": -118.4429993,
+   "pos": [
+    92.28,
+    43.42
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/2467158065",
+   "lat": 34.0693353,
+   "lon": -118.4422685,
+   "pos": [
+    159.66,
+    184.02
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2467158066",
+   "lat": 34.0696559,
+   "lon": -118.4434812,
+   "pos": [
+    47.84,
+    148.58
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "12",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2467158067",
+   "lat": 34.0683616,
+   "lon": -118.4433349,
+   "pos": [
+    61.33,
+    291.65
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "8"
+   }
+  },
+  {
+   "id": "node/2467158068",
+   "lat": 34.0684993,
+   "lon": -118.444059,
+   "pos": [
+    -5.44,
+    276.43
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "44",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2467158070",
+   "lat": 34.0719744,
+   "lon": -118.445928,
+   "pos": [
+    -177.78,
+    -107.71
+   ],
+   "tags": {
+    "email": "bikecenter@recreation.ucla.edu",
+    "name": "UCLA Bike Shop",
+    "phone": "+1-310-206-7219",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:rental": "yes",
+    "shop": "bicycle",
+    "website": "https://www.recreation.ucla.edu/bikeshop"
+   }
+  },
+  {
+   "id": "node/2467158072",
+   "lat": 34.0655509,
+   "lon": -118.4463656,
+   "pos": [
+    -218.13,
+    602.34
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "8"
+   }
+  },
+  {
+   "id": "node/2611960520",
+   "lat": 34.0672395,
+   "lon": -118.443712,
+   "pos": [
+    26.56,
+    415.69
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/2611960521",
+   "lat": 34.0680327,
+   "lon": -118.445256,
+   "pos": [
+    -115.82,
+    328.01
+   ],
+   "tags": {
+    "addr:city": "Los Angeles",
+    "addr:housenumber": "555",
+    "addr:postcode": "90095",
+    "addr:state": "CA",
+    "addr:street": "Westwood Plaza",
+    "addr:unit": "100",
+    "name": "UCLA Transportation",
+    "office": "government",
+    "opening_hours": "Mo-Fr 07:45-17:00",
+    "phone": "+1 310-794-7433",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands",
+    "wheelchair": "yes"
+   }
+  },
+  {
+   "id": "node/2973811286",
+   "lat": 34.0684076,
+   "lon": -118.4427736,
+   "pos": [
+    113.09,
+    286.56
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "18",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2973811287",
+   "lat": 34.0686117,
+   "lon": -118.442357,
+   "pos": [
+    151.5,
+    264.0
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "18",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2973811288",
+   "lat": 34.0687077,
+   "lon": -118.4430556,
+   "pos": [
+    87.08,
+    253.39
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/2973811289",
+   "lat": 34.0691572,
+   "lon": -118.439649,
+   "pos": [
+    401.21,
+    203.7
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers"
+   }
+  },
+  {
+   "id": "node/2973811290",
+   "lat": 34.0693006,
+   "lon": -118.4398141,
+   "pos": [
+    385.99,
+    187.85
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "4",
+    "covered": "yes"
+   }
+  },
+  {
+   "id": "node/2973811292",
+   "lat": 34.0724479,
+   "lon": -118.439191,
+   "pos": [
+    443.44,
+    -160.05
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2973811293",
+   "lat": 34.0725697,
+   "lon": -118.4390279,
+   "pos": [
+    458.48,
+    -173.51
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2973811294",
+   "lat": 34.0732414,
+   "lon": -118.4395081,
+   "pos": [
+    414.2,
+    -247.76
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "check_date": "2025-11-27",
+    "service:bicycle:chain_tool": "no",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:stand": "yes",
+    "service:bicycle:tools": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   }
+  },
+  {
+   "id": "node/2973811295",
+   "lat": 34.0735524,
+   "lon": -118.4419127,
+   "pos": [
+    192.47,
+    -282.14
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "yes"
+   }
+  },
+  {
+   "id": "node/2973811298",
+   "lat": 34.0736273,
+   "lon": -118.4404492,
+   "pos": [
+    327.42,
+    -290.42
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "102",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/2973811300",
+   "lat": 34.0741511,
+   "lon": -118.4412924,
+   "pos": [
+    249.67,
+    -348.32
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "wall_loops",
+    "capacity": "26",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/3269868835",
+   "lat": 34.0743523,
+   "lon": -118.439386,
+   "pos": [
+    425.46,
+    -370.56
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   }
+  },
+  {
+   "id": "node/3446713207",
+   "lat": 34.068643,
+   "lon": -118.445965,
+   "pos": [
+    -181.2,
+    260.54
+   ],
+   "tags": {
+    "display": "digital",
+    "man_made": "monitoring_station",
+    "monitoring:bicycle": "yes",
+    "name": "UCLA Strathmore Bike Counter",
+    "operator": "UCLA",
+    "source": "bing:orto",
+    "start_date": "2013",
+    "support": "pole",
+    "visibility": "street",
+    "website": "http://ucla-strathmore-bike-counter.visio-tools.com/"
+   }
+  },
+  {
+   "id": "node/6759588086",
+   "lat": 34.0618222,
+   "lon": -118.4466448,
+   "pos": [
+    -243.88,
+    1014.51
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "brand": "Dero",
+    "note": "Broxton Avenue Bike Corral",
+    "opening_hours": "24/7",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:tools": "yes"
+   }
+  },
+  {
+   "id": "node/7409109755",
+   "lat": 34.0699532,
+   "lon": -118.444837,
+   "pos": [
+    -77.18,
+    115.71
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "60"
+   }
+  },
+  {
+   "id": "node/7566666524",
+   "lat": 34.0725685,
+   "lon": -118.4494434,
+   "pos": [
+    -501.94,
+    -173.38
+   ],
+   "tags": {
+    "amenity": "bicycle_rental",
+    "bicycle_rental": "dropoff_point",
+    "brand": "Metro Bike Share",
+    "brand:wikidata": "Q60749521",
+    "capacity": "19",
+    "name": "Metro Bike Share",
+    "network": "Metro Bike Share",
+    "network:wikidata": "Q60749521",
+    "operator": "Bicycle Transit Systems",
+    "operator:wikidata": "Q104005517"
+   }
+  },
+  {
+   "id": "node/7567650142",
+   "lat": 34.0715122,
+   "lon": -118.452808,
+   "pos": [
+    -812.2,
+    -56.62
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/7579048135",
+   "lat": 34.0726096,
+   "lon": -118.4416743,
+   "pos": [
+    214.46,
+    -177.93
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/7579472757",
+   "lat": 34.0675562,
+   "lon": -118.443858,
+   "pos": [
+    13.09,
+    380.68
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   }
+  },
+  {
+   "id": "node/7579482791",
+   "lat": 34.0643321,
+   "lon": -118.4426005,
+   "pos": [
+    129.05,
+    737.07
+   ],
+   "tags": {
+    "amenity": "bicycle_rental",
+    "network": "Bruin Bike Share"
+   }
+  },
+  {
+   "id": "node/7579552399",
+   "lat": 34.0710973,
+   "lon": -118.4417148,
+   "pos": [
+    210.72,
+    -10.76
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "34"
+   }
+  },
+  {
+   "id": "node/7579552401",
+   "lat": 34.0609508,
+   "lon": -118.4443876,
+   "pos": [
+    -35.74,
+    1110.84
+   ],
+   "tags": {
+    "amenity": "bicycle_rental",
+    "brand": "Metro Bike Share",
+    "brand:wikidata": "Q60749521",
+    "capacity": "10",
+    "name": "Metro Bike Share Glendon",
+    "network": "Metro Bike Share",
+    "network:wikidata": "Q60749521",
+    "operator": "Bicycle Transit Systems",
+    "operator:type": "private",
+    "operator:wikidata": "Q104005517"
+   }
+  },
+  {
+   "id": "node/7579552404",
+   "lat": 34.0620434,
+   "lon": -118.4468692,
+   "pos": [
+    -264.57,
+    990.06
+   ],
+   "tags": {
+    "amenity": "bicycle_rental",
+    "bicycle_rental": "docking_station",
+    "brand": "Metro Bike Share",
+    "brand:wikidata": "Q60749521",
+    "capacity": "16",
+    "check_date": "2026-03-23",
+    "covered": "no",
+    "fee": "yes",
+    "level": "0",
+    "name": "Broxton & Weyburn",
+    "network": "Metro Bike Share",
+    "network:wikidata": "Q60749521",
+    "operator": "Bicycle Transit Systems",
+    "operator:type": "private",
+    "operator:wikidata": "Q104005517"
+   }
+  },
+  {
+   "id": "node/7579552405",
+   "lat": 34.065201,
+   "lon": -118.445494,
+   "pos": [
+    -137.76,
+    641.02
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   }
+  },
+  {
+   "id": "node/7579552406",
+   "lat": 34.0697418,
+   "lon": -118.445352,
+   "pos": [
+    -124.67,
+    139.08
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_rental",
+    "brand": "Metro Bike Share",
+    "brand:wikidata": "Q60749521",
+    "capacity": "19",
+    "covered": "no",
+    "name": "Metro Bike Share Gateway Plaza",
+    "network": "Metro Bike Share",
+    "network:wikidata": "Q60749521",
+    "operator": "Bicycle Transit Systems",
+    "operator:wikidata": "Q104005517"
+   }
+  },
+  {
+   "id": "node/7579552407",
+   "lat": 34.0702957,
+   "lon": -118.4493783,
+   "pos": [
+    -495.94,
+    77.85
+   ],
+   "tags": {
+    "amenity": "bicycle_rental",
+    "network": "Bike Share Connect",
+    "operator": "Bruin Bike Share"
+   }
+  },
+  {
+   "id": "node/7579552414",
+   "lat": 34.0736611,
+   "lon": -118.439858,
+   "pos": [
+    381.94,
+    -294.16
+   ],
+   "tags": {
+    "amenity": "bicycle_rental",
+    "bicycle_rental": "docking_station",
+    "brand": "Metro Bike Share",
+    "brand:wikidata": "Q60749521",
+    "capacity": "20",
+    "network": "Metro Bike Share",
+    "network:wikidata": "Q60749521",
+    "operator": "Bicycle Transit Systems",
+    "operator:wikidata": "Q104005517"
+   }
+  },
+  {
+   "id": "node/7601308894",
+   "lat": 34.0733923,
+   "lon": -118.4437963,
+   "pos": [
+    18.78,
+    -264.44
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/7601308895",
+   "lat": 34.0734778,
+   "lon": -118.442822,
+   "pos": [
+    108.62,
+    -273.9
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "6",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "operator:type": "private",
+    "ref": "UCLA: Parking Structure 5 Level 1",
+    "website": "www.bikelink.org"
+   }
+  },
+  {
+   "id": "node/7601339296",
+   "lat": 34.0684635,
+   "lon": -118.4431064,
+   "pos": [
+    82.4,
+    280.38
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "16"
+   }
+  },
+  {
+   "id": "node/7601339297",
+   "lat": 34.0683668,
+   "lon": -118.4432086,
+   "pos": [
+    72.98,
+    291.07
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "14"
+   }
+  },
+  {
+   "id": "node/7611573554",
+   "lat": 34.0728678,
+   "lon": -118.4506104,
+   "pos": [
+    -609.55,
+    -206.47
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "4",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/7653963595",
+   "lat": 34.0603892,
+   "lon": -118.4485053,
+   "pos": [
+    -415.44,
+    1172.92
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/7653963596",
+   "lat": 34.0615247,
+   "lon": -118.4484085,
+   "pos": [
+    -406.51,
+    1047.4
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/7654140325",
+   "lat": 34.073438,
+   "lon": -118.4440814,
+   "pos": [
+    -7.51,
+    -269.5
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/8040572415",
+   "lat": 34.0688343,
+   "lon": -118.4424806,
+   "pos": [
+    140.11,
+    239.4
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "rack",
+    "covered": "no",
+    "fee": "no"
+   }
+  },
+  {
+   "id": "node/8837220885",
+   "lat": 34.0696789,
+   "lon": -118.4445995,
+   "pos": [
+    -55.28,
+    146.03
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/8847398788",
+   "lat": 34.0694472,
+   "lon": -118.442471,
+   "pos": [
+    140.99,
+    171.65
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/8847398789",
+   "lat": 34.06919,
+   "lon": -118.4424314,
+   "pos": [
+    144.64,
+    200.08
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/8855515494",
+   "lat": 34.0618823,
+   "lon": -118.4465702,
+   "pos": [
+    -237.0,
+    1007.87
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "rack",
+    "capacity": "20"
+   }
+  },
+  {
+   "id": "node/8855584607",
+   "lat": 34.070911,
+   "lon": -118.440619,
+   "pos": [
+    311.77,
+    9.84
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "60"
+   }
+  },
+  {
+   "id": "node/8858852825",
+   "lat": 34.0664046,
+   "lon": -118.4418298,
+   "pos": [
+    200.12,
+    507.98
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "yes"
+   }
+  },
+  {
+   "id": "node/8866482122",
+   "lat": 34.0699893,
+   "lon": -118.441553,
+   "pos": [
+    225.64,
+    111.72
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "16",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/8866871024",
+   "lat": 34.0684882,
+   "lon": -118.4423885,
+   "pos": [
+    148.6,
+    277.65
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30"
+   }
+  },
+  {
+   "id": "node/8866871025",
+   "lat": 34.0684871,
+   "lon": -118.442074,
+   "pos": [
+    177.6,
+    277.78
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30"
+   }
+  },
+  {
+   "id": "node/8867191552",
+   "lat": 34.060465,
+   "lon": -118.4489062,
+   "pos": [
+    -452.41,
+    1164.54
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/8946090017",
+   "lat": 34.0679981,
+   "lon": -118.4412482,
+   "pos": [
+    253.75,
+    331.83
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/8946090018",
+   "lat": 34.0679548,
+   "lon": -118.4415392,
+   "pos": [
+    226.91,
+    336.62
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   }
+  },
+  {
+   "id": "node/9335906595",
+   "lat": 34.071145,
+   "lon": -118.4415349,
+   "pos": [
+    227.31,
+    -16.03
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30"
+   }
+  },
+  {
+   "id": "node/9335906596",
+   "lat": 34.0712589,
+   "lon": -118.4417417,
+   "pos": [
+    208.24,
+    -28.62
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "8",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "operator:type": "private",
+    "ref": "UCLA: Powell Library",
+    "website": "www.bikelink.org"
+   }
+  },
+  {
+   "id": "node/9347642979",
+   "lat": 34.0699684,
+   "lon": -118.4479186,
+   "pos": [
+    -361.34,
+    114.03
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6"
+   }
+  },
+  {
+   "id": "node/9347645935",
+   "lat": 34.0669399,
+   "lon": -118.4421447,
+   "pos": [
+    171.08,
+    448.8
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "yes"
+   }
+  },
+  {
+   "id": "node/9347645945",
+   "lat": 34.0673879,
+   "lon": -118.4424576,
+   "pos": [
+    142.23,
+    399.28
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "35"
+   }
+  },
+  {
+   "id": "node/9456327129",
+   "lat": 34.0656547,
+   "lon": -118.4423338,
+   "pos": [
+    153.64,
+    590.87
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   }
+  },
+  {
+   "id": "node/9464287007",
+   "lat": 34.0713048,
+   "lon": -118.4397896,
+   "pos": [
+    388.25,
+    -33.69
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10",
+    "covered": "no",
+    "fee": "no"
+   }
+  },
+  {
+   "id": "node/9464287008",
+   "lat": 34.0714559,
+   "lon": -118.4394262,
+   "pos": [
+    421.76,
+    -50.4
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "12",
+    "covered": "no",
+    "fee": "no"
+   }
+  },
+  {
+   "id": "node/9802660257",
+   "lat": 34.0743546,
+   "lon": -118.4406715,
+   "pos": [
+    306.93,
+    -370.82
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "yes",
+    "fee": "no"
+   }
+  },
+  {
+   "id": "node/9930505646",
+   "lat": 34.0727224,
+   "lon": -118.4497356,
+   "pos": [
+    -528.89,
+    -190.39
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/9932341658",
+   "lat": 34.0657902,
+   "lon": -118.4461787,
+   "pos": [
+    -200.9,
+    575.89
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "safe_loops",
+    "capacity": "8",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/10213278269",
+   "lat": 34.0704217,
+   "lon": -118.4395195,
+   "pos": [
+    413.15,
+    63.93
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6"
+   }
+  },
+  {
+   "id": "node/10301741209",
+   "lat": 34.0728335,
+   "lon": -118.4503332,
+   "pos": [
+    -583.99,
+    -202.68
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "5",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/10301741309",
+   "lat": 34.0728486,
+   "lon": -118.4505423,
+   "pos": [
+    -603.27,
+    -204.34
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "4",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/10717925075",
+   "lat": 34.070098,
+   "lon": -118.4400011,
+   "pos": [
+    368.74,
+    99.71
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30",
+    "covered": "no",
+    "fee": "no"
+   }
+  },
+  {
+   "id": "node/10717925089",
+   "lat": 34.0700927,
+   "lon": -118.4401404,
+   "pos": [
+    355.9,
+    100.29
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   }
+  },
+  {
+   "id": "node/10717925090",
+   "lat": 34.06797,
+   "lon": -118.4452122,
+   "pos": [
+    -111.78,
+    334.94
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   }
+  },
+  {
+   "id": "node/10717925091",
+   "lat": 34.0679664,
+   "lon": -118.445155,
+   "pos": [
+    -106.5,
+    335.33
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/10717925092",
+   "lat": 34.0657401,
+   "lon": -118.4461898,
+   "pos": [
+    -201.92,
+    581.43
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:chain_tool": "no",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:stand": "yes",
+    "service:bicycle:tools": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   }
+  },
+  {
+   "id": "node/10717925093",
+   "lat": 34.072495,
+   "lon": -118.4496776,
+   "pos": [
+    -523.54,
+    -165.26
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   }
+  },
+  {
+   "id": "node/10717937015",
+   "lat": 34.0748548,
+   "lon": -118.451523,
+   "pos": [
+    -693.71,
+    -426.11
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   }
+  },
+  {
+   "id": "node/10717937030",
+   "lat": 34.0720019,
+   "lon": -118.4459463,
+   "pos": [
+    -179.47,
+    -110.75
+   ],
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   }
+  },
+  {
+   "id": "node/10717964207",
+   "lat": 34.0690128,
+   "lon": -118.447567,
+   "pos": [
+    -328.92,
+    219.67
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/10717964211",
+   "lat": 34.0643803,
+   "lon": -118.4451926,
+   "pos": [
+    -109.97,
+    731.74
+   ],
+   "tags": {
+    "display": "digital",
+    "man_made": "monitoring_station",
+    "monitoring:bicycle": "yes",
+    "name": "UCLA Westwood Bike Counter",
+    "operator": "UCLA",
+    "support": "pole",
+    "visibility": "street",
+    "website": "http://ucla-westwood-bike-counter.visio-tools.com/"
+   }
+  },
+  {
+   "id": "node/10717975854",
+   "lat": 34.0701061,
+   "lon": -118.4400916,
+   "pos": [
+    360.4,
+    98.81
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "8",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "operator:type": "private",
+    "ref": "UCLA: Schoenberg",
+    "website": "www.bikelink.org"
+   }
+  },
+  {
+   "id": "node/10717975855",
+   "lat": 34.0727566,
+   "lon": -118.446953,
+   "pos": [
+    -272.3,
+    -194.17
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "6",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "operator:type": "private",
+    "ref": "UCLA: Parking Structure 7",
+    "website": "www.bikelink.org"
+   }
+  },
+  {
+   "id": "node/10717975856",
+   "lat": 34.066453,
+   "lon": -118.4449331,
+   "pos": [
+    -86.04,
+    502.63
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "8",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "operator:type": "private",
+    "ref": "UCLA: School of Medicine",
+    "website": "www.bikelink.org"
+   }
+  },
+  {
+   "id": "node/10721904915",
+   "lat": 34.0698856,
+   "lon": -118.4419626,
+   "pos": [
+    187.87,
+    123.19
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/10722587623",
+   "lat": 34.0765297,
+   "lon": -118.4413988,
+   "pos": [
+    239.86,
+    -611.25
+   ],
+   "tags": {
+    "access": "private",
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/10722642830",
+   "lat": 34.0675757,
+   "lon": -118.4402935,
+   "pos": [
+    341.78,
+    378.52
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/10724782997",
+   "lat": 34.0686321,
+   "lon": -118.445644,
+   "pos": [
+    -151.6,
+    261.75
+   ],
+   "tags": {
+    "amenity": "escooter_rental"
+   }
+  },
+  {
+   "id": "node/10726914114",
+   "lat": 34.063488,
+   "lon": -118.4516577,
+   "pos": [
+    -706.13,
+    830.38
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/10728658835",
+   "lat": 34.0742666,
+   "lon": -118.4540348,
+   "pos": [
+    -925.32,
+    -361.09
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/11149427456",
+   "lat": 34.0628824,
+   "lon": -118.4481536,
+   "pos": [
+    -383.01,
+    897.32
+   ],
+   "tags": {
+    "name": "Sunryde",
+    "shop": "bicycle"
+   }
+  },
+  {
+   "id": "node/12113217845",
+   "lat": 34.0692047,
+   "lon": -118.4434382,
+   "pos": [
+    51.8,
+    198.45
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "yes",
+    "fee": "no"
+   }
+  },
+  {
+   "id": "node/12191579386",
+   "lat": 34.0618649,
+   "lon": -118.4500322,
+   "pos": [
+    -556.24,
+    1009.79
+   ],
+   "tags": {
+    "amenity": "bicycle_rental",
+    "brand": "Metro Bike Share",
+    "brand:wikidata": "Q60749521",
+    "capacity": "12",
+    "name": "Metro Bike Share Weyburn",
+    "network": "Metro Bike Share",
+    "network:wikidata": "Q60749521",
+    "operator": "Bicycle Transit Systems",
+    "operator:type": "private",
+    "operator:wikidata": "Q104005517"
+   }
+  },
+  {
+   "id": "node/12855434701",
+   "lat": 34.0625656,
+   "lon": -118.4438014,
+   "pos": [
+    18.31,
+    932.34
+   ],
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "12",
+    "covered": "no",
+    "indoor": "no"
+   }
+  },
+  {
+   "id": "node/13182317304",
+   "lat": 34.073064,
+   "lon": -118.4533098,
+   "pos": [
+    -858.47,
+    -228.15
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/13336780479",
+   "lat": 34.0726762,
+   "lon": -118.4416745,
+   "pos": [
+    214.44,
+    -185.29
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/13954888995",
+   "lat": 34.0727055,
+   "lon": -118.4408923,
+   "pos": [
+    286.56,
+    -188.53
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/13954899211",
+   "lat": 34.0754126,
+   "lon": -118.4393329,
+   "pos": [
+    430.36,
+    -487.77
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/13954908022",
+   "lat": 34.0744781,
+   "lon": -118.4395466,
+   "pos": [
+    410.65,
+    -384.47
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/13954938910",
+   "lat": 34.0725889,
+   "lon": -118.4409016,
+   "pos": [
+    285.71,
+    -175.64
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "node/14179670016",
+   "lat": 34.0652499,
+   "lon": -118.4441941,
+   "pos": [
+    -17.9,
+    635.62
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/14179687143",
+   "lat": 34.0643317,
+   "lon": -118.4442865,
+   "pos": [
+    -26.42,
+    737.11
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/14179687145",
+   "lat": 34.0644522,
+   "lon": -118.4442852,
+   "pos": [
+    -26.3,
+    723.79
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "node/14182087245",
+   "lat": 34.0690332,
+   "lon": -118.4434144,
+   "pos": [
+    54.0,
+    217.41
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "way/978873068",
+   "pos": [
+    328.62,
+    154.32
+   ],
+   "ring": [
+    [
+     336.3,
+     150.18
+    ],
+    [
+     335.97,
+     144.75
+    ],
+    [
+     320.87,
+     142.72
+    ],
+    [
+     320.73,
+     161.8
+    ],
+    [
+     326.12,
+     164.21
+    ],
+    [
+     331.76,
+     162.27
+    ]
+   ],
+   "tags": {
+    "amenity": "motorcycle_parking"
+   }
+  },
+  {
+   "id": "way/1077844378",
+   "pos": [
+    -729.43,
+    50.51
+   ],
+   "ring": [
+    [
+     -727.43,
+     46.76
+    ],
+    [
+     -729.97,
+     54.73
+    ],
+    [
+     -731.45,
+     54.26
+    ],
+    [
+     -728.89,
+     46.29
+    ]
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "way/1083630079",
+   "pos": [
+    -500.81,
+    -227.55
+   ],
+   "ring": [
+    [
+     -495.79,
+     -235.9
+    ],
+    [
+     -494.3,
+     -235.35
+    ],
+    [
+     -499.1,
+     -228.46
+    ],
+    [
+     -506.37,
+     -216.84
+    ],
+    [
+     -507.96,
+     -217.58
+    ],
+    [
+     -503.13,
+     -226.54
+    ],
+    [
+     -499.04,
+     -232.17
+    ]
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  },
+  {
+   "id": "way/1083630080",
+   "pos": [
+    -522.96,
+    -174.31
+   ],
+   "ring": [
+    [
+     -522.97,
+     -180.62
+    ],
+    [
+     -520.98,
+     -180.31
+    ],
+    [
+     -522.95,
+     -168.01
+    ],
+    [
+     -524.93,
+     -168.32
+    ]
+   ],
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "11",
+    "covered": "no"
+   }
+  },
+  {
+   "id": "way/1152284139",
+   "pos": [
+    -690.1,
+    -429.6
+   ],
+   "ring": [
+    [
+     -693.52,
+     -428.97
+    ],
+    [
+     -687.96,
+     -432.33
+    ],
+    [
+     -686.67,
+     -430.22
+    ],
+    [
+     -692.24,
+     -426.86
+    ]
+   ],
+   "tags": {
+    "amenity": "bicycle_parking"
+   }
+  }
+ ]
+}

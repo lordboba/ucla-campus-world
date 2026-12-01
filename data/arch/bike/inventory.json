@@ -1,0 +1,2540 @@
+{
+ "source": "data/arch/bike/osm_bike.json (OpenStreetMap, ODbL)",
+ "totals": {
+  "features": 116,
+  "inBounds": 116,
+  "placed": 105,
+  "parkingFeatures": 93,
+  "parkingCapacityTagged": 1285,
+  "parkingCapacityTaggedInBounds": 1285,
+  "parkingCovered": 7,
+  "placedCapacity": 1511,
+  "placedBikes": 528
+ },
+ "byCategory": {
+  "bike_counter": {
+   "count": 2,
+   "withCapacity": 0,
+   "capacity": 0,
+   "covered": 0,
+   "inBounds": 2,
+   "inBoundsCapacity": 0,
+   "placed": 0
+  },
+  "bike_share:Bruin Bike Share": {
+   "count": 2,
+   "withCapacity": 0,
+   "capacity": 0,
+   "covered": 0,
+   "inBounds": 2,
+   "inBoundsCapacity": 0,
+   "placed": 0
+  },
+  "bike_share:Metro Bike Share": {
+   "count": 6,
+   "withCapacity": 6,
+   "capacity": 96,
+   "covered": 0,
+   "inBounds": 6,
+   "inBoundsCapacity": 96,
+   "placed": 6
+  },
+  "motorcycle_parking": {
+   "count": 1,
+   "withCapacity": 0,
+   "capacity": 0,
+   "covered": 0,
+   "inBounds": 1,
+   "inBoundsCapacity": 0,
+   "placed": 0
+  },
+  "other:government": {
+   "count": 1,
+   "withCapacity": 0,
+   "capacity": 0,
+   "covered": 0,
+   "inBounds": 1,
+   "inBoundsCapacity": 0,
+   "placed": 0
+  },
+  "parking:lockers": {
+   "count": 6,
+   "withCapacity": 5,
+   "capacity": 36,
+   "covered": 0,
+   "inBounds": 6,
+   "inBoundsCapacity": 36,
+   "placed": 5
+  },
+  "parking:rack": {
+   "count": 2,
+   "withCapacity": 1,
+   "capacity": 20,
+   "covered": 0,
+   "inBounds": 2,
+   "inBoundsCapacity": 20,
+   "placed": 2
+  },
+  "parking:safe_loops": {
+   "count": 1,
+   "withCapacity": 1,
+   "capacity": 8,
+   "covered": 0,
+   "inBounds": 1,
+   "inBoundsCapacity": 8,
+   "placed": 1
+  },
+  "parking:stands": {
+   "count": 49,
+   "withCapacity": 47,
+   "capacity": 1065,
+   "covered": 0,
+   "inBounds": 49,
+   "inBoundsCapacity": 1065,
+   "placed": 49
+  },
+  "parking:stands covered": {
+   "count": 5,
+   "withCapacity": 5,
+   "capacity": 72,
+   "covered": 5,
+   "inBounds": 5,
+   "inBoundsCapacity": 72,
+   "placed": 4
+  },
+  "parking:unspecified": {
+   "count": 27,
+   "withCapacity": 3,
+   "capacity": 28,
+   "covered": 0,
+   "inBounds": 27,
+   "inBoundsCapacity": 28,
+   "placed": 27
+  },
+  "parking:unspecified covered": {
+   "count": 2,
+   "withCapacity": 2,
+   "capacity": 30,
+   "covered": 2,
+   "inBounds": 2,
+   "inBoundsCapacity": 30,
+   "placed": 1
+  },
+  "parking:wall_loops": {
+   "count": 1,
+   "withCapacity": 1,
+   "capacity": 26,
+   "covered": 0,
+   "inBounds": 1,
+   "inBoundsCapacity": 26,
+   "placed": 1
+  },
+  "repair_station": {
+   "count": 8,
+   "withCapacity": 0,
+   "capacity": 0,
+   "covered": 0,
+   "inBounds": 8,
+   "inBoundsCapacity": 0,
+   "placed": 8
+  },
+  "scooter:escooter_rental": {
+   "count": 1,
+   "withCapacity": 0,
+   "capacity": 0,
+   "covered": 0,
+   "inBounds": 1,
+   "inBoundsCapacity": 0,
+   "placed": 1
+  },
+  "shop:bicycle": {
+   "count": 2,
+   "withCapacity": 0,
+   "capacity": 0,
+   "covered": 0,
+   "inBounds": 2,
+   "inBoundsCapacity": 0,
+   "placed": 0
+  }
+ },
+ "features": [
+  {
+   "id": "node/2467158055",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -172.66,
+    8.84
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "80",
+    "covered": "no"
+   },
+   "capacity": 80,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 80
+  },
+  {
+   "id": "node/2467158057",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -196.74,
+    -109.71
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/2467158058",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -12.12,
+    -3.56
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "86",
+    "covered": "no"
+   },
+   "capacity": 86,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 86
+  },
+  {
+   "id": "node/2467158059",
+   "category": "parking:unspecified covered",
+   "prop": "shelter",
+   "pos": [
+    -64.33,
+    62.26
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "26",
+    "covered": "yes"
+   },
+   "capacity": 26,
+   "covered": "yes",
+   "inBuilding": {
+    "id": "way/422876518",
+    "name": "Ackerman Union",
+    "kind": "university"
+   },
+   "placed": true,
+   "type": "shelter",
+   "capacityUsed": 26
+  },
+  {
+   "id": "node/2467158061",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    58.34,
+    -175.53
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "no"
+   },
+   "capacity": 6,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/2467158062",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    212.0,
+    -170.68
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "14",
+    "covered": "no"
+   },
+   "capacity": 14,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 14
+  },
+  {
+   "id": "node/2467158063",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    126.03,
+    -26.04
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "no",
+    "fee": "no"
+   },
+   "capacity": 6,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/2467158064",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    92.28,
+    43.42
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/2467158065",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    159.66,
+    184.02
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30",
+    "covered": "no"
+   },
+   "capacity": 30,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 30
+  },
+  {
+   "id": "node/2467158066",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    47.84,
+    148.58
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "12",
+    "covered": "no"
+   },
+   "capacity": 12,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 12
+  },
+  {
+   "id": "node/2467158067",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    61.33,
+    291.65
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "8"
+   },
+   "capacity": 8,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 8
+  },
+  {
+   "id": "node/2467158068",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -5.44,
+    276.43
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "44",
+    "covered": "no"
+   },
+   "capacity": 44,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 44
+  },
+  {
+   "id": "node/2467158070",
+   "category": "shop:bicycle",
+   "prop": null,
+   "pos": [
+    -177.78,
+    -107.71
+   ],
+   "inBounds": true,
+   "tags": {
+    "name": "UCLA Bike Shop",
+    "service:bicycle:diy": "yes",
+    "shop": "bicycle",
+    "website": "https://www.recreation.ucla.edu/bikeshop"
+   },
+   "covered": null,
+   "inBuilding": {
+    "id": "way/422876656",
+    "name": "Wooden West",
+    "kind": "yes"
+   },
+   "placed": false,
+   "why": "shop (inventory only)"
+  },
+  {
+   "id": "node/2467158072",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -218.13,
+    602.34
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "8"
+   },
+   "capacity": 8,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 8
+  },
+  {
+   "id": "node/2611960520",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    26.56,
+    415.69
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/2611960521",
+   "category": "other:government",
+   "prop": null,
+   "pos": [
+    -115.82,
+    328.01
+   ],
+   "inBounds": true,
+   "tags": {
+    "name": "UCLA Transportation",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "inBuilding": {
+    "id": "way/422876644",
+    "name": "Strathmore Building",
+    "kind": "yes"
+   },
+   "placed": false,
+   "why": "office / other (inventory only)"
+  },
+  {
+   "id": "node/2973811286",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    113.09,
+    286.56
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "18",
+    "covered": "no"
+   },
+   "capacity": 18,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 18
+  },
+  {
+   "id": "node/2973811287",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    151.5,
+    264.0
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "18",
+    "covered": "no"
+   },
+   "capacity": 18,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 18
+  },
+  {
+   "id": "node/2973811288",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    87.08,
+    253.39
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/2973811289",
+   "category": "parking:lockers",
+   "prop": "lockers",
+   "pos": [
+    401.21,
+    203.7
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers"
+   },
+   "covered": null,
+   "inBuilding": {
+    "id": "way/422876615",
+    "name": "Parking 2",
+    "kind": "yes"
+   },
+   "placed": false,
+   "why": "inside building Parking 2 (yes), 13.7 m from its outline: indoor parking"
+  },
+  {
+   "id": "node/2973811290",
+   "category": "parking:unspecified covered",
+   "prop": "shelter",
+   "pos": [
+    385.99,
+    187.85
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "capacity": "4",
+    "covered": "yes"
+   },
+   "capacity": 4,
+   "covered": "yes",
+   "inBuilding": {
+    "id": "way/422876615",
+    "name": "Parking 2",
+    "kind": "yes"
+   },
+   "placed": false,
+   "why": "inside building Parking 2 (yes), 7.7 m from its outline: indoor parking"
+  },
+  {
+   "id": "node/2973811292",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    443.44,
+    -160.05
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "no"
+   },
+   "capacity": 20,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/2973811293",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    458.48,
+    -173.51
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "no"
+   },
+   "capacity": 20,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/2973811294",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    414.2,
+    -247.76
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "check_date": "2025-11-27",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:stand": "yes",
+    "service:bicycle:tools": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/2973811295",
+   "category": "parking:stands covered",
+   "prop": "shelter",
+   "pos": [
+    192.47,
+    -282.14
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "yes"
+   },
+   "capacity": 6,
+   "covered": "yes",
+   "placed": true,
+   "type": "shelter",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/2973811298",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    327.42,
+    -290.42
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "102",
+    "covered": "no"
+   },
+   "capacity": 102,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 102
+  },
+  {
+   "id": "node/2973811300",
+   "category": "parking:wall_loops",
+   "prop": "rack_wave",
+   "pos": [
+    249.67,
+    -348.32
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "wall_loops",
+    "capacity": "26",
+    "covered": "no"
+   },
+   "capacity": 26,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_wave",
+   "capacityUsed": 26
+  },
+  {
+   "id": "node/3269868835",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    425.46,
+    -370.56
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   },
+   "capacity": 20,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/3446713207",
+   "category": "bike_counter",
+   "prop": null,
+   "pos": [
+    -181.2,
+    260.54
+   ],
+   "inBounds": true,
+   "tags": {
+    "name": "UCLA Strathmore Bike Counter",
+    "operator": "UCLA",
+    "website": "http://ucla-strathmore-bike-counter.visio-tools.com/"
+   },
+   "covered": null,
+   "placed": false,
+   "why": "counter display (inventory only)"
+  },
+  {
+   "id": "node/6759588086",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    -243.88,
+    1014.51
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "brand": "Dero",
+    "note": "Broxton Avenue Bike Corral",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:tools": "yes"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/7409109755",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -77.18,
+    115.71
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "60"
+   },
+   "capacity": 60,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 60
+  },
+  {
+   "id": "node/7566666524",
+   "category": "bike_share:Metro Bike Share",
+   "prop": "share_dock",
+   "pos": [
+    -501.94,
+    -173.38
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_rental",
+    "bicycle_rental": "dropoff_point",
+    "brand": "Metro Bike Share",
+    "capacity": "19",
+    "name": "Metro Bike Share",
+    "network": "Metro Bike Share",
+    "operator": "Bicycle Transit Systems"
+   },
+   "capacity": 19,
+   "covered": null,
+   "placed": true,
+   "type": "share_dock",
+   "capacityUsed": 19
+  },
+  {
+   "id": "node/7567650142",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -812.2,
+    -56.62
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/7579048135",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    214.46,
+    -177.93
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "covered": "no"
+   },
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/7579472757",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    13.09,
+    380.68
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   },
+   "capacity": 20,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/7579482791",
+   "category": "bike_share:Bruin Bike Share",
+   "prop": null,
+   "pos": [
+    129.05,
+    737.07
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_rental",
+    "network": "Bruin Bike Share"
+   },
+   "covered": null,
+   "placed": false,
+   "why": "Bruin Bike Share / Bike Share Connect hub: program superseded by Metro Bike Share (not placed)"
+  },
+  {
+   "id": "node/7579552399",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    210.72,
+    -10.76
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "34"
+   },
+   "capacity": 34,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 34
+  },
+  {
+   "id": "node/7579552401",
+   "category": "bike_share:Metro Bike Share",
+   "prop": "share_dock",
+   "pos": [
+    -35.74,
+    1110.84
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_rental",
+    "brand": "Metro Bike Share",
+    "capacity": "10",
+    "name": "Metro Bike Share Glendon",
+    "network": "Metro Bike Share",
+    "operator": "Bicycle Transit Systems"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "share_dock",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/7579552404",
+   "category": "bike_share:Metro Bike Share",
+   "prop": "share_dock",
+   "pos": [
+    -264.57,
+    990.06
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_rental",
+    "bicycle_rental": "docking_station",
+    "brand": "Metro Bike Share",
+    "capacity": "16",
+    "check_date": "2026-03-23",
+    "covered": "no",
+    "fee": "yes",
+    "level": "0",
+    "name": "Broxton & Weyburn",
+    "network": "Metro Bike Share",
+    "operator": "Bicycle Transit Systems"
+   },
+   "capacity": 16,
+   "covered": "no",
+   "placed": true,
+   "type": "share_dock",
+   "capacityUsed": 16
+  },
+  {
+   "id": "node/7579552405",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -137.76,
+    641.02
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   },
+   "capacity": 20,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/7579552406",
+   "category": "bike_share:Metro Bike Share",
+   "prop": "share_dock",
+   "pos": [
+    -124.67,
+    139.08
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_rental",
+    "brand": "Metro Bike Share",
+    "capacity": "19",
+    "covered": "no",
+    "name": "Metro Bike Share Gateway Plaza",
+    "network": "Metro Bike Share",
+    "operator": "Bicycle Transit Systems"
+   },
+   "capacity": 19,
+   "covered": "no",
+   "placed": true,
+   "type": "share_dock",
+   "capacityUsed": 19
+  },
+  {
+   "id": "node/7579552407",
+   "category": "bike_share:Bruin Bike Share",
+   "prop": null,
+   "pos": [
+    -495.94,
+    77.85
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_rental",
+    "network": "Bike Share Connect",
+    "operator": "Bruin Bike Share"
+   },
+   "covered": null,
+   "placed": false,
+   "why": "Bruin Bike Share / Bike Share Connect hub: program superseded by Metro Bike Share (not placed)"
+  },
+  {
+   "id": "node/7579552414",
+   "category": "bike_share:Metro Bike Share",
+   "prop": "share_dock",
+   "pos": [
+    381.94,
+    -294.16
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_rental",
+    "bicycle_rental": "docking_station",
+    "brand": "Metro Bike Share",
+    "capacity": "20",
+    "network": "Metro Bike Share",
+    "operator": "Bicycle Transit Systems"
+   },
+   "capacity": 20,
+   "covered": null,
+   "placed": true,
+   "type": "share_dock",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/7601308894",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    18.78,
+    -264.44
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/7601308895",
+   "category": "parking:lockers",
+   "prop": "lockers",
+   "pos": [
+    108.62,
+    -273.9
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "6",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "ref": "UCLA: Parking Structure 5 Level 1",
+    "website": "www.bikelink.org"
+   },
+   "capacity": 6,
+   "covered": null,
+   "placed": true,
+   "type": "lockers",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/7601339296",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    82.4,
+    280.38
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "16"
+   },
+   "capacity": 16,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 16
+  },
+  {
+   "id": "node/7601339297",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    72.98,
+    291.07
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "14"
+   },
+   "capacity": 14,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 14
+  },
+  {
+   "id": "node/7611573554",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -609.55,
+    -206.47
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "4",
+    "covered": "no"
+   },
+   "capacity": 4,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/7653963595",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -415.44,
+    1172.92
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/7653963596",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -406.51,
+    1047.4
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/7654140325",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -7.51,
+    -269.5
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/8040572415",
+   "category": "parking:rack",
+   "prop": "rack_wave",
+   "pos": [
+    140.11,
+    239.4
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "rack",
+    "covered": "no",
+    "fee": "no"
+   },
+   "covered": "no",
+   "placed": true,
+   "type": "rack_wave",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/8837220885",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -55.28,
+    146.03
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "no"
+   },
+   "capacity": 20,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/8847398788",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    140.99,
+    171.65
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/8847398789",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    144.64,
+    200.08
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/8855515494",
+   "category": "parking:rack",
+   "prop": "rack_wave",
+   "pos": [
+    -237.0,
+    1007.87
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "rack",
+    "capacity": "20"
+   },
+   "capacity": 20,
+   "covered": null,
+   "placed": true,
+   "type": "rack_wave",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/8855584607",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    311.77,
+    9.84
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "60"
+   },
+   "capacity": 60,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 60
+  },
+  {
+   "id": "node/8858852825",
+   "category": "parking:stands covered",
+   "prop": "shelter",
+   "pos": [
+    200.12,
+    507.98
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "yes"
+   },
+   "capacity": 20,
+   "covered": "yes",
+   "inBuilding": {
+    "id": "way/230758455",
+    "name": "UCLA School of Dentistry",
+    "kind": "university"
+   },
+   "placed": false,
+   "why": "inside building UCLA School of Dentistry (university), 9.9 m from its outline: indoor parking"
+  },
+  {
+   "id": "node/8866482122",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    225.64,
+    111.72
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "16",
+    "covered": "no"
+   },
+   "capacity": 16,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 16
+  },
+  {
+   "id": "node/8866871024",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    148.6,
+    277.65
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30"
+   },
+   "capacity": 30,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 30
+  },
+  {
+   "id": "node/8866871025",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    177.6,
+    277.78
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30"
+   },
+   "capacity": 30,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 30
+  },
+  {
+   "id": "node/8867191552",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -452.41,
+    1164.54
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/8946090017",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    253.75,
+    331.83
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/8946090018",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    226.91,
+    336.62
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10"
+   },
+   "capacity": 10,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/9335906595",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    227.31,
+    -16.03
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30"
+   },
+   "capacity": 30,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 30
+  },
+  {
+   "id": "node/9335906596",
+   "category": "parking:lockers",
+   "prop": "lockers",
+   "pos": [
+    208.24,
+    -28.62
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "8",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "ref": "UCLA: Powell Library",
+    "website": "www.bikelink.org"
+   },
+   "capacity": 8,
+   "covered": null,
+   "placed": true,
+   "type": "lockers",
+   "capacityUsed": 8
+  },
+  {
+   "id": "node/9347642979",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -361.34,
+    114.03
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6"
+   },
+   "capacity": 6,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/9347645935",
+   "category": "parking:stands covered",
+   "prop": "shelter",
+   "pos": [
+    171.08,
+    448.8
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "yes"
+   },
+   "capacity": 6,
+   "covered": "yes",
+   "inBuilding": {
+    "id": "way/422876590",
+    "name": "Life Sciences Building",
+    "kind": "university"
+   },
+   "placed": true,
+   "type": "shelter",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/9347645945",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    142.23,
+    399.28
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "35"
+   },
+   "capacity": 35,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 35
+  },
+  {
+   "id": "node/9456327129",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    153.64,
+    590.87
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20"
+   },
+   "capacity": 20,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/9464287007",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    388.25,
+    -33.69
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "10",
+    "covered": "no",
+    "fee": "no"
+   },
+   "capacity": 10,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 10
+  },
+  {
+   "id": "node/9464287008",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    421.76,
+    -50.4
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "12",
+    "covered": "no",
+    "fee": "no"
+   },
+   "capacity": 12,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 12
+  },
+  {
+   "id": "node/9802660257",
+   "category": "parking:stands covered",
+   "prop": "shelter",
+   "pos": [
+    306.93,
+    -370.82
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "yes",
+    "fee": "no"
+   },
+   "capacity": 20,
+   "covered": "yes",
+   "inBuilding": {
+    "id": "relation/12967374",
+    "name": "Bunche Hall",
+    "kind": "university"
+   },
+   "placed": true,
+   "type": "shelter",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/9930505646",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -528.89,
+    -190.39
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/9932341658",
+   "category": "parking:safe_loops",
+   "prop": "rack_u",
+   "pos": [
+    -200.9,
+    575.89
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "safe_loops",
+    "capacity": "8",
+    "covered": "no"
+   },
+   "capacity": 8,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 8
+  },
+  {
+   "id": "node/10213278269",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    413.15,
+    63.93
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6"
+   },
+   "capacity": 6,
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/10301741209",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -583.99,
+    -202.68
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "5",
+    "covered": "no"
+   },
+   "capacity": 5,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 5
+  },
+  {
+   "id": "node/10301741309",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -603.27,
+    -204.34
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "4",
+    "covered": "no"
+   },
+   "capacity": 4,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/10717925075",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    368.74,
+    99.71
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "30",
+    "covered": "no",
+    "fee": "no"
+   },
+   "capacity": 30,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 30
+  },
+  {
+   "id": "node/10717925089",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    355.9,
+    100.29
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/10717925090",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    -111.78,
+    334.94
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/10717925091",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -106.5,
+    335.33
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/10717925092",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    -201.92,
+    581.43
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "service:bicycle:stand": "yes",
+    "service:bicycle:tools": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/10717925093",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    -523.54,
+    -165.26
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/10717937015",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    -693.71,
+    -426.11
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/10717937030",
+   "category": "repair_station",
+   "prop": "repair_stand",
+   "pos": [
+    -179.47,
+    -110.75
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_repair_station",
+    "service:bicycle:diy": "yes",
+    "service:bicycle:pump": "yes",
+    "website": "https://main.transportation.ucla.edu/getting-to-ucla/bike/ucla-bike-repair-stands"
+   },
+   "covered": null,
+   "inBuilding": {
+    "id": "way/422876656",
+    "name": "Wooden West",
+    "kind": "yes"
+   },
+   "placed": true,
+   "type": "repair_stand",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/10717964207",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -328.92,
+    219.67
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/10717964211",
+   "category": "bike_counter",
+   "prop": null,
+   "pos": [
+    -109.97,
+    731.74
+   ],
+   "inBounds": true,
+   "tags": {
+    "name": "UCLA Westwood Bike Counter",
+    "operator": "UCLA",
+    "website": "http://ucla-westwood-bike-counter.visio-tools.com/"
+   },
+   "covered": null,
+   "placed": false,
+   "why": "counter display (inventory only)"
+  },
+  {
+   "id": "node/10717975854",
+   "category": "parking:lockers",
+   "prop": "lockers",
+   "pos": [
+    360.4,
+    98.81
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "8",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "ref": "UCLA: Schoenberg",
+    "website": "www.bikelink.org"
+   },
+   "capacity": 8,
+   "covered": null,
+   "placed": true,
+   "type": "lockers",
+   "capacityUsed": 8
+  },
+  {
+   "id": "node/10717975855",
+   "category": "parking:lockers",
+   "prop": "lockers",
+   "pos": [
+    -272.3,
+    -194.17
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "6",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "ref": "UCLA: Parking Structure 7",
+    "website": "www.bikelink.org"
+   },
+   "capacity": 6,
+   "covered": null,
+   "placed": true,
+   "type": "lockers",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/10717975856",
+   "category": "parking:lockers",
+   "prop": "lockers",
+   "pos": [
+    -86.04,
+    502.63
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "lockers",
+    "capacity": "8",
+    "fee": "yes",
+    "operator": "BIKELINK",
+    "ref": "UCLA: School of Medicine",
+    "website": "www.bikelink.org"
+   },
+   "capacity": 8,
+   "covered": null,
+   "placed": true,
+   "type": "lockers",
+   "capacityUsed": 8
+  },
+  {
+   "id": "node/10721904915",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    187.87,
+    123.19
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "6",
+    "covered": "no"
+   },
+   "capacity": 6,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 6
+  },
+  {
+   "id": "node/10722587623",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    239.86,
+    -611.25
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "private",
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/10722642830",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    341.78,
+    378.52
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/10724782997",
+   "category": "scooter:escooter_rental",
+   "prop": "scooter_corral",
+   "pos": [
+    -151.6,
+    261.75
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "escooter_rental"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "scooter_corral",
+   "capacityUsed": 0
+  },
+  {
+   "id": "node/10726914114",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -706.13,
+    830.38
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/10728658835",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -925.32,
+    -361.09
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/11149427456",
+   "category": "shop:bicycle",
+   "prop": null,
+   "pos": [
+    -383.01,
+    897.32
+   ],
+   "inBounds": true,
+   "tags": {
+    "name": "Sunryde",
+    "shop": "bicycle"
+   },
+   "covered": null,
+   "inBuilding": {
+    "id": "way/425181705",
+    "name": null,
+    "kind": "retail"
+   },
+   "placed": false,
+   "why": "shop (inventory only)"
+  },
+  {
+   "id": "node/12113217845",
+   "category": "parking:stands covered",
+   "prop": "shelter",
+   "pos": [
+    51.8,
+    198.45
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "20",
+    "covered": "yes",
+    "fee": "no"
+   },
+   "capacity": 20,
+   "covered": "yes",
+   "placed": true,
+   "type": "shelter",
+   "capacityUsed": 20
+  },
+  {
+   "id": "node/12191579386",
+   "category": "bike_share:Metro Bike Share",
+   "prop": "share_dock",
+   "pos": [
+    -556.24,
+    1009.79
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_rental",
+    "brand": "Metro Bike Share",
+    "capacity": "12",
+    "name": "Metro Bike Share Weyburn",
+    "network": "Metro Bike Share",
+    "operator": "Bicycle Transit Systems"
+   },
+   "capacity": 12,
+   "covered": null,
+   "placed": true,
+   "type": "share_dock",
+   "capacityUsed": 12
+  },
+  {
+   "id": "node/12855434701",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    18.31,
+    932.34
+   ],
+   "inBounds": true,
+   "tags": {
+    "access": "yes",
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "12",
+    "covered": "no",
+    "indoor": "no"
+   },
+   "capacity": 12,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 12
+  },
+  {
+   "id": "node/13182317304",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -858.47,
+    -228.15
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/13336780479",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    214.44,
+    -185.29
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "covered": "no"
+   },
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/13954888995",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    286.56,
+    -188.53
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "covered": "no"
+   },
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/13954899211",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    430.36,
+    -487.77
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "covered": "no"
+   },
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/13954908022",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    410.65,
+    -384.47
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/13954938910",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    285.71,
+    -175.64
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "covered": "no"
+   },
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/14179670016",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -17.9,
+    635.62
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/14179687143",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -26.42,
+    737.11
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/14179687145",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -26.3,
+    723.79
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "node/14182087245",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    54.0,
+    217.41
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "inBuilding": {
+    "id": "relation/6287582",
+    "name": "Boelter Hall",
+    "kind": "university"
+   },
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 4
+  },
+  {
+   "id": "way/978873068",
+   "category": "motorcycle_parking",
+   "prop": null,
+   "pos": [
+    328.62,
+    154.32
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "motorcycle_parking"
+   },
+   "covered": null,
+   "placed": false,
+   "why": "not a bike facility"
+  },
+  {
+   "id": "way/1077844378",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -729.43,
+    50.51
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 16
+  },
+  {
+   "id": "way/1083630079",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -500.81,
+    -227.55
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 24
+  },
+  {
+   "id": "way/1083630080",
+   "category": "parking:stands",
+   "prop": "rack_u",
+   "pos": [
+    -522.96,
+    -174.31
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking",
+    "bicycle_parking": "stands",
+    "capacity": "11",
+    "covered": "no"
+   },
+   "capacity": 11,
+   "covered": "no",
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 11
+  },
+  {
+   "id": "way/1152284139",
+   "category": "parking:unspecified",
+   "prop": "rack_u",
+   "pos": [
+    -690.1,
+    -429.6
+   ],
+   "inBounds": true,
+   "tags": {
+    "amenity": "bicycle_parking"
+   },
+   "covered": null,
+   "placed": true,
+   "type": "rack_u",
+   "capacityUsed": 12
+  }
+ ]
+}
