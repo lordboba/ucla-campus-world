@@ -7,8 +7,7 @@ import { isSimpleRing, pointInRing, signedArea, simplifyRing } from '../../src/s
 import { buildChunkGeometry, buildingExtent, chunkGeometryTransferables, entranceGroundHeights, prepareFootprint, resolveRoof, type BuildLod, type ChunkGeometry } from '../../src/stream/geometry.ts';
 import { BUILD_JOB, streamJobHandlers, type ChunkBuildRequest } from '../../src/stream/jobs.ts';
 import { buildingPrisms } from '../../src/stream/prisms.ts';
-import { CAMPUS_CORE, roofSpecFor } from '../../src/stream/roofRule.ts';
-import { scatterTrees, treeScatterPreset } from '../../src/stream/treeScatter.ts';
+import { roofSpecFor } from '../../src/stream/roofRule.ts';
 import { uclaTerrain, uclaZone } from './_data.ts';
 
 const zone = uclaZone();
@@ -229,7 +228,7 @@ describe('buildChunkGeometry on the real ucla zone (all 1454 buildings, 3 LODs)'
     expect(bad).toEqual([]);
   });
 
-  it('the rosebowl zone builds at every LOD, yields prisms and scatters trees', () => {
+  it('the rosebowl zone builds at every LOD and yields prisms', () => {
     const rb = JSON.parse(new TextDecoder().decode(readFileSync(new URL('../../public/world/rosebowl.json', import.meta.url)))) as Zone;
     const rbGround = (JSON.parse(new TextDecoder().decode(readFileSync(new URL('../../public/world/terrain-rosebowl.json', import.meta.url)))) as { buildingGround: Record<string, { y: number; yMax: number }> }).buildingGround;
     let n = 0;
@@ -244,9 +243,6 @@ describe('buildChunkGeometry on the real ucla zone (all 1454 buildings, 3 LODs)'
     }
     expect(n).toBe(rb.buildings.length);
     expect(buildingPrisms(rb, rbGround).length).toBe(rb.buildings.length);
-    const t = scatterTrees(rb, treeScatterPreset('desktop'));
-    expect(t.count).toBeLessThanOrEqual(treeScatterPreset('desktop').maxTrees);
-    for (const v of t.position) expect(Number.isFinite(v)).toBe(true);
   });
 });
 
@@ -256,7 +252,7 @@ describe('building parts (minHeight) and terrain seating', () => {
   };
   const seat = { 'test/part': { y: 4, yMax: 7 } };
 
-  it('parts and elevated blocks (minHeight) float at seat + minHeight with a closed underside and no plinth or doors', () => {
+  it('parts and elevated blocks (minHeight) float at seat + minHeight with a closed underside; grounded buildings sink 1 m below the lowest ground', () => {
     for (const lod of LODS) {
       const g = buildChunkGeometry([part], seat, lod);
       const ms = measure(g, 0, g.index.length);
@@ -284,18 +280,15 @@ describe('building parts (minHeight) and terrain seating', () => {
     expect(el).toMatchObject({ baseY: 5.5, grounded: false, plinthHeight: 0 });
     expect(el.y0).toBeCloseTo(5.5 + 25.2, 5);
     expect(buildChunkGeometry([b], table, 0).bounds[1]).toBeCloseTo(el.baseY + (b.minHeight as number), 3);
-  });
 
-  it('grounded buildings stand on the highest ground and reach 1 m below the lowest', () => {
-    const b: Building = { ...part, id: 'test/ground', minHeight: undefined, kind: 'university', name: 'Test Hall' };
-    const table = { 'test/ground': { y: 4, yMax: 7 } };
+    // grounded buildings stand on the highest ground and reach 1 m below the lowest
+    const gb: Building = { ...part, id: 'test/ground', minHeight: undefined, kind: 'university', name: 'Test Hall' };
     for (const lod of LODS) {
-      const g = buildChunkGeometry([b], table, lod);
+      const g = buildChunkGeometry([gb], { 'test/ground': { y: 4, yMax: 7 } }, lod);
       expect(g.bounds[1]).toBeCloseTo(3, 5);          // lowest ground 4 - embed 1
       expect(g.bounds[4]).toBeGreaterThanOrEqual(37 - 1e-4);
     }
-    // missing table entry: flat ground at y 0
-    expect(buildChunkGeometry([b], null, 1).bounds[1]).toBeCloseTo(-1, 5);
+    expect(buildChunkGeometry([gb], null, 1).bounds[1]).toBeCloseTo(-1, 5); // missing table entry: flat ground at y 0
   });
 
   it('LOD 0 has doors at the seat level (dropping to grade when entrance heights are given), LOD 1 has none', () => {
@@ -370,21 +363,10 @@ describe('building parts (minHeight) and terrain seating', () => {
 });
 
 describe('roof rule', () => {
-  it('is deterministic and depends only on the building', () => {
-    for (const b of zone.buildings.slice(0, 300)) {
-      const a = roofSpecFor(b);
-      const copy = JSON.parse(JSON.stringify(b)) as Building;
-      expect(roofSpecFor(copy)).toEqual(a);
-      const moved: Building = { ...copy, centroid: [0, 0], entrances: [] };
-      expect(roofSpecFor(moved)).toEqual(a);
-    }
-  });
-
-  it('picks roof kinds: terracotta hipped campus core, explicit tags, utility kinds, pitched houses, flat institutions', () => {
+  it('picks roof kinds deterministically: terracotta hipped campus core, explicit tags, utility kinds, pitched houses, flat institutions', () => {
     for (const name of ['Royce Hall', 'Powell Library', 'Haines Hall', 'Kerckhoff Hall', 'Moore Hall']) {
       const b = zone.buildings.find((x) => x.name === name);
       if (!b) throw new Error(`${name} not in zone`);
-      expect(CAMPUS_CORE.test(name)).toBe(true);
       const r = roofSpecFor(b);
       expect(r).toMatchObject({ kind: 'hipped', tile: Tile.RoofTile, tint: [1, 1, 1], rule: 'campus-core' });
     }
@@ -408,6 +390,11 @@ describe('roof rule', () => {
     expect(kinds.get('hipped')).toBeGreaterThan(houses.length * 0.35);
     for (const b of zone.buildings.filter((x) => x.kind === 'hospital' || x.kind === 'parking' || x.kind === 'stadium')) {
       expect(['flat', 'parapet']).toContain(roofSpecFor(b).kind);
+    }
+    // deterministic, and independent of the centroid / entrances (depends only on the shape and tags)
+    for (const b of zone.buildings.slice(0, 300)) {
+      const moved: Building = { ...(JSON.parse(JSON.stringify(b)) as Building), centroid: [0, 0], entrances: [] };
+      expect(roofSpecFor(moved)).toEqual(roofSpecFor(b));
     }
   });
 

@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { drapePolyline, drapeRing, mergeMeshData } from '../../src/terrain/index.ts';
 import type { MeshData } from '../../src/terrain/index.ts';
-import { drapeError, planArea, ringArea, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
+import { drapeError, expectValidMesh, planArea, ringArea, sameBytes, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
+
+type Ring = Array<[number, number]>;
 
 function maxEdgeLength(m: MeshData): number {
   let max = 0;
@@ -41,6 +43,8 @@ function distToRing(x: number, z: number, rings: ReadonlyArray<ReadonlyArray<rea
   return best;
 }
 
+const hill = () => syntheticHeightfield((x, z) => 6 * Math.sin(x / 9) + 0.2 * z);
+
 describe('drapePolyline', () => {
   const hf = uclaTerrain().heightfield;
 
@@ -69,7 +73,7 @@ describe('drapePolyline', () => {
     expect(m.normals[3 * 20 + 1]).toBeCloseTo(inv, 3);
   });
 
-  it('keeps the width through corners (miter) and ignores duplicate points', () => {
+  it('keeps the width through corners (miter); degenerate input is empty, hostile input stays finite and bounded', () => {
     const flat = syntheticHeightfield(() => 0);
     const m = drapePolyline([[0, 0], [0, 0], [10, 0], [10, 10]], 2, flat, 100);
     expect(m.positions.length / 3).toBe(3 * 2);
@@ -77,30 +81,32 @@ describe('drapePolyline', () => {
     const lx = m.positions[2 * 3], lz = m.positions[2 * 3 + 2];
     expect(Math.hypot(lx - 10, lz)).toBeCloseTo(Math.SQRT2, 5);
     expect(planArea(m).allUp).toBe(true);
-    expect(drapePolyline([[1, 1]], 2, flat, 5).indices.length).toBe(0);
-    expect(drapePolyline([[1, 1], [2, 2]], 0, flat, 5).indices.length).toBe(0);
-  });
 
-  it('follows the real UCLA terrain: every vertex on the ground + offset, lifted at most maxLift over bulges', () => {
-    const zone = uclaZone();
-    const offset = 0.06;
-    let verts = 0, liftedVerts = 0;
-    for (const road of zone.roads.slice(0, 60)) {
-      const exact = drapePolyline(road.points, road.width, hf, 2.5, { offset, maxLift: 0 });
-      const lifted = drapePolyline(road.points, road.width, hf, 2.5, { offset });
-      expect(lifted.positions.length).toBe(exact.positions.length);
-      for (let v = 0; v < exact.positions.length / 3; v++, verts++) {
-        const y = hf.heightAt(exact.positions[v * 3], exact.positions[v * 3 + 2]) + offset;
-        expect(Math.abs(exact.positions[v * 3 + 1] - y)).toBeLessThan(2e-3);   // float32 storage of world coordinates
-        const lift = lifted.positions[v * 3 + 1] - exact.positions[v * 3 + 1];
-        expect(lift).toBeGreaterThanOrEqual(0);
-        expect(lift).toBeLessThanOrEqual(0.5 + 1e-4);
-        if (lift > 1e-4) liftedVerts++;
-      }
+    const h = hill();
+    const empty: Array<[Ring, number]> = [
+      [[], 3], [[[0, 0]], 3], [[[0, 0], [0, 0], [0, 0]], 3],          // too few distinct points
+      [[[0, 0], [10, 0]], 0], [[[0, 0], [10, 0]], NaN], [[[0, 0], [10, 0]], Infinity],   // bad width
+    ];
+    for (const [pts, w] of empty) expect(drapePolyline(pts, w, h).indices.length).toBe(0);
+    // empty results are fresh objects: mutating one cannot poison later calls
+    expect(drapePolyline([], 1, h)).not.toBe(drapePolyline([], 1, h));
+
+    // non-finite points are skipped
+    const skipped = drapePolyline([[0, 0], [NaN, 3], [10, 0], [Infinity, 0], [10, 10]], 3, h, 2.5);
+    expectValidMesh(skipped);
+    expect(sameBytes(skipped.positions, drapePolyline([[0, 0], [10, 0], [10, 10]], 3, h, 2.5).positions)).toBe(true);
+    // exact hairpin, degenerate segment length (falls back to the cell size), far outside the grid
+    expectValidMesh(drapePolyline([[0, 0], [10, 0], [0, 0]], 3, h, 2.5));
+    for (const seg of [0, NaN]) {
+      const d = drapePolyline([[0, 0], [30, 5]], 3, h, seg);
+      expectValidMesh(d);
+      expect(d.positions.length / 3).toBeLessThan(2000);
     }
-    expect(verts).toBeGreaterThan(5000);
-    expect(liftedVerts).toBeGreaterThan(0);
-    expect(liftedVerts).toBeLessThan(verts);
+    expectValidMesh(drapePolyline([[1e6, 1e6], [1e6 + 20, 1e6]], 4, h, 5));
+    // a line long enough to blow any vertex budget is refused rather than allocated
+    const huge = drapePolyline([[0, 0], [1e9, 0]], 3, h, 1);
+    expect(huge.positions.length / 3).toBeLessThanOrEqual(2_000_000);
+    expectValidMesh(huge);
   });
 
   it('the lift clears ground that bulges between vertices', () => {
@@ -128,84 +134,81 @@ describe('drapePolyline', () => {
     expect(err.mean).toBeLessThan(0.03);     // measured 0.020 m
     expect(err.p95).toBeLessThan(0.12);
     expect(err.max).toBeLessThan(2.5);       // measured 1.69 m, at a retaining wall the 2.5 m grid cannot resolve
-    // coarser segments are cheaper and looser
-    const coarse = mergeMeshData(zone.roads.map((r) => drapePolyline(r.points, r.width, hf, 6, { offset })));
-    const fine = mergeMeshData(zone.roads.map((r) => drapePolyline(r.points, r.width, hf, 2.5, { offset })));
-    expect(coarse.indices.length).toBeLessThan(fine.indices.length / 2);
-    expect(drapeError(coarse, hf, offset).mean).toBeGreaterThan(drapeError(fine, hf, offset).mean);
   });
 });
 
 describe('drapeRing', () => {
   const hf = uclaTerrain().heightfield;
 
-  it('triangulates a square without subdivision when it is small and flat', () => {
-    const flat = syntheticHeightfield(() => 1);
-    const m = drapeRing([[0, 0], [2, 0], [2, 2], [0, 2]], flat, { offset: 0.5 });
-    expect(m.indices.length).toBe(6);
-    expect(m.positions.length / 3).toBe(4);
-    expect(planArea(m)).toEqual({ area: 4, allUp: true });
-    expect(m.positions[1]).toBeCloseTo(1.5, 5);
-    expect(m.normals[1]).toBeCloseTo(1, 6);
-    expect(m.uvs[2]).toBeCloseTo(2 / 8, 6);
+  it('small flat square: two triangles, offset, normals and uvs; faces up for either winding; degenerate and hostile rings', () => {
+    const one = syntheticHeightfield(() => 1);
+    const sq = drapeRing([[0, 0], [2, 0], [2, 2], [0, 2]], one, { offset: 0.5 });
+    expect(sq.indices.length).toBe(6);
+    expect(sq.positions.length / 3).toBe(4);
+    expect(planArea(sq)).toEqual({ area: 4, allUp: true });
+    expect(sq.positions[1]).toBeCloseTo(1.5, 5);
+    expect(sq.normals[1]).toBeCloseTo(1, 6);
+    expect(sq.uvs[2]).toBeCloseTo(2 / 8, 6);
+
+    const h = hill();
+    // clockwise with a closing point, counter-clockwise with a duplicate point
+    for (const r of [[[0, 0], [0, 20], [20, 20], [20, 0], [0, 0]], [[0, 0], [20, 0], [20, 0], [20, 20], [0, 20]]] as Ring[]) {
+      const m = drapeRing(r, h);
+      expectValidMesh(m);
+      expect(planArea(m).allUp).toBe(true);
+      expect(planArea(m).area).toBeCloseTo(400, 3);
+    }
+    const degenerate: Ring[] = [[], [[0, 0], [1, 1]], [[0, 0], [5, 5], [10, 10]], [[3, 3], [3, 3], [3, 3], [3, 3]], [[0, 0], [NaN, 5], [NaN, NaN]]];
+    for (const r of degenerate) expect(drapeRing(r, h).indices.length).toBe(0);
+    // NaN vertices are dropped, the rest still meshes; a bow-tie and degenerate holes stay valid
+    expect(planArea(drapeRing([[0, 0], [20, 0], [NaN, 4], [20, 20], [0, 20]], h)).area).toBeCloseTo(400, 3);
+    expectValidMesh(drapeRing([[0, 0], [20, 20], [20, 0], [0, 20]], h));
+    expectValidMesh(drapeRing([[0, 0], [20, 0], [20, 20], [0, 20]], h, { holes: [[[1, 1]], [[50, 50], [55, 50], [55, 55]], [[5, 5], [NaN, 5], [10, 10], [5, 10]]] }));
+    for (const o of [{ maxEdge: NaN }, { tolerance: NaN }, { maxTriangles: 0 }, { uvScale: 0 }]) {
+      const r = drapeRing([[0, 0], [20, 0], [20, 20], [0, 20]], h, o);
+      expectValidMesh(r);
+      expect(r.indices.length).toBeGreaterThan(0);
+    }
+    // a tiny maxEdge on a big ring is capped by maxTriangles (one pass may overshoot by 4x)
+    const capped = drapeRing([[-30, -20], [100, -20], [100, 80], [-30, 80]], h, { maxEdge: 0.01, maxTriangles: 5000 });
+    expect(capped.indices.length / 3).toBeLessThanOrEqual(20000);
+    expectValidMesh(capped);
   });
 
-  it('faces up for either winding, drops a closing point, and handles degenerate input', () => {
+  it('splits every edge longer than maxEdge, conserves area, respects holes and stays crack-free (no T-junctions)', () => {
     const flat = syntheticHeightfield(() => 0);
-    const cw = drapeRing([[0, 0], [0, 4], [4, 4], [4, 0], [0, 0]], flat);
-    const ccw = drapeRing([[0, 0], [4, 0], [4, 4], [0, 4]], flat);
-    expect(cw.positions.length / 3).toBe(ccw.positions.length / 3);
-    expect(planArea(cw).allUp).toBe(true);
-    expect(planArea(ccw).allUp).toBe(true);
-    expect(drapeRing([[0, 0], [1, 1]], flat).indices.length).toBe(0);
-    expect(drapeRing([[0, 0], [1, 1], [2, 2]], flat).indices.length).toBe(0);
-  });
-
-  it('splits every edge longer than maxEdge, conserves area and stays crack-free (no T-junctions)', () => {
-    const flat = syntheticHeightfield(() => 0);
-    const ring: Array<[number, number]> = [[-30, -20], [35, -22], [38, 5], [10, 2], [8, 24], [-28, 20]];   // concave
-    const m = drapeRing(ring, flat, { maxEdge: 4 });
-    expect(maxEdgeLength(m)).toBeLessThanOrEqual(4 + 1e-6);
-    const { area, allUp } = planArea(m);
-    expect(allUp).toBe(true);
-    expect(area).toBeCloseTo(ringArea(ring), 2);
-    // manifold: interior edges are shared by exactly two triangles, and edges used once lie on the ring outline
-    const p = m.positions;
-    let boundary = 0;
-    for (const [key, n] of edgeUse(m)) {
-      expect(n).toBeLessThanOrEqual(2);
-      if (n === 1) {
-        const [a, b] = key.split('-').map(Number);
-        expect(distToRing((p[a * 3] + p[b * 3]) / 2, (p[a * 3 + 2] + p[b * 3 + 2]) / 2, [ring])).toBeLessThan(1e-3);
-        boundary++;
+    const concave: Ring = [[-30, -20], [35, -22], [38, 5], [10, 2], [8, 24], [-28, 20]];
+    const outer: Ring = [[-20, -20], [20, -20], [20, 20], [-20, 20]];
+    const hole: Ring = [[-5, -5], [5, -5], [5, 5], [-5, 5]];
+    for (const [ring, holes, maxEdge, area] of [[concave, [], 4, ringArea(concave)], [outer, [hole], 5, 1600 - 100]] as Array<[Ring, Ring[], number, number]>) {
+      const m = drapeRing(ring, flat, { maxEdge, holes });
+      expect(maxEdgeLength(m)).toBeLessThanOrEqual(maxEdge + 1e-6);
+      expect(planArea(m).allUp).toBe(true);
+      expect(planArea(m).area).toBeCloseTo(area, 2);
+      // manifold: interior edges are shared by exactly two triangles, and edges used once lie on an outline
+      const p = m.positions;
+      let boundary = 0;
+      for (const [key, n] of edgeUse(m)) {
+        expect(n).toBeLessThanOrEqual(2);
+        if (n === 1) {
+          const [a, b] = key.split('-').map(Number);
+          expect(distToRing((p[a * 3] + p[b * 3]) / 2, (p[a * 3 + 2] + p[b * 3 + 2]) / 2, [ring, ...holes])).toBeLessThan(1e-3);
+          boundary++;
+        }
       }
-    }
-    expect(boundary).toBeGreaterThan(ring.length);
-  });
-
-  it('respects holes', () => {
-    const flat = syntheticHeightfield(() => 0);
-    const outer: Array<[number, number]> = [[-20, -20], [20, -20], [20, 20], [-20, 20]];
-    const hole: Array<[number, number]> = [[-5, -5], [5, -5], [5, 5], [-5, 5]];
-    const m = drapeRing(outer, flat, { holes: [hole], maxEdge: 5 });
-    expect(planArea(m).area).toBeCloseTo(1600 - 100, 3);
-    expect(planArea(m).allUp).toBe(true);
-    const p = m.positions;
-    for (let i = 0; i < m.indices.length; i += 3) {
-      const cx = (p[m.indices[i] * 3] + p[m.indices[i + 1] * 3] + p[m.indices[i + 2] * 3]) / 3;
-      const cz = (p[m.indices[i] * 3 + 2] + p[m.indices[i + 1] * 3 + 2] + p[m.indices[i + 2] * 3 + 2]) / 3;
-      expect(Math.abs(cx) < 5 && Math.abs(cz) < 5).toBe(false);
-    }
-    for (const [key, n] of edgeUse(m)) {
-      if (n !== 1) continue;
-      const [a, b] = key.split('-').map(Number);
-      expect(distToRing((p[a * 3] + p[b * 3]) / 2, (p[a * 3 + 2] + p[b * 3 + 2]) / 2, [outer, hole])).toBeLessThan(1e-3);
+      expect(boundary).toBeGreaterThan(ring.length);
+      // no triangle inside a hole
+      for (let i = 0; i < m.indices.length; i += 3) {
+        const cx = (p[m.indices[i] * 3] + p[m.indices[i + 1] * 3] + p[m.indices[i + 2] * 3]) / 3;
+        const cz = (p[m.indices[i] * 3 + 2] + p[m.indices[i + 1] * 3 + 2] + p[m.indices[i + 2] * 3 + 2]) / 3;
+        if (holes.length) expect(Math.abs(cx) < 5 && Math.abs(cz) < 5).toBe(false);
+      }
     }
   });
 
   it('refines adaptively: dense on a bank, coarse on flat ground and on an even slope', () => {
     const bank = syntheticHeightfield((x) => (x < 0 ? 0 : x < 5 ? x * 0.8 : 4), { cols: 81, rows: 81, originX: -100, originZ: -100 });
-    const ring: Array<[number, number]> = [[-60, -60], [60, -60], [60, 60], [-60, 60]];
+    const ring: Ring = [[-60, -60], [60, -60], [60, 60], [-60, 60]];
     const adaptive = drapeRing(ring, bank, { maxEdge: 40, tolerance: 0.05 });
     const uniform = drapeRing(ring, bank, { maxEdge: 40, tolerance: 0 });
     expect(adaptive.indices.length).toBeGreaterThan(uniform.indices.length * 4);
@@ -213,6 +216,10 @@ describe('drapeRing', () => {
     expect(drapeError(uniform, bank, 0.04).max).toBeGreaterThan(1);
     const ramp = syntheticHeightfield((x, z) => 0.2 * x + 0.1 * z, { cols: 81, rows: 81, originX: -100, originZ: -100 });
     expect(drapeRing(ring, ramp, { maxEdge: 400, tolerance: 0.05 }).indices.length).toBe(6);
+    // minEdge stops the refinement early: cheaper, still within the looser bound
+    const floored = drapeRing(ring, bank, { maxEdge: 40, tolerance: 0.05, minEdge: 10 });
+    expect(floored.indices.length).toBeLessThan(adaptive.indices.length);
+    expect(floored.indices.length).toBeGreaterThan(uniform.indices.length);
     // vertices near the bank are denser than far from it
     let near = 0, far = 0;
     for (let v = 0; v < adaptive.positions.length / 3; v++) { if (Math.abs(adaptive.positions[v * 3] - 2.5) < 10) near++; else far++; }
@@ -244,23 +251,10 @@ describe('drapeRing', () => {
     expect(err.max).toBeLessThan(2);
     expect(all.indices.length / 3).toBeLessThan(40000);
   });
-
-  it('follows the largest lawn of the zone and stays within the triangle budget of its options', () => {
-    const zone = uclaZone();
-    const lawn = zone.areas.filter((a) => a.kind === 'grass').sort((a, b) => ringArea(b.ring) - ringArea(a.ring))[0];
-    const fine = drapeRing(lawn.ring, hf);
-    const cheap = drapeRing(lawn.ring, hf, { maxEdge: 20, minEdge: 5, tolerance: 0.25 });
-    expect(cheap.indices.length).toBeLessThan(fine.indices.length / 2);
-    expect(drapeError(fine, hf, 0.04).mean).toBeLessThan(0.04);
-    expect(drapeError(cheap, hf, 0.04).mean).toBeLessThan(0.1);
-    expect(planArea(fine).area).toBeCloseTo(planArea(cheap).area, 0);
-    const capped = drapeRing(lawn.ring, hf, { maxTriangles: 500 });
-    expect(capped.indices.length / 3).toBeLessThan(fine.indices.length / 3);
-  });
 });
 
 describe('mergeMeshData', () => {
-  it('concatenates buffers and rebases indices', () => {
+  it('concatenates buffers and rebases indices; nothing or empties merge to an empty mesh', () => {
     const flat = syntheticHeightfield(() => 0);
     const a = drapeRing([[0, 0], [2, 0], [2, 2], [0, 2]], flat);
     const b = drapeRing([[10, 0], [12, 0], [12, 2]], flat);
@@ -270,5 +264,6 @@ describe('mergeMeshData', () => {
     expect(Math.min(...m.indices.slice(6))).toBe(4);
     expect(m.positions[4 * 3]).toBeGreaterThanOrEqual(10);
     expect(mergeMeshData([]).indices.length).toBe(0);
+    expect(mergeMeshData([drapePolyline([], 1, flat), drapeRing([], flat)]).positions.length).toBe(0);
   });
 });

@@ -98,6 +98,12 @@ export interface QuestManagerOptions {
    * to the ground while the traversal feature is absent). Must return a usable plan; a throw / junk keeps the original.
    */
   transformPlan?: (plan: QuestPlan) => QuestPlan;
+  /**
+   * false: the game has its own Class Rush presentation (the integrated game's game/rushMode.ts: banner, waypoint,
+   * claim, offline rounds). The manager then only holds the opt-in (board card, persistence, rush:opt, the
+   * win cosmetic): no rush tracker instance, no rush waypoint, no rush toasts. Default true.
+   */
+  rushTracker?: boolean;
 }
 
 // ---------------------------------------------------------------- observable state
@@ -189,6 +195,7 @@ export class QuestManager {
   private readonly clock: () => number;
   private readonly genOptions: () => QuestGenOptions;
   private readonly transformPlan: ((plan: QuestPlan) => QuestPlan) | undefined;
+  private readonly rushTracker: boolean;
   private data: QuestData | null = null;
   private landmarkAlias = new Map<string, string[]>();
 
@@ -236,6 +243,7 @@ export class QuestManager {
     const go = opts.genOptions;
     this.genOptions = typeof go === 'function' ? () => { try { return go() ?? {}; } catch (err) { console.error('[quests] genOptions threw', err); return {}; } } : () => go ?? {};
     this.transformPlan = opts.transformPlan;
+    this.rushTracker = opts.rushTracker !== false;
     this.playerId = opts.playerId ?? null;
     const { save, status } = loadSave(this.store, this.storageKey);
     this.saveStatus = status;
@@ -592,7 +600,7 @@ export class QuestManager {
     this.saveDirty = true;
     this.dirty = true;
     this.host.send?.({ t: 'rush:opt', in: on });
-    this.host.toast(on ? 'Class Rush is on. You will get a room to race to each round.' : 'Class Rush is off.', { tone: 'info' });
+    if (this.rushTracker) this.host.toast(on ? 'Class Rush is on. You will get a room to race to each round.' : 'Class Rush is off.', { tone: 'info' });
     this.end();
   }
 
@@ -619,6 +627,12 @@ export class QuestManager {
     const next: RushState = { ...this.rush, optedIn: true, players: typeof players === 'number' && Number.isFinite(players) ? Math.max(0, Math.floor(players)) : 0, game };
     const target = game?.targetClassroomId ?? null;
     const key = game && target !== null ? `${game.round}:${target}` : '';
+    if (!this.rushTracker) {
+      // the game presents Class Rush itself: keep the opt-in and the head count, grant the win cosmetic, nothing else
+      if (event === 'round-won' && game && game.lastWinner !== undefined && game.lastWinner === this.playerId) this.grant(getQuestDef('class-rush').rewardId);
+      this.rush = { ...next, instance: null, arrived: false };
+      return;
+    }
     if (key !== this.rushKey) {
       this.rushKey = key;
       next.instance = null;

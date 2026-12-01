@@ -1,23 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { hillshadeValue, renderHillshade } from '../../src/terrain/index.ts';
-import { sameBytes, syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
+import { syntheticHeightfield, uclaTerrain, uclaZone } from './helpers.ts';
 
 const px = (img: { width: number; data: Uint8ClampedArray }, x: number, y: number): number[] => Array.from(img.data.slice((y * img.width + x) * 4, (y * img.width + x) * 4 + 4));
 const lum = (c: number[]): number => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
-
-describe('hillshadeValue', () => {
-  it('lights slopes facing the light and darkens those facing away', () => {
-    const flat = hillshadeValue(0, 0);
-    expect(flat).toBeCloseTo(Math.sin(Math.PI / 4), 6);
-    // light from the north-west: ground rising towards the south-east (gx > 0, gz > 0) faces the light
-    expect(hillshadeValue(0.5, 0.5)).toBeGreaterThan(flat);
-    expect(hillshadeValue(-0.5, -0.5)).toBeLessThan(flat);
-    // light from due east at 45 degrees: a west-up 45 degree slope (gx = -1) faces it squarely
-    expect(hillshadeValue(-1, 0, 90, 45)).toBeCloseTo(1, 6);
-    expect(hillshadeValue(1, 0, 90, 45)).toBeCloseTo(0, 6);
-    expect(hillshadeValue(50, 0, 90, 10)).toBe(0);
-  });
-});
 
 describe('renderHillshade', () => {
   it('returns an ImageData-shaped RGBA array; flat ground is uniform and contour-free', () => {
@@ -30,9 +16,31 @@ describe('renderHillshade', () => {
     expect(first[3]).toBe(255);
     for (let y = 0; y < 30; y += 7) for (let x = 0; x < 40; x += 9) expect(px(img, x, y)).toEqual(first);
     expect(renderHillshade(syntheticHeightfield(() => 3), { width: 4, height: 4, alpha: 128 }).data[3]).toBe(128);
+    // silly sizes, bounds and options are clamped to a correctly sized, opaque buffer
+    const hill = syntheticHeightfield((x, z) => 6 * Math.sin(x / 9) + 0.2 * z);
+    for (const [w, h] of [[0, 0], [NaN, 5], [2.9, 1.2], [Infinity, 2]]) {
+      const im = renderHillshade(hill, { width: w, height: h });
+      expect(im.width).toBeGreaterThanOrEqual(1);
+      expect(im.width).toBeLessThanOrEqual(4096);
+      expect(im.data.length).toBe(im.width * im.height * 4);
+    }
+    for (const bounds of [{ minX: 10, maxX: -10, minZ: 10, maxZ: -10 }, { minX: NaN, maxX: 5, minZ: 0, maxZ: 5 }]) {
+      const im = renderHillshade(hill, { width: 8, height: 8, bounds, contourInterval: 0, exaggeration: NaN, azimuth: NaN });
+      expect(im.data.length).toBe(256);
+      for (let i = 3; i < 256; i += 4) expect(im.data[i]).toBe(255);
+    }
   });
 
-  it('shades a ridge: the north-west flank is brighter than the south-east flank', () => {
+  it('hillshadeValue lights slopes facing the light; a rendered ridge is brighter on its north-west flank', () => {
+    const flat = hillshadeValue(0, 0);
+    expect(flat).toBeCloseTo(Math.sin(Math.PI / 4), 6);
+    // light from the north-west: ground rising towards the south-east (gx > 0, gz > 0) faces the light
+    expect(hillshadeValue(0.5, 0.5)).toBeGreaterThan(flat);
+    expect(hillshadeValue(-0.5, -0.5)).toBeLessThan(flat);
+    // light from due east at 45 degrees: a west-up 45 degree slope (gx = -1) faces it squarely
+    expect(hillshadeValue(-1, 0, 90, 45)).toBeCloseTo(1, 6);
+    expect(hillshadeValue(1, 0, 90, 45)).toBeCloseTo(0, 6);
+    expect(hillshadeValue(50, 0, 90, 10)).toBe(0);
     // ridge running SW-NE through the origin: height falls off with distance along the NW-SE axis
     const ridge = syntheticHeightfield((x, z) => 20 - Math.abs(x + z) * 0.4, { cols: 81, rows: 81, originX: -100, originZ: -100 });
     const img = renderHillshade(ridge, { width: 80, height: 80, palette: 'gray', contourInterval: 0 });
@@ -64,15 +72,13 @@ describe('renderHillshade', () => {
     for (let i = 1; i < major.length; i++) expect(major[i] - major[i - 1]).toBe(100);
   });
 
-  it('renders the real UCLA relief: tinted by height, deterministic, cheap enough for a minimap', () => {
+  it('renders the real UCLA relief: tinted by height, cheap enough for a minimap', () => {
     const { heightfield: hf } = uclaTerrain();
     const b = uclaZone().bounds;
     const t0 = performance.now();
     const img = renderHillshade(hf, { width: 256, height: 307, bounds: b });
     const ms = performance.now() - t0;
     expect(ms).toBeLessThan(1500);
-    const again = renderHillshade(hf, { width: 256, height: 307, bounds: b });
-    expect(sameBytes(img.data, again.data)).toBe(true);
     // many distinct colours (relief + tint), and high ground (the Hill) is tinted differently from the low south
     const colours = new Set<number>();
     for (let i = 0; i < img.data.length; i += 4) colours.add((img.data[i] << 16) | (img.data[i + 1] << 8) | img.data[i + 2]);

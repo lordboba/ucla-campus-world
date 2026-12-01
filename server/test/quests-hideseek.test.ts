@@ -190,3 +190,22 @@ test('Hide and Seek: positions at start come from the roster, not from before th
   assert.equal(s.phase, 'seeking');
   assert.equal(s.players.find((p) => p.id === 'b')!.hideRoom, 'TEST-201');
 });
+
+test('Hide and Seek: a hider is visible to the seeker only in the classroom the seeker is standing in', () => {
+  const { qs, players, enter, run } = hiding();
+  enter('b', 'TEST-101');
+  enter('c', 'TEST-102');
+  run(46_000); // seeking
+  const roster = [...players.values()];
+  // seeker in the corridor: both hidden
+  enter('a', null);
+  assert.deepEqual(qs.redactSnap('a', roster).filter((p) => p.interior === HIDDEN_INTERIOR).map((p) => p.id), ['b', 'c']);
+  // seeker walks into b's room: b is shown as is, c stays hidden
+  enter('a', 'TEST-101');
+  const red = qs.redactSnap('a', roster);
+  assert.equal(red.find((p) => p.id === 'b'), players.get('b'));
+  assert.equal(red.find((p) => p.id === 'c')!.interior, HIDDEN_INTERIOR);
+  // the same room id in ANOTHER building does not count
+  enter('a', 'TEST-102', 5, 'way/999');
+  assert.equal(qs.redactSnap('a', roster).find((p) => p.id === 'c')!.interior, HIDDEN_INTERIOR);
+});

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Building } from '../../../shared/types.ts';
-import { CHUNK_SIZE, assignBuildings, chunkCoord, chunkKey, chunkKeyAt, chunkNeighbours, distanceToChunk, parseChunkKey } from '../../src/stream/chunks.ts';
+import { CHUNK_SIZE, assignBuildings, chunkCoord, chunkKey, chunkKeyAt, distanceToChunk, parseChunkKey } from '../../src/stream/chunks.ts';
 import { uclaZone } from './_data.ts';
 
 const box = (id: string, x: number, z: number, s = 5): Building => ({
@@ -18,15 +18,6 @@ describe('chunk grid', () => {
     expect(distanceToChunk(info, 50, 25)).toBe(0);     // inside
     expect(distanceToChunk(info, -30, 25)).toBe(30);
     expect(distanceToChunk(info, 103, 54)).toBe(5);    // Euclidean to the corner
-  });
-
-  it('lists the 8 distinct, symmetric neighbours of a chunk', () => {
-    const n = chunkNeighbours(3, -2);
-    expect(new Set(n.map((c) => chunkKey(c.cx, c.cz))).size).toBe(8);
-    for (const c of n) {
-      expect(Math.max(Math.abs(c.cx - 3), Math.abs(c.cz + 2))).toBe(1);
-      expect(chunkNeighbours(c.cx, c.cz).some((d) => d.cx === 3 && d.cz === -2)).toBe(true);
-    }
   });
 
   it('assigns by centroid with the overhang in the content box, skips excluded ids and survives broken centroids', () => {

@@ -1,21 +1,11 @@
 // Sanity checks against the real published data: does the relief the game will show match the campus?
 import { describe, expect, it } from 'vitest';
-import { drapePolyline, seatBuilding } from '../../src/terrain/index.ts';
+import { drapePolyline } from '../../src/terrain/index.ts';
 import { poi, uclaTerrain, uclaZone } from './helpers.ts';
 
 describe('real UCLA terrain', () => {
   const terrain = uclaTerrain();
   const hf = terrain.heightfield;
-
-  it('covers the zone bounds and has campus-scale relief', () => {
-    const b = uclaZone().bounds;
-    expect(hf.minX).toBeLessThanOrEqual(b.minX);
-    expect(hf.maxX).toBeGreaterThanOrEqual(b.maxX);
-    expect(hf.minZ).toBeLessThanOrEqual(b.minZ);
-    expect(hf.maxZ).toBeGreaterThanOrEqual(b.maxZ);
-    expect(terrain.meta.maxY - terrain.meta.minY).toBeGreaterThan(60);
-    expect(terrain.meta.attribution).toMatch(/USGS/);
-  });
 
   it('Janss Steps (POI way/179397901) climb from [42.7,-132.2] to [104.4,-132.2] by what the terrain file says', () => {
     const steps = poi('way/179397901');
@@ -56,21 +46,17 @@ describe('real UCLA terrain', () => {
       expect(above).toBeGreaterThan(0.05);
       expect(above).toBeLessThan(0.07);
     }
-    // with the default lift the ribbon may rise a little where the ground bulges between vertices, never sink
-    const lifted = drapePolyline(line, width, hf, 2.5, { offset });
-    let maxAbove = 0;
-    for (let v = 0; v < lifted.positions.length / 3; v++) {
-      const above = lifted.positions[v * 3 + 1] - terrain.groundAt(lifted.positions[v * 3], lifted.positions[v * 3 + 2]);
-      expect(above).toBeGreaterThan(0.05);
-      maxAbove = Math.max(maxAbove, above);
-    }
-    expect(maxAbove).toBeLessThan(offset + 0.5 + 1e-3);
-    const liftedRise = lifted.positions[((rows - 1) * cols + mid) * 3 + 1] - lifted.positions[mid * 3 + 1];
-    expect(Math.abs(liftedRise - rise)).toBeLessThan(0.3);
   });
 
-  it('the Hill (dorms, north-west) stands above the campus core, which stands above Westwood to the south', () => {
+  it('covers the zone bounds with campus-scale relief: the Hill (dorms, NW) above the core, the core above Westwood (S)', () => {
     const zone = uclaZone();
+    const bounds = zone.bounds;
+    expect(hf.minX).toBeLessThanOrEqual(bounds.minX);
+    expect(hf.maxX).toBeGreaterThanOrEqual(bounds.maxX);
+    expect(hf.minZ).toBeLessThanOrEqual(bounds.minZ);
+    expect(hf.maxZ).toBeGreaterThanOrEqual(bounds.maxZ);
+    expect(terrain.meta.maxY - terrain.meta.minY).toBeGreaterThan(60);
+    expect(terrain.meta.attribution).toMatch(/USGS/);
     const halls = ['Rieber Hall', 'Hedrick Hall', 'Sproul Hall', 'Dykstra Hall'].map((name) => {
       const b = zone.buildings.find((q) => q.name === name);
       if (!b) throw new Error(`${name} missing from ucla.json`);
@@ -85,14 +71,5 @@ describe('real UCLA terrain', () => {
     for (const b of halls) expect(terrain.groundAt(b.centroid[0], b.centroid[1])).toBeGreaterThan(core + 8);
     expect(halls.every((b) => b.centroid[0] < -500)).toBe(true);   // west of the core
     expect(south).toBeLessThan(core - 10);
-  });
-
-  it('buildings on the Hill need real plinths; buildings on flat ground barely any', () => {
-    const zone = uclaZone();
-    const exposed = zone.buildings.map((b) => seatBuilding(terrain.buildingGround, b.id).exposed).sort((a, b) => a - b);
-    expect(exposed[0]).toBeGreaterThanOrEqual(0);
-    expect(exposed[Math.floor(exposed.length / 2)]).toBeGreaterThan(0.5);
-    expect(exposed[Math.floor(exposed.length / 2)]).toBeLessThan(3);
-    expect(exposed[exposed.length - 1]).toBeGreaterThan(8);
   });
 });

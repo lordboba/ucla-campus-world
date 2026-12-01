@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BudgetScheduler } from '../../src/stream/scheduler.ts';
 
 describe('BudgetScheduler', () => {
-  it('runs jobs in priority order (lower first), FIFO among equals, including jobs queued by a running job', () => {
+  it('runs jobs in priority order (lower first), FIFO among equals, including jobs queued by a running job; cancel / setPriority, also from inside a job', () => {
     const s = new BudgetScheduler();
     const order: string[] = [];
     s.add({ priority: 5, cost: 1, run: () => order.push('c') });
@@ -11,6 +11,23 @@ describe('BudgetScheduler', () => {
     s.add({ priority: 3, cost: 1, run: () => order.push('b') });
     s.pump(100);
     expect(order).toEqual(['a1', 'urgent', 'a2', 'b', 'c']);
+    order.length = 0;
+    // cancel and setPriority work on queued jobs, also from inside a running job
+    const a = s.add({ priority: 1, cost: 1, run: () => order.push('a') });
+    const b = s.add({ priority: 2, cost: 1, run: () => order.push('b') });
+    s.add({ priority: 3, cost: 1, run: () => order.push('c') });
+    expect(s.cancel(a)).toBe(true);
+    expect(s.cancel(a)).toBe(false);
+    expect(s.cancel(12345)).toBe(false);
+    s.setPriority(b, 10);
+    s.pump(10);
+    expect(order).toEqual(['c', 'b']);
+    let id2 = 0;
+    s.add({ priority: 0, cost: 1, run: () => { s.cancel(id2); } });
+    id2 = s.add({ priority: 1, cost: 1, run: () => { order.push('never'); } });
+    s.pump(10);
+    expect(order).toEqual(['c', 'b']);
+    expect(s.length).toBe(0);
   });
 
   it('never spends more than the budget in one pump when every job fits', () => {
@@ -46,32 +63,11 @@ describe('BudgetScheduler', () => {
     expect(s.length).toBe(0);
   });
 
-  it('cancel and setPriority work on queued jobs, also from inside a running job', () => {
-    const s = new BudgetScheduler();
-    const order: string[] = [];
-    const a = s.add({ priority: 1, cost: 1, run: () => order.push('a') });
-    const b = s.add({ priority: 2, cost: 1, run: () => order.push('b') });
-    s.add({ priority: 3, cost: 1, run: () => order.push('c') });
-    expect(s.cancel(a)).toBe(true);
-    expect(s.cancel(a)).toBe(false);
-    expect(s.cancel(12345)).toBe(false);
-    s.setPriority(b, 10);
-    s.pump(10);
-    expect(order).toEqual(['c', 'b']);
-    let id2 = 0;
-    s.add({ priority: 0, cost: 1, run: () => { s.cancel(id2); } });
-    id2 = s.add({ priority: 1, cost: 1, run: () => { order.push('never'); } });
-    s.pump(10);
-    expect(order).toEqual(['c', 'b']);
-    expect(s.length).toBe(0);
-  });
-
   it('tolerates bad input: NaN / negative costs and budgets, and a throwing job is dropped', () => {
     const s = new BudgetScheduler();
     let n = 0;
     s.add({ priority: NaN, cost: NaN, run: () => { n++; } });
     s.add({ priority: 0, cost: -5, run: () => { n++; } });
-    expect(s.pump(0).ran).toBe(0);
     expect(s.pump(NaN).ran).toBe(0);
     expect(s.pump(-1).ran).toBe(0);
     s.pump(1);

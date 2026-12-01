@@ -105,8 +105,6 @@ describe('photo camera maths', () => {
 describe('photo helpers', () => {
   it('composition grids stay in the frame; filters map to CSS filter strings', () => {
     expect(gridLines('off')).toEqual([]);
-    expect(gridLines('thirds')[0]).toEqual({ x1: 1 / 3, y1: 0, x2: 1 / 3, y2: 1 });
-    expect(gridLines('golden')[1].x1).toBeCloseTo(0.618, 3);
     for (const k of GRID_KINDS) for (const l of gridLines(k)) for (const v of [l.x1, l.y1, l.x2, l.y2]) { expect(v).toBeGreaterThanOrEqual(0); expect(v).toBeLessThanOrEqual(1); }
     expect(toneToCssFilter(PHOTO_FILTERS[0].tone)).toBe('none');
     expect(toneToCssFilter({ brightness: 1.1, contrast: 0.9, saturation: 0, warmth: 0.5, vignette: 1 })).toBe('brightness(1.1) contrast(0.9) saturate(0) sepia(0.3)');

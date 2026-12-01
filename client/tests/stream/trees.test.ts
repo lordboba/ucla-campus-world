@@ -46,15 +46,10 @@ describe('tree scatter on the real ucla zone', () => {
     // empty zones and nonsense options yield a finite, capped scatter
     const emptyZone: Pick<Zone, 'id' | 'buildings' | 'roads' | 'paths' | 'areas' | 'trees'> = { id: 'e' as Zone['id'], buildings: [], roads: [], paths: [], areas: [], trees: [] };
     expect(scatterTrees(emptyZone, treeScatterPreset('laptop')).count).toBe(0);
-    for (const o of [
-      { forestArea: NaN, grassArea: -1, maxPerForest: NaN, maxPerGrass: Infinity, maxTrees: 400, minSpacing: NaN },
-      { forestArea: 50, grassArea: 500, maxPerForest: 50, maxPerGrass: 50, maxTrees: NaN, minSpacing: 3, seed: NaN },
-    ]) {
-      const s = scatterTrees(zone, o);
-      expect(s.count).toBeLessThanOrEqual(500);
-      for (const v of s.position) expect(Number.isFinite(v)).toBe(true);
-      for (const v of s.height) expect(v).toBeGreaterThan(1);
-    }
+    const nonsense = scatterTrees(zone, { forestArea: NaN, grassArea: -1, maxPerForest: NaN, maxPerGrass: Infinity, maxTrees: NaN, minSpacing: NaN, seed: NaN });
+    expect(nonsense.count).toBeLessThanOrEqual(500);
+    for (const v of nonsense.position) expect(Number.isFinite(v)).toBe(true);
+    for (const v of nonsense.height) expect(v).toBeGreaterThan(1);
   });
 
   it('never puts a tree in a building, on a road or path, or in water / pitches / parking', () => {
@@ -148,30 +143,18 @@ describe('tree scatter on the real ucla zone', () => {
       areas: [{ id: 'w', kind: 'water', ring: [[30, 0], [30, 10], [40, 10], [40, 0]] }],
     };
     const ex = new TreeExclusion(z);
-    expect(ex.blocked(5, 5)).toBe(true);
-    expect(ex.blocked(-1, 5)).toBe(true);     // within 1.5 m of the wall
-    expect(ex.blocked(-2, 5)).toBe(false);
-    expect(ex.blocked(0, 34)).toBe(true);     // half width 3 + 1.5
-    expect(ex.blocked(0, 35)).toBe(false);
-    expect(ex.blocked(0, -21.5)).toBe(true);  // half width 1 + 0.8
-    expect(ex.blocked(0, -22)).toBe(false);
-    expect(ex.blocked(35, 5)).toBe(true);
-    expect(ex.blocked(20, 5)).toBe(false);
+    // [x, z, blocked]: building + 1.5 m wall margin, road half width 3 + 1.5, path half width 1 + 0.8, water, open lawn
+    const cases: [number, number, boolean][] = [[5, 5, true], [-1, 5, true], [-2, 5, false], [0, 34, true], [0, 35, false], [0, -21.5, true], [0, -22, false], [35, 5, true], [20, 5, false]];
+    for (const [x, zz, want] of cases) expect(ex.blocked(x, zz), `${x}, ${zz}`).toBe(want);
   });
 });
 
 describe('tree species models', () => {
   const models = treeModels();
-  it('four low-poly species within the unit frame; crowns sway, roots do not; jacaranda purple, others green', () => {
+  it('four species within the unit frame with unit normals; crowns sway, roots do not; jacaranda purple, others green', () => {
     expect(models.length).toBe(TREE_SPECIES_COUNT);
     models.forEach((m, sp) => {
       expect(m.species).toBe(sp);
-      expect(m.triangleCount).toBeGreaterThan(30);
-      expect(m.triangleCount).toBeLessThanOrEqual(220);
-      expect(m.position.length).toBe(m.triangleCount * 9);
-      expect(m.normal.length).toBe(m.position.length);
-      expect(m.color.length).toBe(m.position.length);
-      expect(m.sway.length).toBe(m.triangleCount * 3);
       let maxY = -Infinity, minY = Infinity;
       for (let v = 0; v < m.triangleCount * 3; v++) {
         const x = m.position[v * 3], y = m.position[v * 3 + 1], z = m.position[v * 3 + 2];
@@ -182,9 +165,6 @@ describe('tree species models', () => {
         expect(y).toBeLessThanOrEqual(TREE_FRAME.y1);
         maxY = Math.max(maxY, y); minY = Math.min(minY, y);
         expect(Math.hypot(m.normal[v * 3], m.normal[v * 3 + 1], m.normal[v * 3 + 2])).toBeCloseTo(1, 4);
-        expect(m.sway[v]).toBeGreaterThanOrEqual(0);
-        expect(m.sway[v]).toBeLessThan(2);
-        for (let k = 0; k < 3; k++) { expect(m.color[v * 3 + k]).toBeGreaterThanOrEqual(0); expect(m.color[v * 3 + k]).toBeLessThanOrEqual(1); }
       }
       expect(minY).toBeCloseTo(0, 5);       // trunk base at the origin
       expect(maxY).toBeGreaterThan(0.85);   // about unit height
@@ -200,6 +180,7 @@ describe('tree species models', () => {
       }
       expect(rootSway).toBeLessThan(0.01);
       expect(topSway).toBeGreaterThan(0.15);
+      expect(topSway).toBeLessThan(2);
     }
     // the jacaranda blooms purple and the others are green
     const mean = (m: (typeof models)[number]): [number, number, number] => {

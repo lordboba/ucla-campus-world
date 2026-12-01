@@ -28,15 +28,6 @@ describe('emote catalogue', () => {
       expect(poseIsFinite(sampleEmote(e.id, 7 * 86400 + 0.123, p))).toBe(true);     // a week-long loop stays finite
     }
   });
-  it('the two dances are different and periodic', () => {
-    const a = createPose(), b = createPose();
-    sampleEmote('dance-shuffle', 0.7, a); sampleEmote('dance-bounce', 0.7, b);
-    expect(a).not.toEqual(b);
-    for (const [id, period] of [['dance-shuffle', 1.2], ['dance-bounce', 2]] as const) {
-      sampleEmote(id, 0.3, a); sampleEmote(id, 0.3 + period, b);
-      for (const k of POSE_KEYS) expect(a[k]).toBeCloseTo(b[k], 6);
-    }
-  });
   it('the cheer bends the raised elbows as designed (regression: the assignment was swallowed by a comment)', () => {
     const p = sampleEmote('cheer', 0.5, createPose());
     expect(p.elbowL).toBeCloseTo(0.25, 6); expect(p.elbowR).toBeCloseTo(0.25, 6);

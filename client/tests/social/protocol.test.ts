@@ -72,7 +72,7 @@ describe('sanitizeSocialText', () => {
     expect(sanitizeSocialText({ length: 3 }, 10)).toBe('');
   });
   it('never emits brackets or control characters and never splits a surrogate pair at any length', () => {
-    const nasty = '<<scr<script>ipt>>‮\u0007😀😀😀😀😀😀\r\n\t<';
+    const nasty = '<<a<b>>‮\u0007😀😀😀😀😀😀\r\n\t<script>';
     for (let max = 0; max <= 12; max++) {
       const s = sanitizeSocialText(nasty, max);
       expect([...s].length).toBeLessThanOrEqual(Math.max(1, max));

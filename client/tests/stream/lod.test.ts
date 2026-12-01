@@ -5,7 +5,7 @@ const D = [120, 350, 900] as const;
 type Dist = readonly [number, number, number];
 
 describe('selectLod', () => {
-  it('picks the nominal LOD, refines at once, coarsens only beyond the hysteresis band, skips levels and ignores non-finite distances', () => {
+  it('picks the nominal LOD, refines at once, coarsens only beyond the hysteresis band, skips levels, ignores non-finite distances and is idempotent', () => {
     const U = LOD_UNLOADED;
     // [distance, current, expected]
     const cases: [number, Lod, Lod][] = [
@@ -19,17 +19,16 @@ describe('selectLod', () => {
       [1e12, 0, U],
       [NaN, 1, 1], [Infinity, 0, 0],
     ];
-    for (const [d, cur, want] of cases) expect(selectLod(d, cur, D), `d=${d} cur=${cur}`).toBe(want);
-  });
-
-  it('is total and idempotent for any distance, current LOD and degenerate thresholds', () => {
-    for (const d of [-5, 0, 119.999, 120, 1e12, Infinity, NaN]) {
-      for (const cur of [-1, 0, 1, 2] as Lod[]) {
-        for (const dist of [D, [0, 0, 0], [900, 350, 120], [NaN, 10, 20], [Infinity, Infinity, Infinity]] as Dist[]) {
-          const r = selectLod(d, cur, dist);
-          expect([-1, 0, 1, 2]).toContain(r);
-          if (Number.isFinite(d)) expect(selectLod(d, r, dist)).toBe(r);
-        }
+    for (const [d, cur, want] of cases) {
+      expect(selectLod(d, cur, D), `d=${d} cur=${cur}`).toBe(want);
+      if (Number.isFinite(d)) expect(selectLod(d, want, D), `idempotent d=${d}`).toBe(want);
+    }
+    // degenerate thresholds (unsorted, NaN) still yield a valid, idempotent LOD
+    for (const dist of [[900, 350, 120], [NaN, 10, 20]] as Dist[]) {
+      for (const d of [0, 120, 1e12]) {
+        const r = selectLod(d, 0, dist);
+        expect([-1, 0, 1, 2]).toContain(r);
+        expect(selectLod(d, r, dist)).toBe(r);
       }
     }
   });

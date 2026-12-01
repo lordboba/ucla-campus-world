@@ -5,8 +5,8 @@ import type { Poi, PoiFile } from '../../../shared/types.ts';
 import { parseC2SSocial } from '../../../shared/social.ts';
 import { createPose, poseIsFinite } from '../../src/social/pose.ts';
 import {
-  SEAT_REACH, SIT_DOWN_S, STAND_UP_S, SeatOccupancy, SitController, seatInteractables, seatNetId, seatedPose, seatedTransform, seatsFromPois,
-  selectSeat, sitCameraHint, standUpPosition, type Seat,
+  SEAT_REACH, SIT_DOWN_S, STAND_UP_S, SeatOccupancy, SitController, seatInteractables, seatNetId, seatedPose, seatsFromPois,
+  selectSeat, standUpPosition, type Seat,
 } from '../../src/social/seats.ts';
 
 const seat = (id: string, x: number, z: number, y = 0, facing = 0): Seat => ({ id, pos: [x, y, z], facing });
@@ -88,13 +88,10 @@ describe('seat helpers', () => {
     expect(seatNetId('ucla', 'way/9', 'row 2 seat 3')).toBe('ucla#way/9#row_2_seat_3');
     expect(seatNetId('ucla', null, 'x')).not.toBe(seatNetId('rosebowl', null, 'x'));
   });
-  it('stand-up position is in front of the seat; transform and camera hint follow the seat', () => {
+  it('stand-up position is in front of the seat', () => {
     const s = seat('a', 10, 10, 2, Math.PI / 2);          // facing west (-x)
     const p = standUpPosition(s);
     expect(p[0]).toBeCloseTo(10 - 0.55, 6); expect(p[2]).toBeCloseTo(10, 6); expect(p[1]).toBe(2);
-    expect(seatedTransform(s)).toEqual({ x: 10, y: 2, z: 10, yaw: Math.PI / 2 });
-    const h = sitCameraHint(s);
-    expect(h.targetYOffset).toBeLessThan(-0.2); expect(h.distance).toBeGreaterThan(2);
   });
   it('seated pose lowers the hips to the seat height and is finite for any height', () => {
     const p = createPose();

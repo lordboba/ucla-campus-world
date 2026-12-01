@@ -1,3 +1,4 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
 import type { Weather, WeatherCondition } from '../../../shared/protocol-ext.ts';
 import { makeCloudNoise } from '../../src/sky/noise.ts';
@@ -7,10 +8,12 @@ import {
   SkyController, fallbackWeather, lightningFlash, rainIntensityFor, skyState, visibilityToFogDensity, weatherInputs,
   type SkyState,
 } from '../../src/sky/skyState.ts';
+import { SkySystem } from '../../src/sky/skySystem.ts';
 import { ZONE_LATLON, sunEvents } from '../../src/sky/solar.ts';
 
 const LA = ZONE_LATLON.ucla;
 const utc = (s: string): number => Date.parse(s);
+const DAY = 86400000;
 const NOON = utc('2025-06-21T19:56:00Z');      // solar noon, summer solstice
 const MIDNIGHT = utc('2025-06-21T08:00:00Z');  // 1 am PDT
 const SUNSET = sunEvents(NOON, LA.lat, LA.lon).sunset!;
@@ -25,6 +28,7 @@ function wx(condition: WeatherCondition, over: Partial<Weather> = {}): Weather {
 const at = (t: number, w: Weather | null): SkyState => skyState(t, w, LA.lat, LA.lon);
 const lum = (c: { r: number; g: number; b: number }): number => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 const len = (v: { x: number; y: number; z: number }): number => Math.hypot(v.x, v.y, v.z);
+const snapshot = (s: SkyState): string => JSON.stringify(s);
 
 function allFinite(o: unknown, path = 's'): void {
   if (typeof o === 'number') { if (!Number.isFinite(o)) throw new Error(`${path} is ${o}`); return; }
@@ -44,27 +48,16 @@ describe('weatherInputs', () => {
     }
   });
 
-  it('tolerates null, NaN and out-of-range fields', () => {
-    const i = weatherInputs(wx('rain', {
-      cloudCover: NaN, precipMmH: -4, visibilityM: null, windSpeedMs: null, windDirDeg: null, tempC: null, humidity: null,
-    }));
-    allFinite(i);
-    expect(i.cloudCover).toBeGreaterThanOrEqual(0.9);
-    expect(i.precipMmH).toBe(2.5);
-    const j = weatherInputs(wx('clear', { cloudCover: 7, precipMmH: 1e9, visibilityM: -5, windSpeedMs: 1e6 }));
-    allFinite(j);
-    expect(j.cloudCover).toBeLessThanOrEqual(1);
-    expect(j.precipMmH).toBeLessThanOrEqual(60);
-    expect(Math.hypot(j.windX, j.windZ)).toBeLessThanOrEqual(45.001);
-    const k = weatherInputs({ ...wx('clear'), condition: 'tornado' as WeatherCondition });
-    allFinite(k);
-  });
-
-  it('converts the "from" bearing to a velocity toward the opposite side', () => {
+  it('converts the "from" bearing to a velocity toward the opposite side; strength saturates', () => {
     const w = weatherInputs(wx('clear', { windSpeedMs: 10, windDirDeg: 270 })); // from the west -> blows east (+x)
     expect(w.windX).toBeCloseTo(10); expect(w.windZ).toBeCloseTo(0);
     const n = weatherInputs(wx('clear', { windSpeedMs: 10, windDirDeg: 0 }));   // from the north -> blows south (+z)
     expect(n.windX).toBeCloseTo(0); expect(n.windZ).toBeCloseTo(10);
+    const s = at(NOON, wx('clear', { windSpeedMs: 7, windDirDeg: 180 }));      // from the south -> blows north (-z)
+    expect(s.wind.x).toBeCloseTo(0); expect(s.wind.z).toBeCloseTo(-7);
+    expect(s.windSpeed).toBeCloseTo(7);
+    expect(s.windStrength).toBeCloseTo(0.5);
+    expect(at(NOON, wx('clear', { windSpeedMs: 40 })).windStrength).toBe(1);
   });
 
   it('conditions imply minimum cloud / rain, and fog implies low visibility', () => {
@@ -75,6 +68,10 @@ describe('weatherInputs', () => {
     expect(weatherInputs(wx('clear', { visibilityM: 800 })).fogDensity).toBeCloseTo(visibilityToFogDensity(800));
     expect(weatherInputs(wx('fog', { visibilityM: 5 })).fogDensity).toBe(visibilityToFogDensity(110)); // playability floor
     expect(weatherInputs(wx('rain', { precipMmH: 12 })).fogDensity).toBeGreaterThan(weatherInputs(wx('rain', { precipMmH: 2 })).fogDensity);
+    // Rain with unusable fields still means a full deck and a default rate.
+    const r = weatherInputs(wx('rain', { cloudCover: NaN, precipMmH: -4, visibilityM: null, windSpeedMs: null, windDirDeg: null }));
+    expect(r.cloudCover).toBeGreaterThanOrEqual(0.9);
+    expect(r.precipMmH).toBe(2.5);
   });
 });
 
@@ -102,15 +99,7 @@ describe('skyState', () => {
     expect(s.fogAmount).toBe(0);
   });
 
-  it('sun direction follows the compass: east in the morning, west in the evening', () => {
-    const am = at(SUNRISE + 3600000, wx('clear'));
-    const pm = at(SUNSET - 3600000, wx('clear'));
-    expect(am.sunDir.x).toBeGreaterThan(0.5);
-    expect(pm.sunDir.x).toBeLessThan(-0.5);
-    expect(am.sunDir.z).toBeLessThan(0); // summer: rises north of east
-  });
-
-  it('sunset: warm, dim sun; twilight peaks; light direction stays above the horizon', () => {
+  it('sunset: warm, dim sun, twilight peaks, light stays above the horizon; dawn mirrors it from the east', () => {
     const s = at(SUNSET, wx('clear'));
     allFinite(s);
     expect(s.twilight).toBeGreaterThan(0.7);
@@ -121,17 +110,16 @@ describe('skyState', () => {
     expect(s.lightDir.y).toBeGreaterThanOrEqual(0.119);
     expect(s.sunGlow).toBeGreaterThan(0.6);
     expect(lum(s.zenithColor)).toBeLessThan(lum(at(NOON, wx('clear')).zenithColor));
+    const dawn = at(SUNRISE, wx('clear'));
+    expect(dawn.twilight).toBeCloseTo(s.twilight, 2);
+    expect(dawn.sunIntensity).toBeCloseTo(s.sunIntensity, 2);
+    const am = at(SUNRISE + 3600000, wx('clear')), pm = at(SUNSET - 3600000, wx('clear'));
+    expect(am.sunDir.x).toBeGreaterThan(0.5);
+    expect(pm.sunDir.x).toBeLessThan(-0.5);
+    expect(am.sunDir.z).toBeLessThan(0); // summer: rises north of east
   });
 
-  it('dawn and sunset mirror each other', () => {
-    const a = at(SUNRISE, wx('clear')), b = at(SUNSET, wx('clear'));
-    expect(a.twilight).toBeCloseTo(b.twilight, 2);
-    expect(a.sunIntensity).toBeCloseTo(b.sunIntensity, 2);
-    expect(a.sunDir.x).toBeGreaterThan(0);
-    expect(b.sunDir.x).toBeLessThan(0);
-  });
-
-  it('night: stars out, dark sky, dim blue moon-or-nothing light, still some ambient', () => {
+  it('night: stars out, dark sky, dim moonlight scaled by phase, still some ambient; cloud hides the stars', () => {
     const s = at(MIDNIGHT, wx('clear'));
     allFinite(s);
     expect(s.sunElevationDeg).toBeLessThan(-25);
@@ -144,12 +132,8 @@ describe('skyState', () => {
     expect(s.ambientIntensity).toBeLessThan(0.8);
     expect(s.lightDir.y).toBeGreaterThan(0.1);
     expect(s.exposure).toBeGreaterThan(1);
-    // Cloud hides the stars.
     expect(at(MIDNIGHT, wx('overcast')).starVisibility).toBeLessThan(0.02);
     expect(at(MIDNIGHT, wx('fog')).starVisibility).toBeLessThan(0.3);
-  });
-
-  it('moonlight scales with the phase', () => {
     const full = at(utc('2024-01-26T08:00:00Z'), wx('clear'));   // midnight PST just after full moon
     const newm = at(utc('2024-01-11T08:00:00Z'), wx('clear'));   // midnight PST at new moon
     expect(full.sunIntensity).toBeGreaterThan(0.2);
@@ -158,21 +142,7 @@ describe('skyState', () => {
     expect(full.lightDir.x).toBeCloseTo(full.moonDir.x, 5);
   });
 
-  it('light intensity is continuous through dusk (no pop at the sun/moon hand-over)', () => {
-    let prev = at(SUNSET - 3 * 3600000, wx('clear'));
-    for (let t = SUNSET - 3 * 3600000; t < SUNSET + 3 * 3600000; t += 60000) {
-      const s = at(t, wx('clear'));
-      expect(Math.abs(s.sunIntensity - prev.sunIntensity)).toBeLessThan(0.09); // per minute of real time
-      expect(Math.abs(s.ambientIntensity - prev.ambientIntensity)).toBeLessThan(0.03);
-      expect(Math.abs(lum(s.fogColor) - lum(prev.fogColor))).toBeLessThan(0.03);
-      // Direction may only jump while the light is (nearly) off.
-      const jump = Math.hypot(s.lightDir.x - prev.lightDir.x, s.lightDir.y - prev.lightDir.y, s.lightDir.z - prev.lightDir.z);
-      if (jump > 0.05) expect(Math.max(s.sunIntensity, prev.sunIntensity)).toBeLessThan(0.02);
-      prev = s;
-    }
-  });
-
-  it('overcast: flat grey light instead of sun, grey fog, sun disc hidden', () => {
+  it('overcast: flat grey light instead of sun; cloud cover monotonically dims the sun and hides the stars', () => {
     const clear = at(NOON, wx('clear')), oc = at(NOON, wx('overcast', { cloudCover: 1 }));
     expect(oc.sunIntensity).toBeLessThan(clear.sunIntensity * 0.15);
     expect(oc.ambientIntensity).toBeGreaterThan(clear.ambientIntensity);
@@ -181,13 +151,9 @@ describe('skyState', () => {
     const sat = (c: { r: number; g: number; b: number }): number => (Math.max(c.r, c.g, c.b) - Math.min(c.r, c.g, c.b)) / Math.max(c.r, c.g, c.b);
     expect(sat(oc.fogColor)).toBeLessThan(sat(clear.fogColor));
     expect(sat(oc.fogColor)).toBeLessThan(0.12);
-    // Total light is lower than a sunny day but still clearly daytime.
     const total = (s: SkyState): number => s.sunIntensity + s.ambientIntensity;
     expect(total(oc)).toBeLessThan(total(clear));
     expect(total(oc)).toBeGreaterThan(1);
-  });
-
-  it('cloud cover monotonically dims the sun and hides the stars', () => {
     let prevSun = Infinity, prevStars = Infinity;
     for (let c = 0; c <= 1.0001; c += 0.05) {
       const day = at(NOON, wx('cloudy', { cloudCover: c }));
@@ -202,6 +168,7 @@ describe('skyState', () => {
     const dz = at(NOON, wx('drizzle')), rn = at(NOON, wx('rain', { precipMmH: 4 })), hv = at(NOON, wx('rain', { precipMmH: 25 }));
     expect(dz.rainIntensity).toBeGreaterThan(0.1);
     expect(dz.rainIntensity).toBeLessThan(0.3);
+    expect(dz.precipMmH).toBeCloseTo(0.4, 9);
     expect(rn.rainIntensity).toBeGreaterThan(dz.rainIntensity);
     expect(hv.rainIntensity).toBe(1);
     expect(hv.wetness).toBe(1);
@@ -211,9 +178,11 @@ describe('skyState', () => {
     expect(hv.fogDensity).toBeGreaterThan(dz.fogDensity);
     expect(rainIntensityFor(0)).toBe(0);
     expect(rainIntensityFor(-1)).toBe(0);
+    // Regression: a malformed "clear but raining" report shows no rain.
+    expect(at(NOON, wx('clear', { precipMmH: 9 })).rainIntensity).toBe(0);
   });
 
-  it('marine-layer fog: dense pale fog from the condition or from low visibility alone', () => {
+  it('marine-layer fog from the condition or low visibility; the clear-day floor follows the draw distance', () => {
     const clear = at(NOON, wx('clear'));
     const fog = at(NOON, wx('fog', { visibilityM: null }));
     const lowVis = at(NOON, wx('cloudy', { cloudCover: 0.5, visibilityM: 300 }));
@@ -224,16 +193,13 @@ describe('skyState', () => {
       expect(s.sunIntensity).toBeLessThan(clear.sunIntensity * 0.6);
     }
     expect(lowVis.fogDensity).toBeCloseTo(1.73 / 300);
-    // The clear-day floor follows the draw distance option.
     expect(skyState(NOON, wx('clear'), LA.lat, LA.lon, { clearVisibilityM: 900 }).fogDensity).toBeCloseTo(1.73 / 900);
-  });
-
-  it('wind vector, speed and strength', () => {
-    const s = at(NOON, wx('clear', { windSpeedMs: 7, windDirDeg: 180 })); // from the south -> blows north (-z)
-    expect(s.wind.x).toBeCloseTo(0); expect(s.wind.z).toBeCloseTo(-7);
-    expect(s.windSpeed).toBeCloseTo(7);
-    expect(s.windStrength).toBeCloseTo(0.5);
-    expect(at(NOON, wx('clear', { windSpeedMs: 40 })).windStrength).toBe(1);
+    expect(skyState(NOON, wx('fog'), LA.lat, LA.lon, { clearVisibilityM: 60 }).fogDensity).toBeCloseTo(1.73 / 60, 6);
+    // A zero / negative / NaN / infinite draw distance falls back to the default instead of infinite fog.
+    const ref = at(NOON, null);
+    for (const d of [0, -100, NaN, Infinity]) {
+      expect(skyState(NOON, null, LA.lat, LA.lon, { clearVisibilityM: d }).fogDensity).toBeCloseTo(ref.fogDensity, 9);
+    }
   });
 
   it('thunderstorms flash, deterministically; other weather never does', () => {
@@ -253,56 +219,94 @@ describe('skyState', () => {
     expect(Math.max(...lit)).toBeGreaterThan(0.8);
   });
 
-  it('null weather equals the fallback report; Rose Bowl differs only slightly', () => {
+  it('is pure; null weather equals the fallback report; Rose Bowl differs only slightly', () => {
     const a = at(NOON, null), b = at(NOON, fallbackWeather('ucla', NOON));
     expect(a).toEqual(b);
     expect(a.sunIntensity).toBeGreaterThan(1.9);
     const rb = skyState(NOON, null, ZONE_LATLON.rosebowl.lat, ZONE_LATLON.rosebowl.lon);
     expect(Math.abs(rb.sunElevationDeg - a.sunElevationDeg)).toBeLessThan(0.3);
     expect(rb.sunAzimuthDeg).not.toBe(a.sunAzimuthDeg);
+    const r = snapshot(at(NOON, wx('rain', { precipMmH: 4 })));
+    skyState(MIDNIGHT, wx('fog'), 60, 10);
+    expect(snapshot(at(NOON, wx('rain', { precipMmH: 4 })))).toBe(r);
   });
 
-  it('every condition at every hour gives finite, in-range output', () => {
+  it('every condition at every hour, and garbage reports, give finite in-range output', () => {
     const conds: WeatherCondition[] = ['clear', 'partly-cloudy', 'cloudy', 'overcast', 'fog', 'drizzle', 'rain', 'thunderstorm'];
-    for (const c of conds) {
-      for (let h = 0; h < 24; h++) {
-        const s = at(utc('2025-11-30T00:30:00Z') + h * 3600000, wx(c, { cloudCover: 0.5 }));
-        allFinite(s);
-        for (const k of ['daylight', 'twilight', 'cloudCover', 'cloudDarkness', 'starVisibility', 'fogAmount', 'rainIntensity', 'windStrength', 'wetness', 'sunDisc', 'sunGlow'] as const) {
-          expect(s[k]).toBeGreaterThanOrEqual(0);
-          expect(s[k]).toBeLessThanOrEqual(1);
+    const inputs: [number, Weather][] = [];
+    for (const c of conds) for (let h = 0; h < 24; h++) inputs.push([utc('2025-11-30T00:30:00Z') + h * 3600000, wx(c, { cloudCover: 0.5 })]);
+    const bad: unknown[] = [
+      {}, { condition: 'tornado' }, { condition: null, cloudCover: 'lots', precipMmH: -5 },
+      wx('rain', { precipMmH: Infinity, cloudCover: -3, visibilityM: -1, windSpeedMs: -9, windDirDeg: 1e9, tempC: null, humidity: null }),
+      wx('fog', { visibilityM: 0, windSpeedMs: 1e9, windDirDeg: NaN }),
+      wx('thunderstorm', { precipMmH: 1e9, cloudCover: 1e9, visibilityM: 1e-9 }),
+    ];
+    for (const w of bad) { allFinite(weatherInputs(w as Weather)); inputs.push([NOON, w as Weather], [MIDNIGHT, w as Weather]); }
+    for (const [t, w] of inputs) {
+      const s = at(t, w);
+      allFinite(s);
+      for (const k of ['daylight', 'twilight', 'cloudCover', 'cloudDarkness', 'starVisibility', 'fogAmount', 'rainIntensity', 'windStrength', 'wetness', 'sunDisc', 'sunGlow'] as const) {
+        expect(s[k]).toBeGreaterThanOrEqual(0);
+        expect(s[k]).toBeLessThanOrEqual(1);
+      }
+      for (const col of [s.sunColor, s.fogColor, s.zenithColor, s.horizonColor, s.ambientSkyColor, s.ambientGroundColor, s.cloudLitColor, s.cloudShadeColor]) {
+        expect(Math.min(col.r, col.g, col.b)).toBeGreaterThanOrEqual(0);
+        expect(Math.max(col.r, col.g, col.b)).toBeLessThanOrEqual(1.2);
+      }
+      expect(s.sunIntensity).toBeGreaterThanOrEqual(0);
+      expect(s.ambientIntensity).toBeGreaterThan(0.2);
+      expect(len(s.lightDir)).toBeCloseTo(1);
+      expect(s.fogDensity).toBeGreaterThan(0);
+      expect(s.fogDensity).toBeLessThanOrEqual(1.73 / 110 + 1e-9);   // never thicker than 110 m visibility
+      expect(s.windSpeed).toBeLessThanOrEqual(45);
+      expect(s.precipMmH).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it('a whole day and night at one-minute steps has no pops in any lighting channel', () => {
+    for (const w of [wx('clear'), wx('overcast', { cloudCover: 1 }), wx('fog', { visibilityM: 300 })]) {
+      let prev = at(NOON, w);
+      for (let t = NOON + 60000; t <= NOON + DAY; t += 60000) {
+        const s = at(t, w);
+        expect(Math.abs(s.sunIntensity - prev.sunIntensity)).toBeLessThan(0.09);   // sunrise ramp peaks ~0.075/min
+        expect(Math.abs(s.ambientIntensity - prev.ambientIntensity)).toBeLessThan(0.03);
+        for (const k of ['zenithColor', 'horizonColor', 'fogColor', 'ambientSkyColor', 'cloudLitColor'] as const) {
+          expect(Math.abs(s[k].r - prev[k].r) + Math.abs(s[k].g - prev[k].g) + Math.abs(s[k].b - prev[k].b)).toBeLessThan(0.05);
         }
-        for (const col of [s.sunColor, s.fogColor, s.zenithColor, s.horizonColor, s.ambientSkyColor, s.ambientGroundColor, s.cloudLitColor, s.cloudShadeColor]) {
-          expect(Math.min(col.r, col.g, col.b)).toBeGreaterThanOrEqual(0);
-          expect(Math.max(col.r, col.g, col.b)).toBeLessThanOrEqual(1.2);
-        }
-        expect(s.sunIntensity).toBeGreaterThanOrEqual(0);
-        expect(s.ambientIntensity).toBeGreaterThan(0.2);
-        expect(len(s.lightDir)).toBeCloseTo(1);
-        expect(s.fogDensity).toBeGreaterThan(0);
-        expect(s.fogDensity).toBeLessThanOrEqual(1.73 / 110 + 1e-9);
+        expect(Math.abs(s.starVisibility - prev.starVisibility)).toBeLessThan(0.05);
+        // The light may only swing direction while it is (almost) off (sun/moon hand-over).
+        const dot = s.lightDir.x * prev.lightDir.x + s.lightDir.y * prev.lightDir.y + s.lightDir.z * prev.lightDir.z;
+        if (dot < 0.995) expect(Math.max(s.sunIntensity, prev.sunIntensity)).toBeLessThan(0.02);
+        expect(s.lightDir.y).toBeGreaterThan(0.1);
+        prev = s;
       }
     }
   });
 });
 
 describe('SkyController', () => {
-  it('the first update snaps to the current weather (no fade-in from clear)', () => {
-    const c = new SkyController({ zone: 'ucla' });
+  it('the first real report snaps (sky and wet ground are right on join); later ones blend', () => {
+    const c = new SkyController();
+    c.update(0.016, NOON); c.update(0.016, NOON);              // a couple of frames before the server answers
+    expect(c.state.rainIntensity).toBe(0);
     c.setWeather(wx('rain', { precipMmH: 6, cloudCover: 1 }));
     const s = c.update(0.016, NOON);
     expect(s.cloudCover).toBe(1);
     expect(s.precipMmH).toBe(6);
-    expect(s.wetness).toBeCloseTo(skyState(NOON, wx('rain', { precipMmH: 6, cloudCover: 1 }), LA.lat, LA.lon).wetness);
+    expect(s.wetness).toBe(1);
     expect(s.timeMs).toBe(NOON);
+    c.setWeather(wx('clear'));
+    expect(c.update(0.016, NOON).cloudCover).toBeGreaterThan(0.99);   // this one eases
+    c.setWeather(null);
+    allFinite(c.update(0.016, NOON));
   });
 
-  it('a weather refresh blends in monotonically without popping or overshooting', () => {
+  it('a weather refresh blends in monotonically, frame-rate independently, without popping or overshooting', () => {
     const c = new SkyController({ blendSeconds: 10 });
     c.setWeather(wx('clear'));
     const before = { ...c.update(1 / 60, NOON) };
     c.setWeather(wx('rain', { precipMmH: 8, cloudCover: 1, visibilityM: 2000, windSpeedMs: 12, windDirDeg: 90 }));
-    const target = skyState(NOON, wx('rain', { precipMmH: 8, cloudCover: 1, visibilityM: 2000, windSpeedMs: 12, windDirDeg: 90 }), LA.lat, LA.lon);
+    const target = at(NOON, wx('rain', { precipMmH: 8, cloudCover: 1, visibilityM: 2000, windSpeedMs: 12, windDirDeg: 90 }));
     let prev = before;
     let t = NOON;
     for (let i = 0; i < 60 * 90; i++) {
@@ -339,17 +343,43 @@ describe('SkyController', () => {
     expect(c2.state.cloudCover).toBeLessThan(0.25);
     for (let i = 0; i < 300; i++) c2.update(0.1, NOON);         // +30 s
     expect(c2.state.cloudCover).toBeGreaterThan(0.9);
-  });
-
-  it('blending is frame-rate independent', () => {
     const run = (fps: number): number => {
-      const c = new SkyController();
-      c.setWeather(wx('clear')); c.update(1 / fps, NOON);
-      c.setWeather(wx('overcast', { cloudCover: 1 }));
-      for (let i = 0; i < fps * 5; i++) c.update(1 / fps, NOON);
-      return c.state.cloudCover;
+      const k = new SkyController();
+      k.setWeather(wx('clear')); k.update(1 / fps, NOON);
+      k.setWeather(wx('overcast', { cloudCover: 1 }));
+      for (let i = 0; i < fps * 5; i++) k.update(1 / fps, NOON);
+      return k.state.cloudCover;
     };
     expect(run(30)).toBeCloseTo(run(120), 6);
+  });
+
+  it('clear -> downpour: no rain falls from a still-blue sky, and nothing jumps within a frame', () => {
+    const c = new SkyController({ blendSeconds: 10 });
+    c.setWeather(wx('clear')); c.update(1 / 60, NOON);
+    c.setWeather(wx('thunderstorm', { precipMmH: 25, cloudCover: 1 }));
+    let prevRain = 0, t = NOON, sawRain = false;
+    for (let i = 0; i < 60 * 120; i++) {
+      t += 1000 / 60;
+      const s = c.update(1 / 60, t);
+      if (s.cloudCover < 0.35) expect(s.rainIntensity).toBe(0);
+      if (s.rainIntensity > 0.3) expect(s.cloudCover).toBeGreaterThan(0.4);
+      expect(s.rainIntensity - prevRain).toBeLessThan(0.02);        // per frame
+      expect(s.rainIntensity).toBeGreaterThanOrEqual(prevRain);
+      prevRain = s.rainIntensity; sawRain ||= s.rainIntensity > 0;
+    }
+    expect(sawRain).toBe(true);
+    expect(prevRain).toBe(1);
+    // And back: the rain has stopped by the time the sky is mostly open.
+    c.setWeather(wx('clear'));
+    for (let i = 0; i < 60 * 120; i++) {
+      t += 1000 / 60;
+      const s = c.update(1 / 60, t);
+      expect(s.rainIntensity).toBeLessThanOrEqual(prevRain + 1e-12);
+      expect(prevRain - s.rainIntensity).toBeLessThan(0.02);
+      if (s.cloudCover < 0.35) expect(s.rainIntensity).toBe(0);
+      prevRain = s.rainIntensity;
+    }
+    expect(prevRain).toBe(0);
   });
 
   it('wetness soaks in while it rains and dries slowly (minutes) afterwards', () => {
@@ -370,17 +400,23 @@ describe('SkyController', () => {
     expect(prev).toBeGreaterThanOrEqual(0);
   });
 
-  it('follows the real clock; zero / negative / huge dt are safe', () => {
+  it('follows the real clock; junk dt does not advance the blend and a junk clock keeps the last good instant', () => {
     const c = new SkyController();
     const a = c.update(0.016, NOON).sunElevationDeg;
     const b = c.update(0.016, NOON + 6 * 3600000).sunElevationDeg;
     expect(b).toBeLessThan(a - 40);
     c.setWeather(wx('clear')); c.update(0.016, NOON);      // first report snaps; the next one blends
     c.setWeather(wx('overcast', { cloudCover: 1 }));
-    for (const dt of [0, -1, NaN, Infinity]) { allFinite(c.update(dt, NOON)); }
+    for (const dt of [0, -1, NaN, Infinity]) allFinite(c.update(dt, NOON));
     expect(c.state.cloudCover).toBeLessThan(0.2);          // none of those advanced the blend
+    for (const t of [NaN, Infinity, -Infinity]) {
+      const s = c.update(0, t);
+      allFinite(s);
+      expect(s.timeMs).toBe(NOON);
+    }
     allFinite(c.update(1e6, NOON));
     expect(c.state.cloudCover).toBeCloseTo(1);
+    allFinite(new SkyController().update(0.016, NaN));     // even as the very first call
   });
 
   it('test override pins time and weather, and clearing it returns to the real ones', () => {
@@ -402,18 +438,26 @@ describe('SkyController', () => {
     expect(c.getWeather()?.condition).toBe('rain');
   });
 
-  it('setZone moves the observer', () => {
-    const c = new SkyController({ zone: 'ucla' });
-    const a = c.update(0.016, SUNSET).sunElevationDeg;
-    c.setZone('rosebowl');
-    const b = c.update(0.016, SUNSET).sunElevationDeg;
+  it('setZone moves the observer; bad locations are ignored; blendSeconds 0 means instant', () => {
+    const z = new SkyController({ zone: 'ucla' });
+    const a = z.update(0.016, SUNSET).sunElevationDeg;
+    z.setZone('rosebowl');
+    const b = z.update(0.016, SUNSET).sunElevationDeg;
     expect(b).toBeLessThan(a);               // further east: the sun is already lower
     expect(a - b).toBeLessThan(0.5);
+    const c = new SkyController({ blendSeconds: 0 });
+    c.setWeather(wx('clear')); c.update(0.016, NOON);
+    c.setLocation(NaN, NaN);
+    allFinite(c.update(0.016, NOON));
+    c.setLocation(1234, -118);                              // clamped to the pole, still finite
+    allFinite(c.update(0.016, NOON));
+    c.setWeather(wx('overcast', { cloudCover: 1 }));
+    expect(c.update(0.016, NOON).cloudCover).toBe(1);
   });
 });
 
-describe('quality presets', () => {
-  it('phone draws no rain in light drizzle but does in real rain; desktop draws the most', () => {
+describe('quality presets, shadow fit, cloud noise', () => {
+  it('rain streaks: phone skips drizzle, desktop draws the most; monotonic, bounded, integer, safe for junk', () => {
     const drizzle = rainIntensityFor(0.4), rain = rainIntensityFor(4);
     expect(rainStreakCount('phone', drizzle)).toBe(0);
     expect(rainStreakCount('laptop', drizzle)).toBeGreaterThan(0);
@@ -421,34 +465,44 @@ describe('quality presets', () => {
     expect(rainStreakCount('desktop', rain)).toBeGreaterThan(rainStreakCount('laptop', rain));
     expect(rainStreakCount('laptop', rain)).toBeGreaterThan(rainStreakCount('phone', rain));
     for (const p of ['phone', 'laptop', 'desktop'] as const) {
-      expect(rainStreakCount(p, 0)).toBe(0);
-      expect(rainStreakCount(p, NaN)).toBe(0);
+      let prev = 0;
+      for (let i = 0; i <= 100; i++) { const n = rainStreakCount(p, i / 100); expect(n).toBeGreaterThanOrEqual(prev); prev = n; }
       expect(rainStreakCount(p, 5)).toBe(SKY_QUALITY[p].rainMaxStreaks);
-      expect(rainStreakCount(p, 1)).toBeLessThanOrEqual(SKY_QUALITY[p].rainMaxStreaks);
+      for (const v of [NaN, -1, 0]) expect(rainStreakCount(p, v)).toBe(0);
+      for (const v of [Infinity, 50]) {
+        const n = rainStreakCount(p, v);
+        expect(Number.isInteger(n)).toBe(true);
+        expect(n).toBeLessThanOrEqual(SKY_QUALITY[p].rainMaxStreaks);
+      }
     }
   });
-  it('shadow cascades: off on phone, 1 on laptop, 2 on desktop', () => {
-    expect(SKY_QUALITY.phone.shadowCascades).toBe(0);
-    expect(SKY_QUALITY.laptop.shadowCascades).toBe(1);
-    expect(SKY_QUALITY.desktop.shadowCascades).toBe(2);
-    for (const p of ['phone', 'laptop', 'desktop'] as const) {
-      expect(SKY_QUALITY[p].shadowRadii.length).toBe(SKY_QUALITY[p].shadowCascades);
-    }
-  });
-});
 
-describe('computeShadowFit', () => {
-  const L = (() => { const v = [0.4, 0.7, 0.5]; const l = Math.hypot(...v); return v.map((x) => x / l); })();
-  it('keeps the focus inside the frustum and the light on the sun side', () => {
-    const f = computeShadowFit(createShadowFit(), L[0], L[1], L[2], 120, 30, -340, 48, 1536);
-    expect(Math.hypot(f.cx - 120, f.cy - 30, f.cz + 340)).toBeLessThan(f.texel * 1.5);
-    const d = [f.px - f.cx, f.py - f.cy, f.pz - f.cz];
-    const dist = Math.hypot(...d);
-    expect(d[0] / dist).toBeCloseTo(L[0]); expect(d[1] / dist).toBeCloseTo(L[1]); expect(d[2] / dist).toBeCloseTo(L[2]);
-    expect(f.far).toBeGreaterThan(dist + 48);
-    expect(f.texel).toBeCloseTo(96 / 1536);
+  it('shadow fit: light on the sun side, depth range holds the focus and tall casters, centre within a texel, at every sun angle', () => {
+    const fit = createShadowFit();
+    for (let el = 7; el <= 91; el += 4) for (let az = 0; az < 360; az += 45) {
+      const e = Math.min(el, 90) * Math.PI / 180, a = az * Math.PI / 180;   // el 91 -> a vertical light
+      const lx = Math.sin(a) * Math.cos(e), ly = Math.sin(e), lz = -Math.cos(a) * Math.cos(e);
+      for (const r of [34, 48, 150]) {
+        computeShadowFit(fit, lx, ly, lz, 300, 120, -500, r, 2048);
+        allFinite(fit);
+        expect(fit.texel).toBeCloseTo(2 * r / 2048);
+        const d = [fit.px - fit.cx, fit.py - fit.cy, fit.pz - fit.cz], dist = Math.hypot(...d);
+        expect(d[0] / dist).toBeCloseTo(lx); expect(d[1] / dist).toBeCloseTo(ly); expect(d[2] / dist).toBeCloseTo(lz);
+        // Depth along -L from the light position of: the focus on the ground, and a 90 m roof above it.
+        const depth = (x: number, y: number, z: number): number => (fit.px - x) * lx + (fit.py - y) * ly + (fit.pz - z) * lz;
+        expect(depth(300, 120, -500)).toBeGreaterThan(fit.near);
+        expect(depth(300, 120, -500)).toBeLessThan(fit.far);
+        expect(depth(300, 210, -500)).toBeGreaterThan(fit.near);
+        const dx = fit.cx - 300, dy = fit.cy - 120, dz = fit.cz + 500;
+        const along = dx * lx + dy * ly + dz * lz;
+        expect(Math.hypot(dx - along * lx, dy - along * ly, dz - along * lz)).toBeLessThan(fit.texel * 0.75);
+      }
+    }
+    allFinite(computeShadowFit(createShadowFit(), 0, 1, 0, 5, 0, 5, 30, 1024));   // exactly vertical light
   });
-  it('snaps to whole texels in light space (no shimmer while walking)', () => {
+
+  it('shadow fit snaps to whole texels in light space (no shimmer while walking)', () => {
+    const L = (() => { const v = [0.4, 0.7, 0.5]; const l = Math.hypot(...v); return v.map((x) => x / l); })();
     const a = computeShadowFit(createShadowFit(), L[0], L[1], L[2], 10, 0, 10, 48, 1536);
     // Light-space right / up axes, as three's lookAt builds them.
     const rl = Math.hypot(L[2], L[0]);
@@ -463,14 +517,8 @@ describe('computeShadowFit', () => {
       expect(Math.abs(dv - Math.round(dv))).toBeLessThan(1e-6);
     }
   });
-  it('survives a vertical light', () => {
-    const f = computeShadowFit(createShadowFit(), 0, 1, 0, 5, 0, 5, 30, 1024);
-    for (const v of Object.values(f)) expect(Number.isFinite(v)).toBe(true);
-  });
-});
 
-describe('makeCloudNoise', () => {
-  it('fills the byte range and tiles seamlessly', () => {
+  it('cloud noise fills the byte range, tiles seamlessly and is deterministic', () => {
     const n = 64;
     const d = makeCloudNoise(n, 7);
     expect(d.length).toBe(n * n);
@@ -482,6 +530,105 @@ describe('makeCloudNoise', () => {
       inner += Math.abs(d[y * n + 31] - d[y * n + 32]);         // inside
     }
     expect(wrap).toBeLessThan(inner * 2.5 + n * 4);
-    expect(makeCloudNoise(n, 7)).toEqual(d);                    // deterministic
+    expect(makeCloudNoise(n, 7)).toEqual(d);
+  });
+});
+
+describe('SkySystem (no WebGL needed)', () => {
+  const cam = new THREE.PerspectiveCamera(60, 1, 0.3, 1700);
+  cam.position.set(10, 2, 5); cam.updateMatrixWorld();
+
+  it('attach / indoor / detach / dispose leave the scene exactly as found', () => {
+    const scene = new THREE.Scene();
+    const mine = new THREE.Mesh();
+    scene.add(mine);
+    for (const preset of ['phone', 'laptop', 'desktop'] as const) {
+      const sky = new SkySystem({ preset });
+      sky.attach(scene);
+      expect(scene.fog).toBe(sky.fog);
+      expect(scene.children).toContain(sky.group);
+      expect(scene.children).toContain(sky.lights.group);
+      sky.update(0.016, NOON, cam);
+      sky.attach(scene, { indoor: true });                  // same scene, now indoors: dome and fog go away
+      expect(scene.fog).toBeNull();
+      expect(scene.children).not.toContain(sky.group);
+      expect(scene.children).toContain(sky.lights.group);
+      sky.update(0.016, NOON, cam);
+      expect(sky.rain.count).toBe(0);
+      const other = new THREE.Scene();
+      sky.attach(other);                                    // moving scenes cleans the old one
+      expect(scene.children).toEqual([mine]);
+      expect(other.fog).toBe(sky.fog);
+      sky.dispose();
+      expect(other.children).toEqual([]);
+      expect(other.fog).toBeNull();
+    }
+    // Someone else's fog is not removed.
+    const sky = new SkySystem({ preset: 'phone' });
+    sky.attach(scene);
+    const theirs = new THREE.Fog(0, 1, 2);
+    scene.fog = theirs;
+    sky.dispose();
+    expect(scene.fog).toBe(theirs);
+  });
+
+  it('junk dt never poisons the shared wind / cloud / wetness uniforms', () => {
+    const sky = new SkySystem({ preset: 'desktop' });
+    sky.setWeather(wx('thunderstorm', { precipMmH: 20, cloudCover: 1, windSpeedMs: 15 }));
+    for (const dt of [NaN, -1, Infinity, 0, 1e9, 0.016]) {
+      const s = sky.update(dt, NOON, cam, { x: 1, y: 0, z: 2 }, 2);
+      allFinite(s);
+      expect(Number.isFinite(sky.wind.time.value)).toBe(true);
+      expect(sky.wind.time.value).toBeGreaterThanOrEqual(0); expect(sky.wind.time.value).toBeLessThan(3600);
+      expect(sky.wind.dir.value.length()).toBeCloseTo(1, 6);
+      const off = sky.dome.cloudUniforms.uCloudOffset.value;
+      expect(off.x).toBeGreaterThanOrEqual(0); expect(off.x).toBeLessThanOrEqual(1);
+      expect(off.y).toBeGreaterThanOrEqual(0); expect(off.y).toBeLessThanOrEqual(1);
+      expect(Number.isFinite(sky.fog.density)).toBe(true);
+      allFinite(sky.lights.sun.position); allFinite(sky.lights.sunFar!.position);
+    }
+    expect(sky.wetness.value).toBe(1);
+    expect(sky.rain.count).toBe(SKY_QUALITY.desktop.rainMaxStreaks);
+    // A NaN focus (e.g. a player that has not spawned) falls back to the camera.
+    sky.update(0.016, NOON, cam, { x: NaN, y: 0, z: 0 });
+    allFinite(sky.lights.sun.position); allFinite(sky.lights.sun.target.position);
+    sky.dispose();
+  });
+
+  it('lights follow the state: split across cascades on desktop, shadows off on phone', () => {
+    const d = new SkySystem({ preset: 'desktop' }), l = new SkySystem({ preset: 'laptop' }), p = new SkySystem({ preset: 'phone' });
+    for (const s of [d, l, p]) s.update(0.016, NOON, cam);
+    expect(l.lights.sun.intensity).toBeCloseTo(l.state.sunIntensity, 9);
+    expect(d.lights.sun.intensity + d.lights.sunFar!.intensity).toBeCloseTo(d.state.sunIntensity, 9);
+    expect(p.lights.sun.castShadow).toBe(false);
+    expect(p.lights.sunFar).toBeNull();
+    expect(l.lights.sun.castShadow).toBe(true);
+    // The light sits on the sun side of its target.
+    const dir = l.lights.sun.position.clone().sub(l.lights.sun.target.position).normalize();
+    expect(dir.dot(new THREE.Vector3(l.state.lightDir.x, l.state.lightDir.y, l.state.lightDir.z))).toBeGreaterThan(0.9999);
+    expect(l.fog.density).toBe(l.state.fogDensity);
+    for (const s of [d, l, p]) s.dispose();
+  });
+
+  it('setWeatherList picks the zone, remembers the list for setZone, and ignores junk', () => {
+    const rainUcla = wx('rain', { precipMmH: 6, cloudCover: 1 });
+    const clearRb = wx('clear', { zone: 'rosebowl' });
+    const sky = new SkySystem({ preset: 'laptop', zone: 'ucla' });
+    sky.setWeatherList([clearRb, rainUcla]);
+    expect(sky.update(0.016, NOON, cam).rainIntensity).toBeGreaterThan(0.5);
+    expect(sky.rain.count).toBeGreaterThan(0);
+    sky.setZone('rosebowl');                                // no re-feed needed
+    expect(sky.controller.getWeather()).toBe(clearRb);
+    const s = sky.update(0.016, NOON, cam);
+    expect(s.rainIntensity).toBe(0);                        // snapped, not blended
+    expect(s.wetness).toBe(0);
+    expect(sky.rain.count).toBe(0);
+    sky.setWeatherList([]);                                 // nothing for this zone: keep what we have
+    expect(sky.controller.getWeather()).toBe(clearRb);
+    sky.setWeatherList(null as unknown as Weather[]);
+    sky.setWeatherList([null as unknown as Weather]);
+    sky.setZone('mars' as never);
+    allFinite(sky.update(0.016, NOON, cam));
+    sky.dispose();
   });
 });

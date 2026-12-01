@@ -1,5 +1,6 @@
 // Shared test fixtures: the real published UCLA terrain + zone data, and small synthetic heightfields.
 import { readFileSync } from 'node:fs';
+import { expect } from 'vitest';
 import type { Poi, PoiFile, TerrainFile, TerrainMeta, Zone } from '../../../shared/types.ts';
 import { Heightfield } from '../../../shared/terrain.ts';
 import { terrainFromFile } from '../../src/terrain/index.ts';
@@ -9,6 +10,19 @@ const WORLD = new URL('../../public/world/', import.meta.url);
 
 export function readWorld(name: string): Uint8Array { return readFileSync(new URL(name, WORLD)); }
 export function readWorldText(name: string): string { return new TextDecoder().decode(readWorld(name)); }
+
+export function allFinite(a: ArrayLike<number>): boolean {
+  for (let i = 0; i < a.length; i++) if (!Number.isFinite(a[i])) return false;
+  return true;
+}
+
+/** Finite buffers of matching lengths, whole triangles, every index in range. */
+export function expectValidMesh(m: MeshData): void {
+  const n = m.positions.length / 3;
+  expect(allFinite(m.positions) && allFinite(m.normals) && allFinite(m.uvs)).toBe(true);
+  expect([m.normals.length, m.uvs.length, m.indices.length % 3]).toEqual([n * 3, n * 2, 0]);
+  expect(Array.from(m.indices).every((i) => i < n)).toBe(true);
+}
 
 /** Byte-wise equality of two typed arrays' contents. */
 export function sameBytes(a: ArrayBufferView, b: ArrayBufferView): boolean {

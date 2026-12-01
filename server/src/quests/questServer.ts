@@ -103,12 +103,16 @@ export class QuestServer {
   /**
    * Hide and Seek secrecy for the 10 Hz 'snap': returns `players` itself when `viewerId` may see everyone
    * (no allocation), otherwise a copy in which unfound hiders have interior HIDDEN_INTERIOR, room null and a
-   * zeroed position.
+   * zeroed position - except a hider in the same classroom as the seeker, who is simply visible there.
    */
   redactSnap(viewerId: string, players: readonly PlayerState[]): readonly PlayerState[] {
     const hidden = this.lobbies.hiddenFrom(viewerId);
     if (!hidden) return players;
-    return players.map((p) => (hidden.includes(p.id) ? { ...p, interior: HIDDEN_INTERIOR, room: null, p: [0, 0, 0] as [number, number, number], yaw: 0, anim: 'idle' as const } : p));
+    // A hider standing in the very classroom the seeker has walked into is not hidden: the seeker sees the avatar
+    // there (and the client claims it). Everything else about unfound hiders stays blank.
+    const me = this.host.getPlayer(viewerId);
+    const sameRoom = (p: PlayerState): boolean => !!me && me.room !== null && p.room === me.room && p.interior === me.interior && p.zone === me.zone;
+    return players.map((p) => (hidden.includes(p.id) && !sameRoom(p) ? { ...p, interior: HIDDEN_INTERIOR, room: null, p: [0, 0, 0] as [number, number, number], yaw: 0, anim: 'idle' as const } : p));
   }
 
   // ------------------------------------------------------------------ internals

@@ -60,7 +60,7 @@ describe('appearance storage (versioned)', () => {
   it('falls back to a fresh default for missing, corrupt or newer-version data and without / with throwing storage', () => {
     const s = new MemStorage();
     expect(loadAppearance(s)).toEqual(DEFAULT_APPEARANCE);
-    for (const raw of ['{', '[]', '"x"', '{"v":1,"a":"garbage"}', '{"v":2,"a":"1.2774ae.ffd100.0.0.0.0.0.0.0"}', '{"v":1}', 'null']) {
+    for (const raw of ['{', '[]', '"x"', '{"v":1,"a":"garbage"}', '{"v":2,"a":"1.ff0000.00ff00.1.2.1.0.1.2.1"}', '{"v":1}', 'null']) {
       s.setItem(APPEARANCE_STORAGE_KEY, raw);
       expect(loadAppearance(s), raw).toEqual(DEFAULT_APPEARANCE);
     }
@@ -107,6 +107,8 @@ describe('outfit plan', () => {
     expect(planOutfit({ ...DEFAULT_APPEARANCE, bottom: 'pants' }).legUpper).toBeNull();
     expect(planOutfit({ ...DEFAULT_APPEARANCE, hat: 'beanie' }).hideHair).toBe(true);
     expect(planOutfit({ ...DEFAULT_APPEARANCE, hat: 'visor' }).hideHair).toBe(false);
+    const bare = planOutfit(DEFAULT_APPEARANCE).pieces.length;
+    for (const hat of HAT_IDS) if (hat !== 'none') expect(planOutfit({ ...DEFAULT_APPEARANCE, hat }).pieces.length, hat).toBeGreaterThan(bare);   // no hat renders as nothing
     const boxed = planOutfit({ ...DEFAULT_APPEARANCE, hat: 'acc-cardboard-box', glasses: 'shades' }), plain = planOutfit({ ...DEFAULT_APPEARANCE, hat: 'acc-cardboard-box' });
     expect(boxed.pieces.length).toBe(plain.pieces.length);
   });

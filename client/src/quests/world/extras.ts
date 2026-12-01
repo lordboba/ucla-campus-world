@@ -4,7 +4,8 @@
 // builder, a couple of draw calls, update() without allocations, dispose() frees what was created.
 import * as THREE from 'three';
 import { roofHeightAt } from '../../../../shared/quests.ts';
-import type { BuildingSummary, QuestObjective, QuestPlan, TrialCheckpoint, XZ } from '../../../../shared/quests.ts';
+import type { BuildingSummary, QuestObjective, QuestPlan, TrialCheckpoint } from '../../../../shared/quests.ts';
+import type { XZ } from '../../../../shared/types.ts';
 import type { QuestProp } from './props.ts';
 
 const lambert = (color: THREE.ColorRepresentation): THREE.MeshLambertMaterial => new THREE.MeshLambertMaterial({ color });

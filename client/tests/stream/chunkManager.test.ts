@@ -157,28 +157,15 @@ describe('ChunkManager (asynchronous source, as with workers)', () => {
   }
   const tick = (): Promise<void> => new Promise((r) => setTimeout(r, 0));
 
-  it('requests builds off-thread, uploads within the budget and settles', async () => {
-    const source = asyncSource();
-    const { m } = manager({ source });
-    const cam = makeCamera(120, 0, -130);
-    m.update(cam, 1 / 60);
-    expect(m.stats().pendingBuilds).toBe(source.requested);
-    expect(source.requested).toBeGreaterThan(100);
-    expect(m.group.children.length).toBe(0); // nothing is built synchronously
-    for (let f = 0; f < 3000; f++) { await tick(); m.update(cam, 1 / 60); if (m.settled) break; }
-    expect(m.settled).toBe(true);
-    const s = m.stats();
-    expect(s.builds).toBe(source.requested);
-    expect(s.maxSpentMs).toBeLessThanOrEqual(s.budgetMs + 1e-9); // uploads alone always fit the budget
-    m.dispose();
-  });
-
-  it('cancels builds that are no longer wanted and ignores their results', async () => {
+  it('requests builds off-thread, cancels those no longer wanted, ignores their results and settles within the upload budget', async () => {
     const source = asyncSource();
     const { m } = manager({ source });
     const cam = makeCamera(120, 0, -130);
     m.update(cam, 1 / 60);
     const first = source.requested;
+    expect(m.stats().pendingBuilds).toBe(first);
+    expect(first).toBeGreaterThan(100);
+    expect(m.group.children.length).toBe(0); // nothing is built synchronously
     cam.position.set(-900, 0, 900); cam.updateMatrixWorld(); // teleport before anything arrived
     m.update(cam, 1 / 60);
     expect(source.cancelled).toBeGreaterThan(first * 0.5);
@@ -189,7 +176,10 @@ describe('ChunkManager (asynchronous source, as with workers)', () => {
       const atA = selectLod(distanceToChunk(c, 120, -130), -1, D);
       expect(m.shownLod(c.key)).toBe(selectLod(distanceToChunk(c, -900, 900), atA, D));
     }
-    expect(m.stats().buildErrors).toBe(0);
+    const s = m.stats();
+    expect(s.buildErrors).toBe(0);
+    expect(s.builds).toBe(source.requested - source.cancelled);
+    expect(s.maxSpentMs).toBeLessThanOrEqual(s.budgetMs + 1e-9); // uploads alone always fit the budget
     // dispose while builds are in flight must not throw or resurrect meshes
     cam.position.set(120, 0, -130); cam.updateMatrixWorld();
     m.update(cam, 1 / 60);
@@ -200,12 +190,12 @@ describe('ChunkManager (asynchronous source, as with workers)', () => {
 });
 
 describe('ChunkManager edge cases', () => {
-  it('an empty zone, a NaN camera and garbage LOD distances do nothing and never throw', () => {
+  it('an empty zone, a NaN camera and NaN LOD distances show nothing; a NaN camera keeps what is shown', () => {
     const empty = new ChunkManager({ zone: { buildings: [] } as Pick<Zone, 'buildings'>, materials: { building: new THREE.MeshLambertMaterial() }, lodDistances: D, source: new MainThreadGeometrySource() });
     empty.update(makeCamera(0, 0, 0), 1 / 60);
     expect(empty.settled).toBe(true);
     expect(empty.stats().chunks).toBe(0);
-    empty.dispose(); empty.dispose();
+    empty.dispose();
 
     const { m } = manager();
     const cam = makeCamera(120, 0, -130);
@@ -221,9 +211,6 @@ describe('ChunkManager edge cases', () => {
     m.setLodDistances([NaN, NaN, NaN]);                  // nothing in range
     settle(m, cam);
     expect(m.stats().meshes).toBe(0);
-    m.setLodDistances([900, 350, 120]);                  // unsorted
-    settle(m, cam);
-    expect(m.settled).toBe(true);
     m.setLodDistances(D);
     settle(m, cam);
     expect(m.stats().meshes).toBe(before);

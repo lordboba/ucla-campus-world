@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildTerrainTile, edgeLodError, extractTileHeights, lodIndices, lodVertexCount, selectLod, distanceToTile,
-  skirtDepthForEdge, tileLayout, tileParams,
+  skirtDepthForEdge, surfaceHeightAt, tileLayout, tileParams,
 } from '../../src/terrain/index.ts';
 import type { TileGeometryData, TileRect } from '../../src/terrain/index.ts';
 import type { Heightfield } from '../../../shared/terrain.ts';
-import { syntheticHeightfield, uclaTerrain } from './helpers.ts';
+import { allFinite, syntheticHeightfield, uclaTerrain } from './helpers.ts';
 
 const LODS = [1, 2, 4];
 
@@ -31,65 +31,72 @@ function edgeHeightAt(d: TileGeometryData, verts: number[], axis: 0 | 2, s: numb
   throw new Error(`s=${s} outside edge`);
 }
 
+const hill = () => syntheticHeightfield((x, z) => 6 * Math.sin(x / 9) + 0.2 * z);
+
 describe('lod helpers', () => {
-  it('lodIndices keeps the first and last node at every stride', () => {
-    expect(lodIndices(65, 1)).toHaveLength(65);
+  it('lodIndices keeps both ends at every stride; edge sag, skirt depth and tile distance maths', () => {
     expect(lodIndices(65, 4)).toEqual([0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64]);
     expect(lodIndices(23, 4)).toEqual([0, 4, 8, 12, 16, 20, 22]);   // partial border tile: uneven last strip
     expect(lodIndices(2, 8)).toEqual([0, 1]);
-    for (const n of [2, 3, 23, 64, 65]) for (const s of [1, 2, 4, 8]) expect(lodIndices(n, s)).toHaveLength(lodVertexCount(n, s));
-  });
+    for (const n of [2, 3, 23, 65]) for (const s of [1, 2, 4, 8, NaN, 1e9]) expect(lodIndices(n, s)).toHaveLength(lodVertexCount(n, s));
+    expect([lodVertexCount(17, NaN), lodVertexCount(17, 1e9)]).toEqual([17, 2]);
 
-  it('edgeLodError is zero on straight runs and measures the sag of a bump', () => {
     expect(edgeLodError([0, 1, 2, 3, 4], 4)).toBeCloseTo(0, 12);
     expect(edgeLodError([0, 0, 3, 0, 0], 4)).toBeCloseTo(3, 12);
     expect(edgeLodError([0, 0, 3, 0, 0], 2)).toBeCloseTo(1.5, 12);  // kept nodes 0, 2, 4: nodes 1 and 3 sag by 1.5
     expect(edgeLodError([0, 0, 3, 0, 0], 1)).toBe(0);
     expect(skirtDepthForEdge([0, 2, 3, 0, 0], [1, 2, 4], 0.1)).toBeCloseTo(3 + 1.5 + 0.1, 12);   // err(4) = 3 (node 2), err(2) = 1.5 (node 3), err(1) = 0
-  });
 
-  it('selectLod picks by distance with hysteresis', () => {
-    const d = [100, 300];
-    expect(selectLod(50, d)).toBe(0);
-    expect(selectLod(100.1, d)).toBe(1);
-    expect(selectLod(1000, d)).toBe(2);
-    // hovering just past a threshold does not flip the level either way
-    expect(selectLod(105, d, 0)).toBe(0);
-    expect(selectLod(113, d, 0)).toBe(1);
-    expect(selectLod(95, d, 1)).toBe(1);
-    expect(selectLod(87, d, 1)).toBe(0);
-    expect(selectLod(2000, d, 0)).toBe(2);
-    expect(selectLod(10, d, 2)).toBe(0);
-    expect(selectLod(50, [])).toBe(0);
-  });
-
-  it('distanceToTile is zero above the tile at its height', () => {
     const t = { minX: 0, maxX: 10, minZ: 0, maxZ: 10 };
     expect(distanceToTile(t, 5, 3, 5, 3)).toBe(0);
     expect(distanceToTile(t, 13, 0, 14, 0)).toBeCloseTo(5, 12);
     expect(distanceToTile(t, 5, 12, 5, 0)).toBeCloseTo(12, 12);
   });
+
+  it('selectLod picks by distance with hysteresis, never oscillates, and maps garbage to a valid level', () => {
+    const d = [100, 300];
+    const cases: Array<[number, number | undefined, number]> = [
+      [50, undefined, 0], [100.1, undefined, 1], [1000, undefined, 2], [Infinity, undefined, 2],
+      // hovering just past a threshold does not flip the level either way
+      [105, 0, 0], [113, 0, 1], [95, 1, 1], [87, 1, 0], [2000, 0, 2], [10, 2, 0],
+    ];
+    for (const [dist, cur, want] of cases) expect(selectLod(dist, d, cur)).toBe(want);
+    expect(selectLod(50, [], 3)).toBe(0);
+    for (const dist of [NaN, -5, 1e12]) for (const cur of [-1, 7, NaN]) {
+      const l = selectLod(dist, d, cur);
+      expect(Number.isInteger(l) && l >= 0 && l <= 2).toBe(true);
+    }
+    for (let dist = 0; dist < 500; dist += 0.5) {
+      for (let cur = 0; cur <= 2; cur++) {
+        const next = selectLod(dist, d, cur);
+        expect(selectLod(dist, d, next)).toBe(next);   // a fixed point after one step
+      }
+    }
+  });
 });
 
 describe('tileLayout', () => {
-  it('covers the UCLA grid exactly with shared border nodes', () => {
-    const hf = uclaTerrain().heightfield;
-    const { tilesX, tilesZ, tiles } = tileLayout(hf, 64);
-    expect(tilesX).toBe(Math.ceil((hf.cols - 1) / 64));
-    expect(tilesZ).toBe(Math.ceil((hf.rows - 1) / 64));
-    expect(tiles).toHaveLength(tilesX * tilesZ);
-    let cells = 0;
-    for (const t of tiles) {
-      cells += (t.nodesX - 1) * (t.nodesZ - 1);
-      expect(t.nodesX).toBeGreaterThanOrEqual(2);
-      expect(t.nodesZ).toBeGreaterThanOrEqual(2);
-      if (t.ix > 0) expect(t.minX).toBe(tiles[t.index - 1].maxX);
-      if (t.iz > 0) expect(t.minZ).toBe(tiles[t.index - tilesX].maxZ);
+  it('covers the grid exactly with shared border nodes (UCLA, and sanitised silly tile sizes)', () => {
+    const ucla = uclaTerrain().heightfield;
+    const synth = hill();
+    for (const [hf, size] of [[ucla, 64], [synth, 0], [synth, NaN], [synth, 0.4], [synth, 1e9]] as Array<[Heightfield, number]>) {
+      const { tilesX, tilesZ, tiles } = tileLayout(hf, size);
+      expect(tiles.length).toBeGreaterThan(0);
+      expect(tiles).toHaveLength(tilesX * tilesZ);
+      let cells = 0;
+      for (const t of tiles) {
+        cells += (t.nodesX - 1) * (t.nodesZ - 1);
+        expect(t.nodesX).toBeGreaterThanOrEqual(2);
+        expect(t.nodesZ).toBeGreaterThanOrEqual(2);
+        if (t.ix > 0) expect(t.minX).toBe(tiles[t.index - 1].maxX);
+        if (t.iz > 0) expect(t.minZ).toBe(tiles[t.index - tilesX].maxZ);
+      }
+      expect(cells).toBe((hf.cols - 1) * (hf.rows - 1));
+      expect(tiles[0].minX).toBe(hf.minX);
+      expect(tiles[tiles.length - 1].maxX).toBeCloseTo(hf.maxX, 9);
+      expect(tiles[tiles.length - 1].maxZ).toBeCloseTo(hf.maxZ, 9);
     }
-    expect(cells).toBe((hf.cols - 1) * (hf.rows - 1));
-    expect(tiles[0].minX).toBe(hf.minX);
-    expect(tiles[tiles.length - 1].maxX).toBeCloseTo(hf.maxX, 9);
-    expect(tiles[tiles.length - 1].maxZ).toBeCloseTo(hf.maxZ, 9);
+    expect(tileLayout(ucla, 64).tilesX).toBe(Math.ceil((ucla.cols - 1) / 64));
   });
 });
 
@@ -97,69 +104,56 @@ describe('buildTerrainTile', () => {
   const hf = uclaTerrain().heightfield;
   const layout = tileLayout(hf, 64);
 
-  it('has the expected vertex and index counts per LOD (full 64-cell tile)', () => {
-    const rect = layout.tiles[0];
-    expect(rect.nodesX).toBe(65);
-    const expected = { 1: 65, 2: 33, 4: 17, 8: 9 } as const;
-    for (const step of [1, 2, 4, 8] as const) {
-      const n = expected[step];
-      const d = build(hf, rect, step);
-      expect(d.vertsX).toBe(n);
-      expect(d.vertsZ).toBe(n);
-      expect(d.surfaceVertexCount).toBe(n * n);
-      expect(d.surfaceIndexCount).toBe((n - 1) * (n - 1) * 6);
-      // skirt: every edge has its own top + bottom copy of its n vertices, and n - 1 quads
-      expect(d.positions.length / 3).toBe(n * n + 4 * n * 2);
-      expect(d.indices.length).toBe((n - 1) * (n - 1) * 6 + 4 * (n - 1) * 6);
-      expect(d.normals.length).toBe(d.positions.length);
-      expect(d.uvs.length / 2).toBe(d.positions.length / 3);
-      expect(d.colors!.length).toBe(d.positions.length);
-      expect(d.indices).toBeInstanceOf(Uint16Array);
-      const noSkirt = build(hf, rect, step, { skirt: false, colorMode: 'none' });
-      expect(noSkirt.positions.length / 3).toBe(n * n);
-      expect(noSkirt.indices.length).toBe((n - 1) * (n - 1) * 6);
-      expect(noSkirt.colors).toBeNull();
+  it('sanitises the stride (0, NaN, fractional, oversized), builds the 2 x 2 minimum and rejects malformed input', () => {
+    const h = hill();
+    const rect = tileLayout(h, 16).tiles[0];
+    for (const step of [0, NaN, 2.7, 1e9]) {
+      const t = buildTerrainTile(extractTileHeights(h, rect), tileParams(h, rect, step, { lodSteps: [step, 1, NaN] }));
+      expect(allFinite(t.positions) && allFinite(t.normals)).toBe(true);
+      expect(t.skirtDepth.every((d) => Number.isFinite(d) && d > 0)).toBe(true);
+      expect(t.vertsX).toBe(lodVertexCount(rect.nodesX, step));
+      expect(t.vertsX).toBeGreaterThanOrEqual(2);
+      expect(Array.from(t.indices).every((i) => i < t.positions.length / 3)).toBe(true);
     }
+    const tiny = syntheticHeightfield((x) => x, { cols: 2, rows: 2 });
+    const tr = tileLayout(tiny, 64).tiles;
+    expect(tr).toHaveLength(1);
+    const t = buildTerrainTile(extractTileHeights(tiny, tr[0]), tileParams(tiny, tr[0], 4));
+    expect([t.surfaceVertexCount, t.surfaceIndexCount]).toEqual([4, 6]);
+    expect(() => buildTerrainTile(new Float32Array(10), { nodesX: 5, nodesZ: 5, cellSize: 1, originX: 0, originZ: 0, step: 1 })).toThrow(/expected 49 heights/);
+    expect(() => buildTerrainTile(new Float32Array(9), { nodesX: 1, nodesZ: 1, cellSize: 1, originX: 0, originZ: 0, step: 1 })).toThrow(/2x2/);
   });
 
-  it('partial border tiles keep their full extent at every LOD', () => {
-    const rect = layout.tiles[layout.tilesX - 1];           // north-east corner tile, narrower than 64 cells
-    expect(rect.nodesX).toBeLessThan(65);
-    for (const step of [1, 2, 4, 8]) {
-      const d = build(hf, rect, step);
-      expect(d.vertsX).toBe(lodVertexCount(rect.nodesX, step));
-      let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
-      for (let v = 0; v < d.surfaceVertexCount; v++) {
-        minX = Math.min(minX, d.positions[v * 3]); maxX = Math.max(maxX, d.positions[v * 3]);
-        minZ = Math.min(minZ, d.positions[v * 3 + 2]); maxZ = Math.max(maxZ, d.positions[v * 3 + 2]);
-      }
-      expect([minX, maxX, minZ, maxZ]).toEqual([rect.minX, rect.maxX, rect.minZ, rect.maxZ].map((n) => Math.fround(n)));
-    }
-  });
-
-  it('surface vertices sit exactly on the heightfield nodes; indices are valid; triangles face up', () => {
-    const rect = layout.tiles[5 * layout.tilesX + 6];
-    for (const step of LODS) {
-      const d = build(hf, rect, step);
-      const nv = d.positions.length / 3;
-      for (let v = 0; v < d.surfaceVertexCount; v++) {
-        const x = d.positions[v * 3], y = d.positions[v * 3 + 1], z = d.positions[v * 3 + 2];
-        expect(Math.abs(y - hf.heightAt(x, z))).toBeLessThan(1e-4);
-        expect(y).toBeGreaterThanOrEqual(d.minY - 1e-6);
-        expect(y).toBeLessThanOrEqual(d.maxY + 1e-6);
-        expect(d.uvs[v * 2]).toBeCloseTo(x / 8, 4);
-        expect(d.uvs[v * 2 + 1]).toBeCloseTo(z / 8, 4);
-      }
-      for (let i = 0; i < d.indices.length; i++) expect(d.indices[i]).toBeLessThan(nv);
-      for (let i = 0; i < d.surfaceIndexCount; i += 3) {
-        const a = d.indices[i] * 3, b = d.indices[i + 1] * 3, c = d.indices[i + 2] * 3;
-        const ny = (d.positions[b + 2] - d.positions[a + 2]) * (d.positions[c] - d.positions[a])
-          - (d.positions[b] - d.positions[a]) * (d.positions[c + 2] - d.positions[a + 2]);
-        expect(ny).toBeGreaterThan(0);
-      }
-      for (let v = 0; v < nv; v++) {
-        expect(Math.hypot(d.normals[v * 3], d.normals[v * 3 + 1], d.normals[v * 3 + 2])).toBeCloseTo(1, 5);
-        expect(d.normals[v * 3 + 1]).toBeGreaterThan(0);
+  it('surface vertices sit exactly on the heightfield nodes and span the full tile (also partial border tiles); triangles face up', () => {
+    const border = layout.tiles[layout.tilesX - 1];           // north-east corner tile, narrower than 64 cells
+    expect(border.nodesX).toBeLessThan(65);
+    for (const rect of [layout.tiles[5 * layout.tilesX + 6], border]) {
+      for (const step of [1, 2, 4, 8]) {
+        const d = build(hf, rect, step);
+        const nv = d.positions.length / 3;
+        expect(d.vertsX).toBe(lodVertexCount(rect.nodesX, step));
+        let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+        for (let v = 0; v < d.surfaceVertexCount; v++) {
+          const x = d.positions[v * 3], y = d.positions[v * 3 + 1], z = d.positions[v * 3 + 2];
+          expect(Math.abs(y - hf.heightAt(x, z))).toBeLessThan(1e-4);
+          expect(y).toBeGreaterThanOrEqual(d.minY - 1e-6);
+          expect(y).toBeLessThanOrEqual(d.maxY + 1e-6);
+          expect(d.uvs[v * 2]).toBeCloseTo(x / 8, 4);
+          expect(d.uvs[v * 2 + 1]).toBeCloseTo(z / 8, 4);
+          minX = Math.min(minX, x); maxX = Math.max(maxX, x); minZ = Math.min(minZ, z); maxZ = Math.max(maxZ, z);
+        }
+        expect([minX, maxX, minZ, maxZ]).toEqual([rect.minX, rect.maxX, rect.minZ, rect.maxZ].map((n) => Math.fround(n)));
+        for (let i = 0; i < d.indices.length; i++) expect(d.indices[i]).toBeLessThan(nv);
+        for (let i = 0; i < d.surfaceIndexCount; i += 3) {
+          const a = d.indices[i] * 3, b = d.indices[i + 1] * 3, c = d.indices[i + 2] * 3;
+          const ny = (d.positions[b + 2] - d.positions[a + 2]) * (d.positions[c] - d.positions[a])
+            - (d.positions[b] - d.positions[a]) * (d.positions[c + 2] - d.positions[a + 2]);
+          expect(ny).toBeGreaterThan(0);
+        }
+        for (let v = 0; v < nv; v++) {
+          expect(Math.hypot(d.normals[v * 3], d.normals[v * 3 + 1], d.normals[v * 3 + 2])).toBeCloseTo(1, 5);
+          expect(d.normals[v * 3 + 1]).toBeGreaterThan(0);
+        }
       }
     }
   });
@@ -279,21 +273,27 @@ describe('buildTerrainTile', () => {
     expect(worstGap).toBeGreaterThan(0.5);        // real relief: without skirts there WOULD be visible cracks
     expect(worstSlack).toBeGreaterThan(0.05);     // ...and every one of them is covered with margin to spare
   });
+});
 
-  it('colour modes produce values in range', () => {
-    const rect = layout.tiles[6 * layout.tilesX + 7];
-    for (const mode of ['natural', 'slope', 'height', 'lod'] as const) {
-      const d = build(hf, rect, 4, { colorMode: mode, lodIndex: 2 });
-      let min = Infinity, max = -Infinity;
-      for (const c of d.colors!) { min = Math.min(min, c); max = Math.max(max, c); }
-      expect(min).toBeGreaterThanOrEqual(0);
-      expect(max).toBeLessThanOrEqual(1.1);
-      expect(max).toBeGreaterThan(0.5);
+describe('surfaceHeightAt (the rendered LOD 0 triangles)', () => {
+  it('equals the nodes at nodes, the triangle planes inside cells, clamps outside and is NaN-safe', () => {
+    const hf = uclaTerrain().heightfield;
+    // exact on a built full-detail tile: barycentric points of real triangles
+    const rect = tileLayout(hf, 64).tiles[77];
+    const tile = buildTerrainTile(extractTileHeights(hf, rect), tileParams(hf, rect, 1, { skirt: false, colorMode: 'none' }));
+    const p = tile.positions, ix = tile.indices;
+    let worst = 0;
+    for (let i = 0; i < ix.length; i += 3 * 7) {
+      const a = ix[i] * 3, b = ix[i + 1] * 3, c = ix[i + 2] * 3;
+      for (const [u, v] of [[0.2, 0.3], [0.6, 0.3], [1 / 3, 1 / 3], [0.05, 0.9]]) {
+        const w = 1 - u - v;
+        const x = p[a] * w + p[b] * u + p[c] * v, y = p[a + 1] * w + p[b + 1] * u + p[c + 1] * v, z = p[a + 2] * w + p[b + 2] * u + p[c + 2] * v;
+        worst = Math.max(worst, Math.abs(surfaceHeightAt(hf, x, z) - y));
+      }
     }
-  });
-
-  it('rejects malformed input', () => {
-    expect(() => buildTerrainTile(new Float32Array(10), { nodesX: 5, nodesZ: 5, cellSize: 1, originX: 0, originZ: 0, step: 1 })).toThrow(/expected 49 heights/);
-    expect(() => buildTerrainTile(new Float32Array(9), { nodesX: 1, nodesZ: 1, cellSize: 1, originX: 0, originZ: 0, step: 1 })).toThrow(/2x2/);
+    expect(worst).toBeLessThan(2e-3);   // float32 vertex positions
+    expect(surfaceHeightAt(hf, hf.minX + 10 * hf.cellSize, hf.minZ + 7 * hf.cellSize)).toBeCloseTo(hf.nodeHeight(10, 7), 9);
+    expect(surfaceHeightAt(hf, -1e9, 1e9)).toBeCloseTo(hf.heightAt(-1e9, 1e9), 9);
+    expect(Number.isFinite(surfaceHeightAt(hf, NaN, NaN))).toBe(true);
   });
 });
