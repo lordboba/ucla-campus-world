@@ -9,7 +9,7 @@
 .prof-frame, .prof-cpu { color: #b9c7d6; margin: 2px 0 6px; }
 .prof-cpu { margin: 6px 0 2px; }
 .prof-help { color: #74879b; font-size: 11px; }
-.prof-row { display: grid; grid-template-columns: 16px 1fr 52px 44px 32px 48px 56px; gap: 6px; padding: 2px 4px; border-radius: 4px;
+.prof-row { display: grid; grid-template-columns: 16px 1fr 44px 36px 40px 30px 44px 52px; gap: 6px; padding: 2px 4px; border-radius: 4px;
   background: linear-gradient(90deg, rgba(39,116,174,0.55) var(--w, 0%), transparent var(--w, 0%)); }
 .prof-row > span:nth-child(n+3) { text-align: right; }
 .prof-row.drill { cursor: pointer; } .prof-row.drill:hover { outline: 1px solid rgba(255,209,0,0.6); }

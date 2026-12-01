@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { groupKey, hideRenderables, median, profileFrame, resolvePath, rowsOf, type RendererLike } from '../src/debug/profiler.ts';
+import { estimate, groupKey, hideRenderables, median, profileFrame, resolvePath, rowsOf, significant, type RendererLike } from '../src/debug/profiler.ts';
 
 const mesh = (name: string, visible = true): THREE.Mesh => {
   const m = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial());
@@ -58,6 +58,23 @@ describe('microprofiler grouping', () => {
     expect(median([4, 1, 2, 3])).toBe(2.5);
     expect(median([])).toBeNaN();
   });
+
+  it('gives each cost a range, and calls it ≈0 while zero is inside it', () => {
+    expect(estimate([1, 2])).toBeNull();
+    // a cheap group under +-2 ms of scatter: the median dips below zero, but zero is inside the range
+    const cheap = [-2.1, 1.8, 0.4, -1.5, 2.2, -0.9, 1.1, -1.8, 0.2, -0.3, 1.6];
+    expect(estimate(cheap)!.value).toBeLessThan(0.5);
+    expect(significant(estimate(cheap))).toBe(false);
+    // the grass: 14 ms under the same scatter
+    const grass = cheap.map((x) => x + 14);
+    expect(significant(estimate(grass))).toBe(true);
+    expect(estimate(grass)!.value).toBeCloseTo(14.2, 5);
+    // identical samples: the range is never narrower than the timer's 0.1 ms
+    expect(estimate([0.05, 0.05, 0.05])!.half).toBe(0.1);
+    expect(significant(estimate([0.05, 0.05, 0.05]))).toBe(false);
+    // more samples, narrower range
+    expect(estimate([...cheap, ...cheap, ...cheap])!.half).toBeLessThan(estimate(cheap)!.half);
+  });
 });
 
 describe('microprofiler ablation', () => {
@@ -92,16 +109,17 @@ describe('microprofiler ablation', () => {
     return r;
   }
 
-  it('draws the scene without the group, then whole (the whole frame last, so it is the one on screen)', () => {
+  it('warms up, draws the scene without the group, then whole (the whole frame last, so it is the one on screen)', () => {
     const s = scene(), r = fakeRenderer();
     const sync = (r as unknown as { sync: () => void }).sync, now = () => r.clock.t;
     const landmarks = resolvePath(s, ['landmark'])!;
     const { full, without } = profileFrame(r, s, new THREE.PerspectiveCamera(), landmarks, sync, now);
-    expect(r.seen).toHaveLength(2);
-    expect(r.seen[0].meshes).not.toContain('facade');
-    expect(r.seen[0].meshes).not.toContain('roof');
-    expect(r.seen[1].meshes).toEqual(expect.arrayContaining(['facade', 'roof', 'shadow-catcher']));
-    // 2 landmark meshes x 2 ms of GPU each
+    expect(r.seen).toHaveLength(3);
+    expect(r.seen[0].meshes).toEqual(r.seen[2].meshes); // untimed warm-up: the whole scene
+    expect(r.seen[1].meshes).not.toContain('facade');
+    expect(r.seen[1].meshes).not.toContain('roof');
+    expect(r.seen[2].meshes).toEqual(expect.arrayContaining(['facade', 'roof', 'shadow-catcher']));
+    // 2 landmark meshes x 2 ms of GPU each (the warm-up's GPU time is not in either)
     expect(full.total - without!.total).toBe(4);
     expect(full.cpu - without!.cpu).toBe(0);
     expect(full.calls - without!.calls).toBe(2);
@@ -113,7 +131,7 @@ describe('microprofiler ablation', () => {
   it('skips the shadow map pass for the shadow row and turns it back on', () => {
     const s = scene(), r = fakeRenderer();
     profileFrame(r, s, new THREE.PerspectiveCamera(), 'shadow', (r as unknown as { sync: () => void }).sync, () => r.clock.t);
-    expect(r.seen.map((x) => x.shadow)).toEqual([false, true]);
+    expect(r.seen.map((x) => x.shadow)).toEqual([true, false, true]);
     expect(r.shadowMap.autoUpdate).toBe(true);
   });
 

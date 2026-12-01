@@ -4,14 +4,19 @@
 //   `          open / close            1-9  open that group (its sub-groups)
 //   Shift+`    pause / resume          0 or Backspace  back up one level
 //
-// Why ablation instead of GPU timer queries: per-draw timers are missing in most browsers
-// (EXT_disjoint_timer_query is off in Safari and on many ANGLE back ends) and mean nothing on tiled
-// GPUs (Apple silicon, phones), which run a whole render pass at once. So while the panel is open,
-// every frame is drawn twice: first without one group (timed, then thrown away), then whole (timed,
-// and the one on screen: the canvas only shows the last render of a frame, so nothing flickers).
-// A render is timed from its first WebGL call until a 1-pixel readPixels returns, which waits for
-// the GPU to finish it. A group's cost is the median of (whole - without it) over its last samples:
-// everything it adds to a frame, i.e. its draws, its part of the shadow map, its overdraw and fill.
+// Why ablation instead of GPU timer queries: timers are missing in Safari and on many ANGLE back
+// ends, and where they exist on tiled GPUs (Apple silicon, phones) they miss most of the pixel work,
+// which runs when a render pass ends (M4 / Chrome: the grass timed at 2.8 ms by
+// EXT_disjoint_timer_query_webgl2 takes 13.8 ms of real frame throughput). So while the panel is
+// open each frame is drawn three times: whole and untimed (a warm-up that soaks up buffer uploads,
+// GPU wake-up and the compositor; without it the first timed render ran up to ~1 ms slow, which
+// pushed every group's cost down and the cheap ones below zero), then without one group (timed,
+// thrown away), then whole (timed, and the one on screen: the canvas only shows the last render of
+// a frame, so nothing flickers). A render is timed from its first WebGL call until a 1-pixel
+// readPixels returns, which waits for the GPU to finish it. A group's cost is the median of
+// (whole - without it) over its last samples: everything it adds to a frame, i.e. its draws, its
+// part of the shadow map, its overdraw and fill. Single samples scatter by about +-2 ms at Retina
+// size, so each cost comes with a 95% range (the ± column) and reads ≈0 while it is inside it.
 // The "cpu" column is the same difference for the time renderer.render() itself took on the main
 // thread (three.js + WebGL calls); the rest of a group's cost is the GPU's.
 //
@@ -25,8 +30,10 @@ import { isTyping } from '../player/input.ts';
 import { h } from '../ui/dom.ts';
 import './profiler.css';
 
-/** Samples kept per row (the median of these is shown). */
-const WINDOW = 9;
+/** Samples kept per row (the median of these is shown; more samples, narrower range). */
+const WINDOW = 32;
+/** performance.now() is coarsened to 0.1 ms (Chrome without cross-origin isolation): no range is narrower. */
+const RESOLUTION = 0.1;
 /** A group of at most this many objects opens into one row per object. */
 const MAX_SPLIT = 16;
 const SHADOW_KEY = '\u0000shadow';
@@ -68,6 +75,19 @@ export function median(xs: readonly number[]): number {
   const s = [...xs].sort((a, b) => a - b), m = s.length >> 1;
   return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
+
+export interface Estimate { value: number; /** 95% half-range of the median */ half: number }
+
+/** Median of the samples and its 95% half-range (robust: from the median absolute deviation); null under 3 samples. */
+export function estimate(xs: readonly number[]): Estimate | null {
+  if (xs.length < 3) return null;
+  const value = median(xs);
+  const sigma = 1.4826 * median(xs.map((x) => Math.abs(x - value)));
+  return { value, half: Math.max(RESOLUTION, (2 * 1.2533 * sigma) / Math.sqrt(xs.length)) };
+}
+
+/** True when the estimate is clear of zero (outside its own range). */
+export const significant = (e: Estimate | null): e is Estimate => !!e && Math.abs(e.value) > e.half;
 
 function hasRenderable(o: THREE.Object3D): boolean {
   let found = false;
@@ -137,13 +157,16 @@ function timedRender(r: RendererLike, scene: THREE.Object3D, camera: THREE.Camer
 }
 
 /**
- * One profiled frame: the scene without `ablate` (timed, discarded), then the whole scene (timed;
- * drawn last, so it is the one on screen). `sync` must block until the GPU has finished.
+ * One profiled frame: the whole scene untimed (warm-up), the scene without `ablate` (timed,
+ * discarded), then the whole scene (timed; drawn last, so it is the one on screen). `sync` must
+ * block until the GPU has finished.
  */
 export function profileFrame(r: RendererLike, scene: THREE.Object3D, camera: THREE.Camera, ablate: Ablation, sync: () => void, now: () => number = () => performance.now()): { full: RenderTiming; without: RenderTiming | null } {
-  sync(); // start from an idle GPU
   let without: RenderTiming | null = null;
   if (ablate) {
+    // uploads, GPU wake-up and the compositor's share land here, not in whichever timed render is first
+    r.render(scene, camera);
+    sync();
     let undo: () => void;
     if (ablate === 'shadow') {
       const auto = r.shadowMap.autoUpdate;
@@ -151,7 +174,7 @@ export function profileFrame(r: RendererLike, scene: THREE.Object3D, camera: THR
       undo = () => { r.shadowMap.autoUpdate = auto; };
     } else undo = hideRenderables(ablate);
     try { without = timedRender(r, scene, camera, sync, now); } finally { undo(); }
-  }
+  } else sync();
   return { full: timedRender(r, scene, camera, sync, now), without };
 }
 
@@ -169,6 +192,8 @@ class Series {
 
 // browsers coarsen performance.now() to 0.1 ms (Chrome, without cross-origin isolation): one decimal is all there is
 const fmtMs = (v: number): string => { if (!Number.isFinite(v)) return '…'; const x = Math.round(v * 10) / 10; return (x === 0 ? 0 : x).toFixed(1); };
+/** A cost: '…' until there are samples, '≈0' while zero is inside its range. */
+const fmtEst = (e: Estimate | null): string => (!e ? '…' : significant(e) ? fmtMs(e.value) : '≈0');
 const fmtCount = (v: number): string => (v >= 1e6 ? `${(v / 1e6).toFixed(2)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(1)}k` : `${Math.round(v)}`);
 
 export class Profiler {
@@ -193,7 +218,7 @@ export class Profiler {
     this.table = h('div', { class: 'prof-rows' });
     this.cpu = h('div', { class: 'prof-cpu' });
     this.el = h('div', { class: 'prof hidden', id: 'microprofiler' }, this.head, this.frame, this.table, this.cpu,
-      h('div', { class: 'prof-help', text: '` close · 1-9 open group · 0 back · Shift+` pause — while open every frame is drawn twice' }));
+      h('div', { class: 'prof-help', text: '± 95% range (narrows as samples come in) · ≈0 within noise · ` close · 1-9 open group · 0 back · Shift+` pause · while open every frame is drawn 3 times' }));
     game.ui.root.append(this.el);
     window.addEventListener('keydown', (e) => this.onKey(e), true);
   }
@@ -274,37 +299,34 @@ export class Profiler {
     const ft = median(this.full.total), fc = median(this.full.cpu);
     this.frame.textContent = `render ${fmtMs(ft)} ms = cpu ${fmtMs(fc)} + gpu wait ${fmtMs(ft - fc)} · ${fmtCount(this.full.calls)} draws · ${fmtCount(this.full.tris)} tris · ${canvas.width}×${canvas.height} @${r.getPixelRatio().toFixed(2)}x`;
 
-    const rows = this.rows.map((g) => ({ key: g.key, s: this.series.get(g.key), drill: rowsOf(g.objects).length >= 2 }));
-    const order = (s: Series | undefined): number => { const m = s && s.n >= 3 ? median(s.total) : NaN; return Number.isFinite(m) ? m : -1e9; };
-    rows.sort((a, b) => order(b.s) - order(a.s));
+    const rows = this.rows.map((g) => { const s = this.series.get(g.key); return { key: g.key, s, e: s ? estimate(s.total) : null, drill: rowsOf(g.objects).length >= 2 }; });
+    rows.sort((a, b) => (b.e?.value ?? -1e9) - (a.e?.value ?? -1e9));
     this.shown = rows.slice(0, 9).map((x) => ({ key: x.key, drill: x.drill }));
-    const lines: HTMLElement[] = [h('div', { class: 'prof-row prof-th' }, h('span', { text: '#' }), h('span', { text: 'group' }), h('span', { text: 'ms' }), h('span', { text: 'cpu' }), h('span', { text: '%' }), h('span', { text: 'draws' }), h('span', { text: 'tris' }))];
-    let sum = 0, complete = rows.length > 0;
+    const cell = (text: string, cls?: string): HTMLElement => h('span', cls ? { class: cls, text } : { text });
+    const lines: HTMLElement[] = [h('div', { class: 'prof-row prof-th' }, cell('#'), cell('group'), cell('ms'), cell('±'), cell('cpu'), cell('%'), cell('draws'), cell('tris'))];
     const line = (num: string, key: string, s: Series | undefined, drill: boolean): HTMLElement => {
-      const ms = s && s.n >= 3 ? median(s.total) : NaN, cpu = s && s.n >= 3 ? median(s.cpu) : NaN;
-      const pct = Number.isFinite(ms) && ft > 0 ? (ms / ft) * 100 : NaN;
+      const e = s ? estimate(s.total) : null, c = s ? estimate(s.cpu) : null;
+      const pct = significant(e) && e.value > 0 && ft > 0 ? (e.value / ft) * 100 : NaN;
       const el = h('div', { class: drill ? 'prof-row drill' : 'prof-row' },
-        h('span', { text: num }), h('span', { class: 'prof-name', text: labelOf(key) + (drill ? ' ›' : '') }),
-        h('span', { text: fmtMs(ms) }), h('span', { class: 'prof-dim', text: fmtMs(cpu) }),
-        h('span', { text: Number.isFinite(pct) ? pct.toFixed(0) : '' }),
-        h('span', { class: 'prof-dim', text: s ? fmtCount(s.calls) : '' }), h('span', { class: 'prof-dim', text: s ? fmtCount(s.tris) : '' }));
-      el.style.setProperty('--w', `${Number.isFinite(pct) ? Math.max(0, Math.min(100, pct)) : 0}%`);
+        cell(num), cell(labelOf(key) + (drill ? ' ›' : ''), 'prof-name'),
+        cell(fmtEst(e)), cell(e ? fmtMs(e.half) : '', 'prof-dim'), cell(fmtEst(c), 'prof-dim'),
+        cell(Number.isFinite(pct) ? pct.toFixed(0) : ''),
+        cell(s ? fmtCount(s.calls) : '', 'prof-dim'), cell(s ? fmtCount(s.tris) : '', 'prof-dim'));
+      el.style.setProperty('--w', `${Number.isFinite(pct) ? Math.min(100, pct) : 0}%`);
       if (drill) el.addEventListener('click', () => this.enter(key));
       return el;
     };
-    rows.forEach((x, k) => {
-      lines.push(line(k < 9 ? String(k + 1) : '', x.key, x.s, x.drill));
-      const ms = x.s && x.s.n >= 3 ? median(x.s.total) : NaN;
-      if (Number.isFinite(ms)) sum += ms; else complete = false;
-    });
+    rows.forEach((x, k) => lines.push(line(k < 9 ? String(k + 1) : '', x.key, x.s, x.drill)));
     const sh = this.series.get(SHADOW_KEY);
     if (sh) lines.push(line('', SHADOW_KEY, sh, false));
-    if (complete && Number.isFinite(ft)) {
-      const rest = h('div', { class: 'prof-row prof-rest' }, h('span'), h('span', { class: 'prof-name', text: 'rest: clear, MSAA, overlaps' }), h('span', { text: fmtMs(ft - sum) }), h('span'), h('span', { text: ((ft - sum) / ft * 100).toFixed(0) }), h('span'), h('span'));
-      lines.push(rest);
+    // what no row accounts for: the frame minus every row's cost (ranges add in quadrature)
+    if (rows.length && rows.every((x) => x.e) && Number.isFinite(ft)) {
+      const sum = rows.reduce((a, x) => a + x.e!.value, 0), half = Math.sqrt(rows.reduce((a, x) => a + x.e!.half ** 2, 0));
+      const rest: Estimate = { value: ft - sum, half }, pct = significant(rest) && rest.value > 0 ? (rest.value / ft) * 100 : NaN;
+      lines.push(h('div', { class: 'prof-row prof-rest' }, cell(''), cell('rest: clear, MSAA, overlaps', 'prof-name'), cell(fmtEst(rest)), cell(fmtMs(half), 'prof-dim'), cell(''), cell(Number.isFinite(pct) ? pct.toFixed(0) : ''), cell(''), cell('')));
     }
     if (this.path.length) {
-      const up = h('div', { class: 'prof-row drill prof-back' }, h('span', { text: '0' }), h('span', { class: 'prof-name', text: '‹ back' }), h('span'), h('span'), h('span'), h('span'), h('span'));
+      const up = h('div', { class: 'prof-row drill prof-back' }, cell('0'), cell('‹ back', 'prof-name'), cell(''), cell(''), cell(''), cell(''), cell(''), cell(''));
       up.addEventListener('click', () => this.back());
       lines.push(up);
     }
