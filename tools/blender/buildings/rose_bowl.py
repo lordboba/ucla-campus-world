@@ -26,7 +26,8 @@ MANIFEST (client/src/world/landmarks/rose_bowl.json). All coordinates are GAME z
 `solids` (axis-aligned boxes) and `ramps` (one walkable height per point) are the kit's two fields and stay valid
 for loaders that know nothing else: tunnel-wall / parapet / fence boxes are bounding boxes of diagonal runs (fat),
 only the 42 near-axis fence runs are boxed, the pavilion has none.
-`ramps` is the LOWER walkable layer: the field, rows 1-39, the cross-aisle, the 28 tunnel corridors and the
+`ramps` is the LOWER walkable layer: the field, the 13 field-access flights (`access`), rows 1-39, the cross-aisle,
+the 28 tunnel corridors and the
 ground-level CONCOURSE under the upper rows (at grade from the inner wall under row 41 out to the rim; beyond the
 rim the level ground carries on). A 1 m raster of tiles, 0.25 m beside the open wells and the players' tunnel cut
 (where the floor ends on the centre line of the cheek wall); no tile bridges a drop. The rows carried over the
@@ -42,9 +43,11 @@ a loader that reads it should drop the legacy boxes of the same kind (tops 3.4 =
            the roofed tunnel, and at the south end the tunnels' walls on to the court wall), 'headwall' (parapet
            over the tunnel mouth, at the back of the well), 'parapet' (rim; continuous, base = fascia foot so the
            concourse passes beneath it), 'fence' (all 98 perimeter runs + 2 returns onto the pavilion's entry
-           tower), 'fieldtunnel' (cheeks and lintel of the players' tunnel cut), 'concourse' (the concourse's
+           tower), 'fieldtunnel' (cheeks and lintel of the players' tunnel cut), 'door' (the closed doors under that lintel: the cut's end), 'concourse' (the concourse's
            inner wall under row 41; over each tunnel a lintel from the tunnel's clear height), 'court' (the Court
-           of Champions wall across the south concourse under row 65, a lintel over the tunnels).
+           of Champions wall across the south concourse under row 65: a lintel over the tunnels and, from 4.4 m, over
+           the main portal). The main tunnel (id 0) has no walls from the inner wall to the court wall: the two
+           'tunnel' walls there are the vestibule's, splayed from the tunnel's mouth to the portal's jambs.
   blocks   [{ring:[[x,z],...], base, top, kind:'pavilion', name}]: solids of any outline (the Terry Donahue
            Pavilion: piers, cores, entry tower from the ground; the block behind the rim over the arcade, in three
            pieces; the levels over the west stand from `base` 18.75 = 2.4 m over the top row).
@@ -55,7 +58,8 @@ a loader that reads it should drop the legacy boxes of the same kind (tops 3.4 =
            own quads, as built; they start 3 rows inside the inner wall). Decks OVERLAP the row ramps beside them
            and each other, at the same height to a few cm: where both answer take the higher. So every ramp tile
            at grade that is not under a deck is on a floor one can reach, or under a wall (check_manifest.py 7).
-  tunnels  [{id, a:[x,z], b:[x,z], width, open, note}]: centre line of each of the 28 gate tunnels from the
+  tunnels  [{id, gate, a:[x,z], b:[x,z], width, open, note}]: `gate` = the number on its medallions (id + 1,
+           counter-clockwise from the south; an estimate of the real numbering). Centre line of each of the 28 gate tunnels from the
            cross-aisle (a) to the rim (b); width = clear width between the wall faces at its narrowest (the well's
            cross-aisle end); it is walled only as far as the inner wall, then opens into the concourse.
            `open` false = deliberately closed (none here).
@@ -63,6 +67,18 @@ a loader that reads it should drop the legacy boxes of the same kind (tops 3.4 =
            There is no west gate: the pavilion's entry tower stands in the fence line there.
   apron    [[x,z],...]: polygon of the ground that must be level with the model's ground (y 0): everything
            inside the fence plus 3 m, and the south plaza plus 3 m.
+  access   [{kind, id, a:[x,z], b:[x,z], width, ...}]: ways between the field and the stands (all in `ramps` /
+           `walls` already; listed for markers and tests). kind 'steps' {rise, steps}: a flight in front of the
+           field wall from the field (a) up to row 1 (b) at the foot of tunnel aisle `id` (13: every second bay;
+           slope 1:1, climbable under player/climbRule.ts; ESTIMATE of where the real field gates are).
+           kind 'door' {open:false}: the players' tunnel on the south axis, a cut at field level from the field
+           (a) to closed doors (b): a dead end by design, nothing walkable behind it.
+  approach {from:[x,z], a:[x,z], b:[x,z], height, tunnel}: the main way in. `from` = centre of the south plaza;
+           a-b = the main portal (Gate A) in the court wall, `height` clear; behind it a vestibule funnels into
+           tunnel `tunnel`. A walker heading due north from `from` or from the shuttle stop gets to the
+           cross-aisle turning at most ~27 deg (check_manifest.py 12).
+MATERIALS: 'soffit', 'concrete_sh' and 'seat_red_sh' are EMISSIVE on purpose (faces in permanent shade; the game's
+hemisphere light alone made them olive / black). A loader must keep the emissive factor.
 """
 
 import math
@@ -115,12 +131,23 @@ materials.define('neon_gold', color=(0.95, 0.78, 0.35), emit=((1.0, 0.8, 0.4), 0
 materials.define('neon_red', color=(0.80, 0.07, 0.08), emit=((1.0, 0.1, 0.1), 0.5), rough=0.35)
 materials.define('leaf', color=(0.12, 0.35, 0.14), emit=((0.2, 0.6, 0.25), 0.15), rough=0.4)
 materials.define('screen', color=(0.03, 0.04, 0.06), emit=((0.25, 0.35, 0.55), 0.25), rough=0.25)
-materials.define('bronze', color=(0.22, 0.15, 0.08), metal=0.6, rough=0.45)
+materials.define('bronze', color=(0.50, 0.36, 0.18), metal=0.5, rough=0.45)     # (plaques: light enough not to read as openings)
 materials.define('goal', color=(0.95, 0.80, 0.10), rough=0.5)
 materials.define('alu', color=(0.74, 0.75, 0.76), metal=0.7, rough=0.38)
 materials.define('ezone', texture=_noise_tex((0.11, 0.25, 0.09), 0.08, 32, 14), tile=(3.0, 3.0), rough=0.9)
 materials.define('asphalt', texture=_noise_tex((0.34, 0.33, 0.32), 0.10, 40, 15), tile=(4.0, 4.0), rough=0.95)
 materials.define('pennant', color=(0.80, 0.12, 0.14), rough=0.8)
+# Faces the sun never reaches. The game lights them with its hemisphere light alone, whose ground colour is khaki
+# (0.25, 0.23, 0.14): a concrete soffit came out olive, and the rows under the pavilion's overhanging levels nearly
+# black. These variants carry a little emission (independent of the lighting) so they read as shaded concrete /
+# seating: 'soffit' for everything that faces down under the stands, '*_sh' for the west rows under the pavilion.
+materials.define('soffit', texture=_noise_tex((0.50, 0.50, 0.50), 0.05, 20, 16), tile=(3.0, 3.0), rough=0.9,
+                 emit=((0.55, 0.55, 0.56), 0.30))
+materials.define('concrete_sh', texture=_noise_tex((0.70, 0.68, 0.64), 0.06, 20, 6), tile=(3.0, 3.0), rough=0.9,
+                 emit=((0.62, 0.61, 0.58), 0.20))
+materials.define('seat_red_sh', texture=_noise_tex((0.33, 0.07, 0.10), 0.08, 40, 9), tile=(2.0, 0.5), rough=0.6,
+                 emit=((0.55, 0.12, 0.16), 0.18))
+materials.define('walk', texture=_noise_tex((0.82, 0.77, 0.66), 0.05, 24, 17), tile=(3.0, 3.0), rough=0.9)   # light paving stripes to the portals
 
 
 # --- local frame and the bowl's contours ------------------------------------------------------------
@@ -355,14 +382,27 @@ for s_ in (-1, 1):
 
 # --- seating bowl ---------------------------------------------------------------------------------------
 cut_rows = set(range(PR + 1, PR + 1 + PC))
-PT_BAY, PT_ROWS, PT_H = 0, 3, 2.4      # players' tunnel at field level on the south axis: rows cut, mouth height
-PT_DEEP = PT_ROWS + 7                  # its (closed) back wall stands under this row
+PT_BAY, PT_ROWS, PT_H = 0, 3, 2.4      # players' tunnel at field level on the south axis: rows cut, door height
+# rows under the pavilion's overhanging levels (local u, v; asserted against LEVELS / PV0 / PV1 below): shade materials
+SH_U, SH_V0, SH_V1 = -98.7, -66.5, 64.7
+# FIELD ACCESS (ESTIMATE: no reference shows the real field-level gates; real bowls have a few gated steps in the
+# field wall). At the foot of the wide tunnel aisle of every second bay (not the players' tunnel's): GATE_N risers of
+# GATE_RISE from the field up to row 1, projecting GATE_L onto the field apron between low white cheeks.
+ACCESS_BAYS = [j for j in range(NBAY) if j % 2 == 0 and j != PT_BAY]
+GATE_N, GATE_RISE = 6, 0.30
+GATE_L = 1.8
+GATE_S = GATE_L / 62.0                 # its depth as a contour parameter (s < 0 = on the field)
+assert abs(GATE_N * GATE_RISE - (Z0 - FIELD_Z)) < 1e-6
 for (t0, t1, kind, bay) in SLOTS:
-    smat = seat_mat(t0, t1)
+    smat0 = seat_mat(t0, t1)
     tm = (t0 + t1) / 2
     for k in range(NR):
         s0, s1 = S[k], S[k + 1]
         z = zr(k)
+        _su, _sv = cuv((s0 + s1) / 2, tm)
+        _sh = _su < SH_U and SH_V0 < _sv < SH_V1
+        CONC = 'concrete_sh' if _sh else 'concrete'
+        smat = 'seat_red_sh' if _sh and smat0 == 'seat_red' else smat0
         zp = FIELD_Z if k == 0 else zr(k - 1)
         want_in = inward(s0, s1, tm)
         if kind == 'T' and k in cut_rows:
@@ -377,20 +417,47 @@ for (t0, t1, kind, bay) in SLOTS:
         if kind in ('A', 'T') and k not in (PR, 0) and not (kind == 'T' and k == PR + 1 + PC) and not over:
             sm = (s0 + s1) / 2
             zh = (zp + z) / 2
-            quad(B, P3(s0, t0, zp), P3(s0, t1, zp), P3(s0, t1, zh), P3(s0, t0, zh), 'concrete', want_in, 0.85)
-            quad(B, P3(s0, t0, zh), P3(s0, t1, zh), P3(sm, t1, zh), P3(sm, t0, zh), 'concrete', UP)
-            quad(B, P3(sm, t0, zh), P3(sm, t1, zh), P3(sm, t1, z), P3(sm, t0, z), 'concrete', want_in, 0.85)
-            quad(B, P3(sm, t0, z), P3(sm, t1, z), P3(s1, t1, z), P3(s1, t0, z), 'concrete', UP)
+            quad(B, P3(s0, t0, zp), P3(s0, t1, zp), P3(s0, t1, zh), P3(s0, t0, zh), CONC, want_in, 0.85)
+            quad(B, P3(s0, t0, zh), P3(s0, t1, zh), P3(sm, t1, zh), P3(sm, t0, zh), CONC, UP)
+            quad(B, P3(sm, t0, zh), P3(sm, t1, zh), P3(sm, t1, z), P3(sm, t0, z), CONC, want_in, 0.85)
+            quad(B, P3(sm, t0, z), P3(sm, t1, z), P3(s1, t1, z), P3(s1, t0, z), CONC, UP)
             continue
-        quad(B, P3(s0, t0, zp), P3(s0, t1, zp), P3(s0, t1, z), P3(s0, t0, z), 'pad' if k == 0 else 'concrete', want_in, 0.95)
-        quad(B, P3(s0, t0, z), P3(s0, t1, z), P3(s1, t1, z), P3(s1, t0, z), 'concrete', UP)
+        quad(B, P3(s0, t0, zp), P3(s0, t1, zp), P3(s0, t1, z), P3(s0, t0, z), 'pad' if k == 0 else CONC, want_in, 0.95)
+        quad(B, P3(s0, t0, z), P3(s0, t1, z), P3(s1, t1, z), P3(s1, t0, z), CONC, UP)
         if (kind == 'S' or over) and k != PR:
             sa, sb = s0 + 0.42 * (s1 - s0), s1 - 0.06 * (s1 - s0)
             zs = z + 0.44
             quad(B, P3(sa, t0, z), P3(sa, t1, z), P3(sa, t1, zs), P3(sa, t0, zs), smat, want_in, 0.92)
             quad(B, P3(sa, t0, zs), P3(sa, t1, zs), P3(sb, t1, zs + 0.06), P3(sb, t0, zs + 0.06), smat, UP)
-            if smat == 'seat_red':     # chair backs
+            if smat0 == 'seat_red':     # chair backs
                 quad(B, P3(sb, t0, zs + 0.06), P3(sb, t1, zs + 0.06), P3(sb, t1, zs + 0.42), P3(sb, t0, zs + 0.42), smat, want_in, 0.9)
+
+# field access gates: steps from the field up to row 1 at the foot of the tunnel aisle
+ACC_SLOTS = [(t0, t1) for (t0, t1, kind, bay) in SLOTS if kind == 'T' and bay in ACCESS_BAYS]
+ACCESS = []                 # manifest: (bay, foot centre, top centre, width)
+for (t0, t1, kind, bay) in SLOTS:
+    if kind != 'T' or bay not in ACCESS_BAYS:
+        continue
+    tm = (t0 + t1) / 2
+    win_ = inward(S[0], S[1], tm)
+    for i in range(GATE_N):
+        sa, sb = -GATE_S * (1 - i / GATE_N), -GATE_S * (1 - (i + 1) / GATE_N)
+        za, zb = FIELD_Z + i * GATE_RISE, FIELD_Z + (i + 1) * GATE_RISE
+        quad(B, P3(sa, t0, za), P3(sa, t1, za), P3(sa, t1, zb), P3(sa, t0, zb), 'stucco' if i % 2 == 0 else 'concrete', win_, 0.9)
+        quad(B, P3(sa, t0, zb), P3(sa, t1, zb), P3(sb, t1, zb), P3(sb, t0, zb), 'concrete', UP)
+        for th, oth in ((t0, t1), (t1, t0)):                    # the flight's two sides
+            a_, c_ = cpt(sa, th), cpt(sa, oth)
+            quad(B, P3(sa, th, FIELD_Z), P3(sb, th, FIELD_Z), P3(sb, th, zb), P3(sa, th, zb), 'stucco',
+                 (a_[0] - c_[0], a_[1] - c_[1], 0), 0.95)
+    dth_ = 0.45 / 68.0
+    for ta_, tb_, th in ((t0 - dth_, t0, t0), (t1, t1 + dth_, t1)):
+        # white jambs on the green field wall, and a handrail down each side of the flight
+        quad(B, P3(-0.003, ta_, FIELD_Z), P3(-0.003, tb_, FIELD_Z), P3(-0.003, tb_, zr(0) + 0.02), P3(-0.003, ta_, zr(0) + 0.02), 'stucco', win_, 1.0)
+        beam(B, P3(-GATE_S, th, FIELD_Z + 0.95), P3(0.0, th, Z0 + 0.95), 0.06, 0.06, 'metal')
+        beam(B, P3(-GATE_S, th, FIELD_Z), P3(-GATE_S, th, FIELD_Z + 0.95), 0.06, 0.06, 'metal')
+        beam(B, P3(0.0, th, Z0), P3(0.0, th, Z0 + 0.95), 0.06, 0.06, 'metal')
+    pa_, pb_ = cpt(0.0, t0), cpt(0.0, t1)
+    ACCESS.append((bay, cpt(-GATE_S, tm), cpt(0.0, tm), math.hypot(pb_[0] - pa_[0], pb_[1] - pa_[1])))
 
 # section ends: the concrete faces where seat rows meet the aisle are hidden by the aisle steps,
 # but the bowl's two sides of every tunnel portal get a white cheek wall with a pipe rail.
@@ -422,34 +489,45 @@ for (t0, t1, kind, bay) in SLOTS:
     # tunnel: floor, walls, ceiling from the portal to the inner wall
     si = S[IW]
     quad(B, P3(sp0, t0, 0.02), P3(sp0, t1, 0.02), P3(si, t1, 0.02), P3(si, t0, 0.02), 'concrete', UP)
-    quad(B, P3(sp1, t0, TUN_H), P3(sp1, t1, TUN_H), P3(si, t1, TUN_H), P3(si, t0, TUN_H), 'board', DN, 0.5)
+    quad(B, P3(sp1, t0, TUN_H), P3(sp1, t1, TUN_H), P3(si, t1, TUN_H), P3(si, t0, TUN_H), 'soffit', DN, 0.8)
     for th, oth in ((t0, t1), (t1, t0)):
         a_, c_ = cpt(sp1, th), cpt(sp1, oth)
         quad(B, P3(sp1, th, 0), P3(si, th, 0), P3(si, th, TUN_H), P3(sp1, th, TUN_H), 'board', (c_[0] - a_[0], c_[1] - a_[1], 0), 0.6)
 
-# players' tunnel: floor, stepped cheeks through the cut rows, then a short roofed run to a closed door
+# players' tunnel (south axis): an open cut through rows 1-3 at field level that ends at a pair of CLOSED doors
+# under row 4 (ESTIMATE: the real tunnel leads on to the locker rooms under the south stand, which are not modelled;
+# there used to be an open, unlit 6 m run behind the mouth that a walker could not enter). White cheeks, jambs and
+# lintel so the mouth reads from midfield; the doors are dark green with a white frame, push bars and kick plates.
 for (t0, t1, kind, bay) in SLOTS:
     if kind != 'T' or bay != PT_BAY:
         continue
-    sm_, sd_ = S[PT_ROWS], S[PT_DEEP]
+    sm_ = S[PT_ROWS]
     zf, zc = FIELD_Z + 0.012, FIELD_Z + PT_H
-    quad(B, P3(-0.004, t0, zf), P3(-0.004, t1, zf), P3(sd_, t1, zf), P3(sd_, t0, zf), 'concrete', UP)
-    quad(B, P3(sm_, t0, zc), P3(sm_, t1, zc), P3(sd_, t1, zc), P3(sd_, t0, zc), 'stucco', DN, 0.75)
-    quad(B, P3(sd_, t0, FIELD_Z), P3(sd_, t1, FIELD_Z), P3(sd_, t1, zc), P3(sd_, t0, zc), 'dark', inward(S[0], S[1], (t0 + t1) / 2), 0.6)
+    quad(B, P3(-0.004, t0, zf), P3(-0.004, t1, zf), P3(sm_, t1, zf), P3(sm_, t0, zf), 'concrete', UP)
     for th, oth in ((t0, t1), (t1, t0)):
         a_, c_ = cpt(sm_, th), cpt(sm_, oth)
         into = (c_[0] - a_[0], c_[1] - a_[1], 0)
         for k in range(PT_ROWS):
             quad(B, P3(S[k], th, FIELD_Z), P3(S[k + 1], th, FIELD_Z), P3(S[k + 1], th, zr(k)), P3(S[k], th, zr(k)), 'stucco', into, 1.0)
-        quad(B, P3(sm_, th, FIELD_Z), P3(sd_, th, FIELD_Z), P3(sd_, th, zc), P3(sm_, th, zc), 'stucco', into, 0.85)
-    # a white frame so the mouth reads from midfield: the cut's cheeks and the tunnel are white stucco (above), a
-    # white lintel parapet stands over the mouth, and white jambs flank the cut on the green field wall
-    fr_p = Frame(cpt(sm_, t0), cpt(sm_, t1))
-    geom.shape(B, fr_p, geom.rect_pts(-0.45, fr_p.L + 0.45, zc, zr(PT_ROWS) + 1.0), w0=0.14, w1=-0.14, mat='stucco', outer_sides=True, back=True)
-    dth_ = 0.55 / 62.0
     win_ = inward(S[0], S[1], (t0 + t1) / 2)
+    fr_p = Frame(cpt(sm_, t0), cpt(sm_, t1))
+    if Vector(win_).dot(fr_p.n) < 0:
+        fr_p = Frame(cpt(sm_, t1), cpt(sm_, t0))            # +n faces the field
+    Lp = fr_p.L
+    geom.shape(B, fr_p, geom.rect_pts(-0.45, Lp + 0.45, zc, zr(PT_ROWS) + 1.0), w0=0.14, w1=-0.14, mat='stucco', outer_sides=True, back=True)
+    geom.shape(B, fr_p, geom.rect_pts(0.0, Lp, FIELD_Z, zc), w0=0.0, mat='stucco')                      # wall behind the doors
+    geom.fbox(B, fr_p, 0.0, 0.16, FIELD_Z, zc, 0.10, 0.0, 'stucco')                                    # door frame
+    geom.fbox(B, fr_p, Lp - 0.16, Lp, FIELD_Z, zc, 0.10, 0.0, 'stucco')
+    geom.fbox(B, fr_p, 0.16, Lp - 0.16, zc - 0.16, zc, 0.10, 0.0, 'stucco')
+    for (ua, ub) in ((0.16, Lp / 2 - 0.02), (Lp / 2 + 0.02, Lp - 0.16)):                               # two leaves
+        geom.fbox(B, fr_p, ua, ub, FIELD_Z + 0.02, zc - 0.16, 0.05, 0.0, 'sign_green')
+        geom.fbox(B, fr_p, ua + 0.08, ub - 0.08, FIELD_Z + 0.04, FIELD_Z + 0.30, 0.065, 0.05, 'alu')      # kick plate
+        geom.fbox(B, fr_p, ua + 0.10, ub - 0.10, FIELD_Z + 0.98, FIELD_Z + 1.08, 0.11, 0.05, 'alu')       # push bar
+    geom.fbox(B, fr_p, Lp / 2 - 0.02, Lp / 2 + 0.02, FIELD_Z, zc - 0.16, 0.02, 0.0, 'dark')            # the meeting gap
+    dth_ = 0.55 / 62.0
     for ta_, tb_ in ((t0 - dth_, t0), (t1, t1 + dth_)):
         quad(B, P3(-0.003, ta_, FIELD_Z), P3(-0.003, tb_, FIELD_Z), P3(-0.003, tb_, zr(0) + 0.02), P3(-0.003, ta_, zr(0) + 0.02), 'stucco', win_, 1.0)
+    PT_DOOR = (cpt(sm_, t0), cpt(sm_, t1))
 
 # cross-aisle front rail
 for (t0, t1, kind, bay) in SLOTS:
@@ -465,6 +543,68 @@ def in_tunnel_th(th, s_):
     return False
 
 
+def text_on(acc, fr, txt, uc, v0, size, w, depth, mat, offset=0.0, font=None, shear=0.0, sx=1.0):
+    """Raised letters centred at u=uc, baseline v0, front at w (+n side), extruded `depth` back;
+    sx stretches them horizontally (the sign's script is wide and flowing)."""
+    import bpy
+    cu = bpy.data.curves.new('lbl', 'FONT')
+    cu.body = txt; cu.size = size; cu.extrude = depth / 2; cu.align_x = 'CENTER'; cu.offset = offset
+    cu.shear = shear
+    if font and os.path.exists(font):
+        cu.font = bpy.data.fonts.load(font)
+    ob = bpy.data.objects.new('lbl', cu)
+    bpy.context.scene.collection.objects.link(ob)
+    dg = bpy.context.evaluated_depsgraph_get()
+    me = ob.evaluated_get(dg).to_mesh()
+    vs = [v.co.copy() for v in me.vertices]
+    n = 0
+    for poly in me.polygons:
+        pts = [fr.P(uc + sx * vs[i][0], v0 + vs[i][1], w - depth / 2 + vs[i][2]) for i in poly.vertices]
+        if depth > 0:
+            acc.face(pts, mat)
+        else:
+            acc.oface(pts, mat, tuple(fr.n))      # flat lettering: one layer of faces, facing +n
+        n += 1
+    ob.evaluated_get(dg).to_mesh_clear()
+    bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
+    return n
+
+
+FONT_N = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+
+
+def numeral(fr, txt, uc, vc, size, w, mat='neon_gold'):
+    """Plain flat numerals centred on (uc, vc) of the frame, at offset w."""
+    return text_on(B, fr, txt, uc, vc - 0.365 * size, size, w, 0.0, mat, font=FONT_N)
+
+
+def out_frame(s_, ta, tb):
+    """Frame along the chord of contour s_ from ta to tb whose +n points out of the bowl (u runs left -> right for
+    somebody outside looking in)."""
+    p, q = cpt(s_, ta), cpt(s_, tb)
+    fr = Frame(p, q)
+    return fr if Vector(inward(1.0, 0.5, (ta + tb) / 2)).dot(fr.n) > 0 else Frame(q, p)
+
+
+# GATE NUMBERS (ESTIMATE: the real bowl numbers its 28 tunnels; which is which was not verified): tunnel id + 1,
+# counter-clockwise from the south axis (1 = south main portal, 8 = east, 15 = north, 22 = west).
+def gate_no(bay):
+    return str(bay + 1)
+
+
+def portal_frame(s_, t0, t1, h, mat, bay, disc=True):
+    """Cue at a tunnel mouth in the wall on contour s_: a frame in a colour that stands out from the wall (jambs
+    beside the opening, a lintel over it) and the gate number on a green medallion above."""
+    fr = out_frame(s_, t0, t1)
+    L_ = fr.L
+    geom.fbox(B, fr, -0.42, 0.0, 0.0, h + 0.45, 0.16, 0.0, mat)
+    geom.fbox(B, fr, L_, L_ + 0.42, 0.0, h + 0.45, 0.16, 0.0, mat)
+    geom.fbox(B, fr, 0.0, L_, h, h + 0.45, 0.16, 0.0, mat)
+    if disc:
+        geom.shape(B, fr, geom.circle_pts(L_ / 2, h + 1.02, 0.5, 14), w0=0.2, w1=0.0, mat='sign_green', outer_sides=True)
+        numeral(fr, gate_no(bay), L_ / 2, h + 1.02, 0.66, 0.215)
+
+
 # --- under the upper rows: inner wall, soffit, raking beams, columns ---------------------------------------
 SI, SC = S[IW], S[COLROW]
 ZI, ZC = zr(IW) - SLAB, zr(COLROW) - SLAB
@@ -476,10 +616,26 @@ for (t0, t1, kind, bay) in SLOTS:
     ks = list(range(IW, NR, 4)) + [NR]
     for ka, kb in zip(ks, ks[1:]):
         za = zr(ka) - SLAB
-        quad(B, P3(S[ka], t0, za), P3(S[ka], t1, za), P3(S[kb], t1, za), P3(S[kb], t0, za), 'concrete', DN, 0.55)
+        quad(B, P3(S[ka], t0, za), P3(S[ka], t1, za), P3(S[kb], t1, za), P3(S[kb], t0, za), 'soffit', DN, 0.85)
         if kb < NR:
             zb_ = zr(kb) - SLAB
-            quad(B, P3(S[kb], t0, za), P3(S[kb], t1, za), P3(S[kb], t1, zb_), P3(S[kb], t0, zb_), 'concrete', out, 0.6)
+            quad(B, P3(S[kb], t0, za), P3(S[kb], t1, za), P3(S[kb], t1, zb_), P3(S[kb], t0, zb_), 'soffit', out, 0.9)
+# every tunnel mouth in the concourse's inner wall: white frame + gate number, and a light paving stripe from the
+# edge of the paved ring in to the mouth (the two tunnels beside the main portal are framed at the court wall)
+for (t0, t1, kind, bay) in SLOTS:
+    if kind != 'T':
+        continue
+    tm = (t0 + t1) / 2
+    u_, v_ = cuv(S[64], tm)
+    behind_court = not (v_ > 0 or abs(u_) > 31) and bay != 0
+    if not behind_court:
+        portal_frame(SI, t0, t1, TUN_H, 'stucco', bay, disc=bay != 0)    # (the main tunnel's mouth is inside the vestibule)
+    if bay != 0:
+        sa, sb = (S[64] if behind_court else SI), 1.0 + 14.0 / 62.0
+        ss = np.linspace(sa, sb, 4)
+        for s0_, s1_ in zip(ss, ss[1:]):
+            d0, d1 = 0.8 / (70.0 + 53.0 * s0_), 0.8 / (70.0 + 53.0 * s1_)      # 1.6 m wide (metres per radian of psi)
+            G.oface([P3(s0_, tm - d0, 0.045), P3(s0_, tm + d0, 0.045), P3(s1_, tm + d1, 0.045), P3(s1_, tm - d1, 0.045)], 'walk', UP)
 # column ring and raking beams at every other slot boundary (~9 m)
 # HABS rb_11/rb_12: plain round columns ~10.8 m tall (about 9 diameters) carry a ring girder; above it an
 # open ~2.5 m zone of radial brackets rises outward to the fascia, under the stepped soffit of the stands.
@@ -503,7 +659,7 @@ ZG = ZCT + 0.9                  # ring girder top
 for i in range(NCOL):
     th = -math.pi / 2 + 2 * math.pi * (i + 0.5) / NCOL
     th = clear_of_tunnels(th)
-    beam(B, P3(SI, th, ZI - 0.5), P3(1.0, th, zr(NR - 1) - SLAB - 0.5), 0.55, 1.0, 'concrete')
+    beam(B, P3(SI, th, ZI - 0.5), P3(1.0, th, zr(NR - 1) - SLAB - 0.5), 0.55, 1.0, 'soffit')
     x, y = cpt(SC, th)
     prism(B, ngon(x, y, 0.8, 4, th), 0.0, 0.5, 'concrete')
     prism(B, ngon(x, y, 0.6, 14), 0.5, ZCT - 0.35, 'stucco', top=False)
@@ -524,9 +680,9 @@ for (t0, t1, kind, bay) in SLOTS:
     quad(B, P3(SO, t0, FASCIA0), P3(SO, t1, FASCIA0), P3(SO, t1, PARA), P3(SO, t0, PARA), 'stucco', out)
     quad(B, P3(1.0, t0, Z_RIM), P3(1.0, t1, Z_RIM), P3(1.0, t1, PARA), P3(1.0, t0, PARA), 'stucco', inn, 0.85)
     quad(B, P3(1.0, t0, PARA), P3(1.0, t1, PARA), P3(SO, t1, PARA), P3(SO, t0, PARA), 'concrete', UP)
-    quad(B, P3(1.0, t0, FASCIA0), P3(1.0, t1, FASCIA0), P3(SO, t1, FASCIA0), P3(SO, t0, FASCIA0), 'stucco', DN, 0.5)
+    quad(B, P3(1.0, t0, FASCIA0), P3(1.0, t1, FASCIA0), P3(SO, t1, FASCIA0), P3(SO, t0, FASCIA0), 'soffit', DN, 1.0)
     quad(B, P3(S[NR - 1], t0, zr(NR - 1) - SLAB), P3(S[NR - 1], t1, zr(NR - 1) - SLAB),
-         P3(1.0, t1, FASCIA0), P3(1.0, t0, FASCIA0), 'concrete', DN, 0.5)
+         P3(1.0, t1, FASCIA0), P3(1.0, t0, FASCIA0), 'soffit', DN, 0.85)
     # cornice line on the fascia
     quad(B, P3(SO + 0.003, t0, PARA - 0.35), P3(SO + 0.003, t1, PARA - 0.35), P3(SO + 0.003, t1, PARA - 0.25),
          P3(SO + 0.003, t0, PARA - 0.25), 'concrete', out)
@@ -536,6 +692,7 @@ for (t0, t1, kind, bay) in SLOTS:
         fr = Frame(p, q) if Vector((q[0] - p[0], q[1] - p[1], 0)).cross(Vector((0, 0, 1))).dot(Vector(out)) < 0 else Frame(q, p)
         geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.75, 16), w0=0.12, w1=0.0, mat='neon_red', outer_sides=True)
         geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.62, 16), w0=0.14, w1=0.12, mat='sign_green', outer_sides=False)
+        numeral(fr, gate_no(bay), 0.0, FASCIA0 + 1.15, 0.86, 0.155)
     _fu, _fv = cuv(1.0, (t0 + t1) / 2)
     if kind == 'A' and bay % 2 == 0 and not (_fu < -90.0 and -75.0 < _fv < 73.0):  # flagpoles along the parapet (none under the pavilion)
         x, y = cpt(1.0 + 0.2 / 62, (t0 + t1) / 2)
@@ -547,42 +704,106 @@ for (t0, t1, kind, bay) in SLOTS:
         quad(B, (x, y, PARA + 6.4), (x + sideways.x * 1.4, y + sideways.y * 1.4, PARA + 6.0),
              (x + sideways.x * 1.4, y + sideways.y * 1.4, PARA + 5.6), (x, y, PARA + 5.3), 'pennant', (-d.x, -d.y, 0))
 
-# --- south end: Court of Champions wall behind the colonnade -------------------------------------------
+# --- south end: Court of Champions wall behind the colonnade, the MAIN PORTAL (Gate A) and its vestibule ------
+# The natural approach is straight north from the south plaza / the shuttle stop, but tunnel 1's mouth is a 4 m slot
+# and the bowl's axis runs 7.3 deg west of north: a walker met the blank court wall 5-12 m beside it. The court wall
+# now has one wide portal (local u PORT_U0..PORT_U1: from the shuttle stop's north line to the plaza centre's, with
+# margin), PORT_H clear, under the 'Rose Bowl' sign; behind it a vestibule whose two walls splay in to the tunnel's
+# mouth in the concourse's inner wall (ESTIMATE: the real Gate A is a row of gates in the perimeter fence; this
+# funnel is the game's way in). A green header with 'GATE A' and the light paving of the plaza carried through.
 SCW = S[64]
 ZW = zr(64) - SLAB
+PORT_U0, PORT_U1, PORT_H = -16.0, 8.0, 4.4
+
+
+def _south_th(s_, uu):
+    """psi on contour s_ (south side) where local u == uu."""
+    lo, hi = -math.pi + 0.01, -0.01
+    for _ in range(40):
+        m = (lo + hi) / 2
+        if cuv(s_, m)[0] < uu:
+            lo = m
+        else:
+            hi = m
+    return (lo + hi) / 2
+
+
+def _near_south(t0, t1):
+    """A slot's psi interval moved next to the south axis (-pi/2): the last bay's slots are listed near 3 pi / 2."""
+    return (t0 - 2 * math.pi, t1 - 2 * math.pi) if t0 > math.pi / 2 else (t0, t1)
+
+
+TH_PW, TH_PE = _south_th(SCW, PORT_U0), _south_th(SCW, PORT_U1)
+PT0 = next((t0, t1) for (t0, t1, kind, bay) in SLOTS if kind == 'T' and bay == 0)      # the main tunnel's slot
+
+
+def court_pieces(t0, t1):
+    """[(ta, tb, in the portal?)] of a court-wall slot."""
+    t0, t1 = _near_south(t0, t1)
+    cuts = [t0] + [c for c in (TH_PW, TH_PE) if t0 < c < t1] + [t1]
+    return [(a_, c_, TH_PW - 1e-9 <= a_ and c_ <= TH_PE + 1e-9) for a_, c_ in zip(cuts, cuts[1:])]
+
+
+PORT_ARC = [TH_PW]
 for (t0, t1, kind, bay) in SLOTS:
     u, v = cuv(SCW, (t0 + t1) / 2)
     if v > 0 or abs(u) > 31:
         continue
     out = inward(1.0, 0.5, (t0 + t1) / 2)
-    zb = 3.4 if kind == 'T' else 0.0
-    quad(B, P3(SCW, t0, zb), P3(SCW, t1, zb), P3(SCW, t1, ZW), P3(SCW, t0, ZW), 'stucco', out, 0.9)
-    if kind == 'T':
-        for th in (t0, t1):
+    for (ta, tb, port) in court_pieces(t0, t1):
+        zb = PORT_H if port else 3.4 if kind == 'T' else 0.0
+        quad(B, P3(SCW, ta, zb), P3(SCW, tb, zb), P3(SCW, tb, ZW), P3(SCW, ta, ZW), 'stucco', out, 0.9)
+        if port:
+            PORT_ARC.append(tb)
+            fr = out_frame(SCW, ta, tb)                                  # green header over the portal
+            geom.fbox(B, fr, 0.0, fr.L, PORT_H, PORT_H + 1.5, 0.25, 0.0, 'sign_green')
+            geom.fbox(B, fr, 0.0, fr.L, PORT_H + 1.5, PORT_H + 1.62, 0.32, 0.0, 'stucco')
+            quad(B, P3(SCW, ta, PORT_H), P3(SCW, tb, PORT_H), P3(SCW + 0.3 / 62, tb, PORT_H), P3(SCW + 0.3 / 62, ta, PORT_H), 'soffit', DN, 1.0)
+    if kind == 'T' and bay != 0:
+        t0n, t1n = _near_south(t0, t1)
+        for th in (t0n, t1n):
             a_ = cpt(SCW, th)
-            c_ = cpt(SCW, t1 if th == t0 else t0)
+            c_ = cpt(SCW, t1n if th == t0n else t0n)
             quad(B, P3(SCW, th, 0), P3(S[IW], th, 0), P3(S[IW], th, 3.4), P3(SCW, th, 3.4), 'stucco', (c_[0] - a_[0], c_[1] - a_[1], 0), 0.6)
-        quad(B, P3(SCW, t0, 3.4), P3(SCW, t1, 3.4), P3(S[IW], t1, 3.4), P3(S[IW], t0, 3.4), 'stucco', DN, 0.5)
+        quad(B, P3(SCW, t0n, 3.4), P3(SCW, t1n, 3.4), P3(S[IW], t1n, 3.4), P3(S[IW], t0n, 3.4), 'soffit', DN, 0.9)
+        portal_frame(SCW, t0n, t1n, 3.4, 'sign_green', bay)
+PORT_ARC = sorted(set(round(t, 9) for t in PORT_ARC))
+assert abs(PORT_ARC[0] - TH_PW) < 1e-6 and abs(PORT_ARC[-1] - TH_PE) < 1e-6
+# vestibule: splayed walls from the portal's jambs to the tunnel mouth, flat ceiling, paved floor
+VEST = [cpt(SCW, t) for t in PORT_ARC] + [cpt(SI, PT0[1]), cpt(SI, PT0[0])]          # west jamb -> east jamb -> mouth
+_vc = (sum(p[0] for p in VEST) / len(VEST), sum(p[1] for p in VEST) / len(VEST))
+SPLAY = [(cpt(SI, PT0[0]), cpt(SCW, TH_PW)), (cpt(SI, PT0[1]), cpt(SCW, TH_PE))]
+for (p, q) in SPLAY:
+    quad(B, (*p, 0.0), (*q, 0.0), (*q, PORT_H), (*p, PORT_H), 'stucco', (_vc[0] - (p[0] + q[0]) / 2, _vc[1] - (p[1] + q[1]) / 2, 0), 0.85)
+for t in geometry.tessellate_polygon([[Vector((p[0], p[1], 0)) for p in VEST]]):
+    B.oface([(*VEST[k], PORT_H) for k in t], 'soffit', DN, 1.0)
+    G.oface([(*VEST[k], 0.035) for k in t], 'paving', UP)
+# a line of ceiling lights from the portal's middle to the tunnel mouth (they point the way and glow in the shade)
+_pm, _mm = cpt(SCW, (TH_PW + TH_PE) / 2), cpt(SI, (PT0[0] + PT0[1]) / 2)
+for f_ in (0.12, 0.3, 0.48, 0.66, 0.84):
+    lx, ly = _pm[0] + (_mm[0] - _pm[0]) * f_, _pm[1] + (_mm[1] - _pm[1]) * f_
+    prism(B, ngon(lx, ly, 0.55, 4, 0.2), PORT_H - 0.07, PORT_H, 'lamp', top=False)
+    B.oface([(*p, PORT_H - 0.07) for p in ngon(lx, ly, 0.55, 4, 0.2)], 'lamp', DN)
+# jamb piers and the header's lettering
+for th in (TH_PW, TH_PE):
+    uj, vj = cuv(SCW, th)
+    prism(B, [W(uj - 0.3, vj - 0.5), W(uj + 0.3, vj - 0.5), W(uj + 0.3, vj + 0.15), W(uj - 0.3, vj + 0.15)], 0.0, PORT_H + 1.62, 'concrete')
+_tc = _south_th(SCW, (PORT_U0 + PORT_U1) / 2)
+fr_g = out_frame(SCW, _tc - 0.03, _tc + 0.03)
+text_on(B, fr_g, 'GATE  A', fr_g.L / 2, PORT_H + 0.38, 1.05, 0.36, 0.0, 'neon_gold', font=FONT_N)
+# the plaza's paving carried in between the columns to the portal
+FORE = [cpt(SCW, t) for t in PORT_ARC[::-1]] + [W(-22.0, 0.3 - 1.2 - BO * SO - 0.12 - 14.0), W(14.0, 0.3 - 1.2 - BO * SO - 0.12 - 14.0)]
+b.paving(FORE, z=0.035)
 # bronze plaque panels on the court wall (no lettering)
-for uu in (-9.0, -6.2, -3.4, 3.4, 6.2, 9.0):
-    th = th_of(uu, -999, SCW) if False else None
+for uu in (-25.6, -22.8, -20.0, 11.6, 14.4, 17.2):       # either side of the main portal
     s_ = SCW
-    tt = math.atan2(-1.0, uu / 40.0)
-    # find th on contour with local u == uu (south side)
-    lo, hi = -math.pi + 0.01, -0.01
-    for _ in range(40):
-        m = (lo + hi) / 2
-        if cuv(s_, m)[0] < uu:
-            hi = m
-        else:
-            lo = m
-    th = (lo + hi) / 2
+    th = _south_th(s_, uu)
     p, q = cpt(s_, th - 0.012), cpt(s_, th + 0.012)
     fr = Frame(q, p)
     out = inward(1.0, 0.5, th)
     if Vector(out).dot(fr.n) < 0:
         fr = Frame(p, q)
-    geom.fbox(B, fr, fr.L / 2 - 0.95, fr.L / 2 + 0.95, 2.2, 8.2, 0.08, 0.0, 'bronze')
+    geom.fbox(B, fr, fr.L / 2 - 0.95, fr.L / 2 + 0.95, 2.6, 6.2, 0.08, 0.0, 'bronze')
 
 # --- the south sign: white stucco screen on the rim with the neon rose and the name -----------------------
 VS = 0.3 - 1.2 - BO * SO - 0.12        # just proud of the fascia at the south axis (local v)
@@ -609,30 +830,6 @@ geom.shape(B, fr_sign, [(13.25, SGN_MID + 0.5), (14.05, SGN_MID + 0.5), (14.05, 
 for uu in (2.0, 3.4, 4.8, 22.2, 23.6, 25.0):
     p = fr_sign.P(uu, SGN_TOP + 0.25, -0.2)
     prism(B, ngon(p.x, p.y, 0.22, 8), p.z, p.z + 0.45, 'lamp')
-
-
-def text_on(acc, fr, txt, uc, v0, size, w, depth, mat, offset=0.0, font=None, shear=0.0, sx=1.0):
-    """Raised letters centred at u=uc, baseline v0, front at w (+n side), extruded `depth` back;
-    sx stretches them horizontally (the sign's script is wide and flowing)."""
-    import bpy
-    cu = bpy.data.curves.new('lbl', 'FONT')
-    cu.body = txt; cu.size = size; cu.extrude = depth / 2; cu.align_x = 'CENTER'; cu.offset = offset
-    cu.shear = shear
-    if font and os.path.exists(font):
-        cu.font = bpy.data.fonts.load(font)
-    ob = bpy.data.objects.new('lbl', cu)
-    bpy.context.scene.collection.objects.link(ob)
-    dg = bpy.context.evaluated_depsgraph_get()
-    me = ob.evaluated_get(dg).to_mesh()
-    vs = [v.co.copy() for v in me.vertices]
-    n = 0
-    for poly in me.polygons:
-        pts = [fr.P(uc + sx * vs[i][0], v0 + vs[i][1], w - depth / 2 + vs[i][2]) for i in poly.vertices]
-        acc.face(pts, mat)
-        n += 1
-    ob.evaluated_get(dg).to_mesh_clear()
-    bpy.data.objects.remove(ob); bpy.data.curves.remove(cu)
-    return n
 
 
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf'
@@ -688,12 +885,16 @@ CORE_W = 7.0
 LEVELS = [(19.2, -100.2), (23.4, -101.2), (27.6, -102.2)]   # (floor z, glass front u)
 Z_UNDER = LEVELS[0][0] - 0.45   # underside of the lowest level's slab = top of the block behind the rim
 ROOF = 31.8
+assert abs(SH_U - (LEVELS[0][1] + 1.5)) < 1e-6 and abs(SH_V0 - (PV0 - 1.5)) < 1e-6 and abs(SH_V1 - (PV1 + 1.5)) < 1e-6
 TOWER = (-133.6, PU_BACK, -11.8, 10.8, 22.0)      # u0, u1, v0, v1, top
 BLOCKS = []                     # oriented solids for the manifest: (name, [Blender xy ring], base, top)
 
 
 def lprism(acc, u0, u1, v0, v1, z0, z1, mat, top=True, bottom=False):
-    prism(acc, [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)], z0, z1, mat, top=top, bottom=bottom)
+    poly = [W(u0, v0), W(u1, v0), W(u1, v1), W(u0, v1)]
+    prism(acc, poly, z0, z1, mat, top=top, bottom=False)
+    if bottom:                                   # undersides: the shade material (see the materials)
+        acc.oface([(p[0], p[1], z0) for p in poly], 'soffit', DN, 1.0)
 
 
 def lblock(name, u0, u1, v0, v1, base, top):
@@ -962,8 +1163,11 @@ def height_field(xs, ys):
     aisle = _in_slots(th, A_SLOTS, 0.001)
     # aisle steps come down onto the field
     front = (s >= 0) & (s < S[1])
-    h = np.where(front & aisle, FIELD_Z + (Z0 - FIELD_Z) * (s / S[1]), h)
+    acc = _in_slots(th, ACC_SLOTS, 0.0)           # field access gates: row 1 is the landing, the flight stands on the field
+    h = np.where(front & aisle & ~acc, FIELD_Z + (Z0 - FIELD_Z) * (s / S[1]), h)
     h = np.where(s < 0, FIELD_Z, h)
+    stair = acc & (s >= -GATE_S) & (s < 0)
+    h = np.where(stair, FIELD_Z + (Z0 - FIELD_Z) * (1.0 + s / GATE_S), h)
     m = np.interp(s, _SG, _MPR)
     well = _in_slots(th, T_SLOTS, 0.15 / m) & (s >= S[PR]) & (s < S_WELL)          # up to the cheek walls' centre lines
     roofed = _in_slots(th, T_SLOTS, -FLOOR_PAD / m) & (s >= S_WELL) & (s < S_RING)  # under the deck: wall to wall and a bit
@@ -974,11 +1178,13 @@ def height_field(xs, ys):
     h = np.where(_in_slots(th, PT_SLOT, 0.0) & (s >= 0) & (s < S[PT_ROWS]), FIELD_Z, h)
     # where the raster is refined: round the open wells and the players' tunnel cut
     near = (_in_slots(th, T_SLOTS, -1.3 / m) & (s >= S[PR]) & (s < SP1 + 2.0 / TOT)) | \
-           (_in_slots(th, PT_SLOT, -1.3 / m) & (s > -1.5 / TOT) & (s < S[PT_ROWS] + 1.5 / TOT))
-    return h, near, well
+           (_in_slots(th, PT_SLOT, -1.3 / m) & (s > -1.5 / TOT) & (s < S[PT_ROWS] + 1.5 / TOT)) | \
+           (_in_slots(th, ACC_SLOTS, -1.3 / m) & (s > -GATE_S - 1.5 / TOT) & (s < S[1]))
+    return h, near, well, stair
 
 
 TILE_ERR = 0.16
+STAIR_ERR = 0.07            # on the field-access flights (slope 1: two tiles 0.16 off would make a 0.55 m step)
 
 
 def tile_ramps(xs, ys, h, tol=0.3, fine=None):
@@ -1038,7 +1244,7 @@ def tile_ramps(xs, ys, h, tol=0.3, fine=None):
             with np.errstate(invalid='ignore'):
                 rows = np.isfinite(blk) & ~((np.abs(blk) < 0.01) | (np.abs(blk - FIELD_Z) < 0.01))
                 err = np.abs(blk - (t[6] + (t[8] - t[6]) * tt))[rows]
-            if err.size and float(err.max()) > TILE_ERR and not (abs(t[6]) < 0.01 and abs(t[8]) < 0.01) and not (abs(t[6] - FIELD_Z) < 0.01 and abs(t[8] - FIELD_Z) < 0.01):
+            if err.size and float(err.max()) > (STAIR_ERR if STAIR4[j0:j1 + 1, i0:i1 + 1].any() else TILE_ERR) and not (abs(t[6]) < 0.01 and abs(t[8]) < 0.01) and not (abs(t[6] - FIELD_Z) < 0.01 and abs(t[8] - FIELD_Z) < 0.01):
                 if max(i1 - i0, j1 - j0) > 0:
                     return split(i0, i1, j0, j1)
                 return out.extend(fine_ramps(i0, j0))
@@ -1144,14 +1350,15 @@ fp = [cpt(1.0, -math.pi + 2 * math.pi * i / 64) for i in range(64)]
 STEP = 1.0
 xs = np.arange(min(p[0] for p in fp) - 2, max(p[0] for p in fp) + 2, STEP)
 ys = np.arange(min(p[1] for p in fp) - 2, max(p[1] for p in fp) + 2, STEP)
-HF, _, _ = height_field(xs, ys)
+HF, _, _, _ = height_field(xs, ys)
 # refined cells: 4 x 4 samples per 1 m cell; a cell near a well whose samples mix floor and rows is tiled at 0.25 m
 SUB = 4
 _o = (np.arange(SUB) + 0.5) / SUB - 0.5
-HF4, NEAR4, WELL4 = height_field((xs[:, None] + _o[None, :] * STEP).ravel(), (ys[:, None] + _o[None, :] * STEP).ravel())
+HF4, NEAR4, WELL4, STAIR4 = height_field((xs[:, None] + _o[None, :] * STEP).ravel(), (ys[:, None] + _o[None, :] * STEP).ravel())
 HF4 = HF4.reshape(len(ys), SUB, len(xs), SUB).transpose(0, 2, 1, 3)
 NEAR4 = NEAR4.reshape(len(ys), SUB, len(xs), SUB).transpose(0, 2, 1, 3)
 WELL4 = WELL4.reshape(len(ys), SUB, len(xs), SUB).transpose(0, 2, 1, 3)
+STAIR4 = STAIR4.reshape(len(ys), SUB, len(xs), SUB).transpose(0, 2, 1, 3).any(axis=(2, 3))     # cells holding part of a field-access flight
 
 
 def _floor4(c):
@@ -1161,7 +1368,7 @@ def _floor4(c):
 _fl = _floor4(HF4)
 with np.errstate(invalid='ignore'):
     REFINE = NEAR4.any(axis=(2, 3)) & np.isfinite(HF4).all(axis=(2, 3)) & _fl.any(axis=(2, 3)) & ~_fl.all(axis=(2, 3)) & \
-        (HF4.max(axis=(2, 3)) - HF4.min(axis=(2, 3)) > np.where((WELL4 & (HF4 > 0.01).any(axis=(2, 3))[..., None, None]).any(axis=(2, 3)), 0.1, 0.45))
+        (HF4.max(axis=(2, 3)) - HF4.min(axis=(2, 3)) > np.where((WELL4 & (HF4 > 0.01).any(axis=(2, 3))[..., None, None]).any(axis=(2, 3)) | STAIR4, 0.1, 0.45))
 HF[REFINE] = np.nan                              # the 1 m tiling leaves these cells out
 
 
@@ -1271,7 +1478,7 @@ for (t0, t1, kind, bay) in SLOTS:
         clear = abs((eb[0] - ea[0]) * -ax_[1] + (eb[1] - ea[1]) * ax_[0]) / al_ - 0.6
         u_, v_ = cuv(1.0, tm)
         under = u_ < PU_FRONT + 8 and PV0 - CORE_W < v_ < PV1 + CORE_W
-        TUNNELS.append(dict(id=bay, a=G2(a_), b=G2(c_), width=round(clear - 0.005, 2), open=True,
+        TUNNELS.append(dict(id=bay, gate=int(gate_no(bay)), a=G2(a_), b=G2(c_), width=round(clear - 0.005, 2), open=True,
                             note='runs out under the Terry Donahue Pavilion (arcade %.1f m clear)' % ARC_H if under else ''))
         # the rows over the roofed tunnel, from the head wall to where the ring of upper decks takes over: one sloping
         # quad reaching DECK_FLANK over the rows on both sides of the slot
@@ -1289,10 +1496,14 @@ for (t0, t1, kind, bay) in SLOTS:
     # south end: the Court of Champions wall across the concourse, the tunnels walled through to it
     u_, v_ = cuv(SCW, (t0 + t1) / 2)
     if not (v_ > 0 or abs(u_) > 31):
-        wall('court', cpt(SCW, t0), cpt(SCW, t1), 0.3, 3.4 if kind == 'T' else 0.0, ZW)
-        if kind == 'T':
+        for (ta, tb, port) in court_pieces(t0, t1):                      # the main portal: a lintel from PORT_H
+            wall('court', cpt(SCW, ta), cpt(SCW, tb), 0.3, PORT_H if port else 3.4 if kind == 'T' else 0.0, ZW)
+        if kind == 'T' and bay != 0:
             for th in (t0, t1):
                 wall('tunnel', cpt(S[IW], th), cpt(SCW, th), 0.3, 0.0, 3.4)
+        elif kind == 'T':                                                # the vestibule's splayed walls
+            for (p, q) in SPLAY:
+                wall('tunnel', p, q, 0.3, 0.0, PORT_H)
     n_ = 2 if kind == 'T' else max(2, int((t1 - t0) / 0.03) + 1)
     ths = np.linspace(t0, t1, n_ + 1 if kind == 'T' else n_)
     for ta, tb in zip(ths, ths[1:]):                                     # rim parapet: continuous, the corridors pass beneath
@@ -1305,7 +1516,8 @@ for (t0, t1) in PT_SLOT:                                                 # playe
         p, q = cpt(0.0, th), cpt(S[PT_ROWS], th)
         wall('fieldtunnel', p, q, 0.2, FIELD_Z, zr(PT_ROWS - 1) + 1.0)
         beam(B, (*p, zr(0) + 0.95), (*q, zr(PT_ROWS - 1) + 0.95), 0.06, 0.06, 'metal')
-    wall('fieldtunnel', cpt(S[PT_ROWS], t0), cpt(S[PT_ROWS], t1), 0.2, FIELD_Z + PT_H, zr(PT_ROWS) + 1.0)
+    wall('fieldtunnel', cpt(S[PT_ROWS], t0), cpt(S[PT_ROWS], t1), 0.2, FIELD_Z + PT_H, zr(PT_ROWS) + 1.0)     # the lintel
+    wall('door', cpt(S[PT_ROWS], t0), cpt(S[PT_ROWS], t1), 0.2, FIELD_Z, FIELD_Z + PT_H)                     # the closed doors under it
     beam(B, P3(S[PT_ROWS], t0, zr(PT_ROWS) + 0.95), P3(S[PT_ROWS], t1, zr(PT_ROWS) + 0.95), 0.06, 0.06, 'metal')
 
 
@@ -1347,6 +1559,15 @@ EXTRAS = dict(
     tunnels=TUNNELS,
     gates=[dict(name=nm, a=G2(p), b=G2(q)) for (nm, p, q) in GATES],
     apron=_apron(),
+    access=[dict(kind='steps', id=bay, a=G2(pa), b=G2(pb), width=round(w_, 2), rise=round(Z0 - FIELD_Z, 2), steps=GATE_N,
+                 note='field access (estimate): %d risers of %.2f m from the field (a) up to row 1 (b)' % (GATE_N, GATE_RISE))
+            for (bay, pa, pb, w_) in ACCESS] +
+           [dict(kind='door', id=PT_BAY, a=G2(cpt(-0.02, (PT_SLOT[0][0] + PT_SLOT[0][1]) / 2)),
+                 b=G2(cpt(S[PT_ROWS], (PT_SLOT[0][0] + PT_SLOT[0][1]) / 2)), width=round(math.hypot(PT_DOOR[1][0] - PT_DOOR[0][0], PT_DOOR[1][1] - PT_DOOR[0][1]), 2),
+                 open=False, note="players' tunnel: a cut at field level from the field (a) to closed doors (b); no route beyond")],
+    approach=dict(note='main approach: straight north from the south plaza (from) / the shuttle stop through the portal '
+                       '(a-b in the court wall, `height` clear) and its vestibule into tunnel `tunnel`, to the cross-aisle',
+                  **{'from': G2(W(0.0, VS - 31.0))}, a=G2(cpt(SCW, TH_PW)), b=G2(cpt(SCW, TH_PE)), height=PORT_H, tunnel=0),
 )
 import sitekit  # noqa: E402
 sitekit.manifest_extras(b, **EXTRAS)
