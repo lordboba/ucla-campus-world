@@ -158,7 +158,9 @@ export function collectDoors(zone: Zone, isEnterable: (b: Building) => boolean, 
   const doors: DoorInfo[] = [];
   zone.buildings.forEach((building, buildingIndex) => {
     if (building.footprint.length < 3 || (building.minHeight ?? 0) > 1) return;
+    // THE ENTERABLE RULE (shared/importance.ts): a building that is not enterable has NO door — no marker, no prompt
     const enterable = isEnterable(building);
+    if (!enterable) return;
     building.entrances.forEach((e, entranceIndex) => {
       const frame = entranceFrame(building, e);
       doors.push({ building, buildingIndex, entranceIndex, frame, enterable, y: sillOf(building, frame), prominent: enterable && !!(building.name || building.code) });

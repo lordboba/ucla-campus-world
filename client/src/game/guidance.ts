@@ -13,7 +13,7 @@ import * as THREE from 'three';
 import type { Building } from '../../../shared/types.ts';
 import type { Guide, Waypoint } from '../core/events.ts';
 import type { DirectoryEntry } from '../data/campus.ts';
-import { buildingDisplayName } from '../data/campus.ts';
+import { buildingDisplayName, isEnterable } from '../data/campus.ts';
 import { disposeTree } from '../interior/signs.ts';
 import { applyWaypoint, type GameplayCampus, type GameplayHost, type IndoorGuideProvider } from './host.ts';
 import { buildingWaypoint, classroomWaypoint, outdoorGuide, waypointReached } from './waypoints.ts';
@@ -81,7 +81,11 @@ export class Guidance {
       return classroomWaypoint(room, host, from, this.indoor?.locate(id)?.floor ?? room.floor);
     }
     const b = c.buildingById.get(id);
-    return b ? buildingWaypoint(b, buildingDisplayName(b), from) : null;
+    if (!b) return null;
+    const w = buildingWaypoint(b, buildingDisplayName(b), from);
+    // exterior only (the enterable rule, data/campus.ts): a plain waypoint to the building, no "enter here" / indoor guidance
+    if (!isEnterable(b)) { delete w.buildingId; w.label = `${w.label} (exterior only)`; }
+    return w;
   }
 
   /** Set a waypoint to a building or classroom; returns it (null when the id is unknown). */
@@ -103,7 +107,7 @@ export class Guidance {
   private upgrade(w: Waypoint | null): void {
     if (!w || w.buildingId || w.zone !== 'ucla') return;
     const b = this.byEntrance.get(`${w.x},${w.z}`);
-    if (b && (w.label === b.name || w.label === b.code)) w.buildingId = b.id;
+    if (b && isEnterable(b) && (w.label === b.name || w.label === b.code)) w.buildingId = b.id;
   }
 
   // ------------------------------------------------------------------ per frame

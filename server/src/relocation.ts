@@ -68,10 +68,18 @@ const near = (pts: ReadonlyArray<XZ>, x: number, z: number, r: number): boolean 
   return false;
 };
 
+/**
+ * HOOK for the "important buildings only" door rule (another change set): which buildings can be entered at all.
+ * Today every mapped building counts; plug the shared predicate in here (it is asked before a door move is granted,
+ * so a building that has no door any more cannot be used to leave through one of its entrances).
+ */
+export let isEnterableBuilding: (zone: ZoneId, id: string) => boolean = () => true;
+export function setEnterableBuildingRule(rule: (zone: ZoneId, id: string) => boolean): void { isEnterableBuilding = rule; }
+
 /** Is (x, z) at a door of building `id`: within `r` of an entrance, or of the footprint bounds when it has none. */
 export function atBuilding(world: WorldAnchors, zone: ZoneId, id: string, x: number, z: number, r: number): boolean {
   const b = world.building(zone, id);
-  if (!b) return false;
+  if (!b || !isEnterableBuilding(zone, id)) return false;
   if (b.entrances.length) return near(b.entrances, x, z, r);
   const [x0, x1, z0, z1] = b.bbox;
   return x >= x0 - r && x <= x1 + r && z >= z0 - r && z <= z1 + r;

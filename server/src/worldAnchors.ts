@@ -4,6 +4,7 @@
 // the rules need are kept.
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import type { ZoneId } from '../../shared/types.ts';
 import type { WorldAnchors, XZ } from './relocation.ts';
 
@@ -19,6 +20,12 @@ export function anchorsOfZone(zone: { busStops?: { pos: [number, number] }[]; bu
     buildings.set(b.id, { entrances: (b.entrances ?? []).map((e) => [e[0], e[1]] as const), bbox: [x0, x1, z0, z1] });
   }
   return { stops: (zone.busStops ?? []).map((s) => [s.pos[0], s.pos[1]] as const), buildings };
+}
+
+/** A zone's stops plus its return points (shared/returnPoints.ts: the client adds the same ones to Zone.busStops). */
+function withReturnStops(zone: ZoneId, stops: XZ[] | null): XZ[] | null {
+  const extra = RETURN_STOPS[zone];
+  return stops && extra?.length ? [...stops, ...extra.map((s) => [s.pos[0], s.pos[1]] as const)] : stops;
 }
 
 /** WorldAnchors over in-memory zone data (tests, fixtures). */
@@ -48,5 +55,5 @@ export function loadWorldAnchors(dirs: readonly string[], log: (m: string) => vo
     log(`relocation: no world data for zone ${zone} - bus stops and doors of that zone are not checked`);
     return null;
   };
-  return { stops: (zone) => get(zone)?.stops ?? null, building: (zone, id) => get(zone)?.buildings.get(id) ?? null };
+  return { stops: (zone) => withReturnStops(zone, get(zone)?.stops ?? null), building: (zone, id) => get(zone)?.buildings.get(id) ?? null };
 }

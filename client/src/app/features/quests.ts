@@ -564,7 +564,8 @@ export async function register(ctx: AppContext): Promise<void> {
 
   game.addSystem((dt) => {
     const t = clock(), now = performance.now();
-    const ext = s.started && !s.interior && exteriorActive();
+    const ext = s.started && !s.interior && exteriorActive()
+      && (ctx.services.get('benchmark') as { running?: boolean } | undefined)?.running !== true; // the benchmark fly-through is not the player visiting places
     manager.update(ext ? { zone: s.zone, x: s.pos[0], z: s.pos[2], agl: s.pos[1] - terrainAt(s.zone, s.pos[0], s.pos[2]) } : null);
 
     // ---- where the player is -> quest events (cheap comparisons; the manager ignores them in free roam)

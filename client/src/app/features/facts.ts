@@ -13,14 +13,15 @@
 import type { Building, Dorm, DormFile, FactFile, Fact, FactPlace, PoiFile, Zone, ZoneId } from '../../../../shared/types.ts';
 import { questDataFromFiles, resolveLandmarks } from '../../../../shared/quests/data.ts';
 import { buildStampBook } from '../../../../shared/quests/stamps.ts';
-import { isEnterable } from '../../data/campus.ts';
+import { hasUsableDoor, isEnterable } from '../../data/campus.ts';
+import { onImportanceChanged } from '../../data/importance.ts';
 import {
   FactsFeature, PROXIMITY_CATEGORIES, PlaquePop, STAMP_CATEGORIES, buildingPlaque, createLobbyPlaque, dormPlaque,
   landmarksFromStampKeys, loadFactsData, stampKey,
   type Almanac, type AlmanacChange, type AlmanacTab, type InfoPlaqueModel, type LandmarkDef, type LobbyPlaque,
   type PlaqueInfo, type ShowResult, type StampCategory, type StampDef,
 } from '../../facts/index.ts';
-import { indoorStamps, relocatePlaces, type ReachBuilding } from '../../facts/reach.ts';
+import { STREET_SIDE_RADIUS, indoorStamps, relocatePlaces, streetSideStamps, type ReachBuilding, type StreetSideStamp } from '../../facts/reach.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { loadZone } from '../../world/loader.ts';
@@ -130,7 +131,10 @@ export async function register(ctx: AppContext): Promise<void> {
     for (const z of zones.values()) { const b = z.buildings.find((x) => x.id === id); if (b) return b; }
     return campus.buildingById.get(id);
   };
+  // THE ENTERABLE RULE (shared/importance.ts): stamps "for entering" only exist for buildings with a door + interior
   const enterable = (b: ReachBuilding): boolean => isEnterable(b as Building);
+  // any solid building with a door in the data, enterable or not: a fact plaque inside it stands at that door
+  const solidWithDoor = (b: ReachBuilding): boolean => hasUsableDoor(b);
   const dormsByBuilding = new Map<string, Dorm[]>();
   for (const d of dormsFile?.dorms ?? []) {
     for (const id of d.osmBuildingIds ?? []) { const l = dormsByBuilding.get(id); if (l) l.push(d); else dormsByBuilding.set(id, [d]); }
@@ -140,7 +144,7 @@ export async function register(ctx: AppContext): Promise<void> {
 
   // ---- stamp filters (data-driven reachability; other features may add theirs) ----
   const filters: Array<(def: StampDef) => boolean> = [
-    // a building stamp needs a door the player can use (data/campus.ts isEnterable — the rule the doors use)
+    // a building stamp needs a door the player can use: only IMPORTANT buildings have one (data/campus.ts isEnterable)
     (def) => { if (def.category !== 'building') return true; const b = buildingOf(def.id); return !b || isEnterable(b); },
     // a fact / POI / landmark of a zone that is not published cannot be reached
     (def) => !def.zone || zones.has(def.zone),
@@ -149,6 +153,8 @@ export async function register(ctx: AppContext): Promise<void> {
 
   let landmarks: LandmarkDef[] = [];
   let indoor = new Map<string, StampDef[]>();
+  /** Proximity stamps inside an exterior-only building: also awarded at its door, from the street. */
+  let street: StreetSideStamp[] = [];
   let moved: Array<{ placeId: string; buildingId: string }> = [];
   const rebuild = (): void => {
     const zoneList = [...zones.values()];
@@ -157,17 +163,23 @@ export async function register(ctx: AppContext): Promise<void> {
     const book = buildStampBook(qd);
     landmarks = landmarksFromStampKeys(book.keys.landmark, resolveLandmarks(qd).values(), poisFile);
     // fact places inside a building's solid get their marker at that building's door
-    const reach = rawFacts ? relocatePlaces(rawFacts, zoneList, enterable) : null;
+    const reach = rawFacts ? relocatePlaces(rawFacts, zoneList, solidWithDoor) : null;
     moved = reach?.moved ?? [];
     facts.setData({ facts: reach?.file ?? null, zones: zoneList, classrooms, dorms: dormsFile, pois: poisFile, tunnels: files.tunnels, landmarks, include });
     const lmBuilding = new Map(landmarks.map((l) => [l.id, l.buildingId]));
     const prox: StampDef[] = [];
     for (const c of PROXIMITY_CATEGORIES) prox.push(...facts.catalog.list(c));
-    indoor = indoorStamps(prox, zoneList, enterable, (def) => (def.category === 'landmark' ? lmBuilding.get(def.id) : poiBuilding.get(def.id)));
+    indoor = indoorStamps(prox, zoneList, enterable, (def) => {
+      const id = def.category === 'landmark' ? lmBuilding.get(def.id) : poiBuilding.get(def.id);
+      const b = id ? buildingOf(id) : undefined;
+      return b && isEnterable(b) ? id : undefined; // an exterior-only building is never entered
+    });
+    street = streetSideStamps(prox, zoneList, enterable);
   };
   rebuild();
   // a zone the game loads later (a fixture is never counted) joins the catalog
   game.bus.on('zone:loaded', ({ zone, fixture }) => { if (!fixture && !zones.has(zone.id)) { zones.set(zone.id, zone); rebuild(); } });
+  onImportanceChanged(rebuild); // a registry was extended (e.g. a signature interior): the building stamps follow
 
   // ------------------------------------------------------------------ stamps
   function announce(stamps: readonly StampDef[]): void {
@@ -303,15 +315,28 @@ export async function register(ctx: AppContext): Promise<void> {
     if (ev.target.kind === 'fact') { if (facts.handleInteract(ev.target)) ev.handled = true; }
     else if (ev.target.kind === 'fact:info') ev.handled = showInfo((ev.target.data as { buildingId: string }).buildingId);
   });
-  let lastInterior: string | null = null, lastRoom: string | null = null, slow = 0, lastFloor: number | null = null;
+  const benchRunning = (): boolean => (ctx.services.get('benchmark') as { running?: boolean } | undefined)?.running === true;
+  let lastInterior: string | null = null, lastRoom: string | null = null, slow = 0, lastFloor: number | null = null, streetClock = 0;
   game.addSystem((dt) => {
     const s = game.state;
-    facts.update(dt, s.pos[0], s.pos[2], s.started && s.interior === null && exteriorActive()); // nothing is collected behind the start screen
+    facts.update(dt, s.pos[0], s.pos[2], s.started && s.interior === null && exteriorActive() && !benchRunning()); // nothing is collected behind the start screen or by the benchmark fly-through
     pop.update(dt);
     if (s.interior !== lastInterior) { lastInterior = s.interior; if (s.interior) onEnterBuilding(s.interior); }
     if (s.room !== lastRoom) { lastRoom = s.room; if (s.room) onEnterRoom(s.room); }
     if (lobby && s.floor !== lastFloor) { lastFloor = s.floor; syncLobbyInteractable(); }
     slow += dt;
+    // street-side stamps (4 Hz is plenty at walking speed)
+    if ((streetClock += dt) > 0.25) {
+      streetClock = 0;
+      if (s.started && s.interior === null && exteriorActive() && !benchRunning()) {
+        const list: Array<[StampCategory, string]> = [];
+        for (const st of street) {
+          if (st.def.zone !== s.zone || facts.almanac.hasKey(st.def.key)) continue;
+          if (Math.hypot(st.pos[0] - s.pos[0], st.pos[1] - s.pos[2]) <= STREET_SIDE_RADIUS) list.push([st.def.category, st.def.id]);
+        }
+        if (list.length) award(list);
+      }
+    }
     if (slow < 0.5) return;
     slow = 0;
     facts.setQuality(ctx.quality);
@@ -406,7 +431,9 @@ export async function register(ctx: AppContext): Promise<void> {
     stamps: (category: StampCategory) => facts.catalog.list(category).map((d) => ({
       key: d.key, id: d.id, name: d.name, zone: d.zone ?? null, pos: d.pos ?? null, have: facts.almanac.hasKey(d.key),
       via: category === 'fact' ? 'plaque' : category === 'building' || category === 'dorm' ? 'enter-building' : category === 'classroom' ? 'enter-room'
-        : category === 'tunnel' ? 'tunnel' : [...indoor.entries()].some(([, l]) => l.includes(d)) ? 'proximity-or-enter-building' : 'proximity',
+        : category === 'tunnel' ? 'tunnel' : [...indoor.entries()].some(([, l]) => l.includes(d)) ? 'proximity-or-enter-building' : street.some((st) => st.def === d) ? 'proximity-or-street' : 'proximity',
+      /** 'proximity-or-street': the award point at the door of the exterior-only building the place is in. */
+      streetPos: street.find((st) => st.def === d)?.pos ?? null,
       buildings: category === 'dorm' ? (dormsFile?.dorms.find((x) => x.id === d.id)?.osmBuildingIds ?? []) : [...indoor.entries()].filter(([, l]) => l.includes(d)).map(([id]) => id),
     })),
     landmarks: () => landmarks.map((l) => ({ ...l, have: facts.almanac.hasStamp('landmark', l.id) })),
