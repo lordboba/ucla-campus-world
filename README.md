@@ -208,7 +208,7 @@ Client modules (`client/src`):
 | `player/`, `net/` | controller + orbit camera, input, interactions; WebSocket client, remote avatars, interpolation |
 | `data/campus.ts` | joins classrooms with buildings; builds the directory |
 | `interior/`, `classroom/` | deterministic interior plans, corridor and room scenes, floor picker, photo viewer |
-| `bus/`, `rosebowl/` | bus schedule, kerb path, ride scene, zone travel; the Rose Bowl stadium model on its levelled pad (oriented tunnel walls, fence and pavilion collision), with a parametric bowl as fallback |
+| `bus/`, `rosebowl/` | bus schedule, kerb path, ride scene, zone travel; the Rose Bowl stadium model on its levelled pad (walls, fence, pavilion blocks, level apron and the rows carried over the tunnels as a second walkable layer, all read from the model's manifest), with a parametric bowl as fallback |
 | `game/`, `menu/`, `ui/` | waypoints and guidance, Class Rush (online and offline), menu and settings, HUD, map, touch |
 
 `client/src/main.ts` wires the slices and exposes `window.__game` (state snapshot plus helpers such as
