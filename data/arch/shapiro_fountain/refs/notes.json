@@ -1,0 +1,94 @@
+{
+  "slug": "shapiro_fountain",
+  "name": "Shapiro Fountain (UCLA), originally called \"The Graduate\"",
+  "sources": [
+    {"url": "https://newsroom.ucla.edu/releases/alumni-ralph-and-shirley-shapiro-receive-ucla-medal", "title": "Alumni Ralph and Shirley Shapiro receive UCLA Medal - UCLA Newsroom, 3 Apr 2019"},
+    {"url": "https://newsroom.ucla.edu/stories/in-memoriam-ralph-shapiro-alumnus-philanthropist", "title": "In memoriam: Ralph Shapiro, 92 - UCLA Newsroom, 30 Aug 2024"},
+    {"url": "https://newsroom.ucla.edu/magazine/memorable-class-gifts-timeline-graduating-classes", "title": "Memorable class gifts timeline - UCLA Magazine, Fall 2024"},
+    {"url": "https://newsroom.ucla.edu/releases/see-mercury-from-ucla-on-may-9-your-next-chance-will-be-november-2019", "title": "See Mercury from UCLA on May 9 - UCLA Newsroom, 2016"},
+    {"url": "https://newsroom.ucla.edu/stories/staff-picnic-2013-248096", "title": "Staff picnic 2013 - UCLA Newsroom"},
+    {"url": "https://newsroom.ucla.edu/releases/welcome-back-bruins-2021", "title": "Welcome back, Bruins (2021) - UCLA Newsroom"},
+    {"url": "https://www.wikidata.org/wiki/Q107580135", "title": "Wikidata Q107580135 - UCLA Shapiro Fountain (inception 1995, citing a UC Berkeley Atkinson photo archive page)"},
+    {"url": "https://en.wikipedia.org/wiki/University_of_California,_Los_Angeles", "title": "Wikipedia: University of California, Los Angeles (Undie Run ends at Shapiro Fountain)"},
+    {"url": "https://en.wikipedia.org/wiki/Edward_Augustus_Dickson", "title": "Wikipedia: Edward Augustus Dickson (main quad is Dickson Plaza)"},
+    {"url": "https://commons.wikimedia.org/wiki/File:Powell_Library.JPG", "title": "Commons: Powell Library.JPG (Nikhil Kulkarni), the only free photo found that clearly shows the fountain"}
+  ],
+  "facts": [
+    {"claim": "The name is Shapiro Fountain, at the top of Janss Steps. It is named for alumni Ralph and Shirley Shapiro in recognition of their giving. The Shapiro Courtyard next to the law school is also named for them.", "sourceUrl": "https://newsroom.ucla.edu/releases/alumni-ralph-and-shirley-shapiro-receive-ucla-medal"},
+    {"claim": "It is described as 'the fountain on Royce quad that bears their name'. A photo caption shows Ralph and Shirley Shapiro seated on its edge.", "sourceUrl": "https://newsroom.ucla.edu/stories/in-memoriam-ralph-shapiro-alumnus-philanthropist"},
+    {"claim": "It is a UCLA tradition for new graduates to splash their feet in the Shapiro Fountain in full commencement regalia.", "sourceUrl": "https://newsroom.ucla.edu/stories/in-memoriam-ralph-shapiro-alumnus-philanthropist"},
+    {"claim": "Class gift of 1989: 'Originally named \"The Graduate,\" the picturesque Shapiro Fountain in Royce Quad is bestowed by the Class of '89.' It was explicitly designed to add beauty without taking away from the grandeur of Royce Hall and Powell Library, and was to be built with bricks from the same quarry as the four original buildings (Powell, Royce, Kaplan, Haines).", "sourceUrl": "https://newsroom.ucla.edu/magazine/memorable-class-gifts-timeline-graduating-classes"},
+    {"claim": "Wikidata gives the inception as 1995 and the coordinates as 34.072194, -118.442583. In game coordinates that is x 130.6, z -132.0, the midpoint of the straight west edge of the OSM basin.", "sourceUrl": "https://www.wikidata.org/wiki/Q107580135"},
+    {"claim": "Location: 'next to the Shapiro Fountain, in between Royce Hall and Powell Library'.", "sourceUrl": "https://newsroom.ucla.edu/releases/see-mercury-from-ucla-on-may-9-your-next-chance-will-be-november-2019"},
+    {"claim": "The open plaza just east of Shapiro Fountain is used for events, such as a makeshift dance floor at the 2013 staff picnic.", "sourceUrl": "https://newsroom.ucla.edu/stories/staff-picnic-2013-248096"},
+    {"claim": "The student Undie Run route ends at Shapiro Fountain, with students dancing in the fountain.", "sourceUrl": "https://en.wikipedia.org/wiki/University_of_California,_Los_Angeles"},
+    {"claim": "Photo evidence: the fountain is a basin with a curved rim, a wide cast-stone coping, straight coping slabs on one side, a raised cast-stone block or bench on a brick plinth, and a single tall vertical jet. Powell Library is behind it to the south-east.", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Powell_Library.JPG"}
+  ],
+  "dimensions": {
+    "verified_from_map": {
+      "basinPlan": "A semicircle with its straight side on the west at x of about 131.1, bulging east to x 137.7. The straight side spans z -136.9 to -127.8.",
+      "basinChordNS_m": 9.1,
+      "basinBulgeEW_m": 6.6,
+      "note": "OSM gives a radius of about 4.6 m N-S and 6.6 m E-W. This is probably digitising error, so model it as a true semicircle of radius about 4.8 m (or a slightly flattened D). The straight side is about 9-10 m long.",
+      "westChannel": "A thin strip at x 130.2-131.2 (about 0.9-1.0 m wide) running N-S from z -121.2 to -143.7 (about 22.5 m long). Its centre is on the basin's straight side.",
+      "westLobe": "A small polygon west of the channel at x 127.9-130.2, z -134.0 to -130.8 (about 2.3 m by 3.2 m).",
+      "distanceFromJanssTopTerrace_m": "The terrace edge is at x 104-110, so the fountain's west edge is about 21-27 m east of it, on the Janss axis (z about -132)."
+    },
+    "estimated_from_photos": {
+      "copingWidth_m": 0.45,
+      "copingTopAboveGrade_m": 0.45,
+      "copingThickness_m": 0.15,
+      "raisedSeatBlockTop_m": 0.7,
+      "waterDepth_m": 0.3,
+      "waterSurfaceBelowCoping_m": 0.15,
+      "centralJetHeight_m": "About 6-9 m (best guess 7 m), from the jet's height in photo 01 compared with the roughly 10 m basin span. The basin span is in the same image plane but further away, so this is an upper-leaning estimate.",
+      "jetColumnDiameterAtTop_m": 0.6
+    }
+  },
+  "materials": {
+    "coping_cast_stone_sunlit": {"hex": "#dccdc6", "note": "Pale pinkish-buff cast stone or limestone-look coping, sampled from photo 01 (sunlit near slabs). It matches the cast-stone trim on Royce and Powell."},
+    "coping_cast_stone_shade": {"hex": "#a89070", "note": "Same coping in shade or wet (far rim, photo 01)."},
+    "brick_plinth_and_paving": {"hex": "#a5604a", "note": "Red-brown brick. The class-gift text says it comes from the same quarry as the original buildings. Photo 01 shows brick paving at the basin foot (sample #93614a, in shade) and a brick plinth under the raised block (dark shade sample #4e3b28)."},
+    "inner_wall_band": {"hex": "#3a3526", "note": "A dark band under the coping inside the basin: wet brick or dark tile."},
+    "water_tint": {"hex": "#537183", "note": "Blue-grey water over a light-coloured basin floor, probably blue plaster or tile. Sampled from photo 01."},
+    "quad_paving_concrete": {"hex": "#d0c8b5", "note": "Large buff concrete squares on the Royce-Powell quad (photos 03, 04, 05)."},
+    "quad_paving_brick_band": {"hex": "#c09f8f", "note": "Brick bands, in sun and slightly washed out (photo 03). For saturated brick use about #a86a55."}
+  },
+  "definingFeatures": [
+    "A low semicircular (D-shaped) reflecting basin. Its straight side faces west toward the head of Janss Steps, on the Janss/Royce-Powell cross axis, and it bulges east into Dickson Plaza.",
+    "A wide, rounded-edge cast-stone coping at about seat height (about 0.45 m) that people sit on. Graduates sit or stand in it at commencement.",
+    "A single tall, solid vertical jet (about 7 m) rising near the straight (west) side. Its spray falls back into the basin.",
+    "Straight cast-stone coping slabs along the straight edge. These likely belong to the narrow N-S strip in OSM (x 130-131), which reads as a long low coped wall or rill running about 22 m along the west side.",
+    "A raised rectangular cast-stone block (bench or pier) on a brick plinth at the junction of the curved and straight rims.",
+    "Brick in the same colour as Royce and Powell (Class of '89 design brief: complement, do not compete with, the 1929 buildings).",
+    "Surroundings: lawn panels to the north and south, quad paving of concrete squares in a red-brick grid to the east and around, and the Janss top terrace with its cast-stone balustrade and flagpole to the west."
+  ],
+  "site": {
+    "plaza": "Dickson Plaza (Royce Quad), between Royce Hall (north, z -164 to -257) and Powell Library (south, z -25 to -101)",
+    "axis": "On the Janss Steps east-west axis (z about -132), about 20-25 m east of the top terrace",
+    "gameRing": "client/public/world/ucla.json water area 'Shapiro Fountain' (OSM way/44653986)",
+    "wikidataCoord": {"lat": 34.072194, "lon": -118.442583, "x": 130.6, "z": -132.0},
+    "otherRoyceFountain": "None found. Photos 03 and 08 and the 2019 Commons set show Royce's south forecourt as concrete-and-brick-grid paving, lawns and low hedges with no fountain. The Royce Hall Wikipedia article mentions no fountain. Royce has no public courtyard fountain in any source checked. The Fowler Museum (Davis Courtyard) and the Inverted Fountain (Franz/Knudsen/Schoenberg) are separate fountains elsewhere on campus.",
+    "differentFountainWarning": "Commons 'Fountain - UCLA Campus (6914435423)' is the Inverted Fountain, not Shapiro."
+  },
+  "photoRefs": [
+    {"file": "data/raw/arch/shapiro_fountain/01_fountain_jet_rim_powell.jpg", "licence": "CC BY-SA 2.0", "author": "Nikhil Kulkarni", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Powell_Library.JPG", "whatItShows": "The key photo, looking SE toward Powell's north entrance. Foreground: the Shapiro basin's curved cast-stone coping (segmented, rounded edge), straight coping slabs in front, a raised cast-stone block on a brick plinth (right), blue water, and a single tall vertical jet about 7 m high. Brick paving at the left foot and lawn behind."},
+    {"file": "data/raw/arch/shapiro_fountain/02_royce_quad_distant_jet_janss_balustrade.jpg", "licence": "CC BY-SA 3.0 / GFDL", "author": "Alton", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Royce_Hall_post_rain.jpg", "whatItShows": "Royce Hall from the SE (2009). At far left, the spray of the fountain jet shows above the cast-stone balustrade at the head of Janss Steps, which confirms the jet sits near the terrace end of the quad."},
+    {"file": "data/raw/arch/shapiro_fountain/03_royce_forecourt_paving_no_fountain.jpg", "licence": "CC BY-SA 4.0", "author": "Derbear8", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Royce_Hall_-_Front_View.jpg", "whatItShows": "Royce's south entrance on axis (2020). Concrete squares in a red-brick grid with diamond insets, flanking lawns and hedges. No fountain in front of Royce."},
+    {"file": "data/raw/arch/shapiro_fountain/04_quad_from_royce_toward_powell_2024.png", "licence": "Public domain (per Commons page)", "author": "Lurkingandleeringlisa", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Quad_pic12.png", "whatItShows": "The quad from the Royce steps toward Powell (encampment, Apr 2024). Shows the full concrete-and-brick grid paving between the buildings. The fountain is off-frame to the right (west)."},
+    {"file": "data/raw/arch/shapiro_fountain/05_quad_paving_near_fountain_2024.jpg", "licence": "CC BY 4.0", "author": "Noopur28", "sourceUrl": "https://commons.wikimedia.org/wiki/File:UCLA_FJP_2024.jpg", "whatItShows": "Taken at about x 164, z -133 (about 30 m east of the fountain on the Janss axis), looking NE at Royce. Shows brick-band paving detail and people for scale. The fountain is not in frame."},
+    {"file": "data/raw/arch/shapiro_fountain/06_janss_steps_royce_background.jpg", "licence": "CC BY 2.0", "author": "b r e n t", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Janss_Steps,_Royce_Hall_in_background,_UCLA.jpg", "whatItShows": "Janss Steps from below (2004), with the flagpole at the top terrace and Royce to the NE. Gives the relation of the terrace to Royce. The fountain is hidden behind the crest."},
+    {"file": "data/raw/arch/shapiro_fountain/07_powell_over_janss_top_balustrade.jpg", "licence": "CC BY-SA 2.0", "author": "Andy Dietler", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Powell_Library_overlooking_Janss_Steps,_UCLA.jpg", "whatItShows": "The upper Janss flight and the cast-stone balustraded top terrace, with Powell's dome behind (2007). Shows the terrace edge west of the fountain."},
+    {"file": "data/raw/arch/shapiro_fountain/08_royce_south_facade_lawn.jpg", "licence": "CC BY-SA 3.0", "author": "Josh Lee", "sourceUrl": "https://commons.wikimedia.org/wiki/File:Royce_HDR.JPG", "whatItShows": "Royce's south facade and forecourt from the SW (2011): lawn, hedges and paving with no fountain. Confirms there is no Royce-entrance fountain."}
+  ],
+  "unverified": [
+    "Exact date of construction or dedication. The Class of '89 gift was announced in 1989 and Wikidata says 1995, citing a UC Berkeley archive page that was not reachable from here. When the Shapiro name was applied is also unknown.",
+    "Designer or landscape architect: not found in any reachable source.",
+    "Whether the brick actually came from the original quarry. The source says it 'will be built using' it, which is future tense in a 1989 context.",
+    "The nature of the 22 m N-S strip on the west side in OSM (rill, runnel, coped wall or seat wall). Only its straight coping is seen in photo 01, and no photo shows it along its length.",
+    "The small western lobe in OSM (x 127.9-130.2): purpose unknown (jet head, spill, plaque or step).",
+    "The number of jets. Only one central or near-west vertical jet is seen. There may also be smaller rim jets or a weir.",
+    "Basin floor finish (blue plaster or tile assumed from the water tint) and exact coping material (cast stone or limestone).",
+    "All heights and depths (coping 0.45 m, jet about 7 m, water about 0.3 m) are estimates from a single photo."
+  ]
+}
