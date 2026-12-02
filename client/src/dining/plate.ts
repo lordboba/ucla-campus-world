@@ -18,13 +18,13 @@ export type PlateResult =
 export function grabTray(p: PlateState): PlateResult {
   if (p.tray) return { ok: false, text: 'You already have a tray.' };
   p.tray = true; p.items = [];
-  return { ok: true, text: 'Tray and plate in hand — visit the stations to build a plate.' };
+  return { ok: true, text: 'You have a tray. Visit the stations to fill your plate.' };
 }
 
 export function takeDish(p: PlateState, station: { id: string; kind: DiningStationKind; name: string; dishes: string[] }, open: boolean): PlateResult {
   if (!open) return { ok: false, text: `${station.name} is not serving right now.` };
   if (!p.tray) return { ok: false, text: 'Grab a tray first (next to the host stand).' };
-  if (p.items.length >= PLATE_MAX) return { ok: false, text: 'Your tray is full — find a seat, or return the tray.' };
+  if (p.items.length >= PLATE_MAX) return { ok: false, text: 'Your tray is full. Find a seat or return the tray.' };
   const n = p.visits[station.id] ?? 0;
   p.visits[station.id] = n + 1;
   const dish = station.dishes.length ? station.dishes[n % station.dishes.length] : station.name.toLowerCase();
@@ -51,5 +51,5 @@ export function returnTray(p: PlateState): PlateResult & { style?: ReturnType<ty
   const style = plateStyle(p.items);
   const n = p.items.length;
   p.tray = false; p.items = [];
-  return { ok: true, text: n ? `Tray returned — ${style.name}! Thanks for bussing your dishes.` : 'Tray returned.', style };
+  return { ok: true, text: n ? `Tray returned (${style.name}). Thanks for bussing your dishes.` : 'Tray returned.', style };
 }

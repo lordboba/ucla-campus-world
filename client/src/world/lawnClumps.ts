@@ -152,6 +152,18 @@ export class LawnClumps {
     });
   }
 
+  /**
+   * Time of day / weather (ExteriorScene.applySky, like grass.ts setLight): the tufts carry the ground's own
+   * light, so they are scaled with it. (1, 1, 1) + the reference shadow ratio = as authored.
+   */
+  setLight(scale: readonly [number, number, number], shadow: readonly [number, number, number]): void {
+    const tint = this.uniforms.uTint.value as THREE.Color;
+    this.baseTint ??= tint.clone();
+    tint.setRGB(this.baseTint.r * scale[0], this.baseTint.g * scale[1], this.baseTint.b * scale[2]);
+    (this.uniforms.uShadowRatio.value as THREE.Vector3).set(shadow[0], shadow[1], shadow[2]);
+  }
+  private baseTint: THREE.Color | null = null;
+
   /** Clumps drawn now (for stats and tests). */
   get count(): number { return this.meshes.reduce((s, m) => s + m.count, 0); }
 

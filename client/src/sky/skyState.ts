@@ -86,8 +86,6 @@ export interface SkyState {
   wind: { x: number; z: number };
   windSpeed: number;
   windStrength: number;
-  /** 0..1 lightning flash brightness right now (thunderstorms only). */
-  lightning: number;
   /**
    * Ground wetness 0..1. From skyState() this is the equilibrium value for the current rain;
    * SkyController integrates it (ramps up while raining, dries slowly afterwards).
@@ -127,7 +125,7 @@ export function createSkyState(): SkyState {
     zenithColor: rgb(0, 0, 0), horizonColor: rgb(0, 0, 0), sunGlowColor: rgb(1, 1, 1), sunGlow: 0, sunDisc: 1,
     cloudCover: 0, cloudDarkness: 0, cloudLitColor: rgb(1, 1, 1), cloudShadeColor: rgb(0.5, 0.5, 0.5), starVisibility: 0,
     fogColor: rgb(0.7, 0.8, 0.9), fogDensity: 0.001, fogAmount: 0,
-    precipMmH: 0, rainIntensity: 0, wind: { x: 0, z: 0 }, windSpeed: 0, windStrength: 0, lightning: 0,
+    precipMmH: 0, rainIntensity: 0, wind: { x: 0, z: 0 }, windSpeed: 0, windStrength: 0,
     wetness: 0, exposure: 1,
   };
 }
@@ -197,21 +195,6 @@ export function weatherInputs(weather: Weather | null | undefined, out?: Weather
 /** Perceptual rain strength 0..1 from a rate in mm/h. */
 export function rainIntensityFor(precipMmH: number): number {
   return precipMmH <= 0 ? 0 : clamp01(Math.sqrt(precipMmH / 10));
-}
-
-/** Deterministic lightning envelope 0..1 for a time (a double flash in roughly every other 7 s window). */
-export function lightningFlash(timeMs: number): number {
-  const WINDOW = 7000;
-  const k = Math.floor(timeMs / WINDOW);
-  let h = Math.imul(k ^ 0x9e3779b9, 0x85ebca6b); h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35); h ^= h >>> 16;
-  const r1 = (h & 0xffff) / 0xffff;
-  const r2 = ((h >>> 16) & 0xffff) / 0xffff;
-  if (r1 > 0.5) return 0;
-  const t = timeMs - k * WINDOW - r2 * (WINDOW - 700);
-  if (t < 0 || t > 600) return 0;
-  const a = t < 120 ? 1 - t / 120 : 0;
-  const b = t >= 220 && t < 600 ? (1 - (t - 220) / 380) * 0.7 : 0;
-  return Math.max(a, b);
 }
 
 // ---------------------------------------------------------------- the model
@@ -287,7 +270,6 @@ export function skyStateInto(
   out.fogAmount = fogAmount;
   out.cloudDarkness = clamp01(0.12 + 0.38 * smoothstep(0.6, 1, cloud) + 0.4 * rain + 0.15 * storm);
   out.wetness = clamp01(rain * 2.2);
-  out.lightning = storm > 0 ? storm * lightningFlash(dateMs) : 0;
 
   // Wind.
   const speed = Math.hypot(inputs.windX, inputs.windZ);
@@ -362,7 +344,7 @@ export function skyStateInto(
   mixRgb(out.ambientSkyColor, out.ambientSkyColor, OVERCAST_AMB, 0.85 * greyAmb);
   const dayAmb = lerp(1.15, 1.75, Math.max(overcast, fogAmount * 0.8)) * lerp(1, 0.58, out.cloudDarkness * overcast);
   const nightAmb = 0.42 + 0.1 * moonPos.illumination * moonUp * (1 - overcast) + 0.12 * cloud;
-  out.ambientIntensity = dayAmb * wDay + 0.8 * wTwi + nightAmb * wNight + 1.6 * out.lightning;
+  out.ambientIntensity = dayAmb * wDay + 0.8 * wTwi + nightAmb * wNight;
 
   out.starVisibility = (1 - smoothstep(-13, -4, e)) * (1 - cloud) * (1 - cloud) * (1 - fogAmount);
   out.exposure = lerp(1.2, 1, out.daylight);

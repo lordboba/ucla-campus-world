@@ -346,8 +346,8 @@ export class InteriorSystem {
       return { text: 'Exit the building', x: e.x + 1, y: fp.y, z: e.z, arrived: false };
     }
     if (!door) return { text: `You are in ${plan.title}`, x: this.host.state.pos[0], y: fp.y, z: this.host.state.pos[2], arrived: true };
-    if (door.floor !== fp.floor) return { text: `Go to ${floorLabel(door.floor)}, room ${door.label} — elevator or stairs`, x: fp.elevator.x, y: fp.y, z: fp.elevator.z, arrived: false };
-    return { text: `Room ${door.label} — ${door.side < 0 ? 'left' : 'right'} side of the corridor`, x: door.x, y: fp.y, z: door.z, arrived: false };
+    if (door.floor !== fp.floor) return { text: `Go to ${floorLabel(door.floor)}, room ${door.label} by elevator or stairs`, x: fp.elevator.x, y: fp.y, z: fp.elevator.z, arrived: false };
+    return { text: `Room ${door.label}, ${door.side < 0 ? 'left' : 'right'} side of the corridor`, x: door.x, y: fp.y, z: door.z, arrived: false };
   }
 
   /** Snapshot for tests / debugging. */
@@ -380,7 +380,7 @@ export class InteriorSystem {
     if (!b || b.footprint.length < 3) return false;
     // THE ENTERABLE RULE (shared/importance.ts): a building that is not important is exterior only — it has no interior
     if (!isEnterable(b)) {
-      if (!opts.silent) this.host.bus.emit('ui:toast', { text: importanceOf(b).walkIn ? `${b.name ?? 'This venue'} is open air — walk in through the gate.` : `${b.name ?? 'This building'} is exterior only — there is nothing to enter.`, ms: 2200 });
+      if (!opts.silent) this.host.bus.emit('ui:toast', { text: importanceOf(b).walkIn ? `${b.name ?? 'This venue'} is open air. Walk in through the gate.` : `${b.name ?? 'This building'} is exterior only. There is nothing to enter.`, ms: 2200 });
       return false;
     }
     // signature buildings always open their hand-authored interior (it holds their classrooms): no provider is asked
@@ -452,13 +452,13 @@ export class InteriorSystem {
     } finally { this.busy = false; }
     this.flash(); this.syncLabel();
     if (!opts.silent) {
-      if (alt) host.bus.emit('ui:toast', { text: `${alt.title} — ${alt.floorLabel()}`, ms: 2600 });
-      else host.bus.emit('ui:toast', { text: `${plan!.title} — ${this.scene!.floorPlan.label}${plan!.classroomCount ? ` · ${plan!.classroomCount} classrooms in this building` : ''}`, ms: 2600 });
+      if (alt) host.bus.emit('ui:toast', { text: `${alt.title}, ${alt.floorLabel()}`, ms: 2600 });
+      else host.bus.emit('ui:toast', { text: `${plan!.title}, ${this.scene!.floorPlan.label}${plan!.classroomCount ? ` · ${plan!.classroomCount} classrooms in this building` : ''}`, ms: 2600 });
     }
     if (plan && !plan.procedural) { if (!opts.silent) this.signature.onEnter(plan); }
     else if (!this.noteShown) {
       this.noteShown = true;
-      host.bus.emit('ui:toast', { text: 'Interiors are procedural approximations — real floor plans are not public. Room numbers, capacities and photos are real.', ms: 6000 });
+      host.bus.emit('ui:toast', { text: 'Interiors are procedural approximations. Real floor plans are not public. Room numbers, capacities and photos are real.', ms: 6000 });
     }
     return true;
   }
@@ -478,7 +478,7 @@ export class InteriorSystem {
       scene.setFloor(floor);
       this.host.renderer.compile(scene.scene, this.host.camera);
       this.flash();
-      this.host.bus.emit('ui:toast', { text: `${scene.plan.title} — ${scene.floorPlan.label}`, ms: 1600 });
+      this.host.bus.emit('ui:toast', { text: `${scene.plan.title}, ${scene.floorPlan.label}`, ms: 1600 });
     }
     const fp = scene.floorPlan, hw = CORRIDOR_W / 2;
     if (this.signature.isScene(scene)) { this.host.state.pos[1] = fp.y; this.place(fp.elevator.x, fp.elevator.z, fp.y, this.signature.anchorYaw(scene, fp.floor)); }
@@ -676,7 +676,7 @@ export class InteriorSystem {
     }
     if (!c) {
       return {
-        key: door.key, title: `${plan.title} — ${door.label}`, subtitle: `${fl} · generic room`, classroom: null, photos: [],
+        key: door.key, title: `${plan.title} ${door.label}`, subtitle: `${fl} · generic room`, classroom: null, photos: [],
         notes: ['This room is generated: the building has no published classroom data for it.'],
       };
     }
@@ -709,7 +709,7 @@ export class InteriorSystem {
     if (spot.kind === 'door' && spot.door) ev.handled = this.enterRoom(spot.door.key);
     else if (spot.kind === 'exit') ev.handled = this.exitBuilding(spot.exit);
     else if (spot.kind === 'elevator') ev.handled = this.openFloorPicker();
-    else if (spot.kind === 'plaque' && spot.fact) { this.host.bus.emit('ui:toast', { text: `${spot.fact.title} — ${spot.fact.text}${spot.fact.source ? ` (source: ${spot.fact.source})` : ''}`, ms: 9000 }); ev.handled = true; }
+    else if (spot.kind === 'plaque' && spot.fact) { this.host.bus.emit('ui:toast', { text: `${spot.fact.title}: ${spot.fact.text}${spot.fact.source ? ` (source: ${spot.fact.source})` : ''}`, ms: 9000 }); ev.handled = true; }
     else if (spot.kind === 'stairs-up') ev.handled = this.setFloor(this.scene.floor + 1, 'stairs-up');
     else if (spot.kind === 'stairs-down') ev.handled = this.setFloor(this.scene.floor - 1, 'stairs-down');
   }

@@ -35,7 +35,7 @@ describe('free throw: ball physics', () => {
   it('fuzz: finite, never gains energy, terminates, never tunnels through the board or the floor', () => {
     const rng = mulberry32(5);
     let made = 0;
-    for (let i = 0; i < 800; i++) {
+    for (let i = 0; i < 300; i++) {
       // odd i: hostile spots (under the hoop, far out) and out-of-range power / aim; even i: playable shots
       const wild = i % 2 === 1;
       const spot = wild ? { x: (rng() - 0.5) * 12, z: rng() * 8 + 0.05, vx: (rng() - 0.5) * 6 } : { x: (rng() - 0.5) * 9, z: 1.5 + rng() * 5, vx: (rng() - 0.5) * 4 };

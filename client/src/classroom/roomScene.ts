@@ -184,7 +184,7 @@ export class RoomScene implements WalkInRoom {
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), mat);
       mesh.position.set(x + n * 0.07, 1.95, z); mesh.rotation.y = faceYaw(n, 0); mesh.name = `photo:${i}`;
       this.root.add(mesh);
-      const cap = signMesh(signTexture([{ text: `${info.title} — photo © UC Regents (dts.ucla.edu)`, size: 24, color: '#ffffff', wrap: false, align: 'center' }], { width: 640, height: 44, background: '#12304d', vcenter: true }), pw, pw * 44 / 640);
+      const cap = signMesh(signTexture([{ text: `${info.title} · photo © UC Regents (dts.ucla.edu)`, size: 24, color: '#ffffff', wrap: false, align: 'center' }], { width: 640, height: 44, background: '#12304d', vcenter: true }), pw, pw * 44 / 640);
       cap.position.set(x + n * 0.07, 1.95 - ph / 2 - 0.2, z); cap.rotation.y = faceYaw(n, 0); this.root.add(cap);
       this.panels.push({ url, mesh, loaded: false, failed: false, x: x + n * 0.9, z });
     });

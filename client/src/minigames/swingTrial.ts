@@ -102,7 +102,7 @@ class SwingTrialMinigame extends BaseMinigame {
       const geo = this.own(new THREE.CylinderGeometry(1.1, 1.1, 180, 10, 1, true));
       this.beam = this.mesh(geo, this.basic(0xffd100, { transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide, fog: false }));
       this.beam.name = 'trial-next-beam';
-      this.ui.hint('Swing through every ring in order — the gold beam marks the next one  ·  G restarts at ring 1');
+      this.ui.hint('Swing through every ring in order. The gold beam marks the next one  ·  G restarts at ring 1');
     }
     this.refreshHud();
   }

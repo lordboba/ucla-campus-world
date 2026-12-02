@@ -211,7 +211,7 @@ export async function register(ctx: AppContext): Promise<void> {
     },
     reward: (id) => {
       // ONE cosmetics system: the quests wardrobe (shared/quests/catalog.ts lists the mini-* rewards)
-      try { if (questsService(ctx)?.manager.grantReward(id)) toast(`New cosmetic: ${getReward(id)?.name ?? id} — ${game.ui.touch ? 'Activities › Quests' : 'Quests (J)'} › Wardrobe`, 4200); } catch { /* quests feature not there */ }
+      try { if (questsService(ctx)?.manager.grantReward(id)) toast(`New cosmetic: ${getReward(id)?.name ?? id} (see ${game.ui.touch ? 'Activities › Quests' : 'Quests (J)'} › Wardrobe)`, 4200); } catch { /* quests feature not there */ }
     },
     onExit: (result) => { finish(result); },
     leaderboard: board,
@@ -241,7 +241,7 @@ export async function register(ctx: AppContext): Promise<void> {
     syncBlock();
     syncSpots();
     leaveBtn.style.display = 'none';
-    if (result && !result.completed && !c.quest) toast(`${getActivity(c.id).title}: left early — back to free roam`, 2400);
+    if (result && !result.completed && !c.quest) toast(`${getActivity(c.id).title}: left early, back to free roam`, 2400);
     // left standing on a stadium field (field goal at the Rose Bowl, derby at Jackie Robinson): say how to get back
     // and point the guide at the nearest shuttle stop (through a gate tunnel / the field gate), unless a quest or
     // the player's own waypoint is already leading somewhere
@@ -249,7 +249,7 @@ export async function register(ctx: AppContext): Promise<void> {
       const stop = stadiumReturnService(ctx)?.nearestOnFoot();
       if (stop) {
         if (!s.waypoint) game.setWaypoint({ x: stop.pos[0], z: stop.pos[1], zone: s.zone, label: 'Shuttle back to campus' });
-        setTimeout(() => toast('You are on the field. Way back: follow the guide off the field to the shuttle sign and press E — or Menu › Back to campus (bus).', 6500), 2600);
+        setTimeout(() => toast('You are on the field. Way back: follow the guide off the field to the shuttle sign and press E, or use Menu › Back to campus (bus).', 6500), 2600);
       }
     }
   }

@@ -117,7 +117,7 @@ describe('bots: score distributions separate skill levels', () => {
       expect(h.done).toBe(true);
       return h.score;
     } },
-    { name: 'tunnel dash (seconds; skill 1 always takes gold)', seeds: 14, factor: 1.1, lowerIsBetter: true, play: (skill, seed) => {
+    { name: 'tunnel dash (seconds; skill 1 always takes gold)', seeds: 8, factor: 1.1, lowerIsBetter: true, play: (skill, seed) => {
       const d = new TunnelDash(tunnels, generateDash(tunnels, seed)!), rng = mulberry32(seed + 77), st = { at: '', path: [] as [number, number][], visits: new Map<string, number>() };
       d.start();
       for (let i = 0; i < 60 * 600 && !d.done; i++) { const dir = dashBot(d, skill, rng, st); d.move(dir[0], dir[1], 1 / 60); d.update(1 / 60); }

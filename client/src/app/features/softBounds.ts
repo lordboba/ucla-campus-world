@@ -65,7 +65,7 @@ export function register(ctx: AppContext): void {
       pushes++;
       if (over > 1.5 && time - toastAt > 12) {
         toastAt = time;
-        game.bus.emit('ui:toast', { text: `This is the ${a.label} edge of the mapped campus — turning you back toward UCLA.`, ms: 3200 });
+        game.bus.emit('ui:toast', { text: `This is the ${a.label} edge of the mapped campus. Turning you back toward UCLA.`, ms: 3200 });
       }
     }
   });

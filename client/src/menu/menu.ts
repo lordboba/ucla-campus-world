@@ -36,11 +36,11 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ['Mouse', 'Look around (click the view to capture the mouse)'],
   ['Mouse wheel', 'Zoom the camera'],
   ['Shift', 'Sprint'],
-  ['Space', 'Jump (hold for a higher jump) — on a line: let go with a hop'],
+  ['Space', 'Jump (hold for a higher jump). On a line: let go with a hop'],
   ['Q or right mouse (hold)', 'Swing, outdoors: hold to throw a line to the marked anchor and swing, release to launch; chain swings for a combo'],
   ['E', 'Interact: doors, elevators, stairs, bus stops, plaques, quest boards'],
   ['M', 'Map and directory of all buildings and classrooms'],
-  ['J', 'Quest board: optional quests — start one, drop it whenever you like'],
+  ['J', 'Quest board: optional quests. Start one, drop it whenever you like'],
   ['B', 'Bruin Almanac: fun facts you found and the Campus Explorer stamp book'],
   ['Tab (hold)', 'Scoreboard'],
   ['R', 'Join / leave Class Rush'],
@@ -52,13 +52,13 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ] as const : []),
   ['P', 'Photo mode (inside a classroom with photos: the photo viewer)'],
   ['F', 'Floor selector (inside a building)'],
-  ['Esc', 'This menu — also frees the mouse'],
+  ['Esc', 'This menu (also frees the mouse)'],
 ];
 /** Touch screens have no keys: the on-screen buttons, and where everything else is. Always the last rows. */
 const TOUCH_CONTROLS: ReadonlyArray<readonly [string, string]> = [
   ...(SOCIAL_PRESETS_ENABLED ? [['Touch: 8-Clap', 'Tap 8-Clap to perform the UCLA cheer']] as const : []),
-  ['Touch', 'Left stick moves, drag the view to look. Buttons: Run · Jump · Map · Use (interact — or tap the prompt) · SWING (hold to grapple, release to launch)'],
-  ['Touch: Activities', `Opens this menu at Activities: Quests, Almanac, ${SOCIAL_PRESETS_ENABLED ? 'Emotes, Social (quick chat, ping)' : 'Social'}, Photo mode — everything the keys above do`],
+  ['Touch', 'Left stick moves, drag the view to look. Buttons: Run · Jump · Map · Use (interact, or tap the prompt) · SWING (hold to grapple, release to launch)'],
+  ['Touch: Activities', `Opens this menu at Activities: Quests, Almanac, ${SOCIAL_PRESETS_ENABLED ? 'Emotes, Social (quick chat, ping)' : 'Social'}, Photo mode: the same things the keys above do`],
 ];
 /** Marks the touch rows of #menu-controls (a feature inserts its own row before the first of them). */
 export const TOUCH_ROW_ATTR = 'data-touch';
@@ -225,11 +225,11 @@ export class Menu {
     this.rushBtn.classList.toggle('accent', !joined);
     this.rushNote.textContent = joined
       ? 'You are racing. The banner shows the target classroom; a waypoint guides you to its door.'
-      : 'Optional race: everybody runs to the same classroom — first one in wins. You are free-roaming until you join.';
+      : 'Optional race: everybody runs to the same classroom and the first one in wins. You are free-roaming until you join.';
     this.clearBtn.classList.toggle('hidden', !s.waypoint || !!s.waypoint.rush);
     this.syncActivities();
     const others = Math.max(0, s.players.size - 1);
     this.status.textContent = s.netStatus === 'online' ? `Online · ${others + 1} player${others ? 's' : ''} on campus`
-      : s.netStatus === 'connecting' ? 'Connecting to the campus server…' : 'Offline — single player (Class Rush runs as a solo time trial)';
+      : s.netStatus === 'connecting' ? 'Connecting to the campus server…' : 'Offline, single player (Class Rush runs as a solo time trial)';
   }
 }

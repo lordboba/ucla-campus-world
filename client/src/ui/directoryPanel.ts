@@ -125,7 +125,7 @@ export class DirectoryPanel {
       type: 'button', class: `gp-dir-item ${e.kind}${`${e.kind}:${e.id}` === this.selected ? ' sel' : ''}`, 'data-id': e.id, 'data-kind': e.kind,
     }, h('span', { class: 'gp-dir-badge' }, e.badge ?? (e.kind === 'classroom' ? 'Room' : e.kind === 'place' ? 'Place' : 'Bldg')), h('span', { class: 'gp-dir-title' }, e.title), e.sub ? h('small', {}, e.sub) : null));
     if (this.results.length > shown.length) {
-      rows.push(h('button', { type: 'button', class: 'gp-dir-more', 'data-id': 'more', 'data-more': '1' }, `Show more (${this.results.length - shown.length} hidden) — or type to narrow the list`));
+      rows.push(h('button', { type: 'button', class: 'gp-dir-more', 'data-id': 'more', 'data-more': '1' }, `Show more (${this.results.length - shown.length} hidden). Or type to narrow the list.`));
     }
     if (!rows.length) rows.push(h('div', { class: 'gp-dir-empty' }, 'Nothing matches. Try a building name, a registrar code (e.g. BOELTER) or a room number.'));
     this.list.replaceChildren(...rows);

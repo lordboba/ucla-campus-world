@@ -15,6 +15,7 @@
     "e2e:signature": "NODE_PATH=/opt/node-tools/node_modules node e2e/signature.cjs && NODE_PATH=/opt/node-tools/node_modules node e2e/signature-mp.cjs",
     "check:interiors": "vite-node scripts/check-interiors.ts",
     "check:reachable": "vite-node scripts/check-reachable.ts",
+    "check:prose": "vite-node scripts/check-prose.ts",
     "check:world": "vite-node scripts/world-sweep.ts",
     "e2e:sweep": "NODE_PATH=/opt/node-tools/node_modules node e2e/sweep.cjs"
   },

@@ -51,7 +51,7 @@ export class RushMode {
   constructor(private host: GameplayHost, private campus: GameplayCampus | null, private guidance: Guidance, private opts: RushOptions = {}) {
     const bus = host.bus;
     this.offs.push(bus.on('net:game', ({ game, event }) => { if (this.joined && !this.local) this.handle(game, event); }));
-    this.offs.push(bus.on('net:welcome', ({ game }) => { if (this.joined) { this.dropLocal(); this.adopt(game, 'Connected — you are in the server\'s Class Rush now'); } }));
+    this.offs.push(bus.on('net:welcome', ({ game }) => { if (this.joined) { this.dropLocal(); this.adopt(game, 'Connected. You are in the server\'s Class Rush now.'); } }));
     this.offs.push(bus.on('net:status', ({ status }) => { if (status === 'offline' && this.joined && !this.local) { this.game = null; this.phase = 'idle'; } }));
     this.offs.push(host.addSystem(() => this.frame()));
   }
@@ -66,7 +66,7 @@ export class RushMode {
     if (this.joined) return;
     this.joined = true;
     this.claimedRound = -1; this.tries = 0;
-    if (!quiet) this.host.bus.emit('ui:toast', { text: 'Class Rush joined — race to the target classroom! (R or the menu to leave)', ms: 3200 });
+    if (!quiet) this.host.bus.emit('ui:toast', { text: 'You joined Class Rush. Race to the target classroom! (R or the menu to leave)', ms: 3200 });
     if (this.host.net.online && this.host.state.game) this.adopt(this.host.state.game);
     else this.startLocal();
     this.changed();
@@ -78,7 +78,7 @@ export class RushMode {
     this.dropLocal();
     this.game = null; this.phase = 'idle';
     if (this.host.state.waypoint?.rush) applyWaypoint(this.host, null);
-    if (!quiet) this.host.bus.emit('ui:toast', { text: 'Left Class Rush — free roam', ms: 2200 });
+    if (!quiet) this.host.bus.emit('ui:toast', { text: 'Left Class Rush. Back to free roam.', ms: 2200 });
     this.changed();
   }
 
@@ -116,7 +116,7 @@ export class RushMode {
 
   // ------------------------------------------------------------------ game messages
   private title(id: string | null): string {
-    if (!id) return '—';
+    if (!id) return '-';
     const c = this.campus?.classroomById.get(id);
     return c ? `${c.buildingName} ${c.room}` : id;
   }
@@ -138,12 +138,12 @@ export class RushMode {
     if (gained > 0) { this.claimedRound = game.round; if (this.host.state.waypoint?.rush) applyWaypoint(this.host, null); }
 
     if (event === 'round-timeout') {
-      toast(`Time's up — nobody reached ${this.title(game.targetClassroomId)}`);
+      toast(`Time's up. Nobody reached ${this.title(game.targetClassroomId)}`);
     } else if (event === 'round-won') {
       if (game.lastWinner === me) toast(`You won round ${game.round}! +${gained || 100} points`, 4200);
-      else toast(`${this.playerName(game.lastWinner)} won round ${game.round} — reach ${this.title(game.targetClassroomId)} before the next round for late points`, 4200);
+      else toast(`${this.playerName(game.lastWinner)} won round ${game.round}. Reach ${this.title(game.targetClassroomId)} before the next round for late points`, 4200);
     } else if (gained > 0) {
-      toast(`+${gained} points — you made it to ${this.title(game.targetClassroomId)}`);
+      toast(`+${gained} points. You made it to ${this.title(game.targetClassroomId)}`);
     }
     if (fresh) {
       this.tries = 0; this.nextTryAt = 0; this.inRoomSince = null;

@@ -102,7 +102,7 @@ export class Guidance {
     if (opts.rush) w.rush = true;
     applyWaypoint(this.host, w);
     if (!opts.silent) {
-      const where = w.classroomId ? ` — floor ${w.floor}, room ${w.room}` : '';
+      const where = w.classroomId ? `, floor ${w.floor}, room ${w.room}` : '';
       this.host.bus.emit('ui:toast', { text: `Waypoint: ${w.label}${where}`, ms: 2200 });
     }
     return w;
@@ -134,7 +134,7 @@ export class Guidance {
       if (g) {
         // say where the target is, not only what to do next: in the wrong room the next step is the door, and on the
         // wrong floor it is the lift — both read as dead ends without "…is on floor N" / the Floors key
-        if (s.room && !g.arrived && w.classroomId && w.room) return { ...g, text: `Leave this room — ${w.label} is ${w.floor !== undefined ? `on floor ${w.floor}` : 'elsewhere in the building'}` };
+        if (s.room && !g.arrived && w.classroomId && w.room) return { ...g, text: `Leave this room: ${w.label} is ${w.floor !== undefined ? `on floor ${w.floor}` : 'elsewhere in the building'}` };
         if (!g.arrived && /elevator or stairs$/.test(g.text)) return { ...g, text: `${g.text} (F: Floors)` };
         return g;
       }
@@ -143,7 +143,7 @@ export class Guidance {
     }
     if (!sceneId.startsWith('exterior:')) return null; // bus ride etc.
     // a place outside every zone (Clark Library): there is nowhere to walk to — say how to get there
-    if (w.offCampus) return { text: `${w.label} is off campus — open the map (${(host.ui as { touch?: boolean }).touch ? 'Menu › Map' : 'M'}) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
+    if (w.offCampus) return { text: `${w.label} is off campus. Open the map (${(host.ui as { touch?: boolean }).touch ? 'Menu › Map' : 'M'}) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
     let g = outdoorGuide(w, s.pos[0], s.pos[2], s.zone, host.currentZone()?.busStops ?? []);
     if (w.zone === s.zone && !g.arrived) for (const fn of this.outdoorVia) { const v = fn(w, s.pos[0], s.pos[2]); if (v) { g = { text: v.text, x: v.x, y: 0, z: v.z, arrived: false }; break; } }
     // stand the marker on the ground there (the campus is hilly)

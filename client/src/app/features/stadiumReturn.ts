@@ -197,13 +197,13 @@ export function register(ctx: AppContext): void {
     if (!v) return null;
     if (!v.entering) {
       // standing on the grass: first to the foot of a field stair; on it: up, a few metres at a time, to its tunnel
-      const text = `Way off the field: up these steps, then out through the tunnel — ${w.label}`;
+      const text = `Way off the field: up these steps, then out through the tunnel to ${w.label}`;
       const e = fieldExit(x, z, w.x, w.z);
       if (e && Math.hypot(e.foot[0] - x, e.foot[1] - z) > 2.5) return { x: e.foot[0], z: e.foot[1], text };
       const up = upTheStair(x, z);
       if (up) return { x: up[0], z: up[1], text };
     }
-    return { x: v.x, z: v.z, text: v.entering ? `Walk in through this tunnel — ${w.label}` : `Way out: through this tunnel — ${w.label}` };
+    return { x: v.x, z: v.z, text: v.entering ? `Walk in through this tunnel to ${w.label}` : `Way out: through this tunnel to ${w.label}` };
   });
 
   // ------------------------------------------------------------------ back to campus
@@ -220,7 +220,7 @@ export function register(ctx: AppContext): void {
     busy = true;
     try {
       if (s.interior || s.room) { interiors.leaveRoom(); interiors.exitBuilding(); }
-      if (s.interior) { game.bus.emit('ui:toast', { text: 'Step outside first — then Back to campus works from anywhere here', ms: 2800 }); return false; }
+      if (s.interior) { game.bus.emit('ui:toast', { text: 'Step outside first. Then Back to campus works from anywhere here.', ms: 2800 }); return false; }
       const n = nearest();
       if (!n) return false;
       game.ui.fullmap.setOpen(false);

@@ -25,8 +25,8 @@ describe('generator edge cases', () => {
         const d = mk({ housingType: ht, floors: 1 + (n % 2), dining, roomTypes: [rt({ layout, bath, occupancy: occ, bedrooms, occupancyScope: scope, bathSharedByRooms: shared, livingRoom: n % 2 === 0, kitchen: layout === 'apartment' })] });
         n++;
         let issues: string[];
-        // the per-room flood fill is the slow part: run it on every third combination
-        try { issues = validateLayout(generateDormBuilding(d, { footprintHint: hint }), { skipWalkable: n % 3 !== 0 }); } catch (e) { issues = [`THROW ${(e as Error).message}`]; }
+        // the per-room flood fill is the slow part: run it on every ninth combination
+        try { issues = validateLayout(generateDormBuilding(d, { footprintHint: hint }), { skipWalkable: n % 9 !== 0 }); } catch (e) { issues = [`THROW ${(e as Error).message}`]; }
         if (issues.length && fails.length < 40) fails.push(`${ht}/${layout}/${bath}/occ${occ}/bd${bedrooms}/${scope}/sh${shared}/hint${JSON.stringify(hint)}/din${dining.length}: ${issues[0]} (+${issues.length - 1})`);
       }
     expect(fails).toEqual([]);

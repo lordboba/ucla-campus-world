@@ -61,18 +61,18 @@ export function nearestBusStop(stops: readonly BusStop[], x: number, z: number):
 export function outdoorGuide(w: Waypoint, x: number, z: number, zone: ZoneId, busStops: readonly BusStop[]): Guide {
   if (w.zone !== zone) {
     const stop = nearestBusStop(busStops, x, z);
-    if (!stop) return { text: `${w.label} is at ${ZONE_LABEL[w.zone]} — take a bus`, x, y: 0, z, arrived: false };
+    if (!stop) return { text: `${w.label} is at ${ZONE_LABEL[w.zone]}. Take a bus.`, x, y: 0, z, arrived: false };
     const d = Math.hypot(stop.pos[0] - x, stop.pos[1] - z);
     const at = d < DOOR_RADIUS;
     return {
-      text: at ? `Ride the bus to ${ZONE_LABEL[w.zone]} (E at the stop) for ${w.label}` : `Bus to ${ZONE_LABEL[w.zone]} — nearest stop: ${stop.name}`,
+      text: at ? `Ride the bus to ${ZONE_LABEL[w.zone]} (E at the stop) for ${w.label}` : `Bus to ${ZONE_LABEL[w.zone]}, nearest stop: ${stop.name}`,
       x: stop.pos[0], y: 0, z: stop.pos[1], arrived: false,
     };
   }
   const d = Math.hypot(w.x - x, w.z - z);
   if (w.buildingId) {
     const inside = w.classroomId ? `, then ${w.floor !== undefined ? `floor ${w.floor}, ` : ''}room ${w.room ?? ''}`.trimEnd() : '';
-    return { text: d < DOOR_RADIUS ? `Enter here (E)${inside} — ${w.label}` : w.label, x: w.x, y: 0, z: w.z, arrived: false };
+    return { text: d < DOOR_RADIUS ? `Enter here (E)${inside}: ${w.label}` : w.label, x: w.x, y: 0, z: w.z, arrived: false };
   }
   return { text: w.label, x: w.x, y: 0, z: w.z, arrived: d < ARRIVE_RADIUS };
 }

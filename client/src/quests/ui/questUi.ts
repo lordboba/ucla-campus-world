@@ -374,7 +374,7 @@ export class QuestUi {
     // a finished round is not "in progress": the lobby the player is still in shows its results / waits for the next one
     const mine = s.lobby.lobby;
     if (mine && (mine.phase === 'ended' || (mine.activity === 'bear-tag' ? s.lobby.tag?.phase : s.lobby.hs?.phase) === 'ended')) {
-      for (const c of cards) if (c.id === mine.activity && c.note === 'Round in progress') { c.note = 'Round over — standings inside'; c.actionLabel = 'Open lobby'; }
+      for (const c of cards) if (c.id === mine.activity && c.note === 'Round in progress') { c.note = 'Round over: standings inside'; c.actionLabel = 'Open lobby'; }
     }
     const tab = (f: BoardFilter, label: string): HTMLElement => h('button', {
       class: 'qs-tab', type: 'button', 'aria-pressed': String(this.filter === f), 'data-fk': `tab-${f}`, text: label,

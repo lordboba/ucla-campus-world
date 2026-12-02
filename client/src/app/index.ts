@@ -18,7 +18,6 @@ import { register as sciLab } from './features/sciLab.ts';
 import { register as cheerSpots } from './features/cheerSpots.ts';
 import { register as dorms } from './features/dorms.ts';
 import { register as dining } from './features/dining.ts';
-import { register as intro } from './features/intro.ts';
 import { register as interiorsPlus } from './features/interiorsPlus.ts';
 import { register as tunnels } from './features/tunnels.ts';
 import { register as landmarks } from './features/landmarks.ts';
@@ -78,8 +77,6 @@ const FEATURES: Feature[] = [
   { name: 'cheerSpots', register: cheerSpots },
   // minigames: six opt-in activities on the quest board's "Activities" section + in-world posts (after quests / tunnels / facts / social)
   { name: 'minigames', register: minigames },
-  // first minute: spawn framing, the skippable learn-by-doing intro, "What next?", one-time tips (after traversal / quests / minigames)
-  { name: 'intro', register: intro },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)

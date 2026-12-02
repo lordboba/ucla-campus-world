@@ -19,6 +19,7 @@ import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
 import { terrainFromUsgs } from '../../src/world/zoneTerrain.ts';
 import { terrainReach, type TerrainReachOptions } from '../../scripts/terrain-reach.ts';
 import { readWorld, readWorldText } from '../terrain/helpers.ts';
+import { SLOW } from '../slow.ts';
 
 /** Our USGS terrain of a zone (the pad test and the conversion input). */
 function loadUsgs(id: string): { zone: Zone; terrain: TerrainData } | null {
@@ -68,7 +69,8 @@ installImportanceFromWorld(); // THE ENTERABLE RULE from the published files: "e
 describe('every entrance is reachable on the real terrain', () => {
   for (const id of ['ucla', 'rosebowl', 'jrs']) {
     const data = load(id);
-    it.skipIf(!data)(`${id}: spawn is free, every enterable building has a walkable door, exits are free`, () => {
+    // ucla (~20 s) and rosebowl (~5 s) are slow sweeps; jrs is quick and always runs
+    it.skipIf(!data || (!SLOW && id !== 'jrs'))(`${id}: spawn is free, every enterable building has a walkable door, exits are free`, () => {
       let { zone } = data!;
       const { lidar, usgs } = data!;
       const opts: TerrainReachOptions = { isEnterable };
