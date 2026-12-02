@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
-import { EXTRA_ENTRANCES } from '../../shared/extraEntrances.ts';
+import { serverExtraEntrances } from '../../shared/extraEntrances.ts';
 import { buildingImportance, importanceContext, type ImportanceBuilding, type ImportanceCtx } from '../../shared/importance.ts';
 import type { ZoneId } from '../../shared/types.ts';
 import type { WorldAnchors, XZ } from './relocation.ts';
@@ -98,7 +98,7 @@ export function loadWorldAnchors(dirs: readonly string[], log: (m: string) => vo
       try {
         const file = JSON.parse(readFileSync(path.join(dir, `${zone}.json`), 'utf8'));
         if (!importance.has(dir)) importance.set(dir, loadImportance(dir));
-        const a = anchorsOfZone(file, importance.get(dir), loadCourtDoors(dir, zone), EXTRA_ENTRANCES[zone]);
+        const a = anchorsOfZone(file, importance.get(dir), loadCourtDoors(dir, zone), serverExtraEntrances(zone));
         cache.set(zone, a);
         const enterable = importance.get(dir) ? `${[...a.buildings.values()].filter((b) => b.enterable).length} enterable` : 'enterable rule not loaded: interior entries are not checked';
         log(`relocation: ${zone} from ${dir} (${a.stops.length} bus stops, ${a.buildings.size} buildings, ${enterable})`);

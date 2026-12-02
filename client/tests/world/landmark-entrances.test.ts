@@ -1,7 +1,7 @@
 // Doors of landmark buildings follow their models (world/landmarkEntrances.ts), on the real data.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { EXTRA_ENTRANCES } from '../../../shared/extraEntrances.ts';
+import { EXTRA_ENTRANCES, MODEL_ENTRANCES, serverExtraEntrances } from '../../../shared/extraEntrances.ts';
 import type { Zone } from '../../../shared/types.ts';
 import { entranceFrame } from '../../src/world/entrances.ts';
 import { applyLandmarkEntrances, nearestGate, unmappedEntrances } from '../../src/world/landmarkEntrances.ts';
@@ -61,6 +61,21 @@ describe('landmark entrances', () => {
     const north = p.entrances.filter((e) => e[1] < 14);
     expect(north.length).toBe(4);
     expect(done.find((d) => d.buildingId === PAULEY)).toEqual({ buildingId: PAULEY, moved: 4, added: 6 });
+  });
+
+  it('the server knows every door a model moved (shared/extraEntrances.ts MODEL_ENTRANCES)', () => {
+    const moved: Record<string, [number, number][]> = {};
+    for (const x of zone.buildings) {
+      const was = b(mapped, x.id).entrances ?? [], extra = EXTRA_ENTRANCES.ucla![x.id] ?? [];
+      const list = (x.entrances ?? []).filter((e) => !was.some((m) => Math.hypot(m[0] - e[0], m[1] - e[1]) < 0.01) && !extra.some((m) => Math.hypot(m[0] - e[0], m[1] - e[1]) < 0.01));
+      if (list.length) moved[x.id] = list;
+    }
+    expect(MODEL_ENTRANCES.ucla).toEqual(moved);
+    // every door the client offers is within 0.01 m of one the server counts
+    const server = serverExtraEntrances('ucla');
+    for (const id of [DRAKE, WALLIS, PAULEY]) for (const e of b(zone, id).entrances) {
+      expect([...(b(mapped, id).entrances ?? []), ...(server[id] ?? [])].some((m) => Math.hypot(m[0] - e[0], m[1] - e[1]) < 0.01), `${id} ${e}`).toBe(true);
+    }
   });
 
   it('is idempotent and leaves every other building alone', () => {
