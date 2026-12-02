@@ -4,7 +4,7 @@ import { EventBus, type GameEvents } from '../src/core/events.ts';
 import { createState } from '../src/core/state.ts';
 import { NetClient } from '../src/net/client.ts';
 import { INTERP_DELAY_MS, SnapshotBuffer, TELEPORT_DIST, backoffDelay, type Sample } from '../src/net/interp.ts';
-import { FAR_DELAY_MS, interpDelayStep, sameStorey, sharesSpace, tagCapPx, tagScale, TAG_H } from '../src/net/remotePlayers.ts';
+import { FAR_DELAY_MS, bufferMove, interpDelayStep, sameStorey, sharesSpace, tagCapPx, tagScale, TAG_H } from '../src/net/remotePlayers.ts';
 import { avatarFillDist } from '../src/player/controller.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
 
@@ -113,6 +113,31 @@ describe('lazy movement (moves frames, server/src/hub.ts tick)', () => {
     expect(b.length).toBe(2);
     b.push(2000, 200, 0, 0, 0, 2 * TELEPORT_DIST);
     expect(b.length).toBe(1);
+  });
+
+  it('a player whose last update is idle is held exactly where they stopped, not dead-reckoned past it', () => {
+    const b = new SnapshotBuffer();
+    let prev: PlayerState['anim'] | null = null;
+    for (let i = 0; i <= 5; i++) { const anim = i < 5 ? 'walk' : 'idle'; bufferMove(b, prev, { p: [i, 0, 0], yaw: 0, anim }, i * 100, true); prev = anim; }
+    for (const t of [500, 650, 900, 5000]) { b.sample(t, out); expect(out.x).toBe(5); }
+    b.sample(5000, out); expect(out.speed).toBe(0);
+  });
+  it('a slow sender (5 updates/s) walking nearby glides on without stops: silence alone is not stopping', () => {
+    const b = new SnapshotBuffer();
+    for (let i = 0; i <= 10; i++) bufferMove(b, i ? 'walk' : null, { p: [i * 0.3, 0, 0], yaw: 0, anim: 'walk' }, i * 200, true);
+    for (let t = 0; t <= 2000; t += 25) { b.sample(t, out); expect(out.x).toBeCloseTo((t / 200) * 0.3, 9); }
+  });
+  it('a player who starts walking after standing still glides from where they stood, over one update gap', () => {
+    const b = new SnapshotBuffer();
+    bufferMove(b, null, { p: [0, 0, 0], yaw: 0, anim: 'idle' }, 0, true);
+    bufferMove(b, 'idle', { p: [0.5, 0, 0], yaw: 0, anim: 'walk' }, 8000, true);
+    b.sample(7900, out); expect(out.x).toBe(0);
+    b.sample(7950, out); expect(out.x).toBeCloseTo(0.25, 9);
+    // far away: the same, over one NET_FAR_MS
+    const f = new SnapshotBuffer();
+    bufferMove(f, null, { p: [0, 0, 0], yaw: 0, anim: 'idle' }, 0, false);
+    bufferMove(f, 'idle', { p: [4, 0, 0], yaw: 0, anim: 'walk' }, 8000, false);
+    f.sample(8000 - NET_FAR_MS / 2, out); expect(out.x).toBeCloseTo(2, 9);
   });
 
   it('NetClient merges moves into full player states, keeps our zone\'s players from gone / left, applies look', () => {

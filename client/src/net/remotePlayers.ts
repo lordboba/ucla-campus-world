@@ -4,8 +4,8 @@
 // generic door key of a generated room) as the local player.
 // The server sends a player's movement every tick only while they are near (shared netNear), at most once per
 // NET_FAR_MS otherwise, and nothing while they stand still: far players are drawn further in the past so they still
-// glide between their sparse updates (Remote.delay). No update means no change: a player who stops is held where
-// they stopped (the settle sample in update), and one who starts again starts from rest (the anchor in upsert).
+// glide between their sparse updates (Remote.delay). No update means no change: a player whose last update is
+// idle is held where they stopped, and one who starts again glides from rest (bufferMove).
 
 import * as THREE from 'three';
 import { NET_FAR_MS, netNear, type PlayerState } from '../../../shared/types.ts';
@@ -20,18 +20,30 @@ interface Remote {
   avatar: Avatar; tag: TextSprite; buffer: SnapshotBuffer; last: PlayerState;
   /** How far in the past (ms) this player is drawn: eases between FAR_DELAY_MS and INTERP_DELAY_MS (interpDelayStep). */
   delay: number;
-  /** The hold sample after the last update is in the buffer (cleared by every update). */
-  settled: boolean;
 }
 
-/** Server tick (server/src/room.ts tickMs): a near player's updates are this far apart. */
+/** Server tick (server/src/room.ts tickMs): a near player's updates are at least this far apart. */
 const NEAR_GAP_MS = 100;
-/** No update for this many gaps: the player stands still (the server sends nothing while nothing changes). */
-const STILL_GAPS = 2;
 /** A far player's updates are up to NET_FAR_MS apart: draw them that much further in the past, so a bracket exists. */
 export const FAR_DELAY_MS = NET_FAR_MS + INTERP_DELAY_MS;
 /** The draw delay changes at most this many ms per ms: the player's clock runs at 0.5x - 1.5x, never backwards. */
 const DELAY_EASE = 0.5;
+
+/**
+ * Buffer one update of a remote player (pure, unit tested). `prevAnim`: the anim of their previous update.
+ *   * An idle update is their last one until they move again (the server sends nothing while nothing changes): a
+ *     second sample on the same spot makes the buffer hold there instead of dead-reckoning past where they stopped.
+ *   * Moving again after standing: start the glide from where they stood one update gap ago, not from the moment
+ *     they stopped (that would crawl the whole way across the long gap).
+ * Silence alone is never read as stopping: a sender on a slow device updates less often than every tick.
+ */
+export function bufferMove(buf: SnapshotBuffer, prevAnim: PlayerState['anim'] | null, p: Pick<PlayerState, 'p' | 'yaw' | 'anim'>, now: number, near: boolean): void {
+  const gap = near ? NEAR_GAP_MS : NET_FAR_MS, latest = buf.latest;
+  if (latest && prevAnim === 'idle' && now - latest.t > gap) buf.push(now - gap, latest.x, latest.y, latest.z, latest.yaw);
+  // a far player covers up to NET_FAR_MS of running between two updates: only a longer jump is a teleport
+  buf.push(now, p.p[0], p.p[1], p.p[2], p.yaw, near ? TELEPORT_DIST : 2 * TELEPORT_DIST);
+  if (p.anim === 'idle') buf.push(now + 1, p.p[0], p.p[1], p.p[2], p.yaw);
+}
 
 /** Next draw delay (pure, unit tested): moves from `delay` toward `target` by at most DELAY_EASE * dtMs. */
 export function interpDelayStep(delay: number, target: number, dtMs: number): number {
@@ -118,17 +130,13 @@ export class RemotePlayers {
       avatar.group.add(tag.sprite);
       this.group.add(avatar.group);
       const near = this.near(p);
-      r = { id: p.id, name: p.name, color: p.color, avatar, tag, buffer: new SnapshotBuffer(), last: p, delay: near ? INTERP_DELAY_MS : FAR_DELAY_MS, settled: false };
+      r = { id: p.id, name: p.name, color: p.color, avatar, tag, buffer: new SnapshotBuffer(), last: p, delay: near ? INTERP_DELAY_MS : FAR_DELAY_MS };
       this.remotes.set(p.id, r);
     }
     // changing zone / interior is a discontinuity: never interpolate across it
     if (r.last.zone !== p.zone || r.last.interior !== p.interior || r.last.room !== p.room) r.buffer.clear(); // rooms have their own coordinates
-    const near = this.near(p), gap = near ? NEAR_GAP_MS : NET_FAR_MS, latest = r.buffer.latest;
-    // standing still sends nothing: when they move again, start the glide from where they stood one gap ago
-    if (latest && now - latest.t > STILL_GAPS * gap) r.buffer.push(now - gap, latest.x, latest.y, latest.z, latest.yaw);
-    r.last = p; r.settled = false;
-    // a far player covers up to NET_FAR_MS of running between two updates: only a longer jump is a teleport
-    r.buffer.push(now, p.p[0], p.p[1], p.p[2], p.yaw, near ? TELEPORT_DIST : 2 * TELEPORT_DIST);
+    bufferMove(r.buffer, r.buffer.length ? r.last.anim : null, p, now, this.near(p));
+    r.last = p;
   }
 
   private remove(id: string): void {
@@ -158,10 +166,7 @@ export class RemotePlayers {
     const cap = view ? tagCapPx(view.width, view.height) : 0;
     const me = this.state, myY = me.pos[1];
     for (const r of this.remotes.values()) {
-      const near = this.near(r.last), latest = r.buffer.latest, gap = near ? NEAR_GAP_MS : NET_FAR_MS;
-      r.delay = interpDelayStep(r.delay, near ? INTERP_DELAY_MS : FAR_DELAY_MS, dt * 1000);
-      // silence means they stopped: hold the last position from one gap on, instead of dead-reckoning past it
-      if (latest && !r.settled && now - latest.t > STILL_GAPS * gap) { r.settled = true; r.buffer.push(latest.t + gap, latest.x, latest.y, latest.z, latest.yaw); }
+      r.delay = interpDelayStep(r.delay, this.near(r.last) ? INTERP_DELAY_MS : FAR_DELAY_MS, dt * 1000);
       const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], myY));
       r.avatar.group.visible = visible;
       if (!visible || !r.buffer.sample(now - r.delay, this.sample)) continue;
