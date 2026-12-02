@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { XZ } from '../../../shared/types.ts';
-import { APRON, COURT_L, FENCE_H, GATE_W, openFencesForFlights, rectFrame, courtSolids, courtStairs, fenceRuns, levelCourtPads, padCorners, padDistance, planCourtPads, terraceStairs, type CourtPad, type SiteFeature } from '../../src/world/courts.ts';
+import { APRON, COURT_STEP_MATERIALS, COURT_L, FENCE_H, GATE_W, openFencesForFlights, rectFrame, courtSolids, courtStairs, fenceRuns, levelCourtPads, padCorners, padDistance, planCourtPads, terraceStairs, type CourtPad, type SiteFeature } from '../../src/world/courts.ts';
 import { pointInRing } from '../../src/world/landmarks.ts';
 import { gradeTerrainForStairs } from '../../src/world/stairs.ts';
 import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
@@ -160,6 +160,13 @@ describe('the published campus courts', () => {
       // grading the bank beside a long flight moves the ground at its foot by a few decimetres)
       expect(Math.abs(t.heightAt(a[0], a[1]) - f.bottomY), `${st.id} bottom`).toBeLessThan(0.5);
       expect(Math.abs(t.heightAt(b[0], b[1]) - f.topY), `${st.id} top`).toBeLessThan(0.5);
+    }
+  });
+  it('the steps are grey concrete: materials the floors manifest knows', () => {
+    const man = JSON.parse(readFileSync(`${PUBLIC}textures/floors/manifest.json`, 'utf8')) as { materials: Record<string, unknown> };
+    for (const st of stairs) {
+      expect(st.materials).toEqual(COURT_STEP_MATERIALS);
+      for (const id of Object.values(st.materials)) expect(man.materials[id], id).toBeDefined();
     }
   });
   it('the Sunset Canyon terraces are joined by steps', () => {
