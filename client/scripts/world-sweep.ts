@@ -25,8 +25,8 @@
 //
 // HARD (exit 1): a player can get stuck / cannot enter an important building / a stop is unusable / server and
 // client disagree about an anchor. SOFT: listed, never failing (floating or buried models, overlaps, far door sills).
-// KNOWN below: hard findings that are understood data conditions and owned by somebody else — printed, counted, and
-// failing only with --strict.
+// KNOWN below: findings that are understood (data conditions owned by somebody else, models measured and accepted) —
+// printed and counted as known with their reason; a known finding that would be hard fails only with --strict.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -100,7 +100,8 @@ const readWorld = <T>(name: string): T => JSON.parse(readFileSync(resolve(WORLD_
 
 // ------------------------------------------------------------------ findings
 type Owner = 'integration' | 'gameplay' | 'models' | 'visual' | 'data';
-interface Finding { section: string; zone: string; level: 'hard' | 'known' | 'soft'; owner: Owner; id: string; msg: string; at?: [number, number] }
+/** `was`: the level before a KNOWN entry made it 'known' (--strict fails only on known findings that were hard). */
+interface Finding { section: string; zone: string; level: 'hard' | 'known' | 'soft'; was: 'hard' | 'soft'; owner: Owner; id: string; msg: string; at?: [number, number] }
 const findings: Finding[] = [];
 interface Row { section: string; zone: string; what: string; total: number; pass: number; hard: number; known: number; soft: number; cover: string }
 const rows: Row[] = [];
@@ -129,8 +130,8 @@ known('3a:ucla:royce_hall', 'models', '2-4 m grey foundation wall under the nort
 
 function add(section: string, zone: string, level: 'hard' | 'soft', owner: Owner, id: string, msg: string, at?: [number, number]): 'hard' | 'known' | 'soft' {
   const k = KNOWN[`${section}:${zone}:${id}`];
-  const lv = level === 'hard' && k ? 'known' : level;
-  findings.push({ section, zone, level: lv, owner: k?.[0] ?? owner, id, msg: k ? `${msg} [known: ${k[1]}]` : msg, at });
+  const lv = k ? 'known' : level; // listed in KNOWN: counted and shown as known, soft or hard
+  findings.push({ section, zone, level: lv, was: level, owner: k?.[0] ?? owner, id, msg: k ? `${msg} [known: ${k[1]}]` : msg, at });
   return lv;
 }
 class Tally {
@@ -863,10 +864,10 @@ const list = (level: Finding['level'], title: string, max: number): void => {
 };
 const ALL = flag('all');
 list('hard', 'HARD FAILURES', 1e9);
-list('known', 'KNOWN (hard, accepted in scripts/world-sweep.ts KNOWN; --strict fails on them)', 1e9);
+list('known', 'KNOWN (listed in scripts/world-sweep.ts KNOWN with the reason; --strict fails on the ones that would be hard)', 1e9);
 list('soft', 'SOFT FINDINGS', ALL ? 1e9 : 25);
 const jsonOut = opt('json')[0];
 if (jsonOut) { mkdirSync(dirname(resolve(jsonOut)), { recursive: true }); writeFileSync(jsonOut, JSON.stringify({ rows, findings }, null, 1)); console.log(`\nwrote ${jsonOut}`); }
 const hard = findings.filter((f) => f.level === 'hard').length, kn = findings.filter((f) => f.level === 'known').length, soft = findings.filter((f) => f.level === 'soft').length;
 console.log(`\n${hard ? 'FAILED' : 'OK'} — ${hard} hard, ${kn} known, ${soft} soft findings in ${((Date.now() - T0) / 1000).toFixed(1)} s`);
-if (hard || (STRICT && kn)) process.exit(1);
+if (hard || (STRICT && findings.some((f) => f.level === 'known' && f.was === 'hard'))) process.exit(1);
