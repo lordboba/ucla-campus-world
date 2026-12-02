@@ -1,5 +1,5 @@
 {
- "_note": "Photo-checked styles (Mapillary review, data/procgen/photos/review.json). Anything not listed gets auto_spec.guess_style(). Moore: Street View (accurate pose) shows Romanesque banding; the earlier Collegiate Gothic call came from a mislocated Mapillary photo.",
+ "_note": "Photo-checked styles (Mapillary review, data/procgen/photos/review.json). Anything not listed gets auto_spec.guess_style(). Moore: Street View (accurate pose) shows Romanesque banding; the earlier Collegiate Gothic call came from a mislocated Mapillary photo. De Neve Acacia, Birch, Dogwood and Evergreen: tan stucco like their photo-checked neighbours Cedar and Firgrove (the hip-roof rule had made them brick Romanesque).",
  "moore_hall": "romanesque",
  "kerckhoff_hall": "collegiate_gothic",
  "powell_library": "romanesque",
@@ -25,5 +25,9 @@
  "terasaki_life_sciences_building": "modern_brick",
  "university_cooperative_housing_association": "modern_stucco",
  "vatche_and_tamar_manoukian_medical_building": "modern_stucco",
- "wendy_and_leonard_goldberg_medical_building": "modern_stucco"
+ "wendy_and_leonard_goldberg_medical_building": "modern_stucco",
+ "acacia_residential_building": "modern_stucco",
+ "birch_residential_building": "modern_stucco",
+ "dogwood_residential_building": "modern_stucco",
+ "evergreen_residential_building": "modern_stucco"
 }
