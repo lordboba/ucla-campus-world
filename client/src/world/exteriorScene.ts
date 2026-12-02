@@ -662,7 +662,8 @@ export class ExteriorScene implements GameScene {
     const c = new THREE.Color('#8d877c');
     for (const lm of this.landmarks) {
       const b = byId.get(lm.buildingId);
-      if (!b || b.footprint.length < 3) continue;
+      // (a model with a footing draws its own walls down into the ground: a foundation wall would z-fight them)
+      if (!b || b.footprint.length < 3 || lm.footing?.length) continue;
       const top = (this.landmarkBase.get(lm) ?? 0) + 0.02;
       const outer = ringSignedArea(b.footprint) > 0 ? b.footprint : [...b.footprint].reverse();
       addFoundation(gb, outer, top, this.terrain, c.r, c.g, c.b);

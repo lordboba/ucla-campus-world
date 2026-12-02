@@ -13,6 +13,7 @@ Y north (= -game z).
 """
 
 import math
+import os
 
 from ucla_arch import *
 from ucla_arch import geom, site_data
@@ -132,8 +133,12 @@ for x0, x1, side in WINGS:
     facade(b, endw, [Wall(0, 15.9, 'brick'), Cornice(15.9, EAVE_W, proj=0.3, over=0.0)], name='wing end ' + side)
     b.finial(ox + (0.4 if side == 'W' else -0.4), LOG_F + 0.4, LOG_TOP, height=1.2)
 
-round_turret(127.4, 176.6, 2.7, 16.6, wins=((8.0, 9.3), (11.5, 12.8)))
-round_turret(207.7, 177.1, 2.7, 16.6, wins=((8.0, 9.3), (11.5, 12.8)))
+# round turrets (centre x, y, apothem), shared by the turret stacks and the plinth below them
+T_END_W, T_END_E = (127.4, 176.6, 2.7), (207.7, 177.1, 2.7)
+T_NE, T_N, T_NW, T_NE_STAIR = (206.9, 254.4, 2.5), (152.3, 238.4, 2.7), (124.9, 231.8, 2.0), (179.6, 239.0, 2.2)
+TURRETS = (T_END_W, T_END_E, T_NE, T_N, T_NW, T_NE_STAIR)
+round_turret(*T_END_W, 16.6, wins=((8.0, 9.3), (11.5, 12.8)))
+round_turret(*T_END_E, 16.6, wins=((8.0, 9.3), (11.5, 12.8)))
 
 # ------------------------------------------------------------------------------------------------
 # towers (Lombard: banded base, lesenes, stacked corbel tables; the two belfries differ)
@@ -249,11 +254,186 @@ b.parts([
 ])
 # the rear block's east wall above the annex roof (rear has no register stack of its own)
 facade(b, b.frame((201.2, 225.0), (201.2, 237.8)), [Wall(9.7, 13.5, 'brick'), Cornice(13.5, 14.0, proj=0.3, over=0.0)])
-round_turret(206.9, 254.4, 2.5, 10.2, banded=1.0, wins=((4.0, 5.6),))            # NE apse turret, blind-arcade top
-round_turret(152.3, 238.4, 2.7, 18.8, banded=4.5, wins=((6.5, 7.8), (10.5, 11.8), (14.5, 15.8)))  # N stair turret
-geom.pyramid(b.B, ngon(152.3, 238.4, 1.3, 12), 20.4, 22.6, 'stone')            # its domed lantern, as a stone cone
-round_turret(124.9, 231.8, 2.0, 14.6, banded=4.5, wins=((6.0, 7.2), (9.5, 10.7)), arcade=False)  # NW stair turret
-round_turret(179.6, 239.0, 2.2, 14.6, banded=4.5, wins=((6.0, 7.2), (9.5, 10.7)), arcade=False)  # N-E stair turret
+round_turret(*T_NE, 10.2, banded=1.0, wins=((4.0, 5.6),))                       # NE apse turret, blind-arcade top
+round_turret(*T_N, 18.8, banded=4.5, wins=((6.5, 7.8), (10.5, 11.8), (14.5, 15.8)))  # N stair turret
+geom.pyramid(b.B, ngon(T_N[0], T_N[1], 1.3, 12), 20.4, 22.6, 'stone')           # its domed lantern, as a stone cone
+round_turret(*T_NW, 14.6, banded=4.5, wins=((6.0, 7.2), (9.5, 10.7)), arcade=False)          # NW stair turret
+round_turret(*T_NE_STAIR, 14.6, banded=4.5, wins=((6.0, 7.2), (9.5, 10.7)), arcade=False)    # N-E stair turret
+
+# ------------------------------------------------------------------------------------------------
+# the model's own outline, and the walls that close it
+# ------------------------------------------------------------------------------------------------
+# OSM traces the round turrets as wide arcs; the model stands them as 12-gons in front of straight walls. The
+# model's outline (game x, z) is the OSM ring with each turret span replaced by the wall behind it: (kept vertex
+# before the span, kept vertex after it, the model's points in between).
+OUTLINE_SPANS = [
+    ((129.8, -165.8), (129.5, -186.8), [(129.8, -WING_N), (129.5, -WING_N)]),    # W end turret: wing end wall
+    ((195.1, -182.6), (205.5, -165.9), [(205.5, -WING_N), (205.5, -UPW)]),       # E end turret: wing end wall
+    ((176.7, -245.6), (182.4, -237.8), [(176.5, -239.8), (176.5, -237.8)]),     # N-E stair turret
+    ((148.8, -238.0), (156.5, -238.1), [(155.9, -238.1)]),                       # N stair turret
+    ((126.8, -228.2), (126.7, -237.3), []),                                       # NW stair turret
+    ((201.2, -253.9), (212.4, -254.0), [(203.8, -253.9)]),                        # NE turret
+]
+
+
+def model_outline():
+    ring = [tuple(p) for p in b.osm['footprint']]
+    near = lambda p, q: abs(p[0] - q[0]) < 0.15 and abs(p[1] - q[1]) < 0.15
+    for p0, p1, mid in OUTLINE_SPANS:
+        i = next(k for k, p in enumerate(ring) if near(p, p0))
+        j = next(k for k, p in enumerate(ring) if near(p, p1))
+        assert i < j, (p0, p1)
+        ring = ring[:i + 1] + list(mid) + ring[j:]
+    pts = [(x, -z) for x, z in ring]                      # Blender XY, counter-clockwise (outside = +w)
+    return pts if site_data.signed_area(pts) > 0 else pts[::-1]
+
+
+OUTLINE = model_outline()
+
+
+def rear_wall(top=14.0):
+    return [Wall(0, 4.5, 'brick'), Course(4.5, 4.7), Wall(4.7, top - 0.5, 'brick'), Cornice(top - 0.5, top, proj=0.3, over=0.0)]
+
+
+# walls the OSM wrap skipped (turret arcs, the front wing's edges) where nothing else stands
+for p0, p1, regs in [
+    ((126.7, 237.3), (126.8, 228.2), rear_wall()),                       # behind the NW stair turret
+    ((155.9, 238.1), (148.8, 238.0), rear_wall()),                       # behind the N stair turret
+    ((182.4, 237.8), (176.5, 237.8), rear_wall()),                       # behind the N-E stair turret
+    ((176.5, 237.8), (176.5, 239.8), rear_wall()),
+    ((212.4, 254.0), (203.8, 253.9), [Wall(0, 5.0, 'banded'), Course(5.0, 5.2), Wall(5.2, 9.2, 'brick'),
+                                      Cornice(9.2, 9.7, proj=0.3, over=0.0)]),       # annex end behind the NE turret
+    ((129.5, 186.8), (129.5, WING_N), rear_wall(13.9)),                  # west block, beside the W end turret
+    ((129.5, WING_N), (129.8, WING_N), [Wall(0, 13.9, 'brick')]),
+    ((205.5, WING_N), (195.1, WING_N), [Wall(0, LOG_TOP, 'banded'), Course(LOG_TOP, LOG_TOP + 0.2),
+                                        Wall(LOG_TOP + 0.2, 15.9, 'brick', per_bay=[Win(1.3, 10.0, 13.6, hood=True, sill=True)]),
+                                        Cornice(15.9, EAVE_W, proj=0.3, over=0.0)]),  # east wing, north side
+    ((140.2, WING_N), (129.8, WING_N), [Wall(13.9, 15.9, 'brick'), Cornice(15.9, EAVE_W, proj=0.3, over=0.0)]),  # W wing above the west block
+]:
+    facade(b, b.frame(p0, p1), regs, bays=2 if p0[0] == 205.5 else None, margin=2.5, name='closing wall')
+
+# ------------------------------------------------------------------------------------------------
+# lower storey and plinth: the walls run down to the ground on every side
+# ------------------------------------------------------------------------------------------------
+# The model's y = 0 is the quad floor (the building's base in ucla.terrain.json). West and north-west the ground
+# falls to the service yard, 7-9 m lower (lidar; the NW and W panos stand at -8 and -6). Every wall of the model's
+# outline therefore continues below 0 to under the game's terrain: a stone base course that follows the ground,
+# banded brick above it up to a stone water table at the quad floor and, where the service storey is tall, its
+# port-holes and louvres, with the yard's loading door and a personnel door. The manifest records how far down the
+# model reaches along its outline (`footing`: the game draws no grey foundation wall under it, and the world sweep
+# checks the ground against it) and refills the pad under the yard sector (`groundFill`), so the yard meets the wall
+# at its own height instead of ramping up the last terrain cell to the quad floor.
+import json  # noqa: E402
+
+import sitekit  # noqa: E402
+
+with open(os.path.join(site_data.REPO, 'client', 'public', 'world', 'ucla.terrain.json')) as _f:
+    BASE = json.load(_f)['bases'][b.osm['id']]    # the model's y = 0 (the game's base for this building)
+
+
+def ground(x, y):
+    """the game's terrain at Blender (x, y), metres above the model's y = 0"""
+    return sitekit.terrain_h(x, y) - BASE
+
+
+def inside(x, y, ring=None):
+    ring = ring or OUTLINE
+    c = False
+    for k in range(len(ring)):
+        (x0, y0), (x1, y1) = ring[k - 1], ring[k]
+        if (y0 > y) != (y1 > y) and x < (x1 - x0) * (y - y0) / (y1 - y0) + x0:
+            c = not c
+    return c
+
+
+def ground_round(x, y, radii):
+    """lowest ground outside the outline within `radii` of (x, y). The terrain grid mixes the building's flat pad into
+    the cells along its walls, and on the yard side the game refills those (groundFill) from the ground further out:
+    so the ground a wall meets is read round it, not only straight out from it."""
+    pts = [(x + r * math.cos(a), y + r * math.sin(a)) for r in radii for a in [k * math.pi / 8 for k in range(16)]]
+    return min(ground(px, py) for px, py in pts if not inside(px, py))
+
+
+SEE = (1.5, 3.0, 4.5)            # the ground beside a wall: the lowest outside the outline this far round a point
+REACH = (1.5, 3.0, 4.5, 6.0, 8.0)  # the plinth goes below the lowest ground outside the outline this far round
+BURY = 0.8         # ... by this much
+BASE_COURSE = 0.7  # stone base course: this high above the ground
+FOOTING = []       # game [x, z, lowest model y] along the outline, for the manifest
+# the service yard's doors: (wall from, to in Blender XY, u along it, kind)
+YARD_DOORS = [((148.8, 238.0), (126.7, 237.3), 15.5, 'loading'),     # north face, west half: the stage dock
+              ((121.1, 215.6), (121.1, 192.2), 4.5, 'service')]      # west face over the yard
+
+
+def _door_at(p, q):
+    near = lambda a, c: abs(a[0] - c[0]) < 0.15 and abs(a[1] - c[1]) < 0.15
+    return next(((u, kind) for a, c, u, kind in YARD_DOORS if near(p, a) and near(q, c)), None)
+
+
+def plinth_wall(p, q):
+    fr = b.frame(p, q)
+    L = fr.L
+    if L < 0.3:
+        return
+    door = _door_at(p, q)
+    n = max(2, int(math.ceil(L / 1.5)))
+    us = sorted(set([L * k / n for k in range(n + 1)] + ([door[0] + d for d in (-1.9, -1.8, 1.8, 1.9)] if door else [])))
+    low = min(ground_round(*fr.P(u, 0, 0.05)[:2], REACH) for u in us)
+    zb = min(low - BURY, -0.6)
+    seen = [ground_round(*fr.P(u, 0, 0.05)[:2], SEE) for u in us]
+    top = [min((g - 0.05) if door and abs(u - door[0]) <= 1.8 else (g + BASE_COURSE), -0.02) for u, g in zip(us, seen)]
+    for u in us:
+        x, y, _ = fr.P(u, 0, 0)
+        FOOTING.append([round(x, 1), round(-y, 1), round(zb, 2)])
+    lo = min(top)
+    regs = [Wall(zb, lo, 'stone', outline=[(0, zb), (L, zb)] + list(zip(us, top))[::-1])]
+    if lo < -0.1:
+        ops = []
+        if door:
+            u, kind = door
+            g = ground_round(*fr.P(u, 0, 0.05)[:2], SEE)
+            if kind == 'loading':   # roll-up door
+                ops.append(Win(3.4, g + 0.02, g + 4.0, kind='rect', u=u, fill='dark', d=0.35, mullions=False))
+            else:
+                ops.append(Door(u, w=1.8, v1=g + 2.9, kind='rect', door_h=2.4, v0=g + 0.02, hood=False))
+        if L >= 4.0:   # the service storey: port-holes, and louvres where it is a full storey high
+            for c in bay_centers(1.2, L - 1.2, max(1, int(round((L - 2.4) / 4.8)))):
+                if door and abs(c - door[0]) < 3.2:
+                    continue
+                s = max(t for u, t in zip(us, top) if abs(u - c) < 1.6)
+                if s < -2.7:
+                    ops.append(Oculus(c, -1.45, 0.42, ring=0.18))
+                if s < -5.4:
+                    ops.append(Win(1.3, -4.6, -3.0, kind='rect', u=c, fill='dark', d=0.2, sill=True, mullions=False))
+        regs.append(Wall(lo, 0.0, 'banded', outline=list(zip(us, top)) + [(L, 0.0), (0.0, 0.0)], extra=ops))
+        if lo < -0.6:
+            regs.append(Course(-0.22, 0.0, proj=0.1))   # water table at the quad floor
+    facade(b, fr, regs, centers=[], name='plinth')
+
+
+def in_turret(p, pad=0.3):
+    return any(math.hypot(p[0] - t[0], p[1] - t[1]) < t[2] / math.cos(math.pi / 12) + pad for t in TURRETS)
+
+
+for k in range(len(OUTLINE)):
+    plinth_wall(OUTLINE[k], OUTLINE[(k + 1) % len(OUTLINE)])
+for cx, cy, r in TURRETS:   # the round turrets: their banded stack continues below the lowest ground around them
+    R = r / math.cos(math.pi / 12)
+    low = min(ground_round(cx + R * math.cos(a), cy + R * math.sin(a), REACH) for a in [k * math.pi / 6 for k in range(12)])
+    zb = min(low - BURY, -0.6)
+    b.polygon_stage(cx, cy, r, zb, 0.0, mat='banded', sides=12, corbels=False, cornice=None)
+    FOOTING.extend([round(x, 1), round(-y, 1), round(zb, 2)] for x, y in ngon(cx, cy, r, 12))
+
+# the pad under the yard sector: the OSM ring from the west steps round to the stage bay, closed through the building
+YARD = [p for p in b.osm['footprint'] if p[0] <= 156.6 and p[1] <= -186.7] + [[156.5, -186.8]]
+sitekit.manifest_extras(b, footing=FOOTING, groundFill=[[round(x, 2), round(z, 2)] for x, z in YARD])
+
+if not sitekit.exporting():
+    # review renders only: the game's terrain round the building instead of the review plane at the quad floor (which
+    # would hide the yard); the empty named 'review_ground' tells render.ensure_ground that a ground exists
+    import bpy  # noqa: E402
+    sitekit.define_site_materials()
+    sitekit.terrain_drape(b.G, 60, 280, 110, 320, 'lawn', dz=-BASE - 0.02, skip=inside)
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new('review_ground', None))
 
 # ------------------------------------------------------------------------------------------------
 # forecourt: entrance steps, hedges, paving to the quad

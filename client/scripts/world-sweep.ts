@@ -115,7 +115,7 @@ const KNOWN: Record<string, [Owner, string]> = {};
 function known(key: string, owner: Owner, why: string): void { KNOWN[key] = [owner, why]; }
 // (the same pockets tests/world/terrain-entrances.test.ts lists as KNOWN_ENCLOSED: also unreachable on flat ground)
 for (const id of ['way/179088301', 'way/422876618', 'way/425246945', 'way/425246947', 'way/425246948']) known(`1a:ucla:${id}`, 'data', 'doorstep in a pocket enclosed by abutting OSM footprints (also unreachable on flat ground)');
-// 3a compares the model's base (its y = 0) with the ground along its outline; it cannot see the model's own geometry
+// 3a compares the model's base (its y = 0), or the bottom of its manifest `footing`, with the ground along its outline; it cannot see the model's own geometry
 // below its base (the GLBs are Draco-compressed) nor the grey foundation walls exteriorScene.ts draws under every
 // landmark from the ground up to its base. Measured in the running game (the lowest model geometry within 2 m of each
 // outline sample, on the lowest quarter of the outline), 2026-12-02:
@@ -125,9 +125,6 @@ for (const [slug, depth] of [['california_nanosystems_institute', 12.0], ['jules
 // - models on a hillside, buried on the high side by design (the ground there is a terrace / their upper entrance): not reseats
 for (const slug of ['boelter_hall', 'drake_stadium', 'geffen_hall', 'geffen_hall_1', 'brain_research_institute', 'parking_dd', 'anderson_entrepreneurs_hall', 'anderson_korn_convocation_hall'])
   known(`3a:ucla:${slug}`, 'models', 'hillside model: its base is its upper entrance level, buried on the uphill side by design (not a reseat)');
-// - Royce Hall: the model starts at its quad floor; on the north (Royce Drive) side a 2-4 m foundation wall shows under it.
-//   Lowering it would bury the quad porch ~2.7 m; a modelled lower storey (Blender, the model's owner) is the fix.
-known('3a:ucla:royce_hall', 'models', '2-4 m grey foundation wall under the north facade (the model has no lower storey there); lowering the model would bury the quad entrance');
 
 function add(section: string, zone: string, level: 'hard' | 'soft', owner: Owner, id: string, msg: string, at?: [number, number]): 'hard' | 'known' | 'soft' {
   const k = KNOWN[`${section}:${zone}:${id}`];
@@ -562,18 +559,33 @@ for (const id of ZONES) {
       for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]), n = Math.max(1, Math.ceil(l / 2)); for (let k = 0; k < n; k++) out.push([p[0] + ((q[0] - p[0]) * k) / n, p[1] + ((q[1] - p[1]) * k) / n]); }
       return out;
     };
-    const gapOf = (slug: string, kind: string, owner: Owner, base: number, ring: ReadonlyArray<readonly [number, number]>, ax: number, az: number): void => {
-      let lo = Infinity, hi = -Infinity;
-      for (const [x, z] of edgeSamples(ring)) { const t = w.terrain.heightAt(x, z) - base; if (t < lo) lo = t; if (t > hi) hi = t; }
+    // a model with a footing (LandmarkManifest.footing: its own walls reach below its base) is measured from the bottom of
+    // its walls at the nearest footing sample, not from its base: floating means ground below where its walls end
+    const footingAt = (footing: readonly (readonly [number, number, number])[] | undefined, x: number, z: number): number => {
+      if (!footing?.length) return 0;
+      let best = Infinity, y = 0;
+      for (const [fx, fz, fy] of footing) { const d = (fx - x) ** 2 + (fz - z) ** 2; if (d < best) { best = d; y = fy; } }
+      return y;
+    };
+    const gapOf = (slug: string, kind: string, owner: Owner, base: number, ring: ReadonlyArray<readonly [number, number]>, ax: number, az: number, footing?: readonly (readonly [number, number, number])[]): void => {
+      let lo = Infinity, hi = -Infinity, free = Infinity, fx = ax, fz = az;
+      for (const [x, z] of edgeSamples(ring)) {
+        const t = w.terrain.heightAt(x, z) - base;
+        if (t < lo) lo = t; if (t > hi) hi = t;
+        const f = t - footingAt(footing, x, z);
+        if (f < free) { free = f; fx = x; fz = z; }
+      }
       gaps.push({ slug, kind, min: lo, max: hi });
       const p: Array<'hard' | 'known' | 'soft'> = [];
-      if (-lo > 1.5) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: base ${f1(base)} stands ${f1(-lo)} m above the lowest ground on its outline (a foundation wall that high shows unless the model reaches lower) (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
+      if (footing?.length) {
+        if (free < 0) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: its footing ends ${f1(-free)} m above the ground at ${at(fx, fz)} (the ground falls below the modelled plinth: re-export it against the current terrain) (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [fx, fz]));
+      } else if (-lo > 1.5) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: base ${f1(base)} stands ${f1(-lo)} m above the lowest ground on its outline (a foundation wall that high shows unless the model reaches lower) (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
       if (hi > 3) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: buried ${f1(hi)} m at the highest ground on its outline (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
       G.item(p);
     };
     for (const lm of w.zc.landmarks) {
       const b = zoneB.get(lm.buildingId);
-      if (b) gapOf(lm.slug, hand(lm) ? 'hand-built' : 'generated', hand(lm) ? 'models' : 'visual', w.zc.landmarkBase.get(lm) ?? 0, b.footprint, b.centroid[0], b.centroid[1]);
+      if (b) gapOf(lm.slug, hand(lm) ? 'hand-built' : 'generated', hand(lm) ? 'models' : 'visual', w.zc.landmarkBase.get(lm) ?? 0, b.footprint, b.centroid[0], b.centroid[1], lm.footing);
     }
     for (const s of w.sites) {
       if (s.absolute || !s.solids.length) { G.ok(); continue; } // built on absolute terrain heights: nothing to seat

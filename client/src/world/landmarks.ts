@@ -76,6 +76,10 @@ export interface LandmarkManifest {
   /** Outline (game x, z) under which the terrain continues the ground around the model instead of the building's flat
    *  pad, for a model whose walls reach below its lowest neighbour (world/groundFill.ts): no trench along its walls. */
   groundFill?: [number, number][];
+  /** The model's own walls run below its base all round its outline (a modelled plinth / lower storey): [x, z, y] samples
+   *  along the model's outline, y = how far down the model's wall reaches there (above the base, so negative). The scene
+   *  draws no grey foundation wall under such a model, and the world sweep (3a) checks the ground against these. */
+  footing?: [number, number, number][];
 }
 
 /** [x, z] in zone coordinates. */
@@ -276,6 +280,8 @@ export interface Landmark {
   alsoReplaces?: readonly string[];
   /** See LandmarkManifest.groundFill. */
   groundFill?: readonly [number, number][];
+  /** See LandmarkManifest.footing. */
+  footing?: readonly [number, number, number][];
 }
 
 /** See Landmark.structural (Powell and Kerckhoff have 2 ramps: their front steps; Drake Stadium 76; the Rose Bowl 13,278). */
@@ -367,6 +373,7 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     ownCollision: !!m.ownCollision && walls.length > 0,
     alsoReplaces: m.alsoReplaces,
     groundFill: m.groundFill,
+    footing: m.footing,
     groundAt(x, z, fromY) {
       const low = rampAt(x, z);
       if (fromY === undefined || !decks.length) return low;
