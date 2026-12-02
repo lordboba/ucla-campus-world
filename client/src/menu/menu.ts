@@ -49,6 +49,7 @@ const CONTROLS: ReadonlyArray<readonly [string, string]> = [
     ['8', 'Eight Clap'],
     ['T (hold)', 'Emotes'],
     ['V (hold)', 'Quick chat'],
+    ['Arrows, Enter, Esc', 'Emote or chat wheel: aim, choose, close'],
     ['X', 'Ping'],
   ] as const : []),
   ['P', 'Photo mode'],

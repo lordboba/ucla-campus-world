@@ -4,7 +4,8 @@ import { accelAt, createMountState, placeMount, stepMount, stickHeading, topSpee
 import { advanceGait, cadence, createGait, gaitWeights, legTiming, strideLength } from '../../src/mount/gait.ts';
 import { blockReason, MountMachine, type MountEnv } from '../../src/mount/machine.ts';
 import { BEAR, BEAR_MAX_SPEED, DISMOUNT_TIME, MOUNT_TIME } from '../../src/mount/tuning.ts';
-import { riderPose } from '../../src/mount/riderPose.ts';
+import { releaseRiderPose, riderPose } from '../../src/mount/riderPose.ts';
+import { applyPose, createTestAvatarGroup, findRig } from '../../src/social/rig.ts';
 import { createPose, poseIsFinite } from '../../src/social/pose.ts';
 import { MOUNT_MAX_SPEED } from '../../../shared/mount.ts';
 
@@ -240,5 +241,22 @@ describe('rider pose', () => {
     expect(slow.kneeL).toBeLessThan(-0.6);
     expect(fast.bodyRX).toBeLessThan(slow.bodyRX);
     expect(poseIsFinite(slow) && poseIsFinite(fast)).toBe(true);
+  });
+  it('an instant dismount (swing line, door, bus) hands the avatar back: no straddle left on the rig', () => {
+    const rig = findRig(createTestAvatarGroup())!;
+    const pose = riderPose(createPose(), { speed: 0.5, air: false, dash: false, skid: false, lean: 0.3, bob: 0.5, time: 2 });
+    const m = new MountMachine();
+    m.toggle({ outdoors: true, grounded: true, bus: false, posed: false, minigame: false, grapple: false });
+    m.update(MOUNT_TIME + 0.01, { outdoors: true, grounded: true, bus: false, posed: false, minigame: false, grapple: false });
+    applyPose(rig, pose, m.blend);
+    expect(Math.abs(rig.legL.root.rotation.z)).toBeGreaterThan(0.3);
+    // the swing button held while riding: the machine drops the ride at once
+    const ev = m.update(1 / 60, { outdoors: true, grounded: true, bus: false, posed: false, minigame: false, grapple: true });
+    expect(m.phase).toBe('off');
+    expect(ev).toContainEqual({ type: 'dismounted', reason: 'grapple', instant: true });
+    const armX = rig.armL.root.rotation.x;
+    releaseRiderPose(rig);
+    for (const v of [rig.legL.root.rotation.z, rig.legR.root.rotation.z, rig.body.rotation.z, rig.body.rotation.y, rig.body.position.z, rig.head.rotation.y, rig.head.rotation.z, rig.armL.root.rotation.y, rig.armR.root.rotation.y]) expect(v).toBe(0);
+    expect(rig.armL.root.rotation.x).toBe(armX);   // the animation-driven channels are left to the base animation
   });
 });

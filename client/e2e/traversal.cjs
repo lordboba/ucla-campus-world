@@ -165,6 +165,38 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     const feel2 = await T(p, () => window.__feel);
     check('fire / attach / release events', feel2['traversal:fire'] >= 1 && feel2['traversal:attach'] >= 1 && feel2['traversal:release'] >= 1, feel2);
 
+    // ---- swinging off the Bruin Bear (playtest: the bear vanished but the avatar kept the riding straddle):
+    // mount, hold Q, the ride ends, the avatar swings in its normal pose, the bear can be summoned again
+    if (await T(p, () => !!window.__game.mount)) {
+      const M = () => T(p, () => window.__game.mount.state());
+      const legs = () => T(p, () => {
+        const body = window.__game.game.player.avatar.group.children.find((c) => !c.isMesh && c.children.length >= 6);
+        return body.children.filter((c) => !c.isMesh && c.position.y <= 1.2 && c.children.some((k) => !k.isMesh)).map((l) => l.rotation.z);
+      });
+      await T(p, () => { window.__game.teleport(166, -150); window.__game.look(0, -0.1, 7); });
+      await sleep(1200);
+      await p.keyboard.press('KeyC');
+      check('bear: C mounts', await waitFor(async () => (await M()).phase === 'riding', 8000), await M());
+      await sleep(600);
+      const straddle = await legs();
+      await p.keyboard.down('KeyQ');
+      const dropped = await waitFor(async () => (await M()).phase === 'off', 4000);
+      await sleep(400);
+      const mid = await T(p, () => ({ tr: window.__game.traversal.state(), m: window.__game.game.state.m ?? null, anim: window.__game.getState().anim }));
+      const swingLegs = await legs();
+      await shot(p, 'solo-bear-swing');
+      await p.keyboard.up('KeyQ');
+      check('bear: Q while riding gets off and throws the line (not mounted, not networked as riding)', dropped && mid.m === null && mid.tr.active, [mid, await M()]);
+      check('bear: the avatar leaves the riding pose (no straddle on the line)', straddle.every((z) => Math.abs(z) > 0.3) && swingLegs.every((z) => Math.abs(z) < 0.05), [straddle, swingLegs, mid.anim]);
+      await waitFor(async () => (await tstate(p)).grounded, 20000);
+      await sleep(600);
+      check('bear: on the ground the pose is normal', (await legs()).every((z) => Math.abs(z) < 0.05), await legs());
+      await p.keyboard.press('KeyC');
+      check('bear: C summons it again and the bear is drawn', await waitFor(async () => (await M()).phase === 'riding', 8000) && (await T(p, () => window.__game.mount.rider())).visible, await M());
+      await p.keyboard.press('KeyC');
+      await waitFor(async () => (await M()).phase === 'off', 6000);
+    }
+
     // ---- a bot crossing with real frames + stepped time: combo, wind, camera feel, no stuck / NaN
     await T(p, () => { window.__game.teleport(165, -140); });
     const cross = await T(p, () => window.__game.traversal.swingTo([470, -120], { fast: true }));
@@ -313,6 +345,28 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     // A lets go: the line disappears for B
     await T(a, () => { const g = window.__game; g.traversal.autopilot(null); g.traversal.freeze(false); });
     check('after the release B draws no line', await waitFor(async () => (await T(b, () => window.__game.traversal.stats().remoteLines)) === 0 && !(await T(b, () => window.__game.game.remotes.states()[0].g)), 30000));
+    // A rides the bear, then swings off it: B stops drawing the bear and A's avatar loses the straddle
+    if (await T(a, () => !!window.__game.mount)) {
+      await T(a, () => { const g = window.__game; g.teleport(166, -150); g.look(0, -0.1, 7); });
+      await T(b, () => { const g = window.__game; g.teleport(158, -140); });
+      await sleep(1200);
+      await a.bringToFront();
+      await a.keyboard.press('KeyC');
+      await waitFor(async () => (await T(a, () => window.__game.mount.state().phase)) === 'riding', 8000);
+      check('multi: B draws a bear under A', await waitFor(async () => (await T(b, () => window.__game.mount.stats().remoteBearsDrawn)) === 1, 30000));
+      await a.keyboard.down('KeyQ');
+      await waitFor(async () => (await T(a, () => window.__game.mount.state().phase)) === 'off', 4000);
+      const bView = async () => T(b, () => {
+        const g = window.__game, av = g.game.remotes.group.children[0];
+        const body = av && av.children.find((c) => !c.isMesh && c.children.length >= 6);
+        const legs = body ? body.children.filter((c) => !c.isMesh && c.position.y <= 1.2 && c.children.some((k) => !k.isMesh)).map((l) => l.rotation.z) : [];
+        return { bears: g.mount.stats().remoteBearsDrawn, legs, m: g.game.remotes.states()[0]?.m ?? null };
+      });
+      const gone = await waitFor(async () => { const v = await bView(); return v.bears === 0 && v.m === null && v.legs.length === 2 && v.legs.every((z) => Math.abs(z) < 0.05); }, 30000);
+      await a.keyboard.up('KeyQ');
+      check('multi: after A swings off the bear, B sees no bear and no straddle', gone, await bView());
+      await shot(b, 'multi-b-sees-a-swing-off-bear');
+    }
     await a.context().close(); await b.context().close();
   }
 

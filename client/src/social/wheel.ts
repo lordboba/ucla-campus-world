@@ -1,5 +1,6 @@
 // Radial menu ("wheel"): hold a key or long-press a touch button, steer towards a segment, release to pick.
-// Used for emotes and for quick-chat phrases. The selection maths is pure (wheelPick / wheelItemOffset).
+// Used for emotes and for quick-chat phrases. The selection maths is pure (wheelPick / wheelItemOffset / wheelNavigate).
+// Keyboard: while open, arrows move the highlight, Enter or Space picks, Escape closes (RadialWheel.handleKey).
 import { el, ensureSocialStyles } from './styles.ts';
 
 export interface WheelItem { id: string; label: string; glyph?: string; disabled?: boolean }
@@ -24,6 +25,42 @@ export function clampWheelCentre(cx: number, cy: number, outer: number, vw: numb
   return { x: Math.max(outer, Math.min(vw - outer, cx)), y: Math.max(outer, Math.min(vh - outer, cy)) };
 }
 
+export type WheelNavKey = 'ArrowLeft' | 'ArrowRight' | 'ArrowUp' | 'ArrowDown';
+const DIRS: Record<WheelNavKey, [number, number]> = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+
+/**
+ * Keyboard navigation of a wheel of n items laid out clockwise from the top (`disabled[i]` items are skipped).
+ * With nothing highlighted any arrow picks the item furthest that way (Up = the top item). Otherwise Left / Right
+ * step one slot round the ring (anticlockwise / clockwise) and Up / Down jump to the nearest slot above / below the
+ * current one, keeping to its column where the ring allows (top <-> bottom), staying put at the edge. Returns the new index (-1 only when every item is disabled).
+ */
+export function wheelNavigate(current: number, key: WheelNavKey, n: number, disabled: (i: number) => boolean = () => false): number {
+  const ok = (i: number): boolean => i >= 0 && i < n && !disabled(i);
+  if (n <= 0 || !Array.from({ length: n }, (_, i) => i).some(ok)) return -1;
+  const [dx, dy] = DIRS[key];
+  const pos = (i: number): { x: number; y: number } => wheelItemOffset(i, n, 1);
+  if (!ok(current)) {
+    let best = -1, bestDot = -Infinity;
+    for (let i = 0; i < n; i++) { if (!ok(i)) continue; const o = pos(i), d = o.x * dx + o.y * dy; if (d > bestDot + 1e-9) { best = i; bestDot = d; } }
+    return best;
+  }
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    const step = key === 'ArrowRight' ? 1 : -1;
+    for (let k = 1; k < n; k++) { const i = (((current + step * k) % n) + n) % n; if (ok(i)) return i; }
+    return current;
+  }
+  const c = pos(current);
+  let best = current, bestScore = Infinity;
+  for (let i = 0; i < n; i++) {
+    if (i === current || !ok(i)) continue;
+    const o = pos(i), vx = o.x - c.x, vy = o.y - c.y, along = vx * dx + vy * dy;
+    if (along < 1e-6) continue;                                   // not in that direction
+    const score = 0.5 * along + 3 * Math.abs(vx * dy - vy * dx);  // the same column first: top <-> bottom, mirror slots
+    if (score < bestScore - 1e-9) { best = i; bestScore = score; }
+  }
+  return best;
+}
+
 export interface WheelOptions {
   items: WheelItem[];
   title?: string;
@@ -41,6 +78,9 @@ export class RadialWheel {
   private cx = 0; private cy = 0; private ax = 0; private ay = 0;
   private selected = -1;
   private opened = false; private sticky = false;
+  /** performance.now() when Escape closed the wheel (the Esc menu must not open on the same key press). */
+  private escapedAt = -Infinity;
+  private onKey = (e: KeyboardEvent): void => { if (this.opened && this.handleKey(e)) { e.preventDefault(); e.stopImmediatePropagation(); } };
 
   constructor(parent: HTMLElement, private opts: WheelOptions) {
     ensureSocialStyles();
@@ -61,6 +101,8 @@ export class RadialWheel {
     });
     this.setItems(opts.items);
     parent.appendChild(this.root);
+    // capture phase: while the wheel is open its keys never reach the game (player input listens in the bubble phase)
+    window.addEventListener('keydown', this.onKey, true);
   }
 
   get isOpen(): boolean { return this.opened; }
@@ -116,12 +158,32 @@ export class RadialWheel {
     this.highlight(wheelPick(this.ax, this.ay, this.items.length));
   }
 
-  private highlight(i: number): void {
+  /** Escape closed this wheel within the last `ms` (lets the Esc menu ignore that press). */
+  escapedWithin(ms = 400): boolean { return performance.now() - this.escapedAt < ms; }
+
+  /**
+   * Keyboard while open: arrows move the highlight (wheelNavigate), Enter or Space picks it, Escape closes.
+   * Returns true when the key was used (the caller swallows it). Other keys (the hold key, WASD) pass through.
+   */
+  handleKey(e: Pick<KeyboardEvent, 'key' | 'code' | 'repeat'>): boolean {
+    if (!this.opened) return false;
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+      const i = wheelNavigate(this.selected, e.key, this.items.length, (k) => !!this.items[k]?.disabled);
+      this.highlight(i, true);
+      if (i >= 0) { const o = wheelItemOffset(i, this.items.length, this.radius); this.ax = o.x; this.ay = o.y; }   // the mouse carries on from here
+      return true;
+    }
+    if (e.key === 'Enter' || e.code === 'Space') { if (!e.repeat) this.close(true); return true; }
+    if (e.key === 'Escape') { this.escapedAt = performance.now(); this.close(false); return true; }
+    return false;
+  }
+
+  private highlight(i: number, byKey = false): void {
     if (i >= 0 && this.items[i]?.disabled) i = -1;
     this.selected = i;
     for (let k = 0; k < this.buttons.length; k++) this.buttons[k].classList.toggle('so-on', k === i);
     this.hubLabel.textContent = i >= 0 ? this.items[i].label : this.opts.title ?? '';
-    this.hubSub.textContent = i >= 0 ? (this.sticky ? '' : 'release to choose') : this.sticky ? 'tap one' : 'move to choose';
+    this.hubSub.textContent = i >= 0 ? (byKey ? 'Enter to choose' : this.sticky ? '' : 'release to choose') : this.sticky ? 'tap one' : 'move to choose';
   }
 
   /** Close; with commit = true the highlighted item (if any) is picked. Returns the picked id. */
@@ -135,7 +197,7 @@ export class RadialWheel {
     return id;
   }
 
-  dispose(): void { document.removeEventListener('pointerdown', this.onOutside, true); this.root.remove(); this.buttons.length = 0; }
+  dispose(): void { document.removeEventListener('pointerdown', this.onOutside, true); window.removeEventListener('keydown', this.onKey, true); this.root.remove(); this.buttons.length = 0; }
 }
 
 /**

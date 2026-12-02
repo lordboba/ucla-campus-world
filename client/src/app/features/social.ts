@@ -305,6 +305,11 @@ export function register(ctx: AppContext): void {
   const wheelBlocked = (): boolean => !SOCIAL_PRESETS_ENABLED || !s.started || !!editor?.isOpen || !(game.input.enabled || photo?.active);
   bindWheelHoldKey(emoteWheel, { code: 'KeyT', isBlocked: () => wheelBlocked() || chatWheel.isOpen });
   bindWheelHoldKey(chatWheel, { code: 'KeyV', isBlocked: () => wheelBlocked() || emoteWheel.isOpen });
+  // keyboard (wheel.ts handleKey): arrows aim, Enter or Space picks, Esc closes the wheel and must not open the Esc menu
+  ctx.gameplay.menu.escapeGuards.push(() => {
+    if (emoteWheel.isOpen || chatWheel.isOpen) { emoteWheel.close(false); chatWheel.close(false); return true; }
+    return emoteWheel.escapedWithin() || chatWheel.escapedWithin();
+  });
 
   // ------------------------------------------------------------------ pings
   const groundHere = (x: number, z: number): number => {
