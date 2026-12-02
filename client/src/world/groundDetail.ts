@@ -8,6 +8,7 @@
 // The six surface textures (1024 px each) go into one texture array: RGB = albedo, A = height.
 
 import * as THREE from 'three';
+import { queuedDownload } from './downloads.ts';
 import { GROUND_ALBEDO_SCALE } from './sky.ts';
 import type { Terrain } from './terrain.ts';
 
@@ -62,7 +63,8 @@ export function groundDetail(terrain: Terrain): GroundDetail | null {
       if (!surfaces.lawn) return;
       const layer: [string, number][] = [['lawn', 0], ...Object.entries(PLANTING_INDEX)];
       const maxH = Math.max(...Object.keys(PLANTING_INDEX).map((n) => surfaces[n]?.carpetHeightM ?? 0));
-      const bitmap = async (url: string) => createImageBitmap(await (await fetch(url)).blob());
+      // drawn only round the camera: needed wherever the player is, in the download queue with the nearest ground
+      const bitmap = (url: string) => queuedDownload(url, 'here', (r) => r.blob()).then((b) => createImageBitmap(b));
       const images = await Promise.all(layer.map(([n]) => surfaces[n] ? Promise.all([bitmap(surfaces[n].albedo), bitmap(surfaces[n].height)]) : null));
       const cv = document.createElement('canvas'); cv.width = cv.height = PX;
       const ctx = cv.getContext('2d', { willReadFrequently: true })!;
