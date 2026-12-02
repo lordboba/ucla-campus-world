@@ -30,7 +30,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Building, ClassroomFile, DormFile, PassageFile, StairFile, Zone, ZoneId } from '../../shared/types.ts';
+import type { Building, ClassroomFile, CourtyardFile, DormFile, PassageFile, StairFile, Zone, ZoneId } from '../../shared/types.ts';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import { loadWorldAnchors } from '../../server/src/worldAnchors.ts';
 import { RELOCATION } from '../../server/src/relocation.ts';
@@ -38,6 +38,7 @@ import { layeredGround, type GroundProbe as Layer, type ZoneWorld } from '../src
 import { buildBusPath } from '../src/bus/path.ts';
 import { chooseLanding, freeSpotTest } from '../src/bus/landing.ts';
 import { insideSoftBounds, reachableStops } from '../src/bus/network.ts';
+import { checkCourtDoor, courtDoorsOf, sealedCourtDoors } from '../src/courtyards/doorAccess.ts';
 import { Campus, isEnterable } from '../src/data/campus.ts';
 import { generateDormBuilding, footprintHintFromRing, listEnterableRooms, reachableRooms, roomKey, validateLayout } from '../src/dorms/index.ts';
 import { exitSpot } from '../src/interior/doorKeys.ts';
@@ -69,6 +70,7 @@ import { courtSolids, type CourtPad } from '../src/world/courts.ts';
 import { AISLE_W, FRONT_D, ROW_D, STRAUS_BUILDING_ID, createStrausStadium, strausSite, strausSurface, type StrausLayout } from '../src/landmarks/straus.ts';
 import type { Terrain } from '../src/world/terrain.ts';
 import { buildZoneCollider, landmarkSurfaceAt, type ZoneCollider } from '../src/world/zoneCollider.ts';
+import { drain } from '../src/world/walkFlood.ts';
 import { loadZoneTerrain } from '../src/world/zoneTerrain.ts';
 import { installImportanceFromWorld, readWorldFiles, WORLD_DIR } from './importance-node.ts';
 import { terrainReach, type TerrainReachReport } from './terrain-reach.ts';
@@ -276,7 +278,7 @@ const worldFiles = readWorldFiles();
 installImportanceFromWorld(WORLD_DIR, worldFiles);
 const server = loadWorldAnchors([WORLD_DIR]);
 interface LivePoint { set: string; id: string; x: number; z: number; r?: number; top?: number; floor?: number; street?: number; inSolid?: boolean; standable?: boolean; y?: number }
-interface LiveZone { polys: number; points: LivePoint[]; picker?: { origin: string; listed: string[]; zones: string[] }; important?: { id: string; doors: number; prompts: number }[]; spawn?: { x: number; y: number; z: number; ground: number } }
+interface LiveZone { polys: number; points: LivePoint[]; picker?: { origin: string; listed: string[]; zones: string[] }; important?: { id: string; doors: number; prompts: number; sealed?: number }[]; /** court doors the game sealed ("<Building.id>:<index>") */ sealedDoors?: string[]; spawn?: { x: number; y: number; z: number; ground: number } }
 const live: Partial<Record<ZoneId, LiveZone>> | null = existsSync(LIVE_FILE) ? (JSON.parse(readFileSync(LIVE_FILE, 'utf8')) as { zones: Partial<Record<ZoneId, LiveZone>> }).zones : null;
 
 const worlds = new Map<ZoneId, World>(), reaches = new Map<ZoneId, TerrainReachReport>();
@@ -294,6 +296,14 @@ for (const id of ZONES) {
   const zoneB = new Map(w.zone.buildings.map((b) => [b.id, b]));
   const loadedBuildings = zoneB;
   const name = (b: Building): string => `${b.id} (${b.name ?? b.kind})`;
+  // court doors into a court with no other way out are sealed in the game (app/features/courtyards.ts): no prompt,
+  // never used to leave. The same check on this world; sealed doors are not reported as dead doors below.
+  const courts = (JSON.parse(readFileSync(resolve(PUBLIC, 'world/courtyards.json'), 'utf8')) as CourtyardFile).courtyards.filter((c) => c.zone === id);
+  const courtDoors = courtDoorsOf(courts, w.zone.buildings);
+  const walkWorld = { ground: (x: number, z: number) => w.groundAt(x, z, 'street'), blocked: (x: number, z: number, y: number) => w.inSolid(x, z, y) };
+  for (const d of courtDoors) d.access = drain(checkCourtDoor(walkWorld, d, w.zone.buildings, w.probe, (x, z) => w.groundAt(x, z, 'top'), w.grid));
+  const sealed = sealedCourtDoors(courtDoors);
+  if (courtDoors.length) w.notes.push(`court doors: ${courtDoors.length}, sealed (no way out of the court): ${sealed.size}${sealed.size ? ` — ${courtDoors.filter((d) => sealed.has(`${d.building.id}:${d.index}`)).map((d) => `${d.building.name ?? d.building.id} door ${d.index}`).join(', ')}` : ''}`);
 
   // ================================================================ 6. spawn
   {
@@ -329,8 +339,14 @@ for (const id of ZONES) {
       // (a) on foot
       if (unreachable.has(b.id)) A.item([add('1a', id, 'hard', 'visual', b.id, `${name(b)}: none of its ${b.entrances.length} door(s) can be walked to from the spawn; doors at ${b.entrances.map((e) => at(e[0], e[1])).join(' ')}`, [b.entrances[0][0], b.entrances[0][1]])]);
       else {
-        const dead = (doorsOf.get(b.id) ?? []).filter((d) => !d.reachable);
-        A.item(dead.map((d) => add('1a', id, 'soft', 'visual', `${b.id}:${d.entranceIndex}`, `${name(b)} door ${d.entranceIndex} ${at(d.x, d.z)} cannot be walked to (the building has another reachable door)`, [d.x, d.z])));
+        const doors = doorsOf.get(b.id) ?? [], isSealed = (d: { entranceIndex: number }): boolean => sealed.has(`${b.id}:${d.entranceIndex}`);
+        const dead = doors.filter((d) => !d.reachable && !isSealed(d));
+        // a sealed door the whole-zone flood DOES reach: the game's local check and this flood disagree
+        const wrong = doors.filter((d) => d.reachable && isSealed(d));
+        A.item([
+          ...dead.map((d) => add('1a', id, 'soft', 'visual', `${b.id}:${d.entranceIndex}`, `${name(b)} door ${d.entranceIndex} ${at(d.x, d.z)} cannot be walked to (the building has another reachable door)`, [d.x, d.z])),
+          ...wrong.map((d) => add('1a', id, 'soft', 'integration', `${b.id}:${d.entranceIndex}`, `${name(b)} court door ${d.entranceIndex} ${at(d.x, d.z)} is sealed (courtyards/doorAccess.ts), but the flood from the spawn reaches it`, [d.x, d.z])),
+        ]);
       }
       // (b) the server's anchors
       const sb = server.building(id, b.id), pb: Array<'hard' | 'known' | 'soft'> = [];
@@ -348,6 +364,7 @@ for (const id of ZONES) {
       // (c) exits
       b.entrances.forEach((_, i) => {
         const pc: Array<'hard' | 'known' | 'soft'> = [];
+        if (sealed.has(`${b.id}:${i}`)) { C.item(pc); return; } // no prompt, never left by
         const f = entranceFrame(b, b.entrances[i]);
         // interior/index.ts exitBuilding: the approach spot (world/doorSill.ts leaveSpot), else exitSpot on the highest surface
         const spot = exitSpot(b, i, w.grid, (x, z) => w.groundAt(x, z, 'top'));
@@ -368,13 +385,17 @@ for (const id of ZONES) {
         D.item(errs.map((e) => add('1d', id, 'hard', 'gameplay', b.id, `${name(b)}: ${e}`)));
       } catch (err) { D.item([add('1d', id, 'hard', 'gameplay', b.id, `${name(b)}: the interior generator threw ${(err as Error).message}`)]); }
     }
+    // live: the game sealed the same court doors as this world
+    const liveSealed = live?.[id]?.sealedDoors;
+    if (liveSealed) for (const k of new Set([...liveSealed, ...sealed])) if (liveSealed.includes(k) !== sealed.has(k)) add('1a', id, 'soft', 'integration', `sealed:${k}`, `court door ${k}: ${sealed.has(k) ? 'sealed here, open' : 'open here, sealed'} in the running game (a solid or surface this script does not build)`);
     // live: the game offers an "Enter" prompt for every door
     // (app/features/softBounds.ts drops the prompts of doors beyond the zone's soft boundary; the Rose Bowl is walked into, not entered)
     for (const lb of live?.[id]?.important ?? []) {
       const b = zoneB.get(lb.id) ?? loadedBuildings.get(lb.id);
       if (w.stadium && lb.id === w.stadium.lm.buildingId) { if (lb.prompts) add('1a', id, 'soft', 'gameplay', `live:${lb.id}`, `running game: the stadium ${lb.id} has an "Enter" prompt although it is walked into`); continue; }
-      const want = b ? b.entrances.filter((e) => insideSoftBounds(w.zone, e)).length : lb.doors;
-      if (lb.prompts !== want) add('1a', id, 'hard', 'integration', `live:${lb.id}`, `running game: ${lb.id} (${b?.name ?? '?'}) has ${want} door(s) inside the soft bounds but ${lb.prompts} "Enter" prompt(s)`, b ? [b.centroid[0], b.centroid[1]] : undefined);
+      // (sealed court doors have no prompt on purpose: app/features/courtyards.ts)
+      const want = b ? b.entrances.filter((e, i) => insideSoftBounds(w.zone, e) && !sealed.has(`${b.id}:${i}`)).length : lb.doors;
+      if (lb.prompts !== want) add('1a', id, 'hard', 'integration', `live:${lb.id}`, `running game: ${lb.id} (${b?.name ?? '?'}) has ${want} unsealed door(s) inside the soft bounds but ${lb.prompts} "Enter" prompt(s)`, b ? [b.centroid[0], b.centroid[1]] : undefined);
     }
     A.done(); B.done(); C.done(); D.done();
   }
@@ -439,11 +460,13 @@ for (const id of ZONES) {
       // ends: the ground just beyond each end meets the flight (no wall, no drop of more than half a metre)
       const gA = w.groundAt(line[0][0], line[0][1], fl.y0 + 0.6), gB = w.groundAt(line[line.length - 1][0], line[line.length - 1][1], fl.y1 + 0.6);
       // lanes: the centre line, then a quarter of the width to either side (a centre handrail stands ON the centre line)
-      let up: ReturnType<typeof walk> = null, down: ReturnType<typeof walk> = null;
+      // each direction is walkable when ANY lane is; a blocked direction reports its centre-lane stop
+      let up: ReturnType<typeof walk> | undefined, down: ReturnType<typeof walk> | undefined;
       for (const lane of [0, fl.width / 4, -fl.width / 4]) {
         const seq = pts.map(([x, z], i): [number, number] => { const q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [x - ((q[1] - o[1]) / l) * lane, z + ((q[0] - o[0]) / l) * lane]; });
-        up = walk(seq, w.groundAt(seq[0][0], seq[0][1], fl.y0 + 0.6)); down = walk([...seq].reverse(), w.groundAt(seq[seq.length - 1][0], seq[seq.length - 1][1], fl.y1 + 0.6));
-        if (!up && !down) break;
+        if (up !== null) { const u = walk(seq, w.groundAt(seq[0][0], seq[0][1], fl.y0 + 0.6)); up = u === null ? null : up ?? u; }
+        if (down !== null) { const d = walk([...seq].reverse(), w.groundAt(seq[seq.length - 1][0], seq[seq.length - 1][1], fl.y1 + 0.6)); down = d === null ? null : down ?? d; }
+        if (up === null && down === null) break;
       }
       const mid: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const tag = `flight ${fl.id} ${at(a[0], a[1])} y ${f1(fl.y0)} -> ${at(b[0], b[1])} y ${f1(fl.y1)}`;

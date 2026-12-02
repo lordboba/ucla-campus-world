@@ -551,6 +551,13 @@ export class InteriorSystem {
       if (exit.index !== used.index) idx = exit.entranceIndex;
     }
     const back = this.returnScene && host.scenes.has(this.returnScene) ? this.returnScene : null;
+    // a sealed door (a court with no way out, ExteriorScene.sealedDoors) is never used to leave: the door that was
+    // used to come in, else the first open one
+    const sealed = (back ? (host.scenes.get(back) as { sealedDoors?: ReadonlySet<string> } | undefined)?.sealedDoors : undefined);
+    if (sealed?.has(`${b.id}:${idx}`)) {
+      const open = sealed.has(`${b.id}:${this.entranceIndex}`) ? b.entrances.findIndex((_, i) => !sealed.has(`${b.id}:${i}`)) : this.entranceIndex;
+      if (open >= 0) idx = open;
+    }
     const returnPos = this.returnPos;
     this.busy = true;
     try {
