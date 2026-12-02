@@ -12,7 +12,8 @@
 //             the outdoor stairs; Rose Bowl: rosebowl/glb.ts seatStadiumModel; Jackie Robinson: the USGS heightfield);
 //   collider  world/zoneCollider.ts buildZoneCollider (what ExteriorScene builds: footprint prisms, landmark solids /
 //             walls / blocks / roof collision, structuralAccess) + the features' solids that are pure data: the
-//             free-standing sites (landmarks/glbSites.ts), the stair rails (stairs/surface.ts), the Jackie Robinson
+//             free-standing sites (landmarks/glbSites.ts), the stair rails (stairs/surface.ts), the tennis court fences
+//             and nets (world/courts.ts courtSolids), the Jackie Robinson
 //             ballpark (landmarks/jackieRobinson.ts), all carved by the passages (passages/carve.ts);
 //   ground    app/context.ts layeredGround over: the exterior stair flights (world/stairs.ts Stairs.groundAt = cutAt),
 //             the landmark ramps / decks (zoneCollider.ts landmarkSurfaceAt), the Rose Bowl field, the sites' ramps,
@@ -24,12 +25,12 @@
 //
 // HARD (exit 1): a player can get stuck / cannot enter an important building / a stop is unusable / server and
 // client disagree about an anchor. SOFT: listed, never failing (floating or buried models, overlaps, far door sills).
-// KNOWN below: hard findings that are understood data conditions and owned by somebody else — printed, counted, and
-// failing only with --strict.
+// KNOWN below: findings that are understood (data conditions owned by somebody else, models measured and accepted) —
+// printed and counted as known with their reason; a known finding that would be hard fails only with --strict.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import type { Building, ClassroomFile, DormFile, PassageFile, StairFile, Zone, ZoneId } from '../../shared/types.ts';
+import type { Building, ClassroomFile, CourtyardFile, DormFile, PassageFile, StairFile, Zone, ZoneId } from '../../shared/types.ts';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import { loadWorldAnchors } from '../../server/src/worldAnchors.ts';
 import { RELOCATION } from '../../server/src/relocation.ts';
@@ -37,6 +38,7 @@ import { layeredGround, type GroundProbe as Layer, type ZoneWorld } from '../src
 import { buildBusPath } from '../src/bus/path.ts';
 import { chooseLanding, freeSpotTest } from '../src/bus/landing.ts';
 import { insideSoftBounds, reachableStops } from '../src/bus/network.ts';
+import { checkCourtDoor, courtDoorsOf, sealedCourtDoors } from '../src/courtyards/doorAccess.ts';
 import { Campus, isEnterable } from '../src/data/campus.ts';
 import { generateDormBuilding, footprintHintFromRing, listEnterableRooms, reachableRooms, roomKey, validateLayout } from '../src/dorms/index.ts';
 import { exitSpot } from '../src/interior/doorKeys.ts';
@@ -64,8 +66,11 @@ import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from '../src/world/entranceRules.ts
 import { LANDMARKS, OUTLINES_DRAWN_BY, landmarkById, loadZoneLandmarks, type Landmark } from '../src/world/landmarks.ts';
 import { loadZone } from '../src/world/loader.ts';
 import { Stairs } from '../src/world/stairs.ts';
+import { courtSolids, type CourtPad } from '../src/world/courts.ts';
+import { AISLE_W, FRONT_D, ROW_D, STRAUS_BUILDING_ID, createStrausStadium, strausSite, strausSurface, type StrausLayout } from '../src/landmarks/straus.ts';
 import type { Terrain } from '../src/world/terrain.ts';
 import { buildZoneCollider, landmarkSurfaceAt, type ZoneCollider } from '../src/world/zoneCollider.ts';
+import { drain } from '../src/world/walkFlood.ts';
 import { loadZoneTerrain } from '../src/world/zoneTerrain.ts';
 import { installImportanceFromWorld, readWorldFiles, WORLD_DIR } from './importance-node.ts';
 import { terrainReach, type TerrainReachReport } from './terrain-reach.ts';
@@ -95,7 +100,8 @@ const readWorld = <T>(name: string): T => JSON.parse(readFileSync(resolve(WORLD_
 
 // ------------------------------------------------------------------ findings
 type Owner = 'integration' | 'gameplay' | 'models' | 'visual' | 'data';
-interface Finding { section: string; zone: string; level: 'hard' | 'known' | 'soft'; owner: Owner; id: string; msg: string; at?: [number, number] }
+/** `was`: the level before a KNOWN entry made it 'known' (--strict fails only on known findings that were hard). */
+interface Finding { section: string; zone: string; level: 'hard' | 'known' | 'soft'; was: 'hard' | 'soft'; owner: Owner; id: string; msg: string; at?: [number, number] }
 const findings: Finding[] = [];
 interface Row { section: string; zone: string; what: string; total: number; pass: number; hard: number; known: number; soft: number; cover: string }
 const rows: Row[] = [];
@@ -108,11 +114,24 @@ const KNOWN: Record<string, [Owner, string]> = {};
 function known(key: string, owner: Owner, why: string): void { KNOWN[key] = [owner, why]; }
 // (the same pockets tests/world/terrain-entrances.test.ts lists as KNOWN_ENCLOSED: also unreachable on flat ground)
 for (const id of ['way/179088301', 'way/422876618', 'way/425246945', 'way/425246947', 'way/425246948']) known(`1a:ucla:${id}`, 'data', 'doorstep in a pocket enclosed by abutting OSM footprints (also unreachable on flat ground)');
+// 3a compares the model's base (its y = 0) with the ground along its outline; it cannot see the model's own geometry
+// below its base (the GLBs are Draco-compressed) nor the grey foundation walls exteriorScene.ts draws under every
+// landmark from the ground up to its base. Measured in the running game (the lowest model geometry within 2 m of each
+// outline sample, on the lowest quarter of the outline), 2026-12-02:
+// - models built for their hillside: their own lower storeys reach the low ground; not floating, not to be reseated
+for (const [slug, depth] of [['california_nanosystems_institute', 12.0], ['jules_stein_eye_institute', 9.2], ['geffen_hall_2', 4.3], ['anderson_cornell_hall', 4.6], ['center_for_health_sciences', 8.7], ['factor_health_sciences_building', 1.9]] as const)
+  known(`3a:ucla:${slug}`, 'models', `the model reaches ${depth} m below its base and stands on the low ground (no foundation wall shows): built for the hillside`);
+// - models on a hillside, buried on the high side by design (the ground there is a terrace / their upper entrance): not reseats
+for (const slug of ['boelter_hall', 'drake_stadium', 'geffen_hall', 'geffen_hall_1', 'brain_research_institute', 'parking_dd', 'anderson_entrepreneurs_hall', 'anderson_korn_convocation_hall'])
+  known(`3a:ucla:${slug}`, 'models', 'hillside model: its base is its upper entrance level, buried on the uphill side by design (not a reseat)');
+// - Royce Hall: the model starts at its quad floor; on the north (Royce Drive) side a 2-4 m foundation wall shows under it.
+//   Lowering it would bury the quad porch ~2.7 m; a modelled lower storey (Blender, the model's owner) is the fix.
+known('3a:ucla:royce_hall', 'models', '2-4 m grey foundation wall under the north facade (the model has no lower storey there); lowering the model would bury the quad entrance');
 
 function add(section: string, zone: string, level: 'hard' | 'soft', owner: Owner, id: string, msg: string, at?: [number, number]): 'hard' | 'known' | 'soft' {
   const k = KNOWN[`${section}:${zone}:${id}`];
-  const lv = level === 'hard' && k ? 'known' : level;
-  findings.push({ section, zone, level: lv, owner: k?.[0] ?? owner, id, msg: k ? `${msg} [known: ${k[1]}]` : msg, at });
+  const lv = k ? 'known' : level; // listed in KNOWN: counted and shown as known, soft or hard
+  findings.push({ section, zone, level: lv, was: level, owner: k?.[0] ?? owner, id, msg: k ? `${msg} [known: ${k[1]}]` : msg, at });
   return lv;
 }
 class Tally {
@@ -142,6 +161,8 @@ interface World {
   /** Jackie Robinson Stadium only. */
   ballpark?: { home: [number, number]; baseY: number; layout: { fieldRing: [number, number][]; siteRing: [number, number][] }; solids: number; surfaceAt(x: number, z: number): number | undefined };
   stadium?: { groundY: number; fieldY: number; centre: [number, number]; lm: Landmark };
+  /** Straus Stadium (zone 'ucla'): its stands' layout and the stadium court pad. */
+  straus?: { layout: StrausLayout; pad: CourtPad };
 }
 
 const siteManifests = import.meta.glob<SiteManifestLike & { slug: string; name: string }>('../src/world/landmarks/*.json', { eager: true, import: 'default' });
@@ -200,6 +221,23 @@ async function buildWorld(id: ZoneId): Promise<World> {
     notes.push(`ballpark: ${model.solids.length} solids, field at y ${baseY.toFixed(2)}, replaces ${model.replaces.length} outline(s)`);
   }
 
+  // app/features/landmarks.ts, zone 'ucla': Straus Stadium's stands round the stadium court (a procedural model that
+  // supersedes the generated one: its solids and surface are plain data, like the ballpark's)
+  let straus: World['straus'];
+  const sb = zone.buildings.find((b) => b.id === STRAUS_BUILDING_ID), ssite = sb ? strausSite(sb.footprint, terrain.courts) : null;
+  if (sb && ssite) {
+    const level = ssite.pad.level;
+    const entries = [...(terrain.stairs?.stairs ?? []).flatMap((st) => st.flights.filter((f) => !f.skip).map((f) => f.line)), ...zone.paths.map((p) => p.points)];
+    const model = createStrausStadium({ quality: 'laptop', ring: sb.footprint, inner: ssite.inner, ground: (x, z) => terrainAt(x, z) - level, buildingId: sb.id, entries });
+    const ref = zone.buildings.indexOf(sb);
+    for (const p of grid.polys) if (p.ref === ref) { p.bottom = -1e9; p.top = -1e9; }
+    for (const s of model.solids) solid({ ring: s.ring as [number, number][], bottom: level + s.bottom, top: level + s.top });
+    surfaces.push((x, z) => { const y = model.surfaceAt?.(x, z); return y === undefined ? undefined : y + level; });
+    straus = { layout: model.layout, pad: ssite.pad };
+    model.dispose();
+    notes.push(`Straus Stadium: ${model.layout.rows} rows, ${model.layout.rails.length} back rail runs, ${model.layout.portals.length} portals, ${model.layout.bridges.length} bridges, court at y ${f1(level)}`);
+  }
+
   // app/features/siteLandmarks.ts: free-standing GLB sites (bear, fountains, Janss Steps, sculpture garden)
   const sites: Site[] = [], wins: { surface: (x: number, z: number) => number | undefined; within: number }[] = [];
   for (const key of Object.keys(siteManifests).sort()) {
@@ -224,6 +262,9 @@ async function buildWorld(id: ZoneId): Promise<World> {
   for (const spec of [...decisions.flatMap((d) => (d.spec ? [d.spec] : [])), ...rails.map((r) => r.spec)]) for (const s of railSolids(spec)) solid({ ring: s.ring as [number, number][], bottom: s.bottom, top: s.top });
   surfaces.push((x, z, fromY) => stairIndex.surfaceAt(x, z, fromY));
 
+  // app/features/tennisCourts.ts: the fences (minus their gates) and nets on the levelled court pads
+  for (const pad of terrain.courts) for (const s of courtSolids(pad)) solid(s);
+
   // app/features/passages.ts: raised floors, and every solid carved by the openings
   const passages = readWorld<PassageFile>('passages.json').passages.filter((p) => p.zone === id);
   const floors = raisedFloors(passages);
@@ -240,7 +281,7 @@ async function buildWorld(id: ZoneId): Promise<World> {
   const tmp = { x: 0, z: 0 };
   const extFlights = (terrain.stairs?.stairs ?? []).flatMap((st) => st.flights.filter((f) => !f.skip && f.line.length >= 2 && f.steps >= 1).map((f) => ({ stair: st.id, line: f.line as [number, number][], bottomY: f.bottomY, topY: f.topY, width: f.width })));
   return {
-    id, zone, terrain, grid, zc, groundAt, extFlights, stairIndex, sites, notes, ballpark, stadium,
+    id, zone, terrain, grid, zc, groundAt, extFlights, stairIndex, sites, notes, ballpark, stadium, straus,
     probe: (x, z, fromY) => groundAt(x, z, fromY ?? 'floor'),
     inSolid: (x, z, y, r = PLAYER_RADIUS) => { tmp.x = x; tmp.z = z; return grid.resolveCircle(tmp, r, y); },
   };
@@ -251,7 +292,7 @@ const worldFiles = readWorldFiles();
 installImportanceFromWorld(WORLD_DIR, worldFiles);
 const server = loadWorldAnchors([WORLD_DIR]);
 interface LivePoint { set: string; id: string; x: number; z: number; r?: number; top?: number; floor?: number; street?: number; inSolid?: boolean; standable?: boolean; y?: number }
-interface LiveZone { polys: number; points: LivePoint[]; picker?: { origin: string; listed: string[]; zones: string[] }; important?: { id: string; doors: number; prompts: number }[]; spawn?: { x: number; y: number; z: number; ground: number } }
+interface LiveZone { polys: number; points: LivePoint[]; picker?: { origin: string; listed: string[]; zones: string[] }; important?: { id: string; doors: number; prompts: number; sealed?: number }[]; /** court doors the game sealed ("<Building.id>:<index>") */ sealedDoors?: string[]; spawn?: { x: number; y: number; z: number; ground: number } }
 const live: Partial<Record<ZoneId, LiveZone>> | null = existsSync(LIVE_FILE) ? (JSON.parse(readFileSync(LIVE_FILE, 'utf8')) as { zones: Partial<Record<ZoneId, LiveZone>> }).zones : null;
 
 const worlds = new Map<ZoneId, World>(), reaches = new Map<ZoneId, TerrainReachReport>();
@@ -269,6 +310,14 @@ for (const id of ZONES) {
   const zoneB = new Map(w.zone.buildings.map((b) => [b.id, b]));
   const loadedBuildings = zoneB;
   const name = (b: Building): string => `${b.id} (${b.name ?? b.kind})`;
+  // court doors into a court with no other way out are sealed in the game (app/features/courtyards.ts): no prompt,
+  // never used to leave. The same check on this world; sealed doors are not reported as dead doors below.
+  const courts = (JSON.parse(readFileSync(resolve(PUBLIC, 'world/courtyards.json'), 'utf8')) as CourtyardFile).courtyards.filter((c) => c.zone === id);
+  const courtDoors = courtDoorsOf(courts, w.zone.buildings);
+  const walkWorld = { ground: (x: number, z: number) => w.groundAt(x, z, 'street'), blocked: (x: number, z: number, y: number) => w.inSolid(x, z, y) };
+  for (const d of courtDoors) d.access = drain(checkCourtDoor(walkWorld, d, w.zone.buildings, w.probe, (x, z) => w.groundAt(x, z, 'top'), w.grid));
+  const sealed = sealedCourtDoors(courtDoors);
+  if (courtDoors.length) w.notes.push(`court doors: ${courtDoors.length}, sealed (no way out of the court): ${sealed.size}${sealed.size ? ` — ${courtDoors.filter((d) => sealed.has(`${d.building.id}:${d.index}`)).map((d) => `${d.building.name ?? d.building.id} door ${d.index}`).join(', ')}` : ''}`);
 
   // ================================================================ 6. spawn
   {
@@ -304,8 +353,14 @@ for (const id of ZONES) {
       // (a) on foot
       if (unreachable.has(b.id)) A.item([add('1a', id, 'hard', 'visual', b.id, `${name(b)}: none of its ${b.entrances.length} door(s) can be walked to from the spawn; doors at ${b.entrances.map((e) => at(e[0], e[1])).join(' ')}`, [b.entrances[0][0], b.entrances[0][1]])]);
       else {
-        const dead = (doorsOf.get(b.id) ?? []).filter((d) => !d.reachable);
-        A.item(dead.map((d) => add('1a', id, 'soft', 'visual', `${b.id}:${d.entranceIndex}`, `${name(b)} door ${d.entranceIndex} ${at(d.x, d.z)} cannot be walked to (the building has another reachable door)`, [d.x, d.z])));
+        const doors = doorsOf.get(b.id) ?? [], isSealed = (d: { entranceIndex: number }): boolean => sealed.has(`${b.id}:${d.entranceIndex}`);
+        const dead = doors.filter((d) => !d.reachable && !isSealed(d));
+        // a sealed door the whole-zone flood DOES reach: the game's local check and this flood disagree
+        const wrong = doors.filter((d) => d.reachable && isSealed(d));
+        A.item([
+          ...dead.map((d) => add('1a', id, 'soft', 'visual', `${b.id}:${d.entranceIndex}`, `${name(b)} door ${d.entranceIndex} ${at(d.x, d.z)} cannot be walked to (the building has another reachable door)`, [d.x, d.z])),
+          ...wrong.map((d) => add('1a', id, 'soft', 'integration', `${b.id}:${d.entranceIndex}`, `${name(b)} court door ${d.entranceIndex} ${at(d.x, d.z)} is sealed (courtyards/doorAccess.ts), but the flood from the spawn reaches it`, [d.x, d.z])),
+        ]);
       }
       // (b) the server's anchors
       const sb = server.building(id, b.id), pb: Array<'hard' | 'known' | 'soft'> = [];
@@ -323,6 +378,7 @@ for (const id of ZONES) {
       // (c) exits
       b.entrances.forEach((_, i) => {
         const pc: Array<'hard' | 'known' | 'soft'> = [];
+        if (sealed.has(`${b.id}:${i}`)) { C.item(pc); return; } // no prompt, never left by
         const f = entranceFrame(b, b.entrances[i]);
         // interior/index.ts exitBuilding: the approach spot (world/doorSill.ts leaveSpot), else exitSpot on the highest surface
         const spot = exitSpot(b, i, w.grid, (x, z) => w.groundAt(x, z, 'top'));
@@ -343,13 +399,17 @@ for (const id of ZONES) {
         D.item(errs.map((e) => add('1d', id, 'hard', 'gameplay', b.id, `${name(b)}: ${e}`)));
       } catch (err) { D.item([add('1d', id, 'hard', 'gameplay', b.id, `${name(b)}: the interior generator threw ${(err as Error).message}`)]); }
     }
+    // live: the game sealed the same court doors as this world
+    const liveSealed = live?.[id]?.sealedDoors;
+    if (liveSealed) for (const k of new Set([...liveSealed, ...sealed])) if (liveSealed.includes(k) !== sealed.has(k)) add('1a', id, 'soft', 'integration', `sealed:${k}`, `court door ${k}: ${sealed.has(k) ? 'sealed here, open' : 'open here, sealed'} in the running game (a solid or surface this script does not build)`);
     // live: the game offers an "Enter" prompt for every door
     // (app/features/softBounds.ts drops the prompts of doors beyond the zone's soft boundary; the Rose Bowl is walked into, not entered)
     for (const lb of live?.[id]?.important ?? []) {
       const b = zoneB.get(lb.id) ?? loadedBuildings.get(lb.id);
       if (w.stadium && lb.id === w.stadium.lm.buildingId) { if (lb.prompts) add('1a', id, 'soft', 'gameplay', `live:${lb.id}`, `running game: the stadium ${lb.id} has an "Enter" prompt although it is walked into`); continue; }
-      const want = b ? b.entrances.filter((e) => insideSoftBounds(w.zone, e)).length : lb.doors;
-      if (lb.prompts !== want) add('1a', id, 'hard', 'integration', `live:${lb.id}`, `running game: ${lb.id} (${b?.name ?? '?'}) has ${want} door(s) inside the soft bounds but ${lb.prompts} "Enter" prompt(s)`, b ? [b.centroid[0], b.centroid[1]] : undefined);
+      // (sealed court doors have no prompt on purpose: app/features/courtyards.ts)
+      const want = b ? b.entrances.filter((e, i) => insideSoftBounds(w.zone, e) && !sealed.has(`${b.id}:${i}`)).length : lb.doors;
+      if (lb.prompts !== want) add('1a', id, 'hard', 'integration', `live:${lb.id}`, `running game: ${lb.id} (${b?.name ?? '?'}) has ${want} unsealed door(s) inside the soft bounds but ${lb.prompts} "Enter" prompt(s)`, b ? [b.centroid[0], b.centroid[1]] : undefined);
     }
     A.done(); B.done(); C.done(); D.done();
   }
@@ -414,11 +474,13 @@ for (const id of ZONES) {
       // ends: the ground just beyond each end meets the flight (no wall, no drop of more than half a metre)
       const gA = w.groundAt(line[0][0], line[0][1], fl.y0 + 0.6), gB = w.groundAt(line[line.length - 1][0], line[line.length - 1][1], fl.y1 + 0.6);
       // lanes: the centre line, then a quarter of the width to either side (a centre handrail stands ON the centre line)
-      let up: ReturnType<typeof walk> = null, down: ReturnType<typeof walk> = null;
+      // each direction is walkable when ANY lane is; a blocked direction reports its centre-lane stop
+      let up: ReturnType<typeof walk> | undefined, down: ReturnType<typeof walk> | undefined;
       for (const lane of [0, fl.width / 4, -fl.width / 4]) {
         const seq = pts.map(([x, z], i): [number, number] => { const q = pts[Math.min(pts.length - 1, i + 1)], o = pts[Math.max(0, i - 1)], l = Math.hypot(q[0] - o[0], q[1] - o[1]) || 1; return [x - ((q[1] - o[1]) / l) * lane, z + ((q[0] - o[0]) / l) * lane]; });
-        up = walk(seq, w.groundAt(seq[0][0], seq[0][1], fl.y0 + 0.6)); down = walk([...seq].reverse(), w.groundAt(seq[seq.length - 1][0], seq[seq.length - 1][1], fl.y1 + 0.6));
-        if (!up && !down) break;
+        if (up !== null) { const u = walk(seq, w.groundAt(seq[0][0], seq[0][1], fl.y0 + 0.6)); up = u === null ? null : up ?? u; }
+        if (down !== null) { const d = walk([...seq].reverse(), w.groundAt(seq[seq.length - 1][0], seq[seq.length - 1][1], fl.y1 + 0.6)); down = d === null ? null : down ?? d; }
+        if (up === null && down === null) break;
       }
       const mid: [number, number] = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const tag = `flight ${fl.id} ${at(a[0], a[1])} y ${f1(fl.y0)} -> ${at(b[0], b[1])} y ${f1(fl.y1)}`;
@@ -429,6 +491,61 @@ for (const id of ZONES) {
       // a flight nobody can get onto at all, at either end, is a dead prop; one that traps (reachable top, no way down) cannot exist: going down is always allowed
       if (!r.reach(mid[0], mid[1], Math.max(2, fl.width))) p.push(add('5', id, 'soft', fl.owner, fl.id, `${tag}: not reachable on foot from the spawn`, mid));
       ta.item(p);
+    }
+    ta.done();
+  }
+
+  // ================================================================ 8. tennis courts
+  {
+    const ta = new Tally('8', id, 'tennis court: on its level pad, reachable on foot from the spawn through its gate', 'NEW (tests/world/courts.test.ts: pads level, steps where needed)');
+    for (const pad of w.terrain.courts) {
+      pad.courts.forEach((c, k) => {
+        const p: Array<'hard' | 'known' | 'soft'> = [];
+        // both halves of the court, between the net and the baseline
+        for (const side of [-6, 6]) {
+          const x = c.c[0] + c.ax[0] * side, z = c.c[1] + c.ax[1] * side, g = w.groundAt(x, z, 'top');
+          if (Math.abs(g - pad.level) > 0.05) p.push(add('8', id, 'hard', 'visual', `${pad.id}:${k}`, `${pad.id} court ${k} ${at(x, z)}: ground ${f1(g)} is not the pad level ${f1(pad.level)}`, [x, z]));
+          if (!r.reach(x, z, 1.5)) p.push(add('8', id, 'hard', 'visual', `${pad.id}:${k}`, `${pad.id} court ${k} ${at(x, z)} cannot be walked to from the spawn (gate ${at(pad.gate.at[0], pad.gate.at[1])}${pad.flight ? `, ${pad.flight.steps} steps` : ''})`, [x, z]));
+        }
+        ta.item(p);
+      });
+    }
+    ta.done();
+  }
+
+  // ================================================================ 9. Straus Stadium
+  if (w.straus) {
+    const ta = new Tally('9', id, 'Straus Stadium: the centre court, every seating section, portal and bridge walkable from the spawn (the paths)', 'NEW (tests/landmarks-venues/straus.test.ts: rows, aisles, rails, portals, bridges)');
+    const { layout: L, pad } = w.straus;
+    const centre = [...pad.courts].sort((a, b) => Math.hypot(a.c[0] - pad.c[0], a.c[1] - pad.c[1]) - Math.hypot(b.c[0] - pad.c[0], b.c[1] - pad.c[1]))[0];
+    const pts: Array<{ what: string; x: number; z: number; y: number }> = [];
+    if (centre) for (const s of [-6, 6]) pts.push({ what: 'centre court', x: centre.c[0] + centre.ax[0] * s, z: centre.c[1] + centre.ax[1] * s, y: pad.level });
+    // a seating section = the rows either side of each aisle: a seat halfway up, 1.5 m beside the aisle
+    const d = FRONT_D + (L.rows / 2) * ROW_D;
+    for (const side of ['west', 'north', 'south'] as const) {
+      for (const a of L.aisles[side]) for (const off of [-1, 1]) {
+        const along = a + off * (AISLE_W / 2 + 1.5);
+        const [x, z] = side === 'west' ? [L.inner.x0 - d, along] : side === 'north' ? [along, L.inner.z0 - d] : [along, L.inner.z1 + d];
+        const sy = strausSurface(L, x, z);
+        if (sy !== undefined) pts.push({ what: `${side} stand by the aisle at ${f1(a)}`, x, z, y: pad.level + sy });
+      }
+    }
+    // every portal through the stands, halfway through
+    for (const q of L.portals) {
+      const [x, z] = q.side === 'west' ? [L.inner.x0 - FRONT_D - 2, q.along] : q.side === 'north' ? [q.along, L.inner.z0 - FRONT_D - 2] : [q.along, L.inner.z1 + FRONT_D + 2];
+      pts.push({ what: `${q.side} portal at ${f1(q.along)}`, x, z, y: w.terrain.heightAt(x, z) });
+    }
+    // and every bridge from the hillside onto the concourse, halfway across
+    for (const q of L.bridges) {
+      const n = q.side === 'west' ? [-1, 0] : q.side === 'north' ? [0, -1] : [0, 1];
+      pts.push({ what: `${q.side} bridge at ${f1(q.along)}`, x: q.at[0] + n[0] * q.len / 2, z: q.at[1] + n[1] * q.len / 2, y: pad.level + q.y });
+    }
+    for (const p of pts) {
+      const pr: Array<'hard' | 'known' | 'soft'> = [];
+      const g = w.groundAt(p.x, p.z, 'top');
+      if (Math.abs(g - p.y) > 0.05) pr.push(add('9', id, 'hard', 'visual', `straus:${p.what}:${f1(p.x)},${f1(p.z)}`, `Straus Stadium ${p.what} ${at(p.x, p.z)}: ground ${f1(g)} is not the seat / court height ${f1(p.y)}`, [p.x, p.z]));
+      if (!r.reach(p.x, p.z, 0.6)) pr.push(add('9', id, 'hard', 'visual', `straus:${p.what}:${f1(p.x)},${f1(p.z)}`, `Straus Stadium ${p.what} ${at(p.x, p.z)} cannot be walked to from the spawn`, [p.x, p.z]));
+      ta.item(pr);
     }
     ta.done();
   }
@@ -449,7 +566,7 @@ for (const id of ZONES) {
       for (const [x, z] of edgeSamples(ring)) { const t = w.terrain.heightAt(x, z) - base; if (t < lo) lo = t; if (t > hi) hi = t; }
       gaps.push({ slug, kind, min: lo, max: hi });
       const p: Array<'hard' | 'known' | 'soft'> = [];
-      if (-lo > 1.5) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: base ${f1(base)} floats ${f1(-lo)} m above the lowest ground on its outline (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
+      if (-lo > 1.5) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: base ${f1(base)} stands ${f1(-lo)} m above the lowest ground on its outline (a foundation wall that high shows unless the model reaches lower) (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
       if (hi > 3) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: buried ${f1(hi)} m at the highest ground on its outline (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
       G.item(p);
     };
@@ -747,10 +864,10 @@ const list = (level: Finding['level'], title: string, max: number): void => {
 };
 const ALL = flag('all');
 list('hard', 'HARD FAILURES', 1e9);
-list('known', 'KNOWN (hard, accepted in scripts/world-sweep.ts KNOWN; --strict fails on them)', 1e9);
+list('known', 'KNOWN (listed in scripts/world-sweep.ts KNOWN with the reason; --strict fails on the ones that would be hard)', 1e9);
 list('soft', 'SOFT FINDINGS', ALL ? 1e9 : 25);
 const jsonOut = opt('json')[0];
 if (jsonOut) { mkdirSync(dirname(resolve(jsonOut)), { recursive: true }); writeFileSync(jsonOut, JSON.stringify({ rows, findings }, null, 1)); console.log(`\nwrote ${jsonOut}`); }
 const hard = findings.filter((f) => f.level === 'hard').length, kn = findings.filter((f) => f.level === 'known').length, soft = findings.filter((f) => f.level === 'soft').length;
 console.log(`\n${hard ? 'FAILED' : 'OK'} — ${hard} hard, ${kn} known, ${soft} soft findings in ${((Date.now() - T0) / 1000).toFixed(1)} s`);
-if (hard || (STRICT && kn)) process.exit(1);
+if (hard || (STRICT && findings.some((f) => f.level === 'known' && f.was === 'hard'))) process.exit(1);

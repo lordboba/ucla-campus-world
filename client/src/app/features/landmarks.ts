@@ -2,7 +2,7 @@
 // terrain, plus the landmark registry (ctx.services 'landmarks'), map stars and a directory category.
 //   zone 'ucla': Janss Steps, Inverted Fountain, Shapiro Fountain, Bruin Bear, the sculpture placeholders
 //                (Murphy Sculpture Garden and the other campus artworks), Royce Hall, Pauley Pavilion,
-//                Drake Stadium, the Fox Westwood Village Theater and the Bruin Theater (night glow from the sky);
+//                Drake Stadium, Straus Stadium (the LA Tennis Center's stands), the Fox Westwood Village Theater and the Bruin Theater (night glow from the sky);
 //   zone 'jrs':  Jackie Robinson Stadium from world/jrs-site.json { home, facing, footprint, replaces };
 //   zone 'rosebowl': no second bowl — the base rosebowl module's stadium stays the rendered / collidable one;
 //                this file only adds seat sections / goal posts / sectionAt to ctx.services 'rosebowl'.
@@ -34,6 +34,7 @@ import { createDrakeStadium, createJackieRobinsonStadium, createPauleyPavilion, 
 import { buildBruinTheater, buildFoxTheater, findBruinBuilding, findFoxBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
 import { createRPMaterials, createRoyceHall, type RPMaterials } from '../../landmarks/royce.ts';
 import { glbFor, seatGrapplePoints } from '../../landmarks/supersede.ts';
+import { STRAUS_BUILDING_ID, createStrausStadium, strausSite } from '../../landmarks/straus.ts';
 import { LANDMARKS, pointInRing, type Landmark } from '../../world/landmarks.ts';
 import { statueStandIn } from '../../world/venues.ts';
 import { FIELD_LEN, ROWS, SEAT_END, SEGMENTS, StadiumModel, rowHeight, rowT, type RoseBowlHandle } from '../../rosebowl/index.ts';
@@ -225,6 +226,15 @@ export async function register(ctx: AppContext): Promise<void> {
       add('drake-stadium', 'Drake Stadium', 'ground', () => {
         const inp = drakeInputFrom(world.zone.buildings, zonePois, quality);
         return inp.buildings[0] ? { model: createDrakeStadium(inp), baseY: seat(inp.buildings[0]), ring: inp.buildings[0].footprint } : null;
+      });
+      // Straus Stadium (LA Tennis Center): stands round the stadium court pad the terrain was levelled for (world/courts.ts)
+      add('straus-stadium', 'Straus Stadium', 'ground', () => {
+        const b = byId.get(STRAUS_BUILDING_ID), site = b ? strausSite(b.footprint, game.exterior(zone)?.terrain.courts ?? []) : null;
+        if (!b || !site) return null;
+        const level = site.pad.level;
+        // portals where the mapped outdoor flights and footways reach the stands from behind
+        const entries = [...(game.exterior(zone)?.terrain.stairs?.stairs ?? []).flatMap((st) => st.flights.filter((f) => !f.skip).map((f) => f.line)), ...world.zone.paths.map((p) => p.points)];
+        return { model: createStrausStadium({ quality, ring: b.footprint, inner: site.inner, ground: (x, z) => terrain(x, z) - level, buildingId: b.id, entries }), baseY: level, ring: b.footprint };
       });
       add('fox-theater', 'Fox Westwood Village Theater', 'none', () => {
         const b = findFoxBuilding(world.zone.buildings);
@@ -561,6 +571,11 @@ export async function register(ctx: AppContext): Promise<void> {
     return { meshes, triangles: Math.round(triangles) };
   };
   Object.assign(ctx.testApi, {
+    /** Straus Stadium's stands as built (landmarks/straus.ts StrausLayout) and the court level they stand on; null when not built. */
+    strausLayout: () => {
+      const p = (placed.get('ucla') ?? []).find((x) => x.id === 'straus-stadium');
+      return p ? { baseY: p.baseY, ...(p.model as LandmarkModel & { layout: unknown }).layout as object } : null;
+    },
     /**
      * The landmark registry with what stands there: [{ id, name, zone, pos, buildingId, poiId, classroomId, indoor,
      * model: 'ours' | 'exterior-layer' | 'base' | 'none', note, built (our model is in the scene), supersededBy (GLB url), surface, baseY, near, lodDistance, replaces,

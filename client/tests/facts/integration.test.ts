@@ -13,7 +13,7 @@ import { buildLandmarkView } from '../../src/facts/almanacView.ts';
 import { StampCatalog } from '../../src/facts/catalog.ts';
 import { FactIndex } from '../../src/facts/factIndex.ts';
 import { buildLandmarks, landmarksFromStampKeys } from '../../src/facts/landmarks.ts';
-import { anchorPlaces, containingBuilding, depthInside, indoorStamps, outsideDoor, relocatePlaces, streetSideStamps, type ReachBuilding } from '../../src/facts/reach.ts';
+import { containingBuilding, depthInside, indoorStamps, outsideDoor, relocatePlaces, streetSideStamps, type ReachBuilding } from '../../src/facts/reach.ts';
 import { ProximityStamper, PROXIMITY_CATEGORIES } from '../../src/facts/stamper.ts';
 import { STAMP_CATEGORIES, type StampDef } from '../../src/facts/types.ts';
 import { CREDITS, CREDIT_NOTES } from '../../src/menu/credits.ts';
@@ -207,24 +207,10 @@ describe('reach helpers', () => {
     expect(c.has('landmark:b')).toBe(false);
     expect(c.excluded.map((d) => d.key)).toEqual(['landmark:b']);
   });
-
-  it('anchorPlaces: a place published on a statue reads from in front of the plinth; other places and the input stay', () => {
-    const file = { generatedAt: '', sources: [], facts: [], places: [
-      { id: 'place/statue', name: 'Statue', zone: 'ucla' as const, pos: [10, 10] as [number, number] },
-      { id: 'place/near', name: 'Near', zone: 'ucla' as const, pos: [10, 13] as [number, number] },
-      { id: 'place/other-zone', name: 'Elsewhere', zone: 'rosebowl' as const, pos: [10, 10] as [number, number] },
-    ] } as unknown as FactFile;
-    const r = anchorPlaces(file, [{ zone: 'ucla', at: [10.2, 10.1], to: [10.24, 8.06] }]);
-    expect(r.moved).toEqual([{ placeId: 'place/statue', buildingId: '', from: [10, 10], to: [10.2, 8.1] }]);
-    expect(r.file.places.map((p) => p.pos)).toEqual([[10.2, 8.1], [10, 13], [10, 10]]);
-    expect(file.places[0].pos).toEqual([10, 10]);
-    expect(anchorPlaces(file, []).file).toBe(file);
-    expect(anchorPlaces(file, [{ zone: 'ucla', at: [50, 50], to: [50, 48] }]).file).toBe(file);
-  });
 });
 
 describe('the John Wooden statue (Pauley Pavilion north plaza)', () => {
-  it('has its own fact plaque in front of the plinth and a landmark stamp, in both stamp books', async () => {
+  it('has its own fact plaque and a landmark stamp, in both stamp books', async () => {
     const r = await real();
     if (!r) return;
     const [statue] = landmarkStatues(r.w.ucla!, () => 0);
@@ -237,10 +223,7 @@ describe('the John Wooden statue (Pauley Pavilion north plaza)', () => {
     for (const f of here) expect(f.sourceUrl).toMatch(/^https:\/\/en\.wikipedia\.org\/wiki\/(Pauley_Pavilion|John_Wooden)$/);
     // the court fact stays with the arena (it is about the floor inside), it is not told twice
     expect(r.w.facts!.facts.find((f) => f.id === 'pauley-nell-and-john-wooden-court')!.placeId).toBe('way/422876622');
-    // in the game the plaque stands 2 m in front of the figure, outside the plinth and outside every building
-    const anchored = anchorPlaces(r.reach.file, [{ zone: 'ucla', at: [statue.x, statue.z], to: statue.front(2) }]);
-    expect(anchored.moved.map((m) => [m.placeId, m.to])).toEqual([['place/john-wooden-statue', [-223.5, 8.3]]]);
-    expect(containingBuilding(r.zones.find((z) => z.id === 'ucla'), -223.5, 8.3)).toBeNull();
+    // (in the game the plaque is moved off the plinth by the open-ground search, facts/reach.ts openGroundSearch)
     // one Landmarks stamp, with the same key in the Almanac catalog and in the quest stamp book; the sculpture stamp of the map node stays
     const lm = r.landmarks.find((l) => l.id === 'wooden-statue')!;
     expect([lm.name, lm.poiId, lm.pos]).toEqual(['John Wooden statue', 'node/8039231557', [-223.5, 10.3]]);
@@ -249,7 +232,7 @@ describe('the John Wooden statue (Pauley Pavilion north plaza)', () => {
     expect(r.catalog.has('sculpture:node/8039231557')).toBe(true);
     expect(r.book.byPoi.get('node/8039231557')!.slice().sort()).toEqual(['landmark:wooden-statue', 'sculpture:node/8039231557']);
     // the Landmarks tab finds the statue's two facts
-    const row = buildLandmarkView([lm], new Almanac(), new FactIndex(anchored.file)).find((x) => x.def.id === 'wooden-statue')!;
+    const row = buildLandmarkView([lm], new Almanac(), new FactIndex(r.reach.file)).find((x) => x.def.id === 'wooden-statue')!;
     expect(row.factsTotal).toBe(2);
   });
 });

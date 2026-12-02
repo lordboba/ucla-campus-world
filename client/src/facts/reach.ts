@@ -8,6 +8,8 @@
 
 import type { Building, FactFile, FactPlace, XZ, ZoneId } from '../../../shared/types.ts';
 import type { StampDef } from './types.ts';
+import { canClimb } from '../player/climbRule.ts';
+import { WalkGrid, drain, type WalkWorld } from '../world/walkFlood.ts';
 
 export type ReachBuilding = Pick<Building, 'id' | 'footprint' | 'centroid' | 'entrances'> & Partial<Pick<Building, 'holes' | 'minHeight' | 'name' | 'kind'>>;
 export interface ReachZone { id: ZoneId; buildings: ReadonlyArray<ReachBuilding>; /** Where players appear (Zone.spawn). */ spawn?: XZ; }
@@ -162,24 +164,61 @@ export function streetSideStamps(defs: Iterable<StampDef>, zones: ReadonlyArray<
 /** Reach (m) of a street-side award point. */
 export const STREET_SIDE_RADIUS = 6;
 
-/** Something a plaque belongs to that occupies its own spot (a statue on its plinth): places published ON it read from `to`. */
-export interface PlaceAnchor { zone: ZoneId; /** centre of the thing (zone coordinates) */ at: XZ; /** where its plaque stands */ to: XZ; }
+/** What the open-ground search asks of the live world (world/walkFlood.ts). */
+export type StandWorld = WalkWorld;
+
+/** Rays of the cheap enclosure pre-test, their length and sample step (m), and how many must run free. */
+const RAYS = 16, RAY_LEN = 25, RAY_STEP = 0.5, OPEN_RAYS = 3; // a step of CLIMB_RUN: the climb rule sees every cliff
 
 /**
- * Fact places published within `radius` of an anchor (the map's statue node is the middle of the plinth, where
- * nobody can stand and a plaque post would be buried in the stone) get their marker at the anchor's reading spot
- * instead. The input is not modified; when nothing moves the same file object is returned.
+ * Cheap pre-test of the open-ground search: false when the plaque's own spot is free and at least OPEN_RAYS of
+ * RAYS straight lines lead to it from RAY_LEN metres away without a solid or a step the climb rule refuses.
  */
-export function anchorPlaces(file: FactFile, anchors: ReadonlyArray<PlaceAnchor>, radius = 1.5): RelocateResult {
-  const moved: RelocateResult['moved'] = [];
-  if (!anchors.length) return { file, moved };
-  const places = file.places.map((p) => {
-    if (!p || !Array.isArray(p.pos)) return p;
-    const a = anchors.find((x) => x.zone === p.zone && Math.hypot(x.at[0] - p.pos[0], x.at[1] - p.pos[1]) <= radius);
-    if (!a) return p;
-    const to: XZ = [Math.round(a.to[0] * 10) / 10, Math.round(a.to[1] * 10) / 10];
-    moved.push({ placeId: p.id, buildingId: '', from: p.pos, to });
-    return { ...p, pos: to };
-  });
-  return moved.length ? { file: { ...file, places }, moved } : { file, moved };
+export function mayBeShutIn(world: StandWorld, x: number, z: number): boolean {
+  const probe = (px: number, pz: number): number => world.ground(px, pz);
+  if (world.blocked(x, z, probe(x, z))) return true;
+  let open = 0;
+  for (let k = 0; k < RAYS && open < OPEN_RAYS; k++) {
+    const a = (k / RAYS) * Math.PI * 2, dx = Math.cos(a), dz = Math.sin(a);
+    let px = x, pz = z, free = true;
+    for (let d = RAY_STEP; d <= RAY_LEN && free; d += RAY_STEP) {
+      const qx = x + dx * d, qz = z + dz * d, qy = probe(qx, qz);
+      // walking IN (q -> p) must be allowed: no solid at q, no climb the rule refuses
+      free = !world.blocked(qx, qz, qy) && canClimb(probe, qx, qz, px, pz, qy);
+      px = qx; pz = qz;
+    }
+    if (free) open++;
+  }
+  return open < OPEN_RAYS;
+}
+
+/**
+ * Where a plaque at (x, z) should stand so a player can walk up to it, as a resumable search (world/walkFlood.ts;
+ * openGroundSpot() runs it to the end). On 1 m cells of a square `box` metres (half size) around the plaque: null
+ * when a player can walk from the edge of the square to a spot within `reach` of the plaque (or when nothing in the
+ * square can be walked to: no better place is known), else the nearest spot that can be walked to from the edge
+ * (rounded to 0.1 m). A plaque whose own spot is inside a solid always moves. Catches a plaque inside a statue's
+ * plinth, in a walled basin (the Inverted Fountain), or in a closed-off pocket between hillside buildings (Marion
+ * Anderson Hall).
+ */
+export function* openGroundSearch(world: StandWorld, x: number, z: number, reach: number, box = 30): Generator<void, XZ | null> {
+  if (!mayBeShutIn(world, x, z)) return null;
+  yield;
+  const H = Math.ceil(box), g = new WalkGrid(world, x - H, z - H, 2 * H + 1, 2 * H + 1);
+  const d2 = (k: number): number => (g.x(k) - x) ** 2 + (g.z(k) - z) ** 2;
+  const cells = Array.from({ length: g.size }, (_, k) => k);
+  if (g.free(g.cellAt(x, z))) {
+    // 1) can somebody get from around the plaque out to the edge of the square? (ends at the first edge cell)
+    if ((yield* g.flood(cells.filter((k) => d2(k) <= reach * reach), false, (k) => g.onEdge(k))).hit >= 0) return null;
+  }
+  // 2) no (or the plaque is inside a solid): the nearest cell that can be walked to from the edge
+  const { reached } = yield* g.flood(cells.filter((k) => g.onEdge(k)), true);
+  let best = -1;
+  for (let k = 0; k < g.size; k++) if (reached[k] && (best < 0 || d2(k) < d2(best))) best = k;
+  return best < 0 ? null : [Math.round(g.x(best) * 10) / 10, Math.round(g.z(best) * 10) / 10];
+}
+
+/** openGroundSearch() run to the end. */
+export function openGroundSpot(world: StandWorld, x: number, z: number, reach: number, box = 30): XZ | null {
+  return drain(openGroundSearch(world, x, z, reach, box));
 }

@@ -16,11 +16,12 @@ import { COVERED_GLSL, MODEL_FLOOR_GLSL, coveredUniforms, modelFloorUniforms } f
 import { terrainShade } from './ground.ts';
 import { groundTint } from './sky.ts';
 import type { Terrain } from './terrain.ts';
+import { courtLayout, padCorners, rectFrame as frame } from './courts.ts';
 
 interface Feature { kind: 'pitch' | 'track' | 'pool' | 'lot' | 'crossing'; ring?: XZ[]; line?: XZ[]; sport?: string; surface?: string }
 
 /** Pattern codes (the shader's `kind`). */
-const K = { tennis: 1, basketball: 2, field: 3, sand: 4, track: 5, pool: 6, lot: 7, crossing: 8, hard: 9 } as const;
+const K = { tennis: 1, basketball: 2, field: 3, sand: 4, track: 5, pool: 6, lot: 7, crossing: 8, hard: 9, courtPad: 10 } as const;
 const MAX_EDGE = 4;
 const LIFT = 0.03;
 
@@ -35,38 +36,6 @@ function kindOf(f: Feature): number {
   if (s === 'volleyball' || s === 'beachvolleyball' || surf === 'sand') return K.sand;
   if (surf === 'asphalt' || surf === 'concrete' || surf === 'paved') return K.hard;
   return K.field;
-}
-
-/** Minimum-area enclosing rectangle over the hull's edge directions: centre, unit axis (long side), length, width. */
-function frame(ring: XZ[]): { c: XZ; ax: XZ; L: number; W: number } {
-  let best = { area: Infinity, c: [0, 0] as XZ, ax: [1, 0] as XZ, L: 0, W: 0 };
-  for (let i = 0; i < ring.length; i++) {
-    const a = ring[i], b = ring[(i + 1) % ring.length];
-    const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-    if (len < 1e-6) continue;
-    const ux = (b[0] - a[0]) / len, uz = (b[1] - a[1]) / len;
-    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-    for (const p of ring) {
-      const u = p[0] * ux + p[1] * uz, v = -p[0] * uz + p[1] * ux;
-      u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v);
-    }
-    const area = (u1 - u0) * (v1 - v0);
-    if (area < best.area) {
-      const cu = (u0 + u1) / 2, cv = (v0 + v1) / 2;
-      const c: XZ = [cu * ux - cv * uz, cu * uz + cv * ux];
-      best = u1 - u0 >= v1 - v0
-        ? { area, c, ax: [ux, uz], L: u1 - u0, W: v1 - v0 }
-        : { area, c, ax: [-uz, ux], L: v1 - v0, W: u1 - u0 };
-    }
-  }
-  return best;
-}
-
-/** Courts in a bank: which local axis is a court's length (0 = u, 1 = v) and how many courts across. */
-function courtLayout(L: number, W: number, cl: number, cw: number): [number, number] {
-  const nA = Math.max(1, Math.round(W / cw)), eA = Math.abs(L - cl) / cl + Math.abs(W / nA - cw) / cw;
-  const nB = Math.max(1, Math.round(L / cw)), eB = Math.abs(W - cl) / cl + Math.abs(L / nB - cw) / cw;
-  return eA <= eB ? [0, nA] : [1, nB];
 }
 
 class Builder {
@@ -189,6 +158,8 @@ const SITES_GLSL = /* glsl */ `
         ln = max( ln, lineAt( length( p ), min( 9.15, by * 0.5 ), 0.12 ) );
       }
       col = mix( col, white, ln );
+    } else if ( kind == 10.0 ) {
+      col = vec3( 0.26, 0.42, 0.33 );                                     // a tennis pad's surround inside the fence (world/courts.ts)
     } else if ( kind == 4.0 ) {
       col = vec3( 0.80, 0.72, 0.56 );
     } else if ( kind == 9.0 ) {
@@ -274,6 +245,8 @@ export async function loadSites(zone: string, terrain: Terrain): Promise<THREE.M
   if (!res.ok || (res.headers.get('content-type') ?? '').includes('text/html')) return null;
   const { features } = (await res.json()) as { features: Feature[] };
   const b = new Builder(terrain);
+  // the tennis pads' green surround first (the courts' own outlines paint over it): the fenced rectangle, levelled flat
+  for (const pad of terrain.courts) b.polygon(padCorners(pad), K.courtPad);
   // order: lots, pitches, tracks (round a field), pools, crossings
   const rank = (f: Feature) => ({ lot: 0, pitch: 1, track: 2, pool: 3, crossing: 4 })[f.kind];
   for (const f of [...features].sort((a, c) => rank(a) - rank(c))) {

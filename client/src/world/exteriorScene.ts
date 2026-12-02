@@ -200,6 +200,11 @@ export class ExteriorScene implements GameScene {
    * was built without (the Rose Bowl's pavilion outlines, rosebowl/glb.ts). The maps leave them out too (Game.mapZone).
    */
   hiddenOutlines: ReadonlySet<string> = new Set();
+  /**
+   * Doors ("<Building.id>:<entrance index>") that have no "Enter" prompt and are never used to leave the building:
+   * court doors into a court with no other way out (app/features/courtyards.ts). Change through sealDoor().
+   */
+  readonly sealedDoors = new Set<string>();
   /** Ground each landmark model stands on. */
   private landmarkBase = new Map<Landmark, number>();
   private beacon: THREE.Mesh;
@@ -779,18 +784,33 @@ export class ExteriorScene implements GameScene {
     this.showWaypoint(this.state.waypoint);
   }
 
-  /** One "Enter" interactable per door (only enterable buildings have doors). */
-  private addEntrances(): void {
-    for (const d of this.doors) {
-      if (!d.enterable) continue;
-      const data: EntranceData = { zone: this.zone.id, building: d.building, entranceIndex: d.entranceIndex, door: d.frame };
-      this.interactions.add({
-        id: `entrance:${d.building.id}:${d.entranceIndex}`, kind: 'entrance', owner: this.id,
-        x: d.frame.x + d.frame.nx * ENTRANCE_STANDOFF, z: d.frame.z + d.frame.nz * ENTRANCE_STANDOFF, radius: ENTRANCE_REACH,
-        prompt: `Enter ${d.building.name ?? d.building.code ?? 'building'}`, data,
-      });
+  /** Seal (or reopen) a door: its "Enter" prompt goes (or comes back) at once when the scene is live. */
+  sealDoor(buildingId: string, entranceIndex: number, sealed = true): void {
+    const key = `${buildingId}:${entranceIndex}`;
+    if (sealed === this.sealedDoors.has(key)) return;
+    if (sealed) { this.sealedDoors.add(key); this.interactions.remove(`entrance:${key}`); }
+    else {
+      this.sealedDoors.delete(key);
+      const d = this.doors.find((x) => x.building.id === buildingId && x.entranceIndex === entranceIndex);
+      if (d && this.live) this.addEntrance(d);
     }
   }
+
+  /** One "Enter" interactable per door (only enterable buildings have doors; sealed doors have none). */
+  private addEntrances(): void {
+    for (const d of this.doors) this.addEntrance(d);
+  }
+
+  private addEntrance(d: DoorInfo): void {
+    if (!d.enterable || this.sealedDoors.has(`${d.building.id}:${d.entranceIndex}`)) return;
+    const data: EntranceData = { zone: this.zone.id, building: d.building, entranceIndex: d.entranceIndex, door: d.frame };
+    this.interactions.add({
+      id: `entrance:${d.building.id}:${d.entranceIndex}`, kind: 'entrance', owner: this.id,
+      x: d.frame.x + d.frame.nx * ENTRANCE_STANDOFF, z: d.frame.z + d.frame.nz * ENTRANCE_STANDOFF, radius: ENTRANCE_REACH,
+      prompt: `Enter ${d.building.name ?? d.building.code ?? 'building'}`, data,
+    });
+  }
+
 
   exit(): void {
     this.live = false;

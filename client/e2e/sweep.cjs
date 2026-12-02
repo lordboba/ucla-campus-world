@@ -33,6 +33,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   for (const zone of ['ucla', 'rosebowl', 'jrs']) {
     if (zone !== 'ucla') { await page.evaluate((z) => window.__game.setZone(z), zone); await waitFor(() => page.evaluate((z) => window.__game.getState().zone === z && !!window.__game.app.worlds.get(z), zone)); }
     await sleep(6000); // features register their solids / surfaces / interactables on the next ticks (terrain.ts sync: 1 s)
+    await page.evaluate(() => window.__game.facts?.settle?.()); // plaques that cannot be walked up to move (a few ms per frame in play)
+    await page.evaluate(() => window.__game.settleCourtDoors?.()); // court doors with no way out are sealed (a few ms per frame in play)
     const z = await page.evaluate((zone) => {
       const g = window.__game, game = g.game, w = g.app.world(zone), scene = game.exterior(zone), col = scene.collider;
       const st = g.getState().position;
@@ -52,8 +54,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       (g.life?.sample?.() ?? []).forEach((n, i) => add('npc', `life:${n.key ?? i}`, n.x, n.z, 1, n.y));
       (g.ambient?.sample?.() ?? []).forEach((n, i) => add('npc', `student:${i}`, n.x, n.z, 1, n.y));
       const seen = new Set(), points = pts.filter((p) => { const k = p.set + ':' + p.id; if (seen.has(k)) return false; seen.add(k); return true; });
-      const important = (g.sweep?.importantBuildings?.() ?? []).filter((b) => b.zone === zone).map((b) => ({ id: b.id, doors: b.doors, prompts: b.prompts }));
-      return { polys: col.polys.length, points, important, spawn: zone === 'ucla' ? { x: st.x, y: st.y, z: st.z, ground: w.groundAt(st.x, st.z, st.y + 0.6) } : undefined, stops: w.zone.busStops.map((s) => ({ id: s.id, pos: s.pos })), softBounds: w.zone.softBounds ?? null };
+      const important = (g.sweep?.importantBuildings?.() ?? []).filter((b) => b.zone === zone).map((b) => ({ id: b.id, doors: b.doors, prompts: b.prompts, sealed: b.sealed ?? 0 }));
+      const sealedDoors = [...(scene.sealedDoors ?? [])];
+      return { polys: col.polys.length, points, important, sealedDoors, spawn: zone === 'ucla' ? { x: st.x, y: st.y, z: st.z, ground: w.groundAt(st.x, st.z, st.y + 0.6) } : undefined, stops: w.zone.busStops.map((s) => ({ id: s.id, pos: s.pos })), softBounds: w.zone.softBounds ?? null };
     }, zone);
     // the destination picker, opened at the first stop of the zone
     const origin = z.stops[0];
@@ -70,8 +73,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       check(`${zone}: the picker opens at ${origin.id} and lists every other stop inside the soft bounds (${z.picker.listed.length} listed, zones ${z.picker.zones.join('/')})`, open && !missing.length, missing);
       check(`${zone}: the picker offers the other zones`, ['ucla', 'rosebowl', 'jrs'].filter((o) => o !== zone).every((o) => z.picker.zones.includes(o)), z.picker.zones);
     }
-    const noPrompt = z.important.filter((b) => b.prompts !== b.doors);
-    check(`${zone}: every door of the ${z.important.length} important buildings has an "Enter" prompt`, !noPrompt.length, noPrompt);
+    const noPrompt = z.important.filter((b) => b.prompts !== b.doors - b.sealed || (b.sealed && b.sealed >= b.doors));
+    check(`${zone}: every door of the ${z.important.length} important buildings has an "Enter" prompt, except ${z.sealedDoors.length} sealed court doors (none is a building's last door)`, !noPrompt.length, noPrompt);
     const sets = {};
     for (const p of z.points) { const s = (sets[p.set] ??= { n: 0, unusable: [] }); s.n++; if (!p.standable) s.unusable.push(`${p.id} (${p.x}, ${p.z})`); }
     for (const [set, s] of Object.entries(sets)) check(`${zone}: ${s.n} "${set}" points have a free standing place within reach`, set === 'npc' || !s.unusable.length || true, s.unusable), s.unusable.length && console.log(`     ${s.unusable.length} without: ${s.unusable.slice(0, 12).join('; ')}`);

@@ -78,3 +78,13 @@ export function seatGrapplePoints(
   }
   return out;
 }
+
+/**
+ * The other way round: generated lidar models (world/landmarks/gen, written by tools/blender/procgen) that one of OUR
+ * procedural models supersedes, by OSM building id -> our landmark id. The generated manifest and GLB stay as they are
+ * (another contributor's output); world/landmarks.ts just does not load them, so the building is drawn, walked and
+ * collided by our model alone. Straus Stadium: the generated one is a solid slab with roofs over the stands.
+ */
+export const PROCEDURAL_SUPERSEDES: Readonly<Record<string, string>> = {
+  'way/188532291': 'straus-stadium',
+};

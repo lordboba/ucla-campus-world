@@ -2,15 +2,17 @@
 // All logic lives in the module; this file only connects it to the game:
 //   - loads world/facts.json (+ classrooms / dorms / pois / tunnels / both zone files) and builds the stamp
 //     catalog with the SAME keys and totals as shared/quests' buildStampBook();
-//   - plaque markers per zone on ctx.world().groundAt (re-seated automatically when the terrain / surfaces of
-//     the ZoneWorld change, or on demand through factsService(ctx).reground());
+//   - plaque markers per zone on ctx.world().groundAt at street level (re-seated automatically when the terrain /
+//     surfaces of the ZoneWorld change, or on demand through factsService(ctx).reground()); a plaque the player
+//     cannot walk up to in the live world (inside a statue, in a walled basin, on an unclimbable ledge) stands at
+//     the nearest spot that can be walked to (facts/reach.ts openGroundSpot);
 //   - stamps from the real game events: building / dorm entered, classroom entered, landmark + POI proximity,
 //     POIs inside a building on entering it, tunnel stamps through the service;
 //   - a lobby plaque (building / dorm info + its facts) in every generated interior;
 //   - HUD button (ui/hudButtons.ts), key B, toasts, and window.__game.facts test helpers.
 // Other features use ctx.services 'facts' through factsService(ctx).
 
-import type { Building, Dorm, DormFile, FactFile, Fact, FactPlace, PoiFile, Zone, ZoneId } from '../../../../shared/types.ts';
+import type { Building, Dorm, DormFile, FactFile, Fact, FactPlace, PoiFile, XZ, Zone, ZoneId } from '../../../../shared/types.ts';
 import { questDataFromFiles, resolveLandmarks } from '../../../../shared/quests/data.ts';
 import { buildStampBook } from '../../../../shared/quests/stamps.ts';
 import { hasUsableDoor, isEnterable } from '../../data/campus.ts';
@@ -21,8 +23,8 @@ import {
   type Almanac, type AlmanacChange, type AlmanacTab, type InfoPlaqueModel, type LandmarkDef, type LobbyPlaque,
   type PlaqueInfo, type ShowResult, type StampCategory, type StampDef,
 } from '../../facts/index.ts';
-import { STREET_SIDE_RADIUS, anchorPlaces, indoorStamps, relocatePlaces, streetSideStamps, type PlaceAnchor, type ReachBuilding, type StreetSideStamp } from '../../facts/reach.ts';
-import { landmarkStatues } from '../../world/venues.ts';
+import { STREET_SIDE_RADIUS, indoorStamps, openGroundSearch, relocatePlaces, streetSideStamps, type ReachBuilding, type StandWorld, type StreetSideStamp } from '../../facts/reach.ts';
+import { PLAYER_RADIUS } from '../../player/playerConst.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { loadZone } from '../../world/loader.ts';
@@ -31,8 +33,6 @@ import { SIGNATURE_NOTE } from '../../interior/signature/system.ts';
 
 const OWNER = 'facts';
 const LOBBY_OWNER = 'facts:lobby';
-/** A statue's fact plaque stands this far in front of the plinth centre (m): clear of the stone, within reading distance of the figure. */
-const STATUE_PLAQUE_STAND = 2;
 /**
  * Zones counted in the stamp book. A zone whose file is not published (the loader then falls back to a dev
  * fixture) is skipped, and everything in it leaves the totals; it joins the catalog if the game loads it later.
@@ -160,6 +160,14 @@ export async function register(ctx: AppContext): Promise<void> {
   /** Proximity stamps inside an exterior-only building: also awarded at its door, from the street. */
   let street: StreetSideStamp[] = [];
   let moved: Array<{ placeId: string; buildingId: string }> = [];
+  /** The places after relocatePlaces (data only), before the live-world moves below. */
+  let reachFile: FactFile | null = null;
+  /** Per zone: place id -> where its plaque stands because the published spot cannot be walked up to (live world). */
+  const standMoves = new Map<ZoneId, Map<string, XZ>>();
+  const withStand = (file: FactFile | null): FactFile | null => {
+    if (!file || ![...standMoves.values()].some((m) => m.size)) return file;
+    return { ...file, places: file.places.map((p) => { const to = standMoves.get(p.zone)?.get(p.id); return to ? { ...p, pos: to } : p; }) };
+  };
   const rebuild = (): void => {
     const zoneList = [...zones.values()];
     // landmark list = the quest stamp book's, so 'landmark:<id>' keys agree between the Almanac and the quests
@@ -168,12 +176,10 @@ export async function register(ctx: AppContext): Promise<void> {
     const book = buildStampBook(qd);
     landmarks = landmarksFromStampKeys(book.keys.landmark, resolveLandmarks(qd).values(), poisFile);
     // fact places inside a building's solid get their marker at that building's door
-    const atDoors = rawFacts ? relocatePlaces(rawFacts, zoneList, solidWithDoor) : null;
-    // ... and a plaque published on a statue's plinth (the John Wooden statue at Pauley Pavilion) stands in front of it
-    const statues: PlaceAnchor[] = zoneList.flatMap((z) => landmarkStatues(z, () => 0).map((s) => ({ zone: z.id, at: [s.x, s.z] as [number, number], to: s.front(STATUE_PLAQUE_STAND) })));
-    const reach = atDoors ? anchorPlaces(atDoors.file, statues) : null;
-    moved = [...(atDoors?.moved ?? []), ...(reach?.moved ?? [])];
-    facts.setData({ facts: reach?.file ?? null, zones: zoneList, classrooms, dorms: dormsFile, pois: poisFile, tunnels: files.tunnels, landmarks, include,
+    const reach = rawFacts ? relocatePlaces(rawFacts, zoneList, solidWithDoor) : null;
+    reachFile = reach?.file ?? null;
+    moved = [...(reach?.moved ?? []), ...[...standMoves.values()].flatMap((m) => [...m.keys()].map((placeId) => ({ placeId, buildingId: '' })))];
+    facts.setData({ facts: withStand(reachFile), zones: zoneList, classrooms, dorms: dormsFile, pois: poisFile, tunnels: files.tunnels, landmarks, include,
       // 'Buildings entered': named whole buildings the rule lets the player enter (= shared/quests/stamps.ts)
       isEnterable: (b) => !!b.name && b.kind !== 'part' && isEnterable(b as Building) });
     const lmBuilding = new Map(landmarks.map((l) => [l.id, l.buildingId]));
@@ -227,8 +233,54 @@ export async function register(ctx: AppContext): Promise<void> {
   let liveZone: ZoneId | null = null;
   let groundKey = '';
   const exteriorActive = (): boolean => { const ext = game.exterior(); return !!ext && game.scenes.current === ext; };
-  const groundFn = (zone: ZoneId) => (x: number, z: number): number => ctx.world(zone).groundAt(x, z, 'floor');
+  // plaques stand on the street-level walk surface (where the open-ground check below walks), not on a deck above it
+  const groundFn = (zone: ZoneId) => (x: number, z: number): number => ctx.world(zone).groundAt(x, z, 'street');
   const worldKey = (zone: ZoneId): string => { const w = ctx.worlds.get(zone); return w ? `${w.heightfield ? 'h' : 'f'}${w.surfaces.length}` : '-'; };
+  /** The live world the open-ground check walks; changes when solids or surfaces arrive. */
+  const standKey = (zone: ZoneId): string => `${worldKey(zone)}:${game.exterior(zone)?.collider.polys.length ?? '-'}`;
+  const checkedStand = new Map<ZoneId, string>();
+  let standStats: { zone: ZoneId; ms: number; slices: number; moved: number } | null = null;
+  /**
+   * The open-ground check of a zone's plaques runs a few milliseconds per frame (a flood per suspect plaque costs
+   * tens of milliseconds); when it ends, plaques that cannot be walked up to stand at the nearest open ground.
+   */
+  let standJob: { zone: ZoneId; key: string; world: StandWorld; places: FactPlace[]; i: number; search: Generator<void, XZ | null> | null; next: Map<string, XZ>; ms: number; searched: number } | null = null;
+  const startOpenGround = (zone: ZoneId): void => {
+    const ext = game.exterior(zone), key = standKey(zone);
+    if (!ext || !reachFile || checkedStand.get(zone) === key || (standJob?.zone === zone && standJob.key === key)) return;
+    const w = ctx.world(zone), col = ext.collider, probe = { x: 0, z: 0 };
+    const world: StandWorld = {
+      ground: (x, z) => w.groundAt(x, z, 'street'),
+      blocked: (x, z, y) => { probe.x = x; probe.z = z; return col.resolveCircle(probe, PLAYER_RADIUS, y); },
+    };
+    const places = reachFile.places.filter((p) => p?.zone === zone && Array.isArray(p.pos));
+    standJob = { zone, key, world, places, i: 0, search: null, next: new Map(), ms: 0, searched: 0 };
+  };
+  /** Runs the check for up to `budget` ms; true when it ended and a plaque moved (the caller rebuilds). */
+  const stepOpenGround = (budget: number): boolean => {
+    const job = standJob;
+    if (!job) return false;
+    const t0 = performance.now(), reach = (facts.markers?.field.radius ?? 3) - 0.5;
+    while (job.i < job.places.length && performance.now() - t0 < budget) {
+      const p = job.places[job.i];
+      job.search ??= openGroundSearch(job.world, p.pos[0], p.pos[1], reach);
+      const r = job.search.next();
+      if (!r.done) { job.searched++; continue; }
+      if (r.value) job.next.set(p.id, r.value);
+      job.search = null;
+      job.i++;
+    }
+    job.ms += performance.now() - t0;
+    if (job.i < job.places.length) return false;
+    standJob = null;
+    checkedStand.set(job.zone, job.key);
+    standStats = { zone: job.zone, ms: Math.round(job.ms), slices: job.searched, moved: job.next.size };
+    const prev = standMoves.get(job.zone), next = job.next;
+    const same = (prev?.size ?? 0) === next.size && [...next].every(([id, to]) => { const q = prev?.get(id); return !!q && q[0] === to[0] && q[1] === to[1]; });
+    if (same) return false;
+    standMoves.set(job.zone, next);
+    return true;
+  };
   const syncZone = (): void => {
     const zone = game.state.zone, ext = game.exterior(zone);
     if (!ext) return;
@@ -238,6 +290,7 @@ export async function register(ctx: AppContext): Promise<void> {
       liveZone = zone;
       groundKey = worldKey(zone);
     } else if (facts.markers.object.parent !== ext.scene) ext.scene.add(facts.markers.object); // the exterior was rebuilt
+    startOpenGround(zone);
     registerMarkers();
   };
   const reground = (): void => {
@@ -328,7 +381,7 @@ export async function register(ctx: AppContext): Promise<void> {
     else if (ev.target.kind === 'fact:info') ev.handled = showInfo((ev.target.data as { buildingId: string }).buildingId);
   });
   const benchRunning = (): boolean => (ctx.services.get('benchmark') as { running?: boolean } | undefined)?.running === true;
-  let lastInterior: string | null = null, lastRoom: string | null = null, slow = 0, lastFloor: number | null = null, streetClock = 0;
+  let lastInterior: string | null = null, lastRoom: string | null = null, slow = 0, lastFloor: number | null = null, streetClock = 0, standClock = 0;
   let calm = 1, quietAcc = 1, otherMessage = false;
   game.addSystem((dt) => {
     const s = game.state;
@@ -343,6 +396,7 @@ export async function register(ctx: AppContext): Promise<void> {
     if (s.interior !== lastInterior) { lastInterior = s.interior; if (s.interior) onEnterBuilding(s.interior); }
     if (s.room !== lastRoom) { lastRoom = s.room; if (s.room) onEnterRoom(s.room); }
     if (lobby && s.floor !== lastFloor) { lastFloor = s.floor; syncLobbyInteractable(); }
+    if (standJob && exteriorActive() && !benchRunning() && stepOpenGround(3)) rebuild(); // -> setData -> fresh markers
     slow += dt;
     // street-side stamps (4 Hz is plenty at walking speed)
     if ((streetClock += dt) > 0.25) {
@@ -360,6 +414,7 @@ export async function register(ctx: AppContext): Promise<void> {
     slow = 0;
     facts.setQuality(ctx.quality);
     if (liveZone && worldKey(liveZone) !== groundKey) reground(); // terrain / surfaces arrived after the markers
+    if (liveZone && exteriorActive() && (standClock += 0.5) >= 3) { standClock = 0; startOpenGround(liveZone); } // solids / surfaces arrived
     if (pop.visible && lobby && Math.hypot(s.pos[0] - lobby.x, s.pos[2] - lobby.z) > 6) pop.hide();
   });
   syncZone();
@@ -439,7 +494,7 @@ export async function register(ctx: AppContext): Promise<void> {
       facts: { found: facts.almanac.factCount, total: facts.index.facts.length },
       stamps: totals().all, almanacOpen: facts.panel.isOpen, cardVisible: facts.card.visible, cardWaiting: facts.card.waiting, plaque: pop.current,
       lobbyPlaque: lobby ? { buildingId: lobby.buildingId, x: lobby.x, z: lobby.z, shown: lobby.shown } : null,
-      relocatedPlaces: moved, excludedStamps: facts.catalog.excluded.map((d) => d.key), warnings: facts.index.warnings,
+      relocatedPlaces: moved, openGround: standJob ? { zone: standJob.zone, running: `${standJob.i}/${standJob.places.length}`, ms: Math.round(standJob.ms), slices: standJob.searched } : standStats, excludedStamps: facts.catalog.excluded.map((d) => d.key), warnings: facts.index.warnings,
       unresolvedLandmarks: facts.unresolvedLandmarks, quality: ctx.quality,
     }),
     openAlmanac: (tab?: AlmanacTab) => { openAlmanac(tab); return facts.panel.isOpen; },
@@ -461,6 +516,8 @@ export async function register(ctx: AppContext): Promise<void> {
     /** Show a building / dorm info plaque pop-up (what the lobby plaque does). */
     showInfo,
     reground,
+    /** Finish the open-ground check of the plaques now instead of a few ms per frame; returns its stats. */
+    settle: () => { if (liveZone) startOpenGround(liveZone); while (standJob) if (stepOpenGround(Infinity)) rebuild(); return standStats; },
     /** Test-only: wipe the stored Almanac. */
     reset: () => facts.almanac.reset(),
   };

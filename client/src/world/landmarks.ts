@@ -6,6 +6,7 @@
 // extra solids for its grounds (hedges, stair walls) and a walkable height field
 // for stairs and landings.
 
+import { PROCEDURAL_SUPERSEDES } from '../landmarks/supersede.ts';
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
@@ -389,7 +390,8 @@ const ready = new Set<ZoneId>();
  * ever sees half of it:
  *   - a hand-built landmark that has roof collision is rebuilt with it and written over the SAME object (walls,
  *     ownCollision): whoever holds the landmark holds the complete one, and there is one object per landmark;
- *   - the zone's generated landmarks are appended, except those of a building that has a hand-built model.
+ *   - the zone's generated landmarks are appended, except those of a building that has a hand-built model or that one of
+ *     our procedural models supersedes (landmarks/supersede.ts PROCEDURAL_SUPERSEDES).
  * world/loader.ts loadZone awaits this before it reads the landmarks (replaced outlines, entrances, model floors,
  * passages), so everything built from a loaded zone — terrain aprons, stairs, the scene, the features — comes after.
  * Never rejects: a chunk that fails to load is reported; its buildings keep the footprint prism / the extruded block.
@@ -406,7 +408,7 @@ export function loadZoneLandmarkData(zone: ZoneId): Promise<void> {
         if (!c || c.buildingId !== m.buildingId || !c.blocks.length) continue;
         Object.assign(landmark, landmarkFromManifest({ ...m, blocks: [...(m.blocks ?? []), ...c.blocks], ownCollision: true }));
       }
-      for (const m of gen ?? []) if (m.zone === zone && !handBuiltIds.has(m.buildingId) && !handBuilt.some((h) => h.manifest.slug === OUTLINES_DRAWN_BY[m.buildingId])) LANDMARKS.push(landmarkFromManifest(m));
+      for (const m of gen ?? []) if (m.zone === zone && !handBuiltIds.has(m.buildingId) && !(m.buildingId in PROCEDURAL_SUPERSEDES) && !handBuilt.some((h) => h.manifest.slug === OUTLINES_DRAWN_BY[m.buildingId])) LANDMARKS.push(landmarkFromManifest(m));
     });
     dataLoads.set(zone, p);
   }
