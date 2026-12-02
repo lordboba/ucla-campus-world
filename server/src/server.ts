@@ -14,8 +14,11 @@ import { worldDir } from './worldFilesNode.ts';
 import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
 import type { ActivityConfigs } from './quests/index.ts';
 import { serveStatic, urlPathOf } from './static.ts';
+import { originAllowed } from './origin.ts';
 import { LIMITS } from './validation.ts';
 import { WeatherService, attachWeather, type FetchLike, type WeatherZoneConfig } from './weather/index.ts';
+
+export { originAllowed };
 
 export interface ServerOptions {
   /** World data for the relocation rules (tests); default: read from the published world files. */
@@ -81,26 +84,6 @@ export interface GameServer {
   /** Weather service (always present; only polls the API when ServerOptions.weather.enabled). */
   readonly weather: WeatherService;
   close(): Promise<void>;
-}
-
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
-const hostOnly = (h: string): string => h.trim().toLowerCase();
-
-/**
- * Origin policy for WebSocket upgrades (pure; see ServerOptions.allowedOrigins). Browsers always send Origin
- * on a WebSocket handshake and scripts cannot change it, so this stops other web sites from opening sockets
- * with a visitor's browser; it is not an authentication mechanism (a native client can send any header).
- */
-export function originAllowed(origin: string | undefined, host: string | undefined, allowed: readonly string[] = [], forwardedHost?: string): boolean {
-  if (origin === undefined || origin === '') return true; // not a browser
-  if (allowed.includes('*')) return true;
-  let u: URL;
-  try { u = new URL(origin); } catch { return false; } // includes the opaque origin "null" (sandboxed frames, file:)
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-  if (allowed.some((a) => a.replace(/\/+$/, '').toLowerCase() === u.origin.toLowerCase())) return true;
-  if (host !== undefined && hostOnly(host) === u.host.toLowerCase()) return true;
-  if (forwardedHost !== undefined && hostOnly(forwardedHost.split(',')[0]!) === u.host.toLowerCase()) return true;
-  return LOCAL_HOSTS.has(u.hostname.toLowerCase()); // vite dev / preview proxy on this machine
 }
 
 /** The address the per-IP cap counts: the socket's, or (behind `trustProxy` proxies) the N-th from the right of X-Forwarded-For. */
