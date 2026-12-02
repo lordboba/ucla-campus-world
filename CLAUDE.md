@@ -1,6 +1,6 @@
 # Agent rules
 
-Run `npm run typecheck && npm test && npm run build` before you commit. CI (.github/workflows/ci.yml) runs the same three commands.
+Run `npm run typecheck && npm test && npm run build` before you commit. CI (.github/workflows/ci.yml) runs the same three commands as parallel jobs; on a pull request it runs only the client tests the diff reaches. `npm run test:full` adds the slow whole-campus sweeps (`client/tests/slow.ts`), which CI runs on every push to main.
 
 ## Rule table
 

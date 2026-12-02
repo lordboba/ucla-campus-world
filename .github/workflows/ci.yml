@@ -5,8 +5,51 @@ on:
   pull_request:
 permissions:
   contents: read
+
+# The four jobs run in parallel; the run takes as long as the slowest one.
+# Pull requests run only the client tests their diff can reach; pushes to main run every test, slow sweeps included
+# (SLOW_TESTS=1, see client/tests/slow.ts).
 jobs:
-  test:
+  typecheck:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm run setup
+      - run: npm run typecheck
+
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm run setup
+      - run: npm run build
+
+  test-node:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
+      - run: npm run setup
+      - run: npm run test:node
+
+  test-client:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -14,7 +57,24 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: '*/package-lock.json'
       - run: npm run setup
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      - name: vitest
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" != pull_request ]; then
+            SLOW_TESTS=1 npm --prefix client test
+            exit 0
+          fi
+          git fetch --depth=1 origin "$BASE_SHA"
+          # vitest --changed follows imports, but not files a test reads with readFileSync (world data, scripts,
+          # config). Any changed file other than TypeScript source or Markdown runs the whole suite.
+          if git diff --name-only FETCH_HEAD HEAD | grep -qvE '^((client/(src|tests)|shared|server|tools)/.*\.ts|.*\.md)$'; then
+            npm --prefix client test
+          else
+            npm --prefix client test -- --changed FETCH_HEAD --passWithNoTests
+          fi
+      - run: npm run test:checks

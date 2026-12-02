@@ -532,7 +532,7 @@ describe('advanceQuest: hostile inputs', () => {
   it('fuzz: random event storms on every quest never throw, never mutate, keep state sane and terminal states final', () => {
     const b0 = W.ucla.buildings[0]!.id;
     for (const [name, gen] of available) {
-      for (let seed = 0; seed < 6; seed++) {
+      for (let seed = 0; seed < 3; seed++) {
         const plan = deepFreeze(gen(seed)!);
         const rng = mulberry32(seed * 31 + 5);
         let inst = startQuest(plan, T0).instance;

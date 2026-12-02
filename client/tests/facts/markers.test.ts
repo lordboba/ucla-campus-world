@@ -106,7 +106,8 @@ describe('marker placement', () => {
     for (let i = 0; i < ms.length; i++) for (let j = i + 1; j < ms.length; j++) {
       expect(Math.hypot(ms[i].x - ms[j].x, ms[i].z - ms[j].z)).toBeGreaterThan(1.5);
     }
-    expect(performance.now() - t0).toBeLessThan(500);
+    // generous: a wall-clock check on a busy CI machine; it catches an accidental O(n^3), not jitter
+    expect(performance.now() - t0).toBeLessThan(3000);
     if (real) expect(idx.warnings).toEqual([]);
   });
 });
