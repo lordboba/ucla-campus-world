@@ -141,3 +141,49 @@ describe('PerfMonitor', () => {
     expect(m.getReport().frames).toBe(0);
   });
 });
+
+describe('PerfMonitor.setScene (resolution per scene)', () => {
+  // Uncapped frames whose cost is proportional to the pixel count: the campus fits the 16.7 ms budget at ratio
+  // 1, a room is cheap enough for the maximum (desktop preset on a Retina display: 0.75 to 2).
+  const campus = (r: number) => 15 * r * r;
+  const room = (r: number) => 3 * r * r;
+  const run = (m: PerfMonitor, cost: (r: number) => number, ms: number) => { for (let t = 0; t < ms;) { const f = cost(m.pixelRatio); m.endFrame(f); t += f; } };
+
+  it('back on the campus after a building, the campus ratio comes back at once instead of the room\'s', () => {
+    const ratios: number[] = [];
+    const m = new PerfMonitor(presetSettings('desktop'), { devicePixelRatio: 2, onPixelRatio: (r) => ratios.push(r) });
+    const campusScene = {}, roomScene = {};
+    m.setScene(campusScene);
+    run(m, campus, 20000);
+    const settled = m.pixelRatio;
+    expect(settled).toBeGreaterThan(0.75);
+    expect(settled).toBeLessThanOrEqual(1.05);
+    m.setScene(roomScene); // a scene not seen before starts where the last one was
+    expect(m.pixelRatio).toBe(settled);
+    run(m, room, 60000);
+    expect(m.pixelRatio).toBe(2);
+    m.setScene(campusScene);
+    expect(m.pixelRatio).toBe(settled);
+    expect(ratios[ratios.length - 1]).toBe(settled); // applied to the renderer at the switch, before the first frame
+    // and it holds there: no step down, no probe up in the next seconds
+    const changes = ratios.length;
+    run(m, campus, 5000);
+    expect(ratios.length).toBe(changes);
+  });
+
+  it('the same scene again only forgets the history; a preset switch since keeps the remembered ratio within the new bounds', () => {
+    const m = new PerfMonitor(presetSettings('desktop'), { devicePixelRatio: 2 });
+    const campusScene = {}, roomScene = {};
+    m.setScene(campusScene);
+    run(m, campus, 20000);
+    const settled = m.pixelRatio;
+    m.setScene(campusScene);
+    expect(m.pixelRatio).toBe(settled);
+    m.setScene(roomScene);
+    run(m, room, 60000);
+    m.setSettings(presetSettings('laptop'), 2); // laptop: 0.6 to 1.5, restarts at the top
+    expect(m.pixelRatio).toBe(1.5);
+    m.setScene(campusScene);
+    expect(m.pixelRatio).toBe(settled);
+  });
+});
