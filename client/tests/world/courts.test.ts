@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { XZ } from '../../../shared/types.ts';
-import { APRON, COURT_STEP_MATERIALS, COURT_L, FENCE_H, GATE_W, openFencesForFlights, rectFrame, courtSolids, courtStairs, fenceRuns, levelCourtPads, padCorners, padDistance, planCourtPads, terraceStairs, type CourtPad, type SiteFeature } from '../../src/world/courts.ts';
+import { APRON, COURT_STEP_MATERIALS, courtKeepOut, isCourtStairId, COURT_L, FENCE_H, GATE_W, openFencesForFlights, rectFrame, courtSolids, courtStairs, fenceRuns, levelCourtPads, padCorners, padDistance, planCourtPads, terraceStairs, type CourtPad, type SiteFeature } from '../../src/world/courts.ts';
 import { pointInRing } from '../../src/world/landmarks.ts';
 import { gradeTerrainForStairs } from '../../src/world/stairs.ts';
 import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
@@ -60,6 +60,15 @@ describe('a court on a hillside', () => {
     expect(Math.abs((f.topY - f.bottomY) / f.steps - 0.155)).toBeLessThan(0.03);
     // the top lands on the walk straight out of the gate
     expect(Math.abs((b[0] - pad.gate.at[0]) * pad.gate.out[1] - (b[1] - pad.gate.at[1]) * pad.gate.out[0])).toBeLessThan(0.01);
+  });
+  it('keeps street furniture out of its gate and off its steps, not off the court beside them', () => {
+    const f = stairs[0].flights[0], keep = courtKeepOut(pads, [f]);
+    expect(isCourtStairId(stairs[0].id)).toBe(true);
+    expect(keep(pad.gate.at[0], pad.gate.at[1])).toBe(true);
+    const m: XZ = [(f.line[0][0] + f.line[1][0]) / 2, (f.line[0][1] + f.line[1][1]) / 2];
+    expect(keep(m[0], m[1])).toBe(true);
+    expect(keep(pad.c[0], pad.c[1])).toBe(false);
+    expect(keep(pad.gate.at[0], pad.gate.at[1] + GATE_W + 2)).toBe(false);   // along the fence, clear of the opening
   });
   it('has a fence all round but the gate, 3 m high, and a net across the court', () => {
     const fence = fenceRuns(pad).reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);

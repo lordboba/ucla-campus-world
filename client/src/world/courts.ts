@@ -447,6 +447,27 @@ export function terraceStairs(pads: ReadonlyArray<CourtPad>): Array<{ id: string
   return out;
 }
 
+/** Court step entries in the zone's stairs file (courtStairs / terraceStairs ids). */
+export const isCourtStairId = (id: string): boolean => /^court-pad-\d+-(court-pad-\d+-)?steps$/.test(id);
+/** Clear margin (m) kept free of street furniture round a fence opening and along a court flight. */
+export const OPENING_CLEAR = 0.8;
+
+/**
+ * Keep-out for street furniture (pois: lamps, masts, bins, benches...): the fence openings of the pads (the gate and
+ * the other openings, GATE_W wide, OPENING_CLEAR beyond on every side) and the court flights (their width plus
+ * OPENING_CLEAR, from end to end plus OPENING_CLEAR). A mapped prop standing there would block the way in.
+ */
+export function courtKeepOut(pads: ReadonlyArray<CourtPad>, flights: ReadonlyArray<Pick<Flight, 'line' | 'width'>>): (x: number, z: number) => boolean {
+  const discs = pads.flatMap((p) => (p.stadium ? [] : [p.gate.at, ...p.openings]));
+  const r = GATE_W / 2 + OPENING_CLEAR;
+  const rects = flights.filter((f) => f.line.length >= 2).map((f) => {
+    const a = f.line[0], b = f.line[f.line.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+    return { a, ux: (b[0] - a[0]) / l, uz: (b[1] - a[1]) / l, l, hw: f.width / 2 + OPENING_CLEAR };
+  });
+  return (x, z) => discs.some((d) => Math.hypot(x - d[0], z - d[1]) <= r)
+    || rects.some((q) => { const dx = x - q.a[0], dz = z - q.a[1], s = dx * q.ux + dz * q.uz; return s >= -OPENING_CLEAR && s <= q.l + OPENING_CLEAR && Math.abs(-dx * q.uz + dz * q.ux) <= q.hw; });
+}
+
 /** A thin wall along a -> b (both ends included), `t` m thick, as a ring. */
 function slab(a: XZ, b: XZ, t: number): [number, number][] {
   const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz) || 1, nx = (-dz / l) * t / 2, nz = (dx / l) * t / 2;
