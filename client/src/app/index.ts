@@ -31,6 +31,7 @@ import { register as courtyards } from './features/courtyards.ts';
 import { register as passages } from './features/passages.ts';
 import { register as traffic } from './features/traffic.ts';
 import { register as softBounds } from './features/softBounds.ts';
+import { register as scrimmage } from './features/scrimmage.ts';
 import { register as stadiumReturn } from './features/stadiumReturn.ts';
 import { register as quests } from './features/quests.ts';
 import { register as sky } from './features/sky.ts';
@@ -79,6 +80,7 @@ const FEATURES: Feature[] = [
   { name: 'minigames', register: minigames },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
+  { name: 'scrimmage', register: scrimmage },         // Game Day at the Rose Bowl: two teams run a passing play on the field
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
   // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()

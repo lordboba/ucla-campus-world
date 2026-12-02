@@ -33,9 +33,15 @@ export interface FilmShot {
   stand?: [number, number];
   /** Seconds simulated before the first frame so walkers spawn and models stream in (default 4). */
   warmup?: number;
+  /** Absolute origin [x, y, z] instead of the anchor's (e.g. the middle of the Rose Bowl field at field height). */
+  origin?: Vec3;
+  /** Map directions of the keys' x and z axes (unit vectors), e.g. across and along a field. Default: east and south. */
+  basis?: { x: [number, number]; z: [number, number] };
 }
 
 const DEFAULT_FOV = 50;
+/** Scene objects that guide a player but have no place in a film: name labels, return-point light pillars. */
+const FILM_HIDDEN = ['labels', 'return-beacons', 'field-gate-beacons'];
 
 /** Ease in and out, but keep some speed in the middle (half linear, half smoothstep). */
 export function ease(u: number): number {
@@ -87,18 +93,21 @@ export function createFilm(game: Game, groundAt: FilmGround) {
   const camTarget = new THREE.Vector3();
   let keys: FilmKey[] = [];
   let origin: Vec3 = [0, 0, 0];
+  let bx: [number, number] = [1, 0], bz: [number, number] = [0, 1];
+  const world = (v: Vec3, out: THREE.Vector3) =>
+    out.set(origin[0] + v[0] * bx[0] + v[2] * bz[0], origin[1] + v[1], origin[2] + v[0] * bx[1] + v[2] * bz[1]);
   let t = 0, fps = 30;
 
   const place = (camera: THREE.PerspectiveCamera): void => {
     const c = sampleKeys(keys, t);
-    camera.position.set(origin[0] + c.pos[0], origin[1] + c.pos[1], origin[2] + c.pos[2]);
-    camTarget.set(origin[0] + c.at[0], origin[1] + c.at[1], origin[2] + c.at[2]);
+    world(c.pos, camera.position);
+    world(c.at, camTarget);
     camera.lookAt(camTarget);
     if (Math.abs(camera.fov - c.fov) > 1e-3) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
-    // the player stands at the shot's focus only so the world gathers there: keep them and the name labels out of frame
+    // the player stands at the shot's focus only so the world gathers there: keep them and the game's guides out of frame
     game.player.avatar.group.visible = false;
-    const labels = game.scenes.current?.scene.getObjectByName('labels');
-    if (labels) labels.visible = false;
+    const scene = game.scenes.current?.scene;
+    for (const name of FILM_HIDDEN) { const o = scene?.getObjectByName(name); if (o) o.visible = false; }
   };
 
   return {
@@ -112,24 +121,26 @@ export function createFilm(game: Game, groundAt: FilmGround) {
       if (game.state.zone !== s.zone) { game.net.markTeleport(4000); await game.setZone(s.zone); }
       const zone = game.zoneData(s.zone);
       if (!zone) throw new Error(`film: zone ${s.zone} is not loaded`);
-      const [ax, az] = anchorOf(zone, s.anchor);
-      origin = [ax, groundAt(s.zone, ax, az), az];
+      const [ax, az] = s.origin ? [s.origin[0], s.origin[2]] : anchorOf(zone, s.anchor);
+      origin = s.origin ?? [ax, groundAt(s.zone, ax, az), az];
+      [bx, bz] = s.basis ? [s.basis.x, s.basis.z] : [[1, 0], [0, 1]];
       keys = [...s.keys].sort((a, b) => a.t - b.t);
       const stand = s.stand ?? [keys[0].at[0], keys[0].at[2]];
-      game.teleport(ax + stand[0], az + stand[1]);
+      const p = world([stand[0], 0, stand[1]], camTarget);
+      game.teleport(p.x, p.z);
       t = keys[0].t;
       game.cameraOverride = place;
       const warm = Math.round((s.warmup ?? 4) * fps);
       for (let i = 0; i < warm; i++) {
         game.loop.step(1 / fps);
-        if (i % 15 === 0) await new Promise((r) => setTimeout(r, 0)); // let model / texture loads resolve
+        await new Promise((r) => setTimeout(r, 15)); // real time for model / texture loads and decodes to land
       }
       return keys[keys.length - 1].t - keys[0].t;
     },
-    /** Render the frame at the current time, then advance by one frame. JPEG data URL of the canvas. */
+    /** Render the frame at the current time, then advance by one frame. JPEG data URL of the canvas ('' when quality is 0: render only). */
     frame(quality = 0.92): string {
       game.loop.step(1 / fps);
-      const url = game.renderer.domElement.toDataURL('image/jpeg', quality);
+      const url = quality > 0 ? game.renderer.domElement.toDataURL('image/jpeg', quality) : '';
       t += 1 / fps;
       return url;
     },
