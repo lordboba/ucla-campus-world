@@ -25,7 +25,7 @@ import type { StructuralDecision } from './structuralAccess.ts';
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
 import { grassMode } from './groundDetail.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
-import { OUTLINES_DRAWN_BY, disposeModel, edgeDistance, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
+import { OUTLINES_DRAWN_BY, disposeModel, edgeDistance, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, prefetchLandmarkModel, PREFETCH_AHEAD, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment, type SkyLook } from './sky.ts';
@@ -502,12 +502,15 @@ export class ExteriorScene implements GameScene {
    */
   private updateLandmarkStreaming(px: number, pz: number): void {
     const radii = streamRadii(this.quality.drawDistance);
-    const plan = planStreaming(this.streamItems(px, pz), radii);
+    const items = this.streamItems(px, pz), plan = planStreaming(items, radii);
     for (const e of plan.unload) this.unloadStreamed(e);
+    // the next few wanted models download now (only MAX_LANDMARK_LOADS decode at a time; the connection keeps going)
+    const ahead = items.filter((it) => it.state === 'unloaded' && !plan.load.includes(it.key) && streamWants(it.dist, it.structural, false, radii));
+    for (const it of ahead.sort((a, b) => a.dist - b.dist).slice(0, PREFETCH_AHEAD)) prefetchLandmarkModel(it.key.lm, it.key);
     for (const e of plan.load) {
       e.loading = true;
       const q = this.quality;
-      loadLandmarkModel(e.lm, q.anisotropy, e.lm.url, q.landmarkTextureSize).then((group) => {
+      loadLandmarkModel(e.lm, q.anisotropy, e.lm.url, q.landmarkTextureSize, e).then((group) => {
         e.loading = false;
         // still wanted where the player is NOW, under the settings of NOW?
         const stale = q.landmarkTextureSize !== this.quality.landmarkTextureSize || q.anisotropy !== this.quality.anisotropy;
