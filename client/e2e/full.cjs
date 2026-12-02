@@ -89,6 +89,7 @@ const ROYCE = 'way/422876632', PHOTO_ROOM = 'ROYCE-362';
   await a.evaluate(([x, z]) => window.__game.teleport(x, z), [wp.x, wp.z]);
   check('entrance focus', await waitFor(async () => (await state(a)).focus?.kind === 'entrance', 5000), (await state(a)).focus);
   info.entrancePrompt = (await state(a)).focus?.prompt;
+  const doorIdx = Number(String((await state(a)).focus?.id ?? '').split(':').pop()) || 0; // the door A walks in by (B follows it)
   await shot(a, '06-entrance-prompt');
   await a.keyboard.press('KeyE');
   check('A inside Royce Hall', await waitFor(async () => (await state(a)).interior === ROYCE, 5000), (await state(a)).interior);
@@ -116,8 +117,8 @@ const ROYCE = 'way/422876632', PHOTO_ROOM = 'ROYCE-362';
   await shot(b, '08-commons-lobby');
   await b.evaluate(() => window.__game.exitBuilding());
   check('B back outside', await waitFor(async () => (await state(b)).interior === null, 5000));
-  // B joins A in Royce Hall
-  await b.evaluate((id) => window.__game.enterBuilding(id, 0), ROYCE);
+  // B joins A in Royce Hall by the same door (Royce's doors open onto different storeys; indoors only the same storey is seen)
+  await b.evaluate(([id, i]) => window.__game.enterBuilding(id, i), [ROYCE, doorIdx]);
   check('A sees B in lobby', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 6000), (await state(a)).counts);
   // floors
   await a.keyboard.press('KeyF'); await sleep(500);

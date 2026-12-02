@@ -623,11 +623,16 @@ export function register(ctx: AppContext): void {
     },
     /** The same on level open ground (a synthetic flat world: the rules do not depend on the place). */
     measureFootFlat: () => measureFoot(buildAnchorIndexFromSolids({ minX: -500, maxX: 500, minZ: -500, maxZ: 500 }, []), 0, 0, 0),
-    /** The anchor the swing button would take right now: { x, y, z, kind, zip } or null (what the reticle marks). */
-    candidate: () => {
+    /**
+     * The anchor the swing button would take right now: { x, y, z, kind, zip } or null (what the reticle marks).
+     * `over`: judge it with this input instead of the last frame's (e.g. the input a scripted press will use: whether
+     * the arc is clear, and so whether it zips, depends on the heading and the movement keys).
+     */
+    candidate: (over?: Partial<TraversalInput>) => {
       if (!mover.ready()) return null;
       input.grapple = false;
-      const id = pickSwingAnchor(driver.state, input, driver.world), a = id >= 0 ? driver.world.anchors[id] : null;
+      const inp = over ? { ...input, ...over, grapple: false } : input;
+      const id = pickSwingAnchor(driver.state, inp, driver.world), a = id >= 0 ? driver.world.anchors[id] : null;
       return a ? { x: a.x, y: a.y, z: a.z, kind: a.kind, zip: lastPick.blocked } : null;
     },
     /** Simulation debug counters + the MEASUREMENT-ONLY legacyAim switch (before / after sweeps). */
