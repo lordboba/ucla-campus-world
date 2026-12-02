@@ -89,7 +89,7 @@ export interface LandmarkBlock { ring: XZ[]; /** Courtyards open to the sky thro
 /** A sloping walkable quad: y[i] = height at ring[i] (triangles 0-1-2 and 0-2-3); `under` = clear height beneath it. */
 export interface LandmarkDeck { ring: XZ[]; y: number[]; under?: number }
 /** Centre line a -> b of a corridor `width` wide; `open` false = deliberately closed. */
-export interface LandmarkTunnel { id: number | string; a: XZ; b: XZ; width: number; open: boolean; note?: string }
+export interface LandmarkTunnel { id: number | string; /** The number on its medallions (the Rose Bowl: id + 1). */ gate?: number; a: XZ; b: XZ; width: number; open: boolean; note?: string }
 export interface LandmarkGate { name: string; a: XZ; b: XZ }
 /**
  * `n` seats side by side on the line a -> b (seat k at a + (b - a)(k + 0.5) / n), facing `facing` / `face` (unit x, z).
