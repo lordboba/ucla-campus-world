@@ -73,10 +73,10 @@ export class PerfSystem {
     this.monitor.setSettings(this.current, this.dpr);
   }
 
-  /** Scene switch. Also forgets frame-time history so the loading hitch is not held against the new scene. */
+  /** Scene switch: back in a scene shown before, the resolution it had settled on there (PerfMonitor.setScene). */
   setScene(scene: THREE.Scene, camera: THREE.Camera): void {
     this.post.setScene(scene, camera);
-    this.monitor.reset();
+    this.monitor.setScene(scene);
   }
 
   /** Tone mapping the shown scene asks for (GameScene.toneMapping); null = the `toneMapping` setting decides. */

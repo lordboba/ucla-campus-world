@@ -286,6 +286,9 @@ function increaseTo(s: DrsState, next: number, cfg: DrsConfig): DrsState {
   return s;
 }
 
+/** DynamicResolution.save(): the controller's state in one scene, for resume() when that scene is shown again. */
+export interface DrsSnapshot { readonly cfg: DrsConfig; readonly state: Readonly<DrsState>; }
+
 export interface DynamicResolutionCallbacks {
   /** The pixel ratio changed; apply it (renderer + composer) and re-run the resize path. */
   onRatio?: (ratio: number) => void;
@@ -323,6 +326,26 @@ export class DynamicResolution {
 
   /** Forget history (scene switch, returning from a hidden tab). Re-arms the downgrade suggestion. */
   reset(): void { this.configure(this.cfg, this.state.ratio); }
+
+  /** What the controller has learned in the scene being shown; give it to resume() when that scene comes back. */
+  save(): DrsSnapshot { return { cfg: this.cfg, state: { ...this.state } }; }
+
+  /**
+   * Back to a scene shown before: the ratio it had settled on there, plus what it learned (a failed increase's
+   * ceiling, the probe back-off, a slow display's relaxed budget). Like reset() it forgets the frame history,
+   * warms up again and re-arms the downgrade suggestion. A snapshot taken under other bounds or another budget
+   * (a preset switch since) only gives the ratio, clamped to the current bounds.
+   */
+  resume(snap: DrsSnapshot): void {
+    this.configure(this.cfg, snap.state.ratio);
+    const c = snap.cfg;
+    if (c.minRatio !== this.cfg.minRatio || c.maxRatio !== this.cfg.maxRatio || c.budgetMs !== this.cfg.budgetMs) return;
+    const s = snap.state;
+    this.state = {
+      ...this.state, lastGood: s.lastGood, backoff: s.backoff, sinceIncrease: s.sinceIncrease,
+      ceiling: s.ceiling, ceilingLeft: s.ceilingLeft, probeStreak: s.probeStreak, budgetScale: s.budgetScale,
+    };
+  }
 
   /** Call once per rendered frame with its duration in ms. Returns the (possibly new) pixel ratio. */
   update(frameMs: number): number {
