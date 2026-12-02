@@ -186,7 +186,7 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     await T(p, () => { window.__game.traversal.setReducedMotion(false); window.__game.traversal.autopilot(null); });
 
     // ---- indoors the built-in walker runs; back outside the mover resumes
-    await T(p, () => window.__game.enterBuilding('relation/6287582'));
+    await T(p, () => window.__game.enterBuilding('way/422876632')); // Royce Hall (only fleshed-out interiors open)
     await waitFor(async () => (await T(p, () => window.__game.getState().interior)) !== null, 30000);
     await sleep(1500);
     const inside = await tstate(p), gin = await T(p, () => ({ g: window.__game.game.state.g, anim: window.__game.getState().anim }));
@@ -199,12 +199,17 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     // ---- on a roof there is always a way down: zip up Powell, run off, land (no fall damage, no stuck)
     info.roof = await T(p, () => {
       const g = window.__game, tr = g.traversal, agl = () => { const s = tr.state(); return +(s.y - g.terrainAt(s.x, s.z)).toFixed(2); };
-      // find a spot where the swing button would ZIP to a roof edge (a facade ahead, no clear arc), standing still
+      // find a spot where the swing button would ZIP to a roof edge (a facade ahead, no clear arc) - judged with the very
+      // input the press below uses (walking at the anchor): whether the arc is clear depends on the heading and the
+      // movement keys, so a candidate judged with the last frame's idle input can swing instead of zipping when pressed
       let spot = null;
       for (let dz = -120; dz <= 120 && !spot; dz += 10) for (let dx = -120; dx <= 120 && !spot; dx += 10) {
         g.teleport(165 + dx, -140 + dz);
         const c = tr.candidate(), s0 = tr.state();
-        if (c && c.zip && c.kind !== 'tree' && c.y - s0.y > 8) spot = { x: s0.x, z: s0.z, c, yaw: Math.atan2(-(c.x - s0.x), -(c.z - s0.z)) };
+        if (!c || c.kind === 'tree' || c.y - s0.y <= 8) continue;
+        const yaw = Math.atan2(-(c.x - s0.x), -(c.z - s0.z)), fire = { moveY: 1, camYaw: yaw };
+        const cf = tr.candidate(fire);
+        if (cf && cf.zip && cf.kind !== 'tree' && cf.y - s0.y > 8) spot = { x: s0.x, z: s0.z, c: cf, yaw }; // (pressed with exactly the judged input)
       }
       if (!spot) return { zip: false, reason: 'no zip candidate found' };
       g.look(spot.yaw, 0.2, 10);

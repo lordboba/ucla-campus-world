@@ -203,7 +203,7 @@ const RULES: LandmarkRule[] = [
   // zone 'jrs' (only resolved when that zone is loaded); the stamp is earned at the stadium entrance
   { id: 'jackie-robinson-stadium', name: 'Jackie Robinson Stadium', zone: 'jrs', building: { name: /^jackie robinson stadium$/i } },
   // extra anchors for the time trials
-  { id: 'boelter-hall', name: 'Boelter Hall', zone: 'ucla', building: { code: 'BOELTER', name: /^boelter hall/i } },
+  { id: 'boelter-hall', name: 'Boelter Hall', zone: 'ucla', blurb: 'Birthplace of the Internet', building: { code: 'BOELTER', name: /^boelter hall/i } },
   { id: 'founders-rock', name: "Founders' Rock", zone: 'ucla', poi: { name: /^founders.? rock/i } },
   { id: 'kerckhoff-hall', name: 'Kerckhoff Hall', zone: 'ucla', building: { name: /^kerckhoff hall/i } },
   { id: 'sculpture-garden', name: 'Murphy Sculpture Garden', zone: 'ucla', poi: { name: /murphy sculpture garden/i } },

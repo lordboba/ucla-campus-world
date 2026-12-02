@@ -18,6 +18,7 @@ import { ARPANET_DOOR, BOELTER_HALL_ID } from '../../interior/boelterRooms.ts';
 import { BOELTER_3420_FACT } from '../../landmarks/boelter3420.ts';
 import type { AppContext } from '../context.ts';
 import { asCardFacts, discoverQuietly, infoCard, landmarkList, stampIfPossible, verifiedFacts } from './interiorsPlus.ts';
+import { isEnterable } from '../../data/campus.ts';
 
 export const BOELTER_3420 = {
   key: ARPANET_DOOR.key, buildingId: BOELTER_HALL_ID, floor: ARPANET_DOOR.floor, room: ARPANET_DOOR.label, placeId: 'place/boelter-3420', landmarkId: 'boelter-3420',
@@ -86,21 +87,24 @@ export async function register(ctx: AppContext): Promise<void> {
   });
   game.bus.on('scene:changed', ({ id }) => { if (active && id !== active.id) active = null; });
 
-  // ---- findable: waypoint target, directory, landmark list
-  gameplay.guidance.extraTargets.set(BOELTER_3420.key, (from) => {
-    const e = nearestEntrance(building, from.x, from.z);
-    return { x: e[0], z: e[1], zone: 'ucla', label: BOELTER_3420.title, buildingId: building.id, classroomId: BOELTER_3420.key, floor: BOELTER_3420.floor, room: BOELTER_3420.room };
-  });
-  campus.addDirectoryEntries([{
-    kind: 'classroom', badge: 'Landmark', id: BOELTER_3420.key, title: BOELTER_3420.title,
-    sub: 'Boelter Hall · floor 3 · landmark room (1969 ARPANET lab)', buildingId: building.id,
-    hay: `${BOELTER_3420.title} boelter hall 3420 ${BOELTER_3420.key} landmark internet arpanet kleinrock imp`,
-  }]);
-  gameplay.directory?.refresh();
-  const list = landmarkList(ctx);
-  if (!list.some((l) => l.id === BOELTER_3420.landmarkId && l.indoor)) {
-    const e = building.entrances[0] ?? building.centroid;
-    list.push({ id: BOELTER_3420.landmarkId, name: BOELTER_3420.title, zone: 'ucla', pos: [e[0], e[1]], buildingId: building.id, classroomId: BOELTER_3420.key, indoor: true });
+  // ---- findable: waypoint target, directory, landmark list - only while Boelter Hall can be entered (THE ENTERABLE
+  // RULE, shared/importance.ts: only fleshed-out interiors open; a room in a building without a door is not pointed at)
+  if (isEnterable(building)) {
+    gameplay.guidance.extraTargets.set(BOELTER_3420.key, (from) => {
+      const e = nearestEntrance(building, from.x, from.z);
+      return { x: e[0], z: e[1], zone: 'ucla', label: BOELTER_3420.title, buildingId: building.id, classroomId: BOELTER_3420.key, floor: BOELTER_3420.floor, room: BOELTER_3420.room };
+    });
+    campus.addDirectoryEntries([{
+      kind: 'classroom', badge: 'Landmark', id: BOELTER_3420.key, title: BOELTER_3420.title,
+      sub: 'Boelter Hall · floor 3 · landmark room (1969 ARPANET lab)', buildingId: building.id,
+      hay: `${BOELTER_3420.title} boelter hall 3420 ${BOELTER_3420.key} landmark internet arpanet kleinrock imp`,
+    }]);
+    gameplay.directory?.refresh();
+    const list = landmarkList(ctx);
+    if (!list.some((l) => l.id === BOELTER_3420.landmarkId && l.indoor)) {
+      const e = building.entrances[0] ?? building.centroid;
+      list.push({ id: BOELTER_3420.landmarkId, name: BOELTER_3420.title, zone: 'ucla', pos: [e[0], e[1]], buildingId: building.id, classroomId: BOELTER_3420.key, indoor: true });
+    }
   }
 
   // ---- test hooks

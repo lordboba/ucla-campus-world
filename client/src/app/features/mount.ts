@@ -280,13 +280,11 @@ export function register(ctx: AppContext): void {
   /** Bear-stop prompts are for summoning: shown on foot only (C gets off anywhere). */
   let stopPrompts = false;
   const syncStopPrompts = (): void => {
-    // held back while the intro teaches look / walk / sprint / jump / swing: two prompt bars competed at second 0
-    const teaching = (ctx.services.get('intro') as { teaching?: boolean } | undefined)?.teaching === true;
-    const want = stops.length > 0 && !machine.active && !!exterior() && !teaching;
+    const want = stops.length > 0 && !machine.active && !!exterior();
     if (want === stopPrompts) return;
     stopPrompts = want;
     game.interactions.removeByOwner(STOP_OWNER);
-    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: 'Ride the mini Bruin Bear', owner: STOP_OWNER, data: st });
+    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: game.ui.touch ? 'Ride the mini Bruin Bear' : 'Ride the mini Bruin Bear (C)', owner: STOP_OWNER, data: st });
   };
   const buildStops = (zone: ZoneId): void => {
     if (zone !== 'ucla') return;

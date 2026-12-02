@@ -263,12 +263,23 @@ describe('Landmark Tour', () => {
     expect(m.get('bruin-bear')!.poiId).toBe('node/566579946');
     if (W.rosebowl) expect(m.get('rose-bowl')?.zone).toBe('rosebowl');
   });
-  it('200 seeds: all 8 campus stops once each, optional bus legs last', () => {
+  it('200 seeds: all 8 campus landmarks once each, one classroom stop in an enterable building, optional bus legs last', () => {
+    const idx = indexQuestData(data);
     sweep((d, s) => generateLandmarkTour(d, s), 8, (p) => {
       const required = p.objectives.filter((o) => o.optional !== true);
       const optional = p.objectives.filter((o) => o.optional === true);
-      expect(required).toHaveLength(8);
-      expect(new Set(required.map((o) => (o.kind === 'read-plaque' ? o.landmarkId : ''))).size).toBe(8);
+      expect(required).toHaveLength(9);
+      const plaques = required.filter((o) => o.kind === 'read-plaque');
+      expect(new Set(plaques.map((o) => (o.kind === 'read-plaque' ? o.landmarkId : ''))).size).toBe(8);
+      // the indoor stop (THE ENTERABLE RULE: only fleshed-out interiors open): a room the quest index offers, in Royce
+      // Hall when it has one (the signature interior on the quad), never Boelter 3420
+      const rooms = required.filter((o) => o.kind === 'enter-classroom');
+      expect(rooms).toHaveLength(1);
+      const room = rooms[0]!;
+      if (room.kind !== 'enter-classroom') throw new Error('shape');
+      expect(idx.roomById.has(room.classroomId)).toBe(true);
+      if (idx.roomsByBuilding.get('way/422876632')?.length) expect(room.buildingId).toBe('way/422876632');
+      expect(required.some((o) => o.kind === 'read-plaque' && o.landmarkId === 'boelter-3420')).toBe(false);
       expect(p.objectives.slice(required.length)).toEqual(optional);
       for (const o of optional) {
         if (o.kind !== 'read-plaque') throw new Error('shape');

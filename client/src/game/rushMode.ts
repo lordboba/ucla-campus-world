@@ -6,7 +6,9 @@
 // The server keeps running rounds for everybody (the protocol has no join message); joining
 // only decides whether THIS client shows the banner, guides the player and claims.
 
+import { roomsInEnterableBuildings } from '../../../shared/importance.ts';
 import type { GameState, PlayerState } from '../../../shared/types.ts';
+import { isEnterable } from '../data/campus.ts';
 import type { Guidance } from './guidance.ts';
 import { applyWaypoint, type GameplayCampus, type GameplayHost } from './host.ts';
 import { LOCAL_PLAYER_ID, LocalRush, nextPhase, scoreRows, type RushEvent, type RushPhase, type ScoreRow } from './rush.ts';
@@ -90,8 +92,10 @@ export class RushMode {
   private targets(): { id: string; osmBuildingId?: string }[] {
     const c = this.campus;
     if (!c) return [];
-    // every walk-in classroom is a possible target; hostOf is the building it is actually in
-    return c.classrooms.filter((r) => c.hostOf.has(r.id)).map((r) => ({ id: r.id, osmBuildingId: c.hostOf.get(r.id) }));
+    // every walk-in classroom is a possible target; hostOf is the building it is actually in, and that building must be
+    // one the player can enter (THE ENTERABLE RULE: the same filter as the server's targets, shared/importance.ts)
+    const rooms = c.classrooms.filter((r) => c.hostOf.has(r.id)).map((r) => ({ id: r.id, osmBuildingId: c.hostOf.get(r.id) }));
+    return roomsInEnterableBuildings(rooms, (id) => { const b = c.buildingById.get(id); return b ? isEnterable(b) : undefined; });
   }
 
   private startLocal(): void {

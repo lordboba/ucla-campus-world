@@ -228,14 +228,15 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await outside(a);
     await a.evaluate(() => { try { window.__game.setSkyForTest({ time: 'noon', weather: 'clear' }); } catch { /* */ } });
 
-    // ---------------- Landmark Tour (plaques, Boelter 3420 by walking in, bus legs)
+    // ---------------- Landmark Tour (plaques - Boelter Hall's at its door -, one classroom walked into, bus legs)
+    // (THE ENTERABLE RULE opens only fleshed-out interiors: the indoor stop is a Royce Hall room, not Boelter 3420)
     await a.evaluate(() => window.__game.quests.start('landmark-tour', 7));
     await sleep(400);
     st = await qs(a);
-    check('landmark-tour: a plaque to read at the first stop', st.solo.objective.kind === 'read-plaque' && (!!st.props.plaque || /3420/.test(st.solo.objective.label)), st.props);
+    check('landmark-tour: a plaque to read at the first stop', st.solo.objective.kind === 'read-plaque' && !!st.props.plaque, st.props);
     fin = await a.evaluate(() => window.__game.quests.finish());
     info.tour = fin.steps;
-    check('landmark-tour: every stop incl. Boelter 3420, Fox Theater and the bus legs', fin.ok && fin.steps.some((s) => /BOELTER-3420/.test(s)) && fin.steps.some((s) => /fox-theater/.test(s)) && fin.steps.some((s) => /rose-bowl/.test(s)) && fin.result.mastery, fin);
+    check('landmark-tour: every stop incl. a Royce Hall classroom, Boelter Hall, Fox Theater and the bus legs', fin.ok && fin.steps.some((s) => /enterRoom ROYCE-/.test(s)) && fin.steps.some((s) => /read plaque boelter-hall/.test(s)) && !fin.steps.some((s) => /BOELTER-3420/.test(s)) && fin.steps.some((s) => /fox-theater/.test(s)) && fin.steps.some((s) => /rose-bowl/.test(s)) && fin.result.mastery, fin);
     await outside(a);
 
     // ---------------- Steam Tunnel Survey
@@ -364,8 +365,11 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
 
     // ---------------- Hide and Seek in classrooms: secrecy, found by walking in, result
     const small = await a.evaluate(() => {
+      // only buildings the player can enter (THE ENTERABLE RULE, shared/importance.ts: the directory badges every other
+      // named building "Exterior"); the server's generateHideSeek refuses any other building
       const c = window.__game.campus, by = new Map();
-      for (const r of c.classrooms) { const h = c.hostOf.get(r.id); if (!h || r.offCampusId || h !== r.osmBuildingId) continue; if (!by.has(h)) by.set(h, []); by.get(h).push(r); }
+      const enterable = new Set(c.directory().filter((e) => e.kind === 'building' && e.badge !== 'Exterior').map((e) => e.id));
+      for (const r of c.classrooms) { const h = c.hostOf.get(r.id); if (!h || r.offCampusId || h !== r.osmBuildingId || !enterable.has(h)) continue; if (!by.has(h)) by.set(h, []); by.get(h).push(r); }
       const ok = [...by.entries()].filter(([, rs]) => rs.length >= 4 && rs.length <= 8).sort((x, y) => new Set(x[1].map((r) => r.floor)).size - new Set(y[1].map((r) => r.floor)).size || x[1].length - y[1].length);
       return ok.length ? ok[0][0] : null;
     });

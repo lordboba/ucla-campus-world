@@ -6,6 +6,7 @@ import { BOELTER_HALL_ID, SCI_LAB } from '../../interior/boelterRooms.ts';
 import { buildSciLab, SCI_LAB_ROOM } from '../../landmarks/sciLab.ts';
 import type { AppContext } from '../context.ts';
 import { landmarkList } from './interiorsPlus.ts';
+import { isEnterable } from '../../data/campus.ts';
 import { socialService } from './social.ts';
 
 class SciLabScene extends LandmarkRoomScene<ReturnType<typeof buildSciLab>> {
@@ -58,6 +59,9 @@ export function register(ctx: AppContext): void {
     ],
     create: (info) => new SciLabScene(info, ctx),
   });
+  // findable (waypoint target, directory, landmark list) only while Boelter Hall can be entered (THE ENTERABLE RULE,
+  // shared/importance.ts: only fleshed-out interiors open; a room in a building without a door is not pointed at)
+  if (!isEnterable(building)) return;
   gameplay.guidance.extraTargets.set(SCI_LAB.key, (from) => {
     const [x, z] = nearestEntrance(building, from.x, from.z);
     return { x, z, zone: 'ucla', label: SCI_LAB.title, buildingId: building.id, classroomId: SCI_LAB.key, floor: SCI_LAB.floor, room: SCI_LAB.label };

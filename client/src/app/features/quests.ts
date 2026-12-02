@@ -281,10 +281,10 @@ export async function register(ctx: AppContext): Promise<void> {
   }
 
   // The tracker never covers the HUD it shares the screen with (quests/ui/trackerLayout.ts picks the spot): the
-  // location line + Menu / Activities, minimap, guide bar / rush banner, the indoor header, the interaction prompt,
-  // the intro chip and - on touch - the joystick and every button. It is taken away while a panel / the map / a
+  // location line + Menu / Activities, minimap, guide bar / rush banner, the indoor header, the interaction prompt
+  // and - on touch - the joystick and every button. It is taken away while a panel / the map / a
   // radial wheel is open (they are full-screen or centred; the tracker used to draw over the map).
-  const TRACKER_AVOID = '#hud-info, .hud-buttons > *, #touch-activities, .minimap, #guide-bar, .gp-rush, .int-chip, #prompt, .touch-stick, .touch-buttons, .touch-swing, #touch-bear, #touch-dash, .ucw-intro-chip, .ucw-tip, #trav-combo, .mg-hud';
+  const TRACKER_AVOID = '#hud-info, .hud-buttons > *, #touch-activities, .minimap, #guide-bar, .gp-rush, .int-chip, #prompt, .touch-stick, .touch-buttons, .touch-swing, #touch-bear, #touch-dash, #trav-combo, .mg-hud';
   function trackerSurroundings(): TrackerSurroundings {
     const root = game.ui.root, obstacles: LayoutRect[] = [];
     // (the quest UI's own panels - board, lobby, viewer - are modal layers over the tracker: it stays where it is under them)

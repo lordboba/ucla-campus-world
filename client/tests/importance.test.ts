@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import {
   FLESHED_OUT_REASONS, VENUE_BUILDINGS, LANDMARK_BUILDINGS, LANDMARK_ROOM_BUILDINGS, MINIGAME_VENUE_BUILDINGS, PUBLIC_KINDS, SIGNATURE_INTERIOR_BUILDINGS, WALK_IN_VENUE_BUILDINGS,
   buildingImportance, clauseOf, enterablePredicate, hasUsableDoor, importanceContext, publicKinds, summarizeImportance,
+  roomsInEnterableBuildings,
 } from '../../shared/importance.ts';
 import { questDataFromFiles } from '../../shared/quests/data.ts';
 import { generateHideSeek } from '../../shared/quests/generators.ts';
@@ -101,6 +102,19 @@ describe('the rule on the published world', () => {
   const ctx = installImportanceFromWorld(undefined, files);
   const ucla = files.zones.ucla!, campus = new Campus(ucla, files.classrooms!);
   const byId = new Map(ucla.buildings.map((b) => [b.id, b]));
+
+  it('Class Rush targets (server and offline): only rooms in enterable buildings, by the one shared filter', () => {
+    const rooms = campus.classrooms.filter((r) => campus.hostOf.has(r.id)).map((r) => ({ id: r.id, osmBuildingId: campus.hostOf.get(r.id) }));
+    const enterable = (id: string): boolean | undefined => { const b = campus.buildingById.get(id); return b ? isEnterable(b) : undefined; };
+    const targets = roomsInEnterableBuildings(rooms, enterable);
+    expect(targets.length).toBeGreaterThan(20);
+    expect(targets.length).toBeLessThan(rooms.length);
+    for (const t of targets) expect(enterable(t.osmBuildingId!), t.id).toBe(true);
+    expect(targets.some((t) => t.id === 'GEFFENHL-207' || t.id === 'BOELTER-3400')).toBe(false); // the rooms the offline rush used to pick
+    expect(targets.some((t) => t.osmBuildingId === 'way/422876632')).toBe(true);                // Royce Hall's rooms stay
+    // a room whose building is not known stays (nothing to check it against); one without a building id stays too
+    expect(roomsInEnterableBuildings([{ id: 'a', osmBuildingId: 'way/x' }, { id: 'b' }], () => undefined).map((r) => r.id)).toEqual(['a', 'b']);
+  });
 
   it('zone ucla: only the buildings with a fleshed-out interior open — signature interiors, dorms, dining venues', () => {
     const s = summarizeImportance(ucla.buildings, ctx);
