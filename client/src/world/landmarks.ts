@@ -66,6 +66,12 @@ export interface LandmarkManifest {
   /** The manifest's `blocks` ARE the building's collision (generated lidar models: tools/blender/procgen/collision.py
    *  writes the massing parts the model is built from): the OSM footprint prism is left out while the model is shown. */
   ownCollision?: boolean;
+  /** Other buildings of the zone the model also draws (OSM building:parts inside it, e.g. Ackerman's Food Court): no
+   *  extrusion and no footprint prism of theirs while the model is shown, like the model's own building. */
+  alsoReplaces?: string[];
+  /** Outline (game x, z) under which the terrain continues the ground around the model instead of the building's flat
+   *  pad, for a model whose walls reach below its lowest neighbour (world/groundFill.ts): no trench along its walls. */
+  groundFill?: [number, number][];
 }
 
 /** [x, z] in zone coordinates. */
@@ -238,6 +244,10 @@ export interface Landmark {
   structural: boolean;
   /** See LandmarkManifest.ownCollision: `walls` (its blocks) stand in for the footprint prism while the model is shown. */
   ownCollision?: boolean;
+  /** See LandmarkManifest.alsoReplaces. */
+  alsoReplaces?: readonly string[];
+  /** See LandmarkManifest.groundFill. */
+  groundFill?: readonly [number, number][];
 }
 
 /** See Landmark.structural (Powell and Kerckhoff have 2 ramps: their front steps; Drake Stadium 76; the Rose Bowl 13,278). */
@@ -327,6 +337,8 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
     structural: !!m.buildingId && ramps.length >= STRUCTURAL_RAMPS,
     groundBounds: [Math.min(minX, dx0 - DECK_MARGIN), Math.max(maxX, dx1 + DECK_MARGIN), Math.min(minZ, dz0 - DECK_MARGIN), Math.max(maxZ, dz1 + DECK_MARGIN)],
     ownCollision: !!m.ownCollision && walls.length > 0,
+    alsoReplaces: m.alsoReplaces,
+    groundFill: m.groundFill,
     groundAt(x, z, fromY) {
       const low = rampAt(x, z);
       if (fromY === undefined || !decks.length) return low;

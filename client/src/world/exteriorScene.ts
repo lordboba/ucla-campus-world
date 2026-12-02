@@ -209,6 +209,8 @@ export class ExteriorScene implements GameScene {
     // outlines that another building's hand-built model draws (landmarks.ts OUTLINES_DRAWN_BY): their extrusion is that model's stand-in
     const drawnBy = Object.entries(OUTLINES_DRAWN_BY).filter(([id, slug]) => zone.buildings.some((b) => b.id === id) && this.landmarks.some((l) => l.slug === slug));
     for (const [id] of drawnBy) this.modelled.add(id);
+    // and the buildings a model's manifest says it also draws (LandmarkManifest.alsoReplaces: Ackerman's old parts)
+    for (const lm of this.landmarks) for (const id of lm.alsoReplaces ?? []) this.modelled.add(id);
     const modelled = quality.landmarkModels ? this.modelled : this.structural;
 
     this.sky = buildSky(this.scene, terrain, { shadows: quality.shadows, shadowMapSize: quality.shadowMapSize });
@@ -231,7 +233,7 @@ export class ExteriorScene implements GameScene {
         center = [b.centroid[0], b.centroid[1]]; radius = 0;
         for (const p of b.footprint) radius = Math.max(radius, Math.hypot(p[0] - center[0], p[1] - center[1]));
       }
-      const ids = [lm.buildingId, ...drawnBy.filter(([, slug]) => slug === lm.slug).map(([id]) => id)];
+      const ids = [lm.buildingId, ...drawnBy.filter(([, slug]) => slug === lm.slug).map(([id]) => id), ...(lm.alsoReplaces ?? [])];
       const meshes = standIns.group.children.filter((o) => ids.some((id) => o.name === `chunk:${id}:walls` || o.name === `chunk:${id}:roofs`));
       for (const o of meshes) { const g = (o as THREE.Mesh).geometry; g.computeBoundingSphere(); }
       this.streamed.push({ lm, center, radius, standIn: meshes, model: null, loading: false, failed: false, triangles: 0, textureBytes: 0 });

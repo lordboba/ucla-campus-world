@@ -7,13 +7,18 @@
 import { siteFor } from '../landmarks/glbSites.ts';
 import { LANDMARKS } from './landmarks.ts';
 
-/** [x0, x1, z0, z1] of every landmark ramp of the zone (zones whose manifests load lazily: those loaded so far). */
+/** [x0, x1, z0, z1] of every landmark ramp and deck of the zone (zones whose manifests load lazily: those loaded so far). */
 export function landmarkRampRects(zone: string): [number, number, number, number][] {
   const out: [number, number, number, number][] = [];
   for (const lm of LANDMARKS) {
     if (lm.zone !== zone) continue;
     const [dx, dz] = siteFor(lm)?.offset ?? [0, 0];
     for (const r of lm.ramps) out.push([r.x0 + dx, r.x1 + dx, r.z0 + dz, r.z1 + dz]);
+    // decks are walked steps too (e.g. Ackerman's corner fan: one sloped quad between two flights)
+    for (const d of lm.decks ?? []) {
+      const xs = d.ring.map((q) => q[0]), zs = d.ring.map((q) => q[1]);
+      out.push([Math.min(...xs) + dx, Math.max(...xs) + dx, Math.min(...zs) + dz, Math.max(...zs) + dz]);
+    }
   }
   return out;
 }

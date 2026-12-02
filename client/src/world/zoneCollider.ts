@@ -42,7 +42,9 @@ export function buildZoneCollider(collider: CollisionGrid, zone: Pick<Zone, 'id'
   // generated (lidar) models carry their massing parts as blocks: those are the building's collision while the models
   // are drawn, so nobody stands on (or walks through) an OSM prism of another height and outline than the model
   const ownCollision = new Set(landmarkModels ? landmarks.filter((l) => l.ownCollision).map((l) => l.buildingId) : []);
-  addTerrainBuildingSolids(collider, zone, terrain, ownCollision.size ? new Set([...structural, ...ownCollision]) : structural, lifts);
+  // buildings a model also draws (LandmarkManifest.alsoReplaces): no prism of theirs either while the models are drawn
+  const alsoOpen = landmarkModels ? landmarks.flatMap((l) => l.alsoReplaces ?? []) : [];
+  addTerrainBuildingSolids(collider, zone, terrain, ownCollision.size || alsoOpen.length ? new Set([...structural, ...ownCollision, ...alsoOpen]) : structural, lifts);
   const indexOf = new Map(zone.buildings.map((b, i) => [b.id, i]));
   const landmarkBase = new Map<Landmark, number>();
   const firstModelSolid = collider.polys.length;

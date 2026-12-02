@@ -8,6 +8,7 @@
 // the terrain's planes. A zone without a terrain file is flat (Terrain.flat()).
 
 import type { XZ, ZoneId } from '../../../shared/types.ts';
+import { fillGroundUnderModels } from './groundFill.ts';
 import { gradeTerrainForStairs, skipFlightsOnRamps, type StairsFile } from './stairs.ts';
 import { landmarkRampRects } from './stairSkips.ts';
 import { levelLandmarkAprons } from './apron.ts';
@@ -216,6 +217,8 @@ export function loadTerrain(zone: string): Promise<Terrain> {
         // (the stairs are graded on the levelled ground; a flight ending at an apron's edge — the steps on Bruin Walk, 2 m
         // from Pauley's plaza — may pull the nodes beside it back to the lidar ground, a few cm: still under the paving)
         for (const a of levelLandmarkAprons(zone, h, meta, meta.bases ?? {})) console.info(`[terrain] ${zone}: apron of ${a.slug} levelled at ${a.level} (${a.moved} of ${a.inside} nodes moved, ${a.lowered} lowered beside it; max -${a.maxDrop.toFixed(2)} / +${a.maxRise.toFixed(2)} m)`);
+        // landmark models whose walls reach below the ground around them: no flat pad (and no trench along the walls)
+        fillGroundUnderModels(zone, h, meta);
         // the ground fitted to the outdoor stairs (stairs.ts), before anything is placed on it
         const sr = await fetch(`world/${zone}.stairs.json`, { cache: 'no-cache' }).catch(() => null);
         if (sr?.ok && !(sr.headers.get('content-type') ?? '').includes('text/html')) {
