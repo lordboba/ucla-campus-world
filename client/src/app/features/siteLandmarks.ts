@@ -13,7 +13,7 @@
 // info card per sculpture (title + artist) on interaction.
 // Our procedural versions (app/features/landmarks.ts) step aside through landmarks/supersede.ts and come back when
 // the setting is off or a model fails to load; registry entry, fact plaque position and grapple points are ours
-// either way. Also here: the player faces the Bruin Bear when the game starts (world/loader.ts SPAWN_OVERRIDES).
+// either way. Also here: the player faces Royce Hall from the quad when the game starts (world/loader.ts SPAWN_OVERRIDES).
 //
 // NEXT BATCH (no code needed unless noted):
 //   - Kerckhoff Hall, Drake Stadium (building landmarks, manifest.buildingId set): the exterior scene loads them,
@@ -412,7 +412,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   // the procedural pieces are rebuilt on a preset change (after this event's other listeners ran)
   game.bus.on('quality:changed', () => { queueMicrotask(plaques); });
 
-  // ------------------------------------------------------------------ spawn: face the Bruin Bear
+  // ------------------------------------------------------------------ spawn: face Royce Hall across the quad
   const spawnView = (zone: ZoneId): { spawn: [number, number]; lookAt: [number, number]; yaw: number } | null => {
     const o = SPAWN_OVERRIDES[zone];
     return o ? { spawn: o.spawn, lookAt: o.lookAt, yaw: yawTo(o.spawn, o.lookAt) } : null;
