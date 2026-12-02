@@ -27,6 +27,7 @@ import { register as perf } from './features/perf.ts';
 import { register as pois } from './features/pois.ts';
 import { register as stairs } from './features/stairs.ts';
 import { register as tennisCourts } from './features/tennisCourts.ts';
+import { register as intramuralField } from './features/intramuralField.ts';
 import { register as courtyards } from './features/courtyards.ts';
 import { register as passages } from './features/passages.ts';
 import { register as traffic } from './features/traffic.ts';
@@ -53,6 +54,7 @@ const FEATURES: Feature[] = [
   { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
   { name: 'stairs', register: stairs },           // OSM stairways through one stair abstraction (railings from OSM tags); before pois, which then skips its own stair corridors
   { name: 'tennisCourts', register: tennisCourts }, // fences, nets and their collision on the levelled tennis pads (world/courts.ts; steps are outdoor stairs)
+  { name: 'intramuralField', register: intramuralField }, // the Intramural Field east of Drake: turf, fence, netting, light towers, goals, bleachers, scaffold tower
   { name: 'passages', register: passages },       // portal frames + lights of the passages the loader cut open (world/passages.json)
   { name: 'courtyards', register: courtyards },   // courtyard ground treatment, plants, passages (the loader already cut / opened them)
   { name: 'bikes', register: bikes },             // bike racks, shelters, share docks, parked bicycles (world/bike.json; before pois: its procedural racks step aside)
