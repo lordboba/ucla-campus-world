@@ -10,7 +10,7 @@
 //     tick(now?)                               from the hub's 10 Hz tick (rush timers, activity clocks, idle lobbies)
 //     onRushClaim(playerId, classroomId)       the legacy { t: 'claim' } -> ClaimResult (broadcasts on success)
 //     isRushOptedIn(id), gameFor(id)           opt-in predicate / per-viewer GameState for legacy messages
-//     redactSnap(viewerId, players)            hide unfound hiders from the seeker in the 10 Hz 'snap'
+//     redactSnap(viewerId, players)            hide unfound hiders from the seeker in the 10 Hz 'moves'
 //     lobbyList(), board(questId), .lobbies (LobbyManager), .boards (SoloBoards), .rush (RushOptIn | null)
 //   interface QuestHost { send(playerId, msg), broadcast(msg, filter?), getPlayer(id), now(), random?() }
 //   validateC2SQuest(raw) -> { ok, msg } | { ok: false, error }      pure validation of every C2SQuest
@@ -50,12 +50,8 @@
 //          for (const [id, c] of this.players) if (!filter || filter(id)) try { c.transport.send(data) } catch {}
 //        }
 //   5. 'state' case, after the fields were copied onto `player`: this.quests.onPlayerState(player.id, player).
-//   6. Hide and Seek secrecy in Hub.tick: instead of one serialised 'snap' for everyone,
-//        const roster = this.roster();
-//        for (const [id, c] of this.players) {
-//          const view = this.quests.redactSnap(id, roster);          // === roster for almost everybody
-//          c.transport.send(view === roster ? shared : JSON.stringify({ t: 'snap', players: view }));
-//        }
+//   6. Hide and Seek secrecy in Hub.tick: each receiver's 'moves' entries are built from
+//        const view = this.quests.redactSnap(id, zonePlayers);     // === zonePlayers for almost everybody
 //      The client must not draw players whose interior is HIDDEN_INTERIOR ('~hidden').
 //
 // BEHAVIOUR NOTES

@@ -73,7 +73,7 @@ class Client {
       const i = this.inbox.findIndex((m) => m.t === t && pred(m as Extract<S2C, { t: T }>));
       if (i >= 0) return this.inbox.splice(i, 1)[0] as Extract<S2C, { t: T }>;
       const left = deadline - Date.now();
-      if (left <= 0) throw new Error(`timeout waiting for '${t}'; inbox: ${JSON.stringify(this.inbox.filter((m) => m.t !== 'snap')).slice(0, 400)}`);
+      if (left <= 0) throw new Error(`timeout waiting for '${t}'; inbox: ${JSON.stringify(this.inbox.filter((m) => m.t !== 'moves')).slice(0, 400)}`);
       await new Promise<void>((res) => { const timer = setTimeout(res, left); this.waiters.push(() => { clearTimeout(timer); res(); }); });
     }
   }
@@ -129,7 +129,7 @@ test('ws: upgrade only on /ws', async () => {
   assert.match(err.message, /404/);
 });
 
-test('two real clients: join / state / snap / claim / leave', async () => {
+test('two real clients: join / state / moves / claim / leave', async () => {
   const a = await new Client().open();
   a.send({ t: 'join', name: '  Alice  ', color: '#2774AE' });
   const wa = await a.next('welcome');
@@ -148,25 +148,24 @@ test('two real clients: join / state / snap / claim / leave', async () => {
   assert.match(joined.player.color, /^#[0-9a-f]{6}$/);
   assert.deepEqual(JSON.parse((await get('/healthz')).body.toString()), { ok: true, players: 2 });
 
-  // state -> snap
+  // state -> moves (only what changes while walking; name and colour came with welcome / joined)
   a.send({ t: 'state', zone: 'ucla', interior: null, room: null, p: [12.5, 1, -40], yaw: 1.25, anim: 'run' });
-  const snap = await b.next('snap', (m) => m.players.some((p) => p.id === wa.id && p.p[0] === 12.5));
-  assert.equal(snap.players.length, 2);
-  assert.deepEqual(snap.players.find((p) => p.id === wa.id), {
-    id: wa.id, name: 'Alice', color: '#2774ae', zone: 'ucla', interior: null, room: null, p: [12.5, 1, -40], yaw: 1.25, anim: 'run',
-  });
-  // snapshots arrive continuously while somebody moves (every 20 ms in this test, 100 ms in production) ...
-  const n0 = b.inbox.filter((m) => m.t === 'snap').length;
+  const moves = await b.next('moves', (m) => m.players.some((p) => p.id === wa.id && p.p[0] === 12.5));
+  assert.equal(moves.zone, 'ucla');
+  assert.deepEqual(moves.players.find((p) => p.id === wa.id), { id: wa.id, p: [12.5, 1, -40], yaw: 1.25, anim: 'run' });
+  // a nearby player's movement arrives every tick while they move (every 20 ms in this test, 100 ms in production) ...
+  const movesOf = (id: string) => b.inbox.filter((m) => m.t === 'moves' && m.players.some((p) => p.id === id)).length;
+  const n0 = movesOf(wa.id);
   for (let i = 1; i <= 10; i++) {
     a.send({ t: 'state', zone: 'ucla', interior: null, room: null, p: [12.5 + i * 0.1, 1, -40], yaw: 1.25, anim: 'run' });
     await new Promise((r) => setTimeout(r, 20));
   }
-  assert.ok(b.inbox.filter((m) => m.t === 'snap').length - n0 >= 4);
-  // ... and stop (apart from a 1 Hz keep-alive) when nobody does
+  assert.ok(movesOf(wa.id) - n0 >= 4);
+  // ... and nothing at all once they stand still (no keep-alive: no news is no change)
   await new Promise((r) => setTimeout(r, 60));
-  const n1 = b.inbox.filter((m) => m.t === 'snap').length;
+  const n1 = b.inbox.filter((m) => m.t === 'moves').length;
   await new Promise((r) => setTimeout(r, 200));
-  assert.ok(b.inbox.filter((m) => m.t === 'snap').length - n1 <= 1);
+  assert.equal(b.inbox.filter((m) => m.t === 'moves').length - n1, 0);
 
   // malformed input -> error, connection survives
   a.send('this is not json');

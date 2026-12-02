@@ -60,7 +60,6 @@ export interface ServerOptions {
   minClaimMs?: number;
   /** See HubOptions.spaceChangeMinMs (default 1 s here). */
   spaceChangeMinMs?: number;
-  idleSnapMs?: number;
   /**
    * Live weather (api.weather.gov), shared by all players: an S2CWeather on join and on every change.
    * Off unless `enabled` (the entry point enables it; tests leave it off or inject `fetchImpl`, so the
@@ -115,7 +114,6 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     maxPlayers: opts.maxPlayers,
     minClaimMs: opts.minClaimMs ?? 3_000,
     spaceChangeMinMs: opts.spaceChangeMinMs ?? 1_000,
-    idleSnapMs: opts.idleSnapMs,
     quests: { configs: opts.questConfigs ?? worldQuestConfigs(worldSources, log) },
     minigames: { tunnels: worldTunnels(worldSources, log) },
     world,

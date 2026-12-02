@@ -1,7 +1,7 @@
 // Player roster + protocol handling, independent of sockets. The transport hands in raw text
 // frames and a `send` callback per connection; clock/random are injected.
 import { isC2SQuestType } from '../../shared/quests/protocol.ts';
-import type { PlayerState, S2C, ZoneId } from '../../shared/types.ts';
+import { NET_FAR_MS, netNear, type PlayerMove, type PlayerState, type S2C, type ZoneId } from '../../shared/types.ts';
 import { ClassRush, type GameOptions } from './game.ts';
 import { QuestServer, fixtureActivityConfigs, type ActivityConfigs, type LobbyOptions } from './quests/index.ts';
 import { SocialService, isC2SSocialType } from './social/index.ts';
@@ -30,14 +30,18 @@ export interface Conn {
   /** Explicit teleports (state frames flagged tp): RELOCATION.teleportBurst per teleportWindowMs. */
   teleports: RateLimiter;
   flood: RateLimiter;
+  /** This player's 'moves' entry, serialised; null after an accepted state report (rebuilt on the next tick). */
+  moveJson: string | null;
+  /** Equipped cosmetics changed: a 'look' goes to everybody on the next tick (at most one per tick and player). */
+  lookDirty: boolean;
+  /** Per player in this receiver's zone: the 'moves' entry it was last sent, and when. Absent = never sent. */
+  sent: Map<string, { json: string; at: number }>;
 }
 
 export interface HubOptions extends GameOptions {
   maxPlayers?: number;
   /** Minimum time between two zone/interior changes of one player; faster ones are ignored. Default 0 (off). */
   spaceChangeMinMs?: number;
-  /** A snapshot is sent every tick while anything changes, and at least this often when nothing does. Default 1000. */
-  idleSnapMs?: number;
   /**
    * Opt-in quests (server/src/quests): per-round configs for Bear Tag / Hide and Seek (server.ts builds them
    * from the published world data; the default is a tiny fixture so the hub works without files) and lobby tuning.
@@ -67,12 +71,8 @@ export class Hub {
   private readonly players = new Map<string, Conn>();
   private seq = 0;
   private readonly spaceChangeMinMs: number;
-  private readonly idleSnapMs: number;
   private readonly world: WorldAnchors | null;
-  /** Zones in which some player state changed since that zone's last snapshot. */
-  private readonly dirtyZones = new Set<ZoneId>();
-  private readonly lastSnapAt = new Map<ZoneId, number>();
-  /** Somebody changed zone (or joined) since the last tick: the light global 'roster' goes out with the next snapshot. */
+  /** Somebody changed zone (or joined) since the last tick: the light global 'roster' goes out with the next tick. */
   private zonesDirty = false;
   private readonly joinHooks = new Set<(send: (msg: S2C) => void, player: PlayerState) => void>();
 
@@ -80,7 +80,6 @@ export class Hub {
     this.now = opts.now;
     this.maxPlayers = opts.maxPlayers ?? LIMITS.maxPlayers;
     this.spaceChangeMinMs = opts.spaceChangeMinMs ?? 0;
-    this.idleSnapMs = opts.idleSnapMs ?? 1000;
     this.world = opts.world ?? null;
     this.game = new ClassRush(opts);
     const { configs, ...lobbyOpts } = opts.quests ?? {};
@@ -124,6 +123,9 @@ export class Hub {
       reloc: { fix: null, doorInterior: null, boarded: false },
       teleports: new RateLimiter(RELOCATION.teleportBurst, RELOCATION.teleportWindowMs),
       flood: new RateLimiter(LIMITS.floodBurst, LIMITS.floodWindowMs),
+      moveJson: null,
+      lookDirty: false,
+      sent: new Map(),
     };
     this.conns.add(conn);
     return conn;
@@ -135,7 +137,7 @@ export class Hub {
     if (!p) return;
     conn.player = null;
     this.players.delete(p.id);
-    this.dirtyZones.add(p.zone);
+    for (const c of this.players.values()) c.sent.delete(p.id); // 'left' tells them; no 'gone' needed
     // lobbies, Class Rush opt-in (opted-in players get the updated rush:state) and rate limiters
     this.quests.onLeave(p.id);
     this.social.onLeave(p.id); // frees the seat
@@ -154,14 +156,20 @@ export class Hub {
   }
 
   /**
-   * Call at 10 Hz: advances the opt-in activities and sends snapshots when any player state changed since
-   * the last one (or as a keep-alive every idleSnapMs). No-op with zero players.
+   * Call at 10 Hz: advances the opt-in activities and sends every receiver the movement it has not seen yet.
+   * No-op with zero players.
    *
-   * INTEREST MANAGEMENT: a snapshot only lists the players in the RECEIVER's zone (always including the
-   * receiver), so a player at the Rose Bowl costs the campus crowd nothing at 10 Hz. Who exists at all stays
-   * global: 'welcome' / 'joined' / 'left' go to everybody, and a light 'roster' ({ id, zone } per player) is
-   * broadcast whenever somebody changes zone, so names, scores and "where is X" keep working across zones.
-   * Hide and Seek: the seeker's copy blanks unfound hiders (QuestServer.redactSnap).
+   * INTEREST MANAGEMENT ('moves', lazy): a receiver only hears about the players in its own zone (itself included),
+   * and of those only what changed since it was last told:
+   *   * near (netNear: same interior and room, within NET_NEAR_M): every tick while they move;
+   *   * everybody else in the zone (far away, another building or room): at most once per NET_FAR_MS;
+   *   * nobody who stands still: nothing at all until they move again;
+   *   * players who leave the receiver's zone (or whose zone the receiver leaves) are listed once in `gone`.
+   * Names and colours never ride along (welcome / joined carry them), cosmetics only in 'look' when they change.
+   * Who exists at all stays global: 'welcome' / 'joined' / 'left' go to everybody, and a light 'roster' ({ id, zone }
+   * per player) is broadcast whenever somebody changes zone, so names, scores and "where is X" work across zones.
+   * Hide and Seek: the seeker's copy blanks unfound hiders (QuestServer.redactSnap); the blank entry is constant,
+   * so the seeker is not even told when a hider moves.
    */
   tick(): void {
     if (this.players.size === 0) return;
@@ -171,29 +179,30 @@ export class Hub {
       this.zonesDirty = false;
       this.broadcast({ t: 'roster', players: this.roster().map((p) => ({ id: p.id, zone: p.zone })) });
     }
-    const byZone = new Map<ZoneId, PlayerState[]>();
+    const byZone = new Map<ZoneId, { conns: Conn[]; states: PlayerState[]; ids: Set<string> }>();
     for (const c of this.players.values()) {
       const p = c.player!;
-      const list = byZone.get(p.zone);
-      if (list) list.push(p); else byZone.set(p.zone, [p]);
+      if (c.lookDirty) { c.lookDirty = false; this.broadcast(p.cos ? { t: 'look', id: p.id, cos: p.cos } : { t: 'look', id: p.id }); }
+      let z = byZone.get(p.zone);
+      if (!z) byZone.set(p.zone, z = { conns: [], states: [], ids: new Set() });
+      z.conns.push(c); z.states.push(p); z.ids.add(p.id);
     }
-    // a zone gets a snapshot when something in it changed, and as a keep-alive every idleSnapMs otherwise
-    for (const zone of [...byZone.keys()]) {
-      if (this.dirtyZones.has(zone) || now - (this.lastSnapAt.get(zone) ?? -Infinity) >= this.idleSnapMs) this.lastSnapAt.set(zone, now);
-      else byZone.delete(zone);
-    }
-    this.dirtyZones.clear();
-    if (byZone.size === 0) return;
-    const shared = new Map<ZoneId, string>(); // one serialisation per zone, reused for every receiver in it
     for (const [id, c] of this.players) {
-      const zone = c.player!.zone, list = byZone.get(zone);
-      if (!list) continue;
-      const view = this.quests.redactSnap(id, list);
-      let data: string;
-      if (view === list) {
-        data = shared.get(zone) ?? JSON.stringify({ t: 'snap', players: list } satisfies S2C);
-        shared.set(zone, data);
-      } else data = JSON.stringify({ t: 'snap', players: view as PlayerState[] } satisfies S2C);
+      const me = c.player!, z = byZone.get(me.zone)!;
+      let gone: string[] | undefined;
+      for (const sid of c.sent.keys()) if (!z.ids.has(sid)) { (gone ??= []).push(sid); c.sent.delete(sid); }
+      const view = this.quests.redactSnap(id, z.states);
+      const parts: string[] = [];
+      for (let i = 0; i < z.states.length; i++) {
+        const s = z.states[i]!, v = view[i]!;
+        const json = v === s ? (z.conns[i]!.moveJson ??= JSON.stringify(toMove(s))) : JSON.stringify(toMove(v));
+        const last = c.sent.get(s.id);
+        if (last && (last.json === json || (now - last.at < NET_FAR_MS && !netNear(me, s)))) continue;
+        c.sent.set(s.id, { json, at: now });
+        parts.push(json);
+      }
+      if (!parts.length && !gone) continue;
+      const data = `{"t":"moves","zone":${JSON.stringify(me.zone)},"players":[${parts.join(',')}]${gone ? `,"gone":${JSON.stringify(gone)}` : ''}}`;
       try { c.transport.send(data); } catch { /* socket gone */ }
     }
   }
@@ -256,7 +265,6 @@ export class Hub {
       };
       conn.player = player;
       this.players.set(player.id, conn);
-      this.dirtyZones.add(player.zone);
       this.zonesDirty = true;
       // Class Rush is opt-in: nobody is in the game on join, so welcome.game is the empty GameState
       // (round 0, no target). The client opts in with { t: 'rush:opt', in: true } and gets rush:state.
@@ -294,25 +302,22 @@ export class Hub {
           conn.lastSpaceChangeAt = now;
           conn.lastRelocAt = now; // a bus ride / door / tunnel hatch: a timed minigame run across it is not eligible
         }
-        if (!(player.zone === msg.zone && player.interior === msg.interior && player.room === msg.room && player.anim === msg.anim
-          && player.yaw === msg.yaw && player.p[0] === msg.p[0] && player.p[1] === msg.p[1] && player.p[2] === msg.p[2])) this.dirtyZones.add(msg.zone);
         const zoneChanged = player.zone !== msg.zone;
-        if (zoneChanged) { this.zonesDirty = true; this.dirtyZones.add(player.zone); }
+        if (zoneChanged) this.zonesDirty = true;
         player.zone = msg.zone;
         player.interior = msg.interior;
         player.room = msg.room;
         player.p = msg.p;
         player.yaw = msg.yaw;
         player.anim = msg.anim;
-        // equipped cosmetics ride along (display only; ids are shape-checked in validation.ts)
-        if (msg.cos) { if (player.cos?.join() !== msg.cos.join()) this.dirtyZones.add(msg.zone); player.cos = msg.cos; }
-        else if (player.cos) { delete player.cos; this.dirtyZones.add(msg.zone); }
-        // grapple anchor (traversal): rides along in the snapshots while a line is attached
-        if (msg.g) { const o = player.g; if (!o || o[0] !== msg.g[0] || o[1] !== msg.g[1] || o[2] !== msg.g[2]) this.dirtyZones.add(msg.zone); player.g = msg.g; }
-        else if (player.g) { delete player.g; this.dirtyZones.add(msg.zone); }
+        conn.moveJson = null; // the next tick re-serialises; receivers compare it with what they were last sent
+        // equipped cosmetics (display only; ids are shape-checked in validation.ts): a 'look' frame when they change
+        if (msg.cos) { if (player.cos?.join() !== msg.cos.join()) conn.lookDirty = true; player.cos = msg.cos; }
+        else if (player.cos) { delete player.cos; conn.lookDirty = true; }
+        // grapple anchor (traversal): rides along in 'moves' while a line is attached
+        if (msg.g) player.g = msg.g; else delete player.g;
         // riding the mini Bruin Bear (display only; speed-capped by state in isTeleport)
-        if (msg.m) { if (player.m !== msg.m) this.dirtyZones.add(msg.zone); player.m = msg.m; }
-        else if (player.m) { delete player.m; this.dirtyZones.add(msg.zone); }
+        if (msg.m) player.m = msg.m; else delete player.m;
         if (!conn.hasState) conn.lastSpaceChangeAt = now; // the first report counts as a change of space
         if (msg.interior === null) conn.reloc.fix = { zone: msg.zone, x: msg.p[0], z: msg.p[2], at: now }; // last accepted outdoor position
         conn.hasState = true;
@@ -363,4 +368,14 @@ export class Hub {
       try { c.transport.send(data); } catch { /* socket gone */ }
     }
   }
+}
+
+/** A player's 'moves' entry: the fields that change while walking, null / off fields left out. */
+export function toMove(p: PlayerState): PlayerMove {
+  const m: PlayerMove = { id: p.id, p: p.p, yaw: p.yaw, anim: p.anim };
+  if (p.interior !== null) m.i = p.interior;
+  if (p.room !== null) m.r = p.room;
+  if (p.g) m.g = p.g;
+  if (p.m) m.m = p.m;
+  return m;
 }

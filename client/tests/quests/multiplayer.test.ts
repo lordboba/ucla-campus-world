@@ -267,7 +267,7 @@ describe('manager: multiplayer activities', () => {
     expect(rig.host.toasts).toEqual([{ text: 'Only the host can start.', opts: { tone: 'warn' } }]);
     const before = rig.manager.getState();
     rig.manager.handleServer(null as never);
-    rig.manager.handleServer({ t: 'snap', players: [] } as never);
+    rig.manager.handleServer({ t: 'moves', zone: 'ucla', players: [] } as never);
     expect(rig.manager.getState()).toBe(before);
     rig.manager.handleServer({ t: 'quest:board', questId: 'swing-trials', entries: [{ name: 'Maya', ms: 41_200, medal: 'gold', at: 1 }] });
     expect(rig.manager.getState().boards['swing-trials']).toHaveLength(1);

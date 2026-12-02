@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
-import { INTERP_DELAY_MS, SnapshotBuffer, backoffDelay, type Sample } from '../src/net/interp.ts';
-import { sameStorey, sharesSpace, tagCapPx, tagScale, TAG_H } from '../src/net/remotePlayers.ts';
+import { describe, expect, it, vi } from 'vitest';
+import { NET_FAR_MS, NET_NEAR_M, netNear, type PlayerState, type S2C } from '../../shared/types.ts';
+import { EventBus, type GameEvents } from '../src/core/events.ts';
+import { createState } from '../src/core/state.ts';
+import { NetClient } from '../src/net/client.ts';
+import { INTERP_DELAY_MS, SnapshotBuffer, TELEPORT_DIST, backoffDelay, type Sample } from '../src/net/interp.ts';
+import { FAR_DELAY_MS, interpDelayStep, sameStorey, sharesSpace, tagCapPx, tagScale, TAG_H } from '../src/net/remotePlayers.ts';
 import { avatarFillDist } from '../src/player/controller.ts';
 import { clampToCircle, fitTransform, mapToWorld, worldToMap, zoomAt } from '../src/ui/mapProjection.ts';
 
@@ -74,6 +78,94 @@ describe('SnapshotBuffer', () => {
       b.sample(now - INTERP_DELAY_MS, out);
       expect(out.x).toBeCloseTo((now - INTERP_DELAY_MS) / 100, 9);
       expect(out.x).toBeLessThan(b.latest!.x);
+    }
+  });
+});
+
+describe('lazy movement (moves frames, server/src/hub.ts tick)', () => {
+  it('netNear: same interior and room, within NET_NEAR_M horizontally', () => {
+    const at = (x: number, interior: string | null = null, room: string | null = null) => ({ interior, room, p: [x, 50, 0] as [number, number, number] });
+    expect(netNear(at(0), at(NET_NEAR_M))).toBe(true);
+    expect(netNear(at(0), at(NET_NEAR_M + 1))).toBe(false);
+    expect(netNear(at(0, 'way/1'), at(1))).toBe(false);
+    expect(netNear(at(0, 'way/1', 'A-1'), at(1, 'way/1', 'A-2'))).toBe(false);
+    expect(netNear(at(0, 'way/1', 'A-1'), at(1, 'way/1', 'A-1'))).toBe(true);
+  });
+  it('the draw delay eases at most half a ms per ms, both ways (a player\'s clock never runs backwards)', () => {
+    expect(interpDelayStep(INTERP_DELAY_MS, FAR_DELAY_MS, 16)).toBe(INTERP_DELAY_MS + 8);
+    expect(interpDelayStep(FAR_DELAY_MS, INTERP_DELAY_MS, 16)).toBe(FAR_DELAY_MS - 8);
+    expect(interpDelayStep(INTERP_DELAY_MS + 5, INTERP_DELAY_MS, 100)).toBe(INTERP_DELAY_MS);
+    let d = INTERP_DELAY_MS;
+    for (let t = 0; t < 5000; t += 16) d = interpDelayStep(d, FAR_DELAY_MS, 16);
+    expect(d).toBe(FAR_DELAY_MS);
+  });
+  it('a far player sent once per NET_FAR_MS and drawn FAR_DELAY_MS in the past glides: the render time is always bracketed', () => {
+    const b = new SnapshotBuffer();
+    for (let t = 0; t <= 5000; t += NET_FAR_MS) b.push(t, (t / 1000) * 4, 0, 0, 0, 2 * TELEPORT_DIST); // 4 m/s
+    for (let now = 5000; now < 5000 + NET_FAR_MS; now += 37) {
+      b.sample(now - FAR_DELAY_MS, out);
+      expect(out.x).toBeCloseTo(((now - FAR_DELAY_MS) / 1000) * 4, 9);
+    }
+  });
+  it('a far player may cover more than TELEPORT_DIST between two updates without being treated as a teleport', () => {
+    const b = new SnapshotBuffer();
+    b.push(0, 0, 0, 0, 0); b.push(1000, 45, 0, 0, 0, 2 * TELEPORT_DIST);
+    expect(b.length).toBe(2);
+    b.push(2000, 200, 0, 0, 0, 2 * TELEPORT_DIST);
+    expect(b.length).toBe(1);
+  });
+
+  it('NetClient merges moves into full player states, keeps our zone\'s players from gone / left, applies look', () => {
+    class FakeWs {
+      static readonly OPEN = 1;
+      static last: FakeWs;
+      readyState = 1;
+      sent: string[] = [];
+      onopen: (() => void) | null = null;
+      onmessage: ((ev: { data: unknown }) => void) | null = null;
+      onclose: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor() { FakeWs.last = this; }
+      send(d: string): void { this.sent.push(d); }
+      close(): void { /* the test calls onclose */ }
+    }
+    vi.stubGlobal('WebSocket', FakeWs);
+    try {
+      const bus = new EventBus<GameEvents>(), state = createState();
+      const snaps: GameEvents['net:snap'][] = [], looks: PlayerState[] = [];
+      bus.on('net:snap', (e) => snaps.push(e));
+      bus.on('net:look', (e) => looks.push(e.player));
+      const net = new NetClient(bus, state, 'ws://test/ws');
+      net.connect();
+      const ws = FakeWs.last;
+      ws.onopen!();
+      const recv = (m: S2C) => ws.onmessage!({ data: JSON.stringify(m) });
+      const P = (id: string, name: string, color: string, x: number, cos?: string[]): PlayerState =>
+        ({ id, name, color, zone: 'ucla', interior: null, room: null, p: [x, 0, 0], yaw: 0, anim: 'idle', ...(cos ? { cos } : {}) });
+      recv({ t: 'welcome', id: 'p1', players: [P('p1', 'Me', '#111111', 0), P('p2', 'Ann', '#222222', 5, ['title-x']), P('p3', 'Bo', '#333333', 9)], game: { round: 0, targetClassroomId: null, endsAt: 0, scores: {} }, serverTime: Date.now() });
+      recv({ t: 'moves', zone: 'ucla', players: [{ id: 'p2', p: [6, 0, 1], yaw: 1, anim: 'walk', i: 'way/1', r: 'A-1' }, { id: 'p3', p: [9, 0, 0], yaw: 0, anim: 'idle' }] });
+      expect(snaps.at(-1)!.moved.map((p) => p.id)).toEqual(['p2', 'p3']);
+      expect(state.players.get('p2')).toEqual({ id: 'p2', name: 'Ann', color: '#222222', zone: 'ucla', interior: 'way/1', room: 'A-1', p: [6, 0, 1], yaw: 1, anim: 'walk', cos: ['title-x'] });
+      // only p2 moved: p3 stays in our zone, unchanged
+      recv({ t: 'moves', zone: 'ucla', players: [{ id: 'p2', p: [7, 0, 1], yaw: 1, anim: 'walk' }] });
+      expect(snaps.at(-1)!.moved.map((p) => p.id)).toEqual(['p2']);
+      expect(snaps.at(-1)!.players.map((p) => p.id).sort()).toEqual(['p2', 'p3']);
+      expect([state.players.get('p2')!.interior, state.players.get('p2')!.room]).toEqual([null, null]);
+      // p3 left our zone
+      recv({ t: 'moves', zone: 'ucla', players: [], gone: ['p3'] });
+      expect(snaps.at(-1)!.players.map((p) => p.id)).toEqual(['p2']);
+      // cosmetics change only through look, and survive the moves after it
+      recv({ t: 'look', id: 'p2' });
+      expect([looks.at(-1)!.cos, state.players.get('p2')!.cos]).toEqual([undefined, undefined]);
+      recv({ t: 'look', id: 'p2', cos: ['hat-y'] });
+      recv({ t: 'moves', zone: 'ucla', players: [{ id: 'p2', p: [8, 0, 1], yaw: 1, anim: 'walk' }] });
+      expect(state.players.get('p2')!.cos).toEqual(['hat-y']);
+      recv({ t: 'left', id: 'p2' });
+      recv({ t: 'moves', zone: 'ucla', players: [] });
+      expect(snaps.at(-1)!.players).toEqual([]);
+      net.disconnect(); ws.onclose!();
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
 });

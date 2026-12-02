@@ -23,7 +23,7 @@ const tick = () => new Promise((r) => setTimeout(r, 30));
 const hub = () => new Hub({ now: Date.now, random: () => 0, classrooms: () => [{ id: 'A-1' }] });
 const req = (ip: string, origin?: string) => ({ origin, host: 'uclasimulator.com', ip });
 
-test('Room: two sockets join and see each other in snapshots; the tick stops when the last one leaves', async () => {
+test('Room: two sockets join and see each other in moves frames; the tick stops when the last one leaves', async () => {
   const active: boolean[] = [];
   const room = new Room({ hub: hub(), tickMs: 10, onActive: (a) => active.push(a) });
   const a = new FakeSocket(), b = new FakeSocket();
@@ -34,9 +34,11 @@ test('Room: two sockets join and see each other in snapshots; the tick stops whe
   b.frame({ t: 'join', name: 'Bob', color: '#2774ae' });
   for (const [s, x] of [[a, 1], [b, 2]] as const) s.frame({ t: 'state', zone: 'ucla', interior: null, room: null, p: [x, 1, 0], yaw: 0, anim: 'idle' });
   await tick();
-  const seen = (s: FakeSocket) => new Set(s.out.flatMap((m) => (m.t === 'snap' ? m.players.map((p) => p.name) : [])));
-  assert.deepEqual([...seen(a)].sort(), ['Alice', 'Bob']);
-  assert.deepEqual([...seen(b)].sort(), ['Alice', 'Bob']);
+  const ids = (s: FakeSocket) => new Set(s.out.flatMap((m) => (m.t === 'welcome' ? [m.id] : m.t === 'joined' ? [m.player.id] : [])));
+  const seen = (s: FakeSocket) => new Set(s.out.flatMap((m) => (m.t === 'moves' ? m.players.map((p) => p.id) : [])));
+  assert.equal(ids(a).size, 2);
+  assert.deepEqual([...seen(a)].sort(), [...ids(a)].sort());
+  assert.deepEqual([...seen(b)].sort(), [...ids(a)].sort());
 
   a.emit('close');
   b.emit('close');

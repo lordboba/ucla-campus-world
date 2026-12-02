@@ -2,18 +2,41 @@
 // interpolation. A remote player is visible only when it is in the same zone, the
 // same interior and the same room (PlayerState.room is the Classroom.id, or the
 // generic door key of a generated room) as the local player.
+// The server sends a player's movement every tick only while they are near (shared netNear), at most once per
+// NET_FAR_MS otherwise, and nothing while they stand still: far players are drawn further in the past so they still
+// glide between their sparse updates (Remote.delay). No update means no change: a player who stops is held where
+// they stopped (the settle sample in update), and one who starts again starts from rest (the anchor in upsert).
 
 import * as THREE from 'three';
-import type { PlayerState } from '../../../shared/types.ts';
+import { NET_FAR_MS, netNear, type PlayerState } from '../../../shared/types.ts';
 import type { GameBus } from '../core/events.ts';
 import type { LocalState } from '../core/state.ts';
 import { Avatar } from '../player/avatar.ts';
 import { makeTextSprite, type TextSprite } from '../world/textSprite.ts';
-import { INTERP_DELAY_MS, SnapshotBuffer, type Sample } from './interp.ts';
+import { INTERP_DELAY_MS, SnapshotBuffer, TELEPORT_DIST, type Sample } from './interp.ts';
 
 interface Remote {
   id: string; name: string; color: string;
   avatar: Avatar; tag: TextSprite; buffer: SnapshotBuffer; last: PlayerState;
+  /** How far in the past (ms) this player is drawn: eases between FAR_DELAY_MS and INTERP_DELAY_MS (interpDelayStep). */
+  delay: number;
+  /** The hold sample after the last update is in the buffer (cleared by every update). */
+  settled: boolean;
+}
+
+/** Server tick (server/src/room.ts tickMs): a near player's updates are this far apart. */
+const NEAR_GAP_MS = 100;
+/** No update for this many gaps: the player stands still (the server sends nothing while nothing changes). */
+const STILL_GAPS = 2;
+/** A far player's updates are up to NET_FAR_MS apart: draw them that much further in the past, so a bracket exists. */
+export const FAR_DELAY_MS = NET_FAR_MS + INTERP_DELAY_MS;
+/** The draw delay changes at most this many ms per ms: the player's clock runs at 0.5x - 1.5x, never backwards. */
+const DELAY_EASE = 0.5;
+
+/** Next draw delay (pure, unit tested): moves from `delay` toward `target` by at most DELAY_EASE * dtMs. */
+export function interpDelayStep(delay: number, target: number, dtMs: number): number {
+  const step = DELAY_EASE * Math.max(0, dtMs);
+  return delay + Math.max(-step, Math.min(step, target - delay));
 }
 
 /** Pure visibility rule (unit tested). */
@@ -56,7 +79,8 @@ export class RemotePlayers {
   constructor(bus: GameBus, private state: LocalState) {
     this.group.name = 'remote-players';
     bus.on('net:welcome', ({ players }) => { this.clear(); this.apply(players); });
-    bus.on('net:snap', ({ players }) => this.apply(players));
+    bus.on('net:snap', ({ players, moved }) => this.apply(players, moved));
+    bus.on('net:look', ({ player }) => { const r = this.remotes.get(player.id); if (r) r.last = { ...r.last, cos: player.cos }; });
     bus.on('net:joined', ({ player }) => this.upsert(player, performance.now()));
     bus.on('net:left', ({ id }) => this.remove(id));
     bus.on('net:status', ({ status }) => { if (status !== 'online') this.clear(); });
@@ -68,15 +92,19 @@ export class RemotePlayers {
   /** Latest known states of the other players (for the minimap). */
   states(): PlayerState[] { return Array.from(this.remotes.values(), (r) => r.last); }
 
-  private apply(players: PlayerState[]): void {
+  /** `players`: everybody who should exist (the rest are removed); `moved`: the ones with a new position to buffer. */
+  private apply(players: PlayerState[], moved: PlayerState[] = players): void {
     const now = performance.now();
-    const seen = new Set<string>();
-    for (const p of players) {
-      if (p.id === this.state.playerId) continue;
-      seen.add(p.id);
-      this.upsert(p, now);
-    }
-    for (const id of [...this.remotes.keys()]) if (!seen.has(id)) this.remove(id);
+    for (const p of moved) this.upsert(p, now);
+    const keep = new Set<string>();
+    for (const p of players) { keep.add(p.id); if (!this.remotes.has(p.id)) this.upsert(p, now); }
+    for (const id of [...this.remotes.keys()]) if (!keep.has(id)) this.remove(id);
+  }
+
+  /** True when this player's movement reaches us every tick (the server's rule, shared/types.ts netNear). */
+  private near(p: PlayerState): boolean {
+    const me = this.state;
+    return p.zone === me.zone && netNear(p, { interior: me.interior, room: me.room, p: me.pos });
   }
 
   private upsert(p: PlayerState, now: number): void {
@@ -89,13 +117,18 @@ export class RemotePlayers {
       tag.sprite.position.y = TAG_Y; tag.sprite.scale.set(TAG_H * tag.aspect, TAG_H, 1);
       avatar.group.add(tag.sprite);
       this.group.add(avatar.group);
-      r = { id: p.id, name: p.name, color: p.color, avatar, tag, buffer: new SnapshotBuffer(), last: p };
+      const near = this.near(p);
+      r = { id: p.id, name: p.name, color: p.color, avatar, tag, buffer: new SnapshotBuffer(), last: p, delay: near ? INTERP_DELAY_MS : FAR_DELAY_MS, settled: false };
       this.remotes.set(p.id, r);
     }
     // changing zone / interior is a discontinuity: never interpolate across it
     if (r.last.zone !== p.zone || r.last.interior !== p.interior || r.last.room !== p.room) r.buffer.clear(); // rooms have their own coordinates
-    r.last = p;
-    r.buffer.push(now, p.p[0], p.p[1], p.p[2], p.yaw);
+    const near = this.near(p), gap = near ? NEAR_GAP_MS : NET_FAR_MS, latest = r.buffer.latest;
+    // standing still sends nothing: when they move again, start the glide from where they stood one gap ago
+    if (latest && now - latest.t > STILL_GAPS * gap) r.buffer.push(now - gap, latest.x, latest.y, latest.z, latest.yaw);
+    r.last = p; r.settled = false;
+    // a far player covers up to NET_FAR_MS of running between two updates: only a longer jump is a teleport
+    r.buffer.push(now, p.p[0], p.p[1], p.p[2], p.yaw, near ? TELEPORT_DIST : 2 * TELEPORT_DIST);
   }
 
   private remove(id: string): void {
@@ -121,13 +154,17 @@ export class RemotePlayers {
    * line under the name sets avatar.userData.tagLift (m at full size) and the name moves up by it.
    */
   update(dt: number, view?: { camera: THREE.PerspectiveCamera; width: number; height: number }): void {
-    const t = performance.now() - INTERP_DELAY_MS;
+    const now = performance.now();
     const cap = view ? tagCapPx(view.width, view.height) : 0;
     const me = this.state, myY = me.pos[1];
     for (const r of this.remotes.values()) {
+      const near = this.near(r.last), latest = r.buffer.latest, gap = near ? NEAR_GAP_MS : NET_FAR_MS;
+      r.delay = interpDelayStep(r.delay, near ? INTERP_DELAY_MS : FAR_DELAY_MS, dt * 1000);
+      // silence means they stopped: hold the last position from one gap on, instead of dead-reckoning past it
+      if (latest && !r.settled && now - latest.t > STILL_GAPS * gap) { r.settled = true; r.buffer.push(latest.t + gap, latest.x, latest.y, latest.z, latest.yaw); }
       const visible = sharesSpace(r.last, me) && (me.room !== null || sameStorey(me.interior, r.last.p[1], myY));
       r.avatar.group.visible = visible;
-      if (!visible || !r.buffer.sample(t, this.sample)) continue;
+      if (!visible || !r.buffer.sample(now - r.delay, this.sample)) continue;
       const s = this.sample;
       r.avatar.group.position.set(s.x, s.y, s.z);
       r.avatar.group.rotation.y = s.yaw;

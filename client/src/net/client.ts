@@ -3,7 +3,7 @@
 // Fully optional: when the socket cannot connect the game simply stays offline
 // and keeps retrying in the background with exponential backoff.
 
-import type { C2S, S2C } from '../../../shared/types.ts';
+import type { C2S, PlayerState, S2C } from '../../../shared/types.ts';
 import { WS_PATH } from '../../../shared/types.ts';
 import type { GameBus } from '../core/events.ts';
 import type { LocalState } from '../core/state.ts';
@@ -30,6 +30,8 @@ export class NetClient {
   private lastSentAt = 0;
   /** serverTime - Date.now(), smoothed. Use serverNow() to compare with GameState.endsAt. */
   private clockOffset = 0;
+  /** Ids the server has placed in our zone: a 'moves' entry adds one, its `gone` and 'left' remove it. */
+  private readonly here = new Set<string>();
 
   constructor(private bus: GameBus, private state: LocalState, private url: string = defaultWsUrl()) {}
 
@@ -77,7 +79,7 @@ export class NetClient {
       if (this.ws !== ws) return;
       this.ws = null;
       if (this.pingTimer) clearInterval(this.pingTimer);
-      this.state.playerId = null; this.state.players.clear(); this.state.pingMs = -1;
+      this.state.playerId = null; this.state.players.clear(); this.here.clear(); this.state.pingMs = -1;
       this.setStatus('offline');
       if (this.wanted) this.scheduleRetry();
     };
@@ -95,7 +97,7 @@ export class NetClient {
     switch (msg.t) {
       case 'welcome':
         s.playerId = msg.id; s.game = msg.game;
-        s.players.clear();
+        s.players.clear(); this.here.clear();
         for (const p of msg.players) s.players.set(p.id, p);
         this.clockOffset = msg.serverTime - Date.now();
         this.lastSent = '';
@@ -109,15 +111,43 @@ export class NetClient {
       case 'left': {
         const name = s.players.get(msg.id)?.name;
         s.players.delete(msg.id);
+        this.here.delete(msg.id);
         this.bus.emit('net:left', { id: msg.id, name });
         break;
       }
-      case 'snap':
-        // Interest management: a snapshot lists the players in OUR zone only. Who exists at all comes from
-        // welcome / joined / left, and other players' zones from 'roster' - so nobody is dropped here.
-        for (const p of msg.players) s.players.set(p.id, p);
-        this.bus.emit('net:snap', { players: msg.players });
+      case 'moves': {
+        // Interest management: movement of the players in OUR zone only, and only what changed (server/src/hub.ts
+        // tick). Who exists at all comes from welcome / joined / left, other players' zones from 'roster'.
+        if (!Array.isArray(msg.players)) break;
+        const moved: PlayerState[] = [];
+        for (const m of msg.players) {
+          const old = s.players.get(m.id);
+          const p: PlayerState = {
+            id: m.id, name: old?.name ?? '', color: old?.color ?? '#888888', zone: msg.zone,
+            interior: m.i ?? null, room: m.r ?? null, p: m.p, yaw: m.yaw, anim: m.anim,
+          };
+          if (m.g) p.g = m.g;
+          if (m.m) p.m = m.m;
+          if (old?.cos) p.cos = old.cos;
+          s.players.set(p.id, p);
+          this.here.add(p.id);
+          moved.push(p);
+        }
+        if (Array.isArray(msg.gone)) for (const id of msg.gone) this.here.delete(id);
+        const players: PlayerState[] = [];
+        for (const id of this.here) { const p = s.players.get(id); if (p) players.push(p); }
+        this.bus.emit('net:snap', { players, moved });
         break;
+      }
+      case 'look': {
+        const old = s.players.get(msg.id);
+        if (!old) break;
+        const p: PlayerState = { ...old };
+        if (Array.isArray(msg.cos) && msg.cos.length) p.cos = msg.cos; else delete p.cos;
+        s.players.set(p.id, p);
+        this.bus.emit('net:look', { player: p });
+        break;
+      }
       case 'roster':
         // everybody's zone (sent when somebody changes zone): keeps the scoreboard's "where" right across zones
         if (Array.isArray(msg.players)) {

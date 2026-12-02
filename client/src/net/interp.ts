@@ -10,7 +10,7 @@ export interface Sample { x: number; y: number; z: number; yaw: number; /** hori
 export const INTERP_DELAY_MS = 180;
 const MAX_SNAPSHOTS = 24;
 /** A jump larger than this between two snapshots is a teleport: do not glide through walls. */
-const TELEPORT_DIST = 30;
+export const TELEPORT_DIST = 30;
 /** When the newest snapshot is older than this, hold position instead of extrapolating. */
 const MAX_EXTRAPOLATE_MS = 250;
 /** Snapshots arrive at ~10 Hz: a shorter gap between two of them is an arrival burst, not a real time step. */
@@ -22,10 +22,11 @@ export class SnapshotBuffer {
   get length(): number { return this.buf.length; }
   get latest(): Snapshot | undefined { return this.buf[this.buf.length - 1]; }
 
-  push(t: number, x: number, y: number, z: number, yaw: number): void {
+  /** `teleportDist`: a longer jump from the last snapshot starts afresh (remote players far away use a longer one). */
+  push(t: number, x: number, y: number, z: number, yaw: number, teleportDist = TELEPORT_DIST): void {
     const last = this.latest;
     if (last && t <= last.t) t = last.t + 1; // keep timestamps strictly increasing
-    if (last && Math.hypot(x - last.x, z - last.z) > TELEPORT_DIST) this.buf.length = 0;
+    if (last && Math.hypot(x - last.x, z - last.z) > teleportDist) this.buf.length = 0;
     this.buf.push({ t, x, y, z, yaw });
     if (this.buf.length > MAX_SNAPSHOTS) this.buf.shift();
   }

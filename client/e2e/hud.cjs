@@ -80,7 +80,7 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
       c.got.length = 0; d.got.length = 0;
       c.ws.send(JSON.stringify({ t: 'chat', text: 'hello from a raw socket' }));
       setTimeout(() => {
-        const out = { c: c.got.filter((m) => m.t !== 'snap' && m.t !== 'roster'), dTypes: [...new Set(d.got.map((m) => m.t))], dChat: d.got.filter((m) => m.t === 'chat' || JSON.stringify(m).includes('hello from a raw socket')).length };
+        const out = { c: c.got.filter((m) => m.t !== 'moves' && m.t !== 'roster'), dTypes: [...new Set(d.got.map((m) => m.t))], dChat: d.got.filter((m) => m.t === 'chat' || JSON.stringify(m).includes('hello from a raw socket')).length };
         c.ws.close(); d.got.length = 0; window.__rawD = d;
         resolve(out);
       }, 2500);
