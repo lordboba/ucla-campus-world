@@ -103,7 +103,7 @@ export class QuestServer {
   board(questId: QuestId): QuestBoardEntry[] { return this.boards.get(questId); }
 
   /**
-   * Hide and Seek secrecy for the 10 Hz 'snap': returns `players` itself when `viewerId` may see everyone
+   * Hide and Seek secrecy for the 10 Hz 'moves': returns `players` itself when `viewerId` may see everyone
    * (no allocation), otherwise a copy in which unfound hiders have interior HIDDEN_INTERIOR, room null and a
    * zeroed position - except a hider in the same classroom as the seeker, who is simply visible there.
    */

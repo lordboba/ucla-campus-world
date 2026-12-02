@@ -205,7 +205,7 @@ set `NODE_USE_ENV_PROXY=1` so Node's fetch honours an HTTPS proxy.
 
     shared/types.ts   data-file and network contracts (Zone, Building, Classroom, PlayerState, C2S / S2C)
     tools/            Node data pipeline (OSM -> Zone JSON, registrar/DTS -> classrooms + photos)
-    server/           Node + ws: static files from client/dist, /ws protocol, 10 Hz snapshots, Class Rush
+    server/           Node + ws: static files from client/dist, /ws protocol, lazy 10 Hz movement frames, Class Rush
     client/           Vite + TypeScript + three.js (bundled from npm, no CDN, procedural textures)
 
 Client modules (`client/src`):
@@ -295,12 +295,16 @@ are drawn.
   own last positions of both players to be within reach, a "found" needs seeker and hider in the same
   classroom of the round's building, and a solo result must be a known quest with a plausible time, but all of
   these are checks on what clients report, not proof. Solo-quest leaderboards are therefore cosmetic.
-* Hide and Seek secrecy is enforced by the server: the seeker's snapshots and round state blank the interior,
+* Hide and Seek secrecy is enforced by the server: the seeker's movement frames and round state blank the interior,
   room and position of every unfound hider, except a hider in the very classroom the seeker is standing in.
-* Snapshots are per zone: a player receives the positions of the players in their own zone only (10 Hz while
-  anything in that zone moves, 1 Hz keep-alive otherwise); join / leave and a light `roster` of everybody's
-  zone stay global so names and scores work everywhere. Within one zone it is still the full list, so
-  bandwidth grows with the square of the players per zone; the default cap is 100 players (`MAX_PLAYERS`).
+* Movement is sent lazily (`moves` frames, `Hub.tick` in `server/src/hub.ts`): a player only hears about the
+  players in their own zone, and of those only what changed since they were last told. Players within 150 m in
+  the same building and room are sent every tick (10 Hz), everybody else in the zone at most once a second, and
+  players who stand still not at all. Names and colours come with join, cosmetics in a `look` frame when they
+  change. Join / leave and a light `roster` of everybody's zone stay global so names and scores work everywhere.
+  In a simulated crowd of 50 on campus (three groups plus scattered walkers, 40% standing still) each player
+  receives about 5 KB/s, down from 68 KB/s with the earlier full snapshots; 50 players all walking within about
+  100 m of each other still cost about 22 KB/s each. The default cap is 100 players (`MAX_PLAYERS`).
 * WebSocket upgrades are checked against the `Origin` header: same origin (the `Host` the page was served
   from), localhost dev servers and requests without an Origin (native clients) are accepted, other web sites
   are refused with 403. `ALLOWED_ORIGINS=https://a.example,https://b.example` adds origins (`*` turns the check

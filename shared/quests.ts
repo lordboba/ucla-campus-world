@@ -95,8 +95,8 @@
 //     hs:found as 'claim', a 1 Hz timer as 'tick', disconnects as 'leave'. Broadcast the returned events
 //     and state (hideSeekViewFor per recipient); on 'ended' send activity:result built from
 //     tagOutcomeFor / hideSeekOutcomeFor.
-//   * Hide and Seek secrecy: the regular 10 Hz 'snap' carries PlayerState.interior/room/p for everyone. While a
-//     round is in phase 'hiding' or 'seeking', blank those fields for unfound hiders in the snap sent to that
+//   * Hide and Seek secrecy: the regular 10 Hz 'moves' frame carries PlayerState.interior/room/p for everyone. While a
+//     round is in phase 'hiding' or 'seeking', blank those fields for unfound hiders in the frames sent to that
 //     lobby's seeker (or the seeker's client can simply read where everybody is).
 //   * quest:done: rate-limit with QUEST_LIMITS.doneCooldownMs, then insertBoardEntry per quest.
 // ============================================================================================

@@ -462,6 +462,22 @@ export interface PlayerState {
   /** Riding the mini Bruin Bear: 1 + variant (shared/mount.ts); absent = on foot. Outdoors only, display only. */
   m?: number;
 }
+/**
+ * One player's entry in a 'moves' frame: only what changes while walking. name / color come from welcome / joined,
+ * cos from welcome / joined / look, zone from the frame. An absent field is null / off.
+ */
+export interface PlayerMove {
+  id: string;
+  p: [number, number, number];
+  yaw: number;
+  anim: PlayerState['anim'];
+  /** PlayerState.interior (absent = outdoors). */
+  i?: string;
+  /** PlayerState.room (absent = not in a room). */
+  r?: string;
+  g?: [number, number, number];
+  m?: number;
+}
 export interface GameState {
   round: number;
   targetClassroomId: string | null;   // "Class Rush": everybody races to this classroom
@@ -481,7 +497,11 @@ export type S2C =
   | { t: 'welcome'; id: string; players: PlayerState[]; game: GameState; serverTime: number }
   | { t: 'joined'; player: PlayerState }
   | { t: 'left'; id: string }
-  | { t: 'snap'; players: PlayerState[] }             // ~10 Hz, the players in the RECEIVER's zone (interest management)
+  // Movement of the players in the RECEIVER's zone, only what changed since this receiver last got it: every tick
+  // (10 Hz) for players within NET_NEAR_M in the receiver's interior and room, at most every NET_FAR_MS for the rest.
+  // `gone`: players no longer in the receiver's zone (moved away, or the receiver did).
+  | { t: 'moves'; zone: ZoneId; players: PlayerMove[]; gone?: string[] }
+  | { t: 'look'; id: string; cos?: string[] }        // a player's equipped cosmetics changed (everybody, any zone)
   | { t: 'roster'; players: { id: string; zone: ZoneId }[] } // everybody's zone, sent when somebody changes zone / joins
   | { t: 'game'; game: GameState; event?: 'round-start' | 'round-won' | 'round-timeout' }
   | { t: 'pong'; ts: number; serverTime: number }
@@ -493,3 +513,13 @@ export type S2C =
 
 export const SERVER_PORT = 8787;
 export const WS_PATH = '/ws';
+/** 'moves' interest radius (m, horizontal): within it, in the same interior and room, movement goes out every tick. */
+export const NET_NEAR_M = 150;
+/** Everybody else in the zone (far away, another building or room) is sent at most this often. */
+export const NET_FAR_MS = 1000;
+/** True when b's movement reaches a at the full tick rate (same zone assumed: 'moves' frames are per zone). */
+export function netNear(a: Pick<PlayerState, 'interior' | 'room' | 'p'>, b: Pick<PlayerState, 'interior' | 'room' | 'p'>): boolean {
+  if ((a.interior ?? null) !== (b.interior ?? null) || (a.room ?? null) !== (b.room ?? null)) return false;
+  const dx = a.p[0] - b.p[0], dz = a.p[2] - b.p[2];
+  return dx * dx + dz * dz <= NET_NEAR_M * NET_NEAR_M;
+}

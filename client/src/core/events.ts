@@ -58,7 +58,10 @@ export interface GameEvents extends QuestBusEvents {
   'net:welcome': { id: string; players: PlayerState[]; game: NetGameState };
   'net:joined': { player: PlayerState };
   'net:left': { id: string; name?: string };
-  'net:snap': { players: PlayerState[] };
+  /** A 'moves' frame: `players` = everybody the server has placed in our zone (full states), `moved` = the ones it updated. */
+  'net:snap': { players: PlayerState[]; moved: PlayerState[] };
+  /** A player's equipped cosmetics changed ('look'); `player` is the updated full state. */
+  'net:look': { player: PlayerState };
   'net:game': { game: NetGameState; event?: 'round-start' | 'round-won' | 'round-timeout' };
   'net:error': { message: string };
   /** A social frame from the server (emote / ping / appearance / sit / state / denied); app/features/social.ts consumes it. */

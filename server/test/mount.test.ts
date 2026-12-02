@@ -1,4 +1,4 @@
-// Mini Bruin Bear mount: the optional PlayerState.m flag (validation, relay in snapshots) and the speed cap by state.
+// Mini Bruin Bear mount: the optional PlayerState.m flag (validation, relay in 'moves') and the speed cap by state.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { S2C } from '../../shared/types.ts';
@@ -50,7 +50,7 @@ test('isTeleport: a galloping / dashing bear is accepted, a "bear" at swing spee
   assert.equal(isTeleport(at(0), at(50), 1000), false);
 });
 
-test('hub: m is stored and relayed in snapshots, cleared on foot; a mounted speed hack is ignored', () => {
+test('hub: m is stored and relayed in moves frames, cleared on foot; a mounted speed hack is ignored', () => {
   const ctx = { t: 5_000_000 };
   const hub = new Hub({ now: () => ctx.t, random: () => 0, classrooms: () => [] });
   const client = () => {
@@ -60,17 +60,19 @@ test('hub: m is stored and relayed in snapshots, cleared on foot; a mounted spee
   };
   const a = client(), b = client();
   a.send({ t: 'join', name: 'Rider', color: '#2774ae' }); b.send({ t: 'join', name: 'Watcher', color: '#ffd100' });
+  const riderId = (a.take()[0] as S2C & { t: 'welcome' }).id;
   a.send(st(0, { m: 3 })); b.send(st(5));
   ctx.t += 200; hub.tick();
-  const snapOf = (): S2C & { t: 'snap' } => { const s = b.take().filter((m) => m.t === 'snap').pop(); assert.ok(s && s.t === 'snap'); return s; };
-  const rider = () => snapOf().players.find((p) => p.name === 'Rider')!;
+  // the rider's latest entry in B's 'moves' frames since the last look (undefined: not sent, i.e. unchanged)
+  const riderEntry = () => b.take().flatMap((m) => (m.t === 'moves' ? m.players : [])).filter((p) => p.id === riderId).pop();
+  const rider = () => { const r = riderEntry(); assert.ok(r); return r; };
   assert.equal(rider().m, 3);
   // galloping 18 m/s for 1 s: accepted
   ctx.t += 1000; a.send(st(18, { m: 3 })); ctx.t += 100; hub.tick();
   assert.equal(rider().p[0], 18);
   // "riding" at 55 m/s: ignored (would pass on foot)
   ctx.t += 1000; a.send(st(18 + 55, { m: 3 })); ctx.t += 100; hub.tick();
-  const r = snapOf().players.find((p) => p.name === 'Rider');
+  const r = riderEntry();
   assert.ok(!r || r.p[0] === 18, 'position not updated by the speed-hacked frame');
   // off the bear: flag cleared
   ctx.t += 1000; a.send(st(20)); ctx.t += 100; hub.tick();
