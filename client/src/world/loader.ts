@@ -45,11 +45,11 @@ export function applyDisplayNames(zone: Pick<Zone, 'buildings'>): void {
  * THE one place where a zone's spawn point differs from the published data (in memory only; world/<zone>.json and
  * the pipeline are untouched, building ids stay stable). `spawn` replaces Zone.spawn for everybody who reads it;
  * `lookAt` is what a freshly spawned player faces (app/features/siteLandmarks.ts applies it on Play).
- * ucla: the data's spawn (-94.2, -0.3) is 7 m north of the Bruin Bear, beside it; players now appear on the plaza
- * 6 m in front of the statue (node/566579946 at (-93.4, 6.5), facing east), looking at it.
+ * ucla: the data's spawn (-94.2, -0.3) is beside the Bruin Bear; players appear on the Royce quad instead, 17 m in
+ * front of Powell Library's north entrance (168.2, -100.7), looking north across the quad at Royce Hall's steps.
  */
 export const SPAWN_OVERRIDES: Partial<Record<ZoneId, { spawn: [number, number]; lookAt: [number, number] }>> = {
-  ucla: { spawn: [-87.6, 4.4], lookAt: [-93.4, 6.5] },
+  ucla: { spawn: [168.2, -118], lookAt: [167.6, -164] },
 };
 
 const zoneCache = new Map<ZoneId, Promise<LoadedZone>>();
