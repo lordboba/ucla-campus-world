@@ -4,14 +4,14 @@
     python3 promo/cut.py <reference.mp4> [out.mp4]
 
 Each shot in promo/shots.json plays over its `ref` interval of the reference, so the cuts land on the reference's cuts
-and the reference's audio fits. Needs ffmpeg and Pillow (for the labels: this ffmpeg build has no text filter).
+and the reference's audio fits. Needs ffmpeg and Pillow.
 """
 import json
 import subprocess
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / 'out'
@@ -20,33 +20,15 @@ W, H = 1920, 1080
 PANE_W, PANE_H = 960, 540
 PANE_Y = (H - PANE_H) // 2
 BG = (10, 18, 32)
-BLUE, GOLD = (39, 116, 174), (255, 209, 0)
 
 
 def run(cmd):
     subprocess.run(cmd, check=True)
 
 
-def font(size):
-    for path in ('/System/Library/Fonts/Supplemental/Arial Bold.ttf', '/System/Library/Fonts/HelveticaNeue.ttc'):
-        try:
-            return ImageFont.truetype(path, size)
-        except OSError:
-            continue
-    return ImageFont.load_default()
-
-
 def frame_png(path):
-    """The still layer behind both panes: background, a label over each pane, a gold rule under each label."""
-    img = Image.new('RGB', (W, H), BG)
-    d = ImageDraw.Draw(img)
-    f = font(34)
-    for i, (text, color) in enumerate((('REAL UCLA', (255, 255, 255)), ('UCLA CAMPUS WORLD', GOLD))):
-        x0 = i * PANE_W
-        tw = d.textlength(text, font=f)
-        d.text((x0 + (PANE_W - tw) / 2, PANE_Y - 70), text, font=f, fill=color)
-        d.rectangle((x0 + PANE_W / 2 - 40, PANE_Y - 22, x0 + PANE_W / 2 + 40, PANE_Y - 18), fill=BLUE if i == 0 else GOLD)
-    img.save(path)
+    """The still layer behind both panes: a plain dark background."""
+    Image.new('RGB', (W, H), BG).save(path)
 
 
 def game_track(shots, path):
