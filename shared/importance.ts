@@ -300,3 +300,13 @@ export function summarizeImportance(buildings: ReadonlyArray<ImportanceBuilding>
   }
   return s;
 }
+
+/**
+ * Class Rush targets (and anything else that sends the player INTO a room): the rooms whose building is enterable.
+ * `enterable(buildingId)`: the rule's answer for that building, undefined when it is not known (then the room stays:
+ * nothing to check it against). One filter for the server (server/src/worldAnchors.ts reachableRooms) and the client's
+ * offline Class Rush (client/src/game/rushMode.ts).
+ */
+export function roomsInEnterableBuildings<T extends { osmBuildingId?: string }>(rooms: readonly T[], enterable: (buildingId: string) => boolean | undefined): T[] {
+  return rooms.filter((c) => !c.osmBuildingId || enterable(c.osmBuildingId) !== false);
+}

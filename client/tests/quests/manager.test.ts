@@ -234,6 +234,7 @@ describe('solo quest rules', () => {
       const o = currentObjective(rig.manager.getState().solo!)!;
       rig.advance(1000);
       if (o.kind === 'read-plaque') rig.manager.feedInteraction(o.landmarkId);
+      if (o.kind === 'enter-classroom') rig.manager.feed({ t: 'entered-room', classroomId: o.classroomId }); // the tour's indoor stop
     }
     const s = rig.manager.getState();
     expect(s.solo).not.toBeNull();

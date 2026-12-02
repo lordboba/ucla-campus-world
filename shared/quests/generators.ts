@@ -453,7 +453,22 @@ export function generateSwingTrial(data: QuestData, seed: number): GenResult {
 }
 
 // ---------------- Landmark Tour ----------------
-const TOUR_STOPS = ['royce-hall', 'powell-library', 'janss-steps', 'bruin-bear', 'inverted-fountain', 'pauley-pavilion', 'boelter-3420', 'fox-theater'];
+// (Boelter Hall is an outdoor stop: its 3420 lab is in a building the player cannot enter - THE ENTERABLE RULE,
+// shared/importance.ts: only fleshed-out interiors open - so the tour reads Boelter's plaque at its door instead)
+const TOUR_STOPS = ['royce-hall', 'powell-library', 'janss-steps', 'bruin-bear', 'inverted-fountain', 'pauley-pavilion', 'boelter-hall', 'fox-theater'];
+/**
+ * The tour's one indoor stop: a classroom in the first of these buildings that has an enterable room (indexQuestData
+ * keeps only rooms of enterable buildings), else in the enterable building with the most rooms. Royce Hall is the
+ * signature interior on the quad the tour starts from; Powell Library is next to it.
+ */
+const TOUR_ROOM_BUILDINGS = ['way/422876632' /* Royce Hall */, 'way/422876626' /* Powell Library */];
+
+/** The tour's classroom stop by the rule (see TOUR_ROOM_BUILDINGS); null when no enterable building has a room. */
+export function tourClassroom(idx: QuestIndex, rng: Rng): Classroom | null {
+  let rooms = TOUR_ROOM_BUILDINGS.map((id) => idx.roomsByBuilding.get(id) ?? []).find((r) => r.length > 0);
+  if (!rooms) for (const r of idx.roomsByBuilding.values()) if (!rooms || r.length > rooms.length) rooms = r;
+  return rooms && rooms.length ? rooms[Math.min(rooms.length - 1, Math.floor(rng() * rooms.length))]! : null;
+}
 /** Optional bus legs. The real Jackie Robinson Stadium is used when the integrator supplies it as a landmark. */
 const TOUR_BUS_STOPS = ['rose-bowl', 'jackie-robinson-stadium', 'jackie-robinson-field'];
 
@@ -470,6 +485,8 @@ function plaqueFor(data: QuestData, m: LandmarkRef): { text: string; factId: str
 }
 
 export interface TourOptions { busLegs?: boolean }
+/** A stop on the tour's walk: a landmark, or the classroom stop (at its building's door). */
+interface TourStop { m?: LandmarkRef; room?: Classroom; pos: XZ }
 
 /** Visit the well-known spots in a sensible walking order; reading each plaque completes its stop. */
 export function generateLandmarkTour(data: QuestData, seed: number, opts: TourOptions = {}): GenResult {
@@ -478,9 +495,14 @@ export function generateLandmarkTour(data: QuestData, seed: number, opts: TourOp
     const campus = TOUR_STOPS.map((id) => marks.get(id)).filter((m): m is LandmarkRef => m !== undefined);
     if (campus.length < 3) return fail(`landmark-tour: only ${campus.length} of the campus landmarks could be found in the data`);
     const rng = mulberry32(seed);
-    // nearest-neighbour walk from a seeded first stop
-    const rest = campus.slice();
-    const order: LandmarkRef[] = [rest.splice(Math.min(rest.length - 1, Math.floor(rng() * rest.length)), 1)[0]!];
+    // the indoor stop: a classroom of an enterable building, walked to like the landmarks (by its door)
+    const idx = indexQuestData(data);
+    const room = tourClassroom(idx, rng);
+    const roomStop: TourStop | null = room ? { room, pos: classroomPlace(idx, room).pos } : null;
+    // nearest-neighbour walk from a seeded first landmark
+    const rest: TourStop[] = campus.map((m) => ({ m, pos: m.pos }));
+    if (roomStop) rest.push(roomStop);
+    const order: TourStop[] = [rest.splice(Math.min(campus.length - 1, Math.floor(rng() * campus.length)), 1)[0]!];
     while (rest.length > 0) {
       const last = order[order.length - 1]!;
       let best = 0;
@@ -500,13 +522,17 @@ export function generateLandmarkTour(data: QuestData, seed: number, opts: TourOp
       if (optional) o.optional = true;
       return o;
     };
-    const objectives = order.map((m) => stop(m, false));
+    const classroomStop = (c: Classroom): QuestObjective => ({
+      kind: 'enter-classroom', id: `stop-room-${c.id}`, label: `Tour stop: step into ${c.buildingName} ${c.room} (${floorName(c.floor)})`,
+      classroomId: c.id, buildingId: c.osmBuildingId!, place: classroomPlace(idx, c),
+    });
+    const objectives = order.map((t) => (t.m ? stop(t.m, false) : classroomStop(t.room!)));
     if (opts.busLegs !== false) {
       const haveStadium = marks.has('jackie-robinson-stadium');
       const legs = TOUR_BUS_STOPS.filter((id) => !(id === 'jackie-robinson-field' && haveStadium)).map((id) => marks.get(id)).filter((m): m is LandmarkRef => m !== undefined);
       for (const m of rng() < 0.5 ? legs : legs.slice().reverse()) objectives.push(stop(m, true));
     }
-    return { quest: plan('landmark-tour', seed, `${order.length} campus stops starting at ${order[0]!.name}, plus optional bus legs.`, objectives) };
+    return { quest: plan('landmark-tour', seed, `${order.length} campus stops starting at ${order[0]!.m!.name}, plus optional bus legs.`, objectives) };
   });
 }
 

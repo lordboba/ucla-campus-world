@@ -186,7 +186,7 @@ const DESKTOP = { viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1 }
     await T(p, () => { window.__game.traversal.setReducedMotion(false); window.__game.traversal.autopilot(null); });
 
     // ---- indoors the built-in walker runs; back outside the mover resumes
-    await T(p, () => window.__game.enterBuilding('relation/6287582'));
+    await T(p, () => window.__game.enterBuilding('way/422876632')); // Royce Hall (only fleshed-out interiors open)
     await waitFor(async () => (await T(p, () => window.__game.getState().interior)) !== null, 30000);
     await sleep(1500);
     const inside = await tstate(p), gin = await T(p, () => ({ g: window.__game.game.state.g, anim: window.__game.getState().anim }));

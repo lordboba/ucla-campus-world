@@ -9,7 +9,9 @@ const BASE = process.env.BASE || 'http://127.0.0.1:8787';
 const SHOTS = path.join(__dirname, '..', '.shots', 'final');
 fs.mkdirSync(SHOTS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const BOELTER = 'relation/6287582';
+// THE ENTERABLE RULE (shared/importance.ts) opens only fleshed-out interiors: the classroom / floor / photo walk is in
+// Royce Hall (a signature interior with 21 registrar rooms; ROYCE-362 on floor 3 has a photo), no longer Boelter Hall
+const ROYCE = 'way/422876632', PHOTO_ROOM = 'ROYCE-362';
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -70,12 +72,12 @@ const BOELTER = 'relation/6287582';
   await a.keyboard.press('KeyM'); await sleep(500);
   check('map opens', await a.evaluate(() => !document.getElementById('fullmap').classList.contains('hidden')));
   info.directoryCount = await a.locator('#dir-count').innerText();
-  await a.fill('#dir-search', 'boelter 3400'); await sleep(400);
+  await a.fill('#dir-search', 'royce 362'); await sleep(400);
   info.searchFirst = await a.locator('#dir-list button').first().innerText();
   await shot(a, '03-fullmap-directory');
   await a.locator('#dir-list button').first().click(); await sleep(400);
   const wp = (await state(a)).waypoint;
-  check('directory pick sets classroom waypoint', !!wp && wp.classroomId === 'BOELTER-3400', wp);
+  check('directory pick sets classroom waypoint', !!wp && wp.classroomId === PHOTO_ROOM, wp);
   await shot(a, '04-fullmap-waypoint');
   await a.keyboard.press('KeyM'); await sleep(300);
   if (await a.evaluate(() => !document.getElementById('fullmap').classList.contains('hidden'))) await a.click('#map-close');
@@ -83,13 +85,13 @@ const BOELTER = 'relation/6287582';
   info.guideOutdoor = (await state(a)).gameplay.guide;
   await shot(a, '05-waypoint-beacon-minimap');
 
-  // ---------------- enter Boelter via E at the waypoint entrance
+  // ---------------- enter Royce Hall via E at the waypoint entrance
   await a.evaluate(([x, z]) => window.__game.teleport(x, z), [wp.x, wp.z]);
   check('entrance focus', await waitFor(async () => (await state(a)).focus?.kind === 'entrance', 5000), (await state(a)).focus);
   info.entrancePrompt = (await state(a)).focus?.prompt;
   await shot(a, '06-entrance-prompt');
   await a.keyboard.press('KeyE');
-  check('A inside Boelter', await waitFor(async () => (await state(a)).interior === BOELTER, 5000), (await state(a)).interior);
+  check('A inside Royce Hall', await waitFor(async () => (await state(a)).interior === ROYCE, 5000), (await state(a)).interior);
   info.indoor = (await state(a)).indoor; info.guideLobby = (await state(a)).gameplay.guide;
   await a.evaluate(() => window.__game.look(-Math.PI / 2, 0.15, 4.5));
   await shot(a, '07-lobby');
@@ -114,8 +116,8 @@ const BOELTER = 'relation/6287582';
   await shot(b, '08-commons-lobby');
   await b.evaluate(() => window.__game.exitBuilding());
   check('B back outside', await waitFor(async () => (await state(b)).interior === null, 5000));
-  // B joins A in Boelter
-  await b.evaluate((id) => window.__game.enterBuilding(id, 0), BOELTER);
+  // B joins A in Royce Hall
+  await b.evaluate((id) => window.__game.enterBuilding(id, 0), ROYCE);
   check('A sees B in lobby', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 6000), (await state(a)).counts);
   // floors
   await a.keyboard.press('KeyF'); await sleep(500);
@@ -131,15 +133,15 @@ const BOELTER = 'relation/6287582';
   await b.evaluate(() => window.__game.setFloor(3));
   check('A sees B on floor 3', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 6000));
   // classroom with photo
-  await a.evaluate(() => window.__game.enterRoom('BOELTER-3400'));
-  check('A in BOELTER-3400', await waitFor(async () => (await state(a)).room === 'BOELTER-3400', 4000));
+  await a.evaluate((id) => window.__game.enterRoom(id), PHOTO_ROOM);
+  check(`A in ${PHOTO_ROOM}`, await waitFor(async () => (await state(a)).room === PHOTO_ROOM, 4000));
   check('photo texture loaded', await waitFor(async () => (await state(a)).indoor.room?.photosLoaded >= 1, 8000), (await state(a)).indoor.room);
   info.room = (await state(a)).indoor.room; info.guideRoom = (await state(a)).gameplay.guide;
   await a.evaluate(() => window.__game.look(0, 0.1, 4.5));
   await shot(a, '11-classroom-photos');
   await a.evaluate(() => window.__game.look(Math.PI * 0.75, 0.3, 4.5));
   await shot(a, '12-classroom-seats');
-  await b.evaluate(() => window.__game.enterRoom('BOELTER-3400'));
+  await b.evaluate((id) => window.__game.enterRoom(id), PHOTO_ROOM);
   check('A sees B in the classroom', await waitFor(async () => (await state(a)).counts.remoteVisible === 1, 6000));
   await a.keyboard.press('KeyP'); await sleep(800);
   check('photo viewer opens', (await state(a)).indoor.viewerOpen);
@@ -147,8 +149,8 @@ const BOELTER = 'relation/6287582';
   await a.keyboard.press('Escape'); await sleep(300);
   check('photo viewer closes', !(await state(a)).indoor.viewerOpen);
   // no-photo room
-  await b.evaluate(() => window.__game.enterRoom('FRANZ-1229'));
-  await waitFor(async () => (await state(b)).room === 'FRANZ-1229', 4000);
+  await b.evaluate(() => window.__game.enterRoom('POWELL-186')); // (a room without a photo, in an enterable building)
+  await waitFor(async () => (await state(b)).room === 'POWELL-186', 4000);
   await b.evaluate(() => window.__game.look(0, 0.1, 4.5));
   await shot(b, '14-classroom-no-photo');
 

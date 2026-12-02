@@ -5,7 +5,7 @@
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import { stopOutsideOutlines } from '../../shared/stopPlacement.ts';
 import { serverExtraEntrances } from '../../shared/extraEntrances.ts';
-import { buildingImportance, importanceContext, type ImportanceBuilding, type ImportanceCtx } from '../../shared/importance.ts';
+import { buildingImportance, importanceContext, roomsInEnterableBuildings, type ImportanceBuilding, type ImportanceCtx } from '../../shared/importance.ts';
 import type { ZoneId } from '../../shared/types.ts';
 import type { WorldAnchors, XZ } from './relocation.ts';
 import type { WorldFiles } from './worldFiles.ts';
@@ -114,5 +114,5 @@ export function loadWorldAnchors(sources: readonly WorldFiles[], log: (m: string
 
 /** Class Rush targets: the rooms whose building is enterable (a mapped room in a building with no door is dropped). */
 export function reachableRooms<T extends { osmBuildingId?: string }>(rooms: readonly T[], world: WorldAnchors): T[] {
-  return rooms.filter((c) => !c.osmBuildingId || world.building('ucla', c.osmBuildingId)?.enterable !== false);
+  return roomsInEnterableBuildings(rooms, (id) => world.building('ucla', id)?.enterable);
 }
