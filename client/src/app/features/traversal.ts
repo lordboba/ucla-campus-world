@@ -461,7 +461,7 @@ export function register(ctx: AppContext): void {
     const box = document.createElement('input');
     box.type = 'checkbox'; box.id = 'set-reduced-motion'; box.checked = reduced;
     box.addEventListener('change', () => setReduced(box.checked));
-    label.append(box, document.createTextNode('Reduce motion (no speed zoom, camera lead, wind streaks or landing squash)'));
+    label.append(box, document.createTextNode('Reduce motion'));
     graphics.parentElement.insertBefore(label, graphics);
   }
 

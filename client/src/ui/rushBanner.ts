@@ -9,7 +9,6 @@ export class RushBanner {
   readonly el: HTMLElement;
   private tag = h('span', { class: 'gp-rush-tag' });
   private target = h('span', { class: 'gp-rush-target', id: 'rush-target' });
-  private sub = h('span', { class: 'gp-rush-sub' });
   private clock = h('span', { class: 'gp-rush-clock', id: 'rush-clock' });
   private score = h('span', { class: 'gp-rush-score', id: 'rush-score' });
   private acc = 1;
@@ -17,8 +16,7 @@ export class RushBanner {
 
   constructor(private view: () => RushView) {
     this.el = h('div', { class: 'gp-rush hidden', id: 'rush-banner' },
-      h('div', { class: 'gp-rush-main' }, this.tag, this.target, this.clock, this.score),
-      this.sub);
+      h('div', { class: 'gp-rush-main' }, this.tag, this.target, this.clock, this.score));
   }
 
   get visible(): boolean { return this.shown; }
@@ -34,17 +32,15 @@ export class RushBanner {
     setText(this.tag, `CLASS RUSH${v.round ? ` · R${v.round}` : ''}${v.online ? '' : ' · solo'}`);
     setText(this.score, `${v.myScore} pts`);
     if (!v.targetId) {
-      setText(this.target, 'Waiting for the next round…'); setText(this.sub, ''); setText(this.clock, '');
+      setText(this.target, 'Waiting for the next round…'); setText(this.clock, '');
       this.el.classList.remove('urgent', 'done');
       return;
     }
     setText(this.clock, formatCountdown(v.remainingMs));
     if (v.phase === 'intermission') {
       setText(this.target, v.claimed ? `You made it to ${v.targetTitle}!` : `${v.lastWinner ?? 'Somebody'} won: ${v.targetTitle}`);
-      setText(this.sub, v.claimed ? 'Next round starts when the clock runs out' : 'Still worth late points until the next round starts');
     } else {
       setText(this.target, v.targetTitle);
-      setText(this.sub, v.inTarget && !v.claimed ? 'You are in the room. Claiming…' : v.targetSub);
     }
     this.el.classList.toggle('urgent', v.phase === 'active' && v.remainingMs < 20000);
     this.el.classList.toggle('done', v.claimed);

@@ -17,9 +17,11 @@
 //   (e) 'public:<kind>'     it is a NAMED building on the UCLA campus (centroid inside the campus outline, POI
 //                           relation/7493269 of pois.json; or registrar-coded) of a public kind — see PUBLIC_KINDS.
 //   'dining'                it is the own building of a dining venue (dining.json venue with entry 'own': De Neve, Covel).
+//   'venue'                 it is a stadium-zone venue whose model is the place (VENUE_BUILDINGS: the Rose Bowl, Jackie
+//                           Robinson Stadium).
 // A building is ENTERABLE only when it has a FLESHED-OUT interior (owner decision: "only the places with fleshed-out
-// interiors can be opened") — one of the reasons in FLESHED_OUT_REASONS: a signature interior, a dorm or a dining
-// venue — AND has a usable door (`hasDoor`: not a building:part, a ground-level outline with at least one entrance).
+// interiors can be opened") — one of the reasons in FLESHED_OUT_REASONS: a signature interior, a dorm, a dining
+// venue or a stadium-zone venue — AND has a usable door (`hasDoor`: not a building:part, a ground-level outline with at least one entrance).
 // The other reasons (classrooms, landmarks, quests, public kinds) still mark a building important for reports and the
 // directory, but no longer give it a door to a generated generic interior.
 // A WALK-IN VENUE (WALK_IN_VENUE_BUILDINGS: an open-air stadium whose landmark model is itself the place) is never
@@ -36,14 +38,14 @@ import type { XZ, ZoneId } from './types.ts';
 
 export type PublicKind = 'library' | 'student-union' | 'museum' | 'theatre' | 'gym-arena' | 'dining' | 'store' | 'conference' | 'medical';
 export type ImportanceReason =
-  | 'classroom' | 'dorm' | 'dining' | 'signature' | 'landmark' | 'landmark-room'
+  | 'classroom' | 'dorm' | 'dining' | 'signature' | 'venue' | 'landmark' | 'landmark-room'
   | 'quest:tunnel-door' | 'quest:minigame' | 'quest:fact' | `public:${PublicKind}`;
 /** The five clauses of the rule, for reports. */
 export type ImportanceClause = 'a' | 'b' | 'c' | 'd' | 'e';
 export function clauseOf(r: ImportanceReason): ImportanceClause {
   if (r === 'classroom') return 'a';
   if (r === 'dorm' || r === 'dining') return 'b';
-  if (r === 'signature' || r === 'landmark' || r === 'landmark-room') return 'c';
+  if (r === 'signature' || r === 'landmark' || r === 'landmark-room' || r === 'venue') return 'c';
   if (r.startsWith('quest:')) return 'd';
   return 'e';
 }
@@ -62,10 +64,15 @@ export const SIGNATURE_INTERIOR_BUILDINGS: Readonly<Record<string, string>> = {
   'way/422876581': 'Kerckhoff Hall',
 };
 /** The reasons that come with a fleshed-out interior: only these make a building enterable. */
-export const FLESHED_OUT_REASONS: ReadonlySet<ImportanceReason> = new Set<ImportanceReason>(['signature', 'dorm', 'dining']);
+export const FLESHED_OUT_REASONS: ReadonlySet<ImportanceReason> = new Set<ImportanceReason>(['signature', 'dorm', 'dining', 'venue']);
 export function hasFleshedOutInterior(reasons: ReadonlyArray<ImportanceReason>): boolean {
   return reasons.some((r) => FLESHED_OUT_REASONS.has(r));
 }
+/** The stadium-zone venues: their landmark model is the place (stands, field, minigame), so they stay enterable. */
+export const VENUE_BUILDINGS: Readonly<Record<string, string>> = {
+  'relation/1640891': 'Rose Bowl Stadium',
+  'way/232920641': 'Jackie Robinson Stadium',
+};
 /** Buildings that ARE a landmark model (the landmark registry: client/src/app/features/landmarks.ts, world/landmarks). */
 export const LANDMARK_BUILDINGS: Readonly<Record<string, string>> = {
   'way/422876632': 'Royce Hall',
@@ -243,6 +250,7 @@ export function buildingImportance(b: ImportanceBuilding, ctx: ImportanceCtx): I
   if (ctx.dormBuildings.has(b.id)) reasons.push('dorm');
   if (ctx.diningBuildings.has(b.id)) reasons.push('dining');
   if (ctx.signature.has(b.id)) reasons.push('signature');
+  if (b.id in VENUE_BUILDINGS) reasons.push('venue');
   if (ctx.landmarkBuildings.has(b.id)) reasons.push('landmark');
   if (ctx.landmarkRoomBuildings.has(b.id)) reasons.push('landmark-room');
   if (ctx.tunnelDoorBuildings.has(b.id)) reasons.push('quest:tunnel-door');

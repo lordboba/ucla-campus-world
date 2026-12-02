@@ -1,5 +1,5 @@
 // Club easter eggs in the world: booth tables with a hand-lettered sign (canvas text, plain club name), the hidden
-// extras (sticky note, foam glider, folded vest), the RC aircraft that laps the Intramural Field / glides down Janss
+// extras (sticky note, foam glider, paper airplane), the RC aircraft that laps the Intramural Field / glides down Janss
 // Steps, and the club members as crowd NPCs (LifeCrowd.extras). Only drawn near the player.
 
 import * as THREE from 'three';
@@ -133,10 +133,12 @@ export class ClubsView {
         for (const [, geo, m] of rcPlaneParts(0, 0.08, 0)) { const ms = new THREE.Mesh(keep(geo), white); ms.applyMatrix4(m); ms.scale.multiplyScalar(0.5); g.add(ms); }
         g.rotation.y = 0.7;
       } else {
-        const flyer = new THREE.Mesh(boxG(0.22, 0.006, 0.3), white); flyer.position.y = 0.01; flyer.rotation.y = 0.4;
-        const stripe = new THREE.Mesh(boxG(0.2, 0.004, 0.05), green); stripe.position.set(0, 0.016, -0.1); stripe.rotation.y = 0.4;
-        const stone = new THREE.Mesh(keep(new THREE.DodecahedronGeometry(0.09)), dark); stone.position.set(0.04, 0.06, 0.05);
-        g.add(flyer, stripe, stone);
+        // a paper airplane folded from a flyer: two thin wing panels in a shallow V and a keel
+        const wingL = new THREE.Mesh(boxG(0.13, 0.004, 0.3), white); wingL.position.set(-0.065, 0.03, 0); wingL.rotation.z = 0.25;
+        const wingR = new THREE.Mesh(boxG(0.13, 0.004, 0.3), white); wingR.position.set(0.065, 0.03, 0); wingR.rotation.z = -0.25;
+        const keel = new THREE.Mesh(boxG(0.004, 0.04, 0.28), white); keel.position.set(0, 0.015, 0.01);
+        const stripe = new THREE.Mesh(boxG(0.1, 0.005, 0.04), green); stripe.position.set(0.06, 0.035, 0.08); stripe.rotation.z = -0.25;
+        g.add(wingL, wingR, keel, stripe); g.rotation.y = 0.6;
       }
       g.position.set(p.extra[0], 0, p.extra[1]);
       this.group.add(g); this.extras.push({ g, x: p.extra[0], z: p.extra[1] });

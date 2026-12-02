@@ -11,11 +11,11 @@ export interface AudioSettingsWidget {
   dispose(): void;
 }
 
-const ROWS: ReadonlyArray<readonly [VolumeChannel, string, string]> = [
-  ['master', 'Master volume', 'Everything'],
-  ['sfx', 'Effects', 'Footsteps, wind rush, grapple, minigames'],
-  ['ambience', 'Ambience', 'Birds, rain, fountains, room tone, crowds'],
-  ['ui', 'Interface', 'Clicks, stamps, quest and medal stingers'],
+const ROWS: ReadonlyArray<readonly [VolumeChannel, string]> = [
+  ['master', 'Master volume'],
+  ['sfx', 'Effects'],
+  ['ambience', 'Ambience'],
+  ['ui', 'Interface'],
 ];
 
 export function createAudioSettings(engine: AudioEngine): AudioSettingsWidget {
@@ -25,7 +25,7 @@ export function createAudioSettings(engine: AudioEngine): AudioSettingsWidget {
   const sliders = new Map<VolumeChannel, { input: HTMLInputElement; out: HTMLOutputElement }>();
   let lastTick = 0;
 
-  for (const [ch, label, hint] of ROWS) {
+  for (const [ch, label] of ROWS) {
     const row = document.createElement('div');
     row.className = 'gp-set-row';
     const id = `audio-set-${ch}`;
@@ -39,9 +39,7 @@ export function createAudioSettings(engine: AudioEngine): AudioSettingsWidget {
     const out = document.createElement('output');
     out.htmlFor.add(id);
     ctl.append(input, out);
-    const small = document.createElement('small');
-    small.textContent = hint;
-    row.append(lab, ctl, small);
+    row.append(lab, ctl);
     el.append(row);
     sliders.set(ch, { input, out });
     input.addEventListener('input', () => {

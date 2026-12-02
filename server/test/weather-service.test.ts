@@ -48,8 +48,8 @@ function setup(overrides: Record<string, Reply> = {}, opts: Partial<ConstructorP
   const clock = { t: NOW };
   const nws = fakeNws(overrides);
   const logs: string[] = [];
-  // the request-count tests below are written for two zones; the default list (with jrs) is pinned in the first test
-  const svc = new WeatherService({ fetchImpl: nws.fetchImpl, now: () => clock.t, log: (m) => logs.push(m), zones: DEFAULT_WEATHER_ZONES.slice(0, 2), ...opts });
+  // the request-count tests below are written for two zones and a 10 minute refresh (the default is 60); the default zone list (with jrs) is pinned in the first test
+  const svc = new WeatherService({ fetchImpl: nws.fetchImpl, now: () => clock.t, log: (m) => logs.push(m), zones: DEFAULT_WEATHER_ZONES.slice(0, 2), refreshMs: 10 * MIN, ...opts });
   return { clock, nws, svc, logs };
 }
 const obs = (base: string, props: Record<string, unknown>): any => {

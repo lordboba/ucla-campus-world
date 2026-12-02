@@ -1,0 +1,116 @@
+/* ui-sdk (https://ui-sdk.dev) default look, themed for the game: dark glass, UCLA blue and gold.
+   The `ui-sdk` layer is declared first so every unlayered rule of the game wins over the library's. */
+@layer ui-sdk;
+@import '@ui-sdk/core/web.css';
+
+:root {
+  color-scheme: dark;
+  /* graphite: neutral greys, white as the only accent, square corners */
+  --ui-background: #232326;
+  --ui-foreground: #ededf0;
+  --ui-muted: rgba(255, 255, 255, 0.07);
+  --ui-muted-foreground: #8e8e95;
+  --ui-border: rgba(255, 255, 255, 0.09);
+  --ui-input: rgba(255, 255, 255, 0.16);
+  --ui-primary: #ededf0;
+  --ui-primary-foreground: #18181b;
+  --ui-ring: rgba(255, 255, 255, 0.3);
+  --ui-ring-border: #ededf0;
+  --ui-radius: 3px;
+  --ui-font-size: 0.875rem;
+  --ui-font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --ui-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 8px 24px -10px rgba(0, 0, 0, 0.7);
+
+  /* the game's own tokens (styles.css, gameplay.css and feature styles read these) */
+  --blue: #3a3a3f;   /* raised graphite (was UCLA blue) */
+  --gold: #ededf0;   /* the accent: off-white (was UCLA gold) */
+  --ink: #161618;
+  --txt: #ededf0;
+  --hover: rgba(255, 255, 255, 0.12);
+  --glass: rgba(30, 30, 33, 0.78);
+  --glass-strong: rgba(26, 26, 29, 0.96);
+  --glass-line: rgba(255, 255, 255, 0.09);
+  --glass-blur: blur(10px);
+  --r: 3px;
+  --r-lg: 4px;
+}
+
+/* ---------- icons and icon buttons ---------- */
+.ic { flex: none; display: block; }
+.kit-ibtn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  min-width: 36px; height: 36px; padding: 0 9px; border-radius: var(--r-lg);
+  background: var(--glass); color: var(--txt); border: 1px solid var(--glass-line);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  font-size: 13px; font-weight: 600; line-height: 1;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+.kit-ibtn:hover { background: #3a3a3f; border-color: rgba(255, 255, 255, 0.2); }
+.kit-ibtn:active { transform: scale(0.95); }
+.kit-ibtn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.kit-ibtn.gold { color: var(--gold); border-color: rgba(255,255,255,0.27); }
+.kit-ibtn.ghost { background: transparent; border-color: transparent; backdrop-filter: none; }
+.kit-ibtn.ghost:hover { background: rgba(255, 255, 255, 0.1); }
+.kit-ibtn.danger:hover { background: rgba(214, 40, 40, 0.85); }
+.kit-tip { display: contents; }
+
+/* ---------- tooltip ---------- */
+.kit-tip-content {
+  background: var(--glass-strong); color: var(--txt); border: 1px solid var(--glass-line);
+  border-radius: var(--r-lg); padding: 4px 8px; font-size: 12px; font-weight: 600; white-space: nowrap;
+  box-shadow: var(--ui-shadow); pointer-events: none;
+  transition: opacity 0.12s, scale 0.12s; transform-origin: var(--transform-origin);
+}
+.kit-tip-content[data-starting-style], .kit-tip-content[data-ending-style] { opacity: 0; scale: 0.96; }
+
+/* ---------- toasts (ui-toast-region, top centre) ---------- */
+ui-toast-region.toasts { position: absolute; left: 50%; transform: translateX(-50%); width: min(420px, 86vw); height: var(--toast-stack-height, 0px); pointer-events: none !important; z-index: 3; }
+ui-toast-region.toasts [data-slot='toast-list'] { display: contents; }
+/* the region is a manual popover (top layer): it hides itself while the menu or the map covers the HUD */
+#ui:has(#menu:not(.hidden), #fullmap:not(.hidden)) ui-toast-region.toasts { display: none; }
+ui-toast.toast {
+  position: absolute; inset-inline: 0; top: 0; margin-inline: auto; width: fit-content; max-width: 100%;
+  translate: var(--toast-swipe-x, 0px) calc(var(--toast-offset, 0px) + var(--toast-index, 0) * 6px + var(--toast-swipe-y, 0px));
+  display: flex; align-items: center; gap: 8px;
+  background: var(--glass-strong); border: 1px solid var(--glass-line); border-radius: var(--r-lg);
+  backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--ui-shadow); padding: 8px 14px; font-size: 14px; text-align: center; color: var(--txt);
+  transition: translate 0.3s, opacity 0.3s; user-select: none; pointer-events: auto;
+}
+ui-toast.toast::before { content: ''; width: 3px; align-self: stretch; background: var(--gold); flex: none; margin: -2px 0; }
+ui-toast.toast[data-type='error']::before { background: #ff6b5b; }
+ui-toast.toast[data-starting-style] { opacity: 0; translate: 0 -8px; transition: none; }
+ui-toast.toast[data-ending-style] { opacity: 0; }
+ui-toast.toast[data-swiping] { transition: none; }
+
+/* ---------- tabs (menu) ---------- */
+.kit-tabs [data-slot='tabs-list'] { gap: 4px; border-bottom: 1px solid var(--glass-line); }
+.kit-tabs [data-slot='tabs-tab'] { flex: 1; justify-content: center; height: 40px; gap: 7px; font-size: 13px; font-weight: 600; border-bottom-width: 2px; letter-spacing: 0.2px; }
+.kit-tabs [data-slot='tabs-tab'][data-selected] { border-color: var(--gold); color: var(--txt); }
+.kit-tabs [data-slot='tabs-tab'][data-selected] .ic { color: var(--gold); }
+.kit-tabs [data-slot='tabs-panel']:not([hidden]) { padding-block-start: 14px; }
+
+/* ---------- slider ---------- */
+.kit-slider [data-slot='slider'] { min-width: 0; }
+.kit-slider [data-slot='slider-track'] { height: 4px; border-radius: 0; background: rgba(255, 255, 255, 0.12); }
+.kit-slider [data-slot='slider-control'] { height: 28px; }
+.kit-slider [data-slot='slider-thumb'] { width: 14px; height: 18px; border-radius: 2px; border: none; background: var(--gold); box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+
+/* ---------- segmented control (directory filter) ---------- */
+.kit-seg[data-slot='segmented-control'] { display: flex; width: 100%; background: rgba(255, 255, 255, 0.06); border-color: var(--glass-line); }
+.kit-seg [data-slot='segmented-control-item'] { gap: 5px; padding-inline: 6px; font-size: 12px; height: 30px; }
+.kit-seg [data-slot='segmented-control-item'] small { opacity: 0.6; font-size: 10px; font-variant-numeric: tabular-nums; }
+.kit-seg [data-slot='segmented-control-indicator'] { background: #3a3a3f; border-color: rgba(255, 255, 255, 0.16); transition: left 0.2s, width 0.2s; }
+.kit-seg [data-slot='segmented-control-indicator']:not([data-visible]) { display: none; }
+.kit-seg [data-slot='segmented-control-indicator'][data-activation-direction='none'] { transition: none; }
+
+/* ---------- colour swatches (start screen, radio group) ---------- */
+.kit-swatches[data-slot='radio-group'] { display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.kit-swatches [data-slot='radio'] {
+  width: 28px; height: 28px; border-radius: var(--r); border: 1px solid rgba(255, 255, 255, 0.2); padding: 0; cursor: pointer;
+  background: var(--swatch); transition: transform 0.12s, box-shadow 0.12s;
+}
+.kit-swatches [data-slot='radio']:hover { transform: translateY(-1px); }
+.kit-swatches [data-slot='radio'][data-checked] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--gold); }
+.kit-swatches [data-slot='radio']:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.kit-swatches [data-slot='radio-indicator'] { display: none; }

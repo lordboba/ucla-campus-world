@@ -118,7 +118,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     minigames: { tunnels: worldTunnels(worldSources, log) },
     world,
   });
-  // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
+  // weather: one shared poll per zone (60 min), broadcast on join + on change; never fatal
   const weather = new WeatherService({
     zones: opts.weather?.zones ?? GAME_WEATHER_ZONES,
     refreshMs: opts.weather?.refreshMs,

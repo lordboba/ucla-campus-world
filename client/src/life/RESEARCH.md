@@ -16,7 +16,10 @@ Spring 2027 Mar 29 – Jun 4, finals Jun 7–11. ("10 weeks + finals week 11" is
 (breakfast ~7:30–9:30, lunch ~11:30–1:30, dinner ~5–8, late night ~9–midnight) for crowd density only, never shown as facts.
 
 ## Clubs
-- VEST at UCLA: nothing verifiable on reachable hosts (not even what the name stands for). Egg kept generic.
+- VEST at UCLA (vestucla.com, read 2026-12-02 after the owner supplied the URL): "VEST is UCLA's startup and builder community. We run
+  speaker sessions, office visits and workshops"; "VEST connects ambitious UCLA students with venture capital firms and startups";
+  "a community of engineers, designers, and founders"; taglines "Let's take flight.", "Building the future in Los Angeles",
+  "Scaling builder culture at UCLA". What the letters stand for is not stated. No company or person names are used in-game.
 - Upsilon Pi Epsilon (en.wikipedia.org Upsilon_Pi_Epsilon): honor society for computing and information disciplines, founded 1967 at
   Texas A&M; UCLA is the "Beta of California" chapter (List_of_Upsilon_Pi_Epsilon_chapters), status Active. UCLA chapter tutoring,
   rooms, officers: NOT verified.

@@ -81,7 +81,7 @@ export class GameRoom extends DurableObject<Env> {
     });
 
     // Live weather for the default zones (ucla, rosebowl, jrs), polled only while someone is connected; the
-    // service keeps its own 10 minute spacing per zone, so reconnects do not refetch.
+    // service keeps its own 60 minute spacing per zone, so reconnects do not refetch.
     const weatherOn = !/^(off|0|false|no)$/i.test(this.env.WEATHER ?? '');
     const weather = new WeatherService({ log: (m) => log(`weather: ${m}`) });
     attachWeather({ broadcast: (m) => this.hub.broadcastAll(m), onJoin: (cb) => this.hub.onJoin((send) => cb(send)) }, weather);

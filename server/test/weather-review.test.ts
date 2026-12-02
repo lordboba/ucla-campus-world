@@ -149,8 +149,8 @@ test('review: non-finite / non-positive numeric options fall back to defaults (r
     const [w] = await svc.refresh();
     assert.equal(w!.station, 'KSMO', `maxStations=${bad} must still try stations`);
     const n = nws.calls.length;
-    now += 9 * 60_000; await svc.refresh(); await svc.refresh();
-    assert.equal(nws.calls.length, n, `refreshMs=${bad}: no extra requests within the default 10 min`);
+    now += 59 * 60_000; await svc.refresh(); await svc.refresh();
+    assert.equal(nws.calls.length, n, `refreshMs=${bad}: no extra requests within the default 60 min`);
     now += 2 * 60_000; await svc.refresh();
     assert.equal(nws.calls.length, n + 1);
   }

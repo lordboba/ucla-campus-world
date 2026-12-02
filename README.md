@@ -37,12 +37,13 @@ all use it. A building is enterable when it has a usable door in the data and on
 | has a signature interior (Powell, Royce, Kerckhoff) | 3 |
 | is a housing building of `dorms.json` (built dorm interiors) | 55 |
 | is the own building of a dining venue of `dining.json` (De Neve, Covel Commons) | 2 |
+| is a stadium-zone venue whose model is the place (`VENUE_BUILDINGS`: Rose Bowl, Jackie Robinson Stadium) | (other zones) |
 
 60 buildings in total. The rule still records the other reasons a building matters (it hosts classrooms, is a
 landmark model, has a tunnel basement door or a minigame, is a public campus building) for the reports, but they no
 longer give it a door. Classrooms in other buildings stay in the directory and on the map, but have no indoor room
 to reach; a tunnel basement door into such a building works as a surface exit; the off-campus Clark Library has no
-visit. In the Rose Bowl and Jackie Robinson Stadium zones nothing is entered (the stadiums are walked into). Named
+visit. In the Rose Bowl and Jackie Robinson Stadium zones only the stadium is enterable. Named
 exterior-only buildings stay in the map directory with an "Exterior" badge: picking one sets a plain waypoint to it.
 `window.__game.sweep.importantBuildings()` / `exteriorOnlyBuildings()` list both sets with their reasons.
 
@@ -66,11 +67,11 @@ Without a reachable server the game still works single-player, including an offl
 
 **Real time, real weather.** The sky always shows the real Los Angeles time (sun and moon from the clock,
 synchronised with the server) and the real weather: the server polls the US National Weather Service
-(`api.weather.gov`, public domain, no key) every 10 minutes per zone and sends it to all players; the Esc menu shows
+(`api.weather.gov`, public domain, no key) every 60 minutes per zone and sends it to all players; the Esc menu shows
 the LA clock and the current conditions. There is no in-game control for either. Server environment:
 
     WEATHER=off             # no live fetching (clients see clear skies); the unit tests never touch the network
-    WEATHER_REFRESH_MIN=10  # poll interval in minutes
+    WEATHER_REFRESH_MIN=60  # poll interval in minutes
     NODE_USE_ENV_PROXY=1    # needed when the host reaches the internet through an HTTP(S) proxy (Node's fetch
                             # ignores HTTPS_PROXY otherwise) — e.g. `NODE_USE_ENV_PROXY=1 npm start`
     CLIENT_DIST=/some/dir   # serve another client build than client/dist

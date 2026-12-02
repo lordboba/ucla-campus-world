@@ -241,8 +241,8 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
   check('phone: the expanded tracker card covers no HUD widget', H(tb['.qs-tracker']) > 80 && trackerHits(tb).length === 0, { hits: trackerHits(tb), tracker: tb['.qs-tracker'] });
   await shot(p, '4c-phone-tracker-card');
   await p.tap('#touch-map'); await sleep(1500);
-  const overMap = await p.evaluate(() => ({ map: !document.getElementById('fullmap').classList.contains('hidden'), tracker: (() => { const r = document.querySelector('.qs-tracker').getBoundingClientRect(); return r.width > 0 && r.height > 0; })(), legend: document.querySelector('.fullmap-tip').textContent, close: document.getElementById('map-close').textContent, closeH: document.getElementById('map-close').getBoundingClientRect().height }));
-  check('phone: the tracker is not drawn over the open map; touch legend; 44 px Close without a key hint', overMap.map && !overMap.tracker && /^Tap: waypoint/.test(overMap.legend) && overMap.close === 'Close' && overMap.closeH >= 44, overMap);
+  const overMap = await p.evaluate(() => ({ map: !document.getElementById('fullmap').classList.contains('hidden'), tracker: (() => { const r = document.querySelector('.qs-tracker').getBoundingClientRect(); return r.width > 0 && r.height > 0; })(), legend: document.querySelector('.fullmap-tip').textContent, close: document.getElementById('map-close').getAttribute('aria-label'), closeH: document.getElementById('map-close').getBoundingClientRect().height }));
+  check('phone: the tracker is not drawn over the open map; touch legend; 44 px Close without a key hint', overMap.map && !overMap.tracker && /^Waypoint.*Double-tap/.test(overMap.legend) && overMap.close === 'Close' && overMap.closeH >= 44, overMap);
   await p.tap('#map-close'); await sleep(600);
   const boelter = await p.evaluate(() => window.__game.app.game.zoneData('ucla').buildings.find((x) => /^Boelter Hall/.test(x.name || ''))?.id);
   await p.evaluate((id) => window.__game.enterBuilding(id, 0), boelter);
