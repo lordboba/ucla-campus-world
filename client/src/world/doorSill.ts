@@ -86,3 +86,13 @@ export function doorApproach(b: DoorBuilding, entranceIndex: number, probe: Grou
 export function doorApproachY(b: DoorBuilding, entranceIndex: number, probe: GroundProbe, collider: Collider | null, opts?: DoorApproachOptions): number {
   return doorApproach(b, entranceIndex, probe, collider, opts).y;
 }
+
+/**
+ * Where LEAVING a building by entrance `entranceIndex` puts the player (interior/index.ts exitBuilding): the approach
+ * spot when ground connected to the surroundings lies within reach of the door, else null (the caller then uses
+ * interior/doorKeys.ts exitSpot on the highest surface). Shared with scripts/world-sweep.ts.
+ */
+export function leaveSpot(b: DoorBuilding, entranceIndex: number, probe: GroundProbe, collider: Collider | null): { x: number; z: number; y: number } | null {
+  const a = doorApproach(b, entranceIndex, probe, collider);
+  return a.connected && a.dist < 8 ? { x: a.x, z: a.z, y: a.y } : null;
+}
