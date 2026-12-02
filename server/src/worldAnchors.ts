@@ -5,7 +5,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
-import { EXTRA_ENTRANCES } from '../../shared/extraEntrances.ts';
+import { stopOutsideOutlines } from '../../shared/stopPlacement.ts';
+import { serverExtraEntrances } from '../../shared/extraEntrances.ts';
 import { buildingImportance, importanceContext, type ImportanceBuilding, type ImportanceCtx } from '../../shared/importance.ts';
 import type { ZoneId } from '../../shared/types.ts';
 import type { WorldAnchors, XZ } from './relocation.ts';
@@ -36,7 +37,7 @@ export function anchorsOfZone(zone: ZoneFile, importance?: ImportanceCtx | null,
     const b = buildings.get(d.buildingId);
     if (b && !b.entrances.some((e) => Math.hypot(e[0] - d.pos[0], e[1] - d.pos[1]) < 0.5)) b.entrances.push([d.pos[0], d.pos[1]] as const);
   }
-  return { stops: (zone.busStops ?? []).map((s) => [s.pos[0], s.pos[1]] as const), buildings };
+  return { stops: (zone.busStops ?? []).map((s) => stopOutsideOutlines(s.pos, zone.buildings ?? []) as XZ), buildings };
 }
 
 export interface CourtDoor { buildingId: string; pos: [number, number] }
@@ -98,7 +99,7 @@ export function loadWorldAnchors(dirs: readonly string[], log: (m: string) => vo
       try {
         const file = JSON.parse(readFileSync(path.join(dir, `${zone}.json`), 'utf8'));
         if (!importance.has(dir)) importance.set(dir, loadImportance(dir));
-        const a = anchorsOfZone(file, importance.get(dir), loadCourtDoors(dir, zone), EXTRA_ENTRANCES[zone]);
+        const a = anchorsOfZone(file, importance.get(dir), loadCourtDoors(dir, zone), serverExtraEntrances(zone));
         cache.set(zone, a);
         const enterable = importance.get(dir) ? `${[...a.buildings.values()].filter((b) => b.enterable).length} enterable` : 'enterable rule not loaded: interior entries are not checked';
         log(`relocation: ${zone} from ${dir} (${a.stops.length} bus stops, ${a.buildings.size} buildings, ${enterable})`);

@@ -24,6 +24,27 @@ export const EXTRA_ENTRANCES: Readonly<Partial<Record<ZoneId, Readonly<Record<st
   },
 };
 
+/**
+ * Where a landmark model MOVED a mapped entrance (client/src/world/landmarkEntrances.ts: a stadium's entrance stands in
+ * its gate, a mapped door within reach of a modelled door group sits on it). The client computes these from the
+ * manifests; the server cannot read them, so it counts these points as entrances too (server/src/worldAnchors.ts).
+ * Kept in step with the manifests by client/tests/world/landmark-entrances.test.ts.
+ */
+export const MODEL_ENTRANCES: Readonly<Partial<Record<ZoneId, Readonly<Record<string, ReadonlyArray<readonly [number, number]>>>>>> = {
+  ucla: {
+    'way/665447306': [[-364.94, -16.62]],                                                        // Drake Stadium: main gate
+    'way/1350369662': [[-89.6, -130.9]],                                                         // Wallis Annenberg Stadium: east gate
+    'way/422876622': [[-191.46, 119.21], [-193.48, 123.3], [-315.31, 118.15], [-319.31, 113.7]], // Pauley Pavilion: corner doors
+  },
+};
+
+/** A zone's entrances the map lacks or a model moved: what the server adds to the zone file's (EXTRA + MODEL). */
+export function serverExtraEntrances(zone: ZoneId): Record<string, ReadonlyArray<readonly [number, number]>> {
+  const out: Record<string, ReadonlyArray<readonly [number, number]>> = {};
+  for (const src of [EXTRA_ENTRANCES[zone], MODEL_ENTRANCES[zone]]) for (const [id, list] of Object.entries(src ?? {})) out[id] = [...(out[id] ?? []), ...list];
+  return out;
+}
+
 /** Entrances closer than this to an existing one are not added twice. */
 const SAME_DOOR_M = 0.5;
 

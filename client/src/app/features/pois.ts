@@ -67,13 +67,18 @@ export async function register(ctx: AppContext): Promise<void> {
    */
   const builtStairs = (zone: ZoneId): string[] => {
     const file = game.exterior(zone)?.terrain.stairs;
-    return file ? file.stairs.filter((st) => st.flights.some((f) => !f.skip)).flatMap((st) => st.osm ?? []) : [];
+    // (a flight left out because a landmark model draws those steps - `plug`, world/stairs.ts skipFlightsOnRamps - is
+    // drawn too: by the model)
+    return file ? file.stairs.filter((st) => st.flights.some((f) => !f.skip || f.plug)).flatMap((st) => st.osm ?? []) : [];
   };
+  /** OSM stair ways the stairs feature leaves to a landmark model that draws them (app/features/stairs.ts coverOf). */
+  const modelStairs = (zone: ZoneId): string[] =>
+    (stairsService(ctx)?.decisions(zone) ?? []).filter((d) => d.skip?.startsWith('covered by landmark model')).map((d) => d.way.id);
   // + the OSM stair ways the stairs feature (app/features/stairs.ts) builds where the exterior layer has no flight,
   // + bridge ways lying on an underpass deck (app/features/passages.ts): they are on the structure, not at street level
   /** Bicycle parking / repair / rental features the bike scenery layer draws from its own models (app/features/bikes.ts). */
   const bikeScenery = (zone: ZoneId): string[] => (ctx.services.get('bikeScenery') as BikeSceneryService | undefined)?.replacedPois(zone) ?? [];
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? []), ...((ctx.services.get('passages') as { onStructure?: string[] } | undefined)?.onStructure ?? []), ...bikeScenery(zone)]);
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? []), ...modelStairs(zone), ...((ctx.services.get('passages') as { onStructure?: string[] } | undefined)?.onStructure ?? []), ...bikeScenery(zone)]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);
