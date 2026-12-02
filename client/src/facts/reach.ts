@@ -9,6 +9,7 @@
 import type { Building, FactFile, FactPlace, XZ, ZoneId } from '../../../shared/types.ts';
 import type { StampDef } from './types.ts';
 import { canClimb } from '../player/climbRule.ts';
+import { WalkGrid, drain, type WalkWorld } from '../world/walkFlood.ts';
 
 export type ReachBuilding = Pick<Building, 'id' | 'footprint' | 'centroid' | 'entrances'> & Partial<Pick<Building, 'holes' | 'minHeight' | 'name' | 'kind'>>;
 export interface ReachZone { id: ZoneId; buildings: ReadonlyArray<ReachBuilding>; /** Where players appear (Zone.spawn). */ spawn?: XZ; }
@@ -163,13 +164,8 @@ export function streetSideStamps(defs: Iterable<StampDef>, zones: ReadonlyArray<
 /** Reach (m) of a street-side award point. */
 export const STREET_SIDE_RADIUS = 6;
 
-/** What the open-ground search asks of the live world, at street level (one walk layer). */
-export interface StandWorld {
-  /** Street-level walk surface under (x, z) (ZoneWorld.groundAt with the 'street' probe). */
-  ground(x: number, z: number): number;
-  /** Is a player standing at (x, z) with feet at y inside a solid? */
-  blocked(x: number, z: number, y: number): boolean;
-}
+/** What the open-ground search asks of the live world (world/walkFlood.ts). */
+export type StandWorld = WalkWorld;
 
 /** Rays of the cheap enclosure pre-test, their length and sample step (m), and how many must run free. */
 const RAYS = 16, RAY_LEN = 25, RAY_STEP = 0.5, OPEN_RAYS = 3; // a step of CLIMB_RUN: the climb rule sees every cliff
@@ -196,83 +192,33 @@ export function mayBeShutIn(world: StandWorld, x: number, z: number): boolean {
   return open < OPEN_RAYS;
 }
 
-/** Cells handled between two yields of openGroundSearch(). */
-const SLICE = 48;
-
 /**
- * Where a plaque at (x, z) should stand so a player can walk up to it, as a resumable search (it yields every
- * SLICE cells, so a caller can spread it over frames; openGroundSpot() runs it to the end). On 1 m cells of a
- * square `box` metres (half size) around the plaque, with the game's climb rule (player/climbRule.ts, walked in
- * 0.25 m steps like the world sweep's flood) and the solids: null when a player can walk from the edge of the
- * square to a spot within `reach` of the plaque (or when nothing in the square can be walked to: no better place
- * is known), else the nearest spot that can be walked to from the edge (rounded to 0.1 m). A plaque whose own spot
- * is inside a solid always moves. Catches a plaque inside a statue's plinth, in a walled basin (the Inverted
- * Fountain), or in a closed-off pocket between hillside buildings (Marion Anderson Hall).
+ * Where a plaque at (x, z) should stand so a player can walk up to it, as a resumable search (world/walkFlood.ts;
+ * openGroundSpot() runs it to the end). On 1 m cells of a square `box` metres (half size) around the plaque: null
+ * when a player can walk from the edge of the square to a spot within `reach` of the plaque (or when nothing in the
+ * square can be walked to: no better place is known), else the nearest spot that can be walked to from the edge
+ * (rounded to 0.1 m). A plaque whose own spot is inside a solid always moves. Catches a plaque inside a statue's
+ * plinth, in a walled basin (the Inverted Fountain), or in a closed-off pocket between hillside buildings (Marion
+ * Anderson Hall).
  */
 export function* openGroundSearch(world: StandWorld, x: number, z: number, reach: number, box = 30): Generator<void, XZ | null> {
   if (!mayBeShutIn(world, x, z)) return null;
   yield;
-  const H = Math.ceil(box), N = 2 * H + 1, M = 4 * (N - 1) + 1;
-  // street-level ground on a 0.25 m lattice (every point the edge walk and the climb rule sample lies on it)
-  const lattice = new Float64Array(M * M).fill(NaN);
-  const probe = (px: number, pz: number): number => {
-    const i = Math.round((px - x + H) * 4), j = Math.round((pz - z + H) * 4);
-    if (i < 0 || j < 0 || i >= M || j >= M) return world.ground(px, pz);
-    const k = j * M + i;
-    const v = lattice[k];
-    return v === v ? v : (lattice[k] = world.ground(px, pz));
-  };
-  const state = new Int8Array(N * N); // 0 unknown, 1 free, 2 blocked
-  const cx = (k: number): number => x + (k % N) - H, cz = (k: number): number => z + Math.floor(k / N) - H;
-  const free = (k: number): boolean => {
-    if (!state[k]) state[k] = world.blocked(cx(k), cz(k), probe(cx(k), cz(k))) ? 2 : 1;
-    return state[k] === 1;
-  };
-  const walk = (a: number, b: number): boolean => {
-    const ax = cx(a), az = cz(a), bx = cx(b), bz = cz(b);
-    if (world.blocked((ax + bx) / 2, (az + bz) / 2, Math.max(probe(ax, az), probe(bx, bz)))) return false; // a wall thinner than a cell
-    let px = ax, pz = az;
-    for (let s = 1; s <= 4; s++) {
-      const qx = ax + ((bx - ax) * s) / 4, qz = az + ((bz - az) * s) / 4;
-      if (!canClimb(probe, px, pz, qx, qz, probe(px, pz))) return false;
-      px = qx; pz = qz;
-    }
-    return true;
-  };
-  const ij = (k: number): [number, number] => [k % N, Math.floor(k / N)];
-  const edge = (k: number): boolean => { const [i, j] = ij(k); return i === 0 || j === 0 || i === N - 1 || j === N - 1; };
-  const d2 = (k: number): number => { const [i, j] = ij(k); return (i - H) ** 2 + (j - H) ** 2; };
-  /** Breadth-first over the cells; `forward`: the walk goes from the reached cell to the next, else the other way. */
-  function* flood(seeds: number[], forward: boolean, stop: (k: number) => boolean): Generator<void, { reached: Uint8Array; hit: boolean }> {
-    const reached = new Uint8Array(N * N), queue: number[] = [];
-    for (const k of seeds) if (!reached[k] && free(k)) { reached[k] = 1; queue.push(k); }
-    for (let q = 0; q < queue.length; q++) {
-      if (q % SLICE === SLICE - 1) yield;
-      const k = queue[q];
-      if (stop(k)) return { reached, hit: true };
-      const i = k % N;
-      for (const n of [i < N - 1 ? k + 1 : -1, i > 0 ? k - 1 : -1, k + N < N * N ? k + N : -1, k - N]) {
-        if (n < 0 || reached[n] || !free(n) || !(forward ? walk(k, n) : walk(n, k))) continue;
-        reached[n] = 1;
-        queue.push(n);
-      }
-    }
-    return { reached, hit: false };
-  }
-  const cells = Array.from({ length: N * N }, (_, k) => k);
-  if (free(H * N + H)) {
+  const H = Math.ceil(box), g = new WalkGrid(world, x - H, z - H, 2 * H + 1, 2 * H + 1);
+  const d2 = (k: number): number => (g.x(k) - x) ** 2 + (g.z(k) - z) ** 2;
+  const cells = Array.from({ length: g.size }, (_, k) => k);
+  if (g.free(g.cellAt(x, z))) {
     // 1) can somebody get from around the plaque out to the edge of the square? (ends at the first edge cell)
-    if ((yield* flood(cells.filter((k) => d2(k) <= reach * reach), false, edge)).hit) return null;
+    if ((yield* g.flood(cells.filter((k) => d2(k) <= reach * reach), false, (k) => g.onEdge(k))).hit >= 0) return null;
   }
   // 2) no (or the plaque is inside a solid): the nearest cell that can be walked to from the edge
-  const { reached } = yield* flood(cells.filter(edge), true, () => false);
+  const { reached } = yield* g.flood(cells.filter((k) => g.onEdge(k)), true);
   let best = -1;
-  for (let k = 0; k < N * N; k++) if (reached[k] && (best < 0 || d2(k) < d2(best))) best = k;
-  return best < 0 ? null : [Math.round(cx(best) * 10) / 10, Math.round(cz(best) * 10) / 10];
+  for (let k = 0; k < g.size; k++) if (reached[k] && (best < 0 || d2(k) < d2(best))) best = k;
+  return best < 0 ? null : [Math.round(g.x(best) * 10) / 10, Math.round(g.z(best) * 10) / 10];
 }
 
 /** openGroundSearch() run to the end. */
 export function openGroundSpot(world: StandWorld, x: number, z: number, reach: number, box = 30): XZ | null {
-  const it = openGroundSearch(world, x, z, reach, box);
-  for (;;) { const r = it.next(); if (r.done) return r.value; }
+  return drain(openGroundSearch(world, x, z, reach, box));
 }

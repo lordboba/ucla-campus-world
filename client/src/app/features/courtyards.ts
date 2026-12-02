@@ -5,7 +5,10 @@
 //     the aerial ground photo only what OSM maps, + the cut courts whose photo shows roof: no guessed ground), planters,
 //     fountains, and the campus-plants DB trees of courts the lidar tree pass cannot see (holes / cuts);
 //     trunks, planters and basins -> ZoneWorld.solids;
-//   - OSM building passages into a court are real openings now (app/features/passages.ts + passages/apply.ts).
+//   - OSM building passages into a court are real openings now (app/features/passages.ts + passages/apply.ts);
+//   - a court door into a court with no other way out is sealed (courtyards/doorAccess.ts): no "Enter" prompt, never
+//     used to leave the building (ExteriorScene.sealDoor). Checked on the live world a few ms per frame once the
+//     zone's solids are in, again when they change; window.__game.courtDoors() / settleCourtDoors() for tests.
 import type { Courtyard, CourtyardFile, ZoneId } from '../../../../shared/types.ts';
 import * as THREE from 'three';
 import { addCourtyard } from '../../courtyards/ground.ts';
@@ -13,12 +16,61 @@ import { GeomBuilder } from '../../pois/geom.ts';
 import type { AppContext, ZoneWorld } from '../context.ts';
 import { terrainService } from './terrain.ts';
 import { requireJson } from '../../data/json.ts';
+import { checkCourtDoor, courtDoorsOf, sealedCourtDoors, type CourtDoor, type CourtDoorAccess } from '../../courtyards/doorAccess.ts';
+import { PLAYER_RADIUS } from '../../player/playerConst.ts';
+import type { WalkWorld } from '../../world/walkFlood.ts';
 
 
 export async function register(ctx: AppContext): Promise<void> {
   const { game } = ctx;
   const file = await requireJson<CourtyardFile>('world/courtyards.json'); // shared with world/loader.ts (data/json.ts)
   const built = new Map<ZoneId, { mesh: THREE.Mesh; triangles: number; courts: Courtyard[] }>();
+
+  // ------------------------------------------------------------------ court doors with no way out
+  const doorsOf = new Map<ZoneId, CourtDoor[]>();
+  const checkedKey = new Map<ZoneId, string>();
+  const worldKey = (zone: ZoneId): string => {
+    const w = ctx.worlds.get(zone), ext = game.exterior(zone);
+    return w && ext ? `${w.heightfield ? 'h' : 'f'}${w.surfaces.length}:${ext.collider.polys.length}` : '';
+  };
+  let job: { zone: ZoneId; key: string; doors: CourtDoor[]; i: number; it: Generator<void, CourtDoorAccess> | null; ms: number } | null = null;
+  function startDoorCheck(zone: ZoneId): void {
+    const key = worldKey(zone), courts = built.get(zone)?.courts;
+    if (!key || !courts || checkedKey.get(zone) === key || (job?.zone === zone && job.key === key)) return;
+    let doors = doorsOf.get(zone);
+    if (!doors) doorsOf.set(zone, doors = courtDoorsOf(courts, game.zoneData(zone)?.buildings ?? []));
+    job = { zone, key, doors, i: 0, it: null, ms: 0 };
+  }
+  /** Runs the check for up to `budget` ms; seals / reopens the doors when it ends. */
+  function stepDoorCheck(budget: number): void {
+    const j = job, ext = j ? game.exterior(j.zone) : undefined;
+    if (!j || !ext) { job = null; return; }
+    const world = ctx.world(j.zone), col = ext.collider, tmp = { x: 0, z: 0 };
+    const walk: WalkWorld = { ground: (x, z) => world.groundAt(x, z, 'street'), blocked: (x, z, y) => { tmp.x = x; tmp.z = z; return col.resolveCircle(tmp, PLAYER_RADIUS, y); } };
+    const t0 = performance.now();
+    while (j.i < j.doors.length && performance.now() - t0 < budget) {
+      const d = j.doors[j.i];
+      j.it ??= checkCourtDoor(walk, d, game.zoneData(j.zone)?.buildings ?? [], (x, z, fromY) => world.groundAt(x, z, fromY ?? 'floor'), (x, z) => world.groundAt(x, z, 'top'), col);
+      const r = j.it.next();
+      if (r.done) { d.access = r.value; j.it = null; j.i++; }
+    }
+    j.ms += performance.now() - t0;
+    if (j.i < j.doors.length) return;
+    job = null;
+    checkedKey.set(j.zone, j.key);
+    const seal = sealedCourtDoors(j.doors);
+    for (const d of j.doors) ext.sealDoor(d.building.id, d.index, seal.has(`${d.building.id}:${d.index}`));
+    lastCheck = { zone: j.zone, ms: Math.round(j.ms), doors: j.doors.length, sealed: j.doors.filter((d) => ext.sealedDoors.has(`${d.building.id}:${d.index}`)).length };
+  }
+  let lastCheck: { zone: ZoneId; ms: number; doors: number; sealed: number } | null = null, clock = 0;
+  game.addSystem((dt) => {
+    if (job) stepDoorCheck(3);
+    if ((clock += dt) < 3) return;
+    clock = 0;
+    const ext = game.exterior();
+    if (ext && game.scenes.current === ext) startDoorCheck(game.state.zone); // solids / surfaces arrived or changed
+  });
+
 
   ctx.onZone((world: ZoneWorld) => {
     const zone = world.zone.id, scene = game.exterior(zone);
@@ -40,6 +92,7 @@ export async function register(ctx: AppContext): Promise<void> {
     scene.scene.add(mesh);
     built.set(zone, { mesh, triangles: b.triangles, courts });
     terrainService(ctx)?.sync(zone);
+    startDoorCheck(zone);
   });
 
   Object.assign(ctx.testApi, {
@@ -49,6 +102,14 @@ export async function register(ctx: AppContext): Promise<void> {
       for (const p of c.ring) { x += p[0]; z += p[1]; }
       return { id: c.id, name: c.name ?? null, kind: c.kind, area: c.area, ground: c.ground, approximate: !!c.approximate, passages: c.passages, openPaths: c.openPaths, doors: c.doors, centroid: [x / c.ring.length, z / c.ring.length] };
     }),
+    /** Court doors of the current (or given) zone: { buildingId, name, index, court, enter, leave, sealed } (null: not checked yet). */
+    courtDoors: (zone?: ZoneId) => {
+      const z = zone ?? game.state.zone, ext = game.exterior(z);
+      return (doorsOf.get(z) ?? []).map((d) => ({ buildingId: d.building.id, name: d.building.name ?? null, index: d.index, court: d.court.id,
+        enter: d.access?.enter ?? null, leave: d.access?.leave ?? null, sealed: !!ext?.sealedDoors.has(`${d.building.id}:${d.index}`) }));
+    },
+    /** Finish the court door check of the current zone now (it runs a few ms per frame in play); its stats. */
+    settleCourtDoors: () => { startDoorCheck(game.state.zone); while (job) stepDoorCheck(Infinity); return lastCheck; },
     courtyardStats: (zone?: ZoneId) => { const z = built.get(zone ?? game.state.zone); return z ? { courts: z.courts.length, triangles: z.triangles, meshes: 1 } : null; },
   });
 }

@@ -171,8 +171,11 @@ export function register(ctx: AppContext): void {
         for (const b of game.zoneData(zid)?.buildings ?? []) {
           const imp = importanceOf(b);
           if (!imp.enterable) continue;
+          const sealed = game.exterior(zid)?.sealedDoors;
           out.push({ id: b.id, zone: zid, name: b.name ?? null, kind: b.kind, reasons: imp.reasons, doors: b.entrances.length,
-            prompts: b.entrances.filter((_, i) => !!game.interactions.get(`entrance:${b.id}:${i}`)).length });
+            prompts: b.entrances.filter((_, i) => !!game.interactions.get(`entrance:${b.id}:${i}`)).length,
+            /** court doors into a court with no other way out: no prompt on purpose (app/features/courtyards.ts) */
+            sealed: b.entrances.filter((_, i) => !!sealed?.has(`${b.id}:${i}`)).length });
         }
       }
       for (const st of sites) out.push({ id: st.building.id, zone: 'offcampus', name: st.name, kind: st.building.kind, reasons: importanceOf(st.building).reasons, doors: st.building.entrances.length, prompts: 0 });
