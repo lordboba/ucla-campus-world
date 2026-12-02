@@ -65,7 +65,8 @@ import { ENTRANCE_REACH, ENTRANCE_STANDOFF } from '../src/world/entranceRules.ts
 import { LANDMARKS, OUTLINES_DRAWN_BY, landmarkById, loadZoneLandmarks, type Landmark } from '../src/world/landmarks.ts';
 import { loadZone } from '../src/world/loader.ts';
 import { Stairs } from '../src/world/stairs.ts';
-import { courtSolids } from '../src/world/courts.ts';
+import { courtSolids, type CourtPad } from '../src/world/courts.ts';
+import { AISLE_W, FRONT_D, ROW_D, STRAUS_BUILDING_ID, createStrausStadium, strausSite, strausSurface, type StrausLayout } from '../src/landmarks/straus.ts';
 import type { Terrain } from '../src/world/terrain.ts';
 import { buildZoneCollider, landmarkSurfaceAt, type ZoneCollider } from '../src/world/zoneCollider.ts';
 import { loadZoneTerrain } from '../src/world/zoneTerrain.ts';
@@ -144,6 +145,8 @@ interface World {
   /** Jackie Robinson Stadium only. */
   ballpark?: { home: [number, number]; baseY: number; layout: { fieldRing: [number, number][]; siteRing: [number, number][] }; solids: number; surfaceAt(x: number, z: number): number | undefined };
   stadium?: { groundY: number; fieldY: number; centre: [number, number]; lm: Landmark };
+  /** Straus Stadium (zone 'ucla'): its stands' layout and the stadium court pad. */
+  straus?: { layout: StrausLayout; pad: CourtPad };
 }
 
 const siteManifests = import.meta.glob<SiteManifestLike & { slug: string; name: string }>('../src/world/landmarks/*.json', { eager: true, import: 'default' });
@@ -202,6 +205,23 @@ async function buildWorld(id: ZoneId): Promise<World> {
     notes.push(`ballpark: ${model.solids.length} solids, field at y ${baseY.toFixed(2)}, replaces ${model.replaces.length} outline(s)`);
   }
 
+  // app/features/landmarks.ts, zone 'ucla': Straus Stadium's stands round the stadium court (a procedural model that
+  // supersedes the generated one: its solids and surface are plain data, like the ballpark's)
+  let straus: World['straus'];
+  const sb = zone.buildings.find((b) => b.id === STRAUS_BUILDING_ID), ssite = sb ? strausSite(sb.footprint, terrain.courts) : null;
+  if (sb && ssite) {
+    const level = ssite.pad.level;
+    const entries = [...(terrain.stairs?.stairs ?? []).flatMap((st) => st.flights.filter((f) => !f.skip).map((f) => f.line)), ...zone.paths.map((p) => p.points)];
+    const model = createStrausStadium({ quality: 'laptop', ring: sb.footprint, inner: ssite.inner, ground: (x, z) => terrainAt(x, z) - level, buildingId: sb.id, entries });
+    const ref = zone.buildings.indexOf(sb);
+    for (const p of grid.polys) if (p.ref === ref) { p.bottom = -1e9; p.top = -1e9; }
+    for (const s of model.solids) solid({ ring: s.ring as [number, number][], bottom: level + s.bottom, top: level + s.top });
+    surfaces.push((x, z) => { const y = model.surfaceAt?.(x, z); return y === undefined ? undefined : y + level; });
+    straus = { layout: model.layout, pad: ssite.pad };
+    model.dispose();
+    notes.push(`Straus Stadium: ${model.layout.rows} rows, ${model.layout.rails.length} back rail runs, ${model.layout.portals.length} portals, ${model.layout.bridges.length} bridges, court at y ${f1(level)}`);
+  }
+
   // app/features/siteLandmarks.ts: free-standing GLB sites (bear, fountains, Janss Steps, sculpture garden)
   const sites: Site[] = [], wins: { surface: (x: number, z: number) => number | undefined; within: number }[] = [];
   for (const key of Object.keys(siteManifests).sort()) {
@@ -245,7 +265,7 @@ async function buildWorld(id: ZoneId): Promise<World> {
   const tmp = { x: 0, z: 0 };
   const extFlights = (terrain.stairs?.stairs ?? []).flatMap((st) => st.flights.filter((f) => !f.skip && f.line.length >= 2 && f.steps >= 1).map((f) => ({ stair: st.id, line: f.line as [number, number][], bottomY: f.bottomY, topY: f.topY, width: f.width })));
   return {
-    id, zone, terrain, grid, zc, groundAt, extFlights, stairIndex, sites, notes, ballpark, stadium,
+    id, zone, terrain, grid, zc, groundAt, extFlights, stairIndex, sites, notes, ballpark, stadium, straus,
     probe: (x, z, fromY) => groundAt(x, z, fromY ?? 'floor'),
     inSolid: (x, z, y, r = PLAYER_RADIUS) => { tmp.x = x; tmp.z = z; return grid.resolveCircle(tmp, r, y); },
   };
@@ -452,6 +472,43 @@ for (const id of ZONES) {
         }
         ta.item(p);
       });
+    }
+    ta.done();
+  }
+
+  // ================================================================ 9. Straus Stadium
+  if (w.straus) {
+    const ta = new Tally('9', id, 'Straus Stadium: the centre court, every seating section, portal and bridge walkable from the spawn (the paths)', 'NEW (tests/landmarks-venues/straus.test.ts: rows, aisles, rails, portals, bridges)');
+    const { layout: L, pad } = w.straus;
+    const centre = [...pad.courts].sort((a, b) => Math.hypot(a.c[0] - pad.c[0], a.c[1] - pad.c[1]) - Math.hypot(b.c[0] - pad.c[0], b.c[1] - pad.c[1]))[0];
+    const pts: Array<{ what: string; x: number; z: number; y: number }> = [];
+    if (centre) for (const s of [-6, 6]) pts.push({ what: 'centre court', x: centre.c[0] + centre.ax[0] * s, z: centre.c[1] + centre.ax[1] * s, y: pad.level });
+    // a seating section = the rows either side of each aisle: a seat halfway up, 1.5 m beside the aisle
+    const d = FRONT_D + (L.rows / 2) * ROW_D;
+    for (const side of ['west', 'north', 'south'] as const) {
+      for (const a of L.aisles[side]) for (const off of [-1, 1]) {
+        const along = a + off * (AISLE_W / 2 + 1.5);
+        const [x, z] = side === 'west' ? [L.inner.x0 - d, along] : side === 'north' ? [along, L.inner.z0 - d] : [along, L.inner.z1 + d];
+        const sy = strausSurface(L, x, z);
+        if (sy !== undefined) pts.push({ what: `${side} stand by the aisle at ${f1(a)}`, x, z, y: pad.level + sy });
+      }
+    }
+    // every portal through the stands, halfway through
+    for (const q of L.portals) {
+      const [x, z] = q.side === 'west' ? [L.inner.x0 - FRONT_D - 2, q.along] : q.side === 'north' ? [q.along, L.inner.z0 - FRONT_D - 2] : [q.along, L.inner.z1 + FRONT_D + 2];
+      pts.push({ what: `${q.side} portal at ${f1(q.along)}`, x, z, y: w.terrain.heightAt(x, z) });
+    }
+    // and every bridge from the hillside onto the concourse, halfway across
+    for (const q of L.bridges) {
+      const n = q.side === 'west' ? [-1, 0] : q.side === 'north' ? [0, -1] : [0, 1];
+      pts.push({ what: `${q.side} bridge at ${f1(q.along)}`, x: q.at[0] + n[0] * q.len / 2, z: q.at[1] + n[1] * q.len / 2, y: pad.level + q.y });
+    }
+    for (const p of pts) {
+      const pr: Array<'hard' | 'known' | 'soft'> = [];
+      const g = w.groundAt(p.x, p.z, 'top');
+      if (Math.abs(g - p.y) > 0.05) pr.push(add('9', id, 'hard', 'visual', `straus:${p.what}:${f1(p.x)},${f1(p.z)}`, `Straus Stadium ${p.what} ${at(p.x, p.z)}: ground ${f1(g)} is not the seat / court height ${f1(p.y)}`, [p.x, p.z]));
+      if (!r.reach(p.x, p.z, 0.6)) pr.push(add('9', id, 'hard', 'visual', `straus:${p.what}:${f1(p.x)},${f1(p.z)}`, `Straus Stadium ${p.what} ${at(p.x, p.z)} cannot be walked to from the spawn`, [p.x, p.z]));
+      ta.item(pr);
     }
     ta.done();
   }
