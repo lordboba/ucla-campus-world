@@ -228,7 +228,7 @@ export class BusTravel {
     if (!zone || this.game.scenes.current?.id !== exteriorSceneId(zone.id)) return;
     for (const s of zone.busStops) {
       const it = this.game.interactions.get(`bus:${s.id}`);
-      if (it) it.prompt = `Take the bus — ${s.name}`;
+      if (it) it.prompt = `Take the bus: ${s.name}`;
     }
   }
 
@@ -359,7 +359,7 @@ export class BusTravel {
     }
     this.mapWasOpen = mapOpen;
     if (dist <= 6 && game.input.enabled && now() > this.chipQuietUntil) {
-      this.setChip(sch.phase === 'dwell' ? 'The bus is here — press E to choose where to go' : 'Press E to choose a destination — the bus comes right away');
+      this.setChip(sch.phase === 'dwell' ? 'The bus is here. Press E to choose where to go.' : 'Press E to choose a destination. The bus comes right away.');
     } else this.setChip('');
   }
 
@@ -548,7 +548,7 @@ export class BusTravel {
         landing: landing ? { x: pos[0], y: pos[1], z: pos[2], free: landing.free, groundY: player.groundY } : null,
       };
       game.bus.emit('ui:toast', {
-        text: stop ? `Arrived at ${stop.name}${dest === 'rosebowl' && kind === 'zone' ? ' — the stadium is straight ahead; walk in through a gate.' : '.'}${dest !== 'ucla' && kind === 'zone' ? ' Back to campus: press E at any shuttle sign (one at every gate), or Menu › Back to campus.' : ''}` : `Arrived at ${ZONE_LABEL[dest]}.`,
+        text: stop ? `Arrived at ${stop.name}${dest === 'rosebowl' && kind === 'zone' ? '. The stadium is straight ahead; walk in through a gate.' : '.'}${dest !== 'ucla' && kind === 'zone' ? ' Back to campus: press E at any shuttle sign (one at every gate), or Menu › Back to campus.' : ''}` : `Arrived at ${ZONE_LABEL[dest]}.`,
         ms: dest !== 'ucla' && kind === 'zone' ? 6500 : 3000,
       });
       return true;
@@ -556,7 +556,7 @@ export class BusTravel {
       console.error('[bus] ride failed', err);
       try { await game.setZone(origin, originPos); } catch { /* keep whatever scene is active */ }
       restore();
-      game.bus.emit('ui:toast', { text: 'The bus broke down — you are back at the stop.' });
+      game.bus.emit('ui:toast', { text: 'The bus broke down. You are back at the stop.' });
       return false;
     }
   }

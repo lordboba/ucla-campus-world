@@ -55,7 +55,7 @@ export function sculpturePlaqueText(poi: Poi): string {
   const tail: string[] = [];
   if (tags.start_date) tail.push(tags.start_date);
   if (tags.material) tail.push(tags.material.replace(/_/g, ' '));
-  let text = parts.join(' — ');
+  let text = parts.join(' · ');
   if (tail.length) text += ` (${tail.join(', ')})`;
   return text;
 }

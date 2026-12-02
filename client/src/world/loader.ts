@@ -87,7 +87,7 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
         if (sp) zone.spawn = [sp.spawn[0], sp.spawn[1]];
         return { zone, fixture: false };
       }
-      console.warn(`[world] world/${id}.json not available — using generated fixture`);
+      console.warn(`[world] world/${id}.json not available, using generated fixture`);
       const { makeFixtureZone } = await import('../dev/fixtures.ts');
       return { zone: makeFixtureZone(id), fixture: true };
     })();

@@ -82,7 +82,7 @@ describe('seats from POIs', () => {
 describe('seat helpers', () => {
   it('interactables skip occupied seats and carry the seat; net ids are namespaced per zone and interior', () => {
     const seats = [seat('a', 1, 2), { ...seat('b', 3, 4), label: 'bench' }];
-    expect(seatInteractables(seats, 'scene-x', new Set(['a']))).toEqual([{ id: 'seat:b', kind: 'seat', x: 3, z: 4, radius: SEAT_REACH, prompt: 'Sit — bench', owner: 'scene-x', data: { seat: seats[1] } }]);
+    expect(seatInteractables(seats, 'scene-x', new Set(['a']))).toEqual([{ id: 'seat:b', kind: 'seat', x: 3, z: 4, radius: SEAT_REACH, prompt: 'Sit: bench', owner: 'scene-x', data: { seat: seats[1] } }]);
     expect(seatInteractables(seats, 'o')[0].prompt).toBe('Sit');
     expect(seatNetId('ucla', null, 'node/1:l')).toBe('ucla#-#node/1:l');
     expect(seatNetId('ucla', 'way/9', 'row 2 seat 3')).toBe('ucla#way/9#row_2_seat_3');

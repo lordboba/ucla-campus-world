@@ -752,7 +752,7 @@ export class ExteriorScene implements GameScene {
     this.addEntrances();
     for (const stop of this.zone.busStops) {
       const data: BusStopData = { zone: this.zone.id, stop };
-      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop — ${stop.name}`, data });
+      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop: ${stop.name}`, data });
     }
     this.offWaypoint = this.bus.on('waypoint:changed', ({ waypoint }) => this.showWaypoint(waypoint));
     this.showWaypoint(this.state.waypoint);

@@ -131,7 +131,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const poiFile = await loadJson<PoiFile>('world/pois.json');
   const jrsSite = await loadJson<JrsSite>('world/jrs-site.json');
   const pois: Poi[] = poiFile?.pois ?? [];
-  if (!poiFile) console.warn('[landmarks] world/pois.json is not available — outdoor landmarks use their built-in geometry');
+  if (!poiFile) console.warn('[landmarks] world/pois.json is not available, so outdoor landmarks use their built-in geometry');
 
   const placed = new Map<ZoneId, Placed[]>();
   /** Zones whose collision / surfaces / grapple points were handed over (append-only, once). */
@@ -187,7 +187,7 @@ export async function register(ctx: AppContext): Promise<void> {
         out.push(p);
       } catch (err) {
         failures.push({ id, error: String(err) });
-        console.error(`[landmarks] ${id} failed to build — the generic building / ground stays`, err);
+        console.error(`[landmarks] ${id} failed to build; keeping the generic building / ground`, err);
       }
     };
     const seat = (b: Building): number => world.buildingBaseY(b);
@@ -389,7 +389,7 @@ export async function register(ctx: AppContext): Promise<void> {
           action: () => {
             const cur = landmarkList(ctx).find((l) => l.id === e.id && !l.indoor) ?? e;
             game.setWaypoint({ x: cur.pos[0], z: cur.pos[1], label: cur.name, zone: cur.zone });
-            if (cur.zone !== game.state.zone) game.bus.emit('ui:toast', { text: `${cur.name} is in another zone — take the bus from a bus stop`, ms: 3200 });
+            if (cur.zone !== game.state.zone) game.bus.emit('ui:toast', { text: `${cur.name} is in another zone. Take the bus from a bus stop.`, ms: 3200 });
           },
         };
         campus.addDirectoryEntries([entry]);

@@ -47,7 +47,7 @@ export class StartScreen {
     this.el = h('div', { class: 'start' },
       h('div', { class: 'start-card' },
         h('h1', {}, 'UCLA ', h('span', {}, 'Campus World')),
-        h('p', { class: 'sub' }, 'Explore every building and classroom on campus with other Bruins — and catch the bus to the Rose Bowl.'),
+        h('p', { class: 'sub' }, 'Explore every building and classroom on campus with other Bruins, and catch the bus to the Rose Bowl.'),
         h('label', { for: 'player-name' }, 'Name'), this.nameInput,
         h('label', {}, 'Colour'), swatches,
         this.play, this.status,

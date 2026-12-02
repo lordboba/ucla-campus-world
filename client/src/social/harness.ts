@@ -204,7 +204,7 @@ if (params.get('outfits')) {
 if (params.get('bubbles')) {
   window.setTimeout(() => {
     social.bubbles.add(me.id, 'Hi! Is this the line for the Bruin Bear photo?', clock());
-    social.bubbles.add(alice.id, 'Yep — <b>meet</b> at Janss Steps after and we can all walk over together, it is not far at all', clock());
+    social.bubbles.add(alice.id, 'Yep, <b>meet</b> at Janss Steps after and we can all walk over together, it is not far at all', clock());
     social.bubbles.add(alice.id, 'bring snacks', clock());
     serverHandle(bo, { t: 'social:ping', phrase: 'go-bruins' });
     serverHandle(bo, { t: 'social:ping', phrase: 'over-here', p: [bo.state.p[0], 0, bo.state.p[2]] });

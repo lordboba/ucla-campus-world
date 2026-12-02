@@ -206,7 +206,7 @@ export function formatBenchReport(r: BenchReport): string {
   const lines: string[] = [
     '=== UCLA Campus World benchmark ===',
     `date: ${e.date}${e.version ? `  build: ${e.version}` : ''}`,
-    `gpu: ${e.gpu || 'unknown'}${isSoftwareRenderer(e.gpu) ? '  (SOFTWARE renderer — not representative of a real GPU)' : ''}`,
+    `gpu: ${e.gpu || 'unknown'}${isSoftwareRenderer(e.gpu) ? '  (SOFTWARE renderer, not representative of a real GPU)' : ''}`,
     `viewport: ${e.viewport[0]}x${e.viewport[1]} css px  devicePixelRatio: ${f2(e.devicePixelRatio)}`,
     `time to first frame: ${e.timeToFirstFrameMs === null ? 'n/a' : `${(e.timeToFirstFrameMs / 1000).toFixed(2)} s`}`,
     `path: ${e.zone} fixed tour, ${f1(e.seconds)} s per preset, sky pinned to clear noon`,

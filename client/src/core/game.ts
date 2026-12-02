@@ -98,7 +98,7 @@ export class Game implements UiHost {
       overlay: overlayRequested(location.search),
       overlayKey: null, // no key: the detailed overlay is ?perf=1 / __game.perfOverlay()
       onPixelRatio: () => this.resize(),
-      onSuggestDowngrade: (_cur, lower) => { if (lower) this.bus.emit('ui:toast', { text: `Performance is low — try graphics "${PRESET_LABELS[lower]}" in Menu › Settings`, ms: 6000 }); },
+      onSuggestDowngrade: (_cur, lower) => { if (lower) this.bus.emit('ui:toast', { text: `Performance is low. Try graphics "${PRESET_LABELS[lower]}" in Menu › Settings`, ms: 6000 }); },
     });
     Object.defineProperty(this.quality, 'ratio', { get: () => this.perf.pixelRatio });
     this.camera = new THREE.PerspectiveCamera(60, 1, 0.3, Game.farPlane(q.settings.drawDistance));
@@ -130,10 +130,10 @@ export class Game implements UiHost {
         if (ev.handled) return;
         if (ev.target.kind === 'entrance') {
           const d = ev.target.data as EntranceData;
-          this.bus.emit('ui:toast', { text: `${d.building.name ?? 'This building'} — the doors are locked for now.` });
+          this.bus.emit('ui:toast', { text: `${d.building.name ?? 'This building'} is locked.` });
         } else if (ev.target.kind === 'busStop') {
           const d = ev.target.data as BusStopData;
-          this.bus.emit('ui:toast', { text: d.stop.routes.length ? `${d.stop.name} — routes: ${d.stop.routes.join(', ')}` : `${d.stop.name} — no bus is running yet.` });
+          this.bus.emit('ui:toast', { text: d.stop.routes.length ? `${d.stop.name} routes: ${d.stop.routes.join(', ')}` : `${d.stop.name}: no bus runs here yet.` });
         }
       });
     });
@@ -310,7 +310,7 @@ export class Game implements UiHost {
   teleportTo(x: number, z: number, face?: { x: number; z: number }): void {
     if (this.state.interior || this.state.room || !(this.scenes.current instanceof ExteriorScene)) {
       const out = this.leaveInterior?.() === true && this.scenes.current instanceof ExteriorScene && !this.state.interior;
-      if (!out) { this.bus.emit('ui:toast', { text: 'Teleporting works outdoors only — leave this place first', ms: 2600 }); return; }
+      if (!out) { this.bus.emit('ui:toast', { text: 'Teleporting works outdoors only. Leave this place first.', ms: 2600 }); return; }
     }
     const zone = this.currentZone(), sb = zone?.softBounds;
     if (zone) {

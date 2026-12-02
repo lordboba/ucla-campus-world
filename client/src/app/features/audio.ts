@@ -115,7 +115,7 @@ export function register(ctx: AppContext): void {
   build(ctx.quality, false);
   const graphics = document.getElementById('set-graphics');
   if (graphics?.parentElement) graphics.parentElement.insertBefore(slot, graphics);
-  else console.warn('[audio] menu slot #set-graphics not found — sound settings not mounted');
+  else console.warn('[audio] menu slot #set-graphics not found, so sound settings are not mounted');
 
   game.bus.on('quality:changed', ({ settings }) => {
     if (settings.preset === kit.engine.preset) return;

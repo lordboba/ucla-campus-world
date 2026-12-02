@@ -633,7 +633,7 @@ export default defineSignature({
     });
     b.door('corridorS', 'bbrc', [26.5, 75.2], { width: 1.8, height: 2.6 });
     b.artwork('bbrc', onWall(b, 'bbrc', [17.1, 79.4]), 'e', {
-      w: 5.5, h: 2.1, y: 1.75, title: 'BBRC mural (18 x 7 ft) — placeholder',
+      w: 5.5, h: 2.1, y: 1.75, title: 'BBRC mural (18 x 7 ft), placeholder',
       credit: 'Original abstract panel standing in for the real mural of Black Bruins past and present',
       palette: ['#2b3446', '#e8b72a', '#c9762e', '#6f9a3a', '#f4efe0', '#8a3a2a'],
     });

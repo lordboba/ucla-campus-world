@@ -161,7 +161,7 @@ function frame(now: number): void {
   if (now - hudAt > 500) {
     hudAt = now;
     const t = sky.controller.effectiveTime(nowMs);
-    hud.textContent = `${formatLaClock(t)}  ·  ${formatWeatherHud(sky.controller.getWeather() ?? fallbackWeather(zone, nowMs)) || '—'}\n`
+    hud.textContent = `${formatLaClock(t)}  ·  ${formatWeatherHud(sky.controller.getWeather() ?? fallbackWeather(zone, nowMs)) || '-'}\n`
       + `sun el ${s.sunElevationDeg.toFixed(1)}° az ${s.sunAzimuthDeg.toFixed(0)}°  cloud ${s.cloudCover.toFixed(2)}  rain ${s.rainIntensity.toFixed(2)} (${sky.rain.count} streaks)  `
       + `fog ${s.fogAmount.toFixed(2)}  wet ${s.wetness.toFixed(2)}  stars ${s.starVisibility.toFixed(2)}  preset ${preset}`;
   }

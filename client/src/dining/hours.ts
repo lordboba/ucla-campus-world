@@ -72,7 +72,7 @@ export function venueStatus(hours: DiningHours, ms: number): VenueStatus {
       if (day === 0 && o <= minutes) continue;
       const wait = day * 1440 + o - minutes;
       const when = day === 0 ? `at ${formatHM(o)}` : day === 1 ? `tomorrow at ${formatHM(o)}` : `${DOW[(dow + day) % 7]} at ${formatHM(o)}`;
-      return { open: false, period: null, minutesLeft: wait, next: { period: p.period, at: o, dayOffset: day }, label: `Closed — ${PERIOD_LABEL[p.period].toLowerCase()} opens ${when}` };
+      return { open: false, period: null, minutesLeft: wait, next: { period: p.period, at: o, dayOffset: day }, label: `Closed. ${PERIOD_LABEL[p.period].toLowerCase()} opens ${when}` };
     }
   }
   return { open: false, period: null, minutesLeft: null, next: null, label: 'Closed' };

@@ -135,7 +135,7 @@ export function register(ctx: AppContext): void {
           if (e.instant && e.reason !== 'grapple' && e.reason !== 'indoors' && e.reason !== 'teleport' && e.reason !== 'posed') toast(BLOCK_TEXT[e.reason as keyof typeof BLOCK_TEXT] ?? 'The bear trots off');
           break;
         }
-        case 'queued': toast('The bear is on its way — it meets you where you land', 2200); break;
+        case 'queued': toast('The bear is on its way and will meet you where you land', 2200); break;
         case 'unqueued': break;
         case 'refused': stats.refused++; toast(BLOCK_TEXT[e.reason]); break;
       }
@@ -486,7 +486,7 @@ export function register(ctx: AppContext): void {
     ensureTouch();
     const riding = machine.riding && s.started;
     chip.style.display = riding || machine.phase === 'queued' ? 'block' : 'none';
-    if (machine.phase === 'queued') chip.textContent = '🐻 Bear on its way — land to hop on';
+    if (machine.phase === 'queued') chip.textContent = '🐻 Bear on its way. Land to hop on.';
     else if (riding) {
       const kmh = Math.round(bs.groundSpeed * 3.6);
       if (touchBox) chip.textContent = `🐻 ${kmh} km/h · ${bs.dashCd > 0 ? `dash ${bs.dashCd.toFixed(1)}s` : 'dash ready'}`;
@@ -501,7 +501,7 @@ export function register(ctx: AppContext): void {
     const keys = document.getElementById('menu-controls');
     if (keys && !keys.querySelector('[data-mount]')) {
       const k = document.createElement('kbd'); k.textContent = 'C'; k.dataset.mount = '1';
-      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; again to get off) — Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E). Touch: the Bear and Dash buttons.';
+      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; press again to get off). Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E). Touch: the Bear and Dash buttons.';
       const touchRows = keys.querySelector('[data-touch]');   // the touch rows stay last (menu/menu.ts TOUCH_ROW_ATTR)
       keys.insertBefore(k, touchRows); keys.insertBefore(w, touchRows);
     }

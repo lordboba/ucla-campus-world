@@ -53,7 +53,7 @@ describe('sculpture placeholders', () => {
     }
     expect(new Set(art.map((p) => sculptureFor(p).form)).size).toBe(SCULPTURE_FORMS.length);
     const byId = (id: string) => art.find((p) => p.id === id)!;
-    expect(sculpturePlaqueText(byId('node/5213041166'))).toBe('Cubi XX — David Smith (1964, stainless steel)');
+    expect(sculpturePlaqueText(byId('node/5213041166'))).toBe('Cubi XX · David Smith (1964, stainless steel)');
     expect(sculptureFor(byId('node/5213041166')).material).toBe('steel');
     expect(sculpturePlaqueText(byId('node/8855584608'))).toBe('Statue of Louis Armstrong');
     expect(sculpturePlaqueText(byId('node/5213041165'))).toBe('Untitled sculpture');

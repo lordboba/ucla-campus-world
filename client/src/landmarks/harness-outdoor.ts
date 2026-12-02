@@ -243,7 +243,7 @@ async function main(): Promise<void> {
     terrain = decodeTerrain(tf.meta, bin);
   } catch (err) {
     errors.push(`data: ${String(err)}`);
-    status.textContent = 'world data missing — using built-in fallback geometry on flat ground';
+    status.textContent = 'world data missing, using built-in fallback geometry on flat ground';
   }
   for (const el of [selView, selQuality, chkLow, chkSolids]) el.addEventListener('change', rebuild);
   resize();
