@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { XZ } from '../../../shared/types.ts';
-import { APRON, COURT_L, FENCE_H, GATE_W, rectFrame, courtSolids, courtStairs, fenceRuns, levelCourtPads, padCorners, padDistance, planCourtPads, terraceStairs, type CourtPad, type SiteFeature } from '../../src/world/courts.ts';
+import { APRON, COURT_L, FENCE_H, GATE_W, openFencesForFlights, rectFrame, courtSolids, courtStairs, fenceRuns, levelCourtPads, padCorners, padDistance, planCourtPads, terraceStairs, type CourtPad, type SiteFeature } from '../../src/world/courts.ts';
 import { pointInRing } from '../../src/world/landmarks.ts';
 import { gradeTerrainForStairs } from '../../src/world/stairs.ts';
 import { Terrain, type TerrainMeta } from '../../src/world/terrain.ts';
@@ -90,16 +90,29 @@ describe('terraced rows', () => {
   const { t, h, meta } = grid((x) => (x > 14 ? 2 : 0));
   const pads = planCourtPads([court(0, 0), court(26, 0)], (x, z) => t.heightAt(x, z), []);
   levelCourtPads(pads, h, meta);
+  const st = terraceStairs(pads);
   it('are separate pads, each level', () => {
     expect(pads.map((p) => p.level).sort()).toEqual([0, 2]);
     for (const p of pads) for (const [x, z] of padPoints(p)) expect(t.heightAt(x, z)).toBeCloseTo(p.level, 5);
   });
   it('get a flight between their walks, from the lower level to the upper', () => {
-    const st = terraceStairs(pads);
     expect(st).toHaveLength(1);
     const f = st[0].flights[0], [a, b] = [f.line[0], f.line[f.line.length - 1]];
     expect([f.bottomY, f.topY]).toEqual([0, 2]);
     for (const p of pads) { expect(padDistance(p, a[0], a[1])).toBeGreaterThan(0.4); expect(padDistance(p, b[0], b[1])).toBeGreaterThan(0.4); }
+  });
+  it('and both fences open where that flight leads', () => {
+    for (const p of pads) {
+      expect(p.openings).toHaveLength(1);
+      expect(fenceRuns(p).reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0)).toBeCloseTo(4 * (p.hu + p.hv) - 2 * GATE_W, 3);
+    }
+  });
+  it('a mapped flight running into a fence opens it there', () => {
+    const p = pads[0], at: XZ = [p.c[0], p.c[1] - p.hu], n = p.openings.length;
+    // a flight ending 1 m short of the north fence, heading at it
+    expect(openFencesForFlights([p], [{ line: [[at[0], at[1] - 4], [at[0], at[1] - 1]] }])).toBe(1);
+    expect(p.openings).toHaveLength(n + 1);
+    expect(Math.hypot(p.openings[n][0] - at[0], p.openings[n][1] - at[1])).toBeLessThan(0.01);
   });
 });
 

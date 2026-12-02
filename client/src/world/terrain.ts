@@ -10,7 +10,7 @@
 import type { XZ, ZoneId } from '../../../shared/types.ts';
 import { fillGroundUnderModels } from './groundFill.ts';
 import { gradeTerrainForStairs, skipFlightsOnRamps, type StairsFile } from './stairs.ts';
-import { courtStairs, levelCourtPads, terraceStairs, planCourtPads, type CourtPad, type SiteFeature, type Way } from './courts.ts';
+import { courtStairs, levelCourtPads, openFencesForFlights, terraceStairs, planCourtPads, type CourtPad, type SiteFeature, type Way } from './courts.ts';
 import { landmarkRampRects } from './stairSkips.ts';
 import { levelLandmarkAprons } from './apron.ts';
 import { loadZoneLandmarkData } from './landmarks.ts';
@@ -243,6 +243,8 @@ export function loadTerrain(zone: string, ways: ReadonlyArray<Way> = [], blocked
           skipFlightsOnRamps(file, landmarkRampRects(zone));
           // the tennis courts' steps (world/courts.ts), in the same shape: graded, built and walked like every flight
           file.stairs.push(...courtStairs(t.courts, (x, z) => t.heightAt(x, z)), ...terraceStairs(t.courts));
+          // (and an opening in a court's fence wherever a flight runs into it: a mapped one, the steps between terraces)
+          openFencesForFlights(t.courts, file.stairs.flatMap((st) => st.flights));
           const snapped = gradeTerrainForStairs(file, h, meta, (x, z) => t.heightAt(x, z));
           t.stairs = file;
           if (snapped) console.info(`[terrain] ${zone}: ${snapped} stair flights had an end off the ground; snapped to it`);

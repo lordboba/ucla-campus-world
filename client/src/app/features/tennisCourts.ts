@@ -24,9 +24,9 @@ export function register(ctx: AppContext): void {
   });
 
   Object.assign(ctx.testApi, {
-    /** The tennis pads of the current (or given) zone: centre, level, fence half extents, courts, gate and steps. */
+    /** The tennis pads of the current (or given) zone: centre, level, fence half extents, courts, gate, other openings and steps. */
     tennisCourts: (zone?: ZoneId) => (done.get(zone ?? game.state.zone) ?? []).map((p) => ({
-      id: p.id, c: p.c, ax: p.ax, hu: p.hu, hv: p.hv, level: p.level, courts: p.courts.length, gate: p.gate,
+      id: p.id, c: p.c, ax: p.ax, hu: p.hu, hv: p.hv, level: p.level, courts: p.courts.length, gate: p.gate, openings: p.openings,
       steps: p.flight ? { line: p.flight.line, bottomY: p.flight.bottomY, topY: p.flight.topY, steps: p.flight.steps } : null,
     })),
   });

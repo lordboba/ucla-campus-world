@@ -69,6 +69,8 @@ export interface CourtPad {
   courts: Court[];
   /** Gate in the fence: centre on the fence line, outward unit normal, opening width. */
   gate: { at: XZ; out: XZ; width: number };
+  /** More openings (GATE_W wide, centres on the fence line): where a mapped path or stairway crosses the fence. */
+  openings: XZ[];
   /** The flight from the gate's walk to the ground, when the pad is more than a step off it (filled by courtStairs). */
   flight?: Flight;
 }
@@ -195,9 +197,10 @@ export function planCourtPads(features: ReadonlyArray<SiteFeature>, heightAt: (x
     const c = toWorld(o, ax, (u0 + u1) / 2, (v0 + v1) / 2);
     const pad: CourtPad = {
       id: `court-pad-${pads.length + 1}`, c, ax: [ax[0], ax[1]], hu: (u1 - u0) / 2, hv: (v1 - v0) / 2,
-      level: Math.round(median(g.map((p) => p.level)) * 100) / 100, courts: g.map((p) => p.court), gate: { at: c, out: [0, 1], width: GATE_W },
+      level: Math.round(median(g.map((p) => p.level)) * 100) / 100, courts: g.map((p) => p.court), gate: { at: c, out: [0, 1], width: GATE_W }, openings: [],
     };
     pad.gate = gateOf(pad, ways, blocked, heightAt);
+    pad.openings = wayCrossings(pad, ways).filter((o) => Math.hypot(o[0] - pad.gate.at[0], o[1] - pad.gate.at[1]) > GATE_W * 1.5);
     pads.push(pad);
   }
   return pads;
@@ -249,6 +252,47 @@ function gateOf(pad: CourtPad, ways: ReadonlyArray<Way>, blocked: (x: number, z:
     }
   }
   return best ?? { at: toWorld(pad.c, pad.ax, 0, -pad.hv), out: [pad.ax[1], -pad.ax[0]], width: GATE_W };
+}
+
+/**
+ * Open the fences where a mapped outdoor flight runs into them (the real way in: Sunset Canyon's stairway up onto the
+ * upper row ends at its fence): each flight's line, carried on 2 m past both ends, that crosses a fence adds an
+ * opening there (world/terrain.ts, once the zone's stairs file is read). Mutates pad.openings.
+ */
+export function openFencesForFlights(pads: ReadonlyArray<CourtPad>, flights: ReadonlyArray<{ line: XZ[]; skip?: boolean }>): number {
+  let n = 0;
+  const ways: Way[] = flights.filter((f) => !f.skip && f.line.length >= 2).map((f) => {
+    const a = f.line[0], b = f.line[f.line.length - 1], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, ux = (b[0] - a[0]) / l * 2, uz = (b[1] - a[1]) / l * 2;
+    return { points: [[a[0] - ux, a[1] - uz], ...f.line.slice(1, -1), [b[0] + ux, b[1] + uz]] };
+  });
+  for (const pad of pads) {
+    for (const o of wayCrossings(pad, ways)) {
+      if ([pad.gate.at, ...pad.openings].some((q) => Math.hypot(q[0] - o[0], q[1] - o[1]) < GATE_W * 1.5)) continue;
+      pad.openings.push(o); n++;
+    }
+  }
+  return n;
+}
+
+/** Where ways cross the pad's fence line, off the corners, at least 3 m apart. */
+function wayCrossings(pad: CourtPad, ways: ReadonlyArray<Way>): XZ[] {
+  const out: XZ[] = [], reach = Math.hypot(pad.hu, pad.hv) + 2;
+  for (const w of ways) {
+    for (let i = 0; i + 1 < w.points.length; i++) {
+      const a = w.points[i], b = w.points[i + 1];
+      if (Math.hypot(a[0] - pad.c[0], a[1] - pad.c[1]) > reach + Math.hypot(b[0] - a[0], b[1] - a[1])) continue;
+      const [ua, va] = toLocal(pad.c, pad.ax, a[0], a[1]), [ub, vb] = toLocal(pad.c, pad.ax, b[0], b[1]);
+      for (const [onU, side] of [[true, pad.hu], [true, -pad.hu], [false, pad.hv], [false, -pad.hv]] as const) {
+        const pa = onU ? ua : va, pb = onU ? ub : vb;
+        if ((pa - side) * (pb - side) > 0 || pa === pb) continue;
+        const t = (side - pa) / (pb - pa), along = onU ? va + (vb - va) * t : ua + (ub - ua) * t, half = onU ? pad.hv : pad.hu;
+        if (Math.abs(along) > half - GATE_W) continue;
+        const p = onU ? toWorld(pad.c, pad.ax, side, along) : toWorld(pad.c, pad.ax, along, side);
+        if (!out.some((q) => Math.hypot(q[0] - p[0], q[1] - p[1]) < 3)) out.push(p);
+      }
+    }
+  }
+  return out;
 }
 
 export interface HeightGrid { x0: number; z0: number; cell: number; nx: number; nz: number }
@@ -334,7 +378,8 @@ export function courtStairs(pads: ReadonlyArray<CourtPad>, heightAt: (x: number,
  * Steps between terraces: two pads with parallel sides facing each other across a gap of at most 2 x APRON, at
  * levels more than a step apart, get a flight across the gap from the lower walk to the upper one, in the middle of
  * the stretch where the two sides overlap (both walks are outside the fences, so either gate is then a walk away).
- * Stairs-file entries like courtStairs'; none where the gap is too short for 28 cm goings.
+ * Stairs-file entries like courtStairs'; none where the gap is too short for 28 cm goings. Both fences get an opening
+ * in line with the flight (pad.openings).
  */
 export function terraceStairs(pads: ReadonlyArray<CourtPad>): Array<{ id: string; name: string; flights: Flight[]; materials: Record<string, string> }> {
   const out: Array<{ id: string; name: string; flights: Flight[]; materials: Record<string, string> }> = [];
@@ -361,6 +406,14 @@ export function terraceStairs(pads: ReadonlyArray<CourtPad>): Array<{ id: string
       ? { line: [p0, p1], bottomY: a.level, topY: b.level, steps, width: STAIR_W }
       : { line: [p1, p0], bottomY: b.level, topY: a.level, steps, width: STAIR_W };
     out.push({ id: `${a.id}-${b.id}-steps`, name: 'Tennis court terrace steps', flights: [flight], materials: {} });
+    // both fences open where the flight leads (a straight way from one row to the other)
+    const fa = alongV ? toWorld(a.c, a.ax, mid, s * a.hv) : toWorld(a.c, a.ax, s * a.hu, mid);
+    const fb = alongV ? toWorld(a.c, a.ax, mid, s * (a.hv + gap)) : toWorld(a.c, a.ax, s * (a.hu + gap), mid);
+    for (const [pad, o] of [[a, fa], [b, fb]] as const) {
+      const [u, v] = toLocal(pad.c, pad.ax, o[0], o[1]);     // onto b's own fence line (the rows may be a degree or two apart)
+      const snapped = Math.abs(Math.abs(u) - pad.hu) < Math.abs(Math.abs(v) - pad.hv) ? toWorld(pad.c, pad.ax, Math.sign(u) * pad.hu, v) : toWorld(pad.c, pad.ax, u, Math.sign(v) * pad.hv);
+      if (![pad.gate.at, ...pad.openings].some((q) => Math.hypot(q[0] - snapped[0], q[1] - snapped[1]) < GATE_W * 1.5)) pad.openings.push(snapped);
+    }
   }
   return out;
 }
@@ -371,19 +424,23 @@ function slab(a: XZ, b: XZ, t: number): [number, number][] {
   return [[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]];
 }
 
-/** The fence runs of a pad (corner to corner, the gate side split round its opening), as [from, to] pairs. */
+/** The fence runs of a pad (corner to corner, cut round the gate and the other openings), as [from, to] pairs. */
 export function fenceRuns(pad: CourtPad): Array<[XZ, XZ]> {
-  const k = padCorners(pad), runs: Array<[XZ, XZ]> = [];
-  const { at, width } = pad.gate;
+  const k = padCorners(pad), runs: Array<[XZ, XZ]> = [], w = pad.gate.width;
+  const holes = [pad.gate.at, ...(pad.openings ?? [])];
   for (let i = 0; i < 4; i++) {
     const a = k[i], b = k[(i + 1) % 4];
-    const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz);
-    // is the gate on this side? (its centre lies on the segment)
-    const s = ((at[0] - a[0]) * dx + (at[1] - a[1]) * dz) / l, off = Math.abs((at[0] - a[0]) * dz - (at[1] - a[1]) * dx) / l;
-    if (off < 0.05 && s > 0 && s < l) {
-      const ux = dx / l, uz = dz / l, s1 = s - width / 2, s2 = s + width / 2;
-      runs.push([a, [a[0] + ux * s1, a[1] + uz * s1]], [[a[0] + ux * s2, a[1] + uz * s2], b]);
-    } else runs.push([a, b]);
+    const dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), ux = dx / l, uz = dz / l;
+    // the openings on this side (their centres lie on the segment), along it
+    const on = holes.map((p) => ({ s: (p[0] - a[0]) * ux + (p[1] - a[1]) * uz, off: Math.abs((p[0] - a[0]) * uz - (p[1] - a[1]) * ux) }))
+      .filter((h) => h.off < 0.05 && h.s > 0 && h.s < l).map((h) => h.s).sort((p, q) => p - q);
+    let s0 = 0;
+    for (const s of on) {
+      const s1 = Math.max(s0, s - w / 2);
+      if (s1 - s0 > 0.05) runs.push([[a[0] + ux * s0, a[1] + uz * s0], [a[0] + ux * s1, a[1] + uz * s1]]);
+      s0 = Math.max(s0, s + w / 2);
+    }
+    if (l - s0 > 0.05) runs.push([[a[0] + ux * s0, a[1] + uz * s0], b]);
   }
   return runs;
 }
