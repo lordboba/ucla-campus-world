@@ -1,5 +1,6 @@
 // Bus stops mapped inside a building outline stand outside it (shared/stopPlacement.ts), on the real zone files.
 import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { STOP_WALL_CLEARANCE, stopOutsideOutlines } from '../../../shared/stopPlacement.ts';
 import { pointInPolygon } from '../../src/core/math.ts';
@@ -20,8 +21,7 @@ describe('stopOutsideOutlines', () => {
   });
   for (const id of ['ucla', 'rosebowl', 'jrs']) {
     it(`${id}: no stop is left inside a building outline, none moves more than a few metres`, () => {
-      let zone: Zone;
-      try { zone = JSON.parse(new TextDecoder().decode(readFileSync(new URL(`../../public/world/${id}.json`, import.meta.url) as unknown as string))) as Zone; } catch { return; }
+      const zone = JSON.parse(readFileSync(fileURLToPath(new URL(`../../public/world/${id}.json`, import.meta.url)), 'utf8')) as Zone;
       for (const s of zone.busStops ?? []) {
         const p = stopOutsideOutlines(s.pos, zone.buildings);
         expect(zone.buildings.some((b) => pointInPolygon(p[0], p[1], b.footprint)), `${s.id} ${s.name}`).toBe(false);
