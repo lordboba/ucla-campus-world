@@ -6,6 +6,7 @@
 
 import { searchDirectory, type DirectoryEntry } from '../data/campus.ts';
 import { h } from './dom.ts';
+import { MagnifyingGlass, icon } from './kit.ts';
 
 export type DirectoryFilter = 'all' | 'building' | 'classroom' | 'place';
 /** Rows rendered at once; the list says so and asks to refine the search. */
@@ -25,10 +26,12 @@ export function directoryCounts(entries: readonly DirectoryEntry[]): DirectoryCo
 
 export class DirectoryPanel {
   readonly el: HTMLElement;
-  readonly search = h('input', { type: 'text', id: 'dir-search', placeholder: 'Search buildings & classrooms…', autocomplete: 'off', spellcheck: 'false' });
+  readonly search = h('input', { type: 'text', id: 'dir-search', placeholder: 'Search', 'aria-label': 'Search buildings, classrooms and places', autocomplete: 'off', spellcheck: 'false' });
   private list = h('div', { class: 'gp-dir-list', id: 'dir-list' });
   private count = h('div', { class: 'gp-dir-count', id: 'dir-count' });
-  private tabs = new Map<DirectoryFilter, HTMLButtonElement>();
+  private tabs = new Map<DirectoryFilter, HTMLElement>();
+  private tabCounts = new Map<DirectoryFilter, HTMLElement>();
+  private seg: HTMLElement & { value?: string | null };
   /** Category chips of the Places tab (dining, libraries, sports, gardens & plazas, landmarks ...); '' = every place. */
   private chipRow = h('div', { class: 'gp-dir-chips', id: 'dir-chips' });
   private category = '';
@@ -42,13 +45,17 @@ export class DirectoryPanel {
 
   constructor(private entries: () => DirectoryEntry[], private onPick: (e: DirectoryEntry) => void, private onEscape: () => void = () => {}) {
     this.counts = directoryCounts(entries());
-    const tabRow = h('div', { class: 'gp-dir-tabs' });
-    const labels: Array<[DirectoryFilter, string]> = [['all', 'All'], ['building', `Buildings ${this.counts.buildings}`], ['classroom', `Classrooms ${this.counts.classrooms}`], ['place', `Places ${this.counts.places}`]];
+    // the filter is a ui-sdk segmented control: one tab stop, arrow keys, an indicator that slides to the choice
+    this.seg = h('ui-segmented-control', { class: 'gp-dir-tabs kit-seg', 'default-value': 'all', 'aria-label': 'Filter' }, h('ui-segmented-control-indicator', {}));
+    const labels: Array<[DirectoryFilter, string]> = [['all', 'All'], ['building', 'Buildings'], ['classroom', 'Rooms'], ['place', 'Places']];
     for (const [f, label] of labels) {
-      const b = h('button', { type: 'button', class: 'gp-dir-tab', 'data-filter': f, onclick: () => this.setFilter(f) }, label);
-      this.tabs.set(f, b); tabRow.append(b);
+      const n = h('small', {});
+      const b = h('ui-segmented-control-item', { class: 'gp-dir-tab', value: f, 'data-filter': f }, label, n);
+      this.tabs.set(f, b); this.tabCounts.set(f, n); this.seg.append(b);
     }
-    this.el = h('div', { class: 'gp-dir', id: 'directory' }, this.search, tabRow, this.chipRow, this.list, this.count);
+    this.seg.addEventListener('valuechange', (e) => { const v = (e as CustomEvent<{ value: string | null }>).detail.value; if (v) this.setFilter(v as DirectoryFilter); });
+    this.setCounts();
+    this.el = h('div', { class: 'gp-dir', id: 'directory' }, h('label', { class: 'kit-search' }, icon(MagnifyingGlass, 15), this.search), this.seg, this.chipRow, this.list, this.count);
     this.chipRow.addEventListener('click', (e) => {
       const chip = (e.target as HTMLElement).closest<HTMLElement>('[data-category]');
       if (chip) this.setCategory(chip.dataset.category ?? '');
@@ -71,6 +78,7 @@ export class DirectoryPanel {
   setFilter(f: DirectoryFilter): void {
     this.filter = f; this.limit = DIRECTORY_PAGE;
     for (const [k, b] of this.tabs) b.classList.toggle('sel', k === f);
+    if (this.seg.value !== f) this.seg.value = f;
     this.renderChips();
     this.render();
   }
@@ -97,11 +105,15 @@ export class DirectoryPanel {
   /** Entries were added to the directory after construction (feature modules): recount and redraw. */
   refresh(): void {
     this.counts = directoryCounts(this.entries());
-    this.tabs.get('building')!.textContent = `Buildings ${this.counts.buildings}`;
-    this.tabs.get('classroom')!.textContent = `Classrooms ${this.counts.classrooms}`;
-    this.tabs.get('place')!.textContent = `Places ${this.counts.places}`;
+    this.setCounts();
     this.renderChips();
     this.render();
+  }
+
+  private setCounts(): void {
+    this.tabCounts.get('building')!.textContent = String(this.counts.buildings);
+    this.tabCounts.get('classroom')!.textContent = String(this.counts.classrooms);
+    this.tabCounts.get('place')!.textContent = String(this.counts.places);
   }
 
   /** Programmatic search (tests, "find" shortcuts). */
@@ -125,13 +137,12 @@ export class DirectoryPanel {
       type: 'button', class: `gp-dir-item ${e.kind}${`${e.kind}:${e.id}` === this.selected ? ' sel' : ''}`, 'data-id': e.id, 'data-kind': e.kind,
     }, h('span', { class: 'gp-dir-badge' }, e.badge ?? (e.kind === 'classroom' ? 'Room' : e.kind === 'place' ? 'Place' : 'Bldg')), h('span', { class: 'gp-dir-title' }, e.title), e.sub ? h('small', {}, e.sub) : null));
     if (this.results.length > shown.length) {
-      rows.push(h('button', { type: 'button', class: 'gp-dir-more', 'data-id': 'more', 'data-more': '1' }, `Show more (${this.results.length - shown.length} hidden). Or type to narrow the list.`));
+      rows.push(h('button', { type: 'button', class: 'gp-dir-more', 'data-id': 'more', 'data-more': '1' }, `+${this.results.length - shown.length}`));
     }
-    if (!rows.length) rows.push(h('div', { class: 'gp-dir-empty' }, 'Nothing matches. Try a building name, a registrar code (e.g. BOELTER) or a room number.'));
+    if (!rows.length) rows.push(h('div', { class: 'gp-dir-empty' }, 'No matches'));
     this.list.replaceChildren(...rows);
     this.list.scrollTop = 0;
-    const c = this.counts;
-    this.count.textContent = `${this.results.length} match${this.results.length === 1 ? '' : 'es'} · ${c.buildings} buildings (${c.namedBuildings} named)${c.places ? `, ${c.classrooms} classrooms and ${c.places} places` : ` and ${c.classrooms} classrooms`} in the directory`;
+    this.count.textContent = `${this.results.length} result${this.results.length === 1 ? '' : 's'}`;
   }
 
   /**

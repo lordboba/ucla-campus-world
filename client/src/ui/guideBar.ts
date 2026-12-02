@@ -5,6 +5,7 @@ import { bearingDeg, wrapAngle, yawToBearingDeg } from '../core/math.ts';
 import type { Guide } from '../core/events.ts';
 import { formatDistance } from '../game/waypoints.ts';
 import { h, setText } from './dom.ts';
+import { XMark, icon } from './kit.ts';
 
 export interface GuideBarHost {
   readonly state: { guide: Guide | null; pos: [number, number, number]; waypoint: { rush?: boolean } | null };
@@ -25,9 +26,9 @@ export class GuideBar {
     this.arrow = document.createElementNS(ns, 'svg');
     this.arrow.setAttribute('viewBox', '-12 -12 24 24');
     const p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', 'M0 -10 L7 8 L0 4 L-7 8 Z'); p.setAttribute('fill', '#ffd100'); p.setAttribute('stroke', '#0f1c2c'); p.setAttribute('stroke-width', '1.2');
+    p.setAttribute('d', 'M0 -10 L7 8 L0 4 L-7 8 Z'); p.setAttribute('fill', '#ededf0'); p.setAttribute('stroke', '#161618'); p.setAttribute('stroke-width', '1.2');
     this.arrow.append(p);
-    this.clearBtn = h('button', { type: 'button', class: 'gp-guide-clear', title: 'Clear waypoint', 'aria-label': 'Clear waypoint', onclick: onClear }, '×');
+    this.clearBtn = h('button', { type: 'button', class: 'gp-guide-clear', title: 'Clear waypoint', 'aria-label': 'Clear waypoint', onclick: onClear }, icon(XMark, 14));
     this.el = h('div', { class: 'gp-guide hidden', id: 'guide-bar' }, this.arrow as unknown as HTMLElement, this.text, this.dist, this.clearBtn);
   }
 

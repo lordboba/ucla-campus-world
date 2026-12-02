@@ -4,6 +4,7 @@
 
 import type { Input } from '../player/input.ts';
 import { h } from './dom.ts';
+import { ChevronDoubleUp, Forward, HandRaised, MapIcon, LinkIcon, icon } from './kit.ts';
 
 export function isTouchDevice(): boolean {
   return (typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches) || 'ontouchstart' in window;
@@ -51,12 +52,12 @@ export class TouchControls {
     const lookEnd = (e: PointerEvent): void => { if (e.pointerId === lookId) lookId = -1; };
     canvas.addEventListener('pointerup', lookEnd); canvas.addEventListener('pointercancel', lookEnd);
 
-    const runBtn = h('button', { type: 'button', id: 'touch-run' }, 'Run');
+    const runBtn = h('button', { type: 'button', id: 'touch-run', 'aria-label': 'Run' }, icon(Forward, 24));
     runBtn.addEventListener('pointerdown', (e) => {
       e.preventDefault(); this.run = !this.run; runBtn.classList.toggle('on', this.run);
       this.input.setMove(this.mx, this.my, this.run);
     });
-    const jumpBtn = h('button', { type: 'button', id: 'touch-jump' }, 'Jump');
+    const jumpBtn = h('button', { type: 'button', id: 'touch-jump', 'aria-label': 'Jump' }, icon(ChevronDoubleUp, 26));
     // held state too: a longer press jumps higher (variable jump height), a tap is a short hop
     const hold = (btn: HTMLElement, name: 'swing' | 'jump', onDown?: () => void): void => {
       let id = -1;
@@ -66,13 +67,13 @@ export class TouchControls {
     };
     hold(jumpBtn, 'jump', () => this.input.press('jump'));
     // ONE swing button: press = line to the best anchor, hold = stay on the line, release = launch
-    const swingBtn = h('button', { type: 'button', id: 'touch-swing', class: 'touch-swing', 'aria-label': 'Swing: hold to grapple, release to launch' }, 'Swing');
+    const swingBtn = h('button', { type: 'button', id: 'touch-swing', class: 'touch-swing', 'aria-label': 'Swing: hold to grapple, release to launch' }, icon(LinkIcon, 34));
     hold(swingBtn, 'swing');
-    const useBtn = h('button', { type: 'button', id: 'touch-use' }, 'Use');
+    const useBtn = h('button', { type: 'button', id: 'touch-use', 'aria-label': 'Use' }, icon(HandRaised, 24));
     // Use and Map act on click, not pointerdown: what they open (the map, a dialog) would otherwise be under the
     // finger when the browser's click follows, and that click would land on it (e.g. pick a directory row).
     useBtn.addEventListener('click', () => onInteract());
-    const mapBtn = h('button', { type: 'button', id: 'touch-map' }, 'Map');
+    const mapBtn = h('button', { type: 'button', id: 'touch-map', 'aria-label': 'Map' }, icon(MapIcon, 24));
     mapBtn.addEventListener('click', () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' })));
 
     this.el = h('div', { class: 'touch hidden' }, stick, swingBtn, h('div', { class: 'touch-buttons' }, runBtn, jumpBtn, mapBtn, useBtn));

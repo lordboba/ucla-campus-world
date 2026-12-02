@@ -1,8 +1,11 @@
 // HUD: where you are (zone / building), interaction prompt and toasts.
 // Everything else (settings, controls, credits) lives behind the Menu button.
+// Toasts are a ui-sdk toast region (ui/kit.ts): stacked under the top bar, swipe to dismiss, announced politely.
 
+import { createToaster, type Toaster, type ToastContent } from '@ui-sdk/web';
 import { h } from './dom.ts';
 import type { UiHost } from './host.ts';
+import { HandRaised, icon } from './kit.ts';
 import { isTouchDevice } from './touchControls.ts';
 
 export class Hud {
@@ -10,12 +13,15 @@ export class Hud {
   private zoneEl = h('div', { class: 'hud-info', id: 'hud-info' });
   private promptEl = h('div', { class: 'prompt hidden', id: 'prompt' });
   readonly prompts = h('div', { class: 'hud-prompts' }, this.promptEl);
-  private toasts = h('div', { class: 'toasts' });
+  private toaster: Toaster<ToastContent> = createToaster({ duration: 3200 });
+  private toasts = h('ui-toast-region', { class: 'toasts', side: 'top', align: 'center', 'max-visible': 4, expanded: true, 'aria-label': 'Notifications' },
+    (() => { const t = document.createElement('template'); t.content.append(h('ui-toast', { class: 'toast' }, h('ui-toast-title', {}))); return t; })());
   private acc = 1;
   private toastQueue: Array<{ text: string; ms: number }> = [];
   private toastNow: string | null = null;
 
   constructor(private host: UiHost) {
+    this.toasts.toaster = this.toaster;
     // .hud-buttons is where the gameplay slice puts the Menu button
     const buttons = h('div', { class: 'hud-buttons' });
     this.el = h('div', { class: 'hud hidden' }, h('div', { class: 'hud-left' }, this.zoneEl, buttons), this.toasts, this.prompts);
@@ -23,10 +29,13 @@ export class Hud {
 
     host.bus.on('interact:focus', ({ target }) => {
       this.promptEl.classList.toggle('hidden', !target);
-      if (target) this.promptEl.replaceChildren(h('kbd', {}, isTouchDevice() ? 'Tap' : target.kind === 'robot-demo' ? '8' : 'E'), target.prompt);
+      if (target) {
+        const key = isTouchDevice() ? icon(HandRaised, 15) : target.kind === 'robot-demo' ? '8' : 'E';
+        this.promptEl.replaceChildren(h('kbd', {}, key), h('span', { class: 'prompt-text' }, target.prompt));
+      }
     });
     host.bus.on('ui:toast', ({ text, ms }) => this.toast(text, ms));
-    host.bus.on('net:error', ({ message }) => this.toast(`Server: ${message}`));
+    host.bus.on('net:error', ({ message }) => { this.toaster.error(message, { duration: 4000 }); });
   }
 
   show(): void { this.el.classList.remove('hidden'); }
@@ -46,9 +55,9 @@ export class Hud {
     const t = this.toastQueue.shift();
     if (!t) { this.toastNow = null; return; }
     this.toastNow = t.text;
-    const el = h('div', { class: 'toast' }, t.text);
-    this.toasts.replaceChildren(el);
-    setTimeout(() => { el.remove(); this.nextToast(); }, this.toastQueue.length ? Math.min(t.ms, 2000) : t.ms);
+    const ms = this.toastQueue.length ? Math.min(t.ms, 2000) : t.ms;
+    this.toaster(t.text, { duration: ms });
+    setTimeout(() => this.nextToast(), ms);
   }
 
   update(dt: number): void {
@@ -57,6 +66,6 @@ export class Hud {
     this.acc = 0;
     const s = this.host.state, zone = this.host.currentZone();
     const where = s.interior ? s.indoorLabel : s.nearBuilding;
-    this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [' · ', h('b', {}, where)] : []));
+    this.zoneEl.replaceChildren(zone?.name ?? '…', ...(where ? [h('span', { class: 'hud-sep' }, ' · '), h('b', {}, where)] : []));
   }
 }

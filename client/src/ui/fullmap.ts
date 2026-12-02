@@ -9,6 +9,7 @@ import { isTyping } from '../player/input.ts';
 import { h } from './dom.ts';
 import { isTouchDevice, keyHint } from './touchControls.ts';
 import type { UiHost } from './host.ts';
+import { ViewfinderCircle, XCircle, MapIcon, ArrowsPointingOut, CursorArrowRays, MagnifyingGlass, XMark, Bolt, icon, iconButton } from './kit.ts';
 import { drawArrow, drawStar, drawZone } from './mapDraw.ts';
 import { fitTransform, mapToWorld, worldToMap, zoomAt, type MapTransform } from './mapProjection.ts';
 
@@ -49,7 +50,7 @@ export class FullMap {
   readonly layers: Array<(g: CanvasRenderingContext2D, project: (x: number, z: number) => [number, number], zoneId: string, scale: number) => void> = [];
   private canvas = h('canvas', { id: 'fullmap-canvas' });
   private g: CanvasRenderingContext2D;
-  private search = h('input', { type: 'text', id: 'map-search', placeholder: 'Search buildings…', autocomplete: 'off' });
+  private search = h('input', { type: 'text', id: 'map-search', placeholder: 'Search', 'aria-label': 'Search buildings', autocomplete: 'off' });
   private list = h('div', { class: 'fullmap-list', id: 'map-list' });
   private count = h('div', { class: 'fullmap-count' });
   /** Feature overlays (see MapOverlay). */
@@ -70,16 +71,18 @@ export class FullMap {
 
   constructor(private host: UiHost) {
     this.g = this.canvas.getContext('2d')!;
+    const close = iconButton({ id: 'map-close', cls: 'ghost danger', node: XMark, label: 'Close · M', onClick: () => this.setOpen(false) });
+    const clear = iconButton({ id: 'map-clear', node: XCircle, label: 'Clear waypoint', side: 'left', onClick: () => { host.setWaypoint(null); this.dirty = true; } });
+    const fit = iconButton({ id: 'map-fit', node: ArrowsPointingOut, label: 'Fit', side: 'left', onClick: () => this.fit() });
+    const me = iconButton({ id: 'map-me', node: ViewfinderCircle, label: 'Find me', side: 'left', onClick: () => this.centerOn(host.state.pos[0], host.state.pos[2], 1.6) });
     const side = h('div', { class: 'fullmap-side' },
-      h('h2', {}, 'Campus map', h('button', { type: 'button', id: 'map-close', onclick: () => this.setOpen(false) }, keyHint('Close', 'M'))),
-      this.search, this.list, this.count,
-      h('div', { class: 'fullmap-actions' },
-        h('button', { type: 'button', id: 'map-clear', onclick: () => { host.setWaypoint(null); this.dirty = true; } }, 'Clear waypoint'),
-        h('button', { type: 'button', onclick: () => this.fit() }, 'Fit zone'),
-        h('button', { type: 'button', onclick: () => this.centerOn(host.state.pos[0], host.state.pos[2], 1.6) }, 'Find me')),
+      h('h2', {}, h('span', {}, icon(MapIcon), 'Map'), close.el),
+      h('label', { class: 'kit-search map-search-wrap' }, icon(MagnifyingGlass, 15), this.search), this.list, this.count,
     );
     this.el = h('div', { class: 'fullmap hidden', id: 'fullmap' },
-      h('div', { class: 'fullmap-canvas' }, this.canvas, h('div', { class: 'fullmap-tip' }, isTouchDevice() ? 'Tap: waypoint · Double-tap: teleport · Drag: pan · Pinch: zoom' : 'Click: waypoint · Double-click or Shift+click: teleport · Drag: pan · Wheel: zoom')),
+      h('div', { class: 'fullmap-canvas' }, this.canvas,
+        h('div', { class: 'fullmap-tip' }, h('span', {}, icon(CursorArrowRays, 13), 'Waypoint'), h('span', {}, icon(Bolt, 13), 'Double-click · teleport')),
+        h('div', { class: 'fullmap-tools' }, me.el, fit.el, clear.el)),
       side);
 
     host.bus.on('ui:map', ({ open }) => this.setOpen(open));
@@ -239,7 +242,7 @@ export class FullMap {
       h('div', { class: 'fullmap-row' },
         h('button', { class: 'fullmap-item', type: 'button', 'data-id': b.id, onclick: () => this.pick(b) }, b.name ?? b.code ?? b.id, b.code && b.name ? h('small', {}, b.code) : null),
         h('button', { class: 'fullmap-go', type: 'button', title: `Teleport to ${b.name ?? b.code ?? 'building'}`, onclick: () => this.teleportToBuilding(b) }, 'Go'))));
-    this.count.textContent = `${items.length} named building${items.length === 1 ? '' : 's'}${this.zone.buildings.length ? ` of ${this.zone.buildings.length} mapped` : ''}`;
+    this.count.textContent = `${items.length} / ${this.zone.buildings.length}`;
   }
 
   /** Waypoint at the building's first entrance (falls back to its centroid). */

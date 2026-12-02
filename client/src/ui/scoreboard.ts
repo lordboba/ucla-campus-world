@@ -4,6 +4,7 @@
 import type { RushView } from '../game/rushMode.ts';
 import { formatCountdown, type ScoreRow } from '../game/rush.ts';
 import { h } from './dom.ts';
+import { Trophy, XMark, icon } from './kit.ts';
 
 export interface ScoreboardSource { view(): RushView; scores(): ScoreRow[]; }
 
@@ -18,9 +19,9 @@ export class Scoreboard {
   private acc = 1;
 
   constructor(private src: ScoreboardSource, private onSticky: (open: boolean) => void = () => {}) {
-    this.closeBtn = h('button', { type: 'button', class: 'gp-btn hidden', id: 'score-close', onclick: () => this.setSticky(false) }, 'Close');
+    this.closeBtn = h('button', { type: 'button', class: 'kit-ibtn ghost danger hidden', id: 'score-close', 'aria-label': 'Close', onclick: () => this.setSticky(false) }, icon(XMark));
     this.el = h('div', { class: 'gp-score hidden', id: 'scoreboard' },
-      h('div', { class: 'gp-score-card' }, h('h2', {}, 'Scoreboard', this.closeBtn), this.head, this.body, this.foot));
+      h('div', { class: 'gp-score-card' }, h('h2', {}, h('span', {}, icon(Trophy), 'Scores'), this.closeBtn), this.head, this.body, this.foot));
   }
 
   get open(): boolean { return this.held || this.sticky; }
@@ -47,9 +48,9 @@ export class Scoreboard {
     if (this.acc < 0.25) return;
     this.acc = 0;
     const v = this.src.view(), rows = this.src.scores();
-    this.head.textContent = !v.joined ? 'Free roam. Join Class Rush from the menu (Esc) or press R to score.'
-      : v.targetId ? `Class Rush round ${v.round} · target ${v.targetTitle} · ${formatCountdown(v.remainingMs)}${v.online ? '' : ' · solo (offline)'}`
-        : 'Class Rush: waiting for the next round';
+    this.head.textContent = !v.joined ? 'Free roam · R to race'
+      : v.targetId ? `R${v.round} · ${v.targetTitle} · ${formatCountdown(v.remainingMs)}${v.online ? '' : ' · solo'}`
+        : 'Next round soon';
     this.body.replaceChildren(...rows.map((r) => {
       const dot = h('span', { class: 'gp-score-dot' });
       dot.style.background = r.color;
@@ -59,6 +60,6 @@ export class Scoreboard {
         h('span', { class: 'gp-score-where' }, r.where),
         h('span', { class: 'gp-score-pts' }, String(r.score)));
     }));
-    this.foot.textContent = `${rows.length} player${rows.length === 1 ? '' : 's'} · first to the target classroom wins 100, later arrivals 25`;
+    this.foot.textContent = `${rows.length} · 1st 100 · later 25`;
   }
 }
