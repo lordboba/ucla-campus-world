@@ -10,6 +10,7 @@ import type { S2C } from '../../shared/types.ts';
 import { Hub } from '../src/hub.ts';
 import { RELOCATION, atBuilding, setEnterableBuildingRule } from '../src/relocation.ts';
 import { anchorsOfZone, loadWorldAnchors, worldAnchorsFrom } from '../src/worldAnchors.ts';
+import { worldDir } from '../src/worldFilesNode.ts';
 
 const RIDE = RELOCATION.rideInterior;
 const st = (x: number, z: number, o: object = {}) => ({ t: 'state', zone: 'ucla', interior: null, room: null, p: [x, 0, z], yaw: 0, anim: 'idle', ...o });
@@ -126,7 +127,7 @@ test('nobody is stuck: a refused zone change is taken after 15 s (as a teleport)
 
 test('published world: real stops and entrances are found (ucla, rosebowl, jrs)', () => {
   const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'public', 'world');
-  const w = loadWorldAnchors([dir]);
+  const w = loadWorldAnchors([worldDir(dir)]);
   assert.ok(w.stops('ucla')!.length > 50);
   const powell = w.building('ucla', 'way/422876626')!;
   const powellDoor = powell.entrances[0]!;

@@ -2,14 +2,13 @@
 // read from the published client/public/world/<zone>.json (shipped with the server image next to classrooms.json
 // and in the built client). Loaded lazily per zone, retried every 30 s while a file is missing; only the few numbers
 // the rules need are kept.
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import { stopOutsideOutlines } from '../../shared/stopPlacement.ts';
 import { serverExtraEntrances } from '../../shared/extraEntrances.ts';
 import { buildingImportance, importanceContext, type ImportanceBuilding, type ImportanceCtx } from '../../shared/importance.ts';
 import type { ZoneId } from '../../shared/types.ts';
 import type { WorldAnchors, XZ } from './relocation.ts';
+import type { WorldFiles } from './worldFiles.ts';
 
 interface ZoneAnchors { stops: XZ[]; buildings: Map<string, { entrances: XZ[]; bbox: [number, number, number, number]; enterable?: boolean }> }
 type ZoneFile = { busStops?: { pos: [number, number] }[]; buildings?: (ImportanceBuilding & { id: string; footprint: [number, number][]; entrances?: [number, number][] })[] };
@@ -42,10 +41,10 @@ export function anchorsOfZone(zone: ZoneFile, importance?: ImportanceCtx | null,
 
 export interface CourtDoor { buildingId: string; pos: [number, number] }
 
-/** The court doors of `zone` in `<dir>/courtyards.json`; none when the file is missing or malformed. */
-export function loadCourtDoors(dir: string, zone: ZoneId): CourtDoor[] {
+/** The court doors of `zone` in courtyards.json; none when the file is missing or malformed. */
+export function loadCourtDoors(files: WorldFiles, zone: ZoneId): CourtDoor[] {
   try {
-    const file = JSON.parse(readFileSync(path.join(dir, 'courtyards.json'), 'utf8'));
+    const file = files.read('courtyards.json') as any; // eslint-disable-line @typescript-eslint/no-explicit-any
     const out: CourtDoor[] = [];
     for (const c of Array.isArray(file?.courtyards) ? file.courtyards : []) {
       if (c?.zone !== zone || !Array.isArray(c.doors)) continue;
@@ -72,13 +71,13 @@ export function worldAnchorsFrom(zones: Partial<Record<ZoneId, ZoneAnchors>>): W
 }
 
 /**
- * The enterable rule's context from the published files of `dir` (ucla.json, classrooms.json, dorms.json,
+ * The enterable rule's context from the published world files (ucla.json, classrooms.json, dorms.json,
  * tunnels.json, facts.json, pois.json — the same inputs as the client, client/src/data/importance.ts). null when a
  * file is missing or unreadable: a partial context would call buildings exterior-only that the client lets players enter.
  */
-export function loadImportance(dir: string): ImportanceCtx | null {
+export function loadImportance(files: WorldFiles): ImportanceCtx | null {
   try {
-    const read = (name: string): any => JSON.parse(readFileSync(path.join(dir, name), 'utf8')); // eslint-disable-line @typescript-eslint/no-explicit-any
+    const read = (name: string): any => files.read(name); // eslint-disable-line @typescript-eslint/no-explicit-any
     const classrooms = read('classrooms.json');
     return importanceContext({
       zones: { ucla: read('ucla.json') }, classrooms: classrooms.classrooms, offCampus: classrooms.offCampus ?? null,
@@ -87,22 +86,23 @@ export function loadImportance(dir: string): ImportanceCtx | null {
   } catch { return null; }
 }
 
-/** WorldAnchors read from `<dir>/<zone>.json` in the first of `dirs` that has the file. */
-export function loadWorldAnchors(dirs: readonly string[], log: (m: string) => void = () => {}): WorldAnchors {
-  const cache = new Map<ZoneId, ZoneAnchors>(), lastTry = new Map<ZoneId, number>(), importance = new Map<string, ImportanceCtx | null>();
+/** WorldAnchors read from `<zone>.json` in the first of `sources` that has the file (Node: worldDir(path) per directory). */
+export function loadWorldAnchors(sources: readonly WorldFiles[], log: (m: string) => void = () => {}): WorldAnchors {
+  const cache = new Map<ZoneId, ZoneAnchors>(), lastTry = new Map<ZoneId, number>(), importance = new Map<WorldFiles, ImportanceCtx | null>();
   const get = (zone: ZoneId): ZoneAnchors | null => {
     const hit = cache.get(zone);
     if (hit) return hit;
     if (Date.now() - (lastTry.get(zone) ?? -Infinity) < 30_000) return null;
     lastTry.set(zone, Date.now());
-    for (const dir of dirs) {
+    for (const source of sources) {
       try {
-        const file = JSON.parse(readFileSync(path.join(dir, `${zone}.json`), 'utf8'));
-        if (!importance.has(dir)) importance.set(dir, loadImportance(dir));
-        const a = anchorsOfZone(file, importance.get(dir), loadCourtDoors(dir, zone), serverExtraEntrances(zone));
+        const file = source.read(`${zone}.json`);
+        if (file === null) continue;
+        if (!importance.has(source)) importance.set(source, loadImportance(source));
+        const a = anchorsOfZone(file as ZoneFile, importance.get(source), loadCourtDoors(source, zone), serverExtraEntrances(zone));
         cache.set(zone, a);
-        const enterable = importance.get(dir) ? `${[...a.buildings.values()].filter((b) => b.enterable).length} enterable` : 'enterable rule not loaded: interior entries are not checked';
-        log(`relocation: ${zone} from ${dir} (${a.stops.length} bus stops, ${a.buildings.size} buildings, ${enterable})`);
+        const enterable = importance.get(source) ? `${[...a.buildings.values()].filter((b) => b.enterable).length} enterable` : 'enterable rule not loaded: interior entries are not checked';
+        log(`relocation: ${zone} from ${source.label} (${a.stops.length} bus stops, ${a.buildings.size} buildings, ${enterable})`);
         return a;
       } catch { /* not there */ }
     }

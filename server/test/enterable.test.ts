@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { importanceContext } from '../../shared/importance.ts';
 import { Hub } from '../src/hub.ts';
 import { anchorsOfZone, loadImportance, loadWorldAnchors, worldAnchorsFrom } from '../src/worldAnchors.ts';
+import { worldDir } from '../src/worldFilesNode.ts';
 
 const WORLD_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'public', 'world');
 const st = (x: number, z: number, o: object = {}) => ({ t: 'state', zone: 'ucla', interior: null, room: null, p: [x, 0, z], yaw: 0, anim: 'idle', ...o });
@@ -56,9 +57,9 @@ test('without the rule\'s data, entries are not checked (enterable is undefined)
 });
 
 test('published world: the server applies the same rule as the client, and every Class Rush room is in an enterable building', () => {
-  const importance = loadImportance(WORLD_DIR);
+  const importance = loadImportance(worldDir(WORLD_DIR));
   assert.ok(importance, 'the rule loads from client/public/world');
-  const w = loadWorldAnchors([WORLD_DIR]);
+  const w = loadWorldAnchors([worldDir(WORLD_DIR)]);
   const zone = JSON.parse(readFileSync(path.join(WORLD_DIR, 'ucla.json'), 'utf8')) as { buildings: { id: string; kind: string; name?: string }[] };
   const enterable = zone.buildings.filter((b) => w.building('ucla', b.id)?.enterable);
   assert.ok(enterable.length > 100 && enterable.length < 400, `${enterable.length} enterable buildings in zone ucla`);
