@@ -39,11 +39,17 @@ export const CREDITS: readonly CreditEntry[] = [
     source: 'Each fact links to its source (UCLA Newsroom / UCLA Magazine, Wikipedia and others)',
     terms: 'Written for this game and independently verified against the linked sources. Campus legends are labelled as legends.',
   },
+  {
+    what: 'Sound effects: campus birds, crickets, fountains, sprinklers, buses, traffic, stadium crowds, the dining hall, the Powell Library bells and the sports minigames',
+    source: 'Generated for this game with ElevenLabs Sound Effects',
+    terms: 'Made on a paid ElevenLabs plan from prompts written for this game (listed in tools/audio/README.md). Every other sound is synthesised in the game.',
+    url: 'https://elevenlabs.io/sound-effects',
+  },
 ];
 
 export const CREDIT_NOTES: readonly string[] = [
   'Interiors are procedural approximations, not real floor plans: lobbies, corridors, classrooms and dorm rooms are generated from each building\'s outline, number of levels and published room list.',
   'The tunnel network is an imaginative approximation. UCLA\'s real steam and utility tunnel layout is not published; tunnel chambers, routes and stamp names are invented for exploration.',
-  'All models, textures, sounds and game mechanics are original work made for this project.',
+  'All models, textures and game mechanics are original work made for this project. Sounds are synthesised in the game, except the ElevenLabs sound effects credited above.',
   'Not affiliated with or endorsed by UCLA, the University of California or the Rose Bowl Operating Company.',
 ];

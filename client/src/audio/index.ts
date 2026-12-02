@@ -1,6 +1,8 @@
-// audio — fully procedural WebAudio sound layer. No audio files: every sound is synthesised at
-// runtime from oscillators, shared noise buffers, biquad filters, envelopes and convolution with
-// generated impulses. All motifs are original. There is no music (and no music bus) by design.
+// audio — procedural WebAudio sound layer. Every sound is a recipe synthesised at runtime from
+// oscillators, shared noise buffers, biquad filters, envelopes and convolution with generated
+// impulses; where a synth cannot sound like the real place (LA birds, the Inverted Fountain, buses,
+// crowds, the Powell bells ...) a recorded take from samples.ts replaces the recipe once it has
+// downloaded. All motifs are original. There is no music (and no music bus) by design.
 //
 // ---------------------------------------------------------------------------------------------
 // PUBLIC API (everything else in this directory is an implementation detail)
