@@ -327,12 +327,24 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     check('tag: "IT" badge on the tagger for both players', await waitFor(async () => (await qs(itPage)).cosmetics.me?.badge === 'IT' && (await qs(runPage)).cosmetics.remotes[it0]?.badge === 'IT', 6000), [(await qs(itPage)).cosmetics.me, (await qs(runPage)).cosmetics.remotes]);
     await sleep(3400); // "count to three" freeze
     const rp = (await gs(runPage)).position;
-    // The tagger runs for it the moment the tag lands - decided INSIDE its page: two players left side by side tag
-    // each other back after 3 s, and at software-WebGL speed the round trip through this script takes longer than that.
-    await itPage.evaluate(([x, z, it]) => {
-      const g = window.__game; g.teleport(x + 1.4, z + 0.6); g.look(0.4, 0.2, 6);
-      const t = setInterval(() => { const tag = g.quests.state().lobby.tag; if (!tag || tag.itId !== it) { clearInterval(t); if (tag) g.teleport(x + 70, z + 40); } }, 50);
-    }, [rp.x, rp.z, it0]);
+    // The tagger runs for it the moment it claims the tag - in the same call that sends the claim. Two players left
+    // side by side tag each other back once the new "it" has counted to three (3 s), and the server judges every claim
+    // on the positions it last received. Reacting to the tag instead (a page timer watching the lobby state) lost the
+    // round in 2 of 3 runs: a headless software-WebGL page took up to 4.4 s to see its own tag, the runner tagged the
+    // still-reported tagger back, and the first "it" ended with the most time as it. Here the near position, the claim
+    // and the position 70 m away leave on the one socket in that order: the server takes the claim at the runner's
+    // side and has the tagger far away 3 s before a tag-back may be claimed.
+    await itPage.evaluate(([x, z]) => {
+      const g = window.__game, m = g.app.services.get('quests').manager, claim = m.claimTag;
+      m.claimTag = function (id) {
+        delete m.claimTag; // one claim, then the prototype's method again
+        g.game.net.flush();                     // the position next to the runner, before the claim is judged
+        const sent = claim.call(m, id);
+        g.teleport(x + 70, z + 40); g.game.net.flush(); // ... and away, right behind it
+        return sent;
+      };
+      g.teleport(x + 1.4, z + 0.6); g.look(0.4, 0.2, 6);
+    }, [rp.x, rp.z]);
     check('tag: touching the runner tags them (claim validated by the server)', await waitFor(async () => (await qs(a)).lobby.tag?.itId !== it0 && (await qs(b)).lobby.tag?.itId !== it0, 12000), { it0, a: (await qs(a)).lobby.tag, feed: (await qs(itPage)).lobby.feed });
     // the tagger runs for it (two players left standing side by side just tag each other back every 3 s)
     await itPage.evaluate(([x, z]) => window.__game.teleport(x + 70, z + 40), [rp.x, rp.z]);
