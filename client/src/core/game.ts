@@ -30,6 +30,7 @@ import { LIGHTING, loadSkyEnvironment } from '../world/sky.ts';
 import { worldQuality } from '../world/worldQuality.ts';
 import { loadZoneLandmarks } from '../world/landmarks.ts';
 import { setDownloadFocus } from '../world/downloads.ts';
+import { attachTileRenderer, flushTileUploads } from '../world/groundTiles.ts';
 import { loadZoneTerrain, type TerrainSource } from '../world/zoneTerrain.ts';
 import type { Weather } from '../../../shared/protocol-ext.ts';
 import { overlayRequested } from '../perf/overlay.ts';
@@ -98,6 +99,7 @@ export class Game implements UiHost {
     this.storage = safeLocalStorage();
     const early = resolveQuality({ search: location.search, storage: this.storage, nav: readNavigator() });
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: !early.settings.post && early.settings.msaa > 0, powerPreference: 'high-performance' });
+    attachTileRenderer(this.renderer); // ground tiles go into their textures as they arrive (larger than the GPU takes: single file)
     const q = resolveQuality({ search: location.search, storage: this.storage, nav: readNavigator(), caps: readRendererCaps(this.renderer) });
     this.perf = new PerfSystem(this.renderer, {
       settings: q.settings,
@@ -406,6 +408,7 @@ export class Game implements UiHost {
     // large world downloads go nearest to the player first (world/downloads.ts); indoors and on a bus ride (its own
     // frame) the last outdoor spot stays
     if (s.interior === null && scene instanceof ExteriorScene) setDownloadFocus(s.zone, s.pos[0], s.pos[2]);
+    flushTileUploads(this.renderer); // ground tiles' mips, rebuilt in batches (world/groundTiles.ts)
     if (prof) this.lap('scene');
     this.remotes.update(dt, { camera: this.camera, width: window.innerWidth, height: window.innerHeight });
     this.net.update(dt);
