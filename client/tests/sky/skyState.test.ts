@@ -5,7 +5,7 @@ import { makeCloudNoise } from '../../src/sky/noise.ts';
 import { SKY_QUALITY, rainStreakCount } from '../../src/sky/quality.ts';
 import { computeShadowFit, createShadowFit } from '../../src/sky/shadowFit.ts';
 import {
-  SkyController, fallbackWeather, lightningFlash, rainIntensityFor, skyState, visibilityToFogDensity, weatherInputs,
+  SkyController, fallbackWeather, rainIntensityFor, skyState, visibilityToFogDensity, weatherInputs,
   type SkyState,
 } from '../../src/sky/skyState.ts';
 import { SkySystem } from '../../src/sky/skySystem.ts';
@@ -92,7 +92,6 @@ describe('skyState', () => {
     expect(s.twilight).toBe(0);
     expect(s.rainIntensity).toBe(0);
     expect(s.wetness).toBe(0);
-    expect(s.lightning).toBe(0);
     expect(s.exposure).toBeCloseTo(1);
     expect(s.fogDensity).toBeCloseTo(1.73 / 1700);
     expect(s.fogAmount).toBe(0);
@@ -203,19 +202,15 @@ describe('skyState', () => {
     }
   });
 
-  it('thunderstorms flash, deterministically; other weather never does', () => {
-    let flashes = 0;
-    for (let t = 0; t < 120000; t += 20) {
-      const f = lightningFlash(NOON + t);
-      expect(f).toBeGreaterThanOrEqual(0); expect(f).toBeLessThanOrEqual(1);
-      if (f > 0) flashes++;
-      expect(at(NOON + t, wx('rain')).lightning).toBe(0);
+  it('thunderstorms never flash: the scene light is steady, like plain rain', () => {
+    // Lightning flashes were removed for photosensitive viewers. Light must not jump between frames.
+    let prev = at(NOON, wx('thunderstorm')).ambientIntensity;
+    for (let t = 20; t < 60000; t += 20) {
+      const s = at(NOON + t, wx('thunderstorm'));
+      expect('lightning' in s).toBe(false);
+      expect(Math.abs(s.ambientIntensity - prev)).toBeLessThan(0.01);
+      prev = s.ambientIntensity;
     }
-    expect(flashes).toBeGreaterThan(20);
-    expect(flashes).toBeLessThan(300);        // only about every other 7 s window flashes (all of them: ~425)
-    expect(lightningFlash(NOON + 1234)).toBe(lightningFlash(NOON + 1234));
-    const peak = [...Array(6000).keys()].map((i) => NOON + i * 20).find((t) => lightningFlash(t) > 0.8)!;
-    expect(at(peak, wx('thunderstorm')).lightning).toBe(lightningFlash(peak));
   });
 
   it('is pure (no scratch state leaks between calls); null weather equals the fallback report', () => {

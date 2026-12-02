@@ -71,7 +71,7 @@ export { ZONE_LATLON, sunPosition, moonPosition, moonPhase, sunEvents, refractio
 export type { HorizontalPosition, MoonPosition, SunEvents } from './solar.ts';
 export {
   skyState, skyStateInto, createSkyState, SkyController, weatherInputs, fallbackWeather,
-  rainIntensityFor, visibilityToFogDensity, lightningFlash,
+  rainIntensityFor, visibilityToFogDensity,
 } from './skyState.ts';
 export type { SkyState, SkyOptions, SkyControllerOptions, SkyTestOverride, WeatherInputs, RGB, Vec3 } from './skyState.ts';
 export { formatWeatherHud, formatLaClock, compassPoint, conditionLabel } from './hud.ts';
