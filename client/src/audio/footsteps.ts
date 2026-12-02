@@ -16,9 +16,9 @@ export function stepInterval(speed: number): number {
   if (v < 0.3) return Infinity;
   return clamp((0.45 + 0.21 * v) / v, 0.22, 0.75);
 }
-/** Footfall loudness: walking is quiet, sprinting is full. */
+/** Footfall loudness: walking is quiet, sprinting is louder but still under other sounds. */
 export function stepGain(speed: number): number {
-  return clamp(0.35 + 0.075 * Math.abs(fin(speed, 0)), 0.35, 1);
+  return clamp(0.3 + 0.05 * Math.abs(fin(speed, 0)), 0.3, 0.65);
 }
 
 export class Footsteps {

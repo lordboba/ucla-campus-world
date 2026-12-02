@@ -168,51 +168,52 @@ function brass(midi: number, at: number, h: number, r: number, g: number): Layer
 // ---------------------------------------------------------------------------------------------
 // ONE-SHOTS
 // Recipe-level `gain` values were trimmed against OfflineAudioContext renders taken with the master
-// compressor settled (see verify.ts VERIFY_LEAD); footsteps peak ~0.25-0.4, heavy impacts ~0.65.
+// compressor settled (see verify.ts VERIFY_LEAD); footsteps peak ~0.15-0.25, heavy impacts ~0.65.
+// Footsteps play several times a second for the whole session, so they stay soft and dull: 3-4 ms
+// attacks (no click), noise centred below ~1.2 kHz, and wide pitch/gain variation so no two match.
 
 const ONE_SHOTS = {
   // ---- footsteps (Footsteps.step picks these; 'step.wet' is layered on top when wetness > 0)
   'step.grass': {
-    bus: 'sfx', vary: { pitch: 2.5, gain: 0.25 }, gain: 0.377,
+    bus: 'sfx', vary: { pitch: 2.5, gain: 0.25 }, gain: 0.26,
     layers: [
-      { src: 'pink', g: 2.4, env: E(0.006, 0.12), filter: { type: 'bandpass', f: 950, q: 0.7 } },
-      { src: 'brown', g: 1.2, env: E(0.003, 0.07), filter: { type: 'lowpass', f: 320 } },
+      { src: 'pink', g: 2.4, env: E(0.008, 0.1), filter: { type: 'bandpass', f: 750, q: 0.7 } },
+      { src: 'brown', g: 1.2, env: E(0.004, 0.07), filter: { type: 'lowpass', f: 300 } },
     ],
   },
   'step.concrete': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.328,
+    bus: 'sfx', vary: { pitch: 3.5, gain: 0.3 }, gain: 0.22,
     layers: [
-      { src: 'white', g: 1.6, env: E(0.001, 0.05), filter: { type: 'bandpass', f: 1800, q: 1.2 } },
-      { src: 'sine', f: 165, fEnd: 90, g: 0.45, env: E(0.001, 0.06) },
+      { src: 'white', g: 1.4, env: E(0.004, 0.045), filter: { type: 'bandpass', f: 1100, q: 1 } },
+      { src: 'sine', f: 150, fEnd: 85, g: 0.5, env: E(0.003, 0.06) },
     ],
   },
   'step.brick': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.387,
+    bus: 'sfx', vary: { pitch: 3.5, gain: 0.3 }, gain: 0.25,
     layers: [
-      { src: 'white', g: 1.6, env: E(0.001, 0.06), filter: { type: 'bandpass', f: 1300, q: 2 } },
-      { src: 'triangle', f: 215, fEnd: 120, g: 0.5, env: E(0.001, 0.055) },
-      { src: 'white', at: 0.03, g: 0.12, env: E(0.001, 0.02), filter: { type: 'highpass', f: 3000 } },
+      { src: 'white', g: 1.4, env: E(0.004, 0.05), filter: { type: 'bandpass', f: 900, q: 1.4 } },
+      { src: 'triangle', f: 190, fEnd: 110, g: 0.45, env: E(0.003, 0.05) },
     ],
   },
   'step.wood': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.314,
+    bus: 'sfx', vary: { pitch: 3.5, gain: 0.3 }, gain: 0.22,
     layers: [
-      { src: 'sine', f: 125, fEnd: 70, g: 0.7, env: E(0.001, 0.1) },
-      { src: 'triangle', f: 340, g: 0.3, env: E(0.001, 0.035) },
-      { src: 'white', g: 0.7, env: E(0.001, 0.02), filter: { type: 'bandpass', f: 2500, q: 1 } },
+      { src: 'sine', f: 115, fEnd: 65, g: 0.7, env: E(0.003, 0.09) },
+      { src: 'triangle', f: 300, g: 0.2, env: E(0.003, 0.03) },
+      { src: 'white', g: 0.4, env: E(0.003, 0.02), filter: { type: 'bandpass', f: 1500, q: 1 } },
     ],
   },
   'step.tunnel': {
-    bus: 'sfx', vary: { pitch: 2, gain: 0.2 }, gain: 0.323, reverb: { space: 'tunnel', send: 0.7 },
+    bus: 'sfx', vary: { pitch: 3.5, gain: 0.3 }, gain: 0.22, reverb: { space: 'tunnel', send: 0.5 },
     layers: [
-      { src: 'white', g: 1.6, env: E(0.001, 0.06), filter: { type: 'bandpass', f: 1500, q: 1.4 } },
-      { src: 'sine', f: 150, fEnd: 80, g: 0.45, env: E(0.001, 0.07) },
+      { src: 'white', g: 1.4, env: E(0.004, 0.05), filter: { type: 'bandpass', f: 1000, q: 1.2 } },
+      { src: 'sine', f: 140, fEnd: 75, g: 0.5, env: E(0.003, 0.07) },
     ],
   },
   'step.wet': {
-    bus: 'sfx', vary: { pitch: 3, gain: 0.3 }, gain: 0.407,
+    bus: 'sfx', vary: { pitch: 3, gain: 0.3 }, gain: 0.28,
     layers: [
-      { src: 'white', g: 1.5, env: E(0.006, 0.1), filter: { type: 'bandpass', f: 3600, fEnd: 2200, q: 0.8 } },
+      { src: 'white', g: 1.5, env: E(0.008, 0.09), filter: { type: 'bandpass', f: 2600, fEnd: 1600, q: 0.8 } },
       { src: 'sine', f: 520, fEnd: 1150, glide: 0.04, g: 0.2, env: E(0.002, 0.05) },
     ],
   },
