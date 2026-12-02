@@ -5,7 +5,7 @@
 // cannot be resolved is left out of `hostOf` and reported by scripts/check-interiors.ts (`approximate` stays
 // as an always-empty set for the modules that still read it).
 
-import { hasUsableDoor } from '../../../shared/importance.ts';
+import { hasUsableDoor, roomsInEnterableBuildings } from '../../../shared/importance.ts';
 import type { Building, Classroom, ClassroomFile, OffCampusSite, Zone } from '../../../shared/types.ts';
 import { importanceOf } from './importance.ts';
 
@@ -127,9 +127,10 @@ export class Campus {
       const sub = [codes.join(' / '), rooms ? `${rooms} classroom${rooms === 1 ? '' : 's'}` : '', b.name ? '' : `${b.levels} floor${b.levels === 1 ? '' : 's'}`].filter(Boolean).join(' · ');
       out.push({ kind: 'building', id: b.id, title, sub, hay: `${title} ${codes.join(' ')} ${b.kind} ${b.id}`.toLowerCase(), buildingId: b.id });
     }
-    for (const c of this.classrooms) {
-      const hostId = this.hostOf.get(c.id);
-      if (!hostId) continue;
+    // only rooms a player can walk into (THE ENTERABLE RULE, the shared filter the Class Rush targets use): a room in a
+    // building without a door would set a waypoint to a door that does not open; its building keeps its own entry
+    const hosted = this.classrooms.filter((c) => this.hostOf.has(c.id)).map((c) => ({ c, osmBuildingId: this.hostOf.get(c.id)! }));
+    for (const { c, osmBuildingId: hostId } of roomsInEnterableBuildings(hosted, (id) => { const b = this.buildingById.get(id); return b ? isEnterable(b) : undefined; })) {
       const title = `${c.buildingName} ${c.room}`;
       const sub = [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', c.photos.length ? 'photo' : '', this.offCampus.has(hostId) ? 'off campus' : ''].filter(Boolean).join(' · ');
       out.push({ kind: 'classroom', id: c.id, title, sub, hay: `${title} ${c.buildingCode} ${c.room} ${c.id} ${c.type ?? ''}`.toLowerCase(), buildingId: hostId, classroom: c });

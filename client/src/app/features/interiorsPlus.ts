@@ -13,7 +13,7 @@
 import type { Fact, FactFile, OffCampusSite, XZ, ZoneId } from '../../../../shared/types.ts';
 import type { Waypoint } from '../../core/events.ts';
 import { isEnterable } from '../../data/campus.ts';
-import { hasFleshedOutInterior } from '../../../../shared/importance.ts';
+import { hasFleshedOutInterior, roomsInEnterableBuildings } from '../../../../shared/importance.ts';
 import { importanceOf } from '../../data/importance.ts';
 import { InfoCard, type InfoCardFact } from '../../interior/infoCard.ts';
 import type { AppContext } from '../context.ts';
@@ -153,8 +153,15 @@ export function register(ctx: AppContext): void {
   ctx.testApi.sweep = {
     /** Ids of every building that can be entered (zone 'ucla' + off-campus sites). */
     buildings: (): string[] => [...campus.zone.buildings.filter(isEnterable).map((b) => b.id), ...sites.map((s) => s.building.id)],
-    /** Every room that enterRoom() accepts: all classrooms + landmark rooms (e.g. "BOELTER-3420"). */
-    classrooms: (): string[] => [...campus.classrooms.filter((c) => campus.hostOf.has(c.id)).map((c) => c.id), ...landmarkList(ctx).filter((l) => l.indoor && l.classroomId).map((l) => l.classroomId!)],
+    /**
+     * Every room that enterRoom() accepts: the classrooms of enterable buildings (THE ENTERABLE RULE, the shared filter
+     * of the directory and the Class Rush targets) + the landmark rooms registered (none while their building is shut).
+     */
+    classrooms: (): string[] => {
+      const hosted = campus.classrooms.filter((c) => campus.hostOf.has(c.id)).map((c) => ({ id: c.id, osmBuildingId: campus.hostOf.get(c.id)! }));
+      const open = roomsInEnterableBuildings(hosted, (id) => { const b = campus.buildingById.get(id); return b ? isEnterable(b) : undefined; });
+      return [...open.map((c) => c.id), ...landmarkList(ctx).filter((l) => l.indoor && l.classroomId).map((l) => l.classroomId!)];
+    },
     /**
      * [{ dormId, buildingIds, floors, rooms: [refs], wings: [{ buildingId, floors, rooms }] }] for every in-zone dorm
      * (empty until the dorms feature is up). A ref is the door label, or "label@roomId" when the label is not unique.

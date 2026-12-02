@@ -134,10 +134,23 @@ describe('Campus: off-campus sites, no stand-in hosts, directory extras', () => 
     expect(campus.hostBuilding('CNSI-146')!.id).toBe('relation/13007994');
   });
 
-  it('directory: off-campus rooms are flagged; feature entries are added, replace same-id entries and are searchable', () => {
+  it('directory: only rooms a player can walk into; their buildings stay findable', () => {
+    // THE ENTERABLE RULE opens only fleshed-out interiors: a room in a building without a door would set a waypoint to
+    // a door that does not open (the Clark Library, off campus, has no visit either)
+    const c = new Campus(zone, file), dir = c.directory();
+    const rooms = dir.filter((e) => e.kind === 'classroom');
+    expect(rooms.length).toBeGreaterThan(20);
+    expect(rooms.length).toBeLessThan(file.classrooms.length);
+    for (const e of rooms) expect(isEnterable(c.buildingById.get(e.buildingId!)!), e.id).toBe(true);
+    for (const id of ['CLARK-B10', 'BOELTER-3400', 'GEFFENHL-207']) expect(dir.some((e) => e.id === id), id).toBe(false);
+    expect(rooms.some((e) => e.id === 'ROYCE-362')).toBe(true);
+    // ... while the building of a dropped room is still there to find (an 'Exterior' entry: a plain waypoint to it)
+    expect(dir.find((e) => e.kind === 'building' && e.id === 'relation/6287582')).toMatchObject({ badge: 'Exterior' });
+    expect(searchDirectory(dir, 'boelter').some((e) => e.id === 'relation/6287582')).toBe(true);
+  });
+  it('directory: feature entries are added, replace same-id entries and are searchable', () => {
     const c = new Campus(zone, file);
     const before = c.directory().length;
-    expect(c.directory().find((e) => e.id === 'CLARK-B10')!.sub).toContain('off campus');
     let ran = 0;
     c.addDirectoryEntries([
       { kind: 'classroom', badge: 'Landmark', id: 'BOELTER-3420', title: 'Boelter 3420: Birthplace of the Internet', sub: '', hay: 'Boelter 3420 BIRTHPLACE internet', buildingId: 'relation/6287582' },

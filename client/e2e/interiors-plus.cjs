@@ -1,5 +1,5 @@
 // Interiors-plus walkthrough against a running game (dev server or the game server serving client/dist):
-// dorm interiors (floors, rooms, plaque, classroom wing), Boelter 3420, the tunnels (ways down / up, stamps,
+// dorm interiors (floors, rooms, plaque, classroom wing), a Royce Hall classroom (Boelter 3420 and the Clark Library are shut by the enterable rule), the tunnels (ways down / up, stamps,
 // notice), the off-campus Clark Library, basements, room variants, directory entries and a leak check over
 // repeated enter / exit cycles. Screenshots go to client/.shots/interiors-plus/.
 //   BASE=http://127.0.0.1:5311 NODE_PATH=/opt/node-tools/node_modules node e2e/interiors-plus.cjs [desktop|phone] [--cycles=200] [--quick]
@@ -15,7 +15,7 @@ const OFFLINE = process.argv.includes('--offline');
 const SHOTS = path.join(__dirname, '..', '.shots', 'interiors-plus');
 fs.mkdirSync(SHOTS, { recursive: true });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/422876544';
+const ROYCE = 'way/422876632', ROOM = 'ROYCE-362', SPROUL = 'way/422876661', DYK = 'way/422876544';
 
 (async () => {
   const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
@@ -59,12 +59,14 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
       dormRooms: d.reduce((n, x) => n + x.rooms.length + x.wings.reduce((m, w) => m + w.rooms.length, 0), 0),
       wings: d.reduce((n, x) => n + x.wings.length, 0), dormBuildings: d.reduce((n, x) => n + x.buildingIds.length, 0),
       tunnelNodes: s.tunnelNodes().length, dataTunnelNodes: tunFile.nodes.length, has3420: rooms.includes('BOELTER-3420'),
+      // (only rooms a player can walk into: the published rooms whose building the rule opens)
+      dataRoomsInRule: clsFile.classrooms.filter((c) => c.osmBuildingId && ruleIds.has(c.osmBuildingId)).length,
     };
   });
   info.sweep = sweep;
   check('sweep lists: enterable buildings are exactly the ones the rule names; rooms / dorms / tunnel nodes match the published data',
     sweep.buildings > 0 && sweep.buildingsAreTheRule
-    && sweep.roomsUnique && sweep.roomsFromData + sweep.roomsBeyondData.length === sweep.classrooms && sweep.roomsFromData > sweep.dataClassrooms * 0.9 && sweep.has3420
+    && sweep.roomsUnique && sweep.roomsFromData + sweep.roomsBeyondData.length === sweep.classrooms && sweep.roomsFromData === sweep.dataRoomsInRule && sweep.roomsFromData > 20 && !sweep.has3420
     && sweep.dorms > 0 && sweep.dorms <= sweep.dataDorms && sweep.dormsAllKnown && sweep.everyDormHasRooms && sweep.dormRooms > sweep.dorms * 20
     && sweep.dormBuildings >= sweep.dorms && sweep.tunnelNodes === sweep.dataTunnelNodes, sweep);
 
@@ -72,11 +74,13 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   const dir = await ev(() => {
     const d = window.__game.gameplay.directory;
     const q = (t) => d.query(t, 'all').slice(0, 6).map((e) => `${e.badge || e.kind}|${e.title}|${e.id}`);
-    return { clark: q('clark'), b3420: q('birthplace'), dykstra: q('dykstra'), off: q('off campus').length, rose: q('rose avenue') };
+    return { clark: q('clark'), b3420: q('birthplace'), boelter: q('boelter'), dykstra: q('dykstra'), off: q('off campus').length, rose: q('rose avenue') };
   });
   info.directory = dir;
-  check('directory: Clark visit entry', dir.clark.some((e) => e.startsWith('Off campus|Off-campus: William Andrews Clark Memorial Library')) && dir.clark.some((e) => e.includes('CLARK-B10')), dir.clark);
-  check('directory: Boelter 3420 landmark', dir.b3420[0] === 'Landmark|Boelter 3420 — Birthplace of the Internet|BOELTER-3420', dir.b3420);
+  // THE ENTERABLE RULE: the Clark Library (a generic interior, off campus) has no visit and its rooms are not listed;
+  // Boelter 3420 is not listed (its building does not open), while Boelter Hall itself is still found (Exterior)
+  check('directory: no Clark visit, no Clark rooms', !dir.clark.some((e) => /Off-campus: William Andrews Clark Memorial Library/.test(e) || e.includes('CLARK-')), dir.clark);
+  check('directory: no Boelter 3420 entry; Boelter Hall is found as an exterior', !dir.b3420.some((e) => e.includes('BOELTER-3420')) && dir.boelter.some((e) => e === 'Exterior|Boelter Hall|relation/6287582'), [dir.b3420, dir.boelter]);
   check('directory: dorm badge + off-map dorms', dir.dykstra.some((e) => e.startsWith('Dorm|Dykstra Hall')) && dir.rose.some((e) => e.startsWith('Off campus|Rose Avenue (off campus)')), [dir.dykstra, dir.rose]);
 
   // ---------------------------------------------------------------- dorm: Dykstra (classic hall), triple room
@@ -205,130 +209,82 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
   const direct = await ev(() => { const g = window.__game; g.exitBuilding(); const ok = g.enterRoom('CARNESL-212A'); const s = g.getState(); g.exitBuilding(); return { ok, scene: s.scene, room: s.room, after: g.getState().scene }; });
   check('enterRoom from outside for a dorm-hosted classroom', direct.ok && direct.scene === 'room:CARNESL-212A' && direct.after === 'exterior:ucla', direct);
 
-  // ---------------------------------------------------------------- Boelter 3420
-  const wp = await ev(() => { const g = window.__game; const ok = g.goTo('BOELTER-3420'); return { ok, w: g.getState().waypoint }; });
-  check('goTo(BOELTER-3420) waypoint', wp.ok && wp.w.buildingId === BOELTER && wp.w.classroomId === 'BOELTER-3420' && wp.w.floor === 3 && wp.w.room === '3420', wp);
-  const bo = await ev((id) => {
-    const g = window.__game; g.enterBuilding(id); const r = {};
-    r.guide1 = g.gameplay.guidance.compute().text;
-    g.setFloor(3);
-    r.guide3 = g.gameplay.guidance.compute().text;
-    const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420'));
-    r.prompt = it && it.prompt; r.doors = g.getState().indoor.doorsOnFloor;
-    if (it) { g.teleport(it.x, it.z - 0.2); g.look(Math.PI, 0.15, 4.2); }
+  // ---------------------------------------------------------------- a classroom by its door: Royce Hall 362
+  // THE ENTERABLE RULE (shared/importance.ts) opens only fleshed-out interiors: the walk to a room on an upper floor,
+  // its door, E, the room, its info and the way back are checked in Royce Hall (a signature interior); Boelter Hall
+  // with its 1969 lab (3420) and the SCI / RoMeLa lab is exterior only, and nothing may point into it (checked below)
+  const wp = await ev((room) => { const g = window.__game; const ok = g.goTo(room); return { ok, w: g.getState().waypoint }; }, ROOM);
+  check(`goTo(${ROOM}) waypoint`, wp.ok && wp.w.buildingId === ROYCE && wp.w.classroomId === ROOM && wp.w.floor === 3 && wp.w.room === '362', wp);
+  const ro = await ev((id) => { const g = window.__game; g.enterBuilding(id); const r = { guide1: g.gameplay.guidance.compute().text, floor1: g.getState().floor }; g.setFloor(3); return r; }, ROYCE);
+  await sleep(1200); // (the signature interior registers the doors of the storey the player is on, frame by frame)
+  const ro3 = await ev((room) => {
+    const g = window.__game, r = { guide3: g.gameplay.guidance.compute().text };
+    const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(`:${room}`));
+    r.prompt = it && it.prompt; r.kind = it && it.kind; r.doors = g.getState().indoor.doorsOnFloor;
+    if (it) { g.teleport(it.x, it.z); g.look(Math.PI, 0.15, 4.2); }
     return r;
-  }, BOELTER);
-  check('indoor guidance to 3420', /Floor 3, room 3420/.test(bo.guide1) && /Room 3420/.test(bo.guide3), bo);
-  check('3420 door on floor 3', bo.prompt === 'Enter 3420 — Birthplace of the Internet' && bo.doors === 12, bo);
-  await ev(() => { const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420')); g.teleport(it.x + 3.6, 0.9); g.look(Math.PI / 2 - 0.12, 0.06, 2.8); });
-  await shot('boelter-3420-door');
-  const lab = await ev(() => {
-    const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(':BOELTER-3420'));
+  }, ROOM);
+  info.royce = { ...ro, ...ro3 };
+  check('indoor guidance to 362 (floor 3 from the entrance floor, then the room)', /Room 362/.test(ro.guide1) && /Third floor/.test(ro.guide1) && ro.floor1 !== 3 && /Room 362/.test(ro3.guide3), info.royce);
+  check('362 door on floor 3', ro3.kind === 'int:door' && /362/.test(ro3.prompt || '') && ro3.doors > 0, info.royce);
+  await shot('royce-362-door');
+  const lab = await ev((room) => {
+    const g = window.__game; const it = [...g.game.interactions.all()].find((i) => i.id.endsWith(`:${room}`));
     g.teleport(it.x, it.z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); g.interact();
     const s = g.getState();
-    return { scene: s.scene, room: s.room, floor: s.floor, label: s.indoorLabel, st: g.boelter3420.state(), spots: g.boelter3420.spots(), wpAfter: null, desc: s.indoor.room };
-  });
-  check('E at the door opens the 1969 lab', lab.scene === 'room:BOELTER-3420' && lab.room === 'BOELTER-3420' && lab.floor === 3 && /Room 3420/.test(lab.label) && lab.st.inside && lab.spots.length === 4 && lab.desc.kind === 'landmark', lab);
-  await look(0, 0.3, 3.2); await shot('boelter-3420-lab-from-door', 1500);
+    return { scene: s.scene, room: s.room, floor: s.floor, label: s.indoorLabel, desc: s.indoor.room };
+  }, ROOM);
+  check('E at the door opens the room', lab.scene === `room:${ROOM}` && lab.room === ROOM && lab.floor === 3 && /362/.test(lab.label) && !!lab.desc && lab.desc.key === ROOM, lab);
+  await look(0, 0.3, 3.2); await shot('royce-362-from-door', 1500);
   check('waypoint cleared on arrival', await ev(async () => { await new Promise((r) => setTimeout(r, 600)); return window.__game.getState().waypoint === null; }));
-  const lab2 = await ev(() => {
+  // "Room info (P)" of a registrar room carries its classroom data, not the generic-room text
+  const pInfo = await ev(() => { const g = window.__game; g.interiors.openPhoto(0); const t = g.interiors.viewer.el.innerText; g.interiors.closeOverlays(); return t; });
+  check('362 room info is the classroom, not the generic-room text', /Royce Hall 362/.test(pInfo) && !/Generic room/.test(pInfo), pInfo.slice(0, 300));
+  const left = await ev((room) => { const g = window.__game; g.leaveRoom(); const s = g.getState(); const ok = g.enterRoom(room); const s2 = g.getState(); g.exitBuilding(); return { scene: s.scene, floor: s.floor, again: ok && s2.scene === `room:${room}`, out: g.getState().scene }; }, ROOM);
+  check('leave 362 to the corridor; enterRoom(ROYCE-362) from anywhere', left.scene === `interior:${ROYCE}` && left.floor === 3 && left.again && left.out === 'exterior:ucla', left);
+  // ... and the rooms of a building that does not open are not pointed at: Boelter 3420 and the SCI / RoMeLa lab
+  const shut = await ev(() => {
     const g = window.__game, r = {};
-    const by = Object.fromEntries(g.boelter3420.spots().map((s) => [s.kind, s]));
-    // walk to every interactable and press E
-    for (const k of ['plaque', 'imp', 'teletype', 'stamp']) {
-      g.teleport(by[k].x, by[k].z); g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
-      const f = g.game.interactions.focus; r[`${k}Focus`] = f ? f.prompt : null;
-      g.interact();
-      const c = g.boelter3420.card();
-      r[k] = c ? { title: c.title, facts: (c.facts || []).map((x) => x.title + '|' + (x.sourceUrl || '')), note: c.note } : null;
-      g.boelter3420.closeCard();
-    }
-    r.state = g.boelter3420.state();
+    r.goTo3420 = g.goTo('BOELTER-3420'); r.enter3420 = g.enterRoom('BOELTER-3420'); r.enterSci = g.enterRoom('BOELTER-SCI');
+    r.scene = g.getState().scene; r.romela = g.gameplay.directory.query('romela', 'all').map((e) => e.id);
+    r.indoorLandmarks = g.app.services.get('landmarks').filter((l) => l.indoor).map((l) => l.id);
+    r.boelterEnterable = g.sweep.buildings().includes('relation/6287582');
     return r;
   });
-  info.lab = lab2;
-  check('3420 plaque shows both verified facts', !!lab2.plaque && lab2.plaque.facts.length === 2 && lab2.plaque.facts.every((f) => /\|https:\/\//.test(f)) && /reconstruction/.test(lab2.plaque.note), lab2.plaque);
-  check('3420 IMP / teletype cards + stamp', !!lab2.imp && !!lab2.teletype && lab2.state.stamped === true && lab2.state.facts.length === 2 && ['plaqueFocus', 'impFocus', 'teletypeFocus', 'stampFocus'].every((k) => !!lab2[k]), lab2);
-  await ev(() => { const g = window.__game; const s = g.boelter3420.spots().find((x) => x.kind === 'plaque'); g.teleport(s.x + 1.2, s.z); g.look(Math.PI / 2, 0.1, 2.6); });
-  await shot('boelter-3420-plaque-wall');
-  await ev(() => { window.__game.boelter3420.use('plaque'); }); await shot('boelter-3420-plaque-card', 300); await ev(() => window.__game.boelter3420.closeCard());
-  // "Room info (P)" of the landmark room must not call it a generic room without classroom data
-  const p3420 = await ev(() => { const g = window.__game; g.interiors.openPhoto(0); const t = g.interiors.viewer.el.innerText; g.interiors.closeOverlays(); return t; });
-  check('3420 room info is not the generic-room text', /Birthplace of the Internet/.test(p3420) && /reconstruction/.test(p3420) && !/Generic room/.test(p3420), p3420.slice(0, 300));
-  const left = await ev(() => { const g = window.__game; g.leaveRoom(); const s = g.getState(); const ok = g.enterRoom('BOELTER-3420'); const s2 = g.getState(); g.exitBuilding(); return { scene: s.scene, floor: s.floor, again: ok && s2.scene === 'room:BOELTER-3420', out: g.getState().scene, lm: g.app.services.get('landmarks').filter((l) => l.indoor) }; });
-  check('leave 3420 to the corridor; enterRoom(BOELTER-3420) from anywhere; landmarks service', left.scene === `interior:${BOELTER}` && left.floor === 3 && left.again && left.out === 'exterior:ucla' && left.lm.some((entry) => entry.classroomId === 'BOELTER-3420'), left);
-
-  const sci = await ev(() => {
-    const g = window.__game;
-    const [entry] = g.gameplay.directory.query('romela', 'all');
-    if (!entry || !g.goTo(entry.id)) return {};
-    const { buildingId, floor } = g.getState().waypoint;
-    g.enterBuilding(buildingId);
-    g.setFloor(floor);
-    const interactAt = (item) => {
-      g.teleport(item.x, item.z);
-      g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]);
-      g.interact();
-    };
-    const door = [...g.game.interactions.all()].find((i) => i.kind === 'int:door' && i.id.endsWith(':' + entry.id));
-    if (!door) return {};
-    interactAt(door);
-    const inside = g.getState().scene;
-    const robot = [...g.game.interactions.all()].find((i) => i.kind === 'robot-demo');
-    if (!robot) return { inside };
-    interactAt(robot);
-    const emote = g.app.services.get('social').system.emote.id;
-    const exit = [...g.game.interactions.all()].find((i) => i.kind === 'room:exit');
-    interactAt(exit);
-    const back = g.getState();
-    g.exitBuilding();
-    return { inside, emote, back: back.scene, floor: back.floor };
-  });
-  check('RoMeLa map route, SCI lab door, robot Eight Clap and corridor return', sci.inside === 'room:BOELTER-SCI' && sci.emote === 'eight-clap' && sci.back === `interior:${BOELTER}` && sci.floor === 3, sci);
+  check('Boelter 3420 and the SCI lab: no waypoint, no way in, not listed (Boelter Hall is exterior only)', !shut.goTo3420 && !shut.enter3420 && !shut.enterSci && shut.scene === 'exterior:ucla' && shut.romela.length === 0 && !shut.indoorLandmarks.includes('boelter-3420') && !shut.indoorLandmarks.includes('boelter-sci') && !shut.boelterEnterable, shut);
 
   // ---------------------------------------------------------------- basements + room variants
-  const base = await ev(() => {
-    const g = window.__game; const b = g.campus.zone.buildings.find((x) => x.name === 'Perloff Hall');
-    g.enterBuilding(b.id); const d = g.getState().indoor; const r = { floors: d.floors, basementLevels: b.basementLevels };
-    r.down = g.setFloor(-1); const s = g.getState(); r.floor = s.floor; r.label = s.indoorLabel; r.y = s.position.y;
-    return r;
-  });
-  check('basement floors (Perloff Hall: B and A levels)', base.basementLevels === 2 && base.floors[0] === -1 && base.floors[1] === 0 && base.down && base.floor === -1 && /Lower level B/.test(base.label) && base.y === -8, base);
-  await look(-Math.PI / 2, 0.2, 4.6); await shot('basement-perloff-level-b');
-  await ev(() => window.__game.interiors.openFloorPicker()); await shot('basement-floor-picker', 300); await ev(() => window.__game.interiors.closeOverlays());
-  await ev(() => window.__game.exitBuilding());
+  // (generic interiors - Perloff Hall's B and A basement levels among them - no longer open: THE ENTERABLE RULE opens only
+  // fleshed-out interiors, none of which has a generic basement; the basement-floor walk is gone with them)
+  const perloff = await ev(() => { const g = window.__game; const b = g.campus.zone.buildings.find((x) => x.name === 'Perloff Hall'); const ok = g.enterBuilding(b.id); const s = g.getState(); return { ok, scene: s.scene, basementLevels: b.basementLevels }; });
+  check('Perloff Hall (generic interior with basements) is exterior only', perloff.ok === false && perloff.scene === 'exterior:ucla' && perloff.basementLevels === 2, perloff);
   const variants = await ev(() => {
     const g = window.__game; const kinds2 = {}; const picks = {};
-    for (const c of g.campus.classrooms) { if (c.capacity) continue; if (Object.keys(picks).length >= 4) break; g.enterRoom(c.id); const k = g.getState().indoor.room.kind; if (!picks[k]) picks[k] = c.id; kinds2[k] = (kinds2[k] || 0) + 1; }
+    const open = new Set(g.sweep.classrooms()); // (rooms a player can walk into)
+    for (const c of g.campus.classrooms) { if (c.capacity || !open.has(c.id)) continue; if (Object.keys(picks).length >= 4) break; g.enterRoom(c.id); const k = g.getState().indoor.room.kind; if (!picks[k]) picks[k] = c.id; kinds2[k] = (kinds2[k] || 0) + 1; }
     return { picks, kinds2 };
   });
   info.variants = variants;
-  check('rooms without capacity: 4 arrangements seen in-game', Object.keys(variants.picks).length === 4, variants);
+  // (the 28 enterable rooms without a capacity cover 3 of the 4 arrangements: no enterable room gets the fourth)
+  check('rooms without capacity: 3 arrangements seen in-game', Object.keys(variants.picks).length >= 3, variants);
   for (const [k, id] of Object.entries(variants.picks)) { await ev((x) => { window.__game.enterRoom(x); }, id); await look(0, 0.5, 5); await shot(`room-variant-${k}`); }
   await ev(() => window.__game.exitBuilding());
 
   // ---------------------------------------------------------------- Clark Library (off campus)
-  const before = (await state()).position;
+  // THE ENTERABLE RULE: the Clark Library's interior is a generic one, so it has no visit (6249ded); nothing opens it
   const clark = await ev(() => {
     const g = window.__game, r = {};
-    r.goTo = g.goTo('CLARK-B10'); r.guide = g.gameplay.guidance.compute() && g.gameplay.guidance.compute().text; r.wp = g.getState().waypoint;
-    const e = g.gameplay.directory.query('clark', 'building')[0]; r.entry = e && e.title; r.sub = e && e.sub;
-    g.gameplay.directory.pick(e);
-    const s = g.getState(); r.scene = s.scene; r.interior = s.interior; r.title = s.indoor.title; r.floors = s.indoor.floors;
+    r.visit = g.visitOffCampus('CLARK', 'CLARK-B10'); r.room = g.enterRoom('CLARK-B10'); r.scene = g.getState().scene;
+    r.sites = g.app.services.get('offCampus').sites().map((x) => x.id);
+    r.dir = g.gameplay.directory.query('clark', 'all').map((e) => `${e.badge || e.kind}|${e.id}`);
     return r;
   });
-  check('Clark: off-campus waypoint text + directory visit', clark.goTo && /off campus/.test(clark.guide) && clark.entry === 'Off-campus: William Andrews Clark Memorial Library' && /Visit Clark Library \(off campus\)/.test(clark.sub) && clark.scene === 'interior:way/428582353' && clark.title === 'William Andrews Clark Memorial Library' && clark.floors.join() === '-1,0,1,2', clark);
-  await look(-Math.PI / 2, 0.25, 4.6); await shot('clark-library-lobby');
-  const cg = await ev(() => { const g = window.__game, r = {}; r.guide = g.gameplay.guidance.compute().text; r.room = g.enterRoom('CLARK-B10'); const s = g.getState(); r.scene = s.scene; r.floor = s.floor; r.label = s.indoorLabel; return r; });
-  check('Clark B10 on lower level B', /Lower level B|room B10/.test(cg.guide) && cg.room && cg.scene === 'room:CLARK-B10' && cg.floor === -1, cg);
-  await look(0, 0.45, 5); await shot('clark-library-b10');
-  const cout = await ev(() => { const g = window.__game; g.exitBuilding(); const s = g.getState(); return { scene: s.scene, pos: s.position, interior: s.interior }; });
-  check('leaving Clark returns to where the player was', cout.scene === 'exterior:ucla' && cout.interior === null && Math.hypot(cout.pos.x - before.x, cout.pos.z - before.z) < 3, { cout, before });
-  check('visitOffCampus + room helper', await ev(() => { const g = window.__game; const ok = g.visitOffCampus('CLARK', 'CLARK-B10'); const s = g.getState().scene; g.exitBuilding(); return ok && s === 'room:CLARK-B10' && g.getState().scene === 'exterior:ucla'; }));
+  check('Clark Library: no visit, no way into its rooms, not in the directory', clark.visit === false && clark.room === false && clark.scene === 'exterior:ucla' && !clark.sites.includes('offcampus/CLARK') && !clark.dir.some((e) => /CLARK|428582353/.test(e)), clark);
 
   // ---------------------------------------------------------------- tunnels
-  const t0 = await ev(() => { const g = window.__game; return { st: g.tunnels.state(), surf: g.tunnels.surfaceEntrances(), doors: Object.keys(g.tunnels.buildingDoors()).length, nodes: g.tunnels.listNodes().length, stamps: g.tunnels.listStamps().length }; });
-  check('tunnel data wired', t0.nodes === 164 && t0.stamps === 14 && t0.doors === 55 && t0.surf.length === 24 && /imaginative approximation/i.test(t0.st.disclaimer), { nodes: t0.nodes, stamps: t0.stamps, doors: t0.doors, surf: t0.surf.length });
+  // (basement doors: only into buildings the rule opens - 55 in the data, 8 of them in fleshed-out interiors)
+  const t0 = await ev(() => { const g = window.__game, open = new Set(g.sweep.buildings()), keys = Object.keys(g.tunnels.buildingDoors()); return { st: g.tunnels.state(), surf: g.tunnels.surfaceEntrances(), doors: keys.length, doorsOpen: keys.every((k) => open.has(k)), royceDoor: keys.includes('way/422876632'), nodes: g.tunnels.listNodes().length, stamps: g.tunnels.listStamps().length }; });
+  check('tunnel data wired', t0.nodes === 164 && t0.stamps === 14 && t0.doors > 0 && t0.doorsOpen && t0.royceDoor && t0.surf.length === 24 && /imaginative approximation/i.test(t0.st.disclaimer), { nodes: t0.nodes, stamps: t0.stamps, doors: t0.doors, doorsOpen: t0.doorsOpen, royceDoor: t0.royceDoor, surf: t0.surf.length });
   // surface entrance: walk up to the Bruin Plaza stair and press E
   const stair = t0.surf.find((s) => s.accessKind === 'stair');
   const down = await ev((n) => {
@@ -409,12 +365,12 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
     const all = await ev(() => { const g = window.__game, bad = []; for (const n of g.tunnels.listNodes()) { if (!g.tunnels.goToNode(n.id)) { bad.push(n.id); continue; } const s = g.getState(); const sc = g.app.services.get('tunnels').scene(); if (!Number.isFinite(s.position.y) || !sc.layout.insideWalkable(s.position.x, s.position.z)) bad.push(`${n.id}:off`); } return { bad, st: g.tunnels.state().stats }; });
     check('goToNode: all 164 nodes are standable', all.bad.length === 0, all);
   }
-  // up through a basement door: Boelter
-  const boDoor = await ev((id) => { const g = window.__game; const node = g.tunnels.buildingDoors()[id]; const ok = g.tunnels.exitVia(node); const s = g.getState(); return { node, ok, scene: s.scene, interior: s.interior, floor: s.floor, floors: s.indoor.floors, focus: null, st: g.tunnels.state().inside, cam: s.camera.dist }; }, BOELTER);
-  check('exit via a basement door -> that building, lowest floor', boDoor.ok && boDoor.scene === `interior:${BOELTER}` && boDoor.interior === BOELTER && boDoor.floor === boDoor.floors[0] && boDoor.st === false, boDoor);
+  // up through a basement door: Royce Hall
+  const boDoor = await ev((id) => { const g = window.__game; const node = g.tunnels.buildingDoors()[id]; const ok = g.tunnels.exitVia(node); const s = g.getState(); return { node, ok, scene: s.scene, interior: s.interior, floor: s.floor, floors: s.indoor.floors, focus: null, st: g.tunnels.state().inside, cam: s.camera.dist }; }, ROYCE);
+  check('exit via a basement door -> that building, lowest floor', boDoor.ok && boDoor.scene === `interior:${ROYCE}` && boDoor.interior === ROYCE && boDoor.floor === boDoor.floors[0] && boDoor.st === false, boDoor);
   const hatch = await ev(() => { const g = window.__game; g.game.interactions.update(g.game.state.pos[0], g.game.state.pos[2]); const f = g.game.interactions.focus; return { prompt: f && f.prompt, kind: f && f.kind }; });
   check('player stands at the tunnel hatch', hatch.kind === 'int:portal' && /Utility tunnels \(imagined layout\)/.test(hatch.prompt), hatch);
-  await look(-Math.PI / 2, 0.15, 3.6); await shot('tunnel-hatch-in-boelter');
+  await look(-Math.PI / 2, 0.15, 3.6); await shot('tunnel-hatch-in-royce');
   const again = await ev(() => { const g = window.__game; g.interact(); const s = g.getState(); return { scene: s.scene, interior: s.interior }; });
   check('E at the hatch goes down again', again.scene === 'tunnels:ucla' && again.interior === 'tunnels', again);
   // dorm hatch: Dykstra
@@ -470,22 +426,22 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
     await shot('tunnel-two-players', 1500);
     await p2.evaluate(() => window.__game.tunnels.exitVia('tn081'));
     check('tunnels vs surface -> hidden', await waitFor(async () => (await vis(page)) === 0), { visible: await vis(page), other: await p2.evaluate(() => { const g = window.__game, me = g.game.state.playerId; const o = [...g.game.state.players.values()].find((x) => x.id !== me); return { self: { interior: g.game.state.interior, y: Math.round(g.game.state.pos[1]) }, other: o && { interior: o.interior, y: Math.round(o.p[1]) } }; }) });
-    // 3420 is its own room
-    await ev(() => { window.__game.tunnels.exitVia('tn081'); window.__game.enterRoom('BOELTER-3420'); });
-    await p2.evaluate(() => window.__game.enterRoom('BOELTER-3420'));
-    check('Boelter 3420: players in the lab see each other', await waitFor(async () => (await vis(page)) === 1 && (await vis(p2)) === 1), [await vis(page), await vis(p2)]);
+    // a classroom is its own room (Royce Hall 362: Boelter 3420 no longer opens)
+    await ev((room) => { window.__game.tunnels.exitVia('tn081'); window.__game.enterRoom(room); }, ROOM);
+    await p2.evaluate((room) => window.__game.enterRoom(room), ROOM);
+    check('Royce 362: players in the room see each other', await waitFor(async () => (await vis(page)) === 1 && (await vis(p2)) === 1), [await vis(page), await vis(p2)]);
     await p2.evaluate(() => window.__game.leaveRoom());
-    check('3420 vs the corridor -> hidden', await waitFor(async () => (await vis(page)) === 0), await vis(page));
+    check('the room vs the corridor -> hidden', await waitFor(async () => (await vis(page)) === 0), await vis(page));
     await ev(() => window.__game.exitBuilding());
     await ctx2.close();
   }
 
   // ---------------------------------------------------------------- leak check: enter / exit cycles
   if (CYCLES > 0) {
-    // 20 different cycles (generic interior, classroom, dorm room, 3420, tunnels down + up) are repeated: the first
+    // 20 different cycles (an enterable building, a classroom, a dorm room, Royce 362, tunnels down + up) are repeated: the first
     // pass fills the bounded caches (exterior streaming around each door, shared prototypes, sign atlases), every
     // later pass must leave renderer.info.memory exactly where it was. Memory is read at a fixed spot outdoors.
-    const leak = await ev(async (n) => {
+    const leak = await ev(async ([n, room]) => {
       const g = window.__game;
       const frame = () => new Promise((r) => requestAnimationFrame(() => r()));
       const settle = async () => { const z = g.campus.zone.spawn; g.teleport(z[0], z[1]); for (let i = 0; i < 12; i++) await frame(); return g.sweep.memory(); };
@@ -495,7 +451,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
         g.enterBuilding(blds[(i * 37) % blds.length]); g.setFloor(2); g.exitBuilding();
         g.enterRoom(rooms[(i * 53) % rooms.length]); g.leaveRoom(); g.exitBuilding();
         const d = dorms[i % dorms.length]; g.sweep.enterDormRoom(d.dormId, d.rooms[(i * 7) % d.rooms.length]); g.exitBuilding();
-        g.enterRoom('BOELTER-3420'); g.exitBuilding();
+        g.enterRoom(room); g.exitBuilding();
         const nd = nodes[i % nodes.length]; g.tunnels.enter(nd.id); g.tunnels.exitVia(nd.id); if (g.getState().interior) g.exitBuilding();
         const s = g.getState(); if (s.scene !== 'exterior:ucla' || s.interior || s.room || s.floor !== null) bad.push([i, s.scene, s.interior, s.room]);
       };
@@ -506,7 +462,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
         if (p === 0 || p === passes - 1 || p === Math.floor(passes / 2)) mem.push(await settle());
       }
       return { cycles: passes * PASS, entersAndExits: passes * PASS * 5, mem, bad: bad.slice(0, 5) };
-    }, CYCLES);
+    }, [CYCLES, ROOM]);
     info.leak = leak;
     const first = leak.mem[0], last = leak.mem[leak.mem.length - 1];
     // growth only: the exterior streams tiles / fact markers in and out, so the counters wobble by a few either way;
@@ -514,7 +470,7 @@ const BOELTER = 'relation/6287582', SPROUL = 'way/422876661', DYK = 'way/4228765
     // (the bound was a quarter of an object per cycle (+50) while a real leak upstream moved the counters; that leak
     // is fixed, so it is the streaming wobble again: fewer than 8 objects between the first and the last pass)
     const d = (k) => last[k] - first[k], WOBBLE = 8;
-    check(`no leaks over ${leak.cycles} cycles = ${leak.entersAndExits} enter/exit round trips (generic, classroom, dorm, 3420, tunnels)`, leak.bad.length === 0 && d('geometries') < WOBBLE && d('textures') < WOBBLE && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 1, leak);
+    check(`no leaks over ${leak.cycles} cycles = ${leak.entersAndExits} enter/exit round trips (building, classroom, dorm, Royce 362, tunnels)`, leak.bad.length === 0 && d('geometries') < WOBBLE && d('textures') < WOBBLE && d('scenes') === 0 && d('interactables') === 0 && d('programs') <= 1, leak);
   }
   // the camera pull-in of interiors / tunnels is undone on the way out (the look() calls above set it on purpose)
   const camBack = await ev(() => { const g = window.__game; g.look(0, 0.3, 7); g.dorms.enter('dykstra-hall'); const a = g.getState().camera.dist; g.exitBuilding(); const b = g.getState().camera.dist; g.tunnels.enter(); const c = g.getState().camera.dist; g.tunnels.exitVia('tn081'); return { a, b, c, d: g.getState().camera.dist }; });
