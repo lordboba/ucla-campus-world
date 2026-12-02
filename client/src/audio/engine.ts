@@ -3,7 +3,8 @@
 // missing (node, old browsers) or the context has not been unlocked by a user gesture yet.
 
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
-import { RECIPES, comboSemitones, variation, type Bus, type LoopName, type OneShotName, type Recipe, type Variation } from './recipes.ts';
+import { RECIPES, comboSemitones, variation, type Bus, type Grain, type LoopName, type OneShotName, type Recipe, type Variation } from './recipes.ts';
+import { LOOP_MARGIN, SAMPLE_BASE, SampleBank, type SampleSpec } from './samples.ts';
 import { BUSES, buildLayers, buildMaster, createNoiseBank, type LayerControl, type MasterGraph, type NoiseBank } from './synth.ts';
 import { clamp, clamp01, fin, makeRng, semis, type Rng } from './util.ts';
 
@@ -51,6 +52,11 @@ export interface AudioEngineOptions {
   seed?: number;
   /** Override the preset's voice cap (offline rendering). */
   voices?: number;
+  /**
+   * Base URL of the recorded takes (samples.ts), or false for synthesis only. Default: SAMPLE_BASE when the
+   * engine creates its own context, false with `context` (offline verification measures the recipes).
+   */
+  samples?: string | false;
 }
 
 export interface PlayOpts {
@@ -126,10 +132,17 @@ class Loop implements LoopHandle {
   readonly next: Float64Array;
   positional = false;
   reserved = false;
+  /** Playing the recorded take (samples.ts) instead of the recipe's layers. */
+  sampled = false;
+  /** Level multiplier of what is playing: the take's gain or the recipe's. */
+  scale = 1;
+  /** Grains of what is playing (the take may bring its own or none). */
+  grains: readonly Grain[] | undefined = undefined;
   x = 0; y = 0; z = 0;
 
-  constructor(readonly engine: AudioEngine, readonly name: LoopName, readonly recipe: Recipe) {
-    this.next = new Float64Array(recipe.grains?.length ?? 0);
+  constructor(readonly engine: AudioEngine, readonly name: LoopName, readonly recipe: Recipe, grainSlots: number) {
+    this.next = new Float64Array(grainSlots);
+    this.scale = recipe.gain ?? 1;
   }
 
   setGain(gain: number, timeConstant = 0.4): void {
@@ -138,7 +151,7 @@ class Loop implements LoopHandle {
     if (Math.abs(g - this.target) < 1e-4) return;
     this.target = g;
     const ctx = this.engine.context;
-    if (this.out && ctx) this.out.gain.setTargetAtTime(g * (this.recipe.gain ?? 1), ctx.currentTime, timeConst(timeConstant, 0.4));
+    if (this.out && ctx) this.out.gain.setTargetAtTime(g * this.scale, ctx.currentTime, timeConst(timeConstant, 0.4));
   }
 
   setLayer(index: number, gain: number | null, freq: number | null, timeConstant = 0.15): void {
@@ -180,6 +193,8 @@ export class AudioEngine {
   private ownsContext = false;
   private graph: MasterGraph | null = null;
   private bank: NoiseBank | null = null;
+  private samples: SampleBank | null = null;
+  private readonly sampleBase: string | false;
   private factory: (() => BaseAudioContext) | null;
   private storage: KeyValueStore | null;
   private settings: AudioSettings;
@@ -203,6 +218,7 @@ export class AudioEngine {
     this.voiceCap = Math.max(1, Math.floor(opts.voices ?? this.budget.voices));
     this.rng = makeRng(opts.seed ?? ((Date.now() ^ 0x5bd1e995) >>> 0));
     this.storage = opts.storage === undefined ? defaultStorage() : opts.storage;
+    this.sampleBase = opts.samples !== undefined ? opts.samples : opts.context ? false : SAMPLE_BASE;
     let raw: unknown = null;
     try { raw = JSON.parse(this.storage?.getItem(AUDIO_STORAGE_KEY) ?? 'null'); } catch { /* corrupt -> defaults */ }
     this.settings = sanitizeAudioSettings(raw);
@@ -281,7 +297,7 @@ export class AudioEngine {
     for (const d of this.dying) { d.a?.disconnect(); d.b?.disconnect(); d.c?.disconnect(); }
     this.dying.length = 0;
     if (this.graph) for (const n of this.graph.all) { try { n.disconnect(); } catch { /* already gone */ } }
-    this.graph = null; this.bank = null;
+    this.graph = null; this.bank = null; this.samples = null;
     const c = this.ctx as AudioContext | null;
     if (c && this.ownsContext && typeof c.close === 'function') void c.close().catch(() => {});
     this.ctx = null; this.factory = null;
@@ -344,14 +360,14 @@ export class AudioEngine {
   play(name: OneShotName, opts?: PlayOpts): number {
     const r: Recipe | undefined = RECIPES[name];
     if (!this.ctx || !r || r.loop) return -1;
-    return this.trigger(r, this.ctx.currentTime + this.delayOf(opts), opts?.gain ?? 1, this.pitchOf(opts), false, 0, 0, 0);
+    return this.trigger(r, name, this.ctx.currentTime + this.delayOf(opts), opts?.gain ?? 1, this.pitchOf(opts), false, 0, 0, 0, null);
   }
 
   /** Play a one-shot at a world position (PannerNode). Culled (-1) beyond the recipe's maxDistance. */
   playAt(name: OneShotName, x: number, y: number, z: number, opts?: PlayOpts): number {
     const r: Recipe | undefined = RECIPES[name];
     if (!this.ctx || !r || r.loop) return -1;
-    return this.trigger(r, this.ctx.currentTime + this.delayOf(opts), opts?.gain ?? 1, this.pitchOf(opts), true, x, y, z);
+    return this.trigger(r, name, this.ctx.currentTime + this.delayOf(opts), opts?.gain ?? 1, this.pitchOf(opts), true, x, y, z, null);
   }
 
   /** Schedule a repeating one-shot on the audio clock. The group occupies one positional voice. */
@@ -359,7 +375,7 @@ export class AudioEngine {
     const r: Recipe | undefined = RECIPES[name];
     if (!this.ctx || !r || r.loop || !delays.length) return null;
     const layers = delays.flatMap(delay => r.layers.map(layer => ({ ...layer, at: delay + (layer.at ?? 0) })));
-    const index = this.trigger({ ...r, layers }, this.ctx.currentTime, 1, 1, true, x, y, z);
+    const index = this.trigger({ ...r, layers }, name, this.ctx.currentTime, 1, 1, true, x, y, z, delays);
     if (index < 0) return null;
     const slot = this.slots[index], output = slot.out;
     return () => {
@@ -398,6 +414,12 @@ export class AudioEngine {
   get activeLoops(): number { return this.builtLoops; }
   /** All live loop handles, including positional ones that are out of range (no nodes). */
   get registeredLoops(): number { return this.loops.length; }
+  /** Recorded takes: whether this engine loads them, and the sounds whose takes are decoded and in use. */
+  sampleState(): { enabled: boolean; ready: string[]; loopsSampled: string[] } {
+    const b = this.samples;
+    const ready = b ? Object.keys(RECIPES).filter((n) => b.ready(n)) : [];
+    return { enabled: b !== null, ready, loopsSampled: this.loops.filter((l) => l.built && l.sampled).map((l) => l.name) };
+  }
 
   // ---- per frame ----------------------------------------------------------------------------
 
@@ -421,6 +443,8 @@ export class AudioEngine {
     this.ownsContext = owns;
     this.graph = buildMaster(ctx, this.preset, this.rng);
     this.bank = createNoiseBank(ctx, this.budget.noiseSeconds, this.rng);
+    this.samples = this.sampleBase ? SampleBank.create(ctx, this.sampleBase) : null;
+    this.samples?.preloadOneShots();
     this.applyVolumes(0);
   }
 
@@ -483,15 +507,24 @@ export class AudioEngine {
     const out = victim.out;
     if (out) { out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0, now, STEAL_FADE / 4); }
     this.stopSources(victim.sources, now + STEAL_FADE);
-    let d: Dying | null = null;
-    for (let i = 0; i < this.dying.length; i++) if (this.dying[i].t < 0) { d = this.dying[i]; break; }
-    if (!d) { d = { t: -1, a: null, b: null, c: null }; this.dying.push(d); }
-    d.t = now + STEAL_FADE + 0.02; d.a = victim.out; d.b = victim.panner; d.c = victim.send;
+    this.retire(victim.out, victim.panner, victim.send, now + STEAL_FADE + 0.02);
     victim.out = null; victim.panner = null; victim.send = null; victim.end = -1;
     return victim;
   }
 
-  private trigger(r: Recipe, when: number, gain: number, pitch: number, positional: boolean, x: number, y: number, z: number): number {
+  /** Disconnect these nodes at context time `t` (after their fade-out). */
+  private retire(a: AudioNode | null, b: AudioNode | null, c: AudioNode | null, t: number): void {
+    let d: Dying | null = null;
+    for (let i = 0; i < this.dying.length; i++) if (this.dying[i].t < 0) { d = this.dying[i]; break; }
+    if (!d) { d = { t: -1, a: null, b: null, c: null }; this.dying.push(d); }
+    d.t = t; d.a = a; d.b = b; d.c = c;
+  }
+
+  /**
+   * `name` picks the recorded take (when decoded), `r` is the recipe to synthesise otherwise (playBeatsAt passes
+   * it with the beats already folded into its layers). `beats`: start offsets of a repeated sample, null = once.
+   */
+  private trigger(r: Recipe, name: string, when: number, gain: number, pitch: number, positional: boolean, x: number, y: number, z: number, beats: readonly number[] | null): number {
     const ctx = this.ctx, graph = this.graph, bank = this.bank;
     if (!ctx || !graph || !bank || this.disposed) return -1;
     if (!(gain > 0) || !Number.isFinite(gain)) return -1;
@@ -505,8 +538,11 @@ export class AudioEngine {
     const t0 = when > now + SCHEDULE_LEAD ? when : now + SCHEDULE_LEAD;
     const slot = this.allocSlot(now, r.priority ?? 1);
     if (!slot) return -1;
-    const v = variation(r, this.rng, this.tmpVar);
+    const spec = this.samples?.spec(name);
+    const takes = spec ? this.samples!.get(name) : null;
+    const v = variation(takes ? spec! : r, this.rng, this.tmpVar);
     try {
+      if (takes) return this.buildSampleVoice(ctx, graph, slot, r, name, spec!, takes, t0, gain * v.gain, pitch * v.pitch, positional, x, y, z, beats);
       return this.buildVoice(ctx, graph, bank, slot, r, t0, gain * v.gain, pitch * v.pitch, positional, x, y, z);
     } catch (err) {
       // a context that was closed / broke under us must never take the game loop down
@@ -548,12 +584,52 @@ export class AudioEngine {
     return this.slots.indexOf(slot);
   }
 
+  private buildSampleVoice(
+    ctx: BaseAudioContext, graph: MasterGraph, slot: VoiceSlot, r: Recipe, name: string, spec: SampleSpec, takes: readonly AudioBuffer[],
+    t0: number, gain: number, pitch: number, positional: boolean, x: number, y: number, z: number, beats: readonly number[] | null,
+  ): number {
+    const out = ctx.createGain();
+    out.gain.value = spec.gain * gain;
+    slot.out = out;
+    if (positional) {
+      const p = ctx.createPanner();
+      p.panningModel = 'equalpower'; p.distanceModel = 'linear';
+      p.refDistance = r.refDistance ?? 4; p.maxDistance = r.maxDistance ?? 60; p.rolloffFactor = 1;
+      setPannerPos(p, x, y, z);
+      out.connect(p); p.connect(graph.buses[r.bus]);
+      slot.panner = p;
+    } else {
+      out.connect(graph.buses[r.bus]);
+    }
+    // no reverb send: a recording carries its own space
+    slot.sources.length = 0;
+    let end = t0;
+    const n = beats ? beats.length : 1;
+    for (let i = 0; i < n; i++) {
+      const at = t0 + (beats ? clamp(fin(beats[i], 0), 0, MAX_DELAY) : 0);
+      const buf = takes[this.samples!.pick(name, takes.length, this.rng())];
+      // repeated beats (a clap rhythm) each get their own small pitch nudge on top of the voice's
+      const rate = clamp(beats ? pitch * semis((this.rng() * 2 - 1) * (spec.vary?.pitch ?? 0) * 0.5) : pitch, MIN_PITCH, MAX_PITCH);
+      const s = ctx.createBufferSource();
+      s.buffer = buf;
+      s.playbackRate.value = rate;
+      s.connect(out);
+      s.start(at);
+      slot.sources.push(s);
+      end = Math.max(end, at + buf.duration / rate);
+    }
+    slot.end = end + 0.05;
+    slot.prio = r.priority ?? 1;
+    slot.start = t0;
+    return this.slots.indexOf(slot);
+  }
+
   private makeLoop(name: LoopName, opts: LoopOpts | undefined, positional: boolean, x: number, y: number, z: number): LoopHandle | null {
     const r: Recipe | undefined = RECIPES[name];
     if (!this.ctx || !r || !r.loop || this.disposed) return null;
     const room = this.builtLoops < this.budget.loops || opts?.reserved === true;
     if (positional ? this.loops.length >= MAX_EMITTERS : !room) return null;
-    const loop = new Loop(this, name, r);
+    const loop = new Loop(this, name, r, Math.max(r.grains?.length ?? 0, this.samples?.spec(name)?.grains?.length ?? 0));
     loop.positional = positional; loop.x = fin(x, NaN); loop.y = fin(y, NaN); loop.z = fin(z, NaN); // NaN = never in range
     loop.reserved = opts?.reserved === true;
     loop.target = clamp(fin(opts?.gain, 1), 0, MAX_GAIN);
@@ -584,8 +660,13 @@ export class AudioEngine {
 
   private buildLoopNodes(ctx: BaseAudioContext, graph: MasterGraph, bank: NoiseBank, l: Loop, fade: number): void {
     const now = ctx.currentTime;
+    const spec = this.samples?.spec(l.name);
+    const takes = spec?.period ? this.samples!.get(l.name) : null; // the first build starts the download
+    l.sampled = takes !== null;
+    l.scale = takes ? spec!.gain : (l.recipe.gain ?? 1);
+    l.grains = takes ? spec!.grains : l.recipe.grains;
     const out = ctx.createGain();
-    const level = l.target * (l.recipe.gain ?? 1);
+    const level = l.target * l.scale;
     if (fade > 0) { out.gain.value = 0; out.gain.setTargetAtTime(level, now, fade); } else out.gain.value = level;
     l.out = out;
     if (l.positional) {
@@ -596,8 +677,20 @@ export class AudioEngine {
       out.connect(p); p.connect(graph.buses[l.recipe.bus]);
       l.panner = p;
     } else out.connect(graph.buses[l.recipe.bus]);
-    buildLayers(ctx, bank, l.recipe, out, now, 1, l.sources, l.controls, this.rng);
-    const grains = l.recipe.grains;
+    if (takes) {
+      const period = spec!.period!;
+      const s = ctx.createBufferSource();
+      s.buffer = takes[0];
+      s.loop = true;
+      s.loopStart = LOOP_MARGIN;
+      s.loopEnd = LOOP_MARGIN + period;
+      s.connect(out);
+      s.start(now, LOOP_MARGIN + this.rng() * period); // every bed starts somewhere else in its take
+      l.sources.push(s);
+    } else {
+      buildLayers(ctx, bank, l.recipe, out, now, 1, l.sources, l.controls, this.rng);
+    }
+    const grains = l.grains;
     if (grains) for (let i = 0; i < grains.length; i++) l.next[i] = now + this.rng() / Math.max(0.01, grains[i].rate * this.budget.grainScale);
   }
 
@@ -626,12 +719,24 @@ export class AudioEngine {
         if (l.built && !this.inRange(l, 1.15)) this.teardownLoop(l);
         else if (!l.built && this.builtLoops < this.budget.loops && this.inRange(l, 1)) this.buildLoop(l, 0.3);
       }
-      if (l.built && l.next.length > 0) this.scheduleGrains(l, now, horizon);
+      if (l.built && !l.sampled && this.samples?.ready(l.name) && this.samples.spec(l.name)?.period !== undefined) this.upgradeLoop(l, now);
+      if (l.built && l.grains && l.grains.length > 0) this.scheduleGrains(l, now, horizon);
     }
   }
 
+  /** The recorded take of a playing synthesised bed just finished decoding: cross-fade from the recipe to it. */
+  private upgradeLoop(l: Loop, now: number): void {
+    const out = l.out;
+    if (out) { out.gain.cancelScheduledValues(now); out.gain.setTargetAtTime(0, now, 0.3); }
+    this.stopSources(l.sources, now + 1.5);
+    this.retire(out, l.panner, null, now + 1.6);
+    l.out = null; l.panner = null; l.controls.length = 0;
+    l.built = false; this.builtLoops--;
+    this.buildLoop(l, 0.5);
+  }
+
   private scheduleGrains(l: Loop, now: number, horizon: number): void {
-    const grains = l.recipe.grains!;
+    const grains = l.grains!;
     for (let i = 0; i < grains.length; i++) {
       const g = grains[i];
       const mean = 1 / Math.max(0.01, g.rate * this.budget.grainScale);
@@ -643,7 +748,7 @@ export class AudioEngine {
         const audible = l.target > 0.003 && (!g.burst || (t % (g.burst[0] + g.burst[1])) < g.burst[0]);
         if (audible) {
           const r: Recipe | undefined = RECIPES[g.sound as OneShotName];
-          if (r) this.trigger(r, t, (g.gain ?? 1) * l.target * (l.recipe.gain ?? 1), 1, l.positional, l.x, l.y, l.z);
+          if (r) this.trigger(r, g.sound, t, (g.gain ?? 1) * l.target * (l.sampled ? 1 : (l.recipe.gain ?? 1)), 1, l.positional, l.x, l.y, l.z, null);
         }
         t += mean * (1 - jitter) + jitter * -Math.log(1 - this.rng()) * mean;
       }

@@ -9,9 +9,12 @@ import { COVERED_GLSL, coveredUniforms } from './covered.ts';
 import { DETAIL_GLSL, detailUniforms, groundDetail, type GroundDetail } from './groundDetail.ts';
 import { appendRibbon } from './ribbon.ts';
 import { groundIrradiance, groundTint, LIGHTING, SKY } from './sky.ts';
-import type { Terrain } from './terrain.ts';
+import type { GroundImage, Terrain } from './terrain.ts';
 import { groundTexture } from './textures.ts';
 import { requireJson } from '../data/json.ts';
+import type { ZoneId } from '../../../shared/types.ts';
+import { TiledTexture, floorMaterialSpots, validRaster, type TiledOptions, type TileRaster } from './groundTiles.ts';
+import { queuedDownload } from './downloads.ts';
 
 const AREA_COLORS: Record<Area['kind'], string> = {
   grass: '#7fae5b', forest: '#5d8f4a', water: '#5b9bd1', pitch: '#5fb357', parking: '#8f9296',
@@ -257,6 +260,23 @@ function cappedImageTexture(url: string, max: number, nearest = false): THREE.Te
   return tex;
 }
 
+/**
+ * A ground raster from its map tiles (ground_tiles.py, world/groundTiles.ts: the ground round the player first), or
+ * null when the zone has no usable tiles for it (then the single file is loaded).
+ */
+function tiledRaster(g: GroundImage, pick: (t: NonNullable<GroundImage['tiles']>['rasters']) => TileRaster | undefined, opts: TiledOptions): THREE.Texture | null {
+  const t = g.tiles, r = t ? pick(t.rasters) : undefined;
+  if (!t || !validRaster(r, t.grid)) return null;
+  const dir = g.file.slice(0, g.file.lastIndexOf('/') + 1);
+  return TiledTexture.create(r, t.grid, g, terrainZone(g.file) as ZoneId, dir, opts).texture;
+}
+
+/** The ground image's rectangle with an empty texture: for a terrain whose surface classes are drawn instead of the image. */
+function groundImageRect(terrain: Terrain): ReturnType<typeof areaTexture> | null {
+  const g = terrain.ground;
+  return g ? { tex: new THREE.Texture() as unknown as THREE.CanvasTexture, x0: g.x0, z0: g.z0, w: g.w, h: g.h } : null;
+}
+
 /** Surface-class textures (crisp edges + per-class colour fields), loaded once per terrain. */
 export interface GroundClasses { sdf: THREE.Texture; colours: THREE.Texture; clip: number; rect: THREE.Vector4 }
 const classCache = new WeakMap<Terrain, GroundClasses | null>();
@@ -267,7 +287,10 @@ export function groundClasses(terrain: Terrain): GroundClasses | null {
   if (g && c) {
     const dir = g.file.slice(0, g.file.lastIndexOf('/') + 1);
     const loader = new THREE.TextureLoader();
-    const sdf = loader.load(dir + c.sdf), colours = cappedImageTexture(dir + c.colours, auxImageCap);
+    // the distance field is 5 MB for the whole campus: from its tiles when there are any (full size on every preset,
+    // like the single file: its alpha marks stairs, see auxImageCap)
+    const sdf = tiledRaster(g, (r) => r.sdf, { colorSpace: THREE.NoColorSpace, filter: 'linear', anisotropy: 8 }) ?? loader.load(dir + c.sdf);
+    const colours = cappedImageTexture(dir + c.colours, auxImageCap);
     for (const t of [sdf, colours]) { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; }
     sdf.colorSpace = THREE.NoColorSpace; colours.colorSpace = THREE.SRGBColorSpace;
     out = { sdf, colours, clip: c.sdfClip, rect: new THREE.Vector4(g.x0, g.z0, 1 / g.w, 1 / g.h) };
@@ -302,7 +325,8 @@ export function classUniforms(c: GroundClasses): Record<string, THREE.IUniform> 
  * (world/<zone>.floors.webp: R = material index into `legend`, G = pattern angle, 0.5 m cells).
  * The albedo (x baked joint AO) of each floor material is packed into one texture array at load.
  */
-export interface Floors { index: THREE.Texture; array: THREE.DataArrayTexture; tiles: number[]; means: THREE.Vector3[]; ready: { value: number } }
+/** `ready.value[k]`: material k's layer is in (the shader draws the plain paving colour until then). */
+export interface Floors { index: THREE.Texture; array: THREE.DataArrayTexture; tiles: number[]; means: THREE.Vector3[]; ready: { value: number[] } }
 const FLOOR_PX = 512;
 const floorCache = new WeakMap<Terrain, Floors | null>();
 export function groundFloors(terrain: Terrain): Floors | null {
@@ -316,10 +340,14 @@ export function groundFloors(terrain: Terrain): Floors | null {
   array.colorSpace = THREE.SRGBColorSpace;
   array.generateMipmaps = true; array.minFilter = THREE.LinearMipmapLinearFilter; array.magFilter = THREE.LinearFilter;
   array.anisotropy = 8;
-  const index = cappedImageTexture(`${dir}${terrainZone(g.file)}.floors.webp`, auxImageCap, true);
+  // (from its tiles when there are any, drawn down to auxImageCap like the single file; until a tile arrives its ground
+  // reads 0: plain concrete / asphalt)
+  const index = tiledRaster(g, (r) => r.floors, { colorSpace: THREE.NoColorSpace, filter: 'nearest', maxSize: auxImageCap })
+    ?? cappedImageTexture(`${dir}${terrainZone(g.file)}.floors.webp`, auxImageCap, true);
   index.flipY = false; index.colorSpace = THREE.NoColorSpace;
   index.magFilter = index.minFilter = THREE.NearestFilter; index.generateMipmaps = false;
-  const out: Floors = { index, array, tiles: new Array(n).fill(2), means: Array.from({ length: n }, () => new THREE.Vector3(0.4, 0.4, 0.4)), ready: { value: 0 } };
+  const out: Floors = { index, array, tiles: new Array(n).fill(2), means: Array.from({ length: n }, () => new THREE.Vector3(0.4, 0.4, 0.4)), ready: { value: new Array(n).fill(0) } };
+  const zone = terrainZone(g.file) as ZoneId, ft = g.tiles?.rasters.floors;
   void (async () => {
     try {
       const fj = await (await fetch(`${dir}${terrainZone(g.file)}.floors.json`, { cache: 'no-cache' })).json();
@@ -328,22 +356,27 @@ export function groundFloors(terrain: Terrain): Floors | null {
       const cv = document.createElement('canvas'); cv.width = cv.height = FLOOR_PX;
       const ctx = cv.getContext('2d', { willReadFrequently: true })!;
       const data = array.image.data as Uint8Array;
+      // each material is fetched where it is first needed (the tiles that use it, nearest to the player first) and
+      // shown as soon as it is in; one laid nowhere is never fetched. Without tiles: all of them, as before.
+      const where = floorMaterialSpots(legend.length, ft && g.tiles && validRaster(ft, g.tiles.grid) ? { raster: ft, grid: g.tiles.grid, rect: g, zone } : null);
       await Promise.all(legend.map(async (id, k) => {
-        const mat = man.materials[id];
-        if (!k || !mat) return;
+        const mat = man.materials[id], spot = where[k];
+        if (!k || !mat || !spot) return;
         out.tiles[k] = mat.tile; out.means[k].set(...(mat.meanAlbedoLinear as [number, number, number]));
-        const load = async (f: string) => createImageBitmap(await (await fetch(`textures/floors/${f}`)).blob());
+        const load = (f: string) => queuedDownload(`textures/floors/${f}`, spot, (r) => r.blob()).then((b) => createImageBitmap(b));
         const [alb, ao] = await Promise.all([load(mat.maps.albedo), mat.maps.ao ? load(mat.maps.ao) : Promise.resolve(null)]);
-        // draw sequentially (one shared canvas): albedo, multiplied by the joint AO
+        // draw sequentially (one shared canvas): albedo, multiplied by the joint AO; then upload that layer alone
         await (layerLock = layerLock.then(() => {
           ctx.globalCompositeOperation = 'source-over';
           ctx.drawImage(alb, 0, 0, FLOOR_PX, FLOOR_PX);
           if (ao) { ctx.globalCompositeOperation = 'multiply'; ctx.drawImage(ao, 0, 0, FLOOR_PX, FLOOR_PX); }
           data.set(ctx.getImageData(0, 0, FLOOR_PX, FLOOR_PX).data, k * FLOOR_PX * FLOOR_PX * 4);
+          alb.close(); ao?.close();
+          array.addLayerUpdate(k);
+          array.needsUpdate = true;
+          out.ready.value[k] = 1;
         }));
       }));
-      array.needsUpdate = true;
-      out.ready.value = 1;
     } catch (err) { console.warn('[floors] paving materials failed to load; plain paving colours', err); }
   })();
   floorCache.set(terrain, out);
@@ -355,7 +388,7 @@ function terrainZone(file: string): string { const b = file.slice(file.lastIndex
 /** GLSL: the paving material colour at world (x, z) for hard class `cls` (0 asphalt, 1 paving). */
 const FLOOR_GLSL = /* glsl */ `
   uniform sampler2D uFloorIdx; uniform highp sampler2DArray uFloorTex; uniform float uFloorTile[16]; uniform vec3 uFloorMean[16];
-  uniform float uFloorOn;
+  uniform float uFloorOn[16];
   vec3 floorCol( vec2 uv, vec2 xz, float cls, vec3 field ) {
     vec4 fi = texture2D( uFloorIdx, uv );
     float idx = floor( fi.r * 255.0 + 0.5 );
@@ -372,7 +405,7 @@ const FLOOR_GLSL = /* glsl */ `
     // the material's own colour (albedo -> the ground's display colours) blended with the aerial's local tone
     vec3 own = alb / 0.45;
     vec3 toned = field * alb / max( uFloorMean[ i ], vec3( 0.02 ) );
-    return mix( field, mix( own, toned, 0.5 ), uFloorOn );
+    return mix( field, mix( own, toned, 0.5 ), uFloorOn[ i ] );
   }
 `;
 export function floorUniforms(f: Floors): Record<string, THREE.IUniform> {
@@ -594,9 +627,11 @@ function drapedRibbons(terrain: Terrain, lines: Polyline[], palette: Record<stri
 function buildTerrainGround(zone: Zone, terrain: Terrain, opts: GroundOptions): THREE.Group {
   const group = new THREE.Group();
   group.name = 'ground';
-  const photo = groundImageTexture(terrain, opts);
-  // origin/main's crisp surface classes + paving materials ride on the ground image (all quality presets)
-  const classes = photo ? groundClasses(terrain) : null;
+  // origin/main's crisp surface classes + paving materials ride on the ground image (all quality presets). With
+  // classes the shader draws their colours and never samples the image itself: it keeps only its rectangle (the
+  // shader's areaRect) and is not downloaded (3 MB, and ~75 MB of texture memory, for nothing).
+  const classes = terrain.ground ? groundClasses(terrain) : null;
+  const photo = classes ? groundImageRect(terrain) : groundImageTexture(terrain, opts);
   const mat = terrainMaterial(photo ?? areaTexture(zone, terrain), !!photo, classes, photo ? groundFloors(terrain) : null, zone.id, classes && opts.flatGrass ? groundDetail(terrain) : null);
   // distance LOD only under the ground image: the draped road / path layers below need the exact triangles everywhere
   const lod = photo ? opts.terrainLod ?? null : null, chunks: LodChunk[] = [];

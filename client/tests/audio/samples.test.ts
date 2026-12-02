@@ -1,0 +1,163 @@
+import { existsSync, statSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { AudioEngine, SCHEDULE_LEAD } from '../../src/audio/engine.ts';
+import { LOOP_NAMES, ONE_SHOT_NAMES, RECIPES, type SoundName } from '../../src/audio/recipes.ts';
+import { LOOP_MARGIN, SAMPLES, SampleBank } from '../../src/audio/samples.ts';
+import { FakeBuffer, FakeContext, asCtx } from './fakeAudio.ts';
+
+const PUBLIC_SFX = fileURLToPath(new URL('../../public/audio/sfx/', import.meta.url));
+const specs = Object.entries(SAMPLES) as Array<[SoundName, NonNullable<(typeof SAMPLES)[SoundName]>]>;
+
+describe('sample table (data contract)', () => {
+  it('every take belongs to a real sound of the right kind, and its files ship with the game', () => {
+    expect(specs.length).toBeGreaterThan(0);
+    for (const [name, spec] of specs) {
+      expect(RECIPES[name], name).toBeDefined();
+      expect(spec.files.length, name).toBeGreaterThan(0);
+      expect(spec.gain > 0 && spec.gain <= 1.5, `${name} gain`).toBe(true);
+      if (RECIPES[name].loop) {
+        expect(LOOP_NAMES as string[]).toContain(name);
+        expect(spec.files, `${name}: a bed is one seamless file`).toHaveLength(1);
+        // whole samples at 44.1 and 48 kHz, so the loop points never fall between samples
+        expect(spec.period! > 5, `${name} period`).toBe(true);
+        expect(Math.abs(spec.period! * 300 - Math.round(spec.period! * 300)), `${name} period in 1/300 s`).toBeLessThan(1e-6);
+      } else {
+        expect(ONE_SHOT_NAMES as string[]).toContain(name);
+        expect(spec.period, `${name}: one-shots have no loop period`).toBeUndefined();
+        expect(spec.grains, name).toBeUndefined();
+      }
+      for (const g of spec.grains ?? []) {
+        expect(ONE_SHOT_NAMES as string[], `${name} grain ${g.sound}`).toContain(g.sound);
+        expect(RECIPES[g.sound as SoundName].priority, `${g.sound} must never steal`).toBe(0);
+        expect(g.rate).toBeGreaterThan(0);
+      }
+      for (const f of spec.files) {
+        expect(existsSync(PUBLIC_SFX + f), `public/audio/sfx/${f}`).toBe(true);
+        expect(statSync(PUBLIC_SFX + f).size, f).toBeLessThan(700_000);
+      }
+    }
+  });
+
+  it('a decoded take is chosen at random but never twice running', () => {
+    const bank = new SampleBank(asCtx(new FakeContext()), '/', () => Promise.reject(new Error('unused')));
+    let last = -1;
+    for (let i = 0; i < 200; i++) {
+      const k = bank.pick('world.handclap', 4, (i * 0.37) % 1);
+      expect(k).toBeGreaterThanOrEqual(0); expect(k).toBeLessThan(4);
+      expect(k).not.toBe(last);
+      last = k;
+    }
+    expect(bank.pick('x', 1, 0.9)).toBe(0);
+  });
+});
+
+/** A context that can decode: every file becomes a 2.5 s stereo buffer (the noise bank is 3 s). */
+class DecodingContext extends FakeContext {
+  decoded = 0;
+  decodeAudioData(_bytes: ArrayBuffer): Promise<FakeBuffer> {
+    this.decoded++;
+    return Promise.resolve(new FakeBuffer(2, this.sampleRate * 2.5, this.sampleRate));
+  }
+}
+const flush = async (): Promise<void> => { for (let i = 0; i < 5; i++) await new Promise((r) => setTimeout(r, 0)); };
+
+function setup(ok = true) {
+  const ctx = new DecodingContext();
+  const fetched: string[] = [];
+  vi.stubGlobal('fetch', async (url: string) => {
+    fetched.push(url);
+    return { ok, status: ok ? 200 : 404, arrayBuffer: async () => new ArrayBuffer(8) };
+  });
+  const engine = new AudioEngine({ preset: 'laptop', storage: null, seed: 5, contextFactory: () => asCtx(ctx), samples: '/sfx/' });
+  engine.unlock();
+  return { ctx, engine, fetched };
+}
+const buffers = (ctx: FakeContext, from: number) => ctx.nodes.slice(from).filter((n) => n.kind === 'buffer' && n.buffer && n.buffer.length === ctx.sampleRate * 2.5);
+
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+
+describe('engine with recorded takes', () => {
+  it('fetches the one-shot takes on unlock, the beds only when first heard, and never without decodeAudioData', async () => {
+    const { fetched, engine } = setup();
+    expect(fetched).toContain('/sfx/world.handclap-1.mp3');
+    expect(fetched).toContain('/sfx/world.powellBells-4.mp3');
+    expect(fetched.some((u) => u.includes('amb.birds'))).toBe(false);
+    engine.startLoop('amb.birds', { fade: 0 });
+    expect(fetched).toContain('/sfx/amb.birds.mp3');
+    // a plain fake (node tests, offline verification) never touches the network
+    const plain = new FakeContext();
+    const calls: string[] = [];
+    vi.stubGlobal('fetch', async (u: string) => { calls.push(u); return { ok: true, arrayBuffer: async () => new ArrayBuffer(8) }; });
+    const e2 = new AudioEngine({ storage: null, contextFactory: () => asCtx(plain), samples: '/sfx/' });
+    e2.unlock();
+    expect(calls).toHaveLength(0);
+    expect(e2.sampleState().enabled).toBe(false);
+  });
+
+  it('plays the recipe until the take is decoded, then one buffer source per trigger', async () => {
+    const { ctx, engine } = setup();
+    let from = ctx.nodes.length;
+    expect(engine.play('sport.kick')).toBeGreaterThanOrEqual(0);
+    expect(buffers(ctx, from)).toHaveLength(0); // synthesised: no decoded take yet
+    await flush();
+    expect(engine.sampleState().ready).toContain('sport.kick');
+    from = ctx.nodes.length;
+    expect(engine.play('sport.kick', { pitch: 1.2 })).toBeGreaterThanOrEqual(0);
+    const src = buffers(ctx, from);
+    expect(src).toHaveLength(1);
+    expect(src[0].started).toBeCloseTo(ctx.currentTime + SCHEDULE_LEAD);
+    expect(src[0].playbackRate.value).toBeGreaterThan(1.1);
+    expect(src[0].playbackRate.value).toBeLessThan(1.3);
+    expect(ctx.nodes.slice(from).filter((n) => n.kind === 'osc')).toHaveLength(0);
+  });
+
+  it('a clap rhythm schedules one take per beat in one cancellable voice', async () => {
+    const { ctx, engine } = setup();
+    await flush();
+    const from = ctx.nodes.length;
+    const stop = engine.playBeatsAt('world.handclap', 0, 1.3, 0, [0.25, 0.53, 0.81])!;
+    const src = buffers(ctx, from);
+    expect(src).toHaveLength(3);
+    expect(src[1].started! - src[0].started!).toBeCloseTo(0.28);
+    expect(src[2].started! - src[0].started!).toBeCloseTo(0.56);
+    expect(engine.activeVoices).toBe(1);
+    stop();
+    expect(src.every((s) => s.stopped === ctx.currentTime)).toBe(true);
+  });
+
+  it('a playing synthesised bed cross-fades to its seamless take once decoded', async () => {
+    const { ctx, engine } = setup();
+    const h = engine.startLoop('amb.birds', { fade: 0 })!;
+    expect(engine.sampleState().loopsSampled).toHaveLength(0);
+    await flush();
+    const from = ctx.nodes.length;
+    engine.update(0.016);
+    const src = buffers(ctx, from);
+    expect(src).toHaveLength(1);
+    expect(src[0].loop).toBe(true);
+    expect(src[0].loopStart).toBe(LOOP_MARGIN);
+    expect(src[0].loopEnd).toBeCloseTo(LOOP_MARGIN + SAMPLES['amb.birds']!.period!);
+    expect(engine.sampleState().loopsSampled).toEqual(['amb.birds']);
+    expect(engine.activeLoops).toBe(1); // the old synth nodes are retired, not counted twice
+    h.setGain(0.5, 0.1);
+    expect(engine.activeLoops).toBe(1);
+    h.stop(0);
+    ctx.currentTime += 1; engine.update(1);
+    expect(engine.activeLoops).toBe(0);
+  });
+
+  it('a missing file keeps the recipe and never throws', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const { ctx, engine } = setup(false);
+    await flush();
+    const from = ctx.nodes.length;
+    expect(engine.play('sport.kick')).toBeGreaterThanOrEqual(0);
+    expect(buffers(ctx, from)).toHaveLength(0);
+    expect(engine.sampleState().ready).toHaveLength(0);
+    expect(engine.startLoop('amb.birds', { fade: 0 })).not.toBeNull();
+    await flush();
+    engine.update(0.016);
+    expect(engine.sampleState().loopsSampled).toHaveLength(0);
+  });
+});

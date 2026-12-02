@@ -12,6 +12,8 @@ import { exitSpot } from '../../interior/doorKeys.ts';
 import { canClimb } from '../../player/controller.ts';
 import { PLAYER_RADIUS } from '../../player/playerConst.ts';
 import { doorApproach } from '../../world/doorSill.ts';
+import { downloadStats } from '../../world/downloads.ts';
+import { groundTileProgress } from '../../world/groundTiles.ts';
 import { raycastSampler, type SamplerHit } from '../../world/zoneTerrain.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 
@@ -100,6 +102,8 @@ export function register(ctx: AppContext): void {
 
   // ---- window.__game test helpers
   Object.assign(ctx.testApi, {
+    /** Ground tiles written so far per tiled raster, with when each went in (world/groundTiles.ts), and the download queue's counts. */
+    groundTiles: () => ({ rasters: groundTileProgress(), downloads: { ...downloadStats } }),
     /** Walkable height at (x, z) in the current (or given) zone, as the player controller sees it. */
     groundAt: (x: number, z: number, zone?: ZoneId) => ctx.world(zone).groundAt(x, z, 'top'),
     /** Bare terrain height at (x, z). */

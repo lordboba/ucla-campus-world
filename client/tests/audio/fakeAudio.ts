@@ -50,6 +50,8 @@ export class FakeNode {
   type = '';
   buffer: FakeBuffer | null = null;
   loop = false;
+  loopStart = 0; loopEnd = 0;
+  playbackRate = new FakeParam(1);
   curve: Float32Array | null = null;
   panningModel = ''; distanceModel = ''; refDistance = 1; maxDistance = 10000; rolloffFactor = 1;
   constructor(readonly ctx: FakeContext, readonly kind: string) {}
@@ -86,6 +88,7 @@ export class FakeBuffer {
     this.data = Array.from({ length: numberOfChannels }, () => new Float32Array(length));
   }
   getChannelData(c: number): Float32Array { return this.data[c]; }
+  get duration(): number { return this.length / this.sampleRate; }
 }
 
 export class FakeListener {
