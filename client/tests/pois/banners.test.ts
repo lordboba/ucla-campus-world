@@ -20,17 +20,17 @@ const groundAt = (x: number, z: number): number => hf.heightAt(x, z);
 const paths = [...zone.paths, ...zone.roads];
 
 describe('lamppost banners', () => {
-  it('hang on the campus lamps with both spirit and Big Ten pairs, but not on roof-deck lamps', () => {
+  it('hang on the campus lamps with spirit, Big Ten title game and national title pairs, but not on roof-deck lamps', () => {
     const plan = buildPoiPlan(file.pois, { zone: 'ucla', quality: 'desktop', exclude: DEFAULT_EXCLUDE, groundAt, paths });
     const lamps = [...plan.chunks.values()].flatMap((c) => c.props.get('lamp') ?? []);
     const list = planBanners(lamps, PROP_STRIDE, groundAt);
     expect(list.length).toBeGreaterThan(200);
     expect(list.length).toBeGreaterThan((lamps.length / PROP_STRIDE) * 0.8);
     const themes = new Set(list.map((b) => BANNER_PAIRS[b.pair].theme));
-    expect(themes).toEqual(new Set(['spirit', 'big-ten']));
-    const bigTen = list.filter((b) => BANNER_PAIRS[b.pair].theme === 'big-ten').length / list.length;
-    expect(bigTen).toBeGreaterThan(0.25);
-    expect(bigTen).toBeLessThan(0.65);
+    expect(themes).toEqual(new Set(['spirit', 'big-ten-game', 'hoops-title']));
+    const news = list.filter((b) => BANNER_PAIRS[b.pair].theme !== 'spirit').length / list.length;
+    expect(news).toBeGreaterThan(0.25);
+    expect(news).toBeLessThan(0.65);
     // stable: same lamps, same banners
     expect(planBanners(lamps, PROP_STRIDE, groundAt)).toEqual(list);
     // a lamp 6 m above the terrain (parking deck) gets none
