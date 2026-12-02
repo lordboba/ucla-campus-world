@@ -49,16 +49,20 @@ export const FACTS_CSS = `
   /* phones: below the HUD rows / guide bar; a card starts as a two-line banner and opens when tapped
      (or at once when the player pressed Use on a plaque), so it never hides the avatar unasked */
   .fx-card-layer { left: 12px; right: 12px; top: max(calc(var(--gp-top, 192px) + var(--gp-h, 0px) + 40px), calc(var(--qs-tracker-bottom, 0px) + 8px)); width: auto; }
-  .fx-card { padding: 9px 12px 11px; }
-  .fx-card-title { font-size: 16px; }
+  .fx-card { padding: 8px 10px 10px; border-radius: 12px; }
+  .fx-card-title { font-size: 14px; margin: 1px 0 4px; }
+  .fx-card-text { font-size: 12.5px; line-height: 1.4; }
+  .fx-card-place { font-size: 11px; }
+  .fx-card-foot { font-size: 11px; margin-top: 6px; }
+  .fx-chip, .fx-legend { font-size: 10px; padding: 1px 7px; }
   /* collapsed: one row (title, Read) under the HUD, about 50 px tall instead of a third of the screen */
-  .fx-card:not(.fx-open) { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 6px 42px 8px 10px; }
+  .fx-card:not(.fx-open) { cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 4px 38px 6px 10px; }
   .fx-card:not(.fx-open) .fx-card-head { display: none; } /* the title needs the width; the category shows when opened */
   .fx-card:not(.fx-open) .fx-card-place, .fx-card:not(.fx-open) .fx-card-text, .fx-card:not(.fx-open) .fx-card-foot { display: none; }
-  .fx-card:not(.fx-open) .fx-card-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fx-card:not(.fx-open) .fx-card-tap { display: inline-flex; align-items: center; flex: none; padding: 0 14px; min-height: 40px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 700; opacity: 1; cursor: pointer; }
-  .fx-card:not(.fx-open) .fx-card-x { top: 50%; margin-top: -16px; }
-  .fx-card-place { margin-top: 5px; }
+  .fx-card:not(.fx-open) .fx-card-title { flex: 1 1 auto; min-width: 0; margin: 0; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fx-card:not(.fx-open) .fx-card-tap { display: inline-flex; align-items: center; flex: none; padding: 0 12px; min-height: 34px; font-size: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.25); font-weight: 700; opacity: 1; cursor: pointer; }
+  .fx-card:not(.fx-open) .fx-card-x { top: 50%; margin-top: -14px; }
+  .fx-card-place { margin-top: 4px; }
   .fx-hud-btn b { display: none; }
 }
 /* A card the player asked for (E on a plaque) shows even while a toast is up, and on a phone-width screen the two
