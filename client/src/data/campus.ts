@@ -117,7 +117,9 @@ export class Campus {
     const out: DirectoryEntry[] = [];
     for (const b of this.zone.buildings) {
       if (!isEnterable(b)) {
-        if (b.name && isExteriorOnly(b)) out.push({ kind: 'building', badge: 'Exterior', id: b.id, title: b.name, sub: 'exterior only', hay: `${b.name} ${b.kind} ${b.id} exterior only`.toLowerCase(), buildingId: b.id });
+        // (a walk-in venue — Drake Stadium — has no interior either, but the waypoint to its gate is the way in)
+        const sub = importanceOf(b).walkIn ? 'open-air venue · walk in through the gate' : 'exterior only';
+        if (b.name && isExteriorOnly(b)) out.push({ kind: 'building', badge: 'Exterior', id: b.id, title: b.name, sub, hay: `${b.name} ${b.kind} ${b.id} ${sub}`.toLowerCase(), buildingId: b.id });
         continue;
       }
       const rooms = this.roomsOf(b.id).length, codes = this.codesByBuilding.get(b.id) ?? [];

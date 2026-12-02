@@ -149,7 +149,7 @@ export interface TrackerItem {
 }
 export interface TrackerModel { items: TrackerItem[]; minimized: boolean }
 
-function describe(inst: QuestInstance, slot: QuestSlot, now: number, s: QuestManagerState): TrackerItem {
+function describe(inst: QuestInstance, slot: QuestSlot, now: number, s: QuestManagerState, sim?: number): TrackerItem {
   const obj = currentObjective(inst);
   const total = inst.objectives.length;
   const p = inst.progress;
@@ -195,7 +195,10 @@ function describe(inst: QuestInstance, slot: QuestSlot, now: number, s: QuestMan
     if (left <= 0) { timerTone = 'late'; timerText = inst.deadline !== undefined ? '0:00' : 'late'; timerLabel = ''; }
     else if (left < 30_000) timerTone = 'warn';
   } else if (obj?.kind === 'time-trial' && p.trialStartedAt > 0) {
-    timerText = fmtPrecise(now - p.trialStartedAt); timerLabel = 'run';
+    // the stopwatch runs on the clock the result is measured on (shared/quests/reducer.ts): simulation time when the
+    // run started on it and the caller has it, so the live time and the finishing time agree; wall clock otherwise
+    const onSim = sim !== undefined && Number.isFinite(sim) && p.trialSimStart !== undefined && sim >= p.trialSimStart;
+    timerText = fmtPrecise(onSim ? sim - p.trialSimStart! : now - p.trialStartedAt); timerLabel = 'run';
   }
   if (slot === 'solo') actions.push('abandon');
   else if (slot === 'activity') actions.push('lobby', 'leave-lobby');
@@ -211,11 +214,11 @@ function describe(inst: QuestInstance, slot: QuestSlot, now: number, s: QuestMan
 }
 
 /** null = the tracker is not on screen at all (free roam). */
-export function trackerModel(s: QuestManagerState, now: number): TrackerModel | null {
+export function trackerModel(s: QuestManagerState, now: number, /** simulation clock, ms (QuestManager.simNow()): what a time trial's stopwatch shows */ sim?: number): TrackerModel | null {
   const items: TrackerItem[] = [];
-  if (s.solo) items.push(describe(s.solo, 'solo', now, s));
-  if (s.activity) items.push(describe(s.activity, 'activity', now, s));
-  if (s.rush.optedIn && s.rush.instance) items.push(describe(s.rush.instance, 'rush', now, s));
+  if (s.solo) items.push(describe(s.solo, 'solo', now, s, sim));
+  if (s.activity) items.push(describe(s.activity, 'activity', now, s, sim));
+  if (s.rush.optedIn && s.rush.instance) items.push(describe(s.rush.instance, 'rush', now, s, sim));
   return items.length > 0 ? { items, minimized: s.trackerMinimized } : null;
 }
 
@@ -229,8 +232,8 @@ export interface HudModel {
   /** A results card wants to be shown. */
   result: boolean;
 }
-export function hudModel(s: QuestManagerState, now: number): HudModel {
-  const tracker = trackerModel(s, now);
+export function hudModel(s: QuestManagerState, now: number, sim?: number): HudModel {
+  const tracker = trackerModel(s, now, sim);
   return {
     button: { label: 'Quests', badge: tracker ? tracker.items.length : 0 },
     tracker,

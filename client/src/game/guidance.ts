@@ -14,6 +14,7 @@ import type { Building } from '../../../shared/types.ts';
 import type { Guide, Waypoint } from '../core/events.ts';
 import type { DirectoryEntry } from '../data/campus.ts';
 import { buildingDisplayName, isEnterable } from '../data/campus.ts';
+import { importanceOf } from '../data/importance.ts';
 import { disposeTree } from '../interior/signs.ts';
 import { applyWaypoint, type GameplayCampus, type GameplayHost, type IndoorGuideProvider } from './host.ts';
 import { buildingWaypoint, classroomWaypoint, nearerDoor, outdoorGuide, waypointReached } from './waypoints.ts';
@@ -89,7 +90,8 @@ export class Guidance {
     if (!b) return null;
     const w = buildingWaypoint(b, buildingDisplayName(b), from);
     // exterior only (the enterable rule, data/campus.ts): a plain waypoint to the building, no "enter here" / indoor guidance
-    if (!isEnterable(b)) { delete w.buildingId; w.label = `${w.label} (exterior only)`; }
+    // (a walk-in venue — Drake Stadium — is neither: the waypoint leads to its gate and that is the whole way in)
+    if (!isEnterable(b)) { delete w.buildingId; if (!importanceOf(b).walkIn) w.label = `${w.label} (exterior only)`; }
     return w;
   }
 

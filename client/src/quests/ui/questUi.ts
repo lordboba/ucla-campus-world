@@ -271,7 +271,7 @@ export class QuestUi {
   private refresh(): void {
     const s = this.manager.getState();
     const now = this.manager.now();
-    const model = trackerModel(s, now);
+    const model = trackerModel(s, now, this.manager.simNow());
     this.decorate(model, s, now);
     if (model && this.opts.guide && (this.opts.guide.hidden() === true) !== this.guideWasHidden) { this.guideWasHidden = !this.guideWasHidden; this.renderTracker(s); }
     if (model) model.items.forEach((item, i) => { const r = this.trackRefs[i]; if (r) this.fillTrack(r, item); });
@@ -658,7 +658,7 @@ export class QuestUi {
 
   // ------------------------------------------------------------ tracker chip
   private renderTracker(s: QuestManagerState): void {
-    const model = trackerModel(s, this.manager.now());
+    const model = trackerModel(s, this.manager.now(), this.manager.simNow());
     this.decorate(model, s, this.manager.now());
     if (model && !this.trackerTouched && !s.trackerMinimized) model.minimized = this.compactDefault;
     if (!model) {

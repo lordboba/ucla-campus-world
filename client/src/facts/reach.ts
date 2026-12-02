@@ -161,3 +161,25 @@ export function streetSideStamps(defs: Iterable<StampDef>, zones: ReadonlyArray<
 }
 /** Reach (m) of a street-side award point. */
 export const STREET_SIDE_RADIUS = 6;
+
+/** Something a plaque belongs to that occupies its own spot (a statue on its plinth): places published ON it read from `to`. */
+export interface PlaceAnchor { zone: ZoneId; /** centre of the thing (zone coordinates) */ at: XZ; /** where its plaque stands */ to: XZ; }
+
+/**
+ * Fact places published within `radius` of an anchor (the map's statue node is the middle of the plinth, where
+ * nobody can stand and a plaque post would be buried in the stone) get their marker at the anchor's reading spot
+ * instead. The input is not modified; when nothing moves the same file object is returned.
+ */
+export function anchorPlaces(file: FactFile, anchors: ReadonlyArray<PlaceAnchor>, radius = 1.5): RelocateResult {
+  const moved: RelocateResult['moved'] = [];
+  if (!anchors.length) return { file, moved };
+  const places = file.places.map((p) => {
+    if (!p || !Array.isArray(p.pos)) return p;
+    const a = anchors.find((x) => x.zone === p.zone && Math.hypot(x.at[0] - p.pos[0], x.at[1] - p.pos[1]) <= radius);
+    if (!a) return p;
+    const to: XZ = [Math.round(a.to[0] * 10) / 10, Math.round(a.to[1] * 10) / 10];
+    moved.push({ placeId: p.id, buildingId: '', from: p.pos, to });
+    return { ...p, pos: to };
+  });
+  return moved.length ? { file: { ...file, places }, moved } : { file, moved };
+}

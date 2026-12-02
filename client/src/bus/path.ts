@@ -13,6 +13,24 @@ export const PLAZA_KERB_OFFSET = 5.5, PLAZA_ROAD_DIST = 7.5;
 /** How far from `stop` the bus halts, given the distance to the nearest road (undefined: no road at all). */
 export function kerbOffsetFor(roadDist: number | undefined): number { return roadDist === undefined || roadDist >= PLAZA_ROAD_DIST ? PLAZA_KERB_OFFSET : KERB_OFFSET; }
 
+/**
+ * A marked standing place for the bus of one stop: the middle of the bay and the way the bus faces in it (unit vector).
+ * Stops listed here do not use the kerb offset — the bus pulls into the bay, wherever the sign stands.
+ */
+export interface BusBay { pos: XZ; dir: XZ }
+/**
+ * Rose Bowl West Gate: the sign stands inside the fence behind the Terry Donahue Pavilion, where the generic
+ * 5.5 m offset parked the shuttle across the fence line. Its bay is the 3 x 13 m strip on the service lane outside
+ * the fence, north of the pavilion's entry tower — corners (-145.2, 1.4), (-142.3, 1.0), (-143.9, -11.9),
+ * (-146.9, -11.5) — facing north along the stadium's axis, doors towards the stadium. (A second free strip lies
+ * south of the tower: (-140.0, 42.1), (-137.1, 41.7), (-138.7, 28.8), (-141.7, 29.2).)
+ */
+export const BUS_BAYS: Readonly<Record<string, BusBay>> = {
+  'return/rosebowl-west': { pos: [-144.575, -5.25], dir: [-0.1268, -0.9919] },
+};
+/** The bay is entered and left on a straight run of this length either side of its middle (m): the bus stands square in it. */
+export const BAY_STRAIGHT = 8;
+
 export interface RoadHit { road: Polyline; /** point index: the hit lies between points[index-1] and points[index] */ index: number; q: XZ; dist: number; tx: number; tz: number; }
 
 function closestT(px: number, pz: number, ax: number, az: number, bx: number, bz: number): number {
@@ -77,7 +95,8 @@ function walk(pts: readonly XZ[], start: XZ, from: number, step: 1 | -1, want: n
   return out;
 }
 
-export function buildBusPath(stop: XZ, roads: readonly Polyline[], approach = 70, depart = 70, maxRoadDist = 45): BusPath {
+export function buildBusPath(stop: XZ, roads: readonly Polyline[], approach = 70, depart = 70, maxRoadDist = 45, bay?: BusBay): BusPath {
+  if (bay) return bayPath(stop, roads, approach, depart, maxRoadDist, bay);
   const hit = nearestRoadPoint(stop, roads);
   const KERB = kerbOffsetFor(hit?.dist);
   let q: XZ, tx: number, tz: number, pts: readonly XZ[], index: number;
@@ -105,6 +124,39 @@ export function buildBusPath(stop: XZ, roads: readonly Polyline[], approach = 70
   const cum: number[] = [0];
   for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
   return { points, cum, stopS: cum[before.length], total: cum[cum.length - 1], toRoad: [nx, nz] };
+}
+
+/**
+ * Path of a bus that stands in a bay (BusBay): along the road nearest the bay (shifted so that it runs through the
+ * bay's middle), with a straight run of BAY_STRAIGHT along the bay's axis either side of the middle — so the halted
+ * bus is exactly at `bay.pos`, facing `bay.dir`. `toRoad` stays what the stop's sign and landing use: from the stop
+ * towards its nearest road.
+ */
+function bayPath(stop: XZ, roads: readonly Polyline[], approach: number, depart: number, maxRoadDist: number, bay: BusBay): BusPath {
+  const dl = Math.hypot(bay.dir[0], bay.dir[1]) || 1, dx = bay.dir[0] / dl, dz = bay.dir[1] / dl, c = bay.pos;
+  const L = Math.min(BAY_STRAIGHT, approach, depart);
+  const entry: XZ = [c[0] - dx * L, c[1] - dz * L], exit: XZ = [c[0] + dx * L, c[1] + dz * L];
+  let before: XZ[] = [], after: XZ[] = [];
+  const hit = nearestRoadPoint(c, roads);
+  if (hit && hit.dist <= maxRoadDist && approach > L && depart > L) {
+    const dir: 1 | -1 = hit.tx * dx + hit.tz * dz >= 0 ? 1 : -1, ox = c[0] - hit.q[0], oz = c[1] - hit.q[1], pts = hit.road.points;
+    const shift = (p: XZ): XZ => [p[0] + ox, p[1] + oz];
+    // the road either side of the bay, without the stretch the straight run replaces (and nothing that doubles back on it)
+    const clear = (p: XZ, sign: 1 | -1): boolean => ((p[0] - c[0]) * dx + (p[1] - c[1]) * dz) * sign > L + 1;
+    before = walk(pts, hit.q, dir === 1 ? hit.index - 1 : hit.index, dir === 1 ? -1 : 1, approach, Math.min(approach, 30), [-dx, -dz]).map(shift).filter((p) => clear(p, -1)).reverse();
+    after = walk(pts, hit.q, dir === 1 ? hit.index : hit.index - 1, dir, depart, Math.min(depart, 30), [dx, dz]).map(shift).filter((p) => clear(p, 1));
+  }
+  // no road to follow (or none left outside the straight run): straight in and out along the bay's axis
+  if (!before.length) before = [[c[0] - dx * Math.max(approach, L + 1), c[1] - dz * Math.max(approach, L + 1)]];
+  if (!after.length) after = [[c[0] + dx * Math.max(depart, L + 1), c[1] + dz * Math.max(depart, L + 1)]];
+  const points: XZ[] = [...before, entry, [c[0], c[1]], exit, ...after];
+  const cum: number[] = [0];
+  for (let i = 1; i < points.length; i++) cum.push(cum[i - 1] + Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]));
+  const road = nearestRoadPoint(stop, roads);
+  let nx = road ? road.q[0] - stop[0] : c[0] - stop[0], nz = road ? road.q[1] - stop[1] : c[1] - stop[1];
+  const nl = Math.hypot(nx, nz);
+  if (nl > 0.3) { nx /= nl; nz /= nl; } else { nx = dz; nz = -dx; }
+  return { points, cum, stopS: cum[before.length + 1], total: cum[cum.length - 1], toRoad: [nx, nz] };
 }
 
 /** Position and heading (yaw: 0 = north, three.js rotation.y) at arc length s. */

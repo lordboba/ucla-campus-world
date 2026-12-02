@@ -591,4 +591,27 @@ describe('timed runs refuse map teleports and bus rides', () => {
     expect(timedTravelRefusal('teleport', off, waiting)).toBeNull();                                               // getting to the start ring is free
     expect(timedTravelRefusal('bus', off, { ...waiting, progress: { ...waiting.progress, checkpoint: 1, trialStartedAt: 5 } })).toMatch(/Hoop Dash clock/);
   });
+  it('Hoop Dash: the live stopwatch runs on simulation time, the clock the result is measured on (not the wall clock)', () => {
+    const rig = makeRig(world.data);
+    expect(rig.manager.start('swing-trials', 3).ok).toBe(true);
+    const obj = currentObjective(rig.manager.getState().solo!)!;
+    if (obj.kind !== 'time-trial') throw new Error('not a time trial');
+    const at = (i: number, sim: number): void => { const c = obj.checkpoints[i]!; rig.advance(300); rig.manager.update({ zone: obj.zone, x: c.pos[0], z: c.pos[1], agl: c.y, sim }); };
+    expect(rig.manager.simNow()).toBeUndefined();
+    at(0, 50_000);                                                         // the clock starts at the first ring, at sim 50 s
+    const p = rig.manager.getState().solo!.progress;
+    expect([p.checkpoint, p.trialSimStart]).toEqual([1, 50_000]);
+    // a slow machine: 9 s pass on the wall while the simulation (and the player) advance 4 s
+    rig.advance(9000);
+    rig.manager.update({ zone: obj.zone, x: 1e6, z: 1e6, sim: 54_000 });
+    expect(rig.manager.simNow()).toBe(54_000);
+    const s = rig.manager.getState();
+    expect(trackerModel(s, rig.clock.now, rig.manager.simNow())!.items[0]).toMatchObject({ timerText: '0:04.0', timerLabel: 'run' });
+    expect(hudModel(s, rig.clock.now, rig.manager.simNow()).tracker!.items[0]!.timerText).toBe('0:04.0');
+    expect(trackerModel(s, rig.clock.now)!.items[0]!.timerText).toBe('0:09.0'); // without a simulation clock: wall time, as before
+    // the run finishes on the same clock: the last live reading and the result agree
+    for (let i = 1; i < obj.checkpoints.length; i++) at(i, 54_000 + i * 1000);
+    const done = 54_000 + (obj.checkpoints.length - 1) * 1000 - 50_000;
+    expect(rig.manager.getState().lastResult).toMatchObject({ questId: 'swing-trials', ms: done });
+  });
 });

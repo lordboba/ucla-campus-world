@@ -3,7 +3,7 @@
 // else gets a door, the exterior scene's door list follows it, the stamp books follow it).
 import { describe, expect, it } from 'vitest';
 import {
-  LANDMARK_BUILDINGS, LANDMARK_ROOM_BUILDINGS, MINIGAME_VENUE_BUILDINGS, PUBLIC_KINDS, SIGNATURE_INTERIOR_BUILDINGS,
+  LANDMARK_BUILDINGS, LANDMARK_ROOM_BUILDINGS, MINIGAME_VENUE_BUILDINGS, PUBLIC_KINDS, SIGNATURE_INTERIOR_BUILDINGS, WALK_IN_VENUE_BUILDINGS,
   buildingImportance, clauseOf, enterablePredicate, hasUsableDoor, importanceContext, publicKinds, summarizeImportance,
   type ImportanceBuilding,
 } from '../../shared/importance.ts';
@@ -117,7 +117,7 @@ describe('the rule on the published world', () => {
     for (const z of Object.values(files.zones)) for (const b of z!.buildings) all.set(b.id, b);
     for (const [id, name] of Object.entries({ ...LANDMARK_BUILDINGS, ...LANDMARK_ROOM_BUILDINGS, ...SIGNATURE_INTERIOR_BUILDINGS, ...MINIGAME_VENUE_BUILDINGS })) {
       expect(all.has(id), `${name} (${id}) is in the published zones`).toBe(true);
-      expect(buildingImportance(all.get(id)!, ctx).enterable, name).toBe(true);
+      expect(buildingImportance(all.get(id)!, ctx).enterable, name).toBe(!(id in WALK_IN_VENUE_BUILDINGS)); // a walk-in venue is walked into, not entered
     }
     const doors = files.tunnels!.nodes.filter((n) => n.kind === 'access' && n.accessKind === 'basement-door');
     expect(doors.length).toBe(55);
@@ -146,6 +146,26 @@ describe('the rule on the published world', () => {
     const unnamed = ucla.buildings.find((b) => !b.name && !isEnterable(b))!;
     expect(dir.some((e) => e.id === unnamed.id)).toBe(false);
     expect(dir.filter((e) => e.badge === 'Exterior').length).toBe(summarizeImportance(ucla.buildings, ctx).namedExteriorOnly.length);
+  });
+  it('Drake Stadium is a walk-in venue: important, with its gate in the data, but no door, no interior, no "Buildings entered" stamp', () => {
+    const drake = byId.get('way/665447306')!;
+    expect(Object.keys(WALK_IN_VENUE_BUILDINGS)).toEqual(['way/665447306']);
+    const imp = buildingImportance(drake, ctx);
+    expect(imp).toMatchObject({ enterable: false, walkIn: true, hasDoor: true });
+    expect(imp.reasons).toContain('landmark');
+    expect(isEnterable(drake)).toBe(false);
+    expect(collectDoors(ucla, isEnterable).some((d) => d.building.id === drake.id)).toBe(false);          // no door marker, no "Enter Drake Stadium" prompt
+    const s = summarizeImportance(ucla.buildings, ctx);
+    expect(s.walkIn).toEqual(['way/665447306']);
+    expect(s.importantNoDoor).toEqual([]);                                                                 // not a broken important building
+    expect(s.namedExteriorOnly.some((n) => n.id === drake.id)).toBe(true);
+    // the directory still lists it (a waypoint to the gate), worded as a venue to walk into
+    expect(campus.directory().find((e) => e.id === drake.id)).toMatchObject({ badge: 'Exterior', sub: 'open-air venue · walk in through the gate' });
+    const qd = questDataFromFiles({ ucla, rosebowl: files.zones.rosebowl, jrs: files.zones.jrs, classrooms: files.classrooms!, dorms: files.dorms, facts: files.facts, pois: files.pois, tunnels: files.tunnels });
+    expect(buildStampBook(qd).keys.building).not.toContain('building:way/665447306');
+    // every other building keeps its answer: only the walk-in registry takes a door away
+    const plain = { ...ctx, walkInVenues: new Set<string>() };
+    expect(ucla.buildings.filter((b) => buildingImportance(b, plain).enterable !== buildingImportance(b, ctx).enterable).map((b) => b.id)).toEqual(['way/665447306']);
   });
   it('the stamp book counts only enterable buildings; quest targets that need a door are enterable', () => {
     const qd = questDataFromFiles({ ucla, rosebowl: files.zones.rosebowl, jrs: files.zones.jrs, classrooms: files.classrooms!, dorms: files.dorms, facts: files.facts, pois: files.pois, tunnels: files.tunnels });

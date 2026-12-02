@@ -32,7 +32,7 @@ import { loadZoneTerrain } from '../world/zoneTerrain.ts';
 import { BUS_FLOOR_Y, BUS_SEATS, buildBus, type BusMesh } from './busMesh.ts';
 import { arrivalCameraYaw, chooseLanding, clearFacing, freeSpotTest, scatterSpot, type Landing } from './landing.ts';
 import { compareRoutes, formatDistance, insideSoftBounds, reachableStops, stopDistance } from './network.ts';
-import { buildBusPath, samplePath, type BusPath } from './path.ts';
+import { BUS_BAYS, buildBusPath, samplePath, type BusPath } from './path.ts';
 import { BusPicker, type PickerChoice } from './picker.ts';
 import { BusRideScene, RIDE_INTERIOR, RIDE_SCENE_ID } from './rideScene.ts';
 import { BusSchedule, type BusPhase } from './schedule.ts';
@@ -296,7 +296,7 @@ export class BusTravel {
     this.activeStop = stop;
     this.schedule = new BusSchedule();
     if (dwellFor > 0) this.schedule.startDwell(dwellFor);
-    this.path = buildBusPath(stop.pos, zone.roads, APPROACH, DEPART);
+    this.path = buildBusPath(stop.pos, zone.roads, APPROACH, DEPART, undefined, BUS_BAYS[stop.id]); // (a stop with a marked bay: the bus stands in it)
     this.vehicle ??= buildBus();
     this.vehicle.setDestination(this.blind(stop, zone));
     this.vehicle.setDoorsOpen(dwellFor > 0);

@@ -343,7 +343,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     const tagRes = (await qs(a)).lobby.result;
     info.tagRanking = tagRes?.ranking;
     const winner = tagRes?.ranking.find((r) => r.outcome === 'win');
-    check('tag: ranking (least time as it wins), cosmetics for both, title for the winner', !!winner && winner.id === it0 && (await qs(a)).rewards.includes('trail-honey-paws') && (await qs(b)).rewards.includes('trail-honey-paws') && (await qs(it0 === aid ? a : b)).rewards.includes('title-untaggable'), tagRes);
+    check('tag: ranking (least time as it wins), cosmetics for both, title for the winner', !!winner && winner.id === it0 && (await qs(a)).rewards.includes('trail-honey-paws') && (await qs(b)).rewards.includes('trail-honey-paws') && (await qs(it0 === aid ? a : b)).rewards.includes('title-untaggable'), { tagRes, it0, aid, ra: (await qs(a)).rewards, rb: (await qs(b)).rewards });
     await a.evaluate(() => window.__game.quests.openLobby('bear-tag')); await sleep(600);
     await shot(a, '24-tag-result');
     await a.evaluate(() => { window.__game.quests.close(); window.__game.quests.lobby.leave(); });

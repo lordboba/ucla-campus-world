@@ -21,7 +21,8 @@ import {
   type Almanac, type AlmanacChange, type AlmanacTab, type InfoPlaqueModel, type LandmarkDef, type LobbyPlaque,
   type PlaqueInfo, type ShowResult, type StampCategory, type StampDef,
 } from '../../facts/index.ts';
-import { STREET_SIDE_RADIUS, indoorStamps, relocatePlaces, streetSideStamps, type ReachBuilding, type StreetSideStamp } from '../../facts/reach.ts';
+import { STREET_SIDE_RADIUS, anchorPlaces, indoorStamps, relocatePlaces, streetSideStamps, type PlaceAnchor, type ReachBuilding, type StreetSideStamp } from '../../facts/reach.ts';
+import { landmarkStatues } from '../../world/venues.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { loadZone } from '../../world/loader.ts';
@@ -30,6 +31,8 @@ import { SIGNATURE_NOTE } from '../../interior/signature/system.ts';
 
 const OWNER = 'facts';
 const LOBBY_OWNER = 'facts:lobby';
+/** A statue's fact plaque stands this far in front of the plinth centre (m): clear of the stone, within reading distance of the figure. */
+const STATUE_PLAQUE_STAND = 2;
 /**
  * Zones counted in the stamp book. A zone whose file is not published (the loader then falls back to a dev
  * fixture) is skipped, and everything in it leaves the totals; it joins the catalog if the game loads it later.
@@ -165,8 +168,11 @@ export async function register(ctx: AppContext): Promise<void> {
     const book = buildStampBook(qd);
     landmarks = landmarksFromStampKeys(book.keys.landmark, resolveLandmarks(qd).values(), poisFile);
     // fact places inside a building's solid get their marker at that building's door
-    const reach = rawFacts ? relocatePlaces(rawFacts, zoneList, solidWithDoor) : null;
-    moved = reach?.moved ?? [];
+    const atDoors = rawFacts ? relocatePlaces(rawFacts, zoneList, solidWithDoor) : null;
+    // ... and a plaque published on a statue's plinth (the John Wooden statue at Pauley Pavilion) stands in front of it
+    const statues: PlaceAnchor[] = zoneList.flatMap((z) => landmarkStatues(z, () => 0).map((s) => ({ zone: z.id, at: [s.x, s.z] as [number, number], to: s.front(STATUE_PLAQUE_STAND) })));
+    const reach = atDoors ? anchorPlaces(atDoors.file, statues) : null;
+    moved = [...(atDoors?.moved ?? []), ...(reach?.moved ?? [])];
     facts.setData({ facts: reach?.file ?? null, zones: zoneList, classrooms, dorms: dormsFile, pois: poisFile, tunnels: files.tunnels, landmarks, include,
       // 'Buildings entered': named whole buildings the rule lets the player enter (= shared/quests/stamps.ts)
       isEnterable: (b) => !!b.name && b.kind !== 'part' && isEnterable(b as Building) });

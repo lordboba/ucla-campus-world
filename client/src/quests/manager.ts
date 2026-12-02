@@ -275,6 +275,9 @@ export class QuestManager {
     return () => { this.listeners.delete(fn); };
   }
   now(): number { return this.clock(); }
+  /** The simulation clock (ms) of the latest update(): time trials are measured on it, so their stopwatch shows it. Undefined until a position carried one. */
+  simNow(): number | undefined { return this.sim; }
+  private sim: number | undefined;
   /** Display name of a player id (from setPlayers / upsertPlayer). */
   playerName(id: string): string { return this.nameOf(id); }
   /** The quest board entries, in catalogue order. */
@@ -510,6 +513,7 @@ export class QuestManager {
    * `reached-point`. Does nothing at all while free-roaming.
    */
   update(pos?: PlayerPosition | null, now = this.clock()): void {
+    if (pos && pos.sim !== undefined && Number.isFinite(pos.sim)) this.sim = pos.sim; // every call: the live stopwatch reads it
     if (this.undo && now > this.undo.expiresAt) { this.begin(); this.undo = null; this.dirty = true; this.end(); }
     if (!this.isBusy() || !Number.isFinite(now)) return;
     // the wall clock was set back (NTP, manual change, sleep): do not wait for it to catch up

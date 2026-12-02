@@ -41,6 +41,7 @@ import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
 import type { InteractionSystem } from '../player/interaction.ts';
 import { buildingDisplayName, isEnterable } from '../data/campus.ts';
+import { importanceOf } from '../data/importance.ts';
 import { exitSpot, genericDoorBuilding } from './doorKeys.ts';
 import type { EntranceData } from '../world/exteriorScene.ts';
 import { portalSpot, type FloorBuildInfo, type PortalDoor } from './floorBuild.ts';
@@ -379,7 +380,7 @@ export class InteriorSystem {
     if (!b || b.footprint.length < 3) return false;
     // THE ENTERABLE RULE (shared/importance.ts): a building that is not important is exterior only — it has no interior
     if (!isEnterable(b)) {
-      if (!opts.silent) this.host.bus.emit('ui:toast', { text: `${b.name ?? 'This building'} is exterior only — there is nothing to enter.`, ms: 2200 });
+      if (!opts.silent) this.host.bus.emit('ui:toast', { text: importanceOf(b).walkIn ? `${b.name ?? 'This venue'} is open air — walk in through the gate.` : `${b.name ?? 'This building'} is exterior only — there is nothing to enter.`, ms: 2200 });
       return false;
     }
     // signature buildings always open their hand-authored interior (it holds their classrooms): no provider is asked
