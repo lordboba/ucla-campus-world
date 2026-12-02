@@ -33,6 +33,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   for (const zone of ['ucla', 'rosebowl', 'jrs']) {
     if (zone !== 'ucla') { await page.evaluate((z) => window.__game.setZone(z), zone); await waitFor(() => page.evaluate((z) => window.__game.getState().zone === z && !!window.__game.app.worlds.get(z), zone)); }
     await sleep(6000); // features register their solids / surfaces / interactables on the next ticks (terrain.ts sync: 1 s)
+    await page.evaluate(() => window.__game.facts?.settle?.()); // plaques that cannot be walked up to move (a few ms per frame in play)
     const z = await page.evaluate((zone) => {
       const g = window.__game, game = g.game, w = g.app.world(zone), scene = game.exterior(zone), col = scene.collider;
       const st = g.getState().position;
