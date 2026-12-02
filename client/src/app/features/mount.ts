@@ -24,7 +24,7 @@ import { BEAR, BODY, MOUNT_TIME } from '../../mount/tuning.ts';
 import { createMountState, placeMount, stepMount, type MountEvent, type MountInput, type MountWorld } from '../../mount/physics.ts';
 import { BLOCK_TEXT, MountMachine, type MachineEvent, type MountEnv } from '../../mount/machine.ts';
 import { BEAR_VARIANTS, BearModel, VARIANT_LABEL, type BearVariant } from '../../mount/bearModel.ts';
-import { riderPose, RIDER_HIP, type RiderCue } from '../../mount/riderPose.ts';
+import { releaseRiderPose, riderPose, RIDER_HIP, type RiderCue } from '../../mount/riderPose.ts';
 import { BearSounds, type EngineLike } from '../../mount/sounds.ts';
 import { DustPuffs, makeStopPad } from '../../mount/props.ts';
 import { decodeMount, encodeMount } from '../../../../shared/mount.ts';
@@ -84,6 +84,7 @@ export function register(ctx: AppContext): void {
   const v3 = new THREE.Vector3();
   const ridePose = createPose();
   const cue: RiderCue = { speed: 0, air: false, dash: false, skid: false, lean: 0, bob: 0, time: 0 };
+  let riderPosed = false;          // the rider pose was written to the local avatar (released once the ride ends)
 
   const exterior = (): ExteriorScene | null => {
     const sc = game.scenes.current;
@@ -388,6 +389,7 @@ export function register(ctx: AppContext): void {
         riderPose(ridePose, cue);
         ridePose.bodyRX += bear.bodyPitch * 0.6;
         applyPose(rig, ridePose, u);
+        riderPosed = true;
       }
       if (u > 0.4) hideShadow(av);
       dust.update(dt);
@@ -396,6 +398,7 @@ export function register(ctx: AppContext): void {
     } else {
       bear.group.visible = false;
       dust.update(dt);
+      if (riderPosed) { const rig = findRig(player.avatar.group); if (rig) releaseRiderPose(rig); riderPosed = false; }
       if (!active && s.m !== undefined) s.m = undefined;
     }
     lastSpeedSample = active ? bs.groundSpeed : 0;
@@ -452,7 +455,7 @@ export function register(ctx: AppContext): void {
       r.bear.dispose(); remotes.delete(id);
       // the avatar's pose channels this module owns go back to neutral (the base animation rewrites the rest)
       const g = game.remotes.avatarGroup(id); const rig = g ? findRig(g) : null;
-      if (rig) applyPose(rig, ridePose, 0);
+      if (rig) releaseRiderPose(rig);
     }
   };
 

@@ -14,6 +14,7 @@ import { courtStairs, levelCourtPads, openFencesForFlights, terraceStairs, planC
 import { landmarkRampRects } from './stairSkips.ts';
 import { levelLandmarkAprons } from './apron.ts';
 import { loadZoneLandmarkData } from './landmarks.ts';
+import type { GroundTileSet } from './groundTiles.ts';
 
 export interface TerrainMeta {
   zone: string;
@@ -42,6 +43,8 @@ export interface GroundImage {
   classes?: { names: string[]; sdf: string; sdfClip: number; colours: string };
   /** Planting surfaces per 1 m cell (value = index x 40 into `surfaces`), ground_classes.py. */
   planting?: { file: string; cell: number; surfaces: string[] };
+  /** `classes.sdf` and the paving index cut into map tiles (ground_tiles.py), downloaded nearest first: world/groundTiles.ts. */
+  tiles?: GroundTileSet;
 }
 
 export class Terrain {
