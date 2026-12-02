@@ -27,6 +27,7 @@ import { STREET_SIDE_RADIUS, indoorStamps, openGroundSearch, relocatePlaces, str
 import { PLAYER_RADIUS } from '../../player/playerConst.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
+import { keyHint } from '../../ui/dom.ts';
 import { loadZone } from '../../world/loader.ts';
 import type { AppContext } from '../context.ts';
 import { SIGNATURE_NOTE } from '../../interior/signature/system.ts';
@@ -416,14 +417,11 @@ export async function register(ctx: AppContext): Promise<void> {
   // ------------------------------------------------------------------ HUD button + keys
   const button = facts.panel.createHudButton();
   button.id = 'almanac-toggle';
-  // "Almanac (B) 12%": the key hint is dropped on phone-width screens (ui/hudButtons.ts .hud-wide)
+  // "Almanac (B) 12%": the key hint is hidden on touch screens (ui/dom.ts keyHint)
   const label = button.firstChild;
   if (label && label.nodeType === 3) {
-    const hint = document.createElement('span');
-    hint.className = 'hud-wide';
-    hint.textContent = ' (B)';
     label.textContent = 'Almanac';
-    label.after(hint);
+    label.after(keyHint('B'));
   }
   const mount = (): void => { if (!addHudButton(button, { narrow: 'row', root: game.ui.root })) game.ui.root.append(button); };
   mount();

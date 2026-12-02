@@ -64,9 +64,11 @@ export class TouchControls {
     const swingBtn = h('button', { type: 'button', id: 'touch-swing', class: 'touch-swing', 'aria-label': 'Swing: hold to grapple, release to launch' }, 'Swing');
     hold(swingBtn, 'swing');
     const useBtn = h('button', { type: 'button', id: 'touch-use' }, 'Use');
-    useBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); onInteract(); });
+    // Use and Map act on click, not pointerdown: what they open (the map, a dialog) would otherwise be under the
+    // finger when the browser's click follows, and that click would land on it (e.g. pick a directory row).
+    useBtn.addEventListener('click', () => onInteract());
     const mapBtn = h('button', { type: 'button', id: 'touch-map' }, 'Map');
-    mapBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' })); });
+    mapBtn.addEventListener('click', () => window.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyM' })));
 
     this.el = h('div', { class: 'touch hidden' }, stick, swingBtn, h('div', { class: 'touch-buttons' }, runBtn, jumpBtn, mapBtn, useBtn));
   }

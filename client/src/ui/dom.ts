@@ -20,3 +20,8 @@ export function h<K extends keyof HTMLElementTagNameMap>(
 export function setText(el: HTMLElement, text: string): void {
   if (el.textContent !== text) el.textContent = text;
 }
+
+/** " (M)": a keyboard shortcut shown after a button label. Hidden on touch screens (#ui.touch-ui .hud-wide). */
+export function keyHint(key: string): HTMLSpanElement {
+  return h('span', { class: 'hud-wide' }, ` (${key})`);
+}

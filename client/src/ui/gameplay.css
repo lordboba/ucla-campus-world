@@ -59,11 +59,11 @@
 .gp-dir-chip.sel { background: var(--gold, #ffd100); color: #10202f; border-color: rgba(255,255,255,0.5); font-weight: 700; }
 .gp-dir-tab.sel { background: var(--blue); border-color: rgba(255,255,255,0.5); font-weight: 700; }
 .gp-dir-list { flex: 1; min-height: 60px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
-.gp-dir-item { display: grid; grid-template-columns: 38px minmax(0, 1fr); column-gap: 8px; text-align: left; background: none; border: none; color: var(--txt); padding: 5px 6px; border-radius: 6px; font-size: 13px; align-items: baseline; flex: none; }
+.gp-dir-item { display: grid; grid-template-columns: minmax(38px, max-content) minmax(0, 1fr); column-gap: 8px; text-align: left; background: none; border: none; color: var(--txt); padding: 5px 6px; border-radius: 6px; font-size: 13px; align-items: baseline; flex: none; }
 .gp-dir-item:hover, .gp-dir-item.sel { background: rgba(39,116,174,0.7); }
-.gp-dir-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: center; border-radius: 4px; padding: 1px 0; background: rgba(255,255,255,0.14); grid-row: span 2; align-self: center; }
+.gp-dir-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: center; border-radius: 4px; padding: 1px 4px; background: rgba(255,255,255,0.14); grid-row: span 2; align-self: center; }
 .gp-dir-item.classroom .gp-dir-badge { background: var(--gold); color: #1b1b1b; }
-.gp-dir-item.place { grid-template-columns: 66px minmax(0, 1fr); }
+.gp-dir-item.place { grid-template-columns: minmax(66px, max-content) minmax(0, 1fr); }
 .gp-dir-item.place .gp-dir-badge { background: rgba(255,209,0,0.22); }
 .gp-dir-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-dir-item small { grid-column: 2; opacity: 0.65; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -131,6 +131,16 @@
 }
 @media (max-height: 460px) {
   .gp-top { top: var(--gp-top, 50px); }
+  /* phone landscape: map and directory side by side (stacked, neither has room), directory compacted */
+  .fullmap { flex-direction: row; padding: 8px; gap: 8px; }
+  .fullmap-side, .fullmap-side.has-directory { width: min(340px, 46vw); max-height: none; padding: 8px; }
+  .fullmap-side h2 { font-size: 15px; margin-bottom: 4px; }
+  .fullmap-side input { padding: 5px 8px; }
+  .gp-dir-tabs { margin-top: 4px; }
+  .gp-dir-list { margin-top: 4px; }
+  .gp-dir-count { margin-top: 2px; }
+  .fullmap-actions { margin-top: 4px; }
+  .fullmap-tip { font-size: 11px; right: 10px; }
   .gp-menu-card { max-height: 98vh; padding: 10px 14px; }
   .gp-menu-card h2 { font-size: 17px; margin-bottom: 4px; }
 }

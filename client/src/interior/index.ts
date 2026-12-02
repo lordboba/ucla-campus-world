@@ -48,6 +48,7 @@ import { InteriorScene, type InteriorSpotData } from './interiorScene.ts';
 import { CORRIDOR_W, exitForEntrance, findDoor, floorLabel, floorOf, generateInterior, type DoorSlot, type ExitDoor, type InteriorPlan, type SpecialRoom } from './plan.ts';
 import { SignatureSupport, type SignatureHelpers } from './signature/system.ts';
 import { approximateSpace, type SignatureScene } from './signature/scene.ts';
+import { keyHint } from '../ui/dom.ts';
 
 /** What the system needs from the game (core/game.ts Game satisfies it structurally). */
 export interface InteriorHost {
@@ -789,7 +790,11 @@ export class InteriorSystem {
     const b = document.createElement('b');
     const sub = document.createElement('div'); sub.className = 'int-chip-sub';
     const actions = document.createElement('div'); actions.className = 'int-chip-actions';
-    const btn = (text: string, fn: () => void): void => { const x = document.createElement('button'); x.textContent = text; x.addEventListener('click', (e) => { e.stopPropagation(); fn(); (e.currentTarget as HTMLElement).blur(); }); actions.append(x); };
+    const btn = (text: string, fn: () => void): void => {
+      const x = document.createElement('button');
+      const k = / \((\w)\)$/.exec(text); // "Floors (F)": the key hint is hidden on touch screens
+      if (k) x.append(text.slice(0, k.index), keyHint(k[1])); else x.textContent = text;
+      x.addEventListener('click', (e) => { e.stopPropagation(); fn(); (e.currentTarget as HTMLElement).blur(); }); actions.append(x); };
     if (alt) {
       b.textContent = alt.title;
       line.append(b, ` · ${alt.floorLabel()}`);

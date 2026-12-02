@@ -1,15 +1,20 @@
 // Full-screen map (M): pan/zoom vector map of the current zone, searchable list
 // of named buildings. Click a building or any point to set a waypoint (the HUD
 // guide bar and a beacon in the world guide the player); double-click / Shift+click
-// on the map, or "Go" in the list, teleports there.
+// on the map (double-tap on touch), or "Go" in the list, teleports there. Touch pinches to zoom.
 
 import type { Building, Zone } from '../../../shared/types.ts';
 import { yawToBearingDeg } from '../core/math.ts';
 import { isTyping } from '../player/input.ts';
-import { h } from './dom.ts';
+import { h, keyHint } from './dom.ts';
 import type { UiHost } from './host.ts';
 import { drawArrow, drawStar, drawZone } from './mapDraw.ts';
 import { fitTransform, mapToWorld, worldToMap, zoomAt, type MapTransform } from './mapProjection.ts';
+import { isTouchDevice } from './touchControls.ts';
+
+/** Two touch taps closer than this in time (ms) and space (CSS px) are a double-tap (teleport). */
+const DOUBLE_TAP_MS = 350;
+const DOUBLE_TAP_PX = 30;
 
 /**
  * Where to put the player to look at a building: 10 m out from its main entrance (away from the
@@ -70,7 +75,7 @@ export class FullMap {
   constructor(private host: UiHost) {
     this.g = this.canvas.getContext('2d')!;
     const side = h('div', { class: 'fullmap-side' },
-      h('h2', {}, 'Campus map', h('button', { type: 'button', id: 'map-close', onclick: () => this.setOpen(false) }, 'Close (M)')),
+      h('h2', {}, 'Campus map', h('button', { type: 'button', id: 'map-close', onclick: () => this.setOpen(false) }, 'Close', keyHint('M'))),
       this.search, this.list, this.count,
       h('div', { class: 'fullmap-actions' },
         h('button', { type: 'button', id: 'map-clear', onclick: () => { host.setWaypoint(null); this.dirty = true; } }, 'Clear waypoint'),
@@ -78,7 +83,9 @@ export class FullMap {
         h('button', { type: 'button', onclick: () => this.centerOn(host.state.pos[0], host.state.pos[2], 1.6) }, 'Find me')),
     );
     this.el = h('div', { class: 'fullmap hidden', id: 'fullmap' },
-      h('div', { class: 'fullmap-canvas' }, this.canvas, h('div', { class: 'fullmap-tip' }, 'Click: waypoint · Double-click or Shift+click: teleport · Drag: pan · Wheel: zoom')),
+      h('div', { class: 'fullmap-canvas' }, this.canvas, h('div', { class: 'fullmap-tip' }, isTouchDevice()
+        ? 'Tap: waypoint · Double-tap: teleport · Drag: pan · Pinch: zoom'
+        : 'Click: waypoint · Double-click or Shift+click: teleport · Drag: pan · Wheel: zoom')),
       side);
 
     host.bus.on('ui:map', ({ open }) => this.setOpen(open));
@@ -94,25 +101,64 @@ export class FullMap {
     });
     window.addEventListener('resize', () => { this.dirty = true; });
 
+    // Pointers: one = drag to pan / tap; two (touch) = pinch to zoom around the fingers' midpoint and pan with it.
+    // Touch has no Shift key or reliable dblclick, so a second tap on the same spot within DOUBLE_TAP_MS teleports.
     const c = this.canvas;
-    c.addEventListener('pointerdown', (e) => { this.drag = { x: e.clientX, y: e.clientY, moved: false }; c.setPointerCapture(e.pointerId); });
+    const pts = new Map<number, { x: number; y: number }>();
+    let pinch: { d: number; mx: number; my: number } | null = null;
+    let lastTap = { t: -1e9, x: 0, y: 0 };
+    let touchTeleportAt = -1e9;
+    const pinchState = (): { d: number; mx: number; my: number } => {
+      const [a, b] = [...pts.values()];
+      return { d: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 };
+    };
+    c.addEventListener('pointerdown', (e) => {
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      try { c.setPointerCapture(e.pointerId); } catch { /* synthetic pointer */ }
+      if (pts.size === 2) { pinch = pinchState(); this.drag = null; }
+      else if (pts.size === 1) this.drag = { x: e.clientX, y: e.clientY, moved: false };
+    });
     c.addEventListener('pointermove', (e) => {
+      if (pts.has(e.pointerId)) pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pinch) {
+        if (pts.size < 2) return;
+        const p = pinchState(), r = c.getBoundingClientRect();
+        const panned = { ...this.t, offX: this.t.offX + p.mx - pinch.mx, offY: this.t.offY + p.my - pinch.my };
+        this.t = zoomAt(panned, p.mx - r.left, p.my - r.top, p.d / pinch.d);
+        pinch = p; this.dirty = true;
+        return;
+      }
       if (!this.drag) return;
       const dx = e.clientX - this.drag.x, dy = e.clientY - this.drag.y;
       if (!this.drag.moved && Math.hypot(dx, dy) < 5) return;
       this.drag.moved = true; this.drag.x = e.clientX; this.drag.y = e.clientY;
       this.t = { ...this.t, offX: this.t.offX + dx, offY: this.t.offY + dy }; this.dirty = true;
     });
+    const release = (e: PointerEvent): boolean => {
+      if (!pts.delete(e.pointerId)) return false;
+      if (pinch) { if (pts.size < 2) pinch = null; this.drag = null; return false; } // a pinch never ends in a tap
+      return true;
+    };
+    c.addEventListener('pointercancel', (e) => { release(e); this.drag = null; });
     c.addEventListener('pointerup', (e) => {
+      if (!release(e)) { if (pts.size === 0) this.drag = null; return; }
       const d = this.drag; this.drag = null;
       if (!d || d.moved) return;
       const r = c.getBoundingClientRect();
       const [x, z] = mapToWorld(this.t, e.clientX - r.left, e.clientY - r.top);
       if (e.shiftKey) { this.lastPick = { building: this.buildingAt(x, z), x, z }; this.teleportToPick(); return; }
+      if (e.pointerType === 'touch') {
+        const now = e.timeStamp; // input time: a slow frame between the taps does not count against the window
+        if (now - lastTap.t < DOUBLE_TAP_MS && Math.hypot(e.clientX - lastTap.x, e.clientY - lastTap.y) < DOUBLE_TAP_PX) {
+          lastTap.t = -1e9; touchTeleportAt = now; this.teleportToPick(); return;
+        }
+        lastTap = { t: now, x: e.clientX, y: e.clientY };
+      }
       for (const o of this.overlays) if (o.pick?.(x, z, 12 / this.t.scale)) return;
       this.clickWorld(x, z);
     });
-    c.addEventListener('dblclick', (e) => { e.preventDefault(); this.teleportToPick(); });
+    // a browser that also fires dblclick after a touch double-tap must not teleport a second time
+    c.addEventListener('dblclick', (e) => { e.preventDefault(); if (e.timeStamp - touchTeleportAt > 800) this.teleportToPick(); });
     c.addEventListener('wheel', (e) => {
       e.preventDefault();
       const r = c.getBoundingClientRect();

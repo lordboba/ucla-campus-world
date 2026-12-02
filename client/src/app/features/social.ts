@@ -24,7 +24,7 @@ import { landmarkSeats } from '../../world/venues.ts';
 import { Avatar } from '../../player/avatar.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
-import { h } from '../../ui/dom.ts';
+import { h, keyHint } from '../../ui/dom.ts';
 import { ENTRY_FLOOR, FLOOR_H } from '../../interior/plan.ts';
 import { PROP_STRIDE } from '../../pois/plan.ts';
 import {
@@ -460,7 +460,7 @@ export function register(ctx: AppContext): void {
     presets: SOCIAL_PRESETS_ENABLED,
   });
   // a menu entry: the menu closes on the click (ui/hudButtons.ts), then the wheel opens in tap mode at the screen centre
-  const emoteBtn = h('button', { type: 'button', id: 'social-emote', title: 'Emotes (hold T)', onclick: () => { if (s.started && SOCIAL_PRESETS_ENABLED) emoteWheel.open(window.innerWidth / 2, window.innerHeight / 2, true); } }, 'Emote', h('span', { class: 'hud-wide' }, ' (T)'));
+  const emoteBtn = h('button', { type: 'button', id: 'social-emote', title: 'Emotes (hold T)', onclick: () => { if (s.started && SOCIAL_PRESETS_ENABLED) emoteWheel.open(window.innerWidth / 2, window.innerHeight / 2, true); } }, 'Emote', keyHint('T'));
   const socialBtn = h('button', { type: 'button', id: 'social-toggle', title: SOCIAL_PRESETS_ENABLED ? 'Quick chat, people, look, photo mode' : 'People, look, photo mode', onclick: () => { if (s.started) panel.toggle(); } }, 'Social');
   // entries of the Esc menu's Activities (ui/hudButtons.ts); the HUD itself has no feature buttons
   for (const b of SOCIAL_PRESETS_ENABLED ? [emoteBtn, socialBtn] : [socialBtn]) addHudButton(b);
@@ -474,7 +474,7 @@ export function register(ctx: AppContext): void {
     return playEmote('eight-clap');
   };
   // also reachable from Menu > Game > Activities on every device (the HUD itself carries no feature buttons)
-  if (SOCIAL_PRESETS_ENABLED) addHudButton(h('button', { type: 'button', id: 'activity-eight-clap', title: 'Perform the UCLA Eight Clap (8)', onclick: directEightClap }, '8-Clap (8)'));
+  if (SOCIAL_PRESETS_ENABLED) addHudButton(h('button', { type: 'button', id: 'activity-eight-clap', title: 'Perform the UCLA Eight Clap (8)', onclick: directEightClap }, '8-Clap', keyHint('8')));
   if (SOCIAL_PRESETS_ENABLED && game.ui.touch) {
     const button = h('button', { type: 'button', id: 'touch-eight-clap', class: 'touch-eight-clap',
       'aria-label': 'Perform the UCLA Eight Clap', 'aria-keyshortcuts': '8', onclick: directEightClap }, '8-Clap');
@@ -483,11 +483,11 @@ export function register(ctx: AppContext): void {
   }
   const page = menu.el.querySelector<HTMLElement>('.gp-menu-page');
   if (page) {
-    const mbtn = (id: string, label: string, fn: () => void): HTMLButtonElement => h('button', { type: 'button', id, class: 'gp-btn', onclick: () => { menu.setOpen(false); fn(); } }, label);
+    const mbtn = (id: string, label: string, fn: () => void, key = ''): HTMLButtonElement => h('button', { type: 'button', id, class: 'gp-btn', onclick: () => { menu.setOpen(false); fn(); } }, label, key ? keyHint(key) : null);
     const section = h('div', { class: 'gp-menu-section', id: 'menu-social' }, h('h3', {}, 'You & friends'),
       h('div', { class: 'gp-menu-row' },
         mbtn('menu-look', 'Character look', openLook),
-        mbtn('menu-photo', 'Photo mode (P)', () => { enterPhoto(); }),
+        mbtn('menu-photo', 'Photo mode', () => { enterPhoto(); }, 'P'),
         mbtn('menu-people', SOCIAL_PRESETS_ENABLED ? 'People & quick chat' : 'People', () => panel.setOpen(true))));
     page.insertBefore(section, page.querySelector('#menu-status'));
   }

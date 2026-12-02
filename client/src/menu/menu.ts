@@ -9,7 +9,7 @@
 // Resume button and a click on the backdrop all close it.
 
 import { isTyping } from '../player/input.ts';
-import { h } from '../ui/dom.ts';
+import { h, keyHint } from '../ui/dom.ts';
 import { KEEP_MENU_OPEN_ATTR, activityButtonHost } from '../ui/hudButtons.ts';
 import type { GameplayHost } from '../game/host.ts';
 import { SENSITIVITY_RANGE, type SettingsStore } from './settings.ts';
@@ -79,7 +79,8 @@ export class Menu {
   private offs: Array<() => void> = [];
 
   constructor(private host: GameplayHost, settings: SettingsStore, private actions: MenuActions) {
-    const btn = (id: string, label: string, fn: () => void, cls = ''): HTMLButtonElement => h('button', { type: 'button', id, class: `gp-btn ${cls}`.trim(), onclick: fn }, label);
+    const btn = (id: string, label: string, fn: () => void, cls = '', key = ''): HTMLButtonElement =>
+      h('button', { type: 'button', id, class: `gp-btn ${cls}`.trim(), onclick: fn }, label, key ? keyHint(key) : null);
 
     // ---- game page ----
     this.rushBtn = btn('menu-rush', '', () => { actions.toggleRush(); this.setOpen(false, true); }, 'accent');
@@ -88,8 +89,8 @@ export class Menu {
       btn('menu-resume', 'Resume', () => this.setOpen(false, true), 'primary'),
       h('div', { class: 'gp-menu-section' }, h('h3', {}, 'Class Rush'), this.rushNote, this.rushBtn),
       h('div', { class: 'gp-menu-row' },
-        btn('menu-map', 'Map & directory (M)', () => { this.setOpen(false); actions.openMap(); }),
-        btn('menu-scores', 'Scoreboard (Tab)', () => { this.setOpen(false); actions.openScoreboard(); }),
+        btn('menu-map', 'Map & directory', () => { this.setOpen(false); actions.openMap(); }, '', 'M'),
+        btn('menu-scores', 'Scoreboard', () => { this.setOpen(false); actions.openScoreboard(); }, '', 'Tab'),
         this.clearBtn),
       this.activities,
       this.status);
