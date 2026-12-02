@@ -52,7 +52,7 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
   const savePng = (dataUrl, name) => fs.writeFileSync(path.join(SHOTS, name + '.png'), Buffer.from(dataUrl.split(',')[1], 'base64'));
 
   if (want('controls')) {
-    const p = await open('Cheer', '#2774ae', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, '?q=phone&intro=0&aa=0&res=0.5');
+    const p = await open('Cheer', '#2774ae', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, '?q=phone&aa=0&res=0.5');
     await p.waitForFunction(() => window.__game.game.net.online);
     await p.evaluate(() => {
       window.clapStarts = [];

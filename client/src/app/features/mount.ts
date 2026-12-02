@@ -28,17 +28,14 @@ import { riderPose, RIDER_HIP, type RiderCue } from '../../mount/riderPose.ts';
 import { BearSounds, type EngineLike } from '../../mount/sounds.ts';
 import { DustPuffs, makeStopPad } from '../../mount/props.ts';
 import { decodeMount, encodeMount } from '../../../../shared/mount.ts';
-import { showTip } from '../../intro/index.ts';
 import type { AppContext } from '../context.ts';
 import { traversalService } from './traversal.ts';
 import { audioService } from './audio.ts';
 import { minigamesService } from './minigames.ts';
 import { socialService } from './social.ts';
-import { introService } from './intro.ts';
 import { siteLandmarksService } from './siteLandmarks.ts';
 
 const VARIANT_KEY = 'ucw.bearVariant';
-const TIP_KEY = 'ucw.bearTipSeen';
 const STOP_OWNER = 'mount:stops';
 const STOP_REACH = 2.6;
 /** Activities that work on the bear (driven by the real player, no line needed). */
@@ -351,7 +348,6 @@ export function register(ctx: AppContext): void {
   // ------------------------------------------------------------------ per frame: machine, local bear + rider, remote bears
   const remotes = new Map<string, RemoteBear>();
   const hideShadow = (g: THREE.Object3D): void => { for (const c of g.children) if ((c as THREE.Mesh).isMesh) c.visible = false; };
-  let tipTimer = 0;
   // runs LAST among the frame systems (after the social module's emote / seat poses and the quests' cosmetics), so
   // the rider pose and the raised avatars are what gets drawn: re-registered at the end once the game has started
   const unStub = game.addSystem(() => { if (!s.started) return; unStub(); game.addSystem(frame); });
@@ -405,11 +401,6 @@ export function register(ctx: AppContext): void {
     lastSpeedSample = active ? bs.groundSpeed : 0;
     updateHud(dt);
     updateRemotes(dt);
-    // one-time tip about the bear: after the intro, once the player has moved about a little
-    if (s.started && !tipShown) {
-      tipTimer += dt;
-      if (tipTimer > 25 && !(introService(ctx)?.active) && exterior()) showBearTip();
-    }
   }
 
   // ---- remote players: a bear under every rider (PlayerState.m), gait from their interpolated motion
@@ -505,7 +496,7 @@ export function register(ctx: AppContext): void {
     if (dashBtn) { dashBtn.style.display = machine.riding ? '' : 'none'; dashBtn.classList.toggle('cd', bs.dashCd > 0); }
   }
 
-  // ------------------------------------------------------------------ help texts, settings, first-minute tip
+  // ------------------------------------------------------------------ help texts, settings
   const addHelp = (): void => {
     const keys = document.getElementById('menu-controls');
     if (keys && !keys.querySelector('[data-mount]')) {
@@ -535,15 +526,6 @@ export function register(ctx: AppContext): void {
     const sel = document.getElementById('set-bear-variant') as HTMLSelectElement | null;
     if (sel) sel.value = v;
   };
-  let tipShown = false;
-  try { tipShown = localStorage.getItem(TIP_KEY) === '1' || navigator.webdriver === true; } catch { tipShown = true; }
-  const showBearTip = (): void => {
-    tipShown = true;
-    try { localStorage.setItem(TIP_KEY, '1'); } catch { /* once per session then */ }
-    if (machine.active || stats.mounts > 0) return;
-    showTip(game.ui.root, { id: 'bear', text: ' Press C (or the Bear button) to ride the mini Bruin Bear — faster than sprinting. Shift gallops, F roars and dashes.' }, 9000);
-  };
-
   // ------------------------------------------------------------------ service + test hooks
   const service: MountService = {
     riding: () => machine.riding,

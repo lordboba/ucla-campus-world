@@ -67,7 +67,7 @@ const UNLOAD_EXTRA = 150;
 export interface SiteLandmarksService {
   /** Free-standing GLB landmarks of a zone: { slug, landmarkId, shown, loaded, baseY }. */
   sites(zone?: ZoneId): ReadonlyArray<{ slug: string; landmarkId: string; name: string; shown: boolean; loaded: boolean; baseY: number; offset: [number, number]; center: [number, number]; radius: number }>;
-  /** Where a new player appears and what they look at (zone coordinates), for the intro shot. */
+  /** Where a new player appears and what they look at (zone coordinates). */
   spawnView(zone: ZoneId): { spawn: [number, number]; lookAt: [number, number]; yaw: number } | null;
 }
 export const siteLandmarksService = (ctx: AppContext): SiteLandmarksService | undefined => ctx.services.get('siteLandmarks') as SiteLandmarksService | undefined;

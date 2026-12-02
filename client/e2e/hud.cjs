@@ -36,7 +36,7 @@ const note = (s) => { fs.appendFileSync(LOG, `${new Date().toISOString()} ${s}\n
   const visible = (p, sel) => p.evaluate((s) => { const el = document.querySelector(s); if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }, sel);
   // which of the known HUD widgets are on screen right now
   const uiList = (p) => p.evaluate(() => {
-    const known = ['#hud-info', '#menu-toggle', '.minimap', '#prompt', '.toast', '.trav-reticle', '#trav-combo', '#trav-speed', '.qs-tracker', '.gp-guide', '#rush-banner', '.int-chip', '.mount-chip', '.ucw-intro-chip',
+    const known = ['#hud-info', '#menu-toggle', '.minimap', '#prompt', '.toast', '.trav-reticle', '#trav-combo', '#trav-speed', '.qs-tracker', '.gp-guide', '#rush-banner', '.int-chip', '.mount-chip',
       '.touch-stick', '#touch-swing', '#touch-run', '#touch-jump', '#touch-map', '#touch-use', '#touch-bear', '#touch-dash'];
     return known.filter((sel) => [...document.querySelectorAll(sel)].some((el) => { const r = el.getBoundingClientRect(), cs = getComputedStyle(el); return r.width > 1 && r.height > 1 && cs.visibility !== 'hidden' && parseFloat(cs.opacity) > 0.05; }));
   });

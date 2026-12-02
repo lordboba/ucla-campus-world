@@ -444,8 +444,6 @@ export function register(ctx: AppContext): void {
 
   game.bus.on('quality:changed', () => { /* tree density / landmark models may have changed: the signature check rebuilds */ });
 
-  // (the first-minute teaching of the swing is the intro feature's: it listens to 'traversal:attach' / 'traversal:release')
-
   // ---- Menu › Settings: reduced motion
   const setReduced = (on: boolean): void => {
     reduced = on;

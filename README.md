@@ -218,7 +218,7 @@ Client modules (`client/src`):
 | `world/landmarks.ts`, `world/landmarks/*.json`, `landmarks/` | landmark model manifests (colliders, walkable ramps), distance loading and texture caps; free-standing model placement; the procedural fallbacks shown when "Landmark models" is off |
 | `interior/signature/`, `dorms/`, `dining/` | hand-authored interiors with walkable stairs (lazy chunk per building); Hill residence halls; dining venues |
 | `stairs/`, `passages/`, `courtyards/`, `traffic/`, `world/bikeScenery.ts` | rails on outdoor stairs, openings cut through buildings, courtyards, traffic signals, bike racks |
-| `life/`, `ambient/`, `mount/`, `traversal/`, `quests/`, `minigames/`, `social/`, `facts/`, `tunnels/`, `intro/`, `audio/` | campus crowd, buses and ambience, the rideable bear, swinging, quests and minigames, emotes, the Bruin Almanac, the tunnel level, first-minute intro, procedural audio |
+| `life/`, `ambient/`, `mount/`, `traversal/`, `quests/`, `minigames/`, `social/`, `facts/`, `tunnels/`, `audio/` | campus crowd, buses and ambience, the rideable bear, swinging, quests and minigames, emotes, the Bruin Almanac, the tunnel level, procedural audio |
 | `app/` | integration seam: `AppContext` + one `features/<name>.ts` per feature module (perf, terrain, sky, ...) |
 | `player/`, `net/` | controller + orbit camera, input, interactions; WebSocket client, remote avatars, interpolation |
 | `data/campus.ts` | joins classrooms with buildings; builds the directory |
