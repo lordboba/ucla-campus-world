@@ -47,6 +47,11 @@ const BANK_RATIO = 1.1, BANK_MIN = 1.5, BANK_MAX = 12;
 export const FENCE_H = 3, GATE_W = 2.4, STAIR_W = 2;
 /** Riser / going of the court stairs (m). */
 const RISER = 0.155, GOING = 0.3;
+/**
+ * The court steps' materials (textures/floors/manifest.json ids, read by world/stairs.ts for their mean colour): plain
+ * grey cast concrete treads and cheek walls, like the courts' own paving, not the stairs' warm default.
+ */
+export const COURT_STEP_MATERIALS: Readonly<Record<string, string>> = { tread: 'concrete_sidewalk', cheek: 'concrete_plaza' };
 /** A pad more than this above or below the ground where its walk ends gets steps (m). */
 const STEP_MIN = 0.3;
 /** Gate choice: metres of walk a metre of climb is worth. */
@@ -362,8 +367,8 @@ export function levelCourtPads(pads: ReadonlyArray<CourtPad>, h: Float32Array, g
  * where the walk ends to where a 15.5 / 30 cm stair line meets the ground. Sets pad.flight (undefined when the walk
  * meets the ground within a step) and returns the flights as one stairs-file entry per pad (world/stairs.ts shape).
  */
-export function courtStairs(pads: ReadonlyArray<CourtPad>, heightAt: (x: number, z: number) => number): Array<{ id: string; name: string; flights: Flight[]; materials: Record<string, string> }> {
-  const out: Array<{ id: string; name: string; flights: Flight[]; materials: Record<string, string> }> = [];
+export function courtStairs(pads: ReadonlyArray<CourtPad>, heightAt: (x: number, z: number) => number): Array<{ id: string; name: string; flights: Flight[]; materials: Readonly<Record<string, string>> }> {
+  const out: Array<{ id: string; name: string; flights: Flight[]; materials: Readonly<Record<string, string>> }> = [];
   for (const pad of pads) {
     pad.flight = undefined;
     if (pad.stadium) continue;
@@ -393,7 +398,7 @@ export function courtStairs(pads: ReadonlyArray<CourtPad>, heightAt: (x: number,
       ? { line: [far, near], bottomY: Math.round(gEnd * 100) / 100, topY: pad.level, steps, width: STAIR_W }
       : { line: [near, far], bottomY: pad.level, topY: Math.round(gEnd * 100) / 100, steps, width: STAIR_W };
     pad.flight = flight;
-    out.push({ id: `${pad.id}-steps`, name: 'Tennis court steps', flights: [flight], materials: {} });
+    out.push({ id: `${pad.id}-steps`, name: 'Tennis court steps', flights: [flight], materials: COURT_STEP_MATERIALS });
   }
   return out;
 }
@@ -405,8 +410,8 @@ export function courtStairs(pads: ReadonlyArray<CourtPad>, heightAt: (x: number,
  * Stairs-file entries like courtStairs'; none where the gap is too short for 28 cm goings. Both fences get an opening
  * in line with the flight (pad.openings).
  */
-export function terraceStairs(pads: ReadonlyArray<CourtPad>): Array<{ id: string; name: string; flights: Flight[]; materials: Record<string, string> }> {
-  const out: Array<{ id: string; name: string; flights: Flight[]; materials: Record<string, string> }> = [];
+export function terraceStairs(pads: ReadonlyArray<CourtPad>): Array<{ id: string; name: string; flights: Flight[]; materials: Readonly<Record<string, string>> }> {
+  const out: Array<{ id: string; name: string; flights: Flight[]; materials: Readonly<Record<string, string>> }> = [];
   for (let i = 0; i < pads.length; i++) for (let j = i + 1; j < pads.length; j++) {
     const a = pads[i], b = pads[j];
     if (Math.abs(a.ax[0] * b.ax[0] + a.ax[1] * b.ax[1]) < SAME_AXIS || Math.abs(a.level - b.level) <= STEP_MIN) continue;
@@ -429,7 +434,7 @@ export function terraceStairs(pads: ReadonlyArray<CourtPad>): Array<{ id: string
     const flight: Flight = a.level < b.level
       ? { line: [p0, p1], bottomY: a.level, topY: b.level, steps, width: STAIR_W }
       : { line: [p1, p0], bottomY: b.level, topY: a.level, steps, width: STAIR_W };
-    out.push({ id: `${a.id}-${b.id}-steps`, name: 'Tennis court terrace steps', flights: [flight], materials: {} });
+    out.push({ id: `${a.id}-${b.id}-steps`, name: 'Tennis court terrace steps', flights: [flight], materials: COURT_STEP_MATERIALS });
     // both fences open where the flight leads (a straight way from one row to the other)
     const fa = alongV ? toWorld(a.c, a.ax, mid, s * a.hv) : toWorld(a.c, a.ax, s * a.hu, mid);
     const fb = alongV ? toWorld(a.c, a.ax, mid, s * (a.hv + gap)) : toWorld(a.c, a.ax, s * (a.hu + gap), mid);
