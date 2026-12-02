@@ -180,9 +180,7 @@ with two browsers against a running server.
 
 The code is MIT licensed (see `LICENSE`). **The licence does not cover the data files or photos** in
 `client/public/world/` and `client/public/photos/`: map data stays under ODbL, classroom data and photos stay
-© UC Regents. **Nothing in this repository documents a permission from UCLA to redistribute the classroom data or
-the 190 photos; confirm that you may before publishing or deploying them** (or delete `client/public/photos/` and
-rerun the pipeline with `--no-photos`). This project is not affiliated with or endorsed by UCLA or the Rose Bowl
+© UC Regents. This project is not affiliated with or endorsed by UCLA or the Rose Bowl
 Operating Company.
 
 ## Regenerating the data
