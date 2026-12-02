@@ -120,6 +120,9 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
   };
 }
 
+/** Shape of the anonymous visitor id a client may send in 'join' (a random id the browser keeps); anything else is dropped. */
+export const VISITOR_ID = /^[A-Za-z0-9_-]{8,64}$/;
+
 const utf8 = new TextEncoder();
 /** Size of `s` in UTF-8 bytes (what the socket carries). TextEncoder rather than Buffer so this also runs in the Worker. */
 export function utf8Length(s: string): number { return utf8.encode(s).length; }
@@ -144,6 +147,7 @@ export function parseC2S(raw: string): ParseResult {
   switch (m.t) {
     case 'join':
       if (typeof m.name !== 'string') return { ok: false, error: 'join: name must be a string' };
+      if (typeof m.vid === 'string' && VISITOR_ID.test(m.vid)) return { ok: true, msg: { t: 'join', name: sanitizeName(m.name), color: sanitizeColor(m.color) ?? '', vid: m.vid } };
       return { ok: true, msg: { t: 'join', name: sanitizeName(m.name), color: sanitizeColor(m.color) ?? '' } };
     case 'state': {
       const s = validateState(m);

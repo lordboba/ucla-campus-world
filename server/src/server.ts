@@ -8,11 +8,12 @@ import { ClassroomStore } from './classrooms.ts';
 import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
 import type { WorldAnchors } from './relocation.ts';
-import { worldQuestConfigs, worldTunnels } from './worldData.ts';
+import { worldBuildingNames, worldQuestConfigs, worldTunnels } from './worldData.ts';
 import { loadWorldAnchors, reachableRooms } from './worldAnchors.ts';
 import { worldDir } from './worldFilesNode.ts';
 import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
 import type { ActivityConfigs } from './quests/index.ts';
+import { MemoryStatsStore, StatsTracker, STATS_PATH, statsResponse } from './stats/index.ts';
 import { serveStatic, urlPathOf } from './static.ts';
 import { originAllowed } from './origin.ts';
 import { LIMITS } from './validation.ts';
@@ -66,6 +67,8 @@ export interface ServerOptions {
    * test suite never touches the network). While disabled or failing, clients get clear-sky fallbacks.
    */
   weather?: { enabled?: boolean; zones?: readonly WeatherZoneConfig[]; refreshMs?: number; fetchImpl?: FetchLike };
+  /** Play statistics. Default: kept in memory (lost on restart); the Cloudflare deploy keeps them in SQLite (worker.ts). */
+  stats?: StatsTracker;
   log?: (m: string) => void;
 }
 
@@ -82,6 +85,7 @@ export interface GameServer {
   readonly http: Server;
   /** Weather service (always present; only polls the API when ServerOptions.weather.enabled). */
   readonly weather: WeatherService;
+  readonly stats: StatsTracker;
   close(): Promise<void>;
 }
 
@@ -105,7 +109,9 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
   const worldSources = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])].map(worldDir);
   // bus stops + building entrances for the relocation rules (same directories as the quest data)
   const world = opts.world ?? loadWorldAnchors(worldSources, log);
+  const stats = opts.stats ?? new StatsTracker({ store: new MemoryStatsStore(), now: opts.now ?? Date.now, log, placeName: worldBuildingNames(worldSources) });
   const hub = new Hub({
+    stats,
     now: opts.now ?? Date.now,
     random: opts.random ?? Math.random,
     classrooms: opts.classrooms ?? (() => reachableRooms(store!.get(), world)),
@@ -145,6 +151,11 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
         const body = JSON.stringify({ ok: true, players: hub.playerCount });
         res.writeHead(200, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store', 'content-length': Buffer.byteLength(body) });
         return void res.end(body);
+      }
+      if (urlPath === STATS_PATH) {
+        const r = statsResponse(new URL(req.url ?? '/', 'http://localhost'), (days) => stats.report(days));
+        res.writeHead(r.status, { 'content-type': r.contentType, 'cache-control': 'no-store', 'content-length': Buffer.byteLength(r.body) });
+        return void res.end(r.body);
       }
       if (urlPath === WS_PATH) {
         res.writeHead(426, { 'content-type': 'text/plain; charset=utf-8', upgrade: 'websocket' });
@@ -198,7 +209,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     wss.handleUpgrade(req, socket, head, (ws) => wss.emit('connection', ws, req));
   });
 
-  wss.on('connection', (ws: WebSocket) => {
+  wss.on('connection', (ws: WebSocket, req: IncomingMessage) => {
     alive.set(ws, true);
     // idle sockets that never join must not hold a connection slot
     const joinTimer = setTimeout(() => { if (!conn.player && ws.readyState === ws.OPEN) ws.close(1008, 'join timeout'); }, joinTimeoutMs);
@@ -210,6 +221,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
         if (ws.readyState === ws.OPEN && ws.bufferedAmount < 1_000_000) ws.send(data);
       },
       close: (code, reason) => ws.close(code, reason),
+      info: { ip: clientAddress(req, trustProxy), userAgent: req.headers['user-agent'] },
     });
     ws.on('pong', () => alive.set(ws, true));
     ws.on('message', (data, isBinary) => {
@@ -253,10 +265,12 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     hub,
     http,
     weather,
+    stats,
     close: () =>
       new Promise<void>((resolve) => {
         clearInterval(snapTimer);
         clearInterval(heartbeatTimer);
+        stats.flush();
         weather.stop(); detachWeather();
         store?.close();
         for (const ws of wss.clients) ws.terminate();

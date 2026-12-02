@@ -14,6 +14,23 @@ const PING_MS = 4000;
 /** While nothing changes, still send a keep-alive state this often. */
 const IDLE_RESEND_MS = 1000;
 
+const LS_VISITOR = 'ucw.vid';
+/**
+ * This browser's anonymous visitor id for the server's play statistics (how many different people play, and who
+ * comes back). A random string kept in localStorage; it carries nothing about the player. Undefined without storage (private mode).
+ */
+export function visitorId(): string | undefined {
+  try {
+    let v = localStorage.getItem(LS_VISITOR);
+    if (!v || !/^[A-Za-z0-9_-]{8,64}$/.test(v)) {
+      // getRandomValues, not randomUUID: the latter needs a secure context (a LAN http:// dev server is not one)
+      v = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
+      localStorage.setItem(LS_VISITOR, v);
+    }
+    return v;
+  } catch { return undefined; }
+}
+
 export function defaultWsUrl(): string {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   return `${proto}//${location.host}${WS_PATH}`;
@@ -64,7 +81,8 @@ export class NetClient {
     this.ws = ws;
     ws.onopen = () => {
       this.attempt = 0;
-      this.send({ t: 'join', name: this.state.name, color: this.state.color });
+      const vid = visitorId();
+      this.send(vid ? { t: 'join', name: this.state.name, color: this.state.color, vid } : { t: 'join', name: this.state.name, color: this.state.color });
       this.pingTimer = setInterval(() => this.send({ t: 'ping', ts: Date.now() }), PING_MS);
       this.send({ t: 'ping', ts: Date.now() });
     };
