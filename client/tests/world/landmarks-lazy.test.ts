@@ -1,5 +1,6 @@
 // The generated models' manifests and the hand-built models' roof collision are lazily loaded chunks
 // (world/landmarks.ts loadZoneLandmarkData): what LANDMARKS holds before and after, and that nobody reads it too early.
+import { PROCEDURAL_SUPERSEDES } from '../../src/landmarks/supersede.ts';
 import { readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
@@ -33,9 +34,10 @@ describe('lazily loaded landmark data', () => {
     expect(LANDMARKS.slice(0, before.length).every((l, i) => l === before[i])).toBe(true);
     const handIds = new Set(hand.map((m) => m.data.buildingId).filter(Boolean));
     // a hand-built model wins over a generated one of the same building (Wallis Annenberg Stadium, way/1350369662)
-    // ... and an outline drawn by another building's hand-built model gets no generated model either (OUTLINES_DRAWN_BY)
-    const dup = gen.filter((m) => handIds.has(m.data.buildingId) || (m.data.buildingId ?? '') in OUTLINES_DRAWN_BY);
-    expect(dup.map((m) => m.data.buildingId).sort()).toEqual(['way/1350369662', 'way/30724960']);
+    // ... and an outline drawn by another building's hand-built model gets no generated model either (OUTLINES_DRAWN_BY),
+    // nor does a building one of our procedural models supersedes (landmarks/supersede.ts: Straus Stadium, way/188532291)
+    const dup = gen.filter((m) => handIds.has(m.data.buildingId) || (m.data.buildingId ?? '') in OUTLINES_DRAWN_BY || (m.data.buildingId ?? '') in PROCEDURAL_SUPERSEDES);
+    expect(dup.map((m) => m.data.buildingId).sort()).toEqual(['way/1350369662', 'way/188532291', 'way/30724960']);
     expect(LANDMARKS.length).toBe(hand.length + gen.length - dup.length);
     expect(LANDMARKS.filter((l) => l.farUrl).length).toBe(gen.length - dup.length);
     const ids = LANDMARKS.map((l) => l.buildingId).filter(Boolean);
