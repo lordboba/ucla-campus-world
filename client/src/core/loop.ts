@@ -24,6 +24,20 @@ export class MainLoop {
 
   stop(): void { this.running = false; cancelAnimationFrame(this.raf); }
 
+  private simNow = 0;
+  /**
+   * Film mode (debug/film.ts): stop the rAF loop and advance the game by exactly `dt` seconds, so a slow
+   * capture still plays back at real speed. start() resumes real time.
+   */
+  step(dt: number): void {
+    if (this.running) this.stop();
+    if (this.simNow === 0) this.simNow = performance.now();
+    this.simNow += dt * 1000;
+    const t0 = performance.now();
+    this.tick(dt, this.simNow);
+    this.frameMs = performance.now() - t0;
+  }
+
   private frame = (now: number): void => {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.frame);
