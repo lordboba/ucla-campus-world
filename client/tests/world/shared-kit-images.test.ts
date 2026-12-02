@@ -1,7 +1,7 @@
 // Landmark models share the campus kit images (world/landmarks.ts shareImages): images are matched by the bytes
 // stored in each GLB (glbImageKeys), never by name — some kit names have up to 4 different images.
 import { readFileSync, readdirSync } from 'node:fs';
-import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { glbImageKeys } from '../../src/world/landmarks.ts';
 
@@ -43,12 +43,13 @@ describe('glbImageKeys', () => {
   });
 
   it('real models: an image in several files gets one key, and the keys tell apart what the bytes tell apart', () => {
-    const dir = join(import.meta.dirname, '../../public/models/gen');
+    const dir = fileURLToPath(new URL('../../public/models/gen/', import.meta.url));
     const byName = new Map<string, Set<string>>();
     const files = readdirSync(dir).filter((f) => f.endsWith('.glb')).slice(0, 40);
     for (const f of files) {
-      const buf = readFileSync(join(dir, f));
-      const ab = buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength);
+      const buf = readFileSync(dir + f);
+      const ab = new ArrayBuffer(buf.byteLength); // a plain ArrayBuffer copy (glbImageKeys takes ArrayBuffer)
+      new Uint8Array(ab).set(buf);
       const json = JSON.parse(new TextDecoder().decode(new Uint8Array(ab, 20, new DataView(ab).getUint32(12, true)))) as { images?: Array<{ name?: string }> };
       glbImageKeys(ab).forEach((k, i) => {
         const name = json.images?.[i]?.name;
