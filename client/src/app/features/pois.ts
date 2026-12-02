@@ -16,6 +16,7 @@
 // own interactables are deliberately not registered (no second prompt for the same thing).
 import type { PoiFile, ZoneId } from '../../../../shared/types.ts';
 import type { QualityPreset } from '../../../../shared/protocol-ext.ts';
+import { courtKeepOut, isCourtStairId } from '../../world/courts.ts';
 import { DEFAULT_EXCLUDE, PlaceDirectory, PoiLayer, type PlaceCategory, type PlaceEntry, type PoiLayerStats } from '../../pois/index.ts';
 import type { DirectoryEntry } from '../../data/campus.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
@@ -78,7 +79,14 @@ export async function register(ctx: AppContext): Promise<void> {
   // + bridge ways lying on an underpass deck (app/features/passages.ts): they are on the structure, not at street level
   /** Bicycle parking / repair / rental features the bike scenery layer draws from its own models (app/features/bikes.ts). */
   const bikeScenery = (zone: ZoneId): string[] => (ctx.services.get('bikeScenery') as BikeSceneryService | undefined)?.replacedPois(zone) ?? [];
-  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? []), ...modelStairs(zone), ...((ctx.services.get('passages') as { onStructure?: string[] } | undefined)?.onStructure ?? []), ...bikeScenery(zone)]);
+  // street furniture mapped in a tennis court's fence opening or on its steps would block the way in (world/courts.ts)
+  const courtBlockers = (zone: ZoneId): string[] => {
+    const t = game.exterior(zone)?.terrain;
+    if (!t?.courts.length) return [];
+    const keepOut = courtKeepOut(t.courts, (t.stairs?.stairs ?? []).filter((st) => isCourtStairId(st.id)).flatMap((st) => st.flights));
+    return file.pois.filter((p) => p.zone === zone && Array.isArray(p.pos) && keepOut(p.pos[0], p.pos[1])).map((p) => p.id);
+  };
+  const excludeOf = (zone: ZoneId): Set<string> => new Set([...DEFAULT_EXCLUDE, ...courtBlockers(zone), ...(ZONE_EXCLUDE[zone] ?? []), ...builtStairs(zone), ...(stairsService(ctx)?.builtWayIds(zone) ?? []), ...modelStairs(zone), ...((ctx.services.get('passages') as { onStructure?: string[] } | undefined)?.onStructure ?? []), ...bikeScenery(zone)]);
 
   const build = (world: ZoneWorld, quality: QualityPreset): void => {
     const zone = world.zone.id, scene = game.exterior(zone);
