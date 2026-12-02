@@ -16,11 +16,17 @@
 //                           nor a dorm: an exhibit / a room, e.g. the Athletic Hall of Fame);
 //   (e) 'public:<kind>'     it is a NAMED building on the UCLA campus (centroid inside the campus outline, POI
 //                           relation/7493269 of pois.json; or registrar-coded) of a public kind — see PUBLIC_KINDS.
-// A building is ENTERABLE when it is important AND has a usable door (`hasDoor`: not a building:part, a ground-level
-// outline with at least one entrance — the structural rule the game always had) AND is not a WALK-IN VENUE
-// (WALK_IN_VENUE_BUILDINGS: an open-air stadium whose landmark model is itself the place — the player walks in through
-// its gates, so it has no door prompt and no generated interior; its "entrance" stays in the data as the gate that
-// waypoints and plaques use).
+//   'dining'                it is the own building of a dining venue (dining.json venue with entry 'own': De Neve, Covel).
+//   'venue'                 it is a stadium-zone venue whose model is the place (VENUE_BUILDINGS: the Rose Bowl, Jackie
+//                           Robinson Stadium).
+// A building is ENTERABLE only when it has a FLESHED-OUT interior (owner decision: "only the places with fleshed-out
+// interiors can be opened") — one of the reasons in FLESHED_OUT_REASONS: a signature interior, a dorm, a dining
+// venue or a stadium-zone venue — AND has a usable door (`hasDoor`: not a building:part, a ground-level outline with at least one entrance).
+// The other reasons (classrooms, landmarks, quests, public kinds) still mark a building important for reports and the
+// directory, but no longer give it a door to a generated generic interior.
+// A WALK-IN VENUE (WALK_IN_VENUE_BUILDINGS: an open-air stadium whose landmark model is itself the place) is never
+// entered either: the player walks in through its gates, so it has no door prompt and no generated interior; its
+// "entrance" stays in the data as the gate that waypoints and plaques use.
 // Everything else — unnamed outlines, houses and apartments, sheds, utility buildings, parking structures, building
 // parts — is EXTERIOR ONLY: a solid building with collision, no door marker, no "Enter" prompt, no interior.
 //
@@ -32,14 +38,14 @@ import type { XZ, ZoneId } from './types.ts';
 
 export type PublicKind = 'library' | 'student-union' | 'museum' | 'theatre' | 'gym-arena' | 'dining' | 'store' | 'conference' | 'medical';
 export type ImportanceReason =
-  | 'classroom' | 'dorm' | 'signature' | 'landmark' | 'landmark-room'
+  | 'classroom' | 'dorm' | 'dining' | 'signature' | 'venue' | 'landmark' | 'landmark-room'
   | 'quest:tunnel-door' | 'quest:minigame' | 'quest:fact' | `public:${PublicKind}`;
 /** The five clauses of the rule, for reports. */
 export type ImportanceClause = 'a' | 'b' | 'c' | 'd' | 'e';
 export function clauseOf(r: ImportanceReason): ImportanceClause {
   if (r === 'classroom') return 'a';
-  if (r === 'dorm') return 'b';
-  if (r === 'signature' || r === 'landmark' || r === 'landmark-room') return 'c';
+  if (r === 'dorm' || r === 'dining') return 'b';
+  if (r === 'signature' || r === 'landmark' || r === 'landmark-room' || r === 'venue') return 'c';
   if (r.startsWith('quest:')) return 'd';
   return 'e';
 }
@@ -56,6 +62,16 @@ export const SIGNATURE_INTERIOR_BUILDINGS: Readonly<Record<string, string>> = {
   'way/422876626': 'Powell Library',
   'way/422876632': 'Royce Hall',
   'way/422876581': 'Kerckhoff Hall',
+};
+/** The reasons that come with a fleshed-out interior: only these make a building enterable. */
+export const FLESHED_OUT_REASONS: ReadonlySet<ImportanceReason> = new Set<ImportanceReason>(['signature', 'dorm', 'dining', 'venue']);
+export function hasFleshedOutInterior(reasons: ReadonlyArray<ImportanceReason>): boolean {
+  return reasons.some((r) => FLESHED_OUT_REASONS.has(r));
+}
+/** The stadium-zone venues: their landmark model is the place (stands, field, minigame), so they stay enterable. */
+export const VENUE_BUILDINGS: Readonly<Record<string, string>> = {
+  'relation/1640891': 'Rose Bowl Stadium',
+  'way/232920641': 'Jackie Robinson Stadium',
 };
 /** Buildings that ARE a landmark model (the landmark registry: client/src/app/features/landmarks.ts, world/landmarks). */
 export const LANDMARK_BUILDINGS: Readonly<Record<string, string>> = {
@@ -119,6 +135,8 @@ export interface ImportanceInput {
   /** ClassroomFile.offCampus: sites whose building hosts classrooms outside every zone. */
   offCampus?: ReadonlyArray<{ id: string; building: { id: string } }> | null;
   dorms?: ReadonlyArray<{ osmBuildingIds?: ReadonlyArray<string> | null }> | null;
+  /** dining.json venues: a venue with entry 'own' opens its restaurant interior from its own building. */
+  dining?: ReadonlyArray<{ buildingId?: string | null; entry?: string }> | null;
   tunnelNodes?: ReadonlyArray<{ kind?: string; accessKind?: string; buildingId?: string }> | null;
   factPlaces?: ReadonlyArray<{ id: string; buildingId?: string; dormId?: string }> | null;
   pois?: ReadonlyArray<{ id: string; kind: string; sub?: string; zone?: string; buildingId?: string; ring?: ReadonlyArray<XZ> }> | null;
@@ -131,6 +149,7 @@ export interface ImportanceInput {
 export interface ImportanceCtx {
   classroomBuildings: ReadonlySet<string>;
   dormBuildings: ReadonlySet<string>;
+  diningBuildings: ReadonlySet<string>;
   signature: ReadonlySet<string>;
   landmarkBuildings: ReadonlySet<string>;
   landmarkRoomBuildings: ReadonlySet<string>;
@@ -165,6 +184,8 @@ export function importanceContext(input: ImportanceInput = {}): ImportanceCtx {
   }
   const dormBuildings = new Set<string>();
   for (const d of input.dorms ?? []) for (const id of d?.osmBuildingIds ?? []) if (typeof id === 'string') dormBuildings.add(id);
+  const diningBuildings = new Set<string>();
+  for (const v of input.dining ?? []) if (v && v.entry === 'own' && typeof v.buildingId === 'string' && v.buildingId) diningBuildings.add(v.buildingId);
   const tunnelDoorBuildings = new Set<string>();
   for (const n of input.tunnelNodes ?? []) if (n && n.kind === 'access' && n.accessKind === 'basement-door' && n.buildingId) tunnelDoorBuildings.add(n.buildingId);
   const indoorFactBuildings = new Set<string>();
@@ -184,7 +205,7 @@ export function importanceContext(input: ImportanceInput = {}): ImportanceCtx {
     if (b.code || (outline && b.centroid && pointInRing(b.centroid[0], b.centroid[1], outline))) campusBuildings.add(b.id);
   }
   return {
-    classroomBuildings, dormBuildings, tunnelDoorBuildings, indoorFactBuildings, poiKinds, campusBuildings,
+    classroomBuildings, dormBuildings, diningBuildings, tunnelDoorBuildings, indoorFactBuildings, poiKinds, campusBuildings,
     signature: new Set([...Object.keys(SIGNATURE_INTERIOR_BUILDINGS), ...(input.signature ?? [])]),
     landmarkBuildings: new Set([...Object.keys(LANDMARK_BUILDINGS), ...(input.landmarkBuildings ?? [])]),
     landmarkRoomBuildings: new Set(Object.keys(LANDMARK_ROOM_BUILDINGS)),
@@ -213,7 +234,7 @@ export function publicKinds(b: ImportanceBuilding, ctx: ImportanceCtx): PublicKi
 }
 
 export interface Importance {
-  /** Gets a door and an interior: important AND has a usable door AND is not a walk-in venue. */
+  /** Gets a door and an interior: a fleshed-out interior (FLESHED_OUT_REASONS) AND a usable door AND not a walk-in venue. */
   enterable: boolean;
   /** A walk-in venue (WALK_IN_VENUE_BUILDINGS): walked into through its gates, never "entered". */
   walkIn?: boolean;
@@ -227,7 +248,9 @@ export function buildingImportance(b: ImportanceBuilding, ctx: ImportanceCtx): I
   const reasons: ImportanceReason[] = [];
   if (ctx.classroomBuildings.has(b.id)) reasons.push('classroom');
   if (ctx.dormBuildings.has(b.id)) reasons.push('dorm');
+  if (ctx.diningBuildings.has(b.id)) reasons.push('dining');
   if (ctx.signature.has(b.id)) reasons.push('signature');
+  if (b.id in VENUE_BUILDINGS) reasons.push('venue');
   if (ctx.landmarkBuildings.has(b.id)) reasons.push('landmark');
   if (ctx.landmarkRoomBuildings.has(b.id)) reasons.push('landmark-room');
   if (ctx.tunnelDoorBuildings.has(b.id)) reasons.push('quest:tunnel-door');
@@ -236,7 +259,7 @@ export function buildingImportance(b: ImportanceBuilding, ctx: ImportanceCtx): I
   for (const k of publicKinds(b, ctx)) reasons.push(`public:${k}`);
   const hasDoor = hasUsableDoor(b);
   if (ctx.walkInVenues.has(b.id)) return { enterable: false, reasons, hasDoor, walkIn: true };
-  return { enterable: hasDoor && reasons.length > 0, reasons, hasDoor };
+  return { enterable: hasDoor && hasFleshedOutInterior(reasons), reasons, hasDoor };
 }
 
 /** `(building) => enterable` over a context (what the doors, the directory and the stamp books use). */
@@ -249,7 +272,7 @@ export interface ImportanceSummary {
   /** Structural rule alone (what used to get a door). */
   withDoor: number;
   enterable: number;
-  /** Important but without a usable door (a building:part, an enclosed outline ...). */
+  /** With a fleshed-out interior but without a usable door (a building:part, an enclosed outline ...). */
   importantNoDoor: string[];
   byClause: Record<ImportanceClause, number>;
   byReason: Partial<Record<ImportanceReason, number>>;
@@ -271,7 +294,7 @@ export function summarizeImportance(buildings: ReadonlyArray<ImportanceBuilding>
       for (const r of imp.reasons) s.byReason[r] = (s.byReason[r] ?? 0) + 1;
     } else {
       if (imp.walkIn) s.walkIn.push(b.id);
-      else if (imp.reasons.length) s.importantNoDoor.push(b.id);
+      else if (hasFleshedOutInterior(imp.reasons)) s.importantNoDoor.push(b.id);
       if (b.kind !== 'part') { s.exteriorOnly++; if (b.name) s.namedExteriorOnly.push({ id: b.id, name: b.name, kind: b.kind }); }
     }
   }

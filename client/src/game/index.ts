@@ -19,6 +19,7 @@ import { Menu } from '../menu/menu.ts';
 import { SettingsApplier, SettingsStore } from '../menu/settings.ts';
 import { DirectoryPanel } from '../ui/directoryPanel.ts';
 import { h } from '../ui/dom.ts';
+import { Sparkles, icon } from '../ui/kit.ts';
 import { GuideBar } from '../ui/guideBar.ts';
 import { RushBanner } from '../ui/rushBanner.ts';
 import { Scoreboard } from '../ui/scoreboard.ts';
@@ -70,12 +71,12 @@ export function registerGameplay(host: GameplayHost, campus: GameplayCampus | nu
   });
   root.append(top, scoreboard.el, menu.el);
   // the Menu button sits under the HUD's location line when there is one
-  (root.querySelector('.hud-buttons') ?? root).append(menu.button);
+  (root.querySelector('.hud-buttons') ?? root).append(menu.buttonEl);
   // Touch players have no hotkeys: ONE compact button under the Menu button opens the menu at its Activities
   // section (Quests, Almanac, Emote, Social ...). It is not part of .hud-buttons, which holds the Menu button only.
   let activitiesBtn: HTMLButtonElement | null = null;
   if (root.classList.contains('touch-ui')) {
-    activitiesBtn = h('button', { type: 'button', id: 'touch-activities', class: 'gp-touch-activities hidden', title: 'Activities: quests, almanac, emotes, social', onclick: () => menu.openActivities() }, 'Activities');
+    activitiesBtn = h('button', { type: 'button', id: 'touch-activities', class: 'gp-touch-activities kit-ibtn gold hidden', 'aria-label': 'Activities: quests, almanac, emotes, social', onclick: () => menu.openActivities() }, icon(Sparkles, 20));
     (root.querySelector('.hud-left') ?? root).append(activitiesBtn);
     offs.push(() => activitiesBtn?.remove());
   }

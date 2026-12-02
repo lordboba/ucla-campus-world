@@ -30,6 +30,8 @@ export interface FactsData {
   landmarks?: readonly LandmarkDef[] | null;
   /** Which buildings count for the 'building' stamps (default: named and not a building part). */
   isEnterable?: CatalogSources['isEnterable'];
+  /** Which classroom hosts can be entered (the 'classroom' stamps; default: every host). */
+  roomHostEnterable?: CatalogSources['roomHostEnterable'];
   /** Reachability filter for every stamp (StampCatalog `include`): return false for what the game cannot award. */
   include?: CatalogSources['include'];
 }

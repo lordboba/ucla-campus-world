@@ -4,7 +4,7 @@
  * clubsView.ts draws it and feature.ts wires the E key / stickers.
  *
  * Facts: only what RESEARCH.md verified is said in character (UPE is the computing honor society; Design/Build/Fly
- * is the AIAA radio-controlled aircraft competition). Nothing about VEST could be verified, so its egg is generic.
+ * is the AIAA radio-controlled aircraft competition; VEST is UCLA's startup and builder community, per vestucla.com).
  * See CLUB_CONFIRM for what the owner should confirm or supply.
  *
  * ADDING A FOURTH CLUB is a data change: append one entry to CLUBS, e.g.
@@ -14,7 +14,7 @@
  *     member: { spot: 'engr4', prop: 'clipboard', lines: ['Workshop tonight - bring a laptop!'] },
  *     extra: { spot: 'boelter', dx: 6, dz: -3, kind: 'note', text: 'A sticky note: "print(\\"hi\\")"' } },
  *
- * (booth = the next free Bruin Walk slot; spot = a key of Places.spots; prop = a PROPS name; kind = 'note' | 'glider' | 'vest').
+ * (booth = the next free Bruin Walk slot; spot = a key of Places.spots; prop = a PROPS name; kind = 'note' | 'glider' | 'paperplane').
  */
 
 import type { XZ } from '../../../shared/types.ts';
@@ -33,7 +33,7 @@ export interface ClubDef {
   /** One member somewhere fitting, in character. */
   member: { spot: string; prop: Prop; lines: readonly string[]; dx?: number; dz?: number };
   /** The hidden extra for players who look closely. */
-  extra: { spot: string; dx: number; dz: number; kind: 'note' | 'glider' | 'vest'; text: string };   // 'vest' = a flyer under a stone
+  extra: { spot: string; dx: number; dz: number; kind: 'note' | 'glider' | 'paperplane'; text: string };
 }
 
 export const CLUBS: readonly ClubDef[] = [
@@ -68,25 +68,25 @@ export const CLUBS: readonly ClubDef[] = [
   {
     id: 'vest', name: 'VEST at UCLA', booth: 2, color: 0x3f7f5f,
     lines: [
-      "Hi! Ask us what VEST is up to this quarter.",
-      "Swing by our table - stickers while they last!",
-      "We'd love to meet you. Grab a flyer!",
+      "VEST is UCLA's startup and builder community. Building something? Tell us!",
+      "Speaker sessions, office visits, workshops - come build with us. Sticker?",
+      "Looking for co-founders or teammates? You're at the right table.",
     ],
     member: { spot: 'powell', prop: 'flyers', dx: -14, dz: 12, lines: [
-      "Flyer? VEST at UCLA - come find our table on Bruin Walk!",
-      "Nice day for tabling, right?",
+      "Flyer? VEST at UCLA - we connect students with startups and VC firms.",
+      "Engineers, designers, founders - all builders welcome. Let's take flight!",
     ] },
-    extra: { spot: 'bear', dx: -5, dz: 6, kind: 'vest', text: 'A flyer tucked under a stone: "VEST at UCLA - come say hi at our table on Bruin Walk!"' },
+    extra: { spot: 'bear', dx: -5, dz: 6, kind: 'paperplane', text: 'A paper airplane folded from a flyer. On the wing: "VEST at UCLA - Let\'s take flight."' },
   },
 ];
 
 /** What the owner should confirm / supply (reported in the hand-off). */
 export const CLUB_CONFIRM = [
-  'VEST at UCLA: what the name stands for and what the club does (nothing verifiable on the reachable hosts); booth lines are generic.',
+  'VEST at UCLA: lines use only vestucla.com (startup and builder community; connects students with VC firms and startups; speaker sessions, office visits, workshops; "Let\'s take flight."). What the letters V-E-S-T stand for is not stated there.',
   'UPE at UCLA: whether the chapter offers tutoring / office hours (the member near Engineering IV is written as a friendly peer, not an official service).',
   'UPE: "Beta of California" comes from the Wikipedia chapter list (cites upe.seas.ucla.edu/about, not reachable here).',
   'Design Build Fly at UCLA: team name, colours, build space, what the plane looks like; the RC flights over the Intramural Field and down Janss Steps are playful fiction.',
-  'VEST: the hidden extra is a flyer by the Bruin Bear (an earlier folded-vest pun on the name was removed because the meaning of VEST is unknown).',
+  'VEST: the hidden extra is a paper airplane by the Bruin Bear, a nod to the site\'s "Let\'s take flight." tagline and plane imagery (no logo used).',
   'Booth hours (weekdays 10-3) and Bruin Walk as the tabling spot are assumptions, not verified.',
   'All clubs: booth placement on Bruin Walk and plain-colour table skirts are invented (no logos used); sign text is the plain club name only.',
 ];

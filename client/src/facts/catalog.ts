@@ -27,6 +27,11 @@ export interface CatalogSources {
   /** Override which buildings count (default: named and not a building part — the shared/quests rule). */
   isEnterable?: (b: CatalogBuilding) => boolean;
   /**
+   * Whether a classroom's host building can be entered (THE ENTERABLE RULE, shared/importance.ts): a room in a
+   * building without a door has no stamp (= shared/quests/data.ts indexQuestData). Default: every host.
+   */
+  roomHostEnterable?: (b: CatalogBuilding) => boolean;
+  /**
    * Reachability filter applied to EVERY candidate stamp (after the rules above): return false to leave a stamp
    * out of the book because the game cannot award it (a building without a door, a place in a zone that is not
    * published ...). Keeps "100 %" reachable; with the published files nothing is filtered out.
@@ -98,6 +103,7 @@ export class StampCatalog {
       if (ucla) {
         const b = uclaBuildings.get(c.osmBuildingId);
         if (!b) continue;
+        if (src.roomHostEnterable && !src.roomHostEnterable(b)) continue;
         if (b.entrances) {
           const e = b.entrances[c.door?.entrance ?? 0] ?? b.entrances[0];
           if (!e || !inBounds(ucla, e)) continue;

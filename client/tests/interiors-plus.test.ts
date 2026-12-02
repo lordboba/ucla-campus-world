@@ -125,7 +125,7 @@ describe('Campus: off-campus sites, no stand-in hosts, directory extras', () => 
     expect(campus.offCampus.get(clark.id)?.id).toBe('offcampus/CLARK');
     expect(campus.siteOf('CLARK-B10')?.code).toBe('CLARK');
     expect(zone.buildings.some((b) => b.id === clark.id)).toBe(false);
-    expect(isEnterable(clark)).toBe(true);
+    expect(isEnterable(clark)).toBe(false); // a generic generated interior: no door (only fleshed-out interiors open)
     const plan = generateInterior(clark, campus.roomsOf(clark.id));
     expect(plan.floors.map((f) => f.floor)).toEqual([-1, 0, 1, 2]);
     expect(findDoor(plan, 'CLARK-B10')).toMatchObject({ floor: -1, label: 'B10' });

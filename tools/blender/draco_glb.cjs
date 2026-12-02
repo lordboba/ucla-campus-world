@@ -58,6 +58,10 @@ function encodePrimitive(M, json, bin, prim) {
   const ids = {};
   for (const [name, a] of Object.entries(prim.attributes)) {
     const acc = json.accessors[a];
+    if (acc.componentType === 5123 && acc.normalized && name.startsWith('COLOR')) {   // 16-bit vertex colours (far models)
+      ids[name] = builder.AddUInt16Attribute(mesh, M.COLOR, acc.count, COMPONENTS[acc.type], Uint16Array.from(accessorData(json, bin, a)));
+      continue;
+    }
     if (acc.componentType !== 5126) throw new Error('attribute ' + name + ' is not float');
     const data = accessorData(json, bin, a);
     const kind = name === 'POSITION' ? M.POSITION : name === 'NORMAL' ? M.NORMAL : name.startsWith('TEXCOORD') ? M.TEX_COORD : M.GENERIC;

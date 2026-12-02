@@ -144,6 +144,18 @@ export function streetSideStamps(defs: Iterable<StampDef>, zones: ReadonlyArray<
       let door = b.entrances[0], best = Infinity;
       for (const e of b.entrances) { const d = Math.hypot(e[0] - x, e[1] - z); if (d < best) { best = d; door = e; } }
       pos = outsideDoor(b, door);
+      // pushed away from the centroid can still land inside a concave outline (a door in an inner corner): then the
+      // first point round the door, up to 4 m out, that stands in no building
+      const zn = zones.find((zn) => zn.id === def.zone);
+      if (containingBuilding(zn, pos[0], pos[1])) {
+        search: for (const r of [2, 3, 4]) {
+          for (let k = 0; k < 16; k++) {
+            const a = (k / 16) * Math.PI * 2;
+            const q: XZ = [Math.round((door[0] + Math.cos(a) * r) * 10) / 10, Math.round((door[1] + Math.sin(a) * r) * 10) / 10];
+            if (!containingBuilding(zn, q[0], q[1])) { pos = q; break search; }
+          }
+        }
+      }
     } else {
       // nearest point of the outline, pushed 2 m further out along the way from the published position
       let px = x, pz = z, best = Infinity;

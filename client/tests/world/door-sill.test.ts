@@ -127,7 +127,7 @@ describe('doorApproach on the campus (lidar terrain + landmark manifests)', () =
       });
     }
     console.log(`[door sill] ${doors} doors of ${buildings.size} enterable buildings with a landmark model: exit spot more than 0.6 m off the approach height at ${rows.length} doors of ${failing.size} buildings; ${unconnected} without connected ground in reach; ${inSolid} in a solid\n  ${rows.join('\n  ')}`);
-    expect(doors).toBeGreaterThan(60);
+    expect(doors).toBeGreaterThan(30); // only buildings with a fleshed-out interior have doors
     expect(inSolid).toBe(0);
     // steep ground between the 1.2 m and the 1.8 m points (the highest-surface exit rule): no more than today.
     // 9 on the hand-built models; +11 since the generated lidar models (2026-12): Ackerman 4, Life Sciences 2, Aloe

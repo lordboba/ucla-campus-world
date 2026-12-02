@@ -1,3 +1,5 @@
+import { importanceContext } from '../../../shared/importance.ts';
+import { indexQuestData } from '../../../shared/quests/data.ts';
 import { describe, expect, it } from 'vitest';
 import type { XZ, ZoneId } from '../../../shared/types.ts';
 import {
@@ -130,14 +132,17 @@ describe('First Day Schedule', () => {
       }
       expect(bs.size).toBe(4);
     });
-    expect(usedBuildings.size).toBeGreaterThan(40);
+    // every building with a reachable classroom (THE ENTERABLE RULE: signature interiors and dorm classroom wings)
+    expect(usedBuildings.size).toBe(indexQuestData(data).roomsByBuilding.size);
   });
 });
 
 describe('Photo Hunt', () => {
   it('200 seeds: always a room that really has that photo', () => {
     const roomsUsed = new Set<string>();
-    sweep((d, s) => generatePhotoHunt(d, s), 60, (p) => {
+    const photoRooms = indexQuestData(data).rooms.filter((c) => c.photos.length > 0).length;
+    expect(photoRooms).toBeGreaterThan(5);
+    sweep((d, s) => generatePhotoHunt(d, s), Math.min(60, photoRooms), (p) => {
       const o = p.objectives[0]!;
       if (o.kind !== 'photo-identify') throw new Error('expected photo-identify');
       roomsUsed.add(o.classroomId);
@@ -145,7 +150,7 @@ describe('Photo Hunt', () => {
       expect(o.label).not.toContain(rooms.get(o.classroomId)!.buildingName); // the label must not give it away
       expect(p.summary).not.toContain(rooms.get(o.classroomId)!.room);
     });
-    expect(roomsUsed.size).toBeGreaterThan(60);
+    expect(roomsUsed.size).toBe(photoRooms);
   });
 });
 
@@ -329,8 +334,8 @@ describe('multiplayer activity generators', () => {
       for (const o of r.quest.objectives) checkObjective(o);
       expect(generateHideSeek(data, seed)).toEqual(r);
     }
-    expect(used.size).toBeGreaterThan(25);
-    const boelter = [...buildings.values()].find((b) => b.code === 'BOELTER')!;
+    expect(used.size).toBeGreaterThanOrEqual(3);
+    const boelter = [...buildings.values()].find((b) => b.code === 'ROYCE')!; // a building with a reachable classroom
     expect(generateHideSeek(data, 1, { buildingId: boelter.id }).quest).not.toBeNull();
     // regression (fun review r1): during the round the guide still points at the building (the hider had no waypoint)
     const play = generateHideSeek(data, 1, { buildingId: boelter.id }).quest!.objectives.find((o) => o.kind === 'hide-seek-role')!;
@@ -338,7 +343,7 @@ describe('multiplayer activity generators', () => {
     expect(generateHideSeek(data, 1, { buildingId: 'way/0' }).quest).toBeNull();
   });
   it('Class Rush plan mirrors the server target and rejects off-campus rooms', () => {
-    const on = W.classrooms.classrooms.find((c) => c.osmBuildingId)!;
+    const on = indexQuestData(data).rooms[0]!;
     const r = classRushPlan(data, on.id, 10_000, 4_000);
     expect(r.quest!.timeLimitMs).toBe(6_000);
     checkObjective(r.quest!.objectives[0]!);
@@ -370,6 +375,8 @@ describe('sparse or broken data never throws', () => {
       ucla: { ...W.ucla, buildings: W.ucla.buildings.filter((b) => ['ROYCE', 'POWELL', 'BOELTER', 'MS'].includes(b.code ?? '')), busStops: [] },
       classrooms: { ...W.classrooms, classrooms: W.classrooms.classrooms.filter((c) => ['ROYCE', 'POWELL', 'BOELTER', 'MS'].includes(c.buildingCode)) },
     });
+    // the four halls stand in for buildings with fleshed-out interiors (THE ENTERABLE RULE): their rooms are reachable
+    tiny.importance = importanceContext({ signature: tiny.zones.ucla!.buildings.map((b) => b.id) });
     expect(generateFirstDay(tiny, 5).quest).not.toBeNull();
     expect(generateFirstDay(tiny, 5, { stops: 5 }).quest).toBeNull();
     expect(generateFinalsDelivery(tiny, 5).quest).toBeNull();     // no POIs
@@ -402,7 +409,7 @@ describe('generators: hostile options and solvability', () => {
       ucla: JSON.parse(JSON.stringify(W.ucla)), rosebowl: W.rosebowl ? JSON.parse(JSON.stringify(W.rosebowl)) : null,
       classrooms: JSON.parse(JSON.stringify(W.classrooms)), dorms: W.dorms ? JSON.parse(JSON.stringify(W.dorms)) : null,
       // the same inputs as helpers.loadWorld() gives `data` (facts supply the landmark plaque texts)
-      facts: W.facts ? JSON.parse(JSON.stringify(W.facts)) : null,
+      facts: W.facts ? JSON.parse(JSON.stringify(W.facts)) : null, dining: W.dining ? JSON.parse(JSON.stringify(W.dining)) : null,
       pois: W.pois ? JSON.parse(JSON.stringify(W.pois)) : null, tunnels: W.tunnels ? JSON.parse(JSON.stringify(W.tunnels)) : null,
       ...(data.seatSections ? { seatSections: JSON.parse(JSON.stringify(data.seatSections)) } : {}),
     }));
@@ -469,6 +476,8 @@ describe('generators: hostile options and solvability', () => {
 describe('rules checked on synthetic worlds (the real files never exercise them)', () => {
   const bounds = { minX: -500, maxX: 500, minZ: -500, maxZ: 500 };
   const bld = (id: string, x: number, name?: string, kind?: string) => ({ id, ...(name ? { name } : {}), ...(kind ? { kind } : {}), centroid: [x, 0] as [number, number], entrances: [[x, 10] as [number, number]], height: 12 });
+  // synthetic halls stand in for buildings with fleshed-out interiors (THE ENTERABLE RULE), so their rooms are reachable
+  const open = (ids: string[]) => importanceContext({ signature: ids });
   const room = (id: string, buildingId: string, extra: Record<string, unknown> = {}) => ({
     id, buildingCode: 'XX', buildingName: `Hall ${buildingId}`, room: id.split('-')[1]!, floor: 1, features: [], photos: [`photos/${id}.webp`],
     generalAssignment: true, osmBuildingId: buildingId, ...extra,
@@ -478,6 +487,7 @@ describe('rules checked on synthetic worlds (the real files never exercise them)
     const d = {
       zones: { ucla: { id: 'ucla' as const, bounds, buildings: [bld('a', 0, 'A'), bld('b', 40, 'B'), bld('c', 80, 'C'), bld('d', 120, 'D'), bld('e', 160, 'E')], busStops: [] } },
       classrooms: [room('A-1', 'a'), room('B-1', 'b'), room('C-1', 'c'), room('D-1', 'd'), room('E-1', 'e', { offCampusId: 'clark' }), room('E-2', 'e', { offCampusId: 'clark' })],
+      importance: open(['a', 'b', 'c', 'd', 'e']),
     };
     for (let seed = 0; seed < 60; seed++) {
       const fd = generateFirstDay(d, seed).quest!;
@@ -494,6 +504,7 @@ describe('rules checked on synthetic worlds (the real files never exercise them)
       zones: { ucla: { id: 'ucla' as const, bounds, buildings: [bld('a', 0, 'A'), bld('b', 30, 'B')], busStops: [] } },
       classrooms: [room('A-1', 'a'), room('A-2', 'a'), room('A-3', 'a'), room('A-4', 'a'), room('B-1', 'b')],
       pois: [{ id: 'node/1', kind: 'cafe' as const, name: 'Counter', zone: 'ucla' as const, pos: [0, 5] as [number, number], buildingId: 'a' }],
+      importance: open(['a', 'b']),
     };
     for (let seed = 0; seed < 60; seed++) {
       const q = generateFinalsDelivery(d, seed).quest!;
@@ -512,14 +523,17 @@ describe('rules checked on synthetic worlds (the real files never exercise them)
     const { buildStampBook, stampKey } = await import('../../../shared/quests.ts');
     const { buildingImportance } = await import('../../../shared/importance.ts');
     const { importanceOfQuestData } = await import('../../../shared/quests/data.ts');
-    // 'a' hosts a classroom (clause a of shared/importance.ts); 'x' is named but nothing makes it important
+    // 'a' hosts a classroom in a signature interior; 'c' hosts one with only a generic interior (no door); 'x' is named
+    // but nothing makes it important
     const room = { id: 'A-1', buildingCode: 'A', buildingName: 'A', room: '1', floor: 1, features: [], photos: [], generalAssignment: true, osmBuildingId: 'a' };
-    const book = buildStampBook({ zones: { ucla: { id: 'ucla', bounds, buildings: [bld('a', 0, 'A'), bld('x', 120, 'X'), bld('anon', 40), bld('part', 80, 'Tower', 'part')], busStops: [] } }, classrooms: [room] });
+    const generic = { ...room, id: 'C-1', buildingCode: 'C', buildingName: 'C', osmBuildingId: 'c' };
+    const book = buildStampBook({ zones: { ucla: { id: 'ucla', bounds, buildings: [bld('a', 0, 'A'), bld('c', 160, 'C'), bld('x', 120, 'X'), bld('anon', 40), bld('part', 80, 'Tower', 'part')], busStops: [] } }, classrooms: [room, generic], importance: importanceContext({ classrooms: [room, generic], signature: ['a'] }) });
     expect(book.keys.building).toEqual([stampKey('building', 'a')]);
+    expect(book.keys.classroom).toEqual([stampKey('classroom', 'A-1')]);
     const real = buildStampBook(data);
     const ctx = importanceOfQuestData(data);
     const named = new Set([...W.ucla.buildings, ...(W.rosebowl?.buildings ?? [])].filter((b) => b.name && (b.kind as string) !== 'part' && buildingImportance(b, ctx).enterable).map((b) => stampKey('building', b.id)));
     expect(new Set(real.keys.building)).toEqual(named);
-    expect(named.size).toBeGreaterThan(100);
+    expect(named.size).toBeGreaterThan(20);
   });
 });

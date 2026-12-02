@@ -1,5 +1,6 @@
 // UI root: builds all overlay widgets into #ui and updates them once per frame.
 
+import './kit.ts';
 import './styles.css';
 import type { Input } from '../player/input.ts';
 import { FullMap } from './fullmap.ts';

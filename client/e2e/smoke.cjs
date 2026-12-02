@@ -31,7 +31,7 @@ const POWELL = 'way/422876626';
 
   // ---- HUD: only the location line, the Menu button, the minimap (prompt / toasts come and go)
   const hud = await page.evaluate(() => ({
-    buttons: [...document.querySelectorAll('.hud-buttons button')].filter((b) => b.offsetParent !== null).map((b) => b.textContent.trim()),
+    buttons: [...document.querySelectorAll('.hud-buttons button')].filter((b) => b.offsetParent !== null).map((b) => b.textContent.trim() || b.getAttribute('aria-label') || ''),
     chat: !!document.querySelector('#chat-input, .chat-input, #chat'),
     fps: !!document.querySelector('#fps-toggle'),
   }));

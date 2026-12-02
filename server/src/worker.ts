@@ -16,7 +16,7 @@ import { Hub } from './hub.ts';
 import { Room } from './room.ts';
 import { WeatherService, attachWeather } from './weather/index.ts';
 import { worldQuestConfigs, worldTunnels } from './worldData.ts';
-import { loadWorldAnchors } from './worldAnchors.ts';
+import { loadWorldAnchors, reachableRooms } from './worldAnchors.ts';
 import { worldFilesFrom, type WorldFiles } from './worldFiles.ts';
 
 export interface Env {
@@ -29,7 +29,7 @@ export interface Env {
 
 /** The published world files the Hub reads (client/public/world, served from the assets under /world/). */
 const WORLD_FILES = [
-  'classrooms.json', 'ucla.json', 'rosebowl.json', 'jrs.json', 'dorms.json', 'tunnels.json', 'facts.json', 'pois.json', 'courtyards.json',
+  'classrooms.json', 'ucla.json', 'rosebowl.json', 'jrs.json', 'dorms.json', 'dining.json', 'tunnels.json', 'facts.json', 'pois.json', 'courtyards.json',
 ];
 
 const log = (m: string): void => console.log(m);
@@ -67,20 +67,21 @@ export class GameRoom extends DurableObject<Env> {
 
   private setUp(files: WorldFiles): void {
     const classrooms: readonly TargetRoom[] = parseClassroomFile(files.read('classrooms.json')) ?? BUILTIN_CLASSROOMS;
-    // Same options as server.ts startServer() with its defaults.
+    const world = loadWorldAnchors([files], log);
+    // Same options as server.ts startServer() with its defaults: Class Rush only targets rooms in enterable buildings.
     this.hub = new Hub({
       now: Date.now,
       random: Math.random,
-      classrooms: () => classrooms,
+      classrooms: () => reachableRooms(classrooms, world),
       minClaimMs: 3_000,
       spaceChangeMinMs: 1_000,
       quests: { configs: worldQuestConfigs([files], log) },
       minigames: { tunnels: worldTunnels([files], log) },
-      world: loadWorldAnchors([files], log),
+      world,
     });
 
     // Live weather for the default zones (ucla, rosebowl, jrs), polled only while someone is connected; the
-    // service keeps its own 10 minute spacing per zone, so reconnects do not refetch.
+    // service keeps its own 60 minute spacing per zone, so reconnects do not refetch.
     const weatherOn = !/^(off|0|false|no)$/i.test(this.env.WEATHER ?? '');
     const weather = new WeatherService({ log: (m) => log(`weather: ${m}`) });
     attachWeather({ broadcast: (m) => this.hub.broadcastAll(m), onJoin: (cb) => this.hub.onJoin((send) => cb(send)) }, weather);

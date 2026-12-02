@@ -62,20 +62,23 @@ export function onImportanceChanged(fn: () => void): () => void { listeners.add(
 /** The rule's input from parsed world files (any optional file may be null). */
 export function importanceInputFromFiles(files: {
   zones: Partial<Record<ZoneId, Pick<Zone, 'buildings'> | null | undefined>>; classrooms?: ClassroomFile | null; dorms?: DormFile | null;
-  tunnels?: TunnelFile | null; facts?: FactFile | null; pois?: PoiFile | null;
+  tunnels?: TunnelFile | null; facts?: FactFile | null; pois?: PoiFile | null; dining?: DiningVenues | null;
 }): ImportanceInput {
   return {
     zones: files.zones, classrooms: files.classrooms?.classrooms ?? null, offCampus: files.classrooms?.offCampus ?? null,
-    dorms: files.dorms?.dorms ?? null, tunnelNodes: files.tunnels?.nodes ?? null, factPlaces: files.facts?.places ?? null, pois: files.pois?.pois ?? null,
+    dorms: files.dorms?.dorms ?? null, dining: files.dining?.venues ?? null, tunnelNodes: files.tunnels?.nodes ?? null, factPlaces: files.facts?.places ?? null, pois: files.pois?.pois ?? null,
   };
 }
+
+/** The slice of dining.json the rule reads. */
+export type DiningVenues = { venues: ReadonlyArray<{ buildingId?: string | null; entry?: string }> };
 
 const fetchJson = loadJson; // shared with every other reader of these files (data/json.ts)
 
 /** Fetch the files the rule reads besides the zone + classroom list (already loaded by the caller) and install it. */
 export async function loadImportance(ucla: Pick<Zone, 'buildings'>, classrooms: ClassroomFile | null, base = 'world/'): Promise<ImportanceCtx> {
-  const [dorms, tunnels, facts, pois] = await Promise.all([
-    fetchJson<DormFile>(`${base}dorms.json`), fetchJson<TunnelFile>(`${base}tunnels.json`), fetchJson<FactFile>(`${base}facts.json`), fetchJson<PoiFile>(`${base}pois.json`),
+  const [dorms, dining, tunnels, facts, pois] = await Promise.all([
+    fetchJson<DormFile>(`${base}dorms.json`), fetchJson<DiningVenues>(`${base}dining.json`), fetchJson<TunnelFile>(`${base}tunnels.json`), fetchJson<FactFile>(`${base}facts.json`), fetchJson<PoiFile>(`${base}pois.json`),
   ]);
-  return installImportance(importanceInputFromFiles({ zones: { ucla }, classrooms, dorms, tunnels, facts, pois }));
+  return installImportance(importanceInputFromFiles({ zones: { ucla }, classrooms, dorms, dining, tunnels, facts, pois }));
 }
