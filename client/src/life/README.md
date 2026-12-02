@@ -17,6 +17,8 @@ Nothing in client/src/ambient is modified; the ambient random walkers keep runni
 | `chatter.ts`, `bubbles.ts` | line selection + rate limiting (pure), DOM bubbles / captions |
 | `clubs.ts`, `clubsView.ts` | club data, booth placement, members, hidden extras, RC flight |
 | `feature.ts` | wiring (registered in app/index.ts after `ambient`) |
+| `mascots.ts` | Joe Bruin and Josie Bruin: stops read from the data (Bruin Bear / Bruin Plaza, Royce Quad, Pauley north plaza by the Wooden statue, Rose Bowl sideline), walk-graph routes, the tour on the shared clock, scheduled acts |
+| `mascotView.ts` | a mascot = the player avatar rig dressed in its costume GLB (`tools/blender/characters/bruin_mascots.py`); emote poses via `social/rig.ts` |
 | `data/lines/*.ts` | the original line bank (stem / arts / life) + schema |
 | `RESEARCH.md` | what was verified, with sources; what was not |
 
@@ -27,6 +29,15 @@ streams emit a trip per cycle when `hash(seed, stream, cycle) < rate(hour)`; the
 with the same clock see the same people in the same places (tests/life/crowd.test.ts). Local-only: dodging the
 player, the keep-apart nudge, glancing, waving back, chatter lines. A cold path cache delays far trips by a census or
 two after a teleport (a bigger A* budget is used then).
+
+## Joe and Josie Bruin
+Wired by `app/features/mascots.ts` (after `campusLife`). Same determinism: position and scheduled act are functions of
+the stop data, the walk graph and `serverNow()`, so every client sees them in the same place. Local only: turning to
+a nearby player, the greeting bubble, the E reaction (wave, high five, 8-clap; the 8-clap also starts the player's),
+the photo-mode pose. Lines: `data/lines/mascots.ts`. Minimap and full map draw a paw marker for each. Test hook:
+`window.__game.mascots`. Tests: `tests/life/mascots.test.ts`; journeys `bruin-mascots` and `bruin-mascots-rosebowl` of
+the verify skill. Rose Bowl: `roseBowlStop()` takes the student section as (u, v) in the stadium frame; until the
+stadium data has one they stand on the west sideline at midfield.
 
 ## Merge notes
 * Existing files touched: `client/src/app/index.ts` (import + one FEATURES line after `ambient`). That's all.
