@@ -1,0 +1,11 @@
+{
+  // Type-checks the Cloudflare Worker (src/worker.ts and everything it imports) against the Workers runtime
+  // types instead of Node's, so a Node-only API slipping into the Hub's code fails `npm run typecheck`.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["src/worker.ts"],
+  "exclude": []
+}

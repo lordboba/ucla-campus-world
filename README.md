@@ -325,3 +325,15 @@ docker run -p 8787:8787 ucla-campus-world
 ```
 
 Any host that runs a container and supports WebSockets will work. Behind a reverse proxy set `TRUST_PROXY=1` (one proxy; the per-address cap of 16 sockets then counts the real client address from `X-Forwarded-For`) or raise `MAX_CONN_PER_IP`; if the page is served from another origin than the socket, list it in `ALLOWED_ORIGINS`. `.github/workflows/ci.yml` runs the tests and the build on every push to `main` and on pull requests.
+
+**Cloudflare Workers.** `wrangler.jsonc` deploys the same game to Cloudflare (uclasimulator.com): the built client as static assets, and the `/ws` endpoint in a Worker (`server/src/worker.ts`) that hands every socket to one Durable Object running the same `Hub` as the Node server. Try it locally with `npm run dev:worker` (builds the client, then `wrangler dev` on http://localhost:8787), and deploy from the repository root with:
+
+```bash
+npm run build
+```
+
+```bash
+npx wrangler deploy
+```
+
+The Durable Object keeps players, Class Rush scores and leaderboards in memory, so they start fresh when it unloads (after the last player leaves, or on a redeploy). Set the `WEATHER` variable in `wrangler.jsonc` to `off` to stop the live weather poll there.
