@@ -5,6 +5,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
+import { stopOutsideOutlines } from '../../shared/stopPlacement.ts';
 import { serverExtraEntrances } from '../../shared/extraEntrances.ts';
 import { buildingImportance, importanceContext, type ImportanceBuilding, type ImportanceCtx } from '../../shared/importance.ts';
 import type { ZoneId } from '../../shared/types.ts';
@@ -36,7 +37,7 @@ export function anchorsOfZone(zone: ZoneFile, importance?: ImportanceCtx | null,
     const b = buildings.get(d.buildingId);
     if (b && !b.entrances.some((e) => Math.hypot(e[0] - d.pos[0], e[1] - d.pos[1]) < 0.5)) b.entrances.push([d.pos[0], d.pos[1]] as const);
   }
-  return { stops: (zone.busStops ?? []).map((s) => [s.pos[0], s.pos[1]] as const), buildings };
+  return { stops: (zone.busStops ?? []).map((s) => stopOutsideOutlines(s.pos, zone.buildings ?? []) as XZ), buildings };
 }
 
 export interface CourtDoor { buildingId: string; pos: [number, number] }

@@ -2,6 +2,7 @@
 // world/classrooms.json. When a file is missing (404, or the dev server's HTML
 // fallback) a small generated fixture is used instead so the client still runs.
 
+import { stopOutsideOutlines } from '../../../shared/stopPlacement.ts';
 import { RETURN_STOPS } from '../../../shared/returnPoints.ts';
 import type { ClassroomFile, CourtyardFile, PassageFile, Zone, ZoneId } from '../../../shared/types.ts';
 import { applyCourtyards } from '../courtyards/apply.ts';
@@ -66,6 +67,8 @@ export function loadZone(id: ZoneId): Promise<LoadedZone> {
         zone.areas ??= []; zone.trees ??= []; zone.busStops ??= [];
         for (const b of zone.buildings) b.entrances ??= [];
         applyDisplayNames(zone);
+        // a stop mapped just inside a building outline stands outside its wall (shared/stopPlacement.ts; the server does the same)
+        for (const s of zone.busStops) s.pos = stopOutsideOutlines(s.pos, zone.buildings);
         // outlines a walk-in landmark model replaces (Drake's grandstand block) are not part of the zone
         dropReplacedOutlines(zone);
         // doors of landmark buildings follow their models: gates of walk-in stadiums, modelled entrances (in memory only)
