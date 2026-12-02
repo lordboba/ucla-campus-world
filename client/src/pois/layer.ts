@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import type { Poi, ZoneId } from '../../../shared/types.ts';
 import type { QualityPreset } from '../../../shared/protocol-ext.ts';
+import { buildBannerGeometry, buildBannerMesh, createBannerMaterial, createBannerTexture, planBanners } from './banners.ts';
 import { PROP_TYPES, type PropType } from './classify.ts';
 import { PlaceDirectory, stampInteractables, type PoiInteractable } from './directory.ts';
 import { GeomBuilder } from './geom.ts';
@@ -29,6 +30,8 @@ export interface PoiLayerOptions extends PoiPlanOptions {
   createCanvas?: () => HTMLCanvasElement;
   /** Height of flat markings / court surfaces above groundAt (default 0.06). */
   markingLift?: number;
+  /** Hang UCLA / Big Ten banners on the street lamps (default: the UCLA campus zone only; needs a canvas like signs). */
+  banners?: boolean;
   /** Prop types with at most this many instances in a chunk are baked into the chunk's static mesh (default 2). */
   bakeThreshold?: number;
 }
@@ -42,6 +45,8 @@ export interface PoiLayerStats {
   triangles: number; visibleTriangles: number;
   instances: Record<PropType, number>;
   signs: number; visibleSigns: number;
+  /** Lamps carrying a pair of banners (0 without a canvas). */
+  banners: number;
   solids: number; corridors: number;
 }
 
@@ -98,6 +103,8 @@ export class PoiLayer {
   private readonly items: Item[] = [];
   private readonly geometries: THREE.BufferGeometry[] = [];
   private readonly materials: THREE.Material[] = [];
+  private readonly textures: THREE.Texture[] = [];
+  private bannerCount = 0;
   private readonly instanced: THREE.InstancedMesh[] = [];
   private signLayer: SignLayer | null = null;
   private readonly ownsWind: boolean;
@@ -137,6 +144,13 @@ export class PoiLayer {
     };
     let fountainWater: THREE.BufferGeometry | null = null, flagGeom: THREE.BufferGeometry | null = null;
     let lampGlow: THREE.BufferGeometry | null = null;
+    const canDraw = !!opts.createCanvas || typeof document !== 'undefined';
+    let banner: { geom: THREE.BufferGeometry; mat: THREE.Material } | null = null;
+    if ((opts.banners ?? opts.zone === 'ucla') && canDraw) {
+      const tex = createBannerTexture(opts.createCanvas ? opts.createCanvas() : document.createElement('canvas'));
+      this.textures.push(tex);
+      banner = { geom: this.trackG(buildBannerGeometry()), mat: this.track(createBannerMaterial(tex, this.uniforms)) };
+    }
 
     const keys = [...plan.chunks.keys()].sort();
     for (const key of keys) {
@@ -171,6 +185,17 @@ export class PoiLayer {
           const mesh = new THREE.InstancedMesh(flagGeom, flagMat, n);
           for (let i = 0; i < n; i++) mesh.setMatrixAt(i, compose(list, i, FLAGPOLE_TOP_Y - 0.15, 1));
           this.addInstanced(mesh, `poi-flag-${key}`, PROP_BUDGET.flagpole.dist * scale, false, 2.5);
+        }
+      }
+
+      const lampList = chunk.props.get('lamp');
+      if (banner && lampList) {
+        const list = planBanners(lampList, PROP_STRIDE, groundAt);
+        this.bannerCount += list.length;
+        if (list.length) {
+          const mesh = buildBannerMesh(banner.geom, banner.mat, list);
+          this.geometries.push(mesh.geometry);
+          this.addInstanced(mesh, `poi-banners-${key}`, PROP_BUDGET.lamp.dist * 0.75 * scale, false, 1);
         }
       }
 
@@ -290,6 +315,7 @@ export class PoiLayer {
       triangles: this.totalTris, visibleTriangles: visibleTriangles + (signs ? signs.triangles : 0),
       instances: { ...this.plan.propCounts },
       signs: signs ? signs.specs.length : 0, visibleSigns: signs ? signs.visibleCount : 0,
+      banners: this.bannerCount,
       solids: this.solids.length, corridors: this.plan.corridors.length,
     };
   }
@@ -300,6 +326,7 @@ export class PoiLayer {
     for (const m of this.instanced) m.dispose();
     for (const g of this.geometries) g.dispose();
     for (const m of this.materials) m.dispose();
+    for (const t of this.textures) t.dispose();
     if (this.signLayer) this.signLayer.dispose();
     this.group.removeFromParent();
     this.group.clear();

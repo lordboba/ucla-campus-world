@@ -1,5 +1,5 @@
 // Cloudflare Workers deploy of the whole game: the built client (client/dist) as static assets, plus multiplayer.
-// The WebSocket at /ws (and /healthz) goes to the Worker in server/src/worker.ts, which hands it to one global
+// The WebSocket at /ws (and /healthz, /stats) goes to the Worker in server/src/worker.ts, which hands it to one global
 // Durable Object (GameRoom) running the same Hub as the Node server. Every other path is served straight from
 // the assets without running the Worker. The Dockerfile still runs the Node server (server/src/index.ts) instead.
 // Cloudflare build settings: build command `npm --prefix client ci && npm run build`, deploy command `npx wrangler deploy`.
@@ -18,7 +18,7 @@
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
     // only these paths reach the Worker; everything else is a static file
-    "run_worker_first": ["/ws", "/healthz"]
+    "run_worker_first": ["/ws", "/healthz", "/stats"]
   },
   "durable_objects": {
     "bindings": [{ "name": "GAME_ROOM", "class_name": "GameRoom" }]
