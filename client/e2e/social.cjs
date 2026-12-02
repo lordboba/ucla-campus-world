@@ -239,8 +239,9 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await a.evaluate(() => window.__game.social.quickChat('over-here'));
     await b.evaluate(() => window.__game.social.quickChat('follow-me'));
     await sleep(400); await shot(b, 'quick-chat-bubbles-two-avatars');
-    for (let i = 0; i < 4; i++) await a.evaluate(() => window.__game.social.quickChat('gg'));
-    check('pings are rate limited (burst of 3)', !(await a.evaluate(() => window.__game.social.quickChat('gg'))));
+    // the whole burst in ONE page task: across separate round trips a slow machine lets the limiter refill in between
+    const burst = await a.evaluate(() => Array.from({ length: 8 }, () => !!window.__game.social.quickChat('gg')));
+    check('pings are rate limited (burst of 3)', burst.filter(Boolean).length <= 3 && burst[burst.length - 1] === false, burst);
 
     // ---------------- appearance propagates
     const enc = await a.evaluate(() => window.__game.social.setAppearance({ body: '#6a4bb3', secondary: '#ffd100', top: 'varsity', bottom: 'shorts', hat: 'cap', glasses: 'shades', pack: 'daypack', hair: 5, tone: 2 }));
