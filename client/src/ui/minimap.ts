@@ -23,6 +23,9 @@ export class Minimap {
   private zoneId: string | null = null;
   private acc = 1;
   private size = 184;
+  /** "N online" chip under the disc: you plus the other connected players; hidden while offline. */
+  private playersEl = h('div', { class: 'minimap-players hidden', id: 'player-count', 'aria-live': 'polite' });
+  private online = false;
   /**
    * Optional painter for the minimap while the player is indoors (e.g. the tunnel schematic); return true when
    * it drew something, false to fall back to the "Indoors" notice. (g, canvas size in px, device pixel ratio)
@@ -45,8 +48,12 @@ export class Minimap {
   constructor(private host: UiHost) {
     this.el = h('div', { class: 'minimap-wrap hidden' },
       h('div', { class: 'minimap', title: 'Open map (M)', onclick: () => host.bus.emit('ui:map', { open: true }) }, this.canvas),
-      h('div', { class: 'minimap-n' }, 'N'));
+      h('div', { class: 'minimap-n' }, 'N'), this.playersEl);
     this.g = this.canvas.getContext('2d')!;
+    host.bus.on('net:status', ({ status }) => { this.online = status === 'online'; this.updatePlayers(); });
+    host.bus.on('net:welcome', () => { this.online = true; this.updatePlayers(); });
+    host.bus.on('net:joined', () => this.updatePlayers());
+    host.bus.on('net:left', () => this.updatePlayers());
   }
 
   show(): void { this.el.classList.remove('hidden'); }
@@ -99,10 +106,21 @@ export class Minimap {
     this.bitmap = c; this.zoneId = zone.id;
   }
 
+  /** Text of the player-count chip (unit tested). */
+  static playersText(n: number): string { return `${n} player${n === 1 ? '' : 's'} online`; }
+
+  private updatePlayers(): void {
+    this.playersEl.classList.toggle('hidden', !this.online);
+    if (!this.online) return;
+    const text = Minimap.playersText(this.host.remoteStates().length + 1);
+    if (this.playersEl.textContent !== text) this.playersEl.textContent = text;
+  }
+
   update(dt: number): void {
     this.acc += dt;
     if (this.acc < 0.08) return;
     this.acc = 0;
+    this.updatePlayers();
     const zone = this.host.mapZone?.() ?? this.host.currentZone();
     if (!zone) return;
     if (this.zoneId !== zone.id) this.prepare(zone);
