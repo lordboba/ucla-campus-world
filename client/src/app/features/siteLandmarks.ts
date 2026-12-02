@@ -13,7 +13,7 @@
 // info card per sculpture (title + artist) on interaction.
 // Our procedural versions (app/features/landmarks.ts) step aside through landmarks/supersede.ts and come back when
 // the setting is off or a model fails to load; registry entry, fact plaque position and grapple points are ours
-// either way. Also here: the player faces Royce Hall from the quad when the game starts (world/loader.ts SPAWN_OVERRIDES).
+// either way. Also here: the player faces Powell Library from the quad when the game starts (world/loader.ts SPAWN_OVERRIDES).
 //
 // NEXT BATCH (no code needed unless noted):
 //   - Kerckhoff Hall, Drake Stadium (building landmarks, manifest.buildingId set): the exterior scene loads them,
@@ -412,15 +412,19 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   // the procedural pieces are rebuilt on a preset change (after this event's other listeners ran)
   game.bus.on('quality:changed', () => { queueMicrotask(plaques); });
 
-  // ------------------------------------------------------------------ spawn: face Royce Hall across the quad
+  // ------------------------------------------------------------------ spawn: face Powell Library from the quad
   const spawnView = (zone: ZoneId): { spawn: [number, number]; lookAt: [number, number]; yaw: number } | null => {
     const o = SPAWN_OVERRIDES[zone];
     return o ? { spawn: o.spawn, lookAt: o.lookAt, yaw: yawTo(o.spawn, o.lookAt) } : null;
   };
   game.bus.on('game:started', () => {
-    const v = spawnView(game.state.zone), pos = game.state.pos;
-    // only somebody still standing where they appeared (not a restored position)
-    if (v && !game.state.interior && Math.hypot(pos[0] - v.spawn[0], pos[2] - v.spawn[1]) < 1.5) game.player.face(v.yaw);
+    // after the other Play listeners: bus/travel.ts scatters each player onto a 1.2 - 2 m ring around the spawn
+    // (bus/landing.ts scatterSpot), so aim from where they actually stand
+    queueMicrotask(() => {
+      const v = spawnView(game.state.zone), pos = game.state.pos;
+      // only somebody still standing where they appeared (not a restored position)
+      if (v && !game.state.interior && Math.hypot(pos[0] - v.spawn[0], pos[2] - v.spawn[1]) < 2.5) game.player.face(yawTo([pos[0], pos[2]], v.lookAt));
+    });
   });
 
   const service: SiteLandmarksService = {
