@@ -43,7 +43,8 @@ a loader that reads it should drop the legacy boxes of the same kind (tops 3.4 =
            the roofed tunnel, and at the south end the tunnels' walls on to the court wall), 'headwall' (parapet
            over the tunnel mouth, at the back of the well), 'parapet' (rim; continuous, base = fascia foot so the
            concourse passes beneath it), 'fence' (all 98 perimeter runs + 2 returns onto the pavilion's entry
-           tower), 'fieldtunnel' (cheeks and lintel of the players' tunnel cut), 'door' (the closed doors under that lintel: the cut's end), 'concourse' (the concourse's
+           tower), 'fieldtunnel' (cheeks and lintel of the players' tunnel cut), 'door' (the closed doors under that lintel: the cut's end), 'rail' (the Field Club's glass rail behind
+           its last row, in the seat slots only: the aisles are the way in), 'concourse' (the concourse's
            inner wall under row 41; over each tunnel a lintel from the tunnel's clear height), 'court' (the Court
            of Champions wall across the south concourse under row 65: a lintel over the tunnels and, from 4.4 m, over
            the main portal). The main tunnel (id 0) has no walls from the inner wall to the court wall: the two
@@ -73,6 +74,12 @@ a loader that reads it should drop the legacy boxes of the same kind (tops 3.4 =
            slope 1:1, climbable under player/climbRule.ts; ESTIMATE of where the real field gates are).
            kind 'door' {open:false}: the players' tunnel on the south axis, a cut at field level from the field
            (a) to closed doors (b): a dead end by design, nothing walkable behind it.
+  places   [{id, name, kind, pos:[x,z], y, ring:[[x,z],...], rows, gates, note}]: named places players look for:
+           'student-section' (kind 'section': the UCLA student section, east lower bowl), 'field-club' (kind 'club':
+           the south end zone's premium rows), 'mascot-spot' (kind 'sideline': a clear spot on the east apron, no
+           ring). pos = a walkable spot on row rows[1] // 2 + 1 at height y; ring = the seats' plan from the field
+           wall to the front of the row after the last. client/src/rosebowl/places.ts lists them on the map and in
+           the directory and names them in the HUD; check_manifest.py 13 walks to them.
   approach {from:[x,z], a:[x,z], b:[x,z], height, tunnel}: the main way in. `from` = centre of the south plaza;
            a-b = the main portal (Gate A) in the court wall, `height` clear; behind it a vestibule funnels into
            tunnel `tunnel`. A walker heading due north from `from` or from the shuttle stop gets to the
@@ -147,6 +154,13 @@ materials.define('concrete_sh', texture=_noise_tex((0.70, 0.68, 0.64), 0.06, 20,
                  emit=((0.62, 0.61, 0.58), 0.20))
 materials.define('seat_red_sh', texture=_noise_tex((0.33, 0.07, 0.10), 0.08, 40, 9), tile=(2.0, 0.5), rough=0.6,
                  emit=((0.55, 0.12, 0.16), 0.18))
+materials.define('seat_blue', texture=_noise_tex((0.09, 0.27, 0.52), 0.07, 40, 18), tile=(2.0, 0.5), rough=0.6)    # UCLA blue
+materials.define('seat_gold', texture=_noise_tex((0.95, 0.72, 0.05), 0.06, 40, 19), tile=(2.0, 0.5), rough=0.55)   # UCLA gold
+materials.define('club_seat', texture=_noise_tex((0.13, 0.19, 0.38), 0.05, 40, 20), tile=(1.0, 0.5), rough=0.45)   # padded navy leather
+materials.define('club_deck', texture=_noise_tex((0.42, 0.38, 0.34), 0.05, 24, 21), tile=(2.0, 2.0), rough=0.8)    # composite deck
+materials.define('den_blue', color=(0.10, 0.30, 0.56), rough=0.7)
+materials.define('ucla_gold', color=(1.0, 0.78, 0.0), emit=((1.0, 0.8, 0.1), 0.12), rough=0.5)
+materials.define('club_glass', color=(0.55, 0.68, 0.72), metal=0.2, rough=0.1)
 materials.define('walk', texture=_noise_tex((0.82, 0.77, 0.66), 0.05, 24, 17), tile=(3.0, 3.0), rough=0.9)   # light paving stripes to the portals
 
 
@@ -310,9 +324,37 @@ for j in range(NBAY):
         a += w_
 
 
-def seat_mat(th0, th1):
-    u, v = cuv(0.5, (th0 + th1) / 2)
-    return 'seat_red' if abs(v) < 70.0 else 'bench'     # maroon sides wrap into the corners (2018 aerials)
+# SEAT COLOURS go by whole SECTION (bay j = the seats from tunnel j to tunnel j + 1), the same on all four quarters:
+# maroon chairs on both sidelines wrapping into the corners, aluminium benches in the ends (2018 aerials). The line
+# between them is the tunnel nearest |v| = 70 m at mid depth, so no section is split between the two and the
+# change stands at the same tunnel in every corner (it used to follow |v| < 70 slot by slot: a staircase).
+def _bay_v(j):
+    return abs(cuv(0.5, th_at(j * BAY))[1])
+
+
+RB0 = min(range(1, 7), key=lambda j: abs(_bay_v(j) - 70.0))
+RED_BAYS = set(range(RB0, 14 - RB0)) | set(range(14 + RB0, 28 - RB0))
+# THE UCLA STUDENT SECTION ("The Den"): the lower bowl of the EAST stand, behind the visitors' bench, from the
+# south-east corner to midfield (UCLA Athletics 2021 / 2024: student seating on the visiting team's sideline,
+# sections 2-8; the home bench is on the west, press-box side). Rows 1 to the cross-aisle, blue chairs with gold
+# front and back rows, Den banners on the field wall and on its tunnels' head walls. ESTIMATE of the exact sections:
+# the real bowl's section numbers were not matched to this model's tunnels.
+STUDENT_BAYS = (3, 4, 5, 6)
+STUDENT_ROWS = PR                       # rows 1..22 (k 0..21), everything below the cross-aisle
+# THE FIELD CLUB: field-level premium seats in the first rows of the SOUTH end zone, directly behind the end zone
+# (the Rose Bowl's South End Zone Field Club, new for UCLA's 2026 season: ~1,000 seats in the first rows, the front
+# three rows "Club Plus"). Padded navy chairs on a deck floor, a glass rail behind row 9 with gaps at the aisles,
+# FIELD CLUB banners. Reached down the aisles from the cross-aisle, i.e. from the south portal (Gate A) and tunnel 1.
+CLUB_BAYS = (26, 27, 0, 1)
+CLUB_ROWS = 9                           # rows 1..9 (k 0..8)
+
+
+def seat_mat(bay, k=None):
+    if k is not None and bay in STUDENT_BAYS and k < STUDENT_ROWS:
+        return 'seat_gold' if k in (0, STUDENT_ROWS - 1) else 'seat_blue'
+    if k is not None and bay in CLUB_BAYS and k < CLUB_ROWS:
+        return 'club_seat'
+    return 'seat_red' if bay in RED_BAYS else 'bench'
 
 
 def quad(acc, a, b_, c, d, mat, want, ao=1.0):
@@ -393,10 +435,12 @@ GATE_N, GATE_RISE = 6, 0.30
 GATE_L = 1.8
 GATE_S = GATE_L / 62.0                 # its depth as a contour parameter (s < 0 = on the field)
 assert abs(GATE_N * GATE_RISE - (Z0 - FIELD_Z)) < 1e-6
+CHAIRS = ('seat_red', 'seat_blue', 'seat_gold', 'club_seat')       # seat-backed chairs (the ends have benches)
 for (t0, t1, kind, bay) in SLOTS:
-    smat0 = seat_mat(t0, t1)
     tm = (t0 + t1) / 2
     for k in range(NR):
+        smat0 = seat_mat(bay, k)
+        club = smat0 == 'club_seat'
         s0, s1 = S[k], S[k + 1]
         z = zr(k)
         _su, _sv = cuv((s0 + s1) / 2, tm)
@@ -423,14 +467,16 @@ for (t0, t1, kind, bay) in SLOTS:
             quad(B, P3(sm, t0, z), P3(sm, t1, z), P3(s1, t1, z), P3(s1, t0, z), CONC, UP)
             continue
         quad(B, P3(s0, t0, zp), P3(s0, t1, zp), P3(s0, t1, z), P3(s0, t0, z), 'pad' if k == 0 else CONC, want_in, 0.95)
-        quad(B, P3(s0, t0, z), P3(s0, t1, z), P3(s1, t1, z), P3(s1, t0, z), CONC, UP)
+        quad(B, P3(s0, t0, z), P3(s0, t1, z), P3(s1, t1, z), P3(s1, t0, z), 'club_deck' if club and kind == 'S' else CONC, UP)
         if (kind == 'S' or over) and k != PR:
-            sa, sb = s0 + 0.42 * (s1 - s0), s1 - 0.06 * (s1 - s0)
-            zs = z + 0.44
+            # one chair profile everywhere (seat front 0.42 of the tread back, 0.44 m seat, 0.42 m back); the club's
+            # padded chairs sit deeper and higher, with a taller back
+            sa, sb = s0 + (0.36 if club else 0.42) * (s1 - s0), s1 - 0.06 * (s1 - s0)
+            zs = z + (0.48 if club else 0.44)
             quad(B, P3(sa, t0, z), P3(sa, t1, z), P3(sa, t1, zs), P3(sa, t0, zs), smat, want_in, 0.92)
             quad(B, P3(sa, t0, zs), P3(sa, t1, zs), P3(sb, t1, zs + 0.06), P3(sb, t0, zs + 0.06), smat, UP)
-            if smat0 == 'seat_red':     # chair backs
-                quad(B, P3(sb, t0, zs + 0.06), P3(sb, t1, zs + 0.06), P3(sb, t1, zs + 0.42), P3(sb, t0, zs + 0.42), smat, want_in, 0.9)
+            if smat0 in CHAIRS:         # chair backs
+                quad(B, P3(sb, t0, zs + 0.06), P3(sb, t1, zs + 0.06), P3(sb, t1, zs + (0.62 if club else 0.42)), P3(sb, t0, zs + (0.62 if club else 0.42)), smat, want_in, 0.9)
 
 # field access gates: steps from the field up to row 1 at the foot of the tunnel aisle
 ACC_SLOTS = [(t0, t1) for (t0, t1, kind, bay) in SLOTS if kind == 'T' and bay in ACCESS_BAYS]
@@ -543,13 +589,17 @@ def in_tunnel_th(th, s_):
     return False
 
 
-def text_on(acc, fr, txt, uc, v0, size, w, depth, mat, offset=0.0, font=None, shear=0.0, sx=1.0):
+def text_on(acc, fr, txt, uc, v0, size, w, depth, mat, offset=0.0, font=None, shear=0.0, sx=1.0, res=None):
     """Raised letters centred at u=uc, baseline v0, front at w (+n side), extruded `depth` back;
-    sx stretches them horizontally (the sign's script is wide and flowing)."""
+    sx stretches them horizontally (the sign's script is wide and flowing); `res` = curve resolution (Blender's
+    default 12 is far finer than a block capital read from across the bowl needs: 3 keeps the shapes at a quarter
+    of the triangles)."""
     import bpy
     cu = bpy.data.curves.new('lbl', 'FONT')
     cu.body = txt; cu.size = size; cu.extrude = depth / 2; cu.align_x = 'CENTER'; cu.offset = offset
     cu.shear = shear
+    if res:
+        cu.resolution_u = res
     if font and os.path.exists(font):
         cu.font = bpy.data.fonts.load(font)
     ob = bpy.data.objects.new('lbl', cu)
@@ -575,7 +625,7 @@ FONT_N = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
 
 def numeral(fr, txt, uc, vc, size, w, mat='neon_gold'):
     """Plain flat numerals centred on (uc, vc) of the frame, at offset w."""
-    return text_on(B, fr, txt, uc, vc - 0.365 * size, size, w, 0.0, mat, font=FONT_N)
+    return text_on(B, fr, txt, uc, vc - 0.365 * size, size, w, 0.0, mat, font=FONT_N, res=3)
 
 
 def out_frame(s_, ta, tb):
@@ -601,8 +651,86 @@ def portal_frame(s_, t0, t1, h, mat, bay, disc=True):
     geom.fbox(B, fr, L_, L_ + 0.42, 0.0, h + 0.45, 0.16, 0.0, mat)
     geom.fbox(B, fr, 0.0, L_, h, h + 0.45, 0.16, 0.0, mat)
     if disc:
-        geom.shape(B, fr, geom.circle_pts(L_ / 2, h + 1.02, 0.5, 14), w0=0.2, w1=0.0, mat='sign_green', outer_sides=True)
+        geom.shape(B, fr, geom.circle_pts(L_ / 2, h + 1.02, 0.5, 12), w0=0.2, w1=0.0, mat='sign_green', outer_sides=True)
         numeral(fr, gate_no(bay), L_ / 2, h + 1.02, 0.66, 0.215)
+
+
+# --- the UCLA student section and the Field Club: banners, signs, the club's rail -------------------------------
+materials.define('club_navy', color=(0.05, 0.09, 0.20), rough=0.6)
+
+
+def field_wall_frame(t0, t1, s_=-0.004):
+    """Frame on the field face of the field wall over [t0, t1]: +n toward the field, u left -> right for somebody on
+    the field looking at the stand."""
+    p, q = cpt(s_, t0), cpt(s_, t1)
+    fr = Frame(p, q)
+    return fr if Vector(inward(S[0], S[1], (t0 + t1) / 2)).dot(fr.n) > 0 else Frame(q, p)
+
+
+def lettering(fr, txt, uc, vc, width, height, w, mat='ucla_gold'):
+    """Flat block capitals centred on (uc, vc) of the frame, as large as fit `width` x `height`."""
+    size = min(height / 0.73, width / (0.74 * max(1, len(txt))))
+    return text_on(B, fr, txt, uc, vc - 0.365 * size, size, w, 0.0, mat, font=FONT_N, res=3)
+
+
+def banners(bays, rows_mat, texts, tmat, slot_kinds=('S', 'A')):
+    """A fabric banner over the field face of the field wall in every `slot_kinds` slot of `bays`, lettered in the
+    S slots with `texts` in turn, read left to right from the field."""
+    slots = sorted([sl for sl in SLOTS if sl[3] in bays and sl[2] in slot_kinds], key=lambda sl: -sl[0])
+    i = 0
+    for (t0, t1, kind, bay) in slots:
+        fr = field_wall_frame(t0, t1)
+        L_ = fr.L
+        geom.fbox(B, fr, 0.06, L_ - 0.06, FIELD_Z + 0.22, Z0 - 0.12, 0.035, 0.0, rows_mat)
+        geom.fbox(B, fr, 0.06, L_ - 0.06, Z0 - 0.22, Z0 - 0.12, 0.045, 0.0, tmat)           # gold hem
+        if kind == 'S' and texts[i % len(texts)]:
+            lettering(fr, texts[i % len(texts)], L_ / 2, (FIELD_Z + Z0 - 0.34) / 2, L_ - 0.7, 0.85, 0.05, tmat)
+        if kind == 'S':
+            i += 1
+
+
+def headwall_plaque(bays, txt, panel, tmat):
+    """A lettered panel on the field face of the head wall over each tunnel mouth of `bays`."""
+    for (t0, t1, kind, bay) in SLOTS:
+        if kind != 'T' or bay not in bays:
+            continue
+        p, q = cpt(sp1, t0), cpt(sp1, t1)
+        fr = Frame(p, q)
+        if Vector(inward(S[0], S[1], (t0 + t1) / 2)).dot(fr.n) < 0:
+            fr = Frame(q, p)
+        z0_ = zr(PR + 1 + PC)
+        geom.fbox(B, fr, 0.1, fr.L - 0.1, z0_ + 0.08, z0_ + HEAD_H - 0.08, 0.14, 0.1, panel)
+        lettering(fr, txt, fr.L / 2, z0_ + HEAD_H / 2, fr.L - 0.5, 0.5, 0.145, tmat)
+
+
+banners(STUDENT_BAYS, 'den_blue', ['THE DEN', 'UCLA', 'STUDENT', 'SECTION'], 'ucla_gold')
+headwall_plaque(STUDENT_BAYS, 'THE DEN', 'den_blue', 'ucla_gold')
+banners(CLUB_BAYS, 'club_navy', ['FIELD CLUB', ''], 'ucla_gold')
+headwall_plaque(CLUB_BAYS, 'FIELD CLUB', 'club_navy', 'ucla_gold')
+
+# the club's rail: glass panels with an aluminium cap along the back of row CLUB_ROWS in the seat slots (the
+# aisles stay open: that is the way in), and a collision wall along each panel (walls 'rail')
+RAILS = []
+ZRAIL = zr(CLUB_ROWS - 1)
+for (t0, t1, kind, bay) in SLOTS:
+    if kind != 'S' or bay not in CLUB_BAYS:
+        continue
+    sr = S[CLUB_ROWS] - 0.02 / TOT
+    fr = Frame(cpt(sr, t0), cpt(sr, t1))
+    geom.fbox(B, fr, 0.05, fr.L - 0.05, ZRAIL + 0.08, ZRAIL + 1.0, 0.02, -0.02, 'club_glass')
+    beam(B, P3(sr, t0, ZRAIL + 1.03), P3(sr, t1, ZRAIL + 1.03), 0.07, 0.07, 'alu')
+    for th in (t0, t1):
+        beam(B, P3(sr, th, ZRAIL), P3(sr, th, ZRAIL + 1.03), 0.06, 0.06, 'alu')
+    RAILS.append((cpt(sr, t0), cpt(sr, t1)))
+
+# THE MASCOTS' SPOT (Joe and Josie Bruin, modelled elsewhere): kept clear on the east apron in front of the student
+# section, between the visitors' bench area and the field wall, marked only by a thin gold outline on the turf
+_sm = [sl for sl in SLOTS if sl[3] in STUDENT_BAYS]
+TH_DEN = (_sm[0][0] + _sm[-1][1]) / 2                                        # the student section's middle
+_du, _dv = cuv(0.0, TH_DEN)
+MASCOT_UV = (FWID + 9.0, _dv * (FWID + 9.0) / max(_du, 1.0))                  # on the ray from the centre spot
+for (a0, a1, b0, b1) in ((-2.0, 2.0, -2.0, -1.9), (-2.0, 2.0, 1.9, 2.0), (-2.0, -1.9, -2.0, 2.0), (1.9, 2.0, -2.0, 2.0)):
+    lrect(MASCOT_UV[0] + a0, MASCOT_UV[0] + a1, MASCOT_UV[1] + b0, MASCOT_UV[1] + b1, ZL, 'ucla_gold')
 
 
 # --- under the upper rows: inner wall, soffit, raking beams, columns ---------------------------------------
@@ -662,8 +790,8 @@ for i in range(NCOL):
     beam(B, P3(SI, th, ZI - 0.5), P3(1.0, th, zr(NR - 1) - SLAB - 0.5), 0.55, 1.0, 'soffit')
     x, y = cpt(SC, th)
     prism(B, ngon(x, y, 0.8, 4, th), 0.0, 0.5, 'concrete')
-    prism(B, ngon(x, y, 0.6, 14), 0.5, ZCT - 0.35, 'stucco', top=False)
-    geom.frustum(B, ngon(x, y, 0.6, 14), ZCT - 0.35, ngon(x, y, 0.72, 14), ZCT, 'stucco')
+    prism(B, ngon(x, y, 0.6, 12), 0.5, ZCT - 0.35, 'stucco', top=False)
+    geom.frustum(B, ngon(x, y, 0.6, 12), ZCT - 0.35, ngon(x, y, 0.72, 12), ZCT, 'stucco')
     # bracket: from the girder out and up to the foot of the fascia, and a post up to the raking beam
     beam(B, P3(SC, th, ZG - 0.2), P3(1.0 + 0.3 / 62, th, FASCIA0 + 0.25), 0.5, 0.7, 'concrete')
     beam(B, P3(SC, th, ZG - 0.3), P3(SC, th, ZC - 0.6), 0.5, 0.5, 'concrete')
@@ -690,8 +818,8 @@ for (t0, t1, kind, bay) in SLOTS:
         tm = (t0 + t1) / 2
         p = cpt(SO, tm); q = cpt(SO, tm + 0.003)
         fr = Frame(p, q) if Vector((q[0] - p[0], q[1] - p[1], 0)).cross(Vector((0, 0, 1))).dot(Vector(out)) < 0 else Frame(q, p)
-        geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.75, 16), w0=0.12, w1=0.0, mat='neon_red', outer_sides=True)
-        geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.62, 16), w0=0.14, w1=0.12, mat='sign_green', outer_sides=False)
+        geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.75, 12), w0=0.12, w1=0.0, mat='neon_red', outer_sides=True)
+        geom.shape(B, fr, geom.circle_pts(0, FASCIA0 + 1.15, 0.62, 12), w0=0.14, w1=0.12, mat='sign_green', outer_sides=False)
         numeral(fr, gate_no(bay), 0.0, FASCIA0 + 1.15, 0.86, 0.155)
     _fu, _fv = cuv(1.0, (t0 + t1) / 2)
     if kind == 'A' and bay % 2 == 0 and not (_fu < -90.0 and -75.0 < _fv < 73.0):  # flagpoles along the parapet (none under the pavilion)
@@ -790,7 +918,7 @@ for th in (TH_PW, TH_PE):
     prism(B, [W(uj - 0.3, vj - 0.5), W(uj + 0.3, vj - 0.5), W(uj + 0.3, vj + 0.15), W(uj - 0.3, vj + 0.15)], 0.0, PORT_H + 1.62, 'concrete')
 _tc = _south_th(SCW, (PORT_U0 + PORT_U1) / 2)
 fr_g = out_frame(SCW, _tc - 0.03, _tc + 0.03)
-text_on(B, fr_g, 'GATE  A', fr_g.L / 2, PORT_H + 0.38, 1.05, 0.36, 0.0, 'neon_gold', font=FONT_N)
+text_on(B, fr_g, 'GATE  A', fr_g.L / 2, PORT_H + 0.38, 1.05, 0.36, 0.0, 'neon_gold', font=FONT_N, res=3)
 # the plaza's paving carried in between the columns to the portal
 FORE = [cpt(SCW, t) for t in PORT_ARC[::-1]] + [W(-22.0, 0.3 - 1.2 - BO * SO - 0.12 - 14.0), W(14.0, 0.3 - 1.2 - BO * SO - 0.12 - 14.0)]
 b.paving(FORE, z=0.035)
@@ -834,8 +962,8 @@ for uu in (2.0, 3.4, 4.8, 22.2, 23.6, 25.0):
 
 FONT = '/usr/share/fonts/truetype/dejavu/DejaVuSerif-BoldItalic.ttf'
 for word, uc in (('Rose', 6.4), ('Bowl', 20.2)):     # cap height ~3.9 m (half the panel), baseline 0.9 m up
-    text_on(B, fr_sign, word, uc, FASCIA0 + 0.9, 5.4, 0.18, 0.16, 'neon_gold', offset=0.09, font=FONT, shear=0.2)
-    text_on(B, fr_sign, word, uc, FASCIA0 + 0.9, 5.4, 0.40, 0.24, 'sign_green', font=FONT, shear=0.2)
+    text_on(B, fr_sign, word, uc, FASCIA0 + 0.9, 5.4, 0.18, 0.16, 'neon_gold', offset=0.09, font=FONT, shear=0.2, res=6)
+    text_on(B, fr_sign, word, uc, FASCIA0 + 0.9, 5.4, 0.40, 0.24, 'sign_green', font=FONT, shear=0.2, res=6)
 # the rose: a long-stemmed bloom and a bud, leaves (original stylisation)
 RW = 0.14
 def blob(uc, vc, rx, ry, rot, w0, w1, mat, n=18, wob=0.0, k=5):
@@ -1091,7 +1219,6 @@ FLOOR_PAD = 0.75                            # m the roofed corridor's floor tile
 S_WELL = SP1 + 0.35 / TOT                   # the exact (wall centre line) rule holds up to here
 S_RING = S[IW] - 1.4 / TOT                  # the concourse floor starts here (1.4 rows inside the inner wall)
 T_SLOTS = [(t0, t1) for (t0, t1, kind, bay) in SLOTS if kind == 'T']
-A_SLOTS = [(t0, t1) for (t0, t1, kind, bay) in SLOTS if kind in ('A', 'T')]
 
 
 def _in_slots(th, slots, pad):
@@ -1160,11 +1287,11 @@ def height_field(xs, ys):
     h = Z0 + k * R + R * (f - 0.5)
     h = np.where(k == PR, 0.0, h)
     h = np.where(k == PR + 1, np.minimum(h, Z0 + (PR + 1) * R), h)
-    aisle = _in_slots(th, A_SLOTS, 0.001)
-    # aisle steps come down onto the field
-    front = (s >= 0) & (s < S[1])
+    # row 1 is level in the aisles too, as drawn: the field wall (1.8 m, padded) stands in front of every slot. (The
+    # walk height used to slope from the field up across row 1 of every aisle, under a level tread: walking along
+    # row 1 one sank into it at each aisle and slid down to the field.) The way between field and stands is the
+    # field-access flights.
     acc = _in_slots(th, ACC_SLOTS, 0.0)           # field access gates: row 1 is the landing, the flight stands on the field
-    h = np.where(front & aisle & ~acc, FIELD_Z + (Z0 - FIELD_Z) * (s / S[1]), h)
     h = np.where(s < 0, FIELD_Z, h)
     stair = acc & (s >= -GATE_S) & (s < 0)
     h = np.where(stair, FIELD_Z + (Z0 - FIELD_Z) * (1.0 + s / GATE_S), h)
@@ -1519,6 +1646,37 @@ for (t0, t1) in PT_SLOT:                                                 # playe
     wall('fieldtunnel', cpt(S[PT_ROWS], t0), cpt(S[PT_ROWS], t1), 0.2, FIELD_Z + PT_H, zr(PT_ROWS) + 1.0)     # the lintel
     wall('door', cpt(S[PT_ROWS], t0), cpt(S[PT_ROWS], t1), 0.2, FIELD_Z, FIELD_Z + PT_H)                     # the closed doors under it
     beam(B, P3(S[PT_ROWS], t0, zr(PT_ROWS) + 0.95), P3(S[PT_ROWS], t1, zr(PT_ROWS) + 0.95), 0.06, 0.06, 'metal')
+for (p, q) in RAILS:                                                     # the Field Club's glass rail (aisles open)
+    wall('rail', p, q, 0.1, ZRAIL - 0.3, ZRAIL + 1.05)
+
+
+def _area(bays, rows):
+    """Plan of the seats of `bays` from the field wall to the front of row `rows` + 1 (game [x, z] ring), the angle
+    range it spans, and a walkable spot in a seat slot near its middle on row rows // 2 (x, z, height)."""
+    sl = [x for x in SLOTS if x[3] in bays]
+    ths = [(t0 - 2 * math.pi if t0 > math.pi else t0, t1 - 2 * math.pi if t1 > math.pi else t1) for (t0, t1, _k, _b) in sl]
+    ta, tb = min(t for t, _ in ths), max(t for _, t in ths)
+    n_ = 24
+    ring = [cpt(0.0, ta + (tb - ta) * i / n_) for i in range(n_ + 1)] + [cpt(S[rows], tb - (tb - ta) * i / n_) for i in range(n_ + 1)]
+    mid = (ta + tb) / 2
+    seat = min((x for x in sl if x[2] == 'S'), key=lambda x: abs(((x[0] + x[1]) / 2 - (2 * math.pi if x[0] > math.pi else 0.0)) - mid))
+    k = rows // 2
+    th = (seat[0] + seat[1]) / 2
+    return [G2(p) for p in ring], (ta, tb), G2(cpt((S[k] + S[k + 1]) / 2, th)), zr(k)
+
+
+DEN_RING, DEN_TH, DEN_AT, DEN_Y = _area(STUDENT_BAYS, STUDENT_ROWS)
+CLUB_RING, CLUB_TH, CLUB_AT, CLUB_Y = _area(CLUB_BAYS, CLUB_ROWS)
+PLACES = [
+    dict(id='student-section', name='UCLA Student Section', kind='section', pos=DEN_AT, y=round(DEN_Y, 2), ring=DEN_RING,
+         rows=[1, STUDENT_ROWS], gates=[int(gate_no(j)) for j in STUDENT_BAYS] + [int(gate_no(STUDENT_BAYS[-1] + 1))],
+         note='The Den: east lower bowl behind the visiting bench, rows 1 to %d. Blue and gold seats.' % STUDENT_ROWS),
+    dict(id='field-club', name='Field Club', kind='club', pos=CLUB_AT, y=round(CLUB_Y, 2), ring=CLUB_RING,
+         rows=[1, CLUB_ROWS], gates=sorted(int(gate_no(j)) for j in CLUB_BAYS),
+         note='South end zone premium seats, rows 1 to %d, behind a glass rail. Reached down the aisles.' % CLUB_ROWS),
+    dict(id='mascot-spot', name='Bruin mascots sideline spot', kind='sideline', pos=G2(W(*MASCOT_UV)), y=FIELD_Z, ring=[],
+         note='Kept clear on the east apron in front of the student section (gold outline on the turf).'),
+]
 
 
 def _apron(margin=3.0):
@@ -1565,6 +1723,7 @@ EXTRAS = dict(
            [dict(kind='door', id=PT_BAY, a=G2(cpt(-0.02, (PT_SLOT[0][0] + PT_SLOT[0][1]) / 2)),
                  b=G2(cpt(S[PT_ROWS], (PT_SLOT[0][0] + PT_SLOT[0][1]) / 2)), width=round(math.hypot(PT_DOOR[1][0] - PT_DOOR[0][0], PT_DOOR[1][1] - PT_DOOR[0][1]), 2),
                  open=False, note="players' tunnel: a cut at field level from the field (a) to closed doors (b); no route beyond")],
+    places=PLACES,
     approach=dict(note='main approach: straight north from the south plaza (from) / the shuttle stop through the portal '
                        '(a-b in the court wall, `height` clear) and its vestibule into tunnel `tunnel`, to the cross-aisle',
                   **{'from': G2(W(0.0, VS - 31.0))}, a=G2(cpt(SCW, TH_PW)), b=G2(cpt(SCW, TH_PE)), height=PORT_H, tunnel=0),

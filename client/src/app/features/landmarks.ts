@@ -37,7 +37,7 @@ import { glbFor, seatGrapplePoints } from '../../landmarks/supersede.ts';
 import { STRAUS_BUILDING_ID, createStrausStadium, strausSite } from '../../landmarks/straus.ts';
 import { LANDMARKS, pointInRing, type Landmark } from '../../world/landmarks.ts';
 import { statueStandIn } from '../../world/venues.ts';
-import { FIELD_LEN, ROWS, SEAT_END, SEGMENTS, StadiumModel, rowHeight, rowT, type RoseBowlHandle } from '../../rosebowl/index.ts';
+import { FIELD_LEN, ROWS, SEAT_END, SEGMENTS, StadiumModel, directoryPlaces, placeLabel, rowHeight, rowT, type RoseBowlHandle } from '../../rosebowl/index.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
 import { landmarkList, type LandmarkEntry } from './interiorsPlus.ts';
 import { skyService } from './sky.ts';
@@ -471,6 +471,24 @@ export async function register(ctx: AppContext): Promise<void> {
       const f = st.model.f, gate = st.model.point(1.12, 0); // just outside the south tunnel
       upsert({ id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', pos: [gate[0], gate[1]], buildingId: 'relation/1640891' }, { id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', buildingId: 'relation/1640891', model: st.landmark ? 'exterior-layer' : 'base' });
       void f;
+      // the stadium model's named places (rosebowl/places.ts): a map marker each and a directory entry that sets a
+      // waypoint on a row of the place (the student section, the Field Club)
+      for (const p of directoryPlaces(st.landmark)) {
+        const id = `rose-bowl:${p.id}`, label = placeLabel(p);
+        const mi = mapMarkers.findIndex((m) => m.id === id), marker = { id, zone: 'rosebowl', x: p.pos[0], z: p.pos[1], label };
+        if (mi >= 0) mapMarkers[mi] = marker; else mapMarkers.push(marker);
+        if (dirDone.has(id)) continue;
+        dirDone.add(id);
+        campus.addDirectoryEntries([{
+          kind: 'place', category: 'Sports venues', badge: 'Seats', id, title: label, sub: ['Rose Bowl Stadium', p.note ?? ''].filter(Boolean).join(' · '),
+          hay: `${label} ${p.name} rose bowl ${p.kind} seats ${p.kind === 'section' ? 'students den bruins' : 'premium club'}`, buildingId: 'relation/1640891',
+          action: () => {
+            game.setWaypoint({ x: p.pos[0], z: p.pos[1], label, zone: 'rosebowl' });
+            if (game.state.zone !== 'rosebowl') game.bus.emit('ui:toast', { text: `${label} is at the Rose Bowl. Take the bus from a bus stop.`, ms: 3200 });
+          },
+        }]);
+        gameplay.guidance.extraTargets.set(id, () => ({ x: p.pos[0], z: p.pos[1], zone: 'rosebowl', label }));
+      }
     } else if (!list.some((l) => l.id === 'rose-bowl')) {
       const p = rb?.spawn ?? [9, 152];
       upsert({ id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', pos: [p[0], p[1]], buildingId: 'relation/1640891' }, { id: 'rose-bowl', name: 'Rose Bowl Stadium', zone: 'rosebowl', buildingId: 'relation/1640891', model: 'base' });

@@ -116,8 +116,9 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     check('the landscape fact card keeps its source accessible', await factLink.isVisible());
     await p.getByRole('button', { name: 'Perform the UCLA Eight Clap' }).tap();
     check('tapping 8-Clap starts the same local emote', await starts() === 2 && (await ss(p)).emote === 'eight-clap');
-    await p.evaluate(() => window.__game.enterRoom('BOELTER-SCI'));
-    check('entering a room clears the outdoor cheer', await waitFor(async () => !(await ss(p)).emote, 4000, 100));
+    // a room the running game lets you into (the enterable rule: most buildings, Boelter included, are exterior only)
+    const room = await p.evaluate(() => { const g = window.__game; for (const id of g.sweep.classrooms()) if (g.enterRoom(id)) return id; return null; });
+    check('entering a room clears the outdoor cheer', !!room && await waitFor(async () => !(await ss(p)).emote, 4000, 100), room);
     await p.waitForFunction(() => window.observedEmotes.length >= 4);
     check('another socket sees each cheer start and stop on travel',
       await p.evaluate(() => JSON.stringify(window.observedEmotes) === JSON.stringify(['eight-clap', null, 'eight-clap', null])));
@@ -212,6 +213,29 @@ const want = (p) => PARTS.length === 0 || PARTS.includes(p);
     await a.keyboard.up('KeyT');
     check('releasing T plays the picked emote', await waitFor(async () => (await ss(a)).emote === 'wave', 4000, 100), (await ss(a)).emote);
     await sleep(3400);
+
+    // ---------------- emote wheel from the keyboard: arrows aim, Enter plays, Esc closes; arrows never move the player
+    const look0 = await a.evaluate(() => ({ p: window.__game.getState().position, yaw: window.__game.game.player.yaw }));
+    await a.keyboard.down('KeyT');
+    check('T opens the wheel (keyboard run)', await waitFor(async () => (await ss(a)).ui.emoteWheel, 3000, 100));
+    await a.keyboard.press('ArrowUp');                                   // nothing highlighted: Up = the top item (Wave)
+    await a.keyboard.down('ArrowRight'); await sleep(150); await a.keyboard.up('ArrowRight');   // one step clockwise: Cheer
+    const lit = await a.evaluate(() => [...document.querySelectorAll('.so-wheel.so-open .so-wheel-item.so-on')].map((b) => b.title));
+    check('arrows move a visible highlight round the wheel', lit.length === 1 && lit[0] === 'Cheer', lit);
+    await shot(a, 'emote-wheel-keyboard');
+    await a.keyboard.press('Enter');
+    check('Enter plays the highlighted emote and closes the wheel', await waitFor(async () => (await ss(a)).emote === 'cheer' && !(await ss(a)).ui.emoteWheel, 4000, 100), await ss(a));
+    await a.keyboard.up('KeyT');
+    const look1 = await a.evaluate(() => ({ p: window.__game.getState().position, yaw: window.__game.game.player.yaw }));
+    check('arrow keys on the wheel did not move the player or turn the camera', Math.hypot(look1.p.x - look0.p.x, look1.p.z - look0.p.z) < 0.05 && Math.abs(look1.yaw - look0.yaw) < 1e-3, [look0, look1]);
+    await sleep(2600);
+    await a.keyboard.down('KeyT');
+    await waitFor(async () => (await ss(a)).ui.emoteWheel, 3000, 100);
+    await a.keyboard.press('ArrowDown');
+    await a.keyboard.press('Escape');
+    await a.keyboard.up('KeyT');
+    await sleep(500);
+    check('Esc closes the wheel without an emote and without opening the menu', !(await ss(a)).ui.emoteWheel && (await ss(a)).emote === null && !(await gs(a)).gameplay.menuOpen, [await ss(a), (await gs(a)).gameplay]);
 
     // ---------------- ping + quick chat bubbles (preset phrases only: there is no typed chat)
     const ap = (await gs(a)).position;

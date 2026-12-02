@@ -1,7 +1,8 @@
 // Rider pose: the base avatar (player/avatar.ts) astride the bear — legs spread round its barrel, knees bent, hands
 // forward on the scruff, leaning into speed. Built on the social module's Pose channels and applied with its rig
 // helper (social/rig.ts applyPose: no avatar.ts changes). Pure data except for the three.js rig it is applied to.
-import { setNeutral, type Pose } from '../social/pose.ts';
+import { createPose, setNeutral, type Pose } from '../social/pose.ts';
+import { applyPose, type AvatarRig } from '../social/rig.ts';
 
 export interface RiderCue {
   /** 0..1 share of top speed. */
@@ -46,3 +47,11 @@ export function riderPose(out: Pose, c: RiderCue): Pose {
  * so the origin sits that much below the saddle; the spread legs hang down the flanks.
  */
 export const RIDER_HIP = 0.88;
+
+const NEUTRAL = createPose();
+/**
+ * Hand the avatar back after a ride. applyPose writes some channels absolutely (legs spread, body roll, head turn)
+ * and the base animation never touches them, so without this an instant dismount (swing line, door, bus, activity)
+ * left the avatar straddling an invisible bear. Weight 0 zeroes those channels and leaves the rest to the animation.
+ */
+export function releaseRiderPose(rig: AvatarRig): void { applyPose(rig, NEUTRAL, 0); }
