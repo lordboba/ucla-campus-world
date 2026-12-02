@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Stop the server this run started and delete its build/state. Keeps client/.shots/verify/<run-id>/ (the evidence).
+#   bin/cleanup <run-id>      bin/cleanup --all   (every run under $TMPDIR/ucw-verify)
+set -uo pipefail
+source "$(dirname "$0")/_env.sh"
+stop() {
+  local RUN; RUN="$(run_dir "$1")"; local PID; PID="$(cat "$RUN/server.pid" 2>/dev/null || true)"
+  # kill only the pid we recorded, and only if it is still our tsx server for this run's build
+  if [ -n "$PID" ] && ps -p "$PID" -o command= 2>/dev/null | grep -q "src/index.ts"; then
+    kill -TERM "$PID" 2>/dev/null
+    for _ in $(seq 1 20); do kill -0 "$PID" 2>/dev/null || break; sleep 0.25; done
+    kill -0 "$PID" 2>/dev/null && kill -KILL "$PID"
+    echo "stopped server pid $PID"
+  fi
+  rm -rf "$RUN"; echo "removed $RUN; evidence kept in $EVIDENCE_ROOT/$1"
+}
+if [ "${1:-}" = --all ]; then for d in "$RUNS_ROOT"/*/; do [ -d "$d" ] && stop "$(basename "$d")"; done; exit 0; fi
+[ -n "${1:-}" ] || { echo "usage: $0 <run-id>|--all" >&2; exit 64; }
+stop "$1"

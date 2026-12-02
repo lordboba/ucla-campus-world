@@ -3,8 +3,11 @@
 import { describe, expect, it } from 'vitest';
 import { presetSettings } from '../../src/perf/settings.ts';
 import * as THREE from 'three';
-import { ByteCache, LANDMARKS, MAX_LANDMARK_LOADS, STREAM_HYSTERESIS, STRUCTURAL_EXTRA, cappedSize, edgeDistance, modelTextureBytes, planStreaming, streamRadii, streamWants, type StreamItem } from '../../src/world/landmarks.ts';
+import { loadZoneLandmarks, ByteCache, LANDMARKS, MAX_LANDMARK_LOADS, STREAM_HYSTERESIS, STRUCTURAL_EXTRA, cappedSize, edgeDistance, modelTextureBytes, planStreaming, streamRadii, streamWants, type StreamItem } from '../../src/world/landmarks.ts';
 import { worldQuality } from '../../src/world/worldQuality.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const item = (key: string, dist: number, state: StreamItem<string>['state'] = 'unloaded', structural = false): StreamItem<string> => ({ key, dist, structural, state });
 

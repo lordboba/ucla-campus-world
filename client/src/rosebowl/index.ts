@@ -26,7 +26,7 @@ import { buildStadium, type StadiumMeshes } from './build.ts';
 import { StadiumModel, prepareStadiumZone, type PreparedZone } from './model.ts';
 import { terrainFromUsgs } from '../world/zoneTerrain.ts';
 import { flattenStadiumPad } from './pad.ts';
-import { seatStadiumModel } from './glb.ts';
+import { MODEL_REPLACED_OUTLINES, seatStadiumModel } from './glb.ts';
 import { landmarkById, type Landmark } from '../world/landmarks.ts';
 import * as THREE from 'three';
 
@@ -99,6 +99,7 @@ export function registerRoseBowl(game: Game, opts: { exterior?: ExteriorOptions;
         const enterable = o.isEnterable;
         o.isEnterable = (b) => b.id !== stadium.id && (enterable ? enterable(b) : !!(b.name || b.code)); // walked into, not "entered"
         const scene = new ExteriorScene(seated.zone, game.bus, game.state, game.interactions, o);
+        scene.hiddenOutlines = MODEL_REPLACED_OUTLINES; // the maps draw what the scene draws
         // the whole playing field is walkable at field level, whatever the ramps and the ground grid cover of it
         scene.baseSurface = (x, z) => (model.param(x, z).t < 0 ? g + fieldRel : undefined);
         const empty = new THREE.Group();

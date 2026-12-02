@@ -14,7 +14,7 @@ import type { Input } from './input.ts';
 import { PLAYER_RADIUS } from './playerConst.ts';
 export { PLAYER_RADIUS };
 const WALK_SPEED = 5, RUN_SPEED = 10.5, JUMP_SPEED = 6.2, GRAVITY = 18;
-const EYE = 1.55;
+export const EYE = 1.55;
 const MAX_STEP = 0.3; // collision sub-step (m) so fast movement cannot tunnel through thin walls
 // Terrain following (only while a groundProbe is set, i.e. outdoors): the climb rule lives in ./climbRule.ts
 // (shared with the traversal simulation). A refused move is retried along x and z separately so the player

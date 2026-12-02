@@ -9,6 +9,21 @@ const AREA_FILL: Record<string, string> = {
 
 export interface MapStyle { detail: boolean; }
 
+const withoutCache = new WeakMap<Zone, { hidden: ReadonlySet<string>; zone: Zone }>();
+/**
+ * The zone as the maps draw it: without the buildings the exterior scene was built without (`hidden`: outlines a
+ * landmark model replaces). Same object for the same inputs (the maps compare zones by identity); the zone itself
+ * when nothing of it is hidden.
+ */
+export function zoneWithout(zone: Zone, hidden: ReadonlySet<string> | undefined): Zone {
+  if (!hidden?.size || !zone.buildings.some((b) => hidden.has(b.id))) return zone;
+  const hit = withoutCache.get(zone);
+  if (hit && hit.hidden === hidden) return hit.zone;
+  const out: Zone = { ...zone, buildings: zone.buildings.filter((b) => !hidden.has(b.id)) };
+  withoutCache.set(zone, { hidden, zone: out });
+  return out;
+}
+
 export function drawZone(g: CanvasRenderingContext2D, zone: Zone, t: MapTransform, style: MapStyle = { detail: true }): void {
   const X = (x: number): number => x * t.scale + t.offX, Y = (z: number): number => z * t.scale + t.offY;
   const b = zone.bounds;

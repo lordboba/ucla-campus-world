@@ -4,6 +4,10 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { skipFlightsOnRamps, type StairsFile } from '../../src/world/stairs.ts';
 import { landmarkRampRects } from '../../src/world/stairSkips.ts';
+import { loadZoneLandmarks } from '../../src/world/landmarks.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const load = (): StairsFile => JSON.parse(readFileSync(fileURLToPath(new URL('../../public/world/ucla.stairs.json', import.meta.url)), 'utf8')) as StairsFile;
 const stair = (f: StairsFile, id: string) => f.stairs.find((s) => s.id === id)!;

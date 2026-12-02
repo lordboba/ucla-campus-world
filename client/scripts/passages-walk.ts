@@ -12,9 +12,12 @@ import { floorsSurfaceAt, raisedFloors } from '../src/passages/floor.ts';
 import { PLAYER_RADIUS } from '../src/player/playerConst.ts';
 import { canClimb } from '../src/player/climbRule.ts';
 import { CollisionGrid } from '../src/world/collision.ts';
-import { landmarksFor } from '../src/world/landmarks.ts';
+import { loadZoneLandmarks, landmarksFor } from '../src/world/landmarks.ts';
 import { addTerrainBuildingSolids } from '../src/world/solids.ts';
 import { loadLidar } from './lidar.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 const WORLD = new URL('../public/world/', import.meta.url);
 const read = <T>(n: string): T => JSON.parse(readFileSync(new URL(n, WORLD).pathname, 'utf8')) as T;

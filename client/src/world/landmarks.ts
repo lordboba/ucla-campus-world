@@ -337,25 +337,69 @@ export function landmarkFromManifest(m: LandmarkManifest): Landmark {
 }
 
 // Every exported building drops a manifest next to this file; nothing to register by hand.
-// (Except the manifests of other zones' big models, LAZY below: megabytes of ramps that the start zone never needs.)
-const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', './landmarks/gen/*.json', '!./landmarks/rose_bowl.json'], { eager: true, import: 'default' });
-// Roof-true collision of the hand-built models, kept apart from their manifests (which their exporters rewrite):
-// landmarks/collision/<slug>.json { buildingId, blocks } from tools/blender/procgen/collision.py --footprint. The blocks
-// are the OSM outline (courtyards and passages kept) up to the model's drawn roof, so nobody stands on air above it or
-// sinks into it; they stand in for the footprint prism (LandmarkManifest.ownCollision).
-const roofCollision = import.meta.glob<{ buildingId: string; blocks: LandmarkBlock[] }>('./landmarks/collision/*.json', { eager: true, import: 'default' });
-const roofBySlug = new Map(Object.entries(roofCollision).map(([k, v]) => [k.replace(/^.*\//, '').replace(/\.json$/, ''), v]));
-function withRoofCollision(m: LandmarkManifest): LandmarkManifest {
-  const c = roofBySlug.get(m.slug);
-  if (!c || c.buildingId !== m.buildingId || !c.blocks.length) return m;
-  return { ...m, blocks: [...(m.blocks ?? []), ...c.blocks], ownCollision: true };
-}
+// In the entry chunk: the hand-built models' own manifests (0.4 MB; Drake Stadium's 160 kB is the largest). NOT in it:
+//   - other zones' big models (LAZY below: megabytes of ramps that the start zone never needs);
+//   - the generated models' manifests (landmarks/gen, 0.8 MB) and the hand-built models' roof-true collision
+//     (landmarks/collision, 0.55 MB): one chunk each, loaded with their zone (loadZoneLandmarkData below).
+const manifests = import.meta.glob<LandmarkManifest>(['./landmarks/*.json', '!./landmarks/rose_bowl.json'], { eager: true, import: 'default' });
+const manifestKeys = Object.keys(manifests).sort();
 
+/**
+ * Every landmark known so far: the hand-built ones from the start — WITHOUT their roof collision until their zone's
+ * data is loaded — then the zone's generated and lazily loaded ones. Read it only after `await loadZoneLandmarks(zone)`
+ * (world/loader.ts loadZone and Game.setZone / preloadZone do that before anything of a zone is built).
+ */
+export const LANDMARKS: Landmark[] = manifestKeys.map((k) => landmarkFromManifest(manifests[k]));
+const handBuilt = manifestKeys.map((k, i) => ({ manifest: manifests[k], landmark: LANDMARKS[i] }));
+/**
+ * OSM outlines that a hand-built model of ANOTHER building id draws: outline id -> that model's slug. The outline
+ * stays in the zone (it hosts the rooms and doors) but gets no generated model, and its plain extrusion is only the
+ * hand-built model's stand-in. way/30724960 is the Anderson complex outline (OSM "Parking 5", the zone's "Marion
+ * Anderson Hall"); the hall itself is modelled on its building part way/1067733260.
+ */
+export const OUTLINES_DRAWN_BY: Readonly<Record<string, string>> = { 'way/30724960': 'anderson_marion_anderson_hall' };
 // A hand-built model wins over a generated one (landmarks/gen) of the same building: one model per building id.
-const handBuilt = new Set(Object.keys(manifests).filter((k) => !k.includes('/gen/')).map((k) => manifests[k].buildingId).filter(Boolean));
-const manifestKeys = Object.keys(manifests).sort().filter((k) => !(k.includes('/gen/') && handBuilt.has(manifests[k].buildingId)));
+const handBuiltIds = new Set(handBuilt.map((h) => h.manifest.buildingId).filter(Boolean));
 
-export const LANDMARKS: Landmark[] = manifestKeys.map((k) => landmarkFromManifest(withRoofCollision(manifests[k])));
+/**
+ * Zones that have generated models (landmarks/gen) or roof collision for their hand-built models (landmarks/collision).
+ * Both data sets are loaded for these zones only; tests/world/landmark-assets.test.ts fails when a file of either
+ * belongs to a zone that is not listed.
+ */
+export const LANDMARK_DATA_ZONES: readonly ZoneId[] = ['ucla'];
+
+const dataLoads = new Map<ZoneId, Promise<void>>();
+/** Zones whose landmarks are complete (loadZoneLandmarks settled). */
+const ready = new Set<ZoneId>();
+/**
+ * The part of a zone's landmarks that used to be bundled with the game: the roof-true collision of its hand-built
+ * models and its generated models. Completes LANDMARKS in ONE synchronous step once both chunks are there, so no reader
+ * ever sees half of it:
+ *   - a hand-built landmark that has roof collision is rebuilt with it and written over the SAME object (walls,
+ *     ownCollision): whoever holds the landmark holds the complete one, and there is one object per landmark;
+ *   - the zone's generated landmarks are appended, except those of a building that has a hand-built model.
+ * world/loader.ts loadZone awaits this before it reads the landmarks (replaced outlines, entrances, model floors,
+ * passages), so everything built from a loaded zone — terrain aprons, stairs, the scene, the features — comes after.
+ * Never rejects: a chunk that fails to load is reported; its buildings keep the footprint prism / the extruded block.
+ */
+export function loadZoneLandmarkData(zone: ZoneId): Promise<void> {
+  let p = dataLoads.get(zone);
+  if (!p) {
+    p = !LANDMARK_DATA_ZONES.includes(zone) ? Promise.resolve() : Promise.all([
+      import('./landmarksCollision.ts').then((m) => m.ROOF_COLLISION, (err) => { console.warn(`[landmarks] roof collision of zone ${zone} failed to load`, err); return null; }),
+      import('./landmarksGen.ts').then((m) => m.GEN_MANIFESTS, (err) => { console.warn(`[landmarks] generated models of zone ${zone} failed to load`, err); return null; }),
+    ]).then(([roofs, gen]) => {
+      for (const { manifest: m, landmark } of handBuilt) {
+        const c = m.zone === zone ? roofs?.get(m.slug) : undefined;
+        if (!c || c.buildingId !== m.buildingId || !c.blocks.length) continue;
+        Object.assign(landmark, landmarkFromManifest({ ...m, blocks: [...(m.blocks ?? []), ...c.blocks], ownCollision: true }));
+      }
+      for (const m of gen ?? []) if (m.zone === zone && !handBuiltIds.has(m.buildingId) && !handBuilt.some((h) => h.manifest.slug === OUTLINES_DRAWN_BY[m.buildingId])) LANDMARKS.push(landmarkFromManifest(m));
+    });
+    dataLoads.set(zone, p);
+  }
+  return p;
+}
 
 /** Manifests fetched when their zone is first loaded (loadZoneLandmarks), per zone. */
 const lazyManifests = import.meta.glob<LandmarkManifest>('./landmarks/rose_bowl.json', { import: 'default' });
@@ -368,25 +412,32 @@ const LAZY: Partial<Record<ZoneId, Array<() => Promise<Landmark>>>> = {
 };
 const lazyLoads = new Map<ZoneId, Promise<void>>();
 /**
- * Make a zone's landmarks known before its exterior scene is built (Game.setZone / preloadZone await this): adds
- * the zone's lazily loaded manifests to LANDMARKS. Never rejects — a manifest that fails to load is reported and
- * its building stays an extruded block.
+ * Make a zone's landmarks known before its exterior scene is built (Game.setZone / preloadZone await this): the
+ * zone's data chunks (loadZoneLandmarkData) and its lazily loaded manifests, added to LANDMARKS. Never rejects — a
+ * manifest that fails to load is reported and its building stays an extruded block.
  */
 export function loadZoneLandmarks(zone: ZoneId): Promise<void> {
   let p = lazyLoads.get(zone);
   if (!p) {
-    p = Promise.all((LAZY[zone] ?? []).map((load) => load().then((lm) => { LANDMARKS.push(lm); })
-      .catch((err) => console.warn(`[landmarks] a manifest of zone ${zone} failed to load`, err)))).then(() => undefined);
+    p = Promise.all([loadZoneLandmarkData(zone), ...(LAZY[zone] ?? []).map((load) => load().then((lm) => { LANDMARKS.push(lm); })
+      .catch((err) => console.warn(`[landmarks] a manifest of zone ${zone} failed to load`, err)))]).then(() => { ready.add(zone); });
     lazyLoads.set(zone, p);
   }
   return p;
 }
+/** Has loadZoneLandmarks(zone) finished? Until then LANDMARKS lacks the zone's lazily loaded part. */
+export function zoneLandmarksReady(zone: ZoneId): boolean { return ready.has(zone); }
 
 export function landmarkById(buildingId: string): Landmark | undefined {
   return LANDMARKS.find((l) => l.buildingId === buildingId);
 }
 
+/**
+ * The building landmarks of a zone (what its exterior scene shows and collides with). Throws when the zone's landmarks
+ * are not loaded yet: the answer would silently lack the generated models and the roof collision.
+ */
 export function landmarksFor(zone: ZoneId, buildingIds: Iterable<string>): Landmark[] {
+  if (!ready.has(zone)) throw new Error(`landmarksFor('${zone}') before \`await loadZoneLandmarks('${zone}')\`: the zone's generated models and roof collision are not loaded`);
   const ids = new Set(buildingIds);
   // Generated (procgen, farUrl) forms have no courtyard voids: their part polygons cover the courts OSM maps as holes
   // (courtyard audit 2026-12). Buildings with an open court (courtyards/apply.ts) keep their holed extrusion instead.

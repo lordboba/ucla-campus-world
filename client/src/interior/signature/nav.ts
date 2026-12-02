@@ -227,6 +227,17 @@ export function buildCollider(L: SignatureLayout): SignatureCollider {
     }
   }
   for (const s of L.solids) col.addSolid(s.pts, s.bottom, s.top, `part:${s.tag}:${s.space}`);
+  // the closed leaves of every door out of the building: its cut leaves the wall open, and nothing is modelled beyond
+  // it — without this the orbit camera of a player just inside swings out through the doorway and looks at the back
+  // of the door, and a player could walk out of the model
+  const byId = new Map(L.spaces.map((s) => [s.id, s]));
+  for (const e of L.entrances) {
+    const s = byId.get(e.space);
+    if (!s) continue;
+    const [ix, iz] = e.inward, ux = -iz, uz = ix, hw = e.width / 2, t = s.wallT;
+    const P = (u: number, o: number): Vec2 => [e.at[0] + ux * u + ix * o, e.at[1] + uz * u + iz * o];
+    col.addSolid([P(-hw, 0), P(hw, 0), P(hw, t), P(-hw, t)], e.y - 0.1, e.y + s.height, `entrance:${s.id}`);
+  }
   return col;
 }
 

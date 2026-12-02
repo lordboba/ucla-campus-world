@@ -28,6 +28,11 @@ export interface TerrainReachOptions {
   surface?: (x: number, z: number, fromY?: number) => number | undefined;
   /** Grid step in metres (default 1). */
   step?: number;
+  /**
+   * A finished world to walk instead of the one built here from `zone` + `terrain` (scripts/world-sweep.ts: the
+   * scene's collider with every feature's solids, and the layered ground query). `solids` / `surface` are then unused.
+   */
+  world?: { grid: CollisionGrid; probe: GroundProbe };
 }
 
 export interface DoorReport { buildingId: string; name?: string; entranceIndex: number; x: number; z: number; sillY: number; floorY: number; reachable: boolean; exitFree: boolean; }
@@ -45,17 +50,25 @@ export interface TerrainReachReport {
   enterable: number;
   /** Door sills more than this far below their building's ground floor (doors on the plinth, on slopes). */
   sillBelowFloor: { over1m: number; over3m: number; max: number };
+  /** Can a player walking from the spawn get within `radius` of (x, z)? (the 1 m flood, then the local 0.25 m reverse flood) */
+  reach(x: number, z: number, radius: number): boolean;
+  /** The 1 m flood only: a reached cell within `radius`. */
+  reachCoarse(x: number, z: number, radius: number): boolean;
+  /** The reached cell nearest (x, z) within `radius`: [x, z, y], or null. */
+  nearestReached(x: number, z: number, radius: number): [number, number, number] | null;
 }
 
 export function terrainReach(zone: Zone, terrain: Terrain, opts: TerrainReachOptions): TerrainReachReport {
   const G = opts.step ?? 1;
-  const grid = new CollisionGrid(16);
-  addTerrainBuildingSolids(grid, zone, terrain);
-  (opts.solids ?? []).forEach((s, i) => grid.add(s.ring, undefined, s.bottom, s.top, -1000 - i));
-  const probe: GroundProbe = (x, z, fromY) => {
+  const grid = opts.world?.grid ?? new CollisionGrid(16);
+  if (!opts.world) {
+    addTerrainBuildingSolids(grid, zone, terrain);
+    (opts.solids ?? []).forEach((s, i) => grid.add(s.ring, undefined, s.bottom, s.top, -1000 - i));
+  }
+  const probe: GroundProbe = opts.world?.probe ?? ((x, z, fromY) => {
     const t = terrain.heightAt(x, z), s = opts.surface?.(x, z, fromY);
     return s !== undefined && s > t ? s : t;
-  };
+  });
 
   const b = zone.bounds;
   // grid origin snapped to 0.25 m so the fine local grid (fineReach) shares nodes with it
@@ -204,5 +217,18 @@ export function terrainReach(zone: Zone, terrain: Terrain, opts: TerrainReachOpt
   return {
     zone: zone.id, spawn: { x: sp.x, z: sp.z, y: sy, free: spawnFree }, floodedCells: tail, freeCells, doors,
     unreachableBuildings, badExits, enterable, sillBelowFloor: { over1m: over1, over3m: over3, max: maxDrop },
+    reach: (x, z, radius) => reachedNear(x, z, radius) || fineReach(x, z, radius),
+    reachCoarse: reachedNear,
+    nearestReached: (x, z, radius) => {
+      let best: [number, number, number] | null = null, bd = radius;
+      const c0 = Math.max(0, Math.floor((x - radius - minX) / G)), c1 = Math.min(cols - 1, Math.ceil((x + radius - minX) / G));
+      const r0 = Math.max(0, Math.floor((z - radius - minZ) / G)), r1 = Math.min(rows - 1, Math.ceil((z + radius - minZ) / G));
+      for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+        if (state[r * cols + c] !== 3) continue;
+        const d = Math.hypot(cx(c) - x, cz(r) - z);
+        if (d <= bd) { bd = d; best = [cx(c), cz(r), height[r * cols + c]]; }
+      }
+      return best;
+    },
   };
 }

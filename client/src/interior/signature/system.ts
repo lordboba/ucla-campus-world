@@ -133,8 +133,8 @@ export class SignatureSupport {
     const rooms: Classroom[] = [...this.data.roomsOf(buildingId), ...fixtures.filter((c) => !this.data.roomsOf(buildingId).some((r) => r.id === c.id))];
     const b = this.data.buildingById.get(buildingId);
     const layout = compileSignature(def, { classrooms: rooms }, b ? buildingDisplayName(b) : undefined);
-    const plan = toInteriorPlan(layout, b);
     const world = buildWorld(layout);
+    const plan = toInteriorPlan(layout, b, world);
     // where a feature may stand its own info plaque (app/features/facts.ts): a quiet spot near the first entrance
     const e0 = plan.exits.length ? exitForEntrance(plan, 0) : null;
     if (e0?.spawn) {

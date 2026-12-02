@@ -103,7 +103,7 @@ export class Minimap {
     this.acc += dt;
     if (this.acc < 0.08) return;
     this.acc = 0;
-    const zone = this.host.currentZone();
+    const zone = this.host.mapZone?.() ?? this.host.currentZone();
     if (!zone) return;
     if (this.zoneId !== zone.id) this.prepare(zone);
     const s = this.host.state, g = this.g;

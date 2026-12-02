@@ -49,3 +49,6 @@ bak_*
 *.rej
 client/scripts/_*
 tools/blender/buildings/_critic_*
+
+# verify-ucla-campus-world skill: local Playwright install
+.claude/skills/verify-ucla-campus-world/.tools/

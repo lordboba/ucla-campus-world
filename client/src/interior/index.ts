@@ -35,7 +35,7 @@ import { classroomLayout, genericLayout, type RoomLayout } from '../classroom/la
 import { PhotoViewer } from '../classroom/photoViewer.ts';
 import { RoomScene, type RoomInfo, type WalkInRoom } from '../classroom/roomScene.ts';
 import type { GameBus, Guide, InteractEvent, Waypoint } from '../core/events.ts';
-import { doorApproach } from '../world/doorSill.ts';
+import { leaveSpot } from '../world/doorSill.ts';
 import type { GameScene, SceneManager } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
 import type { PlayerController } from '../player/controller.ts';
@@ -580,7 +580,7 @@ export class InteriorSystem {
           if (ap === undefined) {
             ap = null;
             if (ext.groundAt && b.entrances[idx]) {
-              try { const a = doorApproach(b, idx, (x, z, fromY) => ext.groundAt!(x, z, fromY), ext.collider ?? null); if (a.connected && a.dist < 8) ap = { x: a.x, z: a.z, y: a.y }; } catch { /* keep the stand-off spot */ }
+              try { ap = leaveSpot(b, idx, (x, z, fromY) => ext.groundAt!(x, z, fromY), ext.collider ?? null); } catch { /* keep the stand-off spot */ }
             }
             this.approaches.set(key, ap);
           }

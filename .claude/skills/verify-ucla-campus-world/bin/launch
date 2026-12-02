@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Build the working tree's client into a private dir and start a private game server on a free port.
+# Never touches client/dist or a server you (or the user) already run on :8787.
+#   bin/launch [run-id]        -> prints RUN=<id> BASE=<url> EVIDENCE=<dir>
+# Env: SKIP_BUILD=1 reuses the run's existing build; WEATHER defaults to off (no api.weather.gov traffic).
+set -euo pipefail
+source "$(dirname "$0")/_env.sh"
+ID="${1:-$(date +%Y%m%d-%H%M%S)-$$}"
+RUN="$(run_dir "$ID")"; EVID="$EVIDENCE_ROOT/$ID"
+mkdir -p "$RUN" "$EVID"
+if [ -f "$RUN/server.pid" ] && kill -0 "$(cat "$RUN/server.pid")" 2>/dev/null; then echo "run $ID already has a live server (pid $(cat "$RUN/server.pid"))" >&2; exit 1; fi
+{ git -C "$REPO" rev-parse --short HEAD; git -C "$REPO" status --porcelain | wc -l | tr -d ' '; } > "$RUN/build-rev"
+if [ "${SKIP_BUILD:-0}" != 1 ] || [ ! -f "$RUN/dist/index.html" ]; then
+  echo "building client into $RUN/dist (about 30-90 s)..."
+  (cd "$REPO/client" && ./node_modules/.bin/vite build --outDir "$RUN/dist" --emptyOutDir --logLevel warn) > "$RUN/build.log" 2>&1 \
+    || { tail -30 "$RUN/build.log"; echo "build failed: $RUN/build.log" >&2; exit 1; }
+fi
+PORT="$(node -e "const s=require('net').createServer();s.listen(0,'127.0.0.1',()=>{console.log(s.address().port);s.close()})")"
+echo "$PORT" > "$RUN/port"
+cd "$REPO/server"
+# Own session (detached): the server must outlive the shell that launched it; agent shells reap their process group.
+PORT="$PORT" HOST=127.0.0.1 CLIENT_DIST="$RUN/dist" WEATHER="${WEATHER:-off}" RUN="$RUN" node -e '
+  const fs = require("fs"), log = fs.openSync(process.env.RUN + "/server.log", "a");
+  const c = require("child_process").spawn(process.execPath, ["--import", "tsx", "src/index.ts"], { detached: true, stdio: ["ignore", log, log] });
+  fs.writeFileSync(process.env.RUN + "/server.pid", String(c.pid)); c.unref();'
+BASE="http://127.0.0.1:$PORT"
+for _ in $(seq 1 60); do
+  if grep -q "UCLA Campus World server on" "$RUN/server.log" && curl -fsS "$BASE/healthz" >/dev/null 2>&1 \
+     && curl -fsS "$BASE/" | grep -q "<title>UCLA Campus World</title>" \
+     && curl -fsS -o /dev/null "$BASE/world/ucla.json"; then
+    echo "$BASE" > "$RUN/base"
+    echo "RUN=$ID"; echo "BASE=$BASE"; echo "EVIDENCE=$EVID"; exit 0
+  fi
+  kill -0 "$(cat "$RUN/server.pid")" 2>/dev/null || { tail -20 "$RUN/server.log"; echo "server exited" >&2; exit 1; }
+  sleep 0.5
+done
+tail -20 "$RUN/server.log"; echo "server not ready after 30 s" >&2; exit 1

@@ -7,6 +7,10 @@ import { makeFixtureZone } from '../src/dev/fixtures.ts';
 import { InteractionSystem } from '../src/player/interaction.ts';
 import { ExteriorScene, footprintDistance, namedBuildingAt } from '../src/world/exteriorScene.ts';
 import { LabelManager } from '../src/world/labels.ts';
+import { loadZoneLandmarks } from '../src/world/landmarks.ts';
+
+// LANDMARKS is complete only after this (the generated models and the roof collision are lazily loaded chunks)
+await loadZoneLandmarks('ucla');
 
 // textures.ts / textSprite.ts draw on canvases: a no-op 2D context is enough to build the scene in node
 const ctx = new Proxy({}, {
