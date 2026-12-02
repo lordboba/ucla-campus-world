@@ -486,7 +486,7 @@ export interface GameState {
   lastWinner?: string;
 }
 export type C2S =
-  | { t: 'join'; name: string; color: string }
+  | { t: 'join'; name: string; color: string; /** anonymous per-browser id for the play statistics (server/src/stats); never shown to anyone */ vid?: string }
   | { t: 'state'; zone: ZoneId; interior: string | null; room: string | null; p: [number, number, number]; yaw: number; anim: PlayerState['anim']; g?: [number, number, number] | null; cos?: string[]; /** riding the bear (shared/mount.ts) */ m?: number; /** this frame reports an explicit teleport (map teleport): rate limited by the server, not eligible for quest / time-trial credit */ tp?: 1 }
   | { t: 'claim'; classroomId: string }   // "I am in the target classroom"
   | { t: 'ping'; ts: number }

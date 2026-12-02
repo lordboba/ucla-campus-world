@@ -7,11 +7,14 @@ import { QuestServer, fixtureActivityConfigs, type ActivityConfigs, type LobbyOp
 import { SocialService, isC2SSocialType } from './social/index.ts';
 import { MiniBoards, MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX, isC2SMiniType, type MiniBoardsOptions } from './minigames/index.ts';
 import { RELOCATION, applyVerdict, judgeSpaceChange, type RelocationMemory, type WorldAnchors } from './relocation.ts';
+import type { ConnInfo, StatsTracker } from './stats/index.ts';
 import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S, utf8Length } from './validation.ts';
 
 export interface Transport {
   send(data: string): void;
   close(code: number, reason: string): void;
+  /** What the socket layer knows about the client (address, browser, country): play statistics only. */
+  info?: ConnInfo;
 }
 
 export interface Conn {
@@ -54,6 +57,8 @@ export interface HubOptions extends GameOptions {
   world?: WorldAnchors;
   /** Minigame leaderboards (server/src/minigames): world/tunnels.json loader for rebuilding dash courses. */
   minigames?: Pick<MiniBoardsOptions, 'tunnels'>;
+  /** Play statistics (server/src/stats): visits, players online, what people do. Off when absent. */
+  stats?: StatsTracker;
 }
 
 export class Hub {
@@ -75,18 +80,20 @@ export class Hub {
   /** Somebody changed zone (or joined) since the last tick: the light global 'roster' goes out with the next tick. */
   private zonesDirty = false;
   private readonly joinHooks = new Set<(send: (msg: S2C) => void, player: PlayerState) => void>();
+  private readonly stats: StatsTracker | null;
 
   constructor(opts: HubOptions) {
     this.now = opts.now;
     this.maxPlayers = opts.maxPlayers ?? LIMITS.maxPlayers;
     this.spaceChangeMinMs = opts.spaceChangeMinMs ?? 0;
     this.world = opts.world ?? null;
+    this.stats = opts.stats ?? null;
     this.game = new ClassRush(opts);
     const { configs, ...lobbyOpts } = opts.quests ?? {};
     this.quests = new QuestServer({
       host: {
-        send: (id, msg) => { const c = this.players.get(id); if (c) this.sendTo(c, msg); },
-        broadcast: (msg, filter) => this.broadcastWhere(msg, filter),
+        send: (id, msg) => { const c = this.players.get(id); if (c) { this.stats?.observe(msg, id); this.sendTo(c, msg); } },
+        broadcast: (msg, filter) => { this.stats?.observe(msg); this.broadcastWhere(msg, filter); },
         getPlayer: (id) => this.players.get(id)?.player ?? null,
         now: this.now, random: opts.random,
         teleportedAt: (id) => this.players.get(id)?.lastTeleportAt ?? -Infinity,
@@ -98,7 +105,7 @@ export class Hub {
     this.mini = new MiniBoards({ now: this.now, ...(opts.minigames ?? {}) });
     this.social = new SocialService({
       send: (id, msg) => { const c = this.players.get(id); if (c) this.sendTo(c, msg); },
-      broadcast: (msg, filter) => this.broadcastWhere(msg, filter),
+      broadcast: (msg, filter) => { this.stats?.observe(msg); this.broadcastWhere(msg, filter); },
       getPlayer: (id) => this.players.get(id)?.player ?? null,
       now: this.now,
     });
@@ -142,6 +149,7 @@ export class Hub {
     this.quests.onLeave(p.id);
     this.social.onLeave(p.id); // frees the seat
     this.mini.onLeave(p.id);
+    this.stats?.leave(p.id);
     this.broadcast({ t: 'left', id: p.id });
   }
 
@@ -174,6 +182,7 @@ export class Hub {
   tick(): void {
     if (this.players.size === 0) return;
     const now = this.now();
+    this.stats?.tick();
     this.quests.tick(now);
     if (this.zonesDirty) {
       this.zonesDirty = false;
@@ -220,7 +229,8 @@ export class Hub {
       if (peek !== null && typeof peek === 'object' && isC2SMiniType((peek as { t?: unknown }).t)) {
         if (utf8Length(raw) > MINI_MAX_FRAME_BYTES) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
-        return this.mini.onRaw(conn.player.id, conn.player.name, peek, conn.lastRelocAt, (m) => this.sendTo(conn, m));
+        const id = conn.player.id;
+        return this.mini.onRaw(id, conn.player.name, peek, conn.lastRelocAt, (m) => { this.stats?.observe(m, id); this.sendTo(conn, m); });
       }
     }
     if (typeof raw === 'string' && raw.length <= LIMITS.maxMessageBytes && raw.includes(':')) {
@@ -229,6 +239,8 @@ export class Hub {
       if (peek !== null && typeof peek === 'object' && isC2SQuestType((peek as { t?: unknown }).t)) {
         if (utf8Length(raw) > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
+        const questId = (peek as { t: string; questId?: unknown }).t === 'quest:done' ? (peek as { questId?: unknown }).questId : undefined;
+        if (typeof questId === 'string') this.stats?.event(conn.player.id, `quest:${questId}`);
         return this.quests.onRaw(conn.player.id, peek);
       }
       // social frames (social:emote / ping / appearance / sit): same routing, handled by the SocialService
@@ -268,6 +280,7 @@ export class Hub {
       this.zonesDirty = true;
       // Class Rush is opt-in: nobody is in the game on join, so welcome.game is the empty GameState
       // (round 0, no target). The client opts in with { t: 'rush:opt', in: true } and gets rush:state.
+      this.stats?.join(player.id, player.name, msg.vid, conn.transport.info);
       this.sendTo(conn, { t: 'welcome', id: player.id, players: this.roster(), game: this.quests.gameFor(player.id), serverTime: now });
       // per-player greetings of attached services (weather report ...), right after the welcome
       for (const cb of this.joinHooks) { try { cb((m) => this.sendTo(conn, m), player); } catch (err) { console.error('[hub] join hook error', err); } }
@@ -281,11 +294,14 @@ export class Hub {
 
     switch (msg.t) {
       case 'state': {
+        let jumped = false; // statistics: this report is a relocation, not a step
         if (conn.hasState && isTeleport(player, msg, now - conn.lastStateAt)) {
           // a jump inside one space: only as an explicit teleport outdoors (relocation.ts rule (c)), else ignored, not
           // fatal — and noted: no minigame time board / quest leaderboard entry for a run across it
           conn.lastRelocAt = now; conn.lastTeleportAt = now;
           if (!(msg.tp && msg.interior === null && conn.teleports.allow(now))) return;
+          jumped = true;
+          this.stats?.event(player.id, 'teleport');
         } else if (conn.hasState && (player.zone !== msg.zone || player.interior !== msg.interior)) {
           // a change of space cannot be repeated every frame ...
           if (now - conn.lastSpaceChangeAt < this.spaceChangeMinMs) return; // ignored; the client keeps sending and it applies shortly
@@ -298,7 +314,9 @@ export class Hub {
             }
             applyVerdict(conn.reloc, msg, v);
             if (v.teleport) conn.lastTeleportAt = now;
+            if (v.kind === 'bus' || v.kind === 'teleport') this.stats?.event(player.id, v.kind);
           }
+          jumped = true;
           conn.lastSpaceChangeAt = now;
           conn.lastRelocAt = now; // a bus ride / door / tunnel hatch: a timed minigame run across it is not eligible
         }
@@ -320,6 +338,7 @@ export class Hub {
         if (msg.m) player.m = msg.m; else delete player.m;
         if (!conn.hasState) conn.lastSpaceChangeAt = now; // the first report counts as a change of space
         if (msg.interior === null) conn.reloc.fix = { zone: msg.zone, x: msg.p[0], z: msg.p[2], at: now }; // last accepted outdoor position
+        this.stats?.move(player.id, player, jumped || !conn.hasState);
         conn.hasState = true;
         conn.lastStateAt = now;
         this.quests.onPlayerState(player.id, player); // tag / hide-and-seek positions and rooms

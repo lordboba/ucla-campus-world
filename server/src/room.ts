@@ -3,6 +3,7 @@
 // origin, per-IP cap), the join timeout, the per-frame size rule, and the 10 Hz Hub tick. The tick only runs while
 // someone is connected, so an empty room has no timers and Cloudflare can unload it.
 import type { Hub } from './hub.ts';
+import type { ConnInfo } from './stats/index.ts';
 import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
 import { originAllowed } from './origin.ts';
 import { LIMITS, utf8Length } from './validation.ts';
@@ -80,8 +81,8 @@ export class Room {
     return null;
   }
 
-  /** Take an accepted socket into the game. Call refusal() first. */
-  accept(ws: RoomSocket, ip: string): void {
+  /** Take an accepted socket into the game. Call refusal() first. `info` feeds the play statistics only. */
+  accept(ws: RoomSocket, ip: string, info: Omit<ConnInfo, 'ip'> = {}): void {
     this.perIp.set(ip, (this.perIp.get(ip) ?? 0) + 1);
     let open = true;
     const conn = this.hub.connect({
@@ -92,6 +93,7 @@ export class Room {
         try { ws.close(code, reason); } catch { /* already closed */ }
         queueMicrotask(leave);
       },
+      info: { ...info, ip },
     });
     // idle sockets that never join must not hold a connection slot
     const joinTimer = setTimeout(() => { if (open && !conn.player) conn.transport.close(1008, 'join timeout'); }, this.joinTimeoutMs);

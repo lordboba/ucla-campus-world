@@ -23,6 +23,31 @@ export function worldQuestConfigs(sources: readonly WorldFiles[], log: (m: strin
   });
 }
 
+/**
+ * Building names by Building.id (PlayerState.interior) from the zone files, for the play statistics (stats/report.ts).
+ * Lazy and retried while missing, like the quest data; an unknown or unnamed building gives undefined.
+ */
+export function worldBuildingNames(sources: readonly WorldFiles[]): (id: string) => string | undefined {
+  let names: Map<string, string> | null = null;
+  let lastTry = -Infinity;
+  return (id) => {
+    if (!names && Date.now() - lastTry >= RETRY_MS) {
+      lastTry = Date.now();
+      const found = new Map<string, string>();
+      for (const zone of ['ucla.json', 'rosebowl.json', 'jrs.json']) {
+        for (const source of sources) {
+          const f = source.read(zone) as { buildings?: { id?: unknown; name?: unknown }[] } | null;
+          if (!f || !Array.isArray(f.buildings)) continue;
+          for (const b of f.buildings) if (typeof b?.id === 'string' && typeof b.name === 'string' && b.name) found.set(b.id, b.name);
+          break;
+        }
+      }
+      if (found.size) names = found;
+    }
+    return names?.get(id);
+  };
+}
+
 /** tunnels.json for the Tunnel Maze Dash leaderboards (lazy, retried while missing, like the quest data). */
 export function worldTunnels(sources: readonly WorldFiles[], log: (m: string) => void): () => TunnelFile | null {
   let file: TunnelFile | null = null;

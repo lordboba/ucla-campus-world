@@ -1,21 +1,23 @@
 // Cloudflare Workers entry (wrangler.jsonc `main`): multiplayer for the Workers deploy.
 //
-// The Worker only routes: the WebSocket path and /healthz go to ONE global Durable Object (GameRoom, named
+// The Worker only routes: the WebSocket path, /healthz and /stats go to ONE global Durable Object (GameRoom, named
 // 'world'), so every player on the site shares one Hub, the same game logic the Node server runs (server.ts).
 // Every other path is the built client, served straight from static assets (wrangler.jsonc `run_worker_first`
-// sends only those two paths through this code).
+// sends only those three paths through this code).
 //
 // GameRoom keeps its sockets with plain accept() rather than the hibernation API: the Hub ticks 10 times a
 // second while anyone is connected, so the object has to stay awake anyway. Its state (players, Class Rush
 // scores, leaderboards) lives in memory and starts fresh when the object is unloaded, which happens after the
-// last player leaves or on a redeploy; clients reconnect on their own.
+// last player leaves or on a redeploy; clients reconnect on their own. The play statistics (stats/) are the
+// exception: they are written to the object's SQLite storage and survive both.
 import { DurableObject } from 'cloudflare:workers';
 import { WS_PATH } from '../../shared/types.ts';
 import { BUILTIN_CLASSROOMS, parseClassroomFile, type TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
 import { Room } from './room.ts';
+import { SqlStatsStore, StatsTracker, STATS_PATH, statsResponse } from './stats/index.ts';
 import { WeatherService, attachWeather } from './weather/index.ts';
-import { worldQuestConfigs, worldTunnels } from './worldData.ts';
+import { worldBuildingNames, worldQuestConfigs, worldTunnels } from './worldData.ts';
 import { loadWorldAnchors, reachableRooms } from './worldAnchors.ts';
 import { worldFilesFrom, type WorldFiles } from './worldFiles.ts';
 
@@ -37,7 +39,7 @@ const log = (m: string): void => console.log(m);
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const path = new URL(request.url).pathname;
-    if (path === WS_PATH || path === '/healthz') return env.GAME_ROOM.getByName('world').fetch(request);
+    if (path === WS_PATH || path === '/healthz' || path === STATS_PATH) return env.GAME_ROOM.getByName('world').fetch(request);
     return env.ASSETS.fetch(request);
   },
 } satisfies ExportedHandler<Env>;
@@ -45,6 +47,7 @@ export default {
 export class GameRoom extends DurableObject<Env> {
   private hub!: Hub;
   private room!: Room;
+  private stats!: StatsTracker;
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -69,7 +72,10 @@ export class GameRoom extends DurableObject<Env> {
     const classrooms: readonly TargetRoom[] = parseClassroomFile(files.read('classrooms.json')) ?? BUILTIN_CLASSROOMS;
     const world = loadWorldAnchors([files], log);
     // Same options as server.ts startServer() with its defaults: Class Rush only targets rooms in enterable buildings.
+    // Play statistics live in this object's SQLite, so they outlast restarts and redeploys (stats/store.ts).
+    this.stats = new StatsTracker({ store: new SqlStatsStore(this.ctx.storage.sql), now: Date.now, log, placeName: worldBuildingNames([files]) });
     this.hub = new Hub({
+      stats: this.stats,
       now: Date.now,
       random: Math.random,
       classrooms: () => reachableRooms(classrooms, world),
@@ -94,7 +100,12 @@ export class GameRoom extends DurableObject<Env> {
   }
 
   async fetch(request: Request): Promise<Response> {
-    if (new URL(request.url).pathname === '/healthz') {
+    const url = new URL(request.url);
+    if (url.pathname === STATS_PATH) {
+      const r = statsResponse(url, (days) => this.stats.report(days));
+      return new Response(r.body, { status: r.status, headers: { 'content-type': r.contentType, 'cache-control': 'no-store' } });
+    }
+    if (url.pathname === '/healthz') {
       return Response.json({ ok: true, players: this.hub.playerCount }, { headers: { 'cache-control': 'no-store' } });
     }
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
@@ -106,7 +117,8 @@ export class GameRoom extends DurableObject<Env> {
 
     const { 0: client, 1: server } = new WebSocketPair();
     server.accept();
-    this.room.accept(server, ip);
+    const country = (request as { cf?: { country?: unknown } }).cf?.country;
+    this.room.accept(server, ip, { userAgent: request.headers.get('User-Agent') ?? undefined, country: typeof country === 'string' ? country : undefined });
     return new Response(null, { status: 101, webSocket: client });
   }
 }
