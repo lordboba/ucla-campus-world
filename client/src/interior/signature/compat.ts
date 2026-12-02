@@ -6,7 +6,8 @@ import type { Building } from '../../../../shared/types.ts';
 import { floorLabel, type DoorSlot, type ExitDoor, type FloorPlan, type InteriorPlan } from '../plan.ts';
 import { classroomSubtitle } from './author.ts';
 import { yawOf, type Vec2 } from './geom.ts';
-import type { SignatureLayout } from './types.ts';
+import type { SignatureWorld } from './nav.ts';
+import type { EntranceRec, SignatureLayout } from './types.ts';
 
 export interface FloorAnchor { floor: number; x: number; y: number; z: number; yaw: number }
 
@@ -37,7 +38,34 @@ export function floorAnchors(L: SignatureLayout): FloorAnchor[] {
   });
 }
 
-export function toInteriorPlan(L: SignatureLayout, building?: Pick<Building, 'entrances'>): InteriorPlan {
+/** Where somebody who came in by an entrance stands at least / at most (m inside the door, along its inward normal). */
+export const ENTRY_NEAR = 1.6, ENTRY_FAR = 3.4;
+/**
+ * Where a player who came in by entrance `e` stands: inside the door, facing INTO the building along the door's
+ * inward normal. The orbit camera sits behind the avatar, i.e. between it and the door, and is squeezed in by the
+ * closed door (nav.ts buildCollider) — so the player stands as far in as the level floor straight ahead of the door
+ * is free (up to ENTRY_FAR), which leaves the camera room inside with the avatar in view. Without a world: ENTRY_NEAR.
+ */
+export function entrySpawn(e: EntranceRec, world?: Pick<SignatureWorld, 'surfaces' | 'collider'>): { x: number; y: number; z: number; yaw: number } {
+  let d = ENTRY_NEAR;
+  if (world) {
+    const p = { x: 0, z: 0 };
+    for (let k = ENTRY_NEAR + 0.2; k <= ENTRY_FAR + 1e-6; k += 0.2) {
+      // room for the avatar and half a metre more in front of it, on the door's own floor (no step, no other space's level)
+      const free = [k, k + 0.5].every((f) => {
+        p.x = e.at[0] + e.inward[0] * f; p.z = e.at[1] + e.inward[1] * f;
+        const g = world.surfaces.ground(p.x, p.z, e.y + 0.05);
+        return !!g && Math.abs(g.h - e.y) < 0.03 && !world.collider.resolveCircle(p, 0.45, e.y + 0.02);
+      });
+      if (!free) break;
+      d = k;
+    }
+  }
+  return { x: e.at[0] + e.inward[0] * d, y: e.y, z: e.at[1] + e.inward[1] * d, yaw: yawOf(e.inward as Vec2) };
+}
+
+/** `world`: the compiled collision / floors (nav.ts buildWorld) — entry points then use the free room inside each door (entrySpawn). */
+export function toInteriorPlan(L: SignatureLayout, building?: Pick<Building, 'entrances'>, world?: Pick<SignatureWorld, 'surfaces' | 'collider'>): InteriorPlan {
   const byId = new Map(L.spaces.map((s) => [s.id, s]));
   const anchors = floorAnchors(L);
   const lo = anchors[0]?.floor ?? 1, hi = anchors[anchors.length - 1]?.floor ?? 1;
@@ -59,7 +87,7 @@ export function toInteriorPlan(L: SignatureLayout, building?: Pick<Building, 'en
   }
   const exits: ExitDoor[] = L.entrances.map((e, index) => ({
     index, entranceIndex: e.entrances[0] ?? index, x: e.at[0], z: e.at[1],
-    spawn: { x: e.at[0] + e.inward[0] * 1.6, y: e.y, z: e.at[1] + e.inward[1] * 1.6, yaw: yawOf(e.inward as Vec2) },
+    spawn: entrySpawn(e, world),
   }));
   const nEnt = Math.max(building?.entrances.length ?? 0, ...L.entrances.flatMap((e) => e.entrances.map((i) => i + 1)), 1);
   const entranceMap: number[] = [];
