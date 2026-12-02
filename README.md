@@ -342,3 +342,14 @@ npx wrangler deploy
 ```
 
 The Durable Object keeps players, Class Rush scores and leaderboards in memory, so they start fresh when it unloads (after the last player leaves, or on a redeploy). Set the `WEATHER` variable in `wrangler.jsonc` to `off` to stop the live weather poll there.
+
+### Play statistics
+
+The server counts who plays and what they do (`server/src/stats/`): players online minute by minute, people per hour and per day, new and returning people, visit lengths, distance travelled (on foot and on the Bruin Bear), buildings entered, zones, emotes, quick chat, bus rides, group games, minigames, devices and countries. A "person" is a random id the browser keeps in localStorage (`ucw.vid`). No addresses or user agents are stored. On Cloudflare the statistics live in the Durable Object's SQLite storage and survive redeploys. The Node server keeps them in memory only.
+
+The report is public, no setup needed:
+
+- https://uclasimulator.com/stats: fun facts plus per-day and per-hour tables, last 7 days (`?days=30`, `?days=all` for other ranges)
+- https://uclasimulator.com/stats?format=json: the full report as JSON
+
+Every visit also writes a JSON `join` and `leave` line to the log (Cloudflare Workers Logs), with the visitor id shortened and no names.
