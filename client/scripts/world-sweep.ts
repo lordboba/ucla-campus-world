@@ -113,6 +113,19 @@ const KNOWN: Record<string, [Owner, string]> = {};
 function known(key: string, owner: Owner, why: string): void { KNOWN[key] = [owner, why]; }
 // (the same pockets tests/world/terrain-entrances.test.ts lists as KNOWN_ENCLOSED: also unreachable on flat ground)
 for (const id of ['way/179088301', 'way/422876618', 'way/425246945', 'way/425246947', 'way/425246948']) known(`1a:ucla:${id}`, 'data', 'doorstep in a pocket enclosed by abutting OSM footprints (also unreachable on flat ground)');
+// 3a compares the model's base (its y = 0) with the ground along its outline; it cannot see the model's own geometry
+// below its base (the GLBs are Draco-compressed) nor the grey foundation walls exteriorScene.ts draws under every
+// landmark from the ground up to its base. Measured in the running game (the lowest model geometry within 2 m of each
+// outline sample, on the lowest quarter of the outline), 2026-12-02:
+// - models built for their hillside: their own lower storeys reach the low ground; not floating, not to be reseated
+for (const [slug, depth] of [['california_nanosystems_institute', 12.0], ['jules_stein_eye_institute', 9.2], ['geffen_hall_2', 4.3], ['anderson_cornell_hall', 4.6], ['center_for_health_sciences', 8.7], ['factor_health_sciences_building', 1.9]] as const)
+  known(`3a:ucla:${slug}`, 'models', `the model reaches ${depth} m below its base and stands on the low ground (no foundation wall shows): built for the hillside`);
+// - models on a hillside, buried on the high side by design (the ground there is a terrace / their upper entrance): not reseats
+for (const slug of ['boelter_hall', 'drake_stadium', 'geffen_hall', 'geffen_hall_1', 'brain_research_institute', 'parking_dd', 'anderson_entrepreneurs_hall', 'anderson_korn_convocation_hall'])
+  known(`3a:ucla:${slug}`, 'models', 'hillside model: its base is its upper entrance level, buried on the uphill side by design (not a reseat)');
+// - Royce Hall: the model starts at its quad floor; on the north (Royce Drive) side a 2-4 m foundation wall shows under it.
+//   Lowering it would bury the quad porch ~2.7 m; a modelled lower storey (Blender, the model's owner) is the fix.
+known('3a:ucla:royce_hall', 'models', '2-4 m grey foundation wall under the north facade (the model has no lower storey there); lowering the model would bury the quad entrance');
 
 function add(section: string, zone: string, level: 'hard' | 'soft', owner: Owner, id: string, msg: string, at?: [number, number]): 'hard' | 'known' | 'soft' {
   const k = KNOWN[`${section}:${zone}:${id}`];
@@ -552,7 +565,7 @@ for (const id of ZONES) {
       for (const [x, z] of edgeSamples(ring)) { const t = w.terrain.heightAt(x, z) - base; if (t < lo) lo = t; if (t > hi) hi = t; }
       gaps.push({ slug, kind, min: lo, max: hi });
       const p: Array<'hard' | 'known' | 'soft'> = [];
-      if (-lo > 1.5) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: base ${f1(base)} floats ${f1(-lo)} m above the lowest ground on its outline (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
+      if (-lo > 1.5) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: base ${f1(base)} stands ${f1(-lo)} m above the lowest ground on its outline (a foundation wall that high shows unless the model reaches lower) (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
       if (hi > 3) p.push(add('3a', id, 'soft', owner, slug, `${kind} model ${slug}: buried ${f1(hi)} m at the highest ground on its outline (terrain - base: ${f1(lo)} .. ${f1(hi)} m)`, [ax, az]));
       G.item(p);
     };
