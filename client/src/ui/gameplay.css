@@ -11,7 +11,7 @@
 
 /* ---------- top stack: guide bar + rush banner (top centre) ---------- */
 .gp-top { position: absolute; left: 50%; top: var(--gp-top, 12px); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 6px; width: max-content; max-width: min(92vw, 640px); pointer-events: none !important; z-index: -1; }
-#ui .toasts { top: calc(var(--gp-top, 12px) + 4px + var(--gp-h)); z-index: 4; } /* over the quest tracker (3), under the map / menu */
+#ui .toasts { z-index: 4; } /* over the quest tracker (3), under the map / menu; the corner is set in styles.css */
 
 .gp-guide { display: flex; align-items: center; gap: 8px; background: var(--panel); border: 1px solid rgba(255,255,255,0.2); border-radius: var(--r-lg); padding: 4px 5px 4px 8px; font-size: 13px; font-weight: 600; max-width: 100%; backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur); box-shadow: var(--ui-shadow); }
 .gp-guide svg { width: 24px; height: 24px; flex: none; }
@@ -131,7 +131,6 @@
 
 @media (max-width: 700px) {
   .gp-top { top: var(--gp-top, 150px); }
-  #ui .toasts { top: calc(var(--gp-top, 150px) + 4px + var(--gp-h)); }
   .gp-rush-target, .gp-rush-clock { font-size: 15px; }
   .fullmap-side.has-directory { width: auto; max-height: 52vh; }
   .gp-menu-card { padding: 14px 14px 12px; }
