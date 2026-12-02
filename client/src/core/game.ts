@@ -81,6 +81,8 @@ export class Game implements UiHost {
   private envLoading = false;
   /** Debug (debug/profiler.ts): when set, draws the frame instead of perf.render. */
   renderOverride: ((scene: THREE.Scene, camera: THREE.PerspectiveCamera, dt: number) => void) | null = null;
+  /** Film mode (debug/film.ts): places the camera each frame after the player's own camera, before the scene updates. */
+  cameraOverride: ((camera: THREE.PerspectiveCamera) => void) | null = null;
   /** Debug: when set, each frame's CPU sections are timed into cpuTimes (ms). */
   profileCpu = false;
   readonly cpuTimes: Record<CpuSection, number> = { player: 0, scene: 0, network: 0, systems: 0, ui: 0, sky: 0 };
@@ -394,6 +396,7 @@ export class Game implements UiHost {
       this.player.avatar.update(dt, 'idle', 0);
       this.player.updateCamera(dt, scene.collider);
     }
+    if (this.cameraOverride) this.cameraOverride(this.camera);
     if (prof) this.lap('player');
     scene.update(dt, this.camera, s.pos[0], s.pos[2]);
     if (prof) this.lap('scene');

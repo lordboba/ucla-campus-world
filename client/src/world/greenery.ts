@@ -10,7 +10,7 @@ import * as THREE from 'three';
 import { mulberry32 } from '../core/math.ts';
 import type { CollisionGrid } from './collision.ts';
 import { coveredGroundAt, modelFloorAt } from './covered.ts';
-import { gltfLoader } from './landmarks.ts';
+import { capTextures, gltfLoader } from './landmarks.ts';
 import type { Terrain } from './terrain.ts';
 import { loadJson, requireJson } from '../data/json.ts';
 
@@ -69,8 +69,10 @@ export class Greenery {
   /**
    * `opts.kind`: world/<zone>.<kind>.json, 'trees' (lidar trees, the default) or 'shrubs' (bed shrubs).
    * `opts.density`: share of the plants kept (graphics settings; decided per plant by a stable hash of its index).
+   * `opts.maxTextureSize`: longest side (px) the models' images are uploaded at (the impostor atlases are up to
+   * 3408 px, 27 MB each on the GPU; WorldQuality.landmarkTextureSize).
    */
-  static async load(zone: string, terrain: Terrain, collider?: CollisionGrid, opts: { kind?: 'trees' | 'shrubs'; density?: number; lodScale?: number; minLod?: number } = {}): Promise<Greenery | null> {
+  static async load(zone: string, terrain: Terrain, collider?: CollisionGrid, opts: { kind?: 'trees' | 'shrubs'; density?: number; lodScale?: number; minLod?: number; maxTextureSize?: number } = {}): Promise<Greenery | null> {
     const shared = await loadJson<TreeFile>(`world/${zone}.${opts.kind ?? 'trees'}.json`);
     if (!shared) return null;
     const file: TreeFile = { ...shared }; // the parsed file is shared (data/json.ts): the filtered list below is this layer's own
@@ -88,6 +90,7 @@ export class Greenery {
       const spec = manifest.species[id];
       if (!spec) return null;
       const gltf = await gltfLoader().loadAsync(`models/greenery/${spec.file}`);
+      await capTextures(gltf.scene, opts.maxTextureSize ?? Infinity);
       gltf.scene.updateMatrixWorld(true);
       return { id, spec, scene: gltf.scene };
     }));

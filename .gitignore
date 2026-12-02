@@ -55,3 +55,6 @@ tools/blender/buildings/_critic_*
 
 # wrangler dev local state
 .wrangler/
+
+# promo video renders (promo/film.cjs, promo/cut.py)
+promo/out/

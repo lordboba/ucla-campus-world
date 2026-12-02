@@ -7,6 +7,7 @@ import { registerBusTravel } from './bus/index.ts';
 import { createContext, registerFeatures } from './app/index.ts';
 import type { AppContext } from './app/context.ts';
 import { Game } from './core/game.ts';
+import { createFilm } from './debug/film.ts';
 import { Profiler } from './debug/profiler.ts';
 import { Campus, isEnterable } from './data/campus.ts';
 import { loadImportance, onImportanceChanged } from './data/importance.ts';
@@ -66,6 +67,8 @@ const ready = game.ready.then(async () => {
 const api = {
   /** The Game instance (bus, scenes, interactions, player, net, ui ...). */
   game, roseBowl, travel, profiler,
+  /** Frame-by-frame scripted camera for promo videos (debug/film.ts, promo/film.cjs). */
+  film: createFilm(game, (zone, x, z) => app?.world(zone).groundAt(x, z, 'street') ?? 0),
   get interiors() { return interiors; },
   get gameplay() { return gameplay; },
   get campus() { return campus; },

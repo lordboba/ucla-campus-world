@@ -20,7 +20,12 @@ button { font: inherit; cursor: pointer; }
 .prompt-text { overflow: hidden; text-overflow: ellipsis; }
 .prompt kbd { display: inline-grid; place-items: center; flex: none; min-width: 26px; height: 26px; background: var(--gold); color: var(--ink); border: none; border-radius: var(--r); padding: 0 6px; font-weight: 800; font-family: inherit; font-size: 13px; }
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-ui-toast-region.toasts { top: 52px; }
+/* toasts sit small in the bottom-right corner, out of the way (desktop: nothing else is there) */
+ui-toast-region.toasts { inset: auto 12px 16px auto; margin: 0; }
+/* touch: above the button cluster at the right (SWING tops out at 292px); a landscape phone has no room there
+   (the minimap is above the grid), so its toasts stay at the top centre */
+#ui.touch-ui ui-toast-region.toasts { bottom: 304px; }
+@media (max-height: 460px) { #ui.touch-ui ui-toast-region.toasts { inset: calc(var(--gp-top, 12px) + 4px + var(--gp-h, 40px)) auto auto 50%; transform: translateX(-50%); } #ui.touch-ui ui-toast.toast { margin-inline: auto; } }
 
 /* ---------- minimap ---------- */
 .minimap { position: absolute; right: 12px; top: 12px; width: 168px; height: 168px; border-radius: var(--r-lg); overflow: hidden; border: 1px solid rgba(255,255,255,0.25); box-shadow: 0 0 0 1px rgba(18,18,20,0.4), 0 6px 20px rgba(0,0,0,0.35); cursor: pointer; background: #e9ecdf; transition: transform 0.15s; }
@@ -30,7 +35,6 @@ ui-toast-region.toasts { top: 52px; }
 @media (max-width: 700px) {
   .minimap { width: 120px; height: 120px; } .minimap-n { right: 18px; }
   .hud-left { max-width: calc(100vw - 156px); } .hud-info { font-size: 12px; }
-  ui-toast-region.toasts { top: 146px; }
 }
 #ui.touch-ui .hud-prompts { bottom: 204px; }
 #ui.touch-ui .prompt { font-size: 14px; }
