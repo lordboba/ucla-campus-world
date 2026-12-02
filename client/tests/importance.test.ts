@@ -2,7 +2,7 @@
 // the published world files (only signature, dorm and dining-venue buildings are enterable, nothing else gets a door, the exterior scene's door list follows it, the stamp books follow it).
 import { describe, expect, it } from 'vitest';
 import {
-  FLESHED_OUT_REASONS, LANDMARK_BUILDINGS, LANDMARK_ROOM_BUILDINGS, MINIGAME_VENUE_BUILDINGS, PUBLIC_KINDS, SIGNATURE_INTERIOR_BUILDINGS, WALK_IN_VENUE_BUILDINGS,
+  FLESHED_OUT_REASONS, VENUE_BUILDINGS, LANDMARK_BUILDINGS, LANDMARK_ROOM_BUILDINGS, MINIGAME_VENUE_BUILDINGS, PUBLIC_KINDS, SIGNATURE_INTERIOR_BUILDINGS, WALK_IN_VENUE_BUILDINGS,
   buildingImportance, clauseOf, enterablePredicate, hasUsableDoor, importanceContext, publicKinds, summarizeImportance,
 } from '../../shared/importance.ts';
 import { questDataFromFiles } from '../../shared/quests/data.ts';
@@ -78,7 +78,7 @@ describe('buildingImportance (synthetic)', () => {
     expect(hasUsableDoor({ id: 'x', kind: 'yes', entrances: [[0, 0]] })).toBe(true); // a summary without an outline
     expect(enterablePredicate(ctx)(bld('way/b'))).toBe(true);
     expect(enterablePredicate(ctx)(bld('way/a'))).toBe(false);
-    expect([...FLESHED_OUT_REASONS].sort()).toEqual(['dining', 'dorm', 'signature']);
+    expect([...FLESHED_OUT_REASONS].sort()).toEqual(['dining', 'dorm', 'signature', 'venue']);
     expect(clauseOf('classroom') + clauseOf('dorm') + clauseOf('landmark') + clauseOf('quest:fact') + clauseOf('public:store')).toBe('abcde');
     expect(clauseOf('dining')).toBe('b');
   });
@@ -126,9 +126,10 @@ describe('the rule on the published world', () => {
     expect(reachable.length).toBeGreaterThan(20);
     expect(reachable.length).toBeLessThan(campus.classrooms.length);
   });
-  it('the Rose Bowl and Jackie Robinson Stadium zones: nothing to enter (the stadiums are walked into)', () => {
-    expect(files.zones.rosebowl!.buildings.filter(isEnterable).map((b) => b.id)).toEqual([]);
-    expect(files.zones.jrs!.buildings.filter(isEnterable).map((b) => b.id)).toEqual([]);
+  it('the Rose Bowl and Jackie Robinson Stadium zones: only the stadium (a venue: its model is the place)', () => {
+    expect(files.zones.rosebowl!.buildings.filter(isEnterable).map((b) => b.id)).toEqual(['relation/1640891']);
+    expect(files.zones.jrs!.buildings.filter(isEnterable).map((b) => b.id)).toEqual(['way/232920641']);
+    for (const id of Object.keys(VENUE_BUILDINGS)) expect(importanceOf([...files.zones.rosebowl!.buildings, ...files.zones.jrs!.buildings].find((b) => b.id === id)!).reasons).toContain('venue');
   });
   it('the exterior scene has a door for every entrance of an enterable building and for nothing else', () => {
     for (const zone of Object.values(files.zones) as Zone[]) {

@@ -76,8 +76,8 @@ test('published world: the server applies the same rule as the client, and Class
   assert.ok(zone.buildings.filter((b) => b.kind === 'house').every((b) => w.building('ucla', b.id)?.enterable !== true), 'no house is enterable');
   assert.equal(w.building('ucla', 'way/665447306')!.enterable, false, 'Drake Stadium is a walk-in venue: no interior to enter');
   assert.ok(w.building('ucla', 'way/665447306')!.entrances.length > 0, 'its gate stays an anchor');
-  assert.equal(w.building('rosebowl', 'relation/1640891')!.enterable, false, 'Rose Bowl Stadium: walked into, not entered');
-  assert.equal(w.building('jrs', 'way/232920641')!.enterable, false, 'Jackie Robinson Stadium: walked into, not entered');
+  assert.equal(w.building('rosebowl', 'relation/1640891')!.enterable, true, 'Rose Bowl Stadium (a stadium-zone venue)');
+  assert.equal(w.building('jrs', 'way/232920641')!.enterable, true, 'Jackie Robinson Stadium (a stadium-zone venue)');
   // the server's Class Rush pool (worldAnchors.ts reachableRooms): only rooms in enterable buildings, and enough of them
   const rooms = (JSON.parse(readFileSync(path.join(WORLD_DIR, 'classrooms.json'), 'utf8')) as { classrooms: { id: string; osmBuildingId?: string }[] }).classrooms;
   const pool = reachableRooms(rooms.filter((c) => c.osmBuildingId), w);

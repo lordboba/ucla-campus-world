@@ -37,12 +37,13 @@ all use it. A building is enterable when it has a usable door in the data and on
 | has a signature interior (Powell, Royce, Kerckhoff) | 3 |
 | is a housing building of `dorms.json` (built dorm interiors) | 55 |
 | is the own building of a dining venue of `dining.json` (De Neve, Covel Commons) | 2 |
+| is a stadium-zone venue whose model is the place (`VENUE_BUILDINGS`: Rose Bowl, Jackie Robinson Stadium) | (other zones) |
 
 60 buildings in total. The rule still records the other reasons a building matters (it hosts classrooms, is a
 landmark model, has a tunnel basement door or a minigame, is a public campus building) for the reports, but they no
 longer give it a door. Classrooms in other buildings stay in the directory and on the map, but have no indoor room
 to reach; a tunnel basement door into such a building works as a surface exit; the off-campus Clark Library has no
-visit. In the Rose Bowl and Jackie Robinson Stadium zones nothing is entered (the stadiums are walked into). Named
+visit. In the Rose Bowl and Jackie Robinson Stadium zones only the stadium is enterable. Named
 exterior-only buildings stay in the map directory with an "Exterior" badge: picking one sets a plain waypoint to it.
 `window.__game.sweep.importantBuildings()` / `exteriorOnlyBuildings()` list both sets with their reasons.
 
