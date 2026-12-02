@@ -36,7 +36,7 @@ import { RELOCATION } from '../../server/src/relocation.ts';
 import { layeredGround, type GroundProbe as Layer, type ZoneWorld } from '../src/app/context.ts';
 import { buildBusPath } from '../src/bus/path.ts';
 import { chooseLanding, freeSpotTest } from '../src/bus/landing.ts';
-import { reachableStops } from '../src/bus/network.ts';
+import { insideSoftBounds, reachableStops } from '../src/bus/network.ts';
 import { Campus, isEnterable } from '../src/data/campus.ts';
 import { generateDormBuilding, footprintHintFromRing, listEnterableRooms, reachableRooms, roomKey, validateLayout } from '../src/dorms/index.ts';
 import { exitSpot } from '../src/interior/doorKeys.ts';
@@ -267,6 +267,7 @@ for (const id of ZONES) {
   reaches.set(id, r);
   timing.push(`${id}: world ${tBuild} ms (${w.grid.polys.length} solids, ${w.zc.landmarks.length} building models, ${w.sites.length} sites, ${w.extFlights.length}+${w.stairIndex.specs.length} stair flights), flood ${Date.now() - t} ms (${r.floodedCells}/${r.freeCells} free cells = ${((100 * r.floodedCells) / r.freeCells).toFixed(1)} %)`);
   const zoneB = new Map(w.zone.buildings.map((b) => [b.id, b]));
+  const loadedBuildings = zoneB;
   const name = (b: Building): string => `${b.id} (${b.name ?? b.kind})`;
 
   // ================================================================ 6. spawn
@@ -291,6 +292,10 @@ for (const id of ZONES) {
     for (const d of r.doors) { const l = doorsOf.get(d.buildingId); if (l) l.push(d); else doorsOf.set(d.buildingId, [d]); }
     for (const b of w.zone.buildings) {
       if (!enterable(b)) continue;
+      if (b.entrances.length && b.entrances.every((e) => !insideSoftBounds(w.zone, e))) {
+        A.item([add('1a', id, 'soft', 'gameplay', b.id, `${name(b)}: important, but all ${b.entrances.length} door(s) are beyond the zone's soft boundary (${JSON.stringify(w.zone.softBounds)}) — the game offers no "Enter" prompt there; doors at ${b.entrances.map((e) => at(e[0], e[1])).join(' ')}`, [b.entrances[0][0], b.entrances[0][1]])]);
+        continue;
+      }
       if (!b.entrances.length) {
         // (the enterable rule's own report: check:interiors fails on classroom / dorm / landmark buildings without a door)
         A.item([add('1a', id, 'soft', 'data', b.id, `${name(b)}: important but has no door in the data`, [b.centroid[0], b.centroid[1]])]);
@@ -339,7 +344,13 @@ for (const id of ZONES) {
       } catch (err) { D.item([add('1d', id, 'hard', 'gameplay', b.id, `${name(b)}: the interior generator threw ${(err as Error).message}`)]); }
     }
     // live: the game offers an "Enter" prompt for every door
-    for (const lb of live?.[id]?.important ?? []) if (lb.prompts !== lb.doors) add('1a', id, 'hard', 'integration', `live:${lb.id}`, `running game: ${lb.id} has ${lb.doors} door(s) but ${lb.prompts} "Enter" prompt(s)`);
+    // (app/features/softBounds.ts drops the prompts of doors beyond the zone's soft boundary; the Rose Bowl is walked into, not entered)
+    for (const lb of live?.[id]?.important ?? []) {
+      const b = zoneB.get(lb.id) ?? loadedBuildings.get(lb.id);
+      if (w.stadium && lb.id === w.stadium.lm.buildingId) { if (lb.prompts) add('1a', id, 'soft', 'gameplay', `live:${lb.id}`, `running game: the stadium ${lb.id} has an "Enter" prompt although it is walked into`); continue; }
+      const want = b ? b.entrances.filter((e) => insideSoftBounds(w.zone, e)).length : lb.doors;
+      if (lb.prompts !== want) add('1a', id, 'hard', 'integration', `live:${lb.id}`, `running game: ${lb.id} (${b?.name ?? '?'}) has ${want} door(s) inside the soft bounds but ${lb.prompts} "Enter" prompt(s)`, b ? [b.centroid[0], b.centroid[1]] : undefined);
+    }
     A.done(); B.done(); C.done(); D.done();
   }
 
@@ -554,6 +565,8 @@ for (const id of ZONES) {
         const top = w.groundAt(lp.x, lp.z, 'top'), d = Math.abs(top - lp.top);
         const pr: Array<'soft'> = [];
         if (d > 0.3) { worst = Math.max(worst, d); pr.push(add('X', id, 'soft', 'integration', `${lp.set}:${lp.id}`, `${lp.set} ${lp.id} ${at(lp.x, lp.z)}: ground here ${f1(top)}, in the game ${f1(lp.top)} (a surface this script does not build, or a streamed model)`, [lp.x, lp.z]) as 'soft'); }
+        if (lp.standable === false && lp.set !== 'npc') pr.push(add('X', id, 'soft', lp.set === 'entrance' ? 'visual' : 'gameplay', `${lp.set}:${lp.id}:stand`, `running game: ${lp.set} ${lp.id} ${at(lp.x, lp.z)} has no free standing place within its ${f1(lp.r ?? 0)} m reach (sampled)`, [lp.x, lp.z]) as 'soft');
+        if (lp.set === 'npc' && lp.inSolid) pr.push(add('X', id, 'soft', 'gameplay', `${lp.set}:${lp.id}:solid`, `running game: NPC ${lp.id} stands inside a solid at ${at(lp.x, lp.z)}`, [lp.x, lp.z]) as 'soft');
         F.item(pr);
       }
       F.done();
