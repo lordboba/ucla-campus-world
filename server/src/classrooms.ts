@@ -1,23 +1,6 @@
 // Loads the classroom list published by the data pipeline and keeps it fresh.
 import { readFileSync, statSync } from 'node:fs';
-import { BUILTIN_CLASSROOMS, type TargetRoom } from './game.ts';
-
-/** Extract usable targets from a parsed ClassroomFile; null when the shape is wrong or empty. */
-function parseClassroomFile(json: unknown): TargetRoom[] | null {
-  if (typeof json !== 'object' || json === null) return null;
-  const list = (json as { classrooms?: unknown }).classrooms;
-  if (!Array.isArray(list)) return null;
-  const out: TargetRoom[] = [];
-  const seen = new Set<string>();
-  for (const c of list) {
-    if (typeof c !== 'object' || c === null) continue;
-    const { id, osmBuildingId } = c as { id?: unknown; osmBuildingId?: unknown };
-    if (typeof id !== 'string' || id.length === 0 || id.length > 64 || seen.has(id)) continue;
-    seen.add(id);
-    out.push(typeof osmBuildingId === 'string' && osmBuildingId ? { id, osmBuildingId } : { id });
-  }
-  return out.length > 0 ? out : null;
-}
+import { BUILTIN_CLASSROOMS, parseClassroomFile, type TargetRoom } from './game.ts';
 
 export class ClassroomStore {
   private list: readonly TargetRoom[] = BUILTIN_CLASSROOMS;

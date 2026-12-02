@@ -12,7 +12,7 @@
 //   * applySky(): the rig is driven by the real time and weather (sky/driver.ts).
 
 import * as THREE from 'three';
-import type { Building, BusStop, Zone } from '../../../shared/types.ts';
+import type { Building, BusStop, XZ, Zone } from '../../../shared/types.ts';
 import type { GameBus, Waypoint } from '../core/events.ts';
 import type { GameScene, SceneBounds } from '../core/sceneManager.ts';
 import type { LocalState } from '../core/state.ts';
@@ -38,7 +38,7 @@ import { LawnClumps } from './lawnClumps.ts';
 import { loadSites } from './sites.ts';
 import { Stairs } from './stairs.ts';
 import { GeomBuilder } from './geomBuilder.ts';
-import { ringSignedArea } from '../core/math.ts';
+import { distSqToSegment, pointInRing, ringSignedArea } from '../core/math.ts';
 
 /** Interactable.data for kind 'entrance'. */
 export interface EntranceData {
@@ -100,6 +100,31 @@ export interface BuildingLandmarkInfo {
   triangles: number; textureBytes: number;
 }
 
+/** Distance (m) from a point to a building footprint (outer ring); 0 inside it. */
+export function footprintDistance(x: number, z: number, ring: readonly XZ[]): number {
+  if (ring.length < 2) return ring.length ? Math.hypot(ring[0][0] - x, ring[0][1] - z) : Infinity;
+  if (pointInRing(x, z, ring)) return 0;
+  let best = Infinity;
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) best = Math.min(best, distSqToSegment(x, z, ring[j][0], ring[j][1], ring[i][0], ring[i][1]));
+  return Math.sqrt(best);
+}
+
+/**
+ * The named building a point is AT, for the HUD location line: within `reach` metres of its footprint (walls, not
+ * the bounding circle - a long parking structure used to claim the houses across the street), nearest first, and
+ * not when another (unnamed) building is clearly nearer: then the player is at that one and no name is shown.
+ */
+export function namedBuildingAt(x: number, z: number, list: ReadonlyArray<{ b: Building; r: number }>, reach = 25): Building | null {
+  let best: Building | null = null, bestD = reach, nearest = Infinity;
+  for (const { b, r } of list) {
+    if (Math.hypot(b.centroid[0] - x, b.centroid[1] - z) - r > reach) continue;
+    const d = footprintDistance(x, z, b.footprint);
+    if (d < nearest) nearest = d;
+    if (b.name && d < bestD) { bestD = d; best = b; }
+  }
+  return best && bestD <= nearest + 4 ? best : null;
+}
+
 export class ExteriorScene implements GameScene {
   readonly id: string;
   readonly scene = new THREE.Scene();
@@ -151,6 +176,8 @@ export class ExteriorScene implements GameScene {
   private lods: { lm: Landmark; far: THREE.Group | null; near: THREE.Group | null; loading: boolean; /** The far model did not load: the stand-in stays (no retry). */ farFailed: boolean }[] = [];
   private lodTimer = 0;
   private named: { b: Building; r: number }[] = [];
+  /** Every building with its bounding radius (the location line: which building is the player really next to). */
+  private around: { b: Building; r: number }[] = [];
   readonly terrain: Terrain;
   greenery: Greenery | null = null;
   private shrubs: Greenery | null = null;
@@ -270,9 +297,10 @@ export class ExteriorScene implements GameScene {
 
     const labelItems: LabelItem[] = [];
     for (const b of zone.buildings) {
-      if (!b.name) continue;
       let r = 0;
       for (const p of b.footprint) r = Math.max(r, Math.hypot(p[0] - b.centroid[0], p[1] - b.centroid[1]));
+      this.around.push({ b, r });
+      if (!b.name) continue;
       this.named.push({ b, r });
       labelItems.push({ id: b.id, text: b.name, x: b.centroid[0], y: baseOf(b) + b.height + 5, z: b.centroid[1], range: 180 + Math.min(r, 120), accent: b.code ? '#ffd100' : undefined, ref: indexOf.get(b.id) });
     }
@@ -752,7 +780,7 @@ export class ExteriorScene implements GameScene {
     this.addEntrances();
     for (const stop of this.zone.busStops) {
       const data: BusStopData = { zone: this.zone.id, stop };
-      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop — ${stop.name}`, data });
+      this.interactions.add({ id: `bus:${stop.id}`, kind: 'busStop', owner: this.id, x: stop.pos[0], z: stop.pos[1], radius: 4.5, prompt: `Bus stop: ${stop.name}`, data });
     }
     this.offWaypoint = this.bus.on('waypoint:changed', ({ waypoint }) => this.showWaypoint(waypoint));
     this.showWaypoint(this.state.waypoint);
@@ -832,15 +860,8 @@ export class ExteriorScene implements GameScene {
     if (this.locTimer > 0.25) { this.locTimer = 0; this.state.nearBuilding = this.buildingNear(px, pz)?.name ?? null; }
   }
 
-  /** Named building the point is at (within ~12 m of its bounding circle, nearest wins). */
-  buildingNear(x: number, z: number): Building | null {
-    let best: Building | null = null, bestD = 12;
-    for (const { b, r } of this.named) {
-      const d = Math.hypot(b.centroid[0] - x, b.centroid[1] - z) - r;
-      if (d < bestD) { bestD = d; best = b; }
-    }
-    return best;
-  }
+  /** Named building the point is at: see namedBuildingAt. */
+  buildingNear(x: number, z: number): Building | null { return namedBuildingAt(x, z, this.around); }
 
   dispose(): void {
     this.disposed = true;

@@ -22,6 +22,9 @@
 // venue — AND has a usable door (`hasDoor`: not a building:part, a ground-level outline with at least one entrance).
 // The other reasons (classrooms, landmarks, quests, public kinds) still mark a building important for reports and the
 // directory, but no longer give it a door to a generated generic interior.
+// A WALK-IN VENUE (WALK_IN_VENUE_BUILDINGS: an open-air stadium whose landmark model is itself the place) is never
+// entered either: the player walks in through its gates, so it has no door prompt and no generated interior; its
+// "entrance" stays in the data as the gate that waypoints and plaques use.
 // Everything else — unnamed outlines, houses and apartments, sheds, utility buildings, parking structures, building
 // parts — is EXTERIOR ONLY: a solid building with collision, no door marker, no "Enter" prompt, no interior.
 //
@@ -83,6 +86,16 @@ export const MINIGAME_VENUE_BUILDINGS: Readonly<Record<string, string>> = {
   'relation/1640891': 'Field Goal (Rose Bowl)',
   'way/232920641': 'Home Run Derby (Jackie Robinson Stadium)',
 };
+/**
+ * Walk-in venues: buildings whose landmark model is walked INTO through open gates (stands, track and field are the
+ * model's own floors). Never "entered": no door prompt, no interior, on the client and on the server alike. They stay
+ * important (their reasons are reported), which is why they are not listed as "important but without a door".
+ * (The Rose Bowl and Jackie Robinson Stadium are walked into as well, but stay enterable by this rule: they are
+ * minigame venues whose interior entry the server accepts; their zones' own modules decide their doors.)
+ */
+export const WALK_IN_VENUE_BUILDINGS: Readonly<Record<string, string>> = {
+  'way/665447306': 'Drake Stadium',
+};
 /** The POI whose ring is the UCLA campus outline (world/pois.json, zone 'ucla'). */
 export const CAMPUS_OUTLINE_POI = 'relation/7493269';
 
@@ -135,6 +148,8 @@ export interface ImportanceCtx {
   landmarkRoomBuildings: ReadonlySet<string>;
   tunnelDoorBuildings: ReadonlySet<string>;
   minigameVenues: ReadonlySet<string>;
+  /** Walk-in venues (WALK_IN_VENUE_BUILDINGS): important, but never enterable. */
+  walkInVenues: ReadonlySet<string>;
   indoorFactBuildings: ReadonlySet<string>;
   /** Building.id -> POI kinds linked to it ('cafe', 'service/clinic', ...). */
   poiKinds: ReadonlyMap<string, ReadonlyArray<string>>;
@@ -188,6 +203,7 @@ export function importanceContext(input: ImportanceInput = {}): ImportanceCtx {
     landmarkBuildings: new Set([...Object.keys(LANDMARK_BUILDINGS), ...(input.landmarkBuildings ?? [])]),
     landmarkRoomBuildings: new Set(Object.keys(LANDMARK_ROOM_BUILDINGS)),
     minigameVenues: new Set(Object.keys(MINIGAME_VENUE_BUILDINGS)),
+    walkInVenues: new Set(Object.keys(WALK_IN_VENUE_BUILDINGS)),
   };
 }
 
@@ -211,8 +227,10 @@ export function publicKinds(b: ImportanceBuilding, ctx: ImportanceCtx): PublicKi
 }
 
 export interface Importance {
-  /** Gets a door and an interior: a fleshed-out interior (FLESHED_OUT_REASONS) AND a usable door. */
+  /** Gets a door and an interior: a fleshed-out interior (FLESHED_OUT_REASONS) AND a usable door AND not a walk-in venue. */
   enterable: boolean;
+  /** A walk-in venue (WALK_IN_VENUE_BUILDINGS): walked into through its gates, never "entered". */
+  walkIn?: boolean;
   /** Why it is important (empty: exterior only). */
   reasons: ImportanceReason[];
   /** The structural rule alone (a door exists in the data). */
@@ -232,6 +250,7 @@ export function buildingImportance(b: ImportanceBuilding, ctx: ImportanceCtx): I
   if (ctx.indoorFactBuildings.has(b.id)) reasons.push('quest:fact');
   for (const k of publicKinds(b, ctx)) reasons.push(`public:${k}`);
   const hasDoor = hasUsableDoor(b);
+  if (ctx.walkInVenues.has(b.id)) return { enterable: false, reasons, hasDoor, walkIn: true };
   return { enterable: hasDoor && hasFleshedOutInterior(reasons), reasons, hasDoor };
 }
 
@@ -251,11 +270,13 @@ export interface ImportanceSummary {
   byReason: Partial<Record<ImportanceReason, number>>;
   exteriorOnly: number;
   namedExteriorOnly: { id: string; name: string; kind?: string }[];
+  /** Walk-in venues among the buildings (counted in exteriorOnly: they have no interior; never in importantNoDoor). */
+  walkIn: string[];
 }
 
 /** Counts for reports and gates. */
 export function summarizeImportance(buildings: ReadonlyArray<ImportanceBuilding>, ctx: ImportanceCtx): ImportanceSummary {
-  const s: ImportanceSummary = { buildings: buildings.length, withDoor: 0, enterable: 0, importantNoDoor: [], byClause: { a: 0, b: 0, c: 0, d: 0, e: 0 }, byReason: {}, exteriorOnly: 0, namedExteriorOnly: [] };
+  const s: ImportanceSummary = { buildings: buildings.length, withDoor: 0, enterable: 0, importantNoDoor: [], byClause: { a: 0, b: 0, c: 0, d: 0, e: 0 }, byReason: {}, exteriorOnly: 0, namedExteriorOnly: [], walkIn: [] };
   for (const b of buildings) {
     const imp = buildingImportance(b, ctx);
     if (imp.hasDoor) s.withDoor++;
@@ -264,7 +285,8 @@ export function summarizeImportance(buildings: ReadonlyArray<ImportanceBuilding>
       for (const c of new Set(imp.reasons.map(clauseOf))) s.byClause[c]++;
       for (const r of imp.reasons) s.byReason[r] = (s.byReason[r] ?? 0) + 1;
     } else {
-      if (hasFleshedOutInterior(imp.reasons)) s.importantNoDoor.push(b.id);
+      if (imp.walkIn) s.walkIn.push(b.id);
+      else if (hasFleshedOutInterior(imp.reasons)) s.importantNoDoor.push(b.id);
       if (b.kind !== 'part') { s.exteriorOnly++; if (b.name) s.namedExteriorOnly.push({ id: b.id, name: b.name, kind: b.kind }); }
     }
   }

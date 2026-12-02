@@ -13,7 +13,7 @@
 // info card per sculpture (title + artist) on interaction.
 // Our procedural versions (app/features/landmarks.ts) step aside through landmarks/supersede.ts and come back when
 // the setting is off or a model fails to load; registry entry, fact plaque position and grapple points are ours
-// either way. Also here: the player faces the Bruin Bear when the game starts (world/loader.ts SPAWN_OVERRIDES).
+// either way. Also here: the player faces Royce Hall from the quad when the game starts (world/loader.ts SPAWN_OVERRIDES).
 //
 // NEXT BATCH (no code needed unless noted):
 //   - Kerckhoff Hall, Drake Stadium (building landmarks, manifest.buildingId set): the exterior scene loads them,
@@ -268,7 +268,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
     }).catch((err) => {
       p.loading = false; p.failed = true;
       GLB_UNAVAILABLE.add(p.lm.url);
-      console.warn(`[siteLandmarks] ${p.lm.url} failed to load — the procedural ${p.site.landmarkId} stands in`, err);
+      console.warn(`[siteLandmarks] ${p.lm.url} failed to load; using the procedural ${p.site.landmarkId} instead`, err);
       apply(p.zone);
       landmarksService(ctx)?.reinstall(p.zone);
     });
@@ -387,13 +387,13 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
         let r = 2.6;
         for (const s of p.manifest.solids) if (w.pos[0] >= s[0] - 0.5 && w.pos[0] <= s[1] + 0.5 && w.pos[1] >= s[2] - 0.5 && w.pos[1] <= s[3] + 0.5) r = Math.max(r, Math.hypot(s[1] - s[0], s[3] - s[2]) / 2 + 1.9);
         const data: PlaqueData = { title: w.title, artist: w.artist, verified: w.verified, standIn: true };
-        game.interactions.add({ id: `${PLAQUE_OWNER}:${p.site.slug}:${i}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: w.pos[0], z: w.pos[1], radius: r, prompt: `Read the plaque — ${w.title}`, data });
+        game.interactions.add({ id: `${PLAQUE_OWNER}:${p.site.slug}:${i}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: w.pos[0], z: w.pos[1], radius: r, prompt: `Read the plaque: ${w.title}`, data });
       });
     }
     // our procedural pieces (the campus artworks outside the garden; all of them while the models are off)
     for (const q of landmarksService(ctx)?.sculpturePlaques(zone) ?? []) {
       const data: PlaqueData = { title: q.text.split('\n')[0] || 'Artwork', text: q.text, standIn: true };
-      game.interactions.add({ id: `${PLAQUE_OWNER}:poi:${q.id}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: q.pos[0], z: q.pos[2], radius: 2.2, prompt: `Read the plaque — ${data.title}`, data });
+      game.interactions.add({ id: `${PLAQUE_OWNER}:poi:${q.id}`, kind: 'sculpture-plaque', owner: PLAQUE_OWNER, x: q.pos[0], z: q.pos[2], radius: 2.2, prompt: `Read the plaque: ${data.title}`, data });
     }
   }
   game.bus.on('scene:changed', () => plaques());
@@ -412,7 +412,7 @@ for (int i = 0; i < ${MAX_RECTS}; i++) { vec4 sr = siteRects[i]; if (vSiteXZ.x >
   // the procedural pieces are rebuilt on a preset change (after this event's other listeners ran)
   game.bus.on('quality:changed', () => { queueMicrotask(plaques); });
 
-  // ------------------------------------------------------------------ spawn: face the Bruin Bear
+  // ------------------------------------------------------------------ spawn: face Royce Hall across the quad
   const spawnView = (zone: ZoneId): { spawn: [number, number]; lookAt: [number, number]; yaw: number } | null => {
     const o = SPAWN_OVERRIDES[zone];
     return o ? { spawn: o.spawn, lookAt: o.lookAt, yaw: yawTo(o.spawn, o.lookAt) } : null;

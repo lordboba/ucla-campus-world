@@ -129,7 +129,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const dormsFile: DormFile | null = files.dorms;
   const poisFile: PoiFile | null = files.pois;
   let rawFacts: FactFile | null = files.facts;
-  if (!rawFacts) console.warn('[facts] world/facts.json is not available — the Almanac starts without facts');
+  if (!rawFacts) console.warn('[facts] world/facts.json is not available, so the Almanac starts without facts');
 
   const buildingOf = (id: string): Building | undefined => {
     for (const z of zones.values()) { const b = z.buildings.find((x) => x.id === id); if (b) return b; }
@@ -384,10 +384,17 @@ export async function register(ctx: AppContext): Promise<void> {
   });
   const benchRunning = (): boolean => (ctx.services.get('benchmark') as { running?: boolean } | undefined)?.running === true;
   let lastInterior: string | null = null, lastRoom: string | null = null, slow = 0, lastFloor: number | null = null, streetClock = 0, standClock = 0;
+  let calm = 1, quietAcc = 1, otherMessage = false;
   game.addSystem((dt) => {
     const s = game.state;
     facts.update(dt, s.pos[0], s.pos[2], s.started && s.interior === null && exteriorActive() && !benchRunning()); // nothing is collected behind the start screen or by the benchmark fly-through
     pop.update(dt);
+    // Fact cards wait (hidden, timer paused) while the player sprints / swings and while a toast or a tip is up: one
+    // transient message at a time, and never a card over the view mid-swing. A card asked for with E shows at once.
+    calm = s.anim === 'idle' || s.anim === 'walk' || s.anim === 'bus' ? calm + dt : 0;
+    quietAcc += dt;
+    if (quietAcc >= 0.25) { quietAcc = 0; otherMessage = !!game.ui.root.querySelector('.toast, .ucw-tip'); }
+    facts.card.setSuppressed(calm < 0.6 || otherMessage);
     if (s.interior !== lastInterior) { lastInterior = s.interior; if (s.interior) onEnterBuilding(s.interior); }
     if (s.room !== lastRoom) { lastRoom = s.room; if (s.room) onEnterRoom(s.room); }
     if (lobby && s.floor !== lastFloor) { lastFloor = s.floor; syncLobbyInteractable(); }
@@ -429,6 +436,8 @@ export async function register(ctx: AppContext): Promise<void> {
   }
   const mount = (): void => { if (!addHudButton(button, { narrow: 'row', root: game.ui.root })) game.ui.root.append(button); };
   mount();
+  // Esc closes the fact card on screen first; only the next Esc opens the menu
+  ctx.gameplay.menu.escapeGuards.push(() => { if (!facts.card.visible || facts.card.waiting) return false; facts.card.dismiss(); return true; });
   const openAlmanac = (tab?: AlmanacTab): void => { if (game.state.started) facts.panel.setOpen(true, tab); };
   button.addEventListener('click', (e) => { if (!game.state.started) { e.stopImmediatePropagation(); } }, true);
   window.addEventListener('keydown', (e) => {
@@ -485,7 +494,7 @@ export async function register(ctx: AppContext): Promise<void> {
     state: () => ({
       zone: liveZone, markers: facts.markers?.field.markers.length ?? 0, visibleMarkers: facts.markers?.visibleCount ?? 0,
       facts: { found: facts.almanac.factCount, total: facts.index.facts.length },
-      stamps: totals().all, almanacOpen: facts.panel.isOpen, cardVisible: facts.card.visible, plaque: pop.current,
+      stamps: totals().all, almanacOpen: facts.panel.isOpen, cardVisible: facts.card.visible, cardWaiting: facts.card.waiting, plaque: pop.current,
       lobbyPlaque: lobby ? { buildingId: lobby.buildingId, x: lobby.x, z: lobby.z, shown: lobby.shown } : null,
       relocatedPlaces: moved, openGround: standJob ? { zone: standJob.zone, running: `${standJob.i}/${standJob.places.length}`, ms: Math.round(standJob.ms), slices: standJob.searched } : standStats, excludedStamps: facts.catalog.excluded.map((d) => d.key), warnings: facts.index.warnings,
       unresolvedLandmarks: facts.unresolvedLandmarks, quality: ctx.quality,

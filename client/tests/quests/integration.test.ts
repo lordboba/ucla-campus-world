@@ -8,6 +8,7 @@ import { makeFixtureQuestData } from '../../src/quests/fixture.ts';
 import { hudModel, trackerModel } from '../../src/quests/models.ts';
 import { CosmeticsLayer, lineColorOf, rewardsBySlot } from '../../src/quests/world/cosmetics.ts';
 import { FOOT_MEDAL_SPEEDS, SWING_MEDAL_SPEEDS, SWING_RING, footTrialPlan, swingTrialPlan } from '../../src/quests/world/extras.ts';
+import { placeTracker } from '../../src/quests/ui/trackerLayout.ts';
 import { makeRig } from './helpers.ts';
 
 const data = makeFixtureQuestData();
@@ -153,10 +154,49 @@ describe('time trial with the traversal feature', () => {
     expect(o.checkpoints.every((c) => c.y === SWING_RING.y && c.radius === SWING_RING.radius && c.y <= c.radius)).toBe(true);
     expect(o.label).not.toMatch(/on foot/);
     const speed = (ms: number): number => o.distance / (ms / 1000);
-    expect(speed(o.medals.goldMs)).toBeGreaterThan(8.4);                      // beyond a sprint (10.5 m/s with detours)
+    expect(speed(o.medals.goldMs)).toBeGreaterThan(10.5);                     // regression (fun r1): gold is beyond a flat-out sprint (10.5 m/s) — it needs swinging
     expect(speed(o.medals.goldMs)).toBeLessThan(SWING_MEDAL_SPEEDS.gold);     // ... but under the measured free-swing pace
     expect(o.medals.goldMs).toBeLessThan(o.medals.silverMs);
     expect(o.medals.silverMs).toBeLessThan(o.medals.bronzeMs);
     expect(o.medals.goldMs).toBeGreaterThan(f.medals.goldMs * 0.5);
+  });
+});
+
+describe('tracker placement (playtest r1: the expanded card covered the joystick on a phone in landscape)', () => {
+  // 844 x 390 touch HUD as measured in the built game
+  const land = [
+    { left: 12, top: 12, right: 223, bottom: 43 },     // location line
+    { left: 12, top: 55, right: 173, bottom: 99 },     // Menu + Activities
+    { left: 648, top: 12, right: 832, bottom: 196 },   // minimap
+    { left: 293, top: 50, right: 551, bottom: 94 },    // guide bar
+    { left: 215, top: 345, right: 449, bottom: 380 },  // prompt
+    { left: 22, top: 206, right: 146, bottom: 330 },   // joystick
+    { left: 688, top: 192, right: 826, bottom: 330 },  // touch buttons
+    { left: 596, top: 226, right: 672, bottom: 302 },  // swing
+  ];
+  const hit = (p: { left: number; top: number }, w: number, h: number): boolean => land.some((o) => p.left < o.right && p.left + w > o.left && p.top < o.bottom && p.top + h > o.top);
+
+  it('the pill sits in the left column under Menu / Activities', () => {
+    const p = placeTracker({ vw: 844, vh: 390, width: 318, height: 44, left: 12, startTop: 105, columns: [158], obstacles: land });
+    expect(p).toEqual({ left: 12, top: 105, maxHeight: null });
+    expect(hit(p, 318, 44)).toBe(false);
+  });
+
+  it('the expanded card moves to the column right of the joystick instead of covering it', () => {
+    const p = placeTracker({ vw: 844, vh: 390, width: 318, height: 151, left: 12, startTop: 105, columns: [158], obstacles: land });
+    expect(p.left).toBe(158);
+    expect(p.maxHeight).toBeNull();
+    expect(hit(p, 318, 151)).toBe(false);
+  });
+
+  it('slides below a guide bar / indoor header it would cover, and caps its height when nothing fits', () => {
+    const port = [{ left: 12, top: 12, right: 238, bottom: 99 }, { left: 250, top: 12, right: 378, bottom: 140 }, { left: 98, top: 200, right: 292, bottom: 290 }, { left: 22, top: 660, right: 146, bottom: 784 }];
+    const pill = placeTracker({ vw: 390, vh: 844, width: 260, height: 44, left: 12, startTop: 105, obstacles: port });
+    expect(pill.top).toBeGreaterThanOrEqual(146);       // under the minimap ...
+    expect(pill.top + 44).toBeLessThanOrEqual(194);     // ... and above the indoor header
+    const card = placeTracker({ vw: 390, vh: 844, width: 318, height: 420, left: 12, startTop: 105, obstacles: port });
+    expect(card.top).toBeGreaterThanOrEqual(296);       // below the header
+    expect(card.maxHeight).not.toBeNull();              // 296 + 420 would reach the joystick: capped, the card scrolls
+    expect(card.top + (card.maxHeight ?? 0)).toBeLessThanOrEqual(654);
   });
 });

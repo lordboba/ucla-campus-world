@@ -121,7 +121,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     let fin = await a.evaluate(() => window.__game.quests.finish());
     check('first-day: finished through real rooms', fin.ok && fin.steps.length === 4, fin);
     await sleep(500);
-    check('first-day: results card + rewards, first cosmetics auto-equipped and sent to the server', await visible(a, '.qs-result') && fin.result.rewards.includes('title-punctual') && (await qs(a)).cosmetics.sent.length > 0 && !!(await qs(a)).cosmetics.me?.title && (await qs(a)).cosmetics.me.trail === 'trail-bell-schedule', (await qs(a)).cosmetics);
+    check('first-day: results card + rewards, first cosmetics auto-equipped and sent to the server', await visible(a, '.qs-result') && fin.result.rewards.includes('title-punctual') && (await qs(a)).cosmetics.sent.some((id) => /^title-/.test(id)) && (await qs(a)).cosmetics.me?.title == null /* own title is shown to others only (fun-fix r1) */ && (await qs(a)).cosmetics.me.trail === 'trail-bell-schedule', (await qs(a)).cosmetics);
     await shot(a, '04-results-rewards');
     await a.evaluate(() => { window.__game.quests.close(); document.querySelector('.qs-result button')?.click(); });
     await outside(a);
@@ -262,7 +262,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     await a.evaluate(() => { document.querySelectorAll('.qs-result button').forEach((b) => { if (/free roam/i.test(b.textContent)) b.click(); }); window.__game.teleport(-94, 0); window.__game.look(0.5, 0.2, 4.5); });
     await a.keyboard.down('KeyW'); await sleep(2500); await a.keyboard.up('KeyW');
     st = await qs(a);
-    check('cosmetics: title + hat + trail on the avatar, line colour for traversal', st.cosmetics.me.title === 'Syllabus Survivor' && st.cosmetics.me.accessory === 'acc-cardboard-box' && st.cosmetics.me.trail === 'trail-bell-schedule' && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
+    check('cosmetics: hat + trail on the avatar, title sent for the others (not over one\'s own head), line colour for traversal', st.cosmetics.me.title == null && st.cosmetics.sent.includes('title-punctual') && st.cosmetics.me.accessory === 'acc-cardboard-box' && st.cosmetics.me.trail === 'trail-bell-schedule' && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
     await a.screenshot({ path: path.join(SHOTS, '14-cosmetics-on-avatar.png'), timeout: 180000 });
     await a.evaluate(() => document.querySelector('.qs-result button')?.click());
     await a.evaluate(() => window.__game.quests.unequip('title'));
@@ -327,12 +327,24 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     check('tag: "IT" badge on the tagger for both players', await waitFor(async () => (await qs(itPage)).cosmetics.me?.badge === 'IT' && (await qs(runPage)).cosmetics.remotes[it0]?.badge === 'IT', 6000), [(await qs(itPage)).cosmetics.me, (await qs(runPage)).cosmetics.remotes]);
     await sleep(3400); // "count to three" freeze
     const rp = (await gs(runPage)).position;
-    // The tagger runs for it the moment the tag lands - decided INSIDE its page: two players left side by side tag
-    // each other back after 3 s, and at software-WebGL speed the round trip through this script takes longer than that.
-    await itPage.evaluate(([x, z, it]) => {
-      const g = window.__game; g.teleport(x + 1.4, z + 0.6); g.look(0.4, 0.2, 6);
-      const t = setInterval(() => { const tag = g.quests.state().lobby.tag; if (!tag || tag.itId !== it) { clearInterval(t); if (tag) g.teleport(x + 70, z + 40); } }, 50);
-    }, [rp.x, rp.z, it0]);
+    // The tagger runs for it the moment it claims the tag - in the same call that sends the claim. Two players left
+    // side by side tag each other back once the new "it" has counted to three (3 s), and the server judges every claim
+    // on the positions it last received. Reacting to the tag instead (a page timer watching the lobby state) lost the
+    // round in 2 of 3 runs: a headless software-WebGL page took up to 4.4 s to see its own tag, the runner tagged the
+    // still-reported tagger back, and the first "it" ended with the most time as it. Here the near position, the claim
+    // and the position 70 m away leave on the one socket in that order: the server takes the claim at the runner's
+    // side and has the tagger far away 3 s before a tag-back may be claimed.
+    await itPage.evaluate(([x, z]) => {
+      const g = window.__game, m = g.app.services.get('quests').manager, claim = m.claimTag;
+      m.claimTag = function (id) {
+        delete m.claimTag; // one claim, then the prototype's method again
+        g.game.net.flush();                     // the position next to the runner, before the claim is judged
+        const sent = claim.call(m, id);
+        g.teleport(x + 70, z + 40); g.game.net.flush(); // ... and away, right behind it
+        return sent;
+      };
+      g.teleport(x + 1.4, z + 0.6); g.look(0.4, 0.2, 6);
+    }, [rp.x, rp.z]);
     check('tag: touching the runner tags them (claim validated by the server)', await waitFor(async () => (await qs(a)).lobby.tag?.itId !== it0 && (await qs(b)).lobby.tag?.itId !== it0, 12000), { it0, a: (await qs(a)).lobby.tag, feed: (await qs(itPage)).lobby.feed });
     // the tagger runs for it (two players left standing side by side just tag each other back every 3 s)
     await itPage.evaluate(([x, z]) => window.__game.teleport(x + 70, z + 40), [rp.x, rp.z]);
@@ -343,7 +355,7 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     const tagRes = (await qs(a)).lobby.result;
     info.tagRanking = tagRes?.ranking;
     const winner = tagRes?.ranking.find((r) => r.outcome === 'win');
-    check('tag: ranking (least time as it wins), cosmetics for both, title for the winner', !!winner && winner.id === it0 && (await qs(a)).rewards.includes('trail-honey-paws') && (await qs(b)).rewards.includes('trail-honey-paws') && (await qs(it0 === aid ? a : b)).rewards.includes('title-untaggable'), tagRes);
+    check('tag: ranking (least time as it wins), cosmetics for both, title for the winner', !!winner && winner.id === it0 && (await qs(a)).rewards.includes('trail-honey-paws') && (await qs(b)).rewards.includes('trail-honey-paws') && (await qs(it0 === aid ? a : b)).rewards.includes('title-untaggable'), { tagRes, it0, aid, ra: (await qs(a)).rewards, rb: (await qs(b)).rewards });
     await a.evaluate(() => window.__game.quests.openLobby('bear-tag')); await sleep(600);
     await shot(a, '24-tag-result');
     await a.evaluate(() => { window.__game.quests.close(); window.__game.quests.lobby.leave(); });
@@ -417,8 +429,9 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     fin = await a.evaluate(() => window.__game.quests.finish('swing-trials', 5));
     check('persist: time trial finished before the reload (best time + medal)', fin.ok && !!fin.result.medal, fin);
     await a.evaluate(() => { document.querySelector('.qs-result button')?.click(); window.__game.quests.equip('title-punctual'); window.__game.quests.equip('line-gold-thread'); });
-    // a run in the middle of an objective: finals delivery with the first item in hand
-    await a.evaluate(() => window.__game.quests.start('finals-delivery', 7));
+    // a run in the middle of an objective: dorm move-in with the first boxes in hand (an UNTIMED run: since fun-fix r1 a
+    // run on a clock — finals delivery, first day, a started hoop dash — goes back to "available" on a reload)
+    await a.evaluate(() => window.__game.quests.start('dorm-move-in', 7));
     const step = await a.evaluate(() => window.__game.quests.completeObjective());
     await a.evaluate(() => { window.__game.leaveRoom(); window.__game.exitBuilding(); });
     await sleep(1200); // saves are written on change; give the stores a beat
@@ -426,21 +439,23 @@ const SOLO = ['first-day', 'photo-hunt', 'finals-delivery', 'game-day', 'dorm-mo
     const pick = (st) => ({ rewards: [...st.rewards].sort(), equipped: st.equipped, records: st.records, solo: st.solo && { questId: st.solo.questId, seed: st.solo.seed, index: st.solo.index, progress: st.solo.progress, score: st.solo.score }, carry: st.carry });
     const before = pick(await qs(a));
     const stampsBefore = await a.evaluate(() => window.__game.facts.stampTotals().all.have);
-    check('persist: there is something to lose (rewards, records, a carried item, stamps)', step.ok && before.rewards.length >= 2 && before.records['first-day']?.completions === 1 && before.records['swing-trials']?.bestMs > 0 && !!before.records['swing-trials']?.bestMedal && before.solo?.questId === 'finals-delivery' && !!before.carry && stampsBefore > 0, { before, stampsBefore, step: step.did });
+    check('persist: there is something to lose (rewards, records, a carried item, stamps)', step.ok && before.rewards.length >= 2 && before.records['first-day']?.completions === 1 && before.records['swing-trials']?.bestMs > 0 && !!before.records['swing-trials']?.bestMedal && before.solo?.questId === 'dorm-move-in' && !!before.carry && stampsBefore > 0, { before, stampsBefore, step: step.did });
     await a.reload();
     await a.evaluate(() => window.__game.ready);
     await a.evaluate(() => window.__game.start('Perry', '#2774ae'));
-    await waitFor(async () => (await qs(a)).ready, 10000);
+    // the quests feature registers after the base game is ready: wait for its test API, then for its data (slow under software GL)
+    await waitFor(() => a.evaluate(() => !!window.__game.quests), 60000);
+    await waitFor(async () => (await qs(a)).ready, 60000);
     await sleep(1500);
     const st = await qs(a), after = pick(st);
     const stampsAfter = await a.evaluate(() => window.__game.facts.stampTotals().all.have);
     check('persist: rewards + equipped cosmetics survive the reload', canon(after.rewards) === canon(before.rewards) && canon(after.equipped) === canon(before.equipped), { before: before.rewards, after: after.rewards, eq: after.equipped });
-    check('persist: equipped cosmetics are back on the avatar and sent to the server', st.cosmetics.me?.title === 'Syllabus Survivor' && st.cosmetics.sent.includes('line-gold-thread') && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
+    check('persist: equipped cosmetics are back on the avatar and sent to the server', st.cosmetics.sent.includes('title-punctual') /* own title: shown to others only (fun-fix r1) */ && st.cosmetics.sent.includes('line-gold-thread') && st.cosmetics.lineColor === '#ffd100', st.cosmetics);
     check('persist: best times / medals / completion counts survive the reload', canon(after.records) === canon(before.records), { before: before.records, after: after.records });
     check('persist: the running quest resumes where it was (objective, progress, carried item, tracker, waypoint)', canon(after.solo) === canon(before.solo) && canon(after.carry) === canon(before.carry) && st.props.carried && await visible(a, '.qs-tracker') && !!st.waypoint?.quest, { before: before.solo, after: after.solo, carried: st.props.carried, wp: st.waypoint });
     check('persist: Almanac stamps survive the reload (spawning may add one)', stampsBefore > 0 && stampsAfter >= stampsBefore, { stampsBefore, stampsAfter });
     fin = await a.evaluate(() => window.__game.quests.finish());
-    check('persist: the resumed quest can be finished', fin.ok && fin.result.questId === 'finals-delivery', fin);
+    check('persist: the resumed quest can be finished', fin.ok && fin.result.questId === 'dorm-move-in', fin);
     info.persist = { rewards: after.rewards, stamps: stampsAfter, records: Object.keys(after.records) };
     await a.context().close();
   }

@@ -40,7 +40,7 @@ const POI_CATEGORY: Partial<Record<Poi['kind'], StampCategory>> = {
   artwork: 'sculpture', statue: 'sculpture', memorial: 'sculpture', fountain: 'sculpture',
 };
 /** Tour-relevant landmark ids that get a stamp (time-trial-only anchors do not). */
-const STAMPED_LANDMARKS = new Set(['royce-hall', 'powell-library', 'janss-steps', 'bruin-bear', 'inverted-fountain', 'pauley-pavilion', 'boelter-3420', 'fox-theater', 'rose-bowl', 'jackie-robinson-stadium', 'jackie-robinson-field', 'founders-rock', 'sculpture-garden']);
+const STAMPED_LANDMARKS = new Set(['royce-hall', 'powell-library', 'janss-steps', 'bruin-bear', 'inverted-fountain', 'pauley-pavilion', 'wooden-statue', 'boelter-3420', 'fox-theater', 'rose-bowl', 'jackie-robinson-stadium', 'jackie-robinson-field', 'founders-rock', 'sculpture-garden']);
 
 export interface StampBook {
   /** Every collectible key per category (totals are the array lengths). */

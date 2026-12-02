@@ -337,6 +337,9 @@ describe('multiplayer activity generators', () => {
     expect(used.size).toBeGreaterThanOrEqual(3);
     const boelter = [...buildings.values()].find((b) => b.code === 'ROYCE')!; // a building with a reachable classroom
     expect(generateHideSeek(data, 1, { buildingId: boelter.id }).quest).not.toBeNull();
+    // regression (fun review r1): during the round the guide still points at the building (the hider had no waypoint)
+    const play = generateHideSeek(data, 1, { buildingId: boelter.id }).quest!.objectives.find((o) => o.kind === 'hide-seek-role')!;
+    expect(play.kind === 'hide-seek-role' && play.place?.zone).toBe('ucla');
     expect(generateHideSeek(data, 1, { buildingId: 'way/0' }).quest).toBeNull();
   });
   it('Class Rush plan mirrors the server target and rejects off-campus rooms', () => {

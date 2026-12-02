@@ -140,7 +140,7 @@ describe('Campus: off-campus sites, no stand-in hosts, directory extras', () => 
     expect(c.directory().find((e) => e.id === 'CLARK-B10')!.sub).toContain('off campus');
     let ran = 0;
     c.addDirectoryEntries([
-      { kind: 'classroom', badge: 'Landmark', id: 'BOELTER-3420', title: 'Boelter 3420 — Birthplace of the Internet', sub: '', hay: 'Boelter 3420 BIRTHPLACE internet', buildingId: 'relation/6287582' },
+      { kind: 'classroom', badge: 'Landmark', id: 'BOELTER-3420', title: 'Boelter 3420: Birthplace of the Internet', sub: '', hay: 'Boelter 3420 BIRTHPLACE internet', buildingId: 'relation/6287582' },
       { kind: 'building', badge: 'Dorm', id: 'way/422876661', title: 'Sproul Hall', sub: 'Classic Residence Hall', hay: 'sproul hall dorm', buildingId: 'way/422876661' },
       { kind: 'building', badge: 'Off campus', id: 'x', title: 'Off-campus: Clark', sub: '', hay: 'clark visit', buildingId: 'way/428582353', action: () => { ran++; } },
     ]);

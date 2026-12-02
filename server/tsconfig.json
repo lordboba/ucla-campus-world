@@ -10,5 +10,7 @@
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src", "test", "../shared"]
+  "include": ["src", "test", "../shared"],
+  // the Cloudflare Worker entry is checked against the Workers types instead (tsconfig.worker.json)
+  "exclude": ["src/worker.ts"]
 }

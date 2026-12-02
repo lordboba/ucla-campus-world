@@ -1,11 +1,10 @@
 // ActivityConfigs implementations. `activityConfigsFromQuestData` is pure (shared generators);
-// `loadQuestData` is the only place in this module that touches the file system.
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
+// `loadQuestData` reads the world files through a WorldFiles (Node: from disk; Worker: fetched at start).
 import {
   generateBearTag, generateHideSeek, getQuestDef, questDataFromFiles, type HideSeekConfig, type QuestData, type TagConfig,
 } from '../../../shared/quests.ts';
 import type { ClassroomFile, DormFile, Zone } from '../../../shared/types.ts';
+import type { WorldFiles } from '../worldFiles.ts';
 import type { ActivityConfigs } from './lobbies.ts';
 
 /** Real configs from the published world data (Bruin Bear POI, buildings with >= 4 classrooms). */
@@ -57,15 +56,13 @@ export function fixtureActivityConfigs(opts: {
   };
 }
 
-/** Reads the published world files from `worldDir` (client/public/world or the built dist/world). Null when the required ones are missing. */
-export function loadQuestData(worldDir: string, log: (m: string) => void = () => {}): QuestData | null {
-  const read = (name: string): unknown => {
-    try { return JSON.parse(readFileSync(join(worldDir, name), 'utf8')); } catch { return null; }
-  };
+/** Reads the published world files (client/public/world or the built dist/world). Null when the required ones are missing. */
+export function loadQuestData(files: WorldFiles, log: (m: string) => void = () => {}): QuestData | null {
+  const read = (name: string): unknown => files.read(name);
   const ucla = read('ucla.json') as Zone | null;
   const classrooms = read('classrooms.json') as ClassroomFile | null;
   if (!ucla || !Array.isArray(ucla.buildings) || !classrooms || !Array.isArray(classrooms.classrooms)) {
-    log(`quests: ${worldDir} has no usable ucla.json + classrooms.json`);
+    log(`quests: ${files.label} has no usable ucla.json + classrooms.json`);
     return null;
   }
   const pois = read('pois.json') as Parameters<typeof questDataFromFiles>[0]['pois'];

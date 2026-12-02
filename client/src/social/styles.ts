@@ -135,7 +135,10 @@ export const SOCIAL_CSS = `
 
 /* ---------- social panel (quick chat, people, look / photo shortcuts) ---------- */
 .so-panel { position: fixed; right: 10px; top: 56px; z-index: 28; width: min(340px, calc(100vw - 16px)); max-height: calc(100vh - 72px); overflow-y: auto; pointer-events: auto;
-  background: var(--so-panel); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+  background: rgba(15, 28, 44, 0.97); /* opaque: name tags of players behind it used to read through the text */ border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 10px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+/* phones: the panel never covers the minimap (top right), Menu or Activities (top left) */
+@media (max-width: 700px) { .so-panel { left: 8px; right: 8px; top: 150px; width: auto; max-height: calc(100vh - 160px); } }
+@media (max-height: 480px) and (min-width: 701px) { .so-panel { left: 186px; right: auto; top: 8px; width: min(340px, calc(100vw - 400px)); max-height: calc(100vh - 16px); } }
 .so-panel h3 { margin: 8px 2px 6px; font-size: 12px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--so-gold); }
 .so-panel h3:first-child { margin-top: 0; }
 .so-panel-head { display: flex; align-items: center; justify-content: space-between; }

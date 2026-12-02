@@ -125,7 +125,7 @@ function drawBoard(g: Ctx, [x, y, w, h]: Region): void {
   for (let i = 1; i <= 10; i++) g.lineTo(ax + 40 + ((bx - ax - 80) * i) / 10, cy + 44 + Math.sin(i * 1.7) * 2.5);
   g.stroke();
   g.font = 'bold 52px "Comic Sans MS", "Segoe Print", cursive, sans-serif'; g.textAlign = 'center';
-  g.fillText('UCLA — SRI', x + w * 0.5, y + h * 0.82);
+  g.fillText('UCLA - SRI', x + w * 0.5, y + h * 0.82);
   g.lineWidth = 3; g.beginPath(); g.moveTo(x + w * 0.33, y + h * 0.91); g.lineTo(x + w * 0.67, y + h * 0.905); g.stroke();
 }
 

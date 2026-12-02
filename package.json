@@ -8,12 +8,13 @@
     "data": "npm --prefix tools run build:all",
     "dev:server": "npm --prefix server run dev",
     "dev:client": "npm --prefix client run dev",
+    "dev:worker": "npm run build && npm --prefix server run worker:dev",
     "build": "npm --prefix client run build",
     "start": "npm --prefix server run start",
     "typecheck": "npm --prefix server run typecheck && npm --prefix tools run typecheck",
     "test": "npm run test:node && npm --prefix client test && npm run test:checks",
     "test:node": "npm --prefix server test && npm --prefix tools test",
-    "test:checks": "npm --prefix client run check:interiors && npm --prefix client run check:reachable",
+    "test:checks": "npm --prefix client run check:interiors && npm --prefix client run check:reachable && npm --prefix client run check:prose",
     "test:full": "SLOW_TESTS=1 npm test"
   }
 }

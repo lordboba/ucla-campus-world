@@ -209,3 +209,21 @@ test('Hide and Seek: a hider is visible to the seeker only in the classroom the 
   enter('a', 'TEST-102', 5, 'way/999');
   assert.equal(qs.redactSnap('a', roster).find((p) => p.id === 'c')!.interior, HIDDEN_INTERIOR);
 });
+
+// regression (fun review r1): a round started from the Rose Bowl gave the hider 55 s to reach a campus building
+test('Hide and Seek: Start is refused, with the reason, while a player is in another zone; it works once everybody is on campus', () => {
+  const h = setup();
+  h.add('a'); h.add('b');
+  h.at('b', 0, 170, 'rosebowl');
+  h.qs.onRaw('a', { t: 'lobby:create', activity: 'hide-seek', buildingId: B });
+  h.qs.onRaw('b', { t: 'lobby:join', lobbyId: 'L1' });
+  h.take();
+  h.qs.onRaw('a', { t: 'lobby:start', seekerId: 'a' });
+  const err = h.of(h.take('a'), 'quest:error');
+  assert.equal(err.length, 1);
+  assert.match(err[0]!.message, /Not started: B is not on the UCLA campus yet/);
+  assert.equal(h.qs.lobbies.infoOf('L1')!.phase, 'lobby');
+  h.at('b', 10, 10, 'ucla');
+  h.qs.onRaw('a', { t: 'lobby:start', seekerId: 'a' });
+  assert.equal(h.qs.lobbies.infoOf('L1')!.phase, 'running');
+});

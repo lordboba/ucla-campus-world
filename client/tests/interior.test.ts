@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { Building, Classroom } from '../../shared/types.ts';
 import { classroomLayout, effectiveCapacity, genericLayout, layoutGroundAt, layoutKindFor, MAX_TIER_RISE } from '../src/classroom/layout.ts';
 import { CORE_LEN, ENTRY_FLOOR, FLOOR_H, MAX_GENERIC_LEVELS, exitForEntrance, findDoor, floorOf, generateInterior, validatePlan, type GenericKind } from '../src/interior/plan.ts';
+import { stairSpots } from '../src/interior/floorBuild.ts';
 
 const building = (over: Partial<Building> = {}): Building => ({
   id: 'way/1', name: 'Test Hall', kind: 'university', footprint: [[0, 0], [60, 0], [60, 30], [0, 30]], height: 20, levels: 4,
@@ -227,5 +228,16 @@ describe('review fixes: door keys, exits, signs', () => {
     watch('chairs', chairs); watch('chairs.geometry', chairs.geometry); watch('chairs.material', chairs.material as InstanceType<typeof THREE.Material>);
     disposeTree(root);
     expect(disposed.sort()).toEqual(['chairs', 'chairs.geometry', 'chairs.material', 'plain.geometry', 'plain.material', 'tex']);
+  });
+});
+
+// regression (fun review r1): generic stair prompts overlapped ("Stairs up" shown 1 m from "Stairs down") and did not reach the corridor
+describe('generic interior stair prompts', () => {
+  it('two flights: one prompt each, never both; a single flight takes the whole stair mouth', () => {
+    const [up, down, r] = stairSpots(true, true);
+    expect(down - up).toBeGreaterThanOrEqual(2 * r);            // the circles do not overlap
+    const [u1, d1, r1] = stairSpots(true, false);
+    expect(u1).toBe(d1);
+    expect(r1).toBeGreaterThan(r);
   });
 });

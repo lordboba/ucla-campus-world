@@ -37,7 +37,7 @@ export class TraversalHud {
     this.style = doc.createElement('style'); this.style.textContent = CSS; doc.head.appendChild(this.style);
     this.reticle = doc.createElement('div'); this.reticle.className = 'trav-reticle'; this.reticle.id = 'trav-reticle';
     this.chip = doc.createElement('div'); this.chip.className = 'trav-combo'; this.chip.id = 'trav-combo';
-    this.num = doc.createElement('span'); this.label = doc.createElement('small'); this.label.textContent = 'SWING COMBO';
+    this.num = doc.createElement('span'); this.label = doc.createElement('small'); this.label.textContent = 'SWINGS CHAINED · STYLE ONLY'; // the count has no effect on speed or score: say so (fun review r1)
     this.chip.append(this.num, this.label);
     this.speed = doc.createElement('div'); this.speed.className = 'trav-speed'; this.speed.id = 'trav-speed';
     root.append(this.reticle, this.chip, this.speed);

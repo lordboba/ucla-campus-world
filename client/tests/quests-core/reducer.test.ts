@@ -328,6 +328,17 @@ describe('Swing Time Trial details', () => {
     expect(waypointFor(inst)).toMatchObject({ pos: o.checkpoints[1]!.pos, y: o.checkpoints[1]!.y });
     expect(step(inst, { t: 'checkpoint', index: 0 }, T0 + 6).instance.progress.checkpoint).toBe(1);
   });
+  // regression (fun review r1): the quest trial was timed on the wall clock, the activity on simulation time
+  it('is timed on the simulation clock when the position events carry one: a slow frame rate does not cost time', () => {
+    let inst = startQuest(plan, T0).instance;
+    let now = T0 + 1000, sim = 500_000;
+    for (const c of o.checkpoints) {
+      inst = step(inst, { t: 'reached-point', zone: 'ucla', pos: c.pos, agl: c.y, sim }, now).instance;
+      now += 20_000; sim += 2_000;      // 2 s of simulation per leg took 20 s of wall time (a 2 fps machine)
+    }
+    expect(inst.status).toBe('completed');
+    expect(inst.resultMs).toBe(2_000 * (o.checkpoints.length - 1));
+  });
   it('medals follow the generated medal times', () => {
     const n = o.checkpoints.length - 1;
     const gold = run(Math.floor(o.medals.goldMs / n));

@@ -40,11 +40,11 @@ export class RushBanner {
     }
     setText(this.clock, formatCountdown(v.remainingMs));
     if (v.phase === 'intermission') {
-      setText(this.target, v.claimed ? `You made it to ${v.targetTitle}!` : `${v.lastWinner ?? 'Somebody'} won — ${v.targetTitle}`);
+      setText(this.target, v.claimed ? `You made it to ${v.targetTitle}!` : `${v.lastWinner ?? 'Somebody'} won: ${v.targetTitle}`);
       setText(this.sub, v.claimed ? 'Next round starts when the clock runs out' : 'Still worth late points until the next round starts');
     } else {
       setText(this.target, v.targetTitle);
-      setText(this.sub, v.inTarget && !v.claimed ? 'You are in the room — claiming…' : v.targetSub);
+      setText(this.sub, v.inTarget && !v.claimed ? 'You are in the room. Claiming…' : v.targetSub);
     }
     this.el.classList.toggle('urgent', v.phase === 'active' && v.remainingMs < 20000);
     this.el.classList.toggle('done', v.claimed);

@@ -34,7 +34,7 @@ export const TUNNELS_INTERIOR = 'tunnels';
 export const TUNNEL_FACT_ID = 'ucla-six-mile-maintenance-tunnels';
 const SURFACE_OWNER = 'tunnels:surface';
 const NOTICE_OWNER = 'tunnels:notice';
-const SHORT_NOTE = 'Imagined layout — not the real tunnels';
+const SHORT_NOTE = 'Imagined layout, not the real tunnels';
 const portalId = (nodeId: string): string => `tunnel:${nodeId}`;
 
 /** README / credits text (set once tunnels.json is loaded; the fallback says the same thing). */
@@ -104,7 +104,7 @@ export async function register(ctx: AppContext): Promise<void> {
 
   const showNotice = (): void => {
     infoCard(ctx).show({
-      title: 'Utility tunnels — an imagined layout',
+      title: 'Utility tunnels (imagined layout)',
       subtitle: 'Exploration level under the campus',
       body: [file.disclaimer.trim()],
       facts: asCardFacts(fact),
@@ -194,7 +194,7 @@ export async function register(ctx: AppContext): Promise<void> {
     syncLabel();
     // first visit: a short player-facing notice (the full data disclaimer is one tap away: chip "About" / every entrance sign);
     // the raw disclaimer is a paragraph about data fields and buried a phone screen for 7 s
-    game.bus.emit('ui:toast', { text: warned ? 'Utility tunnels — an imagined layout, not the real UCLA tunnels' : 'Utility tunnels — an IMAGINED layout made for exploration, not the real UCLA tunnels. Only the blue underpasses are real (OpenStreetMap). "About" has the details.', ms: warned ? 2400 : 6000 });
+    game.bus.emit('ui:toast', { text: warned ? 'Utility tunnels: an imagined layout, not the real UCLA tunnels' : 'Utility tunnels: an imagined layout made for exploration, not the real UCLA tunnels. Only the blue underpasses are real (OpenStreetMap). "About" has the details.', ms: warned ? 2400 : 6000 });
     warned = true;
     return true;
   };
@@ -215,7 +215,7 @@ export async function register(ctx: AppContext): Promise<void> {
     cleanup();
     if (b && interiors.enterBuilding(b.id, 0, { silent: true })) {
       interiors.placeAtPortal(portalId(node.id));
-      game.bus.emit('ui:toast', { text: `${b.name ?? 'Building'} — up from the tunnels`, ms: 2200 });
+      game.bus.emit('ui:toast', { text: `${b.name ?? 'Building'}: up from the tunnels`, ms: 2200 });
       return true;
     }
     const ext = game.scenes.switchTo(`exterior:${game.state.zone}`);
@@ -224,7 +224,7 @@ export async function register(ctx: AppContext): Promise<void> {
     try { y = ctx.world().groundAt(sp[0], sp[1], 'floor'); } catch { /* flat */ }
     game.player.groundY = y;
     game.player.teleport(sp[0], sp[1], ext.collider, y);
-    game.bus.emit('ui:toast', { text: `Back on the surface${node.label ? ` — ${node.label.replace(/^↑\s*/, '')}` : ''}`, ms: 2200 });
+    game.bus.emit('ui:toast', { text: `Back on the surface${node.label ? `: ${node.label.replace(/^↑\s*/, '')}` : ''}`, ms: 2200 });
     return true;
   };
   const exitVia = (nodeId: string): boolean => { const n = nodeById.get(nodeId); return !!n && leaveThrough(n); };
@@ -247,13 +247,13 @@ export async function register(ctx: AppContext): Promise<void> {
     doorNodeOf.set(b.id, n);
     interiors.addPortal(b.id, {
       id: portalId(n.id), floor: 'lowest', style: 'hatch', label: 'Utility tunnels', lines: [SHORT_NOTE],
-      prompt: 'Utility tunnels (imagined layout) — go down', onUse: () => { enter(n.id); },
+      prompt: 'Utility tunnels (imagined layout): go down', onUse: () => { enter(n.id); },
     });
   }
   // dorm lobbies of the Hill buildings that have a basement door
   const dormLinks = (b: Building): DormLink[] => {
     const n = doorNodeOf.get(b.id);
-    return n ? [{ id: portalId(n.id), style: 'hatch', label: 'Utility tunnels', lines: [SHORT_NOTE], prompt: 'Utility tunnels (imagined layout) — go down', onUse: () => { enter(n.id); } }] : [];
+    return n ? [{ id: portalId(n.id), style: 'hatch', label: 'Utility tunnels', lines: [SHORT_NOTE], prompt: 'Utility tunnels (imagined layout): go down', onUse: () => { enter(n.id); } }] : [];
   };
   const hookDorms = (): boolean => {
     const dorms = ctx.services.get('dorms') as { linkSources?: Array<(b: Building) => DormLink[]> } | undefined;

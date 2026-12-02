@@ -142,7 +142,7 @@ export class DiningScene implements GameScene {
     out.push({ id: `${o}:podium`, kind: 'dining:podium', x: l.podium.x, z: l.podium.z, radius: 1.2, prompt: ayce ? 'Tap BruinCard (meal swipe)' : 'Order at the counter', owner: o, data: { type: 'podium' } });
     out.push({ id: `${o}:trays`, kind: 'dining:trays', x: l.trays.x, z: l.trays.z, radius: 1.1, prompt: ayce ? 'Grab a tray and plate' : 'Grab a take-out bag', owner: o, data: { type: 'trays' } });
     for (const s of l.stations) {
-      out.push({ id: `${o}:st:${s.id}`, kind: 'dining:station', x: s.serve.x, z: s.serve.z, radius: 1.1, prompt: this.status.open ? `${s.name}${s.dishes.length ? ` — ${s.dishes.slice(0, 2).join(', ')}` : ''}` : `${s.name} (closed)`, owner: o, data: { type: 'station', stationId: s.id } });
+      out.push({ id: `${o}:st:${s.id}`, kind: 'dining:station', x: s.serve.x, z: s.serve.z, radius: 1.1, prompt: this.status.open ? `${s.name}${s.dishes.length ? `: ${s.dishes.slice(0, 2).join(', ')}` : ''}` : `${s.name} (closed)`, owner: o, data: { type: 'station', stationId: s.id } });
     }
     out.push({ id: `${o}:return`, kind: 'dining:return', x: l.dishReturn.x, z: l.dishReturn.z, radius: 1.2, prompt: ayce ? 'Return tray (dish return)' : 'Recycling & compost', owner: o, data: { type: 'dish-return' } });
     return out;
@@ -165,7 +165,7 @@ export class DiningScene implements GameScene {
       case 'podium': {
         if (!this.status.open) { toast(`${this.venue.shortName}: ${this.status.label}. You are welcome to look around and sit.`, 4200); return true; }
         if (this.venue.style === 'ayce') {
-          toast(this.swiped ? 'Already swiped in — enjoy your meal!' : `Swiped in for ${this.status.period === 'late-night' ? 'late night' : this.status.period}. Welcome to ${this.venue.shortName}! (cosmetic — no meal plan needed in the game)`, 4200);
+          toast(this.swiped ? 'You already swiped in. Enjoy your meal!' : `Swiped in for ${this.status.period === 'late-night' ? 'late night' : this.status.period}. Welcome to ${this.venue.shortName}! (No meal plan needed in the game.)`, 4200);
           this.swiped = true;
         } else toast(`${this.venue.shortName}: order at the counter, pick up at the shelf. ${this.venue.swipe}`, 4200);
         return true;

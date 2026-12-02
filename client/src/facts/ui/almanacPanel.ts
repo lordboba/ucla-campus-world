@@ -153,7 +153,8 @@ export class AlmanacPanel {
 
   private updateHud(): void {
     if (!this.hudButtons.size) return;
-    const pct = `${this.o.almanac.progress(this.o.catalog).percent}%`;
+    // facts found out of the facts there are: a number that moves (the stamp-book percent sat at 0% for hours)
+    const pct = `${this.o.index.facts.reduce((n, f) => n + (this.o.almanac.hasFact(f.id) ? 1 : 0), 0)}/${this.o.index.facts.length}`;
     for (const b of this.hudButtons) { const n = b.querySelector('b'); if (n && n.textContent !== pct) n.textContent = pct; }
   }
 
@@ -174,12 +175,14 @@ export class AlmanacPanel {
   private render(keepScroll = false): void {
     const { almanac, catalog, index, landmarks } = this.o;
     const prog = almanac.progress(catalog);
-    this.pctEl.replaceChildren(String(prog.percent), el('small', '', '%'));
-    this.overallTxt.textContent = `${prog.have.toLocaleString('en-US')} of ${prog.total.toLocaleString('en-US')} collected`;
-    this.overallBar.replaceChildren(progressBar(prog.ratio));
-
     const lmHave = landmarks.reduce((n, l) => n + (almanac.hasStamp('landmark', l.id) ? 1 : 0), 0);
     const factsHave = index.facts.reduce((n, f) => n + (almanac.hasFact(f.id) ? 1 : 0), 0);
+    // Headline: the two collections a player can make visible progress in. The stamp book (every building and
+    // classroom of the campus) keeps its count on its own tab instead of leading with "6 of 1,766 · 0%".
+    this.pctEl.replaceChildren(String(factsHave), el('small', '', ` fact${factsHave === 1 ? '' : 's'}`));
+    this.overallTxt.textContent = `Facts ${factsHave}/${index.facts.length} · Landmarks ${lmHave}/${landmarks.length}`;
+    this.overallBar.replaceChildren(progressBar(index.facts.length ? factsHave / index.facts.length : 0));
+
     const tabs: Array<[AlmanacTab, string, string]> = [
       ['facts', 'Facts', `${factsHave}/${index.facts.length}`],
       ['stamps', 'Stamps', `${prog.have}/${prog.total}`],
@@ -269,7 +272,7 @@ export class AlmanacPanel {
     const name = tileLabel(t);
     const art = t.have ? this.stampCanvas(t.def.key, t.def.category, t.def.name, 152) : el('div', 'fx-lock', '?');
     const tile = el('div', `fx-tile${t.have ? '' : ' fx-locked'}`, art, el('div', 'fx-tile-name', name));
-    tile.title = t.have && t.at ? `${name} — collected ${new Date(t.at).toLocaleDateString()}` : name;
+    tile.title = t.have && t.at ? `${name}, collected ${new Date(t.at).toLocaleDateString()}` : name;
     return tile;
   }
 
@@ -345,7 +348,7 @@ export class AlmanacPanel {
         else status.textContent = 'Select the text and copy it manually.';
       }));
     } else {
-      intro = 'Paste an exported Almanac here. It is merged with your collection — nothing you have is removed.';
+      intro = 'Paste an exported Almanac here. It is merged with your collection. Nothing you have is removed.';
       area.placeholder = '{"v":2,"facts":{…},"stamps":{…}}';
       row.append(button('fx-primary', 'Merge', () => {
         const n = this.o.almanac.importJSON(area.value.trim(), 'merge');

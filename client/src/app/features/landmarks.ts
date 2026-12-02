@@ -33,9 +33,9 @@ import { GLB_UNAVAILABLE, siteCoversPiece, siteFor } from '../../landmarks/glbSi
 import { createDrakeStadium, createJackieRobinsonStadium, createPauleyPavilion, drakeInputFrom, pauleyInputFrom } from '../../landmarks/_venue_index.ts';
 import { buildBruinTheater, buildFoxTheater, findBruinBuilding, findFoxBuilding, type TheaterModel } from '../../landmarks/_rooms_index.ts';
 import { createRPMaterials, createRoyceHall, type RPMaterials } from '../../landmarks/royce.ts';
-import { glbFor } from '../../landmarks/supersede.ts';
+import { glbFor, seatGrapplePoints } from '../../landmarks/supersede.ts';
 import { STRAUS_BUILDING_ID, createStrausStadium, strausSite } from '../../landmarks/straus.ts';
-import { LANDMARKS, type Landmark } from '../../world/landmarks.ts';
+import { LANDMARKS, pointInRing, type Landmark } from '../../world/landmarks.ts';
 import { statueStandIn } from '../../world/venues.ts';
 import { FIELD_LEN, ROWS, SEAT_END, SEGMENTS, StadiumModel, rowHeight, rowT, type RoseBowlHandle } from '../../rosebowl/index.ts';
 import type { AppContext, WorldSolid, ZoneWorld } from '../context.ts';
@@ -131,7 +131,7 @@ export async function register(ctx: AppContext): Promise<void> {
   const poiFile = await loadJson<PoiFile>('world/pois.json');
   const jrsSite = await loadJson<JrsSite>('world/jrs-site.json');
   const pois: Poi[] = poiFile?.pois ?? [];
-  if (!poiFile) console.warn('[landmarks] world/pois.json is not available — outdoor landmarks use their built-in geometry');
+  if (!poiFile) console.warn('[landmarks] world/pois.json is not available, so outdoor landmarks use their built-in geometry');
 
   const placed = new Map<ZoneId, Placed[]>();
   /** Zones whose collision / surfaces / grapple points were handed over (append-only, once). */
@@ -145,6 +145,8 @@ export async function register(ctx: AppContext): Promise<void> {
     const lm = glbFor(id, zone, GLB_UNAVAILABLE.size ? LANDMARKS.filter((l) => !GLB_UNAVAILABLE.has(l.url)) : LANDMARKS);
     return lm && (game.perf.settings.landmarkModels || lm.structural) ? lm : undefined;
   };
+  /** The grapple points we handed to each zone (ZoneWorld.grapplePoints), replaced whenever the zone's models are. */
+  const grappleSets = new Map<ZoneId, Set<[number, number, number]>>();
   /** Our solids per zone:landmark as first built (collision is preset independent), switched with what is drawn. */
   const solidSets = new Map<string, { solids: WorldSolid[]; heights: [number, number][] }>();
 
@@ -187,7 +189,7 @@ export async function register(ctx: AppContext): Promise<void> {
         out.push(p);
       } catch (err) {
         failures.push({ id, error: String(err) });
-        console.error(`[landmarks] ${id} failed to build — the generic building / ground stays`, err);
+        console.error(`[landmarks] ${id} failed to build; keeping the generic building / ground`, err);
       }
     };
     const seat = (b: Building): number => world.buildingBaseY(b);
@@ -292,11 +294,46 @@ export async function register(ctx: AppContext): Promise<void> {
       terrainService(ctx)?.sync(zone);
       for (const [key, set] of solidSets) if (key.startsWith(`${zone}:`)) setSolidsEnabled(scene.collider, set.solids, set.heights, live.has(key));
     };
+    // Grapple points follow what is DRAWN (every install: a preset change swaps our model and the exterior layer's).
+    // Ours as authored; where the exterior layer's model stands instead, seated on that model's collision — its
+    // solids / walls / footprint prism in the scene's collider and its walkable rows (landmarks/supersede.ts).
+    const syncGrapple = (): void => {
+      const old = grappleSets.get(zone);
+      if (old?.size) { const keep = world.grapplePoints.filter((g) => !old.has(g)); world.grapplePoints.length = 0; world.grapplePoints.push(...keep); }
+      const mine = new Set<[number, number, number]>();
+      const buildingIndex = new Map(world.zone.buildings.map((b, i) => [b.id, i]));
+      for (const p of list) {
+        let pts = p.model.grapplePoints.map((g): [number, number, number] => [g[0], g[1] + p.baseY, g[2]]);
+        if (p.glb && pts.length) {
+          const glb = p.glb, b = glb.buildingId ? world.zone.buildings.find((x) => x.id === glb.buildingId) : undefined;
+          const ref = b ? buildingIndex.get(b.id) : undefined, glbBase = b ? world.buildingBaseY(b) : p.baseY;
+          let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+          for (const g of pts) { x0 = Math.min(x0, g[0] - 2); x1 = Math.max(x1, g[0] + 2); z0 = Math.min(z0, g[2] - 2); z1 = Math.max(z1, g[2] + 2); }
+          // (a building model's solids carry its building's ref; a free-standing model's are whatever stands there)
+          const near = scene.collider.polys.filter((q) => q.top > -1e8 && q.top > q.bottom && (ref === undefined || q.ref === ref) && q.maxX >= x0 && q.minX <= x1 && q.maxZ >= z0 && q.minZ <= z1);
+          const topAt = (x: number, z: number): number | undefined => {
+            let top: number | undefined;
+            for (const q of near) {
+              if (x < q.minX || x > q.maxX || z < q.minZ || z > q.maxZ || !pointInRing(q.rings[0], x, z)) continue;
+              if (q.rings.length > 1 && q.rings.slice(1).some((h) => pointInRing(h, x, z))) continue;
+              if (top === undefined || q.top > top) top = q.top;
+            }
+            // (the walkable rows of a building model — a stadium's stands; a free-standing model's base is its site's, not ours)
+            const row = b ? glb.groundAt(x, z, Infinity) : null;
+            if (row !== null && (top === undefined || glbBase + row > top)) top = glbBase + row;
+            return top;
+          };
+          pts = seatGrapplePoints(pts, topAt, (x, z) => world.terrainAt(x, z));
+        }
+        for (const g of pts) { mine.add(g); world.grapplePoints.push(g); }
+      }
+      grappleSets.set(zone, mine);
+    };
+    syncGrapple();
     if (wired.has(zone)) { syncSolids(); return; }
     wired.add(zone);
     const index = new Map(world.zone.buildings.map((b, i) => [b.id, i]));
     for (const p of list) {
-      for (const g of p.model.grapplePoints) world.grapplePoints.push([g[0], g[1] + p.baseY, g[2]]);
       if (p.glb) continue; // the exterior layer's model brings its own solids and keeps the building prism
       for (const id of p.model.replaces) {
         world.replacedBuildings.add(id);
@@ -389,7 +426,7 @@ export async function register(ctx: AppContext): Promise<void> {
           action: () => {
             const cur = landmarkList(ctx).find((l) => l.id === e.id && !l.indoor) ?? e;
             game.setWaypoint({ x: cur.pos[0], z: cur.pos[1], label: cur.name, zone: cur.zone });
-            if (cur.zone !== game.state.zone) game.bus.emit('ui:toast', { text: `${cur.name} is in another zone — take the bus from a bus stop`, ms: 3200 });
+            if (cur.zone !== game.state.zone) game.bus.emit('ui:toast', { text: `${cur.name} is in another zone. Take the bus from a bus stop.`, ms: 3200 });
           },
         };
         campus.addDirectoryEntries([entry]);

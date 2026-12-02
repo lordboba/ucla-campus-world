@@ -6,7 +6,7 @@
 //     ('boelter-3420-first-internet-message', 'boelter-3420-kleinrock-heritage-site'); IMP / teletype -> flavour
 //     cards (what the object is; the historical sentence is again the verified fact); stamp -> the Campus
 //     Explorer landmark stamp 'boelter-3420' through the facts service (looked up at use time).
-//   - findable: directory entry "Boelter 3420 — Birthplace of the Internet" (badge Landmark), goTo('BOELTER-3420')
+//   - findable: directory entry "Boelter 3420: Birthplace of the Internet" (badge Landmark), goTo('BOELTER-3420')
 //     sets a waypoint with indoor guidance (floor 3, room 3420), enterRoom('BOELTER-3420') works like for any
 //     classroom, and the room is listed in ctx.services 'landmarks' (indoor: true).
 // The room is an original reconstruction for the game, not a survey of the real room (said on the card).
@@ -21,11 +21,11 @@ import { asCardFacts, discoverQuietly, infoCard, landmarkList, stampIfPossible, 
 
 export const BOELTER_3420 = {
   key: ARPANET_DOOR.key, buildingId: BOELTER_HALL_ID, floor: ARPANET_DOOR.floor, room: ARPANET_DOOR.label, placeId: 'place/boelter-3420', landmarkId: 'boelter-3420',
-  title: 'Boelter 3420 — Birthplace of the Internet',
+  title: 'Boelter 3420: Birthplace of the Internet',
   factIds: ['boelter-3420-first-internet-message', 'boelter-3420-kleinrock-heritage-site'],
 } as const;
 
-const ROOM_NOTE = 'The lab is an original reconstruction made for this game (period furniture, an Interface Message Processor cabinet, a teletype) — not a survey of the real room.';
+const ROOM_NOTE = 'The lab is an original reconstruction made for this game (period furniture, an Interface Message Processor cabinet, a teletype). It is not a survey of the real room.';
 // on the info cards, which list the verified facts above the note
 const RECONSTRUCTION_NOTE = `${ROOM_NOTE} The facts above are verified against their sources.`;
 
@@ -44,7 +44,7 @@ export async function register(ctx: AppContext): Promise<void> {
 
   interiors.addSpecialRoom(building.id, {
     ...ARPANET_DOOR,
-    title: 'Boelter Hall 3420 — Birthplace of the Internet', subtitle: 'Floor 3 · landmark room · the 1969 ARPANET lab',
+    title: 'Boelter Hall 3420: Birthplace of the Internet', subtitle: 'Floor 3 · landmark room · the 1969 ARPANET lab',
     notes: [ROOM_NOTE], // room info (P): no fact list there
     create: (info) => {
       const first = facts.find((f) => f.id === BOELTER_3420.factIds[0]);
@@ -67,7 +67,7 @@ export async function register(ctx: AppContext): Promise<void> {
     stamped = true;
     active?.setStampCollected(true);
     const viaFacts = stampIfPossible(ctx, 'landmark', BOELTER_3420.landmarkId); // toasts itself when it is a new stamp
-    if (!viaFacts) game.bus.emit('ui:toast', { text: fresh ? 'Stamp collected: Boelter 3420 — Birthplace of the Internet' : 'Already stamped: Boelter 3420', ms: 2600 });
+    if (!viaFacts) game.bus.emit('ui:toast', { text: fresh ? 'Stamp collected: Boelter 3420: Birthplace of the Internet' : 'Already stamped: Boelter 3420', ms: 2600 });
     return fresh;
   };
   const use = (kind: string): boolean => {

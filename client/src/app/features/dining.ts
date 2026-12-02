@@ -270,12 +270,12 @@ export async function register(ctx: AppContext): Promise<void> {
   // ---- directory: every venue, with where it is
   const entries: DirectoryEntry[] = file.venues.map((v) => {
     const b = v.entry === 'own' ? (v.buildingId ? campus.buildingById.get(v.buildingId) : undefined) : v.entry === 'dorm' ? hostBuilding(v) : undefined;
-    const sub = [v.style === 'ayce' ? 'Residential restaurant' : 'Quick service', v.entry === 'none' ? 'location not published — info only' : `in ${v.buildingName}`].join(' · ');
+    const sub = [v.style === 'ayce' ? 'Residential restaurant' : 'Quick service', v.entry === 'none' ? 'location not published, info only' : `in ${v.buildingName}`].join(' · ');
     return {
       kind: 'building', badge: 'Dining', id: `dining:${v.id}`, title: v.name, sub,
       hay: `${v.name} ${v.shortName} ${v.buildingName} ${v.concept} dining hall restaurant food eat meal swipe ${v.stations.map((s) => s.name).join(' ')}`,
       buildingId: b?.id ?? '',
-      action: v.entry === 'none' || !b ? () => infoCard(ctx).show({ title: v.name, subtitle: 'Quick service', rows: [['Concept', v.concept]], body: [], note: 'Location not published by UCLA Dining — listed for completeness, there is no interior.', sourceUrl: v.claims.find((c) => /^https?:/.test(c.source))?.source }) : () => { enter(v.id); },
+      action: v.entry === 'none' || !b ? () => infoCard(ctx).show({ title: v.name, subtitle: 'Quick service', rows: [['Concept', v.concept]], body: [], note: 'UCLA Dining does not publish this location. It is listed for completeness and has no interior.', sourceUrl: v.claims.find((c) => /^https?:/.test(c.source))?.source }) : () => { enter(v.id); },
     } as DirectoryEntry;
   });
   campus.addDirectoryEntries(entries);

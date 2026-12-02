@@ -14,9 +14,10 @@ import type { Building } from '../../../shared/types.ts';
 import type { Guide, Waypoint } from '../core/events.ts';
 import type { DirectoryEntry } from '../data/campus.ts';
 import { buildingDisplayName, isEnterable } from '../data/campus.ts';
+import { importanceOf } from '../data/importance.ts';
 import { disposeTree } from '../interior/signs.ts';
 import { applyWaypoint, type GameplayCampus, type GameplayHost, type IndoorGuideProvider } from './host.ts';
-import { buildingWaypoint, classroomWaypoint, outdoorGuide, waypointReached } from './waypoints.ts';
+import { buildingWaypoint, classroomWaypoint, nearerDoor, outdoorGuide, waypointReached } from './waypoints.ts';
 
 export class Guidance {
   readonly marker: THREE.Group;
@@ -36,6 +37,11 @@ export class Guidance {
    * in order while state.interior is set and the interior system has nothing to say; return null to pass.
    */
   readonly extraGuides: Array<(w: Waypoint) => Guide | null> = [];
+  /**
+   * Outdoor detours (feature modules: the stadium bowls are entered and left through gate tunnels only). Asked in
+   * order while outdoors in the waypoint's zone; the first answer replaces the straight-line step.
+   */
+  readonly outdoorVia: Array<(w: Waypoint, x: number, z: number) => { x: number; z: number; text: string } | null> = [];
 
   constructor(private host: GameplayHost, private campus: GameplayCampus | null, private indoor: IndoorGuideProvider | null) {
     const gold = new THREE.MeshBasicMaterial({ color: '#ffd100', fog: false });
@@ -84,7 +90,8 @@ export class Guidance {
     if (!b) return null;
     const w = buildingWaypoint(b, buildingDisplayName(b), from);
     // exterior only (the enterable rule, data/campus.ts): a plain waypoint to the building, no "enter here" / indoor guidance
-    if (!isEnterable(b)) { delete w.buildingId; w.label = `${w.label} (exterior only)`; }
+    // (a walk-in venue — Drake Stadium — is neither: the waypoint leads to its gate and that is the whole way in)
+    if (!isEnterable(b)) { delete w.buildingId; if (!importanceOf(b).walkIn) w.label = `${w.label} (exterior only)`; }
     return w;
   }
 
@@ -95,7 +102,7 @@ export class Guidance {
     if (opts.rush) w.rush = true;
     applyWaypoint(this.host, w);
     if (!opts.silent) {
-      const where = w.classroomId ? ` — floor ${w.floor}, room ${w.room}` : '';
+      const where = w.classroomId ? `, floor ${w.floor}, room ${w.room}` : '';
       this.host.bus.emit('ui:toast', { text: `Waypoint: ${w.label}${where}`, ms: 2200 });
     }
     return w;
@@ -124,14 +131,21 @@ export class Guidance {
     if (s.interior) {
       if (sceneId.startsWith('exterior:')) return null; // mid-transition
       const g = this.indoor?.guide(w) ?? null;
-      if (g) return g;
+      if (g) {
+        // say where the target is, not only what to do next: in the wrong room the next step is the door, and on the
+        // wrong floor it is the lift — both read as dead ends without "…is on floor N" / the Floors key
+        if (s.room && !g.arrived && w.classroomId && w.room) return { ...g, text: `Leave this room: ${w.label} is ${w.floor !== undefined ? `on floor ${w.floor}` : 'elsewhere in the building'}` };
+        if (!g.arrived && /elevator or stairs$/.test(g.text)) return { ...g, text: `${g.text} (F: Floors)` };
+        return g;
+      }
       for (const fn of this.extraGuides) { const e = fn(w); if (e) return e; }
       return null;
     }
     if (!sceneId.startsWith('exterior:')) return null; // bus ride etc.
     // a place outside every zone (Clark Library): there is nowhere to walk to — say how to get there
-    if (w.offCampus) return { text: `${w.label} is off campus — open the map (M) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
-    const g = outdoorGuide(w, s.pos[0], s.pos[2], s.zone, host.currentZone()?.busStops ?? []);
+    if (w.offCampus) return { text: `${w.label} is off campus. Open the map (${(host.ui as { touch?: boolean }).touch ? 'Menu › Map' : 'M'}) and pick "${w.offCampus}"`, x: s.pos[0], y: s.pos[1], z: s.pos[2], arrived: false };
+    let g = outdoorGuide(w, s.pos[0], s.pos[2], s.zone, host.currentZone()?.busStops ?? []);
+    if (w.zone === s.zone && !g.arrived) for (const fn of this.outdoorVia) { const v = fn(w, s.pos[0], s.pos[2]); if (v) { g = { text: v.text, x: v.x, y: 0, z: v.z, arrived: false }; break; } }
     // stand the marker on the ground there (the campus is hilly)
     const cur = host.scenes.current as { groundAt?(x: number, z: number, fromY?: number): number } | null;
     return cur?.groundAt ? { ...g, y: cur.groundAt(g.x, g.z, Infinity) } : g;
@@ -146,12 +160,20 @@ export class Guidance {
       applyWaypoint(host, null);
       w = null;
     }
+    // outdoors a building waypoint stands on the door nearest to the walker (it moves when another door gets clearly nearer)
+    if (w && w.buildingId && !s.interior && s.zone === w.zone && this.campus) {
+      const b = this.campus.buildingById.get(w.buildingId);
+      const e = b && isEnterable(b) ? nearerDoor(b, w, s.pos[0], s.pos[2]) : null;
+      if (e) { w.x = e[0]; w.z = e[1]; }
+    }
     const g = this.compute();
     s.guide = g;
 
     // marker: indoors always; outdoors only when the step is not the waypoint itself (the exterior scene draws that beacon)
     const outdoors = !s.interior;
-    const show = !!g && !g.arrived && !!w && (!outdoors || g.x !== w.x || g.z !== w.z);
+    // (not inside a classroom that is not the target: the marker would stand at the door behind the camera and its
+    // pillar cuts through the view — the chip's text says "Leave this room — … is on floor N" instead)
+    const show = !!g && !g.arrived && !!w && (!outdoors || g.x !== w.x || g.z !== w.z) && !(s.interior && s.room);
     this.marker.visible = show;
     if (!show || !g) return;
     const k = outdoors ? 4 : 1, t = now / 1000;

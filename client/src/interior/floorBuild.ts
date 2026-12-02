@@ -70,6 +70,10 @@ export function portalSpot(x1: number, index: number, count: number): { x: numbe
 
 const WALL_T = 0.2;
 const ALCOVE = { x0: 1.0, x1: 3.8, depth: 3.2 };
+/** Prompt spots of the stair flights: [x of "up", x of "down", radius]. Two flights never overlap; one takes the whole mouth. */
+export function stairSpots(hasUp: boolean, hasDown: boolean, midX = (ALCOVE.x0 + ALCOVE.x1) / 2): [number, number, number] {
+  return hasUp && hasDown ? [midX - 1.05, midX + 1.05, 1.0] : [midX, midX, 1.5];
+}
 const C = {
   floor: '#b9b4a6', lobbyFloor: '#cfc7b3', wall: '#ece6d8', wallLow: '#b7ad98', ceiling: '#f3f1ea', door: '#7a5230', doorGeneric: '#8b8f96',
   frame: '#3b2a1c', exit: '#2f7d46', steel: '#a9b0b8', step: '#8e8a80', dark: '#2a2f36', gold: '#ffd100', blue: '#2774ae',
@@ -128,13 +132,17 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
     const m = signMesh(signTexture([{ text, size: 44, color: '#ffffff', wrap: false, align: 'center' }], { width: 256, height: 80, background: color, vcenter: true }), 1.15, 0.36);
     m.position.set(x, y0 + 2.55, az0 + 0.02); group.add(m);
   };
+  // One clear prompt per flight (fun review r1: the two circles overlapped, so 1 m from "Stairs down" the prompt read
+  // "Stairs up", and neither reached the corridor). With both flights the spots sit either side of the railing and
+  // do not overlap; a single flight takes the whole alcove mouth. Both reach about a metre into the corridor.
+  const [upX, downX, stairR] = stairSpots(hasUp, hasDown, midX);
   if (hasUp) {
     stairSign(`▲ ${floorOf(plan, fp.floor + 1)!.label}`, (ALCOVE.x0 + midX) / 2, C.blue);
-    spots.push({ kind: 'stairs-up', x: (ALCOVE.x0 + midX) / 2, z: -hw - 0.45, radius: 1.0, prompt: `Stairs up to ${floorOf(plan, fp.floor + 1)!.label}` });
+    spots.push({ kind: 'stairs-up', x: upX, z: -hw - 0.1, radius: stairR, prompt: `Stairs up to ${floorOf(plan, fp.floor + 1)!.label}` });
   }
   if (hasDown) {
     stairSign(`▼ ${floorOf(plan, fp.floor - 1)!.label}`, (midX + ALCOVE.x1) / 2, '#4a4f57');
-    spots.push({ kind: 'stairs-down', x: (midX + ALCOVE.x1) / 2, z: -hw - 0.45, radius: 1.0, prompt: `Stairs down to ${floorOf(plan, fp.floor - 1)!.label}` });
+    spots.push({ kind: 'stairs-down', x: downX, z: -hw - 0.1, radius: stairR, prompt: `Stairs down to ${floorOf(plan, fp.floor - 1)!.label}` });
   }
 
   // ---- elevator (south wall) ----
@@ -146,7 +154,7 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
     glow.box(ex + 1.15, y0, hw, 0, 0, 1.2, -0.03, 0.12, 0.2, 0.04, C.gold);
     const m = signMesh(signTexture([{ text: `Elevator · ${fp.label}`, size: 40, color: '#ffffff', wrap: false, align: 'center' }], { width: 384, height: 80, background: C.dark, vcenter: true }), 1.7, 0.36);
     m.position.set(ex, y0 + 2.55, hw - 0.02); m.rotation.y = faceYaw(0, -1); group.add(m);
-    spots.push({ kind: 'elevator', x: ex, z: hw - 0.7, radius: 1.3, prompt: 'Elevator — choose a floor' });
+    spots.push({ kind: 'elevator', x: ex, z: hw - 0.7, radius: 1.3, prompt: 'Elevator: choose a floor' });
   }
 
   // ---- west end: lobby on the entry floor, a wall with the floor name elsewhere ----
@@ -191,7 +199,7 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
     dir.position.set(-WALL_T - 0.02, y0 + 1.7, -(hw + lw) / 2 - 0.1); dir.rotation.y = faceYaw(-1, 0); group.add(dir);
     const note = signMesh(signTexture([
       { text: 'About this interior', size: 48, weight: 800, color: '#12304d' },
-      { text: 'Real floor plans are not public. This lobby, the corridors and the room layouts are generated procedurally from the building outline, its number of levels and its classroom list — an approximation, not the real floor plan.', size: 31, weight: 500, gap: 12 },
+      { text: 'Real floor plans are not public. This lobby, the corridors and the room layouts are generated procedurally from the building outline, its number of levels and its classroom list. It is an approximation, not the real floor plan.', size: 31, weight: 500, gap: 12 },
       { text: 'Room numbers, capacities, equipment and photos are real (UCLA Registrar / Digital & Technology Solutions).', size: 31, weight: 500, gap: 12 },
       { text: 'Elevator or stairs: change floor.  E: use doors.', size: 31, weight: 700, color: C.blue, gap: 12 },
     ], { width: 640, height: Math.round(640 * boardH / boardW), background: '#f4f1e8', accent: C.blue, padding: 30 }), boardW, boardH);
@@ -230,7 +238,7 @@ export function buildFloor(plan: InteriorPlan, fp: FloorPlan, info: FloorBuildIn
       const hl = new THREE.Mesh(frameGeo, frameMat);
       hl.position.set(d.x, y0 + 1.25, wz - s * 0.02); hl.visible = false; hl.name = `highlight:${d.key}`;
       group.add(hl); highlights.set(d.key, hl);
-      spots.push({ kind: 'door', x: d.x, z: s * (hw - 0.75), radius: 1.1, prompt: `Enter ${d.label} — ${d.sub}`, door: d });
+      spots.push({ kind: 'door', x: d.x, z: s * (hw - 0.75), radius: 1.1, prompt: `Enter ${d.label} (${d.sub})`, door: d });
       continue;
     }
     gb.box(d.x, y0, wz, 0, 0, 1.12, -s * 0.03, 1.3, 2.24, 0.06, C.frame);

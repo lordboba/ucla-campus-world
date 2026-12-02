@@ -33,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 import type { Building, ClassroomFile, CourtyardFile, DormFile, PassageFile, StairFile, Zone, ZoneId } from '../../shared/types.ts';
 import { RETURN_STOPS } from '../../shared/returnPoints.ts';
 import { loadWorldAnchors } from '../../server/src/worldAnchors.ts';
+import { worldDir } from '../../server/src/worldFilesNode.ts';
 import { RELOCATION } from '../../server/src/relocation.ts';
 import { layeredGround, type GroundProbe as Layer, type ZoneWorld } from '../src/app/context.ts';
 import { buildBusPath } from '../src/bus/path.ts';
@@ -290,7 +291,7 @@ async function buildWorld(id: ZoneId): Promise<World> {
 // ------------------------------------------------------------------ shared data
 const worldFiles = readWorldFiles();
 installImportanceFromWorld(WORLD_DIR, worldFiles);
-const server = loadWorldAnchors([WORLD_DIR]);
+const server = loadWorldAnchors([worldDir(WORLD_DIR)]);
 interface LivePoint { set: string; id: string; x: number; z: number; r?: number; top?: number; floor?: number; street?: number; inSolid?: boolean; standable?: boolean; y?: number }
 interface LiveZone { polys: number; points: LivePoint[]; picker?: { origin: string; listed: string[]; zones: string[] }; important?: { id: string; doors: number; prompts: number; sealed?: number }[]; /** court doors the game sealed ("<Building.id>:<index>") */ sealedDoors?: string[]; spawn?: { x: number; y: number; z: number; ground: number } }
 const live: Partial<Record<ZoneId, LiveZone>> | null = existsSync(LIVE_FILE) ? (JSON.parse(readFileSync(LIVE_FILE, 'utf8')) as { zones: Partial<Record<ZoneId, LiveZone>> }).zones : null;

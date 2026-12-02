@@ -301,3 +301,20 @@ describe('regressions', () => {
     m.update(0.016, royce.x, royce.z); // no throw after dispose
   });
 });
+
+// regression (fun review r1): "Venice-Barry Apartments (off campus)" popped up at the Gateway Plaza bus stop
+describe('FactField: off-campus places are not proximity triggers', () => {
+  it('walking over an off-campus plaque (parked at the bus stop) discovers nothing; reading it on purpose still works', () => {
+    const file: FactFile = {
+      ...FIXTURE_FACTS,
+      places: [{ id: 'place/off-campus-venice-barry', name: 'Venice-Barry Apartments (off campus)', zone: 'ucla', pos: [-75.7, 158.6], dormId: 'venice-barry' }],
+      facts: [{ ...FIXTURE_FACTS.facts[0]!, id: 'venice-barry-140-units-shuttle', placeId: 'place/off-campus-venice-barry' }],
+    };
+    const a = new Almanac(), f = new FactField(new FactIndex(file), 'ucla', a);
+    const m = f.marker('place/off-campus-venice-barry')!;
+    expect(m).toBeDefined();
+    expect(f.update(m.x, m.z)).toHaveLength(0);
+    expect(a.factCount).toBe(0);
+    expect(f.interact('place/off-campus-venice-barry')?.isNew).toBe(true);
+  });
+});

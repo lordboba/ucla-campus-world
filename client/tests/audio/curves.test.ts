@@ -47,9 +47,9 @@ it('footstep cadence: no steps standing, faster pace = shorter interval within h
     expect(i).toBeGreaterThanOrEqual(0.22); expect(i).toBeLessThanOrEqual(0.75);
     prev = i;
   }
-  expect(stepGain(0)).toBeCloseTo(0.35, 9);
+  expect(stepGain(0)).toBeCloseTo(0.3, 9);
   expect(stepGain(4)).toBeGreaterThan(stepGain(1.4));
-  expect(stepGain(100)).toBe(1);
+  expect(stepGain(100)).toBe(0.65);
 });
 
 it('limiter curve: identity below the knee, odd, monotonic, continuous and never reaches full scale', () => {

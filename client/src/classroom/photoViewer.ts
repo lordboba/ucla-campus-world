@@ -1,6 +1,7 @@
 // Full-screen photo & room-info viewer (DOM overlay). Opened with P, by using a
 // photo panel (E) or by clicking the room chip; closed with Esc / P / the button.
 
+import { keyHint } from '../ui/touchControls.ts';
 import type { RoomInfo } from './roomScene.ts';
 import type { RoomLayout } from './layout.ts';
 
@@ -30,7 +31,7 @@ export class PhotoViewer {
   show(info: RoomInfo, layout: RoomLayout, index = 0): void {
     this.info = info; this.index = Math.max(0, Math.min(index, info.photos.length - 1));
     const c = info.classroom;
-    const close = el('button', 'int-close', 'Close (Esc)');
+    const close = el('button', 'int-close', keyHint('Close', 'Esc'));
     close.addEventListener('click', () => this.close());
     const stage = el('div', 'int-photo-stage');
     if (info.photos.length) {
@@ -49,7 +50,7 @@ export class PhotoViewer {
       stage.append(el('div', 'int-photo-none', c
         ? 'No photo published for this room. UCLA publishes photos only for general assignment classrooms.'
         // generic door keys contain '#'; any other key without a Classroom is a dedicated room (e.g. Boelter 3420)
-        : info.key.includes('#') ? 'Generic room — the building has no published classroom data for it.' : 'A room built for this game — no photo.'));
+        : info.key.includes('#') ? 'Generic room. The building has no published classroom data for it.' : 'A room built for this game, so there is no photo.'));
     }
     const side = el('div', 'int-photo-info');
     if (c) {

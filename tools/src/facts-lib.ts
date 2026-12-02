@@ -70,6 +70,10 @@ export const PLACE_OVERRIDES: PlaceOverride[] = [
     why: 'the La Force pillar stands in the Anderson complex courtyard; attached to the Anderson complex building the other Anderson fact uses',
   },
   {
+    match: /^John Wooden statue$/i, zone: 'ucla', slug: 'john-wooden-statue', name: 'John Wooden statue', osmName: 'John R. Wooden',
+    why: 'the bronze of Coach Wooden on the north plaza of Pauley Pavilion is the OSM statue node "John R. Wooden" (node/8039231557); the place keeps its own id and the name people call it by (the game stands the plaque in front of the plinth, client/src/facts/reach.ts anchorPlaces)',
+  },
+  {
     match: /^Dickson Court$/i, zone: 'ucla', slug: 'dickson-court', name: 'Dickson Court', osmName: 'Dickson Court North',
     why: 'OSM maps Dickson Court as two lawns ("Dickson Court North" / "Dickson Court South"); the marker uses the north lawn',
   },

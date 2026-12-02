@@ -117,7 +117,9 @@ export class Campus {
     const out: DirectoryEntry[] = [];
     for (const b of this.zone.buildings) {
       if (!isEnterable(b)) {
-        if (b.name && isExteriorOnly(b)) out.push({ kind: 'building', badge: 'Exterior', id: b.id, title: b.name, sub: 'exterior only', hay: `${b.name} ${b.kind} ${b.id} exterior only`.toLowerCase(), buildingId: b.id });
+        // (a walk-in venue — Drake Stadium — has no interior either, but the waypoint to its gate is the way in)
+        const sub = importanceOf(b).walkIn ? 'open-air venue · walk in through the gate' : 'exterior only';
+        if (b.name && isExteriorOnly(b)) out.push({ kind: 'building', badge: 'Exterior', id: b.id, title: b.name, sub, hay: `${b.name} ${b.kind} ${b.id} ${sub}`.toLowerCase(), buildingId: b.id });
         continue;
       }
       const rooms = this.roomsOf(b.id).length, codes = this.codesByBuilding.get(b.id) ?? [];
@@ -145,11 +147,14 @@ export class Campus {
 // One shared collator: String.localeCompare with options sets up a new one on every comparison.
 const titleOrder = new Intl.Collator(undefined, { numeric: true });
 
-/** Every query word must occur; named buildings first, then by title (natural order). */
+/** Every query word must occur; enterable named buildings first (see rank), then by title (natural order). */
 export function searchDirectory(entries: DirectoryEntry[], query: string, kind: 'all' | 'building' | 'classroom' | 'place' = 'all'): DirectoryEntry[] {
   const words = query.toLowerCase().split(/\s+/).filter(Boolean);
   const res = entries.filter((e) => (kind === 'all' || e.kind === kind) && words.every((w) => e.hay.includes(w)));
-  // named buildings, classrooms, unnamed buildings, then places (POIs / landmarks: they have their own tab)
-  const rank = (e: DirectoryEntry): number => (e.kind === 'place' ? 3 : e.kind === 'building' ? (/#\d+$/.test(e.title) ? 2 : 0) : 1);
+  // Places you can go INTO lead: buildings with classrooms, then the other enterable named buildings, classrooms,
+  // then exterior-only buildings (the alphabet used to open the list with a page of fraternity houses), unnamed
+  // buildings, and places last (POIs / landmarks: they have their own tab).
+  const rank = (e: DirectoryEntry): number => (e.kind === 'place' ? 5 : e.kind === 'classroom' ? 2
+    : /#\d+$/.test(e.title) ? 4 : e.badge === 'Exterior' || e.badge === 'Off campus' ? 3 : /\bclassrooms?\b/.test(e.sub) || (e.badge !== undefined && e.badge !== '') ? 0 : 1);
   return res.sort((a, b) => rank(a) - rank(b) || titleOrder.compare(a.title, b.title));
 }

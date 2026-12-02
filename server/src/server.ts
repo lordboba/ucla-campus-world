@@ -1,20 +1,24 @@
 // HTTP + WebSocket transport around the Hub.
-import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { WS_PATH, type TunnelFile } from '../../shared/types.ts';
+import { WS_PATH } from '../../shared/types.ts';
 import { ClassroomStore } from './classrooms.ts';
 import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
 import type { WorldAnchors } from './relocation.ts';
-import { loadWorldAnchors } from './worldAnchors.ts';
+import { worldQuestConfigs, worldTunnels } from './worldData.ts';
+import { loadWorldAnchors, reachableRooms } from './worldAnchors.ts';
+import { worldDir } from './worldFilesNode.ts';
 import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
-import { activityConfigsFromQuestData, loadQuestData, type ActivityConfigs } from './quests/index.ts';
+import type { ActivityConfigs } from './quests/index.ts';
 import { serveStatic, urlPathOf } from './static.ts';
+import { originAllowed } from './origin.ts';
 import { LIMITS } from './validation.ts';
 import { WeatherService, attachWeather, type FetchLike, type WeatherZoneConfig } from './weather/index.ts';
+
+export { originAllowed };
 
 export interface ServerOptions {
   /** World data for the relocation rules (tests); default: read from the published world files. */
@@ -82,26 +86,6 @@ export interface GameServer {
   close(): Promise<void>;
 }
 
-const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
-const hostOnly = (h: string): string => h.trim().toLowerCase();
-
-/**
- * Origin policy for WebSocket upgrades (pure; see ServerOptions.allowedOrigins). Browsers always send Origin
- * on a WebSocket handshake and scripts cannot change it, so this stops other web sites from opening sockets
- * with a visitor's browser; it is not an authentication mechanism (a native client can send any header).
- */
-export function originAllowed(origin: string | undefined, host: string | undefined, allowed: readonly string[] = [], forwardedHost?: string): boolean {
-  if (origin === undefined || origin === '') return true; // not a browser
-  if (allowed.includes('*')) return true;
-  let u: URL;
-  try { u = new URL(origin); } catch { return false; } // includes the opaque origin "null" (sandboxed frames, file:)
-  if (u.protocol !== 'http:' && u.protocol !== 'https:') return false;
-  if (allowed.some((a) => a.replace(/\/+$/, '').toLowerCase() === u.origin.toLowerCase())) return true;
-  if (host !== undefined && hostOnly(host) === u.host.toLowerCase()) return true;
-  if (forwardedHost !== undefined && hostOnly(forwardedHost.split(',')[0]!) === u.host.toLowerCase()) return true;
-  return LOCAL_HOSTS.has(u.hostname.toLowerCase()); // vite dev / preview proxy on this machine
-}
-
 /** The address the per-IP cap counts: the socket's, or (behind `trustProxy` proxies) the N-th from the right of X-Forwarded-For. */
 export function clientAddress(req: Pick<IncomingMessage, 'headers'> & { socket: { remoteAddress?: string } }, trustProxy = 0): string {
   const direct = req.socket.remoteAddress ?? 'unknown';
@@ -112,21 +96,16 @@ export function clientAddress(req: Pick<IncomingMessage, 'headers'> & { socket: 
   return list[Math.max(0, list.length - Math.floor(trustProxy))]!.slice(0, 64);
 }
 
-/** Class Rush targets: the rooms whose building is enterable (a mapped room in a building with no door is dropped). */
-export function reachableRooms<T extends { osmBuildingId?: string }>(rooms: readonly T[], world: WorldAnchors): T[] {
-  return rooms.filter((c) => !c.osmBuildingId || world.building('ucla', c.osmBuildingId)?.enterable !== false);
-}
-
 export async function startServer(opts: ServerOptions = {}): Promise<GameServer> {
   const log = opts.log ?? (() => {});
   const store = opts.classrooms ? null : new ClassroomStore(opts.classroomPaths ?? [], log);
   store?.reload();
   store?.watch();
 
+  // the published world files: next to the classrooms file, then in clientDist/world
+  const worldSources = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])].map(worldDir);
   // bus stops + building entrances for the relocation rules (same directories as the quest data)
-  const world = opts.world ?? loadWorldAnchors([...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])], log);
-  // Class Rush only sends players to rooms they can walk into: a mapped room's building must be enterable
-  // (THE ENTERABLE RULE, shared/importance.ts; undefined while the rule's data is missing = not checked)
+  const world = opts.world ?? loadWorldAnchors(worldSources, log);
   const hub = new Hub({
     now: opts.now ?? Date.now,
     random: opts.random ?? Math.random,
@@ -137,8 +116,8 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     minClaimMs: opts.minClaimMs ?? 3_000,
     spaceChangeMinMs: opts.spaceChangeMinMs ?? 1_000,
     idleSnapMs: opts.idleSnapMs,
-    quests: { configs: opts.questConfigs ?? worldQuestConfigs(opts, log) },
-    minigames: { tunnels: worldTunnels(opts, log) },
+    quests: { configs: opts.questConfigs ?? worldQuestConfigs(worldSources, log) },
+    minigames: { tunnels: worldTunnels(worldSources, log) },
     world,
   });
   // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
@@ -289,40 +268,4 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
         });
       }),
   };
-}
-
-/**
- * Bear Tag / Hide and Seek configs from the published world files (ucla.json + classrooms.json + pois.json):
- * looked for next to the classrooms file and in clientDist/world. Loaded lazily and retried while missing, so a
- * server started before the first client build still gets real configs once the files exist.
- */
-/** world/tunnels.json for the Tunnel Maze Dash leaderboards (same directories as the quest data; lazy, retried while missing). */
-function worldTunnels(opts: ServerOptions, log: (m: string) => void): () => TunnelFile | null {
-  const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
-  let file: TunnelFile | null = null;
-  let lastTry = -Infinity;
-  return () => {
-    if (file || Date.now() - lastTry < 30_000) return file;
-    lastTry = Date.now();
-    for (const dir of dirs) {
-      try {
-        const f = JSON.parse(readFileSync(path.join(dir, 'tunnels.json'), 'utf8')) as TunnelFile;
-        if (f && Array.isArray(f.nodes) && Array.isArray(f.segments)) { file = f; log(`minigames: tunnels from ${dir}`); break; }
-      } catch { /* not there */ }
-    }
-    return file;
-  };
-}
-
-function worldQuestConfigs(opts: ServerOptions, log: (m: string) => void): ActivityConfigs {
-  const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
-  let data: ReturnType<typeof loadQuestData> = null;
-  let lastTry = -Infinity;
-  return activityConfigsFromQuestData(() => {
-    if (data || Date.now() - lastTry < 30_000) return data;
-    lastTry = Date.now();
-    for (const dir of dirs) { data = loadQuestData(dir); if (data) { log(`quests: world data from ${dir}`); break; } }
-    if (!data) log('quests: no world data found - Bear Tag / Hide and Seek lobbies are unavailable');
-    return data;
-  });
 }

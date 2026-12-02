@@ -133,7 +133,8 @@ export class MinigameSession {
           game.ui.fillBoard(this.lastModel);
         }).catch(() => { /* offline: the card simply has no board */ });
       };
-      const sent = result.completed ? lb.submit(result) : undefined;
+      // a round without a single point is not sent (and so never shown with a rank)
+      const sent = result.completed && (result.scoreKind === 'time' || result.score > 0) ? lb.submit(result) : undefined;
       if (sent) void sent.then(refresh, refresh); else refresh();
     }
   }

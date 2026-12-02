@@ -174,7 +174,7 @@ export class DormInteriorScene implements GameScene {
       this.refreshDaylight(true);
       if (this.active) this.registerInteractables();
       this.deps.onFloorChanged?.(index, this);
-      if (announce) this.deps.emit?.('ui:toast', { text: `${this.layout.plaque.shortName ?? this.layout.name} — ${floorLabel(index)}`, ms: 1800 });
+      if (announce) this.deps.emit?.('ui:toast', { text: `${this.layout.plaque.shortName ?? this.layout.name}, ${floorLabel(index)}`, ms: 1800 });
     }
     if (arriveAt) {
       const spot = typeof arriveAt === 'string' ? fl.connectors.find((c) => c.id === arriveAt) ?? fl.connectors[0] : arriveAt;
@@ -216,7 +216,7 @@ export class DormInteriorScene implements GameScene {
       case 'venue': {
         const h = dormVenueHook();
         if (h) h.enter(data.dormId, data.venueId);
-        else this.deps.emit?.('ui:toast', { text: `${data.name} — the dining interior is not loaded.`, ms: 3000 });
+        else this.deps.emit?.('ui:toast', { text: `${data.name}: the dining interior is not loaded.`, ms: 3000 });
         break;
       }
       case 'elevator': {

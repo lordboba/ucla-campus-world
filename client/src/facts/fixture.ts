@@ -9,7 +9,7 @@ const V = '1970-01-01';
 
 export const FIXTURE_FACTS: FactFile = {
   generatedAt: '1970-01-01T00:00:00.000Z',
-  sources: ['fixture (client/src/facts/fixture.ts) — not the verified data set'],
+  sources: ['fixture (client/src/facts/fixture.ts), not the verified data set'],
   places: [
     { id: 'way/422876632', name: 'Royce Hall', zone: 'ucla', pos: [187, -237.8], buildingId: 'way/422876632' },
     { id: 'way/422876626', name: 'Powell Library', zone: 'ucla', pos: [168.2, -100.7], buildingId: 'way/422876626' },
@@ -50,7 +50,7 @@ export const FIXTURE_FACTS: FactFile = {
     },
     {
       id: 'inverted-fountain-legend', placeId: 'place/inverted-fountain', title: 'Don’t touch the water (twice)',
-      text: 'Campus legend says new students touch the Inverted Fountain’s water at orientation and must not touch it again until they graduate — or it will cost them an extra quarter.',
+      text: 'Campus legend says new students touch the Inverted Fountain’s water at orientation and must not touch it again until they graduate, or it will cost them an extra quarter.',
       sourceUrl: 'https://en.wikipedia.org/wiki/University_of_California,_Los_Angeles', category: 'legend', legend: true, verifiedAt: V,
     },
     {
@@ -65,7 +65,7 @@ export const FIXTURE_FACTS: FactFile = {
     },
     {
       id: 'arpanet-lo', placeId: 'place/boelter-3420', title: '“LO”',
-      text: 'The message was meant to be “LOGIN”, but the receiving system crashed after two letters — so the first word on the network was “LO”.',
+      text: 'The message was meant to be “LOGIN”, but the receiving system crashed after two letters, so the first word on the network was “LO”.',
       sourceUrl: 'https://en.wikipedia.org/wiki/ARPANET', category: 'science', verifiedAt: V,
     },
     {

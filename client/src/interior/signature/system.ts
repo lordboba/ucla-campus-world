@@ -189,7 +189,7 @@ export class SignatureSupport {
     if (!door || !key) return { text: `You are in ${plan.title}`, x, y, z, arrived: true };
     const r = scene.routeTo(key, x, y, z);
     const fl = floorOf(plan, door.floor)?.label ?? `floor ${door.floor}`;
-    const text = door.floor !== scene.floor ? `Room ${door.label} is on ${fl} — follow the marker${r ? ` (${Math.round(r.remaining)} m)` : ''}` : `Room ${door.label}${r ? ` — ${Math.round(r.remaining)} m` : ''}`;
+    const text = door.floor !== scene.floor ? `Room ${door.label} is on ${fl}. Follow the marker${r ? ` (${Math.round(r.remaining)} m)` : ''}` : `Room ${door.label}${r ? `, ${Math.round(r.remaining)} m` : ''}`;
     if (!r) return { text, x: door.out?.x ?? door.x, y: door.out?.y ?? y, z: door.out?.z ?? door.z, arrived: false };
     return { text, x: r.x, y: r.y, z: r.z, arrived: false };
   }

@@ -25,6 +25,7 @@ import { Avatar } from '../../player/avatar.ts';
 import { isTyping } from '../../player/input.ts';
 import { addHudButton } from '../../ui/hudButtons.ts';
 import { h } from '../../ui/dom.ts';
+import { keyHint } from '../../ui/touchControls.ts';
 import { ENTRY_FLOOR, FLOOR_H } from '../../interior/plan.ts';
 import { PROP_STRIDE } from '../../pois/plan.ts';
 import {
@@ -212,7 +213,7 @@ export function register(ctx: AppContext): void {
     if (seat === seatFocus) return;
     seatFocus = seat;
     game.interactions.removeByOwner(SEAT_OWNER);
-    if (seat) game.interactions.add({ id: 'social:seat', kind: 'seat', x: seat.pos[0], z: seat.pos[2], radius: SEAT_REACH, prompt: seat.label ? `Sit — ${seat.label}` : 'Sit', owner: SEAT_OWNER, data: { seat } });
+    if (seat) game.interactions.add({ id: 'social:seat', kind: 'seat', x: seat.pos[0], z: seat.pos[2], radius: SEAT_REACH, prompt: seat.label ? `Sit: ${seat.label}` : 'Sit', owner: SEAT_OWNER, data: { seat } });
   };
   game.bus.on('interact', (ev) => {
     if (ev.target.owner !== SEAT_OWNER) return;
@@ -397,7 +398,7 @@ export function register(ctx: AppContext): void {
     if (!p || id === s.playerId) return false;
     meet.start(p, Date.now());
     meetWaypoint = s.waypoint;                      // adopted until the first update replaces it
-    toast(`Meeting up with ${meet.targetName} — follow the waypoint`, 2600);
+    toast(`Meeting up with ${meet.targetName}. Follow the waypoint.`, 2600);
     return true;
   };
 
@@ -487,7 +488,7 @@ export function register(ctx: AppContext): void {
     const section = h('div', { class: 'gp-menu-section', id: 'menu-social' }, h('h3', {}, 'You & friends'),
       h('div', { class: 'gp-menu-row' },
         mbtn('menu-look', 'Character look', openLook),
-        mbtn('menu-photo', 'Photo mode (P)', () => { enterPhoto(); }),
+        mbtn('menu-photo', keyHint('Photo mode', 'P'), () => { enterPhoto(); }),
         mbtn('menu-people', SOCIAL_PRESETS_ENABLED ? 'People & quick chat' : 'People', () => panel.setOpen(true))));
     page.insertBefore(section, page.querySelector('#menu-status'));
   }

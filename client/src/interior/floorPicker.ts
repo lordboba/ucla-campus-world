@@ -1,3 +1,4 @@
+import { keyHint } from '../ui/touchControls.ts';
 // Floor selector (elevator panel): a DOM overlay listing every storey of the plan.
 
 /** What the picker lists (generic interiors and alternative interiors such as dorms both map onto this). */
@@ -25,9 +26,9 @@ export class FloorPicker {
     const panel = document.createElement('div');
     panel.className = 'int-panel';
     const close = document.createElement('button');
-    close.className = 'int-close'; close.textContent = 'Close (Esc)';
+    close.className = 'int-close'; close.textContent = keyHint('Close', 'Esc');
     close.addEventListener('click', () => this.close());
-    const h = document.createElement('h2'); h.textContent = `${plan.title} — elevator`;
+    const h = document.createElement('h2'); h.textContent = `${plan.title} elevator`;
     const sub = document.createElement('div'); sub.className = 'int-sub';
     sub.textContent = target !== null && target !== current ? `Your waypoint is on ${plan.floors.find((f) => f.floor === target)?.label ?? `floor ${target}`}` : 'Choose a floor';
     const grid = document.createElement('div'); grid.className = 'int-floors';
@@ -44,7 +45,7 @@ export class FloorPicker {
       grid.append(b);
     }
     const note = document.createElement('div'); note.className = 'int-note';
-    note.textContent = plan.footnote ?? 'Floors and room positions are a procedural approximation — real floor plans are not public.';
+    note.textContent = plan.footnote ?? 'Floors and room positions are a procedural approximation. Real floor plans are not public.';
     panel.append(close, h, sub, grid, note);
     this.el.replaceChildren(panel);
     this.el.classList.remove('hidden');

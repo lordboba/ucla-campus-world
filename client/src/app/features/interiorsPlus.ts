@@ -109,7 +109,7 @@ export function register(ctx: AppContext): void {
     }
     const ok = interiors.enterBuilding(site.building, 0, { returnPos: { x: s.pos[0], z: s.pos[2] }, silent: true });
     if (!ok) return false;
-    game.bus.emit('ui:toast', { text: `${site.name} — off campus (${site.address}). Leave the building to return to where you were.`, ms: 5200 });
+    game.bus.emit('ui:toast', { text: `${site.name} is off campus (${site.address}). Leave the building to return to where you were.`, ms: 5200 });
     return classroomId ? interiors.enterRoom(classroomId) : true;
   };
   ctx.services.set('offCampus', { sites: () => sites, visit } satisfies OffCampusService);
@@ -137,7 +137,7 @@ export function register(ctx: AppContext): void {
       },
       ...rooms.map((c) => ({
         kind: 'classroom' as const, badge: 'Off campus', id: c.id, title: `${c.buildingName} ${c.room}`,
-        sub: [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', `off campus — visit ${site.name}`].filter(Boolean).join(' · '),
+        sub: [c.buildingCode, c.type, c.capacity ? `${c.capacity} seats` : '', `off campus, at ${site.name}`].filter(Boolean).join(' · '),
         hay: `${c.buildingName} ${c.room} ${c.buildingCode} ${c.id} ${c.type ?? ''} off campus`, buildingId: site.building.id, classroom: c,
         action: () => { visit(site.id, c.id); },
       })),
@@ -192,17 +192,18 @@ export function register(ctx: AppContext): void {
     exteriorOnlyBuildings: (): unknown => {
       const named: unknown[] = [], byZone: Record<string, number> = {};
       let count = 0, doorPrompts = 0;
-      const enterable = new Set<string>();
+      const enterable = new Set<string>(), walkIn = new Set<string>(); // walk-in venues (Drake Stadium) are known to the rule: walked into, not entered
       for (const zid of game.loadedZones()) {
         for (const b of game.zoneData(zid)?.buildings ?? []) {
           if (isEnterable(b)) { enterable.add(b.id); continue; }
+          if (importanceOf(b).walkIn) walkIn.add(b.id);
           if (b.kind === 'part') continue;
           count++; byZone[zid] = (byZone[zid] ?? 0) + 1;
           if (b.name) named.push({ id: b.id, zone: zid, name: b.name, kind: b.kind });
           for (let i = 0; i < b.entrances.length; i++) if (game.interactions.get(`entrance:${b.id}:${i}`)) doorPrompts++;
         }
       }
-      const unregisteredLandmarkBuildings = landmarkList(ctx).filter((l) => l.buildingId && game.loadedZones().includes(l.zone) && !enterable.has(l.buildingId) && !campus.offCampus.has(l.buildingId)).map((l) => `${l.id}:${l.buildingId}`);
+      const unregisteredLandmarkBuildings = landmarkList(ctx).filter((l) => l.buildingId && game.loadedZones().includes(l.zone) && !enterable.has(l.buildingId) && !walkIn.has(l.buildingId) && !campus.offCampus.has(l.buildingId)).map((l) => `${l.id}:${l.buildingId}`);
       return { count, byZone, named, doorPrompts, unregisteredLandmarkBuildings };
     },
     /** Door markers of the current exterior: { doors, meshes, triangles, entrancePrompts, interactables }. */

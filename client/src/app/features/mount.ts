@@ -135,7 +135,7 @@ export function register(ctx: AppContext): void {
           if (e.instant && e.reason !== 'grapple' && e.reason !== 'indoors' && e.reason !== 'teleport' && e.reason !== 'posed') toast(BLOCK_TEXT[e.reason as keyof typeof BLOCK_TEXT] ?? 'The bear trots off');
           break;
         }
-        case 'queued': toast('The bear is on its way — it meets you where you land', 2200); break;
+        case 'queued': toast('The bear is on its way and will meet you where you land', 2200); break;
         case 'unqueued': break;
         case 'refused': stats.refused++; toast(BLOCK_TEXT[e.reason]); break;
       }
@@ -280,11 +280,13 @@ export function register(ctx: AppContext): void {
   /** Bear-stop prompts are for summoning: shown on foot only (C gets off anywhere). */
   let stopPrompts = false;
   const syncStopPrompts = (): void => {
-    const want = stops.length > 0 && !machine.active && !!exterior();
+    // held back while the intro teaches look / walk / sprint / jump / swing: two prompt bars competed at second 0
+    const teaching = (ctx.services.get('intro') as { teaching?: boolean } | undefined)?.teaching === true;
+    const want = stops.length > 0 && !machine.active && !!exterior() && !teaching;
     if (want === stopPrompts) return;
     stopPrompts = want;
     game.interactions.removeByOwner(STOP_OWNER);
-    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: game.ui.touch ? 'Ride the mini Bruin Bear' : 'Ride the mini Bruin Bear (C)', owner: STOP_OWNER, data: st });
+    if (want) for (const st of stops) game.interactions.add({ id: `bearstop:${st.id}`, kind: 'bearStop', x: st.x, z: st.z, radius: STOP_REACH, prompt: 'Ride the mini Bruin Bear', owner: STOP_OWNER, data: st });
   };
   const buildStops = (zone: ZoneId): void => {
     if (zone !== 'ucla') return;
@@ -486,7 +488,7 @@ export function register(ctx: AppContext): void {
     ensureTouch();
     const riding = machine.riding && s.started;
     chip.style.display = riding || machine.phase === 'queued' ? 'block' : 'none';
-    if (machine.phase === 'queued') chip.textContent = '🐻 Bear on its way — land to hop on';
+    if (machine.phase === 'queued') chip.textContent = '🐻 Bear on its way. Land to hop on.';
     else if (riding) {
       const kmh = Math.round(bs.groundSpeed * 3.6);
       if (touchBox) chip.textContent = `🐻 ${kmh} km/h · ${bs.dashCd > 0 ? `dash ${bs.dashCd.toFixed(1)}s` : 'dash ready'}`;
@@ -501,7 +503,7 @@ export function register(ctx: AppContext): void {
     const keys = document.getElementById('menu-controls');
     if (keys && !keys.querySelector('[data-mount]')) {
       const k = document.createElement('kbd'); k.textContent = 'C'; k.dataset.mount = '1';
-      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; again to get off) — Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E). Touch: the Bear and Dash buttons.';
+      const w = document.createElement('span'); w.textContent = 'Ride the mini Bruin Bear (outdoors; press again to get off). Shift gallop, Space pounce, F dash + roar. Paw-print pads are bear stops (E). Touch: the Bear and Dash buttons.';
       const touchRows = keys.querySelector('[data-touch]');   // the touch rows stay last (menu/menu.ts TOUCH_ROW_ATTR)
       keys.insertBefore(k, touchRows); keys.insertBefore(w, touchRows);
     }

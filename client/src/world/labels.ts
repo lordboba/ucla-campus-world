@@ -17,6 +17,16 @@ const MAX_VISIBLE = 18;
 const CACHE_LIMIT = 72;
 const REFRESH_S = 0.3;
 const FADE_PER_S = 5;
+const NO_BOXES: ReadonlyArray<readonly [number, number, number, number]> = [];
+
+/**
+ * Screen areas (normalised device coordinates: x0, y0, x1, y1 with y up, each -1 .. 1) that world labels keep out
+ * of - the HUD's location line and the minimap. Game sets it; a label whose anchor is inside one fades out.
+ */
+export type LabelKeepOut = () => ReadonlyArray<readonly [number, number, number, number]>;
+let keepOut: LabelKeepOut | null = null;
+export function setLabelKeepOut(fn: LabelKeepOut | null): void { keepOut = fn; }
+const ndc = new THREE.Vector3();
 
 export class LabelManager {
   readonly group = new THREE.Group();
@@ -40,9 +50,15 @@ export class LabelManager {
     this.timer += dt;
     const cp = camera.position;
     if (this.timer >= REFRESH_S) { this.timer = 0; this.reselect(refX, refZ, cp); }
+    const boxes = keepOut?.() ?? NO_BOXES;
     for (let i = 0; i < this.active.length; i++) {
       const a = this.active[i], { item, ts } = a;
-      a.fade = clamp(a.fade + (a.seen ? dt : -dt) * FADE_PER_S, 0, 1);
+      let shown = a.seen;
+      if (shown && boxes.length) {
+        ndc.set(item.x, item.y, item.z).project(camera);
+        if (ndc.z < 1) for (const b of boxes) if (ndc.x > b[0] && ndc.x < b[2] && ndc.y > b[1] && ndc.y < b[3]) { shown = false; break; }
+      }
+      a.fade = clamp(a.fade + (shown ? dt : -dt) * FADE_PER_S, 0, 1);
       const d = Math.hypot(item.x - cp.x, item.y - cp.y, item.z - cp.z);
       const range = item.range ?? 230;
       const s = clamp(d * 0.028, item.minSize ?? 0.7, 9);
