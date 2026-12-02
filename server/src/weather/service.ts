@@ -32,7 +32,7 @@ export interface WeatherServiceOptions {
   /** Defaults to global fetch (set NODE_USE_ENV_PROXY=1 if the host needs an HTTP proxy). */
   fetchImpl?: FetchLike;
   now?: () => number;
-  /** Minimum time between refreshes of one zone. Default 10 minutes. */
+  /** Minimum time between refreshes of one zone. Default 60 minutes. */
   refreshMs?: number;
   userAgent?: string;
   /** Per-request timeout. Default 8 s. */
@@ -100,7 +100,7 @@ export class WeatherService {
     this.now = opts.now ?? Date.now;
     // Non-finite / non-positive numbers fall back to the defaults (a NaN interval would otherwise
     // disable the rate limit and hammer the API).
-    this.refreshMs = Math.max(1000, num(opts.refreshMs, 10 * 60 * 1000));
+    this.refreshMs = Math.max(1000, num(opts.refreshMs, 60 * 60 * 1000));
     this.userAgent = opts.userAgent || DEFAULT_USER_AGENT;
     this.timeoutMs = Math.max(1, num(opts.timeoutMs, 8000));
     this.maxStations = Math.max(1, Math.floor(num(opts.maxStations, 4)));

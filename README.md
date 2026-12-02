@@ -67,11 +67,11 @@ Without a reachable server the game still works single-player, including an offl
 
 **Real time, real weather.** The sky always shows the real Los Angeles time (sun and moon from the clock,
 synchronised with the server) and the real weather: the server polls the US National Weather Service
-(`api.weather.gov`, public domain, no key) every 10 minutes per zone and sends it to all players; the Esc menu shows
+(`api.weather.gov`, public domain, no key) every 60 minutes per zone and sends it to all players; the Esc menu shows
 the LA clock and the current conditions. There is no in-game control for either. Server environment:
 
     WEATHER=off             # no live fetching (clients see clear skies); the unit tests never touch the network
-    WEATHER_REFRESH_MIN=10  # poll interval in minutes
+    WEATHER_REFRESH_MIN=60  # poll interval in minutes
     NODE_USE_ENV_PROXY=1    # needed when the host reaches the internet through an HTTP(S) proxy (Node's fetch
                             # ignores HTTPS_PROXY otherwise) — e.g. `NODE_USE_ENV_PROXY=1 npm start`
     CLIENT_DIST=/some/dir   # serve another client build than client/dist

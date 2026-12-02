@@ -13,7 +13,7 @@ const envInt = (name: string): number | undefined => {
 };
 const log = (m: string) => console.log(`[${new Date().toISOString()}] ${m}`);
 // WEATHER=off disables the live api.weather.gov poll (clients then see clear-sky fallbacks); WEATHER_REFRESH_MIN
-// changes the 10 minute refresh. Behind an HTTP proxy start node with NODE_USE_ENV_PROXY=1 (see README, Run).
+// changes the 60 minute refresh. Behind an HTTP proxy start node with NODE_USE_ENV_PROXY=1 (see README, Run).
 const weatherOff = /^(off|0|false|no)$/i.test(process.env.WEATHER ?? '');
 // CLIENT_DIST serves another build directory than client/dist (e.g. a private build while client/dist is in use).
 const clientDist = process.env.CLIENT_DIST ? path.resolve(process.env.CLIENT_DIST) : path.join(clientDir, 'dist');
