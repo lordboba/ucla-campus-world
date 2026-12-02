@@ -28,8 +28,9 @@ const zone = (): Zone => ({
 });
 const rooms = (): Classroom[] => [room('BOELTER', 'Boelter Hall', '3400', 3, 'way/1', { capacity: 174, type: 'Classroom' }), room('ROYCE', 'Royce Hall', '190', 1, 'way/2')];
 
-// THE ENTERABLE RULE: Boelter and Royce host classrooms (clause a); the unnamed way/3 is exterior only
-installImportance({ classrooms: rooms() });
+// THE ENTERABLE RULE: the fixture's Boelter and Royce (fixture ids) stand in for signature interiors, so they open;
+// the unnamed way/3 is exterior only
+installImportance({ classrooms: rooms(), signature: ['way/1', 'way/2'] });
 
 describe('waypoints', () => {
   const b = bld('way/1', 'Boelter Hall', 200, 200);

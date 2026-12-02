@@ -112,16 +112,25 @@ export function clientAddress(req: Pick<IncomingMessage, 'headers'> & { socket: 
   return list[Math.max(0, list.length - Math.floor(trustProxy))]!.slice(0, 64);
 }
 
+/** Class Rush targets: the rooms whose building is enterable (a mapped room in a building with no door is dropped). */
+export function reachableRooms<T extends { osmBuildingId?: string }>(rooms: readonly T[], world: WorldAnchors): T[] {
+  return rooms.filter((c) => !c.osmBuildingId || world.building('ucla', c.osmBuildingId)?.enterable !== false);
+}
+
 export async function startServer(opts: ServerOptions = {}): Promise<GameServer> {
   const log = opts.log ?? (() => {});
   const store = opts.classrooms ? null : new ClassroomStore(opts.classroomPaths ?? [], log);
   store?.reload();
   store?.watch();
 
+  // bus stops + building entrances for the relocation rules (same directories as the quest data)
+  const world = opts.world ?? loadWorldAnchors([...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])], log);
+  // Class Rush only sends players to rooms they can walk into: a mapped room's building must be enterable
+  // (THE ENTERABLE RULE, shared/importance.ts; undefined while the rule's data is missing = not checked)
   const hub = new Hub({
     now: opts.now ?? Date.now,
     random: opts.random ?? Math.random,
-    classrooms: opts.classrooms ?? store!.get,
+    classrooms: opts.classrooms ?? (() => reachableRooms(store!.get(), world)),
     roundMs: opts.roundMs,
     intermissionMs: opts.intermissionMs,
     maxPlayers: opts.maxPlayers,
@@ -130,8 +139,7 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     idleSnapMs: opts.idleSnapMs,
     quests: { configs: opts.questConfigs ?? worldQuestConfigs(opts, log) },
     minigames: { tunnels: worldTunnels(opts, log) },
-    // bus stops + building entrances for the relocation rules (same directories as the quest data)
-    world: opts.world ?? loadWorldAnchors([...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])], log),
+    world,
   });
   // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
   const weather = new WeatherService({

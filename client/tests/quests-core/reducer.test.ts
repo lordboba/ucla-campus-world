@@ -1,3 +1,4 @@
+import { indexQuestData } from '../../../shared/quests/data.ts';
 import { describe, expect, it } from 'vitest';
 import {
   COSMETIC_REWARDS, QUEST_DEFS, QUEST_EFFECT_KINDS, abandonQuest, advanceQuest, currentObjective, generateBearTag,
@@ -16,7 +17,7 @@ function must(r: { quest: QuestPlan | null; reason?: string }): QuestPlan {
   if (!r.quest) throw new Error(r.reason);
   return r.quest;
 }
-const onCampusRoom = W.classrooms.classrooms.find((c) => c.osmBuildingId)!;
+const onCampusRoom = indexQuestData(data).rooms[0]!;
 
 /** Every startable quest with a real-data plan (skipping ones whose data file has not landed). */
 const PLANS: [string, () => QuestPlan | null][] = [

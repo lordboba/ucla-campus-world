@@ -88,8 +88,8 @@ describe('every entrance is reachable on the real terrain', () => {
       } else terrain = terrainFromUsgs(usgs!, zone);
       const r = terrainReach(zone, terrain, opts);
       console.log(summarize(r));
-      if (id === 'ucla') expect(r.enterable, 'the rule is installed: only the important buildings').toBeGreaterThan(120);
-      if (id === 'ucla') expect(r.enterable).toBeLessThan(260);
+      if (id === 'ucla') expect(r.enterable, 'the rule is installed: only the buildings with a fleshed-out interior').toBeGreaterThan(40);
+      if (id === 'ucla') expect(r.enterable).toBeLessThan(120);
       // flat reference (same footprints, no relief): what the terrain adds is the difference
       const flat = terrainReach(zone, Terrain.flat(), { isEnterable, solids: undefined });
       const flatUnreachable = new Set(flat.unreachableBuildings), flatBadExits = new Set(flat.badExits);

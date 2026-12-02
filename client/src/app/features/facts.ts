@@ -181,7 +181,9 @@ export async function register(ctx: AppContext): Promise<void> {
     moved = [...(reach?.moved ?? []), ...[...standMoves.values()].flatMap((m) => [...m.keys()].map((placeId) => ({ placeId, buildingId: '' })))];
     facts.setData({ facts: withStand(reachFile), zones: zoneList, classrooms, dorms: dormsFile, pois: poisFile, tunnels: files.tunnels, landmarks, include,
       // 'Buildings entered': named whole buildings the rule lets the player enter (= shared/quests/stamps.ts)
-      isEnterable: (b) => !!b.name && b.kind !== 'part' && isEnterable(b as Building) });
+      isEnterable: (b) => !!b.name && b.kind !== 'part' && isEnterable(b as Building),
+      // 'Classrooms': only rooms in a building the player can enter (= shared/quests/data.ts indexQuestData)
+      roomHostEnterable: (b) => isEnterable(b as Building) });
     const lmBuilding = new Map(landmarks.map((l) => [l.id, l.buildingId]));
     const prox: StampDef[] = [];
     for (const c of PROXIMITY_CATEGORIES) prox.push(...facts.catalog.list(c));

@@ -1,11 +1,9 @@
 // THE ENTERABLE RULE (shared/importance.ts): unit tests of the pure function on synthetic data, and its promises on
-// the published world files (every classroom / dorm / landmark / tunnel door is in an enterable building, nothing
-// else gets a door, the exterior scene's door list follows it, the stamp books follow it).
+// the published world files (only signature, dorm and dining-venue buildings are enterable, nothing else gets a door, the exterior scene's door list follows it, the stamp books follow it).
 import { describe, expect, it } from 'vitest';
 import {
-  LANDMARK_BUILDINGS, LANDMARK_ROOM_BUILDINGS, MINIGAME_VENUE_BUILDINGS, PUBLIC_KINDS, SIGNATURE_INTERIOR_BUILDINGS,
+  FLESHED_OUT_REASONS, LANDMARK_BUILDINGS, LANDMARK_ROOM_BUILDINGS, MINIGAME_VENUE_BUILDINGS, PUBLIC_KINDS, SIGNATURE_INTERIOR_BUILDINGS,
   buildingImportance, clauseOf, enterablePredicate, hasUsableDoor, importanceContext, publicKinds, summarizeImportance,
-  type ImportanceBuilding,
 } from '../../shared/importance.ts';
 import { questDataFromFiles } from '../../shared/quests/data.ts';
 import { generateHideSeek } from '../../shared/quests/generators.ts';
@@ -42,11 +40,14 @@ describe('buildingImportance (synthetic)', () => {
       { id: 'n3', kind: 'cafe', buildingId: 'way/park' }, { id: 'n4', kind: 'service', sub: 'clinic', buildingId: 'way/cafe' }, { id: 'n5', kind: 'bench', buildingId: 'way/named' },
     ],
     signature: ['way/sig'], landmarkBuildings: ['way/lm'],
+    dining: [{ buildingId: 'way/din', entry: 'own' }, { buildingId: 'way/b', entry: 'dorm' }, { buildingId: null, entry: 'none' }],
   });
   const of = (id: string, o: Partial<Building> = {}) => buildingImportance(zones.ucla.buildings.find((b) => b.id === id) ?? bld(id, o), ctx);
 
-  it('(a) classrooms, (b) housing, (c) signature / landmark / landmark room, (d) tunnel door / minigame / indoor fact', () => {
-    expect(of('way/a')).toEqual({ enterable: true, reasons: ['classroom'], hasDoor: true });
+  it('(a) classrooms, (b) housing / dining venue, (c) signature / landmark / landmark room, (d) tunnel door / minigame / indoor fact', () => {
+    expect(of('way/a')).toEqual({ enterable: false, reasons: ['classroom'], hasDoor: true }); // important, but only a generic interior
+    expect(of('way/din')).toEqual({ enterable: true, reasons: ['dining'], hasDoor: true });   // a venue's own building
+    expect(of('way/b')).toEqual({ enterable: true, reasons: ['dorm'], hasDoor: true });       // a venue in a dorm adds nothing
     expect(of('way/site').reasons).toEqual(['classroom']);            // the off-campus site's building
     expect(of('way/b').reasons).toEqual(['dorm']);
     expect(of('way/sig').reasons).toEqual(['signature']);
@@ -67,20 +68,26 @@ describe('buildingImportance (synthetic)', () => {
     expect(publicKinds(bld('way/lib'), ctx)).toEqual([]);              // unnamed: never
     expect(PUBLIC_KINDS.map((r) => r.kind)).toEqual(['library', 'student-union', 'museum', 'theatre', 'gym-arena', 'dining', 'store', 'conference', 'medical']);
   });
-  it('everything else is exterior only; an important building without a usable door is not enterable', () => {
+  it('only a fleshed-out interior (signature, dorm, dining venue) opens; everything else is exterior only; no usable door: not enterable', () => {
     for (const id of ['way/house', 'way/named', 'way/unknown']) expect(of(id)).toEqual({ enterable: false, reasons: [], hasDoor: true });
     expect(of('way/part')).toEqual({ enterable: false, reasons: [], hasDoor: false }); // a building:part is never public by itself
-    expect(buildingImportance(bld('way/a', { entrances: [] }), ctx).enterable).toBe(false);
-    expect(buildingImportance(bld('way/a', { minHeight: 6 }), ctx).enterable).toBe(false);
+    for (const id of ['way/a', 'way/site', 'way/lm', 'way/t', 'way/f', 'way/lib', 'way/cafe', 'way/coded']) expect(of(id).enterable, id).toBe(false);
+    for (const id of ['way/b', 'way/sig', 'way/din', ...Object.keys(SIGNATURE_INTERIOR_BUILDINGS)]) expect(of(id).enterable, id).toBe(true);
+    expect(buildingImportance(bld('way/b', { entrances: [] }), ctx).enterable).toBe(false);
+    expect(buildingImportance(bld('way/b', { minHeight: 6 }), ctx).enterable).toBe(false);
     expect(hasUsableDoor({ id: 'x', kind: 'yes', entrances: [[0, 0]] })).toBe(true); // a summary without an outline
-    expect(enterablePredicate(ctx)(bld('way/a'))).toBe(true);
+    expect(enterablePredicate(ctx)(bld('way/b'))).toBe(true);
+    expect(enterablePredicate(ctx)(bld('way/a'))).toBe(false);
+    expect([...FLESHED_OUT_REASONS].sort()).toEqual(['dining', 'dorm', 'signature']);
     expect(clauseOf('classroom') + clauseOf('dorm') + clauseOf('landmark') + clauseOf('quest:fact') + clauseOf('public:store')).toBe('abcde');
+    expect(clauseOf('dining')).toBe('b');
   });
   it('summarizeImportance counts per clause and lists the named exterior-only buildings', () => {
     const s = summarizeImportance(zones.ucla.buildings, ctx);
-    expect(s).toMatchObject({ buildings: 12, enterable: 7, exteriorOnly: 4, importantNoDoor: [], byClause: { a: 1, b: 1, c: 0, d: 2, e: 3 } });
-    expect(s.namedExteriorOnly.map((n) => n.id)).toEqual(['way/park', 'way/named', 'way/west']);
-    expect(summarizeImportance([bld('way/a', { entrances: [] })], ctx).importantNoDoor).toEqual(['way/a']);
+    expect(s).toMatchObject({ buildings: 12, enterable: 1, exteriorOnly: 10, importantNoDoor: [], byClause: { a: 0, b: 1, c: 0, d: 0, e: 0 } });
+    expect(s.namedExteriorOnly.map((n) => n.id)).toEqual(['way/a', 'way/f', 'way/lib', 'way/cafe', 'way/park', 'way/named', 'way/west', 'way/coded']);
+    expect(summarizeImportance([bld('way/b', { entrances: [] })], ctx).importantNoDoor).toEqual(['way/b']);
+    expect(summarizeImportance([bld('way/a', { entrances: [] })], ctx).importantNoDoor).toEqual([]); // no interior to miss
   });
   it('an empty context only knows the built-in registries', () => {
     const empty = importanceContext();
@@ -95,37 +102,33 @@ describe('the rule on the published world', () => {
   const ucla = files.zones.ucla!, campus = new Campus(ucla, files.classrooms!);
   const byId = new Map(ucla.buildings.map((b) => [b.id, b]));
 
-  it('zone ucla: a few hundred enterable buildings instead of every one; nothing residential or unnamed slips in', () => {
+  it('zone ucla: only the buildings with a fleshed-out interior open — signature interiors, dorms, dining venues', () => {
     const s = summarizeImportance(ucla.buildings, ctx);
     expect(s.withDoor).toBeGreaterThan(1400);
-    expect(s.enterable).toBeGreaterThan(120);
-    expect(s.enterable).toBeLessThan(260);
+    expect(s.enterable).toBeGreaterThan(40);
+    expect(s.enterable).toBeLessThan(120);
     expect(s.importantNoDoor).toEqual([]);
     for (const b of ucla.buildings) {
       if (!isEnterable(b)) continue;
       const r = buildingImportance(b, ctx).reasons;
-      expect(r.length, b.id).toBeGreaterThan(0);
-      if (b.kind === 'house' || b.kind === 'apartments' || !b.name) expect(r.some((x) => x === 'dorm' || x === 'classroom' || x === 'quest:tunnel-door'), `${b.id} ${b.kind} ${b.name ?? ''}: ${r.join(',')}`).toBe(true);
-      if (['parking', 'garage', 'shed', 'roof'].includes(b.kind)) expect(r.some((x) => !x.startsWith('public:')), b.id).toBe(true);
+      expect(r.some((x) => FLESHED_OUT_REASONS.has(x)), `${b.id} ${b.name ?? ''}: ${r.join(',')}`).toBe(true);
     }
   });
-  it('every classroom, dorm building, landmark, landmark room and tunnel basement door is in an enterable building', () => {
+  it('every dorm building, signature building and own-building dining venue is enterable; generic-interior buildings are not', () => {
     expect(campus.unhosted).toEqual([]);
-    for (const c of campus.classrooms) expect(isEnterable(campus.hostBuilding(c.id)!), c.id).toBe(true);
     for (const d of files.dorms!.dorms) for (const id of d.osmBuildingIds ?? []) expect(isEnterable(byId.get(id)!), `${d.id} ${id}`).toBe(true);
-    const all = new Map<string, ImportanceBuilding>();
-    for (const z of Object.values(files.zones)) for (const b of z!.buildings) all.set(b.id, b);
-    for (const [id, name] of Object.entries({ ...LANDMARK_BUILDINGS, ...LANDMARK_ROOM_BUILDINGS, ...SIGNATURE_INTERIOR_BUILDINGS, ...MINIGAME_VENUE_BUILDINGS })) {
-      expect(all.has(id), `${name} (${id}) is in the published zones`).toBe(true);
-      expect(buildingImportance(all.get(id)!, ctx).enterable, name).toBe(true);
-    }
-    const doors = files.tunnels!.nodes.filter((n) => n.kind === 'access' && n.accessKind === 'basement-door');
-    expect(doors.length).toBe(55);
-    for (const n of doors) expect(isEnterable(byId.get(n.buildingId!)!), `${n.id} ${n.buildingId}`).toBe(true);
+    for (const [id, name] of Object.entries(SIGNATURE_INTERIOR_BUILDINGS)) expect(isEnterable(byId.get(id)!), name).toBe(true);
+    for (const v of files.dining!.venues) if (v.entry === 'own') expect(isEnterable(byId.get(v.buildingId!)!), v.buildingId!).toBe(true);
+    expect(isEnterable(byId.get(Object.keys(LANDMARK_ROOM_BUILDINGS)[0]!)!), 'Boelter Hall').toBe(false);
+    expect(isEnterable(byId.get('way/422876622')!), 'Pauley Pavilion').toBe(false);
+    // classrooms: some are still reachable indoors (Royce, Powell, the dorm classroom wings), most are not
+    const reachable = campus.classrooms.filter((c) => isEnterable(campus.hostBuilding(c.id)!));
+    expect(reachable.length).toBeGreaterThan(20);
+    expect(reachable.length).toBeLessThan(campus.classrooms.length);
   });
-  it('the Rose Bowl and Jackie Robinson Stadium zones: only the stadium', () => {
-    expect(files.zones.rosebowl!.buildings.filter(isEnterable).map((b) => b.id)).toEqual(['relation/1640891']);
-    expect(files.zones.jrs!.buildings.filter(isEnterable).map((b) => b.id)).toEqual(['way/232920641']);
+  it('the Rose Bowl and Jackie Robinson Stadium zones: nothing to enter (the stadiums are walked into)', () => {
+    expect(files.zones.rosebowl!.buildings.filter(isEnterable).map((b) => b.id)).toEqual([]);
+    expect(files.zones.jrs!.buildings.filter(isEnterable).map((b) => b.id)).toEqual([]);
   });
   it('the exterior scene has a door for every entrance of an enterable building and for nothing else', () => {
     for (const zone of Object.values(files.zones) as Zone[]) {
@@ -148,14 +151,16 @@ describe('the rule on the published world', () => {
     expect(dir.filter((e) => e.badge === 'Exterior').length).toBe(summarizeImportance(ucla.buildings, ctx).namedExteriorOnly.length);
   });
   it('the stamp book counts only enterable buildings; quest targets that need a door are enterable', () => {
-    const qd = questDataFromFiles({ ucla, rosebowl: files.zones.rosebowl, jrs: files.zones.jrs, classrooms: files.classrooms!, dorms: files.dorms, facts: files.facts, pois: files.pois, tunnels: files.tunnels });
+    const qd = questDataFromFiles({ ucla, rosebowl: files.zones.rosebowl, jrs: files.zones.jrs, classrooms: files.classrooms!, dorms: files.dorms, dining: files.dining, facts: files.facts, pois: files.pois, tunnels: files.tunnels });
     const book = buildStampBook(qd);
     const all = new Map<string, Building>();
     for (const z of Object.values(files.zones)) for (const b of z!.buildings) all.set(b.id, b);
-    expect(book.keys.building.length).toBeGreaterThan(100);
+    expect(book.keys.building.length).toBeGreaterThan(20);
     for (const k of book.keys.building) expect(isEnterable(all.get(k.slice('building:'.length))!), k).toBe(true);
     const named = [...all.values()].filter((b) => b.name && isEnterable(b)).length;
     expect(book.keys.building.length).toBe(named);
+    // every classroom stamp is a room in an enterable building
+    for (const k of book.keys.classroom) expect(isEnterable(campus.hostBuilding(k.slice('classroom:'.length))!), k).toBe(true);
     // the derived context (no data.importance) equals the installed one
     expect(buildStampBook({ ...qd, importance: ctx }).keys.building).toEqual(book.keys.building);
     for (let seed = 1; seed <= 25; seed++) {

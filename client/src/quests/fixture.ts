@@ -4,6 +4,7 @@
 import type { Building, BusStop, Classroom, Dorm, Poi, TunnelStamp, XZ, Zone } from '../../../shared/types.ts';
 import { questDataFromFiles, ringSections } from '../../../shared/quests.ts';
 import type { QuestData } from '../../../shared/quests.ts';
+import { importanceContext } from '../../../shared/importance.ts';
 
 function building(id: string, name: string, code: string | undefined, cx: number, cz: number, height = 18): Building {
   const h = 20;
@@ -80,6 +81,9 @@ export function makeFixtureQuestData(): QuestData {
     dorms: { generatedAt: 'fixture', sources: [], dorms: w.dorms }, pois: { generatedAt: 'fixture', attribution: 'fixture', pois: w.pois },
     seatSections: ringSections([0, 0], 110, 140, 28),
   });
+  // THE ENTERABLE RULE opens only fleshed-out interiors: the fixture's classroom halls stand in for signature interiors
+  // (their ids are not the real ones), so every fixture room can be entered
+  data.importance = importanceContext({ zones: data.zones, classrooms: data.classrooms, dorms: data.dorms, pois: data.pois, signature: [...new Set(w.classrooms.map((c) => c.osmBuildingId!))] });
   data.tunnelStamps = w.tunnelStamps;
   data.tunnelNodes = w.tunnelStamps.map((s, i) => ({ id: s.nodeId, pos: [-200 + i * 70, 100 + (i % 2) * 60] as XZ, y: -6 }));
   return data;

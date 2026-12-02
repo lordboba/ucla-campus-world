@@ -5,7 +5,7 @@ import type {
   TunnelStamp, XZ, Zone, ZoneId,
 } from '../types.ts';
 import type { QuestPlace } from './types.ts';
-import { importanceContext, type ImportanceCtx } from '../importance.ts';
+import { buildingImportance, importanceContext, type ImportanceCtx } from '../importance.ts';
 
 /** The slice of a Building the quests need (a full `Building` is assignable to this). */
 export interface BuildingSummary {
@@ -33,6 +33,8 @@ export interface QuestData {
   zones: Partial<Record<ZoneId, ZoneSummary>>;
   classrooms: Classroom[];
   dorms?: Dorm[];
+  /** dining.json venues (THE ENTERABLE RULE: a venue's own building opens its restaurant). */
+  diningVenues?: ReadonlyArray<{ buildingId?: string | null; entry?: string }>;
   facts?: Fact[];
   factPlaces?: FactPlace[];
   pois?: Poi[];
@@ -55,7 +57,7 @@ export interface QuestData {
 /** Builds QuestData straight from the published world files (any optional file may be missing). */
 export function questDataFromFiles(files: {
   ucla: Zone; rosebowl?: Zone | null; /** Jackie Robinson Stadium zone (stamps only; no quest is generated there). */ jrs?: Zone | null; classrooms: ClassroomFile; dorms?: DormFile | null; facts?: FactFile | null;
-  pois?: PoiFile | null; tunnels?: TunnelFile | null;
+  pois?: PoiFile | null; dining?: { venues: ReadonlyArray<{ buildingId?: string | null; entry?: string }> } | null; tunnels?: TunnelFile | null;
   seatSections?: SeatSection[]; goalPosts?: QuestData['goalPosts']; landmarks?: LandmarkRef[];
 }): QuestData {
   const zs = (z: Zone): ZoneSummary => ({ id: z.id, bounds: z.bounds, spawn: z.spawn, buildings: z.buildings, busStops: z.busStops });
@@ -63,6 +65,7 @@ export function questDataFromFiles(files: {
   if (files.rosebowl) data.zones.rosebowl = zs(files.rosebowl);
   if (files.jrs) data.zones.jrs = zs(files.jrs);
   if (files.dorms) data.dorms = files.dorms.dorms;
+  if (files.dining) data.diningVenues = files.dining.venues;
   if (files.facts) { data.facts = files.facts.facts; data.factPlaces = files.facts.places; }
   if (files.pois) data.pois = files.pois.pois;
   if (files.tunnels) { data.tunnelStamps = files.tunnels.stamps; data.tunnelNodes = files.tunnels.nodes; }
@@ -78,7 +81,7 @@ export function importanceOfQuestData(data: QuestData): ImportanceCtx {
   if (data.importance) return data.importance;
   let ctx = IMPORTANCE.get(data);
   if (!ctx) {
-    ctx = importanceContext({ zones: data.zones, classrooms: data.classrooms, dorms: data.dorms, tunnelNodes: data.tunnelNodes, factPlaces: data.factPlaces, pois: data.pois });
+    ctx = importanceContext({ zones: data.zones, classrooms: data.classrooms, dorms: data.dorms, dining: data.diningVenues, tunnelNodes: data.tunnelNodes, factPlaces: data.factPlaces, pois: data.pois });
     IMPORTANCE.set(data, ctx);
   }
   return ctx;
@@ -144,10 +147,13 @@ export function indexQuestData(data: QuestData): QuestIndex {
   const rooms: Classroom[] = [];
   const roomsByBuilding = new Map<string, Classroom[]>();
   const roomById = new Map<string, Classroom>();
+  // only rooms a player can walk into: the host building must be enterable (THE ENTERABLE RULE, shared/importance.ts)
+  const importance = importanceOfQuestData(data);
   for (const c of data.classrooms ?? []) {
     if (!c || typeof c.id !== 'string' || c.offCampusId !== undefined || c.osmBuildingId === undefined) continue;
     const b = buildings.get(c.osmBuildingId);
     if (!b || !ucla || b.entrances.length === 0 || !inBounds(ucla, entranceOf(b, c.door?.entrance))) continue;
+    if (!buildingImportance(b, importance).enterable) continue;
     if (roomById.has(c.id)) continue;
     rooms.push(c);
     roomById.set(c.id, c);

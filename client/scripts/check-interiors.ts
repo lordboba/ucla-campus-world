@@ -6,10 +6,11 @@
 // walkable point (scripts/entrance-reach.ts; that is how a classroom becomes
 // unreachable on foot).
 // THE ENTERABLE RULE (shared/importance.ts) is installed from the published files first, so "enterable" here is
-// exactly what the game offers a door for: every IMPORTANT building (classrooms, housing, signature interior /
-// landmark, tunnel door / minigame / indoor fact, public campus building) must have a usable, reachable door and a
-// valid interior; every classroom, dorm building, landmark room and tunnel basement door must be in one; and no
-// other building may get a door (also checked for the Rose Bowl and Jackie Robinson Stadium zones).
+// exactly what the game offers a door for: only buildings with a FLESHED-OUT interior (signature interior, dorm,
+// dining venue) open. Each must have a usable, reachable door and a valid interior; every dorm building and dining
+// venue must be one; and no other building may get a door (also checked for the Rose Bowl and Jackie Robinson Stadium
+// zones). Classrooms in other buildings have no door (reported, not a problem); a tunnel basement door into such a
+// building works as a surface exit.
 //
 //   npx vite-node scripts/check-interiors.ts        (from client/)
 
@@ -65,7 +66,6 @@ let basementFloors = 0, withBasement = 0, specialDoors = 0;
 for (const b of allBuildings) {
   if (!isEnterable(b)) {
     skipped++; skippedKinds.set(b.kind, (skippedKinds.get(b.kind) ?? 0) + 1);
-    if (campus.roomsOf(b.id).length) problems.push(`${b.id}: hosts classrooms but is not enterable`);
     continue;
   }
   enterable++;
@@ -203,7 +203,8 @@ for (const n of tunnelFile.nodes) {
   if (n.accessKind === 'basement-door') {
     const b = n.buildingId ? campus.buildingById.get(n.buildingId) : undefined;
     if (b && isEnterable(b)) { basementDoors++; continue; }
-    problems.push(`tunnel access ${n.id}: basement door into ${n.buildingId ?? '?'} which is not enterable`);
+    if (!b) problems.push(`tunnel access ${n.id}: basement door into ${n.buildingId ?? '?'} which is not in the zone`);
+    // a basement door into a building without a door works as a surface exit (app/features/tunnels.ts doorBuilding)
   }
   const p = n.surfacePos ?? n.pos;
   if (!(p[0] >= zone.bounds.minX && p[0] <= zone.bounds.maxX && p[1] >= zone.bounds.minZ && p[1] <= zone.bounds.maxZ)) problems.push(`tunnel access ${n.id}: surface point outside the zone`);
@@ -230,11 +231,13 @@ for (const z of Object.values(worldFiles.zones)) {
   }
   for (const b of z.buildings) if (isEnterable(b) && !buildingImportance(b, importance).reasons.length) problems.push(`${z.id} ${b.id}: enterable without a reason`);
 }
-for (const id of Object.keys(LANDMARK_ROOM_BUILDINGS)) { const b = campus.buildingById.get(id); if (!b || !isEnterable(b)) problems.push(`landmark room building ${id} is not enterable`); }
-for (const c of file.classrooms) { const h = campus.hostBuilding(c.id); if (h && !isEnterable(h)) problems.push(`classroom ${c.id}: host ${h.id} is not enterable`); }
+for (const id of Object.keys(LANDMARK_ROOM_BUILDINGS)) { const b = campus.buildingById.get(id); if (!b) problems.push(`landmark room building ${id} is missing`); }
+const roomsInEnterable = file.classrooms.filter((c) => { const h = campus.hostBuilding(c.id); return h && isEnterable(h); }).length;
+console.log(`classrooms in enterable buildings: ${roomsInEnterable} of ${file.classrooms.length} (the others are in buildings with only a generic interior: no door)`);
+if (roomsInEnterable < 20) problems.push(`only ${roomsInEnterable} classrooms are in enterable buildings (Class Rush, quests and stamps need some)`);
 const notEnterable = zone.buildings.filter((b) => b.code && !isEnterable(b)).map((b) => b.id);
 if (notEnterable.length) console.log(`note: buildings with a registrar code that are not enterable (their rooms are placed in the enclosing outline by the data pipeline): ${notEnterable.join(', ')}`);
-if (classroomDoors !== file.classrooms.length) problems.push(`classroom doors (${classroomDoors}) != classrooms (${file.classrooms.length})`);
+if (classroomDoors !== roomsInEnterable) problems.push(`classroom doors (${classroomDoors}) != classrooms in enterable buildings (${roomsInEnterable})`);
 
 // ---- signature interiors (interior/signature/): every building file compiles and validates ----
 console.log(`extra entrances (shared/extraEntrances.ts): ${extraDoors} appended to zone ucla`);
@@ -296,4 +299,4 @@ if (problems.length) {
   for (const p of problems.slice(0, 50)) console.error('  ' + p);
   process.exit(1);
 }
-console.log('OK — only important buildings are enterable and each of them has a reachable door and an interior, every classroom has exactly one door on its floor in its own building (0 stand-ins), every dorm building generates with every room reachable.');
+console.log('OK — only buildings with a fleshed-out interior are enterable and each of them has a reachable door and an interior, every classroom in an enterable building has exactly one door on its floor in its own building (0 stand-ins), every dorm building generates with every room reachable.');

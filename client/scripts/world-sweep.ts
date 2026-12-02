@@ -783,13 +783,14 @@ if (ZONES.includes('ucla')) {
     const L = compileSignature(def, { classrooms: rooms }), v = validateSignature(L, { classrooms: rooms });
     sig.set(b.id, { errors: v.errors, plan: toInteriorPlan(L, b), reachable: v.stats.reachableNodes, free: v.stats.freeNodes });
   }
-  const C = new Tally('2a', 'ucla', 'registrar classroom: exactly one door, on its floor, reachable from the building entry', 'covered: check:interiors (one door, floor, signature validator); repeated with the reachability stated per room');
+  const C = new Tally('2a', 'ucla', 'registrar classroom in an enterable building: exactly one door, on its floor, reachable from the building entry', 'covered: check:interiors (one door, floor, signature validator); repeated with the reachability stated per room');
   const S = new Tally('2b', 'ucla', 'signature building classroom: door reachable on the authored nav grid from every entrance', 'covered: check:interiors / validateSignature');
   const plans = new Map<string, ReturnType<typeof generateInterior>>();
   for (const c of file.classrooms) {
     const host = campus.hostBuilding(c.id), p: Array<'hard' | 'known' | 'soft'> = [];
     if (!host) { C.item([add('2a', 'ucla', 'hard', 'data', c.id, `classroom ${c.id}: no host building`)]); continue; }
-    if (!isEnterable(host)) p.push(add('2a', 'ucla', 'hard', 'data', c.id, `classroom ${c.id}: host ${host.id} is not enterable`));
+    // THE ENTERABLE RULE opens only fleshed-out interiors: a room in a building with only a generic interior has no door
+    if (!isEnterable(host)) continue;
     const s = sig.get(host.id);
     let plan = s?.plan ?? plans.get(host.id);
     if (!plan) plans.set(host.id, plan = generateInterior(host, campus.roomsOf(host.id)));

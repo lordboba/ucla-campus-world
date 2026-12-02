@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import {
   generateBearTag, generateHideSeek, getQuestDef, questDataFromFiles, type HideSeekConfig, type QuestData, type TagConfig,
 } from '../../../shared/quests.ts';
-import type { ClassroomFile, Zone } from '../../../shared/types.ts';
+import type { ClassroomFile, DormFile, Zone } from '../../../shared/types.ts';
 import type { ActivityConfigs } from './lobbies.ts';
 
 /** Real configs from the published world data (Bruin Bear POI, buildings with >= 4 classrooms). */
@@ -69,5 +69,6 @@ export function loadQuestData(worldDir: string, log: (m: string) => void = () =>
     return null;
   }
   const pois = read('pois.json') as Parameters<typeof questDataFromFiles>[0]['pois'];
-  return questDataFromFiles({ ucla, classrooms, pois: pois ?? null });
+  // dorms + dining too: THE ENTERABLE RULE decides which classrooms are reachable (shared/quests/data.ts indexQuestData)
+  return questDataFromFiles({ ucla, classrooms, pois: pois ?? null, dorms: read('dorms.json') as DormFile | null, dining: read('dining.json') as { venues: { buildingId?: string | null; entry?: string }[] } | null });
 }

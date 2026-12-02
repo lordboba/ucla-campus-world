@@ -73,7 +73,7 @@ export function worldAnchorsFrom(zones: Partial<Record<ZoneId, ZoneAnchors>>): W
 
 /**
  * The enterable rule's context from the published files of `dir` (ucla.json, classrooms.json, dorms.json,
- * tunnels.json, facts.json, pois.json — the same inputs as the client, client/src/data/importance.ts). null when a
+ * dining.json, tunnels.json, facts.json, pois.json — the same inputs as the client, client/src/data/importance.ts). null when a
  * file is missing or unreadable: a partial context would call buildings exterior-only that the client lets players enter.
  */
 export function loadImportance(dir: string): ImportanceCtx | null {
@@ -82,7 +82,7 @@ export function loadImportance(dir: string): ImportanceCtx | null {
     const classrooms = read('classrooms.json');
     return importanceContext({
       zones: { ucla: read('ucla.json') }, classrooms: classrooms.classrooms, offCampus: classrooms.offCampus ?? null,
-      dorms: read('dorms.json').dorms, tunnelNodes: read('tunnels.json').nodes, factPlaces: read('facts.json').places, pois: read('pois.json').pois,
+      dorms: read('dorms.json').dorms, dining: read('dining.json').venues, tunnelNodes: read('tunnels.json').nodes, factPlaces: read('facts.json').places, pois: read('pois.json').pois,
     });
   } catch { return null; }
 }

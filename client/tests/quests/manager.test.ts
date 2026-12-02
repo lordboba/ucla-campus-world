@@ -1,3 +1,4 @@
+import { indexQuestData } from '../../../shared/quests/data.ts';
 import { describe, expect, it } from 'vitest';
 import { currentObjective, getQuestDef, createHideSeekState, createTagState, generateBearTag, generateHideSeek, hideSeekStep, startQuest, tagStep } from '../../../shared/quests.ts';
 import type { QuestId, QuestPlan, S2CQuest } from '../../../shared/quests.ts';
@@ -46,7 +47,7 @@ describe('free roam is the default', () => {
   it('Class Rush frames are ignored while opted out: no tracker, no toast, no note on the card', () => {
     const rig = makeRig(world.data);
     rig.manager.setOnline(true);
-    const room = world.data.classrooms.find((c) => c.osmBuildingId !== undefined)!;
+    const room = indexQuestData(world.data).rooms[0]!;
     const game = { round: 3, targetClassroomId: room.id, endsAt: rig.clock.now + 120_000, scores: {} };
     rig.manager.handleLegacyGame(game, 'round-start');
     rig.manager.handleServer({ t: 'rush:state', optedIn: false, players: 9, game: null });
@@ -161,7 +162,7 @@ describe('solo quest rules', () => {
   });
 
   it('data that cannot support a quest marks only that quest unavailable', () => {
-    const rig = makeRig({ zones: { ucla: fixture.zones.ucla! }, classrooms: fixture.classrooms });
+    const rig = makeRig({ zones: { ucla: fixture.zones.ucla! }, classrooms: fixture.classrooms, importance: fixture.importance! });
     const s = rig.manager.getState();
     expect(s.unavailable['game-day']).toBeDefined();
     expect(s.unavailable['tunnel-survey']).toBeDefined();
@@ -473,7 +474,7 @@ describe('Class Rush edge cases', () => {
     const rig = makeRig(undefined);
     rig.manager.setOnline(true);
     rig.manager.setRushOptIn(true);
-    const room = world.data.classrooms.find((c) => c.osmBuildingId !== undefined)!;
+    const room = indexQuestData(world.data).rooms[0]!;
     rig.manager.handleServer({ t: 'rush:state', optedIn: true, players: 3, game: { round: 1, targetClassroomId: room.id, endsAt: rig.clock.now + 90_000, scores: {} }, event: 'round-start' } as S2CQuest);
     expect(rig.manager.getState().rush.instance).toBeNull();
     rig.manager.setData(world.data);
@@ -485,7 +486,7 @@ describe('Class Rush edge cases', () => {
     const rig = makeRig(world.data);
     rig.manager.setOnline(true);
     rig.manager.setRushOptIn(true);
-    const room = world.data.classrooms.find((c) => c.osmBuildingId !== undefined)!;
+    const room = indexQuestData(world.data).rooms[0]!;
     const game = { round: 1, targetClassroomId: room.id, endsAt: rig.clock.now + 90_000, scores: {} };
     rig.manager.handleLegacyGame(game, 'round-start');
     expect(hudModel(rig.manager.getState(), rig.clock.now).rushVisible).toBe(true);

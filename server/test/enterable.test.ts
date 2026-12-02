@@ -1,5 +1,6 @@
 // THE ENTERABLE RULE on the server (shared/importance.ts through src/worldAnchors.ts): an interior entry is valid
-// only for a building the game offers a door + interior for; Class Rush targets are always in such a building.
+// only for a building the game offers a door + a fleshed-out interior for (signature, dorm, dining venue); Class Rush
+// targets are always in such a building.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -7,6 +8,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { importanceContext } from '../../shared/importance.ts';
 import { Hub } from '../src/hub.ts';
+import { reachableRooms } from '../src/server.ts';
 import { anchorsOfZone, loadImportance, loadWorldAnchors, worldAnchorsFrom } from '../src/worldAnchors.ts';
 
 const WORLD_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'client', 'public', 'world');
@@ -23,15 +25,18 @@ function setup(world: ReturnType<typeof worldAnchorsFrom>) {
   return { send, me };
 }
 
-test('an interior entry into an exterior-only building is refused; an important building is entered at its door', () => {
-  // way/1 hosts a classroom (clause a); way/2 is a house with a door in the data but no reason to enter it
-  const importance = importanceContext({ classrooms: [{ osmBuildingId: 'way/1' }] });
+test('an interior entry into an exterior-only building is refused; a building with a fleshed-out interior is entered at its door', () => {
+  // way/1 is a dorm (a built interior); way/2 is a house with a door in the data but no reason to enter it; way/3 hosts
+  // a classroom but has only a generic generated interior, so it has no door either
+  const importance = importanceContext({ dorms: [{ osmBuildingIds: ['way/1'] }], classrooms: [{ osmBuildingId: 'way/3' }] });
   const world = worldAnchorsFrom({ ucla: anchorsOfZone({ busStops: [], buildings: [
     { id: 'way/1', kind: 'university', name: 'Hall', footprint: sq(100, 0), entrances: [[100, 0]] },
     { id: 'way/2', kind: 'house', footprint: sq(200, 0), entrances: [[200, 0]] },
+    { id: 'way/3', kind: 'university', name: 'Lecture Hall', footprint: sq(300, 0), entrances: [[300, 0]] },
   ] }, importance) });
   assert.equal(world.building('ucla', 'way/1')!.enterable, true);
   assert.equal(world.building('ucla', 'way/2')!.enterable, false);
+  assert.equal(world.building('ucla', 'way/3')!.enterable, false);
   const { send, me } = setup(world);
   send(st(198, 0));
   send(st(1, 1, { interior: 'way/2' }));                 // standing at the house's door: there is nothing to enter
@@ -55,18 +60,26 @@ test('without the rule\'s data, entries are not checked (enterable is undefined)
   assert.equal(me().interior, 'way/2');
 });
 
-test('published world: the server applies the same rule as the client, and every Class Rush room is in an enterable building', () => {
+test('published world: the server applies the same rule as the client, and Class Rush only targets rooms in enterable buildings', () => {
   const importance = loadImportance(WORLD_DIR);
   assert.ok(importance, 'the rule loads from client/public/world');
   const w = loadWorldAnchors([WORLD_DIR]);
   const zone = JSON.parse(readFileSync(path.join(WORLD_DIR, 'ucla.json'), 'utf8')) as { buildings: { id: string; kind: string; name?: string }[] };
   const enterable = zone.buildings.filter((b) => w.building('ucla', b.id)?.enterable);
-  assert.ok(enterable.length > 100 && enterable.length < 400, `${enterable.length} enterable buildings in zone ucla`);
-  assert.equal(w.building('ucla', 'way/422876626')!.enterable, true, 'Powell Library');
+  assert.ok(enterable.length > 40 && enterable.length < 120, `${enterable.length} enterable buildings in zone ucla`);
+  for (const [id, name] of [['way/422876626', 'Powell Library'], ['way/422876632', 'Royce Hall'], ['way/422876581', 'Kerckhoff Hall'],
+    ['way/422876538', 'De Neve Commons (dining)'], ['way/422876537', 'Covel Commons (dining)'], ['way/422876517', 'Acacia (dorm)']]) {
+    assert.equal(w.building('ucla', id!)!.enterable, true, name);
+  }
+  assert.equal(w.building('ucla', 'relation/6287582')!.enterable, false, 'Boelter Hall: classrooms in a generic interior, no door');
   assert.equal(w.building('ucla', 'way/425181723')!.enterable, false, 'In-N-Out Burger (Westwood) is exterior only');
   assert.ok(zone.buildings.filter((b) => b.kind === 'house').every((b) => w.building('ucla', b.id)?.enterable !== true), 'no house is enterable');
-  assert.equal(w.building('rosebowl', 'relation/1640891')!.enterable, true, 'Rose Bowl Stadium');
-  assert.equal(w.building('jrs', 'way/232920641')!.enterable, true, 'Jackie Robinson Stadium');
+  assert.equal(w.building('rosebowl', 'relation/1640891')!.enterable, false, 'Rose Bowl Stadium: walked into, not entered');
+  assert.equal(w.building('jrs', 'way/232920641')!.enterable, false, 'Jackie Robinson Stadium: walked into, not entered');
+  // the server's Class Rush pool (server.ts reachableRooms): only rooms in enterable buildings, and enough of them
   const rooms = (JSON.parse(readFileSync(path.join(WORLD_DIR, 'classrooms.json'), 'utf8')) as { classrooms: { id: string; osmBuildingId?: string }[] }).classrooms;
-  for (const c of rooms) if (c.osmBuildingId) assert.equal(w.building('ucla', c.osmBuildingId)?.enterable, true, `${c.id} in ${c.osmBuildingId}`);
+  const pool = reachableRooms(rooms.filter((c) => c.osmBuildingId), w);
+  assert.ok(pool.length >= 20 && pool.length < rooms.length, `${pool.length} Class Rush rooms`);
+  assert.ok(new Set(pool.map((c) => c.osmBuildingId)).size >= 3, 'rooms in at least three buildings');
+  for (const c of pool) assert.equal(w.building('ucla', c.osmBuildingId!)?.enterable, true, `${c.id} in ${c.osmBuildingId}`);
 });
