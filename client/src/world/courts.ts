@@ -51,6 +51,8 @@ const RISER = 0.155, GOING = 0.3;
 const STEP_MIN = 0.3;
 /** Gate choice: metres of walk a metre of climb is worth. */
 const CLIMB_COST = 4;
+/** A pad side counts as closed by a building when most of it is built on this far out (m): see CourtPad.stadium. */
+const STADIUM_REACH = 4;
 /** Paths further than this from a pad are not considered for its gate (m). */
 const PATH_REACH = 150;
 
@@ -71,6 +73,11 @@ export interface CourtPad {
   gate: { at: XZ; out: XZ; width: number };
   /** More openings (GATE_W wide, centres on the fence line): where a mapped path or stairway crosses the fence. */
   openings: XZ[];
+  /**
+   * A stadium court: buildings (its stands) close in on three or more sides within STADIUM_REACH. No chain-link fence
+   * (the stands' front wall is the edge; landmarks/straus.ts), and no gate steps: the way in is the open side.
+   */
+  stadium?: boolean;
   /** The flight from the gate's walk to the ground, when the pad is more than a step off it (filled by courtStairs). */
   flight?: Flight;
 }
@@ -199,11 +206,27 @@ export function planCourtPads(features: ReadonlyArray<SiteFeature>, heightAt: (x
       id: `court-pad-${pads.length + 1}`, c, ax: [ax[0], ax[1]], hu: (u1 - u0) / 2, hv: (v1 - v0) / 2,
       level: Math.round(median(g.map((p) => p.level)) * 100) / 100, courts: g.map((p) => p.court), gate: { at: c, out: [0, 1], width: GATE_W }, openings: [],
     };
+    pad.stadium = closedSides(pad, blocked) >= 3;
     pad.gate = gateOf(pad, ways, blocked, heightAt);
     pad.openings = wayCrossings(pad, ways).filter((o) => Math.hypot(o[0] - pad.gate.at[0], o[1] - pad.gate.at[1]) > GATE_W * 1.5);
     pads.push(pad);
   }
   return pads;
+}
+
+/** How many sides of the pad have buildings along most of them, STADIUM_REACH m out. */
+function closedSides(pad: CourtPad, blocked: (x: number, z: number) => boolean): number {
+  let closed = 0;
+  for (const [onU, sgn] of [[true, 1], [true, -1], [false, 1], [false, -1]] as const) {
+    const half = onU ? pad.hv : pad.hu;
+    let hit = 0, n = 0;
+    for (let t = -half + 1; t <= half - 1 + 1e-6; t += 2, n++) {
+      const p = onU ? toWorld(pad.c, pad.ax, sgn * (pad.hu + STADIUM_REACH), t) : toWorld(pad.c, pad.ax, t, sgn * (pad.hv + STADIUM_REACH));
+      if (blocked(p[0], p[1])) hit++;
+    }
+    if (n && hit / n >= 0.6) closed++;
+  }
+  return closed;
 }
 
 /** Path / road points (every 2 m) near the pad and outside its rectangle. */
@@ -343,6 +366,7 @@ export function courtStairs(pads: ReadonlyArray<CourtPad>, heightAt: (x: number,
   const out: Array<{ id: string; name: string; flights: Flight[]; materials: Record<string, string> }> = [];
   for (const pad of pads) {
     pad.flight = undefined;
+    if (pad.stadium) continue;
     const { at, out: n } = pad.gate;
     const pt = (d: number): XZ => [at[0] + n[0] * d, at[1] + n[1] * d];
     const g = (d: number): number => { const p = pt(d); return heightAt(p[0], p[1]); };
@@ -426,6 +450,7 @@ function slab(a: XZ, b: XZ, t: number): [number, number][] {
 
 /** The fence runs of a pad (corner to corner, cut round the gate and the other openings), as [from, to] pairs. */
 export function fenceRuns(pad: CourtPad): Array<[XZ, XZ]> {
+  if (pad.stadium) return [];
   const k = padCorners(pad), runs: Array<[XZ, XZ]> = [], w = pad.gate.width;
   const holes = [pad.gate.at, ...(pad.openings ?? [])];
   for (let i = 0; i < 4; i++) {
