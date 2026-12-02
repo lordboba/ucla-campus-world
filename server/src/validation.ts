@@ -16,7 +16,7 @@ export const LIMITS = {
   floodWindowMs: 1_000, // ... per second (excess is dropped silently)
   grappleMax: 80,       // metres between a player and the grapple anchor they report (client rope: 54 m + lag)
   cosMax: 5,            // equipped cosmetic ids per player (one per slot)
-  maxPlayers: 250,      // full-roster snapshots are O(n^2): ~13 kB per frame per client at 100 players, ~33 kB at 250
+  maxPlayers: 250,      // movement is sent lazily (hub.ts tick): ~9 KB/s per client at 100 players spread over campus
 } as const;
 
 export const ZONES: readonly ZoneId[] = ['ucla', 'rosebowl', 'jrs'];
