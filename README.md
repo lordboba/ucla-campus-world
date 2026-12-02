@@ -305,7 +305,7 @@ are drawn.
   change. Join / leave and a light `roster` of everybody's zone stay global so names and scores work everywhere.
   In a simulated crowd of 50 on campus (three groups plus scattered walkers, 40% standing still) each player
   receives about 5 KB/s, down from 68 KB/s with the earlier full snapshots; 50 players all walking within about
-  100 m of each other still cost about 22 KB/s each. The default cap is 100 players (`MAX_PLAYERS`).
+  100 m of each other still cost about 22 KB/s each. The default cap is 250 players (`MAX_PLAYERS`).
 * WebSocket upgrades are checked against the `Origin` header: same origin (the `Host` the page was served
   from), localhost dev servers and requests without an Origin (native clients) are accepted, other web sites
   are refused with 403. `ALLOWED_ORIGINS=https://a.example,https://b.example` adds origins (`*` turns the check
