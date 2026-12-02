@@ -9,7 +9,7 @@
 import { PROCEDURAL_SUPERSEDES } from '../landmarks/supersede.ts';
 import * as THREE from 'three';
 import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import type { ZoneId } from '../../../shared/types.ts';
 import { COURTYARD_BUILDINGS } from '../courtyards/apply.ts';
 
@@ -572,7 +572,7 @@ export function modelTextureBytes(root: THREE.Object3D): number {
  * atlases are authored at up to 4096 px: 85 MB each on the GPU with mips; a phone gets 1024 px = 5 MB).
  * The files are not touched. Returns the number of images made smaller.
  */
-async function capTextures(root: THREE.Object3D, cap: number): Promise<number> {
+export async function capTextures(root: THREE.Object3D, cap: number): Promise<number> {
   if (!Number.isFinite(cap) || cap <= 0) return 0;
   const done = new Map<unknown, unknown>();
   let n = 0;
@@ -598,6 +598,82 @@ async function capTextures(root: THREE.Object3D, cap: number): Promise<number> {
   }
   for (const img of done.keys()) (img as { close?: () => void }).close?.();
   return n;
+}
+
+/**
+ * The generated landmark models each embed their own copy of the shared campus kit images (ucla_brick, ucla_stone,
+ * ucla_roof and their normal maps ...: ucla_brick is in 156 of the files). Uploaded per model, a phone held ~400 MB
+ * of identical textures (27 copies of ucla_brick alone). Images are matched by the bytes stored in the GLB — names
+ * are not enough, some name has up to 4 different images — and every texture of an image already loaded by another
+ * model is pointed at that model's THREE.Source, which three.js uploads once and reference-counts (disposing one
+ * model's texture keeps the GPU copy while another model still uses it). WeakRef: a Source no model holds any more
+ * is collected as before, the cache keeps nothing alive.
+ */
+const sharedImages = new Map<string, WeakRef<THREE.Source>>();
+
+/** Per image index of a GLB: a key of its encoded bytes ('' = not stored in the GLB's binary chunk). */
+export function glbImageKeys(glb: ArrayBuffer): string[] {
+  const dv = new DataView(glb);
+  if (glb.byteLength < 20 || dv.getUint32(0, true) !== 0x46546c67) return []; // 'glTF'
+  const jsonLen = dv.getUint32(12, true);
+  const json = JSON.parse(new TextDecoder().decode(new Uint8Array(glb, 20, jsonLen))) as {
+    images?: Array<{ bufferView?: number }>; bufferViews?: Array<{ byteOffset?: number; byteLength: number }>;
+  };
+  const binStart = 20 + jsonLen + 8;
+  return (json.images ?? []).map((im) => {
+    const bv = im.bufferView !== undefined ? json.bufferViews?.[im.bufferView] : undefined;
+    if (!bv || binStart + (bv.byteOffset ?? 0) + bv.byteLength > glb.byteLength) return '';
+    const bytes = new Uint8Array(glb, binStart + (bv.byteOffset ?? 0), bv.byteLength);
+    // two 32-bit FNV-1a lanes (even / odd bytes) + the length: no crypto.subtle (it needs a secure context)
+    let a = 0x811c9dc5, b = 0x01000193 ^ bv.byteLength;
+    for (let i = 0; i < bytes.length; i += 2) {
+      a = Math.imul(a ^ bytes[i], 0x01000193);
+      b = Math.imul(b ^ (bytes[i + 1] ?? 0), 0x01000193);
+    }
+    return `${bv.byteLength}:${(a >>> 0).toString(36)}:${(b >>> 0).toString(36)}`;
+  });
+}
+
+/** glTF image index a parsed texture was made from (undefined: unknown, e.g. a clone without its association). */
+function imageIndexOf(gltf: GLTF, t: THREE.Texture): number | undefined {
+  const ti = gltf.parser.associations.get(t)?.textures;
+  if (ti === undefined) return undefined;
+  const def = gltf.parser.json.textures?.[ti] as { source?: number; extensions?: Record<string, { source?: number }> } | undefined;
+  return def?.source ?? def?.extensions?.EXT_texture_webp?.source ?? def?.extensions?.KHR_texture_basisu?.source;
+}
+
+/**
+ * Point the model's textures at images other loaded models already have (see sharedImages); `cap` is part of the
+ * key (an image is shared only at the same upload size). Returns the images this model brings, to register once
+ * they are capped (registerSharedImages). Call before capTextures, so a shared image is not drawn down again.
+ */
+function shareImages(gltf: GLTF, glb: ArrayBuffer, cap: number): Map<string, THREE.Source> {
+  const keys = glbImageKeys(glb);
+  const textures = modelTextures(gltf.scene);
+  const swap = new Map<THREE.Source, THREE.Source>();
+  const fresh = new Map<string, THREE.Source>();
+  for (const t of textures) {
+    const idx = imageIndexOf(gltf, t);
+    const k = idx !== undefined ? keys[idx] : '';
+    if (!k || swap.has(t.source)) continue;
+    const key = `${k}@${cap}`;
+    const have = sharedImages.get(key)?.deref();
+    if (have && have !== t.source) swap.set(t.source, have);
+    else if (!have) fresh.set(key, t.source);
+  }
+  if (swap.size === 0) return fresh;
+  for (const t of textures) {
+    const to = swap.get(t.source);
+    if (to) { t.source = to; t.needsUpdate = true; }
+  }
+  // the duplicates' decoded images are not closed: a texture in a slot modelTextures does not list may still hold
+  // one; unreferenced, they are collected
+  return fresh;
+}
+
+function registerSharedImages(fresh: Map<string, THREE.Source>): void {
+  for (const [key, src] of fresh) if (!sharedImages.get(key)?.deref()) sharedImages.set(key, new WeakRef(src));
+  if (sharedImages.size > 512) for (const [k, r] of sharedImages) if (!r.deref()) sharedImages.delete(k);
 }
 
 /** Free a loaded model's GPU resources (geometry, materials, textures). */
@@ -694,8 +770,11 @@ function retune(m: THREE.MeshStandardMaterial): void {
  * images are drawn down at load time.
  */
 export async function loadLandmarkModel(lm: Landmark, anisotropy = 8, url = lm.url, maxTextureSize = Infinity): Promise<THREE.Group> {
-  const gltf = await gltfLoader().parseAsync(await fetchModel(url), THREE.LoaderUtils.extractUrlBase(url));
+  const glb = await fetchModel(url);
+  const gltf = await gltfLoader().parseAsync(glb, THREE.LoaderUtils.extractUrlBase(url));
+  const fresh = shareImages(gltf, glb, maxTextureSize);
   await capTextures(gltf.scene, maxTextureSize);
+  registerSharedImages(fresh);
   const group = new THREE.Group();
   group.name = `landmark:${lm.buildingId}`;
   group.add(gltf.scene);

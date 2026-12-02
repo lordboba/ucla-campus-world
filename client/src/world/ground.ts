@@ -125,6 +125,8 @@ export function setGroundLight(ground: THREE.Object3D, r: number, g: number, b: 
 }
 
 export function buildGround(zone: Zone, terrain?: Terrain, opts: GroundOptions = {}): THREE.Group {
+  // only when the ground image is reduced (phone preset): the full-size settings keep the helper images as authored
+  auxImageCap = (opts.groundTextureSize ?? Infinity) < 4096 ? opts.groundTextureSize! : Infinity;
   if (terrain && !terrain.flat) return buildTerrainGround(zone, terrain, opts);
   const group = new THREE.Group();
   group.name = 'ground';
@@ -229,6 +231,32 @@ function groundImageTexture(terrain: Terrain, opts: GroundOptions): ReturnType<t
   return { tex: tex as unknown as THREE.CanvasTexture, x0: g.x0, z0: g.z0, w: g.w, h: g.h };
 }
 
+/**
+ * Longest side (px) of the ground's helper images (class colours, paving index): the ground image's own cap when
+ * that is reduced (GroundOptions.groundTextureSize, 2048 on the phone preset), set by buildGround before they load. The paving
+ * index alone is 3912 x 4608 = 72 MB on the GPU at full size. The class distance field keeps its full size: its
+ * alpha marks stairs with 0, and drawing it down through a canvas (premultiplied) would erase the distances there.
+ */
+let auxImageCap = Infinity;
+
+/** An RGB image as a texture, drawn down to `max` px on its longest side first; `nearest`: no smoothing (index images). */
+function cappedImageTexture(url: string, max: number, nearest = false): THREE.Texture {
+  const tex = new THREE.Texture();
+  new THREE.ImageLoader().load(url, (img) => {
+    const k = max / Math.max(img.width, img.height);
+    if (k < 1) {
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(1, Math.round(img.width * k)); cv.height = Math.max(1, Math.round(img.height * k));
+      const ctx = cv.getContext('2d')!;
+      ctx.imageSmoothingEnabled = !nearest;
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      tex.image = cv;
+    } else tex.image = img;
+    tex.needsUpdate = true;
+  }, undefined, (err) => console.warn(`[ground] ${url} failed to load`, err));
+  return tex;
+}
+
 /** Surface-class textures (crisp edges + per-class colour fields), loaded once per terrain. */
 export interface GroundClasses { sdf: THREE.Texture; colours: THREE.Texture; clip: number; rect: THREE.Vector4 }
 const classCache = new WeakMap<Terrain, GroundClasses | null>();
@@ -239,7 +267,7 @@ export function groundClasses(terrain: Terrain): GroundClasses | null {
   if (g && c) {
     const dir = g.file.slice(0, g.file.lastIndexOf('/') + 1);
     const loader = new THREE.TextureLoader();
-    const sdf = loader.load(dir + c.sdf), colours = loader.load(dir + c.colours);
+    const sdf = loader.load(dir + c.sdf), colours = cappedImageTexture(dir + c.colours, auxImageCap);
     for (const t of [sdf, colours]) { t.flipY = false; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = 8; }
     sdf.colorSpace = THREE.NoColorSpace; colours.colorSpace = THREE.SRGBColorSpace;
     out = { sdf, colours, clip: c.sdfClip, rect: new THREE.Vector4(g.x0, g.z0, 1 / g.w, 1 / g.h) };
@@ -288,7 +316,7 @@ export function groundFloors(terrain: Terrain): Floors | null {
   array.colorSpace = THREE.SRGBColorSpace;
   array.generateMipmaps = true; array.minFilter = THREE.LinearMipmapLinearFilter; array.magFilter = THREE.LinearFilter;
   array.anisotropy = 8;
-  const index = new THREE.TextureLoader().load(`${dir}${terrainZone(g.file)}.floors.webp`);
+  const index = cappedImageTexture(`${dir}${terrainZone(g.file)}.floors.webp`, auxImageCap, true);
   index.flipY = false; index.colorSpace = THREE.NoColorSpace;
   index.magFilter = index.minFilter = THREE.NearestFilter; index.generateMipmaps = false;
   const out: Floors = { index, array, tiles: new Array(n).fill(2), means: Array.from({ length: n }, () => new THREE.Vector3(0.4, 0.4, 0.4)), ready: { value: 0 } };

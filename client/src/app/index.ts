@@ -27,10 +27,12 @@ import { register as perf } from './features/perf.ts';
 import { register as pois } from './features/pois.ts';
 import { register as stairs } from './features/stairs.ts';
 import { register as tennisCourts } from './features/tennisCourts.ts';
+import { register as intramuralField } from './features/intramuralField.ts';
 import { register as courtyards } from './features/courtyards.ts';
 import { register as passages } from './features/passages.ts';
 import { register as traffic } from './features/traffic.ts';
 import { register as softBounds } from './features/softBounds.ts';
+import { register as scrimmage } from './features/scrimmage.ts';
 import { register as stadiumReturn } from './features/stadiumReturn.ts';
 import { register as quests } from './features/quests.ts';
 import { register as sky } from './features/sky.ts';
@@ -52,6 +54,7 @@ const FEATURES: Feature[] = [
   { name: 'siteLandmarks', register: siteLandmarks }, // free-standing GLB landmarks (bear, fountain, Janss Steps, sculpture garden): placement, solids, ramps, water
   { name: 'stairs', register: stairs },           // OSM stairways through one stair abstraction (railings from OSM tags); before pois, which then skips its own stair corridors
   { name: 'tennisCourts', register: tennisCourts }, // fences, nets and their collision on the levelled tennis pads (world/courts.ts; steps are outdoor stairs)
+  { name: 'intramuralField', register: intramuralField }, // the Intramural Field east of Drake: turf, fence, netting, light towers, goals, bleachers, scaffold tower
   { name: 'passages', register: passages },       // portal frames + lights of the passages the loader cut open (world/passages.json)
   { name: 'courtyards', register: courtyards },   // courtyard ground treatment, plants, passages (the loader already cut / opened them)
   { name: 'bikes', register: bikes },             // bike racks, shelters, share docks, parked bicycles (world/bike.json; before pois: its procedural racks step aside)
@@ -79,6 +82,7 @@ const FEATURES: Feature[] = [
   { name: 'minigames', register: minigames },
   // atmosphere (keep AFTER pois / tunnels / facts / quests: their services are read at registration and lazily)
   { name: 'ambient', register: ambient },             // NPC students, squirrels, birds, bus traffic, sprinklers, leaves (services 'ambient')
+  { name: 'scrimmage', register: scrimmage },         // Game Day at the Rose Bowl: two teams run a passing play on the field
   { name: 'campusLife', register: campusLife },       // client/src/life: role/schedule NPC crowd, chatter, club eggs (after 'ambient': reuses its walk graph)
   { name: 'audio', register: audio },                 // procedural sound: ambience beds, footsteps, UI / quest sounds (services 'audio')
   // tools (keep last): Menu › Settings › Graphics › "Run benchmark", ?bench=1, window.__game.benchmark()

@@ -1,6 +1,6 @@
 // HUD: where you are (zone / building), interaction prompt and toasts.
 // Everything else (settings, controls, credits) lives behind the Menu button.
-// Toasts are a ui-sdk toast region (ui/kit.ts): stacked under the top bar, swipe to dismiss, announced politely.
+// Toasts are a ui-sdk toast region (ui/kit.ts): in the bottom-right corner, swipe to dismiss, announced politely.
 
 import { createToaster, type Toaster, type ToastContent } from '@ui-sdk/web';
 import { h } from './dom.ts';
@@ -14,7 +14,7 @@ export class Hud {
   private promptEl = h('div', { class: 'prompt hidden', id: 'prompt' });
   readonly prompts = h('div', { class: 'hud-prompts' }, this.promptEl);
   private toaster: Toaster<ToastContent> = createToaster({ duration: 3200 });
-  private toasts = h('ui-toast-region', { class: 'toasts', side: 'top', align: 'center', 'max-visible': 4, expanded: true, 'aria-label': 'Notifications' },
+  private toasts = h('ui-toast-region', { class: 'toasts', side: 'bottom', align: 'end', 'max-visible': 4, expanded: true, 'aria-label': 'Notifications' },
     (() => { const t = document.createElement('template'); t.content.append(h('ui-toast', { class: 'toast' }, h('ui-toast-title', {}))); return t; })());
   private acc = 1;
   private toastQueue: Array<{ text: string; ms: number }> = [];

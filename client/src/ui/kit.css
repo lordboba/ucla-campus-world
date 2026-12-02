@@ -63,23 +63,23 @@
 }
 .kit-tip-content[data-starting-style], .kit-tip-content[data-ending-style] { opacity: 0; scale: 0.96; }
 
-/* ---------- toasts (ui-toast-region, top centre) ---------- */
-ui-toast-region.toasts { position: absolute; left: 50%; transform: translateX(-50%); width: min(420px, 86vw); height: var(--toast-stack-height, 0px); pointer-events: none !important; z-index: 3; }
+/* ---------- toasts (ui-toast-region, bottom right; the corner is set in styles.css) ---------- */
+ui-toast-region.toasts { position: fixed; width: min(300px, 70vw); height: var(--toast-stack-height, 0px); pointer-events: none !important; z-index: 3; }
 ui-toast-region.toasts [data-slot='toast-list'] { display: contents; }
 /* the region is a manual popover (top layer): it hides itself while the menu or the map covers the HUD */
 #ui:has(#menu:not(.hidden), #fullmap:not(.hidden)) ui-toast-region.toasts { display: none; }
 ui-toast.toast {
-  position: absolute; inset-inline: 0; top: 0; margin-inline: auto; width: fit-content; max-width: 100%;
-  translate: var(--toast-swipe-x, 0px) calc(var(--toast-offset, 0px) + var(--toast-index, 0) * 6px + var(--toast-swipe-y, 0px));
+  position: absolute; inset-inline: 0; bottom: 0; margin-inline-start: auto; width: fit-content; max-width: 100%;
+  translate: var(--toast-swipe-x, 0px) calc(-1 * (var(--toast-offset, 0px) + var(--toast-index, 0) * 6px) + var(--toast-swipe-y, 0px));
   display: flex; align-items: center; gap: 8px;
   background: var(--glass-strong); border: 1px solid var(--glass-line); border-radius: var(--r-lg);
   backdrop-filter: var(--glass-blur); -webkit-backdrop-filter: var(--glass-blur);
-  box-shadow: var(--ui-shadow); padding: 8px 14px; font-size: 14px; text-align: center; color: var(--txt);
+  box-shadow: var(--ui-shadow); padding: 6px 10px; font-size: 12px; line-height: 1.35; text-align: start; color: var(--txt); opacity: 0.88;
   transition: translate 0.3s, opacity 0.3s; user-select: none; pointer-events: auto;
 }
 ui-toast.toast::before { content: ''; width: 3px; align-self: stretch; background: var(--gold); flex: none; margin: -2px 0; }
 ui-toast.toast[data-type='error']::before { background: #ff6b5b; }
-ui-toast.toast[data-starting-style] { opacity: 0; translate: 0 -8px; transition: none; }
+ui-toast.toast[data-starting-style] { opacity: 0; translate: 0 8px; transition: none; }
 ui-toast.toast[data-ending-style] { opacity: 0; }
 ui-toast.toast[data-swiping] { transition: none; }
 

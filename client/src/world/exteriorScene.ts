@@ -360,7 +360,7 @@ export class ExteriorScene implements GameScene {
     if (this.terrain.flat || !this.terrain.meta?.file) return;
     if (!this.greenery && !this.greeneryLoading) {
       this.greeneryLoading = true;
-      Greenery.load(this.zone.id, this.terrain, this.collider, { density: q.treeDensity, lodScale: q.treeLodScale, minLod: q.treeMinLod }).then((g) => {
+      Greenery.load(this.zone.id, this.terrain, this.collider, { density: q.treeDensity, lodScale: q.treeLodScale, minLod: q.treeMinLod, maxTextureSize: q.landmarkTextureSize }).then((g) => {
         if (!g || this.disposed) { g?.dispose(); return; }
         this.greenery = g;
         g.lodScale = this.quality.treeLodScale; g.minLod = this.quality.treeMinLod; g.maxDistance = this.quality.drawDistance * 1.05;
@@ -373,7 +373,7 @@ export class ExteriorScene implements GameScene {
     if (this.extrasStarted) return;
     this.extrasStarted = true;
     // bed shrubs (no collision: knee-high, the player brushes through them); thinned / LOD-ed like the trees
-    Greenery.load(this.zone.id, this.terrain, undefined, { kind: 'shrubs', density: q.treeDensity, lodScale: q.treeLodScale, minLod: q.treeMinLod }).then((g) => {
+    Greenery.load(this.zone.id, this.terrain, undefined, { kind: 'shrubs', density: q.treeDensity, lodScale: q.treeLodScale, minLod: q.treeMinLod, maxTextureSize: q.landmarkTextureSize }).then((g) => {
       if (!g || this.disposed) { g?.dispose(); return; }
       this.shrubs = g;
       g.group.name = 'shrubs'; // its own row in the microprofiler (debug/profiler.ts), not a second 'greenery'
