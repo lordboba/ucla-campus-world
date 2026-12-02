@@ -70,6 +70,18 @@ export interface ZoneWorld {
   replacedBuildings: Set<string>;
 }
 
+/**
+ * THE layering rule behind ZoneWorld.groundAt: the terrain (or the stair flight cut into it), or the highest of the
+ * extra surfaces above it that answers for the probe's feet height. Shared with the headless world sweep
+ * (scripts/world-sweep.ts).
+ */
+export function layeredGround(world: Pick<ZoneWorld, 'terrainAt' | 'cutAt' | 'surfaces'>, x: number, z: number, probe: GroundProbe): number {
+  const fromY = probeFromY(probe, world.terrainAt, x, z);
+  let y = world.cutAt?.(x, z) ?? world.terrainAt(x, z);
+  for (const s of world.surfaces) { const sy = s(x, z, fromY); if (sy !== undefined && sy > y) y = sy; }
+  return y;
+}
+
 export interface AppContext {
   readonly game: Game;
   readonly campus: Campus;

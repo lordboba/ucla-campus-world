@@ -6,7 +6,7 @@ import type { Game } from '../core/game.ts';
 import type { Campus } from '../data/campus.ts';
 import type { Gameplay } from '../game/index.ts';
 import type { InteriorSystem } from '../interior/index.ts';
-import { probeFromY, type AppContext, type ZoneWorld } from './context.ts';
+import { layeredGround, type AppContext, type ZoneWorld } from './context.ts';
 import { register as registerFacts } from './features/facts.ts';
 import { register as ambient } from './features/ambient.ts';
 import { register as campusLife } from '../life/feature.ts';
@@ -101,12 +101,7 @@ export function createContext(game: Game, campus: Campus, interiors: InteriorSys
         const world: ZoneWorld = {
           zone: data, heightfield: null,
           terrainAt: () => 0,
-          groundAt(x, z, probe) {
-            const fromY = probeFromY(probe, world.terrainAt, x, z);
-            let y = world.cutAt?.(x, z) ?? world.terrainAt(x, z);
-            for (const s of world.surfaces) { const sy = s(x, z, fromY); if (sy !== undefined && sy > y) y = sy; }
-            return y;
-          },
+          groundAt: (x, z, probe) => layeredGround(world, x, z, probe),
           buildingBaseY: () => 0,
           surfaces: [], solids: [], grapplePoints: [], replacedBuildings: new Set(),
         };
