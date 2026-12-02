@@ -57,6 +57,7 @@ $V/bin/drive <run-id> enter-building     # QUERY="Royce Hall" overrides the buil
 | `enter-building` | [enter-building](features/enter-building.md) | 90 s |
 | `bus-travel` | [bus-travel](features/bus-travel.md) | 2 min |
 | `quest-board` | [quest-board](features/quest-board.md) | 60 s |
+| `bruin-bear` | the Bruin Bear landmark: model loaded, on its plinth, fur normal map (no feature file) | 60 s |
 
 To write a new journey, copy one in `journeys/` and use `lib/harness.cjs`.
 
