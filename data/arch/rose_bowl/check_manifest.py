@@ -29,6 +29,10 @@ manifest alone (plus, optionally, the un-Draco'd GLB for the pavilion footprint)
  12. approach a walker heading due north from the south plaza's centre (`approach.from`) and from the shuttle stop
                reaches the cross-aisle through the main portal, its vestibule and tunnel 0, never turning more than
                30 degrees off north (it slides along what it meets)
+ 13. places   the student section and the Field Club (`places`) are walked to from midfield and from the cross-aisle
+               at the main tunnel with the club's glass rail (walls 'rail') in the way of the seat slots, their spots
+               lie on a row at the listed height, the rail blocks a walker crossing it; the mascots' sideline spot is
+               level field with nothing standing within 2 m
 Exit code 1 when a check fails.
 """
 import json
@@ -835,6 +839,59 @@ if AP:
     lint = [w for w in M['walls'] if w['kind'] == 'court' and w['base'] >= AP['height'] - 0.01 and
             float(seg_d((w['a'][0] + w['b'][0]) / 2, (w['a'][1] + w['b'][1]) / 2, pa_, pb_)) < 1.5]
     ok(len(lint) >= 1 and math.hypot(pb_[0] - pa_[0], pb_[1] - pa_[1]) > 12, 'the portal is %.1f m wide and %.1f m clear under %d lintel runs' % (math.hypot(pb_[0] - pa_[0], pb_[1] - pa_[1]), AP['height'], len(lint)))
+
+# ---- 13. named places: the UCLA student section, the Field Club, the mascots' sideline spot -------------------
+PL = M.get('places')
+if PL is not None:
+    print('13. places')
+    byid = {p_['id']: p_ for p_ in PL}
+    ok(all(k in byid for k in ('student-section', 'field-club', 'mascot-spot')), 'student section, Field Club and mascot spot listed (%s)' % ', '.join(byid))
+    # the club's rail: walls of kind 'rail' that stop a walker on the row behind it; the flood below honours them
+    RAIL = [w for w in M['walls'] if w['kind'] == 'rail']
+    if 'field-club' in byid:
+        ok(len(RAIL) >= 4, "the Field Club's glass rail is %d collision runs" % len(RAIL))
+    BLK_P = BLK_ANY.copy()
+    for w in RAIL:
+        bl_ = blockers(w['base'] + 0.3, kinds=['rail'], walls=True)
+        BLK_P |= bl_ & (H > w['base'] - 0.5) & (H < w['top'])
+    saved = BLK_ANY
+    BLK_ANY = BLK_P
+
+    def to_cross_aisle(t):
+        a_, b_ = np.array(t['a']), np.array(t['b'])
+        return a_ + (a_ - b_) / np.hypot(*(a_ - b_)) * 1.2
+    dist_mid, _ = climb_flood(world(0.0, 0.0))
+    dist_gate, _ = climb_flood(to_cross_aisle(min(T, key=lambda t: t['gate'])))   # tunnel 1: the main portal's
+    for key in ('student-section', 'field-club'):
+        p_ = byid.get(key)
+        if not p_:
+            continue
+        x_, z_ = p_['pos']
+        i_, j_ = ij(x_, z_)
+        ok(abs(h_at(x_, z_) - p_['y']) < 0.2, '%s: its spot (%.1f, %.1f) is on a row at %.2f (manifest says %.2f)' % (p_['name'], x_, z_, h_at(x_, z_), p_['y']))
+        ok(dist_mid[j_, i_] >= 0, '%s: walked to from midfield (%.0f m)' % (p_['name'], max(0, dist_mid[j_, i_]) * CELL))
+        ok(dist_gate[j_, i_] >= 0, '%s: walked to from the cross-aisle at the main tunnel, i.e. from Gate A and the concourse (%.0f m)' % (p_['name'], max(0, dist_gate[j_, i_]) * CELL))
+        ring = p_['ring']
+        px_, pz_ = np.meshgrid(GX, GZ)
+        inside = in_poly(px_, pz_, ring) & np.isfinite(H)
+        ok(inside.sum() > 0 and (dist_mid[inside] >= 0).mean() > 0.5, '%s: %.0f %% of its %.0f m2 walked to from midfield' % (p_['name'], 100 * (dist_mid[inside] >= 0).mean(), inside.sum() * CELL * CELL))
+    if RAIL and 'field-club' in byid:
+        # straight up-bowl through the rail in a seat slot is blocked; down an aisle is open (the flood above)
+        w = RAIL[len(RAIL) // 2]
+        m_ = (np.array(w['a']) + np.array(w['b'])) / 2
+        u_, v_ = local(*m_)
+        out_ = np.array(world(u_ * 1.08, v_ * 1.08)) - m_
+        out_ /= np.hypot(*out_)
+        i0_, j0_ = ij(*(m_ - out_ * 0.3))
+        i1_, j1_ = ij(*(m_ + out_ * 0.3))
+        ok(BLK_ANY[j0_, i0_] and BLK_ANY[j1_, i1_], 'the rail stands in the way of a walker crossing it in a seat slot (at %.1f, %.1f)' % tuple(m_))
+    BLK_ANY = saved
+    ms = byid.get('mascot-spot')
+    if ms:
+        x_, z_ = ms['pos']
+        i_, j_ = ij(x_, z_)
+        clear = not BLK_ANY[max(0, j_ - 8):j_ + 9, max(0, i_ - 8):i_ + 9].any() and abs(h_at(x_, z_) - FIELD) < 0.02
+        ok(clear and dist_mid[j_, i_] >= 0, "the mascots' spot (%.1f, %.1f) is level field, clear 2 m round and walked to from midfield" % (x_, z_))
 
 print('\n%s' % ('ALL CHECKS PASSED' if not FAIL else '%d CHECK(S) FAILED:\n  ' % len(FAIL) + '\n  '.join(FAIL)))
 sys.exit(1 if FAIL else 0)

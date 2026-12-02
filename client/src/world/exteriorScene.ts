@@ -25,7 +25,7 @@ import type { StructuralDecision } from './structuralAccess.ts';
 import { buildGround, setGroundLight, type GroundUpdate } from './ground.ts';
 import { grassMode } from './groundDetail.ts';
 import { LabelManager, type LabelItem } from './labels.ts';
-import { OUTLINES_DRAWN_BY, disposeModel, edgeDistance, loadLandmarkModel, lodWantsNear, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
+import { OUTLINES_DRAWN_BY, disposeModel, edgeDistance, loadLandmarkModel, lodWantsNear, modelFillsHole, modelTextureBytes, planStreaming, streamRadii, streamWants, type Landmark, type StreamItem } from './landmarks.ts';
 import { buildBusStops, buildDoors, buildTrees, collectDoors, collectTreePositions, type DoorInfo } from './props.ts';
 import { TONE_MAPPING } from './grading.ts';
 import { buildSky, type Sky, type SkyEnvironment, type SkyLook } from './sky.ts';
@@ -663,7 +663,7 @@ export class ExteriorScene implements GameScene {
       const top = (this.landmarkBase.get(lm) ?? 0) + 0.02;
       const outer = ringSignedArea(b.footprint) > 0 ? b.footprint : [...b.footprint].reverse();
       addFoundation(gb, outer, top, this.terrain, c.r, c.g, c.b);
-      for (const h of b.holes ?? []) if (h.length >= 3) addFoundation(gb, ringSignedArea(h) > 0 ? [...h].reverse() : h, top, this.terrain, c.r, c.g, c.b);
+      for (const h of b.holes ?? []) if (h.length >= 3 && !modelFillsHole(lm, h)) addFoundation(gb, ringSignedArea(h) > 0 ? [...h].reverse() : h, top, this.terrain, c.r, c.g, c.b);
     }
     const mesh = new THREE.Mesh(gb.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95, metalness: 0 }));
     mesh.name = 'landmark-foundations'; mesh.castShadow = true; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;

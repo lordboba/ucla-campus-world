@@ -11,14 +11,15 @@ import { canClimb } from '../src/player/climbRule.ts';
 import { LEGACY_WALL_TOPS, legacyWallBoxes, withRoseBowlCollision } from '../src/rosebowl/collision.ts';
 import { APRON_SKIRT, MODEL_REPLACED_OUTLINES, SINK_UNDER, apronOf, seatStadiumModel, type SeatedStadiumModel } from '../src/rosebowl/glb.ts';
 import { StadiumModel, prepareStadiumZone } from '../src/rosebowl/model.ts';
+import { areaPlaces, directoryPlaces, placeAt } from '../src/rosebowl/places.ts';
 import { roseBowlCheerSpot, stadiumCheer, StadiumCheerBoard } from '../src/rosebowl/eightClap.ts';
 import { EIGHT_CLAP_BEATS } from '../src/social/eightClap.ts';
 import { flattenStadiumPad } from '../src/rosebowl/pad.ts';
 import { flatTerrain, terrainFromFile, type TerrainData } from '../src/terrain/load.ts';
 import { CollisionGrid } from '../src/world/collision.ts';
 import {
-  DECK_REACH, deckHeight, frameAxes, landmarkFromManifest, pointInRing, rampHeight, ringOutside, segmentDistance,
-  type Landmark, type LandmarkManifest, type XZ,
+  DECK_REACH, deckHeight, frameAxes, landmarkFromManifest, modelFillsHole, pointInRing, rampHeight, ringOutside, segmentDistance,
+  type Landmark, type LandmarkManifest, type LandmarkPlace, type XZ,
 } from '../src/world/landmarks.ts';
 import { Terrain } from '../src/world/terrain.ts';
 import { terrainFromUsgs } from '../src/world/zoneTerrain.ts';
@@ -187,7 +188,7 @@ describe('the model on the terrain (seatStadiumModel)', () => {
       const p = m.point(0.3, StadiumModel.centrePhi(seg));
       if (inTunnel(p)) continue;
       const d = m.describe(p[0], p[1], top(p))!;
-      expect(d, `segment ${seg}`).toMatch(/^Section \d+ · Row \d+$/);
+      expect(d, `segment ${seg}`).toMatch(/^Section \d+ · Row \d+( · (UCLA Student Section|Field Club))?$/);
       sections.add(d.split(' · ')[0]);
     }
     expect(sections.size).toBe(24);
@@ -480,6 +481,83 @@ describe('collision walk (CollisionGrid + climb rule, no browser)', () => {
     // and back out onto the pitch
     const out = trace(fixed, at(len - 0.6), c);
     expect(dist(out.end, c)).toBeLessThan(0.5);
+  });
+});
+
+describe('the student section, the Field Club and the mascots\' spot (manifest `places`, rosebowl/places.ts)', () => {
+  const place = (id: string): LandmarkPlace => manifest.places!.find((p) => p.id === id)!;
+  const rel = (p: LandmarkPlace): number => p.y - seated.fieldRel;            // height above the field (describe())
+  /** The tunnel nearest a point (by the cross-aisle end of its centre line). */
+  const nearestTunnel = (q: P2): number => TUNNELS.reduce((best, t, i) => (dist(t.a, q) < dist(TUNNELS[best].a, q) ? i : best), 0);
+  it('are listed: two areas with outlines and a sideline spot; both areas are in the map directory', () => {
+    expect(manifest.places!.map((p) => p.id).sort()).toEqual(['field-club', 'mascot-spot', 'student-section']);
+    expect(areaPlaces(lm).map((p) => p.id).sort()).toEqual(['field-club', 'student-section']);
+    expect(directoryPlaces(lm).map((p) => p.kind).sort()).toEqual(['club', 'section']);
+    for (const p of areaPlaces(lm)) expect(pointInRing(p.ring, ...p.pos), p.id).toBe(true);
+    // the student section is on the EAST stand (local u > 0), the club behind the SOUTH end zone (local v < 0)
+    const [su] = toLocal(...place('student-section').pos), [cu, cv] = toLocal(...place('field-club').pos);
+    expect(su).toBeGreaterThan(40); expect(cv).toBeLessThan(-60); expect(Math.abs(cu)).toBeLessThan(30);
+  });
+  it('their spots are on a row at the listed height, and the HUD names the place there', () => {
+    for (const p of areaPlaces(lm)) {
+      expect(ground(p.pos[0], p.pos[1], g + p.y + 0.2), p.id).toBeCloseTo(g + p.y, 1);
+      expect(seated.model.describe(p.pos[0], p.pos[1], rel(p)), p.id).toMatch(new RegExp(`^Section \\d+ · Row \\d+ · ${p.name}$`));
+      expect(placeAt(areaPlaces(lm), ...p.pos)?.id).toBe(p.id);
+    }
+    // the HUD's row is the row the spot is on: the exporter's spot is on row rows[1] / 2 + 1 (rows counted from 1)
+    for (const p of areaPlaces(lm)) {
+      const row = Number(/Row (\d+)/.exec(seated.model.describe(p.pos[0], p.pos[1], rel(p))!)![1]);
+      expect(row, p.id).toBe(Math.floor(p.rows![1] / 2) + 1);
+    }
+  });
+  it('the student section: down from the cross-aisle of one of its tunnels, and up from the field by its access steps', () => {
+    const p = place('student-section'), ti = nearestTunnel(p.pos);
+    const down = trace(fixed, start(ti), p.pos);
+    expect(dist(down.end, p.pos), 'from the cross-aisle').toBeLessThan(0.6);
+    const acc = (manifest as unknown as { access: Array<{ kind: string; a: P2; b: P2 }> }).access.filter((a) => a.kind === 'steps' && pointInRing(p.ring, ...a.b));
+    expect(acc.length).toBeGreaterThan(0);
+    const a = acc[0], d: P2 = [(a.b[0] - a.a[0]) / dist(a.a, a.b), (a.b[1] - a.a[1]) / dist(a.a, a.b)], field: P2 = [a.a[0] - d[0] * 3, a.a[1] - d[1] * 3];
+    const landing: P2 = [a.b[0] + d[0] * 0.6, a.b[1] + d[1] * 0.6], top = trace(fixed, field, landing);
+    expect(dist(top.end, landing), 'up the flight').toBeLessThan(0.6);
+    const up = trace(fixed, top.end, p.pos, 4000, top.maxY);
+    expect(dist(up.end, p.pos), 'up the rows').toBeLessThan(0.6);
+  });
+  it('the Field Club: down the aisle from the main tunnel (Gate A), then along its row; the glass rail stops a walk up a seat slot', () => {
+    const p = place('field-club'), c: P2 = [prepared.frame.cx, prepared.frame.cz];
+    // down tunnel 0's aisle to the club's row (on the aisle's centre line, as far from the centre as the spot), then along it
+    const ti = TUNNELS.findIndex((t) => t.gate === 1), r = dist(p.pos, c);
+    let k = -1.4;
+    while (dist(along(ti, k), c) > r && k > -40) k -= 0.1;
+    const aisle = trace(fixed, start(ti), along(ti, k));
+    expect(dist(aisle.end, along(ti, k)), 'down the aisle').toBeLessThan(0.6);
+    const row = trace(fixed, aisle.end, p.pos, 4000, aisle.minY);
+    expect(dist(row.end, p.pos), 'along the row').toBeLessThan(0.6);
+    // the rail: walls of kind 'rail' behind the club's last row
+    const rails = WALLS.filter((w) => w.kind === 'rail');
+    expect(rails.length).toBeGreaterThanOrEqual(4);
+    const w = rails.reduce((b, x) => (segmentDistance(x.a, x.b, ...p.pos) < segmentDistance(b.a, b.b, ...p.pos) ? x : b));
+    const m: P2 = [(w.a[0] + w.b[0]) / 2, (w.a[1] + w.b[1]) / 2], out: P2 = [(m[0] - c[0]) / dist(m, c), (m[1] - c[1]) / dist(m, c)];
+    const below: P2 = [m[0] - out[0] * 1.5, m[1] - out[1] * 1.5], beyond: P2 = [m[0] + out[0] * 3, m[1] + out[1] * 3];
+    const stop = trace(fixed, below, beyond, 200, ground(...below, g + p.y + 0.5));
+    expect(segmentDistance(w.a, w.b, ...stop.end), 'stopped at the rail').toBeLessThan(0.8);
+    expect(dist(stop.end, c)).toBeLessThan(dist(m, c));
+  });
+  it("the mascots' spot is level field on the east apron, clear of every wall and post", () => {
+    const p = place('mascot-spot');
+    expect(ground(p.pos[0], p.pos[1])).toBeCloseTo(seated.fieldY, 1);
+    const [u] = toLocal(...p.pos);
+    expect(u).toBeGreaterThan(25);
+    for (const [dx, dz] of [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]]) {
+      const q = { x: p.pos[0] + dx, z: p.pos[1] + dz };
+      fixed.resolveCircle(q, PLAYER_RADIUS, seated.fieldY);
+      expect(Math.hypot(q.x - p.pos[0] - dx, q.z - p.pos[1] - dz)).toBeLessThan(0.01);
+    }
+  });
+  it('no foundation wall down the field-wall ring: the model draws its own bowl inside it (world/landmarks.ts modelFillsHole)', () => {
+    const st = prepared.stadium;
+    expect(st.holes?.length ?? 0).toBeGreaterThan(0);
+    for (const h of st.holes ?? []) expect(modelFillsHole(lm, h)).toBe(true);
+    expect(modelFillsHole(lm, st.footprint)).toBe(false);   // the outer ring stands at grade: its foundation stays
   });
 });
 
