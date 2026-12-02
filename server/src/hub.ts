@@ -7,7 +7,7 @@ import { QuestServer, fixtureActivityConfigs, type ActivityConfigs, type LobbyOp
 import { SocialService, isC2SSocialType } from './social/index.ts';
 import { MiniBoards, MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX, isC2SMiniType, type MiniBoardsOptions } from './minigames/index.ts';
 import { RELOCATION, applyVerdict, judgeSpaceChange, type RelocationMemory, type WorldAnchors } from './relocation.ts';
-import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S } from './validation.ts';
+import { LIMITS, RateLimiter, assignColor, isTeleport, parseC2S, utf8Length } from './validation.ts';
 
 export interface Transport {
   send(data: string): void;
@@ -209,7 +209,7 @@ export class Hub {
       let peek: unknown = null;
       try { peek = JSON.parse(raw); } catch { /* falls through to parseC2S, which reports it */ }
       if (peek !== null && typeof peek === 'object' && isC2SMiniType((peek as { t?: unknown }).t)) {
-        if (Buffer.byteLength(raw, 'utf8') > MINI_MAX_FRAME_BYTES) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+        if (utf8Length(raw) > MINI_MAX_FRAME_BYTES) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
         return this.mini.onRaw(conn.player.id, conn.player.name, peek, conn.lastRelocAt, (m) => this.sendTo(conn, m));
       }
@@ -218,13 +218,13 @@ export class Hub {
       let peek: unknown = null;
       try { peek = JSON.parse(raw); } catch { /* parseC2S reports it */ }
       if (peek !== null && typeof peek === 'object' && isC2SQuestType((peek as { t?: unknown }).t)) {
-        if (Buffer.byteLength(raw, 'utf8') > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+        if (utf8Length(raw) > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
         return this.quests.onRaw(conn.player.id, peek);
       }
       // social frames (social:emote / ping / appearance / sit): same routing, handled by the SocialService
       if (peek !== null && typeof peek === 'object' && isC2SSocialType((peek as { t?: unknown }).t)) {
-        if (Buffer.byteLength(raw, 'utf8') > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
+        if (utf8Length(raw) > LIMITS.maxMessageBytes) return this.sendTo(conn, { t: 'error', message: 'message too large' });
         if (!conn.player) return this.sendTo(conn, { t: 'error', message: 'join first' });
         return this.social.onRaw(conn.player.id, peek);
       }
@@ -285,7 +285,7 @@ export class Hub {
           if (this.world) {
             const v = judgeSpaceChange(player, msg, conn.reloc, this.world, now, !!msg.tp, () => conn.teleports.allow(now));
             if (!v.ok) { // ignored; a legitimate client's next reports are judged again
-              if (process.env.RELOCATION_DEBUG) console.log(`[relocation] ${player.name}: ${v.reason} (${player.zone}/${player.interior ?? 'outdoors'} ${player.p[0]},${player.p[2]} -> ${msg.zone}/${msg.interior ?? 'outdoors'} ${msg.p[0]},${msg.p[2]})`);
+              if (globalThis.process?.env?.RELOCATION_DEBUG) console.log(`[relocation] ${player.name}: ${v.reason} (${player.zone}/${player.interior ?? 'outdoors'} ${player.p[0]},${player.p[2]} -> ${msg.zone}/${msg.interior ?? 'outdoors'} ${msg.p[0]},${msg.p[2]})`);
               return;
             }
             applyVerdict(conn.reloc, msg, v);

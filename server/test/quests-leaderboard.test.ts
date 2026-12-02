@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { QUEST_LIMITS } from '../../shared/quests.ts';
 import { SoloBoards, activityConfigsFromQuestData, loadQuestData } from '../src/quests/index.ts';
 import { setup } from '../src/quests/testkit.ts';
+import { worldDir as worldFilesIn } from '../src/worldFilesNode.ts';
 
 test('quest:done records a run and answers with the board; quest:board reads it', () => {
   const { qs, add, take, ctx } = setup();
@@ -83,7 +84,7 @@ test('leaderboard bounds: top N per quest, fastest first, one entry per name, na
 test('real world data (when published): Bear Tag and Hide and Seek configs come out of the shared generators', (t) => {
   const worldDir = join(dirname(fileURLToPath(import.meta.url)), '../../client/public/world');
   if (!existsSync(join(worldDir, 'ucla.json')) || !existsSync(join(worldDir, 'classrooms.json'))) return t.skip('world files not present');
-  const data = loadQuestData(worldDir);
+  const data = loadQuestData(worldFilesIn(worldDir));
   assert.ok(data);
   const cfg = activityConfigsFromQuestData(() => data);
   const tag = cfg.bearTag(1);
@@ -103,6 +104,6 @@ test('real world data (when published): Bear Tag and Hide and Seek configs come 
     t.diagnostic(`hide-seek: ${hs.buildingName} (${hs.classroomIds.length} rooms); bear at ${typeof tag === 'string' ? 'n/a' : tag.bearPos.join(',')}`);
   }
   assert.equal(typeof cfg.hideSeek(1, 'way/does-not-exist'), 'string');
-  assert.equal(loadQuestData(join(worldDir, 'nope')), null);
+  assert.equal(loadQuestData(worldFilesIn(join(worldDir, 'nope'))), null);
   assert.equal(typeof activityConfigsFromQuestData(() => null).bearTag(1), 'string');
 });

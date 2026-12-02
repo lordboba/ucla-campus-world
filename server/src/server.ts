@@ -1,17 +1,18 @@
 // HTTP + WebSocket transport around the Hub.
-import { readFileSync } from 'node:fs';
 import { createServer, type IncomingMessage, type Server } from 'node:http';
 import path from 'node:path';
 import type { AddressInfo } from 'node:net';
 import { WebSocketServer, type WebSocket } from 'ws';
-import { WS_PATH, type TunnelFile } from '../../shared/types.ts';
+import { WS_PATH } from '../../shared/types.ts';
 import { ClassroomStore } from './classrooms.ts';
 import type { TargetRoom } from './game.ts';
 import { Hub } from './hub.ts';
 import type { WorldAnchors } from './relocation.ts';
+import { worldQuestConfigs, worldTunnels } from './worldData.ts';
 import { loadWorldAnchors } from './worldAnchors.ts';
+import { worldDir } from './worldFilesNode.ts';
 import { MINI_MAX_FRAME_BYTES, MINI_SUBMIT_PREFIX } from './minigames/index.ts';
-import { activityConfigsFromQuestData, loadQuestData, type ActivityConfigs } from './quests/index.ts';
+import type { ActivityConfigs } from './quests/index.ts';
 import { serveStatic, urlPathOf } from './static.ts';
 import { LIMITS } from './validation.ts';
 import { WeatherService, attachWeather, type FetchLike, type WeatherZoneConfig } from './weather/index.ts';
@@ -118,6 +119,8 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
   store?.reload();
   store?.watch();
 
+  // the published world files: next to the classrooms file, then in clientDist/world
+  const worldSources = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])].map(worldDir);
   const hub = new Hub({
     now: opts.now ?? Date.now,
     random: opts.random ?? Math.random,
@@ -128,10 +131,10 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
     minClaimMs: opts.minClaimMs ?? 3_000,
     spaceChangeMinMs: opts.spaceChangeMinMs ?? 1_000,
     idleSnapMs: opts.idleSnapMs,
-    quests: { configs: opts.questConfigs ?? worldQuestConfigs(opts, log) },
-    minigames: { tunnels: worldTunnels(opts, log) },
+    quests: { configs: opts.questConfigs ?? worldQuestConfigs(worldSources, log) },
+    minigames: { tunnels: worldTunnels(worldSources, log) },
     // bus stops + building entrances for the relocation rules (same directories as the quest data)
-    world: opts.world ?? loadWorldAnchors([...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])], log),
+    world: opts.world ?? loadWorldAnchors(worldSources, log),
   });
   // weather: one shared poll per zone (10 min), broadcast on join + on change; never fatal
   const weather = new WeatherService({
@@ -281,40 +284,4 @@ export async function startServer(opts: ServerOptions = {}): Promise<GameServer>
         });
       }),
   };
-}
-
-/**
- * Bear Tag / Hide and Seek configs from the published world files (ucla.json + classrooms.json + pois.json):
- * looked for next to the classrooms file and in clientDist/world. Loaded lazily and retried while missing, so a
- * server started before the first client build still gets real configs once the files exist.
- */
-/** world/tunnels.json for the Tunnel Maze Dash leaderboards (same directories as the quest data; lazy, retried while missing). */
-function worldTunnels(opts: ServerOptions, log: (m: string) => void): () => TunnelFile | null {
-  const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
-  let file: TunnelFile | null = null;
-  let lastTry = -Infinity;
-  return () => {
-    if (file || Date.now() - lastTry < 30_000) return file;
-    lastTry = Date.now();
-    for (const dir of dirs) {
-      try {
-        const f = JSON.parse(readFileSync(path.join(dir, 'tunnels.json'), 'utf8')) as TunnelFile;
-        if (f && Array.isArray(f.nodes) && Array.isArray(f.segments)) { file = f; log(`minigames: tunnels from ${dir}`); break; }
-      } catch { /* not there */ }
-    }
-    return file;
-  };
-}
-
-function worldQuestConfigs(opts: ServerOptions, log: (m: string) => void): ActivityConfigs {
-  const dirs = [...(opts.classroomPaths ?? []).map((p) => path.dirname(p)), ...(opts.clientDist ? [path.join(opts.clientDist, 'world')] : [])];
-  let data: ReturnType<typeof loadQuestData> = null;
-  let lastTry = -Infinity;
-  return activityConfigsFromQuestData(() => {
-    if (data || Date.now() - lastTry < 30_000) return data;
-    lastTry = Date.now();
-    for (const dir of dirs) { data = loadQuestData(dir); if (data) { log(`quests: world data from ${dir}`); break; } }
-    if (!data) log('quests: no world data found - Bear Tag / Hide and Seek lobbies are unavailable');
-    return data;
-  });
 }
