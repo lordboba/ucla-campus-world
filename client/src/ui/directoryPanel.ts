@@ -135,7 +135,7 @@ export class DirectoryPanel {
     const shown = this.results.slice(0, this.limit);
     const rows: HTMLElement[] = shown.map((e) => h('button', {
       type: 'button', class: `gp-dir-item ${e.kind}${`${e.kind}:${e.id}` === this.selected ? ' sel' : ''}`, 'data-id': e.id, 'data-kind': e.kind,
-    }, h('span', { class: 'gp-dir-badge' }, e.badge ?? (e.kind === 'classroom' ? 'Room' : e.kind === 'place' ? 'Place' : 'Bldg')), h('span', { class: 'gp-dir-title' }, e.title), e.sub ? h('small', {}, e.sub) : null));
+    }, h('span', { class: 'gp-dir-badge' }, e.badge ?? (e.kind === 'classroom' ? 'Room' : e.kind === 'place' ? 'Place' : 'Bldg')), h('span', { class: 'gp-dir-title' }, e.title)));
     if (this.results.length > shown.length) {
       rows.push(h('button', { type: 'button', class: 'gp-dir-more', 'data-id': 'more', 'data-more': '1' }, `+${this.results.length - shown.length}`));
     }

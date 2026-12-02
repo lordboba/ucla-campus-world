@@ -27,7 +27,6 @@
 .gp-rush-target { font-size: 17px; font-weight: 800; }
 .gp-rush-clock { font-size: 17px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
 .gp-rush-score { font-size: 12px; opacity: 0.9; white-space: nowrap; }
-.gp-rush-sub { display: block; font-size: 12px; opacity: 0.88; margin-top: 1px; }
 .gp-rush.urgent .gp-rush-clock { color: #ff7b6b; animation: gp-pulse 0.8s ease-in-out infinite; }
 .gp-rush.done { border-color: #8fe38f; }
 @keyframes gp-pulse { 50% { opacity: 0.45; } }
@@ -39,7 +38,6 @@
 .gp-score-card h2 { margin: 0 0 4px; font-size: 18px; display: flex; justify-content: space-between; align-items: center; min-height: 36px; }
 .gp-score-card h2 > span { display: inline-flex; align-items: center; gap: 8px; }
 .gp-score-card h2 .ic { color: var(--gold); }
-.gp-score-head { font-size: 13px; color: var(--ui-muted-foreground); margin-bottom: 10px; }
 .gp-score-body { overflow-y: auto; display: flex; flex-direction: column; gap: 2px; }
 .gp-score-row { display: grid; grid-template-columns: 26px 14px minmax(0, 1.2fr) minmax(0, 1fr) 54px; align-items: center; gap: 8px; padding: 7px 10px; border-radius: var(--r-lg); font-size: 14px; background: rgba(255,255,255,0.05); }
 .gp-score-row.me { background: var(--hover); }
@@ -48,7 +46,6 @@
 .gp-score-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-score-where { opacity: 0.75; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-score-pts { text-align: right; font-weight: 800; color: var(--txt); font-variant-numeric: tabular-nums; }
-.gp-score-foot { font-size: 11px; color: var(--ui-muted-foreground); margin-top: 8px; text-align: right; }
 
 /* ---------- directory (inside the full map's side column) ---------- */
 .fullmap-side.has-directory > .map-search-wrap, .fullmap-side.has-directory > #map-list, .fullmap-side.has-directory > .fullmap-count { display: none; }
@@ -59,14 +56,13 @@
 .gp-dir-chip { background: rgba(255,255,255,0.06); border: 1px solid var(--glass-line); color: var(--txt); border-radius: var(--r-lg); padding: 3px 9px; font-size: 11px; white-space: nowrap; text-transform: capitalize; }
 .gp-dir-chip.sel { background: var(--gold); color: var(--ink); border-color: rgba(255,255,255,0.5); font-weight: 700; }
 .gp-dir-list { flex: 1; min-height: 60px; overflow-y: auto; margin-top: 8px; display: flex; flex-direction: column; gap: 2px; }
-.gp-dir-item { display: grid; grid-template-columns: 66px minmax(0, 1fr); column-gap: 8px; text-align: left; background: none; border: none; color: var(--txt); padding: 6px 8px; border-radius: var(--r-lg); font-size: 13px; align-items: baseline; flex: none; }
+.gp-dir-item { display: grid; grid-template-columns: 66px minmax(0, 1fr); column-gap: 8px; text-align: left; background: none; border: none; color: var(--txt); padding: 7px 8px; border-radius: var(--r-lg); font-size: 13px; align-items: center; flex: none; }
 .gp-dir-item:hover, .gp-dir-item.sel { background: var(--hover); }
-.gp-dir-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: center; border-radius: var(--r); padding: 1px 3px; background: rgba(255,255,255,0.14); grid-row: span 2; align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gp-dir-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.4px; text-transform: uppercase; text-align: center; border-radius: var(--r); padding: 1px 3px; background: rgba(255,255,255,0.14); align-self: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-dir-item.classroom .gp-dir-badge { background: rgba(255,255,255,0.85); color: var(--ink); }
 .gp-dir-item.place { grid-template-columns: 66px minmax(0, 1fr); }
 .gp-dir-item.place .gp-dir-badge { background: rgba(255,255,255,0.13); }
 .gp-dir-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gp-dir-item small { grid-column: 2; opacity: 0.65; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gp-dir-more { flex: none; background: rgba(255,255,255,0.06); border: 1px dashed rgba(255,255,255,0.25); color: var(--txt); border-radius: var(--r-lg); padding: 7px; font-size: 12px; font-weight: 700; margin-top: 4px; }
 .gp-dir-empty { font-size: 13px; color: var(--ui-muted-foreground); padding: 16px 6px; text-align: center; }
 .gp-dir-count { font-size: 11px; color: var(--ui-muted-foreground); margin-top: 6px; }

@@ -11,7 +11,6 @@
 import { isTyping } from '../player/input.ts';
 import { ArrowUpRight, XCircle, Flag, PuzzlePiece, CommandLine, MapIcon, Bars3, Play, ArrowPath, Cog6Tooth, Trophy, XMark, icon, iconButton, withTip } from '../ui/kit.ts';
 import { h } from '../ui/dom.ts';
-import { keyHint } from '../ui/touchControls.ts';
 import { KEEP_MENU_OPEN_ATTR, activityButtonHost } from '../ui/hudButtons.ts';
 import type { GameplayHost } from '../game/host.ts';
 import { SENSITIVITY_RANGE, type SettingsStore } from './settings.ts';

@@ -51,7 +51,7 @@ export class StartScreen {
 
     this.el = h('div', { class: 'start' },
       h('div', { class: 'start-card' },
-        h('h1', {}, 'UCLA ', h('span', {}, 'Campus World')),
+        h('h1', {}, 'UCLA Campus World'),
         this.nameInput,
         h('div', { class: 'start-colors' }, swatches, custom),
         this.playWrap, this.status,

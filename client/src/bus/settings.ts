@@ -35,9 +35,7 @@ export function mountInstantSetting(anchor: HTMLElement | null, get: () => boole
   out.textContent = box.checked ? 'On' : 'Off';
   box.addEventListener('change', () => { out.textContent = box.checked ? 'On' : 'Off'; });
   ctl.append(box, out);
-  const hint = document.createElement('small');
-  hint.textContent = 'Skip the bus animation: pick a stop and you are there.';
-  row.append(label, ctl, hint);
+  row.append(label, ctl);
   anchor.parentElement.insertBefore(row, anchor);
   return box;
 }

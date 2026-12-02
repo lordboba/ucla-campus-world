@@ -7,7 +7,7 @@ import type { Building, Zone } from '../../../shared/types.ts';
 import { yawToBearingDeg } from '../core/math.ts';
 import { isTyping } from '../player/input.ts';
 import { h } from './dom.ts';
-import { isTouchDevice, keyHint } from './touchControls.ts';
+import { isTouchDevice } from './touchControls.ts';
 import type { UiHost } from './host.ts';
 import { ViewfinderCircle, XCircle, MapIcon, ArrowsPointingOut, CursorArrowRays, MagnifyingGlass, XMark, Bolt, icon, iconButton } from './kit.ts';
 import { drawArrow, drawStar, drawZone } from './mapDraw.ts';
@@ -81,7 +81,7 @@ export class FullMap {
     );
     this.el = h('div', { class: 'fullmap hidden', id: 'fullmap' },
       h('div', { class: 'fullmap-canvas' }, this.canvas,
-        h('div', { class: 'fullmap-tip' }, h('span', {}, icon(CursorArrowRays, 13), 'Waypoint'), h('span', {}, icon(Bolt, 13), 'Double-click · teleport')),
+        h('div', { class: 'fullmap-tip' }, h('span', {}, icon(CursorArrowRays, 13), 'Waypoint'), h('span', {}, icon(Bolt, 13), isTouchDevice() ? 'Double-tap · teleport' : 'Double-click · teleport')),
         h('div', { class: 'fullmap-tools' }, me.el, fit.el, clear.el)),
       side);
 
@@ -240,7 +240,7 @@ export class FullMap {
     const items = filterBuildings(this.zone.buildings, this.search.value);
     this.list.replaceChildren(...items.slice(0, 400).map((b) =>
       h('div', { class: 'fullmap-row' },
-        h('button', { class: 'fullmap-item', type: 'button', 'data-id': b.id, onclick: () => this.pick(b) }, b.name ?? b.code ?? b.id, b.code && b.name ? h('small', {}, b.code) : null),
+        h('button', { class: 'fullmap-item', type: 'button', 'data-id': b.id, onclick: () => this.pick(b) }, b.name ?? b.code ?? b.id),
         h('button', { class: 'fullmap-go', type: 'button', title: `Teleport to ${b.name ?? b.code ?? 'building'}`, onclick: () => this.teleportToBuilding(b) }, 'Go'))));
     this.count.textContent = `${items.length} / ${this.zone.buildings.length}`;
   }

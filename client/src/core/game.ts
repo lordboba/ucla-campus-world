@@ -167,7 +167,7 @@ export class Game implements UiHost {
     try {
       await this.setZone(this.state.zone);
       this.loop.start();
-      this.ui.start.setReady(this.fixture ? 'Ready (fixture data)' : 'Ready');
+      this.ui.start.setReady(this.fixture ? 'Fixture data' : '');
       void loadClassrooms().then((f) => { this.classroomCount = f.classrooms.length; });
     } catch (err) {
       console.error('[game] failed to initialise', err);
