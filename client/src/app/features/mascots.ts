@@ -14,7 +14,7 @@ import type { XZ, ZoneId } from '../../../../shared/types.ts';
 import type { AppContext } from '../context.ts';
 import type { RoseBowlHandle } from '../../rosebowl/index.ts';
 import { FIELD_WID } from '../../rosebowl/model.ts';
-import { gltfLoader } from '../../world/landmarks.ts';
+import { frameAxes, gltfLoader } from '../../world/landmarks.ts';
 import { LifeBubbles } from '../../life/bubbles.ts';
 import { solidAt } from '../../life/feature.ts';
 import { MASCOT_LINES } from '../../life/data/lines/mascots.ts';
@@ -80,7 +80,11 @@ export function register(ctx: AppContext): void {
     if (!plan || !st || roseFramed) return;
     const mf = st.landmark?.frame, f = st.model.f;
     const frame = mf ? { centre: mf.centre, u: mf.u, v: mf.v } : { centre: [f.cx, f.cz] as XZ, u: [f.wx, f.wz] as XZ, v: [f.lx, f.lz] as XZ };
-    plan.stops.rosebowl = roseBowlStop(frame, FIELD_WID, null);
+    // the stadium model's manifest names the student section (east lower bowl) and a clear, gold-outlined spot on the
+    // apron in front of it for the mascots (rosebowl/places.ts): they stand there, facing the section
+    const den = st.landmark?.places?.find((p) => p.id === 'student-section'), spot = st.landmark?.places?.find((p) => p.id === 'mascot-spot');
+    const stop = roseBowlStop(frame, FIELD_WID, den ? frameAxes(frame).toLocal(den.pos[0], den.pos[1]) : null);
+    plan.stops.rosebowl = spot ? { ...stop, x: spot.pos[0], z: spot.pos[1] } : stop;
     roseFramed = true;
   };
 

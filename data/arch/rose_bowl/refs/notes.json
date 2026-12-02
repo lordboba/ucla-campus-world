@@ -16,6 +16,22 @@
   {
    "url": "https://www.openstreetmap.org/way/119369552",
    "title": "OSM pitch"
+  },
+  {
+   "url": "https://uclabruins.com/news/2021/6/8/football-ucla-student-section-relocated-at-rose-bowl",
+   "title": "UCLA Athletics (2021): student section relocated at the Rose Bowl (on the visiting team's sideline)"
+  },
+  {
+   "url": "https://uclabruins.com/news/2024/8/14/ucla-football-student-section-expands-with-safe-standing-areas",
+   "title": "UCLA Athletics (2024): student section expands with safe-standing areas (East sideline)"
+  },
+  {
+   "url": "https://uclabruins.com/fieldclub",
+   "title": "UCLA Athletics: South End Zone Field Club"
+  },
+  {
+   "url": "https://www.rateyourseats.com/rose-bowl-stadium/seating/sections/6",
+   "title": "RateYourSeats: Rose Bowl section 6 (UCLA student seating behind the visitor sideline)"
   }
  ],
  "facts": [
@@ -46,6 +62,14 @@
   {
    "claim": "Court of Champions with game-record plaques on the exterior wall at the south end; donor-brick plaza in front of the south main entrance (Gate A).",
    "sourceUrl": "https://en.wikipedia.org/wiki/Rose_Bowl_(stadium)"
+  },
+  {
+   "claim": "UCLA's student section sits on the visiting team's (east) sideline, behind the visitors' bench; UCLA's own bench is on the west (press box) side. Listed student sections include 2 through 8.",
+   "sourceUrl": "https://uclabruins.com/news/2021/6/8/football-ucla-student-section-relocated-at-rose-bowl"
+  },
+  {
+   "claim": "The South End Zone Field Club (2026) is field-level premium seating directly behind the south end zone, about 1,000 seats in the first rows (the front three rows 'Club Plus'), with a private lounge.",
+   "sourceUrl": "https://uclabruins.com/fieldclub"
   }
  ],
  "dimensions": {
@@ -64,7 +88,11 @@
   "playersTunnel": "South axis: an open cut through rows 1-3 at field level ending at a pair of closed dark-green doors under row 4. ESTIMATE / ASSUMPTION: the real tunnel leads to the locker rooms under the south stand, which are not modelled; the former open 6 m run behind the mouth (not walkable) is gone.",
   "mainPortal": "ESTIMATE (game legibility, not a survey): the Court of Champions wall has one portal 24 m wide and 4.4 m clear (local u -16..8, under the sign) with a green 'GATE A' header; a vestibule behind it splays in to tunnel 1's mouth in the concourse's inner wall, so a walk due north from the south plaza or the shuttle stop reaches the cross-aisle. The real Gate A is a row of turnstile gates in the perimeter fence line.",
   "gateNumbers": "Numerals 1-28 on the rim medallions and on a medallion over every tunnel mouth: tunnel id + 1, counter-clockwise from the south axis. ESTIMATE: the real bowl numbers its 28 tunnels, the assignment was not verified.",
-  "plaques": "Six bronze panels on the court wall, three either side of the main portal (they were all stacked on the east axis by a bisection bug; no lettering)."
+  "plaques": "Six bronze panels on the court wall, three either side of the main portal (they were all stacked on the east axis by a bisection bug; no lettering).",
+  "seatColours": "By whole section (the seats between two tunnels), symmetric about both axes, so the change stands at the matching tunnel in every corner: maroon chairs on both sidelines into the corners, aluminium benches in the ends (the line is the tunnel nearest |v| = 70 m at mid depth, rose_bowl.py RB0; 2018 aerials). It was chosen seat slot by seat slot, which split sections down an aisle and staircased through the corners.",
+  "studentSection": "ESTIMATE of the exact sections: east lower bowl, sections between tunnels 4 and 8 (this model's numbering), rows 1-22 below the cross-aisle, toward the south end zone from midfield; blue chairs, gold front and back rows, 'THE DEN / UCLA / STUDENT SECTION' banners on the field wall and 'THE DEN' plaques on its tunnels' head walls. The source says only 'visiting sideline' and lists sections 2-8; the real section numbers were not matched to this model's tunnels.",
+  "fieldClub": "South end zone, the four sections either side of the players' tunnel (tunnels 27, 28, 1, 2), rows 1-9: padded navy chairs (seat 0.48 m, back 0.62 m) on a composite deck floor, a glass rail with aluminium cap behind row 9 in the seat slots (aisles open), 'FIELD CLUB' banners and head-wall plaques. ESTIMATE of the extent (the source gives ~1,000 seats in the first rows; this is about 9 rows x 50 m). Not covered: a canopy over the front rows would block the rows behind it.",
+  "mascotSpot": "A clear 4 m square on the east apron in front of the student section, 9 m outside the sideline, outlined in gold on the turf: left for the Joe and Josie Bruin mascot models (built elsewhere)."
  },
  "materials": {
   "concrete": "light grey-beige cast concrete stands, board-formed inner walls",
@@ -247,6 +275,17 @@
     "8 columns of the ring stood inside tunnel corridors (3, 6, 10, 13, 17, 20, 24, 27): every column now stands at least 1.1 m beside a corridor",
     "players' tunnel cut at field level (south axis)",
     "walk tiles run edge to edge: seat steps of 0.25 m rising 0.45-1.2 m between tiles 0.43 % -> 0.17 %"
+   ]
+  },
+  {
+   "date": "2026-12-02",
+   "changes": [
+    "a grey 8.6 m wall stood round the field (the game's landmark foundation down the footprint's inner ring to the sunk bowl) and hid the lower bowl from the field and the lower rows: foundations skip a ring the model fills (world/landmarks.ts modelFillsHole)",
+    "seat colours by whole section, the same in all four corners (were chosen slot by slot: sections split down an aisle, a staircase through the corners)",
+    "row 1 of every aisle is level as drawn (the walk height sloped down to the field under a level tread: one sank into it and slid down)",
+    "the HUD's row number counts from row 1 behind the field wall (it counted from the field: about five rows too high)",
+    "UCLA student section (east lower bowl) and Field Club (south end zone rows 1-9, glass rail with collision) added, with `places` in the manifest; a clear sideline spot for the mascots",
+    "triangles 131,958 -> 119,126 (within the 120k budget): block lettering and numerals at curve resolution 3, the script sign at 6, columns and medallions at 12 sides"
    ]
   }
  ]

@@ -34,6 +34,7 @@ export * from './model.ts';
 export { buildStadium } from './build.ts';
 export * from './pad.ts';
 export * from './glb.ts';
+export * from './places.ts';
 
 export interface InstalledStadium {
   model: StadiumModel;
