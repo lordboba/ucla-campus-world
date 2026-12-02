@@ -120,6 +120,10 @@ function validateState(m: Record<string, unknown>): StateMsg | string {
   };
 }
 
+const utf8 = new TextEncoder();
+/** Size of `s` in UTF-8 bytes (what the socket carries). TextEncoder rather than Buffer so this also runs in the Worker. */
+export function utf8Length(s: string): number { return utf8.encode(s).length; }
+
 export type ParseResult = { ok: true; msg: C2S } | { ok: false; error: string };
 
 /**
@@ -128,7 +132,7 @@ export type ParseResult = { ok: true; msg: C2S } | { ok: false; error: string };
  */
 export function parseC2S(raw: string): ParseResult {
   if (typeof raw !== 'string') return { ok: false, error: 'text frames only' };
-  if (Buffer.byteLength(raw, 'utf8') > LIMITS.maxMessageBytes) return { ok: false, error: 'message too large' };
+  if (utf8Length(raw) > LIMITS.maxMessageBytes) return { ok: false, error: 'message too large' };
   let v: unknown;
   try {
     v = JSON.parse(raw);

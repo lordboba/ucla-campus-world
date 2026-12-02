@@ -285,7 +285,7 @@ export class WeatherService {
       work.catch(() => {}); // a late rejection after the timeout won must not be unhandled
       return await Promise.race([work, timeout]);
     } finally {
-      clearTimeout(timer);
+      if (timer !== undefined) clearTimeout(timer);
     }
   }
 }

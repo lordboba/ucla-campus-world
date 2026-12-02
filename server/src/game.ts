@@ -27,6 +27,23 @@ export const BUILTIN_CLASSROOMS: readonly TargetRoom[] = [
   { id: 'BOELTER-3400' }, { id: 'MOORE-100' }, { id: 'HAINES-39' }, { id: 'ROYCE-190' },
 ];
 
+/** Extract usable targets from a parsed ClassroomFile; null when the shape is wrong or empty. */
+export function parseClassroomFile(json: unknown): TargetRoom[] | null {
+  if (typeof json !== 'object' || json === null) return null;
+  const list = (json as { classrooms?: unknown }).classrooms;
+  if (!Array.isArray(list)) return null;
+  const out: TargetRoom[] = [];
+  const seen = new Set<string>();
+  for (const c of list) {
+    if (typeof c !== 'object' || c === null) continue;
+    const { id, osmBuildingId } = c as { id?: unknown; osmBuildingId?: unknown };
+    if (typeof id !== 'string' || id.length === 0 || id.length > 64 || seen.has(id)) continue;
+    seen.add(id);
+    out.push(typeof osmBuildingId === 'string' && osmBuildingId ? { id, osmBuildingId } : { id });
+  }
+  return out.length > 0 ? out : null;
+}
+
 export class ClassRush {
   readonly roundMs: number;
   readonly intermissionMs: number;
