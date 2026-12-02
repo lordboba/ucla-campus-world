@@ -41,7 +41,7 @@ export interface FilmShot {
 
 const DEFAULT_FOV = 50;
 /** Scene objects that guide a player but have no place in a film: name labels, return-point light pillars. */
-const FILM_HIDDEN = ['labels', 'return-beacons', 'field-gate-beacons'];
+const FILM_HIDDEN = new Set(['labels', 'return-beacons', 'field-gate-beacons', 'waypoint-beacon']);
 
 /** Ease in and out, but keep some speed in the middle (half linear, half smoothstep). */
 export function ease(u: number): number {
@@ -103,11 +103,13 @@ export function createFilm(game: Game, groundAt: FilmGround) {
     world(c.pos, camera.position);
     world(c.at, camTarget);
     camera.lookAt(camTarget);
+    // ambient life spawns and retires walkers outside the player's view cone: make that cone the film camera's
+    game.player.camYaw = Math.atan2(camera.position.x - camTarget.x, camera.position.z - camTarget.z);
     if (Math.abs(camera.fov - c.fov) > 1e-3) { camera.fov = c.fov; camera.updateProjectionMatrix(); }
     // the player stands at the shot's focus only so the world gathers there: keep them and the game's guides out of frame
     game.player.avatar.group.visible = false;
-    const scene = game.scenes.current?.scene;
-    for (const name of FILM_HIDDEN) { const o = scene?.getObjectByName(name); if (o) o.visible = false; }
+    // (several features keep their own label group: walk the whole scene, film mode is capture-bound anyway)
+    game.scenes.current?.scene.traverse((o) => { if (FILM_HIDDEN.has(o.name)) o.visible = false; });
   };
 
   return {
