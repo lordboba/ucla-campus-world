@@ -51,12 +51,10 @@ function load(id: string): { zone: Zone; lidar: Terrain | null; usgs: TerrainDat
   } catch { return null; }
 }
 
-/** Buildings whose only doors open into a pocket enclosed by neighbouring footprints (also unreachable in a flat world). */
-const KNOWN_ENCLOSED: Record<string, string[]> = {
-  ucla: ['way/179088301' /* Brain Research Institute */, 'way/422876618' /* Parking 9 */, 'way/425246945', 'way/425246947', 'way/425246948'],
-};
+/** Buildings whose only doors open into a pocket enclosed by neighbouring footprints (also unreachable in a flat world): none today. */
+const KNOWN_ENCLOSED: Record<string, string[]> = {};
 /** Exit spots in such pockets (door of a reachable building that opens into an enclosed court). */
-const KNOWN_ENCLOSED_EXITS: Record<string, string[]> = { ucla: ['relation/331542:1'] };
+const KNOWN_ENCLOSED_EXITS: Record<string, string[]> = { ucla: ['relation/331542:1' /* Center for Health Sciences */] };
 
 function summarize(r: ReturnType<typeof terrainReach>): string {
   const d = r.doors, ok = d.filter((x) => x.reachable).length;
